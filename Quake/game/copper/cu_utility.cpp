@@ -72,26 +72,6 @@ constexpr int cu_dprint_int = 21825;
 constexpr int cu_dprint_float = 21826;
 constexpr int cu_dprint_vector = 21827;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm colon_space {73796}; // ": "
-constexpr game::StrImm dash {58150}; // "-"
-constexpr game::StrImm dot {58847}; // "."
-constexpr game::StrImm lp_space {75655}; // "( "
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm n2 {54925}; // "2"
-constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm n4 {54990}; // "4"
-constexpr game::StrImm n5 {60847}; // "5"
-constexpr game::StrImm n6 {56385}; // "6"
-constexpr game::StrImm n7 {58852}; // "7"
-constexpr game::StrImm n8 {56223}; // "8"
-constexpr game::StrImm n9 {62970}; // "9"
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm space_rp {75656}; // " )"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -327,34 +307,34 @@ float cu_bprint_int (float cu_in)
 	switch (qcpp_case (cu_digit))
 	{
 		case 9:
-			bi::bprint (qstr::n9);
+			bi::bprint (QS ("9"));
 			break;
 		case 8:
-			bi::bprint (qstr::n8);
+			bi::bprint (QS ("8"));
 			break;
 		case 7:
-			bi::bprint (qstr::n7);
+			bi::bprint (QS ("7"));
 			break;
 		case 6:
-			bi::bprint (qstr::n6);
+			bi::bprint (QS ("6"));
 			break;
 		case 5:
-			bi::bprint (qstr::n5);
+			bi::bprint (QS ("5"));
 			break;
 		case 4:
-			bi::bprint (qstr::n4);
+			bi::bprint (QS ("4"));
 			break;
 		case 3:
-			bi::bprint (qstr::n3);
+			bi::bprint (QS ("3"));
 			break;
 		case 2:
-			bi::bprint (qstr::n2);
+			bi::bprint (QS ("2"));
 			break;
 		case 1:
-			bi::bprint (qstr::n1);
+			bi::bprint (QS ("1"));
 			break;
 		case 0:
-			bi::bprint (qstr::n0);
+			bi::bprint (QS ("0"));
 			break;
 	}
 	return cu_in * 10.0f;
@@ -884,7 +864,7 @@ float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, gl
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
-	game::dprint (qstr::colon_space, cu_outCount, qstr::space);
+	game::dprint (QS (": "), cu_outCount, QS (" "));
 	return cu_outCount;
 }
 
@@ -896,52 +876,52 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	cu_d = qc::cu_mod (cu_d, 10.0f);
 	if (cu_d == 0.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n0);
+		qc::stuffcmd (cu_client, QS ("0"));
 		return;
 	}
 	if (cu_d == 1.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n1);
+		qc::stuffcmd (cu_client, QS ("1"));
 		return;
 	}
 	if (cu_d == 2.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n2);
+		qc::stuffcmd (cu_client, QS ("2"));
 		return;
 	}
 	if (cu_d == 3.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n3);
+		qc::stuffcmd (cu_client, QS ("3"));
 		return;
 	}
 	if (cu_d == 4.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n4);
+		qc::stuffcmd (cu_client, QS ("4"));
 		return;
 	}
 	if (cu_d == 5.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n5);
+		qc::stuffcmd (cu_client, QS ("5"));
 		return;
 	}
 	if (cu_d == 6.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n6);
+		qc::stuffcmd (cu_client, QS ("6"));
 		return;
 	}
 	if (cu_d == 7.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n7);
+		qc::stuffcmd (cu_client, QS ("7"));
 		return;
 	}
 	if (cu_d == 8.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n8);
+		qc::stuffcmd (cu_client, QS ("8"));
 		return;
 	}
 	if (cu_d == 9.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n9);
+		qc::stuffcmd (cu_client, QS ("9"));
 	}
 }
 
@@ -952,12 +932,12 @@ void cu_stuffcmd_int (Ent cu_client, float cu_f, float cu_numdigits)
 	float cu_tmp;
 	if (cu_f == 0.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n0);
+		qc::stuffcmd (cu_client, QS ("0"));
 		return;
 	}
 	if (cu_f < 0.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::dash);
+		qc::stuffcmd (cu_client, QS ("-"));
 		cu_f = qbi::fabs (cu_f);
 	}
 	if (cu_numdigits <= 0.0f)
@@ -985,7 +965,7 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 	float cu_isNegative = 0.0f;
 	if (cu_f == 0.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::n0);
+		qc::stuffcmd (cu_client, QS ("0"));
 		return;
 	}
 	if (cu_f < 0.0f)
@@ -996,10 +976,10 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 	float cu_intpart = qbi::floor (cu_f);
 	if (cu_isNegative != 0.0f)
 	{
-		qc::stuffcmd (cu_client, qstr::dash);
+		qc::stuffcmd (cu_client, QS ("-"));
 	}
 	qc::cu_stuffcmd_int (cu_client, cu_intpart, 0.0f);
-	qc::stuffcmd (cu_client, qstr::dot);
+	qc::stuffcmd (cu_client, QS ("."));
 	float cu_decpart = qc::cu_mod (cu_f, 1.0f);
 	cu_decpart = cu_decpart * 10000.0f;
 	qc::cu_stuffcmd_int (cu_client, cu_decpart, 10000.0f);
@@ -1013,52 +993,52 @@ void cu_dprint_digit (float cu_f)
 	cu_d = qc::cu_mod (cu_d, 10.0f);
 	if (cu_d == 0.0f)
 	{
-		bi::dprint (qstr::n0);
+		bi::dprint (QS ("0"));
 		return;
 	}
 	if (cu_d == 1.0f)
 	{
-		bi::dprint (qstr::n1);
+		bi::dprint (QS ("1"));
 		return;
 	}
 	if (cu_d == 2.0f)
 	{
-		bi::dprint (qstr::n2);
+		bi::dprint (QS ("2"));
 		return;
 	}
 	if (cu_d == 3.0f)
 	{
-		bi::dprint (qstr::n3);
+		bi::dprint (QS ("3"));
 		return;
 	}
 	if (cu_d == 4.0f)
 	{
-		bi::dprint (qstr::n4);
+		bi::dprint (QS ("4"));
 		return;
 	}
 	if (cu_d == 5.0f)
 	{
-		bi::dprint (qstr::n5);
+		bi::dprint (QS ("5"));
 		return;
 	}
 	if (cu_d == 6.0f)
 	{
-		bi::dprint (qstr::n6);
+		bi::dprint (QS ("6"));
 		return;
 	}
 	if (cu_d == 7.0f)
 	{
-		bi::dprint (qstr::n7);
+		bi::dprint (QS ("7"));
 		return;
 	}
 	if (cu_d == 8.0f)
 	{
-		bi::dprint (qstr::n8);
+		bi::dprint (QS ("8"));
 		return;
 	}
 	if (cu_d == 9.0f)
 	{
-		bi::dprint (qstr::n9);
+		bi::dprint (QS ("9"));
 	}
 }
 
@@ -1069,12 +1049,12 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 	float cu_tmp;
 	if (cu_f == 0.0f)
 	{
-		bi::dprint (qstr::n0);
+		bi::dprint (QS ("0"));
 		return;
 	}
 	if (cu_f < 0.0f)
 	{
-		bi::dprint (qstr::dash);
+		bi::dprint (QS ("-"));
 		cu_f = qbi::fabs (cu_f);
 	}
 	if (cu_numdigits <= 0.0f)
@@ -1102,7 +1082,7 @@ void cu_dprint_float (float cu_f)
 	float cu_isNegative = 0.0f;
 	if (cu_f == 0.0f)
 	{
-		bi::dprint (qstr::n0);
+		bi::dprint (QS ("0"));
 		return;
 	}
 	if (cu_f < 0.0f)
@@ -1113,10 +1093,10 @@ void cu_dprint_float (float cu_f)
 	float cu_intpart = qbi::floor (cu_f);
 	if (cu_isNegative != 0.0f)
 	{
-		bi::dprint (qstr::dash);
+		bi::dprint (QS ("-"));
 	}
 	qc::cu_dprint_int (cu_intpart, 0.0f);
-	bi::dprint (qstr::dot);
+	bi::dprint (QS ("."));
 	float cu_decpart = qc::cu_mod (cu_f, 1.0f);
 	cu_decpart = cu_decpart * 10000.0f;
 	qc::cu_dprint_int (cu_decpart, 10000.0f);
@@ -1126,13 +1106,13 @@ void cu_dprint_float (float cu_f)
 void cu_dprint_vector (glm::vec3 cu_v)
 {
 	QCPP_FN (cu_dprint_vector);
-	bi::dprint (qstr::lp_space);
+	bi::dprint (QS ("( "));
 	qc::cu_dprint_float (cu_v.x);
-	bi::dprint (qstr::space);
+	bi::dprint (QS (" "));
 	qc::cu_dprint_float (cu_v.y);
-	bi::dprint (qstr::space);
+	bi::dprint (QS (" "));
 	qc::cu_dprint_float (cu_v.z);
-	bi::dprint (qstr::space_rp);
+	bi::dprint (QS (" )"));
 }
 } // namespace qc
 

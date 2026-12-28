@@ -25,11 +25,6 @@ constexpr int VR_PP_Shed = 3500;
 constexpr int VR_PP_Frame = 3501;
 constexpr int VR_PP_Precache = 3502;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm progs_vrbody_mdl {57956}; // "progs/vrbody.mdl"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -311,7 +306,7 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 		glm::vec3 at = bi::limbpiece (p, i, 10.0f);
 		glm::vec3 out = at - E (p)->origin;
 		out.z = 0.0f;
-		t0 = qc::VR_AgArmor_ModelOf (qstr::progs_vrbody_mdl, i).bits ();
+		t0 = qc::VR_AgArmor_ModelOf (QS ("progs/vrbody.mdl"), i).bits ();
 		bi::limbpiece (p, i, 11.0f);
 		qc::VR_AgArmor_DebrisBroken (p,
 		                             Str (QI (t0)),
@@ -378,7 +373,7 @@ void VR_PP_Precache ()
 	// Only non-deathmatch games shed debris.
 	if (!G->deathmatch || bi::hostpref (G->cvarh_vr_player_plates))
 	{
-		qc::VR_AgArmor_PrecacheOf (qstr::progs_vrbody_mdl);
+		qc::VR_AgArmor_PrecacheOf (QS ("progs/vrbody.mdl"));
 	}
 }
 } // namespace qc

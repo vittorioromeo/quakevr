@@ -64,69 +64,6 @@ constexpr int VR_Knockdown_WhyNot = 9365;
 constexpr int SUB_Null = 879;
 constexpr int vr_dummy_think = 4668;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_backpedal {63750}; // "a backpedal"
-constexpr game::StrImm a_balance_step {63761}; // "a balance step"
-constexpr game::StrImm alive_not_knocked_down_never_freed {63771}; // "ALIVE, not knocked down: never freed"
-constexpr game::StrImm back_down_an_active_ragdoll {63763}; // "back down, an active ragdoll"
-constexpr game::StrImm bash {54549}; // "bash"
-constexpr game::StrImm chance_2f_roll_2f_a_stagger {63753}; // ": chance %.2f, roll %.2f: a stagger, balance %.2f%s\n"
-constexpr game::StrImm chance_2f_s_roll_2f_s {63756}; // ": chance %.2f%s, roll %.2f%s\n"
-constexpr game::StrImm dead_can_go {63769}; // "dead: can go"
-constexpr game::StrImm down {63759}; // ": down"
-constexpr game::StrImm down_again_from_its_get_up {63762}; // "down again from its get-up"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm from_behind_down {63755}; // " (from behind: down)"
-constexpr game::StrImm goes {63728}; // "goes"
-constexpr game::StrImm held {54759}; // "held"
-constexpr game::StrImm kept_a_dead_player_s_body {63767}; // "kept: a dead player's body"
-constexpr game::StrImm kept_a_placed_corpse_near_you {63768}; // "kept: a placed corpse near you"
-constexpr game::StrImm knockdown_ledge_s_an_edge_0f {63745}; // "knockdown ledge: %s: an edge %.0f units ahead (reach %.0f..."
-constexpr game::StrImm knockdown_ledge_s_backpedals_0f_units {63747}; // "knockdown ledge: %s backpedals %.0f units from %.0f u/s (..."
-constexpr game::StrImm knockdown_ledge_s_none_reach_0f {63746}; // "knockdown ledge: %s: none (reach %.0f, clear %.0f)\n"
-constexpr game::StrImm knockdown_ledge_s_the_edge_0f {63748}; // "knockdown ledge: %s: the edge %.0f units on: %s\n"
-constexpr game::StrImm knockdown_ragdolls_at_g_a_dead {63726}; // "knockdown: ragdolls at %g: a dead %s's body %s\n"
-constexpr game::StrImm knockdown_ragdolls_at_g_a_knocked {63729}; // "knockdown: ragdolls at %g: a knocked-down %s is killed, i..."
-constexpr game::StrImm knockdown_s_drowning_it_struggles_as {63744}; // "knockdown: %s drowning: it struggles as a ragdoll, down %..."
-constexpr game::StrImm knockdown_s_eased_up_back_in {63730}; // "knockdown: %s eased up, back in its training pose after %..."
-constexpr game::StrImm knockdown_s_falls_as_a_ragdoll {63743}; // "knockdown: %s falls as a ragdoll (its own fall): down %.1..."
-constexpr game::StrImm knockdown_s_forced_up_after_2f {63741}; // "knockdown: %s forced up after %.2f s down (no room to sta..."
-constexpr game::StrImm knockdown_s_found_no_floor_out {63742}; // "knockdown: %s found no floor out of the liquid: up where ..."
-constexpr game::StrImm knockdown_s_gets_up_after_1f {63733}; // "knockdown: %s gets up after %.1f s\n"
-constexpr game::StrImm knockdown_s_kept_down_s_up {63725}; // "knockdown: %s kept down (%s): up in %.2f s at the soonest..."
-constexpr game::StrImm knockdown_s_s_after_1f_s {63731}; // "knockdown: %s %s after %.1f s\n"
-constexpr game::StrImm knockdown_s_s_get_up_due {63739}; // "knockdown: %s's get-up due after %.2f s down (its own tim..."
-constexpr game::StrImm knockdown_s_s_s_base_2f {63752}; // "knockdown: %s %s (%s): base %.2f, health %g of %g, stamin..."
-constexpr game::StrImm knockdown_s_s_stagger_begun_again {63736}; // "knockdown: %s's stagger begun again (a loaded game), bala..."
-constexpr game::StrImm knockdown_s_shoved_getting_up_push {63760}; // "knockdown: %s shoved getting up (push %.2f): %s\n"
-constexpr game::StrImm knockdown_s_staggered_and_fell_down {63738}; // "knockdown: %s staggered and fell: down %.1f s\n"
-constexpr game::StrImm knocked_down_can_be_killed_for {63770}; // "knocked down: can be killed for room"
-constexpr game::StrImm lies_as_placed_again {63727}; // "lies as placed again"
-constexpr game::StrImm monster_group_g_s_chance_g {63765}; // ", monster group %g's chance %g x vr_knockdown_chance %g\n"
-constexpr game::StrImm no_room_no_shove_throw_or {63775}; // "NO ROOM (no shove, throw or lift makes a ragdoll)"
-constexpr game::StrImm one_hand {54525}; // "one hand"
-constexpr game::StrImm over_a_ledge_down {63757}; // " (over a ledge: down)"
-constexpr game::StrImm parry_interrupt_s_recovered_a_ragdoll {63734}; // "parry interrupt: %s recovered (a ragdoll's stagger, %.2f ..."
-constexpr game::StrImm parry_interrupt_s_went_down_from {63737}; // "parry interrupt: %s went down from a ragdoll's stagger af..."
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm recovers_from_its_stagger {63735}; // "recovers from its stagger"
-constexpr game::StrImm returns_to_its_training_pose {63732}; // "returns to its training pose"
-constexpr game::StrImm rises_through_its_get_up {63740}; // "rises through its get-up"
-constexpr game::StrImm room {63774}; // "room"
-constexpr game::StrImm shove {54550}; // "shove"
-constexpr game::StrImm surprised_down {63758}; // " (surprised: down)"
-constexpr game::StrImm too_far_an_ordinary_shove {63749}; // "too far, an ordinary shove"
-constexpr game::StrImm toppled_over_at_once {63751}; // "toppled over at once"
-constexpr game::StrImm two_hands {53828}; // "two hands"
-constexpr game::StrImm unaware_down {63754}; // " (unaware: down)"
-constexpr game::StrImm vr_shove {53750}; // "vr_shove"
-constexpr game::StrImm whynot_ragdoll_s_at_v_health {63772}; // "whynot:   ragdoll %s at %v health %g, vr_knockdown %g: %s\n"
-constexpr game::StrImm whynot_ragdolls_g_of_vr_ragdoll {63773}; // "whynot: ragdolls %g of vr_ragdoll_max %g, %g can be freed..."
-constexpr game::StrImm whynot_s_health_g_vr_knockdown {63764}; // "whynot: %s health %g, vr_knockdown %g, chance handle %g, ..."
-constexpr game::StrImm whynot_vr_knockdown_g_canragdoll_g {63766}; // "whynot: vr_knockdown %g, canragdoll %g, ragdollcanstagger..."
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -178,15 +115,16 @@ void VR_Knockdown_Keep (Ent m, float xFor, game::Str xWhat)
 		return;
 	}
 	float dbg = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
-	if ((dbg >= 2.0f) || (dbg && (QCPP_SNE (xWhat, qstr::held) || (E (m)->vr_kd_until <= E (m)->vr_kd_due))))
+	if ((dbg >= 2.0f) || (dbg && (QCPP_SNE (xWhat, QS ("held")) || (E (m)->vr_kd_until <= E (m)->vr_kd_due))))
 	{
-		bi::dprint (bi::sprintf (qstr::knockdown_s_kept_down_s_up,
-		                         E (m)->classname.bits (),
-		                         xWhat,
-		                         until - G->time,
-		                         G->time - E (m)->vr_kd_since,
-		                         E (m)->vr_kd_due - E (m)->vr_kd_since,
-		                         most));
+		bi::dprint (
+		    bi::sprintf (QS ("knockdown: %s kept down (%s): up in %.2f s at the soonest, %.2f s down so far (its own %.2f s, most %.2f s)\n"),
+		                 E (m)->classname.bits (),
+		                 xWhat,
+		                 until - G->time,
+		                 G->time - E (m)->vr_kd_since,
+		                 E (m)->vr_kd_due - E (m)->vr_kd_since,
+		                 most));
 	}
 	m.set (&qfields::vr_kd_until, until);
 }
@@ -195,14 +133,14 @@ void VR_Knockdown_Keep (Ent m, float xFor, game::Str xWhat)
 float VR_Knockdown_Held (Ent m)
 {
 	QCPP_FN (VR_Knockdown_Held);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && (p != G->world.ofs ()))
 	{
 		if (qc::VR_Carry_Held (Ent (p), qk::cVR_MainHand) == m || qc::VR_Carry_Held (Ent (p), qk::cVR_OffHand) == m)
 		{
 			return 1.0f;
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 	return 0.0f;
 }
@@ -252,14 +190,14 @@ float VR_PlacedCorpse_Near (Ent e)
 {
 	QCPP_FN (VR_PlacedCorpse_Near);
 	float reach = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_corpse_placed_wake)) * 1.5f;
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
 		if (qbi::vlen (E (p)->origin - E (e)->origin) < reach)
 		{
 			return 1.0f;
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 	return 0.0f;
 }
@@ -341,11 +279,11 @@ float VR_Knockdown_MakeRoom (Ent xFor)
 		{
 			if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 			{
-				bi::dprint (
-				    bi::sprintf (qstr::knockdown_ragdolls_at_g_a_dead,
-				                 most,
-				                 E (dead)->classname.bits (),
-				                 E (dead)->vr_corpse_placed != 0.0f ? qstr::lies_as_placed_again.id () : qstr::goes.id ()));
+				bi::dprint (bi::sprintf (QS ("knockdown: ragdolls at %g: a dead %s's body %s\n"),
+				                         most,
+				                         E (dead)->classname.bits (),
+				                         E (dead)->vr_corpse_placed != 0.0f ? QS ("lies as placed again").id ()
+				                                                            : QS ("goes").id ()));
 			}
 			if (E (dead)->vr_corpse_placed != 0.0f)
 			{
@@ -365,7 +303,9 @@ float VR_Knockdown_MakeRoom (Ent xFor)
 			{
 				if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 				{
-					bi::dprint (bi::sprintf (qstr::knockdown_ragdolls_at_g_a_knocked, most, E (alive)->classname.bits ()));
+					bi::dprint (bi::sprintf (QS ("knockdown: ragdolls at %g: a knocked-down %s is killed, its body goes\n"),
+					                         most,
+					                         E (alive)->classname.bits ()));
 				}
 				Ent (alive).set (&qfields::health, -1.0f);
 				// (sysdmg, A Damage 12: the cull's kill counts for whoever it fought, the one that knocked it down (a
@@ -442,7 +382,9 @@ void VR_Knockdown_EaseDummy (Ent self)
 	self.set (&qfields::vr_dummy_painframe, 0.0f);
 	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::knockdown_s_eased_up_back_in, self->classname.bits (), G->time - self->vr_kd_since));
+		bi::dprint (bi::sprintf (QS ("knockdown: %s eased up, back in its training pose after %.1f s\n"),
+		                         self->classname.bits (),
+		                         G->time - self->vr_kd_since));
 	}
 }
 
@@ -566,7 +508,7 @@ void VR_Knockdown_Afoot (Ent self, game::Str xWhat)
 	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 	{
 		bi::dprint (
-		    bi::sprintf (qstr::knockdown_s_s_after_1f_s, self->classname.bits (), xWhat, G->time - self->vr_kd_since));
+		    bi::sprintf (QS ("knockdown: %s %s after %.1f s\n"), self->classname.bits (), xWhat, G->time - self->vr_kd_since));
 	}
 }
 
@@ -578,12 +520,12 @@ void VR_Knockdown_Stand (float xWhich)
 	qc::VR_Knockdown_Upright (game::self ());
 	if (qc::VR_IsDummy (G->self) && E (G->self)->vr_kd_getup.bits () && !(E (G->self)->vr_dummy_th_run))
 	{
-		qc::VR_Knockdown_Afoot (game::self (), qstr::returns_to_its_training_pose);
+		qc::VR_Knockdown_Afoot (game::self (), QS ("returns to its training pose"));
 		return;
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::knockdown_s_gets_up_after_1f,
+		bi::dprint (bi::sprintf (QS ("knockdown: %s gets up after %.1f s\n"),
 		                         E (G->self)->classname.bits (),
 		                         G->time - E (G->self)->vr_kd_since));
 	}
@@ -630,11 +572,11 @@ void VR_Knockdown_Think ()
 				game::self ().set (&qfields::vr_parry_stagger_until, 0.0f);
 				game::self ().set (&qfields::vr_melee_begun, 0.0f);
 				game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
-				bi::dprint (bi::sprintf (qstr::parry_interrupt_s_recovered_a_ragdoll,
+				bi::dprint (bi::sprintf (QS ("parry interrupt: %s recovered (a ragdoll's stagger, %.2f s)\n"),
 				                         E (G->self)->classname.bits (),
 				                         G->time - E (G->self)->vr_kd_since));
 			}
-			qc::VR_Knockdown_Afoot (game::self (), qstr::recovers_from_its_stagger);
+			qc::VR_Knockdown_Afoot (game::self (), QS ("recovers from its stagger"));
 			return;
 		}
 		float t0 = st == 3.0f;
@@ -647,7 +589,7 @@ void VR_Knockdown_Think ()
 			game::self ().set (&qfields::vr_kd_since, G->time);
 			if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 			{
-				bi::dprint (bi::sprintf (qstr::knockdown_s_s_stagger_begun_again,
+				bi::dprint (bi::sprintf (QS ("knockdown: %s's stagger begun again (a loaded game), balance %.2f\n"),
 				                         E (G->self)->classname.bits (),
 				                         E (G->self)->vr_kd_balance));
 			}
@@ -658,7 +600,7 @@ void VR_Knockdown_Think ()
 		if (E (G->self)->vr_kd_parry != 0.0f)
 		{
 			game::self ().set (&qfields::vr_kd_parry, 0.0f);
-			bi::dprint (bi::sprintf (qstr::parry_interrupt_s_went_down_from,
+			bi::dprint (bi::sprintf (QS ("parry interrupt: %s went down from a ragdoll's stagger after %.2f s\n"),
 			                         E (G->self)->classname.bits (),
 			                         G->time - E (G->self)->vr_kd_since));
 		}
@@ -672,7 +614,7 @@ void VR_Knockdown_Think ()
 		game::self ().set (&qfields::vr_kd_rise, 0.0f);
 		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::knockdown_s_staggered_and_fell_down,
+			bi::dprint (bi::sprintf (QS ("knockdown: %s staggered and fell: down %.1f s\n"),
 			                         E (G->self)->classname.bits (),
 			                         E (G->self)->vr_kd_until - G->time));
 		}
@@ -680,7 +622,7 @@ void VR_Knockdown_Think ()
 	}
 	if (!E (G->self)->vr_kd_rise && qc::VR_Knockdown_Held (G->self))
 	{
-		qc::VR_Knockdown_Keep (G->self, qbi::cvar_hget (G->cvarh_vr_knockdown_keep_time), qstr::held);
+		qc::VR_Knockdown_Keep (G->self, qbi::cvar_hget (G->cvarh_vr_knockdown_keep_time), QS ("held"));
 	}
 	if (G->time < E (G->self)->vr_kd_until)
 	{
@@ -692,7 +634,7 @@ void VR_Knockdown_Think ()
 		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 		{
 			float t1 = E (G->self)->vr_kd_due - E (G->self)->vr_kd_since;
-			bi::dprint (bi::sprintf (qstr::knockdown_s_s_get_up_due,
+			bi::dprint (bi::sprintf (QS ("knockdown: %s's get-up due after %.2f s down (its own timer %.2f s)\n"),
 			                         E (G->self)->classname.bits (),
 			                         G->time - E (G->self)->vr_kd_since,
 			                         t1));
@@ -727,7 +669,7 @@ void VR_Knockdown_Think ()
 	}
 	if (which >= 3.0f)
 	{
-		qc::VR_Knockdown_Afoot (game::self (), qstr::rises_through_its_get_up);
+		qc::VR_Knockdown_Afoot (game::self (), QS ("rises through its get-up"));
 		return;
 	}
 	float floating = 0.0f;
@@ -772,7 +714,7 @@ void VR_Knockdown_Think ()
 				}
 				if (which && F (OFS_RETURN))
 				{
-					bi::dprint (bi::sprintf (qstr::knockdown_s_forced_up_after_2f,
+					bi::dprint (bi::sprintf (QS ("knockdown: %s forced up after %.2f s down (no room to stand)\n"),
 					                         E (G->self)->classname.bits (),
 					                         G->time - E (G->self)->vr_kd_since));
 				}
@@ -793,8 +735,9 @@ void VR_Knockdown_Think ()
 		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
 		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 		{
-			bi::dprint (
-			    bi::sprintf (qstr::knockdown_s_found_no_floor_out, E (G->self)->classname.bits (), E (G->self)->origin));
+			bi::dprint (bi::sprintf (QS ("knockdown: %s found no floor out of the liquid: up where it floats, at %v\n"),
+			                         E (G->self)->classname.bits (),
+			                         E (G->self)->origin));
 		}
 	}
 }
@@ -803,7 +746,7 @@ void VR_Knockdown_Think ()
 float VR_Knockdown_Start (Ent e)
 {
 	QCPP_FN (VR_Knockdown_Start);
-	if ((E (e)->vr_shove != G->world) && QCPP_SEQ (E (E (e)->vr_shove)->classname, qstr::vr_shove) &&
+	if ((E (e)->vr_shove != G->world) && QCPP_SEQ (E (E (e)->vr_shove)->classname, QS ("vr_shove")) &&
 	    (E (E (e)->vr_shove)->owner == e))
 	{
 		// (its slide: the ragdoll is thrown instead)
@@ -873,8 +816,9 @@ float VR_Knockdown_ZombieFall (Ent e, Ent xBy)
 	bi::ragdollshovetopple (e, qbi::normalize (way), qk::VR_KD_ZOMBIE_PUSH, 0.0f, qk::VR_KD_ZOMBIE_REACH);
 	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 	{
-		bi::dprint (
-		    bi::sprintf (qstr::knockdown_s_falls_as_a_ragdoll, E (e)->classname.bits (), E (e)->vr_kd_until - G->time));
+		bi::dprint (bi::sprintf (QS ("knockdown: %s falls as a ragdoll (its own fall): down %.1f s\n"),
+		                         E (e)->classname.bits (),
+		                         E (e)->vr_kd_until - G->time));
 	}
 	return 1.0f;
 }
@@ -918,8 +862,9 @@ float VR_Knockdown_Drown (Ent e)
 	bi::ragdolldrown (e, 1.0f);
 	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 	{
-		bi::dprint (
-		    bi::sprintf (qstr::knockdown_s_drowning_it_struggles_as, E (e)->classname.bits (), E (e)->vr_kd_until - G->time));
+		bi::dprint (bi::sprintf (QS ("knockdown: %s drowning: it struggles as a ragdoll, down %.1f s\n"),
+		                         E (e)->classname.bits (),
+		                         E (e)->vr_kd_until - G->time));
 	}
 	return 1.0f;
 }
@@ -1012,14 +957,21 @@ float VR_Knockdown_Ledge (Ent e)
 	t0 = qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f;
 	if (QI (t0))
 	{
-		bi::dprint (bi::sprintf (qstr::knockdown_ledge_s_an_edge_0f, E (e)->classname.bits (), d, reach, clear, height));
+		bi::dprint (
+		    bi::sprintf (QS ("knockdown ledge: %s: an edge %.0f units ahead (reach %.0f, clear %.0f), a drop of %g or more\n"),
+		                 E (e)->classname.bits (),
+		                 d,
+		                 reach,
+		                 clear,
+		                 height));
 	}
 	return 1.0f;
 s418804:
 	t0 = qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f;
 	if (QI (t0))
 	{
-		bi::dprint (bi::sprintf (qstr::knockdown_ledge_s_none_reach_0f, E (e)->classname.bits (), reach, clear));
+		bi::dprint (
+		    bi::sprintf (QS ("knockdown ledge: %s: none (reach %.0f, clear %.0f)\n"), E (e)->classname.bits (), reach, clear));
 	}
 	return 0.0f;
 }
@@ -1104,13 +1056,14 @@ float VR_Knockdown_LedgeBackpedal (Ent e, glm::vec3 xForward, float xPush)
 	e.set (&qfields::nextthink, G->time + 0.0500000007f);
 	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::knockdown_ledge_s_backpedals_0f_units,
-		                         E (e)->classname.bits (),
-		                         carry,
-		                         speed,
-		                         G->vr_kd_ledge_past,
-		                         balance,
-		                         off));
+		bi::dprint (
+		    bi::sprintf (QS ("knockdown ledge: %s backpedals %.0f units from %.0f u/s (the edge's far side %.0f on), balance %.2f, %.1f deg off\n"),
+		                 E (e)->classname.bits (),
+		                 carry,
+		                 speed,
+		                 G->vr_kd_ledge_past,
+		                 balance,
+		                 off));
 	}
 	return 1.0f;
 }
@@ -1297,10 +1250,12 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 		{
 			int ternary_77523 = !QI (ledge)
-			                        ? qstr::too_far_an_ordinary_shove.id ()
-			                        : (backpedal != 0.0f ? qstr::a_backpedal.id () : qstr::toppled_over_at_once.id ());
-			bi::dprint (
-			    bi::sprintf (qstr::knockdown_ledge_s_the_edge_0f, E (e)->classname.bits (), G->vr_kd_ledge_edge, ternary_77523));
+			                        ? QS ("too far, an ordinary shove").id ()
+			                        : (backpedal != 0.0f ? QS ("a backpedal").id () : QS ("toppled over at once").id ());
+			bi::dprint (bi::sprintf (QS ("knockdown ledge: %s: the edge %.0f units on: %s\n"),
+			                         E (e)->classname.bits (),
+			                         G->vr_kd_ledge_edge,
+			                         ternary_77523));
 		}
 	}
 	if (backpedal != 0.0f)
@@ -1362,22 +1317,22 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 		                    : qbi::min_ (1.0f, qbi::max_ (0.0f, 0.5f + ((roll - chance) * qk::VR_KD_STAGGER_SLOPE)));
 		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 		{
-			int ternary_77530 = xKind == qk::QVR_HITKIND_SHOVE ? qstr::shove.id () : qstr::bash.id ();
-			bi::dprint (bi::sprintf (qstr::knockdown_s_s_s_base_2f,
+			int ternary_77530 = xKind == qk::QVR_HITKIND_SHOVE ? QS ("shove").id () : QS ("bash").id ();
+			bi::dprint (bi::sprintf (QS ("knockdown: %s %s (%s): base %.2f, health %g of %g, stamina x%.2f"),
 			                         ternary_77530,
 			                         E (e)->classname.bits (),
-			                         xHand == -1.0f ? qstr::two_hands.id () : qstr::one_hand.id (),
+			                         xHand == -1.0f ? QS ("two hands").id () : QS ("one hand").id (),
 			                         base,
 			                         E (e)->health,
 			                         full,
 			                         stamina));
 			bi::dprint (
-			    bi::sprintf (qstr::chance_2f_roll_2f_a_stagger,
+			    bi::sprintf (QS (": chance %.2f, roll %.2f: a stagger, balance %.2f%s\n"),
 			                 chance,
 			                 roll,
 			                 balance,
-			                 surprise == 1.0f ? qstr::unaware_down.id ()
-			                                  : (surprise == 2.0f ? qstr::from_behind_down.id () : qstr::empty.id ())));
+			                 surprise == 1.0f ? QS (" (unaware: down)").id ()
+			                                  : (surprise == 2.0f ? QS (" (from behind: down)").id () : QS ("").id ())));
 		}
 		const float sureWas = G->vr_kd_stagger_sure;
 		G->vr_kd_stagger_sure = steady ? 1.0f : sureWas;
@@ -1387,22 +1342,22 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 	{
-		int ternary_77534 = xKind == qk::QVR_HITKIND_SHOVE ? qstr::shove.id () : qstr::bash.id ();
-		bi::dprint (bi::sprintf (qstr::knockdown_s_s_s_base_2f,
+		int ternary_77534 = xKind == qk::QVR_HITKIND_SHOVE ? QS ("shove").id () : QS ("bash").id ();
+		bi::dprint (bi::sprintf (QS ("knockdown: %s %s (%s): base %.2f, health %g of %g, stamina x%.2f"),
 		                         ternary_77534,
 		                         E (e)->classname.bits (),
-		                         xHand == -1.0f ? qstr::two_hands.id () : qstr::one_hand.id (),
+		                         xHand == -1.0f ? QS ("two hands").id () : QS ("one hand").id (),
 		                         base,
 		                         E (e)->health,
 		                         full,
 		                         stamina));
-		int ternary_77536 = ledge != 0.0f ? qstr::over_a_ledge_down.id ()
-		                                  : (surprise != 0.0f ? qstr::surprised_down.id () : qstr::empty.id ());
-		bi::dprint (bi::sprintf (qstr::chance_2f_s_roll_2f_s,
+		int ternary_77536 = ledge != 0.0f ? QS (" (over a ledge: down)").id ()
+		                                  : (surprise != 0.0f ? QS (" (surprised: down)").id () : QS ("").id ());
+		bi::dprint (bi::sprintf (QS (": chance %.2f%s, roll %.2f%s\n"),
 		                         chance,
 		                         ternary_77536,
 		                         roll,
-		                         (ledge || surprise) || (roll < chance) ? qstr::down.id () : qstr::empty.id ()));
+		                         (ledge || surprise) || (roll < chance) ? QS (": down").id () : QS ("").id ()));
 	}
 	if ((roll >= chance) && (!ledge) && (!surprise))
 	{
@@ -1593,10 +1548,11 @@ float VR_Knockdown_GetUpShove (Ent e, glm::vec3 xForward, float xPush)
 	G->vr_kd_getup_shove_how = how;
 	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 	{
-		int ternary = how == 2.0f ? qstr::a_balance_step.id ()
-		                          : (how == 3.0f ? qstr::down_again_from_its_get_up.id ()
-		                                         : qstr::back_down_an_active_ragdoll.id ());
-		bi::dprint (bi::sprintf (qstr::knockdown_s_shoved_getting_up_push, E (e)->classname.bits (), xPush, ternary));
+		int ternary = how == 2.0f ? QS ("a balance step").id ()
+		                          : (how == 3.0f ? QS ("down again from its get-up").id ()
+		                                         : QS ("back down, an active ragdoll").id ());
+		bi::dprint (
+		    bi::sprintf (QS ("knockdown: %s shoved getting up (push %.2f): %s\n"), E (e)->classname.bits (), xPush, ternary));
 	}
 	return 1.0f;
 }
@@ -1608,7 +1564,7 @@ void VR_Knockdown_WhyNot (Ent self, Ent m)
 	int why;
 	float most = qbi::cvar_hget (G->cvarh_vr_ragdoll_max);
 	// m.vr_knockdown, m.vr_kd_chance_h, m.flags & (FL_FLY | FL_SWIM))); // (sprintf: 8 arguments at most)
-	bi::dprint (bi::sprintf (qstr::whynot_s_health_g_vr_knockdown,
+	bi::dprint (bi::sprintf (QS ("whynot: %s health %g, vr_knockdown %g, chance handle %g, flags fly/swim %g"),
 	                         E (m)->classname.bits (),
 	                         E (m)->health,
 	                         E (m)->vr_knockdown,
@@ -1617,7 +1573,7 @@ void VR_Knockdown_WhyNot (Ent self, Ent m)
 	float t0 = bi::monstergroup (m);
 	float t1 = bi::monstergroupget (m, qk::MGP_SHOVE);
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_knockdown_chance);
-	bi::dprint (bi::sprintf (qstr::monster_group_g_s_chance_g, t0, t1, F (OFS_RETURN)));
+	bi::dprint (bi::sprintf (QS (", monster group %g's chance %g x vr_knockdown_chance %g\n"), t0, t1, F (OFS_RETURN)));
 	t0 = qbi::cvar_hget (G->cvarh_vr_knockdown);
 	t1 = bi::canragdoll (m);
 	float t2 = bi::ragdollcanstagger (m);
@@ -1630,7 +1586,15 @@ void VR_Knockdown_WhyNot (Ent self, Ent m)
 	t4 = t4 && F (OFS_RETURN);
 	float ternary = qc::VR_Stamina_On () != 0.0f ? qc::VR_Stamina_Left (self) : -1.0f;
 	F (OFS_RETURN) = qc::VR_Stamina_Max ();
-	bi::dprint (bi::sprintf (qstr::whynot_vr_knockdown_g_canragdoll_g, t0, t1, t2, t3, t4, ternary, F (OFS_RETURN)));
+	bi::dprint (
+	    bi::sprintf (QS ("whynot: vr_knockdown %g, canragdoll %g, ragdollcanstagger %g, isragdoll %g, dummy anchored %g, stamina %g of %g\n"),
+	                 t0,
+	                 t1,
+	                 t2,
+	                 t3,
+	                 t4,
+	                 ternary,
+	                 F (OFS_RETURN)));
 	float count = 0.0f;
 	float freeable = 0.0f;
 	int x = bi::nextent (G->world).ofs ();
@@ -1656,7 +1620,7 @@ void VR_Knockdown_WhyNot (Ent self, Ent m)
 			{
 				if (qc::VR_DeathDoll_InUse (Ent (x)) != 0.0f)
 				{
-					why = qstr::kept_a_dead_player_s_body.id ();
+					why = QS ("kept: a dead player's body").id ();
 				}
 				else
 				{
@@ -1668,25 +1632,25 @@ void VR_Knockdown_WhyNot (Ent self, Ent m)
 					}
 					if (t0 && F (OFS_RETURN))
 					{
-						why = qstr::kept_a_placed_corpse_near_you.id ();
+						why = QS ("kept: a placed corpse near you").id ();
 					}
 					else
 					{
-						why = qstr::dead_can_go.id ();
+						why = QS ("dead: can go").id ();
 						freeable = freeable + 1.0f;
 					}
 				}
 			}
 			else if (E (x)->vr_knockdown == 1.0f)
 			{
-				why = qstr::knocked_down_can_be_killed_for.id ();
+				why = QS ("knocked down: can be killed for room").id ();
 				freeable = freeable + 1.0f;
 			}
 			else
 			{
-				why = qstr::alive_not_knocked_down_never_freed.id ();
+				why = QS ("ALIVE, not knocked down: never freed").id ();
 			}
-			bi::dprint (bi::sprintf (qstr::whynot_ragdoll_s_at_v_health,
+			bi::dprint (bi::sprintf (QS ("whynot:   ragdoll %s at %v health %g, vr_knockdown %g: %s\n"),
 			                         E (x)->classname.bits (),
 			                         E (x)->origin,
 			                         E (x)->health,
@@ -1695,13 +1659,13 @@ void VR_Knockdown_WhyNot (Ent self, Ent m)
 		}
 		x = bi::nextent (Ent (x)).ofs ();
 	}
-	bi::dprint (
-	    bi::sprintf (qstr::whynot_ragdolls_g_of_vr_ragdoll,
-	                 count,
-	                 most,
-	                 freeable,
-	                 most >= 1.0f && ((count < most) || (freeable > 0.0f)) ? qstr::room.id ()
-	                                                                       : qstr::no_room_no_shove_throw_or.id ()));
+	bi::dprint (bi::sprintf (QS ("whynot: ragdolls %g of vr_ragdoll_max %g, %g can be freed: %s\n"),
+	                         count,
+	                         most,
+	                         freeable,
+	                         most >= 1.0f && ((count < most) || (freeable > 0.0f))
+	                             ? QS ("room").id ()
+	                             : QS ("NO ROOM (no shove, throw or lift makes a ragdoll)").id ()));
 }
 } // namespace qc
 

@@ -24,12 +24,6 @@ constexpr int VR_ARENA_NavPick = 2141;
 constexpr int VR_ARENA_NavOn = 2142;
 constexpr int VR_ARENA_NavStep = 2143;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm info_arena_nav {55987}; // "info_arena_nav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -54,10 +48,10 @@ void VR_ARENA_NavScan ()
 {
 	QCPP_FN (VR_ARENA_NavScan);
 	G->ar_nav_scanned = 1.0f;
-	int e = bi::find (G->world, fld::classname, qstr::info_arena_nav).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("info_arena_nav")).ofs ();
 	while (frame.turn () && e)
 	{
-		if (QI (QCPP_SNE (E (e)->target, qstr::empty)))
+		if (QI (QCPP_SNE (E (e)->target, QS (""))))
 		{
 			int top = bi::find (G->world, fld::targetname, E (e)->target).ofs ();
 			if (top)
@@ -68,7 +62,7 @@ void VR_ARENA_NavScan ()
 		}
 		Ent (e).set (&qfields::ar_nav_next, G->ar_nav_first);
 		G->ar_nav_first = Ent (e);
-		e = bi::find (Ent (e), fld::classname, qstr::info_arena_nav).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("info_arena_nav")).ofs ();
 	}
 }
 

@@ -64,18 +64,6 @@ constexpr int ad_invsword_dieb11 = 16590;
 constexpr int ad_invsword_die = 16591;
 constexpr int ad_monster_sword = 16592;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm knight_ksight_wav {53629}; // "knight/ksight.wav"
-constexpr game::StrImm progs_mon_sword_mdl {69234}; // "progs/mon_sword.mdl"
-constexpr game::StrImm was_slit_open_by_a_phantom {56604}; // " was slit open by a Phantom Swordsman\n"
-constexpr game::StrImm weapons_sword1a_wav {68693}; // "weapons/sword1a.wav"
-constexpr game::StrImm weapons_sword1b_wav {68694}; // "weapons/sword1b.wav"
-constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
-constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -91,20 +79,20 @@ void ad_invsword_sword_sound (Ent self)
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword1a_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword1a.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (self->lip < 0.5f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword2a_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword2a.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (self->lip < 0.75f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword1b_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword1b.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword2b_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword2b.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_invsword.qc:45
@@ -218,30 +206,30 @@ void ad_monster_sword ()
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_sword_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_sword.mdl"));
 	bi::precache_model (self->mdl);
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	if (qbi::random () < 0.5f)
 	{
-		self.set (&qfields::ad_gib2mdl, qstr::empty);
+		self.set (&qfields::ad_gib2mdl, QS (""));
 	}
 	if (qbi::random () < 0.5f)
 	{
-		self.set (&qfields::ad_gib3mdl, qstr::empty);
+		self.set (&qfields::ad_gib3mdl, QS (""));
 	}
 	self.set (&qfields::ad_idle_sound, game::Str (G->ad_SOUND_EMPTY));
 	bi::precache_sound (self->ad_idle_sound);
-	self.set (&qfields::ad_sight_sound, qstr::knight_ksight_wav);
+	self.set (&qfields::ad_sight_sound, QS ("knight/ksight.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	self.set (&qfields::ad_pain_sound, game::Str (G->ad_SOUND_IMP_METAL2));
 	bi::precache_sound (self->ad_pain_sound);
 	self.set (&qfields::ad_death_sound, game::Str (G->ad_SOUND_BRK_METAL));
 	bi::precache_sound (self->ad_death_sound);
 	bi::precache_sound (Str (G->ad_GIB_SOUND_METALB));
-	bi::precache_sound (qstr::weapons_sword1a_wav);
-	bi::precache_sound (qstr::weapons_sword1b_wav);
-	bi::precache_sound (qstr::weapons_sword2a_wav);
-	bi::precache_sound (qstr::weapons_sword2b_wav);
+	bi::precache_sound (QS ("weapons/sword1a.wav"));
+	bi::precache_sound (QS ("weapons/sword1b.wav"));
+	bi::precache_sound (QS ("weapons/sword2a.wav"));
+	bi::precache_sound (QS ("weapons/sword2b.wav"));
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// Static item, no movement
@@ -270,7 +258,7 @@ void ad_monster_sword ()
 	self.set (&qfields::ad_bleedcolour, qk::ad_MON_BCOLOR_WHITE);
 	// Where's the tiny swordfeet!
 	self.set (&qfields::ad_steptype, qk::ad_FS_FLYING);
-	self.set (&qfields::ad_deathstring, qstr::was_slit_open_by_a_phantom);
+	self.set (&qfields::ad_deathstring, QS (" was slit open by a Phantom Swordsman\n"));
 	if (self->delay <= 0.0f)
 	{
 		self.set (&qfields::delay, 0.100000001f);

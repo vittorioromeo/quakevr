@@ -30,17 +30,6 @@ constexpr int cu_W_FireAxe = 22091;
 constexpr int cu_player_run = 22185;
 constexpr int cu_player_axe = 22225;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm boss {61606}; // "boss"
-constexpr game::StrImm player_axhit2_wav {53747}; // "player/axhit2.wav"
-constexpr game::StrImm weapons_ax1_wav {54512}; // "weapons/ax1.wav"
-constexpr game::StrImm weapons_axhit1_wav {75793}; // "weapons/axhit1.wav"
-constexpr game::StrImm weapons_axhit2_wav {75794}; // "weapons/axhit2.wav"
-constexpr game::StrImm zombie {55627}; // "zombie"
-constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -52,7 +41,7 @@ namespace qc
 void cu_W_AxeWhiffSound (Ent self)
 {
 	QCPP_FN (cu_W_AxeWhiffSound);
-	qc::sound (self, qk::CHAN_OTHER, qstr::weapons_ax1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_OTHER, QS ("weapons/ax1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // copper/cu_w_axe.qc:21
@@ -61,10 +50,10 @@ void cu_W_AxeHitSound (Ent self)
 	QCPP_FN (cu_W_AxeHitSound);
 	if (qbi::random () < 0.5f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_axhit1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/axhit1.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_axhit2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/axhit2.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // copper/cu_w_axe.qc:30
@@ -155,7 +144,7 @@ void cu_W_FireAxe ()
 		qc::cu_T_Damage (G->trace_ent, G->self, G->self, 24.0f, qk::cu_DMGTYPE_MELEE);
 		if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
-			if (QCPP_SEQ (E (G->trace_ent)->cu_type, qstr::zombie))
+			if (QCPP_SEQ (E (G->trace_ent)->cu_type, QS ("zombie")))
 			{
 				qc::cu_zombie_knockdown (G->trace_ent);
 			}
@@ -163,7 +152,7 @@ void cu_W_FireAxe ()
 		}
 		else
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, qstr::zombie_z_hit_wav, 1.0f, qk::ATTN_IDLE);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS ("zombie/z_hit.wav"), 1.0f, qk::ATTN_IDLE);
 		}
 		if (!(qc::cu_has_quad (G->self) != 0.0f))
 		{
@@ -171,7 +160,7 @@ void cu_W_FireAxe ()
 		}
 		if (!(((E (G->trace_ent)->movetype == qk::MOVETYPE_STEP) || (E (G->trace_ent)->movetype == qk::MOVETYPE_WALK)) &&
 		      (E (G->trace_ent)->maxs.x <= 32.0f) && (E (G->trace_ent)->health > 0.0f) &&
-		      QCPP_SNE (E (G->trace_ent)->cu_type, qstr::boss)))
+		      QCPP_SNE (E (G->trace_ent)->cu_type, QS ("boss"))))
 		{
 			return;
 		}
@@ -185,7 +174,7 @@ void cu_W_FireAxe ()
 		G->trace_ent.set (&qfields::flags, t90);
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::player_axhit2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("player/axhit2.wav"), 1.0f, qk::ATTN_NORM);
 	qc::cu_gunshot (cu_org);
 }
 } // namespace qc

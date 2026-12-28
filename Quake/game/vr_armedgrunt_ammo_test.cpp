@@ -34,80 +34,6 @@ constexpr int VR_AGAM_ClearBackpacks = 21314;
 constexpr int VR_AGAM_Begin = 21315;
 constexpr int VR_AGAM_Frame = 21316;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ad_centurion_plasma_gun {74042}; // "AD centurion plasma gun"
-constexpr game::StrImm ad_crossbow {74045}; // "AD crossbow"
-constexpr game::StrImm ad_defender_shotgun {74041}; // "AD defender shotgun"
-constexpr game::StrImm ad_flamethrower {74043}; // "AD flamethrower"
-constexpr game::StrImm ad_grenade_launcher {74040}; // "AD grenade launcher"
-constexpr game::StrImm ad_plasma_gun {74048}; // "AD plasma gun"
-constexpr game::StrImm ad_plasma_rifle {71106}; // "AD plasma rifle"
-constexpr game::StrImm ad_poison_sprayer {74044}; // "AD poison sprayer"
-constexpr game::StrImm ad_rocket_launcher {74039}; // "AD rocket launcher"
-constexpr game::StrImm ad_shadow_axe {74046}; // "AD shadow axe"
-constexpr game::StrImm ad_widowmaker {74047}; // "AD widowmaker"
-constexpr game::StrImm agammo {74057}; // "agammo"
-constexpr game::StrImm agammo_s_nl {74034}; // "agammo: %s\n"
-constexpr game::StrImm axe {59883}; // "axe"
-constexpr game::StrImm backpack_g_g_g_g_g {74069}; // "backpack %g %g %g %g (+%g %g %g)"
-constexpr game::StrImm burst_rifle {72226}; // "burst rifle"
-constexpr game::StrImm case_end {74074}; // "case end"
-constexpr game::StrImm case_g_s {74061}; // "case %g %s"
-constexpr game::StrImm case_g_s_skipped_no_arcane {74060}; // "case %g %s: skipped (no Arcane Dimensions data)"
-constexpr game::StrImm chainsaw {55232}; // "chainsaw"
-constexpr game::StrImm crowbar {57739}; // "crowbar"
-constexpr game::StrImm disarmed_burst_rifle {74052}; // "disarmed burst rifle"
-constexpr game::StrImm disarmed_shotgun {74051}; // "disarmed shotgun"
-constexpr game::StrImm done {72941}; // "done:"
-constexpr game::StrImm dual_revolver_nail_pistol {74049}; // "dual revolver + nail pistol"
-constexpr game::StrImm dual_shotgun_burst_rifle {74050}; // "dual shotgun + burst rifle"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm enforcer_rifle {74036}; // "enforcer rifle"
-constexpr game::StrImm expected_g_g_g_g_g {74073}; // "expected %g %g %g %g (+%g %g %g):"
-constexpr game::StrImm expected_none_g_g_g_g {74072}; // "expected none (%g %g %g %g +%g %g %g not dropped):"
-constexpr game::StrImm fail {53507}; // "FAIL"
-constexpr game::StrImm fists {55237}; // "fists"
-constexpr game::StrImm flare_gun {74037}; // "flare gun"
-constexpr game::StrImm func_button {54047}; // "func_button"
-constexpr game::StrImm g_shots_g_blows_g_reloads {74066}; // "%g shots, %g blows, %g reloads%s:"
-constexpr game::StrImm grenade_launcher {72227}; // "grenade launcher"
-constexpr game::StrImm laser_cannon {71100}; // "laser cannon"
-constexpr game::StrImm left {74062}; // "; left: "
-constexpr game::StrImm mjolnir {57741}; // "mjolnir"
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n2 {54925}; // "2"
-constexpr game::StrImm nail_pistol {72223}; // "nail pistol"
-constexpr game::StrImm nailgun {58998}; // "nailgun"
-constexpr game::StrImm no_backpack {74070}; // "no backpack"
-constexpr game::StrImm no_weapon {74053}; // "no weapon"
-constexpr game::StrImm pass {53506}; // "PASS"
-constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
-constexpr game::StrImm proximity_gun {72230}; // "proximity gun"
-constexpr game::StrImm revolver {58166}; // "revolver"
-constexpr game::StrImm rocket_launcher {72231}; // "rocket launcher"
-constexpr game::StrImm s_clip_g_g_reserve_g {74054}; // "%s clip %g/%g, reserve %g (%.1f magazines)"
-constexpr game::StrImm s_damage_g_hits_2f_a {74065}; // "%s damage: %g hits, %.2f a hit before the armed scale, %...."
-constexpr game::StrImm s_killed_health_g_s_model {74067}; // "%s killed: health %g, %s, model %s"
-constexpr game::StrImm s_knocked_out_of_its_hand {74064}; // "%s: knocked out of its hand, %g in reserve before, %g in ..."
-constexpr game::StrImm s_loot_s {74071}; // "%s loot: %s, "
-constexpr game::StrImm s_s {56300}; // "%s %s"
-constexpr game::StrImm s_spawn_s {74063}; // "%s spawn: %s:"
-constexpr game::StrImm s_still_alive_after_the_blow {74068}; // "%s still alive after the blow: health %g, takedamage %g, ..."
-constexpr game::StrImm shotgun {58864}; // "shotgun"
-constexpr game::StrImm start_vr_agrunt_damage_scale_g {74059}; // "start: vr_agrunt_damage_scale %g, vr_agrunt_reserve %g, s..."
-constexpr game::StrImm super_axe {74038}; // "super axe"
-constexpr game::StrImm super_nailgun {72225}; // "super nailgun"
-constexpr game::StrImm super_shotgun {58865}; // "super shotgun"
-constexpr game::StrImm sword {59838}; // "sword"
-constexpr game::StrImm the_test {54858}; // "the test"
-constexpr game::StrImm thunderbolt {74035}; // "thunderbolt"
-constexpr game::StrImm timed_out {61011}; // " (timed out)"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm vr_debug_sound_log {74058}; // "vr_debug_sound_log"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -122,7 +48,7 @@ void VR_AGAM_Print (Str s)
 {
 	QCPP_FN (VR_AGAM_Print);
 	// void(string s) VR_AGAM_Print = { bprint(sprintf("agammo: %s\n", s)); };
-	bi::bprint (bi::sprintf (qstr::agammo_s_nl, s));
+	bi::bprint (bi::sprintf (QS ("agammo: %s\n"), s));
 }
 
 // vr_armedgrunt_ammo_test.qc:41
@@ -132,13 +58,13 @@ void VR_AGAM_Check (Str what, float ok)
 	int ternary;
 	if (ok != 0.0f)
 	{
-		ternary = qstr::pass.id ();
+		ternary = QS ("PASS").id ();
 	}
 	else
 	{
-		ternary = qstr::fail.id ();
+		ternary = QS ("FAIL").id ();
 	}
-	qc::VR_AGAM_Print (Str (QI (bi::sprintf (qstr::s_s, what, ternary).bits ())));
+	qc::VR_AGAM_Print (Str (QI (bi::sprintf (QS ("%s %s"), what, ternary).bits ())));
 	qc::VR_Test_Count (ok);
 }
 
@@ -152,114 +78,114 @@ float VR_AGAM_Code (float i)
 	float ad = qc::VR_ADGun_Available ();
 	if (i == 0.0f)
 	{
-		G->vr_agam_name = qstr::fists;
+		G->vr_agam_name = QS ("fists");
 		return -1.0f;
 	}
 	if (i == 1.0f)
 	{
-		G->vr_agam_name = qstr::axe;
+		G->vr_agam_name = QS ("axe");
 		return WID_AXE;
 	}
 	if (i == 2.0f)
 	{
-		G->vr_agam_name = qstr::sword;
+		G->vr_agam_name = QS ("sword");
 		return WID_SWORD;
 	}
 	if (i == 3.0f)
 	{
-		G->vr_agam_name = qstr::crowbar;
+		G->vr_agam_name = QS ("crowbar");
 		return WID_CROWBAR;
 	}
 	if (i == 4.0f)
 	{
-		G->vr_agam_name = qstr::chainsaw;
+		G->vr_agam_name = QS ("chainsaw");
 		return WID_CHAINSAW;
 	}
 	if (i == 5.0f)
 	{
-		G->vr_agam_name = qstr::mjolnir;
+		G->vr_agam_name = QS ("mjolnir");
 		return WID_MJOLNIR;
 	}
 	if (i == 6.0f)
 	{
-		G->vr_agam_name = qstr::shotgun;
+		G->vr_agam_name = QS ("shotgun");
 		return WID_SHOTGUN;
 	}
 	if (i == 7.0f)
 	{
-		G->vr_agam_name = qstr::super_shotgun;
+		G->vr_agam_name = QS ("super shotgun");
 		return WID_SUPER_SHOTGUN;
 	}
 	if (i == 8.0f)
 	{
-		G->vr_agam_name = qstr::nailgun;
+		G->vr_agam_name = QS ("nailgun");
 		return WID_NAILGUN;
 	}
 	if (i == 9.0f)
 	{
-		G->vr_agam_name = qstr::super_nailgun;
+		G->vr_agam_name = QS ("super nailgun");
 		return WID_SUPER_NAILGUN;
 	}
 	if (i == 10.0f)
 	{
-		G->vr_agam_name = qstr::grenade_launcher;
+		G->vr_agam_name = QS ("grenade launcher");
 		return WID_GRENADE_LAUNCHER;
 	}
 	if (i == 11.0f)
 	{
-		G->vr_agam_name = qstr::rocket_launcher;
+		G->vr_agam_name = QS ("rocket launcher");
 		return WID_ROCKET_LAUNCHER;
 	}
 	if (i == 12.0f)
 	{
-		G->vr_agam_name = qstr::thunderbolt;
+		G->vr_agam_name = QS ("thunderbolt");
 		return WID_LIGHTNING;
 	}
 	if (i == 13.0f)
 	{
-		G->vr_agam_name = qstr::laser_cannon;
+		G->vr_agam_name = QS ("laser cannon");
 		return WID_LASER_CANNON;
 	}
 	if (i == 14.0f)
 	{
-		G->vr_agam_name = qstr::proximity_gun;
+		G->vr_agam_name = QS ("proximity gun");
 		return WID_PROXIMITY_GUN;
 	}
 	if (i == 15.0f)
 	{
-		G->vr_agam_name = qstr::burst_rifle;
+		G->vr_agam_name = QS ("burst rifle");
 		return WID_GRUNTGUN;
 	}
 	if (i == 16.0f)
 	{
-		G->vr_agam_name = qstr::enforcer_rifle;
+		G->vr_agam_name = QS ("enforcer rifle");
 		return WID_ENFRIFLE;
 	}
 	if (i == 17.0f)
 	{
-		G->vr_agam_name = qstr::nail_pistol;
+		G->vr_agam_name = QS ("nail pistol");
 		return WID_NAILPISTOL;
 	}
 	if (i == 18.0f)
 	{
-		G->vr_agam_name = qstr::flare_gun;
+		G->vr_agam_name = QS ("flare gun");
 		return WID_FLAREGUN;
 	}
 	if (i == 19.0f)
 	{
-		G->vr_agam_name = qstr::revolver;
+		G->vr_agam_name = QS ("revolver");
 		return WID_REVOLVER;
 	}
 	// if(i == 20) { vr_agam_name = "super axe"; return WID_SUPERAXE; }
 	if (i == 20.0f)
 	{
-		G->vr_agam_name = qstr::super_axe;
+		G->vr_agam_name = QS ("super axe");
 		return 18.0f;
 	}
 	// if(i == 21) { vr_agam_name = "AD rocket launcher"; return ad ? WID_ADROCKET : 0; }
 	if (i == 21.0f)
 	{
-		G->vr_agam_name = qstr::ad_rocket_launcher;
+		G->vr_agam_name = QS ("AD rocket launcher");
 		if (ad != 0.0f)
 		{
 			ternary = 20.0f;
@@ -271,7 +197,7 @@ float VR_AGAM_Code (float i)
 	// if(i == 22) { vr_agam_name = "AD grenade launcher"; return ad ? WID_ADGRENADE : 0; }
 	if (i == 22.0f)
 	{
-		G->vr_agam_name = qstr::ad_grenade_launcher;
+		G->vr_agam_name = QS ("AD grenade launcher");
 		if (ad != 0.0f)
 		{
 			ternary_77502 = 21.0f;
@@ -283,7 +209,7 @@ float VR_AGAM_Code (float i)
 	// if(i == 23) { vr_agam_name = "AD plasma rifle"; return ad ? WID_ADPLASMA : 0; }
 	if (i == 23.0f)
 	{
-		G->vr_agam_name = qstr::ad_plasma_rifle;
+		G->vr_agam_name = QS ("AD plasma rifle");
 		if (ad != 0.0f)
 		{
 			ternary_77503 = 22.0f;
@@ -295,7 +221,7 @@ float VR_AGAM_Code (float i)
 	// if(i == 24) { vr_agam_name = "AD defender shotgun"; return ad ? WID_ADDEFENDER : 0; }
 	if (i == 24.0f)
 	{
-		G->vr_agam_name = qstr::ad_defender_shotgun;
+		G->vr_agam_name = QS ("AD defender shotgun");
 		if (ad != 0.0f)
 		{
 			ternary_77504 = 23.0f;
@@ -307,7 +233,7 @@ float VR_AGAM_Code (float i)
 	// if(i == 25) { vr_agam_name = "AD centurion plasma gun"; return ad ? WID_ADCENTURION : 0; }
 	if (i == 25.0f)
 	{
-		G->vr_agam_name = qstr::ad_centurion_plasma_gun;
+		G->vr_agam_name = QS ("AD centurion plasma gun");
 		if (ad != 0.0f)
 		{
 			ternary_77505 = 25.0f;
@@ -319,7 +245,7 @@ float VR_AGAM_Code (float i)
 	// if(i == 26) { vr_agam_name = "AD flamethrower"; return ad ? WID_ADPYRO : 0; }
 	if (i == 26.0f)
 	{
-		G->vr_agam_name = qstr::ad_flamethrower;
+		G->vr_agam_name = QS ("AD flamethrower");
 		if (ad != 0.0f)
 		{
 			ternary_77506 = 26.0f;
@@ -331,7 +257,7 @@ float VR_AGAM_Code (float i)
 	// if(i == 27) { vr_agam_name = "AD poison sprayer"; return ad ? WID_ADFUMIGATOR : 0; }
 	if (i == 27.0f)
 	{
-		G->vr_agam_name = qstr::ad_poison_sprayer;
+		G->vr_agam_name = QS ("AD poison sprayer");
 		if (ad != 0.0f)
 		{
 			ternary_77507 = 27.0f;
@@ -343,7 +269,7 @@ float VR_AGAM_Code (float i)
 	// if(i == 28) { vr_agam_name = "AD crossbow"; return ad ? WID_ADCROSSBOW : 0; }
 	if (i == 28.0f)
 	{
-		G->vr_agam_name = qstr::ad_crossbow;
+		G->vr_agam_name = QS ("AD crossbow");
 		if (ad != 0.0f)
 		{
 			ternary_77508 = 28.0f;
@@ -354,7 +280,7 @@ float VR_AGAM_Code (float i)
 	}
 	if (i == 29.0f)
 	{
-		G->vr_agam_name = qstr::ad_shadow_axe;
+		G->vr_agam_name = QS ("AD shadow axe");
 		if (ad != 0.0f)
 		{
 			ternary_77509 = qk::VR_AG_CODE_SHADOWAXE;
@@ -365,7 +291,7 @@ float VR_AGAM_Code (float i)
 	}
 	if (i == 30.0f)
 	{
-		G->vr_agam_name = qstr::ad_widowmaker;
+		G->vr_agam_name = QS ("AD widowmaker");
 		if (ad != 0.0f)
 		{
 			ternary_77510 = qk::VR_AG_CODE_WIDOWMAKER;
@@ -376,7 +302,7 @@ float VR_AGAM_Code (float i)
 	}
 	if (i == 31.0f)
 	{
-		G->vr_agam_name = qstr::ad_plasma_gun;
+		G->vr_agam_name = QS ("AD plasma gun");
 		if (ad != 0.0f)
 		{
 			ternary_77511 = qk::VR_AG_CODE_PLASMAGUN;
@@ -387,24 +313,24 @@ float VR_AGAM_Code (float i)
 	}
 	if (i == 32.0f)
 	{
-		G->vr_agam_name = qstr::dual_revolver_nail_pistol;
+		G->vr_agam_name = QS ("dual revolver + nail pistol");
 		G->vr_agt_weapon2 = WID_NAILPISTOL;
 		return WID_REVOLVER;
 	}
 	if (i == 33.0f)
 	{
-		G->vr_agam_name = qstr::dual_shotgun_burst_rifle;
+		G->vr_agam_name = QS ("dual shotgun + burst rifle");
 		G->vr_agt_weapon2 = WID_GRUNTGUN;
 		return WID_SHOTGUN;
 	}
 	if (i == 34.0f)
 	{
-		G->vr_agam_name = qstr::disarmed_shotgun;
+		G->vr_agam_name = QS ("disarmed shotgun");
 		return WID_SHOTGUN;
 	}
 	if (i == 35.0f)
 	{
-		G->vr_agam_name = qstr::disarmed_burst_rifle;
+		G->vr_agam_name = QS ("disarmed burst rifle");
 		return WID_GRUNTGUN;
 	}
 	return 0.0f;
@@ -416,12 +342,12 @@ float VR_AGAM_SpawnOk (Ent p, float reserve)
 	QCPP_FN (VR_AGAM_SpawnOk);
 	if (!p)
 	{
-		G->vr_agam_line = qstr::no_weapon;
+		G->vr_agam_line = QS ("no weapon");
 		return 1.0f;
 	}
 	float size = qc::VR_AG_ClipOf (game::self (), E (p)->weapon, E (p)->weaponinst);
 	G->vr_agam_line = game::Str (
-	    bi::sprintf (qstr::s_clip_g_g_reserve_g,
+	    bi::sprintf (QS ("%s clip %g/%g, reserve %g (%.1f magazines)"),
 	                 E (p)->netname.bits (),
 	                 E (E (p)->weaponinst)->wi_clip,
 	                 size,
@@ -498,7 +424,7 @@ Ent VR_AGAM_Backpack ()
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
-		int t0 = QI (QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl));
+		int t0 = QI (QCPP_SEQ (E (e)->model, QS ("progs/backpack.mdl")));
 		if (t0)
 		{
 			t1 = E (e)->vr_wp_state != qk::VR_WP_WORN;
@@ -521,7 +447,7 @@ void VR_AGAM_ClearBackpacks ()
 	while (frame.turn () && e)
 	{
 		int n = bi::nextent (Ent (e)).ofs ();
-		int t0 = QI (QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl));
+		int t0 = QI (QCPP_SEQ (E (e)->model, QS ("progs/backpack.mdl")));
 		if (t0)
 		{
 			t1 = E (e)->vr_wp_state != qk::VR_WP_WORN;
@@ -575,42 +501,43 @@ void VR_AGAM_Frame ()
 	{
 		if (!QI (G->vr_agam_nested))
 		{
-			qc::VR_Test_Nest (qstr::agammo, qk::VR_TEST_LOUD);
+			qc::VR_Test_Nest (QS ("agammo"), qk::VR_TEST_LOUD);
 			G->vr_agam_nested = 1.0f;
 		}
 		if ((G->vr_test_pass + G->vr_test_fail) == 0.0f)
 		{
-			bi::cvar_set (qstr::vr_debug_sound_log, qstr::n2);
-			int bt = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
+			bi::cvar_set (QS ("vr_debug_sound_log"), QS ("2"));
+			int bt = bi::find (G->world, fld::classname, QS ("func_button")).ofs ();
 			while (frame.turn () && bt)
 			{
 				Ent (bt).set (&qfields::takedamage, qk::DAMAGE_NO);
-				bt = bi::find (Ent (bt), fld::classname, qstr::func_button).ofs ();
+				bt = bi::find (Ent (bt), fld::classname, QS ("func_button")).ofs ();
 			}
 			t0 = QI (qbi::cvar_hget (G->cvarh_vr_agrunt_damage_scale));
 			t1 = qbi::cvar_hget (G->cvarh_vr_agrunt_reserve);
 			F (OFS_RETURN) = qc::VR_ADGun_Available ();
-			qc::VR_AGAM_Print (
-			    Str (QI (bi::sprintf (qstr::start_vr_agrunt_damage_scale_g, t0, t1, G->skill, F (OFS_RETURN)).bits ())));
+			qc::VR_AGAM_Print (Str (QI (
+			    bi::sprintf (QS ("start: vr_agrunt_damage_scale %g, vr_agrunt_reserve %g, skill %g, AD %g"), t0, t1, G->skill, F (OFS_RETURN))
+			        .bits ())));
 		}
 		if (G->vr_agam_i >= G->vr_agam_last)
 		{
-			bi::cvar_set (qstr::vr_debug_sound_log, qstr::n0);
-			qc::VR_Test_VerdictPart (qstr::done);
+			bi::cvar_set (QS ("vr_debug_sound_log"), QS ("0"));
+			qc::VR_Test_VerdictPart (QS ("done:"));
 			float agamPass = G->vr_test_pass;
 			float agamFail = G->vr_test_fail;
 			qc::VR_Test_Unnest ();
 			// (agtest's "test N over" counts these)
 			G->vr_test_pass = agamPass;
 			G->vr_test_fail = agamFail;
-			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 			return;
 		}
 		float code = qc::VR_AGAM_Code (G->vr_agam_i);
 		if (code == 0.0f)
 		{
-			qc::VR_AGAM_Print (
-			    Str (QI (bi::sprintf (qstr::case_g_s_skipped_no_arcane, G->vr_agam_i, G->vr_agam_name).bits ())));
+			qc::VR_AGAM_Print (Str (QI (
+			    bi::sprintf (QS ("case %g %s: skipped (no Arcane Dimensions data)"), G->vr_agam_i, G->vr_agam_name).bits ())));
 			G->vr_agam_i = G->vr_agam_i + 1.0f;
 			return;
 		}
@@ -627,17 +554,17 @@ void VR_AGAM_Frame ()
 		g_ = qc::VR_AGT_Spawn (code, dist).ofs ();
 		G->vr_agt_weapon2 = 0.0f;
 		G->vr_agam_g = Ent (g_);
-		qc::VR_AGAM_Print (Str (QI (bi::sprintf (qstr::case_g_s, G->vr_agam_i, G->vr_agam_name).bits ())));
+		qc::VR_AGAM_Print (Str (QI (bi::sprintf (QS ("case %g %s"), G->vr_agam_i, G->vr_agam_name).bits ())));
 		float ok = qc::VR_AGAM_SpawnOk (E (g_)->vr_ag_prop, E (g_)->vr_ag_reserve);
 		int line = G->vr_agam_line.id ();
 		if (E (g_)->vr_ag_prop2)
 		{
 			ok = qc::VR_AGAM_SpawnOk (E (g_)->vr_ag_prop2, E (g_)->vr_ag_reserve2) && ok;
 			// (strcat takes two: a third was dropped)
-			bi::strcat (qstr::left, G->vr_agam_line);
+			bi::strcat (QS ("; left: "), G->vr_agam_line);
 			line = bi::strcat (Str (line), Str (QI (F (OFS_RETURN)))).id ();
 		}
-		qc::VR_AGAM_Check (Str (QI (bi::sprintf (qstr::s_spawn_s, G->vr_agam_name, line).bits ())), ok);
+		qc::VR_AGAM_Check (Str (QI (bi::sprintf (QS ("%s spawn: %s:"), G->vr_agam_name, line).bits ())), ok);
 		G->vr_agam_disarmed = 0.0f;
 		G->vr_agam_disarm_aid = qk::AID_NONE;
 		t0 = QI ((G->vr_agam_i == 34.0f) || (G->vr_agam_i == 35.0f));
@@ -646,7 +573,7 @@ void VR_AGAM_Frame ()
 			G->vr_agam_disarmed = E (g_)->vr_ag_reserve;
 			G->vr_agam_disarm_aid = qc::WeaponIdToAmmoId (E (g_)->vr_ag_wid, E (g_)->vr_ag_wflags);
 			float dwid = E (g_)->vr_ag_wid;
-			qc::VR_AG_Disarm (Ent (g_), glm::vec3 (1.0f, 0.0f, 0.0f), 150.0f, qstr::the_test);
+			qc::VR_AG_Disarm (Ent (g_), glm::vec3 (1.0f, 0.0f, 0.0f), 150.0f, QS ("the test"));
 			if (G->vr_agam_disarm_aid != qk::AID_NONE)
 			{
 				t0 = QI (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (g_), G->vr_agam_disarm_aid));
@@ -657,7 +584,10 @@ void VR_AGAM_Frame ()
 				ternary_77513 = E (g_)->vr_ag_pocket_wid == dwid ? E (g_)->vr_ag_pocket_n : 0.0f;
 			}
 			float kept = ternary_77513;
-			bi::sprintf (qstr::s_knocked_out_of_its_hand, G->vr_agam_name, G->vr_agam_disarmed, kept);
+			bi::sprintf (QS ("%s: knocked out of its hand, %g in reserve before, %g in its pockets:"),
+			             G->vr_agam_name,
+			             G->vr_agam_disarmed,
+			             kept);
 			t0 = QI (kept == G->vr_agam_disarmed);
 			qc::VR_AGAM_Check (Str (QI (F (OFS_RETURN))), QF (t0));
 		}
@@ -725,17 +655,17 @@ void VR_AGAM_Frame ()
 		}
 		float raw = G->vr_agr_pl_raw - G->vr_agam_raw0;
 		float dmg = G->vr_agr_pl_dmg - G->vr_agam_dmg0;
-		bi::sprintf (qstr::s_damage_g_hits_2f_a,
+		bi::sprintf (QS ("%s damage: %g hits, %.2f a hit before the armed scale, %.2f after, "),
 		             G->vr_agam_name,
 		             hits,
 		             hits > 0.0f ? raw / hits : 0.0f,
 		             hits > 0.0f ? dmg / hits : 0.0f);
 		t1 = F (OFS_RETURN);
-		bi::sprintf (qstr::g_shots_g_blows_g_reloads,
+		bi::sprintf (QS ("%g shots, %g blows, %g reloads%s:"),
 		             E (g_)->vr_ag_total_shots,
 		             E (g_)->vr_ag_strikes,
 		             E (g_)->vr_ag_reloads,
-		             done != 0.0f ? qstr::empty.id () : qstr::timed_out.id ());
+		             done != 0.0f ? QS ("").id () : QS (" (timed out)").id ());
 		bi::strcat (Str (QI (t1)), Str (QI (F (OFS_RETURN))));
 		// (the proximity gun: test 1's
 		t0 = QI (G->vr_agam_i == 14.0f);
@@ -750,7 +680,7 @@ void VR_AGAM_Frame ()
 		qc::VR_AGAM_ClearBackpacks ();
 		qc::T_Damage (Ent (g_), Ent (pl), Ent (pl), 5000.0f);
 		qc::VR_AGAM_Print (Str (
-		    QI (bi::sprintf (qstr::s_killed_health_g_s_model,
+		    QI (bi::sprintf (QS ("%s killed: health %g, %s, model %s"),
 		                     G->vr_agam_name,
 		                     E (g_)->health,
 		                     E (g_)->classname.bits (),
@@ -764,10 +694,10 @@ void VR_AGAM_Frame ()
 	{
 		t0 = QI (E (g_)->health > 0.0f);
 	}
-	if (QF (g_) && QF (t0) && QCPP_SEQ (E (g_)->classname, qstr::monster_army) && (G->time < (G->vr_agam_until + 3.0f)))
+	if (QF (g_) && QF (t0) && QCPP_SEQ (E (g_)->classname, QS ("monster_army")) && (G->time < (G->vr_agam_until + 3.0f)))
 	{
 		qc::VR_AGAM_Print (Str (QI (
-		    bi::sprintf (qstr::s_still_alive_after_the_blow,
+		    bi::sprintf (QS ("%s still alive after the blow: health %g, takedamage %g, knockdown %g, armour type %g mask %g, plate's save %g"),
 		                 G->vr_agam_name,
 		                 E (g_)->health,
 		                 E (g_)->takedamage,
@@ -805,7 +735,7 @@ void VR_AGAM_Frame ()
 	same = QF (ternary_77527);
 	if (b)
 	{
-		t0 = QI (bi::sprintf (qstr::backpack_g_g_g_g_g,
+		t0 = QI (bi::sprintf (QS ("backpack %g %g %g %g (+%g %g %g)"),
 		                      E (b)->ammo_shells,
 		                      E (b)->ammo_nails,
 		                      E (b)->ammo_rockets,
@@ -818,13 +748,14 @@ void VR_AGAM_Frame ()
 	}
 	else
 	{
-		ternary_77529 = qstr::no_backpack.id ();
+		ternary_77529 = QS ("no backpack").id ();
 	}
 	int got = ternary_77529;
 	// VR_AGAM_Check(strcat(sprintf("%s loot: %s, ", vr_agam_name, got), sprintf(none ? "expected none (%g %g %g %g +%g %g %g not dropped):" : "expected %g %g %g %g (+
-	bi::sprintf (qstr::s_loot_s, G->vr_agam_name, got);
+	bi::sprintf (QS ("%s loot: %s, "), G->vr_agam_name, got);
 	t1 = F (OFS_RETURN);
-	bi::sprintf (Str (none != 0.0f ? qstr::expected_none_g_g_g_g.id () : qstr::expected_g_g_g_g_g.id ()),
+	bi::sprintf (Str (none != 0.0f ? QS ("expected none (%g %g %g %g +%g %g %g not dropped):").id ()
+	                               : QS ("expected %g %g %g %g (+%g %g %g):").id ()),
 	             G->vr_agam_e[1],
 	             G->vr_agam_e[2],
 	             G->vr_agam_e[3],
@@ -833,7 +764,7 @@ void VR_AGAM_Frame ()
 	             G->vr_agam_e[6],
 	             G->vr_agam_e[7]);
 	qc::VR_AGAM_Check (Str (QI (bi::strcat (Str (QI (t1)), Str (QI (F (OFS_RETURN)))).bits ())), same);
-	qc::VR_AGAM_Print (qstr::case_end);
+	qc::VR_AGAM_Print (QS ("case end"));
 	G->vr_agam_i = G->vr_agam_i + 1.0f;
 	G->vr_agam_step = 0.0f;
 }

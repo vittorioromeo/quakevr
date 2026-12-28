@@ -15,15 +15,6 @@ namespace fnum
 constexpr int push_use = 7046;
 constexpr int func_pushable = 7047;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm comma_space {54021}; // ", "
-constexpr game::StrImm pushablewall {62260}; // "pushablewall"
-constexpr game::StrImm pushablewallproxy {62261}; // "pushablewallproxy"
-constexpr game::StrImm x_move_nl_nl_nl_nl {62258}; // " x move\n\n\n\n"
-constexpr game::StrImm y_move_nl_nl_nl_nl {62259}; // " y move\n\n\n\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -38,10 +29,10 @@ void push_use (Ent self)
 	bi::makevectors (E (G->other)->angles);
 	float x = qbi::fabs (E (G->other)->velocity.x);
 	float y = qbi::fabs (E (G->other)->velocity.y);
-	game::dprint (x, qstr::comma_space, y);
+	game::dprint (x, QS (", "), y);
 	if (x > y)
 	{
-		bi::dprint (qstr::x_move_nl_nl_nl_nl);
+		bi::dprint (QS (" x move\n\n\n\n"));
 		if (E (G->other)->velocity.x > 0.0f)
 		{
 			bi::walkmove (0.0f, 16.0f * G->frametime);
@@ -53,7 +44,7 @@ void push_use (Ent self)
 	}
 	else
 	{
-		bi::dprint (qstr::y_move_nl_nl_nl_nl);
+		bi::dprint (QS (" y move\n\n\n\n"));
 		if (E (G->other)->velocity.y > 0.0f)
 		{
 			bi::walkmove (90.0f, 16.0f * G->frametime);
@@ -76,7 +67,7 @@ void func_pushable (Ent self)
 	QCPP_FN (func_pushable);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	self.set (&qfields::classname, qstr::pushablewall);
+	self.set (&qfields::classname, QS ("pushablewall"));
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	bi::setmodel (self, self->model);
@@ -87,7 +78,7 @@ void func_pushable (Ent self)
 	Ent (new_).set (&qfields::owner, self);
 	Ent (new_).set (&qfields::mangle, self->mangle);
 	Ent (new_).set (&qfields::angles, self->angles);
-	Ent (new_).set (&qfields::classname, qstr::pushablewallproxy);
+	Ent (new_).set (&qfields::classname, QS ("pushablewallproxy"));
 	Ent (new_).set (&qfields::solid, qk::SOLID_BBOX);
 	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	Ent (new_).set (&qfields::origin, ((self->mins + self->maxs) * 0.5f) + glm::vec3 (0.0f, 0.0f, 1.0f));

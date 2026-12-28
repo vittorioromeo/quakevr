@@ -32,22 +32,6 @@ constexpr int ad_sent_die = 17062;
 constexpr int ad_monster_sentinel = 17063;
 constexpr int ad_SentinelCheckAttack = 10285;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm jim_explode_major_wav {69240}; // "jim/explode_major.wav"
-constexpr game::StrImm progs_gib_metal1_mdl {69037}; // "progs/gib_metal1.mdl"
-constexpr game::StrImm progs_gib_metal3_mdl {69038}; // "progs/gib_metal3.mdl"
-constexpr game::StrImm progs_mon_sentinel_mdl {69479}; // "progs/mon_sentinel.mdl"
-constexpr game::StrImm sentinel_laser_wav {69478}; // "sentinel/laser.wav"
-constexpr game::StrImm sentinel_nail_wav {69477}; // "sentinel/nail.wav"
-constexpr game::StrImm sentinel_widle1_wav {69480}; // "sentinel/widle1.wav"
-constexpr game::StrImm sentinel_widle2_wav {69481}; // "sentinel/widle2.wav"
-constexpr game::StrImm sentinel_wpain_wav {69482}; // "sentinel/wpain.wav"
-constexpr game::StrImm sentinel_wsight_wav {69483}; // "sentinel/wsight.wav"
-constexpr game::StrImm was_scorched_by_a_sentinel_nl {69484}; // " was scorched by a Sentinel\n"
-constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -177,18 +161,18 @@ void ad_sent_attack (Ent self)
 		{
 			if (qbi::random () < 0.200000003f)
 			{
-				qc::sound (self, qk::CHAN_WEAPON, qstr::sentinel_nail_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_WEAPON, QS ("sentinel/nail.wav"), 1.0f, qk::ATTN_NORM);
 			}
 			else
 			{
-				qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/rocket1i.wav"), 1.0f, qk::ATTN_NORM);
 			}
 			qc::ad_launch_projectile (self, ad_org, ad_vec, qk::ad_CT_PROJ_MONNG, self->ad_attack_speed * projectile::nailScale);
 			return;
 		}
 		if (qbi::random () < 0.200000003f)
 		{
-			qc::sound (self, qk::CHAN_WEAPON, qstr::sentinel_laser_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_WEAPON, QS ("sentinel/laser.wav"), 1.0f, qk::ATTN_NORM);
 		}
 		else
 		{
@@ -260,24 +244,24 @@ void ad_monster_sentinel ()
 		return;
 	}
 	// AD naming
-	self.set (&qfields::mdl, qstr::progs_mon_sentinel_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_sentinel.mdl"));
 	// Breakable metal
-	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_metal1_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/gib_metal1.mdl"));
 	// Breakable metal
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_metal3_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_metal3.mdl"));
 	bi::precache_model (self->mdl);
 	// Generic metal1_2
 	bi::precache_model (self->ad_gib1mdl);
 	// Generic metal1_2
 	bi::precache_model (self->ad_gib2mdl);
-	self.set (&qfields::ad_idle_sound, qstr::sentinel_widle1_wav);
-	self.set (&qfields::ad_idle_sound2, qstr::sentinel_widle2_wav);
+	self.set (&qfields::ad_idle_sound, QS ("sentinel/widle1.wav"));
+	self.set (&qfields::ad_idle_sound2, QS ("sentinel/widle2.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
 	// Copy of enforcer laser
 	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
 	// Unique laser fire
-	bi::precache_sound (qstr::sentinel_laser_wav);
+	bi::precache_sound (QS ("sentinel/laser.wav"));
 	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
 	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SENTINEL_NAIL) != 0.0f)
@@ -286,15 +270,15 @@ void ad_monster_sentinel ()
 		self.set (&qfields::ad_exactskin, 1.0f);
 		// Copy of freddie nails
 		bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
-		bi::precache_sound (qstr::weapons_rocket1i_wav);
+		bi::precache_sound (QS ("weapons/rocket1i.wav"));
 		// Unique nail fire
-		bi::precache_sound (qstr::sentinel_nail_wav);
+		bi::precache_sound (QS ("sentinel/nail.wav"));
 	}
-	self.set (&qfields::ad_pain_sound, qstr::sentinel_wpain_wav);
+	self.set (&qfields::ad_pain_sound, QS ("sentinel/wpain.wav"));
 	bi::precache_sound (self->ad_pain_sound);
-	self.set (&qfields::ad_death_sound, qstr::jim_explode_major_wav);
+	self.set (&qfields::ad_death_sound, QS ("jim/explode_major.wav"));
 	bi::precache_sound (self->ad_death_sound);
-	self.set (&qfields::ad_sight_sound, qstr::sentinel_wsight_wav);
+	self.set (&qfields::ad_sight_sound, QS ("sentinel/wsight.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -334,7 +318,7 @@ void ad_monster_sentinel ()
 	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 14.0f));
 	// Has no front facing
 	self.set (&qfields::ad_sight_nofront, 1.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_scorched_by_a_sentinel_nl);
+	self.set (&qfields::ad_deathstring, QS (" was scorched by a Sentinel\n"));
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
 	self.set (&qfields::ad_resist_cells, 0.0f);

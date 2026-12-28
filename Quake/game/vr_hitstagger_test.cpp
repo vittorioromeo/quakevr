@@ -21,22 +21,6 @@ namespace fnum
 constexpr int VR_HitStagger_Test = 9373;
 constexpr int forcegrabbable_touch = 3016;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm head_punch {63810}; // "head punch"
-constexpr game::StrImm heavy_throw {63807}; // "heavy throw"
-constexpr game::StrImm hit_stagger_chances_s_health_g {63802}; // "hit stagger chances: %s (health %g of %g)"
-constexpr game::StrImm hit_stagger_state_s_knockdown_g {63804}; // "hit stagger state: %s knockdown %g stagger %g, cooldown %..."
-constexpr game::StrImm hit_stagger_test_no_live_monster {63801}; // "hit stagger test: no live monster\n"
-constexpr game::StrImm hit_stagger_test_no_prop_nl {63805}; // "hit stagger test: no prop\n"
-constexpr game::StrImm hit_stagger_test_s_1f_kg {63806}; // "hit stagger test: %s (%.1f kg) thrown at %s at %.1f m/s\n"
-constexpr game::StrImm hit_stagger_test_s_s_g {63811}; // "hit stagger test: %s %s: %g\n"
-constexpr game::StrImm strong_blow {63808}; // "strong blow"
-constexpr game::StrImm weak_tap {63809}; // "weak tap"
-constexpr game::StrImm weak_tap_3f_strong_blow_3f {63803}; // ": weak tap %.3f, strong blow %.3f, head punch %.3f, heavy..."
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -65,7 +49,7 @@ void VR_HitStagger_Test (float xMode)
 	}
 	if (best == G->world.ofs ())
 	{
-		bi::dprint (qstr::hit_stagger_test_no_live_monster);
+		bi::dprint (QS ("hit stagger test: no live monster\n"));
 		return;
 	}
 	float m2u = qc::VRMetersToUnits ();
@@ -73,7 +57,7 @@ void VR_HitStagger_Test (float xMode)
 	float throwRef = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_throw_ref));
 	if (xMode == 40.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::hit_stagger_chances_s_health_g,
+		bi::dprint (bi::sprintf (QS ("hit stagger chances: %s (health %g of %g)"),
 		                         E (best)->classname.bits (),
 		                         E (best)->health,
 		                         E (best)->max_health));
@@ -98,12 +82,18 @@ void VR_HitStagger_Test (float xMode)
 		F (OFS_PARM2) = 24.0f;
 		float t3 = F (OFS_RETURN);
 		QCPP_CALL (420905, 3, game::entry<qc::VR_HitStagger_Chance>);
-		bi::dprint (bi::sprintf (qstr::weak_tap_3f_strong_blow_3f, t0, t2, t1, t3, F (OFS_RETURN)));
+		bi::dprint (
+		    bi::sprintf (QS (": weak tap %.3f, strong blow %.3f, head punch %.3f, heavy throw %.3f, weapon throw %.3f\n"),
+		                 t0,
+		                 t2,
+		                 t1,
+		                 t3,
+		                 F (OFS_RETURN)));
 		return;
 	}
 	if (xMode == 45.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::hit_stagger_state_s_knockdown_g,
+		bi::dprint (bi::sprintf (QS ("hit stagger state: %s knockdown %g stagger %g, cooldown %.2f s\n"),
 		                         E (best)->classname.bits (),
 		                         E (best)->vr_knockdown,
 		                         E (best)->vr_kd_stagger,
@@ -129,7 +119,7 @@ void VR_HitStagger_Test (float xMode)
 		}
 		if (prop == G->world.ofs ())
 		{
-			bi::dprint (qstr::hit_stagger_test_no_prop_nl);
+			bi::dprint (QS ("hit stagger test: no prop\n"));
 			return;
 		}
 		glm::vec3 to = E (best)->origin - self->origin;
@@ -150,36 +140,40 @@ void VR_HitStagger_Test (float xMode)
 		qc::VR_Carry_Throw (self, Ent (prop), v0 * qc::VRMetersToUnits ());
 		t0 = qc::VR_Thrown_Mass (Ent (prop));
 		float t90 = qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
-		bi::dprint (
-		    bi::sprintf (qstr::hit_stagger_test_s_1f_kg, E (prop)->classname.bits (), t0, E (best)->classname.bits (), t90));
+		bi::dprint (bi::sprintf (QS ("hit stagger test: %s (%.1f kg) thrown at %s at %.1f m/s\n"),
+		                         E (prop)->classname.bits (),
+		                         t0,
+		                         E (best)->classname.bits (),
+		                         t90));
 		return;
 	}
 	float cooling = G->time < E (best)->vr_hst_next;
 	glm::vec3 dir = E (best)->origin - self->origin;
 	float r = 0.0f;
-	int what = qstr::empty.id ();
+	int what = QS ("").id ();
 	G->vr_hst_test = 1.0f;
 	switch (qcpp_case (xMode))
 	{
 		case 41:
-			what = qstr::heavy_throw.id ();
+			what = QS ("heavy throw").id ();
 			r = qc::VR_HitStagger_Throw (Ent (best), G->self, dir, 12.0f, 10.0f * m2u, 16.0f);
 			break;
 		case 42:
-			what = qstr::strong_blow.id ();
+			what = QS ("strong blow").id ();
 			r = qc::VR_HitStagger_Melee (Ent (best), G->self, dir, 36.0f, 0.0f);
 			break;
 		case 43:
-			what = qstr::weak_tap.id ();
+			what = QS ("weak tap").id ();
 			r = qc::VR_HitStagger_Melee (Ent (best), G->self, dir, 5.0f, 0.0f);
 			break;
 		case 44:
-			what = qstr::head_punch.id ();
+			what = QS ("head punch").id ();
 			r = qc::VR_HitStagger_Melee (Ent (best), G->self, dir, 20.0f, 1.0f);
 			break;
 	}
 	G->vr_hst_test = 0.0f;
-	bi::dprint (bi::sprintf (qstr::hit_stagger_test_s_s_g, E (best)->classname.bits (), what, cooling && (!r) ? -1.0f : r));
+	bi::dprint (
+	    bi::sprintf (QS ("hit stagger test: %s %s: %g\n"), E (best)->classname.bits (), what, cooling && (!r) ? -1.0f : r));
 }
 } // namespace qc
 

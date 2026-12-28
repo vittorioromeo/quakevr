@@ -111,19 +111,6 @@ constexpr int ad_SUB_Null = 9730;
 constexpr int ad_BoilCheckAttack = 10304;
 constexpr int ad_monster_start = 10490;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm progs_mon_boil_mdl {68868}; // "progs/mon_boil.mdl"
-constexpr game::StrImm was_blown_away_by_a_boil {68872}; // " was blown away by a Boil\n"
-constexpr game::StrImm zombie_boil_explode_wav {68867}; // "zombie/boil_explode.wav"
-constexpr game::StrImm zombie_boil_idle1_wav {68869}; // "zombie/boil_idle1.wav"
-constexpr game::StrImm zombie_boil_idle2_wav {68870}; // "zombie/boil_idle2.wav"
-constexpr game::StrImm zombie_boil_sight_wav {68871}; // "zombie/boil_sight.wav"
-constexpr game::StrImm zombie_boil_squirt_wav {68866}; // "zombie/boil_squirt.wav"
-constexpr game::StrImm zombie_boil_windup_wav {68865}; // "zombie/boil_windup.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -137,7 +124,7 @@ static void ad_boil_expl1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_boil_expl1 = [ $explode1, ad_boil_expl2 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	qc::sound (self, qk::CHAN_VOICE, qstr::zombie_boil_windup_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("zombie/boil_windup.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_boil.qc:104
@@ -217,7 +204,7 @@ void ad_boil_squirtblood (Ent self)
 	if (self->waitmin < G->time)
 	{
 		self.set (&qfields::waitmin, (G->time + self->wait) + (qbi::random () * self->wait));
-		qc::sound (self, qk::CHAN_WEAPON, qstr::zombie_boil_squirt_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("zombie/boil_squirt.wav"), 1.0f, qk::ATTN_IDLE);
 		qc::ad_SpawnProjectileMeat (self,
 		                            self->origin,
 		                            self->ad_brkvelbase.x,
@@ -412,7 +399,7 @@ void ad_boil_die ()
 	QCPP_FN (ad_boil_die);
 	game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
 	qc::ad_monster_death_precheck ();
-	qc::sound (G->self, qk::CHAN_AUTO, qstr::zombie_boil_explode_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_AUTO, QS ("zombie/boil_explode.wav"), 1.0f, qk::ATTN_NORM);
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_boil_explode));
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 }
@@ -426,18 +413,18 @@ void ad_monster_boil ()
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_boil_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_boil.mdl"));
 	bi::precache_model (self->mdl);
-	self.set (&qfields::ad_idle_sound, qstr::zombie_boil_idle1_wav);
-	self.set (&qfields::ad_idle_sound2, qstr::zombie_boil_idle2_wav);
+	self.set (&qfields::ad_idle_sound, QS ("zombie/boil_idle1.wav"));
+	self.set (&qfields::ad_idle_sound2, QS ("zombie/boil_idle2.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
-	self.set (&qfields::ad_sight_sound, qstr::zombie_boil_sight_wav);
+	self.set (&qfields::ad_sight_sound, QS ("zombie/boil_sight.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	self.set (&qfields::ad_pain_sound, game::Str (G->ad_SOUND_EMPTY));
-	bi::precache_sound (qstr::zombie_boil_squirt_wav);
-	bi::precache_sound (qstr::zombie_boil_windup_wav);
-	bi::precache_sound (qstr::zombie_boil_explode_wav);
+	bi::precache_sound (QS ("zombie/boil_squirt.wav"));
+	bi::precache_sound (QS ("zombie/boil_windup.wav"));
+	bi::precache_sound (QS ("zombie/boil_explode.wav"));
 	if (self->ad_poisonous != 0.0f)
 	{
 		// precache gibs
@@ -483,7 +470,7 @@ void ad_monster_boil ()
 	}
 	// Start moving right away
 	self.set (&qfields::ad_attack_instant, 1.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_blown_away_by_a_boil);
+	self.set (&qfields::ad_deathstring, QS (" was blown away by a Boil\n"));
 	if (self->wait < 1.0f)
 	{
 		self.set (&qfields::wait, 4.0f);
@@ -523,7 +510,7 @@ void ad_monster_boil ()
 		}
 		self.set (&qfields::ad_movespeed, -1.0f);
 		self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_ANGRY));
-		self.set (&qfields::ad_angrytarget, qstr::empty);
+		self.set (&qfields::ad_angrytarget, QS (""));
 		self.set (&qfields::ad_think1, game::Fn (fnum::ad_boil_suicide));
 		self.set (&qfields::ad_sight_sound, game::Str (G->ad_SOUND_EMPTY));
 		if (self->t_width < 1.0f)
@@ -643,7 +630,7 @@ static constexpr game::Frame frames_ad_mon_boil[] = {
 	{fnum::ad_boil_hoba4, 50, fnum::ad_boil_hoba1, [] (Ent) { QCPP_VM (); QCPP_CALL (550561, 0, qct::ad_boil_checktarget); }}, // $hobA2
 
 	// ad/ad_mon_boil.qc:170
-	{fnum::ad_boil_HexpA1, 50, fnum::ad_boil_HexpA2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::zombie_boil_windup_wav, 1.0f, qk::ATTN_NORM); }}, // $hobA2
+	{fnum::ad_boil_HexpA1, 50, fnum::ad_boil_HexpA2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, QS ("zombie/boil_windup.wav"), 1.0f, qk::ATTN_NORM); }}, // $hobA2
 	{fnum::ad_boil_HexpA2, 51, fnum::ad_boil_HexpA3}, // $hobA3
 	{fnum::ad_boil_HexpA3, 52, fnum::ad_boil_HexpA4}, // $hobA4
 	{fnum::ad_boil_HexpA4, 53, fnum::ad_boil_HexpA5}, // $hobA5
@@ -660,7 +647,7 @@ static constexpr game::Frame frames_ad_mon_boil[] = {
 	{fnum::ad_boil_hobb4, 60, fnum::ad_boil_hobb1, [] (Ent) { QCPP_VM (); QCPP_CALL (550612, 0, qct::ad_boil_checktarget); }}, // $hobB2
 
 	// ad/ad_mon_boil.qc:193
-	{fnum::ad_boil_HexpB1, 60, fnum::ad_boil_HexpB2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::zombie_boil_windup_wav, 1.0f, qk::ATTN_NORM); }}, // $hobB2
+	{fnum::ad_boil_HexpB1, 60, fnum::ad_boil_HexpB2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, QS ("zombie/boil_windup.wav"), 1.0f, qk::ATTN_NORM); }}, // $hobB2
 	{fnum::ad_boil_HexpB2, 61, fnum::ad_boil_HexpB3}, // $hobB3
 	{fnum::ad_boil_HexpB3, 62, fnum::ad_boil_HexpB4}, // $hobB4
 	{fnum::ad_boil_HexpB4, 63, fnum::ad_boil_HexpB5}, // $hobB5

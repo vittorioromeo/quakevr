@@ -29,43 +29,6 @@ constexpr int VR_TD_Gibbed = 4403;
 constexpr int VR_TD_Off = 4404;
 constexpr int VR_TD_Frame = 4405;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm blade_v_kind_g_movetype_g {60388}; // " blade %v, kind %g, movetype %g\n"
-constexpr game::StrImm dagger {59825}; // "dagger"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm every_point_first_throw_stayed_in {60382}; // "every point first throw stayed in the body (%g of %g)"
-constexpr game::StrImm flat {57420}; // "flat"
-constexpr game::StrImm flat_and_handle_first_throws_struck {60383}; // "flat and handle first throws struck as blunt blows (%g of..."
-constexpr game::StrImm floating_g_frames_stuck_in_a {60394}; // ", FLOATING (%g frames stuck in a gibbed or gone body)"
-constexpr game::StrImm g_floated_most_damage_0f_nl {60380}; // " %g floated; most damage %.0f\n"
-constexpr game::StrImm gibbed {60391}; // ", GIBBED"
-constexpr game::StrImm grunt {55662}; // "grunt"
-constexpr game::StrImm handle_first {58427}; // "handle first"
-constexpr game::StrImm hard_throws_kill_g_of_g {60384}; // "hard throws kill (%g of %g bodies)"
-constexpr game::StrImm in_the_body {60393}; // "in the body"
-constexpr game::StrImm killed {60390}; // ", killed"
-constexpr game::StrImm knight {55675}; // "knight"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm no_blade_left_floating_off_the {60385}; // "no blade left floating off the body it killed (%g)"
-constexpr game::StrImm no_thrown_sword_or_dagger_gibbed {60381}; // "no thrown sword or dagger gibbed its body (%g gibbed)"
-constexpr game::StrImm not_stuck {59935}; // "not stuck"
-constexpr game::StrImm ogre {55674}; // "ogre"
-constexpr game::StrImm point_first {59937}; // "point first"
-constexpr game::StrImm point_first_g_of_g_in {60379}; // " point first %g of %g in the body, flat or handle first %..."
-constexpr game::StrImm s_s_health_g_g_0f {60389}; // "%s: %s: health %g -> %g (%.0f dealt)%s%s,"
-constexpr game::StrImm s_s_s {60376}; // "%s, %s %s"
-constexpr game::StrImm s_thrown_blades_at_g_m {60378}; // "%s: thrown blades at %g m/s: %g of %g bodies killed, %g g..."
-constexpr game::StrImm s_tip_off_its_torso_1f {60392}; // " %s; tip off its torso %.1f, moved %.1f since%s\n"
-constexpr game::StrImm stuck {57548}; // "stuck"
-constexpr game::StrImm sword {59838}; // "sword"
-constexpr game::StrImm throwdmg_2f_s_body_v_model {60387}; // "throwdmg: %.2f s: body %v (model at %v, torso %v), health..."
-constexpr game::StrImm tune_vr_throw_point_align_0 {60377}; // "tune vr_throw_point_align 0\n"
-constexpr game::StrImm tune_vr_throw_point_align_g {60386}; // "tune vr_throw_point_align %g\n"
-constexpr game::StrImm vr_knockdown {52552}; // "vr_knockdown"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -123,45 +86,45 @@ game::Str VR_TD_Name (float c)
 	float w = qc::VR_TD_Way (c);
 	if (k == 0.0f)
 	{
-		ternary = qstr::grunt.id ();
+		ternary = QS ("grunt").id ();
 	}
 	else
 	{
 		if (k == 5.0f)
 		{
-			ternary_77503 = qstr::knight.id ();
+			ternary_77503 = QS ("knight").id ();
 		}
 		else
 		{
-			ternary_77503 = qstr::ogre.id ();
+			ternary_77503 = QS ("ogre").id ();
 		}
 		ternary = ternary_77503;
 	}
 	if (qc::VR_TD_Dagger (c) != 0.0f)
 	{
-		ternary_77504 = qstr::dagger.id ();
+		ternary_77504 = QS ("dagger").id ();
 	}
 	else
 	{
-		ternary_77504 = qstr::sword.id ();
+		ternary_77504 = QS ("sword").id ();
 	}
 	if (w == 0.0f)
 	{
-		ternary_77505 = qstr::point_first.id ();
+		ternary_77505 = QS ("point first").id ();
 	}
 	else
 	{
 		if (w == 1.0f)
 		{
-			ternary_77506 = qstr::flat.id ();
+			ternary_77506 = QS ("flat").id ();
 		}
 		else
 		{
-			ternary_77506 = qstr::handle_first.id ();
+			ternary_77506 = QS ("handle first").id ();
 		}
 		ternary_77505 = ternary_77506;
 	}
-	return bi::sprintf (qstr::s_s_s, ternary, ternary_77504, ternary_77505);
+	return bi::sprintf (QS ("%s, %s %s"), ternary, ternary_77504, ternary_77505);
 }
 
 // vr_throwdmg_test.qc:46
@@ -180,9 +143,9 @@ void VR_TD_Start ()
 	G->vr_td_blunt = 0.0f;
 	G->vr_td_floated = 0.0f;
 	G->vr_td_maxdmg = 0.0f;
-	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
+	bi::cvar_set (QS ("vr_knockdown"), QS ("0"));
 	// (each blade arrives as thrown: point first, flat, handle first)
-	bi::localcmd (qstr::tune_vr_throw_point_align_0);
+	bi::localcmd (QS ("tune vr_throw_point_align 0\n"));
 	qc::VR_ET_To (10.0f);
 }
 
@@ -221,33 +184,42 @@ void VR_TD_Frame ()
 		if (G->vr_td_case >= qk::VR_TD_CASES)
 		{
 			qc::VR_Test_Print (game::Str (QI (
-			    bi::sprintf (qstr::s_thrown_blades_at_g_m, G->vr_test_tag, G->vr_td_speed, G->vr_td_killed, qk::VR_TD_CASES, G->vr_td_gibs)
+			    bi::sprintf (QS ("%s: thrown blades at %g m/s: %g of %g bodies killed, %g gibbed;"),
+			                 G->vr_test_tag,
+			                 G->vr_td_speed,
+			                 G->vr_td_killed,
+			                 qk::VR_TD_CASES,
+			                 G->vr_td_gibs)
 			        .bits ())));
 			qc::VR_Test_Print (game::Str (QI (
-			    bi::sprintf (qstr::point_first_g_of_g_in, G->vr_td_ptstuck, G->vr_td_ptn, G->vr_td_otherstuck, G->vr_td_blunt)
+			    bi::sprintf (QS (" point first %g of %g in the body, flat or handle first %g stuck, %g blunt blows;"),
+			                 G->vr_td_ptstuck,
+			                 G->vr_td_ptn,
+			                 G->vr_td_otherstuck,
+			                 G->vr_td_blunt)
 			        .bits ())));
 			qc::VR_Test_Print (game::Str (
-			    QI (bi::sprintf (qstr::g_floated_most_damage_0f_nl, G->vr_td_floated, G->vr_td_maxdmg).bits ())));
+			    QI (bi::sprintf (QS (" %g floated; most damage %.0f\n"), G->vr_td_floated, G->vr_td_maxdmg).bits ())));
 			t0 = G->vr_td_gibs == 0.0f;
-			bi::sprintf (qstr::no_thrown_sword_or_dagger_gibbed, G->vr_td_gibs);
+			bi::sprintf (QS ("no thrown sword or dagger gibbed its body (%g gibbed)"), G->vr_td_gibs);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			t0 = G->vr_td_ptstuck == G->vr_td_ptn;
-			bi::sprintf (qstr::every_point_first_throw_stayed_in, G->vr_td_ptstuck, G->vr_td_ptn);
+			bi::sprintf (QS ("every point first throw stayed in the body (%g of %g)"), G->vr_td_ptstuck, G->vr_td_ptn);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			t0 = (G->vr_td_otherstuck == 0.0f) && (G->vr_td_blunt == (qk::VR_TD_CASES - G->vr_td_ptn));
-			bi::sprintf (qstr::flat_and_handle_first_throws_struck,
+			bi::sprintf (QS ("flat and handle first throws struck as blunt blows (%g of %g; %g stuck)"),
 			             G->vr_td_blunt,
 			             qk::VR_TD_CASES - G->vr_td_ptn,
 			             G->vr_td_otherstuck);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			t0 = G->vr_td_killed >= 8.0f;
-			bi::sprintf (qstr::hard_throws_kill_g_of_g, G->vr_td_killed, qk::VR_TD_CASES);
+			bi::sprintf (QS ("hard throws kill (%g of %g bodies)"), G->vr_td_killed, qk::VR_TD_CASES);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			t0 = G->vr_td_floated == 0.0f;
-			bi::sprintf (qstr::no_blade_left_floating_off_the, G->vr_td_floated);
+			bi::sprintf (QS ("no blade left floating off the body it killed (%g)"), G->vr_td_floated);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
-			bi::cvar_set (qstr::vr_knockdown, qstr::n1);
-			bi::localcmd (bi::sprintf (qstr::tune_vr_throw_point_align_g, G->vr_tp_keep));
+			bi::cvar_set (QS ("vr_knockdown"), QS ("1"));
+			bi::localcmd (bi::sprintf (QS ("tune vr_throw_point_align %g\n"), G->vr_tp_keep));
 			qc::VR_Test_Verdict ();
 			G->vr_et_on = 0.0f;
 			return;
@@ -309,7 +281,7 @@ void VR_TD_Frame ()
 		float gibbed = qc::VR_TD_Gibbed (Ent (m));
 		if (qc::VR_AxeStick_InMonster (Ent (w)) && (E (w)->movetype == qk::MOVETYPE_NONE))
 		{
-			if (gibbed || QCPP_SEQ (E (m)->model, qstr::empty))
+			if (gibbed || QCPP_SEQ (E (m)->model, QS ("")))
 			{
 				G->vr_td_floatcount = G->vr_td_floatcount + 1.0f;
 			}
@@ -334,14 +306,15 @@ void VR_TD_Frame ()
 		{
 			glm::vec3 v0 = bi::limbplace (Ent (m), 0.0f, 0.0f);
 			bi::limbplace (Ent (m), 0.0f, 3.0f);
-			bi::dprint (bi::sprintf (qstr::throwdmg_2f_s_body_v_model,
+			bi::dprint (bi::sprintf (QS ("throwdmg: %.2f s: body %v (model at %v, torso %v), health %g, flags %g;"),
 			                         t,
 			                         E (m)->origin,
 			                         v0,
 			                         QV (OFS_RETURN),
 			                         E (m)->health,
 			                         (float)((int)E (m)->flags & (int)qk::FL_MONSTER)));
-			bi::dprint (bi::sprintf (qstr::blade_v_kind_g_movetype_g, E (w)->origin, E (w)->vr_stick_kind, E (w)->movetype));
+			bi::dprint (
+			    bi::sprintf (QS (" blade %v, kind %g, movetype %g\n"), E (w)->origin, E (w)->vr_stick_kind, E (w)->movetype));
 		}
 		if (t < qk::VR_TD_WATCH)
 		{
@@ -372,31 +345,32 @@ void VR_TD_Frame ()
 			}
 			G->vr_td_blunt = G->vr_td_blunt + (t0 && t1);
 		}
-		int ternary_77521 = G->vr_td_dead != 0.0f ? qstr::killed.id () : qstr::empty.id ();
+		int ternary_77521 = G->vr_td_dead != 0.0f ? QS (", killed").id () : QS ("").id ();
 		qc::VR_Test_Print (game::Str (QI (
-		    bi::sprintf (qstr::s_s_health_g_g_0f,
+		    bi::sprintf (QS ("%s: %s: health %g -> %g (%.0f dealt)%s%s,"),
 		                 G->vr_test_tag,
 		                 name,
 		                 G->vr_td_hp,
 		                 E (m)->health,
 		                 dealt,
 		                 ternary_77521,
-		                 gibbed != 0.0f ? qstr::gibbed.id () : qstr::empty.id ())
+		                 gibbed != 0.0f ? QS (", GIBBED").id () : QS ("").id ())
 		        .bits ())));
 		int ternary_77523 = G->vr_td_stuck != 0.0f
-		                        ? qstr::in_the_body.id ()
-		                        : (qc::VR_AxeStick_IsStuck (Ent (w)) != 0.0f ? qstr::stuck.id () : qstr::not_stuck.id ());
+		                        ? QS ("in the body").id ()
+		                        : (qc::VR_AxeStick_IsStuck (Ent (w)) != 0.0f ? QS ("stuck").id () : QS ("not stuck").id ());
 		if (floated != 0.0f)
 		{
-			t0 = bi::sprintf (qstr::floating_g_frames_stuck_in_a, G->vr_td_floatcount).bits ();
+			t0 = bi::sprintf (QS (", FLOATING (%g frames stuck in a gibbed or gone body)"), G->vr_td_floatcount).bits ();
 			ternary_77525 = QI (t0);
 		}
 		else
 		{
-			ternary_77525 = qstr::empty.id ();
+			ternary_77525 = QS ("").id ();
 		}
 		qc::VR_Test_Print (game::Str (QI (
-		    bi::sprintf (qstr::s_tip_off_its_torso_1f, ternary_77523, G->vr_td_d0, G->vr_td_drift, ternary_77525).bits ())));
+		    bi::sprintf (QS (" %s; tip off its torso %.1f, moved %.1f since%s\n"), ternary_77523, G->vr_td_d0, G->vr_td_drift, ternary_77525)
+		        .bits ())));
 		G->vr_td_case = G->vr_td_case + 1.0f;
 		qc::VR_ET_To (10.0f);
 	}

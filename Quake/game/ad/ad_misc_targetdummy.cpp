@@ -33,49 +33,6 @@ constexpr int ad_misc_targetnumber_spawn = 11364;
 constexpr int ad_misc_targetnumber = 11365;
 constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm demon_dpain1_wav {55575}; // "demon/dpain1.wav"
-constexpr game::StrImm dist {68571}; // ") Dist ("
-constexpr game::StrImm dmg {68572}; // ") Dmg ("
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm grenade_launcher {54110}; // "Grenade Launcher"
-constexpr game::StrImm hknight_pain1_wav {55563}; // "hknight/pain1.wav"
-constexpr game::StrImm knight_khurt_wav {55558}; // "knight/khurt.wav"
-constexpr game::StrImm lightning_gun {68570}; // "Lightning Gun"
-constexpr game::StrImm lightning_upgrade {68569}; // "Lightning Upgrade"
-constexpr game::StrImm nail_gun {68567}; // "Nail Gun"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm ogre_ogpain1_wav {55580}; // "ogre/ogpain1.wav"
-constexpr game::StrImm pos1_limited_to_4_3_0 {68596}; // "......... pos1 limited to '4 3 0'\n"
-constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
-constexpr game::StrImm progs_misc_digit_mdl {68595}; // "progs/misc_digit.mdl"
-constexpr game::StrImm progs_mon_hknight_mdl {68581}; // "progs/mon_hknight.mdl"
-constexpr game::StrImm progs_mon_knight_mdl {68573}; // "progs/mon_knight.mdl"
-constexpr game::StrImm progs_mon_shalrath_mdl {68589}; // "progs/mon_shalrath.mdl"
-constexpr game::StrImm progs_mon_wizard_mdl {68578}; // "progs/mon_wizard.mdl"
-constexpr game::StrImm progs_mon_zombie_mdl {68582}; // "progs/mon_zombie.mdl"
-constexpr game::StrImm progs_ogre_mdl {55360}; // "progs/ogre.mdl"
-constexpr game::StrImm progs_shambler_mdl {55478}; // "progs/shambler.mdl"
-constexpr game::StrImm progs_targd_hull2_mdl {68594}; // "progs/targd_hull2.mdl"
-constexpr game::StrImm progs_targd_massive_mdl {68590}; // "progs/targd_massive.mdl"
-constexpr game::StrImm progs_targd_short_mdl {68574}; // "progs/targd_short.mdl"
-constexpr game::StrImm progs_targd_tall_mdl {68579}; // "progs/targd_tall.mdl"
-constexpr game::StrImm progs_targd_wide_mdl {68580}; // "progs/targd_wide.mdl"
-constexpr game::StrImm rocket_launcher {54116}; // "Rocket Launcher"
-constexpr game::StrImm rp_space_pct_space_lp {67611}; // ") % ("
-constexpr game::StrImm shalrath_pain_wav {55609}; // "shalrath/pain.wav"
-constexpr game::StrImm shambler_shurt2_wav {55599}; // "shambler/shurt2.wav"
-constexpr game::StrImm shotgun {54095}; // "Shotgun"
-constexpr game::StrImm shotgun_upgrade {68565}; // "Shotgun Upgrade"
-constexpr game::StrImm super_nail_gun {68568}; // "Super Nail Gun"
-constexpr game::StrImm super_shotgun {68566}; // "Super Shotgun"
-constexpr game::StrImm unknown {62689}; // "Unknown"
-constexpr game::StrImm wizard_wpain_wav {55614}; // "wizard/wpain.wav"
-constexpr game::StrImm wpn {68564}; // "Wpn ("
-constexpr game::StrImm zombie_z_pain_wav {55620}; // "zombie/z_pain.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -88,7 +45,7 @@ namespace qc
 void ad_misc_targetdummy_trigger (float ad_tvalue, Str ad_tdstr)
 {
 	QCPP_FN (ad_misc_targetdummy_trigger);
-	if (QCPP_SEQ (ad_tdstr, qstr::empty))
+	if (QCPP_SEQ (ad_tdstr, QS ("")))
 	{
 		return;
 	}
@@ -121,10 +78,10 @@ void ad_misc_targetdummy_stand ()
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	if (self->ad_attack_finished < G->time)
 	{
-		bi::dprint (qstr::wpn);
+		bi::dprint (QS ("Wpn ("));
 		if ((float)((int)self->weapon & (int)qk::IT_SHOTGUN) != 0.0f)
 		{
-			bi::dprint (qstr::shotgun);
+			bi::dprint (QS ("Shotgun"));
 		}
 		else
 		{
@@ -136,27 +93,27 @@ void ad_misc_targetdummy_stand ()
 			}
 			if (t0 && QF (t1))
 			{
-				bi::dprint (qstr::shotgun_upgrade);
+				bi::dprint (QS ("Shotgun Upgrade"));
 			}
 			else if ((float)((int)self->weapon & (int)qk::IT_SUPER_SHOTGUN) != 0.0f)
 			{
-				bi::dprint (qstr::super_shotgun);
+				bi::dprint (QS ("Super Shotgun"));
 			}
 			else if ((float)((int)self->weapon & (int)qk::IT_NAILGUN) != 0.0f)
 			{
-				bi::dprint (qstr::nail_gun);
+				bi::dprint (QS ("Nail Gun"));
 			}
 			else if ((float)((int)self->weapon & (int)qk::IT_SUPER_NAILGUN) != 0.0f)
 			{
-				bi::dprint (qstr::super_nail_gun);
+				bi::dprint (QS ("Super Nail Gun"));
 			}
 			else if ((float)((int)self->weapon & (int)qk::IT_GRENADE_LAUNCHER) != 0.0f)
 			{
-				bi::dprint (qstr::grenade_launcher);
+				bi::dprint (QS ("Grenade Launcher"));
 			}
 			else if ((float)((int)self->weapon & (int)qk::IT_ROCKET_LAUNCHER) != 0.0f)
 			{
-				bi::dprint (qstr::rocket_launcher);
+				bi::dprint (QS ("Rocket Launcher"));
 			}
 			else
 			{
@@ -168,21 +125,21 @@ void ad_misc_targetdummy_stand ()
 				}
 				if (t0 && QF (t1))
 				{
-					bi::dprint (qstr::lightning_upgrade);
+					bi::dprint (QS ("Lightning Upgrade"));
 				}
 				else if ((float)((int)self->weapon & (int)qk::IT_LIGHTNING) != 0.0f)
 				{
-					bi::dprint (qstr::lightning_gun);
+					bi::dprint (QS ("Lightning Gun"));
 				}
 				else
 				{
-					bi::dprint (qstr::unknown);
+					bi::dprint (QS ("Unknown"));
 				}
 			}
 		}
-		bi::dprint (qstr::dist);
+		bi::dprint (QS (") Dist ("));
 		qc::ad_lftos (G->self, self->ad_enemydist, 3.0f, 2.0f, qk::ad_BUFFER_DPRINT);
-		game::dprint (qstr::dmg, self->dmg, qstr::rp_space_pct_space_lp);
+		game::dprint (QS (") Dmg ("), self->dmg, QS (") % ("));
 		t0 = (float)((int)self->weapon & (int)qk::IT_SHOTGUN);
 		t1 = QI (t0 != 0.0f);
 		if (!t1)
@@ -210,7 +167,7 @@ void ad_misc_targetdummy_stand ()
 			self.set (&qfields::cnt, 100.0f);
 		}
 		qc::ad_lftos (G->self, self->cnt, 3.0f, 2.0f, qk::ad_BUFFER_DPRINT);
-		bi::dprint (qstr::nl);
+		bi::dprint (QS (")\n"));
 		qc::ad_misc_targetdummy_trigger (self->weapon, self->noise1);
 		qc::ad_misc_targetdummy_trigger (self->ad_enemydist, self->noise2);
 		qc::ad_misc_targetdummy_trigger (self->dmg, self->noise3);
@@ -274,9 +231,9 @@ void ad_misc_targetdummy (Ent self)
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MISC_TARGKNIGHT) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::progs_mon_knight_mdl);
-		self.set (&qfields::ad_headmdl, qstr::progs_targd_short_mdl);
-		self.set (&qfields::ad_pain_sound, qstr::knight_khurt_wav);
+		self.set (&qfields::mdl, QS ("progs/mon_knight.mdl"));
+		self.set (&qfields::ad_headmdl, QS ("progs/targd_short.mdl"));
+		self.set (&qfields::ad_pain_sound, QS ("knight/khurt.wav"));
 		self.set (&qfields::t_width, 0.0f);
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_SHORT);
 		// stand1-9
@@ -284,9 +241,9 @@ void ad_misc_targetdummy (Ent self)
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MISC_TARGWIZARD) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::progs_mon_wizard_mdl);
-		self.set (&qfields::ad_headmdl, qstr::progs_targd_tall_mdl);
-		self.set (&qfields::ad_pain_sound, qstr::wizard_wpain_wav);
+		self.set (&qfields::mdl, QS ("progs/mon_wizard.mdl"));
+		self.set (&qfields::ad_headmdl, QS ("progs/targd_tall.mdl"));
+		self.set (&qfields::ad_pain_sound, QS ("wizard/wpain.wav"));
 		self.set (&qfields::t_width, 0.0f);
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_TALL);
 		// hover1-8
@@ -294,9 +251,9 @@ void ad_misc_targetdummy (Ent self)
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MISC_TARGOGRE) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::progs_ogre_mdl);
-		self.set (&qfields::ad_headmdl, qstr::progs_targd_wide_mdl);
-		self.set (&qfields::ad_pain_sound, qstr::ogre_ogpain1_wav);
+		self.set (&qfields::mdl, QS ("progs/ogre.mdl"));
+		self.set (&qfields::ad_headmdl, QS ("progs/targd_wide.mdl"));
+		self.set (&qfields::ad_pain_sound, QS ("ogre/ogpain1.wav"));
 		self.set (&qfields::t_width, 1.0f);
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_WIDE);
 		// stand1-9
@@ -304,9 +261,9 @@ void ad_misc_targetdummy (Ent self)
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MISC_TARGHELLKNIGHT) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::progs_mon_hknight_mdl);
-		self.set (&qfields::ad_headmdl, qstr::progs_targd_tall_mdl);
-		self.set (&qfields::ad_pain_sound, qstr::hknight_pain1_wav);
+		self.set (&qfields::mdl, QS ("progs/mon_hknight.mdl"));
+		self.set (&qfields::ad_headmdl, QS ("progs/targd_tall.mdl"));
+		self.set (&qfields::ad_pain_sound, QS ("hknight/pain1.wav"));
 		self.set (&qfields::t_width, 0.0f);
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_TALL);
 		// stand1-9
@@ -314,9 +271,9 @@ void ad_misc_targetdummy (Ent self)
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MISC_TARGZOMBIE) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::progs_mon_zombie_mdl);
-		self.set (&qfields::ad_headmdl, qstr::progs_targd_short_mdl);
-		self.set (&qfields::ad_pain_sound, qstr::zombie_z_pain_wav);
+		self.set (&qfields::mdl, QS ("progs/mon_zombie.mdl"));
+		self.set (&qfields::ad_headmdl, QS ("progs/targd_short.mdl"));
+		self.set (&qfields::ad_pain_sound, QS ("zombie/z_pain.wav"));
 		self.set (&qfields::t_width, 0.0f);
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_SHORT);
 		// stand 1-15
@@ -324,9 +281,9 @@ void ad_misc_targetdummy (Ent self)
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MISC_TARGDEMON) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::progs_demon_mdl);
-		self.set (&qfields::ad_headmdl, qstr::progs_targd_wide_mdl);
-		self.set (&qfields::ad_pain_sound, qstr::demon_dpain1_wav);
+		self.set (&qfields::mdl, QS ("progs/demon.mdl"));
+		self.set (&qfields::ad_headmdl, QS ("progs/targd_wide.mdl"));
+		self.set (&qfields::ad_pain_sound, QS ("demon/dpain1.wav"));
 		self.set (&qfields::t_width, 1.0f);
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_WIDE);
 		// stand 1-13
@@ -334,9 +291,9 @@ void ad_misc_targetdummy (Ent self)
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MISC_TARGSHALRATH) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::progs_mon_shalrath_mdl);
-		self.set (&qfields::ad_headmdl, qstr::progs_targd_wide_mdl);
-		self.set (&qfields::ad_pain_sound, qstr::shalrath_pain_wav);
+		self.set (&qfields::mdl, QS ("progs/mon_shalrath.mdl"));
+		self.set (&qfields::ad_headmdl, QS ("progs/targd_wide.mdl"));
+		self.set (&qfields::ad_pain_sound, QS ("shalrath/pain.wav"));
 		self.set (&qfields::t_width, 1.0f);
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_WIDE);
 		// stand 1
@@ -344,9 +301,9 @@ void ad_misc_targetdummy (Ent self)
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MISC_TARGSHAMBLER) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::progs_shambler_mdl);
-		self.set (&qfields::ad_headmdl, qstr::progs_targd_massive_mdl);
-		self.set (&qfields::ad_pain_sound, qstr::shambler_shurt2_wav);
+		self.set (&qfields::mdl, QS ("progs/shambler.mdl"));
+		self.set (&qfields::ad_headmdl, QS ("progs/targd_massive.mdl"));
+		self.set (&qfields::ad_pain_sound, QS ("shambler/shurt2.wav"));
 		self.set (&qfields::t_width, 0.0f);
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_MASSIVE);
 		// stand1-17
@@ -402,7 +359,7 @@ void ad_misc_targetdummy (Ent self)
 	self->ad_attachment.set (&qfields::alpha, 0.300000012f);
 	if (self->t_width != 0.0f)
 	{
-		self.set (&qfields::noise, qstr::progs_targd_hull2_mdl);
+		self.set (&qfields::noise, QS ("progs/targd_hull2.mdl"));
 		bi::precache_model (self->noise);
 		self.set (&qfields::ad_attachment2, bi::spawn ());
 		self->ad_attachment2.set (&qfields::solid, qk::SOLID_NOT);
@@ -530,9 +487,9 @@ Ent ad_misc_targetnumber_spawn (Ent self, float ad_offset, float ad_startno)
 void ad_misc_targetnumber (Ent self)
 {
 	QCPP_FN (ad_misc_targetnumber);
-	if (QCPP_SEQ (self->mdl, qstr::empty))
+	if (QCPP_SEQ (self->mdl, QS ("")))
 	{
-		self.set (&qfields::mdl, qstr::progs_misc_digit_mdl);
+		self.set (&qfields::mdl, QS ("progs/misc_digit.mdl"));
 	}
 	bi::precache_model (self->mdl);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TARGETNUMBER);
@@ -548,7 +505,7 @@ void ad_misc_targetnumber (Ent self)
 	}
 	if ((self->pos1.x > 4.0f) || (self->pos1.y > 3.0f))
 	{
-		bi::dprint (qstr::pos1_limited_to_4_3_0);
+		bi::dprint (QS ("\333\315\311\323\303\316\325\315\335 pos1 limited to '4 3 0'\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 	}
 	if (self->pos1.y > 0.0f)
@@ -602,7 +559,7 @@ void ad_misc_targetnumber (Ent self)
 			self.set (&qfields::ad_tno8, qc::ad_misc_targetnumber_spawn (self, self->pos1.z + 3.0f, 0.0f));
 			break;
 	}
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_misc_targetnumber_use));
 	}

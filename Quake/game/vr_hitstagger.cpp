@@ -22,17 +22,6 @@ constexpr int VR_HitStagger_Try = 9370;
 constexpr int VR_HitStagger_Melee = 9371;
 constexpr int VR_HitStagger_Throw = 9372;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_blow {54339}; // "a blow"
-constexpr game::StrImm a_blow_to_the_head {63799}; // "a blow to the head"
-constexpr game::StrImm a_throw_1f_kg_0f_kg {63800}; // "a throw (%.1f kg, %.0f kg m/s)"
-constexpr game::StrImm hit_stagger_s_by_s_impact {63795}; // "hit stagger: %s by %s (impact %.2f, %.1f damage): chance ..."
-constexpr game::StrImm hit_stagger_s_by_s_impact_2 {63796}; // "hit stagger: %s by %s (impact %.2f, %.1f damage): chance ..."
-constexpr game::StrImm hit_stagger_s_by_s_impact_3 {63798}; // "hit stagger: %s by %s (impact %.2f, %.1f damage): chance ..."
-constexpr game::StrImm staggers_push_2f_balance_2f_nl {63797}; // ": staggers, push %.2f, balance %.2f\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -139,7 +128,13 @@ float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xD
 		if (loud && (chance > 0.0f))
 		{
 			bi::dprint (
-			    bi::sprintf (qstr::hit_stagger_s_by_s_impact, E (e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll));
+			    bi::sprintf (QS ("hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2f, roll %.2f: keeps its balance\n"),
+			                 E (e)->classname.bits (),
+			                 xWhat,
+			                 xImpact,
+			                 xDamage,
+			                 chance,
+			                 roll));
 		}
 		return 0.0f;
 	}
@@ -192,9 +187,14 @@ float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xD
 		{
 			if (loud != 0.0f)
 			{
-				bi::dprint (
-				    bi::sprintf (qstr::hit_stagger_s_by_s_impact_2, E (e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll));
-				bi::dprint (bi::sprintf (qstr::staggers_push_2f_balance_2f_nl, bashPush, balance));
+				bi::dprint (bi::sprintf (QS ("hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2f, roll %.2f"),
+				                         E (e)->classname.bits (),
+				                         xWhat,
+				                         xImpact,
+				                         xDamage,
+				                         chance,
+				                         roll));
+				bi::dprint (bi::sprintf (QS (": staggers, push %.2f, balance %.2f\n"), bashPush, balance));
 			}
 			return 1.0f;
 		}
@@ -228,7 +228,14 @@ float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xD
 	if (loud != 0.0f)
 	{
 		bi::dprint (
-		    bi::sprintf (qstr::hit_stagger_s_by_s_impact_3, E (e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll, bashPush));
+		    bi::sprintf (QS ("hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2f, roll %.2f: pushed and pained, push %.2f\n"),
+		                 E (e)->classname.bits (),
+		                 xWhat,
+		                 xImpact,
+		                 xDamage,
+		                 chance,
+		                 roll,
+		                 bashPush));
 	}
 	return 2.0f;
 }
@@ -245,11 +252,11 @@ float VR_HitStagger_Melee (Ent e, Ent xBy, glm::vec3 xDir, float xDamage, float 
 	}
 	if (xHead != 0.0f)
 	{
-		ternary = qstr::a_blow_to_the_head.id ();
+		ternary = QS ("a blow to the head").id ();
 	}
 	else
 	{
-		ternary = qstr::a_blow.id ();
+		ternary = QS ("a blow").id ();
 	}
 	return qc::VR_HitStagger_Try (e, xBy, xDir, impact, xDamage, game::Str (ternary));
 }
@@ -265,7 +272,7 @@ float VR_HitStagger_Throw (Ent e, Ent xBy, glm::vec3 xDir, float xMass, float xS
 	float impact = momentum / qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_throw_ref));
 	// (its momentum, whoever moved it: a hand's throw, a drop, a blast; DYNAMIC_SPAWNS.md)
 	G->vr_hst_impact = 1.0f;
-	bi::sprintf (qstr::a_throw_1f_kg_0f_kg, xMass, momentum);
+	bi::sprintf (QS ("a throw (%.1f kg, %.0f kg m/s)"), xMass, momentum);
 	float r = qc::VR_HitStagger_Try (e, xBy, xDir, impact, xDamage, game::Str (QI (F (OFS_RETURN))));
 	G->vr_hst_impact = 0.0f;
 	return r;

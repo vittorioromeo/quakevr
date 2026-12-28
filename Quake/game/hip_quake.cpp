@@ -21,13 +21,6 @@ constexpr int hip_earthquake_use = 7052;
 constexpr int func_earthquake = 7053;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm earthquake {62265}; // "earthquake"
-constexpr game::StrImm misc_quake_wav {55496}; // "misc/quake.wav"
-constexpr game::StrImm misc_quakeend_wav {55497}; // "misc/quakeend.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -68,7 +61,7 @@ void earthquake_postthink (Ent self)
 	{
 		if (G->quakeactive == 0.0f)
 		{
-			qc::sound (self, qk::CHAN_VOICE, qstr::misc_quake_wav, 1.0f, qk::ATTN_NONE);
+			qc::sound (self, qk::CHAN_VOICE, QS ("misc/quake.wav"), 1.0f, qk::ATTN_NONE);
 			G->quakeactive = 1.0f;
 		}
 		if (!((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f))
@@ -82,7 +75,7 @@ void earthquake_postthink (Ent self)
 	}
 	if (G->quakeactive == 1.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::misc_quakeend_wav, 1.0f, qk::ATTN_NONE);
+		qc::sound (self, qk::CHAN_VOICE, QS ("misc/quakeend.wav"), 1.0f, qk::ATTN_NONE);
 		G->quakeactive = 0.0f;
 	}
 }
@@ -104,9 +97,9 @@ void func_earthquake (Ent self)
 {
 	QCPP_FN (func_earthquake);
 	G->quakeactive = 0.0f;
-	bi::precache_sound (qstr::misc_quake_wav);
-	bi::precache_sound (qstr::misc_quakeend_wav);
-	self.set (&qfields::classname, qstr::earthquake);
+	bi::precache_sound (QS ("misc/quake.wav"));
+	bi::precache_sound (QS ("misc/quakeend.wav"));
+	self.set (&qfields::classname, QS ("earthquake"));
 	self.set (&qfields::use, game::Fn (fnum::hip_earthquake_use));
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	if (!QI (self->dmg))

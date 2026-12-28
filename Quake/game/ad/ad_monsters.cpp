@@ -61,29 +61,6 @@ constexpr int ad_monster_ThrowGib = 10088;
 constexpr int ad_FoundTarget = 10163;
 constexpr int ad_CheckAttack = 10261;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm at {68024}; // ") at ("
-constexpr game::StrImm at_2 {53810}; // " at "
-constexpr game::StrImm cannot_delay_spawn_without_targetname_nl {68088}; // "......... Cannot delay spawn without targetname!\n"
-constexpr game::StrImm cannot_kill_bosses_this_way_nl {68029}; // ".......... Cannot kill bosses this way!\n"
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {68023}; // "......... ("
-constexpr game::StrImm dot_dot_dot_dot_dot_dot_2 {68027}; // ".......... "
-constexpr game::StrImm dot_dot_dot_dot_dot_dot_3 {68037}; // "....... "
-constexpr game::StrImm dot_dot_dot_dot_dot_dot_4 {68089}; // "......... ("
-constexpr game::StrImm dropped_dead_nl {68028}; // " dropped dead!\n"
-constexpr game::StrImm effects_flag_active_nl {68087}; // "......... Effects flag active\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm fc {68026}; // ") FC ("
-constexpr game::StrImm in {68025}; // ") in ("
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm nl_2 {53510}; // "\n"
-constexpr game::StrImm no_monster_count_nl {68090}; // ") - no monster count\n"
-constexpr game::StrImm nomonsters {68086}; // "nomonsters"
-constexpr game::StrImm trying_to_place_on_ceiling_no {68036}; // "......... Trying to place on ceiling, no space!\n"
-constexpr game::StrImm using_armor_on_monsters_use_health {68091}; // ".......... Using armor on monsters, use health key instea..."
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -187,15 +164,15 @@ void ad_monster_liquid_check ()
 		{
 			game::self ().set (&qfields::ad_no_liquiddmg, 1.0f);
 			qc::ad_spawn_marker (E (G->self)->origin, 0.0f);
-			game::dprint (qstr::dot_dot_dot_dot_dot_dot,
+			game::dprint (QS ("\333\315\357\356\363\364\345\362\335 ("),
 			              E (G->self)->classname,
-			              qstr::at,
+			              QS (") at ("),
 			              E (G->self)->origin,
-			              qstr::in,
+			              QS (") in ("),
 			              E (G->self)->ad_liquidbase,
-			              qstr::fc,
+			              QS (") FC ("),
 			              G->ad_framecount,
-			              qstr::nl);
+			              QS (")\n"));
 			return;
 		}
 		// if (self.ad_liquidbase == ad_CONTENT_SLIME) ad_monster_dmg = ad_SLIME_DAMAGE * ad_MON_MULTIPLIER;
@@ -259,11 +236,11 @@ void ad_monster_idle_sound (Ent self)
 	t0 = self->enemy.bits ();
 	if (QI (t0))
 	{
-		t1 = QCPP_SNE (self->ad_idle_soundcom, qstr::empty);
+		t1 = QCPP_SNE (self->ad_idle_soundcom, QS (""));
 	}
 	if (t0 && t1)
 	{
-		if (QI (QCPP_SNE (self->ad_idle_soundcom2, qstr::empty)))
+		if (QI (QCPP_SNE (self->ad_idle_soundcom2, QS (""))))
 		{
 			if (qbi::random () < 0.5f)
 			{
@@ -276,7 +253,7 @@ void ad_monster_idle_sound (Ent self)
 		qc::sound (self, qk::CHAN_VOICE, self->ad_idle_soundcom, 1.0f, qk::ATTN_NORM);
 		return;
 	}
-	if (QI (QCPP_SNE (self->ad_idle_sound2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_idle_sound2, QS (""))))
 	{
 		if (qbi::random () < 0.5f)
 		{
@@ -730,7 +707,7 @@ void ad_monster_deadbody_check (Ent self)
 	{
 		self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		self.set (&qfields::ad_bodyonflr, qstr::empty);
+		self.set (&qfields::ad_bodyonflr, QS (""));
 		self.set (&qfields::ad_gibhealth, 1.0f);
 		if (self->deadflag == qk::ad_DEAD_EXPLODE)
 		{
@@ -765,7 +742,7 @@ void ad_monster_death_use ()
 	{
 		self.set (&qfields::flags, self->flags - qk::FL_SWIM);
 	}
-	if (QI (QCPP_SNE (self->ad_deathtarget, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_deathtarget, QS (""))))
 	{
 		self.set (&qfields::ad_movelast, bi::find (G->world, fld::targetname, self->ad_deathtarget));
 		if (self->ad_movelast)
@@ -773,7 +750,7 @@ void ad_monster_death_use ()
 			self.set (&qfields::target, self->ad_deathtarget);
 		}
 	}
-	if (QCPP_SEQ (self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, QS ("")))
 	{
 		return;
 	}
@@ -785,24 +762,24 @@ void ad_monster_death_use ()
 void ad_monster_remove_kill (Ent ad_targ, float ad_deathfunc, float ad_gibdeath)
 {
 	QCPP_FN (ad_monster_remove_kill);
-	game::dprint (qstr::dot_dot_dot_dot_dot_dot_2, E (ad_targ)->classname, qstr::dropped_dead_nl);
+	game::dprint (QS ("\333\315\317\316\337\313\311\314\314\335 "), E (ad_targ)->classname, QS (" dropped dead!\n"));
 	if ((float)((int)E (ad_targ)->spawnflags & (int)qk::ad_MON_POINT_KNIGHT) && (E (ad_targ)->health > 0.0f))
 	{
 		ad_targ.set (&qfields::flags, (float)((int)E (ad_targ)->flags | (int)qk::FL_MONSTER));
 	}
 	if (E (ad_targ)->ad_bossflag != 0.0f)
 	{
-		bi::dprint (qstr::cannot_kill_bosses_this_way_nl);
+		bi::dprint (QS ("\333\315\317\316\337\313\311\314\314\335 Cannot kill bosses this way!\n"));
 		qc::ad_spawn_marker (E (ad_targ)->origin, qk::ad_SPNMARK_YELLOW);
 		return;
 	}
 	if (((float)((int)E (ad_targ)->flags & (int)qk::FL_MONSTER) && (E (ad_targ)->health > 0.0f)) && !E (ad_targ)->deadflag)
 	{
-		if (QI (QCPP_SNE (E (G->self)->target, qstr::empty)))
+		if (QI (QCPP_SNE (E (G->self)->target, QS (""))))
 		{
 			qc::ad_trigger_strs (game::Str (QI (E (G->self)->target.bits ())), G->self);
 		}
-		if (QI (QCPP_SNE (E (G->self)->ad_target2, qstr::empty)))
+		if (QI (QCPP_SNE (E (G->self)->ad_target2, QS (""))))
 		{
 			qc::ad_trigger_strs (game::Str (QI (E (G->self)->ad_target2.bits ())), G->self);
 		}
@@ -953,7 +930,7 @@ void ad_monster_targets (Ent self)
 		qc::ad_monster_sightsound (self);
 		return;
 	}
-	if (QI (QCPP_SNE (self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, QS (""))))
 	{
 		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->target));
 		t0 = self->ad_movetarget.ofs ();
@@ -1015,14 +992,14 @@ void ad_monster_spawn ()
 		if (!QI (qc::ad_walkmove (game::self (), 0.0f, 0.0f)))
 		{
 			game::self ().set (&qfields::solid, qk::SOLID_NOT);
-			bi::setmodel (G->self, qstr::empty);
+			bi::setmodel (G->self, QS (""));
 			bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_monster_spawn));
 			game::self ().set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.5f));
 			return;
 		}
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
-		bi::setmodel (G->self, qstr::empty);
+		bi::setmodel (G->self, QS (""));
 		bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	}
 	if (E (G->self)->ad_spawnnosight > 0.0f)
@@ -1269,7 +1246,7 @@ void ad_monster_spawn ()
 		}
 		else
 		{
-			bi::dprint (qstr::trying_to_place_on_ceiling_no);
+			bi::dprint (QS ("\333\315\317\316\323\324\305\322\335 Trying to place on ceiling, no space!\n"));
 			qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 			bi::remove (G->self);
 			return;
@@ -1301,11 +1278,11 @@ void ad_monster_spawn ()
 			}
 			if (E (G->self)->lip != 0.0f)
 			{
-				bi::dprint (qstr::dot_dot_dot_dot_dot_dot_3);
+				bi::dprint (QS ("\333\323\324\325\303\313\335 "));
 				bi::dprint (E (G->self)->classname);
-				bi::dprint (qstr::at_2);
+				bi::dprint (QS (" at "));
 				bi::dprint (bi::vtos (E (G->self)->origin));
-				bi::dprint (qstr::nl_2);
+				bi::dprint (QS ("\n"));
 				qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 				qc::ad_monster_remove_kill (G->self, 0.0f, 1.0f);
 				return;
@@ -1380,7 +1357,7 @@ void ad_monster_spawn ()
 	{
 		game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
-		bi::setmodel (G->self, qstr::empty);
+		bi::setmodel (G->self, QS (""));
 	}
 	if (E (G->self)->health > 0.0f)
 	{
@@ -1525,7 +1502,7 @@ float ad_monster_checkspawn (Ent self)
 		bi::remove (self);
 		return 1.0f;
 	}
-	if (bi::cvar (qstr::nomonsters) != 0.0f)
+	if (bi::cvar (QS ("nomonsters")) != 0.0f)
 	{
 		bi::remove (self);
 		return 1.0f;
@@ -1556,7 +1533,7 @@ void ad_monster_start ()
 	self.set (&qfields::ad_frame_override, self->frame);
 	if (self->effects != 0.0f)
 	{
-		bi::dprint (qstr::effects_flag_active_nl);
+		bi::dprint (QS ("\333\315\317\316\323\324\305\322\335 Effects flag active\n"));
 		self.set (&qfields::ad_savedeffects, self->effects);
 	}
 	self.set (&qfields::effects, 0.0f);
@@ -1593,9 +1570,9 @@ void ad_monster_start ()
 	}
 	qc::ad_monster_bbox (self);
 	t0 = QI ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY));
-	if (QF (t0) && (QF (t0) != 0.0f) && QCPP_SEQ (self->targetname, qstr::empty))
+	if (QF (t0) && (QF (t0) != 0.0f) && QCPP_SEQ (self->targetname, QS ("")))
 	{
-		bi::dprint (qstr::cannot_delay_spawn_without_targetname_nl);
+		bi::dprint (QS ("\333\315\317\316\323\324\305\322\335 Cannot delay spawn without targetname!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		bi::remove (G->self);
 		return;
@@ -1604,7 +1581,7 @@ void ad_monster_start ()
 	{
 		if (E (G->world)->ad_no_moncountdevmsg <= 0.0f)
 		{
-			game::dprint (qstr::dot_dot_dot_dot_dot_dot_4, self->targetname, qstr::no_monster_count_nl);
+			game::dprint (QS ("\333\315\317\316\323\324\305\322\335 ("), self->targetname, QS (") - no monster count\n"));
 		}
 	}
 	else
@@ -1613,7 +1590,7 @@ void ad_monster_start ()
 	}
 	if (self->armorvalue || self->armortype)
 	{
-		bi::dprint (qstr::using_armor_on_monsters_use_health);
+		bi::dprint (QS ("\333\315\301\320\310\301\303\313\323\335 Using armor on monsters, use health key instead!\n"));
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{

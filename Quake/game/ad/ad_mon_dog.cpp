@@ -172,18 +172,6 @@ constexpr int ad_monster_dog = 11678;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_DogCheckAttack = 10308;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dog_dattack1_wav {55568}; // "dog/dattack1.wav"
-constexpr game::StrImm dog_ddeath_wav {55569}; // "dog/ddeath.wav"
-constexpr game::StrImm dog_dpain1_wav {55570}; // "dog/dpain1.wav"
-constexpr game::StrImm dog_dsight_wav {53637}; // "dog/dsight.wav"
-constexpr game::StrImm dog_idle_wav {55571}; // "dog/idle.wav"
-constexpr game::StrImm progs_h_dog_mdl {53707}; // "progs/h_dog.mdl"
-constexpr game::StrImm progs_mon_dog_mdl {68701}; // "progs/mon_dog.mdl"
-constexpr game::StrImm was_mauled_by_a_rottweiler_nl {56658}; // " was mauled by a Rottweiler\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -431,7 +419,7 @@ void ad_dog_die ()
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::dog_ddeath_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("dog/ddeath.wav"), 1.0f, qk::ATTN_NORM);
 		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dog_die1));
@@ -453,17 +441,17 @@ void ad_monster_dog ()
 	{
 		return;
 	}
-	game::self ().set (&qfields::mdl, qstr::progs_mon_dog_mdl);
-	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_dog_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/mon_dog.mdl"));
+	game::self ().set (&qfields::ad_headmdl, QS ("progs/h_dog.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
-	game::self ().set (&qfields::ad_idle_sound, qstr::dog_idle_wav);
+	game::self ().set (&qfields::ad_idle_sound, QS ("dog/idle.wav"));
 	bi::precache_sound (E (G->self)->ad_idle_sound);
-	bi::precache_sound (qstr::dog_dattack1_wav);
-	bi::precache_sound (qstr::dog_ddeath_wav);
-	game::self ().set (&qfields::ad_pain_sound, qstr::dog_dpain1_wav);
+	bi::precache_sound (QS ("dog/dattack1.wav"));
+	bi::precache_sound (QS ("dog/ddeath.wav"));
+	game::self ().set (&qfields::ad_pain_sound, QS ("dog/dpain1.wav"));
 	bi::precache_sound (E (G->self)->ad_pain_sound);
-	game::self ().set (&qfields::ad_sight_sound, qstr::dog_dsight_wav);
+	game::self ().set (&qfields::ad_sight_sound, QS ("dog/dsight.wav"));
 	bi::precache_sound (E (G->self)->ad_sight_sound);
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
@@ -497,7 +485,7 @@ void ad_monster_dog ()
 	game::self ().set (&qfields::ad_blockudeath, 1.0f);
 	// Bite attack offset
 	game::self ().set (&qfields::ad_meleeoffset, glm::vec3 (24.0f, 0.0f, 10.0f));
-	game::self ().set (&qfields::ad_deathstring, qstr::was_mauled_by_a_rottweiler_nl);
+	game::self ().set (&qfields::ad_deathstring, QS (" was mauled by a Rottweiler\n"));
 	if (qc::ad_CheckZeroVector (E (G->self)->ad_jumpdist) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_jumpdist, glm::vec3 (300.0f, 0.0f, 200.0f));
@@ -633,7 +621,7 @@ static constexpr game::Frame frames_ad_mon_dog[] = {
 	{fnum::ad_dog_atta1, 0, fnum::ad_dog_atta2, [] (Ent self) { qc::ad_ai_charge (self, 10.0f); }}, // $attack1
 	{fnum::ad_dog_atta2, 1, fnum::ad_dog_atta3, [] (Ent self) { qc::ad_ai_charge (self, 10.0f); }}, // $attack2
 	{fnum::ad_dog_atta3, 2, fnum::ad_dog_atta4, [] (Ent self) { qc::ad_ai_charge (self, 10.0f); }}, // $attack3
-	{fnum::ad_dog_atta4, 3, fnum::ad_dog_atta5, [] (Ent) { QCPP_VM (); qc::sound (G->self, qk::CHAN_VOICE, qstr::dog_dattack1_wav, 1.0f, qk::ATTN_NORM); qc::ad_dog_bite (); }}, // $attack4
+	{fnum::ad_dog_atta4, 3, fnum::ad_dog_atta5, [] (Ent) { QCPP_VM (); qc::sound (G->self, qk::CHAN_VOICE, QS ("dog/dattack1.wav"), 1.0f, qk::ATTN_NORM); qc::ad_dog_bite (); }}, // $attack4
 	{fnum::ad_dog_atta5, 4, fnum::ad_dog_atta6, [] (Ent self) { qc::ad_ai_charge (self, 10.0f); }}, // $attack5
 	{fnum::ad_dog_atta6, 5, fnum::ad_dog_atta7, [] (Ent self) { qc::ad_ai_charge (self, 10.0f); }}, // $attack6
 	{fnum::ad_dog_atta7, 6, fnum::ad_dog_atta8, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_charge (self, 10.0f); }}, // $attack7

@@ -23,12 +23,6 @@ constexpr int knight_atk1 = 5545;
 constexpr int knight_pain = 5569;
 constexpr int knight_die = 5601;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm progs_knight_mdl {55473}; // "progs/knight.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -47,7 +41,7 @@ void knight_start ()
 		n = bi::spawn ().ofs ();
 		bi::setorigin (Ent (n), E (G->self)->origin);
 		Ent (n).set (&qfields::angles, E (G->self)->angles);
-		Ent (n).set (&qfields::classname, qstr::monster_knight);
+		Ent (n).set (&qfields::classname, QS ("monster_knight"));
 		Ent (n).set (&qfields::spawnflags, E (G->self)->spawnflags);
 		Ent (n).set (&qfields::target, E (G->self)->target);
 		Ent (n).set (&qfields::killtarget, E (G->self)->killtarget);
@@ -72,7 +66,7 @@ void knight_start ()
 	}
 	Ent (n).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	Ent (n).set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (Ent (n), qstr::progs_knight_mdl);
+	bi::setmodel (Ent (n), QS ("progs/knight.mdl"));
 	bi::setsize (Ent (n), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	G->self = Ent (n);
 	qc::teleport_glitter (game::self ());

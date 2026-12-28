@@ -38,12 +38,6 @@ constexpr int ad_spawn_touchblood = 10137;
 constexpr int ad_SpawnMeatSpray = 10138;
 constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm adshots_blood_on_s_s_nl {67595}; // "adshots: blood on %s (%s)\n"
-constexpr game::StrImm empty {53425}; // ""
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -264,7 +258,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		G->ad_newmis.set (&qfields::nextthink, G->time + 4.0f);
 	}
-	if (QI (QCPP_SNE (ad_expl_sound, qstr::empty)))
+	if (QI (QCPP_SNE (ad_expl_sound, QS (""))))
 	{
 		qc::sound (G->ad_newmis, qk::CHAN_WEAPON, ad_expl_sound, 1.0f, qk::ATTN_NORM);
 	}
@@ -416,8 +410,9 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		bi::bprint (
-		    bi::sprintf (qstr::adshots_blood_on_s_s_nl, E (ad_targ)->classname.bits (), E (ad_source)->classname.bits ()));
+		bi::bprint (bi::sprintf (QS ("adshots: blood on %s (%s)\n"),
+		                         E (ad_targ)->classname.bits (),
+		                         E (ad_source)->classname.bits ()));
 	}
 	bi::makevectors (E (ad_source)->angles);
 	glm::vec3 ad_vel = qbi::normalize (E (ad_source)->velocity);

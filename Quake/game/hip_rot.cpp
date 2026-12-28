@@ -55,41 +55,6 @@ constexpr int func_rotate_door = 7083;
 constexpr int SUB_Null = 879;
 constexpr int SUB_Remove = 881;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm doors_airdoor1_wav {56710}; // "doors/airdoor1.wav"
-constexpr game::StrImm doors_airdoor2_wav {56711}; // "doors/airdoor2.wav"
-constexpr game::StrImm doors_basesec1_wav {56712}; // "doors/basesec1.wav"
-constexpr game::StrImm doors_basesec2_wav {56713}; // "doors/basesec2.wav"
-constexpr game::StrImm doors_drclos4_wav {55537}; // "doors/drclos4.wav"
-constexpr game::StrImm doors_latch2_wav {56708}; // "doors/latch2.wav"
-constexpr game::StrImm doors_winch2_wav {56709}; // "doors/winch2.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm func_movewall {62267}; // "func_movewall"
-constexpr game::StrImm func_rotate_door {62274}; // "func_rotate_door"
-constexpr game::StrImm hipnotic {62108}; // "Hipnotic"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm next_target_is_not_path_rotate {62270}; // "Next target is not path_rotate"
-constexpr game::StrImm no_speed_is_defined {54046}; // "No speed is defined!"
-constexpr game::StrImm path_rotate {62269}; // "path_rotate"
-constexpr game::StrImm plats_train1_wav {56768}; // "plats/train1.wav"
-constexpr game::StrImm plats_train2_wav {56767}; // "plats/train2.wav"
-constexpr game::StrImm rotate_door_without_target {62282}; // "rotate_door without target."
-constexpr game::StrImm rotate_object {62266}; // "rotate_object"
-constexpr game::StrImm rotate_train_entities_should_be_changed {
-    62272}; // "rotate_train entities should be changed to rotate_object ..."
-constexpr game::StrImm rotate_train_next_no_next_target {62271}; // "rotate_train_next: no next target"
-constexpr game::StrImm rotate_train_without_a_target {62273}; // "rotate_train without a target"
-constexpr game::StrImm sound_doors_airdoor1_wav {62275}; // "sound/doors/airdoor1.wav"
-constexpr game::StrImm sound_doors_airdoor2_wav {62276}; // "sound/doors/airdoor2.wav"
-constexpr game::StrImm sound_doors_basesec1_wav {62277}; // "sound/doors/basesec1.wav"
-constexpr game::StrImm sound_doors_basesec2_wav {62278}; // "sound/doors/basesec2.wav"
-constexpr game::StrImm sound_doors_drclos4_wav {62279}; // "sound/doors/drclos4.wav"
-constexpr game::StrImm sound_doors_latch2_wav {62280}; // "sound/doors/latch2.wav"
-constexpr game::StrImm sound_doors_winch2_wav {62281}; // "sound/doors/winch2.wav"
-constexpr game::StrImm trigger_hurt {62268}; // "trigger_hurt"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -203,14 +168,14 @@ void LinkRotateTargets (Ent self)
 	int ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && ent)
 	{
-		if (QCPP_SEQ (E (ent)->classname, qstr::rotate_object))
+		if (QCPP_SEQ (E (ent)->classname, QS ("rotate_object")))
 		{
 			Ent (ent).set (&qfields::rotate_type, qk::OBJECT_ROTATE);
 			Ent (ent).set (&qfields::oldorigin, E (ent)->origin - self->oldorigin);
 			Ent (ent).set (&qfields::neworigin, E (ent)->origin - self->oldorigin);
 			Ent (ent).set (&qfields::owner, self);
 		}
-		else if (QCPP_SEQ (E (ent)->classname, qstr::func_movewall))
+		else if (QCPP_SEQ (E (ent)->classname, QS ("func_movewall")))
 		{
 			Ent (ent).set (&qfields::rotate_type, qk::OBJECT_MOVEWALL);
 			glm::vec3 v0 = (E (ent)->absmin + E (ent)->absmax) * 0.5f;
@@ -235,11 +200,11 @@ void SetDamageOnTargets (Ent self, float amount)
 	int ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && ent)
 	{
-		if (QCPP_SEQ (E (ent)->classname, qstr::trigger_hurt))
+		if (QCPP_SEQ (E (ent)->classname, QS ("trigger_hurt")))
 		{
 			qc::hurt_setdamage (Ent (ent), amount);
 		}
-		else if (QCPP_SEQ (E (ent)->classname, qstr::func_movewall))
+		else if (QCPP_SEQ (E (ent)->classname, QS ("func_movewall")))
 		{
 			Ent (ent).set (&qfields::dmg, amount);
 		}
@@ -528,9 +493,9 @@ void rotate_train_next ()
 	self.set (&qfields::state, qk::STATE_NEXT);
 	int current = self->goalentity.ofs ();
 	int targ = bi::find (G->world, fld::targetname, self->path).ofs ();
-	if (QI (QCPP_SNE (E (targ)->classname, qstr::path_rotate)))
+	if (QI (QCPP_SNE (E (targ)->classname, QS ("path_rotate"))))
 	{
-		bi::objerror (qstr::next_target_is_not_path_rotate);
+		bi::objerror (QS ("Next target is not path_rotate"));
 	}
 	if (QI (QCPP_SNE (E (self->goalentity)->noise1, I (616))))
 	{
@@ -541,7 +506,7 @@ void rotate_train_next ()
 	self.set (&qfields::path, E (targ)->target);
 	if (QCPP_SNOT (self->path))
 	{
-		bi::objerror (qstr::rotate_train_next_no_next_target);
+		bi::objerror (QS ("rotate_train_next: no next target"));
 	}
 	if ((float)((int)E (targ)->spawnflags & (int)qk::STOP) != 0.0f)
 	{
@@ -632,7 +597,7 @@ void rotate_train_next ()
 		}
 		if (!QI (self->speed))
 		{
-			bi::objerror (qstr::no_speed_is_defined);
+			bi::objerror (QS ("No speed is defined!"));
 		}
 		traveltime = len / self->speed;
 	}
@@ -671,9 +636,9 @@ void rotate_train_find (Ent self)
 	self.set (&qfields::state, qk::STATE_FIND);
 	qc::LinkRotateTargets (self);
 	int targ = bi::find (G->world, fld::targetname, self->path).ofs ();
-	if (QI (QCPP_SNE (E (targ)->classname, qstr::path_rotate)))
+	if (QI (QCPP_SNE (E (targ)->classname, QS ("path_rotate"))))
 	{
-		bi::objerror (qstr::next_target_is_not_path_rotate);
+		bi::objerror (QS ("Next target is not path_rotate"));
 	}
 	self.set (&qfields::goalentity, Ent (targ));
 	if ((float)((int)E (targ)->spawnflags & (int)qk::ANGLES) != 0.0f)
@@ -708,7 +673,7 @@ void rotate_train_find (Ent self)
 void rotate_train ()
 {
 	QCPP_FN (rotate_train);
-	bi::objerror (qstr::rotate_train_entities_should_be_changed);
+	bi::objerror (QS ("rotate_train entities should be changed to rotate_object with\nfunc_rotate_train controllers\n"));
 }
 
 /*QUAKED func_rotate_train (0 .5 .8) (-8 -8 -8) (8 8 8)
@@ -748,28 +713,28 @@ void func_rotate_train (Ent self)
 	}
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::rotate_train_without_a_target);
+		bi::objerror (QS ("rotate_train without a target"));
 	}
 	if (QCPP_SNOT (self->noise))
 	{
 		if (self->sounds == 0.0f)
 		{
-			self.set (&qfields::noise, qstr::misc_null_wav);
+			self.set (&qfields::noise, QS ("misc/null.wav"));
 		}
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise, qstr::plats_train2_wav);
+			self.set (&qfields::noise, QS ("plats/train2.wav"));
 		}
 	}
 	if (QCPP_SNOT (self->noise1))
 	{
 		if (self->sounds == 0.0f)
 		{
-			self.set (&qfields::noise1, qstr::misc_null_wav);
+			self.set (&qfields::noise1, QS ("misc/null.wav"));
 		}
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise1, qstr::plats_train1_wav);
+			self.set (&qfields::noise1, QS ("plats/train1.wav"));
 		}
 	}
 	bi::precache_sound (self->noise);
@@ -828,7 +793,7 @@ void movewall_blocked ()
 		return;
 	}
 	Ent (E (G->self)->owner).set (&qfields::attack_finished, G->time + 0.5f);
-	if (QCPP_SEQ (E (E (G->self)->owner)->classname, qstr::func_rotate_door))
+	if (QCPP_SEQ (E (E (G->self)->owner)->classname, QS ("func_rotate_door")))
 	{
 		const SelfScope selfScope (E (G->self)->owner);
 		qc::rotate_door_group_reversedirection ();
@@ -901,7 +866,7 @@ This defines an object to be rotated.  Used as the target of func_rotate_door.
 void rotate_object (Ent self)
 {
 	QCPP_FN (rotate_object);
-	self.set (&qfields::classname, qstr::rotate_object);
+	self.set (&qfields::classname, QS ("rotate_object"));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	bi::setmodel (self, self->model);
@@ -1059,24 +1024,24 @@ void func_rotate_door (Ent self)
 {
 	QCPP_FN (func_rotate_door);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/airdoor1.wav", "sound/doors/airdoor2.wav", "sound/doors/basesec1.wav", "sound/doors/basesec2.wav") && VR_Has4("sou
-	float t0 = qc::VR_Has4 (qstr::sound_doors_airdoor1_wav,
-	                        qstr::sound_doors_airdoor2_wav,
-	                        qstr::sound_doors_basesec1_wav,
-	                        qstr::sound_doors_basesec2_wav);
+	float t0 = qc::VR_Has4 (QS ("sound/doors/airdoor1.wav"),
+	                        QS ("sound/doors/airdoor2.wav"),
+	                        QS ("sound/doors/basesec1.wav"),
+	                        QS ("sound/doors/basesec2.wav"));
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_doors_drclos4_wav,
-		                              qstr::sound_doors_latch2_wav,
-		                              qstr::sound_doors_winch2_wav,
-		                              qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (QS ("sound/doors/drclos4.wav"),
+		                              QS ("sound/doors/latch2.wav"),
+		                              QS ("sound/doors/winch2.wav"),
+		                              QS (""));
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), QS ("Hipnotic"))))
 	{
 		return;
 	}
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::rotate_door_without_target);
+		bi::objerror (QS ("rotate_door without target."));
 	}
 	self.set (&qfields::dest1, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::dest2, self->angles);
@@ -1100,28 +1065,28 @@ void func_rotate_door (Ent self)
 	}
 	if (self->sounds == 1.0f)
 	{
-		bi::precache_sound (qstr::doors_latch2_wav);
-		bi::precache_sound (qstr::doors_winch2_wav);
-		bi::precache_sound (qstr::doors_drclos4_wav);
-		self.set (&qfields::noise1, qstr::doors_latch2_wav);
-		self.set (&qfields::noise2, qstr::doors_winch2_wav);
-		self.set (&qfields::noise3, qstr::doors_drclos4_wav);
+		bi::precache_sound (QS ("doors/latch2.wav"));
+		bi::precache_sound (QS ("doors/winch2.wav"));
+		bi::precache_sound (QS ("doors/drclos4.wav"));
+		self.set (&qfields::noise1, QS ("doors/latch2.wav"));
+		self.set (&qfields::noise2, QS ("doors/winch2.wav"));
+		self.set (&qfields::noise3, QS ("doors/drclos4.wav"));
 	}
 	if (self->sounds == 2.0f)
 	{
-		bi::precache_sound (qstr::doors_airdoor1_wav);
-		bi::precache_sound (qstr::doors_airdoor2_wav);
-		self.set (&qfields::noise2, qstr::doors_airdoor1_wav);
-		self.set (&qfields::noise1, qstr::doors_airdoor2_wav);
-		self.set (&qfields::noise3, qstr::doors_airdoor2_wav);
+		bi::precache_sound (QS ("doors/airdoor1.wav"));
+		bi::precache_sound (QS ("doors/airdoor2.wav"));
+		self.set (&qfields::noise2, QS ("doors/airdoor1.wav"));
+		self.set (&qfields::noise1, QS ("doors/airdoor2.wav"));
+		self.set (&qfields::noise3, QS ("doors/airdoor2.wav"));
 	}
 	if (self->sounds == 3.0f)
 	{
-		bi::precache_sound (qstr::doors_basesec1_wav);
-		bi::precache_sound (qstr::doors_basesec2_wav);
-		self.set (&qfields::noise2, qstr::doors_basesec1_wav);
-		self.set (&qfields::noise1, qstr::doors_basesec2_wav);
-		self.set (&qfields::noise3, qstr::doors_basesec2_wav);
+		bi::precache_sound (QS ("doors/basesec1.wav"));
+		bi::precache_sound (QS ("doors/basesec2.wav"));
+		self.set (&qfields::noise2, QS ("doors/basesec1.wav"));
+		self.set (&qfields::noise1, QS ("doors/basesec2.wav"));
+		self.set (&qfields::noise3, QS ("doors/basesec2.wav"));
 	}
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);

@@ -64,18 +64,6 @@ constexpr int ad_eel_die = 15321;
 constexpr int ad_monster_eel = 15322;
 constexpr int ad_EelCheckAttack = 10291;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm eel_attack1_wav {69015}; // "eel/attack1.wav"
-constexpr game::StrImm eel_death1_wav {69016}; // "eel/death1.wav"
-constexpr game::StrImm eel_idle1_wav {69022}; // "eel/idle1.wav"
-constexpr game::StrImm eel_pain1_wav {69023}; // "eel/pain1.wav"
-constexpr game::StrImm eel_sight1_wav {69024}; // "eel/sight1.wav"
-constexpr game::StrImm progs_h_eel_mdl {69021}; // "progs/h_eel.mdl"
-constexpr game::StrImm progs_mon_eel_mdl {69020}; // "progs/mon_eel.mdl"
-constexpr game::StrImm was_electrified_by_an_eel_nl {56603}; // " was electrified by an Eel\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -178,7 +166,7 @@ static void ad_eel_attack1_act (Ent self)
 	// void() ad_eel_attack1 = [ $eswim1, ad_eel_attack2 ] {self.skin = 1;ad_ai_face();
 	self.set (&qfields::skin, 1.0f);
 	qc::ad_ai_face (self);
-	qc::sound (self, qk::CHAN_VOICE, qstr::eel_attack1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("eel/attack1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_eel.qc:69
@@ -239,7 +227,7 @@ void ad_eel_die ()
 		{
 			game::self ().set (&qfields::gravity, 0.25f);
 		}
-		qc::sound (G->self, qk::CHAN_BODY, qstr::eel_death1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_BODY, QS ("eel/death1.wav"), 1.0f, qk::ATTN_NORM);
 		game::self ().set (&qfields::ad_bbmins, glm::vec3 (-12.0f, -12.0f, -1.0f));
 		game::self ().set (&qfields::ad_bbmaxs, glm::vec3 (12.0f, 12.0f, 12.0f));
 		bi::setsize (G->self, E (G->self)->ad_bbmins, E (G->self)->ad_bbmaxs);
@@ -258,19 +246,19 @@ void ad_monster_eel ()
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_eel_mdl);
-	self.set (&qfields::ad_headmdl, qstr::progs_h_eel_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_eel.mdl"));
+	self.set (&qfields::ad_headmdl, QS ("progs/h_eel.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	// Plasma spike/bolt
 	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
-	self.set (&qfields::ad_idle_sound, qstr::eel_idle1_wav);
+	self.set (&qfields::ad_idle_sound, QS ("eel/idle1.wav"));
 	bi::precache_sound (self->ad_idle_sound);
-	bi::precache_sound (qstr::eel_attack1_wav);
-	bi::precache_sound (qstr::eel_death1_wav);
-	self.set (&qfields::ad_pain_sound, qstr::eel_pain1_wav);
+	bi::precache_sound (QS ("eel/attack1.wav"));
+	bi::precache_sound (QS ("eel/death1.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("eel/pain1.wav"));
 	bi::precache_sound (self->ad_pain_sound);
-	self.set (&qfields::ad_sight_sound, qstr::eel_sight1_wav);
+	self.set (&qfields::ad_sight_sound, QS ("eel/sight1.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	if (self->ad_poisonous != 0.0f)
 	{
@@ -302,7 +290,7 @@ void ad_monster_eel ()
 	self.set (&qfields::ad_blockudeath, 1.0f);
 	// Plasma start location
 	self.set (&qfields::ad_attack_offset, glm::vec3 (20.0f, 0.0f, -2.0f));
-	self.set (&qfields::ad_deathstring, qstr::was_electrified_by_an_eel_nl);
+	self.set (&qfields::ad_deathstring, QS (" was electrified by an Eel\n"));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_LIQUIDBLOCK) != 0.0f)
 	{
 		self.set (&qfields::ad_liquidblock, 1.0f);

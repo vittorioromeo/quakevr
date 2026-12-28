@@ -25,13 +25,6 @@ constexpr int VR_ARENA_CountThink = 20667;
 constexpr int VR_ARENA_CountStart = 20669;
 constexpr int VR_ARK_HoldThink = 20714;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm arena_0f_0f_0f_0f_0f {72401}; // "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm info_arena_banner {72402}; // "info_arena_banner"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -124,7 +117,7 @@ Str VR_ARENA_BannerText ()
 	float ternary = G->ar_wave > 0.0f && qc::VR_ARENA_IsBossWave (G->ar_wave) ? 1.0f : 0.0f;
 	float t0 = qc::VR_ARENA_BannerValue (show);
 	float t90 = qc::VR_ARENA_BannerSeconds ();
-	return bi::sprintf (qstr::arena_0f_0f_0f_0f_0f, G->ar_wave, ternary, show, t0, G->ar_plan_n, t90, G->ar_score);
+	return bi::sprintf (QS ("{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), G->ar_wave, ternary, show, t0, G->ar_plan_n, t90, G->ar_score);
 }
 
 // vr_arena_banners.qc:75
@@ -171,14 +164,14 @@ void VR_ARENA_BannerFrame ()
 	}
 	else
 	{
-		ternary_77505 = qstr::empty.id ();
+		ternary_77505 = QS ("").id ();
 	}
 	int text = ternary_77505;
-	int e = bi::find (G->world, fld::classname, qstr::info_arena_banner).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("info_arena_banner")).ofs ();
 	while (frame.turn () && e)
 	{
 		bi::worldtext_hsettext (E (e)->ar_banner_h, Str (text));
-		e = bi::find (Ent (e), fld::classname, qstr::info_arena_banner).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("info_arena_banner")).ofs ();
 	}
 }
 

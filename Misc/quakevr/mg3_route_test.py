@@ -286,10 +286,9 @@ def lang():
     """Every $identifier MG3's game code prints is in the language gate (Quake/vr/vr_loc_mg3.inc)."""
     import glob
     game = os.path.join(ROOT, "Quake", "game")
-    texts = dict(re.findall(r'^\s*\{(\d+), "(\$[A-Za-z0-9_]+)', open(os.path.join(game, "game_defs.cpp"), encoding="latin1").read(), re.M))
     used = set()
-    for p in glob.glob(os.path.join(game, "vr_mg3*.cpp")):  # (a string is its number there: `StrImm name {56923}`)
-        used |= {texts[n] for n in re.findall(r"\bStrImm\s+\w+\s*\{(\d+)\}", open(p, encoding="latin1").read()) if n in texts}
+    for p in glob.glob(os.path.join(game, "vr_mg3*.cpp")):
+        used |= set(re.findall(r'\bQS \(\s*"(\$[A-Za-z0-9_]+)', open(p, encoding="latin1").read()))
     gate = set(re.findall(r'"(\$[A-Za-z0-9_]+)"', open(os.path.join(ROOT, "Quake", "vr", "vr_loc_mg3.inc")).read()))
     missing = sorted(used - gate)
     print("mg3route: %s the language gate covers the %d identifiers of MG3's game code (%d in the gate)%s" %

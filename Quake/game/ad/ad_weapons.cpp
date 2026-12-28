@@ -76,32 +76,6 @@ constexpr int ad_player_rocket1 = 10693;
 constexpr int ad_player_grenreset = 10699;
 constexpr int ad_player_grenade1 = 10700;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm nl_system_active_changing_monster_nl {68234}; // "\n....... system active, changing monster\n"
-constexpr game::StrImm no_axe_available_nl {68235}; // "No Axe available\n"
-constexpr game::StrImm no_grenade_launcher_available_nl {68240}; // "No Grenade Launcher available\n"
-constexpr game::StrImm no_lightning_gun_available_nl {68242}; // "No Lightning Gun available\n"
-constexpr game::StrImm no_nailgun_available_nl {68238}; // "No Nailgun available\n"
-constexpr game::StrImm no_rocket_launcher_available_nl {68241}; // "No Rocket Launcher available\n"
-constexpr game::StrImm no_shotgun_available_nl {68236}; // "No Shotgun available\n"
-constexpr game::StrImm no_super_nailgun_available_nl {68239}; // "No Super Nailgun available\n"
-constexpr game::StrImm no_super_shotgun_available_nl {68237}; // "No Super Shotgun available\n"
-constexpr game::StrImm not_enough_ammo_nl {68243}; // "Not enough ammo\n"
-constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
-constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
-constexpr game::StrImm weapons_lstart_wav {57019}; // "weapons/lstart.wav"
-constexpr game::StrImm weapons_plasma_fire_wav {66913}; // "weapons/plasma_fire.wav"
-constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
-constexpr game::StrImm weapons_sg1_wav {67735}; // "weapons/sg1.wav"
-constexpr game::StrImm weapons_sg2_wav {67736}; // "weapons/sg2.wav"
-constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
-constexpr game::StrImm weapons_spike2_wav {56731}; // "weapons/spike2.wav"
-constexpr game::StrImm weapons_ssg1_wav {67737}; // "weapons/ssg1.wav"
-constexpr game::StrImm weapons_ssg2_wav {67738}; // "weapons/ssg2.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -146,7 +120,7 @@ void ad_W_FireAxe ()
 		{
 			if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER) && (E (G->trace_ent)->health > 0.0f))
 			{
-				bi::dprint (qstr::nl_system_active_changing_monster_nl);
+				bi::dprint (QS ("\n\333\304\305\302\325\307\335 system active, changing monster\n"));
 				G->trace_ent.set (&qfields::ad_debuglvl, 1.0f - E (G->trace_ent)->ad_debuglvl);
 			}
 		}
@@ -446,11 +420,11 @@ void ad_W_FireShotgun ()
 	}
 	if (!QI (qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ)))
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_sg2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/sg2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_sg1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/sg1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	game::self ().set (&qfields::ad_attack_finished, G->time + 0.5f);
@@ -504,11 +478,11 @@ void ad_W_FireSuperShotgun ()
 	if ((float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_UPGRADE_SSG) ||
 	    !qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ))
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_ssg2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/ssg2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_ssg1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/ssg1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	game::self ().set (&qfields::ad_attack_finished, G->time + 0.699999988f);
@@ -585,7 +559,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 	}
 	if ((self->ammo_nails > 1.0f) && (self->weapon == qk::IT_SUPER_NAILGUN))
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_spike2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/spike2.wav"), 1.0f, qk::ATTN_NORM);
 		t0 = self->ammo_nails - 2.0f;
 		self.set (&qfields::ammo_nails, t0);
 		self.set (&qfields::currentammo, t0);
@@ -594,7 +568,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 		qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_SNG, nailSpeed);
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/rocket1i.wav"), 1.0f, qk::ATTN_NORM);
 	t0 = self->ammo_nails - 1.0f;
 	self.set (&qfields::ammo_nails, t0);
 	self.set (&qfields::currentammo, t0);
@@ -621,7 +595,7 @@ void ad_W_FireGrenade ()
 	float t1 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t1);
 	self.set (&qfields::currentammo, t1);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/grenade.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	self.set (&qfields::ad_attack_finished, G->time + 0.600000024f);
 	QSETF (G->self, fld::punchangle_x, 505803, -2.0f);
@@ -671,7 +645,7 @@ void ad_W_FireRocket ()
 	float t0 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_sgun1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/sgun1.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	self.set (&qfields::ad_attack_finished, G->time + 0.800000012f);
 	QSETF (G->self, fld::punchangle_x, 505875, -2.0f);
@@ -732,7 +706,7 @@ void ad_W_FirePlasma ()
 	{
 		ad_dir = qbi::normalize (G->v_forward * qk::ad_SPEED_PLAYPLASMA);
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_plasma_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/plasma_fire.wav"), 1.0f, qk::ATTN_NORM);
 	float t0 = E (G->self)->ammo_cells - 1.0f;
 	game::self ().set (&qfields::ammo_cells, t0);
 	game::self ().set (&qfields::currentammo, t0);
@@ -807,7 +781,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, Ent ad_lsour
 			if (E (G->self)->ad_lightning_timer < G->time)
 			{
 				game::self ().set (&qfields::ad_lightning_timer, G->time + 0.300000012f);
-				qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, G->trace_endpos, qstr::empty);
+				qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, G->trace_endpos, QS (""));
 			}
 			qc::ad_SpawnProjectileSmoke (G->trace_endpos, 200.0f, 50.0f, 150.0f);
 		}
@@ -952,7 +926,7 @@ void ad_W_FireLightning ()
 	}
 	if (E (G->self)->t_width < G->time)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
 		game::self ().set (&qfields::t_width, G->time + 0.600000024f);
 	}
 	float t3 = E (G->self)->ammo_cells - 1.0f;
@@ -1098,7 +1072,7 @@ void ad_W_SetCurrentAmmo (Ent ad_targ)
 	// reset before setting model
 	ad_targ.set (&qfields::weaponframe, 0.0f);
 	// no viewmodel
-	ad_targ.set (&qfields::weaponmodel, qstr::empty);
+	ad_targ.set (&qfields::weaponmodel, QS (""));
 }
 
 // ad/ad_weapons.qc:950
@@ -1258,7 +1232,7 @@ void ad_W_Attack ()
 			return;
 		}
 		game::playFrame (game::Fn (fnum::ad_player_light1));
-		qc::sound (G->self, qk::CHAN_AUTO, qstr::weapons_lstart_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_AUTO, QS ("weapons/lstart.wav"), 1.0f, qk::ATTN_NORM);
 	}
 }
 
@@ -1341,49 +1315,49 @@ void ad_W_ChangeWeapon (Ent ad_targ)
 	{
 		if ((float)((int)ad_fl & (int)qk::IT_AXE) != 0.0f)
 		{
-			qc::sprint (ad_targ, qstr::no_axe_available_nl);
+			qc::sprint (ad_targ, QS ("No Axe available\n"));
 			return;
 		}
 		if ((float)((int)ad_fl & (int)qk::IT_SHOTGUN) != 0.0f)
 		{
-			qc::sprint (ad_targ, qstr::no_shotgun_available_nl);
+			qc::sprint (ad_targ, QS ("No Shotgun available\n"));
 			return;
 		}
 		if ((float)((int)ad_fl & (int)qk::IT_SUPER_SHOTGUN) != 0.0f)
 		{
-			qc::sprint (ad_targ, qstr::no_super_shotgun_available_nl);
+			qc::sprint (ad_targ, QS ("No Super Shotgun available\n"));
 			return;
 		}
 		if ((float)((int)ad_fl & (int)qk::IT_NAILGUN) != 0.0f)
 		{
-			qc::sprint (ad_targ, qstr::no_nailgun_available_nl);
+			qc::sprint (ad_targ, QS ("No Nailgun available\n"));
 			return;
 		}
 		if ((float)((int)ad_fl & (int)qk::IT_SUPER_NAILGUN) != 0.0f)
 		{
-			qc::sprint (ad_targ, qstr::no_super_nailgun_available_nl);
+			qc::sprint (ad_targ, QS ("No Super Nailgun available\n"));
 			return;
 		}
 		if ((float)((int)ad_fl & (int)qk::IT_GRENADE_LAUNCHER) != 0.0f)
 		{
-			qc::sprint (ad_targ, qstr::no_grenade_launcher_available_nl);
+			qc::sprint (ad_targ, QS ("No Grenade Launcher available\n"));
 			return;
 		}
 		if ((float)((int)ad_fl & (int)qk::IT_ROCKET_LAUNCHER) != 0.0f)
 		{
-			qc::sprint (ad_targ, qstr::no_rocket_launcher_available_nl);
+			qc::sprint (ad_targ, QS ("No Rocket Launcher available\n"));
 			return;
 		}
 		if (!((float)((int)ad_fl & (int)qk::IT_LIGHTNING) != 0.0f))
 		{
 			return;
 		}
-		qc::sprint (ad_targ, qstr::no_lightning_gun_available_nl);
+		qc::sprint (ad_targ, QS ("No Lightning Gun available\n"));
 		return;
 	}
 	if (ad_am != 0.0f)
 	{
-		qc::sprint (ad_targ, qstr::not_enough_ammo_nl);
+		qc::sprint (ad_targ, QS ("Not enough ammo\n"));
 		return;
 	}
 	// Switch to weapon (internal number)

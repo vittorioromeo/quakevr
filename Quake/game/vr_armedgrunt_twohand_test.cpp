@@ -27,49 +27,6 @@ constexpr int VR_AG2_Fresh = 20989;
 constexpr int VR_AG2_OffStrike = 20990;
 constexpr int VR_AG2_Frame = 20991;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm agtwo_s_nl {72957}; // "agtwo: %s\n"
-constexpr game::StrImm kept {72802}; // "kept"
-constexpr game::StrImm knocked_down {58549}; // "knocked down"
-constexpr game::StrImm main {53500}; // "main"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n0_5 {58905}; // "0.5"
-constexpr game::StrImm n0f_n_s_progress_2f_the {72968}; // "    %.0f N s, progress %.2f; the off hand: joint %.0f, st..."
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm nothing {54842}; // "nothing"
-constexpr game::StrImm off_placed_last {72972}; // "off (placed last)"
-constexpr game::StrImm s_it_got_up_mid_tug {72975}; // "%s it got up mid-tug, the tug went on standing (standing ..."
-constexpr game::StrImm s_one_hand_s_2f_s {72974}; // "%s one hand's %.2f s:"
-constexpr game::StrImm s_within_2_s {72976}; // "%s within 2 s:"
-constexpr game::StrImm staggering {59348}; // "staggering"
-constexpr game::StrImm struck {58187}; // "struck"
-constexpr game::StrImm torn_away {71818}; // "torn away"
-constexpr game::StrImm tug_g_knockdown_g_stagger_g {72969}; // "    tug %g, knockdown %g stagger %g, hand to grunt %.1f (..."
-constexpr game::StrImm two_1_the_hand_placed_first {72973}; // "two 1: the hand placed first (main) left empty: %s:"
-constexpr game::StrImm two_2_the_other_fist_at {72964}; // "two 2: the other fist at 2 m/s %s, 3.5 m/s %s (%s): your ..."
-constexpr game::StrImm two_3_the_main_hand_let {72978}; // "two 3: the main hand let go: tug %g on hand %g, second ha..."
-constexpr game::StrImm two_3_the_off_hand_let {72977}; // "two 3: the off hand let go: tug %g on hand %g, second han..."
-constexpr game::StrImm two_g_at_1f_s_0f {72967}; // "two %g at %.1f s: %.0f N (joint %.0f, stretch %.0f), held..."
-constexpr game::StrImm two_g_begun_tug_g_second {72961}; // "two %g: begun: tug %g, second hand %g:"
-constexpr game::StrImm two_g_downed_tug_g_its {72966}; // "two %g: downed: tug %g, its arm's pull on the still hold ..."
-constexpr game::StrImm two_g_downed_your_pull_moved {72970}; // "two %g: downed: your pull moved its weapon %.1f units (ov..."
-constexpr game::StrImm two_g_held_still_0_4 {72965}; // "two %g: held still 0.4 s: tug %g, it holds %s:"
-constexpr game::StrImm two_g_held_still_kept_s {72963}; // "two %g: held still: kept: %s:"
-constexpr game::StrImm two_g_pulled_at_1f_m {72971}; // "two %g: pulled at %.1f m/s: %s after %.2f s (peak %.0f N)..."
-constexpr game::StrImm two_g_s_grabbed_not_at {72962}; // "two %g: %s grabbed: not at once: tug %g (eased %g), it ho..."
-constexpr game::StrImm vr_agrunt_disarm_yank {51267}; // "vr_agrunt_disarm_yank"
-constexpr game::StrImm vr_agrunt_fall_drop {51272}; // "vr_agrunt_fall_drop"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm vr_agrunt_tug_downed_scale {51457}; // "vr_agrunt_tug_downed_scale"
-constexpr game::StrImm vr_mock_hand_lift {52686}; // "vr_mock_hand_lift"
-constexpr game::StrImm vr_mock_hand_pull {52687}; // "vr_mock_hand_pull"
-constexpr game::StrImm vr_mock_hand_pull_off {72958}; // "vr_mock_hand_pull_off"
-constexpr game::StrImm vr_mock_hand_to_main_agweapon {72959}; // "vr_mock_hand_to main agweapon 0.5\n"
-constexpr game::StrImm vr_mock_hand_to_off_agweapon {72960}; // "vr_mock_hand_to off agweapon 0.85\n"
-constexpr game::StrImm won {71804}; // "won"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -84,15 +41,15 @@ void VR_AG2_Print (Str s)
 {
 	QCPP_FN (VR_AG2_Print);
 	// void(string s) VR_AG2_Print = { bprint(sprintf("agtwo: %s\n", s)); };
-	bi::bprint (bi::sprintf (qstr::agtwo_s_nl, s));
+	bi::bprint (bi::sprintf (QS ("agtwo: %s\n"), s));
 }
 
 // vr_armedgrunt_twohand_test.qc:38
 void VR_AG2_Pull (float m, float o)
 {
 	QCPP_FN (VR_AG2_Pull);
-	bi::cvar_set (qstr::vr_mock_hand_pull, Str (QI (bi::ftos (m).bits ())));
-	bi::cvar_set (qstr::vr_mock_hand_pull_off, Str (QI (bi::ftos (o).bits ())));
+	bi::cvar_set (QS ("vr_mock_hand_pull"), Str (QI (bi::ftos (m).bits ())));
+	bi::cvar_set (QS ("vr_mock_hand_pull_off"), Str (QI (bi::ftos (o).bits ())));
 }
 
 // vr_armedgrunt_twohand_test.qc:45
@@ -105,7 +62,7 @@ void VR_AG2_Fresh ()
 	qc::VR_AGPT_EmptyHand (Ent (p));
 	Ent (p).set (&qfields::weapon2, WID_FIST);
 	qc::VR_AG2_Pull (0.0f, 0.0f);
-	bi::cvar_set (qstr::vr_mock_hand_lift, qstr::n0);
+	bi::cvar_set (QS ("vr_mock_hand_lift"), QS ("0"));
 	if (G->vr_ag2_phase == 0.0f)
 	{
 		G->vr_ag2_start = E (p)->origin;
@@ -168,21 +125,21 @@ void VR_AG2_Frame ()
 			G->vr_ag2_keep_drop = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_drop);
 			G->vr_ag2_keep_scale = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_downed_scale);
 			// (knocked down: it keeps it, for the tug)
-			bi::cvar_set (qstr::vr_agrunt_fall_drop, qstr::n0);
-			bi::cvar_set (qstr::vr_agrunt_tug_downed_scale, qstr::n0_5);
+			bi::cvar_set (QS ("vr_agrunt_fall_drop"), QS ("0"));
+			bi::cvar_set (QS ("vr_agrunt_tug_downed_scale"), QS ("0.5"));
 		}
 		if (ph > 6.0f)
 		{
-			bi::cvar_set (qstr::vr_agrunt_fall_drop, Str (QI (bi::ftos (G->vr_ag2_keep_drop).bits ())));
-			bi::cvar_set (qstr::vr_agrunt_tug_downed_scale, Str (QI (bi::ftos (G->vr_ag2_keep_scale).bits ())));
+			bi::cvar_set (QS ("vr_agrunt_fall_drop"), Str (QI (bi::ftos (G->vr_ag2_keep_drop).bits ())));
+			bi::cvar_set (QS ("vr_agrunt_tug_downed_scale"), Str (QI (bi::ftos (G->vr_ag2_keep_scale).bits ())));
 			qc::VR_AG2_Pull (0.0f, 0.0f);
 			qc::VR_AGPT_Clear ();
 			G->vr_ag2_phase = 0.0f;
-			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 			return;
 		}
 		// (no grab by the hands' own touches: the test's grabs)
-		bi::cvar_set (qstr::vr_agrunt_disarm_yank, qstr::n0);
+		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("0"));
 		qc::VR_AG2_Fresh ();
 		G->vr_agt_step = 1.0f;
 		G->vr_agt_until = G->time + 1.0f;
@@ -220,12 +177,12 @@ void VR_AG2_Frame ()
 		}
 		else
 		{
-			bi::cvar_set (qstr::vr_mock_hand_lift, qstr::n0);
-			bi::localcmd (qstr::vr_mock_hand_to_main_agweapon);
+			bi::cvar_set (QS ("vr_mock_hand_lift"), QS ("0"));
+			bi::localcmd (QS ("vr_mock_hand_to main agweapon 0.5\n"));
 		}
 		if ((ph == 1.0f) || (ph == 3.0f))
 		{
-			bi::localcmd (qstr::vr_mock_hand_to_off_agweapon);
+			bi::localcmd (QS ("vr_mock_hand_to off agweapon 0.85\n"));
 		}
 		G->vr_agt_step = 3.0f;
 		G->vr_agt_until = G->time + 0.150000006f;
@@ -233,7 +190,7 @@ void VR_AG2_Frame ()
 	}
 	if (G->vr_agt_step == 3.0f)
 	{
-		bi::cvar_set (qstr::vr_agrunt_disarm_yank, qstr::n1);
+		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("1"));
 		qc::VR_AG_GrabBy (Ent (g_), Ent (p), qk::cVR_MainHand);
 		if (((ph == 1.0f) || (ph == 3.0f)) && (E (g_)->vr_ag_tug_pl.ofs () == p))
 		{
@@ -241,7 +198,10 @@ void VR_AG2_Frame ()
 		}
 		if (ph <= 3.0f)
 		{
-			bi::sprintf (qstr::two_g_begun_tug_g_second, ph, float (E (g_)->vr_ag_tug_pl.ofs () == p), E (g_)->vr_ag_tug_two);
+			bi::sprintf (QS ("two %g: begun: tug %g, second hand %g:"),
+			             ph,
+			             float (E (g_)->vr_ag_tug_pl.ofs () == p),
+			             E (g_)->vr_ag_tug_two);
 			t0 = E (g_)->vr_ag_tug_pl.ofs () == p;
 			t1 = F (OFS_RETURN);
 			if (QI (t0))
@@ -252,13 +212,13 @@ void VR_AG2_Frame ()
 		}
 		else
 		{
-			int ternary = ph == 4.0f ? qstr::staggering.id () : qstr::knocked_down.id ();
-			bi::sprintf (qstr::two_g_s_grabbed_not_at,
+			int ternary = ph == 4.0f ? QS ("staggering").id () : QS ("knocked down").id ();
+			bi::sprintf (QS ("two %g: %s grabbed: not at once: tug %g (eased %g), it holds %s:"),
 			             ph,
 			             ternary,
 			             float (E (g_)->vr_ag_tug_pl.ofs () == p),
 			             E (g_)->vr_ag_tug_down,
-			             E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ());
+			             E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : QS ("nothing").id ());
 			t0 = E (g_)->vr_ag_tug_pl.ofs () == p;
 			t1 = F (OFS_RETURN);
 			if (QI (t0))
@@ -287,7 +247,7 @@ void VR_AG2_Frame ()
 		{
 			if ((ph >= 4.0f) && QCPP_ENOT (E (g_)->vr_ag_tug_pl))
 			{
-				F (OFS_PARM0) = bi::sprintf (qstr::two_g_held_still_kept_s, ph, G->vr_ag_tug_why).bits ();
+				F (OFS_PARM0) = bi::sprintf (QS ("two %g: held still: kept: %s:"), ph, G->vr_ag_tug_why).bits ();
 				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (717169, 2, game::entry<qc::VR_AGT_Check>);
 				G->vr_agt_step = 9.0f;
@@ -303,15 +263,15 @@ void VR_AG2_Frame ()
 		{
 			float slow = qc::VR_AG2_OffStrike (Ent (g_), E (g_)->vr_ag_prop, 2.0f);
 			float hard = slow != 0.0f ? 0.0f : qc::VR_AG2_OffStrike (Ent (g_), E (g_)->vr_ag_prop, 3.5f);
-			int ternary_77511 = slow != 0.0f ? qstr::struck.id () : qstr::kept.id ();
-			int ternary_77512 = hard != 0.0f ? qstr::struck.id () : qstr::kept.id ();
+			int ternary_77511 = slow != 0.0f ? QS ("struck").id () : QS ("kept").id ();
+			int ternary_77512 = hard != 0.0f ? QS ("struck").id () : QS ("kept").id ();
 			I (OFS_RETURN) = qc::VR_AGT_Name (E (p)->weapon).id ();
-			bi::sprintf (qstr::two_2_the_other_fist_at,
+			bi::sprintf (QS ("two 2: the other fist at 2 m/s %s, 3.5 m/s %s (%s): your main hand %s, the grunt holds %s:"),
 			             ternary_77511,
 			             ternary_77512,
 			             G->vr_ag_tug_why,
 			             F (OFS_RETURN),
-			             E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ());
+			             E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : QS ("nothing").id ());
 			t1 = F (OFS_RETURN);
 			t0 = (!slow) && hard && (E (p)->weapon == WID_SHOTGUN);
 			if (QI (t0))
@@ -333,10 +293,10 @@ void VR_AG2_Frame ()
 		}
 		if (ph >= 4.0f)
 		{
-			bi::sprintf (qstr::two_g_held_still_0_4,
+			bi::sprintf (QS ("two %g: held still 0.4 s: tug %g, it holds %s:"),
 			             ph,
 			             float (E (g_)->vr_ag_tug_pl.ofs () == p),
-			             E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ());
+			             E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : QS ("nothing").id ());
 			t0 = E (g_)->vr_ag_tug_pl.ofs () == p;
 			t1 = F (OFS_RETURN);
 			if (QI (t0))
@@ -349,7 +309,11 @@ void VR_AG2_Frame ()
 		{
 			t0 = E (g_)->vr_ag_tug_pl != G->world;
 			F (OFS_RETURN) = qc::VR_AG_TugDownBack (Ent (g_));
-			bi::sprintf (qstr::two_g_downed_tug_g_its, ph, t0, G->vr_ag2_back, F (OFS_RETURN));
+			bi::sprintf (QS ("two %g: downed: tug %g, its arm's pull on the still hold %.0f N (its pull back %.0f N):"),
+			             ph,
+			             t0,
+			             G->vr_ag2_back,
+			             F (OFS_RETURN));
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (E (g_)->vr_ag_tug_pl.bits () && (G->vr_ag2_back > 0.0f)));
 		}
 		G->vr_agt_clip = G->time;
@@ -390,7 +354,7 @@ void VR_AG2_Frame ()
 		if (t0 && t1)
 		{
 			qc::VR_AG2_Print (Str (QI (
-			    bi::sprintf (qstr::two_g_at_1f_s_0f,
+			    bi::sprintf (QS ("two %g at %.1f s: %.0f N (joint %.0f, stretch %.0f), held %.2f s,"),
 			                 ph,
 			                 G->time - G->vr_agt_clip,
 			                 G->vr_ag_tug_force,
@@ -400,13 +364,23 @@ void VR_AG2_Frame ()
 			        .bits ())));
 			t0 = qc::ragdolltug (Ent (g_), Ent (p), qk::cVR_OffHand, 1.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
 			float t91 = qc::ragdolltug (Ent (g_), Ent (p), qk::cVR_OffHand, 3.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
-			qc::VR_AG2_Print (Str (QI (
-			    bi::sprintf (qstr::n0f_n_s_progress_2f_the, E (g_)->vr_ag_tug_imp, E (g_)->vr_ag_tug_prog, t0, t91).bits ())));
+			qc::VR_AG2_Print (Str (
+			    QI (bi::sprintf (QS ("    %.0f N s, progress %.2f; the off hand: joint %.0f, stretch %.2f m"),
+			                     E (g_)->vr_ag_tug_imp,
+			                     E (g_)->vr_ag_tug_prog,
+			                     t0,
+			                     t91)
+			            .bits ())));
 			t0 = E (g_)->vr_ag_tug_pl != G->world;
 			t1 = qbi::vlen (E (p)->handpos - E (g_)->origin);
 			F (OFS_RETURN) = qbi::vlen (E (p)->offhandpos - E (g_)->origin);
 			qc::VR_AG2_Print (Str (QI (
-			    bi::sprintf (qstr::tug_g_knockdown_g_stagger_g, t0, E (g_)->vr_knockdown, E (g_)->vr_kd_stagger, t1, F (OFS_RETURN))
+			    bi::sprintf (QS ("    tug %g, knockdown %g stagger %g, hand to grunt %.1f (off hand %.1f)"),
+			                 t0,
+			                 E (g_)->vr_knockdown,
+			                 E (g_)->vr_kd_stagger,
+			                 t1,
+			                 F (OFS_RETURN))
 			        .bits ())));
 		}
 		if (E (g_)->vr_ag_tug_pl.bits () && (G->time < G->vr_agt_until))
@@ -418,15 +392,15 @@ void VR_AG2_Frame ()
 		            QCPP_ENOT (E (g_)->vr_ag_prop);
 		if (ph >= 5.0f)
 		{
-			bi::sprintf (qstr::two_g_downed_your_pull_moved, ph, G->vr_ag2_moved);
+			bi::sprintf (QS ("two %g: downed: your pull moved its weapon %.1f units (over 8):"), ph, G->vr_ag2_moved);
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_ag2_moved > 8.0f));
 		}
 		float took = won != 0.0f ? G->time - G->vr_agt_clip : 99.0f;
-		int ternary_77526 = won != 0.0f ? qstr::won.id () : G->vr_ag_tug_why.id ();
+		int ternary_77526 = won != 0.0f ? QS ("won").id () : G->vr_ag_tug_why.id ();
 		t0 = G->time - G->vr_agt_clip;
-		int ternary_77527 = ph == 1.0f ? qstr::off_placed_last.id () : qstr::main.id ();
+		int ternary_77527 = ph == 1.0f ? QS ("off (placed last)").id () : QS ("main").id ();
 		I (OFS_RETURN) = qc::VR_AGT_Name (got).id ();
-		int what = bi::sprintf (qstr::two_g_pulled_at_1f_m,
+		int what = bi::sprintf (QS ("two %g: pulled at %.1f m/s: %s after %.2f s (peak %.0f N), your %s hand %s:"),
 		                        ph,
 		                        rate,
 		                        ternary_77526,
@@ -438,7 +412,7 @@ void VR_AG2_Frame ()
 		if (ph == 1.0f)
 		{
 			I (OFS_RETURN) = qc::VR_AGT_Name (E (p)->weapon).id ();
-			bi::sprintf (qstr::two_1_the_hand_placed_first, F (OFS_RETURN));
+			bi::sprintf (QS ("two 1: the hand placed first (main) left empty: %s:"), F (OFS_RETURN));
 			// !won || p.weapon == WID_FIST);
 			t0 = !won;
 			t1 = F (OFS_RETURN);
@@ -455,14 +429,17 @@ void VR_AG2_Frame ()
 		}
 		else if (ph == 1.0f)
 		{
-			t0 = bi::sprintf (qstr::s_one_hand_s_2f_s, what, G->vr_ag2_one).bits ();
+			t0 = bi::sprintf (QS ("%s one hand's %.2f s:"), what, G->vr_ag2_one).bits ();
 			qc::VR_AGT_Check (Str (QI (t0)),
 			                  float (won && (won != 0.0f) &&
 			                         ((G->vr_ag2_one >= 99.0f) || (took <= (G->vr_ag2_one * 0.75f)))));
 		}
 		else if ((ph == 4.0f) && G->vr_ag2_rose)
 		{
-			bi::sprintf (qstr::s_it_got_up_mid_tug, what, G->vr_ag_tug_why, E (g_)->vr_ag_tug_imp);
+			bi::sprintf (QS ("%s it got up mid-tug, the tug went on standing (standing rules: %s, %.0f N s):"),
+			             what,
+			             G->vr_ag_tug_why,
+			             E (g_)->vr_ag_tug_imp);
 			t1 = F (OFS_RETURN);
 			if (won != 0.0f)
 			{
@@ -477,13 +454,13 @@ void VR_AG2_Frame ()
 			}
 			else
 			{
-				ternary_77528 = QI (QCPP_SEQ (G->vr_ag_tug_why, qstr::torn_away));
+				ternary_77528 = QI (QCPP_SEQ (G->vr_ag_tug_why, QS ("torn away")));
 			}
 			qc::VR_AGT_Check (Str (QI (t1)), QF (ternary_77528));
 		}
 		else
 		{
-			t0 = bi::sprintf (qstr::s_within_2_s, what).bits ();
+			t0 = bi::sprintf (QS ("%s within 2 s:"), what).bits ();
 			qc::VR_AGT_Check (Str (QI (t0)), float (won && (took <= 2.0f)));
 		}
 		qc::VR_AG2_Pull (0.0f, 0.0f);
@@ -494,7 +471,7 @@ void VR_AG2_Frame ()
 	// phase 3: the off hand let go
 	if (G->vr_agt_step == 6.0f)
 	{
-		bi::sprintf (qstr::two_3_the_off_hand_let,
+		bi::sprintf (QS ("two 3: the off hand let go: tug %g on hand %g, second hand %g:"),
 		             float (E (g_)->vr_ag_tug_pl.ofs () == p),
 		             E (g_)->vr_ag_tug_hand,
 		             E (g_)->vr_ag_tug_two);
@@ -520,11 +497,11 @@ void VR_AG2_Frame ()
 	}
 	if (G->vr_agt_step == 7.0f)
 	{
-		bi::sprintf (qstr::two_3_the_main_hand_let,
+		bi::sprintf (QS ("two 3: the main hand let go: tug %g on hand %g, second hand %g, it holds %s:"),
 		             float (E (g_)->vr_ag_tug_pl.ofs () == p),
 		             E (g_)->vr_ag_tug_hand,
 		             E (g_)->vr_ag_tug_two,
-		             E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ());
+		             E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : QS ("nothing").id ());
 		t0 = E (g_)->vr_ag_tug_pl.ofs () == p;
 		t1 = F (OFS_RETURN);
 		if (QI (t0))

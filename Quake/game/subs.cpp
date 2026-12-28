@@ -38,17 +38,6 @@ constexpr int SUB_UseTargets = 893;
 constexpr int SUB_AttackFinished = 894;
 constexpr int SUB_CheckRefire = 895;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm delayeduse {54049}; // "DelayedUse"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm func_button {54047}; // "func_button"
-constexpr game::StrImm func_door_secret {54048}; // "func_door_secret"
-constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
-constexpr game::StrImm no_speed_is_defined {54046}; // "No speed is defined!"
-constexpr game::StrImm player {53483}; // "player"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -114,7 +103,7 @@ void InitTrigger (Ent self)
 	bi::setmodel (self, self->model);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::modelindex, 0.0f);
-	self.set (&qfields::model, qstr::empty);
+	self.set (&qfields::model, QS (""));
 }
 
 // subs.qc:66
@@ -123,7 +112,7 @@ void SUB_CalcMove (Ent self, glm::vec3 tdest, float tspeed, game::Fn func)
 	QCPP_FN (SUB_CalcMove);
 	if (!QI (tspeed))
 	{
-		bi::objerror (qstr::no_speed_is_defined);
+		bi::objerror (QS ("No speed is defined!"));
 	}
 	self.set (&qfields::think1, func);
 	self.set (&qfields::finaldest, tdest);
@@ -166,7 +155,7 @@ void SUB_CalcAngleMove (Ent self, glm::vec3 destangle, float tspeed, game::Fn fu
 	QCPP_FN (SUB_CalcAngleMove);
 	if (!QI (tspeed))
 	{
-		bi::objerror (qstr::no_speed_is_defined);
+		bi::objerror (QS ("No speed is defined!"));
 	}
 	glm::vec3 destdelta = destangle - self->angles;
 	float len = qbi::vlen (destdelta);
@@ -214,7 +203,7 @@ void Honey_KillTarget (Ent t)
 	{
 		bi::remove (E (t)->delayedThink);
 	}
-	if (QCPP_SEQ (E (t)->classname, qstr::func_button))
+	if (QCPP_SEQ (E (t)->classname, QS ("func_button")))
 	{
 		// Disableable button spawnflag
 		if ((float)((int)E (t)->spawnflags & (int)1.0f) != 0.0f)
@@ -225,7 +214,7 @@ void Honey_KillTarget (Ent t)
 		bi::remove (t);
 		return;
 	}
-	if (QCPP_SEQ (E (t)->classname, qstr::func_door_secret))
+	if (QCPP_SEQ (E (t)->classname, QS ("func_door_secret")))
 	{
 		if (qvne (E (t)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
@@ -265,7 +254,7 @@ void SUB_UseTargets ()
 	if (E (G->self)->delay != 0.0f)
 	{
 		t = bi::spawn ().ofs ();
-		Ent (t).set (&qfields::classname, qstr::delayeduse);
+		Ent (t).set (&qfields::classname, QS ("DelayedUse"));
 		Ent (t).set (&qfields::nextthink, G->time + E (G->self)->delay);
 		Ent (t).set (&qfields::think, game::Fn (fnum::DelayThink));
 		Ent (t).set (&qfields::enemy, G->activator);
@@ -283,8 +272,8 @@ void SUB_UseTargets ()
 		game::self ().set (&qfields::delayedThink, Ent (t));
 		return;
 	}
-	if ((QCPP_SEQ (E (G->activator)->classname, qstr::player) || qc::MG_MessageAll (G->self)) &&
-	    QCPP_SNE (E (G->self)->message, qstr::empty))
+	if ((QCPP_SEQ (E (G->activator)->classname, QS ("player")) || qc::MG_MessageAll (G->self)) &&
+	    QCPP_SNE (E (G->self)->message, QS ("")))
 	{
 		if (qc::MG_MessageAll (G->self) != 0.0f)
 		{
@@ -296,7 +285,7 @@ void SUB_UseTargets ()
 		}
 		if (QCPP_SNOT (E (G->self)->noise))
 		{
-			qc::sound (G->activator, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->activator, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NORM);
 		}
 	}
 	if (QI (QCPP_SNE (E (G->self)->killtarget, I (616))))

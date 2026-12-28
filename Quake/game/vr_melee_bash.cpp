@@ -104,89 +104,6 @@ constexpr int VR_Melee_WallMark = 1285;
 } // namespace fnum
 // stomp3: VR_FlatStomp's foot hit under way (VR_FlatKick_Melee then leaves the sound to the stomp's material).
 qvr::seat::SharedWorld<bool, qvr::seat::Replication::Authoritative> flatStompHit {"stomp contact"};
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_bash_or_shove_hurt {54546}; // "a bash or shove hurt"
-constexpr game::StrImm a_blow_one_hand {54530}; // "a blow, one hand"
-constexpr game::StrImm a_blow_two_hands {54532}; // "a blow, two hands"
-constexpr game::StrImm a_gib {54591}; // "a gib"
-constexpr game::StrImm a_punch {54531}; // "a punch"
-constexpr game::StrImm a_s_s {54548}; // "a %s, %s"
-constexpr game::StrImm a_wall {54592}; // "a wall"
-constexpr game::StrImm arms {53816}; // "arms"
-constexpr game::StrImm bash {54549}; // "bash"
-constexpr game::StrImm bash_hit_s_1f_damage_knocked {54547}; // "bash hit: %s, %.1f damage, knocked back at %.0f u/s (%.0f..."
-constexpr game::StrImm counter_closed_unused_2f_s_after {54543}; // "counter: closed unused (%.2f s after the parry)\n"
-constexpr game::StrImm counter_open_for_2f_s_s {54538}; // "counter: open for %.2f s (%s)\n"
-constexpr game::StrImm counter_s_on_s_x_2f {54541}; // "counter: %s on %s, x%.2f, %.2f s after the parry\n"
-constexpr game::StrImm counter_shove {54570}; // "counter shove"
-constexpr game::StrImm crossed_arms {54539}; // "crossed arms"
-constexpr game::StrImm deflect_accepted_s_of_s_0f {54557}; // "deflect: accepted %s of %s, %.0f units from the bash's gu..."
-constexpr game::StrImm deflect_off_the_blade_v_s {54553}; // "deflect: off the blade %v (%s), its point %.2f along movi..."
-constexpr game::StrImm deflect_the_point_2f_along_the {54552}; // "deflect: the point %.2f along the blade %v moves %v, alon..."
-constexpr game::StrImm deflect_the_push_v_0f_u {54558}; // "deflect: the push %v (%.0f u/s, x%.2f the bash speed), %s\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
-constexpr game::StrImm flat_bash_hand_g_cooling_down {54584}; // "flat bash, hand %g, cooling down"
-constexpr game::StrImm flat_bash_hand_g_its_line {54585}; // "flat bash: hand %g, its line %v .. %v (%.0f and %.0f unit..."
-constexpr game::StrImm flat_bash_hand_g_no_weapon {54583}; // "flat bash, hand %g, no weapon"
-constexpr game::StrImm flat_bash_hand_g_nothing_in {54586}; // "flat bash, hand %g, nothing in reach"
-constexpr game::StrImm flat_shove_hand_g_cooling_down {54579}; // "flat shove, hand %g, cooling down"
-constexpr game::StrImm flat_shove_hand_g_nothing_in {54582}; // "flat shove, hand %g, nothing in reach"
-constexpr game::StrImm flatscreen {54581}; // "flatscreen"
-constexpr game::StrImm grip_v_far_v_vfar_v {54588}; // " grip %v far %v vfar %v vgrip %v wrist %v\n"
-constexpr game::StrImm hand_g {54540}; // "hand %g"
-constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
-constexpr game::StrImm knight_sword2_wav {54237}; // "knight/sword2.wav"
-constexpr game::StrImm low {54527}; // ": low"
-constexpr game::StrImm melee_debug_hand_g_stance_g {54575}; // "melee debug: hand %g stance %g push %v ends %v %v dist %...."
-constexpr game::StrImm melee_debug_held_2f_ok_g {54576}; // "melee debug: held %.2f ok %g pushing %g\n"
-constexpr game::StrImm melee_sound_none_s_under_water {54520}; // "melee sound: none (%s under water)\n"
-constexpr game::StrImm melee_sound_s_a_slap_s {54519}; // "melee sound: %s (a slap's whoosh, %.1f m/s, lands from %...."
-constexpr game::StrImm melee_swish_blow_hand_g_2f {54515}; // "melee swish: blow, hand %g, %.2f of its landing speed, vo..."
-constexpr game::StrImm melee_swish_soft_hand_g_2f {54517}; // "melee swish: soft, hand %g, %.2f of its landing speed at ..."
-constexpr game::StrImm melee_swish_the_blow_s_motion {54516}; // "melee swish: the blow's motion, hand %g, went %.2f of its..."
-constexpr game::StrImm melee_trace_3f_hand_g_thing {54587}; // "melee trace: %.3f hand %g thing %g wid %g bits %g"
-constexpr game::StrImm none_left {54529}; // ": none left"
-constexpr game::StrImm none_the_weapon_is_knocked_away {54526}; // ": none, the weapon is knocked away"
-constexpr game::StrImm one_hand {54525}; // "one hand"
-constexpr game::StrImm parry_test_no_monster_that_strikes {54544}; // "parry test: no monster that strikes in melee within 150 u..."
-constexpr game::StrImm parry_test_s_strikes_0f_units {54545}; // "parry test: %s strikes, %.0f units away\n"
-constexpr game::StrImm parrybash {54569}; // "parrybash"
-constexpr game::StrImm player_gasp1_wav {54521}; // "player/gasp1.wav"
-constexpr game::StrImm player_gasp2_wav {54522}; // "player/gasp2.wav"
-constexpr game::StrImm push {54578}; // "push"
-constexpr game::StrImm s {54571}; // "s"
-constexpr game::StrImm s_1f_m_s_x_2f {54590}; // "%s, %.1f m/s, x%.2f, %s"
-constexpr game::StrImm s_hand_g_s_g_hit {54568}; // "%s, hand %g, %s, %g hit%s, push %.1f m/s over %.0f cm"
-constexpr game::StrImm s_hand_g_s_s_with {54589}; // "%s, hand %g, %s (%s) with %s"
-constexpr game::StrImm short_paid_1f {54528}; // ": short, paid %.1f"
-constexpr game::StrImm shove {54550}; // "shove"
-constexpr game::StrImm stamina_g_left_coming_back_2f {54535}; // "stamina: %g left, coming back (%.2f s after the last parr..."
-constexpr game::StrImm stamina_g_of_g_left_s {54524}; // "stamina: %g of %g left (%s, -%g)%s\n"
-constexpr game::StrImm stamina_rested_g_2f_s_after {54536}; // "stamina: rested, %g (%.2f s after the last parry, shove o..."
-constexpr game::StrImm stamina_the_blow_deals_x_2f {54534}; // "stamina: the blow deals x%.2f\n"
-constexpr game::StrImm stamina_the_s_deals_x_2f {54551}; // "stamina: the %s deals x%.2f, knocks back x%.2f\n"
-constexpr game::StrImm stance {54573}; // "stance"
-constexpr game::StrImm stance_arms_hand_1 {54577}; // "stance arms, hand -1"
-constexpr game::StrImm stance_weapon_hand_g_s {54572}; // "stance weapon, hand %g%s"
-constexpr game::StrImm stroke {54518}; // "stroke"
-constexpr game::StrImm two_hands {53828}; // "two hands"
-constexpr game::StrImm two_hands_2 {53787}; // ", two hands"
-constexpr game::StrImm two_hands_its_middle {54554}; // "two hands: its middle"
-constexpr game::StrImm very_heavy {54533}; // ", very heavy"
-constexpr game::StrImm vr_bash_parry_wav {54565}; // "vr/bash_parry.wav"
-constexpr game::StrImm vr_bash_wav {54566}; // "vr/bash.wav"
-constexpr game::StrImm vr_counter_open_wav {54537}; // "vr/counter_open.wav"
-constexpr game::StrImm vr_counter_wav {54542}; // "vr/counter.wav"
-constexpr game::StrImm vr_shove_wav {54567}; // "vr/shove.wav"
-constexpr game::StrImm vr_slap_whoosh1_wav {54511}; // "vr/slap_whoosh1.wav"
-constexpr game::StrImm vr_slap_whoosh2_wav {54510}; // "vr/slap_whoosh2.wav"
-constexpr game::StrImm weapon {54574}; // "weapon"
-constexpr game::StrImm weapons_ax1_wav {54512}; // "weapons/ax1.wav"
-constexpr game::StrImm where_it_met {54555}; // "where it met"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -242,24 +159,24 @@ Str VR_Swish_Sample (float xHand, Ent b, float slap)
 	{
 		if (G->vr_melee_whoosh_alt != 0.0f)
 		{
-			ternary = qstr::vr_slap_whoosh2_wav.id ();
+			ternary = QS ("vr/slap_whoosh2.wav").id ();
 			return Str (ternary);
 		}
-		ternary = qstr::vr_slap_whoosh1_wav.id ();
+		ternary = QS ("vr/slap_whoosh1.wav").id ();
 		return Str (ternary);
 	}
 	if ((E (b)->mh_thing == qk::VR_MTHING_AXE) || (E (b)->mh_thing == qk::VR_MTHING_CLUB) ||
 	    (E (b)->mh_thing == qk::VR_MTHING_SAW) || (E (b)->mh_thing == qk::VR_MTHING_CROWBAR))
 	{
 		// (the saw's engine sound is on the weapon's channel, vr_chainsaw.qc: the swish isn't)
-		return qstr::weapons_ax1_wav;
+		return QS ("weapons/ax1.wav");
 	}
 	if (G->vr_melee_whoosh_alt != 0.0f)
 	{
-		ternary_77503 = qstr::knight_sword2_wav.id ();
+		ternary_77503 = QS ("knight/sword2.wav").id ();
 		return Str (ternary_77503);
 	}
-	ternary_77503 = qstr::knight_sword1_wav.id ();
+	ternary_77503 = QS ("knight/sword1.wav").id ();
 	return Str (ternary_77503);
 }
 
@@ -294,7 +211,8 @@ void VR_Swish_Blow (Ent self, float xHand, Ent b, Str s)
 	float u = qc::VR_Swish_Ease (
 	    (x - 1.0f) / (qbi::max_ (1.04999995f, qbi::cvar_hget (G->cvarh_vr_melee_swish_full)) - 1.0f));
 	float vol = 1.0f + ((qc::clamp (qbi::cvar_hget (G->cvarh_vr_melee_swish_gain), 1.0f, 4.0f) - 1.0f) * u);
-	bi::dprint (bi::sprintf (qstr::melee_swish_blow_hand_g_2f, xHand, x, vol, s));
+	bi::dprint (
+	    bi::sprintf (QS ("melee swish: blow, hand %g, %.2f of its landing speed, volume %.2f, %s\n"), xHand, x, vol, s));
 	qc::VR_Swish_Play (self, s, G->vr_swish_chan, vol, qk::VR_SWISH_PITCH * u);
 }
 
@@ -313,7 +231,10 @@ void VR_Swish_Frame (Ent self, float xHand, Ent b)
 	{
 		if (E (b)->mh_sw_blown != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::melee_swish_the_blow_s_motion, xHand, E (b)->mh_sw_peak));
+			bi::dprint (
+			    bi::sprintf (QS ("melee swish: the blow's motion, hand %g, went %.2f of its landing speed at most\n"),
+			                 xHand,
+			                 E (b)->mh_sw_peak));
 		}
 		b.set (&qfields::mh_sw_armed, 1.0f);
 		b.set (&qfields::mh_sw_blown, 0.0f);
@@ -361,7 +282,11 @@ void VR_Swish_Frame (Ent self, float xHand, Ent b)
 	}
 	b.set (&qfields::mh_sw_time, E (b)->mh_time);
 	int s = qc::VR_Swish_Sample (xHand, b, open).id ();
-	bi::dprint (bi::sprintf (qstr::melee_swish_soft_hand_g_2f, xHand, E (b)->mh_sw_peak, vol, s));
+	bi::dprint (bi::sprintf (QS ("melee swish: soft, hand %g, %.2f of its landing speed at most, volume %.2f, %s\n"),
+	                         xHand,
+	                         E (b)->mh_sw_peak,
+	                         vol,
+	                         s));
 	qc::VR_Swish_Play (self, Str (s), G->vr_swish_chan, vol, -qk::VR_SWISH_PITCH * (1.0f - t));
 }
 
@@ -460,7 +385,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 		kind = qk::VR_MKIND_PUNCH;
 	}
 	t0 = qc::VR_Melee_Category (kind, E (b)->mh_thing).bits ();
-	qc::VR_Motion_Event (qstr::stroke, Str (QI (t0)), xHand, qbi::vlen (E (b)->mh_vfar), E (b)->mh_far, G->world, qstr::empty);
+	qc::VR_Motion_Event (QS ("stroke"), Str (QI (t0)), xHand, qbi::vlen (E (b)->mh_vfar), E (b)->mh_far, G->world, QS (""));
 	t0 = !slap;
 	if (QI (t0))
 	{
@@ -488,12 +413,15 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 	if (slap != 0.0f)
 	{
 		t0 = qbi::vlen (E (b)->mh_vgrip);
-		bi::dprint (bi::sprintf (qstr::melee_sound_s_a_slap_s, s, t0, qc::VR_Melee_LandNeed (xHand, b, E (b)->mh_vgrip)));
+		bi::dprint (bi::sprintf (QS ("melee sound: %s (a slap's whoosh, %.1f m/s, lands from %.1f)\n"),
+		                         s,
+		                         t0,
+		                         qc::VR_Melee_LandNeed (xHand, b, E (b)->mh_vgrip)));
 	}
 	if (qc::VR_Melee_HandUnderwater (b) != 0.0f)
 	{
 		G->vr_swish_blew = 1.0f;
-		bi::dprint (bi::sprintf (qstr::melee_sound_none_s_under_water, s));
+		bi::dprint (bi::sprintf (QS ("melee sound: none (%s under water)\n"), s));
 		// no air to swish: the swing (a punch, a weapon) still counts
 		return;
 	}
@@ -611,25 +539,25 @@ float VR_Stamina_Parry (Ent p, float hand, float twoHanded)
 		float warn = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_parry_stamina_warn)));
 		if ((warn > 0.0f) && knocked)
 		{
-			qc::sound (G->self, qk::CHAN_AUTO, qstr::player_gasp1_wav, warn, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_AUTO, QS ("player/gasp1.wav"), warn, qk::ATTN_NORM);
 			bi::haptic (hand, 0.0f, 0.5f, 30.0f, warn);
 		}
 		else if ((warn > 0.0f) && low)
 		{
-			qc::sound (G->self, qk::CHAN_AUTO, qstr::player_gasp2_wav, 0.800000012f * warn, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_AUTO, QS ("player/gasp2.wav"), 0.800000012f * warn, qk::ATTN_NORM);
 			bi::haptic (hand, 0.319999993f, 0.180000007f, 30.0f, 0.800000012f * warn);
 		}
 	}
 	float t0 = qbi::rint (left);
 	float t2 = qbi::rint (most);
-	int ternary_77512 = twoHanded != 0.0f ? qstr::two_hands.id () : qstr::one_hand.id ();
-	bi::dprint (bi::sprintf (qstr::stamina_g_of_g_left_s,
+	int ternary_77512 = twoHanded != 0.0f ? QS ("two hands").id () : QS ("one hand").id ();
+	bi::dprint (bi::sprintf (QS ("stamina: %g of %g left (%s, -%g)%s\n"),
 	                         t0,
 	                         t2,
 	                         ternary_77512,
 	                         cost,
-	                         knocked != 0.0f ? qstr::none_the_weapon_is_knocked_away.id ()
-	                                         : (low != 0.0f ? qstr::low.id () : qstr::empty.id ())));
+	                         knocked != 0.0f ? QS (": none, the weapon is knocked away").id ()
+	                                         : (low != 0.0f ? QS (": low").id () : QS ("").id ())));
 	return knocked;
 }
 
@@ -678,22 +606,23 @@ float VR_Stamina_Effort (Ent self, float xCost, Str xWhat)
 	if (((warn > 0.0f) && isLow) && (!wasLow))
 	{
 		// (the hand feels the blow's own buzz)
-		qc::sound (self, qk::CHAN_AUTO, qstr::player_gasp2_wav, 0.800000012f * warn, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_AUTO, QS ("player/gasp2.wav"), 0.800000012f * warn, qk::ATTN_NORM);
 	}
-	int state = qstr::empty.id ();
+	int state = QS ("").id ();
 	if (share < 1.0f)
 	{
-		state = bi::sprintf (qstr::short_paid_1f, paid).id ();
+		state = bi::sprintf (QS (": short, paid %.1f"), paid).id ();
 	}
 	else if (left <= 0.0f)
 	{
-		state = qstr::none_left.id ();
+		state = QS (": none left").id ();
 	}
 	else if (isLow != 0.0f)
 	{
-		state = qstr::low.id ();
+		state = QS (": low").id ();
 	}
-	bi::dprint (bi::sprintf (qstr::stamina_g_of_g_left_s, qbi::rint (left), qbi::rint (most), xWhat, cost, state));
+	bi::dprint (
+	    bi::sprintf (QS ("stamina: %g of %g left (%s, -%g)%s\n"), qbi::rint (left), qbi::rint (most), xWhat, cost, state));
 	return share;
 }
 
@@ -753,11 +682,11 @@ void VR_Stamina_Strike (Ent self, float xHand, Ent b)
 		return;
 	}
 	float cost = qbi::cvar_hget (G->cvarh_vr_strike_stamina_cost);
-	int what = qstr::a_blow_one_hand.id ();
+	int what = QS ("a blow, one hand").id ();
 	if (E (b)->mh_thing == qk::VR_MTHING_FIST)
 	{
 		cost = qbi::cvar_hget (G->cvarh_vr_strike_stamina_punch);
-		what = qstr::a_punch.id ();
+		what = QS ("a punch").id ();
 	}
 	else
 	{
@@ -769,19 +698,19 @@ void VR_Stamina_Strike (Ent self, float xHand, Ent b)
 		if (t3 && F (OFS_RETURN))
 		{
 			cost = qbi::cvar_hget (G->cvarh_vr_strike_stamina_cost_2h);
-			what = qstr::a_blow_two_hands.id ();
+			what = QS ("a blow, two hands").id ();
 		}
 	}
 	if (E (b)->mh_thing != qk::VR_MTHING_FIST && qc::VR_ADMelee_VeryHeavy (self, xHand))
 	{
 		cost = cost * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_admelee_heavy_stamina));
-		what = bi::strcat (Str (what), qstr::very_heavy).id ();
+		what = bi::strcat (Str (what), QS (", very heavy")).id ();
 	}
 	float share = qc::VR_Stamina_Effort (self, cost, Str (what));
 	if (share < 1.0f)
 	{
 		b.set (&qfields::mh_exhaust, qc::VR_Stamina_Mult (share, qbi::cvar_hget (G->cvarh_vr_stamina_exhausted_damage)));
-		bi::dprint (bi::sprintf (qstr::stamina_the_blow_deals_x_2f, E (b)->mh_exhaust));
+		bi::dprint (bi::sprintf (QS ("stamina: the blow deals x%.2f\n"), E (b)->mh_exhaust));
 	}
 }
 
@@ -810,7 +739,9 @@ void VR_Stamina_Frame (Ent self)
 	{
 		self.set (&qfields::vr_stamina_said, 1.0f);
 		float t90 = qbi::rint (qc::VR_Stamina_Left (self));
-		bi::dprint (bi::sprintf (qstr::stamina_g_left_coming_back_2f, t90, G->time - self->vr_stamina_time));
+		bi::dprint (bi::sprintf (QS ("stamina: %g left, coming back (%.2f s after the last parry, shove or blow)\n"),
+		                         t90,
+		                         G->time - self->vr_stamina_time));
 	}
 	float t93 = qbi::max_ (0.0f,
 	                       self->vr_stamina_used -
@@ -819,7 +750,9 @@ void VR_Stamina_Frame (Ent self)
 	if (self->vr_stamina_used <= 0.0f)
 	{
 		float t94 = qbi::rint (qc::VR_Stamina_Max ());
-		bi::dprint (bi::sprintf (qstr::stamina_rested_g_2f_s_after, t94, G->time - self->vr_stamina_time));
+		bi::dprint (bi::sprintf (QS ("stamina: rested, %g (%.2f s after the last parry, shove or blow)\n"),
+		                         t94,
+		                         G->time - self->vr_stamina_time));
 	}
 }
 
@@ -842,12 +775,12 @@ void VR_Counter_Open (Ent p, float hand)
 	qc::sound (p,
 	           hand >= 0.0f ? (qk::CHAN_HAND * (hand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (hand == qk::cVR_OffHand))
 	                        : qk::CHAN_AUTO,
-	           qstr::vr_counter_open_wav,
+	           QS ("vr/counter_open.wav"),
 	           qvr::ownvolume::counterSent,
 	           qk::ATTN_NORM + qvr::ownvolume::mark);
-	bi::dprint (bi::sprintf (qstr::counter_open_for_2f_s_s,
+	bi::dprint (bi::sprintf (QS ("counter: open for %.2f s (%s)\n"),
 	                         window,
-	                         hand < 0.0f ? qstr::crossed_arms.id () : bi::sprintf (qstr::hand_g, hand).id ()));
+	                         hand < 0.0f ? QS ("crossed arms").id () : bi::sprintf (QS ("hand %g"), hand).id ()));
 }
 
 // vr_melee_bash.qc:562
@@ -862,13 +795,16 @@ float VR_Counter_Use (Ent self, Str xWhat, Ent xOn)
 {
 	QCPP_FN (VR_Counter_Use);
 	float mult = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_counter_damage));
-	bi::dprint (
-	    bi::sprintf (qstr::counter_s_on_s_x_2f, xWhat, E (xOn)->classname.bits (), mult, G->time - self->vr_counter_since));
+	bi::dprint (bi::sprintf (QS ("counter: %s on %s, x%.2f, %.2f s after the parry\n"),
+	                         xWhat,
+	                         E (xOn)->classname.bits (),
+	                         mult,
+	                         G->time - self->vr_counter_since));
 	self.set (&qfields::vr_counter_until, 0.0f);
 	qc::VR_Highlight_Counter (self, xWhat, xOn);
 	// sound(self, CHAN_AUTO, "vr/counter.wav", ..., ATTN_NORM);
 	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
-	qc::sound (self, qk::CHAN_AUTO, qstr::vr_counter_wav, qvr::ownvolume::counterSent, qk::ATTN_NORM + qvr::ownvolume::mark);
+	qc::sound (self, qk::CHAN_AUTO, QS ("vr/counter.wav"), qvr::ownvolume::counterSent, qk::ATTN_NORM + qvr::ownvolume::mark);
 	return mult;
 }
 
@@ -896,7 +832,8 @@ void VR_Counter_Frame (Ent self)
 	if (G->time >= self->vr_counter_until || !qbi::cvar_hget (G->cvarh_vr_counter))
 	{
 		self.set (&qfields::vr_counter_until, 0.0f);
-		bi::dprint (bi::sprintf (qstr::counter_closed_unused_2f_s_after, G->time - self->vr_counter_since));
+		bi::dprint (
+		    bi::sprintf (QS ("counter: closed unused (%.2f s after the parry)\n"), G->time - self->vr_counter_since));
 		return;
 	}
 	float left = qc::VR_Counter_Left (self);
@@ -976,10 +913,10 @@ void VR_Parry_TestBlow ()
 	}
 	if (best == G->world.ofs ())
 	{
-		bi::dprint (qstr::parry_test_no_monster_that_strikes);
+		bi::dprint (QS ("parry test: no monster that strikes in melee within 150 units\n"));
 		return;
 	}
-	bi::dprint (bi::sprintf (qstr::parry_test_s_strikes_0f_units, E (best)->classname.bits (), bestDist));
+	bi::dprint (bi::sprintf (QS ("parry test: %s strikes, %.0f units away\n"), E (best)->classname.bits (), bestDist));
 	qc::T_Damage (G->self, Ent (best), Ent (best), 10.0f);
 }
 
@@ -1266,7 +1203,7 @@ static void VR_FlatKick_Sound (int xEnt, glm::vec3 xAt, glm::vec3 xNormal)
 	// (Physics Sounds at 0 (vr_physsound) silences the wall jump's impact: the fist's hit alone then, not the dust's
 	// ricochet with no blow under it.)
 	const float chan = 9.0f; // (the off hand's channel: the kick's blow is the off hand's shove)
-	const game::Str snd = qc::VR_Melee_HitSoundOn (game::self (), Ent (xEnt), qstr::fisthit_wav, 0.0f);
+	const game::Str snd = qc::VR_Melee_HitSoundOn (game::self (), Ent (xEnt), QS ("fisthit.wav"), 0.0f);
 	qc::VR_SoundVaried (G->self, chan, Str (snd), 1.0f, 1.0f);
 	if (thing)
 	{
@@ -1447,7 +1384,7 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 		qc::VR_Hit_Begin (xKind, xHand, xAt, xForward);
 		if (qc::T_Damage (e, G->self, G->self, dmg) && (dmg > 0.0f))
 		{
-			qc::VR_QuadSound (G->self, qstr::a_bash_or_shove_hurt);
+			qc::VR_QuadSound (G->self, QS ("a bash or shove hurt"));
 		}
 		qc::VR_Hit_End ();
 	}
@@ -1498,7 +1435,12 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 	}
 	qc::VR_Push (e, xForward, pushSpeed + carried, 140.0f * push);
 	bi::dprint (
-	    bi::sprintf (qstr::bash_hit_s_1f_damage_knocked, E (e)->classname.bits (), dmg, qbi::vlen (E (e)->velocity), run, stagger));
+	    bi::sprintf (QS ("bash hit: %s, %.1f damage, knocked back at %.0f u/s (%.0f of it your run's), staggered %.2f s\n"),
+	                 E (e)->classname.bits (),
+	                 dmg,
+	                 qbi::vlen (E (e)->velocity),
+	                 run,
+	                 stagger));
 	// (A kick is a headset's blow here: the foot's own numbers are in its strength.)
 	const bool flatShove = !foot && qvr::flatkick::gameFlatBlow () && qc::VR_FlatPlay (G->self) != 0.0f;
 	VR_Shove_React (e,
@@ -1542,16 +1484,16 @@ void VR_Bash_Pay (Ent self, float xBoth, float xArmed)
 		else if (qvr::flatkick::gameFlatBlow () && qc::VR_FlatPlay (G->self))
 			t0 *= qvr::flatkick::flatScale (false).stamina;
 		qvr::flatkick::gameReport ().stamina = t0;
-		bi::sprintf (qstr::a_s_s,
-		             xArmed != 0.0f ? qstr::bash.id () : qstr::shove.id (),
-		             xBoth != 0.0f ? qstr::two_hands.id () : qstr::one_hand.id ());
+		bi::sprintf (QS ("a %s, %s"),
+		             xArmed != 0.0f ? QS ("bash").id () : QS ("shove").id (),
+		             xBoth != 0.0f ? QS ("two hands").id () : QS ("one hand").id ());
 		float share = qc::VR_Stamina_Effort (self, t0, Str (QI (F (OFS_RETURN))));
 		if (share < 1.0f)
 		{
 			G->vr_bash_exhaust_dmg = qc::VR_Stamina_Mult (share, qbi::cvar_hget (G->cvarh_vr_stamina_exhausted_damage));
 			G->vr_bash_exhaust_push = qc::VR_Stamina_Mult (share, qbi::cvar_hget (G->cvarh_vr_stamina_exhausted_push));
-			bi::dprint (bi::sprintf (qstr::stamina_the_s_deals_x_2f,
-			                         xArmed != 0.0f ? qstr::bash.id () : qstr::shove.id (),
+			bi::dprint (bi::sprintf (QS ("stamina: the %s deals x%.2f, knocks back x%.2f\n"),
+			                         xArmed != 0.0f ? QS ("bash").id () : QS ("shove").id (),
 			                         G->vr_bash_exhaust_dmg,
 			                         G->vr_bash_exhaust_push));
 		}
@@ -1603,13 +1545,21 @@ glm::vec3 VR_Bash_Direction (Ent self, float xHand, float xT, glm::vec3 xPush, g
 	glm::vec3 across = v - (axis * qdot (v, axis));
 	if (qbi::vlen (across) < (qk::VR_BASH_FACE_MIN * qbi::vlen (v)) || qdot (across, xForward) <= 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::deflect_the_point_2f_along_the, t, axis, v));
+		bi::dprint (
+		    bi::sprintf (QS ("deflect: the point %.2f along the blade %v moves %v, along it: the push's way\n"), t, axis, v));
 		return pushDir;
 	}
 	glm::vec3 dir = qbi::normalize (across);
-	int ternary_77538 = two != 0.0f ? qstr::two_hands_its_middle.id () : qstr::where_it_met.id ();
+	int ternary_77538 = two != 0.0f ? QS ("two hands: its middle").id () : QS ("where it met").id ();
 	bi::dprint (
-	    bi::sprintf (qstr::deflect_off_the_blade_v_s, axis, ternary_77538, t, v, dir, qc::VRAngleBetween (dir, pushDir), pushDir));
+	    bi::sprintf (QS ("deflect: off the blade %v (%s), its point %.2f along moving %v: sent %v, %.1f deg from the push %v\n"),
+	                 axis,
+	                 ternary_77538,
+	                 t,
+	                 v,
+	                 dir,
+	                 qc::VRAngleBetween (dir, pushDir),
+	                 pushDir));
 	return dir;
 }
 
@@ -1686,11 +1636,12 @@ void VR_Bash_Deflect (Ent self, glm::vec3 xForward)
 				t0 = E (e)->owner.bits ();
 				t1 = self->vr_bashdef_until;
 				t1 = t1 - qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_bash_deflect_window));
-				bi::dprint (bi::sprintf (qstr::deflect_accepted_s_of_s_0f,
-				                         E (e)->classname.bits (),
-				                         E (QI (t0))->classname.bits (),
-				                         near_,
-				                         G->time - t1));
+				bi::dprint (
+				    bi::sprintf (QS ("deflect: accepted %s of %s, %.0f units from the bash's guard, %.2f s into the push\n"),
+				                 E (e)->classname.bits (),
+				                 E (QI (t0))->classname.bits (),
+				                 near_,
+				                 G->time - t1));
 				glm::vec3 pushVel = self->vr_bashdef_vel;
 				t0 = qbi::vlen (pushVel);
 				t1 = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_bash_speed));
@@ -1707,13 +1658,13 @@ void VR_Bash_Deflect (Ent self, glm::vec3 xForward)
 				{
 					batSpeed = batSpeed * G->vr_bash_exhaust_push;
 				}
-				bi::dprint (bi::sprintf (qstr::deflect_the_push_v_0f_u,
+				bi::dprint (bi::sprintf (QS ("deflect: the push %v (%.0f u/s, x%.2f the bash speed), %s\n"),
 				                         pushVel,
 				                         qbi::vlen (pushVel),
 				                         strength,
-				                         self->vr_bashdef_both != 0.0f ? qstr::two_hands.id () : qstr::one_hand.id ()));
+				                         self->vr_bashdef_both != 0.0f ? QS ("two hands").id () : QS ("one hand").id ()));
 				glm::vec3 pushDir = qc::VR_Bash_Direction (self, onHand, onT, pushVel, xForward);
-				qc::VR_Deflect_Send (self, Ent (e), pushDir * batSpeed, self->vr_bashdef_hand, qstr::bash);
+				qc::VR_Deflect_Send (self, Ent (e), pushDir * batSpeed, self->vr_bashdef_hand, QS ("bash"));
 			}
 		}
 		e = inRange.next ();
@@ -1760,7 +1711,7 @@ void VR_Bash_Land ()
 	if (qc::VR_Counter_Ready (game::self ()) != 0.0f)
 	{
 		counter = qc::VR_Counter_Use (game::self (),
-		                              Str (xArmed != 0.0f ? qstr::bash.id () : qstr::shove.id ()),
+		                              Str (xArmed != 0.0f ? QS ("bash").id () : QS ("shove").id ()),
 		                              G->vr_bash_victims);
 	}
 	float scale = xScale;
@@ -1800,8 +1751,8 @@ void VR_Bash_Land ()
 	                     ? qk::CHAN_AUTO
 	                     : (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
 	// ... * (xBoth ? 1 : 0.7), ATTN_NORM);
-	int ternary_77527 = counter && xArmed ? qstr::vr_bash_parry_wav.id ()
-	                                      : (xArmed != 0.0f ? qstr::vr_bash_wav.id () : qstr::vr_shove_wav.id ());
+	int ternary_77527 = counter && xArmed ? QS ("vr/bash_parry.wav").id ()
+	                                      : (xArmed != 0.0f ? QS ("vr/bash.wav").id () : QS ("vr/shove.wav").id ());
 	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
 	qc::sound (G->self,
 	           bashChan,
@@ -1823,16 +1774,16 @@ void VR_Bash_Land ()
 	glm::vec3 v0 = xAt + (xFwd * 12.0f);
 	glm::vec3 v1 = xFwd * 80.0f;
 	bi::particle2 (v0, v1, qk::QVR_PARTICLE_PRESET_BULLETPUFF, xBoth != 0.0f ? 16.0f : 10.0f);
-	int ternary_77532 = counter != 0.0f ? (xArmed != 0.0f ? qstr::parrybash.id () : qstr::counter_shove.id ())
-	                                    : (xArmed != 0.0f ? qstr::bash.id () : qstr::shove.id ());
-	int ternary_77534 = xBoth != 0.0f ? qstr::two_hands.id () : qstr::one_hand.id ();
+	int ternary_77532 = counter != 0.0f ? (xArmed != 0.0f ? QS ("parrybash").id () : QS ("counter shove").id ())
+	                                    : (xArmed != 0.0f ? QS ("bash").id () : QS ("shove").id ());
+	int ternary_77534 = xBoth != 0.0f ? QS ("two hands").id () : QS ("one hand").id ();
 	qc::VR_Melee_Event (Str (QI (
-	    bi::sprintf (qstr::s_hand_g_s_g_hit,
+	    bi::sprintf (QS ("%s, hand %g, %s, %g hit%s, push %.1f m/s over %.0f cm"),
 	                 ternary_77532,
 	                 xHand,
 	                 ternary_77534,
 	                 xHits,
-	                 xHits == 1.0f ? qstr::empty.id () : qstr::s.id (),
+	                 xHits == 1.0f ? QS ("").id () : QS ("s").id (),
 	                 xPushSpeed,
 	                 xPushDist * 100.0f)
 	        .bits ())));
@@ -1905,19 +1856,19 @@ void VR_Bash ()
 			Ent (b).set (&qfields::mh_stance_said, 1.0f);
 			t4 = (float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING);
 			qc::VR_Melee_Event (Str (QI (
-			    bi::sprintf (qstr::stance_weapon_hand_g_s, h, !((!t4) != 0.0f) ? qstr::two_hands_2.id () : qstr::empty.id ())
+			    bi::sprintf (QS ("stance weapon, hand %g%s"), h, !((!t4) != 0.0f) ? QS (", two hands").id () : QS ("").id ())
 			        .bits ())));
 			glm::vec3 v4 = (self->handpos * float (h != qk::cVR_OffHand)) +
 			               (self->offhandpos * float (h == qk::cVR_OffHand));
-			qc::VR_Motion_Event (qstr::stance,
-			                     qstr::weapon,
+			qc::VR_Motion_Event (QS ("stance"),
+			                     QS ("weapon"),
 			                     h,
 			                     0.0f,
 			                     v4,
 			                     G->world,
 			                     Str (!((!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING)) != 0.0f)
-			                              ? qstr::two_hands.id ()
-			                              : qstr::empty.id ()));
+			                              ? QS ("two hands").id ()
+			                              : QS ("").id ()));
 		}
 		t10 = stance && (qbi::cvar_hget (G->cvarh_developer) >= 2.0f);
 		if (QI (t10))
@@ -1928,7 +1879,7 @@ void VR_Bash ()
 		if (t10 && t11)
 		{
 			QSETV (OFS_RETURN, qc::VR_Bash_PushVel (Ent (b)));
-			bi::dprint (bi::sprintf (qstr::melee_debug_hand_g_stance_g,
+			bi::dprint (bi::sprintf (QS ("melee debug: hand %g stance %g push %v ends %v %v dist %.3f\n"),
 			                         h,
 			                         stance,
 			                         QV (OFS_RETURN),
@@ -1938,7 +1889,7 @@ void VR_Bash ()
 			float t92 = qc::VR_PlayerTime ();
 			t10 = t92 - E (b)->mh_stance_since;
 			float t93 = qc::VR_Bash_Pushing (self, h, Ent (b), pfwd, speed);
-			bi::dprint (bi::sprintf (qstr::melee_debug_held_2f_ok_g, t10, E (b)->mh_push_ok, t93));
+			bi::dprint (bi::sprintf (QS ("melee debug: held %.2f ok %g pushing %g\n"), t10, E (b)->mh_push_ok, t93));
 		}
 		t10 = E (b)->mh_push_ok;
 		t11 = (t10 != 0.0f) && (E (b)->mh_push_stance == 1.0f);
@@ -2025,15 +1976,15 @@ void VR_Bash ()
 		if (t10 && t11)
 		{
 			self.set (&qfields::vr_arms_since, 0.0f);
-			qc::VR_Melee_Event (qstr::stance_arms_hand_1);
+			qc::VR_Melee_Event (QS ("stance arms, hand -1"));
 			// VR_Motion_Event("stance", "arms", -1, 0, VRGetHandPos(cVR_MainHand), world, "");
-			qc::VR_Motion_Event (qstr::stance,
-			                     qstr::arms,
+			qc::VR_Motion_Event (QS ("stance"),
+			                     QS ("arms"),
 			                     -1.0f,
 			                     0.0f,
 			                     (self->handpos * 1.0f) + (self->offhandpos * 0.0f),
 			                     G->world,
-			                     qstr::empty);
+			                     QS (""));
 		}
 	}
 	if (readyHand < 0.0f)
@@ -2119,16 +2070,16 @@ void VR_Bash ()
 	if ((t99 - self->vr_motion_pushseen) > 0.150000006f)
 	{
 		self.set (&qfields::vr_push_start, qc::VR_PlayerTime ());
-		int ternary_77527 = armed != 0.0f ? qstr::bash.id () : qstr::shove.id ();
+		int ternary_77527 = armed != 0.0f ? QS ("bash").id () : QS ("shove").id ();
 		float ternary_77528 = both != 0.0f ? -1.0f : readyHand;
 		glm::vec3 v10 = (self->handpos * float (readyHand != 0.0f)) + (self->offhandpos * float (readyHand == 0.0f));
-		qc::VR_Motion_Event (qstr::push,
+		qc::VR_Motion_Event (QS ("push"),
 		                     Str (ternary_77527),
 		                     ternary_77528,
 		                     0.0f,
 		                     v10,
 		                     G->world,
-		                     Str (both != 0.0f ? qstr::two_hands.id () : qstr::one_hand.id ()));
+		                     Str (both != 0.0f ? QS ("two hands").id () : QS ("one hand").id ()));
 	}
 	self.set (&qfields::vr_motion_pushseen, qc::VR_PlayerTime ());
 	qc::VRSetMeleeHitSoundPlayed (self, readyHand, 1.0f);
@@ -2218,7 +2169,7 @@ void VR_FlatBlow_PayShare (float xBoth, float xShare)
 		cost *= qvr::flatkick::flatScale (false).stamina;
 	cost = cost * xShare;
 	kickReport.missPaid = cost;
-	qc::VR_Stamina_Effort (game::self (), cost, qstr::shove);
+	qc::VR_Stamina_Effort (game::self (), cost, QS ("shove"));
 }
 
 // kickhit (his words 2026-12-01: "Kicking against geometry ... should ... hit it like a melee attack (impact sound,
@@ -2369,7 +2320,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	float t90 = qc::VR_PlayerTime ();
 	if (t90 < self->vr_bash_time)
 	{
-		qc::VR_Melee_Event (Str (QI (bi::sprintf (qstr::flat_shove_hand_g_cooling_down, xHand).bits ())));
+		qc::VR_Melee_Event (Str (QI (bi::sprintf (QS ("flat shove, hand %g, cooling down"), xHand).bits ())));
 		return;
 	}
 	// (flatkick: the front kick is this blow with its own numbers, VR_FlatKick; the tests read the report)
@@ -2473,7 +2424,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	if (swv > 0.0f)
 	{
 		G->vr_melee_whoosh_alt = !G->vr_melee_whoosh_alt;
-		int ternary = G->vr_melee_whoosh_alt != 0.0f ? qstr::knight_sword2_wav.id () : qstr::knight_sword1_wav.id ();
+		int ternary = G->vr_melee_whoosh_alt != 0.0f ? QS ("knight/sword2.wav").id () : QS ("knight/sword1.wav").id ();
 		t4 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
 		qc::VR_Swish_Play (self,
 		                   Str (ternary),
@@ -2492,7 +2443,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	Ent (b).set (&qfields::mh_grip, oldGrip);
 	// (bullet time's screen tap: vr_bullettime_tap_blow_quiet)
 	self.set (&qfields::vr_blow_time, G->time);
-	qc::VR_Motion_Event (qstr::push, qstr::shove, xHand, 0.0f, at, G->world, qstr::flatscreen);
+	qc::VR_Motion_Event (QS ("push"), QS ("shove"), xHand, 0.0f, at, G->world, QS ("flatscreen"));
 	float t3 = (xBoth != 0.0f ? 1.0f : qk::VR_BASH_ONE_DAMAGE) *
 	           qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_shove_damage));
 	t4 = qc::VR_Shove_HandsPush (xBoth);
@@ -2558,7 +2509,7 @@ void VR_FlatShove (float xHand, float xBoth)
 		{
 			kickReport.missed++;
 		}
-		qc::VR_Melee_Event (Str (QI (bi::sprintf (qstr::flat_shove_hand_g_nothing_in, xHand).bits ())));
+		qc::VR_Melee_Event (Str (QI (bi::sprintf (QS ("flat shove, hand %g, nothing in reach"), xHand).bits ())));
 		return;
 	}
 	F (54559) = 0.0f;
@@ -2623,7 +2574,7 @@ void VR_FlatStomp ()
 	r.stamina = qbi::cvar_hget (G->cvarh_vr_shove_stamina) != 0.0f ? cost : 0.0f;
 	if (r.stamina > 0.0f)
 	{
-		qc::VR_Stamina_Effort (self, r.stamina, qstr::shove);
+		qc::VR_Stamina_Effort (self, r.stamina, QS ("shove"));
 	}
 	r.punch = qbi::cvar_hget (G->cvarh_vr_dmg_fist) * qbi::cvar_hget (G->cvarh_vr_melee_dmg_multiplier) *
 	          qc::VRMeleeDmgQuadMult (self);
@@ -2740,7 +2691,7 @@ void VR_FlatBash (float xHand)
 	float thing = qc::VR_Melee_Thing (G->self, xHand);
 	if (!qc::VR_Melee_HoldsWeapon (thing) || !qc::VR_Melee_Line (G->self, xHand, thing))
 	{
-		qc::VR_Melee_Event (Str (QI (bi::sprintf (qstr::flat_bash_hand_g_no_weapon, xHand).bits ())));
+		qc::VR_Melee_Event (Str (QI (bi::sprintf (QS ("flat bash, hand %g, no weapon"), xHand).bits ())));
 		return;
 	}
 	Ent (b).set (&qfields::mh_near, G->vr_mline_near);
@@ -2759,19 +2710,19 @@ void VR_FlatBash (float xHand)
 	self.set (&qfields::vr_blow_time, G->time);
 	// (its stamina once a push: VR_Bash_Pay)
 	self.set (&qfields::vr_push_start, qc::VR_PlayerTime ());
-	qc::VR_Motion_Event (qstr::push,
-	                     qstr::bash,
+	qc::VR_Motion_Event (QS ("push"),
+	                     QS ("bash"),
 	                     both != 0.0f ? -1.0f : xHand,
 	                     0.0f,
 	                     (self->handpos * float (xHand != qk::cVR_OffHand)) +
 	                         (self->offhandpos * float (xHand == qk::cVR_OffHand)),
 	                     G->world,
-	                     qstr::flatscreen);
+	                     QS ("flatscreen"));
 	float swv = qc::clamp (qbi::cvar_hget (G->cvarh_vr_flat_shove_swish), 0.0f, 1.0f);
 	if (swv > 0.0f)
 	{
 		G->vr_melee_whoosh_alt = !G->vr_melee_whoosh_alt;
-		int ternary_77510 = G->vr_melee_whoosh_alt != 0.0f ? qstr::knight_sword2_wav.id () : qstr::knight_sword1_wav.id ();
+		int ternary_77510 = G->vr_melee_whoosh_alt != 0.0f ? QS ("knight/sword2.wav").id () : QS ("knight/sword1.wav").id ();
 		float t9 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
 		qc::VR_Swish_Play (self,
 		                   Str (ternary_77510),
@@ -2790,7 +2741,7 @@ void VR_FlatBash (float xHand)
 	float t90 = qc::VR_PlayerTime ();
 	if (t90 < self->vr_bash_time)
 	{
-		qc::VR_Melee_Event (Str (QI (bi::sprintf (qstr::flat_bash_hand_g_cooling_down, xHand).bits ())));
+		qc::VR_Melee_Event (Str (QI (bi::sprintf (QS ("flat bash, hand %g, cooling down"), xHand).bits ())));
 		return;
 	}
 	float oldStance = E (b)->mh_stance;
@@ -2799,16 +2750,17 @@ void VR_FlatBash (float xHand)
 	float hits = qc::VR_Bash_Find (self, xHand, Ent (b), fwd);
 	Ent (b).set (&qfields::mh_stance, oldStance);
 	float t10 = qdot (E (b)->mh_near - self->origin, fwd);
-	bi::dprint (bi::sprintf (qstr::flat_bash_hand_g_its_line,
-	                         xHand,
-	                         E (b)->mh_near,
-	                         E (b)->mh_far,
-	                         t10,
-	                         qdot (E (b)->mh_far - self->origin, fwd),
-	                         hits));
+	bi::dprint (
+	    bi::sprintf (QS ("flat bash: hand %g, its line %v .. %v (%.0f and %.0f units ahead of you), %g in reach\n"),
+	                 xHand,
+	                 E (b)->mh_near,
+	                 E (b)->mh_far,
+	                 t10,
+	                 qdot (E (b)->mh_far - self->origin, fwd),
+	                 hits));
 	if (!QI (hits))
 	{
-		qc::VR_Melee_Event (Str (QI (bi::sprintf (qstr::flat_bash_hand_g_nothing_in, xHand).bits ())));
+		qc::VR_Melee_Event (Str (QI (bi::sprintf (QS ("flat bash, hand %g, nothing in reach"), xHand).bits ())));
 		return;
 	}
 	// VR_Bash_Land(xHand, both, TRUE, hits, (b.mh_near + b.mh_far) * 0.5, fwd, both ? 1 : VR_BASH_ONE_DAMAGE,
@@ -2847,13 +2799,13 @@ void VR_Melee_Frame ()
 		if (t0 && t1)
 		{
 			t1 = h != qk::cVR_OffHand;
-			bi::dprint (bi::sprintf (qstr::melee_trace_3f_hand_g_thing,
+			bi::dprint (bi::sprintf (QS ("melee trace: %.3f hand %g thing %g wid %g bits %g"),
 			                         G->time,
 			                         h,
 			                         E (b)->mh_thing,
 			                         (self->weapon * t1) + (self->weapon2 * (h == qk::cVR_OffHand)),
 			                         self->vrbits0));
-			bi::dprint (bi::sprintf (qstr::grip_v_far_v_vfar_v,
+			bi::dprint (bi::sprintf (QS (" grip %v far %v vfar %v vgrip %v wrist %v\n"),
 			                         E (b)->mh_rgrip,
 			                         E (b)->mh_rfar,
 			                         E (b)->mh_vfar,
@@ -3053,12 +3005,19 @@ void VR_Melee_Landed (Ent self, float xHand)
 	}
 	t0 = QI (qc::VR_Melee_Category (E (b)->mh_kind, E (b)->mh_thing).bits ());
 	int t90 = qc::VR_Melee_KindName (E (b)->mh_kind, E (b)->mh_thing).id ();
-	int what = bi::sprintf (qstr::s_hand_g_s_s_with, t0, xHand, QF (t90), E (b)->mh_way.bits (), E (b)->mh_part.bits ()).id ();
+	int what = bi::sprintf (QS ("%s, hand %g, %s (%s) with %s"),
+	                        t0,
+	                        xHand,
+	                        QF (t90),
+	                        E (b)->mh_way.bits (),
+	                        E (b)->mh_part.bits ())
+	               .id ();
 	int ternary = E (b)->mh_c_gib != 0.0f
-	                  ? qstr::a_gib.id ()
-	                  : (E (E (b)->mh_c_ent)->takedamage != 0.0f ? E (E (b)->mh_c_ent)->classname.id () : qstr::a_wall.id ());
-	qc::VR_Melee_Event (
-	    Str (QI (bi::sprintf (qstr::s_1f_m_s_x_2f, what, E (b)->mh_speed, E (b)->mh_strength, ternary).bits ())));
+	                  ? QS ("a gib").id ()
+	                  : (E (E (b)->mh_c_ent)->takedamage != 0.0f ? E (E (b)->mh_c_ent)->classname.id ()
+	                                                             : QS ("a wall").id ());
+	qc::VR_Melee_Event (Str (
+	    QI (bi::sprintf (QS ("%s, %.1f m/s, x%.2f, %s"), what, E (b)->mh_speed, E (b)->mh_strength, ternary).bits ())));
 }
 
 // wallsound: the sound of a fist (`xGun`: a gun's butt or barrel) on what the blow's trace met, when that is the level or a

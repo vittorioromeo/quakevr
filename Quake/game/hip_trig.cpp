@@ -37,33 +37,6 @@ constexpr int SUB_Null = 879;
 constexpr int SUB_Remove = 881;
 constexpr int oncount_use = 6501;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm doors_basetry_wav {55510}; // "doors/basetry.wav"
-constexpr game::StrImm doors_baseuse_wav {55511}; // "doors/baseuse.wav"
-constexpr game::StrImm doors_medtry_wav {55514}; // "doors/medtry.wav"
-constexpr game::StrImm doors_meduse_wav {55515}; // "doors/meduse.wav"
-constexpr game::StrImm doors_runetry_wav {55512}; // "doors/runetry.wav"
-constexpr game::StrImm doors_runeuse_wav {55513}; // "doors/runeuse.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm hipnotic {62108}; // "Hipnotic"
-constexpr game::StrImm monster_decoy {53626}; // "monster_decoy"
-constexpr game::StrImm no_worldtype_set_nl {56701}; // "no worldtype set!\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm sound_doors_basetry_wav {62290}; // "sound/doors/basetry.wav"
-constexpr game::StrImm sound_doors_baseuse_wav {62291}; // "sound/doors/baseuse.wav"
-constexpr game::StrImm sound_doors_medtry_wav {62292}; // "sound/doors/medtry.wav"
-constexpr game::StrImm sound_doors_meduse_wav {62293}; // "sound/doors/meduse.wav"
-constexpr game::StrImm sound_doors_runetry_wav {62294}; // "sound/doors/runetry.wav"
-constexpr game::StrImm sound_doors_runeuse_wav {62295}; // "sound/doors/runeuse.wav"
-constexpr game::StrImm you_need_the_gold_key {56696}; // "You need the gold key"
-constexpr game::StrImm you_need_the_gold_keycard {56694}; // "You need the gold keycard"
-constexpr game::StrImm you_need_the_gold_runekey {56695}; // "You need the gold runekey"
-constexpr game::StrImm you_need_the_silver_key {56693}; // "You need the silver key"
-constexpr game::StrImm you_need_the_silver_keycard {56691}; // "You need the silver keycard"
-constexpr game::StrImm you_need_the_silver_runekey {56692}; // "You need the silver runekey"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -76,7 +49,7 @@ void keytrigger_use ()
 {
 	QCPP_FN (keytrigger_use);
 	const Ent self = game::self ();
-	if (QI (QCPP_SNE (E (G->activator)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->activator)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -87,7 +60,7 @@ void keytrigger_use ()
 	self.set (&qfields::attack_finished, G->time + 2.0f);
 	if (!QI (qc::VR_ItemUtil_EntHasItem (G->activator, self->vr_itemId)))
 	{
-		if (QI (QCPP_SNE (self->message, qstr::empty)))
+		if (QI (QCPP_SNE (self->message, QS (""))))
 		{
 			qc::centerprint (G->activator, self->message);
 		}
@@ -96,13 +69,13 @@ void keytrigger_use ()
 			switch (qcpp_case (E (G->world)->worldtype))
 			{
 				case 2:
-					qc::centerprint (G->activator, qstr::you_need_the_silver_keycard);
+					qc::centerprint (G->activator, QS ("You need the silver keycard"));
 					break;
 				case 1:
-					qc::centerprint (G->activator, qstr::you_need_the_silver_runekey);
+					qc::centerprint (G->activator, QS ("You need the silver runekey"));
 					break;
 				case 0:
-					qc::centerprint (G->activator, qstr::you_need_the_silver_key);
+					qc::centerprint (G->activator, QS ("You need the silver key"));
 					break;
 			}
 		}
@@ -111,13 +84,13 @@ void keytrigger_use ()
 			switch (qcpp_case (E (G->world)->worldtype))
 			{
 				case 2:
-					qc::centerprint (G->activator, qstr::you_need_the_gold_keycard);
+					qc::centerprint (G->activator, QS ("You need the gold keycard"));
 					break;
 				case 1:
-					qc::centerprint (G->activator, qstr::you_need_the_gold_runekey);
+					qc::centerprint (G->activator, QS ("You need the gold runekey"));
 					break;
 				case 0:
-					qc::centerprint (G->activator, qstr::you_need_the_gold_key);
+					qc::centerprint (G->activator, QS ("You need the gold key"));
 					break;
 			}
 		}
@@ -129,7 +102,7 @@ void keytrigger_use ()
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	self.set (&qfields::message, qstr::empty);
+	self.set (&qfields::message, QS (""));
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise4, 1.0f, qk::ATTN_NORM);
 	qc::SUB_UseTargets ();
 }
@@ -152,40 +125,40 @@ void trigger_usekey (Ent self)
 {
 	QCPP_FN (trigger_usekey);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/basetry.wav", "sound/doors/baseuse.wav", "sound/doors/medtry.wav", "sound/doors/meduse.wav") && VR_Has4("sound/doo
-	float t0 = qc::VR_Has4 (qstr::sound_doors_basetry_wav,
-	                        qstr::sound_doors_baseuse_wav,
-	                        qstr::sound_doors_medtry_wav,
-	                        qstr::sound_doors_meduse_wav);
+	float t0 = qc::VR_Has4 (QS ("sound/doors/basetry.wav"),
+	                        QS ("sound/doors/baseuse.wav"),
+	                        QS ("sound/doors/medtry.wav"),
+	                        QS ("sound/doors/meduse.wav"));
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_doors_runetry_wav, qstr::sound_doors_runeuse_wav, qstr::empty, qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (QS ("sound/doors/runetry.wav"), QS ("sound/doors/runeuse.wav"), QS (""), QS (""));
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), QS ("Hipnotic"))))
 	{
 		return;
 	}
 	switch (qcpp_case (E (G->world)->worldtype))
 	{
 		case 0:
-			bi::precache_sound (qstr::doors_medtry_wav);
-			bi::precache_sound (qstr::doors_meduse_wav);
-			self.set (&qfields::noise3, qstr::doors_medtry_wav);
-			self.set (&qfields::noise4, qstr::doors_meduse_wav);
+			bi::precache_sound (QS ("doors/medtry.wav"));
+			bi::precache_sound (QS ("doors/meduse.wav"));
+			self.set (&qfields::noise3, QS ("doors/medtry.wav"));
+			self.set (&qfields::noise4, QS ("doors/meduse.wav"));
 			break;
 		case 1:
-			bi::precache_sound (qstr::doors_runetry_wav);
-			bi::precache_sound (qstr::doors_runeuse_wav);
-			self.set (&qfields::noise3, qstr::doors_runetry_wav);
-			self.set (&qfields::noise4, qstr::doors_runeuse_wav);
+			bi::precache_sound (QS ("doors/runetry.wav"));
+			bi::precache_sound (QS ("doors/runeuse.wav"));
+			self.set (&qfields::noise3, QS ("doors/runetry.wav"));
+			self.set (&qfields::noise4, QS ("doors/runeuse.wav"));
 			break;
 		case 2:
-			bi::precache_sound (qstr::doors_basetry_wav);
-			bi::precache_sound (qstr::doors_baseuse_wav);
-			self.set (&qfields::noise3, qstr::doors_basetry_wav);
-			self.set (&qfields::noise4, qstr::doors_baseuse_wav);
+			bi::precache_sound (QS ("doors/basetry.wav"));
+			bi::precache_sound (QS ("doors/baseuse.wav"));
+			self.set (&qfields::noise3, QS ("doors/basetry.wav"));
+			self.set (&qfields::noise4, QS ("doors/baseuse.wav"));
 			break;
 		default:
-			bi::dprint (qstr::no_worldtype_set_nl);
+			bi::dprint (QS ("no worldtype set!\n"));
 			break;
 	}
 	if ((float)((int)self->spawnflags & (int)qk::USE_GOLD_KEY) != 0.0f)
@@ -210,7 +183,7 @@ void remove_touch (Ent self)
 		return;
 	}
 	G->other.set (&qfields::touch, game::Fn (fnum::SUB_Null));
-	G->other.set (&qfields::model, qstr::empty);
+	G->other.set (&qfields::model, QS (""));
 	bi::remove (self);
 }
 
@@ -241,7 +214,7 @@ void trigger_remove (Ent self)
 void trigger_gravity_touch (Ent self)
 {
 	QCPP_FN (trigger_gravity_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -308,7 +281,7 @@ void trigger_decoy_touch ()
 {
 	QCPP_FN (trigger_decoy_touch);
 	const Ent self = game::self ();
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_decoy)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("monster_decoy"))))
 	{
 		return;
 	}

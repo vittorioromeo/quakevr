@@ -33,26 +33,6 @@ constexpr int VR_Run_MonsterCopied = 3004;
 constexpr int VR_RunEnemyCount_Check = 3005;
 constexpr int VR_RunEnemyCount_Chains = 3006;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm enemy_count_copy_g_of_s {57214}; // "Enemy Count: copy %g of %s spawned in solid at %v (its bo..."
-constexpr game::StrImm enemy_count_no_room_for_copy {57213}; // "Enemy Count: no room for copy %g of %s at %v\n"
-constexpr game::StrImm monster {57159}; // "monster_"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm trigger {57212}; // "trigger_"
-constexpr game::StrImm trigger_counter {57223}; // "trigger_counter"
-constexpr game::StrImm vr_run_enemies_check_chains_g {57224}; // "vr_run_enemies_check: chains %g links, %g counter uses\n"
-constexpr game::StrImm vr_run_enemies_check_copy_s {57217}; // "vr_run_enemies_check: copy %s at %v: beside its kind %g, ..."
-constexpr game::StrImm vr_run_enemies_check_g_copies {57218}; // "vr_run_enemies_check: %g copies in solid (the map's swapp..."
-constexpr game::StrImm vr_run_enemies_check_g_copies_2 {57219}; // "vr_run_enemies_check: %g copies spawned in solid\n"
-constexpr game::StrImm vr_run_enemies_check_g_copies_3 {57220}; // "vr_run_enemies_check: %g copies of %g monsters at enemy c..."
-constexpr game::StrImm vr_run_enemies_check_g_copies_4 {57222}; // "vr_run_enemies_check: %g copies of %g monsters (%g there,..."
-constexpr game::StrImm vr_run_enemies_check_s_s {57215}; // "vr_run_enemies_check: %s (%s, copy %g) at %v dead at the ..."
-constexpr game::StrImm vr_run_enemies_check_s_the {57216}; // "vr_run_enemies_check: %s (the map's %s) at %v in solid, i..."
-constexpr game::StrImm vr_run_enemies_check_total_monsters {57221}; // "vr_run_enemies_check: total_monsters %g, %g monsters there\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -83,7 +63,7 @@ float VR_RunEnemyCount_Crowded (Ent self, glm::vec3 p, float half)
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
-		if (QCPP_SNE (E (e)->vr_run_kind, qstr::empty) && (e != self.ofs ()))
+		if (QCPP_SNE (E (e)->vr_run_kind, QS ("")) && (e != self.ofs ()))
 		{
 			float row = qc::VR_MonsterKind_Row (E (e)->vr_run_kind);
 			// float reach = half + 4 + ((row >= 0 && VR_MONSTER_KINDS[row].size == 1) ? 16 : 32);
@@ -113,7 +93,7 @@ float VR_RunEnemyCount_NewTrigger (glm::vec3 o, glm::vec3 p, glm::vec3 mn, glm::
 		float t0 = E (t)->solid == qk::SOLID_TRIGGER;
 		if (QI (t0))
 		{
-			t1 = QCPP_SEQ (bi::substring (E (t)->classname, 0.0f, 8.0f).id (), qstr::trigger);
+			t1 = QCPP_SEQ (bi::substring (E (t)->classname, 0.0f, 8.0f).id (), QS ("trigger_"));
 		}
 		if (t0 && t1)
 		{
@@ -246,8 +226,8 @@ float VR_RunEnemyCount_Place (Ent self, float k, Ent orig)
 			{
 				self.set (&qfields::origin, p);
 				self.set (&qfields::vr_run_copy, k);
-				self.set (&qfields::target, qstr::empty);
-				self.set (&qfields::killtarget, qstr::empty);
+				self.set (&qfields::target, QS (""));
+				self.set (&qfields::killtarget, QS (""));
 				qc::AD_ForgetDeathTarget (self);
 				return 1.0f;
 			}
@@ -255,7 +235,7 @@ float VR_RunEnemyCount_Place (Ent self, float k, Ent orig)
 		}
 		ring = ring + 1.0f;
 	}
-	bi::dprint (bi::sprintf (qstr::enemy_count_no_room_for_copy, k, self->classname.bits (), o));
+	bi::dprint (bi::sprintf (QS ("Enemy Count: no room for copy %g of %s at %v\n"), k, self->classname.bits (), o));
 	return 0.0f;
 }
 
@@ -277,7 +257,7 @@ void VR_Run_MonsterCopied (Ent self)
 	if (G->trace_startsolid != 0.0f)
 	{
 		G->vr_run_ec_spawnsolid = G->vr_run_ec_spawnsolid + 1.0f;
-		bi::dprint (bi::sprintf (qstr::enemy_count_copy_g_of_s,
+		bi::dprint (bi::sprintf (QS ("Enemy Count: copy %g of %s spawned in solid at %v (its box %v %v, in %s)\n"),
 		                         self->vr_run_copy,
 		                         self->classname.bits (),
 		                         self->origin,
@@ -306,36 +286,37 @@ float VR_RunEnemyCount_Check (float xCount)
 		float t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		float t1 = E (e)->MG_deferred;
 		if (t0 || t1 ||
-		    (QCPP_SEQ (bi::substring (E (e)->classname, 0.0f, 8.0f).id (), qstr::monster) && (E (e)->health > 0.0f)))
+		    (QCPP_SEQ (bi::substring (E (e)->classname, 0.0f, 8.0f).id (), QS ("monster_")) && (E (e)->health > 0.0f)))
 		{
 			// (a monster still to come: one in a closet, a trigger-spawned one)
 			alive = alive + 1.0f;
 		}
 		else
 		{
-			if (QCPP_SNE (E (e)->vr_run_mapclass, qstr::empty) &&
-			    (qc::VR_MonsterKind_Row (E (e)->vr_run_kind) >= 0.0f) && (E (e)->health <= 0.0f))
+			if (QCPP_SNE (E (e)->vr_run_mapclass, QS ("")) && (qc::VR_MonsterKind_Row (E (e)->vr_run_kind) >= 0.0f) &&
+			    (E (e)->health <= 0.0f))
 			{
 				// (the checks run as the map starts, before any fight)
 				ok = 0.0f;
-				bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_s_s,
-				                         E (e)->classname.bits (),
-				                         E (e)->vr_run_mapclass.bits (),
-				                         E (e)->vr_run_copy,
-				                         E (e)->origin,
-				                         E (e)->health,
-				                         E (E (e)->enemy)->classname.bits (),
-				                         E (QI (E (e)->enemy.bits ()))->origin));
+				bi::dprint (
+				    bi::sprintf (QS ("vr_run_enemies_check: %s (%s, copy %g) at %v dead at the start: health %g, its enemy %s at %v\n"),
+				                 E (e)->classname.bits (),
+				                 E (e)->vr_run_mapclass.bits (),
+				                 E (e)->vr_run_copy,
+				                 E (e)->origin,
+				                 E (e)->health,
+				                 E (E (e)->enemy)->classname.bits (),
+				                 E (QI (E (e)->enemy.bits ()))->origin));
 			}
 		}
-		if (QCPP_SNE (E (e)->vr_run_mapclass, qstr::empty) && !E (e)->vr_run_copy &&
+		if (QCPP_SNE (E (e)->vr_run_mapclass, QS ("")) && !E (e)->vr_run_copy &&
 		    (qc::VR_MonsterKind_Row (E (e)->vr_run_kind) >= 0.0f) &&
-		    !(QCPP_SEQ (E (e)->vr_run_mapclass, qstr::monster_zombie) && (float)((int)E (e)->spawnflags & (int)1.0f)))
+		    !(QCPP_SEQ (E (e)->vr_run_mapclass, QS ("monster_zombie")) && (float)((int)E (e)->spawnflags & (int)1.0f)))
 		{
 			copyable = copyable + 1.0f;
 		}
 		float stuck = 0.0f;
-		if (QCPP_SNE (E (e)->vr_run_mapclass, qstr::empty) && (E (e)->health > 0.0f) && !E (e)->MG_deferred &&
+		if (QCPP_SNE (E (e)->vr_run_mapclass, QS ("")) && (E (e)->health > 0.0f) && !E (e)->MG_deferred &&
 		    (E (e)->solid != qk::SOLID_NOT))
 		{
 			bi::tracebox (E (e)->origin + glm::vec3 (0.0f, 0.0f, 1.0f),
@@ -362,7 +343,7 @@ float VR_RunEnemyCount_Check (float xCount)
 			}
 			if (stuck && !E (e)->vr_run_copy)
 			{
-				bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_s_the,
+				bi::dprint (bi::sprintf (QS ("vr_run_enemies_check: %s (the map's %s) at %v in solid, its box %v %v\n"),
 				                         E (e)->classname.bits (),
 				                         E (e)->vr_run_mapclass.bits (),
 				                         E (e)->origin,
@@ -381,18 +362,19 @@ float VR_RunEnemyCount_Check (float xCount)
 				        (qbi::vlen (E (o)->origin - E (e)->origin) < 400.0f);
 				o = bi::nextent (Ent (o)).ofs ();
 			}
-			if ((!near_) || stuck || QCPP_SNE (E (e)->target, qstr::empty) || QCPP_SNE (E (e)->killtarget, qstr::empty))
+			if ((!near_) || stuck || QCPP_SNE (E (e)->target, QS ("")) || QCPP_SNE (E (e)->killtarget, QS ("")))
 			{
-				if (!near_ || QCPP_SNE (E (e)->target, qstr::empty) || QCPP_SNE (E (e)->killtarget, qstr::empty))
+				if (!near_ || QCPP_SNE (E (e)->target, QS ("")) || QCPP_SNE (E (e)->killtarget, QS ("")))
 				{
 					ok = 0.0f;
 				}
-				bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_copy_s,
-				                         E (e)->vr_run_kind.bits (),
-				                         E (e)->origin,
-				                         near_,
-				                         stuck,
-				                         E (e)->target.bits ()));
+				bi::dprint (
+				    bi::sprintf (QS ("vr_run_enemies_check: copy %s at %v: beside its kind %g, stuck %g, target \"%s\"\n"),
+				                 E (e)->vr_run_kind.bits (),
+				                 E (e)->origin,
+				                 near_,
+				                 stuck,
+				                 E (e)->target.bits ()));
 			}
 		}
 		e = bi::nextent (Ent (e)).ofs ();
@@ -400,26 +382,37 @@ float VR_RunEnemyCount_Check (float xCount)
 	if (stuckCopies > (1.0f + ((stuckSwapped * copies) / qbi::max_ (1.0f, copyable))))
 	{
 		ok = 0.0f;
-		bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_g_copies, stuckCopies, stuckSwapped));
+		bi::dprint (bi::sprintf (QS ("vr_run_enemies_check: %g copies in solid (the map's swapped ones: %g)\n"),
+		                         stuckCopies,
+		                         stuckSwapped));
 	}
 	if (G->vr_run_ec_spawnsolid > 0.0f)
 	{
 		ok = 0.0f;
 	}
-	bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_g_copies_2, G->vr_run_ec_spawnsolid));
+	bi::dprint (bi::sprintf (QS ("vr_run_enemies_check: %g copies spawned in solid\n"), G->vr_run_ec_spawnsolid));
 	float want = copyable * qbi::min_ (2.0f, xCount);
 	if (xCount <= 0.0f ? QI (copies != 0.0f) : QI ((copies > want) || (copies < (want * 0.600000024f))))
 	{
 		ok = 0.0f;
-		bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_g_copies_3, copies, copyable, xCount));
+		bi::dprint (
+		    bi::sprintf (QS ("vr_run_enemies_check: %g copies of %g monsters at enemy count %g\n"), copies, copyable, xCount));
 	}
 	if (!G->killed_monsters && !qc::AD_Rules () && (G->total_monsters != alive))
 	{
 		ok = 0.0f;
-		bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_total_monsters, G->total_monsters, alive));
+		bi::dprint (
+		    bi::sprintf (QS ("vr_run_enemies_check: total_monsters %g, %g monsters there\n"), G->total_monsters, alive));
 	}
 	bi::dprint (
-	    bi::sprintf (qstr::vr_run_enemies_check_g_copies_4, copies, copyable, alive, G->total_monsters, stuckOwn, stuckSwapped, stuckCopies));
+	    bi::sprintf (QS ("vr_run_enemies_check: %g copies of %g monsters (%g there, total_monsters %g; in solid: %g of the map's own, %g swapped, %g copies)\n"),
+	                 copies,
+	                 copyable,
+	                 alive,
+	                 G->total_monsters,
+	                 stuckOwn,
+	                 stuckSwapped,
+	                 stuckCopies));
 	return ok;
 }
 
@@ -436,7 +429,7 @@ float VR_RunEnemyCount_Chains ()
 	{
 		if (!QI (E (e)->vr_run_copy))
 		{
-			t0 = QCPP_SNE (E (e)->target, qstr::empty);
+			t0 = QCPP_SNE (E (e)->target, QS (""));
 			if (QI (t0))
 			{
 				bi::find (G->world, fld::targetname, E (e)->target);
@@ -445,7 +438,7 @@ float VR_RunEnemyCount_Chains ()
 			{
 				links = links + 1.0f;
 			}
-			t0 = QCPP_SNE (E (e)->killtarget, qstr::empty);
+			t0 = QCPP_SNE (E (e)->killtarget, QS (""));
 			if (QI (t0))
 			{
 				bi::find (G->world, fld::targetname, E (e)->killtarget);
@@ -457,10 +450,10 @@ float VR_RunEnemyCount_Chains ()
 		}
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	e = bi::find (G->world, fld::classname, qstr::trigger_counter).ofs ();
+	e = bi::find (G->world, fld::classname, QS ("trigger_counter")).ofs ();
 	while (frame.turn () && e)
 	{
-		if (QI (QCPP_SNE (E (e)->targetname, qstr::empty)))
+		if (QI (QCPP_SNE (E (e)->targetname, QS (""))))
 		{
 			t0 = bi::find (G->world, fld::target, E (e)->targetname).bits ();
 			ternary = QI (t0);
@@ -475,9 +468,9 @@ float VR_RunEnemyCount_Chains ()
 			uses = uses + 1.0f;
 			o = bi::find (Ent (o), fld::target, E (e)->targetname).ofs ();
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::trigger_counter).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("trigger_counter")).ofs ();
 	}
-	bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_chains_g, links, uses));
+	bi::dprint (bi::sprintf (QS ("vr_run_enemies_check: chains %g links, %g counter uses\n"), links, uses));
 	return (links * 1000.0f) + uses;
 }
 } // namespace qc

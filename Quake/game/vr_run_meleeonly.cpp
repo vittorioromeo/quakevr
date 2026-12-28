@@ -25,12 +25,6 @@ constexpr int BackpackTouch = 875;
 constexpr int ad_ammo_touch = 10543;
 constexpr int ad_BackpackTouch = 10578;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm vr_ag_weapon {54163}; // "vr_ag_weapon"
-} // namespace qstr
 namespace bi = game::bi;
 } // namespace
 
@@ -69,7 +63,7 @@ float VR_RunMeleeOnly_RefusesEnt (game::Ent e)
 	{
 		return 0.0f;
 	}
-	if (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon) || QCPP_SEQ (E (e)->classname, qstr::vr_ag_weapon) ||
+	if (QCPP_SEQ (E (e)->classname, QS ("thrown_weapon")) || QCPP_SEQ (E (e)->classname, QS ("vr_ag_weapon")) ||
 	    (E (e)->handtouch == game::Fn (fnum::weapon_touch)) || (E (e)->th_die == game::Fn (fnum::weapon_touch)))
 	{
 		return qc::VR_RunMeleeOnly_Refuses (E (e)->weapon);

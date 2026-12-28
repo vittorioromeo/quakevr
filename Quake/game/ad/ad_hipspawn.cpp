@@ -14,14 +14,6 @@ namespace fnum
 {
 constexpr int ad_func_spawn = 9832;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {66947}; // "............ ("
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm missing_targetname_nl {66948}; // ") - Missing targetname!\n"
-constexpr game::StrImm random_monster_not_supported_nl {66949}; // ") - Random monster not supported!\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -39,15 +31,19 @@ void ad_func_spawn ()
 		bi::remove (G->self);
 		return;
 	}
-	if (QCPP_SEQ (self->targetname, qstr::empty))
+	if (QCPP_SEQ (self->targetname, QS ("")))
 	{
-		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->ad_spawnclassname, qstr::missing_targetname_nl);
+		game::dprint (QS ("\333\306\325\316\303\337\323\320\301\327\316\335 ("),
+		              self->ad_spawnclassname,
+		              QS (") - Missing targetname!\n"));
 		bi::remove (G->self);
 		return;
 	}
 	if (!self->ad_spawnfunction)
 	{
-		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->ad_spawnclassname, qstr::random_monster_not_supported_nl);
+		game::dprint (QS ("\333\306\325\316\303\337\323\320\301\327\316\335 ("),
+		              self->ad_spawnclassname,
+		              QS (") - Random monster not supported!\n"));
 		bi::remove (G->self);
 		return;
 	}

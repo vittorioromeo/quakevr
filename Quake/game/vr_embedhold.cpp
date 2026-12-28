@@ -91,88 +91,6 @@ constexpr int VR_Embed_BlowsDone = 3767;
 constexpr int VR_Embed_WaitFrame = 3768;
 constexpr int VR_Embed_LevelEnd = 3769;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_heavy_body {58358}; // "a heavy body"
-constexpr game::StrImm blow_at_s_may_stay_in {58390}; // "blow at %s may stay in: %.1f m/s (your body %.1f), along ..."
-constexpr game::StrImm blow_at_s_not_stuck_s {58391}; // "blow at %s NOT STUCK: %s (your body %.1f m/s)"
-constexpr game::StrImm blow_at_s_not_stuck_the {58399}; // "blow at %s NOT STUCK: the blade never touched its model: ..."
-constexpr game::StrImm by_its_edge {58359}; // "by its edge"
-constexpr game::StrImm came_out_s_1f_units_in {58331}; // "CAME OUT: %s (%.1f units in)"
-constexpr game::StrImm can_t_stagger {58337}; // "can't stagger"
-constexpr game::StrImm cm {58357}; // "cm"
-constexpr game::StrImm embed {53473}; // "embed"
-constexpr game::StrImm embedded_blade {58327}; // "embedded blade"
-constexpr game::StrImm embedhold_blow_at_s_not_stuck {58400}; // "embedhold: blow at %s not stuck: the blade %.1f cm off it..."
-constexpr game::StrImm embedhold_blow_of_hand_g_at {58388}; // "embedhold: blow of hand %g at %s, kind %g, %.1f m/s, alon..."
-constexpr game::StrImm embedhold_flat_arm_draws_s_back {58354}; // "embedhold: flat arm draws %s back %.1f units (%.1f cm pas..."
-constexpr game::StrImm embedhold_flat_arm_runs_out_on {58355}; // "embedhold: flat arm runs out on %s (%.1f cm past it): it ..."
-constexpr game::StrImm embedhold_flat_arm_runs_out_on_2 {58360}; // "embedhold: flat arm runs out on %s (%.1f cm past it, %s):..."
-constexpr game::StrImm embedhold_flat_gap_hand_g_1f {58326}; // "embedhold: flat gap hand %g: %.1f cm measured, %.1f more ..."
-constexpr game::StrImm embedhold_flat_other_hand_g_on {58349}; // "embedhold: flat other hand %g on %s: %.1f u from shoulder..."
-constexpr game::StrImm embedhold_flat_pull_g_on_s {58324}; // "embedhold: flat pull %g on %s, %.1f units in\n"
-constexpr game::StrImm embedhold_flat_stab_into_s_stops {58367}; // "embedhold: flat stab into %s stops at the arm's reach, %...."
-constexpr game::StrImm embedhold_hand_g_off_s_s {58329}; // "embedhold: hand %g off %s: %s\n"
-constexpr game::StrImm embedhold_s_along_1f_off_1f {58369}; // "embedhold: %s along %.1f off %.1f units, %.1f further, %...."
-constexpr game::StrImm embedhold_s_comes_free_s_hand {58330}; // "embedhold: %s comes free: %s, hand %g, %.1f units in\n"
-constexpr game::StrImm embedhold_s_held_by_hand_g {58328}; // "embedhold: %s held by hand %g, %.1f units in, axis %v\n"
-constexpr game::StrImm embedhold_s_nl {58340}; // "embedhold: %s\n"
-constexpr game::StrImm embedhold_the_other_hand_helps_g {58398}; // "embedhold: the other hand helps %g (grabbing %g, free %g,..."
-constexpr game::StrImm embedprop_s_holds_s_by_its {58342}; // "embedprop: %s holds %s by its handle, %.0f N of %.0f, the..."
-constexpr game::StrImm embedspring_s_pull_0f_n_now {58341}; // "embedspring: %s pull %.0f N now, %.0f N at most (%.0f kg)..."
-constexpr game::StrImm flat_pull_g_1f_units_in {58325}; // "flat pull %g: %.1f units in"
-constexpr game::StrImm its_holder_is_dead_or_gone {58365}; // "its holder is dead or gone"
-constexpr game::StrImm let_go {53514}; // "let go"
-constexpr game::StrImm m_s {58375}; // "m/s"
-constexpr game::StrImm may_stay_in {58389}; // "may stay in"
-constexpr game::StrImm n2f_s_amount_2f_skewer_2f {58339}; // ": %.2f s, amount %.2f (skewer %.2f, %g hands)"
-constexpr game::StrImm no_stagger_of_s_1f_m {58334}; // "no stagger of %s: %.1f m/s of %.1f, skewer %.2f, alive %g"
-constexpr game::StrImm not_by_its_tip_0f_most {58384}; // "not by its tip: %.0f, most %.0f%% of the blade"
-constexpr game::StrImm not_stuck_s {58392}; // "NOT STUCK: %s"
-constexpr game::StrImm not_stuck_the_blow_broke_the {58395}; // "NOT STUCK: the blow broke the crate, or it was taken up"
-constexpr game::StrImm not_stuck_the_blow_cut_a {58396}; // "NOT STUCK: the blow cut a part off, it went through"
-constexpr game::StrImm not_stuck_the_part_it_went {58397}; // "NOT STUCK: the part it went into is cut off (bone %g)"
-constexpr game::StrImm off_its_axis {58371}; // "off its axis"
-constexpr game::StrImm off_its_line_0f_most_0f {58383}; // "off its line: %.0f, most %.0f deg"
-constexpr game::StrImm out_of_reach {58351}; // "out of reach"
-constexpr game::StrImm out_of_the_arm_s_reach {58362}; // "out of the arm's reach (%.1f cm past it, %s)"
-constexpr game::StrImm out_of_the_arm_s_reach_2 {58363}; // "out of the arm's reach (%.1f cm past it)"
-constexpr game::StrImm out_of_the_arm_s_reach_3 {58366}; // "out of the arm's reach (%.1f cm, from %.1f)"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_dw_lance_mdl_vr {58385}; // "progs/dw_lance.mdl#vr"
-constexpr game::StrImm pulled_out_as_the_arm_ran {58356}; // "pulled out as the arm ran out"
-constexpr game::StrImm pulled_out_by_the_arm {58352}; // "pulled out by the arm"
-constexpr game::StrImm pulled_out_slid {58380}; // "pulled out: slid"
-constexpr game::StrImm pulled_too_slowly_the_body_won {58374}; // "pulled too slowly, the body won't come: the hand slips off"
-constexpr game::StrImm s_1f_of_1f_s {58333}; // "%s: %.1f of %.1f %s"
-constexpr game::StrImm s_s_s_1f_m_s {58335}; // "%s %s %s, %.1f m/s"
-constexpr game::StrImm staggers {58336}; // "staggers"
-constexpr game::StrImm stops {58338}; // "stops"
-constexpr game::StrImm takes_it_too {58350}; // "takes it too"
-constexpr game::StrImm the_arm_can_t_reach_the {58361}; // "the arm can't reach the hand on it: it lets go"
-constexpr game::StrImm the_blow_gibbed_it_or_took {58394}; // "the blow gibbed it or took its model"
-constexpr game::StrImm the_blow_read_as_no_stab {58381}; // "the blow read as no stab (kind %g, not %g)"
-constexpr game::StrImm the_blow_read_as_no_swing {58387}; // "the blow read as no swing (kind %g, not %g)"
-constexpr game::StrImm the_body_won_t_come_1f {58376}; // "the body won't come (%.1f cm ahead, %.2f of %.2f m/s)"
-constexpr game::StrImm the_hand_has_something_else {58332}; // "the hand has something else"
-constexpr game::StrImm the_hand_holds_nothing_now {58393}; // "the hand holds nothing now"
-constexpr game::StrImm the_lance_not_by_its_very {58386}; // "the Lance not by its very tip: %.0f, most %.0f%% of the line"
-constexpr game::StrImm the_level_ends {58401}; // "the level ends"
-constexpr game::StrImm the_wound_jumped_0f_units_in {58368}; // "the wound jumped %.0f units in a frame (a teleporter)"
-constexpr game::StrImm too_far_from_the_hand {58373}; // "too far from the hand"
-constexpr game::StrImm too_far_from_the_hand_lets {58372}; // "too far from the hand: lets go"
-constexpr game::StrImm too_slow_1f_least_1f_m {58382}; // "too slow: %.1f, least %.1f m/s"
-constexpr game::StrImm tug_too_gentle_the_hand_comes {58377}; // "tug too gentle: the hand comes off"
-constexpr game::StrImm tugged_out {58379}; // "tugged out"
-constexpr game::StrImm tugged_too_gently_2f_of_2f {58378}; // "tugged too gently (%.2f of %.2f m/s)"
-constexpr game::StrImm units {58353}; // "units"
-constexpr game::StrImm vr_blade_flesh_in_wav {55829}; // "vr/blade_flesh_in.wav"
-constexpr game::StrImm vr_blade_flesh_out_wav {58314}; // "vr/blade_flesh_out.wav"
-constexpr game::StrImm vr_embed_off {58364}; // "vr_embed off"
-constexpr game::StrImm vr_phys_wood_m1_wav {55105}; // "vr/phys/wood_m1.wav"
-constexpr game::StrImm yanked_off_its_axis {58370}; // "yanked off its axis"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -600,13 +518,13 @@ void VR_Embed_FlatPull (Ent e, Ent p)
 		e.set (&qfields::vr_hold_flatpulls, E (e)->vr_hold_flatpulls + 1.0f);
 		if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::embedhold_flat_pull_g_on_s,
+			bi::dprint (bi::sprintf (QS ("embedhold: flat pull %g on %s, %.1f units in\n"),
 			                         E (e)->vr_hold_flatpulls,
 			                         E (e)->netname.bits (),
 			                         E (e)->vr_stick_depth + E (e)->vr_stick_slide));
 		}
 		qc::VR_Embed_Say (Str (QI (
-		    bi::sprintf (qstr::flat_pull_g_1f_units_in, E (e)->vr_hold_flatpulls, E (e)->vr_stick_depth + E (e)->vr_stick_slide)
+		    bi::sprintf (QS ("flat pull %g: %.1f units in"), E (e)->vr_hold_flatpulls, E (e)->vr_stick_depth + E (e)->vr_stick_slide)
 		        .bits ())));
 	}
 	if (!QI (E (e)->vr_hold_flatt))
@@ -661,12 +579,13 @@ float VR_Embed_FlatGap (Ent e, Ent p, float xHand, float xIn, glm::vec3 xWent)
 	float more = t0 / (0.00999999978f * qc::VRMetersToUnits ());
 	if ((qbi::cvar_hget (G->cvarh_vr_debug_axestick) >= 4.0f) && (xIn == 0.0f))
 	{
-		bi::dprint (bi::sprintf (qstr::embedhold_flat_gap_hand_g_1f,
-		                         xHand,
-		                         gap,
-		                         more,
-		                         qbi::vlen (next - seen),
-		                         qbi::vlen (eyeNext - E (p)->vr_embed_armeye)));
+		bi::dprint (
+		    bi::sprintf (QS ("embedhold: flat gap hand %g: %.1f cm measured, %.1f more (the blade %.1f units from where it was drawn, the eye %.1f)\n"),
+		                 xHand,
+		                 gap,
+		                 more,
+		                 qbi::vlen (next - seen),
+		                 qbi::vlen (eyeNext - E (p)->vr_embed_armeye)));
 	}
 	return gap + more;
 }
@@ -746,7 +665,7 @@ void VR_Embed_TakeHand (Ent e, Ent xPlayer, float xHand)
 {
 	QCPP_FN (VR_Embed_TakeHand);
 	float ternary;
-	qc::VR_Hand_Busy (xPlayer, xHand, qk::VR_HOLD_EMBED, e, qstr::embedded_blade);
+	qc::VR_Hand_Busy (xPlayer, xHand, qk::VR_HOLD_EMBED, e, QS ("embedded blade"));
 	if (xHand == qk::cVR_OffHand)
 	{
 		ternary = E (xPlayer)->vr_hold_kind_off;
@@ -806,7 +725,7 @@ void VR_Embed_TakeHand (Ent e, Ent xPlayer, float xHand)
 	qc::VR_Embed_Haptic (xPlayer, xHand, 0.0799999982f, 50.0f, 0.600000024f);
 	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::embedhold_s_held_by_hand_g,
+		bi::dprint (bi::sprintf (QS ("embedhold: %s held by hand %g, %.1f units in, axis %v\n"),
 		                         E (e)->netname.bits (),
 		                         xHand,
 		                         E (e)->vr_stick_depth + E (e)->vr_stick_slide,
@@ -876,7 +795,7 @@ void VR_Embed_DropHand (Ent e, float xHand, Str xWhy)
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::embedhold_hand_g_off_s_s, xHand, E (e)->netname.bits (), xWhy));
+		bi::dprint (bi::sprintf (QS ("embedhold: hand %g off %s: %s\n"), xHand, E (e)->netname.bits (), xWhy));
 	}
 }
 
@@ -900,7 +819,7 @@ void VR_Embed_Free (Ent e, Str xWhy)
 	glm::vec3 dir = E (e)->vr_stick_dir;
 	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::embedhold_s_comes_free_s_hand,
+		bi::dprint (bi::sprintf (QS ("embedhold: %s comes free: %s, hand %g, %.1f units in\n"),
 		                         E (e)->netname.bits (),
 		                         xWhy,
 		                         hand,
@@ -908,7 +827,8 @@ void VR_Embed_Free (Ent e, Str xWhy)
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_debug_embed) != 0.0f)
 	{
-		bi::embedsay (bi::sprintf (qstr::came_out_s_1f_units_in, xWhy, E (e)->vr_stick_depth + E (e)->vr_stick_slide));
+		bi::embedsay (
+		    bi::sprintf (QS ("CAME OUT: %s (%.1f units in)"), xWhy, E (e)->vr_stick_depth + E (e)->vr_stick_slide));
 	}
 	// wpnstate (his VR note vrtesthall_2026-12-02_17-36-33): a hand that held it off its grip when it went in takes it
 	// back where it holds it (weapongrabspot: carried), not by its handle (propbayonet's open item).
@@ -916,7 +836,7 @@ void VR_Embed_Free (Ent e, Str xWhy)
 	qc::VR_Embed_DropHands (e, xWhy);
 	if (e.ed ()->free) // (player11: removed meanwhile: nothing to put in the hand, else it was there twice)
 		return;
-	if ((QCPP_SNE (E (p)->classname, qstr::player) || (E (p)->health <= 0.0f)) ||
+	if ((QCPP_SNE (E (p)->classname, QS ("player")) || (E (p)->health <= 0.0f)) ||
 	    !qc::VR_Hand_Free (Ent (p), hand, qk::VR_HANDFREE_LOCKED))
 	{
 		qc::VR_AxeStick_TakeOut (e, xWhy);
@@ -1063,13 +983,13 @@ void VR_Embed_HandFrame (Ent e, Ent p, float xHand)
 	if ((xHand == qk::cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main) != qk::VR_HOLD_EMBED ||
 	    !(((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f))
 	{
-		qc::VR_Embed_DropHand (e, xHand, qstr::the_hand_has_something_else);
+		qc::VR_Embed_DropHand (e, xHand, QS ("the hand has something else"));
 		return;
 	}
 	// (flat play: H lets go, VR_Forcegrab_FlatDropHand)
 	if (!qc::VR_FlatPlay (p) && qc::VR_Embed_HandOpen (e, p, xHand))
 	{
-		qc::VR_Embed_DropHand (e, xHand, qstr::let_go);
+		qc::VR_Embed_DropHand (e, xHand, QS ("let go"));
 	}
 }
 
@@ -1089,7 +1009,7 @@ Str VR_Embed_Why (Str xWhy, float xValue, float xLimit, Str xUnit)
 	QCPP_FN (VR_Embed_Why);
 	if (qbi::cvar_hget (G->cvarh_vr_debug_embed) != 0.0f)
 	{
-		float t0 = bi::sprintf (qstr::s_1f_of_1f_s, xWhy, xValue, xLimit, xUnit).bits ();
+		float t0 = bi::sprintf (QS ("%s: %.1f of %.1f %s"), xWhy, xValue, xLimit, xUnit).bits ();
 		return Str (QI (t0));
 	}
 	return xWhy;
@@ -1223,7 +1143,8 @@ void VR_Embed_Stagger (Ent e, Ent m, glm::vec3 xDir, float xSpeed)
 	{
 		collapseAlreadyDown (e, m, xDir, falls.get ().stagger); // fallstick (5): down already, the hold still yields to his weight
 		qc::VR_Embed_Say (Str (QI (
-		    bi::sprintf (qstr::no_stagger_of_s_1f_m, E (m)->classname.bits (), xSpeed, least, skewer, alive).bits ())));
+		    bi::sprintf (QS ("no stagger of %s: %.1f m/s of %.1f, skewer %.2f, alive %g"), E (m)->classname.bits (), xSpeed, least, skewer, alive)
+		        .bits ())));
 		return;
 	}
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_stagger_shallow);
@@ -1278,18 +1199,22 @@ void VR_Embed_Stagger (Ent e, Ent m, glm::vec3 xDir, float xSpeed)
 		F (OFS_RETURN) = qbi::max_ (E (m)->nextthink, G->time + hold);
 		m.set (&qfields::nextthink, F (OFS_RETURN));
 	}
-	bi::sprintf (qstr::s_s_s_1f_m_s,
+	bi::sprintf (QS ("%s %s %s, %.1f m/s"),
 	             E (e)->netname.bits (),
-	             ragdoll != 0.0f ? (did != 0.0f ? qstr::staggers.id () : qstr::can_t_stagger.id ()) : qstr::stops.id (),
+	             ragdoll != 0.0f ? (did != 0.0f ? QS ("staggers").id () : QS ("can't stagger").id ()) : QS ("stops").id (),
 	             E (m)->classname.bits (),
 	             xSpeed);
 	float t1 = F (OFS_RETURN);
-	bi::sprintf (qstr::n2f_s_amount_2f_skewer_2f, hold, amount, skewer, E (e)->vr_hold_hands == 3.0f ? 2.0f : 1.0f);
+	bi::sprintf (QS (": %.2f s, amount %.2f (skewer %.2f, %g hands)"),
+	             hold,
+	             amount,
+	             skewer,
+	             E (e)->vr_hold_hands == 3.0f ? 2.0f : 1.0f);
 	int text = bi::strcat (Str (QI (t1)), Str (QI (F (OFS_RETURN)))).id ();
 	qc::VR_Embed_Say (Str (text));
 	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::embedhold_s_nl, text));
+		bi::dprint (bi::sprintf (QS ("embedhold: %s\n"), text));
 	}
 }
 
@@ -1344,8 +1269,13 @@ float VR_Embed_Spring (Ent e, Ent p, Ent h, float xIn, float xAxial)
 	{
 		// dprint(sprintf("embedspring: %s pull %.0f N now, %.0f N at most (%.0f kg), axial %.1f + %.1f\n", e.netname, ragdolltug(h, p, hand, 1), force, kg, e.vr_hold_axia
 		float t90 = qc::ragdolltug (h, p, hand, 1.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
-		bi::dprint (
-		    bi::sprintf (qstr::embedspring_s_pull_0f_n_now, E (e)->netname.bits (), t90, force, kg, E (e)->vr_hold_axial, xAxial));
+		bi::dprint (bi::sprintf (QS ("embedspring: %s pull %.0f N now, %.0f N at most (%.0f kg), axial %.1f + %.1f\n"),
+		                         E (e)->netname.bits (),
+		                         t90,
+		                         force,
+		                         kg,
+		                         E (e)->vr_hold_axial,
+		                         xAxial));
 	}
 	float now = qc::ragdolltug (h, p, hand, 1.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
 	e.set (&qfields::vr_hold_strain, (now >= 0.0f) && (force > 0.0f) ? now / force : 0.0f);
@@ -1426,12 +1356,13 @@ float VR_Embed_PropSpring (Ent e, Ent p, Ent h, float xAxial, float xDt)
 	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) >= 3.0f)
 	{
 		// dprint(sprintf("embedprop: %s holds %s by its handle, %.0f N of %.0f, the handle %.1f units off its place\n", e.netname, h.classname, pullH, forceH, vlen(e.vr_h
-		bi::dprint (bi::sprintf (qstr::embedprop_s_holds_s_by_its,
-		                         E (e)->netname.bits (),
-		                         E (h)->classname.bits (),
-		                         pullH,
-		                         forceH,
-		                         qbi::vlen (E (e)->vr_hold_proptgt - E (e)->origin)));
+		bi::dprint (
+		    bi::sprintf (QS ("embedprop: %s holds %s by its handle, %.0f N of %.0f, the handle %.1f units off its place\n"),
+		                 E (e)->netname.bits (),
+		                 E (h)->classname.bits (),
+		                 pullH,
+		                 forceH,
+		                 qbi::vlen (E (e)->vr_hold_proptgt - E (e)->origin)));
 	}
 	return pullH >= 0.0f;
 }
@@ -1506,10 +1437,10 @@ void VR_Embed_SlideFlesh (Ent e, float xMoved, float xCm)
 	e.set (&qfields::vr_hold_sndgo, ((E (e)->vr_hold_sndgo * xMoved) < 0.0f ? 0.0f : E (e)->vr_hold_sndgo) + xMoved);
 	if (qbi::fabs (E (e)->vr_hold_sndgo) >= every)
 	{
-		int snd = xMoved > 0.0f ? qstr::vr_blade_flesh_in_wav.id () : qstr::vr_blade_flesh_out_wav.id ();
+		int snd = xMoved > 0.0f ? QS ("vr/blade_flesh_in.wav").id () : QS ("vr/blade_flesh_out.wav").id ();
 		if (qc::VR_Embed_InProp (e) != 0.0f)
 		{
-			snd = qstr::vr_phys_wood_m1_wav.id ();
+			snd = QS ("vr/phys/wood_m1.wav").id ();
 		}
 		// VR_SoundVaried(e, CHAN_AUTO, snd, max(0, min(1, cvar_hget(cvarh_vr_embed_slide_sound_vol))), ATTN_NORM);
 		qc::VR_SoundVaried (e,
@@ -1680,12 +1611,12 @@ float VR_Embed_FlatOtherCanJoin (Ent e, Ent p, float xOther)
 	float ok = dist <= reach;
 	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) >= (ok != 0.0f ? 1.0f : 4.0f))
 	{
-		bi::dprint (bi::sprintf (qstr::embedhold_flat_other_hand_g_on,
+		bi::dprint (bi::sprintf (QS ("embedhold: flat other hand %g on %s: %.1f u from shoulder (limit %.1f u): %s\n"),
 		                         xOther,
 		                         E (e)->netname.bits (),
 		                         dist,
 		                         reach,
-		                         ok != 0.0f ? qstr::takes_it_too.id () : qstr::out_of_reach.id ()));
+		                         ok != 0.0f ? QS ("takes it too").id () : QS ("out of reach").id ()));
 	}
 	return ok;
 }
@@ -1772,10 +1703,10 @@ float VR_Embed_FlatArm (Ent e, Ent p, Ent h, glm::vec3 xHostWas)
 				u = (handleGap - limit) / per;
 				if (u >= (E (e)->vr_stick_depth + E (e)->vr_stick_slide))
 				{
-					I (OFS_RETURN) = qc::VR_Embed_Why (qstr::pulled_out_by_the_arm,
+					I (OFS_RETURN) = qc::VR_Embed_Why (QS ("pulled out by the arm"),
 					                                   u,
 					                                   E (e)->vr_stick_depth + E (e)->vr_stick_slide,
-					                                   qstr::units)
+					                                   QS ("units"))
 					                     .id ();
 					qc::VR_Embed_Free (e, Str (QI (F (OFS_RETURN))));
 					return 1.0f;
@@ -1793,11 +1724,12 @@ float VR_Embed_FlatArm (Ent e, Ent p, Ent h, glm::vec3 xHostWas)
 				if (QI (t0))
 				{
 					t1 = E (e)->vr_stick_slide;
-					bi::dprint (bi::sprintf (qstr::embedhold_flat_arm_draws_s_back,
-					                         E (e)->netname.bits (),
-					                         u,
-					                         handleGap,
-					                         E (e)->vr_stick_depth + t1));
+					bi::dprint (
+					    bi::sprintf (QS ("embedhold: flat arm draws %s back %.1f units (%.1f cm past it), %.1f in\n"),
+					                 E (e)->netname.bits (),
+					                 u,
+					                 handleGap,
+					                 E (e)->vr_stick_depth + t1));
 				}
 				gapOff = gapOff - (u * per);
 				gapMain = gapMain - (u * per);
@@ -1806,28 +1738,34 @@ float VR_Embed_FlatArm (Ent e, Ent p, Ent h, glm::vec3 xHostWas)
 			t0 = qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f;
 			if (QI (t0))
 			{
-				bi::dprint (bi::sprintf (qstr::embedhold_flat_arm_runs_out_on, E (e)->netname.bits (), handleGap));
+				bi::dprint (bi::sprintf (QS ("embedhold: flat arm runs out on %s (%.1f cm past it): it comes out\n"),
+				                         E (e)->netname.bits (),
+				                         handleGap));
 			}
-			I (OFS_RETURN) = qc::VR_Embed_Why (qstr::pulled_out_as_the_arm_ran, handleGap, limit, qstr::cm).id ();
+			I (OFS_RETURN) = qc::VR_Embed_Why (QS ("pulled out as the arm ran out"), handleGap, limit, QS ("cm")).id ();
 			qc::VR_Embed_Free (e, Str (QI (F (OFS_RETURN))));
 			return 1.0f;
 		}
 		if (point != 0.0f)
 		{
-			ternary_77532 = qstr::a_heavy_body.id ();
+			ternary_77532 = QS ("a heavy body").id ();
 		}
 		else
 		{
-			ternary_77532 = qstr::by_its_edge.id ();
+			ternary_77532 = QS ("by its edge").id ();
 		}
 		why = ternary_77532;
 		t0 = qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f;
 		if (QI (t0))
 		{
-			bi::dprint (bi::sprintf (qstr::embedhold_flat_arm_runs_out_on_2, E (e)->netname.bits (), handleGap, why));
+			bi::dprint (bi::sprintf (QS ("embedhold: flat arm runs out on %s (%.1f cm past it, %s): the hand lets go\n"),
+			                         E (e)->netname.bits (),
+			                         handleGap,
+			                         why));
 		}
-		qc::VR_Embed_Say (Str (QI (qc::VR_Embed_Why (qstr::the_arm_can_t_reach_the, handleGap, limit, qstr::cm).bits ())));
-		bi::sprintf (qstr::out_of_the_arm_s_reach, handleGap, why);
+		qc::VR_Embed_Say (Str (QI (
+		    qc::VR_Embed_Why (QS ("the arm can't reach the hand on it: it lets go"), handleGap, limit, QS ("cm")).bits ())));
+		bi::sprintf (QS ("out of the arm's reach (%.1f cm past it, %s)"), handleGap, why);
 		qc::VR_Embed_DropHands (e, Str (QI (F (OFS_RETURN))));
 		return 0.0f;
 	}
@@ -1842,7 +1780,7 @@ s253156:
 	if (t0 && t1)
 	{
 		e.set (&qfields::vr_hold_flatdrop_off, G->time);
-		bi::sprintf (qstr::out_of_the_arm_s_reach_2, gapOff);
+		bi::sprintf (QS ("out of the arm's reach (%.1f cm past it)"), gapOff);
 		qc::VR_Embed_DropHand (e, qk::cVR_OffHand, Str (QI (F (OFS_RETURN))));
 	}
 	t0 = away != 0.0f;
@@ -1854,7 +1792,7 @@ s253156:
 	if (t0 && (gapMain > limit))
 	{
 		e.set (&qfields::vr_hold_flatdrop_main, G->time);
-		bi::sprintf (qstr::out_of_the_arm_s_reach_2, gapMain);
+		bi::sprintf (QS ("out of the arm's reach (%.1f cm past it)"), gapMain);
 		qc::VR_Embed_DropHand (e, qk::cVR_MainHand, Str (QI (F (OFS_RETURN))));
 	}
 	return 0.0f;
@@ -1872,13 +1810,13 @@ float VR_Embed_HoldThink ()
 	glm::vec3 hostWas = E (h)->origin;
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_embed)))
 	{
-		qc::VR_Embed_Free (Ent (e), qstr::vr_embed_off);
+		qc::VR_Embed_Free (Ent (e), QS ("vr_embed off"));
 		return 1.0f;
 	}
-	if (QCPP_SNE (E (p)->classname, qstr::player) || (E (p)->health <= 0.0f))
+	if (QCPP_SNE (E (p)->classname, QS ("player")) || (E (p)->health <= 0.0f))
 	{
 		// (it stays in the body)
-		qc::VR_Embed_DropHands (Ent (e), qstr::its_holder_is_dead_or_gone);
+		qc::VR_Embed_DropHands (Ent (e), QS ("its holder is dead or gone"));
 		return 0.0f;
 	}
 	fallClear (Ent (p), Ent (h)); // fallstick: falling onto him with it, you land beside him
@@ -1922,10 +1860,12 @@ float VR_Embed_HoldThink ()
 			qc::VR_Embed_Free (Ent (e), Str::engine ("the follow-through pulled the arm past its reach"));
 			return 1.0f;
 		}
-		qc::VR_Embed_Say (Str (QI (
-		    qc::VR_Embed_Why (qstr::the_arm_can_t_reach_the, E (p)->vr_embed_armgap.x - E (e)->vr_hold_gapoff, letgo, qstr::cm)
-		        .bits ())));
-		bi::sprintf (qstr::out_of_the_arm_s_reach_3, E (p)->vr_embed_armgap.x, E (e)->vr_hold_gapoff);
+		qc::VR_Embed_Say (Str (QI (qc::VR_Embed_Why (QS ("the arm can't reach the hand on it: it lets go"),
+		                                             E (p)->vr_embed_armgap.x - E (e)->vr_hold_gapoff,
+		                                             letgo,
+		                                             QS ("cm"))
+		                               .bits ())));
+		bi::sprintf (QS ("out of the arm's reach (%.1f cm, from %.1f)"), E (p)->vr_embed_armgap.x, E (e)->vr_hold_gapoff);
 		qc::VR_Embed_DropHand (Ent (e), qk::cVR_OffHand, Str (QI (F (OFS_RETURN))));
 	}
 	if ((float)((int)E (e)->vr_hold_hands & (int)2.0f) && (E (e)->vr_hold_gapmain <= letgo) &&
@@ -1936,10 +1876,12 @@ float VR_Embed_HoldThink ()
 			qc::VR_Embed_Free (Ent (e), Str::engine ("the follow-through pulled the arm past its reach"));
 			return 1.0f;
 		}
-		qc::VR_Embed_Say (Str (QI (
-		    qc::VR_Embed_Why (qstr::the_arm_can_t_reach_the, E (p)->vr_embed_armgap.y - E (e)->vr_hold_gapmain, letgo, qstr::cm)
-		        .bits ())));
-		bi::sprintf (qstr::out_of_the_arm_s_reach_3, E (p)->vr_embed_armgap.y, E (e)->vr_hold_gapmain);
+		qc::VR_Embed_Say (Str (QI (qc::VR_Embed_Why (QS ("the arm can't reach the hand on it: it lets go"),
+		                                             E (p)->vr_embed_armgap.y - E (e)->vr_hold_gapmain,
+		                                             letgo,
+		                                             QS ("cm"))
+		                               .bits ())));
+		bi::sprintf (QS ("out of the arm's reach (%.1f cm, from %.1f)"), E (p)->vr_embed_armgap.y, E (e)->vr_hold_gapmain);
 		qc::VR_Embed_DropHand (Ent (e), qk::cVR_MainHand, Str (QI (F (OFS_RETURN))));
 	}
 	if (!QI (E (e)->vr_hold_hands))
@@ -1975,10 +1917,11 @@ float VR_Embed_HoldThink ()
 				reached = 1.0f;
 				if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 				{
-					bi::dprint (bi::sprintf (qstr::embedhold_flat_stab_into_s_stops,
-					                         E (h)->classname.bits (),
-					                         (E (e)->vr_stick_depth + E (e)->vr_stick_slide) + step,
-					                         E (e)->vr_stick_goal));
+					bi::dprint (
+					    bi::sprintf (QS ("embedhold: flat stab into %s stops at the arm's reach, %.1f units in (going to %.1f)\n"),
+					                 E (h)->classname.bits (),
+					                 (E (e)->vr_stick_depth + E (e)->vr_stick_slide) + step,
+					                 E (e)->vr_stick_goal));
 				}
 			}
 		}
@@ -2033,7 +1976,7 @@ float VR_Embed_HoldThink ()
 	if (qc::VR_Blade_Jumped (E (e)->vr_hold_lastwound, E (e)->vr_stick_at) != 0.0f)
 	{
 		F (OFS_RETURN) = qbi::vlen (E (e)->vr_stick_at - E (e)->vr_hold_lastwound);
-		bi::sprintf (qstr::the_wound_jumped_0f_units_in, F (OFS_RETURN));
+		bi::sprintf (QS ("the wound jumped %.0f units in a frame (a teleporter)"), F (OFS_RETURN));
 		qc::VR_Embed_Free (Ent (e), Str (QI (F (OFS_RETURN))));
 		return 1.0f;
 	}
@@ -2144,7 +2087,14 @@ float VR_Embed_HoldThink ()
 		t0 = E (e)->vr_stick_depth + E (e)->vr_stick_slide;
 		t2 = qdot (wound, dir);
 		bi::dprint (
-		    bi::sprintf (qstr::embedhold_s_along_1f_off_1f, E (e)->netname.bits (), along, off, far_, t0, qdot (moved3, dir), t2));
+		    bi::sprintf (QS ("embedhold: %s along %.1f off %.1f units, %.1f further, %.1f in; this frame the hand %.1f, it %.1f along it\n"),
+		                 E (e)->netname.bits (),
+		                 along,
+		                 off,
+		                 far_,
+		                 t0,
+		                 qdot (moved3, dir),
+		                 t2));
 	}
 	float point = E (e)->vr_stick_embed == qk::AXESTICK_POINT;
 	float inShare = qc::VR_Embed_InShare (Ent (e));
@@ -2209,10 +2159,10 @@ float VR_Embed_HoldThink ()
 		t2 = 0.0f;
 	if (t1 && t2)
 	{
-		int t92 = qc::VR_Embed_Why (Str (sprung != 0.0f ? qstr::yanked_off_its_axis.id () : qstr::off_its_axis.id ()),
+		int t92 = qc::VR_Embed_Why (Str (sprung != 0.0f ? QS ("yanked off its axis").id () : QS ("off its axis").id ()),
 		                            off / cm,
 		                            qbi::cvar_hget (G->cvarh_vr_embed_hold_break),
-		                            qstr::cm)
+		                            QS ("cm"))
 		              .id ();
 		qc::VR_Embed_Free (Ent (e), Str (t92));
 		return 1.0f;
@@ -2238,18 +2188,18 @@ float VR_Embed_HoldThink ()
 		if (flat && ((E (e)->vr_stick_embed != qk::AXESTICK_POINT) ||
 		             (!qc::VR_Embed_HostYields (Ent (e), Ent (h)) && qc::VR_Embed_FlatGoingAway (Ent (e), Ent (p)))))
 		{
-			int t93 = qc::VR_Embed_Why (qstr::too_far_from_the_hand_lets,
+			int t93 = qc::VR_Embed_Why (QS ("too far from the hand: lets go"),
 			                            far_ / cm,
 			                            qbi::cvar_hget (G->cvarh_vr_embed_hold_reach) * reachBy,
-			                            qstr::cm)
+			                            QS ("cm"))
 			              .id ();
 			qc::VR_Embed_DropHands (Ent (e), Str (t93));
 			return 0.0f;
 		}
-		int t94 = qc::VR_Embed_Why (qstr::too_far_from_the_hand,
+		int t94 = qc::VR_Embed_Why (QS ("too far from the hand"),
 		                            far_ / cm,
 		                            qbi::cvar_hget (G->cvarh_vr_embed_hold_reach) * reachBy,
-		                            qstr::cm)
+		                            QS ("cm"))
 		              .id ();
 		qc::VR_Embed_Free (Ent (e), Str (t94));
 		return 1.0f;
@@ -2317,9 +2267,13 @@ float VR_Embed_HoldThink ()
 		// (flat play: the hand stays on it, for another press)
 		if ((over > slip) && !qc::VR_FlatPlay (Ent (p)))
 		{
-			qc::VR_Embed_Say (Str (QI (
-			    qc::VR_Embed_Why (qstr::pulled_too_slowly_the_body_won, E (e)->vr_hold_tugv, corpseTug, qstr::m_s).bits ())));
-			bi::sprintf (qstr::the_body_won_t_come_1f, over / cm, E (e)->vr_hold_tugv, corpseTug);
+			qc::VR_Embed_Say (
+			    Str (QI (qc::VR_Embed_Why (QS ("pulled too slowly, the body won't come: the hand slips off"),
+			                               E (e)->vr_hold_tugv,
+			                               corpseTug,
+			                               QS ("m/s"))
+			                 .bits ())));
+			bi::sprintf (QS ("the body won't come (%.1f cm ahead, %.2f of %.2f m/s)"), over / cm, E (e)->vr_hold_tugv, corpseTug);
 			qc::VR_Embed_DropHands (Ent (e), Str (QI (F (OFS_RETURN))));
 			return 0.0f;
 		}
@@ -2385,14 +2339,15 @@ float VR_Embed_HoldThink ()
 					return 0.0f;
 				}
 				qc::VR_Embed_Say (Str (QI (
-				    qc::VR_Embed_Why (qstr::tug_too_gentle_the_hand_comes, E (e)->vr_hold_tugv, needs, qstr::m_s).bits ())));
-				bi::sprintf (qstr::tugged_too_gently_2f_of_2f, E (e)->vr_hold_tugv, needs);
+				    qc::VR_Embed_Why (QS ("tug too gentle: the hand comes off"), E (e)->vr_hold_tugv, needs, QS ("m/s"))
+				        .bits ())));
+				bi::sprintf (QS ("tugged too gently (%.2f of %.2f m/s)"), E (e)->vr_hold_tugv, needs);
 				qc::VR_Embed_DropHands (Ent (e), Str (QI (F (OFS_RETURN))));
 				return 0.0f;
 			}
 			Ent (e).set (&qfields::vr_stick_shake, 0.0f);
 			qc::VR_Embed_Free (Ent (e),
-			                   Str (QI (qc::VR_Embed_Why (qstr::tugged_out, tugged2 / cm, tug / cm, qstr::cm).bits ())));
+			                   Str (QI (qc::VR_Embed_Why (QS ("tugged out"), tugged2 / cm, tug / cm, QS ("cm")).bits ())));
 			return 1.0f;
 		}
 		if (!(G->time >= E (e)->vr_hold_buzz))
@@ -2411,10 +2366,10 @@ float VR_Embed_HoldThink ()
 	if ((E (e)->vr_stick_depth + E (e)->vr_stick_slide) <= 0.0f)
 	{
 		qc::VR_Embed_Free (Ent (e),
-		                   Str (QI (qc::VR_Embed_Why (qstr::pulled_out_slid,
+		                   Str (QI (qc::VR_Embed_Why (QS ("pulled out: slid"),
 		                                              (0.0f - E (e)->vr_stick_slide) / cm,
 		                                              E (e)->vr_stick_depth / cm,
-		                                              qstr::cm)
+		                                              QS ("cm"))
 		                                .bits ())));
 		return 1.0f;
 	}
@@ -2456,19 +2411,21 @@ Str VR_Embed_StabWhy (Ent b, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float 
 	float deg = bi::atan2 (qbi::sqrt (qbi::max_ (0.0f, 1.0f - (along * along))), along) * 57.2957764f;
 	if ((xKind >= 0.0f) && (xKind != qk::VR_MKIND_STAB))
 	{
-		return bi::sprintf (qstr::the_blow_read_as_no_stab, xKind, qk::VR_MKIND_STAB);
+		return bi::sprintf (QS ("the blow read as no stab (kind %g, not %g)"), xKind, qk::VR_MKIND_STAB);
 	}
 	if (xSpeed < xLeast)
 	{
-		return bi::sprintf (qstr::too_slow_1f_least_1f_m, xSpeed, xLeast);
+		return bi::sprintf (QS ("too slow: %.1f, least %.1f m/s"), xSpeed, xLeast);
 	}
 	if (along < qbi::cos (qbi::cvar_hget (G->cvarh_vr_embed_stab_angle) * 0.0174532924f))
 	{
-		return bi::sprintf (qstr::off_its_line_0f_most_0f, deg, qbi::cvar_hget (G->cvarh_vr_embed_stab_angle));
+		return bi::sprintf (QS ("off its line: %.0f, most %.0f deg"), deg, qbi::cvar_hget (G->cvarh_vr_embed_stab_angle));
 	}
 	if (tip > (qbi::cvar_hget (G->cvarh_vr_embed_stab_tip) * 0.00999999978f))
 	{
-		return bi::sprintf (qstr::not_by_its_tip_0f_most, tip * 100.0f, qbi::cvar_hget (G->cvarh_vr_embed_stab_tip));
+		return bi::sprintf (QS ("not by its tip: %.0f, most %.0f%% of the blade"),
+		                    tip * 100.0f,
+		                    qbi::cvar_hget (G->cvarh_vr_embed_stab_tip));
 	}
 	return G->string_null;
 }
@@ -2519,7 +2476,7 @@ void VR_Embed_Blow (Ent self, float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec
 	}
 	else if (QI (t12))
 	{
-		ternary = bi::weaponvalue (qstr::progs_dw_lance_mdl_vr, qstr::embed);
+		ternary = bi::weaponvalue (QS ("progs/dw_lance.mdl#vr"), QS ("embed"));
 	}
 	else
 	{
@@ -2558,7 +2515,7 @@ void VR_Embed_Blow (Ent self, float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec
 		}
 		if (t12 && t14)
 		{
-			why = bi::sprintf (qstr::the_lance_not_by_its_very,
+			why = bi::sprintf (QS ("the Lance not by its very tip: %.0f, most %.0f%% of the line"),
 			                   lanceTip * 100.0f,
 			                   qbi::cvar_hget (G->cvarh_vr_dw_lance_embed_tip))
 			          .id ();
@@ -2570,32 +2527,33 @@ void VR_Embed_Blow (Ent self, float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec
 	}
 	else if ((xKind >= 0.0f) && (xKind != qk::VR_MKIND_SLASH))
 	{
-		why = bi::sprintf (qstr::the_blow_read_as_no_swing, xKind, qk::VR_MKIND_SLASH).id ();
+		why = bi::sprintf (QS ("the blow read as no swing (kind %g, not %g)"), xKind, qk::VR_MKIND_SLASH).id ();
 	}
 	else
 	{
 		if (xSpeed < qbi::cvar_hget (G->cvarh_vr_embed_swing_speed))
 		{
-			why = bi::sprintf (qstr::too_slow_1f_least_1f_m, xSpeed, qbi::cvar_hget (G->cvarh_vr_embed_swing_speed)).id ();
+			why = bi::sprintf (QS ("too slow: %.1f, least %.1f m/s"), xSpeed, qbi::cvar_hget (G->cvarh_vr_embed_swing_speed))
+			          .id ();
 		}
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::embedhold_blow_of_hand_g_at,
+		bi::dprint (bi::sprintf (QS ("embedhold: blow of hand %g at %s, kind %g, %.1f m/s, along %.2f, point %.2f: %s\n"),
 		                         xHand,
 		                         E (m)->classname.bits (),
 		                         xKind,
 		                         xSpeed,
 		                         along,
 		                         E (b)->mh_c_f,
-		                         QCPP_SEQ (why, G->string_null) ? qstr::may_stay_in.id () : why));
+		                         QCPP_SEQ (why, G->string_null) ? QS ("may stay in").id () : why));
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_debug_embed) != 0.0f)
 	{
 		// embedsay(why == string_null ? sprintf("blow at %s may stay in: %.1f m/s (your body %.1f), along %.2f, point %.2f", m.classname, xSpeed, b.mh_bodyspeed, along, b
 		if (QCPP_SEQ (why, G->string_null))
 		{
-			t12 = bi::sprintf (qstr::blow_at_s_may_stay_in,
+			t12 = bi::sprintf (QS ("blow at %s may stay in: %.1f m/s (your body %.1f), along %.2f, point %.2f"),
 			                   E (m)->classname.bits (),
 			                   xSpeed,
 			                   E (b)->mh_bodyspeed,
@@ -2606,7 +2564,10 @@ void VR_Embed_Blow (Ent self, float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec
 		}
 		else
 		{
-			ternary_77531 = bi::sprintf (qstr::blow_at_s_not_stuck_s, E (m)->classname.bits (), why, E (b)->mh_bodyspeed)
+			ternary_77531 = bi::sprintf (QS ("blow at %s NOT STUCK: %s (your body %.1f m/s)"),
+			                             E (m)->classname.bits (),
+			                             why,
+			                             E (b)->mh_bodyspeed)
 			                    .id ();
 		}
 		bi::embedsay (Str (ternary_77531));
@@ -2638,11 +2599,11 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 	    (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f &&
 	     carried == G->world))
 	{
-		qc::VR_Embed_Say (Str (QI (
-		    bi::sprintf (qstr::not_stuck_s,
-		                 !(t0 || t1 || QCPP_SEQ (E (m)->model, G->string_null)) ? qstr::the_hand_holds_nothing_now.id ()
-		                                                                        : qstr::the_blow_gibbed_it_or_took.id ())
-		        .bits ())));
+		qc::VR_Embed_Say (Str (QI (bi::sprintf (QS ("NOT STUCK: %s"),
+		                                        !(t0 || t1 || QCPP_SEQ (E (m)->model, G->string_null))
+		                                            ? QS ("the hand holds nothing now").id ()
+		                                            : QS ("the blow gibbed it or took its model").id ())
+		                               .bits ())));
 		return 0.0f;
 	}
 	// if(VR_MaterialOf(m) == VR_MAT_WOOD && !VR_Embed_PropHost(m))
@@ -2654,7 +2615,7 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 	if (t9 && t10)
 	{
 		// (a crate's blow is dealt before: VR_Crate_Break)
-		qc::VR_Embed_Say (qstr::not_stuck_the_blow_broke_the);
+		qc::VR_Embed_Say (QS ("NOT STUCK: the blow broke the crate, or it was taken up"));
 		return 0.0f;
 	}
 	t9 = E (m)->vr_stick_cutat > 0.0f;
@@ -2665,14 +2626,15 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 	}
 	if (t9 && t10)
 	{
-		qc::VR_Embed_Say (qstr::not_stuck_the_blow_cut_a);
+		qc::VR_Embed_Say (QS ("NOT STUCK: the blow cut a part off, it went through"));
 		return 0.0f;
 	}
 	bi::ragdolllimb (m, xAt);
 	if (qc::VR_AxeStick_BoneCut (m, F (OFS_RETURN)) != 0.0f)
 	{
 		bi::ragdolllimb (m, xAt);
-		qc::VR_Embed_Say (Str (QI (bi::sprintf (qstr::not_stuck_the_part_it_went, F (OFS_RETURN)).bits ())));
+		qc::VR_Embed_Say (Str (
+		    QI (bi::sprintf (QS ("NOT STUCK: the part it went into is cut off (bone %g)"), F (OFS_RETURN)).bits ())));
 		return 0.0f;
 	}
 	// sysauditB: the carried blade itself goes in (the engine's blade from its model: axestick looseBlade), as it sticks
@@ -2694,7 +2656,8 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 		qc::VR_Carry_Forget (carried); // (the hand lets go of it as a carried thing: it holds it stuck below)
 		if (qc::VR_AxeStick_BoneCut (m, E (carried)->vr_stick_bone) != 0.0f)
 		{
-			qc::VR_Embed_Say (Str (QI (bi::sprintf (qstr::not_stuck_the_part_it_went, E (carried)->vr_stick_bone).bits ())));
+			qc::VR_Embed_Say (Str (QI (
+			    bi::sprintf (QS ("NOT STUCK: the part it went into is cut off (bone %g)"), E (carried)->vr_stick_bone).bits ())));
 			qc::VR_AxeStick_Free (carried, glm::vec3 (0.0f));
 			const float quiet = G->vr_carry_quiet;
 			G->vr_carry_quiet = 1.0f;
@@ -2737,14 +2700,15 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 		float t36 = ((self->weapon * (other != 0.0f)) + (self->weapon2 * (other == 0.0f))) == 0.0f;
 		float t38 = !(!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
 		float t41 = bi::weaponanygrip (G->self, other);
-		bi::dprint (bi::sprintf (qstr::embedhold_the_other_hand_helps_g,
-		                         helping,
-		                         t39,
-		                         t20,
-		                         t36,
-		                         t38,
-		                         t41,
-		                         other == 0.0f ? self->vr_hold_kind_off : self->vr_hold_kind_main));
+		bi::dprint (
+		    bi::sprintf (QS ("embedhold: the other hand helps %g (grabbing %g, free %g, weaponless %g, 2H aiming %g, any grip %g, busy kind %g)\n"),
+		                 helping,
+		                 t39,
+		                 t20,
+		                 t36,
+		                 t38,
+		                 t41,
+		                 other == 0.0f ? self->vr_hold_kind_off : self->vr_hold_kind_main));
 	}
 	// entity w = CreateThrownWeapon(self, wid, flags - (flags & QVR_WPNFLAG_SAW_STATE), inst, VRGetHandPos(xHand), VRGetHandRot(xHand),
 	glm::vec3 v6 = (self->handpos * float (xHand != qk::cVR_OffHand)) +
@@ -2784,7 +2748,8 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 	}
 	if (qc::VR_AxeStick_BoneCut (m, E (w)->vr_stick_bone) != 0.0f)
 	{
-		qc::VR_Embed_Say (Str (QI (bi::sprintf (qstr::not_stuck_the_part_it_went, E (w)->vr_stick_bone).bits ())));
+		qc::VR_Embed_Say (Str (QI (
+		    bi::sprintf (QS ("NOT STUCK: the part it went into is cut off (bone %g)"), E (w)->vr_stick_bone).bits ())));
 		bi::remove (Ent (w));
 		return 0.0f;
 	}
@@ -2877,12 +2842,17 @@ void VR_Embed_WaitFrame (float xHand)
 	{
 		t0 = 0.00999999978f * qc::VRMetersToUnits ();
 		float cmOff = G->vr_embed_gap / t0;
-		qc::VR_Embed_Say (Str (QI (
-		    bi::sprintf (qstr::blow_at_s_not_stuck_the, E (m)->classname.bits (), cmOff, qbi::cvar_hget (G->cvarh_vr_embed_touch))
-		        .bits ())));
+		qc::VR_Embed_Say (Str (
+		    QI (bi::sprintf (QS ("blow at %s NOT STUCK: the blade never touched its model: %.1f cm off, most %.1f"),
+		                     E (m)->classname.bits (),
+		                     cmOff,
+		                     qbi::cvar_hget (G->cvarh_vr_embed_touch))
+		            .bits ())));
 		if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::embedhold_blow_at_s_not_stuck, E (m)->classname.bits (), cmOff));
+			bi::dprint (bi::sprintf (QS ("embedhold: blow at %s not stuck: the blade %.1f cm off its model\n"),
+			                         E (m)->classname.bits (),
+			                         cmOff));
 		}
 	}
 	if (main_ != 0.0f)
@@ -2926,7 +2896,7 @@ void VR_Embed_TakeBack (Ent p, Str xWhy)
 void VR_Embed_LevelEnd (Ent p)
 {
 	QCPP_FN (VR_Embed_LevelEnd);
-	qc::VR_Embed_TakeBack (p, qstr::the_level_ends);
+	qc::VR_Embed_TakeBack (p, QS ("the level ends"));
 	qc::VR_Skewer_AllOff (p);
 }
 } // namespace qc

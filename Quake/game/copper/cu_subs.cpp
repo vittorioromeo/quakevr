@@ -22,16 +22,6 @@ constexpr int cu_SUB_CallAsSelf = 21832;
 constexpr int cu_SUB_ChangeModel = 21833;
 constexpr int cu_SUB_ShouldSpawn = 21834;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cooponly_and_notincoop_flags_both_set {75657}; // "........ cooponly and notincoop flags both set on the sam..."
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {75659}; // "........ "
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm not_in_the_triggerable_range_20 {75661}; // "not in the triggerable range (20-39)\n"
-constexpr game::StrImm tg_imp {75658}; // "tg_imp"
-constexpr game::StrImm with_impulse {75660}; // " with impulse "
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -87,7 +77,7 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 	{
 		bi::remove (E (cu_victim)->cu_trigger_field);
 	}
-	qc::sound (cu_victim, qk::CHAN_VOICE, qstr::misc_null_wav, 1.0f, 1.0f);
+	qc::sound (cu_victim, qk::CHAN_VOICE, QS ("misc/null.wav"), 1.0f, 1.0f);
 	bi::remove (cu_victim);
 }
 
@@ -132,7 +122,7 @@ float cu_SUB_ShouldSpawn (Ent self)
 	}
 	if (t0 && t1)
 	{
-		bi::dprint (qstr::cooponly_and_notincoop_flags_both_set);
+		bi::dprint (QS ("\367\341\362\356\351\356\347\272 cooponly and notincoop flags both set on the same entity"));
 	}
 	if (((float)((int)self->spawnflags & (int)qk::cu_SPAWN_NOTCOOP) && G->coop) ||
 	    ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_COOPONLY) && (!G->coop)))
@@ -147,16 +137,16 @@ float cu_SUB_ShouldSpawn (Ent self)
 			int cu_t = bi::spawn ().ofs ();
 			Ent (cu_t).set (&qfields::owner, self);
 			Ent (cu_t).set (&qfields::impulse, self->impulse);
-			Ent (cu_t).set (&qfields::classname, qstr::tg_imp);
+			Ent (cu_t).set (&qfields::classname, QS ("tg_imp"));
 			self.set (&qfields::impulse, 0.0f);
 			return 1.0f;
 		}
 		bi::ftos (self->impulse);
-		qc::cu_dprint5 (qstr::dot_dot_dot_dot_dot_dot,
+		qc::cu_dprint5 (QS ("\367\341\362\356\351\356\347\272 "),
 		                self->classname,
-		                qstr::with_impulse,
+		                QS (" with impulse "),
 		                Str (QI (F (OFS_RETURN))),
-		                qstr::not_in_the_triggerable_range_20);
+		                QS ("not in the triggerable range (20-39)\n"));
 	}
 	return 1.0f;
 }

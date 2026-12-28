@@ -29,83 +29,6 @@ constexpr int sisible = 9574;
 constexpr int angcomp = 9575;
 constexpr int fov = 9576;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm bah_i_hate_levels_with_lava {64105}; // ": bah I hate levels with lava\n"
-constexpr game::StrImm bishop {64046}; // "Bishop"
-constexpr game::StrImm boy_this_is_laggy_nl {64065}; // ": boy this is laggy\n"
-constexpr game::StrImm eat_that_nl {64073}; // ": eat that\n"
-constexpr game::StrImm erwin {64056}; // "Erwin"
-constexpr game::StrImm friendly_eyes_nl {64074}; // ": friendly eyes\n"
-constexpr game::StrImm frikbot {64057}; // "FrikBot"
-constexpr game::StrImm gg_all_nl {64087}; // ": gg all\n"
-constexpr game::StrImm gg_nl {64086}; // ": gg\n"
-constexpr game::StrImm good_game_nl {64089}; // ": good game\n"
-constexpr game::StrImm good_job {64106}; // ": good job "
-constexpr game::StrImm good_work {64100}; // ": good work "
-constexpr game::StrImm gort {64051}; // "Gort"
-constexpr game::StrImm gypsy {64059}; // "Gypsy"
-constexpr game::StrImm hah_nl {64098}; // ": hah\n"
-constexpr game::StrImm hal {64060}; // "Hal"
-constexpr game::StrImm have_a_nice_dip_nl {64104}; // ": have a nice dip?\n"
-constexpr game::StrImm hehe_nl {64109}; // ": hehe\n"
-constexpr game::StrImm heheh_nl {64099}; // ": heheh\n"
-constexpr game::StrImm hey {64095}; // ": hey "
-constexpr game::StrImm hey_everyone_nl {64063}; // ": hey everyone\n"
-constexpr game::StrImm heya_nl {64092}; // ": heya\n"
-constexpr game::StrImm hi {64094}; // ": hi "
-constexpr game::StrImm hi_everyone_nl {64067}; // ": hi everyone\n"
-constexpr game::StrImm howdy_nl {64096}; // ": howdy\n"
-constexpr game::StrImm hrm_nl {64091}; // ": hrm\n"
-constexpr game::StrImm hudson {64048}; // "Hudson"
-constexpr game::StrImm i_m_with_you_nl {64077}; // ": I'm with you\n"
-constexpr game::StrImm i_meant_to_do_that_nl {64082}; // ": i meant to do that\n"
-constexpr game::StrImm i_need_help_nl {64078}; // ": I need help\n"
-constexpr game::StrImm i_rule_nl {64072}; // ": i rule\n"
-constexpr game::StrImm j00_sawk_nl {64071}; // ": j00_sawk();\n"
-constexpr game::StrImm killer_lag_nl {64084}; // ": killer lag\n"
-constexpr game::StrImm krosis {64058}; // "Krosis"
-constexpr game::StrImm kryten {64052}; // "Kryten"
-constexpr game::StrImm lag_my_eye_nl {64113}; // ": lag my eye\n"
-constexpr game::StrImm lag_nl {64083}; // ": lag\n"
-constexpr game::StrImm lo_all_nl {64062}; // ": lo all\n"
-constexpr game::StrImm lo_nl {64097}; // ": lo\n"
-constexpr game::StrImm lol_nl {64102}; // ": lol\n"
-constexpr game::StrImm lore {64049}; // "Lore"
-constexpr game::StrImm marvin {64055}; // "Marvin"
-constexpr game::StrImm max_ {64054}; // "Max"
-constexpr game::StrImm mm_getting_some_lag_here_nl {64066}; // ": #mm getting some lag here\n"
-constexpr game::StrImm mouse_needs_cleaning_nl {64081}; // ": mouse needs cleaning\n"
-constexpr game::StrImm n100_lag_nl {64085}; // ": 100% lag\n"
-constexpr game::StrImm need_backup_nl {64079}; // ": need backup\n"
-constexpr game::StrImm nice1 {64101}; // ": nice1 "
-constexpr game::StrImm nice_backflip {64107}; // ": nice backflip "
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm nl_2 {64103}; // ": :)\n"
-constexpr game::StrImm nomad {64047}; // "Nomad"
-constexpr game::StrImm on_your_back_nl {64076}; // ": on your back\n"
-constexpr game::StrImm pah_nl {64090}; // ": pah\n"
-constexpr game::StrImm pimp_bot {64053}; // "Pimp Bot"
-constexpr game::StrImm ping_nl {64111}; // ": ping\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm prepare_to_be_fragged_nl {64064}; // ": prepare to be fragged!\n"
-constexpr game::StrImm random {64061}; // "Random"
-constexpr game::StrImm servo {64050}; // "Servo"
-constexpr game::StrImm shuddup_you_re_an_lpb_nl {64112}; // ": shuddup, you're an lpb\n"
-constexpr game::StrImm sun_got_in_my_eyes_nl {64080}; // ": sun got in my eyes\n"
-constexpr game::StrImm take_that_nl {64068}; // ": take that\n"
-constexpr game::StrImm team_eyes_nl {64075}; // ": team eyes\n"
-constexpr game::StrImm that_was_fun_nl {64088}; // ": that was fun\n"
-constexpr game::StrImm totally_nl {64115}; // ": totally\n"
-constexpr game::StrImm vincent {64045}; // "Vincent"
-constexpr game::StrImm watch_your_step_nl {64108}; // ": watch your step\n"
-constexpr game::StrImm welcome_nl {64093}; // ": welcome\n"
-constexpr game::StrImm wh00p_nl {64070}; // ": wh00p\n"
-constexpr game::StrImm yeah_nl {64114}; // ": yeah\n"
-constexpr game::StrImm yeah_right {64110}; // ": yeah right "
-constexpr game::StrImm yehaww_nl {64069}; // ": yehaww!\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -124,95 +47,95 @@ Str BotName (Ent self, float r)
 	{
 		self.set (&qfields::b_pants, 11.0f);
 		self.set (&qfields::b_shirt, 0.0f);
-		return qstr::vincent;
+		return QS ("Vincent");
 	}
 	if (r == 2.0f)
 	{
 		self.set (&qfields::b_pants, 1.0f);
 		self.set (&qfields::b_shirt, 3.0f);
-		return qstr::bishop;
+		return QS ("Bishop");
 	}
 	if (r == 3.0f)
 	{
 		self.set (&qfields::b_pants, 13.0f);
 		self.set (&qfields::b_shirt, 2.0f);
-		return qstr::nomad;
+		return QS ("Nomad");
 	}
 	if (r == 4.0f)
 	{
 		self.set (&qfields::b_pants, 7.0f);
 		self.set (&qfields::b_shirt, 6.0f);
-		return qstr::hudson;
+		return QS ("Hudson");
 	}
 	if (r == 5.0f)
 	{
 		self.set (&qfields::b_pants, 12.0f);
 		self.set (&qfields::b_shirt, 6.0f);
-		return qstr::lore;
+		return QS ("Lore");
 	}
 	if (r == 6.0f)
 	{
 		self.set (&qfields::b_pants, 4.0f);
 		self.set (&qfields::b_shirt, 4.0f);
-		return qstr::servo;
+		return QS ("Servo");
 	}
 	if (r == 7.0f)
 	{
 		self.set (&qfields::b_pants, 2.0f);
 		self.set (&qfields::b_shirt, 5.0f);
-		return qstr::gort;
+		return QS ("Gort");
 	}
 	if (r == 8.0f)
 	{
 		self.set (&qfields::b_pants, 10.0f);
 		self.set (&qfields::b_shirt, 3.0f);
-		return qstr::kryten;
+		return QS ("Kryten");
 	}
 	if (r == 9.0f)
 	{
 		self.set (&qfields::b_pants, 9.0f);
 		self.set (&qfields::b_shirt, 4.0f);
-		return qstr::pimp_bot;
+		return QS ("Pimp Bot");
 	}
 	if (r == 10.0f)
 	{
 		self.set (&qfields::b_pants, 4.0f);
 		self.set (&qfields::b_shirt, 7.0f);
-		return qstr::max_;
+		return QS ("Max");
 	}
 	if (r == 11.0f)
 	{
 		self.set (&qfields::b_pants, 3.0f);
 		self.set (&qfields::b_shirt, 11.0f);
-		return qstr::marvin;
+		return QS ("Marvin");
 	}
 	if (r == 12.0f)
 	{
 		self.set (&qfields::b_pants, 13.0f);
 		self.set (&qfields::b_shirt, 12.0f);
-		return qstr::erwin;
+		return QS ("Erwin");
 	}
 	if (r == 13.0f)
 	{
 		self.set (&qfields::b_pants, 11.0f);
 		self.set (&qfields::b_shirt, 2.0f);
-		return qstr::frikbot;
+		return QS ("FrikBot");
 	}
 	if (r == 14.0f)
 	{
 		self.set (&qfields::b_pants, 0.0f);
 		self.set (&qfields::b_shirt, 2.0f);
-		return qstr::krosis;
+		return QS ("Krosis");
 	}
 	if (r == 15.0f)
 	{
 		self.set (&qfields::b_pants, 8.0f);
 		self.set (&qfields::b_shirt, 9.0f);
-		return qstr::gypsy;
+		return QS ("Gypsy");
 	}
 	self.set (&qfields::b_pants, 5.0f);
 	self.set (&qfields::b_shirt, 10.0f);
-	return qstr::hal;
+	return QS ("Hal");
 }
 
 // frikbot/bot_misc.qc:154
@@ -221,9 +144,9 @@ Str PickARandomName (Ent self)
 	QCPP_FN (PickARandomName);
 	if (G->bot_count > 16.0f)
 	{
-		return qstr::player;
+		return QS ("player");
 	}
-	int h = qstr::random.id ();
+	int h = QS ("Random").id ();
 	float y = 1.0f;
 	while (frame.turn () && (y != 0.0f))
 	{
@@ -279,27 +202,27 @@ void bot_chat (Ent self)
 					switch (qcpp_case (r))
 					{
 						case 1:
-							qc::BotSay (self, qstr::lo_all_nl);
+							qc::BotSay (self, QS (": lo all\n"));
 							qc::bot_start_topic (self, 8.0f);
 							break;
 						case 2:
-							qc::BotSay (self, qstr::hey_everyone_nl);
+							qc::BotSay (self, QS (": hey everyone\n"));
 							qc::bot_start_topic (self, 8.0f);
 							break;
 						case 3:
-							qc::BotSay (self, qstr::prepare_to_be_fragged_nl);
+							qc::BotSay (self, QS (": prepare to be fragged!\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 4:
-							qc::BotSay (self, qstr::boy_this_is_laggy_nl);
+							qc::BotSay (self, QS (": boy this is laggy\n"));
 							qc::bot_start_topic (self, 11.0f);
 							break;
 						case 5:
-							qc::BotSay (self, qstr::mm_getting_some_lag_here_nl);
+							qc::BotSay (self, QS (": #mm getting some lag here\n"));
 							qc::bot_start_topic (self, 11.0f);
 							break;
 						default:
-							qc::BotSay (self, qstr::hi_everyone_nl);
+							qc::BotSay (self, QS (": hi everyone\n"));
 							qc::bot_start_topic (self, 8.0f);
 							break;
 					}
@@ -311,22 +234,22 @@ void bot_chat (Ent self)
 					switch (qcpp_case (r))
 					{
 						case 1:
-							qc::BotSay (self, qstr::take_that_nl);
+							qc::BotSay (self, QS (": take that\n"));
 							break;
 						case 2:
-							qc::BotSay (self, qstr::yehaww_nl);
+							qc::BotSay (self, QS (": yehaww!\n"));
 							break;
 						case 3:
-							qc::BotSay (self, qstr::wh00p_nl);
+							qc::BotSay (self, QS (": wh00p\n"));
 							break;
 						case 4:
-							qc::BotSay (self, qstr::j00_sawk_nl);
+							qc::BotSay (self, QS (": j00_sawk();\n"));
 							break;
 						case 5:
-							qc::BotSay (self, qstr::i_rule_nl);
+							qc::BotSay (self, QS (": i rule\n"));
 							break;
 						default:
-							qc::BotSay (self, qstr::eat_that_nl);
+							qc::BotSay (self, QS (": eat that\n"));
 							break;
 					}
 					qc::bot_start_topic (self, 0.0f);
@@ -337,11 +260,11 @@ void bot_chat (Ent self)
 				{
 					if (r < 3.0f)
 					{
-						qc::BotSayTeam (self, qstr::friendly_eyes_nl);
+						qc::BotSayTeam (self, QS (": friendly eyes\n"));
 					}
 					else
 					{
-						qc::BotSayTeam (self, qstr::team_eyes_nl);
+						qc::BotSayTeam (self, QS (": team eyes\n"));
 					}
 					qc::bot_start_topic (self, 0.0f);
 				}
@@ -351,11 +274,11 @@ void bot_chat (Ent self)
 				{
 					if (r < 3.0f)
 					{
-						qc::BotSayTeam (self, qstr::on_your_back_nl);
+						qc::BotSayTeam (self, QS (": on your back\n"));
 					}
 					else
 					{
-						qc::BotSayTeam (self, qstr::i_m_with_you_nl);
+						qc::BotSayTeam (self, QS (": I'm with you\n"));
 					}
 					qc::bot_start_topic (self, 0.0f);
 				}
@@ -365,11 +288,11 @@ void bot_chat (Ent self)
 				{
 					if (r < 3.0f)
 					{
-						qc::BotSayTeam (self, qstr::i_need_help_nl);
+						qc::BotSayTeam (self, QS (": I need help\n"));
 					}
 					else
 					{
-						qc::BotSayTeam (self, qstr::need_backup_nl);
+						qc::BotSayTeam (self, QS (": need backup\n"));
 					}
 					qc::bot_start_topic (self, 0.0f);
 				}
@@ -380,27 +303,27 @@ void bot_chat (Ent self)
 					switch (qcpp_case (r))
 					{
 						case 1:
-							qc::BotSay (self, qstr::sun_got_in_my_eyes_nl);
+							qc::BotSay (self, QS (": sun got in my eyes\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 2:
-							qc::BotSay (self, qstr::mouse_needs_cleaning_nl);
+							qc::BotSay (self, QS (": mouse needs cleaning\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 3:
-							qc::BotSay (self, qstr::i_meant_to_do_that_nl);
+							qc::BotSay (self, QS (": i meant to do that\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 4:
-							qc::BotSay (self, qstr::lag_nl);
+							qc::BotSay (self, QS (": lag\n"));
 							qc::bot_start_topic (self, 11.0f);
 							break;
 						case 5:
-							qc::BotSay (self, qstr::killer_lag_nl);
+							qc::BotSay (self, QS (": killer lag\n"));
 							qc::bot_start_topic (self, 11.0f);
 							break;
 						default:
-							qc::BotSay (self, qstr::n100_lag_nl);
+							qc::BotSay (self, QS (": 100% lag\n"));
 							qc::bot_start_topic (self, 11.0f);
 							break;
 					}
@@ -410,22 +333,22 @@ void bot_chat (Ent self)
 				switch (qcpp_case (r))
 				{
 					case 1:
-						qc::BotSay (self, qstr::gg_nl);
+						qc::BotSay (self, QS (": gg\n"));
 						break;
 					case 2:
-						qc::BotSay (self, qstr::gg_all_nl);
+						qc::BotSay (self, QS (": gg all\n"));
 						break;
 					case 3:
-						qc::BotSay (self, qstr::that_was_fun_nl);
+						qc::BotSay (self, QS (": that was fun\n"));
 						break;
 					case 4:
-						qc::BotSay (self, qstr::good_game_nl);
+						qc::BotSay (self, QS (": good game\n"));
 						break;
 					case 5:
-						qc::BotSay (self, qstr::pah_nl);
+						qc::BotSay (self, QS (": pah\n"));
 						break;
 					default:
-						qc::BotSay (self, qstr::hrm_nl);
+						qc::BotSay (self, QS (": hrm\n"));
 						break;
 				}
 				qc::bot_start_topic (self, 0.0f);
@@ -436,33 +359,33 @@ void bot_chat (Ent self)
 					switch (qcpp_case (r))
 					{
 						case 1:
-							qc::BotSay (self, qstr::heya_nl);
+							qc::BotSay (self, QS (": heya\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 2:
-							qc::BotSay (self, qstr::welcome_nl);
+							qc::BotSay (self, QS (": welcome\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 3:
 							qc::BotSayInit (self);
-							qc::BotSay2 (qstr::hi);
+							qc::BotSay2 (QS (": hi "));
 							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
-							qc::BotSay2 (qstr::nl);
+							qc::BotSay2 (QS ("\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 4:
 							qc::BotSayInit (self);
-							qc::BotSay2 (qstr::hey);
+							qc::BotSay2 (QS (": hey "));
 							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
-							qc::BotSay2 (qstr::nl);
+							qc::BotSay2 (QS ("\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 5:
-							qc::BotSay (self, qstr::howdy_nl);
+							qc::BotSay (self, QS (": howdy\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						default:
-							qc::BotSay (self, qstr::lo_nl);
+							qc::BotSay (self, QS (": lo\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 					}
@@ -474,28 +397,28 @@ void bot_chat (Ent self)
 					switch (qcpp_case (r))
 					{
 						case 1:
-							qc::BotSay (self, qstr::hah_nl);
+							qc::BotSay (self, QS (": hah\n"));
 							break;
 						case 2:
-							qc::BotSay (self, qstr::heheh_nl);
+							qc::BotSay (self, QS (": heheh\n"));
 							break;
 						case 3:
 							qc::BotSayInit (self);
-							qc::BotSay2 (qstr::good_work);
+							qc::BotSay2 (QS (": good work "));
 							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
-							qc::BotSay2 (qstr::nl);
+							qc::BotSay2 (QS ("\n"));
 							break;
 						case 4:
 							qc::BotSayInit (self);
-							qc::BotSay2 (qstr::nice1);
+							qc::BotSay2 (QS (": nice1 "));
 							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
-							qc::BotSay2 (qstr::nl);
+							qc::BotSay2 (QS ("\n"));
 							break;
 						case 5:
-							qc::BotSay (self, qstr::lol_nl);
+							qc::BotSay (self, QS (": lol\n"));
 							break;
 						default:
-							qc::BotSay (self, qstr::nl_2);
+							qc::BotSay (self, QS (": :)\n"));
 							break;
 					}
 					G->b_topic = 6.0f;
@@ -507,28 +430,28 @@ void bot_chat (Ent self)
 					switch (qcpp_case (r))
 					{
 						case 1:
-							qc::BotSay (self, qstr::have_a_nice_dip_nl);
+							qc::BotSay (self, QS (": have a nice dip?\n"));
 							break;
 						case 2:
-							qc::BotSay (self, qstr::bah_i_hate_levels_with_lava);
+							qc::BotSay (self, QS (": bah I hate levels with lava\n"));
 							break;
 						case 3:
 							qc::BotSayInit (self);
-							qc::BotSay2 (qstr::good_job);
+							qc::BotSay2 (QS (": good job "));
 							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
-							qc::BotSay2 (qstr::nl);
+							qc::BotSay2 (QS ("\n"));
 							break;
 						case 4:
 							qc::BotSayInit (self);
-							qc::BotSay2 (qstr::nice_backflip);
+							qc::BotSay2 (QS (": nice backflip "));
 							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
-							qc::BotSay2 (qstr::nl);
+							qc::BotSay2 (QS ("\n"));
 							break;
 						case 5:
-							qc::BotSay (self, qstr::watch_your_step_nl);
+							qc::BotSay (self, QS (": watch your step\n"));
 							break;
 						default:
-							qc::BotSay (self, qstr::hehe_nl);
+							qc::BotSay (self, QS (": hehe\n"));
 							break;
 					}
 					G->b_topic = 6.0f;
@@ -541,29 +464,29 @@ void bot_chat (Ent self)
 					{
 						case 1:
 							qc::BotSayInit (self);
-							qc::BotSay2 (qstr::yeah_right);
+							qc::BotSay2 (QS (": yeah right "));
 							qc::BotSay2 (Str (QI (E (G->b_originator)->netname.bits ())));
-							qc::BotSay2 (qstr::nl);
+							qc::BotSay2 (QS ("\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 2:
-							qc::BotSay (self, qstr::ping_nl);
+							qc::BotSay (self, QS (": ping\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 3:
-							qc::BotSay (self, qstr::shuddup_you_re_an_lpb_nl);
+							qc::BotSay (self, QS (": shuddup, you're an lpb\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 4:
-							qc::BotSay (self, qstr::lag_my_eye_nl);
+							qc::BotSay (self, QS (": lag my eye\n"));
 							qc::bot_start_topic (self, 0.0f);
 							break;
 						case 5:
-							qc::BotSay (self, qstr::yeah_nl);
+							qc::BotSay (self, QS (": yeah\n"));
 							qc::bot_start_topic (self, 11.0f);
 							break;
 						default:
-							qc::BotSay (self, qstr::totally_nl);
+							qc::BotSay (self, QS (": totally\n"));
 							qc::bot_start_topic (self, 11.0f);
 							break;
 					}
@@ -598,7 +521,7 @@ void bot_chat (Ent self)
 void KickABot ()
 {
 	QCPP_FN (KickABot);
-	int ty = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int ty = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && (ty != G->world.ofs ()))
 	{
 		if (!QI (E (ty)->ishuman))
@@ -608,7 +531,7 @@ void KickABot ()
 			ty = G->world.ofs ();
 			continue;
 		}
-		ty = bi::find (Ent (ty), fld::classname, qstr::player).ofs ();
+		ty = bi::find (Ent (ty), fld::classname, QS ("player")).ofs ();
 	}
 }
 
@@ -642,7 +565,7 @@ float fisible (Ent self, Ent targ)
 	}
 	pc1 = bi::pointcontents (org);
 	pc2 = bi::pointcontents (spot1);
-	if (QCPP_SEQ (E (targ)->classname, qstr::player))
+	if (QCPP_SEQ (E (targ)->classname, QS ("player")))
 	{
 		thruwater = 0.0f;
 	}

@@ -26,11 +26,6 @@ constexpr int ad_ai_stand = 10199;
 constexpr int ad_ai_walk = 10200;
 constexpr int ad_ai_run = 10201;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-} // namespace qstr
 namespace bi = game::bi;
 } // namespace
 
@@ -173,7 +168,7 @@ void ad_ai_run (float ad_dist)
 				qc::ad_check_passivestate_system (G->self);
 				return;
 			}
-			if (QI (QCPP_SNE (E (G->self)->target, qstr::empty)))
+			if (QI (QCPP_SNE (E (G->self)->target, QS (""))))
 			{
 				game::self ().set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E (G->self)->target));
 			}

@@ -31,17 +31,6 @@ constexpr int VR_RunEnemyRandom_Become = 2996;
 constexpr int VR_RunEnemyRandom_Check = 2997;
 constexpr int VR_Run_KindRefused = 2998;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm monster_spider {57080}; // "monster_spider"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm randomized_enemies_s_refused_on_this {57211}; // "Randomized enemies: %s refused on this map (its spawn fun..."
-constexpr game::StrImm vr_run_enemies_check_g_monsters {57210}; // "vr_run_enemies_check: %g monsters looked at, %g swapped (..."
-constexpr game::StrImm vr_run_enemies_check_none_of {57209}; // "vr_run_enemies_check: none of %g monsters swapped (mode %..."
-constexpr game::StrImm vr_run_enemies_check_s_at {57208}; // "vr_run_enemies_check: %s at %v swapped for %s (mode %g)\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -100,8 +89,8 @@ float VR_RunEnemyRandom_ADHere ()
 float VR_RunEnemyRandom_Crucified (Ent e)
 {
 	QCPP_FN (VR_RunEnemyRandom_Crucified);
-	return (QCPP_SEQ (E (e)->classname, qstr::monster_zombie) && (float)((int)E (e)->spawnflags & (int)1.0f)) ||
-	       ((QCPP_SEQ (E (e)->classname, qstr::monster_spider) && qc::AD_Rules ()) &&
+	return (QCPP_SEQ (E (e)->classname, QS ("monster_zombie")) && (float)((int)E (e)->spawnflags & (int)1.0f)) ||
+	       ((QCPP_SEQ (E (e)->classname, QS ("monster_spider")) && qc::AD_Rules ()) &&
 	        (float)((int)E (e)->spawnflags & (int)4.0f));
 }
 
@@ -255,7 +244,7 @@ float VR_RunEnemyRandom_Allowed (Ent e, float from, float to, float mode)
 	}
 	// if(VR_MONSTER_KINDS[to].cls == "monster_zombie" && (e.spawnflags & 1)) return FALSE; // (1: a zombie's crucifixion)
 s204546:
-	if (QCPP_SEQ ((I (OFS_RETURN) = I (g::VR_MONSTER_KINDS_ + game::arrayIndex (to * 7.0f, 903))), qstr::monster_zombie) &&
+	if (QCPP_SEQ ((I (OFS_RETURN) = I (g::VR_MONSTER_KINDS_ + game::arrayIndex (to * 7.0f, 903))), QS ("monster_zombie")) &&
 	    (float)((int)E (e)->spawnflags & (int)1.0f))
 	{
 		return 0.0f;
@@ -356,7 +345,7 @@ void VR_RunEnemyRandom_Swap (Ent self)
 				return;
 			}
 			float ambush = (float)((int)self->spawnflags & (int)1.0f) ||
-			               (QCPP_SEQ (self->classname, qstr::monster_zombie) && (float)((int)self->spawnflags & (int)2.0f));
+			               (QCPP_SEQ (self->classname, QS ("monster_zombie")) && (float)((int)self->spawnflags & (int)2.0f));
 			t0 = self->spawnflags;
 			t1 = self->spawnflags;
 			float ternary = qc::AD_Rules () != 0.0f ? 7.0f : 3.0f;
@@ -365,7 +354,7 @@ void VR_RunEnemyRandom_Swap (Ent self)
 			{
 				// flags = flags | (VR_MONSTER_KINDS[i].cls == "monster_zombie" ? 2 : 1);
 				flags = (float)((int)flags | (int)(QCPP_SEQ (I (g::VR_MONSTER_KINDS_ + game::arrayIndex (i * 7.0f, 903)),
-				                                             qstr::monster_zombie)
+				                                             QS ("monster_zombie"))
 				                                       ? 2.0f
 				                                       : 1.0f));
 			}
@@ -407,7 +396,7 @@ float VR_RunEnemyRandom_Check (float mode)
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
-		int t0 = QI (QCPP_SNE (E (e)->vr_run_mapclass, qstr::empty));
+		int t0 = QI (QCPP_SNE (E (e)->vr_run_mapclass, QS ("")));
 		if (t0)
 		{
 			t1 = !E (e)->vr_run_copy;
@@ -513,7 +502,7 @@ float VR_RunEnemyRandom_Check (float mode)
 				if (QF (t0) || t1)
 				{
 					ok = 0.0f;
-					bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_s_at,
+					bi::dprint (bi::sprintf (QS ("vr_run_enemies_check: %s at %v swapped for %s (mode %g)\n"),
 					                         E (e)->vr_run_mapclass.bits (),
 					                         E (e)->origin,
 					                         E (e)->vr_run_kind.bits (),
@@ -526,10 +515,17 @@ float VR_RunEnemyRandom_Check (float mode)
 	if ((mode > 0.0f) && (looked >= 8.0f) && (!swapped))
 	{
 		ok = 0.0f;
-		bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_none_of, looked, mode));
+		bi::dprint (bi::sprintf (QS ("vr_run_enemies_check: none of %g monsters swapped (mode %g)\n"), looked, mode));
 	}
 	// looked, swapped, adin, expin, VR_MONSTER_KINDS_N, hash));
-	bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_g_monsters, looked, swapped, adin, expin, 129.0f, hash));
+	bi::dprint (
+	    bi::sprintf (QS ("vr_run_enemies_check: %g monsters looked at, %g swapped (%g for AD's kinds, %g for the expansions'; %g kinds listed; outcome %g)\n"),
+	                 looked,
+	                 swapped,
+	                 adin,
+	                 expin,
+	                 129.0f,
+	                 hash));
 	return ok;
 }
 
@@ -545,7 +541,9 @@ void VR_Run_KindRefused ()
 	G->total_monsters = G->vr_run_er_tm;
 	// VR_MONSTER_KINDS[vr_run_er_lastrow].cls));
 	int t90 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex (G->vr_run_er_lastrow * 7.0f, 903));
-	bi::dprint (bi::sprintf (qstr::randomized_enemies_s_refused_on_this, QF (t90)));
+	bi::dprint (
+	    bi::sprintf (QS ("Randomized enemies: %s refused on this map (its spawn function removed it), its spot spawned again\n"),
+	                 QF (t90)));
 }
 } // namespace qc
 

@@ -43,14 +43,6 @@ constexpr int ad_monster_check_gib = 10089;
 constexpr int ad_monster_flrbody_gib = 10090;
 constexpr int ad_model_fade = 9780;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cannot_add_particle_trail_to_player {67575}; // "..... Cannot add particle trail to player!\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm item_gib {67576}; // "item_gib"
-constexpr game::StrImm zombie_z_gib_wav {55619}; // "zombie/z_gib.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -151,7 +143,7 @@ void ad_DPP_blood_trail (Ent ad_gibent)
 	QCPP_FN (ad_DPP_blood_trail);
 	if ((float)((int)E (ad_gibent)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
-		bi::dprint (qstr::cannot_add_particle_trail_to_player);
+		bi::dprint (QS ("\333\307\311\302\335 Cannot add particle trail to player!\n"));
 		return;
 	}
 	if (E (ad_gibent)->ad_gibtype == qk::ad_GIBTYPE_STONE)
@@ -229,7 +221,7 @@ glm::vec3 ad_DirectionForDamage (Ent self, float ad_gibforce)
 	{
 		if (ad_gftype == qk::ad_MON_GIBTARGET)
 		{
-			if (QI (QCPP_SNE (self->target, qstr::empty)))
+			if (QI (QCPP_SNE (self->target, QS (""))))
 			{
 				qc::ad_TargetMovedir (self, self, 0.0f);
 			}
@@ -349,7 +341,7 @@ void ad_TouchGib ()
 		}
 		game::self ().set (&qfields::ad_waitmin2, qk::ad_LARGE_TIMER);
 	}
-	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
 		game::self ().set (&qfields::volume, qk::ad_ATTN_GIB);
 		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
@@ -413,7 +405,7 @@ void ad_TouchGib ()
 				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT5_METALSOUND));
 			}
 		}
-		else if (QI (QCPP_SNE (E (G->self)->noise, qstr::empty)))
+		else if (QI (QCPP_SNE (E (G->self)->noise, QS (""))))
 		{
 			game::self ().set (&qfields::lip, qbi::random () * 5.0f);
 			if (E (G->self)->lip < 1.0f)
@@ -438,7 +430,7 @@ void ad_TouchGib ()
 			}
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->noise, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->noise, QS (""))))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->noise.bits ())), 1.0f, E (G->self)->volume);
 	}
@@ -453,7 +445,7 @@ void ad_ThrowGib (Ent self, float ad_gib_no, float ad_gib_qty)
 	{
 		G->ad_gibitem = Ent (bi::spawn ().ofs ());
 		G->ad_gibitem.set (&qfields::owner, self);
-		G->ad_gibitem.set (&qfields::classname, qstr::item_gib);
+		G->ad_gibitem.set (&qfields::classname, QS ("item_gib"));
 		G->ad_gibitem.set (&qfields::ad_classtype, qk::ad_CT_TEMPGIB);
 		G->ad_gibitem.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 		G->ad_gibitem.set (&qfields::skin, 0.0f);
@@ -778,7 +770,7 @@ void ad_monster_ThrowGib ()
 	qc::VR_AD_Gibbed (game::self ());
 	if (E (G->self)->ad_classgroup == qk::ad_CG_ZOMBIE)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::zombie_z_gib_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("zombie/z_gib.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	else if (E (G->self)->ad_gibtype == qk::ad_GIBTYPE_STONE)
 	{
@@ -809,19 +801,19 @@ void ad_monster_ThrowGib ()
 		QCALLD (E (G->self)->ad_th_gibdie);
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->self)->ad_gib1mdl, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->ad_gib1mdl, QS (""))))
 	{
 		qc::ad_ThrowGib (game::self (), 11.0f, 1.0f);
 	}
-	if (QI (QCPP_SNE (E (G->self)->ad_gib2mdl, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->ad_gib2mdl, QS (""))))
 	{
 		qc::ad_ThrowGib (game::self (), 12.0f, 1.0f);
 	}
-	if (QI (QCPP_SNE (E (G->self)->ad_gib3mdl, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->ad_gib3mdl, QS (""))))
 	{
 		qc::ad_ThrowGib (game::self (), 13.0f, 1.0f);
 	}
-	if (QI (QCPP_SNE (E (G->self)->ad_gib4mdl, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->ad_gib4mdl, QS (""))))
 	{
 		qc::ad_ThrowGib (game::self (), 14.0f, 1.0f);
 	}
@@ -949,7 +941,7 @@ void ad_monster_ThrowGib ()
 		qc::ad_ThrowGib (game::self (), 4.0f, 3.0f + qbi::rint (qbi::random () * 3.0f));
 		qc::ad_ThrowGib (game::self (), 5.0f, 1.0f + qbi::rint (qbi::random ()));
 	}
-	if (QI (QCPP_SNE (E (G->self)->ad_headmdl, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->ad_headmdl, QS (""))))
 	{
 		if (E (G->self)->max_health == qk::ad_MON_NOGIBVELOCITY)
 		{

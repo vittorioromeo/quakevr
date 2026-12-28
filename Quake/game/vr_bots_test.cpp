@@ -39,38 +39,6 @@ constexpr int VR_BT_Run = 20415;
 constexpr int VR_BotsTest_Frame = 20416;
 constexpr int VR_STT7_BotGoal = 20417;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_free_place_for_the_swinger {72144}; // "a free place for the swinger 36 units from the other bot ..."
-constexpr game::StrImm a_human_s_living_bots_s {72150}; // "a human (%s), living bots (%s, %s) and room for them (%.0..."
-constexpr game::StrImm a_nail_pistol_and_nails_the {72140}; // "a nail pistol and nails: the nail pistol (%s)"
-constexpr game::StrImm a_revolver_it_took_its_clip {72141}; // "a revolver it took (its clip loaded), %s: %g slugs in %.2..."
-constexpr game::StrImm a_skill_0_bot_its_guard {72149}; // "a skill 0 bot (its guard up 0.3 s after it sees the blow)..."
-constexpr game::StrImm dmtest {72053}; // "dmtest"
-constexpr game::StrImm dmtest_skill_1_s_blow_windup {72146}; // "dmtest: skill 1's blow, windup %s: lands %.3f s after its..."
-constexpr game::StrImm dmtest_table_skill_g_aim_error {72132}; // "dmtest: table: skill %g, aim error %s, reaction %s: first..."
-constexpr game::StrImm in_its_main_hand_no_shells {72142}; // "in its main hand, no shells of its own"
-constexpr game::StrImm in_its_off_hand_beside_its {72143}; // "in its off hand beside its shotgun"
-constexpr game::StrImm its_ai_fires_the_revolver_at {72138}; // "its AI fires the revolver at the human: %g slugs in %.2f ..."
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm n100 {61166}; // "100"
-constexpr game::StrImm no_shells_its_revolver_empty_its {72139}; // "no shells, its revolver empty: its melee weapon (%s)"
-constexpr game::StrImm only_a_revolver_and_shells_of {72137}; // "only a revolver and shells of its own: it draws the revol..."
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm skill_0_hits_the_strafing_human {72134}; // "skill 0 hits the strafing human less than dead on (%.0f%%..."
-constexpr game::StrImm skill_0_s_first_shot_after {72133}; // "skill 0's first shot after its reaction (%.2f s; dead on ..."
-constexpr game::StrImm skill_1_hits_him_less_than {72135}; // "skill 1 hits him less than dead on (%.0f%%, %.0f%%)"
-constexpr game::StrImm skill_1_s_blow_lands_3f {72147}; // "skill 1's blow lands %.3f s after its swing's start, held..."
-constexpr game::StrImm skill_3_sharper_than_skill_0 {72136}; // "skill 3 sharper than skill 0 (hits %.0f%% and %.0f%%, fir..."
-constexpr game::StrImm vr_bot_aim_error {51620}; // "vr_bot_aim_error"
-constexpr game::StrImm vr_bot_parry_chance {51627}; // "vr_bot_parry_chance"
-constexpr game::StrImm vr_bot_reaction {51628}; // "vr_bot_reaction"
-constexpr game::StrImm vr_bot_swing_windup {51629}; // "vr_bot_swing_windup"
-constexpr game::StrImm vr_bot_swing_windup_0_the {72148}; // "vr_bot_swing_windup 0: the old swing, its blow lands %.3f..."
-constexpr game::StrImm vr_dm_test {51903}; // "vr_dm_test"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -85,10 +53,10 @@ namespace qc
 void VR_BT_End ()
 {
 	QCPP_FN (VR_BT_End);
-	bi::cvar_set (qstr::vr_bot_aim_error, Str (QI (bi::ftos (G->vr_bt_aim).bits ())));
-	bi::cvar_set (qstr::vr_bot_reaction, Str (QI (bi::ftos (G->vr_bt_react).bits ())));
-	bi::cvar_set (qstr::vr_bot_swing_windup, Str (QI (bi::ftos (G->vr_bt_wind).bits ())));
-	bi::cvar_set (qstr::vr_bot_parry_chance, Str (QI (bi::ftos (G->vr_bt_pch).bits ())));
+	bi::cvar_set (QS ("vr_bot_aim_error"), Str (QI (bi::ftos (G->vr_bt_aim).bits ())));
+	bi::cvar_set (QS ("vr_bot_reaction"), Str (QI (bi::ftos (G->vr_bt_react).bits ())));
+	bi::cvar_set (QS ("vr_bot_swing_windup"), Str (QI (bi::ftos (G->vr_bt_wind).bits ())));
+	bi::cvar_set (QS ("vr_bot_parry_chance"), Str (QI (bi::ftos (G->vr_bt_pch).bits ())));
 	if (G->vr_dmt_bot)
 	{
 		G->vr_dmt_bot.set (&qfields::b_skill, G->vr_bt_skill);
@@ -99,7 +67,7 @@ void VR_BT_End ()
 		G->vr_dmt_human.set (&qfields::health, 100.0f);
 	}
 	qc::VR_Test_Verdict ();
-	bi::cvar_set (qstr::vr_dm_test, qstr::n0);
+	bi::cvar_set (QS ("vr_dm_test"), QS ("0"));
 	G->vr_bt_on = 0.0f;
 	G->vr_bt_s = -1.0f;
 }
@@ -150,7 +118,7 @@ float VR_BT_Find (float two)
 	G->vr_dmt_human = G->world;
 	G->vr_dmt_bot2 = G->world;
 	G->vr_dmt_bot = G->world;
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
 		if (E (p)->ishuman && (E (p)->health > 0.0f) && QCPP_ENOT (G->vr_dmt_human))
@@ -168,7 +136,7 @@ float VR_BT_Find (float two)
 				G->vr_dmt_bot2 = Ent (p);
 			}
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 	if (((two && G->vr_dmt_human.bits ()) && G->vr_dmt_bot.bits ()) && QCPP_ENOT (G->vr_dmt_bot2) && (G->vr_bt_n == 36.0f))
 	{
@@ -227,8 +195,8 @@ void VR_BT_Skill ()
 	{
 		float tuned = G->vr_bt_case < 4.0f;
 		Ent (b).set (&qfields::b_skill, tuned != 0.0f ? G->vr_bt_case : G->vr_bt_case - 4.0f);
-		bi::cvar_set (qstr::vr_bot_aim_error, Str (tuned != 0.0f ? qstr::n1.id () : qstr::n0.id ()));
-		bi::cvar_set (qstr::vr_bot_reaction, Str (tuned != 0.0f ? qstr::n1.id () : qstr::n0.id ()));
+		bi::cvar_set (QS ("vr_bot_aim_error"), Str (tuned != 0.0f ? QS ("1").id () : QS ("0").id ()));
+		bi::cvar_set (QS ("vr_bot_reaction"), Str (tuned != 0.0f ? QS ("1").id () : QS ("0").id ()));
 		qc::VR_BT_Arm (Ent (b), WID_SHOTGUN, qk::AID_SHELLS, 100.0f);
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
@@ -270,7 +238,7 @@ void VR_BT_Skill ()
 	float t0 = bi::ftos (qbi::cvar_hget (G->cvarh_vr_bot_aim_error)).bits ();
 	bi::ftos (qbi::cvar_hget (G->cvarh_vr_bot_reaction));
 	qc::VR_Test_Print (Str (QI (
-	    bi::sprintf (qstr::dmtest_table_skill_g_aim_error,
+	    bi::sprintf (QS ("dmtest: table: skill %g, aim error %s, reaction %s: first shot %.2f s, %g shots, %g hits (%.0f%%)\n"),
 	                 E (b)->b_skill,
 	                 t0,
 	                 F (OFS_RETURN),
@@ -286,16 +254,22 @@ void VR_BT_Skill ()
 		return;
 	}
 	t0 = (G->vr_bt_fs[0] >= 0.75f) && (G->vr_bt_fs[0] > G->vr_bt_fs[4]);
-	bi::sprintf (qstr::skill_0_s_first_shot_after, G->vr_bt_fs[0], G->vr_bt_fs[4]);
+	bi::sprintf (QS ("skill 0's first shot after its reaction (%.2f s; dead on and at once: %.2f s)"),
+	             G->vr_bt_fs[0],
+	             G->vr_bt_fs[4]);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	t0 = G->vr_bt_rate[0] < G->vr_bt_rate[4];
-	bi::sprintf (qstr::skill_0_hits_the_strafing_human, G->vr_bt_rate[0] * 100.0f, G->vr_bt_rate[4] * 100.0f);
+	bi::sprintf (QS ("skill 0 hits the strafing human less than dead on (%.0f%%, %.0f%%)"),
+	             G->vr_bt_rate[0] * 100.0f,
+	             G->vr_bt_rate[4] * 100.0f);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	t0 = G->vr_bt_rate[1] < G->vr_bt_rate[5];
-	bi::sprintf (qstr::skill_1_hits_him_less_than, G->vr_bt_rate[1] * 100.0f, G->vr_bt_rate[5] * 100.0f);
+	bi::sprintf (QS ("skill 1 hits him less than dead on (%.0f%%, %.0f%%)"),
+	             G->vr_bt_rate[1] * 100.0f,
+	             G->vr_bt_rate[5] * 100.0f);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	t0 = (G->vr_bt_rate[0] <= G->vr_bt_rate[3]) && (G->vr_bt_fs[3] < G->vr_bt_fs[0]);
-	bi::sprintf (qstr::skill_3_sharper_than_skill_0,
+	bi::sprintf (QS ("skill 3 sharper than skill 0 (hits %.0f%% and %.0f%%, first shots %.2f s and %.2f s)"),
 	             G->vr_bt_rate[3] * 100.0f,
 	             G->vr_bt_rate[0] * 100.0f,
 	             G->vr_bt_fs[3],
@@ -337,7 +311,7 @@ void VR_BT_Weapons ()
 		t0 = pick == WID_REVOLVER && E (b)->weapon == WID_REVOLVER;
 		float t1 = qc::WeaponIdToWeaponName (pick).bits ();
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (E (b)->weapon).id ();
-		bi::sprintf (qstr::only_a_revolver_and_shells_of, t1, F (OFS_RETURN));
+		bi::sprintf (QS ("only a revolver and shells of its own: it draws the revolver (%s, in hand %s)"), t1, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
@@ -369,7 +343,11 @@ void VR_BT_Weapons ()
 		}
 		t0 = G->time - G->vr_bt_t0;
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (E (b)->weapon).id ();
-		bi::sprintf (qstr::its_ai_fires_the_revolver_at, slugs, t0, G->vr_bt_first, F (OFS_RETURN));
+		bi::sprintf (QS ("its AI fires the revolver at the human: %g slugs in %.2f s (the first at %.2f s; in hand %s)"),
+		             slugs,
+		             t0,
+		             G->vr_bt_first,
+		             F (OFS_RETURN));
 		qc::VR_Test_Check (fired, Str (QI (F (OFS_RETURN))));
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_SHELLS, 0.0f);
 		qc::VRSetEntWeaponClip (Ent (b), qk::cVR_MainHand, 0.0f);
@@ -381,11 +359,11 @@ void VR_BT_Weapons ()
 		G->self = Ent (os);
 		t0 = qc::VR_AG_Class (melee) == VR_AG_CLASS_MELEE;
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (melee).id ();
-		bi::sprintf (qstr::no_shells_its_revolver_empty_its, F (OFS_RETURN));
+		bi::sprintf (QS ("no shells, its revolver empty: its melee weapon (%s)"), F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		t0 = np == WID_NAILPISTOL;
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (np).id ();
-		bi::sprintf (qstr::a_nail_pistol_and_nails_the, F (OFS_RETURN));
+		bi::sprintf (QS ("a nail pistol and nails: the nail pistol (%s)"), F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		qc::VR_WeaponUtil_EntDelWeapon (Ent (b), WID_NAILPISTOL);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_NAILS, 0.0f);
@@ -448,12 +426,18 @@ void VR_BT_Weapons ()
 		{
 			return;
 		}
-		int ternary_77511 = G->vr_bt_case == 0.0f ? qstr::in_its_main_hand_no_shells.id ()
-		                                          : qstr::in_its_off_hand_beside_its.id ();
+		int ternary_77511 = G->vr_bt_case == 0.0f ? QS ("in its main hand, no shells of its own").id ()
+		                                          : QS ("in its off hand beside its shotgun").id ();
 		float t2 = G->time - G->vr_bt_t0;
 		float t11 = qc::WeaponIdToWeaponName ((E (b)->weapon * (rh != 0.0f)) + (E (b)->weapon2 * (rh == 0.0f))).bits ();
 		F (OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (b), qk::AID_SHELLS);
-		bi::sprintf (qstr::a_revolver_it_took_its_clip, ternary_77511, G->vr_rv_bot_slugs, t2, G->vr_bt_first, t11, F (OFS_RETURN));
+		bi::sprintf (QS ("a revolver it took (its clip loaded), %s: %g slugs in %.2f s (the first at %.2f s; in that hand %s, shells %g)"),
+		             ternary_77511,
+		             G->vr_rv_bot_slugs,
+		             t2,
+		             G->vr_bt_first,
+		             t11,
+		             F (OFS_RETURN));
 		qc::VR_Test_Check (ok, Str (QI (F (OFS_RETURN))));
 		// VRGiveEntWeapon(b, cVR_OffHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon (Ent (b), qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
@@ -477,17 +461,17 @@ void VR_BT_Windup ()
 	// held apart, then the swing (case 0, 1: the blow lands, windup default / none; 2: parried)
 	if (G->vr_bt_s == 1.0f)
 	{
-		bi::cvar_set (qstr::vr_bot_swing_windup,
-		              Str (G->vr_bt_case == 1.0f ? qstr::n0.id () : bi::ftos (G->vr_bt_wind).id ()));
-		bi::cvar_set (qstr::vr_bot_parry_chance, Str (G->vr_bt_case == 2.0f ? qstr::n100.id () : qstr::n0.id ()));
+		bi::cvar_set (QS ("vr_bot_swing_windup"),
+		              Str (G->vr_bt_case == 1.0f ? QS ("0").id () : bi::ftos (G->vr_bt_wind).id ()));
+		bi::cvar_set (QS ("vr_bot_parry_chance"), Str (G->vr_bt_case == 2.0f ? QS ("100").id () : QS ("0").id ()));
 		// (its blade's way the same each case: test 13 measures the aim's error)
-		bi::cvar_set (qstr::vr_bot_aim_error, qstr::n0);
+		bi::cvar_set (QS ("vr_bot_aim_error"), QS ("0"));
 		Ent (a).set (&qfields::b_skill, 1.0f);
 		Ent (d).set (&qfields::b_skill, 0.0f);
 		float t1 = G->vr_bt_case == 0.0f;
 		if (((G->vr_bt_n == 1.0f) && t1) && !qc::VR_DMT_PairFree ())
 		{
-			qc::VR_Test_Check (0.0f, qstr::a_free_place_for_the_swinger);
+			qc::VR_Test_Check (0.0f, QS ("a free place for the swinger 36 units from the other bot (8 ways tried)"));
 		}
 		qc::VR_DMT_HoldPair ();
 		if (G->vr_bt_n < qk::VR_DMT_HOLD)
@@ -526,7 +510,11 @@ void VR_BT_Windup ()
 		game::ref (G->vr_bt_land, G->vr_bt_case) = G->vr_bt_first;
 		bi::ftos (qbi::cvar_hget (G->cvarh_vr_bot_swing_windup));
 		qc::VR_Test_Print (Str (QI (
-		    bi::sprintf (qstr::dmtest_skill_1_s_blow_windup, F (OFS_RETURN), G->vr_bt_first, E (a)->vr_botwindup).bits ())));
+		    bi::sprintf (QS ("dmtest: skill 1's blow, windup %s: lands %.3f s after its start (held raised %.3f s more)\n"),
+		                 F (OFS_RETURN),
+		                 G->vr_bt_first,
+		                 E (a)->vr_botwindup)
+		        .bits ())));
 		G->vr_bt_case = G->vr_bt_case + 1.0f;
 		G->vr_bt_s = 1.0f;
 		G->vr_bt_n = 0.0f;
@@ -534,16 +522,21 @@ void VR_BT_Windup ()
 		{
 			float want = G->vr_bt_wind * 0.75f;
 			t0 = G->vr_bt_land[0] >= (0.319999993f + want);
-			bi::sprintf (qstr::skill_1_s_blow_lands_3f, G->vr_bt_land[0], want);
+			bi::sprintf (QS ("skill 1's blow lands %.3f s after its swing's start, held raised %.3f s past a player's strike at 0.32 s"),
+			             G->vr_bt_land[0],
+			             want);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			t0 = (G->vr_bt_land[1] >= 0.319999993f) && (G->vr_bt_land[1] < 0.550000012f);
-			bi::sprintf (qstr::vr_bot_swing_windup_0_the, G->vr_bt_land[1]);
+			bi::sprintf (QS ("vr_bot_swing_windup 0: the old swing, its blow lands %.3f s after its start (from 0.32 s, in its strike)"),
+			             G->vr_bt_land[1]);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
 		return;
 	}
 	t0 = parried && (G->vr_bt_first < 0.0f);
-	bi::sprintf (qstr::a_skill_0_bot_its_guard, parried, float (G->vr_bt_first >= 0.0f));
+	bi::sprintf (QS ("a skill 0 bot (its guard up 0.3 s after it sees the blow) parries skill 1's telegraphed swing (parried %g, landed %g)"),
+	             parried,
+	             float (G->vr_bt_first >= 0.0f));
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	qc::VR_BT_End ();
 }
@@ -555,7 +548,7 @@ void VR_BT_Run (float ask)
 	if (G->vr_bt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags (qstr::dmtest, 5.0f);
+		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 		G->vr_bt_on = ask;
 		G->vr_bt_aim = qbi::cvar_hget (G->cvarh_vr_bot_aim_error);
 		G->vr_bt_react = qbi::cvar_hget (G->cvarh_vr_bot_reaction);
@@ -582,7 +575,7 @@ void VR_BT_Run (float ask)
 		ok = ok && (((ask == 15.0f || qc::VR_BT_Place (350.0f, 128.0f)) || qc::VR_BT_Place (300.0f, 96.0f)) ||
 		            qc::VR_BT_Place (250.0f, 64.0f) || qc::VR_BT_Place (200.0f, 48.0f));
 		F (OFS_RETURN) = qbi::vlen (G->vr_bt_spot - G->vr_bt_base);
-		bi::sprintf (qstr::a_human_s_living_bots_s,
+		bi::sprintf (QS ("a human (%s), living bots (%s, %s) and room for them (%.0f units, strafing %.0f)"),
 		             E (G->vr_dmt_human)->netname.bits (),
 		             E (G->vr_dmt_bot)->netname.bits (),
 		             E (G->vr_dmt_bot2)->netname.bits (),
@@ -625,7 +618,7 @@ static void botDodge ()
 	constexpr float obstructed = 1.0f;
 	if (!qc::VR_BT_Find (0.0f))
 		return; // (asked again next frame)
-	qc::VR_Test_BeginFlags (qstr::dmtest, 5.0f);
+	qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 	const Ent bot = G->vr_dmt_bot;
 	const SelfScope selfScope (bot);
 	float steps = 0.0f, off = 0.0f;
@@ -645,7 +638,7 @@ static void botDodge ()
 	qc::VR_Test_Check (steps > 0.0f, Str::engine ("a held up bot tries a step"));
 	qc::VR_Test_Check (off < 0.1f, Str::engine ("its box is where it stands"));
 	qc::VR_Test_Verdict ();
-	bi::cvar_set (qstr::vr_dm_test, qstr::n0);
+	bi::cvar_set (QS ("vr_dm_test"), QS ("0"));
 }
 
 void VR_BotsTest_Frame ()

@@ -26,13 +26,6 @@ constexpr int VR_FoeGrab_Strength = 2240;
 constexpr int VR_FoeGrab_Taken = 2241;
 constexpr int VR_FoeGrab_Released = 2242;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
-constexpr game::StrImm monster_super_wrath {53774}; // "monster_super_wrath"
-constexpr game::StrImm touched_held {56401}; // "touched (held)"
-} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
@@ -46,7 +39,7 @@ float VR_FoeGrab_Size (Ent m)
 {
 	QCPP_FN (VR_FoeGrab_Size);
 	int c = E (m)->classname.id ();
-	if (QCPP_SEQ (c, qstr::monster_shalrath) || QCPP_SEQ (c, qstr::monster_super_wrath))
+	if (QCPP_SEQ (c, QS ("monster_shalrath")) || QCPP_SEQ (c, QS ("monster_super_wrath")))
 	{
 		// (a vore stands as tall as an ogre, and roots itself)
 		return 2.0f;
@@ -103,7 +96,7 @@ void noticeHolder (Ent m, Ent player)
 	    qc::VR_IsDummy (m) || (!m->th_run.bits () && !qc::VR_Stealth_AD (m)))
 		return;
 	if (qc::VR_Stealth_Applies (m))
-		qc::VR_Stealth_Log (m, qstr::touched_held);
+		qc::VR_Stealth_Log (m, QS ("touched (held)"));
 	if (qvr::vr_foegrab_debug.value)
 		Con_Printf ("foegrab: waking %d on contact with player %d\n", NUM_FOR_EDICT (m.ed ()), NUM_FOR_EDICT (player.ed ()));
 	// Use the usual alert for a visible player. Direct contact still gives away a

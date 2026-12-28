@@ -34,20 +34,6 @@ constexpr int ad_trigger_mapvar_multiple_fire = 10344;
 constexpr int ad_trigger_mapvar_multiple = 10345;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm bank {67772}; // "Bank "
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm missing_targetname_nl {67774}; // "........ Missing targetname!\n"
-constexpr game::StrImm nl {67122}; // "--------------------------------------\n"
-constexpr game::StrImm nl_2 {53510}; // "\n"
-constexpr game::StrImm nl_current_system_values_nl {67771}; // "\n........ Current System Values\n"
-constexpr game::StrImm only_works_in_developer_mode_nl {67769}; // "......... Only works in developer mode!\n"
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm space_dash_space {67773}; // " - "
-constexpr game::StrImm system_has_not_been_setup_yet {67770}; // "........ System has not been setup yet!\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -180,21 +166,22 @@ void ad_display_mapvar (Ent self)
 	}
 	if (G->ad_developer == 0.0f)
 	{
-		qc::sprint (self, qstr::only_works_in_developer_mode_nl);
+		qc::sprint (self, QS ("\333\311\315\320\325\314\323\305\335 Only works in developer mode!\n"));
 		return;
 	}
 	if (!QI (G->ad_mapvar_cvar))
 	{
-		qc::sprint (self, qstr::system_has_not_been_setup_yet);
+		qc::sprint (self, QS ("\333\315\301\320\326\301\322\335 System has not been setup yet!\n"));
 		return;
 	}
 	self.set (&qfields::impulse, 0.0f);
 	float ad_loopcell = 0.0f;
 	float ad_loopbank = 0.0f;
-	game::dprint (qstr::nl_current_system_values_nl, qstr::nl);
+	game::dprint (QS ("\n\333\315\301\320\326\301\322\335 Current System Values\n"),
+	              QS ("--------------------------------------\n"));
 	while (frame.turn () && (ad_loopbank < qk::ad_MAPV_BLCK))
 	{
-		game::dprint (qstr::bank, ad_loopbank, qstr::space_dash_space);
+		game::dprint (QS ("Bank "), ad_loopbank, QS (" - "));
 		ad_loopcell = 0.0f;
 		float ad_loopspace = 4.0f;
 		while (frame.turn () && (ad_loopcell < qk::ad_MAPV_BITS))
@@ -204,13 +191,13 @@ void ad_display_mapvar (Ent self)
 			ad_loopcell = ad_loopcell + 1.0f;
 			if (!(ad_loopcell == ad_loopspace))
 				continue;
-			bi::dprint (qstr::space);
+			bi::dprint (QS (" "));
 			ad_loopspace = ad_loopspace + 4.0f;
 		}
-		bi::dprint (qstr::nl_2);
+		bi::dprint (QS ("\n"));
 		ad_loopbank = ad_loopbank + 1.0f;
 	}
-	bi::dprint (qstr::nl);
+	bi::dprint (QS ("--------------------------------------\n"));
 }
 
 // ad/ad_client_mapvar.qc:225
@@ -243,16 +230,16 @@ void ad_trigger_mapvar_base_use ()
 	}
 	if (self->lefty == 0.0f)
 	{
-		if (QI (QCPP_SNE (self->target, qstr::empty)))
+		if (QI (QCPP_SNE (self->target, QS (""))))
 		{
 			qc::ad_trigger_strs (self->target, G->ad_activator);
 		}
 	}
-	else if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
+	else if (QI (QCPP_SNE (self->ad_target2, QS (""))))
 	{
 		qc::ad_trigger_strs (self->ad_target2, G->ad_activator);
 	}
-	if (QI (QCPP_SNE (self->noise, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise, QS (""))))
 	{
 		if (!self->ad_oldenemy)
 		{
@@ -282,9 +269,9 @@ void ad_trigger_mapvar_base_use ()
 void ad_trigger_mapvar_base (Ent self)
 {
 	QCPP_FN (ad_trigger_mapvar_base);
-	if (QCPP_SEQ (self->targetname, qstr::empty))
+	if (QCPP_SEQ (self->targetname, QS ("")))
 	{
-		bi::dprint (qstr::missing_targetname_nl);
+		bi::dprint (QS ("\333\315\301\320\326\301\322\335 Missing targetname!\n"));
 	}
 	self.set (&qfields::count, qbi::fabs (qbi::rint (self->count)));
 	// if (self.count >= (ad_MAPV_BLCK*ad_MAPV_BITS))
@@ -297,7 +284,7 @@ void ad_trigger_mapvar_base (Ent self)
 	{
 		self.set (&qfields::cnt, 0.0f);
 	}
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -353,7 +340,7 @@ void ad_trigger_mapvar_multiple_fire ()
 		self.set (&qfields::target, self->ad_idle_sound2);
 		self.set (&qfields::message, self->ad_idle_soundcom2);
 	}
-	if (QI (QCPP_SNE (self->noise, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise, QS (""))))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
@@ -407,10 +394,10 @@ void ad_trigger_mapvar_multiple ()
 	game::self ().set (&qfields::ad_idle_sound2, E (G->self)->ad_target2);
 	game::self ().set (&qfields::ad_idle_soundcom, E (G->self)->message);
 	game::self ().set (&qfields::ad_idle_soundcom2, E (G->self)->ad_message2);
-	game::self ().set (&qfields::target, qstr::empty);
-	game::self ().set (&qfields::ad_target2, qstr::empty);
-	game::self ().set (&qfields::message, qstr::empty);
-	game::self ().set (&qfields::ad_message2, qstr::empty);
+	game::self ().set (&qfields::target, QS (""));
+	game::self ().set (&qfields::ad_target2, QS (""));
+	game::self ().set (&qfields::message, QS (""));
+	game::self ().set (&qfields::ad_message2, QS (""));
 	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_mapvar_multiple_fire));
 	qc::ad_trigger_bmodel_setup ();
 }

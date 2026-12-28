@@ -100,17 +100,6 @@ constexpr int SUB_NullPain = 880;
 constexpr int monster_use = 2451;
 constexpr int tarbaby_start = 8399;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm blob_death1_wav {62050}; // "blob/death1.wav"
-constexpr game::StrImm blob_hit1_wav {62045}; // "blob/hit1.wav"
-constexpr game::StrImm blob_land1_wav {62046}; // "blob/land1.wav"
-constexpr game::StrImm blob_mytosis_wav {62051}; // "blob/mytosis.wav"
-constexpr game::StrImm blob_sight1_wav {53641}; // "blob/sight1.wav"
-constexpr game::StrImm progs_tarbaby_mdl {56450}; // "progs/tarbaby.mdl"
-constexpr game::StrImm sound_blob_mytosis_wav {62052}; // "sound/blob/mytosis.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -142,12 +131,12 @@ void Tar_JumpTouch ()
 				// a parry owns the recovery think, its death its dying (VR_Leap_BlowEnded)
 				return;
 			}
-			qc::sound (G->self, qk::CHAN_WEAPON, qstr::blob_hit1_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS ("blob/hit1.wav"), 1.0f, qk::ATTN_NORM);
 		}
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::blob_land1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("blob/land1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	if (!QI (bi::checkbottom (G->self)))
 	{
@@ -221,7 +210,7 @@ static void tbaby_die2_act (Ent)
 	QCPP_VM ();
 	// void()    tbaby_die2    =[    $exp,        tbaby_run1    ]
 	qc::T_RadiusDamage (G->self, G->self, 120.0f, G->world);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("blob/death1.wav"), 1.0f, qk::ATTN_NORM);
 	glm::vec3 v0 = E (G->self)->origin;
 	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
@@ -297,13 +286,13 @@ void tbaby_mitosis (Ent self, Ent, float)
 		}
 		Ent (newSpawn).set (&qfields::owner, self);
 		self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
-		bi::setmodel (Ent (newSpawn), qstr::progs_tarbaby_mdl);
+		bi::setmodel (Ent (newSpawn), QS ("progs/tarbaby.mdl"));
 		Ent (newSpawn).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		Ent (newSpawn).set (&qfields::skin, self->skin);
 		bi::setorigin (Ent (newSpawn), self->origin);
 		Ent (newSpawn).set (&qfields::think, game::Fn (fnum::tbaby_checknew));
 		Ent (newSpawn).set (&qfields::nextthink, G->time + 0.5f);
-		int t90 = qc::VR_SoundOr (qstr::blob_mytosis_wav, qstr::blob_sight1_wav, qstr::sound_blob_mytosis_wav).id ();
+		int t90 = qc::VR_SoundOr (QS ("blob/mytosis.wav"), QS ("blob/sight1.wav"), QS ("sound/blob/mytosis.wav")).id ();
 		qc::sound (Ent (newSpawn), qk::CHAN_VOICE, Str (t90), 1.0f, qk::ATTN_NORM);
 	}
 }
@@ -327,14 +316,14 @@ void monster_tarbaby (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model2 (qstr::progs_tarbaby_mdl);
-	bi::precache_sound2 (qstr::blob_death1_wav);
-	bi::precache_sound2 (qstr::blob_hit1_wav);
-	bi::precache_sound2 (qstr::blob_land1_wav);
-	bi::precache_sound2 (qstr::blob_sight1_wav);
+	bi::precache_model2 (QS ("progs/tarbaby.mdl"));
+	bi::precache_sound2 (QS ("blob/death1.wav"));
+	bi::precache_sound2 (QS ("blob/hit1.wav"));
+	bi::precache_sound2 (QS ("blob/land1.wav"));
+	bi::precache_sound2 (QS ("blob/sight1.wav"));
 	// (Rogue's, else the spawn's own)
-	bi::precache_sound2 (
-	    Str (QI (qc::VR_SoundOr (qstr::blob_mytosis_wav, qstr::blob_sight1_wav, qstr::sound_blob_mytosis_wav).bits ())));
+	bi::precache_sound2 (Str (
+	    QI (qc::VR_SoundOr (QS ("blob/mytosis.wav"), QS ("blob/sight1.wav"), QS ("sound/blob/mytosis.wav")).bits ())));
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && !self->cnt)
 	{
 		self.set (&qfields::cnt, -1.0f);
@@ -413,7 +402,7 @@ void monster_tarbaby (Ent self)
 	}
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (self, qstr::progs_tarbaby_mdl);
+	bi::setmodel (self, QS ("progs/tarbaby.mdl"));
 	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 24.0f));
 	qc::walkmonster_start (self);
 }

@@ -40,15 +40,6 @@ constexpr int ad_info_multispawn = 10454;
 constexpr int ad_func_hordespawn = 10455;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm angletarget_is_missing_nl {67917}; // "........... angletarget is missing!\n"
-constexpr game::StrImm dest_value_cannot_be_negative_nl {67922}; // "........... Dest value cannot be negative\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm message_cmd_missing_nl {67923}; // ".......... Message cmd missing!\n"
-constexpr game::StrImm targetname_is_missing_nl {67921}; // "........... targetname is missing!\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -121,7 +112,7 @@ void ad_info_player_coop (Ent self)
 	{
 		self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	}
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -140,7 +131,7 @@ void ad_info_player_deathmatch (Ent self)
 	{
 		self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	}
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -176,7 +167,7 @@ void ad_info_teleport_angle (Ent self)
 		qc::ad_spawn_arrow (self->dest1, self->mangle, qk::ad_SPNMARK_YELLOW);
 		return;
 	}
-	bi::dprint (qstr::angletarget_is_missing_nl);
+	bi::dprint (QS ("\333\311\316\306\317\337\324\305\314\305\335 angletarget is missing!\n"));
 	if (self->ad_bsporigin != 0.0f)
 	{
 		qc::ad_spawn_marker (self->oldorigin, qk::ad_SPNMARK_YELLOW);
@@ -185,7 +176,7 @@ void ad_info_teleport_angle (Ent self)
 	{
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 	}
-	self.set (&qfields::ad_angletarget, qstr::empty);
+	self.set (&qfields::ad_angletarget, QS (""));
 }
 
 // ad/ad_client_info.qc:160
@@ -219,19 +210,19 @@ void ad_info_teleport_destination (Ent self)
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 27.0f));
 	self.set (&qfields::origin, self->origin + self->view_ofs);
 	qc::ad_info_teleport_convert_updown (self);
-	if (QCPP_SEQ (self->targetname, qstr::empty))
+	if (QCPP_SEQ (self->targetname, QS ("")))
 	{
-		bi::dprint (qstr::targetname_is_missing_nl);
+		bi::dprint (QS ("\333\311\316\306\317\337\324\305\314\305\335 targetname is missing!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		qc::ad_entity_hide (self);
 	}
 	else if (self->ad_teledest < 0.0f)
 	{
-		bi::dprint (qstr::dest_value_cannot_be_negative_nl);
+		bi::dprint (QS ("\333\311\316\306\317\337\324\305\314\305\335 Dest value cannot be negative\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		self.set (&qfields::ad_teledest, 0.0f);
 	}
-	if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_angletarget, QS (""))))
 	{
 		self.set (&qfields::nextthink, (G->time + 0.100000001f) + qbi::random ());
 		self.set (&qfields::think, game::Fn (fnum::ad_info_teleport_angle));
@@ -267,21 +258,21 @@ void ad_info_teleportinstant_dest (Ent self)
 	self.set (&qfields::ad_bbmaxs, self->maxs);
 	self.set (&qfields::ad_bsporigin, 1.0f);
 	self.set (&qfields::oldorigin, qc::ad_bmodel_origin (self));
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-	if (QCPP_SEQ (self->targetname, qstr::empty))
+	if (QCPP_SEQ (self->targetname, QS ("")))
 	{
-		bi::dprint (qstr::targetname_is_missing_nl);
+		bi::dprint (QS ("\333\311\316\306\317\337\324\305\314\305\335 targetname is missing!\n"));
 		qc::ad_spawn_marker (self->oldorigin, qk::ad_SPNMARK_YELLOW);
 		qc::ad_entity_hide (self);
 	}
 	else if (self->ad_teledest < 0.0f)
 	{
-		bi::dprint (qstr::dest_value_cannot_be_negative_nl);
+		bi::dprint (QS ("\333\311\316\306\317\337\324\305\314\305\335 Dest value cannot be negative\n"));
 		qc::ad_spawn_marker (self->oldorigin, qk::ad_SPNMARK_YELLOW);
 		self.set (&qfields::ad_teledest, 0.0f);
 	}
-	if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_angletarget, QS (""))))
 	{
 		self.set (&qfields::nextthink, (G->time + 0.100000001f) + qbi::random ());
 		self.set (&qfields::think, game::Fn (fnum::ad_info_teleport_angle));
@@ -352,9 +343,9 @@ void ad_info_command_use (Ent self)
 void ad_info_command (Ent self)
 {
 	QCPP_FN (ad_info_command);
-	if (QCPP_SEQ (self->message, qstr::empty))
+	if (QCPP_SEQ (self->message, QS ("")))
 	{
-		bi::dprint (qstr::message_cmd_missing_nl);
+		bi::dprint (QS ("\333\311\316\306\317\337\303\315\304\335 Message cmd missing!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		qc::ad_entity_hide (self);
 		return;

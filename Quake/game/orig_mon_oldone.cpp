@@ -97,37 +97,6 @@ constexpr int finale_4 = 5823;
 constexpr int nopain = 5824;
 constexpr int monster_oldone = 5825;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a {55407}; // "a"
-constexpr game::StrImm abcdefghijklmlkjihgfedcb {62009}; // "abcdefghijklmlkjihgfedcb"
-constexpr game::StrImm b {55408}; // "b"
-constexpr game::StrImm boss2_death_wav {62008}; // "boss2/death.wav"
-constexpr game::StrImm boss2_idle_wav {62021}; // "boss2/idle.wav"
-constexpr game::StrImm boss2_pop2_wav {62010}; // "boss2/pop2.wav"
-constexpr game::StrImm boss2_sight_wav {53662}; // "boss2/sight.wav"
-constexpr game::StrImm c {55409}; // "c"
-constexpr game::StrImm congratulations_and_well_done_you_have {
-    62012}; // "Congratulations and well done! You have\nbeaten the hideo..."
-constexpr game::StrImm e {55411}; // "e"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm g {55413}; // "g"
-constexpr game::StrImm i {55415}; // "i"
-constexpr game::StrImm info_intermission {56502}; // "info_intermission"
-constexpr game::StrImm k {55417}; // "k"
-constexpr game::StrImm m {55419}; // "m"
-constexpr game::StrImm misc_r_tele1_wav {56854}; // "misc/r_tele1.wav"
-constexpr game::StrImm misc_teleporttrain {62003}; // "misc_teleporttrain"
-constexpr game::StrImm no_info_intermission {62002}; // "no info_intermission"
-constexpr game::StrImm no_teleporttrain {62004}; // "no teleporttrain"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_oldone_mdl {62020}; // "progs/oldone.mdl"
-constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -141,7 +110,7 @@ static void old_thrash15_act (Ent self)
 {
 	QCPP_VM ();
 	// void() old_thrash15       =[      $shake15, old_thrash16      ] {lightstyle(0, "m");
-	bi::lightstyle (0.0f, qstr::m);
+	bi::lightstyle (0.0f, QS ("m"));
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	if (self->cnt != 3.0f)
 	{
@@ -159,20 +128,20 @@ void finale_1 (Ent self)
 	// never allow exit
 	G->intermission_exittime = G->time + 10000000.0f;
 	G->intermission_running = 1.0f;
-	int pos = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
+	int pos = bi::find (G->world, fld::classname, QS ("info_intermission")).ofs ();
 	if (!pos)
 	{
-		bi::error (qstr::no_info_intermission);
+		bi::error (QS ("no info_intermission"));
 	}
-	int pl = bi::find (G->world, fld::classname, qstr::misc_teleporttrain).ofs ();
+	int pl = bi::find (G->world, fld::classname, QS ("misc_teleporttrain")).ofs ();
 	if (!pl)
 	{
-		bi::error (qstr::no_teleporttrain);
+		bi::error (QS ("no teleporttrain"));
 	}
 	bi::remove (Ent (pl));
 	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-	qc::WriteString (to::everyone (), qstr::empty);
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	qc::WriteString (to::everyone (), QS (""));
+	pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && (pl != G->world.ofs ()))
 	{
 		Ent (pl).set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -188,7 +157,7 @@ void finale_1 (Ent self)
 		Ent (pl).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		Ent (pl).set (&qfields::modelindex, 0.0f);
 		bi::setorigin (Ent (pl), E (pos)->origin);
-		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
+		pl = bi::find (Ent (pl), fld::classname, QS ("player")).ofs ();
 	}
 	int timer = bi::spawn ().ofs ();
 	Ent (timer).set (&qfields::nextthink, G->time + 1.0f);
@@ -204,7 +173,7 @@ void finale_2 (Ent self)
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
 	qc::WriteVec3 (to::everyoneLossy (), o);
-	qc::sound (G->shub, qk::CHAN_VOICE, qstr::misc_r_tele1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->shub, qk::CHAN_VOICE, QS ("misc/r_tele1.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	self.set (&qfields::think, game::Fn (fnum::finale_3));
 }
@@ -214,15 +183,15 @@ void finale_3 ()
 {
 	QCPP_FN (finale_3);
 	G->shub.set (&qfields::think, game::Fn (fnum::old_thrash1));
-	qc::sound (G->shub, qk::CHAN_VOICE, qstr::boss2_death_wav, 1.0f, qk::ATTN_NORM);
-	bi::lightstyle (0.0f, qstr::abcdefghijklmlkjihgfedcb);
+	qc::sound (G->shub, qk::CHAN_VOICE, QS ("boss2/death.wav"), 1.0f, qk::ATTN_NORM);
+	bi::lightstyle (0.0f, QS ("abcdefghijklmlkjihgfedcb"));
 }
 
 // orig_mon_oldone.qc:177
 void finale_4 (Ent self)
 {
 	QCPP_FN (finale_4);
-	qc::sound (self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("boss2/pop2.wav"), 1.0f, qk::ATTN_NORM);
 	glm::vec3 oldo = self->origin;
 	float z = 16.0f;
 	while (frame.turn () && (z <= 144.0f))
@@ -239,15 +208,15 @@ void finale_4 (Ent self)
 				float r = qbi::random ();
 				if (r < 0.300000012f)
 				{
-					qc::ThrowGib (self, qstr::progs_gib1_mdl, -999.0f);
+					qc::ThrowGib (self, QS ("progs/gib1.mdl"), -999.0f);
 				}
 				else if (r < 0.600000024f)
 				{
-					qc::ThrowGib (self, qstr::progs_gib2_mdl, -999.0f);
+					qc::ThrowGib (self, QS ("progs/gib2.mdl"), -999.0f);
 				}
 				else
 				{
-					qc::ThrowGib (self, qstr::progs_gib3_mdl, -999.0f);
+					qc::ThrowGib (self, QS ("progs/gib3.mdl"), -999.0f);
 				}
 				y = y + 32.0f;
 			}
@@ -257,9 +226,10 @@ void finale_4 (Ent self)
 	}
 	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 	// WriteString (MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have
-	qc::WriteString (to::everyone (), qstr::congratulations_and_well_done_you_have);
+	qc::WriteString (to::everyone (),
+	                 QS ("Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have proven that your\nskill and your cunning are greater than\nall the powers of Quake. You are the\nmaster now. Id Software salutes you."));
 	int n = bi::spawn ().ofs ();
-	bi::setmodel (Ent (n), qstr::progs_player_mdl);
+	bi::setmodel (Ent (n), QS ("progs/player.mdl"));
 	oldo = oldo - glm::vec3 (32.0f, 264.0f, 0.0f);
 	bi::setorigin (Ent (n), oldo);
 	Ent (n).set (&qfields::angles, glm::vec3 (0.0f, 290.0f, 0.0f));
@@ -268,7 +238,7 @@ void finale_4 (Ent self)
 	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	qc::WriteByte (to::everyone (), 3.0f);
 	qc::WriteByte (to::everyone (), 3.0f);
-	bi::lightstyle (0.0f, qstr::m);
+	bi::lightstyle (0.0f, QS ("m"));
 }
 
 // orig_mon_oldone.qc:238
@@ -293,14 +263,14 @@ void monster_oldone (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model2 (qstr::progs_oldone_mdl);
-	bi::precache_sound2 (qstr::boss2_death_wav);
-	bi::precache_sound2 (qstr::boss2_idle_wav);
-	bi::precache_sound2 (qstr::boss2_sight_wav);
-	bi::precache_sound2 (qstr::boss2_pop2_wav);
+	bi::precache_model2 (QS ("progs/oldone.mdl"));
+	bi::precache_sound2 (QS ("boss2/death.wav"));
+	bi::precache_sound2 (QS ("boss2/idle.wav"));
+	bi::precache_sound2 (QS ("boss2/sight.wav"));
+	bi::precache_sound2 (QS ("boss2/pop2.wav"));
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (self, qstr::progs_oldone_mdl);
+	bi::setmodel (self, QS ("progs/oldone.mdl"));
 	bi::setsize (self, glm::vec3 (-160.0f, -128.0f, -24.0f), glm::vec3 (160.0f, 128.0f, 256.0f));
 	// kill by telefrag
 	self.set (&qfields::health, 40000.0f);
@@ -365,25 +335,25 @@ static constexpr game::Frame frames_orig_mon_oldone[] = {
 	{fnum::old_idle46, 45, fnum::old_idle1}, // $old46
 
 	// orig_mon_oldone.qc:76
-	{fnum::old_thrash1, 46, fnum::old_thrash2, [] (Ent) { bi::lightstyle (0.0f, qstr::m); }}, // $shake1
-	{fnum::old_thrash2, 47, fnum::old_thrash3, [] (Ent) { bi::lightstyle (0.0f, qstr::k); }}, // $shake2
-	{fnum::old_thrash3, 48, fnum::old_thrash4, [] (Ent) { bi::lightstyle (0.0f, qstr::k); }}, // $shake3
-	{fnum::old_thrash4, 49, fnum::old_thrash5, [] (Ent) { bi::lightstyle (0.0f, qstr::i); }}, // $shake4
-	{fnum::old_thrash5, 50, fnum::old_thrash6, [] (Ent) { bi::lightstyle (0.0f, qstr::g); }}, // $shake5
-	{fnum::old_thrash6, 51, fnum::old_thrash7, [] (Ent) { bi::lightstyle (0.0f, qstr::e); }}, // $shake6
-	{fnum::old_thrash7, 52, fnum::old_thrash8, [] (Ent) { bi::lightstyle (0.0f, qstr::c); }}, // $shake7
-	{fnum::old_thrash8, 53, fnum::old_thrash9, [] (Ent) { bi::lightstyle (0.0f, qstr::a); }}, // $shake8
-	{fnum::old_thrash9, 54, fnum::old_thrash10, [] (Ent) { bi::lightstyle (0.0f, qstr::c); }}, // $shake9
-	{fnum::old_thrash10, 55, fnum::old_thrash11, [] (Ent) { bi::lightstyle (0.0f, qstr::e); }}, // $shake10
-	{fnum::old_thrash11, 56, fnum::old_thrash12, [] (Ent) { bi::lightstyle (0.0f, qstr::g); }}, // $shake11
-	{fnum::old_thrash12, 57, fnum::old_thrash13, [] (Ent) { bi::lightstyle (0.0f, qstr::i); }}, // $shake12
-	{fnum::old_thrash13, 58, fnum::old_thrash14, [] (Ent) { bi::lightstyle (0.0f, qstr::k); }}, // $shake13
-	{fnum::old_thrash14, 59, fnum::old_thrash15, [] (Ent) { bi::lightstyle (0.0f, qstr::m); }}, // $shake14
+	{fnum::old_thrash1, 46, fnum::old_thrash2, [] (Ent) { bi::lightstyle (0.0f, QS ("m")); }}, // $shake1
+	{fnum::old_thrash2, 47, fnum::old_thrash3, [] (Ent) { bi::lightstyle (0.0f, QS ("k")); }}, // $shake2
+	{fnum::old_thrash3, 48, fnum::old_thrash4, [] (Ent) { bi::lightstyle (0.0f, QS ("k")); }}, // $shake3
+	{fnum::old_thrash4, 49, fnum::old_thrash5, [] (Ent) { bi::lightstyle (0.0f, QS ("i")); }}, // $shake4
+	{fnum::old_thrash5, 50, fnum::old_thrash6, [] (Ent) { bi::lightstyle (0.0f, QS ("g")); }}, // $shake5
+	{fnum::old_thrash6, 51, fnum::old_thrash7, [] (Ent) { bi::lightstyle (0.0f, QS ("e")); }}, // $shake6
+	{fnum::old_thrash7, 52, fnum::old_thrash8, [] (Ent) { bi::lightstyle (0.0f, QS ("c")); }}, // $shake7
+	{fnum::old_thrash8, 53, fnum::old_thrash9, [] (Ent) { bi::lightstyle (0.0f, QS ("a")); }}, // $shake8
+	{fnum::old_thrash9, 54, fnum::old_thrash10, [] (Ent) { bi::lightstyle (0.0f, QS ("c")); }}, // $shake9
+	{fnum::old_thrash10, 55, fnum::old_thrash11, [] (Ent) { bi::lightstyle (0.0f, QS ("e")); }}, // $shake10
+	{fnum::old_thrash11, 56, fnum::old_thrash12, [] (Ent) { bi::lightstyle (0.0f, QS ("g")); }}, // $shake11
+	{fnum::old_thrash12, 57, fnum::old_thrash13, [] (Ent) { bi::lightstyle (0.0f, QS ("i")); }}, // $shake12
+	{fnum::old_thrash13, 58, fnum::old_thrash14, [] (Ent) { bi::lightstyle (0.0f, QS ("k")); }}, // $shake13
+	{fnum::old_thrash14, 59, fnum::old_thrash15, [] (Ent) { bi::lightstyle (0.0f, QS ("m")); }}, // $shake14
 	{fnum::old_thrash15, 60, fnum::old_thrash16, old_thrash15_act}, // $shake15
-	{fnum::old_thrash16, 61, fnum::old_thrash17, [] (Ent) { bi::lightstyle (0.0f, qstr::g); }}, // $shake16
-	{fnum::old_thrash17, 62, fnum::old_thrash18, [] (Ent) { bi::lightstyle (0.0f, qstr::c); }}, // $shake17
-	{fnum::old_thrash18, 63, fnum::old_thrash19, [] (Ent) { bi::lightstyle (0.0f, qstr::b); }}, // $shake18
-	{fnum::old_thrash19, 64, fnum::old_thrash20, [] (Ent) { bi::lightstyle (0.0f, qstr::a); }}, // $shake19
+	{fnum::old_thrash16, 61, fnum::old_thrash17, [] (Ent) { bi::lightstyle (0.0f, QS ("g")); }}, // $shake16
+	{fnum::old_thrash17, 62, fnum::old_thrash18, [] (Ent) { bi::lightstyle (0.0f, QS ("c")); }}, // $shake17
+	{fnum::old_thrash18, 63, fnum::old_thrash19, [] (Ent) { bi::lightstyle (0.0f, QS ("b")); }}, // $shake18
+	{fnum::old_thrash19, 64, fnum::old_thrash20, [] (Ent) { bi::lightstyle (0.0f, QS ("a")); }}, // $shake19
 	{fnum::old_thrash20, 65, fnum::old_thrash20, [] (Ent self) { qc::finale_4 (self); }}, // $shake20
 };
 // clang-format on

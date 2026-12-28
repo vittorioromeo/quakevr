@@ -133,19 +133,6 @@ constexpr int cu_monster_fish_spawner = 24228;
 constexpr int cu_monster_fish = 24229;
 constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm died_from_fish_damage {76130}; // "died from fish damage"
-constexpr game::StrImm fish_bite_wav {61966}; // "fish/bite.wav"
-constexpr game::StrImm fish_death_wav {61967}; // "fish/death.wav"
-constexpr game::StrImm fish_idle_wav {61965}; // "fish/idle.wav"
-constexpr game::StrImm monster_fish {53523}; // "monster_fish"
-constexpr game::StrImm player_tornoff2_wav {55763}; // "player/tornoff2.wav"
-constexpr game::StrImm progs_fish_mdl {55471}; // "progs/fish.mdl"
-constexpr game::StrImm progs_zom_gib_mdl {55616}; // "progs/zom_gib.mdl"
-constexpr game::StrImm was_fed_to_the_rotfish {76131}; // "was fed to the Rotfish"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -168,7 +155,7 @@ static void cu_f_run1_act (Ent)
 	}
 	if (qbi::random () < cu_r)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("fish/idle.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	// calling this after ai_run is such a hack
 	qc::cu_fish_check_attack ();
@@ -189,7 +176,7 @@ void cu_fish_melee ()
 		qc::cu_ai_attack_finished (game::self (), 1.0f);
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_bite_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("fish/bite.wav"), 1.0f, qk::ATTN_NORM);
 	float cu_ldmg = 6.0f + (qbi::random () * 6.0f);
 	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
 }
@@ -254,7 +241,7 @@ static void cu_f_dash1_act (Ent self)
 	// void() cu_f_dash1 =[ $swim1, cu_f_dash2 ] {
 	if (qbi::random () < 0.100000001f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("fish/idle.wav"), 1.0f, qk::ATTN_NORM);
 	}
 }
 
@@ -296,7 +283,7 @@ void cu_fish_throwgib (Ent self)
 	cu_mvel.x = (qbi::random () * 256.0f) - 128.0f;
 	cu_mvel.y = (qbi::random () * 256.0f) - 128.0f;
 	cu_mvel.z = qbi::random () * 256.0f;
-	int cu_meat = qc::cu_ThrowGib (self, qstr::progs_zom_gib_mdl, cu_mvel).ofs ();
+	int cu_meat = qc::cu_ThrowGib (self, QS ("progs/zom_gib.mdl"), cu_mvel).ofs ();
 	Ent (cu_meat).set (&qfields::cu_lifetime_finished, G->time + 1.0f);
 }
 
@@ -313,7 +300,7 @@ void cu_fish_gib (Ent self)
 	bi::particle (cu_org + glm::vec3 (12.0f, 12.0f, -12.0f), glm::vec3 (24.0f, 24.0f, -24.0f), 73.0f, 24.0f);
 	bi::particle (cu_org + glm::vec3 (-12.0f, -12.0f, -12.0f), glm::vec3 (-24.0f, -24.0f, -24.0f), 73.0f, 24.0f);
 	bi::particle (cu_org + glm::vec3 (12.0f, -12.0f, -12.0f), glm::vec3 (24.0f, -24.0f, -24.0f), 73.0f, 24.0f);
-	qc::sound (self, qk::CHAN_VOICE, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("player/tornoff2.wav"), 1.0f, qk::ATTN_NORM);
 	qc::cu_fish_throwgib (self);
 	qc::cu_fish_throwgib (self);
 	qc::cu_fish_throwgib (self);
@@ -331,7 +318,7 @@ void cu_fish_die (Ent self)
 		self.set (&qfields::nextthink, G->time);
 		return;
 	}
-	qc::sound (self, qk::CHAN_VOICE, qstr::fish_death_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("fish/death.wav"), 1.0f, qk::ATTN_NORM);
 	game::playFrame (game::Fn (fnum::cu_f_death1));
 }
 
@@ -387,9 +374,9 @@ s825080:
 void cu_monster_fish_spawn ()
 {
 	QCPP_FN (cu_monster_fish_spawn);
-	game::self ().set (&qfields::classname, qstr::monster_fish);
+	game::self ().set (&qfields::classname, QS ("monster_fish"));
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	bi::setmodel (G->self, qstr::progs_fish_mdl);
+	bi::setmodel (G->self, QS ("progs/fish.mdl"));
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
 	game::self ().set (&qfields::health, 35.0f);
 	QSETF (G->self, fld::cu_customflags, 825111, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY));
@@ -404,11 +391,11 @@ void cu_monster_fish_spawn ()
 	{
 		if ((G->cu_skill == 3.0f) && (qbi::random () < 0.5f))
 		{
-			game::self ().set (&qfields::deathtype, qstr::died_from_fish_damage);
+			game::self ().set (&qfields::deathtype, QS ("died from fish damage"));
 		}
 		else
 		{
-			game::self ().set (&qfields::deathtype, qstr::was_fed_to_the_rotfish);
+			game::self ().set (&qfields::deathtype, QS ("was fed to the Rotfish"));
 			// look at 'em go
 		}
 	}
@@ -454,11 +441,11 @@ void cu_monster_fish ()
 		bi::remove (G->self);
 		return;
 	}
-	bi::precache_model2 (qstr::progs_fish_mdl);
-	bi::precache_model (qstr::progs_zom_gib_mdl);
-	bi::precache_sound2 (qstr::fish_death_wav);
-	bi::precache_sound2 (qstr::fish_bite_wav);
-	bi::precache_sound2 (qstr::fish_idle_wav);
+	bi::precache_model2 (QS ("progs/fish.mdl"));
+	bi::precache_model (QS ("progs/zom_gib.mdl"));
+	bi::precache_sound2 (QS ("fish/death.wav"));
+	bi::precache_sound2 (QS ("fish/bite.wav"));
+	bi::precache_sound2 (QS ("fish/idle.wav"));
 	game::self ().set (&qfields::health, 35.0f);
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
 	bi::setorigin (G->self, E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 8.0f));

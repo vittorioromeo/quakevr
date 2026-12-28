@@ -15,13 +15,6 @@ namespace fnum
 {
 constexpr int VR_Crush_Ragdoll = 3448;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm crush_s_crushed_whole_by_s {57872}; // "crush: %s crushed whole by %s (alive): gibbed\n"
-constexpr game::StrImm crush_s_crushed_whole_by_s_2 {57873}; // "crush: %s crushed whole by %s, but corpses don't gib here\n"
-constexpr game::StrImm crush_s_crushed_whole_by_s_3 {57874}; // "crush: %s crushed whole by %s: gibbed\n"
-} // namespace qstr
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -45,20 +38,23 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	{
 		if (live != 0.0f)
 		{
-			bi::dprint (
-			    bi::sprintf (qstr::crush_s_crushed_whole_by_s, E (m)->classname.bits (), E (mover)->classname.bits ()));
+			bi::dprint (bi::sprintf (QS ("crush: %s crushed whole by %s (alive): gibbed\n"),
+			                         E (m)->classname.bits (),
+			                         E (mover)->classname.bits ()));
 			G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
 			qc::T_Damage (m, mover, mover, qbi::max_ (0.0f, E (m)->health) + qk::VR_CRUSH_GIB_DAMAGE);
 			return;
 		}
 		if ((!qbi::cvar_hget (G->cvarh_vr_corpse_gib) || qc::VR_Corpse_NoGib (1.0f)) || !qc::VR_Corpse_Parts (m))
 		{
-			bi::dprint (
-			    bi::sprintf (qstr::crush_s_crushed_whole_by_s_2, E (m)->classname.bits (), E (mover)->classname.bits ()));
+			bi::dprint (bi::sprintf (QS ("crush: %s crushed whole by %s, but corpses don't gib here\n"),
+			                         E (m)->classname.bits (),
+			                         E (mover)->classname.bits ()));
 			return;
 		}
-		bi::dprint (
-		    bi::sprintf (qstr::crush_s_crushed_whole_by_s_3, E (m)->classname.bits (), E (mover)->classname.bits ()));
+		bi::dprint (bi::sprintf (QS ("crush: %s crushed whole by %s: gibbed\n"),
+		                         E (m)->classname.bits (),
+		                         E (mover)->classname.bits ()));
 		G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
 		qc::VR_Corpse_Gib (m, mover, mover, qk::VR_CRUSH_GIB_DAMAGE);
 		return;

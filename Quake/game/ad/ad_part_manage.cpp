@@ -20,33 +20,6 @@ constexpr int ad_setup_particlechain = 10027;
 constexpr int ad_extend_particlechain = 10028;
 constexpr int ad_setup_particleprecache = 10029;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm create_particle {67453}; // "CREATE Particle ("
-constexpr game::StrImm creating_controller_nl {67465}; // "........ Creating controller\n"
-constexpr game::StrImm ctype {67460}; // ") Ctype ("
-constexpr game::StrImm current_free_particle_is_wrong_classtype {
-    67450}; // "................. Current free particle is wrong classtyp..."
-constexpr game::StrImm current_free_particle_is_wrong_classtype_2 {
-    67457}; // "................ Current free particle is wrong classtype..."
-constexpr game::StrImm current_limit {67455}; // ".......... current limit ("
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm fetch_free {67461}; // "Fetch Free ("
-constexpr game::StrImm free {67459}; // "Free ("
-constexpr game::StrImm new_max_particles {67466}; // "....... New max particles ("
-constexpr game::StrImm next {67452}; // ") Next ("
-constexpr game::StrImm next_free_particle_is_wrong_classtype {67458}; // "................ Next free particle is wrong classtype!!\n"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm part_bank {67463}; // "........ Part bank ("
-constexpr game::StrImm particle {67464}; // "particle"
-constexpr game::StrImm return_ {67462}; // ") return ("
-constexpr game::StrImm return_free {67451}; // "Return Free ("
-constexpr game::StrImm slash {67454}; // "/"
-constexpr game::StrImm space_slash_space {66996}; // " / "
-constexpr game::StrImm this_is_not_a_particle_nl {67449}; // "................. This is not a particle!?!\n"
-constexpr game::StrImm too_low_nl {67456}; // ") too low!\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -60,7 +33,7 @@ void ad_finish_particle (Ent self)
 	QCPP_FN (ad_finish_particle);
 	if (self->ad_classtype != qk::ad_CT_PARTICLE)
 	{
-		bi::dprint (qstr::this_is_not_a_particle_nl);
+		bi::dprint (QS ("\333\320\301\322\324\311\303\314\305\337\322\305\324\325\322\316\335 This is not a particle!?!\n"));
 		return;
 	}
 	if (E (self->owner)->ad_pemit_tcount > 0.0f)
@@ -74,7 +47,7 @@ void ad_finish_particle (Ent self)
 	// Finished with particle
 	self.set (&qfields::ad_part_active, 0.0f);
 	// Remove from world
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	// No owner anymore
 	self.set (&qfields::owner, G->world);
 	self.set (&qfields::flags, 0.0f);
@@ -87,7 +60,8 @@ void ad_finish_particle (Ent self)
 	}
 	if (E (G->ad_part_free)->ad_classtype != qk::ad_CT_PARTICLE)
 	{
-		bi::dprint (qstr::current_free_particle_is_wrong_classtype);
+		bi::dprint (QS (
+		    "\333\320\301\322\324\311\303\314\305\337\322\305\324\325\322\316\335 Current free particle is wrong classtype!!\n"));
 		return;
 	}
 	// link new particle forward in chain
@@ -96,11 +70,11 @@ void ad_finish_particle (Ent self)
 	G->ad_part_free.set (&qfields::ad_entchain, self);
 	if (G->ad_part_debug == 2.0f)
 	{
-		game::dprint (qstr::return_free,
+		game::dprint (QS ("Return Free ("),
 		              E (G->ad_part_free)->cnt,
-		              qstr::next,
+		              QS (") Next ("),
 		              E (E (G->ad_part_free)->ad_entchain)->cnt,
-		              qstr::nl);
+		              QS (")\n"));
 	}
 }
 
@@ -116,11 +90,11 @@ Ent ad_fetch_particle ()
 	}
 	if (G->ad_part_debug == 1.0f)
 	{
-		qc::sprint (G->ad_client_ent, qstr::create_particle);
+		qc::sprint (G->ad_client_ent, QS ("CREATE Particle ("));
 		qc::sprint (G->ad_client_ent, game::Str (QI (bi::ftos (G->ad_part_total).bits ())));
-		qc::sprint (G->ad_client_ent, qstr::slash);
+		qc::sprint (G->ad_client_ent, QS ("/"));
 		qc::sprint (G->ad_client_ent, game::Str (QI (bi::ftos (G->ad_part_max).bits ())));
-		qc::sprint (G->ad_client_ent, qstr::nl);
+		qc::sprint (G->ad_client_ent, QS (")\n"));
 	}
 	if (G->ad_part_total >= (G->ad_part_max - 1.0f))
 	{
@@ -128,28 +102,29 @@ Ent ad_fetch_particle ()
 		{
 			return Ent (ad_tpart_ret);
 		}
-		game::dprint (qstr::current_limit, G->ad_part_max, qstr::too_low_nl);
+		game::dprint (QS ("\333\320\301\322\324\311\303\314\305\335 current limit ("), G->ad_part_max, QS (") too low!\n"));
 		// interval console spam
 		G->ad_part_message = G->time + 5.0f;
 		return Ent (ad_tpart_ret);
 	}
 	if (E (G->ad_part_free)->ad_classtype != qk::ad_CT_PARTICLE)
 	{
-		bi::dprint (qstr::current_free_particle_is_wrong_classtype_2);
+		bi::dprint (QS (
+		    "\333\320\301\322\324\311\303\314\305\337\306\305\324\303\310\335 Current free particle is wrong classtype!!\n"));
 		return Ent (ad_tpart_ret);
 	}
 	if (E (E (G->ad_part_free)->ad_entchain)->ad_classtype != qk::ad_CT_PARTICLE)
 	{
-		game::dprint (qstr::next_free_particle_is_wrong_classtype,
-		              qstr::free,
+		game::dprint (QS ("\333\320\301\322\324\311\303\314\305\337\306\305\324\303\310\335 Next free particle is wrong classtype!!\n"),
+		              QS ("Free ("),
 		              E (G->ad_part_free)->cnt,
-		              qstr::ctype,
+		              QS (") Ctype ("),
 		              E (G->ad_part_free)->ad_classtype,
-		              qstr::next,
+		              QS (") Next ("),
 		              E (E (G->ad_part_free)->ad_entchain)->cnt,
-		              qstr::ctype,
+		              QS (") Ctype ("),
 		              E (E (G->ad_part_free)->ad_entchain)->ad_classtype,
-		              qstr::nl);
+		              QS (")\n"));
 		return Ent (ad_tpart_ret);
 	}
 	// return next free particle
@@ -160,7 +135,7 @@ Ent ad_fetch_particle ()
 	Ent (ad_tpart_ret).set (&qfields::ad_part_active, 1.0f);
 	if (G->ad_part_debug == 2.0f)
 	{
-		game::dprint (qstr::fetch_free, E (G->ad_part_free)->cnt, qstr::return_, E (ad_tpart_ret)->cnt, qstr::nl);
+		game::dprint (QS ("Fetch Free ("), E (G->ad_part_free)->cnt, QS (") return ("), E (ad_tpart_ret)->cnt, QS (")\n"));
 	}
 	return Ent (ad_tpart_ret);
 }
@@ -175,14 +150,14 @@ void ad_generate_particlechain (Ent self)
 	float ad_pcount = 0.0f;
 	if ((self->count + 1.0f) < G->ad_part_max)
 	{
-		game::dprint (qstr::part_bank, self->count, qstr::space_slash_space, G->ad_part_max, qstr::nl);
+		game::dprint (QS ("\333\320\303\310\301\311\316\335 Part bank ("), self->count, QS (" / "), G->ad_part_max, QS (")\n"));
 		while (frame.turn () && (ad_pcount < qk::ad_PARTICLE_BANK))
 		{
 			G->ad_part = Ent (bi::spawn ().ofs ());
 			G->ad_part.set (&qfields::solid, qk::SOLID_NOT);
 			G->ad_part.set (&qfields::owner, G->world);
 			G->ad_part.set (&qfields::ad_part_active, 0.0f);
-			G->ad_part.set (&qfields::classname, qstr::particle);
+			G->ad_part.set (&qfields::classname, QS ("particle"));
 			G->ad_part.set (&qfields::ad_classtype, qk::ad_CT_PARTICLE);
 			if (G->ad_engine == qk::ad_ENG_DPEXT)
 			{
@@ -242,7 +217,7 @@ void ad_setup_particlechain ()
 		G->ad_part_control = Ent (bi::spawn ().ofs ());
 		G->ad_part_control.set (&qfields::solid, qk::SOLID_NOT);
 		G->ad_part_control.set (&qfields::ad_classtype, qk::ad_CT_PARTICLECONT);
-		bi::dprint (qstr::creating_controller_nl);
+		bi::dprint (QS ("\333\320\303\310\301\311\316\335 Creating controller\n"));
 		G->ad_part_start = G->world;
 		G->ad_part_end = G->world;
 		G->ad_part_free = G->world;
@@ -283,9 +258,9 @@ void ad_extend_particlechain ()
 		return;
 	}
 	G->ad_part_max = ad_new_part_max;
-	bi::dprint (qstr::new_max_particles);
+	bi::dprint (QS ("\333\327\317\322\314\304\335 New max particles ("));
 	bi::dprint (bi::ftos (G->ad_part_max));
-	bi::dprint (qstr::nl);
+	bi::dprint (QS (")\n"));
 	G->ad_part_control.set (&qfields::think, game::Fn (fnum::ad_generate_particlechain));
 	G->ad_part_control.set (&qfields::nextthink, G->time + 0.300000012f);
 	G->ad_part_control.set (&qfields::waitmin, 1.0f);

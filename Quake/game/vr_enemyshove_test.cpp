@@ -24,15 +24,6 @@ namespace fnum
 constexpr int VR_Climb_TestBlastGo = 2039;
 constexpr int VR_Climb_TestBlast = 2040;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm climb_test_a_blast_at_your {55934}; // "climb test: a blast at your feet in 3 s\n"
-constexpr game::StrImm climb_test_a_blast_of_60 {55932}; // "climb test: a blast of 60 at %v, the player at %v\n"
-constexpr game::StrImm enemy_shove_no_monster_within_200 {55930}; // "enemy shove: no monster within 200 units to shove\n"
-constexpr game::StrImm enemy_shove_test_shoving_s_0f {55931}; // "enemy shove: test: shoving %s %.0f units away (frame %g)\n"
-constexpr game::StrImm vr_testblast {55933}; // "vr_testblast"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -63,7 +54,7 @@ void VR_EnemyShove_TestShoveNearest ()
 	}
 	if (best == G->world.ofs ())
 	{
-		bi::dprint (qstr::enemy_shove_no_monster_within_200);
+		bi::dprint (QS ("enemy shove: no monster within 200 units to shove\n"));
 		QCPP_LEAVE ();
 		return;
 	}
@@ -71,7 +62,10 @@ void VR_EnemyShove_TestShoveNearest ()
 	dir.z = 0.0f;
 	G->vr_bash_exhaust_dmg = 0.0f;
 	G->vr_bash_exhaust_push = 0.0f;
-	bi::dprint (bi::sprintf (qstr::enemy_shove_test_shoving_s_0f, E (best)->classname.bits (), bestDist, E (best)->frame));
+	bi::dprint (bi::sprintf (QS ("enemy shove: test: shoving %s %.0f units away (frame %g)\n"),
+	                         E (best)->classname.bits (),
+	                         bestDist,
+	                         E (best)->frame));
 	qc::VR_Bash_Hit (Ent (best), E (best)->origin, qbi::normalize (dir), qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f, 1.0f);
 	QCPP_LEAVE ();
 	return;
@@ -84,7 +78,8 @@ void VR_Climb_TestBlastGo ()
 	int p = E (G->self)->owner.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 	bi::setorigin (G->self, (E (p)->origin + (G->v_forward * 12.0f)) - glm::vec3 (0.0f, 0.0f, 20.0f));
-	bi::dprint (bi::sprintf (qstr::climb_test_a_blast_of_60, E (G->self)->origin, E (p)->origin));
+	bi::dprint (
+	    bi::sprintf (QS ("climb test: a blast of 60 at %v, the player at %v\n"), E (G->self)->origin, E (p)->origin));
 	qc::T_RadiusDamage (G->self, G->world, 60.0f, G->world);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
@@ -97,11 +92,11 @@ void VR_Climb_TestBlast (Ent self)
 {
 	QCPP_FN (VR_Climb_TestBlast);
 	int b = bi::spawn ().ofs ();
-	Ent (b).set (&qfields::classname, qstr::vr_testblast);
+	Ent (b).set (&qfields::classname, QS ("vr_testblast"));
 	Ent (b).set (&qfields::owner, self);
 	Ent (b).set (&qfields::think, game::Fn (fnum::VR_Climb_TestBlastGo));
 	Ent (b).set (&qfields::nextthink, G->time + 3.0f);
-	bi::dprint (qstr::climb_test_a_blast_at_your);
+	bi::dprint (QS ("climb test: a blast at your feet in 3 s\n"));
 }
 } // namespace qc
 

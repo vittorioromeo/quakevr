@@ -21,30 +21,6 @@ namespace fnum
 constexpr int VR_DVT_Shot = 21257;
 constexpr int VR_DVT_Frame = 21258;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm alive {56219}; // "alive"
-constexpr game::StrImm disarmviz_a_pellet_through_its_weapon {73877}; // "disarmviz: a pellet through its weapon counted"
-constexpr game::StrImm disarmviz_a_tug_begun {73875}; // "disarmviz: a tug begun"
-constexpr game::StrImm disarmviz_an_active_ragdoll_holding_its {73876}; // "disarmviz: an active ragdoll holding its weapon"
-constexpr game::StrImm disarmviz_it_holds_its_weapon {73872}; // "disarmviz: it holds its weapon"
-constexpr game::StrImm disarmviz_on_its_weapon_g_the {73878}; // "disarmviz: ... on its weapon (%g), the forearm %.1f units..."
-constexpr game::StrImm disarmvizshot_s {73871}; // "disarmvizshot: %s"
-constexpr game::StrImm grabmain_nl {59145}; // "+grabmain\n"
-constexpr game::StrImm grabmain_nl_2 {59186}; // "-grabmain\n"
-constexpr game::StrImm hover {73874}; // "hover"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n2 {54925}; // "2"
-constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm ragdoll {59928}; // "ragdoll"
-constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
-constexpr game::StrImm tug {73441}; // "tug"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm vr_debug_disarm {51810}; // "vr_debug_disarm"
-constexpr game::StrImm vr_eyeshot {72741}; // "vr_eyeshot"
-constexpr game::StrImm vr_mock_hand_to_main_agweaponpalm {73873}; // "vr_mock_hand_to main agweaponpalm 0.5 0 either\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -58,13 +34,13 @@ void VR_DVT_Shot (Str what)
 {
 	QCPP_FN (VR_DVT_Shot);
 	// (with the UI pass: the debug lines are drawn in it)
-	bi::cvar_set (qstr::vr_eyeshot, qstr::n3);
+	bi::cvar_set (QS ("vr_eyeshot"), QS ("3"));
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_enabled)))
 	{
 		// (the flat view: its overlay's lines)
-		bi::localcmd (qstr::screenshot_nl);
+		bi::localcmd (QS ("screenshot\n"));
 	}
-	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::disarmvizshot_s, what).bits ())));
+	qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("disarmvizshot: %s"), what).bits ())));
 }
 
 // vr_disarmviz_test.qc:27
@@ -77,7 +53,7 @@ void VR_DVT_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		G->vr_dvt_was = qbi::cvar_hget (G->cvarh_vr_debug_disarm);
-		bi::cvar_set (qstr::vr_debug_disarm, qstr::n2);
+		bi::cvar_set (QS ("vr_debug_disarm"), QS ("2"));
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		G->vr_dvt_home = E (p)->origin;
 		int t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 60.0f).ofs ();
@@ -95,15 +71,15 @@ void VR_DVT_Frame ()
 			// (its arms posed and sent first)
 			return;
 		}
-		qc::VR_AGT_Check (qstr::disarmviz_it_holds_its_weapon, float (E (g_)->vr_ag_prop != G->world));
-		qc::VR_DVT_Shot (qstr::alive);
+		qc::VR_AGT_Check (QS ("disarmviz: it holds its weapon"), float (E (g_)->vr_ag_prop != G->world));
+		qc::VR_DVT_Shot (QS ("alive"));
 		G->vr_agt_step = 2.0f;
 		G->vr_dvt_t0 = G->time;
 		return;
 	}
 	if (G->vr_agt_step == 2.0f)
 	{
-		bi::localcmd (qstr::vr_mock_hand_to_main_agweaponpalm);
+		bi::localcmd (QS ("vr_mock_hand_to main agweaponpalm 0.5 0 either\n"));
 		G->vr_agt_step = 3.0f;
 		G->vr_dvt_t0 = G->time;
 		return;
@@ -115,8 +91,8 @@ void VR_DVT_Frame ()
 			// (the hand there: a few frames)
 			return;
 		}
-		qc::VR_DVT_Shot (qstr::hover);
-		bi::localcmd (qstr::grabmain_nl);
+		qc::VR_DVT_Shot (QS ("hover"));
+		bi::localcmd (QS ("+grabmain\n"));
 		// (the grip pressed now: VR_HandGrabUtil_StartedHandGrabbing)
 		Ent (p).set (&qfields::mainhand_lastgrabtime, G->time);
 		Ent (p).set (&qfields::mainhand_lastreleasetime, G->time - 1.0f);
@@ -130,7 +106,7 @@ void VR_DVT_Frame ()
 		{
 			return;
 		}
-		qc::VR_AGT_Check (qstr::disarmviz_a_tug_begun, float (E (g_)->vr_ag_tug_pl.ofs () == p));
+		qc::VR_AGT_Check (QS ("disarmviz: a tug begun"), float (E (g_)->vr_ag_tug_pl.ofs () == p));
 		G->vr_agt_step = 5.0f;
 		G->vr_dvt_t0 = G->time;
 		return;
@@ -141,14 +117,14 @@ void VR_DVT_Frame ()
 		{
 			return;
 		}
-		qc::VR_DVT_Shot (qstr::tug);
+		qc::VR_DVT_Shot (QS ("tug"));
 		G->vr_agt_step = 6.0f;
 		G->vr_dvt_t0 = G->time;
 		return;
 	}
 	if (G->vr_agt_step == 6.0f)
 	{
-		bi::localcmd (qstr::grabmain_nl_2);
+		bi::localcmd (QS ("-grabmain\n"));
 		if ((E (g_)->vr_ag_tug_pl.ofs () == p) && (t < 1.0f))
 		{
 			return;
@@ -171,7 +147,7 @@ void VR_DVT_Frame ()
 			return;
 		}
 		float t0 = bi::isragdoll (Ent (g_));
-		qc::VR_AGT_Check (qstr::disarmviz_an_active_ragdoll_holding_its,
+		qc::VR_AGT_Check (QS ("disarmviz: an active ragdoll holding its weapon"),
 		                  float (t0 && (t0 != 0.0f) && (E (g_)->vr_ag_prop != G->world)));
 		if (E (g_)->vr_ag_prop)
 		{
@@ -186,15 +162,17 @@ void VR_DVT_Frame ()
 			                 qbi::normalize (mid - from),
 			                 1.0f,
 			                 qk::QVR_AGS_PELLET);
-			qc::VR_AGT_Check (qstr::disarmviz_a_pellet_through_its_weapon,
+			qc::VR_AGT_Check (QS ("disarmviz: a pellet through its weapon counted"),
 			                  float ((G->vr_ags_hits_w + G->vr_ags_hits_h) > n));
 			qc::VR_AGS_HandLine (Ent (g_), E (g_)->vr_ag_prop);
 			t0 = G->vr_ags_hits_w - nw;
 			F (OFS_RETURN) = qc::VR_AG_SegDist (mid, mid, G->vr_ags_ha, G->vr_ags_hb);
-			bi::sprintf (qstr::disarmviz_on_its_weapon_g_the, t0, F (OFS_RETURN));
+			bi::sprintf (QS ("disarmviz: ... on its weapon (%g), the forearm %.1f units from its weapon's middle"),
+			             t0,
+			             F (OFS_RETURN));
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_ags_hits_w > nw));
 		}
-		qc::VR_DVT_Shot (qstr::ragdoll);
+		qc::VR_DVT_Shot (QS ("ragdoll"));
 		G->vr_agt_step = 8.0f;
 		G->vr_dvt_t0 = G->time;
 		return;
@@ -206,10 +184,10 @@ void VR_DVT_Frame ()
 	}
 	qc::VR_AGT_Remove (Ent (g_));
 	G->vr_agt_grunt = G->world;
-	bi::cvar_set (qstr::vr_debug_disarm, Str (QI (bi::ftos (G->vr_dvt_was).bits ())));
+	bi::cvar_set (QS ("vr_debug_disarm"), Str (QI (bi::ftos (G->vr_dvt_was).bits ())));
 	Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 	G->vr_agt_step = 0.0f;
-	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }
 } // namespace qc
 

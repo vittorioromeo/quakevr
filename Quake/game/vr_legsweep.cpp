@@ -15,13 +15,6 @@ namespace fnum
 {
 constexpr int VR_LegSweep_Down = 9418;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm legsweep_s_knocked_down_to_fall {63934}; // "legsweep: %s knocked down, to fall towards yaw %.0f, %.0f..."
-constexpr game::StrImm legsweep_s_swept_while_staggering_2f {63933}; // "legsweep: %s swept while staggering (%.2f s in)\n"
-constexpr game::StrImm swept {63932}; // "swept"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -41,7 +34,7 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	if (qc::VR_IsDummy (m) != 0.0f && qbi::cvar_hget (G->cvarh_vr_dummy_anchored) != 0.0f)
 	{
 		bi::floattext (E (m)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->maxs.z + 8.0f)),
-		               qstr::swept,
+		               QS ("swept"),
 		               glm::vec3 (0.400000006f, 1.0f, 0.400000006f),
 		               0.600000024f);
 		// if(xDamage > 0) T_Damage(m, self, self, xDamage);
@@ -64,7 +57,7 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	{
 		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::legsweep_s_swept_while_staggering_2f,
+			bi::dprint (bi::sprintf (QS ("legsweep: %s swept while staggering (%.2f s in)\n"),
 			                         E (m)->classname.bits (),
 			                         G->time - E (m)->vr_kd_since));
 		}
@@ -90,7 +83,10 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	m.set (&qfields::vr_rag_letgo, G->self);
 	m.set (&qfields::vr_rag_letgo_hand, 0.0f);
 	m.set (&qfields::vr_rag_letgo_time, G->time);
-	bi::dprint (bi::sprintf (qstr::legsweep_s_knocked_down_to_fall, E (m)->classname.bits (), xYaw, xDamage));
+	bi::dprint (bi::sprintf (QS ("legsweep: %s knocked down, to fall towards yaw %.0f, %.0f damage\n"),
+	                         E (m)->classname.bits (),
+	                         xYaw,
+	                         xDamage));
 	if (xDamage > 0.0f)
 	{
 		// (kicks: a blunt hit, bloodless: no wound, no blood)

@@ -203,26 +203,6 @@ constexpr int ad_SUB_Null = 9730;
 constexpr int ad_OgreCheckAttack = 10277;
 constexpr int ad_monster_use = 10473;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm ogre_nail_fire_wav {68739}; // "ogre/nail_fire.wav"
-constexpr game::StrImm ogre_ogdrag_wav {53625}; // "ogre/ogdrag.wav"
-constexpr game::StrImm ogre_ogdth_wav {55577}; // "ogre/ogdth.wav"
-constexpr game::StrImm ogre_ogidle2_wav {55579}; // "ogre/ogidle2.wav"
-constexpr game::StrImm ogre_ogidle_wav {55578}; // "ogre/ogidle.wav"
-constexpr game::StrImm ogre_ogpain1_wav {55580}; // "ogre/ogpain1.wav"
-constexpr game::StrImm ogre_ogsawatk_wav {55581}; // "ogre/ogsawatk.wav"
-constexpr game::StrImm ogre_ogwake_wav {53628}; // "ogre/ogwake.wav"
-constexpr game::StrImm progs_gib_ogfoot1_mdl {68742}; // "progs/gib_ogfoot1.mdl"
-constexpr game::StrImm progs_gib_ogfoot2_mdl {68743}; // "progs/gib_ogfoot2.mdl"
-constexpr game::StrImm progs_h_ogre_mdl {53709}; // "progs/h_ogre.mdl"
-constexpr game::StrImm progs_mon_ogre_mdl {68740}; // "progs/mon_ogre.mdl"
-constexpr game::StrImm progs_w_chainsaw_mdl {68741}; // "progs/w_chainsaw.mdl"
-constexpr game::StrImm progs_w_ogregl_mdl {68744}; // "progs/w_ogregl.mdl"
-constexpr game::StrImm was_destroyed_by_an_ogre_nl {56660}; // " was destroyed by an Ogre\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -239,7 +219,7 @@ static void ad_ogre_walk6_act (Ent)
 	qc::ad_ai_walk (5.0f);
 	if (qbi::random () < 0.100000001f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("ogre/ogdrag.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 }
 
@@ -444,7 +424,7 @@ static void ad_ogre_smash11_act (Ent)
 void ad_ogre_melee (Ent self)
 {
 	QCPP_FN (ad_ogre_melee);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::ogre_ogsawatk_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("ogre/ogsawatk.wav"), 1.0f, qk::ATTN_NORM);
 	if (qbi::random () > 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ad_ogre_smash1), self);
@@ -470,7 +450,7 @@ void ad_OgreFireNails (Ent self)
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	const float baseSpeed = qk::ad_SPEED_NAILOGREPROJ + (G->ad_skill * qk::ad_SPEED_NAILOGRESKILL);
 	self.set (&qfields::ad_attack_speed, baseSpeed * projectile::nailScale);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::ogre_nail_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("ogre/nail_fire.wav"), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
@@ -659,14 +639,14 @@ void ad_ogre_fishwakeup ()
 	self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 	if (self->ad_attachment)
 	{
-		bi::setmodel (self->ad_attachment, qstr::empty);
+		bi::setmodel (self->ad_attachment, QS (""));
 		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	}
-	if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_target2, QS (""))))
 	{
 		qc::ad_trigger_strs (self->ad_target2, G->self);
-		self.set (&qfields::ad_target2, qstr::empty);
+		self.set (&qfields::ad_target2, QS (""));
 	}
 	bi::setmodel (G->self, self->mdl);
 	// self.frame = $paind6; // Has to be set after model change
@@ -681,16 +661,16 @@ void ad_monster_ogre_precache (Ent self)
 {
 	QCPP_FN (ad_monster_ogre_precache);
 	// ID + Rogue Ogre
-	self.set (&qfields::mdl, qstr::progs_mon_ogre_mdl);
-	self.set (&qfields::ad_headmdl, qstr::progs_h_ogre_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_ogre.mdl"));
+	self.set (&qfields::ad_headmdl, QS ("progs/h_ogre.mdl"));
 	// Chainsaw
-	self.set (&qfields::ad_gib1mdl, qstr::progs_w_chainsaw_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/w_chainsaw.mdl"));
 	// Left foot
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_ogfoot1_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_ogfoot1.mdl"));
 	// Right foot
-	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_ogfoot2_mdl);
+	self.set (&qfields::ad_gib3mdl, QS ("progs/gib_ogfoot2.mdl"));
 	// Grenade Launcher
-	self.set (&qfields::ad_gib4mdl, qstr::progs_w_ogregl_mdl);
+	self.set (&qfields::ad_gib4mdl, QS ("progs/w_ogregl.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
 	bi::precache_model (self->ad_headmdl);
@@ -703,23 +683,23 @@ void ad_monster_ogre_precache (Ent self)
 	{
 		self.set (&qfields::ad_gib1mdl, self->ad_gib4mdl);
 	}
-	self.set (&qfields::ad_gib4mdl, qstr::empty);
-	self.set (&qfields::ad_idle_sound, qstr::ogre_ogidle_wav);
+	self.set (&qfields::ad_gib4mdl, QS (""));
+	self.set (&qfields::ad_idle_sound, QS ("ogre/ogidle.wav"));
 	bi::precache_sound (self->ad_idle_sound);
-	self.set (&qfields::ad_idle_soundcom, qstr::ogre_ogidle2_wav);
+	self.set (&qfields::ad_idle_soundcom, QS ("ogre/ogidle2.wav"));
 	bi::precache_sound (self->ad_idle_soundcom);
-	self.set (&qfields::ad_pain_sound, qstr::ogre_ogpain1_wav);
+	self.set (&qfields::ad_pain_sound, QS ("ogre/ogpain1.wav"));
 	bi::precache_sound (self->ad_pain_sound);
-	self.set (&qfields::ad_death_sound, qstr::ogre_ogdth_wav);
+	self.set (&qfields::ad_death_sound, QS ("ogre/ogdth.wav"));
 	bi::precache_sound (self->ad_death_sound);
-	bi::precache_sound (qstr::ogre_ogdrag_wav);
-	bi::precache_sound (qstr::ogre_ogsawatk_wav);
-	self.set (&qfields::ad_sight_sound, qstr::ogre_ogwake_wav);
+	bi::precache_sound (QS ("ogre/ogdrag.wav"));
+	bi::precache_sound (QS ("ogre/ogsawatk.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("ogre/ogwake.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_OGRE_NAIL) != 0.0f)
 	{
 		bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
-		bi::precache_sound (qstr::ogre_nail_fire_wav);
+		bi::precache_sound (QS ("ogre/nail_fire.wav"));
 		if (self->ad_attack_count < 1.0f)
 		{
 			self.set (&qfields::ad_attack_count, 5.0f);
@@ -784,7 +764,7 @@ void ad_monster_ogre ()
 	game::self ().set (&qfields::ad_no_zaware, 1.0f);
 	// Run + Gun vector
 	game::self ().set (&qfields::ad_attack_offset, glm::vec3 (24.0f, 0.0f, 20.0f));
-	game::self ().set (&qfields::ad_deathstring, qstr::was_destroyed_by_an_ogre_nl);
+	game::self ().set (&qfields::ad_deathstring, QS (" was destroyed by an Ogre\n"));
 	if (E (G->self)->health < 1.0f)
 	{
 		game::self ().set (&qfields::health, qk::ad_HP_MONOGRE);

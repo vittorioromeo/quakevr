@@ -33,12 +33,6 @@ constexpr int trigger_activate_coop_spawns = 1714;
 constexpr int SUB_Null = 879;
 constexpr int monster_use = 2451;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm info_player_coop {55342}; // "info_player_coop"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -156,7 +150,7 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// Official FL_FUTUREMONSTER collides with VR FL_SPECIFICDAMAGE; MG_deferred owns it.
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER));
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	return 1.0f;
 }
 
@@ -196,7 +190,7 @@ void MG_CoopActivate (Ent self)
 {
 	QCPP_FN (MG_CoopActivate);
 	float ternary;
-	int s = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
+	int s = bi::find (G->world, fld::classname, QS ("info_player_coop")).ofs ();
 	while (frame.turn () && s)
 	{
 		if (QCPP_SEQ (E (s)->targetname, self->target))
@@ -208,7 +202,7 @@ void MG_CoopActivate (Ent self)
 			ternary = 0.0f;
 		}
 		Ent (s).set (&qfields::state, ternary);
-		s = bi::find (Ent (s), fld::classname, qstr::info_player_coop).ofs ();
+		s = bi::find (Ent (s), fld::classname, QS ("info_player_coop")).ofs ();
 	}
 }
 

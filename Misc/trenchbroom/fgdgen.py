@@ -387,7 +387,7 @@ CPP_FUNC_RE = re.compile(r"^// \S+\.qc:\d+\n([^\n]*?)\b([A-Za-z_]\w*)[ \t]*\(([^
 # `self.spawnflags & NAME`, `setmodel (self, "progs/x.mdl")`, a function's name where it is used as a value).
 SELF = r"(?:\bE \(G->self\)|\bE \(self\)|\bgame::self \(\)|\bG->self|\bself)"
 VIEW_RULES = [(re.compile(a), b) for a, b in (
-    (r"//[^\n]*", ""),
+    (r'("(?:\\.|[^"\\\n])*")|//[^\n]*', lambda m: m.group(1) or ""),
     (r"\s+", " "),
     (SELF + r" ?\. ?set \(&qfields::(\w+), ", r"self.\1 = ("),
     (r"\bQSET(?:F|I|V3) \(" + SELF + r", fld::(\w+), \d+, ", r"self.\1 = ("),
@@ -397,23 +397,15 @@ VIEW_RULES = [(re.compile(a), b) for a, b in (
     (r"\(int\)", ""),
     (r"\b(?:game::)?Fn \(fnum::(\w+)\)", r"@\1"),
     (r"\b(?:bi|qc|qk|game|armed)::", ""),
-    (r"\b(\w+) \((?:self|G->self|game::self \(\)|self \(\)), (?=qstr::)(?<!setmodel \(self, )", r"\1 ("),
+    (r"\b(\w+) \((?:self|G->self|game::self \(\)|self \(\)), (?=QS \()(?<!setmodel \(self, )", r"\1 ("),
 )]
-QSTR_DEF_RE = re.compile(r"constexpr (?:game::)?StrImm (\w+)\s*\{\s*(\d+)\s*\}")
 
 
-def cpp_view(body, strings):
-    """A game function's C++ body in the short form; strings: its file's qstr:: names -> their text."""
+def cpp_view(body):
+    """A game function's C++ body in the short form."""
     for rx, to in VIEW_RULES:
         body = rx.sub(to, body)
-    return re.sub(r"\bqstr::(\w+)", lambda m: '"%s"' % strings.get(m.group(1), ""), body)
-
-
-def string_table():
-    """The string constants' texts by number (game_defs.cpp's initstrings)."""
-    with open(os.path.join(GAME_DIR, "game_defs.cpp"), encoding="utf-8") as fh:
-        text = fh.read()
-    return dict(re.findall(r'^\t\{(\d+), "((?:[^"\\]|\\.)*)"\},$', text[text.index("initstrings[]"):], re.M))
+    return re.sub(r'\bQS \( ?("(?:[^"\\]|\\.)*")\)', lambda m: m.group(1), body)
 
 
 QUAKED_RE = re.compile(r"/\*QUAKED\s+([A-Za-z_]\w*)\s*(.*?)\*/", re.S)
@@ -440,7 +432,6 @@ def load_qc():
     """The game code's spawn-function facts: (constants, {name: (file, args, body, is_frame)}, names used as
     values, {classname: (file, QUAKED)}). Each function's body is its cpp_view."""
     consts = {}
-    texts = string_table()
     funcs = {}                        # name -> (file, args, body, is_frame)
     assigned = set()
     quaked, copper_quaked, dwell_quaked = {}, {}, {}
@@ -461,10 +452,9 @@ def load_qc():
             for m in DWELL_QUAKED_RE.finditer(raw):
                 dwell_quaked.setdefault(m.group(1), (f, parse_quaked(m.group(2))))
         qc_part = raw.split("\nnamespace qct\n", 1)[0]  # (the table's thunks after it have the same names)
-        strings = {k: texts.get(v, "") for k, v in QSTR_DEF_RE.findall(raw)}
         for m in CPP_FUNC_RE.finditer(qc_part):
             name, cbody = m.group(2), m.group(4)
-            view = cpp_view(cbody, strings)
+            view = cpp_view(cbody)
             assigned.update(re.findall(r"@(\w+)", view))  # (a think, a touch, SUB_CalcMove's callback...)
             if name not in funcs:
                 # (self as a parameter, GAME_CPP_IDIOMS step 7: still the table's void() function)

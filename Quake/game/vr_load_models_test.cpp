@@ -40,21 +40,6 @@ constexpr int VR_LMTest_CheckBatch = 19730;
 constexpr int VR_LMTest_Start = 19731;
 constexpr int VR_LMTest_Frame = 19732;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm batch_g_slot_g_weapon_s {70878}; // "batch %g slot %g: weapon %s, model %s after the load (got..."
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm fewer_weapons_than_slots {70881}; // "fewer weapons than slots"
-constexpr game::StrImm g {54991}; // "%g"
-constexpr game::StrImm loadmodels {70879}; // "loadmodels"
-constexpr game::StrImm loadmodels_g_weapons_id_ad_melee {70880}; // "loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm s_kind_g {70876}; // "%s/kind %g"
-constexpr game::StrImm s_s {56300}; // "%s %s"
-constexpr game::StrImm s_upgrade_g {70877}; // "%s/upgrade %g"
-constexpr game::StrImm save_qvr_loadmodels_nl_load_qvr {70882}; // "save qvr_loadmodels\nload qvr_loadmodels\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -68,7 +53,7 @@ namespace qc
 float VR_LMTest_Installed (Str m)
 {
 	QCPP_FN (VR_LMTest_Installed);
-	if (QCPP_SEQ (m, qstr::empty))
+	if (QCPP_SEQ (m, QS ("")))
 	{
 		return 0.0f;
 	}
@@ -170,15 +155,15 @@ void VR_LMTest_Item (float i)
 Str VR_LMTest_ItemName ()
 {
 	QCPP_FN (VR_LMTest_ItemName);
-	int s = bi::sprintf (qstr::g, G->vr_lm_wid).id ();
+	int s = bi::sprintf (QS ("%g"), G->vr_lm_wid).id ();
 	if (G->vr_lm_flags != 0.0f)
 	{
 		float t90 = qc::VR_ADMelee_Kind (G->vr_lm_flags);
-		s = bi::sprintf (qstr::s_kind_g, s, t90).id ();
+		s = bi::sprintf (QS ("%s/kind %g"), s, t90).id ();
 	}
 	if (G->vr_lm_up != 0.0f)
 	{
-		s = bi::sprintf (qstr::s_upgrade_g, s, G->vr_lm_up).id ();
+		s = bi::sprintf (QS ("%s/upgrade %g"), s, G->vr_lm_up).id ();
 	}
 	return Str (s);
 }
@@ -345,7 +330,13 @@ void VR_LMTest_CheckBatch (Ent p, float b)
 		if (!QI (ok))
 		{
 			I (OFS_RETURN) = qc::VR_LMTest_ItemName ().id ();
-			bi::sprintf (qstr::batch_g_slot_g_weapon_s, b, s, F (OFS_RETURN), want, G->vr_lm_got_wid, G->vr_lm_got_model);
+			bi::sprintf (QS ("batch %g slot %g: weapon %s, model %s after the load (got weapon %g, model %s)"),
+			             b,
+			             s,
+			             F (OFS_RETURN),
+			             want,
+			             G->vr_lm_got_wid,
+			             G->vr_lm_got_model);
 			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		}
 		else
@@ -360,22 +351,23 @@ void VR_LMTest_CheckBatch (Ent p, float b)
 void VR_LMTest_Start ()
 {
 	QCPP_FN (VR_LMTest_Start);
-	qc::VR_Test_BeginFlags (qstr::loadmodels, qk::VR_TEST_LOUD);
+	qc::VR_Test_BeginFlags (QS ("loadmodels"), qk::VR_TEST_LOUD);
 	G->vr_lm_n = qc::VR_LMTest_Count ();
-	int names = qstr::empty.id ();
+	int names = QS ("").id ();
 	float i = 0.0f;
 	while (frame.turn () && (i < G->vr_lm_n))
 	{
 		qc::VR_LMTest_Item (i);
 		int t90 = qc::VR_LMTest_ItemName ().id ();
-		names = bi::sprintf (qstr::s_s, names, QF (t90)).id ();
+		names = bi::sprintf (QS ("%s %s"), names, QF (t90)).id ();
 		i = i + 1.0f;
 	}
-	qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::loadmodels_g_weapons_id_ad_melee, G->vr_lm_n, names).bits ())));
+	qc::VR_Test_Print (Str (
+	    QI (bi::sprintf (QS ("loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n"), G->vr_lm_n, names).bits ())));
 	// if(vr_lm_n < VR_LM_SLOTS)
 	if (G->vr_lm_n < 8.0f)
 	{
-		qc::VR_Test_Check (0.0f, qstr::fewer_weapons_than_slots);
+		qc::VR_Test_Check (0.0f, QS ("fewer weapons than slots"));
 		qc::VR_Test_Verdict ();
 		return;
 	}
@@ -393,7 +385,7 @@ void VR_LMTest_Frame ()
 	{
 		return;
 	}
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (p == G->world.ofs ())
 	{
 		return;
@@ -418,7 +410,7 @@ void VR_LMTest_Frame ()
 	}
 	qc::VR_LMTest_SetBatch (Ent (p), G->vr_lm_batch);
 	G->vr_lm_wait = 1.0f;
-	bi::localcmd (qstr::save_qvr_loadmodels_nl_load_qvr);
+	bi::localcmd (QS ("save qvr_loadmodels\nload qvr_loadmodels\n"));
 }
 } // namespace qc
 

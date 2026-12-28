@@ -24,12 +24,6 @@ constexpr int demon1_pain = 4998;
 constexpr int demon_die = 5008;
 constexpr int Demon_MeleeAttack = 5009;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
-constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -48,7 +42,7 @@ void demon1_start ()
 		n = bi::spawn ().ofs ();
 		bi::setorigin (Ent (n), E (G->self)->origin);
 		Ent (n).set (&qfields::angles, E (G->self)->angles);
-		Ent (n).set (&qfields::classname, qstr::monster_demon1);
+		Ent (n).set (&qfields::classname, QS ("monster_demon1"));
 		Ent (n).set (&qfields::spawnflags, E (G->self)->spawnflags);
 		Ent (n).set (&qfields::target, E (G->self)->target);
 		Ent (n).set (&qfields::killtarget, E (G->self)->killtarget);
@@ -74,7 +68,7 @@ void demon1_start ()
 	}
 	Ent (n).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	Ent (n).set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (Ent (n), qstr::progs_demon_mdl);
+	bi::setmodel (Ent (n), QS ("progs/demon.mdl"));
 	bi::setsize (Ent (n), qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	G->self = Ent (n);
 	qc::teleport_glitter (game::self ());

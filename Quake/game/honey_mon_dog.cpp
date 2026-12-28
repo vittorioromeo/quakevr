@@ -24,12 +24,6 @@ constexpr int dog_leap1 = 5055;
 constexpr int dog_pain = 5086;
 constexpr int dog_die = 5105;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_dog {53519}; // "monster_dog"
-constexpr game::StrImm progs_dog_mdl {55469}; // "progs/dog.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -48,7 +42,7 @@ void dog_start ()
 		n = bi::spawn ().ofs ();
 		bi::setorigin (Ent (n), E (G->self)->origin);
 		Ent (n).set (&qfields::angles, E (G->self)->angles);
-		Ent (n).set (&qfields::classname, qstr::monster_dog);
+		Ent (n).set (&qfields::classname, QS ("monster_dog"));
 		Ent (n).set (&qfields::spawnflags, E (G->self)->spawnflags);
 		Ent (n).set (&qfields::target, E (G->self)->target);
 		Ent (n).set (&qfields::killtarget, E (G->self)->killtarget);
@@ -74,7 +68,7 @@ void dog_start ()
 	}
 	Ent (n).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	Ent (n).set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (Ent (n), qstr::progs_dog_mdl);
+	bi::setmodel (Ent (n), QS ("progs/dog.mdl"));
 	bi::setsize (Ent (n), glm::vec3 (-32.0f, -32.0f, -24.0f), glm::vec3 (32.0f, 32.0f, 40.0f));
 	G->self = Ent (n);
 	qc::teleport_glitter (game::self ());

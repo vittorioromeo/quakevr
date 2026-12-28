@@ -49,23 +49,6 @@ constexpr int plat2_crush = 7963;
 constexpr int func_new_plat = 7964;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm plat {56292}; // "plat"
-constexpr game::StrImm plat2_crush_bad_self_state_nl {62445}; // "plat2_crush: bad self.state\n"
-constexpr game::StrImm plat_new_crush_bad_self_state {62444}; // "plat_new_crush: bad self.state\n"
-constexpr game::StrImm plats_medplat1_wav {56763}; // "plats/medplat1.wav"
-constexpr game::StrImm plats_medplat2_wav {56764}; // "plats/medplat2.wav"
-constexpr game::StrImm plats_plat1_wav {56761}; // "plats/plat1.wav"
-constexpr game::StrImm plats_plat2_wav {56762}; // "plats/plat2.wav"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm sound_plats_medplat1_wav {62446}; // "sound/plats/medplat1.wav"
-constexpr game::StrImm sound_plats_medplat2_wav {62447}; // "sound/plats/medplat2.wav"
-constexpr game::StrImm sound_plats_plat1_wav {62448}; // "sound/plats/plat1.wav"
-constexpr game::StrImm sound_plats_plat2_wav {62449}; // "sound/plats/plat2.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -126,7 +109,7 @@ void dn_and_wait_crush ()
 		qc::dn_and_wait_go_up (game::self ());
 		return;
 	}
-	bi::objerror (qstr::plat_new_crush_bad_self_state);
+	bi::objerror (QS ("plat_new_crush: bad self.state\n"));
 }
 
 // rogue_newplats.qc:62
@@ -191,7 +174,7 @@ void toggle_crush ()
 		qc::toggle_go_up (game::self ());
 		return;
 	}
-	bi::objerror (qstr::plat_new_crush_bad_self_state);
+	bi::objerror (QS ("plat_new_crush: bad self.state\n"));
 }
 
 // rogue_newplats.qc:117
@@ -403,7 +386,7 @@ void plat2_center_touch ()
 {
 	QCPP_FN (plat2_center_touch);
 	float otherState;
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -497,7 +480,7 @@ void plat2_crush ()
 		qc::plat2_go_up (game::self ());
 		return;
 	}
-	bi::objerror (qstr::plat2_crush_bad_self_state_nl);
+	bi::objerror (QS ("plat2_crush: bad self.state\n"));
 }
 
 /*QUAKED func_new_plat (0 .5 .8) ? DN_N_WAIT PLT_TOGGLE ELEVATOR START_AT_TOP PLAT2 P2_BOTTOM
@@ -543,11 +526,11 @@ void func_new_plat (Ent self)
 	QCPP_FN (func_new_plat);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/plats/medplat1.wav", "sound/plats/medplat2.wav", "sound/plats/plat1.wav", "sound/plats/plat2.wav"), "Rogue")) { return;
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_plats_medplat1_wav,
-	                                                qstr::sound_plats_medplat2_wav,
-	                                                qstr::sound_plats_plat1_wav,
-	                                                qstr::sound_plats_plat2_wav),
-	                                   qstr::rogue)))
+	                                   qc::VR_Has4 (QS ("sound/plats/medplat1.wav"),
+	                                                QS ("sound/plats/medplat2.wav"),
+	                                                QS ("sound/plats/plat1.wav"),
+	                                                QS ("sound/plats/plat2.wav")),
+	                                   QS ("Rogue"))))
 	{
 		return;
 	}
@@ -566,21 +549,21 @@ void func_new_plat (Ent self)
 	}
 	if (self->sounds == 1.0f)
 	{
-		bi::precache_sound (qstr::plats_plat1_wav);
-		bi::precache_sound (qstr::plats_plat2_wav);
-		self.set (&qfields::noise, qstr::plats_plat1_wav);
-		self.set (&qfields::noise1, qstr::plats_plat2_wav);
+		bi::precache_sound (QS ("plats/plat1.wav"));
+		bi::precache_sound (QS ("plats/plat2.wav"));
+		self.set (&qfields::noise, QS ("plats/plat1.wav"));
+		self.set (&qfields::noise1, QS ("plats/plat2.wav"));
 	}
 	if (self->sounds == 2.0f)
 	{
-		bi::precache_sound (qstr::plats_medplat1_wav);
-		bi::precache_sound (qstr::plats_medplat2_wav);
-		self.set (&qfields::noise, qstr::plats_medplat1_wav);
-		self.set (&qfields::noise1, qstr::plats_medplat2_wav);
+		bi::precache_sound (QS ("plats/medplat1.wav"));
+		bi::precache_sound (QS ("plats/medplat2.wav"));
+		self.set (&qfields::noise, QS ("plats/medplat1.wav"));
+		self.set (&qfields::noise1, QS ("plats/medplat2.wav"));
 	}
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	self.set (&qfields::classname, qstr::plat);
+	self.set (&qfields::classname, QS ("plat"));
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	bi::setorigin (self, self->origin);

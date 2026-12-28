@@ -42,49 +42,6 @@ constexpr int VR_DCTest_Think = 19804;
 constexpr int VR_DCTest_Frame = 19805;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ad_defender_s_shotgun {71107}; // "AD defender's shotgun"
-constexpr game::StrImm ad_grenade_soldier_s_launcher {71105}; // "AD grenade soldier's launcher"
-constexpr game::StrImm ad_plasma_rifle {71106}; // "AD plasma rifle"
-constexpr game::StrImm ad_rocket_soldier_s_launcher {71104}; // "AD rocket soldier's launcher"
-constexpr game::StrImm by_s_credited_g_s_nl {71113}; // " (by %s): credited %g: %s\n"
-constexpr game::StrImm dmgcredit {71115}; // "dmgcredit"
-constexpr game::StrImm dmgcredit_s_not_there_skipped_nl {71114}; // "dmgcredit: %s: not there, skipped\n"
-constexpr game::StrImm dmgcredit_s_own_g_s_last {71112}; // "dmgcredit: %s: own %g %s, last %g %s"
-constexpr game::StrImm dmgcredit_s_pass_g_muzzle_v {71111}; // "dmgcredit: %s pass %g: muzzle %v aim %v target %v, clip %..."
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm enforcer_s_rifle {58099}; // "enforcer's rifle"
-constexpr game::StrImm fail {53507}; // "FAIL"
-constexpr game::StrImm grenade {53559}; // "grenade"
-constexpr game::StrImm grunt_s_shotgun {71103}; // "grunt's shotgun"
-constexpr game::StrImm hit {53771}; // "hit"
-constexpr game::StrImm laser_cannon {71100}; // "laser cannon"
-constexpr game::StrImm lava_nails {54060}; // "lava nails"
-constexpr game::StrImm lava_super_nails {71101}; // "lava super nails"
-constexpr game::StrImm lightning {55236}; // "lightning"
-constexpr game::StrImm multi_grenades {71102}; // "multi grenades"
-constexpr game::StrImm multi_rockets {54061}; // "multi rockets"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm nails {54057}; // "nails"
-constexpr game::StrImm pass {53506}; // "PASS"
-constexpr game::StrImm plasma {53560}; // "plasma"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
-constexpr game::StrImm proximity_grenade {54682}; // "proximity grenade"
-constexpr game::StrImm refused {60959}; // "refused"
-constexpr game::StrImm rocket {53558}; // "rocket"
-constexpr game::StrImm shotgun {58864}; // "shotgun"
-constexpr game::StrImm super_nails {58868}; // "super nails"
-constexpr game::StrImm super_shotgun {58865}; // "super shotgun"
-constexpr game::StrImm thrown_axe {71108}; // "thrown axe"
-constexpr game::StrImm thrown_laser_cannon {71109}; // "thrown laser cannon"
-constexpr game::StrImm vr_dmgcredit_target {71110}; // "vr_dmgcredit_target"
-constexpr game::StrImm vr_dmgcredit_test {51937}; // "vr_dmgcredit_test"
-constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -213,89 +170,89 @@ Str VR_DCTest_Name (float i)
 	QCPP_FN (VR_DCTest_Name);
 	if (i == 0.0f)
 	{
-		return qstr::shotgun;
+		return QS ("shotgun");
 	}
 	if (i == 1.0f)
 	{
-		return qstr::super_shotgun;
+		return QS ("super shotgun");
 	}
 	if (i == 2.0f)
 	{
-		return qstr::nails;
+		return QS ("nails");
 	}
 	if (i == 3.0f)
 	{
-		return qstr::super_nails;
+		return QS ("super nails");
 	}
 	if (i == 4.0f)
 	{
-		return qstr::grenade;
+		return QS ("grenade");
 	}
 	if (i == 5.0f)
 	{
-		return qstr::rocket;
+		return QS ("rocket");
 	}
 	if (i == 6.0f)
 	{
-		return qstr::lightning;
+		return QS ("lightning");
 	}
 	if (i == 7.0f)
 	{
-		return qstr::laser_cannon;
+		return QS ("laser cannon");
 	}
 	if (i == 8.0f)
 	{
-		return qstr::proximity_grenade;
+		return QS ("proximity grenade");
 	}
 	if (i == 9.0f)
 	{
-		return qstr::lava_nails;
+		return QS ("lava nails");
 	}
 	if (i == 10.0f)
 	{
-		return qstr::lava_super_nails;
+		return QS ("lava super nails");
 	}
 	if (i == 11.0f)
 	{
-		return qstr::multi_grenades;
+		return QS ("multi grenades");
 	}
 	if (i == 12.0f)
 	{
-		return qstr::multi_rockets;
+		return QS ("multi rockets");
 	}
 	if (i == 13.0f)
 	{
-		return qstr::plasma;
+		return QS ("plasma");
 	}
 	if (i == 14.0f)
 	{
-		return qstr::grunt_s_shotgun;
+		return QS ("grunt's shotgun");
 	}
 	if (i == 15.0f)
 	{
-		return qstr::enforcer_s_rifle;
+		return QS ("enforcer's rifle");
 	}
 	if (i == 16.0f)
 	{
-		return qstr::ad_rocket_soldier_s_launcher;
+		return QS ("AD rocket soldier's launcher");
 	}
 	if (i == 17.0f)
 	{
-		return qstr::ad_grenade_soldier_s_launcher;
+		return QS ("AD grenade soldier's launcher");
 	}
 	if (i == 18.0f)
 	{
-		return qstr::ad_plasma_rifle;
+		return QS ("AD plasma rifle");
 	}
 	if (i == 19.0f)
 	{
-		return qstr::ad_defender_s_shotgun;
+		return QS ("AD defender's shotgun");
 	}
 	if (i == 20.0f)
 	{
-		return qstr::thrown_axe;
+		return QS ("thrown axe");
 	}
-	return qstr::thrown_laser_cannon;
+	return QS ("thrown laser cannon");
 }
 
 // vr_dmgcredit_test.qc:85
@@ -419,13 +376,13 @@ void VR_DCTest_Place (Ent self, float xDist, float xItems)
 	if (t == G->world.ofs ())
 	{
 		t = bi::spawn ().ofs ();
-		Ent (t).set (&qfields::classname, qstr::vr_dmgcredit_target);
+		Ent (t).set (&qfields::classname, QS ("vr_dmgcredit_target"));
 		Ent (t).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		Ent (t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		Ent (t).set (&qfields::th_pain, game::Fn (fnum::VR_DCTest_TargetPain));
 		Ent (t).set (&qfields::th_die, game::Fn (fnum::VR_DCTest_TargetDie));
-		bi::setmodel (Ent (t), qstr::progs_player_mdl);
+		bi::setmodel (Ent (t), QS ("progs/player.mdl"));
 		bi::setsize (Ent (t), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 		G->vr_dctest_target = Ent (t);
 	}
@@ -572,10 +529,10 @@ Str VR_DCTest_Hit (float b)
 	// string(float b) VR_DCTest_Hit = { return b ? "hit" : "refused"; };
 	if (b != 0.0f)
 	{
-		ternary = qstr::hit.id ();
+		ternary = QS ("hit").id ();
 		return Str (ternary);
 	}
-	ternary = qstr::refused.id ();
+	ternary = QS ("refused").id ();
 	return Str (ternary);
 }
 
@@ -619,7 +576,7 @@ void VR_DCTest_Think ()
 		// (what struck it in either pass)
 		if (!QI (G->vr_dctest_pass))
 		{
-			G->vr_dctest_by = qstr::empty;
+			G->vr_dctest_by = QS ("");
 		}
 		float clip = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
 		qc::VR_DCTest_Fire (i);
@@ -631,7 +588,7 @@ void VR_DCTest_Think ()
 			// vr_dctest_target.origin, clip, VRGetEntWeaponClip(p, cVR_MainHand)));
 			glm::vec3 v3 = qc::VRGetWeaponFireRotFwd (game::self (), 1.0f);
 			float t90 = qc::VRGetEntWeaponClip (Ent (p), 1.0f);
-			bi::dprint (bi::sprintf (qstr::dmgcredit_s_pass_g_muzzle_v,
+			bi::dprint (bi::sprintf (QS ("dmgcredit: %s pass %g: muzzle %v aim %v target %v, clip %g -> %g\n"),
 			                         t0,
 			                         G->vr_dctest_pass,
 			                         v4,
@@ -674,10 +631,16 @@ void VR_DCTest_Think ()
 	float ok = credited == own;
 	t0 = qc::VR_DCTest_Name (i).bits ();
 	int t1 = QI (qc::VR_DCTest_Hit (G->vr_dctest_ownhit).bits ());
-	bi::bprint (
-	    bi::sprintf (qstr::dmgcredit_s_own_g_s_last, t0, own, t1, last, qc::VR_DCTest_Hit (G->vr_dctest_hit).bits ()));
-	bi::bprint (
-	    bi::sprintf (qstr::by_s_credited_g_s_nl, G->vr_dctest_by, credited, ok != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
+	bi::bprint (bi::sprintf (QS ("dmgcredit: %s: own %g %s, last %g %s"),
+	                         t0,
+	                         own,
+	                         t1,
+	                         last,
+	                         qc::VR_DCTest_Hit (G->vr_dctest_hit).bits ()));
+	bi::bprint (bi::sprintf (QS (" (by %s): credited %g: %s\n"),
+	                         G->vr_dctest_by,
+	                         credited,
+	                         ok != 0.0f ? QS ("PASS").id () : QS ("FAIL").id ()));
 	qc::VR_Test_Count (ok);
 	G->vr_dctest_pass = 0.0f;
 	G->vr_dctest_index = G->vr_dctest_index + 1.0f;
@@ -690,7 +653,8 @@ void VR_DCTest_Think ()
 		}
 		if (!(t0 && QF (t1)))
 			break;
-		bi::bprint (bi::sprintf (qstr::dmgcredit_s_not_there_skipped_nl, qc::VR_DCTest_Name (G->vr_dctest_index).bits ()));
+		bi::bprint (
+		    bi::sprintf (QS ("dmgcredit: %s: not there, skipped\n"), qc::VR_DCTest_Name (G->vr_dctest_index).bits ()));
 		G->vr_dctest_index = G->vr_dctest_index + 1.0f;
 	}
 	if (G->vr_dctest_index >= G->vr_dctest_end)
@@ -699,7 +663,7 @@ void VR_DCTest_Think ()
 		qc::VR_DCTest_ClearShots (Ent (p));
 		Ent (p).set (&qfields::flags,
 		             (E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE)) + G->vr_dctest_godmode);
-		bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_dctest_grip).bits ())));
+		bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_dctest_grip).bits ())));
 		bi::remove (G->vr_dctest_target);
 		G->vr_dctest_target = G->world;
 		bi::remove (G->self);
@@ -715,8 +679,8 @@ void VR_DCTest_Frame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_dmgcredit_test, qstr::n0);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	bi::cvar_set (QS ("vr_dmgcredit_test"), QS ("0"));
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (p == G->world.ofs ())
 	{
 		return;
@@ -724,7 +688,7 @@ void VR_DCTest_Frame ()
 	G->vr_dctest_player = Ent (p);
 	G->vr_dctest_ticks = 0.0f;
 	G->vr_dctest_pass = 0.0f;
-	qc::VR_Test_BeginFlags (qstr::dmgcredit, qk::VR_TEST_LOUD);
+	qc::VR_Test_BeginFlags (QS ("dmgcredit"), qk::VR_TEST_LOUD);
 	G->vr_dctest_index = 0.0f;
 	G->vr_dctest_end = qk::VR_DCTEST_COUNT;
 	// if(ask >= 100 && ask < 100 + VR_DCTEST_COUNT) // (one weapon's)
@@ -735,17 +699,18 @@ void VR_DCTest_Frame ()
 	}
 	if (!QI (qc::VR_DCTest_Available (G->vr_dctest_index)))
 	{
-		bi::bprint (bi::sprintf (qstr::dmgcredit_s_not_there_skipped_nl, qc::VR_DCTest_Name (G->vr_dctest_index).bits ()));
+		bi::bprint (
+		    bi::sprintf (QS ("dmgcredit: %s: not there, skipped\n"), qc::VR_DCTest_Name (G->vr_dctest_index).bits ()));
 		return;
 	}
 	G->vr_dctest_home = E (p)->origin;
 	G->vr_dctest_godmode = (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 	G->vr_dctest_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
-	bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
+	bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 	// (the blasts at the target: the player unhurt)
 	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	int d = bi::spawn ().ofs ();
-	Ent (d).set (&qfields::classname, qstr::vr_dmgcredit_test);
+	Ent (d).set (&qfields::classname, QS ("vr_dmgcredit_test"));
 	Ent (d).set (&qfields::think, game::Fn (fnum::VR_DCTest_Think));
 	Ent (d).set (&qfields::nextthink, G->time + 0.100000001f);
 }

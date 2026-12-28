@@ -32,19 +32,6 @@ constexpr int SUB_Null = 879;
 constexpr int SUB_Remove = 881;
 constexpr int MG_trigger_explosion_use = 1818;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_candle_mdl {58131}; // "progs/candle.mdl"
-constexpr game::StrImm progs_lantern_mdl {58132}; // "progs/lantern.mdl"
-constexpr game::StrImm progs_rubble_mdl {62442}; // "progs/rubble.mdl"
-constexpr game::StrImm progs_vr_rock4_mdl {55056}; // "progs/vr_rock4.mdl"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm rubble {62283}; // "rubble"
-constexpr game::StrImm rubble_generator_has_no_target {62443}; // "rubble_generator has no target!"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -62,14 +49,12 @@ Default style is 0
 void light_lantern (Ent self)
 {
 	QCPP_FN (light_lantern);
-	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_lantern_mdl, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::VR_Has4 (QS ("progs/lantern.mdl"), QS (""), QS (""), QS ("")), QS ("Rogue"))))
 	{
 		return;
 	}
-	bi::precache_model (qstr::progs_lantern_mdl);
-	bi::setmodel (self, qstr::progs_lantern_mdl);
+	bi::precache_model (QS ("progs/lantern.mdl"));
+	bi::setmodel (self, QS ("progs/lantern.mdl"));
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// QVR: made by the toolgun: a prop, its flame behind glass (vr_walltorch.qc)
@@ -88,14 +73,12 @@ Default style is 0
 void light_candle (Ent self)
 {
 	QCPP_FN (light_candle);
-	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_candle_mdl, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::VR_Has4 (QS ("progs/candle.mdl"), QS (""), QS (""), QS ("")), QS ("Rogue"))))
 	{
 		return;
 	}
-	bi::precache_model (qstr::progs_candle_mdl);
-	bi::setmodel (self, qstr::progs_candle_mdl);
+	bi::precache_model (QS ("progs/candle.mdl"));
+	bi::setmodel (self, QS ("progs/candle.mdl"));
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// QVR: made by the toolgun: a prop (vr_walltorch.qc)
@@ -111,7 +94,7 @@ void light_candle (Ent self)
 void rubble_touch ()
 {
 	QCPP_FN (rubble_touch);
-	if (QCPP_SEQ (E (G->other)->classname, qstr::player) || (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("player")) || (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER))
 	{
 		if (qbi::vlen (E (G->self)->velocity) > 0.0f)
 		{
@@ -131,11 +114,11 @@ void rubble_throw (Ent self)
 	throw_.z = (throw_.z + (qbi::random () * 0.200000003f)) - 0.100000001f;
 	rubble = bi::spawn ().ofs ();
 	Ent (rubble).set (&qfields::owner, self);
-	Ent (rubble).set (&qfields::classname, qstr::rubble);
+	Ent (rubble).set (&qfields::classname, QS ("rubble"));
 	Ent (rubble).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	Ent (rubble).set (&qfields::solid, qk::SOLID_BBOX);
 	Ent (rubble).set (&qfields::velocity, throw_ * 300.0f);
-	bi::setmodel (Ent (rubble), Str (QI (qc::VR_ModelOr (qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
+	bi::setmodel (Ent (rubble), Str (QI (qc::VR_ModelOr (QS ("progs/rubble.mdl"), QS ("progs/vr_rock4.mdl")).bits ())));
 	bi::setsize (Ent (rubble), glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
 	bi::setorigin (Ent (rubble), self->origin);
 	Ent (rubble).set (&qfields::touch, game::Fn (fnum::rubble_touch));
@@ -180,10 +163,10 @@ delay - time between rubble pieces (Default 5 sec)
 void rubble_generator (Ent self)
 {
 	QCPP_FN (rubble_generator);
-	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr (QS ("progs/rubble.mdl"), QS ("progs/vr_rock4.mdl")).bits ())));
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::rubble_generator_has_no_target);
+		bi::objerror (QS ("rubble_generator has no target!"));
 	}
 	if (!QI (self->delay))
 	{

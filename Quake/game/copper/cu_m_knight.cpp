@@ -120,20 +120,6 @@ constexpr int cu_monster_knight = 23226;
 constexpr int cu_SUB_Null = 21828;
 constexpr int cu_CheckAttack = 21888;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm knight_idle_wav {55559}; // "knight/idle.wav"
-constexpr game::StrImm knight_kdeath_wav {55557}; // "knight/kdeath.wav"
-constexpr game::StrImm knight_khurt_wav {55558}; // "knight/khurt.wav"
-constexpr game::StrImm knight_ksight_wav {53629}; // "knight/ksight.wav"
-constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
-constexpr game::StrImm knight_sword2_wav {54237}; // "knight/sword2.wav"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm progs_h_knight_mdl {53711}; // "progs/h_knight.mdl"
-constexpr game::StrImm progs_knight_mdl {55473}; // "progs/knight.mdl"
-constexpr game::StrImm was_slashed_by_a_knight {76055}; // "was slashed by a Knight"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -148,7 +134,7 @@ static void cu_knight_walk1_act (Ent)
 	// void() cu_knight_walk1 =[ $walk1,  cu_knight_walk2 ] {
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::knight_idle_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("knight/idle.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::cu_ai_walk (3.0f);
 }
@@ -160,7 +146,7 @@ static void cu_knight_run1_act (Ent)
 	// void() cu_knight_run1 =[ $runb1,  cu_knight_run2 ]
 	if (qbi::random () < 0.200000003f && G->time > E (G->self)->cu_show_hostile)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::knight_idle_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("knight/idle.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (16.0f);
@@ -173,11 +159,11 @@ static void cu_knight_runatk1_act (Ent)
 	// void() cu_knight_runatk1 =[ $runattack1,  cu_knight_runatk2 ]
 	if (qbi::random () > 0.5f)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("knight/sword2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("knight/sword1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	qc::cu_nmfast (game::self ());
 	qc::cu_ai_charge (20.0f);
@@ -188,7 +174,7 @@ static void cu_knight_atk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_knight_atk1 =[ $attackb1,  cu_knight_atk2 ]
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("knight/sword1.wav"), 1.0f, qk::ATTN_NORM);
 	qc::cu_nmfast (game::self ());
 	qc::cu_ai_charge (0.0f);
 }
@@ -216,7 +202,7 @@ void cu_knight_pain (Ent self, Ent, float)
 	{
 		return;
 	}
-	qc::sound (self, qk::CHAN_VOICE, qstr::knight_khurt_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("knight/khurt.wav"), 1.0f, qk::ATTN_NORM);
 	float cu_r = qbi::random ();
 	if (cu_r < 0.850000024f)
 	{
@@ -235,10 +221,10 @@ void cu_knight_die (Ent self)
 	QCPP_FN (cu_knight_die);
 	if (self->health < -40.0f)
 	{
-		qc::cu_Gib (self, qstr::progs_h_knight_mdl, self->health);
+		qc::cu_Gib (self, QS ("progs/h_knight.mdl"), self->health);
 		return;
 	}
-	qc::sound (self, qk::CHAN_VOICE, qstr::knight_kdeath_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("knight/kdeath.wav"), 1.0f, qk::ATTN_NORM);
 	if (qbi::random () < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::cu_knight_die1));
@@ -251,9 +237,9 @@ void cu_knight_die (Ent self)
 void cu_monster_knight_spawn ()
 {
 	QCPP_FN (cu_monster_knight_spawn);
-	game::self ().set (&qfields::classname, qstr::monster_knight);
+	game::self ().set (&qfields::classname, QS ("monster_knight"));
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	bi::setmodel (G->self, qstr::progs_knight_mdl);
+	bi::setmodel (G->self, QS ("progs/knight.mdl"));
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	game::self ().set (&qfields::health, 72.0f);
 	game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY));
@@ -266,7 +252,7 @@ void cu_monster_knight_spawn ()
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_CheckAttack));
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
-		game::self ().set (&qfields::deathtype, qstr::was_slashed_by_a_knight);
+		game::self ().set (&qfields::deathtype, QS ("was slashed by a Knight"));
 	}
 	qc::cu_nmspeed (game::self (), 0.075000003f);
 	qc::cu_walkmonster_start ();
@@ -311,14 +297,14 @@ void cu_monster_knight ()
 		bi::remove (G->self);
 		return;
 	}
-	bi::precache_model (qstr::progs_knight_mdl);
-	bi::precache_model (qstr::progs_h_knight_mdl);
-	bi::precache_sound (qstr::knight_kdeath_wav);
-	bi::precache_sound (qstr::knight_khurt_wav);
-	bi::precache_sound (qstr::knight_ksight_wav);
-	bi::precache_sound (qstr::knight_sword1_wav);
-	bi::precache_sound (qstr::knight_sword2_wav);
-	bi::precache_sound (qstr::knight_idle_wav);
+	bi::precache_model (QS ("progs/knight.mdl"));
+	bi::precache_model (QS ("progs/h_knight.mdl"));
+	bi::precache_sound (QS ("knight/kdeath.wav"));
+	bi::precache_sound (QS ("knight/khurt.wav"));
+	bi::precache_sound (QS ("knight/ksight.wav"));
+	bi::precache_sound (QS ("knight/sword1.wav"));
+	bi::precache_sound (QS ("knight/sword2.wav"));
+	bi::precache_sound (QS ("knight/idle.wav"));
 	game::self ().set (&qfields::health, 72.0f);
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_knight_spawner)) != 0.0f)

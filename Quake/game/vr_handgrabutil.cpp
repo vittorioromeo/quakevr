@@ -26,14 +26,6 @@ constexpr int VR_HandGrabUtil_UpdateState = 554;
 constexpr int VR_HandGrabUtil_StartedHandGrabbing = 557;
 constexpr int VR_FoeGrab_HandHolds = 559;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm grip_s_s_main_hand_s {53512}; // "grip: %s's main hand %s at %.3f\n"
-constexpr game::StrImm grip_s_s_off_hand_s {53515}; // "grip: %s's off hand %s at %.3f\n"
-constexpr game::StrImm let_go {53514}; // "let go"
-constexpr game::StrImm pressed {53513}; // "pressed"
-} // namespace qstr
 namespace bi = game::bi;
 
 // pouchtrigger (GitHub #85 item 2): the hands' bits the trigger take reads (QVR_VRBITS0_*: vr_client.cpp VrBits0) and
@@ -100,18 +92,20 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 	     (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_PREVGRABBING)))))
 	{
 		int ternary = !((!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING)) != 0.0f)
-		                  ? qstr::pressed.id ()
-		                  : qstr::let_go.id ();
-		bi::dprint (bi::sprintf (qstr::grip_s_s_main_hand_s, E (xEntPlayer)->netname.bits (), ternary, G->time));
+		                  ? QS ("pressed").id ()
+		                  : QS ("let go").id ();
+		bi::dprint (
+		    bi::sprintf (QS ("grip: %s's main hand %s at %.3f\n"), E (xEntPlayer)->netname.bits (), ternary, G->time));
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_debug_carry) >= 2.0f &&
 	    (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) !=
 	        (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_PREVGRABBING))))
 	{
 		int ternary_77501 = !((!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING)) != 0.0f)
-		                        ? qstr::pressed.id ()
-		                        : qstr::let_go.id ();
-		bi::dprint (bi::sprintf (qstr::grip_s_s_off_hand_s, E (xEntPlayer)->netname.bits (), ternary_77501, G->time));
+		                        ? QS ("pressed").id ()
+		                        : QS ("let go").id ();
+		bi::dprint (
+		    bi::sprintf (QS ("grip: %s's off hand %s at %.3f\n"), E (xEntPlayer)->netname.bits (), ternary_77501, G->time));
 	}
 	qc::VR_PouchTrig_Frame (xEntPlayer); // (pouchtrigger: the triggers' presses, as the grips')
 }

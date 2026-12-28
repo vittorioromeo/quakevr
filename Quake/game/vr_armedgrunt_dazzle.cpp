@@ -43,15 +43,6 @@ constexpr int VR_DazzleStudio_WeaponName = 20175;
 constexpr int VR_DazzleStudio_Bayonet = 20176;
 constexpr int VR_DazzleStudio_Held = 20177;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm plasma_gun {68118}; // "Plasma Gun"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm shadow_axe {68115}; // "Shadow Axe"
-constexpr game::StrImm widowmaker {70372}; // "Widowmaker"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -149,14 +140,14 @@ void VR_AG_DazzleTick (Ent g_)
 	glm::vec3 keepF = G->v_forward;
 	glm::vec3 keepR = G->v_right;
 	glm::vec3 keepU = G->v_up;
-	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && pl)
 	{
 		if (E (pl)->health > 0.0f)
 		{
 			lit = qbi::max_ (lit, qc::VR_AG_DazzleFrom (g_, Ent (pl)));
 		}
-		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
+		pl = bi::find (Ent (pl), fld::classname, QS ("player")).ofs ();
 	}
 	G->v_forward = keepF;
 	G->v_right = keepR;
@@ -514,7 +505,7 @@ game::Str VR_DazzleStudio_WeaponName (float kind, float code, float with)
 	t1 = G->vr_ag_dec_wid == WID_FIST;
 	if (t0 || t1)
 	{
-		return qstr::empty;
+		return QS ("");
 	}
 	float wid = G->vr_ag_dec_wid;
 	float fl = G->vr_ag_dec_flags;
@@ -522,27 +513,27 @@ game::Str VR_DazzleStudio_WeaponName (float kind, float code, float with)
 	float t91 = qbi::floor (bi::pow (2.0f, qc::VR_AG_Class (wid)));
 	if (!QI ((float)((int)G->vr_am_classes & (int)t91)))
 	{
-		return qstr::empty;
+		return QS ("");
 	}
 	if (with == 0.0f && !qc::VR_AG_Pairable (wid, fl))
 	{
-		return qstr::empty;
+		return QS ("");
 	}
 	if (with > 0.0f && (!qc::VR_AG_Decode (with) || !qc::VR_AG_Pairs (G->vr_ag_dec_wid, G->vr_ag_dec_flags, wid, fl)))
 	{
-		return qstr::empty;
+		return QS ("");
 	}
 	if (code == qk::VR_AG_CODE_SHADOWAXE)
 	{
-		return qstr::shadow_axe;
+		return QS ("Shadow Axe");
 	}
 	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
-		return qstr::widowmaker;
+		return QS ("Widowmaker");
 	}
 	if (code == qk::VR_AG_CODE_PLASMAGUN)
 	{
-		return qstr::plasma_gun;
+		return QS ("Plasma Gun");
 	}
 	return qc::VR_AG_NameOf (wid, fl, G->world);
 }

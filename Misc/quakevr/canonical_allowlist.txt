@@ -366,6 +366,11 @@ game-test-check Quake/game/weaponident_test.cpp 1  # the test's own
 game-test-tally Quake/game/vr_humrepl_test.cpp 1  # the test's own
 
 # --- game-test-verdict: use VR_Test_Verdict (vr_testutil.cpp) or testkit::verdict (vr_testkit.hpp)
+game-test-verdict Quake/game/vr_ad_test.cpp 1  # the test's own (its text stood in game_defs.cpp)
+game-test-verdict Quake/game/vr_rigseq_test.cpp 1  # the test's own (its text stood in game_defs.cpp)
+game-test-verdict Quake/game/vr_smallgibs_test.cpp 2  # the test's own (its text stood in game_defs.cpp)
+game-test-verdict Quake/game/vr_testutil.cpp 2  # VR_Test_Verdict itself
+game-test-verdict Quake/game/vr_v1116_test.cpp 1  # the test's own (its text stood in game_defs.cpp)
 game-test-verdict Quake/game/vr_aihear_test.cpp 5  # the test's own (most: the line of a test without a player)
 game-test-verdict Quake/game/vr_bayonet3_test.cpp 1  # the test's own (most: the line of a test without a player)
 game-test-verdict Quake/game/vr_bayothrow_test.cpp 1  # the test's own (most: the line of a test without a player)

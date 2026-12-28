@@ -63,61 +63,6 @@ constexpr int SUB_Null = 879;
 constexpr int monster_use = 2451;
 constexpr int s_explode1 = 2849;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm assertion_failure_nl_trap_tesla_scan {62133}; // "Assertion failure!\n'trap_tesla_scan' at 604\nExpression ..."
-constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm empathy_shields {62115}; // "Empathy Shields"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm grenade {53559}; // "grenade"
-constexpr game::StrImm hipitems_empathy2_wav {53770}; // "hipitems/empathy2.wav"
-constexpr game::StrImm hipitems_empathy_wav {62114}; // "hipitems/empathy.wav"
-constexpr game::StrImm hipitems_horn_wav {62112}; // "hipitems/horn.wav"
-constexpr game::StrImm hipitems_spikmine_wav {62119}; // "hipitems/spikmine.wav"
-constexpr game::StrImm hiplaser {55221}; // "hiplaser"
-constexpr game::StrImm hipnotic {62108}; // "Hipnotic"
-constexpr game::StrImm hipweap_mjolhit_wav {56968}; // "hipweap/mjolhit.wav"
-constexpr game::StrImm horn_of_conjuring {62113}; // "Horn of Conjuring"
-constexpr game::StrImm is_electrocuted {62132}; // "is electrocuted"
-constexpr game::StrImm items_suit2_wav {54008}; // "items/suit2.wav"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm misc_tesla_wav {62134}; // "misc/tesla.wav"
-constexpr game::StrImm misc_weton_wav {62109}; // "misc/weton.wav"
-constexpr game::StrImm misc_wetsuit_wav {56571}; // "misc/wetsuit.wav"
-constexpr game::StrImm missile {55215}; // "missile"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_empathy_mdl {53434}; // "progs/empathy.mdl"
-constexpr game::StrImm progs_g_hammer_mdl {62116}; // "progs/g_hammer.mdl"
-constexpr game::StrImm progs_g_laserg_mdl {62117}; // "progs/g_laserg.mdl"
-constexpr game::StrImm progs_g_prox_mdl {62118}; // "progs/g_prox.mdl"
-constexpr game::StrImm progs_horn_mdl {53437}; // "progs/horn.mdl"
-constexpr game::StrImm progs_s_explod_spr {57005}; // "progs/s_explod.spr"
-constexpr game::StrImm progs_spikmine_mdl {62121}; // "progs/spikmine.mdl"
-constexpr game::StrImm progs_wetsuit_mdl {53433}; // "progs/wetsuit.mdl"
-constexpr game::StrImm proximity_grenade {54665}; // "proximity_grenade"
-constexpr game::StrImm sound_hipitems_empathy2_wav {53436}; // "sound/hipitems/empathy2.wav"
-constexpr game::StrImm sound_hipitems_empathy_wav {53435}; // "sound/hipitems/empathy.wav"
-constexpr game::StrImm sound_hipitems_horn_wav {53438}; // "sound/hipitems/horn.wav"
-constexpr game::StrImm sound_hipitems_spikmine_wav {62122}; // "sound/hipitems/spikmine.wav"
-constexpr game::StrImm sound_items_suit2_wav {62107}; // "sound/items/suit2.wav"
-constexpr game::StrImm sound_misc_null_wav {62123}; // "sound/misc/null.wav"
-constexpr game::StrImm sound_weapons_lhit_wav {62130}; // "sound/weapons/lhit.wav"
-constexpr game::StrImm sound_weapons_lstart_wav {62131}; // "sound/weapons/lstart.wav"
-constexpr game::StrImm sound_weapons_r_exp3_wav {62124}; // "sound/weapons/r_exp3.wav"
-constexpr game::StrImm suffers_the_wrath_of_god {62136}; // "suffers the wrath of God"
-constexpr game::StrImm trap_gods_wrath {62135}; // "trap_gods_wrath"
-constexpr game::StrImm trap_lightning_triggered {62129}; // "trap_lightning_triggered"
-constexpr game::StrImm trap_spike_mine {62120}; // "trap_spike_mine"
-constexpr game::StrImm was_blasted_by_a_spike_mine {62128}; // "was blasted by a spike mine"
-constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
-constexpr game::StrImm weapons_lstart_wav {57019}; // "weapons/lstart.wav"
-constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
-constexpr game::StrImm wetsuit {62110}; // "Wetsuit"
-constexpr game::StrImm you_got_the {53930}; // "You got the "
-constexpr game::StrImm you_got_the_horn_of_conjuring {62111}; // "You got the Horn of Conjuring\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -130,7 +75,7 @@ namespace qc
 void HIP_powerup_touch (Ent self)
 {
 	QCPP_FN (HIP_powerup_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -140,9 +85,9 @@ void HIP_powerup_touch (Ent self)
 	}
 	// (itemTouch fires its targets: Hipnotic's own call here fired them a second time)
 	G->item_taken = 1.0f;
-	qc::sprint (G->other, qstr::you_got_the);
+	qc::sprint (G->other, QS ("You got the "));
 	qc::sprint (G->other, self->netname);
-	qc::sprint (G->other, qstr::nl);
+	qc::sprint (G->other, QS ("\n"));
 	if (G->deathmatch != 0.0f)
 	{
 		self.set (&qfields::mdl, self->model);
@@ -151,7 +96,7 @@ void HIP_powerup_touch (Ent self)
 		self.set (&qfields::think, game::Fn (fnum::SUB_regen));
 	}
 	qc::sound (G->other, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	qc::VR_ItemUtil_EntAddItem (G->other, self->vr_itemId);
 	self.set (&qfields::model, G->string_null);
@@ -167,19 +112,19 @@ void item_artifact_wetsuit (Ent self)
 {
 	QCPP_FN (item_artifact_wetsuit);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_wetsuit_mdl, qstr::sound_items_suit2_wav, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("progs/wetsuit.mdl"), QS ("sound/items/suit2.wav"), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
 	self.set (&qfields::handtouch, game::Fn (fnum::HIP_powerup_touch));
-	bi::precache_model (qstr::progs_wetsuit_mdl);
-	bi::precache_sound (qstr::misc_wetsuit_wav);
-	bi::precache_sound (qstr::misc_weton_wav);
-	bi::precache_sound (qstr::items_suit2_wav);
-	self.set (&qfields::noise, qstr::misc_weton_wav);
-	bi::setmodel (self, qstr::progs_wetsuit_mdl);
-	self.set (&qfields::netname, qstr::wetsuit);
+	bi::precache_model (QS ("progs/wetsuit.mdl"));
+	bi::precache_sound (QS ("misc/wetsuit.wav"));
+	bi::precache_sound (QS ("misc/weton.wav"));
+	bi::precache_sound (QS ("items/suit2.wav"));
+	self.set (&qfields::noise, QS ("misc/weton.wav"));
+	bi::setmodel (self, QS ("progs/wetsuit.mdl"));
+	self.set (&qfields::netname, QS ("Wetsuit"));
 	self.set (&qfields::vr_itemId, qk::IID_WETSUIT);
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	qc::StartItem (self);
@@ -192,7 +137,7 @@ void horn_touch ()
 {
 	QCPP_FN (horn_touch);
 	const Ent self = game::self ();
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -206,9 +151,9 @@ void horn_touch ()
 	self.set (&qfields::model, G->string_null);
 	// (taken; its targets fired here, charmed: itemTouch doesn't fire them again uncharmed)
 	G->item_taken = qk::ITEM_TAKEN_FIRED;
-	qc::sprint (G->other, qstr::you_got_the_horn_of_conjuring);
+	qc::sprint (G->other, QS ("You got the Horn of Conjuring\n"));
 	qc::sound (G->other, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NONE);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	G->activator = G->other;
 	G->horn_active = 1.0f;
 	G->horn_charmer = G->other;
@@ -227,17 +172,17 @@ void item_hornofconjuring (Ent self)
 {
 	QCPP_FN (item_hornofconjuring);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_horn_mdl, qstr::sound_hipitems_horn_wav, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("progs/horn.mdl"), QS ("sound/hipitems/horn.wav"), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
 	self.set (&qfields::handtouch, game::Fn (fnum::horn_touch));
-	bi::precache_model (qstr::progs_horn_mdl);
-	bi::precache_sound (qstr::hipitems_horn_wav);
-	bi::setmodel (self, qstr::progs_horn_mdl);
-	self.set (&qfields::noise, qstr::hipitems_horn_wav);
-	self.set (&qfields::netname, qstr::horn_of_conjuring);
+	bi::precache_model (QS ("progs/horn.mdl"));
+	bi::precache_sound (QS ("hipitems/horn.wav"));
+	bi::setmodel (self, QS ("progs/horn.mdl"));
+	self.set (&qfields::noise, QS ("hipitems/horn.wav"));
+	self.set (&qfields::netname, QS ("Horn of Conjuring"));
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	qc::StartItem (self);
 	// VR: an object, taken at a holster (items.qc)
@@ -253,22 +198,22 @@ void item_artifact_empathy_shields (Ent self)
 	QCPP_FN (item_artifact_empathy_shields);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/empathy.mdl", "sound/hipitems/empathy.wav", "sound/hipitems/empathy2.wav", "sound/items/suit2.wav"), "Hipnotic")) { retu
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_empathy_mdl,
-	                                                qstr::sound_hipitems_empathy_wav,
-	                                                qstr::sound_hipitems_empathy2_wav,
-	                                                qstr::sound_items_suit2_wav),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("progs/empathy.mdl"),
+	                                                QS ("sound/hipitems/empathy.wav"),
+	                                                QS ("sound/hipitems/empathy2.wav"),
+	                                                QS ("sound/items/suit2.wav")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
 	self.set (&qfields::handtouch, game::Fn (fnum::HIP_powerup_touch));
-	bi::precache_model (qstr::progs_empathy_mdl);
-	bi::precache_sound (qstr::hipitems_empathy_wav);
-	bi::precache_sound (qstr::hipitems_empathy2_wav);
-	bi::precache_sound (qstr::items_suit2_wav);
-	bi::setmodel (self, qstr::progs_empathy_mdl);
-	self.set (&qfields::noise, qstr::hipitems_empathy_wav);
-	self.set (&qfields::netname, qstr::empathy_shields);
+	bi::precache_model (QS ("progs/empathy.mdl"));
+	bi::precache_sound (QS ("hipitems/empathy.wav"));
+	bi::precache_sound (QS ("hipitems/empathy2.wav"));
+	bi::precache_sound (QS ("items/suit2.wav"));
+	bi::setmodel (self, QS ("progs/empathy.mdl"));
+	self.set (&qfields::noise, QS ("hipitems/empathy.wav"));
+	self.set (&qfields::netname, QS ("Empathy Shields"));
 	self.set (&qfields::vr_itemId, qk::IID_EMPATHY_SHIELDS);
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	qc::StartItem (self);
@@ -286,7 +231,7 @@ void weapon_mjolnir (Ent self)
 		qc::weapon_superaxe (self);
 		return;
 	}
-	qc::impl_weapon_item (self, qstr::progs_g_hammer_mdl, WID_MJOLNIR);
+	qc::impl_weapon_item (self, QS ("progs/g_hammer.mdl"), WID_MJOLNIR);
 }
 
 /*QUAKED weapon_laser_gun (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -295,7 +240,7 @@ void weapon_mjolnir (Ent self)
 void weapon_laser_gun (Ent self)
 {
 	QCPP_FN (weapon_laser_gun);
-	qc::impl_weapon_item (self, qstr::progs_g_laserg_mdl, WID_LASER_CANNON);
+	qc::impl_weapon_item (self, QS ("progs/g_laserg.mdl"), WID_LASER_CANNON);
 }
 
 /*QUAKED weapon_proximity_gun (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -304,7 +249,7 @@ void weapon_laser_gun (Ent self)
 void weapon_proximity_gun (Ent self)
 {
 	QCPP_FN (weapon_proximity_gun);
-	qc::impl_weapon_item (self, qstr::progs_g_prox_mdl, WID_PROXIMITY_GUN);
+	qc::impl_weapon_item (self, QS ("progs/g_prox.mdl"), WID_PROXIMITY_GUN);
 }
 
 // hip_items.qc:207
@@ -350,14 +295,14 @@ void spikemine_Home (Ent self)
 		}
 		if (selected != G->world.ofs ())
 		{
-			qc::sound (self, qk::CHAN_VOICE, qstr::hipitems_spikmine_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_VOICE, QS ("hipitems/spikmine.wav"), 1.0f, qk::ATTN_NORM);
 		}
 		self.set (&qfields::enemy, Ent (selected));
 		self.set (&qfields::search_time, G->time + 1.29999995f);
 	}
 	if (self->enemy == G->world)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("misc/null.wav"), 1.0f, qk::ATTN_NORM);
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		return;
 	}
@@ -377,37 +322,37 @@ void spikemine_Touch ()
 	QCPP_FN (spikemine_Touch);
 	if (E (G->self)->health > 0.0f)
 	{
-		if (QCPP_SEQ (E (G->other)->classname, qstr::trap_spike_mine))
+		if (QCPP_SEQ (E (G->other)->classname, QS ("trap_spike_mine")))
 		{
 			return;
 		}
-		if (QCPP_SEQ (E (G->other)->classname, qstr::missile))
+		if (QCPP_SEQ (E (G->other)->classname, QS ("missile")))
 		{
 			return;
 		}
-		if (QCPP_SEQ (E (G->other)->classname, qstr::grenade))
+		if (QCPP_SEQ (E (G->other)->classname, QS ("grenade")))
 		{
 			return;
 		}
-		if (QCPP_SEQ (E (G->other)->classname, qstr::hiplaser))
+		if (QCPP_SEQ (E (G->other)->classname, QS ("hiplaser")))
 		{
 			return;
 		}
-		if (QCPP_SEQ (E (G->other)->classname, qstr::proximity_grenade))
+		if (QCPP_SEQ (E (G->other)->classname, QS ("proximity_grenade")))
 		{
 			return;
 		}
 		qc::T_Damage (G->self, G->self, G->self, E (G->self)->health + 10.0f);
 	}
 	qc::T_RadiusDamage (G->self, G->self, 110.0f, G->world);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/r_exp3.wav"), 1.0f, qk::ATTN_NORM);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("misc/null.wav"), 1.0f, qk::ATTN_NORM);
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
-	bi::setmodel (G->self, qstr::progs_s_explod_spr);
+	bi::setmodel (G->self, QS ("progs/s_explod.spr"));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	game::playFrame (game::Fn (fnum::s_explode1));
 }
@@ -431,11 +376,11 @@ void trap_spike_mine (Ent self)
 	QCPP_FN (trap_spike_mine);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/spikmine.mdl", "sound/hipitems/spikmine.wav", "sound/misc/null.wav", "sound/weapons/r_exp3.wav"), "Hipnotic")) { return;
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_spikmine_mdl,
-	                                                qstr::sound_hipitems_spikmine_wav,
-	                                                qstr::sound_misc_null_wav,
-	                                                qstr::sound_weapons_r_exp3_wav),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("progs/spikmine.mdl"),
+	                                                QS ("sound/hipitems/spikmine.wav"),
+	                                                QS ("sound/misc/null.wav"),
+	                                                QS ("sound/weapons/r_exp3.wav")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -444,13 +389,13 @@ void trap_spike_mine (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_spikmine_mdl);
-	bi::precache_sound (qstr::weapons_r_exp3_wav);
-	bi::precache_sound (qstr::hipitems_spikmine_wav);
-	bi::precache_sound (qstr::misc_null_wav);
-	bi::setmodel (self, qstr::progs_spikmine_mdl);
+	bi::precache_model (QS ("progs/spikmine.mdl"));
+	bi::precache_sound (QS ("weapons/r_exp3.wav"));
+	bi::precache_sound (QS ("hipitems/spikmine.wav"));
+	bi::precache_sound (QS ("misc/null.wav"));
+	bi::setmodel (self, QS ("progs/spikmine.mdl"));
 	bi::setsize (self, self->mins, self->maxs);
-	self.set (&qfields::classname, qstr::trap_spike_mine);
+	self.set (&qfields::classname, QS ("trap_spike_mine"));
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	self.set (&qfields::avelocity, glm::vec3 (-50.0f, 100.0f, 150.0f));
@@ -474,7 +419,7 @@ void trap_spike_mine (Ent self)
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	G->total_monsters = G->total_monsters + 1.0f;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
-	self.set (&qfields::deathtype, qstr::was_blasted_by_a_spike_mine);
+	self.set (&qfields::deathtype, QS ("was blasted by a spike mine"));
 }
 
 // hip_items.qc:364
@@ -513,13 +458,13 @@ void trap_lightning_use ()
 	{
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::LIGHTNING_BOOM) != 0.0f)
 		{
-			qc::sound (G->self, qk::CHAN_AUTO, qstr::weapons_lstart_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_AUTO, QS ("weapons/lstart.wav"), 1.0f, qk::ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (G->self, qk::CHAN_AUTO, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_AUTO, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
 		}
-		if (QCPP_SEQ (E (G->self)->classname, qstr::trap_lightning_triggered))
+		if (QCPP_SEQ (E (G->self)->classname, QS ("trap_lightning_triggered")))
 		{
 			game::self ().set (&qfields::pausetime, G->time + 0.100000001f);
 		}
@@ -629,7 +574,7 @@ void lightning_firstthink (Ent self)
 	}
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::nextthink, 0.0f);
-	if (QI (QCPP_SNE (self->classname, qstr::trap_lightning_triggered)))
+	if (QI (QCPP_SNE (self->classname, QS ("trap_lightning_triggered"))))
 	{
 		self.set (&qfields::nextthink, (self->huntingcharmer + self->wait) + self->ltime);
 		self.set (&qfields::think, game::Fn (fnum::lightning_think));
@@ -648,8 +593,8 @@ void trap_lightning_triggered (Ent self)
 {
 	QCPP_FN (trap_lightning_triggered);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/weapons/lhit.wav"), QS ("sound/weapons/lstart.wav"), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -667,12 +612,12 @@ void trap_lightning_triggered (Ent self)
 	}
 	self.set (&qfields::cnt, 0.0f);
 	self.set (&qfields::use, game::Fn (fnum::trap_lightning_use));
-	bi::precache_sound (qstr::weapons_lhit_wav);
-	bi::precache_sound (qstr::weapons_lstart_wav);
+	bi::precache_sound (QS ("weapons/lhit.wav"));
+	bi::precache_sound (QS ("weapons/lstart.wav"));
 	self.set (&qfields::huntingcharmer, self->nextthink);
 	self.set (&qfields::think, game::Fn (fnum::lightning_firstthink));
 	self.set (&qfields::nextthink, G->time + 0.25f);
-	self.set (&qfields::deathtype, qstr::is_electrocuted);
+	self.set (&qfields::deathtype, QS ("is electrocuted"));
 }
 
 /*QUAKED trap_lightning (0 .5 .8) (-8 -8 -8) (8 8 8) random boom
@@ -688,8 +633,8 @@ void trap_lightning (Ent self)
 {
 	QCPP_FN (trap_lightning);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/weapons/lhit.wav"), QS ("sound/weapons/lstart.wav"), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -722,8 +667,8 @@ void trap_lightning_switched (Ent self)
 {
 	QCPP_FN (trap_lightning_switched);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/weapons/lhit.wav"), QS ("sound/weapons/lstart.wav"), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -766,7 +711,8 @@ void trap_tesla_scan (Ent self)
 				{
 					if (!(prev != G->world.ofs ()))
 					{
-						bi::bprint (qstr::assertion_failure_nl_trap_tesla_scan);
+						bi::bprint (
+						    QS ("Assertion failure!\n'trap_tesla_scan' at 604\nExpression is false: 'prev != world'\n"));
 					}
 					Ent (prev).set (&qfields::next_ent, Ent (head));
 				}
@@ -854,7 +800,7 @@ void trap_tesla_think (Ent self)
 		{
 			if (self->wait > 0.0f)
 			{
-				qc::sound (self, qk::CHAN_AUTO, qstr::misc_tesla_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS ("misc/tesla.wav"), 1.0f, qk::ATTN_NORM);
 			}
 			self.set (&qfields::attack_state, 1.0f);
 			self.set (&qfields::nextthink, G->time + self->wait);
@@ -877,7 +823,7 @@ void trap_tesla_think (Ent self)
 		qc::trap_tesla_scan (self);
 		while (frame.turn () && (G->tesla_numtargets > 0.0f))
 		{
-			qc::sound (self, qk::CHAN_AUTO, qstr::hipweap_mjolhit_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_AUTO, QS ("hipweap/mjolhit.wav"), 1.0f, qk::ATTN_NORM);
 			qc::SpawnTeslaLightning (self, G->tesla_target);
 			G->tesla_target = E (G->tesla_target)->next_ent;
 			G->tesla_numtargets = G->tesla_numtargets - 1.0f;
@@ -896,7 +842,7 @@ void trap_tesla_think (Ent self)
 	{
 		self.set (&qfields::attack_state, 0.0f);
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
-		if (QCPP_SEQ (self->classname, qstr::trap_gods_wrath))
+		if (QCPP_SEQ (self->classname, QS ("trap_gods_wrath")))
 		{
 			self.set (&qfields::nextthink, -1.0f);
 		}
@@ -916,9 +862,9 @@ targets enemies in vicinity and fires at them
 void trap_tesla_coil (Ent self)
 {
 	QCPP_FN (trap_tesla_coil);
-	bi::precache_sound (qstr::misc_tesla_wav);
+	bi::precache_sound (QS ("misc/tesla.wav"));
 	// lightning sound
-	bi::precache_sound (qstr::hipweap_mjolhit_wav);
+	bi::precache_sound (QS ("hipweap/mjolhit.wav"));
 	if (self->wait == 0.0f)
 	{
 		self.set (&qfields::wait, 2.0f);
@@ -954,7 +900,7 @@ void trap_tesla_coil (Ent self)
 	self.set (&qfields::lastvictim, G->world);
 	G->tesla_numtargets = 0.0f;
 	self.set (&qfields::attack_state, 0.0f);
-	self.set (&qfields::deathtype, qstr::is_electrocuted);
+	self.set (&qfields::deathtype, QS ("is electrocuted"));
 }
 
 // hip_items.qc:765
@@ -990,7 +936,7 @@ void trap_gods_wrath (Ent self)
 	self.set (&qfields::wait, 0.0f);
 	self.set (&qfields::state, 1.0f);
 	self.set (&qfields::nextthink, -1.0f);
-	self.set (&qfields::deathtype, qstr::suffers_the_wrath_of_god);
+	self.set (&qfields::deathtype, QS ("suffers the wrath of God"));
 	self.set (&qfields::use, game::Fn (fnum::trap_gods_wrath_use));
 }
 

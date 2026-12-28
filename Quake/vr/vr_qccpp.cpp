@@ -34,6 +34,7 @@
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strrchr.hpp"
 
@@ -144,6 +145,46 @@ void QCCpp_StackOverflow()
     PR_RunError("stack overflow");
 }
 
+// The texts the game code names (game_types.h's QS ("text")) stand behind the tables' names in the string table, each
+// put there at its first use after a load: a fixed offset for as long as the progs is loaded, one for equal texts (the
+// QuakeC's string immediates were so too). A text past the room is an engine string (a literal: it lives as long).
+namespace
+{
+constexpr int textRoom  = 1 << 20;
+constexpr int textSlots = 1 << 15;
+struct
+{
+    char* strings;          // the loaded progs' string table
+    int   next, end;        // its free room, as offsets
+    int   count;            // the texts put
+    int   slots[textSlots]; // by the text's hash: its offset, 0 for none
+} texts;                    // seat-shared: the server VM's texts (one VM)
+} // namespace
+unsigned qcpp_textload = 0; // seat-shared: the server progs' loads so far (one VM)
+
+int QCCpp_Text(const char* text)
+{
+    if (!*text)
+        return 1; // (an immediate's empty text: buildProgs)
+    unsigned hash = 2166136261u;
+    int      size = 1;
+    for (const char* c = text; *c; ++c, ++size)
+        hash = (hash ^ static_cast<unsigned char>(*c)) * 16777619u;
+    char* const strings = texts.strings;
+    int         slot    = static_cast<int>((hash ^ (hash >> 15)) % textSlots);
+    for (; texts.slots[slot]; slot = (slot + 1) % textSlots)
+        if (!ZA_STRCMP(strings + texts.slots[slot], text))
+            return texts.slots[slot];
+    if (size > texts.end - texts.next || texts.count >= textSlots * 3 / 4)
+        return PR_SetEngineString(text);
+    const int at = texts.next;
+    ZA_MEMCPY(strings + at, text, size);
+    texts.next += size;
+    texts.count++;
+    texts.slots[slot] = at;
+    return at;
+}
+
 // The builtins the game code calls straight (game_rt.h's qcpp_builtin), by progs function number: each one's engine
 // function, set when the game code is bound to the loaded image; nullptr for a builtin the interpreter's call checks
 // (an extension's: PR_CheckBuiltinExtension) or has no function for. Sized for our progs (the table's numfunctions;
@@ -208,9 +249,9 @@ bool modProgs(char* out, size_t outsize)
 // The server's progs, built from the game's tables into the hunk in progs.dat's layout (FTE's 32-bit kind, as
 // PR_LoadProgs reads it): the functions (a release's test functions, without C++, nameless: the engine's name lookups
 // and spawn by classname miss them as the release flavour's progs did), the field and global definitions, the string
-// table (offset 0 "", 1 a string immediate's empty text, then each name and string value in table order: the globals'
-// string values point into it), the globals with their initial values, and one statement (statement 0: the game code
-// has none). *size its bytes.
+// table (offset 0 "", 1 an empty text's, then each name and string value in table order: the globals' string values
+// point into it; then room for the code's texts, QCCpp_Text), the globals with their initial values, and one statement
+// (statement 0: the game code has none). *size its bytes.
 byte* buildProgs(int* size)
 {
     const QCppProgs& P        = qcpp_progs;
@@ -231,6 +272,11 @@ byte* buildProgs(int* size)
         count(D.globaldefs[i].name);
     for (int i = 0; i < D.numstrings; i++)
         count(D.strings[i].s);
+    texts      = {};
+    texts.next = static_cast<int>(strbytes);
+    strbytes += textRoom;
+    texts.end = static_cast<int>(strbytes) - 1;
+    qcpp_textload++;
 
     dprograms_t h{};
     int         ofs  = (int)(sizeof(dprograms_t) + sizeof(dprograms_ext_t));
@@ -263,8 +309,9 @@ byte* buildProgs(int* size)
     ZA_MEMCPY(p + sizeof(h), &ext, sizeof(ext));
 
     char* const strings = (char*)p + h.ofs_strings;
-    int         sp      = 2;
-    const auto  put     = [&](const char* s) -> int
+    texts.strings       = strings;
+    int        sp       = 2;
+    const auto put      = [&](const char* s) -> int
     {
         if (!s || !*s)
             return 0;

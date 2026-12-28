@@ -152,35 +152,6 @@ constexpr int overlord_die19 = 8136;
 constexpr int monster_super_wrath = 8137;
 constexpr int info_overlord_destination = 8138;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm info_overlord_destination {62652}; // "info_overlord_destination"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_s_wrath_mdl {56455}; // "progs/s_wrath.mdl"
-constexpr game::StrImm progs_s_wrtgb1_mdl {62660}; // "progs/s_wrtgb1.mdl"
-constexpr game::StrImm progs_s_wrtgb2_mdl {62655}; // "progs/s_wrtgb2.mdl"
-constexpr game::StrImm progs_s_wrtgb3_mdl {62656}; // "progs/s_wrtgb3.mdl"
-constexpr game::StrImm progs_w_ball_mdl {62661}; // "progs/w_ball.mdl"
-constexpr game::StrImm progs_wrthgib1_mdl {62657}; // "progs/wrthgib1.mdl"
-constexpr game::StrImm progs_wrthgib2_mdl {62658}; // "progs/wrthgib2.mdl"
-constexpr game::StrImm progs_wrthgib3_mdl {62659}; // "progs/wrthgib3.mdl"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm s_wrath_smash_wav {62653}; // "s_wrath/smash.wav"
-constexpr game::StrImm sound_s_wrath_smash_wav {62662}; // "sound/s_wrath/smash.wav"
-constexpr game::StrImm sound_wrath_watt_wav {62663}; // "sound/wrath/watt.wav"
-constexpr game::StrImm sound_wrath_wdthc_wav {62664}; // "sound/wrath/wdthc.wav"
-constexpr game::StrImm sound_wrath_wpain_wav {62665}; // "sound/wrath/wpain.wav"
-constexpr game::StrImm sound_wrath_wsee_wav {62666}; // "sound/wrath/wsee.wav"
-constexpr game::StrImm wrath_watt_wav {62667}; // "wrath/watt.wav"
-constexpr game::StrImm wrath_wdthc_wav {62668}; // "wrath/wdthc.wav"
-constexpr game::StrImm wrath_wpain_wav {62654}; // "wrath/wpain.wav"
-constexpr game::StrImm wrath_wsee_wav {53645}; // "wrath/wsee.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -210,7 +181,7 @@ s389665:
 			{
 				return 0.0f;
 			}
-			if (QCPP_SEQ (E (neighbors)->classname, qstr::player))
+			if (QCPP_SEQ (E (neighbors)->classname, QS ("player")))
 			{
 				return 0.0f;
 			}
@@ -234,13 +205,13 @@ Ent overlord_find_dest3 ()
 	int furthestDest = G->world.ofs ();
 	int bestDest = G->world.ofs ();
 	float theDist = 0.0f;
-	int thePlayer = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int thePlayer = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	int curDest = G->world.ofs ();
 	bi::makevectors (E (thePlayer)->angles);
 	for (;;)
 	{
 		frame.loop ();
-		curDest = bi::find (Ent (curDest), fld::classname, qstr::info_overlord_destination).ofs ();
+		curDest = bi::find (Ent (curDest), fld::classname, QS ("info_overlord_destination")).ofs ();
 		if (curDest == G->world.ofs ())
 		{
 			if (bestDest != G->world.ofs ())
@@ -274,7 +245,7 @@ Ent overlord_find_dest3 ()
 Ent overlord_find_dest ()
 {
 	QCPP_FN (overlord_find_dest);
-	int curDest = bi::find (G->world, fld::classname, qstr::info_overlord_destination).ofs ();
+	int curDest = bi::find (G->world, fld::classname, QS ("info_overlord_destination")).ofs ();
 	if (curDest != G->world.ofs ())
 	{
 		int lastDest = curDest;
@@ -286,7 +257,7 @@ Ent overlord_find_dest ()
 				return Ent (curDest);
 			}
 			curDest = bi::nextent (Ent (curDest)).ofs ();
-			curDest = bi::find (Ent (curDest), fld::classname, qstr::info_overlord_destination).ofs ();
+			curDest = bi::find (Ent (curDest), fld::classname, QS ("info_overlord_destination")).ofs ();
 			if (!(curDest != G->world.ofs ()))
 				break;
 			bool t0 = qc::isSpawnPointEmpty (Ent (curDest)) != 0.0f;
@@ -351,7 +322,7 @@ void overlord_smash ()
 		return;
 	}
 	float smashDmg = 20.0f + (qbi::random () * 10.0f);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::s_wrath_smash_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("s_wrath/smash.wav"), 1.0f, qk::ATTN_NORM);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, smashDmg);
 	delta = qbi::normalize ((E (E (G->self)->enemy)->origin - E (G->self)->origin) + E (E (G->self)->enemy)->view_ofs);
 	qc::SpawnBlood (E (E (G->self)->enemy)->origin - (delta * 30.0f), delta * -100.0f, smashDmg);
@@ -406,7 +377,7 @@ void overlord_pain (Ent self, Ent, float)
 		game::playFrame (game::Fn (fnum::overlord_pn_b01));
 	}
 	self.set (&qfields::pain_finished, G->time + 2.0f);
-	qc::sound (self, qk::CHAN_VOICE, qstr::wrath_wpain_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("wrath/wpain.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // rogue_s_wrath.qc:396
@@ -435,17 +406,17 @@ static void overlord_die17_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    overlord_die17 =[ $s_wtdt16, overlord_die18 ]
-	self.set (&qfields::model, qstr::empty);
+	self.set (&qfields::model, QS (""));
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	qc::WriteByte (to::everyoneLossy (), 4.0f);
-	qc::ol_toss (self, qstr::progs_s_wrtgb2_mdl);
-	qc::ol_toss (self, qstr::progs_s_wrtgb3_mdl);
-	qc::ol_toss (self, qstr::progs_wrthgib1_mdl);
-	qc::ol_toss (self, qstr::progs_wrthgib2_mdl);
-	qc::ol_toss (self, qstr::progs_wrthgib3_mdl);
+	qc::ol_toss (self, QS ("progs/s_wrtgb2.mdl"));
+	qc::ol_toss (self, QS ("progs/s_wrtgb3.mdl"));
+	qc::ol_toss (self, QS ("progs/wrthgib1.mdl"));
+	qc::ol_toss (self, QS ("progs/wrthgib2.mdl"));
+	qc::ol_toss (self, QS ("progs/wrthgib3.mdl"));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 }
 
@@ -465,9 +436,9 @@ static void overlord_die18_act (Ent self)
 		QCPP_LOOP ();
 		if (!(counter > 0.0f))
 			break;
-		qc::ol_toss (self, qstr::progs_gib1_mdl);
-		qc::ol_toss (self, qstr::progs_gib2_mdl);
-		qc::ol_toss (self, qstr::progs_gib3_mdl);
+		qc::ol_toss (self, QS ("progs/gib1.mdl"));
+		qc::ol_toss (self, QS ("progs/gib2.mdl"));
+		qc::ol_toss (self, QS ("progs/gib3.mdl"));
 		counter = counter - 1.0f;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -489,9 +460,9 @@ static void overlord_die19_act (Ent self)
 		QCPP_LOOP ();
 		if (!(counter > 0.0f))
 			break;
-		qc::ol_toss (self, qstr::progs_gib1_mdl);
-		qc::ol_toss (self, qstr::progs_gib2_mdl);
-		qc::ol_toss (self, qstr::progs_gib3_mdl);
+		qc::ol_toss (self, QS ("progs/gib1.mdl"));
+		qc::ol_toss (self, QS ("progs/gib2.mdl"));
+		qc::ol_toss (self, QS ("progs/gib3.mdl"));
 		counter = counter - 1.0f;
 	}
 	bi::remove (self);
@@ -508,24 +479,27 @@ void monster_super_wrath (Ent self)
 	QCPP_FN (monster_super_wrath);
 	float t90;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/s_wrath.mdl", "progs/s_wrtgb1.mdl", "progs/s_wrtgb2.mdl", "progs/s_wrtgb3.mdl") && VR_Has4("progs/w_ball.mdl", "progs/wr
-	float t0 = qc::VR_Has4 (qstr::progs_s_wrath_mdl, qstr::progs_s_wrtgb1_mdl, qstr::progs_s_wrtgb2_mdl, qstr::progs_s_wrtgb3_mdl);
+	float t0 = qc::VR_Has4 (QS ("progs/s_wrath.mdl"),
+	                        QS ("progs/s_wrtgb1.mdl"),
+	                        QS ("progs/s_wrtgb2.mdl"),
+	                        QS ("progs/s_wrtgb3.mdl"));
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::progs_w_ball_mdl,
-		                              qstr::progs_wrthgib1_mdl,
-		                              qstr::progs_wrthgib2_mdl,
-		                              qstr::progs_wrthgib3_mdl);
+		F (OFS_RETURN) = qc::VR_Has4 (QS ("progs/w_ball.mdl"),
+		                              QS ("progs/wrthgib1.mdl"),
+		                              QS ("progs/wrthgib2.mdl"),
+		                              QS ("progs/wrthgib3.mdl"));
 	}
 	t0 = (t0 && F (OFS_RETURN)) &&
-	     qc::VR_Has4 (qstr::sound_s_wrath_smash_wav,
-	                  qstr::sound_wrath_watt_wav,
-	                  qstr::sound_wrath_wdthc_wav,
-	                  qstr::sound_wrath_wpain_wav);
+	     qc::VR_Has4 (QS ("sound/s_wrath/smash.wav"),
+	                  QS ("sound/wrath/watt.wav"),
+	                  QS ("sound/wrath/wdthc.wav"),
+	                  QS ("sound/wrath/wpain.wav"));
 	if (QI (t0))
 	{
-		t90 = qc::VR_Has4 (qstr::sound_wrath_wsee_wav, qstr::empty, qstr::empty, qstr::empty);
+		t90 = qc::VR_Has4 (QS ("sound/wrath/wsee.wav"), QS (""), QS (""), QS (""));
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && t90), qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && t90), QS ("Rogue"))))
 	{
 		return;
 	}
@@ -534,23 +508,23 @@ void monster_super_wrath (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_s_wrath_mdl);
-	bi::precache_model (qstr::progs_s_wrtgb1_mdl);
-	bi::precache_model (qstr::progs_s_wrtgb2_mdl);
-	bi::precache_model (qstr::progs_s_wrtgb3_mdl);
-	bi::precache_model (qstr::progs_wrthgib1_mdl);
-	bi::precache_model (qstr::progs_wrthgib2_mdl);
-	bi::precache_model (qstr::progs_wrthgib3_mdl);
-	bi::precache_model (qstr::progs_w_ball_mdl);
-	bi::precache_sound (qstr::wrath_wsee_wav);
-	bi::precache_sound (qstr::wrath_watt_wav);
-	bi::precache_sound (qstr::wrath_wpain_wav);
-	bi::precache_sound (qstr::wrath_wdthc_wav);
-	bi::precache_sound (qstr::s_wrath_smash_wav);
+	bi::precache_model (QS ("progs/s_wrath.mdl"));
+	bi::precache_model (QS ("progs/s_wrtgb1.mdl"));
+	bi::precache_model (QS ("progs/s_wrtgb2.mdl"));
+	bi::precache_model (QS ("progs/s_wrtgb3.mdl"));
+	bi::precache_model (QS ("progs/wrthgib1.mdl"));
+	bi::precache_model (QS ("progs/wrthgib2.mdl"));
+	bi::precache_model (QS ("progs/wrthgib3.mdl"));
+	bi::precache_model (QS ("progs/w_ball.mdl"));
+	bi::precache_sound (QS ("wrath/wsee.wav"));
+	bi::precache_sound (QS ("wrath/watt.wav"));
+	bi::precache_sound (QS ("wrath/wpain.wav"));
+	bi::precache_sound (QS ("wrath/wdthc.wav"));
+	bi::precache_sound (QS ("s_wrath/smash.wav"));
 	qc::monster_add_to_counter (self);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (self, qstr::progs_s_wrath_mdl);
+	bi::setmodel (self, QS ("progs/s_wrath.mdl"));
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	self.set (&qfields::health, 1000.0f);
 	self.set (&qfields::pain_finished, 0.0f);
@@ -575,7 +549,7 @@ void info_overlord_destination (Ent self)
 	QCPP_FN (info_overlord_destination);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	self.set (&qfields::model, qstr::empty);
+	self.set (&qfields::model, QS (""));
 	self.set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 27.0f));
 }
 

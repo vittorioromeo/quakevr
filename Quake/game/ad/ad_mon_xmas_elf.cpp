@@ -117,31 +117,6 @@ constexpr int ad_monster_xmas_elf = 18189;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_ElfCheckAttack = 10311;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm progs_xmas_gib_elfcane_mdl {69709}; // "progs/xmas/gib_elfcane.mdl"
-constexpr game::StrImm progs_xmas_h_elf_mdl {58027}; // "progs/xmas/h_elf.mdl"
-constexpr game::StrImm progs_xmas_mon_elf_mdl {69708}; // "progs/xmas/mon_elf.mdl"
-constexpr game::StrImm was_torn_to_pieces_by_a {69721}; // " was torn to pieces by a Elf\n"
-constexpr game::StrImm xmas_elf_attack1_wav {69700}; // "xmas/elf/attack1.wav"
-constexpr game::StrImm xmas_elf_cane_hit1_wav {69702}; // "xmas/elf/cane_hit1.wav"
-constexpr game::StrImm xmas_elf_cane_hit2_wav {69703}; // "xmas/elf/cane_hit2.wav"
-constexpr game::StrImm xmas_elf_cane_swipe1_wav {69704}; // "xmas/elf/cane_swipe1.wav"
-constexpr game::StrImm xmas_elf_cane_swipe2_wav {69705}; // "xmas/elf/cane_swipe2.wav"
-constexpr game::StrImm xmas_elf_death1_wav {69716}; // "xmas/elf/death1.wav"
-constexpr game::StrImm xmas_elf_death2_wav {69717}; // "xmas/elf/death2.wav"
-constexpr game::StrImm xmas_elf_idle_wav {69710}; // "xmas/elf/idle.wav"
-constexpr game::StrImm xmas_elf_jump1_wav {69706}; // "xmas/elf/jump1.wav"
-constexpr game::StrImm xmas_elf_jump2_wav {69707}; // "xmas/elf/jump2.wav"
-constexpr game::StrImm xmas_elf_magic_wav {69701}; // "xmas/elf/magic.wav"
-constexpr game::StrImm xmas_elf_miss_wav {67641}; // "xmas/elf/miss.wav"
-constexpr game::StrImm xmas_elf_pain_wav {69715}; // "xmas/elf/pain.wav"
-constexpr game::StrImm xmas_elf_sight1_wav {69711}; // "xmas/elf/sight1.wav"
-constexpr game::StrImm xmas_elf_sight2_wav {69712}; // "xmas/elf/sight2.wav"
-constexpr game::StrImm xmas_elf_sight3_wav {69713}; // "xmas/elf/sight3.wav"
-constexpr game::StrImm xmas_elf_sight4_wav {69714}; // "xmas/elf/sight4.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -165,7 +140,7 @@ void ad_elf_shot (Ent self, float ad_sideang)
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	if (ad_sideang < 0.0f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_attack1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("xmas/elf/attack1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
@@ -238,11 +213,11 @@ void ad_elf_melee ()
 	}
 	if (qbi::random () < 0.5f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::xmas_elf_cane_hit1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("xmas/elf/cane_hit1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::xmas_elf_cane_hit2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("xmas/elf/cane_hit2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
@@ -263,10 +238,10 @@ static void ad_elf_cane1_act (Ent self)
 	qc::ad_ai_charge (self, 5.0f);
 	if (qbi::random () < 0.5f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_cane_swipe1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("xmas/elf/cane_swipe1.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_cane_swipe2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("xmas/elf/cane_swipe2.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_xmas_elf.qc:181
@@ -340,10 +315,10 @@ static void ad_elf_leap1_act (Ent self)
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPTIMEOUT);
 	if (qbi::random () < 0.5f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_jump1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("xmas/elf/jump1.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_jump2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("xmas/elf/jump2.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_xmas_elf.qc:233
@@ -434,11 +409,11 @@ void ad_monster_xmas_elf ()
 		return;
 	}
 	// Crazy Grinning Fool
-	self.set (&qfields::mdl, qstr::progs_xmas_mon_elf_mdl);
+	self.set (&qfields::mdl, QS ("progs/xmas/mon_elf.mdl"));
 	// Shrunken Head
-	self.set (&qfields::ad_headmdl, qstr::progs_xmas_h_elf_mdl);
+	self.set (&qfields::ad_headmdl, QS ("progs/xmas/h_elf.mdl"));
 	// Candy Cane
-	self.set (&qfields::ad_gib1mdl, qstr::progs_xmas_gib_elfcane_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/xmas/gib_elfcane.mdl"));
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	bi::precache_model (self->mdl);
 	// Grinning Pointy Hat
@@ -448,33 +423,33 @@ void ad_monster_xmas_elf ()
 	// Magic ice
 	bi::precache_model (Str (G->ad_MODEL_PROJ_ELF));
 	// Lots of giggling
-	self.set (&qfields::ad_idle_sound, qstr::xmas_elf_idle_wav);
+	self.set (&qfields::ad_idle_sound, QS ("xmas/elf/idle.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	// Snarling sound
-	self.set (&qfields::ad_sight_sound, qstr::xmas_elf_sight1_wav);
+	self.set (&qfields::ad_sight_sound, QS ("xmas/elf/sight1.wav"));
 	// DIE HUMAN!?!
-	self.set (&qfields::ad_sight_sound2, qstr::xmas_elf_sight2_wav);
+	self.set (&qfields::ad_sight_sound2, QS ("xmas/elf/sight2.wav"));
 	// Screams
-	self.set (&qfields::ad_sight_sound3, qstr::xmas_elf_sight3_wav);
+	self.set (&qfields::ad_sight_sound3, QS ("xmas/elf/sight3.wav"));
 	// Screams
-	self.set (&qfields::ad_sight_sound4, qstr::xmas_elf_sight4_wav);
+	self.set (&qfields::ad_sight_sound4, QS ("xmas/elf/sight4.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound2);
 	bi::precache_sound (self->ad_sight_sound3);
 	bi::precache_sound (self->ad_sight_sound4);
 	self.set (&qfields::ad_sight_count, 4.0f);
-	bi::precache_sound (qstr::xmas_elf_cane_swipe1_wav);
-	bi::precache_sound (qstr::xmas_elf_cane_swipe2_wav);
-	bi::precache_sound (qstr::xmas_elf_cane_hit1_wav);
-	bi::precache_sound (qstr::xmas_elf_cane_hit2_wav);
-	bi::precache_sound (qstr::xmas_elf_jump1_wav);
-	bi::precache_sound (qstr::xmas_elf_jump2_wav);
-	bi::precache_sound (qstr::xmas_elf_magic_wav);
-	bi::precache_sound (qstr::xmas_elf_attack1_wav);
-	bi::precache_sound (qstr::xmas_elf_miss_wav);
-	self.set (&qfields::ad_pain_sound, qstr::xmas_elf_pain_wav);
-	self.set (&qfields::ad_death_sound, qstr::xmas_elf_death1_wav);
-	self.set (&qfields::ad_death_sound2, qstr::xmas_elf_death2_wav);
+	bi::precache_sound (QS ("xmas/elf/cane_swipe1.wav"));
+	bi::precache_sound (QS ("xmas/elf/cane_swipe2.wav"));
+	bi::precache_sound (QS ("xmas/elf/cane_hit1.wav"));
+	bi::precache_sound (QS ("xmas/elf/cane_hit2.wav"));
+	bi::precache_sound (QS ("xmas/elf/jump1.wav"));
+	bi::precache_sound (QS ("xmas/elf/jump2.wav"));
+	bi::precache_sound (QS ("xmas/elf/magic.wav"));
+	bi::precache_sound (QS ("xmas/elf/attack1.wav"));
+	bi::precache_sound (QS ("xmas/elf/miss.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("xmas/elf/pain.wav"));
+	self.set (&qfields::ad_death_sound, QS ("xmas/elf/death1.wav"));
+	self.set (&qfields::ad_death_sound2, QS ("xmas/elf/death2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_death_sound);
 	bi::precache_sound (self->ad_death_sound2);
@@ -528,7 +503,7 @@ void ad_monster_xmas_elf ()
 	self.set (&qfields::ad_attack_offset, glm::vec3 (10.0f, 0.0f, 4.0f));
 	// Not Supported
 	self.set (&qfields::ad_poisonous, 0.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_torn_to_pieces_by_a);
+	self.set (&qfields::ad_deathstring, QS (" was torn to pieces by a Elf\n"));
 	if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 	{
 		self.set (&qfields::ad_jumpdist, glm::vec3 (400.0f, 0.0f, 200.0f));
@@ -608,7 +583,7 @@ static constexpr game::Frame frames_ad_mon_xmas_elf[] = {
 	{fnum::ad_elf_slide7, 36, fnum::ad_elf_run1, [] (Ent) { qc::ad_ai_run (2.0f); }}, // $surprise7
 
 	// ad/ad_mon_xmas_elf.qc:127
-	{fnum::ad_elf_magic1, 48, fnum::ad_elf_magic2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_magic_wav, 1.0f, qk::ATTN_NORM); }}, // $magic12
+	{fnum::ad_elf_magic1, 48, fnum::ad_elf_magic2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, QS ("xmas/elf/magic.wav"), 1.0f, qk::ATTN_NORM); }}, // $magic12
 	{fnum::ad_elf_magic2, 47, fnum::ad_elf_magic3, [] (Ent self) { qc::ad_ai_face (self); }}, // $magic11
 	{fnum::ad_elf_magic3, 46, fnum::ad_elf_magic4, [] (Ent self) { qc::ad_ai_face (self); }}, // $magic10
 	{fnum::ad_elf_magic4, 45, fnum::ad_elf_magic5, [] (Ent self) { qc::ad_ai_face (self); }}, // $magic9

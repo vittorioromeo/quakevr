@@ -57,44 +57,6 @@ constexpr int SUB_Null = 879;
 constexpr int SUB_NullPain = 880;
 constexpr int door_temp_trigger_touch = 8371;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cross_connected_doors {56700}; // "cross connected doors"
-constexpr game::StrImm door {55536}; // "door"
-constexpr game::StrImm door_fire_self_owner_self {56690}; // "door_fire: self.owner != self"
-constexpr game::StrImm doors_airdoor1_wav {56710}; // "doors/airdoor1.wav"
-constexpr game::StrImm doors_airdoor2_wav {56711}; // "doors/airdoor2.wav"
-constexpr game::StrImm doors_basesec1_wav {56712}; // "doors/basesec1.wav"
-constexpr game::StrImm doors_basesec2_wav {56713}; // "doors/basesec2.wav"
-constexpr game::StrImm doors_basetry_wav {55510}; // "doors/basetry.wav"
-constexpr game::StrImm doors_baseuse_wav {55511}; // "doors/baseuse.wav"
-constexpr game::StrImm doors_ddoor1_wav {56706}; // "doors/ddoor1.wav"
-constexpr game::StrImm doors_ddoor2_wav {56707}; // "doors/ddoor2.wav"
-constexpr game::StrImm doors_doormv1_wav {55538}; // "doors/doormv1.wav"
-constexpr game::StrImm doors_drclos4_wav {55537}; // "doors/drclos4.wav"
-constexpr game::StrImm doors_hydro1_wav {56702}; // "doors/hydro1.wav"
-constexpr game::StrImm doors_hydro2_wav {56703}; // "doors/hydro2.wav"
-constexpr game::StrImm doors_latch2_wav {56708}; // "doors/latch2.wav"
-constexpr game::StrImm doors_medtry_wav {55514}; // "doors/medtry.wav"
-constexpr game::StrImm doors_meduse_wav {55515}; // "doors/meduse.wav"
-constexpr game::StrImm doors_runetry_wav {55512}; // "doors/runetry.wav"
-constexpr game::StrImm doors_runeuse_wav {55513}; // "doors/runeuse.wav"
-constexpr game::StrImm doors_stndr1_wav {56704}; // "doors/stndr1.wav"
-constexpr game::StrImm doors_stndr2_wav {56705}; // "doors/stndr2.wav"
-constexpr game::StrImm doors_winch2_wav {56709}; // "doors/winch2.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
-constexpr game::StrImm no_worldtype_set_nl {56701}; // "no worldtype set!\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm you_need_the_gold_key {56696}; // "You need the gold key"
-constexpr game::StrImm you_need_the_gold_keycard {56694}; // "You need the gold keycard"
-constexpr game::StrImm you_need_the_gold_runekey {56695}; // "You need the gold runekey"
-constexpr game::StrImm you_need_the_silver_key {56693}; // "You need the silver key"
-constexpr game::StrImm you_need_the_silver_keycard {56691}; // "You need the silver keycard"
-constexpr game::StrImm you_need_the_silver_runekey {56692}; // "You need the silver runekey"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -229,7 +191,7 @@ void door_fire ()
 	int oself, starte, t0;
 	if (E (G->self)->owner != G->self)
 	{
-		bi::objerror (qstr::door_fire_self_owner_self);
+		bi::objerror (QS ("door_fire: self.owner != self"));
 	}
 	if (E (G->self)->vr_itemId != 0.0f)
 	{
@@ -289,9 +251,9 @@ void door_use ()
 {
 	QCPP_FN (door_use);
 	// door message are for touch only
-	game::self ().set (&qfields::message, qstr::empty);
-	Ent (E (G->self)->owner).set (&qfields::message, qstr::empty);
-	Ent (E (G->self)->enemy).set (&qfields::message, qstr::empty);
+	game::self ().set (&qfields::message, QS (""));
+	Ent (E (G->self)->owner).set (&qfields::message, QS (""));
+	Ent (E (G->self)->enemy).set (&qfields::message, QS (""));
 	const SelfScope selfScope (E (G->self)->owner);
 	qc::door_fire ();
 }
@@ -330,7 +292,7 @@ void door_touch ()
 {
 	QCPP_FN (door_touch);
 	const Ent self = game::self ();
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -339,10 +301,10 @@ void door_touch ()
 		return;
 	}
 	self->owner.set (&qfields::attack_finished, G->time + 2.0f);
-	if (QI (QCPP_SNE (E (self->owner)->message, qstr::empty)))
+	if (QI (QCPP_SNE (E (self->owner)->message, QS (""))))
 	{
 		qc::centerprint (G->other, game::Str (QI (E (self->owner)->message.bits ())));
-		qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	if (!QI (self->vr_itemId))
 	{
@@ -354,13 +316,13 @@ void door_touch ()
 		{
 			if (E (G->world)->worldtype == 2.0f)
 			{
-				qc::centerprint (G->other, qstr::you_need_the_silver_keycard);
+				qc::centerprint (G->other, QS ("You need the silver keycard"));
 				qc::sound (G->self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 				return;
 			}
 			if (E (G->world)->worldtype == 1.0f)
 			{
-				qc::centerprint (G->other, qstr::you_need_the_silver_runekey);
+				qc::centerprint (G->other, QS ("You need the silver runekey"));
 				qc::sound (G->self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 				return;
 			}
@@ -368,25 +330,25 @@ void door_touch ()
 			{
 				return;
 			}
-			qc::centerprint (G->other, qstr::you_need_the_silver_key);
+			qc::centerprint (G->other, QS ("You need the silver key"));
 			qc::sound (G->self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 			return;
 		}
 		if (E (G->world)->worldtype == 2.0f)
 		{
-			qc::centerprint (G->other, qstr::you_need_the_gold_keycard);
+			qc::centerprint (G->other, QS ("You need the gold keycard"));
 			qc::sound (G->self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 			return;
 		}
 		if (E (G->world)->worldtype == 1.0f)
 		{
-			qc::centerprint (G->other, qstr::you_need_the_gold_runekey);
+			qc::centerprint (G->other, QS ("You need the gold runekey"));
 			qc::sound (G->self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 			return;
 		}
 		if ((E (G->world)->worldtype == 0.0f) || (E (G->world)->worldtype == 3.0f))
 		{
-			qc::centerprint (G->other, qstr::you_need_the_gold_key);
+			qc::centerprint (G->other, QS ("You need the gold key"));
 			qc::sound (G->self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 		}
 		return;
@@ -504,7 +466,7 @@ void LinkDoors ()
 			t7 = QCPP_ADDRESS (starte, fld::targetname, 184629);
 			QCPP_STOREP (t7, E (G->self)->targetname);
 		}
-		if (QI (QCPP_SNE (E (G->self)->message, qstr::empty)))
+		if (QI (QCPP_SNE (E (G->self)->message, QS (""))))
 		{
 			t7 = QCPP_ADDRESS (starte, fld::message, 184635);
 			QCPP_STOREP (t7, E (G->self)->message);
@@ -520,7 +482,7 @@ void LinkDoors ()
 				return;
 			}
 			// if(self.targetname != "" && /* HONEY ./ !self.cnt)
-			if (QCPP_SNE (E (G->self)->targetname, qstr::empty) && !E (G->self)->cnt)
+			if (QCPP_SNE (E (G->self)->targetname, QS ("")) && !E (G->self)->cnt)
 			{
 				return;
 			}
@@ -537,7 +499,7 @@ void LinkDoors ()
 			continue;
 		if (E (t)->enemy)
 		{
-			bi::objerror (qstr::cross_connected_doors);
+			bi::objerror (QS ("cross connected doors"));
 		}
 		game::self ().set (&qfields::enemy, Ent (t));
 		G->self = Ent (t);
@@ -602,60 +564,60 @@ void func_door (Ent self)
 	float mgExplicitMove = qc::MG_ExplicitMoveDir (self);
 	if (E (G->world)->worldtype == 0.0f || E (G->world)->worldtype == 3.0f)
 	{
-		bi::precache_sound (qstr::doors_medtry_wav);
-		bi::precache_sound (qstr::doors_meduse_wav);
-		self.set (&qfields::noise3, qstr::doors_medtry_wav);
-		self.set (&qfields::noise4, qstr::doors_meduse_wav);
+		bi::precache_sound (QS ("doors/medtry.wav"));
+		bi::precache_sound (QS ("doors/meduse.wav"));
+		self.set (&qfields::noise3, QS ("doors/medtry.wav"));
+		self.set (&qfields::noise4, QS ("doors/meduse.wav"));
 	}
 	else if (E (G->world)->worldtype == 1.0f)
 	{
-		bi::precache_sound (qstr::doors_runetry_wav);
-		bi::precache_sound (qstr::doors_runeuse_wav);
-		self.set (&qfields::noise3, qstr::doors_runetry_wav);
-		self.set (&qfields::noise4, qstr::doors_runeuse_wav);
+		bi::precache_sound (QS ("doors/runetry.wav"));
+		bi::precache_sound (QS ("doors/runeuse.wav"));
+		self.set (&qfields::noise3, QS ("doors/runetry.wav"));
+		self.set (&qfields::noise4, QS ("doors/runeuse.wav"));
 	}
 	else if (E (G->world)->worldtype == 2.0f)
 	{
-		bi::precache_sound (qstr::doors_basetry_wav);
-		bi::precache_sound (qstr::doors_baseuse_wav);
-		self.set (&qfields::noise3, qstr::doors_basetry_wav);
-		self.set (&qfields::noise4, qstr::doors_baseuse_wav);
+		bi::precache_sound (QS ("doors/basetry.wav"));
+		bi::precache_sound (QS ("doors/baseuse.wav"));
+		self.set (&qfields::noise3, QS ("doors/basetry.wav"));
+		self.set (&qfields::noise4, QS ("doors/baseuse.wav"));
 	}
 	else
 	{
-		bi::dprint (qstr::no_worldtype_set_nl);
+		bi::dprint (QS ("no worldtype set!\n"));
 	}
 	switch (qcpp_case (self->sounds))
 	{
 		case 0:
-			bi::precache_sound (qstr::misc_null_wav);
-			bi::precache_sound (qstr::misc_null_wav);
-			self.set (&qfields::noise1, qstr::misc_null_wav);
-			self.set (&qfields::noise2, qstr::misc_null_wav);
+			bi::precache_sound (QS ("misc/null.wav"));
+			bi::precache_sound (QS ("misc/null.wav"));
+			self.set (&qfields::noise1, QS ("misc/null.wav"));
+			self.set (&qfields::noise2, QS ("misc/null.wav"));
 			break;
 		case 1:
-			bi::precache_sound (qstr::doors_drclos4_wav);
-			bi::precache_sound (qstr::doors_doormv1_wav);
-			self.set (&qfields::noise1, qstr::doors_drclos4_wav);
-			self.set (&qfields::noise2, qstr::doors_doormv1_wav);
+			bi::precache_sound (QS ("doors/drclos4.wav"));
+			bi::precache_sound (QS ("doors/doormv1.wav"));
+			self.set (&qfields::noise1, QS ("doors/drclos4.wav"));
+			self.set (&qfields::noise2, QS ("doors/doormv1.wav"));
 			break;
 		case 2:
-			bi::precache_sound (qstr::doors_hydro1_wav);
-			bi::precache_sound (qstr::doors_hydro2_wav);
-			self.set (&qfields::noise2, qstr::doors_hydro1_wav);
-			self.set (&qfields::noise1, qstr::doors_hydro2_wav);
+			bi::precache_sound (QS ("doors/hydro1.wav"));
+			bi::precache_sound (QS ("doors/hydro2.wav"));
+			self.set (&qfields::noise2, QS ("doors/hydro1.wav"));
+			self.set (&qfields::noise1, QS ("doors/hydro2.wav"));
 			break;
 		case 3:
-			bi::precache_sound (qstr::doors_stndr1_wav);
-			bi::precache_sound (qstr::doors_stndr2_wav);
-			self.set (&qfields::noise2, qstr::doors_stndr1_wav);
-			self.set (&qfields::noise1, qstr::doors_stndr2_wav);
+			bi::precache_sound (QS ("doors/stndr1.wav"));
+			bi::precache_sound (QS ("doors/stndr2.wav"));
+			self.set (&qfields::noise2, QS ("doors/stndr1.wav"));
+			self.set (&qfields::noise1, QS ("doors/stndr2.wav"));
 			break;
 		case 4:
-			bi::precache_sound (qstr::doors_ddoor1_wav);
-			bi::precache_sound (qstr::doors_ddoor2_wav);
-			self.set (&qfields::noise1, qstr::doors_ddoor2_wav);
-			self.set (&qfields::noise2, qstr::doors_ddoor1_wav);
+			bi::precache_sound (QS ("doors/ddoor1.wav"));
+			bi::precache_sound (QS ("doors/ddoor2.wav"));
+			self.set (&qfields::noise1, QS ("doors/ddoor2.wav"));
+			self.set (&qfields::noise2, QS ("doors/ddoor1.wav"));
 			break;
 	}
 	if (qvnot (self->movedir))
@@ -667,7 +629,7 @@ void func_door (Ent self)
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	bi::setorigin (self, self->origin);
 	bi::setmodel (self, self->model);
-	self.set (&qfields::classname, qstr::door);
+	self.set (&qfields::classname, QS ("door"));
 	self.set (&qfields::blocked, game::Fn (fnum::door_blocked));
 	self.set (&qfields::use, game::Fn (fnum::door_use));
 	if ((float)((int)self->spawnflags & (int)qk::DOOR_SILVER_KEY) != 0.0f)
@@ -912,7 +874,7 @@ void secret_blocked ()
 void secret_touch (Ent self)
 {
 	QCPP_FN (secret_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -924,7 +886,7 @@ void secret_touch (Ent self)
 	if (QI (QCPP_SNE (self->message, I (616))))
 	{
 		qc::centerprint (G->other, self->message);
-		qc::sound (G->other, qk::CHAN_BODY, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_BODY, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NORM);
 	}
 }
 
@@ -954,28 +916,28 @@ void func_door_secret (Ent self)
 	}
 	if (self->sounds == 1.0f)
 	{
-		bi::precache_sound (qstr::doors_latch2_wav);
-		bi::precache_sound (qstr::doors_winch2_wav);
-		bi::precache_sound (qstr::doors_drclos4_wav);
-		self.set (&qfields::noise1, qstr::doors_latch2_wav);
-		self.set (&qfields::noise2, qstr::doors_winch2_wav);
-		self.set (&qfields::noise3, qstr::doors_drclos4_wav);
+		bi::precache_sound (QS ("doors/latch2.wav"));
+		bi::precache_sound (QS ("doors/winch2.wav"));
+		bi::precache_sound (QS ("doors/drclos4.wav"));
+		self.set (&qfields::noise1, QS ("doors/latch2.wav"));
+		self.set (&qfields::noise2, QS ("doors/winch2.wav"));
+		self.set (&qfields::noise3, QS ("doors/drclos4.wav"));
 	}
 	if (self->sounds == 2.0f)
 	{
-		bi::precache_sound (qstr::doors_airdoor1_wav);
-		bi::precache_sound (qstr::doors_airdoor2_wav);
-		self.set (&qfields::noise2, qstr::doors_airdoor1_wav);
-		self.set (&qfields::noise1, qstr::doors_airdoor2_wav);
-		self.set (&qfields::noise3, qstr::doors_airdoor2_wav);
+		bi::precache_sound (QS ("doors/airdoor1.wav"));
+		bi::precache_sound (QS ("doors/airdoor2.wav"));
+		self.set (&qfields::noise2, QS ("doors/airdoor1.wav"));
+		self.set (&qfields::noise1, QS ("doors/airdoor2.wav"));
+		self.set (&qfields::noise3, QS ("doors/airdoor2.wav"));
 	}
 	if (self->sounds == 3.0f)
 	{
-		bi::precache_sound (qstr::doors_basesec1_wav);
-		bi::precache_sound (qstr::doors_basesec2_wav);
-		self.set (&qfields::noise2, qstr::doors_basesec1_wav);
-		self.set (&qfields::noise1, qstr::doors_basesec2_wav);
-		self.set (&qfields::noise3, qstr::doors_basesec2_wav);
+		bi::precache_sound (QS ("doors/basesec1.wav"));
+		bi::precache_sound (QS ("doors/basesec2.wav"));
+		self.set (&qfields::noise2, QS ("doors/basesec1.wav"));
+		self.set (&qfields::noise1, QS ("doors/basesec2.wav"));
+		self.set (&qfields::noise3, QS ("doors/basesec2.wav"));
 	}
 	if (!QI (self->dmg))
 	{
@@ -985,7 +947,7 @@ void func_door_secret (Ent self)
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-	self.set (&qfields::classname, qstr::door);
+	self.set (&qfields::classname, QS ("door"));
 	bi::setmodel (self, self->model);
 	bi::setorigin (self, self->origin);
 	if ((float)((int)((float)((int)self->dest2.x | (int)self->dest2.y)) | (int)self->dest2.z) != 0.0f)

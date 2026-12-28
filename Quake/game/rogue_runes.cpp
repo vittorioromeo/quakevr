@@ -39,26 +39,6 @@ constexpr int RuneApplyElder = 8011;
 constexpr int RuneHasElder = 8012;
 constexpr int RunePrecache = 8013;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm black_magic_nl_nl_strength {62646}; // "Black Magic\n\nSTRENGTH"
-constexpr game::StrImm earth_magic_nl_nl_resistance {62645}; // "Earth Magic\n\nRESISTANCE"
-constexpr game::StrImm edler_magic_nl_nl_regeneration {62648}; // "Edler Magic\n\nRegeneration"
-constexpr game::StrImm hell_magic_nl_nl_haste {62647}; // "Hell Magic\n\nHASTE"
-constexpr game::StrImm info_player_deathmatch {56544}; // "info_player_deathmatch"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_end1_mdl {53990}; // "progs/end1.mdl"
-constexpr game::StrImm progs_end2_mdl {53991}; // "progs/end2.mdl"
-constexpr game::StrImm progs_end3_mdl {53992}; // "progs/end3.mdl"
-constexpr game::StrImm progs_end4_mdl {53993}; // "progs/end4.mdl"
-constexpr game::StrImm runes_end1_wav {62325}; // "runes/end1.wav"
-constexpr game::StrImm runes_end2_wav {62649}; // "runes/end2.wav"
-constexpr game::StrImm runes_end3_wav {62650}; // "runes/end3.wav"
-constexpr game::StrImm runes_end4_wav {62651}; // "runes/end4.wav"
-constexpr game::StrImm weapons_pkup_wav {53931}; // "weapons/pkup.wav"
-constexpr game::StrImm you_already_have_a_rune_nl {62644}; // "You already have a rune\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -70,7 +50,7 @@ namespace qc
 void RuneTouch (Ent self)
 {
 	QCPP_FN (RuneTouch);
-	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f))
+	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f))
 	{
 		return;
 	}
@@ -78,28 +58,28 @@ void RuneTouch (Ent self)
 	{
 		if (E (G->other)->runetime < G->time)
 		{
-			qc::centerprint (G->other, qstr::you_already_have_a_rune_nl);
+			qc::centerprint (G->other, QS ("You already have a rune\n"));
 		}
 		G->other.set (&qfields::runetime, G->time + 5.0f);
 		return;
 	}
 	G->other.set (&qfields::rune, (float)((int)E (G->other)->rune | (int)self->rune));
-	qc::VR_SoundVaried (G->other, qk::CHAN_ITEM, qstr::weapons_pkup_wav, 1.0f, qk::ATTN_NORM);
+	qc::VR_SoundVaried (G->other, qk::CHAN_ITEM, QS ("weapons/pkup.wav"), 1.0f, qk::ATTN_NORM);
 	if ((float)((int)self->rune & (int)qk::ITEM_RUNE1) != 0.0f)
 	{
-		qc::centerprint (G->other, qstr::earth_magic_nl_nl_resistance);
+		qc::centerprint (G->other, QS ("Earth Magic\n\nRESISTANCE"));
 	}
 	else if ((float)((int)self->rune & (int)qk::ITEM_RUNE2) != 0.0f)
 	{
-		qc::centerprint (G->other, qstr::black_magic_nl_nl_strength);
+		qc::centerprint (G->other, QS ("Black Magic\n\nSTRENGTH"));
 	}
 	else if ((float)((int)self->rune & (int)qk::ITEM_RUNE3) != 0.0f)
 	{
-		qc::centerprint (G->other, qstr::hell_magic_nl_nl_haste);
+		qc::centerprint (G->other, QS ("Hell Magic\n\nHASTE"));
 	}
 	else if ((float)((int)self->rune & (int)qk::ITEM_RUNE4) != 0.0f)
 	{
-		qc::centerprint (G->other, qstr::edler_magic_nl_nl_regeneration);
+		qc::centerprint (G->other, QS ("Edler Magic\n\nRegeneration"));
 	}
 	bi::remove (self);
 }
@@ -111,7 +91,7 @@ Ent RuneSpawnPoint ()
 	do
 	{
 		frame.loop ();
-		G->rune_spawn_spot = Ent (bi::find (G->rune_spawn_spot, fld::classname, qstr::info_player_deathmatch).ofs ());
+		G->rune_spawn_spot = Ent (bi::find (G->rune_spawn_spot, fld::classname, QS ("info_player_deathmatch")).ofs ());
 	} while (!(G->rune_spawn_spot != G->world));
 	return G->rune_spawn_spot;
 }
@@ -147,19 +127,19 @@ void SpawnRune (float r, Ent spot)
 	Ent (item).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	if ((float)((int)r & (int)qk::ITEM_RUNE1) != 0.0f)
 	{
-		bi::setmodel (Ent (item), qstr::progs_end1_mdl);
+		bi::setmodel (Ent (item), QS ("progs/end1.mdl"));
 	}
 	else if ((float)((int)r & (int)qk::ITEM_RUNE2) != 0.0f)
 	{
-		bi::setmodel (Ent (item), qstr::progs_end2_mdl);
+		bi::setmodel (Ent (item), QS ("progs/end2.mdl"));
 	}
 	else if ((float)((int)r & (int)qk::ITEM_RUNE3) != 0.0f)
 	{
-		bi::setmodel (Ent (item), qstr::progs_end3_mdl);
+		bi::setmodel (Ent (item), QS ("progs/end3.mdl"));
 	}
 	else if ((float)((int)r & (int)qk::ITEM_RUNE4) != 0.0f)
 	{
-		bi::setmodel (Ent (item), qstr::progs_end4_mdl);
+		bi::setmodel (Ent (item), QS ("progs/end4.mdl"));
 	}
 	bi::setsize (Ent (item), glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 	Ent (item).set (&qfields::touch, game::Fn (fnum::RuneTouch));
@@ -224,7 +204,7 @@ float RuneApplyEarth (float damage, Ent who)
 	{
 		if (E (who)->rune1_last_noise_time < G->time)
 		{
-			qc::sound (who, qk::CHAN_ITEM, qstr::runes_end1_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (who, qk::CHAN_ITEM, QS ("runes/end1.wav"), 1.0f, qk::ATTN_NORM);
 			who.set (&qfields::rune1_last_noise_time, G->time + 1.0f);
 		}
 		return damage / 2.0f;
@@ -240,7 +220,7 @@ void RuneApplyBlackNoise (Ent who)
 	{
 		if (E (who)->rune2_last_noise_time < G->time)
 		{
-			qc::sound (who, qk::CHAN_ITEM, qstr::runes_end2_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (who, qk::CHAN_ITEM, QS ("runes/end2.wav"), 1.0f, qk::ATTN_NORM);
 			who.set (&qfields::rune2_last_noise_time, G->time + 1.0f);
 		}
 	}
@@ -270,7 +250,7 @@ float RuneApplyHell (float tvalue, Ent who)
 	{
 		if (E (who)->rune3_last_noise_time < G->time)
 		{
-			qc::sound (who, qk::CHAN_ITEM, qstr::runes_end3_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (who, qk::CHAN_ITEM, QS ("runes/end3.wav"), 1.0f, qk::ATTN_NORM);
 			who.set (&qfields::rune3_last_noise_time, G->time + 1.0f);
 		}
 		return (tvalue * 2.0f) / 3.0f;
@@ -322,7 +302,7 @@ void RuneApplyElder (Ent who)
 	{
 		if (E (who)->rune4_last_regen_time < G->time && E (who)->health < 100.0f)
 		{
-			qc::sound (who, qk::CHAN_ITEM, qstr::runes_end4_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (who, qk::CHAN_ITEM, QS ("runes/end4.wav"), 1.0f, qk::ATTN_NORM);
 			who.set (&qfields::health, E (who)->health + 5.0f);
 			if (E (who)->health > 100.0f)
 			{
@@ -352,14 +332,14 @@ void RunePrecache ()
 	{
 		if ((float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ENABLE_RUNES) != 0.0f)
 		{
-			bi::precache_model (qstr::progs_end1_mdl);
-			bi::precache_model (qstr::progs_end2_mdl);
-			bi::precache_model (qstr::progs_end3_mdl);
-			bi::precache_model (qstr::progs_end4_mdl);
-			bi::precache_sound (qstr::runes_end1_wav);
-			bi::precache_sound (qstr::runes_end2_wav);
-			bi::precache_sound (qstr::runes_end3_wav);
-			bi::precache_sound (qstr::runes_end4_wav);
+			bi::precache_model (QS ("progs/end1.mdl"));
+			bi::precache_model (QS ("progs/end2.mdl"));
+			bi::precache_model (QS ("progs/end3.mdl"));
+			bi::precache_model (QS ("progs/end4.mdl"));
+			bi::precache_sound (QS ("runes/end1.wav"));
+			bi::precache_sound (QS ("runes/end2.wav"));
+			bi::precache_sound (QS ("runes/end3.wav"));
+			bi::precache_sound (QS ("runes/end4.wav"));
 		}
 	}
 }

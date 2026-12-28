@@ -65,16 +65,6 @@ constexpr int ad_trap_pendshortx = 11421;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm missing_targetname_cannot_be_triggered {68654}; // ".......... missing targetname, cannot be triggered!\n"
-constexpr game::StrImm progs_trap_pendlong_mdl {68648}; // "progs/trap_pendlong.mdl"
-constexpr game::StrImm progs_trap_pendshort_mdl {68647}; // "progs/trap_pendshort.mdl"
-constexpr game::StrImm traps_pend_hit_wav {68653}; // "traps/pend_hit.wav"
-constexpr game::StrImm traps_pend_swing_wav {68652}; // "traps/pend_swing.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -396,7 +386,7 @@ void ad_trap_pendulum_off (Ent self)
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	self.set (&qfields::frame, self->ad_frame_override);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
@@ -415,19 +405,19 @@ void ad_trap_pendlong ()
 	QCPP_FN (ad_trap_pendlong);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PEND_SHORT) != 0.0f)
 	{
-		game::self ().set (&qfields::mdl, qstr::progs_trap_pendshort_mdl);
+		game::self ().set (&qfields::mdl, QS ("progs/trap_pendshort.mdl"));
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, qstr::progs_trap_pendlong_mdl);
+		game::self ().set (&qfields::mdl, QS ("progs/trap_pendlong.mdl"));
 	}
 	bi::precache_model (E (G->self)->mdl);
 	// Offset bbox vectors (new model different location)
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, -108.0f));
 	// Entity is correct location
 	game::self ().set (&qfields::oldorigin, glm::vec3 (0.0f, 0.0f, 0.0f));
-	game::self ().set (&qfields::noise1, qstr::traps_pend_swing_wav);
-	game::self ().set (&qfields::noise2, qstr::traps_pend_hit_wav);
+	game::self ().set (&qfields::noise1, QS ("traps/pend_swing.wav"));
+	game::self ().set (&qfields::noise2, QS ("traps/pend_hit.wav"));
 	bi::precache_sound (E (G->self)->noise1);
 	bi::precache_sound (E (G->self)->noise2);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_PENDULUM);
@@ -452,9 +442,9 @@ void ad_trap_pendlong ()
 		game::self ().set (&qfields::waitmin, 0.5f);
 	}
 	game::self ().set (&qfields::state, qk::ad_STATE_OFF);
-	if (QCPP_SEQ (E (G->self)->targetname, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->targetname, QS ("")))
 	{
-		bi::dprint (qstr::missing_targetname_cannot_be_triggered);
+		bi::dprint (QS ("\333\320\305\316\304\325\314\325\315\335 missing targetname, cannot be triggered!\n"));
 	}
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PEND_XSWING) != 0.0f)
 	{
@@ -473,7 +463,7 @@ void ad_trap_pendlong ()
 		game::self ().set (&qfields::ad_frame_override, 0.0f);
 	}
 	game::self ().set (&qfields::frame, E (G->self)->ad_frame_override);
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}

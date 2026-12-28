@@ -41,27 +41,6 @@ constexpr int ogre_nail5 = 5675;
 constexpr int ogre_nail6 = 5676;
 constexpr int ogre_nail7 = 5677;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm always_in_the_way {73722}; // "always in the way"
-constexpr game::StrImm careful {73721}; // "careful"
-constexpr game::StrImm careless {73720}; // "careless"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm ogre {55674}; // "ogre"
-constexpr game::StrImm ogre_friends_rocket_ogre_skip_no {73710}; // "ogre friends: rocket ogre: SKIP (no Dawn of the Machine d..."
-constexpr game::StrImm ogre_friends_s_always_in_the {73726}; // "ogre friends %s always in the way: still fires (%g shots ..."
-constexpr game::StrImm ogre_friends_s_careful_g_hits {73725}; // "ogre friends %s careful: %g hits against %g, %g shots + %..."
-constexpr game::StrImm ogre_friends_s_careless_its_shots {73724}; // "ogre friends %s careless: its shots go into them (%g hits..."
-constexpr game::StrImm ogre_friends_s_g_shots_1f {73723}; // "ogre friends %s: %g shots (%.1f a minute an ogre), %g held"
-constexpr game::StrImm ogre_friends_s_s_g_friendly {73719}; // "ogre friends %s %s: %g friendly hits (%g damage; %.2f per..."
-constexpr game::StrImm ogre_grenade {56879}; // "ogre_grenade"
-constexpr game::StrImm ogre_missile {63000}; // "ogre_missile"
-constexpr game::StrImm rocket_ogre {73703}; // "rocket ogre"
-constexpr game::StrImm test_204_over {73709}; // "test 204 over:"
-constexpr game::StrImm tune_vr_ogre_friendly_care_g {73708}; // "tune vr_ogre_friendly_care %g\n"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -78,10 +57,10 @@ game::Str VR_OGFT_KindName ()
 	// string() VR_OGFT_KindName = { return vr_ogft_kind ? "rocket ogre" : "ogre"; };
 	if (G->vr_ogft_kind != 0.0f)
 	{
-		ternary = qstr::rocket_ogre.id ();
+		ternary = QS ("rocket ogre").id ();
 		return game::Str (ternary);
 	}
-	ternary = qstr::ogre.id ();
+	ternary = QS ("ogre").id ();
 	return game::Str (ternary);
 }
 
@@ -131,10 +110,10 @@ void VR_OGFT_Remove ()
 	while (frame.turn () && e)
 	{
 		int n = bi::nextent (Ent (e)).ofs ();
-		float t0 = QCPP_SEQ (E (e)->classname, qstr::ogre_grenade);
+		float t0 = QCPP_SEQ (E (e)->classname, QS ("ogre_grenade"));
 		if (!QI (t0))
 		{
-			t1 = QI (QCPP_SEQ (E (e)->classname, qstr::ogre_missile));
+			t1 = QI (QCPP_SEQ (E (e)->classname, QS ("ogre_missile")));
 		}
 		if (t0 || QF (t1))
 		{
@@ -148,11 +127,11 @@ void VR_OGFT_Remove ()
 void VR_OGFT_End ()
 {
 	QCPP_FN (VR_OGFT_End);
-	bi::localcmd (bi::sprintf (qstr::tune_vr_ogre_friendly_care_g, G->vr_ogft_care));
+	bi::localcmd (bi::sprintf (QS ("tune vr_ogre_friendly_care %g\n"), G->vr_ogft_care));
 	int p = G->vr_agt_player.ofs ();
 	Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE));
-	qc::VR_Test_VerdictPart (qstr::test_204_over);
-	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+	qc::VR_Test_VerdictPart (QS ("test 204 over:"));
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }
 
 // vr_ogre_friends_test.qc:92
@@ -179,11 +158,11 @@ void VR_OGFT_Frame ()
 		}
 		if ((G->vr_ogft_kind == 1.0f) && !qc::MG3_RocketOgre_Available ())
 		{
-			qc::VR_AGT_Print (qstr::ogre_friends_rocket_ogre_skip_no);
+			qc::VR_AGT_Print (QS ("ogre friends: rocket ogre: SKIP (no Dawn of the Machine data)"));
 			qc::VR_OGFT_End ();
 			return;
 		}
-		bi::localcmd (bi::sprintf (qstr::tune_vr_ogre_friendly_care_g, G->vr_ogft_run == 0.0f ? 0.0f : 1.0f));
+		bi::localcmd (bi::sprintf (QS ("tune vr_ogre_friendly_care %g\n"), G->vr_ogft_run == 0.0f ? 0.0f : 1.0f));
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 		glm::vec3 fw = G->v_forward;
 		glm::vec3 side = G->v_right;
@@ -331,28 +310,38 @@ void VR_OGFT_Frame ()
 	float share = G->vr_ogft_hits / qbi::max_ (1.0f, G->vr_ogft_crossed);
 	t2 = qc::VR_OGFT_KindName ().id ();
 	int ternary_77522 = G->vr_ogft_run == 0.0f
-	                        ? qstr::careless.id ()
-	                        : (G->vr_ogft_run == 1.0f ? qstr::careful.id () : qstr::always_in_the_way.id ());
+	                        ? QS ("careless").id ()
+	                        : (G->vr_ogft_run == 1.0f ? QS ("careful").id () : QS ("always in the way").id ());
 	qc::VR_AGT_Print (game::Str (QI (
-	    bi::sprintf (qstr::ogre_friends_s_s_g_friendly, t2, ternary_77522, G->vr_ogft_hits, G->vr_ogft_dmg, share, G->vr_ogft_crossed)
+	    bi::sprintf (QS ("ogre friends %s %s: %g friendly hits (%g damage; %.2f per the %g wind-ups it walked into)"),
+	                 t2,
+	                 ternary_77522,
+	                 G->vr_ogft_hits,
+	                 G->vr_ogft_dmg,
+	                 share,
+	                 G->vr_ogft_crossed)
 	        .bits ())));
 	// VR_AGT_Print(sprintf("ogre friends %s: %g shots (%.1f a minute an ogre), %g held", VR_OGFT_KindName(), shots, shots * 60 / (VR_OGFT_TIME * 3), held));
 	int t91 = qc::VR_OGFT_KindName ().id ();
-	qc::VR_AGT_Print (game::Str (
-	    QI (bi::sprintf (qstr::ogre_friends_s_g_shots_1f, QF (t91), shots, (shots * 60.0f) / 90.0f, held).bits ())));
+	qc::VR_AGT_Print (game::Str (QI (
+	    bi::sprintf (QS ("ogre friends %s: %g shots (%.1f a minute an ogre), %g held"), QF (t91), shots, (shots * 60.0f) / 90.0f, held)
+	        .bits ())));
 	if (G->vr_ogft_run == 0.0f)
 	{
 		G->vr_ogft_careless_hits = G->vr_ogft_hits;
 		G->vr_ogft_careless_share = share;
 		G->vr_ogft_careless_shots = shots;
 		I (OFS_RETURN) = qc::VR_OGFT_KindName ().id ();
-		bi::sprintf (qstr::ogre_friends_s_careless_its_shots, F (OFS_RETURN), G->vr_ogft_hits, held);
+		bi::sprintf (QS ("ogre friends %s careless: its shots go into them (%g hits, %g held)"),
+		             F (OFS_RETURN),
+		             G->vr_ogft_hits,
+		             held);
 		qc::VR_AGT_Check (game::Str (QI (F (OFS_RETURN))), float ((G->vr_ogft_hits > 0.0f) && (held == 0.0f)));
 	}
 	else if (G->vr_ogft_run == 1.0f)
 	{
 		I (OFS_RETURN) = qc::VR_OGFT_KindName ().id ();
-		bi::sprintf (qstr::ogre_friends_s_careful_g_hits,
+		bi::sprintf (QS ("ogre friends %s careful: %g hits against %g, %g shots + %g held against %g shots, strafed %.0f units"),
 		             F (OFS_RETURN),
 		             G->vr_ogft_hits,
 		             G->vr_ogft_careless_hits,
@@ -377,7 +366,11 @@ void VR_OGFT_Frame ()
 	else
 	{
 		I (OFS_RETURN) = qc::VR_OGFT_KindName ().id ();
-		bi::sprintf (qstr::ogre_friends_s_always_in_the, F (OFS_RETURN), shots, G->vr_ogft_careless_shots, held);
+		bi::sprintf (QS ("ogre friends %s always in the way: still fires (%g shots against %g careless), %g held"),
+		             F (OFS_RETURN),
+		             shots,
+		             G->vr_ogft_careless_shots,
+		             held);
 		qc::VR_AGT_Check (game::Str (QI (F (OFS_RETURN))), float ((shots >= 3.0f) && (held > 0.0f)));
 	}
 	qc::VR_OGFT_Remove ();

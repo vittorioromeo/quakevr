@@ -44,24 +44,6 @@ constexpr int cu_skillbutton_use = 22406;
 constexpr int cu_skillbutton_die = 22407;
 constexpr int cu_func_button_skill = 22408;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm buttons_airbut1_wav {56434}; // "buttons/airbut1.wav"
-constexpr game::StrImm buttons_switch02_wav {56436}; // "buttons/switch02.wav"
-constexpr game::StrImm buttons_switch04_wav {56437}; // "buttons/switch04.wav"
-constexpr game::StrImm buttons_switch21_wav {56435}; // "buttons/switch21.wav"
-constexpr game::StrImm easy_skill_selected {75934}; // "EASY skill selected"
-constexpr game::StrImm hard_skill_selected {75935}; // "HARD skill selected"
-constexpr game::StrImm misc_trigger1_wav {56846}; // "misc/trigger1.wav"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm n2 {54925}; // "2"
-constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm normal_skill_selected {75937}; // "NORMAL skill selected"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm skill_selected {75936}; // "......... skill selected"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -181,7 +163,7 @@ void cu_button_touch ()
 	{
 		return;
 	}
-	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f))
+	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f))
 	{
 		return;
 	}
@@ -255,19 +237,19 @@ void cu_button_sounds (Ent self)
 	switch (qcpp_case (self->sounds))
 	{
 		case 0:
-			self.set (&qfields::noise, qstr::buttons_airbut1_wav);
+			self.set (&qfields::noise, QS ("buttons/airbut1.wav"));
 			break;
 		case 1:
-			self.set (&qfields::noise, qstr::buttons_switch21_wav);
+			self.set (&qfields::noise, QS ("buttons/switch21.wav"));
 			break;
 		case 2:
-			self.set (&qfields::noise, qstr::buttons_switch02_wav);
+			self.set (&qfields::noise, QS ("buttons/switch02.wav"));
 			break;
 		case 3:
-			self.set (&qfields::noise, qstr::buttons_switch04_wav);
+			self.set (&qfields::noise, QS ("buttons/switch04.wav"));
 			break;
 		case 4:
-			self.set (&qfields::noise, qstr::misc_trigger1_wav);
+			self.set (&qfields::noise, QS ("misc/trigger1.wav"));
 			break;
 	}
 	qc::cu_precache_sound_safe (self->noise);
@@ -400,7 +382,7 @@ void cu_skillbutton_hit_top ()
 	int t0 = self->enemy.ofs ();
 	if (t0)
 	{
-		t1 = QI (QCPP_SEQ (E (self->enemy)->classname, qstr::player));
+		t1 = QI (QCPP_SEQ (E (self->enemy)->classname, QS ("player")));
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -574,23 +556,23 @@ void cu_func_button_skill (Ent self)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		self.set (&qfields::cu_strength, 0.0f);
-		self.set (&qfields::netname, qstr::n0);
+		self.set (&qfields::netname, QS ("0"));
 	}
 	else if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{
 		self.set (&qfields::cu_strength, 2.0f);
-		self.set (&qfields::netname, qstr::n2);
+		self.set (&qfields::netname, QS ("2"));
 	}
 	else if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 	{
 		self.set (&qfields::cu_strength, 3.0f);
-		self.set (&qfields::netname, qstr::n3);
+		self.set (&qfields::netname, QS ("3"));
 		// 2 or default
 	}
 	else
 	{
 		self.set (&qfields::cu_strength, 1.0f);
-		self.set (&qfields::netname, qstr::n1);
+		self.set (&qfields::netname, QS ("1"));
 		// silent
 	}
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
@@ -601,20 +583,20 @@ void cu_func_button_skill (Ent self)
 	{
 		if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 		{
-			self.set (&qfields::message, qstr::easy_skill_selected);
+			self.set (&qfields::message, QS ("EASY skill selected"));
 		}
 		else if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 		{
-			self.set (&qfields::message, qstr::hard_skill_selected);
+			self.set (&qfields::message, QS ("HARD skill selected"));
 		}
 		else if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 		{
-			self.set (&qfields::message, qstr::skill_selected);
+			self.set (&qfields::message, QS ("\316\311\307\310\324\315\301\322\305 skill selected"));
 			// 2 or default
 		}
 		else
 		{
-			self.set (&qfields::message, qstr::normal_skill_selected);
+			self.set (&qfields::message, QS ("NORMAL skill selected"));
 			// assume correct position and set up any related target states
 		}
 	}

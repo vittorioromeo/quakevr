@@ -33,14 +33,6 @@ constexpr int ogre_pain = 5723;
 constexpr int ogre_die = 5749;
 constexpr int ogre_melee = 5750;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_ogre_marksman {53665}; // "monster_ogre_marksman"
-constexpr game::StrImm progs_mogre_mdl {62847}; // "progs/mogre.mdl"
-constexpr game::StrImm progs_ogre_mdl {55360}; // "progs/ogre.mdl"
-constexpr game::StrImm progs_s_light2_spr {62848}; // "progs/s_light2.spr"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -99,7 +91,7 @@ float VR_IsHoneyMarksman (Ent e)
 {
 	QCPP_FN (VR_IsHoneyMarksman);
 	// float(entity e) VR_IsHoneyMarksman = { return e.classname == "monster_ogre_marksman" && e.wad == "progs/mogre.mdl"; };
-	return QCPP_SEQ (E (e)->classname, qstr::monster_ogre_marksman) && QCPP_SEQ (E (e)->wad, qstr::progs_mogre_mdl);
+	return QCPP_SEQ (E (e)->classname, QS ("monster_ogre_marksman")) && QCPP_SEQ (E (e)->wad, QS ("progs/mogre.mdl"));
 }
 
 // honey_mon_ogre.qc:55
@@ -122,14 +114,14 @@ void monster_ogre_marksman (Ent self)
 		t1 = t1 || F (OFS_RETURN);
 	}
 	float honeyMap = t0 && t1;
-	if ((!honeyMap || !qc::VR_Has (qstr::progs_mogre_mdl)) || !qc::VR_Has (qstr::progs_s_light2_spr))
+	if ((!honeyMap || !qc::VR_Has (QS ("progs/mogre.mdl"))) || !qc::VR_Has (QS ("progs/s_light2.spr")))
 	{
-		self.set (&qfields::wad, qstr::progs_ogre_mdl);
+		self.set (&qfields::wad, QS ("progs/ogre.mdl"));
 		qc::monster_ogre_real (self);
 		return;
 	}
-	self.set (&qfields::wad, qstr::progs_mogre_mdl);
-	bi::precache_model (qstr::progs_s_light2_spr);
+	self.set (&qfields::wad, QS ("progs/mogre.mdl"));
+	bi::precache_model (QS ("progs/s_light2.spr"));
 	qc::monster_ogre_real (self);
 }
 
@@ -184,7 +176,7 @@ void ogre_spawncrown (Ent self)
 	Ent (tf).set (&qfields::owner, self);
 	Ent (tf).set (&qfields::alpha, 0.600000024f);
 	Ent (tf).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
-	bi::setmodel (Ent (tf), qstr::progs_s_light2_spr);
+	bi::setmodel (Ent (tf), QS ("progs/s_light2.spr"));
 	bi::setorigin (Ent (tf), self->origin);
 	Ent (tf).set (&qfields::oldorigin, self->angles);
 	Ent (tf).set (&qfields::nextthink, G->time + 0.200000003f);

@@ -144,34 +144,6 @@ constexpr int cu_lightning_use = 23862;
 constexpr int cu_event_lightning = 23863;
 constexpr int cu_door_go_down = 22347;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm boss {61606}; // "boss"
-constexpr game::StrImm boss1_death_wav {61930}; // "boss1/death.wav"
-constexpr game::StrImm boss1_out1_wav {61922}; // "boss1/out1.wav"
-constexpr game::StrImm boss1_pain_wav {61941}; // "boss1/pain.wav"
-constexpr game::StrImm boss1_sight1_wav {61923}; // "boss1/sight1.wav"
-constexpr game::StrImm boss1_throw_wav {61934}; // "boss1/throw.wav"
-constexpr game::StrImm lightning {55236}; // "lightning"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
-constexpr game::StrImm missing_lightning_targets_nl {61942}; // "missing lightning targets\n"
-constexpr game::StrImm monster_boss {53517}; // "monster_boss"
-constexpr game::StrImm nomonsters {68086}; // "nomonsters"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_boss_mdl {56466}; // "progs/boss.mdl"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
-constexpr game::StrImm was_owned_by_chthon {76080}; // "was owned by Chthon"
-constexpr game::StrImm weapons_lavabal1_wav {76075}; // "weapons/lavabal1.wav"
-constexpr game::StrImm weapons_lavabal2_wav {76076}; // "weapons/lavabal2.wav"
-constexpr game::StrImm weapons_lavabal3_wav {76077}; // "weapons/lavabal3.wav"
-constexpr game::StrImm weapons_lavabal4_wav {76078}; // "weapons/lavabal4.wav"
-constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -186,7 +158,7 @@ static void cu_boss_rise1_act (Ent self)
 	// void() cu_boss_rise1 =[ $rise1, cu_boss_rise2 ] {
 	self.set (&qfields::cu_pain_finished, G->time + 3.0f);
 	self.set (&qfields::cu_dmgtime, G->time + 3.0f);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("boss1/out1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // copper/cu_m_boss.qc:97
@@ -244,17 +216,17 @@ static void cu_boss_death1_act (Ent self)
 	QCPP_VM ();
 	// void() cu_boss_death1 = [$death1, cu_boss_death2] {
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
-	qc::sound (self, qk::CHAN_VOICE, qstr::boss1_death_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("boss1/death.wav"), 1.0f, qk::ATTN_NORM);
 	// telefragged or crushed or something
 	if (self->health == -99.0f)
 	{
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		qc::cu_ThrowGib (self, qstr::progs_gib1_mdl, qc::cu_GibVelocityForHealth (96.0f));
-		qc::cu_ThrowGib (self, qstr::progs_gib2_mdl, qc::cu_GibVelocityForHealth (97.0f));
-		qc::cu_ThrowGib (self, qstr::progs_gib3_mdl, qc::cu_GibVelocityForHealth (98.0f));
-		qc::cu_ThrowGib (self, qstr::progs_gib1_mdl, qc::cu_GibVelocityForHealth (99.0f));
-		qc::cu_ThrowGib (self, qstr::progs_gib2_mdl, qc::cu_GibVelocityForHealth (101.0f));
-		qc::cu_ThrowGib (self, qstr::progs_gib3_mdl, qc::cu_GibVelocityForHealth (103.0f));
+		qc::cu_ThrowGib (self, QS ("progs/gib1.mdl"), qc::cu_GibVelocityForHealth (96.0f));
+		qc::cu_ThrowGib (self, QS ("progs/gib2.mdl"), qc::cu_GibVelocityForHealth (97.0f));
+		qc::cu_ThrowGib (self, QS ("progs/gib3.mdl"), qc::cu_GibVelocityForHealth (98.0f));
+		qc::cu_ThrowGib (self, QS ("progs/gib1.mdl"), qc::cu_GibVelocityForHealth (99.0f));
+		qc::cu_ThrowGib (self, QS ("progs/gib2.mdl"), qc::cu_GibVelocityForHealth (101.0f));
+		qc::cu_ThrowGib (self, QS ("progs/gib3.mdl"), qc::cu_GibVelocityForHealth (103.0f));
 	}
 }
 
@@ -268,7 +240,7 @@ static void cu_boss_death9_act (Ent self)
 		G->killed_monsters = G->killed_monsters + 1.0f;
 		qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 	}
-	qc::sound (self, qk::CHAN_BODY, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_BODY, QS ("boss1/out1.wav"), 1.0f, qk::ATTN_NORM);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
@@ -293,9 +265,9 @@ static void cu_boss_death10_act (Ent self)
 void cu_boss_missile_touch ()
 {
 	QCPP_FN (cu_boss_missile_touch);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_null_wav, 0.5f, qk::ATTN_STATIC);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::misc_null_wav, 0.5f, qk::ATTN_STATIC);
-	qc::sound (G->self, qk::CHAN_BODY, qstr::misc_null_wav, 0.5f, qk::ATTN_STATIC);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("misc/null.wav"), 0.5f, qk::ATTN_STATIC);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("misc/null.wav"), 0.5f, qk::ATTN_STATIC);
+	qc::sound (G->self, qk::CHAN_BODY, QS ("misc/null.wav"), 0.5f, qk::ATTN_STATIC);
 	qc::cu_T_MissileTouch ();
 }
 
@@ -306,20 +278,20 @@ void cu_boss_lavahiss (Ent self, float cu_chan)
 	float cu_r = qbi::random ();
 	if (cu_r < 0.25f)
 	{
-		qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal1_wav, 1.0f, qk::ATTN_STATIC);
+		qc::sound (self, cu_chan + 1.0f, QS ("weapons/lavabal1.wav"), 1.0f, qk::ATTN_STATIC);
 		return;
 	}
 	if (cu_r < 0.5f)
 	{
-		qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal2_wav, 1.0f, qk::ATTN_STATIC);
+		qc::sound (self, cu_chan + 1.0f, QS ("weapons/lavabal2.wav"), 1.0f, qk::ATTN_STATIC);
 		return;
 	}
 	if (cu_r < 0.75f)
 	{
-		qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal3_wav, 1.0f, qk::ATTN_STATIC);
+		qc::sound (self, cu_chan + 1.0f, QS ("weapons/lavabal3.wav"), 1.0f, qk::ATTN_STATIC);
 		return;
 	}
-	qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal4_wav, 1.0f, qk::ATTN_STATIC);
+	qc::sound (self, cu_chan + 1.0f, QS ("weapons/lavabal4.wav"), 1.0f, qk::ATTN_STATIC);
 }
 
 // copper/cu_m_boss.qc:241
@@ -358,10 +330,10 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 	Ent (cu_missile).set (&qfields::think, game::Fn (fnum::cu_boss_missile_think));
 	Ent (cu_missile).set (&qfields::nextthink, G->time);
 	Ent (cu_missile).set (&qfields::touch, game::Fn (fnum::cu_boss_missile_touch));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_throw_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("boss1/throw.wav"), 1.0f, qk::ATTN_NORM);
 	if (!QI (qc::cu_alive (self->enemy)))
 	{
-		if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
+		if (QCPP_SEQ (E (self->enemy)->classname, QS ("player")))
 		{
 			if (!G->coop || ((G->coop == 1.0f) && (!G->cu_clientsAlive)))
 			{
@@ -409,7 +381,7 @@ void cu_boss_pain (Ent self, Ent, float cu_damage)
 			}
 		}
 	}
-	qc::sound (self, qk::CHAN_VOICE, qstr::boss1_pain_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("boss1/pain.wav"), 1.0f, qk::ATTN_NORM);
 	cu_d = qbi::floor ((3.0f * self->health) / self->max_health);
 	if (cu_d >= 2.0f)
 	{
@@ -433,11 +405,11 @@ void cu_boss_awake (Ent self)
 {
 	QCPP_FN (cu_boss_awake);
 	// so nobody gets mad at us
-	self.set (&qfields::cu_type, qstr::boss);
+	self.set (&qfields::cu_type, QS ("boss"));
 	// map hack back compat
-	self.set (&qfields::classname, qstr::monster_boss);
+	self.set (&qfields::classname, QS ("monster_boss"));
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	bi::setmodel (self, qstr::progs_boss_mdl);
+	bi::setmodel (self, QS ("progs/boss.mdl"));
 	bi::setsize (self, glm::vec3 (-128.0f, -128.0f, -24.0f), glm::vec3 (128.0f, 128.0f, 256.0f));
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -461,7 +433,7 @@ void cu_boss_awake (Ent self)
 	}
 	self.set (&qfields::max_health, self->health + self->armorvalue);
 	self.set (&qfields::enemy, G->cu_activator);
-	if (QI (QCPP_SNE (E (self->enemy)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (self->enemy)->classname, QS ("player"))))
 	{
 		// just get mad at player1 for now
 		self.set (&qfields::enemy, qc::cu_get_closest_client (self));
@@ -495,33 +467,33 @@ void cu_monster_boss (Ent self)
 		bi::remove (self);
 		return;
 	}
-	qc::cu_precache_model_safe (self, qstr::progs_boss_mdl);
-	qc::cu_precache_model_safe (self, qstr::progs_lavaball_mdl);
-	qc::cu_precache_sound_safe (qstr::weapons_rocket1i_wav);
-	qc::cu_precache_sound_safe (qstr::weapons_lavabal1_wav);
-	qc::cu_precache_sound_safe (qstr::weapons_lavabal2_wav);
-	qc::cu_precache_sound_safe (qstr::weapons_lavabal3_wav);
-	qc::cu_precache_sound_safe (qstr::weapons_lavabal4_wav);
-	qc::cu_precache_sound_safe (qstr::boss1_out1_wav);
-	qc::cu_precache_sound_safe (qstr::boss1_sight1_wav);
-	qc::cu_precache_sound_safe (qstr::misc_power_wav);
-	qc::cu_precache_sound_safe (qstr::boss1_throw_wav);
-	qc::cu_precache_sound_safe (qstr::boss1_pain_wav);
-	qc::cu_precache_sound_safe (qstr::boss1_death_wav);
+	qc::cu_precache_model_safe (self, QS ("progs/boss.mdl"));
+	qc::cu_precache_model_safe (self, QS ("progs/lavaball.mdl"));
+	qc::cu_precache_sound_safe (QS ("weapons/rocket1i.wav"));
+	qc::cu_precache_sound_safe (QS ("weapons/lavabal1.wav"));
+	qc::cu_precache_sound_safe (QS ("weapons/lavabal2.wav"));
+	qc::cu_precache_sound_safe (QS ("weapons/lavabal3.wav"));
+	qc::cu_precache_sound_safe (QS ("weapons/lavabal4.wav"));
+	qc::cu_precache_sound_safe (QS ("boss1/out1.wav"));
+	qc::cu_precache_sound_safe (QS ("boss1/sight1.wav"));
+	qc::cu_precache_sound_safe (QS ("misc/power.wav"));
+	qc::cu_precache_sound_safe (QS ("boss1/throw.wav"));
+	qc::cu_precache_sound_safe (QS ("boss1/pain.wav"));
+	qc::cu_precache_sound_safe (QS ("boss1/death.wav"));
 	if (QCPP_SEQ (self->deathtype, G->cu_string_null))
 	{
-		self.set (&qfields::deathtype, qstr::was_owned_by_chthon);
+		self.set (&qfields::deathtype, QS ("was owned by Chthon"));
 	}
 	G->total_monsters = G->total_monsters + 1.0f;
 	// so nobody gets mad at us
-	self.set (&qfields::cu_type, qstr::boss);
+	self.set (&qfields::cu_type, QS ("boss"));
 	self.set (&qfields::use, game::Fn (fnum::cu_boss_awake));
 	self.set (&qfields::cu_th_pain, game::Fn (fnum::cu_boss_pain));
 	self.set (&qfields::cu_th_die, game::Fn (fnum::cu_boss_death1));
 	self.set (&qfields::cu_th_run, game::Fn (fnum::cu_boss_missile1));
 	self.set (&qfields::cu_th_stand, game::Fn (fnum::cu_boss_missile1));
 	self.set (&qfields::cu_th_walk, game::Fn (fnum::cu_boss_missile1));
-	if (bi::cvar (qstr::nomonsters) != 0.0f)
+	if (bi::cvar (QS ("nomonsters")) != 0.0f)
 	{
 		self.set (&qfields::cu_lifetime_finished, -1.0f);
 	}
@@ -569,11 +541,11 @@ void cu_lightning_use ()
 	{
 		return;
 	}
-	int cu_le1 = bi::find (G->world, fld::target, qstr::lightning).ofs ();
-	int cu_le2 = bi::find (Ent (cu_le1), fld::target, qstr::lightning).ofs ();
+	int cu_le1 = bi::find (G->world, fld::target, QS ("lightning")).ofs ();
+	int cu_le2 = bi::find (Ent (cu_le1), fld::target, QS ("lightning")).ofs ();
 	if (QCPP_ENOT (cu_le1) || QCPP_ENOT (cu_le2))
 	{
-		bi::dprint (qstr::missing_lightning_targets_nl);
+		bi::dprint (QS ("missing lightning targets\n"));
 		return;
 	}
 	game::self ().set (&qfields::cu_buddy, Ent (cu_le1));
@@ -588,13 +560,13 @@ void cu_lightning_use ()
 	Ent (cu_le2).set (&qfields::nextthink, -1.0f);
 	QSETF (G->self, fld::cu_attack_finished, 822747, G->time + 1.0f);
 	game::self ().set (&qfields::enemy, G->cu_activator);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_power_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("misc/power.wav"), 1.0f, qk::ATTN_NORM);
 	qc::cu_lightning_fire ();
 	if (E (cu_le1)->state == qk::STATE_TOP && E (cu_le2)->state == qk::STATE_TOP)
 	{
 		qc::cu_SUB_UseTargets ();
 	}
-	G->self = Ent (bi::find (G->world, fld::classname, qstr::monster_boss).ofs ());
+	G->self = Ent (bi::find (G->world, fld::classname, QS ("monster_boss")).ofs ());
 	if (!G->self)
 	{
 		return;
@@ -618,7 +590,7 @@ void cu_event_lightning (Ent self)
 		return;
 	}
 	// lightning for boss
-	bi::precache_sound (qstr::misc_power_wav);
+	bi::precache_sound (QS ("misc/power.wav"));
 	self.set (&qfields::use, game::Fn (fnum::cu_lightning_use));
 }
 
@@ -627,7 +599,7 @@ void cu_event_lightning (Ent self)
 static constexpr game::Frame frames_cu_m_boss[] = {
 	// copper/cu_m_boss.qc:41
 	{fnum::cu_boss_rise1, 0, fnum::cu_boss_rise2, cu_boss_rise1_act}, // $rise1
-	{fnum::cu_boss_rise2, 1, fnum::cu_boss_rise3, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::boss1_sight1_wav, 1.0f, qk::ATTN_NORM); }}, // $rise2
+	{fnum::cu_boss_rise2, 1, fnum::cu_boss_rise3, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, QS ("boss1/sight1.wav"), 1.0f, qk::ATTN_NORM); }}, // $rise2
 	{fnum::cu_boss_rise3, 2, fnum::cu_boss_rise4}, // $rise3
 	{fnum::cu_boss_rise4, 3, fnum::cu_boss_rise5}, // $rise4
 	{fnum::cu_boss_rise5, 4, fnum::cu_boss_rise6}, // $rise5

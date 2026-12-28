@@ -29,19 +29,6 @@ constexpr int VR_AI_Lightning = 572;
 constexpr int VR_AI_HomePoint = 573;
 constexpr int VR_AI_Tag = 574;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_boss {53517}; // "monster_boss"
-constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
-constexpr game::StrImm monster_dog {53519}; // "monster_dog"
-constexpr game::StrImm monster_eel {53522}; // "monster_eel"
-constexpr game::StrImm monster_fish {53523}; // "monster_fish"
-constexpr game::StrImm monster_gremlin {53518}; // "monster_gremlin"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
-constexpr game::StrImm player {53483}; // "player"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -63,14 +50,14 @@ float VR_AI_PortalEligible (Ent self)
 		}
 		return t0 || F (OFS_RETURN);
 	}
-	if ((!(self->th_missile) && QCPP_SNE (self->classname, qstr::monster_boss)) ||
-	    (QCPP_SEQ (self->classname, qstr::monster_gremlin) && (!self->stoleweapon || self->weapon == WID_AXE)))
+	if ((!(self->th_missile) && QCPP_SNE (self->classname, QS ("monster_boss"))) ||
+	    (QCPP_SEQ (self->classname, QS ("monster_gremlin")) && (!self->stoleweapon || self->weapon == WID_AXE)))
 	{
 		return 0.0f;
 	}
-	return QCPP_SNE (self->classname, qstr::monster_dog) && QCPP_SNE (self->classname, qstr::monster_demon1) &&
-	       QCPP_SNE (self->classname, qstr::monster_tarbaby) && QCPP_SNE (self->classname, qstr::monster_eel) &&
-	       QCPP_SNE (self->classname, qstr::monster_fish) && QCPP_SNE (self->classname, qstr::monster_knight);
+	return QCPP_SNE (self->classname, QS ("monster_dog")) && QCPP_SNE (self->classname, QS ("monster_demon1")) &&
+	       QCPP_SNE (self->classname, QS ("monster_tarbaby")) && QCPP_SNE (self->classname, QS ("monster_eel")) &&
+	       QCPP_SNE (self->classname, QS ("monster_fish")) && QCPP_SNE (self->classname, QS ("monster_knight"));
 }
 
 // vr_portal_ai.qc:23
@@ -78,7 +65,7 @@ glm::vec3 VR_AI_AimOrigin (Ent targ)
 {
 	QCPP_FN (VR_AI_AimOrigin);
 	glm::vec3 o = E (targ)->origin;
-	if (E (targ)->vr_prone && QCPP_SEQ (E (targ)->classname, qstr::player))
+	if (E (targ)->vr_prone && QCPP_SEQ (E (targ)->classname, QS ("player")))
 	{
 		o.z = qbi::min_ (o.z,
 		                 (E (targ)->origin.z + E (targ)->mins.z) +

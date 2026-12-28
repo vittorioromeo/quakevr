@@ -57,38 +57,6 @@ constexpr int weapon_flaregun = 3986;
 constexpr int SUB_Null = 879;
 constexpr int barrel_explode = 2417;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ambience_fire1_wav {55271}; // "ambience/fire1.wav"
-constexpr game::StrImm bottom {58651}; // "bottom"
-constexpr game::StrImm burnt_out {58522}; // "burnt out"
-constexpr game::StrImm dead {54776}; // "dead"
-constexpr game::StrImm drifts_down {58647}; // "drifts down"
-constexpr game::StrImm flaregun_dry_click_hand_g_spent {58653}; // "flaregun: dry click, hand %g (spent)\n"
-constexpr game::StrImm flaregun_flare_hit_s_g_health {58642}; // "flaregun: flare hit %s: %g (health %g)\n"
-constexpr game::StrImm flaregun_flare_s_at_v_state {58636}; // "flaregun: flare %s at %v (state %g, burns %.1f s more)\n"
-constexpr game::StrImm flaregun_hand_g_fired_its_s {58650}; // "flaregun: hand %g fired its %s barrel from %v at %v, %g l..."
-constexpr game::StrImm flaregun_one_on_crate_g_at {58654}; // "flaregun: one on crate %g at %v\n"
-constexpr game::StrImm gunclick_wav {54712}; // "gunclick.wav"
-constexpr game::StrImm into_the_sky {58643}; // "into the sky"
-constexpr game::StrImm knocked_down {58549}; // "knocked down"
-constexpr game::StrImm lies_on_the_floor {58637}; // "lies on the floor"
-constexpr game::StrImm met_s_s_ragdoll_s {58648}; // "met %s's ragdoll (%s)"
-constexpr game::StrImm misc_explobox {55114}; // "misc_explobox"
-constexpr game::StrImm misc_explobox2 {55115}; // "misc_explobox2"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm progs_v_flaregun_mdl {54145}; // "progs/v_flaregun.mdl"
-constexpr game::StrImm progs_vr_flare_mdl {58634}; // "progs/vr_flare.mdl"
-constexpr game::StrImm scale {58635}; // "scale"
-constexpr game::StrImm set_off_an_explosive_box {58641}; // "set off an explosive box"
-constexpr game::StrImm set_s_on_fire {58640}; // "set %s on fire"
-constexpr game::StrImm stuck_in_a_wall {58638}; // "stuck in a wall"
-constexpr game::StrImm top {58652}; // "top"
-constexpr game::StrImm vr_flare {58510}; // "vr_flare"
-constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
-constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -102,13 +70,13 @@ namespace qc
 void VR_FlareGun_Precache ()
 {
 	QCPP_FN (VR_FlareGun_Precache);
-	bi::precache_model (qstr::progs_v_flaregun_mdl);
-	bi::precache_model (qstr::progs_vr_flare_mdl);
-	bi::precache_sound (qstr::weapons_grenade_wav);
-	bi::precache_sound (qstr::weapons_sgun1_wav);
-	bi::precache_sound (qstr::ambience_fire1_wav);
-	bi::precache_sound (qstr::gunclick_wav);
-	bi::precache_sound (qstr::misc_null_wav);
+	bi::precache_model (QS ("progs/v_flaregun.mdl"));
+	bi::precache_model (QS ("progs/vr_flare.mdl"));
+	bi::precache_sound (QS ("weapons/grenade.wav"));
+	bi::precache_sound (QS ("weapons/sgun1.wav"));
+	bi::precache_sound (QS ("ambience/fire1.wav"));
+	bi::precache_sound (QS ("gunclick.wav"));
+	bi::precache_sound (QS ("misc/null.wav"));
 }
 
 // vr_flaregun.qc:84
@@ -151,7 +119,7 @@ glm::vec3 VR_FlareGun_Muzzle (Ent self, float xHand, float xBarrel)
 	if (xBarrel > 0.0f)
 	{
 		// (its Scale: quakevr/data/weapons.txt, slot 37)
-		float k = bi::weaponvalue (qstr::progs_v_flaregun_mdl, qstr::scale);
+		float k = bi::weaponvalue (QS ("progs/v_flaregun.mdl"), QS ("scale"));
 		if (k > 0.0f)
 		{
 			ternary = k;
@@ -172,7 +140,11 @@ void VR_Flare_Log (Ent f, game::Str xWhy)
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
 		float t90 = qbi::max_ (0.0f, E (f)->vr_flare_end - G->time);
-		bi::dprint (bi::sprintf (qstr::flaregun_flare_s_at_v_state, xWhy, E (f)->origin, E (f)->vr_flare_state, t90));
+		bi::dprint (bi::sprintf (QS ("flaregun: flare %s at %v (state %g, burns %.1f s more)\n"),
+		                         xWhy,
+		                         E (f)->origin,
+		                         E (f)->vr_flare_state,
+		                         t90));
 	}
 }
 
@@ -180,8 +152,8 @@ void VR_Flare_Log (Ent f, game::Str xWhy)
 void VR_Flare_Out (Ent f)
 {
 	QCPP_FN (VR_Flare_Out);
-	qc::sound (f, qk::CHAN_BODY, qstr::misc_null_wav, 1.0f, qk::ATTN_IDLE);
-	qc::VR_Flare_Log (f, qstr::burnt_out);
+	qc::sound (f, qk::CHAN_BODY, QS ("misc/null.wav"), 1.0f, qk::ATTN_IDLE);
+	qc::VR_Flare_Log (f, QS ("burnt out"));
 	G->vr_fg_out = f;
 	G->vr_fg_out_at = G->time;
 	bi::remove (f);
@@ -200,7 +172,7 @@ void VR_Flare_Hiss (Ent f)
 	{
 		ternary = 0.349999994f;
 	}
-	qc::sound (f, qk::CHAN_BODY, qstr::ambience_fire1_wav, ternary, qk::ATTN_IDLE);
+	qc::sound (f, qk::CHAN_BODY, QS ("ambience/fire1.wav"), ternary, qk::ATTN_IDLE);
 }
 
 // vr_flaregun.qc:149
@@ -231,7 +203,7 @@ void VR_Flare_Stick (Ent f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 		f.set (&qfields::vr_flare_end, G->time + qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_flare_stick_time)));
 	}
 	qc::VR_Flare_Hiss (f);
-	qc::VR_Flare_Log (f, game::Str (n.z > 0.699999988f ? qstr::lies_on_the_floor.id () : qstr::stuck_in_a_wall.id ()));
+	qc::VR_Flare_Log (f, game::Str (n.z > 0.699999988f ? QS ("lies on the floor").id () : QS ("stuck in a wall").id ()));
 }
 
 // vr_flaregun.qc:182
@@ -264,7 +236,7 @@ void VR_Flare_Ignite (Ent f, Ent e)
 		if (E (e)->burn_fire != G->world)
 		{
 			G->vr_fg_ignited = G->vr_fg_ignited + 1.0f;
-			bi::sprintf (qstr::set_s_on_fire, E (e)->classname.bits ());
+			bi::sprintf (QS ("set %s on fire"), E (e)->classname.bits ());
 			qc::VR_Flare_Log (f, game::Str (QI (F (OFS_RETURN))));
 		}
 	}
@@ -281,16 +253,17 @@ void VR_Flare_Strike (Ent f, Ent e)
 	// (before its damage: a piece it lights burns, not bursts)
 	qc::VR_Flare_Ignite (f, e);
 	if (burn && ((E (e)->th_die == game::Fn (fnum::barrel_explode)) ||
-	             QCPP_SEQ (E (e)->classname, qstr::misc_explobox) || QCPP_SEQ (E (e)->classname, qstr::misc_explobox2)))
+	             QCPP_SEQ (E (e)->classname, QS ("misc_explobox")) || QCPP_SEQ (E (e)->classname, QS ("misc_explobox2"))))
 	{
 		// (its burning flare in an explosive box: it goes off)
 		dmg = qbi::max_ (dmg, E (e)->health + 1.0f);
 		G->vr_fg_booms = G->vr_fg_booms + 1.0f;
-		qc::VR_Flare_Log (f, qstr::set_off_an_explosive_box);
+		qc::VR_Flare_Log (f, QS ("set off an explosive box"));
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::flaregun_flare_hit_s_g_health, E (e)->classname.bits (), dmg, E (e)->health));
+		bi::dprint (
+		    bi::sprintf (QS ("flaregun: flare hit %s: %g (health %g)\n"), E (e)->classname.bits (), dmg, E (e)->health));
 	}
 	// (the inflictor's touch)
 	const SelfScope selfScope (f);
@@ -321,8 +294,8 @@ void VR_Flare_Touch ()
 	}
 	if (bi::pointcontents (self->origin) == qk::CONTENT_SKY)
 	{
-		qc::VR_Flare_Log (G->self, qstr::into_the_sky);
-		qc::sound (G->self, qk::CHAN_BODY, qstr::misc_null_wav, 1.0f, qk::ATTN_IDLE);
+		qc::VR_Flare_Log (G->self, QS ("into the sky"));
+		qc::sound (G->self, qk::CHAN_BODY, QS ("misc/null.wav"), 1.0f, qk::ATTN_IDLE);
 		bi::remove (G->self);
 		return;
 	}
@@ -364,8 +337,8 @@ void VR_Flare_Touch ()
 	{
 		if (bi::pointcontents (G->trace_endpos + dir) == qk::CONTENT_SKY)
 		{
-			qc::VR_Flare_Log (G->self, qstr::into_the_sky);
-			qc::sound (G->self, qk::CHAN_BODY, qstr::misc_null_wav, 1.0f, qk::ATTN_IDLE);
+			qc::VR_Flare_Log (G->self, QS ("into the sky"));
+			qc::sound (G->self, qk::CHAN_BODY, QS ("misc/null.wav"), 1.0f, qk::ATTN_IDLE);
 			bi::remove (G->self);
 			return;
 		}
@@ -389,7 +362,7 @@ void VR_Flare_Drift (Ent f)
 	QSETF (f, fld::angles_y, 269549, qbi::random () * 360.0f);
 	f.set (&qfields::vr_flare_end, G->time + qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_flare_air_time)));
 	qc::VR_Flare_Hiss (f);
-	qc::VR_Flare_Log (f, qstr::drifts_down);
+	qc::VR_Flare_Log (f, QS ("drifts down"));
 }
 
 // vr_flaregun.qc:318
@@ -435,9 +408,9 @@ float VR_Flare_RagdollHit (Ent f)
 				G->vr_fg_hits = G->vr_fg_hits + 1.0f;
 				qc::VR_Flare_Ignite (f, Ent (r));
 			}
-			bi::sprintf (qstr::met_s_s_ragdoll_s,
+			bi::sprintf (QS ("met %s's ragdoll (%s)"),
 			             E (r)->classname.bits (),
-			             E (r)->health > 0.0f ? qstr::knocked_down.id () : qstr::dead.id ());
+			             E (r)->health > 0.0f ? QS ("knocked down").id () : QS ("dead").id ());
 			qc::VR_Flare_Log (f, game::Str (QI (F (OFS_RETURN))));
 			if (f)
 			{
@@ -505,12 +478,12 @@ Ent VR_Flare_Launch (Ent self, glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, gl
 {
 	QCPP_FN (VR_Flare_Launch);
 	int f = bi::spawn ().ofs ();
-	Ent (f).set (&qfields::classname, qstr::vr_flare);
+	Ent (f).set (&qfields::classname, QS ("vr_flare"));
 	Ent (f).set (&qfields::owner, self);
 	Ent (f).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	Ent (f).set (&qfields::solid, qk::SOLID_BBOX);
 	Ent (f).set (&qfields::gravity, qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_flaregun_gravity)));
-	bi::setmodel (Ent (f), qstr::progs_vr_flare_mdl);
+	bi::setmodel (Ent (f), QS ("progs/vr_flare.mdl"));
 	bi::setsize (Ent (f), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (f), xFrom);
 	Ent (f).set (&qfields::vr_flare_last, xFrom);
@@ -578,10 +551,10 @@ void W_FireFlareGun (Ent self, float xHand)
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_flaregun_volume);
 	float vol = qbi::max_ (0.0f, qbi::min_ (4.0f, F (OFS_RETURN)));
 	float t4 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
-	qc::sound_pitch (self, t4, qstr::weapons_grenade_wav, vol, qk::ATTN_NORM, 122.0f + (qc::crandom () * 4.0f));
+	qc::sound_pitch (self, t4, QS ("weapons/grenade.wav"), vol, qk::ATTN_NORM, 122.0f + (qc::crandom () * 4.0f));
 	qc::sound_pitch (self,
 	                 qk::CHAN_AUTO,
-	                 qstr::weapons_sgun1_wav,
+	                 QS ("weapons/sgun1.wav"),
 	                 vol * 0.349999994f,
 	                 qk::ATTN_NORM,
 	                 140.0f + (qc::crandom () * 6.0f));
@@ -626,10 +599,14 @@ void W_FireFlareGun (Ent self, float xHand)
 	}
 	if (t3 || F (OFS_RETURN))
 	{
-		int ternary_77521 = barrel != 0.0f ? qstr::bottom.id () : qstr::top.id ();
+		int ternary_77521 = barrel != 0.0f ? QS ("bottom").id () : QS ("top").id ();
 		float ternary_77522 = player != 0.0f ? qc::VRGetWeaponClip (self, xHand) : clip - 1.0f;
-		bi::dprint (
-		    bi::sprintf (qstr::flaregun_hand_g_fired_its_s, xHand, ternary_77521, from, E (f)->velocity, ternary_77522));
+		bi::dprint (bi::sprintf (QS ("flaregun: hand %g fired its %s barrel from %v at %v, %g left\n"),
+		                         xHand,
+		                         ternary_77521,
+		                         from,
+		                         E (f)->velocity,
+		                         ternary_77522));
 	}
 }
 
@@ -655,7 +632,7 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 	{
 		qc::sound (self,
 		           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-		           qstr::gunclick_wav,
+		           QS ("gunclick.wav"),
 		           1.0f,
 		           qk::ATTN_NORM);
 		qc::VRGunHaptic (self, xHand, 0.0199999996f, 200.0f, 0.300000012f);
@@ -669,7 +646,7 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 		}
 		if (t3 || F (OFS_RETURN))
 		{
-			bi::dprint (bi::sprintf (qstr::flaregun_dry_click_hand_g_spent, xHand));
+			bi::dprint (bi::sprintf (QS ("flaregun: dry click, hand %g (spent)\n"), xHand));
 		}
 		return;
 	}
@@ -782,7 +759,7 @@ void VR_FlareGun_OnCrate (Ent xCrate, float i)
 	}
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::flaregun_one_on_crate_g_at, i, E (g_)->origin));
+		bi::dprint (bi::sprintf (QS ("flaregun: one on crate %g at %v\n"), i, E (g_)->origin));
 	}
 }
 

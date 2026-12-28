@@ -73,49 +73,6 @@ constexpr int VR_Chainsaw_StartAll = 3341;
 constexpr int VR_Chainsaw_DropAll = 3342;
 constexpr int VR_Chainsaw_TakeNearest = 3343;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm chainsaw_bar_v_v_near_a {57702}; // "chainsaw: bar %v .. %v near a zombie lying at %v: %g\n"
-constexpr game::StrImm chainsaw_bar_v_v_near_s {57701}; // "chainsaw: bar %v .. %v near %s at %v: %g\n"
-constexpr game::StrImm chainsaw_let_go_g_kicks_on {57699}; // "chainsaw: let go: %g kicks on the ground walked it %g uni..."
-constexpr game::StrImm chainsaw_let_go_its_engine_stopped {57700}; // "chainsaw: let go: its engine stopped, fuel %g\n"
-constexpr game::StrImm chainsaw_let_go_running_runs_on {57691}; // "chainsaw: let go running: runs on %g s, fuel %g\n"
-constexpr game::StrImm chainsaw_loops_played_again_a_new {57690}; // "chainsaw: loops played again (a new map or a loaded game)\n"
-constexpr game::StrImm chainsaw_lying_running_kick_g_at {57698}; // "chainsaw: lying running: kick %g at %v, velocity %g\n"
-constexpr game::StrImm chainsaw_none_lying_within_1000_units {57715}; // "chainsaw: none lying within 1000 units, or no empty hand\n"
-constexpr game::StrImm chainsaw_s_hand_cuts_s_g {57704}; // "chainsaw: %s hand cuts %s: %g damage, health %g\n"
-constexpr game::StrImm chainsaw_s_hand_fuel_g_running {57713}; // "chainsaw: %s hand: fuel %g, running %g, chain %g, cord %g\n"
-constexpr game::StrImm chainsaw_s_hand_s_cord_pulled {57706}; // "chainsaw: %s hand's cord pulled: already running\n"
-constexpr game::StrImm chainsaw_s_hand_s_cord_pulled_2 {57707}; // "chainsaw: %s hand's cord pulled: no fuel\n"
-constexpr game::StrImm chainsaw_s_hand_s_cord_pulled_3 {57708}; // "chainsaw: %s hand's cord pulled: started, fuel %g\n"
-constexpr game::StrImm chainsaw_s_hand_s_cord_pulled_4 {57709}; // "chainsaw: %s hand's cord pulled: it didn't catch\n"
-constexpr game::StrImm chainsaw_s_hand_s_pull_g {57705}; // "chainsaw: %s hand's pull %g of the start (%g always fail)\n"
-constexpr game::StrImm chainsaw_s_hand_s_stalled_out {57711}; // "chainsaw: %s hand's stalled: out of fuel\n"
-constexpr game::StrImm chainsaw_s_hand_s_started_by {57710}; // "chainsaw: %s hand's started by itself (flatscreen), fuel ..."
-constexpr game::StrImm chainsaw_s_hand_s_started_test {57714}; // "chainsaw: %s hand's started (test), fuel %g\n"
-constexpr game::StrImm chainsaw_s_hand_s_trigger_empty {57712}; // "chainsaw: %s hand's trigger: empty click at %g\n"
-constexpr game::StrImm chainsaw_taken_back_s_fuel_g {57692}; // "chainsaw: taken back %s, fuel %g\n"
-constexpr game::StrImm chainsaw_taking_the_one_g_units {57716}; // "chainsaw: taking the one %g units away (fuel %g) into the..."
-constexpr game::StrImm gunclick_wav {54712}; // "gunclick.wav"
-constexpr game::StrImm main {53500}; // "main"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm off {53501}; // "off"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_v_chainsaw_mdl {54129}; // "progs/v_chainsaw.mdl"
-constexpr game::StrImm running {57693}; // "running"
-constexpr game::StrImm stopped {57694}; // "stopped"
-constexpr game::StrImm the_chainsaw_cut {57703}; // "the chainsaw cut"
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm vr_saw_cut_wav {57688}; // "vr/saw_cut.wav"
-constexpr game::StrImm vr_saw_idle_wav {57686}; // "vr/saw_idle.wav"
-constexpr game::StrImm vr_saw_pull_wav {57684}; // "vr/saw_pull.wav"
-constexpr game::StrImm vr_saw_pull_weak_wav {57683}; // "vr/saw_pull_weak.wav"
-constexpr game::StrImm vr_saw_run_wav {57687}; // "vr/saw_run.wav"
-constexpr game::StrImm vr_saw_stall_wav {57689}; // "vr/saw_stall.wav"
-constexpr game::StrImm vr_saw_start_wav {57685}; // "vr/saw_start.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -128,22 +85,22 @@ namespace qc
 void VR_Chainsaw_Precache ()
 {
 	QCPP_FN (VR_Chainsaw_Precache);
-	bi::precache_model (qstr::progs_v_chainsaw_mdl);
+	bi::precache_model (QS ("progs/v_chainsaw.mdl"));
 	// the cord pulled, the engine turned over and not firing
-	bi::precache_sound (qstr::vr_saw_pull_weak_wav);
+	bi::precache_sound (QS ("vr/saw_pull_weak.wav"));
 	// a strong pull: its zip, the engine firing a moment and dying
-	bi::precache_sound (qstr::vr_saw_pull_wav);
+	bi::precache_sound (QS ("vr/saw_pull.wav"));
 	// the cord pulled and the engine catching, then idling (its loop)
-	bi::precache_sound (qstr::vr_saw_start_wav);
+	bi::precache_sound (QS ("vr/saw_start.wav"));
 	// idling (a loop)
-	bi::precache_sound (qstr::vr_saw_idle_wav);
+	bi::precache_sound (QS ("vr/saw_idle.wav"));
 	// the chain running (a loop)
-	bi::precache_sound (qstr::vr_saw_run_wav);
+	bi::precache_sound (QS ("vr/saw_run.wav"));
 	// and cutting (a loop)
-	bi::precache_sound (qstr::vr_saw_cut_wav);
+	bi::precache_sound (QS ("vr/saw_cut.wav"));
 	// out of fuel
-	bi::precache_sound (qstr::vr_saw_stall_wav);
-	bi::precache_sound (qstr::misc_null_wav);
+	bi::precache_sound (QS ("vr/saw_stall.wav"));
+	bi::precache_sound (QS ("misc/null.wav"));
 	bi::precache_model (Str::engine ("progs/v_drill.mdl"));
 	// The recorded set's (drillsound): the game's one-shots and loops; the client precaches its own layers.
 	constexpr const char* drillRecorded[] =
@@ -202,13 +159,13 @@ void VR_Saw_SoundsLive ()
 		return;
 	}
 	G->vr_saw_replay_at = 0.0f;
-	qc::VR_Saw_Debug (qstr::chainsaw_loops_played_again_a_new);
-	int e = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	qc::VR_Saw_Debug (QS ("chainsaw: loops played again (a new map or a loaded game)\n"));
+	int e = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && e)
 	{
 		Ent (e).set (&qfields::vr_saw_loop, qk::VR_SAW_LOOP_NONE);
 		Ent (e).set (&qfields::vr_saw_loop2, qk::VR_SAW_LOOP_NONE);
-		e = bi::find (Ent (e), fld::classname, qstr::player).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("player")).ofs ();
 	}
 	// The armed humanoids' and the ones let go running: a loaded game has no sounds, and a map's own ogres start theirs as
 	// it spawns, before anyone hears it.
@@ -233,7 +190,7 @@ void VR_Saw_Silence (Ent self, float xHand)
 	{
 		qc::sound (self,
 		           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-		           qstr::misc_null_wav,
+		           QS ("misc/null.wav"),
 		           1.0f,
 		           qk::ATTN_NORM);
 		qc::VR_Saw_SetLoop (self, xHand, qk::VR_SAW_LOOP_NONE);
@@ -267,10 +224,10 @@ Str VR_Saw_HandName (float xHand)
 	// string(float xHand) VR_Saw_HandName = { return xHand == cVR_OffHand ? "off" : "main"; };
 	if (xHand == qk::cVR_OffHand)
 	{
-		ternary = qstr::off.id ();
+		ternary = QS ("off").id ();
 		return Str (ternary);
 	}
-	ternary = qstr::main.id ();
+	ternary = QS ("main").id ();
 	return Str (ternary);
 }
 
@@ -290,12 +247,13 @@ void VR_Saw_PropRuns (Ent xProp)
 	           qk::CHAN_WEAPON,
 	           ((int)E (xProp)->weaponflags & drillFlag) != 0 // (a chainsaw's prop: the drill by its flag)
 	               ? Str::engine ("vr/drill/idle.wav")
-	               : qstr::vr_saw_idle_wav,
+	               : QS ("vr/saw_idle.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_chainsaw_drop_run);
 	qc::VR_Saw_Debug (Str (QI (
-	    bi::sprintf (qstr::chainsaw_let_go_running_runs_on, F (OFS_RETURN), E (E (xProp)->weaponinst)->wi_clip).bits ())));
+	    bi::sprintf (QS ("chainsaw: let go running: runs on %g s, fuel %g\n"), F (OFS_RETURN), E (E (xProp)->weaponinst)->wi_clip)
+	        .bits ())));
 }
 
 // vr_chainsaw.qc:189
@@ -331,7 +289,7 @@ void VR_Saw_PropStop (Ent xProp)
 	if (E (xProp)->vr_saw_prop_on != 0.0f)
 	{
 		qc::VR_Saw_PropSettle (xProp, 1.0f);
-		qc::sound (xProp, qk::CHAN_WEAPON, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (xProp, qk::CHAN_WEAPON, QS ("misc/null.wav"), 1.0f, qk::ATTN_NORM);
 	}
 }
 
@@ -355,12 +313,12 @@ void VR_Saw_PropTaken (Ent xProp)
 			// (the hand runs it now)
 			xProp.set (&qfields::vr_saw_prop_on, 0.0f);
 		}
-		qc::sound (xProp, qk::CHAN_WEAPON, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (xProp, qk::CHAN_WEAPON, QS ("misc/null.wav"), 1.0f, qk::ATTN_NORM);
 		int ternary = (float)((int)E (xProp)->weaponflags & (int)qk::QVR_WPNFLAG_SAW_RUNNING) != 0.0f
-		                  ? qstr::running.id ()
-		                  : qstr::stopped.id ();
-		qc::VR_Saw_Debug (Str (
-		    QI (bi::sprintf (qstr::chainsaw_taken_back_s_fuel_g, ternary, E (E (xProp)->weaponinst)->wi_clip).bits ())));
+		                  ? QS ("running").id ()
+		                  : QS ("stopped").id ();
+		qc::VR_Saw_Debug (Str (QI (
+		    bi::sprintf (QS ("chainsaw: taken back %s, fuel %g\n"), ternary, E (E (xProp)->weaponinst)->wi_clip).bits ())));
 	}
 }
 
@@ -418,9 +376,11 @@ void VR_Saw_PropEngine (Ent self)
 	}
 	if (!QI ((float)((int)self->vr_saw_kicks & (int)7.0f)))
 	{
-		qc::VR_Saw_Debug (Str (QI (
-		    bi::sprintf (qstr::chainsaw_lying_running_kick_g_at, self->vr_saw_kicks, self->origin, qbi::vlen (self->velocity))
-		        .bits ())));
+		qc::VR_Saw_Debug (Str (QI (bi::sprintf (QS ("chainsaw: lying running: kick %g at %v, velocity %g\n"),
+		                                        self->vr_saw_kicks,
+		                                        self->origin,
+		                                        qbi::vlen (self->velocity))
+		                               .bits ())));
 	}
 }
 
@@ -451,7 +411,9 @@ void VR_Saw_PropThink (Ent self)
 	if (self->vr_saw_kicks != 0.0f)
 	{
 		float t90 = qbi::vlen (self->origin - self->vr_saw_kick_from);
-		qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_let_go_g_kicks_on, self->vr_saw_kicks, t90).bits ())));
+		qc::VR_Saw_Debug (Str (QI (
+		    bi::sprintf (QS ("chainsaw: let go: %g kicks on the ground walked it %g units after the 20th\n"), self->vr_saw_kicks, t90)
+		        .bits ())));
 	}
 	self.set (&qfields::vr_saw_kicks, 0.0f);
 	self.set (&qfields::vr_saw_smoke_last, 0.0f);
@@ -460,11 +422,11 @@ void VR_Saw_PropThink (Ent self)
 	// (the engine dying: replaces the idle's loop)
 	qc::sound (self,
 	           qk::CHAN_WEAPON,
-	           ((int)E (self)->weaponflags & drillFlag) != 0 ? Str::engine ("vr/drill/stop.wav") : qstr::vr_saw_stall_wav,
+	           ((int)E (self)->weaponflags & drillFlag) != 0 ? Str::engine ("vr/drill/stop.wav") : QS ("vr/saw_stall.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
-	qc::VR_Saw_Debug (
-	    Str (QI (bi::sprintf (qstr::chainsaw_let_go_its_engine_stopped, E (self->weaponinst)->wi_clip).bits ())));
+	qc::VR_Saw_Debug (Str (QI (
+	    bi::sprintf (QS ("chainsaw: let go: its engine stopped, fuel %g\n"), E (self->weaponinst)->wi_clip).bits ())));
 }
 
 // vr_chainsaw.qc:305
@@ -519,17 +481,17 @@ Str VR_Saw_MonsterSound (float flags, float loop)
 	const bool drill = ((int)flags & drillFlag) != 0;
 	if (loop == 3.0f)
 	{
-		return drill ? Str::engine ("vr/drill/flesh_motor.wav") : Str (qstr::vr_saw_cut_wav);
+		return drill ? Str::engine ("vr/drill/flesh_motor.wav") : Str (QS ("vr/saw_cut.wav"));
 	}
 	if (loop == 2.0f)
 	{
-		return drill ? Str::engine ("vr/drill/run.wav") : Str (qstr::vr_saw_run_wav);
+		return drill ? Str::engine ("vr/drill/run.wav") : Str (QS ("vr/saw_run.wav"));
 	}
 	if (loop == 1.0f)
 	{
-		return drill ? Str::engine ("vr/drill/idle.wav") : Str (qstr::vr_saw_idle_wav);
+		return drill ? Str::engine ("vr/drill/idle.wav") : Str (QS ("vr/saw_idle.wav"));
 	}
-	return drill ? Str::engine ("vr/drill/stop.wav") : Str (qstr::vr_saw_stall_wav);
+	return drill ? Str::engine ("vr/drill/stop.wav") : Str (QS ("vr/saw_stall.wav"));
 }
 
 // A corpse `e` the chain or the bit has just cut (`off`: a limb or the head came off it): held in it about
@@ -637,8 +599,12 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 			}
 			if (qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) >= 2.0f)
 			{
-				bi::dprint (
-				    bi::sprintf (qstr::chainsaw_bar_v_v_near_s, root, tip, E (e)->classname.bits (), E (e)->origin, along));
+				bi::dprint (bi::sprintf (QS ("chainsaw: bar %v .. %v near %s at %v: %g\n"),
+				                         root,
+				                         tip,
+				                         E (e)->classname.bits (),
+				                         E (e)->origin,
+				                         along));
 			}
 			if (along >= 0.0f)
 			{
@@ -649,7 +615,7 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 		}
 		e = inRange.next ();
 	}
-	e = bi::find (G->world, fld::classname, qstr::monster_zombie).ofs ();
+	e = bi::find (G->world, fld::classname, QS ("monster_zombie")).ofs ();
 	while (frame.turn () && e)
 	{
 		t3 = E (e)->takedamage;
@@ -671,7 +637,8 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 			}
 			if (qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) >= 2.0f)
 			{
-				bi::dprint (bi::sprintf (qstr::chainsaw_bar_v_v_near_a, root, tip, E (e)->origin, lying));
+				bi::dprint (
+				    bi::sprintf (QS ("chainsaw: bar %v .. %v near a zombie lying at %v: %g\n"), root, tip, E (e)->origin, lying));
 			}
 			if (lying >= 0.0f)
 			{
@@ -680,7 +647,7 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 				list = e;
 			}
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::monster_zombie).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("monster_zombie")).ofs ();
 	}
 	if (list == G->world.ofs ())
 	{
@@ -761,7 +728,7 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 		}
 		if (cut && alive && !teamSpared)
 		{
-			qc::VR_QuadSound (G->self, qstr::the_chainsaw_cut);
+			qc::VR_QuadSound (G->self, QS ("the chainsaw cut"));
 		}
 		if ((hurt > 0.0f) && E (e)->takedamage && !teamSpared)
 		{
@@ -796,7 +763,11 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 		if (!QI (t2))
 			continue;
 		int t90 = qc::VR_Saw_HandName (xHand).id ();
-		bi::dprint (bi::sprintf (qstr::chainsaw_s_hand_cuts_s_g, QF (t90), E (e)->classname.bits (), hurt, E (e)->health));
+		bi::dprint (bi::sprintf (QS ("chainsaw: %s hand cuts %s: %g damage, health %g\n"),
+		                         QF (t90),
+		                         E (e)->classname.bits (),
+		                         hurt,
+		                         E (e)->health));
 	}
 	return 1.0f;
 }
@@ -845,7 +816,8 @@ float VR_Saw_ForcedFail (Ent self, float xHand)
 		self.set (&qfields::vr_saw_fails, fails);
 	}
 	int t90 = qc::VR_Saw_HandName (xHand).id ();
-	qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_pull_g, QF (t90), pulls, fails).bits ())));
+	qc::VR_Saw_Debug (Str (QI (
+	    bi::sprintf (QS ("chainsaw: %s hand's pull %g of the start (%g always fail)\n"), QF (t90), pulls, fails).bits ())));
 	return pulls <= fails;
 }
 
@@ -878,7 +850,7 @@ void VR_Chainsaw_Frame (float xHand)
 	float flags = (E (G->self)->weaponflags * (xHand != qk::cVR_OffHand)) +
 	              (E (G->self)->weaponflags2 * (xHand == qk::cVR_OffHand));
 	const bool drill = ((int)flags & drillFlag) != 0; // (the chainsaw's id: the drill by its flag)
-	const Str startSound = drill ? Str::engine ("vr/drill/start.wav") : qstr::vr_saw_start_wav;
+	const Str startSound = drill ? Str::engine ("vr/drill/start.wav") : QS ("vr/saw_start.wav");
 	float fuel = qbi::max_ (0.0f, qc::VRGetWeaponClip (game::self (), xHand));
 	float running = !(!(float)((int)flags & (int)qk::QVR_WPNFLAG_SAW_RUNNING));
 	float chan = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
@@ -889,21 +861,22 @@ void VR_Chainsaw_Frame (float xHand)
 		{
 			qc::sound (G->self,
 			           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-			           qstr::vr_saw_pull_weak_wav,
+			           QS ("vr/saw_pull_weak.wav"),
 			           0.600000024f,
 			           qk::ATTN_NORM);
 			int t90 = qc::VR_Saw_HandName (xHand).id ();
-			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_cord_pulled, QF (t90)).bits ())));
+			qc::VR_Saw_Debug (
+			    Str (QI (bi::sprintf (QS ("chainsaw: %s hand's cord pulled: already running\n"), QF (t90)).bits ())));
 		}
 		else if (fuel <= 0.0f)
 		{
 			qc::sound (G->self,
 			           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-			           qstr::vr_saw_pull_weak_wav,
+			           QS ("vr/saw_pull_weak.wav"),
 			           1.0f,
 			           qk::ATTN_NORM);
 			int t91 = qc::VR_Saw_HandName (xHand).id ();
-			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_cord_pulled_2, QF (t91)).bits ())));
+			qc::VR_Saw_Debug (Str (QI (bi::sprintf (QS ("chainsaw: %s hand's cord pulled: no fuel\n"), QF (t91)).bits ())));
 			qc::VR_OneUse_SpentIn (game::self (), xHand, true); // the one-use weapons' spent tell (oneusecues)
 		}
 		else
@@ -928,18 +901,20 @@ void VR_Chainsaw_Frame (float xHand)
 				loop = qk::VR_SAW_LOOP_START;
 				qc::VRGunHaptic (game::self (), xHand, 0.300000012f, 60.0f, 0.800000012f);
 				int t92 = qc::VR_Saw_HandName (xHand).id ();
-				qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_cord_pulled_3, QF (t92), fuel).bits ())));
+				qc::VR_Saw_Debug (Str (QI (
+				    bi::sprintf (QS ("chainsaw: %s hand's cord pulled: started, fuel %g\n"), QF (t92), fuel).bits ())));
 			}
 			else
 			{
 				qc::sound (G->self,
 				           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-				           qstr::vr_saw_pull_wav,
+				           QS ("vr/saw_pull.wav"),
 				           1.0f,
 				           qk::ATTN_NORM);
 				qc::VRGunHaptic (game::self (), xHand, 0.150000006f, 40.0f, 0.400000006f);
 				int t93 = qc::VR_Saw_HandName (xHand).id ();
-				qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_cord_pulled_4, QF (t93)).bits ())));
+				qc::VR_Saw_Debug (
+				    Str (QI (bi::sprintf (QS ("chainsaw: %s hand's cord pulled: it didn't catch\n"), QF (t93)).bits ())));
 			}
 		}
 	}
@@ -959,7 +934,8 @@ void VR_Chainsaw_Frame (float xHand)
 		qc::VR_Saw_SetLoop (game::self (), xHand, qk::VR_SAW_LOOP_START);
 		loop = qk::VR_SAW_LOOP_START;
 		int t94 = qc::VR_Saw_HandName (xHand).id ();
-		qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_started_by, QF (t94), fuel).bits ())));
+		qc::VR_Saw_Debug (Str (QI (
+		    bi::sprintf (QS ("chainsaw: %s hand's started by itself (flatscreen), fuel %g\n"), QF (t94), fuel).bits ())));
 	}
 	float chain = 0.0f;
 	float cutting = 0.0f;
@@ -978,7 +954,7 @@ void VR_Chainsaw_Frame (float xHand)
 			fuel = 0.0f;
 			running = 0.0f;
 			chain = 0.0f;
-			qc::sound (G->self, chan, drill ? Str::engine ("vr/drill/stop.wav") : qstr::vr_saw_stall_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, chan, drill ? Str::engine ("vr/drill/stop.wav") : QS ("vr/saw_stall.wav"), 1.0f, qk::ATTN_NORM);
 			qc::VR_Saw_SetLoop (game::self (), xHand, qk::VR_SAW_LOOP_NONE);
 			loop = qk::VR_SAW_LOOP_NONE;
 			qc::VRGunHaptic (game::self (), xHand, 0.200000003f, 30.0f, 0.5f);
@@ -991,7 +967,7 @@ void VR_Chainsaw_Frame (float xHand)
 				game::self ().set (&qfields::vr_saw_click_next, G->time + 0.5f);
 			}
 			int t95 = qc::VR_Saw_HandName (xHand).id ();
-			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_stalled_out, QF (t95)).bits ())));
+			qc::VR_Saw_Debug (Str (QI (bi::sprintf (QS ("chainsaw: %s hand's stalled: out of fuel\n"), QF (t95)).bits ())));
 			qc::VR_OneUse_SpentIn (game::self (), xHand, false); // the one-use weapons' spent tell (oneusecues)
 		}
 	}
@@ -1051,19 +1027,19 @@ void VR_Chainsaw_Frame (float xHand)
 			if (want == qk::VR_SAW_LOOP_CUT)
 			{
 				// (the drill's recorded set: a body's loop here; a wall's the client's, this channel silent)
-				const Str cutSound = !drill   ? qstr::vr_saw_cut_wav
-				                     : boring ? qstr::misc_null_wav
+				const Str cutSound = !drill   ? QS ("vr/saw_cut.wav")
+				                     : boring ? QS ("misc/null.wav")
 				                              : Str::engine ("vr/drill/flesh.wav");
 				qc::sound (G->self, chan, cutSound, 1.0f, qk::ATTN_NORM);
 			}
 			else if (want == qk::VR_SAW_LOOP_RUN)
 			{
 				// (the drill's recorded set: the motor is the client's, this channel silent)
-				qc::sound (G->self, chan, !drill ? qstr::vr_saw_run_wav : qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, chan, !drill ? QS ("vr/saw_run.wav") : QS ("misc/null.wav"), 1.0f, qk::ATTN_NORM);
 			}
 			else
 			{
-				qc::sound (G->self, chan, !drill ? qstr::vr_saw_idle_wav : qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, chan, !drill ? QS ("vr/saw_idle.wav") : QS ("misc/null.wav"), 1.0f, qk::ATTN_NORM);
 			}
 			qc::VR_Saw_SetLoop (game::self (), xHand, want);
 		}
@@ -1103,7 +1079,7 @@ void VR_Chainsaw_Frame (float xHand)
 		{
 			qc::sound (G->self,
 			           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-			           qstr::gunclick_wav,
+			           QS ("gunclick.wav"),
 			           1.0f,
 			           qk::ATTN_NORM);
 			if (xHand == qk::cVR_OffHand)
@@ -1115,7 +1091,8 @@ void VR_Chainsaw_Frame (float xHand)
 				game::self ().set (&qfields::vr_saw_click_next, G->time + 0.5f);
 			}
 			int t96 = qc::VR_Saw_HandName (xHand).id ();
-			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_trigger_empty, QF (t96), G->time).bits ())));
+			qc::VR_Saw_Debug (Str (
+			    QI (bi::sprintf (QS ("chainsaw: %s hand's trigger: empty click at %g\n"), QF (t96), G->time).bits ())));
 			qc::VR_OneUse_SpentIn (game::self (), xHand, true); // the one-use weapons' spent tell (oneusecues)
 		}
 	}
@@ -1154,7 +1131,7 @@ void VR_Chainsaw_Impulse (Ent self, float xEmpty)
 			              (self->weaponflags2 * (hand == qk::cVR_OffHand));
 			float t8 = qc::VR_Saw_HandName (hand).bits ();
 			float t90 = qc::VRGetWeaponClip (self, hand);
-			bi::bprint (bi::sprintf (qstr::chainsaw_s_hand_fuel_g_running,
+			bi::bprint (bi::sprintf (QS ("chainsaw: %s hand: fuel %g, running %g, chain %g, cord %g\n"),
 			                         t8,
 			                         t90,
 			                         float (!(!(float)((int)flags & (int)qk::QVR_WPNFLAG_SAW_RUNNING))),
@@ -1187,13 +1164,14 @@ void VR_Chainsaw_StartAll (Ent self)
 				qc::VRSetWeaponFlags (self, hand, (float)((int)flags | (int)qk::QVR_WPNFLAG_SAW_RUNNING));
 				qc::sound (self,
 				           (hand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (hand == qk::cVR_OffHand)),
-				           ((int)flags & drillFlag) != 0 ? Str::engine ("vr/drill/start.wav") : qstr::vr_saw_start_wav,
+				           ((int)flags & drillFlag) != 0 ? Str::engine ("vr/drill/start.wav") : QS ("vr/saw_start.wav"),
 				           1.0f,
 				           qk::ATTN_NORM);
 				qc::VR_Saw_SetLoop (self, hand, qk::VR_SAW_LOOP_START);
 			}
 			float t10 = qc::VR_Saw_HandName (hand).bits ();
-			bi::bprint (bi::sprintf (qstr::chainsaw_s_hand_s_started_test, t10, qc::VRGetWeaponClip (self, hand)));
+			bi::bprint (
+			    bi::sprintf (QS ("chainsaw: %s hand's started (test), fuel %g\n"), t10, qc::VRGetWeaponClip (self, hand)));
 		}
 		h = h + 1.0f;
 	}
@@ -1231,7 +1209,7 @@ void VR_Chainsaw_TakeNearest ()
 	float t0;
 	int best = G->world.ofs ();
 	float bestDist = 1000.0f;
-	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 	while (frame.turn () && e)
 	{
 		t0 = E (e)->weapon == WID_CHAINSAW;
@@ -1244,7 +1222,7 @@ void VR_Chainsaw_TakeNearest ()
 			best = e;
 			bestDist = qbi::vlen (E (e)->origin - E (G->self)->origin);
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("thrown_weapon")).ofs ();
 	}
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : VRIsHandEmpty(self, cVR_OffHand) ? cVR_OffHand : -1;
 	float hand = qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) != 0.0f
@@ -1252,12 +1230,15 @@ void VR_Chainsaw_TakeNearest ()
 	                 : (qc::VRIsHandEmpty (G->self, 0.0f) != 0.0f ? 0.0f : -1.0f);
 	if (((best == G->world.ofs ()) || (hand < 0.0f)) || !(E (best)->handtouch))
 	{
-		bi::bprint (qstr::chainsaw_none_lying_within_1000_units);
+		bi::bprint (QS ("chainsaw: none lying within 1000 units, or no empty hand\n"));
 		return;
 	}
 	t0 = E (best)->weaponinst.bits ();
 	int t90 = qc::VR_Saw_HandName (hand).id ();
-	bi::bprint (bi::sprintf (qstr::chainsaw_taking_the_one_g_units, bestDist, E (QI (t0))->wi_clip, QF (t90)));
+	bi::bprint (bi::sprintf (QS ("chainsaw: taking the one %g units away (fuel %g) into the %s hand\n"),
+	                         bestDist,
+	                         E (QI (t0))->wi_clip,
+	                         QF (t90)));
 	int oldSelf = G->self.ofs ();
 	int oldOther = G->other.ofs ();
 	game::self ().set (&qfields::touchinghand, hand);

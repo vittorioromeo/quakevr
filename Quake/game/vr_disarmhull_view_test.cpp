@@ -24,22 +24,6 @@ namespace fnum
 {
 constexpr int VR_DHV_Frame = 21256;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm axe {59883}; // "axe"
-constexpr game::StrImm disarmhullview_s {73870}; // "disarmhullview: %s"
-constexpr game::StrImm disarmhullview_s_timed_out_its_weapon {73869}; // "disarmhullview %s: timed out (its weapon never drawn and ..."
-constexpr game::StrImm knight_s_sword {54127}; // "Knight's Sword"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
-constexpr game::StrImm vr_agrunt_freeze {51281}; // "vr_agrunt_freeze"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm vr_debug_disarm {51810}; // "vr_debug_disarm"
-constexpr game::StrImm vr_eyeshot {72741}; // "vr_eyeshot"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -60,14 +44,14 @@ void VR_DHV_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		G->vr_dhv_was = qbi::cvar_hget (G->cvarh_vr_debug_disarm);
-		bi::cvar_set (qstr::vr_debug_disarm, qstr::n1);
+		bi::cvar_set (QS ("vr_debug_disarm"), QS ("1"));
 		G->vr_dhv_w = 0.0f;
 		G->vr_agt_step = 1.0f;
 		return;
 	}
 	if (G->vr_agt_step == 1.0f)
 	{
-		bi::cvar_set (qstr::vr_agrunt_freeze, qstr::n1);
+		bi::cvar_set (QS ("vr_agrunt_freeze"), QS ("1"));
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		int t90 = qc::VR_AGT_Spawn (G->vr_dhv_w != 0.0f ? WID_SWORD : WID_AXE, 48.0f).ofs ();
@@ -79,7 +63,7 @@ void VR_DHV_Frame ()
 		G->vr_agt_step = 2.0f;
 		return;
 	}
-	int wn = G->vr_dhv_w != 0.0f ? qstr::knight_s_sword.id () : qstr::axe.id ();
+	int wn = G->vr_dhv_w != 0.0f ? QS ("Knight's Sword").id () : QS ("axe").id ();
 	if (G->vr_agt_step == 2.0f)
 	{
 		int p = E (g_)->vr_ag_prop.ofs ();
@@ -95,7 +79,7 @@ void VR_DHV_Frame ()
 		{
 			if (t > 10.0f)
 			{
-				F (OFS_PARM0) = bi::sprintf (qstr::disarmhullview_s_timed_out_its_weapon, wn).bits ();
+				F (OFS_PARM0) = bi::sprintf (QS ("disarmhullview %s: timed out (its weapon never drawn and still)"), wn).bits ();
 				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (742848, 2, game::entry<qc::VR_AGT_Check>);
 				G->vr_agt_step = 4.0f;
@@ -103,9 +87,9 @@ void VR_DHV_Frame ()
 			return;
 		}
 		// (with the UI pass: the debug lines are drawn in it)
-		bi::cvar_set (qstr::vr_eyeshot, qstr::n3);
-		bi::localcmd (qstr::screenshot_nl);
-		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::disarmhullview_s, wn).bits ())));
+		bi::cvar_set (QS ("vr_eyeshot"), QS ("3"));
+		bi::localcmd (QS ("screenshot\n"));
+		qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("disarmhullview: %s"), wn).bits ())));
 		G->vr_dhv_t0 = G->time;
 		G->vr_agt_step = 3.0f;
 		return;
@@ -121,7 +105,7 @@ void VR_DHV_Frame ()
 	}
 	if (G->vr_agt_step == 4.0f)
 	{
-		bi::cvar_set (qstr::vr_agrunt_freeze, qstr::n0);
+		bi::cvar_set (QS ("vr_agrunt_freeze"), QS ("0"));
 		G->vr_agk_test_hold = 0.0f;
 		qc::VR_AGT_Remove (Ent (g_));
 		G->vr_agt_grunt = G->world;
@@ -129,11 +113,11 @@ void VR_DHV_Frame ()
 		G->vr_agt_step = G->vr_dhv_w < 2.0f ? 1.0f : 5.0f;
 		return;
 	}
-	bi::cvar_set (qstr::vr_debug_disarm, Str (QI (bi::ftos (G->vr_dhv_was).bits ())));
+	bi::cvar_set (QS ("vr_debug_disarm"), Str (QI (bi::ftos (G->vr_dhv_was).bits ())));
 	// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
 	Ent (pl).set (&qfields::flags, E (pl)->flags - (float)((int)E (pl)->flags & (int)192.0f));
 	G->vr_agt_step = 0.0f;
-	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }
 } // namespace qc
 

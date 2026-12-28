@@ -214,38 +214,6 @@ constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SUB_Remove = 9731;
 constexpr int ad_knight_statue = 12049;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm hknight_attack1_wav {55561}; // "hknight/attack1.wav"
-constexpr game::StrImm hknight_death1_wav {55562}; // "hknight/death1.wav"
-constexpr game::StrImm hknight_hit_wav {55564}; // "hknight/hit.wav"
-constexpr game::StrImm hknight_idle_wav {55566}; // "hknight/idle.wav"
-constexpr game::StrImm hknight_pain1_wav {55563}; // "hknight/pain1.wav"
-constexpr game::StrImm hknight_sight1_wav {53639}; // "hknight/sight1.wav"
-constexpr game::StrImm pointing_knight_invalid_target_nl {68715}; // "......... Pointing knight invalid target!\n"
-constexpr game::StrImm pointing_knight_needs_target_nl {68736}; // "......... Pointing knight needs target!\n"
-constexpr game::StrImm progs_gib_knfoot_l_mdl {68455}; // "progs/gib_knfoot_l.mdl"
-constexpr game::StrImm progs_gib_knfoot_r_mdl {68456}; // "progs/gib_knfoot_r.mdl"
-constexpr game::StrImm progs_h_hellkn_mdl {53710}; // "progs/h_hellkn.mdl"
-constexpr game::StrImm progs_mon_hknight_glow_mdl {68725}; // "progs/mon_hknight_glow.mdl"
-constexpr game::StrImm progs_mon_hknight_mdl {68581}; // "progs/mon_hknight.mdl"
-constexpr game::StrImm progs_w_hknightsword_mdl {68718}; // "progs/w_hknightsword.mdl"
-constexpr game::StrImm statue_comidle_wav {68721}; // "statue/comidle.wav"
-constexpr game::StrImm statue_death_wav {61969}; // "statue/death.wav"
-constexpr game::StrImm statue_hurt_wav {68723}; // "statue/hurt.wav"
-constexpr game::StrImm statue_idle1_wav {68719}; // "statue/idle1.wav"
-constexpr game::StrImm statue_idle2_wav {68720}; // "statue/idle2.wav"
-constexpr game::StrImm statue_sight_wav {68722}; // "statue/sight.wav"
-constexpr game::StrImm was_slain_by_a_hell_knight {68724}; // " was slain by a Hell Knight\n"
-constexpr game::StrImm was_smashed_by_a_stone_hell {68735}; // " was smashed by a Stone Hell Knight\n"
-constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
-constexpr game::StrImm weapons_sword1a_wav {68693}; // "weapons/sword1a.wav"
-constexpr game::StrImm weapons_sword1b_wav {68694}; // "weapons/sword1b.wav"
-constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
-constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -396,7 +364,7 @@ void ad_hknight_shot (Ent self, float ad_offset)
 	{
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("hknight/attack1.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_HKSPIKE + (G->ad_skill * qk::ad_SPEED_HKSKILL));
 	glm::vec3 ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
 	ad_offang.y = ad_offang.y + (ad_offset * 6.0f);
@@ -485,7 +453,7 @@ void ad_hknight_pointfire ()
 	}
 	if (E (G->self)->t_width < G->time)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_lhit_wav, 0.75f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/lhit.wav"), 0.75f, qk::ATTN_IDLE);
 		game::self ().set (&qfields::t_width, G->time + 0.600000024f);
 	}
 	game::self ().set (&qfields::frame, E (G->self)->frame + E (G->self)->ad_pos3.z);
@@ -559,7 +527,7 @@ void ad_hknight_pointsetup ()
 	game::self ().set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E (G->self)->target));
 	if (!E (G->self)->ad_movetarget)
 	{
-		bi::dprint (qstr::pointing_knight_invalid_target_nl);
+		bi::dprint (QS ("\333\310\313\316\311\307\310\324\335 Pointing knight invalid target!\n"));
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		bi::remove (G->self);
 		return;
@@ -636,20 +604,20 @@ void ad_hknight_sword_sound (Ent self)
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword1a_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword1a.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (self->lip < 0.5f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword2a_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword2a.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (self->lip < 0.75f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword1b_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword1b.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword2b_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword2b.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_hknight.qc:535
@@ -707,11 +675,11 @@ void ad_hknight_pointwakeup ()
 	float t0 = self->ad_reset_health;
 	self.set (&qfields::max_health, t0);
 	self.set (&qfields::health, t0);
-	if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_target2, QS (""))))
 	{
 		qc::ad_trigger_strs (self->ad_target2, self->enemy);
 		// Trigger once
-		self.set (&qfields::ad_target2, qstr::empty);
+		self.set (&qfields::ad_target2, QS (""));
 	}
 	self.set (&qfields::ad_pain_flinch, self->ad_finaldest.x);
 	self.set (&qfields::ad_pain_timeout, self->ad_finaldest.y);
@@ -802,14 +770,14 @@ void ad_monster_hell_knight ()
 		return;
 	}
 	// Original ID Knight + extra skins
-	game::self ().set (&qfields::mdl, qstr::progs_mon_hknight_mdl);
-	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_hellkn_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/mon_hknight.mdl"));
+	game::self ().set (&qfields::ad_headmdl, QS ("progs/h_hellkn.mdl"));
 	// Unique sword
-	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_w_hknightsword_mdl);
+	game::self ().set (&qfields::ad_gib1mdl, QS ("progs/w_hknightsword.mdl"));
 	// left foot
-	game::self ().set (&qfields::ad_gib2mdl, qstr::progs_gib_knfoot_l_mdl);
+	game::self ().set (&qfields::ad_gib2mdl, QS ("progs/gib_knfoot_l.mdl"));
 	// right foot
-	game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_knfoot_r_mdl);
+	game::self ().set (&qfields::ad_gib3mdl, QS ("progs/gib_knfoot_r.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_HKN));
@@ -825,19 +793,19 @@ void ad_monster_hell_knight ()
 	{
 		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
 	}
-	bi::precache_sound (qstr::hknight_attack1_wav);
-	bi::precache_sound (qstr::hknight_hit_wav);
+	bi::precache_sound (QS ("hknight/attack1.wav"));
+	bi::precache_sound (QS ("hknight/hit.wav"));
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
 	{
-		game::self ().set (&qfields::ad_idle_sound, qstr::statue_idle1_wav);
-		game::self ().set (&qfields::ad_idle_sound2, qstr::statue_idle2_wav);
-		game::self ().set (&qfields::ad_idle_soundcom, qstr::statue_comidle_wav);
+		game::self ().set (&qfields::ad_idle_sound, QS ("statue/idle1.wav"));
+		game::self ().set (&qfields::ad_idle_sound2, QS ("statue/idle2.wav"));
+		game::self ().set (&qfields::ad_idle_soundcom, QS ("statue/comidle.wav"));
 		bi::precache_sound (E (G->self)->ad_idle_sound);
 		bi::precache_sound (E (G->self)->ad_idle_sound2);
 		bi::precache_sound (E (G->self)->ad_idle_soundcom);
-		game::self ().set (&qfields::ad_sight_sound, qstr::statue_sight_wav);
-		game::self ().set (&qfields::ad_pain_sound, qstr::statue_hurt_wav);
-		game::self ().set (&qfields::ad_death_sound, qstr::statue_death_wav);
+		game::self ().set (&qfields::ad_sight_sound, QS ("statue/sight.wav"));
+		game::self ().set (&qfields::ad_pain_sound, QS ("statue/hurt.wav"));
+		game::self ().set (&qfields::ad_death_sound, QS ("statue/death.wav"));
 		// Stoney sword
 		game::self ().set (&qfields::ad_gib1skin, 1.0f);
 		// Cache gib models
@@ -849,11 +817,11 @@ void ad_monster_hell_knight ()
 	}
 	else
 	{
-		game::self ().set (&qfields::ad_idle_sound, qstr::hknight_idle_wav);
+		game::self ().set (&qfields::ad_idle_sound, QS ("hknight/idle.wav"));
 		bi::precache_sound (E (G->self)->ad_idle_sound);
-		game::self ().set (&qfields::ad_sight_sound, qstr::hknight_sight1_wav);
-		game::self ().set (&qfields::ad_pain_sound, qstr::hknight_pain1_wav);
-		game::self ().set (&qfields::ad_death_sound, qstr::hknight_death1_wav);
+		game::self ().set (&qfields::ad_sight_sound, QS ("hknight/sight1.wav"));
+		game::self ().set (&qfields::ad_pain_sound, QS ("hknight/pain1.wav"));
+		game::self ().set (&qfields::ad_death_sound, QS ("hknight/death1.wav"));
 		if (E (G->self)->ad_poisonous != 0.0f)
 		{
 			// precache gibs
@@ -866,10 +834,10 @@ void ad_monster_hell_knight ()
 	bi::precache_sound (E (G->self)->ad_sight_sound);
 	bi::precache_sound (E (G->self)->ad_pain_sound);
 	bi::precache_sound (E (G->self)->ad_death_sound);
-	bi::precache_sound (qstr::weapons_sword1a_wav);
-	bi::precache_sound (qstr::weapons_sword1b_wav);
-	bi::precache_sound (qstr::weapons_sword2a_wav);
-	bi::precache_sound (qstr::weapons_sword2b_wav);
+	bi::precache_sound (QS ("weapons/sword1a.wav"));
+	bi::precache_sound (QS ("weapons/sword1b.wav"));
+	bi::precache_sound (QS ("weapons/sword2a.wav"));
+	bi::precache_sound (QS ("weapons/sword2b.wav"));
 	// No interaction with world
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// Static item, no movement
@@ -896,14 +864,14 @@ void ad_monster_hell_knight ()
 	game::self ().set (&qfields::ad_meleeattack, qbi::rint (qbi::random () * 3.0f));
 	// Face meets floor
 	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_hknight_die));
-	game::self ().set (&qfields::ad_deathstring, qstr::was_slain_by_a_hell_knight);
+	game::self ().set (&qfields::ad_deathstring, QS (" was slain by a Hell Knight\n"));
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_POINT_KNIGHT) != 0.0f)
 	{
-		game::self ().set (&qfields::ad_weaponglow, qstr::progs_mon_hknight_glow_mdl);
+		game::self ().set (&qfields::ad_weaponglow, QS ("progs/mon_hknight_glow.mdl"));
 		// Glowing magical swords
 		bi::precache_model (E (G->self)->ad_weaponglow);
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
@@ -978,7 +946,7 @@ void ad_monster_hell_knight ()
 		game::self ().set (&qfields::ad_pain_timeout, 2.0f);
 		// Immune to slime/lava
 		game::self ().set (&qfields::ad_no_liquiddmg, 1.0f);
-		game::self ().set (&qfields::ad_deathstring, qstr::was_smashed_by_a_stone_hell);
+		game::self ().set (&qfields::ad_deathstring, QS (" was smashed by a Stone Hell Knight\n"));
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOTFROZEN) != 0.0f)
 		{
 			game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - qk::ad_MON_STATUE);
@@ -1036,9 +1004,9 @@ void ad_monster_hell_pointknight ()
 	                   E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPAWN_ANGRY));
 	// Never poisonous
 	game::self ().set (&qfields::ad_poisonous, 0.0f);
-	if (QCPP_SEQ (E (G->self)->target, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->target, QS ("")))
 	{
-		bi::dprint (qstr::pointing_knight_needs_target_nl);
+		bi::dprint (QS ("\333\310\313\316\311\307\310\324\335 Pointing knight needs target!\n"));
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		bi::remove (G->self);
 		return;

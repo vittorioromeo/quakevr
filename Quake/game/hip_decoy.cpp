@@ -27,23 +27,6 @@ constexpr int monster_decoy = 6507;
 constexpr int become_decoy = 6508;
 constexpr int monster_use = 2451;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm misc_foot1_wav {56775}; // "misc/foot1.wav"
-constexpr game::StrImm misc_foot2_wav {56777}; // "misc/foot2.wav"
-constexpr game::StrImm misc_foot3_wav {56779}; // "misc/foot3.wav"
-constexpr game::StrImm misc_foot4_wav {56781}; // "misc/foot4.wav"
-constexpr game::StrImm misc_foot5_wav {56782}; // "misc/foot5.wav"
-constexpr game::StrImm misc_foot6_wav {56783}; // "misc/foot6.wav"
-constexpr game::StrImm misc_foot7_wav {56784}; // "misc/foot7.wav"
-constexpr game::StrImm monster_can_t_find_target_at {56751}; // "Monster can't find target at "
-constexpr game::StrImm monster_decoy {53626}; // "monster_decoy"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm path_corner {55363}; // "path_corner"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -94,31 +77,31 @@ static void decoy_walk1_act (Ent self)
 		float r = qbi::random ();
 		if (r < 0.140000001f)
 		{
-			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot1_wav, 0.5f, qk::ATTN_NORM);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, QS ("misc/foot1.wav"), 0.5f, qk::ATTN_NORM);
 		}
 		else if (r < 0.289999992f)
 		{
-			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot2_wav, 0.5f, qk::ATTN_NORM);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, QS ("misc/foot2.wav"), 0.5f, qk::ATTN_NORM);
 		}
 		else if (r < 0.430000007f)
 		{
-			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot3_wav, 0.5f, qk::ATTN_NORM);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, QS ("misc/foot3.wav"), 0.5f, qk::ATTN_NORM);
 		}
 		else if (r < 0.579999983f)
 		{
-			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot4_wav, 0.5f, qk::ATTN_NORM);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, QS ("misc/foot4.wav"), 0.5f, qk::ATTN_NORM);
 		}
 		else if (r < 0.720000029f)
 		{
-			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot5_wav, 0.5f, qk::ATTN_NORM);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, QS ("misc/foot5.wav"), 0.5f, qk::ATTN_NORM);
 		}
 		else if (r < 0.860000014f)
 		{
-			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot6_wav, 0.5f, qk::ATTN_NORM);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, QS ("misc/foot6.wav"), 0.5f, qk::ATTN_NORM);
 		}
 		else
 		{
-			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot7_wav, 0.5f, qk::ATTN_NORM);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, QS ("misc/foot7.wav"), 0.5f, qk::ATTN_NORM);
 		}
 	}
 	self.set (&qfields::frame, self->frame + self->walkframe);
@@ -129,8 +112,8 @@ static void decoy_walk1_act (Ent self)
 void setup_decoy (Ent decoy)
 {
 	QCPP_FN (setup_decoy);
-	decoy.set (&qfields::classname, qstr::monster_decoy);
-	bi::setmodel (decoy, qstr::progs_player_mdl);
+	decoy.set (&qfields::classname, QS ("monster_decoy"));
+	bi::setmodel (decoy, QS ("progs/player.mdl"));
 	bi::setsize (decoy, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	decoy.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
 	decoy.set (&qfields::solid, qk::SOLID_SLIDEBOX);
@@ -142,7 +125,7 @@ void setup_decoy (Ent decoy)
 	decoy.set (&qfields::th_missile, game::Fn (fnum::decoy_stand1));
 	decoy.set (&qfields::th_pain, game::Fn (fnum::decoy_stand1_pain));
 	decoy.set (&qfields::th_die, game::Fn (fnum::decoy_stand1));
-	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	decoy.set (&qfields::colormap, E (pl)->colormap);
 }
 
@@ -188,11 +171,11 @@ void become_decoy (game::Str targ, glm::vec3 orig)
 		Ent (decoy).set (&qfields::ideal_yaw, bi::vectoyaw (E (E (decoy)->goalentity)->origin - E (decoy)->origin));
 		if (!E (decoy)->movetarget)
 		{
-			bi::dprint (qstr::monster_can_t_find_target_at);
+			bi::dprint (QS ("Monster can't find target at "));
 			bi::dprint (bi::vtos (E (decoy)->origin));
-			bi::dprint (qstr::nl);
+			bi::dprint (QS ("\n"));
 		}
-		if (QCPP_SEQ (E (E (decoy)->movetarget)->classname, qstr::path_corner))
+		if (QCPP_SEQ (E (E (decoy)->movetarget)->classname, QS ("path_corner")))
 		{
 			QCALLD (E (decoy)->th_walk);
 		}

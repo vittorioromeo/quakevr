@@ -5232,6 +5232,8 @@ reviewed:Quake/vr/vr_propthink.cpp|itemGate 1
 reviewed:Quake/vr/vr_pushfloat_test.cpp|test 1
 reviewed:Quake/vr/vr_qccpp.cpp|qccpp 1
 reviewed:Quake/vr/vr_qccpp.cpp|qcpp_builtins 1
+reviewed:Quake/vr/vr_qccpp.cpp|qcpp_textload 1
+reviewed:Quake/vr/vr_qccpp.cpp|texts 1
 reviewed:Quake/vr/vr_raggoals.cpp|aimStats 1
 reviewed:Quake/vr/vr_ragtool_client.cpp|flatLines 1
 reviewed:Quake/vr/vr_rain.cpp|rainState 1

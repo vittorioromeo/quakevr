@@ -52,16 +52,6 @@ constexpr int pend_touch = 7991;
 constexpr int pend_use = 7992;
 constexpr int pendulum = 7993;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm error_unimplemented_pendulum_type {62634}; // "ERROR: Unimplemented Pendulum Type (pendulum.qc)"
-constexpr game::StrImm pendulum_hit_wav {55863}; // "pendulum/hit.wav"
-constexpr game::StrImm pendulum_swing_wav {62487}; // "pendulum/swing.wav"
-constexpr game::StrImm progs_pendulum_mdl {62621}; // "progs/pendulum.mdl"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -123,7 +113,7 @@ static void pend_swing4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() pend_swing4   =[ $frame4,  pend_swing5  ]
-	qc::sound (self, qk::CHAN_AUTO, qstr::pendulum_swing_wav, 0.5f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_AUTO, QS ("pendulum/swing.wav"), 0.5f, qk::ATTN_NORM);
 	if ((float)((int)self->spawnflags & (int)qk::PEND_Y) != 0.0f)
 	{
 		bi::setsize (self, glm::vec3 (-8.0f, -138.0f, -51.0f), glm::vec3 (8.0f, -70.0f, 17.0f));
@@ -317,7 +307,7 @@ static void pend_swing17_act (Ent self)
 {
 	QCPP_VM ();
 	// void() pend_swing17  =[ $frame10, pend_swing18 ]
-	qc::sound (self, qk::CHAN_AUTO, qstr::pendulum_swing_wav, 0.5f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_AUTO, QS ("pendulum/swing.wav"), 0.5f, qk::ATTN_NORM);
 	if ((float)((int)self->spawnflags & (int)qk::PEND_Y) != 0.0f)
 	{
 		bi::setsize (self, glm::vec3 (-8.0f, 70.0f, -51.0f), glm::vec3 (8.0f, 138.0f, 17.0f));
@@ -483,7 +473,7 @@ void pend_touch ()
 	}
 	if (E (G->self)->attack_finished < G->time)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::pendulum_hit_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("pendulum/hit.wav"), 1.0f, qk::ATTN_NORM);
 		game::self ().set (&qfields::attack_finished, G->time + 1.0f);
 	}
 	qc::T_Damage (G->other, G->self, G->self, E (G->self)->currentammo);
@@ -529,16 +519,14 @@ PEND_TRG - the pendulum must be triggered to start swinging. The delay value sti
 void pendulum (Ent self)
 {
 	QCPP_FN (pendulum);
-	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_pendulum_mdl, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::VR_Has4 (QS ("progs/pendulum.mdl"), QS (""), QS (""), QS ("")), QS ("Rogue"))))
 	{
 		return;
 	}
-	bi::precache_model (qstr::progs_pendulum_mdl);
-	bi::precache_sound (qstr::pendulum_swing_wav);
-	bi::precache_sound (qstr::pendulum_hit_wav);
-	bi::setmodel (self, qstr::progs_pendulum_mdl);
+	bi::precache_model (QS ("progs/pendulum.mdl"));
+	bi::precache_sound (QS ("pendulum/swing.wav"));
+	bi::precache_sound (QS ("pendulum/hit.wav"));
+	bi::setmodel (self, QS ("progs/pendulum.mdl"));
 	if (!QI (self->spawnflags))
 	{
 		self.set (&qfields::spawnflags, self->spawnflags + qk::PEND_Y);
@@ -557,7 +545,7 @@ void pendulum (Ent self)
 	}
 	else
 	{
-		bi::error (qstr::error_unimplemented_pendulum_type);
+		bi::error (QS ("ERROR: Unimplemented Pendulum Type (pendulum.qc)"));
 	}
 	if (!QI (self->currentammo))
 	{

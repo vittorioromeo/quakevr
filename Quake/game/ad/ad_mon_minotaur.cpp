@@ -202,35 +202,6 @@ constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SUB_Remove = 9731;
 constexpr int ad_MinotaurCheckAttack = 10293;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cannot_find_minion_template_nl {69351}; // ".......... Cannot find minion template!\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm minotaur_attack1end_wav {69350}; // "minotaur/attack1end.wav"
-constexpr game::StrImm minotaur_attack1long_wav {69263}; // "minotaur/attack1long.wav"
-constexpr game::StrImm minotaur_attack1start_wav {69267}; // "minotaur/attack1start.wav"
-constexpr game::StrImm minotaur_bolt_fire_wav {69304}; // "minotaur/bolt_fire.wav"
-constexpr game::StrImm minotaur_death_wav {69352}; // "minotaur/death.wav"
-constexpr game::StrImm minotaur_idle1_wav {69359}; // "minotaur/idle1.wav"
-constexpr game::StrImm minotaur_idle1com_wav {69361}; // "minotaur/idle1com.wav"
-constexpr game::StrImm minotaur_idle2_wav {69360}; // "minotaur/idle2.wav"
-constexpr game::StrImm minotaur_idle2com_wav {69362}; // "minotaur/idle2com.wav"
-constexpr game::StrImm minotaur_pain1_wav {69363}; // "minotaur/pain1.wav"
-constexpr game::StrImm minotaur_pain2_wav {69364}; // "minotaur/pain2.wav"
-constexpr game::StrImm minotaur_sight1_wav {69365}; // "minotaur/sight1.wav"
-constexpr game::StrImm minotaur_strike1_wav {69265}; // "minotaur/strike1.wav"
-constexpr game::StrImm minotaur_strike2_wav {69266}; // "minotaur/strike2.wav"
-constexpr game::StrImm minotaur_swipe_wav {69264}; // "minotaur/swipe.wav"
-constexpr game::StrImm monster_minotaurminion {57120}; // "monster_minotaurminion"
-constexpr game::StrImm progs_gib_minoclaw1_mdl {69355}; // "progs/gib_minoclaw1.mdl"
-constexpr game::StrImm progs_gib_minoclaw2_mdl {69356}; // "progs/gib_minoclaw2.mdl"
-constexpr game::StrImm progs_gib_minoleg1_mdl {69357}; // "progs/gib_minoleg1.mdl"
-constexpr game::StrImm progs_gib_minoleg2_mdl {69358}; // "progs/gib_minoleg2.mdl"
-constexpr game::StrImm progs_h_minotaur_mdl {69354}; // "progs/h_minotaur.mdl"
-constexpr game::StrImm progs_mon_minotaur_mdl {69353}; // "progs/mon_minotaur.mdl"
-constexpr game::StrImm was_gored_by_a_minotaur_nl {69366}; // " was gored by a Minotaur\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -273,16 +244,16 @@ void ad_mino_claw (float ad_side)
 	float t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL);
 	if (!qc::VR_MeleeBlow (game::self (), t90, float (ad_side != 0.0f), 0.0f) || !E (E (G->self)->enemy)->takedamage)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::minotaur_swipe_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("minotaur/swipe.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (E (G->self)->lefty != 0.0f)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::minotaur_strike1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("minotaur/strike1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::minotaur_strike2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("minotaur/strike2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	game::self ().set (&qfields::lefty, 1.0f - E (G->self)->lefty);
 	float ad_ldmg = 12.0f + (6.0f * qbi::random ());
@@ -473,12 +444,12 @@ void ad_minotaur_finish_attachment (Ent self)
 	QCPP_FN (ad_minotaur_finish_attachment);
 	if (self->ad_attachment)
 	{
-		bi::setmodel (self->ad_attachment, qstr::empty);
+		bi::setmodel (self->ad_attachment, QS (""));
 		self->ad_attachment.set (&qfields::state, qk::ad_STATE_OFF);
 	}
 	if (self->ad_attachment2)
 	{
-		bi::setmodel (self->ad_attachment2, qstr::empty);
+		bi::setmodel (self->ad_attachment2, QS (""));
 		self->ad_attachment2.set (&qfields::state, qk::ad_STATE_OFF);
 	}
 }
@@ -576,7 +547,7 @@ static void ad_mino_magic1_act (Ent self)
 	qc::ad_ai_face (self);
 	if (qbi::random () < 3.0f)
 	{
-		qc::sound (self, qk::CHAN_BODY, qstr::minotaur_attack1start_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_BODY, QS ("minotaur/attack1start.wav"), 1.0f, qk::ATTN_NORM);
 	}
 }
 
@@ -590,7 +561,7 @@ static void ad_mino_magic8_act (Ent self)
 	{
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::minotaur_bolt_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("minotaur/bolt_fire.wav"), 1.0f, qk::ATTN_NORM);
 	qc::ad_minotaur_hands (self, glm::vec3 (40.0f, -3.0f, 46.0f), glm::vec3 (40.0f, 1.0f, 44.0f), 6.0f);
 	qc::ad_minotaur_fire (self, glm::vec3 (40.0f, 0.0f, 45.0f), -2.0f);
 }
@@ -646,7 +617,7 @@ static void ad_mino_magic13_act (Ent self)
 	qc::ad_particle_explode (self, self->finalangle, 50.0f, 3.0f, self->ad_part_style, qk::ad_PARTICLE_BURST_MINOTAUR);
 	if (qbi::random () < 0.300000012f)
 	{
-		qc::sound (self, qk::CHAN_BODY, qstr::minotaur_attack1end_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_BODY, QS ("minotaur/attack1end.wav"), 1.0f, qk::ATTN_NORM);
 	}
 }
 
@@ -695,7 +666,7 @@ static void ad_mino_summon3_act (Ent self)
 	// void() ad_mino_summon3 =[ $howl5, ad_mino_summon4 ] {ad_ai_face();ad_mino_sumeffect();
 	qc::ad_ai_face (self);
 	qc::ad_mino_sumeffect (self);
-	qc::sound (self, qk::CHAN_BODY, qstr::minotaur_attack1long_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_BODY, QS ("minotaur/attack1long.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_minotaur.qc:521
@@ -745,14 +716,14 @@ void ad_mino_magic ()
 	qc::ad_minotaur_create_attachment (game::self ());
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_MINOTAUR_MINIONS) && !E (G->self)->ad_minion_active)
 	{
-		int ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_minotaurminion).ofs ();
+		int ad_miniondef = bi::find (G->world, fld::classname, QS ("monster_minotaurminion")).ofs ();
 		if (E (ad_miniondef)->ad_classtype == qk::ad_CT_CACHEGARGOYLE)
 		{
 			qc::ad_setup_minionsupport (game::self ());
 		}
 		else
 		{
-			bi::dprint (qstr::cannot_find_minion_template_nl);
+			bi::dprint (QS ("\333\315\311\316\317\324\301\325\322\335 Cannot find minion template!\n"));
 			game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - qk::ad_MON_MINOTAUR_MINIONS);
 			qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		}
@@ -874,7 +845,7 @@ void ad_mino_die ()
 	qc::ad_minotaur_remove_attachment (game::self ());
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::minotaur_death_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("minotaur/death.wav"), 1.0f, qk::ATTN_NORM);
 		game::playFrame (game::Fn (fnum::ad_mino_death1));
 	}
 }
@@ -888,17 +859,17 @@ void ad_monster_minotaur ()
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_minotaur_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_minotaur.mdl"));
 	// Large head
-	self.set (&qfields::ad_headmdl, qstr::progs_h_minotaur_mdl);
+	self.set (&qfields::ad_headmdl, QS ("progs/h_minotaur.mdl"));
 	// Left claw
-	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_minoclaw1_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/gib_minoclaw1.mdl"));
 	// Right claw
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_minoclaw2_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_minoclaw2.mdl"));
 	// foot
-	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_minoleg1_mdl);
+	self.set (&qfields::ad_gib3mdl, QS ("progs/gib_minoleg1.mdl"));
 	// foot
-	self.set (&qfields::ad_gib4mdl, qstr::progs_gib_minoleg2_mdl);
+	self.set (&qfields::ad_gib4mdl, QS ("progs/gib_minoleg2.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	// Creating attachment
@@ -926,36 +897,36 @@ void ad_monster_minotaur ()
 	{
 		self.set (&qfields::ad_gib3mdl, self->ad_gib4mdl);
 	}
-	self.set (&qfields::ad_idle_sound, qstr::minotaur_idle1_wav);
-	self.set (&qfields::ad_idle_sound2, qstr::minotaur_idle2_wav);
-	self.set (&qfields::ad_idle_soundcom, qstr::minotaur_idle1com_wav);
-	self.set (&qfields::ad_idle_soundcom2, qstr::minotaur_idle2com_wav);
+	self.set (&qfields::ad_idle_sound, QS ("minotaur/idle1.wav"));
+	self.set (&qfields::ad_idle_sound2, QS ("minotaur/idle2.wav"));
+	self.set (&qfields::ad_idle_soundcom, QS ("minotaur/idle1com.wav"));
+	self.set (&qfields::ad_idle_soundcom2, QS ("minotaur/idle2com.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
 	bi::precache_sound (self->ad_idle_soundcom);
 	bi::precache_sound (self->ad_idle_soundcom2);
 	// claw misses
-	bi::precache_sound (qstr::minotaur_swipe_wav);
+	bi::precache_sound (QS ("minotaur/swipe.wav"));
 	// claw hit1
-	bi::precache_sound (qstr::minotaur_strike1_wav);
+	bi::precache_sound (QS ("minotaur/strike1.wav"));
 	// claw hit2
-	bi::precache_sound (qstr::minotaur_strike2_wav);
+	bi::precache_sound (QS ("minotaur/strike2.wav"));
 	// Short roar
-	bi::precache_sound (qstr::minotaur_attack1start_wav);
+	bi::precache_sound (QS ("minotaur/attack1start.wav"));
 	// Short roar
-	bi::precache_sound (qstr::minotaur_attack1end_wav);
+	bi::precache_sound (QS ("minotaur/attack1end.wav"));
 	// Enter rage mode
-	bi::precache_sound (qstr::minotaur_attack1long_wav);
+	bi::precache_sound (QS ("minotaur/attack1long.wav"));
 	// fire projectile
-	bi::precache_sound (qstr::minotaur_bolt_fire_wav);
+	bi::precache_sound (QS ("minotaur/bolt_fire.wav"));
 	// impact sounds
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
-	bi::precache_sound (qstr::minotaur_death_wav);
-	self.set (&qfields::ad_pain_sound, qstr::minotaur_pain1_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::minotaur_pain2_wav);
+	bi::precache_sound (QS ("minotaur/death.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("minotaur/pain1.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("minotaur/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
-	self.set (&qfields::ad_sight_sound, qstr::minotaur_sight1_wav);
+	self.set (&qfields::ad_sight_sound, QS ("minotaur/sight1.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -987,7 +958,7 @@ void ad_monster_minotaur ()
 	self.set (&qfields::ad_steptype, qk::ad_FS_TYPELARGE);
 	// No humanoid death
 	self.set (&qfields::ad_blockudeath, 1.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_gored_by_a_minotaur_nl);
+	self.set (&qfields::ad_deathstring, QS (" was gored by a Minotaur\n"));
 	if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 	{
 		self.set (&qfields::ad_jumpdist, glm::vec3 (450.0f, 0.0f, 250.0f));
@@ -1117,7 +1088,7 @@ static constexpr game::Frame frames_ad_mon_minotaur[] = {
 	{fnum::ad_mino_run12, 249, fnum::ad_mino_run, [] (Ent) { qc::ad_ai_run (9.0f); }}, // $walk23
 
 	// ad/ad_mon_minotaur.qc:141
-	{fnum::ad_mino_howl1, 73, fnum::ad_mino_howl2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::minotaur_attack1long_wav, 1.0f, qk::ATTN_NORM); }}, // $howl1
+	{fnum::ad_mino_howl1, 73, fnum::ad_mino_howl2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, QS ("minotaur/attack1long.wav"), 1.0f, qk::ATTN_NORM); }}, // $howl1
 	{fnum::ad_mino_howl2, 75, fnum::ad_mino_howl3}, // $howl3
 	{fnum::ad_mino_howl3, 77, fnum::ad_mino_howl4}, // $howl5
 	{fnum::ad_mino_howl4, 79, fnum::ad_mino_howl5}, // $howl7

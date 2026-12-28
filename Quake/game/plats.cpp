@@ -46,25 +46,6 @@ constexpr int func_train = 2476;
 constexpr int misc_teleporttrain = 2477;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm func_train_without_a_target {56766}; // "func_train without a target"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm plat {56292}; // "plat"
-constexpr game::StrImm plat_crush_bad_self_state_nl {56759}; // "plat_crush: bad self.state\n"
-constexpr game::StrImm plat_use_not_in_up_state {56760}; // "plat_use: not in up state"
-constexpr game::StrImm plats_medplat1_wav {56763}; // "plats/medplat1.wav"
-constexpr game::StrImm plats_medplat2_wav {56764}; // "plats/medplat2.wav"
-constexpr game::StrImm plats_plat1_wav {56761}; // "plats/plat1.wav"
-constexpr game::StrImm plats_plat2_wav {56762}; // "plats/plat2.wav"
-constexpr game::StrImm plats_train1_wav {56768}; // "plats/train1.wav"
-constexpr game::StrImm plats_train2_wav {56767}; // "plats/train2.wav"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_teleport_mdl {56773}; // "progs/teleport.mdl"
-constexpr game::StrImm train {56769}; // "train"
-constexpr game::StrImm train_next_no_next_target {56765}; // "train_next: no next target"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -166,7 +147,7 @@ void plat_go_up (Ent self)
 void plat_center_touch ()
 {
 	QCPP_FN (plat_center_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		if (!(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) || !qbi::cvar_hget (G->cvarh_vr_nav) ||
 		    !qbi::cvar_hget (G->cvarh_vr_nav_plat_monsters))
@@ -184,7 +165,7 @@ void plat_center_touch ()
 		// QVR: a monster only when its path means to ride it up from here (not one that rode it down and stays on it,
 		// fighting: qvr::nav::wantsRide), and once the plat has rested below (plat_hit_bottom: vr_nav_lift_rest, so a
 		// rider steps off before another boarding sends it up); a player at once.
-		if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)) &&
+		if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))) &&
 		    (G->time < E (G->self)->attack_finished ||
 		     !qvr::nav::wantsRide (PROG_TO_EDICT (G->other.ofs ()), PROG_TO_EDICT (G->self.ofs ()))))
 		{
@@ -193,7 +174,7 @@ void plat_center_touch ()
 		qc::plat_go_up (game::self ());
 		return;
 	}
-	if ((E (G->self)->state == qk::STATE_TOP) && QCPP_SEQ (E (G->other)->classname, qstr::player))
+	if ((E (G->self)->state == qk::STATE_TOP) && QCPP_SEQ (E (G->other)->classname, QS ("player")))
 	{
 		// delay going down (QVR: a player's stand only: a monster on it rides it down,
 		game::self ().set (&qfields::nextthink, E (G->self)->ltime + 1.0f);
@@ -219,7 +200,7 @@ void VR_NAV_CallLift (Ent self)
 void plat_outside_touch ()
 {
 	QCPP_FN (plat_outside_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -268,7 +249,7 @@ void plat_crush ()
 		qc::plat_go_up (game::self ());
 		return;
 	}
-	bi::objerror (qstr::plat_crush_bad_self_state_nl);
+	bi::objerror (QS ("plat_crush: bad self.state\n"));
 }
 
 // plats.qc:133
@@ -278,7 +259,7 @@ void plat_use (Ent self)
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	if (self->state != qk::STATE_UP)
 	{
-		bi::objerror (qstr::plat_use_not_in_up_state);
+		bi::objerror (QS ("plat_use: not in up state"));
 	}
 	qc::plat_go_down (self);
 }
@@ -313,21 +294,21 @@ void func_plat (Ent self)
 	}
 	if (self->sounds == 1.0f)
 	{
-		bi::precache_sound (qstr::plats_plat1_wav);
-		bi::precache_sound (qstr::plats_plat2_wav);
-		self.set (&qfields::noise, qstr::plats_plat1_wav);
-		self.set (&qfields::noise1, qstr::plats_plat2_wav);
+		bi::precache_sound (QS ("plats/plat1.wav"));
+		bi::precache_sound (QS ("plats/plat2.wav"));
+		self.set (&qfields::noise, QS ("plats/plat1.wav"));
+		self.set (&qfields::noise1, QS ("plats/plat2.wav"));
 	}
 	if (self->sounds == 2.0f)
 	{
-		bi::precache_sound (qstr::plats_medplat1_wav);
-		bi::precache_sound (qstr::plats_medplat2_wav);
-		self.set (&qfields::noise, qstr::plats_medplat1_wav);
-		self.set (&qfields::noise1, qstr::plats_medplat2_wav);
+		bi::precache_sound (QS ("plats/medplat1.wav"));
+		bi::precache_sound (QS ("plats/medplat2.wav"));
+		self.set (&qfields::noise, QS ("plats/medplat1.wav"));
+		self.set (&qfields::noise1, QS ("plats/medplat2.wav"));
 	}
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	self.set (&qfields::classname, qstr::plat);
+	self.set (&qfields::classname, QS ("plat"));
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	bi::setorigin (self, self->origin);
@@ -415,7 +396,7 @@ void train_next (Ent self)
 	self.set (&qfields::target, E (targ)->target);
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::train_next_no_next_target);
+		bi::objerror (QS ("train_next: no next target"));
 	}
 	if (E (targ)->wait != 0.0f)
 	{
@@ -464,7 +445,7 @@ void func_train (Ent self)
 	}
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::func_train_without_a_target);
+		bi::objerror (QS ("func_train without a target"));
 	}
 	if (!QI (self->dmg))
 	{
@@ -472,24 +453,24 @@ void func_train (Ent self)
 	}
 	if (self->sounds == 0.0f)
 	{
-		self.set (&qfields::noise, qstr::misc_null_wav);
-		bi::precache_sound (qstr::misc_null_wav);
-		self.set (&qfields::noise1, qstr::misc_null_wav);
-		bi::precache_sound (qstr::misc_null_wav);
+		self.set (&qfields::noise, QS ("misc/null.wav"));
+		bi::precache_sound (QS ("misc/null.wav"));
+		self.set (&qfields::noise1, QS ("misc/null.wav"));
+		bi::precache_sound (QS ("misc/null.wav"));
 	}
 	if (self->sounds == 1.0f)
 	{
-		self.set (&qfields::noise, qstr::plats_train2_wav);
-		bi::precache_sound (qstr::plats_train2_wav);
-		self.set (&qfields::noise1, qstr::plats_train1_wav);
-		bi::precache_sound (qstr::plats_train1_wav);
+		self.set (&qfields::noise, QS ("plats/train2.wav"));
+		bi::precache_sound (QS ("plats/train2.wav"));
+		self.set (&qfields::noise1, QS ("plats/train1.wav"));
+		bi::precache_sound (QS ("plats/train1.wav"));
 	}
 	self.set (&qfields::cnt, 1.0f);
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	self.set (&qfields::blocked, game::Fn (fnum::train_blocked));
 	self.set (&qfields::use, game::Fn (fnum::train_use));
-	self.set (&qfields::classname, qstr::train);
+	self.set (&qfields::classname, QS ("train"));
 	bi::setmodel (self, self->model);
 	bi::setsize (self, self->mins, self->maxs);
 	bi::setorigin (self, self->origin);
@@ -510,7 +491,7 @@ void misc_teleporttrain (Ent self)
 	}
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::func_train_without_a_target);
+		bi::objerror (QS ("func_train without a target"));
 	}
 	self.set (&qfields::cnt, 1.0f);
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -518,12 +499,12 @@ void misc_teleporttrain (Ent self)
 	self.set (&qfields::blocked, game::Fn (fnum::train_blocked));
 	self.set (&qfields::use, game::Fn (fnum::train_use));
 	self.set (&qfields::avelocity, glm::vec3 (100.0f, 200.0f, 300.0f));
-	self.set (&qfields::noise, qstr::misc_null_wav);
-	bi::precache_sound (qstr::misc_null_wav);
-	self.set (&qfields::noise1, qstr::misc_null_wav);
-	bi::precache_sound (qstr::misc_null_wav);
-	bi::precache_model2 (qstr::progs_teleport_mdl);
-	bi::setmodel (self, qstr::progs_teleport_mdl);
+	self.set (&qfields::noise, QS ("misc/null.wav"));
+	bi::precache_sound (QS ("misc/null.wav"));
+	self.set (&qfields::noise1, QS ("misc/null.wav"));
+	bi::precache_sound (QS ("misc/null.wav"));
+	bi::precache_model2 (QS ("progs/teleport.mdl"));
+	bi::setmodel (self, QS ("progs/teleport.mdl"));
 	bi::setsize (self, self->mins, self->maxs);
 	bi::setorigin (self, self->origin);
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);

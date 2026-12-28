@@ -42,54 +42,6 @@ constexpr int VR_TestImpulse = 3302;
 constexpr int SUB_Remove = 881;
 constexpr int VR_Carry_Handtouch = 1073;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm at {53810}; // " at "
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm hands {57620}; // ", hands "
-constexpr game::StrImm head {57618}; // ", head "
-constexpr game::StrImm impulse_215_no_mjolnir_in_the {57583}; // "impulse 215: no Mjolnir in the main hand (weapon %g), or ..."
-constexpr game::StrImm in_the_main_hand_nl {57602}; // " in the main hand\n"
-constexpr game::StrImm in_the_off_hand_nl {57603}; // " in the off hand\n"
-constexpr game::StrImm item_key1 {56869}; // "item_key1"
-constexpr game::StrImm knightspike {55222}; // "knightspike"
-constexpr game::StrImm melee_mark_test_the_main_hand {57579}; // "melee mark test: the main hand's thing %g struck %v (norm..."
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
-constexpr game::StrImm monster_test_shooter {57606}; // "monster_test_shooter"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
-constexpr game::StrImm progs_h_guard_mdl {53705}; // "progs/h_guard.mdl"
-constexpr game::StrImm progs_h_knight_mdl {53711}; // "progs/h_knight.mdl"
-constexpr game::StrImm progs_h_ogre_mdl {53709}; // "progs/h_ogre.mdl"
-constexpr game::StrImm progs_h_player_mdl {53722}; // "progs/h_player.mdl"
-constexpr game::StrImm progs_h_zombie_mdl {53720}; // "progs/h_zombie.mdl"
-constexpr game::StrImm progs_vr_brick1_mdl {55058}; // "progs/vr_brick1.mdl"
-constexpr game::StrImm progs_vr_brick_d_mdl {57595}; // "progs/vr_brick%d.mdl"
-constexpr game::StrImm progs_vr_plank1_mdl {55093}; // "progs/vr_plank1.mdl"
-constexpr game::StrImm progs_vr_rock_d_mdl {57596}; // "progs/vr_rock%d.mdl"
-constexpr game::StrImm progs_w_spike_mdl {53531}; // "progs/w_spike.mdl"
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm test {57601}; // "test: "
-constexpr game::StrImm test_projectile_g_from_v_at {57607}; // "test: projectile %g from %v at %v\n"
-constexpr game::StrImm test_s_at_v_throws_at {57609}; // "test: %s at %v throws at you at %v\n"
-constexpr game::StrImm test_spawn_a_gib_at_v {57593}; // "test spawn: a gib at %v, box %v .. %v\n"
-constexpr game::StrImm test_spawn_s_at_v_nl {57594}; // "test spawn: %s at %v\n"
-constexpr game::StrImm test_spawn_s_not_put_in {57599}; // "test spawn: %s not put in the main hand (not a carried pr..."
-constexpr game::StrImm test_spawn_s_s_head_at {57592}; // "test spawn: %s's head at %v, box %v .. %v, gib %g\n"
-constexpr game::StrImm test_spawn_s_turned_v_at {57597}; // "test spawn: %s turned %v at %v, its middle at %v\n"
-constexpr game::StrImm vr_ragdoll {52842}; // "vr_ragdoll"
-constexpr game::StrImm vr_test_spawn_dead_3_ragdolls {57598}; // "vr_test_spawn_dead 3: ragdolls on (vr_ragdoll 1)\n"
-constexpr game::StrImm wizspike {55223}; // "wizspike"
-constexpr game::StrImm yaw {57619}; // " yaw "
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -144,7 +96,7 @@ float VR_TestImpulse ()
 		gruntAt = E (G->self)->origin + (G->v_forward * 64.0f);
 		player = G->self.ofs ();
 		G->self = Ent (bi::spawn ().ofs ());
-		game::self ().set (&qfields::classname, qstr::monster_army);
+		game::self ().set (&qfields::classname, QS ("monster_army"));
 		bi::setorigin (G->self, gruntAt);
 		gruntFacing = qbi::cvar_hget (G->cvarh_vr_test_spawn_facing);
 		t0 = (gruntFacing == 1.0f) || (gruntFacing == 2.0f);
@@ -225,8 +177,10 @@ float VR_TestImpulse ()
 		G->v_forward = across;
 		qc::VRSetMeleeHitSoundPlayed (game::self (), qk::cVR_MainHand, 0.0f);
 		qc::VR_Melee_WallMark (game::self (), qk::cVR_MainHand, 20.0f, 0.0f);
-		bi::bprint (
-		    bi::sprintf (qstr::melee_mark_test_the_main_hand, E (b)->mh_thing, G->trace_endpos, G->trace_plane_normal));
+		bi::bprint (bi::sprintf (QS ("melee mark test: the main hand's thing %g struck %v (normal %v)\n"),
+		                         E (b)->mh_thing,
+		                         G->trace_endpos,
+		                         G->trace_plane_normal));
 	}
 	// QVR test: the crowbar lying nearest you into an empty hand
 	if (E (G->self)->impulse == 216.0f)
@@ -269,7 +223,9 @@ float VR_TestImpulse ()
 		{
 			t2 = E (G->self)->weapon;
 			t5 = t2 + (E (G->self)->weapon2 * 0.0f);
-			bi::bprint (bi::sprintf (qstr::impulse_215_no_mjolnir_in_the, t5, E (G->self)->ammo_cells));
+			bi::bprint (bi::sprintf (QS ("impulse 215: no Mjolnir in the main hand (weapon %g), or under 15 cells (%g)\n"),
+			                         t5,
+			                         E (G->self)->ammo_cells));
 			// QVR test: the chainsaws in your hands dropped (running: they run on)
 		}
 	}
@@ -352,7 +308,7 @@ float VR_TestImpulse ()
 				bi::setorigin (Ent (spawned), spawnAt + glm::vec3 (0.0f, 0.0f, 1.0f));
 				Ent (spawned).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 				Ent (spawned).set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-				bi::dprint (bi::sprintf (qstr::test_spawn_s_s_head_at,
+				bi::dprint (bi::sprintf (QS ("test spawn: %s's head at %v, box %v .. %v, gib %g\n"),
 				                         E (spawned)->classname.bits (),
 				                         E (spawned)->origin,
 				                         E (spawned)->mins,
@@ -365,8 +321,8 @@ float VR_TestImpulse ()
 		{
 			G->self = Ent (bi::spawn ().ofs ());
 			bi::setorigin (G->self, spawnAt + glm::vec3 (0.0f, 0.0f, 1.0f));
-			qc::ThrowGib (game::self (), qstr::progs_gib1_mdl, -10.0f);
-			lying = bi::find (G->world, fld::classname, qstr::empty).ofs ();
+			qc::ThrowGib (game::self (), QS ("progs/gib1.mdl"), -10.0f);
+			lying = bi::find (G->world, fld::classname, QS ("")).ofs ();
 			for (;;)
 			{
 				frame.loop ();
@@ -392,10 +348,12 @@ float VR_TestImpulse ()
 				{
 					Ent (lying).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 					Ent (lying).set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-					bi::dprint (
-					    bi::sprintf (qstr::test_spawn_a_gib_at_v, E (lying)->origin, E (lying)->mins, E (lying)->maxs));
+					bi::dprint (bi::sprintf (QS ("test spawn: a gib at %v, box %v .. %v\n"),
+					                         E (lying)->origin,
+					                         E (lying)->mins,
+					                         E (lying)->maxs));
 				}
-				lying = bi::find (Ent (lying), fld::classname, qstr::empty).ofs ();
+				lying = bi::find (Ent (lying), fld::classname, QS ("")).ofs ();
 			}
 			bi::remove (G->self);
 			G->self = Ent (spawnPlayer);
@@ -454,12 +412,12 @@ float VR_TestImpulse ()
 			bi::setorigin (G->self, spawnAt + glm::vec3 (0.0f, 0.0f, 8.0f));
 			if (spawnKind == 114.0f)
 			{
-				bi::setmodel (G->self, qstr::progs_vr_plank1_mdl);
+				bi::setmodel (G->self, QS ("progs/vr_plank1.mdl"));
 				qc::VR_CratePiece_Setup (G->self);
 			}
 			else
 			{
-				game::self ().set (&qfields::model, qstr::progs_vr_brick1_mdl);
+				game::self ().set (&qfields::model, QS ("progs/vr_brick1.mdl"));
 				qc::vr_debris_piece (game::self ());
 			}
 			spawned = G->self.ofs ();
@@ -477,7 +435,7 @@ float VR_TestImpulse ()
 			v3 = glm::vec3 (0.0f, 1.0f, 0.0f) * (E (spawnPlayer)->v_viewangle.y + 90.0f);
 			game::self ().set (&qfields::angles, v3);
 			qc::VR_PickupTest_SpawnFunc (game::self (), WID_SUPER_SHOTGUN);
-			bi::dprint (bi::sprintf (qstr::test_spawn_s_at_v_nl, E (G->self)->classname.bits (), E (G->self)->origin));
+			bi::dprint (bi::sprintf (QS ("test spawn: %s at %v\n"), E (G->self)->classname.bits (), E (G->self)->origin));
 			spawned = G->self.ofs ();
 			G->self = Ent (spawnPlayer);
 		}
@@ -511,12 +469,12 @@ float VR_TestImpulse ()
 				G->self = Ent (bi::spawn ().ofs ());
 				if (pieceRow != 0.0f)
 				{
-					t4 = bi::sprintf (qstr::progs_vr_brick_d_mdl, pieceIndex - 4.0f).bits ();
+					t4 = bi::sprintf (QS ("progs/vr_brick%d.mdl"), pieceIndex - 4.0f).bits ();
 					ternary_77529 = QI (t4);
 				}
 				else
 				{
-					ternary_77529 = bi::sprintf (qstr::progs_vr_rock_d_mdl, pieceIndex + 1.0f).id ();
+					ternary_77529 = bi::sprintf (QS ("progs/vr_rock%d.mdl"), pieceIndex + 1.0f).id ();
 				}
 				game::self ().set (&qfields::model, game::Str (ternary_77529));
 				if (pieceRow != 0.0f)
@@ -564,7 +522,7 @@ float VR_TestImpulse ()
 					// the silver key (taken at a holster: vr_collect_fx tests)
 					break;
 				case 113:
-					game::self ().set (&qfields::classname, qstr::item_key1);
+					game::self ().set (&qfields::classname, QS ("item_key1"));
 					qc::item_key1 (game::self ());
 					break;
 				default:
@@ -625,7 +583,7 @@ float VR_TestImpulse ()
 				game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 				v3 = E (G->self)->origin;
 				v3 = v3 + bi::modelpoint (G->self, E (G->self)->angles, spawnMid);
-				bi::dprint (bi::sprintf (qstr::test_spawn_s_turned_v_at,
+				bi::dprint (bi::sprintf (QS ("test spawn: %s turned %v at %v, its middle at %v\n"),
 				                         E (G->self)->classname.bits (),
 				                         E (G->self)->angles,
 				                         E (G->self)->origin,
@@ -663,8 +621,8 @@ float VR_TestImpulse ()
 			Ent (spawned).set (&qfields::takedamage, qk::DAMAGE_AIM);
 			if (qbi::cvar_hget (G->cvarh_vr_test_spawn_dead) == 3.0f && !qbi::cvar_hget (G->cvarh_vr_ragdoll))
 			{
-				bi::cvar_set (qstr::vr_ragdoll, qstr::n1);
-				bi::dprint (qstr::vr_test_spawn_dead_3_ragdolls);
+				bi::cvar_set (QS ("vr_ragdoll"), QS ("1"));
+				bi::dprint (QS ("vr_test_spawn_dead 3: ragdolls on (vr_ragdoll 1)\n"));
 			}
 			t4 = E (spawned)->health;
 			t5 = qbi::cvar_hget (G->cvarh_vr_test_spawn_dead) == 2.0f;
@@ -705,15 +663,17 @@ float VR_TestImpulse ()
 			}
 			else
 			{
-				bi::bprint (bi::sprintf (qstr::test_spawn_s_not_put_in, E (spawned)->classname.bits ()));
+				bi::bprint (
+				    bi::sprintf (QS ("test spawn: %s not put in the main hand (not a carried prop, or the hand is full)\n"),
+				                 E (spawned)->classname.bits ()));
 				// QVR: a gib in the empty off hand (held gib tests)
 			}
 		}
 	}
 	if (E (G->self)->impulse == 245.0f)
 	{
-		qc::ThrowGib (game::self (), qstr::progs_gib1_mdl, -10.0f);
-		gib = bi::find (G->world, fld::classname, qstr::empty).ofs ();
+		qc::ThrowGib (game::self (), QS ("progs/gib1.mdl"), -10.0f);
+		gib = bi::find (G->world, fld::classname, QS ("")).ofs ();
 		newest = G->world.ofs ();
 		for (;;)
 		{
@@ -734,13 +694,13 @@ float VR_TestImpulse ()
 			t4 = t4 && t5;
 			if (QI (t4))
 			{
-				t5 = QCPP_SEQ (E (gib)->model, qstr::progs_gib1_mdl);
+				t5 = QCPP_SEQ (E (gib)->model, QS ("progs/gib1.mdl"));
 			}
 			if (t4 && t5)
 			{
 				newest = gib;
 			}
-			gib = bi::find (Ent (gib), fld::classname, qstr::empty).ofs ();
+			gib = bi::find (Ent (gib), fld::classname, QS ("")).ofs ();
 		}
 		if (newest != G->world.ofs () && qc::VRIsHandEmpty (G->self, qk::cVR_OffHand))
 		{
@@ -784,32 +744,32 @@ float VR_TestImpulse ()
 				// (vr_test_held_pick: one model only)
 				G->vr_test_held_kind = qbi::floor (qbi::cvar_hget (G->cvarh_vr_test_held_pick));
 			}
-			testModel = qstr::progs_gib1_mdl.id ();
+			testModel = QS ("progs/gib1.mdl").id ();
 			switch (qcpp_case (G->vr_test_held_kind))
 			{
 				case 1:
-					testModel = qstr::progs_h_player_mdl.id ();
+					testModel = QS ("progs/h_player.mdl").id ();
 					break;
 				case 2:
-					testModel = qstr::progs_gib2_mdl.id ();
+					testModel = QS ("progs/gib2.mdl").id ();
 					break;
 				case 3:
-					testModel = qstr::progs_gib3_mdl.id ();
+					testModel = QS ("progs/gib3.mdl").id ();
 					break;
 				case 4:
-					testModel = qstr::progs_h_guard_mdl.id ();
+					testModel = QS ("progs/h_guard.mdl").id ();
 					break;
 				case 5:
-					testModel = qstr::progs_h_ogre_mdl.id ();
+					testModel = QS ("progs/h_ogre.mdl").id ();
 					break;
 				case 6:
-					testModel = qstr::progs_h_knight_mdl.id ();
+					testModel = QS ("progs/h_knight.mdl").id ();
 					break;
 				case 7:
-					testModel = qstr::progs_h_zombie_mdl.id ();
+					testModel = QS ("progs/h_zombie.mdl").id ();
 					break;
 				case 8:
-					testModel = qstr::progs_h_demon_mdl.id ();
+					testModel = QS ("progs/h_demon.mdl").id ();
 					break;
 			}
 			if (G->vr_test_held_kind >= 8.0f)
@@ -832,8 +792,8 @@ float VR_TestImpulse ()
 			if (QI (t4))
 			{
 				// (a head 1.5)
-				t4 = QCPP_SEQ (testModel, qstr::progs_gib1_mdl) || QCPP_SEQ (testModel, qstr::progs_gib2_mdl);
-				if (t4 || QCPP_SEQ (testModel, qstr::progs_gib3_mdl))
+				t4 = QCPP_SEQ (testModel, QS ("progs/gib1.mdl")) || QCPP_SEQ (testModel, QS ("progs/gib2.mdl"));
+				if (t4 || QCPP_SEQ (testModel, QS ("progs/gib3.mdl")))
 				{
 					ternary_77558 = 1.0f;
 				}
@@ -847,15 +807,15 @@ float VR_TestImpulse ()
 			               (E (G->self)->handpos * float (testHeldHand != 0.0f)) +
 			                   (E (G->self)->offhandpos * float (testHeldHand == 0.0f)));
 			qc::VR_Carry_Start (G->self, testHeldHand, Ent (testGib));
-			bi::dprint (qstr::test);
+			bi::dprint (QS ("test: "));
 			bi::dprint (Str (testModel));
 			if (testHeldHand == qk::cVR_MainHand)
 			{
-				ternary_77559 = qstr::in_the_main_hand_nl.id ();
+				ternary_77559 = QS (" in the main hand\n").id ();
 			}
 			else
 			{
-				ternary_77559 = qstr::in_the_off_hand_nl.id ();
+				ternary_77559 = QS (" in the off hand\n").id ();
 			}
 			bi::dprint (Str (ternary_77559));
 		}
@@ -874,7 +834,7 @@ float VR_TestImpulse ()
 		v12 = G->v_forward * qbi::cos (side);
 		away = v12 - (G->v_right * qbi::sin (side));
 		shooter = bi::spawn ().ofs ();
-		Ent (shooter).set (&qfields::classname, qstr::monster_test_shooter);
+		Ent (shooter).set (&qfields::classname, QS ("monster_test_shooter"));
 		Ent (shooter).set (&qfields::flags, qk::FL_MONSTER);
 		Ent (shooter).set (&qfields::enemy, G->self);
 		bi::setorigin (Ent (shooter), aim + (away * 300.0f));
@@ -898,8 +858,8 @@ float VR_TestImpulse ()
 			case 2:
 				shot = qc::launch_spike (E (shooter)->origin, dir).ofs ();
 				Ent (shot).set (&qfields::velocity, dir * 600.0f);
-				Ent (shot).set (&qfields::classname, qstr::wizspike);
-				bi::setmodel (Ent (shot), qstr::progs_w_spike_mdl);
+				Ent (shot).set (&qfields::classname, QS ("wizspike"));
+				bi::setmodel (Ent (shot), QS ("progs/w_spike.mdl"));
 				bi::setsize (Ent (shot), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 				break;
 			case 3:
@@ -948,12 +908,12 @@ float VR_TestImpulse ()
 					ternary_77574 = 300.0f;
 				}
 				Ent (shot).set (&qfields::velocity, dir * ternary_77574);
-				Ent (shot).set (&qfields::classname, qstr::knightspike);
+				Ent (shot).set (&qfields::classname, QS ("knightspike"));
 				break;
 		}
 	s223760:
 		G->self = Ent (player_77568);
-		bi::dprint (bi::sprintf (qstr::test_projectile_g_from_v_at, kind, E (shooter)->origin, aim));
+		bi::dprint (bi::sprintf (QS ("test: projectile %g from %v at %v\n"), kind, E (shooter)->origin, aim));
 	}
 	if (E (G->self)->impulse == 210.0f)
 	{
@@ -988,10 +948,10 @@ float VR_TestImpulse ()
 			t5 = t5 && t10;
 			if (QI (t5))
 			{
-				t10 = QCPP_SEQ (bi::substring (E (near_)->classname, 0.0f, 12.0f).id (), qstr::monster_ogre);
+				t10 = QCPP_SEQ (bi::substring (E (near_)->classname, 0.0f, 12.0f).id (), QS ("monster_ogre"));
 				if (!QI (t10))
 				{
-					t11 = QI (QCPP_SEQ (E (near_)->classname, qstr::monster_zombie));
+					t11 = QI (QCPP_SEQ (E (near_)->classname, QS ("monster_zombie")));
 				}
 				t10 = t10 || QF (t11);
 			}
@@ -1009,12 +969,12 @@ float VR_TestImpulse ()
 			game::self ().set (&qfields::enemy, Ent (lobPlayer));
 			bi::vectoyaw (E (lobPlayer)->origin - E (G->self)->origin);
 			QSETF (G->self, fld::angles_y, 223830, F (OFS_RETURN));
-			bi::dprint (bi::sprintf (qstr::test_s_at_v_throws_at,
+			bi::dprint (bi::sprintf (QS ("test: %s at %v throws at you at %v\n"),
 			                         E (G->self)->classname.bits (),
 			                         E (G->self)->origin,
 			                         E (lobPlayer)->origin));
 			bi::makevectors (E (G->self)->angles);
-			if (QCPP_SEQ (E (G->self)->classname, qstr::monster_zombie))
+			if (QCPP_SEQ (E (G->self)->classname, QS ("monster_zombie")))
 			{
 				qc::ZombieFireGrenade (game::self (), glm::vec3 (-10.0f, -22.0f, 30.0f));
 			}
@@ -1050,7 +1010,7 @@ float VR_TestImpulse ()
 		knightAt = E (G->self)->origin + (G->v_forward * 64.0f);
 		knightPlayer = G->self.ofs ();
 		G->self = Ent (bi::spawn ().ofs ());
-		game::self ().set (&qfields::classname, qstr::monster_knight);
+		game::self ().set (&qfields::classname, QS ("monster_knight"));
 		bi::setorigin (G->self, knightAt);
 		QSETF (G->self, fld::angles_y, 223887, E (knightPlayer)->v_viewangle.y + 180.0f);
 		// (the stock knight: these tests are its)
@@ -1111,19 +1071,19 @@ float VR_TestImpulse ()
 			game::self ().set (&qfields::classname, game::Str (G->ITEM_NAME_ARMORINV_));
 			qc::item_armorInv (game::self ());
 		}
-		bi::dprint (qstr::test);
+		bi::dprint (QS ("test: "));
 		bi::dprint (E (G->self)->classname);
-		bi::dprint (qstr::at);
+		bi::dprint (QS (" at "));
 		bi::dprint (bi::vtos (armorAt));
-		bi::dprint (qstr::head);
+		bi::dprint (QS (", head "));
 		bi::dprint (bi::vtos (qc::VRGetHeadPos (Ent (armorPlayer))));
-		bi::dprint (qstr::yaw);
+		bi::dprint (QS (" yaw "));
 		bi::dprint (bi::ftos (E (armorPlayer)->v_viewangle.y));
-		bi::dprint (qstr::hands);
+		bi::dprint (QS (", hands "));
 		bi::dprint (bi::vtos (E (armorPlayer)->offhandpos));
-		bi::dprint (qstr::space);
+		bi::dprint (QS (" "));
 		bi::dprint (bi::vtos (E (armorPlayer)->handpos));
-		bi::dprint (qstr::nl);
+		bi::dprint (QS ("\n"));
 		G->vr_test_armor_last = G->self;
 		G->self = Ent (armorPlayer);
 	}

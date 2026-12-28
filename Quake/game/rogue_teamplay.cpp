@@ -55,90 +55,6 @@ constexpr int TeamSetUpdate = 8177;
 constexpr int TeamCheckUpdate = 8178;
 constexpr int func_ctf_wall = 8179;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm and_ {62787}; // " and "
-constexpr game::StrImm bonus_frags_nl {62695}; // " bonus frags\n"
-constexpr game::StrImm color {62706}; // "color "
-constexpr game::StrImm comma_space {54021}; // ", "
-constexpr game::StrImm defends {62696}; // " defends "
-constexpr game::StrImm defends_the {62702}; // " defends the"
-constexpr game::StrImm disconnect_nl {62708}; // "disconnect\n"
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {62690}; // "........."
-constexpr game::StrImm dot_dot_dot_dot_dot_dot_2 {62691}; // "............"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm enemy_flag_carrier_killed {62694}; // "Enemy flag carrier killed: "
-constexpr game::StrImm enemy_flag_carrier_killed_no_bonus {62693}; // "Enemy flag carrier killed, no bonus\n"
-constexpr game::StrImm enemy_flag_has_been_returned_to {62715}; // "Enemy flag has been returned to base!\n"
-constexpr game::StrImm flag_fell_out_of_level_at {62777}; // "Flag fell out of level at "
-constexpr game::StrImm flag_has_been_returned_to_base {62712}; // "......... flag has been returned to base!\n"
-constexpr game::StrImm flag_has_been_returned_to_base_2 {62713}; // "............ flag has been returned to base!\n"
-constexpr game::StrImm flag_in_invalid_state_nl {62748}; // "Flag in invalid state\n"
-constexpr game::StrImm flag_nl {62703}; // " flag\n"
-constexpr game::StrImm flag_was_captured_nl {62729}; // "............ flag was captured!\n"
-constexpr game::StrImm flag_was_captured_nl_2 {62730}; // "......... flag was captured!\n"
-constexpr game::StrImm flagbase_fell_out_of_level_at {62778}; // "Flagbase fell out of level at "
-constexpr game::StrImm gets_an_assist_for_fragging_the {62735}; // " gets an assist for fragging the flag carrier!\n"
-constexpr game::StrImm gets_an_assist_for_returning_the {62733}; // " gets an assist for returning the ......... flag!\n"
-constexpr game::StrImm gets_an_assist_for_returning_the_2 {62734}; // " gets an assist for returning the ............ flag!\n"
-constexpr game::StrImm has_bad_color_sense_nl {62709}; // " has bad color sense\n"
-constexpr game::StrImm item_flag {62701}; // "item_flag"
-constexpr game::StrImm item_flag_team1 {62699}; // "item_flag_team1"
-constexpr game::StrImm item_flag_team2 {62700}; // "item_flag_team2"
-constexpr game::StrImm item_flagbase {62784}; // "item_flagbase"
-constexpr game::StrImm item_flagbase_team1 {62780}; // "item_flagbase_team1"
-constexpr game::StrImm item_flagbase_team2 {62782}; // "item_flagbase_team2"
-constexpr game::StrImm items_itembk2_wav {53877}; // "items/itembk2.wav"
-constexpr game::StrImm misc_flagcap_wav {62728}; // "misc/flagcap.wav"
-constexpr game::StrImm misc_flagret_wav {62781}; // "misc/flagret.wav"
-constexpr game::StrImm misc_flagtk_wav {62779}; // "misc/flagtk.wav"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm nl_nl {62724}; // "......... ......... ......... ............\n\n.............."
-constexpr game::StrImm nl_nl_2 {62738}; // "......... ......... ......... ............... .............."
-constexpr game::StrImm nl_nl_3 {62739}; // "......... ......... ......... ............... .............."
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm points_nl {62786}; // " points!\n"
-constexpr game::StrImm progs_ctfbase_mdl {53459}; // "progs/ctfbase.mdl"
-constexpr game::StrImm progs_ctfmodel_mdl {53460}; // "progs/ctfmodel.mdl"
-constexpr game::StrImm progs_flag_mdl {62783}; // "progs/flag.mdl"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm s_flag_carrier_against_an_agressive {62697}; // "'s flag carrier against an agressive enemy\n"
-constexpr game::StrImm s_flag_carrier_nl {62698}; // "'s flag carrier\n"
-constexpr game::StrImm some_flag_has_been_returned_to {62714}; // "Some flag has been returned to base!\n"
-constexpr game::StrImm sound_misc_flagcap_wav {53461}; // "sound/misc/flagcap.wav"
-constexpr game::StrImm sound_misc_flagret_wav {53462}; // "sound/misc/flagret.wav"
-constexpr game::StrImm sound_misc_flagtk_wav {53463}; // "sound/misc/flagtk.wav"
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm team_has_the_flag_nl {62743}; // "............ team has the ......... flag!\n"
-constexpr game::StrImm team_has_the_flag_nl_2 {62744}; // "......... team has the ............ flag!\n"
-constexpr game::StrImm team_has_the_flag_nl_3 {62745}; // "............ team has the ............ flag!\n"
-constexpr game::StrImm team_is_leading_by {62785}; // " team is leading by "
-constexpr game::StrImm team_nl {62705}; // " team.\n"
-constexpr game::StrImm teams_are_tied_with {62788}; // " teams are tied with "
-constexpr game::StrImm the_enemy_flag_was_captured_nl {62747}; // "The enemy flag was captured!\n"
-constexpr game::StrImm the_flag_has_been_returned_nl {62711}; // "The flag has been returned!\n"
-constexpr game::StrImm the_flag_has_been_taken_nl {62725}; // "The flag has been taken!\n"
-constexpr game::StrImm the_flag_nl {62717}; // " ............ the flag!\n"
-constexpr game::StrImm the_flag_nl_2 {62718}; // " ............ the ......... flag!\n"
-constexpr game::StrImm the_flag_nl_3 {62719}; // " ............ the ............ flag!\n"
-constexpr game::StrImm the_flag_nl_4 {62723}; // " ......... the flag!\n"
-constexpr game::StrImm the_flag_nl_5 {62726}; // " ........................ the ............ flag!\n"
-constexpr game::StrImm the_flag_nl_6 {62727}; // " ........................ the ......... flag!\n"
-constexpr game::StrImm the_flag_nl_7 {62736}; // " ......... the ......... flag!\n"
-constexpr game::StrImm the_flag_nl_8 {62737}; // " ......... the ............ flag!\n"
-constexpr game::StrImm the_flag_nl_9 {62746}; // " ........................ the flag!\n"
-constexpr game::StrImm unknown {62692}; // "UNKNOWN"
-constexpr game::StrImm you_cannot_change_teams_nl {62710}; // "You cannot change teams.\n"
-constexpr game::StrImm you_have_been_assigned_to {62704}; // "You have been assigned to "
-constexpr game::StrImm you_were_told_you_can_t {62707}; // "You were told you can't change teams.\nGo play color game..."
-constexpr game::StrImm your_flag_has_been_returned_to {62716}; // "Your flag has been returned to base!\n"
-constexpr game::StrImm your_flag_has_been_taken_nl {62740}; // "Your flag has been taken!\n"
-constexpr game::StrImm your_flag_was_captured_nl {62731}; // "Your flag was captured!\n"
-constexpr game::StrImm your_team_captured_the_flag_nl {62732}; // "Your team captured the flag!\n"
-constexpr game::StrImm your_team_has_the_flag_nl {62741}; // "Your team has the ......... flag!\n"
-constexpr game::StrImm your_team_has_the_flag_nl_2 {62742}; // "Your team has the ............ flag!\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -155,19 +71,19 @@ Str GetCTFTeam (float Team)
 	// if(Team == TEAM1) return ".........";
 	if (Team == qk::TEAM1)
 	{
-		return qstr::dot_dot_dot_dot_dot_dot;
+		return QS ("\357\277\275\357\277\275\357\277\275");
 	}
 	// else if(Team == TEAM2) return "............";
 	if (Team == qk::TEAM2)
 	{
-		return qstr::dot_dot_dot_dot_dot_dot_2;
+		return QS ("\357\277\275\357\277\275\357\277\275\357\277\275");
 	}
 	// else if(Team == TEAM3) return "............";
 	if (Team == qk::TEAM3)
 	{
-		return qstr::dot_dot_dot_dot_dot_dot_2;
+		return QS ("\357\277\275\357\277\275\357\277\275\357\277\275");
 	}
-	return qstr::unknown;
+	return QS ("UNKNOWN");
 }
 
 // rogue_teamplay.qc:126
@@ -222,7 +138,7 @@ void TeamResetCarrier (Ent who)
 	}
 	if (t0 && t1)
 	{
-		int head = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int head = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 		while (frame.turn () && (head != G->world.ofs ()))
 		{
 			t0 = G->teamplay == qk::TEAM_CTF_ONEFLAG;
@@ -239,7 +155,7 @@ void TeamResetCarrier (Ent who)
 			{
 				Ent (head).set (&qfields::ctf_lasthurtcarrier, -10.0f);
 			}
-			head = bi::find (Ent (head), fld::classname, qstr::player).ofs ();
+			head = bi::find (Ent (head), fld::classname, QS ("player")).ofs ();
 		}
 	}
 }
@@ -257,16 +173,16 @@ void TeamAssists (Ent targ, Ent attacker)
 		attacker.set (&qfields::ctf_lastfraggedcarrier, G->time);
 		if ((E (targ)->ctf_flagsince + qk::CTF_CARRIER_FLAG_SINCE_TIMEOUT) > G->time)
 		{
-			qc::sprint (attacker, qstr::enemy_flag_carrier_killed_no_bonus);
+			qc::sprint (attacker, QS ("Enemy flag carrier killed, no bonus\n"));
 		}
 		else
 		{
 			t1 = QF (QCPP_ADDRESS (attacker, fld::frags, 391076));
 			QCPP_STOREP (QI (t1), QI (E (attacker)->frags + qk::CTF_FRAG_CARRIER_BONUS));
-			qc::sprint (attacker, qstr::enemy_flag_carrier_killed);
+			qc::sprint (attacker, QS ("Enemy flag carrier killed: "));
 			s = bi::ftos (qk::CTF_FRAG_CARRIER_BONUS).id ();
 			qc::sprint (attacker, Str (s));
-			qc::sprint (attacker, qstr::bonus_frags_nl);
+			qc::sprint (attacker, QS (" bonus frags\n"));
 		}
 	}
 	float flag_radius = 0.0f;
@@ -284,15 +200,15 @@ void TeamAssists (Ent targ, Ent attacker)
 		QCPP_STOREP (QI (t1), QI (E (attacker)->frags + qk::CTF_CARRIER_DANGER_PROTECT_BONUS));
 		flag_carrier_radius = 1.0f;
 		bi::bprint (E (attacker)->netname);
-		bi::bprint (qstr::defends);
+		bi::bprint (QS (" defends "));
 		bi::bprint (Str (s));
-		bi::bprint (qstr::s_flag_carrier_against_an_agressive);
+		bi::bprint (QS ("'s flag carrier against an agressive enemy\n"));
 	}
 	RadiusList inRange (E (attacker)->origin, qk::CTF_ATTACKER_PROTECT_RADIUS);
 	int head = inRange.next ();
 	while (frame.turn () && head)
 	{
-		if (QCPP_SEQ (E (head)->classname, qstr::player))
+		if (QCPP_SEQ (E (head)->classname, QS ("player")))
 		{
 			// (head.ctf_flags & (CTF_FLAG_TEAM1 | CTF_FLAG_TEAM2)) &&
 			// self defense
@@ -305,26 +221,26 @@ void TeamAssists (Ent targ, Ent attacker)
 				QCPP_STOREP (QI (t1), QI (E (attacker)->frags + qk::CTF_CARRIER_PROTECT_BONUS));
 				flag_carrier_radius = 1.0f;
 				bi::bprint (E (attacker)->netname);
-				bi::bprint (qstr::defends);
+				bi::bprint (QS (" defends "));
 				bi::bprint (Str (s));
-				bi::bprint (qstr::s_flag_carrier_nl);
+				bi::bprint (QS ("'s flag carrier\n"));
 			}
 		}
 		t0 = E (attacker)->steam == qk::TEAM1;
 		if (QI (t0))
 		{
-			t1 = QCPP_SEQ (E (head)->classname, qstr::item_flag_team1);
+			t1 = QCPP_SEQ (E (head)->classname, QS ("item_flag_team1"));
 		}
 		t0 = t0 && t1;
 		if (!QI (t0))
 		{
-			t1 = (E (attacker)->steam == qk::TEAM2) && QCPP_SEQ (E (head)->classname, qstr::item_flag_team2);
+			t1 = (E (attacker)->steam == qk::TEAM2) && QCPP_SEQ (E (head)->classname, QS ("item_flag_team2"));
 		}
 		t0 = t0 || t1;
 		if (!QI (t0))
 		{
 			// one flag mode
-			t1 = QCPP_SEQ (E (head)->classname, qstr::item_flag);
+			t1 = QCPP_SEQ (E (head)->classname, QS ("item_flag"));
 		}
 		if (t0 || t1)
 		{
@@ -332,13 +248,13 @@ void TeamAssists (Ent targ, Ent attacker)
 			QCPP_STOREP (QI (t1), QI (E (attacker)->frags + qk::CTF_FLAG_DEFENSE_BONUS));
 			flag_radius = 1.0f;
 			bi::bprint (E (attacker)->netname);
-			bi::bprint (qstr::defends_the);
+			bi::bprint (QS (" defends the"));
 			if (G->teamplay != qk::TEAM_CTF_ONEFLAG)
 			{
-				bi::bprint (qstr::space);
+				bi::bprint (QS (" "));
 				bi::bprint (Str (s));
 			}
-			bi::bprint (qstr::flag_nl);
+			bi::bprint (QS (" flag\n"));
 		}
 		head = inRange.next ();
 	}
@@ -346,7 +262,7 @@ void TeamAssists (Ent targ, Ent attacker)
 	head = inRange2.next ();
 	while (frame.turn () && head)
 	{
-		if (QCPP_SEQ (E (head)->classname, qstr::player))
+		if (QCPP_SEQ (E (head)->classname, QS ("player")))
 		{
 			// (head.ctf_flags & (CTF_FLAG_TEAM1 | CTF_FLAG_TEAM2)) &&
 			// prevents redundant points awarded
@@ -356,29 +272,29 @@ void TeamAssists (Ent targ, Ent attacker)
 				QSETF (attacker, fld::frags, 391210, E (attacker)->frags + qk::CTF_CARRIER_PROTECT_BONUS);
 				flag_carrier_radius = 1.0f;
 				bi::bprint (E (attacker)->netname);
-				bi::bprint (qstr::defends);
+				bi::bprint (QS (" defends "));
 				bi::bprint (Str (s));
-				bi::bprint (qstr::s_flag_carrier_nl);
+				bi::bprint (QS ("'s flag carrier\n"));
 			}
 			// if(((attacker.steam == TEAM1 && head.classname == "item_flag_team1") ||
 		}
 		// one flag mode
 		// prevents redundant points awarded
-		if ((((E (attacker)->steam == qk::TEAM1) && QCPP_SEQ (E (head)->classname, qstr::item_flag_team1)) ||
-		     ((E (attacker)->steam == qk::TEAM2) && QCPP_SEQ (E (head)->classname, qstr::item_flag_team2)) ||
-		     QCPP_SEQ (E (head)->classname, qstr::item_flag)) &&
+		if ((((E (attacker)->steam == qk::TEAM1) && QCPP_SEQ (E (head)->classname, QS ("item_flag_team1"))) ||
+		     ((E (attacker)->steam == qk::TEAM2) && QCPP_SEQ (E (head)->classname, QS ("item_flag_team2"))) ||
+		     QCPP_SEQ (E (head)->classname, QS ("item_flag"))) &&
 		    !flag_radius)
 		{
 			QSETF (attacker, fld::frags, 391244, E (attacker)->frags + qk::CTF_FLAG_DEFENSE_BONUS);
 			flag_radius = 1.0f;
 			bi::bprint (E (attacker)->netname);
-			bi::bprint (qstr::defends_the);
+			bi::bprint (QS (" defends the"));
 			if (G->teamplay != qk::TEAM_CTF_ONEFLAG)
 			{
-				bi::bprint (qstr::space);
+				bi::bprint (QS (" "));
 				bi::bprint (Str (s));
 			}
-			bi::bprint (qstr::flag_nl);
+			bi::bprint (QS (" flag\n"));
 		}
 		head = inRange2.next ();
 	}
@@ -445,7 +361,7 @@ void TeamCheckTeam (Ent self)
 	float team1count = 0.0f;
 	float team2count = 0.0f;
 	float team3count = 0.0f;
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
 		if (p != self.ofs ())
@@ -463,7 +379,7 @@ void TeamCheckTeam (Ent self)
 				team3count = team3count + 1.0f;
 			}
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 	float newcolor = qk::TEAM1;
 	float t = team1count;
@@ -481,9 +397,9 @@ void TeamCheckTeam (Ent self)
 	}
 	self.set (&qfields::ctf_flags, (float)((int)self->ctf_flags | (int)qk::CTF_FLAG_STUFF_COLOR));
 	int n = qc::GetCTFTeam (newcolor).id ();
-	qc::sprint (self, qstr::you_have_been_assigned_to);
+	qc::sprint (self, QS ("You have been assigned to "));
 	qc::sprint (self, Str (n));
-	qc::sprint (self, qstr::team_nl);
+	qc::sprint (self, QS (" team.\n"));
 	// Remember what team we're on
 	self.set (&qfields::steam, newcolor);
 	self.set (&qfields::team, newcolor);
@@ -505,11 +421,11 @@ void TeamCheckLock ()
 	if ((float)((int)E (G->self)->ctf_flags & (int)qk::CTF_FLAG_STUFF_COLOR) != 0.0f)
 	{
 		game::self ().set (&qfields::ctf_flags, E (G->self)->ctf_flags - qk::CTF_FLAG_STUFF_COLOR);
-		qc::stuffcmd (G->self, qstr::color);
+		qc::stuffcmd (G->self, QS ("color "));
 		n = E (G->self)->steam - 1.0f;
 		s = bi::ftos (n).id ();
 		qc::stuffcmd (G->self, Str (s));
-		qc::stuffcmd (G->self, qstr::nl);
+		qc::stuffcmd (G->self, QS ("\n"));
 		qc::TeamSetSkin (game::self ());
 		return;
 	}
@@ -534,9 +450,10 @@ void TeamCheckLock ()
 					goto s391494;
 				if (E (G->self)->suicide_count > 3.0f)
 				{
-					qc::sprint (G->self, qstr::you_were_told_you_can_t);
-					qc::stuffcmd (G->self, qstr::disconnect_nl);
-					game::bprint (E (G->self)->netname, qstr::has_bad_color_sense_nl);
+					qc::sprint (G->self,
+					            QS ("You were told you can't change teams.\nGo play color games somewhere else.\n"));
+					qc::stuffcmd (G->self, QS ("disconnect\n"));
+					game::bprint (E (G->self)->netname, QS (" has bad color sense\n"));
 				}
 				if (E (G->self)->ctf_killed != 1.0f)
 				{
@@ -545,12 +462,12 @@ void TeamCheckLock ()
 				// Kill the player
 				qc::T_Damage (G->self, G->self, G->self, 1000.0f);
 				game::self ().set (&qfields::suicide_count, E (G->self)->suicide_count + 1.0f);
-				qc::sprint (G->self, qstr::you_cannot_change_teams_nl);
-				qc::stuffcmd (G->self, qstr::color);
+				qc::sprint (G->self, QS ("You cannot change teams.\n"));
+				qc::stuffcmd (G->self, QS ("color "));
 				n = E (G->self)->steam - 1.0f;
 				s = bi::ftos (n).id ();
 				qc::stuffcmd (G->self, Str (s));
-				qc::stuffcmd (G->self, qstr::nl);
+				qc::stuffcmd (G->self, QS ("\n"));
 				game::self ().set (&qfields::team, E (G->self)->steam);
 				return;
 			}
@@ -586,7 +503,7 @@ void RegenFlag (Ent flg)
 	flg.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	flg.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// play respawn sound
-	qc::sound (flg, qk::CHAN_VOICE, qstr::items_itembk2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (flg, qk::CHAN_VOICE, QS ("items/itembk2.wav"), 1.0f, qk::ATTN_NORM);
 	bi::setorigin (flg, E (flg)->oldorigin);
 	flg.set (&qfields::angles, E (flg)->mangle);
 	// it's at home base
@@ -599,40 +516,41 @@ void TeamReturnFlag (Ent flg)
 {
 	QCPP_FN (TeamReturnFlag);
 	qc::RegenFlag (flg);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && (p != G->world.ofs ()))
 	{
 		// one flag mode?
 		if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 		{
-			qc::centerprint (Ent (p), qstr::the_flag_has_been_returned_nl);
+			qc::centerprint (Ent (p), QS ("The flag has been returned!\n"));
 		}
 		else if (G->teamplay == qk::TEAM_CTF_ALT)
 		{
 			if (E (flg)->team == qk::TEAM1)
 			{
 				// centerprint(p, "......... flag has been returned to base!\n");
-				qc::centerprint (Ent (p), qstr::flag_has_been_returned_to_base);
+				qc::centerprint (Ent (p), QS ("\357\277\275\357\277\275\357\277\275 flag has been returned to base!\n"));
 			}
 			else if (E (flg)->team == qk::TEAM2)
 			{
 				// centerprint(p, "............ flag has been returned to base!\n");
-				qc::centerprint (Ent (p), qstr::flag_has_been_returned_to_base_2);
+				qc::centerprint (Ent (p),
+				                 QS ("\357\277\275\357\277\275\357\277\275\357\277\275 flag has been returned to base!\n"));
 			}
 			else
 			{
-				qc::centerprint (Ent (p), qstr::some_flag_has_been_returned_to);
+				qc::centerprint (Ent (p), QS ("Some flag has been returned to base!\n"));
 			}
 		}
 		else if (E (p)->steam != E (flg)->team)
 		{
-			qc::centerprint (Ent (p), qstr::enemy_flag_has_been_returned_to);
+			qc::centerprint (Ent (p), QS ("Enemy flag has been returned to base!\n"));
 		}
 		else if (E (p)->steam == E (flg)->team)
 		{
-			qc::centerprint (Ent (p), qstr::your_flag_has_been_returned_to);
+			qc::centerprint (Ent (p), QS ("Your flag has been returned to base!\n"));
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 }
 
@@ -643,19 +561,19 @@ void TeamRegenFlags ()
 	int f;
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
-		f = bi::find (G->world, fld::classname, qstr::item_flag).ofs ();
+		f = bi::find (G->world, fld::classname, QS ("item_flag")).ofs ();
 		if (f != G->world.ofs ())
 		{
 			qc::RegenFlag (Ent (f));
 		}
 		return;
 	}
-	f = bi::find (G->world, fld::classname, qstr::item_flag_team1).ofs ();
+	f = bi::find (G->world, fld::classname, QS ("item_flag_team1")).ofs ();
 	if (f != G->world.ofs ())
 	{
 		qc::RegenFlag (Ent (f));
 	}
-	f = bi::find (G->world, fld::classname, qstr::item_flag_team2).ofs ();
+	f = bi::find (G->world, fld::classname, QS ("item_flag_team2")).ofs ();
 	if (f != G->world.ofs ())
 	{
 		qc::RegenFlag (Ent (f));
@@ -671,17 +589,19 @@ void TeamDropFlag (Ent flg)
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// bprint(" ............ the flag!\n");
-		bi::bprint (qstr::the_flag_nl);
+		bi::bprint (QS (" \357\277\275\357\277\275\357\277\275\357\277\275 the flag!\n"));
 	}
 	else if (E (flg)->team == qk::TEAM1)
 	{
 		// bprint(" ............ the ......... flag!\n"); // red
-		bi::bprint (qstr::the_flag_nl_2);
+		bi::bprint (
+		    QS (" \357\277\275\357\277\275\357\277\275\357\277\275 the \357\277\275\357\277\275\357\277\275 flag!\n"));
 		// bprint(" ............ the ............ flag!\n"); // blue
 	}
 	else
 	{
-		bi::bprint (qstr::the_flag_nl_3);
+		bi::bprint (QS (
+		    " \357\277\275\357\277\275\357\277\275\357\277\275 the \357\277\275\357\277\275\357\277\275\357\277\275 flag!\n"));
 	}
 	bi::setorigin (flg, E (p)->origin - glm::vec3 (0.0f, 0.0f, 24.0f));
 	flg.set (&qfields::cnt, qk::FLAG_DROPPED);
@@ -702,15 +622,15 @@ void TeamDropFlagOfPlayer (Ent player)
 	int kn;
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG && (float)((int)E (player)->ctf_flags & (int)qk::CTF_FLAG_FLAG))
 	{
-		kn = qstr::item_flag.id ();
+		kn = QS ("item_flag").id ();
 	}
 	else if ((float)((int)E (player)->ctf_flags & (int)qk::CTF_FLAG_TEAM1) != 0.0f)
 	{
-		kn = qstr::item_flag_team1.id ();
+		kn = QS ("item_flag_team1").id ();
 	}
 	else if ((float)((int)E (player)->ctf_flags & (int)qk::CTF_FLAG_TEAM2) != 0.0f)
 	{
-		kn = qstr::item_flag_team2.id ();
+		kn = QS ("item_flag_team2").id ();
 		// doesn't have a flg
 	}
 	else
@@ -731,7 +651,7 @@ void TeamFlagTouch ()
 {
 	QCPP_FN (TeamFlagTouch);
 	int p;
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -752,9 +672,10 @@ void TeamFlagTouch ()
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// bprint(" ......... the flag!\n");
-		game::bprint (E (G->other)->netname, qstr::the_flag_nl_4);
+		game::bprint (E (G->other)->netname, QS (" \357\277\275\357\277\275\357\277\275 the flag!\n"));
 		// centerprint(other, "......... ......... ......... ............\n\n............ ...... ...... ............... ............\n");
-		qc::centerprint (G->other, qstr::nl_nl);
+		qc::centerprint (G->other,
+		                 QS ("\357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275\357\277\275\n\n\357\277\275\357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275 \357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275\357\277\275\n"));
 		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 		G->other.set (&qfields::ctf_flags, (float)((int)E (G->other)->ctf_flags | (int)qk::CTF_FLAG_FLAG));
 		G->other.set (&qfields::items, (float)((int)E (G->other)->items | (int)E (G->self)->items));
@@ -763,14 +684,14 @@ void TeamFlagTouch ()
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		game::self ().set (&qfields::owner, G->other);
-		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 		while (frame.turn () && (p != G->world.ofs ()))
 		{
 			if (p != G->other.ofs ())
 			{
-				qc::centerprint (Ent (p), qstr::the_flag_has_been_taken_nl);
+				qc::centerprint (Ent (p), QS ("The flag has been taken!\n"));
 			}
-			p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+			p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 		}
 		return;
 	}
@@ -790,18 +711,20 @@ void TeamFlagTouch ()
 				if (E (G->other)->team == qk::TEAM1)
 				{
 					// bprint(" ........................ the ............ flag!\n"); // blue
-					bi::bprint (qstr::the_flag_nl_5);
+					bi::bprint (QS (
+					    " \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 the \357\277\275\357\277\275\357\277\275\357\277\275 flag!\n"));
 					// bprint(" ........................ the ......... flag!\n"); // red
 				}
 				else
 				{
-					bi::bprint (qstr::the_flag_nl_6);
+					bi::bprint (QS (
+					    " \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 the \357\277\275\357\277\275\357\277\275 flag!\n"));
 					// other.items = other.items - (other.items & (IT_KEY1 | IT_KEY2));
 				}
 				G->other.set (&qfields::items, E (G->other)->items - (float)((int)E (G->other)->items & (int)393216.0f));
-				qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_flagcap_wav, 1.0f, qk::ATTN_NONE);
+				qc::sound (G->other, qk::CHAN_VOICE, QS ("misc/flagcap.wav"), 1.0f, qk::ATTN_NONE);
 				G->other.set (&qfields::frags, E (G->other)->frags + qk::CTF_CAPTURE_BONUS);
-				p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+				p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 				while (frame.turn () && (p != G->world.ofs ()))
 				{
 					G->self = Ent (p);
@@ -816,48 +739,51 @@ void TeamFlagTouch ()
 							if (E (G->other)->team == qk::TEAM1)
 							{
 								// centerprint(self, "............ flag was captured!\n");
-								qc::centerprint (G->self, qstr::flag_was_captured_nl);
+								qc::centerprint (G->self,
+								                 QS ("\357\277\275\357\277\275\357\277\275\357\277\275 flag was captured!\n"));
 								// centerprint(self, "......... flag was captured!\n");
 							}
 							else
 							{
-								qc::centerprint (G->self, qstr::flag_was_captured_nl_2);
+								qc::centerprint (G->self, QS ("\357\277\275\357\277\275\357\277\275 flag was captured!\n"));
 							}
 						}
 						else
 						{
-							qc::centerprint (G->self, qstr::your_flag_was_captured_nl);
+							qc::centerprint (G->self, QS ("Your flag was captured!\n"));
 						}
 						game::self ().set (&qfields::ctf_lasthurtcarrier, -5.0f);
 					}
 					else if (E (G->self)->team == E (G->other)->team)
 					{
-						qc::centerprint (G->self, qstr::your_team_captured_the_flag_nl);
+						qc::centerprint (G->self, QS ("Your team captured the flag!\n"));
 						if ((E (G->self)->ctf_lastreturnedflag + qk::CTF_RETURN_FLAG_ASSIST_TIMEOUT) > G->time)
 						{
 							bi::bprint (E (G->self)->netname);
 							if (E (G->self)->team == qk::TEAM1)
 							{
 								// bprint(" gets an assist for returning the ......... flag!\n");
-								bi::bprint (qstr::gets_an_assist_for_returning_the);
+								bi::bprint (QS (
+								    " gets an assist for returning the \357\277\275\357\277\275\357\277\275 flag!\n"));
 								// bprint(" gets an assist for returning the ............ flag!\n");
 							}
 							else
 							{
-								bi::bprint (qstr::gets_an_assist_for_returning_the_2);
+								bi::bprint (QS (
+								    " gets an assist for returning the \357\277\275\357\277\275\357\277\275\357\277\275 flag!\n"));
 							}
 							game::self ().set (&qfields::frags, E (G->self)->frags + qk::CTF_RETURN_FLAG_ASSIST_BONUS);
 						}
 						if ((E (G->self)->ctf_lastfraggedcarrier + qk::CTF_FRAG_CARRIER_ASSIST_TIMEOUT) > G->time)
 						{
-							game::bprint (E (G->self)->netname, qstr::gets_an_assist_for_fragging_the);
+							game::bprint (E (G->self)->netname, QS (" gets an assist for fragging the flag carrier!\n"));
 							game::self ().set (&qfields::frags, E (G->self)->frags + qk::CTF_FRAG_CARRIER_ASSIST_BONUS);
 						}
 					}
 					// (CTF_FLAG_TEAM1 | CTF_FLAG_TEAM2));
 					game::self ().set (&qfields::ctf_flags,
 					                   E (G->self)->ctf_flags - (float)((int)E (G->self)->ctf_flags & (int)3.0f));
-					p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+					p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 				}
 				qc::TeamRegenFlags ();
 				return;
@@ -869,12 +795,14 @@ void TeamFlagTouch ()
 		if (E (G->other)->team == qk::TEAM1)
 		{
 			// bprint(" ........................ the ......... flag!\n"); // red
-			bi::bprint (qstr::the_flag_nl_6);
+			bi::bprint (QS (
+			    " \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 the \357\277\275\357\277\275\357\277\275 flag!\n"));
 			// bprint(" ........................ the ............ flag!\n"); // blue
 		}
 		else
 		{
-			bi::bprint (qstr::the_flag_nl_5);
+			bi::bprint (QS (
+			    " \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 the \357\277\275\357\277\275\357\277\275\357\277\275 flag!\n"));
 		}
 		G->other.set (&qfields::frags, E (G->other)->frags + qk::CTF_RECOVERY_BONUS);
 		G->other.set (&qfields::ctf_lastreturnedflag, G->time);
@@ -891,24 +819,27 @@ void TeamFlagTouch ()
 	if (E (G->self)->team == qk::TEAM1)
 	{
 		// bprint(" ......... the ......... flag!\n"); // red
-		bi::bprint (qstr::the_flag_nl_7);
+		bi::bprint (QS (" \357\277\275\357\277\275\357\277\275 the \357\277\275\357\277\275\357\277\275 flag!\n"));
 		// bprint(" ......... the ............ flag!\n"); // blue
 	}
 	else
 	{
-		bi::bprint (qstr::the_flag_nl_8);
+		bi::bprint (
+		    QS (" \357\277\275\357\277\275\357\277\275 the \357\277\275\357\277\275\357\277\275\357\277\275 flag!\n"));
 		// other.frags = other.frags + CTF_FLAG_BONUS;
 	}
 	G->other.set (&qfields::frags, E (G->other)->frags);
 	if (E (G->other)->team == qk::TEAM3)
 	{
 		// centerprint(other, "......... ......... ......... ............... ............\n\n.................. ...... ...... ......... ............... ............\n");
-		qc::centerprint (G->other, qstr::nl_nl_2);
+		qc::centerprint (G->other,
+		                 QS ("\357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275\357\277\275\n\n\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275 \357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275\357\277\275\n"));
 		// centerprint(other, "......... ......... ......... ............... ............\n\n.................. ...... ............\n");
 	}
 	else
 	{
-		qc::centerprint (G->other, qstr::nl_nl_3);
+		qc::centerprint (G->other,
+		                 QS ("\357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275\357\277\275\n\n\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 \357\277\275\357\277\275 \357\277\275\357\277\275\357\277\275\357\277\275\n"));
 	}
 	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	if (E (G->self)->team == qk::TEAM1)
@@ -925,26 +856,27 @@ void TeamFlagTouch ()
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	game::self ().set (&qfields::owner, G->other);
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && (p != G->world.ofs ()))
 	{
 		if (p != G->other.ofs ())
 		{
 			if (E (p)->steam == E (G->self)->team)
 			{
-				qc::centerprint (Ent (p), qstr::your_flag_has_been_taken_nl);
+				qc::centerprint (Ent (p), QS ("Your flag has been taken!\n"));
 			}
 			else if (E (p)->steam == E (G->other)->team)
 			{
 				if (E (G->self)->team == qk::TEAM1)
 				{
 					// centerprint(p, "Your team has the ......... flag!\n");    // Red Flag
-					qc::centerprint (Ent (p), qstr::your_team_has_the_flag_nl);
+					qc::centerprint (Ent (p), QS ("Your team has the \357\277\275\357\277\275\357\277\275 flag!\n"));
 					// centerprint(p, "Your team has the ............ flag!\n");    // Blue Flag
 				}
 				else
 				{
-					qc::centerprint (Ent (p), qstr::your_team_has_the_flag_nl_2);
+					qc::centerprint (Ent (p),
+					                 QS ("Your team has the \357\277\275\357\277\275\357\277\275\357\277\275 flag!\n"));
 				}
 			}
 			else if (E (G->self)->team == qk::TEAM1)
@@ -952,28 +884,32 @@ void TeamFlagTouch ()
 				if (E (G->other)->steam == qk::TEAM2)
 				{
 					// centerprint(p, "............ team has the ......... flag!\n"); // Blue has red
-					qc::centerprint (Ent (p), qstr::team_has_the_flag_nl);
+					qc::centerprint (Ent (p),
+					                 QS ("\357\277\275\357\277\275\357\277\275\357\277\275 team has the \357\277\275\357\277\275\357\277\275 flag!\n"));
 					// must be team3
 					// centerprint(p, "............ team has the ......... flag!\n"); // grey has red
 				}
 				else
 				{
-					qc::centerprint (Ent (p), qstr::team_has_the_flag_nl);
+					qc::centerprint (Ent (p),
+					                 QS ("\357\277\275\357\277\275\357\277\275\357\277\275 team has the \357\277\275\357\277\275\357\277\275 flag!\n"));
 				}
 			}
 			else if (E (G->other)->steam == qk::TEAM1)
 			{
 				// centerprint(p, "......... team has the ............ flag!\n"); // red has blue
-				qc::centerprint (Ent (p), qstr::team_has_the_flag_nl_2);
+				qc::centerprint (Ent (p),
+				                 QS ("\357\277\275\357\277\275\357\277\275 team has the \357\277\275\357\277\275\357\277\275\357\277\275 flag!\n"));
 				// must be team3
 				// centerprint(p, "............ team has the ............ flag!\n");// grey has blue
 			}
 			else
 			{
-				qc::centerprint (Ent (p), qstr::team_has_the_flag_nl_3);
+				qc::centerprint (Ent (p),
+				                 QS ("\357\277\275\357\277\275\357\277\275\357\277\275 team has the \357\277\275\357\277\275\357\277\275\357\277\275 flag!\n"));
 			}
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 }
 
@@ -982,7 +918,7 @@ void TeamFlagBaseTouch ()
 {
 	QCPP_FN (TeamFlagBaseTouch);
 	int p, f;
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -1003,12 +939,13 @@ void TeamFlagBaseTouch ()
 		{
 			bi::bprint (E (G->other)->netname);
 			// bprint(" ........................ the flag!\n"); // blue
-			bi::bprint (qstr::the_flag_nl_9);
+			bi::bprint (QS (
+			    " \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 the flag!\n"));
 			// other.items = other.items - (other.items & (IT_KEY1 | IT_KEY2));
 			G->other.set (&qfields::items, E (G->other)->items - (float)((int)E (G->other)->items & (int)393216.0f));
-			qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_flagcap_wav, 1.0f, qk::ATTN_NONE);
+			qc::sound (G->other, qk::CHAN_VOICE, QS ("misc/flagcap.wav"), 1.0f, qk::ATTN_NONE);
 			G->other.set (&qfields::frags, E (G->other)->frags + qk::CTF_CAPTURE_BONUS);
-			p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+			p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 			while (frame.turn () && (p != G->world.ofs ()))
 			{
 				G->self = Ent (p);
@@ -1025,13 +962,13 @@ void TeamFlagBaseTouch ()
 					if ((E (G->self)->ctf_lastfraggedcarrier + qk::CTF_FRAG_CARRIER_ASSIST_TIMEOUT) > G->time)
 					{
 						bi::bprint (E (G->self)->netname);
-						bi::bprint (qstr::gets_an_assist_for_fragging_the);
+						bi::bprint (QS (" gets an assist for fragging the flag carrier!\n"));
 						game::self ().set (&qfields::frags, E (G->self)->frags + qk::CTF_FRAG_CARRIER_ASSIST_BONUS);
 					}
 				}
 				game::self ().set (&qfields::ctf_flags,
 				                   E (G->self)->ctf_flags - (float)((int)E (G->self)->ctf_flags & (int)qk::CTF_FLAG_FLAG));
-				p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+				p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 			}
 			qc::TeamRegenFlags ();
 			return;
@@ -1050,18 +987,20 @@ void TeamFlagBaseTouch ()
 		if (E (G->self)->team == qk::TEAM1)
 		{
 			// bprint(" ........................ the ............ flag!\n"); // blue
-			bi::bprint (qstr::the_flag_nl_5);
+			bi::bprint (QS (
+			    " \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 the \357\277\275\357\277\275\357\277\275\357\277\275 flag!\n"));
 			// bprint(" ........................ the ......... flag!\n"); // red
 		}
 		else
 		{
-			bi::bprint (qstr::the_flag_nl_6);
+			bi::bprint (QS (
+			    " \357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275\357\277\275 the \357\277\275\357\277\275\357\277\275 flag!\n"));
 			// other.items = other.items - (other.items & (IT_KEY1 | IT_KEY2));
 		}
 		G->other.set (&qfields::items, E (G->other)->items - (float)((int)E (G->other)->items & (int)393216.0f));
-		qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_flagcap_wav, 1.0f, qk::ATTN_NONE);
+		qc::sound (G->other, qk::CHAN_VOICE, QS ("misc/flagcap.wav"), 1.0f, qk::ATTN_NONE);
 		G->other.set (&qfields::frags, E (G->other)->frags + qk::CTF_ALT_CAPTURE_BONUS);
-		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 		while (frame.turn () && (p != G->world.ofs ()))
 		{
 			G->self = Ent (p);
@@ -1073,26 +1012,26 @@ void TeamFlagBaseTouch ()
 			{
 				if ((float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_TEAM1) && (E (G->self)->team == qk::TEAM1))
 				{
-					qc::centerprint (G->self, qstr::your_flag_was_captured_nl);
+					qc::centerprint (G->self, QS ("Your flag was captured!\n"));
 				}
 				else
 				{
 					if ((float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_TEAM2) && (E (G->self)->team == qk::TEAM2))
 					{
-						qc::centerprint (G->self, qstr::the_enemy_flag_was_captured_nl);
+						qc::centerprint (G->self, QS ("The enemy flag was captured!\n"));
 					}
 				}
 				game::self ().set (&qfields::ctf_lasthurtcarrier, -5.0f);
 			}
 			else if (E (G->self)->team == E (G->other)->team)
 			{
-				qc::centerprint (G->self, qstr::your_team_captured_the_flag_nl);
+				qc::centerprint (G->self, QS ("Your team captured the flag!\n"));
 			}
-			p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+			p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 		}
 		if ((float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_TEAM1) != 0.0f)
 		{
-			f = bi::find (G->world, fld::classname, qstr::item_flag_team1).ofs ();
+			f = bi::find (G->world, fld::classname, QS ("item_flag_team1")).ofs ();
 			if (f != G->world.ofs ())
 			{
 				qc::RegenFlag (Ent (f));
@@ -1101,7 +1040,7 @@ void TeamFlagBaseTouch ()
 		}
 		else
 		{
-			f = bi::find (G->world, fld::classname, qstr::item_flag_team2).ofs ();
+			f = bi::find (G->world, fld::classname, QS ("item_flag_team2")).ofs ();
 			if (f != G->world.ofs ())
 			{
 				qc::RegenFlag (Ent (f));
@@ -1133,10 +1072,10 @@ void TeamFlagThink (Ent self)
 	}
 	if (self->cnt != qk::FLAG_CARRIED)
 	{
-		bi::objerror (qstr::flag_in_invalid_state_nl);
+		bi::objerror (QS ("Flag in invalid state\n"));
 	}
 	int e = self->owner.ofs ();
-	if (QCPP_SNE (E (e)->classname, qstr::player) || E (e)->deadflag)
+	if (QCPP_SNE (E (e)->classname, QS ("player")) || E (e)->deadflag)
 	{
 		qc::TeamDropFlag (self);
 		return;
@@ -1274,7 +1213,7 @@ void place_flag (Ent self)
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_DIMLIGHT));
 	if (!QI (bi::droptofloor ()))
 	{
-		game::dprint (qstr::flag_fell_out_of_level_at, self->origin, qstr::nl);
+		game::dprint (QS ("Flag fell out of level at "), self->origin, QS ("\n"));
 		bi::remove (self);
 		return;
 	}
@@ -1292,8 +1231,8 @@ void place_flagbase (Ent flg, Str cname)
 	game::self ().set (&qfields::classname, cname);
 	bi::setorigin (G->self, E (flg)->origin);
 	game::self ().set (&qfields::angles, E (flg)->angles);
-	bi::precache_model (qstr::progs_ctfbase_mdl);
-	bi::setmodel (G->self, qstr::progs_ctfbase_mdl);
+	bi::precache_model (QS ("progs/ctfbase.mdl"));
+	bi::setmodel (G->self, QS ("progs/ctfbase.mdl"));
 	game::self ().set (&qfields::skin, E (flg)->skin);
 	game::self ().set (&qfields::team, E (flg)->team);
 	bi::setsize (G->self, glm::vec3 (-8.0f, -8.0f, 0.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
@@ -1313,7 +1252,7 @@ void place_flagbase (Ent flg, Str cname)
 	}
 	if (!QI (bi::droptofloor ()))
 	{
-		game::dprint (qstr::flagbase_fell_out_of_level_at, E (G->self)->origin, qstr::nl);
+		game::dprint (QS ("Flagbase fell out of level at "), E (G->self)->origin, QS ("\n"));
 		bi::remove (G->self);
 		G->self = Ent (oself);
 		return;
@@ -1335,15 +1274,15 @@ void item_flag_team1 ()
 	QCPP_FN (item_flag_team1);
 	const Ent self = game::self ();
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") && VR_Has4("sound/misc/flagtk.wa
-	float t0 = qc::VR_Has4 (qstr::progs_ctfbase_mdl,
-	                        qstr::progs_ctfmodel_mdl,
-	                        qstr::sound_misc_flagcap_wav,
-	                        qstr::sound_misc_flagret_wav);
+	float t0 = qc::VR_Has4 (QS ("progs/ctfbase.mdl"),
+	                        QS ("progs/ctfmodel.mdl"),
+	                        QS ("sound/misc/flagcap.wav"),
+	                        QS ("sound/misc/flagret.wav"));
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_misc_flagtk_wav, qstr::empty, qstr::empty, qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (QS ("sound/misc/flagtk.wav"), QS (""), QS (""), QS (""));
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), QS ("Rogue"))))
 	{
 		return;
 	}
@@ -1356,12 +1295,12 @@ void item_flag_team1 ()
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// flag taken
-		bi::precache_sound (qstr::misc_flagtk_wav);
+		bi::precache_sound (QS ("misc/flagtk.wav"));
 		// flag capture
-		bi::precache_sound (qstr::misc_flagcap_wav);
+		bi::precache_sound (QS ("misc/flagcap.wav"));
 		self.set (&qfields::skin, 0.0f);
 		self.set (&qfields::team, qk::TEAM1);
-		qc::place_flagbase (G->self, qstr::item_flagbase_team1);
+		qc::place_flagbase (G->self, QS ("item_flagbase_team1"));
 		bi::remove (G->self);
 		return;
 	}
@@ -1369,22 +1308,22 @@ void item_flag_team1 ()
 	{
 		self.set (&qfields::team, qk::TEAM1);
 		self.set (&qfields::items, qk::IT_KEY2);
-		bi::precache_model (qstr::progs_ctfmodel_mdl);
-		bi::setmodel (G->self, qstr::progs_ctfmodel_mdl);
+		bi::precache_model (QS ("progs/ctfmodel.mdl"));
+		bi::setmodel (G->self, QS ("progs/ctfmodel.mdl"));
 		self.set (&qfields::skin, 0.0f);
 		// flag taken
-		bi::precache_sound (qstr::misc_flagtk_wav);
+		bi::precache_sound (QS ("misc/flagtk.wav"));
 		// flag capture
-		bi::precache_sound (qstr::misc_flagcap_wav);
+		bi::precache_sound (QS ("misc/flagcap.wav"));
 		// flag return
-		bi::precache_sound (qstr::misc_flagret_wav);
-		self.set (&qfields::noise, qstr::misc_flagtk_wav);
-		self.set (&qfields::noise1, qstr::misc_flagret_wav);
+		bi::precache_sound (QS ("misc/flagret.wav"));
+		self.set (&qfields::noise, QS ("misc/flagtk.wav"));
+		self.set (&qfields::noise1, QS ("misc/flagret.wav"));
 		bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 74.0f));
 		// items start after other solids
 		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		self.set (&qfields::think, game::Fn (fnum::place_flag));
-		qc::place_flagbase (G->self, qstr::item_flagbase_team1);
+		qc::place_flagbase (G->self, QS ("item_flagbase_team1"));
 		return;
 	}
 	// not teamplay or deathmatch
@@ -1405,15 +1344,15 @@ void item_flag_team2 ()
 	QCPP_FN (item_flag_team2);
 	const Ent self = game::self ();
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") && VR_Has4("sound/misc/flagtk.wa
-	float t0 = qc::VR_Has4 (qstr::progs_ctfbase_mdl,
-	                        qstr::progs_ctfmodel_mdl,
-	                        qstr::sound_misc_flagcap_wav,
-	                        qstr::sound_misc_flagret_wav);
+	float t0 = qc::VR_Has4 (QS ("progs/ctfbase.mdl"),
+	                        QS ("progs/ctfmodel.mdl"),
+	                        QS ("sound/misc/flagcap.wav"),
+	                        QS ("sound/misc/flagret.wav"));
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_misc_flagtk_wav, qstr::empty, qstr::empty, qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (QS ("sound/misc/flagtk.wav"), QS (""), QS (""), QS (""));
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), QS ("Rogue"))))
 	{
 		return;
 	}
@@ -1426,12 +1365,12 @@ void item_flag_team2 ()
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// flag taken
-		bi::precache_sound (qstr::misc_flagtk_wav);
+		bi::precache_sound (QS ("misc/flagtk.wav"));
 		// flag capture
-		bi::precache_sound (qstr::misc_flagcap_wav);
+		bi::precache_sound (QS ("misc/flagcap.wav"));
 		self.set (&qfields::team, qk::TEAM2);
 		self.set (&qfields::skin, 1.0f);
-		qc::place_flagbase (G->self, qstr::item_flagbase_team2);
+		qc::place_flagbase (G->self, QS ("item_flagbase_team2"));
 		bi::remove (G->self);
 		return;
 	}
@@ -1439,22 +1378,22 @@ void item_flag_team2 ()
 	{
 		self.set (&qfields::team, qk::TEAM2);
 		self.set (&qfields::items, qk::IT_KEY1);
-		bi::precache_model (qstr::progs_ctfmodel_mdl);
-		bi::setmodel (G->self, qstr::progs_ctfmodel_mdl);
+		bi::precache_model (QS ("progs/ctfmodel.mdl"));
+		bi::setmodel (G->self, QS ("progs/ctfmodel.mdl"));
 		self.set (&qfields::skin, 1.0f);
 		// flag taken
-		bi::precache_sound (qstr::misc_flagtk_wav);
+		bi::precache_sound (QS ("misc/flagtk.wav"));
 		// flag capture
-		bi::precache_sound (qstr::misc_flagcap_wav);
+		bi::precache_sound (QS ("misc/flagcap.wav"));
 		// flag return
-		bi::precache_sound (qstr::misc_flagret_wav);
-		self.set (&qfields::noise, qstr::misc_flagtk_wav);
-		self.set (&qfields::noise1, qstr::misc_flagret_wav);
+		bi::precache_sound (QS ("misc/flagret.wav"));
+		self.set (&qfields::noise, QS ("misc/flagtk.wav"));
+		self.set (&qfields::noise1, QS ("misc/flagret.wav"));
 		bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 74.0f));
 		// items start after other solids
 		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		self.set (&qfields::think, game::Fn (fnum::place_flag));
-		qc::place_flagbase (G->self, qstr::item_flagbase_team2);
+		qc::place_flagbase (G->self, QS ("item_flagbase_team2"));
 		return;
 	}
 	// not teamplay or deathmatch
@@ -1475,12 +1414,15 @@ void item_flag ()
 	QCPP_FN (item_flag);
 	const Ent self = game::self ();
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "progs/flag.mdl", "sound/misc/flagcap.wav") && VR_Has4("sound/misc/flagret.wav", "so
-	float t0 = qc::VR_Has4 (qstr::progs_ctfbase_mdl, qstr::progs_ctfmodel_mdl, qstr::progs_flag_mdl, qstr::sound_misc_flagcap_wav);
+	float t0 = qc::VR_Has4 (QS ("progs/ctfbase.mdl"),
+	                        QS ("progs/ctfmodel.mdl"),
+	                        QS ("progs/flag.mdl"),
+	                        QS ("sound/misc/flagcap.wav"));
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_misc_flagret_wav, qstr::sound_misc_flagtk_wav, qstr::empty, qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (QS ("sound/misc/flagret.wav"), QS ("sound/misc/flagtk.wav"), QS (""), QS (""));
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), QS ("Rogue"))))
 	{
 		return;
 	}
@@ -1494,23 +1436,23 @@ void item_flag ()
 	// self.items = IT_KEY1 | IT_KEY2;
 	self.set (&qfields::items, 393216.0f);
 	// PGM 01/18/97
-	bi::precache_model (qstr::progs_ctfmodel_mdl);
+	bi::precache_model (QS ("progs/ctfmodel.mdl"));
 	// PGM 01/18/97
-	bi::setmodel (G->self, qstr::progs_ctfmodel_mdl);
+	bi::setmodel (G->self, QS ("progs/ctfmodel.mdl"));
 	self.set (&qfields::skin, 2.0f);
 	// flag taken
-	bi::precache_sound (qstr::misc_flagtk_wav);
+	bi::precache_sound (QS ("misc/flagtk.wav"));
 	// flag capture
-	bi::precache_sound (qstr::misc_flagcap_wav);
+	bi::precache_sound (QS ("misc/flagcap.wav"));
 	// flag return
-	bi::precache_sound (qstr::misc_flagret_wav);
-	self.set (&qfields::noise, qstr::misc_flagtk_wav);
-	self.set (&qfields::noise1, qstr::misc_flagret_wav);
+	bi::precache_sound (QS ("misc/flagret.wav"));
+	self.set (&qfields::noise, QS ("misc/flagtk.wav"));
+	self.set (&qfields::noise1, QS ("misc/flagret.wav"));
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 74.0f));
 	// items start after other solids
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	self.set (&qfields::think, game::Fn (fnum::place_flag));
-	qc::place_flagbase (G->self, qstr::item_flagbase);
+	qc::place_flagbase (G->self, QS ("item_flagbase"));
 }
 
 /*QUAKED info_player_team1 (1 0 1) (-16 -16 -24) (16 16 24)
@@ -1556,7 +1498,7 @@ void TeamCheckUpdate ()
 	int ts3 = qc::GetCTFTeam (qk::TEAM3).id ();
 	if ((G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ALT) || (G->teamplay == qk::TEAM_CTF_ONEFLAG))
 	{
-		int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 		while (frame.turn () && (p != G->world.ofs ()))
 		{
 			if (E (p)->steam == qk::TEAM1)
@@ -1571,34 +1513,34 @@ void TeamCheckUpdate ()
 			{
 				total3 = total3 + E (p)->frags;
 			}
-			p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+			p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 		}
 		if ((G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ONEFLAG))
 		{
 			if (total1 > total2)
 			{
-				game::bprint (Str (ts1), qstr::team_is_leading_by);
+				game::bprint (Str (ts1), QS (" team is leading by "));
 				s = bi::ftos (total1 - total2).id ();
-				game::bprint (Str (s), qstr::points_nl);
+				game::bprint (Str (s), QS (" points!\n"));
 				return;
 			}
 			if (total1 < total2)
 			{
-				game::bprint (Str (ts2), qstr::team_is_leading_by);
+				game::bprint (Str (ts2), QS (" team is leading by "));
 				s = bi::ftos (total2 - total1).id ();
-				game::bprint (Str (s), qstr::points_nl);
+				game::bprint (Str (s), QS (" points!\n"));
 				return;
 			}
-			game::bprint (Str (ts1), qstr::and_, Str (ts2), qstr::teams_are_tied_with);
+			game::bprint (Str (ts1), QS (" and "), Str (ts2), QS (" teams are tied with "));
 			s = bi::ftos (total1).id ();
-			game::bprint (Str (s), qstr::points_nl);
+			game::bprint (Str (s), QS (" points!\n"));
 			return;
 		}
 		if (G->teamplay == qk::TEAM_CTF_ALT)
 		{
 			if ((total1 > total2) && (total1 > total3))
 			{
-				game::bprint (Str (ts1), qstr::team_is_leading_by);
+				game::bprint (Str (ts1), QS (" team is leading by "));
 				if (total2 > total3)
 				{
 					s = bi::ftos (total1 - total2).id ();
@@ -1607,12 +1549,12 @@ void TeamCheckUpdate ()
 				{
 					s = bi::ftos (total1 - total3).id ();
 				}
-				game::bprint (Str (s), qstr::points_nl);
+				game::bprint (Str (s), QS (" points!\n"));
 				return;
 			}
 			if ((total2 > total1) && (total2 > total3))
 			{
-				game::bprint (Str (ts2), qstr::team_is_leading_by);
+				game::bprint (Str (ts2), QS (" team is leading by "));
 				if (total1 > total3)
 				{
 					s = bi::ftos (total2 - total1).id ();
@@ -1621,12 +1563,12 @@ void TeamCheckUpdate ()
 				{
 					s = bi::ftos (total2 - total3).id ();
 				}
-				game::bprint (Str (s), qstr::points_nl);
+				game::bprint (Str (s), QS (" points!\n"));
 				return;
 			}
 			if ((total3 > total1) && (total3 > total2))
 			{
-				game::bprint (Str (ts3), qstr::team_is_leading_by);
+				game::bprint (Str (ts3), QS (" team is leading by "));
 				if (total1 > total2)
 				{
 					s = bi::ftos (total3 - total1).id ();
@@ -1635,33 +1577,33 @@ void TeamCheckUpdate ()
 				{
 					s = bi::ftos (total3 - total2).id ();
 				}
-				game::bprint (Str (s), qstr::points_nl);
+				game::bprint (Str (s), QS (" points!\n"));
 				return;
 			}
 			if (total1 == total2)
 			{
-				game::bprint (Str (ts1), qstr::and_, Str (ts2), qstr::teams_are_tied_with);
+				game::bprint (Str (ts1), QS (" and "), Str (ts2), QS (" teams are tied with "));
 				s = bi::ftos (total1).id ();
-				game::bprint (Str (s), qstr::points_nl);
+				game::bprint (Str (s), QS (" points!\n"));
 				return;
 			}
 			if (total3 == total2)
 			{
-				game::bprint (Str (ts2), qstr::and_, Str (ts3), qstr::teams_are_tied_with);
+				game::bprint (Str (ts2), QS (" and "), Str (ts3), QS (" teams are tied with "));
 				s = bi::ftos (total3).id ();
-				game::bprint (Str (s), qstr::points_nl);
+				game::bprint (Str (s), QS (" points!\n"));
 				return;
 			}
 			if (total3 == total1)
 			{
-				game::bprint (Str (ts1), qstr::and_, Str (ts3), qstr::teams_are_tied_with);
+				game::bprint (Str (ts1), QS (" and "), Str (ts3), QS (" teams are tied with "));
 				s = bi::ftos (total1).id ();
-				game::bprint (Str (s), qstr::points_nl);
+				game::bprint (Str (s), QS (" points!\n"));
 				return;
 			}
-			game::bprint (Str (ts1), qstr::comma_space, Str (ts2), qstr::and_, Str (ts3), qstr::teams_are_tied_with);
+			game::bprint (Str (ts1), QS (", "), Str (ts2), QS (" and "), Str (ts3), QS (" teams are tied with "));
 			s = bi::ftos (total1).id ();
-			game::bprint (Str (s), qstr::points_nl);
+			game::bprint (Str (s), QS (" points!\n"));
 		}
 	}
 }

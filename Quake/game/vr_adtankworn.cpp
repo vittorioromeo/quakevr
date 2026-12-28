@@ -34,16 +34,6 @@ constexpr int VR_FuelTank_TestWorn = 20764;
 constexpr int SUB_Null = 879;
 constexpr int VR_FuelTank_Burst = 19645;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm adgun_s_s_worn_tank_goes {72403}; // "adgun: %s's worn tank goes (its gun gone or spent, or it ..."
-constexpr game::StrImm adgun_s_wears_s_s_tank {72404}; // "adgun: %s wears %s's tank\n"
-constexpr game::StrImm fuel_tank {70616}; // "fuel tank"
-constexpr game::StrImm progs_vr_fueltank_mdl_6 {70617}; // "progs/vr_fueltank.mdl#6"
-constexpr game::StrImm progs_vr_fueltank_mdl_7 {70618}; // "progs/vr_fueltank.mdl#7"
-constexpr game::StrImm vr_fueltank_worn {55117}; // "vr_fueltank_worn"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -86,7 +76,8 @@ void VR_FuelTank_WornThink ()
 	{
 		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::adgun_s_s_worn_tank_goes, E (m)->classname.bits ()));
+			bi::dprint (bi::sprintf (QS ("adgun: %s's worn tank goes (its gun gone or spent, or it died)\n"),
+			                         E (m)->classname.bits ()));
 		}
 		qc::VR_FuelTank_Hush (G->self);
 		game::self ().set (&qfields::vr_fuellink, G->world);
@@ -127,18 +118,18 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	QCPP_FN (VR_FuelTank_WornMake);
 	int ternary;
 	int t = bi::spawn ().ofs ();
-	Ent (t).set (&qfields::classname, qstr::vr_fueltank_worn);
-	Ent (t).set (&qfields::netname, qstr::fuel_tank);
+	Ent (t).set (&qfields::classname, QS ("vr_fueltank_worn"));
+	Ent (t).set (&qfields::netname, QS ("fuel tank"));
 	// (placed each frame; not NONE: Killed then skips .enemy, who burst it)
 	Ent (t).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	Ent (t).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	if (E (p)->weapon == WID_ADPYRO)
 	{
-		ternary = qstr::progs_vr_fueltank_mdl_6.id ();
+		ternary = QS ("progs/vr_fueltank.mdl#6").id ();
 	}
 	else
 	{
-		ternary = qstr::progs_vr_fueltank_mdl_7.id ();
+		ternary = QS ("progs/vr_fueltank.mdl#7").id ();
 	}
 	bi::setmodel (Ent (t), Str (ternary));
 	glm::vec3 v0 = bi::modelbounds (Ent (t), 0.0f);
@@ -165,7 +156,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	G->vr_fueltank_worn_made = G->vr_fueltank_worn_made + 1.0f;
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::adgun_s_wears_s_s_tank, E (m)->classname.bits (), E (p)->netname.bits ()));
+		bi::dprint (bi::sprintf (QS ("adgun: %s wears %s's tank\n"), E (m)->classname.bits (), E (p)->netname.bits ()));
 	}
 	return Ent (t);
 }
@@ -183,7 +174,7 @@ void VR_FuelTank_Wear (Ent xProp)
 		return;
 	}
 	int t = E (xProp)->vr_fuellink.ofs ();
-	if ((QCPP_ENOT (t) || QCPP_SNE (E (t)->classname, qstr::vr_fueltank_worn) || (E (t)->vr_fuellink != xProp)) ||
+	if ((QCPP_ENOT (t) || QCPP_SNE (E (t)->classname, QS ("vr_fueltank_worn")) || (E (t)->vr_fuellink != xProp)) ||
 	    !E (t)->modelindex)
 	{
 		t = qc::VR_FuelTank_WornMake (xProp, Ent (m)).ofs ();
@@ -216,7 +207,7 @@ Ent VR_FuelTank_TestWorn (Ent p)
 	QCPP_FN (VR_FuelTank_TestWorn);
 	float t1 = F (77503); // (read before written on a path: the VM's slot)
 	int best = G->world.ofs ();
-	int t = bi::find (G->world, fld::classname, qstr::vr_fueltank_worn).ofs ();
+	int t = bi::find (G->world, fld::classname, QS ("vr_fueltank_worn")).ofs ();
 	while (frame.turn () && t)
 	{
 		bool t0 = QCPP_ENOT (best);
@@ -229,7 +220,7 @@ Ent VR_FuelTank_TestWorn (Ent p)
 		{
 			best = t;
 		}
-		t = bi::find (Ent (t), fld::classname, qstr::vr_fueltank_worn).ofs ();
+		t = bi::find (Ent (t), fld::classname, QS ("vr_fueltank_worn")).ofs ();
 	}
 	return Ent (best);
 }

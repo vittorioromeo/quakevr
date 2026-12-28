@@ -19,17 +19,6 @@ constexpr int VR_Mount_Strong = 1654;
 constexpr int VR_Mount_Touch = 1655;
 constexpr int VR_Mount_BodyHit = 1656;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm mount_s_past_s_at_g {55265}; // "mount: %s past %s at %g u/s (%.1f kg; a throw of it from ..."
-constexpr game::StrImm mount_s_s_body_past_s {55268}; // "mount: %s's body past %s at %g u/s (%.1f kg)\n"
-constexpr game::StrImm mount_s_s_off_by_s {55264}; // "mount: %s (%s) off by %s (%s)\n"
-constexpr game::StrImm mount_s_struck_off_by_s {55266}; // "mount: %s struck off by %s at %g u/s (%.1f kg)%s\n"
-constexpr game::StrImm mount_s_struck_off_by_s_2 {55269}; // "mount: %s struck off by %s's body at %g u/s (%.1f kg)\n"
-constexpr game::StrImm thrown {55267}; // ", thrown"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -61,8 +50,11 @@ void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 	{
 		float t0 = bi::vtos (E (e)->origin).bits ();
 		bi::vtos (E (xBy)->origin);
-		bi::dprint (
-		    bi::sprintf (qstr::mount_s_s_off_by_s, E (e)->classname.bits (), t0, E (xBy)->classname.bits (), F (OFS_RETURN)));
+		bi::dprint (bi::sprintf (QS ("mount: %s (%s) off by %s (%s)\n"),
+		                         E (e)->classname.bits (),
+		                         t0,
+		                         E (xBy)->classname.bits (),
+		                         F (OFS_RETURN)));
 	}
 	const SelfScope selfScope {Ent (e)};
 	QCALLD (E (G->self)->vr_mount_detach, xBy, xDir);
@@ -106,19 +98,23 @@ float VR_Mount_Touch (Ent m, Ent xThing)
 		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
 			float t91 = qc::VR_Thrown_HitSpeed (xThing);
-			bi::dprint (
-			    bi::sprintf (qstr::mount_s_past_s_at_g, E (xThing)->classname.bits (), E (m)->classname.bits (), near_, mass, t91));
+			bi::dprint (bi::sprintf (QS ("mount: %s past %s at %g u/s (%.1f kg; a throw of it from %g)\n"),
+			                         E (xThing)->classname.bits (),
+			                         E (m)->classname.bits (),
+			                         near_,
+			                         mass,
+			                         t91));
 		}
 		return 0.0f;
 	}
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::mount_s_struck_off_by_s,
+		bi::dprint (bi::sprintf (QS ("mount: %s struck off by %s at %g u/s (%.1f kg)%s\n"),
 		                         E (m)->classname.bits (),
 		                         E (xThing)->classname.bits (),
 		                         near_,
 		                         mass,
-		                         thrown != 0.0f ? qstr::thrown.id () : qstr::empty.id ()));
+		                         thrown != 0.0f ? QS (", thrown").id () : QS ("").id ()));
 	}
 	qc::VR_Mount_Detach (m.ofs (), xThing.ofs (), qbi::normalize (E (xThing)->velocity));
 	return 1.0f;
@@ -137,15 +133,21 @@ float VR_Mount_BodyHit (Ent m, Ent xBody, float xMass, glm::vec3 xVel)
 	{
 		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
-			bi::dprint (
-			    bi::sprintf (qstr::mount_s_s_body_past_s, E (xBody)->classname.bits (), E (m)->classname.bits (), near_, xMass));
+			bi::dprint (bi::sprintf (QS ("mount: %s's body past %s at %g u/s (%.1f kg)\n"),
+			                         E (xBody)->classname.bits (),
+			                         E (m)->classname.bits (),
+			                         near_,
+			                         xMass));
 		}
 		return 0.0f;
 	}
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		bi::dprint (
-		    bi::sprintf (qstr::mount_s_struck_off_by_s_2, E (m)->classname.bits (), E (xBody)->classname.bits (), near_, xMass));
+		bi::dprint (bi::sprintf (QS ("mount: %s struck off by %s's body at %g u/s (%.1f kg)\n"),
+		                         E (m)->classname.bits (),
+		                         E (xBody)->classname.bits (),
+		                         near_,
+		                         xMass));
 	}
 	qc::VR_Mount_Detach (m.ofs (), xBody.ofs (), qbi::normalize (xVel));
 	return 1.0f;

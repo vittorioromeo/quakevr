@@ -35,16 +35,6 @@ constexpr int ad_func_train_off = 11115;
 constexpr int ad_func_train_disable = 11116;
 constexpr int ad_func_train_reset = 11117;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm missing_path_corner_target_nl {68659}; // ".......... missing path corner target!\n"
-constexpr game::StrImm progs_trap_sawblade_mdl {68658}; // "progs/trap_sawblade.mdl"
-constexpr game::StrImm traps_sawblade_off_wav {68655}; // "traps/sawblade_off.wav"
-constexpr game::StrImm traps_sawblade_on_wav {68656}; // "traps/sawblade_on.wav"
-constexpr game::StrImm traps_sawstrike1_wav {68657}; // "traps/sawstrike1.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -78,7 +68,7 @@ void ad_trap_sawblade_touch ()
 		{
 			game::self ().set (&qfields::ad_attack_finished, G->time + E (G->self)->waitmin);
 		}
-		if (QI (QCPP_SNE (E (G->self)->noise2, qstr::empty)))
+		if (QI (QCPP_SNE (E (G->self)->noise2, QS (""))))
 		{
 			qc::sound (G->self, qk::CHAN_AUTO, game::Str (QI (E (G->self)->noise2.bits ())), 1.0f, 1.0f);
 		}
@@ -225,23 +215,23 @@ void ad_trap_sawbladey ()
 	{
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise, qstr::traps_sawblade_off_wav);
-			self.set (&qfields::noise1, qstr::traps_sawblade_on_wav);
+			self.set (&qfields::noise, QS ("traps/sawblade_off.wav"));
+			self.set (&qfields::noise1, QS ("traps/sawblade_on.wav"));
 			// lunaran
-			self.set (&qfields::noise2, qstr::traps_sawstrike1_wav);
+			self.set (&qfields::noise2, QS ("traps/sawstrike1.wav"));
 		}
 		else if (self->sounds == 5.0f)
 		{
-			if (QCPP_SEQ (self->noise, qstr::empty))
+			if (QCPP_SEQ (self->noise, QS ("")))
 			{
 				self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 			}
-			if (QCPP_SEQ (self->noise1, qstr::empty))
+			if (QCPP_SEQ (self->noise1, QS ("")))
 			{
 				self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 			}
 			// lunaran
-			if (QCPP_SEQ (self->noise2, qstr::empty))
+			if (QCPP_SEQ (self->noise2, QS ("")))
 			{
 				self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 			}
@@ -251,14 +241,14 @@ void ad_trap_sawbladey ()
 		// lunaran
 		bi::precache_sound (self->noise2);
 	}
-	self.set (&qfields::mdl, qstr::progs_trap_sawblade_mdl);
+	self.set (&qfields::mdl, QS ("progs/trap_sawblade.mdl"));
 	bi::precache_model (self->mdl);
 	self.set (&qfields::ad_classtype, qk::ad_CT_SAWBLADE);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 	self.set (&qfields::volume, 0.5f);
-	if (QCPP_SEQ (self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, QS ("")))
 	{
-		bi::dprint (qstr::missing_path_corner_target_nl);
+		bi::dprint (QS ("\333\323\301\327\302\314\301\304\305\335 missing path corner target!\n"));
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_SAW_XAXIS) != 0.0f)
 	{
@@ -314,7 +304,7 @@ void ad_trap_sawbladey ()
 	glm::vec3 v0 = self->origin;
 	self.set (&qfields::ad_finaldest, v0);
 	self.set (&qfields::ad_dest0, v0);
-	if (QCPP_SEQ (self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, QS ("")))
 	{
 		self.set (&qfields::owner, G->self);
 	}
@@ -337,7 +327,7 @@ void ad_trap_sawbladey ()
 	{
 		self.set (&qfields::ad_direction, 0.0f);
 	}
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}

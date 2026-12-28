@@ -25,25 +25,6 @@ constexpr int AD_MT_Report = 19738;
 constexpr int AD_MT_Find = 19739;
 constexpr int AD_MonstersTestFrame = 19741;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm admtest_g_ad_monster_classes_nl {70891}; // "admtest: %g AD monster classes\n"
-constexpr game::StrImm admtest_near_s_model_s_mon {70893}; // "admtest: near %s model %s mon %g head %g"
-constexpr game::StrImm admtest_no_ad_monster_nl {70892}; // "admtest: no AD monster\n"
-constexpr game::StrImm admtest_s_g_registered_g_rigged {70890}; // "admtest: %s %g registered %g rigged %g alive %g model %s\n"
-constexpr game::StrImm admtest_s_hit_health_g_corpse {70900}; // "admtest: %s hit: health %g corpse %g gibbed %g drawn %g\n"
-constexpr game::StrImm admtest_s_neck_snapped_result_g {70901}; // "admtest: %s neck snapped: result %g health %g deadflag %g..."
-constexpr game::StrImm admtest_state_health_g_ragdoll_g {70896}; // "admtest: state health %g ragdoll %g knockdown %g headless..."
-constexpr game::StrImm admtest_stealth_enemy_s_state_g {70899}; // "admtest: stealth enemy %s state %g meter %.2f class %g ti..."
-constexpr game::StrImm corpse_g_dying_g_solid_g {70897}; // " corpse %g dying %g solid %g frame %g gibbed %g"
-constexpr game::StrImm corpse_g_kd_g_rig_g {70895}; // " corpse %g kd %g rig %g\n"
-constexpr game::StrImm flags_g_away_0f_nl {70898}; // " flags %g away %.0f\n"
-constexpr game::StrImm g_g_g_left_g_headmdl {70894}; // " (%g %g %g left %g) headmdl %s"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm vr_ad_mtest {51129}; // "vr_ad_mtest"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -95,7 +76,7 @@ void AD_MT_Report ()
 				f = bi::nextent (Ent (f)).ofs ();
 			}
 			n = n + 1.0f;
-			bi::dprint (bi::sprintf (qstr::admtest_s_g_registered_g_rigged,
+			bi::dprint (bi::sprintf (QS ("admtest: %s %g registered %g rigged %g alive %g model %s\n"),
 			                         E (e)->classname.bits (),
 			                         count,
 			                         reg,
@@ -111,14 +92,14 @@ void AD_MT_Report ()
 		Ent (e).set (&qfields::vr_ad_tested, 0.0f);
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	bi::dprint (bi::sprintf (qstr::admtest_g_ad_monster_classes_nl, n));
+	bi::dprint (bi::sprintf (QS ("admtest: %g AD monster classes\n"), n));
 }
 
 // vr_ad_monsters_test.qc:49
 Ent AD_MT_Find ()
 {
 	QCPP_FN (AD_MT_Find);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	int best = G->world.ofs ();
 	float bestd = 100000.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -134,7 +115,7 @@ Ent AD_MT_Find ()
 	}
 	if (best == G->world.ofs ())
 	{
-		bi::dprint (qstr::admtest_no_ad_monster_nl);
+		bi::dprint (QS ("admtest: no AD monster\n"));
 	}
 	return Ent (best);
 }
@@ -143,7 +124,7 @@ Ent AD_MT_Find ()
 void AD_MT_Nearest ()
 {
 	QCPP_ENTERF (19740);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	int m = qc::AD_MT_Find ().ofs ();
 	if (m == G->world.ofs ())
 	{
@@ -151,10 +132,13 @@ void AD_MT_Nearest ()
 		return;
 	}
 	float head = qc::VR_AD_PositionalHead (Ent (m));
-	bi::dprint (
-	    bi::sprintf (qstr::admtest_near_s_model_s_mon, E (m)->classname.bits (), E (m)->model.bits (), E (m)->vr_ad_mon, head));
+	bi::dprint (bi::sprintf (QS ("admtest: near %s model %s mon %g head %g"),
+	                         E (m)->classname.bits (),
+	                         E (m)->model.bits (),
+	                         E (m)->vr_ad_mon,
+	                         head));
 	I (OFS_RETURN) = qc::VR_Decap_HeadModel (Ent (m)).id ();
-	bi::dprint (bi::sprintf (qstr::g_g_g_left_g_headmdl,
+	bi::dprint (bi::sprintf (QS (" (%g %g %g left %g) headmdl %s"),
 	                         E (m)->vr_ad_headf,
 	                         E (m)->vr_ad_headu,
 	                         E (m)->vr_ad_headr,
@@ -162,22 +146,22 @@ void AD_MT_Nearest ()
 	                         F (OFS_RETURN)));
 	float t0 = E (m)->vr_ad_corpseh != 0.0f;
 	float t1 = E (m)->vr_kd_chance_h != 0.0f;
-	bi::dprint (bi::sprintf (qstr::corpse_g_kd_g_rig_g, t0, t1, bi::canragdoll (Ent (m))));
+	bi::dprint (bi::sprintf (QS (" corpse %g kd %g rig %g\n"), t0, t1, bi::canragdoll (Ent (m))));
 	bi::isragdoll (Ent (m));
-	bi::dprint (bi::sprintf (qstr::admtest_state_health_g_ragdoll_g,
+	bi::dprint (bi::sprintf (QS ("admtest: state health %g ragdoll %g knockdown %g headless %g limbcut %g"),
 	                         E (m)->health,
 	                         F (OFS_RETURN),
 	                         E (m)->vr_knockdown,
 	                         E (m)->vr_headless,
 	                         E (m)->vr_limbcut));
-	bi::dprint (bi::sprintf (qstr::corpse_g_dying_g_solid_g,
+	bi::dprint (bi::sprintf (QS (" corpse %g dying %g solid %g frame %g gibbed %g"),
 	                         E (m)->vr_corpse,
 	                         E (m)->vr_corpse_dying,
 	                         E (m)->solid,
 	                         E (m)->frame,
 	                         E (m)->ad_gibbed));
-	bi::dprint (bi::sprintf (qstr::flags_g_away_0f_nl, E (m)->flags, qbi::vlen (E (m)->origin - E (p)->origin)));
-	bi::dprint (bi::sprintf (qstr::admtest_stealth_enemy_s_state_g,
+	bi::dprint (bi::sprintf (QS (" flags %g away %.0f\n"), E (m)->flags, qbi::vlen (E (m)->origin - E (p)->origin)));
+	bi::dprint (bi::sprintf (QS ("admtest: stealth enemy %s state %g meter %.2f class %g time %.1f\n"),
 	                         E (E (m)->enemy)->classname.bits (),
 	                         E (m)->stl_state,
 	                         E (m)->stl_meter,
@@ -198,7 +182,7 @@ void AD_MonstersTestFrame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_ad_mtest, qstr::n0);
+	bi::cvar_set (QS ("vr_ad_mtest"), QS ("0"));
 	if (request == 1.0f)
 	{
 		qc::AD_MT_Report ();
@@ -211,7 +195,7 @@ void AD_MonstersTestFrame ()
 	}
 	if ((request == 3.0f) || (request == 4.0f))
 	{
-		int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 		int m = qc::AD_MT_Find ().ofs ();
 		if (!(m != G->world.ofs ()))
 		{
@@ -221,7 +205,7 @@ void AD_MonstersTestFrame ()
 			const SelfScope selfScope {Ent (p)};
 			qc::T_Damage (Ent (m), Ent (p), Ent (p), request == 3.0f ? qbi::max_ (1.0f, E (m)->health) : 1000.0f);
 		}
-		bi::dprint (bi::sprintf (qstr::admtest_s_hit_health_g_corpse,
+		bi::dprint (bi::sprintf (QS ("admtest: %s hit: health %g corpse %g gibbed %g drawn %g\n"),
 		                         E (m)->classname.bits (),
 		                         E (m)->health,
 		                         E (m)->vr_corpse,
@@ -231,7 +215,7 @@ void AD_MonstersTestFrame ()
 	}
 	if (request == 5.0f)
 	{
-		int p5 = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int p5 = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 		int m5 = G->world.ofs ();
 		int e5 = bi::nextent (G->world).ofs ();
 		while (frame.turn () && e5)
@@ -270,7 +254,7 @@ void AD_MonstersTestFrame ()
 				const SelfScope selfScope2 {Ent (p5)};
 				r = qc::VR_FoeGrab_NeckSnap (Ent (m5), 1.0f, 0.0f);
 			}
-			bi::dprint (bi::sprintf (qstr::admtest_s_neck_snapped_result_g,
+			bi::dprint (bi::sprintf (QS ("admtest: %s neck snapped: result %g health %g deadflag %g killed %g\n"),
 			                         E (m5)->classname.bits (),
 			                         r,
 			                         E (m5)->health,

@@ -69,41 +69,6 @@ constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SUB_Remove = 9731;
 constexpr int ad_SUB_Null_pain = 9732;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm at {53810}; // " at "
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {68037}; // "....... "
-constexpr game::StrImm eidolon_attacka_wav {70145}; // "eidolon/attacka.wav"
-constexpr game::StrImm eidolon_attackc_wav {70173}; // "eidolon/attackc.wav"
-constexpr game::StrImm eidolon_attacke_wav {70177}; // "eidolon/attacke.wav"
-constexpr game::StrImm eidolon_death_wav {70203}; // "eidolon/death.wav"
-constexpr game::StrImm eidolon_elec_arch1_wav {70200}; // "eidolon/elec_arch1.wav"
-constexpr game::StrImm eidolon_elec_arch2_wav {70201}; // "eidolon/elec_arch2.wav"
-constexpr game::StrImm eidolon_explode_death_wav {70199}; // "eidolon/explode_death.wav"
-constexpr game::StrImm eidolon_footstep1_wav {70213}; // "eidolon/footstep1.wav"
-constexpr game::StrImm eidolon_footstep2_wav {70214}; // "eidolon/footstep2.wav"
-constexpr game::StrImm eidolon_footstep3_wav {70215}; // "eidolon/footstep3.wav"
-constexpr game::StrImm eidolon_footstep4_wav {70216}; // "eidolon/footstep4.wav"
-constexpr game::StrImm eidolon_idle1_wav {70205}; // "eidolon/idle1.wav"
-constexpr game::StrImm eidolon_idle2_wav {70206}; // "eidolon/idle2.wav"
-constexpr game::StrImm eidolon_implode_death_wav {70202}; // "eidolon/implode_death.wav"
-constexpr game::StrImm eidolon_pain_wav {70207}; // "eidolon/pain.wav"
-constexpr game::StrImm eidolon_rock_hit1_wav {67652}; // "eidolon/rock_hit1.wav"
-constexpr game::StrImm eidolon_rock_hit2_wav {67653}; // "eidolon/rock_hit2.wav"
-constexpr game::StrImm eidolon_sight_wav {70208}; // "eidolon/sight.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm hp {67610}; // ") HP ("
-constexpr game::StrImm missing_trigger_name_nl {70217}; // "........... Missing trigger name!\n"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm nl_2 {53510}; // "\n"
-constexpr game::StrImm progs_mon_bosseidolon_mdl {70204}; // "progs/mon_bosseidolon.mdl"
-constexpr game::StrImm space_slash_space {66996}; // " / "
-constexpr game::StrImm trig {67612}; // ") Trig ("
-constexpr game::StrImm was_pulverized_by_the_sculptor_nl {70212}; // " was pulverized by the Sculptor\n"
-constexpr game::StrImm wave {69817}; // "...... Wave ("
-constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -202,15 +167,15 @@ void ad_eidolon_WaveSetupHP (Ent self)
 		self.set (&qfields::health, ((self->ad_bosswavetotal - self->ad_bosswave) + 1.0f) * self->ad_bosswaveqty);
 		self.set (&qfields::ad_bosswavetrig, self->health - self->ad_bosswaveqty);
 	}
-	game::dprint (qstr::wave,
+	game::dprint (QS ("\333\302\317\323\323\335 Wave ("),
 	              self->ad_bosswave,
-	              qstr::space_slash_space,
+	              QS (" / "),
 	              self->ad_bosswavetotal,
-	              qstr::hp,
+	              QS (") HP ("),
 	              self->health,
-	              qstr::trig,
+	              QS (") Trig ("),
 	              self->ad_bosswavetrig,
-	              qstr::nl);
+	              QS (")\n"));
 }
 
 // ad/ad_mon_bosseidolon.qc:144
@@ -219,7 +184,7 @@ float ad_eidolon_WaveCheck ()
 	QCPP_FN (ad_eidolon_WaveCheck);
 	if (E (G->self)->health > 1.0f && E (G->self)->health < E (G->self)->ad_bosswavetrig)
 	{
-		game::self ().set (&qfields::noise, qstr::empty);
+		game::self ().set (&qfields::noise, QS (""));
 		switch (qcpp_case (E (G->self)->ad_bosswave))
 		{
 			case 1:
@@ -235,12 +200,12 @@ float ad_eidolon_WaveCheck ()
 				game::self ().set (&qfields::noise, E (G->self)->noise4);
 				break;
 		}
-		if (QI (QCPP_SNE (E (G->self)->noise, qstr::empty)))
+		if (QI (QCPP_SNE (E (G->self)->noise, QS (""))))
 		{
 			game::self ().set (&qfields::ad_attachment2, bi::find (G->world, fld::targetname, E (G->self)->noise));
 			if (E (E (G->self)->ad_attachment2)->ad_classtype == qk::ad_CT_MONEIDOLONWAVE)
 			{
-				if (QI (QCPP_SNE (E (E (G->self)->ad_attachment2)->target, qstr::empty)))
+				if (QI (QCPP_SNE (E (E (G->self)->ad_attachment2)->target, QS (""))))
 				{
 					qc::ad_trigger_strs (Str (QI (E (E (G->self)->ad_attachment2)->target.bits ())), G->self);
 				}
@@ -448,7 +413,7 @@ void ad_eidolon_finish_attachment (Ent self)
 	QCPP_FN (ad_eidolon_finish_attachment);
 	if (self->ad_attachment)
 	{
-		bi::setmodel (self->ad_attachment, qstr::empty);
+		bi::setmodel (self->ad_attachment, QS (""));
 		self->ad_attachment.set (&qfields::state, qk::ad_STATE_OFF);
 	}
 }
@@ -517,7 +482,7 @@ void ad_Setup_attackA (Ent self, glm::vec3 ad_rockofs, float ad_rockframe)
 		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		bi::setmodel (self->ad_attachment, E (self->ad_attachment)->mdl);
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-		qc::sound (self, qk::CHAN_WEAPON, qstr::eidolon_attacka_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("eidolon/attacka.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
@@ -680,7 +645,7 @@ void ad_eidolon_attackC2 (Ent self)
 	// if (self.frame == $breath4)
 	if (self->frame == 159.0f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::eidolon_attackc_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("eidolon/attackc.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	// if (self.frame > $breath17 && self.frame < $breath35)
 	if ((self->frame > 172.0f) && (self->frame < 190.0f))
@@ -717,13 +682,13 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 		bi::setmodel (self->ad_attachment, E (self->ad_attachment)->mdl);
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		self->ad_attachment.set (&qfields::skin, 1.0f);
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::eidolon_attacke_wav, 1.0f, qk::ATTN_NORM);
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("eidolon/attacke.wav"), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	if (ad_rockframe == 7.0f)
 	{
 		qc::ad_eidolon_finish_attachment (self);
-		if (!QI (QCPP_SNE (E (self->ad_attachment2)->ad_target2, qstr::empty)))
+		if (!QI (QCPP_SNE (E (self->ad_attachment2)->ad_target2, QS (""))))
 		{
 			return;
 		}
@@ -938,7 +903,7 @@ void ad_eidolon_explode ()
 {
 	QCPP_FN (ad_eidolon_explode);
 	const Ent self = game::self ();
-	if (QI (QCPP_SNE (self->ad_message2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_message2, QS (""))))
 	{
 		qc::ad_trigger_strs (self->ad_message2, G->self);
 	}
@@ -950,7 +915,7 @@ void ad_eidolon_explode ()
 	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	qc::WriteByte (to::everyoneLossy (), 35.0f);
 	qc::WriteByte (to::everyoneLossy (), 8.0f);
-	qc::ad_SpawnExplosion (qk::ad_EXPLODE_PLASMA_BIG, self->origin, qstr::eidolon_explode_death_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_PLASMA_BIG, self->origin, QS ("eidolon/explode_death.wav"));
 	self.set (&qfields::max_health, qk::ad_MON_GIBEXPLOSION);
 	// Small Golem rock
 	qc::ad_ThrowGib (self, 11.0f, 10.0f + qbi::rint (qbi::random () * 10.0f));
@@ -1012,11 +977,11 @@ void ad_eidolon_die2 ()
 		{
 			if (qbi::random () < 0.5f)
 			{
-				qc::sound (G->self, qk::CHAN_BODY, qstr::eidolon_elec_arch1_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, qk::CHAN_BODY, QS ("eidolon/elec_arch1.wav"), 1.0f, qk::ATTN_NORM);
 			}
 			else
 			{
-				qc::sound (G->self, qk::CHAN_BODY, qstr::eidolon_elec_arch2_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, qk::CHAN_BODY, QS ("eidolon/elec_arch2.wav"), 1.0f, qk::ATTN_NORM);
 			}
 		}
 	}
@@ -1025,7 +990,7 @@ void ad_eidolon_die2 ()
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	if (self->lip == 26.0f)
 	{
-		qc::sound (G->self, qk::CHAN_AUTO, qstr::eidolon_implode_death_wav, 1.0f, qk::ATTN_NONE);
+		qc::sound (G->self, qk::CHAN_AUTO, QS ("eidolon/implode_death.wav"), 1.0f, qk::ATTN_NONE);
 	}
 	if (self->lip > 40.0f)
 	{
@@ -1044,7 +1009,7 @@ void ad_eidolon_die (Ent self)
 	// Remove any attachments
 	qc::ad_eidolon_finish_attachment (self);
 	qc::ad_eidolon_remove_attachment (self);
-	qc::sound (self, qk::CHAN_VOICE, qstr::eidolon_death_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("eidolon/death.wav"), 1.0f, qk::ATTN_NORM);
 	game::playFrame (game::Fn (fnum::ad_eidolon_die1), self);
 }
 
@@ -1171,7 +1136,7 @@ void ad_eidolon_start (Ent self)
 	bi::droptofloor ();
 	if (!QI (qc::ad_walkmove (self, 0.0f, 0.0f)))
 	{
-		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->classname, qstr::at, self->origin, qstr::nl_2);
+		game::dprint (QS ("\333\323\324\325\303\313\335 "), self->classname, QS (" at "), self->origin, QS ("\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		bi::remove (self);
 	}
@@ -1188,9 +1153,9 @@ void ad_eidolon_start (Ent self)
 		self.set (&qfields::ad_tetherrange, qk::ad_MONAI_MAXEIDO);
 	}
 	self.set (&qfields::ad_message2, self->target);
-	self.set (&qfields::ad_deathtarget, qstr::empty);
-	self.set (&qfields::ad_target2, qstr::empty);
-	self.set (&qfields::target, qstr::empty);
+	self.set (&qfields::ad_deathtarget, QS (""));
+	self.set (&qfields::ad_target2, QS (""));
+	self.set (&qfields::target, QS (""));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_eidolon_stand1));
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_eidolon_walk1));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_eidolon_walk1));
@@ -1207,7 +1172,7 @@ void ad_monster_eidolon (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_bosseidolon_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_bosseidolon.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_EIDO1));
 	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK1));
@@ -1218,28 +1183,28 @@ void ad_monster_eidolon (Ent self)
 	self.set (&qfields::ad_gib2mdl, game::Str (G->ad_MODEL_PROJ_GROCK2));
 	self.set (&qfields::ad_gib2frame, 9.0f);
 	self.set (&qfields::ad_gib1frame, 9.0f);
-	self.set (&qfields::ad_idle_sound, qstr::eidolon_idle1_wav);
-	self.set (&qfields::ad_idle_sound2, qstr::eidolon_idle2_wav);
-	self.set (&qfields::ad_pain_sound, qstr::eidolon_pain_wav);
-	self.set (&qfields::ad_sight_sound, qstr::eidolon_sight_wav);
+	self.set (&qfields::ad_idle_sound, QS ("eidolon/idle1.wav"));
+	self.set (&qfields::ad_idle_sound2, QS ("eidolon/idle2.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("eidolon/pain.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("eidolon/sight.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_sight_sound);
-	bi::precache_sound (qstr::eidolon_death_wav);
-	bi::precache_sound (qstr::eidolon_explode_death_wav);
-	bi::precache_sound (qstr::eidolon_implode_death_wav);
-	bi::precache_sound (qstr::eidolon_elec_arch1_wav);
-	bi::precache_sound (qstr::eidolon_elec_arch2_wav);
-	bi::precache_sound (qstr::eidolon_attacka_wav);
-	bi::precache_sound (qstr::eidolon_rock_hit1_wav);
-	bi::precache_sound (qstr::eidolon_rock_hit2_wav);
-	bi::precache_sound (qstr::eidolon_attackc_wav);
+	bi::precache_sound (QS ("eidolon/death.wav"));
+	bi::precache_sound (QS ("eidolon/explode_death.wav"));
+	bi::precache_sound (QS ("eidolon/implode_death.wav"));
+	bi::precache_sound (QS ("eidolon/elec_arch1.wav"));
+	bi::precache_sound (QS ("eidolon/elec_arch2.wav"));
+	bi::precache_sound (QS ("eidolon/attacka.wav"));
+	bi::precache_sound (QS ("eidolon/rock_hit1.wav"));
+	bi::precache_sound (QS ("eidolon/rock_hit2.wav"));
+	bi::precache_sound (QS ("eidolon/attackc.wav"));
 	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK1));
 	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK2));
 	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK3));
 	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK4));
-	bi::precache_sound (qstr::eidolon_attacke_wav);
+	bi::precache_sound (QS ("eidolon/attacke.wav"));
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// Static item, no movement
@@ -1254,7 +1219,7 @@ void ad_monster_eidolon (Ent self)
 	self.set (&qfields::ad_bossflag, 1.0f);
 	// Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_pulverized_by_the_sculptor_nl);
+	self.set (&qfields::ad_deathstring, QS (" was pulverized by the Sculptor\n"));
 	// Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// Model animations at 20fps
@@ -1275,11 +1240,11 @@ void ad_monster_eidolon (Ent self)
 	self.set (&qfields::ad_infightextra, 3.0f);
 	// New rocky skin
 	self.set (&qfields::skin, 1.0f);
-	self.set (&qfields::ad_stepc1, qstr::eidolon_footstep1_wav);
-	self.set (&qfields::ad_stepc2, qstr::eidolon_footstep2_wav);
-	self.set (&qfields::ad_stepc3, qstr::eidolon_footstep3_wav);
-	self.set (&qfields::ad_stepc4, qstr::eidolon_footstep4_wav);
-	self.set (&qfields::ad_stepc5, qstr::eidolon_footstep1_wav);
+	self.set (&qfields::ad_stepc1, QS ("eidolon/footstep1.wav"));
+	self.set (&qfields::ad_stepc2, QS ("eidolon/footstep2.wav"));
+	self.set (&qfields::ad_stepc3, QS ("eidolon/footstep3.wav"));
+	self.set (&qfields::ad_stepc4, QS ("eidolon/footstep4.wav"));
+	self.set (&qfields::ad_stepc5, QS ("eidolon/footstep1.wav"));
 	bi::precache_sound (self->ad_stepc1);
 	bi::precache_sound (self->ad_stepc2);
 	bi::precache_sound (self->ad_stepc3);
@@ -1290,9 +1255,9 @@ void ad_monster_eidolon (Ent self)
 	self.set (&qfields::ad_classgroup, qk::ad_CG_STONE);
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	self.set (&qfields::style, 0.0f);
-	if (QCPP_SEQ (self->targetname, qstr::empty))
+	if (QCPP_SEQ (self->targetname, QS ("")))
 	{
-		bi::dprint (qstr::missing_trigger_name_nl);
+		bi::dprint (QS ("\333\305\311\304\317\337\302\317\323\323\335 Missing trigger name!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		return;
 	}

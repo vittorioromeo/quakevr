@@ -17,19 +17,6 @@ constexpr int MOTD = 7702;
 constexpr int CheckMOTD = 7703;
 constexpr int SetMOTD = 7704;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm teamplay {62418}; // "teamplay "
-constexpr game::StrImm welcome_to_nl_the_dissolution_of {62419}; // "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entert..."
-constexpr game::StrImm welcome_to_nl_the_dissolution_of_2 {62420}; // "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entert..."
-constexpr game::StrImm welcome_to_nl_the_dissolution_of_3 {62421}; // "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entert..."
-constexpr game::StrImm welcome_to_nl_the_dissolution_of_4 {62422}; // "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entert..."
-constexpr game::StrImm welcome_to_nl_the_dissolution_of_5 {62423}; // "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entert..."
-constexpr game::StrImm welcome_to_nl_the_dissolution_of_6 {62424}; // "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entert..."
-constexpr game::StrImm welcome_to_nl_the_dissolution_of_7 {62425}; // "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entert..."
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -46,15 +33,16 @@ void MOTD_ (Ent self)
 		if ((G->teamplay > 3.0f) && (G->teamplay < 7.0f))
 		{
 			int tp = bi::ftos (G->teamplay).id ();
-			qc::stuffcmd (self, qstr::teamplay);
+			qc::stuffcmd (self, QS ("teamplay "));
 			qc::stuffcmd (self, game::Str (tp));
-			qc::stuffcmd (self, qstr::nl);
+			qc::stuffcmd (self, QS ("\n"));
 		}
 		self.set (&qfields::motd_time, G->time + 1.0f);
 		self.set (&qfields::motd_count, self->motd_count + 1.0f);
 		if (G->teamplay == qk::TEAM_DMATCH_TAG)
 		{
-			qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of);
+			qc::centerprint (self,
+			                 QS ("Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nDeathmatch Tag!\n"));
 			return;
 		}
 		if (G->teamplay == qk::TEAM_CTF)
@@ -62,11 +50,13 @@ void MOTD_ (Ent self)
 			if (self->steam == qk::TEAM1)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are ......... team!\n");
-				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_2);
+				qc::centerprint (self,
+				                 QS ("Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are \357\277\275\357\277\275\357\277\275 team!\n"));
 				return;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are ............ team!\n");
-			qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_3);
+			qc::centerprint (self,
+			                 QS ("Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are \357\277\275\357\277\275\357\277\275\357\277\275 team!\n"));
 			return;
 		}
 		if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
@@ -74,11 +64,13 @@ void MOTD_ (Ent self)
 			if (self->steam == qk::TEAM1)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are ......... team!\n");
-				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_4);
+				qc::centerprint (self,
+				                 QS ("Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are \357\277\275\357\277\275\357\277\275 team!\n"));
 				return;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are ............ team!\n");
-			qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_5);
+			qc::centerprint (self,
+			                 QS ("Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are \357\277\275\357\277\275\357\277\275\357\277\275 team!\n"));
 			return;
 		}
 		if (G->teamplay == qk::TEAM_CTF_ALT)
@@ -86,17 +78,20 @@ void MOTD_ (Ent self)
 			if (self->steam == qk::TEAM1)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ......... team!\n");
-				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_6);
+				qc::centerprint (self,
+				                 QS ("Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are \357\277\275\357\277\275\357\277\275 team!\n"));
 				return;
 			}
 			if (self->steam == qk::TEAM2)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ............ team!\n");
-				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_7);
+				qc::centerprint (self,
+				                 QS ("Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are \357\277\275\357\277\275\357\277\275\357\277\275 team!\n"));
 				return;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ............ team!\n");
-			qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_7);
+			qc::centerprint (self,
+			                 QS ("Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are \357\277\275\357\277\275\357\277\275\357\277\275 team!\n"));
 		}
 		return;
 	}

@@ -29,25 +29,6 @@ constexpr int VR_DropCapTest_Count = 4069;
 constexpr int VR_DropCapTest_Think = 4070;
 constexpr int VR_DropCapTest_Frame = 4071;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dctest_grunts_g_the_most_lying {58914}; // "dctest: grunts %g, the most lying at a tick %g (cap %g), ..."
-constexpr game::StrImm dctest_lying_g_the_most_g {58911}; // "dctest: lying %g (the most %g), oldest made at %.2f, newe..."
-constexpr game::StrImm dctest_no_player_or_already_running {58917}; // "dctest: no player, or already running\n"
-constexpr game::StrImm dctest_others_s_s_s_a {58921}; // "dctest: others %s %s %s, a chainsaw thrown up\n"
-constexpr game::StrImm dctest_s_nl {58916}; // "dctest: %s\n"
-constexpr game::StrImm dctest_the_thrown_chainsaw_went_at {58912}; // "dctest: the thrown chainsaw went at %.2f (its speed %.0f ..."
-constexpr game::StrImm dctest_took_one_hands_g_g {58913}; // "dctest: took one: hands %g %g\n"
-constexpr game::StrImm fail {53507}; // "FAIL"
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm pass {53506}; // "PASS"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm the_thrown_chainsaw_went_in_flight {58915}; // "the thrown chainsaw went in flight %g\n"
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm vr_dropcap_test {51941}; // "vr_dropcap_test"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -63,7 +44,7 @@ float VR_DropCapTest_Count (float xPrint)
 	float n = 0.0f;
 	float oldest = 1000000.0f;
 	float newest = -1000000.0f;
-	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 	while (frame.turn () && e)
 	{
 		if (qc::VR_EnemyWeapons_Counted (Ent (e)) != 0.0f)
@@ -72,11 +53,11 @@ float VR_DropCapTest_Count (float xPrint)
 			oldest = qbi::min_ (oldest, E (e)->vr_drop_born);
 			newest = qbi::max_ (newest, E (e)->vr_drop_born);
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("thrown_weapon")).ofs ();
 	}
 	if (xPrint != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::dctest_lying_g_the_most_g,
+		bi::dprint (bi::sprintf (QS ("dctest: lying %g (the most %g), oldest made at %.2f, newest at %.2f, now %.2f\n"),
 		                         n,
 		                         qbi::cvar_hget (G->cvarh_vr_enemy_weapon_drop_max),
 		                         oldest,
@@ -90,7 +71,7 @@ float VR_DropCapTest_Count (float xPrint)
 void VR_DropCapTest_Think ()
 {
 	QCPP_FN (VR_DropCapTest_Think);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	QSETF (G->self, fld::nextthink, 277637, G->time + 0.100000001f);
 	F (OFS_RETURN) = qc::VR_DropCapTest_Count (0.0f);
 	G->vr_dct_maxseen = qbi::max_ (G->vr_dct_maxseen, F (OFS_RETURN));
@@ -101,9 +82,11 @@ void VR_DropCapTest_Think ()
 		{
 			G->vr_dct_flyfaded = 1.0f;
 		}
-		if (QCPP_SNE (E (G->vr_dct_flyer)->classname, qstr::thrown_weapon) || E (G->vr_dct_flyer)->vr_drop_fade)
+		if (QCPP_SNE (E (G->vr_dct_flyer)->classname, QS ("thrown_weapon")) || E (G->vr_dct_flyer)->vr_drop_fade)
 		{
-			bi::dprint (bi::sprintf (qstr::dctest_the_thrown_chainsaw_went_at, G->time, G->vr_dct_lastspeed));
+			bi::dprint (bi::sprintf (QS ("dctest: the thrown chainsaw went at %.2f (its speed %.0f just before)\n"),
+			                         G->time,
+			                         G->vr_dct_lastspeed));
 			G->vr_dct_flyer = G->world;
 		}
 		else
@@ -111,23 +94,23 @@ void VR_DropCapTest_Think ()
 			G->vr_dct_lastspeed = qbi::vlen (E (G->vr_dct_flyer)->velocity);
 		}
 	}
-	int m = bi::find (G->world, fld::classname, qstr::monster_army).ofs ();
+	int m = bi::find (G->world, fld::classname, QS ("monster_army")).ofs ();
 	while (frame.turn () && m)
 	{
 		if ((E (m)->health > 0.0f) && E (m)->takedamage && (float)((int)E (m)->flags & (int)qk::FL_MONSTER))
 		{
 			qc::T_Damage (Ent (m), Ent (p), Ent (p), E (m)->health + 1.0f);
 		}
-		m = bi::find (Ent (m), fld::classname, qstr::monster_army).ofs ();
+		m = bi::find (Ent (m), fld::classname, QS ("monster_army")).ofs ();
 	}
 	float t0 = !G->vr_dct_tookone;
 	if (QI (t0))
 	{
-		bi::find (G->world, fld::classname, qstr::thrown_weapon);
+		bi::find (G->world, fld::classname, QS ("thrown_weapon"));
 	}
 	if (t0 && F (OFS_RETURN))
 	{
-		int w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+		int w = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 		while (frame.turn () && w)
 		{
 			if ((E (w)->weapon == WID_GRUNTGUN) && (qbi::vlen (E (w)->velocity) < 5.0f) && !G->vr_dct_tookone)
@@ -138,11 +121,11 @@ void VR_DropCapTest_Think ()
 				}
 				G->vr_dct_tookone = 1.0f;
 				// dprint(sprintf("dctest: took one: hands %g %g\n", VRGetEntWeapon(p, cVR_MainHand), VRGetEntWeapon(p, cVR_OffHand)));
-				bi::dprint (bi::sprintf (qstr::dctest_took_one_hands_g_g,
+				bi::dprint (bi::sprintf (QS ("dctest: took one: hands %g %g\n"),
 				                         E (p)->weapon + (E (p)->weapon2 * 0.0f),
 				                         (E (p)->weapon * 0.0f) + E (p)->weapon2));
 			}
-			w = bi::find (Ent (w), fld::classname, qstr::thrown_weapon).ofs ();
+			w = bi::find (Ent (w), fld::classname, QS ("thrown_weapon")).ofs ();
 		}
 	}
 	if (G->vr_dct_made < G->vr_dct_total)
@@ -172,21 +155,27 @@ void VR_DropCapTest_Think ()
 	{
 		return;
 	}
-	float t3 = QCPP_SEQ (E (G->vr_dct_other1)->classname, qstr::thrown_weapon) +
-	           QCPP_SEQ (E (G->vr_dct_other2)->classname, qstr::thrown_weapon);
-	float others = t3 + QCPP_SEQ (E (G->vr_dct_other3)->classname, qstr::thrown_weapon);
+	float t3 = QCPP_SEQ (E (G->vr_dct_other1)->classname, QS ("thrown_weapon")) +
+	           QCPP_SEQ (E (G->vr_dct_other2)->classname, QS ("thrown_weapon"));
+	float others = t3 + QCPP_SEQ (E (G->vr_dct_other3)->classname, QS ("thrown_weapon"));
 	// float held = VRGetEntWeapon(p, cVR_MainHand) == WID_GRUNTGUN || VRGetEntWeapon(p, cVR_OffHand) == WID_GRUNTGUN;
 	float held = ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_GRUNTGUN) ||
 	             (((E (p)->weapon * 0.0f) + E (p)->weapon2) == WID_GRUNTGUN);
 	float most = qbi::cvar_hget (G->cvarh_vr_enemy_weapon_drop_max);
-	bi::dprint (bi::sprintf (qstr::dctest_grunts_g_the_most_lying, G->vr_dct_made, G->vr_dct_maxseen, most, others, held));
-	bi::dprint (bi::sprintf (qstr::the_thrown_chainsaw_went_in_flight, G->vr_dct_flyfaded));
+	bi::dprint (
+	    bi::sprintf (QS ("dctest: grunts %g, the most lying at a tick %g (cap %g), other weapons kept %g of 3, held %g, "),
+	                 G->vr_dct_made,
+	                 G->vr_dct_maxseen,
+	                 most,
+	                 others,
+	                 held));
+	bi::dprint (bi::sprintf (QS ("the thrown chainsaw went in flight %g\n"), G->vr_dct_flyfaded));
 	qc::VR_DropCapTest_Count (1.0f);
 	bi::dprint (
-	    bi::sprintf (qstr::dctest_s_nl,
+	    bi::sprintf (QS ("dctest: %s\n"),
 	                 (((most <= 0.0f) || (G->vr_dct_maxseen <= most)) && (others == 3.0f)) && held && (!G->vr_dct_flyfaded)
-	                     ? qstr::pass.id ()
-	                     : qstr::fail.id ()));
+	                     ? QS ("PASS").id ()
+	                     : QS ("FAIL").id ()));
 	bi::remove (G->self);
 	G->vr_dct_runner = G->world;
 }
@@ -200,16 +189,16 @@ void VR_DropCapTest_Frame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_dropcap_test, qstr::n0);
+	bi::cvar_set (QS ("vr_dropcap_test"), QS ("0"));
 	if (request == 2.0f)
 	{
 		qc::VR_DropCapTest_Count (1.0f);
 		return;
 	}
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (QCPP_ENOT (p) || G->vr_dct_runner.bits ())
 	{
-		bi::dprint (qstr::dctest_no_player_or_already_running);
+		bi::dprint (QS ("dctest: no player, or already running\n"));
 		return;
 	}
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
@@ -281,7 +270,7 @@ void VR_DropCapTest_Frame ()
 	// (counted from now: as an ogre's drop would be)
 	qc::VR_EnemyWeapons_MakeRoom (G->vr_dct_flyer);
 	G->vr_dct_lastspeed = 900.0f;
-	bi::dprint (bi::sprintf (qstr::dctest_others_s_s_s_a,
+	bi::dprint (bi::sprintf (QS ("dctest: others %s %s %s, a chainsaw thrown up\n"),
 	                         E (G->vr_dct_other1)->netname.bits (),
 	                         E (G->vr_dct_other2)->netname.bits (),
 	                         E (G->vr_dct_other3)->netname.bits ()));
@@ -296,7 +285,7 @@ void VR_DropCapTest_Frame ()
 	G->vr_dct_flyfaded = 0.0f;
 	G->vr_dct_done = 0.0f;
 	G->vr_dct_runner = Ent (bi::spawn ().ofs ());
-	G->vr_dct_runner.set (&qfields::classname, qstr::vr_dropcap_test);
+	G->vr_dct_runner.set (&qfields::classname, QS ("vr_dropcap_test"));
 	G->vr_dct_runner.set (&qfields::think, game::Fn (fnum::VR_DropCapTest_Think));
 	G->vr_dct_runner.set (&qfields::nextthink, G->time + 0.100000001f);
 }

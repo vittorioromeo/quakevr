@@ -38,24 +38,6 @@ constexpr int VR_Liquid_Monster = 3862;
 constexpr int VR_Liquids_Frame = 3863;
 constexpr int VR_AirSupply = 3864;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm lava {55304}; // "lava"
-constexpr game::StrImm liquid_s_drowned_for_g_health {58487}; // "liquid: %s drowned for %g, health %g\n"
-constexpr game::StrImm liquid_s_in_s_level_g {58488}; // "liquid: %s in %s (level %g) not burnt (vr_enemy_liquid_da..."
-constexpr game::StrImm liquid_s_in_s_level_g_2 {58490}; // "liquid: %s in %s (level %g) burnt for %g at %g s, health ..."
-constexpr game::StrImm monster_armagon {53658}; // "monster_armagon"
-constexpr game::StrImm monster_boss {53517}; // "monster_boss"
-constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
-constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
-constexpr game::StrImm monster_oldone {53858}; // "monster_oldone"
-constexpr game::StrImm monster_oldone_new {53860}; // "monster_oldone_new"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm player_inlava_wav {56565}; // "player/inlava.wav"
-constexpr game::StrImm player_slimbrn2_wav {56567}; // "player/slimbrn2.wav"
-constexpr game::StrImm slime {58489}; // "slime"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -214,9 +196,9 @@ float VR_Liquid_Immune (Ent e)
 	{
 		return 1.0f;
 	}
-	if ((QCPP_SEQ (E (e)->classname, qstr::monster_boss) || QCPP_SEQ (E (e)->classname, qstr::monster_oldone) ||
-	     QCPP_SEQ (E (e)->classname, qstr::monster_oldone_new) || QCPP_SEQ (E (e)->classname, qstr::monster_armagon) ||
-	     QCPP_SEQ (E (e)->classname, qstr::monster_dragon) || QCPP_SEQ (E (e)->classname, qstr::monster_lava_man)) ||
+	if ((QCPP_SEQ (E (e)->classname, QS ("monster_boss")) || QCPP_SEQ (E (e)->classname, QS ("monster_oldone")) ||
+	     QCPP_SEQ (E (e)->classname, QS ("monster_oldone_new")) || QCPP_SEQ (E (e)->classname, QS ("monster_armagon")) ||
+	     QCPP_SEQ (E (e)->classname, QS ("monster_dragon")) || QCPP_SEQ (E (e)->classname, QS ("monster_lava_man"))) ||
 	    qc::VR_IsDummy (e))
 	{
 		return 1.0f;
@@ -290,10 +272,12 @@ void VR_Liquid_Monster (Ent e, float hurt)
 				return;
 			}
 			e.set (&qfields::vr_liquid_dmg, qbi::min_ (15.0f, E (e)->vr_liquid_dmg + 2.0f));
-			float drownDamage = QCPP_SEQ (E (e)->classname, qstr::monster_zombie) ? E (e)->health + 40.0f : E (e)->vr_liquid_dmg;
+			float drownDamage = QCPP_SEQ (E (e)->classname, QS ("monster_zombie")) ? E (e)->health + 40.0f : E (e)->vr_liquid_dmg;
 			qc::T_Damage (e, G->world, G->world, drownDamage);
-			bi::dprint (
-			    bi::sprintf (qstr::liquid_s_drowned_for_g_health, E (e)->classname.bits (), E (e)->vr_liquid_dmg, E (e)->health));
+			bi::dprint (bi::sprintf (QS ("liquid: %s drowned for %g, health %g\n"),
+			                         E (e)->classname.bits (),
+			                         E (e)->vr_liquid_dmg,
+			                         E (e)->health));
 		}
 		e.set (&qfields::vr_liquid_in, kind);
 		return;
@@ -309,12 +293,13 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	{
 		e.set (&qfields::vr_liquid_in, 0.0f);
 		e.set (&qfields::vr_liquid_next, G->time + 1.0f);
-		bi::dprint (bi::sprintf (qstr::liquid_s_in_s_level_g,
-		                         E (e)->classname.bits (),
-		                         kind == qk::CONTENT_LAVA ? qstr::lava.id () : qstr::slime.id (),
-		                         level,
-		                         G->time,
-		                         E (e)->health));
+		bi::dprint (
+		    bi::sprintf (QS ("liquid: %s in %s (level %g) not burnt (vr_enemy_liquid_damage 0) at %g s, health %g\n"),
+		                 E (e)->classname.bits (),
+		                 kind == qk::CONTENT_LAVA ? QS ("lava").id () : QS ("slime").id (),
+		                 level,
+		                 G->time,
+		                 E (e)->health));
 		return;
 	}
 	if (E (e)->vr_liquid_in != kind)
@@ -322,11 +307,11 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		e.set (&qfields::vr_liquid_in, kind);
 		if (kind == qk::CONTENT_LAVA)
 		{
-			qc::sound (e, qk::CHAN_BODY, qstr::player_inlava_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (e, qk::CHAN_BODY, QS ("player/inlava.wav"), 1.0f, qk::ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (e, qk::CHAN_BODY, qstr::player_slimbrn2_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (e, qk::CHAN_BODY, QS ("player/slimbrn2.wav"), 1.0f, qk::ATTN_NORM);
 		}
 	}
 	if (kind == qk::CONTENT_LAVA)
@@ -334,7 +319,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		F (OFS_RETURN) = qc::VR_Liquid_BurnEvery (kind);
 		QSETF (e, fld::vr_liquid_next, 261334, G->time + F (OFS_RETURN));
 		dmg = qc::VR_Liquid_BurnDamage (kind, level);
-		if ((E (e)->health > 0.0f) && QCPP_SEQ (E (e)->classname, qstr::monster_zombie))
+		if ((E (e)->health > 0.0f) && QCPP_SEQ (E (e)->classname, QS ("monster_zombie")))
 		{
 			// burnt up: a zombie only dies of a hit its size (zombie_pain)
 			dmg = E (e)->health + 40.0f;
@@ -350,9 +335,9 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	qc::T_Damage (e, G->world, G->world, dmg);
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::liquid_s_in_s_level_g_2,
+		bi::dprint (bi::sprintf (QS ("liquid: %s in %s (level %g) burnt for %g at %g s, health %g\n"),
 		                         E (e)->classname.bits (),
-		                         kind == qk::CONTENT_LAVA ? qstr::lava.id () : qstr::slime.id (),
+		                         kind == qk::CONTENT_LAVA ? QS ("lava").id () : QS ("slime").id (),
 		                         level,
 		                         dmg,
 		                         G->time,

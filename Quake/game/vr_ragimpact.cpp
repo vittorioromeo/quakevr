@@ -42,53 +42,6 @@ constexpr int VR_RagImpact_CrushPush = 9431;
 constexpr int VR_RagImpact_CrushSound = 9432;
 constexpr int VR_RagImpact_Crush = 9433;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_corpse {58543}; // "a corpse"
-constexpr game::StrImm a_limb_worn_through_by_impacts {63942}; // "a limb worn through by impacts"
-constexpr game::StrImm a_ragdoll {58542}; // "a ragdoll"
-constexpr game::StrImm big {63966}; // ", big"
-constexpr game::StrImm crushed_s_s_you_landing_at {63965}; // "crushed (%s%s), you landing at %.1f m/s, wearing %.2f"
-constexpr game::StrImm demon_dland2_wav {53818}; // "demon/dland2.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
-constexpr game::StrImm gib_something_popped {63962}; // "gib (something popped)"
-constexpr game::StrImm head {57789}; // "head"
-constexpr game::StrImm held {63950}; // " held"
-constexpr game::StrImm impact {63939}; // "impact"
-constexpr game::StrImm its_head_pops {63941}; // ", its head pops"
-constexpr game::StrImm its_head_worn_through_by_impacts {63940}; // "its head worn through by impacts"
-constexpr game::StrImm limb {58042}; // "limb"
-constexpr game::StrImm limb_g {62301}; // "limb %g"
-constexpr game::StrImm manhandle_s_health_g_of_g {63935}; // "manhandle: %s (health %g of %g, staggered %.2f s ago): kn..."
-constexpr game::StrImm nothing_touched {63953}; // "nothing touched"
-constexpr game::StrImm piece_g_at_v {63952}; // "piece %g at %v"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm ragimpact_crush_push_s_s_part {63960}; // "ragimpact crush push: %s's part at %v down and out at %.0..."
-constexpr game::StrImm ragimpact_crush_s_under_your_feet {63951}; // "ragimpact crush: %s under your feet at %v: %s\n"
-constexpr game::StrImm ragimpact_crush_sound_s_volume_2f {63961}; // "ragimpact crush sound: %s, volume %.2f\n"
-constexpr game::StrImm ragimpact_landed_at_0f_u_s {63964}; // "ragimpact: landed at %.0f u/s: no monster under your feet\n"
-constexpr game::StrImm ragimpact_s_corpse_s_s_1f {63938}; // "ragimpact: %s corpse, %s: %s, %.1f into its %s (worn %.1f..."
-constexpr game::StrImm ragimpact_s_dented_at_its_s {63948}; // "ragimpact: %s dented at its %s (%.1f damage, into %v)\n"
-constexpr game::StrImm ragimpact_s_health_g_s_1f {63944}; // "ragimpact: %s (health %g), %s: %.1f damage"
-constexpr game::StrImm ragimpact_stomp_s_0f_kg_knocked {63959}; // "ragimpact stomp: %s (%.0f kg) knocked down, health %g: la..."
-constexpr game::StrImm ragimpact_stomp_s_0f_kg_stands {63956}; // "ragimpact stomp: %s (%.0f kg) stands: landed at %.0f u/s,..."
-constexpr game::StrImm ragimpact_stomp_s_cannot_be_knocked {63954}; // "ragimpact stomp: %s cannot be knocked down (knockdown %g,..."
-constexpr game::StrImm ragimpact_stomp_s_no_ragdoll_no {63958}; // "ragimpact stomp: %s: no ragdoll (no room)\n"
-constexpr game::StrImm ragimpact_stomp_s_stands_its_group {63957}; // "ragimpact stomp: %s stands: its group's Knockdown Chance ..."
-constexpr game::StrImm ragsmash_s_at_v_out_v {63946}; // "ragsmash: %s at %v (out %v), %.1f m/s, %.1f past the leas..."
-constexpr game::StrImm staggered {55917}; // "staggered"
-constexpr game::StrImm standing {58499}; // "standing"
-constexpr game::StrImm struck_at_1f_m_s_1f {63949}; // "struck at %.1f m/s (%.1f raw)%s, %.1f kg behind it"
-constexpr game::StrImm the_limb_pops {63943}; // ", the limb pops"
-constexpr game::StrImm thud_nothing_popped {63963}; // "thud (nothing popped)"
-constexpr game::StrImm to_its_s_worn_1f_of {63945}; // " to its %s (worn %.1f of %.1f)%s\n"
-constexpr game::StrImm torso {63937}; // "torso"
-constexpr game::StrImm weak {63936}; // "weak"
-constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -150,12 +103,12 @@ float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
 	bi::haptic (xHand, 0.0f, 0.119999997f, 50.0f, 0.699999988f);
 	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::manhandle_s_health_g_of_g,
+		bi::dprint (bi::sprintf (QS ("manhandle: %s (health %g of %g, staggered %.2f s ago): knocked down, %s\n"),
 		                         E (m)->classname.bits (),
 		                         E (m)->health,
 		                         full,
 		                         E (m)->vr_kd_shaken > 0.0f ? G->time - E (m)->vr_kd_shaken : -1.0f,
-		                         why == 1.0f ? qstr::staggered.id () : qstr::weak.id ()));
+		                         why == 1.0f ? QS ("staggered").id () : QS ("weak").id ()));
 	}
 	return why;
 }
@@ -210,7 +163,7 @@ Ent VR_RagImpact_By (Ent m)
 	QCPP_FN (VR_RagImpact_By);
 	float t1 = F (77502); // (read before written on a path: the VM's slot)
 	float t0;
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && (p != G->world.ofs ()))
 	{
 		t0 = qc::VR_Carry_Held (Ent (p), qk::cVR_MainHand) == m;
@@ -222,7 +175,7 @@ Ent VR_RagImpact_By (Ent m)
 		{
 			return Ent (p);
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 	t0 = E (m)->vr_rag_letgo != G->world;
 	if (QI (t0))
@@ -318,18 +271,18 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 	glm::vec3 vel = qbi::normalize (xAt - mid) * 200.0f;
 	if (xPiece == 0.0f)
 	{
-		ternary = qstr::head.id ();
+		ternary = QS ("head").id ();
 	}
 	else
 	{
 		if (xPiece > 0.0f)
 		{
-			t0 = bi::sprintf (qstr::limb_g, xPiece).bits ();
+			t0 = bi::sprintf (QS ("limb %g"), xPiece).bits ();
 			ternary_77517 = QI (t0);
 		}
 		else
 		{
-			ternary_77517 = qstr::torso.id ();
+			ternary_77517 = QS ("torso").id ();
 		}
 		ternary = ternary_77517;
 	}
@@ -352,7 +305,7 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 		if (loud != 0.0f)
 		{
 			t0 = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, xPiece));
-			bi::dprint (bi::sprintf (qstr::ragimpact_s_corpse_s_s_1f,
+			bi::dprint (bi::sprintf (QS ("ragimpact: %s corpse, %s: %s, %.1f into its %s (worn %.1f of %.1f)\n"),
 			                         E (m)->classname.bits (),
 			                         xWhat,
 			                         E (xBy)->classname.bits (),
@@ -363,7 +316,7 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 		}
 		if (wear > 0.0f)
 		{
-			qc::VR_Limb_WearInto (m, xBy, xPiece, wear, vel, qk::QVR_DECAP_BLUNT, hp, qstr::impact);
+			qc::VR_Limb_WearInto (m, xBy, xPiece, wear, vel, qk::QVR_DECAP_BLUNT, hp, QS ("impact"));
 		}
 		return;
 	}
@@ -379,15 +332,15 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 		worn = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, xPiece));
 	}
 	float dmg = xDamage;
-	int pops = qstr::empty.id ();
+	int pops = QS ("").id ();
 	if ((xPiece == 0.0f) && (worn >= hp))
 	{
 		if (qc::VR_Decap_Arm (m, xBy, xAt, vel, qk::QVR_DECAP_BLUNT) != 0.0f)
 		{
 			// (sure: past its health, whatever the pop chances)
 			G->vr_decap_chance = 1000.0f;
-			G->vr_decap_why = qstr::its_head_worn_through_by_impacts;
-			pops = qstr::its_head_pops.id ();
+			G->vr_decap_why = QS ("its head worn through by impacts");
+			pops = QS (", its head pops").id ();
 		}
 		dmg = qbi::max_ (dmg, E (m)->health + 1.0f);
 	}
@@ -398,14 +351,15 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 		    qc::VR_Limb_Arm (m, xBy, xAt, vel, qk::QVR_DECAP_BLUNT, xPiece))
 		{
 			G->vr_decap_chance = 1000.0f;
-			G->vr_decap_why = qstr::a_limb_worn_through_by_impacts;
-			pops = qstr::the_limb_pops.id ();
+			G->vr_decap_why = QS ("a limb worn through by impacts");
+			pops = QS (", the limb pops").id ();
 		}
 	}
 	if (loud != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::ragimpact_s_health_g_s_1f, E (m)->classname.bits (), E (m)->health, xWhat, dmg));
-		bi::dprint (bi::sprintf (qstr::to_its_s_worn_1f_of, piece, worn, hp, pops));
+		bi::dprint (
+		    bi::sprintf (QS ("ragimpact: %s (health %g), %s: %.1f damage"), E (m)->classname.bits (), E (m)->health, xWhat, dmg));
+		bi::dprint (bi::sprintf (QS (" to its %s (worn %.1f of %.1f)%s\n"), piece, worn, hp, pops));
 	}
 	// (no kind: the ragdoll's own strike)
 	qc::VR_Hit_BeginAs (qk::QVR_HITKIND_NONE, 0.0f);
@@ -433,13 +387,13 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 	{
 		qc::sound_pitch (m,
 		                 qk::CHAN_AUTO,
-		                 qstr::zombie_z_hit_wav,
+		                 QS ("zombie/z_hit.wav"),
 		                 vol,
 		                 qk::ATTN_NORM,
 		                 (110.0f - (22.0f * t)) + (qc::crandom () * 4.0f));
 		qc::sound_pitch (m,
 		                 qk::CHAN_AUTO,
-		                 qstr::demon_dland2_wav,
+		                 QS ("demon/dland2.wav"),
 		                 vol * 0.600000024f,
 		                 qk::ATTN_NORM,
 		                 (104.0f - (14.0f * t)) + (qc::crandom () * 3.0f));
@@ -474,14 +428,15 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 	}
 	if (G->vr_rimp_test || F (OFS_RETURN))
 	{
-		bi::dprint (bi::sprintf (qstr::ragsmash_s_at_v_out_v,
-		                         E (m)->classname.bits (),
-		                         xAt,
-		                         n,
-		                         xSpeed,
-		                         xExcess,
-		                         vol,
-		                         bleeds != 0.0f ? size : 0.0f));
+		bi::dprint (
+		    bi::sprintf (QS ("ragsmash: %s at %v (out %v), %.1f m/s, %.1f past the least: sound %.2f, blood %g\n"),
+		                 E (m)->classname.bits (),
+		                 xAt,
+		                 n,
+		                 xSpeed,
+		                 xExcess,
+		                 vol,
+		                 bleeds != 0.0f ? size : 0.0f));
 	}
 }
 
@@ -540,15 +495,19 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 		if (G->vr_rimp_test || F (OFS_RETURN))
 		{
 			bi::dprint (
-			    bi::sprintf (qstr::ragimpact_s_dented_at_its_s,
+			    bi::sprintf (QS ("ragimpact: %s dented at its %s (%.1f damage, into %v)\n"),
 			                 E (m)->classname.bits (),
-			                 piece == 0.0f ? qstr::head.id () : (piece > 0.0f ? qstr::limb.id () : qstr::torso.id ()),
+			                 piece == 0.0f ? QS ("head").id () : (piece > 0.0f ? QS ("limb").id () : QS ("torso").id ()),
 			                 dmg,
 			                 xInto));
 		}
 		qc::VR_Wound_Slam (m, xAt, xInto, dmg, xHeld);
 	}
-	bi::sprintf (qstr::struck_at_1f_m_s_1f, xSpeed, xRaw, xHeld != 0.0f ? qstr::held.id () : qstr::empty.id (), xMass);
+	bi::sprintf (QS ("struck at %.1f m/s (%.1f raw)%s, %.1f kg behind it"),
+	             xSpeed,
+	             xRaw,
+	             xHeld != 0.0f ? QS (" held").id () : QS ("").id (),
+	             xMass);
 	qc::VR_RagImpact_Deal (m, Ent (by), xAt, piece, dmg, -1.0f, game::Str (QI (F (OFS_RETURN))));
 }
 
@@ -640,14 +599,15 @@ float VR_RagImpact_Underfoot (Ent m, glm::vec3 xFeet)
 	{
 		if (rank < 1000000.0f)
 		{
-			float t0 = bi::sprintf (qstr::piece_g_at_v, G->vr_rimp_piece, G->vr_rimp_at).bits ();
+			float t0 = bi::sprintf (QS ("piece %g at %v"), G->vr_rimp_piece, G->vr_rimp_at).bits ();
 			ternary_77518 = QI (t0);
 		}
 		else
 		{
-			ternary_77518 = qstr::nothing_touched.id ();
+			ternary_77518 = QS ("nothing touched").id ();
 		}
-		bi::dprint (bi::sprintf (qstr::ragimpact_crush_s_under_your_feet, E (m)->classname.bits (), xFeet, ternary_77518));
+		bi::dprint (
+		    bi::sprintf (QS ("ragimpact crush: %s under your feet at %v: %s\n"), E (m)->classname.bits (), xFeet, ternary_77518));
 	}
 	return rank;
 }
@@ -705,11 +665,12 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 		{
 			t0 = bi::isragdoll (m);
 			bi::canragdoll (m);
-			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_cannot_be_knocked,
-			                         E (m)->classname.bits (),
-			                         E (m)->vr_knockdown,
-			                         t0,
-			                         F (OFS_RETURN)));
+			bi::dprint (
+			    bi::sprintf (QS ("ragimpact stomp: %s cannot be knocked down (knockdown %g, ragdoll %g, canragdoll %g)\n"),
+			                 E (m)->classname.bits (),
+			                 E (m)->vr_knockdown,
+			                 t0,
+			                 F (OFS_RETURN)));
 		}
 		return 0.0f;
 	}
@@ -730,7 +691,11 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 	{
 		if (loud != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_0f_kg_stands, E (m)->classname.bits (), mass, xSpeed, need));
+			bi::dprint (bi::sprintf (QS ("ragimpact stomp: %s (%.0f kg) stands: landed at %.0f u/s, under %.0f\n"),
+			                         E (m)->classname.bits (),
+			                         mass,
+			                         xSpeed,
+			                         need));
 		}
 		return 0.0f;
 	}
@@ -740,7 +705,9 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 		if (loud != 0.0f)
 		{
 			float t90 = qc::VR_KD_Scale (m);
-			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_stands_its_group, E (m)->classname.bits (), t90));
+			bi::dprint (bi::sprintf (QS ("ragimpact stomp: %s stands: its group's Knockdown Chance %.2f\n"),
+			                         E (m)->classname.bits (),
+			                         t90));
 		}
 		return 0.0f;
 	}
@@ -762,7 +729,7 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 	{
 		if (loud != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_no_ragdoll_no, E (m)->classname.bits ()));
+			bi::dprint (bi::sprintf (QS ("ragimpact stomp: %s: no ragdoll (no room)\n"), E (m)->classname.bits ()));
 		}
 		return 0.0f;
 	}
@@ -775,13 +742,14 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 	}
 	if (loud != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_0f_kg_knocked,
-		                         E (m)->classname.bits (),
-		                         mass,
-		                         E (m)->health,
-		                         xSpeed,
-		                         need,
-		                         E (p)->velocity.z));
+		bi::dprint (
+		    bi::sprintf (QS ("ragimpact stomp: %s (%.0f kg) knocked down, health %g: landed at %.0f u/s (least %.0f), you bounce at %.0f u/s\n"),
+		                 E (m)->classname.bits (),
+		                 mass,
+		                 E (m)->health,
+		                 xSpeed,
+		                 need,
+		                 E (p)->velocity.z));
 	}
 	return 1.0f;
 }
@@ -846,7 +814,12 @@ void VR_RagImpact_CrushPush (Ent m, Ent p, glm::vec3 xAt, float xSpeed)
 	if (G->vr_rimp_test || F (OFS_RETURN))
 	{
 		bi::dprint (
-		    bi::sprintf (qstr::ragimpact_crush_push_s_s_part, E (m)->classname.bits (), xAt, v, flung, v * qk::VR_RIMP_PUSH_BODY));
+		    bi::sprintf (QS ("ragimpact crush push: %s's part at %v down and out at %.0f u/s, %g parts round it flung up at up to %.0f u/s\n"),
+		                 E (m)->classname.bits (),
+		                 xAt,
+		                 v,
+		                 flung,
+		                 v * qk::VR_RIMP_PUSH_BODY));
 	}
 }
 
@@ -859,7 +832,7 @@ void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage,
 	{
 		F (OFS_RETURN) = qbi::max_ (xDamage / 40.0f, xShare);
 		vol = qbi::min_ (1.0f, qbi::max_ (0.699999988f, F (OFS_RETURN)));
-		qc::sound (m, qk::CHAN_AUTO, qstr::player_udeath_wav, vol, qk::ATTN_NORM);
+		qc::sound (m, qk::CHAN_AUTO, QS ("player/udeath.wav"), vol, qk::ATTN_NORM);
 	}
 	else
 	{
@@ -869,8 +842,8 @@ void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage,
 		                                (xSpeed - least) /
 		                                    qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_pop) - least)));
 		vol = 0.449999988f + (0.400000006f * t);
-		qc::VR_SoundVaried (m, qk::CHAN_AUTO, qstr::fisthit_wav, vol, qk::ATTN_NORM);
-		qc::sound (m, qk::CHAN_AUTO, qstr::demon_dland2_wav, vol * 0.600000024f, qk::ATTN_NORM);
+		qc::VR_SoundVaried (m, qk::CHAN_AUTO, QS ("fisthit.wav"), vol, qk::ATTN_NORM);
+		qc::sound (m, qk::CHAN_AUTO, QS ("demon/dland2.wav"), vol * 0.600000024f, qk::ATTN_NORM);
 	}
 	if (!(G->vr_rimp_test != 0.0f))
 	{
@@ -878,8 +851,8 @@ void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage,
 	}
 	if (G->vr_rimp_test || F (OFS_RETURN))
 	{
-		bi::dprint (bi::sprintf (qstr::ragimpact_crush_sound_s_volume_2f,
-		                         xPopped != 0.0f ? qstr::gib_something_popped.id () : qstr::thud_nothing_popped.id (),
+		bi::dprint (bi::sprintf (QS ("ragimpact crush sound: %s, volume %.2f\n"),
+		                         xPopped != 0.0f ? QS ("gib (something popped)").id () : QS ("thud (nothing popped)").id (),
 		                         vol));
 	}
 }
@@ -958,7 +931,7 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 	{
 		if (G->vr_rimp_test && xOnGround)
 		{
-			bi::dprint (bi::sprintf (qstr::ragimpact_landed_at_0f_u_s, xSpeed));
+			bi::dprint (bi::sprintf (QS ("ragimpact: landed at %.0f u/s: no monster under your feet\n"), xSpeed));
 		}
 		return 0.0f;
 	}
@@ -1001,10 +974,10 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 		}
 		// (what comes off: a pop's gib sound)
 		float came = (G->vr_decap_count + G->vr_limb_pops) + G->vr_limb_cuts;
-		bi::sprintf (qstr::crushed_s_s_you_landing_at,
-		             upright != 0.0f ? qstr::standing.id ()
-		                             : (E (best)->health > 0.0f ? qstr::a_ragdoll.id () : qstr::a_corpse.id ()),
-		             big != 0.0f ? qstr::big.id () : qstr::empty.id (),
+		bi::sprintf (QS ("crushed (%s%s), you landing at %.1f m/s, wearing %.2f"),
+		             upright != 0.0f ? QS ("standing").id ()
+		                             : (E (best)->health > 0.0f ? QS ("a ragdoll").id () : QS ("a corpse").id ()),
+		             big != 0.0f ? QS (", big").id () : QS ("").id (),
 		             speed,
 		             share);
 		qc::VR_RagImpact_Deal (Ent (best), p, bestAt, bestPiece, dmg, share, game::Str (QI (F (OFS_RETURN))));

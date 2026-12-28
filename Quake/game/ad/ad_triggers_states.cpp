@@ -50,23 +50,6 @@ constexpr int ad_multi_wait = 10846;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm beta {68274}; // ") Beta ("
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {68268}; // "........ "
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm misc_secret3_wav {66953}; // "misc/secret3.wav"
-constexpr game::StrImm misc_secret_wav {56845}; // "misc/secret.wav"
-constexpr game::StrImm misc_trigger1_wav {56846}; // "misc/trigger1.wav"
-constexpr game::StrImm missing_model_key_nl {68269}; // ") missing MODEL key!\n"
-constexpr game::StrImm mod {68272}; // ") Mod ("
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm no_touch_no_targetname_nl {68270}; // "......... NO touch + NO targetname!\n"
-constexpr game::StrImm patch {68273}; // ") Patch ("
-constexpr game::StrImm space_lp {54256}; // " ("
-constexpr game::StrImm test {68271}; // "Test ("
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -107,22 +90,22 @@ void ad_trigger_bmodel_sounds (Ent self)
 	switch (qcpp_case (self->sounds))
 	{
 		case 1:
-			self.set (&qfields::noise, qstr::misc_secret_wav);
+			self.set (&qfields::noise, QS ("misc/secret.wav"));
 			break;
 		case 2:
 			self.set (&qfields::noise, game::Str (G->ad_SOUND_TALK));
 			break;
 		case 3:
-			self.set (&qfields::noise, qstr::misc_trigger1_wav);
+			self.set (&qfields::noise, QS ("misc/trigger1.wav"));
 			break;
 		case 4:
 			self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 			break;
 		case 6:
-			self.set (&qfields::noise, qstr::misc_secret3_wav);
+			self.set (&qfields::noise, QS ("misc/secret3.wav"));
 			break;
 	}
-	if (QI (QCPP_SNE (self->noise, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise, QS (""))))
 	{
 		bi::precache_sound (self->noise);
 	}
@@ -239,7 +222,7 @@ void ad_trigger_bmodel_fire ()
 			}
 		}
 	}
-	if (QI (QCPP_SNE (self->noise, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise, QS (""))))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 	}
@@ -468,7 +451,7 @@ void ad_trigger_bmodel_setup ()
 {
 	QCPP_FN (ad_trigger_bmodel_setup);
 	qc::ad_trigger_bmodel_default (game::self ());
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -487,9 +470,13 @@ void ad_trigger_bmodel_setup ()
 float ad_check_bmodel_keys (Ent self)
 {
 	QCPP_FN (ad_check_bmodel_keys);
-	if (QCPP_SEQ (self->model, qstr::empty))
+	if (QCPP_SEQ (self->model, QS ("")))
 	{
-		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->classname, qstr::space_lp, self->targetname, qstr::missing_model_key_nl);
+		game::dprint (QS ("\333\302\315\317\304\305\314\335 "),
+		              self->classname,
+		              QS (" ("),
+		              self->targetname,
+		              QS (") missing MODEL key!\n"));
 		// Useless entity
 		self.set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 		// Stationary
@@ -502,7 +489,7 @@ float ad_check_bmodel_keys (Ent self)
 		}
 		else
 		{
-			bi::setmodel (self, qstr::empty);
+			bi::setmodel (self, QS (""));
 		}
 		bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		self.set (&qfields::pos1, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -517,10 +504,10 @@ float ad_check_bmodel_keys (Ent self)
 float ad_check_bmodel_notouch (Ent self)
 {
 	QCPP_FN (ad_check_bmodel_notouch);
-	if (((float)((int)self->spawnflags & (int)qk::ad_TRIG_NOTOUCH) && QCPP_SEQ (self->targetname, qstr::empty)) &&
+	if (((float)((int)self->spawnflags & (int)qk::ad_TRIG_NOTOUCH) && QCPP_SEQ (self->targetname, QS (""))) &&
 	    self->health < 1.0f)
 	{
-		bi::dprint (qstr::no_touch_no_targetname_nl);
+		bi::dprint (QS ("\333\324\322\311\307\307\305\322\335 NO touch + NO targetname!\n"));
 		bi::setmodel (self, self->model);
 		self.set (&qfields::oldorigin, qc::ad_bmodel_origin (self));
 		qc::ad_spawn_marker (self->oldorigin, qk::ad_SPNMARK_YELLOW);
@@ -541,15 +528,15 @@ float ad_check_bmodel_modver (Ent self)
 			qc::ad_entity_hide (self);
 			return 1.0f;
 		}
-		game::dprint (qstr::test,
+		game::dprint (QS ("Test ("),
 		              self->ad_modver_check,
-		              qstr::mod,
+		              QS (") Mod ("),
 		              G->ad_mod_version,
-		              qstr::patch,
+		              QS (") Patch ("),
 		              G->ad_mod_patch,
-		              qstr::beta,
+		              QS (") Beta ("),
 		              G->ad_mod_beta,
-		              qstr::nl);
+		              QS (")\n"));
 		if (self->ad_modver_check.x > G->ad_mod_version)
 		{
 			return 0.0f;

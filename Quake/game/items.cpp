@@ -141,140 +141,6 @@ constexpr int forcegrabbable_touch = 3016;
 constexpr int random_regen = 7996;
 constexpr int itemTouch = 8334;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm an_object_at {53920}; // " an object at "
-constexpr game::StrImm armour {53907}; // "), armour "
-constexpr game::StrImm armour_not_worn_yours_is_as {53909}; // "armour: not worn, yours is as good\n"
-constexpr game::StrImm armour_over_the_torso_nl {53917}; // "armour: over the torso\n"
-constexpr game::StrImm armour_worn {53906}; // "armour: worn ("
-constexpr game::StrImm assertion_failure_nl_armor_touch_at {53898}; // "Assertion failure!\n'armor_touch' at 534\nExpression is f..."
-constexpr game::StrImm at {53810}; // " at "
-constexpr game::StrImm back_at {53905}; // " back at "
-constexpr game::StrImm backpack_an_empty_one_taken_silently {54019}; // "backpack: an empty one taken silently (%s, worn pack stat..."
-constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm biosuit {54009}; // "Biosuit"
-constexpr game::StrImm bonus_item_fell_out_of_level {53879}; // "Bonus item fell out of level!\n"
-constexpr game::StrImm box {53921}; // ", box "
-constexpr game::StrImm bug_attempting_to_pick_weapon_with_2 {53933}; // "BUG: Attempting to pick weapon with full hand."
-constexpr game::StrImm cells {54025}; // " cells"
-constexpr game::StrImm comma_space {54021}; // ", "
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm gold_key {53983}; // "gold key"
-constexpr game::StrImm gold_keycard {53987}; // "gold keycard"
-constexpr game::StrImm gold_runekey {53985}; // "gold runekey"
-constexpr game::StrImm health_nl {53896}; // " health\n"
-constexpr game::StrImm item_armor_shard {53901}; // "item_armor_shard"
-constexpr game::StrImm item_artifact_envirosuit {53999}; // "item_artifact_envirosuit"
-constexpr game::StrImm item_artifact_invisibility {53998}; // "item_artifact_invisibility"
-constexpr game::StrImm item_artifact_invulnerability {53997}; // "item_artifact_invulnerability"
-constexpr game::StrImm item_artifact_lavasuit {54000}; // "item_artifact_lavasuit"
-constexpr game::StrImm item_artifact_super_damage {54001}; // "item_artifact_super_damage"
-constexpr game::StrImm item_random_powerup {53996}; // "item_random_powerup"
-constexpr game::StrImm item_sigil {53882}; // "item_sigil"
-constexpr game::StrImm items_armor1_wav {53900}; // "items/armor1.wav"
-constexpr game::StrImm items_damage2_wav {54017}; // "items/damage2.wav"
-constexpr game::StrImm items_damage3_wav {53834}; // "items/damage3.wav"
-constexpr game::StrImm items_damage_wav {54016}; // "items/damage.wav"
-constexpr game::StrImm items_health1_wav {53894}; // "items/health1.wav"
-constexpr game::StrImm items_inv1_wav {54011}; // "items/inv1.wav"
-constexpr game::StrImm items_inv2_wav {54012}; // "items/inv2.wav"
-constexpr game::StrImm items_inv3_wav {54013}; // "items/inv3.wav"
-constexpr game::StrImm items_itembk2_wav {53877}; // "items/itembk2.wav"
-constexpr game::StrImm items_protect2_wav {54004}; // "items/protect2.wav"
-constexpr game::StrImm items_protect3_wav {53769}; // "items/protect3.wav"
-constexpr game::StrImm items_protect_wav {54003}; // "items/protect.wav"
-constexpr game::StrImm items_r_item1_wav {53884}; // "items/r_item1.wav"
-constexpr game::StrImm items_r_item2_wav {53889}; // "items/r_item2.wav"
-constexpr game::StrImm items_suit2_wav {54008}; // "items/suit2.wav"
-constexpr game::StrImm items_suit_wav {54007}; // "items/suit.wav"
-constexpr game::StrImm lava_nails {54026}; // " lava nails"
-constexpr game::StrImm maps_b_batt0_bsp {53963}; // "maps/b_batt0.bsp"
-constexpr game::StrImm maps_b_batt1_bsp {53962}; // "maps/b_batt1.bsp"
-constexpr game::StrImm maps_b_bh100_bsp {53888}; // "maps/b_bh100.bsp"
-constexpr game::StrImm maps_b_bh10_bsp {53883}; // "maps/b_bh10.bsp"
-constexpr game::StrImm maps_b_bh25_bsp {53893}; // "maps/b_bh25.bsp"
-constexpr game::StrImm maps_b_lnail0_bsp {53956}; // "maps/b_lnail0.bsp"
-constexpr game::StrImm maps_b_lnail1_bsp {53957}; // "maps/b_lnail1.bsp"
-constexpr game::StrImm maps_b_mrock0_bsp {53961}; // "maps/b_mrock0.bsp"
-constexpr game::StrImm maps_b_mrock1_bsp {53960}; // "maps/b_mrock1.bsp"
-constexpr game::StrImm maps_b_nail0_bsp {53954}; // "maps/b_nail0.bsp"
-constexpr game::StrImm maps_b_nail1_bsp {53955}; // "maps/b_nail1.bsp"
-constexpr game::StrImm maps_b_plas0_bsp {53965}; // "maps/b_plas0.bsp"
-constexpr game::StrImm maps_b_plas1_bsp {53964}; // "maps/b_plas1.bsp"
-constexpr game::StrImm maps_b_rock0_bsp {53958}; // "maps/b_rock0.bsp"
-constexpr game::StrImm maps_b_rock1_bsp {53959}; // "maps/b_rock1.bsp"
-constexpr game::StrImm maps_b_shell0_bsp {53949}; // "maps/b_shell0.bsp"
-constexpr game::StrImm maps_b_shell1_bsp {53950}; // "maps/b_shell1.bsp"
-constexpr game::StrImm maps_start_bsp {53881}; // "maps/start.bsp"
-constexpr game::StrImm misc_basekey_wav {53969}; // "misc/basekey.wav"
-constexpr game::StrImm misc_medkey_wav {53967}; // "misc/medkey.wav"
-constexpr game::StrImm misc_r_tele4_wav {53948}; // "misc/r_tele4.wav"
-constexpr game::StrImm misc_runekey_wav {53968}; // "misc/runekey.wav"
-constexpr game::StrImm multi_rockets {54027}; // " multi rockets"
-constexpr game::StrImm nails {54023}; // " nails"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm no_spawnflags {53989}; // "no spawnflags"
-constexpr game::StrImm noclass_spawned_at {53878}; // "noclass spawned at"
-constexpr game::StrImm not_taken_away_nl {53918}; // " not taken away\n"
-constexpr game::StrImm not_taken_you_have_it_nl {53916}; // " not taken (you have it)\n"
-constexpr game::StrImm pentagram_of_protection {54005}; // "Pentagram of Protection"
-constexpr game::StrImm pickup {53904}; // "pickup: "
-constexpr game::StrImm pickup_2 {53914}; // "pickup"
-constexpr game::StrImm plasma_balls {54028}; // " plasma balls"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm player_land_wav {53912}; // "player/land.wav"
-constexpr game::StrImm progs_armor_mdl {53922}; // "progs/armor.mdl"
-constexpr game::StrImm progs_b_g_key_mdl {53986}; // "progs/b_g_key.mdl"
-constexpr game::StrImm progs_b_s_key_mdl {53974}; // "progs/b_s_key.mdl"
-constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
-constexpr game::StrImm progs_end1_mdl {53990}; // "progs/end1.mdl"
-constexpr game::StrImm progs_end2_mdl {53991}; // "progs/end2.mdl"
-constexpr game::StrImm progs_end3_mdl {53992}; // "progs/end3.mdl"
-constexpr game::StrImm progs_end4_mdl {53993}; // "progs/end4.mdl"
-constexpr game::StrImm progs_g_light_mdl {53946}; // "progs/g_light.mdl"
-constexpr game::StrImm progs_g_nail2_mdl {53943}; // "progs/g_nail2.mdl"
-constexpr game::StrImm progs_g_nail_mdl {53942}; // "progs/g_nail.mdl"
-constexpr game::StrImm progs_g_rock2_mdl {53945}; // "progs/g_rock2.mdl"
-constexpr game::StrImm progs_g_rock_mdl {53944}; // "progs/g_rock.mdl"
-constexpr game::StrImm progs_g_shot0_mdl {53940}; // "progs/g_shot0.mdl"
-constexpr game::StrImm progs_g_shot_mdl {53941}; // "progs/g_shot.mdl"
-constexpr game::StrImm progs_invisibl_mdl {54010}; // "progs/invisibl.mdl"
-constexpr game::StrImm progs_invulner_mdl {54002}; // "progs/invulner.mdl"
-constexpr game::StrImm progs_m_g_key_mdl {53984}; // "progs/m_g_key.mdl"
-constexpr game::StrImm progs_m_s_key_mdl {53972}; // "progs/m_s_key.mdl"
-constexpr game::StrImm progs_quaddama_mdl {54015}; // "progs/quaddama.mdl"
-constexpr game::StrImm progs_suit_mdl {54006}; // "progs/suit.mdl"
-constexpr game::StrImm progs_w_g_key_mdl {53982}; // "progs/w_g_key.mdl"
-constexpr game::StrImm progs_w_s_key_mdl {53970}; // "progs/w_s_key.mdl"
-constexpr game::StrImm quad_damage {54018}; // "Quad Damage"
-constexpr game::StrImm ring_of_shadows {54014}; // "Ring of Shadows"
-constexpr game::StrImm rockets {54024}; // " rockets"
-constexpr game::StrImm rune {53994}; // "rune"
-constexpr game::StrImm shells {54022}; // " shells"
-constexpr game::StrImm silver_key {53971}; // "silver key"
-constexpr game::StrImm silver_keycard {53975}; // "silver keycard"
-constexpr game::StrImm silver_runekey {53973}; // "silver runekey"
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm taken_as_a_weapon_nl {53919}; // " taken as a weapon\n"
-constexpr game::StrImm taken_at_a_holster_left_for {53915}; // " taken at a holster, left for the others\n"
-constexpr game::StrImm taken_at_a_holster_nl {53913}; // " taken at a holster\n"
-constexpr game::StrImm type {53908}; // " type "
-constexpr game::StrImm weapon_touch_unknown_classname {53929}; // "weapon_touch: unknown classname"
-constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
-constexpr game::StrImm weapons_pkup_wav {53931}; // "weapons/pkup.wav"
-constexpr game::StrImm you_found_a_secret_item {53880}; // "You found a secret item!"
-constexpr game::StrImm you_get {54020}; // "You get "
-constexpr game::StrImm you_got {53995}; // "You got "
-constexpr game::StrImm you_got_armor_nl {53899}; // "You got armor\n"
-constexpr game::StrImm you_got_the {53930}; // "You got the "
-constexpr game::StrImm you_got_the_rune {53988}; // "You got the rune!"
-constexpr game::StrImm you_have_g_of_the_s {53966}; // "You have %g of the %s\n"
-constexpr game::StrImm you_receive {53895}; // "You receive "
-constexpr game::StrImm your_armour_is_better_nl {53911}; // "Your armour is better\n"
-constexpr game::StrImm your_armour_is_full_nl {53910}; // "Your armour is full\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -313,7 +179,7 @@ void SUB_regen (Ent self)
 	// allow it to be touched again
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// play respawn sound
-	qc::sound (self, qk::CHAN_VOICE, qstr::items_itembk2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("items/itembk2.wav"), 1.0f, qk::ATTN_NORM);
 	bi::setorigin (self, self->origin);
 }
 
@@ -324,7 +190,7 @@ prints a warning message when spawned
 void noclass (Ent self)
 {
 	QCPP_FN (noclass);
-	game::dprint (qstr::noclass_spawned_at, self->origin, qstr::nl);
+	game::dprint (QS ("noclass spawned at"), self->origin, QS ("\n"));
 	bi::remove (self);
 }
 
@@ -499,7 +365,7 @@ void SpawnAmmoBoxWeapons (Ent ent)
 		// (not a box, rolled, or the map's roll at the first PutClientInServer takes it)
 		return;
 	}
-	int entPlayer = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int entPlayer = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (entPlayer == G->world.ofs ())
 	{
 		return;
@@ -590,11 +456,11 @@ void PlaceItem ()
 		oldz = self->origin.z;
 		if (!QI (bi::droptofloor ()))
 		{
-			bi::dprint (qstr::bonus_item_fell_out_of_level);
+			bi::dprint (QS ("Bonus item fell out of level!\n"));
 			bi::dprint (self->classname);
-			bi::dprint (qstr::at);
+			bi::dprint (QS (" at "));
 			bi::dprint (bi::vtos (self->origin));
-			bi::dprint (qstr::nl);
+			bi::dprint (QS ("\n"));
 			bi::remove (G->self);
 			return;
 		}
@@ -620,9 +486,9 @@ void PlaceItem ()
 		G->total_secrets = G->total_secrets + 1.0f;
 		if (QCPP_SNOT (self->message))
 		{
-			self.set (&qfields::message, qstr::you_found_a_secret_item);
+			self.set (&qfields::message, QS ("You found a secret item!"));
 		}
-		if ((G->skill == 0.0f) || QCPP_SEQ (E (G->world)->model, qstr::maps_start_bsp))
+		if ((G->skill == 0.0f) || QCPP_SEQ (E (G->world)->model, QS ("maps/start.bsp")))
 		{
 			qc::ambient_secret_think (self);
 		}
@@ -657,8 +523,8 @@ void PlaceItem ()
 		return;
 	}
 	if (qc::MG3_Campaign () &&
-	    ((QCPP_SNE (self->classname, qstr::item_sigil) && (float)((int)self->spawnflags & (int)qk::MG3_ITEM_SPAWNED)) ||
-	     (QCPP_SEQ (self->classname, qstr::item_sigil) && (float)((int)self->spawnflags & (int)128.0f))))
+	    ((QCPP_SNE (self->classname, QS ("item_sigil")) && (float)((int)self->spawnflags & (int)qk::MG3_ITEM_SPAWNED)) ||
+	     (QCPP_SEQ (self->classname, QS ("item_sigil")) && (float)((int)self->spawnflags & (int)128.0f))))
 	{
 		// Dawn of the Machine: one a trigger brings (upstream SPAWNED; vr_mg3_items.qc)
 		qc::MG3_ItemUnspawn (self);
@@ -760,10 +626,10 @@ void item_health (Ent self)
 	self.set (&qfields::handtouch, game::Fn (fnum::health_touch));
 	if ((float)((int)self->spawnflags & (int)qk::H_ROTTEN) != 0.0f)
 	{
-		bi::precache_model (qstr::maps_b_bh10_bsp);
-		bi::precache_sound (qstr::items_r_item1_wav);
-		bi::setmodel (self, qstr::maps_b_bh10_bsp);
-		self.set (&qfields::noise, qstr::items_r_item1_wav);
+		bi::precache_model (QS ("maps/b_bh10.bsp"));
+		bi::precache_sound (QS ("items/r_item1.wav"));
+		bi::setmodel (self, QS ("maps/b_bh10.bsp"));
+		self.set (&qfields::noise, QS ("items/r_item1.wav"));
 		self.set (&qfields::healamount, 15.0f);
 		self.set (&qfields::healtype, 0.0f);
 		bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 16.0f));
@@ -774,10 +640,10 @@ void item_health (Ent self)
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::H_MEGA) != 0.0f)
 	{
-		bi::precache_model (qstr::maps_b_bh100_bsp);
-		bi::precache_sound (qstr::items_r_item2_wav);
-		bi::setmodel (self, qstr::maps_b_bh100_bsp);
-		self.set (&qfields::noise, qstr::items_r_item2_wav);
+		bi::precache_model (QS ("maps/b_bh100.bsp"));
+		bi::precache_sound (QS ("items/r_item2.wav"));
+		bi::setmodel (self, QS ("maps/b_bh100.bsp"));
+		self.set (&qfields::noise, QS ("items/r_item2.wav"));
 		self.set (&qfields::healamount, 100.0f);
 		self.set (&qfields::healtype, 2.0f);
 		bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 32.0f));
@@ -788,10 +654,10 @@ void item_health (Ent self)
 	}
 	else
 	{
-		bi::precache_model (qstr::maps_b_bh25_bsp);
-		bi::precache_sound (qstr::items_health1_wav);
-		bi::setmodel (self, qstr::maps_b_bh25_bsp);
-		self.set (&qfields::noise, qstr::items_health1_wav);
+		bi::precache_model (QS ("maps/b_bh25.bsp"));
+		bi::precache_sound (QS ("items/health1.wav"));
+		bi::setmodel (self, QS ("maps/b_bh25.bsp"));
+		self.set (&qfields::noise, QS ("items/health1.wav"));
 		self.set (&qfields::healamount, 25.0f);
 		self.set (&qfields::healtype, 1.0f);
 		bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 16.0f));
@@ -835,12 +701,12 @@ void health_touch ()
 s98225:
 	G->item_taken = 1.0f;
 	qc::VRItemPickupHaptic (G->other);
-	qc::sprint (G->other, qstr::you_receive);
+	qc::sprint (G->other, QS ("You receive "));
 	s = bi::ftos (E (G->self)->healamount).id ();
 	qc::sprint (G->other, Str (s));
-	qc::sprint (G->other, qstr::health_nl);
+	qc::sprint (G->other, QS (" health\n"));
 	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	game::self ().set (&qfields::model, G->string_null);
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	t0 = E (G->self)->healtype == 2.0f;
@@ -917,7 +783,8 @@ void armor_touch ()
 	      QCPP_SEQ (E (G->self)->classname, G->ITEM_NAME_ARMORINV_)))
 	{
 		// (the ruleset's: vr_rules_numbers.qc)
-		bi::bprint (qstr::assertion_failure_nl_armor_touch_at);
+		bi::bprint (QS (
+		    "Assertion failure!\n'armor_touch' at 534\nExpression is false: 'self.classname == ITEM_NAME_ARMOR1 || self.classname == ITEM_NAME_ARMOR2 ||\n        self.classname == ITEM_NAME_ARMORINV'\n"));
 	}
 	float tier = qc::VR_Armor_Tier (G->self);
 	// (the ruleset's: vr_rules_numbers.qc)
@@ -960,9 +827,9 @@ void armor_touch ()
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	game::self ().set (&qfields::model, G->string_null);
 	qc::VRItemPickupHaptic (G->other);
-	qc::sprint (G->other, qstr::you_got_armor_nl);
-	qc::sound (G->other, qk::CHAN_ITEM, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::sprint (G->other, QS ("You got armor\n"));
+	qc::sound (G->other, qk::CHAN_ITEM, QS ("items/armor1.wav"), 1.0f, qk::ATTN_NORM);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 }
 
 // items.qc:569
@@ -1001,7 +868,7 @@ float VR_PickupObj_Enabled (Ent xItem)
 float VR_Armor_IsShard (Ent xArmor)
 {
 	QCPP_FN (VR_Armor_IsShard);
-	return QCPP_SEQ (E (xArmor)->classname, qstr::item_armor_shard);
+	return QCPP_SEQ (E (xArmor)->classname, QS ("item_armor_shard"));
 }
 
 // items.qc:629
@@ -1076,7 +943,7 @@ void VR_PickupObj_Return (Ent xItem)
 	xItem.set (&qfields::flags, E (xItem)->flags - (float)((int)E (xItem)->flags & (int)qk::FL_ONGROUND));
 	xItem.set (&qfields::rad_time, -999.0f);
 	bi::setorigin (xItem, E (xItem)->oldorigin);
-	game::dprint (qstr::pickup, E (xItem)->classname, qstr::back_at, E (xItem)->origin, qstr::nl);
+	game::dprint (QS ("pickup: "), E (xItem)->classname, QS (" back at "), E (xItem)->origin, QS ("\n"));
 }
 
 // items.qc:688
@@ -1123,21 +990,27 @@ float VR_Armor_LetGo (float xHand, Ent xArmor)
 	qc::VR_Carry_Take (xHand, xArmor);
 	if (QCPP_SEQ (E (xArmor)->model, G->string_null))
 	{
-		game::dprint (qstr::armour_worn, E (xArmor)->classname, qstr::armour, self->armorvalue, qstr::type, self->armortype, qstr::nl);
+		game::dprint (QS ("armour: worn ("),
+		              E (xArmor)->classname,
+		              QS ("), armour "),
+		              self->armorvalue,
+		              QS (" type "),
+		              self->armortype,
+		              QS ("\n"));
 		qc::VR_PickupObj_Taken (xArmor);
 		return 1.0f;
 	}
-	bi::dprint (qstr::armour_not_worn_yours_is_as);
+	bi::dprint (QS ("armour: not worn, yours is as good\n"));
 	if (qc::VR_Armor_IsShard (xArmor) != 0.0f)
 	{
-		ternary = qstr::your_armour_is_full_nl.id ();
+		ternary = QS ("Your armour is full\n").id ();
 	}
 	else
 	{
-		ternary = qstr::your_armour_is_better_nl.id ();
+		ternary = QS ("Your armour is better\n").id ();
 	}
 	qc::sprint (G->self, Str (ternary));
-	qc::sound (G->self, qk::CHAN_ITEM, qstr::player_land_wav, 0.600000024f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_ITEM, QS ("player/land.wav"), 0.600000024f, qk::ATTN_NORM);
 	if (self->ishuman != 0.0f)
 	{
 		qc::VR_Haptic_Refuse (xHand);
@@ -1158,19 +1031,19 @@ void VR_PickupObj_Holster (float xHand, Ent xItem)
 	qc::VR_Carry_Take (xHand, xItem);
 	if (QCPP_SEQ (E (xItem)->model, G->string_null))
 	{
-		game::dprint (qstr::pickup, E (xItem)->netname, qstr::taken_at_a_holster_nl);
+		game::dprint (QS ("pickup: "), E (xItem)->netname, QS (" taken at a holster\n"));
 		qc::VR_PickupObj_Taken (xItem);
 		return;
 	}
-	qc::VR_Hand_Release (G->self, xHand, qstr::pickup_2);
+	qc::VR_Hand_Release (G->self, xHand, QS ("pickup"));
 	if (((!had) && E (xItem)->vr_itemId) && qc::VR_ItemUtil_EntHasItem (G->self, E (xItem)->vr_itemId))
 	{
-		game::dprint (qstr::pickup, E (xItem)->netname, qstr::taken_at_a_holster_left_for);
+		game::dprint (QS ("pickup: "), E (xItem)->netname, QS (" taken at a holster, left for the others\n"));
 		qc::VR_PickupObj_Return (xItem);
 		return;
 	}
-	game::dprint (qstr::pickup, E (xItem)->netname, qstr::not_taken_you_have_it_nl);
-	qc::sound (G->self, qk::CHAN_ITEM, qstr::player_land_wav, 0.600000024f, qk::ATTN_NORM);
+	game::dprint (QS ("pickup: "), E (xItem)->netname, QS (" not taken (you have it)\n"));
+	qc::sound (G->self, qk::CHAN_ITEM, QS ("player/land.wav"), 0.600000024f, qk::ATTN_NORM);
 	if (self->ishuman != 0.0f)
 	{
 		qc::VR_Haptic_Refuse (xHand);
@@ -1191,7 +1064,7 @@ void VR_Armor_HeldFrame (Ent self, float xHand, Ent xArmor)
 	float at = t0 && F (OFS_RETURN);
 	if ((at && !E (xArmor)->vr_wear_hover) && self->ishuman)
 	{
-		bi::dprint (qstr::armour_over_the_torso_nl);
+		bi::dprint (QS ("armour: over the torso\n"));
 		if (qc::VR_Armor_IsBetter (self, xArmor) != 0.0f)
 		{
 			qc::VR_Haptic_HolsterHover (xHand);
@@ -1221,7 +1094,7 @@ void VR_PickupObj_WeaponTouch ()
 		qc::VR_PickupObj_Taken (G->self);
 		if (QI (QCPP_SNE (E (G->self)->model, G->string_null)))
 		{
-			game::dprint (qstr::pickup, E (G->self)->netname, qstr::not_taken_away_nl);
+			game::dprint (QS ("pickup: "), E (G->self)->netname, QS (" not taken away\n"));
 			if (!(G->forcegrabCatching != 0.0f))
 			{
 				return;
@@ -1229,7 +1102,7 @@ void VR_PickupObj_WeaponTouch ()
 			qc::VR_PickupObj_Return (G->self);
 			return;
 		}
-		game::dprint (qstr::pickup, E (G->self)->netname, qstr::taken_as_a_weapon_nl);
+		game::dprint (QS ("pickup: "), E (G->self)->netname, QS (" taken as a weapon\n"));
 		return;
 	}
 	qc::VR_Carry_Nudge (G->other, hand, G->self);
@@ -1257,14 +1130,14 @@ void VR_PickupObj_Handtouch ()
 	}
 	if (qc::VR_Run_RefusesEnt (G->self) != 0.0f)
 	{
-		if (QCPP_SEQ (E (G->other)->classname, qstr::player) && !qc::VRIsTouchingHandFake (G->other))
+		if (QCPP_SEQ (E (G->other)->classname, QS ("player")) && !qc::VRIsTouchingHandFake (G->other))
 		{
 			float t90 = qc::VRGetTouchingHand (G->other);
 			qc::VR_Carry_Nudge (G->other, t90, G->self);
 		}
 		return;
 	}
-	if (QCPP_SEQ (E (G->other)->classname, qstr::player) && qc::VRIsTouchingHandFake (G->other))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("player")) && qc::VRIsTouchingHandFake (G->other))
 	{
 		// A player's body takes a hanging weapon only under "Touch takes them" (weapon_touch: into a free hand), and
 		// not one a force grab is pulling: the hand that pulls it catches it.
@@ -1283,7 +1156,7 @@ void VR_PickupObj_Handtouch ()
 		qc::VR_PickupObj_Taken (G->self);
 		return;
 	}
-	if (E (G->self)->vr_pickup_obj == qk::QVR_PICKUPOBJ_WEAPON && QCPP_SEQ (E (G->other)->classname, qstr::player))
+	if (E (G->self)->vr_pickup_obj == qk::QVR_PICKUPOBJ_WEAPON && QCPP_SEQ (E (G->other)->classname, QS ("player")))
 	{
 		qc::VR_PickupObj_WeaponTouch ();
 		return;
@@ -1422,22 +1295,22 @@ void VR_PickupObj_Place (Ent self)
 		// spins as a pickup meanwhile
 		self.set (&qfields::vr_rigid, 0.0f);
 	}
-	bi::dprint (qstr::pickup);
+	bi::dprint (QS ("pickup: "));
 	bi::dprint (self->classname);
-	bi::dprint (qstr::an_object_at);
+	bi::dprint (QS (" an object at "));
 	bi::dprint (bi::vtos (self->origin));
-	bi::dprint (qstr::box);
+	bi::dprint (QS (", box "));
 	bi::dprint (bi::vtos (self->mins));
-	bi::dprint (qstr::space);
+	bi::dprint (QS (" "));
 	bi::dprint (bi::vtos (self->maxs));
-	bi::dprint (qstr::nl);
+	bi::dprint (QS ("\n"));
 }
 
 // items.qc:994
 void impl_equipment_armor (Ent self, float xSkin)
 {
 	QCPP_FN (impl_equipment_armor);
-	qc::impl_equipment_item (self, qstr::progs_armor_mdl, 20.0f);
+	qc::impl_equipment_item (self, QS ("progs/armor.mdl"), 20.0f);
 	self.set (&qfields::handtouch, game::Fn (fnum::armor_touch));
 	self.set (&qfields::skin, xSkin);
 	bi::setsize (self, glm::vec3 (-11.0f, -11.0f, 0.0f), glm::vec3 (11.0f, 11.0f, 31.0f));
@@ -1573,7 +1446,7 @@ void weapon_touch ()
 	weaponId = ternary;
 	if (weaponId == WID_FIST)
 	{
-		bi::objerror (qstr::weapon_touch_unknown_classname);
+		bi::objerror (QS ("weapon_touch: unknown classname"));
 	}
 	// the run's mutators: Melee Only leaves guns (vr_run.qc)
 	t0 = qc::VR_Run_RefusesPickup (weaponId) != 0.0f;
@@ -1607,11 +1480,11 @@ void weapon_touch ()
 	// (itemTouch: its targets fire; in coop and deathmatch 2 it stays, taken by this player)
 	G->item_taken = 1.0f;
 	qc::VRItemPickupHaptic (G->other);
-	qc::sprint (G->other, qstr::you_got_the);
+	qc::sprint (G->other, QS ("You got the "));
 	qc::sprint (G->other, Str (QI (E (G->self)->netname.bits ())));
-	qc::sprint (G->other, qstr::nl);
-	qc::VR_SoundVaried (G->other, qk::CHAN_ITEM, qstr::weapons_pkup_wav, 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::sprint (G->other, QS ("\n"));
+	qc::VR_SoundVaried (G->other, qk::CHAN_ITEM, QS ("weapons/pkup.wav"), 1.0f, qk::ATTN_NORM);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	qc::bound_other_ammo ();
 	clip = 0.0f;
 	t0 = E (G->other)->ishuman;
@@ -1660,7 +1533,7 @@ void weapon_touch ()
 		t4 = qc::VRIsHandEmpty (G->other, touchinghand);
 		if (!QI (t4))
 		{
-			bi::bprint (qstr::bug_attempting_to_pick_weapon_with_2);
+			bi::bprint (QS ("BUG: Attempting to pick weapon with full hand."));
 		}
 		qc::VRGiveEntWeapon (G->other, touchinghand, weaponId, 0.0f, clip);
 		// AD support: an upgrade's on the weapon it gives
@@ -1773,7 +1646,7 @@ void impl_weapon_item (Ent self, Str xModelName, float xWeaponId)
 void weapon_shotgun (Ent self)
 {
 	QCPP_FN (weapon_shotgun);
-	qc::impl_weapon_item (self, qstr::progs_g_shot0_mdl, WID_SHOTGUN);
+	qc::impl_weapon_item (self, QS ("progs/g_shot0.mdl"), WID_SHOTGUN);
 }
 
 /*QUAKED weapon_supershotgun (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -1782,7 +1655,7 @@ void weapon_shotgun (Ent self)
 void weapon_supershotgun (Ent self)
 {
 	QCPP_FN (weapon_supershotgun);
-	qc::impl_weapon_item (self, qstr::progs_g_shot_mdl, WID_SUPER_SHOTGUN);
+	qc::impl_weapon_item (self, QS ("progs/g_shot.mdl"), WID_SUPER_SHOTGUN);
 }
 
 /*QUAKED weapon_nailgun (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -1791,7 +1664,7 @@ void weapon_supershotgun (Ent self)
 void weapon_nailgun (Ent self)
 {
 	QCPP_FN (weapon_nailgun);
-	qc::impl_weapon_item (self, qstr::progs_g_nail_mdl, WID_NAILGUN);
+	qc::impl_weapon_item (self, QS ("progs/g_nail.mdl"), WID_NAILGUN);
 }
 
 /*QUAKED weapon_supernailgun (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -1800,7 +1673,7 @@ void weapon_nailgun (Ent self)
 void weapon_supernailgun (Ent self)
 {
 	QCPP_FN (weapon_supernailgun);
-	qc::impl_weapon_item (self, qstr::progs_g_nail2_mdl, WID_SUPER_NAILGUN);
+	qc::impl_weapon_item (self, QS ("progs/g_nail2.mdl"), WID_SUPER_NAILGUN);
 }
 
 /*QUAKED weapon_grenadelauncher (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -1809,7 +1682,7 @@ void weapon_supernailgun (Ent self)
 void weapon_grenadelauncher (Ent self)
 {
 	QCPP_FN (weapon_grenadelauncher);
-	qc::impl_weapon_item (self, qstr::progs_g_rock_mdl, WID_GRENADE_LAUNCHER);
+	qc::impl_weapon_item (self, QS ("progs/g_rock.mdl"), WID_GRENADE_LAUNCHER);
 }
 
 /*QUAKED weapon_rocketlauncher (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -1818,7 +1691,7 @@ void weapon_grenadelauncher (Ent self)
 void weapon_rocketlauncher (Ent self)
 {
 	QCPP_FN (weapon_rocketlauncher);
-	qc::impl_weapon_item (self, qstr::progs_g_rock2_mdl, WID_ROCKET_LAUNCHER);
+	qc::impl_weapon_item (self, QS ("progs/g_rock2.mdl"), WID_ROCKET_LAUNCHER);
 }
 
 /*QUAKED weapon_lightning (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -1827,7 +1700,7 @@ void weapon_rocketlauncher (Ent self)
 void weapon_lightning (Ent self)
 {
 	QCPP_FN (weapon_lightning);
-	qc::impl_weapon_item (self, qstr::progs_g_light_mdl, WID_LIGHTNING);
+	qc::impl_weapon_item (self, QS ("progs/g_light.mdl"), WID_LIGHTNING);
 }
 
 // items.qc:1355
@@ -1911,11 +1784,11 @@ void ammo_touch ()
 	// (itemTouch: its targets fire)
 	G->item_taken = 1.0f;
 	qc::VRItemPickupHaptic (G->other);
-	qc::sprint (G->other, qstr::you_got_the);
+	qc::sprint (G->other, QS ("You got the "));
 	qc::sprint (G->other, Str (QI (E (G->self)->netname.bits ())));
-	qc::sprint (G->other, qstr::nl);
-	qc::sound (G->other, qk::CHAN_ITEM, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::sprint (G->other, QS ("\n"));
+	qc::sound (G->other, qk::CHAN_ITEM, QS ("weapons/lock4.wav"), 1.0f, qk::ATTN_NORM);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	{
 		const SelfScope selfScope (G->other);
 		qc::W_SetCurrentAmmo (game::self ());
@@ -1952,7 +1825,7 @@ void forcegrabbable_item_reposition (Ent self, float xTime)
 			self.set (&qfields::rad_time, -999.0f);
 			if (self->solid != qk::SOLID_NOT)
 			{
-				qc::sound (self, qk::CHAN_AUTO, qstr::misc_r_tele4_wav, 0.25f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS ("misc/r_tele4.wav"), 0.25f, qk::ATTN_NORM);
 			}
 		}
 	}
@@ -2170,8 +2043,8 @@ void item_shells (Ent self)
 {
 	QCPP_FN (item_shells);
 	qc::impl_item_ammo_pickup (self,
-	                           qstr::maps_b_shell0_bsp,
-	                           qstr::maps_b_shell1_bsp,
+	                           QS ("maps/b_shell0.bsp"),
+	                           QS ("maps/b_shell1.bsp"),
 	                           20.0f,
 	                           40.0f,
 	                           qk::AID_SHELLS,
@@ -2186,8 +2059,8 @@ void item_spikes (Ent self)
 {
 	QCPP_FN (item_spikes);
 	qc::impl_item_ammo_pickup (self,
-	                           qstr::maps_b_nail0_bsp,
-	                           qstr::maps_b_nail1_bsp,
+	                           QS ("maps/b_nail0.bsp"),
+	                           QS ("maps/b_nail1.bsp"),
 	                           25.0f,
 	                           50.0f,
 	                           qk::AID_NAILS,
@@ -2202,8 +2075,8 @@ void item_lava_spikes (Ent self)
 {
 	QCPP_FN (item_lava_spikes);
 	qc::impl_item_ammo_pickup (self,
-	                           qstr::maps_b_lnail0_bsp,
-	                           qstr::maps_b_lnail1_bsp,
+	                           QS ("maps/b_lnail0.bsp"),
+	                           QS ("maps/b_lnail1.bsp"),
 	                           25.0f,
 	                           50.0f,
 	                           qk::AID_LAVA_NAILS,
@@ -2218,8 +2091,8 @@ void item_rockets (Ent self)
 {
 	QCPP_FN (item_rockets);
 	qc::impl_item_ammo_pickup (self,
-	                           qstr::maps_b_rock0_bsp,
-	                           qstr::maps_b_rock1_bsp,
+	                           QS ("maps/b_rock0.bsp"),
+	                           QS ("maps/b_rock1.bsp"),
 	                           5.0f,
 	                           10.0f,
 	                           qk::AID_ROCKETS,
@@ -2234,8 +2107,8 @@ void item_multi_rockets (Ent self)
 {
 	QCPP_FN (item_multi_rockets);
 	qc::impl_item_ammo_pickup (self,
-	                           qstr::maps_b_mrock1_bsp,
-	                           qstr::maps_b_mrock0_bsp,
+	                           QS ("maps/b_mrock1.bsp"),
+	                           QS ("maps/b_mrock0.bsp"),
 	                           5.0f,
 	                           10.0f,
 	                           qk::AID_MULTI_ROCKETS,
@@ -2250,8 +2123,8 @@ void item_cells (Ent self)
 {
 	QCPP_FN (item_cells);
 	qc::impl_item_ammo_pickup (self,
-	                           qstr::maps_b_batt1_bsp,
-	                           qstr::maps_b_batt0_bsp,
+	                           QS ("maps/b_batt1.bsp"),
+	                           QS ("maps/b_batt0.bsp"),
 	                           6.0f,
 	                           12.0f,
 	                           qk::AID_CELLS,
@@ -2266,8 +2139,8 @@ void item_plasma (Ent self)
 {
 	QCPP_FN (item_plasma);
 	qc::impl_item_ammo_pickup (self,
-	                           qstr::maps_b_plas1_bsp,
-	                           qstr::maps_b_plas0_bsp,
+	                           QS ("maps/b_plas1.bsp"),
+	                           QS ("maps/b_plas0.bsp"),
 	                           6.0f,
 	                           12.0f,
 	                           qk::AID_PLASMA,
@@ -2290,17 +2163,17 @@ void key_touch ()
 	if (had != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_RN_KeyCount (G->other, E (G->self)->vr_itemId, 1.0f);
-		bi::sprintf (qstr::you_have_g_of_the_s, F (OFS_RETURN), E (G->self)->netname.bits ());
+		bi::sprintf (QS ("You have %g of the %s\n"), F (OFS_RETURN), E (G->self)->netname.bits ());
 		qc::sprint (G->other, Str (QI (F (OFS_RETURN))));
 	}
 	else
 	{
-		qc::sprint (G->other, qstr::you_got_the);
+		qc::sprint (G->other, QS ("You got the "));
 		qc::sprint (G->other, Str (QI (E (G->self)->netname.bits ())));
-		qc::sprint (G->other, qstr::nl);
+		qc::sprint (G->other, QS ("\n"));
 	}
 	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	qc::VR_ItemUtil_EntAddItem (G->other, E (G->self)->vr_itemId);
 	if (!QI (G->coop))
 	{
@@ -2330,20 +2203,20 @@ void key_setsounds (Ent self)
 	QCPP_FN (key_setsounds);
 	if (qc::VR_KeyStyle (self) == 0.0f)
 	{
-		bi::precache_sound (qstr::misc_medkey_wav);
-		self.set (&qfields::noise, qstr::misc_medkey_wav);
+		bi::precache_sound (QS ("misc/medkey.wav"));
+		self.set (&qfields::noise, QS ("misc/medkey.wav"));
 		return;
 	}
 	if (qc::VR_KeyStyle (self) == 1.0f)
 	{
-		bi::precache_sound (qstr::misc_runekey_wav);
-		self.set (&qfields::noise, qstr::misc_runekey_wav);
+		bi::precache_sound (QS ("misc/runekey.wav"));
+		self.set (&qfields::noise, QS ("misc/runekey.wav"));
 		return;
 	}
 	if (qc::VR_KeyStyle (self) == 2.0f)
 	{
-		bi::precache_sound2 (qstr::misc_basekey_wav);
-		self.set (&qfields::noise, qstr::misc_basekey_wav);
+		bi::precache_sound2 (QS ("misc/basekey.wav"));
+		self.set (&qfields::noise, QS ("misc/basekey.wav"));
 	}
 }
 
@@ -2363,25 +2236,25 @@ void item_key1 (Ent self)
 	QCPP_FN (item_key1);
 	if (qc::VR_KeyStyle (self) == 0.0f)
 	{
-		bi::precache_model (qstr::progs_w_s_key_mdl);
-		bi::setmodel (self, qstr::progs_w_s_key_mdl);
-		self.set (&qfields::netname, qstr::silver_key);
+		bi::precache_model (QS ("progs/w_s_key.mdl"));
+		bi::setmodel (self, QS ("progs/w_s_key.mdl"));
+		self.set (&qfields::netname, QS ("silver key"));
 	}
 	else
 	{
 		if (qc::VR_KeyStyle (self) == 1.0f)
 		{
-			bi::precache_model (qstr::progs_m_s_key_mdl);
-			bi::setmodel (self, qstr::progs_m_s_key_mdl);
-			self.set (&qfields::netname, qstr::silver_runekey);
+			bi::precache_model (QS ("progs/m_s_key.mdl"));
+			bi::setmodel (self, QS ("progs/m_s_key.mdl"));
+			self.set (&qfields::netname, QS ("silver runekey"));
 		}
 		else
 		{
 			if (qc::VR_KeyStyle (self) == 2.0f)
 			{
-				bi::precache_model2 (qstr::progs_b_s_key_mdl);
-				bi::setmodel (self, qstr::progs_b_s_key_mdl);
-				self.set (&qfields::netname, qstr::silver_keycard);
+				bi::precache_model2 (QS ("progs/b_s_key.mdl"));
+				bi::setmodel (self, QS ("progs/b_s_key.mdl"));
+				self.set (&qfields::netname, QS ("silver keycard"));
 			}
 		}
 	}
@@ -2409,25 +2282,25 @@ void item_key2 (Ent self)
 	QCPP_FN (item_key2);
 	if (qc::VR_KeyStyle (self) == 0.0f)
 	{
-		bi::precache_model (qstr::progs_w_g_key_mdl);
-		bi::setmodel (self, qstr::progs_w_g_key_mdl);
-		self.set (&qfields::netname, qstr::gold_key);
+		bi::precache_model (QS ("progs/w_g_key.mdl"));
+		bi::setmodel (self, QS ("progs/w_g_key.mdl"));
+		self.set (&qfields::netname, QS ("gold key"));
 	}
 	else
 	{
 		if (qc::VR_KeyStyle (self) == 1.0f)
 		{
-			bi::precache_model (qstr::progs_m_g_key_mdl);
-			bi::setmodel (self, qstr::progs_m_g_key_mdl);
-			self.set (&qfields::netname, qstr::gold_runekey);
+			bi::precache_model (QS ("progs/m_g_key.mdl"));
+			bi::setmodel (self, QS ("progs/m_g_key.mdl"));
+			self.set (&qfields::netname, QS ("gold runekey"));
 		}
 		else
 		{
 			if (qc::VR_KeyStyle (self) == 2.0f)
 			{
-				bi::precache_model2 (qstr::progs_b_g_key_mdl);
-				bi::setmodel (self, qstr::progs_b_g_key_mdl);
-				self.set (&qfields::netname, qstr::gold_keycard);
+				bi::precache_model2 (QS ("progs/b_g_key.mdl"));
+				bi::setmodel (self, QS ("progs/b_g_key.mdl"));
+				self.set (&qfields::netname, QS ("gold keycard"));
 			}
 		}
 	}
@@ -2445,14 +2318,14 @@ void sigil_touch (Ent self)
 	QCPP_FN (sigil_touch);
 	// (itemTouch: its targets fire)
 	G->item_taken = 1.0f;
-	qc::centerprint (G->other, qstr::you_got_the_rune);
+	qc::centerprint (G->other, QS ("You got the rune!"));
 	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::model, G->string_null);
 	G->serverflags = (float)((int)G->serverflags | (int)(float)((int)self->spawnflags & (int)15.0f));
 	// so rune doors won't find it
-	self.set (&qfields::classname, qstr::empty);
+	self.set (&qfields::classname, QS (""));
 }
 
 /*QUAKED item_sigil (0 .5 .8) (-16 -16 -24) (16 16 32) E1 E2 E3 E4 E5 E6
@@ -2475,32 +2348,32 @@ void item_sigil (Ent self)
 	}
 	if (!QI (self->spawnflags))
 	{
-		bi::objerror (qstr::no_spawnflags);
+		bi::objerror (QS ("no spawnflags"));
 	}
-	bi::precache_sound (qstr::misc_runekey_wav);
-	self.set (&qfields::noise, qstr::misc_runekey_wav);
+	bi::precache_sound (QS ("misc/runekey.wav"));
+	self.set (&qfields::noise, QS ("misc/runekey.wav"));
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
-		bi::precache_model (qstr::progs_end1_mdl);
-		bi::setmodel (self, qstr::progs_end1_mdl);
+		bi::precache_model (QS ("progs/end1.mdl"));
+		bi::setmodel (self, QS ("progs/end1.mdl"));
 	}
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
-		bi::precache_model2 (qstr::progs_end2_mdl);
-		bi::setmodel (self, qstr::progs_end2_mdl);
+		bi::precache_model2 (QS ("progs/end2.mdl"));
+		bi::setmodel (self, QS ("progs/end2.mdl"));
 	}
 	if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{
-		bi::precache_model2 (qstr::progs_end3_mdl);
-		bi::setmodel (self, qstr::progs_end3_mdl);
+		bi::precache_model2 (QS ("progs/end3.mdl"));
+		bi::setmodel (self, QS ("progs/end3.mdl"));
 	}
 	if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 	{
-		bi::precache_model2 (qstr::progs_end4_mdl);
-		bi::setmodel (self, qstr::progs_end4_mdl);
+		bi::precache_model2 (QS ("progs/end4.mdl"));
+		bi::setmodel (self, QS ("progs/end4.mdl"));
 	}
 	self.set (&qfields::handtouch, game::Fn (fnum::sigil_touch));
-	self.set (&qfields::netname, qstr::rune);
+	self.set (&qfields::netname, QS ("rune"));
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	qc::StartItem (self);
 	qc::VR_PickupObj_Mark (self, qk::QVR_PICKUPOBJ_HOLSTER);
@@ -2518,7 +2391,7 @@ bool VR_Powerup_Row (Ent item, VR_PowerupRow& out)
 		{8.0f,                  0, &qfields::invincible_time, &qfields::invincible_finished, 30.0f, 300.0f}, // IID_INVULNERABILITY
 		{qk::AID_PLASMA,                 0, &qfields::invisible_time,  &qfields::invisible_finished,    30.0f, 300.0f}, // IID_INVISIBILITY
 		{10.0f,            0, &qfields::super_time,      &qfields::super_damage_finished, 30.0f, 60.0f},  // IID_QUAD
-		{9.0f, qstr::item_artifact_lavasuit.id (), &qfields::lavasuit_time, &qfields::lavasuit_finished, 30.0f, 60.0f}, // IID_SUIT, the lavasuit
+		{9.0f, QS ("item_artifact_lavasuit").id (), &qfields::lavasuit_time, &qfields::lavasuit_finished, 30.0f, 60.0f}, // IID_SUIT, the lavasuit
 		{9.0f, 0, &qfields::rad_time,        &qfields::radsuit_finished,      30.0f, 60.0f},  // IID_SUIT
 		{11.0f,                0, &qfields::wetsuit_time,    &qfields::wetsuit_finished,      30.0f, 60.0f},  // Hipnotic
 		{12.0f,        0, &qfields::empathy_time,    &qfields::empathy_finished,      30.0f, 60.0f},  // Hipnotic
@@ -2562,14 +2435,15 @@ void powerup_touch ()
 	// (itemTouch: its targets fire)
 	G->item_taken = 1.0f;
 	qc::VRItemPickupHaptic (G->other);
-	qc::sprint (G->other, Str (E (G->self)->MGH_powerup_expire != 0.0f ? qstr::you_got.id () : qstr::you_got_the.id ()));
+	qc::sprint (G->other,
+	            Str (E (G->self)->MGH_powerup_expire != 0.0f ? QS ("You got ").id () : QS ("You got the ").id ()));
 	qc::sprint (G->other, Str (QI (E (G->self)->netname.bits ())));
-	qc::sprint (G->other, qstr::nl);
+	qc::sprint (G->other, QS ("\n"));
 	if (G->deathmatch != 0.0f)
 	{
 		int t1 = QCPP_ADDRESS (G->self, fld::mdl, 100463);
 		QCPP_STOREP (t1, E (G->self)->model);
-		if (QCPP_SEQ (E (G->self)->classname, qstr::item_random_powerup))
+		if (QCPP_SEQ (E (G->self)->classname, QS ("item_random_powerup")))
 		{
 			game::self ().set (&qfields::nextthink, G->time + 30.0f);
 			game::self ().set (&qfields::think, game::Fn (fnum::random_regen));
@@ -2582,7 +2456,7 @@ void powerup_touch ()
 		}
 	}
 	qc::sound (G->other, qk::CHAN_VOICE, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	qc::VR_ItemUtil_EntAddItem (G->other, E (G->self)->vr_itemId);
 	game::self ().set (&qfields::model, G->string_null);
@@ -2598,14 +2472,14 @@ void item_artifact_invulnerability (Ent self)
 {
 	QCPP_FN (item_artifact_invulnerability);
 	self.set (&qfields::handtouch, game::Fn (fnum::powerup_touch));
-	bi::precache_model (qstr::progs_invulner_mdl);
-	bi::precache_sound (qstr::items_protect_wav);
-	bi::precache_sound (qstr::items_protect2_wav);
-	bi::precache_sound (qstr::items_protect3_wav);
-	self.set (&qfields::noise, qstr::items_protect_wav);
-	bi::setmodel (self, qstr::progs_invulner_mdl);
-	self.set (&qfields::classname, qstr::item_artifact_invulnerability);
-	self.set (&qfields::netname, qstr::pentagram_of_protection);
+	bi::precache_model (QS ("progs/invulner.mdl"));
+	bi::precache_sound (QS ("items/protect.wav"));
+	bi::precache_sound (QS ("items/protect2.wav"));
+	bi::precache_sound (QS ("items/protect3.wav"));
+	self.set (&qfields::noise, QS ("items/protect.wav"));
+	bi::setmodel (self, QS ("progs/invulner.mdl"));
+	self.set (&qfields::classname, QS ("item_artifact_invulnerability"));
+	self.set (&qfields::netname, QS ("Pentagram of Protection"));
 	self.set (&qfields::vr_itemId, qk::IID_INVULNERABILITY);
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
 	if (G->deathmatch != 0.0f)
@@ -2623,13 +2497,13 @@ void item_artifact_envirosuit (Ent self)
 {
 	QCPP_FN (item_artifact_envirosuit);
 	self.set (&qfields::handtouch, game::Fn (fnum::powerup_touch));
-	bi::precache_model (qstr::progs_suit_mdl);
-	bi::precache_sound (qstr::items_suit_wav);
-	bi::precache_sound (qstr::items_suit2_wav);
-	self.set (&qfields::noise, qstr::items_suit_wav);
-	bi::setmodel (self, qstr::progs_suit_mdl);
-	self.set (&qfields::classname, qstr::item_artifact_envirosuit);
-	self.set (&qfields::netname, qstr::biosuit);
+	bi::precache_model (QS ("progs/suit.mdl"));
+	bi::precache_sound (QS ("items/suit.wav"));
+	bi::precache_sound (QS ("items/suit2.wav"));
+	self.set (&qfields::noise, QS ("items/suit.wav"));
+	bi::setmodel (self, QS ("progs/suit.mdl"));
+	self.set (&qfields::classname, QS ("item_artifact_envirosuit"));
+	self.set (&qfields::netname, QS ("Biosuit"));
 	self.set (&qfields::vr_itemId, qk::IID_SUIT);
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
 	if (G->deathmatch != 0.0f)
@@ -2648,14 +2522,14 @@ void item_artifact_invisibility (Ent self)
 {
 	QCPP_FN (item_artifact_invisibility);
 	self.set (&qfields::handtouch, game::Fn (fnum::powerup_touch));
-	bi::precache_model (qstr::progs_invisibl_mdl);
-	bi::precache_sound (qstr::items_inv1_wav);
-	bi::precache_sound (qstr::items_inv2_wav);
-	bi::precache_sound (qstr::items_inv3_wav);
-	self.set (&qfields::noise, qstr::items_inv1_wav);
-	bi::setmodel (self, qstr::progs_invisibl_mdl);
-	self.set (&qfields::classname, qstr::item_artifact_invisibility);
-	self.set (&qfields::netname, qstr::ring_of_shadows);
+	bi::precache_model (QS ("progs/invisibl.mdl"));
+	bi::precache_sound (QS ("items/inv1.wav"));
+	bi::precache_sound (QS ("items/inv2.wav"));
+	bi::precache_sound (QS ("items/inv3.wav"));
+	self.set (&qfields::noise, QS ("items/inv1.wav"));
+	bi::setmodel (self, QS ("progs/invisibl.mdl"));
+	self.set (&qfields::classname, QS ("item_artifact_invisibility"));
+	self.set (&qfields::netname, QS ("Ring of Shadows"));
 	self.set (&qfields::vr_itemId, qk::IID_INVISIBILITY);
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
 	if (G->deathmatch != 0.0f)
@@ -2673,14 +2547,14 @@ void item_artifact_super_damage (Ent self)
 {
 	QCPP_FN (item_artifact_super_damage);
 	self.set (&qfields::handtouch, game::Fn (fnum::powerup_touch));
-	bi::precache_model (qstr::progs_quaddama_mdl);
-	bi::precache_sound (qstr::items_damage_wav);
-	bi::precache_sound (qstr::items_damage2_wav);
-	bi::precache_sound (qstr::items_damage3_wav);
-	self.set (&qfields::noise, qstr::items_damage_wav);
-	bi::setmodel (self, qstr::progs_quaddama_mdl);
-	self.set (&qfields::classname, qstr::item_artifact_super_damage);
-	self.set (&qfields::netname, qstr::quad_damage);
+	bi::precache_model (QS ("progs/quaddama.mdl"));
+	bi::precache_sound (QS ("items/damage.wav"));
+	bi::precache_sound (QS ("items/damage2.wav"));
+	bi::precache_sound (QS ("items/damage3.wav"));
+	self.set (&qfields::noise, QS ("items/damage.wav"));
+	bi::setmodel (self, QS ("progs/quaddama.mdl"));
+	self.set (&qfields::classname, QS ("item_artifact_super_damage"));
+	self.set (&qfields::netname, QS ("Quad Damage"));
 	self.set (&qfields::vr_itemId, qk::IID_QUAD);
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
 	if (G->deathmatch != 0.0f)
@@ -2704,7 +2578,7 @@ void BackpackTouch ()
 {
 	QCPP_FN (BackpackTouch);
 	int s;
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -2720,11 +2594,12 @@ void BackpackTouch ()
 	}
 	if (!QI (qc::Backpack_HasAmmo (G->self)))
 	{
-		bi::dprint (bi::sprintf (qstr::backpack_an_empty_one_taken_silently,
-		                         E (G->self)->classname.bits (),
-		                         E (G->self)->vr_wp_state,
-		                         float (E (G->self)->vr_monster_drop > 0.0f),
-		                         E (G->self)->origin));
+		bi::dprint (
+		    bi::sprintf (QS ("backpack: an empty one taken silently (%s, worn pack state %g, a monster's drop %g, at %v)\n"),
+		                 E (G->self)->classname.bits (),
+		                 E (G->self)->vr_wp_state,
+		                 float (E (G->self)->vr_monster_drop > 0.0f),
+		                 E (G->self)->origin));
 		G->vr_backpack_empties = G->vr_backpack_empties + 1.0f;
 		G->vr_backpack_last_empty = 1.0f;
 		bi::remove (G->self);
@@ -2740,7 +2615,7 @@ void BackpackTouch ()
 	game::self ().set (&qfields::ammo_plasma, qbi::max_ (0.0f, E (G->self)->ammo_plasma));
 	qc::VRItemPickupHaptic (G->other);
 	float acount = 0.0f;
-	qc::sprint (G->other, qstr::you_get);
+	qc::sprint (G->other, QS ("You get "));
 	G->other.set (&qfields::ammo_shells, E (G->other)->ammo_shells + E (G->self)->ammo_shells);
 	G->other.set (&qfields::ammo_nails, E (G->other)->ammo_nails + E (G->self)->ammo_nails);
 	G->other.set (&qfields::ammo_rockets, E (G->other)->ammo_rockets + E (G->self)->ammo_rockets);
@@ -2753,82 +2628,82 @@ void BackpackTouch ()
 	{
 		if (acount != 0.0f)
 		{
-			qc::sprint (G->other, qstr::comma_space);
+			qc::sprint (G->other, QS (", "));
 		}
 		acount = 1.0f;
 		s = bi::ftos (E (G->self)->ammo_shells).id ();
 		qc::sprint (G->other, Str (s));
-		qc::sprint (G->other, qstr::shells);
+		qc::sprint (G->other, QS (" shells"));
 	}
 	if (E (G->self)->ammo_nails != 0.0f)
 	{
 		if (acount != 0.0f)
 		{
-			qc::sprint (G->other, qstr::comma_space);
+			qc::sprint (G->other, QS (", "));
 		}
 		acount = 1.0f;
 		s = bi::ftos (E (G->self)->ammo_nails).id ();
 		qc::sprint (G->other, Str (s));
-		qc::sprint (G->other, qstr::nails);
+		qc::sprint (G->other, QS (" nails"));
 	}
 	if (E (G->self)->ammo_rockets != 0.0f)
 	{
 		if (acount != 0.0f)
 		{
-			qc::sprint (G->other, qstr::comma_space);
+			qc::sprint (G->other, QS (", "));
 		}
 		acount = 1.0f;
 		s = bi::ftos (E (G->self)->ammo_rockets).id ();
 		qc::sprint (G->other, Str (s));
-		qc::sprint (G->other, qstr::rockets);
+		qc::sprint (G->other, QS (" rockets"));
 	}
 	if (E (G->self)->ammo_cells != 0.0f)
 	{
 		if (acount != 0.0f)
 		{
-			qc::sprint (G->other, qstr::comma_space);
+			qc::sprint (G->other, QS (", "));
 		}
 		acount = 1.0f;
 		s = bi::ftos (E (G->self)->ammo_cells).id ();
 		qc::sprint (G->other, Str (s));
-		qc::sprint (G->other, qstr::cells);
+		qc::sprint (G->other, QS (" cells"));
 	}
 	if (E (G->self)->ammo_lava_nails != 0.0f)
 	{
 		if (acount != 0.0f)
 		{
-			qc::sprint (G->other, qstr::comma_space);
+			qc::sprint (G->other, QS (", "));
 		}
 		acount = 1.0f;
 		s = bi::ftos (E (G->self)->ammo_lava_nails).id ();
 		qc::sprint (G->other, Str (s));
-		qc::sprint (G->other, qstr::lava_nails);
+		qc::sprint (G->other, QS (" lava nails"));
 	}
 	if (E (G->self)->ammo_multi_rockets != 0.0f)
 	{
 		if (acount != 0.0f)
 		{
-			qc::sprint (G->other, qstr::comma_space);
+			qc::sprint (G->other, QS (", "));
 		}
 		acount = 1.0f;
 		s = bi::ftos (E (G->self)->ammo_multi_rockets).id ();
 		qc::sprint (G->other, Str (s));
-		qc::sprint (G->other, qstr::multi_rockets);
+		qc::sprint (G->other, QS (" multi rockets"));
 	}
 	if (E (G->self)->ammo_plasma != 0.0f)
 	{
 		if (acount != 0.0f)
 		{
-			qc::sprint (G->other, qstr::comma_space);
+			qc::sprint (G->other, QS (", "));
 		}
 		acount = 1.0f;
 		s = bi::ftos (E (G->self)->ammo_plasma).id ();
 		qc::sprint (G->other, Str (s));
-		qc::sprint (G->other, qstr::plasma_balls);
+		qc::sprint (G->other, QS (" plasma balls"));
 	}
-	qc::sprint (G->other, qstr::nl);
-	qc::sound (G->other, qk::CHAN_ITEM, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::sprint (G->other, QS ("\n"));
+	qc::sound (G->other, qk::CHAN_ITEM, QS ("weapons/lock4.wav"), 1.0f, qk::ATTN_NORM);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	bi::remove (G->self);
 	G->self = G->other;
 	qc::W_SetCurrentAmmo (game::self ());
@@ -2900,7 +2775,7 @@ void Backpack_Setup (Ent item, float scaleFactor)
 	item.set (&qfields::flags, qk::FL_ITEM);
 	item.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	item.set (&qfields::movetype, qk::MOVETYPE_TOSS);
-	bi::setmodel (item, qstr::progs_backpack_mdl);
+	bi::setmodel (item, QS ("progs/backpack.mdl"));
 	glm::vec3 factorVector = qc::VR_ScaleUtil_GetUniformScaleVector (scaleFactor);
 	qc::VR_ScaleUtil_SetScale (item, factorVector);
 	bi::setsize (item, glm::vec3 (-10.0f, -10.0f, 0.0f) * scaleFactor, glm::vec3 (10.0f, 10.0f, 18.0f) * scaleFactor);

@@ -29,29 +29,6 @@ constexpr int VR_WZ_FindWater = 4024;
 constexpr int VR_WZ_Pitch = 4025;
 constexpr int VR_WaterZap_TestFrame = 4026;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm attack_nl {58719}; // "+attack\n"
-constexpr game::StrImm attack_nl_2 {58720}; // "-attack\n"
-constexpr game::StrImm impulse_153_nl {58715}; // "impulse 153\n"
-constexpr game::StrImm impulse_161_nl {58716}; // "impulse 161\n"
-constexpr game::StrImm impulse_241_nl {58717}; // "impulse 241\n"
-constexpr game::StrImm impulse_9_nl {58714}; // "impulse 9\n"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
-constexpr game::StrImm vr_mock_look_35_0_nl {58713}; // "vr_mock_look 35 0\n"
-constexpr game::StrImm vr_mock_look_g_0_nl {58709}; // "vr_mock_look %g 0\nvr_mock_hand main 0.2 1.2 -0.4 %g 0 0\n"
-constexpr game::StrImm vr_waterzap_test {53384}; // "vr_waterzap_test"
-constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
-constexpr game::StrImm waterzap_case_g_the_surface_at {58708}; // "waterzap: case %g: the surface at %v, looking along yaw %g\n"
-constexpr game::StrImm waterzap_g_the_screenshot_s_taken {58721}; // "waterzap: %g: the screenshot's taken\n"
-constexpr game::StrImm waterzap_no_open_water_on_this {58707}; // "waterzap: no open water on this map: the screenshot's tak..."
-} // namespace qstr
 // Mjolnir's blow in the mock headset: the hand drawn back, then driven forward into the knight as an arm does it, the
 // hammer upright, its head leading (vr_mock_swing's quick wave round the shoulder comes too short a way for a blow:
 // VR_Melee_CameFar, VR_Melee_WristMoved).
@@ -243,10 +220,10 @@ void VR_WaterZap_TestFrame ()
 	float ask = qbi::cvar_hget (G->cvarh_vr_waterzap_test);
 	if (ask != 0.0f)
 	{
-		bi::cvar_set (qstr::vr_waterzap_test, qstr::n0);
+		bi::cvar_set (QS ("vr_waterzap_test"), QS ("0"));
 		if (!QI (qc::VR_WZ_FindWater ()))
 		{
-			bi::bprint (qstr::waterzap_no_open_water_on_this);
+			bi::bprint (QS ("waterzap: no open water on this map: the screenshot's taken\n"));
 			return;
 		}
 		G->vr_wz_case = ask;
@@ -262,17 +239,22 @@ void VR_WaterZap_TestFrame ()
 		{
 			G->vr_wz_eye = G->vr_wz_surface + glm::vec3 (0.0f, 0.0f, 6.0f);
 		}
-		bi::bprint (bi::sprintf (qstr::waterzap_case_g_the_surface_at, ask, G->vr_wz_surface, G->vr_wz_yaw));
+		bi::bprint (bi::sprintf (QS ("waterzap: case %g: the surface at %v, looking along yaw %g\n"),
+		                         ask,
+		                         G->vr_wz_surface,
+		                         G->vr_wz_yaw));
 		// (a weapon stays in the mock's hand, not gripping)
-		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
+		bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 		t0 = qc::VR_WZ_Pitch (ask);
-		bi::localcmd (bi::sprintf (qstr::vr_mock_look_g_0_nl, t0, 70.0f - qc::VR_WZ_Pitch (ask)));
+		bi::localcmd (bi::sprintf (QS ("vr_mock_look %g 0\nvr_mock_hand main 0.2 1.2 -0.4 %g 0 0\n"),
+		                           t0,
+		                           70.0f - qc::VR_WZ_Pitch (ask)));
 	}
 	if (!QI (G->vr_wz_case))
 	{
 		return;
 	}
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (p == G->world.ofs ())
 	{
 		return;
@@ -299,7 +281,7 @@ void VR_WaterZap_TestFrame ()
 		{
 			glm::vec3 v0 = G->vr_wz_surface + glm::vec3 (0.0f, 0.0f, 150.0f);
 			G->vr_wz_eye = v0 - (qc::VR_WZ_Dir (G->vr_wz_yaw) * 90.0f);
-			bi::localcmd (qstr::vr_mock_look_35_0_nl);
+			bi::localcmd (QS ("vr_mock_look 35 0\n"));
 		}
 		// if(!vr_wz_shot && (vr_wz_lit ? vr_wz_frame >= vr_wz_lit + VR_WZ_FRAME_LIT : vr_wz_frame >= VR_WZ_FRAME_FIRE + VR_WZ_FRAME_GIVEUP))
 	}
@@ -312,7 +294,7 @@ void VR_WaterZap_TestFrame ()
 	if (t0 && QF (ternary))
 	{
 		G->vr_wz_shot = G->vr_wz_frame;
-		bi::localcmd (qstr::screenshot_nl);
+		bi::localcmd (QS ("screenshot\n"));
 	}
 	bi::setorigin (Ent (p), G->vr_wz_eye - E (p)->view_ofs);
 	glm::vec3 look = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -323,16 +305,16 @@ void VR_WaterZap_TestFrame ()
 	Ent (p).set (&qfields::fixangle, 1.0f);
 	if (G->vr_wz_frame == qk::VR_WZ_FRAME_GIVE)
 	{
-		bi::localcmd (qstr::impulse_9_nl);
+		bi::localcmd (QS ("impulse 9\n"));
 	}
 	else if (G->vr_wz_frame == qk::VR_WZ_FRAME_HAND)
 	{
-		bi::localcmd (Str (G->vr_wz_case == 3.0f ? qstr::impulse_153_nl.id () : qstr::impulse_161_nl.id ()));
+		bi::localcmd (Str (G->vr_wz_case == 3.0f ? QS ("impulse 153\n").id () : QS ("impulse 161\n").id ()));
 		// else if(vr_wz_frame == VR_WZ_FRAME_HAND + 6 && vr_wz_case == 3)
 	}
 	else if ((G->vr_wz_frame == 14.0f) && (G->vr_wz_case == 3.0f))
 	{
-		bi::localcmd (qstr::impulse_241_nl);
+		bi::localcmd (QS ("impulse 241\n"));
 	}
 	else if ((G->vr_wz_frame == drawBackFrame) && (G->vr_wz_case == 3.0f))
 	{
@@ -341,19 +323,19 @@ void VR_WaterZap_TestFrame ()
 	else if ((G->vr_wz_frame == qk::VR_WZ_FRAME_FIRE) && (G->vr_wz_case == 3.0f))
 	{
 		// (the trigger: flat-screen's blow)
-		bi::localcmd (qstr::attack_nl);
+		bi::localcmd (QS ("+attack\n"));
 		qc::VR_EH_HandTo (E (p)->handpos + (qc::VR_WZ_Dir (G->vr_wz_yaw) * blowReach), blowTime);
 	}
 	else if ((G->vr_wz_frame == qk::VR_WZ_FRAME_FIRE) && (G->vr_wz_case != 4.0f))
 	{
-		bi::localcmd (qstr::attack_nl);
+		bi::localcmd (QS ("+attack\n"));
 	}
 	else
 	{
 		if (G->vr_wz_shot && (G->vr_wz_shot != 0.0f) && (G->vr_wz_frame == (G->vr_wz_shot + qk::VR_WZ_FRAME_END)))
 		{
-			bi::localcmd (qstr::attack_nl_2);
-			bi::bprint (bi::sprintf (qstr::waterzap_g_the_screenshot_s_taken, G->vr_wz_case));
+			bi::localcmd (QS ("-attack\n"));
+			bi::bprint (bi::sprintf (QS ("waterzap: %g: the screenshot's taken\n"), G->vr_wz_case));
 			G->vr_wz_case = 0.0f;
 		}
 		// if(vr_wz_case == 3 && vr_wz_frame > VR_WZ_FRAME_HAND + 6)
@@ -361,7 +343,7 @@ void VR_WaterZap_TestFrame ()
 	if ((G->vr_wz_case == 3.0f) && (G->vr_wz_frame > 14.0f))
 	{
 		// (the knight impulse 241 made, by its name: the maps' own grunts come first among the monsters)
-		int m = bi::find (G->world, fld::classname, qstr::monster_knight).ofs ();
+		int m = bi::find (G->world, fld::classname, QS ("monster_knight")).ofs ();
 		if (m)
 		{
 			Ent (m).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -389,7 +371,7 @@ void VR_WaterZap_TestFrame ()
 		if (G->vr_wz_caster == G->world)
 		{
 			G->vr_wz_caster = Ent (bi::spawn ().ofs ());
-			G->vr_wz_caster.set (&qfields::classname, qstr::monster_shambler);
+			G->vr_wz_caster.set (&qfields::classname, QS ("monster_shambler"));
 			G->vr_wz_caster.set (&qfields::flags, qk::FL_MONSTER);
 			glm::vec3 v3 = qc::VR_WZ_Dir (G->vr_wz_yaw) * 150.0f;
 			bi::setorigin (G->vr_wz_caster, (G->vr_wz_surface + v3) + glm::vec3 (0.0f, 0.0f, 110.0f));

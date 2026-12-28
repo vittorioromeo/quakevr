@@ -28,31 +28,6 @@ constexpr int ambient_secret_think = 8346;
 constexpr int ambient_secret_spawn = 8347;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a {55407}; // "a"
-constexpr game::StrImm ambience_hum1_wav {56864}; // "ambience/hum1.wav"
-constexpr game::StrImm b {55408}; // "b"
-constexpr game::StrImm c {55409}; // "c"
-constexpr game::StrImm d {55410}; // "d"
-constexpr game::StrImm e {55411}; // "e"
-constexpr game::StrImm f {55412}; // "f"
-constexpr game::StrImm g {55413}; // "g"
-constexpr game::StrImm h {55414}; // "h"
-constexpr game::StrImm honey_blaahd_wav {62822}; // "honey/blaahd.wav"
-constexpr game::StrImm honey_machine_wav {62823}; // "honey/machine.wav"
-constexpr game::StrImm honey_ting1_wav {61169}; // "honey/ting1.wav"
-constexpr game::StrImm honey_ting2_wav {61170}; // "honey/ting2.wav"
-constexpr game::StrImm honey_ting3_wav {61171}; // "honey/ting3.wav"
-constexpr game::StrImm honey_ting4_wav {61172}; // "honey/ting4.wav"
-constexpr game::StrImm i {55415}; // "i"
-constexpr game::StrImm j {55416}; // "j"
-constexpr game::StrImm k {55417}; // "k"
-constexpr game::StrImm l {55418}; // "l"
-constexpr game::StrImm m {55419}; // "m"
-constexpr game::StrImm progs_candle_mdl {58131}; // "progs/candle.mdl"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -69,40 +44,40 @@ void light_fade_in (Ent self)
 	switch (qcpp_case (self->cnt))
 	{
 		case 0:
-			bi::lightstyle (self->style, qstr::b);
+			bi::lightstyle (self->style, QS ("b"));
 			break;
 		case 1:
-			bi::lightstyle (self->style, qstr::c);
+			bi::lightstyle (self->style, QS ("c"));
 			break;
 		case 2:
-			bi::lightstyle (self->style, qstr::d);
+			bi::lightstyle (self->style, QS ("d"));
 			break;
 		case 3:
-			bi::lightstyle (self->style, qstr::e);
+			bi::lightstyle (self->style, QS ("e"));
 			break;
 		case 4:
-			bi::lightstyle (self->style, qstr::f);
+			bi::lightstyle (self->style, QS ("f"));
 			break;
 		case 5:
-			bi::lightstyle (self->style, qstr::g);
+			bi::lightstyle (self->style, QS ("g"));
 			break;
 		case 6:
-			bi::lightstyle (self->style, qstr::h);
+			bi::lightstyle (self->style, QS ("h"));
 			break;
 		case 7:
-			bi::lightstyle (self->style, qstr::i);
+			bi::lightstyle (self->style, QS ("i"));
 			break;
 		case 8:
-			bi::lightstyle (self->style, qstr::j);
+			bi::lightstyle (self->style, QS ("j"));
 			break;
 		case 9:
-			bi::lightstyle (self->style, qstr::k);
+			bi::lightstyle (self->style, QS ("k"));
 			break;
 		case 10:
-			bi::lightstyle (self->style, qstr::l);
+			bi::lightstyle (self->style, QS ("l"));
 			break;
 		case 11:
-			bi::lightstyle (self->style, qstr::m);
+			bi::lightstyle (self->style, QS ("m"));
 			return;
 			break;
 	}
@@ -117,40 +92,40 @@ void light_fade_out (Ent self)
 	switch (qcpp_case (self->cnt))
 	{
 		case 11:
-			bi::lightstyle (self->style, qstr::l);
+			bi::lightstyle (self->style, QS ("l"));
 			break;
 		case 10:
-			bi::lightstyle (self->style, qstr::k);
+			bi::lightstyle (self->style, QS ("k"));
 			break;
 		case 9:
-			bi::lightstyle (self->style, qstr::j);
+			bi::lightstyle (self->style, QS ("j"));
 			break;
 		case 8:
-			bi::lightstyle (self->style, qstr::i);
+			bi::lightstyle (self->style, QS ("i"));
 			break;
 		case 7:
-			bi::lightstyle (self->style, qstr::h);
+			bi::lightstyle (self->style, QS ("h"));
 			break;
 		case 6:
-			bi::lightstyle (self->style, qstr::g);
+			bi::lightstyle (self->style, QS ("g"));
 			break;
 		case 5:
-			bi::lightstyle (self->style, qstr::f);
+			bi::lightstyle (self->style, QS ("f"));
 			break;
 		case 4:
-			bi::lightstyle (self->style, qstr::e);
+			bi::lightstyle (self->style, QS ("e"));
 			break;
 		case 3:
-			bi::lightstyle (self->style, qstr::d);
+			bi::lightstyle (self->style, QS ("d"));
 			break;
 		case 2:
-			bi::lightstyle (self->style, qstr::c);
+			bi::lightstyle (self->style, QS ("c"));
 			break;
 		case 1:
-			bi::lightstyle (self->style, qstr::b);
+			bi::lightstyle (self->style, QS ("b"));
 			break;
 		case 0:
-			bi::lightstyle (self->style, qstr::a);
+			bi::lightstyle (self->style, QS ("a"));
 			return;
 			break;
 	}
@@ -174,13 +149,13 @@ void model_candle_think (Ent self)
 void model_candle (Ent self)
 {
 	QCPP_FN (model_candle);
-	if (!QI (bi::fileexists (qstr::progs_candle_mdl)))
+	if (!QI (bi::fileexists (QS ("progs/candle.mdl"))))
 	{
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_candle_mdl);
-	bi::setmodel (self, qstr::progs_candle_mdl);
+	bi::precache_model (QS ("progs/candle.mdl"));
+	bi::setmodel (self, QS ("progs/candle.mdl"));
 }
 
 // honey_misc.qc:62
@@ -201,8 +176,8 @@ void air_bubbles_use (Ent self)
 void wow_whoa_plopp (Ent self)
 {
 	QCPP_FN (wow_whoa_plopp);
-	bi::precache_sound (qstr::honey_blaahd_wav);
-	bi::ambientsound (self->origin, qstr::honey_blaahd_wav, 1.0f, qk::ATTN_STATIC);
+	bi::precache_sound (QS ("honey/blaahd.wav"));
+	bi::ambientsound (self->origin, QS ("honey/blaahd.wav"), 1.0f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
 }
 
@@ -218,7 +193,7 @@ void ambient_use (Ent self)
 void ambient_machine (Ent self)
 {
 	QCPP_FN (ambient_machine);
-	self.set (&qfields::noise, qstr::honey_machine_wav);
+	self.set (&qfields::noise, QS ("honey/machine.wav"));
 	if (!QI (self->volume))
 	{
 		self.set (&qfields::volume, 0.699999988f);
@@ -235,8 +210,8 @@ void ambient_machine (Ent self)
 void ambient_teleport (Ent self)
 {
 	QCPP_FN (ambient_teleport);
-	bi::precache_sound (qstr::ambience_hum1_wav);
-	bi::ambientsound (self->origin, qstr::ambience_hum1_wav, 0.5f, qk::ATTN_STATIC);
+	bi::precache_sound (QS ("ambience/hum1.wav"));
+	bi::ambientsound (self->origin, QS ("ambience/hum1.wav"), 0.5f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
 }
 
@@ -250,19 +225,19 @@ void ambient_secret_think (Ent self)
 	{
 		if (rnd < 0.25f)
 		{
-			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting1_wav, rnd2, 1.20000005f);
+			qc::sound (self, qk::CHAN_AUTO, QS ("honey/ting1.wav"), rnd2, 1.20000005f);
 		}
 		else if (rnd < 0.5f)
 		{
-			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting2_wav, rnd2, 1.20000005f);
+			qc::sound (self, qk::CHAN_AUTO, QS ("honey/ting2.wav"), rnd2, 1.20000005f);
 		}
 		else if (rnd < 0.75f)
 		{
-			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting3_wav, rnd2, 1.20000005f);
+			qc::sound (self, qk::CHAN_AUTO, QS ("honey/ting3.wav"), rnd2, 1.20000005f);
 		}
 		else
 		{
-			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting4_wav, rnd2, 1.20000005f);
+			qc::sound (self, qk::CHAN_AUTO, QS ("honey/ting4.wav"), rnd2, 1.20000005f);
 		}
 	}
 	rnd = 0.200000003f + (3.0f * qbi::random ());

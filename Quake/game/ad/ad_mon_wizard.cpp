@@ -94,24 +94,6 @@ constexpr int ad_setup_wizard = 12805;
 constexpr int ad_minion_wizard = 12806;
 constexpr int ad_WizardCheckAttack = 10280;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
-constexpr game::StrImm progs_gib_wzarm1_mdl {68852}; // "progs/gib_wzarm1.mdl"
-constexpr game::StrImm progs_gib_wzarm2_mdl {68853}; // "progs/gib_wzarm2.mdl"
-constexpr game::StrImm progs_gib_wztail_mdl {68854}; // "progs/gib_wztail.mdl"
-constexpr game::StrImm progs_h_wizard_mdl {53717}; // "progs/h_wizard.mdl"
-constexpr game::StrImm progs_mon_wizard_mdl {68578}; // "progs/mon_wizard.mdl"
-constexpr game::StrImm was_wrecked_by_a_wizard_nl {68855}; // " was wrecked by a Wizard\n"
-constexpr game::StrImm wizard_hit_wav {55610}; // "wizard/hit.wav"
-constexpr game::StrImm wizard_wattack_wav {53532}; // "wizard/wattack.wav"
-constexpr game::StrImm wizard_wdeath_wav {55611}; // "wizard/wdeath.wav"
-constexpr game::StrImm wizard_widle1_wav {55612}; // "wizard/widle1.wav"
-constexpr game::StrImm wizard_widle2_wav {55613}; // "wizard/widle2.wav"
-constexpr game::StrImm wizard_wpain_wav {55614}; // "wizard/wpain.wav"
-constexpr game::StrImm wizard_wsight_wav {53634}; // "wizard/wsight.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -155,7 +137,7 @@ void ad_Wiz_FastFire ()
 		glm::vec3 ad_dst = QV (OFS_RETURN) - (13.0f * E (ad_tmissile)->movedir);
 		glm::vec3 ad_vec = qbi::normalize (ad_dst - E (ad_tmissile)->origin);
 		game::self ().set (&qfields::ad_attack_speed, qk::ad_SPEED_WIZSPIKE + (G->ad_skill * qk::ad_SPEED_WIZSKILL));
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("wizard/wattack.wav"), 1.0f, qk::ATTN_NORM);
 		qc::ad_launch_projectile (game::self (), E (ad_tmissile)->origin, ad_vec, qk::ad_CT_PROJ_WIZ, E (G->self)->ad_attack_speed);
 		G->self = Ent (ad_tmissile);
 	}
@@ -166,7 +148,7 @@ void ad_Wiz_FastFire ()
 void ad_Wiz_StartFast (Ent self)
 {
 	QCPP_FN (ad_Wiz_StartFast);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("wizard/wattack.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::v_angle, self->angles);
 	bi::makevectors (self->angles);
 	int ad_missile = bi::spawn ().ofs ();
@@ -263,14 +245,14 @@ void ad_monster_wizard ()
 	{
 		return;
 	}
-	game::self ().set (&qfields::mdl, qstr::progs_mon_wizard_mdl);
-	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_wizard_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/mon_wizard.mdl"));
+	game::self ().set (&qfields::ad_headmdl, QS ("progs/h_wizard.mdl"));
 	// Left arm/stump
-	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_gib_wzarm1_mdl);
+	game::self ().set (&qfields::ad_gib1mdl, QS ("progs/gib_wzarm1.mdl"));
 	// Right arm/stump
-	game::self ().set (&qfields::ad_gib2mdl, qstr::progs_gib_wzarm2_mdl);
+	game::self ().set (&qfields::ad_gib2mdl, QS ("progs/gib_wzarm2.mdl"));
 	// Tail section
-	game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_wztail_mdl);
+	game::self ().set (&qfields::ad_gib3mdl, QS ("progs/gib_wztail.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
 	// Originally progs/w_spike.mdl
@@ -278,18 +260,18 @@ void ad_monster_wizard ()
 	bi::precache_model (E (G->self)->ad_gib1mdl);
 	bi::precache_model (E (G->self)->ad_gib2mdl);
 	bi::precache_model (E (G->self)->ad_gib3mdl);
-	game::self ().set (&qfields::ad_idle_sound, qstr::wizard_widle1_wav);
-	game::self ().set (&qfields::ad_idle_sound2, qstr::wizard_widle2_wav);
+	game::self ().set (&qfields::ad_idle_sound, QS ("wizard/widle1.wav"));
+	game::self ().set (&qfields::ad_idle_sound2, QS ("wizard/widle2.wav"));
 	bi::precache_sound (E (G->self)->ad_idle_sound);
 	bi::precache_sound (E (G->self)->ad_idle_sound2);
 	// used by c code
-	bi::precache_sound (qstr::wizard_hit_wav);
-	bi::precache_sound (qstr::wizard_wattack_wav);
-	game::self ().set (&qfields::ad_pain_sound, qstr::wizard_wpain_wav);
+	bi::precache_sound (QS ("wizard/hit.wav"));
+	bi::precache_sound (QS ("wizard/wattack.wav"));
+	game::self ().set (&qfields::ad_pain_sound, QS ("wizard/wpain.wav"));
 	bi::precache_sound (E (G->self)->ad_pain_sound);
-	game::self ().set (&qfields::ad_death_sound, qstr::wizard_wdeath_wav);
+	game::self ().set (&qfields::ad_death_sound, QS ("wizard/wdeath.wav"));
 	bi::precache_sound (E (G->self)->ad_death_sound);
-	game::self ().set (&qfields::ad_sight_sound, qstr::wizard_wsight_wav);
+	game::self ().set (&qfields::ad_sight_sound, QS ("wizard/wsight.wav"));
 	bi::precache_sound (E (G->self)->ad_sight_sound);
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
@@ -356,7 +338,7 @@ void ad_setup_wizard ()
 	self.set (&qfields::ad_enemymaxdist, 1.0f);
 	// Acid spit start location
 	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 30.0f));
-	self.set (&qfields::ad_deathstring, qstr::was_wrecked_by_a_wizard_nl);
+	self.set (&qfields::ad_deathstring, QS (" was wrecked by a Wizard\n"));
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
 	self.set (&qfields::ad_resist_cells, 0.0f);
@@ -405,7 +387,7 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_min
 	qc::ad_update_minioncount (G->self, 1.0f);
 	int ad_minion = bi::spawn ().ofs ();
 	// For function searching
-	Ent (ad_minion).set (&qfields::classname, qstr::monster_wizard);
+	Ent (ad_minion).set (&qfields::classname, QS ("monster_wizard"));
 	// Move to new location
 	bi::setorigin (Ent (ad_minion), ad_minion_org);
 	// Spawner Parent Link
@@ -434,19 +416,19 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_min
 		// Poisonous blood trails
 		Ent (ad_minion).set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 	}
-	Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_wizard_mdl);
-	Ent (ad_minion).set (&qfields::ad_headmdl, qstr::progs_h_wizard_mdl);
+	Ent (ad_minion).set (&qfields::mdl, QS ("progs/mon_wizard.mdl"));
+	Ent (ad_minion).set (&qfields::ad_headmdl, QS ("progs/h_wizard.mdl"));
 	// Left arm/stump
-	Ent (ad_minion).set (&qfields::ad_gib1mdl, qstr::progs_gib_wzarm1_mdl);
+	Ent (ad_minion).set (&qfields::ad_gib1mdl, QS ("progs/gib_wzarm1.mdl"));
 	// Right arm/stump
-	Ent (ad_minion).set (&qfields::ad_gib2mdl, qstr::progs_gib_wzarm2_mdl);
+	Ent (ad_minion).set (&qfields::ad_gib2mdl, QS ("progs/gib_wzarm2.mdl"));
 	// Tail section
-	Ent (ad_minion).set (&qfields::ad_gib3mdl, qstr::progs_gib_wztail_mdl);
-	Ent (ad_minion).set (&qfields::ad_idle_sound, qstr::wizard_widle1_wav);
-	Ent (ad_minion).set (&qfields::ad_idle_sound2, qstr::wizard_widle2_wav);
-	Ent (ad_minion).set (&qfields::ad_sight_sound, qstr::wizard_wsight_wav);
-	Ent (ad_minion).set (&qfields::ad_pain_sound, qstr::wizard_wpain_wav);
-	Ent (ad_minion).set (&qfields::ad_death_sound, qstr::wizard_wdeath_wav);
+	Ent (ad_minion).set (&qfields::ad_gib3mdl, QS ("progs/gib_wztail.mdl"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound, QS ("wizard/widle1.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound2, QS ("wizard/widle2.wav"));
+	Ent (ad_minion).set (&qfields::ad_sight_sound, QS ("wizard/wsight.wav"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound, QS ("wizard/wpain.wav"));
+	Ent (ad_minion).set (&qfields::ad_death_sound, QS ("wizard/wdeath.wav"));
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_wizard));
 }

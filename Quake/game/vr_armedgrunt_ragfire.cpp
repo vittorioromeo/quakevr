@@ -28,18 +28,6 @@ constexpr int VR_AG_RagFireInterval = 20313;
 constexpr int VR_AG_RagFire = 20314;
 constexpr int VR_Knockdown_Think = 9355;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm down {54440}; // "down"
-constexpr game::StrImm held {54759}; // "held"
-constexpr game::StrImm not_driven {71964}; // "not driven"
-constexpr game::StrImm on {58909}; // "on"
-constexpr game::StrImm ragfire_s_fired_as_a_ragdoll {71965}; // "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off..."
-constexpr game::StrImm ragfire_s_pointing_0f_deg_off {71963}; // "ragfire: %s pointing %.0f deg off its target (arm reach %..."
-constexpr game::StrImm staggering {59348}; // "staggering"
-constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -164,7 +152,7 @@ float RagReload (Ent g_, Ent p)
 	inst.set (&qfields::wi_clip, E (inst)->wi_clip + n);
 	g_.set (&qfields::vr_ag_reserve, E (g_)->vr_ag_reserve - n);
 	g_.set (&qfields::vr_ag_reloads, E (g_)->vr_ag_reloads + 1.0f);
-	qc::sound (g_, 1.0f, qstr::weapons_lock4_wav, 1.0f, 1.0f); // (as its standing reload's click)
+	qc::sound (g_, 1.0f, QS ("weapons/lock4.wav"), 1.0f, 1.0f); // (as its standing reload's click)
 	ragfireStats ().reloads++;
 	return rl * qc::VR_AG_ReloadTime (g_);
 }
@@ -355,10 +343,10 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f)
 		{
 			qc::VR_AG_Log (game::Str (QI (
-			    bi::sprintf (qstr::ragfire_s_pointing_0f_deg_off,
+			    bi::sprintf (QS ("ragfire: %s pointing %.0f deg off its target (arm reach %s), grip %v muzzle %v fw %v"),
 			                 E (p)->netname.bits (),
 			                 ang,
-			                 aimed != 0.0f ? qstr::on.id () : qstr::not_driven.id (),
+			                 aimed != 0.0f ? QS ("on").id () : QS ("not driven").id (),
 			                 E (p)->origin,
 			                 m,
 			                 fw)
@@ -447,10 +435,10 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		ragfireStats ().shotErr = bi::atan2 (qbi::vlen (dir - to * dc), dc) * 57.2957802f;
 		ragfireStats ().shotGun = ang;
 		int ternary_77548 = E (g_)->vr_kd_stagger != 0.0f
-		                        ? qstr::staggering.id ()
-		                        : (qc::VR_Knockdown_Held (g_) != 0.0f ? qstr::held.id () : qstr::down.id ());
+		                        ? QS ("staggering").id ()
+		                        : (qc::VR_Knockdown_Held (g_) != 0.0f ? QS ("held").id () : QS ("down").id ());
 		qc::VR_AG_Log (game::Str (QI (
-		    bi::sprintf (qstr::ragfire_s_fired_as_a_ragdoll,
+		    bi::sprintf (QS ("ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off %s, turned %.1f"),
 		                 E (p)->netname.bits (),
 		                 ternary_77548,
 		                 ang,

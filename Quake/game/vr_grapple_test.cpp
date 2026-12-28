@@ -24,16 +24,6 @@ namespace fnum
 constexpr int VR_Grapple_TestTake = 2028;
 constexpr int VR_Grapple_TestTouch = 2029;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm grapple_test_hand_g_takes_the {55913}; // "grapple test: hand %g takes the gun at %v (tag %g)\n"
-constexpr game::StrImm grapple_test_no_empty_hand_to {55911}; // "grapple test: no empty hand to take a gun with\n"
-constexpr game::StrImm grapple_test_no_grappling_gun_lying {55912}; // "grapple test: no grappling gun lying about\n"
-constexpr game::StrImm grapple_test_you_touch_s_hook {55914}; // "grapple test: you touch %s (hook %g)\n"
-constexpr game::StrImm hook {54432}; // "hook"
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -51,13 +41,13 @@ void VR_Grapple_TestTake ()
 		hand = qk::cVR_OffHand;
 		if (!QI (qc::VRIsHandEmpty (G->self, qk::cVR_OffHand)))
 		{
-			bi::dprint (qstr::grapple_test_no_empty_hand_to);
+			bi::dprint (QS ("grapple test: no empty hand to take a gun with\n"));
 			return;
 		}
 	}
 	int best = G->world.ofs ();
 	float bestD = 100000.0f;
-	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 	while (frame.turn () && e)
 	{
 		float t0 = (E (e)->weapon == WID_GRAPPLE) && QCPP_SNE (E (e)->model, G->string_null);
@@ -67,15 +57,15 @@ void VR_Grapple_TestTake ()
 			best = e;
 			bestD = qbi::vlen (E (e)->origin - E (G->self)->origin);
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("thrown_weapon")).ofs ();
 	}
 	if (best == G->world.ofs ())
 	{
-		bi::dprint (qstr::grapple_test_no_grappling_gun_lying);
+		bi::dprint (QS ("grapple test: no grappling gun lying about\n"));
 		return;
 	}
 	float t90 = qc::VR_Grapple_TagOf (E (best)->weaponflags);
-	bi::dprint (bi::sprintf (qstr::grapple_test_hand_g_takes_the, hand, E (best)->origin, t90));
+	bi::dprint (bi::sprintf (QS ("grapple test: hand %g takes the gun at %v (tag %g)\n"), hand, E (best)->origin, t90));
 	int oldSelf = G->self.ofs ();
 	int oldOther = G->other.ofs ();
 	game::self ().set (&qfields::touchinghand, hand);
@@ -95,7 +85,7 @@ void VR_Grapple_TestTake ()
 void VR_Grapple_TestTouch ()
 {
 	QCPP_FN (VR_Grapple_TestTouch);
-	int h = bi::find (G->world, fld::classname, qstr::hook).ofs ();
+	int h = bi::find (G->world, fld::classname, QS ("hook")).ofs ();
 	while (frame.turn () && h)
 	{
 		int t = E (h)->enemy.ofs ();
@@ -103,13 +93,13 @@ void VR_Grapple_TestTouch ()
 		    (E (t)->carry_use.bits () || E (t)->handtouch.bits ()))
 		{
 			bi::dprint (
-			    bi::sprintf (qstr::grapple_test_you_touch_s_hook,
+			    bi::sprintf (QS ("grapple test: you touch %s (hook %g)\n"),
 			                 QI (QCPP_SNE (E (t)->classname, G->string_null)) ? E (t)->classname.id () : E (t)->model.id (),
 			                 E (h)->gh_tag));
 			int oldSelf = G->self.ofs ();
 			int oldOther = G->other.ofs ();
 			float hand = qk::cVR_FakeHand;
-			if (QCPP_SEQ (E (t)->classname, qstr::thrown_weapon))
+			if (QCPP_SEQ (E (t)->classname, QS ("thrown_weapon")))
 			{
 				if (qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) != 0.0f)
 				{
@@ -143,7 +133,7 @@ void VR_Grapple_TestTouch ()
 			G->self = Ent (oldSelf);
 			G->other = Ent (oldOther);
 		}
-		h = bi::find (Ent (h), fld::classname, qstr::hook).ofs ();
+		h = bi::find (Ent (h), fld::classname, QS ("hook")).ofs ();
 	}
 }
 } // namespace qc

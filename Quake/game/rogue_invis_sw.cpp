@@ -64,19 +64,6 @@ constexpr int monster_sword = 7393;
 constexpr int SUB_NullPain = 880;
 constexpr int SUB_Remove = 881;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm knight_ksight_wav {53629}; // "knight/ksight.wav"
-constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
-constexpr game::StrImm player_axhit2_wav {53747}; // "player/axhit2.wav"
-constexpr game::StrImm progs_sword_mdl {53587}; // "progs/sword.mdl"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm sound_knight_ksight_wav {62393}; // "sound/knight/ksight.wav"
-constexpr game::StrImm sound_knight_sword1_wav {62394}; // "sound/knight/sword1.wav"
-constexpr game::StrImm sound_player_axhit2_wav {62395}; // "sound/player/axhit2.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -92,7 +79,7 @@ void sword_die (Ent self)
 	if (qc::VR_ADMelee_PhantomDrop (self) != 0.0f)
 	{
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		bi::setmodel (self, qstr::empty);
+		bi::setmodel (self, QS (""));
 		self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		return;
@@ -136,11 +123,11 @@ void monster_sword (Ent self)
 {
 	QCPP_FN (monster_sword);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_sword_mdl,
-	                                                qstr::sound_knight_ksight_wav,
-	                                                qstr::sound_knight_sword1_wav,
-	                                                qstr::sound_player_axhit2_wav),
-	                                   qstr::rogue)))
+	                                   qc::VR_Has4 (QS ("progs/sword.mdl"),
+	                                                QS ("sound/knight/ksight.wav"),
+	                                                QS ("sound/knight/sword1.wav"),
+	                                                QS ("sound/player/axhit2.wav")),
+	                                   QS ("Rogue"))))
 	{
 		return;
 	}
@@ -149,10 +136,10 @@ void monster_sword (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_sword_mdl);
-	bi::precache_sound (qstr::knight_sword1_wav);
-	bi::precache_sound (qstr::knight_ksight_wav);
-	bi::precache_sound (qstr::player_axhit2_wav);
+	bi::precache_model (QS ("progs/sword.mdl"));
+	bi::precache_sound (QS ("knight/sword1.wav"));
+	bi::precache_sound (QS ("knight/ksight.wav"));
+	bi::precache_sound (QS ("player/axhit2.wav"));
 	if (qbi::cvar_hget (G->cvarh_vr_admelee_drops) != 0.0f)
 	{
 		// (the sword it falls as: made and precached now)
@@ -161,7 +148,7 @@ void monster_sword (Ent self)
 	qc::monster_add_to_counter (self);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (self, qstr::progs_sword_mdl);
+	bi::setmodel (self, QS ("progs/sword.mdl"));
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// 75;
 	self.set (&qfields::health, 150.0f);
@@ -195,7 +182,7 @@ static constexpr game::Frame frames_rogue_invis_sw[] = {
 	{fnum::sword_run8, 8, fnum::sword_run1, [] (Ent) { qc::ai_run (14.0f); }}, // $runb8
 
 	// rogue_invis_sw.qc:77
-	{fnum::sword_atk1, 9, fnum::sword_atk2, [] (Ent self) { qc::sound (self, 0.0f, qstr::knight_sword1_wav, 1.0f, 1.0f); qc::ai_charge (self, 14.0f); }}, // $attackb1
+	{fnum::sword_atk1, 9, fnum::sword_atk2, [] (Ent self) { qc::sound (self, 0.0f, QS ("knight/sword1.wav"), 1.0f, 1.0f); qc::ai_charge (self, 14.0f); }}, // $attackb1
 	{fnum::sword_atk2, 10, fnum::sword_atk3, [] (Ent self) { qc::ai_charge (self, 14.0f); }}, // $attackb2
 	{fnum::sword_atk3, 11, fnum::sword_atk4, [] (Ent self) { qc::ai_charge (self, 14.0f); }}, // $attackb3
 	{fnum::sword_atk4, 12, fnum::sword_atk5, [] (Ent self) { qc::ai_charge (self, 14.0f); }}, // $attackb4
@@ -213,7 +200,7 @@ static constexpr game::Frame frames_rogue_invis_sw[] = {
 	{fnum::sword_die4, 22, fnum::sword_die5}, // $death4
 	{fnum::sword_die5, 23, fnum::sword_die6}, // $death5
 	{fnum::sword_die6, 24, fnum::sword_die7}, // $death6
-	{fnum::sword_die7, 25, fnum::sword_die8, [] (Ent self) { qc::sound (self, 1.0f, qstr::player_axhit2_wav, 0.5f, qk::ATTN_NORM); }}, // $death7
+	{fnum::sword_die7, 25, fnum::sword_die8, [] (Ent self) { qc::sound (self, 1.0f, QS ("player/axhit2.wav"), 0.5f, qk::ATTN_NORM); }}, // $death7
 	{fnum::sword_die8, 26, fnum::sword_die9}, // $death8
 	{fnum::sword_die9, 27, fnum::sword_die10}, // $death9
 	{fnum::sword_die10, 28, fnum::sword_die10}, // $death10
@@ -225,7 +212,7 @@ static constexpr game::Frame frames_rogue_invis_sw[] = {
 	{fnum::sword_dieb4, 32, fnum::sword_dieb5}, // $deathb4
 	{fnum::sword_dieb5, 33, fnum::sword_dieb6}, // $deathb5
 	{fnum::sword_dieb6, 34, fnum::sword_dieb7}, // $deathb6
-	{fnum::sword_dieb7, 35, fnum::sword_dieb8, [] (Ent self) { qc::sound (self, 1.0f, qstr::player_axhit2_wav, 0.5f, qk::ATTN_NORM); }}, // $deathb7
+	{fnum::sword_dieb7, 35, fnum::sword_dieb8, [] (Ent self) { qc::sound (self, 1.0f, QS ("player/axhit2.wav"), 0.5f, qk::ATTN_NORM); }}, // $deathb7
 	{fnum::sword_dieb8, 36, fnum::sword_dieb9}, // $deathb8
 	{fnum::sword_dieb9, 37, fnum::sword_dieb10}, // $deathb9
 	{fnum::sword_dieb10, 38, fnum::sword_dieb11}, // $deathb10

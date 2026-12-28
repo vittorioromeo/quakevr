@@ -90,103 +90,6 @@ constexpr int ad_CheckSecretCamera = 10471;
 constexpr int ad_display_secretlocs = 10472;
 constexpr int ad_SUB_regen = 10501;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm alive {67989}; // ") Alive ("
-constexpr game::StrImm all_monsters {67979}; // "All Monsters "
-constexpr game::StrImm alt_weapons_exist_to_kill_zombies {67940}; // " * Alt weapons exist to kill zombies!\n"
-constexpr game::StrImm ammo_boxes {67963}; // "Ammo Boxes     "
-constexpr game::StrImm backp_s {67946}; // " BACKP S="
-constexpr game::StrImm backpacks {67967}; // "Backpacks      "
-constexpr game::StrImm backpck {67960}; // "BackPck          "
-constexpr game::StrImm c {67600}; // " C="
-constexpr game::StrImm can_only_list {67986}; // " * Can only list "
-constexpr game::StrImm cannot_create_ammo_monster_stats_nl {67948}; // " * Cannot create Ammo & Monster Stats!\n\n"
-constexpr game::StrImm cannot_work_active_nl {68011}; // "] cannot work, .......... active!\n"
-constexpr game::StrImm cell {67933}; // " CELL  "
-constexpr game::StrImm cell_2 {67974}; // "Cell   "
-constexpr game::StrImm dead {67990}; // ") Dead ("
-constexpr game::StrImm disabled {68019}; // "[Disabled]"
-constexpr game::StrImm disabled_nl {68022}; // ") Disabled\n"
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {67977}; // "......."
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm err {68017}; // " [Err]"
-constexpr game::StrImm found {67937}; // " * Found ("
-constexpr game::StrImm impulse {67110}; // "[Impulse "
-constexpr game::StrImm list_of_secret_locations_nl_nl {68013}; // "List of secret locations:\n\n"
-constexpr game::StrImm lp {68015}; // "("
-constexpr game::StrImm missing_any_monsters_nl {67957}; // "....... Missing any MONSTERS!\n"
-constexpr game::StrImm monster_drops {67968}; // "Monster Drops  "
-constexpr game::StrImm monster_total {67988}; // "Monster Total ("
-constexpr game::StrImm monsters_nl {67987}; // "monsters!\n"
-constexpr game::StrImm n {67598}; // " N="
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n0_2 {45497}; // "0"
-constexpr game::StrImm nail {67931}; // " NAIL  "
-constexpr game::StrImm nail_2 {67972}; // "Nail   "
-constexpr game::StrImm nl {67928}; // ".....................................\n"
-constexpr game::StrImm nl_10 {67961}; // "......................................\n"
-constexpr game::StrImm nl_11 {67970}; // "......................................\n"
-constexpr game::StrImm nl_12 {67092}; // " \n"
-constexpr game::StrImm nl_13 {67978}; // "..............................\n"
-constexpr game::StrImm nl_14 {67983}; // "..................................\n"
-constexpr game::StrImm nl_15 {62831}; // ")\n"
-constexpr game::StrImm nl_16 {11808}; // "\n"
-constexpr game::StrImm nl_2 {67122}; // "--------------------------------------\n"
-constexpr game::StrImm nl_3 {67929}; // "........................\n"
-constexpr game::StrImm nl_4 {53510}; // "\n"
-constexpr game::StrImm nl_5 {67941}; // ".............................\n"
-constexpr game::StrImm nl_6 {67950}; // "======================================\n"
-constexpr game::StrImm nl_7 {67951}; // "......................................\n"
-constexpr game::StrImm nl_8 {67953}; // "......................................\n"
-constexpr game::StrImm nl_9 {67958}; // "......................................\n"
-constexpr game::StrImm nl_nl {55727}; // "\n\n"
-constexpr game::StrImm nl_nl_2 {68012}; // "\n--------------------------------------\n"
-constexpr game::StrImm nl_nl_3 {66973}; // ")\n\n"
-constexpr game::StrImm no_ammo_items_found_nl {67947}; // "....... No Ammo ITEMS found!\n"
-constexpr game::StrImm no_backpacks {67981}; // "No Backpacks "
-constexpr game::StrImm no_hp_d_classname_xyz_location {67984}; // " No   HP D Classname + XYZ location\n"
-constexpr game::StrImm no_secrets_found_nl {68014}; // "No secrets found!\n"
-constexpr game::StrImm no_weapon_pickups_found_nl {67936}; // "NO weapon pickups found!\n"
-constexpr game::StrImm no_zombies {67980}; // "No Zombies   "
-constexpr game::StrImm off {68018}; // " [Off]"
-constexpr game::StrImm only_nl {67939}; // ") only!\n"
-constexpr game::StrImm only_nl_2 {67949}; // ") only\n"
-constexpr game::StrImm pickup {67959}; // "Pickup  "
-constexpr game::StrImm player_inv {67962}; // "Player Inv     "
-constexpr game::StrImm player_location {67991}; // "Player location "
-constexpr game::StrImm r {67599}; // " R="
-constexpr game::StrImm respawn_ammo {67964}; // "Respawn Ammo   "
-constexpr game::StrImm rock {67932}; // " ROCK  "
-constexpr game::StrImm rocket {67973}; // "Rocket "
-constexpr game::StrImm rocket_quantity_less_than_zombies_nl {67969}; // " * Rocket quantity less than zombies!\n"
-constexpr game::StrImm rockt {67945}; // " ROCKT "
-constexpr game::StrImm rp_space_eq_space {68016}; // ") = "
-constexpr game::StrImm secret {68021}; // "Secret ("
-constexpr game::StrImm shadow_axe_nl {67934}; // "   --   -- Shadow Axe\n"
-constexpr game::StrImm shel {67930}; // " SHEL  "
-constexpr game::StrImm shell {67942}; // " SHELL "
-constexpr game::StrImm shell_2 {67971}; // "Shell  "
-constexpr game::StrImm shotgun_strt {67982}; // "Shotgun Strt "
-constexpr game::StrImm showing {67938}; // ") showing ("
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm space_dash {67068}; // " -"
-constexpr game::StrImm space_dash_space {67773}; // " - "
-constexpr game::StrImm space_space {67955}; // "  "
-constexpr game::StrImm space_space_space {67956}; // "   "
-constexpr game::StrImm space_space_space_space_space_space {67976}; // "                  "
-constexpr game::StrImm total {67952}; // "Total   "
-constexpr game::StrImm total_2 {67975}; // "Total  "
-constexpr game::StrImm total_secrets_found {68020}; // "Total secrets found ("
-constexpr game::StrImm totals {67954}; // "Totals   "
-constexpr game::StrImm trigger_secret {55125}; // "trigger_secret"
-constexpr game::StrImm unknown_weapon_nl {67935}; // "   --   -- Unknown Weapon\n"
-constexpr game::StrImm weapon_pickups {67965}; // "Weapon Pickups "
-constexpr game::StrImm worldspawn {67966}; // "Worldspawn     "
-constexpr game::StrImm y {67943}; // " Y"
-constexpr game::StrImm y_2 {67944}; // " Y "
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -200,39 +103,39 @@ namespace qc
 void ad_zerofill_number (Ent ad_targ, float ad_ammoqty, Str ad_zero10, Str ad_zero100, Str ad_zero1000, Str ad_zero10000, Str ad_zero100000)
 {
 	QCPP_FN (ad_zerofill_number);
-	if ((ad_ammoqty > 99999.0f) && QCPP_SEQ (ad_zero100000, qstr::empty))
+	if ((ad_ammoqty > 99999.0f) && QCPP_SEQ (ad_zero100000, QS ("")))
 	{
 		ad_ammoqty = 99999.0f;
 	}
-	if ((ad_ammoqty > 9999.0f) && QCPP_SEQ (ad_zero10000, qstr::empty))
+	if ((ad_ammoqty > 9999.0f) && QCPP_SEQ (ad_zero10000, QS ("")))
 	{
 		ad_ammoqty = 9999.0f;
 	}
-	if ((ad_ammoqty > 999.0f) && QCPP_SEQ (ad_zero1000, qstr::empty))
+	if ((ad_ammoqty > 999.0f) && QCPP_SEQ (ad_zero1000, QS ("")))
 	{
 		ad_ammoqty = 999.0f;
 	}
-	if ((ad_ammoqty > 99.0f) && QCPP_SEQ (ad_zero100, qstr::empty))
+	if ((ad_ammoqty > 99.0f) && QCPP_SEQ (ad_zero100, QS ("")))
 	{
 		ad_ammoqty = 99.0f;
 	}
-	if ((ad_ammoqty < 100000.0f) && QCPP_SNE (ad_zero100000, qstr::empty))
+	if ((ad_ammoqty < 100000.0f) && QCPP_SNE (ad_zero100000, QS ("")))
 	{
 		qc::sprint (ad_targ, ad_zero100000);
 	}
-	if ((ad_ammoqty < 10000.0f) && QCPP_SNE (ad_zero10000, qstr::empty))
+	if ((ad_ammoqty < 10000.0f) && QCPP_SNE (ad_zero10000, QS ("")))
 	{
 		qc::sprint (ad_targ, ad_zero10000);
 	}
-	if ((ad_ammoqty < 1000.0f) && QCPP_SNE (ad_zero1000, qstr::empty))
+	if ((ad_ammoqty < 1000.0f) && QCPP_SNE (ad_zero1000, QS ("")))
 	{
 		qc::sprint (ad_targ, ad_zero1000);
 	}
-	if ((ad_ammoqty < 100.0f) && QCPP_SNE (ad_zero100, qstr::empty))
+	if ((ad_ammoqty < 100.0f) && QCPP_SNE (ad_zero100, QS ("")))
 	{
 		qc::sprint (ad_targ, ad_zero100);
 	}
-	if ((ad_ammoqty < 10.0f) && QCPP_SNE (ad_zero10, qstr::empty))
+	if ((ad_ammoqty < 10.0f) && QCPP_SNE (ad_zero10, QS ("")))
 	{
 		qc::sprint (ad_targ, ad_zero10);
 	}
@@ -328,9 +231,11 @@ void ad_ammostats_phase1 (Ent self)
 	G->ad_as_artinv = 0.0f;
 	G->ad_as_artpent = 0.0f;
 	G->ad_as_artsuit = 0.0f;
-	qc::sprint (self->owner, qstr::nl);
-	qc::sprint (self->owner, qstr::nl_2);
-	qc::sprint (self->owner, qstr::nl_3);
+	qc::sprint (self->owner,
+	            QS ("\333\255\255\240\240\301\355\355\357\240\341\356\344\240\315\357\356\363\364\345\362\240\323\364\341\364\351\363\364\351\343\363\240\240\255\255\335\n"));
+	qc::sprint (self->owner, QS ("--------------------------------------\n"));
+	qc::sprint (self->owner,
+	            QS ("\316\357\240\324\371\360\345\240\301\355\355\357\240\327\345\341\360\357\356\240\316\341\355\345\n"));
 	int ad_entlist = bi::nextent (G->world).ofs ();
 	while (frame.turn () && ad_entlist)
 	{
@@ -347,18 +252,12 @@ void ad_ammostats_phase1 (Ent self)
 				G->ad_shellqty[8] = 1.0f;
 				if (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP)
 				{
-					qc::ad_zerofill_number (self->owner, G->ad_as_wpnqty, qstr::n0, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
-					qc::sprint (self->owner, qstr::shel);
-					qc::ad_zerofill_number (self->owner,
-					                        E (ad_entlist)->aflag,
-					                        qstr::n0,
-					                        qstr::space,
-					                        qstr::empty,
-					                        qstr::empty,
-					                        qstr::empty);
-					qc::sprint (self->owner, qstr::space);
+					qc::ad_zerofill_number (self->owner, G->ad_as_wpnqty, QS ("0"), QS (""), QS (""), QS (""), QS (""));
+					qc::sprint (self->owner, QS (" SHEL  "));
+					qc::ad_zerofill_number (self->owner, E (ad_entlist)->aflag, QS ("0"), QS (" "), QS (""), QS (""), QS (""));
+					qc::sprint (self->owner, QS (" "));
 					qc::sprint (self->owner, E (ad_entlist)->netname);
-					qc::sprint (self->owner, qstr::nl_4);
+					qc::sprint (self->owner, QS ("\n"));
 					if (E (ad_entlist)->ad_classtype == qk::ad_CT_UPGRADE_SSG)
 					{
 						ad_as_windowmaker = 1.0f;
@@ -376,24 +275,12 @@ void ad_ammostats_phase1 (Ent self)
 					G->ad_nailqty[8] = 1.0f;
 					if (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP)
 					{
-						qc::ad_zerofill_number (self->owner,
-						                        G->ad_as_wpnqty,
-						                        qstr::n0,
-						                        qstr::empty,
-						                        qstr::empty,
-						                        qstr::empty,
-						                        qstr::empty);
-						qc::sprint (self->owner, qstr::nail);
-						qc::ad_zerofill_number (self->owner,
-						                        E (ad_entlist)->aflag,
-						                        qstr::n0,
-						                        qstr::space,
-						                        qstr::empty,
-						                        qstr::empty,
-						                        qstr::empty);
-						qc::sprint (self->owner, qstr::space);
+						qc::ad_zerofill_number (self->owner, G->ad_as_wpnqty, QS ("0"), QS (""), QS (""), QS (""), QS (""));
+						qc::sprint (self->owner, QS (" NAIL  "));
+						qc::ad_zerofill_number (self->owner, E (ad_entlist)->aflag, QS ("0"), QS (" "), QS (""), QS (""), QS (""));
+						qc::sprint (self->owner, QS (" "));
 						qc::sprint (self->owner, E (ad_entlist)->netname);
-						qc::sprint (self->owner, qstr::nl_4);
+						qc::sprint (self->owner, QS ("\n"));
 					}
 				}
 				else
@@ -407,24 +294,18 @@ void ad_ammostats_phase1 (Ent self)
 						G->ad_rockqty[8] = 1.0f;
 						if (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP)
 						{
-							qc::ad_zerofill_number (self->owner,
-							                        G->ad_as_wpnqty,
-							                        qstr::n0,
-							                        qstr::empty,
-							                        qstr::empty,
-							                        qstr::empty,
-							                        qstr::empty);
-							qc::sprint (self->owner, qstr::rock);
+							qc::ad_zerofill_number (self->owner, G->ad_as_wpnqty, QS ("0"), QS (""), QS (""), QS (""), QS (""));
+							qc::sprint (self->owner, QS (" ROCK  "));
 							qc::ad_zerofill_number (self->owner,
 							                        E (ad_entlist)->aflag,
-							                        qstr::n0,
-							                        qstr::space,
-							                        qstr::empty,
-							                        qstr::empty,
-							                        qstr::empty);
-							qc::sprint (self->owner, qstr::space);
+							                        QS ("0"),
+							                        QS (" "),
+							                        QS (""),
+							                        QS (""),
+							                        QS (""));
+							qc::sprint (self->owner, QS (" "));
 							qc::sprint (self->owner, E (ad_entlist)->netname);
-							qc::sprint (self->owner, qstr::nl_4);
+							qc::sprint (self->owner, QS ("\n"));
 						}
 					}
 					else
@@ -438,24 +319,18 @@ void ad_ammostats_phase1 (Ent self)
 							G->ad_cellqty[8] = 1.0f;
 							if (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP)
 							{
-								qc::ad_zerofill_number (self->owner,
-								                        G->ad_as_wpnqty,
-								                        qstr::n0,
-								                        qstr::empty,
-								                        qstr::empty,
-								                        qstr::empty,
-								                        qstr::empty);
-								qc::sprint (self->owner, qstr::cell);
+								qc::ad_zerofill_number (self->owner, G->ad_as_wpnqty, QS ("0"), QS (""), QS (""), QS (""), QS (""));
+								qc::sprint (self->owner, QS (" CELL  "));
 								qc::ad_zerofill_number (self->owner,
 								                        E (ad_entlist)->aflag,
-								                        qstr::n0,
-								                        qstr::space,
-								                        qstr::empty,
-								                        qstr::empty,
-								                        qstr::empty);
-								qc::sprint (self->owner, qstr::space);
+								                        QS ("0"),
+								                        QS (" "),
+								                        QS (""),
+								                        QS (""),
+								                        QS (""));
+								qc::sprint (self->owner, QS (" "));
 								qc::sprint (self->owner, E (ad_entlist)->netname);
-								qc::sprint (self->owner, qstr::nl_4);
+								qc::sprint (self->owner, QS ("\n"));
 								if (E (ad_entlist)->ad_classtype == qk::ad_CT_UPGRADE_LG)
 								{
 									ad_as_plasmagun = 1.0f;
@@ -465,29 +340,17 @@ void ad_ammostats_phase1 (Ent self)
 						else if ((E (ad_entlist)->ad_classtype == qk::ad_CT_UPGRADE_AXE) &&
 						         (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP))
 						{
-							qc::ad_zerofill_number (self->owner,
-							                        G->ad_as_wpnqty,
-							                        qstr::n0,
-							                        qstr::empty,
-							                        qstr::empty,
-							                        qstr::empty,
-							                        qstr::empty);
-							qc::sprint (self->owner, qstr::shadow_axe_nl);
+							qc::ad_zerofill_number (self->owner, G->ad_as_wpnqty, QS ("0"), QS (""), QS (""), QS (""), QS (""));
+							qc::sprint (self->owner, QS ("   --   -- Shadow Axe\n"));
 							ad_as_shadaxe = 1.0f;
 						}
 						else
 						{
 							if (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP)
 							{
-								qc::ad_zerofill_number (self->owner,
-								                        G->ad_as_wpnqty,
-								                        qstr::n0,
-								                        qstr::empty,
-								                        qstr::empty,
-								                        qstr::empty,
-								                        qstr::empty);
+								qc::ad_zerofill_number (self->owner, G->ad_as_wpnqty, QS ("0"), QS (""), QS (""), QS (""), QS (""));
 							}
-							qc::sprint (self->owner, qstr::unknown_weapon_nl);
+							qc::sprint (self->owner, QS ("   --   -- Unknown Weapon\n"));
 						}
 					}
 				}
@@ -516,19 +379,19 @@ void ad_ammostats_phase1 (Ent self)
 	}
 	if (G->ad_as_wpnqty == 0.0f)
 	{
-		qc::sprint (self->owner, qstr::no_weapon_pickups_found_nl);
+		qc::sprint (self->owner, QS ("NO weapon pickups found!\n"));
 	}
 	if (G->ad_as_wpnqty > qk::ad_MAX_WPNDISP)
 	{
-		qc::sprint (self->owner, qstr::found);
+		qc::sprint (self->owner, QS (" * Found ("));
 		qc::sprint (self->owner, Str (QI (bi::ftos (G->ad_as_wpnqty).bits ())));
-		qc::sprint (self->owner, qstr::showing);
+		qc::sprint (self->owner, QS (") showing ("));
 		qc::sprint (self->owner, Str (QI (bi::ftos (qk::ad_MAX_WPNDISP).bits ())));
-		qc::sprint (self->owner, qstr::only_nl);
+		qc::sprint (self->owner, QS (") only!\n"));
 	}
 	if ((ad_as_shadaxe || ad_as_plasmagun) || ad_as_windowmaker)
 	{
-		qc::sprint (self->owner, qstr::alt_weapons_exist_to_kill_zombies);
+		qc::sprint (self->owner, QS (" * Alt weapons exist to kill zombies!\n"));
 	}
 	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE2);
 	G->ad_ammocontrol.set (&qfields::think, game::Fn (fnum::ad_ammostats_phase2));
@@ -541,8 +404,9 @@ void ad_ammostats_phase2 (Ent self)
 	QCPP_FN (ad_ammostats_phase2);
 	G->ad_as_backammo = 0.0f;
 	G->ad_as_wpnqty = 0.0f;
-	qc::sprint (self->owner, qstr::nl_2);
-	qc::sprint (self->owner, qstr::nl_5);
+	qc::sprint (self->owner, QS ("--------------------------------------\n"));
+	qc::sprint (self->owner,
+	            QS ("\240\316\357\240\324\371\360\345\240\240\321\364\371\240\314\240\330\240\322\240\301\355\355\357\240\316\341\355\345\n"));
 	int ad_entlist = bi::nextent (G->world).ofs ();
 	while (frame.turn () && ad_entlist)
 	{
@@ -571,41 +435,35 @@ void ad_ammostats_phase2 (Ent self)
 				}
 				if (G->ad_as_ammoqty <= qk::ad_MAX_AMMODISP)
 				{
-					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, qstr::n0, qstr::n0, qstr::empty, qstr::empty, qstr::empty);
-					qc::sprint (self->owner, qstr::shell);
-					qc::ad_zerofill_number (self->owner,
-					                        E (ad_entlist)->aflag,
-					                        qstr::n0,
-					                        qstr::space,
-					                        qstr::empty,
-					                        qstr::empty,
-					                        qstr::empty);
+					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, QS ("0"), QS ("0"), QS (""), QS (""), QS (""));
+					qc::sprint (self->owner, QS (" SHELL "));
+					qc::ad_zerofill_number (self->owner, E (ad_entlist)->aflag, QS ("0"), QS (" "), QS (""), QS (""), QS (""));
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y);
+						qc::sprint (self->owner, QS (" Y"));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash);
+						qc::sprint (self->owner, QS (" -"));
 					}
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LID) != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y);
+						qc::sprint (self->owner, QS (" Y"));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash);
+						qc::sprint (self->owner, QS (" -"));
 					}
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y_2);
+						qc::sprint (self->owner, QS (" Y "));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash_space);
+						qc::sprint (self->owner, QS (" - "));
 					}
 					qc::sprint (self->owner, E (ad_entlist)->netname);
-					qc::sprint (self->owner, qstr::nl_4);
+					qc::sprint (self->owner, QS ("\n"));
 				}
 			}
 			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_AMMONAILS)
@@ -631,41 +489,35 @@ void ad_ammostats_phase2 (Ent self)
 				}
 				if (G->ad_as_ammoqty <= qk::ad_MAX_AMMODISP)
 				{
-					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, qstr::n0, qstr::n0, qstr::empty, qstr::empty, qstr::empty);
-					qc::sprint (self->owner, qstr::nail);
-					qc::ad_zerofill_number (self->owner,
-					                        E (ad_entlist)->aflag,
-					                        qstr::n0,
-					                        qstr::space,
-					                        qstr::empty,
-					                        qstr::empty,
-					                        qstr::empty);
+					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, QS ("0"), QS ("0"), QS (""), QS (""), QS (""));
+					qc::sprint (self->owner, QS (" NAIL  "));
+					qc::ad_zerofill_number (self->owner, E (ad_entlist)->aflag, QS ("0"), QS (" "), QS (""), QS (""), QS (""));
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y);
+						qc::sprint (self->owner, QS (" Y"));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash);
+						qc::sprint (self->owner, QS (" -"));
 					}
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LID) != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y);
+						qc::sprint (self->owner, QS (" Y"));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash);
+						qc::sprint (self->owner, QS (" -"));
 					}
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y_2);
+						qc::sprint (self->owner, QS (" Y "));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash_space);
+						qc::sprint (self->owner, QS (" - "));
 					}
 					qc::sprint (self->owner, E (ad_entlist)->netname);
-					qc::sprint (self->owner, qstr::nl_4);
+					qc::sprint (self->owner, QS ("\n"));
 				}
 			}
 			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_AMMOROCKETS)
@@ -691,41 +543,35 @@ void ad_ammostats_phase2 (Ent self)
 				}
 				if (G->ad_as_ammoqty <= qk::ad_MAX_AMMODISP)
 				{
-					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, qstr::n0, qstr::n0, qstr::empty, qstr::empty, qstr::empty);
-					qc::sprint (self->owner, qstr::rockt);
-					qc::ad_zerofill_number (self->owner,
-					                        E (ad_entlist)->aflag,
-					                        qstr::n0,
-					                        qstr::space,
-					                        qstr::empty,
-					                        qstr::empty,
-					                        qstr::empty);
+					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, QS ("0"), QS ("0"), QS (""), QS (""), QS (""));
+					qc::sprint (self->owner, QS (" ROCKT "));
+					qc::ad_zerofill_number (self->owner, E (ad_entlist)->aflag, QS ("0"), QS (" "), QS (""), QS (""), QS (""));
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y);
+						qc::sprint (self->owner, QS (" Y"));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash);
+						qc::sprint (self->owner, QS (" -"));
 					}
 					if (E (ad_entlist)->ad_frame_box != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y);
+						qc::sprint (self->owner, QS (" Y"));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash);
+						qc::sprint (self->owner, QS (" -"));
 					}
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y_2);
+						qc::sprint (self->owner, QS (" Y "));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash_space);
+						qc::sprint (self->owner, QS (" - "));
 					}
 					qc::sprint (self->owner, E (ad_entlist)->netname);
-					qc::sprint (self->owner, qstr::nl_4);
+					qc::sprint (self->owner, QS ("\n"));
 				}
 			}
 			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_AMMOCELLS)
@@ -751,41 +597,35 @@ void ad_ammostats_phase2 (Ent self)
 				}
 				if (G->ad_as_ammoqty <= qk::ad_MAX_AMMODISP)
 				{
-					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, qstr::n0, qstr::n0, qstr::empty, qstr::empty, qstr::empty);
-					qc::sprint (self->owner, qstr::cell);
-					qc::ad_zerofill_number (self->owner,
-					                        E (ad_entlist)->aflag,
-					                        qstr::n0,
-					                        qstr::space,
-					                        qstr::empty,
-					                        qstr::empty,
-					                        qstr::empty);
+					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, QS ("0"), QS ("0"), QS (""), QS (""), QS (""));
+					qc::sprint (self->owner, QS (" CELL  "));
+					qc::ad_zerofill_number (self->owner, E (ad_entlist)->aflag, QS ("0"), QS (" "), QS (""), QS (""), QS (""));
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y);
+						qc::sprint (self->owner, QS (" Y"));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash);
+						qc::sprint (self->owner, QS (" -"));
 					}
 					if (E (ad_entlist)->ad_frame_box != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y);
+						qc::sprint (self->owner, QS (" Y"));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash);
+						qc::sprint (self->owner, QS (" -"));
 					}
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) != 0.0f)
 					{
-						qc::sprint (self->owner, qstr::y_2);
+						qc::sprint (self->owner, QS (" Y "));
 					}
 					else
 					{
-						qc::sprint (self->owner, qstr::space_dash_space);
+						qc::sprint (self->owner, QS (" - "));
 					}
 					qc::sprint (self->owner, E (ad_entlist)->netname);
-					qc::sprint (self->owner, qstr::nl_4);
+					qc::sprint (self->owner, QS ("\n"));
 				}
 			}
 			else
@@ -823,46 +663,40 @@ void ad_ammostats_phase2 (Ent self)
 						G->ad_cellqty[4] = G->ad_cellqty[4] + E (ad_entlist)->ammo_cells;
 						if (G->ad_as_ammoqty <= qk::ad_MAX_AMMODISP)
 						{
-							qc::ad_zerofill_number (self->owner,
-							                        G->ad_as_ammoqty,
-							                        qstr::n0,
-							                        qstr::n0,
-							                        qstr::empty,
-							                        qstr::empty,
-							                        qstr::empty);
-							qc::sprint (self->owner, qstr::backp_s);
+							qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, QS ("0"), QS ("0"), QS (""), QS (""), QS (""));
+							qc::sprint (self->owner, QS (" BACKP S="));
 							qc::ad_zerofill_number (self->owner,
 							                        E (ad_entlist)->ammo_shells,
-							                        qstr::n0,
-							                        qstr::n0,
-							                        qstr::empty,
-							                        qstr::empty,
-							                        qstr::empty);
-							qc::sprint (self->owner, qstr::n);
+							                        QS ("0"),
+							                        QS ("0"),
+							                        QS (""),
+							                        QS (""),
+							                        QS (""));
+							qc::sprint (self->owner, QS (" N="));
 							qc::ad_zerofill_number (self->owner,
 							                        E (ad_entlist)->ammo_nails,
-							                        qstr::n0,
-							                        qstr::n0,
-							                        qstr::empty,
-							                        qstr::empty,
-							                        qstr::empty);
-							qc::sprint (self->owner, qstr::r);
+							                        QS ("0"),
+							                        QS ("0"),
+							                        QS (""),
+							                        QS (""),
+							                        QS (""));
+							qc::sprint (self->owner, QS (" R="));
 							qc::ad_zerofill_number (self->owner,
 							                        E (ad_entlist)->ammo_rockets,
-							                        qstr::n0,
-							                        qstr::n0,
-							                        qstr::empty,
-							                        qstr::empty,
-							                        qstr::empty);
-							qc::sprint (self->owner, qstr::c);
+							                        QS ("0"),
+							                        QS ("0"),
+							                        QS (""),
+							                        QS (""),
+							                        QS (""));
+							qc::sprint (self->owner, QS (" C="));
 							qc::ad_zerofill_number (self->owner,
 							                        E (ad_entlist)->ammo_cells,
-							                        qstr::n0,
-							                        qstr::n0,
-							                        qstr::empty,
-							                        qstr::empty,
-							                        qstr::empty);
-							qc::sprint (self->owner, qstr::nl_4);
+							                        QS ("0"),
+							                        QS ("0"),
+							                        QS (""),
+							                        QS (""),
+							                        QS (""));
+							qc::sprint (self->owner, QS ("\n"));
 						}
 					}
 				}
@@ -872,19 +706,19 @@ void ad_ammostats_phase2 (Ent self)
 	}
 	if (G->ad_as_ammoqty == 0.0f)
 	{
-		qc::sprint (self->owner, qstr::nl_2);
-		qc::sprint (self->owner, qstr::no_ammo_items_found_nl);
-		qc::sprint (self->owner, qstr::cannot_create_ammo_monster_stats_nl);
+		qc::sprint (self->owner, QS ("--------------------------------------\n"));
+		qc::sprint (self->owner, QS ("\333\305\322\322\317\322\335 No Ammo ITEMS found!\n"));
+		qc::sprint (self->owner, QS (" * Cannot create Ammo & Monster Stats!\n\n"));
 		G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE0);
 		return;
 	}
 	if (G->ad_as_ammoqty > qk::ad_MAX_AMMODISP)
 	{
-		qc::sprint (self->owner, qstr::found);
+		qc::sprint (self->owner, QS (" * Found ("));
 		qc::sprint (self->owner, Str (QI (bi::ftos (G->ad_as_ammoqty).bits ())));
-		qc::sprint (self->owner, qstr::showing);
+		qc::sprint (self->owner, QS (") showing ("));
 		qc::sprint (self->owner, Str (QI (bi::ftos (qk::ad_MAX_AMMODISP).bits ())));
-		qc::sprint (self->owner, qstr::only_nl_2);
+		qc::sprint (self->owner, QS (") only\n"));
 	}
 	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE3);
 	G->ad_ammocontrol.set (&qfields::think, game::Fn (fnum::ad_ammostats_phase3));
@@ -895,43 +729,45 @@ void ad_ammostats_phase2 (Ent self)
 void ad_ammostats_monsummary (Ent ad_targ)
 {
 	QCPP_FN (ad_ammostats_monsummary);
-	qc::sprint (ad_targ, qstr::nl_6);
-	qc::sprint (ad_targ, qstr::nl_7);
-	qc::sprint (ad_targ, qstr::total);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_monqty, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::space);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_monnocount, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::space);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_mondelay, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::space);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_nightonly, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::space);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_cooponly, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::space);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_monzombie, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::space);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_finalmonhp, qstr::n0, qstr::n0, qstr::space, qstr::space, qstr::space);
-	qc::sprint (ad_targ, qstr::nl_4);
+	qc::sprint (ad_targ, QS ("======================================\n"));
+	qc::sprint (ad_targ,
+	            QS ("\315\357\356\363\364\362\363\240\321\364\371\240\316\357\303\240\304\354\371\240\253\316\315\240\253\303\317\240\332\357\355\342\240\240\240\240\310\320\n"));
+	qc::sprint (ad_targ, QS ("Total   "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_monqty, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (ad_targ, QS (" "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_monnocount, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (ad_targ, QS (" "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_mondelay, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (ad_targ, QS (" "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_nightonly, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (ad_targ, QS (" "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_cooponly, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (ad_targ, QS (" "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_monzombie, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (ad_targ, QS (" "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_finalmonhp, QS ("0"), QS ("0"), QS (" "), QS (" "), QS (" "));
+	qc::sprint (ad_targ, QS ("\n"));
 }
 
 // ad/ad_client_advinfo.qc:479
 void ad_ammostats_artsummary (Ent ad_targ)
 {
 	QCPP_FN (ad_ammostats_artsummary);
-	qc::sprint (ad_targ, qstr::nl_2);
-	qc::sprint (ad_targ, qstr::nl_8);
+	qc::sprint (ad_targ, QS ("--------------------------------------\n"));
+	qc::sprint (ad_targ,
+	            QS ("\301\362\364\351\346\341\343\364\240\323\365\351\364\240\240\320\345\356\364\240\240\311\356\366\322\240\240\321\365\341\344\240\240\324\357\364\341\354\n"));
 	float ad_artqty = ((G->ad_as_artsuit + G->ad_as_artpent) + G->ad_as_artinv) + G->ad_as_artquad;
-	qc::sprint (ad_targ, qstr::totals);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_artsuit, qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::space_space);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_artpent, qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::space_space);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_artinv, qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::space_space);
-	qc::ad_zerofill_number (ad_targ, G->ad_as_artquad, qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::space_space_space);
-	qc::ad_zerofill_number (ad_targ, ad_artqty, qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-	qc::sprint (ad_targ, qstr::nl_4);
+	qc::sprint (ad_targ, QS ("Totals   "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_artsuit, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+	qc::sprint (ad_targ, QS ("  "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_artpent, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+	qc::sprint (ad_targ, QS ("  "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_artinv, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+	qc::sprint (ad_targ, QS ("  "));
+	qc::ad_zerofill_number (ad_targ, G->ad_as_artquad, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+	qc::sprint (ad_targ, QS ("   "));
+	qc::ad_zerofill_number (ad_targ, ad_artqty, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+	qc::sprint (ad_targ, QS ("\n"));
 }
 
 // ad/ad_client_advinfo.qc:504
@@ -1013,9 +849,9 @@ void ad_ammostats_phase3 (Ent self)
 	}
 	if (G->ad_as_monqty == 0.0f)
 	{
-		qc::sprint (self->owner, qstr::nl_2);
-		qc::sprint (self->owner, qstr::missing_any_monsters_nl);
-		qc::sprint (self->owner, qstr::cannot_create_ammo_monster_stats_nl);
+		qc::sprint (self->owner, QS ("--------------------------------------\n"));
+		qc::sprint (self->owner, QS ("\333\305\322\322\317\322\335 Missing any MONSTERS!\n"));
+		qc::sprint (self->owner, QS (" * Cannot create Ammo & Monster Stats!\n\n"));
 		G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE0);
 		return;
 	}
@@ -1111,44 +947,39 @@ void ad_ammostats_phase4 (Ent self)
 	G->ad_as_hpsec = (G->ad_as_hpsec + (G->ad_as_armgrnqty * qk::ad_ARMOR_GRN_VALUE)) +
 	                 (G->ad_as_armyelqty * qk::ad_ARMOR_YEL_VALUE);
 	G->ad_as_hpfinal = G->ad_as_hpsec + G->ad_as_backarmsec;
-	qc::sprint (self->owner, qstr::nl_2);
-	qc::sprint (self->owner, qstr::nl_9);
-	qc::sprint (self->owner, qstr::pickup);
-	qc::ad_zerofill_number (self->owner, G->ad_as_hp15qty, qstr::space, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_as_hp25qty, qstr::space, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_as_hp100qty, qstr::space, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_as_armgrnqty, qstr::space, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_as_armyelqty, qstr::space, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_as_armredqty, qstr::space, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner,
-	                        G->ad_as_hpqty + G->ad_as_armhpqty,
-	                        qstr::n0,
-	                        qstr::space,
-	                        qstr::space,
-	                        qstr::space,
-	                        qstr::empty);
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_as_hpsec, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::empty);
-	qc::sprint (self->owner, qstr::nl_4);
+	qc::sprint (self->owner, QS ("--------------------------------------\n"));
+	qc::sprint (self->owner,
+	            QS ("\310\305\301\314\324\310\240\240\261\265\240\262\265\240\315\310\240\307\301\240\331\301\240\322\301\240\324\357\364\341\354\240\240\255\315\310\322\301\n"));
+	qc::sprint (self->owner, QS ("Pickup  "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_hp15qty, QS (" "), QS (""), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_hp25qty, QS (" "), QS (""), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_hp100qty, QS (" "), QS (""), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_armgrnqty, QS (" "), QS (""), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_armyelqty, QS (" "), QS (""), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_armredqty, QS (" "), QS (""), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_hpqty + G->ad_as_armhpqty, QS ("0"), QS (" "), QS (" "), QS (" "), QS (""));
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_hpsec, QS ("0"), QS (" "), QS (" "), QS (" "), QS (""));
+	qc::sprint (self->owner, QS ("\n"));
 	if (G->ad_as_backarmqty > 0.0f)
 	{
-		qc::sprint (self->owner, qstr::backpck);
-		qc::ad_zerofill_number (self->owner, G->ad_as_backgrnqty, qstr::space, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
-		qc::sprint (self->owner, qstr::space);
-		qc::ad_zerofill_number (self->owner, G->ad_as_backyelqty, qstr::space, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
-		qc::sprint (self->owner, qstr::space);
-		qc::ad_zerofill_number (self->owner, G->ad_as_backredqty, qstr::space, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
-		qc::sprint (self->owner, qstr::space);
-		qc::ad_zerofill_number (self->owner, G->ad_as_backarmqty, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::empty);
-		qc::sprint (self->owner, qstr::space_space);
-		qc::ad_zerofill_number (self->owner, G->ad_as_backarmsec, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::empty);
-		qc::sprint (self->owner, qstr::nl_4);
+		qc::sprint (self->owner, QS ("BackPck          "));
+		qc::ad_zerofill_number (self->owner, G->ad_as_backgrnqty, QS (" "), QS (""), QS (""), QS (""), QS (""));
+		qc::sprint (self->owner, QS (" "));
+		qc::ad_zerofill_number (self->owner, G->ad_as_backyelqty, QS (" "), QS (""), QS (""), QS (""), QS (""));
+		qc::sprint (self->owner, QS (" "));
+		qc::ad_zerofill_number (self->owner, G->ad_as_backredqty, QS (" "), QS (""), QS (""), QS (""), QS (""));
+		qc::sprint (self->owner, QS (" "));
+		qc::ad_zerofill_number (self->owner, G->ad_as_backarmqty, QS ("0"), QS (" "), QS (" "), QS (" "), QS (""));
+		qc::sprint (self->owner, QS ("  "));
+		qc::ad_zerofill_number (self->owner, G->ad_as_backarmsec, QS ("0"), QS (" "), QS (" "), QS (" "), QS (""));
+		qc::sprint (self->owner, QS ("\n"));
 	}
 	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE5);
 	G->ad_ammocontrol.set (&qfields::think, game::Fn (fnum::ad_ammostats_phase5));
@@ -1159,139 +990,117 @@ void ad_ammostats_phase4 (Ent self)
 void ad_ammostats_phase5 (Ent self)
 {
 	QCPP_FN (ad_ammostats_phase5);
-	qc::sprint (self->owner, qstr::nl_2);
-	qc::sprint (self->owner, qstr::nl_10);
+	qc::sprint (self->owner, QS ("--------------------------------------\n"));
+	qc::sprint (self->owner,
+	            QS ("\323\357\365\362\343\345\240\240\240\240\240\240\240\240\323\350\345\354\354\240\240\316\341\351\354\240\240\322\357\343\353\240\240\240\303\345\354\354\n"));
 	if (E (self->owner)->ammo_shells != 25.0f)
 	{
-		qc::sprint (self->owner, qstr::player_inv);
-		qc::ad_zerofill_number (self->owner,
-		                        E (self->owner)->ammo_shells,
-		                        qstr::space,
-		                        qstr::space,
-		                        qstr::space,
-		                        qstr::empty,
-		                        qstr::empty);
-		qc::sprint (self->owner, qstr::space_space);
-		qc::ad_zerofill_number (self->owner,
-		                        E (self->owner)->ammo_nails,
-		                        qstr::space,
-		                        qstr::space,
-		                        qstr::space,
-		                        qstr::empty,
-		                        qstr::empty);
-		qc::sprint (self->owner, qstr::space_space);
-		qc::ad_zerofill_number (self->owner,
-		                        E (self->owner)->ammo_rockets,
-		                        qstr::space,
-		                        qstr::space,
-		                        qstr::space,
-		                        qstr::empty,
-		                        qstr::empty);
-		qc::sprint (self->owner, qstr::space_space_space);
-		qc::ad_zerofill_number (self->owner,
-		                        E (self->owner)->ammo_cells,
-		                        qstr::space,
-		                        qstr::space,
-		                        qstr::space,
-		                        qstr::empty,
-		                        qstr::empty);
-		qc::sprint (self->owner, qstr::nl_4);
+		qc::sprint (self->owner, QS ("Player Inv     "));
+		qc::ad_zerofill_number (self->owner, E (self->owner)->ammo_shells, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+		qc::sprint (self->owner, QS ("  "));
+		qc::ad_zerofill_number (self->owner, E (self->owner)->ammo_nails, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+		qc::sprint (self->owner, QS ("  "));
+		qc::ad_zerofill_number (self->owner, E (self->owner)->ammo_rockets, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+		qc::sprint (self->owner, QS ("   "));
+		qc::ad_zerofill_number (self->owner, E (self->owner)->ammo_cells, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+		qc::sprint (self->owner, QS ("\n"));
 	}
-	qc::sprint (self->owner, qstr::ammo_boxes);
+	qc::sprint (self->owner, QS ("Ammo Boxes     "));
 	// ad_zerofill_number(self.owner, ad_shellqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::ad_zerofill_number (self->owner, G->ad_shellqty[0], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::ad_zerofill_number (self->owner, G->ad_shellqty[0], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_nailqty[0], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_nailqty[0], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_rockqty[0], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_rockqty[0], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, "   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space_space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_cellqty[0], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::nl_4);
+	qc::sprint (self->owner, QS ("   "));
+	qc::ad_zerofill_number (self->owner, G->ad_cellqty[0], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+	qc::sprint (self->owner, QS ("\n"));
 	// ad_subtwbm = ad_shellqty[ad_AC_RESPAWN] + ad_nailqty[ad_AC_RESPAWN] + ad_rockqty[ad_AC_RESPAWN] + ad_cellqty[ad_AC_RESPAWN];
 	float ad_subtwbm = ((G->ad_shellqty[3] + G->ad_nailqty[3]) + G->ad_rockqty[3]) + G->ad_cellqty[3];
 	if (ad_subtwbm > 0.0f)
 	{
-		qc::sprint (self->owner, qstr::respawn_ammo);
+		qc::sprint (self->owner, QS ("Respawn Ammo   "));
 		// ad_zerofill_number(self.owner, ad_shellqty[ad_AC_RESPAWN], " ", " ", " ", "", "");
-		qc::ad_zerofill_number (self->owner, G->ad_shellqty[3], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+		qc::ad_zerofill_number (self->owner, G->ad_shellqty[3], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_RESPAWN], " ", " ", " ", "", "");
-		qc::sprint (self->owner, qstr::space_space);
-		qc::ad_zerofill_number (self->owner, G->ad_nailqty[3], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+		qc::sprint (self->owner, QS ("  "));
+		qc::ad_zerofill_number (self->owner, G->ad_nailqty[3], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_RESPAWN], " ", " ", " ", "", "");
-		qc::sprint (self->owner, qstr::space_space);
-		qc::ad_zerofill_number (self->owner, G->ad_rockqty[3], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+		qc::sprint (self->owner, QS ("  "));
+		qc::ad_zerofill_number (self->owner, G->ad_rockqty[3], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 		// sprint(self.owner, "   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_RESPAWN], " ", " ", " ", "", "");
-		qc::sprint (self->owner, qstr::space_space_space);
-		qc::ad_zerofill_number (self->owner, G->ad_cellqty[3], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-		qc::sprint (self->owner, qstr::nl_4);
+		qc::sprint (self->owner, QS ("   "));
+		qc::ad_zerofill_number (self->owner, G->ad_cellqty[3], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+		qc::sprint (self->owner, QS ("\n"));
 	}
-	qc::sprint (self->owner, qstr::weapon_pickups);
+	qc::sprint (self->owner, QS ("Weapon Pickups "));
 	// ad_zerofill_number(self.owner, ad_shellqty[ad_AC_WEAPON], " ", " ", " ", "", "");
-	qc::ad_zerofill_number (self->owner, G->ad_shellqty[5], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::ad_zerofill_number (self->owner, G->ad_shellqty[5], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_WEAPON], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_nailqty[5], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_nailqty[5], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_WEAPON], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_rockqty[5], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_rockqty[5], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, "   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_WEAPON], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space_space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_cellqty[5], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::nl_4);
+	qc::sprint (self->owner, QS ("   "));
+	qc::ad_zerofill_number (self->owner, G->ad_cellqty[5], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+	qc::sprint (self->owner, QS ("\n"));
 	ad_subtwbm = ((E (G->world)->ammo_shells + E (G->world)->ammo_nails) + E (G->world)->ammo_rockets) +
 	             E (G->world)->ammo_cells;
 	if (ad_subtwbm > 0.0f)
 	{
-		qc::sprint (self->owner, qstr::worldspawn);
-		qc::ad_zerofill_number (self->owner, E (G->world)->ammo_shells, qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-		qc::sprint (self->owner, qstr::space_space);
-		qc::ad_zerofill_number (self->owner, E (G->world)->ammo_nails, qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-		qc::sprint (self->owner, qstr::space_space);
-		qc::ad_zerofill_number (self->owner, E (G->world)->ammo_rockets, qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-		qc::sprint (self->owner, qstr::space_space_space);
-		qc::ad_zerofill_number (self->owner, E (G->world)->ammo_cells, qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-		qc::sprint (self->owner, qstr::nl_4);
+		qc::sprint (self->owner, QS ("Worldspawn     "));
+		qc::ad_zerofill_number (self->owner, E (G->world)->ammo_shells, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+		qc::sprint (self->owner, QS ("  "));
+		qc::ad_zerofill_number (self->owner, E (G->world)->ammo_nails, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+		qc::sprint (self->owner, QS ("  "));
+		qc::ad_zerofill_number (self->owner, E (G->world)->ammo_rockets, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+		qc::sprint (self->owner, QS ("   "));
+		qc::ad_zerofill_number (self->owner, E (G->world)->ammo_cells, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+		qc::sprint (self->owner, QS ("\n"));
 	}
 	if (G->ad_as_backammo == 1.0f)
 	{
-		qc::sprint (self->owner, qstr::backpacks);
+		qc::sprint (self->owner, QS ("Backpacks      "));
 		// ad_zerofill_number(self.owner, ad_shellqty[ad_AC_BACKPACK], " ", " ", " ", "", "");
-		qc::ad_zerofill_number (self->owner, G->ad_shellqty[4], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+		qc::ad_zerofill_number (self->owner, G->ad_shellqty[4], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_BACKPACK], " ", " ", " ", "", "");
-		qc::sprint (self->owner, qstr::space_space);
-		qc::ad_zerofill_number (self->owner, G->ad_nailqty[4], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+		qc::sprint (self->owner, QS ("  "));
+		qc::ad_zerofill_number (self->owner, G->ad_nailqty[4], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 		// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_BACKPACK], " ", " ", " ", "", "");
-		qc::sprint (self->owner, qstr::space_space);
-		qc::ad_zerofill_number (self->owner, G->ad_rockqty[4], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+		qc::sprint (self->owner, QS ("  "));
+		qc::ad_zerofill_number (self->owner, G->ad_rockqty[4], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 		// sprint(self.owner, "   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_BACKPACK], " ", " ", " ", "", "");
-		qc::sprint (self->owner, qstr::space_space_space);
-		qc::ad_zerofill_number (self->owner, G->ad_cellqty[4], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-		qc::sprint (self->owner, qstr::nl_4);
+		qc::sprint (self->owner, QS ("   "));
+		qc::ad_zerofill_number (self->owner, G->ad_cellqty[4], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+		qc::sprint (self->owner, QS ("\n"));
 	}
-	qc::sprint (self->owner, qstr::monster_drops);
+	qc::sprint (self->owner, QS ("Monster Drops  "));
 	// ad_zerofill_number(self.owner, ad_shellqty[ad_AC_MONSTER], " ", " ", " ", "", "");
-	qc::ad_zerofill_number (self->owner, G->ad_shellqty[6], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::ad_zerofill_number (self->owner, G->ad_shellqty[6], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_MONSTER], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_nailqty[6], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_nailqty[6], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_MONSTER], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_rockqty[6], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_rockqty[6], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, "   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_MONSTER], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space_space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_cellqty[6], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::nl_4);
+	qc::sprint (self->owner, QS ("   "));
+	qc::ad_zerofill_number (self->owner, G->ad_cellqty[6], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
+	qc::sprint (self->owner, QS ("\n"));
 	// ad_totalrock = ad_rockqty[ad_AC_AMMOQTY] + ad_rockqty[ad_AC_BACKPACK] + ad_rockqty[ad_AC_WORLDSPN] + ad_rockqty[ad_AC_WEAPON] + ad_rockqty[ad_AC_MONSTER];
 	float ad_totalrock = (((G->ad_rockqty[0] + G->ad_rockqty[4]) + G->ad_rockqty[7]) + G->ad_rockqty[5]) + G->ad_rockqty[6];
 	if (ad_totalrock < G->ad_as_monzombie)
 	{
-		qc::sprint (self->owner, qstr::rocket_quantity_less_than_zombies_nl);
+		qc::sprint (self->owner, QS (" * Rocket quantity less than zombies!\n"));
 	}
-	qc::sprint (self->owner, qstr::nl_2);
-	qc::sprint (self->owner, qstr::nl_11);
+	qc::sprint (self->owner, QS ("--------------------------------------\n"));
+	qc::sprint (self->owner,
+	            QS ("\301\355\355\357\240\240\240\323\355\354\240\314\362\347\240\240\321\364\371\240\327\360\356\240\327\302\315\240\304\355\347\240\240\324\357\364\341\354\n"));
 	// ad_subtwbm = ad_shellqty[ad_AC_WORLDSPN] + ad_shellqty[ad_AC_BACKPACK] + ad_shellqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_shellqty[7] + G->ad_shellqty[4]) + G->ad_shellqty[6];
 	// ad_shellqty[ad_AC_AMMOFINAL] = ( ad_shellqty[ad_AC_AMMOQTY] + ad_shellqty[ad_AC_WEAPON] + ad_subtwbm ) * ad_DAMAGE_SHELL;
@@ -1299,25 +1108,25 @@ void ad_ammostats_phase5 (Ent self)
 	// ad_as_finalammo = ad_shellqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_shellqty[9];
 	// sprint(self.owner, "Shell  "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::shell_2);
-	qc::ad_zerofill_number (self->owner, G->ad_shellqty[1], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS ("Shell  "));
+	qc::ad_zerofill_number (self->owner, G->ad_shellqty[1], QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_LARGEBOX], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_shellqty[2], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_shellqty[2], QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_shellqty[0], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_shellqty[0], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_WEAPON], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_shellqty[5], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, ad_subtwbm, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_SHELL, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_shellqty[5], QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, ad_subtwbm, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_SHELL, QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_shellqty[9], qstr::n0, qstr::n0, qstr::n0, qstr::space, qstr::empty);
-	qc::sprint (self->owner, qstr::nl_12);
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_shellqty[9], QS ("0"), QS ("0"), QS ("0"), QS (" "), QS (""));
+	qc::sprint (self->owner, QS (" \n"));
 	// ad_subtwbm = ad_nailqty[ad_AC_WORLDSPN] + ad_nailqty[ad_AC_BACKPACK] + ad_nailqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_nailqty[7] + G->ad_nailqty[4]) + G->ad_nailqty[6];
 	// ad_nailqty[ad_AC_AMMOFINAL] = (ad_nailqty[ad_AC_AMMOQTY] + ad_nailqty[ad_AC_WEAPON] + ad_subtwbm) * ad_DAMAGE_NGSPIKE;
@@ -1325,25 +1134,25 @@ void ad_ammostats_phase5 (Ent self)
 	// ad_as_finalammo = ad_as_finalammo + ad_nailqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_as_finalammo + G->ad_nailqty[9];
 	// sprint(self.owner, "Nail   "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::nail_2);
-	qc::ad_zerofill_number (self->owner, G->ad_nailqty[1], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS ("Nail   "));
+	qc::ad_zerofill_number (self->owner, G->ad_nailqty[1], QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_LARGEBOX], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_nailqty[2], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_nailqty[2], QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_nailqty[0], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_nailqty[0], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_WEAPON], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_nailqty[5], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, ad_subtwbm, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_NGSPIKE, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_nailqty[5], QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, ad_subtwbm, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_NGSPIKE, QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_nailqty[9], qstr::n0, qstr::n0, qstr::n0, qstr::space, qstr::empty);
-	qc::sprint (self->owner, qstr::nl_12);
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_nailqty[9], QS ("0"), QS ("0"), QS ("0"), QS (" "), QS (""));
+	qc::sprint (self->owner, QS (" \n"));
 	// ad_subtwbm = ad_rockqty[ad_AC_WORLDSPN] + ad_rockqty[ad_AC_BACKPACK] + ad_rockqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_rockqty[7] + G->ad_rockqty[4]) + G->ad_rockqty[6];
 	// ad_rockqty[ad_AC_AMMOFINAL] = (ad_rockqty[ad_AC_AMMOQTY] + ad_rockqty[ad_AC_WEAPON] + ad_subtwbm) * ad_DAMAGE_PLAYGRENADE;
@@ -1351,25 +1160,25 @@ void ad_ammostats_phase5 (Ent self)
 	// ad_as_finalammo = ad_as_finalammo + ad_rockqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_as_finalammo + G->ad_rockqty[9];
 	// sprint(self.owner, "Rocket "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::rocket);
-	qc::ad_zerofill_number (self->owner, G->ad_rockqty[1], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS ("Rocket "));
+	qc::ad_zerofill_number (self->owner, G->ad_rockqty[1], QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_LARGEBOX], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_rockqty[2], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_rockqty[2], QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_rockqty[0], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_rockqty[0], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_WEAPON], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_rockqty[5], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, ad_subtwbm, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_PLAYGRENADE, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_rockqty[5], QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, ad_subtwbm, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_PLAYGRENADE, QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_rockqty[9], qstr::n0, qstr::n0, qstr::n0, qstr::space, qstr::empty);
-	qc::sprint (self->owner, qstr::nl_12);
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_rockqty[9], QS ("0"), QS ("0"), QS ("0"), QS (" "), QS (""));
+	qc::sprint (self->owner, QS (" \n"));
 	// ad_subtwbm = ad_cellqty[ad_AC_WORLDSPN] + ad_cellqty[ad_AC_BACKPACK] + ad_cellqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_cellqty[7] + G->ad_cellqty[4]) + G->ad_cellqty[6];
 	// ad_cellqty[ad_AC_AMMOFINAL] = (ad_cellqty[ad_AC_AMMOQTY] + ad_cellqty[ad_AC_WEAPON] + ad_subtwbm) * ad_DAMAGE_LGPLAYER;
@@ -1377,66 +1186,67 @@ void ad_ammostats_phase5 (Ent self)
 	// ad_as_finalammo = ad_as_finalammo + ad_cellqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_as_finalammo + G->ad_cellqty[9];
 	// sprint(self.owner, "Cell   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::cell_2);
-	qc::ad_zerofill_number (self->owner, G->ad_cellqty[1], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS ("Cell   "));
+	qc::ad_zerofill_number (self->owner, G->ad_cellqty[1], QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_LARGEBOX], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_cellqty[2], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_cellqty[2], QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_AMMOQTY], " ", " ", " ", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_cellqty[0], qstr::space, qstr::space, qstr::space, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_cellqty[0], QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_WEAPON], " ", " ", "", "", "");
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_cellqty[5], qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, ad_subtwbm, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_LGPLAYER, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_cellqty[5], QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, ad_subtwbm, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_LGPLAYER, QS (" "), QS (" "), QS (""), QS (""), QS (""));
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
-	qc::sprint (self->owner, qstr::space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_cellqty[9], qstr::n0, qstr::n0, qstr::n0, qstr::space, qstr::empty);
-	qc::sprint (self->owner, qstr::nl_12);
+	qc::sprint (self->owner, QS ("  "));
+	qc::ad_zerofill_number (self->owner, G->ad_cellqty[9], QS ("0"), QS ("0"), QS ("0"), QS (" "), QS (""));
+	qc::sprint (self->owner, QS (" \n"));
 	// ad_subtsml = ad_shellqty[ad_AC_SMALLBOX] + ad_nailqty[ad_AC_SMALLBOX] + ad_rockqty[ad_AC_SMALLBOX] + ad_cellqty[ad_AC_SMALLBOX];
 	float ad_subtsml = ((G->ad_shellqty[1] + G->ad_nailqty[1]) + G->ad_rockqty[1]) + G->ad_cellqty[1];
 	// ad_subtlrg = ad_shellqty[ad_AC_LARGEBOX] + ad_nailqty[ad_AC_LARGEBOX] + ad_rockqty[ad_AC_LARGEBOX] + ad_cellqty[ad_AC_LARGEBOX];
 	float ad_subtlrg = ((G->ad_shellqty[2] + G->ad_nailqty[2]) + G->ad_rockqty[2]) + G->ad_cellqty[2];
-	qc::sprint (self->owner, qstr::total_2);
-	qc::ad_zerofill_number (self->owner, ad_subtsml, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, ad_subtlrg, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
-	qc::sprint (self->owner, qstr::space_space_space_space_space_space);
-	qc::ad_zerofill_number (self->owner, G->ad_as_finalammo, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::space);
-	qc::sprint (self->owner, qstr::nl_12);
-	qc::sprint (self->owner, qstr::nl_6);
-	qc::sprint (self->owner, qstr::dot_dot_dot_dot_dot_dot);
+	qc::sprint (self->owner, QS ("Total  "));
+	qc::ad_zerofill_number (self->owner, ad_subtsml, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, ad_subtlrg, QS (" "), QS (" "), QS (""), QS (""), QS (""));
+	qc::sprint (self->owner, QS ("                  "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_finalammo, QS ("0"), QS (" "), QS (" "), QS (" "), QS (" "));
+	qc::sprint (self->owner, QS (" \n"));
+	qc::sprint (self->owner, QS ("======================================\n"));
+	qc::sprint (self->owner, QS ("\323\353\351\354\354\240\250"));
 	qc::sprint (self->owner, Str (QI (bi::ftos (G->ad_skill).bits ())));
-	qc::sprint (self->owner, qstr::nl_13);
+	qc::sprint (self->owner,
+	            QS ("\251\240\240\240\240\310\320\366\315\357\240\240\315\357\356\310\320\240\240\240\301\355\355\357\240\322\341\364\351\357\n"));
 	float ad_hpmon_ammo_ratio = G->ad_as_finalammo / G->ad_as_finalmonhp;
 	float ad_hparm_hpmon_ratio = (G->ad_as_hpfinal / G->ad_as_finalmonhp) * 1000.0f;
-	qc::sprint (self->owner, qstr::all_monsters);
+	qc::sprint (self->owner, QS ("All Monsters "));
 	qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_as_finalmonhp, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::space);
-	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->ad_as_finalammo, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::space);
-	qc::sprint (self->owner, qstr::space);
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_finalmonhp, QS ("0"), QS (" "), QS (" "), QS (" "), QS (" "));
+	qc::sprint (self->owner, QS (" "));
+	qc::ad_zerofill_number (self->owner, G->ad_as_finalammo, QS ("0"), QS (" "), QS (" "), QS (" "), QS (" "));
+	qc::sprint (self->owner, QS (" "));
 	qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
-	qc::sprint (self->owner, qstr::nl_4);
+	qc::sprint (self->owner, QS ("\n"));
 	if (G->ad_as_monzombie > 0.0f)
 	{
 		float ad_nozombmonhp = G->ad_as_finalmonhp - G->ad_as_zombiehp;
 		float ad_nozombammo = G->ad_as_finalammo - (G->ad_as_monzombie * qk::ad_DAMAGE_PLAYGRENADE);
 		ad_hpmon_ammo_ratio = ad_nozombammo / ad_nozombmonhp;
 		ad_hparm_hpmon_ratio = (G->ad_as_hpfinal / ad_nozombmonhp) * 1000.0f;
-		qc::sprint (self->owner, qstr::no_zombies);
+		qc::sprint (self->owner, QS ("No Zombies   "));
 		qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
-		qc::sprint (self->owner, qstr::space);
-		qc::ad_zerofill_number (self->owner, ad_nozombmonhp, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::space);
-		qc::sprint (self->owner, qstr::space);
-		qc::ad_zerofill_number (self->owner, ad_nozombammo, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::space);
-		qc::sprint (self->owner, qstr::space);
+		qc::sprint (self->owner, QS (" "));
+		qc::ad_zerofill_number (self->owner, ad_nozombmonhp, QS ("0"), QS (" "), QS (" "), QS (" "), QS (" "));
+		qc::sprint (self->owner, QS (" "));
+		qc::ad_zerofill_number (self->owner, ad_nozombammo, QS ("0"), QS (" "), QS (" "), QS (" "), QS (" "));
+		qc::sprint (self->owner, QS (" "));
 		qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
-		qc::sprint (self->owner, qstr::nl_4);
+		qc::sprint (self->owner, QS ("\n"));
 	}
 	if (G->ad_as_backammo == 1.0f)
 	{
@@ -1451,21 +1261,15 @@ void ad_ammostats_phase5 (Ent self)
 		float ad_nobackammo = ((ad_nobackshell + ad_nobacknail) + ad_nobackrock) + ad_nobackcell;
 		ad_hpmon_ammo_ratio = (G->ad_as_finalammo - ad_nobackammo) / G->ad_as_finalmonhp;
 		ad_hparm_hpmon_ratio = (G->ad_as_hpfinal / G->ad_as_finalmonhp) * 1000.0f;
-		qc::sprint (self->owner, qstr::no_backpacks);
+		qc::sprint (self->owner, QS ("No Backpacks "));
 		qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
-		qc::sprint (self->owner, qstr::space);
-		qc::ad_zerofill_number (self->owner, G->ad_as_finalmonhp, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::space);
-		qc::sprint (self->owner, qstr::space);
-		qc::ad_zerofill_number (self->owner,
-		                        G->ad_as_finalammo - ad_nobackammo,
-		                        qstr::n0,
-		                        qstr::space,
-		                        qstr::space,
-		                        qstr::space,
-		                        qstr::space);
-		qc::sprint (self->owner, qstr::space);
+		qc::sprint (self->owner, QS (" "));
+		qc::ad_zerofill_number (self->owner, G->ad_as_finalmonhp, QS ("0"), QS (" "), QS (" "), QS (" "), QS (" "));
+		qc::sprint (self->owner, QS (" "));
+		qc::ad_zerofill_number (self->owner, G->ad_as_finalammo - ad_nobackammo, QS ("0"), QS (" "), QS (" "), QS (" "), QS (" "));
+		qc::sprint (self->owner, QS (" "));
 		qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
-		qc::sprint (self->owner, qstr::nl_4);
+		qc::sprint (self->owner, QS ("\n"));
 	}
 	float ad_shotgunstart = 0.0f;
 	// if (ad_shellqty[ad_AC_SHOTSTART] == ad_FALSE && ad_shellqty[ad_AC_AMMOFINAL] > 0)
@@ -1517,15 +1321,15 @@ void ad_ammostats_phase5 (Ent self)
 		}
 		ad_hpmon_ammo_ratio = G->ad_as_finalammo / G->ad_as_finalmonhp;
 		ad_hparm_hpmon_ratio = (G->ad_as_hpfinal / G->ad_as_finalmonhp) * 1000.0f;
-		qc::sprint (self->owner, qstr::shotgun_strt);
+		qc::sprint (self->owner, QS ("Shotgun Strt "));
 		qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
-		qc::sprint (self->owner, qstr::space);
-		qc::ad_zerofill_number (self->owner, G->ad_as_finalmonhp, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::space);
-		qc::sprint (self->owner, qstr::space);
-		qc::ad_zerofill_number (self->owner, G->ad_as_finalammo, qstr::n0, qstr::space, qstr::space, qstr::space, qstr::space);
-		qc::sprint (self->owner, qstr::space);
+		qc::sprint (self->owner, QS (" "));
+		qc::ad_zerofill_number (self->owner, G->ad_as_finalmonhp, QS ("0"), QS (" "), QS (" "), QS (" "), QS (" "));
+		qc::sprint (self->owner, QS (" "));
+		qc::ad_zerofill_number (self->owner, G->ad_as_finalammo, QS ("0"), QS (" "), QS (" "), QS (" "), QS (" "));
+		qc::sprint (self->owner, QS (" "));
 		qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
-		qc::sprint (self->owner, qstr::nl_4);
+		qc::sprint (self->owner, QS ("\n"));
 	}
 	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE0);
 }
@@ -1549,9 +1353,10 @@ void ad_display_monsleft (Ent self)
 	float ad_monalive = 0.0f;
 	float ad_montotal = 0.0f;
 	float ad_entcount = 0.0f;
-	qc::sprint (self, qstr::nl_14);
-	qc::sprint (self, qstr::nl_2);
-	qc::sprint (self, qstr::no_hp_d_classname_xyz_location);
+	qc::sprint (self,
+	            QS ("\333\255\255\240\315\357\356\363\364\345\362\363\240\301\354\351\366\345\240\341\356\344\240\313\351\343\353\351\356\347\240\255\255\335\n"));
+	qc::sprint (self, QS ("--------------------------------------\n"));
+	qc::sprint (self, QS (" No   HP D Classname + XYZ location\n"));
 	int ad_entlist = bi::nextent (G->world).ofs ();
 	while (frame.turn () && ad_entlist)
 	{
@@ -1564,34 +1369,28 @@ void ad_display_monsleft (Ent self)
 				ad_monalive = ad_monalive + 1.0f;
 				if (ad_monalive <= qk::ad_MAX_MONCOUNT)
 				{
-					qc::ad_zerofill_number (self, ad_monalive, qstr::n0, qstr::n0, qstr::empty, qstr::empty, qstr::empty);
-					qc::sprint (self, qstr::space);
-					qc::ad_zerofill_number (self,
-					                        E (ad_entlist)->health,
-					                        qstr::space,
-					                        qstr::space,
-					                        qstr::space,
-					                        qstr::empty,
-					                        qstr::empty);
+					qc::ad_zerofill_number (self, ad_monalive, QS ("0"), QS ("0"), QS (""), QS (""), QS (""));
+					qc::sprint (self, QS (" "));
+					qc::ad_zerofill_number (self, E (ad_entlist)->health, QS (" "), QS (" "), QS (" "), QS (""), QS (""));
 					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 					{
-						qc::sprint (self, qstr::y_2);
+						qc::sprint (self, QS (" Y "));
 					}
 					else
 					{
-						qc::sprint (self, qstr::space_dash_space);
+						qc::sprint (self, QS (" - "));
 					}
 					qc::sprint (self, E (ad_entlist)->classname);
-					qc::sprint (self, qstr::space);
+					qc::sprint (self, QS (" "));
 					qc::sprint (self, Str (QI (bi::vtos (E (ad_entlist)->origin).bits ())));
-					qc::sprint (self, qstr::nl_4);
+					qc::sprint (self, QS ("\n"));
 				}
 				// if (ad_monalive == (ad_MAX_MONCOUNT+1)) {
 				if (ad_monalive == 401.0f)
 				{
-					qc::sprint (self, qstr::can_only_list);
+					qc::sprint (self, QS (" * Can only list "));
 					qc::sprint (self, Str (QI (bi::ftos (qk::ad_MAX_MONCOUNT).bits ())));
-					qc::sprint (self, qstr::monsters_nl);
+					qc::sprint (self, QS ("monsters!\n"));
 				}
 			}
 			else
@@ -1601,17 +1400,17 @@ void ad_display_monsleft (Ent self)
 		}
 		ad_entlist = bi::nextent (Ent (ad_entlist)).ofs ();
 	}
-	qc::sprint (self, qstr::nl_2);
-	qc::sprint (self, qstr::monster_total);
+	qc::sprint (self, QS ("--------------------------------------\n"));
+	qc::sprint (self, QS ("Monster Total ("));
 	qc::sprint (self, Str (QI (bi::ftos (ad_montotal).bits ())));
-	qc::sprint (self, qstr::alive);
+	qc::sprint (self, QS (") Alive ("));
 	qc::sprint (self, Str (QI (bi::ftos (ad_monalive).bits ())));
-	qc::sprint (self, qstr::dead);
+	qc::sprint (self, QS (") Dead ("));
 	qc::sprint (self, Str (QI (bi::ftos (ad_mondead).bits ())));
-	qc::sprint (self, qstr::nl_15);
-	qc::sprint (self, qstr::player_location);
+	qc::sprint (self, QS (")\n"));
+	qc::sprint (self, QS ("Player location "));
 	qc::sprint (self, Str (QI (bi::vtos (self->origin).bits ())));
-	qc::sprint (self, qstr::nl_nl);
+	qc::sprint (self, QS ("\n\n"));
 }
 
 // ad/ad_client_advinfo.qc:1032
@@ -1883,10 +1682,10 @@ void ad_display_monsqty ()
 	if (I (l_locked_8609))
 	{
 		I (g::parm0) = I (g::self);
-		I (g::parm1) = qstr::nl_2.id ();
+		I (g::parm1) = QS ("--------------------------------------\n").id ();
 		QCPP_CALL (495026, 2, game::entry<qc::sprint>);
 		I (g::parm0) = I (g::self);
-		I (g::parm1) = qstr::missing_any_monsters_nl.id ();
+		I (g::parm1) = QS ("\333\305\322\322\317\322\335 Missing any MONSTERS!\n").id ();
 		QCPP_CALL (495029, 2, game::entry<qc::sprint>);
 		I (g::parm0) = I (g::self);
 		I (g::parm1) = PR_SetEngineString (" * Cannot create Monster Stats!\n\n");
@@ -1900,7 +1699,7 @@ void ad_display_monsqty ()
 	    "\333\255\255\240\301\344\366\341\356\343\345\344\240\315\357\356\363\364\345\362\363\240\323\364\341\364\351\363\364\351\343\363\240\255\255\335\n");
 	QCPP_CALL (495037, 2, game::entry<qc::sprint>);
 	I (g::parm0) = I (g::self);
-	I (g::parm1) = qstr::nl_2.id ();
+	I (g::parm1) = QS ("--------------------------------------\n").id ();
 	QCPP_CALL (495040, 2, game::entry<qc::sprint>);
 	I (g::parm0) = I (g::self);
 	I (g::parm1) = PR_SetEngineString (
@@ -1914,14 +1713,14 @@ void ad_display_monsqty ()
 		F (l_locked_8609) = F (l_ad_monloop) + 1.0f;
 		I (g::parm0) = I (g::self);
 		I (g::parm1) = I (l_locked_8609);
-		I (g::parm2) = qstr::n0_2.id ();
+		I (g::parm2) = QS ("0").id ();
 		I (g::parm3) = 1; // "" (the string table's empty string)
 		I (g::parm4) = 1; // "" (the string table's empty string)
 		I (g::parm5) = 1; // "" (the string table's empty string)
 		I (g::parm6) = 1; // "" (the string table's empty string)
 		QCPP_CALL (495054, 7, game::entry<qc::ad_zerofill_number>);
 		I (g::parm0) = I (g::self);
-		I (g::parm1) = qstr::space.id ();
+		I (g::parm1) = QS (" ").id ();
 		QCPP_CALL (495057, 2, game::entry<qc::sprint>);
 		I (g::parm0) = I (l_ad_monloop);
 		I (OFS_RETURN) = I (l_ad_asmonent + game::arrayIndex (F (OFS_PARM0), 50));
@@ -1946,27 +1745,27 @@ void ad_display_monsqty ()
 			I (OFS_RETURN) = I (l_ad_asmonqty + game::arrayIndex (F (OFS_PARM0), 50));
 			I (g::parm0) = I (g::self);
 			I (g::parm1) = I (l_return);
-			I (g::parm2) = qstr::n0_2.id ();
-			I (g::parm3) = qstr::space.id ();
-			I (g::parm4) = qstr::space.id ();
+			I (g::parm2) = QS ("0").id ();
+			I (g::parm3) = QS (" ").id ();
+			I (g::parm4) = QS (" ").id ();
 			I (g::parm5) = 1; // "" (the string table's empty string)
 			I (g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL (495083, 7, game::entry<qc::ad_zerofill_number>);
 			I (g::parm0) = I (g::self);
-			I (g::parm1) = qstr::space.id ();
+			I (g::parm1) = QS (" ").id ();
 			QCPP_CALL (495086, 2, game::entry<qc::sprint>);
 			I (g::parm0) = I (l_ad_monloop);
 			I (OFS_RETURN) = I (l_ad_asmonhp + game::arrayIndex (F (OFS_PARM0), 50));
 			I (g::parm0) = I (g::self);
 			I (g::parm1) = I (l_return);
-			I (g::parm2) = qstr::n0_2.id ();
-			I (g::parm3) = qstr::space.id ();
-			I (g::parm4) = qstr::space.id ();
+			I (g::parm2) = QS ("0").id ();
+			I (g::parm3) = QS (" ").id ();
+			I (g::parm4) = QS (" ").id ();
 			I (g::parm5) = 1; // "" (the string table's empty string)
 			I (g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL (495096, 7, game::entry<qc::ad_zerofill_number>);
 			I (g::parm0) = I (g::self);
-			I (g::parm1) = qstr::space.id ();
+			I (g::parm1) = QS (" ").id ();
 			QCPP_CALL (495099, 2, game::entry<qc::sprint>);
 			I (g::parm0) = I (l_ad_monloop);
 			I (OFS_RETURN) = I (l_ad_asmonhp + game::arrayIndex (F (OFS_PARM0), 50));
@@ -1976,11 +1775,11 @@ void ad_display_monsqty ()
 			F (l_ad_subtmonhp) = F (l_locked_8609) * F (l_return);
 			I (g::parm0) = I (g::self);
 			I (g::parm1) = I (l_ad_subtmonhp);
-			I (g::parm2) = qstr::n0_2.id ();
-			I (g::parm3) = qstr::space.id ();
-			I (g::parm4) = qstr::space.id ();
-			I (g::parm5) = qstr::space.id ();
-			I (g::parm6) = qstr::space.id ();
+			I (g::parm2) = QS ("0").id ();
+			I (g::parm3) = QS (" ").id ();
+			I (g::parm4) = QS (" ").id ();
+			I (g::parm5) = QS (" ").id ();
+			I (g::parm6) = QS (" ").id ();
 			QCPP_CALL (495113, 7, game::entry<qc::ad_zerofill_number>);
 		}
 		else
@@ -1989,37 +1788,37 @@ void ad_display_monsqty ()
 			I (OFS_RETURN) = I (l_ad_asmonqty + game::arrayIndex (F (OFS_PARM0), 50));
 			I (g::parm0) = I (g::self);
 			I (g::parm1) = I (l_return);
-			I (g::parm2) = qstr::n0_2.id ();
-			I (g::parm3) = qstr::space.id ();
-			I (g::parm4) = qstr::space.id ();
+			I (g::parm2) = QS ("0").id ();
+			I (g::parm3) = QS (" ").id ();
+			I (g::parm4) = QS (" ").id ();
 			I (g::parm5) = 1; // "" (the string table's empty string)
 			I (g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL (495124, 7, game::entry<qc::ad_zerofill_number>);
 			I (g::parm0) = I (g::self);
-			I (g::parm1) = qstr::space.id ();
+			I (g::parm1) = QS (" ").id ();
 			QCPP_CALL (495127, 2, game::entry<qc::sprint>);
 			I (g::parm0) = I (g::self);
 			F (g::parm1) = 0.0f;
-			I (g::parm2) = qstr::space.id ();
-			I (g::parm3) = qstr::space.id ();
-			I (g::parm4) = qstr::space.id ();
+			I (g::parm2) = QS (" ").id ();
+			I (g::parm3) = QS (" ").id ();
+			I (g::parm4) = QS (" ").id ();
 			I (g::parm5) = 1; // "" (the string table's empty string)
 			I (g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL (495135, 7, game::entry<qc::ad_zerofill_number>);
 			I (g::parm0) = I (g::self);
-			I (g::parm1) = qstr::space.id ();
+			I (g::parm1) = QS (" ").id ();
 			QCPP_CALL (495138, 2, game::entry<qc::sprint>);
 			I (g::parm0) = I (g::self);
 			F (g::parm1) = 0.0f;
-			I (g::parm2) = qstr::space.id ();
-			I (g::parm3) = qstr::space.id ();
-			I (g::parm4) = qstr::space.id ();
-			I (g::parm5) = qstr::space.id ();
-			I (g::parm6) = qstr::space.id ();
+			I (g::parm2) = QS (" ").id ();
+			I (g::parm3) = QS (" ").id ();
+			I (g::parm4) = QS (" ").id ();
+			I (g::parm5) = QS (" ").id ();
+			I (g::parm6) = QS (" ").id ();
 			QCPP_CALL (495146, 7, game::entry<qc::ad_zerofill_number>);
 		}
 		I (g::parm0) = I (g::self);
-		I (g::parm1) = qstr::space.id ();
+		I (g::parm1) = QS (" ").id ();
 		QCPP_CALL (495149, 2, game::entry<qc::sprint>);
 		I (g::parm0) = I (l_ad_monloop);
 		I (OFS_RETURN) = I (l_ad_asmonent + game::arrayIndex (F (OFS_PARM0), 50));
@@ -2027,7 +1826,7 @@ void ad_display_monsqty ()
 		I (g::parm0) = I (g::self);
 		QCPP_CALL (495154, 2, game::entry<qc::sprint>);
 		I (g::parm0) = I (g::self);
-		I (g::parm1) = qstr::nl_16.id ();
+		I (g::parm1) = QS ("\n").id ();
 		QCPP_CALL (495157, 2, game::entry<qc::sprint>);
 		F (l_ad_monloop) = F (l_ad_monloop) + 1.0f;
 	}
@@ -2060,9 +1859,9 @@ void ad_display_secrets (Ent self)
 	}
 	if (G->ad_secloc_running != 0.0f)
 	{
-		qc::sprint (self, qstr::impulse);
+		qc::sprint (self, QS ("[Impulse "));
 		qc::sprint (self, Str (QI (bi::ftos (self->impulse).bits ())));
-		qc::sprint (self, qstr::cannot_work_active_nl);
+		qc::sprint (self, QS ("] cannot work, \323\345\343\362\345\364\240\303\341\355 active!\n"));
 		return;
 	}
 	self.set (&qfields::impulse, 0.0f);
@@ -2071,47 +1870,47 @@ void ad_display_secrets (Ent self)
 		G->ad_secloc_cam = Ent (bi::spawn ().ofs ());
 	}
 	G->ad_secloc_cam.set (&qfields::count, 0.0f);
-	qc::sprint (self, qstr::nl_nl_2);
-	qc::sprint (self, qstr::list_of_secret_locations_nl_nl);
-	bi::find (G->world, fld::classname, qstr::trigger_secret);
+	qc::sprint (self, QS ("\n--------------------------------------\n"));
+	qc::sprint (self, QS ("List of secret locations:\n\n"));
+	bi::find (G->world, fld::classname, QS ("trigger_secret"));
 	G->ad_secloc_cam.set (&qfields::enemy, Ent (I (OFS_RETURN)));
 	if (!E (G->ad_secloc_cam)->enemy)
 	{
-		qc::sprint (self, qstr::no_secrets_found_nl);
+		qc::sprint (self, QS ("No secrets found!\n"));
 		return;
 	}
 	while (frame.turn () && E (G->ad_secloc_cam)->enemy)
 	{
 		G->ad_secloc_cam.set (&qfields::count, E (G->ad_secloc_cam)->count + 1.0f);
 		Ent (E (G->ad_secloc_cam)->enemy).set (&qfields::cnt, E (G->ad_secloc_cam)->count);
-		qc::sprint (self, qstr::lp);
+		qc::sprint (self, QS ("("));
 		if (E (E (G->ad_secloc_cam)->enemy)->cnt < 10.0f)
 		{
-			qc::sprint (self, qstr::n0);
+			qc::sprint (self, QS ("0"));
 		}
 		qc::sprint (self, Str (QI (bi::ftos (E (E (G->ad_secloc_cam)->enemy)->cnt).bits ())));
-		qc::sprint (self, qstr::rp_space_eq_space);
+		qc::sprint (self, QS (") = "));
 		qc::sprint (self, Str (QI (bi::vtos (E (E (G->ad_secloc_cam)->enemy)->oldorigin).bits ())));
 		if (qc::ad_CheckZeroVector (E (E (G->ad_secloc_cam)->enemy)->oldorigin) != 0.0f)
 		{
-			qc::sprint (self, qstr::err);
+			qc::sprint (self, QS (" [Err]"));
 		}
 		if ((float)((int)E (E (G->ad_secloc_cam)->enemy)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 		{
-			qc::sprint (self, qstr::off);
+			qc::sprint (self, QS (" [Off]"));
 		}
 		else if ((float)((int)E (E (G->ad_secloc_cam)->enemy)->ad_estate & (int)qk::ad_ESTATE_DISABLE) != 0.0f)
 		{
-			qc::sprint (self, qstr::disabled);
+			qc::sprint (self, QS ("[Disabled]"));
 		}
-		qc::sprint (self, qstr::nl_4);
-		bi::find (E (G->ad_secloc_cam)->enemy, fld::classname, qstr::trigger_secret);
+		qc::sprint (self, QS ("\n"));
+		bi::find (E (G->ad_secloc_cam)->enemy, fld::classname, QS ("trigger_secret"));
 		G->ad_secloc_cam.set (&qfields::enemy, Ent (I (OFS_RETURN)));
 	}
-	qc::sprint (self, qstr::nl_2);
-	qc::sprint (self, qstr::total_secrets_found);
+	qc::sprint (self, QS ("--------------------------------------\n"));
+	qc::sprint (self, QS ("Total secrets found ("));
 	qc::sprint (self, Str (QI (bi::ftos (E (G->ad_secloc_cam)->count).bits ())));
-	qc::sprint (self, qstr::nl_nl_3);
+	qc::sprint (self, QS (")\n\n"));
 }
 
 // ad/ad_client_advinfo.qc:1280
@@ -2180,15 +1979,15 @@ void ad_NextSecretCamera (Ent self)
 	if ((float)((int)E (E (G->ad_secloc_cam)->enemy)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		bi::ftos (E (E (G->ad_secloc_cam)->enemy)->cnt);
-		bi::ad_centerprint_msg3 (self, qstr::secret, Str (QI (F (OFS_RETURN))), qstr::disabled_nl);
+		bi::ad_centerprint_msg3 (self, QS ("Secret ("), Str (QI (F (OFS_RETURN))), QS (") Disabled\n"));
 	}
 	else
 	{
 		bi::ftos (E (E (G->ad_secloc_cam)->enemy)->cnt);
-		bi::ad_centerprint_msg3 (self, qstr::secret, Str (QI (F (OFS_RETURN))), qstr::nl_15);
+		bi::ad_centerprint_msg3 (self, QS ("Secret ("), Str (QI (F (OFS_RETURN))), QS (")\n"));
 	}
 	bi::setorigin (self, E (E (G->ad_secloc_cam)->enemy)->oldorigin);
-	bi::find (E (G->ad_secloc_cam)->enemy, fld::classname, qstr::trigger_secret);
+	bi::find (E (G->ad_secloc_cam)->enemy, fld::classname, QS ("trigger_secret"));
 	G->ad_secloc_cam.set (&qfields::enemy, Ent (I (OFS_RETURN)));
 }
 
@@ -2249,11 +2048,11 @@ void ad_display_secretlocs (Ent self)
 		G->ad_secloc_cam = Ent (bi::spawn ().ofs ());
 	}
 	G->ad_secloc_cam.set (&qfields::count, 0.0f);
-	bi::find (G->world, fld::classname, qstr::trigger_secret);
+	bi::find (G->world, fld::classname, QS ("trigger_secret"));
 	G->ad_secloc_cam.set (&qfields::enemy, Ent (I (OFS_RETURN)));
 	if (!E (G->ad_secloc_cam)->enemy)
 	{
-		qc::sprint (self, qstr::no_secrets_found_nl);
+		qc::sprint (self, QS ("No secrets found!\n"));
 		return;
 	}
 	qc::ad_SaveSecretCamera (self);

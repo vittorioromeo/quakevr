@@ -268,25 +268,6 @@ constexpr int ad_dguard_die = 14118;
 constexpr int ad_dguard_sword_sound = 14119;
 constexpr int ad_monster_dguard = 14120;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm knight_idle_wav {55559}; // "knight/idle.wav"
-constexpr game::StrImm knight_kdeath_wav {55557}; // "knight/kdeath.wav"
-constexpr game::StrImm knight_khurt_wav {55558}; // "knight/khurt.wav"
-constexpr game::StrImm knight_ksight_wav {53629}; // "knight/ksight.wav"
-constexpr game::StrImm progs_gib_knfoot_l_mdl {68455}; // "progs/gib_knfoot_l.mdl"
-constexpr game::StrImm progs_gib_knfoot_r_mdl {68456}; // "progs/gib_knfoot_r.mdl"
-constexpr game::StrImm progs_h_dguard_mdl {68952}; // "progs/h_dguard.mdl"
-constexpr game::StrImm progs_mon_dguard_mdl {68951}; // "progs/mon_dguard.mdl"
-constexpr game::StrImm progs_w_dguardsword_mdl {68953}; // "progs/w_dguardsword.mdl"
-constexpr game::StrImm was_chopped_up_by_a_death {68954}; // " was chopped up by a Death Guard\n"
-constexpr game::StrImm weapons_sword1a_wav {68693}; // "weapons/sword1a.wav"
-constexpr game::StrImm weapons_sword1b_wav {68694}; // "weapons/sword1b.wav"
-constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
-constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -451,7 +432,7 @@ void ad_dguard_die ()
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::knight_kdeath_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("knight/kdeath.wav"), 1.0f, qk::ATTN_NORM);
 		// Forward - platoon like
 		if (qbi::random () > 0.75f)
 		{
@@ -476,20 +457,20 @@ void ad_dguard_sword_sound (Ent self)
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword1a_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword1a.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (self->lip < 0.5f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword2a_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword2a.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (self->lip < 0.75f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword1b_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword1b.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword2b_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword2b.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_dguard.qc:473
@@ -505,15 +486,15 @@ void ad_monster_dguard ()
 	{
 		return;
 	}
-	game::self ().set (&qfields::mdl, qstr::progs_mon_dguard_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/mon_dguard.mdl"));
 	// Large head
-	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_dguard_mdl);
+	game::self ().set (&qfields::ad_headmdl, QS ("progs/h_dguard.mdl"));
 	// Unique sword
-	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_w_dguardsword_mdl);
+	game::self ().set (&qfields::ad_gib1mdl, QS ("progs/w_dguardsword.mdl"));
 	// left foot
-	game::self ().set (&qfields::ad_gib2mdl, qstr::progs_gib_knfoot_l_mdl);
+	game::self ().set (&qfields::ad_gib2mdl, QS ("progs/gib_knfoot_l.mdl"));
 	// right foot
-	game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_knfoot_r_mdl);
+	game::self ().set (&qfields::ad_gib3mdl, QS ("progs/gib_knfoot_r.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
 	bi::precache_model (E (G->self)->ad_gib1mdl);
@@ -522,22 +503,22 @@ void ad_monster_dguard ()
 	game::self ().set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	if (qbi::random () < 0.5f)
 	{
-		game::self ().set (&qfields::ad_gib2mdl, qstr::empty);
+		game::self ().set (&qfields::ad_gib2mdl, QS (""));
 	}
 	if (qbi::random () < 0.5f)
 	{
-		game::self ().set (&qfields::ad_gib3mdl, qstr::empty);
+		game::self ().set (&qfields::ad_gib3mdl, QS (""));
 	}
-	game::self ().set (&qfields::ad_idle_sound, qstr::knight_idle_wav);
+	game::self ().set (&qfields::ad_idle_sound, QS ("knight/idle.wav"));
 	bi::precache_sound (E (G->self)->ad_idle_sound);
-	bi::precache_sound (qstr::knight_kdeath_wav);
-	game::self ().set (&qfields::ad_pain_sound, qstr::knight_khurt_wav);
+	bi::precache_sound (QS ("knight/kdeath.wav"));
+	game::self ().set (&qfields::ad_pain_sound, QS ("knight/khurt.wav"));
 	bi::precache_sound (E (G->self)->ad_pain_sound);
-	bi::precache_sound (qstr::weapons_sword1a_wav);
-	bi::precache_sound (qstr::weapons_sword1b_wav);
-	bi::precache_sound (qstr::weapons_sword2a_wav);
-	bi::precache_sound (qstr::weapons_sword2b_wav);
-	game::self ().set (&qfields::ad_sight_sound, qstr::knight_ksight_wav);
+	bi::precache_sound (QS ("weapons/sword1a.wav"));
+	bi::precache_sound (QS ("weapons/sword1b.wav"));
+	bi::precache_sound (QS ("weapons/sword2a.wav"));
+	bi::precache_sound (QS ("weapons/sword2b.wav"));
+	game::self ().set (&qfields::ad_sight_sound, QS ("knight/ksight.wav"));
 	bi::precache_sound (E (G->self)->ad_sight_sound);
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
@@ -562,7 +543,7 @@ void ad_monster_dguard ()
 	game::self ().set (&qfields::ad_gibbed, 0.0f);
 	game::self ().set (&qfields::ad_pain_flinch, 20.0f);
 	game::self ().set (&qfields::ad_steptype, qk::ad_FS_TYPEMEDIUM);
-	game::self ().set (&qfields::ad_deathstring, qstr::was_chopped_up_by_a_death);
+	game::self ().set (&qfields::ad_deathstring, QS (" was chopped up by a Death Guard\n"));
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);

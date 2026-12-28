@@ -78,20 +78,6 @@ constexpr int ad_ai_melee_side = 10196;
 constexpr int ad_ai_shockwave_think = 10197;
 constexpr int ad_ai_shockwave = 10198;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm ent {67602}; // ") Ent ("
-constexpr game::StrImm immune_nl {67607}; // ") Immune\n"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm rp_space_eq_space_lp {67603}; // ") = ("
-constexpr game::StrImm shockwave_breakable {67605}; // "[SHOCKWAVE] Breakable ("
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm spnflg {67606}; // ") spnflg ("
-constexpr game::StrImm trace {67601}; // "Trace ("
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -323,19 +309,19 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 	}
 	if (self->ad_debuglvl != 0.0f)
 	{
-		game::dprint (qstr::trace,
+		game::dprint (QS ("Trace ("),
 		              ad_tr_line.x,
-		              qstr::space,
+		              QS (" "),
 		              ad_tr_line.y,
-		              qstr::space,
+		              QS (" "),
 		              ad_tr_line.z,
-		              qstr::ent,
+		              QS (") Ent ("),
 		              ad_tr_leftmon,
-		              qstr::space,
+		              QS (" "),
 		              ad_tr_rightmon,
-		              qstr::rp_space_eq_space_lp,
+		              QS (") = ("),
 		              ad_tr_result,
-		              qstr::nl);
+		              QS (")\n"));
 	}
 	return ad_tr_result;
 }
@@ -526,7 +512,7 @@ void ad_FoundTarget (Ent self)
 	{
 		self.set (&qfields::ad_liquidblock, 0.0f);
 	}
-	if (QI (QCPP_SNE (self->ad_sightgroup, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_sightgroup, QS (""))))
 	{
 		// if (self.enemy.health > 0 && self.enemy.takedamage > ad_DAMAGE_NO) {
 		t0 = E (self->enemy)->health > 0.0f;
@@ -557,7 +543,7 @@ void ad_FoundTarget (Ent self)
 		G->ad_sight_entity_time = G->time;
 	}
 s470535:
-	if (QI (QCPP_SNE (self->ad_sighttarget, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_sighttarget, QS (""))))
 	{
 		if (QCPP_SEQ (E (self->enemy)->targetname, self->ad_sighttarget))
 		{
@@ -613,7 +599,7 @@ void ad_FoundHuntTarget (Ent self, float ad_wakeupothers)
 	}
 	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) && (ad_wakeupothers == 1.0f))
 	{
-		if (QI (QCPP_SNE (self->ad_sightgroup, qstr::empty)))
+		if (QI (QCPP_SNE (self->ad_sightgroup, QS (""))))
 		{
 			// Angry monster for others
 			G->ad_sightgroup_entity = self;
@@ -667,14 +653,14 @@ float ad_FindTarget ()
 	{
 		return 1.0f;
 	}
-	if (QI (QCPP_SNE (self->ad_sighttarget, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_sighttarget, QS (""))))
 	{
 		t1 = self->ad_sighttarget.id ();
 		if (QCPP_SEQ (E (G->ad_sight_entity)->targetname, t1))
 		{
 			if (E (G->ad_sight_entity)->health < 0.0f)
 			{
-				self.set (&qfields::ad_sighttarget, qstr::empty);
+				self.set (&qfields::ad_sighttarget, QS (""));
 			}
 			else
 			{
@@ -691,7 +677,7 @@ float ad_FindTarget ()
 			}
 		}
 	}
-	if (QI (QCPP_SNE (self->ad_sightgroup, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_sightgroup, QS (""))))
 	{
 		if (G->ad_sightgroup_entity_time >= (G->time - 0.100000001f))
 		{
@@ -743,7 +729,7 @@ s470708:
 	}
 	else
 	{
-		ad_playtarg = bi::find (G->world, fld::targetname, qstr::player).ofs ();
+		ad_playtarg = bi::find (G->world, fld::targetname, QS ("player")).ofs ();
 	}
 	if (ad_client == self->enemy.ofs ())
 	{
@@ -1532,11 +1518,11 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 				{
 					if (qc::ad_ai_immunebreakable (G->self, Ent (ad_sjump)) != 0.0f)
 					{
-						game::dprint (qstr::shockwave_breakable,
+						game::dprint (QS ("[SHOCKWAVE] Breakable ("),
 						              E (ad_sjump)->ad_classtype,
-						              qstr::spnflg,
+						              QS (") spnflg ("),
 						              E (ad_sjump)->spawnflags,
-						              qstr::immune_nl);
+						              QS (") Immune\n"));
 					}
 					else
 					{

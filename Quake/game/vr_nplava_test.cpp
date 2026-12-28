@@ -35,49 +35,6 @@ constexpr int VR_NPL_Frame = 21652;
 constexpr int VR_NPL_Begin = 21653;
 constexpr int VR_NPL_Tick = 21654;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_lava_magazine_s_skin_g {75365}; // "a lava magazine: %s skin %g (want 1)"
-constexpr game::StrImm a_lava_nail_s_damage_g {75359}; // "a lava nail's damage %g (want %g: vr_dmg_nailpistol %g x ..."
-constexpr game::StrImm a_plain_shot_nails_g_g {75362}; // "a plain shot: nails %g -> %g, lava nails %g -> %g"
-constexpr game::StrImm flat_play_n_ejected_the_magazine {75348}; // "flat play: N ejected the magazine (the gun empty)"
-constexpr game::StrImm g_lava_nails_hit_the_box {75358}; // "%g lava nails hit the box"
-constexpr game::StrImm immersive_the_button_refused_the {75363}; // "immersive: the button refused (the magazine loaded sets t..."
-constexpr game::StrImm impulse_43_nl {59865}; // "impulse 43\n"
-constexpr game::StrImm it_starts_on_its_nails_s {75351}; // "it starts on its nails (%s)"
-constexpr game::StrImm its_ammo_the_lava_nails_ammo {75354}; // "its ammo the lava nails (ammo id %g)"
-constexpr game::StrImm its_button_pressed {75353}; // "its button pressed"
-constexpr game::StrImm lava_nails_g_g_nails_g {75357}; // "lava nails %g -> %g, nails %g -> %g (want 3 lava used, no..."
-constexpr game::StrImm n {56270}; // "N"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54936}; // "-1"
-constexpr game::StrImm n1_2 {54853}; // "1"
-constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm no_lava_nails_here_rogue_s {75369}; // "no lava nails here (Rogue's lava spike model)"
-constexpr game::StrImm nplava {75368}; // "nplava"
-constexpr game::StrImm nplava_no_player_nl {75367}; // "nplava: no player\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm pressed_again_its_nails_its_own {75361}; // "pressed again: its nails, its own look (%s)"
-constexpr game::StrImm progs_v_nailpistol_lava_mdl {54143}; // "progs/v_nailpistol_lava.mdl"
-constexpr game::StrImm progs_v_nailpistol_mdl {54142}; // "progs/v_nailpistol.mdl"
-constexpr game::StrImm progs_vr_mag_npistol_mdl {54699}; // "progs/vr_mag_npistol.mdl"
-constexpr game::StrImm s_its_lava_nails_its_lava {75352}; // "%s: its lava nails, its lava look (%s)"
-constexpr game::StrImm step_g_timed_out {60943}; // "step %g timed out"
-constexpr game::StrImm the_box_took_g_want_g {75360}; // "the box took %g (want %g)"
-constexpr game::StrImm the_lava_magazine_seated_lava_nails {75366}; // "the lava magazine seated: lava nails (%s)"
-constexpr game::StrImm the_nail_pistol_has_another_ammo {75350}; // "the nail pistol has another ammo (its lava nails) to swit..."
-constexpr game::StrImm the_pouch_in_halves_nail_pistol {75364}; // "the pouch in halves: nail pistol magazines right, lava on..."
-constexpr game::StrImm three_pulls_g_lava_nails_fired {75356}; // "three pulls: %g lava nails fired"
-constexpr game::StrImm vr_mock_hand_main_0_03 {75349}; // "vr_mock_hand main 0.03 1.69 -0.20 70 0 0\n"
-constexpr game::StrImm vr_mock_hand_to_off_wbutton {75346}; // "vr_mock_hand_to off wbutton front 6\n"
-constexpr game::StrImm vr_mock_hand_to_off_wbutton_2 {75347}; // "vr_mock_hand_to off wbutton front 1\n"
-constexpr game::StrImm vr_mock_hand_to_off_wbutton_3 {75355}; // "vr_mock_hand_to off wbutton front 9\n"
-constexpr game::StrImm vr_mock_key_n_down_nl {75344}; // "vr_mock_key n down\n"
-constexpr game::StrImm vr_mock_key_n_up_nl {75345}; // "vr_mock_key n up\n"
-constexpr game::StrImm vr_reload_mode_npistol {52938}; // "vr_reload_mode_npistol"
-constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -106,8 +63,8 @@ void VR_NPL_End ()
 		bi::remove (G->vr_np_target);
 		G->vr_np_target = G->world;
 	}
-	bi::cvar_set (qstr::vr_reload_mode_npistol, Str (QI (bi::ftos (G->vr_npl_mode).bits ())));
-	bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_npl_grip).bits ())));
+	bi::cvar_set (QS ("vr_reload_mode_npistol"), Str (QI (bi::ftos (G->vr_npl_mode).bits ())));
+	bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_npl_grip).bits ())));
 	qc::VR_NPT_Freeze (0.0f);
 	qc::VR_Test_Verdict ();
 	G->vr_npl_on = 0.0f;
@@ -121,21 +78,21 @@ void VR_NPL_Press (float xFrame)
 	{
 		if (xFrame == 1.0f)
 		{
-			bi::localcmd (qstr::vr_mock_key_n_down_nl);
+			bi::localcmd (QS ("vr_mock_key n down\n"));
 		}
 		if (xFrame == 4.0f)
 		{
-			bi::localcmd (qstr::vr_mock_key_n_up_nl);
+			bi::localcmd (QS ("vr_mock_key n up\n"));
 		}
 		return;
 	}
 	if (xFrame == 1.0f)
 	{
-		bi::localcmd (qstr::vr_mock_hand_to_off_wbutton);
+		bi::localcmd (QS ("vr_mock_hand_to off wbutton front 6\n"));
 	}
 	if (xFrame == 6.0f)
 	{
-		bi::localcmd (qstr::vr_mock_hand_to_off_wbutton_2);
+		bi::localcmd (QS ("vr_mock_hand_to off wbutton front 1\n"));
 	}
 }
 
@@ -206,7 +163,7 @@ float VR_NPL_Ready ()
 		return 1.0f;
 	}
 	qc::VR_Test_Check (float ((float)((int)flags & (int)qk::QVR_WPNFLAG_NOMAG) != 0.0f),
-	                   qstr::flat_play_n_ejected_the_magazine);
+	                   QS ("flat play: N ejected the magazine (the gun empty)"));
 	float aid = qc::WeaponIdToAmmoId (WID_NAILPISTOL, flags);
 	float t2 = qc::VR_NailPistol_MagSize ();
 	float n = qbi::min_ (t2, qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (p), aid));
@@ -225,7 +182,7 @@ void VR_NPL_Frame ()
 	G->vr_npl_frames = G->vr_npl_frames + 1.0f;
 	if (G->vr_npl_frames > 300.0f)
 	{
-		bi::sprintf (qstr::step_g_timed_out, G->vr_npl_step);
+		bi::sprintf (QS ("step %g timed out"), G->vr_npl_step);
 		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		qc::VR_NPL_End ();
 		return;
@@ -236,11 +193,11 @@ void VR_NPL_Frame ()
 	if (G->vr_npl_step == 0.0f)
 	{
 		// (flat play: its own reload, R)
-		bi::cvar_set (qstr::vr_reload_mode_npistol, Str (G->vr_npl_flat != 0.0f ? qstr::n1.id () : qstr::n0.id ()));
+		bi::cvar_set (QS ("vr_reload_mode_npistol"), Str (G->vr_npl_flat != 0.0f ? QS ("-1").id () : QS ("0").id ()));
 		// (aimed ahead: npaim's first pose)
 		if (!QI (G->vr_npl_flat))
 		{
-			bi::localcmd (qstr::vr_mock_hand_main_0_03);
+			bi::localcmd (QS ("vr_mock_hand main 0.03 1.69 -0.20 70 0 0\n"));
 		}
 		qc::VR_NPL_Give ();
 		qc::VR_NPL_Next ();
@@ -254,10 +211,11 @@ void VR_NPL_Frame ()
 		}
 		{
 			const SelfScope selfScope {Ent (p)};
-			qc::VR_Test_Check (qc::VR_HasOtherAmmo (game::self (), qk::cVR_MainHand), qstr::the_nail_pistol_has_another_ammo);
+			qc::VR_Test_Check (qc::VR_HasOtherAmmo (game::self (), qk::cVR_MainHand),
+			                   QS ("the nail pistol has another ammo (its lava nails) to switch to"));
 		}
-		t2 = !lava && QCPP_SEQ (E (p)->weaponmodel, qstr::progs_v_nailpistol_mdl);
-		bi::sprintf (qstr::it_starts_on_its_nails_s, E (p)->weaponmodel.bits ());
+		t2 = !lava && QCPP_SEQ (E (p)->weaponmodel, QS ("progs/v_nailpistol.mdl"));
+		bi::sprintf (QS ("it starts on its nails (%s)"), E (p)->weaponmodel.bits ());
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		qc::VR_NPL_Next ();
 		return;
@@ -270,18 +228,18 @@ void VR_NPL_Frame ()
 		{
 			return;
 		}
-		t2 = QCPP_SEQ (E (p)->weaponmodel, qstr::progs_v_nailpistol_lava_mdl);
-		bi::sprintf (qstr::s_its_lava_nails_its_lava,
-		             G->vr_npl_flat != 0.0f ? qstr::n.id () : qstr::its_button_pressed.id (),
+		t2 = QCPP_SEQ (E (p)->weaponmodel, QS ("progs/v_nailpistol_lava.mdl"));
+		bi::sprintf (QS ("%s: its lava nails, its lava look (%s)"),
+		             G->vr_npl_flat != 0.0f ? QS ("N").id () : QS ("its button pressed").id (),
 		             E (p)->weaponmodel.bits ());
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		t2 = E (p)->currentammo == qk::AID_LAVA_NAILS;
-		bi::sprintf (qstr::its_ammo_the_lava_nails_ammo, E (p)->currentammo);
+		bi::sprintf (QS ("its ammo the lava nails (ammo id %g)"), E (p)->currentammo);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		// (the finger away again)
 		if (!QI (G->vr_npl_flat))
 		{
-			bi::localcmd (qstr::vr_mock_hand_to_off_wbutton_3);
+			bi::localcmd (QS ("vr_mock_hand_to off wbutton front 9\n"));
 		}
 		qc::VR_NPL_Next ();
 		return;
@@ -331,7 +289,7 @@ void VR_NPL_Frame ()
 		             qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_dmg_nail));
 		float dealt = G->vr_npl_health0 - E (G->vr_np_target)->health;
 		t2 = shots == 3.0f;
-		bi::sprintf (qstr::three_pulls_g_lava_nails_fired, shots);
+		bi::sprintf (QS ("three pulls: %g lava nails fired"), shots);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		float t90 = qc::VR_NPL_Total (qk::AID_LAVA_NAILS);
 		t2 = (G->vr_npl_lava0 - t90) == 3.0f;
@@ -343,19 +301,28 @@ void VR_NPL_Frame ()
 		t2 = t2 && t3;
 		t3 = qc::VR_NPL_Total (qk::AID_LAVA_NAILS);
 		F (OFS_RETURN) = qc::VR_NPL_Total (qk::AID_NAILS);
-		bi::sprintf (qstr::lava_nails_g_g_nails_g, G->vr_npl_lava0, t3, G->vr_npl_nails0, F (OFS_RETURN));
+		bi::sprintf (QS ("lava nails %g -> %g, nails %g -> %g (want 3 lava used, no nails)"),
+		             G->vr_npl_lava0,
+		             t3,
+		             G->vr_npl_nails0,
+		             F (OFS_RETURN));
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		t2 = G->vr_np_lavahits == 3.0f;
-		bi::sprintf (qstr::g_lava_nails_hit_the_box, G->vr_np_lavahits);
+		bi::sprintf (QS ("%g lava nails hit the box"), G->vr_np_lavahits);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		t2 = qbi::fabs (G->vr_np_lastdmg - each) < 0.00999999978f;
 		t3 = qbi::cvar_hget (G->cvarh_vr_dmg_nailpistol);
 		float t4 = qbi::cvar_hget (G->cvarh_vr_dmg_lava_nail);
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_dmg_nail);
-		bi::sprintf (qstr::a_lava_nail_s_damage_g, G->vr_np_lastdmg, each, t3, t4, F (OFS_RETURN));
+		bi::sprintf (QS ("a lava nail's damage %g (want %g: vr_dmg_nailpistol %g x lava %g / nail %g)"),
+		             G->vr_np_lastdmg,
+		             each,
+		             t3,
+		             t4,
+		             F (OFS_RETURN));
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		t2 = qbi::fabs (dealt - ((3.0f * each) * G->vr_np_lastfactor)) < 0.0500000007f;
-		bi::sprintf (qstr::the_box_took_g_want_g, dealt, (3.0f * each) * G->vr_np_lastfactor);
+		bi::sprintf (QS ("the box took %g (want %g)"), dealt, (3.0f * each) * G->vr_np_lastfactor);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		bi::remove (G->vr_np_target);
 		G->vr_np_target = G->world;
@@ -369,12 +336,12 @@ void VR_NPL_Frame ()
 		{
 			return;
 		}
-		t2 = QCPP_SEQ (E (p)->weaponmodel, qstr::progs_v_nailpistol_mdl);
-		bi::sprintf (qstr::pressed_again_its_nails_its_own, E (p)->weaponmodel.bits ());
+		t2 = QCPP_SEQ (E (p)->weaponmodel, QS ("progs/v_nailpistol.mdl"));
+		bi::sprintf (QS ("pressed again: its nails, its own look (%s)"), E (p)->weaponmodel.bits ());
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		if (!QI (G->vr_npl_flat))
 		{
-			bi::localcmd (qstr::vr_mock_hand_to_off_wbutton_3);
+			bi::localcmd (QS ("vr_mock_hand_to off wbutton front 9\n"));
 		}
 		G->vr_npl_pulls = 0.0f;
 		qc::VR_NPL_Next ();
@@ -420,7 +387,11 @@ void VR_NPL_Frame ()
 		t2 = t2 && t3;
 		t3 = qc::VR_NPL_Total (qk::AID_NAILS);
 		F (OFS_RETURN) = qc::VR_NPL_Total (qk::AID_LAVA_NAILS);
-		bi::sprintf (qstr::a_plain_shot_nails_g_g, G->vr_npl_nails0, t3, G->vr_npl_lava0, F (OFS_RETURN));
+		bi::sprintf (QS ("a plain shot: nails %g -> %g, lava nails %g -> %g"),
+		             G->vr_npl_nails0,
+		             t3,
+		             G->vr_npl_lava0,
+		             F (OFS_RETURN));
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		// (immersive reloading is the headset's)
 		if (G->vr_npl_flat != 0.0f)
@@ -428,7 +399,7 @@ void VR_NPL_Frame ()
 			qc::VR_NPL_End ();
 			return;
 		}
-		bi::cvar_set (qstr::vr_reload_mode_npistol, qstr::n3);
+		bi::cvar_set (QS ("vr_reload_mode_npistol"), QS ("3"));
 		qc::VR_NPL_Give ();
 		qc::VR_NPL_Next ();
 		return;
@@ -441,7 +412,7 @@ void VR_NPL_Frame ()
 		}
 		qc::VR_NPL_NewMag (1.0f);
 		// (the main hand's weapon button: its press, refused: ammomags)
-		bi::localcmd (qstr::impulse_43_nl);
+		bi::localcmd (QS ("impulse 43\n"));
 		qc::VR_NPL_Next ();
 		return;
 	}
@@ -461,7 +432,7 @@ void VR_NPL_Frame ()
 		qc::VR_Test_Check (float (t2 && t3 &&
 		                          !(float)((int)(E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f)) &
 		                                   (int)qk::QVR_WPNFLAG_NOMAG)),
-		                   qstr::immersive_the_button_refused_the);
+		                   QS ("immersive: the button refused (the magazine loaded sets the ammo), its magazine kept in"));
 		qc::VR_NPL_Next ();
 		return;
 	}
@@ -473,7 +444,9 @@ void VR_NPL_Frame ()
 			return;
 		}
 		t2 = ((E (p)->vr_pouch_aid == qk::AID_NAILS) && (E (p)->vr_pouch_kind == 18.0f)) && E (p)->vr_pouch_kind2 == 26.0f;
-		bi::sprintf (qstr::the_pouch_in_halves_nail_pistol, E (p)->vr_pouch_kind, E (p)->vr_pouch_kind2);
+		bi::sprintf (QS ("the pouch in halves: nail pistol magazines right, lava ones left (kinds %g, %g: want 18, 26)"),
+		             E (p)->vr_pouch_kind,
+		             E (p)->vr_pouch_kind2);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		F (OFS_RETURN) = qc::VR_NailPistol_MagSize ();
 		int r = qc::VR_Reload_MakeRound (WID_NAILPISTOL,
@@ -482,8 +455,8 @@ void VR_NPL_Frame ()
 		                                 E (p)->origin + glm::vec3 (0.0f, 0.0f, 40.0f),
 		                                 glm::vec3 (0.0f, 0.0f, 0.0f))
 		            .ofs ();
-		t2 = E (r)->skin == 1.0f && QCPP_SEQ (E (r)->model, qstr::progs_vr_mag_npistol_mdl);
-		bi::sprintf (qstr::a_lava_magazine_s_skin_g, E (r)->model.bits (), E (r)->skin);
+		t2 = E (r)->skin == 1.0f && QCPP_SEQ (E (r)->model, QS ("progs/vr_mag_npistol.mdl"));
+		bi::sprintf (QS ("a lava magazine: %s skin %g (want 1)"), E (r)->model.bits (), E (r)->skin);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		qc::VRSetEntWeaponClip (Ent (p), qk::cVR_MainHand, 0.0f);
 		qc::VRSetEntWeaponFlags (Ent (p),
@@ -493,7 +466,7 @@ void VR_NPL_Frame ()
 		qc::VR_Reload_SeatMagInto (qk::cVR_MainHand, Ent (r), 0.0f);
 		// VR_Test_Check(VRGetEntWeaponFlags(p, cVR_MainHand) & QVR_WPNFLAG_USE_SECONDARY_AMMO,
 		float t8 = (float)((int)(E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f)) & 1);
-		bi::sprintf (qstr::the_lava_magazine_seated_lava_nails, E (p)->weaponmodel.bits ());
+		bi::sprintf (QS ("the lava magazine seated: lava nails (%s)"), E (p)->weaponmodel.bits ());
 		qc::VR_Test_Check (t8, Str (QI (F (OFS_RETURN))));
 		qc::VR_NPL_End ();
 		return;
@@ -504,16 +477,16 @@ void VR_NPL_Frame ()
 void VR_NPL_Begin ()
 {
 	QCPP_FN (VR_NPL_Begin);
-	G->vr_npt_player = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
+	G->vr_npt_player = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 	if (!G->vr_npt_player)
 	{
-		bi::dprint (qstr::nplava_no_player_nl);
+		bi::dprint (QS ("nplava: no player\n"));
 		return;
 	}
-	qc::VR_Test_Begin (qstr::nplava);
+	qc::VR_Test_Begin (QS ("nplava"));
 	if (!QI (G->vr_have_lava))
 	{
-		qc::VR_Test_Check (0.0f, qstr::no_lava_nails_here_rogue_s);
+		qc::VR_Test_Check (0.0f, QS ("no lava nails here (Rogue's lava spike model)"));
 		qc::VR_Test_Verdict ();
 		return;
 	}
@@ -521,7 +494,7 @@ void VR_NPL_Begin ()
 	G->vr_npl_mode = qbi::cvar_hget (G->cvarh_vr_reload_mode_npistol);
 	G->vr_npl_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 	// (the mock's hands keep what they hold)
-	bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1_2);
+	bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 	G->vr_npt_player.set (&qfields::flags, (float)((int)E (G->vr_npt_player)->flags | (int)qk::FL_NOTARGET));
 	qc::VR_NPT_Freeze (1.0f);
 	G->vr_npl_step = 0.0f;

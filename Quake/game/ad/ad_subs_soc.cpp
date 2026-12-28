@@ -52,19 +52,6 @@ constexpr int ad_SUB_Elevation = 9784;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm activator {66935}; // ") Activator ("
-constexpr game::StrImm coop {56024}; // "coop"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm ent {66937}; // ".......... Ent ("
-constexpr game::StrImm error_nl {66936}; // ") - ERROR!!\n"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm skill {51107}; // "skill"
-constexpr game::StrImm sky {66938}; // "SKY"
-constexpr game::StrImm str_ {66934}; // ".......... Str ("
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -176,17 +163,20 @@ void ad_trigger_strs (Str ad_target_strs, Ent ad_activator_ent)
 	QCPP_FN (ad_trigger_strs);
 	if (E (ad_activator_ent)->ad_nodebuginfo == 0.0f)
 	{
-		game::dprint (qstr::str_, ad_target_strs, qstr::activator, E (ad_activator_ent)->classname);
-		if (QCPP_SEQ (ad_target_strs, qstr::empty))
+		game::dprint (QS ("\333\323\324\322\337\324\322\311\307\335 Str ("),
+		              ad_target_strs,
+		              QS (") Activator ("),
+		              E (ad_activator_ent)->classname);
+		if (QCPP_SEQ (ad_target_strs, QS ("")))
 		{
-			bi::dprint (qstr::error_nl);
+			bi::dprint (QS (") - ERROR!!\n"));
 		}
 		else
 		{
-			bi::dprint (qstr::nl);
+			bi::dprint (QS (")\n"));
 		}
 	}
-	if (QI (QCPP_SNE (ad_target_strs, qstr::empty)))
+	if (QI (QCPP_SNE (ad_target_strs, QS (""))))
 	{
 		int ad_tself = G->self.ofs ();
 		int ad_tother = G->other.ofs ();
@@ -224,14 +214,17 @@ void ad_trigger_ent (Ent ad_target_ent, Ent ad_activator_ent)
 	QCPP_FN (ad_trigger_ent);
 	if (E (ad_activator_ent)->ad_nodebuginfo == 0.0f)
 	{
-		game::dprint (qstr::ent, E (ad_target_ent)->ad_classtype, qstr::activator, E (ad_activator_ent)->classname);
+		game::dprint (QS ("\333\305\316\324\337\324\322\311\307\335 Ent ("),
+		              E (ad_target_ent)->ad_classtype,
+		              QS (") Activator ("),
+		              E (ad_activator_ent)->classname);
 		if (!ad_target_ent)
 		{
-			bi::dprint (qstr::error_nl);
+			bi::dprint (QS (") - ERROR!!\n"));
 		}
 		else
 		{
-			bi::dprint (qstr::nl);
+			bi::dprint (QS (")\n"));
 		}
 	}
 	if (ad_target_ent.bits () && E (ad_target_ent)->use.bits ())
@@ -307,7 +300,7 @@ float ad_check_skycontent (Ent self, glm::vec3 ad_targ_origin)
 			return 0.0f;
 		}
 		int ad_texturename = bi::getsurfacetexture (G->world, ad_surfnum).id ();
-		if (!(bi::strncasecmp (Str (ad_texturename), qstr::sky, 3.0f) == 0.0f))
+		if (!(bi::strncasecmp (Str (ad_texturename), QS ("SKY"), 3.0f) == 0.0f))
 		{
 			return 0.0f;
 		}
@@ -433,7 +426,7 @@ void ad_entity_hide (Ent ad_targ)
 	// Make sure no model
 	ad_targ.set (&qfields::modelindex, 0.0f);
 	// invisible
-	bi::setmodel (ad_targ, qstr::empty);
+	bi::setmodel (ad_targ, QS (""));
 }
 
 // ad/ad_subs_soc.qc:406
@@ -560,7 +553,7 @@ float ad_check_nightmare (Ent self)
 	{
 		if (G->ad_skill_cvar != 1.0f)
 		{
-			G->ad_skill = bi::cvar (qstr::skill);
+			G->ad_skill = bi::cvar (QS ("skill"));
 			G->ad_skill_cvar = 1.0f;
 		}
 		if (G->ad_skill >= qk::ad_SKILL_NIGHTMARE)
@@ -591,7 +584,7 @@ float ad_check_coop (Ent self)
 	{
 		if (G->ad_coop_cvar != 1.0f)
 		{
-			G->coop = bi::cvar (qstr::coop);
+			G->coop = bi::cvar (QS ("coop"));
 			G->ad_coop_cvar = 1.0f;
 		}
 		if ((self->ad_cooponly == 1.0f) && (G->coop == 1.0f))
@@ -622,15 +615,15 @@ float ad_check_coop (Ent self)
 void ad_clear_trigstrs (Ent ad_targ)
 {
 	QCPP_FN (ad_clear_trigstrs);
-	if (QI (QCPP_SNE (E (ad_targ)->target, qstr::empty)))
+	if (QI (QCPP_SNE (E (ad_targ)->target, QS (""))))
 	{
 		ad_targ.set (&qfields::target, G->ad_string_null);
 	}
-	if (QI (QCPP_SNE (E (ad_targ)->ad_target2, qstr::empty)))
+	if (QI (QCPP_SNE (E (ad_targ)->ad_target2, QS (""))))
 	{
 		ad_targ.set (&qfields::ad_target2, G->ad_string_null);
 	}
-	if (QI (QCPP_SNE (E (ad_targ)->killtarget, qstr::empty)))
+	if (QI (QCPP_SNE (E (ad_targ)->killtarget, QS (""))))
 	{
 		ad_targ.set (&qfields::killtarget, G->ad_string_null);
 	}
@@ -650,7 +643,7 @@ void ad_model_fade (Ent self)
 		self.set (&qfields::alpha, 0.0f);
 		// Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
-		self.set (&qfields::model, qstr::empty);
+		self.set (&qfields::model, QS (""));
 		if (self->height == 0.0f)
 		{
 			self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));

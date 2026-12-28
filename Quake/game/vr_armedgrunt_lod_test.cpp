@@ -37,45 +37,6 @@ constexpr int VR_AGLOD_PackEnd = 21170;
 constexpr int VR_AGLOD_PackAt = 21171;
 constexpr int VR_AGLOD_CensusFrame = 21173;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_shotgun_grunt_wearing_a_pack {73663}; // "a shotgun grunt wearing a pack (timed out)"
-constexpr game::StrImm aglod_all_thinks_count_frame_1f {73643}; // "aglod all thinks count/frame %.1f (%s, %g frames)"
-constexpr game::StrImm aglod_census_hunting_g_of_them {73670}; // "aglod census hunting: %g of them hunting him, the nearest..."
-constexpr game::StrImm aglod_census_s_kills_g_skips {73669}; // "aglod census: %s kills %g skips %g monsters %g game %.3f"
-constexpr game::StrImm aglod_others_think_frame_1f {73642}; // "aglod others think/frame %.1f"
-constexpr game::StrImm aglod_react_g_enemy_g_pose {73656}; // "aglod react %g enemy %g pose %g"
-constexpr game::StrImm aglod_s_grunts_1f_think_grunt {73641}; // "aglod %s grunts %.1f think/grunt/frame %.2f think/frame %.1f"
-constexpr game::StrImm aglod_wake_g_game_3f {73661}; // "aglod wake %g game %.3f"
-constexpr game::StrImm aglod_wake_g_trace_3f {73660}; // "aglod wake %g trace %.3f"
-constexpr game::StrImm alert {73635}; // "alert"
-constexpr game::StrImm brought_into_his_view_timed_out {73665}; // "brought into his view (timed out)"
-constexpr game::StrImm dead {54776}; // "dead"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm fighting {73636}; // "fighting"
-constexpr game::StrImm hit {53771}; // "hit"
-constexpr game::StrImm idle_seen {73634}; // "idle-seen"
-constexpr game::StrImm idle_unseen {73633}; // "idle-unseen"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n128 {56062}; // "128"
-constexpr game::StrImm out_of_his_view_its_pack {73666}; // "out of his view: its pack not placed (moved %g of %g fram..."
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm room_g_units_ahead_and_behind {73645}; // "room %g units ahead and behind him (a map with room: vrar..."
-constexpr game::StrImm room_g_units_to_his_right {73664}; // "room %g units to his right (a map with room: vrarena)"
-constexpr game::StrImm run_with_vr_worn_backpack_lod {73662}; // "run with vr_worn_backpack_lod_near 128 (aglod_test.sh)"
-constexpr game::StrImm seen {64121}; // "seen"
-constexpr game::StrImm seen_its_pack_placed_from_the {73667}; // "seen: its pack placed from the first frame (moved %g unit..."
-constexpr game::StrImm the_window_counted {73644}; // "the window counted"
-constexpr game::StrImm think_lod_g_frames_g_dmg {73668}; // "think_lod %g frames %g dmg %g hits %g shots %g"
-constexpr game::StrImm trial_1_attacking_within_4_s {73657}; // "trial 1: attacking within 4 s"
-constexpr game::StrImm trial_g_alert_to_him_enemy {73655}; // "trial %g: alert to him (enemy %s, stealth state %g, shots..."
-constexpr game::StrImm trial_g_posed_every_frame_since {73658}; // "trial %g: posed every frame since (%g of %g)"
-constexpr game::StrImm trial_g_posed_the_frame_it {73648}; // "trial %g: posed the frame it was %s"
-constexpr game::StrImm trial_g_unseen_posed_g_times {73647}; // "trial %g: unseen, posed %g times in 64 frames (%g)"
-constexpr game::StrImm vr_agrunt_pose_lod_near {51338}; // "vr_agrunt_pose_lod_near"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -92,21 +53,21 @@ Str VR_AGLOD_Name (float s)
 	QCPP_FN (VR_AGLOD_Name);
 	if (s == 0.0f)
 	{
-		return qstr::idle_unseen;
+		return QS ("idle-unseen");
 	}
 	if (s == 1.0f)
 	{
-		return qstr::idle_seen;
+		return QS ("idle-seen");
 	}
 	if (s == 2.0f)
 	{
-		return qstr::alert;
+		return QS ("alert");
 	}
 	if (s == 3.0f)
 	{
-		return qstr::fighting;
+		return QS ("fighting");
 	}
-	return qstr::dead;
+	return QS ("dead");
 }
 
 // vr_armedgrunt_lod_test.qc:35
@@ -279,18 +240,21 @@ void VR_AGLOD_Frame (float t)
 			ternary = 0.0f;
 		}
 		float t91 = game::at (G->aglod_cost, s);
-		qc::VR_AGT_Print (
-		    Str (QI (bi::sprintf (qstr::aglod_s_grunts_1f_think_grunt, t0, t1, ternary, t91 / G->aglod_frames).bits ())));
+		qc::VR_AGT_Print (Str (QI (
+		    bi::sprintf (QS ("aglod %s grunts %.1f think/grunt/frame %.2f think/frame %.1f"), t0, t1, ternary, t91 / G->aglod_frames)
+		        .bits ())));
 		s = s + 1.0f;
 	}
 	// VR_AGT_Print(sprintf("aglod others think/frame %.1f", aglod_other / aglod_frames));
-	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::aglod_others_think_frame_1f, G->aglod_other / G->aglod_frames).bits ())));
+	qc::VR_AGT_Print (
+	    Str (QI (bi::sprintf (QS ("aglod others think/frame %.1f"), G->aglod_other / G->aglod_frames).bits ())));
 	// VR_AGT_Print(sprintf("aglod all thinks count/frame %.1f (%s, %g frames)", all / aglod_frames, mapname, aglod_frames));
 	qc::VR_AGT_Print (Str (QI (
-	    bi::sprintf (qstr::aglod_all_thinks_count_frame_1f, all / G->aglod_frames, G->mapname, G->aglod_frames).bits ())));
-	qc::VR_AGT_Check (qstr::the_window_counted, float (G->aglod_frames == qk::AGLOD_FRAMES));
+	    bi::sprintf (QS ("aglod all thinks count/frame %.1f (%s, %g frames)"), all / G->aglod_frames, G->mapname, G->aglod_frames)
+	        .bits ())));
+	qc::VR_AGT_Check (QS ("the window counted"), float (G->aglod_frames == qk::AGLOD_FRAMES));
 	G->aglod_step = 0.0f;
-	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 	QCPP_LEAVE ();
 	return;
 }
@@ -309,17 +273,17 @@ void VR_AGLOD_WakeFrame ()
 		if (G->aglod_trial >= qk::AGLOD_TRIALS)
 		{
 			qc::VR_AGPT_Clear ();
-			bi::tune_set (qstr::vr_agrunt_pose_lod_near, Str (QI (bi::ftos (G->aglod_keepnear).bits ())));
+			bi::tune_set (QS ("vr_agrunt_pose_lod_near"), Str (QI (bi::ftos (G->aglod_keepnear).bits ())));
 			QSETF (p, fld::flags, 735361, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 			G->aglod_trial = 0.0f;
-			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 			QCPP_LEAVE ();
 			return;
 		}
 		if (G->aglod_trial == 0.0f)
 		{
 			G->aglod_keepnear = qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod_near);
-			bi::tune_set (qstr::vr_agrunt_pose_lod_near, qstr::n128);
+			bi::tune_set (QS ("vr_agrunt_pose_lod_near"), QS ("128"));
 		}
 		qc::VR_AGPT_Clear ();
 		// (unheard, unseen behind him)
@@ -337,7 +301,9 @@ void VR_AGLOD_WakeFrame ()
 		// if(room < AGLOD_WAKE_DIST + 30 || trace_fraction < 1)
 		if ((room < 430.0f) || (G->trace_fraction < 1.0f))
 		{
-			F (OFS_PARM0) = bi::sprintf (qstr::room_g_units_ahead_and_behind, qk::AGLOD_WAKE_DIST).bits ();
+			F (OFS_PARM0) = bi::sprintf (QS ("room %g units ahead and behind him (a map with room: vrarena)"),
+			                             qk::AGLOD_WAKE_DIST)
+			                    .bits ();
 			F (OFS_PARM1) = 0.0f;
 			QCPP_CALL (735414, 2, game::entry<qc::VR_AGT_Check>);
 			G->aglod_trial = qk::AGLOD_TRIALS;
@@ -398,7 +364,7 @@ void VR_AGLOD_WakeFrame ()
 			G->aglod_every = thinkEvery;
 		}
 		float want = qbi::floor (64.0f / G->aglod_every);
-		bi::sprintf (qstr::trial_g_unseen_posed_g_times, G->aglod_trial, G->aglod_poses, want);
+		bi::sprintf (QS ("trial %g: unseen, posed %g times in 64 frames (%g)"), G->aglod_trial, G->aglod_poses, want);
 		t0 = F (OFS_RETURN);
 		t1 = qbi::fabs (G->aglod_poses - want) <= 1.0f;
 		if (QI (t1))
@@ -457,9 +423,9 @@ void VR_AGLOD_WakeFrame ()
 		// (the sound: heard in a later frame, its reaction's line)
 		if (G->aglod_trial != 2.0f)
 		{
-			bi::sprintf (qstr::trial_g_posed_the_frame_it,
+			bi::sprintf (QS ("trial %g: posed the frame it was %s"),
 			             G->aglod_trial,
-			             G->aglod_trial == 0.0f ? qstr::seen.id () : qstr::hit.id ());
+			             G->aglod_trial == 0.0f ? QS ("seen").id () : QS ("hit").id ());
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (E (g_)->vr_agp_lod_pose == G->aglod_wake));
 		}
 		G->aglod_step = 4.0f;
@@ -492,7 +458,7 @@ void VR_AGLOD_WakeFrame ()
 		QCPP_LEAVE ();
 		return;
 	}
-	bi::sprintf (qstr::trial_g_alert_to_him_enemy,
+	bi::sprintf (QS ("trial %g: alert to him (enemy %s, stealth state %g, shots %g, act %g)"),
 	             G->aglod_trial,
 	             E (E (g_)->enemy)->classname.bits (),
 	             E (g_)->stl_state,
@@ -505,18 +471,18 @@ void VR_AGLOD_WakeFrame ()
 		t2 = QI ((G->aglod_trial == 2.0f) && (E (g_)->stl_state == qk::STL_ALERT));
 	}
 	qc::VR_AGT_Check (Str (QI (t1)), float (t0 || QF (t2)));
-	qc::VR_AGT_Print (Str (
-	    QI (bi::sprintf (qstr::aglod_react_g_enemy_g_pose, G->aglod_trial, G->aglod_react_e, G->aglod_react_p).bits ())));
+	qc::VR_AGT_Print (Str (QI (
+	    bi::sprintf (QS ("aglod react %g enemy %g pose %g"), G->aglod_trial, G->aglod_react_e, G->aglod_react_p).bits ())));
 	if (G->aglod_trial == 1.0f)
 	{
 		// (seen 400 units ahead it closes in first: its trace, the same in every run, says it fights as
-		qc::VR_AGT_Check (qstr::trial_1_attacking_within_4_s, G->aglod_attacked);
+		qc::VR_AGT_Check (QS ("trial 1: attacking within 4 s"), G->aglod_attacked);
 	}
-	bi::sprintf (qstr::trial_g_posed_every_frame_since, G->aglod_trial, G->aglod_poses, 288.0f);
+	bi::sprintf (QS ("trial %g: posed every frame since (%g of %g)"), G->aglod_trial, G->aglod_poses, 288.0f);
 	// (shot or heard: behind him, alert, posed as before: every other frame till it aims)
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((G->aglod_trial != 0.0f) || (G->aglod_poses >= 287.0f)));
-	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::aglod_wake_g_trace_3f, G->aglod_trial, G->aglod_hash).bits ())));
-	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::aglod_wake_g_game_3f, G->aglod_trial, G->aglod_game).bits ())));
+	qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("aglod wake %g trace %.3f"), G->aglod_trial, G->aglod_hash).bits ())));
+	qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("aglod wake %g game %.3f"), G->aglod_trial, G->aglod_game).bits ())));
 	G->aglod_trial = G->aglod_trial + 1.0f;
 	G->aglod_step = 0.0f;
 	QCPP_LEAVE ();
@@ -531,7 +497,7 @@ void VR_AGLOD_PackEnd ()
 	                      E (G->vr_agt_player)->flags - (float)((int)E (G->vr_agt_player)->flags & (int)qk::FL_NOTARGET));
 	qc::VR_AGPT_Clear ();
 	G->aglod_step = 0.0f;
-	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }
 
 // vr_armedgrunt_lod_test.qc:355
@@ -558,7 +524,7 @@ void VR_AGLOD_PackFrame ()
 		// if(cvar_hget(cvarh_vr_worn_backpack_lod_near) > AGLOD_PK_DIST - 50)
 		if (qbi::cvar_hget (G->cvarh_vr_worn_backpack_lod_near) > 350.0f)
 		{
-			qc::VR_AGT_Check (qstr::run_with_vr_worn_backpack_lod, 0.0f);
+			qc::VR_AGT_Check (QS ("run with vr_worn_backpack_lod_near 128 (aglod_test.sh)"), 0.0f);
 			qc::VR_AGLOD_PackEnd ();
 			QCPP_LEAVE ();
 			return;
@@ -581,13 +547,13 @@ void VR_AGLOD_PackFrame ()
 	{
 		if (G->time > (G->aglod_t0 + 5.0f))
 		{
-			qc::VR_AGT_Check (qstr::a_shotgun_grunt_wearing_a_pack, 0.0f);
+			qc::VR_AGT_Check (QS ("a shotgun grunt wearing a pack (timed out)"), 0.0f);
 			qc::VR_AGLOD_PackEnd ();
 			QCPP_LEAVE ();
 			return;
 		}
 		if ((!E (g_)->takedamage) || QCPP_ENOT (pk) || (E (pk)->vr_wp_state != qk::VR_WP_WORN) ||
-		    QCPP_SEQ (E (pk)->model, qstr::empty) || (G->time < (G->aglod_t0 + 0.600000024f)))
+		    QCPP_SEQ (E (pk)->model, QS ("")) || (G->time < (G->aglod_t0 + 0.600000024f)))
 		{
 			// (its spawn done, its pack on)
 			QCPP_LEAVE ();
@@ -598,7 +564,8 @@ void VR_AGLOD_PackFrame ()
 		bi::traceline (E (p)->origin, at, 1.0f, Ent (p));
 		if (G->trace_fraction < 1.0f)
 		{
-			F (OFS_PARM0) = bi::sprintf (qstr::room_g_units_to_his_right, qk::AGLOD_PK_DIST).bits ();
+			F (OFS_PARM0) = bi::sprintf (QS ("room %g units to his right (a map with room: vrarena)"), qk::AGLOD_PK_DIST)
+			                    .bits ();
 			F (OFS_PARM1) = 0.0f;
 			QCPP_CALL (735849, 2, game::entry<qc::VR_AGT_Check>);
 			qc::VR_AGLOD_PackEnd ();
@@ -620,7 +587,7 @@ void VR_AGLOD_PackFrame ()
 		G->aglod_frames = G->aglod_frames + 1.0f;
 		if (G->aglod_frames > 200.0f)
 		{
-			qc::VR_AGT_Check (qstr::brought_into_his_view_timed_out, 0.0f);
+			qc::VR_AGT_Check (QS ("brought into his view (timed out)"), 0.0f);
 			qc::VR_AGLOD_PackEnd ();
 			QCPP_LEAVE ();
 			return;
@@ -640,7 +607,10 @@ void VR_AGLOD_PackFrame ()
 			QCPP_LEAVE ();
 			return;
 		}
-		bi::sprintf (qstr::out_of_his_view_its_pack, G->aglod_pk_moved, G->aglod_frames - 1.0f, G->aglod_pk_ang);
+		bi::sprintf (QS ("out of his view: its pack not placed (moved %g of %g frames, %.1f deg when seen)"),
+		             G->aglod_pk_moved,
+		             G->aglod_frames - 1.0f,
+		             G->aglod_pk_ang);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((G->aglod_pk_moved == 0.0f) && (G->aglod_frames > 10.0f)));
 		G->aglod_step = 3.0f;
 		QCPP_LEAVE ();
@@ -655,7 +625,7 @@ void VR_AGLOD_PackFrame ()
 	}
 	float t0 = qbi::vlen (E (pk)->origin - G->aglod_pk_last);
 	F (OFS_RETURN) = qbi::vlen (E (pk)->origin - E (g_)->origin);
-	bi::sprintf (qstr::seen_its_pack_placed_from_the, t0, F (OFS_RETURN));
+	bi::sprintf (QS ("seen: its pack placed from the first frame (moved %g units, %g off its origin)"), t0, F (OFS_RETURN));
 	t0 = F (OFS_RETURN);
 	int t1 = QI (qbi::vlen (E (pk)->origin - G->aglod_pk_last) > 1.0f);
 	if (t1)
@@ -672,7 +642,7 @@ void VR_AGLOD_PackFrame ()
 void VR_AGLOD_CensusFrame ()
 {
 	QCPP_FN (VR_AGLOD_CensusFrame);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (!QI (G->aglodc_start))
 	{
 		G->aglodc_start = G->time;
@@ -740,14 +710,29 @@ void VR_AGLOD_CensusFrame ()
 	}
 	// string head = sprintf("think_lod %g frames %g dmg %g hits %g shots %g", cvar_hget(cvarh_vr_agrunt_think_lod_frames),
 	float t90 = qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod_frames);
-	int head = bi::sprintf (qstr::think_lod_g_frames_g_dmg, t90, G->aglodc_frames, 100000.0f - E (p)->health, G->aglodc_hits, G->aglodc_shots)
+	int head = bi::sprintf (QS ("think_lod %g frames %g dmg %g hits %g shots %g"),
+	                        t90,
+	                        G->aglodc_frames,
+	                        100000.0f - E (p)->health,
+	                        G->aglodc_hits,
+	                        G->aglodc_shots)
 	               .id ();
 	qc::VR_AGT_Print (Str (QI (
-	    bi::sprintf (qstr::aglod_census_s_kills_g_skips, head, G->aglodc_kills, G->vr_aglod_skips - G->aglodc_skips0, n, h)
+	    bi::sprintf (QS ("aglod census: %s kills %g skips %g monsters %g game %.3f"),
+	                 head,
+	                 G->aglodc_kills,
+	                 G->vr_aglod_skips - G->aglodc_skips0,
+	                 n,
+	                 h)
 	        .bits ())));
-	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::aglod_census_hunting_g_of_them, hunting, dmin, E (p)->flags).bits ())));
+	qc::VR_AGT_Print (
+	    Str (QI (bi::sprintf (QS ("aglod census hunting: %g of them hunting him, the nearest %.0f units; his flags %g"),
+	                          hunting,
+	                          dmin,
+	                          E (p)->flags)
+	                 .bits ())));
 	G->aglodc_start = 0.0f;
-	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }
 } // namespace qc
 

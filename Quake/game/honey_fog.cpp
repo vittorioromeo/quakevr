@@ -37,17 +37,6 @@ constexpr int fogcontroller_touch = 8332;
 constexpr int trigger_fogcontroller = 8333;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cross_connected_fogcontrollers {62821}; // "cross connected fogcontrollers"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm nl_fog {62820}; // "\nfog "
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm trigger_fogcontroller {56530}; // "trigger_fogcontroller"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -59,15 +48,15 @@ namespace qc
 void setFog (Ent client, float density, glm::vec3 color)
 {
 	QCPP_FN (setFog);
-	qc::stuffcmd (client, qstr::nl_fog);
+	qc::stuffcmd (client, QS ("\nfog "));
 	qc::stuffcmd_float (client, density);
-	qc::stuffcmd (client, qstr::space);
+	qc::stuffcmd (client, QS (" "));
 	qc::stuffcmd_float (client, color.x);
-	qc::stuffcmd (client, qstr::space);
+	qc::stuffcmd (client, QS (" "));
 	qc::stuffcmd_float (client, color.y);
-	qc::stuffcmd (client, qstr::space);
+	qc::stuffcmd (client, QS (" "));
 	qc::stuffcmd_float (client, color.z);
-	qc::stuffcmd (client, qstr::nl);
+	qc::stuffcmd (client, QS ("\n"));
 }
 
 // honey_fog.qc:48
@@ -277,7 +266,7 @@ void fogcontroller_linkgroups ()
 	}
 	G->foggroup_cnt = G->foggroup_cnt + 1.0f;
 	game::self ().set (&qfields::cnt, G->foggroup_cnt);
-	if (QCPP_SEQ (E (G->self)->targetname, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->targetname, QS ("")))
 	{
 		game::self ().set (&qfields::owner, G->self);
 		// not in a group
@@ -311,11 +300,11 @@ void fogcontroller_linkgroups ()
 			game::self ().set (&qfields::oldenemy, Ent (starte));
 			return;
 		}
-		if (!QCPP_SEQ (E (t)->classname, qstr::trigger_fogcontroller))
+		if (!QCPP_SEQ (E (t)->classname, QS ("trigger_fogcontroller")))
 			continue;
 		if (E (t)->oldenemy)
 		{
-			bi::objerror (qstr::cross_connected_fogcontrollers);
+			bi::objerror (QS ("cross connected fogcontrollers"));
 		}
 		game::self ().set (&qfields::oldenemy, Ent (t));
 		G->self = Ent (t);
@@ -414,7 +403,7 @@ void fogcontroller_enable (Ent self)
 void fogcontroller_touch ()
 {
 	QCPP_FN (fogcontroller_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}

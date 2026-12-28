@@ -111,8 +111,8 @@ def derive():
             funcs.setdefault(g.group(1), k)
             if g.group(2) == 'qct::frameStep':
                 marked.add(k)
-    # each function body: its number, its first QCPP_STATE, the QSTRs and G->x it names
-    bodies, gconst, qstrs, states, order = [], {}, {}, {}, {}
+    # each function body: its number, its first QCPP_STATE, the texts (QS ("text")) and G->x it names
+    bodies, gconst, states, order = [], {}, {}, {}
     for p in sorted(glob.glob(os.path.join(GAME, '**', '*.cpp'), recursive=True)):
         if os.path.basename(p) in SKIP:
             continue
@@ -125,11 +125,6 @@ def derive():
         if k:  # the file's offsets of globals (namespace g: arrays, a global without a qglobals member)
             for g in re.finditer(r'constexpr\s+int\s+(\w+)\s*=\s*(\d+)\s*;', k):
                 gconst[where][g.group(1)] = int(g.group(2))
-        qstr = qstrs[where] = {}
-        k = game_src.ns_block(text, 'qstr')
-        if k:  # the file's named string immediates (game_strs.py: GAME_CPP_IDIOMS.md step 8)
-            for g in re.finditer(r'constexpr\s+game::StrImm\s+(\w+)\s*\{\s*(\d+)\s*\}\s*;', k):
-                qstr[g.group(1)] = int(g.group(2))
         fnum = {}
         k = game_src.ns_block(text, 'fnum')
         if k:  # a rewritten file's function numbers (game_ent.h's FnFrame (fnum::x): GAME_CPP_IDIOMS.md)
@@ -183,10 +178,8 @@ def derive():
     for num, code, where in sorted(bodies, key=lambda b: b[0]):
         models, refs = [], []
         for l in code:
-            imms = [int(g.group(1)) for g in re.finditer(r'QSTRS?\((\d+),', l)]  # (QSTRS: a bi:: call's Str argument)
-            imms += [qstrs[where][g.group(1)] for g in re.finditer(r'\bqstr::(\w+)', l) if g.group(1) in qstrs[where]]
-            for o in imms:
-                s = strs.get(o, '')
+            for g in re.finditer(r'\bQS ?\("((?:[^"\\]|\\.)*)"\)', l):
+                s = g.group(1)
                 if 5 <= len(s) < 64 and s.lower().endswith('.mdl') and s.lower() not in models:
                     models.append(s.lower())
             named = [mem.get(g.group(1)) for g in re.finditer(r'G->(\w+)', l)]

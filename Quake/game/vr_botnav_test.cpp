@@ -33,30 +33,6 @@ constexpr int VR_BN_Items = 20429;
 constexpr int VR_BN_Run = 20430;
 constexpr int VR_BotNavTest_Frame = 20431;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm botnav_case_g_frame_g_at {72160}; // "botnav: case %g frame %g: at %s, enemy %s, navmesh %g, ro..."
-constexpr game::StrImm botnav_navmesh_g_s_in_g {72163}; // "botnav: navmesh %g: %s in %g frames (nearest %.0f units, ..."
-constexpr game::StrImm dmtest {72053}; // "dmtest"
-constexpr game::StrImm e1m1 {56156}; // "e1m1"
-constexpr game::StrImm e1m1_s_a_human_s_a {72169}; // "e1m1 (%s), a human (%s), a living bot (%s), the map's start"
-constexpr game::StrImm foe_s_seen_2f_s_ago {72161}; // "foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n"
-constexpr game::StrImm info_player_start {56503}; // "info_player_start"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n0f_units_clear_ahead_of_the {72167}; // "%.0f units clear ahead of the start for the chain"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm navmesh_g_the_bot_notices_the {72158}; // "navmesh %g: the bot notices the human 160 units ahead (en..."
-constexpr game::StrImm never_reached_him {72165}; // "never reached him"
-constexpr game::StrImm past_the_west_door_s_he {72159}; // "past the west door (%s) he is out of its sight from the s..."
-constexpr game::StrImm reached_him {72164}; // "reached him"
-constexpr game::StrImm vr_bot_navmesh {51623}; // "vr_bot_navmesh"
-constexpr game::StrImm vr_bot_navmesh_1_no_player {72168}; // "vr_bot_navmesh 1, no player near: the bot takes the rocke..."
-constexpr game::StrImm vr_bot_navmesh_1_the_bot {72166}; // "vr_bot_navmesh 1: the bot walks through the west door to ..."
-constexpr game::StrImm vr_dm_test {51903}; // "vr_dm_test"
-constexpr game::StrImm waypoint {64006}; // "waypoint"
-constexpr game::StrImm weapon_rocketlauncher {54113}; // "weapon_rocketlauncher"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -71,13 +47,13 @@ namespace qc
 void VR_BN_End ()
 {
 	QCPP_FN (VR_BN_End);
-	bi::cvar_set (qstr::vr_bot_navmesh, Str (QI (bi::ftos (G->vr_bn_nav).bits ())));
+	bi::cvar_set (QS ("vr_bot_navmesh"), Str (QI (bi::ftos (G->vr_bn_nav).bits ())));
 	if (G->vr_dmt_human)
 	{
 		G->vr_dmt_human.set (&qfields::health, 100.0f);
 	}
 	qc::VR_Test_Verdict ();
-	bi::cvar_set (qstr::vr_dm_test, qstr::n0);
+	bi::cvar_set (QS ("vr_dm_test"), QS ("0"));
 	G->vr_bn_on = 0.0f;
 	G->vr_bn_s = -1.0f;
 }
@@ -142,7 +118,7 @@ void VR_BN_Door ()
 	// a case: the bot at the start, the human in its sight
 	if (G->vr_bn_s == 1.0f)
 	{
-		bi::cvar_set (qstr::vr_bot_navmesh, Str (QI (bi::ftos (G->vr_bn_case).bits ())));
+		bi::cvar_set (QS ("vr_bot_navmesh"), Str (QI (bi::ftos (G->vr_bn_case).bits ())));
 		qc::VR_BN_Reset ();
 		qc::VR_BN_Hold (G->vr_bn_seen);
 		G->vr_bn_used = 0.0f;
@@ -166,7 +142,7 @@ void VR_BN_Door ()
 		F (OFS_RETURN) = qc::VR_BN_Noticed ();
 		F (OFS_PARM2) = E (E (b)->enemy)->netname.bits ();
 		F (OFS_PARM3) = E (E (b)->target1)->classname.bits ();
-		I (OFS_PARM0) = qstr::navmesh_g_the_bot_notices_the.id ();
+		I (OFS_PARM0) = QS ("navmesh %g: the bot notices the human 160 units ahead (enemy %s, target1 %s) in %g frames").id ();
 		F (OFS_PARM1) = G->vr_bn_case;
 		F (OFS_PARM4) = G->vr_bn_n;
 		t0 = F (OFS_RETURN);
@@ -178,7 +154,7 @@ void VR_BN_Door ()
 		               Ent (b));
 		t0 = G->trace_fraction < 1.0f;
 		bi::vtos (G->vr_bn_past);
-		bi::sprintf (qstr::past_the_west_door_s_he, F (OFS_RETURN));
+		bi::sprintf (QS ("past the west door (%s) he is out of its sight from the start"), F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		G->vr_bn_s = 3.0f;
 		G->vr_bn_n = 0.0f;
@@ -202,14 +178,14 @@ void VR_BN_Door ()
 		if (qbi::cvar_hget (G->cvarh_developer) && !qc::mod (G->vr_bn_n, 72.0f))
 		{
 			bi::vtos (E (b)->origin);
-			bi::dprint (bi::sprintf (qstr::botnav_case_g_frame_g_at,
+			bi::dprint (bi::sprintf (QS ("botnav: case %g frame %g: at %s, enemy %s, navmesh %g, routing %g, "),
 			                         G->vr_bn_case,
 			                         G->vr_bn_n,
 			                         F (OFS_RETURN),
 			                         E (QI (E (b)->enemy.bits ()))->netname.bits (),
 			                         qbi::cvar_hget (G->cvarh_vr_bot_navmesh),
 			                         float (G->route_table.ofs () == b)));
-			bi::dprint (bi::sprintf (qstr::foe_s_seen_2f_s_ago,
+			bi::dprint (bi::sprintf (QS ("foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n"),
 			                         E (E (b)->vr_botnav_foe)->netname.bits (),
 			                         G->time - E (b)->vr_botnav_seen,
 			                         E (b)->vr_botnav_why,
@@ -224,19 +200,24 @@ void VR_BN_Door ()
 		}
 		float ternary = near_ != 0.0f ? G->vr_bn_n : -1.0f;
 		game::ref (G->vr_bn_got, G->vr_bn_case) = ternary;
-		int ternary_77507 = near_ != 0.0f ? qstr::reached_him.id () : qstr::never_reached_him.id ();
+		int ternary_77507 = near_ != 0.0f ? QS ("reached him").id () : QS ("never reached him").id ();
 		bi::vtos (E (b)->origin);
-		bi::bprint (bi::sprintf (qstr::botnav_navmesh_g_s_in_g,
-		                         G->vr_bn_case,
-		                         ternary_77507,
-		                         G->vr_bn_n,
-		                         G->vr_bn_best,
-		                         G->vr_bn_used,
-		                         F (OFS_RETURN)));
+		bi::bprint (
+		    bi::sprintf (QS ("botnav: navmesh %g: %s in %g frames (nearest %.0f units, the navmesh chase used %g), at %s\n"),
+		                 G->vr_bn_case,
+		                 ternary_77507,
+		                 G->vr_bn_n,
+		                 G->vr_bn_best,
+		                 G->vr_bn_used,
+		                 F (OFS_RETURN)));
 		if (G->vr_bn_case == 1.0f)
 		{
 			t0 = near_ && G->vr_bn_used;
-			bi::sprintf (qstr::vr_bot_navmesh_1_the_bot, G->vr_bn_n, G->vr_bn_best, G->vr_bn_used, G->vr_bn_got[0]);
+			bi::sprintf (QS ("vr_bot_navmesh 1: the bot walks through the west door to within 96 units of him by the navmesh (%g frames; nearest %.0f; chase used %g); navmesh 0 for contrast: %g frames"),
+			             G->vr_bn_n,
+			             G->vr_bn_best,
+			             G->vr_bn_used,
+			             G->vr_bn_got[0]);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			qc::VR_BN_End ();
 			QCPP_LEAVE ();
@@ -259,13 +240,13 @@ void VR_BN_Items ()
 	// the waypoint chain ahead of the start and the rocket launcher at its end
 	if (G->vr_bn_s == 1.0f)
 	{
-		bi::cvar_set (qstr::vr_bot_navmesh, qstr::n1);
+		bi::cvar_set (QS ("vr_bot_navmesh"), QS ("1"));
 		qc::VR_BN_Reset ();
 		qc::VR_BN_Hold (G->vr_bn_past);
 		bi::tracebox (G->vr_bn_start, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX, G->vr_bn_start + (G->vr_bn_fwd * 320.0f), 1.0f, Ent (b));
 		float d = qbi::vlen (G->trace_endpos - G->vr_bn_start) - 32.0f;
 		t0 = d >= 128.0f;
-		bi::sprintf (qstr::n0f_units_clear_ahead_of_the, d);
+		bi::sprintf (QS ("%.0f units clear ahead of the start for the chain"), d);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		if (d < 128.0f)
 		{
@@ -283,7 +264,7 @@ void VR_BN_Items ()
 		G->vr_bn_item = Ent (bi::spawn ().ofs ());
 		bi::setorigin (G->vr_bn_item, E (w3)->origin);
 		G->self = G->vr_bn_item;
-		G->vr_bn_item.set (&qfields::classname, qstr::weapon_rocketlauncher);
+		G->vr_bn_item.set (&qfields::classname, QS ("weapon_rocketlauncher"));
 		qc::weapon_rocketlauncher (game::self ());
 		G->self = Ent (os);
 		// (its waypoint: FrikBot's priority adds the route's nearness)
@@ -304,7 +285,7 @@ void VR_BN_Items ()
 		{
 			G->vr_bn_used = qbi::max_ (G->vr_bn_used, E (b)->vr_botnav_why);
 		}
-		if (QCPP_SEQ (E (E (b)->target1)->classname, qstr::waypoint))
+		if (QCPP_SEQ (E (E (b)->target1)->classname, QS ("waypoint")))
 		{
 			G->vr_bn_way = 1.0f;
 		}
@@ -314,7 +295,11 @@ void VR_BN_Items ()
 			return;
 		}
 		t0 = (got && G->vr_bn_way) && (!G->vr_bn_used);
-		bi::sprintf (qstr::vr_bot_navmesh_1_no_player, got, G->vr_bn_n, G->vr_bn_way, G->vr_bn_used);
+		bi::sprintf (QS ("vr_bot_navmesh 1, no player near: the bot takes the rocket launcher by its waypoints (taken %g in %g frames, target1 a waypoint %g, navmesh used %g)"),
+		             got,
+		             G->vr_bn_n,
+		             G->vr_bn_way,
+		             G->vr_bn_used);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		qc::VR_BN_End ();
 	}
@@ -327,7 +312,7 @@ void VR_BN_Run (float ask)
 	if (G->vr_bn_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags (qstr::dmtest, 5.0f);
+		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 		G->vr_bn_on = ask;
 		G->vr_bn_nav = qbi::cvar_hget (G->cvarh_vr_bot_navmesh);
 		G->vr_bn_case = 0.0f;
@@ -355,9 +340,9 @@ void VR_BN_Run (float ask)
 		{
 			return;
 		}
-		int st = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
-		ok = (ok && (st != G->world.ofs ())) && QCPP_SEQ (G->mapname, qstr::e1m1);
-		bi::sprintf (qstr::e1m1_s_a_human_s_a,
+		int st = bi::find (G->world, fld::classname, QS ("info_player_start")).ofs ();
+		ok = (ok && (st != G->world.ofs ())) && QCPP_SEQ (G->mapname, QS ("e1m1"));
+		bi::sprintf (QS ("e1m1 (%s), a human (%s), a living bot (%s), the map's start"),
 		             G->mapname,
 		             E (G->vr_dmt_human)->netname.bits (),
 		             E (G->vr_dmt_bot)->netname.bits ());

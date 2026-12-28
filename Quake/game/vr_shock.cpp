@@ -18,14 +18,6 @@ constexpr int VR_Shock_Crackle = 4012;
 constexpr int VR_Shock_Hit = 4013;
 constexpr int VR_Shock_Killed = 4014;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm crackles_volume {58687}; // " crackles, volume "
-constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm shock {58686}; // "shock: "
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -81,8 +73,8 @@ void VR_Shock_Crackle (Ent t)
 		return;
 	}
 	t.set (&qfields::vr_shock_crackle, G->time);
-	qc::sound (t, qk::CHAN_AUTO, qstr::misc_power_wav, qbi::min_ (1.0f, vol), qk::ATTN_NORM);
-	game::dprint (qstr::shock, E (t)->classname, qstr::crackles_volume, qbi::min_ (1.0f, vol), qstr::nl);
+	qc::sound (t, qk::CHAN_AUTO, QS ("misc/power.wav"), qbi::min_ (1.0f, vol), qk::ATTN_NORM);
+	game::dprint (QS ("shock: "), E (t)->classname, QS (" crackles, volume "), qbi::min_ (1.0f, vol), QS ("\n"));
 }
 
 // vr_shock.qc:74

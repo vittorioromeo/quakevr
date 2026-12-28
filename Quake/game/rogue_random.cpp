@@ -21,56 +21,6 @@ constexpr int powerup_touch = 869;
 constexpr int newitems_touch = 7929;
 constexpr int itemTouch = 8334;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm anti_grav_belt {62439}; // "Anti-Grav Belt"
-constexpr game::StrImm belt_fadeout_wav {56588}; // "belt/fadeout.wav"
-constexpr game::StrImm belt_pickup_wav {62441}; // "belt/pickup.wav"
-constexpr game::StrImm belt_use_wav {56576}; // "belt/use.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm item_artifact_invisibility {53998}; // "item_artifact_invisibility"
-constexpr game::StrImm item_artifact_invulnerability {53997}; // "item_artifact_invulnerability"
-constexpr game::StrImm item_artifact_super_damage {54001}; // "item_artifact_super_damage"
-constexpr game::StrImm items_damage2_wav {54017}; // "items/damage2.wav"
-constexpr game::StrImm items_damage3_wav {53834}; // "items/damage3.wav"
-constexpr game::StrImm items_damage_wav {54016}; // "items/damage.wav"
-constexpr game::StrImm items_inv1_wav {54011}; // "items/inv1.wav"
-constexpr game::StrImm items_inv2_wav {54012}; // "items/inv2.wav"
-constexpr game::StrImm items_inv3_wav {54013}; // "items/inv3.wav"
-constexpr game::StrImm items_protect2_wav {54004}; // "items/protect2.wav"
-constexpr game::StrImm items_protect3_wav {53769}; // "items/protect3.wav"
-constexpr game::StrImm items_protect_wav {54003}; // "items/protect.wav"
-constexpr game::StrImm pentagram_of_protection {54005}; // "Pentagram of Protection"
-constexpr game::StrImm power_shield {62438}; // "Power Shield"
-constexpr game::StrImm progs_beltup_mdl {53444}; // "progs/beltup.mdl"
-constexpr game::StrImm progs_invisibl_mdl {54010}; // "progs/invisibl.mdl"
-constexpr game::StrImm progs_invulner_mdl {54002}; // "progs/invulner.mdl"
-constexpr game::StrImm progs_p_shield_mdl {53440}; // "progs/p_shield.mdl"
-constexpr game::StrImm progs_quaddama_mdl {54015}; // "progs/quaddama.mdl"
-constexpr game::StrImm progs_shield_mdl {53439}; // "progs/shield.mdl"
-constexpr game::StrImm quad_damage {54018}; // "Quad Damage"
-constexpr game::StrImm ring_of_shadows {54014}; // "Ring of Shadows"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm shield_fadeout_wav {56585}; // "shield/fadeout.wav"
-constexpr game::StrImm shield_hit_wav {61182}; // "shield/hit.wav"
-constexpr game::StrImm shield_pickup_wav {62440}; // "shield/pickup.wav"
-constexpr game::StrImm sound_belt_fadeout_wav {53447}; // "sound/belt/fadeout.wav"
-constexpr game::StrImm sound_belt_pickup_wav {53446}; // "sound/belt/pickup.wav"
-constexpr game::StrImm sound_belt_use_wav {53445}; // "sound/belt/use.wav"
-constexpr game::StrImm sound_items_damage2_wav {62636}; // "sound/items/damage2.wav"
-constexpr game::StrImm sound_items_damage3_wav {62637}; // "sound/items/damage3.wav"
-constexpr game::StrImm sound_items_damage_wav {62635}; // "sound/items/damage.wav"
-constexpr game::StrImm sound_items_inv1_wav {62638}; // "sound/items/inv1.wav"
-constexpr game::StrImm sound_items_inv2_wav {62639}; // "sound/items/inv2.wav"
-constexpr game::StrImm sound_items_inv3_wav {62640}; // "sound/items/inv3.wav"
-constexpr game::StrImm sound_items_protect2_wav {62642}; // "sound/items/protect2.wav"
-constexpr game::StrImm sound_items_protect3_wav {62643}; // "sound/items/protect3.wav"
-constexpr game::StrImm sound_items_protect_wav {62641}; // "sound/items/protect.wav"
-constexpr game::StrImm sound_shield_fadeout_wav {53443}; // "sound/shield/fadeout.wav"
-constexpr game::StrImm sound_shield_hit_wav {53441}; // "sound/shield/hit.wav"
-constexpr game::StrImm sound_shield_pickup_wav {53442}; // "sound/shield/pickup.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -105,42 +55,42 @@ void random_pick_type (Ent self)
 	}
 	if (randItem < 0.200000003f)
 	{
-		self.set (&qfields::noise, qstr::shield_pickup_wav);
-		bi::setmodel (self, qstr::progs_shield_mdl);
-		self.set (&qfields::netname, qstr::power_shield);
+		self.set (&qfields::noise, QS ("shield/pickup.wav"));
+		bi::setmodel (self, QS ("progs/shield.mdl"));
+		self.set (&qfields::netname, QS ("Power Shield"));
 		self.set (&qfields::vr_itemId, qk::IID_SHIELD);
 		return;
 	}
 	if (randItem < 0.400000006f)
 	{
-		self.set (&qfields::noise, qstr::belt_pickup_wav);
-		bi::setmodel (self, qstr::progs_beltup_mdl);
-		self.set (&qfields::netname, qstr::anti_grav_belt);
+		self.set (&qfields::noise, QS ("belt/pickup.wav"));
+		bi::setmodel (self, QS ("progs/beltup.mdl"));
+		self.set (&qfields::netname, QS ("Anti-Grav Belt"));
 		self.set (&qfields::vr_itemId, qk::IID_ANTIGRAV);
 		return;
 	}
 	if (randItem < 0.600000024f)
 	{
-		self.set (&qfields::noise, qstr::items_protect_wav);
-		bi::setmodel (self, qstr::progs_invulner_mdl);
-		self.set (&qfields::classname, qstr::item_artifact_invulnerability);
-		self.set (&qfields::netname, qstr::pentagram_of_protection);
+		self.set (&qfields::noise, QS ("items/protect.wav"));
+		bi::setmodel (self, QS ("progs/invulner.mdl"));
+		self.set (&qfields::classname, QS ("item_artifact_invulnerability"));
+		self.set (&qfields::netname, QS ("Pentagram of Protection"));
 		self.set (&qfields::vr_itemId, qk::IID_INVULNERABILITY);
 		return;
 	}
 	if (randItem < 0.800000012f)
 	{
-		self.set (&qfields::noise, qstr::items_inv1_wav);
-		bi::setmodel (self, qstr::progs_invisibl_mdl);
-		self.set (&qfields::classname, qstr::item_artifact_invisibility);
-		self.set (&qfields::netname, qstr::ring_of_shadows);
+		self.set (&qfields::noise, QS ("items/inv1.wav"));
+		bi::setmodel (self, QS ("progs/invisibl.mdl"));
+		self.set (&qfields::classname, QS ("item_artifact_invisibility"));
+		self.set (&qfields::netname, QS ("Ring of Shadows"));
 		self.set (&qfields::vr_itemId, qk::IID_INVISIBILITY);
 		return;
 	}
-	self.set (&qfields::noise, qstr::items_damage_wav);
-	bi::setmodel (self, qstr::progs_quaddama_mdl);
-	self.set (&qfields::classname, qstr::item_artifact_super_damage);
-	self.set (&qfields::netname, qstr::quad_damage);
+	self.set (&qfields::noise, QS ("items/damage.wav"));
+	bi::setmodel (self, QS ("progs/quaddama.mdl"));
+	self.set (&qfields::classname, QS ("item_artifact_super_damage"));
+	self.set (&qfields::netname, QS ("Quad Damage"));
 	self.set (&qfields::vr_itemId, qk::IID_QUAD);
 }
 
@@ -155,28 +105,31 @@ void item_random_powerup (Ent self)
 	QCPP_FN (item_random_powerup);
 	float t90;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "progs/p_shield.mdl", "progs/shield.mdl", "sound/belt/fadeout.wav") && VR_Has4("sound/belt/pickup.wav", "so
-	float t0 = qc::VR_Has4 (qstr::progs_beltup_mdl, qstr::progs_p_shield_mdl, qstr::progs_shield_mdl, qstr::sound_belt_fadeout_wav);
+	float t0 = qc::VR_Has4 (QS ("progs/beltup.mdl"),
+	                        QS ("progs/p_shield.mdl"),
+	                        QS ("progs/shield.mdl"),
+	                        QS ("sound/belt/fadeout.wav"));
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_belt_pickup_wav,
-		                              qstr::sound_belt_use_wav,
-		                              qstr::sound_items_damage_wav,
-		                              qstr::sound_items_damage2_wav);
+		F (OFS_RETURN) = qc::VR_Has4 (QS ("sound/belt/pickup.wav"),
+		                              QS ("sound/belt/use.wav"),
+		                              QS ("sound/items/damage.wav"),
+		                              QS ("sound/items/damage2.wav"));
 	}
 	t0 = ((t0 && F (OFS_RETURN)) &&
-	      qc::VR_Has4 (qstr::sound_items_damage3_wav,
-	                   qstr::sound_items_inv1_wav,
-	                   qstr::sound_items_inv2_wav,
-	                   qstr::sound_items_inv3_wav)) &&
-	     qc::VR_Has4 (qstr::sound_items_protect_wav,
-	                  qstr::sound_items_protect2_wav,
-	                  qstr::sound_items_protect3_wav,
-	                  qstr::sound_shield_fadeout_wav);
+	      qc::VR_Has4 (QS ("sound/items/damage3.wav"),
+	                   QS ("sound/items/inv1.wav"),
+	                   QS ("sound/items/inv2.wav"),
+	                   QS ("sound/items/inv3.wav"))) &&
+	     qc::VR_Has4 (QS ("sound/items/protect.wav"),
+	                  QS ("sound/items/protect2.wav"),
+	                  QS ("sound/items/protect3.wav"),
+	                  QS ("sound/shield/fadeout.wav"));
 	if (QI (t0))
 	{
-		t90 = qc::VR_Has4 (qstr::sound_shield_hit_wav, qstr::sound_shield_pickup_wav, qstr::empty, qstr::empty);
+		t90 = qc::VR_Has4 (QS ("sound/shield/hit.wav"), QS ("sound/shield/pickup.wav"), QS (""), QS (""));
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && t90), qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && t90), QS ("Rogue"))))
 	{
 		return;
 	}
@@ -186,27 +139,27 @@ void item_random_powerup (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_shield_mdl);
-	bi::precache_model (qstr::progs_p_shield_mdl);
-	bi::precache_model (qstr::progs_beltup_mdl);
-	bi::precache_model (qstr::progs_invulner_mdl);
-	bi::precache_model (qstr::progs_invisibl_mdl);
-	bi::precache_model (qstr::progs_quaddama_mdl);
-	bi::precache_sound (qstr::items_inv1_wav);
-	bi::precache_sound (qstr::items_inv2_wav);
-	bi::precache_sound (qstr::items_inv3_wav);
-	bi::precache_sound (qstr::items_protect_wav);
-	bi::precache_sound (qstr::items_protect2_wav);
-	bi::precache_sound (qstr::items_protect3_wav);
-	bi::precache_sound (qstr::items_damage_wav);
-	bi::precache_sound (qstr::items_damage2_wav);
-	bi::precache_sound (qstr::items_damage3_wav);
-	bi::precache_sound (qstr::belt_pickup_wav);
-	bi::precache_sound (qstr::belt_use_wav);
-	bi::precache_sound (qstr::belt_fadeout_wav);
-	bi::precache_sound (qstr::shield_pickup_wav);
-	bi::precache_sound (qstr::shield_hit_wav);
-	bi::precache_sound (qstr::shield_fadeout_wav);
+	bi::precache_model (QS ("progs/shield.mdl"));
+	bi::precache_model (QS ("progs/p_shield.mdl"));
+	bi::precache_model (QS ("progs/beltup.mdl"));
+	bi::precache_model (QS ("progs/invulner.mdl"));
+	bi::precache_model (QS ("progs/invisibl.mdl"));
+	bi::precache_model (QS ("progs/quaddama.mdl"));
+	bi::precache_sound (QS ("items/inv1.wav"));
+	bi::precache_sound (QS ("items/inv2.wav"));
+	bi::precache_sound (QS ("items/inv3.wav"));
+	bi::precache_sound (QS ("items/protect.wav"));
+	bi::precache_sound (QS ("items/protect2.wav"));
+	bi::precache_sound (QS ("items/protect3.wav"));
+	bi::precache_sound (QS ("items/damage.wav"));
+	bi::precache_sound (QS ("items/damage2.wav"));
+	bi::precache_sound (QS ("items/damage3.wav"));
+	bi::precache_sound (QS ("belt/pickup.wav"));
+	bi::precache_sound (QS ("belt/use.wav"));
+	bi::precache_sound (QS ("belt/fadeout.wav"));
+	bi::precache_sound (QS ("shield/pickup.wav"));
+	bi::precache_sound (QS ("shield/hit.wav"));
+	bi::precache_sound (QS ("shield/fadeout.wav"));
 	qc::random_pick_type (self);
 	qc::StartItem (self);
 }

@@ -39,27 +39,6 @@ constexpr int cu_SUB_Null = 21828;
 constexpr int cu_SUB_Remove = 21829;
 constexpr int cu_multi_killed = 22417;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm boss {61606}; // "boss"
-constexpr game::StrImm door {55536}; // "door"
-constexpr game::StrImm explobox {75710}; // "explobox"
-constexpr game::StrImm grenade {53559}; // "grenade"
-constexpr game::StrImm items_protect3_wav {53769}; // "items/protect3.wav"
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
-constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm spike {55218}; // "spike"
-constexpr game::StrImm you_are_healed_by {75711}; // "You are healed by "
-constexpr game::StrImm zombie {55627}; // "zombie"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -91,7 +70,7 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 	}
 	// doors, triggers, etc
 	if ((E (G->self)->movetype == qk::MOVETYPE_PUSH) ||
-	    ((E (G->self)->movetype == qk::MOVETYPE_NONE) && QCPP_SNE (E (G->self)->classname, qstr::player) &&
+	    ((E (G->self)->movetype == qk::MOVETYPE_NONE) && QCPP_SNE (E (G->self)->classname, QS ("player")) &&
 	     !(float)((int)E (G->self)->flags & (int)qk::FL_MONSTER)))
 	{
 		QCALLD (E (G->self)->cu_th_die);
@@ -103,9 +82,9 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 	game::self ().set (&qfields::deadflag, qk::DEAD_DYING);
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	game::self ().set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
-	if (G->coop && (G->coop != 0.0f) && QCPP_SEQ (E (cu_attacker)->classname, qstr::player))
+	if (G->coop && (G->coop != 0.0f) && QCPP_SEQ (E (cu_attacker)->classname, QS ("player")))
 	{
-		if (QCPP_SEQ (E (G->self)->classname, qstr::player))
+		if (QCPP_SEQ (E (G->self)->classname, QS ("player")))
 		{
 			QSETF (cu_attacker, fld::frags, 787321, E (cu_attacker)->frags - 5.0f);
 		}
@@ -114,7 +93,7 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 			QSETF (cu_attacker, fld::frags, 787326, E (cu_attacker)->frags + 1.0f);
 		}
 	}
-	if (QCPP_SNE (E (G->self)->classname, qstr::player) &&
+	if (QCPP_SNE (E (G->self)->classname, QS ("player")) &&
 	    (float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_PLUNGE))
 	{
 		bi::setmodel (G->self, G->cu_string_null);
@@ -140,7 +119,7 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 		qc::cu_killed_monster ();
 		qc::cu_monster_death_use ();
 	}
-	if (QCPP_SEQ (E (G->self)->classname, qstr::player))
+	if (QCPP_SEQ (E (G->self)->classname, QS ("player")))
 	{
 		qc::cu_ClientObituary (game::self (), cu_dmgtype);
 	}
@@ -348,7 +327,7 @@ float cu_ArmorSave (Ent cu_targ, float cu_damage, float cu_dmgtype)
 		return 0.0f;
 	}
 	float cu_savefrac = E (cu_targ)->armortype * cu_damage;
-	if (QCPP_SEQ (E (cu_targ)->classname, qstr::player))
+	if (QCPP_SEQ (E (cu_targ)->classname, QS ("player")))
 	{
 		cu_save = qbi::floor (cu_savefrac);
 		cu_savefrac = cu_savefrac - cu_save;
@@ -376,7 +355,7 @@ void cu_T_ReactToDamage (Ent cu_attacker)
 	else if (cu_attacker == G->self)
 	{
 	}
-	else if (QCPP_SEQ (E (cu_attacker)->cu_type, qstr::boss))
+	else if (QCPP_SEQ (E (cu_attacker)->cu_type, QS ("boss")))
 	{
 	}
 	else if (G->time < E (G->self)->cu_dmgtime)
@@ -389,9 +368,9 @@ void cu_T_ReactToDamage (Ent cu_attacker)
 			// .frags used on monsters as a 'give up on infighting' timer
 			game::self ().set (&qfields::frags, 0.0f);
 		}
-		else if (QCPP_SEQ (E (cu_attacker)->classname, qstr::player))
+		else if (QCPP_SEQ (E (cu_attacker)->classname, QS ("player")))
 		{
-			if (QI (QCPP_SNE (E (E (G->self)->enemy)->classname, qstr::player)))
+			if (QI (QCPP_SNE (E (E (G->self)->enemy)->classname, QS ("player"))))
 			{
 				game::self ().set (&qfields::enemy, cu_attacker);
 				qc::cu_FoundTarget ();
@@ -419,9 +398,9 @@ void cu_T_ReactToDamage (Ent cu_attacker)
 			else
 			{
 				if (QCPP_SNE (E (G->self)->cu_type, QI (E (cu_attacker)->cu_type.bits ())) ||
-				    QCPP_SEQ (E (G->self)->classname, qstr::monster_army))
+				    QCPP_SEQ (E (G->self)->classname, QS ("monster_army")))
 				{
-					if (QCPP_SEQ (E (E (G->self)->enemy)->classname, qstr::player))
+					if (QCPP_SEQ (E (E (G->self)->enemy)->classname, QS ("player")))
 					{
 						game::self ().set (&qfields::cu_oldenemy, E (G->self)->enemy);
 					}
@@ -469,12 +448,12 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 	}
 	if (cu_targ == cu_attacker)
 	{
-		if (QCPP_SEQ (E (cu_attacker)->cu_type, qstr::boss))
+		if (QCPP_SEQ (E (cu_attacker)->cu_type, QS ("boss")))
 		{
 			return;
 		}
-		if (QCPP_SEQ (E (cu_attacker)->classname, qstr::monster_ogre) ||
-		    QCPP_SEQ (E (cu_attacker)->classname, qstr::monster_shalrath))
+		if (QCPP_SEQ (E (cu_attacker)->classname, QS ("monster_ogre")) ||
+		    QCPP_SEQ (E (cu_attacker)->classname, QS ("monster_shalrath")))
 		{
 			return;
 		}
@@ -484,22 +463,22 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 	if (qc::cu_has_quad (cu_attacker) && !(float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_SCRIPT))
 	{
 		cu_damage = cu_damage * 4.0f;
-		if (QCPP_SEQ (E (cu_targ)->classname, qstr::monster_knight) &&
-		    QCPP_SEQ (E (cu_attacker)->classname, qstr::player) && QCPP_SEQ (E (cu_inflictor)->classname, qstr::spike))
+		if (QCPP_SEQ (E (cu_targ)->classname, QS ("monster_knight")) &&
+		    QCPP_SEQ (E (cu_attacker)->classname, QS ("player")) && QCPP_SEQ (E (cu_inflictor)->classname, QS ("spike")))
 		{
 			cu_damage = cu_damage - 3.0f;
 		}
 	}
-	if (QCPP_SEQ (E (cu_targ)->classname, qstr::monster_wizard) && (float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_SLIME))
+	if (QCPP_SEQ (E (cu_targ)->classname, QS ("monster_wizard")) && (float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_SLIME))
 	{
 		return;
 	}
-	if (QCPP_SEQ (E (cu_targ)->classname, qstr::monster_shambler) &&
+	if (QCPP_SEQ (E (cu_targ)->classname, QS ("monster_shambler")) &&
 	    (float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_EXPLOSION))
 	{
 		cu_damage = cu_damage * 0.5f;
 	}
-	else if (QCPP_SEQ (E (cu_targ)->cu_type, qstr::zombie))
+	else if (QCPP_SEQ (E (cu_targ)->cu_type, QS ("zombie")))
 	{
 		// always knock a zombie down at least
 		if ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_MELEE) != 0.0f)
@@ -519,7 +498,8 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 	}
 	if (QCPP_SEQ (E (cu_attacker)->classname, QI (E (cu_targ)->classname.bits ())))
 	{
-		if (QCPP_SNE (E (cu_attacker)->classname, qstr::player) && QCPP_SNE (E (cu_attacker)->classname, qstr::monster_army))
+		if (QCPP_SNE (E (cu_attacker)->classname, QS ("player")) &&
+		    QCPP_SNE (E (cu_attacker)->classname, QS ("monster_army")))
 		{
 			cu_damage = cu_damage * 0.5f;
 		}
@@ -544,20 +524,20 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 	{
 		if (E (cu_targ)->cu_invincible_sound < G->time)
 		{
-			qc::sound (cu_targ, qk::CHAN_ITEM, qstr::items_protect3_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (cu_targ, qk::CHAN_ITEM, QS ("items/protect3.wav"), 1.0f, qk::ATTN_NORM);
 			cu_targ.set (&qfields::cu_invincible_sound, G->time + 1.0f);
 		}
 		return;
 	}
-	if (G->teamplay && (G->teamplay != 0.0f) && QCPP_SEQ (E (cu_attacker)->classname, qstr::player))
+	if (G->teamplay && (G->teamplay != 0.0f) && QCPP_SEQ (E (cu_attacker)->classname, QS ("player")))
 	{
 		// because squishing a teammate is still possible
 		if ((E (cu_targ)->team > 0.0f) && (E (cu_targ)->team == E (cu_attacker)->team) && (cu_targ != cu_attacker) &&
-		    QCPP_SNE (E (cu_inflictor)->classname, qstr::door))
+		    QCPP_SNE (E (cu_inflictor)->classname, QS ("door")))
 		{
 			return;
 		}
-		if ((G->coop && (G->coop != 0.0f) && QCPP_SEQ (E (cu_targ)->classname, qstr::player)) && (cu_attacker != cu_targ))
+		if ((G->coop && (G->coop != 0.0f) && QCPP_SEQ (E (cu_targ)->classname, QS ("player"))) && (cu_attacker != cu_targ))
 		{
 			return;
 		}
@@ -565,7 +545,7 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 	cu_damage = qc::cu_max (1.0f, qbi::floor (cu_damage));
 	float cu_save = qc::cu_ArmorSave (cu_targ, cu_damage, cu_dmgtype);
 	cu_targ.set (&qfields::armorvalue, E (cu_targ)->armorvalue - cu_save);
-	if (QCPP_SEQ (E (cu_targ)->classname, qstr::player))
+	if (QCPP_SEQ (E (cu_targ)->classname, QS ("player")))
 	{
 		qc::cu_armor_set_type (cu_targ);
 	}
@@ -624,12 +604,12 @@ void cu_T_RadiusDamage (Ent cu_inflictor, Ent cu_attacker, float cu_damage, Ent 
 		{
 			if (((E (cu_head)->movetype == qk::MOVETYPE_PUSH) ||
 			     (E (cu_head)->cu_th_die == game::Fn (fnum::cu_multi_killed))) &&
-			    QCPP_SNE (E (cu_head)->cu_type, qstr::explobox))
+			    QCPP_SNE (E (cu_head)->cu_type, QS ("explobox")))
 			{
 				glm::vec3 v0 = E (cu_inflictor)->origin;
 				cu_dist = qbi::vlen (v0 - qc::cu_BoundsCenter (Ent (cu_head)));
 				cu_points = cu_damage - (0.5f * cu_dist);
-				t0 = QCPP_SEQ (E (cu_inflictor)->cu_type, qstr::grenade);
+				t0 = QCPP_SEQ (E (cu_inflictor)->cu_type, QS ("grenade"));
 				if (QI (t0))
 				{
 					t91 = qc::cu_BoundsTouching (E (cu_inflictor)->origin,
@@ -651,7 +631,7 @@ void cu_T_RadiusDamage (Ent cu_inflictor, Ent cu_attacker, float cu_damage, Ent 
 				cu_dist = qbi::vlen (E (cu_inflictor)->origin - E (cu_head)->origin);
 				cu_points = cu_damage - (0.5f * cu_dist);
 				// barrels never did half-self-splash in vanilla
-				if ((cu_head == cu_attacker.ofs ()) && QCPP_SNE (E (cu_inflictor)->cu_type, qstr::explobox))
+				if ((cu_head == cu_attacker.ofs ()) && QCPP_SNE (E (cu_inflictor)->cu_type, QS ("explobox")))
 				{
 					cu_points = cu_points * 0.5f;
 				}
@@ -679,7 +659,7 @@ float cu_T_Heal (Ent cu_e, float cu_healamt, float cu_overheal)
 		return 0.0f;
 	}
 	cu_healamt = qbi::ceil (cu_healamt);
-	if (QCPP_SEQ (E (cu_e)->classname, qstr::player))
+	if (QCPP_SEQ (E (cu_e)->classname, QS ("player")))
 	{
 		float cu_hmax = E (cu_e)->max_health;
 		float cu_hceil = 250.0f;
@@ -706,10 +686,10 @@ float cu_T_Heal (Ent cu_e, float cu_healamt, float cu_overheal)
 			cu_e.set (&qfields::cu_healthtime, G->time + 1.0f);
 		}
 		cu_e.set (&qfields::health, E (cu_e)->health + cu_healamt);
-		qc::sprint (cu_e, qstr::you_are_healed_by);
+		qc::sprint (cu_e, QS ("You are healed by "));
 		qc::sprint (cu_e, game::Str (QI (bi::ftos (cu_healamt).bits ())));
-		qc::sprint (cu_e, qstr::nl);
-		qc::stuffcmd (cu_e, qstr::bf_nl);
+		qc::sprint (cu_e, QS ("\n"));
+		qc::stuffcmd (cu_e, QS ("bf\n"));
 		return 1.0f;
 	}
 	if (E (cu_e)->max_health >= 0.0f)

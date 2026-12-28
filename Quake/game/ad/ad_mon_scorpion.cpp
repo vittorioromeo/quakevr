@@ -133,37 +133,6 @@ constexpr int ad_minion_scorpion = 17016;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_ScorpionCheckAttack = 10307;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_scorpion {57083}; // "monster_scorpion"
-constexpr game::StrImm progs_gib_scorpclaw_mdl {69403}; // "progs/gib_scorpclaw.mdl"
-constexpr game::StrImm progs_gib_scorpleg_mdl {69401}; // "progs/gib_scorpleg.mdl"
-constexpr game::StrImm progs_gib_scorptail_mdl {69402}; // "progs/gib_scorptail.mdl"
-constexpr game::StrImm progs_h_scorpion_mdl {69400}; // "progs/h_scorpion.mdl"
-constexpr game::StrImm progs_mon_scorpion_mdl {69399}; // "progs/mon_scorpion.mdl"
-constexpr game::StrImm scorpion_clawattack1_wav {69387}; // "scorpion/clawattack1.wav"
-constexpr game::StrImm scorpion_clawattack2_wav {69388}; // "scorpion/clawattack2.wav"
-constexpr game::StrImm scorpion_death1_wav {69412}; // "scorpion/death1.wav"
-constexpr game::StrImm scorpion_hiss_wav {69409}; // "scorpion/hiss.wav"
-constexpr game::StrImm scorpion_idle1_wav {69404}; // "scorpion/idle1.wav"
-constexpr game::StrImm scorpion_idle2_wav {69405}; // "scorpion/idle2.wav"
-constexpr game::StrImm scorpion_jumpattack1_wav {69397}; // "scorpion/jumpattack1.wav"
-constexpr game::StrImm scorpion_jumpattack2_wav {69398}; // "scorpion/jumpattack2.wav"
-constexpr game::StrImm scorpion_jumphit_wav {69396}; // "scorpion/jumphit.wav"
-constexpr game::StrImm scorpion_pain1_wav {69410}; // "scorpion/pain1.wav"
-constexpr game::StrImm scorpion_pain2_wav {69411}; // "scorpion/pain2.wav"
-constexpr game::StrImm scorpion_sight1_wav {69406}; // "scorpion/sight1.wav"
-constexpr game::StrImm scorpion_tailattack1_wav {69391}; // "scorpion/tailattack1.wav"
-constexpr game::StrImm scorpion_tailattack2_wav {69392}; // "scorpion/tailattack2.wav"
-constexpr game::StrImm scorpion_tailfire1_wav {69389}; // "scorpion/tailfire1.wav"
-constexpr game::StrImm scorpion_tailfire2_wav {69390}; // "scorpion/tailfire2.wav"
-constexpr game::StrImm scorpion_warning1_wav {69407}; // "scorpion/warning1.wav"
-constexpr game::StrImm scorpion_warning2_wav {69408}; // "scorpion/warning2.wav"
-constexpr game::StrImm spider_pain1_wav {69417}; // "spider/pain1.wav"
-constexpr game::StrImm spider_pain2_wav {69418}; // "spider/pain2.wav"
-constexpr game::StrImm was_stung_by_a_scorpion_nl {69413}; // " was stung by a Scorpion\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -203,11 +172,11 @@ void ad_pinch_melee (float ad_side)
 	}
 	if (E (G->self)->ad_meleeattack < 1.0f)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::scorpion_clawattack1_wav, 1.0f, 1.0f);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("scorpion/clawattack1.wav"), 1.0f, 1.0f);
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::scorpion_clawattack2_wav, 1.0f, 1.0f);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("scorpion/clawattack2.wav"), 1.0f, 1.0f);
 	}
 	game::self ().set (&qfields::ad_meleeattack, 1.0f - E (G->self)->ad_meleeattack);
 	int t0 = QI (qbi::random ());
@@ -228,11 +197,11 @@ void ad_pinch_tailsound (Ent self)
 	// if (self.ad_meleeattack < 1) sound(self, ad_CHAN_WEAPON, "scorpion/tailfire1.wav", ad_TRUE, ad_TRUE);
 	if (self->ad_meleeattack < 1.0f)
 	{
-		qc::sound (self, 1.0f, qstr::scorpion_tailfire1_wav, 1.0f, 1.0f);
+		qc::sound (self, 1.0f, QS ("scorpion/tailfire1.wav"), 1.0f, 1.0f);
 	}
 	else
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::scorpion_tailfire2_wav, 1.0f, 1.0f);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("scorpion/tailfire2.wav"), 1.0f, 1.0f);
 	}
 	self.set (&qfields::ad_meleeattack, 1.0f - self->ad_meleeattack);
 }
@@ -277,11 +246,11 @@ static void ad_pinch_tail1_act (Ent self)
 	// if (self.lefty < 1) sound (self, ad_CHAN_VOICE, "scorpion/tailattack1.wav", 1, ad_ATTN_NORM);
 	if (self->lefty < 1.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::scorpion_tailattack1_wav, 1.0f, 1.0f);
+		qc::sound (self, qk::CHAN_VOICE, QS ("scorpion/tailattack1.wav"), 1.0f, 1.0f);
 	}
 	else
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::scorpion_tailattack2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("scorpion/tailattack2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	self.set (&qfields::lefty, 1.0f - self->lefty);
 }
@@ -319,7 +288,7 @@ void ad_pinch_jumptouch ()
 	game::self ().set (&qfields::ad_jumptouch, G->other);
 	if ((E (G->self)->ad_classgroup != E (G->other)->ad_classgroup) && E (G->other)->takedamage)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::scorpion_jumphit_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("scorpion/jumphit.wav"), 1.0f, qk::ATTN_NORM);
 		qc::ad_BleedDeBuff (G->other);
 		qc::ad_spawn_touchblood (G->self, Ent (QI (E (G->self)->enemy.bits ())), 100.0f);
 	}
@@ -346,11 +315,11 @@ static void ad_pinch_leap1_act (Ent self)
 	// if (self.lefty < 1) sound (self, ad_CHAN_VOICE, "scorpion/jumpattack1.wav", 1, ad_ATTN_NORM);
 	if (self->lefty < 1.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::scorpion_jumpattack1_wav, 1.0f, 1.0f);
+		qc::sound (self, qk::CHAN_VOICE, QS ("scorpion/jumpattack1.wav"), 1.0f, 1.0f);
 	}
 	else
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::scorpion_jumpattack2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("scorpion/jumpattack2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	self.set (&qfields::lefty, 1.0f - self->lefty);
 }
@@ -495,15 +464,15 @@ void ad_monster_scorpion ()
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_scorpion_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_scorpion.mdl"));
 	// Front Jaws
-	self.set (&qfields::ad_headmdl, qstr::progs_h_scorpion_mdl);
+	self.set (&qfields::ad_headmdl, QS ("progs/h_scorpion.mdl"));
 	// Single Leg
-	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_scorpleg_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/gib_scorpleg.mdl"));
 	// Tail + Sting
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_scorptail_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_scorptail.mdl"));
 	// Claw
-	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_scorpclaw_mdl);
+	self.set (&qfields::ad_gib3mdl, QS ("progs/gib_scorpclaw.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	bi::precache_model (self->ad_gib1mdl);
@@ -522,12 +491,12 @@ void ad_monster_scorpion ()
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SCORPION_STINGER) != 0.0f)
 	{
-		self.set (&qfields::ad_idle_sound, qstr::scorpion_idle1_wav);
-		self.set (&qfields::ad_idle_sound2, qstr::scorpion_idle2_wav);
-		self.set (&qfields::ad_sight_sound, qstr::scorpion_sight1_wav);
-		bi::precache_sound (qstr::scorpion_jumpattack1_wav);
-		bi::precache_sound (qstr::scorpion_jumpattack2_wav);
-		bi::precache_sound (qstr::scorpion_jumphit_wav);
+		self.set (&qfields::ad_idle_sound, QS ("scorpion/idle1.wav"));
+		self.set (&qfields::ad_idle_sound2, QS ("scorpion/idle2.wav"));
+		self.set (&qfields::ad_sight_sound, QS ("scorpion/sight1.wav"));
+		bi::precache_sound (QS ("scorpion/jumpattack1.wav"));
+		bi::precache_sound (QS ("scorpion/jumpattack2.wav"));
+		bi::precache_sound (QS ("scorpion/jumphit.wav"));
 		if (self->health < 1.0f)
 		{
 			self.set (&qfields::health, 120.0f);
@@ -542,13 +511,13 @@ void ad_monster_scorpion ()
 	else
 	{
 		bi::precache_model (Str (G->ad_MODEL_PROJ_SCORP));
-		self.set (&qfields::ad_idle_sound, qstr::scorpion_warning1_wav);
-		self.set (&qfields::ad_idle_sound2, qstr::scorpion_warning2_wav);
-		self.set (&qfields::ad_sight_sound, qstr::scorpion_hiss_wav);
-		bi::precache_sound (qstr::scorpion_tailfire1_wav);
-		bi::precache_sound (qstr::scorpion_tailfire2_wav);
-		bi::precache_sound (qstr::scorpion_tailattack1_wav);
-		bi::precache_sound (qstr::scorpion_tailattack2_wav);
+		self.set (&qfields::ad_idle_sound, QS ("scorpion/warning1.wav"));
+		self.set (&qfields::ad_idle_sound2, QS ("scorpion/warning2.wav"));
+		self.set (&qfields::ad_sight_sound, QS ("scorpion/hiss.wav"));
+		bi::precache_sound (QS ("scorpion/tailfire1.wav"));
+		bi::precache_sound (QS ("scorpion/tailfire2.wav"));
+		bi::precache_sound (QS ("scorpion/tailattack1.wav"));
+		bi::precache_sound (QS ("scorpion/tailattack2.wav"));
 		if (self->health < 1.0f)
 		{
 			self.set (&qfields::health, 80.0f);
@@ -562,14 +531,14 @@ void ad_monster_scorpion ()
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
 	bi::precache_sound (self->ad_sight_sound);
-	self.set (&qfields::ad_pain_sound, qstr::scorpion_pain1_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::scorpion_pain2_wav);
+	self.set (&qfields::ad_pain_sound, QS ("scorpion/pain1.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("scorpion/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
-	self.set (&qfields::ad_death_sound, qstr::scorpion_death1_wav);
+	self.set (&qfields::ad_death_sound, QS ("scorpion/death1.wav"));
 	bi::precache_sound (self->ad_death_sound);
-	bi::precache_sound (qstr::scorpion_clawattack1_wav);
-	bi::precache_sound (qstr::scorpion_clawattack2_wav);
+	bi::precache_sound (QS ("scorpion/clawattack1.wav"));
+	bi::precache_sound (QS ("scorpion/clawattack2.wav"));
 	if (self->ad_classtype != qk::ad_CT_CACHESCORPION)
 	{
 		qc::ad_setup_scorpion ();
@@ -614,7 +583,7 @@ void ad_setup_scorpion ()
 	self.set (&qfields::ad_attack_offset, glm::vec3 (32.0f, 8.0f, 14.0f));
 	// Scorpions have bleeding debuff
 	self.set (&qfields::ad_poisonous, 0.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_stung_by_a_scorpion_nl);
+	self.set (&qfields::ad_deathstring, QS (" was stung by a Scorpion\n"));
 	if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 	{
 		self.set (&qfields::ad_jumpdist, glm::vec3 (575.0f, 0.0f, 50.0f));
@@ -684,7 +653,7 @@ void ad_minion_scorpion (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	qc::ad_update_minioncount (self->owner, 1.0f);
 	int ad_minion = bi::spawn ().ofs ();
 	// For function searching
-	Ent (ad_minion).set (&qfields::classname, qstr::monster_scorpion);
+	Ent (ad_minion).set (&qfields::classname, QS ("monster_scorpion"));
 	// Move to new location
 	bi::setorigin (Ent (ad_minion), ad_minion_org);
 	// Spawner Parent Link
@@ -705,23 +674,23 @@ void ad_minion_scorpion (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// Get rid of body
 	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, 1.0f);
 	Ent (ad_minion).set (&qfields::spawnflags, 0.0f);
-	Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_scorpion_mdl);
+	Ent (ad_minion).set (&qfields::mdl, QS ("progs/mon_scorpion.mdl"));
 	// Front Jaws
-	Ent (ad_minion).set (&qfields::ad_headmdl, qstr::progs_h_scorpion_mdl);
+	Ent (ad_minion).set (&qfields::ad_headmdl, QS ("progs/h_scorpion.mdl"));
 	// Single Leg
-	Ent (ad_minion).set (&qfields::ad_gib1mdl, qstr::progs_gib_scorpleg_mdl);
+	Ent (ad_minion).set (&qfields::ad_gib1mdl, QS ("progs/gib_scorpleg.mdl"));
 	// Tail + Sting
-	Ent (ad_minion).set (&qfields::ad_gib2mdl, qstr::progs_gib_scorptail_mdl);
+	Ent (ad_minion).set (&qfields::ad_gib2mdl, QS ("progs/gib_scorptail.mdl"));
 	// Claw
-	Ent (ad_minion).set (&qfields::ad_gib3mdl, qstr::progs_gib_scorpclaw_mdl);
+	Ent (ad_minion).set (&qfields::ad_gib3mdl, QS ("progs/gib_scorpclaw.mdl"));
 	Ent (ad_minion).set (&qfields::ad_exactskin, qbi::rint ((qbi::random () * 3.0f) + -0.5f));
 	Ent (ad_minion).set (&qfields::ad_gibhealth, -20.0f);
 	Ent (ad_minion).set (&qfields::health, 80.0f);
-	Ent (ad_minion).set (&qfields::ad_idle_sound, qstr::scorpion_warning1_wav);
-	Ent (ad_minion).set (&qfields::ad_idle_sound2, qstr::scorpion_warning2_wav);
-	Ent (ad_minion).set (&qfields::ad_sight_sound, qstr::scorpion_hiss_wav);
-	Ent (ad_minion).set (&qfields::ad_pain_sound, qstr::spider_pain1_wav);
-	Ent (ad_minion).set (&qfields::ad_pain_sound2, qstr::spider_pain2_wav);
+	Ent (ad_minion).set (&qfields::ad_idle_sound, QS ("scorpion/warning1.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound2, QS ("scorpion/warning2.wav"));
+	Ent (ad_minion).set (&qfields::ad_sight_sound, QS ("scorpion/hiss.wav"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound, QS ("spider/pain1.wav"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound2, QS ("spider/pain2.wav"));
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_scorpion));
 }

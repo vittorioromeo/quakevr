@@ -32,15 +32,6 @@ constexpr int trigger_earthquake = 7250;
 constexpr int kill_earthquake = 7251;
 constexpr int trigger_earthquake_kill = 7252;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm earthquake {62265}; // "earthquake"
-constexpr game::StrImm equake_rumble_wav {62363}; // "equake/rumble.wav"
-constexpr game::StrImm misc_quake_wav {55496}; // "misc/quake.wav"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm sound_equake_rumble_wav {62364}; // "sound/equake/rumble.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -61,7 +52,7 @@ void earthquake_rumble (Ent self)
 	}
 	qc::sound (self,
 	           qk::CHAN_VOICE,
-	           qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav),
+	           qc::VR_SoundOr (QS ("equake/rumble.wav"), QS ("misc/quake.wav"), QS ("sound/equake/rumble.wav")),
 	           1.0f,
 	           qk::ATTN_NONE);
 	self.set (&qfields::think, game::Fn (fnum::earthquake_rumble));
@@ -127,8 +118,8 @@ void earthquake (Ent self)
 	{
 		self.set (&qfields::weapon, 40.0f);
 	}
-	bi::precache_sound (
-	    Str (QI (qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).bits ())));
+	bi::precache_sound (Str (
+	    QI (qc::VR_SoundOr (QS ("equake/rumble.wav"), QS ("misc/quake.wav"), QS ("sound/equake/rumble.wav")).bits ())));
 	G->earthquake_active = 0.0f;
 	G->earthquake_intensity = self->weapon * 0.5f;
 	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -146,12 +137,12 @@ void earthquake_touch (Ent self)
 		{
 			qc::sound (self,
 			           qk::CHAN_VOICE,
-			           qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav),
+			           qc::VR_SoundOr (QS ("equake/rumble.wav"), QS ("misc/quake.wav"), QS ("sound/equake/rumble.wav")),
 			           1.0f,
 			           qk::ATTN_NORM);
 			self.set (&qfields::attack_finished, G->time + 1.0f);
 		}
-		if (QCPP_SEQ (E (G->other)->classname, qstr::player))
+		if (QCPP_SEQ (E (G->other)->classname, QS ("player")))
 		{
 			if ((float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 			{
@@ -193,8 +184,8 @@ can vary between -20 and +20, a range of 40.
 void trigger_earthquake (Ent self)
 {
 	QCPP_FN (trigger_earthquake);
-	bi::precache_sound (
-	    Str (QI (qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).bits ())));
+	bi::precache_sound (Str (
+	    QI (qc::VR_SoundOr (QS ("equake/rumble.wav"), QS ("misc/quake.wav"), QS ("sound/equake/rumble.wav")).bits ())));
 	if (!QI (self->weapon))
 	{
 		self.set (&qfields::weapon, 40.0f);
@@ -214,11 +205,11 @@ void trigger_earthquake (Ent self)
 void kill_earthquake ()
 {
 	QCPP_FN (kill_earthquake);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
-	int eq = bi::find (G->world, fld::classname, qstr::earthquake).ofs ();
+	int eq = bi::find (G->world, fld::classname, QS ("earthquake")).ofs ();
 	if (eq != G->world.ofs ())
 	{
 		G->earthquake_active = 0.0f;

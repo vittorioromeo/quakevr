@@ -57,66 +57,6 @@ constexpr int ad_SUB_Null = 9730;
 constexpr int ad_entity_state_use = 9790;
 constexpr int ad_trigger_counter_use = 10935;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a {55407}; // "a"
-constexpr game::StrImm angletarget_start_open_not_supported_nl {68408}; // "........... angletarget + start open not supported!\n"
-constexpr game::StrImm custom_key_value_not_supported_nl {68404}; // "........... Custom key value not supported\n"
-constexpr game::StrImm doors_basetry_wav {55510}; // "doors/basetry.wav"
-constexpr game::StrImm doors_baseuse_wav {55511}; // "doors/baseuse.wav"
-constexpr game::StrImm doors_ddoor1_wav {56706}; // "doors/ddoor1.wav"
-constexpr game::StrImm doors_ddoor2_wav {56707}; // "doors/ddoor2.wav"
-constexpr game::StrImm doors_doormv1_wav {55538}; // "doors/doormv1.wav"
-constexpr game::StrImm doors_drclos4_wav {55537}; // "doors/drclos4.wav"
-constexpr game::StrImm doors_hydro1_wav {56702}; // "doors/hydro1.wav"
-constexpr game::StrImm doors_hydro2_wav {56703}; // "doors/hydro2.wav"
-constexpr game::StrImm doors_medtry_wav {55514}; // "doors/medtry.wav"
-constexpr game::StrImm doors_meduse_wav {55515}; // "doors/meduse.wav"
-constexpr game::StrImm doors_rattle1_wav {68396}; // "doors/rattle1.wav"
-constexpr game::StrImm doors_rattle2_wav {68397}; // "doors/rattle2.wav"
-constexpr game::StrImm doors_rattle6_wav {68398}; // "doors/rattle6.wav"
-constexpr game::StrImm doors_rattle_tech1_wav {68399}; // "doors/rattle_tech1.wav"
-constexpr game::StrImm doors_rattle_tech2_wav {68400}; // "doors/rattle_tech2.wav"
-constexpr game::StrImm doors_rattle_tech3_wav {68401}; // "doors/rattle_tech3.wav"
-constexpr game::StrImm doors_rattle_tech4_wav {68402}; // "doors/rattle_tech4.wav"
-constexpr game::StrImm doors_runetry_wav {55512}; // "doors/runetry.wav"
-constexpr game::StrImm doors_runeuse_wav {55513}; // "doors/runeuse.wav"
-constexpr game::StrImm doors_stndr1_wav {56704}; // "doors/stndr1.wav"
-constexpr game::StrImm doors_stndr2_wav {56705}; // "doors/stndr2.wav"
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {68411}; // "................ "
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm gold_key_nl {68395}; // "Gold key\n"
-constexpr game::StrImm misc_secret3_wav {66953}; // "misc/secret3.wav"
-constexpr game::StrImm misc_trigger1_wav {56846}; // "misc/trigger1.wav"
-constexpr game::StrImm missing_target_nl {68415}; // "................ Missing target!\n"
-constexpr game::StrImm missing_toggle_spawnflag_nl {68412}; // " missing toggle spawnflag!\n"
-constexpr game::StrImm nl {68389}; // "-----------------------------------------------\n"
-constexpr game::StrImm nl_2 {53510}; // "\n"
-constexpr game::StrImm nl_door_light_style {68410}; // "\n[DOOR] Light style ("
-constexpr game::StrImm nl_nl {68390}; // "-----------------------------------------------\n\n"
-constexpr game::StrImm nl_nl_2 {66973}; // ")\n\n"
-constexpr game::StrImm plats_medplat1_wav {56763}; // "plats/medplat1.wav"
-constexpr game::StrImm plats_medplat2_wav {56764}; // "plats/medplat2.wav"
-constexpr game::StrImm plats_plat1_wav {56761}; // "plats/plat1.wav"
-constexpr game::StrImm plats_plat2_wav {56762}; // "plats/plat2.wav"
-constexpr game::StrImm really_bad_situation_must_fix_nl {68388}; // "........... really bad situation, must fix!\n"
-constexpr game::StrImm rp_space_lp {68414}; // ") ("
-constexpr game::StrImm self_owner_self_nl {68391}; // "........... self.owner != self\n"
-constexpr game::StrImm silver_key_nl {68394}; // "Silver key\n"
-constexpr game::StrImm target {68413}; // "................ Target ("
-constexpr game::StrImm targetname_required_for_midstart_nl {68409}; // "........... targetname required for midstart!\n"
-constexpr game::StrImm wrong_nl {67078}; // ") Wrong!\n"
-constexpr game::StrImm you_keep_the_key_after_use {68392}; // "You keep the key after use!\n"
-constexpr game::StrImm you_need_the_custom_key {68403}; // "You need the custom key"
-constexpr game::StrImm you_need_the_gold_key {56696}; // "You need the gold key"
-constexpr game::StrImm you_need_the_gold_keycard {56694}; // "You need the gold keycard"
-constexpr game::StrImm you_need_the_gold_runekey {56695}; // "You need the gold runekey"
-constexpr game::StrImm you_need_the_silver_key {56693}; // "You need the silver key"
-constexpr game::StrImm you_need_the_silver_keycard {56691}; // "You need the silver keycard"
-constexpr game::StrImm you_need_the_silver_runekey {56692}; // "You need the silver runekey"
-constexpr game::StrImm you_used_the {68393}; // "You used the "
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -233,7 +173,7 @@ void ad_func_door_final_setup ()
 {
 	QCPP_FN (ad_func_door_final_setup);
 	const Ent self = game::self ();
-	if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_angletarget, QS (""))))
 	{
 		qc::ad_func_door_angletarget (self);
 		if (self->ad_midstart > 0.0f)
@@ -273,12 +213,12 @@ void ad_func_door_link ()
 			t7 = QCPP_ADDRESS (ad_master, fld::health, 520481);
 			QCPP_STOREP (t7, QI (E (G->self)->health));
 		}
-		if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+		if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 		{
 			t7 = QCPP_ADDRESS (ad_master, fld::targetname, 520487);
 			QCPP_STOREP (t7, E (G->self)->targetname);
 		}
-		if (QI (QCPP_SNE (E (G->self)->message, qstr::empty)))
+		if (QI (QCPP_SNE (E (G->self)->message, QS (""))))
 		{
 			t7 = QCPP_ADDRESS (ad_master, fld::message, 520493);
 			QCPP_STOREP (t7, E (G->self)->message);
@@ -297,7 +237,7 @@ void ad_func_door_link ()
 			}
 			if (!(QF (t0) && QF (t7)))
 				continue;
-			if (QCPP_SEQ (E (G->self)->targetname, qstr::empty))
+			if (QCPP_SEQ (E (G->self)->targetname, QS ("")))
 			{
 				t7 = QCPP_ADDRESS (G->self, fld::spawnflags, 520517);
 				QCPP_STOREP (t7, QI ((float)((int)E (G->self)->spawnflags | (int)qk::ad_DOOR_SPAWN_TRIGGER)));
@@ -317,9 +257,10 @@ void ad_func_door_link ()
 		{
 			if (QI ((float)((int)E (ad_linkdoor)->spawnflags & (int)qk::DOOR_DONT_LINK)))
 				continue;
-			game::dprint (qstr::really_bad_situation_must_fix_nl, qstr::nl);
+			game::dprint (QS ("\333\303\322\317\323\323\314\311\316\313\335 really bad situation, must fix!\n"),
+			              QS ("-----------------------------------------------\n"));
 			bi::eprint (E (ad_linkdoor)->enemy);
-			bi::dprint (qstr::nl_nl);
+			bi::dprint (QS ("-----------------------------------------------\n\n"));
 			continue;
 		}
 		game::self ().set (&qfields::enemy, Ent (ad_linkdoor));
@@ -424,7 +365,7 @@ void ad_func_door_go_up ()
 		self.set (&qfields::nextthink, self->ltime + self->wait);
 		return;
 	}
-	if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_angletarget, QS (""))))
 	{
 		qc::ad_func_door_angletarget (self);
 	}
@@ -449,7 +390,7 @@ void ad_func_door_fire ()
 	}
 	if (E (G->self)->owner != G->self)
 	{
-		bi::dprint (qstr::self_owner_self_nl);
+		bi::dprint (QS ("\333\344\357\357\362\337\346\351\362\345\335 self.owner != self\n"));
 	}
 	ad_starte = G->self.ofs ();
 	ad_oself = G->self.ofs ();
@@ -595,7 +536,7 @@ void ad_func_door_touch ()
 	Ent (E (G->self)->owner).set (&qfields::ad_attack_finished, G->time + 2.0f);
 	if (E (G->self)->items == 0.0f)
 	{
-		if (!QI (QCPP_SNE (E (E (G->self)->owner)->message, qstr::empty)))
+		if (!QI (QCPP_SNE (E (E (G->self)->owner)->message, QS (""))))
 		{
 			return;
 		}
@@ -618,17 +559,17 @@ void ad_func_door_touch ()
 		}
 		if (E (G->self)->ad_persistentkey == 1.0f)
 		{
-			qc::sprint (G->other, qstr::you_keep_the_key_after_use);
+			qc::sprint (G->other, QS ("You keep the key after use!\n"));
 		}
 		else
 		{
 			G->other.set (&qfields::ad_moditems, E (G->other)->ad_moditems - E (G->self)->ad_moditems);
-			qc::sprint (G->other, qstr::you_used_the);
+			qc::sprint (G->other, QS ("You used the "));
 			float t0 = (float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_CKEY1);
 			float t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
-				t1 = QCPP_SNE (E (G->other)->ad_ckeyname1, qstr::empty);
+				t1 = QCPP_SNE (E (G->other)->ad_ckeyname1, QS (""));
 			}
 			if (t0 && t1)
 			{
@@ -640,7 +581,7 @@ void ad_func_door_touch ()
 				t1 = t0 != 0.0f;
 				if (QI (t1))
 				{
-					t1 = QCPP_SNE (E (G->other)->ad_ckeyname2, qstr::empty);
+					t1 = QCPP_SNE (E (G->other)->ad_ckeyname2, QS (""));
 				}
 				if (t0 && t1)
 				{
@@ -652,7 +593,7 @@ void ad_func_door_touch ()
 					t1 = t0 != 0.0f;
 					if (QI (t1))
 					{
-						t1 = QCPP_SNE (E (G->other)->ad_ckeyname3, qstr::empty);
+						t1 = QCPP_SNE (E (G->other)->ad_ckeyname3, QS (""));
 					}
 					if (t0 && t1)
 					{
@@ -664,7 +605,7 @@ void ad_func_door_touch ()
 						t1 = t0 != 0.0f;
 						if (QI (t1))
 						{
-							t1 = QCPP_SNE (E (G->other)->ad_ckeyname4, qstr::empty);
+							t1 = QCPP_SNE (E (G->other)->ad_ckeyname4, QS (""));
 						}
 						if (t0 && t1)
 						{
@@ -673,7 +614,7 @@ void ad_func_door_touch ()
 					}
 				}
 			}
-			qc::sprint (G->other, qstr::nl_2);
+			qc::sprint (G->other, QS ("\n"));
 		}
 	}
 	else
@@ -682,38 +623,38 @@ void ad_func_door_touch ()
 		{
 			if (E (E (G->self)->owner)->items == qk::IT_KEY1)
 			{
-				if (QI (QCPP_SNE (E (G->self)->ad_message2, qstr::empty)))
+				if (QI (QCPP_SNE (E (G->self)->ad_message2, QS (""))))
 				{
 					qc::ad_centerprint (G->other, game::Str (QI (E (G->self)->ad_message2.bits ())));
 				}
 				else if (E (G->self)->worldtype == 1.0f)
 				{
-					qc::ad_centerprint (G->other, qstr::you_need_the_silver_runekey);
+					qc::ad_centerprint (G->other, QS ("You need the silver runekey"));
 				}
 				else if (E (G->self)->worldtype == 2.0f)
 				{
-					qc::ad_centerprint (G->other, qstr::you_need_the_silver_keycard);
+					qc::ad_centerprint (G->other, QS ("You need the silver keycard"));
 				}
 				else
 				{
-					qc::ad_centerprint (G->other, qstr::you_need_the_silver_key);
+					qc::ad_centerprint (G->other, QS ("You need the silver key"));
 				}
 			}
-			else if (QI (QCPP_SNE (E (G->self)->ad_message2, qstr::empty)))
+			else if (QI (QCPP_SNE (E (G->self)->ad_message2, QS (""))))
 			{
 				qc::ad_centerprint (G->other, game::Str (QI (E (G->self)->ad_message2.bits ())));
 			}
 			else if (E (G->self)->worldtype == 1.0f)
 			{
-				qc::ad_centerprint (G->other, qstr::you_need_the_gold_runekey);
+				qc::ad_centerprint (G->other, QS ("You need the gold runekey"));
 			}
 			else if (E (G->self)->worldtype == 2.0f)
 			{
-				qc::ad_centerprint (G->other, qstr::you_need_the_gold_keycard);
+				qc::ad_centerprint (G->other, QS ("You need the gold keycard"));
 			}
 			else
 			{
-				qc::ad_centerprint (G->other, qstr::you_need_the_gold_key);
+				qc::ad_centerprint (G->other, QS ("You need the gold key"));
 			}
 			if (E (G->self)->ad_locksounds > 0.0f)
 			{
@@ -725,18 +666,18 @@ void ad_func_door_touch ()
 		}
 		if (E (G->self)->ad_persistentkey == 1.0f)
 		{
-			qc::sprint (G->other, qstr::you_keep_the_key_after_use);
+			qc::sprint (G->other, QS ("You keep the key after use!\n"));
 		}
 		else
 		{
-			qc::sprint (G->other, qstr::you_used_the);
+			qc::sprint (G->other, QS ("You used the "));
 			if ((float)((int)E (G->other)->items & (int)qk::IT_KEY1) != 0.0f)
 			{
-				qc::sprint (G->other, qstr::silver_key_nl);
+				qc::sprint (G->other, QS ("Silver key\n"));
 			}
 			else
 			{
-				qc::sprint (G->other, qstr::gold_key_nl);
+				qc::sprint (G->other, QS ("Gold key\n"));
 			}
 			G->other.set (&qfields::items, E (G->other)->items - E (G->self)->items);
 		}
@@ -789,7 +730,7 @@ void ad_func_door_off (Ent self)
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
@@ -871,110 +812,110 @@ void ad_func_door ()
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->noise1, qstr::empty))
+	if (QCPP_SEQ (self->noise1, QS ("")))
 	{
 		self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 	}
-	if (QCPP_SEQ (self->noise2, qstr::empty))
+	if (QCPP_SEQ (self->noise2, QS ("")))
 	{
 		self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 	}
 	switch (qcpp_case (self->sounds))
 	{
 		case 1:
-			self.set (&qfields::noise1, qstr::doors_drclos4_wav);
-			self.set (&qfields::noise2, qstr::doors_doormv1_wav);
+			self.set (&qfields::noise1, QS ("doors/drclos4.wav"));
+			self.set (&qfields::noise2, QS ("doors/doormv1.wav"));
 			break;
 		case 2:
-			self.set (&qfields::noise1, qstr::doors_hydro2_wav);
-			self.set (&qfields::noise2, qstr::doors_hydro1_wav);
+			self.set (&qfields::noise1, QS ("doors/hydro2.wav"));
+			self.set (&qfields::noise2, QS ("doors/hydro1.wav"));
 			break;
 		case 3:
-			self.set (&qfields::noise1, qstr::doors_stndr2_wav);
-			self.set (&qfields::noise2, qstr::doors_stndr1_wav);
+			self.set (&qfields::noise1, QS ("doors/stndr2.wav"));
+			self.set (&qfields::noise2, QS ("doors/stndr1.wav"));
 			break;
 		case 4:
-			self.set (&qfields::noise1, qstr::doors_ddoor2_wav);
-			self.set (&qfields::noise2, qstr::doors_ddoor1_wav);
+			self.set (&qfields::noise1, QS ("doors/ddoor2.wav"));
+			self.set (&qfields::noise2, QS ("doors/ddoor1.wav"));
 			break;
 		case 11:
-			self.set (&qfields::noise1, qstr::plats_plat2_wav);
-			self.set (&qfields::noise2, qstr::plats_plat1_wav);
+			self.set (&qfields::noise1, QS ("plats/plat2.wav"));
+			self.set (&qfields::noise2, QS ("plats/plat1.wav"));
 			break;
 		case 12:
-			self.set (&qfields::noise1, qstr::plats_medplat2_wav);
-			self.set (&qfields::noise2, qstr::plats_medplat1_wav);
+			self.set (&qfields::noise1, QS ("plats/medplat2.wav"));
+			self.set (&qfields::noise2, QS ("plats/medplat1.wav"));
 			break;
 	}
 	if (!QI (self->worldtype))
 	{
 		self.set (&qfields::worldtype, E (G->world)->worldtype);
 	}
-	if (QCPP_SEQ (self->noise3, qstr::empty))
+	if (QCPP_SEQ (self->noise3, QS ("")))
 	{
 		if (self->worldtype == 1.0f)
 		{
-			self.set (&qfields::noise3, qstr::doors_runetry_wav);
+			self.set (&qfields::noise3, QS ("doors/runetry.wav"));
 		}
 		else if (self->worldtype == 2.0f)
 		{
-			self.set (&qfields::noise3, qstr::doors_basetry_wav);
+			self.set (&qfields::noise3, QS ("doors/basetry.wav"));
 		}
 		else
 		{
-			self.set (&qfields::noise3, qstr::doors_medtry_wav);
+			self.set (&qfields::noise3, QS ("doors/medtry.wav"));
 		}
 	}
-	if (QCPP_SEQ (self->noise4, qstr::empty))
+	if (QCPP_SEQ (self->noise4, QS ("")))
 	{
 		if (self->worldtype == 1.0f)
 		{
-			self.set (&qfields::noise4, qstr::doors_runeuse_wav);
+			self.set (&qfields::noise4, QS ("doors/runeuse.wav"));
 		}
 		else if (self->worldtype == 2.0f)
 		{
-			self.set (&qfields::noise4, qstr::doors_baseuse_wav);
+			self.set (&qfields::noise4, QS ("doors/baseuse.wav"));
 		}
 		else
 		{
-			self.set (&qfields::noise4, qstr::doors_meduse_wav);
+			self.set (&qfields::noise4, QS ("doors/meduse.wav"));
 		}
 	}
-	if (QCPP_SEQ (self->noise, qstr::empty))
+	if (QCPP_SEQ (self->noise, QS ("")))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_TALK));
 	}
 	switch (qcpp_case (self->ad_locksounds))
 	{
 		case 1:
-			self.set (&qfields::noise, qstr::doors_rattle1_wav);
+			self.set (&qfields::noise, QS ("doors/rattle1.wav"));
 			break;
 		case 2:
-			self.set (&qfields::noise, qstr::doors_rattle2_wav);
+			self.set (&qfields::noise, QS ("doors/rattle2.wav"));
 			break;
 		case 3:
-			self.set (&qfields::noise, qstr::doors_rattle6_wav);
+			self.set (&qfields::noise, QS ("doors/rattle6.wav"));
 			break;
 		case 13:
-			self.set (&qfields::noise, qstr::misc_trigger1_wav);
+			self.set (&qfields::noise, QS ("misc/trigger1.wav"));
 			break;
 		case 14:
 			self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 			break;
 		case 16:
-			self.set (&qfields::noise, qstr::misc_secret3_wav);
+			self.set (&qfields::noise, QS ("misc/secret3.wav"));
 			break;
 		case 21:
-			self.set (&qfields::noise, qstr::doors_rattle_tech1_wav);
+			self.set (&qfields::noise, QS ("doors/rattle_tech1.wav"));
 			break;
 		case 22:
-			self.set (&qfields::noise, qstr::doors_rattle_tech2_wav);
+			self.set (&qfields::noise, QS ("doors/rattle_tech2.wav"));
 			break;
 		case 23:
-			self.set (&qfields::noise, qstr::doors_rattle_tech3_wav);
+			self.set (&qfields::noise, QS ("doors/rattle_tech3.wav"));
 			break;
 		case 24:
-			self.set (&qfields::noise, qstr::doors_rattle_tech4_wav);
+			self.set (&qfields::noise, QS ("doors/rattle_tech4.wav"));
 			break;
 	}
 	bi::precache_sound (self->noise);
@@ -1029,9 +970,9 @@ void ad_func_door ()
 	{
 		// self.items = ad_IT_KEY1 | ad_IT_KEY2;
 		self.set (&qfields::items, 393216.0f);
-		if (QCPP_SEQ (self->ad_message2, qstr::empty))
+		if (QCPP_SEQ (self->ad_message2, QS ("")))
 		{
-			self.set (&qfields::ad_message2, qstr::you_need_the_custom_key);
+			self.set (&qfields::ad_message2, QS ("You need the custom key"));
 		}
 		switch (qcpp_case (self->ad_customkey))
 		{
@@ -1048,7 +989,7 @@ void ad_func_door ()
 				self.set (&qfields::ad_moditems, qk::ad_IT_CKEY4);
 				break;
 			default:
-				bi::dprint (qstr::custom_key_value_not_supported_nl);
+				bi::dprint (QS ("\333\306\325\316\303\337\304\317\317\322\335 Custom key value not supported\n"));
 				self.set (&qfields::items, 0.0f);
 				self.set (&qfields::ad_moditems, 0.0f);
 				break;
@@ -1078,7 +1019,7 @@ void ad_func_door ()
 		qc::ad_entity_hide (G->self);
 		return;
 	}
-	if ((self->items > 0.0f) || QCPP_SNE (self->message, qstr::empty))
+	if ((self->items > 0.0f) || QCPP_SNE (self->message, QS ("")))
 	{
 		self.set (&qfields::touch, game::Fn (fnum::ad_func_door_touch));
 	}
@@ -1091,9 +1032,9 @@ void ad_func_door ()
 	{
 		self.set (&qfields::ad_bbmaxs, glm::vec3 (60.0f, 60.0f, 8.0f));
 	}
-	if (QCPP_SNE (self->ad_angletarget, qstr::empty) && (float)((int)self->spawnflags & (int)qk::DOOR_START_OPEN))
+	if (QCPP_SNE (self->ad_angletarget, QS ("")) && (float)((int)self->spawnflags & (int)qk::DOOR_START_OPEN))
 	{
-		bi::dprint (qstr::angletarget_start_open_not_supported_nl);
+		bi::dprint (QS ("\333\306\325\316\303\337\304\317\317\322\335 angletarget + start open not supported!\n"));
 		qc::ad_spawn_marker (self->oldorigin, qk::ad_SPNMARK_YELLOW);
 		bi::remove (G->self);
 		return;
@@ -1121,14 +1062,14 @@ void ad_func_door ()
 	}
 	if (self->ad_midstart > 0.0f)
 	{
-		if (QCPP_SEQ (self->targetname, qstr::empty))
+		if (QCPP_SEQ (self->targetname, QS ("")))
 		{
-			bi::dprint (qstr::targetname_required_for_midstart_nl);
+			bi::dprint (QS ("\333\306\325\316\303\337\304\317\317\322\335 targetname required for midstart!\n"));
 			qc::ad_spawn_marker (self->oldorigin, qk::ad_SPNMARK_YELLOW);
 			bi::remove (G->self);
 			return;
 		}
-		if (QCPP_SEQ (self->ad_angletarget, qstr::empty))
+		if (QCPP_SEQ (self->ad_angletarget, QS ("")))
 		{
 			bi::setorigin (G->self, self->pos2);
 			self.set (&qfields::state, qk::STATE_TOP);
@@ -1140,7 +1081,7 @@ void ad_func_door ()
 	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_door_use));
 	self.set (&qfields::ad_estate_disable, game::Fn (fnum::ad_func_door_disable));
 	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_func_door_reset));
-	if (QCPP_SNE (self->targetname, qstr::empty) && (self->ad_estate > 0.0f))
+	if (QCPP_SNE (self->targetname, QS ("")) && (self->ad_estate > 0.0f))
 	{
 		if (self->ad_estate == qk::ad_ESTATE_OFF)
 		{
@@ -1153,14 +1094,14 @@ void ad_func_door ()
 	}
 	if (self->ad_switchshadstyle > 0.0f)
 	{
-		game::dprint (qstr::nl_door_light_style, self->ad_switchshadstyle, qstr::nl_nl_2);
-		bi::lightstyle (self->ad_switchshadstyle, qstr::a);
+		game::dprint (QS ("\n[DOOR] Light style ("), self->ad_switchshadstyle, QS (")\n\n"));
+		bi::lightstyle (self->ad_switchshadstyle, QS ("a"));
 	}
 	if ((float)((int)self->spawnflags & (int)qk::DOOR_DONT_LINK) != 0.0f)
 	{
 		self.set (&qfields::enemy, G->self);
 		self.set (&qfields::owner, G->self);
-		if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
+		if (QI (QCPP_SNE (self->ad_angletarget, QS (""))))
 		{
 			self.set (&qfields::think, game::Fn (fnum::ad_func_door_final_setup));
 			self.set (&qfields::nextthink, self->ltime + 0.100000001f);
@@ -1224,12 +1165,18 @@ void ad_trigger_doorstate_setup (Ent self)
 			}
 			else
 			{
-				game::dprint (qstr::dot_dot_dot_dot_dot_dot, E (self->enemy)->targetname, qstr::missing_toggle_spawnflag_nl);
+				game::dprint (QS ("\333\324\322\311\307\337\304\317\317\322\323\324\301\324\305\335 "),
+				              E (self->enemy)->targetname,
+				              QS (" missing toggle spawnflag!\n"));
 			}
 		}
 		else
 		{
-			game::dprint (qstr::target, self->target, qstr::rp_space_lp, E (self->enemy)->classname, qstr::wrong_nl);
+			game::dprint (QS ("\333\324\322\311\307\337\304\317\317\322\323\324\301\324\305\335 Target ("),
+			              self->target,
+			              QS (") ("),
+			              E (self->enemy)->classname,
+			              QS (") Wrong!\n"));
 			self.set (&qfields::lefty, 0.0f);
 		}
 		self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
@@ -1240,7 +1187,7 @@ void ad_trigger_doorstate_setup (Ent self)
 		bi::remove (self);
 		return;
 	}
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -1263,12 +1210,12 @@ void ad_trigger_doorstate (Ent self)
 	}
 	self.set (&qfields::sounds, 0.0f);
 	self.set (&qfields::delay, 0.0f);
-	self.set (&qfields::noise, qstr::empty);
-	self.set (&qfields::message, qstr::empty);
+	self.set (&qfields::noise, QS (""));
+	self.set (&qfields::message, QS (""));
 	self.set (&qfields::ad_nodebuginfo, 1.0f);
-	if (QCPP_SEQ (self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, QS ("")))
 	{
-		bi::dprint (qstr::missing_target_nl);
+		bi::dprint (QS ("\333\324\322\311\307\337\304\317\317\322\323\324\301\324\305\335 Missing target!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		bi::remove (self);
 		return;

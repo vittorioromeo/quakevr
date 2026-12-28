@@ -34,30 +34,6 @@ constexpr int SUB_Null = 879;
 constexpr int zombie_paine1 = 6426;
 constexpr int ad_zombie_paine1 = 12971;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm animates_frame_g_to_g {70910}; // "animates (frame %g to %g)"
-constexpr game::StrImm deadanim_dead_s_health_g_deadflag {70907}; // "deadanim: dead %s (health %g, deadflag %g, headless %g, r..."
-constexpr game::StrImm deadanim_report_g_dead_watched_g {70912}; // "deadanim: report: %g dead watched, %g warnings, time %.1f\n"
-constexpr game::StrImm deadanim_s_dead_1f_s_frame {70911}; // "deadanim: %s dead %.1f s, frame %g, think AI %g, headless..."
-constexpr game::StrImm deadanim_test_7_s_think_ai {70915}; // "deadanim: test 7: %s think AI %g nextthink in %.2f frame ..."
-constexpr game::StrImm deadanim_test_9_s_before_the {70914}; // "deadanim: test 9: %s before the blow: knockdown %g stagge..."
-constexpr game::StrImm deadanim_test_g_no_monster_nl {70913}; // "deadanim: test %g: no monster\n"
-constexpr game::StrImm deadanim_test_g_on_s_g {70916}; // "deadanim: test %g on %s: %g (health %g, knockdown %g, rag..."
-constexpr game::StrImm frame_g_solid_g_movetype_g {70908}; // " (frame %g, solid %g, movetype %g, at %v)\n"
-constexpr game::StrImm melee_attack {70905}; // "melee attack"
-constexpr game::StrImm missile_attack {70904}; // "missile attack"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm run {70903}; // "run"
-constexpr game::StrImm runs_its_s {70909}; // "runs its %s"
-constexpr game::StrImm stand {62042}; // "stand"
-constexpr game::StrImm vr_deadanim_test {51800}; // "vr_deadanim_test"
-constexpr game::StrImm wake_up {70906}; // "wake-up"
-constexpr game::StrImm walk {70902}; // "walk"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -115,25 +91,25 @@ game::Str VR_DeadAnim_Name (float xWhich)
 	QCPP_FN (VR_DeadAnim_Name);
 	if (xWhich == 1.0f)
 	{
-		return qstr::stand;
+		return QS ("stand");
 	}
 	if (xWhich == 2.0f)
 	{
-		return qstr::walk;
+		return QS ("walk");
 	}
 	if (xWhich == 3.0f)
 	{
-		return qstr::run;
+		return QS ("run");
 	}
 	if (xWhich == 4.0f)
 	{
-		return qstr::missile_attack;
+		return QS ("missile attack");
 	}
 	if (xWhich == 5.0f)
 	{
-		return qstr::melee_attack;
+		return QS ("melee attack");
 	}
-	return qstr::wake_up;
+	return QS ("wake-up");
 }
 
 // vr_deadanim.qc:59
@@ -148,15 +124,20 @@ void VR_DeadAnim_Warn (Ent e, game::Str xWhat)
 		return;
 	}
 	bi::isragdoll (e);
-	bi::dprint (bi::sprintf (qstr::deadanim_dead_s_health_g_deadflag,
-	                         E (e)->classname.bits (),
-	                         E (e)->health,
-	                         E (e)->deadflag,
-	                         E (e)->vr_headless,
-	                         F (OFS_RETURN),
-	                         xWhat,
-	                         G->time - E (e)->vr_da_dead));
-	bi::dprint (bi::sprintf (qstr::frame_g_solid_g_movetype_g, E (e)->frame, E (e)->solid, E (e)->movetype, E (e)->origin));
+	bi::dprint (
+	    bi::sprintf (QS ("deadanim: dead %s (health %g, deadflag %g, headless %g, ragdoll %g) %s, %.1f s after its death"),
+	                 E (e)->classname.bits (),
+	                 E (e)->health,
+	                 E (e)->deadflag,
+	                 E (e)->vr_headless,
+	                 F (OFS_RETURN),
+	                 xWhat,
+	                 G->time - E (e)->vr_da_dead));
+	bi::dprint (bi::sprintf (QS (" (frame %g, solid %g, movetype %g, at %v)\n"),
+	                         E (e)->frame,
+	                         E (e)->solid,
+	                         E (e)->movetype,
+	                         E (e)->origin));
 	QCPP_LEAVE ();
 	return;
 }
@@ -200,7 +181,7 @@ void VR_DeadAnim_Frame ()
 			if (ai && (E (e)->nextthink > 0.0f))
 			{
 				I (OFS_RETURN) = qc::VR_DeadAnim_Name (ai).id ();
-				bi::sprintf (qstr::runs_its_s, F (OFS_RETURN));
+				bi::sprintf (QS ("runs its %s"), F (OFS_RETURN));
 				qc::VR_DeadAnim_Warn (Ent (e), game::Str (QI (F (OFS_RETURN))));
 			}
 			else
@@ -209,7 +190,7 @@ void VR_DeadAnim_Frame ()
 				{
 					if ((G->time - E (e)->vr_da_moved) < qk::VR_DA_AGAIN)
 					{
-						bi::sprintf (qstr::animates_frame_g_to_g, E (e)->vr_da_frame, E (e)->frame);
+						bi::sprintf (QS ("animates (frame %g to %g)"), E (e)->vr_da_frame, E (e)->frame);
 						qc::VR_DeadAnim_Warn (Ent (e), game::Str (QI (F (OFS_RETURN))));
 					}
 					QSETF (e, fld::vr_da_moved, 639458, G->time);
@@ -275,25 +256,27 @@ void VR_DeadAnim_Test (float xMode)
 				float ternary = E (e)->vr_da_dead != 0.0f ? G->time - E (e)->vr_da_dead : -1.0f;
 				float t0 = qc::VR_DeadAnim_AiThink (Ent (e));
 				bi::isragdoll (Ent (e));
-				bi::dprint (bi::sprintf (qstr::deadanim_s_dead_1f_s_frame,
-				                         E (e)->classname.bits (),
-				                         ternary,
-				                         E (e)->frame,
-				                         t0,
-				                         E (e)->vr_headless,
-				                         F (OFS_RETURN),
-				                         E (e)->vr_da_warned));
+				bi::dprint (
+				    bi::sprintf (QS ("deadanim: %s dead %.1f s, frame %g, think AI %g, headless %g, ragdoll %g, warned %g\n"),
+				                 E (e)->classname.bits (),
+				                 ternary,
+				                 E (e)->frame,
+				                 t0,
+				                 E (e)->vr_headless,
+				                 F (OFS_RETURN),
+				                 E (e)->vr_da_warned));
 			}
 			e = bi::nextent (Ent (e)).ofs ();
 		}
-		bi::dprint (bi::sprintf (qstr::deadanim_report_g_dead_watched_g, n, G->vr_deadanim_count, G->time));
+		bi::dprint (
+		    bi::sprintf (QS ("deadanim: report: %g dead watched, %g warnings, time %.1f\n"), n, G->vr_deadanim_count, G->time));
 		QCPP_LEAVE ();
 		return;
 	}
 	int m = qc::VR_DeadAnim_Nearest (game::self (), float ((xMode != 5.0f) && (xMode != 7.0f))).ofs ();
 	if (m == G->world.ofs ())
 	{
-		bi::dprint (bi::sprintf (qstr::deadanim_test_g_no_monster_nl, xMode));
+		bi::dprint (bi::sprintf (QS ("deadanim: test %g: no monster\n"), xMode));
 		QCPP_LEAVE ();
 		return;
 	}
@@ -330,7 +313,7 @@ void VR_DeadAnim_Test (float xMode)
 				game::playFrame (game::Fn (fnum::ad_zombie_paine1));
 				r = 1.0f;
 			}
-			else if (QCPP_SEQ (E (m)->classname, qstr::monster_zombie))
+			else if (QCPP_SEQ (E (m)->classname, QS ("monster_zombie")))
 			{
 				game::playFrame (game::Fn (fnum::zombie_paine1));
 				r = 1.0f;
@@ -378,20 +361,21 @@ void VR_DeadAnim_Test (float xMode)
 		if (xMode == 9.0f)
 		{
 			bi::isragdoll (Ent (m));
-			bi::dprint (bi::sprintf (qstr::deadanim_test_9_s_before_the,
-			                         E (m)->classname.bits (),
-			                         E (m)->vr_knockdown,
-			                         E (m)->vr_kd_stagger,
-			                         E (m)->vr_kd_parry,
-			                         E (m)->frame,
-			                         F (OFS_RETURN)));
+			bi::dprint (
+			    bi::sprintf (QS ("deadanim: test 9: %s before the blow: knockdown %g stagger %g parry %g frame %g ragdoll %g\n"),
+			                 E (m)->classname.bits (),
+			                 E (m)->vr_knockdown,
+			                 E (m)->vr_kd_stagger,
+			                 E (m)->vr_kd_parry,
+			                 E (m)->frame,
+			                 F (OFS_RETURN)));
 			QCPP_LEAVE ();
 			return;
 		}
 		if (xMode == 7.0f)
 		{
 			r = qc::VR_DeadAnim_AiThink (Ent (m));
-			bi::dprint (bi::sprintf (qstr::deadanim_test_7_s_think_ai,
+			bi::dprint (bi::sprintf (QS ("deadanim: test 7: %s think AI %g nextthink in %.2f frame %g\n"),
 			                         E (m)->classname.bits (),
 			                         r,
 			                         E (m)->nextthink - G->time,
@@ -399,7 +383,7 @@ void VR_DeadAnim_Test (float xMode)
 		}
 	}
 	bi::isragdoll (Ent (m));
-	bi::dprint (bi::sprintf (qstr::deadanim_test_g_on_s_g,
+	bi::dprint (bi::sprintf (QS ("deadanim: test %g on %s: %g (health %g, knockdown %g, ragdoll %g)\n"),
 	                         xMode,
 	                         E (m)->classname.bits (),
 	                         r,
@@ -420,8 +404,8 @@ void VR_DeadAnim_TestFrame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_deadanim_test, qstr::n0);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	bi::cvar_set (QS ("vr_deadanim_test"), QS ("0"));
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (p == G->world.ofs ())
 	{
 		return;

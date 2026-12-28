@@ -131,26 +131,6 @@ constexpr int ad_misc_textstory = 11357;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm chapters_found {68562}; // "........... Chapters found ("
-constexpr game::StrImm despite_the_awful_might_of_the {68550}; // "Despite the awful might of the Elder\nWorld, you have ach..."
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm first_chapter_wrong_entity_nl {68561}; // "........... First chapter wrong entity!\n"
-constexpr game::StrImm missing_controller_nl {68548}; // "........... Missing controller!\n"
-constexpr game::StrImm missing_start_chapter_nl {68560}; // "........... Missing start chapter!\n"
-constexpr game::StrImm missing_story_start_nl {68563}; // "........... Missing story start!\n"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm nl_2 {62831}; // ")\n"
-constexpr game::StrImm nl_nl {68549}; // "........................\n\n"
-constexpr game::StrImm progs_misc_plinth1_mdl {68558}; // "progs/misc_plinth1.mdl"
-constexpr game::StrImm progs_misc_plinth2_mdl {68559}; // "progs/misc_plinth2.mdl"
-constexpr game::StrImm progs_misc_textbook_mdl {68557}; // "progs/misc_textbook.mdl"
-constexpr game::StrImm story_controller_broken_nl_nl {68540}; // "Story controller broken!\n\n"
-constexpr game::StrImm v_cshift_0_0_0 {68539}; // "v_cshift 0 0 0 "
-constexpr game::StrImm waiting_for_story {68547}; // "Waiting for story!"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -196,7 +176,7 @@ void ad_book_finish (Ent self)
 	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		self->enemy.set (&qfields::ad_suppressCenterPrint, 0.0f);
-		qc::ad_centerprint (self->enemy, qstr::empty);
+		qc::ad_centerprint (self->enemy, QS (""));
 	}
 	if (self->ad_pain_finished > 0.0f)
 	{
@@ -289,9 +269,9 @@ void ad_info_book_fade (Ent self)
 		{
 			return;
 		}
-		qc::stuffcmd (self->enemy, qstr::v_cshift_0_0_0);
+		qc::stuffcmd (self->enemy, QS ("v_cshift 0 0 0 "));
 		qc::stuffcmd (self->enemy, game::Str (QI (bi::ftos (self->lip).bits ())));
-		qc::stuffcmd (self->enemy, qstr::nl);
+		qc::stuffcmd (self->enemy, QS ("\n"));
 	}
 }
 
@@ -332,7 +312,7 @@ void ad_info_book_displaystory ()
 		QSETF (G->self, fld::spawnflags, 532787, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MISCBOOK_STORY));
 		if (E (self->ad_attachment)->ad_estate == qk::ad_ESTATE_OFF)
 		{
-			self.set (&qfields::message, qstr::story_controller_broken_nl_nl);
+			self.set (&qfields::message, QS ("Story controller broken!\n\n"));
 		}
 		else
 		{
@@ -342,11 +322,11 @@ void ad_info_book_displaystory ()
 			float t1 = QF (QCPP_ADDRESS (G->self, fld::ad_message4, 532814));
 			QCPP_STOREP (QI (t1), E (E (self->ad_attachment)->ad_oldenemy)->ad_message4);
 		}
-		if (QCPP_SNE (self->ad_message3, qstr::empty) && QCPP_SNE (self->ad_message4, qstr::empty))
+		if (QCPP_SNE (self->ad_message3, QS ("")) && QCPP_SNE (self->ad_message4, QS ("")))
 		{
 			self.set (&qfields::cnt, 2.0f);
 		}
-		else if (QI (QCPP_SNE (self->ad_message3, qstr::empty)))
+		else if (QI (QCPP_SNE (self->ad_message3, QS (""))))
 		{
 			self.set (&qfields::cnt, 1.0f);
 		}
@@ -377,10 +357,10 @@ void ad_info_book_displaystory ()
 	{
 		bi::ad_centerprint_msg (self->enemy.bits (), self->message.bits (), self->ad_message2.bits ());
 	}
-	if (QI (QCPP_SNE (self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, QS (""))))
 	{
 		qc::ad_trigger_strs (self->target, self->enemy);
-		self.set (&qfields::target, qstr::empty);
+		self.set (&qfields::target, QS (""));
 	}
 }
 
@@ -519,7 +499,7 @@ void ad_info_book_off (Ent self)
 	QCPP_FN (ad_info_book_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	if (self->ad_attachment)
@@ -536,7 +516,7 @@ void ad_info_book_off (Ent self)
 	}
 	if (self->ad_attachment2)
 	{
-		bi::setmodel (self->ad_attachment2, qstr::empty);
+		bi::setmodel (self->ad_attachment2, QS (""));
 		self->ad_attachment2.set (&qfields::solid, qk::SOLID_NOT);
 	}
 }
@@ -554,10 +534,10 @@ void ad_info_book_setup ()
 	QCPP_STOREP (t1, I (616));
 	bi::setorigin (E (G->self)->ad_attachment, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 32.0f));
 	bi::setsize (E (G->self)->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-	t0 = QI (QCPP_SNE (E (G->self)->mdl, qstr::empty));
+	t0 = QI (QCPP_SNE (E (G->self)->mdl, QS ("")));
 	if (t0)
 	{
-		t1 = QI (QCPP_SNE (E (G->self)->noise1, qstr::empty));
+		t1 = QI (QCPP_SNE (E (G->self)->noise1, QS ("")));
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -608,10 +588,10 @@ void ad_info_book_setup ()
 	}
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MISCBOOK_STORY) != 0.0f)
 	{
-		game::self ().set (&qfields::message, qstr::waiting_for_story);
-		game::self ().set (&qfields::ad_message2, qstr::empty);
-		game::self ().set (&qfields::ad_message3, qstr::empty);
-		game::self ().set (&qfields::ad_message4, qstr::empty);
+		game::self ().set (&qfields::message, QS ("Waiting for story!"));
+		game::self ().set (&qfields::ad_message2, QS (""));
+		game::self ().set (&qfields::ad_message3, QS (""));
+		game::self ().set (&qfields::ad_message4, QS (""));
 		game::self ().set (&qfields::cnt, 0.0f);
 		game::self ().set (&qfields::ad_attachment, bi::find (G->world, fld::targetname, E (G->self)->ad_target2));
 		t0 = QI (QCPP_ENOT (E (G->self)->ad_attachment));
@@ -621,30 +601,32 @@ void ad_info_book_setup ()
 		}
 		if (!(QF (t0) || QF (t1)))
 			goto s533294;
-		bi::dprint (qstr::missing_controller_nl);
+		bi::dprint (QS ("\333\323\324\317\322\331\302\317\317\313\335 Missing controller!\n"));
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		qc::ad_entity_hide (G->self);
 		return;
 	}
-	if (QCPP_SEQ (E (G->self)->message, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->message, QS ("")))
 	{
-		game::self ().set (&qfields::message, qstr::nl_nl);
+		game::self ().set (&qfields::message,
+		                   QS ("\255\255\333\240\304\341\362\353\240\305\354\344\345\362\240\315\341\347\351\343\240\335\255\255\n\n"));
 	}
 	// if (self.ad_message2 == "") self.ad_message2 = "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types o
-	if (QCPP_SEQ (E (G->self)->ad_message2, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->ad_message2, QS ("")))
 	{
-		game::self ().set (&qfields::ad_message2, qstr::despite_the_awful_might_of_the);
+		game::self ().set (&qfields::ad_message2,
+		                   QS ("Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyond good and evil,\nbeyond life and death, the Rune\npulsates, heavy with import.\n"));
 	}
-	t0 = QI (QCPP_SNE (E (G->self)->ad_message3, qstr::empty));
+	t0 = QI (QCPP_SNE (E (G->self)->ad_message3, QS ("")));
 	if (t0)
 	{
-		t1 = QI (QCPP_SNE (E (G->self)->ad_message4, qstr::empty));
+		t1 = QI (QCPP_SNE (E (G->self)->ad_message4, QS ("")));
 	}
 	if (QF (t0) && QF (t1))
 	{
 		game::self ().set (&qfields::cnt, 2.0f);
 	}
-	else if (QI (QCPP_SNE (E (G->self)->ad_message3, qstr::empty)))
+	else if (QI (QCPP_SNE (E (G->self)->ad_message3, QS (""))))
 	{
 		game::self ().set (&qfields::cnt, 1.0f);
 	}
@@ -680,7 +662,7 @@ s533294:
 			}
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -713,7 +695,7 @@ void ad_misc_textbook (Ent self)
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MISCBOOK_NOMODEL) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::empty);
+		self.set (&qfields::mdl, QS (""));
 		// no book animation
 		self.set (&qfields::state, qk::ad_MISCBOOK_STAYOPEN);
 		// No read delay
@@ -725,17 +707,17 @@ void ad_misc_textbook (Ent self)
 		self.set (&qfields::state, qk::ad_MISCBOOK_CLOSED);
 		// Book not read yet
 		self.set (&qfields::ad_pain_finished, 0.0f);
-		self.set (&qfields::mdl, qstr::progs_misc_textbook_mdl);
+		self.set (&qfields::mdl, QS ("progs/misc_textbook.mdl"));
 		bi::precache_model (self->mdl);
-		self.set (&qfields::noise1, qstr::empty);
+		self.set (&qfields::noise1, QS (""));
 		if ((float)((int)self->spawnflags & (int)qk::ad_MISCBOOK_PLINTH1) != 0.0f)
 		{
-			self.set (&qfields::noise1, qstr::progs_misc_plinth1_mdl);
+			self.set (&qfields::noise1, QS ("progs/misc_plinth1.mdl"));
 			bi::precache_model (self->noise1);
 		}
 		else if ((float)((int)self->spawnflags & (int)qk::ad_MISCBOOK_PLINTH2) != 0.0f)
 		{
-			self.set (&qfields::noise1, qstr::progs_misc_plinth2_mdl);
+			self.set (&qfields::noise1, QS ("progs/misc_plinth2.mdl"));
 			bi::precache_model (self->noise1);
 		}
 	}
@@ -750,13 +732,13 @@ void ad_info_bookcont_setup (Ent self)
 	int ad_storychap = bi::find (G->world, fld::targetname, self->target).ofs ();
 	if (!ad_storychap)
 	{
-		bi::dprint (qstr::missing_start_chapter_nl);
+		bi::dprint (QS ("\333\323\324\317\322\331\303\324\322\314\335 Missing start chapter!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		return;
 	}
 	if (E (ad_storychap)->ad_classtype != qk::ad_CT_STORYCHAPTER)
 	{
-		bi::dprint (qstr::first_chapter_wrong_entity_nl);
+		bi::dprint (QS ("\333\323\324\317\322\331\303\324\322\314\335 First chapter wrong entity!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		return;
 	}
@@ -772,7 +754,7 @@ void ad_info_bookcont_setup (Ent self)
 		Ent (ad_prevchap).set (&qfields::ad_oldenemy, Ent (ad_storychap));
 		ad_prevchap = ad_storychap;
 		self.set (&qfields::count, self->count + 1.0f);
-		if (QCPP_SEQ (E (ad_prevchap)->target, qstr::empty))
+		if (QCPP_SEQ (E (ad_prevchap)->target, QS ("")))
 		{
 			ad_storychap = G->world.ofs ();
 			continue;
@@ -782,7 +764,7 @@ void ad_info_bookcont_setup (Ent self)
 	Ent (ad_prevchap).set (&qfields::ad_oldenemy, Ent (ad_prevchap));
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_GREEN);
-	game::dprint (qstr::chapters_found, self->count, qstr::nl_2);
+	game::dprint (QS ("\333\323\324\317\322\331\303\324\322\314\335 Chapters found ("), self->count, QS (")\n"));
 }
 
 // ad/ad_misc_textbook.qc:649
@@ -793,9 +775,9 @@ void ad_misc_textstoryctrl (Ent self)
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::ad_classtype, qk::ad_CT_STORYCONTROL);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
-	if (QCPP_SEQ (self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, QS ("")))
 	{
-		bi::dprint (qstr::missing_story_start_nl);
+		bi::dprint (QS ("\333\323\324\317\322\331\303\324\322\314\335 Missing story start!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		return;
 	}

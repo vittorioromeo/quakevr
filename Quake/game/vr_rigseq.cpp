@@ -16,13 +16,6 @@ constexpr int VR_RigSeq_Play = 19846;
 constexpr int VR_RigSeq_Stop = 19847;
 constexpr int VR_RigStudio_Remove = 19848;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dash {58150}; // "-"
-constexpr game::StrImm vr_ag_weapon {54163}; // "vr_ag_weapon"
-constexpr game::StrImm weapon_inst {53470}; // "weapon_inst"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -45,7 +38,7 @@ void VR_RigSeq_Play (Ent m, game::Str seq)
 void VR_RigSeq_Stop (Ent m)
 {
 	QCPP_FN (VR_RigSeq_Stop);
-	m.set (&qfields::vr_rigseq, qstr::dash);
+	m.set (&qfields::vr_rigseq, QS ("-"));
 }
 
 // vr_rigseq.qc:49
@@ -69,8 +62,8 @@ void VR_RigStudio_Remove (Ent m)
 			// if(mine && !(e.flags & (FL_CLIENT | FL_MONSTER)))
 			if (mine && !(float)((int)E (e)->flags & (int)40.0f))
 			{
-				if (QCPP_SEQ (E (e)->classname, qstr::vr_ag_weapon) && E (e)->weaponinst.bits () &&
-				    QCPP_SEQ (E (E (e)->weaponinst)->classname, qstr::weapon_inst))
+				if (QCPP_SEQ (E (e)->classname, QS ("vr_ag_weapon")) && E (e)->weaponinst.bits () &&
+				    QCPP_SEQ (E (E (e)->weaponinst)->classname, QS ("weapon_inst")))
 				{
 					bi::remove (E (e)->weaponinst);
 					Ent (e).set (&qfields::weaponinst, G->world);

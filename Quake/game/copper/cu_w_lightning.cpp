@@ -25,13 +25,6 @@ constexpr int cu_W_ChainLightning = 22092;
 constexpr int cu_LightningBeam = 22093;
 constexpr int cu_W_FireLightning = 22094;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -108,9 +101,9 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 		    E (cu_targ)->movetype != qk::MOVETYPE_PUSH)
 		{
 			cu_end = G->trace_endpos;
-			if (QCPP_SEQ (self->classname, qstr::player))
+			if (QCPP_SEQ (self->classname, QS ("player")))
 			{
-				if (QCPP_SEQ (E (cu_targ)->classname, qstr::player))
+				if (QCPP_SEQ (E (cu_targ)->classname, QS ("player")))
 				{
 					QSETF (cu_targ, fld::velocity_z, 793248, E (cu_targ)->velocity.z + 400.0f);
 				}
@@ -124,7 +117,7 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 		qc::cu_AddMultiDamage (Ent (cu_targ), cu_damage);
 		bi::particle (cu_end, glm::vec3 (0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 	}
-	if (QCPP_SEQ (self->classname, qstr::monster_shambler))
+	if (QCPP_SEQ (self->classname, QS ("monster_shambler")))
 	{
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING1);
@@ -133,7 +126,7 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 	{
 		if (cu_targ != G->world.ofs ())
 		{
-			qc::sound (Ent (cu_targ), qk::CHAN_BODY, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (Ent (cu_targ), qk::CHAN_BODY, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
 		}
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
@@ -184,7 +177,7 @@ void cu_W_FireLightning ()
 	}
 	if (E (G->self)->cu_width < G->time)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
 		game::self ().set (&qfields::cu_width, G->time + 0.600000024f);
 	}
 	QSETF (G->self, fld::punchangle_x, 793406, -2.0f);

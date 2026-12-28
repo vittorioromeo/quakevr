@@ -28,32 +28,6 @@ constexpr int ad_Client_SetupEvilmode = 10406;
 constexpr int ad_Client_ResetEvilmode = 10407;
 constexpr int ad_Client_DispEvilmsg = 10408;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm after_eons_of_time_is_alive {67840}; // " - After eons of time .... is alive! -"
-constexpr game::StrImm and_are_just_divine {67837}; // " -- ..... and .... are just divine! --"
-constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm could_you_be_incarnate {67832}; // "  -- Could you be .... incarnate? --"
-constexpr game::StrImm cut_them_down_with_intent {67836}; // " -- Cut them down with .... intent! --"
-constexpr game::StrImm deeds_create_great_needs {67839}; // " -- .... deeds create great needs! --"
-constexpr game::StrImm detecting_quickload_functions_nl {67826}; // "........ Detecting Quickload functions\n"
-constexpr game::StrImm embrace_the_within_you {67835}; // "  -- Embrace the .... within you! --"
-constexpr game::StrImm evilmode_disabled_nl {67828}; // "........ EvilMode Disabled!\n"
-constexpr game::StrImm evilmode_enabled_nl {67827}; // "........ EvilMode Enabled!\n"
-constexpr game::StrImm hands_find_righteous_purpose {67841}; // "- .... hands find righteous purpose! -"
-constexpr game::StrImm have_you_become_an_believer {67838}; // "-- Have you become an .... Believer? --"
-constexpr game::StrImm hear_speak_do {67833}; // " -- Hear ...., speak ...., do ....! --"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm nl {67831}; // "........................................\n"
-constexpr game::StrImm nl_nl {55727}; // "\n\n"
-constexpr game::StrImm re_sync_skill_to_scratch4_cvar {67825}; // "........ Re-sync skill to scratch4 cvar\n"
-constexpr game::StrImm scratch4 {51106}; // "scratch4"
-constexpr game::StrImm shadow_axe_removed_nl {67829}; // "Shadow Axe removed!\n"
-constexpr game::StrImm what_is_your_bidding_acolyte {67834}; // " - What is your bidding .... Acolyte? -"
-constexpr game::StrImm you_feel_your_power_fading_nl {67830}; // "You feel your power fading!\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -65,14 +39,14 @@ namespace qc
 void ad_Client_SetEvilFlag ()
 {
 	QCPP_FN (ad_Client_SetEvilFlag);
-	bi::cvar_set (qstr::scratch4, qstr::n1);
+	bi::cvar_set (QS ("scratch4"), QS ("1"));
 }
 
 // ad/ad_client_evilmode.qc:10
 void ad_Client_ClearEvilFlag ()
 {
 	QCPP_FN (ad_Client_ClearEvilFlag);
-	bi::cvar_set (qstr::scratch4, qstr::n0);
+	bi::cvar_set (QS ("scratch4"), QS ("0"));
 }
 
 // ad/ad_client_evilmode.qc:11
@@ -87,9 +61,9 @@ void ad_Client_SetEvilSkill ()
 void ad_Client_SyncEvilmode ()
 {
 	QCPP_FN (ad_Client_SyncEvilmode);
-	if (bi::cvar (qstr::scratch4) > 0.0f)
+	if (bi::cvar (QS ("scratch4")) > 0.0f)
 	{
-		bi::dprint (qstr::re_sync_skill_to_scratch4_cvar);
+		bi::dprint (QS ("\333\323\313\311\314\314\264\335 Re-sync skill to scratch4 cvar\n"));
 		qc::ad_Client_SetEvilSkill ();
 		G->ad_oskill = -1.0f;
 	}
@@ -101,7 +75,7 @@ void ad_Client_SyncPrevEvilmode ()
 	QCPP_FN (ad_Client_SyncPrevEvilmode);
 	if (G->ad_oskill >= qk::ad_SKILL_EVIL)
 	{
-		bi::dprint (qstr::detecting_quickload_functions_nl);
+		bi::dprint (QS ("\333\323\313\311\314\314\264\335 Detecting Quickload functions\n"));
 		qc::ad_Client_SetEvilFlag ();
 		qc::ad_Client_SetEvilSkill ();
 		G->ad_oskill = -1.0f;
@@ -112,7 +86,7 @@ void ad_Client_SyncPrevEvilmode ()
 float ad_Client_QueryEvilmode ()
 {
 	QCPP_FN (ad_Client_QueryEvilmode);
-	if ((bi::cvar (qstr::scratch4) > 0.0f) || (G->ad_skill >= qk::ad_SKILL_EVIL))
+	if ((bi::cvar (QS ("scratch4")) > 0.0f) || (G->ad_skill >= qk::ad_SKILL_EVIL))
 	{
 		return 1.0f;
 	}
@@ -167,7 +141,7 @@ void ad_Client_SetupEvilmode ()
 {
 	QCPP_FN (ad_Client_SetupEvilmode);
 	const Ent self = game::self ();
-	bi::dprint (qstr::evilmode_enabled_nl);
+	bi::dprint (QS ("\333\323\313\311\314\314\264\335 EvilMode Enabled!\n"));
 	qc::ad_Client_SetEvilFlag ();
 	self.set (&qfields::max_health, qk::ad_HEAL_EVILMAX);
 	self.set (&qfields::ad_mega_health, qk::ad_HEAL_PLAYMAX);
@@ -180,7 +154,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 {
 	QCPP_FN (ad_Client_ResetEvilmode);
 	const Ent self = game::self ();
-	bi::dprint (qstr::evilmode_disabled_nl);
+	bi::dprint (QS ("\333\323\313\311\314\314\264\335 EvilMode Disabled!\n"));
 	qc::ad_Client_ClearEvilFlag ();
 	if (E (G->world)->ad_player_health.z <= 0.0f)
 	{
@@ -219,9 +193,9 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 	{
 		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE) != 0.0f)
 		{
-			qc::sprint (G->self, qstr::shadow_axe_removed_nl);
-			qc::sprint (G->self, qstr::you_feel_your_power_fading_nl);
-			qc::stuffcmd (G->self, qstr::bf_nl);
+			qc::sprint (G->self, QS ("Shadow Axe removed!\n"));
+			qc::sprint (G->self, QS ("You feel your power fading!\n"));
+			qc::stuffcmd (G->self, QS ("bf\n"));
 			self.set (&qfields::ad_moditems,
 			          self->ad_moditems - (float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE));
 			self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_AXE));
@@ -236,49 +210,50 @@ void ad_Client_DispEvilmsg (Ent self)
 {
 	QCPP_FN (ad_Client_DispEvilmsg);
 	float ad_rndmsg = qbi::floor (qbi::random () * 10.0f);
-	qc::sprint (self, qstr::nl);
+	qc::sprint (self,
+	            QS ("\035\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\036\037\n"));
 	if (ad_rndmsg < 1.0f)
 	{
-		qc::sprint (self, qstr::could_you_be_incarnate);
+		qc::sprint (self, QS ("  -- Could you be \305\326\311\314 incarnate? --"));
 	}
 	else if (ad_rndmsg < 2.0f)
 	{
-		qc::sprint (self, qstr::hear_speak_do);
+		qc::sprint (self, QS (" -- Hear \305\326\311\314, speak \305\326\311\314, do \305\326\311\314! --"));
 	}
 	else if (ad_rndmsg < 3.0f)
 	{
-		qc::sprint (self, qstr::what_is_your_bidding_acolyte);
+		qc::sprint (self, QS (" - What is your bidding \305\326\311\314 Acolyte? -"));
 	}
 	else if (ad_rndmsg < 4.0f)
 	{
-		qc::sprint (self, qstr::embrace_the_within_you);
+		qc::sprint (self, QS ("  -- Embrace the \305\326\311\314 within you! --"));
 	}
 	else if (ad_rndmsg < 5.0f)
 	{
-		qc::sprint (self, qstr::cut_them_down_with_intent);
+		qc::sprint (self, QS (" -- Cut them down with \305\326\311\314 intent! --"));
 	}
 	else if (ad_rndmsg < 6.0f)
 	{
-		qc::sprint (self, qstr::and_are_just_divine);
+		qc::sprint (self, QS (" -- \303\350\341\357\363 and \305\326\311\314 are just divine! --"));
 	}
 	else if (ad_rndmsg < 7.0f)
 	{
-		qc::sprint (self, qstr::have_you_become_an_believer);
+		qc::sprint (self, QS ("-- Have you become an \305\326\311\314 Believer? --"));
 	}
 	else if (ad_rndmsg < 8.0f)
 	{
-		qc::sprint (self, qstr::deeds_create_great_needs);
+		qc::sprint (self, QS (" -- \305\326\311\314 deeds create great needs! --"));
 	}
 	else if (ad_rndmsg < 9.0f)
 	{
-		qc::sprint (self, qstr::after_eons_of_time_is_alive);
+		qc::sprint (self, QS (" - After eons of time \305\326\311\314 is alive! -"));
 	}
 	else
 	{
-		qc::sprint (self, qstr::hands_find_righteous_purpose);
+		qc::sprint (self, QS ("- \305\326\311\314 hands find righteous purpose! -"));
 	}
-	qc::sprint (self, qstr::nl_nl);
-	qc::stuffcmd (self, qstr::bf_nl);
+	qc::sprint (self, QS ("\n\n"));
+	qc::stuffcmd (self, QS ("bf\n"));
 }
 } // namespace qc
 

@@ -24,14 +24,6 @@ constexpr int VR_SelfShot_MissileStruck = 534;
 constexpr int VR_SelfShot_Head = 535;
 constexpr int VR_SelfShot_Felt = 536;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm selfshot_hand_g_hit_part_g {53491}; // "selfshot: hand %g hit part %g at %v going %v\n"
-constexpr game::StrImm selfshot_hand_g_segment_v_v {53493}; // "selfshot: hand %g segment %v .. %v: %g\n"
-constexpr game::StrImm selfshot_off_option_g_tracked_g {53492}; // "selfshot: off (option %g, tracked %g, flat %g)\n"
-constexpr game::StrImm selfshot_pellet_from_g_to_g {53494}; // "selfshot: pellet from %g to %g (struck %s)\n"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -96,7 +88,7 @@ void VR_SelfShot_Note (Ent pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float
 	G->vr_ss_hits = G->vr_ss_hits + 1.0f;
 	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::selfshot_hand_g_hit_part_g, xHand, xPart, xAt, xDir));
+		bi::dprint (bi::sprintf (QS ("selfshot: hand %g hit part %g at %v going %v\n"), xHand, xPart, xAt, xDir));
 	}
 }
 
@@ -110,14 +102,14 @@ float VR_SelfShot_Segment (Ent pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 		{
 			float t0 = qbi::cvar_hget (G->cvarh_vr_selfshot);
 			float t4 = !(!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
-			bi::dprint (bi::sprintf (qstr::selfshot_off_option_g_tracked_g, t0, t4, qc::VR_FlatPlay (pl)));
+			bi::dprint (bi::sprintf (QS ("selfshot: off (option %g, tracked %g, flat %g)\n"), t0, t4, qc::VR_FlatPlay (pl)));
 		}
 		return 0.0f;
 	}
 	float f = bi::selfhit_segment (pl, xFrom, xTo, 0.0f, qc::VR_SelfShot_Skip (pl, xHand));
 	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::selfshot_hand_g_segment_v_v, xHand, xFrom, xTo, f));
+		bi::dprint (bi::sprintf (QS ("selfshot: hand %g segment %v .. %v: %g\n"), xHand, xFrom, xTo, f));
 	}
 	if (f < 0.0f)
 	{
@@ -142,7 +134,8 @@ void VR_SelfShot_Pellet (Ent self, float xHand, glm::vec3 xMuzzle, glm::vec3 xSr
 	float to = qdot (G->trace_endpos - xSrc, xDir);
 	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::selfshot_pellet_from_g_to_g, from, to, E (G->trace_ent)->classname.bits ()));
+		bi::dprint (
+		    bi::sprintf (QS ("selfshot: pellet from %g to %g (struck %s)\n"), from, to, E (G->trace_ent)->classname.bits ()));
 	}
 	if ((to <= from) || !qc::VR_SelfShot_Segment (self, xHand, xSrc + (xDir * qbi::max_ (0.0f, from)), G->trace_endpos))
 	{

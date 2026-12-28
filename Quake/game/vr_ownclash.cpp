@@ -32,22 +32,6 @@ constexpr int VR_Clash_Radius = 20265;
 constexpr int VR_Clash_Lines = 20266;
 constexpr int VR_Clash_Frame = 20267;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm and_a_tink {71899}; // " and a tink"
-constexpr game::StrImm blade {71895}; // "blade"
-constexpr game::StrImm clash_s_met_s_at_v {71896}; // "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"
-constexpr game::StrImm clash_s_on_s_at_v {71897}; // "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "
-constexpr game::StrImm crowbar {57739}; // "crowbar"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm gun {54508}; // "gun"
-constexpr game::StrImm hand {57368}; // "hand"
-constexpr game::StrImm none {53498}; // "none"
-constexpr game::StrImm sound_s_2f_s_nl {71898}; // "sound %s (%.2f)%s\n"
-constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
-constexpr game::StrImm wood {54303}; // "wood"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -104,21 +88,21 @@ game::Str VR_Clash_MatName (float xMat)
 	QCPP_FN (VR_Clash_MatName);
 	if (xMat == qk::VR_CLASH_BLADE)
 	{
-		return qstr::blade;
+		return QS ("blade");
 	}
 	if (xMat == qk::VR_CLASH_STEEL)
 	{
-		return qstr::crowbar;
+		return QS ("crowbar");
 	}
 	if (xMat == qk::VR_CLASH_GUN)
 	{
-		return qstr::gun;
+		return QS ("gun");
 	}
 	if (xMat == qk::VR_CLASH_WOOD)
 	{
-		return qstr::wood;
+		return QS ("wood");
 	}
-	return qstr::hand;
+	return QS ("hand");
 }
 
 // vr_ownclash.qc:105
@@ -225,13 +209,13 @@ float VR_Clash_Fx (Ent xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	}
 	G->vr_clash_snd = game::Str (bi::impactsound (G->vr_clash_rmat, G->vr_clash_rkind, G->vr_clash_rslot).id ());
 	float vol = qbi::min_ (1.0f, xVol * G->vr_clash_rvol);
-	if (QCPP_SNE (G->vr_clash_snd, qstr::empty) && (vol > 0.0f))
+	if (QCPP_SNE (G->vr_clash_snd, QS ("")) && (vol > 0.0f))
 	{
 		qc::sound (xSrc, qk::CHAN_AUTO, G->vr_clash_snd, vol, qk::ATTN_NORM);
 	}
 	if (G->vr_clash_rtink && (vol > 0.0f))
 	{
-		qc::sound (xSrc, qk::CHAN_AUTO, qstr::weapons_tink1_wav, qbi::min_ (1.0f, vol * 0.699999988f), qk::ATTN_NORM);
+		qc::sound (xSrc, qk::CHAN_AUTO, QS ("weapons/tink1.wav"), qbi::min_ (1.0f, vol * 0.699999988f), qk::ATTN_NORM);
 	}
 	return sent;
 }
@@ -347,8 +331,12 @@ void VR_Clash_Lines ()
 				if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 				{
 					t0 = qc::VR_Clash_MatName (xMa).bits ();
-					bi::dprint (
-					    bi::sprintf (qstr::clash_s_met_s_at_v, t0, qc::VR_Clash_MatName (xMb).bits (), x, speed, need));
+					bi::dprint (bi::sprintf (QS ("clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"),
+					                         t0,
+					                         qc::VR_Clash_MatName (xMb).bits (),
+					                         x,
+					                         speed,
+					                         need));
 				}
 				F (OFS_RETURN) = 0.0f;
 				return;
@@ -384,11 +372,16 @@ void VR_Clash_Lines ()
 			if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 			{
 				t0 = qc::VR_Clash_MatName (xMa).bits ();
-				bi::dprint (bi::sprintf (qstr::clash_s_on_s_at_v, t0, qc::VR_Clash_MatName (xMb).bits (), x, speed, sent));
-				bi::dprint (bi::sprintf (qstr::sound_s_2f_s_nl,
-				                         QCPP_SEQ (G->vr_clash_snd, qstr::empty) ? qstr::none.id () : G->vr_clash_snd.id (),
+				bi::dprint (bi::sprintf (QS ("clash: %s on %s at %v, %.2f m/s: sparks %.0f, "),
+				                         t0,
+				                         qc::VR_Clash_MatName (xMb).bits (),
+				                         x,
+				                         speed,
+				                         sent));
+				bi::dprint (bi::sprintf (QS ("sound %s (%.2f)%s\n"),
+				                         QCPP_SEQ (G->vr_clash_snd, QS ("")) ? QS ("none").id () : G->vr_clash_snd.id (),
 				                         G->vr_clash_vol,
-				                         G->vr_clash_rtink != 0.0f ? qstr::and_a_tink.id () : qstr::empty.id ()));
+				                         G->vr_clash_rtink != 0.0f ? QS (" and a tink").id () : QS ("").id ()));
 			}
 			F (OFS_RETURN) = 1.0f;
 			return;

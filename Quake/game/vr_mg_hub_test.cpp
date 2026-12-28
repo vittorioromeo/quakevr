@@ -67,95 +67,6 @@ constexpr int MG1_H_After = 4740;
 constexpr int MG1_H_TestFrame = 4742;
 constexpr int door_use = 2382;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm all_eight_authored_shell_panels_move {61508}; // "all eight authored shell panels move by dest2 at speed500"
-constexpr game::StrImm all_four_authored_electrodes_retained {61525}; // "all four authored electrodes retained"
-constexpr game::StrImm all_four_matched_electrode_endpoints {61512}; // "all four matched electrode endpoints removed after physic..."
-constexpr game::StrImm authored_delayed_relays_complete_four {61514}; // "authored delayed relays complete four-input counter"
-constexpr game::StrImm authored_shell_button_unlocks_physical {61509}; // "authored shell button unlocks physical rune pickup"
-constexpr game::StrImm counter_cancels_authored_repeating {61516}; // "counter cancels authored repeating electrode lightning"
-constexpr game::StrImm door {55536}; // "door"
-constexpr game::StrImm eight_authored_rune_egg_panels_retained {61517}; // "eight authored rune egg panels retained"
-constexpr game::StrImm electrode_counter {61513}; // "electrode_counter"
-constexpr game::StrImm electrode_fx_repeater {61515}; // "electrode_fx_repeater"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm exec_mg1route_end_cfg_nl {61533}; // "exec mg1route_end.cfg\n"
-constexpr game::StrImm exec_mg3route_end_cfg_nl {61532}; // "exec mg3route_end.cfg\n"
-constexpr game::StrImm exec_mghub_after_g_cfg_nl {61537}; // "exec mghub_after%g.cfg\n"
-constexpr game::StrImm exec_s_g_cfg_nl {61528}; // "exec %s%g.cfg\n"
-constexpr game::StrImm func_button {54047}; // "func_button"
-constexpr game::StrImm hub {56534}; // "hub"
-constexpr game::StrImm hub_trigger_changelevel {61490}; // "hub_trigger_changelevel"
-constexpr game::StrImm item_sigil {53882}; // "item_sigil"
-constexpr game::StrImm jump_nl_wait_nl_jump_nl {61535}; // "+jump\nwait\n-jump\n"
-constexpr game::StrImm locked_carry_callback_cannot_bypass {61523}; // "locked carry callback cannot bypass puzzle"
-constexpr game::StrImm locked_physical_object_cannot_be_grabbed {61522}; // "locked physical object cannot be grabbed or collected"
-constexpr game::StrImm locked_rune_refuses_collection {61502}; // "locked rune refuses collection"
-constexpr game::StrImm mg1route {61530}; // "mg1route"
-constexpr game::StrImm mg3route {61529}; // "mg3route"
-constexpr game::StrImm mge1m1 {61551}; // "mge1m1"
-constexpr game::StrImm mge1m2 {61543}; // "mge1m2"
-constexpr game::StrImm mge1m3 {61542}; // "mge1m3"
-constexpr game::StrImm mge2m1 {61552}; // "mge2m1"
-constexpr game::StrImm mge2m2 {61519}; // "mge2m2"
-constexpr game::StrImm mge2m2_electrode_button {56415}; // "mge2m2_electrode_button"
-constexpr game::StrImm mge2m2_electrode_target {55535}; // "mge2m2_electrode_target"
-constexpr game::StrImm mge3m1 {61553}; // "mge3m1"
-constexpr game::StrImm mge4m1 {61554}; // "mge4m1"
-constexpr game::StrImm mge5m1 {61555}; // "mge5m1"
-constexpr game::StrImm mge_gm1 {61527}; // "mge%gm1"
-constexpr game::StrImm mghub_presser {61536}; // "mghub_presser"
-constexpr game::StrImm mghub_test_sink {61501}; // "mghub_test_sink"
-constexpr game::StrImm mghubtest {61500}; // "mghubtest"
-constexpr game::StrImm mghubtest_actual_episode_gate_next_s {61556}; // "mghubtest: actual episode gate next %s\n"
-constexpr game::StrImm mghubtest_actual_final_gate_next_s {61541}; // "mghubtest: actual final gate next %s\n"
-constexpr game::StrImm mghubtest_actual_return_exit_next_s {61540}; // "mghubtest: actual return exit next %s\n"
-constexpr game::StrImm mghubtest_actual_route_exit_next_s {61544}; // "mghubtest: actual route exit next %s\n"
-constexpr game::StrImm mghubtest_actual_rune_g_map_s {61538}; // "mghubtest: actual rune %g map %s flags %g locked %g\n"
-constexpr game::StrImm mghubtest_died_health_g_deadflag_g {61548}; // "mghubtest: died health %g deadflag %g\n"
-constexpr game::StrImm mghubtest_hands_shells_g_weapons_g {61492}; // "mghubtest: hands shells %g weapons %g/%g clips %g/%g ids ..."
-constexpr game::StrImm mghubtest_holster0_weapon_g_clip_g {61493}; // "mghubtest: holster0 weapon %g clip %g id %g\n"
-constexpr game::StrImm mghubtest_holster1_weapon_g_clip_g {61494}; // "mghubtest: holster1 weapon %g clip %g id %g\n"
-constexpr game::StrImm mghubtest_holster2_weapon_g_clip_g {61495}; // "mghubtest: holster2 weapon %g clip %g id %g\n"
-constexpr game::StrImm mghubtest_holster3_weapon_g_clip_g {61496}; // "mghubtest: holster3 weapon %g clip %g id %g\n"
-constexpr game::StrImm mghubtest_holster4_weapon_g_clip_g {61497}; // "mghubtest: holster4 weapon %g clip %g id %g\n"
-constexpr game::StrImm mghubtest_holster5_weapon_g_clip_g {61498}; // "mghubtest: holster5 weapon %g clip %g id %g\n"
-constexpr game::StrImm mghubtest_intermission_g_next_s_map {61531}; // "mghubtest: intermission %g next %s map %s\n"
-constexpr game::StrImm mghubtest_machine_developer_campaign {61558}; // "mghubtest: Machine developer campaign required\n"
-constexpr game::StrImm mghubtest_missing_or_sealed_episode_gate {61557}; // "mghubtest: missing or sealed episode gate\n"
-constexpr game::StrImm mghubtest_monster_s_health_g_dist {61549}; // "mghubtest: monster %s health %g dist %g enemy %s frame %g\n"
-constexpr game::StrImm mghubtest_player_health_g_max_g {61491}; // "mghubtest: player health %g max %g origin %v skill %g int..."
-constexpr game::StrImm mghubtest_press_intermission_g_dead_g {61534}; // "mghubtest: press (intermission %g dead %g)\n"
-constexpr game::StrImm mghubtest_puzzle_needs_mge2m2_nl {61520}; // "mghubtest: puzzle needs mge2m2\n"
-constexpr game::StrImm mghubtest_report_map_s_flags_g {61489}; // "mghubtest: report map %s flags %g indicators %g active %g..."
-constexpr game::StrImm mghubtest_seeded_all_six_independent {61539}; // "mghubtest: seeded all six independent holster clips/ids; ..."
-constexpr game::StrImm mghubtest_spawned_s_model_s_health {61550}; // "mghubtest: spawned %s model %s health %g\n"
-constexpr game::StrImm mghubtest_unit_needs_machine_hub_nl {61499}; // "mghubtest: unit needs Machine hub\n"
-constexpr game::StrImm mghubtest_walk_s_no_open_exit {61547}; // "mghubtest: walk %s no open exit\n"
-constexpr game::StrImm mghubtest_walk_s_s_s_skill {61546}; // "mghubtest: walk %s %s -> %s skill %g flags %g\n"
-constexpr game::StrImm mghubtest_walk_spot_v_fits_g {61545}; // "mghubtest: walk spot %v fits %g exit box %v %v player %v ..."
-constexpr game::StrImm misc_rune_indicator {61488}; // "misc_rune_indicator"
-constexpr game::StrImm monster_ogre_marksman {53665}; // "monster_ogre_marksman"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm open_rune_shell {61518}; // "open_rune_shell"
-constexpr game::StrImm physical_electrode_button_invokes_native {61524}; // "physical electrode button invokes native once-only effect"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm puzzle {61511}; // "puzzle"
-constexpr game::StrImm return_chooses_authored_spot_and_clears {
-    61506}; // "return chooses authored spot and clears only last-pickup ..."
-constexpr game::StrImm rune_records_owned_bit_plus_last {61503}; // "rune records owned bit plus last pickup"
-constexpr game::StrImm rune_shell {61507}; // "rune_shell"
-constexpr game::StrImm rune_shell_plinth_unlock {61526}; // "rune_shell_plinth_unlock"
-constexpr game::StrImm rune_starts_locked_after_authored_fixer {61521}; // "rune starts locked after authored fixer delay"
-constexpr game::StrImm rune_target_fires_exactly_once {61504}; // "rune target fires exactly once"
-constexpr game::StrImm start {54065}; // "start"
-constexpr game::StrImm start_g {61505}; // "start_%g"
-constexpr game::StrImm trigger_changelevel {55380}; // "trigger_changelevel"
-constexpr game::StrImm unlocked_physical_rune_awards_second {61510}; // "unlocked physical rune awards second episode and runs tar..."
-constexpr game::StrImm vr_mg_hub_test {52681}; // "vr_mg_hub_test"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -176,11 +87,11 @@ void MG1_H_Sink (Ent self)
 void MG1_H_Report ()
 {
 	QCPP_FN (MG1_H_Report);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	float count = 0.0f;
 	float ghosts = 0.0f;
 	float active = 0.0f;
-	int e = bi::find (G->world, fld::classname, qstr::misc_rune_indicator).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("misc_rune_indicator")).ofs ();
 	while (frame.turn () && e)
 	{
 		count = count + 1.0f;
@@ -192,23 +103,29 @@ void MG1_H_Report ()
 		{
 			active = active + 1.0f;
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::misc_rune_indicator).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("misc_rune_indicator")).ofs ();
 	}
 	// dprint(sprintf("mghubtest: report map %s flags %g indicators %g active %g ghosts %g finalgate %g\n",mapname,serverflags,count,active,ghosts,!!find(world,classna
-	float t0 = QCPP_ENOT (bi::find (G->world, fld::classname, qstr::hub_trigger_changelevel).ofs ());
-	bi::dprint (
-	    bi::sprintf (qstr::mghubtest_report_map_s_flags_g, G->mapname, G->serverflags, count, active, ghosts, float (!t0)));
+	float t0 = QCPP_ENOT (bi::find (G->world, fld::classname, QS ("hub_trigger_changelevel")).ofs ());
+	bi::dprint (bi::sprintf (QS ("mghubtest: report map %s flags %g indicators %g active %g ghosts %g finalgate %g\n"),
+	                         G->mapname,
+	                         G->serverflags,
+	                         count,
+	                         active,
+	                         ghosts,
+	                         float (!t0)));
 	// dprint(sprintf("mghubtest: player health %g max %g origin %v skill %g intermission %g armor %g items %g\n",p.health,p.max_health,p.origin,cvar_hget(cvarh_skill)
-	bi::dprint (bi::sprintf (qstr::mghubtest_player_health_g_max_g,
-	                         E (p)->health,
-	                         E (p)->max_health,
-	                         E (p)->origin,
-	                         qbi::cvar_hget (G->cvarh_skill),
-	                         G->intermission_running,
-	                         E (p)->armorvalue,
-	                         E (p)->items));
+	bi::dprint (
+	    bi::sprintf (QS ("mghubtest: player health %g max %g origin %v skill %g intermission %g armor %g items %g\n"),
+	                 E (p)->health,
+	                 E (p)->max_health,
+	                 E (p)->origin,
+	                 qbi::cvar_hget (G->cvarh_skill),
+	                 G->intermission_running,
+	                 E (p)->armorvalue,
+	                 E (p)->items));
 	// dprint(sprintf("mghubtest: hands shells %g weapons %g/%g clips %g/%g ids %g/%g\n",p.ammo_shells,p.weapon,p.weapon2,p.weaponinst.wi_clip,p.weaponinst2.wi_clip,p.
-	bi::dprint (bi::sprintf (qstr::mghubtest_hands_shells_g_weapons_g,
+	bi::dprint (bi::sprintf (QS ("mghubtest: hands shells %g weapons %g/%g clips %g/%g ids %g/%g\n"),
 	                         E (p)->ammo_shells,
 	                         E (p)->weapon,
 	                         E (p)->weapon2,
@@ -216,27 +133,27 @@ void MG1_H_Report ()
 	                         E (E (p)->weaponinst2)->wi_clip,
 	                         E (E (p)->weaponinst)->wi_uid,
 	                         E (E (p)->weaponinst2)->wi_uid));
-	bi::dprint (bi::sprintf (qstr::mghubtest_holster0_weapon_g_clip_g,
+	bi::dprint (bi::sprintf (QS ("mghubtest: holster0 weapon %g clip %g id %g\n"),
 	                         E (p)->holsterweapon0,
 	                         E (E (p)->holsterweaponinst0)->wi_clip,
 	                         E (E (p)->holsterweaponinst0)->wi_uid));
-	bi::dprint (bi::sprintf (qstr::mghubtest_holster1_weapon_g_clip_g,
+	bi::dprint (bi::sprintf (QS ("mghubtest: holster1 weapon %g clip %g id %g\n"),
 	                         E (p)->holsterweapon1,
 	                         E (E (p)->holsterweaponinst1)->wi_clip,
 	                         E (E (p)->holsterweaponinst1)->wi_uid));
-	bi::dprint (bi::sprintf (qstr::mghubtest_holster2_weapon_g_clip_g,
+	bi::dprint (bi::sprintf (QS ("mghubtest: holster2 weapon %g clip %g id %g\n"),
 	                         E (p)->holsterweapon2,
 	                         E (E (p)->holsterweaponinst2)->wi_clip,
 	                         E (E (p)->holsterweaponinst2)->wi_uid));
-	bi::dprint (bi::sprintf (qstr::mghubtest_holster3_weapon_g_clip_g,
+	bi::dprint (bi::sprintf (QS ("mghubtest: holster3 weapon %g clip %g id %g\n"),
 	                         E (p)->holsterweapon3,
 	                         E (E (p)->holsterweaponinst3)->wi_clip,
 	                         E (E (p)->holsterweaponinst3)->wi_uid));
-	bi::dprint (bi::sprintf (qstr::mghubtest_holster4_weapon_g_clip_g,
+	bi::dprint (bi::sprintf (QS ("mghubtest: holster4 weapon %g clip %g id %g\n"),
 	                         E (p)->holsterweapon4,
 	                         E (E (p)->holsterweaponinst4)->wi_clip,
 	                         E (E (p)->holsterweaponinst4)->wi_uid));
-	bi::dprint (bi::sprintf (qstr::mghubtest_holster5_weapon_g_clip_g,
+	bi::dprint (bi::sprintf (QS ("mghubtest: holster5 weapon %g clip %g id %g\n"),
 	                         E (p)->holsterweapon5,
 	                         E (E (p)->holsterweaponinst5)->wi_clip,
 	                         E (E (p)->holsterweaponinst5)->wi_uid));
@@ -246,25 +163,25 @@ void MG1_H_Report ()
 void MG1_H_Unit ()
 {
 	QCPP_FN (MG1_H_Unit);
-	if (QI (QCPP_SNE (G->mapname, qstr::hub)))
+	if (QI (QCPP_SNE (G->mapname, QS ("hub"))))
 	{
-		bi::dprint (qstr::mghubtest_unit_needs_machine_hub_nl);
+		bi::dprint (QS ("mghubtest: unit needs Machine hub\n"));
 		return;
 	}
 	int caller = G->self.ofs ();
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	float flags = G->serverflags;
-	qc::VR_Test_Begin (qstr::mghubtest);
+	qc::VR_Test_Begin (QS ("mghubtest"));
 	float i = 1.0f;
 	float bit = 1.0f;
 	int sink = bi::spawn ().ofs ();
-	Ent (sink).set (&qfields::targetname, qstr::mghub_test_sink);
+	Ent (sink).set (&qfields::targetname, QS ("mghub_test_sink"));
 	Ent (sink).set (&qfields::use, game::Fn (fnum::MG1_H_Sink));
 	while (frame.turn () && (i <= 5.0f))
 	{
 		int rune = bi::spawn ().ofs ();
 		G->self = Ent (rune);
-		Ent (rune).set (&qfields::classname, qstr::item_sigil);
+		Ent (rune).set (&qfields::classname, QS ("item_sigil"));
 		Ent (rune).set (&qfields::spawnflags, bit);
 		int t1 = QCPP_ADDRESS (rune, fld::target, 345693);
 		QCPP_STOREP (t1, E (sink)->targetname);
@@ -273,20 +190,20 @@ void MG1_H_Unit ()
 		G->serverflags = 0.0f;
 		Ent (rune).set (&qfields::MG1_rune_locked, 1.0f);
 		qc::MG1_sigil_touch ();
-		qc::VR_Test_Check (float ((G->serverflags == 0.0f) && QCPP_SNE (E (rune)->model, qstr::empty)),
-		                   qstr::locked_rune_refuses_collection);
+		qc::VR_Test_Check (float ((G->serverflags == 0.0f) && QCPP_SNE (E (rune)->model, QS (""))),
+		                   QS ("locked rune refuses collection"));
 		Ent (rune).set (&qfields::MG1_rune_locked, 0.0f);
 		qc::itemTouch ();
 		qc::VR_Test_Check (float (((float)((int)G->serverflags & (int)31.0f) == bit) && (qc::MG1_LastRune () == bit)),
-		                   qstr::rune_records_owned_bit_plus_last);
+		                   QS ("rune records owned bit plus last pickup"));
 		qc::itemTouch ();
-		qc::VR_Test_Check (float (E (sink)->cnt == i), qstr::rune_target_fires_exactly_once);
+		qc::VR_Test_Check (float (E (sink)->cnt == i), QS ("rune target fires exactly once"));
 		int spot = qc::MG1_ReturnSpawn ().ofs ();
 		// VR_Test_Check(spot.netname == sprintf("start_%g", i) && MG1_LastRune() == 0 && (serverflags & 31) == bit,"return chooses authored spot and clears only last-pick
 		float t0 = E (spot)->netname.bits ();
-		qc::VR_Test_Check (float (QCPP_SEQ (QI (t0), bi::sprintf (qstr::start_g, i).id ()) &&
+		qc::VR_Test_Check (float (QCPP_SEQ (QI (t0), bi::sprintf (QS ("start_%g"), i).id ()) &&
 		                          (qc::MG1_LastRune () == 0.0f) && ((float)((int)G->serverflags & (int)31.0f) == bit)),
-		                   qstr::return_chooses_authored_spot_and_clears);
+		                   QS ("return chooses authored spot and clears only last-pickup bits"));
 		bi::remove (Ent (rune));
 		bit = bit * 2.0f;
 		i = i + 1.0f;
@@ -304,11 +221,11 @@ void MG1_H_PuzzleDone ()
 	int t1 = I (86274); // (read before written on a path: the VM's slot)
 	int manager = G->self.ofs ();
 	int p = E (G->self)->MG1_H_player.ofs ();
-	int door = bi::find (G->world, fld::targetname, qstr::rune_shell).ofs ();
+	int door = bi::find (G->world, fld::targetname, QS ("rune_shell")).ofs ();
 	float opened = 0.0f;
 	while (frame.turn () && door)
 	{
-		int t0 = QI (QCPP_SEQ (E (door)->classname, qstr::door));
+		int t0 = QI (QCPP_SEQ (E (door)->classname, QS ("door")));
 		if (t0)
 		{
 			t1 = QI (E (door)->use == game::Fn (fnum::door_use));
@@ -325,18 +242,18 @@ void MG1_H_PuzzleDone ()
 				opened = opened + 1.0f;
 			}
 		}
-		door = bi::find (Ent (door), fld::targetname, qstr::rune_shell).ofs ();
+		door = bi::find (Ent (door), fld::targetname, QS ("rune_shell")).ofs ();
 	}
-	qc::VR_Test_Check (float (opened == 8.0f), qstr::all_eight_authored_shell_panels_move);
-	int rune = bi::find (G->world, fld::classname, qstr::item_sigil).ofs ();
-	qc::VR_Test_Check (float (!E (rune)->MG1_rune_locked), qstr::authored_shell_button_unlocks_physical);
+	qc::VR_Test_Check (float (opened == 8.0f), QS ("all eight authored shell panels move by dest2 at speed500"));
+	int rune = bi::find (G->world, fld::classname, QS ("item_sigil")).ofs ();
+	qc::VR_Test_Check (float (!E (rune)->MG1_rune_locked), QS ("authored shell button unlocks physical rune pickup"));
 	G->self = Ent (rune);
 	G->other = Ent (p);
 	qc::MG1_sigil_touch ();
 	qc::VR_Test_Check (float ((float)((int)G->serverflags & (int)2.0f) && (qc::MG1_LastRune () == 2.0f) &&
-	                          QCPP_SEQ (E (rune)->model, qstr::empty)),
-	                   qstr::unlocked_physical_rune_awards_second);
-	qc::VR_Test_VerdictPart (qstr::puzzle);
+	                          QCPP_SEQ (E (rune)->model, QS (""))),
+	                   QS ("unlocked physical rune awards second episode and runs targets"));
+	qc::VR_Test_VerdictPart (QS ("puzzle"));
 	bi::remove (Ent (manager));
 }
 
@@ -347,17 +264,17 @@ void MG1_H_PuzzleOpen ()
 	float t1;
 	int manager = G->self.ofs ();
 	int p = E (G->self)->MG1_H_player.ofs ();
-	qc::VR_Test_Check (float (QCPP_ENOT (bi::find (G->world, fld::classname, qstr::mge2m2_electrode_target).ofs ())),
-	                   qstr::all_four_matched_electrode_endpoints);
-	int counter = bi::find (G->world, fld::targetname, qstr::electrode_counter).ofs ();
+	qc::VR_Test_Check (float (QCPP_ENOT (bi::find (G->world, fld::classname, QS ("mge2m2_electrode_target")).ofs ())),
+	                   QS ("all four matched electrode endpoints removed after physical presses"));
+	int counter = bi::find (G->world, fld::targetname, QS ("electrode_counter")).ofs ();
 	float t0 = QCPP_ENOT (counter);
 	if (!QI (t0))
 	{
 		t1 = E (counter)->count == 0.0f;
 	}
-	qc::VR_Test_Check (float (t0 || t1), qstr::authored_delayed_relays_complete_four);
-	qc::VR_Test_Check (float (QCPP_ENOT (bi::find (G->world, fld::targetname, qstr::electrode_fx_repeater).ofs ())),
-	                   qstr::counter_cancels_authored_repeating);
+	qc::VR_Test_Check (float (t0 || t1), QS ("authored delayed relays complete four-input counter"));
+	qc::VR_Test_Check (float (QCPP_ENOT (bi::find (G->world, fld::targetname, QS ("electrode_fx_repeater")).ofs ())),
+	                   QS ("counter cancels authored repeating electrode lightning"));
 	int enemy = bi::nextent (G->world).ofs ();
 	while (frame.turn () && enemy)
 	{
@@ -370,31 +287,31 @@ void MG1_H_PuzzleOpen ()
 		}
 		enemy = next;
 	}
-	int door = bi::find (G->world, fld::targetname, qstr::rune_shell).ofs ();
+	int door = bi::find (G->world, fld::targetname, QS ("rune_shell")).ofs ();
 	float panels = 0.0f;
 	while (frame.turn () && door)
 	{
-		t0 = QCPP_SEQ (E (door)->classname, qstr::door) && (E (door)->use == game::Fn (fnum::door_use));
+		t0 = QCPP_SEQ (E (door)->classname, QS ("door")) && (E (door)->use == game::Fn (fnum::door_use));
 		if (QI (t0))
 		{
 			t0 = QF (QCPP_ADDRESS (door, fld::MG1_H_origin, 345885));
 			QCPP_STOREPV3 (QI (t0), E (door)->origin);
 			panels = panels + 1.0f;
 		}
-		door = bi::find (Ent (door), fld::targetname, qstr::rune_shell).ofs ();
+		door = bi::find (Ent (door), fld::targetname, QS ("rune_shell")).ofs ();
 	}
-	qc::VR_Test_Check (float (panels == 8.0f), qstr::eight_authored_rune_egg_panels_retained);
-	int button = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
+	qc::VR_Test_Check (float (panels == 8.0f), QS ("eight authored rune egg panels retained"));
+	int button = bi::find (G->world, fld::classname, QS ("func_button")).ofs ();
 	while (frame.turn ())
 	{
 		if (button)
 		{
-			t0 = QCPP_SNE (E (button)->target, qstr::open_rune_shell);
+			t0 = QCPP_SNE (E (button)->target, QS ("open_rune_shell"));
 		}
 		t0 = QF (button) && t0;
 		if (!QI (t0))
 			break;
-		button = bi::find (Ent (button), fld::classname, qstr::func_button).ofs ();
+		button = bi::find (Ent (button), fld::classname, QS ("func_button")).ofs ();
 	}
 	G->self = Ent (button);
 	G->other = Ent (p);
@@ -409,30 +326,30 @@ void MG1_H_Puzzle ()
 {
 	QCPP_FN (MG1_H_Puzzle);
 	float t1;
-	if (QI (QCPP_SNE (G->mapname, qstr::mge2m2)))
+	if (QI (QCPP_SNE (G->mapname, QS ("mge2m2"))))
 	{
-		bi::dprint (qstr::mghubtest_puzzle_needs_mge2m2_nl);
+		bi::dprint (QS ("mghubtest: puzzle needs mge2m2\n"));
 		return;
 	}
 	int caller = G->self.ofs ();
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	qc::VR_Test_Begin (qstr::mghubtest);
-	int rune = bi::find (G->world, fld::classname, qstr::item_sigil).ofs ();
-	qc::VR_Test_Check (E (rune)->MG1_rune_locked, qstr::rune_starts_locked_after_authored_fixer);
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
+	qc::VR_Test_Begin (QS ("mghubtest"));
+	int rune = bi::find (G->world, fld::classname, QS ("item_sigil")).ofs ();
+	qc::VR_Test_Check (E (rune)->MG1_rune_locked, QS ("rune starts locked after authored fixer delay"));
 	float flags = G->serverflags;
 	G->self = Ent (rune);
 	G->other = Ent (p);
 	QCALLD (E (rune)->handtouch);
 	qc::VR_Test_Check (float (QCPP_ENOT (E (rune)->carry_player) && (G->serverflags == flags)),
-	                   qstr::locked_physical_object_cannot_be_grabbed);
+	                   QS ("locked physical object cannot be grabbed or collected"));
 	qc::MG1_sigil_touch ();
 	float t0 = G->serverflags == flags;
 	if (QI (t0))
 	{
-		t1 = QCPP_SNE (E (rune)->model, qstr::empty);
+		t1 = QCPP_SNE (E (rune)->model, QS (""));
 	}
-	qc::VR_Test_Check (float (t0 && t1), qstr::locked_carry_callback_cannot_bypass);
-	int b = bi::find (G->world, fld::classname, qstr::mge2m2_electrode_button).ofs ();
+	qc::VR_Test_Check (float (t0 && t1), QS ("locked carry callback cannot bypass puzzle"));
+	int b = bi::find (G->world, fld::classname, QS ("mge2m2_electrode_button")).ofs ();
 	float buttons = 0.0f;
 	while (frame.turn () && b)
 	{
@@ -452,21 +369,22 @@ void MG1_H_Puzzle ()
 			QCALLD (E (b)->handtouch);
 		}
 		t0 = E (b)->MG1_electrode_pressed;
-		qc::VR_Test_Check (float (t0 && (E (b)->state == qk::STATE_UP)), qstr::physical_electrode_button_invokes_native);
-		b = bi::find (Ent (b), fld::classname, qstr::mge2m2_electrode_button).ofs ();
+		qc::VR_Test_Check (float (t0 && (E (b)->state == qk::STATE_UP)),
+		                   QS ("physical electrode button invokes native once-only effect"));
+		b = bi::find (Ent (b), fld::classname, QS ("mge2m2_electrode_button")).ofs ();
 	}
-	qc::VR_Test_Check (float (buttons == 4.0f), qstr::all_four_authored_electrodes_retained);
-	b = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
+	qc::VR_Test_Check (float (buttons == 4.0f), QS ("all four authored electrodes retained"));
+	b = bi::find (G->world, fld::classname, QS ("func_button")).ofs ();
 	while (frame.turn ())
 	{
 		if (b)
 		{
-			t0 = QCPP_SNE (E (b)->target, qstr::rune_shell_plinth_unlock);
+			t0 = QCPP_SNE (E (b)->target, QS ("rune_shell_plinth_unlock"));
 		}
 		t0 = QF (b) && t0;
 		if (!QI (t0))
 			break;
-		b = bi::find (Ent (b), fld::classname, qstr::func_button).ofs ();
+		b = bi::find (Ent (b), fld::classname, QS ("func_button")).ofs ();
 	}
 	G->self = Ent (b);
 	G->other = Ent (p);
@@ -486,27 +404,27 @@ Ent MG1_H_NextExit (float alt)
 	int first = G->world.ofs ();
 	float i = 1.0f;
 	float bit = 1.0f;
-	float t0 = QCPP_SEQ (G->mapname, qstr::hub);
+	float t0 = QCPP_SEQ (G->mapname, QS ("hub"));
 	if (QI (t0))
 	{
-		e = bi::find (G->world, fld::classname, qstr::hub_trigger_changelevel).ofs ();
+		e = bi::find (G->world, fld::classname, QS ("hub_trigger_changelevel")).ofs ();
 		while (frame.turn () && QCPP_ENOT (e) && (i <= 5.0f))
 		{
 			t0 = (float)((int)G->serverflags & (int)bit);
 			if (!QI (t0))
 			{
-				e = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
+				e = bi::find (G->world, fld::classname, QS ("trigger_changelevel")).ofs ();
 				while (frame.turn ())
 				{
 					if (e)
 					{
 						t0 = E (e)->map.bits ();
-						t0 = QCPP_SNE (QI (t0), bi::sprintf (qstr::mge_gm1, i).id ());
+						t0 = QCPP_SNE (QI (t0), bi::sprintf (QS ("mge%gm1"), i).id ());
 					}
 					t0 = QF (e) && t0;
 					if (!QI (t0))
 						break;
-					e = bi::find (Ent (e), fld::classname, qstr::trigger_changelevel).ofs ();
+					e = bi::find (Ent (e), fld::classname, QS ("trigger_changelevel")).ofs ();
 				}
 			}
 			bit = bit * 2.0f;
@@ -514,7 +432,7 @@ Ent MG1_H_NextExit (float alt)
 		}
 		return Ent (e);
 	}
-	first = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
+	first = bi::find (G->world, fld::classname, QS ("trigger_changelevel")).ofs ();
 	if (!QI (alt))
 	{
 		return Ent (first);
@@ -529,7 +447,7 @@ Ent MG1_H_NextExit (float alt)
 		t0 = QF (e) && t0;
 		if (!QI (t0))
 			break;
-		e = bi::find (Ent (e), fld::classname, qstr::trigger_changelevel).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("trigger_changelevel")).ofs ();
 	}
 	return Ent (e);
 }
@@ -540,14 +458,15 @@ void MG1_H_RouteAutorun ()
 	QCPP_FN (MG1_H_RouteAutorun);
 	float stage = qbi::cvar_hget (G->cvarh_vr_mg_route_stage);
 	bool t1 = G->time < 1.0f;
-	if ((((!stage) || G->MG1_H_autoran) || t1) || QCPP_ENOT (bi::find (G->world, fld::classname, qstr::player).ofs ()))
+	if ((((!stage) || G->MG1_H_autoran) || t1) || QCPP_ENOT (bi::find (G->world, fld::classname, QS ("player")).ofs ()))
 	{
 		return;
 	}
 	G->MG1_H_autoran = 1.0f;
 	// (MG3: M3-29's sweep)
-	bi::localcmd (
-	    bi::sprintf (qstr::exec_s_g_cfg_nl, qc::MG3_Campaign () != 0.0f ? qstr::mg3route.id () : qstr::mg1route.id (), stage));
+	bi::localcmd (bi::sprintf (QS ("exec %s%g.cfg\n"),
+	                           qc::MG3_Campaign () != 0.0f ? QS ("mg3route").id () : QS ("mg1route").id (),
+	                           stage));
 }
 
 // vr_mg_hub_test.qc:145
@@ -556,13 +475,13 @@ void MG1_H_PresserThink (Ent self)
 	QCPP_FN (MG1_H_PresserThink);
 	float t1;
 	int t0;
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	self.set (&qfields::nextthink, G->time);
 	if (G->intermission_running != self->MG1_H_inter)
 	{
 		bi::dprint (
-		    bi::sprintf (qstr::mghubtest_intermission_g_next_s_map, G->intermission_running, G->nextmap, G->mapname));
-		t1 = QCPP_SEQ (G->nextmap, qstr::start);
+		    bi::sprintf (QS ("mghubtest: intermission %g next %s map %s\n"), G->intermission_running, G->nextmap, G->mapname));
+		t1 = QCPP_SEQ (G->nextmap, QS ("start"));
 		t0 = QI ((G->intermission_running >= 2.0f) && t1);
 		if (t0)
 		{
@@ -575,8 +494,8 @@ void MG1_H_PresserThink (Ent self)
 		}
 		if (QF (t0) && t1 && !G->coop && (G->intermission_running >= 3.0f || !self->MG1_H_text))
 		{
-			bi::localcmd (Str (qc::MG3_Campaign () != 0.0f ? qstr::exec_mg3route_end_cfg_nl.id ()
-			                                               : qstr::exec_mg1route_end_cfg_nl.id ()));
+			bi::localcmd (Str (qc::MG3_Campaign () != 0.0f ? QS ("exec mg3route_end.cfg\n").id ()
+			                                               : QS ("exec mg1route_end.cfg\n").id ()));
 		}
 		self.set (&qfields::MG1_H_inter, G->intermission_running);
 	}
@@ -599,8 +518,9 @@ void MG1_H_PresserThink (Ent self)
 	}
 	if (QF (t0) || t1)
 	{
-		bi::dprint (bi::sprintf (qstr::mghubtest_press_intermission_g_dead_g, G->intermission_running, E (p)->deadflag));
-		bi::localcmd (qstr::jump_nl_wait_nl_jump_nl);
+		bi::dprint (
+		    bi::sprintf (QS ("mghubtest: press (intermission %g dead %g)\n"), G->intermission_running, E (p)->deadflag));
+		bi::localcmd (QS ("+jump\nwait\n-jump\n"));
 		self.set (&qfields::ltime, G->time + 1.5f);
 	}
 }
@@ -609,12 +529,12 @@ void MG1_H_PresserThink (Ent self)
 void MG1_H_Presser ()
 {
 	QCPP_FN (MG1_H_Presser);
-	if (QI (bi::find (G->world, fld::classname, qstr::mghub_presser).bits ()))
+	if (QI (bi::find (G->world, fld::classname, QS ("mghub_presser")).bits ()))
 	{
 		return;
 	}
 	int e = bi::spawn ().ofs ();
-	Ent (e).set (&qfields::classname, qstr::mghub_presser);
+	Ent (e).set (&qfields::classname, QS ("mghub_presser"));
 	Ent (e).set (&qfields::think, game::Fn (fnum::MG1_H_PresserThink));
 	Ent (e).set (&qfields::nextthink, G->time);
 }
@@ -701,7 +621,7 @@ void MG1_H_After ()
 	QCPP_FN (MG1_H_After);
 	F (OFS_PARM0) = G->cvarh_vr_mg_hub_stage;
 	QCPP_BUILTIN (346313, 1, 241); // cvar_hget
-	bi::sprintf (qstr::exec_mghub_after_g_cfg_nl, F (OFS_RETURN));
+	bi::sprintf (QS ("exec mghub_after%g.cfg\n"), F (OFS_RETURN));
 	bi::localcmd (Str (QI (F (OFS_RETURN))));
 }
 
@@ -714,18 +634,18 @@ void MG1_H_Route (float request)
 	    ternary_77515, ternary_77516, ternary_77517, gate_77518;
 	glm::vec3 v0;
 	caller = G->self.ofs ();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	G->activator = Ent (p);
 	G->other = Ent (p);
 	if (request == 4.0f)
 	{
-		rune = bi::find (G->world, fld::classname, qstr::item_sigil).ofs ();
+		rune = bi::find (G->world, fld::classname, QS ("item_sigil")).ofs ();
 		// if(rune) { self = rune; MG1_sigil_touch(); dprint(sprintf("mghubtest: actual rune %g map %s flags %g locked %g\n",rune.spawnflags,mapname,serverflags,rune.MG1_r
 		if (rune)
 		{
 			G->self = Ent (rune);
 			qc::MG1_sigil_touch ();
-			bi::dprint (bi::sprintf (qstr::mghubtest_actual_rune_g_map_s,
+			bi::dprint (bi::sprintf (QS ("mghubtest: actual rune %g map %s flags %g locked %g\n"),
 			                         E (rune)->spawnflags,
 			                         G->mapname,
 			                         G->serverflags,
@@ -760,41 +680,41 @@ void MG1_H_Route (float request)
 		QSETF (p, fld::holsterweaponflags5, 346403, 0.0f);
 		I (OFS_RETURN) = qc::WeaponInst_Carried (WID_SHOTGUN, 6.0f, 0.0f).ofs ();
 		QSETI (p, fld::holsterweaponinst5, 346409, I (OFS_RETURN));
-		bi::dprint (qstr::mghubtest_seeded_all_six_independent);
+		bi::dprint (QS ("mghubtest: seeded all six independent holster clips/ids; hold both grips for hand carry\n"));
 	}
 	else
 	{
 		t0 = request == 5.0f;
 		if (QI (t0))
 		{
-			exit = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
+			exit = bi::find (G->world, fld::classname, QS ("trigger_changelevel")).ofs ();
 			for (;;)
 			{
 				QCPP_LOOP ();
 				if (exit)
 				{
-					t0 = QCPP_SNE (E (exit)->map, qstr::hub);
+					t0 = QCPP_SNE (E (exit)->map, QS ("hub"));
 				}
 				t0 = QF (exit) && t0;
 				if (!QI (t0))
 					break;
-				exit = bi::find (Ent (exit), fld::classname, qstr::trigger_changelevel).ofs ();
+				exit = bi::find (Ent (exit), fld::classname, QS ("trigger_changelevel")).ofs ();
 			}
 			if (exit)
 			{
 				G->self = Ent (exit);
 				qc::changelevel_touch ();
-				bi::dprint (bi::sprintf (qstr::mghubtest_actual_return_exit_next_s, G->nextmap));
+				bi::dprint (bi::sprintf (QS ("mghubtest: actual return exit next %s\n"), G->nextmap));
 			}
 		}
 		else if (request == 6.0f)
 		{
-			gate = bi::find (G->world, fld::classname, qstr::hub_trigger_changelevel).ofs ();
+			gate = bi::find (G->world, fld::classname, QS ("hub_trigger_changelevel")).ofs ();
 			if (gate)
 			{
 				G->self = Ent (gate);
 				qc::changelevel_touch ();
-				bi::dprint (bi::sprintf (qstr::mghubtest_actual_final_gate_next_s, G->nextmap));
+				bi::dprint (bi::sprintf (QS ("mghubtest: actual final gate next %s\n"), G->nextmap));
 				qc::MG1_H_After ();
 			}
 		}
@@ -806,23 +726,23 @@ void MG1_H_Route (float request)
 				t0 = request == 16.0f;
 				if (QI (t0))
 				{
-					ternary = qstr::mge1m3.id ();
+					ternary = QS ("mge1m3").id ();
 				}
 				else
 				{
 					t0 = request == 17.0f;
 					if (QI (t0))
 					{
-						ternary_77507 = qstr::mge1m2.id ();
+						ternary_77507 = QS ("mge1m2").id ();
 					}
 					else
 					{
-						ternary_77507 = qstr::start.id ();
+						ternary_77507 = QS ("start").id ();
 					}
 					ternary = ternary_77507;
 				}
 				dest = ternary;
-				gate_77508 = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
+				gate_77508 = bi::find (G->world, fld::classname, QS ("trigger_changelevel")).ofs ();
 				for (;;)
 				{
 					QCPP_LOOP ();
@@ -833,13 +753,13 @@ void MG1_H_Route (float request)
 					t0 = QF (gate_77508) && t0;
 					if (!QI (t0))
 						break;
-					gate_77508 = bi::find (Ent (gate_77508), fld::classname, qstr::trigger_changelevel).ofs ();
+					gate_77508 = bi::find (Ent (gate_77508), fld::classname, QS ("trigger_changelevel")).ofs ();
 				}
 				if (gate_77508)
 				{
 					G->self = Ent (gate_77508);
 					qc::changelevel_touch ();
-					bi::dprint (bi::sprintf (qstr::mghubtest_actual_route_exit_next_s, G->nextmap));
+					bi::dprint (bi::sprintf (QS ("mghubtest: actual route exit next %s\n"), G->nextmap));
 				}
 			}
 			else
@@ -855,7 +775,7 @@ void MG1_H_Route (float request)
 						{
 							QSETF (p, fld::movetype, 346515, qk::MOVETYPE_NOCLIP);
 						}
-						bi::dprint (bi::sprintf (qstr::mghubtest_walk_spot_v_fits_g,
+						bi::dprint (bi::sprintf (QS ("mghubtest: walk spot %v fits %g exit box %v %v player %v %v\n"),
 						                         E (p)->origin,
 						                         G->MG1_H_spotfound,
 						                         E (walk)->absmin,
@@ -863,7 +783,7 @@ void MG1_H_Route (float request)
 						                         E (p)->mins,
 						                         E (p)->maxs));
 						QSETV3 (p, fld::velocity, 346527, glm::vec3 (0.0f, 0.0f, 0.0f));
-						bi::dprint (bi::sprintf (qstr::mghubtest_walk_s_s_s_skill,
+						bi::dprint (bi::sprintf (QS ("mghubtest: walk %s %s -> %s skill %g flags %g\n"),
 						                         G->mapname,
 						                         E (walk)->classname.bits (),
 						                         E (walk)->map.bits (),
@@ -873,7 +793,7 @@ void MG1_H_Route (float request)
 					}
 					else
 					{
-						bi::dprint (bi::sprintf (qstr::mghubtest_walk_s_no_open_exit, G->mapname));
+						bi::dprint (bi::sprintf (QS ("mghubtest: walk %s no open exit\n"), G->mapname));
 					}
 				}
 				else if (request == 35.0f)
@@ -885,7 +805,8 @@ void MG1_H_Route (float request)
 					t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 					QSETF (p, fld::flags, 346558, t0);
 					qc::T_Damage (Ent (p), G->world, G->world, E (p)->health + 1000.0f);
-					bi::dprint (bi::sprintf (qstr::mghubtest_died_health_g_deadflag_g, E (p)->health, E (p)->deadflag));
+					bi::dprint (
+					    bi::sprintf (QS ("mghubtest: died health %g deadflag %g\n"), E (p)->health, E (p)->deadflag));
 					qc::MG1_H_Presser ();
 				}
 				else
@@ -901,12 +822,13 @@ void MG1_H_Route (float request)
 								goto s346715;
 							if ((float)((int)E (m)->flags & (int)qk::FL_MONSTER) != 0.0f)
 							{
-								bi::dprint (bi::sprintf (qstr::mghubtest_monster_s_health_g_dist,
-								                         E (m)->classname.bits (),
-								                         E (m)->health,
-								                         qbi::vlen (E (m)->origin - E (p)->origin),
-								                         E (E (m)->enemy)->classname.bits (),
-								                         E (m)->frame));
+								bi::dprint (
+								    bi::sprintf (QS ("mghubtest: monster %s health %g dist %g enemy %s frame %g\n"),
+								                 E (m)->classname.bits (),
+								                 E (m)->health,
+								                 qbi::vlen (E (m)->origin - E (p)->origin),
+								                 E (E (m)->enemy)->classname.bits (),
+								                 E (m)->frame));
 							}
 							m = inRange.next ();
 						}
@@ -920,10 +842,10 @@ void MG1_H_Route (float request)
 						               (v0 + (G->v_forward * qbi::cvar_hget (G->cvarh_vr_test_spawn_dist))) +
 						                   glm::vec3 (0.0f, 0.0f, 24.0f));
 						QSETF (mk, fld::angles_y, 346620, E (p)->v_angle.y + 180.0f);
-						QSETI (mk, fld::classname, 346622, qstr::monster_ogre_marksman.id ());
+						QSETI (mk, fld::classname, 346622, QS ("monster_ogre_marksman").id ());
 						G->self = Ent (mk);
 						qc::monster_ogre_marksman (game::self ());
-						bi::dprint (bi::sprintf (qstr::mghubtest_spawned_s_model_s_health,
+						bi::dprint (bi::sprintf (QS ("mghubtest: spawned %s model %s health %g\n"),
 						                         E (mk)->classname.bits (),
 						                         E (mk)->model.bits (),
 						                         E (mk)->health));
@@ -945,7 +867,7 @@ void MG1_H_Route (float request)
 									t1 = (float)((int)G->serverflags & (int)31.0f) == 31.0f;
 								}
 								t0 = t0 && t1;
-								if (t0 && QCPP_SNE (G->nextmap, qstr::start))
+								if (t0 && QCPP_SNE (G->nextmap, QS ("start")))
 								{
 									qc::ExitIntermission ();
 								}
@@ -958,32 +880,32 @@ void MG1_H_Route (float request)
 						t0 = request == 11.0f;
 						if (QI (t0))
 						{
-							ternary_77514 = qstr::mge1m1.id ();
+							ternary_77514 = QS ("mge1m1").id ();
 						}
 						else
 						{
 							t0 = request == 12.0f;
 							if (QI (t0))
 							{
-								ternary_77515 = qstr::mge2m1.id ();
+								ternary_77515 = QS ("mge2m1").id ();
 							}
 							else
 							{
 								t0 = request == 13.0f;
 								if (QI (t0))
 								{
-									ternary_77516 = qstr::mge3m1.id ();
+									ternary_77516 = QS ("mge3m1").id ();
 								}
 								else
 								{
 									t0 = request == 14.0f;
 									if (QI (t0))
 									{
-										ternary_77517 = qstr::mge4m1.id ();
+										ternary_77517 = QS ("mge4m1").id ();
 									}
 									else
 									{
-										ternary_77517 = qstr::mge5m1.id ();
+										ternary_77517 = QS ("mge5m1").id ();
 									}
 									ternary_77516 = ternary_77517;
 								}
@@ -992,7 +914,7 @@ void MG1_H_Route (float request)
 							ternary_77514 = ternary_77515;
 						}
 						dest_77513 = ternary_77514;
-						gate_77518 = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
+						gate_77518 = bi::find (G->world, fld::classname, QS ("trigger_changelevel")).ofs ();
 						for (;;)
 						{
 							QCPP_LOOP ();
@@ -1003,18 +925,18 @@ void MG1_H_Route (float request)
 							t0 = QF (gate_77518) && t0;
 							if (!QI (t0))
 								break;
-							gate_77518 = bi::find (Ent (gate_77518), fld::classname, qstr::trigger_changelevel).ofs ();
+							gate_77518 = bi::find (Ent (gate_77518), fld::classname, QS ("trigger_changelevel")).ofs ();
 						}
 						if (gate_77518)
 						{
 							G->self = Ent (gate_77518);
 							qc::changelevel_touch ();
-							bi::dprint (bi::sprintf (qstr::mghubtest_actual_episode_gate_next_s, G->nextmap));
+							bi::dprint (bi::sprintf (QS ("mghubtest: actual episode gate next %s\n"), G->nextmap));
 							qc::MG1_H_After ();
 						}
 						else
 						{
-							bi::dprint (qstr::mghubtest_missing_or_sealed_episode_gate);
+							bi::dprint (QS ("mghubtest: missing or sealed episode gate\n"));
 						}
 					}
 				}
@@ -1037,10 +959,10 @@ void MG1_H_TestFrame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_mg_hub_test, qstr::n0);
+	bi::cvar_set (QS ("vr_mg_hub_test"), QS ("0"));
 	if (!QI (qc::MG1_Campaign ()))
 	{
-		bi::dprint (qstr::mghubtest_machine_developer_campaign);
+		bi::dprint (QS ("mghubtest: Machine developer campaign required\n"));
 		return;
 	}
 	int oldself = G->self.ofs ();

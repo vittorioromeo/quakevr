@@ -65,95 +65,6 @@ constexpr int VR_NPH_End = 21642;
 constexpr int VR_NPH_Frame = 21643;
 constexpr int VR_NailPistol_SpikeTouch = 3582;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_pair_of_nail_pistols_held {75333}; // "a pair of nail pistols: held %g, %g nails right, %g left"
-constexpr game::StrImm a_shot_from_the_new_magazine {75326}; // "a shot from the new magazine: %g shots, clip %g"
-constexpr game::StrImm an_armed_grunt_s_nail_pistol {75331}; // "an armed grunt's nail pistol (%s): %g nails fired"
-constexpr game::StrImm attack_nl {58719}; // "+attack\n"
-constexpr game::StrImm attack_nl_2 {58720}; // "-attack\n"
-constexpr game::StrImm body_shots_the_grunt_died_to {75330}; // "body shots: the grunt died to %g (want 3-4), the last x%.2f"
-constexpr game::StrImm both_hands {75302}; // "both hands"
-constexpr game::StrImm case_g_flight_g_deg_off {75288}; // "case %g: flight %g deg off the shot line, impact %g deg (..."
-constexpr game::StrImm case_g_timed_out_step_g {75287}; // "case %g timed out (step %g)"
-constexpr game::StrImm delay_0_19_s_after_the {75341}; // "delay: 0.19 s after the seat, still locked back (frame %g..."
-constexpr game::StrImm delay_emptied_locked_back_frame_g {75340}; // "delay: emptied, locked back (frame %g)"
-constexpr game::StrImm delay_fires_once_closed_g_shots {75343}; // "delay: fires once closed (%g shots, want 1)"
-constexpr game::StrImm delay_racked_once_at_frame_g {75342}; // "delay: racked once at frame %g (seated at 4; want 0.25 s ..."
-constexpr game::StrImm ejected_an_empty_magazine_s_g {75317}; // "ejected: an empty magazine (%s, %g) out, none in"
-constexpr game::StrImm empty_clip_g_its_slide_locked {75314}; // "empty: clip %g, its slide locked back (frame %g)"
-constexpr game::StrImm from_the_pouch_a_magazine_of {75318}; // "from the pouch: a magazine of %g (want 12), nails %g -> %g"
-constexpr game::StrImm hasted {75290}; // "hasted"
-constexpr game::StrImm headshots_the_grunt_died_to_g {75329}; // "headshots: the grunt died to %g (want 2), the last x%.2f"
-constexpr game::StrImm hits_on_the_target_g_want {75313}; // "hits on the target: %g (want 12)"
-constexpr game::StrImm holstered_the_empty_one_drawn_locked {75334}; // "holstered: the empty one drawn locked back, the loaded on..."
-constexpr game::StrImm locked_back_the_ammo_screen_moved {75316}; // "locked back: the ammo screen moved %.3f units with the sl..."
-constexpr game::StrImm lying_about_the_empty_one_drawn {75335}; // "lying about: the empty one drawn locked back, the loaded ..."
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm none {53498}; // "none"
-constexpr game::StrImm np_target {75281}; // "np_target"
-constexpr game::StrImm npaim {75299}; // "npaim"
-constexpr game::StrImm npaim_no_player_nl {75298}; // "npaim: no player\n"
-constexpr game::StrImm nphaste {75297}; // "nphaste"
-constexpr game::StrImm nphaste_no_player_nl {75296}; // "nphaste: no player\n"
-constexpr game::StrImm nptest {75304}; // "nptest"
-constexpr game::StrImm nptest_a_nail_pistol_in_s {75301}; // "nptest: a nail pistol in %s\n"
-constexpr game::StrImm nptest_a_nail_pistol_in_the {75303}; // "nptest: a nail pistol in the right hip and the right uppe..."
-constexpr game::StrImm nptest_empty_nail_pistols_the_right {75280}; // "nptest: empty nail pistols: the right hip holster's and o..."
-constexpr game::StrImm nptest_in_hand_s_clip_g {75307}; // "nptest: in hand: %s, clip %g, magazine in %g, immersive %..."
-constexpr game::StrImm nptest_no_player_nl {75300}; // "nptest: no player\n"
-constexpr game::StrImm nptest_s_health_g_nl {75328}; // "nptest: %s, health %g\n"
-constexpr game::StrImm nptest_the_rack_in_reload_mode {75338}; // "nptest: the rack in reload mode %g\n"
-constexpr game::StrImm offhandattack_nl {59965}; // "-offhandattack\n"
-constexpr game::StrImm offhandattack_nl_2 {59977}; // "+offhandattack\n"
-constexpr game::StrImm plain {75291}; // "plain"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_vr_mag_npistol_mdl {54699}; // "progs/vr_mag_npistol.mdl"
-constexpr game::StrImm pulled_off_by_hand_the_magazine {75321}; // "pulled off by hand: the magazine stays in (in %g, clip %g..."
-constexpr game::StrImm re_racked_by_the_new_magazine {75325}; // "re-racked by the new magazine: %g racks (want 1; %g befor..."
-constexpr game::StrImm reload_mode_g_emptied_locked_back {75336}; // "reload mode %g: emptied, locked back (frame %g)"
-constexpr game::StrImm reload_mode_g_loaded_again_re {75337}; // "reload mode %g: loaded again, re-racked (%g racks, want 1..."
-constexpr game::StrImm s_full_auto_want_g_or {75294}; // "%s (full auto: want %g or more)"
-constexpr game::StrImm s_plain_g_want_1_4 {75295}; // "%s, plain %g (want 1.4 times or more: %.2f)"
-constexpr game::StrImm s_s_g_shots_in_1 {75289}; // "%s %s: %g shots in 1.5 s"
-constexpr game::StrImm seated_again_clip_g {75323}; // "seated again: clip %g"
-constexpr game::StrImm semi_automatic_the_trigger_held_0 {75308}; // "semi-automatic: the trigger held 0.55 s fired %g (want 1)"
-constexpr game::StrImm semi_automatic_want_1 {75292}; // " (semi-automatic: want 1)"
-constexpr game::StrImm slapped_in_clip_g_the_hand {75320}; // "slapped in: clip %g, the hand empty"
-constexpr game::StrImm spike {55218}; // "spike"
-constexpr game::StrImm step_g_timed_out {60943}; // "step %g timed out"
-constexpr game::StrImm the_13th_pull_g_shots_g {75312}; // "the 13th pull: %g shots, %g dry clicks (want 12, 1)"
-constexpr game::StrImm the_armed_grunt_s_slide_back {75332}; // "the armed grunt's slide back after its shot (its frame %g)"
-constexpr game::StrImm the_cooldown_the_shortest_gap_3f {75311}; // "the cooldown: the shortest gap %.3f s (vr_nailpistol_cool..."
-constexpr game::StrImm the_engine_s_well_on_the {75319}; // "the engine's well on the grip: %.1f units from the hand"
-constexpr game::StrImm the_magazine_g_shots_want_12 {75310}; // "the magazine: %g shots (want 12), %g dry"
-constexpr game::StrImm the_main_hand {58470}; // "the main hand"
-constexpr game::StrImm the_slide_back_after_the_shot {75309}; // "the slide back after the shot (frame %g) and home after (..."
-constexpr game::StrImm the_slide_home_after_it_the {75327}; // "the slide home after it: the ammo screen moved %.3f units..."
-constexpr game::StrImm the_slide_home_loaded_frame_g {75324}; // "the slide home, loaded (frame %g)"
-constexpr game::StrImm tune_vr_nailpistol_slide_delay_0 {75305}; // "tune vr_nailpistol_slide_delay 0\n"
-constexpr game::StrImm tune_vr_nailpistol_slide_delay_0_2 {75339}; // "tune vr_nailpistol_slide_delay 0.25\n"
-constexpr game::StrImm tune_vr_nailpistol_slide_delay_g {75278}; // "tune vr_nailpistol_slide_delay %g\n"
-constexpr game::StrImm vr_mock_hand_main_0_03 {75282}; // "vr_mock_hand main 0.03 1.69 -0.20 70 0 0"
-constexpr game::StrImm vr_mock_hand_main_0_15 {75283}; // "vr_mock_hand main 0.15 1.5 -0.35 80 10 0"
-constexpr game::StrImm vr_mock_hand_main_0_15_2 {75284}; // "vr_mock_hand main 0.15 1.5 -0.35 70 0 45"
-constexpr game::StrImm vr_mock_hand_main_0_15_3 {75285}; // "vr_mock_hand main 0.15 1.5 -0.35 60 -15 90"
-constexpr game::StrImm vr_mock_hand_main_0_15_4 {75306}; // "vr_mock_hand main 0.15 1.2 -0.45 70 0 0\n"
-constexpr game::StrImm vr_mock_hand_off_0_15 {75286}; // "vr_mock_hand off -0.15 1.5 -0.35 75 5 -30"
-constexpr game::StrImm vr_nailpistol_mag_pull {52702}; // "vr_nailpistol_mag_pull"
-constexpr game::StrImm vr_nailpistol_mag_pull_1_pulled {75322}; // "vr_nailpistol_mag_pull 1: pulled off by hand, it comes ou..."
-constexpr game::StrImm vr_nailpistol_spread {52709}; // "vr_nailpistol_spread"
-constexpr game::StrImm vr_np_probe {75279}; // "vr_np_probe"
-constexpr game::StrImm vr_np_test {52726}; // "vr_np_test"
-constexpr game::StrImm vr_reload_mode_npistol {52938}; // "vr_reload_mode_npistol"
-constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
-constexpr game::StrImm walking_empty_the_slide_off_its {75315}; // "walking empty: the slide off its locked-back frame in %g ..."
-constexpr game::StrImm want_2_or_more {75293}; // " (want 2 or more)"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -206,10 +117,10 @@ void VR_NPT_End ()
 		bi::remove (G->vr_np_target);
 		G->vr_np_target = G->world;
 	}
-	bi::cvar_set (qstr::vr_reload_mode_npistol, Str (QI (bi::ftos (G->vr_npt_mode).bits ())));
-	bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_npt_grip).bits ())));
-	bi::localcmd (bi::sprintf (qstr::tune_vr_nailpistol_slide_delay_g, G->vr_npt_delay));
-	bi::cvar_set (qstr::vr_np_probe, qstr::n0);
+	bi::cvar_set (QS ("vr_reload_mode_npistol"), Str (QI (bi::ftos (G->vr_npt_mode).bits ())));
+	bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_npt_grip).bits ())));
+	bi::localcmd (bi::sprintf (QS ("tune vr_nailpistol_slide_delay %g\n"), G->vr_npt_delay));
+	bi::cvar_set (QS ("vr_np_probe"), QS ("0"));
 	qc::VR_NPT_Trigger (0.0f);
 	if (!QI (G->vr_npt_notarget))
 	{
@@ -294,9 +205,10 @@ void VR_NPT_EmptyShow (Ent p)
 		k = k + 1.0f;
 	}
 	float ternary_77506 = G->vr_npt_prop_empty ? E (E (G->vr_npt_prop_empty)->weaponinst)->wi_clip : -1.0f;
-	bi::dprint (bi::sprintf (qstr::nptest_empty_nail_pistols_the_right,
-	                         ternary_77506,
-	                         G->vr_npt_prop_loaded ? E (E (G->vr_npt_prop_loaded)->weaponinst)->wi_clip : -1.0f));
+	bi::dprint (
+	    bi::sprintf (QS ("nptest: empty nail pistols: the right hip holster's and one lying ahead (clips %g, %g); loaded ones in the right upper holster and beside it\n"),
+	                 ternary_77506,
+	                 G->vr_npt_prop_loaded ? E (E (G->vr_npt_prop_loaded)->weaponinst)->wi_clip : -1.0f));
 }
 
 // vr_nailpistol_test.qc:124
@@ -318,11 +230,11 @@ void VR_NPT_Trigger (float xOn)
 	{
 		if (xOn != 0.0f)
 		{
-			ternary_77501 = qstr::attack_nl.id ();
+			ternary_77501 = QS ("+attack\n").id ();
 		}
 		else
 		{
-			ternary_77501 = qstr::attack_nl_2.id ();
+			ternary_77501 = QS ("-attack\n").id ();
 		}
 		bi::localcmd (Str (ternary_77501));
 		G->vr_npt_trigger = xOn;
@@ -342,7 +254,7 @@ void VR_NPT_Target (float xDist)
 		at = v4 + (G->v_forward * xDist);
 	}
 	int t = bi::spawn ().ofs ();
-	Ent (t).set (&qfields::classname, qstr::np_target);
+	Ent (t).set (&qfields::classname, QS ("np_target"));
 	Ent (t).set (&qfields::solid, qk::SOLID_BBOX);
 	Ent (t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	Ent (t).set (&qfields::takedamage, qk::DAMAGE_YES);
@@ -409,7 +321,7 @@ float VR_NPT_Spikes (Ent g_)
 	QCPP_FN (VR_NPT_Spikes);
 	int t1 = I (87732); // (read before written on a path: the VM's slot)
 	float c = 0.0f;
-	int e = bi::find (G->world, fld::classname, qstr::spike).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("spike")).ofs ();
 	while (frame.turn () && e)
 	{
 		int t0 = QI (E (e)->owner == g_);
@@ -421,7 +333,7 @@ float VR_NPT_Spikes (Ent g_)
 		{
 			c = c + 1.0f;
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::spike).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("spike")).ofs ();
 	}
 	return c;
 }
@@ -432,21 +344,21 @@ Str VR_NPA_Pose (float c)
 	QCPP_FN (VR_NPA_Pose);
 	if (c <= 2.0f)
 	{
-		return qstr::vr_mock_hand_main_0_03;
+		return QS ("vr_mock_hand main 0.03 1.69 -0.20 70 0 0");
 	}
 	if (c == 3.0f)
 	{
-		return qstr::vr_mock_hand_main_0_15;
+		return QS ("vr_mock_hand main 0.15 1.5 -0.35 80 10 0");
 	}
 	if (c == 4.0f)
 	{
-		return qstr::vr_mock_hand_main_0_15_2;
+		return QS ("vr_mock_hand main 0.15 1.5 -0.35 70 0 45");
 	}
 	if (c == 5.0f)
 	{
-		return qstr::vr_mock_hand_main_0_15_3;
+		return QS ("vr_mock_hand main 0.15 1.5 -0.35 60 -15 90");
 	}
-	return qstr::vr_mock_hand_off_0_15;
+	return QS ("vr_mock_hand off -0.15 1.5 -0.35 75 5 -30");
 }
 
 // vr_nailpistol_test.qc:226
@@ -454,14 +366,14 @@ void VR_NPA_End ()
 {
 	QCPP_FN (VR_NPA_End);
 	qc::VR_NPT_Trigger (0.0f);
-	bi::localcmd (qstr::offhandattack_nl);
+	bi::localcmd (QS ("-offhandattack\n"));
 	if (G->vr_np_target)
 	{
 		bi::remove (G->vr_np_target);
 		G->vr_np_target = G->world;
 	}
-	bi::cvar_set (qstr::vr_nailpistol_spread, Str (QI (bi::ftos (G->vr_npa_spread).bits ())));
-	bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_npa_grip).bits ())));
+	bi::cvar_set (QS ("vr_nailpistol_spread"), Str (QI (bi::ftos (G->vr_npa_spread).bits ())));
+	bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_npa_grip).bits ())));
 	qc::VR_NPT_Freeze (0.0f);
 	qc::VR_Test_Verdict ();
 	G->vr_npa_on = 0.0f;
@@ -476,7 +388,7 @@ void VR_NPA_Frame ()
 	G->vr_npa_frames = G->vr_npa_frames + 1.0f;
 	if (G->vr_npa_frames > 400.0f)
 	{
-		bi::sprintf (qstr::case_g_timed_out_step_g, G->vr_npa_case, G->vr_npa_sub);
+		bi::sprintf (QS ("case %g timed out (step %g)"), G->vr_npa_case, G->vr_npa_sub);
 		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		qc::VR_NPA_End ();
 		return;
@@ -484,7 +396,7 @@ void VR_NPA_Frame ()
 	if (G->vr_npa_sub == 0.0f)
 	{
 		G->vr_npa_offhand = G->vr_npa_case == 6.0f;
-		bi::localcmd (bi::strcat (Str (QI (qc::VR_NPA_Pose (G->vr_npa_case).bits ())), qstr::nl));
+		bi::localcmd (bi::strcat (Str (QI (qc::VR_NPA_Pose (G->vr_npa_case).bits ())), QS ("\n")));
 		if (G->vr_np_target)
 		{
 			bi::remove (G->vr_np_target);
@@ -523,7 +435,7 @@ void VR_NPA_Frame ()
 	{
 		if (G->vr_npa_offhand != 0.0f)
 		{
-			bi::localcmd (qstr::offhandattack_nl_2);
+			bi::localcmd (QS ("+offhandattack\n"));
 		}
 		else
 		{
@@ -541,7 +453,7 @@ void VR_NPA_Frame ()
 		}
 		if (G->vr_npa_offhand != 0.0f)
 		{
-			bi::localcmd (qstr::offhandattack_nl);
+			bi::localcmd (QS ("-offhandattack\n"));
 		}
 		else
 		{
@@ -559,7 +471,7 @@ void VR_NPA_Frame ()
 		float flight = qc::VR_DegreesBetween (G->vr_np_lasthitvel, G->vr_np_lastfwd);
 		float d = qbi::vlen (G->vr_np_lasthit - G->vr_np_lastfrom);
 		float hit = qc::VR_DegreesBetween (G->vr_np_lasthit - G->vr_np_lastfrom, G->vr_np_lastfwd);
-		int what = bi::sprintf (qstr::case_g_flight_g_deg_off,
+		int what = bi::sprintf (QS ("case %g: flight %g deg off the shot line, impact %g deg (%g units off) at %g units (%g u/s)"),
 		                        G->vr_npa_case,
 		                        flight,
 		                        hit,
@@ -628,7 +540,7 @@ void VR_NPH_End ()
 	QCPP_FN (VR_NPH_End);
 	qc::VR_NPT_Trigger (0.0f);
 	G->vr_npt_player.set (&qfields::dw_haste_finished, 0.0f);
-	bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_nph_grip).bits ())));
+	bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_nph_grip).bits ())));
 	qc::VR_NPT_Freeze (0.0f);
 	qc::VR_Test_Verdict ();
 	G->vr_nph_on = 0.0f;
@@ -675,7 +587,10 @@ void VR_NPH_Frame (Ent self)
 	float t91 = qc::VR_NPH_Count (Ent (p), g_);
 	float n = t91 - G->vr_nph_n0;
 	I (OFS_RETURN) = qc::WeaponIdToModel (qc::VR_NPH_Wid (g_), 0.0f).id ();
-	int what = bi::sprintf (qstr::s_s_g_shots_in_1, F (OFS_RETURN), hasted != 0.0f ? qstr::hasted.id () : qstr::plain.id (), n)
+	int what = bi::sprintf (QS ("%s %s: %g shots in 1.5 s"),
+	                        F (OFS_RETURN),
+	                        hasted != 0.0f ? QS ("hasted").id () : QS ("plain").id (),
+	                        n)
 	               .id ();
 	if (!QI (hasted))
 	{
@@ -683,12 +598,12 @@ void VR_NPH_Frame (Ent self)
 		if (g_ >= 3.0f)
 		{
 			t0 = n == 1.0f;
-			qc::VR_Test_Check (t0, Str (QI (bi::strcat (Str (what), qstr::semi_automatic_want_1).bits ())));
+			qc::VR_Test_Check (t0, Str (QI (bi::strcat (Str (what), QS (" (semi-automatic: want 1)")).bits ())));
 		}
 		else
 		{
 			t0 = n >= 2.0f;
-			qc::VR_Test_Check (t0, Str (QI (bi::strcat (Str (what), qstr::want_2_or_more).bits ())));
+			qc::VR_Test_Check (t0, Str (QI (bi::strcat (Str (what), QS (" (want 2 or more)")).bits ())));
 		}
 	}
 	else if (g_ >= 3.0f)
@@ -696,13 +611,16 @@ void VR_NPH_Frame (Ent self)
 		// (the flare gun holds two)
 		float want = g_ == 5.0f ? 2.0f : 4.0f;
 		t0 = n >= want;
-		bi::sprintf (qstr::s_full_auto_want_g_or, what, want);
+		bi::sprintf (QS ("%s (full auto: want %g or more)"), what, want);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	}
 	else
 	{
 		t0 = n >= (G->vr_nph_plain * 1.39999998f);
-		bi::sprintf (qstr::s_plain_g_want_1_4, what, G->vr_nph_plain, n / qbi::max_ (1.0f, G->vr_nph_plain));
+		bi::sprintf (QS ("%s, plain %g (want 1.4 times or more: %.2f)"),
+		             what,
+		             G->vr_nph_plain,
+		             n / qbi::max_ (1.0f, G->vr_nph_plain));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	}
 	G->vr_nph_case = G->vr_nph_case + 1.0f;
@@ -747,24 +665,24 @@ void VR_NailPistol_TestFrame ()
 	float req = qbi::cvar_hget (G->cvarh_vr_np_test);
 	if (req == 8.0f)
 	{
-		bi::cvar_set (qstr::vr_np_test, qstr::n0);
+		bi::cvar_set (QS ("vr_np_test"), QS ("0"));
 		qc::VR_NPL_Begin ();
 		QCPP_LEAVE ();
 		return;
 	}
 	if (req == 7.0f)
 	{
-		bi::cvar_set (qstr::vr_np_test, qstr::n0);
-		G->vr_npt_player = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
+		bi::cvar_set (QS ("vr_np_test"), QS ("0"));
+		G->vr_npt_player = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 		if (!G->vr_npt_player)
 		{
-			bi::dprint (qstr::nphaste_no_player_nl);
+			bi::dprint (QS ("nphaste: no player\n"));
 			QCPP_LEAVE ();
 			return;
 		}
-		qc::VR_Test_Begin (qstr::nphaste);
+		qc::VR_Test_Begin (QS ("nphaste"));
 		G->vr_nph_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
-		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
+		bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 		QSETF (G->vr_npt_player, fld::flags, 770791, (float)((int)E (G->vr_npt_player)->flags | (int)qk::FL_NOTARGET));
 		qc::VR_NPT_Freeze (1.0f);
 		G->vr_nph_case = 0.0f;
@@ -775,11 +693,11 @@ void VR_NailPistol_TestFrame ()
 	}
 	if (req == 5.0f)
 	{
-		bi::cvar_set (qstr::vr_np_test, qstr::n0);
-		G->vr_npt_player = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
+		bi::cvar_set (QS ("vr_np_test"), QS ("0"));
+		G->vr_npt_player = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 		if (!G->vr_npt_player)
 		{
-			bi::dprint (qstr::npaim_no_player_nl);
+			bi::dprint (QS ("npaim: no player\n"));
 			QCPP_LEAVE ();
 			return;
 		}
@@ -795,11 +713,11 @@ void VR_NailPistol_TestFrame ()
 			QSETF (G->self, fld::ammo_nails, 770839, qbi::max_ (E (G->self)->ammo_nails, 48.0f));
 			QSETF (G->self, fld::flags, 770843, (float)((int)E (G->self)->flags | (int)qk::FL_NOTARGET));
 		}
-		qc::VR_Test_Begin (qstr::npaim);
+		qc::VR_Test_Begin (QS ("npaim"));
 		G->vr_npa_spread = qbi::cvar_hget (G->cvarh_vr_nailpistol_spread);
 		G->vr_npa_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
-		bi::cvar_set (qstr::vr_nailpistol_spread, qstr::n0);
-		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
+		bi::cvar_set (QS ("vr_nailpistol_spread"), QS ("0"));
+		bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 		qc::VR_NPT_Freeze (1.0f);
 		G->vr_npa_case = 0.0f;
 		G->vr_npa_on = 1.0f;
@@ -810,11 +728,11 @@ void VR_NailPistol_TestFrame ()
 	}
 	if (req != 0.0f)
 	{
-		bi::cvar_set (qstr::vr_np_test, qstr::n0);
-		G->vr_npt_player = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
+		bi::cvar_set (QS ("vr_np_test"), QS ("0"));
+		G->vr_npt_player = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 		if (!G->vr_npt_player)
 		{
-			bi::dprint (qstr::nptest_no_player_nl);
+			bi::dprint (QS ("nptest: no player\n"));
 			QCPP_LEAVE ();
 			return;
 		}
@@ -833,8 +751,8 @@ void VR_NailPistol_TestFrame ()
 					qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_OffHand);
 				}
 				QSETF (G->self, fld::ammo_nails, 770913, qbi::max_ (E (G->self)->ammo_nails, 48.0f));
-				bi::dprint (bi::sprintf (qstr::nptest_a_nail_pistol_in_s,
-				                         req == 3.0f ? qstr::both_hands.id () : qstr::the_main_hand.id ()));
+				bi::dprint (bi::sprintf (QS ("nptest: a nail pistol in %s\n"),
+				                         req == 3.0f ? QS ("both hands").id () : QS ("the main hand").id ()));
 			}
 			QCPP_LEAVE ();
 			return;
@@ -857,7 +775,7 @@ void VR_NailPistol_TestFrame ()
 			QSETI (p4, fld::holsterweaponinst5, 770958, t100);
 			int t101 = qc::WeaponIdToModel (WID_NAILPISTOL, 0.0f).id ();
 			QSETI (p4, fld::holsterweaponmodel5, 770963, t101);
-			bi::dprint (qstr::nptest_a_nail_pistol_in_the);
+			bi::dprint (QS ("nptest: a nail pistol in the right hip and the right upper holster\n"));
 			QCPP_LEAVE ();
 			return;
 		}
@@ -867,13 +785,13 @@ void VR_NailPistol_TestFrame ()
 			QCPP_LEAVE ();
 			return;
 		}
-		qc::VR_Test_Begin (qstr::nptest);
+		qc::VR_Test_Begin (QS ("nptest"));
 		G->vr_npt_mode = qbi::cvar_hget (G->cvarh_vr_reload_mode_npistol);
 		G->vr_npt_delay = qbi::cvar_hget (G->cvarh_vr_nailpistol_slide_delay);
 		// (steps 1-12: the rack at once, as before the delay; step 13: 0.25)
-		bi::localcmd (qstr::tune_vr_nailpistol_slide_delay_0);
+		bi::localcmd (QS ("tune vr_nailpistol_slide_delay 0\n"));
 		G->vr_npt_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
-		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
+		bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 		G->vr_npt_notarget = (float)((int)E (G->vr_npt_player)->flags & (int)qk::FL_NOTARGET) != 0.0f;
 		QSETF (G->vr_npt_player, fld::flags, 770994, (float)((int)E (G->vr_npt_player)->flags | (int)qk::FL_NOTARGET));
 		qc::VR_NPT_Freeze (1.0f);
@@ -901,7 +819,7 @@ void VR_NailPistol_TestFrame ()
 	// (a safety net only: a stuck step)
 	if (G->vr_npt_frames > 1440.0f)
 	{
-		bi::sprintf (qstr::step_g_timed_out, G->vr_npt_step);
+		bi::sprintf (QS ("step %g timed out"), G->vr_npt_step);
 		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		G->self = Ent (os);
 		qc::VR_NPT_End ();
@@ -917,16 +835,16 @@ void VR_NailPistol_TestFrame ()
 	else if ((s == 1.0f) && (G->vr_npt_frames == 1.0f))
 	{
 		// (the main hand out ahead, aiming level: autopump_test.sh's)
-		bi::localcmd (qstr::vr_mock_hand_main_0_15_4);
+		bi::localcmd (QS ("vr_mock_hand main 0.15 1.2 -0.45 70 0 0\n"));
 	}
 	else if ((s == 1.0f) && (G->vr_npt_frames < 12.0f))
 	{
 	}
 	else if (s == 1.0f)
 	{
-		bi::cvar_set (qstr::vr_reload_mode_npistol, qstr::n3);
+		bi::cvar_set (QS ("vr_reload_mode_npistol"), QS ("3"));
 		// (the engine writes what it draws: vr_np_seen_*)
-		bi::cvar_set (qstr::vr_np_probe, qstr::n1);
+		bi::cvar_set (QS ("vr_np_probe"), QS ("1"));
 		QSETF (p, fld::flags, 771059, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 		QSETF (p, fld::ammo_nails, 771061, 100.0f);
 		qc::VR_WeaponUtil_EntAddWeapon (Ent (p), WID_NAILPISTOL);
@@ -946,7 +864,12 @@ void VR_NailPistol_TestFrame ()
 		float t3 = qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand);
 		t4 = qc::VR_Reload_MagIn (Ent (p), qk::cVR_MainHand);
 		float t106 = qc::VR_Reload_ImmersiveFor (WID_NAILPISTOL);
-		bi::dprint (bi::sprintf (qstr::nptest_in_hand_s_clip_g, t2, t3, t4, t106, E (p)->ammo_nails));
+		bi::dprint (bi::sprintf (QS ("nptest: in hand: %s, clip %g, magazine in %g, immersive %g, nails %g\n"),
+		                         t2,
+		                         t3,
+		                         t4,
+		                         t106,
+		                         E (p)->ammo_nails));
 		qc::VR_NPT_Next ();
 	}
 	else if (s == 2.0f)
@@ -960,12 +883,12 @@ void VR_NailPistol_TestFrame ()
 		if (G->vr_npt_frames == 50.0f)
 		{
 			t4 = G->vr_np_shots == 1.0f;
-			bi::sprintf (qstr::semi_automatic_the_trigger_held_0, G->vr_np_shots);
+			bi::sprintf (QS ("semi-automatic: the trigger held 0.55 s fired %g (want 1)"), G->vr_np_shots);
 			qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(vr_npt_slide1 == 1 && VRGetWeaponFrame(cVR_MainHand) == 0,
 			t4 = (G->vr_npt_slide1 == 1.0f) && ((E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f)) == 0.0f);
 			// VRGetWeaponFrame(cVR_MainHand)));
-			bi::sprintf (qstr::the_slide_back_after_the_shot,
+			bi::sprintf (QS ("the slide back after the shot (frame %g) and home after (frame %g)"),
 			             G->vr_npt_slide1,
 			             E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f));
 			qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
@@ -985,12 +908,15 @@ void VR_NailPistol_TestFrame ()
 		if ((G->vr_np_shots >= F (OFS_RETURN)) && !E (p)->button0 && (!G->vr_npt_trigger))
 		{
 			t4 = (G->vr_np_shots == 12.0f) && (G->vr_np_dry == 0.0f);
-			bi::sprintf (qstr::the_magazine_g_shots_want_12, G->vr_np_shots, G->vr_np_dry);
+			bi::sprintf (QS ("the magazine: %g shots (want 12), %g dry"), G->vr_np_shots, G->vr_np_dry);
 			qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
 			t4 = qbi::cvar_hget (G->cvarh_vr_nailpistol_cooldown) - 0.00100000005f;
 			t4 = G->vr_npt_mingap >= t4;
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_nailpistol_cooldown);
-			bi::sprintf (qstr::the_cooldown_the_shortest_gap_3f, G->vr_npt_mingap, F (OFS_RETURN), 2.0f * G->frametime);
+			bi::sprintf (QS ("the cooldown: the shortest gap %.3f s (vr_nailpistol_cooldown %g), pulls every %.3f s"),
+			             G->vr_npt_mingap,
+			             F (OFS_RETURN),
+			             2.0f * G->frametime);
 			qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
 			qc::VR_NPT_Next ();
 		}
@@ -1001,16 +927,16 @@ void VR_NailPistol_TestFrame ()
 		if (G->vr_npt_frames == 30.0f)
 		{
 			t4 = (G->vr_np_shots == 12.0f) && (G->vr_np_dry == 1.0f);
-			bi::sprintf (qstr::the_13th_pull_g_shots_g, G->vr_np_shots, G->vr_np_dry);
+			bi::sprintf (QS ("the 13th pull: %g shots, %g dry clicks (want 12, 1)"), G->vr_np_shots, G->vr_np_dry);
 			qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
 			t4 = G->vr_np_hits == 12.0f;
-			bi::sprintf (qstr::hits_on_the_target_g_want, G->vr_np_hits);
+			bi::sprintf (QS ("hits on the target: %g (want 12)"), G->vr_np_hits);
 			qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(VRGetWeaponClip(cVR_MainHand) == 0 && VRGetWeaponFrame(cVR_MainHand) == 1,
 			t4 = (qc::VRGetWeaponClip (game::self (), 1.0f) == 0.0f) &&
 			     ((E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f)) == 1.0f);
 			float t11 = qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand);
-			bi::sprintf (qstr::empty_clip_g_its_slide_locked,
+			bi::sprintf (QS ("empty: clip %g, its slide locked back (frame %g)"),
 			             t11,
 			             E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f));
 			qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
@@ -1037,22 +963,26 @@ void VR_NailPistol_TestFrame ()
 		{
 			QSETV3 (p, fld::velocity, 771296, glm::vec3 (0.0f, 0.0f, 0.0f));
 			t4 = (G->vr_npt_walkrun > 50.0f) && (G->vr_npt_walkjit == 0.0f);
-			bi::sprintf (qstr::walking_empty_the_slide_off_its, G->vr_npt_walkjit, G->vr_npt_walkrun);
+			bi::sprintf (QS ("walking empty: the slide off its locked-back frame in %g of 99 frames (want 0; %g frames of the run animation)"),
+			             G->vr_npt_walkjit,
+			             G->vr_npt_walkrun);
 			qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
 			float want4 = qc::VR_NPT_ScreenRides () != 0.0f ? qbi::cvar_hget (G->cvarh_vr_nailpistol_slide_travel) : 0.0f;
 			t4 = qbi::fabs (qbi::cvar_hget (G->cvarh_vr_np_seen_screen) - want4) < 0.0199999996f;
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_np_seen_screen);
-			bi::sprintf (qstr::locked_back_the_ammo_screen_moved, F (OFS_RETURN), want4);
+			bi::sprintf (QS ("locked back: the ammo screen moved %.3f units with the slide (want %.3f)"),
+			             F (OFS_RETURN),
+			             want4);
 			qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
 			qc::VR_NPT_Next ();
 		}
 	}
 	else if (s == 5.0f)
 	{
-		int m = qc::VR_Reload_Eject (Ent (p), qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), -1.0f, qstr::nptest).ofs ();
+		int m = qc::VR_Reload_Eject (Ent (p), qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), -1.0f, QS ("nptest")).ofs ();
 		t4 = (m != G->world.ofs ()) && (E (m)->vr_ammo_count == 0.0f) &&
-		     QCPP_SEQ (E (m)->model, qstr::progs_vr_mag_npistol_mdl) && !qc::VR_Reload_MagIn (Ent (p), qk::cVR_MainHand);
-		bi::sprintf (qstr::ejected_an_empty_magazine_s_g, E (m)->model.bits (), E (m)->vr_ammo_count);
+		     QCPP_SEQ (E (m)->model, QS ("progs/vr_mag_npistol.mdl")) && !qc::VR_Reload_MagIn (Ent (p), qk::cVR_MainHand);
+		bi::sprintf (QS ("ejected: an empty magazine (%s, %g) out, none in"), E (m)->model.bits (), E (m)->vr_ammo_count);
 		qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
 		if (m)
 		{
@@ -1070,12 +1000,15 @@ void VR_NailPistol_TestFrame ()
 		// VR_Test_Check(r != world && r.vr_ammo_wid == WID_NAILPISTOL && r.vr_ammo_count == 12 && p.ammo_nails == before - 12,
 		int t17 = QI ((r != G->world.ofs ()) && (E (r)->vr_ammo_wid == 29.0f) && (E (r)->vr_ammo_count == 12.0f) &&
 		              (E (p)->ammo_nails == (before - 12.0f)));
-		bi::sprintf (qstr::from_the_pouch_a_magazine_of, E (r)->vr_ammo_count, before, E (p)->ammo_nails);
+		bi::sprintf (QS ("from the pouch: a magazine of %g (want 12), nails %g -> %g"),
+		             E (r)->vr_ammo_count,
+		             before,
+		             E (p)->ammo_nails);
 		qc::VR_Test_Check (QF (t17), Str (QI (F (OFS_RETURN))));
 		// float d = vlen(p.loadportpos - VRGetEntHandPos(p, cVR_MainHand));
 		float d = qbi::vlen (E (p)->loadportpos - ((E (p)->handpos * 1.0f) + (E (p)->offhandpos * 0.0f)));
 		t17 = QI (qvne (E (p)->loadportpos, glm::vec3 (0.0f, 0.0f, 0.0f)) && (d < 16.0f));
-		bi::sprintf (qstr::the_engine_s_well_on_the, d);
+		bi::sprintf (QS ("the engine's well on the grip: %.1f units from the hand"), d);
 		qc::VR_Test_Check (QF (t17), Str (QI (F (OFS_RETURN))));
 		if (r)
 		{
@@ -1091,7 +1024,7 @@ void VR_NailPistol_TestFrame ()
 		}
 		t17 = QI (QF (t17) && t18);
 		F (OFS_RETURN) = qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand);
-		bi::sprintf (qstr::slapped_in_clip_g_the_hand, F (OFS_RETURN));
+		bi::sprintf (QS ("slapped in: clip %g, the hand empty"), F (OFS_RETURN));
 		qc::VR_Test_Check (QF (t17), Str (QI (F (OFS_RETURN))));
 		float vb5 = E (p)->vrbits0;
 		float pullWas = bi::hostpref (G->cvarh_vr_nailpistol_mag_pull);
@@ -1104,7 +1037,7 @@ void VR_NailPistol_TestFrame ()
 			QCPP_LOOP ();
 			if (!(k5 < 2.0f))
 				break;
-			bi::cvar_set (qstr::vr_nailpistol_mag_pull, Str (k5 != 0.0f ? qstr::n1.id () : qstr::n0.id ()));
+			bi::cvar_set (QS ("vr_nailpistol_mag_pull"), Str (k5 != 0.0f ? QS ("1").id () : QS ("0").id ()));
 			QSETF (p, fld::vrbits0, 771482, (float)((int)vb5 | (int)qk::QVR_VRBITS0_OFFHAND_GRABBING));
 			t18 = QF (QCPP_ADDRESS (p, fld::vr_mag_pull, 771486));
 			QCPP_STOREP (QI (t18), QI ((float)((int)E (p)->vr_mag_pull | (int)1.0f)));
@@ -1116,7 +1049,9 @@ void VR_NailPistol_TestFrame ()
 				          (qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand) == 12.0f));
 				t18 = qc::VR_Reload_MagIn (Ent (p), qk::cVR_MainHand);
 				F (OFS_RETURN) = qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand);
-				bi::sprintf (qstr::pulled_off_by_hand_the_magazine, t18, F (OFS_RETURN));
+				bi::sprintf (QS ("pulled off by hand: the magazine stays in (in %g, clip %g; only its button lets it out)"),
+				             t18,
+				             F (OFS_RETURN));
 				qc::VR_Test_Check (QF (t17), Str (QI (F (OFS_RETURN))));
 			}
 			else
@@ -1128,14 +1063,14 @@ void VR_NailPistol_TestFrame ()
 					t18 = t110 != G->world.ofs ();
 				}
 				pulled = QF (t17) && t18;
-				qc::VR_Test_Check (pulled, qstr::vr_nailpistol_mag_pull_1_pulled);
+				qc::VR_Test_Check (pulled, QS ("vr_nailpistol_mag_pull 1: pulled off by hand, it comes out into the hand"));
 			}
 			k5 = k5 + 1.0f;
 		}
 		QSETF (p, fld::vrbits0, 771532, vb5);
 		QSETF (p, fld::vr_mag_pull, 771534, 0.0f);
 		G->self = Ent (os5_77518);
-		bi::cvar_set (qstr::vr_nailpistol_mag_pull, Str (QI (bi::ftos (pullWas).bits ())));
+		bi::cvar_set (QS ("vr_nailpistol_mag_pull"), Str (QI (bi::ftos (pullWas).bits ())));
 		if (pulled != 0.0f)
 		{
 			qc::VR_Reload_MagAtWell (qk::cVR_OffHand, qc::VR_Carry_Held (Ent (p), qk::cVR_OffHand));
@@ -1143,7 +1078,7 @@ void VR_NailPistol_TestFrame ()
 		t17 = QI (qc::VR_Reload_MagIn (Ent (p), qk::cVR_MainHand) &&
 		          (qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand) == 12.0f));
 		F (OFS_RETURN) = qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand);
-		bi::sprintf (qstr::seated_again_clip_g, F (OFS_RETURN));
+		bi::sprintf (QS ("seated again: clip %g"), F (OFS_RETURN));
 		qc::VR_Test_Check (QF (t17), Str (QI (F (OFS_RETURN))));
 		qc::VR_NPT_Next ();
 	}
@@ -1155,32 +1090,34 @@ void VR_NailPistol_TestFrame ()
 			// VR_Test_Check(VRGetWeaponFrame(cVR_MainHand) == 0, sprintf("the slide home, loaded (frame %g)",
 			t19 = (E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f)) == 0.0f;
 			// VRGetWeaponFrame(cVR_MainHand)));
-			bi::sprintf (qstr::the_slide_home_loaded_frame_g,
+			bi::sprintf (QS ("the slide home, loaded (frame %g)"),
 			             E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f));
 			qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 			t19 = (G->vr_np_racks == 1.0f) && float (G->vr_npt_racks0 == 0.0f);
-			bi::sprintf (qstr::re_racked_by_the_new_magazine, G->vr_np_racks, G->vr_npt_racks0);
+			bi::sprintf (QS ("re-racked by the new magazine: %g racks (want 1; %g before it, want 0)"),
+			             G->vr_np_racks,
+			             G->vr_npt_racks0);
 			qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 		}
 		if (G->vr_npt_frames == 20.0f)
 		{
 			t19 = (G->vr_np_shots == 13.0f) && (qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand) == 11.0f);
 			F (OFS_RETURN) = qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand);
-			bi::sprintf (qstr::a_shot_from_the_new_magazine, G->vr_np_shots, F (OFS_RETURN));
+			bi::sprintf (QS ("a shot from the new magazine: %g shots, clip %g"), G->vr_np_shots, F (OFS_RETURN));
 			qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 			t19 = qbi::fabs (qbi::cvar_hget (G->cvarh_vr_np_seen_screen)) < 0.0199999996f;
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_np_seen_screen);
-			bi::sprintf (qstr::the_slide_home_after_it_the, F (OFS_RETURN));
+			bi::sprintf (QS ("the slide home after it: the ammo screen moved %.3f units (want 0)"), F (OFS_RETURN));
 			qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 			bi::remove (G->vr_np_target);
 			G->vr_np_target = G->world;
-			int sp = bi::find (G->world, fld::classname, qstr::spike).ofs ();
+			int sp = bi::find (G->world, fld::classname, QS ("spike")).ofs ();
 			for (;;)
 			{
 				QCPP_LOOP ();
 				if (!sp)
 					break;
-				int nx = bi::find (Ent (sp), fld::classname, qstr::spike).ofs ();
+				int nx = bi::find (Ent (sp), fld::classname, QS ("spike")).ofs ();
 				if (E (sp)->owner.ofs () == p)
 				{
 					bi::remove (Ent (sp));
@@ -1200,7 +1137,7 @@ void VR_NailPistol_TestFrame ()
 			float alive = (E (g_)->health > 0.0f) && (E (g_)->deadflag == qk::DEAD_NO);
 			if (G->vr_npt_frames == 1.0f)
 			{
-				bi::dprint (bi::sprintf (qstr::nptest_s_health_g_nl, E (g_)->classname.bits (), E (g_)->health));
+				bi::dprint (bi::sprintf (QS ("nptest: %s, health %g\n"), E (g_)->classname.bits (), E (g_)->health));
 			}
 			if (alive && (G->vr_npt_n < 8.0f) && (qc::mod (G->vr_npt_frames, 6.0f) == 2.0f))
 			{
@@ -1213,7 +1150,9 @@ void VR_NailPistol_TestFrame ()
 				if (s == 7.0f)
 				{
 					t19 = (!alive) && (G->vr_npt_n == 2.0f) && (G->vr_np_lastfactor > 1.39999998f);
-					bi::sprintf (qstr::headshots_the_grunt_died_to_g, G->vr_npt_n, G->vr_np_lastfactor);
+					bi::sprintf (QS ("headshots: the grunt died to %g (want 2), the last x%.2f"),
+					             G->vr_npt_n,
+					             G->vr_np_lastfactor);
 					qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 					G->vr_npt_g = qc::VR_NPT_Grunt (360.0f, -1.0f, 0.0f);
 				}
@@ -1221,7 +1160,9 @@ void VR_NailPistol_TestFrame ()
 				{
 					t19 = !alive && ((G->vr_npt_n == 3.0f) || (G->vr_npt_n == 4.0f)) &&
 					      (qbi::fabs (G->vr_np_lastfactor - 1.0f) < 0.00999999978f);
-					bi::sprintf (qstr::body_shots_the_grunt_died_to, G->vr_npt_n, G->vr_np_lastfactor);
+					bi::sprintf (QS ("body shots: the grunt died to %g (want 3-4), the last x%.2f"),
+					             G->vr_npt_n,
+					             G->vr_np_lastfactor);
 					qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 					G->vr_npt_g = qc::VR_NPT_Grunt (400.0f, WID_NAILPISTOL, 0.0f);
 				}
@@ -1264,9 +1205,9 @@ void VR_NailPistol_TestFrame ()
 							t22 = E (E (a)->vr_ag_prop)->weapon == 29.0f;
 						}
 						t19 = (t19 && t22) && (n1 - n0) == 1.0f;
-						int ternary_77531 = E (a)->vr_ag_prop ? E (E (a)->vr_ag_prop)->netname.id () : qstr::none.id ();
+						int ternary_77531 = E (a)->vr_ag_prop ? E (E (a)->vr_ag_prop)->netname.id () : QS ("none").id ();
 						t22 = n1 - n0;
-						bi::sprintf (qstr::an_armed_grunt_s_nail_pistol, ternary_77531, t22);
+						bi::sprintf (QS ("an armed grunt's nail pistol (%s): %g nails fired"), ternary_77531, t22);
 						qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 						t19 = E (a)->vr_ag_prop.bits ();
 						if (QI (t19))
@@ -1274,7 +1215,7 @@ void VR_NailPistol_TestFrame ()
 							t22 = E (E (a)->vr_ag_prop)->frame == 1.0f;
 						}
 						t19 = t19 && t22 && (E (E (a)->vr_ag_prop)->vr_np_slide > G->time);
-						bi::sprintf (qstr::the_armed_grunt_s_slide_back,
+						bi::sprintf (QS ("the armed grunt's slide back after its shot (its frame %g)"),
 						             E (a)->vr_ag_prop ? E (E (a)->vr_ag_prop)->frame : -1.0f);
 						qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 						qc::VR_AGT_Remove (Ent (a));
@@ -1286,7 +1227,10 @@ void VR_NailPistol_TestFrame ()
 					{
 						t19 = E (a)->vr_ag_prop.bits () && E (a)->vr_ag_prop2.bits () &&
 						      (E (E (a)->vr_ag_prop2)->weapon == 29.0f) && ((n1 - n0) == 1.0f) && ((n2 - n1) == 1.0f);
-						bi::sprintf (qstr::a_pair_of_nail_pistols_held, float (E (a)->vr_ag_prop2 != G->world), n1 - n0, n2 - n1);
+						bi::sprintf (QS ("a pair of nail pistols: held %g, %g nails right, %g left"),
+						             float (E (a)->vr_ag_prop2 != G->world),
+						             n1 - n0,
+						             n2 - n1);
 						qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 						qc::VR_AGT_RemovePair (Ent (a));
 						qc::VR_NPT_Next ();
@@ -1311,12 +1255,14 @@ void VR_NailPistol_TestFrame ()
 				{
 					t19 = qbi::cvar_hget (G->cvarh_vr_np_seen_holster) == 101.0f;
 					F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_np_seen_holster);
-					bi::sprintf (qstr::holstered_the_empty_one_drawn_locked, F (OFS_RETURN));
+					bi::sprintf (QS ("holstered: the empty one drawn locked back, the loaded one closed (seen %g: locked + 100 x closed, want 101)"),
+					             F (OFS_RETURN));
 					qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 					t19 = (G->vr_npt_prop_empty.bits () && G->vr_npt_prop_loaded.bits ()) &&
 					      qbi::cvar_hget (G->cvarh_vr_np_seen_prop) == 101.0f;
 					F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_np_seen_prop);
-					bi::sprintf (qstr::lying_about_the_empty_one_drawn, F (OFS_RETURN));
+					bi::sprintf (QS ("lying about: the empty one drawn locked back, the loaded one closed (seen %g, want 101)"),
+					             F (OFS_RETURN));
 					qc::VR_Test_Check (t19, Str (QI (F (OFS_RETURN))));
 					if (G->vr_npt_prop_empty)
 					{
@@ -1347,7 +1293,7 @@ void VR_NailPistol_TestFrame ()
 				float ph = (G->vr_npt_frames - 1.0f) - (m_77533 * 8.0f);
 				if (m_77533 >= 4.0f)
 				{
-					bi::cvar_set (qstr::vr_reload_mode_npistol, qstr::n3);
+					bi::cvar_set (QS ("vr_reload_mode_npistol"), QS ("3"));
 					QSETF (p, fld::ammo_nails, 771974, 100.0f);
 					qc::VR_NPT_Next ();
 					G->self = Ent (os);
@@ -1357,7 +1303,7 @@ void VR_NailPistol_TestFrame ()
 				switch (qcpp_case (ph))
 				{
 					case 0:
-						bi::cvar_set (qstr::vr_reload_mode_npistol, Str (QI (bi::ftos (m_77533).bits ())));
+						bi::cvar_set (QS ("vr_reload_mode_npistol"), Str (QI (bi::ftos (m_77533).bits ())));
 						if (m_77533 == 0.0f)
 						{
 							QSETF (p, fld::ammo_nails, 771988, 0.0f);
@@ -1373,7 +1319,7 @@ void VR_NailPistol_TestFrame ()
 						// VR_Test_Check(VRGetWeaponFrame(cVR_MainHand) == 1, sprintf("reload mode %g: emptied, locked back (frame %g)", m,
 						t23 = (E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f)) == 1.0f;
 						// VRGetWeaponFrame(cVR_MainHand)));
-						bi::sprintf (qstr::reload_mode_g_emptied_locked_back,
+						bi::sprintf (QS ("reload mode %g: emptied, locked back (frame %g)"),
 						             m_77533,
 						             E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f));
 						qc::VR_Test_Check (t23, Str (QI (F (OFS_RETURN))));
@@ -1393,12 +1339,12 @@ void VR_NailPistol_TestFrame ()
 						t23 = (G->vr_np_racks == (G->vr_npt_racks0 + 1.0f)) &&
 						      ((E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f)) == 0.0f);
 						// VRGetWeaponFrame(cVR_MainHand)));
-						bi::sprintf (qstr::reload_mode_g_loaded_again_re,
+						bi::sprintf (QS ("reload mode %g: loaded again, re-racked (%g racks, want 1; frame %g)"),
 						             m_77533,
 						             G->vr_np_racks - G->vr_npt_racks0,
 						             E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f));
 						qc::VR_Test_Check (t23, Str (QI (F (OFS_RETURN))));
-						bi::dprint (bi::sprintf (qstr::nptest_the_rack_in_reload_mode, m_77533));
+						bi::dprint (bi::sprintf (QS ("nptest: the rack in reload mode %g\n"), m_77533));
 						break;
 				}
 			}
@@ -1407,7 +1353,7 @@ void VR_NailPistol_TestFrame ()
 				float f = G->vr_npt_frames;
 				if (f == 1.0f)
 				{
-					bi::localcmd (qstr::tune_vr_nailpistol_slide_delay_0_2);
+					bi::localcmd (QS ("tune vr_nailpistol_slide_delay 0.25\n"));
 					qc::VRSetEntWeaponClip (Ent (p), qk::cVR_MainHand, 0.0f);
 					qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 					G->vr_npt_rackf = 0.0f;
@@ -1417,7 +1363,7 @@ void VR_NailPistol_TestFrame ()
 					// VR_Test_Check(VRGetWeaponFrame(cVR_MainHand) == 1, sprintf("delay: emptied, locked back (frame %g)",
 					t31 = (E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f)) == 1.0f;
 					// VRGetWeaponFrame(cVR_MainHand)));
-					bi::sprintf (qstr::delay_emptied_locked_back_frame_g,
+					bi::sprintf (QS ("delay: emptied, locked back (frame %g)"),
 					             E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f));
 					qc::VR_Test_Check (t31, Str (QI (F (OFS_RETURN))));
 					G->vr_npt_racks0 = G->vr_np_racks;
@@ -1450,7 +1396,7 @@ void VR_NailPistol_TestFrame ()
 					      ((E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f)) == 1.0f);
 					// "%g racks, a pull fired %g shots, %g dry clicks (want 0, 0, 0)", VRGetWeaponFrame(cVR_MainHand),
 					float t39 = E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f);
-					bi::sprintf (qstr::delay_0_19_s_after_the,
+					bi::sprintf (QS ("delay: 0.19 s after the seat, still locked back (frame %g), %g racks, a pull fired %g shots, %g dry clicks (want 0, 0, 0)"),
 					             t39,
 					             G->vr_np_racks - G->vr_npt_racks0,
 					             G->vr_np_shots - G->vr_npt_shots0,
@@ -1464,7 +1410,7 @@ void VR_NailPistol_TestFrame ()
 					      ((E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f)) == 0.0f) &&
 					      (G->vr_npt_rackf >= 21.0f) && (G->vr_npt_rackf <= 24.0f);
 					// "21-24), slide frame %g", vr_npt_rackf, VRGetWeaponFrame(cVR_MainHand)));
-					bi::sprintf (qstr::delay_racked_once_at_frame_g,
+					bi::sprintf (QS ("delay: racked once at frame %g (seated at 4; want 0.25 s = 18 frames later, 21-24), slide frame %g"),
 					             G->vr_npt_rackf,
 					             E (G->self)->weaponframe + (E (G->self)->weaponframe2 * 0.0f));
 					qc::VR_Test_Check (t31, Str (QI (F (OFS_RETURN))));
@@ -1476,7 +1422,7 @@ void VR_NailPistol_TestFrame ()
 				if (f == 40.0f)
 				{
 					t31 = G->vr_np_shots == (G->vr_npt_shots0 + 1.0f);
-					bi::sprintf (qstr::delay_fires_once_closed_g_shots, G->vr_np_shots - G->vr_npt_shots0);
+					bi::sprintf (QS ("delay: fires once closed (%g shots, want 1)"), G->vr_np_shots - G->vr_npt_shots0);
 					qc::VR_Test_Check (t31, Str (QI (F (OFS_RETURN))));
 					G->self = Ent (os);
 					qc::VR_NPT_End ();

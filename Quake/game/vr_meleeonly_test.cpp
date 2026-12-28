@@ -31,34 +31,6 @@ constexpr int VR_MeleeOnlyTest_Run = 4592;
 constexpr int PlaceItem = 803;
 constexpr int VR_PickupObj_Place = 828;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_box_of_shells {60955}; // "a box of shells"
-constexpr game::StrImm a_crate_s_flare_gun {60954}; // "a crate's flare gun"
-constexpr game::StrImm a_dagger_lying_about {60957}; // "a dagger lying about"
-constexpr game::StrImm a_grunt_s_dropped_burst_rifle {60952}; // "a grunt's dropped burst rifle"
-constexpr game::StrImm a_map_s_shotgun_pickup {60953}; // "a map's shotgun pickup"
-constexpr game::StrImm an_axe_lying_about {60956}; // "an axe lying about"
-constexpr game::StrImm item_shells {51081}; // "item_shells"
-constexpr game::StrImm melee_only_s_force_grab_s {60960}; // "melee only: %s, force grab %s"
-constexpr game::StrImm melee_only_s_force_grab_s_2 {60962}; // "melee only: %s, force grab's catch %s"
-constexpr game::StrImm melee_only_s_hand_grab_s {60961}; // "melee only: %s, hand grab %s"
-constexpr game::StrImm melee_only_s_walked_over_refused {60963}; // "melee only: %s, walked over: refused"
-constexpr game::StrImm melee_only_the_burst_rifle_and {60964}; // "melee only: the burst rifle and the flare gun only click,..."
-constexpr game::StrImm meleeonly {60958}; // "meleeonly"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm off_s_force_grab_taken {60965}; // "off: %s, force grab taken"
-constexpr game::StrImm off_s_hand_grab_taken {60966}; // "off: %s, hand grab taken"
-constexpr game::StrImm off_s_walked_over_taken {60967}; // "off: %s, walked over: taken"
-constexpr game::StrImm refused {60959}; // "refused"
-constexpr game::StrImm taken {57365}; // "taken"
-constexpr game::StrImm test {54850}; // "test"
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm vr_carry {51691}; // "vr_carry"
-constexpr game::StrImm vr_run_meleeonly {53060}; // "vr_run_meleeonly"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -73,25 +45,25 @@ Str VR_MOT_Name (float k)
 	QCPP_FN (VR_MOT_Name);
 	if (k == 0.0f)
 	{
-		return qstr::a_grunt_s_dropped_burst_rifle;
+		return QS ("a grunt's dropped burst rifle");
 	}
 	if (k == 1.0f)
 	{
-		return qstr::a_map_s_shotgun_pickup;
+		return QS ("a map's shotgun pickup");
 	}
 	if (k == 2.0f)
 	{
-		return qstr::a_crate_s_flare_gun;
+		return QS ("a crate's flare gun");
 	}
 	if (k == 3.0f)
 	{
-		return qstr::a_box_of_shells;
+		return QS ("a box of shells");
 	}
 	if (k == 4.0f)
 	{
-		return qstr::an_axe_lying_about;
+		return QS ("an axe lying about");
 	}
-	return qstr::a_dagger_lying_about;
+	return QS ("a dagger lying about");
 }
 
 // vr_meleeonly_test.qc:24
@@ -138,7 +110,7 @@ Ent VR_MOT_Make (Ent pl, float k)
 	}
 	else
 	{
-		Ent (w).set (&qfields::classname, qstr::item_shells);
+		Ent (w).set (&qfields::classname, QS ("item_shells"));
 		qc::item_shells (game::self ());
 	}
 	if (E (w)->think == game::Fn (fnum::PlaceItem))
@@ -195,15 +167,15 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	if (how == 3.0f)
 	{
 		float carry = qbi::cvar_hget (G->cvarh_vr_carry);
-		bi::cvar_set (qstr::vr_carry, qstr::n0);
+		bi::cvar_set (QS ("vr_carry"), QS ("0"));
 		// (the body's touch: the engine's, with the fake hand)
 		if (E (w)->handtouch)
 		{
 			QCALLD (E (w)->handtouch);
 		}
-		bi::cvar_set (qstr::vr_carry, Str (QI (bi::ftos (carry).bits ())));
+		bi::cvar_set (QS ("vr_carry"), Str (QI (bi::ftos (carry).bits ())));
 	}
-	else if (QCPP_SEQ (E (w)->classname, qstr::thrown_weapon))
+	else if (QCPP_SEQ (E (w)->classname, QS ("thrown_weapon")))
 	{
 		qc::wpnthrow_handtouch_ent_hand (Ent (w), h);
 	}
@@ -223,7 +195,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	float took = (inHand || held || QCPP_SEQ (E (w)->model, G->string_null)) || E (pl)->ammo_shells > 0.0f;
 	if (held != 0.0f)
 	{
-		qc::VR_Hand_Release (pl, h, qstr::test);
+		qc::VR_Hand_Release (pl, h, QS ("test"));
 	}
 	if (inHand != 0.0f)
 	{
@@ -261,32 +233,32 @@ void VR_MeleeOnlyTest_Run ()
 	QCPP_FN (VR_MeleeOnlyTest_Run);
 	int t6;
 	int pl = G->self.ofs ();
-	qc::VR_Test_BeginFlags (qstr::meleeonly, qk::VR_TEST_LOUD);
+	qc::VR_Test_BeginFlags (QS ("meleeonly"), qk::VR_TEST_LOUD);
 	float was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
 	// float holds = VRGetEntWeapon(pl, cVR_OffHand);
 	float holds = (E (pl)->weapon * 0.0f) + E (pl)->weapon2;
 	// float holdFlags = VRGetEntWeaponFlags(pl, cVR_OffHand);
 	float holdFlags = (E (pl)->weaponflags * 0.0f) + E (pl)->weaponflags2;
-	bi::cvar_set (qstr::vr_run_meleeonly, qstr::n1);
+	bi::cvar_set (QS ("vr_run_meleeonly"), QS ("1"));
 	float k = 0.0f;
 	while (frame.turn () && (k < qk::VR_MOT_KINDS))
 	{
 		float melee = k >= 4.0f;
 		int s = qc::VR_MOT_Name (k).id ();
-		int want = melee != 0.0f ? qstr::taken.id () : qstr::refused.id ();
+		int want = melee != 0.0f ? QS ("taken").id () : QS ("refused").id ();
 		t6 = QI (qc::VR_MOT_Eligible (Ent (pl), k) == melee);
-		bi::sprintf (qstr::melee_only_s_force_grab_s, s, want);
+		bi::sprintf (QS ("melee only: %s, force grab %s"), s, want);
 		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
 		t6 = QI (qc::VR_MOT_Offer (Ent (pl), k, 1.0f) == melee);
-		bi::sprintf (qstr::melee_only_s_hand_grab_s, s, want);
+		bi::sprintf (QS ("melee only: %s, hand grab %s"), s, want);
 		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
 		t6 = QI (qc::VR_MOT_Offer (Ent (pl), k, 2.0f) == melee);
-		bi::sprintf (qstr::melee_only_s_force_grab_s_2, s, want);
+		bi::sprintf (QS ("melee only: %s, force grab's catch %s"), s, want);
 		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
 		if ((k == 1.0f) || (k == 3.0f))
 		{
 			t6 = QI (!qc::VR_MOT_Offer (Ent (pl), k, 3.0f));
-			bi::sprintf (qstr::melee_only_s_walked_over_refused, s);
+			bi::sprintf (QS ("melee only: %s, walked over: refused"), s);
 			qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
 		}
 		k = k + 1.0f;
@@ -298,30 +270,30 @@ void VR_MeleeOnlyTest_Run ()
 		F (OFS_RETURN) = qc::VR_Run_RefusesFire (30.0f);
 	}
 	qc::VR_Test_Check (float (QF (t6) && F (OFS_RETURN) && !qc::VR_Run_RefusesFire (13.0f)),
-	                   qstr::melee_only_the_burst_rifle_and);
-	bi::cvar_set (qstr::vr_run_meleeonly, qstr::n0);
+	                   QS ("melee only: the burst rifle and the flare gun only click, the sword strikes"));
+	bi::cvar_set (QS ("vr_run_meleeonly"), QS ("0"));
 	float j = 0.0f;
 	while (frame.turn () && (j < 4.0f))
 	{
 		int t = qc::VR_MOT_Name (j).id ();
 		F (OFS_RETURN) = qc::VR_MOT_Eligible (Ent (pl), j);
 		t6 = QI (F (OFS_RETURN));
-		bi::sprintf (qstr::off_s_force_grab_taken, t);
+		bi::sprintf (QS ("off: %s, force grab taken"), t);
 		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
 		F (OFS_RETURN) = qc::VR_MOT_Offer (Ent (pl), j, 1.0f);
 		t6 = QI (F (OFS_RETURN));
-		bi::sprintf (qstr::off_s_hand_grab_taken, t);
+		bi::sprintf (QS ("off: %s, hand grab taken"), t);
 		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
 		if ((j == 1.0f) || (j == 3.0f))
 		{
 			F (OFS_RETURN) = qc::VR_MOT_Offer (Ent (pl), j, 3.0f);
 			t6 = QI (F (OFS_RETURN));
-			bi::sprintf (qstr::off_s_walked_over_taken, t);
+			bi::sprintf (QS ("off: %s, walked over: taken"), t);
 			qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
 		}
 		j = j + 1.0f;
 	}
-	bi::cvar_set (qstr::vr_run_meleeonly, Str (QI (bi::ftos (was).bits ())));
+	bi::cvar_set (QS ("vr_run_meleeonly"), Str (QI (bi::ftos (was).bits ())));
 	// if(holds != VRGetEntWeapon(pl, cVR_OffHand))
 	if (holds != ((E (pl)->weapon * 0.0f) + E (pl)->weapon2))
 	{

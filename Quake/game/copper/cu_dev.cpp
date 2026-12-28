@@ -36,67 +36,6 @@ constexpr int cu_dev_remove_meatball = 22133;
 constexpr int cu_misc_model_animate = 22608;
 constexpr int cu_boss_death1 = 23844;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm all_of_quake_completed_nl {75842}; // "  all of quake completed\n"
-constexpr game::StrImm allsolid {75829}; // "allsolid: "
-constexpr game::StrImm at {75855}; // " at ~ "
-constexpr game::StrImm at_2 {53810}; // " at "
-constexpr game::StrImm checkbottom_is_false_nl {75847}; // "  checkbottom is FALSE\n"
-constexpr game::StrImm checkbottom_is_true_nl {75846}; // "  checkbottom is true\n"
-constexpr game::StrImm colon_space {73796}; // ": "
-constexpr game::StrImm dev_impulse {75850}; // "dev impulse "
-constexpr game::StrImm dev_impulses_nl {75852}; // "dev impulses:\n"
-constexpr game::StrImm dev_trigger_impulse_firing {75848}; // "dev trigger impulse firing '"
-constexpr game::StrImm developer {51092}; // "developer"
-constexpr game::StrImm end_of_list_nl {75854}; // "end of list.\n"
-constexpr game::StrImm end_of_list_nl_nl {75860}; // "end of list.\n----------\n"
-constexpr game::StrImm endpos {75826}; // "endpos: "
-constexpr game::StrImm entity_is_onground_nl {75844}; // "  entity is ONGROUND\n"
-constexpr game::StrImm entity_is_partial_ground_nl {75845}; // "  entity is PARTIAL_GROUND\n"
-constexpr game::StrImm episode_1_completed_nl {75838}; // "  episode 1 completed\n"
-constexpr game::StrImm episode_2_completed_nl {75839}; // "  episode 2 completed\n"
-constexpr game::StrImm episode_3_completed_nl {75840}; // "  episode 3 completed\n"
-constexpr game::StrImm episode_4_completed_nl {75841}; // "  episode 4 completed\n"
-constexpr game::StrImm fired_a {75849}; // "  fired a "
-constexpr game::StrImm func_button {54047}; // "func_button"
-constexpr game::StrImm func_door {56900}; // "func_door"
-constexpr game::StrImm func_plat {61014}; // "func_plat"
-constexpr game::StrImm items_itembk2_wav {53877}; // "items/itembk2.wav"
-constexpr game::StrImm m {55419}; // "m"
-constexpr game::StrImm meatball {75861}; // "meatball"
-constexpr game::StrImm monster_boss {53517}; // "monster_boss"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm nl_2 {75824}; // "-----\n"
-constexpr game::StrImm nl_3 {75837}; // "  \n"
-constexpr game::StrImm nl_4 {54074}; // "'\n"
-constexpr game::StrImm nl_5 {75859}; // "')\n"
-constexpr game::StrImm nl_ammo_dp {75834}; // "\nAmmo DP: "
-constexpr game::StrImm nl_monster_hp {75833}; // "\nMonster HP: "
-constexpr game::StrImm nl_ratio {75835}; // "\nRATIO: "
-constexpr game::StrImm nl_rockets {75831}; // "----------\nRockets: "
-constexpr game::StrImm open {75828}; // "open: "
-constexpr game::StrImm player_plyrjmp8_wav {56561}; // "player/plyrjmp8.wav"
-constexpr game::StrImm player_tornoff2_wav {55763}; // "player/tornoff2.wav"
-constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
-constexpr game::StrImm remaining_monsters_and_spawners_nl {75856}; // "Remaining monsters and spawners:\n"
-constexpr game::StrImm remaining_named {75858}; // " remaining, named '"
-constexpr game::StrImm server_flags_nl_nl {75836}; // "SERVER FLAGS:\n========\n  "
-constexpr game::StrImm space_at_space {75823}; // " @ "
-constexpr game::StrImm space_space {67955}; // "  "
-constexpr game::StrImm spawner {75857}; // " (spawner: "
-constexpr game::StrImm start_the_map_with_developer_1 {75830}; // "start the map with developer 1 first\n"
-constexpr game::StrImm startpos {75825}; // "startpos: "
-constexpr game::StrImm tg_imp {75658}; // "tg_imp"
-constexpr game::StrImm time {75843}; // "time: "
-constexpr game::StrImm tname {75853}; // ", tname: "
-constexpr game::StrImm triggering_nl {75851}; // " triggering\n"
-constexpr game::StrImm water {75827}; // "water: "
-constexpr game::StrImm z {55421}; // "z"
-constexpr game::StrImm zombie {55627}; // "zombie"
-constexpr game::StrImm zombies {75832}; // " Zombies: "
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -119,10 +58,10 @@ void cu_dev_test (Ent self)
 	while (frame.turn () && cu_head)
 	{
 		bi::vtos (E (cu_head)->origin);
-		qc::cu_bprint4 (E (cu_head)->classname, qstr::space_at_space, game::Str (QI (F (OFS_RETURN))), qstr::nl);
+		qc::cu_bprint4 (E (cu_head)->classname, QS (" @ "), game::Str (QI (F (OFS_RETURN))), QS ("\n"));
 		cu_head = E (cu_head)->chain.ofs ();
 	}
-	bi::bprint (qstr::nl_2);
+	bi::bprint (QS ("-----\n"));
 }
 
 // copper/cu_dev.qc:33
@@ -132,39 +71,39 @@ void cu_dev_tracetest (Ent self)
 	bi::makevectors (self->v_angle);
 	glm::vec3 cu_org = self->origin + self->view_ofs;
 	bi::traceline (cu_org, cu_org + (G->v_forward * 2048.0f), 0.0f, self);
-	qc::cu_bprint3 (qstr::startpos, game::Str (QI (bi::vtos (cu_org).bits ())), qstr::nl);
-	qc::cu_bprint3 (qstr::endpos, game::Str (QI (bi::vtos (G->trace_endpos).bits ())), qstr::nl);
-	qc::cu_bprint3 (qstr::water, game::Str (QI (bi::ftos (G->trace_inwater).bits ())), qstr::nl);
-	qc::cu_bprint3 (qstr::open, game::Str (QI (bi::ftos (G->trace_inopen).bits ())), qstr::nl);
-	qc::cu_bprint3 (qstr::allsolid, game::Str (QI (bi::ftos (G->trace_allsolid).bits ())), qstr::nl);
+	qc::cu_bprint3 (QS ("startpos: "), game::Str (QI (bi::vtos (cu_org).bits ())), QS ("\n"));
+	qc::cu_bprint3 (QS ("endpos: "), game::Str (QI (bi::vtos (G->trace_endpos).bits ())), QS ("\n"));
+	qc::cu_bprint3 (QS ("water: "), game::Str (QI (bi::ftos (G->trace_inwater).bits ())), QS ("\n"));
+	qc::cu_bprint3 (QS ("open: "), game::Str (QI (bi::ftos (G->trace_inopen).bits ())), QS ("\n"));
+	qc::cu_bprint3 (QS ("allsolid: "), game::Str (QI (bi::ftos (G->trace_allsolid).bits ())), QS ("\n"));
 	qc::cu_traceline2 (cu_org, cu_org + (G->v_forward * 2048.0f), self, 0.0f);
-	qc::cu_bprint3 (qstr::startpos, game::Str (QI (bi::vtos (cu_org).bits ())), qstr::nl);
-	qc::cu_bprint3 (qstr::endpos, game::Str (QI (bi::vtos (G->trace_endpos).bits ())), qstr::nl);
-	qc::cu_bprint3 (qstr::water, game::Str (QI (bi::ftos (G->trace_inwater).bits ())), qstr::nl);
-	qc::cu_bprint3 (qstr::open, game::Str (QI (bi::ftos (G->trace_inopen).bits ())), qstr::nl);
-	qc::cu_bprint3 (qstr::allsolid, game::Str (QI (bi::ftos (G->trace_allsolid).bits ())), qstr::nl);
+	qc::cu_bprint3 (QS ("startpos: "), game::Str (QI (bi::vtos (cu_org).bits ())), QS ("\n"));
+	qc::cu_bprint3 (QS ("endpos: "), game::Str (QI (bi::vtos (G->trace_endpos).bits ())), QS ("\n"));
+	qc::cu_bprint3 (QS ("water: "), game::Str (QI (bi::ftos (G->trace_inwater).bits ())), QS ("\n"));
+	qc::cu_bprint3 (QS ("open: "), game::Str (QI (bi::ftos (G->trace_inopen).bits ())), QS ("\n"));
+	qc::cu_bprint3 (QS ("allsolid: "), game::Str (QI (bi::ftos (G->trace_allsolid).bits ())), QS ("\n"));
 }
 
 // copper/cu_dev.qc:56
 void cu_dev_hitpoints ()
 {
 	QCPP_FN (cu_dev_hitpoints);
-	if (!QI (bi::cvar (qstr::developer)))
+	if (!QI (bi::cvar (QS ("developer"))))
 	{
-		bi::bprint (qstr::start_the_map_with_developer_1);
+		bi::bprint (QS ("start the map with developer 1 first\n"));
 		return;
 	}
-	game::bprint (qstr::nl_rockets, G->cu_num_rockets, qstr::zombies, G->cu_num_zombies);
+	game::bprint (QS ("----------\nRockets: "), G->cu_num_rockets, QS (" Zombies: "), G->cu_num_zombies);
 	float cu_zdif = G->cu_num_rockets - G->cu_num_zombies;
 	cu_zdif = qc::cu_max (0.0f, G->cu_num_rockets);
 	G->cu_ammo_total = G->cu_ammo_total + (cu_zdif * qk::cu_DEBUG_DMG_PER_ROCKET);
-	game::bprint (qstr::nl_monster_hp,
+	game::bprint (QS ("\nMonster HP: "),
 	              G->cu_monster_health,
-	              qstr::nl_ammo_dp,
+	              QS ("\nAmmo DP: "),
 	              G->cu_ammo_total,
-	              qstr::nl_ratio,
+	              QS ("\nRATIO: "),
 	              G->cu_ammo_total / G->cu_monster_health,
-	              qstr::nl);
+	              QS ("\n"));
 }
 
 // copper/cu_dev.qc:83
@@ -190,26 +129,26 @@ void cu_dev_warp (Ent self)
 void cu_dev_serverflags ()
 {
 	QCPP_FN (cu_dev_serverflags);
-	qc::cu_bprint3 (qstr::server_flags_nl_nl, game::Str (QI (bi::ftos (G->serverflags).bits ())), qstr::nl_3);
+	qc::cu_bprint3 (QS ("SERVER FLAGS:\n========\n  "), game::Str (QI (bi::ftos (G->serverflags).bits ())), QS ("  \n"));
 	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE1) != 0.0f)
 	{
-		bi::bprint (qstr::episode_1_completed_nl);
+		bi::bprint (QS ("  episode 1 completed\n"));
 	}
 	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE2) != 0.0f)
 	{
-		bi::bprint (qstr::episode_2_completed_nl);
+		bi::bprint (QS ("  episode 2 completed\n"));
 	}
 	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE3) != 0.0f)
 	{
-		bi::bprint (qstr::episode_3_completed_nl);
+		bi::bprint (QS ("  episode 3 completed\n"));
 	}
 	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE4) != 0.0f)
 	{
-		bi::bprint (qstr::episode_4_completed_nl);
+		bi::bprint (QS ("  episode 4 completed\n"));
 	}
 	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_ALLEPISODES) == qk::cu_SVFL_ALLEPISODES)
 	{
-		bi::bprint (qstr::all_of_quake_completed_nl);
+		bi::bprint (QS ("  all of quake completed\n"));
 	}
 }
 
@@ -217,7 +156,7 @@ void cu_dev_serverflags ()
 void cu_dev_invoke ()
 {
 	QCPP_FN (cu_dev_invoke);
-	if ((G->deathmatch || G->coop) && !bi::cvar (qstr::developer))
+	if ((G->deathmatch || G->coop) && !bi::cvar (QS ("developer")))
 	{
 		return;
 	}
@@ -229,7 +168,7 @@ void cu_dev_invoke ()
 		G->cu_activator = G->self;
 		if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
-			qc::sound (G->trace_ent, qk::CHAN_VOICE, qstr::player_plyrjmp8_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->trace_ent, qk::CHAN_VOICE, QS ("player/plyrjmp8.wav"), 1.0f, qk::ATTN_NORM);
 			return;
 		}
 		if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER) != 0.0f)
@@ -237,22 +176,22 @@ void cu_dev_invoke ()
 			qc::cu_monster_kill (G->trace_ent);
 			return;
 		}
-		if (QCPP_SEQ (E (G->trace_ent)->classname, qstr::func_door))
+		if (QCPP_SEQ (E (G->trace_ent)->classname, QS ("func_door")))
 		{
 			qc::cu_door_force (G->trace_ent);
 			return;
 		}
-		if (QCPP_SEQ (E (G->trace_ent)->classname, qstr::func_button))
+		if (QCPP_SEQ (E (G->trace_ent)->classname, QS ("func_button")))
 		{
 			qc::cu_button_force (G->trace_ent);
 			return;
 		}
-		if (QCPP_SEQ (E (G->trace_ent)->classname, qstr::func_plat))
+		if (QCPP_SEQ (E (G->trace_ent)->classname, QS ("func_plat")))
 		{
 			qc::cu_plat_force (G->trace_ent);
 			return;
 		}
-		if (QCPP_SEQ (E (G->trace_ent)->classname, qstr::monster_boss))
+		if (QCPP_SEQ (E (G->trace_ent)->classname, QS ("monster_boss")))
 		{
 			qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_boss_death1), G->trace_ent);
 			return;
@@ -273,22 +212,22 @@ void cu_dev_reveal (Ent self)
 	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), 0.0f, self);
 	if ((G->trace_fraction < 1.0f) && G->trace_ent.bits ())
 	{
-		qc::cu_bprint3 (qstr::time, game::Str (QI (bi::ftos (G->time).bits ())), qstr::nl);
+		qc::cu_bprint3 (QS ("time: "), game::Str (QI (bi::ftos (G->time).bits ())), QS ("\n"));
 		bi::eprint (G->trace_ent);
 		if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
-			bi::bprint (qstr::entity_is_onground_nl);
+			bi::bprint (QS ("  entity is ONGROUND\n"));
 		}
 		if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_PARTIALGROUND) != 0.0f)
 		{
-			bi::bprint (qstr::entity_is_partial_ground_nl);
+			bi::bprint (QS ("  entity is PARTIAL_GROUND\n"));
 		}
 		if (bi::checkbottom (G->trace_ent) != 0.0f)
 		{
-			bi::bprint (qstr::checkbottom_is_true_nl);
+			bi::bprint (QS ("  checkbottom is true\n"));
 			return;
 		}
-		bi::bprint (qstr::checkbottom_is_false_nl);
+		bi::bprint (QS ("  checkbottom is FALSE\n"));
 	}
 }
 
@@ -301,7 +240,7 @@ void cu_dev_trigger ()
 	{
 		return;
 	}
-	qc::cu_dprint3 (qstr::dev_trigger_impulse_firing, self->netname, qstr::nl_4);
+	qc::cu_dprint3 (QS ("dev trigger impulse firing '"), self->netname, QS ("'\n"));
 	G->cu_activator = G->self;
 	int cu_t = G->world.ofs ();
 	while (frame.turn ())
@@ -312,7 +251,7 @@ void cu_dev_trigger ()
 		{
 			return;
 		}
-		qc::cu_dprint3 (qstr::fired_a, E (cu_t)->classname, qstr::nl);
+		qc::cu_dprint3 (QS ("  fired a "), E (cu_t)->classname, QS ("\n"));
 	}
 }
 
@@ -321,13 +260,13 @@ void cu_dev_impulse (float cu_i)
 {
 	QCPP_FN (cu_dev_impulse);
 	int cu_t;
-	qc::cu_bprint3 (qstr::dev_impulse, game::Str (QI (bi::ftos (cu_i).bits ())), qstr::triggering_nl);
+	qc::cu_bprint3 (QS ("dev impulse "), game::Str (QI (bi::ftos (cu_i).bits ())), QS (" triggering\n"));
 	G->cu_activator = G->self;
 	cu_t = G->world.ofs ();
 	do
 	{
 		frame.loop ();
-		cu_t = bi::find (Ent (cu_t), fld::classname, qstr::tg_imp).ofs ();
+		cu_t = bi::find (Ent (cu_t), fld::classname, QS ("tg_imp")).ofs ();
 		if (E (cu_t)->impulse == cu_i)
 		{
 			qc::cu_SUB_CallAsSelf (game::Fn (QI (E (E (cu_t)->owner)->use.bits ())), E (cu_t)->owner);
@@ -340,29 +279,29 @@ void cu_dev_impulse_list ()
 {
 	QCPP_FN (cu_dev_impulse_list);
 	int cu_t;
-	bi::bprint (qstr::dev_impulses_nl);
+	bi::bprint (QS ("dev impulses:\n"));
 	cu_t = G->world.ofs ();
 	do
 	{
 		frame.loop ();
-		cu_t = bi::find (Ent (cu_t), fld::classname, qstr::tg_imp).ofs ();
+		cu_t = bi::find (Ent (cu_t), fld::classname, QS ("tg_imp")).ofs ();
 		if (cu_t)
 		{
-			qc::cu_bprint4 (qstr::space_space,
+			qc::cu_bprint4 (QS ("  "),
 			                game::Str (QI (bi::ftos (E (cu_t)->impulse).bits ())),
-			                qstr::colon_space,
+			                QS (": "),
 			                game::Str (QI (E (E (cu_t)->owner)->classname.bits ())));
 			if (QI (QCPP_SNE (E (E (cu_t)->owner)->targetname, G->cu_string_null)))
 			{
-				qc::cu_bprint3 (qstr::tname, game::Str (QI (E (E (cu_t)->owner)->targetname.bits ())), qstr::nl);
+				qc::cu_bprint3 (QS (", tname: "), game::Str (QI (E (E (cu_t)->owner)->targetname.bits ())), QS ("\n"));
 			}
 			else
 			{
-				bi::bprint (qstr::nl);
+				bi::bprint (QS ("\n"));
 			}
 		}
 	} while (cu_t != G->world.ofs ());
-	bi::bprint (qstr::end_of_list_nl);
+	bi::bprint (QS ("end of list.\n"));
 }
 
 // copper/cu_dev.qc:213
@@ -384,11 +323,11 @@ void cu_dev_enemychain (Ent self)
 			frame.loop ();
 			t0 = bi::ftos (cu_i).bits ();
 			qc::cu_bprint5 (game::Str (QI (t0)),
-			                qstr::colon_space,
+			                QS (": "),
 			                E (cu_e)->classname,
-			                qstr::at,
+			                QS (" at ~ "),
 			                game::Str (QI (bi::vtos ((E (cu_e)->absmin + E (cu_e)->absmax) * 0.5f).bits ())));
-			bi::bprint (qstr::nl);
+			bi::bprint (QS ("\n"));
 			cu_e = E (cu_e)->enemy.ofs ();
 			cu_i = cu_i + 1.0f;
 		} while (cu_e != G->trace_ent.ofs ());
@@ -402,7 +341,7 @@ void cu_dev_remaining_monsters ()
 	float t0, t1;
 	int cu_mon;
 	cu_mon = G->world.ofs ();
-	bi::bprint (qstr::remaining_monsters_and_spawners_nl);
+	bi::bprint (QS ("Remaining monsters and spawners:\n"));
 	do
 	{
 		frame.loop ();
@@ -414,7 +353,7 @@ void cu_dev_remaining_monsters ()
 			if (!QI (t0))
 			{
 				// no returned zombies on nightmare
-				t1 = QCPP_SEQ (E (cu_mon)->cu_type, qstr::zombie) &&
+				t1 = QCPP_SEQ (E (cu_mon)->cu_type, QS ("zombie")) &&
 				     (float)((int)E (cu_mon)->cu_customflags & (int)qk::cu_CFL_RETURNED);
 			}
 			if (t0 || t1)
@@ -423,9 +362,9 @@ void cu_dev_remaining_monsters ()
 			else
 			{
 				qc::cu_bprint4 (E (cu_mon)->classname,
-				                qstr::at_2,
+				                QS (" at "),
 				                game::Str (QI (bi::vtos (E (cu_mon)->origin).bits ())),
-				                qstr::nl);
+				                QS ("\n"));
 			}
 		}
 		else if ((float)((int)E (cu_mon)->cu_customflags & (int)qk::cu_CFL_SPAWNER) != 0.0f)
@@ -436,15 +375,15 @@ void cu_dev_remaining_monsters ()
 			else
 			{
 				qc::cu_bprint4 (E (cu_mon)->classname,
-				                qstr::at_2,
+				                QS (" at "),
 				                game::Str (QI (bi::vtos (E (cu_mon)->origin).bits ())),
-				                qstr::spawner);
+				                QS (" (spawner: "));
 				qc::cu_bprint_int (E (cu_mon)->count);
-				qc::cu_bprint3 (qstr::remaining_named, E (cu_mon)->targetname, qstr::nl_5);
+				qc::cu_bprint3 (QS (" remaining, named '"), E (cu_mon)->targetname, QS ("')\n"));
 			}
 		}
 	} while (cu_mon != G->world.ofs ());
-	bi::bprint (qstr::end_of_list_nl_nl);
+	bi::bprint (QS ("end of list.\n----------\n"));
 }
 
 // copper/cu_dev.qc:264
@@ -453,11 +392,11 @@ void cu_dev_i_cant_see ()
 	QCPP_FN (cu_dev_i_cant_see);
 	if (G->cu_icantsee != 0.0f)
 	{
-		bi::lightstyle (0.0f, qstr::m);
+		bi::lightstyle (0.0f, QS ("m"));
 	}
 	else
 	{
-		bi::lightstyle (0.0f, qstr::z);
+		bi::lightstyle (0.0f, QS ("z"));
 	}
 	G->cu_icantsee = !G->cu_icantsee;
 	G->cu_initCleanup = 2.0f;
@@ -480,8 +419,8 @@ void cu_dev_add_meatball ()
 	}
 	int cu_meatball = bi::spawn ().ofs ();
 	int cu_spot = qc::cu_SelectSpawnPoint (game::self ()).ofs ();
-	Ent (cu_meatball).set (&qfields::classname, qstr::meatball);
-	bi::setmodel (Ent (cu_meatball), qstr::progs_player_mdl);
+	Ent (cu_meatball).set (&qfields::classname, QS ("meatball"));
+	bi::setmodel (Ent (cu_meatball), QS ("progs/player.mdl"));
 	bi::setsize (Ent (cu_meatball), qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	bi::setorigin (Ent (cu_meatball), E (cu_spot)->origin);
 	Ent (cu_meatball).set (&qfields::angles, E (cu_spot)->mangle);
@@ -492,7 +431,7 @@ void cu_dev_add_meatball ()
 	Ent (cu_meatball).set (&qfields::think, game::Fn (fnum::cu_misc_model_animate));
 	Ent (cu_meatball).set (&qfields::speed, 0.100000001f);
 	Ent (cu_meatball).set (&qfields::nextthink, G->time + 0.100000001f);
-	qc::sound (Ent (cu_meatball), qk::CHAN_VOICE, qstr::items_itembk2_wav, 1.0f, qk::ATTN_NONE);
+	qc::sound (Ent (cu_meatball), qk::CHAN_VOICE, QS ("items/itembk2.wav"), 1.0f, qk::ATTN_NONE);
 	G->cu_clients = G->cu_clients + 1.0f;
 	G->cu_clientsAlive = G->cu_clientsAlive + 1.0f;
 }
@@ -505,10 +444,10 @@ void cu_dev_remove_meatball ()
 	{
 		return;
 	}
-	int cu_meatball = bi::find (G->world, fld::classname, qstr::meatball).ofs ();
+	int cu_meatball = bi::find (G->world, fld::classname, QS ("meatball")).ofs ();
 	if (cu_meatball)
 	{
-		qc::sound (Ent (cu_meatball), qk::CHAN_BODY, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NONE);
+		qc::sound (Ent (cu_meatball), qk::CHAN_BODY, QS ("player/tornoff2.wav"), 1.0f, qk::ATTN_NONE);
 		bi::remove (Ent (cu_meatball));
 		G->cu_clients = G->cu_clients - 1.0f;
 		G->cu_clientsAlive = G->cu_clientsAlive - 1.0f;

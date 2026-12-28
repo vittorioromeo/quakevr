@@ -30,22 +30,6 @@ constexpr int monster_demodog = 8534;
 constexpr int SUB_Null = 879;
 constexpr int s_explode1 = 2849;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dawn_of_the_machine {56928}; // "Dawn of the Machine"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm grenade {53559}; // "grenade"
-constexpr game::StrImm monster_dog {53519}; // "monster_dog"
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_grenade_mdl {54214}; // "progs/grenade.mdl"
-constexpr game::StrImm progs_h_dog_mdl {53707}; // "progs/h_dog.mdl"
-constexpr game::StrImm progs_s_explod_spr {57005}; // "progs/s_explod.spr"
-constexpr game::StrImm weapons_bounce_wav {54643}; // "weapons/bounce.wav"
-constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
-constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -68,12 +52,12 @@ void MG3_DemoDog_Precache ()
 	QCPP_FN (MG3_DemoDog_Precache);
 	// precache_model(MG3_DEMODOG_MDL);
 	bi::precache_model (Str (G->MG3_DEMODOG_MDL_));
-	bi::precache_model (qstr::progs_grenade_mdl);
-	bi::precache_model (qstr::progs_gib3_mdl);
-	bi::precache_sound (qstr::weapons_grenade_wav);
-	bi::precache_sound (qstr::weapons_bounce_wav);
-	bi::precache_sound (qstr::weapons_r_exp3_wav);
-	bi::precache_sound (qstr::player_udeath_wav);
+	bi::precache_model (QS ("progs/grenade.mdl"));
+	bi::precache_model (QS ("progs/gib3.mdl"));
+	bi::precache_sound (QS ("weapons/grenade.wav"));
+	bi::precache_sound (QS ("weapons/bounce.wav"));
+	bi::precache_sound (QS ("weapons/r_exp3.wav"));
+	bi::precache_sound (QS ("player/udeath.wav"));
 }
 
 // vr_mg3_demodog.qc:55
@@ -87,13 +71,13 @@ void MG3_DemoGrenadeExplode ()
 		                                    qbi::vlen (E (G->vr_mg3_demo_watch)->origin - E (G->self)->origin));
 	}
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg, G->world);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("weapons/r_exp3.wav"), 1.0f, qk::ATTN_NORM);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
-	bi::setmodel (G->self, qstr::progs_s_explod_spr);
+	bi::setmodel (G->self, QS ("progs/s_explod.spr"));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	game::playFrame (game::Fn (fnum::s_explode1));
 }
@@ -114,7 +98,7 @@ void MG3_DemoGrenadeTouch ()
 		qc::MG3_DemoGrenadeExplode ();
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_bounce_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("weapons/bounce.wav"), 1.0f, qk::ATTN_NORM);
 	if (qveq (E (G->self)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -137,12 +121,12 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 	}
 	bi::makevectors (self->angles);
 	v = v + (G->v_forward * 100.0f);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/grenade.wav"), 1.0f, qk::ATTN_NORM);
 	int g_ = bi::spawn ().ofs ();
 	Ent (g_).set (&qfields::owner, self);
 	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	Ent (g_).set (&qfields::solid, qk::SOLID_BBOX);
-	Ent (g_).set (&qfields::classname, qstr::grenade);
+	Ent (g_).set (&qfields::classname, QS ("grenade"));
 	Ent (g_).set (&qfields::dmg, 60.0f);
 	Ent (g_).set (&qfields::velocity, v);
 	Ent (g_).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
@@ -151,7 +135,7 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 	float fuse = 2.5f + (0.25f * qc::crandom ());
 	Ent (g_).set (&qfields::nextthink, G->time + fuse);
 	Ent (g_).set (&qfields::think, game::Fn (fnum::MG3_DemoGrenadeExplode));
-	bi::setmodel (Ent (g_), qstr::progs_grenade_mdl);
+	bi::setmodel (Ent (g_), QS ("progs/grenade.mdl"));
 	bi::setsize (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (g_), self->origin);
 	// (a physics object you can catch: vr_grenade_catch)
@@ -170,7 +154,7 @@ void MG3_DemoDog_Die (Ent self)
 	{
 		qc::MG3_DemoDog_Grenade (self, 1.0f);
 	}
-	qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("player/udeath.wav"), 1.0f, qk::ATTN_NORM);
 	if (self->vr_headless || self->vr_limbcut)
 	{
 		// (its ragdoll, headless or a limb short: vr_decap.qc)
@@ -179,10 +163,10 @@ void MG3_DemoDog_Die (Ent self)
 	}
 	// (upstream: always gibbed, its pieces thrown as hard)
 	self.set (&qfields::health, qbi::min_ (self->health, -50.0f));
-	qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-	qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-	qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-	qc::ThrowHead (self, qstr::progs_h_dog_mdl, self->health);
+	qc::ThrowGib (self, QS ("progs/gib3.mdl"), self->health);
+	qc::ThrowGib (self, QS ("progs/gib3.mdl"), self->health);
+	qc::ThrowGib (self, QS ("progs/gib3.mdl"), self->health);
+	qc::ThrowHead (self, QS ("progs/h_dog.mdl"), self->health);
 }
 
 // vr_mg3_demodog.qc:155
@@ -207,15 +191,15 @@ else it is not there.
 void monster_demodog (Ent self)
 {
 	QCPP_FN (monster_demodog);
-	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_DemoDog_Available (), qstr::dawn_of_the_machine)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_DemoDog_Available (), QS ("Dawn of the Machine"))))
 	{
 		return;
 	}
 	qc::MG3_DemoDog_Precache ();
 	self.set (&qfields::vr_mg3_mon, qk::MG3_MON_DEMODOG);
-	self.set (&qfields::classname, qstr::monster_dog);
+	self.set (&qfields::classname, QS ("monster_dog"));
 	qc::monster_dog (self);
-	if (QI (QCPP_SNE (self->model, qstr::empty)))
+	if (QI (QCPP_SNE (self->model, QS (""))))
 	{
 		// setmodel(self, MG3_DEMODOG_MDL);
 		bi::setmodel (self, Str (G->MG3_DEMODOG_MDL_));

@@ -24,21 +24,6 @@ constexpr int cu_FireBullets = 22098;
 constexpr int cu_W_FireShotgun = 22099;
 constexpr int cu_W_FireSuperShotgun = 22100;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm bullet_hit {75802}; // "bullet hit "
-constexpr game::StrImm bullet_is_over_nl_nl {75806}; // "bullet is over\n\n"
-constexpr game::StrImm bullet_pen_limit_exceeded_nl {75805}; // "bullet pen limit exceeded\n"
-constexpr game::StrImm bullet_reached_world_nl {75804}; // "bullet reached world\n"
-constexpr game::StrImm bullets_nl_nl {75800}; // " bullets *\n\n"
-constexpr game::StrImm continuing_thru_nl {75803}; // ", continuing thru\n"
-constexpr game::StrImm firing {75799}; // "*** firing "
-constexpr game::StrImm firing_a_bullet_nl {75801}; // "* firing a bullet *\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm weapons_guncock_wav {56970}; // "weapons/guncock.wav"
-constexpr game::StrImm weapons_shotgn2_wav {56974}; // "weapons/shotgn2.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -103,7 +88,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 	bi::makevectors (self->v_angle);
 	if (G->cu_trace_debug != 0.0f)
 	{
-		qc::cu_dprint3 (qstr::firing, game::Str (QI (bi::ftos (cu_shotcount).bits ())), qstr::bullets_nl_nl);
+		qc::cu_dprint3 (QS ("*** firing "), game::Str (QI (bi::ftos (cu_shotcount).bits ())), QS (" bullets *\n\n"));
 	}
 	float cu_s = 0.0f;
 	while (frame.turn () && (cu_s < cu_shotcount))
@@ -113,7 +98,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 		glm::vec3 cu_direction = qc::cu_SpreadVector (cu_dir, cu_spread);
 		if (G->cu_trace_debug != 0.0f)
 		{
-			bi::dprint (qstr::firing_a_bullet_nl);
+			bi::dprint (QS ("* firing a bullet *\n"));
 		}
 		float cu_lim = 0.0f;
 		// ig == world if we hit a wall or hit nothing
@@ -127,7 +112,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 				return;
 			}
 			float t0 = E (G->trace_ent)->takedamage && ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER) ||
-			                                            QCPP_SEQ (E (G->trace_ent)->classname, qstr::player));
+			                                            QCPP_SEQ (E (G->trace_ent)->classname, QS ("player")));
 			if (QI (t0))
 			{
 				t90 = qc::cu_HasBeenShotToDeath (G->trace_ent);
@@ -139,20 +124,20 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 				cu_ig = G->trace_ent.ofs ();
 				if (G->cu_trace_debug != 0.0f)
 				{
-					qc::cu_dprint3 (qstr::bullet_hit, E (cu_ig)->classname, qstr::continuing_thru_nl);
+					qc::cu_dprint3 (QS ("bullet hit "), E (cu_ig)->classname, QS (", continuing thru\n"));
 				}
 			}
 			else
 			{
 				if (G->cu_trace_debug != 0.0f)
 				{
-					bi::dprint (qstr::bullet_reached_world_nl);
+					bi::dprint (QS ("bullet reached world\n"));
 				}
 				cu_ig = G->world.ofs ();
 			}
 			if (cu_lim > 8.0f)
 			{
-				bi::dprint (qstr::bullet_pen_limit_exceeded_nl);
+				bi::dprint (QS ("bullet pen limit exceeded\n"));
 				break;
 			}
 			cu_lim = cu_lim + 1.0f;
@@ -163,7 +148,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 		}
 		if (G->cu_trace_debug != 0.0f)
 		{
-			bi::dprint (qstr::bullet_is_over_nl_nl);
+			bi::dprint (QS ("bullet is over\n\n"));
 		}
 		cu_s = cu_s + 1.0f;
 	}
@@ -173,7 +158,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 void cu_W_FireShotgun ()
 {
 	QCPP_FN (cu_W_FireShotgun);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_guncock_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/guncock.wav"), 1.0f, qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 793590, -2.0f);
 	bi::makevectors (E (G->self)->v_angle);
 	int t0 = QI (E (G->self)->ammo_shells - 1.0f);
@@ -198,7 +183,7 @@ void cu_W_FireSuperShotgun ()
 		}
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_shotgn2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/shotgn2.wav"), 1.0f, qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 793630, -4.0f);
 	float t0 = E (G->self)->ammo_shells - 2.0f;
 	game::self ().set (&qfields::ammo_shells, t0);

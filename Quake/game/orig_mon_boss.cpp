@@ -145,23 +145,6 @@ constexpr int lightning_use = 4936;
 constexpr int event_lightning = 4937;
 constexpr int T_MissileTouch = 2856;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm boss1_death_wav {61930}; // "boss1/death.wav"
-constexpr game::StrImm boss1_out1_wav {61922}; // "boss1/out1.wav"
-constexpr game::StrImm boss1_pain_wav {61941}; // "boss1/pain.wav"
-constexpr game::StrImm boss1_sight1_wav {61923}; // "boss1/sight1.wav"
-constexpr game::StrImm boss1_throw_wav {61934}; // "boss1/throw.wav"
-constexpr game::StrImm lightning {55236}; // "lightning"
-constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
-constexpr game::StrImm missing_lightning_targets_nl {61942}; // "missing lightning targets\n"
-constexpr game::StrImm monster_boss {53517}; // "monster_boss"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_boss_mdl {56466}; // "progs/boss.mdl"
-constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
-constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -175,10 +158,10 @@ void boss_face (Ent self)
 	QCPP_FN (boss_face);
 	if ((E (self->enemy)->health <= 0.0f) || (qbi::random () < 0.0199999996f))
 	{
-		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, QS ("player")));
 		if (!self->enemy)
 		{
-			self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
+			self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, QS ("player")));
 		}
 	}
 	float selectedGate = self->vr_ai_gate;
@@ -196,7 +179,7 @@ static void boss_death9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() boss_death9 = [$death9, boss_death10]
-	qc::sound (self, qk::CHAN_BODY, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_BODY, QS ("boss1/out1.wav"), 1.0f, qk::ATTN_NORM);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
@@ -257,7 +240,7 @@ void boss_missile (float r, glm::vec3 p)
 	}
 	vec = qbi::normalize (d - org);
 	int newmis = qc::launch_spike (org, vec).ofs ();
-	bi::setmodel (Ent (newmis), qstr::progs_lavaball_mdl);
+	bi::setmodel (Ent (newmis), QS ("progs/lavaball.mdl"));
 	Ent (newmis).set (&qfields::avelocity, glm::vec3 (200.0f, 100.0f, 300.0f));
 	bi::setsize (Ent (newmis), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	Ent (newmis).set (&qfields::velocity, vec * vel);
@@ -269,7 +252,7 @@ void boss_missile (float r, glm::vec3 p)
 	}
 	// rocket explosion
 	Ent (newmis).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::boss1_throw_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("boss1/throw.wav"), 1.0f, qk::ATTN_NORM);
 	if (E (self->enemy)->health <= 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::boss_idle1));
@@ -283,7 +266,7 @@ void boss_awake (Ent self)
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
-	bi::setmodel (self, qstr::progs_boss_mdl);
+	bi::setmodel (self, QS ("progs/boss.mdl"));
 	bi::setsize (self, glm::vec3 (-128.0f, -128.0f, -24.0f), glm::vec3 (128.0f, 128.0f, 256.0f));
 	if (G->skill == 0.0f)
 	{
@@ -316,15 +299,15 @@ void monster_boss (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_boss_mdl);
-	bi::precache_model (qstr::progs_lavaball_mdl);
-	bi::precache_sound (qstr::weapons_rocket1i_wav);
-	bi::precache_sound (qstr::boss1_out1_wav);
-	bi::precache_sound (qstr::boss1_sight1_wav);
-	bi::precache_sound (qstr::misc_power_wav);
-	bi::precache_sound (qstr::boss1_throw_wav);
-	bi::precache_sound (qstr::boss1_pain_wav);
-	bi::precache_sound (qstr::boss1_death_wav);
+	bi::precache_model (QS ("progs/boss.mdl"));
+	bi::precache_model (QS ("progs/lavaball.mdl"));
+	bi::precache_sound (QS ("weapons/rocket1i.wav"));
+	bi::precache_sound (QS ("boss1/out1.wav"));
+	bi::precache_sound (QS ("boss1/sight1.wav"));
+	bi::precache_sound (QS ("misc/power.wav"));
+	bi::precache_sound (QS ("boss1/throw.wav"));
+	bi::precache_sound (QS ("boss1/pain.wav"));
+	bi::precache_sound (QS ("boss1/death.wav"));
 	G->total_monsters = G->total_monsters + 1.0f;
 	self.set (&qfields::use, game::Fn (fnum::boss_awake));
 }
@@ -366,11 +349,11 @@ void lightning_use ()
 	{
 		return;
 	}
-	G->le1 = Ent (bi::find (G->world, fld::target, qstr::lightning).ofs ());
-	G->le2 = Ent (bi::find (G->le1, fld::target, qstr::lightning).ofs ());
+	G->le1 = Ent (bi::find (G->world, fld::target, QS ("lightning")).ofs ());
+	G->le2 = Ent (bi::find (G->le1, fld::target, QS ("lightning")).ofs ());
 	if (QCPP_ENOT (G->le1) || QCPP_ENOT (G->le2))
 	{
-		bi::objerror (qstr::missing_lightning_targets_nl);
+		bi::objerror (QS ("missing lightning targets\n"));
 		return;
 	}
 	if (((E (G->le1)->state != qk::STATE_TOP) && (E (G->le1)->state != qk::STATE_BOTTOM)) ||
@@ -382,9 +365,9 @@ void lightning_use ()
 	G->le1.set (&qfields::nextthink, -1.0f);
 	G->le2.set (&qfields::nextthink, -1.0f);
 	G->lightning_end = G->time + 2.0f;
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_power_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("misc/power.wav"), 1.0f, qk::ATTN_NORM);
 	qc::lightning_fire ();
-	G->self = Ent (bi::find (G->world, fld::classname, qstr::monster_boss).ofs ());
+	G->self = Ent (bi::find (G->world, fld::classname, QS ("monster_boss")).ofs ());
 	if (!G->self)
 	{
 		return;
@@ -392,7 +375,7 @@ void lightning_use ()
 	game::self ().set (&qfields::enemy, G->activator);
 	if (E (G->le1)->state == qk::STATE_TOP && E (G->self)->health > 0.0f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::boss1_pain_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("boss1/pain.wav"), 1.0f, qk::ATTN_NORM);
 		game::self ().set (&qfields::health, E (G->self)->health - 1.0f);
 		if (E (G->self)->health >= 2.0f)
 		{
@@ -425,8 +408,8 @@ void event_lightning (Ent self)
 // clang-format off
 static constexpr game::Frame frames_orig_mon_boss[] = {
 	// orig_mon_boss.qc:54
-	{fnum::boss_rise1, 0, fnum::boss_rise2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM); }}, // $rise1
-	{fnum::boss_rise2, 1, fnum::boss_rise3, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::boss1_sight1_wav, 1.0f, qk::ATTN_NORM); }}, // $rise2
+	{fnum::boss_rise1, 0, fnum::boss_rise2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, QS ("boss1/out1.wav"), 1.0f, qk::ATTN_NORM); }}, // $rise1
+	{fnum::boss_rise2, 1, fnum::boss_rise3, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, QS ("boss1/sight1.wav"), 1.0f, qk::ATTN_NORM); }}, // $rise2
 	{fnum::boss_rise3, 2, fnum::boss_rise4}, // $rise3
 	{fnum::boss_rise4, 3, fnum::boss_rise5}, // $rise4
 	{fnum::boss_rise5, 4, fnum::boss_rise6}, // $rise5
@@ -538,7 +521,7 @@ static constexpr game::Frame frames_orig_mon_boss[] = {
 	{fnum::boss_shockc10, 105, fnum::boss_death1}, // $shockc10
 
 	// orig_mon_boss.qc:168
-	{fnum::boss_death1, 48, fnum::boss_death2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::boss1_death_wav, 1.0f, qk::ATTN_NORM); }}, // $death1
+	{fnum::boss_death1, 48, fnum::boss_death2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, QS ("boss1/death.wav"), 1.0f, qk::ATTN_NORM); }}, // $death1
 	{fnum::boss_death2, 49, fnum::boss_death3}, // $death2
 	{fnum::boss_death3, 50, fnum::boss_death4}, // $death3
 	{fnum::boss_death4, 51, fnum::boss_death5}, // $death4

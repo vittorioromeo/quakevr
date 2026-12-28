@@ -28,14 +28,6 @@ constexpr int cu_fog_blendTimeThink = 22695;
 constexpr int cu_target_fogblend = 22696;
 constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm r_skyfog {76022}; // "r_skyfog "
-constexpr game::StrImm setting_fog_values_nl {76021}; // "setting fog values\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -178,7 +170,7 @@ float cu_fog_lerpHermite (float cu_a, float cu_b, float cu_f)
 void cu_fog_save (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
 {
 	QCPP_FN (cu_fog_save);
-	if (QI (QCPP_SNE (E (cu_client)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (cu_client)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -191,7 +183,7 @@ void cu_fog_save (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_
 void cu_fog_setFromEnt (Ent cu_client, Ent cu_fogger)
 {
 	QCPP_FN (cu_fog_setFromEnt);
-	bi::dprint (qstr::setting_fog_values_nl);
+	bi::dprint (QS ("setting fog values\n"));
 	if (E (cu_fogger)->fog_density == -1.0f && E (cu_fogger)->cu_fog_sky == -1.0f)
 	{
 		return;
@@ -203,7 +195,7 @@ void cu_fog_setFromEnt (Ent cu_client, Ent cu_fogger)
 void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
 {
 	QCPP_FN (cu_fog_set);
-	if (QI (QCPP_SNE (E (cu_client)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (cu_client)->classname, QS ("player"))))
 	{
 		QCPP_DONE ();
 		return;
@@ -241,9 +233,9 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 	if (cu_sky != -1.0f)
 	{
 		float cu_skyz = qc::cu_zeroconvert (cu_sky);
-		qc::stuffcmd (cu_client, qstr::r_skyfog);
+		qc::stuffcmd (cu_client, QS ("r_skyfog "));
 		qc::cu_stuffcmd_float (cu_client, cu_skyz);
-		qc::stuffcmd (cu_client, qstr::nl);
+		qc::stuffcmd (cu_client, QS ("\n"));
 	}
 	qc::cu_fog_save (cu_client, cu_density, cu_color, cu_sky);
 	QCPP_DONE ();

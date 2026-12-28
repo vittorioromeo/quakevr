@@ -148,26 +148,6 @@ constexpr int ad_monster_swampling = 17565;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SwamplingCheckAttack = 10313;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm progs_gib_swampleg_mdl {69592}; // "progs/gib_swampleg.mdl"
-constexpr game::StrImm progs_gib_swamplegp_mdl {69590}; // "progs/gib_swamplegp.mdl"
-constexpr game::StrImm progs_mon_swampling_mdl {69591}; // "progs/mon_swampling.mdl"
-constexpr game::StrImm progs_mon_swamplingp_mdl {69589}; // "progs/mon_swamplingp.mdl"
-constexpr game::StrImm swampling_attackmunch_wav {69586}; // "swampling/attackmunch.wav"
-constexpr game::StrImm swampling_attacktear_wav {69587}; // "swampling/attacktear.wav"
-constexpr game::StrImm swampling_death_wav {69588}; // "swampling/death.wav"
-constexpr game::StrImm swampling_idle1_wav {69593}; // "swampling/idle1.wav"
-constexpr game::StrImm swampling_idle2_wav {69595}; // "swampling/idle2.wav"
-constexpr game::StrImm swampling_idle3_wav {69594}; // "swampling/idle3.wav"
-constexpr game::StrImm swampling_jumpland_wav {69597}; // "swampling/jumpland.wav"
-constexpr game::StrImm swampling_miss_wav {67639}; // "swampling/miss.wav"
-constexpr game::StrImm swampling_pain3_wav {69596}; // "swampling/pain3.wav"
-constexpr game::StrImm swampling_sight2_wav {69598}; // "swampling/sight2.wav"
-constexpr game::StrImm swampling_spit4_wav {69585}; // "swampling/spit4.wav"
-constexpr game::StrImm was_bitten_by_a_swampling_nl {69599}; // " was bitten by a Swampling\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -251,7 +231,7 @@ void ad_swampling_spitacid (Ent self, float ad_sideang)
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	if (ad_sideang < 0.0f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::swampling_spit4_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("swampling/spit4.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
@@ -339,11 +319,11 @@ void ad_swampling_melee ()
 	}
 	if (qbi::random () < 0.5f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::swampling_attackmunch_wav, 1.0f, 1.0f);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("swampling/attackmunch.wav"), 1.0f, 1.0f);
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::swampling_attacktear_wav, 1.0f, 1.0f);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("swampling/attacktear.wav"), 1.0f, 1.0f);
 	}
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
@@ -670,7 +650,7 @@ void ad_swampling_die ()
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::swampling_death_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("swampling/death.wav"), 1.0f, qk::ATTN_NORM);
 		if (qbi::random () < 0.600000024f)
 		{
 			game::playFrame (game::Fn (fnum::ad_swampling_die1));
@@ -691,37 +671,37 @@ void ad_monster_swampling ()
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SWAMPLING_LARGE) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::progs_mon_swamplingp_mdl);
+		self.set (&qfields::mdl, QS ("progs/mon_swamplingp.mdl"));
 		// Single Leg
-		self.set (&qfields::ad_gib1mdl, qstr::progs_gib_swamplegp_mdl);
+		self.set (&qfields::ad_gib1mdl, QS ("progs/gib_swamplegp.mdl"));
 	}
 	else
 	{
-		self.set (&qfields::mdl, qstr::progs_mon_swampling_mdl);
+		self.set (&qfields::mdl, QS ("progs/mon_swampling.mdl"));
 		// Single Leg
-		self.set (&qfields::ad_gib1mdl, qstr::progs_gib_swampleg_mdl);
+		self.set (&qfields::ad_gib1mdl, QS ("progs/gib_swampleg.mdl"));
 	}
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_gib1mdl);
 	// Spit Projectile
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SWAMP));
-	self.set (&qfields::ad_idle_sound, qstr::swampling_idle1_wav);
-	self.set (&qfields::ad_idle_sound2, qstr::swampling_idle3_wav);
-	self.set (&qfields::ad_idle_soundcom, qstr::swampling_idle2_wav);
+	self.set (&qfields::ad_idle_sound, QS ("swampling/idle1.wav"));
+	self.set (&qfields::ad_idle_sound2, QS ("swampling/idle3.wav"));
+	self.set (&qfields::ad_idle_soundcom, QS ("swampling/idle2.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
 	bi::precache_sound (self->ad_idle_soundcom);
-	bi::precache_sound (qstr::swampling_death_wav);
-	self.set (&qfields::ad_pain_sound, qstr::swampling_pain3_wav);
+	bi::precache_sound (QS ("swampling/death.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("swampling/pain3.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	// Spit misses
-	bi::precache_sound (qstr::swampling_miss_wav);
+	bi::precache_sound (QS ("swampling/miss.wav"));
 	// Spit attack
-	bi::precache_sound (qstr::swampling_spit4_wav);
-	bi::precache_sound (qstr::swampling_attackmunch_wav);
-	bi::precache_sound (qstr::swampling_attacktear_wav);
-	bi::precache_sound (qstr::swampling_jumpland_wav);
-	self.set (&qfields::ad_sight_sound, qstr::swampling_sight2_wav);
+	bi::precache_sound (QS ("swampling/spit4.wav"));
+	bi::precache_sound (QS ("swampling/attackmunch.wav"));
+	bi::precache_sound (QS ("swampling/attacktear.wav"));
+	bi::precache_sound (QS ("swampling/jumpland.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("swampling/sight2.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -747,7 +727,7 @@ void ad_monster_swampling ()
 	self.set (&qfields::ad_movespeed, 1.0f);
 	// Always poisonous
 	self.set (&qfields::ad_poisonous, 1.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_bitten_by_a_swampling_nl);
+	self.set (&qfields::ad_deathstring, QS (" was bitten by a Swampling\n"));
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
 	self.set (&qfields::ad_resist_cells, 0.0f);

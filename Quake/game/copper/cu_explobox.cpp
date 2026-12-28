@@ -36,19 +36,6 @@ constexpr int cu_BecomeExplosion = 22721;
 constexpr int cu_BecomeTarExplosion = 22722;
 constexpr int cu_BecomeWeakExplosion = 22723;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm blob_death1_wav {62050}; // "blob/death1.wav"
-constexpr game::StrImm detonated {76002}; // "detonated"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm explo_box {55113}; // "explo_box"
-constexpr game::StrImm explobox {75710}; // "explobox"
-constexpr game::StrImm func_explobox {76003}; // "func_explobox"
-constexpr game::StrImm maps_b_exbox2_bsp {56728}; // "maps/b_exbox2.bsp"
-constexpr game::StrImm maps_b_explob_bsp {56726}; // "maps/b_explob.bsp"
-constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -114,7 +101,7 @@ void cu_explobox_explode_go ()
 {
 	QCPP_FN (cu_explobox_explode_go);
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
-	game::self ().set (&qfields::classname, qstr::explo_box);
+	game::self ().set (&qfields::classname, QS ("explo_box"));
 	game::self ().set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
 	// ensure triggered exploboxes don't hurt themselves and loop again
 	game::self ().set (&qfields::health, 0.0f);
@@ -122,7 +109,7 @@ void cu_explobox_explode_go ()
 	bi::setorigin (Ent (cu_boom), qc::cu_BoundsCenter (G->self));
 	Ent (cu_boom).set (&qfields::deathtype, E (G->self)->deathtype);
 	// ensure barrelness propagates through the boom
-	Ent (cu_boom).set (&qfields::cu_type, qstr::explobox);
+	Ent (cu_boom).set (&qfields::cu_type, QS ("explobox"));
 	if (E (G->self)->dmg > 0.0f)
 	{
 		qc::cu_T_RadiusDamage (Ent (cu_boom),
@@ -134,7 +121,7 @@ void cu_explobox_explode_go ()
 	Ent (cu_boom).set (&qfields::nextthink, G->time);
 	if ((float)((int)E (G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("blob/death1.wav"), 1.0f, qk::ATTN_NORM);
 		Ent (cu_boom).set (&qfields::think, game::Fn (fnum::cu_BecomeTarExplosion));
 	}
 	else if ((float)((int)E (G->self)->spawnflags & (int)2.0f) != 0.0f)
@@ -239,10 +226,10 @@ void cu_explobox_start_invis (Ent self)
 void cu_explobox_setup (Ent self)
 {
 	QCPP_FN (cu_explobox_setup);
-	qc::cu_precache_sound_safe (qstr::weapons_r_exp3_wav);
+	qc::cu_precache_sound_safe (QS ("weapons/r_exp3.wav"));
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
-		qc::cu_precache_sound_safe (qstr::blob_death1_wav);
+		qc::cu_precache_sound_safe (QS ("blob/death1.wav"));
 	}
 	self.set (&qfields::cu_th_die, game::Fn (fnum::cu_explobox_explode));
 	self.set (&qfields::use, game::Fn (fnum::cu_explobox_use));
@@ -254,10 +241,10 @@ void cu_explobox_setup (Ent self)
 	{
 		self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	}
-	self.set (&qfields::cu_type, qstr::explobox);
-	if (QCPP_SEQ (self->deathtype, qstr::empty))
+	self.set (&qfields::cu_type, QS ("explobox"));
+	if (QCPP_SEQ (self->deathtype, QS ("")))
 	{
-		self.set (&qfields::deathtype, qstr::detonated);
+		self.set (&qfields::deathtype, QS ("detonated"));
 	}
 	self.set (&qfields::max_health, self->health);
 	if (self->style < 0.0f)
@@ -270,7 +257,7 @@ void cu_explobox_setup (Ent self)
 		qc::cu_explobox_start_invis (self);
 		return;
 	}
-	if (QCPP_SEQ (self->classname, qstr::func_explobox))
+	if (QCPP_SEQ (self->classname, QS ("func_explobox")))
 	{
 		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		return;
@@ -315,8 +302,8 @@ void cu_misc_explobox (Ent self)
 		return;
 	}
 	self.set (&qfields::solid, qk::SOLID_BSP);
-	qc::cu_precache_model_safe (self, qstr::maps_b_explob_bsp);
-	bi::setmodel (self, qstr::maps_b_explob_bsp);
+	qc::cu_precache_model_safe (self, QS ("maps/b_explob.bsp"));
+	bi::setmodel (self, QS ("maps/b_explob.bsp"));
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault (self->dmg, 150.0f));
 	qc::cu_explobox_setup (self);
 }
@@ -340,8 +327,8 @@ void cu_misc_explobox2 (Ent self)
 		return;
 	}
 	self.set (&qfields::solid, qk::SOLID_BSP);
-	qc::cu_precache_model2_safe (self, qstr::maps_b_exbox2_bsp);
-	bi::setmodel (self, qstr::maps_b_exbox2_bsp);
+	qc::cu_precache_model2_safe (self, QS ("maps/b_exbox2.bsp"));
+	bi::setmodel (self, QS ("maps/b_exbox2.bsp"));
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault (self->dmg, 100.0f));
 	qc::cu_explobox_setup (self);
 }

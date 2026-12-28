@@ -71,57 +71,6 @@ constexpr int VR_Melee_HandUnderwater = 1177;
 constexpr int VR_Melee_Slaps = 1178;
 constexpr int VR_Melee_Event = 1179;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm blunt {54405}; // ", blunt"
-constexpr game::StrImm butt_x {54362}; // "butt_x"
-constexpr game::StrImm butt_y {54363}; // "butt_y"
-constexpr game::StrImm butt_z {54364}; // "butt_z"
-constexpr game::StrImm corpse_strike_s_with_s_2f {54404}; // "corpse strike: %s with %s (%.2f of the way from the handl..."
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm mass {54238}; // "mass"
-constexpr game::StrImm melee_debug_hand_g_open_1f {54418}; // "melee debug: hand %g open, %.1f m/s, across %.2f out %.2f\n"
-constexpr game::StrImm melee_dmg {54355}; // "melee_dmg"
-constexpr game::StrImm melee_event {54419}; // "melee event: "
-constexpr game::StrImm melee_push_s_s_body_0f {54354}; // "melee push: %s's body (%.0f kg) struck at %.1f m/s by %.1..."
-constexpr game::StrImm melee_push_s_s_ragdoll_struck {54353}; // "melee push: %s's ragdoll struck at %.1f m/s by %.1f kg (b..."
-constexpr game::StrImm mid_blade {54375}; // "mid-blade"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm the_bar {54389}; // "the bar"
-constexpr game::StrImm the_bar_s_root {54388}; // "the bar's root"
-constexpr game::StrImm the_bar_s_tip {54390}; // "the bar's tip"
-constexpr game::StrImm the_barrel {54397}; // "the barrel"
-constexpr game::StrImm the_blade {54378}; // "the blade"
-constexpr game::StrImm the_blade_s_root {54373}; // "the blade's root"
-constexpr game::StrImm the_butt {54396}; // "the butt"
-constexpr game::StrImm the_chisel_end {54391}; // "the chisel end"
-constexpr game::StrImm the_club_s_end {54384}; // "the club's end"
-constexpr game::StrImm the_engine {54207}; // "the engine"
-constexpr game::StrImm the_fist {54368}; // "the fist"
-constexpr game::StrImm the_grip {54387}; // "the grip"
-constexpr game::StrImm the_guard {54372}; // "the guard"
-constexpr game::StrImm the_handle {54382}; // "the handle"
-constexpr game::StrImm the_handle_s_end {54381}; // "the handle's end"
-constexpr game::StrImm the_head {54383}; // "the head"
-constexpr game::StrImm the_head_s_top {54385}; // "the head's top"
-constexpr game::StrImm the_hilt {54371}; // "the hilt"
-constexpr game::StrImm the_hook {54395}; // "the hook"
-constexpr game::StrImm the_knuckles {54369}; // "the knuckles"
-constexpr game::StrImm the_muzzle {54398}; // "the muzzle"
-constexpr game::StrImm the_pommel {54370}; // "the pommel"
-constexpr game::StrImm the_rear_handle {54386}; // "the rear handle"
-constexpr game::StrImm the_shaft {54413}; // "the shaft"
-constexpr game::StrImm the_tip {54380}; // "the tip"
-constexpr game::StrImm tip_x {54359}; // "tip_x"
-constexpr game::StrImm tip_y {54360}; // "tip_y"
-constexpr game::StrImm tip_z {54361}; // "tip_z"
-constexpr game::StrImm vr_blow {54352}; // "vr_blow"
-constexpr game::StrImm w_mass {54222}; // "w_mass"
-constexpr game::StrImm w_meleecurve {54358}; // "w_meleecurve"
-constexpr game::StrImm w_meleedmg {54356}; // "w_meleedmg"
-constexpr game::StrImm w_meleemin {54357}; // "w_meleemin"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -177,10 +126,10 @@ Ent VR_Blow (Ent self, float xHand)
 	{
 		// kickmelee2: the kick's foot, its own blow (VR_FlatKick_Melee sets it as an unarmed blunt blow before its hit).
 		b = self->vr_blow_foot.ofs ();
-		if (b == G->world.ofs () || QCPP_SNE (E (b)->classname, qstr::vr_blow) || E (b)->owner != self)
+		if (b == G->world.ofs () || QCPP_SNE (E (b)->classname, QS ("vr_blow")) || E (b)->owner != self)
 		{
 			b = bi::spawn ().ofs ();
-			Ent (b).set (&qfields::classname, qstr::vr_blow);
+			Ent (b).set (&qfields::classname, QS ("vr_blow"));
 			Ent (b).set (&qfields::owner, self);
 			self.set (&qfields::vr_blow_foot, Ent (b));
 		}
@@ -195,10 +144,10 @@ Ent VR_Blow (Ent self, float xHand)
 		ternary = self->vr_blow_main.ofs ();
 	}
 	b = ternary;
-	if ((b == G->world.ofs ()) || QCPP_SNE (E (b)->classname, qstr::vr_blow) || (E (b)->owner != self))
+	if ((b == G->world.ofs ()) || QCPP_SNE (E (b)->classname, QS ("vr_blow")) || (E (b)->owner != self))
 	{
 		b = bi::spawn ().ofs ();
-		Ent (b).set (&qfields::classname, qstr::vr_blow);
+		Ent (b).set (&qfields::classname, QS ("vr_blow"));
 		Ent (b).set (&qfields::owner, self);
 		if (xHand == qk::cVR_OffHand)
 		{
@@ -241,14 +190,14 @@ float VR_Weight_HeldMass (Ent p, float xHand)
 	int c = qc::VR_Carry_Held (p, xHand).ofs ();
 	if (c != G->world.ofs ())
 	{
-		return bi::propvalue (Ent (c), qstr::mass);
+		return bi::propvalue (Ent (c), QS ("mass"));
 	}
 	float t8 = (E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand));
 	return bi::weaponvalue (Str (QI (qc::WeaponIdToModel (t8,
 	                                                      (E (p)->weaponflags * (xHand != qk::cVR_OffHand)) +
 	                                                          (E (p)->weaponflags2 * (xHand == qk::cVR_OffHand)))
 	                                     .bits ())),
-	                        qstr::w_mass);
+	                        QS ("w_mass"));
 }
 
 // vr_melee_params.qc:429
@@ -286,7 +235,12 @@ float VR_Melee_RagdollPush (Ent targ, Ent attacker)
 		if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 		{
 			bi::dprint (
-			    bi::sprintf (qstr::melee_push_s_s_ragdoll_struck, E (targ)->classname.bits (), speed, mass, bounce, most));
+			    bi::sprintf (QS ("melee push: %s's ragdoll struck at %.1f m/s by %.1f kg (bounce %.2f, at most %.1f m/s)\n"),
+			                 E (targ)->classname.bits (),
+			                 speed,
+			                 mass,
+			                 bounce,
+			                 most));
 		}
 		return 1.0f;
 	}
@@ -299,7 +253,12 @@ float VR_Melee_RagdollPush (Ent targ, Ent attacker)
 	targ.set (&qfields::velocity, E (targ)->velocity + ((dir * dv) * m2u));
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::melee_push_s_s_body_0f, E (targ)->classname.bits (), body, speed, mass, dv));
+		bi::dprint (bi::sprintf (QS ("melee push: %s's body (%.0f kg) struck at %.1f m/s by %.1f kg: %.2f m/s\n"),
+		                         E (targ)->classname.bits (),
+		                         body,
+		                         speed,
+		                         mass,
+		                         dv));
 	}
 	return 1.0f;
 }
@@ -311,16 +270,16 @@ float VR_Weight_MeleeMult (Ent p, float xHand)
 	int c = qc::VR_Carry_Held (p, xHand).ofs ();
 	if (c != G->world.ofs ())
 	{
-		float t0 = bi::propvalue (Ent (c), qstr::melee_dmg);
-		return t0 * bi::weightdamage (bi::propvalue (Ent (c), qstr::mass));
+		float t0 = bi::propvalue (Ent (c), QS ("melee_dmg"));
+		return t0 * bi::weightdamage (bi::propvalue (Ent (c), QS ("mass")));
 	}
 	float t6 = (E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand));
 	int model = qc::WeaponIdToModel (t6,
 	                                 (E (p)->weaponflags * (xHand != qk::cVR_OffHand)) +
 	                                     (E (p)->weaponflags2 * (xHand == qk::cVR_OffHand)))
 	                .id ();
-	t6 = bi::weaponvalue (Str (model), qstr::w_meleedmg);
-	return t6 * bi::weightdamage (bi::weaponvalue (Str (model), qstr::w_mass));
+	t6 = bi::weaponvalue (Str (model), QS ("w_meleedmg"));
+	return t6 * bi::weightdamage (bi::weaponvalue (Str (model), QS ("w_mass")));
 }
 
 // vr_melee_params.qc:491
@@ -336,7 +295,7 @@ float VR_Weight_Leniency (Ent p, float xHand)
 		                                                     (E (p)->weaponflags * (xHand != qk::cVR_OffHand)) +
 		                                                         (E (p)->weaponflags2 * (xHand == qk::cVR_OffHand)))
 		                                    .bits ())),
-		                       qstr::w_meleemin);
+		                       QS ("w_meleemin"));
 		if (own <= 0.0f)
 		{
 			// (no such weapon: the empty hand's)
@@ -390,7 +349,7 @@ float VR_Weight_MeleeCurve (Ent p, float xHand)
 	                                                           (E (p)->weaponflags * (xHand != qk::cVR_OffHand)) +
 	                                                               (E (p)->weaponflags2 * (xHand == qk::cVR_OffHand)))
 	                                          .bits ())),
-	                             qstr::w_meleecurve);
+	                             QS ("w_meleecurve"));
 	if (own > 0.0f)
 	{
 		return own;
@@ -492,16 +451,16 @@ Ent VR_Melee_ClubOf (Ent p, float xHand)
 	{
 		return G->world;
 	}
-	G->vr_mclub_tip.x = bi::propvalue (Ent (c), qstr::tip_x);
-	G->vr_mclub_tip.y = bi::propvalue (Ent (c), qstr::tip_y);
-	G->vr_mclub_tip.z = bi::propvalue (Ent (c), qstr::tip_z);
+	G->vr_mclub_tip.x = bi::propvalue (Ent (c), QS ("tip_x"));
+	G->vr_mclub_tip.y = bi::propvalue (Ent (c), QS ("tip_y"));
+	G->vr_mclub_tip.z = bi::propvalue (Ent (c), QS ("tip_z"));
 	if (qveq (G->vr_mclub_tip, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		return G->world;
 	}
-	G->vr_mclub_butt.x = bi::propvalue (Ent (c), qstr::butt_x);
-	G->vr_mclub_butt.y = bi::propvalue (Ent (c), qstr::butt_y);
-	G->vr_mclub_butt.z = bi::propvalue (Ent (c), qstr::butt_z);
+	G->vr_mclub_butt.x = bi::propvalue (Ent (c), QS ("butt_x"));
+	G->vr_mclub_butt.y = bi::propvalue (Ent (c), QS ("butt_y"));
+	G->vr_mclub_butt.z = bi::propvalue (Ent (c), QS ("butt_z"));
 	return Ent (c);
 }
 
@@ -943,12 +902,12 @@ void VR_Melee_Layout (float xThing)
 		G->vr_mpt_f[0] = 0.0f;
 		G->vr_mpt_fh[0] = 0.0f;
 		G->vr_mpt_kind[0] = qk::VR_MPT_FIST;
-		G->vr_mpt_name[0] = qstr::the_fist.id ();
+		G->vr_mpt_name[0] = QS ("the fist").id ();
 		G->vr_mpt_n = 1.0f;
 		G->vr_mpt_f[1] = 1.0f;
 		G->vr_mpt_fh[1] = 1.0f;
 		G->vr_mpt_kind[1] = qk::VR_MPT_FIST;
-		G->vr_mpt_name[1] = qstr::the_knuckles.id ();
+		G->vr_mpt_name[1] = QS ("the knuckles").id ();
 		G->vr_mpt_n = 2.0f;
 		return;
 	}
@@ -957,47 +916,47 @@ void VR_Melee_Layout (float xThing)
 		G->vr_mpt_f[0] = -1.0f;
 		G->vr_mpt_fh[0] = -1.0f;
 		G->vr_mpt_kind[0] = qk::VR_MPT_NEAR;
-		G->vr_mpt_name[0] = qstr::the_pommel.id ();
+		G->vr_mpt_name[0] = QS ("the pommel").id ();
 		G->vr_mpt_n = 1.0f;
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
 		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
-		G->vr_mpt_name[1] = qstr::the_hilt.id ();
+		G->vr_mpt_name[1] = QS ("the hilt").id ();
 		G->vr_mpt_n = 2.0f;
 		G->vr_mpt_f[2] = 0.119999997f;
 		G->vr_mpt_fh[2] = 0.119999997f;
 		G->vr_mpt_kind[2] = qk::VR_MPT_GRIP;
-		G->vr_mpt_name[2] = qstr::the_guard.id ();
+		G->vr_mpt_name[2] = QS ("the guard").id ();
 		G->vr_mpt_n = 3.0f;
 		G->vr_mpt_f[3] = qk::VR_BLADE_FROM_SWORD;
 		G->vr_mpt_fh[3] = qk::VR_BLADE_FROM_SWORD;
 		G->vr_mpt_kind[3] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[3] = qstr::the_blade_s_root.id ();
+		G->vr_mpt_name[3] = QS ("the blade's root").id ();
 		G->vr_mpt_n = 4.0f;
 		G->vr_mpt_f[4] = 0.419999987f;
 		G->vr_mpt_fh[4] = 0.419999987f;
 		G->vr_mpt_kind[4] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[4] = qstr::mid_blade.id ();
+		G->vr_mpt_name[4] = QS ("mid-blade").id ();
 		G->vr_mpt_n = 5.0f;
 		G->vr_mpt_f[5] = 0.569999993f;
 		G->vr_mpt_fh[5] = 0.569999993f;
 		G->vr_mpt_kind[5] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[5] = qstr::mid_blade.id ();
+		G->vr_mpt_name[5] = QS ("mid-blade").id ();
 		G->vr_mpt_n = 6.0f;
 		G->vr_mpt_f[6] = 0.720000029f;
 		G->vr_mpt_fh[6] = 0.720000029f;
 		G->vr_mpt_kind[6] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[6] = qstr::the_blade.id ();
+		G->vr_mpt_name[6] = QS ("the blade").id ();
 		G->vr_mpt_n = 7.0f;
 		G->vr_mpt_f[7] = 0.860000014f;
 		G->vr_mpt_fh[7] = 0.860000014f;
 		G->vr_mpt_kind[7] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[7] = qstr::the_blade.id ();
+		G->vr_mpt_name[7] = QS ("the blade").id ();
 		G->vr_mpt_n = 8.0f;
 		G->vr_mpt_f[8] = 1.0f;
 		G->vr_mpt_fh[8] = 1.0f;
 		G->vr_mpt_kind[8] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[8] = qstr::the_tip.id ();
+		G->vr_mpt_name[8] = QS ("the tip").id ();
 		G->vr_mpt_n = 9.0f;
 		return;
 	}
@@ -1006,27 +965,27 @@ void VR_Melee_Layout (float xThing)
 		G->vr_mpt_f[0] = -1.0f;
 		G->vr_mpt_fh[0] = -1.0f;
 		G->vr_mpt_kind[0] = qk::VR_MPT_NEAR;
-		G->vr_mpt_name[0] = qstr::the_handle_s_end.id ();
+		G->vr_mpt_name[0] = QS ("the handle's end").id ();
 		G->vr_mpt_n = 1.0f;
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
 		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
-		G->vr_mpt_name[1] = qstr::the_handle.id ();
+		G->vr_mpt_name[1] = QS ("the handle").id ();
 		G->vr_mpt_n = 2.0f;
 		G->vr_mpt_f[2] = 0.449999988f;
 		G->vr_mpt_fh[2] = 0.449999988f;
 		G->vr_mpt_kind[2] = qk::VR_MPT_GRIP;
-		G->vr_mpt_name[2] = qstr::the_handle.id ();
+		G->vr_mpt_name[2] = QS ("the handle").id ();
 		G->vr_mpt_n = 3.0f;
 		G->vr_mpt_f[3] = qk::VR_BLADE_FROM_AXE;
 		G->vr_mpt_fh[3] = qk::VR_BLADE_FROM_AXE;
 		G->vr_mpt_kind[3] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[3] = qstr::the_head.id ();
+		G->vr_mpt_name[3] = QS ("the head").id ();
 		G->vr_mpt_n = 4.0f;
 		G->vr_mpt_f[4] = 1.0f;
 		G->vr_mpt_fh[4] = 1.0f;
 		G->vr_mpt_kind[4] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[4] = qstr::the_head.id ();
+		G->vr_mpt_name[4] = QS ("the head").id ();
 		G->vr_mpt_n = 5.0f;
 		return;
 	}
@@ -1035,32 +994,32 @@ void VR_Melee_Layout (float xThing)
 		G->vr_mpt_f[0] = -1.0f;
 		G->vr_mpt_fh[0] = -1.0f;
 		G->vr_mpt_kind[0] = qk::VR_MPT_NEAR;
-		G->vr_mpt_name[0] = qstr::the_club_s_end.id ();
+		G->vr_mpt_name[0] = QS ("the club's end").id ();
 		G->vr_mpt_n = 1.0f;
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
 		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
-		G->vr_mpt_name[1] = qstr::the_handle.id ();
+		G->vr_mpt_name[1] = QS ("the handle").id ();
 		G->vr_mpt_n = 2.0f;
 		G->vr_mpt_f[2] = qk::VR_BLADE_FROM_CLUB;
 		G->vr_mpt_fh[2] = qk::VR_BLADE_FROM_CLUB;
 		G->vr_mpt_kind[2] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[2] = qstr::the_head.id ();
+		G->vr_mpt_name[2] = QS ("the head").id ();
 		G->vr_mpt_n = 3.0f;
 		G->vr_mpt_f[3] = 0.550000012f;
 		G->vr_mpt_fh[3] = 0.550000012f;
 		G->vr_mpt_kind[3] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[3] = qstr::the_head.id ();
+		G->vr_mpt_name[3] = QS ("the head").id ();
 		G->vr_mpt_n = 4.0f;
 		G->vr_mpt_f[4] = 0.800000012f;
 		G->vr_mpt_fh[4] = 0.800000012f;
 		G->vr_mpt_kind[4] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[4] = qstr::the_head.id ();
+		G->vr_mpt_name[4] = QS ("the head").id ();
 		G->vr_mpt_n = 5.0f;
 		G->vr_mpt_f[5] = 1.0f;
 		G->vr_mpt_fh[5] = 1.0f;
 		G->vr_mpt_kind[5] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[5] = qstr::the_head_s_top.id ();
+		G->vr_mpt_name[5] = QS ("the head's top").id ();
 		G->vr_mpt_n = 6.0f;
 		return;
 	}
@@ -1069,32 +1028,32 @@ void VR_Melee_Layout (float xThing)
 		G->vr_mpt_f[0] = -1.0f;
 		G->vr_mpt_fh[0] = -1.0f;
 		G->vr_mpt_kind[0] = qk::VR_MPT_NEAR;
-		G->vr_mpt_name[0] = qstr::the_rear_handle.id ();
+		G->vr_mpt_name[0] = QS ("the rear handle").id ();
 		G->vr_mpt_n = 1.0f;
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
 		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
-		G->vr_mpt_name[1] = qstr::the_grip.id ();
+		G->vr_mpt_name[1] = QS ("the grip").id ();
 		G->vr_mpt_n = 2.0f;
 		G->vr_mpt_f[2] = 0.300000012f;
 		G->vr_mpt_fh[2] = 0.300000012f;
 		G->vr_mpt_kind[2] = qk::VR_MPT_GRIP;
-		G->vr_mpt_name[2] = qstr::the_engine.id ();
+		G->vr_mpt_name[2] = QS ("the engine").id ();
 		G->vr_mpt_n = 3.0f;
 		G->vr_mpt_f[3] = qk::VR_BLADE_FROM_SAW;
 		G->vr_mpt_fh[3] = qk::VR_BLADE_FROM_SAW;
 		G->vr_mpt_kind[3] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[3] = qstr::the_bar_s_root.id ();
+		G->vr_mpt_name[3] = QS ("the bar's root").id ();
 		G->vr_mpt_n = 4.0f;
 		G->vr_mpt_f[4] = 0.779999971f;
 		G->vr_mpt_fh[4] = 0.779999971f;
 		G->vr_mpt_kind[4] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[4] = qstr::the_bar.id ();
+		G->vr_mpt_name[4] = QS ("the bar").id ();
 		G->vr_mpt_n = 5.0f;
 		G->vr_mpt_f[5] = 1.0f;
 		G->vr_mpt_fh[5] = 1.0f;
 		G->vr_mpt_kind[5] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[5] = qstr::the_bar_s_tip.id ();
+		G->vr_mpt_name[5] = QS ("the bar's tip").id ();
 		G->vr_mpt_n = 6.0f;
 		return;
 	}
@@ -1103,42 +1062,42 @@ void VR_Melee_Layout (float xThing)
 		G->vr_mpt_f[0] = -1.0f;
 		G->vr_mpt_fh[0] = -1.0f;
 		G->vr_mpt_kind[0] = qk::VR_MPT_NEAR;
-		G->vr_mpt_name[0] = qstr::the_chisel_end.id ();
+		G->vr_mpt_name[0] = QS ("the chisel end").id ();
 		G->vr_mpt_n = 1.0f;
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
 		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
-		G->vr_mpt_name[1] = qstr::the_grip.id ();
+		G->vr_mpt_name[1] = QS ("the grip").id ();
 		G->vr_mpt_n = 2.0f;
 		G->vr_mpt_f[2] = qk::VR_BLADE_FROM_CROWBAR;
 		G->vr_mpt_fh[2] = qk::VR_BLADE_FROM_CROWBAR;
 		G->vr_mpt_kind[2] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[2] = qstr::the_bar.id ();
+		G->vr_mpt_name[2] = QS ("the bar").id ();
 		G->vr_mpt_n = 3.0f;
 		G->vr_mpt_f[3] = 0.379999995f;
 		G->vr_mpt_fh[3] = 0.379999995f;
 		G->vr_mpt_kind[3] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[3] = qstr::the_bar.id ();
+		G->vr_mpt_name[3] = QS ("the bar").id ();
 		G->vr_mpt_n = 4.0f;
 		G->vr_mpt_f[4] = 0.560000002f;
 		G->vr_mpt_fh[4] = 0.560000002f;
 		G->vr_mpt_kind[4] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[4] = qstr::the_bar.id ();
+		G->vr_mpt_name[4] = QS ("the bar").id ();
 		G->vr_mpt_n = 5.0f;
 		G->vr_mpt_f[5] = 0.730000019f;
 		G->vr_mpt_fh[5] = 0.730000019f;
 		G->vr_mpt_kind[5] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[5] = qstr::the_bar.id ();
+		G->vr_mpt_name[5] = QS ("the bar").id ();
 		G->vr_mpt_n = 6.0f;
 		G->vr_mpt_f[6] = qk::VR_CROWBAR_HOOK_F;
 		G->vr_mpt_fh[6] = qk::VR_CROWBAR_HOOK_F;
 		G->vr_mpt_kind[6] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[6] = qstr::the_hook.id ();
+		G->vr_mpt_name[6] = QS ("the hook").id ();
 		G->vr_mpt_n = 7.0f;
 		G->vr_mpt_f[7] = 1.0f;
 		G->vr_mpt_fh[7] = 1.0f;
 		G->vr_mpt_kind[7] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[7] = qstr::the_hook.id ();
+		G->vr_mpt_name[7] = QS ("the hook").id ();
 		G->vr_mpt_n = 8.0f;
 		return;
 	}
@@ -1147,22 +1106,22 @@ void VR_Melee_Layout (float xThing)
 		G->vr_mpt_f[0] = -1.0f;
 		G->vr_mpt_fh[0] = -1.0f;
 		G->vr_mpt_kind[0] = qk::VR_MPT_NEAR;
-		G->vr_mpt_name[0] = qstr::the_butt.id ();
+		G->vr_mpt_name[0] = QS ("the butt").id ();
 		G->vr_mpt_n = 1.0f;
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
 		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
-		G->vr_mpt_name[1] = qstr::the_grip.id ();
+		G->vr_mpt_name[1] = QS ("the grip").id ();
 		G->vr_mpt_n = 2.0f;
 		G->vr_mpt_f[2] = qk::VR_BLADE_FROM_GUN;
 		G->vr_mpt_fh[2] = qk::VR_BLADE_FROM_GUN;
 		G->vr_mpt_kind[2] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[2] = qstr::the_barrel.id ();
+		G->vr_mpt_name[2] = QS ("the barrel").id ();
 		G->vr_mpt_n = 3.0f;
 		G->vr_mpt_f[3] = 1.0f;
 		G->vr_mpt_fh[3] = 1.0f;
 		G->vr_mpt_kind[3] = qk::VR_MPT_EDGE;
-		G->vr_mpt_name[3] = qstr::the_muzzle.id ();
+		G->vr_mpt_name[3] = QS ("the muzzle").id ();
 		G->vr_mpt_n = 4.0f;
 	}
 }
@@ -1264,28 +1223,28 @@ Str VR_Melee_PartAt (float xThing, float xFh, float xOwnFrom)
 		G->vr_mpart_blunt = xFh < from;
 		if (xFh < -0.150000006f)
 		{
-			ternary = qstr::the_pommel.id ();
+			ternary = QS ("the pommel").id ();
 			return Str (ternary);
 		}
 		if (xFh < qbi::min_ (0.0599999987f, from))
 		{
-			ternary_77504 = qstr::the_hilt.id ();
+			ternary_77504 = QS ("the hilt").id ();
 		}
 		else
 		{
 			if (xFh < from)
 			{
-				ternary_77505 = qstr::the_guard.id ();
+				ternary_77505 = QS ("the guard").id ();
 			}
 			else
 			{
 				if (xFh > 0.930000007f)
 				{
-					ternary_77506 = qstr::the_tip.id ();
+					ternary_77506 = QS ("the tip").id ();
 				}
 				else
 				{
-					ternary_77506 = qstr::the_blade.id ();
+					ternary_77506 = QS ("the blade").id ();
 				}
 				ternary_77505 = ternary_77506;
 			}
@@ -1299,16 +1258,16 @@ Str VR_Melee_PartAt (float xThing, float xFh, float xOwnFrom)
 		G->vr_mpart_blunt = xFh < from;
 		if (xFh < -0.119999997f)
 		{
-			ternary_77507 = qstr::the_handle_s_end.id ();
+			ternary_77507 = QS ("the handle's end").id ();
 			return Str (ternary_77507);
 		}
 		if (xFh < from)
 		{
-			ternary_77508 = qstr::the_handle.id ();
+			ternary_77508 = QS ("the handle").id ();
 		}
 		else
 		{
-			ternary_77508 = qstr::the_head.id ();
+			ternary_77508 = QS ("the head").id ();
 		}
 		ternary_77507 = ternary_77508;
 		return Str (ternary_77507);
@@ -1318,22 +1277,22 @@ Str VR_Melee_PartAt (float xThing, float xFh, float xOwnFrom)
 		G->vr_mpart_blunt = xFh < from;
 		if (xFh < -0.0500000007f)
 		{
-			ternary_77509 = qstr::the_rear_handle.id ();
+			ternary_77509 = QS ("the rear handle").id ();
 			return Str (ternary_77509);
 		}
 		if (xFh < from)
 		{
-			ternary_77510 = qstr::the_engine.id ();
+			ternary_77510 = QS ("the engine").id ();
 		}
 		else
 		{
 			if (xFh > 0.930000007f)
 			{
-				ternary_77511 = qstr::the_bar_s_tip.id ();
+				ternary_77511 = QS ("the bar's tip").id ();
 			}
 			else
 			{
-				ternary_77511 = qstr::the_bar.id ();
+				ternary_77511 = QS ("the bar").id ();
 			}
 			ternary_77510 = ternary_77511;
 		}
@@ -1345,16 +1304,16 @@ Str VR_Melee_PartAt (float xThing, float xFh, float xOwnFrom)
 		G->vr_mpart_blunt = xFh < -0.600000024f;
 		if (xFh < -0.600000024f)
 		{
-			ternary_77512 = qstr::the_chisel_end.id ();
+			ternary_77512 = QS ("the chisel end").id ();
 			return Str (ternary_77512);
 		}
 		if (xFh < qk::VR_CROWBAR_HOOK_F)
 		{
-			ternary_77513 = qstr::the_bar.id ();
+			ternary_77513 = QS ("the bar").id ();
 		}
 		else
 		{
-			ternary_77513 = qstr::the_hook.id ();
+			ternary_77513 = QS ("the hook").id ();
 		}
 		ternary_77512 = ternary_77513;
 		return Str (ternary_77512);
@@ -1362,22 +1321,22 @@ Str VR_Melee_PartAt (float xThing, float xFh, float xOwnFrom)
 	G->vr_mpart_blunt = xFh < -0.100000001f;
 	if (xFh < -0.100000001f)
 	{
-		ternary_77514 = qstr::the_butt.id ();
+		ternary_77514 = QS ("the butt").id ();
 		return Str (ternary_77514);
 	}
 	if (xFh < 0.100000001f)
 	{
-		ternary_77515 = qstr::the_grip.id ();
+		ternary_77515 = QS ("the grip").id ();
 	}
 	else
 	{
 		if (xFh < 0.899999976f)
 		{
-			ternary_77516 = qstr::the_barrel.id ();
+			ternary_77516 = QS ("the barrel").id ();
 		}
 		else
 		{
-			ternary_77516 = qstr::the_muzzle.id ();
+			ternary_77516 = QS ("the muzzle").id ();
 		}
 		ternary_77515 = ternary_77516;
 	}
@@ -1433,11 +1392,11 @@ Ent VR_Corpse_StrikeAlong (Ent p, float xThing, glm::vec3 xDir)
 		G->vr_cstrike_blunt = G->vr_mpart_blunt;
 		if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::corpse_strike_s_with_s_2f,
+			bi::dprint (bi::sprintf (QS ("corpse strike: %s with %s (%.2f of the way from the handle to the tip)%s\n"),
 			                         E (c)->classname.bits (),
 			                         part,
 			                         fh,
-			                         G->vr_cstrike_blunt != 0.0f ? qstr::blunt.id () : qstr::empty.id ()));
+			                         G->vr_cstrike_blunt != 0.0f ? QS (", blunt").id () : QS ("").id ()));
 		}
 	}
 	return Ent (c);
@@ -1576,7 +1535,7 @@ void VR_Melee_PoleLayout (float xHead, float xFree)
 			if (t0 && t1)
 			{
 				game::ref (G->vr_mpt_kind, i) = qk::VR_MPT_BLUNT;
-				int ternary = game::at (G->vr_mpt_f, i) < 0.0f ? qstr::the_butt.id () : qstr::the_shaft.id ();
+				int ternary = game::at (G->vr_mpt_f, i) < 0.0f ? QS ("the butt").id () : QS ("the shaft").id ();
 				game::ref (G->vr_mpt_name, i) = ternary;
 			}
 			i = i + 1.0f;
@@ -1586,47 +1545,47 @@ void VR_Melee_PoleLayout (float xHead, float xFree)
 	G->vr_mpt_f[0] = -1.0f;
 	G->vr_mpt_fh[0] = -1.0f;
 	G->vr_mpt_kind[0] = qk::VR_MPT_NEAR;
-	G->vr_mpt_name[0] = qstr::the_butt.id ();
+	G->vr_mpt_name[0] = QS ("the butt").id ();
 	G->vr_mpt_n = 1.0f;
 	G->vr_mpt_f[1] = 0.0f;
 	G->vr_mpt_fh[1] = 0.0f;
 	G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
-	G->vr_mpt_name[1] = qstr::the_grip.id ();
+	G->vr_mpt_name[1] = QS ("the grip").id ();
 	G->vr_mpt_n = 2.0f;
 	G->vr_mpt_f[2] = xHead * 0.300000012f;
 	G->vr_mpt_fh[2] = xHead * 0.300000012f;
 	G->vr_mpt_kind[2] = qk::VR_MPT_BLUNT;
-	G->vr_mpt_name[2] = qstr::the_shaft.id ();
+	G->vr_mpt_name[2] = QS ("the shaft").id ();
 	G->vr_mpt_n = 3.0f;
 	G->vr_mpt_f[3] = xHead * 0.600000024f;
 	G->vr_mpt_fh[3] = xHead * 0.600000024f;
 	G->vr_mpt_kind[3] = qk::VR_MPT_BLUNT;
-	G->vr_mpt_name[3] = qstr::the_shaft.id ();
+	G->vr_mpt_name[3] = QS ("the shaft").id ();
 	G->vr_mpt_n = 4.0f;
 	G->vr_mpt_f[4] = xHead * 0.850000024f;
 	G->vr_mpt_fh[4] = xHead * 0.850000024f;
 	G->vr_mpt_kind[4] = qk::VR_MPT_BLUNT;
-	G->vr_mpt_name[4] = qstr::the_shaft.id ();
+	G->vr_mpt_name[4] = QS ("the shaft").id ();
 	G->vr_mpt_n = 5.0f;
 	G->vr_mpt_f[5] = xHead;
 	G->vr_mpt_fh[5] = xHead;
 	G->vr_mpt_kind[5] = qk::VR_MPT_EDGE;
-	G->vr_mpt_name[5] = qstr::the_head.id ();
+	G->vr_mpt_name[5] = QS ("the head").id ();
 	G->vr_mpt_n = 6.0f;
 	G->vr_mpt_f[6] = xHead + ((1.0f - xHead) * 0.400000006f);
 	G->vr_mpt_fh[6] = xHead + ((1.0f - xHead) * 0.400000006f);
 	G->vr_mpt_kind[6] = qk::VR_MPT_EDGE;
-	G->vr_mpt_name[6] = qstr::the_head.id ();
+	G->vr_mpt_name[6] = QS ("the head").id ();
 	G->vr_mpt_n = 7.0f;
 	G->vr_mpt_f[7] = xHead + ((1.0f - xHead) * 0.75f);
 	G->vr_mpt_fh[7] = xHead + ((1.0f - xHead) * 0.75f);
 	G->vr_mpt_kind[7] = qk::VR_MPT_EDGE;
-	G->vr_mpt_name[7] = qstr::the_head.id ();
+	G->vr_mpt_name[7] = QS ("the head").id ();
 	G->vr_mpt_n = 8.0f;
 	G->vr_mpt_f[8] = 1.0f;
 	G->vr_mpt_fh[8] = 1.0f;
 	G->vr_mpt_kind[8] = qk::VR_MPT_EDGE;
-	G->vr_mpt_name[8] = qstr::the_tip.id ();
+	G->vr_mpt_name[8] = QS ("the tip").id ();
 	G->vr_mpt_n = 9.0f;
 }
 
@@ -1851,7 +1810,8 @@ float VR_Melee_Slaps (Ent self, float xHand, Ent b)
 	float outward = t0 / sp;
 	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::melee_debug_hand_g_open_1f, xHand, sp, across, outward));
+		bi::dprint (
+		    bi::sprintf (QS ("melee debug: hand %g open, %.1f m/s, across %.2f out %.2f\n"), xHand, sp, across, outward));
 	}
 	return (across >= qk::VR_SLAP_ACROSS) && (outward < qk::VR_SLAP_RADIAL);
 }
@@ -1860,7 +1820,7 @@ float VR_Melee_Slaps (Ent self, float xHand, Ent b)
 void VR_Melee_Event (Str xWhat)
 {
 	QCPP_FN (VR_Melee_Event);
-	game::dprint (qstr::melee_event, xWhat, qstr::nl);
+	game::dprint (QS ("melee event: "), xWhat, QS ("\n"));
 }
 } // namespace qc
 

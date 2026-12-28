@@ -32,15 +32,6 @@ constexpr int MG_func_hurt_tick = 1781;
 constexpr int func_hurt = 1782;
 constexpr int ambient_generic = 1783;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ambient_generic_with_no_noise_removing {55487}; // "ambient_generic with no noise. Removing.\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm func_explode {53698}; // "func_explode"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -103,10 +94,10 @@ void func_explode (Ent self)
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	bi::setmodel (self, self->model);
-	bi::precache_sound (qstr::weapons_r_exp3_wav);
+	bi::precache_sound (QS ("weapons/r_exp3.wav"));
 	self.set (&qfields::health, 20.0f);
 	self.set (&qfields::th_die, game::Fn (fnum::MG_func_explode_die));
-	self.set (&qfields::classname, qstr::func_explode);
+	self.set (&qfields::classname, QS ("func_explode"));
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// VR: a loose prop as id1's explosive boxes (misc.cpp VR_Explobox_Setup: pushed, carried, thrown, blown up by a hard
 	// hit), its submodel and box kept, when vr_explobox_physics is on.
@@ -175,7 +166,7 @@ void MG_func_hurt_tick (float)
 		return;
 	}
 	int oother = G->other.ofs ();
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
 		float t3 = E (p)->ishuman && (E (p)->health > 0.0f);
@@ -208,7 +199,7 @@ void MG_func_hurt_tick (float)
 				qc::MG_func_hurt_touch ();
 			}
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 	G->other = Ent (oother);
 }
@@ -252,9 +243,9 @@ void func_hurt (Ent self)
 void ambient_generic (Ent self)
 {
 	QCPP_FN (ambient_generic);
-	if (QCPP_SEQ (self->noise, qstr::empty))
+	if (QCPP_SEQ (self->noise, QS ("")))
 	{
-		bi::dprint (qstr::ambient_generic_with_no_noise_removing);
+		bi::dprint (QS ("ambient_generic with no noise. Removing.\n"));
 		bi::remove (self);
 		return;
 	}

@@ -73,110 +73,6 @@ constexpr int VR_KdTrig_TestFling = 9406;
 constexpr int VR_KdTrig_TrialThink = 9407;
 constexpr int VR_KdTrig_Frame = 9408;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_boss {63843}; // "a boss"
-constexpr game::StrImm a_hand_high_0f_units_below {63857}; // "a hand high (%.0f units below the head)"
-constexpr game::StrImm a_hand_out_from_the_body {63858}; // "a hand out from the body (%.0f units)"
-constexpr game::StrImm a_hand_reaching_ahead_0f_units {63859}; // "a hand reaching ahead (%.0f units)"
-constexpr game::StrImm a_heavier_class {63852}; // ": a heavier class"
-constexpr game::StrImm a_ledge {63828}; // "a ledge"
-constexpr game::StrImm a_s_at_0f_u_s {63853}; // "a %s at %.0f u/s%s"
-constexpr game::StrImm a_shoulder_charge {63879}; // "a shoulder charge"
-constexpr game::StrImm a_shove_or_a_bash_going {63856}; // "a shove or a bash going"
-constexpr game::StrImm a_slide_s_charge {63878}; // "a slide's charge"
-constexpr game::StrImm a_slope {63829}; // "a slope"
-constexpr game::StrImm a_test_charge {63891}; // "a test charge"
-constexpr game::StrImm blast {63823}; // "blast"
-constexpr game::StrImm blow {54630}; // "blow"
-constexpr game::StrImm charge {63861}; // "charge"
-constexpr game::StrImm charge_hd {63862}; // "charge_hd"
-constexpr game::StrImm charge_ok {63863}; // "charge_ok"
-constexpr game::StrImm charge_rs {63864}; // "charge_rs"
-constexpr game::StrImm down {54440}; // "down"
-constexpr game::StrImm down_2 {63898}; // ", down"
-constexpr game::StrImm down_staggering_or_cooling_down {63844}; // "down, staggering or cooling down"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm hands_not_tracked {63855}; // "hands not tracked"
-constexpr game::StrImm its_group_s_share_0 {63845}; // "its group's share 0"
-constexpr game::StrImm its_monster_group_takes_no_triggers {63842}; // "its monster group takes no triggers"
-constexpr game::StrImm its_stance_2fx {63854}; // ", its stance %.2fx"
-constexpr game::StrImm kdtrig_charge_contact_1f_units_between {
-    63882}; // "kdtrig: charge contact: %.1f units between the boxes, %.1..."
-constexpr game::StrImm kdtrig_charge_on_s_none_0f {63875}; // "kdtrig: charge on %s: none (%.0f u/s, the pose held %.2f ..."
-constexpr game::StrImm kdtrig_charge_on_s_not_side {63870}; // "kdtrig: charge on %s: not side-on yet (the hands %.0f deg..."
-constexpr game::StrImm kdtrig_charge_on_s_s_cry {63884}; // "kdtrig: charge on %s: %s, cry \"%s\"\n"
-constexpr game::StrImm kdtrig_charge_pose_no_s_turn {63869}; // "kdtrig: charge pose: no (%s; turn %.0f deg, drop %.0f, re..."
-constexpr game::StrImm kdtrig_s_on_s_0f_damage {63835}; // "kdtrig: %s on %s (%.0f damage): chance %.2f, roll %.2f: s..."
-constexpr game::StrImm kdtrig_s_on_s_0f_damage_2 {63839}; // "kdtrig: %s on %s (%.0f damage, %g pellets): chance %.2f, ..."
-constexpr game::StrImm kdtrig_s_on_s_chance_2f {63850}; // "kdtrig: %s on %s: chance %.2f, roll %.2f: staggers instead\n"
-constexpr game::StrImm kdtrig_s_on_s_down_s {63849}; // "kdtrig: %s on %s: down (%s; push %.2f, carried %.0f units..."
-constexpr game::StrImm kdtrig_s_on_s_no_ragdoll {63838}; // "kdtrig: %s on %s: no ragdoll (no room)\n"
-constexpr game::StrImm kdtrig_s_on_s_staggers_s {63851}; // "kdtrig: %s on %s: staggers (%s%s; back %.0f units)\n"
-constexpr game::StrImm kdtrig_s_on_s_stands_s {63841}; // "kdtrig: %s on %s: stands (%s)\n"
-constexpr game::StrImm kdtrig_shoulder_charge_on_the_training {
-    63883}; // "kdtrig: shoulder charge on the training dummy (it stands)..."
-constexpr game::StrImm kdtrig_slide_charge_on_s_s {63867}; // "kdtrig: slide charge on %s: %s\n"
-constexpr game::StrImm kdtrig_test_13_s_killed_nl {63905}; // "kdtrig test 13: %s killed\n"
-constexpr game::StrImm kdtrig_test_g_of_g_ledge {63902}; // "kdtrig test: %g of %g (ledge %g, stairs %g, slope %g"
-constexpr game::StrImm kdtrig_test_g_s_0f_units {63908}; // "kdtrig test %g: %s %.0f units off\n"
-constexpr game::StrImm kdtrig_test_g_s_flung_at {63892}; // "kdtrig test %g: %s flung at %s %.0f units off at %.0f u/s..."
-constexpr game::StrImm kdtrig_test_its_blow_of_10 {63890}; // "kdtrig test: its blow of 10 on you: health %g -> %g\n"
-constexpr game::StrImm kdtrig_test_no_live_monster_nl {63907}; // "kdtrig test: no live monster\n"
-constexpr game::StrImm kdtrig_test_no_ragdoll_or_no {63904}; // "kdtrig test: no ragdoll, or no live monster to fling it at\n"
-constexpr game::StrImm kdtrig_test_thrown_0f_u_s {63895}; // "kdtrig test thrown: %.0f u/s: down %g, staggered %g, stoo..."
-constexpr game::StrImm kdtrig_the_charge_cost_g_stamina {63880}; // "kdtrig: the charge cost %g stamina, %g left\n"
-constexpr game::StrImm kdtrig_trial_s_at_v_health {63896}; // "kdtrig trial: %s at %v health %g: %s%s\n"
-constexpr game::StrImm kdtrig_trial_thrown_at_0f_u {63894}; // "kdtrig trial: thrown at %.0f u/s on %s: %s, pushed %.0f u..."
-constexpr game::StrImm kdtrig_trial_thrown_no_corpse_ragdoll {63893}; // "kdtrig trial: thrown: no corpse ragdoll to fling\n"
-constexpr game::StrImm ledge {63819}; // "ledge"
-constexpr game::StrImm left {60612}; // "left"
-constexpr game::StrImm level_ground_it_stays_up {63831}; // "level ground: it stays up"
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monster_boglord {57109}; // "monster_boglord"
-constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
-constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm no_run_up_2f_s_at {63873}; // "no run-up: %.2f s at speed, %.2f asked"
-constexpr game::StrImm not_running_the_way_you_look {63868}; // "not running the way you look (a sidestep)"
-constexpr game::StrImm not_standing_tall_the_head_at {63874}; // "not standing tall: the head at %.2f of your height, %.2f ..."
-constexpr game::StrImm parry_ragdoll_s_staggers_back_as {63830}; // "parry ragdoll: %s staggers back as a ragdoll (%s), push %..."
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm resistance_2f_steps_g_fall_0f {63840}; // " (resistance %.2f, steps %g, fall %.0f, past %.0f, push %..."
-constexpr game::StrImm right {60611}; // "right"
-constexpr game::StrImm rising {63899}; // ", rising"
-constexpr game::StrImm running_0f_u_s_for_1f {63876}; // "running %.0f u/s for %.1f s, %s shoulder, turn %.0f deg, ..."
-constexpr game::StrImm s_0f_kg_against_its_0f {63846}; // "%s, %.0f kg against its %.0f kg, strike %.2f"
-constexpr game::StrImm shotgun {58864}; // "shotgun"
-constexpr game::StrImm shotgun_g_wounded_g_blow_g {63903}; // ", shotgun %g, wounded %g, blow %g, blast %g)\n"
-constexpr game::StrImm shouldercharge {63877}; // "shouldercharge"
-constexpr game::StrImm slidecharge {63866}; // "slidecharge"
-constexpr game::StrImm sliding_0f_u_s_0f_the {63865}; // "sliding %.0f u/s (%.0f the least)"
-constexpr game::StrImm slope {63821}; // "slope"
-constexpr game::StrImm staggered {55917}; // "staggered"
-constexpr game::StrImm staggering {63897}; // ", staggering"
-constexpr game::StrImm staggers {58336}; // "staggers"
-constexpr game::StrImm stairs {63820}; // "stairs"
-constexpr game::StrImm stands {63885}; // "stands"
-constexpr game::StrImm tackle {63824}; // "tackle"
-constexpr game::StrImm the_head_up_tipped_0f_deg {63860}; // "the head up (tipped %.0f deg down)"
-constexpr game::StrImm the_pose_not_held_long_enough {63872}; // "the pose not held long enough"
-constexpr game::StrImm thrown {55241}; // "thrown"
-constexpr game::StrImm too_heavy_s {63847}; // "too heavy: %s"
-constexpr game::StrImm too_slow {63871}; // "too slow"
-constexpr game::StrImm too_weak_s {63848}; // "too weak: %s"
-constexpr game::StrImm up_again_in_2f_s {63832}; // ", up again in %.2f s"
-constexpr game::StrImm vr_kdtrig_test {52523}; // "vr_kdtrig_test"
-constexpr game::StrImm vr_kdtrig_testblast {63889}; // "vr_kdtrig_testblast"
-constexpr game::StrImm vr_kdtrig_trials {63906}; // "vr_kdtrig_trials"
-constexpr game::StrImm vr_shove {53750}; // "vr_shove"
-constexpr game::StrImm vr_shove_wav {54567}; // "vr/shove.wav"
-constexpr game::StrImm wounded {63822}; // "wounded"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -212,7 +108,7 @@ void VR_KdTrig_Init ()
 {
 	QCPP_FN (VR_KdTrig_Init);
 	qc::VR_KdTrig_Def (0.0f,
-	                   qstr::ledge,
+	                   QS ("ledge"),
 	                   G->cvarh_vr_kdtrig_ledge_on,
 	                   G->cvarh_vr_kdtrig_ledge,
 	                   G->cvarh_vr_kdtrig_ledge_min,
@@ -220,7 +116,7 @@ void VR_KdTrig_Init ()
 	                   1.0f,
 	                   16.0f);
 	qc::VR_KdTrig_Def (1.0f,
-	                   qstr::stairs,
+	                   QS ("stairs"),
 	                   G->cvarh_vr_kdtrig_stairs_on,
 	                   G->cvarh_vr_kdtrig_stairs,
 	                   G->cvarh_vr_kdtrig_stairs_min,
@@ -228,7 +124,7 @@ void VR_KdTrig_Init ()
 	                   1.0f,
 	                   16.0f);
 	qc::VR_KdTrig_Def (2.0f,
-	                   qstr::slope,
+	                   QS ("slope"),
 	                   G->cvarh_vr_kdtrig_slope_on,
 	                   G->cvarh_vr_kdtrig_slope,
 	                   G->cvarh_vr_kdtrig_slope_min,
@@ -236,7 +132,7 @@ void VR_KdTrig_Init ()
 	                   0.0f,
 	                   16.0f);
 	qc::VR_KdTrig_Def (3.0f,
-	                   qstr::shotgun,
+	                   QS ("shotgun"),
 	                   G->cvarh_vr_kdtrig_shotgun_on,
 	                   G->cvarh_vr_kdtrig_shotgun,
 	                   0.0f,
@@ -244,7 +140,7 @@ void VR_KdTrig_Init ()
 	                   0.0f,
 	                   16.0f);
 	qc::VR_KdTrig_Def (4.0f,
-	                   qstr::wounded,
+	                   QS ("wounded"),
 	                   G->cvarh_vr_kdtrig_wounded_on,
 	                   G->cvarh_vr_kdtrig_wounded,
 	                   G->cvarh_vr_kdtrig_wounded_min,
@@ -252,7 +148,7 @@ void VR_KdTrig_Init ()
 	                   0.0f,
 	                   16.0f);
 	qc::VR_KdTrig_Def (5.0f,
-	                   qstr::blow,
+	                   QS ("blow"),
 	                   G->cvarh_vr_kdtrig_blow_on,
 	                   G->cvarh_vr_kdtrig_blow,
 	                   G->cvarh_vr_kdtrig_blow_min,
@@ -260,7 +156,7 @@ void VR_KdTrig_Init ()
 	                   0.0f,
 	                   16.0f);
 	qc::VR_KdTrig_Def (6.0f,
-	                   qstr::blast,
+	                   QS ("blast"),
 	                   G->cvarh_vr_kdtrig_blast_on,
 	                   G->cvarh_vr_kdtrig_blast,
 	                   G->cvarh_vr_kdtrig_blast_min,
@@ -268,7 +164,7 @@ void VR_KdTrig_Init ()
 	                   0.0f,
 	                   48.0f);
 	qc::VR_KdTrig_Def (7.0f,
-	                   qstr::thrown,
+	                   QS ("thrown"),
 	                   G->cvarh_vr_kdtrig_thrown_on,
 	                   G->cvarh_vr_kdtrig_thrown,
 	                   0.0f,
@@ -276,7 +172,7 @@ void VR_KdTrig_Init ()
 	                   0.0f,
 	                   32.0f);
 	qc::VR_KdTrig_Def (qk::FL_CLIENT,
-	                   qstr::tackle,
+	                   QS ("tackle"),
 	                   G->cvarh_vr_kdtrig_tackle,
 	                   G->cvarh_vr_kdtrig_tackle,
 	                   0.0f,
@@ -695,30 +591,30 @@ float VR_Parry_Ragdoll (Ent m, Ent p, float xHold)
 		dir = G->v_forward * -1.0f;
 	}
 	G->vr_kdt_resist = 1.0f;
-	int what = qstr::empty.id ();
+	int what = QS ("").id ();
 	if (!QI (G->vr_parry_rag_nofall))
 	{
 		qc::VR_KdTrig_Behind (m, dir);
 		if (qc::VR_KdTrig_Match (0.0f, m, p, p, 1000.0f, dir) != 0.0f)
 		{
-			what = qstr::a_ledge.id ();
+			what = QS ("a ledge").id ();
 		}
 		else
 		{
 			if (qc::VR_KdTrig_Match (1.0f, m, p, p, 1000.0f, dir) != 0.0f)
 			{
-				what = qstr::stairs.id ();
+				what = QS ("stairs").id ();
 			}
 			else
 			{
 				if (qc::VR_KdTrig_Match (2.0f, m, p, p, 1000.0f, dir) != 0.0f)
 				{
-					what = qstr::a_slope.id ();
+					what = QS ("a slope").id ();
 				}
 			}
 		}
 	}
-	float level = QCPP_SEQ (what, qstr::empty);
+	float level = QCPP_SEQ (what, QS (""));
 	glm::vec3 way = level != 0.0f ? dir : G->vr_kdt_way;
 	G->vr_kd_room_dead_only = 1.0f;
 	float room = qc::VR_Knockdown_MakeRoom (m);
@@ -757,18 +653,22 @@ float VR_Parry_Ragdoll (Ent m, Ent p, float xHold)
 	m.set (&qfields::vr_kd_dir, way);
 	m.set (&qfields::vr_kd_parry, 1.0f);
 	m.set (&qfields::nextthink, G->time + 0.0500000007f);
-	int ternary_77527 = level != 0.0f ? qstr::level_ground_it_stays_up.id () : what;
+	int ternary_77527 = level != 0.0f ? QS ("level ground: it stays up").id () : what;
 	if (level != 0.0f)
 	{
-		t0 = bi::sprintf (qstr::up_again_in_2f_s, xHold).bits ();
+		t0 = bi::sprintf (QS (", up again in %.2f s"), xHold).bits ();
 		ternary_77528 = QI (t0);
 	}
 	else
 	{
-		ternary_77528 = qstr::empty.id ();
+		ternary_77528 = QS ("").id ();
 	}
-	bi::dprint (
-	    bi::sprintf (qstr::parry_ragdoll_s_staggers_back_as, E (m)->classname.bits (), ternary_77527, push, balance, ternary_77528));
+	bi::dprint (bi::sprintf (QS ("parry ragdoll: %s staggers back as a ragdoll (%s), push %.2f, balance %.2f%s\n"),
+	                         E (m)->classname.bits (),
+	                         ternary_77527,
+	                         push,
+	                         balance,
+	                         ternary_77528));
 	return 1.0f;
 }
 
@@ -847,8 +747,12 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 					if (loud >= 2.0f)
 					{
 						int t91 = game::at (G->vr_kdt_name, i);
-						bi::dprint (
-						    bi::sprintf (qstr::kdtrig_s_on_s_0f_damage, QF (t91), E (targ)->classname.bits (), dmg, chance, roll));
+						bi::dprint (bi::sprintf (QS ("kdtrig: %s on %s (%.0f damage): chance %.2f, roll %.2f: stands\n"),
+						                         QF (t91),
+						                         E (targ)->classname.bits (),
+						                         dmg,
+						                         chance,
+						                         roll));
 					}
 				}
 				else
@@ -860,7 +764,9 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 						if (loud != 0.0f)
 						{
 							int t95 = game::at (G->vr_kdt_name, i);
-							bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_no_ragdoll, QF (t95), E (targ)->classname.bits ()));
+							bi::dprint (bi::sprintf (QS ("kdtrig: %s on %s: no ragdoll (no room)\n"),
+							                         QF (t95),
+							                         E (targ)->classname.bits ()));
 						}
 						return 0.0f;
 					}
@@ -869,8 +775,14 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 						t0 = F (g::vr_kdt_name + game::arrayIndex (i, 9));
 						float t96 = qc::VR_Hit_Pellets ();
 						bi::dprint (
-						    bi::sprintf (qstr::kdtrig_s_on_s_0f_damage_2, t0, E (targ)->classname.bits (), dmg, t96, chance, roll));
-						bi::dprint (bi::sprintf (qstr::resistance_2f_steps_g_fall_0f,
+						    bi::sprintf (QS ("kdtrig: %s on %s (%.0f damage, %g pellets): chance %.2f, roll %.2f: down"),
+						                 t0,
+						                 E (targ)->classname.bits (),
+						                 dmg,
+						                 t96,
+						                 chance,
+						                 roll));
+						bi::dprint (bi::sprintf (QS (" (resistance %.2f, steps %g, fall %.0f, past %.0f, push %.2f)\n"),
 						                         G->vr_kdt_resist,
 						                         G->vr_kdt_steps,
 						                         G->vr_kdt_fall,
@@ -923,7 +835,7 @@ void VR_KdTrig_Stands (float i, Ent m, game::Str xWhy)
 	{
 		m.set (&qfields::vr_kdt_said, G->time + 0.5f);
 		int t90 = game::at (G->vr_kdt_name, i);
-		bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_stands_s, QF (t90), E (m)->classname.bits (), xWhy));
+		bi::dprint (bi::sprintf (QS ("kdtrig: %s on %s: stands (%s)\n"), QF (t90), E (m)->classname.bits (), xWhy));
 	}
 }
 
@@ -934,7 +846,7 @@ game::Str VR_KdTrig_WhyNot (Ent m)
 	float ternary;
 	if (!QI (bi::monstergroupget (m, qk::MGP_KDTRIG)))
 	{
-		return qstr::its_monster_group_takes_no_triggers;
+		return QS ("its monster group takes no triggers");
 	}
 	if (E (m)->max_health > 0.0f)
 	{
@@ -947,9 +859,9 @@ game::Str VR_KdTrig_WhyNot (Ent m)
 	float full = ternary;
 	if (full >= qk::VR_HST_BOSS)
 	{
-		return qstr::a_boss;
+		return QS ("a boss");
 	}
-	return qstr::down_staggering_or_cooling_down;
+	return QS ("down, staggering or cooling down");
 }
 
 // vr_kdtrig.qc:643
@@ -979,15 +891,16 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 	float base = t0 * qc::VR_KD_Scale (m);
 	if (base <= 0.0f)
 	{
-		qc::VR_KdTrig_Stands (i, m, qstr::its_group_s_share_0);
+		qc::VR_KdTrig_Stands (i, m, QS ("its group's share 0"));
 		return 0.0f;
 	}
 	float cls_ = qc::VR_KdTrig_Class (m, xMass);
 	float loud = qbi::cvar_hget (G->cvarh_vr_kdtrig_debug);
-	int about = bi::sprintf (qstr::s_0f_kg_against_its_0f, xHow, xMass, G->vr_kdt_tweight, xStrike).id ();
+	int about = bi::sprintf (QS ("%s, %.0f kg against its %.0f kg, strike %.2f"), xHow, xMass, G->vr_kdt_tweight, xStrike)
+	                .id ();
 	if (cls_ == 0.0f)
 	{
-		bi::sprintf (qstr::too_heavy_s, about);
+		bi::sprintf (QS ("too heavy: %s"), about);
 		qc::VR_KdTrig_Stands (i, m, game::Str (QI (F (OFS_RETURN))));
 		return 0.0f;
 	}
@@ -1005,7 +918,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 	}
 	if ((xStrike < weakest) && (i == qk::VR_KDT_THROWN))
 	{
-		bi::sprintf (qstr::too_weak_s, about);
+		bi::sprintf (QS ("too weak: %s"), about);
 		qc::VR_KdTrig_Stands (i, m, game::Str (QI (F (OFS_RETURN))));
 		return 0.0f;
 	}
@@ -1097,14 +1010,15 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 					ternary_77525 = 8.0f + t0;
 				}
 				bi::vectoyaw (dir);
-				bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_down_s,
-				                         t1,
-				                         E (m)->classname.bits (),
-				                         about,
-				                         push,
-				                         ternary_77525,
-				                         G->vr_kdt_launch,
-				                         F (OFS_RETURN)));
+				bi::dprint (
+				    bi::sprintf (QS ("kdtrig: %s on %s: down (%s; push %.2f, carried %.0f units, launched %.0f u/s, yaw %.0f)\n"),
+				                 t1,
+				                 E (m)->classname.bits (),
+				                 about,
+				                 push,
+				                 ternary_77525,
+				                 G->vr_kdt_launch,
+				                 F (OFS_RETURN)));
 			}
 			G->vr_kdt_reach_set = 0.0f;
 			G->vr_kdt_launch = 0.0f;
@@ -1116,13 +1030,18 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 			if (loud != 0.0f)
 			{
 				int t95 = game::at (G->vr_kdt_name, i);
-				bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_no_ragdoll, QF (t95), E (m)->classname.bits ()));
+				bi::dprint (
+				    bi::sprintf (QS ("kdtrig: %s on %s: no ragdoll (no room)\n"), QF (t95), E (m)->classname.bits ()));
 			}
 		}
 		else if (loud >= 2.0f)
 		{
 			int t96 = game::at (G->vr_kdt_name, i);
-			bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_chance_2f, QF (t96), E (m)->classname.bits (), chance, roll));
+			bi::dprint (bi::sprintf (QS ("kdtrig: %s on %s: chance %.2f, roll %.2f: staggers instead\n"),
+			                         QF (t96),
+			                         E (m)->classname.bits (),
+			                         chance,
+			                         roll));
 		}
 	}
 	float light = cls_ == 2.0f ? 1.0f : 0.600000024f;
@@ -1136,11 +1055,11 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 	if (loud != 0.0f)
 	{
 		int t97 = game::at (G->vr_kdt_name, i);
-		bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_staggers_s,
+		bi::dprint (bi::sprintf (QS ("kdtrig: %s on %s: staggers (%s%s; back %.0f units)\n"),
 		                         QF (t97),
 		                         E (m)->classname.bits (),
 		                         about,
-		                         cls_ == 1.0f ? qstr::a_heavier_class.id () : qstr::empty.id (),
+		                         cls_ == 1.0f ? QS (": a heavier class").id () : QS ("").id (),
 		                         back));
 	}
 	m.set (&qfields::vr_kdt_bump, 1.0f);
@@ -1188,14 +1107,14 @@ void VR_KdTrig_BodyHit (Ent m, Ent body, float xMass, glm::vec3 xVel)
 	strike = strike / stance;
 	if (stance != 1.0f)
 	{
-		t0 = bi::sprintf (qstr::its_stance_2fx, stance).bits ();
+		t0 = bi::sprintf (QS (", its stance %.2fx"), stance).bits ();
 		ternary_77512 = QI (t0);
 	}
 	else
 	{
-		ternary_77512 = qstr::empty.id ();
+		ternary_77512 = QS ("").id ();
 	}
-	bi::sprintf (qstr::a_s_at_0f_u_s, E (body)->classname.bits (), speed, ternary_77512);
+	bi::sprintf (QS ("a %s at %.0f u/s%s"), E (body)->classname.bits (), speed, ternary_77512);
 	qc::VR_KdTrig_Bump (7.0f, m, body, xMass, dir, strike, game::Str (QI (F (OFS_RETURN))));
 }
 
@@ -1242,14 +1161,14 @@ float VR_KdTrig_ChargePose (Ent self, glm::vec3 run)
 {
 	QCPP_FN (VR_KdTrig_ChargePose);
 	glm::vec3 right;
-	G->vr_kdt_charge_why = qstr::empty;
+	G->vr_kdt_charge_why = QS ("");
 	G->vr_kdt_charge_sideon = 0.0f;
 	G->vr_kdt_charge_m = glm::vec3 (0.0f, 0.0f, 0.0f);
 	G->vr_kdt_charge_out = 0.0f;
 	G->vr_kdt_charge_head = self->v_viewangle.x;
 	if (!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED))
 	{
-		G->vr_kdt_charge_why = qstr::hands_not_tracked;
+		G->vr_kdt_charge_why = QS ("hands not tracked");
 		return 0.0f;
 	}
 	// if(VR_Blow(cVR_MainHand).mh_pushing || VR_Blow(cVR_OffHand).mh_pushing)
@@ -1261,7 +1180,7 @@ float VR_KdTrig_ChargePose (Ent self, glm::vec3 run)
 	}
 	if (t3 || t11)
 	{
-		G->vr_kdt_charge_why = qstr::a_shove_or_a_bash_going;
+		G->vr_kdt_charge_why = QS ("a shove or a bash going");
 		return 0.0f;
 	}
 	right.x = run.y;
@@ -1302,22 +1221,23 @@ float VR_KdTrig_ChargePose (Ent self, glm::vec3 run)
 	G->vr_kdt_charge_sideon = t3 || t11;
 	if (drop < (qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_low) * k))
 	{
-		G->vr_kdt_charge_why = game::Str (bi::sprintf (qstr::a_hand_high_0f_units_below, drop).id ());
+		G->vr_kdt_charge_why = game::Str (bi::sprintf (QS ("a hand high (%.0f units below the head)"), drop).id ());
 		return 0.0f;
 	}
 	if (far_ > reach)
 	{
-		G->vr_kdt_charge_why = game::Str (bi::sprintf (qstr::a_hand_out_from_the_body, far_).id ());
+		G->vr_kdt_charge_why = game::Str (bi::sprintf (QS ("a hand out from the body (%.0f units)"), far_).id ());
 		return 0.0f;
 	}
 	if (out > (reach * qk::VR_KDT_CHARGE_AHEAD))
 	{
-		G->vr_kdt_charge_why = game::Str (bi::sprintf (qstr::a_hand_reaching_ahead_0f_units, out).id ());
+		G->vr_kdt_charge_why = game::Str (bi::sprintf (QS ("a hand reaching ahead (%.0f units)"), out).id ());
 		return 0.0f;
 	}
 	if (G->vr_kdt_charge_head < (qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_head) * k))
 	{
-		G->vr_kdt_charge_why = game::Str (bi::sprintf (qstr::the_head_up_tipped_0f_deg, G->vr_kdt_charge_head).id ());
+		G->vr_kdt_charge_why = game::Str (
+		    bi::sprintf (QS ("the head up (tipped %.0f deg down)"), G->vr_kdt_charge_head).id ());
 		return 0.0f;
 	}
 	return 1.0f;
@@ -1337,11 +1257,11 @@ void VR_KdTrig_ChargeSample (Ent self)
 		run.z = 0.0f;
 	}
 	float ok = qc::VR_KdTrig_ChargePose (self, qbi::normalize (run)) && G->vr_kdt_charge_sideon;
-	bi::motionvalue (qstr::charge, G->vr_kdt_charge_m);
+	bi::motionvalue (QS ("charge"), G->vr_kdt_charge_m);
 	glm::vec3 v0 = (glm::vec3 (1.0f, 0.0f, 0.0f) * G->vr_kdt_charge_head) +
 	               (glm::vec3 (0.0f, 1.0f, 0.0f) * G->vr_kdt_charge_out);
 	glm::vec3 v1 = glm::vec3 (0.0f, 0.0f, 1.0f) * qc::VR_KdTrig_ChargeStrict ();
-	bi::motionvalue (qstr::charge_hd, v0 + v1);
+	bi::motionvalue (QS ("charge_hd"), v0 + v1);
 	v0 = (glm::vec3 (1.0f, 0.0f, 0.0f) * (ok * G->vr_kdt_charge_side)) + (glm::vec3 (0.0f, 1.0f, 0.0f) * speed);
 	if (self->vr_kdt_charge_since != 0.0f)
 	{
@@ -1351,7 +1271,7 @@ void VR_KdTrig_ChargeSample (Ent self)
 	{
 		ternary = 0.0f;
 	}
-	bi::motionvalue (qstr::charge_ok, v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * ternary));
+	bi::motionvalue (QS ("charge_ok"), v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * ternary));
 	float fast = self->vr_kdt_charge_fast && ((G->time - self->vr_kdt_charge_fast) <= qk::VR_KDT_CHARGE_GRACE);
 	if (fast && self->vr_kdt_charge_runfrom)
 	{
@@ -1363,7 +1283,7 @@ void VR_KdTrig_ChargeSample (Ent self)
 	}
 	v0 = glm::vec3 (1.0f, 0.0f, 0.0f) * ternary_77506;
 	v1 = glm::vec3 (0.0f, 1.0f, 0.0f) * qc::VR_KdTrig_ChargeStand (self);
-	bi::motionvalue (qstr::charge_rs, v0 + v1);
+	bi::motionvalue (QS ("charge_rs"), v0 + v1);
 }
 
 // vr_kdtrig.qc:964
@@ -1457,9 +1377,9 @@ float VR_KdTrig_SlideCharge ()
 	{
 		return 0.0f;
 	}
-	int how = bi::sprintf (qstr::sliding_0f_u_s_0f_the, speed, least).id ();
-	qc::VR_Motion_Event (qstr::slidecharge,
-	                     qstr::empty,
+	int how = bi::sprintf (QS ("sliding %.0f u/s (%.0f the least)"), speed, least).id ();
+	qc::VR_Motion_Event (QS ("slidecharge"),
+	                     QS (""),
 	                     -1.0f,
 	                     speed,
 	                     (E (best)->absmin + E (best)->absmax) * 0.5f,
@@ -1472,7 +1392,7 @@ float VR_KdTrig_SlideCharge ()
 	self.set (&qfields::vr_kdt_slide_fast, 0.0f);
 	if (qbi::cvar_hget (G->cvarh_vr_kdtrig_debug) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::kdtrig_slide_charge_on_s_s, E (best)->classname.bits (), how));
+		bi::dprint (bi::sprintf (QS ("kdtrig: slide charge on %s: %s\n"), E (best)->classname.bits (), how));
 	}
 	G->vr_kdt_charge_slide = 1.0f;
 	qc::VR_KdTrig_ChargeHit (Ent (best), run, speed, least, game::Str (how), dummy);
@@ -1538,7 +1458,7 @@ void VR_KdTrig_Tackle ()
 	if (pose && t0)
 	{
 		pose = 0.0f;
-		G->vr_kdt_charge_why = qstr::not_running_the_way_you_look;
+		G->vr_kdt_charge_why = QS ("not running the way you look (a sidestep)");
 	}
 	if (!QI (pose))
 	{
@@ -1546,7 +1466,7 @@ void VR_KdTrig_Tackle ()
 		if ((loud >= 2.0f) && (speed >= least) && (G->time >= self->vr_kdt_charge_said))
 		{
 			self.set (&qfields::vr_kdt_charge_said, G->time + 0.5f);
-			bi::dprint (bi::sprintf (qstr::kdtrig_charge_pose_no_s_turn,
+			bi::dprint (bi::sprintf (QS ("kdtrig: charge pose: no (%s; turn %.0f deg, drop %.0f, reach %.0f; %.0f u/s)\n"),
 			                         G->vr_kdt_charge_why,
 			                         G->vr_kdt_charge_m.x,
 			                         G->vr_kdt_charge_m.y,
@@ -1573,7 +1493,9 @@ void VR_KdTrig_Tackle ()
 	{
 		if (loud != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::kdtrig_charge_on_s_not_side, E (best)->classname.bits (), G->vr_kdt_charge_m.x));
+			bi::dprint (bi::sprintf (QS ("kdtrig: charge on %s: not side-on yet (the hands %.0f deg round from the run)\n"),
+			                         E (best)->classname.bits (),
+			                         G->vr_kdt_charge_m.x));
 		}
 		return;
 	}
@@ -1584,38 +1506,42 @@ void VR_KdTrig_Tackle ()
 	float stand = qc::VR_KdTrig_ChargeStand (G->self);
 	float needRun = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_runup));
 	float needStand = qc::clamp (qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_stand), 0.0f, 1.0f);
-	int no = qstr::empty.id ();
+	int no = QS ("").id ();
 	if (!QI (fast))
 	{
-		no = qstr::too_slow.id ();
+		no = QS ("too slow").id ();
 	}
 	else
 	{
 		if (held < (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_hold)) * k))
 		{
-			no = qstr::the_pose_not_held_long_enough.id ();
+			no = QS ("the pose not held long enough").id ();
 		}
 		else if (runup < needRun)
 		{
-			no = bi::sprintf (qstr::no_run_up_2f_s_at, runup, needRun).id ();
+			no = bi::sprintf (QS ("no run-up: %.2f s at speed, %.2f asked"), runup, needRun).id ();
 		}
 		else if (stand < needStand)
 		{
-			no = bi::sprintf (qstr::not_standing_tall_the_head_at, stand, needStand).id ();
+			no = bi::sprintf (QS ("not standing tall: the head at %.2f of your height, %.2f asked"), stand, needStand).id ();
 		}
 	}
-	if (QI (QCPP_SNE (no, qstr::empty)))
+	if (QI (QCPP_SNE (no, QS (""))))
 	{
 		if (loud != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::kdtrig_charge_on_s_none_0f, E (best)->classname.bits (), speed, held, no));
+			bi::dprint (bi::sprintf (QS ("kdtrig: charge on %s: none (%.0f u/s, the pose held %.2f s: %s)\n"),
+			                         E (best)->classname.bits (),
+			                         speed,
+			                         held,
+			                         no));
 		}
 		return;
 	}
 	// (a dip of the grace's: the run's speed)
 	speed = qbi::max_ (speed, least);
-	int side = G->vr_kdt_charge_side > 0.0f ? qstr::left.id () : qstr::right.id ();
-	int how = bi::sprintf (qstr::running_0f_u_s_for_1f,
+	int side = G->vr_kdt_charge_side > 0.0f ? QS ("left").id () : QS ("right").id ();
+	int how = bi::sprintf (QS ("running %.0f u/s for %.1f s, %s shoulder, turn %.0f deg, hands %.0f below the head, %.0f out, head at %.2f of your height"),
 	                       speed,
 	                       runup,
 	                       side,
@@ -1624,7 +1550,7 @@ void VR_KdTrig_Tackle ()
 	                       G->vr_kdt_charge_m.z,
 	                       stand)
 	              .id ();
-	qc::VR_Motion_Event (qstr::shouldercharge,
+	qc::VR_Motion_Event (QS ("shouldercharge"),
 	                     game::Str (side),
 	                     -1.0f,
 	                     speed,
@@ -1660,14 +1586,15 @@ void VR_KdTrig_ChargeStamina (Ent self)
 		}
 		if (G->vr_kdt_charge_slide != 0.0f)
 		{
-			ternary_77501 = qstr::a_slide_s_charge.id ();
+			ternary_77501 = QS ("a slide's charge").id ();
 		}
 		else
 		{
-			ternary_77501 = qstr::a_shoulder_charge.id ();
+			ternary_77501 = QS ("a shoulder charge").id ();
 		}
 		qc::VR_Stamina_Effort (self, cost, game::Str (ternary_77501));
-		bi::dprint (bi::sprintf (qstr::kdtrig_the_charge_cost_g_stamina, cost, qbi::rint (qc::VR_Stamina_Left (self))));
+		bi::dprint (
+		    bi::sprintf (QS ("kdtrig: the charge cost %g stamina, %g left\n"), cost, qbi::rint (qc::VR_Stamina_Left (self))));
 	}
 }
 
@@ -1685,7 +1612,7 @@ void VR_KdTrig_ChargeHit (Ent best, glm::vec3 run, float speed, float least, gam
 	float feel = qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_feel);
 	if (feel != 0.0f)
 	{
-		qc::sound (best, qk::CHAN_AUTO, qstr::vr_shove_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (best, qk::CHAN_AUTO, QS ("vr/shove.wav"), 1.0f, qk::ATTN_NORM);
 		bi::haptic (qk::cVR_MainHand, 0.0f, 0.25f, 50.0f, 1.0f);
 		bi::haptic (qk::cVR_OffHand, 0.0f, 0.25f, 50.0f, 1.0f);
 	}
@@ -1715,16 +1642,17 @@ void VR_KdTrig_ChargeHit (Ent best, glm::vec3 run, float speed, float least, gam
 		}
 		t0 = qc::VR_KdTrig_BoxGap (G->self, best);
 		t1 = bi::bodygap (G->self, best);
-		bi::dprint (bi::sprintf (qstr::kdtrig_charge_contact_1f_units_between,
-		                         t0,
-		                         t1,
-		                         qbi::vlen (toMid),
-		                         model,
-		                         model < 0.0f ? -1.0f : model - (0.180000007f * m2u)));
+		bi::dprint (
+		    bi::sprintf (QS ("kdtrig: charge contact: %.1f units between the boxes, %.1f between the bodies, %.0f from your head to its middle, body to model %.1f, shoulder to model %.1f\n"),
+		                 t0,
+		                 t1,
+		                 qbi::vlen (toMid),
+		                 model,
+		                 model < 0.0f ? -1.0f : model - (0.180000007f * m2u)));
 	}
 	if (dummy != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::kdtrig_shoulder_charge_on_the_training, how));
+		bi::dprint (bi::sprintf (QS ("kdtrig: shoulder charge on the training dummy (it stands): %s\n"), how));
 		qc::VR_KdTrig_ChargeStamina (self);
 		return;
 	}
@@ -1738,19 +1666,19 @@ void VR_KdTrig_ChargeHit (Ent best, glm::vec3 run, float speed, float least, gam
 	}
 	else
 	{
-		ternary_77528 = qstr::empty.id ();
+		ternary_77528 = QS ("").id ();
 	}
 	int cry = ternary_77528;
-	if (QI (QCPP_SNE (cry, qstr::empty)))
+	if (QI (QCPP_SNE (cry, QS (""))))
 	{
 		qc::sound (best, qk::CHAN_VOICE, game::Str (cry), 1.0f, qk::ATTN_NORM);
 	}
 	if (loud != 0.0f)
 	{
 		bi::dprint (
-		    bi::sprintf (qstr::kdtrig_charge_on_s_s_cry,
+		    bi::sprintf (QS ("kdtrig: charge on %s: %s, cry \"%s\"\n"),
 		                 E (best)->classname.bits (),
-		                 got == 2.0f ? qstr::down.id () : (got != 0.0f ? qstr::staggered.id () : qstr::stands.id ()),
+		                 got == 2.0f ? QS ("down").id () : (got != 0.0f ? QS ("staggered").id () : QS ("stands").id ()),
 		                 cry));
 	}
 }
@@ -1817,18 +1745,18 @@ Ent VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
 	switch (qcpp_case (k))
 	{
 		case 6:
-			Ent (m).set (&qfields::classname, qstr::monster_knight);
+			Ent (m).set (&qfields::classname, QS ("monster_knight"));
 			// (the stock knight, as these tests' class 6 has always been)
 			G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 			qc::monster_knight ();
 			G->vr_agr_hold = G->vr_agr_hold - 1.0f;
 			break;
 		case 7:
-			Ent (m).set (&qfields::classname, qstr::monster_enforcer);
+			Ent (m).set (&qfields::classname, QS ("monster_enforcer"));
 			qc::monster_enforcer ();
 			break;
 		case 3:
-			Ent (m).set (&qfields::classname, qstr::monster_hell_knight);
+			Ent (m).set (&qfields::classname, QS ("monster_hell_knight"));
 			// (the stock death knight, as above)
 			G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 			qc::monster_hell_knight ();
@@ -1836,20 +1764,20 @@ Ent VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
 			break;
 		case 5:
 			// (a grunt named for a boss: the group is by classname)
-			Ent (m).set (&qfields::classname, qstr::monster_army);
+			Ent (m).set (&qfields::classname, QS ("monster_army"));
 			qc::monster_army ();
-			Ent (m).set (&qfields::classname, qstr::monster_boglord);
+			Ent (m).set (&qfields::classname, QS ("monster_boglord"));
 			break;
 		case 4:
-			Ent (m).set (&qfields::classname, qstr::monster_ogre);
+			Ent (m).set (&qfields::classname, QS ("monster_ogre"));
 			qc::VR_AGR_StockOgre (game::self ());
 			break;
 		case 8:
-			Ent (m).set (&qfields::classname, qstr::monster_shambler);
+			Ent (m).set (&qfields::classname, QS ("monster_shambler"));
 			qc::monster_shambler (game::self ());
 			break;
 		default:
-			Ent (m).set (&qfields::classname, qstr::monster_army);
+			Ent (m).set (&qfields::classname, QS ("monster_army"));
 			qc::monster_army ();
 			break;
 	}
@@ -1913,7 +1841,7 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 	else if (xMode == 7.0f)
 	{
 		int blast = bi::spawn ().ofs ();
-		Ent (blast).set (&qfields::classname, qstr::vr_kdtrig_testblast);
+		Ent (blast).set (&qfields::classname, QS ("vr_kdtrig_testblast"));
 		bi::setorigin (Ent (blast), E (best)->origin - (dir * 48.0f));
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_SPLASH, -1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 		G->vr_kdt_test_damage = 60.0f;
@@ -1937,7 +1865,8 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 				before = E (pl)->health;
 				qc::T_Damage (pl, best, best, 10.0f);
 				G->vr_parry_test_force = 0.0f;
-				bi::dprint (bi::sprintf (qstr::kdtrig_test_its_blow_of_10, before, E (pl)->health));
+				bi::dprint (
+				    bi::sprintf (QS ("kdtrig test: its blow of 10 on you: health %g -> %g\n"), before, E (pl)->health));
 				// (11: its shove on you, vr_enemyshove.qc's: parried as your pose is)
 				break;
 			case 11:
@@ -1952,7 +1881,7 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 			break;
 			case 14:
 				full = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_sv_maxspeed));
-				qc::VR_KdTrig_ChargeHit (best, dir, full, full, qstr::a_test_charge, qc::VR_IsDummy (best));
+				qc::VR_KdTrig_ChargeHit (best, dir, full, full, QS ("a test charge"), qc::VR_IsDummy (best));
 				break;
 			default:
 				t0 = bi::canragdoll (best);
@@ -1990,7 +1919,7 @@ void VR_KdTrig_TestClear ()
 			float t0 = E (mon)->vr_shove != G->world;
 			if (QI (t0))
 			{
-				t1 = QI (QCPP_SEQ (E (E (mon)->vr_shove)->classname, qstr::vr_shove));
+				t1 = QI (QCPP_SEQ (E (E (mon)->vr_shove)->classname, QS ("vr_shove")));
 			}
 			t0 = t0 && QF (t1);
 			if (QI (t0))
@@ -2017,7 +1946,7 @@ float VR_KdTrig_TestFling (Ent body, Ent aim, float xTest)
 	glm::vec3 vel = (qbi::normalize (to) * spd) +
 	                (glm::vec3 (0.0f, 0.0f, 1.0f) * ((0.5f * qbi::cvar_hget (G->cvarh_sv_gravity)) * flight));
 	float ok = bi::ragdollfling (body, vel);
-	bi::dprint (bi::sprintf (qstr::kdtrig_test_g_s_flung_at,
+	bi::dprint (bi::sprintf (QS ("kdtrig test %g: %s flung at %s %.0f units off at %.0f u/s: %g\n"),
 	                         xTest,
 	                         E (body)->classname.bits (),
 	                         E (aim)->classname.bits (),
@@ -2032,7 +1961,7 @@ void VR_KdTrig_TrialThink ()
 {
 	QCPP_FN (VR_KdTrig_TrialThink);
 	float t0;
-	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (!pl)
 	{
 		bi::remove (G->self);
@@ -2092,7 +2021,7 @@ void VR_KdTrig_TrialThink ()
 		if (!bi::isragdoll (E (G->self)->vr_kdt_trial_body) ||
 		    !qc::VR_KdTrig_TestFling (Ent (QI (E (G->self)->vr_kdt_trial_body.bits ())), Ent (tm), 44.0f))
 		{
-			bi::dprint (qstr::kdtrig_trial_thrown_no_corpse_ragdoll);
+			bi::dprint (QS ("kdtrig trial: thrown: no corpse ragdoll to fling\n"));
 		}
 		game::self ().set (&qfields::vr_kdt_trial_phase, 2.0f);
 		game::self ().set (&qfields::nextthink,
@@ -2110,10 +2039,14 @@ void VR_KdTrig_TrialThink ()
 		glm::vec3 moved = now - E (G->self)->vr_kdt_trial_from;
 		moved.z = 0.0f;
 		int what = E (tm)->vr_kdt_bump == 2.0f
-		               ? qstr::down.id ()
-		               : (E (tm)->vr_kdt_bump == 1.0f ? qstr::staggers.id () : qstr::stands.id ());
+		               ? QS ("down").id ()
+		               : (E (tm)->vr_kdt_bump == 1.0f ? QS ("staggers").id () : QS ("stands").id ());
 		t0 = qbi::cvar_hget (G->cvarh_vr_kdtrig_test_speed);
-		bi::dprint (bi::sprintf (qstr::kdtrig_trial_thrown_at_0f_u, t0, E (tm)->classname.bits (), what, qbi::vlen (moved)));
+		bi::dprint (bi::sprintf (QS ("kdtrig trial: thrown at %.0f u/s on %s: %s, pushed %.0f units\n"),
+		                         t0,
+		                         E (tm)->classname.bits (),
+		                         what,
+		                         qbi::vlen (moved)));
 		G->vr_kdt_trial_push = G->vr_kdt_trial_push + qbi::vlen (moved);
 		G->vr_kdt_trial_downs = G->vr_kdt_trial_downs + (E (tm)->vr_kdt_bump == 2.0f);
 		G->vr_kdt_trial_staggers = G->vr_kdt_trial_staggers + (E (tm)->vr_kdt_bump == 1.0f);
@@ -2127,13 +2060,14 @@ void VR_KdTrig_TrialThink ()
 		}
 		float tn = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_test_n));
 		float t92 = qbi::cvar_hget (G->cvarh_vr_kdtrig_test_speed);
-		bi::dprint (bi::sprintf (qstr::kdtrig_test_thrown_0f_u_s,
-		                         t92,
-		                         G->vr_kdt_trial_downs,
-		                         G->vr_kdt_trial_staggers,
-		                         (tn - G->vr_kdt_trial_downs) - G->vr_kdt_trial_staggers,
-		                         tn,
-		                         G->vr_kdt_trial_push / tn));
+		bi::dprint (
+		    bi::sprintf (QS ("kdtrig test thrown: %.0f u/s: down %g, staggered %g, stood %g of %g; mean push %.0f units\n"),
+		                 t92,
+		                 G->vr_kdt_trial_downs,
+		                 G->vr_kdt_trial_staggers,
+		                 (tn - G->vr_kdt_trial_downs) - G->vr_kdt_trial_staggers,
+		                 tn,
+		                 G->vr_kdt_trial_push / tn));
 		Ent (pl).set (&qfields::flags, E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_NOTARGET));
 		bi::remove (G->self);
 		return;
@@ -2159,11 +2093,11 @@ void VR_KdTrig_TrialThink ()
 		return;
 	}
 	float k = E (m)->vr_kdt_fired;
-	int ternary_77525 = k != 0.0f ? QI (F (g::vr_kdt_name + game::arrayIndex (k - 1.0f, 9))) : qstr::stands.id ();
+	int ternary_77525 = k != 0.0f ? QI (F (g::vr_kdt_name + game::arrayIndex (k - 1.0f, 9))) : QS ("stands").id ();
 	int ternary_77527 = E (m)->vr_knockdown == 1.0f
-	                        ? (E (m)->vr_kd_stagger != 0.0f ? qstr::staggering.id () : qstr::down_2.id ())
-	                        : (E (m)->vr_knockdown == 2.0f ? qstr::rising.id () : qstr::empty.id ());
-	bi::dprint (bi::sprintf (qstr::kdtrig_trial_s_at_v_health,
+	                        ? (E (m)->vr_kd_stagger != 0.0f ? QS (", staggering").id () : QS (", down").id ())
+	                        : (E (m)->vr_knockdown == 2.0f ? QS (", rising").id () : QS ("").id ());
+	bi::dprint (bi::sprintf (QS ("kdtrig trial: %s at %v health %g: %s%s\n"),
 	                         E (m)->classname.bits (),
 	                         E (m)->origin,
 	                         E (m)->health,
@@ -2185,13 +2119,13 @@ void VR_KdTrig_TrialThink ()
 		return;
 	}
 	float n = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_test_n));
-	bi::dprint (bi::sprintf (qstr::kdtrig_test_g_of_g_ledge,
+	bi::dprint (bi::sprintf (QS ("kdtrig test: %g of %g (ledge %g, stairs %g, slope %g"),
 	                         E (G->self)->vr_kdt_trial_fired,
 	                         n,
 	                         G->vr_kdt_took[0],
 	                         G->vr_kdt_took[1],
 	                         G->vr_kdt_took[2]));
-	bi::dprint (bi::sprintf (qstr::shotgun_g_wounded_g_blow_g,
+	bi::dprint (bi::sprintf (QS (", shotgun %g, wounded %g, blow %g, blast %g)\n"),
 	                         G->vr_kdt_took[3],
 	                         G->vr_kdt_took[4],
 	                         G->vr_kdt_took[5],
@@ -2210,12 +2144,12 @@ void VR_KdTrig_Frame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_kdtrig_test, qstr::n0);
+	bi::cvar_set (QS ("vr_kdtrig_test"), QS ("0"));
 	if (!QI (G->vr_kdt_ready))
 	{
 		qc::VR_KdTrig_Init ();
 	}
-	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (!pl)
 	{
 		return;
@@ -2291,7 +2225,7 @@ void VR_KdTrig_Frame ()
 		}
 		if (QCPP_ENOT (body) || QCPP_ENOT (aim))
 		{
-			bi::dprint (qstr::kdtrig_test_no_ragdoll_or_no);
+			bi::dprint (QS ("kdtrig test: no ragdoll, or no live monster to fling it at\n"));
 			return;
 		}
 		qc::VR_KdTrig_TestFling (Ent (body), Ent (aim), 12.0f);
@@ -2302,7 +2236,7 @@ void VR_KdTrig_Frame ()
 		int dead = qc::VR_KdTrig_TestTarget (Ent (pl)).ofs ();
 		if (dead)
 		{
-			bi::dprint (bi::sprintf (qstr::kdtrig_test_13_s_killed_nl, E (dead)->classname.bits ()));
+			bi::dprint (bi::sprintf (QS ("kdtrig test 13: %s killed\n"), E (dead)->classname.bits ()));
 			qc::T_Damage (Ent (dead), Ent (pl), Ent (pl), E (dead)->health + 1.0f);
 		}
 		return;
@@ -2320,7 +2254,7 @@ void VR_KdTrig_Frame ()
 		G->vr_kdt_trial_downs = 0.0f;
 		G->vr_kdt_trial_staggers = 0.0f;
 		int c = bi::spawn ().ofs ();
-		Ent (c).set (&qfields::classname, qstr::vr_kdtrig_trials);
+		Ent (c).set (&qfields::classname, QS ("vr_kdtrig_trials"));
 		Ent (c).set (&qfields::vr_kdt_trial_mode, want - 30.0f);
 		Ent (c).set (&qfields::vr_kdt_trial_left, qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_test_n)));
 		Ent (c).set (&qfields::think, game::Fn (fnum::VR_KdTrig_TrialThink));
@@ -2330,10 +2264,10 @@ void VR_KdTrig_Frame ()
 	int best = qc::VR_KdTrig_TestTarget (Ent (pl)).ofs ();
 	if (!best)
 	{
-		bi::dprint (qstr::kdtrig_test_no_live_monster_nl);
+		bi::dprint (QS ("kdtrig test: no live monster\n"));
 		return;
 	}
-	bi::dprint (bi::sprintf (qstr::kdtrig_test_g_s_0f_units,
+	bi::dprint (bi::sprintf (QS ("kdtrig test %g: %s %.0f units off\n"),
 	                         want,
 	                         E (best)->classname.bits (),
 	                         qbi::vlen (E (best)->origin - E (pl)->origin)));

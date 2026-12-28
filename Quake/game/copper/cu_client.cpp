@@ -59,115 +59,6 @@ constexpr int cu_player_pain = 22248;
 constexpr int cu_PlayerDie = 22254;
 constexpr int cu_execute_changelevel = 22486;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm accepts {56626}; // " accepts "
-constexpr game::StrImm all_players_have_died_nl {75874}; // "All players have died\n"
-constexpr game::StrImm ate_2_loads_of {56618}; // " ate 2 loads of "
-constexpr game::StrImm ate_a_lavaball_nl {56609}; // " ate a lavaball\n"
-constexpr game::StrImm becomes_bored_with_life_nl {56637}; // " becomes bored with life\n"
-constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm blew_up_nl {56668}; // " blew up\n"
-constexpr game::StrImm burst_into_flames_nl {56682}; // " burst into flames\n"
-constexpr game::StrImm can_t_exist_on_slime_alone {56680}; // " can't exist on slime alone\n"
-constexpr game::StrImm changelevel {75876}; // "changelevel "
-constexpr game::StrImm checks_their_glasses_nl {75908}; // " checks their glasses\n"
-constexpr game::StrImm chewed_on {56616}; // " chewed on "
-constexpr game::StrImm cratered_nl {75912}; // " cratered\n"
-constexpr game::StrImm died_nl {56685}; // " died\n"
-constexpr game::StrImm discharges_into_the_water_nl {75905}; // " discharges into the water\n"
-constexpr game::StrImm e1m1 {56156}; // "e1m1"
-constexpr game::StrImm e2m1 {56556}; // "e2m1"
-constexpr game::StrImm e3m1 {56557}; // "e3m1"
-constexpr game::StrImm e4m1 {56558}; // "e4m1"
-constexpr game::StrImm eats {56622}; // " eats "
-constexpr game::StrImm everyone_is_dead {75878}; // "Everyone is dead!"
-constexpr game::StrImm explo_box {55113}; // "explo_box"
-constexpr game::StrImm explobox {75710}; // "explobox"
-constexpr game::StrImm fell_to_their_death_nl {75913}; // " fell to their death\n"
-constexpr game::StrImm fireball {55310}; // "fireball"
-constexpr game::StrImm from {75872}; // " from "
-constexpr game::StrImm func_void {75708}; // "func_void"
-constexpr game::StrImm gets_a_frag_for_the_other {56641}; // " gets a frag for the other team\n"
-constexpr game::StrImm got_the_chop_from {75910}; // " got the chop from "
-constexpr game::StrImm gulped_a_load_of_slime_nl {56679}; // " gulped a load of slime\n"
-constexpr game::StrImm info_player_coop {55342}; // "info_player_coop"
-constexpr game::StrImm info_player_coop_notyet {75915}; // "info_player_coop_notyet"
-constexpr game::StrImm info_player_deathmatch {56544}; // "info_player_deathmatch"
-constexpr game::StrImm info_player_start {56503}; // "info_player_start"
-constexpr game::StrImm info_player_start2 {56550}; // "info_player_start2"
-constexpr game::StrImm info_player_start_test {75893}; // "info_player_start_test"
-constexpr game::StrImm is_down {75902}; // " is down!"
-constexpr game::StrImm is_down_nl_there_s_no {75901}; // " is down -\nthere's no one left but you!"
-constexpr game::StrImm is_no_rocket_surgeon_nl {75907}; // " is no rocket surgeon\n"
-constexpr game::StrImm loses_another_friend_nl {56642}; // " loses another friend\n"
-constexpr game::StrImm maps_start_bsp {53881}; // "maps/start.bsp"
-constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
-constexpr game::StrImm mows_down_a_teammate_nl {56639}; // " mows down a teammate\n"
-constexpr game::StrImm n5_seconds_added_to_respawn_delay {75873}; // "5 seconds added to respawn delay\n"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_eyes_mdl {56552}; // "progs/eyes.mdl"
-constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
-constexpr game::StrImm r_skyfog {75895}; // "r_skyfog"
-constexpr game::StrImm registered {51097}; // "registered"
-constexpr game::StrImm respawned_nl {75890}; // " respawned\n"
-constexpr game::StrImm respawning_flag_cleared_nl {75875}; // "RESPAWNING flag cleared\n"
-constexpr game::StrImm rides {56624}; // " rides "
-constexpr game::StrImm rocket_jumps_into_the_next_world {75906}; // " rocket-jumps into the next world\n"
-constexpr game::StrImm s {54571}; // "s"
-constexpr game::StrImm s_boomstick_nl {56617}; // "'s boomstick\n"
-constexpr game::StrImm s_buckshot_nl {56619}; // "'s buckshot\n"
-constexpr game::StrImm s_discharge_nl {56652}; // "'s discharge\n"
-constexpr game::StrImm s_grenade_nl {56651}; // "'s grenade\n"
-constexpr game::StrImm s_pineapple_nl {56623}; // "'s pineapple\n"
-constexpr game::StrImm s_rocket_nl {56625}; // "'s rocket\n"
-constexpr game::StrImm s_shaft_nl {56627}; // "'s shaft\n"
-constexpr game::StrImm s_telefrag_nl {56632}; // "'s telefrag\n"
-constexpr game::StrImm satan_s_power_deflects {56631}; // "Satan's power deflects "
-constexpr game::StrImm selectspawnpoint_no_info_player_start_on {75894}; // "SelectSpawnPoint: no info_player_start on level"
-constexpr game::StrImm selectspawnpoint_no_info_player_start_or {
-    75892}; // "SelectSpawnPoint: no info_player_start or info_player_coo..."
-constexpr game::StrImm sleeps_with_the_fishes_nl {56677}; // " sleeps with the fishes\n"
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm start {54065}; // "start"
-constexpr game::StrImm sucks_it_down_nl {56678}; // " sucks it down\n"
-constexpr game::StrImm teledeath {56628}; // "teledeath"
-constexpr game::StrImm teledeath2 {56630}; // "teledeath2"
-constexpr game::StrImm the {68194}; // "the"
-constexpr game::StrImm this_map_does_not_support_deathmatch {75891}; // "This map does not support deathmatch! (no spawn points)\n"
-constexpr game::StrImm trap_shooter {56606}; // "trap_shooter"
-constexpr game::StrImm trap_spikeshooter {56608}; // "trap_spikeshooter"
-constexpr game::StrImm tried_to_leave_nl {56610}; // " tried to leave\n"
-constexpr game::StrImm tries_to_put_the_pin_back {56634}; // " tries to put the pin back in\n"
-constexpr game::StrImm trigger_changelevel {55380}; // "trigger_changelevel"
-constexpr game::StrImm trigger_void {75903}; // "trigger_void"
-constexpr game::StrImm turned_into_hot_slag_nl {56683}; // " turned into hot slag\n"
-constexpr game::StrImm visits_the_volcano_god_nl {56684}; // " visits the Volcano God\n"
-constexpr game::StrImm was_axe_murdered_by {75909}; // " was axe-murdered by "
-constexpr game::StrImm was_gibbed_by {56650}; // " was gibbed by "
-constexpr game::StrImm was_lost_to_the_void_nl {75904}; // " was lost to the void\n"
-constexpr game::StrImm was_nailed_by {56620}; // " was nailed by "
-constexpr game::StrImm was_punctured_by {56621}; // " was punctured by "
-constexpr game::StrImm was_spiked_nl {56607}; // " was spiked\n"
-constexpr game::StrImm was_squished_nl {56669}; // " was squished\n"
-constexpr game::StrImm was_telefragged_by {56629}; // " was telefragged by "
-constexpr game::StrImm was_uninsured_nl {75911}; // " was uninsured\n"
-constexpr game::StrImm you_can_respawn_in_second {75888}; // "You can respawn in . second!"
-constexpr game::StrImm you_can_respawn_in_seconds {75879}; // "You can respawn in .. seconds"
-constexpr game::StrImm you_can_respawn_in_seconds_2 {75880}; // "You can respawn in . seconds"
-constexpr game::StrImm you_can_respawn_in_seconds_3 {75881}; // "You can respawn in . seconds"
-constexpr game::StrImm you_can_respawn_in_seconds_4 {75882}; // "You can respawn in . seconds"
-constexpr game::StrImm you_can_respawn_in_seconds_5 {75883}; // "You can respawn in . seconds"
-constexpr game::StrImm you_can_respawn_in_seconds_6 {75884}; // "You can respawn in . seconds"
-constexpr game::StrImm you_can_respawn_in_seconds_7 {75885}; // "You can respawn in . seconds"
-constexpr game::StrImm you_can_respawn_in_seconds_8 {75886}; // "You can respawn in . seconds"
-constexpr game::StrImm you_can_respawn_in_seconds_9 {75887}; // "You can respawn in . seconds"
-constexpr game::StrImm you_cannot_respawn_yet {75889}; // "You cannot respawn yet"
-constexpr game::StrImm you_didn_t_make_it {75877}; // "You didn't make it!"
-constexpr game::StrImm you_got {53995}; // "You got "
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -277,7 +168,7 @@ void cu_SetCoopParms (Ent self)
 void cu_DecodeLevelParms (Ent self)
 {
 	QCPP_FN (cu_DecodeLevelParms);
-	if (QCPP_SEQ (E (G->world)->model, qstr::maps_start_bsp))
+	if (QCPP_SEQ (E (G->world)->model, QS ("maps/start.bsp")))
 	{
 		// take away all stuff on starting new episode
 		qc::cu_SetNewParms ();
@@ -376,22 +267,22 @@ float cu_TransferKeys (Ent self)
 				}
 				cu_silver = cu_silver - cu_give;
 				qc::cu_key_take_silvers (self, cu_give);
-				qc::sprint (Ent (cu_recipient), qstr::you_got);
+				qc::sprint (Ent (cu_recipient), QS ("You got "));
 				if (cu_give > 1.0f)
 				{
 					qc::sprint (Ent (cu_recipient), Str (QI (bi::ftos (cu_give).bits ())));
 					qc::cu_key_sprint_name (Ent (cu_recipient), 0.0f);
-					qc::sprint (Ent (cu_recipient), qstr::s);
+					qc::sprint (Ent (cu_recipient), QS ("s"));
 				}
 				else
 				{
-					qc::sprint (Ent (cu_recipient), qstr::the);
+					qc::sprint (Ent (cu_recipient), QS ("the"));
 					qc::cu_key_sprint_name (Ent (cu_recipient), 0.0f);
 				}
-				qc::sprint (Ent (cu_recipient), qstr::from);
+				qc::sprint (Ent (cu_recipient), QS (" from "));
 				qc::sprint (Ent (cu_recipient), self->netname);
-				qc::sprint (Ent (cu_recipient), qstr::nl);
-				qc::stuffcmd (Ent (cu_recipient), qstr::bf_nl);
+				qc::sprint (Ent (cu_recipient), QS ("\n"));
+				qc::stuffcmd (Ent (cu_recipient), QS ("bf\n"));
 				qc::sound (Ent (cu_recipient), qk::CHAN_ITEM, qc::cu_key_sound (), 1.0f, qk::ATTN_NORM);
 			}
 		}
@@ -412,22 +303,22 @@ float cu_TransferKeys (Ent self)
 				}
 				cu_gold = cu_gold - cu_give;
 				qc::cu_key_take_golds (self, cu_give);
-				qc::sprint (Ent (cu_recipient), qstr::you_got);
+				qc::sprint (Ent (cu_recipient), QS ("You got "));
 				if (cu_give > 1.0f)
 				{
 					qc::sprint (Ent (cu_recipient), Str (QI (bi::ftos (cu_give).bits ())));
 					qc::cu_key_sprint_name (Ent (cu_recipient), 1.0f);
-					qc::sprint (Ent (cu_recipient), qstr::s);
+					qc::sprint (Ent (cu_recipient), QS ("s"));
 				}
 				else
 				{
-					qc::sprint (Ent (cu_recipient), qstr::the);
+					qc::sprint (Ent (cu_recipient), QS ("the"));
 					qc::cu_key_sprint_name (Ent (cu_recipient), 1.0f);
 				}
-				qc::sprint (Ent (cu_recipient), qstr::from);
+				qc::sprint (Ent (cu_recipient), QS (" from "));
 				qc::sprint (Ent (cu_recipient), self->netname);
-				qc::sprint (Ent (cu_recipient), qstr::nl);
-				qc::stuffcmd (Ent (cu_recipient), qstr::bf_nl);
+				qc::sprint (Ent (cu_recipient), QS ("\n"));
+				qc::stuffcmd (Ent (cu_recipient), QS ("bf\n"));
 				qc::sound (Ent (cu_recipient), qk::CHAN_ITEM, qc::cu_key_sound (), 1.0f, qk::ATTN_NORM);
 			}
 		}
@@ -449,17 +340,17 @@ void cu_set_respawn_delay (Ent self)
 {
 	QCPP_FN (cu_set_respawn_delay);
 	self.set (&qfields::cu_lifetime_finished, G->time + 1.0f);
-	if (((G->coop != 1.0f) || G->cu_gameover) || QCPP_SEQ (G->mapname, qstr::start))
+	if (((G->coop != 1.0f) || G->cu_gameover) || QCPP_SEQ (G->mapname, QS ("start")))
 	{
 		return;
 	}
 	if (G->cu_clientsAlive != 0.0f)
 	{
-		bi::bprint (qstr::n5_seconds_added_to_respawn_delay);
+		bi::bprint (QS ("5 seconds added to respawn delay\n"));
 		G->cu_coop_time = qc::cu_max (G->time + 6.0f, G->cu_coop_time + 5.0f);
 		return;
 	}
-	bi::bprint (qstr::all_players_have_died_nl);
+	bi::bprint (QS ("All players have died\n"));
 	G->cu_coop_time = G->time + 2.0f;
 }
 
@@ -467,7 +358,7 @@ void cu_set_respawn_delay (Ent self)
 void cu_clear_respawning_flag_do (Ent self)
 {
 	QCPP_FN (cu_clear_respawning_flag_do);
-	bi::dprint (qstr::respawning_flag_cleared_nl);
+	bi::dprint (QS ("RESPAWNING flag cleared\n"));
 	G->serverflags = qc::cu_not (G->serverflags, qk::cu_SVFL_RESPAWNING);
 	bi::remove (self);
 }
@@ -490,9 +381,9 @@ void cu_restart ()
 	// request a reset to the parms
 	G->cu_reset_flag = 1.0f;
 	// "change" to the same level
-	bi::localcmd (qstr::changelevel);
+	bi::localcmd (QS ("changelevel "));
 	bi::localcmd (G->mapname);
-	bi::localcmd (qstr::nl);
+	bi::localcmd (QS ("\n"));
 }
 
 // copper/cu_client.qc:374
@@ -509,12 +400,12 @@ void cu_respawn ()
 	}
 	if (G->coop != 0.0f)
 	{
-		if ((G->coop == 1.0f) && QCPP_SNE (G->mapname, qstr::start))
+		if ((G->coop == 1.0f) && QCPP_SNE (G->mapname, QS ("start")))
 		{
 			if (G->cu_gameover != 0.0f)
 			{
-				qc::centerprint (G->self, qstr::you_didn_t_make_it);
-				qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_STATIC);
+				qc::centerprint (G->self, QS ("You didn't make it!"));
+				qc::sound (G->self, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_STATIC);
 				return;
 			}
 			if (!QI (G->cu_clientsAlive))
@@ -522,8 +413,8 @@ void cu_respawn ()
 				// timer was bumped by 5 more, wait 2
 				if (G->time < G->cu_coop_time)
 				{
-					qc::centerprint (G->self, qstr::everyone_is_dead);
-					qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_STATIC);
+					qc::centerprint (G->self, QS ("Everyone is dead!"));
+					qc::sound (G->self, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_STATIC);
 					return;
 				}
 				qc::cu_restart ();
@@ -539,48 +430,48 @@ void cu_respawn ()
 					goto s795897;
 				s795853:
 					frame.loop ();
-					qc::centerprint (G->self, qstr::you_can_respawn_in_seconds);
+					qc::centerprint (G->self, QS ("You can respawn in \261\260 seconds"));
 					goto s795918;
 				s795857:
 					frame.loop ();
-					qc::centerprint (G->self, qstr::you_can_respawn_in_seconds_2);
+					qc::centerprint (G->self, QS ("You can respawn in \271 seconds"));
 					goto s795918;
 				s795861:
 					frame.loop ();
-					qc::centerprint (G->self, qstr::you_can_respawn_in_seconds_3);
+					qc::centerprint (G->self, QS ("You can respawn in \270 seconds"));
 					goto s795918;
 				s795865:
 					frame.loop ();
-					qc::centerprint (G->self, qstr::you_can_respawn_in_seconds_4);
+					qc::centerprint (G->self, QS ("You can respawn in \267 seconds"));
 					goto s795918;
 				s795869:
 					frame.loop ();
-					qc::centerprint (G->self, qstr::you_can_respawn_in_seconds_5);
+					qc::centerprint (G->self, QS ("You can respawn in \266 seconds"));
 					goto s795918;
 				s795873:
 					frame.loop ();
-					qc::centerprint (G->self, qstr::you_can_respawn_in_seconds_6);
+					qc::centerprint (G->self, QS ("You can respawn in \265 seconds"));
 					goto s795918;
 				s795877:
 					frame.loop ();
-					qc::centerprint (G->self, qstr::you_can_respawn_in_seconds_7);
+					qc::centerprint (G->self, QS ("You can respawn in \264 seconds"));
 					goto s795918;
 				s795881:
 					frame.loop ();
-					qc::centerprint (G->self, qstr::you_can_respawn_in_seconds_8);
+					qc::centerprint (G->self, QS ("You can respawn in \263 seconds"));
 					goto s795918;
 				s795885:
 					frame.loop ();
-					qc::centerprint (G->self, qstr::you_can_respawn_in_seconds_9);
+					qc::centerprint (G->self, QS ("You can respawn in \262 seconds"));
 					goto s795918;
 				s795889:
 					frame.loop ();
-					qc::centerprint (G->self, qstr::you_can_respawn_in_second);
+					qc::centerprint (G->self, QS ("You can respawn in \261 second!"));
 					goto s795918;
 					for (;;)
 					{
 						frame.loop ();
-						qc::centerprint (G->self, qstr::you_cannot_respawn_yet);
+						qc::centerprint (G->self, QS ("You cannot respawn yet"));
 						break;
 					s795897:
 						if (t0 == 10.0f)
@@ -605,7 +496,7 @@ void cu_respawn ()
 							goto s795889;
 					}
 				s795918:
-					qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_STATIC);
+					qc::sound (G->self, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_STATIC);
 				}
 				return;
 			}
@@ -613,7 +504,7 @@ void cu_respawn ()
 		qc::cu_CopyToBodyQueue (G->self);
 		if (G->coop == 1.0f)
 		{
-			qc::cu_bprint2 (Str (QI (E (G->self)->netname.bits ())), qstr::respawned_nl);
+			qc::cu_bprint2 (Str (QI (E (G->self)->netname.bits ())), QS (" respawned\n"));
 			// lose ammo, keep weapons
 			qc::cu_SetCoopParms (game::self ());
 			// old 'respawn however you started the level' rules
@@ -632,10 +523,10 @@ void cu_respawn ()
 Ent cu_NextCoopStart (Ent cu_spot)
 {
 	QCPP_FN (cu_NextCoopStart);
-	int cu_next = bi::find (cu_spot, fld::classname, qstr::info_player_coop).ofs ();
+	int cu_next = bi::find (cu_spot, fld::classname, QS ("info_player_coop")).ofs ();
 	if (cu_next == G->world.ofs ())
 	{
-		cu_next = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
+		cu_next = bi::find (G->world, fld::classname, QS ("info_player_coop")).ofs ();
 	}
 	return Ent (cu_next);
 }
@@ -657,14 +548,14 @@ Ent cu_SelectSpawnPoint (Ent self)
 			if (!(cu_pcount != 0.0f))
 				break;
 			cu_pcount = cu_pcount + -1.0f;
-			cu_spot = bi::find (Ent (cu_spot), fld::classname, qstr::info_player_deathmatch).ofs ();
+			cu_spot = bi::find (Ent (cu_spot), fld::classname, QS ("info_player_deathmatch")).ofs ();
 			if (cu_spot == G->world.ofs ())
 			{
-				cu_spot = bi::find (G->world, fld::classname, qstr::info_player_deathmatch).ofs ();
+				cu_spot = bi::find (G->world, fld::classname, QS ("info_player_deathmatch")).ofs ();
 			}
 			if (!(cu_spot == G->world.ofs ()))
 				continue;
-			bi::error (qstr::this_map_does_not_support_deathmatch);
+			bi::error (QS ("This map does not support deathmatch! (no spawn points)\n"));
 		}
 		G->cu_lastspawn = Ent (cu_spot);
 		return Ent (cu_spot);
@@ -687,16 +578,16 @@ Ent cu_SelectSpawnPoint (Ent self)
 		}
 		if (!cu_spot)
 		{
-			cu_spot = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
+			cu_spot = bi::find (G->world, fld::classname, QS ("info_player_start")).ofs ();
 		}
 		if (!cu_spot)
 		{
-			bi::error (qstr::selectspawnpoint_no_info_player_start_or);
+			bi::error (QS ("SelectSpawnPoint: no info_player_start or info_player_coop on level"));
 		}
 		G->cu_lastspawn = Ent (cu_spot);
 		return G->cu_lastspawn;
 	}
-	cu_spot = bi::find (G->world, fld::classname, qstr::info_player_start_test).ofs ();
+	cu_spot = bi::find (G->world, fld::classname, QS ("info_player_start_test")).ofs ();
 	if (cu_spot)
 	{
 		return Ent (cu_spot);
@@ -707,7 +598,7 @@ Ent cu_SelectSpawnPoint (Ent self)
 		cu_spot = G->world.ofs ();
 	s796021:
 		frame.loop ();
-		cu_spot = bi::find (Ent (cu_spot), fld::classname, qstr::info_player_start2).ofs ();
+		cu_spot = bi::find (Ent (cu_spot), fld::classname, QS ("info_player_start2")).ofs ();
 		if (!cu_spot)
 		{
 		}
@@ -748,10 +639,10 @@ Ent cu_SelectSpawnPoint (Ent self)
 			return Ent (cu_spot);
 		}
 	}
-	cu_spot = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
+	cu_spot = bi::find (G->world, fld::classname, QS ("info_player_start")).ofs ();
 	if (!cu_spot)
 	{
-		bi::error (qstr::selectspawnpoint_no_info_player_start_on);
+		bi::error (QS ("SelectSpawnPoint: no info_player_start on level"));
 	}
 	return Ent (cu_spot);
 }
@@ -761,7 +652,7 @@ void cu_PutClientInServer ()
 {
 	QCPP_FN (cu_PutClientInServer);
 	int cu_spot = qc::cu_SelectSpawnPoint (game::self ()).ofs ();
-	game::self ().set (&qfields::classname, qstr::player);
+	game::self ().set (&qfields::classname, QS ("player"));
 	game::self ().set (&qfields::max_health, 100.0f);
 	game::self ().set (&qfields::health, E (G->self)->max_health);
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
@@ -834,12 +725,12 @@ void cu_PutClientInServer ()
 	}
 	if (E (G->self)->cu_fog_sky == -1.0f)
 	{
-		game::self ().set (&qfields::cu_fog_sky, bi::cvar (qstr::r_skyfog));
+		game::self ().set (&qfields::cu_fog_sky, bi::cvar (QS ("r_skyfog")));
 	}
 	G->cu_initCleanup = 2.0f;
-	bi::setmodel (G->self, qstr::progs_eyes_mdl);
+	bi::setmodel (G->self, QS ("progs/eyes.mdl"));
 	G->cu_modelindex_eyes = E (G->self)->modelindex;
-	bi::setmodel (G->self, qstr::progs_player_mdl);
+	bi::setmodel (G->self, QS ("progs/player.mdl"));
 	G->cu_modelindex_player = E (G->self)->modelindex;
 	bi::setsize (G->self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
@@ -871,30 +762,30 @@ void cu_NextLevel ()
 {
 	QCPP_FN (cu_NextLevel);
 	int cu_o;
-	if (QCPP_SEQ (G->mapname, qstr::start))
+	if (QCPP_SEQ (G->mapname, QS ("start")))
 	{
-		if (!QI (bi::cvar (qstr::registered)))
+		if (!QI (bi::cvar (QS ("registered"))))
 		{
-			G->mapname = qstr::e1m1;
+			G->mapname = QS ("e1m1");
 		}
 		else if (!QI ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE1)))
 		{
-			G->mapname = qstr::e1m1;
+			G->mapname = QS ("e1m1");
 			G->serverflags = (float)((int)G->serverflags | (int)qk::cu_SVFL_EPISODE1);
 		}
 		else if (!QI ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE2)))
 		{
-			G->mapname = qstr::e2m1;
+			G->mapname = QS ("e2m1");
 			G->serverflags = (float)((int)G->serverflags | (int)qk::cu_SVFL_EPISODE2);
 		}
 		else if (!QI ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE3)))
 		{
-			G->mapname = qstr::e3m1;
+			G->mapname = QS ("e3m1");
 			G->serverflags = (float)((int)G->serverflags | (int)qk::cu_SVFL_EPISODE3);
 		}
 		else if (!QI ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE4)))
 		{
-			G->mapname = qstr::e4m1;
+			G->mapname = QS ("e4m1");
 			// cycle back to 1
 			G->serverflags = G->serverflags - 7.0f;
 		}
@@ -903,10 +794,10 @@ void cu_NextLevel ()
 	}
 	else
 	{
-		cu_o = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
+		cu_o = bi::find (G->world, fld::classname, QS ("trigger_changelevel")).ofs ();
 		if (!cu_o)
 		{
-			G->mapname = qstr::start;
+			G->mapname = QS ("start");
 			cu_o = bi::spawn ().ofs ();
 			Ent (cu_o).set (&qfields::map, G->mapname);
 		}
@@ -1084,7 +975,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 	int cu_deathstring2 = I (77377); // (read before written on a path: the VM's slot)
 	float cu_rnum = qbi::random ();
 	int cu_attacker = self->enemy.ofs ();
-	float t1 = QCPP_SNE (G->mapname, qstr::start);
+	float t1 = QCPP_SNE (G->mapname, QS ("start"));
 	if ((G->coop == 1.0f) && t1)
 	{
 		int cu_e = bi::nextent (G->world).ofs ();
@@ -1094,72 +985,73 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 			{
 				if (G->cu_clientsAlive == 1.0f)
 				{
-					bi::cu_centerprint2 (cu_e, self->netname.bits (), qstr::is_down_nl_there_s_no.id ());
+					bi::cu_centerprint2 (cu_e, self->netname.bits (), QS (" is down -\nthere's no one left but you!").id ());
 				}
 				else
 				{
-					bi::cu_centerprint2 (cu_e, self->netname.bits (), qstr::is_down.id ());
+					bi::cu_centerprint2 (cu_e, self->netname.bits (), QS (" is down!").id ());
 				}
 			}
 			cu_e = bi::nextent (Ent (cu_e)).ofs ();
 		}
 	}
-	if (QCPP_SEQ (E (self->dmg_inflictor)->cu_type, qstr::explobox))
+	if (QCPP_SEQ (E (self->dmg_inflictor)->cu_type, QS ("explobox")))
 	{
 		bi::bprint (self->netname);
-		bi::bprint (qstr::space);
+		bi::bprint (QS (" "));
 		bi::bprint (E (self->dmg_inflictor)->deathtype);
-		bi::bprint (qstr::nl);
+		bi::bprint (QS ("\n"));
 		return;
 	}
-	if (QCPP_SNE (E (cu_attacker)->deathtype, G->cu_string_null) && QCPP_SNE (E (cu_attacker)->classname, qstr::player))
+	if (QCPP_SNE (E (cu_attacker)->deathtype, G->cu_string_null) && QCPP_SNE (E (cu_attacker)->classname, QS ("player")))
 	{
 		bi::bprint (self->netname);
-		bi::bprint (qstr::space);
+		bi::bprint (QS (" "));
 		bi::bprint (E (cu_attacker)->deathtype);
-		bi::bprint (qstr::nl);
-		float t0 = (G->deathmatch != 0.0f) && (QCPP_SEQ (E (cu_attacker)->classname, qstr::trigger_void) ||
-		                                       QCPP_SEQ (E (cu_attacker)->classname, qstr::func_void));
+		bi::bprint (QS ("\n"));
+		float t0 = (G->deathmatch != 0.0f) && (QCPP_SEQ (E (cu_attacker)->classname, QS ("trigger_void")) ||
+		                                       QCPP_SEQ (E (cu_attacker)->classname, QS ("func_void")));
 		if (G->deathmatch && t0)
 		{
 			self.set (&qfields::frags, self->frags - 1.0f);
 		}
 		return;
 	}
-	if (QCPP_SEQ (E (cu_attacker)->classname, qstr::teledeath))
+	if (QCPP_SEQ (E (cu_attacker)->classname, QS ("teledeath")))
 	{
 		bi::bprint (self->netname);
-		bi::bprint (qstr::was_telefragged_by);
+		bi::bprint (QS (" was telefragged by "));
 		bi::bprint (E (E (cu_attacker)->owner)->netname);
-		bi::bprint (qstr::nl);
+		bi::bprint (QS ("\n"));
 		if (G->deathmatch != 0.0f)
 		{
 			E (cu_attacker)->owner.set (&qfields::frags, E (E (cu_attacker)->owner)->frags + 1.0f);
 		}
 		return;
 	}
-	if (QCPP_SEQ (E (cu_attacker)->classname, qstr::trigger_void) || QCPP_SEQ (E (cu_attacker)->classname, qstr::func_void))
+	if (QCPP_SEQ (E (cu_attacker)->classname, QS ("trigger_void")) ||
+	    QCPP_SEQ (E (cu_attacker)->classname, QS ("func_void")))
 	{
 		bi::bprint (self->netname);
-		bi::bprint (qstr::was_lost_to_the_void_nl);
+		bi::bprint (QS (" was lost to the void\n"));
 		if (G->deathmatch != 0.0f)
 		{
 			self.set (&qfields::frags, self->frags - 1.0f);
 		}
 		return;
 	}
-	if (QCPP_SEQ (E (cu_attacker)->classname, qstr::teledeath2))
+	if (QCPP_SEQ (E (cu_attacker)->classname, QS ("teledeath2")))
 	{
-		bi::bprint (qstr::satan_s_power_deflects);
+		bi::bprint (QS ("Satan's power deflects "));
 		bi::bprint (self->netname);
-		bi::bprint (qstr::s_telefrag_nl);
+		bi::bprint (QS ("'s telefrag\n"));
 		if (G->deathmatch != 0.0f)
 		{
 			self.set (&qfields::frags, self->frags - 1.0f);
 		}
 		return;
 	}
-	if (QCPP_SEQ (E (cu_attacker)->classname, qstr::player))
+	if (QCPP_SEQ (E (cu_attacker)->classname, QS ("player")))
 	{
 		if (self.ofs () == cu_attacker)
 		{
@@ -1167,51 +1059,51 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 			bi::bprint (self->netname);
 			if ((self->weapon == qk::IT_LIGHTNING) && (self->waterlevel >= qk::cu_WL_WAIST))
 			{
-				bi::bprint (qstr::discharges_into_the_water_nl);
+				bi::bprint (QS (" discharges into the water\n"));
 				return;
 			}
 			if (self->weapon == qk::IT_GRENADE_LAUNCHER)
 			{
-				bi::bprint (qstr::tries_to_put_the_pin_back);
+				bi::bprint (QS (" tries to put the pin back in\n"));
 				return;
 			}
 			if (self->weapon == qk::IT_ROCKET_LAUNCHER)
 			{
 				if (qbi::random () < 0.5f)
 				{
-					bi::bprint (qstr::rocket_jumps_into_the_next_world);
+					bi::bprint (QS (" rocket-jumps into the next world\n"));
 					return;
 				}
-				bi::bprint (qstr::is_no_rocket_surgeon_nl);
+				bi::bprint (QS (" is no rocket surgeon\n"));
 				return;
 			}
 			if (QI (QCPP_SNE (E (self->dmg_inflictor)->deathtype, G->cu_string_null)))
 			{
-				bi::bprint (qstr::space);
+				bi::bprint (QS (" "));
 				bi::bprint (E (self->dmg_inflictor)->deathtype);
-				bi::bprint (qstr::nl);
+				bi::bprint (QS ("\n"));
 				return;
 			}
-			bi::bprint (qstr::becomes_bored_with_life_nl);
+			bi::bprint (QS (" becomes bored with life\n"));
 			return;
 		}
 		if ((G->teamplay == 2.0f) && (self->team > 0.0f) && (self->team == E (cu_attacker)->team))
 		{
 			if (cu_rnum < 0.25f)
 			{
-				cu_deathstring = qstr::mows_down_a_teammate_nl.id ();
+				cu_deathstring = QS (" mows down a teammate\n").id ();
 			}
 			else if (cu_rnum < 0.5f)
 			{
-				cu_deathstring = qstr::checks_their_glasses_nl.id ();
+				cu_deathstring = QS (" checks their glasses\n").id ();
 			}
 			else if (cu_rnum < 0.75f)
 			{
-				cu_deathstring = qstr::gets_a_frag_for_the_other.id ();
+				cu_deathstring = QS (" gets a frag for the other team\n").id ();
 			}
 			else
 			{
-				cu_deathstring = qstr::loses_another_friend_nl.id ();
+				cu_deathstring = QS (" loses another friend\n").id ();
 			}
 			bi::bprint (E (cu_attacker)->netname);
 			bi::bprint (Str (cu_deathstring));
@@ -1230,64 +1122,64 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 		{
 			if (qbi::random () < 0.5f)
 			{
-				cu_deathstring = qstr::was_axe_murdered_by.id ();
+				cu_deathstring = QS (" was axe-murdered by ").id ();
 			}
 			else
 			{
-				cu_deathstring = qstr::got_the_chop_from.id ();
+				cu_deathstring = QS (" got the chop from ").id ();
 			}
-			cu_deathstring2 = qstr::nl.id ();
+			cu_deathstring2 = QS ("\n").id ();
 		}
 		if (cu_rnum == qk::IT_SHOTGUN)
 		{
-			cu_deathstring = qstr::chewed_on.id ();
-			cu_deathstring2 = qstr::s_boomstick_nl.id ();
+			cu_deathstring = QS (" chewed on ").id ();
+			cu_deathstring2 = QS ("'s boomstick\n").id ();
 		}
 		if (cu_rnum == qk::IT_SUPER_SHOTGUN)
 		{
-			cu_deathstring = qstr::ate_2_loads_of.id ();
-			cu_deathstring2 = qstr::s_buckshot_nl.id ();
+			cu_deathstring = QS (" ate 2 loads of ").id ();
+			cu_deathstring2 = QS ("'s buckshot\n").id ();
 		}
 		if (cu_rnum == qk::IT_NAILGUN)
 		{
-			cu_deathstring = qstr::was_nailed_by.id ();
-			cu_deathstring2 = qstr::nl.id ();
+			cu_deathstring = QS (" was nailed by ").id ();
+			cu_deathstring2 = QS ("\n").id ();
 		}
 		if (cu_rnum == qk::IT_SUPER_NAILGUN)
 		{
-			cu_deathstring = qstr::was_punctured_by.id ();
-			cu_deathstring2 = qstr::nl.id ();
+			cu_deathstring = QS (" was punctured by ").id ();
+			cu_deathstring2 = QS ("\n").id ();
 		}
 		if (cu_rnum == qk::IT_GRENADE_LAUNCHER)
 		{
-			cu_deathstring = qstr::eats.id ();
-			cu_deathstring2 = qstr::s_pineapple_nl.id ();
+			cu_deathstring = QS (" eats ").id ();
+			cu_deathstring2 = QS ("'s pineapple\n").id ();
 			if (self->health < -40.0f)
 			{
-				cu_deathstring = qstr::was_gibbed_by.id ();
-				cu_deathstring2 = qstr::s_grenade_nl.id ();
+				cu_deathstring = QS (" was gibbed by ").id ();
+				cu_deathstring2 = QS ("'s grenade\n").id ();
 			}
 		}
 		if (cu_rnum == qk::IT_ROCKET_LAUNCHER)
 		{
-			cu_deathstring = qstr::rides.id ();
-			cu_deathstring2 = qstr::s_rocket_nl.id ();
+			cu_deathstring = QS (" rides ").id ();
+			cu_deathstring2 = QS ("'s rocket\n").id ();
 			if (self->health < -40.0f)
 			{
-				cu_deathstring = qstr::was_gibbed_by.id ();
-				cu_deathstring2 = qstr::s_rocket_nl.id ();
+				cu_deathstring = QS (" was gibbed by ").id ();
+				cu_deathstring2 = QS ("'s rocket\n").id ();
 			}
 		}
 		if (cu_rnum == qk::IT_LIGHTNING)
 		{
-			cu_deathstring = qstr::accepts.id ();
+			cu_deathstring = QS (" accepts ").id ();
 			if (E (cu_attacker)->waterlevel >= qk::cu_WL_WAIST)
 			{
-				cu_deathstring2 = qstr::s_discharge_nl.id ();
+				cu_deathstring2 = QS ("'s discharge\n").id ();
 			}
 			else
 			{
-				cu_deathstring2 = qstr::s_shaft_nl.id ();
+				cu_deathstring2 = QS ("'s shaft\n").id ();
 			}
 		}
 		bi::bprint (self->netname);
@@ -1299,82 +1191,82 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 	bi::bprint (self->netname);
 	if ((float)((int)E (cu_attacker)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
-		bi::bprint (qstr::was_uninsured_nl);
+		bi::bprint (QS (" was uninsured\n"));
 		return;
 	}
-	if (QCPP_SEQ (E (cu_attacker)->classname, qstr::explo_box))
+	if (QCPP_SEQ (E (cu_attacker)->classname, QS ("explo_box")))
 	{
-		bi::bprint (qstr::blew_up_nl);
+		bi::bprint (QS (" blew up\n"));
 		return;
 	}
 	if (((E (cu_attacker)->solid == qk::SOLID_BSP) && (cu_attacker != G->world.ofs ())) ||
 	    ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_CRUSH)))
 	{
-		bi::bprint (qstr::was_squished_nl);
+		bi::bprint (QS (" was squished\n"));
 		return;
 	}
-	if (QCPP_SEQ (E (cu_attacker)->classname, qstr::trap_shooter) ||
-	    QCPP_SEQ (E (cu_attacker)->classname, qstr::trap_spikeshooter))
+	if (QCPP_SEQ (E (cu_attacker)->classname, QS ("trap_shooter")) ||
+	    QCPP_SEQ (E (cu_attacker)->classname, QS ("trap_spikeshooter")))
 	{
-		bi::bprint (qstr::was_spiked_nl);
+		bi::bprint (QS (" was spiked\n"));
 		return;
 	}
-	if (QCPP_SEQ (E (cu_attacker)->classname, qstr::fireball))
+	if (QCPP_SEQ (E (cu_attacker)->classname, QS ("fireball")))
 	{
-		bi::bprint (qstr::ate_a_lavaball_nl);
+		bi::bprint (QS (" ate a lavaball\n"));
 		return;
 	}
-	if (QCPP_SEQ (E (cu_attacker)->classname, qstr::trigger_changelevel))
+	if (QCPP_SEQ (E (cu_attacker)->classname, QS ("trigger_changelevel")))
 	{
-		bi::bprint (qstr::tried_to_leave_nl);
+		bi::bprint (QS (" tried to leave\n"));
 		return;
 	}
 	if ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_DROWNING) != 0.0f)
 	{
 		if (qbi::random () < 0.5f)
 		{
-			bi::bprint (qstr::sleeps_with_the_fishes_nl);
+			bi::bprint (QS (" sleeps with the fishes\n"));
 			return;
 		}
-		bi::bprint (qstr::sucks_it_down_nl);
+		bi::bprint (QS (" sucks it down\n"));
 		return;
 	}
 	if ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_SLIME) != 0.0f)
 	{
 		if (qbi::random () < 0.5f)
 		{
-			bi::bprint (qstr::gulped_a_load_of_slime_nl);
+			bi::bprint (QS (" gulped a load of slime\n"));
 			return;
 		}
-		bi::bprint (qstr::can_t_exist_on_slime_alone);
+		bi::bprint (QS (" can't exist on slime alone\n"));
 		return;
 	}
 	if ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_LAVA) != 0.0f)
 	{
 		if (self->waterlevel < qk::cu_WL_EYES)
 		{
-			bi::bprint (qstr::burst_into_flames_nl);
+			bi::bprint (QS (" burst into flames\n"));
 			return;
 		}
 		if (qbi::random () < 0.5f)
 		{
-			bi::bprint (qstr::turned_into_hot_slag_nl);
+			bi::bprint (QS (" turned into hot slag\n"));
 			return;
 		}
-		bi::bprint (qstr::visits_the_volcano_god_nl);
+		bi::bprint (QS (" visits the Volcano God\n"));
 		return;
 	}
 	if ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_FALLING) != 0.0f)
 	{
 		if (qbi::random () < 0.5f)
 		{
-			bi::bprint (qstr::cratered_nl);
+			bi::bprint (QS (" cratered\n"));
 			return;
 		}
-		bi::bprint (qstr::fell_to_their_death_nl);
+		bi::bprint (QS (" fell to their death\n"));
 		return;
 	}
-	bi::bprint (qstr::died_nl);
+	bi::bprint (QS (" died\n"));
 }
 
 /*cu:QUAKED info_player_start (1 0 0) (-16 -16 -24) (16 16 24) 
@@ -1469,17 +1361,17 @@ void cu_coop_lock (Ent self, float cu_unlock)
 	QCPP_FN (cu_coop_lock);
 	if (cu_unlock != 0.0f)
 	{
-		self.set (&qfields::classname, qstr::info_player_coop);
+		self.set (&qfields::classname, QS ("info_player_coop"));
 		return;
 	}
-	self.set (&qfields::classname, qstr::info_player_coop_notyet);
+	self.set (&qfields::classname, QS ("info_player_coop_notyet"));
 }
 
 // copper/cu_client.qc:1948
 void cu_coop_enable (Ent self)
 {
 	QCPP_FN (cu_coop_enable);
-	self.set (&qfields::classname, qstr::info_player_coop);
+	self.set (&qfields::classname, QS ("info_player_coop"));
 	self.set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
 }
 
@@ -1498,7 +1390,7 @@ void cu_info_player_coop (Ent self)
 	self.set (&qfields::mangle, self->angles);
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
-		self.set (&qfields::classname, qstr::info_player_coop_notyet);
+		self.set (&qfields::classname, QS ("info_player_coop_notyet"));
 		self.set (&qfields::use, game::Fn (fnum::cu_coop_enable));
 	}
 	self.set (&qfields::cu_lock, game::Fn (fnum::cu_coop_lock));

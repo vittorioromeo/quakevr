@@ -104,20 +104,6 @@ constexpr int Demon_JumpTouch = 5015;
 constexpr int SUB_Null = 879;
 constexpr int demon1_start = 8384;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm demon_ddeath_wav {55572}; // "demon/ddeath.wav"
-constexpr game::StrImm demon_dhit2_wav {55573}; // "demon/dhit2.wav"
-constexpr game::StrImm demon_djump_wav {55574}; // "demon/djump.wav"
-constexpr game::StrImm demon_dpain1_wav {55575}; // "demon/dpain1.wav"
-constexpr game::StrImm demon_idle1_wav {55576}; // "demon/idle1.wav"
-constexpr game::StrImm demon_sight2_wav {53632}; // "demon/sight2.wav"
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -132,7 +118,7 @@ static void demon1_walk1_act (Ent)
 	// void()    demon1_walk1    =[    $walk1,        demon1_walk2    ] {
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::demon_idle1_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("demon/idle1.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::ai_walk (8.0f);
 }
@@ -144,7 +130,7 @@ static void demon1_run1_act (Ent)
 	// void()    demon1_run1    =[    $run1,        demon1_run2    ] {
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::demon_idle1_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("demon/idle1.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::ai_run (20.0f);
 }
@@ -178,7 +164,7 @@ void demon1_pain (Ent self, Ent, float damage)
 		return;
 	}
 	self.set (&qfields::pain_finished, G->time + 1.0f);
-	qc::sound (self, qk::CHAN_VOICE, qstr::demon_dpain1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("demon/dpain1.wav"), 1.0f, qk::ATTN_NORM);
 	if ((qbi::random () * 200.0f) > damage)
 	{
 		// didn't flinch
@@ -193,11 +179,11 @@ void demon_die (Ent self)
 	QCPP_FN (demon_die);
 	if (self->health < -80.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		qc::ThrowHead (self, qstr::progs_h_demon_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
+		qc::sound (self, qk::CHAN_VOICE, QS ("player/udeath.wav"), 1.0f, qk::ATTN_NORM);
+		qc::ThrowHead (self, QS ("progs/h_demon.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib1.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib1.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib1.mdl"), self->health);
 		return;
 	}
 	game::playFrame (game::Fn (fnum::demon1_die1), self);
@@ -229,14 +215,14 @@ void monster_demon1 (Ent self)
 	{
 		return;
 	}
-	bi::precache_model (qstr::progs_demon_mdl);
-	bi::precache_model (qstr::progs_h_demon_mdl);
-	bi::precache_sound (qstr::demon_ddeath_wav);
-	bi::precache_sound (qstr::demon_dhit2_wav);
-	bi::precache_sound (qstr::demon_djump_wav);
-	bi::precache_sound (qstr::demon_dpain1_wav);
-	bi::precache_sound (qstr::demon_idle1_wav);
-	bi::precache_sound (qstr::demon_sight2_wav);
+	bi::precache_model (QS ("progs/demon.mdl"));
+	bi::precache_model (QS ("progs/h_demon.mdl"));
+	bi::precache_sound (QS ("demon/ddeath.wav"));
+	bi::precache_sound (QS ("demon/dhit2.wav"));
+	bi::precache_sound (QS ("demon/djump.wav"));
+	bi::precache_sound (QS ("demon/dpain1.wav"));
+	bi::precache_sound (QS ("demon/idle1.wav"));
+	bi::precache_sound (QS ("demon/sight2.wav"));
 	if ((!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self->cnt)
 	{
 		self.set (&qfields::cnt, -1.0f);
@@ -259,7 +245,7 @@ void monster_demon1 (Ent self)
 	}
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (self, qstr::progs_demon_mdl);
+	bi::setmodel (self, QS ("progs/demon.mdl"));
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 24.0f));
 	qc::walkmonster_start (self);
 }
@@ -320,7 +306,7 @@ float DemonCheckAttack (Ent self)
 	if (qc::CheckDemonJump (self) != 0.0f)
 	{
 		self.set (&qfields::attack_state, qk::AS_MISSILE);
-		qc::sound (self, qk::CHAN_VOICE, qstr::demon_djump_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("demon/djump.wav"), 1.0f, qk::ATTN_NORM);
 		return 1.0f;
 	}
 	return 0.0f;
@@ -341,7 +327,7 @@ void Demon_Melee (float side)
 		// QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("demon/dhit2.wav"), 1.0f, qk::ATTN_NORM);
 	float ldmg = 10.0f + (5.0f * qbi::random ());
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	bi::makevectors (E (G->self)->angles);
@@ -463,7 +449,7 @@ static constexpr game::Frame frames_orig_mon_demon[] = {
 	{fnum::demon1_pain6, 44, fnum::demon1_run1}, // $pain6
 
 	// orig_mon_demon.qc:139
-	{fnum::demon1_die1, 45, fnum::demon1_die2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::demon_ddeath_wav, 1.0f, qk::ATTN_NORM); }}, // $death1
+	{fnum::demon1_die1, 45, fnum::demon1_die2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, QS ("demon/ddeath.wav"), 1.0f, qk::ATTN_NORM); }}, // $death1
 	{fnum::demon1_die2, 46, fnum::demon1_die3}, // $death2
 	{fnum::demon1_die3, 47, fnum::demon1_die4}, // $death3
 	{fnum::demon1_die4, 48, fnum::demon1_die5}, // $death4

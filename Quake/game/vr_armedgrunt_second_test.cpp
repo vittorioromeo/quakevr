@@ -22,31 +22,6 @@ constexpr int VR_AGSN_Dist = 21182;
 constexpr int VR_AGSN_Combat = 21183;
 constexpr int VR_AGSN_Frame = 21184;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cleared {58773}; // "cleared"
-constexpr game::StrImm empty {57035}; // "empty"
-constexpr game::StrImm full {57036}; // "full"
-constexpr game::StrImm idle {56055}; // "idle"
-constexpr game::StrImm idle_far {73696}; // "idle, far"
-constexpr game::StrImm in_a_fight {73699}; // "in a fight"
-constexpr game::StrImm in_a_fight_past_the_combat {73697}; // "in a fight, past the combat range"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm no {58129}; // "no"
-constexpr game::StrImm second_4_never_set_out {73694}; // "second 4: never set out"
-constexpr game::StrImm second_4_weapon_taken_away_on {73701}; // "second 4: weapon taken away on the way: gave up (pickups ..."
-constexpr game::StrImm second_g_0f_away_not_taken {73700}; // "second %g: %.0f away: not taken in time"
-constexpr game::StrImm second_g_s_0f_away_took {73698}; // "second %g: %s, %.0f away: took it up, the trip (downtime,..."
-constexpr game::StrImm second_g_s_weapon_0f_away {73695}; // "second %g: %s weapon %.0f away left: set out %s, pickups ..."
-constexpr game::StrImm still_set {73702}; // "still set"
-constexpr game::StrImm taken {57365}; // "taken"
-constexpr game::StrImm test_211_over {73693}; // "test 211 over:"
-constexpr game::StrImm vr_agrunt_dual_pickup {51271}; // "vr_agrunt_dual_pickup"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm yes {58128}; // "yes"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -117,18 +92,18 @@ void VR_AGSN_Frame ()
 	{
 		if (c >= 5.0f)
 		{
-			bi::cvar_set (qstr::vr_agrunt_dual_pickup, Str (QI (bi::ftos (G->vr_agsn_keep_pickup).bits ())));
+			bi::cvar_set (QS ("vr_agrunt_dual_pickup"), Str (QI (bi::ftos (G->vr_agsn_keep_pickup).bits ())));
 			// p.flags = p.flags - (p.flags & (FL_GODMODE | FL_NOTARGET));
 			Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)192.0f));
-			qc::VR_Test_VerdictPart (qstr::test_211_over);
+			qc::VR_Test_VerdictPart (QS ("test 211 over:"));
 			G->vr_agsn_case = 0.0f;
-			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 			return;
 		}
 		if (c == 0.0f)
 		{
 			G->vr_agsn_keep_pickup = qbi::cvar_hget (G->cvarh_vr_agrunt_dual_pickup);
-			bi::cvar_set (qstr::vr_agrunt_dual_pickup, qstr::n1);
+			bi::cvar_set (QS ("vr_agrunt_dual_pickup"), QS ("1"));
 		}
 		qc::VR_AGT_ClearWeapons ();
 		if (qc::VR_AGSN_Combat (c) != 0.0f)
@@ -177,7 +152,7 @@ void VR_AGSN_Frame ()
 				G->vr_agsn_gave = 1.0f;
 				G->vr_agsn_w.set (&qfields::weaponinst, G->world);
 				// (a freed entity keeps its classname: what a pick-up by another does)
-				G->vr_agsn_w.set (&qfields::classname, qstr::taken);
+				G->vr_agsn_w.set (&qfields::classname, QS ("taken"));
 				// (taken away by someone else)
 				bi::remove (G->vr_agsn_w);
 			}
@@ -193,7 +168,7 @@ void VR_AGSN_Frame ()
 			}
 			if (G->time >= G->vr_agt_until)
 			{
-				qc::VR_AGT_Check (qstr::second_4_never_set_out, 0.0f);
+				qc::VR_AGT_Check (QS ("second 4: never set out"), 0.0f);
 				G->vr_agsn_case = c + 1.0f;
 				G->vr_agt_step = 0.0f;
 			}
@@ -211,15 +186,15 @@ void VR_AGSN_Frame ()
 			// (5 s: ten looks of its 0.5 s)
 			if (G->time >= (G->vr_agt_until - 3.0f))
 			{
-				int ternary = c == 1.0f ? qstr::idle_far.id () : qstr::in_a_fight_past_the_combat.id ();
+				int ternary = c == 1.0f ? QS ("idle, far").id () : QS ("in a fight, past the combat range").id ();
 				F (OFS_RETURN) = qc::VR_AGSN_Dist (c);
-				bi::sprintf (qstr::second_g_s_weapon_0f_away,
+				bi::sprintf (QS ("second %g: %s weapon %.0f away left: set out %s, pickups %g, left hand %s"),
 				             c,
 				             ternary,
 				             QI (F (OFS_RETURN)),
-				             G->vr_agsn_t0 != 0.0f ? qstr::yes.id () : qstr::no.id (),
+				             G->vr_agsn_t0 != 0.0f ? QS ("yes").id () : QS ("no").id (),
 				             E (g_)->vr_ag_pickups,
-				             E (g_)->vr_ag_prop2 ? qstr::full.id () : qstr::empty.id ());
+				             E (g_)->vr_ag_prop2 ? QS ("full").id () : QS ("empty").id ());
 				t0 = !G->vr_agsn_t0;
 				t1 = QI (F (OFS_RETURN));
 				if (QI (t0))
@@ -247,9 +222,9 @@ void VR_AGSN_Frame ()
 		{
 			G->vr_agsn_t1 = G->time;
 			float trip = G->vr_agsn_t1 - G->vr_agsn_t0;
-			int ternary_77513 = c == 0.0f ? qstr::idle.id () : qstr::in_a_fight.id ();
+			int ternary_77513 = c == 0.0f ? QS ("idle").id () : QS ("in a fight").id ();
 			F (OFS_RETURN) = qc::VR_AGSN_Dist (c);
-			bi::sprintf (qstr::second_g_s_0f_away_took,
+			bi::sprintf (QS ("second %g: %s, %.0f away: took it up, the trip (downtime, not firing) %.2f s, left hand %s"),
 			             c,
 			             ternary_77513,
 			             F (OFS_RETURN),
@@ -271,7 +246,7 @@ void VR_AGSN_Frame ()
 		if (G->time >= G->vr_agt_until)
 		{
 			float t91 = qc::VR_AGSN_Dist (c);
-			F (OFS_PARM0) = bi::sprintf (qstr::second_g_0f_away_not_taken, c, t91).bits ();
+			F (OFS_PARM0) = bi::sprintf (QS ("second %g: %.0f away: not taken in time"), c, t91).bits ();
 			F (OFS_PARM1) = 0.0f;
 			QCPP_CALL (737178, 2, game::entry<qc::VR_AGT_Check>);
 			qc::VR_AGT_Remove (Ent (g_));
@@ -286,10 +261,10 @@ void VR_AGSN_Frame ()
 		{
 			return;
 		}
-		bi::sprintf (qstr::second_4_weapon_taken_away_on,
+		bi::sprintf (QS ("second 4: weapon taken away on the way: gave up (pickups %g, left hand %s, seek %s)"),
 		             E (g_)->vr_ag_pickups,
-		             E (g_)->vr_ag_prop2 ? qstr::full.id () : qstr::empty.id (),
-		             E (g_)->vr_ag_seek ? qstr::still_set.id () : qstr::cleared.id ());
+		             E (g_)->vr_ag_prop2 ? QS ("full").id () : QS ("empty").id (),
+		             E (g_)->vr_ag_seek ? QS ("still set").id () : QS ("cleared").id ());
 		t0 = E (g_)->vr_ag_pickups == 0.0f;
 		t1 = QI (F (OFS_RETURN));
 		if (QI (t0))

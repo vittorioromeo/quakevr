@@ -40,7 +40,7 @@ USES = [re.compile(r"\bG->([A-Za-z_]\w*)"), re.compile(r"\bQG_VIEW::([A-Za-z_]\w
         re.compile(r"\(\s*QG_VIEW\s*\*\s*\)\s*[\w>-]*\s*\)\s*->\s*([A-Za-z_]\w*)")]
 UNUSED = "// (no longer a view: game_gview.py)\n"
 GLOB_LOCAL = re.compile(r"\bg\.([A-Za-z_]\w*)")  # `QG_VIEW &g = game::glob<QG_VIEW> ();` (only where glob is called)
-COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+COMMENT = re.compile(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/', re.S)  # (a text goes too: one can hold "//")
 NAMES_GLOBALS = re.compile(r"\bG->|\bQG_VIEW\b")
 GAME_INC = re.compile(r'^([ \t]*#[ \t]*)include[ \t]*"(?:game_[a-z]+\.h|decls/[A-Za-z0-9_]+\.h)"[^\n]*$', re.M)
 GLOB_CALL = r"\bgame::glob\s*\(\s*\)"

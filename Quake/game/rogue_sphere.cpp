@@ -30,22 +30,6 @@ constexpr int sphere_spawn = 8146;
 constexpr int item_sphere = 8147;
 constexpr int newitems_touch = 7929;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm is_denied_vengeance_nl {62670}; // " is denied Vengeance.\n"
-constexpr game::StrImm item_sphere {62437}; // "item_sphere"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_sphere_mdl {53448}; // "progs/sphere.mdl"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm sound_sphere_sphere_wav {53449}; // "sound/sphere/sphere.wav"
-constexpr game::StrImm sphere_sphere_wav {62672}; // "sphere/sphere.wav"
-constexpr game::StrImm vengeance {53700}; // "Vengeance"
-constexpr game::StrImm vengeance_sphere {62674}; // "Vengeance Sphere"
-constexpr game::StrImm vengeance_sphere_lost_nl {62673}; // "Vengeance Sphere Lost\n"
-constexpr game::StrImm you_are_denied_vengeance {62671}; // "You are denied Vengeance"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -77,17 +61,17 @@ void sphere_impact ()
 void sphere_remove (Ent self, Ent)
 {
 	QCPP_FN (sphere_remove);
-	int theSphere = bi::find (G->world, fld::classname, qstr::vengeance).ofs ();
+	int theSphere = bi::find (G->world, fld::classname, QS ("Vengeance")).ofs ();
 	while (frame.turn () && (theSphere != G->world.ofs ()))
 	{
 		if (E (theSphere)->owner == self)
 		{
-			game::bprint (E (E (theSphere)->owner)->netname, qstr::is_denied_vengeance_nl);
+			game::bprint (E (E (theSphere)->owner)->netname, QS (" is denied Vengeance.\n"));
 			bi::remove (Ent (theSphere));
-			theSphere = bi::find (G->world, fld::classname, qstr::vengeance).ofs ();
+			theSphere = bi::find (G->world, fld::classname, QS ("Vengeance")).ofs ();
 			continue;
 		}
-		theSphere = bi::find (Ent (theSphere), fld::classname, qstr::vengeance).ofs ();
+		theSphere = bi::find (Ent (theSphere), fld::classname, QS ("Vengeance")).ofs ();
 	}
 }
 
@@ -99,7 +83,7 @@ void sphere_attack (Ent self)
 	self.set (&qfields::touch, game::Fn (fnum::sphere_impact));
 	if (E (self->enemy)->health < 1.0f)
 	{
-		qc::sprint (self->owner, qstr::you_are_denied_vengeance);
+		qc::sprint (self->owner, QS ("You are denied Vengeance"));
 		bi::remove (self);
 		return;
 	}
@@ -114,26 +98,26 @@ void sphere_think (Ent self)
 	QCPP_FN (sphere_think);
 	if (self->shieldSoundTime < G->time)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::sphere_sphere_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("sphere/sphere.wav"), 1.0f, qk::ATTN_NORM);
 		self.set (&qfields::shieldSoundTime, G->time + 4.0f);
 	}
 	if (G->time > self->delay)
 	{
 		qc::VR_ItemUtil_EntDelItem (self->owner, qk::IID_V_SPHERE);
-		qc::sprint (self->owner, qstr::vengeance_sphere_lost_nl);
+		qc::sprint (self->owner, QS ("Vengeance Sphere Lost\n"));
 		bi::remove (self);
 		return;
 	}
 	if (E (self->owner)->health < 1.0f)
 	{
 		qc::VR_ItemUtil_EntDelItem (self->owner, qk::IID_V_SPHERE);
-		if (QCPP_SEQ (E (E (self->owner)->enemy)->classname, qstr::player))
+		if (QCPP_SEQ (E (E (self->owner)->enemy)->classname, QS ("player")))
 		{
 			self.set (&qfields::enemy, E (self->owner)->enemy);
 			qc::sphere_attack (self);
 			return;
 		}
-		if (QCPP_SEQ (E (E (E (self->owner)->enemy)->owner)->classname, qstr::player))
+		if (QCPP_SEQ (E (E (E (self->owner)->enemy)->owner)->classname, QS ("player")))
 		{
 			self.set (&qfields::enemy, E (E (self->owner)->enemy)->owner);
 			qc::sphere_attack (self);
@@ -154,11 +138,11 @@ void sphere_spawn (Ent self)
 	int missile = bi::spawn ().ofs ();
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	Ent (missile).set (&qfields::solid, qk::SOLID_NOT);
-	Ent (missile).set (&qfields::classname, qstr::vengeance);
+	Ent (missile).set (&qfields::classname, QS ("Vengeance"));
 	Ent (missile).set (&qfields::owner, G->other);
 	Ent (missile).set (&qfields::weapon, 0.0f);
 	Ent (missile).set (&qfields::delay, G->time + 30.0f);
-	bi::setmodel (Ent (missile), qstr::progs_sphere_mdl);
+	bi::setmodel (Ent (missile), QS ("progs/sphere.mdl"));
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (missile), self->origin);
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (40.0f, 40.0f, 40.0f));
@@ -174,8 +158,8 @@ void item_sphere (Ent self)
 {
 	QCPP_FN (item_sphere);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_sphere_mdl, qstr::sound_sphere_sphere_wav, qstr::empty, qstr::empty),
-	                                   qstr::rogue)))
+	                                   qc::VR_Has4 (QS ("progs/sphere.mdl"), QS ("sound/sphere/sphere.wav"), QS (""), QS ("")),
+	                                   QS ("Rogue"))))
 	{
 		return;
 	}
@@ -185,13 +169,13 @@ void item_sphere (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_sphere_mdl);
-	bi::precache_sound (qstr::sphere_sphere_wav);
-	self.set (&qfields::noise, qstr::sphere_sphere_wav);
-	self.set (&qfields::netname, qstr::vengeance_sphere);
-	self.set (&qfields::classname, qstr::item_sphere);
+	bi::precache_model (QS ("progs/sphere.mdl"));
+	bi::precache_sound (QS ("sphere/sphere.wav"));
+	self.set (&qfields::noise, QS ("sphere/sphere.wav"));
+	self.set (&qfields::netname, QS ("Vengeance Sphere"));
+	self.set (&qfields::classname, QS ("item_sphere"));
 	self.set (&qfields::handtouch, game::Fn (fnum::newitems_touch));
-	bi::setmodel (self, qstr::progs_sphere_mdl);
+	bi::setmodel (self, QS ("progs/sphere.mdl"));
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
 	self.set (&qfields::avelocity, glm::vec3 (40.0f, 40.0f, 40.0f));
 	qc::StartItem (self);

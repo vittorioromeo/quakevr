@@ -28,18 +28,6 @@ constexpr int VR_MonstersTest_Run = 4787;
 constexpr int VR_MonstersTest_HitProbe = 4788;
 constexpr int VR_MonstersTest_Frame = 4789;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm hitprobe_hit_from_g_to_g {61825}; // "hitprobe:   hit from %g to %g\n"
-constexpr game::StrImm hitprobe_no_monster_near_nl {61824}; // "hitprobe: no monster near\n"
-constexpr game::StrImm hitprobe_s_at_v_solid_g {61826}; // "hitprobe: %s at %v (solid %g, %.0f away) box z %g..%g: %g..."
-constexpr game::StrImm monsterstest_request_g_map_s_live {61823}; // "monsterstest: request %g map %s live %g awake %g dead %g ..."
-constexpr game::StrImm monsterstest_s_at_v_enemy_s {61822}; // "monsterstest: %s at %v enemy %s sees the player %g\n"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm vr_test_monsters {53324}; // "vr_test_monsters"
-} // namespace qstr
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -51,7 +39,7 @@ namespace qc
 void VR_MonstersTest_Run (float xRequest)
 {
 	QCPP_FN (VR_MonstersTest_Run);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	float live = 0.0f;
 	float dead = 0.0f;
 	float awake = 0.0f;
@@ -134,7 +122,7 @@ void VR_MonstersTest_Run (float xRequest)
 						bi::traceline (E (e)->origin + E (e)->view_ofs, E (p)->origin + E (p)->view_ofs, 1.0f, Ent (e));
 						sees = G->trace_fraction == 1.0f;
 					}
-					bi::dprint (bi::sprintf (qstr::monsterstest_s_at_v_enemy_s,
+					bi::dprint (bi::sprintf (QS ("monsterstest: %s at %v enemy %s sees the player %g\n"),
 					                         E (e)->classname.bits (),
 					                         E (e)->origin,
 					                         E (E (e)->enemy)->classname.bits (),
@@ -151,8 +139,14 @@ void VR_MonstersTest_Run (float xRequest)
 	G->self = game::Ent (oself);
 	G->other = game::Ent (oother);
 	G->activator = game::Ent (oact);
-	bi::bprint (
-	    bi::sprintf (qstr::monsterstest_request_g_map_s_live, xRequest, G->mapname, live, awake, dead, waiting, acted));
+	bi::bprint (bi::sprintf (QS ("monsterstest: request %g map %s live %g awake %g dead %g waiting %g acted %g\n"),
+	                         xRequest,
+	                         G->mapname,
+	                         live,
+	                         awake,
+	                         dead,
+	                         waiting,
+	                         acted));
 }
 
 // vr_monsters_test.qc:87
@@ -161,7 +155,7 @@ void VR_MonstersTest_HitProbe ()
 	QCPP_FN (VR_MonstersTest_HitProbe);
 	float t2 = F (86274); // (read before written on a path: the VM's slot)
 	float t0;
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	int m = G->world.ofs ();
 	float best = 3000.0f;
 	int e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
@@ -181,7 +175,7 @@ void VR_MonstersTest_HitProbe ()
 	}
 	if (m == G->world.ofs ())
 	{
-		bi::bprint (qstr::hitprobe_no_monster_near_nl);
+		bi::bprint (QS ("hitprobe: no monster near\n"));
 		return;
 	}
 	glm::vec3 dir = E (m)->origin - E (p)->origin;
@@ -218,16 +212,16 @@ void VR_MonstersTest_HitProbe ()
 		}
 		else if (open != 0.0f)
 		{
-			bi::bprint (bi::sprintf (qstr::hitprobe_hit_from_g_to_g, from, last));
+			bi::bprint (bi::sprintf (QS ("hitprobe:   hit from %g to %g\n"), from, last));
 			open = 0.0f;
 		}
 		z = z + 8.0f;
 	}
 	if (open != 0.0f)
 	{
-		bi::bprint (bi::sprintf (qstr::hitprobe_hit_from_g_to_g, from, last));
+		bi::bprint (bi::sprintf (QS ("hitprobe:   hit from %g to %g\n"), from, last));
 	}
-	bi::bprint (bi::sprintf (qstr::hitprobe_s_at_v_solid_g,
+	bi::bprint (bi::sprintf (QS ("hitprobe: %s at %v (solid %g, %.0f away) box z %g..%g: %g hits (the heights above)\n"),
 	                         E (m)->classname.bits (),
 	                         E (m)->origin,
 	                         E (m)->solid,
@@ -246,7 +240,7 @@ void VR_MonstersTest_Frame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_test_monsters, qstr::n0);
+	bi::cvar_set (QS ("vr_test_monsters"), QS ("0"));
 	if (request == 5.0f)
 	{
 		qc::VR_MonstersTest_HitProbe ();

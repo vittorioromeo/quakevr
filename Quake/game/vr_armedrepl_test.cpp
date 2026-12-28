@@ -51,93 +51,6 @@ constexpr int VR_AGRT_Frame = 21336;
 constexpr int VR_AGRT_Begin = 21337;
 constexpr int vr_ag_takestep = 20029;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm balance_s_damage_a_second_within {74117}; // "balance %s: damage a second within 25%%"
-constexpr game::StrImm balance_s_damage_a_shot_accuracy {74119}; // "balance %s: damage a shot (accuracy) within 20%%"
-constexpr game::StrImm balance_s_replaced_g_shots_2f {74114}; // "balance %s replaced: %g shots (%.2f/s), %g damage events,..."
-constexpr game::StrImm balance_s_shots_a_second_within {74118}; // "balance %s: shots a second within 25%%"
-constexpr game::StrImm balance_s_vanilla_g_shots_2f {74113}; // "balance %s vanilla: %g shots (%.2f/s), %g damage events, ..."
-constexpr game::StrImm carried {74126}; // "carried"
-constexpr game::StrImm common_0_3_easy_x0_5 {74081}; // "common 0.3, easy (x0.5)"
-constexpr game::StrImm common_0_3_hard_x1_5 {74082}; // "common 0.3, hard (x1.5), enforcer"
-constexpr game::StrImm common_0_3_nightmare_x2 {74085}; // "common 0.3, nightmare (x2)"
-constexpr game::StrImm common_0_3_normal {74080}; // "common 0.3, normal"
-constexpr game::StrImm common_1_uncommon_1_capped_common {74094}; // "common 1 + uncommon 1 (capped): common"
-constexpr game::StrImm common_1_uncommon_1_capped_its {74093}; // "common 1 + uncommon 1 (capped): its own gun"
-constexpr game::StrImm determinism_the_same_seeds_twice_g {74105}; // "determinism: the same seeds twice: %g, %g"
-constexpr game::StrImm drops_s_a_gun_from_each {74120}; // "drops %s: a gun from each, the same backpacks"
-constexpr game::StrImm drops_s_no_extra_weapon_from {74121}; // "drops %s: no extra weapon from a replaced one, the vanill..."
-constexpr game::StrImm drops_s_replaced_g_kills_guns {74116}; // "drops %s replaced (%g kills): guns %g, backpacks %g (ammo..."
-constexpr game::StrImm drops_s_vanilla_g_kills_guns {74115}; // "drops %s vanilla (%g kills): guns %g, backpacks %g (ammo ..."
-constexpr game::StrImm dual_0_5_common_guns {74095}; // "dual 0.5 (common guns)"
-constexpr game::StrImm elsewhere {60456}; // "elsewhere"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm enforcer {55673}; // "enforcer"
-constexpr game::StrImm grunt {55662}; // "grunt"
-constexpr game::StrImm gun_and_a_melee_weapon_1 {74098}; // "gun and a melee weapon 1, grunt"
-constexpr game::StrImm gun_and_a_melee_weapon_axe {74099}; // "gun and a melee weapon, axe 1 dagger 1: daggers"
-constexpr game::StrImm gun_and_a_melee_weapon_axe_2 {74100}; // "gun and a melee weapon, axe 3 dagger 1, enforcer: daggers"
-constexpr game::StrImm gun_and_a_melee_weapon_axe_3 {74103}; // "gun and a melee weapon, axe 0: daggers"
-constexpr game::StrImm gun_and_a_melee_weapon_dagger {74102}; // "gun and a melee weapon, dagger 0: daggers"
-constexpr game::StrImm gun_and_axe_0_4_enforcer {74096}; // "gun and axe 0.4, enforcer"
-constexpr game::StrImm gun_and_axe_a_gun_lying {74130}; // "gun and axe: a gun lying near, taken up (%g pickups, %s a..."
-constexpr game::StrImm gun_and_axe_at_range_the {74124}; // "gun and axe: at range, the gun fires (%g shots, the axe %s)"
-constexpr game::StrImm gun_and_axe_backed_off_the {74128}; // "gun and axe: backed off, the gun again (%g shots, %g swit..."
-constexpr game::StrImm gun_and_axe_held_in_their {74123}; // "gun and axe: held in their hands: the gun %.1f right of t..."
-constexpr game::StrImm gun_and_axe_its_gun_spent {74129}; // "gun and axe: its gun spent, none near: the axe (%s, %g away)"
-constexpr game::StrImm gun_and_axe_spawned_with_s {74122}; // "gun and axe: spawned with %s and %s"
-constexpr game::StrImm gun_and_axe_up_close_the {74127}; // "gun and axe: up close, the axe swung (%g blows, %g switches)"
-constexpr game::StrImm gun_and_dagger_at_range_the {74132}; // "gun and dagger: at range, the gun fires (%g shots, the da..."
-constexpr game::StrImm gun_and_dagger_backed_off_the {74134}; // "gun and dagger: backed off, the gun again (%g shots, %g s..."
-constexpr game::StrImm gun_and_dagger_spawned_with_s {74131}; // "gun and dagger: spawned with %s and %s"
-constexpr game::StrImm gun_and_dagger_up_close_the {74133}; // "gun and dagger: up close, the dagger drawn and it hits (%..."
-constexpr game::StrImm in_its_left_hand {74135}; // "in its left hand"
-constexpr game::StrImm in_use {74125}; // "in use"
-constexpr game::StrImm map_s_grunts_and_enforcers_g {74137}; // "map %s: grunts and enforcers %g, replaced %g: own gun %g,..."
-constexpr game::StrImm map_s_killed_g_of_g {74139}; // "map %s: killed %g of %g"
-constexpr game::StrImm map_s_loadouts_hash_g_map {74138}; // "map %s: loadouts hash %g (map seed %g)"
-constexpr game::StrImm map_s_monsters_g_live_g {74136}; // "map %s: monsters %g, live %g (waiting %g), killed %g"
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm n4 {54990}; // "4"
-constexpr game::StrImm n7 {58852}; // "7"
-constexpr game::StrImm nothing {54842}; // "nothing"
-constexpr game::StrImm off_enforcer_its_own_gun {74079}; // "off, enforcer: its own gun"
-constexpr game::StrImm off_grunt_its_own_gun {74078}; // "off, grunt: its own gun"
-constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
-constexpr game::StrImm rare_0_5_any_map {74092}; // "rare 0.5, any map"
-constexpr game::StrImm rare_0_5_on_s_map {74091}; // "rare 0.5 on %s (map index %g, from 4)"
-constexpr game::StrImm spawns_16_with_a_gun_and {74104}; // "spawns: 16 with a gun and a melee weapon: %g axes, %g dag..."
-constexpr game::StrImm spawns_g_of_12_armed_replacements {74107}; // "spawns: %g of 12 armed replacements, %g with their own gun"
-constexpr game::StrImm spawns_off_a_grunt_as_it {74109}; // "spawns: off, a grunt as it was"
-constexpr game::StrImm spawns_the_same_spots_twice_the {74108}; // "spawns: the same spots twice, the same loadouts (%g, %g)"
-constexpr game::StrImm spawns_vr_test_spawn_0_with {74110}; // "spawns: vr_test_spawn 0 with replacements on, a plain gru..."
-constexpr game::StrImm stats_s_g_of_g_3f {74077}; // "stats %s: %g of %g (%.3f, want %.2f..%.2f)"
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm uncommon_0_5_none_owned {74087}; // "uncommon 0.5, none owned"
-constexpr game::StrImm uncommon_0_5_none_owned_no {74088}; // "uncommon 0.5, none owned: no super shotgun"
-constexpr game::StrImm uncommon_0_5_the_super_shotgun {74089}; // "uncommon 0.5, the super shotgun owned"
-constexpr game::StrImm uncommon_0_5_the_super_shotgun_2 {74090}; // "uncommon 0.5, the super shotgun owned: all super shotguns"
-constexpr game::StrImm vr_agrunt_range {51362}; // "vr_agrunt_range"
-constexpr game::StrImm vr_agrunt_repl {51372}; // "vr_agrunt_repl"
-constexpr game::StrImm vr_agrunt_repl_common {51374}; // "vr_agrunt_repl_common"
-constexpr game::StrImm vr_agrunt_repl_dual {51377}; // "vr_agrunt_repl_dual"
-constexpr game::StrImm vr_agrunt_repl_gunaxe {51378}; // "vr_agrunt_repl_gunaxe"
-constexpr game::StrImm vr_agrunt_repl_id {51379}; // "vr_agrunt_repl_id"
-constexpr game::StrImm vr_agrunt_repl_rare {51381}; // "vr_agrunt_repl_rare"
-constexpr game::StrImm vr_agrunt_repl_rare_map {51382}; // "vr_agrunt_repl_rare_map"
-constexpr game::StrImm vr_agrunt_repl_seed {51383}; // "vr_agrunt_repl_seed"
-constexpr game::StrImm vr_agrunt_repl_seed_7_shuffles {74106}; // "vr_agrunt_repl_seed 7 shuffles them: %g"
-constexpr game::StrImm vr_agrunt_repl_uncommon {51388}; // "vr_agrunt_repl_uncommon"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm vr_agrunt_w_axe {51497}; // "vr_agrunt_w_axe"
-constexpr game::StrImm vr_agrunt_w_dagger {51500}; // "vr_agrunt_w_dagger"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -155,49 +68,49 @@ Str VR_AGRT_CvarName (float i)
 	QCPP_FN (VR_AGRT_CvarName);
 	if (i == 0.0f)
 	{
-		return qstr::vr_agrunt_repl;
+		return QS ("vr_agrunt_repl");
 	}
 	if (i == 1.0f)
 	{
-		return qstr::vr_agrunt_repl_common;
+		return QS ("vr_agrunt_repl_common");
 	}
 	if (i == 2.0f)
 	{
-		return qstr::vr_agrunt_repl_uncommon;
+		return QS ("vr_agrunt_repl_uncommon");
 	}
 	if (i == 3.0f)
 	{
-		return qstr::vr_agrunt_repl_rare;
+		return QS ("vr_agrunt_repl_rare");
 	}
 	if (i == 4.0f)
 	{
-		return qstr::vr_agrunt_repl_rare_map;
+		return QS ("vr_agrunt_repl_rare_map");
 	}
 	if (i == 5.0f)
 	{
-		return qstr::vr_agrunt_repl_dual;
+		return QS ("vr_agrunt_repl_dual");
 	}
 	if (i == 6.0f)
 	{
-		return qstr::vr_agrunt_repl_gunaxe;
+		return QS ("vr_agrunt_repl_gunaxe");
 	}
 	if (i == 7.0f)
 	{
-		return qstr::vr_agrunt_repl_seed;
+		return QS ("vr_agrunt_repl_seed");
 	}
 	if (i == 8.0f)
 	{
-		return qstr::vr_agrunt_repl_id;
+		return QS ("vr_agrunt_repl_id");
 	}
 	if (i == 9.0f)
 	{
-		return qstr::vr_agrunt_w_axe;
+		return QS ("vr_agrunt_w_axe");
 	}
 	if (i == 10.0f)
 	{
-		return qstr::vr_agrunt_w_dagger;
+		return QS ("vr_agrunt_w_dagger");
 	}
-	return qstr::empty;
+	return QS ("");
 }
 
 // vr_armedrepl_test.qc:45
@@ -232,15 +145,15 @@ void VR_AGRT_Restore ()
 void VR_AGRT_Set (float common, float uncommon, float rare, float dual, float gunaxe)
 {
 	QCPP_FN (VR_AGRT_Set);
-	bi::cvar_set (qstr::vr_agrunt_repl, qstr::n1);
-	bi::cvar_set (qstr::vr_agrunt_repl_id, qstr::n1);
-	bi::cvar_set (qstr::vr_agrunt_repl_common, Str (QI (bi::ftos (common).bits ())));
-	bi::cvar_set (qstr::vr_agrunt_repl_uncommon, Str (QI (bi::ftos (uncommon).bits ())));
-	bi::cvar_set (qstr::vr_agrunt_repl_rare, Str (QI (bi::ftos (rare).bits ())));
-	bi::cvar_set (qstr::vr_agrunt_repl_dual, Str (QI (bi::ftos (dual).bits ())));
-	bi::cvar_set (qstr::vr_agrunt_repl_gunaxe, Str (QI (bi::ftos (gunaxe).bits ())));
-	bi::cvar_set (qstr::vr_agrunt_repl_rare_map, qstr::n4);
-	bi::cvar_set (qstr::vr_agrunt_repl_seed, qstr::n0);
+	bi::cvar_set (QS ("vr_agrunt_repl"), QS ("1"));
+	bi::cvar_set (QS ("vr_agrunt_repl_id"), QS ("1"));
+	bi::cvar_set (QS ("vr_agrunt_repl_common"), Str (QI (bi::ftos (common).bits ())));
+	bi::cvar_set (QS ("vr_agrunt_repl_uncommon"), Str (QI (bi::ftos (uncommon).bits ())));
+	bi::cvar_set (QS ("vr_agrunt_repl_rare"), Str (QI (bi::ftos (rare).bits ())));
+	bi::cvar_set (QS ("vr_agrunt_repl_dual"), Str (QI (bi::ftos (dual).bits ())));
+	bi::cvar_set (QS ("vr_agrunt_repl_gunaxe"), Str (QI (bi::ftos (gunaxe).bits ())));
+	bi::cvar_set (QS ("vr_agrunt_repl_rare_map"), QS ("4"));
+	bi::cvar_set (QS ("vr_agrunt_repl_seed"), QS ("0"));
 }
 
 // vr_armedrepl_test.qc:92
@@ -309,7 +222,7 @@ void VR_AGRT_Share (Str what, float count, float lo, float hi)
 {
 	QCPP_FN (VR_AGRT_Share);
 	float f = count / qbi::max_ (1.0f, G->vr_agrt_n);
-	bi::sprintf (qstr::stats_s_g_of_g_3f, what, count, G->vr_agrt_n, f, lo, hi);
+	bi::sprintf (QS ("stats %s: %g of %g (%.3f, want %.2f..%.2f)"), what, count, G->vr_agrt_n, f, lo, hi);
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((f >= lo) && (f <= hi)));
 }
 
@@ -332,22 +245,22 @@ Ent VR_AGRT_Make (float kind, glm::vec3 at, float repl)
 	int ternary, ternary_77506;
 	if (repl != 0.0f)
 	{
-		ternary = qstr::n1.id ();
+		ternary = QS ("1").id ();
 	}
 	else
 	{
-		ternary = qstr::n0.id ();
+		ternary = QS ("0").id ();
 	}
-	bi::cvar_set (qstr::vr_agrunt_repl, Str (ternary));
+	bi::cvar_set (QS ("vr_agrunt_repl"), Str (ternary));
 	int oldself = G->self.ofs ();
 	G->self = Ent (bi::spawn ().ofs ());
 	if (kind == qk::VR_AM_ENFORCER)
 	{
-		ternary_77506 = qstr::monster_enforcer.id ();
+		ternary_77506 = QS ("monster_enforcer").id ();
 	}
 	else
 	{
-		ternary_77506 = qstr::monster_army.id ();
+		ternary_77506 = QS ("monster_army").id ();
 	}
 	game::self ().set (&qfields::classname, game::Str (ternary_77506));
 	bi::setorigin (G->self, at);
@@ -399,7 +312,7 @@ static void VR_AGRT_ReachCut (bool melee, bool swapped, const char* what)
 {
 	QCPP_VM ();
 	qc::VR_AGRT_Set (melee ? 0.0f : 1.0f, 0.0f, 0.0f, melee ? 0.0f : 1.0f, melee ? 1.0f : 0.0f);
-	bi::cvar_set (qstr::vr_agrunt_w_axe, qstr::n1);
+	bi::cvar_set (QS ("vr_agrunt_w_axe"), QS ("1"));
 	const Ent g_ = qc::VR_AGRT_Make (0.0f, qc::VR_AGRT_Ahead (200.0f, 0.0f), 1.0f);
 	const Ent lying = qc::VR_AG_DropHeld (g_, glm::vec3 (0.0f)); // (its gun: the other one is its first now)
 	const Ent gun = lying ? E (lying)->weaponinst : G->world;
@@ -427,7 +340,7 @@ static void VR_AGRT_ReachCut (bool melee, bool swapped, const char* what)
 	for (Ent e = bi::nextent (G->world); e;)
 	{
 		const Ent next = bi::nextent (e);
-		if (gun && E (e)->weaponinst == gun && QCPP_SEQ (E (e)->classname, qstr::thrown_weapon))
+		if (gun && E (e)->weaponinst == gun && QCPP_SEQ (E (e)->classname, QS ("thrown_weapon")))
 		{
 			bi::remove (e);
 		}
@@ -456,45 +369,45 @@ void VR_AGRT_Stats ()
 		qc::VR_AGRT_Own (WID_ROCKET_LAUNCHER, 0.0f);
 		qc::VR_AGRT_Set (0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::off_grunt_its_own_gun, G->vr_agrt_native, 1.0f, 1.0f);
+		qc::VR_AGRT_Share (QS ("off, grunt: its own gun"), G->vr_agrt_native, 1.0f, 1.0f);
 		qc::VR_AGRT_Roll (1.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::off_enforcer_its_own_gun, G->vr_agrt_native, 1.0f, 1.0f);
+		qc::VR_AGRT_Share (QS ("off, enforcer: its own gun"), G->vr_agrt_native, 1.0f, 1.0f);
 		return;
 	}
 	if (st == 1.0f)
 	{
 		qc::VR_AGRT_Set (0.300000012f, 0.0f, 0.0f, 0.0f, 0.0f);
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::common_0_3_normal, G->vr_agrt_t1, 0.239999995f, 0.360000014f);
+		qc::VR_AGRT_Share (QS ("common 0.3, normal"), G->vr_agrt_t1, 0.239999995f, 0.360000014f);
 		return;
 	}
 	if (st == 2.0f)
 	{
 		G->skill = 0.0f;
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::common_0_3_easy_x0_5, G->vr_agrt_t1, 0.100000001f, 0.200000003f);
+		qc::VR_AGRT_Share (QS ("common 0.3, easy (x0.5)"), G->vr_agrt_t1, 0.100000001f, 0.200000003f);
 		return;
 	}
 	if (st == 3.0f)
 	{
 		G->skill = 2.0f;
 		qc::VR_AGRT_Roll (1.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::common_0_3_hard_x1_5, G->vr_agrt_t1, 0.389999986f, 0.50999999f);
+		qc::VR_AGRT_Share (QS ("common 0.3, hard (x1.5), enforcer"), G->vr_agrt_t1, 0.389999986f, 0.50999999f);
 		return;
 	}
 	if (st == 4.0f)
 	{
 		G->skill = 3.0f;
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::common_0_3_nightmare_x2, G->vr_agrt_t1, 0.529999971f, 0.670000017f);
+		qc::VR_AGRT_Share (QS ("common 0.3, nightmare (x2)"), G->vr_agrt_t1, 0.529999971f, 0.670000017f);
 		return;
 	}
 	if (st == 5.0f)
 	{
 		qc::VR_AGRT_Set (0.0f, 0.5f, 0.0f, 0.0f, 0.0f);
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::uncommon_0_5_none_owned, G->vr_agrt_t2, 0.0f, 0.0f);
-		qc::VR_AGRT_Share (qstr::uncommon_0_5_none_owned_no, G->vr_agrt_ssg, 0.0f, 0.0f);
+		qc::VR_AGRT_Share (QS ("uncommon 0.5, none owned"), G->vr_agrt_t2, 0.0f, 0.0f);
+		qc::VR_AGRT_Share (QS ("uncommon 0.5, none owned: no super shotgun"), G->vr_agrt_ssg, 0.0f, 0.0f);
 		return;
 	}
 	if (st == 6.0f)
@@ -502,8 +415,11 @@ void VR_AGRT_Stats ()
 		qc::VR_AGRT_Set (0.0f, 0.5f, 0.0f, 0.0f, 0.0f);
 		qc::VR_AGRT_Own (WID_SUPER_SHOTGUN, 1.0f);
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::uncommon_0_5_the_super_shotgun, G->vr_agrt_t2, 0.430000007f, 0.569999993f);
-		qc::VR_AGRT_Share (qstr::uncommon_0_5_the_super_shotgun_2, G->vr_agrt_ssg, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share (QS ("uncommon 0.5, the super shotgun owned"), G->vr_agrt_t2, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share (QS ("uncommon 0.5, the super shotgun owned: all super shotguns"),
+		                   G->vr_agrt_ssg,
+		                   0.430000007f,
+		                   0.569999993f);
 		return;
 	}
 	if (st == 7.0f)
@@ -512,7 +428,7 @@ void VR_AGRT_Stats ()
 		qc::VR_AGRT_Own (WID_ROCKET_LAUNCHER, 1.0f);
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
 		float t90 = qc::VR_AGR_MapIndex ();
-		F (OFS_PARM0) = bi::sprintf (qstr::rare_0_5_on_s_map, G->mapname, t90).bits ();
+		F (OFS_PARM0) = bi::sprintf (QS ("rare 0.5 on %s (map index %g, from 4)"), G->mapname, t90).bits ();
 		F (OFS_PARM1) = G->vr_agrt_t3;
 		F (OFS_PARM2) = 0.0f;
 		F (OFS_PARM3) = 0.0f;
@@ -522,40 +438,43 @@ void VR_AGRT_Stats ()
 	if (st == 8.0f)
 	{
 		qc::VR_AGRT_Set (0.0f, 0.0f, 0.5f, 0.0f, 0.0f);
-		bi::cvar_set (qstr::vr_agrunt_repl_rare_map, qstr::n0);
+		bi::cvar_set (QS ("vr_agrunt_repl_rare_map"), QS ("0"));
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::rare_0_5_any_map, G->vr_agrt_t3, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share (QS ("rare 0.5, any map"), G->vr_agrt_t3, 0.430000007f, 0.569999993f);
 		return;
 	}
 	if (st == 9.0f)
 	{
 		qc::VR_AGRT_Set (1.0f, 1.0f, 0.0f, 0.0f, 0.0f);
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::common_1_uncommon_1_capped_its, G->vr_agrt_native, 0.0f, 0.0f);
-		qc::VR_AGRT_Share (qstr::common_1_uncommon_1_capped_common, G->vr_agrt_t1, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share (QS ("common 1 + uncommon 1 (capped): its own gun"), G->vr_agrt_native, 0.0f, 0.0f);
+		qc::VR_AGRT_Share (QS ("common 1 + uncommon 1 (capped): common"), G->vr_agrt_t1, 0.430000007f, 0.569999993f);
 		return;
 	}
 	if (st == 10.0f)
 	{
 		qc::VR_AGRT_Set (1.0f, 0.0f, 0.0f, 0.5f, 0.0f);
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::dual_0_5_common_guns, G->vr_agrt_dual, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share (QS ("dual 0.5 (common guns)"), G->vr_agrt_dual, 0.430000007f, 0.569999993f);
 		return;
 	}
 	if (st == 11.0f)
 	{
 		qc::VR_AGRT_Set (0.0f, 0.0f, 0.0f, 0.0f, 0.400000006f);
 		qc::VR_AGRT_Roll (1.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::gun_and_axe_0_4_enforcer, G->vr_agrt_gunaxe, 0.330000013f, 0.469999999f);
+		qc::VR_AGRT_Share (QS ("gun and axe 0.4, enforcer"), G->vr_agrt_gunaxe, 0.330000013f, 0.469999999f);
 		qc::VR_AGRT_Set (0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-		bi::cvar_set (qstr::vr_agrunt_w_axe, qstr::n1);
-		bi::cvar_set (qstr::vr_agrunt_w_dagger, qstr::n1);
+		bi::cvar_set (QS ("vr_agrunt_w_axe"), QS ("1"));
+		bi::cvar_set (QS ("vr_agrunt_w_dagger"), QS ("1"));
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::gun_and_a_melee_weapon_1, G->vr_agrt_gunaxe, 1.0f, 1.0f);
-		qc::VR_AGRT_Share (qstr::gun_and_a_melee_weapon_axe, G->vr_agrt_gundagger, 0.430000007f, 0.569999993f);
-		bi::cvar_set (qstr::vr_agrunt_w_axe, qstr::n3);
+		qc::VR_AGRT_Share (QS ("gun and a melee weapon 1, grunt"), G->vr_agrt_gunaxe, 1.0f, 1.0f);
+		qc::VR_AGRT_Share (QS ("gun and a melee weapon, axe 1 dagger 1: daggers"), G->vr_agrt_gundagger, 0.430000007f, 0.569999993f);
+		bi::cvar_set (QS ("vr_agrunt_w_axe"), QS ("3"));
 		qc::VR_AGRT_Roll (1.0f, n, 0.0f);
-		qc::VR_AGRT_Share (qstr::gun_and_a_melee_weapon_axe_2, G->vr_agrt_gundagger, 0.189999998f, 0.310000002f);
+		qc::VR_AGRT_Share (QS ("gun and a melee weapon, axe 3 dagger 1, enforcer: daggers"),
+		                   G->vr_agrt_gundagger,
+		                   0.189999998f,
+		                   0.310000002f);
 		return;
 	}
 	if (st == 12.0f)
@@ -564,15 +483,15 @@ void VR_AGRT_Stats ()
 		float ndg = 0.0f;
 		float bad = 0.0f;
 		qc::VR_AGRT_Set (0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-		bi::cvar_set (qstr::vr_agrunt_w_axe, qstr::n1);
-		bi::cvar_set (qstr::vr_agrunt_w_dagger, qstr::n0);
+		bi::cvar_set (QS ("vr_agrunt_w_axe"), QS ("1"));
+		bi::cvar_set (QS ("vr_agrunt_w_dagger"), QS ("0"));
 		qc::VR_AGRT_Roll (0.0f, 200.0f, 0.0f);
-		qc::VR_AGRT_Share (qstr::gun_and_a_melee_weapon_dagger, G->vr_agrt_gundagger, 0.0f, 0.0f);
-		bi::cvar_set (qstr::vr_agrunt_w_axe, qstr::n0);
-		bi::cvar_set (qstr::vr_agrunt_w_dagger, qstr::n1);
+		qc::VR_AGRT_Share (QS ("gun and a melee weapon, dagger 0: daggers"), G->vr_agrt_gundagger, 0.0f, 0.0f);
+		bi::cvar_set (QS ("vr_agrunt_w_axe"), QS ("0"));
+		bi::cvar_set (QS ("vr_agrunt_w_dagger"), QS ("1"));
 		qc::VR_AGRT_Roll (1.0f, 200.0f, 0.0f);
-		qc::VR_AGRT_Share (qstr::gun_and_a_melee_weapon_axe_3, G->vr_agrt_gundagger, 1.0f, 1.0f);
-		bi::cvar_set (qstr::vr_agrunt_w_axe, qstr::n1);
+		qc::VR_AGRT_Share (QS ("gun and a melee weapon, axe 0: daggers"), G->vr_agrt_gundagger, 1.0f, 1.0f);
+		bi::cvar_set (QS ("vr_agrunt_w_axe"), QS ("1"));
 		float wk = 0.0f;
 		while (frame.turn () && (wk < 16.0f))
 		{
@@ -610,7 +529,10 @@ void VR_AGRT_Stats ()
 			qc::VR_AGRT_Remove (Ent (wg));
 			wk = wk + 1.0f;
 		}
-		bi::sprintf (qstr::spawns_16_with_a_gun_and, nax, ndg, bad);
+		bi::sprintf (QS ("spawns: 16 with a gun and a melee weapon: %g axes, %g daggers, %g not a gun right and a blade left"),
+		             nax,
+		             ndg,
+		             bad);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((nax >= 3.0f) && (ndg >= 3.0f) && (bad == 0.0f)));
 		return;
 	}
@@ -620,13 +542,13 @@ void VR_AGRT_Stats ()
 		qc::VR_AGRT_Roll (0.0f, 300.0f, 5.0f);
 		float h1 = G->vr_agrt_hash;
 		qc::VR_AGRT_Roll (0.0f, 300.0f, 5.0f);
-		bi::sprintf (qstr::determinism_the_same_seeds_twice_g, h1, G->vr_agrt_hash);
+		bi::sprintf (QS ("determinism: the same seeds twice: %g, %g"), h1, G->vr_agrt_hash);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (h1 == G->vr_agrt_hash));
-		bi::cvar_set (qstr::vr_agrunt_repl_seed, qstr::n7);
+		bi::cvar_set (QS ("vr_agrunt_repl_seed"), QS ("7"));
 		qc::VR_AGRT_Roll (0.0f, 300.0f, 5.0f);
-		bi::sprintf (qstr::vr_agrunt_repl_seed_7_shuffles, G->vr_agrt_hash);
+		bi::sprintf (QS ("vr_agrunt_repl_seed 7 shuffles them: %g"), G->vr_agrt_hash);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (h1 != G->vr_agrt_hash));
-		bi::cvar_set (qstr::vr_agrunt_repl_seed, qstr::n0);
+		bi::cvar_set (QS ("vr_agrunt_repl_seed"), QS ("0"));
 		return;
 	}
 	if (st == 14.0f)
@@ -673,34 +595,37 @@ void VR_AGRT_Stats ()
 		}
 		QSETV (OFS_RETURN, qc::VR_AGRT_Ahead (200.0f, 0.0f));
 		int v = qc::VR_AGRT_Make (0.0f, QV (OFS_RETURN), 0.0f).ofs ();
-		plain = (!E (v)->vr_ag) * QCPP_SEQ (E (v)->classname, qstr::monster_army);
+		plain = (!E (v)->vr_ag) * QCPP_SEQ (E (v)->classname, QS ("monster_army"));
 		qc::VR_AGRT_Remove (Ent (v));
-		bi::sprintf (qstr::spawns_g_of_12_armed_replacements, armed, native);
+		bi::sprintf (QS ("spawns: %g of 12 armed replacements, %g with their own gun"), armed, native);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((armed == 12.0f) && (native > 0.0f) && (native < 12.0f)));
-		bi::sprintf (qstr::spawns_the_same_spots_twice_the, sum1, sum2);
+		bi::sprintf (QS ("spawns: the same spots twice, the same loadouts (%g, %g)"), sum1, sum2);
 		t0 = sum1 == sum2;
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), t0);
-		qc::VR_AGT_Check (qstr::spawns_off_a_grunt_as_it, plain);
-		bi::cvar_set (qstr::vr_agrunt_repl, qstr::n1);
+		qc::VR_AGT_Check (QS ("spawns: off, a grunt as it was"), plain);
+		bi::cvar_set (QS ("vr_agrunt_repl"), QS ("1"));
 		QSETV (OFS_RETURN, qc::VR_AGRT_Ahead (200.0f, 0.0f));
 		int t = qc::VR_Test_Spawn (G->world, 0.0f, QV (OFS_RETURN), -1.0f).ofs ();
 		if (t)
 		{
 			t0 = !E (t)->vr_ag;
 		}
-		float tplain = (QF (t) && t0 && !E (t)->vr_agr) && QCPP_SEQ (E (t)->classname, qstr::monster_army);
+		float tplain = (QF (t) && t0 && !E (t)->vr_agr) && QCPP_SEQ (E (t)->classname, QS ("monster_army"));
 		if (t)
 		{
 			qc::VR_AGRT_Remove (Ent (t));
 		}
-		t0 = bi::sprintf (qstr::spawns_vr_test_spawn_0_with, tplain, G->vr_agr_hold).bits ();
+		t0 = bi::sprintf (QS ("spawns: vr_test_spawn 0 with replacements on, a plain grunt (%g), the hold back to %g"),
+		                  tplain,
+		                  G->vr_agr_hold)
+		         .bits ();
 		qc::VR_AGT_Check (Str (QI (t0)), float (tplain && (G->vr_agr_hold == 0.0f)));
 		VR_AGRT_ReachCut (true, false, "a reach cut short: a gun-and-axe grunt keeps its axe, the gun stays on the floor");
 		VR_AGRT_ReachCut (true, true, "a reach cut short after a blow swapped the two: the axe kept all the same");
 		VR_AGRT_ReachCut (false, false, "a reach cut short: a two-gun grunt keeps the gun it held");
 		VR_AGRT_ReachCut (false, true, "a reach cut short after a blow swapped the two: the gun it held kept all the same");
 		qc::VR_AGRT_Restore ();
-		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+		bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 	}
 }
 
@@ -748,7 +673,7 @@ void VR_AGRT_CountDrops (float c)
 	while (frame.turn () && e)
 	{
 		int next = bi::nextent (Ent (e)).ofs ();
-		if (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon))
+		if (QCPP_SEQ (E (e)->classname, QS ("thrown_weapon")))
 		{
 			// if(e.weapon == WID_GRUNTGUN || e.weapon == WID_ENFRIFLE)
 			t0 = QI (E (e)->weapon == 15.0f);
@@ -775,7 +700,7 @@ void VR_AGRT_CountDrops (float c)
 		else
 		{
 			// (an enforcer's is its own model since enfpack, 12-02: VR_WP_Model)
-			t0 = QI (QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl) || QCPP_SEQ (E (e)->model, qc::VR_WP_Model (1.0f)));
+			t0 = QI (QCPP_SEQ (E (e)->model, QS ("progs/backpack.mdl")) || QCPP_SEQ (E (e)->model, qc::VR_WP_Model (1.0f)));
 			if (t0)
 			{
 				t1 = !on || (E (e)->vr_wp_state != 1.0f);
@@ -816,7 +741,7 @@ void VR_AGRT_Balance ()
 			{
 				float a = k * 2.0f;
 				float b = a + 1.0f;
-				int nm = k != 0.0f ? qstr::enforcer.id () : qstr::grunt.id ();
+				int nm = k != 0.0f ? QS ("enforcer").id () : QS ("grunt").id ();
 				float dpsA = game::at (G->vr_agrt_res, (a * 8.0f) + 2.0f) / qk::VR_AGRT_FIGHT;
 				float dpsB = game::at (G->vr_agrt_res, (b * 8.0f) + 2.0f) / qk::VR_AGRT_FIGHT;
 				// (damage a shot: its accuracy; a hit may deal in parts)
@@ -835,8 +760,16 @@ void VR_AGRT_Balance ()
 				F (OFS_PARM0) = (a * 8.0f) + 7.0f;
 				float t1 = t93;
 				float t94 = game::at (G->vr_agrt_res, F (OFS_PARM0));
-				qc::VR_AGT_Print (Str (
-				    QI (bi::sprintf (qstr::balance_s_vanilla_g_shots_2f, nm, t0, rateA, t1, accA, dpsA, t94).bits ())));
+				qc::VR_AGT_Print (Str (QI (
+				    bi::sprintf (QS ("balance %s vanilla: %g shots (%.2f/s), %g damage events, %.2f damage a shot, %.2f damage/s, %.0f away"),
+				                 nm,
+				                 t0,
+				                 rateA,
+				                 t1,
+				                 accA,
+				                 dpsA,
+				                 t94)
+				        .bits ())));
 				float t95 = game::at (G->vr_agrt_res, b * 8.0f);
 				F (OFS_PARM0) = (b * 8.0f) + 1.0f;
 				t0 = t95;
@@ -844,8 +777,16 @@ void VR_AGRT_Balance ()
 				F (OFS_PARM0) = (b * 8.0f) + 7.0f;
 				t1 = t96;
 				float t97 = game::at (G->vr_agrt_res, F (OFS_PARM0));
-				qc::VR_AGT_Print (Str (
-				    QI (bi::sprintf (qstr::balance_s_replaced_g_shots_2f, nm, t0, rateB, t1, accB, dpsB, t97).bits ())));
+				qc::VR_AGT_Print (Str (QI (
+				    bi::sprintf (QS ("balance %s replaced: %g shots (%.2f/s), %g damage events, %.2f damage a shot, %.2f damage/s, %.0f away"),
+				                 nm,
+				                 t0,
+				                 rateB,
+				                 t1,
+				                 accB,
+				                 dpsB,
+				                 t97)
+				        .bits ())));
 				float t98 = game::at (G->vr_agrt_res, (a * 8.0f) + 3.0f);
 				F (OFS_PARM0) = (a * 8.0f) + 4.0f;
 				t0 = t98;
@@ -857,7 +798,14 @@ void VR_AGRT_Balance ()
 				float t2 = t100;
 				float t101 = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				qc::VR_AGT_Print (Str (QI (
-				    bi::sprintf (qstr::drops_s_vanilla_g_kills_guns, nm, qk::VR_AGRT_KILLS, t0, t1, t2, t101).bits ())));
+				    bi::sprintf (QS ("drops %s vanilla (%g kills): guns %g, backpacks %g (ammo %g), extra weapons %g"),
+				                 nm,
+				                 qk::VR_AGRT_KILLS,
+				                 t0,
+				                 t1,
+				                 t2,
+				                 t101)
+				        .bits ())));
 				float t102 = game::at (G->vr_agrt_res, (b * 8.0f) + 3.0f);
 				F (OFS_PARM0) = (b * 8.0f) + 4.0f;
 				t0 = t102;
@@ -869,20 +817,26 @@ void VR_AGRT_Balance ()
 				t2 = t104;
 				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				qc::VR_AGT_Print (Str (QI (
-				    bi::sprintf (qstr::drops_s_replaced_g_kills_guns, nm, qk::VR_AGRT_KILLS, t0, t1, t2, F (OFS_RETURN))
+				    bi::sprintf (QS ("drops %s replaced (%g kills): guns %g, backpacks %g (ammo %g), extra weapons %g"),
+				                 nm,
+				                 qk::VR_AGRT_KILLS,
+				                 t0,
+				                 t1,
+				                 t2,
+				                 F (OFS_RETURN))
 				        .bits ())));
-				bi::sprintf (qstr::balance_s_damage_a_second_within, nm);
+				bi::sprintf (QS ("balance %s: damage a second within 25%%"), nm);
 				qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))),
 				                  float (qbi::fabs (dpsB - dpsA) <= (0.25f * qbi::max_ (0.100000001f, dpsA))));
-				bi::sprintf (qstr::balance_s_shots_a_second_within, nm);
+				bi::sprintf (QS ("balance %s: shots a second within 25%%"), nm);
 				qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))),
 				                  float (qbi::fabs (rateB - rateA) <= (0.25f * qbi::max_ (0.00999999978f, rateA))));
-				bi::sprintf (qstr::balance_s_damage_a_shot_accuracy, nm);
+				bi::sprintf (QS ("balance %s: damage a shot (accuracy) within 20%%"), nm);
 				t0 = F (OFS_RETURN);
 				t1 = qbi::fabs (accB - accA);
 				t2 = 0.200000003f * qbi::max_ (0.100000001f, accA);
 				qc::VR_AGT_Check (Str (QI (t0)), float (t1 <= t2));
-				bi::sprintf (qstr::drops_s_a_gun_from_each, nm);
+				bi::sprintf (QS ("drops %s: a gun from each, the same backpacks"), nm);
 				F (OFS_PARM0) = (a * 8.0f) + 3.0f;
 				t0 = F (OFS_RETURN);
 				t1 = game::at (G->vr_agrt_res, F (OFS_PARM0)) == qk::VR_AGRT_KILLS;
@@ -907,7 +861,7 @@ void VR_AGRT_Balance ()
 					t2 = t2 == game::at (G->vr_agrt_res, F (OFS_PARM0));
 				}
 				qc::VR_AGT_Check (Str (QI (t0)), float (t1 && t2));
-				bi::sprintf (qstr::drops_s_no_extra_weapon_from, nm);
+				bi::sprintf (QS ("drops %s: no extra weapon from a replaced one, the vanilla one's chance kept"), nm);
 				F (OFS_PARM0) = (b * 8.0f) + 6.0f;
 				t0 = F (OFS_RETURN);
 				t1 = game::at (G->vr_agrt_res, F (OFS_PARM0)) == 0.0f;
@@ -919,15 +873,15 @@ void VR_AGRT_Balance ()
 				k = k + 1.0f;
 			}
 			qc::VR_AGRT_Restore ();
-			bi::cvar_set (qstr::vr_agrunt_range, Str (QI (bi::ftos (G->vr_agrt_range_keep).bits ())));
-			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+			bi::cvar_set (QS ("vr_agrunt_range"), Str (QI (bi::ftos (G->vr_agrt_range_keep).bits ())));
+			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 			return;
 		}
 		if (G->vr_agrt_case == 0.0f)
 		{
 			qc::VR_AGRT_Save ();
 			G->vr_agrt_range_keep = qbi::cvar_hget (G->cvarh_vr_agrunt_range);
-			bi::cvar_set (qstr::vr_agrunt_range, qstr::n0);
+			bi::cvar_set (QS ("vr_agrunt_range"), QS ("0"));
 			G->vr_agrt_home = E (pl)->origin;
 		}
 		qc::VR_AGRT_Set (0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -1093,11 +1047,11 @@ void VR_AGRT_GunAxe ()
 		G->vr_agrt_home = E (pl)->origin;
 		qc::VR_AGRT_Set (0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 		// (the axe here: the dagger's case after it, steps 6..8)
-		bi::cvar_set (qstr::vr_agrunt_w_dagger, qstr::n0);
+		bi::cvar_set (QS ("vr_agrunt_w_dagger"), QS ("0"));
 		QSETV (OFS_RETURN, qc::VR_AGRT_Ahead (320.0f, 0.0f));
 		G->vr_agrt_g = qc::VR_AGRT_Make (0.0f, QV (OFS_RETURN), 1.0f);
 		g_ = G->vr_agrt_g.ofs ();
-		bi::sprintf (qstr::gun_and_axe_spawned_with_s,
+		bi::sprintf (QS ("gun and axe: spawned with %s and %s"),
 		             E (E (g_)->vr_ag_prop)->netname.bits (),
 		             E (E (g_)->vr_ag_prop2)->netname.bits ());
 		t0 = E (g_)->vr_ag_gunaxe;
@@ -1126,10 +1080,16 @@ void VR_AGRT_GunAxe ()
 			bi::makevectors (E (g_)->angles);
 			float gunSide = qdot (E (E (g_)->vr_ag_prop)->origin - E (g_)->origin, G->v_right);
 			float axeSide = qdot (E (E (g_)->vr_ag_prop2)->origin - E (g_)->origin, G->v_right);
-			bi::sprintf (qstr::gun_and_axe_held_in_their, gunSide - axeSide, gunSide, axeSide);
+			bi::sprintf (QS ("gun and axe: held in their hands: the gun %.1f right of the axe (%.1f and %.1f off its origin)"),
+			             gunSide - axeSide,
+			             gunSide,
+			             axeSide);
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((gunSide - axeSide) > 8.0f));
-			int ternary = qc::VR_AGRT_OnAxe () != 0.0f ? qstr::in_use.id () : qstr::carried.id ();
-			t0 = bi::sprintf (qstr::gun_and_axe_at_range_the, E (g_)->vr_ag_total_shots, ternary).bits ();
+			int ternary = qc::VR_AGRT_OnAxe () != 0.0f ? QS ("in use").id () : QS ("carried").id ();
+			t0 = bi::sprintf (QS ("gun and axe: at range, the gun fires (%g shots, the axe %s)"),
+			                  E (g_)->vr_ag_total_shots,
+			                  ternary)
+			         .bits ();
 			t1 = !qc::VR_AGRT_OnAxe ();
 			qc::VR_AGRT_StepCheck (Str (QI (t0)), float (t1 && (!timedOut)));
 			// (up close)
@@ -1144,7 +1104,9 @@ void VR_AGRT_GunAxe ()
 	{
 		if ((qc::VR_AGRT_OnAxe () && (E (g_)->vr_ag_strikes > G->vr_agrt_shots0)) || timedOut)
 		{
-			bi::sprintf (qstr::gun_and_axe_up_close_the, E (g_)->vr_ag_strikes, E (g_)->vr_agr_switches);
+			bi::sprintf (QS ("gun and axe: up close, the axe swung (%g blows, %g switches)"),
+			             E (g_)->vr_ag_strikes,
+			             E (g_)->vr_agr_switches);
 			qc::VR_AGRT_StepCheck (Str (QI (F (OFS_RETURN))), float (!timedOut));
 			// (backed off)
 			QSETV (OFS_RETURN, qc::VR_AGRT_Ahead (330.0f, 0.0f));
@@ -1158,7 +1120,9 @@ void VR_AGRT_GunAxe ()
 	{
 		if ((!qc::VR_AGRT_OnAxe () && (E (g_)->vr_ag_total_shots > G->vr_agrt_shots0)) || timedOut)
 		{
-			bi::sprintf (qstr::gun_and_axe_backed_off_the, E (g_)->vr_ag_total_shots, E (g_)->vr_agr_switches);
+			bi::sprintf (QS ("gun and axe: backed off, the gun again (%g shots, %g switches)"),
+			             E (g_)->vr_ag_total_shots,
+			             E (g_)->vr_agr_switches);
 			qc::VR_AGRT_StepCheck (Str (QI (F (OFS_RETURN))), float (!timedOut));
 			qc::VR_AGRT_Remove (Ent (g_));
 			qc::VR_AGRT_Set (1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
@@ -1177,8 +1141,8 @@ void VR_AGRT_GunAxe ()
 	{
 		if ((qc::VR_AGRT_OnAxe () && QCPP_ENOT (E (g_)->vr_ag_prop2)) || timedOut)
 		{
-			t0 = bi::sprintf (qstr::gun_and_axe_its_gun_spent,
-			                  E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id (),
+			t0 = bi::sprintf (QS ("gun and axe: its gun spent, none near: the axe (%s, %g away)"),
+			                  E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : QS ("nothing").id (),
 			                  qbi::vlen (E (g_)->origin - E (pl)->origin))
 			         .bits ();
 			t1 = qc::VR_AGRT_OnAxe ();
@@ -1221,22 +1185,24 @@ void VR_AGRT_GunAxe ()
 			}
 			float gunR = (t0 && t1) && !E (gunP)->vr_ag_left;
 			t0 = E (g_)->vr_ag_prop.bits ();
-			t0 = bi::sprintf (qstr::gun_and_axe_a_gun_lying,
+			t0 = bi::sprintf (QS ("gun and axe: a gun lying near, taken up (%g pickups, %s and %s)"),
 			                  E (g_)->vr_ag_pickups,
 			                  E (QI (t0))->netname.bits (),
-			                  E (g_)->vr_ag_prop2 ? E (E (g_)->vr_ag_prop2)->netname.id () : qstr::nothing.id ())
+			                  E (g_)->vr_ag_prop2 ? E (E (g_)->vr_ag_prop2)->netname.id () : QS ("nothing").id ())
 			         .bits ();
 			qc::VR_AGRT_StepCheck (Str (QI (t0)), float (gunR && (!timedOut)));
 			qc::VR_AGRT_Remove (Ent (g_));
 			bi::setorigin (Ent (pl), G->vr_agrt_home);
-			bi::cvar_set (qstr::vr_agrunt_w_axe, qstr::n0);
-			bi::cvar_set (qstr::vr_agrunt_w_dagger, qstr::n1);
+			bi::cvar_set (QS ("vr_agrunt_w_axe"), QS ("0"));
+			bi::cvar_set (QS ("vr_agrunt_w_dagger"), QS ("1"));
 			qc::VR_AGRT_Set (0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 			QSETV (OFS_RETURN, qc::VR_AGRT_Ahead (320.0f, 0.0f));
 			G->vr_agrt_g = qc::VR_AGRT_Make (0.0f, QV (OFS_RETURN), 1.0f);
 			g_ = G->vr_agrt_g.ofs ();
 			int b = E (g_)->vr_ag_prop2.ofs ();
-			bi::sprintf (qstr::gun_and_dagger_spawned_with_s, E (E (g_)->vr_ag_prop)->netname.bits (), E (b)->netname.bits ());
+			bi::sprintf (QS ("gun and dagger: spawned with %s and %s"),
+			             E (E (g_)->vr_ag_prop)->netname.bits (),
+			             E (b)->netname.bits ());
 			// g.vr_ag_gunaxe && g.vr_ag_prop.vr_ag_native && b.weapon == WID_SWORD &&
 			t0 = E (g_)->vr_ag_gunaxe;
 			t1 = F (OFS_RETURN);
@@ -1261,8 +1227,11 @@ void VR_AGRT_GunAxe ()
 	{
 		if ((E (g_)->vr_ag_total_shots > G->vr_agrt_shots0) || timedOut)
 		{
-			int ternary_77511 = qc::VR_AGRT_OnAxe () != 0.0f ? qstr::in_use.id () : qstr::carried.id ();
-			t0 = bi::sprintf (qstr::gun_and_dagger_at_range_the, E (g_)->vr_ag_total_shots, ternary_77511).bits ();
+			int ternary_77511 = qc::VR_AGRT_OnAxe () != 0.0f ? QS ("in use").id () : QS ("carried").id ();
+			t0 = bi::sprintf (QS ("gun and dagger: at range, the gun fires (%g shots, the dagger %s)"),
+			                  E (g_)->vr_ag_total_shots,
+			                  ternary_77511)
+			         .bits ();
 			t1 = !qc::VR_AGRT_OnAxe ();
 			qc::VR_AGRT_StepCheck (Str (QI (t0)), float (t1 && (!timedOut)));
 			// (up close)
@@ -1289,7 +1258,7 @@ void VR_AGRT_GunAxe ()
 			float dagger = (E (d)->weapon == WID_SWORD) &&
 			               (qc::VR_ADMelee_Kind (E (d)->weaponflags) == qk::VR_SWORDKIND_DAGGER);
 			t0 = E (g_)->vr_ag_strikes - G->vr_agrt_shots0;
-			t0 = bi::sprintf (qstr::gun_and_dagger_up_close_the,
+			t0 = bi::sprintf (QS ("gun and dagger: up close, the dagger drawn and it hits (%s in hand, %g blows, %g damage, %g switches)"),
 			                  E (d)->netname.bits (),
 			                  t0,
 			                  G->vr_ag_player_dmg - qbi::max_ (0.0f, G->vr_agrt_dmg0),
@@ -1308,15 +1277,16 @@ void VR_AGRT_GunAxe ()
 	{
 		if ((!qc::VR_AGRT_OnAxe () && (E (g_)->vr_ag_total_shots > G->vr_agrt_shots0)) || timedOut)
 		{
-			bi::sprintf (qstr::gun_and_dagger_backed_off_the,
+			bi::sprintf (QS ("gun and dagger: backed off, the gun again (%g shots, %g switches, the dagger %s)"),
 			             E (g_)->vr_ag_total_shots,
 			             E (g_)->vr_agr_switches,
-			             E (E (g_)->vr_ag_prop2)->vr_ag_left != 0.0f ? qstr::in_its_left_hand.id () : qstr::elsewhere.id ());
+			             E (E (g_)->vr_ag_prop2)->vr_ag_left != 0.0f ? QS ("in its left hand").id ()
+			                                                         : QS ("elsewhere").id ());
 			qc::VR_AGRT_StepCheck (Str (QI (F (OFS_RETURN))), float (E (E (g_)->vr_ag_prop2)->vr_ag_left && (!timedOut)));
 			qc::VR_AGRT_Remove (Ent (g_));
 			bi::setorigin (Ent (pl), G->vr_agrt_home);
 			qc::VR_AGRT_Restore ();
-			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 		}
 		return;
 	}
@@ -1366,10 +1336,10 @@ void VR_AGRT_Census ()
 					t0 = t0 + (E (e)->weapon2 * 13.0f);
 					t0 = t0 + (E (e)->vr_ar_type * 5.0f);
 					lh = qc::VR_AGR_Mod (t0 + qc::VR_AGR_Mod (E (e)->vr_ar_mask, 1021.0f), 30011.0f);
-					t0 = QCPP_SEQ (E (e)->classname, qstr::monster_army);
+					t0 = QCPP_SEQ (E (e)->classname, QS ("monster_army"));
 					if (!QI (t0))
 					{
-						t1 = QCPP_SEQ (E (e)->classname, qstr::monster_enforcer);
+						t1 = QCPP_SEQ (E (e)->classname, QS ("monster_enforcer"));
 					}
 					humans = humans + (t0 || t1);
 					if (E (e)->vr_agr != 0.0f)
@@ -1384,12 +1354,19 @@ void VR_AGRT_Census ()
 			e = bi::nextent (Ent (e)).ofs ();
 		}
 		qc::VR_AGT_Print (Str (QI (
-		    bi::sprintf (qstr::map_s_monsters_g_live_g, G->mapname, G->total_monsters, live, waiting, G->killed_monsters)
+		    bi::sprintf (QS ("map %s: monsters %g, live %g (waiting %g), killed %g"), G->mapname, G->total_monsters, live, waiting, G->killed_monsters)
 		        .bits ())));
 		qc::VR_AGT_Print (Str (QI (
-		    bi::sprintf (qstr::map_s_grunts_and_enforcers_g, G->mapname, humans, armed, native, varied, pending).bits ())));
-		qc::VR_AGT_Print (
-		    Str (QI (bi::sprintf (qstr::map_s_loadouts_hash_g_map, G->mapname, lh, G->vr_map_content_seed).bits ())));
+		    bi::sprintf (QS ("map %s: grunts and enforcers %g, replaced %g: own gun %g, varied %g, unrolled %g"),
+		                 G->mapname,
+		                 humans,
+		                 armed,
+		                 native,
+		                 varied,
+		                 pending)
+		        .bits ())));
+		qc::VR_AGT_Print (Str (QI (
+		    bi::sprintf (QS ("map %s: loadouts hash %g (map seed %g)"), G->mapname, lh, G->vr_map_content_seed).bits ())));
 		e = bi::nextent (G->world).ofs ();
 		while (frame.turn () && e)
 		{
@@ -1403,9 +1380,9 @@ void VR_AGRT_Census ()
 		G->vr_agrt_step = 2.0f;
 		return;
 	}
-	qc::VR_AGT_Print (
-	    Str (QI (bi::sprintf (qstr::map_s_killed_g_of_g, G->mapname, G->killed_monsters, G->total_monsters).bits ())));
-	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+	qc::VR_AGT_Print (Str (
+	    QI (bi::sprintf (QS ("map %s: killed %g of %g"), G->mapname, G->killed_monsters, G->total_monsters).bits ())));
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }
 
 // vr_armedrepl_test.qc:858

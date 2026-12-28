@@ -34,19 +34,6 @@ constexpr int ad_BurnDeBuff = 10355;
 constexpr int ad_PoisonDeBuff = 10356;
 constexpr int ad_ApplyFireDmg = 10357;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm player_pain1_wav {56805}; // "player/pain1.wav"
-constexpr game::StrImm player_pain2_wav {56806}; // "player/pain2.wav"
-constexpr game::StrImm player_pain3_wav {56807}; // "player/pain3.wav"
-constexpr game::StrImm player_pain4_wav {56808}; // "player/pain4.wav"
-constexpr game::StrImm player_pain5_wav {56809}; // "player/pain5.wav"
-constexpr game::StrImm player_pain6_wav {56810}; // "player/pain6.wav"
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm v_cshift {67775}; // "v_cshift "
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -275,22 +262,22 @@ void ad_ClientDeBuff ()
 			{
 				if (qbi::random () < 0.5f)
 				{
-					qc::sound (G->self, qk::CHAN_VOICE, qstr::player_pain2_wav, 1.0f, qk::ATTN_IDLE);
+					qc::sound (G->self, qk::CHAN_VOICE, QS ("player/pain2.wav"), 1.0f, qk::ATTN_IDLE);
 				}
 				else
 				{
-					qc::sound (G->self, qk::CHAN_VOICE, qstr::player_pain3_wav, 1.0f, qk::ATTN_IDLE);
+					qc::sound (G->self, qk::CHAN_VOICE, QS ("player/pain3.wav"), 1.0f, qk::ATTN_IDLE);
 				}
 			}
 			else if (E (G->self)->ad_burning != 0.0f)
 			{
 				if (qbi::random () < 0.5f)
 				{
-					qc::sound (G->self, qk::CHAN_VOICE, qstr::player_pain1_wav, 1.0f, qk::ATTN_IDLE);
+					qc::sound (G->self, qk::CHAN_VOICE, QS ("player/pain1.wav"), 1.0f, qk::ATTN_IDLE);
 				}
 				else
 				{
-					qc::sound (G->self, qk::CHAN_VOICE, qstr::player_pain4_wav, 1.0f, qk::ATTN_IDLE);
+					qc::sound (G->self, qk::CHAN_VOICE, QS ("player/pain4.wav"), 1.0f, qk::ATTN_IDLE);
 				}
 			}
 		}
@@ -337,15 +324,15 @@ void ad_ClientDeBuff ()
 		{
 			return;
 		}
-		qc::stuffcmd (G->self, qstr::v_cshift);
+		qc::stuffcmd (G->self, QS ("v_cshift "));
 		qc::stuffcmd (G->self, game::Str (QI (bi::ftos (qbi::rint (E (G->self)->ad_cshift_col.x)).bits ())));
-		qc::stuffcmd (G->self, qstr::space);
+		qc::stuffcmd (G->self, QS (" "));
 		qc::stuffcmd (G->self, game::Str (QI (bi::ftos (qbi::rint (E (G->self)->ad_cshift_col.y)).bits ())));
-		qc::stuffcmd (G->self, qstr::space);
+		qc::stuffcmd (G->self, QS (" "));
 		qc::stuffcmd (G->self, game::Str (QI (bi::ftos (qbi::rint (E (G->self)->ad_cshift_col.z)).bits ())));
-		qc::stuffcmd (G->self, qstr::space);
+		qc::stuffcmd (G->self, QS (" "));
 		qc::stuffcmd (G->self, game::Str (QI (bi::ftos (qbi::rint (E (G->self)->ad_cshift_den)).bits ())));
-		qc::stuffcmd (G->self, qstr::nl);
+		qc::stuffcmd (G->self, QS ("\n"));
 		return;
 	}
 	if (E (G->self)->ad_cshift_time < G->time)
@@ -383,15 +370,15 @@ void ad_BleedDeBuff (Ent ad_targ)
 	// if (ad_pain_type < 1) sound (ad_targ, ad_CHAN_VOICE, "player/pain4.wav", 1, ad_ATTN_NORM);
 	if (ad_pain_type < 1.0f)
 	{
-		qc::sound (ad_targ, qk::CHAN_VOICE, qstr::player_pain4_wav, 1.0f, 1.0f);
+		qc::sound (ad_targ, qk::CHAN_VOICE, QS ("player/pain4.wav"), 1.0f, 1.0f);
 	}
 	else if (ad_pain_type < 2.0f)
 	{
-		qc::sound (ad_targ, qk::CHAN_VOICE, qstr::player_pain5_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (ad_targ, qk::CHAN_VOICE, QS ("player/pain5.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (ad_targ, qk::CHAN_VOICE, qstr::player_pain6_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (ad_targ, qk::CHAN_VOICE, QS ("player/pain6.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	ad_targ.set (&qfields::ad_bleeding_qty, E (ad_targ)->health);
 	if (E (ad_targ)->ad_bleeding_qty > E (ad_targ)->max_health)

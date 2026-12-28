@@ -37,37 +37,6 @@ constexpr int VR_PIT_Mock = 4517;
 constexpr int VR_PIT_Flat = 4518;
 constexpr int VR_ProjInheritTest_Frame = 4519;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm flat_turn_grenade_kept_1f_u {60730}; // "flat turn: grenade kept %.1f u/s"
-constexpr game::StrImm flat_turn_the_hand_swings_2f {60729}; // "flat turn: the hand swings %.2f m/s, reports %.2f m/s, mo..."
-constexpr game::StrImm flick_hand_2f_m_s_grenade {60726}; // "flick: hand %.2f m/s, grenade kept %.0f u/s (want %.0f; o..."
-constexpr game::StrImm flick_rocket_2f_deg_off_the {60727}; // "flick: rocket %.2f deg off the aim"
-constexpr game::StrImm forward_nail_gains_1f_u_s {60724}; // "forward: nail gains %.1f u/s (want %.1f), %.2f deg off th..."
-constexpr game::StrImm forward_no_nail_fired {60723}; // "forward: no nail fired"
-constexpr game::StrImm forward_rocket_gains_1f_u_s {60725}; // "forward: rocket gains %.1f u/s (want %.1f), %.2f deg off ..."
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n0_35 {60728}; // "0.35"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm projinherit {60732}; // "projinherit"
-constexpr game::StrImm projinherit_flat_turn_vr_handsource_gate {
-    60731}; // "projinherit: flat turn, vr_handsource_gate 0: the hand sw..."
-constexpr game::StrImm projinherit_hand_2f_m_s_tracked {60717}; // "projinherit: hand %.2f m/s, tracked %g, motion tracked %g\n"
-constexpr game::StrImm right_nl {60716}; // "-right\n"
-constexpr game::StrImm spike {55218}; // "spike"
-constexpr game::StrImm strafe_grenade_kept_0f_u_s {60721}; // "strafe: grenade kept %.0f u/s of the strafe (want %.0f; o..."
-constexpr game::StrImm strafe_nail_2f_deg_off_the {60719}; // "strafe: nail %.2f deg off the aim (want %.2f; speed %.0f)"
-constexpr game::StrImm strafe_no_nail_fired {60718}; // "strafe: no nail fired"
-constexpr game::StrImm strafe_rocket_2f_deg_off_the {60720}; // "strafe: rocket %.2f deg off the aim (want %.2f)"
-constexpr game::StrImm strafe_vr_proj_inherit_rocket_across {60722}; // "strafe: vr_proj_inherit_rocket_across 1: rocket kept %.1f..."
-constexpr game::StrImm timed_out_test_g_state_g {60733}; // "timed out: test %g, state %g"
-constexpr game::StrImm vr_handsource_gate {60715}; // "vr_handsource_gate"
-constexpr game::StrImm vr_mock_swing {60714}; // "vr_mock_swing"
-constexpr game::StrImm vr_proj_inherit_rocket_across {52807}; // "vr_proj_inherit_rocket_across"
-constexpr game::StrImm vr_projinherit_test {52813}; // "vr_projinherit_test"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -91,16 +60,16 @@ void VR_PIT_End ()
 {
 	QCPP_FN (VR_PIT_End);
 	// (cvars set at once: a localcmd waits behind the rest of a run's script)
-	bi::cvar_set (qstr::vr_mock_swing, qstr::n0);
-	bi::cvar_set (qstr::vr_handsource_gate, qstr::n1);
+	bi::cvar_set (QS ("vr_mock_swing"), QS ("0"));
+	bi::cvar_set (QS ("vr_handsource_gate"), QS ("1"));
 	if (G->vr_pit_on == 2.0f)
 	{
-		bi::localcmd (qstr::right_nl);
+		bi::localcmd (QS ("-right\n"));
 	}
-	bi::cvar_set (qstr::vr_proj_inherit_rocket_across, Str (QI (bi::ftos (G->vr_pit_rocket).bits ())));
+	bi::cvar_set (QS ("vr_proj_inherit_rocket_across"), Str (QI (bi::ftos (G->vr_pit_rocket).bits ())));
 	qc::VR_Test_Verdict ();
 	G->vr_pit_on = 0.0f;
-	bi::cvar_set (qstr::vr_projinherit_test, qstr::n0);
+	bi::cvar_set (QS ("vr_projinherit_test"), QS ("0"));
 }
 
 // vr_projinherit_test.qc:50
@@ -124,10 +93,10 @@ Ent VR_PIT_Nail ()
 {
 	QCPP_FN (VR_PIT_Nail);
 	int t1 = I (85969); // (read before written on a path: the VM's slot)
-	int e = bi::find (G->world, fld::classname, qstr::spike).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("spike")).ofs ();
 	while (frame.turn () && (e != G->world.ofs ()))
 	{
-		int next = bi::find (Ent (e), fld::classname, qstr::spike).ofs ();
+		int next = bi::find (Ent (e), fld::classname, QS ("spike")).ofs ();
 		// (the test's nail is the one left after)
 		if (E (e)->owner == G->self)
 		{
@@ -136,7 +105,7 @@ Ent VR_PIT_Nail ()
 		e = next;
 	}
 	qc::W_FireSpikes (qk::cVR_MainHand, 0.0f);
-	e = bi::find (G->world, fld::classname, qstr::spike).ofs ();
+	e = bi::find (G->world, fld::classname, QS ("spike")).ofs ();
 	while (frame.turn ())
 	{
 		float t0 = e != G->world.ofs ();
@@ -146,7 +115,7 @@ Ent VR_PIT_Nail ()
 		}
 		if (!(t0 && QF (t1)))
 			break;
-		e = bi::find (Ent (e), fld::classname, qstr::spike).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("spike")).ofs ();
 	}
 	return Ent (e);
 }
@@ -199,11 +168,12 @@ void VR_PIT_Strafe (Ent p)
 	int t0 = QI (qbi::vlen ((self->handvel * 1.0f) + (self->offhandvel * 0.0f)));
 	float t4 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
 	F (OFS_RETURN) = qc::VR_HandMotionTracked (p, qk::cVR_MainHand);
-	qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::projinherit_hand_2f_m_s_tracked, t0, t4, F (OFS_RETURN)).bits ())));
+	qc::VR_Test_Print (Str (QI (
+	    bi::sprintf (QS ("projinherit: hand %.2f m/s, tracked %g, motion tracked %g\n"), t0, t4, F (OFS_RETURN)).bits ())));
 	int n = qc::VR_PIT_Nail ().ofs ();
 	if (n == G->world.ofs ())
 	{
-		qc::VR_Test_Check (0.0f, qstr::strafe_no_nail_fired);
+		qc::VR_Test_Check (0.0f, QS ("strafe: no nail fired"));
 	}
 	else
 	{
@@ -212,7 +182,7 @@ void VR_PIT_Strafe (Ent p)
 		           57.2957802f;
 		t0 = QI (qbi::fabs (dn - wn) <= 0.200000003f);
 		F (OFS_RETURN) = qbi::vlen (E (n)->velocity);
-		bi::sprintf (qstr::strafe_nail_2f_deg_off_the, dn, wn, F (OFS_RETURN));
+		bi::sprintf (QS ("strafe: nail %.2f deg off the aim (want %.2f; speed %.0f)"), dn, wn, F (OFS_RETURN));
 		qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 		bi::remove (Ent (n));
 	}
@@ -220,7 +190,7 @@ void VR_PIT_Strafe (Ent p)
 	float dr = qc::VR_DegreesBetween (E (r)->velocity, fwd);
 	float wr = ((qbi::cvar_hget (G->cvarh_vr_proj_inherit_rocket_across) * qk::VR_PIT_STRAFE) / 1000.0f) * 57.2957802f;
 	t0 = QI (qbi::fabs (dr - wr) <= qk::VR_PIT_AIM_DEG);
-	bi::sprintf (qstr::strafe_rocket_2f_deg_off_the, dr, wr);
+	bi::sprintf (QS ("strafe: rocket %.2f deg off the aim (want %.2f)"), dr, wr);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	bi::remove (Ent (r));
 	int g_ = qc::VR_FireGrenadeMissile (qk::cVR_MainHand).ofs ();
@@ -237,17 +207,17 @@ void VR_PIT_Strafe (Ent p)
 	t4 = qdot (kept, right);
 	float t5 = qdot (want, right);
 	F (OFS_RETURN) = qbi::vlen (kept - want);
-	bi::sprintf (qstr::strafe_grenade_kept_0f_u_s, t4, t5, F (OFS_RETURN));
+	bi::sprintf (QS ("strafe: grenade kept %.0f u/s of the strafe (want %.0f; off by %.1f)"), t4, t5, F (OFS_RETURN));
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	bi::remove (Ent (g_));
-	bi::cvar_set (qstr::vr_proj_inherit_rocket_across, qstr::n1);
+	bi::cvar_set (QS ("vr_proj_inherit_rocket_across"), QS ("1"));
 	r = qc::VR_FireRocketMissile (qk::cVR_MainHand).ofs ();
 	float side = qdot (E (r)->velocity - (fwd * 1000.0f), right);
 	t0 = QI (qbi::fabs (side - qk::VR_PIT_STRAFE) <= 1.0f);
-	bi::sprintf (qstr::strafe_vr_proj_inherit_rocket_across, side);
+	bi::sprintf (QS ("strafe: vr_proj_inherit_rocket_across 1: rocket kept %.1f u/s"), side);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	bi::remove (Ent (r));
-	bi::cvar_set (qstr::vr_proj_inherit_rocket_across, Str (QI (bi::ftos (G->vr_pit_rocket).bits ())));
+	bi::cvar_set (QS ("vr_proj_inherit_rocket_across"), Str (QI (bi::ftos (G->vr_pit_rocket).bits ())));
 	p.set (&qfields::velocity, vel0);
 }
 
@@ -271,7 +241,7 @@ void VR_PIT_Forward (Ent p)
 	int n = qc::VR_PIT_Nail ().ofs ();
 	if (n == G->world.ofs ())
 	{
-		qc::VR_Test_Check (0.0f, qstr::forward_no_nail_fired);
+		qc::VR_Test_Check (0.0f, QS ("forward: no nail fired"));
 	}
 	else
 	{
@@ -279,7 +249,7 @@ void VR_PIT_Forward (Ent p)
 		float wn = qk::VR_PIT_STRAFE * qbi::cvar_hget (G->cvarh_vr_proj_inherit_fast_along);
 		float dn = qc::VR_DegreesBetween (E (n)->velocity, fwd);
 		t0 = QI ((qbi::fabs (gn - wn) <= 1.0f) && (dn <= 0.200000003f));
-		bi::sprintf (qstr::forward_nail_gains_1f_u_s, gn, wn, dn);
+		bi::sprintf (QS ("forward: nail gains %.1f u/s (want %.1f), %.2f deg off the aim"), gn, wn, dn);
 		qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 		bi::remove (Ent (n));
 	}
@@ -288,7 +258,7 @@ void VR_PIT_Forward (Ent p)
 	float wr = qk::VR_PIT_STRAFE * qbi::cvar_hget (G->cvarh_vr_proj_inherit_rocket_along);
 	float dr = qc::VR_DegreesBetween (E (r)->velocity, fwd);
 	t0 = QI ((qbi::fabs (gr - wr) <= 1.0f) && (dr <= 0.200000003f));
-	bi::sprintf (qstr::forward_rocket_gains_1f_u_s, gr, wr, dr);
+	bi::sprintf (QS ("forward: rocket gains %.1f u/s (want %.1f), %.2f deg off the aim"), gr, wr, dr);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	bi::remove (Ent (r));
 	p.set (&qfields::velocity, vel0);
@@ -322,13 +292,13 @@ void VR_PIT_Flick (Ent p)
 	float t2 = qbi::vlen (kept);
 	float t3 = qbi::vlen (want);
 	F (OFS_RETURN) = qbi::vlen (kept - want);
-	bi::sprintf (qstr::flick_hand_2f_m_s_grenade, t1, t2, t3, F (OFS_RETURN));
+	bi::sprintf (QS ("flick: hand %.2f m/s, grenade kept %.0f u/s (want %.0f; off by %.1f)"), t1, t2, t3, F (OFS_RETURN));
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	bi::remove (Ent (g_));
 	int r = qc::VR_FireRocketMissile (qk::cVR_MainHand).ofs ();
 	float dr = qc::VR_DegreesBetween (E (r)->velocity, fwd);
 	t0 = QI (dr <= qk::VR_PIT_AIM_DEG);
-	bi::sprintf (qstr::flick_rocket_2f_deg_off_the, dr);
+	bi::sprintf (QS ("flick: rocket %.2f deg off the aim"), dr);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	bi::remove (Ent (r));
 	p.set (&qfields::velocity, vel0);
@@ -343,7 +313,7 @@ void VR_PIT_Mock (Ent p)
 	{
 		qc::VR_PIT_Strafe (p);
 		qc::VR_PIT_Forward (p);
-		bi::cvar_set (qstr::vr_mock_swing, qstr::n0_35);
+		bi::cvar_set (QS ("vr_mock_swing"), QS ("0.35"));
 		qc::VR_PIT_To (1.0f, 2.0f);
 		return;
 	}
@@ -390,7 +360,7 @@ void VR_PIT_Flat (Ent p)
 		t0 = !qc::VR_HandMotionTracked (p, qk::cVR_MainHand) && qbi::vlen (hv) < 0.00999999978f;
 		float t1 = qbi::vlen (hv);
 		float t5 = qc::VR_HandMotionTracked (p, qk::cVR_MainHand);
-		bi::sprintf (qstr::flat_turn_the_hand_swings_2f,
+		bi::sprintf (QS ("flat turn: the hand swings %.2f m/s, reports %.2f m/s, motion tracked %g (hands tracked %g)"),
 		             swing,
 		             t1,
 		             t5,
@@ -400,11 +370,11 @@ void VR_PIT_Flat (Ent p)
 		glm::vec3 kept = qc::VR_PIT_Kept (self, Ent (g_));
 		t0 = qbi::vlen (kept) <= qk::VR_PIT_SPREAD;
 		F (OFS_RETURN) = qbi::vlen (kept);
-		bi::sprintf (qstr::flat_turn_grenade_kept_1f_u, F (OFS_RETURN));
+		bi::sprintf (QS ("flat turn: grenade kept %.1f u/s"), F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		bi::remove (Ent (g_));
 		p.set (&qfields::velocity, vel0);
-		bi::cvar_set (qstr::vr_handsource_gate, qstr::n0);
+		bi::cvar_set (QS ("vr_handsource_gate"), QS ("0"));
 		qc::VR_PIT_To (2.0f, 4.0f);
 		return;
 	}
@@ -412,7 +382,12 @@ void VR_PIT_Flat (Ent p)
 	{
 		t0 = qbi::vlen ((self->handvel * 1.0f) + (self->offhandvel * 0.0f));
 		float t90 = qc::VR_HandMotionTracked (p, qk::cVR_MainHand);
-		qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::projinherit_flat_turn_vr_handsource_gate, swing, t0, t90).bits ())));
+		qc::VR_Test_Print (Str (QI (
+		    bi::sprintf (QS ("projinherit: flat turn, vr_handsource_gate 0: the hand swings %.2f m/s, reports %.2f m/s, motion tracked %g\n"),
+		                 swing,
+		                 t0,
+		                 t90)
+		        .bits ())));
 		qc::VR_PIT_End ();
 	}
 }
@@ -426,14 +401,14 @@ void VR_ProjInheritTest_Frame ()
 	{
 		return;
 	}
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (p == G->world.ofs ())
 	{
 		return;
 	}
 	if (G->vr_pit_on != ask)
 	{
-		qc::VR_Test_Begin (qstr::projinherit);
+		qc::VR_Test_Begin (QS ("projinherit"));
 		G->vr_pit_on = ask;
 		G->vr_pit_rocket = qbi::cvar_hget (G->cvarh_vr_proj_inherit_rocket_across);
 		// vr_pit_rel = VRGetHandPos(cVR_MainHand) - p.origin;
@@ -449,7 +424,7 @@ void VR_ProjInheritTest_Frame ()
 	}
 	if ((G->time - G->vr_pit_t0) > qk::VR_PIT_GIVEUP)
 	{
-		bi::sprintf (qstr::timed_out_test_g_state_g, ask, G->vr_pit_s);
+		bi::sprintf (QS ("timed out: test %g, state %g"), ask, G->vr_pit_s);
 		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		qc::VR_PIT_End ();
 		return;

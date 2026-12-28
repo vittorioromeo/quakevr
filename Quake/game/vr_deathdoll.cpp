@@ -26,17 +26,6 @@ constexpr int VR_DeathDoll_Anim = 2305;
 constexpr int VR_DeathDoll_Make = 2306;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm deathdoll_s_s_body_made_moving {56497}; // "deathdoll: %s's body made, moving %v\n"
-constexpr game::StrImm player_body {56494}; // "player_body"
-constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
-constexpr game::StrImm progs_vrdoll_brawny_mdl {56492}; // "progs/vrdoll_brawny.mdl"
-constexpr game::StrImm progs_vrdoll_fem_mdl {56493}; // "progs/vrdoll_fem.mdl"
-constexpr game::StrImm progs_vrdoll_lean_mdl {56490}; // "progs/vrdoll_lean.mdl"
-constexpr game::StrImm progs_vrdoll_mdl {56491}; // "progs/vrdoll.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -48,27 +37,27 @@ namespace qc
 void VR_DeathDoll_Precache ()
 {
 	QCPP_FN (VR_DeathDoll_Precache);
-	float t0 = bi::fileexists (qstr::progs_vrdoll_lean_mdl);
+	float t0 = bi::fileexists (QS ("progs/vrdoll_lean.mdl"));
 	if (t0 != 0.0f)
 	{
-		bi::fileexists (qstr::progs_vrdoll_mdl);
+		bi::fileexists (QS ("progs/vrdoll.mdl"));
 	}
 	t0 = t0 && F (OFS_RETURN);
 	if (QI (t0))
 	{
-		bi::fileexists (qstr::progs_vrdoll_brawny_mdl);
+		bi::fileexists (QS ("progs/vrdoll_brawny.mdl"));
 	}
 	t0 = t0 && F (OFS_RETURN);
 	if (QI (t0))
 	{
-		bi::fileexists (qstr::progs_vrdoll_fem_mdl);
+		bi::fileexists (QS ("progs/vrdoll_fem.mdl"));
 	}
 	if (t0 && F (OFS_RETURN))
 	{
-		bi::precache_model (qstr::progs_vrdoll_lean_mdl);
-		bi::precache_model (qstr::progs_vrdoll_mdl);
-		bi::precache_model (qstr::progs_vrdoll_brawny_mdl);
-		bi::precache_model (qstr::progs_vrdoll_fem_mdl);
+		bi::precache_model (QS ("progs/vrdoll_lean.mdl"));
+		bi::precache_model (QS ("progs/vrdoll.mdl"));
+		bi::precache_model (QS ("progs/vrdoll_brawny.mdl"));
+		bi::precache_model (QS ("progs/vrdoll_fem.mdl"));
 		G->vr_deathdoll_models = 1.0f;
 	}
 }
@@ -88,19 +77,19 @@ float VR_DeathDoll_Avatar (Ent b, Ent p)
 	}
 	if (ab.x < 1.0f)
 	{
-		bi::setmodel (b, qstr::progs_vrdoll_lean_mdl);
+		bi::setmodel (b, QS ("progs/vrdoll_lean.mdl"));
 	}
 	else if (ab.x < 2.0f)
 	{
-		bi::setmodel (b, qstr::progs_vrdoll_mdl);
+		bi::setmodel (b, QS ("progs/vrdoll.mdl"));
 	}
 	else if (ab.x < 3.0f)
 	{
-		bi::setmodel (b, qstr::progs_vrdoll_brawny_mdl);
+		bi::setmodel (b, QS ("progs/vrdoll_brawny.mdl"));
 	}
 	else
 	{
-		bi::setmodel (b, qstr::progs_vrdoll_fem_mdl);
+		bi::setmodel (b, QS ("progs/vrdoll_fem.mdl"));
 	}
 	bi::setsize (b, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// (an offset from 1: the engine's ragdoll and drawing scale)
@@ -153,8 +142,8 @@ float VR_DeathDoll_Make (Ent p)
 		return 0.0f;
 	}
 	int b = bi::spawn ().ofs ();
-	Ent (b).set (&qfields::classname, qstr::player_body);
-	bi::setmodel (Ent (b), qstr::progs_player_mdl);
+	Ent (b).set (&qfields::classname, QS ("player_body"));
+	bi::setmodel (Ent (b), QS ("progs/player.mdl"));
 	bi::setsize (Ent (b), qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	bi::setorigin (Ent (b), E (p)->origin);
 	Ent (b).set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -232,7 +221,7 @@ float VR_DeathDoll_Make (Ent p)
 	Ent (b).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	bi::setorigin (Ent (b), E (b)->origin);
 	p.set (&qfields::vr_deathdoll_body, Ent (b));
-	bi::dprint (bi::sprintf (qstr::deathdoll_s_s_body_made_moving, E (p)->netname.bits (), E (b)->velocity));
+	bi::dprint (bi::sprintf (QS ("deathdoll: %s's body made, moving %v\n"), E (p)->netname.bits (), E (b)->velocity));
 	return 1.0f;
 }
 } // namespace qc

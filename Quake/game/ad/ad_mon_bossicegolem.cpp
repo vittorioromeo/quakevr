@@ -208,41 +208,6 @@ constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SUB_Null_pain = 9732;
 constexpr int ad_funcbreakable_use = 9971;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm at {53810}; // " at "
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {68037}; // "....... "
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm golem_death_wav {69206}; // "golem/death.wav"
-constexpr game::StrImm golem_groundslam_wav {69204}; // "golem/groundslam.wav"
-constexpr game::StrImm golem_iceshard1_wav {70225}; // "golem/iceshard1.wav"
-constexpr game::StrImm golem_iceshard2_wav {70226}; // "golem/iceshard2.wav"
-constexpr game::StrImm golem_iceshard3_wav {70227}; // "golem/iceshard3.wav"
-constexpr game::StrImm golem_iceshard_impact_wav {67654}; // "golem/iceshard_impact.wav"
-constexpr game::StrImm golem_icestorm_wav {70231}; // "golem/icestorm.wav"
-constexpr game::StrImm golem_idle1a_wav {69209}; // "golem/idle1a.wav"
-constexpr game::StrImm golem_idle1b_wav {69210}; // "golem/idle1b.wav"
-constexpr game::StrImm golem_idle2a_wav {69211}; // "golem/idle2a.wav"
-constexpr game::StrImm golem_idle2b_wav {69212}; // "golem/idle2b.wav"
-constexpr game::StrImm golem_melee_pound_wav {69202}; // "golem/melee_pound.wav"
-constexpr game::StrImm golem_melee_punch_wav {69203}; // "golem/melee_punch.wav"
-constexpr game::StrImm golem_melee_swipe_wav {69201}; // "golem/melee_swipe.wav"
-constexpr game::StrImm golem_pain1_wav {69213}; // "golem/pain1.wav"
-constexpr game::StrImm golem_pain2_wav {69214}; // "golem/pain2.wav"
-constexpr game::StrImm golem_sight_wav {69215}; // "golem/sight.wav"
-constexpr game::StrImm golem_wakestatue_wav {69207}; // "golem/wakestatue.wav"
-constexpr game::StrImm hp {67610}; // ") HP ("
-constexpr game::StrImm missing_targetname_name_nl {70241}; // ".......... Missing targetname name!\n"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm nl_2 {53510}; // "\n"
-constexpr game::StrImm progs_mon_bossicegolem_mdl {70236}; // "progs/mon_bossicegolem.mdl"
-constexpr game::StrImm space_slash_space {66996}; // " / "
-constexpr game::StrImm tether_marker_not_path_corner_nl {70235}; // "...... Tether marker not path_corner!\n"
-constexpr game::StrImm trig {67612}; // ") Trig ("
-constexpr game::StrImm was_shattered_by_the_ice_golem {70240}; // " was shattered by the Ice Golem\n"
-constexpr game::StrImm wave {69817}; // "...... Wave ("
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -317,15 +282,15 @@ void ad_iceg_WaveSetupHP (Ent self)
 		self.set (&qfields::health, ((self->ad_bosswavetotal - self->ad_bosswave) + 1.0f) * self->ad_bosswaveqty);
 		self.set (&qfields::ad_bosswavetrig, self->health - self->ad_bosswaveqty);
 	}
-	game::dprint (qstr::wave,
+	game::dprint (QS ("\333\302\317\323\323\335 Wave ("),
 	              self->ad_bosswave,
-	              qstr::space_slash_space,
+	              QS (" / "),
 	              self->ad_bosswavetotal,
-	              qstr::hp,
+	              QS (") HP ("),
 	              self->health,
-	              qstr::trig,
+	              QS (") Trig ("),
 	              self->ad_bosswavetrig,
-	              qstr::nl);
+	              QS (")\n"));
 }
 
 // ad/ad_mon_bossicegolem.qc:138
@@ -334,7 +299,7 @@ float ad_iceg_WaveCheck ()
 	QCPP_FN (ad_iceg_WaveCheck);
 	if (E (G->self)->health > 1.0f && E (G->self)->health < E (G->self)->ad_bosswavetrig)
 	{
-		game::self ().set (&qfields::noise, qstr::empty);
+		game::self ().set (&qfields::noise, QS (""));
 		switch (qcpp_case (E (G->self)->ad_bosswave))
 		{
 			case 1:
@@ -350,12 +315,12 @@ float ad_iceg_WaveCheck ()
 				game::self ().set (&qfields::noise, E (G->self)->noise4);
 				break;
 		}
-		if (QI (QCPP_SNE (E (G->self)->noise, qstr::empty)))
+		if (QI (QCPP_SNE (E (G->self)->noise, QS (""))))
 		{
 			game::self ().set (&qfields::ad_attachment2, bi::find (G->world, fld::targetname, E (G->self)->noise));
 			if (E (E (G->self)->ad_attachment2)->ad_classtype == qk::ad_CT_MONICEGOLEMWAVE)
 			{
-				if (QI (QCPP_SNE (E (E (G->self)->ad_attachment2)->target, qstr::empty)))
+				if (QI (QCPP_SNE (E (E (G->self)->ad_attachment2)->target, QS (""))))
 				{
 					qc::ad_trigger_strs (Str (QI (E (E (G->self)->ad_attachment2)->target.bits ())), G->self);
 				}
@@ -632,7 +597,7 @@ static void ad_iceg_knock12_act (Ent self)
 	QCPP_VM ();
 	// void() ad_iceg_knock12 = [ $knock12, ad_iceg_knock13 ] {ad_iceg_mcharge(5);
 	qc::ad_iceg_mcharge (self, 5.0f);
-	qc::sound (self, qk::CHAN_VOICE, qstr::golem_melee_swipe_wav, 1.0f, qk::ATTN_IDLE);
+	qc::sound (self, qk::CHAN_VOICE, QS ("golem/melee_swipe.wav"), 1.0f, qk::ATTN_IDLE);
 }
 
 // ad/ad_mon_bossicegolem.qc:375
@@ -641,7 +606,7 @@ static void ad_iceg_knock16_act (Ent)
 	QCPP_VM ();
 	// void() ad_iceg_knock16 = [ $knock16, ad_iceg_knock17 ] {ad_iceg_mcharge(1);
 	qc::ad_iceg_mcharge (game::self (), 1.0f);
-	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_melee_punch_wav);
+	game::self ().set (&qfields::ad_meleehitsound, QS ("golem/melee_punch.wav"));
 	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (30.0f);
 	if (E (G->self)->ad_meleecontact == 0.0f)
@@ -731,15 +696,15 @@ void ad_iceg_icestorm (Ent self, Ent ad_targ)
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.300000012f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::golem_iceshard1_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("golem/iceshard1.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	else if (self->lip < 0.600000024f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::golem_iceshard2_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("golem/iceshard2.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	else
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::golem_iceshard3_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("golem/iceshard3.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::ad_ai_face (self);
 	bi::makevectors (self->angles);
@@ -785,7 +750,7 @@ static void ad_iceg_magic1_act (Ent self)
 	qc::ad_iceg_magtime (self);
 	qc::ad_ai_face (self);
 	self.set (&qfields::ad_pain_finished, G->time + 1.5f);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::golem_icestorm_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("golem/icestorm.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_bossicegolem.qc:541
@@ -919,7 +884,7 @@ static void ad_iceg_stomp13_act (Ent)
 	QCPP_VM ();
 	// void() ad_iceg_stomp13 = [ $stomp13, ad_iceg_stomp14 ] {
 	qc::ad_iceg_footstomp (game::self ());
-	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_groundslam_wav);
+	game::self ().set (&qfields::ad_meleehitsound, QS ("golem/groundslam.wav"));
 	qc::ad_ai_shockwave (qk::ad_MONAI_STOMPIMPACT,
 	                     qk::ad_MONAI_STOMPDAMAGE,
 	                     qk::ad_MONAI_STOMPICERADIUS,
@@ -1136,7 +1101,7 @@ void ad_iceg_waveboundary (Ent self)
 	}
 	self.set (&qfields::style, qk::ad_ICEG_PHASE3);
 	qc::ad_Resist_ChangeType (self, 1.0f);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::golem_icestorm_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("golem/icestorm.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::ad_walkframe, 0.0f);
 	qc::ad_iceg_turnframe (self);
 }
@@ -1187,7 +1152,7 @@ void ad_iceg_startfade ()
 {
 	QCPP_FN (ad_iceg_startfade);
 	const Ent self = game::self ();
-	if (QI (QCPP_SNE (self->ad_message2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_message2, QS (""))))
 	{
 		qc::ad_trigger_strs (self->ad_message2, G->self);
 	}
@@ -1247,7 +1212,7 @@ void ad_iceg_die (Ent self)
 	// Heavy Water
 	self.set (&qfields::style, qk::ad_ICEG_PHASE4);
 	self.set (&qfields::max_health, qk::ad_MON_GIBEXPLOSION);
-	qc::sound (self, qk::CHAN_BODY, qstr::golem_death_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_BODY, QS ("golem/death.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	game::playFrame (game::Fn (fnum::ad_iceg_death1), self);
 }
@@ -1309,7 +1274,7 @@ static void ad_iceg_wake1_act (Ent self)
 	// Reset attack system
 	self.set (&qfields::ad_attack_finished, G->time + 2.0f);
 	qc::ad_iceg_birth (self);
-	qc::sound (self, qk::CHAN_BODY, qstr::golem_wakestatue_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_BODY, QS ("golem/wakestatue.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_bossicegolem.qc:950
@@ -1423,16 +1388,16 @@ void ad_iceg_setup ()
 	bi::droptofloor ();
 	if (!QI (qc::ad_walkmove (self, 0.0f, 0.0f)))
 	{
-		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->classname, qstr::at, self->origin, qstr::nl_2);
+		game::dprint (QS ("\333\323\324\325\303\313\335 "), self->classname, QS (" at "), self->origin, QS ("\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		bi::remove (G->self);
 	}
-	if (QI (QCPP_SNE (self->ad_tethertarget, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_tethertarget, QS (""))))
 	{
 		self.set (&qfields::ad_movelast, bi::find (G->world, fld::targetname, self->ad_tethertarget));
 		if (E (self->ad_movelast)->ad_classtype != qk::ad_CT_PATHCORNER)
 		{
-			bi::dprint (qstr::tether_marker_not_path_corner_nl);
+			bi::dprint (QS ("\333\311\303\305\307\335 Tether marker not path_corner!\n"));
 			qc::ad_spawn_marker (E (self->ad_movelast)->origin, qk::ad_SPNMARK_YELLOW);
 			self.set (&qfields::ad_movelast, G->world);
 		}
@@ -1445,11 +1410,11 @@ void ad_iceg_setup ()
 			self.set (&qfields::ad_tetherrange, qk::ad_MONAI_MAXICEG);
 		}
 	}
-	self.set (&qfields::ad_tethertarget, qstr::empty);
+	self.set (&qfields::ad_tethertarget, QS (""));
 	self.set (&qfields::ad_message2, self->target);
-	self.set (&qfields::ad_deathtarget, qstr::empty);
-	self.set (&qfields::ad_target2, qstr::empty);
-	self.set (&qfields::target, qstr::empty);
+	self.set (&qfields::ad_deathtarget, QS (""));
+	self.set (&qfields::ad_target2, QS (""));
+	self.set (&qfields::target, QS (""));
 	self.set (&qfields::use, game::Fn (fnum::ad_iceg_wake1));
 }
 
@@ -1461,7 +1426,7 @@ void ad_monster_icegolem (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_bossicegolem_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_bossicegolem.mdl"));
 	bi::precache_model (self->mdl);
 	// Ground shockwave
 	bi::precache_model (Str (G->ad_MODEL_PROJ_RINGSHOCK));
@@ -1478,28 +1443,28 @@ void ad_monster_icegolem (Ent self)
 	self.set (&qfields::ad_gib2mdl, game::Str (G->ad_MODEL_PROJ_GROCK2));
 	self.set (&qfields::ad_gib2frame, 9.0f);
 	self.set (&qfields::ad_gib1frame, 9.0f);
-	self.set (&qfields::ad_idle_sound, qstr::golem_idle1a_wav);
-	self.set (&qfields::ad_idle_sound2, qstr::golem_idle1b_wav);
-	self.set (&qfields::ad_idle_soundcom, qstr::golem_idle2a_wav);
-	self.set (&qfields::ad_idle_soundcom2, qstr::golem_idle2b_wav);
+	self.set (&qfields::ad_idle_sound, QS ("golem/idle1a.wav"));
+	self.set (&qfields::ad_idle_sound2, QS ("golem/idle1b.wav"));
+	self.set (&qfields::ad_idle_soundcom, QS ("golem/idle2a.wav"));
+	self.set (&qfields::ad_idle_soundcom2, QS ("golem/idle2b.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
 	bi::precache_sound (self->ad_idle_soundcom);
 	bi::precache_sound (self->ad_idle_soundcom2);
-	bi::precache_sound (qstr::golem_wakestatue_wav);
-	bi::precache_sound (qstr::golem_melee_swipe_wav);
-	bi::precache_sound (qstr::golem_melee_punch_wav);
-	bi::precache_sound (qstr::golem_melee_pound_wav);
-	bi::precache_sound (qstr::golem_groundslam_wav);
+	bi::precache_sound (QS ("golem/wakestatue.wav"));
+	bi::precache_sound (QS ("golem/melee_swipe.wav"));
+	bi::precache_sound (QS ("golem/melee_punch.wav"));
+	bi::precache_sound (QS ("golem/melee_pound.wav"));
+	bi::precache_sound (QS ("golem/groundslam.wav"));
 	bi::precache_sound (Str (G->ad_SOUND_BRK_ROCK));
 	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK1));
 	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK2));
-	if (QCPP_SEQ (self->ad_brkobj1, qstr::empty))
+	if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 	{
 		self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK1A));
 	}
 	bi::precache_model (self->ad_brkobj1);
-	if (QCPP_SEQ (self->ad_brkobj2, qstr::empty))
+	if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 	{
 		self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK1B));
 	}
@@ -1528,19 +1493,19 @@ void ad_monster_icegolem (Ent self)
 	{
 		self.set (&qfields::ad_brkfade, 4.0f);
 	}
-	bi::precache_sound (qstr::golem_icestorm_wav);
-	bi::precache_sound (qstr::golem_iceshard1_wav);
-	bi::precache_sound (qstr::golem_iceshard2_wav);
-	bi::precache_sound (qstr::golem_iceshard3_wav);
-	bi::precache_sound (qstr::golem_iceshard_impact_wav);
+	bi::precache_sound (QS ("golem/icestorm.wav"));
+	bi::precache_sound (QS ("golem/iceshard1.wav"));
+	bi::precache_sound (QS ("golem/iceshard2.wav"));
+	bi::precache_sound (QS ("golem/iceshard3.wav"));
+	bi::precache_sound (QS ("golem/iceshard_impact.wav"));
 	// Shard impact (ne_ruin)
 	bi::precache_model (Str (G->ad_SEXP_ICE_BIG));
-	self.set (&qfields::ad_pain_sound, qstr::golem_pain1_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::golem_pain2_wav);
+	self.set (&qfields::ad_pain_sound, QS ("golem/pain1.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("golem/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
-	bi::precache_sound (qstr::golem_death_wav);
-	self.set (&qfields::ad_sight_sound, qstr::golem_sight_wav);
+	bi::precache_sound (QS ("golem/death.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("golem/sight.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -1556,7 +1521,7 @@ void ad_monster_icegolem (Ent self)
 	self.set (&qfields::ad_bossflag, 1.0f);
 	// Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_shattered_by_the_ice_golem);
+	self.set (&qfields::ad_deathstring, QS (" was shattered by the Ice Golem\n"));
 	// Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// Model starts animations at 10fps
@@ -1570,9 +1535,9 @@ void ad_monster_icegolem (Ent self)
 	self.set (&qfields::ad_classgroup, qk::ad_CG_STONE);
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	self.set (&qfields::style, 0.0f);
-	if (QCPP_SEQ (self->targetname, qstr::empty))
+	if (QCPP_SEQ (self->targetname, QS ("")))
 	{
-		bi::dprint (qstr::missing_targetname_name_nl);
+		bi::dprint (QS ("\333\311\303\305\307\317\314\305\315\335 Missing targetname name!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		return;
 	}

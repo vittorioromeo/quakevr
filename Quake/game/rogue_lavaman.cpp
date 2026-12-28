@@ -171,34 +171,6 @@ constexpr int monster_lava_man = 7540;
 constexpr int SUB_Remove = 881;
 constexpr int lavaman_force_death = 8797;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm assertion_failure_nl_lavaman_missile_at {
-    62396}; // "Assertion failure!\n'lavaman_missile' at 378\nExpression ..."
-constexpr game::StrImm boss1_death_wav {61930}; // "boss1/death.wav"
-constexpr game::StrImm boss1_out1_wav {61922}; // "boss1/out1.wav"
-constexpr game::StrImm boss1_pain_wav {61941}; // "boss1/pain.wav"
-constexpr game::StrImm boss1_sight1_wav {61923}; // "boss1/sight1.wav"
-constexpr game::StrImm boss1_throw_wav {61934}; // "boss1/throw.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm lavaman_ball {62398}; // "lavaman_ball"
-constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm owned_mg3_progs_lavaman_mdl {56463}; // "owned/mg3/progs/lavaman.mdl"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
-constexpr game::StrImm progs_lavaman_mdl {62399}; // "progs/lavaman.mdl"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm sound_boss1_death_wav {62401}; // "sound/boss1/death.wav"
-constexpr game::StrImm sound_boss1_out1_wav {62402}; // "sound/boss1/out1.wav"
-constexpr game::StrImm sound_boss1_pain_wav {62403}; // "sound/boss1/pain.wav"
-constexpr game::StrImm sound_boss1_sight1_wav {62404}; // "sound/boss1/sight1.wav"
-constexpr game::StrImm sound_boss1_throw_wav {62405}; // "sound/boss1/throw.wav"
-constexpr game::StrImm sound_misc_power_wav {62406}; // "sound/misc/power.wav"
-constexpr game::StrImm sound_weapons_rocket1i_wav {62242}; // "sound/weapons/rocket1i.wav"
-constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -252,7 +224,7 @@ void lavaman_hunt (Ent self)
 	if (E (self->enemy)->health <= 0.0f)
 	{
 		glm::vec3 viewPoint = self->origin + glm::vec3 (0.0f, 0.0f, 96.0f);
-		int possibleEnemy = bi::find (self->enemy, fld::classname, qstr::player).ofs ();
+		int possibleEnemy = bi::find (self->enemy, fld::classname, QS ("player")).ofs ();
 		bi::traceline (viewPoint, E (possibleEnemy)->origin, 1.0f, G->world);
 		if (G->trace_fraction == 1.0f)
 		{
@@ -289,7 +261,7 @@ static void lavaman_idle1_act (Ent self)
 	// void() lavaman_idle1    =[    $walk1, lavaman_idle2 ]
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::boss1_sight1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("boss1/sight1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 }
 
@@ -341,7 +313,7 @@ static void lavaman_shocka1_act (Ent self)
 	// void() lavaman_shocka1 =[ $shocka1, lavaman_shocka2 ] {if(self.mg3_lavaman) sound(self, CHAN_VOICE, "boss1/pain.wav", 1, ATTN_NORM);};
 	if (self->mg3_lavaman != 0.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::boss1_pain_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("boss1/pain.wav"), 1.0f, qk::ATTN_NORM);
 	}
 }
 
@@ -373,7 +345,7 @@ static void lavaman_death9_act (Ent self)
 	QCPP_VM ();
 	// void() lavaman_death9 = [$death9, lavaman_death10]
 	glm::vec3 ternary;
-	qc::sound (self, qk::CHAN_BODY, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_BODY, QS ("boss1/out1.wav"), 1.0f, qk::ATTN_NORM);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	// (MG3's in the lava below it)
@@ -418,7 +390,7 @@ void lavaman_touch ()
 	float damg = 40.0f;
 	if (E (G->other)->health != 0.0f)
 	{
-		if (QCPP_SEQ (E (G->other)->classname, qstr::monster_shambler))
+		if (QCPP_SEQ (E (G->other)->classname, QS ("monster_shambler")))
 		{
 			// mostly immune
 			damg = damg * 0.5f;
@@ -457,7 +429,7 @@ void lavaman_missile (Ent self, float AttackNumber)
 	{
 		if (!(AttackNumber == 2.0f))
 		{
-			bi::bprint (qstr::assertion_failure_nl_lavaman_missile_at);
+			bi::bprint (QS ("Assertion failure!\n'lavaman_missile' at 378\nExpression is false: 'AttackNumber == 2'\n"));
 		}
 		org = ((self->origin + (G->v_forward * 40.0f)) - (G->v_right * 75.0f)) + (G->v_up * 125.0f);
 	}
@@ -484,8 +456,8 @@ void lavaman_missile (Ent self, float AttackNumber)
 	Ent (fireball).set (&qfields::solid, qk::SOLID_BBOX);
 	Ent (fireball).set (&qfields::angles, bi::vectoangles (vec));
 	Ent (fireball).set (&qfields::touch, game::Fn (fnum::lavaman_touch));
-	Ent (fireball).set (&qfields::classname, qstr::lavaman_ball);
-	bi::setmodel (Ent (fireball), qstr::progs_lavaball_mdl);
+	Ent (fireball).set (&qfields::classname, QS ("lavaman_ball"));
+	bi::setmodel (Ent (fireball), QS ("progs/lavaball.mdl"));
 	bi::setsize (Ent (fireball), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (fireball), org);
 	Ent (fireball).set (&qfields::velocity, (vec * 600.0f) * t);
@@ -493,7 +465,7 @@ void lavaman_missile (Ent self, float AttackNumber)
 	Ent (fireball).set (&qfields::avelocity, glm::vec3 (200.0f, 100.0f, 300.0f));
 	Ent (fireball).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	Ent (fireball).set (&qfields::nextthink, G->time + 6.0f);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_throw_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("boss1/throw.wav"), 1.0f, qk::ATTN_NORM);
 	if (E (self->enemy)->health <= 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::lavaman_idle1), self);
@@ -515,7 +487,8 @@ void lavaman_awake (Ent self)
 		self.set (&qfields::yaw_speed, 20.0f);
 	}
 	bi::setmodel (self,
-	              Str (self->mg3_lavaman != 0.0f ? qstr::owned_mg3_progs_lavaman_mdl.id () : qstr::progs_lavaman_mdl.id ()));
+	              Str (self->mg3_lavaman != 0.0f ? QS ("owned/mg3/progs/lavaman.mdl").id ()
+	                                             : QS ("progs/lavaman.mdl").id ()));
 	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 48.0f));
 	self.set (&qfields::health, 1250.0f + (250.0f * qbi::cvar_hget (G->cvarh_skill)));
@@ -539,7 +512,7 @@ void lavaman_awake (Ent self)
 	{
 		if (!QI ((float)((int)E (G->activator)->flags & (int)qk::FL_NOTARGET)))
 		{
-			if (QCPP_SEQ (E (G->activator)->classname, qstr::player))
+			if (QCPP_SEQ (E (G->activator)->classname, QS ("player")))
 			{
 				self.set (&qfields::enemy, G->activator);
 			}
@@ -570,23 +543,23 @@ void monster_lava_man (Ent self)
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/lavaball.mdl", "progs/lavaman.mdl", "sound/boss1/death.wav", "sound/boss1/out1.wav") && VR_Has4("sound/boss1/pain.wav",
-	float t0 = qc::VR_Has4 (qstr::progs_lavaball_mdl,
-	                        qstr::progs_lavaman_mdl,
-	                        qstr::sound_boss1_death_wav,
-	                        qstr::sound_boss1_out1_wav);
+	float t0 = qc::VR_Has4 (QS ("progs/lavaball.mdl"),
+	                        QS ("progs/lavaman.mdl"),
+	                        QS ("sound/boss1/death.wav"),
+	                        QS ("sound/boss1/out1.wav"));
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_boss1_pain_wav,
-		                              qstr::sound_boss1_sight1_wav,
-		                              qstr::sound_boss1_throw_wav,
-		                              qstr::sound_misc_power_wav);
+		F (OFS_RETURN) = qc::VR_Has4 (QS ("sound/boss1/pain.wav"),
+		                              QS ("sound/boss1/sight1.wav"),
+		                              QS ("sound/boss1/throw.wav"),
+		                              QS ("sound/misc/power.wav"));
 	}
 	t0 = t0 && F (OFS_RETURN);
 	if (QI (t0))
 	{
-		t90 = qc::VR_Has4 (qstr::sound_weapons_rocket1i_wav, qstr::empty, qstr::empty, qstr::empty);
+		t90 = qc::VR_Has4 (QS ("sound/weapons/rocket1i.wav"), QS (""), QS (""), QS (""));
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && t90), qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && t90), QS ("Rogue"))))
 	{
 		return;
 	}
@@ -595,15 +568,15 @@ void monster_lava_man (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_lavaman_mdl);
-	bi::precache_model (qstr::progs_lavaball_mdl);
-	bi::precache_sound (qstr::weapons_rocket1i_wav);
-	bi::precache_sound (qstr::boss1_out1_wav);
-	bi::precache_sound (qstr::boss1_sight1_wav);
-	bi::precache_sound (qstr::misc_power_wav);
-	bi::precache_sound (qstr::boss1_throw_wav);
-	bi::precache_sound (qstr::boss1_pain_wav);
-	bi::precache_sound (qstr::boss1_death_wav);
+	bi::precache_model (QS ("progs/lavaman.mdl"));
+	bi::precache_model (QS ("progs/lavaball.mdl"));
+	bi::precache_sound (QS ("weapons/rocket1i.wav"));
+	bi::precache_sound (QS ("boss1/out1.wav"));
+	bi::precache_sound (QS ("boss1/sight1.wav"));
+	bi::precache_sound (QS ("misc/power.wav"));
+	bi::precache_sound (QS ("boss1/throw.wav"));
+	bi::precache_sound (QS ("boss1/pain.wav"));
+	bi::precache_sound (QS ("boss1/death.wav"));
 	qc::monster_add_to_counter (self);
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
@@ -617,8 +590,8 @@ void monster_lava_man (Ent self)
 // clang-format off
 static constexpr game::Frame frames_rogue_lavaman[] = {
 	// rogue_lavaman.qc:102
-	{fnum::lavaman_rise1, 0, fnum::lavaman_rise2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM); }}, // $rise1
-	{fnum::lavaman_rise2, 1, fnum::lavaman_rise3, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::boss1_sight1_wav, 1.0f, qk::ATTN_NORM); }}, // $rise2
+	{fnum::lavaman_rise1, 0, fnum::lavaman_rise2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, QS ("boss1/out1.wav"), 1.0f, qk::ATTN_NORM); }}, // $rise1
+	{fnum::lavaman_rise2, 1, fnum::lavaman_rise3, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, QS ("boss1/sight1.wav"), 1.0f, qk::ATTN_NORM); }}, // $rise2
 	{fnum::lavaman_rise3, 2, fnum::lavaman_rise4}, // $rise3
 	{fnum::lavaman_rise4, 3, fnum::lavaman_rise5}, // $rise4
 	{fnum::lavaman_rise5, 4, fnum::lavaman_rise6}, // $rise5
@@ -750,7 +723,7 @@ static constexpr game::Frame frames_rogue_lavaman[] = {
 	{fnum::lavaman_shocka10, 89, fnum::lavaman_run1}, // $shocka10
 
 	// rogue_lavaman.qc:292
-	{fnum::lavaman_death1, 48, fnum::lavaman_death2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::boss1_death_wav, 1.0f, qk::ATTN_NORM); }}, // $death1
+	{fnum::lavaman_death1, 48, fnum::lavaman_death2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, QS ("boss1/death.wav"), 1.0f, qk::ATTN_NORM); }}, // $death1
 	{fnum::lavaman_death2, 49, fnum::lavaman_death3}, // $death2
 	{fnum::lavaman_death3, 50, fnum::lavaman_death4}, // $death3
 	{fnum::lavaman_death4, 51, fnum::lavaman_death5}, // $death4

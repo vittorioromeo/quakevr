@@ -42,31 +42,6 @@ constexpr int effect_finale = 6567;
 constexpr int info_startendtext_use = 6568;
 constexpr int info_startendtext = 6569;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ambience_thunder1_wav {56748}; // "ambience/thunder1.wav"
-constexpr game::StrImm ambient_fanblow_wav {62144}; // "ambient/fanblow.wav"
-constexpr game::StrImm ambient_humming_wav {62138}; // "ambient/humming.wav"
-constexpr game::StrImm ambient_riftpowr_wav {62148}; // "ambient/riftpowr.wav"
-constexpr game::StrImm ambient_runwater_wav {62142}; // "ambient/runwater.wav"
-constexpr game::StrImm ambient_rushing_wav {62140}; // "ambient/rushing.wav"
-constexpr game::StrImm ambient_waterfal_wav {62146}; // "ambient/waterfal.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm hipnotic {62108}; // "Hipnotic"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm misc_r_tele1_wav {56854}; // "misc/r_tele1.wav"
-constexpr game::StrImm no_target_in_finale {62150}; // "no target in finale"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm sound_ambient_fanblow_wav {62143}; // "sound/ambient/fanblow.wav"
-constexpr game::StrImm sound_ambient_humming_wav {62137}; // "sound/ambient/humming.wav"
-constexpr game::StrImm sound_ambient_riftpowr_wav {62147}; // "sound/ambient/riftpowr.wav"
-constexpr game::StrImm sound_ambient_runwater_wav {62141}; // "sound/ambient/runwater.wav"
-constexpr game::StrImm sound_ambient_rushing_wav {62139}; // "sound/ambient/rushing.wav"
-constexpr game::StrImm sound_ambient_waterfal_wav {62145}; // "sound/ambient/waterfal.wav"
-constexpr game::StrImm sound_misc_null_wav {62123}; // "sound/misc/null.wav"
-constexpr game::StrImm sound_misc_r_tele1_wav {62149}; // "sound/misc/r_tele1.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -87,7 +62,7 @@ void play_sound_use (Ent self)
 			return;
 		}
 		self.set (&qfields::state, 0.0f);
-		qc::sound (self, self->impulse, qstr::misc_null_wav, self->volume, self->speed);
+		qc::sound (self, self->impulse, QS ("misc/null.wav"), self->volume, self->speed);
 		return;
 	}
 	qc::sound (self, self->impulse, self->noise, self->volume, self->speed);
@@ -123,13 +98,13 @@ void play_sound_triggered (Ent self)
 {
 	QCPP_FN (play_sound_triggered);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/misc/null.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
 	bi::precache_sound (self->noise);
-	bi::precache_sound (qstr::misc_null_wav);
+	bi::precache_sound (QS ("misc/null.wav"));
 	if (self->volume == 0.0f)
 	{
 		self.set (&qfields::volume, 1.0f);
@@ -170,8 +145,8 @@ void play_sound (Ent self)
 {
 	QCPP_FN (play_sound);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/misc/null.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -208,12 +183,12 @@ void random_thunder (Ent self)
 {
 	QCPP_FN (random_thunder);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/misc/null.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_thunder1_wav);
+	self.set (&qfields::noise, QS ("ambience/thunder1.wav"));
 	qc::play_sound (self);
 	self.set (&qfields::impulse, 6.0f);
 }
@@ -232,12 +207,12 @@ void random_thunder_triggered (Ent self)
 {
 	QCPP_FN (random_thunder_triggered);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/misc/null.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_thunder1_wav);
+	self.set (&qfields::noise, QS ("ambience/thunder1.wav"));
 	qc::play_sound_triggered (self);
 	self.set (&qfields::impulse, 6.0f);
 }
@@ -250,8 +225,8 @@ void ambient_humming (Ent self)
 {
 	QCPP_FN (ambient_humming);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_ambient_humming_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/ambient/humming.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -259,8 +234,8 @@ void ambient_humming (Ent self)
 	{
 		self.set (&qfields::volume, 0.5f);
 	}
-	bi::precache_sound (qstr::ambient_humming_wav);
-	bi::ambientsound (self->origin, qstr::ambient_humming_wav, self->volume, qk::ATTN_STATIC);
+	bi::precache_sound (QS ("ambient/humming.wav"));
+	bi::ambientsound (self->origin, QS ("ambient/humming.wav"), self->volume, qk::ATTN_STATIC);
 }
 
 /*QUAKED ambient_rushing (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -271,8 +246,8 @@ void ambient_rushing (Ent self)
 {
 	QCPP_FN (ambient_rushing);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_ambient_rushing_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/ambient/rushing.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -280,8 +255,8 @@ void ambient_rushing (Ent self)
 	{
 		self.set (&qfields::volume, 0.5f);
 	}
-	bi::precache_sound (qstr::ambient_rushing_wav);
-	bi::ambientsound (self->origin, qstr::ambient_rushing_wav, self->volume, qk::ATTN_STATIC);
+	bi::precache_sound (QS ("ambient/rushing.wav"));
+	bi::ambientsound (self->origin, QS ("ambient/rushing.wav"), self->volume, qk::ATTN_STATIC);
 }
 
 /*QUAKED ambient_running_water (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -292,8 +267,8 @@ void ambient_running_water (Ent self)
 {
 	QCPP_FN (ambient_running_water);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_ambient_runwater_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/ambient/runwater.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -301,8 +276,8 @@ void ambient_running_water (Ent self)
 	{
 		self.set (&qfields::volume, 0.5f);
 	}
-	bi::precache_sound (qstr::ambient_runwater_wav);
-	bi::ambientsound (self->origin, qstr::ambient_runwater_wav, self->volume, qk::ATTN_STATIC);
+	bi::precache_sound (QS ("ambient/runwater.wav"));
+	bi::ambientsound (self->origin, QS ("ambient/runwater.wav"), self->volume, qk::ATTN_STATIC);
 }
 
 /*QUAKED ambient_fan_blowing (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -313,8 +288,8 @@ void ambient_fan_blowing (Ent self)
 {
 	QCPP_FN (ambient_fan_blowing);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_ambient_fanblow_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/ambient/fanblow.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -322,8 +297,8 @@ void ambient_fan_blowing (Ent self)
 	{
 		self.set (&qfields::volume, 0.5f);
 	}
-	bi::precache_sound (qstr::ambient_fanblow_wav);
-	bi::ambientsound (self->origin, qstr::ambient_fanblow_wav, self->volume, qk::ATTN_STATIC);
+	bi::precache_sound (QS ("ambient/fanblow.wav"));
+	bi::ambientsound (self->origin, QS ("ambient/fanblow.wav"), self->volume, qk::ATTN_STATIC);
 }
 
 /*QUAKED ambient_waterfall (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -334,8 +309,8 @@ void ambient_waterfall (Ent self)
 {
 	QCPP_FN (ambient_waterfall);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_ambient_waterfal_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/ambient/waterfal.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -343,8 +318,8 @@ void ambient_waterfall (Ent self)
 	{
 		self.set (&qfields::volume, 0.5f);
 	}
-	bi::precache_sound (qstr::ambient_waterfal_wav);
-	bi::ambientsound (self->origin, qstr::ambient_waterfal_wav, self->volume, qk::ATTN_STATIC);
+	bi::precache_sound (QS ("ambient/waterfal.wav"));
+	bi::ambientsound (self->origin, QS ("ambient/waterfal.wav"), self->volume, qk::ATTN_STATIC);
 }
 
 /*QUAKED ambient_riftpower (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -355,8 +330,8 @@ void ambient_riftpower (Ent self)
 {
 	QCPP_FN (ambient_riftpower);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_ambient_riftpowr_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/ambient/riftpowr.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -364,8 +339,8 @@ void ambient_riftpower (Ent self)
 	{
 		self.set (&qfields::volume, 0.5f);
 	}
-	bi::precache_sound (qstr::ambient_riftpowr_wav);
-	bi::ambientsound (self->origin, qstr::ambient_riftpowr_wav, self->volume, qk::ATTN_STATIC);
+	bi::precache_sound (QS ("ambient/riftpowr.wav"));
+	bi::ambientsound (self->origin, QS ("ambient/riftpowr.wav"), self->volume, qk::ATTN_STATIC);
 }
 
 /*QUAKED info_command (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -391,7 +366,7 @@ void effect_teleport_use (Ent self)
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
-	qc::sound (self, qk::CHAN_VOICE, qstr::misc_r_tele1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("misc/r_tele1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 /*QUAKED effect_teleport (0.3 0.1 0.6) (-8 -8 -8) (8 8 8)
@@ -402,12 +377,12 @@ void effect_teleport (Ent self)
 {
 	QCPP_FN (effect_teleport);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_misc_r_tele1_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::hipnotic)))
+	                                   qc::VR_Has4 (QS ("sound/misc/r_tele1.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Hipnotic"))))
 	{
 		return;
 	}
-	bi::precache_sound (qstr::misc_r_tele1_wav);
+	bi::precache_sound (QS ("misc/r_tele1.wav"));
 	self.set (&qfields::use, game::Fn (fnum::effect_teleport_use));
 }
 
@@ -439,15 +414,15 @@ void effect_finale_use ()
 	int pos = bi::find (G->world, fld::targetname, self->target).ofs ();
 	if (!pos)
 	{
-		bi::error (qstr::no_target_in_finale);
+		bi::error (QS ("no target in finale"));
 	}
 	qc::WriteByte (to::everyone (), qk::SVC_CUTSCENE);
-	qc::WriteString (to::everyone (), qstr::empty);
+	qc::WriteString (to::everyone (), QS (""));
 	if (!QI ((float)((int)self->spawnflags & (int)2.0f)))
 	{
 		if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 		{
-			pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+			pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 			targ = bi::find (G->world, fld::targetname, self->mdl).ofs ();
 			qc::become_decoy (E (targ)->target, E (pl)->origin);
 		}
@@ -457,7 +432,7 @@ void effect_finale_use ()
 			qc::become_decoy (E (targ)->target, E (targ)->origin);
 		}
 	}
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && (pl != G->world.ofs ()))
 	{
 		Ent (pl).set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -478,7 +453,7 @@ void effect_finale_use ()
 		Ent (pl).set (&qfields::oldorigin, E (pos)->origin);
 		qc::UpdateCamera (Ent (pl), Ent (pl));
 		qc::UpdateCamera (Ent (pl), E (pl)->trigger_field);
-		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
+		pl = bi::find (Ent (pl), fld::classname, QS ("player")).ofs ();
 	}
 	if (self->spawnfunction)
 	{

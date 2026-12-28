@@ -27,24 +27,6 @@ constexpr int VR_BaseHealth = 904;
 constexpr int VR_MaxHealth = 905;
 constexpr int VR_MegaHealthCap = 906;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm assertion_failure_nl_vr_ammoutil {54051}; // "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemId' at 18\nE..."
-constexpr game::StrImm assertion_failure_nl_vr_ammoutil_2 {54052}; // "Assertion failure!\n'VR_AmmoUtil_GetAmmoCountByAmmoId' at..."
-constexpr game::StrImm assertion_failure_nl_vr_ammoutil_3 {54053}; // "Assertion failure!\n'VR_AmmoUtil_SetAmmoCountByAmmoId' at..."
-constexpr game::StrImm assertion_failure_nl_vr_ammoutil_4 {54054}; // "Assertion failure!\n'VR_AmmoUtil_AddAmmoCountByAmmoId' at..."
-constexpr game::StrImm assertion_failure_nl_vr_ammoutil_5 {54055}; // "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemName' at 78\..."
-constexpr game::StrImm assertion_failure_nl_vr_ammoutil_6 {54062}; // "Assertion failure!\n'VR_AmmoUtil_AmmoIdToNetname' at 92\n..."
-constexpr game::StrImm cells {54059}; // "cells"
-constexpr game::StrImm error_ammo_count_less_than_zero {54063}; // "ERROR: ammo count less than zero!\n"
-constexpr game::StrImm lava_nails {54060}; // "lava nails"
-constexpr game::StrImm multi_rockets {54061}; // "multi rockets"
-constexpr game::StrImm nails {54057}; // "nails"
-constexpr game::StrImm plasma {53560}; // "plasma"
-constexpr game::StrImm rockets {54058}; // "rockets"
-constexpr game::StrImm shells {54056}; // "shells"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -85,7 +67,7 @@ float VR_AmmoUtil_AmmoIdToItemId (float xAid)
 	{
 		return qk::IID_PLASMA_AMMO;
 	}
-	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil);
+	bi::bprint (QS ("Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemId' at 18\nExpression is false: 'FALSE'\n"));
 	return 0.0f;
 }
 
@@ -125,7 +107,7 @@ float VR_AmmoUtil_GetAmmoCountByAmmoId (Ent xEnt, float xAid)
 	{
 		return E (xEnt)->ammo_plasma;
 	}
-	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil_2);
+	bi::bprint (QS ("Assertion failure!\n'VR_AmmoUtil_GetAmmoCountByAmmoId' at 34\nExpression is false: 'FALSE'\n"));
 	return 0.0f;
 }
 
@@ -172,7 +154,7 @@ void VR_AmmoUtil_SetAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 		xEnt.set (&qfields::ammo_plasma, xValue);
 		return;
 	}
-	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil_3);
+	bi::bprint (QS ("Assertion failure!\n'VR_AmmoUtil_SetAmmoCountByAmmoId' at 50\nExpression is false: 'FALSE'\n"));
 }
 
 // vr_ammoutil.qc:54
@@ -218,7 +200,7 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 		xEnt.set (&qfields::ammo_plasma, E (xEnt)->ammo_plasma + xValue);
 		return;
 	}
-	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil_4);
+	bi::bprint (QS ("Assertion failure!\n'VR_AmmoUtil_AddAmmoCountByAmmoId' at 65\nExpression is false: 'FALSE'\n"));
 }
 
 // vr_ammoutil.qc:69
@@ -260,7 +242,7 @@ game::Str VR_AmmoUtil_AmmoIdToItemName (float xAid)
 	{
 		return game::Str (G->ITEM_NAME_PLASMA_);
 	}
-	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil_5);
+	bi::bprint (QS ("Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemName' at 78\nExpression is false: 'FALSE'\n"));
 	return game::Str (I (616));
 }
 
@@ -270,33 +252,33 @@ game::Str VR_AmmoUtil_AmmoIdToNetname (float xAid)
 	QCPP_FN (VR_AmmoUtil_AmmoIdToNetname);
 	if (xAid == qk::AID_SHELLS)
 	{
-		return qstr::shells;
+		return QS ("shells");
 	}
 	if (xAid == qk::AID_NAILS)
 	{
-		return qstr::nails;
+		return QS ("nails");
 	}
 	if (xAid == qk::AID_ROCKETS)
 	{
-		return qstr::rockets;
+		return QS ("rockets");
 	}
 	if (xAid == qk::AID_CELLS)
 	{
-		return qstr::cells;
+		return QS ("cells");
 	}
 	if (xAid == qk::AID_LAVA_NAILS)
 	{
-		return qstr::lava_nails;
+		return QS ("lava nails");
 	}
 	if (xAid == qk::AID_MULTI_ROCKETS)
 	{
-		return qstr::multi_rockets;
+		return QS ("multi rockets");
 	}
 	if (xAid == qk::AID_PLASMA)
 	{
-		return qstr::plasma;
+		return QS ("plasma");
 	}
-	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil_6);
+	bi::bprint (QS ("Assertion failure!\n'VR_AmmoUtil_AmmoIdToNetname' at 92\nExpression is false: 'FALSE'\n"));
 	return game::Str (I (616));
 }
 
@@ -307,7 +289,7 @@ void VR_AmmoUtil_DelAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 	qc::VR_AmmoUtil_AddAmmoCountByAmmoId (xEnt, xAid, 0.0f - xValue);
 	if (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (xEnt, xAid) < 0.0f)
 	{
-		bi::bprint (qstr::error_ammo_count_less_than_zero);
+		bi::bprint (QS ("ERROR: ammo count less than zero!\n"));
 	}
 }
 

@@ -53,31 +53,6 @@ constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SUB_Remove = 9731;
 constexpr int ad_SweeperCheckAttack = 10284;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ambience_power_off_wav {68379}; // "ambience/power_off.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm progs_gib_metal1_mdl {69037}; // "progs/gib_metal1.mdl"
-constexpr game::StrImm progs_gib_sweeper1_mdl {69783}; // "progs/gib_sweeper1.mdl"
-constexpr game::StrImm progs_gib_sweeper2_mdl {69784}; // "progs/gib_sweeper2.mdl"
-constexpr game::StrImm progs_gib_sweeper3_mdl {69785}; // "progs/gib_sweeper3.mdl"
-constexpr game::StrImm progs_gib_sweeper4_mdl {69786}; // "progs/gib_sweeper4.mdl"
-constexpr game::StrImm progs_mon_sweeper_glow_mdl {69782}; // "progs/mon_sweeper_glow.mdl"
-constexpr game::StrImm progs_mon_sweeper_mdl {69781}; // "progs/mon_sweeper.mdl"
-constexpr game::StrImm sweeper_explode_major_wav {69790}; // "sweeper/explode_major.wav"
-constexpr game::StrImm sweeper_hazard_fire_wav {69775}; // "sweeper/hazard_fire.wav"
-constexpr game::StrImm sweeper_hazard_miss_wav {67630}; // "sweeper/hazard_miss.wav"
-constexpr game::StrImm sweeper_idle1_wav {69787}; // "sweeper/idle1.wav"
-constexpr game::StrImm sweeper_idledrone1_wav {69774}; // "sweeper/idledrone1.wav"
-constexpr game::StrImm sweeper_mine_fire_wav {67660}; // "sweeper/mine_fire.wav"
-constexpr game::StrImm sweeper_mine_hit_wav {67659}; // "sweeper/mine_hit.wav"
-constexpr game::StrImm sweeper_mine_launch_wav {69776}; // "sweeper/mine_launch.wav"
-constexpr game::StrImm sweeper_pain1_wav {69788}; // "sweeper/pain1.wav"
-constexpr game::StrImm sweeper_pain2_wav {69789}; // "sweeper/pain2.wav"
-constexpr game::StrImm sweeper_sight1_wav {69791}; // "sweeper/sight1.wav"
-constexpr game::StrImm was_mined_by_a_sweeper_nl {69792}; // " was mined by a Sweeper\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -104,7 +79,7 @@ void ad_sweeper_finish_attachment (Ent self)
 	QCPP_FN (ad_sweeper_finish_attachment);
 	if (self->ad_attachment)
 	{
-		bi::setmodel (self->ad_attachment, qstr::empty);
+		bi::setmodel (self->ad_attachment, QS (""));
 		self->ad_attachment.set (&qfields::state, qk::ad_STATE_OFF);
 	}
 }
@@ -159,7 +134,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->t_width < G->time)
 	{
 		game::self ().set (&qfields::t_width, G->time + 0.899999976f);
-		qc::sound (G->self, qk::CHAN_AUTO, qstr::sweeper_idledrone1_wav, 0.5f, qk::ad_ATTN_WEAPON);
+		qc::sound (G->self, qk::CHAN_AUTO, QS ("sweeper/idledrone1.wav"), 0.5f, qk::ad_ATTN_WEAPON);
 	}
 	QSETF (G->self, fld::nextthink, 594039, G->time + 0.100000001f);
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_sweeper_frame));
@@ -599,7 +574,7 @@ void ad_sweeper_fire_hazard (Ent self, float ad_offset)
 	{
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::sweeper_hazard_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("sweeper/hazard_fire.wav"), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_meleeoffset);
@@ -675,7 +650,7 @@ void ad_sweeper_fire_mine (Ent self)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::sweeper_mine_launch_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("sweeper/mine_launch.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_SWEEPERPROJ + (G->ad_skill * qk::ad_SPEED_SWEEPERPROJSKILL));
 	qc::ad_ai_trackenemy (self);
 	bi::makevectors (self->angles);
@@ -691,7 +666,7 @@ void ad_sweeper_fire_mine (Ent self)
 	glm::vec3 ad_dir = qbi::normalize (self->ad_attack_track - ad_org) +
 	                   ((glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, glm::vec3 (400.0f, 0.0f, 0.0f), qk::ad_CT_PROJ_SWEEP1, self->ad_attack_speed);
-	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, self->origin + glm::vec3 (0.0f, 0.0f, -24.0f), qstr::empty);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, self->origin + glm::vec3 (0.0f, 0.0f, -24.0f), QS (""));
 	qc::ad_SpawnProjectileSmoke (self->origin, 50.0f, -25.0f, -25.0f);
 }
 
@@ -826,16 +801,16 @@ void ad_sweeper_wakeup ()
 	// Remove shield + spawnflag
 	qc::ad_sweeper_finish_attachment (self);
 	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_SWEEPER_SHIELD));
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::ambience_power_off_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("ambience/power_off.wav"), 1.0f, qk::ATTN_NORM);
 	if (self->ad_part_emitter)
 	{
 		qc::ad_misc_particle_off (self, self->ad_part_emitter);
 	}
-	if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_target2, QS (""))))
 	{
 		qc::ad_trigger_strs (self->ad_target2, G->self);
 	}
-	self.set (&qfields::ad_target2, qstr::empty);
+	self.set (&qfields::ad_target2, QS (""));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_sweeper_stand));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_sweeper_walk));
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_sweeper_run));
@@ -858,18 +833,18 @@ void ad_monster_sweeper ()
 		return;
 	}
 	// Sentinel clone
-	self.set (&qfields::mdl, qstr::progs_mon_sweeper_mdl);
-	self.set (&qfields::ad_weaponglow, qstr::progs_mon_sweeper_glow_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_sweeper.mdl"));
+	self.set (&qfields::ad_weaponglow, QS ("progs/mon_sweeper_glow.mdl"));
 	// middle piece with light
-	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_sweeper1_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/gib_sweeper1.mdl"));
 	// top rotating part with spikes
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_sweeper2_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_sweeper2.mdl"));
 	// bottom rotating part
-	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_sweeper3_mdl);
+	self.set (&qfields::ad_gib3mdl, QS ("progs/gib_sweeper3.mdl"));
 	// spike from top
-	self.set (&qfields::ad_gib4mdl, qstr::progs_gib_sweeper4_mdl);
+	self.set (&qfields::ad_gib4mdl, QS ("progs/gib_sweeper4.mdl"));
 	// generic metal chunk
-	self.set (&qfields::ad_gib5mdl, qstr::progs_gib_metal1_mdl);
+	self.set (&qfields::ad_gib5mdl, QS ("progs/gib_metal1.mdl"));
 	// Sweeper
 	bi::precache_model (self->mdl);
 	// Glowing blue shield
@@ -884,9 +859,9 @@ void ad_monster_sweeper ()
 	bi::precache_model (self->ad_gib4mdl);
 	// generic metal chunk
 	bi::precache_model (self->ad_gib5mdl);
-	self.set (&qfields::ad_idle_sound, qstr::sweeper_idle1_wav);
+	self.set (&qfields::ad_idle_sound, QS ("sweeper/idle1.wav"));
 	bi::precache_sound (self->ad_idle_sound);
-	bi::precache_sound (qstr::sweeper_idledrone1_wav);
+	bi::precache_sound (QS ("sweeper/idledrone1.wav"));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SWEEPER_LASER) != 0.0f)
 	{
 		if (self->ad_exactskin == 0.0f)
@@ -905,24 +880,24 @@ void ad_monster_sweeper ()
 	else
 	{
 		bi::precache_model (Str (G->ad_MODEL_PROJ_SWEEPER1));
-		bi::precache_sound (qstr::sweeper_mine_launch_wav);
-		bi::precache_sound (qstr::sweeper_mine_fire_wav);
-		bi::precache_sound (qstr::sweeper_mine_hit_wav);
+		bi::precache_sound (QS ("sweeper/mine_launch.wav"));
+		bi::precache_sound (QS ("sweeper/mine_fire.wav"));
+		bi::precache_sound (QS ("sweeper/mine_hit.wav"));
 		self.set (&qfields::ad_part_trstyle, qk::ad_PARTICLE_TRAIL_BLUE);
 		// Blue hazard plasma
 		self.set (&qfields::ad_attack_proj2, game::Str (G->ad_MODEL_PROJ_SWEEPER2B));
 	}
 	bi::precache_model (self->ad_attack_proj2);
-	bi::precache_sound (qstr::sweeper_hazard_fire_wav);
-	bi::precache_sound (qstr::sweeper_hazard_miss_wav);
-	self.set (&qfields::ad_pain_sound, qstr::sweeper_pain1_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::sweeper_pain2_wav);
+	bi::precache_sound (QS ("sweeper/hazard_fire.wav"));
+	bi::precache_sound (QS ("sweeper/hazard_miss.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("sweeper/pain1.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("sweeper/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
-	self.set (&qfields::ad_death_sound, qstr::sweeper_explode_major_wav);
+	self.set (&qfields::ad_death_sound, QS ("sweeper/explode_major.wav"));
 	bi::precache_sound (self->ad_death_sound);
-	bi::precache_sound (qstr::ambience_power_off_wav);
-	self.set (&qfields::ad_sight_sound, qstr::sweeper_sight1_wav);
+	bi::precache_sound (QS ("ambience/power_off.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("sweeper/sight1.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -968,7 +943,7 @@ void ad_monster_sweeper ()
 	}
 	// Has no front facing
 	self.set (&qfields::ad_sight_nofront, 1.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_mined_by_a_sweeper_nl);
+	self.set (&qfields::ad_deathstring, QS (" was mined by a Sweeper\n"));
 	// First time attack setup
 	self.set (&qfields::ad_attack_chance, 1.0f);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SWEEPER_SHIELD) != 0.0f)

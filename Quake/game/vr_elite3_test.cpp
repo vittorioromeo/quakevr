@@ -27,33 +27,6 @@ constexpr int VR_E3_Begin = 21068;
 constexpr int VR_E3_Over = 21069;
 constexpr int VR_E3_Frame = 21070;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm elite {61605}; // "elite"
-constexpr game::StrImm elite3_a_parry_s_1_s {73218}; // "elite3: a parry's 1 s stagger on the elite %.3f s (1 / vr..."
-constexpr game::StrImm elite3_a_thrown_body_at_strike {73217}; // "elite3: a thrown body at strike %.2f (%.0f u/s): the ordi..."
-constexpr game::StrImm elite3_an_ordinary_and_an_elite {73233}; // "elite3: an ordinary and an elite armed grunt: thresholds,..."
-constexpr game::StrImm elite3_body {73216}; // "elite3_body"
-constexpr game::StrImm elite3_case_g_trial_g_the {73234}; // "elite3: case %g trial %g: the %s one %s after %.2f s (get..."
-constexpr game::StrImm elite3_case_g_trial_g_timed {73238}; // "elite3: case %g trial %g timed out"
-constexpr game::StrImm elite3_its_get_up_to_standing {73232}; // "elite3: its get-up to standing: ordinary %.2f s, elite %...."
-constexpr game::StrImm elite3_knockdown_chances_x_3f_1 {73214}; // "elite3: knockdown chances x%.3f (1 / vr_elite_steady %g)"
-constexpr game::StrImm elite3_knocked_down_its_get_up {73231}; // "elite3: knocked down, its get-up due: ordinary %.2f s, el..."
-constexpr game::StrImm elite3_stagger_to_back_on_its {73230}; // "elite3: stagger to back on its feet: ordinary %.2f s, eli..."
-constexpr game::StrImm elite3_the_elite_is_one_g {73213}; // "elite3: the elite is one (%g), the other not (%g)"
-constexpr game::StrImm elite3_time_down_x_3f_1 {73215}; // "elite3: time down x%.3f (1 / vr_elite_getup %g)"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm fell {71866}; // "fell"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm ordinary {73235}; // "ordinary"
-constexpr game::StrImm still_going {73236}; // "still going"
-constexpr game::StrImm timed_out {61011}; // " (timed out)"
-constexpr game::StrImm up {54791}; // "up"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm vr_knockdown_time_max {52599}; // "vr_knockdown_time_max"
-constexpr game::StrImm vr_knockdown_time_min {52600}; // "vr_knockdown_time_min"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -100,7 +73,7 @@ void VR_E3_Thresholds ()
 	float recover = qbi::cvar_hget (G->cvarh_vr_elite_recover);
 	float t0 = qc::VR_Attrs (Ent (e));
 	F (OFS_RETURN) = qc::VR_Attrs (Ent (n));
-	bi::sprintf (qstr::elite3_the_elite_is_one_g, t0, F (OFS_RETURN));
+	bi::sprintf (QS ("elite3: the elite is one (%g), the other not (%g)"), t0, F (OFS_RETURN));
 	t0 = F (OFS_RETURN);
 	float t90 = qc::VR_Attrs (Ent (e));
 	float t1 = (float)((int)t90 & (int)qk::VR_ATTR_ELITE);
@@ -108,21 +81,23 @@ void VR_E3_Thresholds ()
 	qc::VR_AGT_Check (Str (QI (t0)), float (t1 && t2));
 	t0 = qc::VR_KD_Scale (Ent (e));
 	F (OFS_RETURN) = qc::VR_KD_Scale (Ent (n));
-	bi::sprintf (qstr::elite3_knockdown_chances_x_3f_1, t0 / qbi::max_ (0.00100000005f, F (OFS_RETURN)), steady);
+	bi::sprintf (QS ("elite3: knockdown chances x%.3f (1 / vr_elite_steady %g)"),
+	             t0 / qbi::max_ (0.00100000005f, F (OFS_RETURN)),
+	             steady);
 	t0 = F (OFS_RETURN);
 	t1 = qc::VR_KD_Scale (Ent (e)) * steady;
 	float t92 = qc::VR_ATT_Near (t1, qc::VR_KD_Scale (Ent (n)));
 	qc::VR_AGT_Check (Str (QI (t0)), t92);
 	F (OFS_RETURN) = qc::VR_KD_DownScale (Ent (e));
 	t0 = F (OFS_RETURN);
-	bi::sprintf (qstr::elite3_time_down_x_3f_1, t0 / qc::VR_KD_DownScale (Ent (n)), getup);
+	bi::sprintf (QS ("elite3: time down x%.3f (1 / vr_elite_getup %g)"), t0 / qc::VR_KD_DownScale (Ent (n)), getup);
 	t0 = F (OFS_RETURN);
 	t1 = qc::VR_KD_DownScale (Ent (e)) * getup;
 	float t93 = qc::VR_KD_DownScale (Ent (n));
 	F (OFS_RETURN) = qc::VR_ATT_Near (t1, t93);
 	qc::VR_AGT_Check (Str (QI (t0)), F (OFS_RETURN));
 	int body = bi::spawn ().ofs ();
-	Ent (body).set (&qfields::classname, qstr::elite3_body);
+	Ent (body).set (&qfields::classname, QS ("elite3_body"));
 	bi::setorigin (Ent (body), E (n)->origin + glm::vec3 (0.0f, 0.0f, 40.0f));
 	qc::VR_KdTrig_Class (Ent (n), 80.0f);
 	float tier = qbi::cvar_hget (G->cvarh_vr_ragknock_stagger) * 1.14999998f;
@@ -134,7 +109,11 @@ void VR_E3_Thresholds ()
 	bi::setorigin (Ent (body), E (e)->origin + glm::vec3 (0.0f, 0.0f, 40.0f));
 	qc::VR_KdTrig_BodyHit (Ent (e), Ent (body), 80.0f, G->v_forward * speed);
 	bi::remove (Ent (body));
-	bi::sprintf (qstr::elite3_a_thrown_body_at_strike, tier, speed, E (n)->vr_kdt_bump, E (e)->vr_kdt_bump);
+	bi::sprintf (QS ("elite3: a thrown body at strike %.2f (%.0f u/s): the ordinary one staggers (%g), the elite stands (%g)"),
+	             tier,
+	             speed,
+	             E (n)->vr_kdt_bump,
+	             E (e)->vr_kdt_bump);
 	t0 = E (n)->vr_kdt_bump >= 1.0f;
 	t1 = F (OFS_RETURN);
 	if (QI (t0))
@@ -146,7 +125,7 @@ void VR_E3_Thresholds ()
 	qc::VR_Parry_InterruptFor (Ent (e), G->vr_agt_player, 1.0f);
 	float elite = G->vr_parry_last_stagger;
 	G->vr_parry_noragdoll = 0.0f;
-	bi::sprintf (qstr::elite3_a_parry_s_1_s, elite, recover);
+	bi::sprintf (QS ("elite3: a parry's 1 s stagger on the elite %.3f s (1 / vr_elite_recover %g)"), elite, recover);
 	t0 = F (OFS_RETURN);
 	qc::VR_AGT_Check (Str (QI (t0)), qc::VR_ATT_Near (elite * recover, 1.0f));
 }
@@ -242,7 +221,7 @@ void VR_E3_Over ()
 	float want = 1.0f / qbi::cvar_hget (G->cvarh_vr_elite_recover);
 	if (G->e3_case == 1.0f)
 	{
-		bi::sprintf (qstr::elite3_stagger_to_back_on_its,
+		bi::sprintf (QS ("elite3: stagger to back on its feet: ordinary %.2f s, elite %.2f s (x%.2f; 1 / vr_elite_recover %.2f), %g and %g of %g recovered"),
 		             G->e3_sum[0],
 		             G->e3_sum[1],
 		             G->e3_sum[0] > 0.0f ? G->e3_sum[1] / G->e3_sum[0] : 0.0f,
@@ -262,7 +241,7 @@ void VR_E3_Over ()
 	want = 1.0f / qbi::cvar_hget (G->cvarh_vr_elite_getup);
 	float rise0 = G->e3_sum[0] - G->e3_risesum[0];
 	float rise1 = G->e3_sum[1] - G->e3_risesum[1];
-	bi::sprintf (qstr::elite3_knocked_down_its_get_up,
+	bi::sprintf (QS ("elite3: knocked down, its get-up due: ordinary %.2f s, elite %.2f s (x%.2f; 1 / vr_elite_getup %.2f)"),
 	             G->e3_risesum[0],
 	             G->e3_risesum[1],
 	             G->e3_risesum[0] > 0.0f ? G->e3_risesum[1] / G->e3_risesum[0] : 0.0f,
@@ -275,7 +254,7 @@ void VR_E3_Over ()
 		t2 = qbi::fabs (G->e3_risesum[1] - (G->e3_risesum[0] * want)) < 0.119999997f;
 	}
 	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t2));
-	bi::sprintf (qstr::elite3_its_get_up_to_standing,
+	bi::sprintf (QS ("elite3: its get-up to standing: ordinary %.2f s, elite %.2f s (x%.2f); down to standing %.2f s against %.2f s"),
 	             rise0,
 	             rise1,
 	             rise0 > 0.0f ? rise1 / rise0 : 0.0f,
@@ -297,7 +276,7 @@ void VR_E3_Frame ()
 	float t0;
 	if ((G->e3_frames == 0.0f) && (G->e3_case == 0.0f))
 	{
-		qc::VR_AGT_Print (qstr::elite3_an_ordinary_and_an_elite);
+		qc::VR_AGT_Print (QS ("elite3: an ordinary and an elite armed grunt: thresholds, staggers, get-ups"));
 		G->e3_keep_min = qbi::cvar_hget (G->cvarh_vr_knockdown_time_min);
 		G->e3_keep_max = qbi::cvar_hget (G->cvarh_vr_knockdown_time_max);
 		G->e3_trial = 0.0f;
@@ -329,8 +308,8 @@ void VR_E3_Frame ()
 	{
 		if (G->e3_case == 2.0f)
 		{
-			bi::cvar_set (qstr::vr_knockdown_time_min, Str (QI (bi::ftos (qk::E3_DOWN).bits ())));
-			bi::cvar_set (qstr::vr_knockdown_time_max, Str (QI (bi::ftos (qk::E3_DOWN).bits ())));
+			bi::cvar_set (QS ("vr_knockdown_time_min"), Str (QI (bi::ftos (qk::E3_DOWN).bits ())));
+			bi::cvar_set (QS ("vr_knockdown_time_max"), Str (QI (bi::ftos (qk::E3_DOWN).bits ())));
 		}
 		qc::VR_E3_Begin ();
 		return;
@@ -349,27 +328,27 @@ void VR_E3_Frame ()
 	float i = 0.0f;
 	while (frame.turn () && (i < 2.0f))
 	{
-		int ternary = i != 0.0f ? qstr::elite.id () : qstr::ordinary.id ();
+		int ternary = i != 0.0f ? QS ("elite").id () : QS ("ordinary").id ();
 		int ternary_77502 = game::at (G->e3_done, i) == 1.0f
-		                        ? qstr::up.id ()
-		                        : (game::at (G->e3_done, i) == 2.0f ? qstr::fell.id () : qstr::still_going.id ());
+		                        ? QS ("up").id ()
+		                        : (game::at (G->e3_done, i) == 2.0f ? QS ("fell").id () : QS ("still going").id ());
 		t0 = game::at (G->e3_took, i);
 		float t2 = game::at (G->e3_rose, i);
 		qc::VR_AGT_Print (Str (QI (
-		    bi::sprintf (qstr::elite3_case_g_trial_g_the,
+		    bi::sprintf (QS ("elite3: case %g trial %g: the %s one %s after %.2f s (get-up due %.2f)%s"),
 		                 G->e3_case,
 		                 G->e3_trial,
 		                 ternary,
 		                 ternary_77502,
 		                 t0,
 		                 t2,
-		                 timedOut != 0.0f ? qstr::timed_out.id () : qstr::empty.id ())
+		                 timedOut != 0.0f ? QS (" (timed out)").id () : QS ("").id ())
 		        .bits ())));
 		i = i + 1.0f;
 	}
 	if (timedOut != 0.0f)
 	{
-		F (OFS_PARM0) = bi::sprintf (qstr::elite3_case_g_trial_g_timed, G->e3_case, G->e3_trial).bits ();
+		F (OFS_PARM0) = bi::sprintf (QS ("elite3: case %g trial %g timed out"), G->e3_case, G->e3_trial).bits ();
 		F (OFS_PARM1) = 0.0f;
 		QCPP_CALL (724910, 2, game::entry<qc::VR_AGT_Check>);
 	}
@@ -409,10 +388,10 @@ void VR_E3_Frame ()
 		G->e3_case = 2.0f;
 		return;
 	}
-	bi::cvar_set (qstr::vr_knockdown_time_min, Str (QI (bi::ftos (G->e3_keep_min).bits ())));
-	bi::cvar_set (qstr::vr_knockdown_time_max, Str (QI (bi::ftos (G->e3_keep_max).bits ())));
+	bi::cvar_set (QS ("vr_knockdown_time_min"), Str (QI (bi::ftos (G->e3_keep_min).bits ())));
+	bi::cvar_set (QS ("vr_knockdown_time_max"), Str (QI (bi::ftos (G->e3_keep_max).bits ())));
 	G->e3_case = 0.0f;
-	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }
 } // namespace qc
 

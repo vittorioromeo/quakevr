@@ -42,37 +42,6 @@ constexpr int cu_info_intermission = 22492;
 constexpr int cu_SUB_Null = 21828;
 constexpr int cu_player_run = 22185;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm as_the_corpse_of_the_monstrous {56508}; // "As the corpse of the monstrous entity\nChthon sinks back ..."
-constexpr game::StrImm as_the_corpse_of_the_monstrous_2 {56509}; // "As the corpse of the monstrous entity\nChthon sinks back ..."
-constexpr game::StrImm despite_the_awful_might_of_the {56515}; // "Despite the awful might of the Elder\nWorld, you have ach..."
-constexpr game::StrImm exited_the_level_nl {56531}; // " exited the level\n"
-constexpr game::StrImm fell_off_the_end_of_exitintermission {75951}; // "fell off the end of exitintermission\n"
-constexpr game::StrImm findintermission_no_spot {56505}; // "FindIntermission: no spot"
-constexpr game::StrImm info_intermission {56502}; // "info_intermission"
-constexpr game::StrImm info_player_start {56503}; // "info_player_start"
-constexpr game::StrImm level_will_end_in {75952}; // "Level will end in "
-constexpr game::StrImm maps_e1m7_bsp {56507}; // "maps/e1m7.bsp"
-constexpr game::StrImm maps_e2m6_bsp {56510}; // "maps/e2m6.bsp"
-constexpr game::StrImm maps_e3m6_bsp {56512}; // "maps/e3m6.bsp"
-constexpr game::StrImm maps_e4m7_bsp {56514}; // "maps/e4m7.bsp"
-constexpr game::StrImm noexit {51095}; // "noexit"
-constexpr game::StrImm now_you_have_all_four_runes {56525}; // "Now, you have all four Runes. You sense\ntremendous invis..."
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm registered {51097}; // "registered"
-constexpr game::StrImm samelevel {51098}; // "samelevel"
-constexpr game::StrImm seconds_nl {75953}; // " seconds\n"
-constexpr game::StrImm start {54065}; // "start"
-constexpr game::StrImm target_changelevel_doesn_t_have_map {75955}; // "target_changelevel doesn't have map"
-constexpr game::StrImm testplayerstart {56504}; // "testplayerstart"
-constexpr game::StrImm the_charred_viscera_of_diabolic_horrors {
-    56513}; // "The charred viscera of diabolic horrors\nbubble viscously..."
-constexpr game::StrImm the_rune_of_black_magic_throbs {56511}; // "The Rune of Black Magic throbs evilly in\nyour hand and w..."
-constexpr game::StrImm timelimit {51116}; // "timelimit"
-constexpr game::StrImm trigger_changelevel_doesn_t_have_map {75954}; // "trigger_changelevel doesn't have map"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -91,7 +60,7 @@ void cu_GotoNextMap ()
 		cu_e = bi::nextent (Ent (cu_e)).ofs ();
 	}
 	// if samelevel is set, stay on same level
-	if (bi::cvar (qstr::samelevel) != 0.0f)
+	if (bi::cvar (QS ("samelevel")) != 0.0f)
 	{
 		// name of current level
 		bi::changelevel (G->mapname);
@@ -127,46 +96,51 @@ void cu_ExitIntermission ()
 			qc::WriteString (to::everyone (), G->cu_inter_text);
 			return;
 		}
-		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e1m7_bsp))
+		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e1m7.bsp")))
 		{
-			if (!QI (bi::cvar (qstr::registered)))
+			if (!QI (bi::cvar (QS ("registered"))))
 			{
 				qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 				// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-				qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous);
+				qc::WriteString (to::everyone (),
+				                 QS ("As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now that you have\nconquered the Dimension of the Doomed,\nrealm of Earth Magic, you are ready to\ncomplete your task in the other three\nhaunted lands of Quake. Or are you? If\nyou don't register Quake, you'll never\nknow what awaits you in the Realm of\nBlack Magic, the Netherworld, and the\nElder World!"));
 				return;
 			}
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-			qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous_2);
+			qc::WriteString (to::everyone (),
+			                 QS ("As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now that you have\nconquered the Dimension of the Doomed,\nrealm of Earth Magic, you are ready to\ncomplete your task. A Rune of magic\npower lies at the end of each haunted\nland of Quake. Go forth, seek the\ntotality of the four Runes!"));
 			return;
 		}
-		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e2m6_bsp))
+		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e2m6.bsp")))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hel
-			qc::WriteString (to::everyone (), qstr::the_rune_of_black_magic_throbs);
+			qc::WriteString (to::everyone (),
+			                 QS ("The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hell-Mother; Shub-Niggurath!\nYou now know that she is behind all the\nterrible plotting which has led to so\nmuch death and horror. But she is not\ninviolate! Armed with this Rune, you\nrealize that once all four Runes are\ncombined, the gate to Shub-Niggurath's\nPit will open, and you can face the\nWitch-Goddess herself in her frightful\notherworld cathedral."));
 			return;
 		}
-		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e3m6_bsp))
+		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e3m6.bsp")))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its
-			qc::WriteString (to::everyone (), qstr::the_charred_viscera_of_diabolic_horrors);
+			qc::WriteString (to::everyone (),
+			                 QS ("The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its terrible secrets blight\nyour mind. Gathering the shreds of your\ncourage, you shake the devil's shackles\nfrom your soul, and become ever more\nhard and determined to destroy the\nhideous creatures whose mere existence\nthreatens the souls and psyches of all\nthe population of Earth."));
 			return;
 		}
-		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e4m7_bsp))
+		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e4m7.bsp")))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyo
-			qc::WriteString (to::everyone (), qstr::despite_the_awful_might_of_the);
+			qc::WriteString (to::everyone (),
+			                 QS ("Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyond good and evil,\nbeyond life and death, the Rune\npulsates, heavy with import. Patient and\npotent, the Elder Being Shub-Niggurath\nweaves her dire plans to clear off all\nlife from the Earth, and bring her own\nfoul offspring to our world! For all the\ndwellers in these nightmare dimensions\nare her descendants! Once all Runes of\nmagic power are united, the energy\nbehind them will blast open the Gateway\nto Shub-Niggurath, and you can travel\nthere to foil the Hell-Mother's plots\nin person."));
 			return;
 		}
 		qc::cu_GotoNextMap ();
 	}
 	if (G->cu_intermission == 3.0f)
 	{
-		if (!QI (bi::cvar (qstr::registered)))
+		if (!QI (bi::cvar (QS ("registered"))))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_SELLSCREEN);
 			return;
@@ -175,7 +149,8 @@ void cu_ExitIntermission ()
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to
-			qc::WriteString (to::everyone (), qstr::now_you_have_all_four_runes);
+			qc::WriteString (to::everyone (),
+			                 QS ("Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to use the Runes Herself to\nclear off the Earth, but now instead,\nyou will use them to enter her home and\nconfront her as an avatar of avenging\nEarth-life. If you defeat her, you will\nbe remembered forever as the savior of\nthe planet. If she conquers, it will be\nas if you had never been born."));
 			return;
 		}
 		qc::cu_GotoNextMap ();
@@ -189,7 +164,7 @@ void cu_ExitIntermission ()
 		qc::cu_GotoNextMap ();
 		return;
 	}
-	bi::dprint (qstr::fell_off_the_end_of_exitintermission);
+	bi::dprint (QS ("fell off the end of exitintermission\n"));
 }
 
 // copper/cu_t_level.qc:135
@@ -248,7 +223,7 @@ Ent cu_LoopIntermissions ()
 {
 	QCPP_FN (cu_LoopIntermissions);
 	int cu_last = I (77394); // (read before written on a path: the VM's slot)
-	int cu_spot = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
+	int cu_spot = bi::find (G->world, fld::classname, QS ("info_intermission")).ofs ();
 	if (!cu_spot)
 	{
 		return G->world;
@@ -262,7 +237,7 @@ Ent cu_LoopIntermissions ()
 	{
 		Ent (cu_spot).set (&qfields::cu_oldenemy, Ent (cu_last));
 		cu_last = cu_spot;
-		cu_spot = bi::find (Ent (cu_last), fld::classname, qstr::info_intermission).ofs ();
+		cu_spot = bi::find (Ent (cu_last), fld::classname, QS ("info_intermission")).ofs ();
 		Ent (cu_last).set (&qfields::enemy, Ent (cu_spot));
 	}
 	Ent (cu_last).set (&qfields::enemy, Ent (cu_first));
@@ -307,12 +282,12 @@ Ent cu_FindIntermission ()
 		}
 		return Ent (cu_spot2);
 	}
-	cu_spot = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
+	cu_spot = bi::find (G->world, fld::classname, QS ("info_player_start")).ofs ();
 	if (cu_spot)
 	{
 		return Ent (cu_spot);
 	}
-	cu_spot = bi::find (G->world, fld::classname, qstr::testplayerstart).ofs ();
+	cu_spot = bi::find (G->world, fld::classname, QS ("testplayerstart")).ofs ();
 	if (cu_spot)
 	{
 		t0 = (float)((int)E (cu_spot)->spawnflags & (int)1.0f);
@@ -321,7 +296,7 @@ Ent cu_FindIntermission ()
 	{
 		return Ent (cu_spot);
 	}
-	bi::objerror (qstr::findintermission_no_spot);
+	bi::objerror (QS ("FindIntermission: no spot"));
 	return G->world;
 }
 
@@ -333,7 +308,7 @@ Ent cu_FindNextIntermission (Ent cu_start)
 	{
 		return G->world;
 	}
-	if (QI (QCPP_SNE (E (cu_start)->classname, qstr::info_intermission)))
+	if (QI (QCPP_SNE (E (cu_start)->classname, QS ("info_intermission"))))
 	{
 		return cu_start;
 	}
@@ -348,7 +323,7 @@ Ent cu_FindPreviousIntermission (Ent cu_start)
 	{
 		return G->world;
 	}
-	if (QI (QCPP_SNE (E (cu_start)->classname, qstr::info_intermission)))
+	if (QI (QCPP_SNE (E (cu_start)->classname, QS ("info_intermission"))))
 	{
 		return cu_start;
 	}
@@ -404,7 +379,7 @@ void cu_move_players_to_intermission ()
 {
 	QCPP_FN (cu_move_players_to_intermission);
 	int cu_spot = qc::cu_FindIntermission ().ofs ();
-	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
+	G->other = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 	while (frame.turn () && (G->other != G->world))
 	{
 		// properly end all weapon firing states
@@ -412,7 +387,7 @@ void cu_move_players_to_intermission ()
 		G->other.set (&qfields::nextthink, G->time);
 		qc::cu_move_player_to_intermission (G->other, Ent (cu_spot));
 		G->other.set (&qfields::cu_lifetime_finished, G->time + 6.0f);
-		G->other = Ent (bi::find (G->other, fld::classname, qstr::player).ofs ());
+		G->other = Ent (bi::find (G->other, fld::classname, QS ("player")).ofs ());
 	}
 }
 
@@ -444,7 +419,7 @@ float cu_changelevel_check_coop ()
 	{
 		return 1.0f;
 	}
-	float cu_timelimit = bi::cvar (qstr::timelimit);
+	float cu_timelimit = bi::cvar (QS ("timelimit"));
 	if (cu_timelimit <= 0.0f)
 	{
 		return 1.0f;
@@ -453,9 +428,9 @@ float cu_changelevel_check_coop ()
 	{
 		G->cu_gameover = 1.0f;
 		G->cu_coop_time = G->time + cu_timelimit;
-		bi::bprint (qstr::level_will_end_in);
+		bi::bprint (QS ("Level will end in "));
 		qc::cu_bprint_int (cu_timelimit);
-		bi::bprint (qstr::seconds_nl);
+		bi::bprint (QS (" seconds\n"));
 	}
 	// player1
 	int cu_pl = bi::nextent (G->world).ofs ();
@@ -485,7 +460,7 @@ void cu_changelevel_do (Ent self)
 	QCPP_FN (cu_changelevel_do);
 	if (G->coop || G->deathmatch)
 	{
-		game::bprint (E (G->other)->netname, qstr::exited_the_level_nl);
+		game::bprint (E (G->other)->netname, QS (" exited the level\n"));
 	}
 	G->cu_nextmap = self->map;
 	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
@@ -519,7 +494,8 @@ void cu_changelevel_touch ()
 	}
 	if (G->deathmatch != 0.0f)
 	{
-		if ((bi::cvar (qstr::noexit) == 1.0f) || ((bi::cvar (qstr::noexit) == 2.0f) && QCPP_SNE (G->mapname, qstr::start)))
+		if ((bi::cvar (QS ("noexit")) == 1.0f) ||
+		    ((bi::cvar (QS ("noexit")) == 2.0f) && QCPP_SNE (G->mapname, QS ("start"))))
 		{
 			qc::cu_T_Damage (G->other, G->self, G->self, 50000.0f, 0.0f);
 			return;
@@ -551,7 +527,7 @@ void cu_trigger_changelevel (Ent self)
 	}
 	if (QCPP_SNOT (self->map))
 	{
-		bi::objerror (qstr::trigger_changelevel_doesn_t_have_map);
+		bi::objerror (QS ("trigger_changelevel doesn't have map"));
 	}
 	qc::cu_InitTrigger (self);
 	self.set (&qfields::touch, game::Fn (fnum::cu_changelevel_touch));
@@ -575,7 +551,7 @@ void cu_target_changelevel (Ent self)
 	}
 	if (QCPP_SNOT (self->map))
 	{
-		bi::objerror (qstr::target_changelevel_doesn_t_have_map);
+		bi::objerror (QS ("target_changelevel doesn't have map"));
 	}
 	self.set (&qfields::use, game::Fn (fnum::cu_changelevel_do));
 }

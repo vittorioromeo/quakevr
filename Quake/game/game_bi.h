@@ -9,9 +9,6 @@
 #include "game_types.h"
 #include "game_bicore.h"
 
-// a string immediate where a Str is wanted (QSTR's typed form: the string_t in the global slot, text for the reader)
-#define QSTRS(o, text) game::Str::imm (o)
-
 namespace game::bi
 {
 namespace detail

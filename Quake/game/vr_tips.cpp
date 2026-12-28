@@ -26,14 +26,6 @@ constexpr int VR_Tips_Grabbed = 2298;
 constexpr int VR_Tips_Reapply = 2299;
 constexpr int func_vr_tip = 2300;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm func_vr_tip {56487}; // "func_vr_tip"
-constexpr game::StrImm func_vr_tip_at_v_its {56486}; // "func_vr_tip at %v: its targetname \"%s\" names a %s, whic..."
-constexpr game::StrImm func_vr_tip_no_message_nl {56489}; // "func_vr_tip: no message\n"
-constexpr game::StrImm tips_s_taken_in_a_hand {56488}; // "tips: %s taken in a hand: tip \"%s\" on it\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -69,11 +61,12 @@ void VR_Tip_Retry (Ent self)
 	e = bi::find (G->world, fld::targetname, self->tip_targetname).ofs ();
 	if (e != G->world.ofs ())
 	{
-		bi::dprint (bi::sprintf (qstr::func_vr_tip_at_v_its,
-		                         self->origin,
-		                         self->tip_targetname.bits (),
-		                         E (e)->classname.bits (),
-		                         self->tip_targetname.bits ()));
+		bi::dprint (
+		    bi::sprintf (QS ("func_vr_tip at %v: its targetname \"%s\" names a %s, which it no longer follows (a tip follows only its target): set its target to \"%s\" to follow it\n"),
+		                 self->origin,
+		                 self->tip_targetname.bits (),
+		                 E (e)->classname.bits (),
+		                 self->tip_targetname.bits ()));
 	}
 }
 
@@ -134,19 +127,21 @@ void VR_Tips_Grabbed (Ent xThing)
 	}
 	xThing.set (&qfields::tip_grabbed, 1.0f);
 	int oself = G->self.ofs ();
-	int e = bi::find (G->world, fld::classname, qstr::func_vr_tip).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("func_vr_tip")).ofs ();
 	while (frame.turn () && e)
 	{
 		float t0 = (float)((int)E (e)->spawnflags & (int)qk::VR_TIP_GRABBED);
 		if (t0 && (t0 != 0.0f) && !E (e)->tip_on && QCPP_SEQ (E (e)->target, E (xThing)->targetname))
 		{
-			bi::dprint (bi::sprintf (qstr::tips_s_taken_in_a_hand, E (xThing)->classname.bits (), E (e)->tipname.bits ()));
+			bi::dprint (bi::sprintf (QS ("tips: %s taken in a hand: tip \"%s\" on it\n"),
+			                         E (xThing)->classname.bits (),
+			                         E (e)->tipname.bits ()));
 			// (before its flags: on it as it shows)
 			bi::vr_tip_setentity (E (e)->tiphandle, xThing);
 			G->self = Ent (e);
 			qc::VR_Tip_Use (game::self ());
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::func_vr_tip).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("func_vr_tip")).ofs ();
 	}
 	G->self = Ent (oself);
 }
@@ -156,7 +151,7 @@ void VR_Tips_Reapply ()
 {
 	QCPP_FN (VR_Tips_Reapply);
 	int e, t;
-	e = bi::find (G->world, fld::classname, qstr::func_vr_tip).ofs ();
+	e = bi::find (G->world, fld::classname, QS ("func_vr_tip")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -180,7 +175,7 @@ void VR_Tips_Reapply ()
 			bi::vr_tip_setflags (E (e)->tiphandle, F (OFS_RETURN));
 		}
 	s178717:
-		e = bi::find (Ent (e), fld::classname, qstr::func_vr_tip).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("func_vr_tip")).ofs ();
 	}
 }
 
@@ -207,7 +202,7 @@ void func_vr_tip (Ent self)
 	QCPP_FN (func_vr_tip);
 	if (QCPP_SEQ (self->message, I (616)))
 	{
-		bi::dprint (qstr::func_vr_tip_no_message_nl);
+		bi::dprint (QS ("func_vr_tip: no message\n"));
 		bi::remove (self);
 		return;
 	}

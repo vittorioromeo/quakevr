@@ -43,18 +43,6 @@ constexpr int VR_Attach_Carried = 1555;
 constexpr int VR_Attach_Pack = 1556;
 constexpr int VR_Attach_Unpack = 1557;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm attach_dagger_g_off_weapon_g {55087}; // "attach: dagger #%g off weapon #%g into hand %g\n"
-constexpr game::StrImm attach_dagger_g_on_weapon_g {55086}; // "attach: dagger #%g on weapon #%g (hand %g)\n"
-constexpr game::StrImm attach_kind_g_off_weapon_g {55088}; // "attach: kind %g off weapon #%g into hand %g\n"
-constexpr game::StrImm attach_kind_g_on_weapon_g {55085}; // "attach: kind %g on weapon #%g (hand %g)\n"
-constexpr game::StrImm attach_nothing_to_put_on_or {55089}; // "attach: nothing to put on or take off\n"
-constexpr game::StrImm vr_bayonet {55084}; // "vr_bayonet"
-constexpr game::StrImm vr_reload_mag_in_wav {54700}; // "vr/reload_mag_in.wav"
-constexpr game::StrImm vr_reload_mag_out_wav {54701}; // "vr/reload_mag_out.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -70,7 +58,7 @@ float VR_Attach_PropKind (Ent e)
 {
 	QCPP_FN (VR_Attach_PropKind);
 	float ternary;
-	if ((e != G->world) && QCPP_SEQ (E (e)->classname, qstr::vr_bayonet))
+	if ((e != G->world) && QCPP_SEQ (E (e)->classname, QS ("vr_bayonet")))
 	{
 		ternary = qk::VR_ATT_BAYONET;
 		return ternary;
@@ -209,11 +197,11 @@ void VR_Attach_Put (Ent p, float xGunHand, Ent xProp)
 	xProp.set (&qfields::weaponinst, G->world);
 	qc::VR_Carry_Forget (xProp);
 	bi::remove (xProp);
-	qc::sound (p, qk::CHAN_AUTO, qstr::vr_reload_mag_in_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (p, qk::CHAN_AUTO, QS ("vr/reload_mag_in.wav"), 1.0f, qk::ATTN_NORM);
 	G->vr_att_attached = G->vr_att_attached + 1.0f;
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::attach_kind_g_on_weapon_g, kind, E (inst)->wi_uid, xGunHand));
+		bi::dprint (bi::sprintf (QS ("attach: kind %g on weapon #%g (hand %g)\n"), kind, E (inst)->wi_uid, xGunHand));
 	}
 }
 
@@ -231,11 +219,12 @@ void VR_Attach_PutDagger (Ent p, float xGunHand, float xHand)
 	Ent (inst).set (&qfields::wi_attach_inst, Ent (d));
 	qc::VRSetHandEmpty (p, xHand);
 	qc::VR_Attach_Ammo (p);
-	qc::sound (p, qk::CHAN_AUTO, qstr::vr_reload_mag_in_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (p, qk::CHAN_AUTO, QS ("vr/reload_mag_in.wav"), 1.0f, qk::ATTN_NORM);
 	G->vr_att_attached = G->vr_att_attached + 1.0f;
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::attach_dagger_g_on_weapon_g, E (d)->wi_uid, E (inst)->wi_uid, xGunHand));
+		bi::dprint (
+		    bi::sprintf (QS ("attach: dagger #%g on weapon #%g (hand %g)\n"), E (d)->wi_uid, E (inst)->wi_uid, xGunHand));
 	}
 }
 
@@ -284,11 +273,12 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 		float fb = ternary_77509;
 		p.set (&qfields::vr_att_fresh, (float)((int)E (p)->vr_att_fresh | (int)fb));
 		qc::VR_Attach_Ammo (p);
-		qc::sound (p, qk::CHAN_AUTO, qstr::vr_reload_mag_out_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (p, qk::CHAN_AUTO, QS ("vr/reload_mag_out.wav"), 1.0f, qk::ATTN_NORM);
 		G->vr_att_detached = G->vr_att_detached + 1.0f;
 		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::attach_dagger_g_off_weapon_g, E (d)->wi_uid, E (inst)->wi_uid, xHand));
+			bi::dprint (
+			    bi::sprintf (QS ("attach: dagger #%g off weapon #%g into hand %g\n"), E (d)->wi_uid, E (inst)->wi_uid, xHand));
 		}
 		return;
 	}
@@ -324,11 +314,11 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 	// (VR_Attach_Frame: not on again before it leaves the mount)
 	Ent (e).set (&qfields::vr_att_fresh, 1.0f);
 	qc::VR_Carry_Start (p, xHand, Ent (e));
-	qc::sound (p, qk::CHAN_AUTO, qstr::vr_reload_mag_out_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (p, qk::CHAN_AUTO, QS ("vr/reload_mag_out.wav"), 1.0f, qk::ATTN_NORM);
 	G->vr_att_detached = G->vr_att_detached + 1.0f;
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::attach_kind_g_off_weapon_g, kind, E (inst)->wi_uid, xHand));
+		bi::dprint (bi::sprintf (QS ("attach: kind %g off weapon #%g into hand %g\n"), kind, E (inst)->wi_uid, xHand));
 	}
 }
 
@@ -586,7 +576,7 @@ void VR_Attach_Key (Ent p)
 	}
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		bi::dprint (qstr::attach_nothing_to_put_on_or);
+		bi::dprint (QS ("attach: nothing to put on or take off\n"));
 	}
 }
 

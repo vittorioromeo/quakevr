@@ -158,50 +158,6 @@ constexpr int ad_monster_vermis = 19372;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cannot_create_minion_chain_nl {70346}; // "...... Cannot create minion chain!\n"
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {70357}; // "...... ("
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm generated_tetherpoint_nl {70347}; // "...... Generated tetherpoint!\n"
-constexpr game::StrImm hp {67610}; // ") HP ("
-constexpr game::StrImm misc_r_tele1_wav {56854}; // "misc/r_tele1.wav"
-constexpr game::StrImm misc_r_tele2_wav {56855}; // "misc/r_tele2.wav"
-constexpr game::StrImm misc_r_tele3_wav {56856}; // "misc/r_tele3.wav"
-constexpr game::StrImm misc_r_tele4_wav {53948}; // "misc/r_tele4.wav"
-constexpr game::StrImm misc_r_tele5_wav {56857}; // "misc/r_tele5.wav"
-constexpr game::StrImm missing_spawn_destination_nl {70349}; // "...... Missing spawn destination!\n"
-constexpr game::StrImm missing_targetname_name_nl {70355}; // "...... Missing targetname name!\n"
-constexpr game::StrImm missing_tether_target_nl {70356}; // "...... Missing tether target!\n"
-constexpr game::StrImm monster_vermis {57129}; // "monster_vermis"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm no_monster_count_nl {68090}; // ") - no monster count\n"
-constexpr game::StrImm nour_attack1_wav {70310}; // "nour/attack1.wav"
-constexpr game::StrImm nour_attack2_wav {70317}; // "nour/attack2.wav"
-constexpr game::StrImm nour_bounce_wav {67665}; // "nour/bounce.wav"
-constexpr game::StrImm nour_death_wav {70344}; // "nour/death.wav"
-constexpr game::StrImm nour_dying_state {70343}; // "[NOUR] Dying State ("
-constexpr game::StrImm nour_elec_arch1_wav {70330}; // "nour/elec_arch1.wav"
-constexpr game::StrImm nour_elec_arch2_wav {70331}; // "nour/elec_arch2.wav"
-constexpr game::StrImm nour_explode2_wav {67661}; // "nour/explode2.wav"
-constexpr game::StrImm nour_explode_death_wav {70341}; // "nour/explode_death.wav"
-constexpr game::StrImm nour_idle1_wav {70351}; // "nour/idle1.wav"
-constexpr game::StrImm nour_implode_death_wav {70342}; // "nour/implode_death.wav"
-constexpr game::StrImm nour_pain_wav {70352}; // "nour/pain.wav"
-constexpr game::StrImm nour_reveal_wav {70345}; // "nour/reveal.wav"
-constexpr game::StrImm nour_sight_wav {70353}; // "nour/sight.wav"
-constexpr game::StrImm progs_gib_wzarm1_mdl {68852}; // "progs/gib_wzarm1.mdl"
-constexpr game::StrImm progs_gib_wzarm2_mdl {68853}; // "progs/gib_wzarm2.mdl"
-constexpr game::StrImm progs_gib_wztail_mdl {68854}; // "progs/gib_wztail.mdl"
-constexpr game::StrImm progs_h_wizard_mdl {53717}; // "progs/h_wizard.mdl"
-constexpr game::StrImm progs_mon_bossnour_mdl {70350}; // "progs/mon_bossnour.mdl"
-constexpr game::StrImm space_slash_space {66996}; // " / "
-constexpr game::StrImm tether_target_not_found_nl {70348}; // "...... Tether target not found!\n"
-constexpr game::StrImm trig {67612}; // ") Trig ("
-constexpr game::StrImm was_picked_apart_by_the_scragmother {70354}; // " was picked apart by the Scragmother\n"
-constexpr game::StrImm wave {69817}; // "...... Wave ("
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -225,15 +181,15 @@ void ad_nour_WaveSetupHP (Ent self)
 		self.set (&qfields::health, ((self->ad_bosswavetotal - self->ad_bosswave) + 1.0f) * self->ad_bosswaveqty);
 		self.set (&qfields::ad_bosswavetrig, self->health - self->ad_bosswaveqty);
 	}
-	game::dprint (qstr::wave,
+	game::dprint (QS ("\333\302\317\323\323\335 Wave ("),
 	              self->ad_bosswave,
-	              qstr::space_slash_space,
+	              QS (" / "),
 	              self->ad_bosswavetotal,
-	              qstr::hp,
+	              QS (") HP ("),
 	              self->health,
-	              qstr::trig,
+	              QS (") Trig ("),
 	              self->ad_bosswavetrig,
-	              qstr::nl);
+	              QS (")\n"));
 }
 
 // ad/ad_mon_bossnour.qc:123
@@ -243,7 +199,7 @@ float ad_nour_WaveCheck ()
 	const Ent self = game::self ();
 	if (self->health > 1.0f && self->health < self->ad_bosswavetrig)
 	{
-		self.set (&qfields::noise, qstr::empty);
+		self.set (&qfields::noise, QS (""));
 		switch (qcpp_case (self->ad_bosswave))
 		{
 			case 1:
@@ -259,7 +215,7 @@ float ad_nour_WaveCheck ()
 				self.set (&qfields::noise, self->noise4);
 				break;
 		}
-		if (QI (QCPP_SNE (self->noise, qstr::empty)))
+		if (QI (QCPP_SNE (self->noise, QS (""))))
 		{
 			qc::ad_trigger_strs (self->noise, G->self);
 		}
@@ -469,7 +425,7 @@ void ad_nour_finish_attachment (Ent self)
 	QCPP_FN (ad_nour_finish_attachment);
 	if (self->ad_attachment)
 	{
-		bi::setmodel (self->ad_attachment, qstr::empty);
+		bi::setmodel (self->ad_attachment, QS (""));
 		self->ad_attachment.set (&qfields::state, qk::ad_STATE_OFF);
 	}
 }
@@ -524,7 +480,7 @@ static void ad_nour_atta1_act (Ent self)
 	// void() ad_nour_atta1 =[ $shota1, ad_nour_atta2] {ad_ai_face();
 	qc::ad_ai_face (self);
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::nour_attack1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("nour/attack1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_bossnour.qc:406
@@ -541,7 +497,7 @@ void ad_Fire_NourBomb (Ent self, glm::vec3 ad_bombofs)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::nour_attack1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("nour/attack1.wav"), 1.0f, qk::ATTN_NORM);
 	qc::ad_ai_face (self);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
@@ -579,7 +535,7 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		self->ad_attachment.set (&qfields::skin, 0.0f);
-		qc::sound (self, qk::CHAN_WEAPON, qstr::nour_attack2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("nour/attack2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	qc::ad_ai_face (self);
 	bi::makevectors (self->angles);
@@ -601,23 +557,23 @@ void ad_Spawn_NourFog (Ent self)
 	self.set (&qfields::lip, qbi::random () * 5.0f);
 	if (self->lip < 1.0f)
 	{
-		self.set (&qfields::noise, qstr::misc_r_tele1_wav);
+		self.set (&qfields::noise, QS ("misc/r_tele1.wav"));
 	}
 	else if (self->lip < 2.0f)
 	{
-		self.set (&qfields::noise, qstr::misc_r_tele2_wav);
+		self.set (&qfields::noise, QS ("misc/r_tele2.wav"));
 	}
 	else if (self->lip < 3.0f)
 	{
-		self.set (&qfields::noise, qstr::misc_r_tele3_wav);
+		self.set (&qfields::noise, QS ("misc/r_tele3.wav"));
 	}
 	else if (self->lip < 4.0f)
 	{
-		self.set (&qfields::noise, qstr::misc_r_tele4_wav);
+		self.set (&qfields::noise, QS ("misc/r_tele4.wav"));
 	}
 	else
 	{
-		self.set (&qfields::noise, qstr::misc_r_tele5_wav);
+		self.set (&qfields::noise, QS ("misc/r_tele5.wav"));
 	}
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -687,7 +643,7 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		self->ad_attachment.set (&qfields::skin, 1.0f);
-		qc::sound (self, qk::CHAN_WEAPON, qstr::nour_attack2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("nour/attack2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
@@ -718,11 +674,11 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 		{
 			if (qbi::random () < 0.5f)
 			{
-				qc::sound (self->ad_bossminchain, qk::CHAN_BODY, qstr::nour_elec_arch1_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (self->ad_bossminchain, qk::CHAN_BODY, QS ("nour/elec_arch1.wav"), 1.0f, qk::ATTN_NORM);
 			}
 			else
 			{
-				qc::sound (self->ad_bossminchain, qk::CHAN_BODY, qstr::nour_elec_arch2_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (self->ad_bossminchain, qk::CHAN_BODY, QS ("nour/elec_arch2.wav"), 1.0f, qk::ATTN_NORM);
 			}
 		}
 		self.set (&qfields::ad_bossminchain, E (self->ad_bossminchain)->ad_entchain);
@@ -830,7 +786,7 @@ void ad_nour_pain (Ent, Ent ad_attacker, float ad_damage)
 void ad_nour_explode ()
 {
 	QCPP_FN (ad_nour_explode);
-	if (QI (QCPP_SNE (E (G->self)->ad_message2, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->ad_message2, QS (""))))
 	{
 		qc::ad_trigger_strs (Str (QI (E (G->self)->ad_message2.bits ())), G->self);
 	}
@@ -846,7 +802,7 @@ void ad_nour_explode ()
 	{
 		qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, qk::ad_DAMAGEALL);
 	}
-	qc::ad_SpawnExplosion (qk::ad_EXPLODE_PLASMA_BIG, E (G->self)->origin, qstr::nour_explode_death_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_PLASMA_BIG, E (G->self)->origin, QS ("nour/explode_death.wav"));
 	game::self ().set (&qfields::max_health, qk::ad_MON_GIBEXPLOSION);
 	// Left Arm
 	qc::ad_ThrowGib (game::self (), 11.0f, 2.0f);
@@ -901,11 +857,11 @@ static void ad_nour_die9_act (Ent)
 		{
 			if (qbi::random () < 0.5f)
 			{
-				qc::sound (G->self, qk::CHAN_BODY, qstr::nour_elec_arch1_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, qk::CHAN_BODY, QS ("nour/elec_arch1.wav"), 1.0f, qk::ATTN_NORM);
 			}
 			else
 			{
-				qc::sound (G->self, qk::CHAN_BODY, qstr::nour_elec_arch2_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, qk::CHAN_BODY, QS ("nour/elec_arch2.wav"), 1.0f, qk::ATTN_NORM);
 			}
 		}
 	}
@@ -916,7 +872,7 @@ static void ad_nour_die9_act (Ent)
 	game::self ().set (&qfields::lip, E (G->self)->lip + 1.0f);
 	if (E (G->self)->lip == 26.0f)
 	{
-		qc::sound (G->self, qk::CHAN_AUTO, qstr::nour_implode_death_wav, 1.0f, qk::ATTN_NONE);
+		qc::sound (G->self, qk::CHAN_AUTO, QS ("nour/implode_death.wav"), 1.0f, qk::ATTN_NONE);
 	}
 	if (E (G->self)->lip == 40.0f)
 	{
@@ -928,7 +884,7 @@ static void ad_nour_die9_act (Ent)
 void ad_nour_die (Ent self)
 {
 	QCPP_FN (ad_nour_die);
-	game::dprint (qstr::nour_dying_state, self->style, qstr::hp, self->health, qstr::nl);
+	game::dprint (QS ("[NOUR] Dying State ("), self->style, QS (") HP ("), self->health, QS (")\n"));
 	// Nour bites the dust
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// Remove effects on death
@@ -936,7 +892,7 @@ void ad_nour_die (Ent self)
 	// Remove any attachments
 	qc::ad_nour_finish_attachment (self);
 	qc::ad_nour_remove_attachment (self);
-	qc::sound (self, qk::CHAN_VOICE, qstr::nour_death_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("nour/death.wav"), 1.0f, qk::ATTN_NORM);
 	QSETF (self, fld::velocity_x, 615134, -200.0f + (400.0f * qbi::random ()));
 	QSETF (self, fld::velocity_y, 615139, -200.0f + (400.0f * qbi::random ()));
 	QSETF (self, fld::velocity_z, 615144, 100.0f + (100.0f * qbi::random ()));
@@ -1025,7 +981,7 @@ void ad_nour_revealframe ()
 	QCPP_FN (ad_nour_revealframe);
 	if (E (G->self)->ad_walkframe == 3.0f)
 	{
-		qc::sound (G->self, qk::CHAN_BODY, qstr::nour_reveal_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_BODY, QS ("nour/reveal.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	else if (E (G->self)->ad_walkframe == 23.0f)
 	{
@@ -1111,15 +1067,15 @@ void ad_nour_awake ()
 	}
 	if (qc::ad_nour_minionsetup (game::self ()) != 0.0f)
 	{
-		bi::dprint (qstr::cannot_create_minion_chain_nl);
+		bi::dprint (QS ("\333\316\317\325\322\335 Cannot create minion chain!\n"));
 		// ad_spawn_marker(self.origin+'0 0 32', ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 32.0f), 0.0f);
 		qc::ad_entity_hide (G->self);
 		return;
 	}
-	if (QCPP_SEQ (E (G->self)->ad_tethertarget, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->ad_tethertarget, QS ("")))
 	{
-		bi::dprint (qstr::generated_tetherpoint_nl);
+		bi::dprint (QS ("\333\316\317\325\322\335 Generated tetherpoint!\n"));
 		qc::ad_nour_spawntether (game::self ());
 	}
 	else
@@ -1128,13 +1084,13 @@ void ad_nour_awake ()
 	}
 	if (!E (G->self)->ad_movelast)
 	{
-		bi::dprint (qstr::tether_target_not_found_nl);
+		bi::dprint (QS ("\333\316\317\325\322\335 Tether target not found!\n"));
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		qc::ad_entity_hide (G->self);
 		return;
 	}
 	qc::ad_spawn_marker (E (E (G->self)->ad_movelast)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), qk::ad_SPNMARK_RED);
-	if (QCPP_SEQ (E (G->self)->ad_message2, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->ad_message2, QS ("")))
 	{
 		game::self ().set (&qfields::ad_movetarget2, G->world);
 		game::self ().set (&qfields::ad_walkframe, 35.0f);
@@ -1155,7 +1111,7 @@ void ad_nour_awake ()
 		game::self ().set (&qfields::ad_movetarget2, bi::find (G->world, fld::targetname, E (G->self)->ad_message2));
 		if (!E (G->self)->ad_movetarget2)
 		{
-			bi::dprint (qstr::missing_spawn_destination_nl);
+			bi::dprint (QS ("\333\316\317\325\322\335 Missing spawn destination!\n"));
 			qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 			qc::ad_entity_hide (G->self);
 			return;
@@ -1212,15 +1168,15 @@ void ad_nour_awake ()
 	game::self ().set (&qfields::ad_pain_finished, G->time + 3.0f);
 	// Reset attack system
 	game::self ().set (&qfields::ad_attack_finished, G->time + 2.0f);
-	if (QI (QCPP_SNE (E (G->self)->message, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->message, QS (""))))
 	{
 		qc::ad_trigger_strs (Str (QI (E (G->self)->message.bits ())), G->self);
-		game::self ().set (&qfields::message, qstr::empty);
+		game::self ().set (&qfields::message, QS (""));
 	}
 	game::self ().set (&qfields::ad_message2, E (G->self)->target);
-	game::self ().set (&qfields::ad_deathtarget, qstr::empty);
-	game::self ().set (&qfields::ad_target2, qstr::empty);
-	game::self ().set (&qfields::target, qstr::empty);
+	game::self ().set (&qfields::ad_deathtarget, QS (""));
+	game::self ().set (&qfields::ad_target2, QS (""));
+	game::self ().set (&qfields::target, QS (""));
 	game::self ().set (&qfields::ad_pausetime, G->time + 3.5999999f);
 	qc::ad_nour_revealframe ();
 }
@@ -1234,14 +1190,14 @@ void ad_monster_nour ()
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_bossnour_mdl);
-	self.set (&qfields::ad_headmdl, qstr::progs_h_wizard_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_bossnour.mdl"));
+	self.set (&qfields::ad_headmdl, QS ("progs/h_wizard.mdl"));
 	// Left arm/stump
-	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_wzarm1_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/gib_wzarm1.mdl"));
 	// Right arm/stump
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_wzarm2_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_wzarm2.mdl"));
 	// Tail section
-	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_wztail_mdl);
+	self.set (&qfields::ad_gib3mdl, QS ("progs/gib_wztail.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	// Originally progs/w_spike.mdl
@@ -1259,22 +1215,22 @@ void ad_monster_nour ()
 	bi::precache_model (Str (G->ad_MODEL_PROJ_NOUR2S));
 	// Poison Burst
 	bi::precache_model (Str (G->ad_SBURST_POISON));
-	self.set (&qfields::ad_idle_sound, qstr::nour_idle1_wav);
-	self.set (&qfields::ad_pain_sound, qstr::nour_pain_wav);
-	self.set (&qfields::ad_sight_sound, qstr::nour_sight_wav);
+	self.set (&qfields::ad_idle_sound, QS ("nour/idle1.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("nour/pain.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("nour/sight.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_sight_sound);
-	bi::precache_sound (qstr::nour_reveal_wav);
-	bi::precache_sound (qstr::nour_death_wav);
-	bi::precache_sound (qstr::nour_explode_death_wav);
-	bi::precache_sound (qstr::nour_elec_arch1_wav);
-	bi::precache_sound (qstr::nour_elec_arch2_wav);
-	bi::precache_sound (qstr::nour_implode_death_wav);
-	bi::precache_sound (qstr::nour_attack1_wav);
-	bi::precache_sound (qstr::nour_attack2_wav);
-	bi::precache_sound (qstr::nour_explode2_wav);
-	bi::precache_sound (qstr::nour_bounce_wav);
+	bi::precache_sound (QS ("nour/reveal.wav"));
+	bi::precache_sound (QS ("nour/death.wav"));
+	bi::precache_sound (QS ("nour/explode_death.wav"));
+	bi::precache_sound (QS ("nour/elec_arch1.wav"));
+	bi::precache_sound (QS ("nour/elec_arch2.wav"));
+	bi::precache_sound (QS ("nour/implode_death.wav"));
+	bi::precache_sound (QS ("nour/attack1.wav"));
+	bi::precache_sound (QS ("nour/attack2.wav"));
+	bi::precache_sound (QS ("nour/explode2.wav"));
+	bi::precache_sound (QS ("nour/bounce.wav"));
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// Static item, no movement
@@ -1318,7 +1274,7 @@ void ad_monster_nour ()
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// No waves setup
 	self.set (&qfields::style, qk::ad_NOUR_PHASE0);
-	self.set (&qfields::ad_deathstring, qstr::was_picked_apart_by_the_scragmother);
+	self.set (&qfields::ad_deathstring, QS (" was picked apart by the Scragmother\n"));
 	if (self->ad_attack_chance <= 0.0f)
 	{
 		self.set (&qfields::ad_attack_chance, 0.0f);
@@ -1327,7 +1283,7 @@ void ad_monster_nour ()
 	{
 		self.set (&qfields::ad_attack_chance, 1.0f);
 	}
-	if (QCPP_SEQ (self->classname, qstr::monster_vermis))
+	if (QCPP_SEQ (self->classname, QS ("monster_vermis")))
 	{
 		self.set (&qfields::ad_resist_nails, 0.0f);
 		self.set (&qfields::ad_resist_shells, 0.0f);
@@ -1379,21 +1335,21 @@ void ad_monster_nour ()
 		// Prevent axe damage
 		self.set (&qfields::ad_reflectaxe, 1.0f);
 		qc::ad_setup_passivestate_boss (G->self);
-		if (QCPP_SEQ (self->targetname, qstr::empty))
+		if (QCPP_SEQ (self->targetname, QS ("")))
 		{
-			bi::dprint (qstr::missing_targetname_name_nl);
+			bi::dprint (QS ("\333\316\317\325\322\335 Missing targetname name!\n"));
 			qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 			return;
 		}
-		if (QCPP_SEQ (self->ad_tethertarget, qstr::empty))
+		if (QCPP_SEQ (self->ad_tethertarget, QS ("")))
 		{
-			bi::dprint (qstr::missing_tether_target_nl);
+			bi::dprint (QS ("\333\316\317\325\322\335 Missing tether target!\n"));
 		}
 		if (self->ad_nomonstercount > 0.0f || self->ad_delaymonstercount > 0.0f)
 		{
 			if (E (G->world)->ad_no_moncountdevmsg <= 0.0f)
 			{
-				game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->targetname, qstr::no_monster_count_nl);
+				game::dprint (QS ("\333\316\317\325\322\335 ("), self->targetname, QS (") - no monster count\n"));
 			}
 		}
 		else
@@ -1415,8 +1371,8 @@ void ad_monster_vermis ()
 	QCPP_FN (ad_monster_vermis);
 	const Ent self = game::self ();
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_NOUR_BOSS));
-	self.set (&qfields::message, qstr::empty);
-	self.set (&qfields::ad_message2, qstr::empty);
+	self.set (&qfields::message, QS (""));
+	self.set (&qfields::ad_message2, QS (""));
 	self.set (&qfields::ad_bosswave, 3.0f);
 	self.set (&qfields::ad_bosswaveqty, 1000.0f);
 	self.set (&qfields::frame, 0.0f);

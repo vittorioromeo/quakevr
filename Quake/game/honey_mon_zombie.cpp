@@ -23,12 +23,6 @@ constexpr int zombie_missile = 6352;
 constexpr int zombie_die = 6456;
 constexpr int zombie_pain = 6458;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm progs_zombie_mdl {55615}; // "progs/zombie.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -47,7 +41,7 @@ void zombie_start2 ()
 		n = bi::spawn ().ofs ();
 		bi::setorigin (Ent (n), E (G->self)->origin);
 		Ent (n).set (&qfields::angles, E (G->self)->angles);
-		Ent (n).set (&qfields::classname, qstr::monster_zombie);
+		Ent (n).set (&qfields::classname, QS ("monster_zombie"));
 		Ent (n).set (&qfields::spawnflags, E (G->self)->spawnflags);
 		Ent (n).set (&qfields::target, E (G->self)->target);
 		Ent (n).set (&qfields::killtarget, E (G->self)->killtarget);
@@ -72,7 +66,7 @@ void zombie_start2 ()
 	}
 	Ent (n).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	Ent (n).set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (Ent (n), qstr::progs_zombie_mdl);
+	bi::setmodel (Ent (n), QS ("progs/zombie.mdl"));
 	bi::setsize (Ent (n), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	G->self = Ent (n);
 	qc::teleport_glitter (game::self ());

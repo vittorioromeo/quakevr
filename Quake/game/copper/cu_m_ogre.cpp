@@ -169,27 +169,6 @@ constexpr int cu_monster_ogre = 22925;
 constexpr int cu_monster_ogre_marksman = 22926;
 constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm explobox {75710}; // "explobox"
-constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
-constexpr game::StrImm ogre {55674}; // "ogre"
-constexpr game::StrImm ogre_ogdrag_wav {53625}; // "ogre/ogdrag.wav"
-constexpr game::StrImm ogre_ogdth_wav {55577}; // "ogre/ogdth.wav"
-constexpr game::StrImm ogre_ogidle2_wav {55579}; // "ogre/ogidle2.wav"
-constexpr game::StrImm ogre_ogidle_wav {55578}; // "ogre/ogidle.wav"
-constexpr game::StrImm ogre_ogpain1_wav {55580}; // "ogre/ogpain1.wav"
-constexpr game::StrImm ogre_ogsawatk_wav {55581}; // "ogre/ogsawatk.wav"
-constexpr game::StrImm ogre_ogwake_wav {53628}; // "ogre/ogwake.wav"
-constexpr game::StrImm progs_grenade_mdl {54214}; // "progs/grenade.mdl"
-constexpr game::StrImm progs_h_ogre_mdl {53709}; // "progs/h_ogre.mdl"
-constexpr game::StrImm progs_ogre_mdl {55360}; // "progs/ogre.mdl"
-constexpr game::StrImm was_destroyed_by_an_ogre {76045}; // "was destroyed by an Ogre"
-constexpr game::StrImm weapons_bounce_wav {54643}; // "weapons/bounce.wav"
-constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
-constexpr game::StrImm zombie {55627}; // "zombie"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -227,11 +206,11 @@ void cu_OgreGrenadeTouch ()
 	}
 	if (E (G->other)->takedamage == qk::DAMAGE_AIM)
 	{
-		if (QCPP_SEQ (E (G->other)->cu_type, qstr::zombie))
+		if (QCPP_SEQ (E (G->other)->cu_type, QS ("zombie")))
 		{
 			qc::cu_T_Damage (G->other, G->self, Ent (QI (E (G->self)->cu_trueowner.bits ())), E (G->other)->health + 25.0f, 0.0f);
 		}
-		else if (QCPP_SEQ (E (G->other)->cu_type, qstr::explobox))
+		else if (QCPP_SEQ (E (G->other)->cu_type, QS ("explobox")))
 		{
 			qc::cu_T_Damage (G->other, G->self, Ent (QI (E (G->self)->cu_trueowner.bits ())), 24.0f, 0.0f);
 		}
@@ -240,7 +219,7 @@ void cu_OgreGrenadeTouch ()
 	}
 	qc::cu_GrenadeHandlePhysics (game::self ());
 	// bounce sound
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_bounce_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("weapons/bounce.wav"), 1.0f, qk::ATTN_NORM);
 	if (qveq (E (G->self)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -288,7 +267,7 @@ void cu_OgreFireGrenade (Ent self)
 {
 	QCPP_FN (cu_OgreFireGrenade);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/grenade.wav"), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 cu_gorg = self->origin + (G->v_forward * 16.0f);
 	glm::vec3 cu_gvel = qc::cu_OgreAimGrenade (qc::cu_enemy_vispos (self) - cu_gorg, 632.0f);
@@ -352,7 +331,7 @@ static void cu_ogre_stand5_act (Ent)
 	// void() cu_ogre_stand5 =[ $stand5, cu_ogre_stand6 ] {
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::ogre_ogidle_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("ogre/ogidle.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::cu_ai_stand ();
 }
@@ -365,7 +344,7 @@ static void cu_ogre_walk3_act (Ent)
 	qc::cu_ai_walk (2.0f);
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::ogre_ogidle_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("ogre/ogidle.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 }
 
@@ -377,7 +356,7 @@ static void cu_ogre_walk6_act (Ent)
 	qc::cu_ai_walk (5.0f);
 	if (qbi::random () < 0.100000001f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("ogre/ogdrag.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 }
 
@@ -389,7 +368,7 @@ static void cu_ogre_run1_act (Ent)
 	qc::cu_ai_run (9.0f);
 	if (qbi::random () < 0.200000003f && G->time > E (G->self)->cu_show_hostile)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::ogre_ogidle2_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("ogre/ogidle2.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 }
 
@@ -465,7 +444,7 @@ void cu_ogre_pain (Ent self, Ent, float)
 	{
 		return;
 	}
-	qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogpain1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("ogre/ogpain1.wav"), 1.0f, qk::ATTN_NORM);
 	float cu_r = qbi::random ();
 	if (G->cu_skill == 3.0f)
 	{
@@ -503,11 +482,11 @@ void cu_ogre_die (Ent self)
 	QCPP_FN (cu_ogre_die);
 	if (self->health < -80.0f)
 	{
-		qc::cu_Gib (self, qstr::progs_h_ogre_mdl, self->health);
+		qc::cu_Gib (self, QS ("progs/h_ogre.mdl"), self->health);
 		qc::cu_ogre_dropammo (self);
 		return;
 	}
-	qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogdth_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("ogre/ogdth.wav"), 1.0f, qk::ATTN_NORM);
 	if (qbi::random () < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::cu_ogre_die1));
@@ -532,10 +511,10 @@ void cu_ogre_melee ()
 void cu_monster_ogre_spawn ()
 {
 	QCPP_FN (cu_monster_ogre_spawn);
-	game::self ().set (&qfields::classname, qstr::monster_ogre);
-	game::self ().set (&qfields::cu_type, qstr::ogre);
+	game::self ().set (&qfields::classname, QS ("monster_ogre"));
+	game::self ().set (&qfields::cu_type, QS ("ogre"));
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	bi::setmodel (G->self, qstr::progs_ogre_mdl);
+	bi::setmodel (G->self, QS ("progs/ogre.mdl"));
 	bi::setsize (G->self, qk::VEC_HULL2_MIN, glm::vec3 (32.0f, 32.0f, 40.0f));
 	game::self ().set (&qfields::health, 200.0f);
 	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_ogre_stand1));
@@ -548,7 +527,7 @@ void cu_monster_ogre_spawn ()
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_OgreCheckAttack));
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
-		game::self ().set (&qfields::deathtype, qstr::was_destroyed_by_an_ogre);
+		game::self ().set (&qfields::deathtype, QS ("was destroyed by an Ogre"));
 	}
 	qc::cu_walkmonster_start ();
 }
@@ -593,16 +572,16 @@ void cu_monster_ogre ()
 		bi::remove (G->self);
 		return;
 	}
-	bi::precache_model (qstr::progs_ogre_mdl);
-	bi::precache_model (qstr::progs_h_ogre_mdl);
-	bi::precache_model (qstr::progs_grenade_mdl);
-	bi::precache_sound (qstr::ogre_ogdrag_wav);
-	bi::precache_sound (qstr::ogre_ogdth_wav);
-	bi::precache_sound (qstr::ogre_ogidle_wav);
-	bi::precache_sound (qstr::ogre_ogidle2_wav);
-	bi::precache_sound (qstr::ogre_ogpain1_wav);
-	bi::precache_sound (qstr::ogre_ogsawatk_wav);
-	bi::precache_sound (qstr::ogre_ogwake_wav);
+	bi::precache_model (QS ("progs/ogre.mdl"));
+	bi::precache_model (QS ("progs/h_ogre.mdl"));
+	bi::precache_model (QS ("progs/grenade.mdl"));
+	bi::precache_sound (QS ("ogre/ogdrag.wav"));
+	bi::precache_sound (QS ("ogre/ogdth.wav"));
+	bi::precache_sound (QS ("ogre/ogidle.wav"));
+	bi::precache_sound (QS ("ogre/ogidle2.wav"));
+	bi::precache_sound (QS ("ogre/ogpain1.wav"));
+	bi::precache_sound (QS ("ogre/ogsawatk.wav"));
+	bi::precache_sound (QS ("ogre/ogwake.wav"));
 	game::self ().set (&qfields::health, 200.0f);
 	bi::setsize (G->self, qk::VEC_HULL2_MIN, glm::vec3 (32.0f, 32.0f, 40.0f));
 	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_ogre_spawner)) != 0.0f)
@@ -663,7 +642,7 @@ static constexpr game::Frame frames_cu_m_ogre[] = {
 	{fnum::cu_ogre_run8, 32, fnum::cu_ogre_run1, [] (Ent) { qc::cu_ai_run (24.0f); }}, // $run8
 
 	// copper/cu_m_ogre.qc:242
-	{fnum::cu_ogre_swing1, 33, fnum::cu_ogre_swing2, [] (Ent) { QCPP_VM (); qc::cu_ai_charge (11.0f); qc::sound (G->self, qk::CHAN_WEAPON, qstr::ogre_ogsawatk_wav, 1.0f, qk::ATTN_NORM); }}, // $swing1
+	{fnum::cu_ogre_swing1, 33, fnum::cu_ogre_swing2, [] (Ent) { QCPP_VM (); qc::cu_ai_charge (11.0f); qc::sound (G->self, qk::CHAN_WEAPON, QS ("ogre/ogsawatk.wav"), 1.0f, qk::ATTN_NORM); }}, // $swing1
 	{fnum::cu_ogre_swing2, 34, fnum::cu_ogre_swing3, [] (Ent) { qc::cu_ai_charge (1.0f); }}, // $swing2
 	{fnum::cu_ogre_swing3, 35, fnum::cu_ogre_swing4, [] (Ent) { qc::cu_ai_charge (4.0f); }}, // $swing3
 	{fnum::cu_ogre_swing4, 36, fnum::cu_ogre_swing5, [] (Ent) { qc::cu_ai_charge (13.0f); }}, // $swing4
@@ -679,7 +658,7 @@ static constexpr game::Frame frames_cu_m_ogre[] = {
 	{fnum::cu_ogre_swing14, 46, fnum::cu_ogre_run1, [] (Ent) { qc::cu_ai_charge (9.0f); }}, // $swing14
 
 	// copper/cu_m_ogre.qc:260
-	{fnum::cu_ogre_smash1, 47, fnum::cu_ogre_smash2, [] (Ent) { QCPP_VM (); qc::cu_ai_charge (6.0f); qc::sound (G->self, qk::CHAN_WEAPON, qstr::ogre_ogsawatk_wav, 1.0f, qk::ATTN_NORM); }}, // $smash1
+	{fnum::cu_ogre_smash1, 47, fnum::cu_ogre_smash2, [] (Ent) { QCPP_VM (); qc::cu_ai_charge (6.0f); qc::sound (G->self, qk::CHAN_WEAPON, QS ("ogre/ogsawatk.wav"), 1.0f, qk::ATTN_NORM); }}, // $smash1
 	{fnum::cu_ogre_smash2, 48, fnum::cu_ogre_smash3, [] (Ent) { qc::cu_ai_charge (0.0f); }}, // $smash2
 	{fnum::cu_ogre_smash3, 49, fnum::cu_ogre_smash4, [] (Ent) { qc::cu_ai_charge (0.0f); }}, // $smash3
 	{fnum::cu_ogre_smash4, 50, fnum::cu_ogre_smash5, [] (Ent) { qc::cu_ai_charge (1.0f); }}, // $smash4

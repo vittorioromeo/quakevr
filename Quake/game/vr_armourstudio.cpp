@@ -29,22 +29,6 @@ constexpr int VR_DazzleStudio_Spawn = 4135;
 constexpr int VR_AS_BeastHold = 4136;
 constexpr int VR_ArmourStudio_SpawnBeast = 4137;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
-constexpr game::StrImm monster_dog {53519}; // "monster_dog"
-constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
-constexpr game::StrImm progs_dog_mdl {55469}; // "progs/dog.mdl"
-constexpr game::StrImm progs_ogre_mdl {55360}; // "progs/ogre.mdl"
-constexpr game::StrImm progs_shambler_mdl {55478}; // "progs/shambler.mdl"
-constexpr game::StrImm progs_wizard_mdl {55481}; // "progs/wizard.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -57,7 +41,7 @@ Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 {
 	QCPP_FN (VR_StudioSubject);
 	float last = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f ? qk::VR_AM_ROWS : qk::VR_AM_COUNT;
-	if (((kind < 0.0f) || (kind >= last)) || QCPP_SNE (E (G->self)->classname, qstr::player))
+	if (((kind < 0.0f) || (kind >= last)) || QCPP_SNE (E (G->self)->classname, QS ("player")))
 	{
 		return G->world;
 	}
@@ -75,7 +59,7 @@ Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	qc::VR_AM_Spawn (kind);
 	int g_ = G->self.ofs ();
 	G->self = Ent (p);
-	if (QCPP_SEQ (E (g_)->classname, qstr::empty) || !(float)((int)E (g_)->flags & (int)qk::FL_MONSTER))
+	if (QCPP_SEQ (E (g_)->classname, QS ("")) || !(float)((int)E (g_)->flags & (int)qk::FL_MONSTER))
 	{
 		return G->world;
 	}
@@ -163,7 +147,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 		bi::remove (G->vr_as_subject);
 		G->vr_as_subject = G->world;
 	}
-	if (QI (QCPP_SNE (E (G->self)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->self)->classname, QS ("player"))))
 	{
 		return G->world;
 	}
@@ -174,7 +158,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	fw = qbi::normalize (fw);
 	G->self = Ent (bi::spawn ().ofs ());
 	glm::vec3 v0 = E (p)->origin + (fw * ahead);
-	if (QCPP_SEQ (mdl, qstr::progs_wizard_mdl))
+	if (QCPP_SEQ (mdl, QS ("progs/wizard.mdl")))
 	{
 		ternary = glm::vec3 (0.0f, 0.0f, 24.0f);
 	}
@@ -186,29 +170,29 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	bi::vectoyaw (E (p)->origin - E (G->self)->origin);
 	QSETF (G->self, fld::angles_y, 283317, F (OFS_RETURN));
 	G->vr_ar_hold_roll = 1.0f;
-	if (QCPP_SEQ (mdl, qstr::progs_dog_mdl))
+	if (QCPP_SEQ (mdl, QS ("progs/dog.mdl")))
 	{
-		game::self ().set (&qfields::classname, qstr::monster_dog);
+		game::self ().set (&qfields::classname, QS ("monster_dog"));
 		qc::monster_dog (game::self ());
 	}
-	else if (QCPP_SEQ (mdl, qstr::progs_ogre_mdl))
+	else if (QCPP_SEQ (mdl, QS ("progs/ogre.mdl")))
 	{
-		game::self ().set (&qfields::classname, qstr::monster_ogre);
+		game::self ().set (&qfields::classname, QS ("monster_ogre"));
 		qc::monster_ogre (game::self ());
 	}
-	else if (QCPP_SEQ (mdl, qstr::progs_wizard_mdl))
+	else if (QCPP_SEQ (mdl, QS ("progs/wizard.mdl")))
 	{
-		game::self ().set (&qfields::classname, qstr::monster_wizard);
+		game::self ().set (&qfields::classname, QS ("monster_wizard"));
 		qc::monster_wizard (game::self ());
 	}
-	else if (QCPP_SEQ (mdl, qstr::progs_demon_mdl))
+	else if (QCPP_SEQ (mdl, QS ("progs/demon.mdl")))
 	{
-		game::self ().set (&qfields::classname, qstr::monster_demon1);
+		game::self ().set (&qfields::classname, QS ("monster_demon1"));
 		qc::monster_demon1 (game::self ());
 	}
-	else if (QCPP_SEQ (mdl, qstr::progs_shambler_mdl))
+	else if (QCPP_SEQ (mdl, QS ("progs/shambler.mdl")))
 	{
-		game::self ().set (&qfields::classname, qstr::monster_shambler);
+		game::self ().set (&qfields::classname, QS ("monster_shambler"));
 		qc::monster_shambler (game::self ());
 	}
 	else
@@ -221,7 +205,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	G->vr_ar_hold_roll = 0.0f;
 	int g_ = G->self.ofs ();
 	G->self = Ent (p);
-	if (QCPP_SEQ (E (g_)->classname, qstr::empty) || QCPP_SEQ (E (g_)->model, qstr::empty))
+	if (QCPP_SEQ (E (g_)->classname, QS ("")) || QCPP_SEQ (E (g_)->model, QS ("")))
 	{
 		return G->world;
 	}

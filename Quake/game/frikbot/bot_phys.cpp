@@ -58,13 +58,6 @@ constexpr int SV_Physics_Toss = 9599;
 constexpr int SV_Physics_Client = 9600;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm no_physics_entity_spawned_nl_make {64116}; // "No physics entity spawned!\nMake sure BotInit was called\n"
-constexpr game::StrImm phys_obj {64000}; // "phys_obj"
-constexpr game::StrImm sv_physics_client_bad_movetype_bot {64117}; // "SV_Physics_Client: Bad Movetype (BOT)"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -723,13 +716,13 @@ void SV_FlyMove (Ent self)
 	QCPP_FN (SV_FlyMove);
 	if (self->phys_obj == G->world)
 	{
-		self.set (&qfields::phys_obj, bi::find (G->world, fld::classname, qstr::phys_obj));
+		self.set (&qfields::phys_obj, bi::find (G->world, fld::classname, QS ("phys_obj")));
 		while (frame.turn () && (E (self->phys_obj)->owner != self))
 		{
-			self.set (&qfields::phys_obj, bi::find (self->phys_obj, fld::classname, qstr::phys_obj));
+			self.set (&qfields::phys_obj, bi::find (self->phys_obj, fld::classname, QS ("phys_obj")));
 			if (!(self->phys_obj == G->world))
 				continue;
-			bi::error (qstr::no_physics_entity_spawned_nl_make);
+			bi::error (QS ("No physics entity spawned!\nMake sure BotInit was called\n"));
 		}
 	}
 	bi::setmodel (self->phys_obj, G->string_null);
@@ -759,13 +752,13 @@ void bot_find_physobj (Ent self)
 	QCPP_FN (bot_find_physobj);
 	if (self->phys_obj == G->world)
 	{
-		self.set (&qfields::phys_obj, bi::find (G->world, fld::classname, qstr::phys_obj));
+		self.set (&qfields::phys_obj, bi::find (G->world, fld::classname, QS ("phys_obj")));
 		while (frame.turn () && (E (self->phys_obj)->owner != self))
 		{
-			self.set (&qfields::phys_obj, bi::find (self->phys_obj, fld::classname, qstr::phys_obj));
+			self.set (&qfields::phys_obj, bi::find (self->phys_obj, fld::classname, QS ("phys_obj")));
 			if (!(self->phys_obj == G->world))
 				continue;
-			bi::error (qstr::no_physics_entity_spawned_nl_make);
+			bi::error (QS ("No physics entity spawned!\nMake sure BotInit was called\n"));
 		}
 	}
 }
@@ -883,7 +876,7 @@ void SV_Physics_Client ()
 		qc::BotAI ();
 		return;
 	}
-	bi::error (qstr::sv_physics_client_bad_movetype_bot);
+	bi::error (QS ("SV_Physics_Client: Bad Movetype (BOT)"));
 }
 } // namespace qc
 

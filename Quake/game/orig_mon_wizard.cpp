@@ -100,23 +100,6 @@ constexpr int monster_wizard = 6251;
 constexpr int scrag_start = 8400;
 constexpr int monster_check_remove_corpse = 8405;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_h_wizard_mdl {53717}; // "progs/h_wizard.mdl"
-constexpr game::StrImm progs_w_spike_mdl {53531}; // "progs/w_spike.mdl"
-constexpr game::StrImm progs_wizard_mdl {55481}; // "progs/wizard.mdl"
-constexpr game::StrImm wizard_hit_wav {55610}; // "wizard/hit.wav"
-constexpr game::StrImm wizard_wattack_wav {53532}; // "wizard/wattack.wav"
-constexpr game::StrImm wizard_wdeath_wav {55611}; // "wizard/wdeath.wav"
-constexpr game::StrImm wizard_widle1_wav {55612}; // "wizard/widle1.wav"
-constexpr game::StrImm wizard_widle2_wav {55613}; // "wizard/widle2.wav"
-constexpr game::StrImm wizard_wpain_wav {55614}; // "wizard/wpain.wav"
-constexpr game::StrImm wizard_wsight_wav {53634}; // "wizard/wsight.wav"
-constexpr game::StrImm wizspike {55223}; // "wizspike"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -245,14 +228,14 @@ void Wiz_FastFire ()
 		glm::vec3 dst = QV (OFS_RETURN) - (13.0f * self->movedir);
 		// QVR: bent to its facing's aim cone (vr_aimcone.qc)
 		glm::vec3 vec = qc::VR_AimCone_Bend (self, qbi::normalize (dst - self->origin), qk::VR_AIM_WIDE);
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("wizard/wattack.wav"), 1.0f, qk::ATTN_NORM);
 		int newmis = qc::launch_spike (self->origin, vec).ofs ();
 		// AD support: AD's speed for the skill by the Projectile Rules (vr_ad_bridge.qc)
 		glm::vec3 v0 = vec * qc::AD_MonsterSpeed (600.0f, qk::AD_PROJ_WIZARD);
 		Ent (newmis).set (&qfields::velocity, v0);
 		Ent (newmis).set (&qfields::owner, self->owner);
-		Ent (newmis).set (&qfields::classname, qstr::wizspike);
-		bi::setmodel (Ent (newmis), qstr::progs_w_spike_mdl);
+		Ent (newmis).set (&qfields::classname, QS ("wizspike"));
+		bi::setmodel (Ent (newmis), QS ("progs/w_spike.mdl"));
 		bi::setsize (Ent (newmis), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// QVR: Dawn of the Machine's Bloody Nightmare (vr_mg3_bn.qc)
 		qc::MG3_WizardExtraSpikes (vec);
@@ -264,7 +247,7 @@ void Wiz_FastFire ()
 void Wiz_StartFast (Ent self)
 {
 	QCPP_FN (Wiz_StartFast);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("wizard/wattack.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::v_angle, self->angles);
 	bi::makevectors (self->angles);
 	int missile = bi::spawn ().ofs ();
@@ -303,11 +286,11 @@ void Wiz_idlesound (Ent self)
 		self.set (&qfields::waitmin, G->time + 2.0f);
 		if (wr > 4.5f)
 		{
-			qc::sound (self, qk::CHAN_VOICE, qstr::wizard_widle1_wav, 1.0f, qk::ATTN_IDLE);
+			qc::sound (self, qk::CHAN_VOICE, QS ("wizard/widle1.wav"), 1.0f, qk::ATTN_IDLE);
 		}
 		if (wr < 1.5f)
 		{
-			qc::sound (self, qk::CHAN_VOICE, qstr::wizard_widle2_wav, 1.0f, qk::ATTN_IDLE);
+			qc::sound (self, qk::CHAN_VOICE, QS ("wizard/widle2.wav"), 1.0f, qk::ATTN_IDLE);
 		}
 	}
 }
@@ -321,7 +304,7 @@ static void wiz_death1_act (Ent self)
 	QSETF (self, fld::velocity_y, 364545, -200.0f + (400.0f * qbi::random ()));
 	QSETF (self, fld::velocity_z, 364550, 100.0f + (100.0f * qbi::random ()));
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wdeath_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("wizard/wdeath.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // orig_mon_wizard.qc:348
@@ -330,11 +313,11 @@ void wiz_die (Ent self)
 	QCPP_FN (wiz_die);
 	if (self->health < -40.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		qc::ThrowHead (self, qstr::progs_h_wizard_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
+		qc::sound (self, qk::CHAN_VOICE, QS ("player/udeath.wav"), 1.0f, qk::ATTN_NORM);
+		qc::ThrowHead (self, QS ("progs/h_wizard.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib2.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib2.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib2.mdl"), self->health);
 		return;
 	}
 	game::playFrame (game::Fn (fnum::wiz_death1), self);
@@ -344,7 +327,7 @@ void wiz_die (Ent self)
 void Wiz_Pain (Ent self, Ent, float damage)
 {
 	QCPP_FN (Wiz_Pain);
-	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wpain_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("wizard/wpain.wav"), 1.0f, qk::ATTN_NORM);
 	if ((qbi::random () * 70.0f) > damage)
 	{
 		// didn't flinch
@@ -364,17 +347,17 @@ void Wiz_Missile ()
 void monster_wizard_precache ()
 {
 	QCPP_FN (monster_wizard_precache);
-	bi::precache_model (qstr::progs_wizard_mdl);
-	bi::precache_model (qstr::progs_h_wizard_mdl);
-	bi::precache_model (qstr::progs_w_spike_mdl);
+	bi::precache_model (QS ("progs/wizard.mdl"));
+	bi::precache_model (QS ("progs/h_wizard.mdl"));
+	bi::precache_model (QS ("progs/w_spike.mdl"));
 	// used by c code
-	bi::precache_sound (qstr::wizard_hit_wav);
-	bi::precache_sound (qstr::wizard_wattack_wav);
-	bi::precache_sound (qstr::wizard_wdeath_wav);
-	bi::precache_sound (qstr::wizard_widle1_wav);
-	bi::precache_sound (qstr::wizard_widle2_wav);
-	bi::precache_sound (qstr::wizard_wpain_wav);
-	bi::precache_sound (qstr::wizard_wsight_wav);
+	bi::precache_sound (QS ("wizard/hit.wav"));
+	bi::precache_sound (QS ("wizard/wattack.wav"));
+	bi::precache_sound (QS ("wizard/wdeath.wav"));
+	bi::precache_sound (QS ("wizard/widle1.wav"));
+	bi::precache_sound (QS ("wizard/widle2.wav"));
+	bi::precache_sound (QS ("wizard/wpain.wav"));
+	bi::precache_sound (QS ("wizard/wsight.wav"));
 	qc::MG3_WizardPrecache ();
 }
 
@@ -413,7 +396,7 @@ void monster_wizard (Ent self)
 	}
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (self, qstr::progs_wizard_mdl);
+	bi::setmodel (self, QS ("progs/wizard.mdl"));
 	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 42.0f));
 	qc::flymonster_start (self);
 }

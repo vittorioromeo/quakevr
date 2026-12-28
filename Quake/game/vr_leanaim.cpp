@@ -21,11 +21,6 @@ constexpr int VR_Lean_Clear = 609;
 constexpr int VR_Lean_Spread = 610;
 constexpr int VR_Lean_Aim = 611;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm player {53483}; // "player"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -110,7 +105,7 @@ float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 {
 	QCPP_FN (VR_Lean_Sight);
 	if ((!qbi::cvar_hget (G->cvarh_vr_monster_lean) || !(float)((int)self->flags & (int)qk::FL_MONSTER) ||
-	     QCPP_SNE (E (client)->classname, qstr::player) || (E (client)->health <= 0.0f)) ||
+	     QCPP_SNE (E (client)->classname, QS ("player")) || (E (client)->health <= 0.0f)) ||
 	    qbi::vlen (E (client)->origin - self->origin) > qk::VR_LEAN_RANGE)
 	{
 		return 0.0f;
@@ -166,7 +161,7 @@ glm::vec3 VR_Lean_Aim (Ent m, glm::vec3 dir, float lobbed)
 	QCPP_FN (VR_Lean_Aim);
 	glm::vec3 right, up;
 	int t = E (m)->enemy.ofs ();
-	if (!qbi::cvar_hget (G->cvarh_vr_monster_lean) || QCPP_ENOT (t) || QCPP_SNE (E (t)->classname, qstr::player) ||
+	if (!qbi::cvar_hget (G->cvarh_vr_monster_lean) || QCPP_ENOT (t) || QCPP_SNE (E (t)->classname, QS ("player")) ||
 	    ((G->time - E (m)->vr_lean_seen) > qk::VR_LEAN_GAP) || (E (m)->vr_ai_gate > 0.0f))
 	{
 		return dir;

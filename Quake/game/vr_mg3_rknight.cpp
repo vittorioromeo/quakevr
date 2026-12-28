@@ -152,29 +152,6 @@ constexpr int rknight_magicc11 = 8664;
 constexpr int rknight_magic = 8665;
 constexpr int monster_ranged_knight = 8666;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dawn_of_the_machine {56928}; // "Dawn of the Machine"
-constexpr game::StrImm hknight_attack1_wav {55561}; // "hknight/attack1.wav"
-constexpr game::StrImm hknight_hit_wav {55564}; // "hknight/hit.wav"
-constexpr game::StrImm knightspike {55222}; // "knightspike"
-constexpr game::StrImm owned_mg3_rknight_death_01_wav {63004}; // "owned/mg3/rknight/death_01.wav"
-constexpr game::StrImm owned_mg3_rknight_death_02_wav {63005}; // "owned/mg3/rknight/death_02.wav"
-constexpr game::StrImm owned_mg3_rknight_idle_02_wav {63001}; // "owned/mg3/rknight/idle_02.wav"
-constexpr game::StrImm owned_mg3_rknight_idle_03_wav {63002}; // "owned/mg3/rknight/idle_03.wav"
-constexpr game::StrImm owned_mg3_rknight_idle_05_wav {63003}; // "owned/mg3/rknight/idle_05.wav"
-constexpr game::StrImm owned_mg3_rknight_pain_01_wav {63008}; // "owned/mg3/rknight/pain_01.wav"
-constexpr game::StrImm owned_mg3_rknight_pain_02_wav {63009}; // "owned/mg3/rknight/pain_02.wav"
-constexpr game::StrImm owned_mg3_rknight_pain_03_wav {63010}; // "owned/mg3/rknight/pain_03.wav"
-constexpr game::StrImm owned_mg3_rknight_sight_01_wav {63006}; // "owned/mg3/rknight/sight_01.wav"
-constexpr game::StrImm owned_mg3_rknight_sight_03_wav {63007}; // "owned/mg3/rknight/sight_03.wav"
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_h_hellkn_mdl {53710}; // "progs/h_hellkn.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -204,20 +181,20 @@ void MG3_RKnight_Precache ()
 	bi::precache_model (Str (G->MG3_RKNIGHT_MDL_));
 	// precache_model(MG3_DIAMOND_MDL);
 	bi::precache_model (Str (G->MG3_DIAMOND_MDL_));
-	bi::precache_model (qstr::progs_h_hellkn_mdl);
-	bi::precache_sound (qstr::hknight_attack1_wav);
-	bi::precache_sound (qstr::hknight_hit_wav);
-	bi::precache_sound (qstr::player_udeath_wav);
-	bi::precache_sound (qstr::owned_mg3_rknight_idle_02_wav);
-	bi::precache_sound (qstr::owned_mg3_rknight_idle_03_wav);
-	bi::precache_sound (qstr::owned_mg3_rknight_idle_05_wav);
-	bi::precache_sound (qstr::owned_mg3_rknight_death_01_wav);
-	bi::precache_sound (qstr::owned_mg3_rknight_death_02_wav);
-	bi::precache_sound (qstr::owned_mg3_rknight_sight_01_wav);
-	bi::precache_sound (qstr::owned_mg3_rknight_sight_03_wav);
-	bi::precache_sound (qstr::owned_mg3_rknight_pain_01_wav);
-	bi::precache_sound (qstr::owned_mg3_rknight_pain_02_wav);
-	bi::precache_sound (qstr::owned_mg3_rknight_pain_03_wav);
+	bi::precache_model (QS ("progs/h_hellkn.mdl"));
+	bi::precache_sound (QS ("hknight/attack1.wav"));
+	bi::precache_sound (QS ("hknight/hit.wav"));
+	bi::precache_sound (QS ("player/udeath.wav"));
+	bi::precache_sound (QS ("owned/mg3/rknight/idle_02.wav"));
+	bi::precache_sound (QS ("owned/mg3/rknight/idle_03.wav"));
+	bi::precache_sound (QS ("owned/mg3/rknight/idle_05.wav"));
+	bi::precache_sound (QS ("owned/mg3/rknight/death_01.wav"));
+	bi::precache_sound (QS ("owned/mg3/rknight/death_02.wav"));
+	bi::precache_sound (QS ("owned/mg3/rknight/sight_01.wav"));
+	bi::precache_sound (QS ("owned/mg3/rknight/sight_03.wav"));
+	bi::precache_sound (QS ("owned/mg3/rknight/pain_01.wav"));
+	bi::precache_sound (QS ("owned/mg3/rknight/pain_02.wav"));
+	bi::precache_sound (QS ("owned/mg3/rknight/pain_03.wav"));
 }
 
 // vr_mg3_rknight.qc:111
@@ -265,12 +242,12 @@ void rknight_shot (float xOffset, float xVariant)
 	// QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (self, vec, qk::VR_AIM_WIDE);
 	int newmis = qc::launch_spike (org, vec).ofs ();
-	Ent (newmis).set (&qfields::classname, qstr::knightspike);
+	Ent (newmis).set (&qfields::classname, QS ("knightspike"));
 	// setmodel(newmis, MG3_DIAMOND_MDL);
 	bi::setmodel (Ent (newmis), Str (G->MG3_DIAMOND_MDL_));
 	bi::setsize (Ent (newmis), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	Ent (newmis).set (&qfields::velocity, vec * (qc::MG3_BloodyNightmare () != 0.0f ? 600.0f : 400.0f));
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("hknight/attack1.wav"), 1.0f, qk::ATTN_NORM);
 	G->vr_mg3_diamonds = G->vr_mg3_diamonds + 1.0f;
 }
 
@@ -283,15 +260,15 @@ void rk_idle_sound (Ent self)
 		float r = qbi::random ();
 		if (r < 0.300000012f)
 		{
-			qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_idle_02_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_VOICE, QS ("owned/mg3/rknight/idle_02.wav"), 1.0f, qk::ATTN_NORM);
 			return;
 		}
 		if (r < 0.600000024f)
 		{
-			qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_idle_03_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_VOICE, QS ("owned/mg3/rknight/idle_03.wav"), 1.0f, qk::ATTN_NORM);
 			return;
 		}
-		qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_idle_05_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("owned/mg3/rknight/idle_05.wav"), 1.0f, qk::ATTN_NORM);
 	}
 }
 
@@ -302,10 +279,10 @@ Str MG3_RKnight_SightSound ()
 	int ternary;
 	if (qbi::random () < 0.5f)
 	{
-		ternary = qstr::owned_mg3_rknight_sight_01_wav.id ();
+		ternary = QS ("owned/mg3/rknight/sight_01.wav").id ();
 		return Str (ternary);
 	}
-	ternary = qstr::owned_mg3_rknight_sight_03_wav.id ();
+	ternary = QS ("owned/mg3/rknight/sight_03.wav").id ();
 	return Str (ternary);
 }
 
@@ -328,15 +305,15 @@ void rknight_pain_sound (Ent self)
 	float r = qbi::random ();
 	if (r < 0.300000012f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_pain_01_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("owned/mg3/rknight/pain_01.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (r < 0.600000024f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_pain_02_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("owned/mg3/rknight/pain_02.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
-	qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_pain_03_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("owned/mg3/rknight/pain_03.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // vr_mg3_rknight.qc:266
@@ -370,20 +347,20 @@ void rknight_die (Ent self)
 	int ternary;
 	if (self->health < -40.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-		qc::ThrowHead (self, qstr::progs_h_hellkn_mdl, self->health);
+		qc::sound (self, qk::CHAN_VOICE, QS ("player/udeath.wav"), 1.0f, qk::ATTN_NORM);
+		qc::ThrowGib (self, QS ("progs/gib1.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib2.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib3.mdl"), self->health);
+		qc::ThrowHead (self, QS ("progs/h_hellkn.mdl"), self->health);
 		return;
 	}
 	if (qbi::random () < 0.5f)
 	{
-		ternary = qstr::owned_mg3_rknight_death_01_wav.id ();
+		ternary = QS ("owned/mg3/rknight/death_01.wav").id ();
 	}
 	else
 	{
-		ternary = qstr::owned_mg3_rknight_death_02_wav.id ();
+		ternary = QS ("owned/mg3/rknight/death_02.wav").id ();
 	}
 	qc::sound (self, qk::CHAN_VOICE, Str (ternary), 1.0f, qk::ATTN_NORM);
 	if (qbi::random () > 0.5f)
@@ -513,7 +490,7 @@ void monster_ranged_knight (Ent self)
 		bi::remove (self);
 		return;
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_RKnight_Available (), qstr::dawn_of_the_machine)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_RKnight_Available (), QS ("Dawn of the Machine"))))
 	{
 		return;
 	}

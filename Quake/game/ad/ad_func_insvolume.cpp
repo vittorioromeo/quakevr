@@ -30,12 +30,6 @@ constexpr int ad_func_insvolume_controller_setup = 11090;
 constexpr int ad_func_insidevolume = 11091;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm more_than_5_entities_touching_nl {68421}; // "........ More than 5 entities touching!\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -162,7 +156,7 @@ void ad_func_insvolume_add (Ent self, Ent ad_targ)
 	if (self->ad_pain_finished < G->time)
 	{
 		self.set (&qfields::ad_pain_finished, G->time + 3.0f);
-		bi::dprint (qstr::more_than_5_entities_touching_nl);
+		bi::dprint (QS ("\333\311\316\323\326\317\314\335 More than 5 entities touching!\n"));
 	}
 }
 
@@ -178,7 +172,7 @@ void ad_func_insvolume_touch (Ent self)
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (self->ad_message2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_message2, QS (""))))
 	{
 		if (QI (QCPP_SNE (self->ad_message2, E (G->other)->targetname)))
 		{
@@ -317,7 +311,7 @@ void ad_func_insvolume_controller_think ()
 		}
 		if (E (self->owner)->ad_targetnumber == 1.0f)
 		{
-			if (!QI (QCPP_SNE (E (self->owner)->target, qstr::empty)))
+			if (!QI (QCPP_SNE (E (self->owner)->target, QS (""))))
 			{
 				return;
 			}
@@ -326,12 +320,12 @@ void ad_func_insvolume_controller_think ()
 			{
 				return;
 			}
-			self->owner.set (&qfields::target, qstr::empty);
+			self->owner.set (&qfields::target, QS (""));
 			return;
 		}
 		if (E (self->owner)->ad_targetnumber == qk::ad_NEGATIVE)
 		{
-			if (!QI (QCPP_SNE (E (self->owner)->message, qstr::empty)))
+			if (!QI (QCPP_SNE (E (self->owner)->message, QS (""))))
 			{
 				return;
 			}
@@ -340,10 +334,10 @@ void ad_func_insvolume_controller_think ()
 			{
 				return;
 			}
-			self->owner.set (&qfields::message, qstr::empty);
+			self->owner.set (&qfields::message, QS (""));
 			return;
 		}
-		if (QI (QCPP_SNE (E (self->owner)->ad_target2, qstr::empty)))
+		if (QI (QCPP_SNE (E (self->owner)->ad_target2, QS (""))))
 		{
 			qc::ad_trigger_strs (game::Str (QI (E (self->owner)->ad_target2.bits ())), self->owner);
 		}
@@ -409,7 +403,7 @@ void ad_func_insidevolume ()
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}

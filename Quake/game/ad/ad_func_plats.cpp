@@ -42,17 +42,6 @@ constexpr int ad_plat_hit_bottom = 11104;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm plats_medplat1_wav {56763}; // "plats/medplat1.wav"
-constexpr game::StrImm plats_medplat2_wav {56764}; // "plats/medplat2.wav"
-constexpr game::StrImm plats_plat1_wav {56761}; // "plats/plat1.wav"
-constexpr game::StrImm plats_plat2_wav {56762}; // "plats/plat2.wav"
-constexpr game::StrImm starting_disabled_with_no_targetname_nl {68422}; // "...... Starting DISABLED with no targetname!\n"
-constexpr game::StrImm starting_off_with_no_targetname_nl {68423}; // "...... Starting OFF with no targetname!\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -240,7 +229,7 @@ void ad_func_plat_off (Ent self)
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), self->volume, qk::ATTN_NORM);
 	if (self->state != qk::ad_STATE_DISABLED)
 	{
@@ -289,21 +278,21 @@ void ad_func_plat ()
 	}
 	if (E (G->self)->sounds == 1.0f)
 	{
-		game::self ().set (&qfields::noise, qstr::plats_plat1_wav);
-		game::self ().set (&qfields::noise1, qstr::plats_plat2_wav);
+		game::self ().set (&qfields::noise, QS ("plats/plat1.wav"));
+		game::self ().set (&qfields::noise1, QS ("plats/plat2.wav"));
 	}
 	else if (E (G->self)->sounds == 2.0f)
 	{
-		game::self ().set (&qfields::noise, qstr::plats_medplat1_wav);
-		game::self ().set (&qfields::noise1, qstr::plats_medplat2_wav);
+		game::self ().set (&qfields::noise, QS ("plats/medplat1.wav"));
+		game::self ().set (&qfields::noise1, QS ("plats/medplat2.wav"));
 	}
 	else
 	{
-		if (QCPP_SEQ (E (G->self)->noise, qstr::empty) || E (G->self)->sounds == 4.0f)
+		if (QCPP_SEQ (E (G->self)->noise, QS ("")) || E (G->self)->sounds == 4.0f)
 		{
 			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 		}
-		if (QCPP_SEQ (E (G->self)->noise1, qstr::empty) || E (G->self)->sounds == 4.0f)
+		if (QCPP_SEQ (E (G->self)->noise1, QS ("")) || E (G->self)->sounds == 4.0f)
 		{
 			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 		}
@@ -337,7 +326,7 @@ void ad_func_plat ()
 	bi::setorigin (G->self, E (G->self)->origin);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	bi::setsize (G->self, E (G->self)->mins, E (G->self)->maxs);
-	if (QCPP_SNE (E (G->self)->targetname, qstr::empty) && (E (G->self)->ad_estate > 0.0f))
+	if (QCPP_SNE (E (G->self)->targetname, QS ("")) && (E (G->self)->ad_estate > 0.0f))
 	{
 		if (E (G->self)->ad_estate == qk::ad_ESTATE_OFF)
 		{
@@ -352,18 +341,18 @@ void ad_func_plat ()
 	{
 		game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	}
-	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PLAT_STARTDIS) && QCPP_SEQ (E (G->self)->targetname, qstr::empty))
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PLAT_STARTDIS) && QCPP_SEQ (E (G->self)->targetname, QS ("")))
 	{
-		bi::dprint (qstr::starting_disabled_with_no_targetname_nl);
+		bi::dprint (QS ("\333\320\314\301\324\335 Starting DISABLED with no targetname!\n"));
 		QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 		QSETV3 (G->self, fld::oldorigin, 524332, QV (OFS_RETURN));
 		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
 		qc::ad_entity_hide (G->self);
 		return;
 	}
-	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) && QCPP_SEQ (E (G->self)->targetname, qstr::empty))
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) && QCPP_SEQ (E (G->self)->targetname, QS ("")))
 	{
-		bi::dprint (qstr::starting_off_with_no_targetname_nl);
+		bi::dprint (QS ("\333\320\314\301\324\335 Starting OFF with no targetname!\n"));
 		QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 		QSETV3 (G->self, fld::oldorigin, 524352, QV (OFS_RETURN));
 		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
@@ -397,8 +386,7 @@ void ad_func_plat ()
 	}
 	qc::ad_func_plat_trigger_spawn (game::self ());
 	game::self ().set (&qfields::blocked, game::Fn (fnum::ad_func_plat_blocked));
-	if (QCPP_SNE (E (G->self)->targetname, qstr::empty) &&
-	    !(float)((int)E (G->self)->spawnflags & (int)qk::ad_PLAT_START_LOWER))
+	if (QCPP_SNE (E (G->self)->targetname, QS ("")) && !(float)((int)E (G->self)->spawnflags & (int)qk::ad_PLAT_START_LOWER))
 	{
 		game::self ().set (&qfields::state, qk::ad_STATE_DISABLED);
 		// Start in lower position
@@ -407,7 +395,7 @@ void ad_func_plat ()
 	{
 		bi::setorigin (G->self, E (G->self)->pos2);
 	}
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}

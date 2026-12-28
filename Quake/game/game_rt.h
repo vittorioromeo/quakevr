@@ -62,6 +62,9 @@ void frameStep (); // the C++ of every frame function's row: a mark, never calle
 // its caller plays the row by its number; a frame function's model frame and next function (false: not one)
 void QCCpp_PlayFrame (int fnum);
 bool QCCpp_FrameOf (int fnum, int* frame, int* next);
+// a text's string_t in the loaded server progs' string table (game_types.h's QS ("text")), and which load that is
+int QCCpp_Text (const char* text);
+extern unsigned qcpp_textload;
 struct QCppFirst // a function's third column
 {
 	int n = 1; // dfunction_t's first_statement: 1 for the C++, a builtin's -number, 0 a builtin bound by name (#0)
@@ -544,9 +547,6 @@ static inline float cvar_hget (float h)
 	return VR_QC_CvarHGet (h);
 }
 } // namespace qbi
-
-// an immediate string: its string_t (the progs string at offset o of the globals); text is for the reader
-#define QSTR(o, text) I (o)
 
 // OP_DONE (a function's end, a void `return;`): globals 0-2 to OFS_RETURN, as the VM
 #define QCPP_DONE() QCPP_RETURNG (0)

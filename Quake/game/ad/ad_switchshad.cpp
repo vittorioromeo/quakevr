@@ -27,22 +27,6 @@ constexpr int ad_func_shadow_off = 10022;
 constexpr int ad_func_shadow = 10023;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a {55407}; // "a"
-constexpr game::StrImm c {55409}; // "c"
-constexpr game::StrImm d {55410}; // "d"
-constexpr game::StrImm e {55411}; // "e"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm f {55412}; // "f"
-constexpr game::StrImm h {55414}; // "h"
-constexpr game::StrImm i {55415}; // "i"
-constexpr game::StrImm j {55416}; // "j"
-constexpr game::StrImm k {55417}; // "k"
-constexpr game::StrImm m {55419}; // "m"
-constexpr game::StrImm missing_switchableshadow_entity_key_nl {67448}; // "............. Missing _switchableshadow entity key!!!\n"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -58,18 +42,18 @@ void ad_switch_shadow_setuparray ()
 {
 	QCPP_FN (ad_switch_shadow_setuparray);
 	// Missing B
-	G->ad_shad_str[0] = qstr::a.id ();
-	G->ad_shad_str[1] = qstr::c.id ();
-	G->ad_shad_str[2] = qstr::d.id ();
-	G->ad_shad_str[3] = qstr::e.id ();
+	G->ad_shad_str[0] = QS ("a").id ();
+	G->ad_shad_str[1] = QS ("c").id ();
+	G->ad_shad_str[2] = QS ("d").id ();
+	G->ad_shad_str[3] = QS ("e").id ();
 	// Missing G
-	G->ad_shad_str[4] = qstr::f.id ();
-	G->ad_shad_str[5] = qstr::h.id ();
-	G->ad_shad_str[6] = qstr::i.id ();
-	G->ad_shad_str[7] = qstr::j.id ();
+	G->ad_shad_str[4] = QS ("f").id ();
+	G->ad_shad_str[5] = QS ("h").id ();
+	G->ad_shad_str[6] = QS ("i").id ();
+	G->ad_shad_str[7] = QS ("j").id ();
 	// Missing L
-	G->ad_shad_str[8] = qstr::k.id ();
-	G->ad_shad_str[9] = qstr::m.id ();
+	G->ad_shad_str[8] = QS ("k").id ();
+	G->ad_shad_str[9] = QS ("m").id ();
 }
 
 // ad/ad_switchshad.qc:45
@@ -182,14 +166,14 @@ void ad_func_shadow ()
 	QSETV3 (G->self, fld::oldorigin, 459410, QV (OFS_RETURN));
 	if (E (G->self)->ad_switchshadstyle == 0.0f)
 	{
-		bi::dprint (qstr::missing_switchableshadow_entity_key_nl);
+		bi::dprint (QS ("\333\306\325\316\303\337\323\310\301\304\317\327\335 Missing _switchableshadow entity key!!!\n"));
 		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
-		bi::setmodel (G->self, qstr::empty);
+		bi::setmodel (G->self, QS (""));
 		return;
 	}
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (G->self, qstr::empty);
+	bi::setmodel (G->self, QS (""));
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_FUNC_SHADOW_FADING) != 0.0f)
 	{
 		if (E (G->self)->speed <= 0.0f)
@@ -202,7 +186,7 @@ void ad_func_shadow ()
 	{
 		game::self ().set (&qfields::speed, 0.0f);
 	}
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}

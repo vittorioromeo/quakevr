@@ -19,12 +19,6 @@ constexpr int ad_centerprint = 9687;
 constexpr int ad_centerprint3 = 9688;
 constexpr int ad_centerprint7 = 9689;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm centerprint {66911}; // "(centerprint) "
-constexpr game::StrImm nl {53510}; // "\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -81,9 +75,9 @@ void ad_centerprint (Ent ad_client, Str ad_s1)
 		bi::ad_centerprint_builtin (ad_client.ofs (), ad_s1.id ());
 		return;
 	}
-	qc::sprint (ad_client, qstr::centerprint);
+	qc::sprint (ad_client, QS ("(centerprint) "));
 	qc::sprint (ad_client, ad_s1);
-	qc::sprint (ad_client, qstr::nl);
+	qc::sprint (ad_client, QS ("\n"));
 }
 
 // ad/ad_defs.qc:252
@@ -95,11 +89,11 @@ void ad_centerprint3 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3)
 		bi::ad_centerprint_msg3 (ad_client, ad_s1, ad_s2, ad_s3);
 		return;
 	}
-	qc::sprint (ad_client, qstr::centerprint);
+	qc::sprint (ad_client, QS ("(centerprint) "));
 	qc::sprint (ad_client, ad_s1);
 	qc::sprint (ad_client, ad_s2);
 	qc::sprint (ad_client, ad_s3);
-	qc::sprint (ad_client, qstr::nl);
+	qc::sprint (ad_client, QS ("\n"));
 }
 
 // ad/ad_defs.qc:265
@@ -118,7 +112,7 @@ void ad_centerprint7 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3, Str ad_s4,
 		                         ad_s7.id ());
 		return;
 	}
-	qc::sprint (ad_client, qstr::centerprint);
+	qc::sprint (ad_client, QS ("(centerprint) "));
 	qc::sprint (ad_client, ad_s1);
 	qc::sprint (ad_client, ad_s2);
 	qc::sprint (ad_client, ad_s3);
@@ -126,7 +120,7 @@ void ad_centerprint7 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3, Str ad_s4,
 	qc::sprint (ad_client, ad_s5);
 	qc::sprint (ad_client, ad_s6);
 	qc::sprint (ad_client, ad_s7);
-	qc::sprint (ad_client, qstr::nl);
+	qc::sprint (ad_client, QS ("\n"));
 }
 } // namespace qc
 

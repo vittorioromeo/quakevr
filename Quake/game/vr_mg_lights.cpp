@@ -34,17 +34,6 @@ constexpr int VR_MG_FlameModel = 1756;
 constexpr int light_flame_gas = 1757;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm nl_nl_target_lightramp_with_no {55435}; // "\n\ntarget_lightramp with no target.\n\n"
-constexpr game::StrImm nl_nl_target_lightramp_with_no_2 {55436}; // "\n\ntarget_lightramp with no targetname.\n\n"
-constexpr game::StrImm nl_nl_target_lightramp_with_unmatched {55437}; // "\n\ntarget_lightramp with unmatched target.\n\n"
-constexpr game::StrImm owned_mg1_progs_flame3_mdl {55439}; // "owned/mg1/progs/flame3.mdl"
-constexpr game::StrImm owned_mg3_progs_flame3_mdl {55440}; // "owned/mg3/progs/flame3.mdl"
-constexpr game::StrImm progs_flame3_mdl {55438}; // "progs/flame3.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -187,16 +176,16 @@ void MG_target_lightramp_init (Ent self)
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::nl_nl_target_lightramp_with_no);
+		bi::objerror (QS ("\n\ntarget_lightramp with no target.\n\n"));
 	}
 	if (QCPP_SNOT (self->targetname))
 	{
-		bi::objerror (qstr::nl_nl_target_lightramp_with_no_2);
+		bi::objerror (QS ("\n\ntarget_lightramp with no targetname.\n\n"));
 	}
 	self.set (&qfields::owner, bi::find (G->world, fld::targetname, self->target));
 	if (!self->owner)
 	{
-		bi::objerror (qstr::nl_nl_target_lightramp_with_unmatched);
+		bi::objerror (QS ("\n\ntarget_lightramp with unmatched target.\n\n"));
 	}
 	if ((float)((int)E (self->owner)->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
@@ -233,19 +222,19 @@ void target_lightramp (Ent self)
 Str VR_MG_FlameModel ()
 {
 	QCPP_FN (VR_MG_FlameModel);
-	if (bi::fileexists (qstr::progs_flame3_mdl) != 0.0f)
+	if (bi::fileexists (QS ("progs/flame3.mdl")) != 0.0f)
 	{
-		return qstr::progs_flame3_mdl;
+		return QS ("progs/flame3.mdl");
 	}
-	if (bi::fileexists (qstr::owned_mg1_progs_flame3_mdl) != 0.0f)
+	if (bi::fileexists (QS ("owned/mg1/progs/flame3.mdl")) != 0.0f)
 	{
-		return qstr::owned_mg1_progs_flame3_mdl;
+		return QS ("owned/mg1/progs/flame3.mdl");
 	}
-	if (bi::fileexists (qstr::owned_mg3_progs_flame3_mdl) != 0.0f)
+	if (bi::fileexists (QS ("owned/mg3/progs/flame3.mdl")) != 0.0f)
 	{
-		return qstr::owned_mg3_progs_flame3_mdl;
+		return QS ("owned/mg3/progs/flame3.mdl");
 	}
-	return qstr::empty;
+	return QS ("");
 }
 
 /*QUAKED light_flame_gas (0 1 0) (-10 -10 -40) (10 10 40) START_OFF
@@ -256,7 +245,7 @@ void light_flame_gas (Ent self)
 {
 	QCPP_FN (light_flame_gas);
 	int m = qc::VR_MG_FlameModel ().id ();
-	if (QCPP_SEQ (m, qstr::empty))
+	if (QCPP_SEQ (m, QS ("")))
 	{
 		bi::remove (self);
 		return;

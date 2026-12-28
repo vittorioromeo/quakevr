@@ -37,16 +37,6 @@ constexpr int zombie_paine11 = 6436;
 constexpr int zombie_die = 6456;
 constexpr int zombie_pain = 6458;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm info_szombie_spawn {63461}; // "info_szombie_spawn"
-constexpr game::StrImm mg3_shub_every_info_szombie_spawn {63462}; // "MG3 Shub: every info_szombie_spawn resting\n"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_zombie_mdl {55615}; // "progs/zombie.mdl"
-constexpr game::StrImm zombie_z_idle_wav {53636}; // "zombie/z_idle.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -77,7 +67,7 @@ void MG3_SZombie_Precache ()
 void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 {
 	QCPP_FN (MG3_SZombie_Setup);
-	self.set (&qfields::classname, qstr::monster_zombie);
+	self.set (&qfields::classname, QS ("monster_zombie"));
 	self.set (&qfields::mg3_szombie, 1.0f);
 	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
 	self.set (&qfields::health, 60.0f);
@@ -94,7 +84,7 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	self.set (&qfields::use, game::Fn (fnum::monster_use));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (self, qstr::progs_zombie_mdl);
+	bi::setmodel (self, QS ("progs/zombie.mdl"));
 	// (monster_zombie's; standing up gives it the hull's)
 	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 24.0f));
 	bi::setorigin (self, org);
@@ -103,11 +93,11 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	self.set (&qfields::yaw_speed, 20.0f);
-	self.set (&qfields::noise, qstr::zombie_z_idle_wav);
+	self.set (&qfields::noise, QS ("zombie/z_idle.wav"));
 	// self.wad = ZOMBIE_ONGROUND;
 	self.set (&qfields::wad, game::Str (G->ZOMBIE_ONGROUND_));
 	qc::MG3_Shub_CountMonster ();
-	self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
+	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QS ("player")));
 	// self.frame = MG3_ZOMBIE_PAINE12 + 1; // ($paine13: lying)
 	self.set (&qfields::frame, 174.0f);
 	// (5 s more, then up if there is room)
@@ -120,21 +110,21 @@ void MG3_SZombie_Raise ()
 {
 	QCPP_FN (MG3_SZombie_Raise);
 	float count = 0.0f;
-	int e = bi::find (G->world, fld::classname, qstr::monster_zombie).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("monster_zombie")).ofs ();
 	while (frame.turn () && e)
 	{
 		if (qc::MG3_SZombie_Is (Ent (e)) != 0.0f)
 		{
 			count = count + 1.0f;
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::monster_zombie).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("monster_zombie")).ofs ();
 	}
 	if (count > 32.0f)
 	{
 		return;
 	}
 	count = 0.0f;
-	e = bi::find (G->world, fld::classname, qstr::info_szombie_spawn).ofs ();
+	e = bi::find (G->world, fld::classname, QS ("info_szombie_spawn")).ofs ();
 	if (!e)
 	{
 		// (no spawn points: none raised)
@@ -146,20 +136,20 @@ void MG3_SZombie_Raise ()
 		{
 			count = count + 1.0f;
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::info_szombie_spawn).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("info_szombie_spawn")).ofs ();
 	}
 	if (count == 0.0f)
 	{
-		bi::dprint (qstr::mg3_shub_every_info_szombie_spawn);
+		bi::dprint (QS ("MG3 Shub: every info_szombie_spawn resting\n"));
 		return;
 	}
 	float pick = qbi::floor ((qbi::random () * (count - 1.0f)) + 0.5f);
-	e = bi::find (G->world, fld::classname, qstr::info_szombie_spawn).ofs ();
+	e = bi::find (G->world, fld::classname, QS ("info_szombie_spawn")).ofs ();
 	count = 0.0f;
 	while (frame.turn () && (count != pick))
 	{
 		count = count + 1.0f;
-		e = bi::find (Ent (e), fld::classname, qstr::info_szombie_spawn).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("info_szombie_spawn")).ofs ();
 	}
 	if (!e)
 	{

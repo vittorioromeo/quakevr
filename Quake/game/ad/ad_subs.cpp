@@ -42,30 +42,6 @@ constexpr int ad_spawn_tfog = 9752;
 constexpr int ad_tdeath_touch = 9753;
 constexpr int ad_spawn_tdeath = 9754;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm at {66927}; // ") at "
-constexpr game::StrImm cannot_kill_boss_nl {66933}; // ") cannot kill boss!\n"
-constexpr game::StrImm delayeduse {54049}; // "DelayedUse"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm kill {66930}; // ") kill ("
-constexpr game::StrImm misc_r_tele1_wav {56854}; // "misc/r_tele1.wav"
-constexpr game::StrImm misc_r_tele2_wav {56855}; // "misc/r_tele2.wav"
-constexpr game::StrImm misc_r_tele3_wav {56856}; // "misc/r_tele3.wav"
-constexpr game::StrImm misc_r_tele4_wav {53948}; // "misc/r_tele4.wav"
-constexpr game::StrImm misc_r_tele5_wav {56857}; // "misc/r_tele5.wav"
-constexpr game::StrImm nl_nl {66925}; // "\n----------------------------------------\n"
-constexpr game::StrImm nl_nl_2 {66931}; // ")\n----------------------------------------\n"
-constexpr game::StrImm nl_targ {66928}; // "\ntarg ("
-constexpr game::StrImm space_lp {54256}; // " ("
-constexpr game::StrImm sub_calc_angle_no_speed_is {66924}; // "[SUB_CALC_ANGLE] No speed is defined!"
-constexpr game::StrImm targ2 {66929}; // ") targ2 ("
-constexpr game::StrImm target_targetname_really_bad_nl {66926}; // "............ target == targetname, really bad!!!\n"
-constexpr game::StrImm teledeath {56628}; // "teledeath"
-constexpr game::StrImm teledeath2 {56630}; // "teledeath2"
-constexpr game::StrImm telefrag_entity {66932}; // "[TELEFRAG] Entity ("
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -98,7 +74,7 @@ void ad_TargetMovedir (Ent self, Ent ad_targ, float ad_return_target)
 {
 	QCPP_FN (ad_TargetMovedir);
 	glm::vec3 ad_targ_origin, ad_angle_dest_origin;
-	if (QCPP_SEQ (E (ad_targ)->ad_angletarget, qstr::empty))
+	if (QCPP_SEQ (E (ad_targ)->ad_angletarget, QS ("")))
 	{
 		return;
 	}
@@ -180,7 +156,7 @@ void ad_InitTrigger (Ent self)
 	self.set (&qfields::ad_bsporigin, 1.0f);
 	self.set (&qfields::modelindex, 0.0f);
 	// hide bmodel surface
-	self.set (&qfields::model, qstr::empty);
+	self.set (&qfields::model, QS (""));
 }
 
 // ad/ad_subs.qc:100
@@ -318,7 +294,7 @@ void ad_SUB_CalcAngleMove (Ent self, glm::vec3 ad_destangle, float ad_tspeed, ga
 	QCPP_FN (ad_SUB_CalcAngleMove);
 	if (!QI (ad_tspeed))
 	{
-		bi::dprint (qstr::sub_calc_angle_no_speed_is);
+		bi::dprint (QS ("[SUB_CALC_ANGLE] No speed is defined!"));
 	}
 	glm::vec3 ad_destdelta = ad_destangle - self->angles;
 	float ad_len = qbi::vlen (ad_destdelta);
@@ -359,17 +335,17 @@ void ad_SUB_UseTargets ()
 {
 	QCPP_FN (ad_SUB_UseTargets);
 	int ad_t, ad_stemp, ad_otemp, ad_act;
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		if (QCPP_SEQ (E (G->self)->targetname, E (G->self)->target.id ()) ||
 		    QCPP_SEQ (E (G->self)->targetname, E (G->self)->ad_target2))
 		{
-			game::dprint (qstr::nl_nl,
-			              qstr::target_targetname_really_bad_nl,
+			game::dprint (QS ("\n----------------------------------------\n"),
+			              QS ("\333\325\323\305\337\324\301\322\307\305\324\335 target == targetname, really bad!!!\n"),
 			              E (G->self)->classname,
-			              qstr::space_lp,
+			              QS (" ("),
 			              E (G->self)->targetname,
-			              qstr::at);
+			              QS (") at "));
 			if (E (G->self)->ad_bsporigin != 0.0f)
 			{
 				bi::dprint (bi::vtos (qc::ad_bmodel_origin (G->self)));
@@ -378,20 +354,20 @@ void ad_SUB_UseTargets ()
 			{
 				game::dprint (E (G->self)->origin);
 			}
-			game::dprint (qstr::nl_targ,
+			game::dprint (QS ("\ntarg ("),
 			              E (G->self)->target,
-			              qstr::targ2,
+			              QS (") targ2 ("),
 			              E (G->self)->ad_target2,
-			              qstr::kill,
+			              QS (") kill ("),
 			              E (G->self)->killtarget,
-			              qstr::nl_nl_2);
+			              QS (")\n----------------------------------------\n"));
 			return;
 		}
 	}
 	if (E (G->self)->delay != 0.0f)
 	{
 		ad_t = bi::spawn ().ofs ();
-		Ent (ad_t).set (&qfields::classname, qstr::delayeduse);
+		Ent (ad_t).set (&qfields::classname, QS ("DelayedUse"));
 		Ent (ad_t).set (&qfields::ad_classtype, qk::ad_CT_TRIGRELAYDELAY);
 		Ent (ad_t).set (&qfields::owner, G->self);
 		Ent (ad_t).set (&qfields::nextthink, G->time + E (G->self)->delay);
@@ -415,7 +391,7 @@ void ad_SUB_UseTargets ()
 	int t1 = QI (QF (t0) != 0.0f);
 	if (t1)
 	{
-		t1 = QI (QCPP_SNE (E (G->self)->message, qstr::empty));
+		t1 = QI (QCPP_SNE (E (G->self)->message, QS ("")));
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -429,12 +405,12 @@ void ad_SUB_UseTargets ()
 		{
 			qc::ad_centerprint (G->ad_activator, game::Str (QI (E (G->self)->message.bits ())));
 		}
-		if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
+		if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 		{
 			qc::sound (G->ad_activator, qk::CHAN_VOICE, game::Str (G->ad_SOUND_TALK), 1.0f, qk::ATTN_NORM);
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->killtarget, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->killtarget, QS (""))))
 	{
 		ad_t = bi::find (G->world, fld::targetname, E (G->self)->killtarget).ofs ();
 		while (frame.turn () && ad_t)
@@ -472,7 +448,7 @@ void ad_SUB_UseTargets ()
 			ad_t = bi::find (Ent (ad_t), fld::targetname, E (G->self)->killtarget).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->target, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->target, QS (""))))
 	{
 		// ID Code - Never switch around, not sure why it is here?
 		ad_act = G->ad_activator.ofs ();
@@ -503,7 +479,7 @@ void ad_SUB_UseTargets ()
 			ad_t = bi::find (Ent (ad_t), fld::targetname, E (G->self)->target).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->ad_target2, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->ad_target2, QS (""))))
 	{
 		// ID Code - Never switch around, not sure why it is here?
 		ad_act = G->ad_activator.ofs ();
@@ -586,23 +562,23 @@ void ad_play_teleport (Ent self)
 	self.set (&qfields::lip, qbi::random () * 5.0f);
 	if (self->lip < 1.0f)
 	{
-		self.set (&qfields::noise, qstr::misc_r_tele1_wav);
+		self.set (&qfields::noise, QS ("misc/r_tele1.wav"));
 	}
 	else if (self->lip < 2.0f)
 	{
-		self.set (&qfields::noise, qstr::misc_r_tele2_wav);
+		self.set (&qfields::noise, QS ("misc/r_tele2.wav"));
 	}
 	else if (self->lip < 3.0f)
 	{
-		self.set (&qfields::noise, qstr::misc_r_tele3_wav);
+		self.set (&qfields::noise, QS ("misc/r_tele3.wav"));
 	}
 	else if (self->lip < 4.0f)
 	{
-		self.set (&qfields::noise, qstr::misc_r_tele4_wav);
+		self.set (&qfields::noise, QS ("misc/r_tele4.wav"));
 	}
 	else
 	{
-		self.set (&qfields::noise, qstr::misc_r_tele5_wav);
+		self.set (&qfields::noise, QS ("misc/r_tele5.wav"));
 	}
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// Allow time for the sound to finish
@@ -649,7 +625,7 @@ void ad_tdeath_touch ()
 			qc::ad_T_Damage (G->other, G->self, G->self, qk::ad_MEGADEATH, qk::ad_NOARMOR);
 			return;
 		}
-		game::dprint (qstr::telefrag_entity, E (E (G->self)->owner)->classname, qstr::cannot_kill_boss_nl);
+		game::dprint (QS ("[TELEFRAG] Entity ("), E (E (G->self)->owner)->classname, QS (") cannot kill boss!\n"));
 		qc::ad_T_Damage (Ent (QI (E (G->self)->owner.bits ())), G->self, G->self, qk::ad_MEGADEATH, qk::ad_NOARMOR);
 		game::self ().set (&qfields::ad_attack_finished, 0.0f);
 		return;
@@ -658,7 +634,7 @@ void ad_tdeath_touch ()
 	{
 		if (E (G->other)->ad_invincible_finished > G->time)
 		{
-			game::self ().set (&qfields::classname, qstr::teledeath2);
+			game::self ().set (&qfields::classname, QS ("teledeath2"));
 		}
 		if (!QI ((float)((int)E (E (G->self)->owner)->flags & (int)qk::FL_CLIENT)))
 		{
@@ -677,7 +653,7 @@ void ad_spawn_tdeath (glm::vec3 ad_org, Ent ad_death_owner)
 {
 	QCPP_FN (ad_spawn_tdeath);
 	int ad_death = bi::spawn ().ofs ();
-	Ent (ad_death).set (&qfields::classname, qstr::teledeath);
+	Ent (ad_death).set (&qfields::classname, QS ("teledeath"));
 	Ent (ad_death).set (&qfields::owner, ad_death_owner);
 	Ent (ad_death).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	Ent (ad_death).set (&qfields::solid, qk::SOLID_TRIGGER);

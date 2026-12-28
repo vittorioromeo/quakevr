@@ -36,18 +36,6 @@ constexpr int ad_path_corner_stop = 10120;
 constexpr int ad_path_corner_touch = 10121;
 constexpr int ad_path_corner = 10122;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm corner {67592}; // "Corner ("
-constexpr game::StrImm deadend_found_nl {67591}; // ") - Deadend found\n"
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {67590}; // "............. ("
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm missing_targetname_nl {67594}; // "............. Missing targetname!\n"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm ogre_ogdrag_wav {53625}; // "ogre/ogdrag.wav"
-constexpr game::StrImm route {67593}; // ") Route ("
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -248,7 +236,7 @@ void ad_path_corner_setuptargets (Ent self)
 	self.set (&qfields::ad_movetarget3, G->world);
 	self.set (&qfields::ad_movetarget2, G->world);
 	self.set (&qfields::ad_movetarget, G->world);
-	if (QI (QCPP_SNE (self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, QS (""))))
 	{
 		ad_fdest = bi::find (G->world, fld::targetname, self->target).ofs ();
 		for (;;)
@@ -267,7 +255,7 @@ void ad_path_corner_setuptargets (Ent self)
 			ad_fdest = bi::find (Ent (ad_fdest), fld::targetname, self->target).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_target2, QS (""))))
 	{
 		ad_fdest = bi::find (G->world, fld::targetname, self->ad_target2).ofs ();
 		for (;;)
@@ -286,7 +274,7 @@ void ad_path_corner_setuptargets (Ent self)
 			ad_fdest = bi::find (Ent (ad_fdest), fld::targetname, self->ad_target2).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (self->ad_targetback, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_targetback, QS (""))))
 	{
 		ad_fdest = bi::find (G->world, fld::targetname, self->ad_targetback).ofs ();
 		for (;;)
@@ -344,7 +332,9 @@ s468378:
 	}
 	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_PATHC_BACKLINK)))
 	{
-		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->targetname, qstr::deadend_found_nl);
+		game::dprint (QS ("\333\320\301\324\310\337\303\317\322\316\305\322\335 ("),
+		              self->targetname,
+		              QS (") - Deadend found\n"));
 		if (self->ad_movetarget)
 		{
 			self.set (&qfields::ad_movetarget3, self->ad_movetarget);
@@ -464,11 +454,11 @@ void ad_path_corner_use (Ent self)
 				}
 			}
 		}
-		bi::dprint (qstr::corner);
+		bi::dprint (QS ("Corner ("));
 		bi::dprint (self->targetname);
-		bi::dprint (qstr::route);
+		bi::dprint (QS (") Route ("));
 		bi::dprint (bi::ftos (self->state));
-		bi::dprint (qstr::nl);
+		bi::dprint (QS (")\n"));
 	}
 	else
 	{
@@ -539,7 +529,7 @@ void ad_path_corner_touch ()
 	{
 		if (qbi::random () > 0.5f)
 		{
-			qc::sound (G->other, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
+			qc::sound (G->other, qk::CHAN_VOICE, QS ("ogre/ogdrag.wav"), 1.0f, qk::ATTN_IDLE);
 		}
 	}
 	if (E (G->self)->ad_corner_event.id ())
@@ -614,9 +604,9 @@ void ad_path_corner_touch ()
 void ad_path_corner (Ent self)
 {
 	QCPP_FN (ad_path_corner);
-	if (QCPP_SEQ (self->targetname, qstr::empty))
+	if (QCPP_SEQ (self->targetname, QS ("")))
 	{
-		bi::dprint (qstr::missing_targetname_nl);
+		bi::dprint (QS ("\333\320\301\324\310\337\303\317\322\316\305\322\335 Missing targetname!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		bi::remove (self);
 		return;
@@ -665,7 +655,7 @@ void ad_path_corner (Ent self)
 	{
 		self.set (&qfields::state, qk::ad_STATE_ROUTE1);
 	}
-	if ((self->state == qk::ad_STATE_ROUTE2) && QCPP_SEQ (self->ad_target2, qstr::empty))
+	if ((self->state == qk::ad_STATE_ROUTE2) && QCPP_SEQ (self->ad_target2, QS ("")))
 	{
 		self.set (&qfields::state, qk::ad_STATE_ROUTE1);
 	}
@@ -691,7 +681,7 @@ void ad_path_corner (Ent self)
 	{
 		self.set (&qfields::speed, self->ad_corner_speed);
 	}
-	if (QCPP_SEQ (self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, QS ("")))
 	{
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_PATHC_DEADEND));
 	}

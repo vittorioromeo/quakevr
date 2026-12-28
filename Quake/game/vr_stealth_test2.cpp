@@ -47,99 +47,6 @@ constexpr int VR_STT2_Kind = 2171;
 constexpr int VR_STT2_Start = 2172;
 constexpr int VR_STT2_Frame = 2173;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm behind_a_wall_0_8 {56010}; // "behind a wall (0.8)"
-constexpr game::StrImm big_behind_a_wall {56021}; // "big: behind a wall"
-constexpr game::StrImm big_far {56020}; // "big: far"
-constexpr game::StrImm big_near {56019}; // "big: near"
-constexpr game::StrImm blast_big {56022}; // "blast_big"
-constexpr game::StrImm blast_small {56017}; // "blast_small"
-constexpr game::StrImm client_s_lamp_on_g {56033}; // "client's lamp on %g"
-constexpr game::StrImm client_s_lamp_on_g_range {56030}; // "client's lamp on %g range %.0f cone %.2f; host's on %g"
-constexpr game::StrImm coop {56024}; // "coop"
-constexpr game::StrImm coop_client_lamp_known {56029}; // "coop_client_lamp_known"
-constexpr game::StrImm coop_client_lamp_lights_it {56040}; // "coop_client_lamp_lights_it"
-constexpr game::StrImm coop_client_lamp_off_known {56032}; // "coop_client_lamp_off_known"
-constexpr game::StrImm coop_client_light {56027}; // "coop_client_light"
-constexpr game::StrImm coop_meter_client_lit {56034}; // "coop_meter_client_lit"
-constexpr game::StrImm coop_meter_host_lit {56035}; // "coop_meter_host_lit"
-constexpr game::StrImm damage_200_reach_0f {56023}; // "damage 200, reach %.0f"
-constexpr game::StrImm damage_50_reach_0f {56018}; // "damage 50, reach %.0f"
-constexpr game::StrImm echo_mark_lamp_toggled_by_the {56031}; // "echo MARK lamp toggled by the server;vr_flashlight_toggle\n"
-constexpr game::StrImm echo_mark_told_to_quit_disconnect {56043}; // "echo MARK told to quit;disconnect;quit\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm fail {53507}; // "FAIL"
-constexpr game::StrImm far_1_2 {56009}; // "far (1.2)"
-constexpr game::StrImm fought_the_other_g_the_third {56067}; // "fought the other %g (the third not drawn in %g); after: e..."
-constexpr game::StrImm grenade {53559}; // "grenade"
-constexpr game::StrImm gun_g {56002}; // "gun_%g"
-constexpr game::StrImm host_1f_client_1f {56028}; // "host %.1f, client %.1f"
-constexpr game::StrImm idle {56055}; // "idle"
-constexpr game::StrImm in_it_g_health_g_phase {56080}; // "in it %g; health %g, phase %g after %.1f s, %.0f from the..."
-constexpr game::StrImm infighting {56066}; // "infighting"
-constexpr game::StrImm it_died_or_went {56060}; // "it died or went"
-constexpr game::StrImm kind_g {56059}; // "kind_%g"
-constexpr game::StrImm liquid_edge {56073}; // "liquid_edge"
-constexpr game::StrImm missile {55215}; // "missile"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54936}; // "-1"
-constexpr game::StrImm n1000 {55992}; // "1000"
-constexpr game::StrImm n128 {56062}; // "128"
-constexpr game::StrImm n1_2 {54853}; // "1"
-constexpr game::StrImm n256 {55991}; // "256"
-constexpr game::StrImm n3f {56001}; // "%.3f"
-constexpr game::StrImm near_0_8 {56008}; // "near (0.8)"
-constexpr game::StrImm no_alert_monster_after_the_load {56052}; // "no Alert monster after the load"
-constexpr game::StrImm no_room_0f_units {56003}; // "no room (%.0f units)"
-constexpr game::StrImm no_second_player {56025}; // "no second player"
-constexpr game::StrImm no_shot_the_trigger_pulled {56006}; // "no shot (the trigger pulled?)"
-constexpr game::StrImm nobody {54254}; // "nobody"
-constexpr game::StrImm pass {53506}; // "PASS"
-constexpr game::StrImm phase_after_the_load_g_came {56054}; // "phase after the load %g; came within %.0f of the point; %..."
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm s_dark_in_front_idle_g {56063}; // "%s: dark in front idle %g; a knock: alert %g (phase %g); ..."
-constexpr game::StrImm s_left_to_quake_s_ai {56061}; // "%s: left to Quake's AI (class %g, flyer or swimmer %g, do..."
-constexpr game::StrImm saveload {56051}; // "saveload"
-constexpr game::StrImm skip_no_dry_floor_found_beside {56078}; // "SKIP: no dry floor found beside the pool"
-constexpr game::StrImm skip_no_lava_or_slime_on {56074}; // "SKIP: no lava or slime on this map"
-constexpr game::StrImm small_behind_a_wall_0_8 {56016}; // "small: behind a wall (0.8)"
-constexpr game::StrImm small_far_1_2 {56015}; // "small: far (1.2)"
-constexpr game::StrImm small_near_0_8 {56014}; // "small: near (0.8)"
-constexpr game::StrImm spotted_s_after_2f_s_the {56036}; // "spotted %s after %.2f s (the lit one: %s)"
-constexpr game::StrImm state_g_its_point_0f_from {56041}; // "state %g, its point %.0f from the client's lens (lamp on %g)"
-constexpr game::StrImm stealthtest_blasts_reach_x_2f_room {56013}; // "stealthtest: blasts: reach x%.2f, room %.0f\n"
-constexpr game::StrImm stealthtest_coop_host_light_1f_the {56026}; // "stealthtest: coop: host light %.1f (the host's view %.1f)..."
-constexpr game::StrImm stealthtest_done_g_failed_nl {56042}; // "stealthtest: done, %g failed\n"
-constexpr game::StrImm stealthtest_gun_g_reach_0f_x {56004}; // "stealthtest: gun %g: reach %.0f x%.2f = %.0f, room %.0f\n"
-constexpr game::StrImm stealthtest_gun_ready_nl {56005}; // "stealthtest: gun ready\n"
-constexpr game::StrImm stealthtest_horde_done_g_idle_g {56049}; // "stealthtest: horde done: %g idle, %g alert, %g hostile\n"
-constexpr game::StrImm stealthtest_horde_g_grunts_nl {56046}; // "stealthtest: horde: %g grunts\n"
-constexpr game::StrImm stealthtest_horde_ready_nl {56048}; // "stealthtest: horde ready\n"
-constexpr game::StrImm stealthtest_kind_g_not_installed_nl {56058}; // "stealthtest: kind %g: not installed\n"
-constexpr game::StrImm stealthtest_kinds_done_g_failed_nl {56057}; // "stealthtest: kinds done, %g failed\n"
-constexpr game::StrImm stealthtest_liquid_g_at_v_the {56079}; // "stealthtest: liquid (%g) at %v, the grunt at %v, the poin..."
-constexpr game::StrImm stealthtest_no_walled_place_found_nl {56011}; // "stealthtest:   no walled place found\n"
-constexpr game::StrImm stealthtest_s_0f_units_off_heard {55998}; // "stealthtest:   %s %.0f units off: heard %g (its way x%.2f..."
-constexpr game::StrImm stealthtest_s_s_s_nl {55990}; // "stealthtest: %s %s %s\n"
-constexpr game::StrImm stealthtest_saveload_after_state_g_phase {
-    56053}; // "stealthtest: saveload: after: state %g phase %g at %v, po..."
-constexpr game::StrImm stealthtest_saveload_before_state_g {56050}; // "stealthtest: saveload: before: state %g phase %g at %v, p..."
-constexpr game::StrImm stealthtest_the_shot_s_noise_reach {56007}; // "stealthtest:   the shot's noise: reach %.0f (x%.2f: %.0f;..."
-constexpr game::StrImm stealthtest_the_third_heard_g_kind {56065}; // "stealthtest:   the third heard %g, kind %g from %s (its s..."
-constexpr game::StrImm still_alert {56056}; // "still alert"
-constexpr game::StrImm stl_marker {55939}; // "stl_marker"
-constexpr game::StrImm the_client {56038}; // "the client"
-constexpr game::StrImm the_host {56037}; // "the host"
-constexpr game::StrImm vr_flashlight_toggle_nl {56039}; // "vr_flashlight_toggle\n"
-constexpr game::StrImm vr_stealth_light_force {53221}; // "vr_stealth_light_force"
-constexpr game::StrImm vr_stealth_noise_blasts {53231}; // "vr_stealth_noise_blasts"
-constexpr game::StrImm vr_stealth_noise_guns {53232}; // "vr_stealth_noise_guns"
-constexpr game::StrImm vr_stealth_share_near {53247}; // "vr_stealth_share_near"
-constexpr game::StrImm vr_stealth_share_view {53248}; // "vr_stealth_share_view"
-constexpr game::StrImm weapon_g_reach_0f {56012}; // "weapon %g, reach %.0f"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -161,13 +68,13 @@ void VR_STT2_Report (Str xName, float xPass, Str xInfo)
 	}
 	if (xPass != 0.0f)
 	{
-		ternary = qstr::pass.id ();
+		ternary = QS ("PASS").id ();
 	}
 	else
 	{
-		ternary = qstr::fail.id ();
+		ternary = QS ("FAIL").id ();
 	}
-	bi::bprint (bi::sprintf (qstr::stealthtest_s_s_s_nl, xName, ternary, xInfo));
+	bi::bprint (bi::sprintf (QS ("stealthtest: %s %s %s\n"), xName, ternary, xInfo));
 }
 
 // vr_stealth_test2.qc:51
@@ -183,11 +90,11 @@ void VR_STT2_End ()
 {
 	QCPP_FN (VR_STT2_End);
 	G->stt2_step = 0.0f;
-	bi::cvar_set (qstr::vr_stealth_light_force, qstr::n1);
-	bi::cvar_set (qstr::vr_stealth_share_near, qstr::n256);
-	bi::cvar_set (qstr::vr_stealth_share_view, qstr::n1000);
-	bi::cvar_set (qstr::vr_stealth_noise_guns, qstr::n1_2);
-	bi::cvar_set (qstr::vr_stealth_noise_blasts, qstr::n1_2);
+	bi::cvar_set (QS ("vr_stealth_light_force"), QS ("-1"));
+	bi::cvar_set (QS ("vr_stealth_share_near"), QS ("256"));
+	bi::cvar_set (QS ("vr_stealth_share_view"), QS ("1000"));
+	bi::cvar_set (QS ("vr_stealth_noise_guns"), QS ("1"));
+	bi::cvar_set (QS ("vr_stealth_noise_blasts"), QS ("1"));
 }
 
 // vr_stealth_test2.qc:68
@@ -238,9 +145,9 @@ void VR_STT2_Calm (Ent m, float yaw)
 void VR_STT2_Remove (Ent m)
 {
 	QCPP_FN (VR_STT2_Remove);
-	if ((m != G->world) && QCPP_SNE (E (m)->classname, qstr::empty))
+	if ((m != G->world) && QCPP_SNE (E (m)->classname, QS ("")))
 	{
-		if ((E (m)->stl_marker != G->world) && QCPP_SEQ (E (E (m)->stl_marker)->classname, qstr::stl_marker))
+		if ((E (m)->stl_marker != G->world) && QCPP_SEQ (E (E (m)->stl_marker)->classname, QS ("stl_marker")))
 		{
 			bi::remove (E (m)->stl_marker);
 		}
@@ -372,7 +279,13 @@ float VR_STT2_Heard (Ent m, Str xName, glm::vec3 xWay, Ent src, float xKind, flo
 	float t90 = qc::VR_Stealth_Hearing (m);
 	float reach = (G->stt2_r * t90) * f;
 	float should = reach >= d;
-	bi::bprint (bi::sprintf (qstr::stealthtest_s_0f_units_off_heard, xName, d, heard, f, reach, xWant));
+	bi::bprint (bi::sprintf (QS ("stealthtest:   %s %.0f units off: heard %g (its way x%.2f: reach %.0f; wanted %g)\n"),
+	                         xName,
+	                         d,
+	                         heard,
+	                         f,
+	                         reach,
+	                         xWant));
 	return (heard == should) && ((xWant < 0.0f) || (heard == xWant));
 }
 
@@ -380,23 +293,23 @@ float VR_STT2_Heard (Ent m, Str xName, glm::vec3 xWay, Ent src, float xKind, flo
 void VR_STT2_NoMissiles (Ent p)
 {
 	QCPP_FN (VR_STT2_NoMissiles);
-	int e = bi::find (G->world, fld::classname, qstr::missile).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("missile")).ofs ();
 	while (frame.turn () && e)
 	{
 		if (E (e)->owner == p)
 		{
 			bi::remove (Ent (e));
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::missile).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("missile")).ofs ();
 	}
-	int e_77501 = bi::find (G->world, fld::classname, qstr::grenade).ofs ();
+	int e_77501 = bi::find (G->world, fld::classname, QS ("grenade")).ofs ();
 	while (frame.turn () && e_77501)
 	{
 		if (E (e_77501)->owner == p)
 		{
 			bi::remove (Ent (e_77501));
 		}
-		e_77501 = bi::find (Ent (e_77501), fld::classname, qstr::grenade).ofs ();
+		e_77501 = bi::find (Ent (e_77501), fld::classname, QS ("grenade")).ofs ();
 	}
 }
 
@@ -582,7 +495,7 @@ float VR_STT2_Kind (float i)
 void VR_STT2_Start (float xAsk)
 {
 	QCPP_FN (VR_STT2_Start);
-	G->stt2_p = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
+	G->stt2_p = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 	G->stt2_phome = E (G->stt2_p)->origin;
 	G->stt2_fails = 0.0f;
 	G->stt2_step = xAsk;
@@ -645,22 +558,22 @@ void VR_STT2_Frame ()
 			QSETV (OFS_RETURN, qbi::normalize (aim));
 			float room = qc::VR_STT2_ClearWay (E (p)->origin, QV (OFS_RETURN), 1400.0f);
 			G->stt2_s = qbi::min_ (1.0f, (room - 48.0f) / (1.25f * base));
-			bi::sprintf (qstr::n3f, G->stt2_s);
-			bi::cvar_set (qstr::vr_stealth_noise_guns, Str (QI (F (OFS_RETURN))));
+			bi::sprintf (QS ("%.3f"), G->stt2_s);
+			bi::cvar_set (QS ("vr_stealth_noise_guns"), Str (QI (F (OFS_RETURN))));
 			G->stt2_s = qbi::cvar_hget (G->cvarh_vr_stealth_noise_guns);
 			if (G->stt2_s < 0.0799999982f)
 			{
-				bi::sprintf (qstr::gun_g, E (p)->weapon);
+				bi::sprintf (QS ("gun_%g"), E (p)->weapon);
 				t0 = F (OFS_RETURN);
-				bi::sprintf (qstr::no_room_0f_units, room);
+				bi::sprintf (QS ("no room (%.0f units)"), room);
 				qc::VR_STT2_Report (Str (QI (t0)), 0.0f, Str (QI (F (OFS_RETURN))));
 				qc::VR_STT2_End ();
 				return;
 			}
 			G->stt2_r = base * G->stt2_s;
-			bi::cvar_set (qstr::vr_stealth_share_near, qstr::n0);
-			bi::cvar_set (qstr::vr_stealth_share_view, qstr::n0);
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
+			bi::cvar_set (QS ("vr_stealth_share_near"), QS ("0"));
+			bi::cvar_set (QS ("vr_stealth_share_view"), QS ("0"));
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("0"));
 			float yaw = bi::vectoyaw (glm::vec3 (0.0f, 0.0f, 0.0f) - G->stt2_dir);
 			G->stt2_m1 = qc::VR_STT2_Spawn ((E (p)->origin + ((G->stt2_dir * 0.800000012f) * G->stt2_r)) +
 			                                    glm::vec3 (0.0f, 0.0f, 8.0f),
@@ -676,7 +589,12 @@ void VR_STT2_Frame ()
 				G->stt2_m3 = qc::VR_STT2_Spawn (G->stt2_at + glm::vec3 (0.0f, 0.0f, 8.0f), yaw, 0.0f);
 			}
 			G->stt2_w = E (p)->stl_shot_time;
-			bi::bprint (bi::sprintf (qstr::stealthtest_gun_g_reach_0f_x, E (p)->weapon, base, G->stt2_s, G->stt2_r, room));
+			bi::bprint (bi::sprintf (QS ("stealthtest: gun %g: reach %.0f x%.2f = %.0f, room %.0f\n"),
+			                         E (p)->weapon,
+			                         base,
+			                         G->stt2_s,
+			                         G->stt2_r,
+			                         room));
 			qc::VR_STT2_Stage (1.0f);
 			return;
 		}
@@ -686,7 +604,7 @@ void VR_STT2_Frame ()
 			qc::VR_STT2_Calm (G->stt2_m2, E (G->stt2_m2)->angles.y);
 			qc::VR_STT2_Calm (G->stt2_m3, E (G->stt2_m3)->angles.y);
 			G->stt2_x = G->time;
-			bi::bprint (qstr::stealthtest_gun_ready_nl);
+			bi::bprint (QS ("stealthtest: gun ready\n"));
 			qc::VR_STT2_Stage (2.0f);
 			return;
 		}
@@ -702,9 +620,9 @@ void VR_STT2_Frame ()
 			}
 			if (t > 5.0f)
 			{
-				F (OFS_PARM0) = bi::sprintf (qstr::gun_g, E (p)->weapon).bits ();
+				F (OFS_PARM0) = bi::sprintf (QS ("gun_%g"), E (p)->weapon).bits ();
 				F (OFS_PARM1) = 0.0f;
-				I (OFS_PARM2) = qstr::no_shot_the_trigger_pulled.id ();
+				I (OFS_PARM2) = QS ("no shot (the trigger pulled?)").id ();
 				QCPP_CALL (168596, 3, game::entry<qc::VR_STT2_Report>);
 				qc::VR_STT2_RemoveAll ();
 				qc::VR_STT2_End ();
@@ -720,24 +638,27 @@ void VR_STT2_Frame ()
 			}
 			float loud = E (p)->stl_loud / G->stt2_s;
 			F (OFS_RETURN) = qc::VR_STT2_GunReach (E (p)->weapon);
-			bi::bprint (
-			    bi::sprintf (qstr::stealthtest_the_shot_s_noise_reach, E (p)->stl_loud, G->stt2_s, loud, F (OFS_RETURN)));
+			bi::bprint (bi::sprintf (QS ("stealthtest:   the shot's noise: reach %.0f (x%.2f: %.0f; the weapon's %.0f)\n"),
+			                         E (p)->stl_loud,
+			                         G->stt2_s,
+			                         loud,
+			                         F (OFS_RETURN)));
 			float ok = qbi::fabs (loud - qc::VR_STT2_GunReach (E (p)->weapon)) < 2.0f;
-			ok = qc::VR_STT2_Heard (G->stt2_m1, qstr::near_0_8, G->stt2_way1, Ent (p), qk::STL_N_GUN, 1.0f) && ok;
-			ok = qc::VR_STT2_Heard (G->stt2_m2, qstr::far_1_2, G->stt2_way2, Ent (p), qk::STL_N_GUN, 0.0f) && ok;
+			ok = qc::VR_STT2_Heard (G->stt2_m1, QS ("near (0.8)"), G->stt2_way1, Ent (p), qk::STL_N_GUN, 1.0f) && ok;
+			ok = qc::VR_STT2_Heard (G->stt2_m2, QS ("far (1.2)"), G->stt2_way2, Ent (p), qk::STL_N_GUN, 0.0f) && ok;
 			if (G->stt2_m3 != G->world)
 			{
-				ok = qc::VR_STT2_Heard (G->stt2_m3, qstr::behind_a_wall_0_8, G->stt2_way3, Ent (p), qk::STL_N_GUN, 0.0f) &&
+				ok = qc::VR_STT2_Heard (G->stt2_m3, QS ("behind a wall (0.8)"), G->stt2_way3, Ent (p), qk::STL_N_GUN, 0.0f) &&
 				     ok;
 			}
 			else
 			{
-				bi::bprint (qstr::stealthtest_no_walled_place_found_nl);
+				bi::bprint (QS ("stealthtest:   no walled place found\n"));
 				ok = 0.0f;
 			}
-			bi::sprintf (qstr::gun_g, E (p)->weapon);
+			bi::sprintf (QS ("gun_%g"), E (p)->weapon);
 			t0 = F (OFS_RETURN);
-			bi::sprintf (qstr::weapon_g_reach_0f, E (p)->weapon, loud);
+			bi::sprintf (QS ("weapon %g, reach %.0f"), E (p)->weapon, loud);
 			qc::VR_STT2_Report (Str (QI (t0)), ok, Str (QI (F (OFS_RETURN))));
 			qc::VR_STT2_RemoveAll ();
 			qc::VR_STT2_End ();
@@ -750,14 +671,14 @@ void VR_STT2_Frame ()
 		{
 			float room1 = qc::VR_STT2_ClearWay (E (p)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), 1400.0f);
 			G->stt2_s = qbi::min_ (1.0f, (room1 - 48.0f) / 1000.0f);
-			bi::sprintf (qstr::n3f, G->stt2_s);
-			bi::cvar_set (qstr::vr_stealth_noise_blasts, Str (QI (F (OFS_RETURN))));
+			bi::sprintf (QS ("%.3f"), G->stt2_s);
+			bi::cvar_set (QS ("vr_stealth_noise_blasts"), Str (QI (F (OFS_RETURN))));
 			G->stt2_s = qbi::cvar_hget (G->cvarh_vr_stealth_noise_blasts);
 			G->stt2_at = E (p)->origin;
 			G->stt2_r = 800.0f * G->stt2_s;
-			bi::cvar_set (qstr::vr_stealth_share_near, qstr::n0);
-			bi::cvar_set (qstr::vr_stealth_share_view, qstr::n0);
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
+			bi::cvar_set (QS ("vr_stealth_share_near"), QS ("0"));
+			bi::cvar_set (QS ("vr_stealth_share_view"), QS ("0"));
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("0"));
 			float yaw1 = bi::vectoyaw (glm::vec3 (0.0f, 0.0f, 0.0f) - G->stt2_dir);
 			G->stt2_m1 = qc::VR_STT2_Spawn ((G->stt2_at + ((G->stt2_dir * 0.800000012f) * G->stt2_r)) +
 			                                    glm::vec3 (0.0f, 0.0f, 8.0f),
@@ -774,7 +695,7 @@ void VR_STT2_Frame ()
 				G->stt2_m3 = qc::VR_STT2_Spawn (G->stt2_at + glm::vec3 (0.0f, 0.0f, 8.0f), yaw1, 0.0f);
 			}
 			G->stt2_at = blastAt;
-			bi::bprint (bi::sprintf (qstr::stealthtest_blasts_reach_x_2f_room, G->stt2_s, room1));
+			bi::bprint (bi::sprintf (QS ("stealthtest: blasts: reach x%.2f, room %.0f\n"), G->stt2_s, room1));
 			qc::VR_STT2_Stage (1.0f);
 			return;
 		}
@@ -795,17 +716,22 @@ void VR_STT2_Frame ()
 		if ((G->stt2_stage == 2.0f) && (t > 0.300000012f))
 		{
 			G->stt2_r = 800.0f * G->stt2_s;
-			float okSmall = qc::VR_STT2_Heard (G->stt2_m1, qstr::small_near_0_8, G->stt2_way1, G->world, qk::STL_N_BLAST, 1.0f);
-			okSmall = qc::VR_STT2_Heard (G->stt2_m2, qstr::small_far_1_2, G->stt2_way2, G->world, qk::STL_N_BLAST, 0.0f) &&
+			float okSmall = qc::VR_STT2_Heard (G->stt2_m1, QS ("small: near (0.8)"), G->stt2_way1, G->world, qk::STL_N_BLAST, 1.0f);
+			okSmall = qc::VR_STT2_Heard (G->stt2_m2, QS ("small: far (1.2)"), G->stt2_way2, G->world, qk::STL_N_BLAST, 0.0f) &&
 			          okSmall;
 			if (G->stt2_m3 != G->world)
 			{
-				okSmall = qc::VR_STT2_Heard (G->stt2_m3, qstr::small_behind_a_wall_0_8, G->stt2_way3, G->world, qk::STL_N_BLAST, 0.0f) &&
+				okSmall = qc::VR_STT2_Heard (G->stt2_m3,
+				                             QS ("small: behind a wall (0.8)"),
+				                             G->stt2_way3,
+				                             G->world,
+				                             qk::STL_N_BLAST,
+				                             0.0f) &&
 				          okSmall;
 			}
 			t0 = okSmall && (G->stt2_m3 != G->world);
-			bi::sprintf (qstr::damage_50_reach_0f, G->stt2_r);
-			qc::VR_STT2_Report (qstr::blast_small, t0, Str (QI (F (OFS_RETURN))));
+			bi::sprintf (QS ("damage 50, reach %.0f"), G->stt2_r);
+			qc::VR_STT2_Report (QS ("blast_small"), t0, Str (QI (F (OFS_RETURN))));
 			G->stt2_x = G->time;
 			Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			bi::setorigin (Ent (p), G->stt2_phome);
@@ -820,15 +746,15 @@ void VR_STT2_Frame ()
 		if ((G->stt2_stage == 3.0f) && (t > 0.300000012f))
 		{
 			G->stt2_r = 1600.0f * G->stt2_s;
-			float okBig = qc::VR_STT2_Heard (G->stt2_m1, qstr::big_near, G->stt2_way1, G->world, qk::STL_N_BLAST, 1.0f);
-			okBig = qc::VR_STT2_Heard (G->stt2_m2, qstr::big_far, G->stt2_way2, G->world, qk::STL_N_BLAST, 1.0f) && okBig;
+			float okBig = qc::VR_STT2_Heard (G->stt2_m1, QS ("big: near"), G->stt2_way1, G->world, qk::STL_N_BLAST, 1.0f);
+			okBig = qc::VR_STT2_Heard (G->stt2_m2, QS ("big: far"), G->stt2_way2, G->world, qk::STL_N_BLAST, 1.0f) && okBig;
 			if (G->stt2_m3 != G->world)
 			{
-				okBig = qc::VR_STT2_Heard (G->stt2_m3, qstr::big_behind_a_wall, G->stt2_way3, G->world, qk::STL_N_BLAST, -1.0f) &&
+				okBig = qc::VR_STT2_Heard (G->stt2_m3, QS ("big: behind a wall"), G->stt2_way3, G->world, qk::STL_N_BLAST, -1.0f) &&
 				        okBig;
 			}
-			bi::sprintf (qstr::damage_200_reach_0f, G->stt2_r);
-			qc::VR_STT2_Report (qstr::blast_big, okBig, Str (QI (F (OFS_RETURN))));
+			bi::sprintf (QS ("damage 200, reach %.0f"), G->stt2_r);
+			qc::VR_STT2_Report (QS ("blast_big"), okBig, Str (QI (F (OFS_RETURN))));
 			Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			bi::setorigin (Ent (p), G->stt2_phome);
 			qc::VR_STT2_RemoveAll ();
@@ -838,12 +764,12 @@ void VR_STT2_Frame ()
 	}
 	if (G->stt2_step == 102.0f)
 	{
-		int p2 = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		int p2 = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 		if (G->stt2_stage == 0.0f)
 		{
 			if (p2 == G->world.ofs ())
 			{
-				qc::VR_STT2_Report (qstr::coop, 0.0f, qstr::no_second_player);
+				qc::VR_STT2_Report (QS ("coop"), 0.0f, QS ("no second player"));
 				qc::VR_STT2_End ();
 				return;
 			}
@@ -851,25 +777,30 @@ void VR_STT2_Frame ()
 			t1 = bi::stealthlight (E (p)->origin);
 			float t2 = bi::clientlight (Ent (p2));
 			bi::stealthlight (E (p2)->origin);
-			bi::bprint (bi::sprintf (qstr::stealthtest_coop_host_light_1f_the, t0, t1, t2, F (OFS_RETURN)));
+			bi::bprint (
+			    bi::sprintf (QS ("stealthtest: coop: host light %.1f (the host's view %.1f), client light %.1f (the host's view %.1f)\n"),
+			                 t0,
+			                 t1,
+			                 t2,
+			                 F (OFS_RETURN)));
 			t0 = bi::clientlight (Ent (p)) >= 0.0f && bi::clientlight (Ent (p2)) >= 0.0f;
 			t1 = bi::clientlight (Ent (p));
-			bi::sprintf (qstr::host_1f_client_1f, t1, bi::clientlight (Ent (p2)));
-			qc::VR_STT2_Report (qstr::coop_client_light, t0, Str (QI (F (OFS_RETURN))));
+			bi::sprintf (QS ("host %.1f, client %.1f"), t1, bi::clientlight (Ent (p2)));
+			qc::VR_STT2_Report (QS ("coop_client_light"), t0, Str (QI (F (OFS_RETURN))));
 			glm::vec3 beam = bi::flashlightbeam (Ent (p2), 2.0f);
 			glm::vec3 beam1 = bi::flashlightbeam (Ent (p), 2.0f);
 			t0 = (beam.x == 1.0f) && (beam.y > 100.0f) && (beam1.x == 0.0f);
-			bi::sprintf (qstr::client_s_lamp_on_g_range, beam.x, beam.y, beam.z, beam1.x);
-			qc::VR_STT2_Report (qstr::coop_client_lamp_known, t0, Str (QI (F (OFS_RETURN))));
+			bi::sprintf (QS ("client's lamp on %g range %.0f cone %.2f; host's on %g"), beam.x, beam.y, beam.z, beam1.x);
+			qc::VR_STT2_Report (QS ("coop_client_lamp_known"), t0, Str (QI (F (OFS_RETURN))));
 			float room2 = qc::VR_STT2_ClearWay (E (p)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), 400.0f);
 			G->stt2_mhome = (E (p)->origin + (G->stt2_dir * qbi::min_ (220.0f, room2 - 40.0f))) +
 			                glm::vec3 (0.0f, 0.0f, 8.0f);
 			G->stt2_m1 = qc::VR_STT2_Spawn (G->stt2_mhome, bi::vectoyaw (glm::vec3 (0.0f, 0.0f, 0.0f) - G->stt2_dir), 0.0f);
 			G->stt2_at = G->stt2_dir;
-			qc::stuffcmd (Ent (p2), qstr::echo_mark_lamp_toggled_by_the);
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n1);
-			bi::cvar_set (qstr::vr_stealth_share_near, qstr::n0);
-			bi::cvar_set (qstr::vr_stealth_share_view, qstr::n0);
+			qc::stuffcmd (Ent (p2), QS ("echo MARK lamp toggled by the server;vr_flashlight_toggle\n"));
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("-1"));
+			bi::cvar_set (QS ("vr_stealth_share_near"), QS ("0"));
+			bi::cvar_set (QS ("vr_stealth_share_view"), QS ("0"));
 			qc::VR_STT2_Stage (1.0f);
 			G->stt2_kind_i = 0.0f;
 			return;
@@ -887,8 +818,8 @@ void VR_STT2_Frame ()
 			{
 				glm::vec3 beamOff = bi::flashlightbeam (Ent (p2), 2.0f);
 				t0 = beamOff.x == 0.0f;
-				bi::sprintf (qstr::client_s_lamp_on_g, beamOff.x);
-				qc::VR_STT2_Report (qstr::coop_client_lamp_off_known, t0, Str (QI (F (OFS_RETURN))));
+				bi::sprintf (QS ("client's lamp on %g"), beamOff.x);
+				qc::VR_STT2_Report (QS ("coop_client_lamp_off_known"), t0, Str (QI (F (OFS_RETURN))));
 			}
 			bi::setorigin (Ent (m), G->stt2_mhome);
 			G->self = Ent (m);
@@ -917,15 +848,15 @@ void VR_STT2_Frame ()
 				return;
 			}
 			int want = lit2 != 0.0f ? p2 : p;
-			int ternary_77536 = lit2 != 0.0f ? qstr::coop_meter_client_lit.id () : qstr::coop_meter_host_lit.id ();
+			int ternary_77536 = lit2 != 0.0f ? QS ("coop_meter_client_lit").id () : QS ("coop_meter_host_lit").id ();
 			t0 = (E (m)->enemy.ofs () == want) && (G->stt2_v > 0.0f) && (G->stt2_v < 4.5f);
 			int ternary_77537 = E (m)->enemy.ofs () == p
-			                        ? qstr::the_host.id ()
-			                        : (E (m)->enemy.ofs () == p2 ? qstr::the_client.id () : qstr::nobody.id ());
-			bi::sprintf (qstr::spotted_s_after_2f_s_the,
+			                        ? QS ("the host").id ()
+			                        : (E (m)->enemy.ofs () == p2 ? QS ("the client").id () : QS ("nobody").id ());
+			bi::sprintf (QS ("spotted %s after %.2f s (the lit one: %s)"),
 			             ternary_77537,
 			             G->stt2_v,
-			             lit2 != 0.0f ? qstr::the_client.id () : qstr::the_host.id ());
+			             lit2 != 0.0f ? QS ("the client").id () : QS ("the host").id ());
 			qc::VR_STT2_Report (Str (ternary_77536), t0, Str (QI (F (OFS_RETURN))));
 			if (G->stt2_kind_i == 0.0f)
 			{
@@ -934,7 +865,7 @@ void VR_STT2_Frame ()
 				return;
 			}
 			// (his lamp on again)
-			qc::stuffcmd (Ent (p2), qstr::vr_flashlight_toggle_nl);
+			qc::stuffcmd (Ent (p2), QS ("vr_flashlight_toggle\n"));
 			Ent (p2).set (&qfields::stl_light_time, 0.0f);
 			Ent (p).set (&qfields::stl_light_time, 0.0f);
 			bi::setorigin (Ent (p), G->stt2_phome);
@@ -961,7 +892,7 @@ void VR_STT2_Frame ()
 			G->self = Ent (m);
 			bi::droptofloor ();
 			G->self = Ent (os);
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("0"));
 			G->stt2_at = lens;
 			qc::VR_STT2_Stage (3.0f);
 			return;
@@ -977,13 +908,16 @@ void VR_STT2_Frame ()
 			glm::vec3 beam2 = bi::flashlightbeam (Ent (p2), 2.0f);
 			t0 = (E (m)->stl_state == qk::STL_ALERT) && (qbi::vlen (E (m)->stl_point - G->stt2_at) < 48.0f);
 			F (OFS_RETURN) = qbi::vlen (E (m)->stl_point - G->stt2_at);
-			bi::sprintf (qstr::state_g_its_point_0f_from, E (m)->stl_state, F (OFS_RETURN), beam2.x);
-			qc::VR_STT2_Report (qstr::coop_client_lamp_lights_it, t0, Str (QI (F (OFS_RETURN))));
-			bi::bprint (bi::sprintf (qstr::stealthtest_done_g_failed_nl, G->stt2_fails));
+			bi::sprintf (QS ("state %g, its point %.0f from the client's lens (lamp on %g)"),
+			             E (m)->stl_state,
+			             F (OFS_RETURN),
+			             beam2.x);
+			qc::VR_STT2_Report (QS ("coop_client_lamp_lights_it"), t0, Str (QI (F (OFS_RETURN))));
+			bi::bprint (bi::sprintf (QS ("stealthtest: done, %g failed\n"), G->stt2_fails));
 			if (qbi::cvar_hget (G->cvarh_vr_stealth_test_quitclient) != 0.0f)
 			{
 				// (stealth_mp_test.sh sets it: its client waits for this)
-				qc::stuffcmd (Ent (p2), qstr::echo_mark_told_to_quit_disconnect);
+				qc::stuffcmd (Ent (p2), QS ("echo MARK told to quit;disconnect;quit\n"));
 			}
 			qc::VR_STT2_RemoveAll ();
 			qc::VR_STT2_End ();
@@ -1033,9 +967,9 @@ void VR_STT2_Frame ()
 				}
 				ring = ring + 56.0f;
 			}
-			bi::cvar_set (qstr::vr_stealth_light_force,
+			bi::cvar_set (QS ("vr_stealth_light_force"),
 			              Str (QI (bi::ftos (qbi::cvar_hget (G->cvarh_vr_stealth_light_dark) + 0.5f).bits ())));
-			bi::bprint (bi::sprintf (qstr::stealthtest_horde_g_grunts_nl, n));
+			bi::bprint (bi::sprintf (QS ("stealthtest: horde: %g grunts\n"), n));
 			G->stt2_v = n;
 			G->stt2_tick = 0.0f;
 			qc::VR_STT2_Stage (1.0f);
@@ -1059,7 +993,7 @@ void VR_STT2_Frame ()
 				}
 				h = bi::findflags (Ent (h), fld::flags, qk::FL_MONSTER).ofs ();
 			}
-			bi::bprint (qstr::stealthtest_horde_ready_nl);
+			bi::bprint (QS ("stealthtest: horde ready\n"));
 			qc::VR_STT2_Stage (2.0f);
 			return;
 		}
@@ -1099,7 +1033,7 @@ void VR_STT2_Frame ()
 				}
 				h2 = bi::nextent (Ent (h2)).ofs ();
 			}
-			bi::bprint (bi::sprintf (qstr::stealthtest_horde_done_g_idle_g, idle, alert, awake));
+			bi::bprint (bi::sprintf (QS ("stealthtest: horde done: %g idle, %g alert, %g hostile\n"), idle, alert, awake));
 			int h3 = bi::nextent (G->world).ofs ();
 			while (frame.turn () && h3)
 			{
@@ -1121,7 +1055,7 @@ void VR_STT2_Frame ()
 			G->stt2_m1 = qc::VR_STT2_Spawn ((E (p)->origin + (G->v_forward * 150.0f)) + glm::vec3 (0.0f, 0.0f, 8.0f),
 			                                E (p)->v_viewangle.y + 180.0f,
 			                                0.0f);
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("0"));
 			qc::VR_STT2_Stage (1.0f);
 			return;
 		}
@@ -1138,13 +1072,14 @@ void VR_STT2_Frame ()
 		if ((G->stt2_stage == 2.0f) && (t > 2.0f))
 		{
 			m = G->stt2_m1.ofs ();
-			bi::bprint (bi::sprintf (qstr::stealthtest_saveload_before_state_g,
-			                         E (m)->stl_state,
-			                         E (m)->stl_phase,
-			                         E (m)->origin,
-			                         E (m)->stl_post,
-			                         E (m)->stl_point,
-			                         E (E (m)->goalentity)->classname.bits ()));
+			bi::bprint (
+			    bi::sprintf (QS ("stealthtest: saveload: before: state %g phase %g at %v, post %v, point %v, goal %s\n"),
+			                 E (m)->stl_state,
+			                 E (m)->stl_phase,
+			                 E (m)->origin,
+			                 E (m)->stl_post,
+			                 E (m)->stl_point,
+			                 E (E (m)->goalentity)->classname.bits ()));
 			// (the light stays forced dark: the load restores the cvar's as it was)
 			G->stt2_step = 0.0f;
 		}
@@ -1172,21 +1107,22 @@ void VR_STT2_Frame ()
 			m = G->stt2_m1.ofs ();
 			if (m == G->world.ofs ())
 			{
-				qc::VR_STT2_Report (qstr::saveload, 0.0f, qstr::no_alert_monster_after_the_load);
+				qc::VR_STT2_Report (QS ("saveload"), 0.0f, QS ("no Alert monster after the load"));
 				qc::VR_STT2_End ();
 				return;
 			}
-			bi::bprint (bi::sprintf (qstr::stealthtest_saveload_after_state_g_phase,
-			                         E (m)->stl_state,
-			                         E (m)->stl_phase,
-			                         E (m)->origin,
-			                         E (m)->stl_post,
-			                         E (m)->stl_point,
-			                         E (E (m)->goalentity)->classname.bits (),
-			                         float (E (m)->goalentity == E (m)->stl_marker)));
+			bi::bprint (
+			    bi::sprintf (QS ("stealthtest: saveload: after: state %g phase %g at %v, post %v, point %v, goal %s (its marker %g)\n"),
+			                 E (m)->stl_state,
+			                 E (m)->stl_phase,
+			                 E (m)->origin,
+			                 E (m)->stl_post,
+			                 E (m)->stl_point,
+			                 E (E (m)->goalentity)->classname.bits (),
+			                 float (E (m)->goalentity == E (m)->stl_marker)));
 			G->stt2_v = E (m)->stl_phase;
 			G->stt2_w = 9999.0f;
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("0"));
 			qc::VR_STT2_Stage (1.0f);
 			return;
 		}
@@ -1196,10 +1132,15 @@ void VR_STT2_Frame ()
 		{
 			t0 = (E (m)->stl_state == qk::STL_IDLE) && (E (m)->enemy == G->world) &&
 			     (qbi::vlen (E (m)->origin - E (m)->stl_post) < 40.0f) && (G->stt2_w < 90.0f);
-			int ternary_77566 = E (m)->stl_state == qk::STL_IDLE ? qstr::idle.id () : qstr::still_alert.id ();
+			int ternary_77566 = E (m)->stl_state == qk::STL_IDLE ? QS ("idle").id () : QS ("still alert").id ();
 			F (OFS_RETURN) = qbi::vlen (E (m)->origin - E (m)->stl_post);
-			bi::sprintf (qstr::phase_after_the_load_g_came, G->stt2_v, G->stt2_w, ternary_77566, F (OFS_RETURN), t);
-			qc::VR_STT2_Report (qstr::saveload, t0, Str (QI (F (OFS_RETURN))));
+			bi::sprintf (QS ("phase after the load %g; came within %.0f of the point; %s %.0f from its post after %.1f s"),
+			             G->stt2_v,
+			             G->stt2_w,
+			             ternary_77566,
+			             F (OFS_RETURN),
+			             t);
+			qc::VR_STT2_Report (QS ("saveload"), t0, Str (QI (F (OFS_RETURN))));
 			qc::VR_STT2_RemoveAll ();
 			qc::VR_STT2_End ();
 		}
@@ -1210,7 +1151,7 @@ void VR_STT2_Frame ()
 		float kind = qc::VR_STT2_Kind (G->stt2_kind_i);
 		if (kind < 0.0f)
 		{
-			bi::bprint (bi::sprintf (qstr::stealthtest_kinds_done_g_failed_nl, G->stt2_fails));
+			bi::bprint (bi::sprintf (QS ("stealthtest: kinds done, %g failed\n"), G->stt2_fails));
 			qc::VR_STT2_End ();
 			return;
 		}
@@ -1224,22 +1165,22 @@ void VR_STT2_Frame ()
 			                                kind);
 			if (G->stt2_m1 == G->world)
 			{
-				bi::bprint (bi::sprintf (qstr::stealthtest_kind_g_not_installed_nl, kind));
+				bi::bprint (bi::sprintf (QS ("stealthtest: kind %g: not installed\n"), kind));
 				G->stt2_kind_i = G->stt2_kind_i + 1.0f;
 				return;
 			}
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
-			bi::cvar_set (qstr::vr_stealth_share_near, qstr::n0);
-			bi::cvar_set (qstr::vr_stealth_share_view, qstr::n0);
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("0"));
+			bi::cvar_set (QS ("vr_stealth_share_near"), QS ("0"));
+			bi::cvar_set (QS ("vr_stealth_share_view"), QS ("0"));
 			qc::VR_STT2_Stage (1.0f);
 			return;
 		}
 		m = G->stt2_m1.ofs ();
-		if (QCPP_SEQ (E (m)->classname, qstr::empty) || (E (m)->health <= 0.0f))
+		if (QCPP_SEQ (E (m)->classname, QS ("")) || (E (m)->health <= 0.0f))
 		{
-			F (OFS_PARM0) = bi::sprintf (qstr::kind_g, kind).bits ();
+			F (OFS_PARM0) = bi::sprintf (QS ("kind_%g"), kind).bits ();
 			F (OFS_PARM1) = 0.0f;
-			I (OFS_PARM2) = qstr::it_died_or_went.id ();
+			I (OFS_PARM2) = QS ("it died or went").id ();
 			QCPP_CALL (169733, 3, game::entry<qc::VR_STT2_Report>);
 			G->stt2_m1 = G->world;
 			G->stt2_kind_i = G->stt2_kind_i + 1.0f;
@@ -1255,10 +1196,14 @@ void VR_STT2_Frame ()
 				// float fly = (m.flags & (FL_FLY | FL_SWIM)) != 0;
 				float fly = (float)((int)E (m)->flags & (int)3.0f) != 0.0f;
 				float dormant = E (m)->takedamage == qk::DAMAGE_NO || E (m)->solid == qk::SOLID_NOT;
-				bi::sprintf (qstr::kind_g, kind);
+				bi::sprintf (QS ("kind_%g"), kind);
 				t1 = F (OFS_RETURN);
 				t0 = (E (m)->stl_class < 0.0f) || dormant;
-				bi::sprintf (qstr::s_left_to_quake_s_ai, E (m)->classname.bits (), E (m)->stl_class, fly, dormant);
+				bi::sprintf (QS ("%s: left to Quake's AI (class %g, flyer or swimmer %g, dormant until its map wakes it %g)"),
+				             E (m)->classname.bits (),
+				             E (m)->stl_class,
+				             fly,
+				             dormant);
 				qc::VR_STT2_Report (Str (QI (t1)), t0, Str (QI (F (OFS_RETURN))));
 				qc::VR_STT2_Remove (Ent (m));
 				G->stt2_m1 = G->world;
@@ -1290,7 +1235,7 @@ void VR_STT2_Frame ()
 		{
 			G->stt2_x = qbi::max_ (G->stt2_x, E (m)->stl_phase);
 			qc::VR_STT2_Calm (Ent (m), bi::vectoyaw (E (p)->origin - E (m)->origin));
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n128);
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("128"));
 			G->stt2_r = -1.0f;
 			qc::VR_STT2_Stage (5.0f);
 			return;
@@ -1305,13 +1250,18 @@ void VR_STT2_Frame ()
 			{
 				return;
 			}
-			t0 = bi::sprintf (qstr::kind_g, kind).bits ();
+			t0 = bi::sprintf (QS ("kind_%g"), kind).bits ();
 			t1 = (G->stt2_v && G->stt2_w) && (G->stt2_r > 0.0f);
-			bi::sprintf (qstr::s_dark_in_front_idle_g, E (m)->classname.bits (), G->stt2_v, G->stt2_w, G->stt2_x, G->stt2_r);
+			bi::sprintf (QS ("%s: dark in front idle %g; a knock: alert %g (phase %g); lit: spotted after %.2f s"),
+			             E (m)->classname.bits (),
+			             G->stt2_v,
+			             G->stt2_w,
+			             G->stt2_x,
+			             G->stt2_r);
 			qc::VR_STT2_Report (Str (QI (t0)), t1, Str (QI (F (OFS_RETURN))));
 			qc::VR_STT2_Remove (Ent (m));
 			G->stt2_m1 = G->world;
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("0"));
 			G->stt2_kind_i = G->stt2_kind_i + 1.0f;
 			qc::VR_STT2_Stage (0.0f);
 		}
@@ -1333,7 +1283,7 @@ void VR_STT2_Frame ()
 			                                    glm::vec3 (0.0f, 0.0f, 8.0f),
 			                                E (p)->v_viewangle.y + 180.0f,
 			                                0.0f);
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("0"));
 			qc::VR_STT2_Stage (1.0f);
 			return;
 		}
@@ -1359,19 +1309,19 @@ void VR_STT2_Frame ()
 		if ((G->stt2_stage == 3.0f) && (t > 6.0f))
 		{
 			m = G->stt2_m1.ofs ();
-			bi::bprint (bi::sprintf (qstr::stealthtest_the_third_heard_g_kind,
+			bi::bprint (bi::sprintf (QS ("stealthtest:   the third heard %g, kind %g from %s (its state %g)\n"),
 			                         float (E (G->stt2_m3)->stl_heard >= G->stt2_x),
 			                         E (G->stt2_m3)->stl_heard_kind,
 			                         E (QI (E (G->stt2_m3)->stl_heard_src.bits ()))->classname.bits (),
 			                         E (G->stt2_m3)->stl_state));
 			t0 = G->stt2_v && G->stt2_w && (E (m)->enemy == G->world) && (E (m)->health > 0.0f);
-			bi::sprintf (qstr::fought_the_other_g_the_third,
+			bi::sprintf (QS ("fought the other %g (the third not drawn in %g); after: enemy %s, state %g, meter %.2f"),
 			             G->stt2_v,
 			             G->stt2_w,
 			             E (E (m)->enemy)->classname.bits (),
 			             E (m)->stl_state,
 			             E (m)->stl_meter);
-			qc::VR_STT2_Report (qstr::infighting, t0, Str (QI (F (OFS_RETURN))));
+			qc::VR_STT2_Report (QS ("infighting"), t0, Str (QI (F (OFS_RETURN))));
 			qc::VR_STT2_RemoveAll ();
 			qc::VR_STT2_End ();
 		}
@@ -1419,7 +1369,7 @@ void VR_STT2_Frame ()
 			}
 			if (G->stt2_w >= 99999.0f)
 			{
-				qc::VR_STT2_Report (qstr::liquid_edge, 1.0f, qstr::skip_no_lava_or_slime_on);
+				qc::VR_STT2_Report (QS ("liquid_edge"), 1.0f, QS ("SKIP: no lava or slime on this map"));
 				qc::VR_STT2_End ();
 				return;
 			}
@@ -1477,14 +1427,17 @@ void VR_STT2_Frame ()
 			}
 			if (!QI (placed))
 			{
-				qc::VR_STT2_Report (qstr::liquid_edge, 1.0f, qstr::skip_no_dry_floor_found_beside);
+				qc::VR_STT2_Report (QS ("liquid_edge"), 1.0f, QS ("SKIP: no dry floor found beside the pool"));
 				qc::VR_STT2_End ();
 				return;
 			}
 			bi::pointcontents (pool);
-			bi::bprint (
-			    bi::sprintf (qstr::stealthtest_liquid_g_at_v_the, F (OFS_RETURN), pool, E (G->stt2_m1)->origin, G->stt2_at));
-			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
+			bi::bprint (bi::sprintf (QS ("stealthtest: liquid (%g) at %v, the grunt at %v, the point across %v\n"),
+			                         F (OFS_RETURN),
+			                         pool,
+			                         E (G->stt2_m1)->origin,
+			                         G->stt2_at));
+			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("0"));
 			G->stt2_v = 0.0f;
 			qc::VR_STT2_Stage (1.0f);
 			return;
@@ -1513,8 +1466,14 @@ void VR_STT2_Frame ()
 			t0 = !G->stt2_v && E (m)->health > 0.0f;
 			t1 = qbi::vlen (E (m)->origin - G->stt2_at);
 			F (OFS_RETURN) = qbi::vlen (E (m)->origin - G->stt2_dir);
-			bi::sprintf (qstr::in_it_g_health_g_phase, G->stt2_v, E (m)->health, E (m)->stl_phase, t, t1, F (OFS_RETURN));
-			qc::VR_STT2_Report (qstr::liquid_edge, t0, Str (QI (F (OFS_RETURN))));
+			bi::sprintf (QS ("in it %g; health %g, phase %g after %.1f s, %.0f from the point, %.0f from the edge's first dry place"),
+			             G->stt2_v,
+			             E (m)->health,
+			             E (m)->stl_phase,
+			             t,
+			             t1,
+			             F (OFS_RETURN));
+			qc::VR_STT2_Report (QS ("liquid_edge"), t0, Str (QI (F (OFS_RETURN))));
 			qc::VR_STT2_RemoveAll ();
 			qc::VR_STT2_End ();
 		}

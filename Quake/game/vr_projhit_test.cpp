@@ -32,21 +32,6 @@ constexpr int VR_ADGun_PlasmaTouch = 19626;
 constexpr int VR_ADGun_BoltTouch = 19628;
 constexpr int AD_ShotsPain = 19758;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm damage {61478}; // "damage"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm limbs_g_moved_2f_gib_g {70984}; // " limbs %g moved %.2f gib %g proj-path %g\n"
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm projhit_kind_g_case_g_no {70985}; // "projhit: kind %g case %g: no clear way to the part: FAIL\n"
-constexpr game::StrImm projhit_kind_g_no_such_projectile {70979}; // "projhit: kind %g: no such projectile\n"
-constexpr game::StrImm projhit_kind_g_s_case_g {70983}; // "projhit: kind %g (%s) case %g: health %g headless %g"
-constexpr game::StrImm projhit_knocked_down_g_nl {70986}; // "projhit: knocked down %g\n"
-constexpr game::StrImm vr_corpse_nogib {51768}; // "vr_corpse_nogib"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -93,7 +78,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 			{
 				Ent (m).set (&qfields::touch, game::Fn (fnum::VR_ADGun_BoltTouch));
 				Ent (m).set (&qfields::vr_adgun_wid, WID_ADCROSSBOW);
-				Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (WID_ADCROSSBOW, qstr::damage));
+				Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (WID_ADCROSSBOW, QS ("damage")));
 			}
 		}
 		else
@@ -106,7 +91,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 					m = G->ad_newmis.ofs ();
 					Ent (m).set (&qfields::touch, game::Fn (fnum::VR_ADGun_PlasmaTouch));
 					Ent (m).set (&qfields::vr_adgun_wid, WID_ADPLASMA);
-					Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (WID_ADPLASMA, qstr::damage));
+					Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (WID_ADPLASMA, QS ("damage")));
 					Ent (m).set (&qfields::vr_adgun_splash, 0.0f);
 					break;
 				case 9:
@@ -120,7 +105,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 	}
 	if (m == G->world.ofs ())
 	{
-		bi::bprint (bi::sprintf (qstr::projhit_kind_g_no_such_projectile, xKind));
+		bi::bprint (bi::sprintf (QS ("projhit: kind %g: no such projectile\n"), xKind));
 		return G->world;
 	}
 	bi::setorigin (Ent (m), from);
@@ -185,15 +170,18 @@ void VR_ProjTest_Report (Ent self)
 	int g_ = G->vr_projtest_g.ofs ();
 	bi::limbplace (Ent (g_), 1.0f, 3.0f);
 	float moved = qbi::vlen (QV (OFS_RETURN) - G->vr_projtest_mark);
-	bi::bprint (bi::sprintf (qstr::projhit_kind_g_s_case_g,
+	bi::bprint (bi::sprintf (QS ("projhit: kind %g (%s) case %g: health %g headless %g"),
 	                         self->weapon,
 	                         self->netname.bits (),
 	                         self->count,
 	                         E (g_)->health,
 	                         E (g_)->vr_headless));
 	float t0 = (float)((int)bi::ragdolllimbs (Ent (g_), 2.0f) & (int)2047.0f);
-	bi::bprint (
-	    bi::sprintf (qstr::limbs_g_moved_2f_gib_g, t0, moved, E (g_)->vr_gib, G->vr_proj_hits - G->vr_projtest_hits0));
+	bi::bprint (bi::sprintf (QS (" limbs %g moved %.2f gib %g proj-path %g\n"),
+	                         t0,
+	                         moved,
+	                         E (g_)->vr_gib,
+	                         G->vr_proj_hits - G->vr_projtest_hits0));
 	bi::remove (self);
 }
 
@@ -246,7 +234,9 @@ void VR_ProjTest_Fire ()
 	G->self = Ent (p);
 	if (!QI (qc::VR_ProjTest_Way (Ent (g_), at, part, 48.0f, Ent (p))))
 	{
-		bi::bprint (bi::sprintf (qstr::projhit_kind_g_case_g_no, E (report)->weapon, E (report)->count));
+		bi::bprint (bi::sprintf (QS ("projhit: kind %g case %g: no clear way to the part: FAIL\n"),
+		                         E (report)->weapon,
+		                         E (report)->count));
 		G->self = Ent (report);
 		bi::remove (Ent (report));
 		return;
@@ -268,19 +258,19 @@ void AD_ProjHitTest (float, Ent p)
 	float scenario = qbi::cvar_hget (G->cvarh_scratch2);
 	int os = G->self.ofs ();
 	if ((G->vr_projtest_g != G->world) && !E (G->vr_projtest_g)->vr_gib &&
-	    QCPP_SEQ (E (G->vr_projtest_g)->classname, qstr::monster_army))
+	    QCPP_SEQ (E (G->vr_projtest_g)->classname, QS ("monster_army")))
 	{
 		// (the last case's body out of the way)
 		qc::VR_Knockdown_RemoveBody (G->vr_projtest_g);
 	}
 	G->self = p;
 	bi::makevectors (E (p)->angles);
-	int g_ = qc::AD_TestSpawn (qstr::monster_army,
+	int g_ = qc::AD_TestSpawn (QS ("monster_army"),
 	                           game::Fn (fnum::monster_army),
 	                           (E (p)->origin + (G->v_forward * 160.0f)) + glm::vec3 (0.0f, 0.0f, 8.0f))
 	             .ofs ();
 	G->self = Ent (os);
-	if (QI (QCPP_SNE (E (g_)->mdl, qstr::empty)))
+	if (QI (QCPP_SNE (E (g_)->mdl, QS (""))))
 	{
 		bi::setmodel (Ent (g_), E (g_)->mdl);
 	}
@@ -301,7 +291,7 @@ void AD_ProjHitTest (float, Ent p)
 	G->vr_projtest_g = Ent (g_);
 	float wait = 0.100000001f;
 	// (the push's corpse kept whole: its motion measured)
-	bi::cvar_set (qstr::vr_corpse_nogib, Str (scenario == 2.0f ? qstr::n1.id () : qstr::n0.id ()));
+	bi::cvar_set (QS ("vr_corpse_nogib"), Str (scenario == 2.0f ? QS ("1").id () : QS ("0").id ()));
 	if ((scenario == 1.0f) || (scenario == 2.0f))
 	{
 		// (a corpse: a ragdoll in a moment)
@@ -318,7 +308,7 @@ void AD_ProjHitTest (float, Ent p)
 		}
 		float down = t0 && F (OFS_RETURN);
 		G->self = Ent (os);
-		bi::bprint (bi::sprintf (qstr::projhit_knocked_down_g_nl, down));
+		bi::bprint (bi::sprintf (QS ("projhit: knocked down %g\n"), down));
 		wait = 1.0f;
 	}
 	int r = bi::spawn ().ofs ();

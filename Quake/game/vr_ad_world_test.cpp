@@ -35,34 +35,6 @@ constexpr int button_touch_any = 2265;
 constexpr int forcegrabbable_touch = 3016;
 constexpr int ad_BackpackTouch = 10578;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm adworld_button_mode_g_opened_g {70423}; // "adworld: button mode %g opened %g activator %g\n"
-constexpr game::StrImm adworld_button_s_at_v_target {70421}; // "adworld: button %s at %v target %s handlers %g/%g/%g\n"
-constexpr game::StrImm adworld_disabled_button_stayed_shut_g {70424}; // "adworld: disabled button stayed shut %g\n"
-constexpr game::StrImm adworld_drop_missing_nl {70430}; // "adworld: drop missing\n"
-constexpr game::StrImm adworld_flat_ladder_wall_g_g {70448}; // "adworld: flat ladder wall %g %g %g normal %g %g %g fracti..."
-constexpr game::StrImm adworld_grabbed_g_carry_g_nl {70432}; // "adworld: grabbed %g carry %g\n"
-constexpr game::StrImm adworld_holster_ammo_g_held_g {70433}; // "adworld: holster ammo %g held %g models %s/%s\n"
-constexpr game::StrImm adworld_ladder_cfg_g_mode_g {70443}; // "adworld: ladder cfg %g mode %g velocity %v state %g gravi..."
-constexpr game::StrImm adworld_map_bag_s_size_v {70425}; // "adworld: map bag %s size %v holster %g rigid %g\n"
-constexpr game::StrImm adworld_map_bags_g_physical_g {70426}; // "adworld: map bags %g physical %g\n"
-constexpr game::StrImm adworld_no_ad_touch_button_nl {70420}; // "adworld: no AD touch button\n"
-constexpr game::StrImm adworld_no_ladder_nl {70439}; // "adworld: no ladder\n"
-constexpr game::StrImm adworld_restored_bag_physical_g_same {70437}; // "adworld: restored bag physical %g same size %g holster %g\n"
-constexpr game::StrImm adworld_walkover_ammo_g_bag_s {70431}; // "adworld: walkover ammo %g bag %s size %v rigid %g expiry ..."
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm func_button {54047}; // "func_button"
-constexpr game::StrImm item_backpack {68207}; // "item_backpack"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm test {54850}; // "test"
-constexpr game::StrImm trigger_ladder {70438}; // "trigger_ladder"
-constexpr game::StrImm vr_ad_button_test_prop {70422}; // "vr_ad_button_test_prop"
-constexpr game::StrImm vr_climb_ladders {51731}; // "vr_climb_ladders"
-constexpr game::StrImm vr_test_flatladder {70444}; // "vr_test_flatladder"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -83,7 +55,7 @@ void AD_WorldTest (float request, Ent p)
 	{
 		int button = G->world.ofs ();
 		float best = 999999.0f;
-		int b = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
+		int b = bi::find (G->world, fld::classname, QS ("func_button")).ofs ();
 		while (frame.turn () && b)
 		{
 			if ((E (b)->ad_classtype != qk::ad_CT_FUNCBUTTON) || E (b)->max_health)
@@ -98,11 +70,11 @@ void AD_WorldTest (float request, Ent p)
 					button = b;
 				}
 			}
-			b = bi::find (Ent (b), fld::classname, qstr::func_button).ofs ();
+			b = bi::find (Ent (b), fld::classname, QS ("func_button")).ofs ();
 		}
 		if (!button)
 		{
-			bi::bprint (qstr::adworld_no_ad_touch_button_nl);
+			bi::bprint (QS ("adworld: no AD touch button\n"));
 			return;
 		}
 		float savedbits = E (p)->vrbits0;
@@ -112,7 +84,7 @@ void AD_WorldTest (float request, Ent p)
 		G->self = Ent (button);
 		G->other = p;
 		float estate = E (button)->ad_estate;
-		bi::bprint (bi::sprintf (qstr::adworld_button_s_at_v_target,
+		bi::bprint (bi::sprintf (QS ("adworld: button %s at %v target %s handlers %g/%g/%g\n"),
 		                         E (button)->model.bits (),
 		                         (E (button)->absmin + E (button)->absmax) * 0.5f,
 		                         E (button)->target.bits (),
@@ -156,18 +128,18 @@ void AD_WorldTest (float request, Ent p)
 				}
 				else
 				{
-					Ent (prop).set (&qfields::classname, qstr::vr_ad_button_test_prop);
+					Ent (prop).set (&qfields::classname, QS ("vr_ad_button_test_prop"));
 					bi::setsize (Ent (prop), glm::vec3 (-4.0f, -4.0f, -4.0f), glm::vec3 (4.0f, 4.0f, 4.0f));
 					bi::setorigin (Ent (prop), (E (button)->absmin + E (button)->absmax) * 0.5f);
 					G->self = p;
 					qc::VR_Hand_Take (p, qk::cVR_MainHand, Ent (prop));
 					qc::VR_Buttons_PropFrame (p, qk::cVR_MainHand);
-					qc::VR_Hand_Release (p, qk::cVR_MainHand, qstr::test);
+					qc::VR_Hand_Release (p, qk::cVR_MainHand, QS ("test"));
 					G->self = Ent (button);
 				}
 				bi::remove (Ent (prop));
 			}
-			bi::bprint (bi::sprintf (qstr::adworld_button_mode_g_opened_g,
+			bi::bprint (bi::sprintf (QS ("adworld: button mode %g opened %g activator %g\n"),
 			                         mode,
 			                         float (E (button)->state == qk::STATE_UP),
 			                         float (E (button)->enemy == p)));
@@ -181,8 +153,8 @@ void AD_WorldTest (float request, Ent p)
 		Ent (button).set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 		QCALLD (E (button)->handtouch);
 		qc::VR_Button_PressBy (p, qk::cVR_MainHand, Ent (button));
-		bi::bprint (
-		    bi::sprintf (qstr::adworld_disabled_button_stayed_shut_g, float (E (button)->state == qk::STATE_BOTTOM)));
+		bi::bprint (bi::sprintf (QS ("adworld: disabled button stayed shut %g\n"),
+		                         float (E (button)->state == qk::STATE_BOTTOM)));
 		Ent (button).set (&qfields::ad_estate, estate);
 		qc::ad_func_button_done (game::self ());
 		bi::setorigin (Ent (button), E (button)->pos1);
@@ -200,7 +172,7 @@ void AD_WorldTest (float request, Ent p)
 			t9 = E (b_77519)->ad_touch2 != game::Fn (fnum::ad_BackpackTouch);
 			if (!QI (t9))
 			{
-				t10 = QCPP_SEQ (E (b_77519)->model, qstr::empty);
+				t10 = QCPP_SEQ (E (b_77519)->model, QS (""));
 			}
 			if (t9 || t10)
 			{
@@ -221,7 +193,7 @@ void AD_WorldTest (float request, Ent p)
 				}
 				if (count <= 3.0f)
 				{
-					bi::bprint (bi::sprintf (qstr::adworld_map_bag_s_size_v,
+					bi::bprint (bi::sprintf (QS ("adworld: map bag %s size %v holster %g rigid %g\n"),
 					                         E (b_77519)->model.bits (),
 					                         E (b_77519)->maxs - E (b_77519)->mins,
 					                         E (b_77519)->vr_pickup_obj,
@@ -230,7 +202,7 @@ void AD_WorldTest (float request, Ent p)
 			}
 			b_77519 = bi::nextent (Ent (b_77519)).ofs ();
 		}
-		bi::bprint (bi::sprintf (qstr::adworld_map_bags_g_physical_g, count, physical));
+		bi::bprint (bi::sprintf (QS ("adworld: map bags %g physical %g\n"), count, physical));
 		int donor = bi::spawn ().ofs ();
 		Ent (donor).set (&qfields::origin, E (p)->origin + glm::vec3 (64.0f, 0.0f, 24.0f));
 		Ent (donor).set (&qfields::ad_classtype, qk::ad_CT_MONENFORCER);
@@ -239,7 +211,7 @@ void AD_WorldTest (float request, Ent p)
 		qc::ad_DropBackpack ();
 		bi::remove (Ent (donor));
 		int bag = G->world.ofs ();
-		int b_77522 = bi::find (G->world, fld::classname, qstr::item_backpack).ofs ();
+		int b_77522 = bi::find (G->world, fld::classname, QS ("item_backpack")).ofs ();
 		while (frame.turn () && b_77522)
 		{
 			t9 = E (b_77522)->ad_classtype == qk::ad_CT_AMMODROPPACK;
@@ -251,11 +223,11 @@ void AD_WorldTest (float request, Ent p)
 			{
 				bag = b_77522;
 			}
-			b_77522 = bi::find (Ent (b_77522), fld::classname, qstr::item_backpack).ofs ();
+			b_77522 = bi::find (Ent (b_77522), fld::classname, QS ("item_backpack")).ofs ();
 		}
 		if (!bag)
 		{
-			bi::bprint (qstr::adworld_drop_missing_nl);
+			bi::bprint (QS ("adworld: drop missing\n"));
 			G->self = Ent (os);
 			G->other = Ent (oo);
 			return;
@@ -270,7 +242,7 @@ void AD_WorldTest (float request, Ent p)
 		G->self = Ent (bag);
 		G->other = p;
 		QCALLD (E (bag)->touch);
-		bi::bprint (bi::sprintf (qstr::adworld_walkover_ammo_g_bag_s,
+		bi::bprint (bi::sprintf (QS ("adworld: walkover ammo %g bag %s size %v rigid %g expiry %g\n"),
 		                         E (p)->ammo_shells,
 		                         E (bag)->model.bits (),
 		                         E (bag)->maxs - E (bag)->mins,
@@ -284,19 +256,19 @@ void AD_WorldTest (float request, Ent p)
 		G->other = p;
 		QCALLD (E (bag)->handtouch);
 		t9 = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs () == bag;
-		bi::bprint (bi::sprintf (qstr::adworld_grabbed_g_carry_g_nl, t9, float (E (bag)->carry_player == p)));
+		bi::bprint (bi::sprintf (QS ("adworld: grabbed %g carry %g\n"), t9, float (E (bag)->carry_player == p)));
 		qc::VRSetMainHandGrabbingBit (p, 0.0f);
 		p.set (&qfields::mainhand_hotspot, qk::QVR_HS_RIGHT_SHOULDER_HOLSTER);
 		G->self = p;
 		qc::VR_Carry_HandFrame (qk::cVR_MainHand);
 		int t90 = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs ();
-		bi::bprint (bi::sprintf (qstr::adworld_holster_ammo_g_held_g,
+		bi::bprint (bi::sprintf (QS ("adworld: holster ammo %g held %g models %s/%s\n"),
 		                         E (p)->ammo_shells,
 		                         float (t90 != G->world.ofs ()),
 		                         E (p)->weaponmodel.bits (),
 		                         E (p)->weaponmodel2.bits ()));
 		int placed = bi::spawn ().ofs ();
-		Ent (placed).set (&qfields::classname, qstr::item_backpack);
+		Ent (placed).set (&qfields::classname, QS ("item_backpack"));
 		Ent (placed).set (&qfields::origin, E (p)->origin + glm::vec3 (96.0f, 0.0f, 24.0f));
 		Ent (placed).set (&qfields::ammo_shells, 5.0f);
 		// placed.spawnflags = ad_BACKPACK_SHELLS | ad_ITEM_RESPAWN;
@@ -311,7 +283,7 @@ void AD_WorldTest (float request, Ent p)
 		qc::ad_item_on ();
 		t9 = E (placed)->vr_rigid && (E (placed)->touch == game::Fn (fnum::forcegrabbable_touch)) &&
 		     (E (placed)->handtouch == game::Fn (fnum::VR_Carry_Handtouch));
-		bi::bprint (bi::sprintf (qstr::adworld_restored_bag_physical_g_same,
+		bi::bprint (bi::sprintf (QS ("adworld: restored bag physical %g same size %g holster %g\n"),
 		                         t9,
 		                         float (qveq (firstsize, E (placed)->maxs - E (placed)->mins)),
 		                         float (E (placed)->vr_pickup_obj == qk::QVR_PICKUPOBJ_HOLSTER)));
@@ -323,10 +295,10 @@ void AD_WorldTest (float request, Ent p)
 	}
 	else if (request == 63.0f)
 	{
-		int ladder = bi::find (G->world, fld::classname, qstr::trigger_ladder).ofs ();
+		int ladder = bi::find (G->world, fld::classname, QS ("trigger_ladder")).ofs ();
 		if (!ladder)
 		{
-			bi::bprint (qstr::adworld_no_ladder_nl);
+			bi::bprint (QS ("adworld: no ladder\n"));
 			return;
 		}
 		float bits = E (p)->vrbits0;
@@ -341,7 +313,7 @@ void AD_WorldTest (float request, Ent p)
 		while (frame.turn () && (cfg < 3.0f))
 		{
 			// cvar_set("vr_climb_ladders", cfg ? "0" : "1");
-			bi::cvar_set (qstr::vr_climb_ladders, Str (cfg != 0.0f ? qstr::n0.id () : qstr::n1.id ()));
+			bi::cvar_set (QS ("vr_climb_ladders"), Str (cfg != 0.0f ? QS ("0").id () : QS ("1").id ()));
 			float mode_77542 = 0.0f;
 			while (frame.turn () && (mode_77542 < 2.0f))
 			{
@@ -356,7 +328,7 @@ void AD_WorldTest (float request, Ent p)
 				qc::ad_trigger_ladder_fire (game::self ());
 				G->self = p;
 				qc::AD_PlayerPreThink (game::self ());
-				bi::bprint (bi::sprintf (qstr::adworld_ladder_cfg_g_mode_g,
+				bi::bprint (bi::sprintf (QS ("adworld: ladder cfg %g mode %g velocity %v state %g gravity %g\n"),
 				                         cfg,
 				                         mode_77542,
 				                         E (p)->velocity,
@@ -374,7 +346,7 @@ void AD_WorldTest (float request, Ent p)
 			cfg = cfg + 1.0f;
 		}
 		// cvar_set("vr_climb_ladders", ftos(ladders));
-		bi::cvar_set (qstr::vr_climb_ladders, Str (QI (bi::ftos (ladders).bits ())));
+		bi::cvar_set (QS ("vr_climb_ladders"), Str (QI (bi::ftos (ladders).bits ())));
 		p.set (&qfields::vrbits0, bits);
 		p.set (&qfields::button2, 0.0f);
 		Ent (ladder).set (&qfields::spawnflags, oldflags);
@@ -388,7 +360,7 @@ void AD_WorldTest (float request, Ent p)
 		glm::vec3 wall = G->trace_endpos;
 		glm::vec3 n = G->trace_plane_normal;
 		int flat = bi::spawn ().ofs ();
-		Ent (flat).set (&qfields::classname, qstr::vr_test_flatladder);
+		Ent (flat).set (&qfields::classname, QS ("vr_test_flatladder"));
 		Ent (flat).set (&qfields::solid, qk::SOLID_TRIGGER);
 		Ent (flat).set (&qfields::vr_climb_ladder, 1.0f);
 		bi::setorigin (Ent (flat), glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -406,8 +378,14 @@ void AD_WorldTest (float request, Ent p)
 		}
 		lo.z = E (p)->origin.z + E (p)->mins.z;
 		bi::setsize (Ent (flat), lo, hi);
-		bi::bprint (
-		    bi::sprintf (qstr::adworld_flat_ladder_wall_g_g, wall.x, wall.y, wall.z, n.x, n.y, n.z, G->trace_fraction));
+		bi::bprint (bi::sprintf (QS ("adworld: flat ladder wall %g %g %g normal %g %g %g fraction %g\n"),
+		                         wall.x,
+		                         wall.y,
+		                         wall.z,
+		                         n.x,
+		                         n.y,
+		                         n.z,
+		                         G->trace_fraction));
 	}
 	G->self = Ent (os);
 	G->other = Ent (oo);

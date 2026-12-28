@@ -38,17 +38,6 @@ constexpr int SUB_Null = 879;
 constexpr int SUB_NullPain = 880;
 constexpr int SUB_Remove = 881;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm progs_timecore_mdl {62804}; // "progs/timecore.mdl"
-constexpr game::StrImm progs_timegib_mdl {62789}; // "progs/timegib.mdl"
-constexpr game::StrImm progs_timemach_mdl {62797}; // "progs/timemach.mdl"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm timeramp {62796}; // "timeramp"
-constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -62,7 +51,7 @@ void time_chunk (Ent self)
 {
 	QCPP_FN (time_chunk);
 	int timeChunk = bi::spawn ().ofs ();
-	bi::setmodel (Ent (timeChunk), qstr::progs_timegib_mdl);
+	bi::setmodel (Ent (timeChunk), QS ("progs/timegib.mdl"));
 	Ent (timeChunk).set (&qfields::solid, qk::SOLID_NOT);
 	Ent (timeChunk).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	bi::makevectors (E (self->owner)->angles);
@@ -72,7 +61,7 @@ void time_chunk (Ent self)
 	Ent (timeChunk).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
 	v0 = E (self->owner)->angles;
 	Ent (timeChunk).set (&qfields::angles, v0);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NONE);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/r_exp3.wav"), 1.0f, qk::ATTN_NONE);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	qc::WriteVec3 (to::everyoneLossy (), E (timeChunk)->origin);
@@ -112,7 +101,7 @@ void time_boom ()
 			self->owner.set (&qfields::skin, 1.0f);
 		}
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NONE);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/r_exp3.wav"), 1.0f, qk::ATTN_NONE);
 	if (qbi::random () < 0.5f)
 	{
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -177,7 +166,7 @@ void time_crash_impl ()
 	bi::setsize (G->self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::think, game::Fn (fnum::time_fall));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	self.set (&qfields::target, qstr::timeramp);
+	self.set (&qfields::target, QS ("timeramp"));
 	qc::SUB_UseTargets ();
 }
 
@@ -269,8 +258,8 @@ void item_time_machine (Ent self)
 {
 	QCPP_FN (item_time_machine);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_timegib_mdl, qstr::progs_timemach_mdl, qstr::empty, qstr::empty),
-	                                   qstr::rogue)))
+	                                   qc::VR_Has4 (QS ("progs/timegib.mdl"), QS ("progs/timemach.mdl"), QS (""), QS ("")),
+	                                   QS ("Rogue"))))
 	{
 		return;
 	}
@@ -279,9 +268,9 @@ void item_time_machine (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_timemach_mdl);
-	bi::precache_model (qstr::progs_timegib_mdl);
-	bi::setmodel (self, qstr::progs_timemach_mdl);
+	bi::precache_model (QS ("progs/timemach.mdl"));
+	bi::precache_model (QS ("progs/timegib.mdl"));
+	bi::setmodel (self, QS ("progs/timemach.mdl"));
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	self.set (&qfields::health, 1600.0f);
@@ -306,9 +295,7 @@ void item_time_machine (Ent self)
 void item_time_core (Ent self)
 {
 	QCPP_FN (item_time_core);
-	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_timecore_mdl, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::VR_Has4 (QS ("progs/timecore.mdl"), QS (""), QS (""), QS ("")), QS ("Rogue"))))
 	{
 		return;
 	}
@@ -317,8 +304,8 @@ void item_time_core (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_timecore_mdl);
-	bi::setmodel (self, qstr::progs_timecore_mdl);
+	bi::precache_model (QS ("progs/timecore.mdl"));
+	bi::setmodel (self, QS ("progs/timecore.mdl"));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	self.set (&qfields::avelocity, glm::vec3 (60.0f, 60.0f, 60.0f));

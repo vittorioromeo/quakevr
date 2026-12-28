@@ -100,27 +100,6 @@ constexpr int ad_monster_demon1 = 11533;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_DemonCheckAttack = 10306;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm demon_ddeath_wav {55572}; // "demon/ddeath.wav"
-constexpr game::StrImm demon_dhit2_wav {55573}; // "demon/dhit2.wav"
-constexpr game::StrImm demon_djump_wav {55574}; // "demon/djump.wav"
-constexpr game::StrImm demon_dpain1_wav {55575}; // "demon/dpain1.wav"
-constexpr game::StrImm demon_idle1_wav {55576}; // "demon/idle1.wav"
-constexpr game::StrImm demon_sight2_wav {53632}; // "demon/sight2.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm progs_gib_dmclaw1_mdl {68451}; // "progs/gib_dmclaw1.mdl"
-constexpr game::StrImm progs_gib_dmclaw2_mdl {68452}; // "progs/gib_dmclaw2.mdl"
-constexpr game::StrImm progs_gib_dmleg1_mdl {68448}; // "progs/gib_dmleg1.mdl"
-constexpr game::StrImm progs_gib_dmleg2_mdl {68449}; // "progs/gib_dmleg2.mdl"
-constexpr game::StrImm progs_gib_dmtail_mdl {68450}; // "progs/gib_dmtail.mdl"
-constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
-constexpr game::StrImm progs_mon_demon_mdl {68447}; // "progs/mon_demon.mdl"
-constexpr game::StrImm was_eviscerated_by_a_fiend_nl {56596}; // " was eviscerated by a Fiend\n"
-constexpr game::StrImm weapons_sword1a_wav {68693}; // "weapons/sword1a.wav"
-constexpr game::StrImm weapons_sword1b_wav {68694}; // "weapons/sword1b.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -170,17 +149,17 @@ void ad_Demon_Claw (float ad_side)
 	{
 		if (qbi::random () < 0.5f)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_sword1a_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/sword1a.wav"), 1.0f, qk::ATTN_NORM);
 			return;
 		}
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_sword1b_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/sword1b.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		qc::ad_PoisonDeBuff (Ent (QI (E (G->self)->enemy.bits ())));
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("demon/dhit2.wav"), 1.0f, qk::ATTN_NORM);
 	float ad_ldmg = 10.0f + (5.0f * qbi::random ());
 	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_side);
@@ -249,7 +228,7 @@ static void ad_demon1_jump1_act (Ent self)
 	qc::ad_ai_face (self);
 	// No jump time limits
 	self.set (&qfields::jump_flag, G->time);
-	qc::sound (self, qk::CHAN_VOICE, qstr::demon_djump_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("demon/djump.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_demon.qc:176
@@ -315,7 +294,7 @@ void ad_demon1_die ()
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::demon_ddeath_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("demon/ddeath.wav"), 1.0f, qk::ATTN_NORM);
 		game::playFrame (game::Fn (fnum::ad_demon1_death1));
 	}
 }
@@ -332,18 +311,18 @@ void ad_monster_demon1 ()
 	{
 		return;
 	}
-	game::self ().set (&qfields::mdl, qstr::progs_mon_demon_mdl);
-	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_demon_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/mon_demon.mdl"));
+	game::self ().set (&qfields::ad_headmdl, QS ("progs/h_demon.mdl"));
 	// Left leg
-	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_gib_dmleg1_mdl);
+	game::self ().set (&qfields::ad_gib1mdl, QS ("progs/gib_dmleg1.mdl"));
 	// Right leg
-	game::self ().set (&qfields::ad_gib2mdl, qstr::progs_gib_dmleg2_mdl);
+	game::self ().set (&qfields::ad_gib2mdl, QS ("progs/gib_dmleg2.mdl"));
 	// Tail
-	game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_dmtail_mdl);
+	game::self ().set (&qfields::ad_gib3mdl, QS ("progs/gib_dmtail.mdl"));
 	// Claw 1
-	game::self ().set (&qfields::ad_gib4mdl, qstr::progs_gib_dmclaw1_mdl);
+	game::self ().set (&qfields::ad_gib4mdl, QS ("progs/gib_dmclaw1.mdl"));
 	// Claw 2
-	game::self ().set (&qfields::ad_gib5mdl, qstr::progs_gib_dmclaw2_mdl);
+	game::self ().set (&qfields::ad_gib5mdl, QS ("progs/gib_dmclaw2.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
 	bi::precache_model (E (G->self)->ad_gib1mdl);
@@ -361,18 +340,18 @@ void ad_monster_demon1 ()
 	{
 		game::self ().set (&qfields::ad_gib2mdl, E (G->self)->ad_gib5mdl);
 	}
-	game::self ().set (&qfields::ad_gib4mdl, qstr::empty);
-	game::self ().set (&qfields::ad_gib5mdl, qstr::empty);
-	game::self ().set (&qfields::ad_idle_sound, qstr::demon_idle1_wav);
+	game::self ().set (&qfields::ad_gib4mdl, QS (""));
+	game::self ().set (&qfields::ad_gib5mdl, QS (""));
+	game::self ().set (&qfields::ad_idle_sound, QS ("demon/idle1.wav"));
 	bi::precache_sound (E (G->self)->ad_idle_sound);
-	game::self ().set (&qfields::ad_pain_sound, qstr::demon_dpain1_wav);
+	game::self ().set (&qfields::ad_pain_sound, QS ("demon/dpain1.wav"));
 	bi::precache_sound (E (G->self)->ad_pain_sound);
-	bi::precache_sound (qstr::demon_ddeath_wav);
-	bi::precache_sound (qstr::demon_dhit2_wav);
-	bi::precache_sound (qstr::demon_djump_wav);
-	bi::precache_sound (qstr::weapons_sword1a_wav);
-	bi::precache_sound (qstr::weapons_sword1b_wav);
-	game::self ().set (&qfields::ad_sight_sound, qstr::demon_sight2_wav);
+	bi::precache_sound (QS ("demon/ddeath.wav"));
+	bi::precache_sound (QS ("demon/dhit2.wav"));
+	bi::precache_sound (QS ("demon/djump.wav"));
+	bi::precache_sound (QS ("weapons/sword1a.wav"));
+	bi::precache_sound (QS ("weapons/sword1b.wav"));
+	game::self ().set (&qfields::ad_sight_sound, QS ("demon/sight2.wav"));
 	bi::precache_sound (E (G->self)->ad_sight_sound);
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
@@ -419,7 +398,7 @@ void ad_monster_demon1 ()
 	game::self ().set (&qfields::ad_blockudeath, 1.0f);
 	// Claw attack offset
 	game::self ().set (&qfields::ad_meleeoffset, glm::vec3 (32.0f, 0.0f, 10.0f));
-	game::self ().set (&qfields::ad_deathstring, qstr::was_eviscerated_by_a_fiend_nl);
+	game::self ().set (&qfields::ad_deathstring, QS (" was eviscerated by a Fiend\n"));
 	if (qc::ad_CheckZeroVector (E (G->self)->ad_jumpdist) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_jumpdist, glm::vec3 (600.0f, 0.0f, 250.0f));

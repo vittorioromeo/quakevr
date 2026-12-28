@@ -22,15 +22,6 @@ constexpr int InitBulletHoles = 6517;
 constexpr int remove_bullethole = 6518;
 constexpr int placebullethole = 6519;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm bullethole {62105}; // "bullethole"
-constexpr game::StrImm progs_s_blood1_spr {62099}; // "progs/s_blood1.spr"
-constexpr game::StrImm progs_s_bullet_spr {62103}; // "progs/s_bullet.spr"
-constexpr game::StrImm remove_bullethole_bulletholes_nullentity {62104}; // "remove_bullethole: bulletholes == nullentity! "
-constexpr game::StrImm remove_bullethole_tried_to_remove_non {62106}; // "remove_bullethole: Tried to remove non-bullethole!"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -49,7 +40,7 @@ void wallsprite (Ent self)
 	QCPP_FN (wallsprite);
 	if (QCPP_SNOT (self->model))
 	{
-		self.set (&qfields::model, qstr::progs_s_blood1_spr);
+		self.set (&qfields::model, QS ("progs/s_blood1.spr"));
 	}
 	bi::precache_model (self->model);
 	bi::setmodel (self, self->model);
@@ -70,7 +61,7 @@ void wallsprite (Ent self)
 void InitBulletHoles ()
 {
 	QCPP_FN (InitBulletHoles);
-	bi::precache_model (qstr::progs_s_bullet_spr);
+	bi::precache_model (QS ("progs/s_bullet.spr"));
 	G->bulletholes = G->nullentity;
 	G->lastbullet = G->nullentity;
 	G->numbulletholes = 0.0f;
@@ -83,12 +74,12 @@ void remove_bullethole ()
 	QCPP_FN (remove_bullethole);
 	if (G->bulletholes == G->nullentity)
 	{
-		bi::objerror (qstr::remove_bullethole_bulletholes_nullentity);
+		bi::objerror (QS ("remove_bullethole: bulletholes == nullentity! "));
 	}
 	int ent = G->bulletholes.ofs ();
-	if (QI (QCPP_SNE (E (ent)->classname, qstr::bullethole)))
+	if (QI (QCPP_SNE (E (ent)->classname, QS ("bullethole"))))
 	{
-		bi::objerror (qstr::remove_bullethole_tried_to_remove_non);
+		bi::objerror (QS ("remove_bullethole: Tried to remove non-bullethole!"));
 	}
 	G->bulletholes = E (G->bulletholes)->lastvictim;
 	bi::remove (Ent (ent));
@@ -107,8 +98,8 @@ void placebullethole (Ent self, glm::vec3 pos)
 	Ent (new_).set (&qfields::owner, Ent (new_));
 	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	Ent (new_).set (&qfields::solid, qk::SOLID_NOT);
-	Ent (new_).set (&qfields::classname, qstr::bullethole);
-	bi::setmodel (Ent (new_), qstr::progs_s_bullet_spr);
+	Ent (new_).set (&qfields::classname, QS ("bullethole"));
+	bi::setmodel (Ent (new_), QS ("progs/s_bullet.spr"));
 	bi::setsize (Ent (new_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	glm::vec3 norm = G->trace_plane_normal;
 	norm.x = 0.0f - norm.x;

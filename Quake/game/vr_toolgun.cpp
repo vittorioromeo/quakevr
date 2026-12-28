@@ -26,46 +26,6 @@ constexpr int VR_PickupObj_Place = 828;
 constexpr int SUB_Null = 879;
 constexpr int MG3_UpgradeStart = 1925;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm maps_ad_brk_rock01_bsp {58133}; // "maps/ad_brk/rock01.bsp"
-constexpr game::StrImm maps_ad_brk_rock02_bsp {58134}; // "maps/ad_brk/rock02.bsp"
-constexpr game::StrImm maps_b_batt0_bsp {53963}; // "maps/b_batt0.bsp"
-constexpr game::StrImm maps_b_batt1_bsp {53962}; // "maps/b_batt1.bsp"
-constexpr game::StrImm maps_b_bh100_bsp {53888}; // "maps/b_bh100.bsp"
-constexpr game::StrImm maps_b_bh10_bsp {53883}; // "maps/b_bh10.bsp"
-constexpr game::StrImm maps_b_bh25_bsp {53893}; // "maps/b_bh25.bsp"
-constexpr game::StrImm maps_b_exbox2_bsp {56728}; // "maps/b_exbox2.bsp"
-constexpr game::StrImm maps_b_explob_bsp {56726}; // "maps/b_explob.bsp"
-constexpr game::StrImm maps_b_lnail0_bsp {53956}; // "maps/b_lnail0.bsp"
-constexpr game::StrImm maps_b_lnail1_bsp {53957}; // "maps/b_lnail1.bsp"
-constexpr game::StrImm maps_b_mrock0_bsp {53961}; // "maps/b_mrock0.bsp"
-constexpr game::StrImm maps_b_mrock1_bsp {53960}; // "maps/b_mrock1.bsp"
-constexpr game::StrImm maps_b_nail0_bsp {53954}; // "maps/b_nail0.bsp"
-constexpr game::StrImm maps_b_nail1_bsp {53955}; // "maps/b_nail1.bsp"
-constexpr game::StrImm maps_b_plas0_bsp {53965}; // "maps/b_plas0.bsp"
-constexpr game::StrImm maps_b_plas1_bsp {53964}; // "maps/b_plas1.bsp"
-constexpr game::StrImm maps_b_rock0_bsp {53958}; // "maps/b_rock0.bsp"
-constexpr game::StrImm maps_b_rock1_bsp {53959}; // "maps/b_rock1.bsp"
-constexpr game::StrImm maps_b_shell0_bsp {53949}; // "maps/b_shell0.bsp"
-constexpr game::StrImm maps_b_shell1_bsp {53950}; // "maps/b_shell1.bsp"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm progs_candle_mdl {58131}; // "progs/candle.mdl"
-constexpr game::StrImm progs_flame2_mdl {55323}; // "progs/flame2.mdl"
-constexpr game::StrImm progs_flame_mdl {56719}; // "progs/flame.mdl"
-constexpr game::StrImm progs_lantern_mdl {58132}; // "progs/lantern.mdl"
-constexpr game::StrImm progs_v_toolgun_mdl {54140}; // "progs/v_toolgun.mdl"
-constexpr game::StrImm progs_vrtorch_mdl {55272}; // "progs/vrtorch.mdl"
-constexpr game::StrImm toolgun_every_holster_taken_none_put {58135}; // "toolgun: every holster taken: none put in one\n"
-constexpr game::StrImm toolgun_put_in_holster_g_vr {58136}; // "toolgun: put in holster %g (vr_debug_spawn_toolgun)\n"
-constexpr game::StrImm vr_nail_sizzle1_wav {55324}; // "vr/nail_sizzle1.wav"
-constexpr game::StrImm vr_nail_sizzle2_wav {55325}; // "vr/nail_sizzle2.wav"
-constexpr game::StrImm vr_torch_hit_wav {55278}; // "vr/torch_hit.wav"
-constexpr game::StrImm vr_torch_light_wav {55291}; // "vr/torch_light.wav"
-constexpr game::StrImm vr_torch_out_wav {55285}; // "vr/torch_out.wav"
-constexpr game::StrImm vr_torch_pull_wav {55273}; // "vr/torch_pull.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -77,70 +37,70 @@ namespace qc
 void VR_Toolgun_Precache ()
 {
 	QCPP_FN (VR_Toolgun_Precache);
-	bi::precache_model (qstr::progs_v_toolgun_mdl);
-	bi::precache_model (qstr::progs_flame_mdl);
-	bi::precache_model (qstr::progs_flame2_mdl);
-	bi::precache_model (qstr::progs_vrtorch_mdl);
-	if (qc::VR_Has (qstr::progs_candle_mdl) != 0.0f)
+	bi::precache_model (QS ("progs/v_toolgun.mdl"));
+	bi::precache_model (QS ("progs/flame.mdl"));
+	bi::precache_model (QS ("progs/flame2.mdl"));
+	bi::precache_model (QS ("progs/vrtorch.mdl"));
+	if (qc::VR_Has (QS ("progs/candle.mdl")) != 0.0f)
 	{
-		bi::precache_model (qstr::progs_candle_mdl);
+		bi::precache_model (QS ("progs/candle.mdl"));
 	}
-	if (qc::VR_Has (qstr::progs_lantern_mdl) != 0.0f)
+	if (qc::VR_Has (QS ("progs/lantern.mdl")) != 0.0f)
 	{
-		bi::precache_model (qstr::progs_lantern_mdl);
+		bi::precache_model (QS ("progs/lantern.mdl"));
 	}
-	bi::precache_sound (qstr::vr_torch_pull_wav);
-	bi::precache_sound (qstr::vr_torch_out_wav);
-	bi::precache_sound (qstr::vr_torch_light_wav);
-	bi::precache_sound (qstr::vr_torch_hit_wav);
+	bi::precache_sound (QS ("vr/torch_pull.wav"));
+	bi::precache_sound (QS ("vr/torch_out.wav"));
+	bi::precache_sound (QS ("vr/torch_light.wav"));
+	bi::precache_sound (QS ("vr/torch_hit.wav"));
 	// (also fire put out by water: vr_burning.qc VR_Burn_Doused)
-	bi::precache_sound (qstr::vr_nail_sizzle1_wav);
-	bi::precache_sound (qstr::vr_nail_sizzle2_wav);
-	bi::precache_sound (qstr::misc_null_wav);
-	bi::precache_model (qstr::maps_b_bh10_bsp);
-	bi::precache_model (qstr::maps_b_bh25_bsp);
-	bi::precache_model (qstr::maps_b_bh100_bsp);
-	bi::precache_model (qstr::maps_b_shell0_bsp);
-	bi::precache_model (qstr::maps_b_shell1_bsp);
-	bi::precache_model (qstr::maps_b_nail0_bsp);
-	bi::precache_model (qstr::maps_b_nail1_bsp);
-	bi::precache_model (qstr::maps_b_rock0_bsp);
-	bi::precache_model (qstr::maps_b_rock1_bsp);
-	bi::precache_model (qstr::maps_b_batt0_bsp);
-	bi::precache_model (qstr::maps_b_batt1_bsp);
-	bi::precache_model (qstr::maps_b_explob_bsp);
-	bi::precache_model (qstr::maps_b_exbox2_bsp);
-	if (qc::VR_Has (qstr::maps_b_lnail0_bsp) != 0.0f)
+	bi::precache_sound (QS ("vr/nail_sizzle1.wav"));
+	bi::precache_sound (QS ("vr/nail_sizzle2.wav"));
+	bi::precache_sound (QS ("misc/null.wav"));
+	bi::precache_model (QS ("maps/b_bh10.bsp"));
+	bi::precache_model (QS ("maps/b_bh25.bsp"));
+	bi::precache_model (QS ("maps/b_bh100.bsp"));
+	bi::precache_model (QS ("maps/b_shell0.bsp"));
+	bi::precache_model (QS ("maps/b_shell1.bsp"));
+	bi::precache_model (QS ("maps/b_nail0.bsp"));
+	bi::precache_model (QS ("maps/b_nail1.bsp"));
+	bi::precache_model (QS ("maps/b_rock0.bsp"));
+	bi::precache_model (QS ("maps/b_rock1.bsp"));
+	bi::precache_model (QS ("maps/b_batt0.bsp"));
+	bi::precache_model (QS ("maps/b_batt1.bsp"));
+	bi::precache_model (QS ("maps/b_explob.bsp"));
+	bi::precache_model (QS ("maps/b_exbox2.bsp"));
+	if (qc::VR_Has (QS ("maps/b_lnail0.bsp")) != 0.0f)
 	{
-		bi::precache_model (qstr::maps_b_lnail0_bsp);
+		bi::precache_model (QS ("maps/b_lnail0.bsp"));
 	}
-	if (qc::VR_Has (qstr::maps_b_lnail1_bsp) != 0.0f)
+	if (qc::VR_Has (QS ("maps/b_lnail1.bsp")) != 0.0f)
 	{
-		bi::precache_model (qstr::maps_b_lnail1_bsp);
+		bi::precache_model (QS ("maps/b_lnail1.bsp"));
 	}
-	if (qc::VR_Has (qstr::maps_b_mrock0_bsp) != 0.0f)
+	if (qc::VR_Has (QS ("maps/b_mrock0.bsp")) != 0.0f)
 	{
-		bi::precache_model (qstr::maps_b_mrock0_bsp);
+		bi::precache_model (QS ("maps/b_mrock0.bsp"));
 	}
-	if (qc::VR_Has (qstr::maps_b_mrock1_bsp) != 0.0f)
+	if (qc::VR_Has (QS ("maps/b_mrock1.bsp")) != 0.0f)
 	{
-		bi::precache_model (qstr::maps_b_mrock1_bsp);
+		bi::precache_model (QS ("maps/b_mrock1.bsp"));
 	}
-	if (qc::VR_Has (qstr::maps_b_plas0_bsp) != 0.0f)
+	if (qc::VR_Has (QS ("maps/b_plas0.bsp")) != 0.0f)
 	{
-		bi::precache_model (qstr::maps_b_plas0_bsp);
+		bi::precache_model (QS ("maps/b_plas0.bsp"));
 	}
-	if (qc::VR_Has (qstr::maps_b_plas1_bsp) != 0.0f)
+	if (qc::VR_Has (QS ("maps/b_plas1.bsp")) != 0.0f)
 	{
-		bi::precache_model (qstr::maps_b_plas1_bsp);
+		bi::precache_model (QS ("maps/b_plas1.bsp"));
 	}
-	if (qc::VR_Has (qstr::maps_ad_brk_rock01_bsp) != 0.0f)
+	if (qc::VR_Has (QS ("maps/ad_brk/rock01.bsp")) != 0.0f)
 	{
-		bi::precache_model (qstr::maps_ad_brk_rock01_bsp);
+		bi::precache_model (QS ("maps/ad_brk/rock01.bsp"));
 	}
-	if (qc::VR_Has (qstr::maps_ad_brk_rock02_bsp) != 0.0f)
+	if (qc::VR_Has (QS ("maps/ad_brk/rock02.bsp")) != 0.0f)
 	{
-		bi::precache_model (qstr::maps_ad_brk_rock02_bsp);
+		bi::precache_model (QS ("maps/ad_brk/rock02.bsp"));
 	}
 }
 
@@ -248,7 +208,7 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 	}
 	if (empty < 0.0f)
 	{
-		bi::dprint (qstr::toolgun_every_holster_taken_none_put);
+		bi::dprint (QS ("toolgun: every holster taken: none put in one\n"));
 		return;
 	}
 	qc::setHolsterWeapon (self, empty, WID_TOOLGUN);
@@ -256,7 +216,7 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 	qc::setHolsterWeaponModel (self, empty, game::Str (QI (qc::WeaponIdToModel (19.0f, 0.0f).bits ())));
 	qc::setHolsterWeaponFlags (self, empty, 0.0f);
 	qc::VRSetEntHolsterWeaponInst (self, empty, qc::WeaponInst_New (0.0f));
-	bi::dprint (bi::sprintf (qstr::toolgun_put_in_holster_g_vr, empty));
+	bi::dprint (bi::sprintf (QS ("toolgun: put in holster %g (vr_debug_spawn_toolgun)\n"), empty));
 }
 
 // vr_toolgun.qc:156

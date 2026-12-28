@@ -33,13 +33,6 @@ constexpr int trigger_multiple = 2644;
 constexpr int trigger_once = 2645;
 constexpr int trigger_monsterjump = 2673;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
-constexpr game::StrImm skill {51107}; // "skill"
-} // namespace qstr
 using game::Ent;
 } // namespace
 
@@ -51,7 +44,7 @@ void SPAWNFLAG_TRIGGER_SPAWN_use ()
 {
 	QCPP_FN (SPAWNFLAG_TRIGGER_SPAWN_use);
 	game::self ().set (&qfields::sounds, 0.0f);
-	game::self ().set (&qfields::targetname, qstr::empty);
+	game::self ().set (&qfields::targetname, QS (""));
 	qc::SUB_DoLater (game::Fn (QI (E (G->self)->think1.bits ())), 0.100000001f);
 }
 
@@ -131,7 +124,7 @@ void trigger_skill_use (Ent self)
 {
 	QCPP_FN (trigger_skill_use);
 	F (OFS_PARM1) = self->message.bits ();
-	I (OFS_PARM0) = qstr::skill.id ();
+	I (OFS_PARM0) = QS ("skill").id ();
 	QCPP_BUILTIN (400288, 2, 49); // cvar_set
 }
 
@@ -146,7 +139,7 @@ void target_setskill (Ent self)
 void trigger_babyhop_touch ()
 {
 	QCPP_FN (trigger_babyhop_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_tarbaby)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("monster_tarbaby"))))
 	{
 		return;
 	}
@@ -165,7 +158,7 @@ void trigger_babyhop (Ent self)
 void trigger_babyboost_touch (Ent self)
 {
 	QCPP_FN (trigger_babyboost_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_tarbaby)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("monster_tarbaby"))))
 	{
 		return;
 	}

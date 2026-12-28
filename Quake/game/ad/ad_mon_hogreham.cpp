@@ -176,28 +176,6 @@ constexpr int ad_OgreHamCheckAttack = 10278;
 constexpr int ad_hogre_painB1 = 16161;
 constexpr int ad_hogre_painC1 = 16174;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm ogre_ham_hit_wav {69224}; // "ogre/ham_hit.wav"
-constexpr game::StrImm ogre_ham_swipe_wav {69226}; // "ogre/ham_swipe.wav"
-constexpr game::StrImm ogre_ham_wave_wav {69225}; // "ogre/ham_wave.wav"
-constexpr game::StrImm ogre_ogdrag_wav {53625}; // "ogre/ogdrag.wav"
-constexpr game::StrImm ogre_ogdth_wav {55577}; // "ogre/ogdth.wav"
-constexpr game::StrImm ogre_ogidle2_wav {55579}; // "ogre/ogidle2.wav"
-constexpr game::StrImm ogre_ogidle_wav {55578}; // "ogre/ogidle.wav"
-constexpr game::StrImm ogre_ogpain1_wav {55580}; // "ogre/ogpain1.wav"
-constexpr game::StrImm ogre_ogsawatk_wav {55581}; // "ogre/ogsawatk.wav"
-constexpr game::StrImm ogre_ogwake_wav {53628}; // "ogre/ogwake.wav"
-constexpr game::StrImm progs_gib_ogfoot1_mdl {68742}; // "progs/gib_ogfoot1.mdl"
-constexpr game::StrImm progs_gib_ogfoot2_mdl {68743}; // "progs/gib_ogfoot2.mdl"
-constexpr game::StrImm progs_h_hogreham_mdl {69228}; // "progs/h_hogreham.mdl"
-constexpr game::StrImm progs_mon_hogreham_mdl {69227}; // "progs/mon_hogreham.mdl"
-constexpr game::StrImm progs_w_ogregl_mdl {68744}; // "progs/w_ogregl.mdl"
-constexpr game::StrImm progs_w_ogreham_mdl {69229}; // "progs/w_ogreham.mdl"
-constexpr game::StrImm was_pulverized_by_a_hammer_ogre {69230}; // " was pulverized by a Hammer Ogre\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -233,7 +211,7 @@ static void ad_hogreham_smash10_act (Ent)
 	glm::vec3 v0 = E (G->self)->origin + (G->v_forward * 56.0f);
 	game::self ().set (&qfields::finalangle, v0 + ((glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * 22.0f));
 	qc::ad_particle_explode (game::self (), E (G->self)->finalangle, 24.0f, 0.5f, qk::ad_PARTICLE_BURST_FIRE, qk::ad_PARTICLE_BURST_SHOCKWAVE);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::ogre_ham_hit_wav, 1.0f, qk::ATTN_IDLE);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("ogre/ham_hit.wav"), 1.0f, qk::ATTN_IDLE);
 }
 
 // ad/ad_mon_hogreham.qc:165
@@ -256,7 +234,7 @@ static void ad_hogreham_slam13_act (Ent)
 	QCPP_VM ();
 	// void() ad_hogreham_slam13 =[ $slam13, ad_hogreham_slam14 ] {
 	qc::ad_ai_chargenoturn (game::self (), 4.0f);
-	game::self ().set (&qfields::ad_meleehitsound, qstr::ogre_ham_wave_wav);
+	game::self ().set (&qfields::ad_meleehitsound, QS ("ogre/ham_wave.wav"));
 	qc::ad_ai_shockwave (qk::ad_MONAI_HAMMERIMPACT,
 	                     qk::ad_MONAI_HAMMERDAMAGE,
 	                     qk::ad_MONAI_HAMMERRADIUS,
@@ -421,12 +399,12 @@ void ad_hogreham_sound (Ent self, float ad_soundtype)
 	QCPP_FN (ad_hogreham_sound);
 	if (ad_soundtype == 1.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (self, qk::CHAN_VOICE, QS ("ogre/ogdrag.wav"), 1.0f, qk::ATTN_IDLE);
 		return;
 	}
 	if (ad_soundtype == 2.0f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::ogre_ogsawatk_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("ogre/ogsawatk.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (ad_soundtype == 3.0f)
@@ -436,7 +414,7 @@ void ad_hogreham_sound (Ent self, float ad_soundtype)
 	}
 	if (ad_soundtype == 4.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ham_swipe_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (self, qk::CHAN_VOICE, QS ("ogre/ham_swipe.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 }
 
@@ -454,17 +432,17 @@ void ad_monster_hogreham ()
 		return; // AD support: an armed ogre with its weapon (vr_agogre: vr_humrepl.cpp)
 	}
 	// New Ogre Model
-	self.set (&qfields::mdl, qstr::progs_mon_hogreham_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_hogreham.mdl"));
 	// Large head
-	self.set (&qfields::ad_headmdl, qstr::progs_h_hogreham_mdl);
+	self.set (&qfields::ad_headmdl, QS ("progs/h_hogreham.mdl"));
 	// Ogre Hammer (3 skins)
-	self.set (&qfields::ad_gib1mdl, qstr::progs_w_ogreham_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/w_ogreham.mdl"));
 	// Left foot
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_ogfoot1_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_ogfoot1.mdl"));
 	// Right foot
-	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_ogfoot2_mdl);
+	self.set (&qfields::ad_gib3mdl, QS ("progs/gib_ogfoot2.mdl"));
 	// Grenade Launcher
-	self.set (&qfields::ad_gib4mdl, qstr::progs_w_ogregl_mdl);
+	self.set (&qfields::ad_gib4mdl, QS ("progs/w_ogregl.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
@@ -474,30 +452,30 @@ void ad_monster_hogreham ()
 	bi::precache_model (self->ad_gib3mdl);
 	bi::precache_model (self->ad_gib4mdl);
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
-	self.set (&qfields::ad_idle_sound, qstr::ogre_ogidle_wav);
+	self.set (&qfields::ad_idle_sound, QS ("ogre/ogidle.wav"));
 	bi::precache_sound (self->ad_idle_sound);
-	self.set (&qfields::ad_idle_soundcom, qstr::ogre_ogidle2_wav);
+	self.set (&qfields::ad_idle_soundcom, QS ("ogre/ogidle2.wav"));
 	bi::precache_sound (self->ad_idle_soundcom);
 	// Chainsaw scrap on floor sound
-	bi::precache_sound (qstr::ogre_ogdrag_wav);
-	self.set (&qfields::ad_death_sound, qstr::ogre_ogdth_wav);
+	bi::precache_sound (QS ("ogre/ogdrag.wav"));
+	self.set (&qfields::ad_death_sound, QS ("ogre/ogdth.wav"));
 	// Death sound
 	bi::precache_sound (self->ad_death_sound);
-	self.set (&qfields::ad_pain_sound, qstr::ogre_ogpain1_wav);
+	self.set (&qfields::ad_pain_sound, QS ("ogre/ogpain1.wav"));
 	// Pain
 	bi::precache_sound (self->ad_pain_sound);
 	// Attack
-	bi::precache_sound (qstr::ogre_ogsawatk_wav);
+	bi::precache_sound (QS ("ogre/ogsawatk.wav"));
 	// hammer swipe
-	bi::precache_sound (qstr::ogre_ham_swipe_wav);
+	bi::precache_sound (QS ("ogre/ham_swipe.wav"));
 	// hammer hit ground
-	bi::precache_sound (qstr::ogre_ham_hit_wav);
+	bi::precache_sound (QS ("ogre/ham_hit.wav"));
 	// hammer shockwave
-	bi::precache_sound (qstr::ogre_ham_wave_wav);
+	bi::precache_sound (QS ("ogre/ham_wave.wav"));
 	self.set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY));
 	// hammer hit
 	bi::precache_sound (self->ad_meleehitsound);
-	self.set (&qfields::ad_sight_sound, qstr::ogre_ogwake_wav);
+	self.set (&qfields::ad_sight_sound, QS ("ogre/ogwake.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -524,7 +502,7 @@ void ad_monster_hogreham ()
 			self.set (&qfields::ad_gib1mdl, self->ad_gib4mdl);
 		}
 	}
-	self.set (&qfields::ad_gib4mdl, qstr::empty);
+	self.set (&qfields::ad_gib4mdl, QS (""));
 	if (self->ad_poisonous != 0.0f)
 	{
 		// precache gibs
@@ -548,7 +526,7 @@ void ad_monster_hogreham ()
 	self.set (&qfields::ad_meleerange, qk::ad_MONAI_MELEEBLUNTOGRE);
 	// Cannot be turret
 	self.set (&qfields::ad_movespeed, 0.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_pulverized_by_a_hammer_ogre);
+	self.set (&qfields::ad_deathstring, QS (" was pulverized by a Hammer Ogre\n"));
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
 	self.set (&qfields::ad_resist_cells, 0.0f);

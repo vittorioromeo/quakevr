@@ -98,70 +98,6 @@ constexpr int mummy_die = 7919;
 constexpr int rknight_die = 8626;
 constexpr int supsham_die = 8922;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_head_gib_burst {55261}; // "a head gib burst"
-constexpr game::StrImm a_head_pop {55260}; // "a head pop"
-constexpr game::StrImm bash {54549}; // "bash"
-constexpr game::StrImm blades {55228}; // "blades"
-constexpr game::StrImm blunt {55229}; // "blunt"
-constexpr game::StrImm brain_chunks {55257}; // "brain chunks"
-constexpr game::StrImm burst {54220}; // "burst"
-constexpr game::StrImm buzzsaw {53699}; // "buzzsaw"
-constexpr game::StrImm chainsaw {55232}; // "chainsaw"
-constexpr game::StrImm corpse_gibbing {55243}; // "corpse gibbing"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm explosions {55231}; // "explosions"
-constexpr game::StrImm fire {55238}; // "fire"
-constexpr game::StrImm fists {55237}; // "fists"
-constexpr game::StrImm gibbing {55242}; // "gibbing"
-constexpr game::StrImm guns {55240}; // "guns"
-constexpr game::StrImm lightning {55236}; // "lightning"
-constexpr game::StrImm melee {55239}; // "melee"
-constexpr game::StrImm monster_mummy {53721}; // "monster_mummy"
-constexpr game::StrImm nails {54057}; // "nails"
-constexpr game::StrImm other {55226}; // "other"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_gib_brain1_mdl {55193}; // "progs/gib_brain1.mdl"
-constexpr game::StrImm progs_gib_brain2_mdl {55194}; // "progs/gib_brain2.mdl"
-constexpr game::StrImm progs_gib_brain3_mdl {55195}; // "progs/gib_brain3.mdl"
-constexpr game::StrImm progs_vr_rock1_mdl {53712}; // "progs/vr_rock1.mdl"
-constexpr game::StrImm progs_vr_rock2_mdl {53713}; // "progs/vr_rock2.mdl"
-constexpr game::StrImm progs_vr_rock3_mdl {53714}; // "progs/vr_rock3.mdl"
-constexpr game::StrImm progs_vr_rock4_mdl {55056}; // "progs/vr_rock4.mdl"
-constexpr game::StrImm progs_vr_rock5_mdl {55057}; // "progs/vr_rock5.mdl"
-constexpr game::StrImm progs_vr_tooth_mdl {55196}; // "progs/vr_tooth.mdl"
-constexpr game::StrImm props {55230}; // "props"
-constexpr game::StrImm quad {55249}; // ", quad"
-constexpr game::StrImm sgibtrace_g_3f_s_quake_touch {55204}; // "sgibtrace: #%g %.3f s: Quake touch with %s, %.0f u/s\n"
-constexpr game::StrImm sgibtrace_g_made_at_v_situation {55207}; // "sgibtrace: #%g made at %v (situation %g), %.0f u/s (%v), ..."
-constexpr game::StrImm shots {55227}; // "shots"
-constexpr game::StrImm small_gibs {55258}; // "small gibs"
-constexpr game::StrImm smallgib_a_gib_burst_d_nl {55255}; // "smallgib: a gib burst: %d\n"
-constexpr game::StrImm smallgib_a_rock_s_size_1f {55198}; // "smallgib: a rock's size %.1f units\n"
-constexpr game::StrImm smallgib_brains_d_s_nl {55259}; // "smallgib: brains: %d (%s)\n"
-constexpr game::StrImm smallgib_d_faded_away_nl {55214}; // "smallgib: #%d faded away\n"
-constexpr game::StrImm smallgib_d_popped_underfoot_landed_at {55263}; // "smallgib: %d popped underfoot (landed at %.0f u/s)\n"
-constexpr game::StrImm smallgib_d_removed_the_most_is {55203}; // "smallgib: #%d removed (the most is %d)\n"
-constexpr game::StrImm smallgib_s_gibbed_d_s_nl {55251}; // "smallgib: %s gibbed: %d (%s)\n"
-constexpr game::StrImm smallgib_s_hit_for_1f_s {55248}; // "smallgib: %s hit for %.1f (%s%s, %s): chance %.2f, %d\n"
-constexpr game::StrImm smallgib_s_s_s_x_2f {55256}; // "smallgib: %s's %s x%.2f: %d\n"
-constexpr game::StrImm smallgib_s_s_small_gibs_x {55250}; // "smallgib: %s's small gibs x%.2f\n"
-constexpr game::StrImm thrown {55241}; // "thrown"
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm vr_smallgib {55205}; // "vr_smallgib"
-constexpr game::StrImm vr_squish1_wav {55185}; // "vr/squish1.wav"
-constexpr game::StrImm vr_squish2_wav {55186}; // "vr/squish2.wav"
-constexpr game::StrImm vr_squish3_wav {55187}; // "vr/squish3.wav"
-constexpr game::StrImm vr_squish4_wav {55188}; // "vr/squish4.wav"
-constexpr game::StrImm vr_squish_s1_wav {55189}; // "vr/squish_s1.wav"
-constexpr game::StrImm vr_squish_s2_wav {55190}; // "vr/squish_s2.wav"
-constexpr game::StrImm vr_squish_s3_wav {55191}; // "vr/squish_s3.wav"
-constexpr game::StrImm vr_squish_s4_wav {55192}; // "vr/squish_s4.wav"
-constexpr game::StrImm zombie_z_miss_wav {55197}; // "zombie/z_miss.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -176,21 +112,21 @@ void VR_SmallGib_Precache ()
 {
 	QCPP_FN (VR_SmallGib_Precache);
 	// a gib landing or sticking (make_sounds.py)
-	bi::precache_sound (qstr::vr_squish1_wav);
-	bi::precache_sound (qstr::vr_squish2_wav);
-	bi::precache_sound (qstr::vr_squish3_wav);
-	bi::precache_sound (qstr::vr_squish4_wav);
+	bi::precache_sound (QS ("vr/squish1.wav"));
+	bi::precache_sound (QS ("vr/squish2.wav"));
+	bi::precache_sound (QS ("vr/squish3.wav"));
+	bi::precache_sound (QS ("vr/squish4.wav"));
 	// a small gib's
-	bi::precache_sound (qstr::vr_squish_s1_wav);
-	bi::precache_sound (qstr::vr_squish_s2_wav);
-	bi::precache_sound (qstr::vr_squish_s3_wav);
-	bi::precache_sound (qstr::vr_squish_s4_wav);
+	bi::precache_sound (QS ("vr/squish_s1.wav"));
+	bi::precache_sound (QS ("vr/squish_s2.wav"));
+	bi::precache_sound (QS ("vr/squish_s3.wav"));
+	bi::precache_sound (QS ("vr/squish_s4.wav"));
 	// brain chunks (make_brains.py)
-	bi::precache_model (qstr::progs_gib_brain1_mdl);
-	bi::precache_model (qstr::progs_gib_brain2_mdl);
-	bi::precache_model (qstr::progs_gib_brain3_mdl);
+	bi::precache_model (QS ("progs/gib_brain1.mdl"));
+	bi::precache_model (QS ("progs/gib_brain2.mdl"));
+	bi::precache_model (QS ("progs/gib_brain3.mdl"));
 	// teeth (make_teeth.py, vr_teeth.qc)
-	bi::precache_model (qstr::progs_vr_tooth_mdl);
+	bi::precache_model (QS ("progs/vr_tooth.mdl"));
 }
 
 // vr_smallgibs.qc:120
@@ -203,22 +139,22 @@ Str VR_Gib_SquishSound (float xSmall)
 	{
 		if (k < 1.0f)
 		{
-			ternary = qstr::vr_squish_s1_wav.id ();
+			ternary = QS ("vr/squish_s1.wav").id ();
 			return Str (ternary);
 		}
 		if (k < 2.0f)
 		{
-			ternary_77502 = qstr::vr_squish_s2_wav.id ();
+			ternary_77502 = QS ("vr/squish_s2.wav").id ();
 		}
 		else
 		{
 			if (k < 3.0f)
 			{
-				ternary_77503 = qstr::vr_squish_s3_wav.id ();
+				ternary_77503 = QS ("vr/squish_s3.wav").id ();
 			}
 			else
 			{
-				ternary_77503 = qstr::vr_squish_s4_wav.id ();
+				ternary_77503 = QS ("vr/squish_s4.wav").id ();
 			}
 			ternary_77502 = ternary_77503;
 		}
@@ -227,22 +163,22 @@ Str VR_Gib_SquishSound (float xSmall)
 	}
 	if (k < 1.0f)
 	{
-		ternary_77504 = qstr::vr_squish1_wav.id ();
+		ternary_77504 = QS ("vr/squish1.wav").id ();
 		return Str (ternary_77504);
 	}
 	if (k < 2.0f)
 	{
-		ternary_77505 = qstr::vr_squish2_wav.id ();
+		ternary_77505 = QS ("vr/squish2.wav").id ();
 	}
 	else
 	{
 		if (k < 3.0f)
 		{
-			ternary_77506 = qstr::vr_squish3_wav.id ();
+			ternary_77506 = QS ("vr/squish3.wav").id ();
 		}
 		else
 		{
-			ternary_77506 = qstr::vr_squish4_wav.id ();
+			ternary_77506 = QS ("vr/squish4.wav").id ();
 		}
 		ternary_77505 = ternary_77506;
 	}
@@ -261,7 +197,7 @@ void VR_Gib_Squish (Ent g_, float xVolume)
 	}
 	qc::VR_SoundVaried (g_,
 	                    0.0f,
-	                    Str (qbi::random () < 0.25f ? qstr::zombie_z_miss_wav.id ()
+	                    Str (qbi::random () < 0.25f ? QS ("zombie/z_miss.wav").id ()
 	                                                : qc::VR_Gib_SquishSound (qk::CHAN_AUTO).id ()),
 	                    xVolume,
 	                    qk::ATTN_NORM);
@@ -281,14 +217,15 @@ float VR_SmallGib_RockSize ()
 		{
 			if (k == 1.0f)
 			{
-				ternary = qstr::progs_vr_rock1_mdl.id ();
+				ternary = QS ("progs/vr_rock1.mdl").id ();
 			}
 			else
 			{
 				ternary = k == 2.0f
-				              ? qstr::progs_vr_rock2_mdl.id ()
-				              : (k == 3.0f ? qstr::progs_vr_rock3_mdl.id ()
-				                           : (k == 4.0f ? qstr::progs_vr_rock4_mdl.id () : qstr::progs_vr_rock5_mdl.id ()));
+				              ? QS ("progs/vr_rock2.mdl").id ()
+				              : (k == 3.0f
+				                     ? QS ("progs/vr_rock3.mdl").id ()
+				                     : (k == 4.0f ? QS ("progs/vr_rock4.mdl").id () : QS ("progs/vr_rock5.mdl").id ()));
 			}
 			bi::setmodel (Ent (t), Str (ternary));
 			glm::vec3 v0 = bi::modelbounds (Ent (t), 1.0f);
@@ -298,7 +235,7 @@ float VR_SmallGib_RockSize ()
 		}
 		bi::remove (Ent (t));
 		G->vr_sgib_rocksize = qbi::max_ (1.0f, sum / 5.0f);
-		bi::dprint (bi::sprintf (qstr::smallgib_a_rock_s_size_1f, G->vr_sgib_rocksize));
+		bi::dprint (bi::sprintf (QS ("smallgib: a rock's size %.1f units\n"), G->vr_sgib_rocksize));
 	}
 	return G->vr_sgib_rocksize * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_world_scale));
 }
@@ -440,7 +377,7 @@ float VR_SmallGib_MakeRoom ()
 		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
 			float t91 = game::at (G->vr_sgib_ringid, oldest);
-			bi::dprint (bi::sprintf (qstr::smallgib_d_removed_the_most_is, t91, most));
+			bi::dprint (bi::sprintf (QS ("smallgib: #%d removed (the most is %d)\n"), t91, most));
 		}
 		qc::VR_SmallGib_Remove (Ent (QI (F (g::vr_sgib_ring + game::arrayIndex (oldest, 256)))));
 		game::ref (G->vr_sgib_ringid, oldest) = 0.0f;
@@ -476,7 +413,7 @@ void VR_SmallGib_Touch ()
 	float speed = qbi::vlen (E (G->self)->velocity);
 	if (G->other != G->world && qbi::cvar_hget (G->cvarh_vr_smallgibs_trace))
 	{
-		bi::bprint (bi::sprintf (qstr::sgibtrace_g_3f_s_quake_touch,
+		bi::bprint (bi::sprintf (QS ("sgibtrace: #%g %.3f s: Quake touch with %s, %.0f u/s\n"),
 		                         E (G->self)->vr_sgib_id,
 		                         G->time - E (G->self)->vr_sgib,
 		                         E (G->other)->classname.bits (),
@@ -521,14 +458,14 @@ Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 		return G->world;
 	}
 	int g_ = bi::spawn ().ofs ();
-	Ent (g_).set (&qfields::classname, qstr::vr_smallgib);
+	Ent (g_).set (&qfields::classname, QS ("vr_smallgib"));
 	float smin = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_smallgibs_size_min));
 	float smax = qbi::max_ (smin, qbi::cvar_hget (G->cvarh_vr_smallgibs_size_max));
 	float t0 = qc::VR_SmallGib_RockSize ();
 	float s = t0 * (smin + (qbi::random () * (smax - smin)));
 	if (xBrain == 2.0f)
 	{
-		bi::setmodel (Ent (g_), qstr::progs_vr_tooth_mdl);
+		bi::setmodel (Ent (g_), QS ("progs/vr_tooth.mdl"));
 		Ent (g_).set (&qfields::vr_sgib_tooth, 1.0f);
 		t0 = qbi::max_ (0.200000003f, qbi::cvar_hget (G->cvarh_vr_teeth_size)) * 0.00999999978f;
 		s = t0 * qc::VRMetersToUnits ();
@@ -537,8 +474,8 @@ Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 	{
 		float k = qbi::floor (qbi::random () * 3.0f);
 		bi::setmodel (Ent (g_),
-		              Str (k < 1.0f ? qstr::progs_gib_brain1_mdl.id ()
-		                            : (k < 2.0f ? qstr::progs_gib_brain2_mdl.id () : qstr::progs_gib_brain3_mdl.id ())));
+		              Str (k < 1.0f ? QS ("progs/gib_brain1.mdl").id ()
+		                            : (k < 2.0f ? QS ("progs/gib_brain2.mdl").id () : QS ("progs/gib_brain3.mdl").id ())));
 		// pinkish, greyish
 		Ent (g_).set (&qfields::skin, qbi::random () < 0.5f ? 0.0f : 1.0f);
 		Ent (g_).set (&qfields::vr_sgib_brain, 1.0f);
@@ -547,7 +484,7 @@ Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 	}
 	else
 	{
-		bi::setmodel (Ent (g_), Str (qbi::random () < 0.5f ? qstr::progs_gib1_mdl.id () : qstr::progs_gib3_mdl.id ()));
+		bi::setmodel (Ent (g_), Str (qbi::random () < 0.5f ? QS ("progs/gib1.mdl").id () : QS ("progs/gib3.mdl").id ()));
 	}
 	glm::vec3 lo = bi::modelbounds (Ent (g_), 0.0f);
 	glm::vec3 hi = bi::modelbounds (Ent (g_), 1.0f);
@@ -632,7 +569,7 @@ void VR_SmallGib_Tag (Ent g_, float xSit)
 	g_.set (&qfields::vr_sgib_org, E (g_)->origin);
 	if (qbi::cvar_hget (G->cvarh_vr_smallgibs_trace) != 0.0f)
 	{
-		bi::bprint (bi::sprintf (qstr::sgibtrace_g_made_at_v_situation,
+		bi::bprint (bi::sprintf (QS ("sgibtrace: #%g made at %v (situation %g), %.0f u/s (%v), grace %.2f s, rigid %g\n"),
 		                         E (g_)->vr_sgib_id,
 		                         E (g_)->origin,
 		                         xSit,
@@ -695,7 +632,7 @@ void VR_SmallGib_Think (Ent self)
 	self.set (&qfields::alpha, self->alpha - 0.0500000007f);
 	if (self->alpha <= 0.0500000007f)
 	{
-		bi::dprint (bi::sprintf (qstr::smallgib_d_faded_away_nl, self->vr_sgib_id));
+		bi::dprint (bi::sprintf (QS ("smallgib: #%d faded away\n"), self->vr_sgib_id));
 		qc::VR_SmallGib_Remove (self);
 		return;
 	}
@@ -764,7 +701,7 @@ float VR_SmallGib_Mult (Ent e, float xBrains)
 	{
 		if (die.num () != row.die)
 			continue;
-		const bool mummy = row.die == fnum::VR_Decap_ZombieDie && QCPP_SEQ (E (e)->classname, qstr::monster_mummy);
+		const bool mummy = row.die == fnum::VR_Decap_ZombieDie && QCPP_SEQ (E (e)->classname, QS ("monster_mummy"));
 		const VR_SmallGibRow& pick = mummy ? vr_smallgib_mummy : row;
 		return qbi::max_ (0.0f, qbi::cvar_hget (G->*(xBrains != 0.0f ? pick.brains : pick.mult)));
 	}
@@ -876,7 +813,7 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 	// (a projectile's hit: its inflictor's kind, below)
 	if (qc::VR_Hit_Hitscan () != 0.0f)
 	{
-		if (QCPP_SNE (G->hit_weapon, qstr::empty) ||
+		if (QCPP_SNE (G->hit_weapon, QS ("")) ||
 		    (G->hit_hand >= 0.0f && (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT) &&
 		     (((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) ==
 		      WID_LIGHTNING)))
@@ -886,7 +823,7 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 		}
 		return qk::QVR_SGIB_SHOTS;
 	}
-	if (QCPP_SEQ (E (inflictor)->classname, qstr::buzzsaw))
+	if (QCPP_SEQ (E (inflictor)->classname, QS ("buzzsaw")))
 	{
 		// Rogue's buzzsaw trap (its own inflictor and attacker): a saw (rogue_buzzsaw.qc)
 		return qk::QVR_SGIB_SAW;
@@ -908,7 +845,7 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 		}
 		i = i + 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::thrown_weapon))
+	if (QCPP_SEQ (c, QS ("thrown_weapon")))
 	{
 		// inflictor.weapon == WID_SUPERAXE) ?
 		if ((E (inflictor)->weapon == WID_AXE) || (E (inflictor)->weapon == WID_SWORD) ||
@@ -943,7 +880,7 @@ Str VR_SmallGib_KindName (float xKind)
 	QCPP_FN (VR_SmallGib_KindName);
 	if ((xKind < qk::QVR_SGIB_SHOTS) || (xKind > qk::QVR_SGIB_SAW))
 	{
-		return qstr::other;
+		return QS ("other");
 	}
 	// return VR_SGIB_NAMES[xKind];
 	return Str (I (g::VR_SGIB_NAMES_ + game::arrayIndex (xKind, 9)));
@@ -1054,49 +991,49 @@ Str VR_Corpse_DamageKindName (float xKind)
 	QCPP_FN (VR_Corpse_DamageKindName);
 	if (xKind == qk::QVR_CDMG_SHOTS)
 	{
-		return qstr::shots;
+		return QS ("shots");
 	}
 	if (xKind == qk::QVR_CDMG_NAILS)
 	{
-		return qstr::nails;
+		return QS ("nails");
 	}
 	if (xKind == qk::QVR_CDMG_EXPLOSIONS)
 	{
-		return qstr::explosions;
+		return QS ("explosions");
 	}
 	if (xKind == qk::QVR_CDMG_LIGHTNING)
 	{
-		return qstr::lightning;
+		return QS ("lightning");
 	}
 	if (xKind == qk::QVR_CDMG_BLUNT)
 	{
-		return qstr::blunt;
+		return QS ("blunt");
 	}
 	if (xKind == qk::QVR_CDMG_FISTS)
 	{
-		return qstr::fists;
+		return QS ("fists");
 	}
 	if (xKind == qk::QVR_CDMG_BLADES)
 	{
-		return qstr::blades;
+		return QS ("blades");
 	}
 	if (xKind == qk::QVR_CDMG_CHAINSAW)
 	{
-		return qstr::chainsaw;
+		return QS ("chainsaw");
 	}
 	if (xKind == qk::QVR_CDMG_PROPS)
 	{
-		return qstr::props;
+		return QS ("props");
 	}
 	if (xKind == qk::QVR_CDMG_FIRE)
 	{
-		return qstr::fire;
+		return QS ("fire");
 	}
 	if (xKind == qk::QVR_CDMG_BASH)
 	{
-		return qstr::bash;
+		return QS ("bash");
 	}
-	return qstr::other;
+	return QS ("other");
 }
 
 // vr_smallgibs.qc:777
@@ -1186,37 +1123,37 @@ Str VR_SmallGib_SitName (float xSit)
 	QCPP_FN (VR_SmallGib_SitName);
 	if (xSit == qk::QVR_SGIB_SIT_MELEE)
 	{
-		return qstr::melee;
+		return QS ("melee");
 	}
 	if (xSit == qk::QVR_SGIB_SIT_SAW)
 	{
-		return qstr::chainsaw;
+		return QS ("chainsaw");
 	}
 	if (xSit == qk::QVR_SGIB_SIT_GUNS)
 	{
-		return qstr::guns;
+		return QS ("guns");
 	}
 	if (xSit == qk::QVR_SGIB_SIT_EXPLOSIONS)
 	{
-		return qstr::explosions;
+		return QS ("explosions");
 	}
 	if (xSit == qk::QVR_SGIB_SIT_THROWN)
 	{
-		return qstr::thrown;
+		return QS ("thrown");
 	}
 	if (xSit == qk::QVR_SGIB_SIT_GIBBED)
 	{
-		return qstr::gibbing;
+		return QS ("gibbing");
 	}
 	if (xSit == qk::QVR_SGIB_SIT_CORPSE)
 	{
-		return qstr::corpse_gibbing;
+		return QS ("corpse gibbing");
 	}
 	if (xSit == qk::QVR_SGIB_SIT_BURST)
 	{
-		return qstr::burst;
+		return QS ("burst");
 	}
-	return qstr::other;
+	return QS ("other");
 }
 
 // vr_smallgibs.qc:837
@@ -1484,16 +1421,22 @@ void VR_SmallGib_Roll (Ent targ, Ent inflictor, Ent attacker, float xDamage, glm
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
 		float t1 = qc::VR_SmallGib_KindName (kind).bits ();
-		int ternary = quad != 0.0f ? qstr::quad.id () : qstr::empty.id ();
+		int ternary = quad != 0.0f ? QS (", quad").id () : QS ("").id ();
 		int t90 = qc::VR_SmallGib_SitName (sit).id ();
-		bi::dprint (
-		    bi::sprintf (qstr::smallgib_s_hit_for_1f_s, E (targ)->classname.bits (), xDamage, t1, ternary, QF (t90), chance, n));
+		bi::dprint (bi::sprintf (QS ("smallgib: %s hit for %.1f (%s%s, %s): chance %.2f, %d\n"),
+		                         E (targ)->classname.bits (),
+		                         xDamage,
+		                         t1,
+		                         ternary,
+		                         QF (t90),
+		                         chance,
+		                         n));
 	}
 	if (mult != 1.0f)
 	{
 		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::smallgib_s_s_small_gibs_x, E (targ)->classname.bits (), mult));
+			bi::dprint (bi::sprintf (QS ("smallgib: %s's small gibs x%.2f\n"), E (targ)->classname.bits (), mult));
 		}
 	}
 	if (n > 0.0f)
@@ -1624,7 +1567,7 @@ void VR_SmallGib_Gibbed (Ent self, float dm)
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
 		int t90 = qc::VR_SmallGib_SitName (sit).id ();
-		bi::dprint (bi::sprintf (qstr::smallgib_s_gibbed_d_s_nl, self->classname.bits (), n, QF (t90)));
+		bi::dprint (bi::sprintf (QS ("smallgib: %s gibbed: %d (%s)\n"), self->classname.bits (), n, QF (t90)));
 	}
 	float m2u = qc::VRMetersToUnits ();
 	float sm = qc::VR_SmallGib_SitMult (sit, 0.0f);
@@ -1669,7 +1612,7 @@ void VR_SmallGib_Burst (glm::vec3 org, glm::vec3 xDir, float xSize, Ent xFrom)
 		return;
 	}
 	float n = qbi::floor ((qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_burst)) * qbi::max_ (1.0f, xSize)) + 0.5f);
-	bi::dprint (bi::sprintf (qstr::smallgib_a_gib_burst_d_nl, n));
+	bi::dprint (bi::sprintf (QS ("smallgib: a gib burst: %d\n"), n));
 	qc::VR_SmallGib_BurstOf (org, xDir, n, 0.0f, xFrom);
 }
 
@@ -1681,9 +1624,9 @@ void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, 
 	n = qc::VR_SmallGib_Times (n, mult);
 	if (mult != 1.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::smallgib_s_s_s_x_2f,
+		bi::dprint (bi::sprintf (QS ("smallgib: %s's %s x%.2f: %d\n"),
 		                         E (xFrom)->classname.bits (),
-		                         xBrain != 0.0f ? qstr::brain_chunks.id () : qstr::small_gibs.id (),
+		                         xBrain != 0.0f ? QS ("brain chunks").id () : QS ("small gibs").id (),
 		                         mult,
 		                         n));
 	}
@@ -1738,13 +1681,13 @@ void VR_SmallGib_Brains (glm::vec3 org, glm::vec3 xDir, float xPop, Ent xFrom)
 	float n = qbi::floor (qbi::max_ (0.0f, qbi::cvar_hget (ternary)) + 0.5f);
 	if (xPop != 0.0f)
 	{
-		ternary_77509 = qstr::a_head_pop.id ();
+		ternary_77509 = QS ("a head pop").id ();
 	}
 	else
 	{
-		ternary_77509 = qstr::a_head_gib_burst.id ();
+		ternary_77509 = QS ("a head gib burst").id ();
 	}
-	bi::dprint (bi::sprintf (qstr::smallgib_brains_d_s_nl, n, ternary_77509));
+	bi::dprint (bi::sprintf (QS ("smallgib: brains: %d (%s)\n"), n, ternary_77509));
 	qc::VR_SmallGib_BurstOf (org, xDir, n, 1.0f, xFrom);
 }
 
@@ -1788,7 +1731,7 @@ void VR_SmallGib_Stomp (Ent p, float xSpeed)
 	}
 	if (n > 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::smallgib_d_popped_underfoot_landed_at, n, xSpeed));
+		bi::dprint (bi::sprintf (QS ("smallgib: %d popped underfoot (landed at %.0f u/s)\n"), n, xSpeed));
 	}
 }
 } // namespace qc

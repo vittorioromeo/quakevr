@@ -17,12 +17,6 @@ constexpr int MG_misc_rope_spawn_models = 1771;
 constexpr int MG_misc_rope_tick = 1772;
 constexpr int misc_rope = 1773;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm misc_rope_segment {55458}; // "misc_rope_segment"
-constexpr game::StrImm vr_pole {53487}; // "vr_pole" (sysprefs2)
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -51,7 +45,7 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 	while (frame.turn () && (cnt < self->count))
 	{
 		e = E (self->chain)->chain.ofs ();
-		if (QCPP_SEQ (E (self->chain)->classname, qstr::misc_rope_segment))
+		if (QCPP_SEQ (E (self->chain)->classname, QS ("misc_rope_segment")))
 		{
 			bi::remove (self->chain);
 		}
@@ -61,7 +55,7 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 	while (frame.turn () && (cnt > self->count))
 	{
 		e = bi::spawn ().ofs ();
-		Ent (e).set (&qfields::classname, qstr::misc_rope_segment);
+		Ent (e).set (&qfields::classname, QS ("misc_rope_segment"));
 		Ent (e).set (&qfields::solid, qk::SOLID_NOT);
 		Ent (e).set (&qfields::takedamage, qk::DAMAGE_NO);
 		Ent (e).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -127,7 +121,7 @@ void misc_rope (Ent self)
 	bi::traceline (self->origin, self->origin + glm::vec3 (0.0f, 0.0f, 4096.0f), 1.0f, self);
 	const glm::vec3 top = G->trace_endpos - glm::vec3 (0.0f, 0.0f, 1.0f);
 	const Ent pole = bi::spawn ();
-	pole.set (&qfields::classname, qstr::vr_pole);
+	pole.set (&qfields::classname, QS ("vr_pole"));
 	pole.set (&qfields::vr_climbable, 3.0f);
 	pole.set (&qfields::owner, self);
 	pole.set (&qfields::origin, top);

@@ -25,20 +25,6 @@ constexpr int elvtr_button_touch = 7317;
 constexpr int elvtr_button_killed = 7318;
 constexpr int func_elvtr_button = 7319;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm buttons_airbut1_wav {56434}; // "buttons/airbut1.wav"
-constexpr game::StrImm buttons_switch02_wav {56436}; // "buttons/switch02.wav"
-constexpr game::StrImm buttons_switch04_wav {56437}; // "buttons/switch04.wav"
-constexpr game::StrImm buttons_switch21_wav {56435}; // "buttons/switch21.wav"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm sound_buttons_airbut1_wav {62374}; // "sound/buttons/airbut1.wav"
-constexpr game::StrImm sound_buttons_switch02_wav {62375}; // "sound/buttons/switch02.wav"
-constexpr game::StrImm sound_buttons_switch04_wav {62376}; // "sound/buttons/switch04.wav"
-constexpr game::StrImm sound_buttons_switch21_wav {62377}; // "sound/buttons/switch21.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -126,7 +112,7 @@ void elvtr_button_use (Ent self)
 void elvtr_button_touch (Ent self)
 {
 	QCPP_FN (elvtr_button_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -171,33 +157,33 @@ void func_elvtr_button (Ent self)
 	QCPP_FN (func_elvtr_button);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/buttons/airbut1.wav", "sound/buttons/switch02.wav", "sound/buttons/switch04.wav", "sound/buttons/switch21.wav"), "Rogue"
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_buttons_airbut1_wav,
-	                                                qstr::sound_buttons_switch02_wav,
-	                                                qstr::sound_buttons_switch04_wav,
-	                                                qstr::sound_buttons_switch21_wav),
-	                                   qstr::rogue)))
+	                                   qc::VR_Has4 (QS ("sound/buttons/airbut1.wav"),
+	                                                QS ("sound/buttons/switch02.wav"),
+	                                                QS ("sound/buttons/switch04.wav"),
+	                                                QS ("sound/buttons/switch21.wav")),
+	                                   QS ("Rogue"))))
 	{
 		return;
 	}
 	if (self->sounds == 0.0f)
 	{
-		bi::precache_sound (qstr::buttons_airbut1_wav);
-		self.set (&qfields::noise, qstr::buttons_airbut1_wav);
+		bi::precache_sound (QS ("buttons/airbut1.wav"));
+		self.set (&qfields::noise, QS ("buttons/airbut1.wav"));
 	}
 	if (self->sounds == 1.0f)
 	{
-		bi::precache_sound (qstr::buttons_switch21_wav);
-		self.set (&qfields::noise, qstr::buttons_switch21_wav);
+		bi::precache_sound (QS ("buttons/switch21.wav"));
+		self.set (&qfields::noise, QS ("buttons/switch21.wav"));
 	}
 	if (self->sounds == 2.0f)
 	{
-		bi::precache_sound (qstr::buttons_switch02_wav);
-		self.set (&qfields::noise, qstr::buttons_switch02_wav);
+		bi::precache_sound (QS ("buttons/switch02.wav"));
+		self.set (&qfields::noise, QS ("buttons/switch02.wav"));
 	}
 	if (self->sounds == 3.0f)
 	{
-		bi::precache_sound (qstr::buttons_switch04_wav);
-		self.set (&qfields::noise, qstr::buttons_switch04_wav);
+		bi::precache_sound (QS ("buttons/switch04.wav"));
+		self.set (&qfields::noise, QS ("buttons/switch04.wav"));
 	}
 	qc::SetMovedir (self);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);

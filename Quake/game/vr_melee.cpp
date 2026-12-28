@@ -115,66 +115,6 @@ constexpr int VR_Melee_Category = 1232;
 constexpr int VR_Melee_SwingNeed = 1233;
 constexpr int VR_Melee_LandNeed = 1234;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm along_2f_lead_2f_need_1f {54445}; // " along %.2f lead %.2f need %.1f run %.2f wrist %.2f\n"
-constexpr game::StrImm backhand {54434}; // "backhand"
-constexpr game::StrImm butt_strike {54492}; // "butt strike"
-constexpr game::StrImm chisel_strike {54493}; // "chisel strike"
-constexpr game::StrImm chop {54498}; // "chop"
-constexpr game::StrImm cut {54499}; // "cut"
-constexpr game::StrImm diagonal_down {54438}; // "diagonal, down"
-constexpr game::StrImm diagonal_up {54439}; // "diagonal, up"
-constexpr game::StrImm down {54440}; // "down"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm gun {54508}; // "gun"
-constexpr game::StrImm hook {54432}; // "hook"
-constexpr game::StrImm horizontal {54437}; // "horizontal"
-constexpr game::StrImm jab {54491}; // "jab"
-constexpr game::StrImm melee_debug_a_blow_a_button {54450}; // "melee debug: a blow (a button's: deliberate)\n"
-constexpr game::StrImm melee_debug_a_blow_heavy_two {54451}; // "melee debug: a blow (heavy two-handed, deliberate: arc %...."
-constexpr game::StrImm melee_debug_a_blow_nl {54452}; // "melee debug: a blow\n"
-constexpr game::StrImm melee_debug_a_wall_met_2f {54459}; // "melee debug: a wall met %.2f s ago, come in at grip %.1f ..."
-constexpr game::StrImm melee_debug_going_down_at_2f {54455}; // "melee debug: going down at %.2f onto a surface facing %v ..."
-constexpr game::StrImm melee_debug_hand_g_s_at {54444}; // "melee debug: hand %g %s at %s (point %g, %.2f on the weap..."
-constexpr game::StrImm melee_debug_heavy_two_handed_slow {54446}; // "melee debug: heavy two-handed, slow (%.2f m/s) and no del..."
-constexpr game::StrImm melee_debug_heavy_two_handed_strength {54453}; // "melee debug: heavy two-handed strength %.2f (by its speed..."
-constexpr game::StrImm melee_debug_pulled_back_no_blow {54447}; // "melee debug: pulled back, no blow\n"
-constexpr game::StrImm melee_debug_s_brushes_a_wall {54458}; // "melee debug: %s brushes a wall, into it at %.1f m/s\n"
-constexpr game::StrImm melee_debug_taken_down_to_reload {54449}; // "melee debug: taken down to reload, no blow\n"
-constexpr game::StrImm melee_debug_the_butt_came_2f {54443}; // "melee debug: the butt came %.2f m, under vr_melee_butt_ru..."
-constexpr game::StrImm melee_debug_the_wall_struck_again {54462}; // "melee debug: the wall struck again by the same swing (%s)..."
-constexpr game::StrImm melee_debug_wiggled_no_blow_nl {54448}; // "melee debug: wiggled, no blow\n"
-constexpr game::StrImm melee_hand_g_holds_its_weapon {54427}; // "melee: hand %g holds its weapon off its handle, %.2f of t..."
-constexpr game::StrImm melee_sound_s_nl {54505}; // "melee sound: %s\n"
-constexpr game::StrImm n1f_m_s_after_1f_2f {54461}; // "%.1f m/s after %.1f, %.2f s ago"
-constexpr game::StrImm near_end {54429}; // "near end"
-constexpr game::StrImm overhead {54431}; // "overhead"
-constexpr game::StrImm passes {54457}; // "passes"
-constexpr game::StrImm pommel {54509}; // "pommel"
-constexpr game::StrImm pommel_strike {54494}; // "pommel strike"
-constexpr game::StrImm punch {54495}; // "punch"
-constexpr game::StrImm rising {54436}; // "rising"
-constexpr game::StrImm slap {54496}; // "slap"
-constexpr game::StrImm slash {54497}; // "slash"
-constexpr game::StrImm stab {54490}; // "stab"
-constexpr game::StrImm straight {54433}; // "straight"
-constexpr game::StrImm strike {54500}; // "strike"
-constexpr game::StrImm strikes {54456}; // "strikes"
-constexpr game::StrImm swing {54501}; // "swing"
-constexpr game::StrImm the_open_hand {54441}; // "the open hand"
-constexpr game::StrImm the_tip {54380}; // "the tip"
-constexpr game::StrImm the_weapon_still_on_it {54460}; // "the weapon still on it"
-constexpr game::StrImm tip {54428}; // "tip"
-constexpr game::StrImm uppercut {54430}; // "uppercut"
-constexpr game::StrImm vr_pommel1_wav {54506}; // "vr/pommel1.wav"
-constexpr game::StrImm vr_pommel2_wav {54236}; // "vr/pommel2.wav"
-constexpr game::StrImm vr_pommel3_wav {54507}; // "vr/pommel3.wav"
-constexpr game::StrImm vr_slap1_wav {54502}; // "vr/slap1.wav"
-constexpr game::StrImm vr_slap2_wav {54503}; // "vr/slap2.wav"
-constexpr game::StrImm vr_slap3_wav {54504}; // "vr/slap3.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -588,14 +528,15 @@ float VR_Melee_Track (Ent self, float xHand, Ent b)
 	if ((G->vr_mline_free && t5) && qbi::cvar_hget (G->cvarh_developer))
 	{
 		float t6 = qbi::vlen (G->vr_mline_far - G->vr_mline_near);
-		bi::dprint (bi::sprintf (qstr::melee_hand_g_holds_its_weapon,
-		                         xHand,
-		                         G->vr_mline_hs,
-		                         t6,
-		                         G->vr_mline_tip != 0.0f ? qstr::tip.id () : qstr::near_end.id (),
-		                         G->vr_mline_grip,
-		                         G->vr_mline_near,
-		                         G->vr_mline_far));
+		bi::dprint (
+		    bi::sprintf (QS ("melee: hand %g holds its weapon off its handle, %.2f of the way from its near end to its tip (%.1f units long); it strikes with all of it, the far end its %s (the hand at %v, the near end %v, the far end %v)\n"),
+		                 xHand,
+		                 G->vr_mline_hs,
+		                 t6,
+		                 G->vr_mline_tip != 0.0f ? QS ("tip").id () : QS ("near end").id (),
+		                 G->vr_mline_grip,
+		                 G->vr_mline_near,
+		                 G->vr_mline_far));
 	}
 	b.set (&qfields::mh_free, G->vr_mline_free);
 	b.set (&qfields::mh_free_hs, G->vr_mline_hs);
@@ -778,7 +719,7 @@ Str VR_Melee_Way (Ent self, Ent, glm::vec3 xVel, float xThing)
 	float speed = qbi::vlen (xVel);
 	if (speed <= 0.0f)
 	{
-		return qstr::empty;
+		return QS ("");
 	}
 	glm::vec3 d = xVel * (1.0f / speed);
 	glm::vec3 fwd = qc::VR_Blow_Facing (self);
@@ -789,42 +730,42 @@ Str VR_Melee_Way (Ent self, Ent, glm::vec3 xVel, float xThing)
 	{
 		if (up > 0.600000024f)
 		{
-			return qstr::uppercut;
+			return QS ("uppercut");
 		}
 		if (up < -0.600000024f)
 		{
-			return qstr::overhead;
+			return QS ("overhead");
 		}
 		if (side > qbi::fabs (ahead))
 		{
-			return qstr::hook;
+			return QS ("hook");
 		}
 		if (ahead >= 0.0f)
 		{
-			ternary = qstr::straight.id ();
+			ternary = QS ("straight").id ();
 			return Str (ternary);
 		}
-		ternary = qstr::backhand.id ();
+		ternary = QS ("backhand").id ();
 		return Str (ternary);
 	}
 	if (up < -0.800000012f)
 	{
-		return qstr::overhead;
+		return QS ("overhead");
 	}
 	if (up > 0.800000012f)
 	{
-		return qstr::rising;
+		return QS ("rising");
 	}
 	if (qbi::fabs (up) < 0.400000006f)
 	{
-		return qstr::horizontal;
+		return QS ("horizontal");
 	}
 	if (up < 0.0f)
 	{
-		ternary_77515 = qstr::diagonal_down.id ();
+		ternary_77515 = QS ("diagonal, down").id ();
 		return Str (ternary_77515);
 	}
-	ternary_77515 = qstr::diagonal_up.id ();
+	ternary_77515 = QS ("diagonal, up").id ();
 	return Str (ternary_77515);
 }
 
@@ -969,7 +910,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		b.set (&qfields::mh_dmgspeed, 6.0f);
 		b.set (&qfields::mh_core, G->vr_msw_decide);
 		b.set (&qfields::mh_strength, G->vr_msw_decide);
-		b.set (&qfields::mh_way, qstr::down);
+		b.set (&qfields::mh_way, QS ("down"));
 		return 1.0f;
 	}
 	float minSpeed = qc::VR_Melee_MinSpeedOf (b);
@@ -1009,7 +950,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				return 0.0f;
 			}
 			kind = qk::VR_MKIND_SLAP;
-			b.set (&qfields::mh_part, qstr::the_open_hand);
+			b.set (&qfields::mh_part, QS ("the open hand"));
 		}
 		way = E (b)->mh_vgrip;
 		need = qc::VR_Melee_SwingNeed (xHand, b, E (b)->mh_vgrip);
@@ -1042,7 +983,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				xKind = qk::VR_MPT_EDGE;
 				f = 1.0f;
 				b.set (&qfields::mh_c_f, 1.0f);
-				b.set (&qfields::mh_part, qstr::the_tip);
+				b.set (&qfields::mh_part, QS ("the tip"));
 				kind = stab ? qk::VR_MKIND_STAB : 0.0f;
 				landAsStab = !stab;
 				need = minSpeed * qk::VR_MELEE_STAB_SPEED;
@@ -1124,7 +1065,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				xKind = qk::VR_MPT_EDGE;
 				f = 1.0f;
 				b.set (&qfields::mh_c_f, 1.0f);
-				b.set (&qfields::mh_part, qstr::the_tip);
+				b.set (&qfields::mh_part, QS ("the tip"));
 				way = E (b)->mh_vfar;
 				speed = vgrip;
 				weight = 1.0f;
@@ -1174,7 +1115,9 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				{
 					if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 					{
-						bi::dprint (bi::sprintf (qstr::melee_debug_the_butt_came_2f, bi::meleerun (b, 1.0f)));
+						bi::dprint (
+						    bi::sprintf (QS ("melee debug: the butt came %.2f m, under vr_melee_butt_run: no butt strike\n"),
+						                 bi::meleerun (b, 1.0f)));
 					}
 					return 0.0f;
 				}
@@ -1190,9 +1133,21 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		int t94 = game::at (G->vr_mpt_name, xI);
 		t1 = QF (t94);
 		float t95 = game::at (G->vr_mpt_fh, xI);
-		bi::dprint (bi::sprintf (qstr::melee_debug_hand_g_s_at, xHand, t0, t1, xI, t95, vgrip, vfar));
+		bi::dprint (bi::sprintf (QS ("melee debug: hand %g %s at %s (point %g, %.2f on the weapon): grip %.1f far %.1f"),
+		                         xHand,
+		                         t0,
+		                         t1,
+		                         xI,
+		                         t95,
+		                         vgrip,
+		                         vfar));
 		t0 = bi::meleerun (b, 1.0f);
-		bi::dprint (bi::sprintf (qstr::along_2f_lead_2f_need_1f, along, lead, need, t0, bi::meleewristspeed (b)));
+		bi::dprint (bi::sprintf (QS (" along %.2f lead %.2f need %.1f run %.2f wrist %.2f\n"),
+		                         along,
+		                         lead,
+		                         need,
+		                         t0,
+		                         bi::meleewristspeed (b)));
 	}
 	// bayonet6: a flat-screen button blow's edge goes by its blade's speed too, not its arm's alone: the drawn swing turns
 	// the wrist down through the strike, and a body met late in it (leaned in to, vr_flat_melee_lunge: the dummy's back 4
@@ -1221,7 +1176,11 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 			{
 				if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 				{
-					bi::dprint (bi::sprintf (qstr::melee_debug_heavy_two_handed_slow, speed, heavyArc, arcNeed));
+					bi::dprint (
+					    bi::sprintf (QS ("melee debug: heavy two-handed, slow (%.2f m/s) and no deliberate arc (%.2f m of %.2f): no blow\n"),
+					                 speed,
+					                 heavyArc,
+					                 arcNeed));
 				}
 				return 0.0f;
 			}
@@ -1258,7 +1217,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	{
 		if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 		{
-			bi::dprint (qstr::melee_debug_pulled_back_no_blow);
+			bi::dprint (QS ("melee debug: pulled back, no blow\n"));
 		}
 		return 0.0f;
 	}
@@ -1281,7 +1240,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	{
 		if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 		{
-			bi::dprint (qstr::melee_debug_wiggled_no_blow_nl);
+			bi::dprint (QS ("melee debug: wiggled, no blow\n"));
 		}
 		return 0.0f;
 	}
@@ -1289,7 +1248,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	{
 		if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 		{
-			bi::dprint (qstr::melee_debug_taken_down_to_reload);
+			bi::dprint (QS ("melee debug: taken down to reload, no blow\n"));
 		}
 		return 0.0f;
 	}
@@ -1297,18 +1256,18 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	{
 		if (pressed != 0.0f)
 		{
-			ternary_77537 = qstr::melee_debug_a_blow_a_button.id ();
+			ternary_77537 = QS ("melee debug: a blow (a button's: deliberate)\n").id ();
 		}
 		else
 		{
 			if (deliberate != 0.0f)
 			{
-				t0 = bi::sprintf (qstr::melee_debug_a_blow_heavy_two, heavyArc).bits ();
+				t0 = bi::sprintf (QS ("melee debug: a blow (heavy two-handed, deliberate: arc %.2f m)\n"), heavyArc).bits ();
 				ternary_77538 = QI (t0);
 			}
 			else
 			{
-				ternary_77538 = qstr::melee_debug_a_blow_nl.id ();
+				ternary_77538 = QS ("melee debug: a blow\n").id ();
 			}
 			ternary_77537 = ternary_77538;
 		}
@@ -1362,7 +1321,10 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	if (E (b)->mh_heavy2h > 0.0f && qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 	{
 		float t103 = qbi::min_ (qk::VR_MELEE_STRONGEST, qbi::max_ (qk::VR_MELEE_WEAKEST, s));
-		bi::dprint (bi::sprintf (qstr::melee_debug_heavy_two_handed_strength, E (b)->mh_core, t103, heavyArc));
+		bi::dprint (bi::sprintf (QS ("melee debug: heavy two-handed strength %.2f (by its speed %.2f, its arc %.2f m)\n"),
+		                         E (b)->mh_core,
+		                         t103,
+		                         heavyArc));
 	}
 	b.set (&qfields::mh_strength, E (b)->mh_core * weight);
 	b.set (&qfields::mh_way, qc::VR_Melee_Way (self, b, way, E (b)->mh_thing));
@@ -1681,11 +1643,11 @@ float VR_Melee_WallTaken (Ent self, glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNor
 	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 	{
 		t0 = 0.0f - qdot (d, xNormal);
-		bi::dprint (bi::sprintf (qstr::melee_debug_going_down_at_2f,
+		bi::dprint (bi::sprintf (QS ("melee debug: going down at %.2f onto a surface facing %v (into it %.2f): %s\n"),
 		                         d.z,
 		                         xNormal,
 		                         t0,
-		                         taken != 0.0f ? qstr::strikes.id () : qstr::passes.id ()));
+		                         taken != 0.0f ? QS ("strikes").id () : QS ("passes").id ()));
 	}
 	return taken;
 }
@@ -1732,7 +1694,7 @@ float VR_Melee_WallEntered (Ent self, Ent b, float xI, glm::vec3 xP0, glm::vec3 
 		if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 		{
 			int t91 = game::at (G->vr_mpt_name, xI);
-			bi::dprint (bi::sprintf (qstr::melee_debug_s_brushes_a_wall, QF (t91), into));
+			bi::dprint (bi::sprintf (QS ("melee debug: %s brushes a wall, into it at %.1f m/s\n"), QF (t91), into));
 		}
 		return 0.0f;
 	}
@@ -1783,7 +1745,7 @@ float VR_Melee_WallDecide (Ent self, float xHand, Ent b, float xI)
 	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 	{
 		float t91 = qc::VR_PlayerTime ();
-		bi::dprint (bi::sprintf (qstr::melee_debug_a_wall_met_2f,
+		bi::dprint (bi::sprintf (QS ("melee debug: a wall met %.2f s ago, come in at grip %.1f m/s (now %.1f)\n"),
 		                         t91 - E (b)->mh_wall_time,
 		                         qbi::vlen (E (b)->mh_wall_vgrip),
 		                         qbi::vlen (vgrip)));
@@ -1869,11 +1831,11 @@ float VR_Melee_WallFresh (Ent b, glm::vec3 xNormal, glm::vec3 xAt)
 		return 1.0f;
 	}
 	float fresh = 1.0f;
-	int why = qstr::empty.id ();
+	int why = QS ("").id ();
 	if (E (b)->mh_wall_on != 0.0f)
 	{
 		fresh = 0.0f;
-		why = qstr::the_weapon_still_on_it.id ();
+		why = QS ("the weapon still on it").id ();
 	}
 	else
 	{
@@ -1883,13 +1845,16 @@ float VR_Melee_WallFresh (Ent b, glm::vec3 xNormal, glm::vec3 xAt)
 		{
 			fresh = 0.0f;
 			float t91 = qc::VR_PlayerTime ();
-			why = bi::sprintf (qstr::n1f_m_s_after_1f_2f, E (b)->mh_speed, E (b)->mh_wall_bspeed, t91 - E (b)->mh_wall_blow)
+			why = bi::sprintf (QS ("%.1f m/s after %.1f, %.2f s ago"),
+			                   E (b)->mh_speed,
+			                   E (b)->mh_wall_bspeed,
+			                   t91 - E (b)->mh_wall_blow)
 			          .id ();
 		}
 	}
 	if (!fresh && qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::melee_debug_the_wall_struck_again, why));
+		bi::dprint (bi::sprintf (QS ("melee debug: the wall struck again by the same swing (%s): no blow\n"), why));
 	}
 	return fresh;
 }
@@ -3128,55 +3093,55 @@ Str VR_Melee_KindName (float xKind, float xThing)
 	{
 		if (xThing == qk::VR_MTHING_SWORD)
 		{
-			ternary = qstr::stab.id ();
+			ternary = QS ("stab").id ();
 			return Str (ternary);
 		}
-		ternary = qstr::jab.id ();
+		ternary = QS ("jab").id ();
 		return Str (ternary);
 	}
 	if (xKind == qk::VR_MKIND_POMMEL)
 	{
 		if (xThing == qk::VR_MTHING_GUN)
 		{
-			ternary_77502 = qstr::butt_strike.id ();
+			ternary_77502 = QS ("butt strike").id ();
 			return Str (ternary_77502);
 		}
 		if (xThing == qk::VR_MTHING_CROWBAR)
 		{
-			ternary_77503 = qstr::chisel_strike.id ();
+			ternary_77503 = QS ("chisel strike").id ();
 		}
 		else
 		{
-			ternary_77503 = qstr::pommel_strike.id ();
+			ternary_77503 = QS ("pommel strike").id ();
 		}
 		ternary_77502 = ternary_77503;
 		return Str (ternary_77502);
 	}
 	if (xKind == qk::VR_MKIND_PUNCH)
 	{
-		return qstr::punch;
+		return QS ("punch");
 	}
 	if (xKind == qk::VR_MKIND_SLAP)
 	{
-		return qstr::slap;
+		return QS ("slap");
 	}
 	if (xThing == qk::VR_MTHING_SWORD)
 	{
-		return qstr::slash;
+		return QS ("slash");
 	}
 	if (xThing == qk::VR_MTHING_AXE)
 	{
-		return qstr::chop;
+		return QS ("chop");
 	}
 	if (xThing == qk::VR_MTHING_SAW)
 	{
-		return qstr::cut;
+		return QS ("cut");
 	}
 	if (xThing == qk::VR_MTHING_CROWBAR)
 	{
-		return qstr::strike;
+		return QS ("strike");
 	}
-	return qstr::swing;
+	return QS ("swing");
 }
 
 // vr_melee.qc:2023
@@ -3195,9 +3160,9 @@ Str VR_Melee_HitSound (Str xSound)
 			}
 		}
 		G->vr_melee_slap_last = j;
-		xSound = Str (
-		    j == 1.0f ? qstr::vr_slap1_wav.id () : (j == 2.0f ? qstr::vr_slap2_wav.id () : qstr::vr_slap3_wav.id ()));
-		bi::dprint (bi::sprintf (qstr::melee_sound_s_nl, xSound));
+		xSound = Str (j == 1.0f ? QS ("vr/slap1.wav").id ()
+		                        : (j == 2.0f ? QS ("vr/slap2.wav").id () : QS ("vr/slap3.wav").id ()));
+		bi::dprint (bi::sprintf (QS ("melee sound: %s\n"), xSound));
 		return xSound;
 	}
 	if (G->vr_melee_blunt != 0.0f)
@@ -3212,10 +3177,10 @@ Str VR_Melee_HitSound (Str xSound)
 			}
 		}
 		G->vr_melee_pommel_last = k;
-		xSound = Str (k == 1.0f ? qstr::vr_pommel1_wav.id ()
-		                        : (k == 2.0f ? qstr::vr_pommel2_wav.id () : qstr::vr_pommel3_wav.id ()));
+		xSound = Str (k == 1.0f ? QS ("vr/pommel1.wav").id ()
+		                        : (k == 2.0f ? QS ("vr/pommel2.wav").id () : QS ("vr/pommel3.wav").id ()));
 	}
-	bi::dprint (bi::sprintf (qstr::melee_sound_s_nl, xSound));
+	bi::dprint (bi::sprintf (QS ("melee sound: %s\n"), xSound));
 	return xSound;
 }
 
@@ -3225,25 +3190,25 @@ Str VR_Melee_Category (float xKind, float xThing)
 	QCPP_FN (VR_Melee_Category);
 	if (xThing == qk::VR_MTHING_GUN)
 	{
-		return qstr::gun;
+		return QS ("gun");
 	}
 	if (xKind == qk::VR_MKIND_STAB)
 	{
-		return qstr::stab;
+		return QS ("stab");
 	}
 	if (xKind == qk::VR_MKIND_POMMEL)
 	{
-		return qstr::pommel;
+		return QS ("pommel");
 	}
 	if (xKind == qk::VR_MKIND_PUNCH)
 	{
-		return qstr::punch;
+		return QS ("punch");
 	}
 	if (xKind == qk::VR_MKIND_SLAP)
 	{
-		return qstr::slap;
+		return QS ("slap");
 	}
-	return qstr::slash;
+	return QS ("slash");
 }
 
 // vr_melee.qc:2086

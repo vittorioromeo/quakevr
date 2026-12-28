@@ -46,23 +46,6 @@ constexpr int ad_SUB_Remove = 9731;
 constexpr int ad_TargetMovedirReturn = 9734;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm boss1_throw_wav {61934}; // "boss1/throw.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm gargoyle_attack1_wav {68597}; // "gargoyle/attack1.wav"
-constexpr game::StrImm jim_rocket_hit_wav {67650}; // "jim/rocket_hit.wav"
-constexpr game::StrImm lightning_trap_missing_target_nl {68598}; // "...... Lightning trap missing target!\n"
-constexpr game::StrImm traps_flame_loop_wav {68599}; // "traps/flame_loop.wav"
-constexpr game::StrImm traps_flame_off_wav {68600}; // "traps/flame_off.wav"
-constexpr game::StrImm traps_steam_loop_wav {68601}; // "traps/steam_loop.wav"
-constexpr game::StrImm traps_steam_off_wav {68602}; // "traps/steam_off.wav"
-constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
-constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
-constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
-constexpr game::StrImm weapons_spike2_wav {56731}; // "weapons/spike2.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -97,7 +80,7 @@ void ad_trap_shooter_fire ()
 			QSETF (G->self, fld::t_width, 534404, G->time + 0.600000024f);
 		}
 	}
-	else if (QI (QCPP_SNE (E (G->self)->noise, qstr::empty)))
+	else if (QI (QCPP_SNE (E (G->self)->noise, QS (""))))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, qk::ATTN_NORM);
 	}
@@ -283,7 +266,7 @@ void ad_trap_spikeshooter (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRAP_SNGSPIKE) != 0.0f)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_SNG));
-		self.set (&qfields::noise, qstr::weapons_spike2_wav);
+		self.set (&qfields::noise, QS ("weapons/spike2.wav"));
 		self.set (&qfields::ad_classproj, qk::ad_CT_PROJ_SNG);
 		if (!QI (self->speed))
 		{
@@ -304,7 +287,7 @@ void ad_trap_spikeshooter (Ent self)
 	else if ((float)((int)self->spawnflags & (int)qk::ad_TRAP_WIZSPIKE) != 0.0f)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_WIZ));
-		self.set (&qfields::noise, qstr::weapons_spike2_wav);
+		self.set (&qfields::noise, QS ("weapons/spike2.wav"));
 		self.set (&qfields::volume, 0.5f);
 		self.set (&qfields::ad_classproj, qk::ad_CT_PROJ_WIZ);
 		if (!QI (self->speed))
@@ -315,7 +298,7 @@ void ad_trap_spikeshooter (Ent self)
 	else if ((float)((int)self->spawnflags & (int)qk::ad_TRAP_HELLSPIKE) != 0.0f)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_HKN));
-		self.set (&qfields::noise, qstr::weapons_spike2_wav);
+		self.set (&qfields::noise, QS ("weapons/spike2.wav"));
 		self.set (&qfields::volume, 0.5f);
 		self.set (&qfields::ad_classproj, qk::ad_CT_PROJ_HKN);
 		if (!QI (self->speed))
@@ -326,7 +309,7 @@ void ad_trap_spikeshooter (Ent self)
 	else
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_NG));
-		self.set (&qfields::noise, qstr::weapons_spike2_wav);
+		self.set (&qfields::noise, QS ("weapons/spike2.wav"));
 		self.set (&qfields::ad_classproj, qk::ad_CT_PROJ_NG);
 		if (!QI (self->speed))
 		{
@@ -350,7 +333,7 @@ void ad_trap_spikeshooter (Ent self)
 	}
 	self.set (&qfields::mangle, self->angles);
 	qc::ad_SetMovedir (self);
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -358,7 +341,7 @@ void ad_trap_spikeshooter (Ent self)
 	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trap_shooter_reset));
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
-	if (QI (QCPP_SNE (self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, QS (""))))
 	{
 		self.set (&qfields::ad_angletarget, self->target);
 		self.set (&qfields::nextthink, (G->time + 1.0f) + qbi::random ());
@@ -372,7 +355,7 @@ void ad_trap_grenadeshooter (Ent self)
 	QCPP_FN (ad_trap_grenadeshooter);
 	self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GRENADE));
 	bi::precache_model (self->mdl);
-	self.set (&qfields::noise, qstr::weapons_grenade_wav);
+	self.set (&qfields::noise, QS ("weapons/grenade.wav"));
 	bi::precache_sound (self->noise);
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRAP_LARGEGRENADE) != 0.0f)
 	{
@@ -405,7 +388,7 @@ void ad_trap_grenadeshooter (Ent self)
 	}
 	self.set (&qfields::mangle, self->angles);
 	qc::ad_SetMovedir (self);
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -413,7 +396,7 @@ void ad_trap_grenadeshooter (Ent self)
 	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trap_shooter_reset));
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
-	if (QI (QCPP_SNE (self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, QS (""))))
 	{
 		self.set (&qfields::ad_angletarget, self->target);
 		self.set (&qfields::nextthink, (G->time + 1.0f) + qbi::random ());
@@ -429,7 +412,7 @@ void ad_trap_rocketshooter (Ent self)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_LAVA));
 		bi::precache_model (self->mdl);
-		self.set (&qfields::noise, qstr::boss1_throw_wav);
+		self.set (&qfields::noise, QS ("boss1/throw.wav"));
 		bi::precache_sound (self->noise);
 		self.set (&qfields::ad_classproj, qk::ad_CT_PROJ_LAVA);
 		if (!QI (self->speed))
@@ -441,7 +424,7 @@ void ad_trap_rocketshooter (Ent self)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GARGOYLE));
 		bi::precache_model (self->mdl);
-		self.set (&qfields::noise, qstr::gargoyle_attack1_wav);
+		self.set (&qfields::noise, QS ("gargoyle/attack1.wav"));
 		bi::precache_sound (self->noise);
 		self.set (&qfields::ad_classproj, qk::ad_CT_PROJ_GARG);
 		if (!QI (self->speed))
@@ -453,9 +436,9 @@ void ad_trap_rocketshooter (Ent self)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_ROCKET));
 		bi::precache_model (self->mdl);
-		self.set (&qfields::noise, qstr::weapons_sgun1_wav);
+		self.set (&qfields::noise, QS ("weapons/sgun1.wav"));
 		bi::precache_sound (self->noise);
-		bi::precache_sound (qstr::jim_rocket_hit_wav);
+		bi::precache_sound (QS ("jim/rocket_hit.wav"));
 		self.set (&qfields::ad_classproj, qk::ad_CT_PROJ_JIM2);
 		if (!QI (self->speed))
 		{
@@ -466,7 +449,7 @@ void ad_trap_rocketshooter (Ent self)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_ROCKET));
 		bi::precache_model (self->mdl);
-		self.set (&qfields::noise, qstr::weapons_sgun1_wav);
+		self.set (&qfields::noise, QS ("weapons/sgun1.wav"));
 		bi::precache_sound (self->noise);
 		self.set (&qfields::ad_classproj, qk::ad_CT_PROJ_ROCKET);
 		if (!QI (self->speed))
@@ -489,7 +472,7 @@ void ad_trap_rocketshooter (Ent self)
 	}
 	self.set (&qfields::mangle, self->angles);
 	qc::ad_SetMovedir (self);
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -497,7 +480,7 @@ void ad_trap_rocketshooter (Ent self)
 	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trap_shooter_reset));
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
-	if (QI (QCPP_SNE (self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, QS (""))))
 	{
 		self.set (&qfields::ad_angletarget, self->target);
 		self.set (&qfields::nextthink, (G->time + 1.0f) + qbi::random ());
@@ -509,7 +492,7 @@ void ad_trap_rocketshooter (Ent self)
 void ad_trap_lightningshooter (Ent self)
 {
 	QCPP_FN (ad_trap_lightningshooter);
-	self.set (&qfields::noise, qstr::weapons_lhit_wav);
+	self.set (&qfields::noise, QS ("weapons/lhit.wav"));
 	bi::precache_sound (self->noise);
 	self.set (&qfields::ad_classtype, qk::ad_CT_LIGHTSHOOTER);
 	if (self->wait <= 0.0f)
@@ -542,14 +525,14 @@ void ad_trap_lightningshooter (Ent self)
 	{
 		self.set (&qfields::lip, TE_LIGHTNING2);
 	}
-	if (QCPP_SEQ (self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, QS ("")))
 	{
-		bi::dprint (qstr::lightning_trap_missing_target_nl);
+		bi::dprint (QS ("\333\324\322\301\320\335 Lightning trap missing target!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		bi::remove (self);
 		return;
 	}
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -747,21 +730,21 @@ void ad_trap_gasshooter (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRAP_GASFIRE) != 0.0f)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_SBURST_FLAME));
-		self.set (&qfields::noise1, qstr::traps_flame_loop_wav);
-		self.set (&qfields::noise2, qstr::traps_flame_off_wav);
+		self.set (&qfields::noise1, QS ("traps/flame_loop.wav"));
+		self.set (&qfields::noise2, QS ("traps/flame_off.wav"));
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_TRAP_GASPOISON) != 0.0f)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_SBURST_POISON));
-		self.set (&qfields::noise1, qstr::traps_steam_loop_wav);
-		self.set (&qfields::noise2, qstr::traps_steam_off_wav);
+		self.set (&qfields::noise1, QS ("traps/steam_loop.wav"));
+		self.set (&qfields::noise2, QS ("traps/steam_off.wav"));
 	}
 	else
 	{
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_TRAP_GASSTEAM));
 		self.set (&qfields::mdl, game::Str (G->ad_SBURST_STEAM));
-		self.set (&qfields::noise1, qstr::traps_steam_loop_wav);
-		self.set (&qfields::noise2, qstr::traps_steam_off_wav);
+		self.set (&qfields::noise1, QS ("traps/steam_loop.wav"));
+		self.set (&qfields::noise2, QS ("traps/steam_off.wav"));
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRAP_GASSILENT) != 0.0f)
 	{
@@ -802,7 +785,7 @@ void ad_trap_gasshooter (Ent self)
 	}
 	self.set (&qfields::mangle, self->angles);
 	qc::ad_SetMovedir (self);
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
@@ -812,7 +795,7 @@ void ad_trap_gasshooter (Ent self)
 	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_trap_gasshooter_on));
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
-	if (QI (QCPP_SNE (self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, QS (""))))
 	{
 		self.set (&qfields::ad_angletarget, self->target);
 		self.set (&qfields::nextthink, (G->time + 1.0f) + qbi::random ());

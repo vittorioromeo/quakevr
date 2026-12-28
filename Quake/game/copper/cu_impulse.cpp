@@ -26,15 +26,6 @@ constexpr int cu_ImpulseCommands = 22143;
 constexpr int cu_mon_spawner_tryspawn = 22325;
 constexpr int cu_trigger_relay_use = 22495;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm player_tornoff2_wav {55763}; // "player/tornoff2.wav"
-constexpr game::StrImm trigger_relay {75862}; // "trigger_relay"
-constexpr game::StrImm undying_mode_disabled_nl {75863}; // "Undying mode disabled\n"
-constexpr game::StrImm undying_mode_enabled_nl {75864}; // "Undying mode enabled\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -52,7 +43,7 @@ void cu_Cheat_Keys (Ent self)
 	}
 	qc::cu_key_give_silver (self);
 	qc::cu_key_give_gold (self);
-	qc::stuffcmd (self, qstr::bf_nl);
+	qc::stuffcmd (self, QS ("bf\n"));
 }
 
 // copper/cu_impulse.qc:31
@@ -79,7 +70,7 @@ void cu_Cheat_Items (Ent self)
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_LIGHTNING));
 	qc::cu_W_SetCurrentAmmo (self);
 	qc::cu_W_Select (self, qk::IT_ROCKET_LAUNCHER);
-	qc::stuffcmd (self, qstr::bf_nl);
+	qc::stuffcmd (self, QS ("bf\n"));
 }
 
 // copper/cu_impulse.qc:62
@@ -92,7 +83,7 @@ void cu_Cheat_Genocide ()
 	{
 		if ((float)((int)E (cu_t)->cu_customflags & (int)qk::cu_CFL_SPAWNER) != 0.0f)
 		{
-			Ent (cu_t).set (&qfields::classname, qstr::trigger_relay);
+			Ent (cu_t).set (&qfields::classname, QS ("trigger_relay"));
 			Ent (cu_t).set (&qfields::count, 0.0f);
 			Ent (cu_t).set (&qfields::use, game::Fn (fnum::cu_trigger_relay_use));
 			Ent (cu_t).set (&qfields::spawnflags, 0.0f);
@@ -138,11 +129,11 @@ void cu_Cheat_Undying (Ent self)
 	}
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_UNDYING) != 0.0f)
 	{
-		qc::sprint (self, qstr::undying_mode_disabled_nl);
+		qc::sprint (self, QS ("Undying mode disabled\n"));
 		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, qk::cu_CFL_UNDYING));
 		return;
 	}
-	qc::sprint (self, qstr::undying_mode_enabled_nl);
+	qc::sprint (self, QS ("Undying mode enabled\n"));
 	self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)qk::cu_CFL_UNDYING));
 }
 
@@ -154,7 +145,7 @@ void cu_Cheat_Quad (Ent self)
 	{
 		return;
 	}
-	qc::stuffcmd (self, qstr::bf_nl);
+	qc::stuffcmd (self, QS ("bf\n"));
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_QUAD));
 	qc::cu_powerup_super_damage (self, 30.0f);
 }
@@ -167,7 +158,7 @@ void cu_Cheat_Pent (Ent self)
 	{
 		return;
 	}
-	qc::stuffcmd (self, qstr::bf_nl);
+	qc::stuffcmd (self, QS ("bf\n"));
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_INVULNERABILITY));
 	qc::cu_powerup_invulnerability (self, 30.0f);
 }
@@ -180,7 +171,7 @@ void cu_Cheat_Ring (Ent self)
 	{
 		return;
 	}
-	qc::stuffcmd (self, qstr::bf_nl);
+	qc::stuffcmd (self, QS ("bf\n"));
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_INVISIBILITY));
 	qc::cu_powerup_invisibility (self, 30.0f);
 }
@@ -193,7 +184,7 @@ void cu_Cheat_Suit (Ent self)
 	{
 		return;
 	}
-	qc::stuffcmd (self, qstr::bf_nl);
+	qc::stuffcmd (self, QS ("bf\n"));
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_SUIT));
 	qc::cu_powerup_envirosuit (self, 30.0f);
 }
@@ -321,7 +312,7 @@ void cu_ImpulseCommands ()
 			goto s795128;
 		s795024:
 			frame.loop ();
-			qc::sound (G->self, qk::CHAN_VOICE, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_STATIC);
+			qc::sound (G->self, qk::CHAN_VOICE, QS ("player/tornoff2.wav"), 1.0f, qk::ATTN_STATIC);
 			qc::centerprint (G->self, game::Str (G->cu_version_s));
 			goto s795128;
 		s795034:

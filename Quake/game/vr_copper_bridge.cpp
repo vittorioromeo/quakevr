@@ -31,16 +31,6 @@ constexpr int VR_CU_Autosave = 24487;
 constexpr int VR_CU_ShaftBlocked = 24488;
 constexpr int cu_lock_targets = 22501;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cu_spawntargets {76142}; // "cu_spawntargets"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm info_player {76141}; // "info_player_"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm target_lock {75925}; // "target_lock"
-constexpr game::StrImm vr_autosave_now_nl {76143}; // "vr_autosave_now\n"
-} // namespace qstr
 using game::Ent;
 qvr::mem::ServerCounter cuPostHits {}; // sysdmg: Copper monsters' hits our hooks ran on (VR_CU_PostHits: the systems test reads it)
 using game::FnFrame;
@@ -154,7 +144,7 @@ void CU_SpawnTargets_Think ()
 {
 	QCPP_FN (CU_SpawnTargets_Think);
 	const Ent self = game::self ();
-	if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
+	if (QCPP_SEQ (E (self->enemy)->classname, QS ("player")))
 	{
 		G->cu_activator = self->enemy;
 		qc::cu_SUB_UseEntTargets (self->owner);
@@ -171,12 +161,12 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = QCPP_SEQ (E (xSpot)->target, qstr::empty);
+		t1 = QCPP_SEQ (E (xSpot)->target, QS (""));
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = QCPP_SNE (bi::substring (E (xSpot)->classname, 0.0f, 12.0f).id (), qstr::info_player);
+		t1 = QCPP_SNE (bi::substring (E (xSpot)->classname, 0.0f, 12.0f).id (), QS ("info_player_"));
 	}
 	if (t0 || t1)
 	{
@@ -186,7 +176,7 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 	int l = G->world.ofs ();
 	while (frame.turn ())
 	{
-		l = bi::find (Ent (l), fld::classname, qstr::target_lock).ofs ();
+		l = bi::find (Ent (l), fld::classname, QS ("target_lock")).ofs ();
 		if (!QI (F (OFS_RETURN)))
 			break;
 		t0 = E (l)->think == game::Fn (fnum::cu_lock_targets);
@@ -199,7 +189,7 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 		after = qbi::max_ (after, E (l)->nextthink);
 	}
 	int t = bi::spawn ().ofs ();
-	Ent (t).set (&qfields::classname, qstr::cu_spawntargets);
+	Ent (t).set (&qfields::classname, QS ("cu_spawntargets"));
 	Ent (t).set (&qfields::owner, xSpot);
 	Ent (t).set (&qfields::enemy, self);
 	Ent (t).set (&qfields::think, game::Fn (fnum::CU_SpawnTargets_Think));
@@ -212,7 +202,7 @@ void VR_CU_Autosave ()
 	QCPP_FN (VR_CU_Autosave);
 	if ((!G->deathmatch) && (!G->coop))
 	{
-		bi::localcmd (qstr::vr_autosave_now_nl);
+		bi::localcmd (QS ("vr_autosave_now\n"));
 	}
 }
 

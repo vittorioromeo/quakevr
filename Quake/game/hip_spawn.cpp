@@ -25,17 +25,6 @@ constexpr int monster_ogre = 5753;
 constexpr int monster_shambler = 5987;
 constexpr int monster_zombie = 6484;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
-constexpr game::StrImm monster_dog {53519}; // "monster_dog"
-constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm no_spawnclassname_defined {62287}; // "No spawnclassname defined"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -129,13 +118,13 @@ void func_spawn ()
 		G->self = Ent (bi::spawn ().ofs ());
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		game::self ().set (&qfields::spawnfunction, game::Fn (fnum::monster_dog));
-		game::self ().set (&qfields::spawnclassname, qstr::monster_dog);
+		game::self ().set (&qfields::spawnclassname, QS ("monster_dog"));
 		game::self ().set (&qfields::classname, E (G->self)->spawnclassname);
 		QCALLD (E (G->self)->spawnfunction);
 		game::self ().set (&qfields::spawnmodel, E (G->self)->model);
 		game::self ().set (&qfields::spawnmins, E (G->self)->mins);
 		game::self ().set (&qfields::spawnmaxs, E (G->self)->maxs);
-		bi::setmodel (G->self, qstr::empty);
+		bi::setmodel (G->self, QS (""));
 		bi::setsize (G->self, E (G->self)->spawnmins, E (G->self)->spawnmaxs);
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
@@ -149,13 +138,13 @@ void func_spawn ()
 		G->self = Ent (bi::spawn ().ofs ());
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		game::self ().set (&qfields::spawnfunction, game::Fn (fnum::monster_ogre));
-		game::self ().set (&qfields::spawnclassname, qstr::monster_ogre);
+		game::self ().set (&qfields::spawnclassname, QS ("monster_ogre"));
 		game::self ().set (&qfields::classname, E (G->self)->spawnclassname);
 		QCALLD (E (G->self)->spawnfunction);
 		game::self ().set (&qfields::spawnmodel, E (G->self)->model);
 		game::self ().set (&qfields::spawnmins, E (G->self)->mins);
 		game::self ().set (&qfields::spawnmaxs, E (G->self)->maxs);
-		bi::setmodel (G->self, qstr::empty);
+		bi::setmodel (G->self, QS (""));
 		bi::setsize (G->self, E (G->self)->spawnmins, E (G->self)->spawnmaxs);
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
@@ -169,13 +158,13 @@ void func_spawn ()
 		G->self = Ent (bi::spawn ().ofs ());
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		game::self ().set (&qfields::spawnfunction, game::Fn (fnum::monster_demon1));
-		game::self ().set (&qfields::spawnclassname, qstr::monster_demon1);
+		game::self ().set (&qfields::spawnclassname, QS ("monster_demon1"));
 		game::self ().set (&qfields::classname, E (G->self)->spawnclassname);
 		QCALLD (E (G->self)->spawnfunction);
 		game::self ().set (&qfields::spawnmodel, E (G->self)->model);
 		game::self ().set (&qfields::spawnmins, E (G->self)->mins);
 		game::self ().set (&qfields::spawnmaxs, E (G->self)->maxs);
-		bi::setmodel (G->self, qstr::empty);
+		bi::setmodel (G->self, QS (""));
 		bi::setsize (G->self, E (G->self)->spawnmins, E (G->self)->spawnmaxs);
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
@@ -189,13 +178,13 @@ void func_spawn ()
 		G->self = Ent (bi::spawn ().ofs ());
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		game::self ().set (&qfields::spawnfunction, game::Fn (fnum::monster_zombie));
-		game::self ().set (&qfields::spawnclassname, qstr::monster_zombie);
+		game::self ().set (&qfields::spawnclassname, QS ("monster_zombie"));
 		game::self ().set (&qfields::classname, E (G->self)->spawnclassname);
 		QCALLD (E (G->self)->spawnfunction);
 		game::self ().set (&qfields::spawnmodel, E (G->self)->model);
 		game::self ().set (&qfields::spawnmins, E (G->self)->mins);
 		game::self ().set (&qfields::spawnmaxs, E (G->self)->maxs);
-		bi::setmodel (G->self, qstr::empty);
+		bi::setmodel (G->self, QS (""));
 		bi::setsize (G->self, E (G->self)->spawnmins, E (G->self)->spawnmaxs);
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
@@ -209,13 +198,13 @@ void func_spawn ()
 		G->self = Ent (bi::spawn ().ofs ());
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		game::self ().set (&qfields::spawnfunction, game::Fn (fnum::monster_shambler));
-		game::self ().set (&qfields::spawnclassname, qstr::monster_shambler);
+		game::self ().set (&qfields::spawnclassname, QS ("monster_shambler"));
 		game::self ().set (&qfields::classname, E (G->self)->spawnclassname);
 		QCALLD (E (G->self)->spawnfunction);
 		game::self ().set (&qfields::spawnmodel, E (G->self)->model);
 		game::self ().set (&qfields::spawnmins, E (G->self)->mins);
 		game::self ().set (&qfields::spawnmaxs, E (G->self)->maxs);
-		bi::setmodel (G->self, qstr::empty);
+		bi::setmodel (G->self, QS (""));
 		bi::setsize (G->self, E (G->self)->spawnmins, E (G->self)->spawnmaxs);
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
@@ -235,7 +224,7 @@ void func_spawn ()
 		t2 = G->total_monsters;
 		if (QCPP_SEQ (E (G->self)->spawnclassname, G->string_null))
 		{
-			bi::objerror (qstr::no_spawnclassname_defined);
+			bi::objerror (QS ("No spawnclassname defined"));
 		}
 		game::self ().set (&qfields::classname, E (G->self)->spawnclassname);
 		QCALLD (E (G->self)->spawnfunction);
@@ -246,8 +235,8 @@ void func_spawn ()
 		game::self ().set (&qfields::spawnmodel, E (G->self)->model);
 		game::self ().set (&qfields::spawnmins, E (G->self)->mins);
 		game::self ().set (&qfields::spawnmaxs, E (G->self)->maxs);
-		bi::setmodel (G->self, qstr::empty);
-		game::self ().set (&qfields::model, qstr::empty);
+		bi::setmodel (G->self, QS (""));
+		game::self ().set (&qfields::model, QS (""));
 		bi::setsize (G->self, E (G->self)->spawnmins, E (G->self)->spawnmaxs);
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
@@ -261,7 +250,7 @@ void func_spawn ()
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	game::self ().set (&qfields::modelindex, 0.0f);
-	game::self ().set (&qfields::model, qstr::empty);
+	game::self ().set (&qfields::model, QS (""));
 	// set size and link into world
 	bi::setmodel (G->self, E (G->self)->model);
 	game::self ().set (&qfields::use, game::Fn (fnum::spawn_use));

@@ -30,17 +30,6 @@ constexpr int ad_func_pressureswitch = 11083;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm buttons_airbut1_wav {56434}; // "buttons/airbut1.wav"
-constexpr game::StrImm buttons_switch02_wav {56436}; // "buttons/switch02.wav"
-constexpr game::StrImm buttons_switch04_wav {56437}; // "buttons/switch04.wav"
-constexpr game::StrImm buttons_switch21_wav {56435}; // "buttons/switch21.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm starting_disabled_with_no_targetname_nl {68419}; // "......... Starting DISABLED with no targetname!\n"
-constexpr game::StrImm starting_off_with_no_targetname_nl {68420}; // "......... Starting OFF with no targetname!\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -86,22 +75,22 @@ void ad_func_pswitch_finished ()
 {
 	QCPP_FN (ad_func_pswitch_finished);
 	const Ent self = game::self ();
-	if (QI (QCPP_SNE (self->message, qstr::empty)))
+	if (QI (QCPP_SNE (self->message, QS (""))))
 	{
 		// msg_entity = self; (the message is everyone's)
 		qc::WriteByte (to::everyone (), qk::ad_SVC_CENTERPRINT);
 		qc::WriteString (to::everyone (), self->message);
 		if (self->wait < 0.0f)
 		{
-			self.set (&qfields::message, qstr::empty);
+			self.set (&qfields::message, QS (""));
 		}
 	}
-	if (QI (QCPP_SNE (self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, QS (""))))
 	{
 		qc::ad_trigger_strs (self->target, G->world);
 		if (self->wait < 0.0f)
 		{
-			self.set (&qfields::target, qstr::empty);
+			self.set (&qfields::target, QS (""));
 		}
 	}
 	self.set (&qfields::frame, 1.0f);
@@ -175,7 +164,7 @@ void ad_func_pswitch_off (Ent self)
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	bi::setorigin (self, self->pos1);
 	self.set (&qfields::state, qk::STATE_UP);
@@ -192,30 +181,30 @@ void ad_func_pressureswitch ()
 	{
 		return;
 	}
-	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
 		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 	}
 	switch (qcpp_case (E (G->self)->sounds))
 	{
 		case 0:
-			game::self ().set (&qfields::noise, qstr::buttons_airbut1_wav);
+			game::self ().set (&qfields::noise, QS ("buttons/airbut1.wav"));
 			break;
 		case 1:
-			game::self ().set (&qfields::noise, qstr::buttons_switch21_wav);
+			game::self ().set (&qfields::noise, QS ("buttons/switch21.wav"));
 			break;
 		case 2:
-			game::self ().set (&qfields::noise, qstr::buttons_switch02_wav);
+			game::self ().set (&qfields::noise, QS ("buttons/switch02.wav"));
 			break;
 		case 3:
-			game::self ().set (&qfields::noise, qstr::buttons_switch04_wav);
+			game::self ().set (&qfields::noise, QS ("buttons/switch04.wav"));
 			break;
 		case 4:
 			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 			break;
 	}
 	bi::precache_sound (E (G->self)->noise);
-	if (QCPP_SEQ (E (G->self)->noise1, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise1, QS ("")))
 	{
 		game::self ().set (&qfields::noise1, E (G->self)->noise);
 	}
@@ -250,19 +239,18 @@ void ad_func_pressureswitch ()
 	glm::vec3 v1 = E (G->self)->movedir;
 	v0 = v0 + (v1 * (qbi::fabs (qdot (E (G->self)->movedir, E (G->self)->size)) - E (G->self)->lip));
 	game::self ().set (&qfields::pos2, v0);
-	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_BUTTON_STARTDIS) &&
-	    QCPP_SEQ (E (G->self)->targetname, qstr::empty))
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_BUTTON_STARTDIS) && QCPP_SEQ (E (G->self)->targetname, QS ("")))
 	{
-		bi::dprint (qstr::starting_disabled_with_no_targetname_nl);
+		bi::dprint (QS ("\333\320\323\327\311\324\303\310\335 Starting DISABLED with no targetname!\n"));
 		QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 		QSETV3 (G->self, fld::oldorigin, 523321, QV (OFS_RETURN));
 		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
 		qc::ad_entity_hide (G->self);
 		return;
 	}
-	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) && QCPP_SEQ (E (G->self)->targetname, qstr::empty))
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) && QCPP_SEQ (E (G->self)->targetname, QS ("")))
 	{
-		bi::dprint (qstr::starting_off_with_no_targetname_nl);
+		bi::dprint (QS ("\333\320\323\327\311\324\303\310\335 Starting OFF with no targetname!\n"));
 		QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 		QSETV3 (G->self, fld::oldorigin, 523341, QV (OFS_RETURN));
 		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
@@ -277,7 +265,7 @@ void ad_func_pressureswitch ()
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}

@@ -44,30 +44,6 @@ constexpr int cu_target_music = 22682;
 constexpr int cu_noise_think = 22683;
 constexpr int cu_misc_noisemaker = 22684;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ambience_buzz1_wav {56717}; // "ambience/buzz1.wav"
-constexpr game::StrImm ambience_comp1_wav {56747}; // "ambience/comp1.wav"
-constexpr game::StrImm ambience_drip1_wav {56746}; // "ambience/drip1.wav"
-constexpr game::StrImm ambience_drone6_wav {56745}; // "ambience/drone6.wav"
-constexpr game::StrImm ambience_fl_hum1_wav {56716}; // "ambience/fl_hum1.wav"
-constexpr game::StrImm ambience_suck1_wav {56744}; // "ambience/suck1.wav"
-constexpr game::StrImm ambience_swamp1_wav {56749}; // "ambience/swamp1.wav"
-constexpr game::StrImm ambience_swamp2_wav {56750}; // "ambience/swamp2.wav"
-constexpr game::StrImm ambience_thunder1_wav {56748}; // "ambience/thunder1.wav"
-constexpr game::StrImm enforcer_death1_wav {55588}; // "enforcer/death1.wav"
-constexpr game::StrImm enforcer_enfire_wav {55589}; // "enforcer/enfire.wav"
-constexpr game::StrImm enforcer_enfstop_wav {55590}; // "enforcer/enfstop.wav"
-constexpr game::StrImm enforcer_idle1_wav {55591}; // "enforcer/idle1.wav"
-constexpr game::StrImm enforcer_pain1_wav {55592}; // "enforcer/pain1.wav"
-constexpr game::StrImm enforcer_pain2_wav {55593}; // "enforcer/pain2.wav"
-constexpr game::StrImm enforcer_sight1_wav {53647}; // "enforcer/sight1.wav"
-constexpr game::StrImm enforcer_sight2_wav {53648}; // "enforcer/sight2.wav"
-constexpr game::StrImm enforcer_sight3_wav {53649}; // "enforcer/sight3.wav"
-constexpr game::StrImm enforcer_sight4_wav {53650}; // "enforcer/sight4.wav"
-constexpr game::StrImm player {53483}; // "player"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -198,7 +174,7 @@ void cu_ambient_suck_wind (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_suck1_wav);
+	self.set (&qfields::noise, QS ("ambience/suck1.wav"));
 	qc::cu_ambient_setup (self, 1.0f);
 }
 
@@ -219,7 +195,7 @@ void cu_ambient_drone (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_drone6_wav);
+	self.set (&qfields::noise, QS ("ambience/drone6.wav"));
 	qc::cu_ambient_setup (self, 0.550000012f);
 }
 
@@ -240,7 +216,7 @@ void cu_ambient_flouro_buzz (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_buzz1_wav);
+	self.set (&qfields::noise, QS ("ambience/buzz1.wav"));
 	qc::cu_ambient_setup (self, 1.0f);
 }
 
@@ -261,7 +237,7 @@ void cu_ambient_drip (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_drip1_wav);
+	self.set (&qfields::noise, QS ("ambience/drip1.wav"));
 	qc::cu_ambient_setup (self, 0.75f);
 }
 
@@ -282,7 +258,7 @@ void cu_ambient_comp_hum (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_comp1_wav);
+	self.set (&qfields::noise, QS ("ambience/comp1.wav"));
 	qc::cu_ambient_setup (self, 1.0f);
 }
 
@@ -303,7 +279,7 @@ void cu_ambient_thunder (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_thunder1_wav);
+	self.set (&qfields::noise, QS ("ambience/thunder1.wav"));
 	qc::cu_ambient_setup (self, 0.5f);
 }
 
@@ -324,7 +300,7 @@ void cu_ambient_light_buzz (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_fl_hum1_wav);
+	self.set (&qfields::noise, QS ("ambience/fl_hum1.wav"));
 	qc::cu_ambient_setup (self, 0.850000024f);
 }
 
@@ -345,7 +321,7 @@ void cu_ambient_swamp1 (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_swamp1_wav);
+	self.set (&qfields::noise, QS ("ambience/swamp1.wav"));
 	qc::cu_ambient_setup (self, 0.75f);
 }
 
@@ -366,7 +342,7 @@ void cu_ambient_swamp2 (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::noise, qstr::ambience_swamp2_wav);
+	self.set (&qfields::noise, QS ("ambience/swamp2.wav"));
 	qc::cu_ambient_setup (self, 0.5f);
 }
 
@@ -443,7 +419,7 @@ void cu_target_sound_find (Ent self)
 	{
 		return;
 	}
-	if ((float)((int)self->spawnflags & (int)2.0f) && QCPP_SEQ (E (G->cu_activator)->classname, qstr::player))
+	if ((float)((int)self->spawnflags & (int)2.0f) && QCPP_SEQ (E (G->cu_activator)->classname, QS ("player")))
 	{
 		self.set (&qfields::cu_buddy, G->cu_activator);
 		return;
@@ -587,29 +563,29 @@ void cu_noise_think (Ent self)
 {
 	QCPP_FN (cu_noise_think);
 	self.set (&qfields::nextthink, G->time + 0.5f);
-	qc::sound (self, 1.0f, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
-	qc::sound (self, 2.0f, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_NORM);
-	qc::sound (self, 3.0f, qstr::enforcer_sight1_wav, 1.0f, qk::ATTN_NORM);
-	qc::sound (self, 4.0f, qstr::enforcer_sight2_wav, 1.0f, qk::ATTN_NORM);
-	qc::sound (self, 5.0f, qstr::enforcer_sight3_wav, 1.0f, qk::ATTN_NORM);
-	qc::sound (self, 6.0f, qstr::enforcer_sight4_wav, 1.0f, qk::ATTN_NORM);
-	qc::sound (self, 7.0f, qstr::enforcer_pain1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, 1.0f, QS ("enforcer/enfire.wav"), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, 2.0f, QS ("enforcer/enfstop.wav"), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, 3.0f, QS ("enforcer/sight1.wav"), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, 4.0f, QS ("enforcer/sight2.wav"), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, 5.0f, QS ("enforcer/sight3.wav"), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, 6.0f, QS ("enforcer/sight4.wav"), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, 7.0f, QS ("enforcer/pain1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // copper/cu_sound.qc:511
 void cu_misc_noisemaker (Ent self)
 {
 	QCPP_FN (cu_misc_noisemaker);
-	bi::precache_sound2 (qstr::enforcer_enfire_wav);
-	bi::precache_sound2 (qstr::enforcer_enfstop_wav);
-	bi::precache_sound2 (qstr::enforcer_sight1_wav);
-	bi::precache_sound2 (qstr::enforcer_sight2_wav);
-	bi::precache_sound2 (qstr::enforcer_sight3_wav);
-	bi::precache_sound2 (qstr::enforcer_sight4_wav);
-	bi::precache_sound2 (qstr::enforcer_pain1_wav);
-	bi::precache_sound2 (qstr::enforcer_pain2_wav);
-	bi::precache_sound2 (qstr::enforcer_death1_wav);
-	bi::precache_sound2 (qstr::enforcer_idle1_wav);
+	bi::precache_sound2 (QS ("enforcer/enfire.wav"));
+	bi::precache_sound2 (QS ("enforcer/enfstop.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight1.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight2.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight3.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight4.wav"));
+	bi::precache_sound2 (QS ("enforcer/pain1.wav"));
+	bi::precache_sound2 (QS ("enforcer/pain2.wav"));
+	bi::precache_sound2 (QS ("enforcer/death1.wav"));
+	bi::precache_sound2 (QS ("enforcer/idle1.wav"));
 	self.set (&qfields::nextthink, (G->time + 0.100000001f) + qbi::random ());
 	self.set (&qfields::think, game::Fn (fnum::cu_noise_think));
 }

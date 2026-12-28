@@ -21,19 +21,6 @@ constexpr int VR_RevGrip_TakeCarried = 1487;
 constexpr int VR_RevGrip_HandFrame = 1488;
 constexpr int VR_RevGrip_Flip = 1489;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm reversed {54835}; // "reversed"
-constexpr game::StrImm revgrip_hand_g_flips_its_grip {54839}; // "revgrip: hand %g flips its grip: %s\n"
-constexpr game::StrImm revgrip_hand_g_s_flip_refused {54838}; // "revgrip: hand %g's flip refused: the other hand holds it ..."
-constexpr game::StrImm revgrip_s_taken_s_blade_to {54834}; // "revgrip: %s taken %s (blade to the thumb's side: cos %.2f)\n"
-constexpr game::StrImm revgrip_the_carried_weapon_taken_back {54837}; // "revgrip: the carried weapon taken back %s (blade to the t..."
-constexpr game::StrImm upright {54836}; // "upright"
-constexpr game::StrImm vr_phys_grab_metal1_wav {54225}; // "vr/phys/grab_metal1.wav"
-constexpr game::StrImm vr_phys_grab_metal2_wav {54226}; // "vr/phys/grab_metal2.wav"
-constexpr game::StrImm vr_phys_grab_metal3_wav {54227}; // "vr/phys/grab_metal3.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -64,13 +51,16 @@ float VR_RevGrip_OnTake (Ent ent, Ent p, float xHand, float xFlags, float xUprig
 	{
 		if (c.x != 0.0f)
 		{
-			ternary = qstr::reversed.id ();
+			ternary = QS ("reversed").id ();
 		}
 		else
 		{
-			ternary = qstr::upright.id ();
+			ternary = QS ("upright").id ();
 		}
-		bi::dprint (bi::sprintf (qstr::revgrip_s_taken_s_blade_to, E (ent)->netname.bits (), ternary, c.z));
+		bi::dprint (bi::sprintf (QS ("revgrip: %s taken %s (blade to the thumb's side: cos %.2f)\n"),
+		                         E (ent)->netname.bits (),
+		                         ternary,
+		                         c.z));
 	}
 	if (c.x != 0.0f)
 	{
@@ -107,13 +97,15 @@ float VR_RevGrip_TakeCarried (Ent p, float xHand, float xFlags)
 	{
 		if (c.x != 0.0f)
 		{
-			ternary = qstr::reversed.id ();
+			ternary = QS ("reversed").id ();
 		}
 		else
 		{
-			ternary = qstr::upright.id ();
+			ternary = QS ("upright").id ();
 		}
-		bi::dprint (bi::sprintf (qstr::revgrip_the_carried_weapon_taken_back, ternary, c.z));
+		bi::dprint (bi::sprintf (QS ("revgrip: the carried weapon taken back %s (blade to the thumb's side: cos %.2f)\n"),
+		                         ternary,
+		                         c.z));
 	}
 	float flags = xFlags - (float)((int)xFlags & (int)qk::QVR_WPNFLAG_REVGRIP);
 	if (c.x != 0.0f)
@@ -176,7 +168,8 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 		}
 		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::revgrip_hand_g_s_flip_refused, xHand));
+			bi::dprint (
+			    bi::sprintf (QS ("revgrip: hand %g's flip refused: the other hand holds it off its handle\n"), xHand));
 		}
 		return;
 	}
@@ -193,19 +186,19 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 		// k < 1 ? "vr/phys/grab_metal1.wav" : (k < 2 ? "vr/phys/grab_metal2.wav" : "vr/phys/grab_metal3.wav"), min(1, vol), ATTN_NORM);
 		qc::VR_SoundVaried (self,
 		                    t11,
-		                    game::Str (k < 1.0f ? qstr::vr_phys_grab_metal1_wav.id ()
-		                                        : (k < 2.0f ? qstr::vr_phys_grab_metal2_wav.id ()
-		                                                    : qstr::vr_phys_grab_metal3_wav.id ())),
+		                    game::Str (k < 1.0f ? QS ("vr/phys/grab_metal1.wav").id ()
+		                                        : (k < 2.0f ? QS ("vr/phys/grab_metal2.wav").id ()
+		                                                    : QS ("vr/phys/grab_metal3.wav").id ())),
 		                    qbi::min_ (1.0f, vol),
 		                    1.0f);
 	}
 	bi::haptic (xHand, 0.0f, 0.0599999987f, 80.0f, 0.5f);
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::revgrip_hand_g_flips_its_grip,
+		bi::dprint (bi::sprintf (QS ("revgrip: hand %g flips its grip: %s\n"),
 		                         xHand,
-		                         (float)((int)flags & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f ? qstr::reversed.id ()
-		                                                                                    : qstr::upright.id ()));
+		                         (float)((int)flags & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f ? QS ("reversed").id ()
+		                                                                                    : QS ("upright").id ()));
 	}
 }
 } // namespace qc

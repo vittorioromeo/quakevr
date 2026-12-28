@@ -26,14 +26,6 @@ constexpr int VR_RN_KeyCount = 788;
 constexpr int VR_RN_MonsterNumbers = 789;
 constexpr int VR_RN_LaserDamage = 790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monster_dog {53519}; // "monster_dog"
-constexpr game::StrImm monster_fish {53523}; // "monster_fish"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -279,22 +271,22 @@ void VR_RN_MonsterNumbers (Ent e)
 	v11.z = F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
 	glm::vec3 v6 = v10;
 	glm::vec3 v7 = v11;
-	if (QCPP_SEQ (E (e)->classname, qstr::monster_army) && E (e)->health == v2.y)
+	if (QCPP_SEQ (E (e)->classname, QS ("monster_army")) && E (e)->health == v2.y)
 	{
 		e.set (&qfields::health, v6.y);
 		return;
 	}
-	if (QCPP_SEQ (E (e)->classname, qstr::monster_dog) && E (e)->health == v2.z)
+	if (QCPP_SEQ (E (e)->classname, QS ("monster_dog")) && E (e)->health == v2.z)
 	{
 		e.set (&qfields::health, v6.z);
 		return;
 	}
-	if (QCPP_SEQ (E (e)->classname, qstr::monster_fish) && E (e)->health == v3.x)
+	if (QCPP_SEQ (E (e)->classname, QS ("monster_fish")) && E (e)->health == v3.x)
 	{
 		e.set (&qfields::health, v7.x);
 		return;
 	}
-	if (QCPP_SEQ (E (e)->classname, qstr::monster_knight) && E (e)->health == v3.y)
+	if (QCPP_SEQ (E (e)->classname, QS ("monster_knight")) && E (e)->health == v3.y)
 	{
 		e.set (&qfields::health, v7.y);
 	}

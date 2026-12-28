@@ -149,7 +149,7 @@ inline float isragdoll (Ent e)
 } // namespace game::bi::core
 
 // The typed prints (GAME_CPP_IDIOMS.md step 8, qcidiom13): QuakeC's `dprint ("x="); dprint (ftos (x)); dprint ("\n");`
-// as `game::dprint (qstr::x_eq, x, qstr::nl);`. Each piece is printed as its own one-argument builtin call printed it
+// as `game::dprint (QS ("x="), x, QS ("\n"));`. Each piece is printed as its own one-argument builtin call printed it
 // (the same text, the same Con_DPrintf / SV_BroadcastPrintf calls in the same order): a string as it is, a float as
 // ftos formats it, a vector as vtos, with no OFS_PARM store and no dispatch. The arguments are evaluated before the
 // first piece is printed: Misc/quakevr/game_prints.py merges only pieces that read no state a print changes.

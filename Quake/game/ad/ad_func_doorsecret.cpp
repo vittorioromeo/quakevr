@@ -40,28 +40,6 @@ constexpr int ad_func_door_secret = 11062;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm doors_airdoor1_wav {56710}; // "doors/airdoor1.wav"
-constexpr game::StrImm doors_airdoor2_wav {56711}; // "doors/airdoor2.wav"
-constexpr game::StrImm doors_basesec1_wav {56712}; // "doors/basesec1.wav"
-constexpr game::StrImm doors_basesec2_wav {56713}; // "doors/basesec2.wav"
-constexpr game::StrImm doors_drclos4_wav {55537}; // "doors/drclos4.wav"
-constexpr game::StrImm doors_latch2_wav {56708}; // "doors/latch2.wav"
-constexpr game::StrImm doors_rattle1_wav {68396}; // "doors/rattle1.wav"
-constexpr game::StrImm doors_rattle2_wav {68397}; // "doors/rattle2.wav"
-constexpr game::StrImm doors_rattle6_wav {68398}; // "doors/rattle6.wav"
-constexpr game::StrImm doors_rattle_tech1_wav {68399}; // "doors/rattle_tech1.wav"
-constexpr game::StrImm doors_rattle_tech2_wav {68400}; // "doors/rattle_tech2.wav"
-constexpr game::StrImm doors_rattle_tech3_wav {68401}; // "doors/rattle_tech3.wav"
-constexpr game::StrImm doors_rattle_tech4_wav {68402}; // "doors/rattle_tech4.wav"
-constexpr game::StrImm doors_winch2_wav {56709}; // "doors/winch2.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm maps_e4m2_bsp {68416}; // "maps/e4m2.bsp"
-constexpr game::StrImm misc_secret3_wav {66953}; // "misc/secret3.wav"
-constexpr game::StrImm misc_trigger1_wav {56846}; // "misc/trigger1.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -269,7 +247,7 @@ void ad_func_door_secret_off (Ent self)
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), self->volume, qk::ATTN_NORM);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -335,75 +313,75 @@ void ad_func_door_secret ()
 	{
 		return;
 	}
-	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
 		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 	}
-	if (QCPP_SEQ (E (G->self)->noise1, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise1, QS ("")))
 	{
 		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 	}
-	if (QCPP_SEQ (E (G->self)->noise2, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise2, QS ("")))
 	{
 		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 	}
-	if (QCPP_SEQ (E (G->self)->noise3, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise3, QS ("")))
 	{
 		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
 	}
 	if (E (G->self)->sounds == 0.0f || E (G->self)->sounds == 3.0f)
 	{
-		game::self ().set (&qfields::noise1, qstr::doors_basesec2_wav);
-		game::self ().set (&qfields::noise2, qstr::doors_basesec1_wav);
-		game::self ().set (&qfields::noise3, qstr::doors_basesec2_wav);
+		game::self ().set (&qfields::noise1, QS ("doors/basesec2.wav"));
+		game::self ().set (&qfields::noise2, QS ("doors/basesec1.wav"));
+		game::self ().set (&qfields::noise3, QS ("doors/basesec2.wav"));
 	}
 	else if (E (G->self)->sounds == 1.0f)
 	{
-		game::self ().set (&qfields::noise1, qstr::doors_latch2_wav);
-		game::self ().set (&qfields::noise2, qstr::doors_winch2_wav);
-		game::self ().set (&qfields::noise3, qstr::doors_drclos4_wav);
+		game::self ().set (&qfields::noise1, QS ("doors/latch2.wav"));
+		game::self ().set (&qfields::noise2, QS ("doors/winch2.wav"));
+		game::self ().set (&qfields::noise3, QS ("doors/drclos4.wav"));
 	}
 	else if (E (G->self)->sounds == 2.0f)
 	{
-		game::self ().set (&qfields::noise1, qstr::doors_airdoor2_wav);
-		game::self ().set (&qfields::noise2, qstr::doors_airdoor1_wav);
-		game::self ().set (&qfields::noise3, qstr::doors_airdoor2_wav);
+		game::self ().set (&qfields::noise1, QS ("doors/airdoor2.wav"));
+		game::self ().set (&qfields::noise2, QS ("doors/airdoor1.wav"));
+		game::self ().set (&qfields::noise3, QS ("doors/airdoor2.wav"));
 	}
-	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
 		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_TALK));
 	}
 	switch (qcpp_case (E (G->self)->ad_locksounds))
 	{
 		case 1:
-			game::self ().set (&qfields::noise, qstr::doors_rattle1_wav);
+			game::self ().set (&qfields::noise, QS ("doors/rattle1.wav"));
 			break;
 		case 2:
-			game::self ().set (&qfields::noise, qstr::doors_rattle2_wav);
+			game::self ().set (&qfields::noise, QS ("doors/rattle2.wav"));
 			break;
 		case 3:
-			game::self ().set (&qfields::noise, qstr::doors_rattle6_wav);
+			game::self ().set (&qfields::noise, QS ("doors/rattle6.wav"));
 			break;
 		case 13:
-			game::self ().set (&qfields::noise, qstr::misc_trigger1_wav);
+			game::self ().set (&qfields::noise, QS ("misc/trigger1.wav"));
 			break;
 		case 14:
 			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 			break;
 		case 16:
-			game::self ().set (&qfields::noise, qstr::misc_secret3_wav);
+			game::self ().set (&qfields::noise, QS ("misc/secret3.wav"));
 			break;
 		case 21:
-			game::self ().set (&qfields::noise, qstr::doors_rattle_tech1_wav);
+			game::self ().set (&qfields::noise, QS ("doors/rattle_tech1.wav"));
 			break;
 		case 22:
-			game::self ().set (&qfields::noise, qstr::doors_rattle_tech2_wav);
+			game::self ().set (&qfields::noise, QS ("doors/rattle_tech2.wav"));
 			break;
 		case 23:
-			game::self ().set (&qfields::noise, qstr::doors_rattle_tech3_wav);
+			game::self ().set (&qfields::noise, QS ("doors/rattle_tech3.wav"));
 			break;
 		case 24:
-			game::self ().set (&qfields::noise, qstr::doors_rattle_tech4_wav);
+			game::self ().set (&qfields::noise, QS ("doors/rattle_tech4.wav"));
 			break;
 	}
 	bi::precache_sound (E (G->self)->noise);
@@ -423,7 +401,7 @@ void ad_func_door_secret ()
 	}
 	// Setup move direction base on angles
 	qc::ad_SetMovedir (game::self ());
-	if (QCPP_SEQ (E (G->world)->model, qstr::maps_e4m2_bsp))
+	if (QCPP_SEQ (E (G->world)->model, QS ("maps/e4m2.bsp")))
 	{
 		game::self ().set (&qfields::speed, 50.0f);
 	}
@@ -460,12 +438,12 @@ void ad_func_door_secret ()
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->self)->message, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->message, QS (""))))
 	{
 		game::self ().set (&qfields::touch, game::Fn (fnum::ad_func_door_secret_touch));
 	}
 	game::self ().set (&qfields::blocked, game::Fn (fnum::ad_func_door_secret_blocked));
-	if (QCPP_SEQ (E (G->self)->targetname, qstr::empty) && !(float)((int)E (G->self)->spawnflags & (int)qk::SECRET_NO_SHOOT))
+	if (QCPP_SEQ (E (G->self)->targetname, QS ("")) && !(float)((int)E (G->self)->spawnflags & (int)qk::SECRET_NO_SHOOT))
 	{
 		game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_SECRET_ALWAYS_SHOOT));
 	}
@@ -502,7 +480,7 @@ void ad_func_door_secret ()
 		game::self ().set (&qfields::t_length, qbi::fabs (qdot (E (G->self)->movedir, E (G->self)->size)));
 	}
 	game::self ().set (&qfields::dest2, E (G->self)->dest1 + (E (G->self)->movedir * E (G->self)->t_length));
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}

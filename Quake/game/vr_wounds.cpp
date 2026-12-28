@@ -32,12 +32,6 @@ constexpr int VR_Wound_Hit = 3871;
 constexpr int VR_Wound_Slam = 3872;
 constexpr int VR_Wounds_Frame = 3873;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm buzzsaw {53699}; // "buzzsaw"
-constexpr game::StrImm wound_s_bled_first_g_damage {58491}; // "wound: %s bled first: %g damage from %s (%s), hit kind %g..."
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -150,7 +144,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 		targ.set (&qfields::vr_bloodied, 1.0f);
 		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 		{
-			bi::dprint (bi::sprintf (qstr::wound_s_bled_first_g_damage,
+			bi::dprint (bi::sprintf (QS ("wound: %s bled first: %g damage from %s (%s), hit kind %g, health %g\n"),
 			                         E (targ)->classname.bits (),
 			                         take,
 			                         E (inflictor)->classname.bits (),
@@ -236,7 +230,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 			else
 			{
 				if (((c == qk::QVR_HITCLASS_BLUNT) && !(E (inflictor)->vr_deflect_time > 0.0f)) ||
-				    (c == qk::QVR_HITCLASS_BLADE && QCPP_SNE (E (inflictor)->classname, qstr::buzzsaw)))
+				    (c == qk::QVR_HITCLASS_BLADE && QCPP_SNE (E (inflictor)->classname, QS ("buzzsaw"))))
 				{
 					kind = qk::QVR_WOUND_MELEE;
 					extra = c == qk::QVR_HITCLASS_BLUNT;

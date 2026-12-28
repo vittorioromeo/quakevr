@@ -57,11 +57,6 @@ constexpr int ad_particle_debuff = 10050;
 constexpr int ad_particle_dust = 10051;
 constexpr int ad_finish_particle = 10024;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm player {53483}; // "player"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -250,7 +245,7 @@ void ad_emit_weather (Ent self)
 	self.set (&qfields::think, game::Fn (fnum::ad_emit_weather));
 	if (!self->enemy)
 	{
-		self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
+		self.set (&qfields::enemy, bi::find (G->world, fld::classname, QS ("player")));
 	}
 	if (!QI ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT)))
 	{
@@ -337,7 +332,7 @@ void ad_emit_particle (Ent self)
 	self.set (&qfields::think, game::Fn (fnum::ad_emit_particle));
 	if (!self->enemy)
 	{
-		self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
+		self.set (&qfields::enemy, bi::find (G->world, fld::classname, QS ("player")));
 	}
 	if (!QI ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT)))
 	{

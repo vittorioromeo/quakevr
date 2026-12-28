@@ -36,54 +36,6 @@ constexpr int MG_MonsterBeginWalking = 1706;
 constexpr int monster_use = 2451;
 constexpr int play_teleport = 2650;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm activated_monster_death_counts_once {55354}; // "activated monster death counts once"
-constexpr game::StrImm activation_does_not_count_monster_twice {55352}; // "activation does not count monster twice"
-constexpr game::StrImm activation_restores_native_vr_monster {55350}; // "activation restores native VR monster model bounds"
-constexpr game::StrImm activation_telefrag_kills_overlapping {55343}; // "activation telefrag kills overlapping monster through VR ..."
-constexpr game::StrImm angry_activation_attacks_triggering {55351}; // "angry activation attacks triggering player"
-constexpr game::StrImm checkpoint_activation_switches_named {55370}; // "checkpoint activation switches named spawn set"
-constexpr game::StrImm coop_inhibition_rejects_not_in_coop {55367}; // "coop inhibition rejects not-in-coop monsters without coun..."
-constexpr game::StrImm coop_respawn_selects_activated {55371}; // "coop respawn selects activated checkpoint"
-constexpr game::StrImm deferred_counted_exactly_once_as_future {55349}; // "deferred counted exactly once as future monster"
-constexpr game::StrImm deferred_killtarget_counts_once {55355}; // "deferred killtarget counts once"
-constexpr game::StrImm deferred_monster_invisible_non_solid {55348}; // "deferred monster invisible non-solid idle invulnerable"
-constexpr game::StrImm e5sm1 {55381}; // "e5sm1"
-constexpr game::StrImm e5sm2 {55382}; // "e5sm2"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm exec_mgactivation_after_cfg_nl {55386}; // "exec mgactivation_after.cfg\n"
-constexpr game::StrImm info_player_coop {55342}; // "info_player_coop"
-constexpr game::StrImm mg_activation_path {55364}; // "mg_activation_path"
-constexpr game::StrImm mg_checkpoint_a {55368}; // "mg_checkpoint_a"
-constexpr game::StrImm mg_checkpoint_b {55369}; // "mg_checkpoint_b"
-constexpr game::StrImm mgactivationtest {55344}; // "mgactivationtest"
-constexpr game::StrImm mghealthtest_mega_health_g_max_g {55377}; // "mghealthtest: mega health %g max %g\n"
-constexpr game::StrImm mghealthtest_ordinary_health_g_max_g {55376}; // "mghealthtest: ordinary health %g max %g\n"
-constexpr game::StrImm mgprogresstest_authored_target_relay_s {55384}; // "mgprogresstest: authored target relay %s activated %s\n"
-constexpr game::StrImm mgprogresstest_exit_s_s_text_s {55383}; // "mgprogresstest: exit %s -> %s text %s\n"
-constexpr game::StrImm mgprogresstest_intermission_g_next_s_nl {55385}; // "mgprogresstest: intermission %g next %s\n"
-constexpr game::StrImm mgprogresstest_map_s_total_g_active {55373}; // "mgprogresstest: map %s total %g active %g deferred %g kil..."
-constexpr game::StrImm mgprogresstest_offid_g_holster_g_clip {55375}; // "mgprogresstest: offid %g holster %g clip %g id %g flags %g\n"
-constexpr game::StrImm mgprogresstest_seeded_independent_hands {
-    55379}; // "mgprogresstest: seeded independent hands/holster clips an..."
-constexpr game::StrImm mgprogresstest_shells_g_hands_g_g {55374}; // "mgprogresstest: shells %g hands %g %g clips %g %g ids %g\n"
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm monster_ogre_marksman {53665}; // "monster_ogre_marksman"
-constexpr game::StrImm official_marksman_uses_authored_ogre {55361}; // "official marksman uses authored ogre without Honey crown"
-constexpr game::StrImm official_monster_flags_do_not_enable {55362}; // "official monster flags do not enable Rogue statue"
-constexpr game::StrImm path_corner {55363}; // "path_corner"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_ogre_mdl {55360}; // "progs/ogre.mdl"
-constexpr game::StrImm repeated_target_use_cannot_corrupt {55353}; // "repeated target use cannot corrupt active attack"
-constexpr game::StrImm solo_coop_only_monster_inhibited_without {55356}; // "solo coop-only monster inhibited without affecting count"
-constexpr game::StrImm tfog_flag_emits_authored_teleport_effect {55372}; // "tfog flag emits authored teleport effect and sound helper"
-constexpr game::StrImm trigger_changelevel {55380}; // "trigger_changelevel"
-constexpr game::StrImm waitwalk_retains_authored_path_and_waits {55365}; // "waitwalk retains authored path and waits for use"
-constexpr game::StrImm waitwalk_use_resumes_authored_walking {55366}; // "waitwalk use resumes authored walking"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -95,7 +47,8 @@ namespace qc
 void MG_ActivationTestFinish (Ent self)
 {
 	QCPP_FN (MG_ActivationTestFinish);
-	qc::MG_TestCheck (float (E (G->MG_telefrag_victim)->health <= 0.0f), qstr::activation_telefrag_kills_overlapping);
+	qc::MG_TestCheck (float (E (G->MG_telefrag_victim)->health <= 0.0f),
+	                  QS ("activation telefrag kills overlapping monster through VR damage"));
 	qc::VR_Test_Verdict ();
 	bi::remove (G->MG_telefrag_victim);
 	bi::remove (G->MG_telefrag_monster);
@@ -108,79 +61,81 @@ void MG_ActivationTest ()
 	QCPP_FN (MG_ActivationTest);
 	int oldself = G->self.ofs ();
 	int oldact = G->activator.ofs ();
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	qc::VR_Test_Begin (qstr::mgactivationtest);
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
+	qc::VR_Test_Begin (QS ("mgactivationtest"));
 	float total = G->total_monsters;
 	int e = bi::spawn ().ofs ();
 	G->self = Ent (e);
-	Ent (e).set (&qfields::classname, qstr::monster_army);
+	Ent (e).set (&qfields::classname, QS ("monster_army"));
 	Ent (e).set (&qfields::spawnflags, 28.0f);
 	bi::setorigin (Ent (e), E (p)->origin + glm::vec3 (128.0f, 0.0f, 32.0f));
 	qc::monster_army ();
 	qc::MG_TestCheck (float (E (e)->MG_deferred && !E (e)->modelindex && !E (e)->solid && !E (e)->takedamage &&
 	                         !E (e)->nextthink),
-	                  qstr::deferred_monster_invisible_non_solid);
+	                  QS ("deferred monster invisible non-solid idle invulnerable"));
 	qc::MG_TestCheck (float ((G->total_monsters == (total + 1.0f)) &&
 	                         !(float)((int)E (e)->flags & (int)qk::FL_MONSTER) && E (e)->MG_deferred),
-	                  qstr::deferred_counted_exactly_once_as_future);
+	                  QS ("deferred counted exactly once as future monster"));
 	G->activator = Ent (p);
 	qc::MG_MonsterActivate (game::self ());
 	qc::MG_TestCheck (float ((!E (e)->MG_deferred) && E (e)->modelindex && (E (e)->solid == qk::SOLID_SLIDEBOX) &&
 	                         (float)((int)E (e)->flags & (int)qk::FL_MONSTER)),
-	                  qstr::activation_restores_native_vr_monster);
+	                  QS ("activation restores native VR monster model bounds"));
 	qc::MG_MonsterRunStart ();
 	qc::MG_TestCheck (float ((E (e)->enemy.ofs () == p) && (E (e)->think == game::Fn (fnum::FoundTarget))),
-	                  qstr::angry_activation_attacks_triggering);
-	qc::MG_TestCheck (float (G->total_monsters == (total + 1.0f)), qstr::activation_does_not_count_monster_twice);
+	                  QS ("angry activation attacks triggering player"));
+	qc::MG_TestCheck (float (G->total_monsters == (total + 1.0f)), QS ("activation does not count monster twice"));
 	int thought = E (e)->think.num ();
 	qc::MG_MonsterActivate (game::self ());
 	qc::MG_TestCheck (float ((E (e)->enemy.ofs () == p) && (E (e)->think.num () == thought)),
-	                  qstr::repeated_target_use_cannot_corrupt);
+	                  QS ("repeated target use cannot corrupt active attack"));
 	Ent (e).set (&qfields::MG_deferred, 0.0f);
 	float kills = G->killed_monsters;
 	Ent (e).set (&qfields::health, 1.0f);
 	qc::Killed (Ent (e), Ent (p));
-	qc::MG_TestCheck (float (G->killed_monsters == (kills + 1.0f)), qstr::activated_monster_death_counts_once);
+	qc::MG_TestCheck (float (G->killed_monsters == (kills + 1.0f)), QS ("activated monster death counts once"));
 	bi::remove (Ent (e));
 	e = bi::spawn ().ofs ();
 	G->self = Ent (e);
-	Ent (e).set (&qfields::classname, qstr::monster_army);
+	Ent (e).set (&qfields::classname, QS ("monster_army"));
 	Ent (e).set (&qfields::spawnflags, 4.0f);
 	bi::setorigin (Ent (e), E (p)->origin + glm::vec3 (128.0f, 0.0f, 32.0f));
 	qc::monster_army ();
 	qc::MG_MonsterKillDeferred (Ent (e), Ent (p));
-	qc::MG_TestCheck (float (G->killed_monsters == (kills + 2.0f)), qstr::deferred_killtarget_counts_once);
+	qc::MG_TestCheck (float (G->killed_monsters == (kills + 2.0f)), QS ("deferred killtarget counts once"));
 	e = bi::spawn ().ofs ();
 	G->self = Ent (e);
 	Ent (e).set (&qfields::spawnflags, 32768.0f);
 	float before = G->total_monsters;
 	qc::monster_army ();
-	qc::MG_TestCheck (float (G->total_monsters == before), qstr::solo_coop_only_monster_inhibited_without);
+	qc::MG_TestCheck (float (G->total_monsters == before), QS ("solo coop-only monster inhibited without affecting count"));
 	e = bi::spawn ().ofs ();
 	G->self = Ent (e);
-	Ent (e).set (&qfields::classname, qstr::monster_ogre_marksman);
+	Ent (e).set (&qfields::classname, QS ("monster_ogre_marksman"));
 	bi::setorigin (Ent (e), E (p)->origin + glm::vec3 (256.0f, 0.0f, 32.0f));
 	qc::monster_ogre_marksman (game::self ());
-	qc::MG_TestCheck (float (QCPP_SEQ (E (e)->wad, qstr::progs_ogre_mdl)), qstr::official_marksman_uses_authored_ogre);
+	qc::MG_TestCheck (float (QCPP_SEQ (E (e)->wad, QS ("progs/ogre.mdl"))),
+	                  QS ("official marksman uses authored ogre without Honey crown"));
 	bi::remove (Ent (e));
 	e = bi::spawn ().ofs ();
 	G->self = Ent (e);
-	Ent (e).set (&qfields::classname, qstr::monster_knight);
+	Ent (e).set (&qfields::classname, QS ("monster_knight"));
 	Ent (e).set (&qfields::spawnflags, 2.0f);
 	// (the stock knight's statue code)
 	bi::setorigin (Ent (e), E (p)->origin + glm::vec3 (256.0f, 0.0f, 32.0f));
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 	qc::monster_knight ();
 	G->vr_agr_hold = G->vr_agr_hold - 1.0f;
-	qc::MG_TestCheck (float ((E (e)->health == 75.0f) && (E (e)->skin == 0.0f)), qstr::official_monster_flags_do_not_enable);
+	qc::MG_TestCheck (float ((E (e)->health == 75.0f) && (E (e)->skin == 0.0f)),
+	                  QS ("official monster flags do not enable Rogue statue"));
 	bi::remove (Ent (e));
 	e = bi::spawn ().ofs ();
 	G->self = Ent (e);
-	Ent (e).set (&qfields::classname, qstr::monster_army);
+	Ent (e).set (&qfields::classname, QS ("monster_army"));
 	Ent (e).set (&qfields::spawnflags, 4096.0f);
 	int path = bi::spawn ().ofs ();
-	Ent (path).set (&qfields::classname, qstr::path_corner);
-	Ent (path).set (&qfields::targetname, qstr::mg_activation_path);
+	Ent (path).set (&qfields::classname, QS ("path_corner"));
+	Ent (path).set (&qfields::targetname, QS ("mg_activation_path"));
 	bi::setorigin (Ent (path), E (p)->origin + glm::vec3 (256.0f, 0.0f, 32.0f));
 	float t1 = QF (QCPP_ADDRESS (e, fld::target, 148014));
 	QCPP_STOREP (QI (t1), E (path)->targetname);
@@ -192,14 +147,14 @@ void MG_ActivationTest ()
 	{
 		t1 = E (e)->movetarget.ofs () == path;
 	}
-	qc::MG_TestCheck (float (QF (t0) && t1), qstr::waitwalk_retains_authored_path_and_waits);
+	qc::MG_TestCheck (float (QF (t0) && t1), QS ("waitwalk retains authored path and waits for use"));
 	qc::MG_MonsterBeginWalking ();
 	t0 = QI (E (e)->use == game::Fn (fnum::monster_use));
 	if (t0)
 	{
 		t1 = !E (e)->pausetime;
 	}
-	qc::MG_TestCheck (float (QF (t0) && t1), qstr::waitwalk_use_resumes_authored_walking);
+	qc::MG_TestCheck (float (QF (t0) && t1), QS ("waitwalk use resumes authored walking"));
 	bi::remove (Ent (e));
 	bi::remove (Ent (path));
 	float oldcoop = G->coop;
@@ -209,30 +164,32 @@ void MG_ActivationTest ()
 	G->self = Ent (e);
 	Ent (e).set (&qfields::spawnflags, 131072.0f);
 	qc::monster_army ();
-	qc::MG_TestCheck (float (G->total_monsters == prior), qstr::coop_inhibition_rejects_not_in_coop);
+	qc::MG_TestCheck (float (G->total_monsters == prior),
+	                  QS ("coop inhibition rejects not-in-coop monsters without counting"));
 	int a = bi::spawn ().ofs ();
 	G->self = Ent (a);
-	Ent (a).set (&qfields::classname, qstr::info_player_coop);
-	Ent (a).set (&qfields::targetname, qstr::mg_checkpoint_a);
+	Ent (a).set (&qfields::classname, QS ("info_player_coop"));
+	Ent (a).set (&qfields::targetname, QS ("mg_checkpoint_a"));
 	qc::info_player_coop (game::self ());
 	int b = bi::spawn ().ofs ();
 	G->self = Ent (b);
-	Ent (b).set (&qfields::classname, qstr::info_player_coop);
-	Ent (b).set (&qfields::targetname, qstr::mg_checkpoint_b);
+	Ent (b).set (&qfields::classname, QS ("info_player_coop"));
+	Ent (b).set (&qfields::targetname, QS ("mg_checkpoint_b"));
 	qc::info_player_coop (game::self ());
 	e = bi::spawn ().ofs ();
 	G->self = Ent (e);
-	Ent (e).set (&qfields::target, qstr::mg_checkpoint_b);
+	Ent (e).set (&qfields::target, QS ("mg_checkpoint_b"));
 	qc::MG_CoopActivate (game::self ());
 	t0 = QI (E (a)->state == 0.0f);
 	if (t0)
 	{
 		t1 = E (b)->state == 73.0f;
 	}
-	qc::MG_TestCheck (float (QF (t0) && t1), qstr::checkpoint_activation_switches_named);
+	qc::MG_TestCheck (float (QF (t0) && t1), QS ("checkpoint activation switches named spawn set"));
 	int previous = G->lastspawn.ofs ();
 	G->self = Ent (p);
-	qc::MG_TestCheck (float (qc::SelectSpawnPoint (game::self ()).ofs () == b), qstr::coop_respawn_selects_activated);
+	qc::MG_TestCheck (float (qc::SelectSpawnPoint (game::self ()).ofs () == b),
+	                  QS ("coop respawn selects activated checkpoint"));
 	G->lastspawn = Ent (previous);
 	G->coop = oldcoop;
 	bi::remove (Ent (a));
@@ -240,13 +197,13 @@ void MG_ActivationTest ()
 	bi::remove (Ent (e));
 	G->MG_telefrag_victim = Ent (bi::spawn ().ofs ());
 	G->self = G->MG_telefrag_victim;
-	game::self ().set (&qfields::classname, qstr::monster_army);
+	game::self ().set (&qfields::classname, QS ("monster_army"));
 	bi::setorigin (G->self, E (p)->origin + glm::vec3 (128.0f, 0.0f, 32.0f));
 	qc::monster_army ();
 	qc::walkmonster_start_go ();
 	G->MG_telefrag_monster = Ent (bi::spawn ().ofs ());
 	G->self = G->MG_telefrag_monster;
-	game::self ().set (&qfields::classname, qstr::monster_army);
+	game::self ().set (&qfields::classname, QS ("monster_army"));
 	game::self ().set (&qfields::spawnflags, 20.0f);
 	bi::setorigin (G->self, E (G->MG_telefrag_victim)->origin);
 	qc::monster_army ();
@@ -267,7 +224,7 @@ void MG_ActivationTest ()
 		}
 		fog = bi::nextent (Ent (fog)).ofs ();
 	}
-	qc::MG_TestCheck (found, qstr::tfog_flag_emits_authored_teleport_effect);
+	qc::MG_TestCheck (found, QS ("tfog flag emits authored teleport effect and sound helper"));
 	int finish = bi::spawn ().ofs ();
 	Ent (finish).set (&qfields::think, game::Fn (fnum::MG_ActivationTestFinish));
 	Ent (finish).set (&qfields::nextthink, G->time + 0.400000006f);
@@ -280,7 +237,7 @@ void MG_ProgressTest (float request)
 {
 	QCPP_FN (MG_ProgressTest);
 	float t0;
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	int oldself = G->self.ofs ();
 	int oldother = G->other.ofs ();
 	int oldact = G->activator.ofs ();
@@ -305,7 +262,7 @@ void MG_ProgressTest (float request)
 			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// dprint(sprintf("mgprogresstest: map %s total %g active %g deferred %g kills %g health %g max %g\n",mapname,total_monsters,active,dormant,killed_monsters,p.healt
-		bi::dprint (bi::sprintf (qstr::mgprogresstest_map_s_total_g_active,
+		bi::dprint (bi::sprintf (QS ("mgprogresstest: map %s total %g active %g deferred %g kills %g health %g max %g\n"),
 		                         G->mapname,
 		                         G->total_monsters,
 		                         active,
@@ -314,7 +271,7 @@ void MG_ProgressTest (float request)
 		                         E (p)->health,
 		                         E (p)->max_health));
 		// dprint(sprintf("mgprogresstest: shells %g hands %g %g clips %g %g ids %g\n",p.ammo_shells,p.weapon,p.weapon2,p.weaponinst.wi_clip,p.weaponinst2.wi_clip,p.weapon
-		bi::dprint (bi::sprintf (qstr::mgprogresstest_shells_g_hands_g_g,
+		bi::dprint (bi::sprintf (QS ("mgprogresstest: shells %g hands %g %g clips %g %g ids %g\n"),
 		                         E (p)->ammo_shells,
 		                         E (p)->weapon,
 		                         E (p)->weapon2,
@@ -322,7 +279,7 @@ void MG_ProgressTest (float request)
 		                         E (E (p)->weaponinst2)->wi_clip,
 		                         E (E (p)->weaponinst)->wi_uid));
 		// dprint(sprintf("mgprogresstest: offid %g holster %g clip %g id %g flags %g\n",p.weaponinst2.wi_uid,p.holsterweapon0,p.holsterweaponinst0.wi_clip,p.holsterweapon
-		bi::dprint (bi::sprintf (qstr::mgprogresstest_offid_g_holster_g_clip,
+		bi::dprint (bi::sprintf (QS ("mgprogresstest: offid %g holster %g clip %g id %g flags %g\n"),
 		                         E (E (p)->weaponinst2)->wi_uid,
 		                         E (p)->holsterweapon0,
 		                         E (E (p)->holsterweaponinst0)->wi_clip,
@@ -337,7 +294,7 @@ void MG_ProgressTest (float request)
 		G->other = Ent (p);
 		qc::item_health (game::self ());
 		qc::health_touch ();
-		bi::dprint (bi::sprintf (qstr::mghealthtest_ordinary_health_g_max_g, E (p)->health, E (p)->max_health));
+		bi::dprint (bi::sprintf (QS ("mghealthtest: ordinary health %g max %g\n"), E (p)->health, E (p)->max_health));
 		bi::remove (Ent (pickup));
 		if (request == 12.0f)
 		{
@@ -347,7 +304,7 @@ void MG_ProgressTest (float request)
 			Ent (pickup).set (&qfields::spawnflags, qk::H_MEGA);
 			qc::item_health (game::self ());
 			qc::health_touch ();
-			bi::dprint (bi::sprintf (qstr::mghealthtest_mega_health_g_max_g, E (p)->health, E (p)->max_health));
+			bi::dprint (bi::sprintf (QS ("mghealthtest: mega health %g max %g\n"), E (p)->health, E (p)->max_health));
 		}
 	}
 	else if (request == 8.0f)
@@ -364,16 +321,16 @@ void MG_ProgressTest (float request)
 		Ent (p).set (&qfields::holsterweapon0, WID_SUPER_SHOTGUN);
 		Ent (p).set (&qfields::holsterweaponflags0, 0.0f);
 		Ent (p).set (&qfields::holsterweaponinst0, qc::WeaponInst_Carried (WID_SUPER_SHOTGUN, 2.0f, 0.0f));
-		bi::dprint (qstr::mgprogresstest_seeded_independent_hands);
+		bi::dprint (QS ("mgprogresstest: seeded independent hands/holster clips and health\n"));
 	}
 	else
 	{
 		if ((request == 5.0f) || (request == 6.0f))
 		{
-			int e_77508 = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
+			int e_77508 = bi::find (G->world, fld::classname, QS ("trigger_changelevel")).ofs ();
 			while (frame.turn () && e_77508)
 			{
-				float secret = QCPP_SEQ (E (e_77508)->map, qstr::e5sm1) || QCPP_SEQ (E (e_77508)->map, qstr::e5sm2);
+				float secret = QCPP_SEQ (E (e_77508)->map, QS ("e5sm1")) || QCPP_SEQ (E (e_77508)->map, QS ("e5sm2"));
 				float t1 = !secret;
 				t0 = (request == 5.0f) && t1;
 				if (!QI (t0))
@@ -384,7 +341,7 @@ void MG_ProgressTest (float request)
 				{
 					break;
 				}
-				e_77508 = bi::find (Ent (e_77508), fld::classname, qstr::trigger_changelevel).ofs ();
+				e_77508 = bi::find (Ent (e_77508), fld::classname, QS ("trigger_changelevel")).ofs ();
 			}
 			// if(e) { self = e; other = activator = p; changelevel_touch(); dprint(sprintf("mgprogresstest: exit %s -> %s text %s\n", mapname, nextmap, MG_intermissiontext));
 			if (e_77508)
@@ -394,7 +351,7 @@ void MG_ProgressTest (float request)
 				G->other = Ent (p);
 				qc::changelevel_touch ();
 				bi::dprint (
-				    bi::sprintf (qstr::mgprogresstest_exit_s_s_text_s, G->mapname, G->nextmap, G->MG_intermissiontext));
+				    bi::sprintf (QS ("mgprogresstest: exit %s -> %s text %s\n"), G->mapname, G->nextmap, G->MG_intermissiontext));
 			}
 		}
 		else
@@ -407,7 +364,7 @@ void MG_ProgressTest (float request)
 				{
 					if (e_77510)
 					{
-						t0 = !E (e_77510)->MG_deferred || QCPP_SEQ (E (e_77510)->targetname, qstr::empty);
+						t0 = !E (e_77510)->MG_deferred || QCPP_SEQ (E (e_77510)->targetname, QS (""));
 					}
 					t0 = QF (e_77510) && t0;
 					if (!QI (t0))
@@ -421,7 +378,7 @@ void MG_ProgressTest (float request)
 					Ent (relay).set (&qfields::target, E (e_77510)->targetname);
 					G->activator = Ent (p);
 					qc::SUB_UseTargets ();
-					bi::dprint (bi::sprintf (qstr::mgprogresstest_authored_target_relay_s,
+					bi::dprint (bi::sprintf (QS ("mgprogresstest: authored target relay %s activated %s\n"),
 					                         E (relay)->target.bits (),
 					                         E (e_77510)->classname.bits ()));
 					bi::remove (Ent (relay));
@@ -435,10 +392,10 @@ void MG_ProgressTest (float request)
 					qc::ExitIntermission ();
 				}
 				bi::dprint (
-				    bi::sprintf (qstr::mgprogresstest_intermission_g_next_s_nl, G->intermission_running, G->nextmap));
+				    bi::sprintf (QS ("mgprogresstest: intermission %g next %s\n"), G->intermission_running, G->nextmap));
 				if (request == 10.0f)
 				{
-					bi::localcmd (qstr::exec_mgactivation_after_cfg_nl);
+					bi::localcmd (QS ("exec mgactivation_after.cfg\n"));
 				}
 			}
 		}

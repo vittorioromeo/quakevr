@@ -23,12 +23,6 @@ constexpr int enf_atk1 = 5144;
 constexpr int enf_pain = 5200;
 constexpr int enf_die = 5227;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
-constexpr game::StrImm progs_enforcer_mdl {55470}; // "progs/enforcer.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -47,7 +41,7 @@ void enforcer_start ()
 		n = bi::spawn ().ofs ();
 		bi::setorigin (Ent (n), E (G->self)->origin);
 		Ent (n).set (&qfields::angles, E (G->self)->angles);
-		Ent (n).set (&qfields::classname, qstr::monster_enforcer);
+		Ent (n).set (&qfields::classname, QS ("monster_enforcer"));
 		Ent (n).set (&qfields::spawnflags, E (G->self)->spawnflags);
 		Ent (n).set (&qfields::target, E (G->self)->target);
 		Ent (n).set (&qfields::killtarget, E (G->self)->killtarget);
@@ -72,7 +66,7 @@ void enforcer_start ()
 	}
 	Ent (n).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	Ent (n).set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (Ent (n), qstr::progs_enforcer_mdl);
+	bi::setmodel (Ent (n), QS ("progs/enforcer.mdl"));
 	bi::setsize (Ent (n), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	G->self = Ent (n);
 	qc::teleport_glitter (game::self ());

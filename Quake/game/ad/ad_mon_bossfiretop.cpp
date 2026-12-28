@@ -91,22 +91,6 @@ constexpr int ad_ftop_wakeup = 18983;
 constexpr int ad_monster_firetopboss = 18984;
 constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm chthon_attack1_wav {69985}; // "chthon/attack1.wav"
-constexpr game::StrImm chthon_death1_wav {69990}; // "chthon/death1.wav"
-constexpr game::StrImm chthon_lavasplash_wav {69986}; // "chthon/lavasplash.wav"
-constexpr game::StrImm chthon_pain1_wav {69989}; // "chthon/pain1.wav"
-constexpr game::StrImm chthon_sight1_wav {69991}; // "chthon/sight1.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_mon_bosschthon_mdl {69988}; // "progs/mon_bosschthon.mdl"
-constexpr game::StrImm tr_bosschthon {69998}; // "TR_BOSSCHTHON"
-constexpr game::StrImm was_destroyed_by_the_firetop_guardian {70224}; // " was destroyed by the Firetop Guardian\n"
-constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -121,7 +105,7 @@ void ad_ftop_track (Ent self)
 	QCPP_FN (ad_ftop_track);
 	if (self->enemy == G->world)
 	{
-		self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
+		self.set (&qfields::enemy, bi::find (G->world, fld::classname, QS ("player")));
 		if (!self->enemy)
 		{
 			self.set (&qfields::enemy, G->world);
@@ -236,7 +220,7 @@ void ad_ftop_fire (Ent self, glm::vec3 ad_orgofs)
 	{
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::chthon_attack1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("chthon/attack1.wav"), 1.0f, qk::ATTN_NORM);
 	glm::vec3 ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
 	bi::makevectors (ad_offang);
 	glm::vec3 v0 = self->origin;
@@ -304,7 +288,7 @@ static void ad_ftop_death1_act (Ent self)
 	// void() ad_ftop_death1 = [$death1, ad_ftop_death2] {
 	qc::ad_ftop_lightning (self);
 	qc::sound (G->self, qk::CHAN_VOICE, self->ad_death_sound, 1.0f, qk::ATTN_NORM);
-	if (QI (QCPP_SNE (self->noise3, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise3, QS (""))))
 	{
 		qc::ad_trigger_strs (self->noise3, G->self);
 	}
@@ -315,7 +299,7 @@ static void ad_ftop_death9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_ftop_death9 = [$death9, ad_ftop_death10] {
-	qc::sound (self, qk::CHAN_BODY, qstr::chthon_lavasplash_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_BODY, QS ("chthon/lavasplash.wav"), 1.0f, qk::ATTN_NORM);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
@@ -385,15 +369,15 @@ void ad_ftop_deathsequence (Ent self)
 	self.set (&qfields::enemy, G->world);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
-	if (QI (QCPP_SNE (self->noise1, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise1, QS (""))))
 	{
 		self.set (&qfields::ad_movetarget2, bi::find (G->world, fld::targetname, self->noise1));
 	}
-	if (QI (QCPP_SNE (self->noise2, qstr::empty)))
+	if (QI (QCPP_SNE (self->noise2, QS (""))))
 	{
 		self.set (&qfields::ad_movetarget3, bi::find (G->world, fld::targetname, self->noise2));
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::misc_power_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("misc/power.wav"), 1.0f, qk::ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::ad_attack_finished, G->time + 1.5f);
 	self.set (&qfields::lip, qbi::random ());
@@ -457,7 +441,7 @@ void ad_ftop_wakeup (Ent self)
 	self.set (&qfields::use, game::Fn (fnum::ad_ftop_deathsequence));
 	if (G->ad_ext_dppart != 0.0f)
 	{
-		self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (qstr::tr_bosschthon));
+		self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (QS ("TR_BOSSCHTHON")));
 	}
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
@@ -475,19 +459,19 @@ void ad_monster_firetopboss (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_bosschthon_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_bosschthon.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_LAVA));
-	bi::precache_sound (qstr::chthon_attack1_wav);
-	bi::precache_sound (qstr::weapons_rocket1i_wav);
-	bi::precache_sound (qstr::misc_power_wav);
-	self.set (&qfields::ad_pain_sound, qstr::chthon_pain1_wav);
+	bi::precache_sound (QS ("chthon/attack1.wav"));
+	bi::precache_sound (QS ("weapons/rocket1i.wav"));
+	bi::precache_sound (QS ("misc/power.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("chthon/pain1.wav"));
 	bi::precache_sound (self->ad_pain_sound);
-	self.set (&qfields::ad_death_sound, qstr::chthon_death1_wav);
+	self.set (&qfields::ad_death_sound, QS ("chthon/death1.wav"));
 	bi::precache_sound (self->ad_death_sound);
-	self.set (&qfields::ad_sight_sound, qstr::chthon_sight1_wav);
+	self.set (&qfields::ad_sight_sound, QS ("chthon/sight1.wav"));
 	bi::precache_sound (self->ad_sight_sound);
-	bi::precache_sound (qstr::chthon_lavasplash_wav);
+	bi::precache_sound (QS ("chthon/lavasplash.wav"));
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// Static item, no movement
@@ -502,7 +486,7 @@ void ad_monster_firetopboss (Ent self)
 	self.set (&qfields::ad_bossflag, 1.0f);
 	// Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_destroyed_by_the_firetop_guardian);
+	self.set (&qfields::ad_deathstring, QS (" was destroyed by the Firetop Guardian\n"));
 	// Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	qc::ad_setup_passivestate_boss (self);
@@ -578,7 +562,7 @@ static constexpr game::Frame frames_ad_mon_bossfiretop[] = {
 	{fnum::ad_ftop_shockc10, 105, fnum::ad_ftop_death1, ad_ftop_shockc10_act}, // $shockc10
 
 	// ad/ad_mon_bossfiretop.qc:278
-	{fnum::ad_ftop_rise1, 0, fnum::ad_ftop_rise2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::chthon_lavasplash_wav, 1.0f, qk::ATTN_NORM); }}, // $rise1
+	{fnum::ad_ftop_rise1, 0, fnum::ad_ftop_rise2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, QS ("chthon/lavasplash.wav"), 1.0f, qk::ATTN_NORM); }}, // $rise1
 	{fnum::ad_ftop_rise2, 1, fnum::ad_ftop_rise3, ad_ftop_rise2_act}, // $rise2
 	{fnum::ad_ftop_rise3, 2, fnum::ad_ftop_rise4}, // $rise3
 	{fnum::ad_ftop_rise4, 3, fnum::ad_ftop_rise5}, // $rise4

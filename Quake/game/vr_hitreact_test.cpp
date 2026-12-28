@@ -22,17 +22,6 @@ namespace fnum
 {
 constexpr int VR_TestHit_One = 3887;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm hitwatch_3f_s_frame_g_at {58501}; // "hitwatch: %.3f %s frame %g at %v health %g enemy %s state..."
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm test_hit_g_monsters_struck_nl {58502}; // "test hit: %g monsters struck\n"
-constexpr game::StrImm test_hit_no_live_monster_nl {58503}; // "test hit: no live monster\n"
-constexpr game::StrImm test_hit_s_at_v_health {58504}; // "test hit: %s at %v (health %g) struck %g at %v for %g\n"
-constexpr game::StrImm vr_test_hit {53303}; // "vr_test_hit"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -46,7 +35,7 @@ void VR_TestHit_Frame ()
 	QCPP_ENTERF (3886);
 	if ((G->vr_hr_watch != G->world) && (G->time < G->vr_hr_watch_until))
 	{
-		bi::dprint (bi::sprintf (qstr::hitwatch_3f_s_frame_g_at,
+		bi::dprint (bi::sprintf (QS ("hitwatch: %.3f %s frame %g at %v health %g enemy %s state %g\n"),
 		                         G->time,
 		                         E (G->vr_hr_watch)->classname.bits (),
 		                         E (G->vr_hr_watch)->frame,
@@ -61,8 +50,8 @@ void VR_TestHit_Frame ()
 		QCPP_LEAVE ();
 		return;
 	}
-	bi::cvar_set (qstr::vr_test_hit, qstr::n0);
-	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	bi::cvar_set (QS ("vr_test_hit"), QS ("0"));
+	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	float all = qbi::cvar_hget (G->cvarh_vr_test_hit_all);
 	int best = G->world.ofs ();
 	float bestD = 100000.0f;
@@ -95,13 +84,13 @@ void VR_TestHit_Frame ()
 	}
 	if (all != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::test_hit_g_monsters_struck_nl, count));
+		bi::dprint (bi::sprintf (QS ("test hit: %g monsters struck\n"), count));
 		QCPP_LEAVE ();
 		return;
 	}
 	if (best == G->world.ofs ())
 	{
-		bi::dprint (qstr::test_hit_no_live_monster_nl);
+		bi::dprint (QS ("test hit: no live monster\n"));
 		QCPP_LEAVE ();
 		return;
 	}
@@ -148,8 +137,13 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 		G->vr_hr_watch_until = G->time + qbi::cvar_hget (G->cvarh_vr_test_hit_watch);
 	}
 	float dmg = qbi::min_ (qbi::cvar_hget (G->cvarh_vr_test_hit_damage), E (best)->health - 1.0f);
-	bi::dprint (
-	    bi::sprintf (qstr::test_hit_s_at_v_health, E (best)->classname.bits (), E (best)->origin, E (best)->health, part, at, dmg));
+	bi::dprint (bi::sprintf (QS ("test hit: %s at %v (health %g) struck %g at %v for %g\n"),
+	                         E (best)->classname.bits (),
+	                         E (best)->origin,
+	                         E (best)->health,
+	                         part,
+	                         at,
+	                         dmg));
 	if (dmg > 0.0f)
 	{
 		if (qbi::cvar_hget (G->cvarh_vr_test_hit_calm) != 0.0f)

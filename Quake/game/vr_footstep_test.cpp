@@ -35,22 +35,6 @@ constexpr int VR_FST_At = 21248;
 constexpr int VR_FST_Next = 21249;
 constexpr int VR_Footstep_TestFrame = 21250;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
-constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
-constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm vr_footstep_info_nl_vr_footstep {73848}; // "vr_footstep_info\nvr_footstep_report\n"
-constexpr game::StrImm vr_fst_goal {73845}; // "vr_fst_goal"
-constexpr game::StrImm vr_fst_prey {73846}; // "vr_fst_prey"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -63,7 +47,7 @@ namespace qc
 glm::vec3 VR_FST_Way ()
 {
 	QCPP_FN (VR_FST_Way);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	glm::vec3 best = glm::vec3 (1.0f, 0.0f, 0.0f);
 	float most = 0.0f;
 	float a = 0.0f;
@@ -137,33 +121,33 @@ game::Str VR_FST_Class ()
 	QCPP_FN (VR_FST_Class);
 	if (G->vr_fst_case == 1.0f)
 	{
-		return qstr::monster_army;
+		return QS ("monster_army");
 	}
 	if (G->vr_fst_case == 2.0f)
 	{
-		return qstr::monster_enforcer;
+		return QS ("monster_enforcer");
 	}
 	if (G->vr_fst_case == 3.0f)
 	{
-		return qstr::monster_knight;
+		return QS ("monster_knight");
 	}
 	if (G->vr_fst_case == 4.0f)
 	{
-		return qstr::monster_hell_knight;
+		return QS ("monster_hell_knight");
 	}
 	if (G->vr_fst_case == 5.0f)
 	{
-		return qstr::monster_zombie;
+		return QS ("monster_zombie");
 	}
 	if (G->vr_fst_case == 6.0f)
 	{
-		return qstr::monster_ogre;
+		return QS ("monster_ogre");
 	}
 	if (G->vr_fst_case == 7.0f)
 	{
-		return qstr::monster_demon1;
+		return QS ("monster_demon1");
 	}
-	return qstr::monster_shambler;
+	return QS ("monster_shambler");
 }
 
 // vr_footstep_test.qc:75
@@ -215,7 +199,7 @@ void VR_Footstep_TestFrame ()
 	{
 		return;
 	}
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (!p)
 	{
 		return;
@@ -227,9 +211,9 @@ void VR_Footstep_TestFrame ()
 		G->vr_fst_home = E (p)->origin;
 		G->vr_fst_way = qc::VR_FST_Way ();
 		G->vr_fst_goal = Ent (bi::spawn ().ofs ());
-		G->vr_fst_goal.set (&qfields::classname, qstr::vr_fst_goal);
+		G->vr_fst_goal.set (&qfields::classname, QS ("vr_fst_goal"));
 		G->vr_fst_prey = Ent (bi::spawn ().ofs ());
-		G->vr_fst_prey.set (&qfields::classname, qstr::vr_fst_prey);
+		G->vr_fst_prey.set (&qfields::classname, QS ("vr_fst_prey"));
 		G->vr_fst_prey.set (&qfields::health, 100.0f);
 		G->vr_fst_prey.set (&qfields::takedamage, qk::DAMAGE_NO);
 		G->vr_fst_prey.set (&qfields::flags, qk::FL_NOTARGET);
@@ -242,7 +226,7 @@ void VR_Footstep_TestFrame ()
 			{
 				int oself = G->self.ofs ();
 				G->self = Ent (bi::spawn ().ofs ());
-				game::self ().set (&qfields::classname, qstr::monster_army);
+				game::self ().set (&qfields::classname, QS ("monster_army"));
 				glm::vec3 v0 = qc::VR_FST_At (200.0f + (qbi::floor (i / 6.0f) * 48.0f));
 				bi::setorigin (G->self,
 				               v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) *
@@ -275,7 +259,7 @@ void VR_Footstep_TestFrame ()
 		if ((G->time >= G->vr_fst_until) && (G->vr_fst_case == 1000.0f))
 		{
 			G->vr_fst_case = 1001.0f;
-			bi::localcmd (qstr::vr_footstep_info_nl_vr_footstep);
+			bi::localcmd (QS ("vr_footstep_info\nvr_footstep_report\n"));
 		}
 		return;
 	}

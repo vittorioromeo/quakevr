@@ -46,23 +46,6 @@ constexpr int VR_RPK_One = 2984;
 constexpr int VR_RunPickups_MapSpawned = 2985;
 constexpr int PlaceItem = 803;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm anything_goes {57197}; // "anything goes"
-constexpr game::StrImm assertion_failure_nl_vr_rpk_add {57163}; // "Assertion failure!\n'VR_RPK_Add' at 108\nExpression is fa..."
-constexpr game::StrImm balanced {57198}; // "balanced"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm item_armorinv {57180}; // "item_armorinv"
-constexpr game::StrImm item_armorinv_2 {51090}; // "item_armorInv"
-constexpr game::StrImm item_health {54263}; // "item_health"
-constexpr game::StrImm pickup_tier {57171}; // "pickup_tier"
-constexpr game::StrImm randomized_pickups_s_g_of_g {57196}; // "Randomized pickups (%s): %g of %g items swapped, %g kept ..."
-constexpr game::StrImm randomized_pickups_s_is_not_classified {
-    57182}; // "Randomized pickups: %s is not classified: pickup_tier in ..."
-constexpr game::StrImm randomized_pickups_s_weapon_g_is {57181}; // "Randomized pickups: %s (weapon %g) is not classified: pic..."
-constexpr game::StrImm vr {57195}; // "vr"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -79,7 +62,7 @@ void VR_RPK_Add (Str c, float sf, float cat, float tier, float wid, float aid, f
 	// if(vr_rpk_nrows >= RPK_ROWS_MAX) { ASSERT(FALSE); return; }
 	if (G->vr_rpk_nrows >= 48.0f)
 	{
-		bi::bprint (qstr::assertion_failure_nl_vr_rpk_add);
+		bi::bprint (QS ("Assertion failure!\n'VR_RPK_Add' at 108\nExpression is false: 'FALSE'\n"));
 		return;
 	}
 	game::ref (G->vr_rpk_rcls, G->vr_rpk_nrows) = c.id ();
@@ -97,7 +80,8 @@ float VR_RPK_WeaponTier (float wid)
 {
 	QCPP_FN (VR_RPK_WeaponTier);
 	// float(float wid) VR_RPK_WeaponTier = { return weaponvalue(VR_WEAPONS[wid].model, "pickup_tier"); };
-	return bi::weaponvalue (Str (QI (F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 4.0f, 416)))), qstr::pickup_tier);
+	return bi::weaponvalue (Str (QI (F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 4.0f, 416)))),
+	                        QS ("pickup_tier"));
 }
 
 // vr_run_pickups.qc:123
@@ -136,7 +120,7 @@ void VR_RPK_Build ()
 		while (frame.turn () && (wid <= WID_LAST))
 		{
 			// if(VR_WEAPONS[wid].classname != "" && VR_RPK_WeaponTier(wid) == t)
-			t0 = QCPP_SNE (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), qstr::empty);
+			t0 = QCPP_SNE (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), QS (""));
 			if (QI (t0))
 			{
 				t1 = qc::VR_RPK_WeaponTier (wid) == t;
@@ -155,7 +139,7 @@ void VR_RPK_Build ()
 		i = 0.0f;
 		while (frame.turn () && (i < 3.0f))
 		{
-			if (bi::weaponvalue (Str (QI (qc::AD_UpgradeVRModel (i).bits ())), qstr::pickup_tier) == t)
+			if (bi::weaponvalue (Str (QI (qc::AD_UpgradeVRModel (i).bits ())), QS ("pickup_tier")) == t)
 			{
 				float uw = qc::AD_UpgradeWid (i);
 				int t97 = qc::AD_UpgradeMapClass (i).id ();
@@ -227,12 +211,12 @@ float VR_RPK_RowOf (Ent e)
 	}
 	int c = E (e)->classname.id ();
 	// (both spellings spawn it)
-	if (QCPP_SEQ (c, qstr::item_armorinv))
+	if (QCPP_SEQ (c, QS ("item_armorinv")))
 	{
-		c = qstr::item_armorinv_2.id ();
+		c = QS ("item_armorInv").id ();
 	}
 	float vari = 0.0f;
-	if (QCPP_SEQ (c, qstr::item_health))
+	if (QCPP_SEQ (c, QS ("item_health")))
 	{
 		vari = (float)((int)E (e)->spawnflags & (int)qk::H_ROTTEN) != 0.0f
 		           ? qk::H_ROTTEN
@@ -273,7 +257,7 @@ float VR_RPK_Unclassified ()
 	while (frame.turn () && (wid <= WID_LAST))
 	{
 		// if(VR_WEAPONS[wid].classname == "" || VR_RPK_WeaponTier(wid) != -2) continue;
-		t0 = QCPP_SEQ (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), qstr::empty);
+		t0 = QCPP_SEQ (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), QS (""));
 		if (!QI (t0))
 		{
 			t1 = qc::VR_RPK_WeaponTier (wid) != -2.0f;
@@ -289,7 +273,11 @@ float VR_RPK_Unclassified ()
 			F (OFS_PARM0) = (wid * 13.0f) + 4.0f;
 			t0 = QF (t90);
 			int t91 = I (g::VR_WEAPONS_ + game::arrayIndex (F (OFS_PARM0), 416));
-			bi::dprint (bi::sprintf (qstr::randomized_pickups_s_weapon_g_is, t0, wid, QF (t91)));
+			bi::dprint (
+			    bi::sprintf (QS ("Randomized pickups: %s (weapon %g) is not classified: pickup_tier in its quakevr/data/weapons.txt slot (%s)\n"),
+			                 t0,
+			                 wid,
+			                 QF (t91)));
 		}
 		wid = wid + 1.0f;
 	}
@@ -297,7 +285,7 @@ float VR_RPK_Unclassified ()
 	float i = 0.0f;
 	while (frame.turn () && (i < 3.0f))
 	{
-		if (bi::weaponvalue (Str (QI (qc::AD_UpgradeVRModel (i).bits ())), qstr::pickup_tier) != -2.0f)
+		if (bi::weaponvalue (Str (QI (qc::AD_UpgradeVRModel (i).bits ())), QS ("pickup_tier")) != -2.0f)
 		{
 		}
 		else
@@ -306,7 +294,10 @@ float VR_RPK_Unclassified ()
 			int t92 = qc::AD_UpgradeMapClass (i).id ();
 			t0 = QF (t92);
 			int t93 = qc::AD_UpgradeVRModel (i).id ();
-			bi::dprint (bi::sprintf (qstr::randomized_pickups_s_is_not_classified, t0, QF (t93)));
+			bi::dprint (
+			    bi::sprintf (QS ("Randomized pickups: %s is not classified: pickup_tier in its weapons.txt slot (%s)\n"),
+			                 t0,
+			                 QF (t93)));
 		}
 		i = i + 1.0f;
 	}
@@ -351,8 +342,7 @@ float VR_RPK_HeldMask (float items)
 float VR_RPK_Protected (Ent e)
 {
 	QCPP_FN (VR_RPK_Protected);
-	if (QCPP_SNE (E (e)->targetname, qstr::empty) || QCPP_SNE (E (e)->target, qstr::empty) ||
-	    QCPP_SNE (E (e)->killtarget, qstr::empty))
+	if (QCPP_SNE (E (e)->targetname, QS ("")) || QCPP_SNE (E (e)->target, QS ("")) || QCPP_SNE (E (e)->killtarget, QS ("")))
 	{
 		return 1.0f;
 	}
@@ -650,7 +640,7 @@ void VR_RunPickups_MapSpawned (float held)
 	float t0 = (!mode) || G->deathmatch;
 	if (!QI (t0))
 	{
-		t1 = QCPP_SEQ (bi::substring (G->mapname, 0.0f, 2.0f).id (), qstr::vr);
+		t1 = QCPP_SEQ (bi::substring (G->mapname, 0.0f, 2.0f).id (), QS ("vr"));
 	}
 	if (t0 || t1)
 	{
@@ -711,8 +701,8 @@ void VR_RunPickups_MapSpawned (float held)
 		}
 		e = next;
 	}
-	bi::dprint (bi::sprintf (qstr::randomized_pickups_s_g_of_g,
-	                         mode >= 2.0f ? qstr::anything_goes.id () : qstr::balanced.id (),
+	bi::dprint (bi::sprintf (QS ("Randomized pickups (%s): %g of %g items swapped, %g kept for the map (seed %g)\n"),
+	                         mode >= 2.0f ? QS ("anything goes").id () : QS ("balanced").id (),
 	                         G->vr_rpk_swapped,
 	                         G->vr_rpk_seen,
 	                         G->vr_rpk_kept,

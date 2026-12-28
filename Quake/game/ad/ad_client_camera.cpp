@@ -26,29 +26,6 @@ constexpr int ad_CycleIntermissionCamera = 10435;
 constexpr int ad_StartIntermissionCamera = 10436;
 constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm as_the_corpse_of_the_monstrous {56508}; // "As the corpse of the monstrous entity\nChthon sinks back ..."
-constexpr game::StrImm as_the_corpse_of_the_monstrous_2 {56509}; // "As the corpse of the monstrous entity\nChthon sinks back ..."
-constexpr game::StrImm despite_the_awful_might_of_the {56515}; // "Despite the awful might of the Elder\nWorld, you have ach..."
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm info_intermission {56502}; // "info_intermission"
-constexpr game::StrImm info_player_deathmatch {56544}; // "info_player_deathmatch"
-constexpr game::StrImm info_player_start {56503}; // "info_player_start"
-constexpr game::StrImm intermissions_found {67915}; // "........ Intermissions found ("
-constexpr game::StrImm intermissions_missing_nl {67916}; // "........ Intermissions missing!\n"
-constexpr game::StrImm maps_e1m7_bsp {56507}; // "maps/e1m7.bsp"
-constexpr game::StrImm maps_e2m6_bsp {56510}; // "maps/e2m6.bsp"
-constexpr game::StrImm maps_e3m6_bsp {56512}; // "maps/e3m6.bsp"
-constexpr game::StrImm maps_e4m7_bsp {56514}; // "maps/e4m7.bsp"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm now_you_have_all_four_runes {56525}; // "Now, you have all four Runes. You sense\ntremendous invis..."
-constexpr game::StrImm registered {51097}; // "registered"
-constexpr game::StrImm the_charred_viscera_of_diabolic_horrors {
-    56513}; // "The charred viscera of diabolic horrors\nbubble viscously..."
-constexpr game::StrImm the_rune_of_black_magic_throbs {56511}; // "The Rune of Black Magic throbs evilly in\nyour hand and w..."
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -65,7 +42,7 @@ void ad_SetupIntermissionCamera ()
 	{
 		return;
 	}
-	int ad_intercam = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
+	int ad_intercam = bi::find (G->world, fld::classname, QS ("info_intermission")).ofs ();
 	int ad_prevcam = G->world.ofs ();
 	if (ad_intercam)
 	{
@@ -82,20 +59,20 @@ void ad_SetupIntermissionCamera ()
 			}
 			ad_prevcam = ad_intercam;
 			G->ad_camera_ent.set (&qfields::count, E (G->ad_camera_ent)->count + 1.0f);
-			ad_intercam = bi::find (Ent (ad_intercam), fld::classname, qstr::info_intermission).ofs ();
+			ad_intercam = bi::find (Ent (ad_intercam), fld::classname, QS ("info_intermission")).ofs ();
 		}
 		Ent (ad_prevcam).set (&qfields::owner, G->ad_camera_ent);
-		game::dprint (qstr::intermissions_found, E (G->ad_camera_ent)->count, qstr::nl);
+		game::dprint (QS ("\333\303\301\315\305\322\301\335 Intermissions found ("), E (G->ad_camera_ent)->count, QS (")\n"));
 		return;
 	}
-	bi::dprint (qstr::intermissions_missing_nl);
+	bi::dprint (QS ("\333\303\301\315\305\322\301\335 Intermissions missing!\n"));
 	if (G->deathmatch != 0.0f)
 	{
-		ad_intercam = bi::find (G->world, fld::classname, qstr::info_player_deathmatch).ofs ();
+		ad_intercam = bi::find (G->world, fld::classname, QS ("info_player_deathmatch")).ofs ();
 	}
 	else
 	{
-		ad_intercam = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
+		ad_intercam = bi::find (G->world, fld::classname, QS ("info_player_start")).ofs ();
 	}
 	if (!ad_intercam)
 	{
@@ -126,51 +103,56 @@ void ad_FinishIntermissionCamera ()
 	G->ad_intermission_running = G->ad_intermission_running + 1.0f;
 	if (G->ad_intermission_running == qk::ad_INTERMISSION_RUNE)
 	{
-		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e1m7_bsp))
+		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e1m7.bsp")))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 			qc::WriteByte (to::everyone (), 2.0f);
 			qc::WriteByte (to::everyone (), 3.0f);
-			if (!QI (bi::cvar (qstr::registered)))
+			if (!QI (bi::cvar (QS ("registered"))))
 			{
 				qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 				// WriteString (ad_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-				qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous);
+				qc::WriteString (to::everyone (),
+				                 QS ("As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now that you have\nconquered the Dimension of the Doomed,\nrealm of Earth Magic, you are ready to\ncomplete your task in the other three\nhaunted lands of Quake. Or are you? If\nyou don't register Quake, you'll never\nknow what awaits you in the Realm of\nBlack Magic, the Netherworld, and the\nElder World!"));
 				return;
 			}
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (ad_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-			qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous_2);
+			qc::WriteString (to::everyone (),
+			                 QS ("As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now that you have\nconquered the Dimension of the Doomed,\nrealm of Earth Magic, you are ready to\ncomplete your task. A Rune of magic\npower lies at the end of each haunted\nland of Quake. Go forth, seek the\ntotality of the four Runes!"));
 			return;
 		}
-		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e2m6_bsp))
+		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e2m6.bsp")))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 			qc::WriteByte (to::everyone (), 2.0f);
 			qc::WriteByte (to::everyone (), 3.0f);
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (ad_MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hel
-			qc::WriteString (to::everyone (), qstr::the_rune_of_black_magic_throbs);
+			qc::WriteString (to::everyone (),
+			                 QS ("The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hell-Mother; Shub-Niggurath!\nYou now know that she is behind all the\nterrible plotting which has led to so\nmuch death and horror. But she is not\ninviolate! Armed with this Rune, you\nrealize that once all four Runes are\ncombined, the gate to Shub-Niggurath's\nPit will open, and you can face the\nWitch-Goddess herself in her frightful\notherworld cathedral."));
 			return;
 		}
-		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e3m6_bsp))
+		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e3m6.bsp")))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 			qc::WriteByte (to::everyone (), 2.0f);
 			qc::WriteByte (to::everyone (), 3.0f);
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (ad_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its
-			qc::WriteString (to::everyone (), qstr::the_charred_viscera_of_diabolic_horrors);
+			qc::WriteString (to::everyone (),
+			                 QS ("The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its terrible secrets blight\nyour mind. Gathering the shreds of your\ncourage, you shake the devil's shackles\nfrom your soul, and become ever more\nhard and determined to destroy the\nhideous creatures whose mere existence\nthreatens the souls and psyches of all\nthe population of Earth."));
 			return;
 		}
-		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e4m7_bsp))
+		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e4m7.bsp")))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 			qc::WriteByte (to::everyone (), 2.0f);
 			qc::WriteByte (to::everyone (), 3.0f);
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (ad_MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyo
-			qc::WriteString (to::everyone (), qstr::despite_the_awful_might_of_the);
+			qc::WriteString (to::everyone (),
+			                 QS ("Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyond good and evil,\nbeyond life and death, the Rune\npulsates, heavy with import. Patient and\npotent, the Elder Being Shub-Niggurath\nweaves her dire plans to clear off all\nlife from the Earth, and bring her own\nfoul offspring to our world! For all the\ndwellers in these nightmare dimensions\nare her descendants! Once all Runes of\nmagic power are united, the energy\nbehind them will blast open the Gateway\nto Shub-Niggurath, and you can travel\nthere to foil the Hell-Mother's plots\nin person."));
 			return;
 		}
 		qc::ad_GotoNextMap ();
@@ -178,7 +160,7 @@ void ad_FinishIntermissionCamera ()
 	}
 	if (G->ad_intermission_running == qk::ad_INTERMISSION_ENDGAME)
 	{
-		if (!QI (bi::cvar (qstr::registered)))
+		if (!QI (bi::cvar (QS ("registered"))))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_SELLSCREEN);
 			return;
@@ -189,7 +171,8 @@ void ad_FinishIntermissionCamera ()
 		}
 		qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 		// WriteString (ad_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to
-		qc::WriteString (to::everyone (), qstr::now_you_have_all_four_runes);
+		qc::WriteString (to::everyone (),
+		                 QS ("Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to use the Runes Herself to\nclear off the Earth, but now instead,\nyou will use them to enter her home and\nconfront her as an avatar of avenging\nEarth-life. If you defeat her, you will\nbe remembered forever as the savior of\nthe planet. If she conquers, it will be\nas if you had never been born."));
 		return;
 	}
 	qc::ad_GotoNextMap ();
@@ -224,10 +207,10 @@ void ad_NextIntermissionCamera ()
 		self.set (&qfields::solid, qk::SOLID_NOT);
 		bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	}
-	if (QI (QCPP_SNE (E (self->goalentity)->target, qstr::empty)))
+	if (QI (QCPP_SNE (E (self->goalentity)->target, QS (""))))
 	{
 		qc::ad_trigger_strs (Str (QI (E (self->goalentity)->target.bits ())), G->self);
-		self->goalentity.set (&qfields::target, qstr::empty);
+		self->goalentity.set (&qfields::target, QS (""));
 	}
 	if (G->ad_fog_active && (G->ad_fog_active != 0.0f) && (E (self->goalentity)->fog_density > 0.0f))
 	{
@@ -237,7 +220,7 @@ void ad_NextIntermissionCamera ()
 	{
 		qc::ad_fade_skyfog (E (self->goalentity)->ad_skyfog_density, E (self->goalentity)->speed);
 	}
-	if (QI (QCPP_SNE (E (self->goalentity)->ad_skybox, qstr::empty)))
+	if (QI (QCPP_SNE (E (self->goalentity)->ad_skybox, QS (""))))
 	{
 		G->ad_trig_skybox = E (self->goalentity)->ad_skybox;
 		qc::ad_trigger_skybox_change (G->self);

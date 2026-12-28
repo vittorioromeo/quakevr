@@ -126,32 +126,6 @@ constexpr int ad_minion_gargoyle = 15642;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_GargoyleCheckAttack = 10288;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cannot_be_perch_and_statue_nl {69187}; // ".......... Cannot be perch and statue!\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm gargoyle_attack1_wav {68597}; // "gargoyle/attack1.wav"
-constexpr game::StrImm gargoyle_death1_wav {69169}; // "gargoyle/death1.wav"
-constexpr game::StrImm gargoyle_idle1_wav {69174}; // "gargoyle/idle1.wav"
-constexpr game::StrImm gargoyle_pain100_wav {69181}; // "gargoyle/pain100.wav"
-constexpr game::StrImm gargoyle_pain75_wav {69180}; // "gargoyle/pain75.wav"
-constexpr game::StrImm gargoyle_perch1_wav {69175}; // "gargoyle/perch1.wav"
-constexpr game::StrImm gargoyle_perch2_wav {69176}; // "gargoyle/perch2.wav"
-constexpr game::StrImm gargoyle_sight1_wav {69182}; // "gargoyle/sight1.wav"
-constexpr game::StrImm gargoyle_swoop1_wav {69177}; // "gargoyle/swoop1.wav"
-constexpr game::StrImm gargoyle_swoop1hit_wav {69179}; // "gargoyle/swoop1hit.wav"
-constexpr game::StrImm gargoyle_swoop2_wav {69178}; // "gargoyle/swoop2.wav"
-constexpr game::StrImm gargoyle_wings1_wav {69147}; // "gargoyle/wings1.wav"
-constexpr game::StrImm monster_gargoyle {57096}; // "monster_gargoyle"
-constexpr game::StrImm progs_gib_gargwing1_mdl {69172}; // "progs/gib_gargwing1.mdl"
-constexpr game::StrImm progs_gib_gargwing2_mdl {69173}; // "progs/gib_gargwing2.mdl"
-constexpr game::StrImm progs_h_gargoyle_mdl {69171}; // "progs/h_gargoyle.mdl"
-constexpr game::StrImm progs_mon_gargoyle_mdl {69170}; // "progs/mon_gargoyle.mdl"
-constexpr game::StrImm statue_idle1_wav {68719}; // "statue/idle1.wav"
-constexpr game::StrImm statue_idle2_wav {68720}; // "statue/idle2.wav"
-constexpr game::StrImm was_burned_by_a_gargoyle_nl {69186}; // " was burned by a Gargoyle\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -164,7 +138,7 @@ namespace qc
 void ad_gargoylewings (Ent self)
 {
 	QCPP_FN (ad_gargoylewings);
-	qc::sound (self, qk::CHAN_ITEM, qstr::gargoyle_wings1_wav, 1.0f, qk::ATTN_IDLE);
+	qc::sound (self, qk::CHAN_ITEM, QS ("gargoyle/wings1.wav"), 1.0f, qk::ATTN_IDLE);
 }
 
 // ad/ad_mon_gargoyle.qc:81
@@ -215,7 +189,7 @@ void ad_garg_fbthrow (Ent self)
 void ad_garg_fbfinish (Ent self)
 {
 	QCPP_FN (ad_garg_fbfinish);
-	bi::setmodel (self->ad_attachment, qstr::empty);
+	bi::setmodel (self->ad_attachment, QS (""));
 	self->ad_attachment.set (&qfields::state, qk::ad_STATE_OFF);
 }
 
@@ -252,7 +226,7 @@ void ad_garg_fbupdate (Ent self, float ad_fbframe, glm::vec3 ad_fbofs)
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
-		qc::sound (self, qk::CHAN_WEAPON, qstr::gargoyle_attack1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("gargoyle/attack1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	// Turn towards enemy
 	qc::ad_ai_face (self);
@@ -451,7 +425,7 @@ void ad_garg_die ()
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::gargoyle_death1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("gargoyle/death1.wav"), 1.0f, qk::ATTN_NORM);
 		// reset all flag conditions
 		game::self ().set (&qfields::flags, qk::FL_MONSTER);
 		// Affected by gravity
@@ -472,12 +446,12 @@ void ad_monster_gargoyle ()
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_gargoyle_mdl);
-	self.set (&qfields::ad_headmdl, qstr::progs_h_gargoyle_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_gargoyle.mdl"));
+	self.set (&qfields::ad_headmdl, QS ("progs/h_gargoyle.mdl"));
 	// Left wing
-	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_gargwing1_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/gib_gargwing1.mdl"));
 	// Right wing
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_gargwing2_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_gargwing2.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	// FB growing 8 frames
@@ -486,24 +460,24 @@ void ad_monster_gargoyle ()
 	bi::precache_model (Str (G->ad_MODEL_PROJ_GARGOYLE));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
-	self.set (&qfields::ad_idle_sound, qstr::gargoyle_idle1_wav);
-	self.set (&qfields::ad_idle_soundcom, qstr::gargoyle_perch1_wav);
-	self.set (&qfields::ad_idle_soundcom2, qstr::gargoyle_perch2_wav);
+	self.set (&qfields::ad_idle_sound, QS ("gargoyle/idle1.wav"));
+	self.set (&qfields::ad_idle_soundcom, QS ("gargoyle/perch1.wav"));
+	self.set (&qfields::ad_idle_soundcom2, QS ("gargoyle/perch2.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_soundcom);
 	bi::precache_sound (self->ad_idle_soundcom2);
 	// Doom imp fireball!
-	bi::precache_sound (qstr::gargoyle_attack1_wav);
-	bi::precache_sound (qstr::gargoyle_swoop1_wav);
-	bi::precache_sound (qstr::gargoyle_swoop2_wav);
-	bi::precache_sound (qstr::gargoyle_swoop1hit_wav);
-	bi::precache_sound (qstr::gargoyle_wings1_wav);
-	self.set (&qfields::ad_pain_sound, qstr::gargoyle_pain75_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::gargoyle_pain100_wav);
+	bi::precache_sound (QS ("gargoyle/attack1.wav"));
+	bi::precache_sound (QS ("gargoyle/swoop1.wav"));
+	bi::precache_sound (QS ("gargoyle/swoop2.wav"));
+	bi::precache_sound (QS ("gargoyle/swoop1hit.wav"));
+	bi::precache_sound (QS ("gargoyle/wings1.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("gargoyle/pain75.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("gargoyle/pain100.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
-	bi::precache_sound (qstr::gargoyle_death1_wav);
-	self.set (&qfields::ad_sight_sound, qstr::gargoyle_sight1_wav);
+	bi::precache_sound (QS ("gargoyle/death1.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("gargoyle/sight1.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	if (self->ad_poisonous != 0.0f)
 	{
@@ -578,7 +552,7 @@ void ad_setup_gargoyle ()
 	}
 	// fireball start location
 	self.set (&qfields::ad_attack_offset, glm::vec3 (16.0f, 28.0f, 22.0f));
-	self.set (&qfields::ad_deathstring, qstr::was_burned_by_a_gargoyle_nl);
+	self.set (&qfields::ad_deathstring, QS (" was burned by a Gargoyle\n"));
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
 	self.set (&qfields::ad_resist_cells, 0.0f);
@@ -603,7 +577,7 @@ void ad_setup_gargoyle ()
 	}
 	if (t0 && t1)
 	{
-		bi::dprint (qstr::cannot_be_perch_and_statue_nl);
+		bi::dprint (QS ("\333\307\301\322\307\317\331\314\305\335 Cannot be perch and statue!\n"));
 		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_MON_GARGOYLE_PERCH);
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GARGOYLE_PERCH) != 0.0f)
@@ -615,8 +589,8 @@ void ad_setup_gargoyle ()
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
 	{
-		self.set (&qfields::ad_idle_sound, qstr::statue_idle1_wav);
-		self.set (&qfields::ad_idle_sound2, qstr::statue_idle2_wav);
+		self.set (&qfields::ad_idle_sound, QS ("statue/idle1.wav"));
+		self.set (&qfields::ad_idle_sound2, QS ("statue/idle2.wav"));
 		bi::precache_sound (self->ad_idle_sound);
 		bi::precache_sound (self->ad_idle_sound2);
 		// Start as a statue
@@ -668,7 +642,7 @@ void ad_minion_gargoyle (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	qc::ad_update_minioncount (G->self, 1.0f);
 	int ad_minion = bi::spawn ().ofs ();
 	// For function searching
-	Ent (ad_minion).set (&qfields::classname, qstr::monster_gargoyle);
+	Ent (ad_minion).set (&qfields::classname, QS ("monster_gargoyle"));
 	// Move to new location
 	bi::setorigin (Ent (ad_minion), ad_minion_org);
 	// Spawner Parent Link
@@ -697,18 +671,18 @@ void ad_minion_gargoyle (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 		Ent (ad_minion).set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 	}
 	Ent (ad_minion).set (&qfields::ad_infightextra, self->ad_infightextra);
-	Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_gargoyle_mdl);
-	Ent (ad_minion).set (&qfields::ad_headmdl, qstr::progs_h_gargoyle_mdl);
+	Ent (ad_minion).set (&qfields::mdl, QS ("progs/mon_gargoyle.mdl"));
+	Ent (ad_minion).set (&qfields::ad_headmdl, QS ("progs/h_gargoyle.mdl"));
 	// Left wing
-	Ent (ad_minion).set (&qfields::ad_gib1mdl, qstr::progs_gib_gargwing1_mdl);
+	Ent (ad_minion).set (&qfields::ad_gib1mdl, QS ("progs/gib_gargwing1.mdl"));
 	// Right wing
-	Ent (ad_minion).set (&qfields::ad_gib2mdl, qstr::progs_gib_gargwing2_mdl);
-	Ent (ad_minion).set (&qfields::ad_pain_sound, qstr::gargoyle_pain75_wav);
-	Ent (ad_minion).set (&qfields::ad_pain_sound2, qstr::gargoyle_pain100_wav);
-	Ent (ad_minion).set (&qfields::ad_idle_sound, qstr::gargoyle_idle1_wav);
-	Ent (ad_minion).set (&qfields::ad_idle_soundcom, qstr::gargoyle_perch1_wav);
-	Ent (ad_minion).set (&qfields::ad_idle_soundcom2, qstr::gargoyle_perch2_wav);
-	Ent (ad_minion).set (&qfields::ad_sight_sound, qstr::gargoyle_sight1_wav);
+	Ent (ad_minion).set (&qfields::ad_gib2mdl, QS ("progs/gib_gargwing2.mdl"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound, QS ("gargoyle/pain75.wav"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound2, QS ("gargoyle/pain100.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound, QS ("gargoyle/idle1.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_soundcom, QS ("gargoyle/perch1.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_soundcom2, QS ("gargoyle/perch2.wav"));
+	Ent (ad_minion).set (&qfields::ad_sight_sound, QS ("gargoyle/sight1.wav"));
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_gargoyle));
 }

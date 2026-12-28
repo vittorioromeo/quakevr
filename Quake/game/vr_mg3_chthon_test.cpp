@@ -53,96 +53,6 @@ constexpr int SUB_Null = 879;
 constexpr int monster_use = 2451;
 constexpr int boss_final_awake = 9060;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_plain_blow_of_100_g {63666}; // "a plain blow of 100: %g (0.8)"
-constexpr game::StrImm a_ring_of_g_spheres_two {63693}; // "a ring of %g spheres, two more to come"
-constexpr game::StrImm a_shot_at_his_head_zone {63673}; // "a shot at his head: zone %g; at his chest: %g (1 head, 0 ..."
-constexpr game::StrImm a_shower_of_g_gibs {63692}; // "a shower of %g gibs"
-constexpr game::StrImm bloody_nightmare_its_new_game_next {63699}; // "Bloody Nightmare: its new game next (%s, serverflags %g)"
-constexpr game::StrImm boss_tele1 {63713}; // "boss_tele1"
-constexpr game::StrImm chthon_circle {63121}; // "chthon_circle"
-constexpr game::StrImm chthon_count {63719}; // "chthon_count"
-constexpr game::StrImm chthon_s_grapple_mass {63709}; // "Chthon's grapple mass"
-constexpr game::StrImm chthon_spiral {63120}; // "chthon_spiral"
-constexpr game::StrImm counted {63707}; // "counted"
-constexpr game::StrImm counted_once {63694}; // "counted once"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm faded_in_from_black_again {63688}; // "faded in from black again"
-constexpr game::StrImm fit_g_at_g_of_g {63667}; // "fit %g at %g of %g health: immune, his fit (frame %g)"
-constexpr game::StrImm g_lava_suits_of_the_map {63718}; // "%g lava suits (of the map's 21 by skill)"
-constexpr game::StrImm gone_under_the_lava {63691}; // "gone under the lava"
-constexpr game::StrImm he_is_gone {63679}; // "he is gone"
-constexpr game::StrImm he_sank_and_waits_immune {63683}; // "he sank and waits, immune"
-constexpr game::StrImm he_throws_fans_of_spheres_g {63672}; // "he throws fans of spheres (%g)"
-constexpr game::StrImm he_was_never_ready_for_fit {63680}; // "he was never ready for fit %g (think frozen %g, immune %g..."
-constexpr game::StrImm his_head_zone_80_forward_240 {63708}; // "his head zone (80 forward, 240 up); no head to cut off"
-constexpr game::StrImm his_target_used_by_his_death {63695}; // "his target used by his death alone (every fit had): %g"
-constexpr game::StrImm info_boss_teleport_boss {63126}; // "info_boss_teleport_boss"
-constexpr game::StrImm info_boss_teleport_first {63108}; // "info_boss_teleport_first"
-constexpr game::StrImm info_boss_teleport_second {63125}; // "info_boss_teleport_second"
-constexpr game::StrImm item_artifact_lavasuit {54000}; // "item_artifact_lavasuit"
-constexpr game::StrImm killed_before_any_fit_his_target {63701}; // "killed before any fit: his target used %g times"
-constexpr game::StrImm killed_counted_once_g_g_sinking {63690}; // "killed: counted once (%g/%g), sinking"
-constexpr game::StrImm lavaman3 {63663}; // "lavaman3"
-constexpr game::StrImm lavaman4 {63664}; // "lavaman4"
-constexpr game::StrImm map1 {55736}; // "map1"
-constexpr game::StrImm mg3_qc_boss_finale {56923}; // "$mg3_qc_boss_finale"
-constexpr game::StrImm mg3ct_target {63655}; // "mg3ct_target"
-constexpr game::StrImm mg3ct_tele {63705}; // "mg3ct_tele"
-constexpr game::StrImm mg3ct_used {63697}; // "mg3ct_used"
-constexpr game::StrImm mg3ct_w1 {63702}; // "mg3ct_w1"
-constexpr game::StrImm mg3ct_w2 {63703}; // "mg3ct_w2"
-constexpr game::StrImm mg3ct_w3 {63704}; // "mg3ct_w3"
-constexpr game::StrImm mg3ctest {63724}; // "mg3ctest"
-constexpr game::StrImm mg3ctest_chthon_g_spawnflags_g_health {63659}; // "mg3ctest: Chthon (%g) spawnflags %g health %g/%g phase %g..."
-constexpr game::StrImm mg3ctest_points_first_g_second_g {63660}; // "mg3ctest: points first %g second %g boss %g; trigger_boss..."
-constexpr game::StrImm mg3ctest_report_map_s_campaign_g {63658}; // "mg3ctest: report map %s campaign %g data %g skill %g serv..."
-constexpr game::StrImm mg3ctest_the_dawn_of_the_machine {63723}; // "mg3ctest: the Dawn of the Machine data is not there (no C..."
-constexpr game::StrImm mg3ctest_total_g_g_nl {63654}; // "mg3ctest: total %g/%g\n"
-constexpr game::StrImm mg3ctest_wave_s_doors_g_open {63656}; // "mg3ctest: wave %s doors: %g open, %g shut, %g moving\n"
-constexpr game::StrImm mg3ctest_wave_s_g_alive_g {63657}; // "mg3ctest: wave %s: %g alive, %g waiting, %g dead, %g other\n"
-constexpr game::StrImm monster_boss {53517}; // "monster_boss"
-constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1f_s_on_he_rose_at {63686}; // "%.1f s on: he rose at his point (%v)"
-constexpr game::StrImm n4_4_1_teleport_points {63715}; // "4 + 4 + 1 teleport points"
-constexpr game::StrImm next_s_the_credits {63700}; // "next: %s (the credits)"
-constexpr game::StrImm no_trigger_boss_teleport_in_30 {63685}; // "no trigger_boss_teleport in 30 s (the countdown)"
-constexpr game::StrImm nothing_during_it {63668}; // "nothing during it"
-constexpr game::StrImm nothing_from_a_lava_man {63671}; // "nothing from a lava man"
-constexpr game::StrImm nothing_while_he_rises {63712}; // "nothing while he rises"
-constexpr game::StrImm phase_2_wave1_sent {63674}; // "phase 2: wave1 sent"
-constexpr game::StrImm phase_3_his_tele_target_fired {63675}; // "phase 3: his tele_target fired; no second arena here: he ..."
-constexpr game::StrImm phase_3_the_player_moved_to {63682}; // "phase 3: the player moved to a first point (%v)"
-constexpr game::StrImm phase_4_wave2_sent {63676}; // "phase 4: wave2 sent"
-constexpr game::StrImm phase_5_the_spiral {63678}; // "phase 5: the spiral"
-constexpr game::StrImm phase_5_wave3_sent {63677}; // "phase 5: wave3 sent"
-constexpr game::StrImm phase_g_after_fit_g {63669}; // "phase %g after fit %g"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm rein1 {63662}; // "rein1"
-constexpr game::StrImm start {54065}; // "start"
-constexpr game::StrImm tele {63716}; // "tele"
-constexpr game::StrImm the_debug_spawner_s_no_ending {63696}; // "the Debug spawner's: no ending"
-constexpr game::StrImm the_ending_the_finale_text_intermission {63698}; // "the ending: the finale text (intermission %g)"
-constexpr game::StrImm the_lightning_gun_s_bolt_of {63670}; // "the lightning gun's bolt of 100: %g (whole)"
-constexpr game::StrImm the_map_s_chthon_waits_killable {63714}; // "the map's Chthon waits, killable, his waves and teleport ..."
-constexpr game::StrImm the_music_track_g {63722}; // "the music: track %g"
-constexpr game::StrImm the_player_moved_to_a_second {63687}; // "the player moved to a second point (%v)"
-constexpr game::StrImm the_player_s_view_faded_in {63684}; // "the player's view faded in from black (comfort)"
-constexpr game::StrImm the_spawner_s_chthon_killable_not {63706}; // "the spawner's Chthon: killable, not the map's"
-constexpr game::StrImm the_trigger_that_wakes_him {63720}; // "the trigger that wakes him"
-constexpr game::StrImm the_trigger_woke_him_at_you {63721}; // "the trigger woke him at you"
-constexpr game::StrImm training_dummy_40 {63710}; // "training dummy 40"
-constexpr game::StrImm trigger_boss_teleport {63661}; // "trigger_boss_teleport"
-constexpr game::StrImm trigger_boss_teleport_boss_on_the {63717}; // "trigger_boss_teleport (BOSS) on the countdown's end"
-constexpr game::StrImm trigger_music {56905}; // "trigger_music"
-constexpr game::StrImm vr_mg3_ctest {52672}; // "vr_mg3_ctest"
-constexpr game::StrImm wave1_g_of_rein1_s_doors {63681}; // "wave1: %g of rein1's doors open (%g before)"
-constexpr game::StrImm wave_g_g_of_s_s {63689}; // "wave%g: %g of %s's doors open (%g before)"
-constexpr game::StrImm woken_at_you_rising_12000_health {63711}; // "woken at you: rising, 12000 health"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -156,9 +66,9 @@ namespace qc
 void MG3_CT_Total ()
 {
 	QCPP_FN (MG3_CT_Total);
-	bi::dprint (bi::sprintf (qstr::mg3ctest_total_g_g_nl, G->vr_test_pass, G->vr_test_fail));
+	bi::dprint (bi::sprintf (QS ("mg3ctest: total %g/%g\n"), G->vr_test_pass, G->vr_test_fail));
 	G->mg3ct_step = 0.0f;
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (p)
 	{
 		Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE));
@@ -170,7 +80,7 @@ Ent MG3_CT_Chthon ()
 {
 	QCPP_FN (MG3_CT_Chthon);
 	float t0 = F (86366); // (read before written on a path: the VM's slot)
-	int e = bi::find (G->world, fld::classname, qstr::monster_boss).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("monster_boss")).ofs ();
 	while (frame.turn ())
 	{
 		if (e)
@@ -180,7 +90,7 @@ Ent MG3_CT_Chthon ()
 		t0 = QF (e) && t0;
 		if (!QI (t0))
 			break;
-		e = bi::find (Ent (e), fld::classname, qstr::monster_boss).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("monster_boss")).ofs ();
 	}
 	return Ent (e);
 }
@@ -274,7 +184,7 @@ void MG3_CT_Target (Str xName, game::Fn xUse)
 	if (!t)
 	{
 		t = bi::spawn ().ofs ();
-		Ent (t).set (&qfields::classname, qstr::mg3ct_target);
+		Ent (t).set (&qfields::classname, QS ("mg3ct_target"));
 		Ent (t).set (&qfields::targetname, xName);
 		Ent (t).set (&qfields::use, xUse);
 	}
@@ -369,8 +279,10 @@ void MG3_CT_WaveReport (Str xPrefix)
 		}
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	bi::dprint (bi::sprintf (qstr::mg3ctest_wave_s_doors_g_open, xPrefix, dTop, dBottom, dMoving));
-	bi::dprint (bi::sprintf (qstr::mg3ctest_wave_s_g_alive_g, xPrefix, nAlive, nWaiting, nDead, nRest));
+	bi::dprint (
+	    bi::sprintf (QS ("mg3ctest: wave %s doors: %g open, %g shut, %g moving\n"), xPrefix, dTop, dBottom, dMoving));
+	bi::dprint (
+	    bi::sprintf (QS ("mg3ctest: wave %s: %g alive, %g waiting, %g dead, %g other\n"), xPrefix, nAlive, nWaiting, nDead, nRest));
 }
 
 // vr_mg3_chthon_test.qc:137
@@ -379,11 +291,16 @@ void MG3_CT_Report ()
 	QCPP_FN (MG3_CT_Report);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
 	float t90 = qc::MG3_Chthon_Available ();
-	bi::dprint (bi::sprintf (qstr::mg3ctest_report_map_s_campaign_g, G->mapname, t0, t90, G->skill, G->serverflags));
+	bi::dprint (bi::sprintf (QS ("mg3ctest: report map %s campaign %g data %g skill %g serverflags %g\n"),
+	                         G->mapname,
+	                         t0,
+	                         t90,
+	                         G->skill,
+	                         G->serverflags));
 	int c = qc::MG3_CT_Chthon ().ofs ();
 	if (c)
 	{
-		bi::dprint (bi::sprintf (qstr::mg3ctest_chthon_g_spawnflags_g_health,
+		bi::dprint (bi::sprintf (QS ("mg3ctest: Chthon (%g) spawnflags %g health %g/%g phase %g fits %g immune %g\n"),
 		                         E (c)->mg3_chthon,
 		                         E (c)->spawnflags,
 		                         E (c)->health,
@@ -392,18 +309,24 @@ void MG3_CT_Report ()
 		                         E (c)->frags,
 		                         E (c)->mg3_chthon_immune));
 	}
-	t0 = qc::MG3_CT_CountClass (qstr::info_boss_teleport_first);
-	float t1 = qc::MG3_CT_CountClass (qstr::info_boss_teleport_second);
-	float t2 = qc::MG3_CT_CountClass (qstr::info_boss_teleport_boss);
-	float t3 = qc::MG3_CT_CountClass (qstr::trigger_boss_teleport);
-	float t4 = qc::MG3_CT_CountClass (qstr::item_artifact_lavasuit);
+	t0 = qc::MG3_CT_CountClass (QS ("info_boss_teleport_first"));
+	float t1 = qc::MG3_CT_CountClass (QS ("info_boss_teleport_second"));
+	float t2 = qc::MG3_CT_CountClass (QS ("info_boss_teleport_boss"));
+	float t3 = qc::MG3_CT_CountClass (QS ("trigger_boss_teleport"));
+	float t4 = qc::MG3_CT_CountClass (QS ("item_artifact_lavasuit"));
 	bi::dprint (
-	    bi::sprintf (qstr::mg3ctest_points_first_g_second_g, t0, t1, t2, t3, t4, qc::MG3_CT_CountClass (qstr::trigger_music)));
+	    bi::sprintf (QS ("mg3ctest: points first %g second %g boss %g; trigger_boss_teleport %g; lava suits %g; trigger_music %g\n"),
+	                 t0,
+	                 t1,
+	                 t2,
+	                 t3,
+	                 t4,
+	                 qc::MG3_CT_CountClass (QS ("trigger_music"))));
 	if (QI (qc::MG3_CT_Chthon ().bits ()))
 	{
-		qc::MG3_CT_WaveReport (qstr::rein1);
-		qc::MG3_CT_WaveReport (qstr::lavaman3);
-		qc::MG3_CT_WaveReport (qstr::lavaman4);
+		qc::MG3_CT_WaveReport (QS ("rein1"));
+		qc::MG3_CT_WaveReport (QS ("lavaman3"));
+		qc::MG3_CT_WaveReport (QS ("lavaman4"));
 	}
 }
 
@@ -452,7 +375,7 @@ void MG3_CT_DriveFit (Ent c, Ent p)
 		t0 = t0 ==
 		     (80.0f *
 		      (qc::MG3_Campaign () && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE) ? 0.800000012f : 1.0f));
-		bi::sprintf (qstr::a_plain_blow_of_100_g, h - E (c)->health);
+		bi::sprintf (QS ("a plain blow of 100: %g (0.8)"), h - E (c)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	}
 	else
@@ -463,11 +386,15 @@ void MG3_CT_DriveFit (Ent c, Ent p)
 		// VR_Test_Check(c.frags == mg3ct_k && c.mg3_chthon_immune && c.frame >= MG3_CT_SHOCKA1,
 	}
 	t0 = ((E (c)->frags == G->mg3ct_k) && E (c)->mg3_chthon_immune) && E (c)->frame >= 80.0f;
-	bi::sprintf (qstr::fit_g_at_g_of_g, G->mg3ct_k, E (c)->health, E (c)->max_health, E (c)->frame);
+	bi::sprintf (QS ("fit %g at %g of %g health: immune, his fit (frame %g)"),
+	             G->mg3ct_k,
+	             E (c)->health,
+	             E (c)->max_health,
+	             E (c)->frame);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	float h2 = E (c)->health;
 	qc::MG3_CT_Hit (c, p, 100.0f, 1.0f);
-	qc::VR_Test_Check (float (E (c)->health == h2), qstr::nothing_during_it);
+	qc::VR_Test_Check (float (E (c)->health == h2), QS ("nothing during it"));
 	QCPP_LEAVE ();
 	return;
 }
@@ -492,7 +419,7 @@ void MG3_CT_AfterFit (Ent c, Ent p)
 	QCPP_FN (MG3_CT_AfterFit);
 	float k = G->mg3ct_k;
 	float t0 = E (c)->wait == k;
-	bi::sprintf (qstr::phase_g_after_fit_g, E (c)->wait, k);
+	bi::sprintf (QS ("phase %g after fit %g"), E (c)->wait, k);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	if (k == 1.0f)
 	{
@@ -500,16 +427,16 @@ void MG3_CT_AfterFit (Ent c, Ent p)
 		qc::MG3_CT_Hit (c, p, 100.0f, 1.0f);
 		float bn = qc::MG3_Campaign () && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE) ? 0.800000012f : 1.0f;
 		t0 = (h - E (c)->health) == (100.0f * bn);
-		bi::sprintf (qstr::the_lightning_gun_s_bolt_of, h - E (c)->health);
+		bi::sprintf (QS ("the lightning gun's bolt of 100: %g (whole)"), h - E (c)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		int lm = bi::spawn ().ofs ();
-		Ent (lm).set (&qfields::classname, qstr::monster_lava_man);
+		Ent (lm).set (&qfields::classname, QS ("monster_lava_man"));
 		h = E (c)->health;
 		qc::T_Damage (c, Ent (lm), Ent (lm), 100.0f);
 		bi::remove (Ent (lm));
-		qc::VR_Test_Check (float (E (c)->health == h), qstr::nothing_from_a_lava_man);
+		qc::VR_Test_Check (float (E (c)->health == h), QS ("nothing from a lava man"));
 		t0 = G->mg3_chthon_spheres > G->mg3ct_sph;
-		bi::sprintf (qstr::he_throws_fans_of_spheres_g, G->mg3_chthon_spheres - G->mg3ct_sph);
+		bi::sprintf (QS ("he throws fans of spheres (%g)"), G->mg3_chthon_spheres - G->mg3ct_sph);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (c)->angles.y);
 		qc::PositionalHead (c);
@@ -518,12 +445,12 @@ void MG3_CT_AfterFit (Ent c, Ent p)
 		                                (glm::vec3 (0.0f, 0.0f, 1.0f) * G->xHeadUp));
 		float zb = qc::MG3_CT_Zone (c, E (c)->origin + glm::vec3 (0.0f, 0.0f, 140.0f));
 		t0 = (zh == 1.0f) && (zb == 0.0f);
-		bi::sprintf (qstr::a_shot_at_his_head_zone, zh, zb);
+		bi::sprintf (QS ("a shot at his head: zone %g; at his chest: %g (1 head, 0 body, 2 limbs)"), zh, zb);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	}
 	if ((k == 2.0f) && !G->mg3ct_map)
 	{
-		qc::VR_Test_Check (float ((G->mg3ct_w1 == 1.0f) && (G->mg3ct_w2 == 0.0f)), qstr::phase_2_wave1_sent);
+		qc::VR_Test_Check (float ((G->mg3ct_w1 == 1.0f) && (G->mg3ct_w2 == 0.0f)), QS ("phase 2: wave1 sent"));
 	}
 	if (k == 3.0f)
 	{
@@ -531,22 +458,22 @@ void MG3_CT_AfterFit (Ent c, Ent p)
 		{
 			qc::VR_Test_Check (float ((G->mg3ct_tele == 1.0f) && (E (c)->think != game::Fn (fnum::SUB_Null)) &&
 			                          !E (c)->mg3_chthon_immune),
-			                   qstr::phase_3_his_tele_target_fired);
+			                   QS ("phase 3: his tele_target fired; no second arena here: he fights on"));
 		}
 	}
 	if ((k == 4.0f) && (!G->mg3ct_map))
 	{
-		qc::VR_Test_Check (float (G->mg3ct_w2 == 1.0f), qstr::phase_4_wave2_sent);
+		qc::VR_Test_Check (float (G->mg3ct_w2 == 1.0f), QS ("phase 4: wave2 sent"));
 	}
 	if (k == 5.0f)
 	{
 		if (!QI (G->mg3ct_map))
 		{
-			qc::VR_Test_Check (float (G->mg3ct_w3 == 1.0f), qstr::phase_5_wave3_sent);
+			qc::VR_Test_Check (float (G->mg3ct_w3 == 1.0f), QS ("phase 5: wave3 sent"));
 		}
-		qc::VR_Test_Check (float ((bi::find (G->world, fld::classname, qstr::chthon_spiral).ofs () != G->world.ofs ()) &&
+		qc::VR_Test_Check (float ((bi::find (G->world, fld::classname, QS ("chthon_spiral")).ofs () != G->world.ofs ()) &&
 		                          (G->mg3_chthon_spirals == 1.0f)),
-		                   qstr::phase_5_the_spiral);
+		                   QS ("phase 5: the spiral"));
 	}
 }
 
@@ -559,9 +486,9 @@ void MG3_CT_FightStep (Ent p)
 	// waiting for him to be ready for fit mg3ct_k
 	if (G->mg3ct_step == 10.0f)
 	{
-		if (QCPP_SNE (E (c)->classname, qstr::monster_boss) || (E (c)->health <= 0.0f))
+		if (QCPP_SNE (E (c)->classname, QS ("monster_boss")) || (E (c)->health <= 0.0f))
 		{
-			qc::VR_Test_Check (0.0f, qstr::he_is_gone);
+			qc::VR_Test_Check (0.0f, QS ("he is gone"));
 			qc::MG3_CT_Total ();
 			return;
 		}
@@ -569,7 +496,7 @@ void MG3_CT_FightStep (Ent p)
 		{
 			if ((G->time - G->mg3ct_waited) > 40.0f)
 			{
-				bi::sprintf (qstr::he_was_never_ready_for_fit,
+				bi::sprintf (QS ("he was never ready for fit %g (think frozen %g, immune %g, frame %g)"),
 				             G->mg3ct_k,
 				             float (E (c)->think == game::Fn (fnum::SUB_Null)),
 				             E (c)->mg3_chthon_immune,
@@ -585,8 +512,8 @@ void MG3_CT_FightStep (Ent p)
 		if (G->mg3ct_map != 0.0f)
 		{
 			G->mg3ct_n = qc::MG3_CT_CountWave (
-			    Str (G->mg3ct_k == 2.0f ? qstr::rein1.id ()
-			                            : (G->mg3ct_k == 4.0f ? qstr::lavaman3.id () : qstr::lavaman4.id ())));
+			    Str (G->mg3ct_k == 2.0f ? QS ("rein1").id ()
+			                            : (G->mg3ct_k == 4.0f ? QS ("lavaman3").id () : QS ("lavaman4").id ())));
 		}
 		qc::MG3_CT_DriveFit (Ent (c), p);
 		// (a fit: 1 s)
@@ -629,9 +556,9 @@ void MG3_CT_FightStep (Ent p)
 	// the map's wave1: rein1's relays open its doors and its knights come (1 to 7 s on)
 	if (G->mg3ct_step == 12.0f)
 	{
-		G->mg3ct_n2 = qc::MG3_CT_CountWave (qstr::rein1);
+		G->mg3ct_n2 = qc::MG3_CT_CountWave (QS ("rein1"));
 		t0 = G->mg3ct_n2 > G->mg3ct_n;
-		bi::sprintf (qstr::wave1_g_of_rein1_s_doors, G->mg3ct_n2, G->mg3ct_n);
+		bi::sprintf (QS ("wave1: %g of rein1's doors open (%g before)"), G->mg3ct_n2, G->mg3ct_n);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		G->mg3ct_step = 18.0f;
 		G->mg3ct_next = G->time;
@@ -640,7 +567,7 @@ void MG3_CT_FightStep (Ent p)
 	// the map's phase 3: the players in the second arena, he sunk, frozen, immune
 	if (G->mg3ct_step == 13.0f)
 	{
-		int pt = bi::find (G->world, fld::classname, qstr::info_boss_teleport_first).ofs ();
+		int pt = bi::find (G->world, fld::classname, QS ("info_boss_teleport_first")).ofs ();
 		float near_ = 0.0f;
 		while (frame.turn () && pt)
 		{
@@ -648,14 +575,15 @@ void MG3_CT_FightStep (Ent p)
 			{
 				near_ = 1.0f;
 			}
-			pt = bi::find (Ent (pt), fld::classname, qstr::info_boss_teleport_first).ofs ();
+			pt = bi::find (Ent (pt), fld::classname, QS ("info_boss_teleport_first")).ofs ();
 		}
-		bi::sprintf (qstr::phase_3_the_player_moved_to, E (p)->origin);
+		bi::sprintf (QS ("phase 3: the player moved to a first point (%v)"), E (p)->origin);
 		qc::VR_Test_Check (near_, Str (QI (F (OFS_RETURN))));
 		qc::VR_Test_Check (float ((E (c)->think == game::Fn (fnum::SUB_Null)) && E (c)->mg3_chthon_immune &&
 		                          (E (c)->frame == 0.0f)),
-		                   qstr::he_sank_and_waits_immune);
-		qc::VR_Test_Check (float (G->mg3_chthon_fades == (G->mg3ct_fades + 1.0f)), qstr::the_player_s_view_faded_in);
+		                   QS ("he sank and waits, immune"));
+		qc::VR_Test_Check (float (G->mg3_chthon_fades == (G->mg3ct_fades + 1.0f)),
+		                   QS ("the player's view faded in from black (comfort)"));
 		G->mg3ct_step = 14.0f;
 		G->mg3ct_next = G->time + 0.5f;
 		G->mg3ct_waited = G->time;
@@ -664,13 +592,13 @@ void MG3_CT_FightStep (Ent p)
 	// the countdown (the arena's trigger touched as the player lands) brings trigger_boss_teleport
 	if (G->mg3ct_step == 14.0f)
 	{
-		int bp = bi::find (G->world, fld::classname, qstr::info_boss_teleport_boss).ofs ();
+		int bp = bi::find (G->world, fld::classname, QS ("info_boss_teleport_boss")).ofs ();
 		t0 = E (c)->think == game::Fn (fnum::SUB_Null);
 		if (QI (t0))
 		{
 			if ((G->time - G->mg3ct_waited) > 30.0f)
 			{
-				qc::VR_Test_Check (0.0f, qstr::no_trigger_boss_teleport_in_30);
+				qc::VR_Test_Check (0.0f, QS ("no trigger_boss_teleport in 30 s (the countdown)"));
 				qc::MG3_CT_Total ();
 				return;
 			}
@@ -682,9 +610,9 @@ void MG3_CT_FightStep (Ent p)
 			t0 = qbi::vlen (E (c)->origin - E (bp)->origin) < 1.0f;
 		}
 		t0 = QF (bp) && t0;
-		bi::sprintf (qstr::n1f_s_on_he_rose_at, G->time - G->mg3ct_waited, E (c)->origin);
+		bi::sprintf (QS ("%.1f s on: he rose at his point (%v)"), G->time - G->mg3ct_waited, E (c)->origin);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		int pt2 = bi::find (G->world, fld::classname, qstr::info_boss_teleport_second).ofs ();
+		int pt2 = bi::find (G->world, fld::classname, QS ("info_boss_teleport_second")).ofs ();
 		float near2 = 0.0f;
 		while (frame.turn () && pt2)
 		{
@@ -692,11 +620,11 @@ void MG3_CT_FightStep (Ent p)
 			{
 				near2 = 1.0f;
 			}
-			pt2 = bi::find (Ent (pt2), fld::classname, qstr::info_boss_teleport_second).ofs ();
+			pt2 = bi::find (Ent (pt2), fld::classname, QS ("info_boss_teleport_second")).ofs ();
 		}
-		bi::sprintf (qstr::the_player_moved_to_a_second, E (p)->origin);
+		bi::sprintf (QS ("the player moved to a second point (%v)"), E (p)->origin);
 		qc::VR_Test_Check (near2, Str (QI (F (OFS_RETURN))));
-		qc::VR_Test_Check (float (G->mg3_chthon_fades == (G->mg3ct_fades + 2.0f)), qstr::faded_in_from_black_again);
+		qc::VR_Test_Check (float (G->mg3_chthon_fades == (G->mg3ct_fades + 2.0f)), QS ("faded in from black again"));
 		G->mg3ct_step = 18.0f;
 		G->mg3ct_next = G->time;
 		return;
@@ -704,10 +632,10 @@ void MG3_CT_FightStep (Ent p)
 	// the map's waves 2 and 3
 	if ((G->mg3ct_step == 15.0f) || (G->mg3ct_step == 16.0f))
 	{
-		int w = G->mg3ct_step == 15.0f ? qstr::lavaman3.id () : qstr::lavaman4.id ();
+		int w = G->mg3ct_step == 15.0f ? QS ("lavaman3").id () : QS ("lavaman4").id ();
 		G->mg3ct_n2 = qc::MG3_CT_CountWave (Str (w));
 		t0 = G->mg3ct_n2 > G->mg3ct_n;
-		bi::sprintf (qstr::wave_g_g_of_s_s, G->mg3ct_step - 13.0f, G->mg3ct_n2, w, G->mg3ct_n);
+		bi::sprintf (QS ("wave%g: %g of %s's doors open (%g before)"), G->mg3ct_step - 13.0f, G->mg3ct_n2, w, G->mg3ct_n);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		G->mg3ct_step = 18.0f;
 		G->mg3ct_next = G->time;
@@ -734,7 +662,7 @@ void MG3_CT_FightStep (Ent p)
 		// VR_Test_Check(c.health <= 0 && killed_monsters == mg3ct_kills + 1 && c.frame >= MG3_CT_DEATH1 && c.frame <= MG3_CT_DEATH9,
 		t0 = ((E (c)->health <= 0.0f) && (G->killed_monsters == (G->mg3ct_kills + 1.0f)) && (E (c)->frame >= 48.0f)) &&
 		     E (c)->frame <= 56.0f;
-		bi::sprintf (qstr::killed_counted_once_g_g_sinking, G->killed_monsters, G->total_monsters);
+		bi::sprintf (QS ("killed: counted once (%g/%g), sinking"), G->killed_monsters, G->total_monsters);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		G->mg3ct_step = 20.0f;
 		G->mg3ct_next = G->time + 1.5f;
@@ -744,22 +672,22 @@ void MG3_CT_FightStep (Ent p)
 	if (G->mg3ct_step == 20.0f)
 	{
 		I (OFS_RETURN) = qc::MG3_CT_Chthon ().ofs ();
-		qc::VR_Test_Check (float (I (OFS_RETURN) == G->world.ofs ()), qstr::gone_under_the_lava);
+		qc::VR_Test_Check (float (I (OFS_RETURN) == G->world.ofs ()), QS ("gone under the lava"));
 		t0 = G->mg3_chthon_gibs == 49.0f;
-		bi::sprintf (qstr::a_shower_of_g_gibs, G->mg3_chthon_gibs);
+		bi::sprintf (QS ("a shower of %g gibs"), G->mg3_chthon_gibs);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		t0 = (G->mg3_chthon_spheres - G->mg3ct_sph) == 72.0f && qc::MG3_CT_CountClass (qstr::chthon_circle) == 3.0f;
-		bi::sprintf (qstr::a_ring_of_g_spheres_two, G->mg3_chthon_spheres - G->mg3ct_sph);
+		t0 = (G->mg3_chthon_spheres - G->mg3ct_sph) == 72.0f && qc::MG3_CT_CountClass (QS ("chthon_circle")) == 3.0f;
+		bi::sprintf (QS ("a ring of %g spheres, two more to come"), G->mg3_chthon_spheres - G->mg3ct_sph);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// (on the map his rings kill knights too)
 		if (!QI (G->mg3ct_map))
 		{
-			qc::VR_Test_Check (float (G->killed_monsters == (G->mg3ct_kills + 1.0f)), qstr::counted_once);
+			qc::VR_Test_Check (float (G->killed_monsters == (G->mg3ct_kills + 1.0f)), QS ("counted once"));
 		}
 		if (!QI (G->mg3ct_map))
 		{
 			t0 = G->mg3ct_used == 1.0f;
-			bi::sprintf (qstr::his_target_used_by_his_death, G->mg3ct_used);
+			bi::sprintf (QS ("his target used by his death alone (every fit had): %g"), G->mg3ct_used);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
 		G->mg3ct_step = 21.0f;
@@ -772,10 +700,10 @@ void MG3_CT_FightStep (Ent p)
 		if (!QI (G->mg3ct_map))
 		{
 			qc::VR_Test_Check (float (!G->intermission_running && QCPP_SEQ (G->nextmap, G->mg3ct_nextmap)),
-			                   qstr::the_debug_spawner_s_no_ending);
+			                   QS ("the Debug spawner's: no ending"));
 			G->mg3ct_used = 0.0f;
 			int c2 = qc::MG3_CT_Spawn (p, 600.0f).ofs ();
-			Ent (c2).set (&qfields::target, qstr::mg3ct_used);
+			Ent (c2).set (&qfields::target, QS ("mg3ct_used"));
 			G->mg3ct_c = Ent (c2);
 			// (risen)
 			G->mg3ct_step = 22.0f;
@@ -783,20 +711,20 @@ void MG3_CT_FightStep (Ent p)
 			return;
 		}
 		t0 = ((G->mg3_chthon_endings == 1.0f) && G->intermission_running) &&
-		     QCPP_SEQ (G->MG_intermissiontext, qstr::mg3_qc_boss_finale);
-		bi::sprintf (qstr::the_ending_the_finale_text_intermission, G->intermission_running);
+		     QCPP_SEQ (G->MG_intermissiontext, QS ("$mg3_qc_boss_finale"));
+		bi::sprintf (QS ("the ending: the finale text (intermission %g)"), G->intermission_running);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		if (G->mg3ct_bn != 0.0f)
 		{
 			// VR_Test_Check(nextmap == "map1" && serverflags == (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED | MG3_SF_BN_NEWGAME),
-			t0 = QCPP_SEQ (G->nextmap, qstr::map1) && (G->serverflags == 448.0f);
-			bi::sprintf (qstr::bloody_nightmare_its_new_game_next, G->nextmap, G->serverflags);
+			t0 = QCPP_SEQ (G->nextmap, QS ("map1")) && (G->serverflags == 448.0f);
+			bi::sprintf (QS ("Bloody Nightmare: its new game next (%s, serverflags %g)"), G->nextmap, G->serverflags);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
 		else
 		{
-			t0 = QCPP_SEQ (G->nextmap, qstr::start);
-			bi::sprintf (qstr::next_s_the_credits, G->nextmap);
+			t0 = QCPP_SEQ (G->nextmap, QS ("start"));
+			bi::sprintf (QS ("next: %s (the credits)"), G->nextmap);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
 		qc::MG3_CT_Total ();
@@ -813,7 +741,7 @@ void MG3_CT_FightStep (Ent p)
 	if (G->mg3ct_step == 23.0f)
 	{
 		t0 = G->mg3ct_used == 5.0f;
-		bi::sprintf (qstr::killed_before_any_fit_his_target, G->mg3ct_used);
+		bi::sprintf (QS ("killed before any fit: his target used %g times"), G->mg3ct_used);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		qc::MG3_CT_Total ();
 		return;
@@ -830,10 +758,10 @@ Ent MG3_CT_Spawn (Ent p, float xDist)
 	{
 		return Ent (m);
 	}
-	Ent (m).set (&qfields::wave1, qstr::mg3ct_w1);
-	Ent (m).set (&qfields::wave2, qstr::mg3ct_w2);
-	Ent (m).set (&qfields::wave3, qstr::mg3ct_w3);
-	Ent (m).set (&qfields::tele_target, qstr::mg3ct_tele);
+	Ent (m).set (&qfields::wave1, QS ("mg3ct_w1"));
+	Ent (m).set (&qfields::wave2, QS ("mg3ct_w2"));
+	Ent (m).set (&qfields::wave3, QS ("mg3ct_w3"));
+	Ent (m).set (&qfields::tele_target, QS ("mg3ct_tele"));
 	return Ent (m);
 }
 
@@ -845,12 +773,12 @@ void MG3_CT_AnywhereStep (Ent p)
 	if (G->mg3ct_step == 1.0f)
 	{
 		// MG3_CT_Target("mg3ct_w1", MG3_CT_W1); MG3_CT_Target("mg3ct_w2", MG3_CT_W2);
-		qc::MG3_CT_Target (qstr::mg3ct_w1, game::Fn (G->MG3_CT_W1_));
-		qc::MG3_CT_Target (qstr::mg3ct_w2, game::Fn (G->MG3_CT_W2_));
+		qc::MG3_CT_Target (QS ("mg3ct_w1"), game::Fn (G->MG3_CT_W1_));
+		qc::MG3_CT_Target (QS ("mg3ct_w2"), game::Fn (G->MG3_CT_W2_));
 		// MG3_CT_Target("mg3ct_w3", MG3_CT_W3); MG3_CT_Target("mg3ct_tele", MG3_CT_Tele);
-		qc::MG3_CT_Target (qstr::mg3ct_w3, game::Fn (G->MG3_CT_W3_));
-		qc::MG3_CT_Target (qstr::mg3ct_tele, game::Fn (fnum::MG3_CT_Tele));
-		qc::MG3_CT_Target (qstr::mg3ct_used, game::Fn (fnum::MG3_CT_Used));
+		qc::MG3_CT_Target (QS ("mg3ct_w3"), game::Fn (G->MG3_CT_W3_));
+		qc::MG3_CT_Target (QS ("mg3ct_tele"), game::Fn (fnum::MG3_CT_Tele));
+		qc::MG3_CT_Target (QS ("mg3ct_used"), game::Fn (fnum::MG3_CT_Used));
 		G->mg3ct_used = 0.0f;
 		G->mg3ct_tele = 0.0f;
 		G->mg3ct_w3 = 0.0f;
@@ -860,19 +788,19 @@ void MG3_CT_AnywhereStep (Ent p)
 		G->mg3ct_nextmap = G->nextmap;
 		G->mg3ct_t = G->total_monsters;
 		c = qc::MG3_CT_Spawn (p, 600.0f).ofs ();
-		Ent (c).set (&qfields::target, qstr::mg3ct_used);
+		Ent (c).set (&qfields::target, QS ("mg3ct_used"));
 		G->mg3ct_c = Ent (c);
 		// VR_Test_Check(c.classname == "monster_boss" && c.mg3_chthon == 2 && (c.spawnflags & MG3_CHTHON_KILLABLE),
-		qc::VR_Test_Check (float (QCPP_SEQ (E (c)->classname, qstr::monster_boss) && (E (c)->mg3_chthon == 2.0f) &&
+		qc::VR_Test_Check (float (QCPP_SEQ (E (c)->classname, QS ("monster_boss")) && (E (c)->mg3_chthon == 2.0f) &&
 		                          (float)((int)E (c)->spawnflags & 2)),
-		                   qstr::the_spawner_s_chthon_killable_not);
-		qc::VR_Test_Check (float (G->total_monsters == (G->mg3ct_t + 1.0f)), qstr::counted);
+		                   QS ("the spawner's Chthon: killable, not the map's"));
+		qc::VR_Test_Check (float (G->total_monsters == (G->mg3ct_t + 1.0f)), QS ("counted"));
 		float t0 = qc::PositionalHead (Ent (c)) && (G->xHeadUp == 240.0f);
 		float t1 = G->xHeadForward == 80.0f;
-		qc::VR_Test_Check (float (t0 && t1 && QCPP_SEQ (qc::VR_Decap_HeadModel (Ent (c)), qstr::empty)),
-		                   qstr::his_head_zone_80_forward_240);
-		qc::VR_Test_Check (float (qc::VR_Grapple_MonsterMass (Ent (c)) == 5000.0f), qstr::chthon_s_grapple_mass);
-		qc::VR_Test_Check (qc::VR_Dummy_Available (40.0f), qstr::training_dummy_40);
+		qc::VR_Test_Check (float (t0 && t1 && QCPP_SEQ (qc::VR_Decap_HeadModel (Ent (c)), QS (""))),
+		                   QS ("his head zone (80 forward, 240 up); no head to cut off"));
+		qc::VR_Test_Check (float (qc::VR_Grapple_MonsterMass (Ent (c)) == 5000.0f), QS ("Chthon's grapple mass"));
+		qc::VR_Test_Check (qc::VR_Dummy_Available (40.0f), QS ("training dummy 40"));
 		G->mg3ct_step = 2.0f;
 		G->mg3ct_next = G->time + 0.5f;
 		return;
@@ -882,10 +810,10 @@ void MG3_CT_AnywhereStep (Ent p)
 		// VR_Test_Check(c.use == monster_use && c.health == 12000 && c.frame < MG3_CT_WALK1 && c.enemy == p, "woken at you: rising, 12000 health");
 		qc::VR_Test_Check (float ((E (c)->use == game::Fn (fnum::monster_use)) && (E (c)->health == 12000.0f) &&
 		                          (E (c)->frame < 17.0f) && (E (c)->enemy == p)),
-		                   qstr::woken_at_you_rising_12000_health);
+		                   QS ("woken at you: rising, 12000 health"));
 		float h = E (c)->health;
 		qc::MG3_CT_Hit (Ent (c), p, 100.0f, 1.0f);
-		qc::VR_Test_Check (float (E (c)->health == h), qstr::nothing_while_he_rises);
+		qc::VR_Test_Check (float (E (c)->health == h), QS ("nothing while he rises"));
 		G->mg3ct_sph = G->mg3_chthon_spheres;
 		G->mg3ct_k = 1.0f;
 		G->mg3ct_step = 10.0f;
@@ -912,31 +840,31 @@ void MG3_CT_MapStep (Ent p)
 			t0 = E (c)->mg3_chthon == 1.0f;
 		}
 		qc::VR_Test_Check (float (QF (c) && t0 && (float)((int)E (c)->spawnflags & (int)qk::MG3_CHTHON_KILLABLE) &&
-		                          (E (c)->use == game::Fn (fnum::boss_final_awake)) && QCPP_SEQ (E (c)->wave1, qstr::rein1) &&
-		                          QCPP_SEQ (E (c)->wave2, qstr::lavaman3) && QCPP_SEQ (E (c)->wave3, qstr::lavaman4) &&
-		                          QCPP_SEQ (E (c)->tele_target, qstr::boss_tele1)),
-		                   qstr::the_map_s_chthon_waits_killable);
-		t0 = (qc::MG3_CT_CountClass (qstr::info_boss_teleport_first) == 4.0f) &&
-		     (qc::MG3_CT_CountClass (qstr::info_boss_teleport_second) == 4.0f);
+		                          (E (c)->use == game::Fn (fnum::boss_final_awake)) && QCPP_SEQ (E (c)->wave1, QS ("rein1")) &&
+		                          QCPP_SEQ (E (c)->wave2, QS ("lavaman3")) && QCPP_SEQ (E (c)->wave3, QS ("lavaman4")) &&
+		                          QCPP_SEQ (E (c)->tele_target, QS ("boss_tele1"))),
+		                   QS ("the map's Chthon waits, killable, his waves and teleport target"));
+		t0 = (qc::MG3_CT_CountClass (QS ("info_boss_teleport_first")) == 4.0f) &&
+		     (qc::MG3_CT_CountClass (QS ("info_boss_teleport_second")) == 4.0f);
 		if (QI (t0))
 		{
-			t1 = qc::MG3_CT_CountClass (qstr::info_boss_teleport_boss) == 1.0f;
+			t1 = qc::MG3_CT_CountClass (QS ("info_boss_teleport_boss")) == 1.0f;
 		}
-		qc::VR_Test_Check (float (t0 && t1), qstr::n4_4_1_teleport_points);
-		int tb = bi::find (G->world, fld::classname, qstr::trigger_boss_teleport).ofs ();
+		qc::VR_Test_Check (float (t0 && t1), QS ("4 + 4 + 1 teleport points"));
+		int tb = bi::find (G->world, fld::classname, QS ("trigger_boss_teleport")).ofs ();
 		if (tb)
 		{
 			t0 = (float)((int)E (tb)->spawnflags & (int)1.0f);
 		}
-		qc::VR_Test_Check (float (QF (tb) && t0 && QCPP_SEQ (E (tb)->targetname, qstr::tele)),
-		                   qstr::trigger_boss_teleport_boss_on_the);
+		qc::VR_Test_Check (float (QF (tb) && t0 && QCPP_SEQ (E (tb)->targetname, QS ("tele"))),
+		                   QS ("trigger_boss_teleport (BOSS) on the countdown's end"));
 		// VR_Test_Check(MG3_CT_CountClass("item_artifact_lavasuit") > 0, sprintf("%g lava suits (of the map's 21 by skill)", MG3_CT_CountClass("item_artifact_lavasuit")))
-		t0 = qc::MG3_CT_CountClass (qstr::item_artifact_lavasuit) > 0.0f;
-		F (OFS_RETURN) = qc::MG3_CT_CountClass (qstr::item_artifact_lavasuit);
-		bi::sprintf (qstr::g_lava_suits_of_the_map, F (OFS_RETURN));
+		t0 = qc::MG3_CT_CountClass (QS ("item_artifact_lavasuit")) > 0.0f;
+		F (OFS_RETURN) = qc::MG3_CT_CountClass (QS ("item_artifact_lavasuit"));
+		bi::sprintf (QS ("%g lava suits (of the map's 21 by skill)"), F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		int trig = bi::find (G->world, fld::target, qstr::chthon_count).ofs ();
-		qc::VR_Test_Check (float (trig != G->world.ofs ()), qstr::the_trigger_that_wakes_him);
+		int trig = bi::find (G->world, fld::target, QS ("chthon_count")).ofs ();
+		qc::VR_Test_Check (float (trig != G->world.ofs ()), QS ("the trigger that wakes him"));
 		if (QCPP_ENOT (c) || QCPP_ENOT (trig))
 		{
 			qc::MG3_CT_Total ();
@@ -958,14 +886,14 @@ void MG3_CT_MapStep (Ent p)
 		{
 			t1 = E (c)->enemy == p;
 		}
-		qc::VR_Test_Check (float (t0 && t1), qstr::the_trigger_woke_him_at_you);
-		int m = bi::find (G->world, fld::classname, qstr::trigger_music).ofs ();
+		qc::VR_Test_Check (float (t0 && t1), QS ("the trigger woke him at you"));
+		int m = bi::find (G->world, fld::classname, QS ("trigger_music")).ofs ();
 		if (m)
 		{
 			t0 = E (m)->sounds == 12.0f;
 		}
 		t0 = QF (m) && t0;
-		bi::sprintf (qstr::the_music_track_g, E (m)->sounds);
+		bi::sprintf (QS ("the music: track %g"), E (m)->sounds);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		G->mg3ct_k = 1.0f;
 		G->mg3ct_step = 10.0f;
@@ -985,7 +913,7 @@ void MG3_ChthonTestFrame ()
 		int os = G->self.ofs ();
 		int oo = G->other.ofs ();
 		int oa = G->activator.ofs ();
-		int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 		if (!p)
 		{
 			G->mg3ct_step = 0.0f;
@@ -1011,8 +939,8 @@ void MG3_ChthonTestFrame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_mg3_ctest, qstr::n0);
-	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	bi::cvar_set (QS ("vr_mg3_ctest"), QS ("0"));
+	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (!pl)
 	{
 		return;
@@ -1030,11 +958,11 @@ void MG3_ChthonTestFrame ()
 		{
 			if (!QI (qc::MG3_Chthon_Available ()))
 			{
-				bi::dprint (qstr::mg3ctest_the_dawn_of_the_machine);
+				bi::dprint (QS ("mg3ctest: the Dawn of the Machine data is not there (no Chthon)\n"));
 			}
 			else
 			{
-				qc::VR_Test_Begin (qstr::mg3ctest);
+				qc::VR_Test_Begin (QS ("mg3ctest"));
 				G->mg3ct_map = request >= 3.0f;
 				G->mg3ct_bn = request == 4.0f;
 				if (G->mg3ct_bn != 0.0f)

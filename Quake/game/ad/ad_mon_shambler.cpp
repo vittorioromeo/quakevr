@@ -131,33 +131,6 @@ constexpr int ad_monster_shambler = 12561;
 constexpr int ad_SUB_Remove = 9731;
 constexpr int ad_ShamCheckAttack = 10264;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm progs_bolt_mdl {55595}; // "progs/bolt.mdl"
-constexpr game::StrImm progs_gib_blclaw1_mdl {68834}; // "progs/gib_blclaw1.mdl"
-constexpr game::StrImm progs_gib_blclaw2_mdl {68835}; // "progs/gib_blclaw2.mdl"
-constexpr game::StrImm progs_gib_blfoot1_mdl {68836}; // "progs/gib_blfoot1.mdl"
-constexpr game::StrImm progs_gib_blfoot2_mdl {68837}; // "progs/gib_blfoot2.mdl"
-constexpr game::StrImm progs_gib_shclaw1_mdl {68838}; // "progs/gib_shclaw1.mdl"
-constexpr game::StrImm progs_gib_shclaw2_mdl {68839}; // "progs/gib_shclaw2.mdl"
-constexpr game::StrImm progs_gib_shfoot1_mdl {68840}; // "progs/gib_shfoot1.mdl"
-constexpr game::StrImm progs_gib_shfoot2_mdl {68841}; // "progs/gib_shfoot2.mdl"
-constexpr game::StrImm progs_h_shambler_mdl {68833}; // "progs/h_shambler.mdl"
-constexpr game::StrImm progs_mon_shambler_mdl {68832}; // "progs/mon_shambler.mdl"
-constexpr game::StrImm progs_s_light_mdl {55594}; // "progs/s_light.mdl"
-constexpr game::StrImm shambler_melee1_wav {55601}; // "shambler/melee1.wav"
-constexpr game::StrImm shambler_melee2_wav {55602}; // "shambler/melee2.wav"
-constexpr game::StrImm shambler_sattck1_wav {55596}; // "shambler/sattck1.wav"
-constexpr game::StrImm shambler_sboom_wav {55597}; // "shambler/sboom.wav"
-constexpr game::StrImm shambler_sdeath_wav {55598}; // "shambler/sdeath.wav"
-constexpr game::StrImm shambler_shurt2_wav {55599}; // "shambler/shurt2.wav"
-constexpr game::StrImm shambler_sidle_wav {55600}; // "shambler/sidle.wav"
-constexpr game::StrImm shambler_smack_wav {55603}; // "shambler/smack.wav"
-constexpr game::StrImm shambler_ssight_wav {53631}; // "shambler/ssight.wav"
-constexpr game::StrImm was_smashed_by_a_shambler_nl {56601}; // " was smashed by a Shambler\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -254,7 +227,7 @@ static void ad_sham_smash1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_sham_smash1     =[      $smash1,       ad_sham_smash2    ] {
-	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_melee1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("shambler/melee1.wav"), 1.0f, qk::ATTN_NORM);
 	qc::ad_ai_charge (self, 2.0f);
 }
 
@@ -263,7 +236,7 @@ static void ad_sham_swingl1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_sham_swingl1 =[      $swingl1,      ad_sham_swingl2   ] {
-	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_melee2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("shambler/melee2.wav"), 1.0f, qk::ATTN_NORM);
 	qc::ad_ai_charge (self, 5.0f);
 }
 
@@ -298,7 +271,7 @@ static void ad_sham_swingr1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_sham_swingr1 =[      $swingr1,      ad_sham_swingr2   ] {
-	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_melee1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("shambler/melee1.wav"), 1.0f, qk::ATTN_NORM);
 	qc::ad_ai_charge (self, 1.0f);
 }
 
@@ -378,7 +351,7 @@ void ad_sham_reset_attachment (Ent self)
 			self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 			self->ad_attachment.set (&qfields::frame, 0.0f);
 			self->ad_attachment.set (&qfields::skin, 0.0f);
-			bi::setmodel (self->ad_attachment, qstr::empty);
+			bi::setmodel (self->ad_attachment, QS (""));
 			bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 			bi::setorigin (self->ad_attachment, self->origin);
 			self->ad_attachment.set (&qfields::angles, self->angles);
@@ -507,7 +480,7 @@ static void ad_sham_magic1_act (Ent self)
 	// void() ad_sham_magic1 =[ $magic1, ad_sham_magic2 ] {ad_ai_face();ad_sham_reset_attachment();
 	qc::ad_ai_face (self);
 	qc::ad_sham_reset_attachment (self);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::shambler_sattck1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("shambler/sattck1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_shambler.qc:363
@@ -578,7 +551,7 @@ void ad_sham_die ()
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sdeath_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("shambler/sdeath.wav"), 1.0f, qk::ATTN_NORM);
 		game::playFrame (game::Fn (fnum::ad_sham_death1));
 	}
 }
@@ -597,37 +570,37 @@ void ad_monster_shambler ()
 	}
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
-		game::self ().set (&qfields::mdl, qstr::progs_mon_shambler_mdl);
+		game::self ().set (&qfields::mdl, QS ("progs/mon_shambler.mdl"));
 		// Large head
-		game::self ().set (&qfields::ad_headmdl, qstr::progs_h_shambler_mdl);
+		game::self ().set (&qfields::ad_headmdl, QS ("progs/h_shambler.mdl"));
 		// Left claw
-		game::self ().set (&qfields::ad_gib1mdl, qstr::progs_gib_blclaw1_mdl);
+		game::self ().set (&qfields::ad_gib1mdl, QS ("progs/gib_blclaw1.mdl"));
 		// Right claw
-		game::self ().set (&qfields::ad_gib2mdl, qstr::progs_gib_blclaw2_mdl);
+		game::self ().set (&qfields::ad_gib2mdl, QS ("progs/gib_blclaw2.mdl"));
 		// foot
-		game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_blfoot1_mdl);
+		game::self ().set (&qfields::ad_gib3mdl, QS ("progs/gib_blfoot1.mdl"));
 		// foot
-		game::self ().set (&qfields::ad_gib4mdl, qstr::progs_gib_blfoot2_mdl);
+		game::self ().set (&qfields::ad_gib4mdl, QS ("progs/gib_blfoot2.mdl"));
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, qstr::progs_mon_shambler_mdl);
+		game::self ().set (&qfields::mdl, QS ("progs/mon_shambler.mdl"));
 		// Large head
-		game::self ().set (&qfields::ad_headmdl, qstr::progs_h_shambler_mdl);
+		game::self ().set (&qfields::ad_headmdl, QS ("progs/h_shambler.mdl"));
 		// Left claw
-		game::self ().set (&qfields::ad_gib1mdl, qstr::progs_gib_shclaw1_mdl);
+		game::self ().set (&qfields::ad_gib1mdl, QS ("progs/gib_shclaw1.mdl"));
 		// Right claw
-		game::self ().set (&qfields::ad_gib2mdl, qstr::progs_gib_shclaw2_mdl);
+		game::self ().set (&qfields::ad_gib2mdl, QS ("progs/gib_shclaw2.mdl"));
 		// foot
-		game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_shfoot1_mdl);
+		game::self ().set (&qfields::ad_gib3mdl, QS ("progs/gib_shfoot1.mdl"));
 		// foot
-		game::self ().set (&qfields::ad_gib4mdl, qstr::progs_gib_shfoot2_mdl);
+		game::self ().set (&qfields::ad_gib4mdl, QS ("progs/gib_shfoot2.mdl"));
 	}
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SHAMLIT));
-	bi::precache_model (qstr::progs_s_light_mdl);
-	bi::precache_model (qstr::progs_bolt_mdl);
+	bi::precache_model (QS ("progs/s_light.mdl"));
+	bi::precache_model (QS ("progs/bolt.mdl"));
 	bi::precache_model (E (G->self)->ad_gib1mdl);
 	bi::precache_model (E (G->self)->ad_gib2mdl);
 	bi::precache_model (E (G->self)->ad_gib3mdl);
@@ -645,18 +618,18 @@ void ad_monster_shambler ()
 	{
 		game::self ().set (&qfields::ad_gib3mdl, E (G->self)->ad_gib4mdl);
 	}
-	game::self ().set (&qfields::ad_idle_sound, qstr::shambler_sidle_wav);
+	game::self ().set (&qfields::ad_idle_sound, QS ("shambler/sidle.wav"));
 	bi::precache_sound (E (G->self)->ad_idle_sound);
-	bi::precache_sound (qstr::shambler_sdeath_wav);
-	game::self ().set (&qfields::ad_pain_sound, qstr::shambler_shurt2_wav);
+	bi::precache_sound (QS ("shambler/sdeath.wav"));
+	game::self ().set (&qfields::ad_pain_sound, QS ("shambler/shurt2.wav"));
 	bi::precache_sound (E (G->self)->ad_pain_sound);
-	bi::precache_sound (qstr::shambler_sattck1_wav);
-	bi::precache_sound (qstr::shambler_sboom_wav);
-	bi::precache_sound (qstr::shambler_melee1_wav);
-	bi::precache_sound (qstr::shambler_melee2_wav);
-	game::self ().set (&qfields::ad_meleehitsound, qstr::shambler_smack_wav);
+	bi::precache_sound (QS ("shambler/sattck1.wav"));
+	bi::precache_sound (QS ("shambler/sboom.wav"));
+	bi::precache_sound (QS ("shambler/melee1.wav"));
+	bi::precache_sound (QS ("shambler/melee2.wav"));
+	game::self ().set (&qfields::ad_meleehitsound, QS ("shambler/smack.wav"));
 	bi::precache_sound (E (G->self)->ad_meleehitsound);
-	game::self ().set (&qfields::ad_sight_sound, qstr::shambler_ssight_wav);
+	game::self ().set (&qfields::ad_sight_sound, QS ("shambler/ssight.wav"));
 	bi::precache_sound (E (G->self)->ad_sight_sound);
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
@@ -694,7 +667,7 @@ void ad_monster_shambler ()
 	game::self ().set (&qfields::ad_blockudeath, 1.0f);
 	// Between hands
 	game::self ().set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 40.0f));
-	game::self ().set (&qfields::ad_deathstring, qstr::was_smashed_by_a_shambler_nl);
+	game::self ().set (&qfields::ad_deathstring, QS (" was smashed by a Shambler\n"));
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.5f);
@@ -805,7 +778,7 @@ static constexpr game::Frame frames_ad_mon_shambler[] = {
 	// ad/ad_mon_shambler.qc:367
 	{fnum::ad_sham_magic4, 68, fnum::ad_sham_magic5, ad_sham_magic4_act}, // $magic4
 	{fnum::ad_sham_magic5, 69, fnum::ad_sham_magic6, [] (Ent self) { qc::ad_sham_casting (self, glm::vec3 (-3.0f, 26.0f, 88.0f), glm::vec3 (19.0f, -9.0f, 81.0f), 4.0f); }}, // $magic5
-	{fnum::ad_sham_magic6, 70, fnum::ad_sham_magic9, [] (Ent) { QCPP_VM (); qc::ad_sham_lightning (); qc::sound (G->self, qk::CHAN_WEAPON, qstr::shambler_sboom_wav, 1.0f, qk::ATTN_NORM); }}, // $magic6
+	{fnum::ad_sham_magic6, 70, fnum::ad_sham_magic9, [] (Ent) { QCPP_VM (); qc::ad_sham_lightning (); qc::sound (G->self, qk::CHAN_WEAPON, QS ("shambler/sboom.wav"), 1.0f, qk::ATTN_NORM); }}, // $magic6
 	{fnum::ad_sham_magic9, 73, fnum::ad_sham_magic10, [] (Ent) { qc::ad_sham_lightning (); }}, // $magic9
 	{fnum::ad_sham_magic10, 74, fnum::ad_sham_magic11, [] (Ent) { qc::ad_sham_lightning (); qc::ad_monster_footstep (game::self (), 0.0f); }}, // $magic10
 	{fnum::ad_sham_magic11, 75, fnum::ad_sham_magic12, ad_sham_magic11_act}, // $magic11
@@ -833,7 +806,7 @@ static constexpr game::Frame frames_ad_mon_shambler[] = {
 	{fnum::ad_sham_death11, 93, fnum::ad_sham_death11, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $death11
 
 	// ad/ad_mon_shambler.qc:461
-	{fnum::ad_sham_wakeup1, 41, fnum::ad_sham_wakeup2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::shambler_melee1_wav, 1.0f, qk::ATTN_NORM); }}, // $smash7
+	{fnum::ad_sham_wakeup1, 41, fnum::ad_sham_wakeup2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, QS ("shambler/melee1.wav"), 1.0f, qk::ATTN_NORM); }}, // $smash7
 	{fnum::ad_sham_wakeup2, 43, fnum::ad_sham_wakeup3}, // $smash9
 	{fnum::ad_sham_wakeup3, 44, fnum::ad_sham_wakeup4}, // $smash10
 	{fnum::ad_sham_wakeup4, 45, fnum::ad_sham_wakeup5}, // $smash11

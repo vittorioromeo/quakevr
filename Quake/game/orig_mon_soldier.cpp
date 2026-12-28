@@ -141,22 +141,6 @@ constexpr int monster_army_precache = 6103;
 constexpr int monster_army = 6104;
 constexpr int army_start = 8398;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_h_guard_mdl {53705}; // "progs/h_guard.mdl"
-constexpr game::StrImm progs_soldier_mdl {55480}; // "progs/soldier.mdl"
-constexpr game::StrImm soldier_death1_wav {55582}; // "soldier/death1.wav"
-constexpr game::StrImm soldier_idle_wav {55583}; // "soldier/idle.wav"
-constexpr game::StrImm soldier_pain1_wav {55584}; // "soldier/pain1.wav"
-constexpr game::StrImm soldier_pain2_wav {55585}; // "soldier/pain2.wav"
-constexpr game::StrImm soldier_sattck1_wav {55586}; // "soldier/sattck1.wav"
-constexpr game::StrImm soldier_sight1_wav {53652}; // "soldier/sight1.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -171,7 +155,7 @@ static void army_walk1_act (Ent)
 	// void()    army_walk1    =[    $prowl_1,    army_walk2    ] {
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_idle_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("soldier/idle.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::ai_walk (1.0f);
 }
@@ -183,7 +167,7 @@ static void army_run1_act (Ent)
 	// void()    army_run1    =[    $run1,        army_run2    ] {
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_idle_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("soldier/idle.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::ai_run (11.0f);
 }
@@ -221,19 +205,19 @@ void army_pain (Ent self, Ent, float damage)
 	{
 		self.set (&qfields::pain_finished, G->time + 0.600000024f);
 		game::playFrame (game::Fn (fnum::army_pain1));
-		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("soldier/pain1.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (r < 0.600000024f)
 	{
 		self.set (&qfields::pain_finished, G->time + 1.10000002f);
 		game::playFrame (game::Fn (fnum::army_painb1));
-		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("soldier/pain2.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	self.set (&qfields::pain_finished, G->time + 1.10000002f);
 	game::playFrame (game::Fn (fnum::army_painc1));
-	qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("soldier/pain2.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // orig_mon_soldier.qc:195
@@ -282,7 +266,7 @@ void army_fire ()
 		return;
 	}
 	qc::ai_face (game::self ());
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::soldier_sattck1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("soldier/sattck1.wav"), 1.0f, qk::ATTN_NORM);
 	int en = E (G->self)->enemy.ofs ();
 	glm::vec3 dir = E (en)->origin - (E (en)->velocity * 0.200000003f);
 	dir = qbi::normalize (dir - E (G->self)->origin);
@@ -339,15 +323,15 @@ void army_die ()
 	}
 	if (self->health < -35.0f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		qc::ThrowHead (self, qstr::progs_h_guard_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("player/udeath.wav"), 1.0f, qk::ATTN_NORM);
+		qc::ThrowHead (self, QS ("progs/h_guard.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib1.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib2.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib3.mdl"), self->health);
 		qc::SoldierDrop ();
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_death1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("soldier/death1.wav"), 1.0f, qk::ATTN_NORM);
 	if (qbi::random () < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::army_die1));
@@ -360,19 +344,19 @@ void army_die ()
 void monster_army_precache ()
 {
 	QCPP_FN (monster_army_precache);
-	bi::precache_model (qstr::progs_soldier_mdl);
-	bi::precache_model (qstr::progs_h_guard_mdl);
-	bi::precache_model (qstr::progs_gib1_mdl);
-	bi::precache_model (qstr::progs_gib2_mdl);
-	bi::precache_model (qstr::progs_gib3_mdl);
-	bi::precache_sound (qstr::soldier_death1_wav);
-	bi::precache_sound (qstr::soldier_idle_wav);
-	bi::precache_sound (qstr::soldier_pain1_wav);
-	bi::precache_sound (qstr::soldier_pain2_wav);
-	bi::precache_sound (qstr::soldier_sattck1_wav);
-	bi::precache_sound (qstr::soldier_sight1_wav);
+	bi::precache_model (QS ("progs/soldier.mdl"));
+	bi::precache_model (QS ("progs/h_guard.mdl"));
+	bi::precache_model (QS ("progs/gib1.mdl"));
+	bi::precache_model (QS ("progs/gib2.mdl"));
+	bi::precache_model (QS ("progs/gib3.mdl"));
+	bi::precache_sound (QS ("soldier/death1.wav"));
+	bi::precache_sound (QS ("soldier/idle.wav"));
+	bi::precache_sound (QS ("soldier/pain1.wav"));
+	bi::precache_sound (QS ("soldier/pain2.wav"));
+	bi::precache_sound (QS ("soldier/sattck1.wav"));
+	bi::precache_sound (QS ("soldier/sight1.wav"));
 	// gib death
-	bi::precache_sound (qstr::player_udeath_wav);
+	bi::precache_sound (QS ("player/udeath.wav"));
 }
 
 /*QUAKED monster_army (1 0 0) (-16 -16 -24) (16 16 40) Ambush
@@ -417,7 +401,7 @@ void monster_army ()
 	}
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (G->self, qstr::progs_soldier_mdl);
+	bi::setmodel (G->self, QS ("progs/soldier.mdl"));
 	bi::setsize (G->self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 27.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_army, $painb7, army_painb7); // VR: knocked down (vr_knockdown.qc): sat on the floor: painb7 on rises
 	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_army, 52.0f, game::Fn (fnum::army_painb7));

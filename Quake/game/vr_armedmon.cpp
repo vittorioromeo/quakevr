@@ -41,41 +41,6 @@ constexpr int monster_knight = 5604;
 constexpr int monster_ogre = 5753;
 constexpr int monster_army = 6104;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm crossbow_knight {71265}; // "Crossbow Knight"
-constexpr game::StrImm death_guard {71223}; // "Death Guard"
-constexpr game::StrImm death_knight {66881}; // "Death Knight"
-constexpr game::StrImm enforcer {66879}; // "Enforcer"
-constexpr game::StrImm enforcer_pain1_wav {55592}; // "enforcer/pain1.wav"
-constexpr game::StrImm enforcer_pain2_wav {55593}; // "enforcer/pain2.wav"
-constexpr game::StrImm grunt {66907}; // "Grunt"
-constexpr game::StrImm hknight_pain1_wav {55563}; // "hknight/pain1.wav"
-constexpr game::StrImm knight {66880}; // "Knight"
-constexpr game::StrImm knight_khurt_wav {55558}; // "knight/khurt.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
-constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm monster_vr_dcrossbow {71266}; // "monster_vr_dcrossbow"
-constexpr game::StrImm monster_vr_dguard {71224}; // "monster_vr_dguard"
-constexpr game::StrImm monster_vr_enforcer {57106}; // "monster_vr_enforcer"
-constexpr game::StrImm monster_vr_grunt {56874}; // "monster_vr_grunt"
-constexpr game::StrImm monster_vr_hknight {57108}; // "monster_vr_hknight"
-constexpr game::StrImm monster_vr_knight {57107}; // "monster_vr_knight"
-constexpr game::StrImm progs_h_dcrossbow_mdl {68892}; // "progs/h_dcrossbow.mdl"
-constexpr game::StrImm progs_h_dguard_mdl {68952}; // "progs/h_dguard.mdl"
-constexpr game::StrImm progs_vrdcrossbow_mdl {57923}; // "progs/vrdcrossbow.mdl"
-constexpr game::StrImm progs_vrdguard_mdl {57912}; // "progs/vrdguard.mdl"
-constexpr game::StrImm progs_vrenforcer_mdl {57901}; // "progs/vrenforcer.mdl"
-constexpr game::StrImm progs_vrgrunt_mdl {57967}; // "progs/vrgrunt.mdl"
-constexpr game::StrImm progs_vrhknight_mdl {57945}; // "progs/vrhknight.mdl"
-constexpr game::StrImm progs_vrknight_mdl {57934}; // "progs/vrknight.mdl"
-constexpr game::StrImm soldier_pain1_wav {55584}; // "soldier/pain1.wav"
-constexpr game::StrImm soldier_pain2_wav {55585}; // "soldier/pain2.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -134,7 +99,7 @@ void VR_AM_RigBase (float k)
 		io[10 + i] = ref[3][i];
 	}
 	io[6] = G->vr_am_arm;
-	game::Str grunt = qstr::progs_vrgrunt_mdl;
+	game::Str grunt = QS ("progs/vrgrunt.mdl");
 	if (!VR_QC_AgRigBase (k, PR_GetString (qcpp_i (G->vr_am_model)), PR_GetString (qcpp_i (grunt)), io))
 	{
 		G->vr_am_sh_r = shR;
@@ -243,7 +208,7 @@ void VR_AM_Row (float k)
 	// if(k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW)
 	if (adKnight (k))
 	{
-		G->vr_am_classname = qstr::monster_knight;
+		G->vr_am_classname = QS ("monster_knight");
 		G->vr_am_spawn = game::Fn (fnum::monster_knight);
 		// stand1..9 (AD's stand)
 		G->vr_am_f_stand = 0.0f;
@@ -267,8 +232,8 @@ void VR_AM_Row (float k)
 		// kneel1..5 (AD's forward death's first frames: a stoop, the hand 11-15 units over the floor)
 		G->vr_am_f_take = 66.0f;
 		G->vr_am_n_take = 5.0f;
-		G->vr_am_pain1 = qstr::knight_khurt_wav;
-		G->vr_am_pain2 = qstr::knight_khurt_wav;
+		G->vr_am_pain1 = QS ("knight/khurt.wav");
+		G->vr_am_pain2 = QS ("knight/khurt.wav");
 		G->vr_am_loot_aid = qk::AID_SHELLS;
 		G->vr_am_loot_n = 5.0f;
 		G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
@@ -282,9 +247,9 @@ void VR_AM_Row (float k)
 		G->vr_am_range_threat = 1.20000005f;
 		if (k == qk::VR_AM_DGUARD)
 		{
-			G->vr_am_name = qstr::death_guard;
-			G->vr_am_spawnname = qstr::monster_vr_dguard;
-			G->vr_am_model = qstr::progs_vrdguard_mdl;
+			G->vr_am_name = QS ("Death Guard");
+			G->vr_am_spawnname = QS ("monster_vr_dguard");
+			G->vr_am_model = QS ("progs/vrdguard.mdl");
 			G->vr_am_hand = glm::vec3 (511.0f, 519.0f, 521.0f);
 			G->vr_am_gun_rear = glm::vec3 (566.0f, 571.0f, 0.0f);
 			G->vr_am_gun_muzzle = glm::vec3 (554.0f, 565.0f, 0.0f);
@@ -302,9 +267,9 @@ void VR_AM_Row (float k)
 			G->vr_am_gun_fw = glm::vec3 (0.698000014f, -0.131999999f, 0.703999996f);
 			return;
 		}
-		G->vr_am_name = qstr::crossbow_knight;
-		G->vr_am_spawnname = qstr::monster_vr_dcrossbow;
-		G->vr_am_model = qstr::progs_vrdcrossbow_mdl;
+		G->vr_am_name = QS ("Crossbow Knight");
+		G->vr_am_spawnname = QS ("monster_vr_dcrossbow");
+		G->vr_am_model = QS ("progs/vrdcrossbow.mdl");
 		G->vr_am_hand = glm::vec3 (494.0f, 495.0f, 502.0f);
 		G->vr_am_gun_rear = glm::vec3 (1008.0f, 1068.0f, 0.0f);
 		G->vr_am_gun_muzzle = glm::vec3 (917.0f, 817.0f, 0.0f);
@@ -335,10 +300,10 @@ void VR_AM_Row (float k)
 	}
 	if (k == qk::VR_AM_DKNIGHT)
 	{
-		G->vr_am_name = qstr::death_knight;
-		G->vr_am_spawnname = qstr::monster_vr_hknight;
-		G->vr_am_classname = qstr::monster_hell_knight;
-		G->vr_am_model = qstr::progs_vrhknight_mdl;
+		G->vr_am_name = QS ("Death Knight");
+		G->vr_am_spawnname = QS ("monster_vr_hknight");
+		G->vr_am_classname = QS ("monster_hell_knight");
+		G->vr_am_model = QS ("progs/vrhknight.mdl");
 		G->vr_am_spawn = game::Fn (fnum::monster_hell_knight);
 		G->vr_am_hand = glm::vec3 (79.0f, 67.0f, 75.0f);
 		G->vr_am_gun_rear = glm::vec3 (55.0f, 56.0f, 0.0f);
@@ -369,8 +334,8 @@ void VR_AM_Row (float k)
 		G->vr_am_f_take = 43.0f;
 		// hand 12 units over the floor at the last)
 		G->vr_am_n_take = 5.0f;
-		G->vr_am_pain1 = qstr::hknight_pain1_wav;
-		G->vr_am_pain2 = qstr::hknight_pain1_wav;
+		G->vr_am_pain1 = QS ("hknight/pain1.wav");
+		G->vr_am_pain2 = QS ("hknight/pain1.wav");
 		G->vr_am_loot_aid = qk::AID_SHELLS;
 		// (a grunt's: its worn pack's when its gun's spare rounds are spent)
 		G->vr_am_loot_n = 5.0f;
@@ -401,10 +366,10 @@ void VR_AM_Row (float k)
 	}
 	if (k == qk::VR_AM_KNIGHT)
 	{
-		G->vr_am_name = qstr::knight;
-		G->vr_am_spawnname = qstr::monster_vr_knight;
-		G->vr_am_classname = qstr::monster_knight;
-		G->vr_am_model = qstr::progs_vrknight_mdl;
+		G->vr_am_name = QS ("Knight");
+		G->vr_am_spawnname = QS ("monster_vr_knight");
+		G->vr_am_classname = QS ("monster_knight");
+		G->vr_am_model = QS ("progs/vrknight.mdl");
 		G->vr_am_spawn = game::Fn (fnum::monster_knight);
 		G->vr_am_hand = glm::vec3 (106.0f, 110.0f, 114.0f);
 		G->vr_am_gun_rear = glm::vec3 (568.0f, 571.0f, 0.0f);
@@ -434,8 +399,8 @@ void VR_AM_Row (float k)
 		// kneel1..5: down on a knee
 		G->vr_am_f_take = 66.0f;
 		G->vr_am_n_take = 5.0f;
-		G->vr_am_pain1 = qstr::knight_khurt_wav;
-		G->vr_am_pain2 = qstr::knight_khurt_wav;
+		G->vr_am_pain1 = QS ("knight/khurt.wav");
+		G->vr_am_pain2 = QS ("knight/khurt.wav");
 		G->vr_am_loot_aid = qk::AID_SHELLS;
 		// (a grunt's: its worn pack's when its gun's spare rounds are spent)
 		G->vr_am_loot_n = 5.0f;
@@ -464,10 +429,10 @@ void VR_AM_Row (float k)
 	}
 	if (k == qk::VR_AM_ENFORCER)
 	{
-		G->vr_am_name = qstr::enforcer;
-		G->vr_am_spawnname = qstr::monster_vr_enforcer;
-		G->vr_am_classname = qstr::monster_enforcer;
-		G->vr_am_model = qstr::progs_vrenforcer_mdl;
+		G->vr_am_name = QS ("Enforcer");
+		G->vr_am_spawnname = QS ("monster_vr_enforcer");
+		G->vr_am_classname = QS ("monster_enforcer");
+		G->vr_am_model = QS ("progs/vrenforcer.mdl");
 		G->vr_am_spawn = game::Fn (fnum::monster_enforcer);
 		G->vr_am_hand = glm::vec3 (41.0f, 364.0f, 365.0f);
 		G->vr_am_gun_rear = glm::vec3 (425.0f, 420.0f, 0.0f);
@@ -497,8 +462,8 @@ void VR_AM_Row (float k)
 		// paind3..7: down on a knee (its top 34, 34, 30, 22, 18 units; its hand 6 units over the floor)
 		G->vr_am_f_take = 85.0f;
 		G->vr_am_n_take = 5.0f;
-		G->vr_am_pain1 = qstr::enforcer_pain1_wav;
-		G->vr_am_pain2 = qstr::enforcer_pain2_wav;
+		G->vr_am_pain1 = QS ("enforcer/pain1.wav");
+		G->vr_am_pain2 = QS ("enforcer/pain2.wav");
 		G->vr_am_loot_aid = qk::AID_CELLS;
 		G->vr_am_loot_n = 5.0f;
 		G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
@@ -527,10 +492,10 @@ void VR_AM_Row (float k)
 		return;
 	}
 	G->vr_am_kind = qk::VR_AM_GRUNT;
-	G->vr_am_name = qstr::grunt;
-	G->vr_am_spawnname = qstr::monster_vr_grunt;
-	G->vr_am_classname = qstr::monster_army;
-	G->vr_am_model = qstr::progs_vrgrunt_mdl;
+	G->vr_am_name = QS ("Grunt");
+	G->vr_am_spawnname = QS ("monster_vr_grunt");
+	G->vr_am_classname = QS ("monster_army");
+	G->vr_am_model = QS ("progs/vrgrunt.mdl");
 	G->vr_am_spawn = game::Fn (fnum::monster_army);
 	G->vr_am_hand = glm::vec3 (32.0f, 26.0f, 31.0f);
 	G->vr_am_gun_rear = glm::vec3 (497.0f, 545.0f, 0.0f);
@@ -560,8 +525,8 @@ void VR_AM_Row (float k)
 	G->vr_am_f_take = 46.0f;
 	// the floor. painc4..7, a crouch to 15 units, its hand 18 over it, was too shallow: note 2026-10-24 01:15:28)
 	G->vr_am_n_take = 6.0f;
-	G->vr_am_pain1 = qstr::soldier_pain1_wav;
-	G->vr_am_pain2 = qstr::soldier_pain2_wav;
+	G->vr_am_pain1 = QS ("soldier/pain1.wav");
+	G->vr_am_pain2 = QS ("soldier/pain2.wav");
 	G->vr_am_loot_aid = qk::AID_SHELLS;
 	G->vr_am_loot_n = 5.0f;
 	G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
@@ -810,13 +775,13 @@ game::Str VR_AM_RowHead (float k)
 {
 	if (k == qk::VR_AM_DGUARD)
 	{
-		return qstr::progs_h_dguard_mdl;
+		return QS ("progs/h_dguard.mdl");
 	}
 	if (k == qk::VR_AM_DCROSSBOW)
 	{
-		return qstr::progs_h_dcrossbow_mdl;
+		return QS ("progs/h_dcrossbow.mdl");
 	}
-	return qstr::empty;
+	return QS ("");
 }
 
 // adhead: the head monster `e` throws, `dflt` its monster's own (the knight's death throws h_knight): an armed AD knight
@@ -828,7 +793,7 @@ game::Str VR_AM_HeadOf (Ent e, game::Str dflt)
 		return dflt;
 	}
 	const game::Str h = VR_AM_RowHead (E (e)->vr_ag_kind);
-	return QCPP_SEQ (h, qstr::empty) ? dflt : h;
+	return QCPP_SEQ (h, QS ("")) ? dflt : h;
 }
 } // namespace qc
 

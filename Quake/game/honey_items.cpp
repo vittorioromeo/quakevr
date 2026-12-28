@@ -28,14 +28,6 @@ constexpr int item_unspawn = 8336;
 constexpr int SUB_regen = 792;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm item_health {54263}; // "item_health"
-constexpr game::StrImm item_sigil {53882}; // "item_sigil"
-constexpr game::StrImm misc_secret_wav {56845}; // "misc/secret.wav"
-constexpr game::StrImm player {53483}; // "player"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -47,12 +39,12 @@ namespace qc
 void itemTouch ()
 {
 	QCPP_FN (itemTouch);
-	if (qc::MG1_Campaign () && QCPP_SEQ (E (G->self)->classname, qstr::item_sigil))
+	if (qc::MG1_Campaign () && QCPP_SEQ (E (G->self)->classname, QS ("item_sigil")))
 	{
 		qc::MG1_sigil_touch ();
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -76,11 +68,11 @@ void itemTouch ()
 			       fld::spawnflags,
 			       395717,
 			       E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET));
-			qc::sound (G->self, qk::CHAN_ITEM, qstr::misc_secret_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_ITEM, QS ("misc/secret.wav"), 1.0f, qk::ATTN_NORM);
 			qc::centerprint (G->other, game::Str (QI (E (G->self)->message.bits ())));
 			game::self ().set (&qfields::message, G->string_null);
 			// Do nothing
-			if (QCPP_SEQ (E (G->self)->classname, qstr::item_health) &&
+			if (QCPP_SEQ (E (G->self)->classname, QS ("item_health")) &&
 			    (float)((int)E (G->self)->spawnflags & (int)qk::H_MEGA))
 			{
 				qc::SUB_Null ();

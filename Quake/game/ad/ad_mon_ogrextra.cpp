@@ -34,17 +34,6 @@ constexpr int ad_SUB_Null_pain = 9732;
 constexpr int ad_OgreCheckAttack = 10277;
 constexpr int ad_ogre_fishwakeup = 12220;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm ogre_ogrefish_flappy_wav {68748}; // "ogre/ogrefish_flappy.wav"
-constexpr game::StrImm ogre_ogrefish_idle_wav {68751}; // "ogre/ogrefish_idle.wav"
-constexpr game::StrImm ogre_ogrefish_in_wav {68750}; // "ogre/ogrefish_in.wav"
-constexpr game::StrImm ogre_ogrefish_out_wav {68749}; // "ogre/ogrefish_out.wav"
-constexpr game::StrImm progs_mon_ogrefish_mdl {68755}; // "progs/mon_ogrefish.mdl"
-constexpr game::StrImm was_reeled_in_by_a_fishing {68756}; // " was reeled in by a Fishing Ogre\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -67,7 +56,7 @@ void ad_ogre_flappyfish (Ent self)
 	self.set (&qfields::frame, self->ad_walkframe);
 	if (self->ad_walkframe == 0.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogrefish_flappy_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("ogre/ogrefish_flappy.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
 	if (self->ad_walkframe > qk::ad_ANIMATION_OGREFLAP)
@@ -91,11 +80,11 @@ void ad_ogre_catchfish (Ent self)
 	self.set (&qfields::frame, qk::ad_OGREFISH_CATCH + self->ad_walkframe);
 	if (self->ad_walkframe == 6.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogrefish_out_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("ogre/ogrefish_out.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	if (self->ad_walkframe == 24.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogrefish_in_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("ogre/ogrefish_in.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
 	if (self->ad_walkframe > qk::ad_ANIMATION_OGRECATCH)
@@ -133,7 +122,7 @@ void ad_ogre_fishing (Ent self)
 		}
 		else if (self->lip < 0.300000012f)
 		{
-			qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogrefish_idle_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_VOICE, QS ("ogre/ogrefish_idle.wav"), 1.0f, qk::ATTN_NORM);
 		}
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
@@ -255,12 +244,12 @@ void ad_monster_ogre_fishing ()
 		return;
 	}
 	qc::ad_monster_ogre_precache (self);
-	self.set (&qfields::ad_weaponglow, qstr::progs_mon_ogrefish_mdl);
+	self.set (&qfields::ad_weaponglow, QS ("progs/mon_ogrefish.mdl"));
 	bi::precache_model (self->ad_weaponglow);
-	bi::precache_sound (qstr::ogre_ogrefish_out_wav);
-	bi::precache_sound (qstr::ogre_ogrefish_in_wav);
-	bi::precache_sound (qstr::ogre_ogrefish_idle_wav);
-	bi::precache_sound (qstr::ogre_ogrefish_flappy_wav);
+	bi::precache_sound (QS ("ogre/ogrefish_out.wav"));
+	bi::precache_sound (QS ("ogre/ogrefish_in.wav"));
+	bi::precache_sound (QS ("ogre/ogrefish_idle.wav"));
+	bi::precache_sound (QS ("ogre/ogrefish_flappy.wav"));
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// Static item, no movement
@@ -293,7 +282,7 @@ void ad_monster_ogre_fishing ()
 	self.set (&qfields::ad_movespeed, 0.0f);
 	// Start in fishing frame
 	self.set (&qfields::frame, qk::ad_OGREFISH_FISHING);
-	self.set (&qfields::ad_deathstring, qstr::was_reeled_in_by_a_fishing);
+	self.set (&qfields::ad_deathstring, QS (" was reeled in by a Fishing Ogre\n"));
 	self.set (&qfields::lip, 0.0f);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
@@ -355,7 +344,7 @@ void ad_monster_ogre_fishing ()
 	{
 		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_SUB_Null_pain));
 		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
-		self.set (&qfields::ad_headmdl, qstr::empty);
+		self.set (&qfields::ad_headmdl, QS (""));
 	}
 	else
 	{

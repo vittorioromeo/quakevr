@@ -116,143 +116,6 @@ constexpr int func_enemy_dispenser = 2293;
 constexpr int VR_Carry_Handtouch = 1073;
 constexpr int button_wait = 2245;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm arcane_dimensions_is_not_installed_nl {56411}; // "Arcane Dimensions is not installed.\nOfficial Campaigns s..."
-constexpr game::StrImm assertion_failure_nl_func_worldtext {56446}; // "Assertion failure!\n'func_worldtext_banner' at 750\nExpre..."
-constexpr game::StrImm assertion_failure_nl_vr_worldtextutil {56438}; // "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharSt..."
-constexpr game::StrImm assertion_failure_nl_vr_worldtextutil_2 {
-    56439}; // "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharSt..."
-constexpr game::StrImm assertion_failure_nl_vr_worldtextutil_3 {
-    56440}; // "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharSt..."
-constexpr game::StrImm assertion_failure_nl_vr_worldtextutil_4 {
-    56442}; // "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharSt..."
-constexpr game::StrImm assertion_failure_nl_vr_worldtextutil_5 {
-    56443}; // "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharSt..."
-constexpr game::StrImm assertion_failure_nl_vr_worldtextutil_6 {
-    56444}; // "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharSt..."
-constexpr game::StrImm assertion_failure_nl_vr_worldtextutil_7 {
-    56445}; // "Assertion failure!\n'VR_WorldTextUtil_InitializePages' at..."
-constexpr game::StrImm box {56425}; // "box"
-constexpr game::StrImm button_hand_g_at_v_0f {56418}; // "button:   hand %g at %v, %.0f from the button's middle %v..."
-constexpr game::StrImm button_hand_g_holds_s_box {56423}; // "button: hand %g holds %s, box %v to %v, reach %.1f\n"
-constexpr game::StrImm button_hand_g_weapon_line_v {56427}; // "button: hand %g weapon line %v to %v, reach %.1f\n"
-constexpr game::StrImm button_s_in_frame_0f_by {56402}; // "button: %s in, frame %.0f, by %s\n"
-constexpr game::StrImm button_s_target_s_pressed_by {56416}; // "button: %s (target \"%s\") pressed by %s: %s\n"
-constexpr game::StrImm buttons_airbut1_wav {56434}; // "buttons/airbut1.wav"
-constexpr game::StrImm buttons_switch02_wav {56436}; // "buttons/switch02.wav"
-constexpr game::StrImm buttons_switch04_wav {56437}; // "buttons/switch04.wav"
-constexpr game::StrImm buttons_switch21_wav {56435}; // "buttons/switch21.wav"
-constexpr game::StrImm campaign_unavailable_restore_its_owned {
-    56414}; // "Campaign unavailable. Restore its owned data; Quake is av..."
-constexpr game::StrImm congratulations_you_have_hands_nl {56420}; // "Congratulations! You have hands.\n"
-constexpr game::StrImm dwell_is_not_installed_nl_official {56412}; // "Dwell is not installed.\nOfficial Campaigns says what it ..."
-constexpr game::StrImm effects_button {56419}; // "EFFECTS BUTTON!"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm func_button {54047}; // "func_button"
-constexpr game::StrImm hand_g {54540}; // "hand %g"
-constexpr game::StrImm mge2m2_electrode_button {56415}; // "mge2m2_electrode_button"
-constexpr game::StrImm misc_sacrifice {56478}; // "misc_sacrifice"
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monster_army_infected {56472}; // "monster_army_infected"
-constexpr game::StrImm monster_demodog {55938}; // "monster_demodog"
-constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
-constexpr game::StrImm monster_dog {53519}; // "monster_dog"
-constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
-constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
-constexpr game::StrImm monster_enforcer_infected {56474}; // "monster_enforcer_infected"
-constexpr game::StrImm monster_ghost {56477}; // "monster_ghost"
-constexpr game::StrImm monster_gremlin {53518}; // "monster_gremlin"
-constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
-constexpr game::StrImm monster_hell_knight_infected {56475}; // "monster_hell_knight_infected"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm monster_knight_infected {56473}; // "monster_knight_infected"
-constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
-constexpr game::StrImm monster_morph {53776}; // "monster_morph"
-constexpr game::StrImm monster_mummy {53721}; // "monster_mummy"
-constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
-constexpr game::StrImm monster_ogre_marksman {53665}; // "monster_ogre_marksman"
-constexpr game::StrImm monster_ogre_rocket {53870}; // "monster_ogre_rocket"
-constexpr game::StrImm monster_oldone_new {53860}; // "monster_oldone_new"
-constexpr game::StrImm monster_orb {53627}; // "monster_orb"
-constexpr game::StrImm monster_ranged_knight {53640}; // "monster_ranged_knight"
-constexpr game::StrImm monster_scourge {53656}; // "monster_scourge"
-constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm monster_shub_eye {53861}; // "monster_shub_eye"
-constexpr game::StrImm monster_shub_seeker {53862}; // "monster_shub_seeker"
-constexpr game::StrImm monster_slime {56476}; // "monster_slime"
-constexpr game::StrImm monster_super_shambler {53773}; // "monster_super_shambler"
-constexpr game::StrImm monster_super_wrath {53774}; // "monster_super_wrath"
-constexpr game::StrImm monster_sword {53775}; // "monster_sword"
-constexpr game::StrImm monster_szombie {56479}; // "monster_szombie"
-constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
-constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
-constexpr game::StrImm monster_wrath {53644}; // "monster_wrath"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm needs_dawn_of_the_machine_from {56481}; // "Needs Dawn of the Machine (from the Quake re-release)"
-constexpr game::StrImm needs_dissolution_of_eternity_a_quake {56483}; // "Needs Dissolution of Eternity (a Quake mission pack)"
-constexpr game::StrImm needs_scourge_of_armagon_a_quake {56484}; // "Needs Scourge of Armagon (a Quake mission pack)"
-constexpr game::StrImm needs_the_full_quake_not_the {56482}; // "Needs the full Quake (not the shareware)"
-constexpr game::StrImm nl_unavailable {56433}; // "\n(unavailable)"
-constexpr game::StrImm owned {56480}; // "owned/"
-constexpr game::StrImm owned_mg3_progs_dog_explosive_mdl {56459}; // "owned/mg3/progs/dog_explosive.mdl"
-constexpr game::StrImm owned_mg3_progs_lavaman_mdl {56463}; // "owned/mg3/progs/lavaman.mdl"
-constexpr game::StrImm owned_mg3_progs_ogre_rocket_mdl {56458}; // "owned/mg3/progs/ogre_rocket.mdl"
-constexpr game::StrImm owned_mg3_progs_player_hanging_animated {56462}; // "owned/mg3/progs/player_hanging_animated.mdl"
-constexpr game::StrImm owned_mg3_progs_rknight_mdl {56460}; // "owned/mg3/progs/rknight.mdl"
-constexpr game::StrImm owned_mg3_progs_shambler_blood_mdl {56464}; // "owned/mg3/progs/shambler_blood.mdl"
-constexpr game::StrImm owned_mg3_progs_teleporter_eye_blink {56461}; // "owned/mg3/progs/teleporter_eye_blink.mdl"
-constexpr game::StrImm owned_mg3_progs_teleporter_eye_mdl {56465}; // "owned/mg3/progs/teleporter_eye.mdl"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_boss_mdl {56466}; // "progs/boss.mdl"
-constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
-constexpr game::StrImm progs_dog_mdl {55469}; // "progs/dog.mdl"
-constexpr game::StrImm progs_dragon_mdl {56457}; // "progs/dragon.mdl"
-constexpr game::StrImm progs_e1_mon_kami_mdl {56467}; // "progs/e1/mon_kami.mdl"
-constexpr game::StrImm progs_e2_mon_brute_mdl {56469}; // "progs/e2/mon_brute.mdl"
-constexpr game::StrImm progs_e2_mon_excavator_mdl {56470}; // "progs/e2/mon_excavator.mdl"
-constexpr game::StrImm progs_enforcer_mdl {55470}; // "progs/enforcer.mdl"
-constexpr game::StrImm progs_grem_mdl {56451}; // "progs/grem.mdl"
-constexpr game::StrImm progs_hknight_mdl {55472}; // "progs/hknight.mdl"
-constexpr game::StrImm progs_knight_mdl {55473}; // "progs/knight.mdl"
-constexpr game::StrImm progs_mon_d1boss_mdl {56471}; // "progs/mon_d1boss.mdl"
-constexpr game::StrImm progs_morph_eg_mdl {56456}; // "progs/morph_eg.mdl"
-constexpr game::StrImm progs_mummy_mdl {56453}; // "progs/mummy.mdl"
-constexpr game::StrImm progs_ogre_mdl {55360}; // "progs/ogre.mdl"
-constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
-constexpr game::StrImm progs_s_wrath_mdl {56455}; // "progs/s_wrath.mdl"
-constexpr game::StrImm progs_scor_mdl {56452}; // "progs/scor.mdl"
-constexpr game::StrImm progs_shalrath_mdl {55477}; // "progs/shalrath.mdl"
-constexpr game::StrImm progs_sword_mdl {53587}; // "progs/sword.mdl"
-constexpr game::StrImm progs_tarbaby_mdl {56450}; // "progs/tarbaby.mdl"
-constexpr game::StrImm progs_wrath_mdl {56454}; // "progs/wrath.mdl"
-constexpr game::StrImm progs_zombie_mdl {55615}; // "progs/zombie.mdl"
-constexpr game::StrImm quoth_is_not_installed_nl_official {56413}; // "Quoth is not installed.\nOfficial Campaigns says what it ..."
-constexpr game::StrImm s_on_it {56429}; // "%s on it"
-constexpr game::StrImm s_thrown_at_it_0f_u {56431}; // "%s thrown at it, %.0f u/s"
-constexpr game::StrImm shape {56424}; // "shape"
-constexpr game::StrImm star {55122}; // "*"
-constexpr game::StrImm stepped_on {56430}; // "stepped on"
-constexpr game::StrImm the_body_hands_not_tracked {56421}; // "the body (hands not tracked)"
-constexpr game::StrImm the_line_from_hand_g_to {56422}; // "the line from hand %g to its muzzle"
-constexpr game::StrImm the_s_held_in_hand_g {56426}; // "the %s held in hand %g (its %s)"
-constexpr game::StrImm the_weapon_in_hand_g_all {56428}; // "the weapon in hand %g (all of it: %v to %v)"
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm used_or_shot {56417}; // "used or shot"
-constexpr game::StrImm vr_activestartpaknameidx_1 {56403}; // "vr_activestartpaknameidx 1; "
-constexpr game::StrImm vr_activestartpaknameidx_2 {56404}; // "vr_activestartpaknameidx 2; "
-constexpr game::StrImm vr_activestartpaknameidx_3 {56405}; // "vr_activestartpaknameidx 3; "
-constexpr game::StrImm vr_activestartpaknameidx_4 {56406}; // "vr_activestartpaknameidx 4; "
-constexpr game::StrImm vr_activestartpaknameidx_5 {56407}; // "vr_activestartpaknameidx 5; "
-constexpr game::StrImm vr_activestartpaknameidx_6 {56408}; // "vr_activestartpaknameidx 6; "
-constexpr game::StrImm vr_activestartpaknameidx_7 {56409}; // "vr_activestartpaknameidx 7; "
-constexpr game::StrImm vr_activestartpaknameidx_8 {56410}; // "vr_activestartpaknameidx 8; "
-constexpr game::StrImm vr_continue {56432}; // "vr_continue"
-constexpr game::StrImm vr_smallgib {55205}; // "vr_smallgib"
-constexpr game::StrImm vr_test_statue {56485}; // "vr_test_statue"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -267,7 +130,7 @@ namespace qc
 void VR_PrecacheOwnModel (Ent self)
 {
 	QCPP_FN (VR_PrecacheOwnModel);
-	if (bi::strlen (self->model) > 0.0f && QCPP_SNE (bi::substring (self->model, 0.0f, 1.0f).id (), qstr::star))
+	if (bi::strlen (self->model) > 0.0f && QCPP_SNE (bi::substring (self->model, 0.0f, 1.0f).id (), QS ("*")))
 	{
 		bi::precache_model (self->model);
 	}
@@ -306,7 +169,7 @@ void button_wait ()
 	QSETF (G->self, fld::frame, 176493, 1.0f);
 	if (qbi::cvar_hget (G->cvarh_vr_debug_wallbuttons) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::button_s_in_frame_0f_by,
+		bi::dprint (bi::sprintf (QS ("button: %s in, frame %.0f, by %s\n"),
 		                         E (G->self)->model.bits (),
 		                         E (G->self)->frame,
 		                         E (E (G->self)->enemy)->classname.bits ()));
@@ -357,35 +220,35 @@ float button_campaign_unavailable (Ent self)
 		return 0.0f;
 	}
 	int prefix = bi::substring (self->targetname, 0.0f, 28.0f).id ();
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_1))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 1; ")))
 	{
 		return float (!qc::VR_Pack_Hipnotic ());
 	}
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_2))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 2; ")))
 	{
 		return float (!qc::VR_Pack_Rogue ());
 	}
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_3))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 3; ")))
 	{
 		return float (qbi::cvar_hget (G->cvarh_vr_dopa_status) != 1.0f);
 	}
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_4))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 4; ")))
 	{
 		return float (qbi::cvar_hget (G->cvarh_vr_mg1_status) != 1.0f);
 	}
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_5))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 5; ")))
 	{
 		return float (qbi::cvar_hget (G->cvarh_vr_mg3_status) != 1.0f);
 	}
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_6))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 6; ")))
 	{
 		return float (qbi::cvar_hget (G->cvarh_vr_ad_status) != 1.0f);
 	}
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_7))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 7; ")))
 	{
 		return float (qbi::cvar_hget (G->cvarh_vr_dwell_status) != 1.0f);
 	}
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_8))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 8; ")))
 	{
 		return float (qbi::cvar_hget (G->cvarh_vr_quoth_status) != 1.0f);
 	}
@@ -397,19 +260,19 @@ Str button_campaign_unavailable_text (Ent self)
 {
 	QCPP_FN (button_campaign_unavailable_text);
 	int prefix = bi::substring (self->targetname, 0.0f, 28.0f).id ();
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_6))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 6; ")))
 	{
-		return qstr::arcane_dimensions_is_not_installed_nl;
+		return QS ("Arcane Dimensions is not installed.\nOfficial Campaigns says what it needs.");
 	}
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_7))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 7; ")))
 	{
-		return qstr::dwell_is_not_installed_nl_official;
+		return QS ("Dwell is not installed.\nOfficial Campaigns says what it needs.");
 	}
-	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_8))
+	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 8; ")))
 	{
-		return qstr::quoth_is_not_installed_nl_official;
+		return QS ("Quoth is not installed.\nOfficial Campaigns says what it needs.");
 	}
-	return qstr::campaign_unavailable_restore_its_owned;
+	return QS ("Campaign unavailable. Restore its owned data; Quake is available.");
 }
 
 // A headset's button ("{vronly}" first in its label: the hub's VR Calibration) never answers a player on a flat screen.
@@ -438,7 +301,7 @@ void button_fire (Ent self)
 	}
 	if (qc::button_campaign_unavailable (self) != 0.0f)
 	{
-		if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
+		if (QCPP_SEQ (E (self->enemy)->classname, QS ("player")))
 		{
 			int t90 = qc::button_campaign_unavailable_text (self).id ();
 			qc::centerprint (self->enemy, Str (t90));
@@ -449,7 +312,7 @@ void button_fire (Ent self)
 	{
 		return;
 	}
-	if (qc::MG1_Campaign () && QCPP_SEQ (self->classname, qstr::mge2m2_electrode_button))
+	if (qc::MG1_Campaign () && QCPP_SEQ (self->classname, QS ("mge2m2_electrode_button")))
 	{
 		if (self->MG1_electrode_pressed != 0.0f)
 		{
@@ -460,13 +323,13 @@ void button_fire (Ent self)
 	if (qbi::cvar_hget (G->cvarh_vr_debug_wallbuttons) != 0.0f)
 	{
 		float t0 = self->enemy.bits ();
-		int ternary = QI (QCPP_SNE (G->vr_button_how, I (616))) ? G->vr_button_how.id () : qstr::used_or_shot.id ();
-		bi::dprint (bi::sprintf (qstr::button_s_target_s_pressed_by,
+		int ternary = QI (QCPP_SNE (G->vr_button_how, I (616))) ? G->vr_button_how.id () : QS ("used or shot").id ();
+		bi::dprint (bi::sprintf (QS ("button: %s (target \"%s\") pressed by %s: %s\n"),
 		                         self->model.bits (),
 		                         self->target.bits (),
 		                         E (QI (t0))->classname.bits (),
 		                         ternary));
-		if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
+		if (QCPP_SEQ (E (self->enemy)->classname, QS ("player")))
 		{
 			float h = qc::VRGetTouchingHand (self->enemy);
 			glm::vec3 hp = h == qk::cVR_OffHand ? E (self->enemy)->offhandpos : E (self->enemy)->handpos;
@@ -476,7 +339,14 @@ void button_fire (Ent self)
 			glm::vec3 v0 = QV (OFS_RETURN);
 			QCPP_BUILTIN (176715, 1, 11); // vlen
 			bi::dprint (
-			    bi::sprintf (qstr::button_hand_g_at_v_0f, h, hp, t0, v0, F (OFS_RETURN), E (self->enemy)->origin, G->time));
+			    bi::sprintf (QS ("button:   hand %g at %v, %.0f from the button's middle %v, %.0f from the player %v (time %.2f)\n"),
+			                 h,
+			                 hp,
+			                 t0,
+			                 v0,
+			                 F (OFS_RETURN),
+			                 E (self->enemy)->origin,
+			                 G->time));
 		}
 	}
 	G->vr_button_how = game::Str (QI (0.0f));
@@ -503,13 +373,13 @@ void button_fire (Ent self)
 	// Test
 	if (self->buttonEffect == 1.0f)
 	{
-		bi::bprint (qstr::effects_button);
+		bi::bprint (QS ("EFFECTS BUTTON!"));
 		return;
 	}
 	// Tutorial button
 	if (self->buttonEffect == 2.0f)
 	{
-		bi::bprint (qstr::congratulations_you_have_hands_nl);
+		bi::bprint (QS ("Congratulations! You have hands.\n"));
 		return;
 	}
 	// Command button
@@ -538,7 +408,7 @@ void button_touch ()
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -561,16 +431,16 @@ void button_handtouch ()
 {
 	QCPP_FN (button_handtouch);
 	int ternary;
-	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("player")))
 	{
 		if (qc::VRIsTouchingHandFake (G->other) != 0.0f)
 		{
-			ternary = qstr::the_body_hands_not_tracked.id ();
+			ternary = QS ("the body (hands not tracked)").id ();
 		}
 		else
 		{
 			float t90 = qc::VRGetTouchingHand (G->other);
-			ternary = bi::sprintf (qstr::hand_g, t90).id ();
+			ternary = bi::sprintf (QS ("hand %g"), t90).id ();
 		}
 		G->vr_button_how = game::Str (ternary);
 	}
@@ -581,10 +451,10 @@ void button_handtouch ()
 void button_wpntouch ()
 {
 	QCPP_FN (button_wpntouch);
-	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("player")))
 	{
 		float t90 = qc::VRGetTouchingHand (G->other);
-		G->vr_button_how = game::Str (bi::sprintf (qstr::the_line_from_hand_g_to, t90).id ());
+		G->vr_button_how = game::Str (bi::sprintf (QS ("the line from hand %g to its muzzle"), t90).id ());
 	}
 	qc::button_touch ();
 }
@@ -598,10 +468,10 @@ void VR_Buttons_List ()
 	int b = bi::nextent (G->world).ofs ();
 	while (frame.turn () && (b != G->world.ofs ()))
 	{
-		float t0 = QCPP_SNE (E (b)->classname, qstr::func_button);
+		float t0 = QCPP_SNE (E (b)->classname, QS ("func_button"));
 		if (QI (t0))
 		{
-			t1 = !(qc::MG1_Campaign () && QCPP_SEQ (E (b)->classname, qstr::mge2m2_electrode_button));
+			t1 = !(qc::MG1_Campaign () && QCPP_SEQ (E (b)->classname, QS ("mge2m2_electrode_button")));
 		}
 		if (t0 && t1)
 		{
@@ -716,7 +586,7 @@ void VR_Buttons_PropFrame (Ent xPlayer, float xHand)
 	float reach = t0 * qc::VRMetersToUnits ();
 	if (qbi::cvar_hget (G->cvarh_vr_debug_wallbuttons) >= 2.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::button_hand_g_holds_s_box,
+		bi::dprint (bi::sprintf (QS ("button: hand %g holds %s, box %v to %v, reach %.1f\n"),
 		                         xHand,
 		                         E (held)->classname.bits (),
 		                         E (held)->absmin,
@@ -734,10 +604,10 @@ void VR_Buttons_PropFrame (Ent xPlayer, float xHand)
 			glm::vec3 lo = E (b)->origin + E (b)->mins;
 			glm::vec3 hi = E (b)->origin + E (b)->maxs;
 			float meets = bi::heldbox (Ent (held), lo, hi, reach);
-			int how = qstr::shape.id ();
+			int how = QS ("shape").id ();
 			if (meets < 0.0f)
 			{
-				how = qstr::box.id ();
+				how = QS ("box").id ();
 				float overlaps = (E (held)->absmin.x <= (hi.x + reach)) && (E (held)->absmax.x >= (lo.x - reach)) &&
 				                 (E (held)->absmin.y <= (hi.y + reach)) && (E (held)->absmax.y >= (lo.y - reach)) &&
 				                 (E (held)->absmin.z <= (hi.z + reach)) && (E (held)->absmax.z >= (lo.z - reach));
@@ -746,7 +616,7 @@ void VR_Buttons_PropFrame (Ent xPlayer, float xHand)
 			if (meets > 0.0f)
 			{
 				G->vr_button_how = game::Str (
-				    bi::sprintf (qstr::the_s_held_in_hand_g, E (held)->classname.bits (), xHand, how).id ());
+				    bi::sprintf (QS ("the %s held in hand %g (its %s)"), E (held)->classname.bits (), xHand, how).id ());
 				qc::VR_Button_PressBy (xPlayer, xHand, Ent (b));
 			}
 		}
@@ -800,7 +670,8 @@ void VR_Buttons_WeaponFrame ()
 			glm::vec3 lineFar = G->vr_mline_far;
 			if (qbi::cvar_hget (G->cvarh_vr_debug_wallbuttons) >= 2.0f)
 			{
-				bi::dprint (bi::sprintf (qstr::button_hand_g_weapon_line_v, h, lineNear, lineFar, reach));
+				bi::dprint (
+				    bi::sprintf (QS ("button: hand %g weapon line %v to %v, reach %.1f\n"), h, lineNear, lineFar, reach));
 			}
 			int b = G->vr_buttons.ofs ();
 			while (frame.turn () && (b != G->world.ofs ()))
@@ -819,7 +690,8 @@ void VR_Buttons_WeaponFrame ()
 				}
 				else
 				{
-					G->vr_button_how = game::Str (bi::sprintf (qstr::the_weapon_in_hand_g_all, h, lineNear, lineFar).id ());
+					G->vr_button_how = game::Str (
+					    bi::sprintf (QS ("the weapon in hand %g (all of it: %v to %v)"), h, lineNear, lineFar).id ());
 					qc::VR_Button_PressBy (Ent (p), h, Ent (b));
 				}
 				b = E (b)->vr_button_next.ofs ();
@@ -924,7 +796,7 @@ void VR_Buttons_FootSweep (Ent player)
 float VR_Button_Thrown (Ent xThing)
 {
 	QCPP_FN (VR_Button_Thrown);
-	if (E (xThing)->vr_sgib || QCPP_SEQ (E (xThing)->classname, qstr::vr_smallgib))
+	if (E (xThing)->vr_sgib || QCPP_SEQ (E (xThing)->classname, QS ("vr_smallgib")))
 	{
 		return 0.0f;
 	}
@@ -935,7 +807,7 @@ float VR_Button_Thrown (Ent xThing)
 	{
 		return 0.0f;
 	}
-	return QCPP_SEQ (E (xThing)->classname, qstr::thrown_weapon) || E (xThing)->vr_rigid ||
+	return QCPP_SEQ (E (xThing)->classname, QS ("thrown_weapon")) || E (xThing)->vr_rigid ||
 	       (E (xThing)->handtouch == game::Fn (fnum::VR_Carry_Handtouch));
 }
 
@@ -978,7 +850,7 @@ float VR_Button_PressedBy (Ent self, Ent xThing)
 	{
 		return 0.0f;
 	}
-	G->vr_button_how = game::Str (bi::sprintf (qstr::s_on_it, E (xThing)->classname.bits ()).id ());
+	G->vr_button_how = game::Str (bi::sprintf (QS ("%s on it"), E (xThing)->classname.bits ()).id ());
 	self.set (&qfields::enemy, xThing);
 	qc::button_fire (self);
 	return 1.0f;
@@ -989,12 +861,12 @@ void button_touch_any ()
 {
 	QCPP_FN (button_touch_any);
 	const Ent self = game::self ();
-	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("player")))
 	{
 		glm::vec3 dir = qbi::normalize (self->movedir);
 		if (dir.z < -0.699999988f)
 		{
-			G->vr_button_how = qstr::stepped_on;
+			G->vr_button_how = QS ("stepped on");
 			qc::button_touch ();
 		}
 		return;
@@ -1026,7 +898,8 @@ void button_touch_any ()
 	{
 		return;
 	}
-	G->vr_button_how = game::Str (bi::sprintf (qstr::s_thrown_at_it_0f_u, E (G->other)->classname.bits (), speed).id ());
+	G->vr_button_how = game::Str (
+	    bi::sprintf (QS ("%s thrown at it, %.0f u/s"), E (G->other)->classname.bits (), speed).id ());
 	self.set (&qfields::enemy, Ent (who));
 	qc::button_fire (self);
 }
@@ -1072,7 +945,7 @@ void func_button (Ent self)
 	{
 		qc::MG_ButtonInit (self);
 	}
-	if (((self->buttonEffect == 3.0f) && QCPP_SEQ (bi::substring (self->targetname, 0.0f, 11.0f).id (), qstr::vr_continue)) &&
+	if (((self->buttonEffect == 3.0f) && QCPP_SEQ (bi::substring (self->targetname, 0.0f, 11.0f).id (), QS ("vr_continue"))) &&
 	    !qbi::cvar_hget (G->cvarh_vr_continue_available))
 	{
 		bi::remove (self);
@@ -1086,25 +959,25 @@ void func_button (Ent self)
 		self.set (&qfields::worldtext,
 		          self->worldtext_look != 0.0f
 		              ? bi::strcat (game::Str::engine ("{off}"), self->worldtext)
-		              : bi::strcat (game::Str::engine ("{off}"), self->worldtext, qstr::nl_unavailable));
+		              : bi::strcat (game::Str::engine ("{off}"), self->worldtext, QS ("\n(unavailable)")));
 	}
 	switch (qcpp_case (self->sounds))
 	{
 		case 0:
-			bi::precache_sound (qstr::buttons_airbut1_wav);
-			self.set (&qfields::noise, qstr::buttons_airbut1_wav);
+			bi::precache_sound (QS ("buttons/airbut1.wav"));
+			self.set (&qfields::noise, QS ("buttons/airbut1.wav"));
 			break;
 		case 1:
-			bi::precache_sound (qstr::buttons_switch21_wav);
-			self.set (&qfields::noise, qstr::buttons_switch21_wav);
+			bi::precache_sound (QS ("buttons/switch21.wav"));
+			self.set (&qfields::noise, QS ("buttons/switch21.wav"));
 			break;
 		case 2:
-			bi::precache_sound (qstr::buttons_switch02_wav);
-			self.set (&qfields::noise, qstr::buttons_switch02_wav);
+			bi::precache_sound (QS ("buttons/switch02.wav"));
+			self.set (&qfields::noise, QS ("buttons/switch02.wav"));
 			break;
 		case 3:
-			bi::precache_sound (qstr::buttons_switch04_wav);
-			self.set (&qfields::noise, qstr::buttons_switch04_wav);
+			bi::precache_sound (QS ("buttons/switch04.wav"));
+			self.set (&qfields::noise, QS ("buttons/switch04.wav"));
 			break;
 	}
 	float mgExplicitMove = qc::MG_ExplicitMoveDir (self);
@@ -1333,15 +1206,18 @@ float VR_WorldTextUtil_GetPageStringCharStartIdx (Ent xEntWorldText, float xPage
 	QCPP_FN (VR_WorldTextUtil_GetPageStringCharStartIdx);
 	if (!(xPageIdx >= 0.0f))
 	{
-		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil);
+		bi::bprint (QS (
+		    "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharStartIdx' at 703\nExpression is false: 'xPageIdx >= 0'\n"));
 	}
 	if (!(xPageIdx < 6.0f))
 	{
-		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil_2);
+		bi::bprint (QS (
+		    "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharStartIdx' at 704\nExpression is false: 'xPageIdx < 6'\n"));
 	}
 	if (!(xPageIdx < E (xEntWorldText)->lip))
 	{
-		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil_3);
+		bi::bprint (QS (
+		    "Assertion failure!\n'VR_WorldTextUtil_GetPageStringCharStartIdx' at 705\nExpression is false: 'xPageIdx < xEntWorldText.lip'\n"));
 	}
 	float t0 = QCPP_LOADF (xEntWorldText, game::at (G->holsterhover, xPageIdx));
 	return t0;
@@ -1353,15 +1229,18 @@ void VR_WorldTextUtil_SetPageStringCharStartIdx (Ent xEntWorldText, float xPageI
 	QCPP_FN (VR_WorldTextUtil_SetPageStringCharStartIdx);
 	if (!(xPageIdx >= 0.0f))
 	{
-		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil_4);
+		bi::bprint (QS (
+		    "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharStartIdx' at 713\nExpression is false: 'xPageIdx >= 0'\n"));
 	}
 	if (!(xPageIdx < 6.0f))
 	{
-		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil_5);
+		bi::bprint (QS (
+		    "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharStartIdx' at 714\nExpression is false: 'xPageIdx < 6'\n"));
 	}
 	if (!(xPageIdx < E (xEntWorldText)->lip))
 	{
-		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil_6);
+		bi::bprint (QS (
+		    "Assertion failure!\n'VR_WorldTextUtil_SetPageStringCharStartIdx' at 715\nExpression is false: 'xPageIdx < xEntWorldText.lip'\n"));
 	}
 	int t90 = game::at (G->holsterhover, xPageIdx);
 	QSETF (xEntWorldText, t90, 177700, xCharStartIdx);
@@ -1375,7 +1254,8 @@ float VR_WorldTextUtil_InitializePages (Ent xEntWorldText)
 	// // button and multiple button
 	if (!QI (QCPP_SNE (s, I (616))))
 	{
-		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil_7);
+		bi::bprint (
+		    QS ("Assertion failure!\n'VR_WorldTextUtil_InitializePages' at 724\nExpression is false: 's != NULLSTR'\n"));
 	}
 	float nSeps = 0.0f;
 	float len = E (xEntWorldText)->t_length;
@@ -1401,7 +1281,8 @@ void func_worldtext_banner (Ent self)
 	// self.movetype = MOVETYPE_NONE;
 	if (!((self->worldtext_halign == 0.0f) || (self->worldtext_halign == 1.0f) || (self->worldtext_halign == 2.0f)))
 	{
-		bi::bprint (qstr::assertion_failure_nl_func_worldtext);
+		bi::bprint (QS (
+		    "Assertion failure!\n'func_worldtext_banner' at 750\nExpression is false: 'self.worldtext_halign == 0 ||\n           self.worldtext_halign == 1 ||\n           self.worldtext_halign == 2'\n"));
 	}
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -1703,163 +1584,163 @@ Str VR_EnemyDispenser_Model (float choice)
 	QCPP_FN (VR_EnemyDispenser_Model);
 	if (choice == 5.0f)
 	{
-		return qstr::progs_knight_mdl;
+		return QS ("progs/knight.mdl");
 	}
 	if (choice == 6.0f)
 	{
-		return qstr::progs_hknight_mdl;
+		return QS ("progs/hknight.mdl");
 	}
 	if (choice == 7.0f)
 	{
-		return qstr::progs_dog_mdl;
+		return QS ("progs/dog.mdl");
 	}
 	if (choice == 8.0f)
 	{
-		return qstr::progs_enforcer_mdl;
+		return QS ("progs/enforcer.mdl");
 	}
 	if (choice == 9.0f)
 	{
-		return qstr::progs_demon_mdl;
+		return QS ("progs/demon.mdl");
 	}
 	if (choice == 10.0f)
 	{
-		return qstr::progs_shalrath_mdl;
+		return QS ("progs/shalrath.mdl");
 	}
 	if (choice == 11.0f)
 	{
-		return qstr::progs_tarbaby_mdl;
+		return QS ("progs/tarbaby.mdl");
 	}
 	if (choice == 12.0f)
 	{
-		return qstr::progs_grem_mdl;
+		return QS ("progs/grem.mdl");
 	}
 	if (choice == 13.0f)
 	{
-		return qstr::progs_scor_mdl;
+		return QS ("progs/scor.mdl");
 	}
 	if (choice == 14.0f)
 	{
-		return qstr::progs_mummy_mdl;
+		return QS ("progs/mummy.mdl");
 	}
 	if (choice == 15.0f)
 	{
-		return qstr::progs_sword_mdl;
+		return QS ("progs/sword.mdl");
 	}
 	if (choice == 16.0f)
 	{
-		return qstr::progs_wrath_mdl;
+		return QS ("progs/wrath.mdl");
 	}
 	if (choice == 17.0f)
 	{
-		return qstr::progs_s_wrath_mdl;
+		return QS ("progs/s_wrath.mdl");
 	}
 	if (choice == 18.0f)
 	{
-		return qstr::progs_morph_eg_mdl;
+		return QS ("progs/morph_eg.mdl");
 	}
 	if (choice == 19.0f)
 	{
-		return qstr::progs_dragon_mdl;
+		return QS ("progs/dragon.mdl");
 	}
 	// (Honey's model only in its maps: monster_ogre_marksman)
 	if (choice == 20.0f)
 	{
-		return qstr::progs_ogre_mdl;
+		return QS ("progs/ogre.mdl");
 	}
 	if (choice == 30.0f)
 	{
-		return qstr::progs_zombie_mdl;
+		return QS ("progs/zombie.mdl");
 	}
 	if (choice == 31.0f)
 	{
-		return qstr::progs_zombie_mdl;
+		return QS ("progs/zombie.mdl");
 	}
 	if (choice == 32.0f)
 	{
-		return qstr::progs_demon_mdl;
+		return QS ("progs/demon.mdl");
 	}
 	if (choice == 33.0f)
 	{
-		return qstr::progs_demon_mdl;
+		return QS ("progs/demon.mdl");
 	}
 	// (MG3's own: its pack's, read in place)
 	if (choice == 34.0f)
 	{
-		return qstr::owned_mg3_progs_ogre_rocket_mdl;
+		return QS ("owned/mg3/progs/ogre_rocket.mdl");
 	}
 	if (choice == 35.0f)
 	{
-		return qstr::owned_mg3_progs_dog_explosive_mdl;
+		return QS ("owned/mg3/progs/dog_explosive.mdl");
 	}
 	if (choice == 36.0f)
 	{
-		return qstr::owned_mg3_progs_rknight_mdl;
+		return QS ("owned/mg3/progs/rknight.mdl");
 	}
 	if (choice == 40.0f)
 	{
-		return qstr::owned_mg3_progs_teleporter_eye_blink;
+		return QS ("owned/mg3/progs/teleporter_eye_blink.mdl");
 	}
 	if (choice == 41.0f)
 	{
-		return qstr::progs_tarbaby_mdl;
+		return QS ("progs/tarbaby.mdl");
 	}
 	if (choice == 42.0f)
 	{
-		return qstr::progs_player_mdl;
+		return QS ("progs/player.mdl");
 	}
 	if (choice == 43.0f)
 	{
-		return qstr::owned_mg3_progs_player_hanging_animated;
+		return QS ("owned/mg3/progs/player_hanging_animated.mdl");
 	}
 	if (choice == 44.0f)
 	{
-		return qstr::owned_mg3_progs_lavaman_mdl;
+		return QS ("owned/mg3/progs/lavaman.mdl");
 	}
 	if (choice == 45.0f)
 	{
-		return qstr::owned_mg3_progs_shambler_blood_mdl;
+		return QS ("owned/mg3/progs/shambler_blood.mdl");
 	}
 	// (Shub: the registered game's model, her eyes MG3's)
 	if (choice == 60.0f)
 	{
-		return qstr::owned_mg3_progs_teleporter_eye_mdl;
+		return QS ("owned/mg3/progs/teleporter_eye.mdl");
 	}
 	if (choice == 61.0f)
 	{
-		return qstr::progs_zombie_mdl;
+		return QS ("progs/zombie.mdl");
 	}
 	if (choice == 62.0f)
 	{
-		return qstr::owned_mg3_progs_teleporter_eye_mdl;
+		return QS ("owned/mg3/progs/teleporter_eye.mdl");
 	}
 	if (choice == 63.0f)
 	{
-		return qstr::owned_mg3_progs_teleporter_eye_mdl;
+		return QS ("owned/mg3/progs/teleporter_eye.mdl");
 	}
 	// (id's: MG3's spheres too, its spawn checks)
 	if (choice == 50.0f)
 	{
-		return qstr::progs_boss_mdl;
+		return QS ("progs/boss.mdl");
 	}
 	// Dwell's (dwell/dw_monsters.qc; DWELL.md P2b)
 	if (choice == 70.0f)
 	{
-		return qstr::progs_e1_mon_kami_mdl;
+		return QS ("progs/e1/mon_kami.mdl");
 	}
 	if (choice == 71.0f)
 	{
-		return qstr::progs_e2_mon_brute_mdl;
+		return QS ("progs/e2/mon_brute.mdl");
 	}
 	if (choice == 72.0f)
 	{
-		return qstr::progs_e2_mon_excavator_mdl;
+		return QS ("progs/e2/mon_excavator.mdl");
 	}
 	if (choice == 73.0f)
 	{
-		return qstr::progs_mon_d1boss_mdl;
+		return QS ("progs/mon_d1boss.mdl");
 	}
 	// AD support: AD's monsters (vr_ad_monsters.qc)
-	if (choice >= 200.0f && QCPP_SNE (qc::VR_AD_DispenserModel (choice), qstr::empty))
+	if (choice >= 200.0f && QCPP_SNE (qc::VR_AD_DispenserModel (choice), QS ("")))
 	{
 		return qc::VR_AD_DispenserModel (choice);
 	}
@@ -1877,232 +1758,232 @@ void VR_EnemyDispenser_Spawn (float choice)
 	}
 	if (choice == 0.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_army);
+		game::self ().set (&qfields::classname, QS ("monster_army"));
 		qc::monster_army ();
 		return;
 	}
 	if (choice == 1.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_ogre);
+		game::self ().set (&qfields::classname, QS ("monster_ogre"));
 		qc::monster_ogre (game::self ());
 		return;
 	}
 	if (choice == 2.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_zombie);
+		game::self ().set (&qfields::classname, QS ("monster_zombie"));
 		qc::monster_zombie ();
 		return;
 	}
 	if (choice == 3.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_shambler);
+		game::self ().set (&qfields::classname, QS ("monster_shambler"));
 		qc::monster_shambler (game::self ());
 		return;
 	}
 	if (choice == 4.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_wizard);
+		game::self ().set (&qfields::classname, QS ("monster_wizard"));
 		qc::monster_wizard (game::self ());
 		return;
 	}
 	if (choice == 5.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_knight);
+		game::self ().set (&qfields::classname, QS ("monster_knight"));
 		qc::monster_knight ();
 		return;
 	}
 	if (choice == 6.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_hell_knight);
+		game::self ().set (&qfields::classname, QS ("monster_hell_knight"));
 		qc::monster_hell_knight ();
 		return;
 	}
 	if (choice == 7.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_dog);
+		game::self ().set (&qfields::classname, QS ("monster_dog"));
 		qc::monster_dog (game::self ());
 		return;
 	}
 	if (choice == 8.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_enforcer);
+		game::self ().set (&qfields::classname, QS ("monster_enforcer"));
 		qc::monster_enforcer ();
 		return;
 	}
 	if (choice == 9.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_demon1);
+		game::self ().set (&qfields::classname, QS ("monster_demon1"));
 		qc::monster_demon1 (game::self ());
 		return;
 	}
 	if (choice == 10.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_shalrath);
+		game::self ().set (&qfields::classname, QS ("monster_shalrath"));
 		qc::monster_shalrath (game::self ());
 		return;
 	}
 	if (choice == 11.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_tarbaby);
+		game::self ().set (&qfields::classname, QS ("monster_tarbaby"));
 		qc::monster_tarbaby (game::self ());
 		return;
 	}
 	if (choice == 12.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_gremlin);
+		game::self ().set (&qfields::classname, QS ("monster_gremlin"));
 		qc::monster_gremlin (game::self ());
 		return;
 	}
 	if (choice == 13.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_scourge);
+		game::self ().set (&qfields::classname, QS ("monster_scourge"));
 		qc::monster_scourge (game::self ());
 		return;
 	}
 	if (choice == 14.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_mummy);
+		game::self ().set (&qfields::classname, QS ("monster_mummy"));
 		qc::monster_mummy (game::self ());
 		return;
 	}
 	if (choice == 15.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_sword);
+		game::self ().set (&qfields::classname, QS ("monster_sword"));
 		qc::monster_sword (game::self ());
 		return;
 	}
 	if (choice == 16.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_wrath);
+		game::self ().set (&qfields::classname, QS ("monster_wrath"));
 		qc::monster_wrath (game::self ());
 		return;
 	}
 	if (choice == 17.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_super_wrath);
+		game::self ().set (&qfields::classname, QS ("monster_super_wrath"));
 		qc::monster_super_wrath (game::self ());
 		return;
 	}
 	// else if(choice == 18) { self.classname = "monster_morph";       self.spawnflags = 4 /* MORPH_EGYPT ./; monster_morph(); }
 	if (choice == 18.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_morph);
+		game::self ().set (&qfields::classname, QS ("monster_morph"));
 		game::self ().set (&qfields::spawnflags, 4.0f);
 		qc::monster_morph (game::self ());
 		return;
 	}
 	if (choice == 19.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_dragon);
+		game::self ().set (&qfields::classname, QS ("monster_dragon"));
 		qc::monster_dragon (game::self ());
 		return;
 	}
 	if (choice == 20.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_ogre_marksman);
+		game::self ().set (&qfields::classname, QS ("monster_ogre_marksman"));
 		qc::monster_ogre_marksman (game::self ());
 		return;
 	}
 	if (choice == 30.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_army_infected);
+		game::self ().set (&qfields::classname, QS ("monster_army_infected"));
 		qc::monster_army_infected ();
 		return;
 	}
 	if (choice == 31.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_knight_infected);
+		game::self ().set (&qfields::classname, QS ("monster_knight_infected"));
 		qc::monster_knight_infected ();
 		return;
 	}
 	if (choice == 32.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_enforcer_infected);
+		game::self ().set (&qfields::classname, QS ("monster_enforcer_infected"));
 		qc::monster_enforcer_infected ();
 		return;
 	}
 	if (choice == 33.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_hell_knight_infected);
+		game::self ().set (&qfields::classname, QS ("monster_hell_knight_infected"));
 		qc::monster_hell_knight_infected ();
 		return;
 	}
 	if (choice == 34.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_ogre_rocket);
+		game::self ().set (&qfields::classname, QS ("monster_ogre_rocket"));
 		qc::monster_ogre_rocket (game::self ());
 		return;
 	}
 	if (choice == 35.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_demodog);
+		game::self ().set (&qfields::classname, QS ("monster_demodog"));
 		qc::monster_demodog (game::self ());
 		return;
 	}
 	if (choice == 36.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_ranged_knight);
+		game::self ().set (&qfields::classname, QS ("monster_ranged_knight"));
 		qc::monster_ranged_knight (game::self ());
 		return;
 	}
 	if (choice == 40.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_orb);
+		game::self ().set (&qfields::classname, QS ("monster_orb"));
 		qc::monster_orb (game::self ());
 		return;
 	}
 	if (choice == 41.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_slime);
+		game::self ().set (&qfields::classname, QS ("monster_slime"));
 		qc::monster_slime (game::self ());
 		return;
 	}
 	if (choice == 42.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_ghost);
+		game::self ().set (&qfields::classname, QS ("monster_ghost"));
 		qc::monster_ghost ();
 		return;
 	}
 	if (choice == 43.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::misc_sacrifice);
+		game::self ().set (&qfields::classname, QS ("misc_sacrifice"));
 		qc::misc_sacrifice (game::self ());
 		return;
 	}
 	if (choice == 44.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_lava_man);
+		game::self ().set (&qfields::classname, QS ("monster_lava_man"));
 		qc::monster_lava_man_mg3 (game::self ());
 		return;
 	}
 	if (choice == 45.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_super_shambler);
+		game::self ().set (&qfields::classname, QS ("monster_super_shambler"));
 		qc::monster_super_shambler (game::self ());
 		return;
 	}
 	if (choice == 60.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_oldone_new);
+		game::self ().set (&qfields::classname, QS ("monster_oldone_new"));
 		qc::monster_oldone_new (game::self ());
 		game::self ().set (&qfields::mg3_shub_free, 1.0f);
 		return;
 	}
 	if (choice == 61.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_szombie);
+		game::self ().set (&qfields::classname, QS ("monster_szombie"));
 		qc::monster_szombie (game::self ());
 		return;
 	}
 	if (choice == 62.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_shub_eye);
+		game::self ().set (&qfields::classname, QS ("monster_shub_eye"));
 		qc::monster_shub_eye (game::self ());
 		return;
 	}
 	if (choice == 63.0f)
 	{
-		game::self ().set (&qfields::classname, qstr::monster_shub_seeker);
+		game::self ().set (&qfields::classname, QS ("monster_shub_seeker"));
 		qc::monster_shub_seeker (game::self ());
 		return;
 	}
@@ -2145,34 +2026,34 @@ void func_enemy_dispenser_use ()
 	// (its model there: the monster's own spawn checks the rest)
 	if (QCPP_SNE (mdl, I (616)) && !bi::fileexists (Str (mdl)))
 	{
-		if (QCPP_SEQ (E (G->activator)->classname, qstr::player))
+		if (QCPP_SEQ (E (G->activator)->classname, QS ("player")))
 		{
-			if (choice >= 40.0f && QCPP_SEQ (bi::substring (Str (mdl), 0.0f, 6.0f).id (), qstr::owned))
+			if (choice >= 40.0f && QCPP_SEQ (bi::substring (Str (mdl), 0.0f, 6.0f).id (), QS ("owned/")))
 			{
-				qc::centerprint (G->activator, qstr::needs_dawn_of_the_machine_from);
+				qc::centerprint (G->activator, QS ("Needs Dawn of the Machine (from the Quake re-release)"));
 				return;
 			}
 			if ((choice >= 30.0f) && (choice <= 33.0f))
 			{
-				qc::centerprint (G->activator, qstr::needs_the_full_quake_not_the);
+				qc::centerprint (G->activator, QS ("Needs the full Quake (not the shareware)"));
 				return;
 			}
 			if (choice >= 30.0f)
 			{
-				qc::centerprint (G->activator, qstr::needs_dawn_of_the_machine_from);
+				qc::centerprint (G->activator, QS ("Needs Dawn of the Machine (from the Quake re-release)"));
 				return;
 			}
 			if (choice >= 14.0f)
 			{
-				qc::centerprint (G->activator, qstr::needs_dissolution_of_eternity_a_quake);
+				qc::centerprint (G->activator, QS ("Needs Dissolution of Eternity (a Quake mission pack)"));
 				return;
 			}
 			if (choice >= 12.0f)
 			{
-				qc::centerprint (G->activator, qstr::needs_scourge_of_armagon_a_quake);
+				qc::centerprint (G->activator, QS ("Needs Scourge of Armagon (a Quake mission pack)"));
 				return;
 			}
-			qc::centerprint (G->activator, qstr::needs_the_full_quake_not_the);
+			qc::centerprint (G->activator, QS ("Needs the full Quake (not the shareware)"));
 		}
 		return;
 	}
@@ -2182,7 +2063,7 @@ void func_enemy_dispenser_use ()
 	if ((float)((int)E (G->self)->spawnflags & (int)2.0f) && ((choice == 5.0f) || (choice == 6.0f)))
 	{
 		// (a statue wakes when used: woken below, as its map's trigger would)
-		game::self ().set (&qfields::targetname, qstr::vr_test_statue);
+		game::self ().set (&qfields::targetname, QS ("vr_test_statue"));
 	}
 	// (before its spawn function: walkmonster_start's ideal_yaw is taken from it)
 	game::self ().set (&qfields::angles, glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
@@ -2191,7 +2072,7 @@ void func_enemy_dispenser_use ()
 	qc::VR_AD_DispenserBossPrepare (game::self (), choice);
 	qc::VR_EnemyDispenser_Spawn (choice);
 	bi::setorigin (G->self, org);
-	if (QCPP_SEQ (E (G->self)->targetname, qstr::vr_test_statue) && E (G->self)->use.bits ())
+	if (QCPP_SEQ (E (G->self)->targetname, QS ("vr_test_statue")) && E (G->self)->use.bits ())
 	{
 		// (Rogue's statue knight or hell knight: stone come alive)
 		QCALLD (E (G->self)->use);

@@ -72,51 +72,6 @@ constexpr int door_go_up = 2380;
 constexpr int LinkDoors = 2388;
 constexpr int func_wall_use = 2435;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ambience_windfly_wav {56865}; // "ambience/windfly.wav"
-constexpr game::StrImm backtohub_without_level_flag_set {62837}; // "backtohub without level flag set"
-constexpr game::StrImm door_temp {62836}; // "door_temp"
-constexpr game::StrImm doors_ddoor1_wav {56706}; // "doors/ddoor1.wav"
-constexpr game::StrImm doors_ddoor2_wav {56707}; // "doors/ddoor2.wav"
-constexpr game::StrImm doors_doormv1_wav {55538}; // "doors/doormv1.wav"
-constexpr game::StrImm doors_drclos4_wav {55537}; // "doors/drclos4.wav"
-constexpr game::StrImm doors_hydro1_wav {56702}; // "doors/hydro1.wav"
-constexpr game::StrImm doors_hydro2_wav {56703}; // "doors/hydro2.wav"
-constexpr game::StrImm doors_stndr1_wav {56704}; // "doors/stndr1.wav"
-constexpr game::StrImm doors_stndr2_wav {56705}; // "doors/stndr2.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm exited_the_level_nl {56531}; // " exited the level\n"
-constexpr game::StrImm ghost_manager {62838}; // "ghost_manager"
-constexpr game::StrImm grenade {53559}; // "grenade"
-constexpr game::StrImm h_end {54070}; // "h_end"
-constexpr game::StrImm h_hub1 {54068}; // "h_hub1"
-constexpr game::StrImm h_hub2 {54069}; // "h_hub2"
-constexpr game::StrImm honey_ting1_wav {61169}; // "honey/ting1.wav"
-constexpr game::StrImm honey_ting4_wav {61172}; // "honey/ting4.wav"
-constexpr game::StrImm info_aimhelp_rocket {62832}; // "info_aimhelp_rocket"
-constexpr game::StrImm info_stuffcmd {62825}; // "info_stuffcmd"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm misc_runekey_wav {53968}; // "misc/runekey.wav"
-constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
-constexpr game::StrImm missile {55215}; // "missile"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm nl_2 {62831}; // ")\n"
-constexpr game::StrImm nl_noclip_nl {62834}; // "\nnoclip\n"
-constexpr game::StrImm nl_oh_no_nl {62833}; // "\nOh no!\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm player_land2_wav {56591}; // "player/land2.wav"
-constexpr game::StrImm progs_tree1_mdl {62824}; // "progs/tree1.mdl"
-constexpr game::StrImm saved_by_the_godmode_nl {62835}; // "Saved by the godmode!\n"
-constexpr game::StrImm setmessage_with_no_message_nl {62829}; // "setMessage with no Message!\n"
-constexpr game::StrImm setmessage_with_no_target_nl {62828}; // "setMessage with no Target!\n"
-constexpr game::StrImm settarget_with_no_message_nl {62827}; // "setTarget with no Message!\n"
-constexpr game::StrImm settarget_with_no_target_nl {62826}; // "setTarget with no Target!\n"
-constexpr game::StrImm start {54065}; // "start"
-constexpr game::StrImm warning_refwall_without_valid_reference {62830}; // "Warning: RefWall without valid reference! (target = "
-constexpr game::StrImm zgrenade {62060}; // "zgrenade"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -131,13 +86,13 @@ namespace qc
 void misc_tree (Ent self)
 {
 	QCPP_FN (misc_tree);
-	if (!QI (bi::fileexists (qstr::progs_tree1_mdl)))
+	if (!QI (bi::fileexists (QS ("progs/tree1.mdl"))))
 	{
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_tree1_mdl);
-	bi::setmodel (self, qstr::progs_tree1_mdl);
+	bi::precache_model (QS ("progs/tree1.mdl"));
+	bi::setmodel (self, QS ("progs/tree1.mdl"));
 	// QVR: the toolgun's stays an entity (made static, the edict went: nothing spawned)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -150,12 +105,12 @@ void misc_tree (Ent self)
 void info_stuffcmd_do (Ent self)
 {
 	QCPP_FN (info_stuffcmd_do);
-	int isc = bi::find (G->world, fld::classname, qstr::info_stuffcmd).ofs ();
+	int isc = bi::find (G->world, fld::classname, QS ("info_stuffcmd")).ofs ();
 	while (frame.turn () && isc)
 	{
 		qc::stuffcmd (self, E (isc)->message);
-		qc::stuffcmd (self, qstr::nl);
-		isc = bi::find (Ent (isc), fld::classname, qstr::info_stuffcmd).ofs ();
+		qc::stuffcmd (self, QS ("\n"));
+		isc = bi::find (Ent (isc), fld::classname, QS ("info_stuffcmd")).ofs ();
 	}
 }
 
@@ -167,7 +122,7 @@ void info_stuffcmd_do (Ent self)
 void info_stuffcmd (Ent self)
 {
 	QCPP_FN (info_stuffcmd);
-	if (QCPP_SEQ (self->message, qstr::empty))
+	if (QCPP_SEQ (self->message, QS ("")))
 	{
 		qc::SUB_Remove (self);
 	}
@@ -197,13 +152,13 @@ void trigger_settarget (Ent self)
 	QCPP_FN (trigger_settarget);
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::settarget_with_no_target_nl);
+		bi::objerror (QS ("setTarget with no Target!\n"));
 		qc::SUB_Remove (self);
 		return;
 	}
 	if (QCPP_SNOT (self->message))
 	{
-		bi::objerror (qstr::settarget_with_no_message_nl);
+		bi::objerror (QS ("setTarget with no Message!\n"));
 		qc::SUB_Remove (self);
 		return;
 	}
@@ -234,13 +189,13 @@ void trigger_setmessage (Ent self)
 	QCPP_FN (trigger_setmessage);
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::setmessage_with_no_target_nl);
+		bi::objerror (QS ("setMessage with no Target!\n"));
 		qc::SUB_Remove (self);
 		return;
 	}
 	if (QCPP_SNOT (self->message))
 	{
-		bi::objerror (qstr::setmessage_with_no_message_nl);
+		bi::objerror (QS ("setMessage with no Message!\n"));
 		qc::SUB_Remove (self);
 		return;
 	}
@@ -265,9 +220,9 @@ void func_refwall (Ent self)
 		int ref = bi::find (G->world, fld::targetname, self->target).ofs ();
 		if (!ref)
 		{
-			bi::objerror (qstr::warning_refwall_without_valid_reference);
+			bi::objerror (QS ("Warning: RefWall without valid reference! (target = "));
 			bi::objerror (self->target);
-			bi::objerror (qstr::nl_2);
+			bi::objerror (QS (")\n"));
 			qc::SUB_Remove (self);
 			return;
 		}
@@ -311,7 +266,7 @@ glm::vec3 missile_check_aimhelp (Ent client, glm::vec3 morg, glm::vec3 defaultve
 	{
 		return defaultvec;
 	}
-	int aimhelp = bi::find (G->world, fld::classname, qstr::info_aimhelp_rocket).ofs ();
+	int aimhelp = bi::find (G->world, fld::classname, QS ("info_aimhelp_rocket")).ofs ();
 	while (frame.turn () && aimhelp)
 	{
 		float dist = qbi::vlen (morg - E (aimhelp)->origin);
@@ -334,7 +289,7 @@ glm::vec3 missile_check_aimhelp (Ent client, glm::vec3 morg, glm::vec3 defaultve
 				}
 			}
 		}
-		aimhelp = bi::find (Ent (aimhelp), fld::classname, qstr::info_aimhelp_rocket).ofs ();
+		aimhelp = bi::find (Ent (aimhelp), fld::classname, QS ("info_aimhelp_rocket")).ofs ();
 	}
 	return defaultvec;
 }
@@ -374,7 +329,7 @@ void PlayerLingerInPit (Ent self)
 void PlayerHitPitBottom (Ent self)
 {
 	QCPP_FN (PlayerHitPitBottom);
-	qc::sound (self, qk::CHAN_VOICE, qstr::player_land2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("player/land2.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::items, self->items - (float)((int)self->items & (int)qk::IT_INVISIBILITY));
 	// don't die as eyes
 	self.set (&qfields::invisible_finished, 0.0f);
@@ -406,9 +361,9 @@ void PlayerStartFallInPit (Ent client)
 		return;
 	}
 	client.set (&qfields::state, qk::STATE_FALLING);
-	qc::sound (G->other, qk::CHAN_VOICE, qstr::ambience_windfly_wav, 1.0f, qk::ATTN_NORM);
-	qc::centerprint (client, qstr::nl_oh_no_nl);
-	client.set (&qfields::weaponmodel, qstr::empty);
+	qc::sound (G->other, qk::CHAN_VOICE, QS ("ambience/windfly.wav"), 1.0f, qk::ATTN_NORM);
+	qc::centerprint (client, QS ("\nOh no!\n"));
+	client.set (&qfields::weaponmodel, QS (""));
 	client.set (&qfields::nextthink, -1.0f);
 	client.set (&qfields::deadflag, qk::DEAD_DYING);
 	client.set (&qfields::flags, E (client)->flags - (float)((int)E (client)->flags & (int)qk::FL_ONGROUND));
@@ -465,8 +420,8 @@ void deathpit_checkplayer_think ()
 			glm::vec3 o = E (self->enemy)->origin;
 			o.z = 0.0f;
 			bi::setorigin (self->enemy, o);
-			qc::stuffcmd (self->enemy, qstr::nl_noclip_nl);
-			qc::centerprint (self->enemy, qstr::saved_by_the_godmode_nl);
+			qc::stuffcmd (self->enemy, QS ("\nnoclip\n"));
+			qc::centerprint (self->enemy, QS ("Saved by the godmode!\n"));
 			self->enemy.set (&qfields::trigger_field, G->world);
 			qc::fog_releaseOverride (self, self->enemy);
 			bi::remove (G->self);
@@ -547,7 +502,7 @@ void deathpit_touch ()
 {
 	QCPP_FN (deathpit_touch);
 	int t0;
-	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("player")))
 	{
 		if (E (G->other)->trigger_field)
 		{
@@ -567,19 +522,19 @@ void deathpit_touch ()
 		                                0.0f);
 		return;
 	}
-	if (QCPP_SEQ (E (G->other)->classname, qstr::missile))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("missile")))
 	{
 		G->other.set (&qfields::groundentity, G->self);
 		G->other.set (&qfields::touch, game::Fn (fnum::deathpit_MissileTouch));
 		return;
 	}
-	if (QCPP_SEQ (E (G->other)->classname, qstr::grenade))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("grenade")))
 	{
 		G->other.set (&qfields::groundentity, G->self);
 		G->other.set (&qfields::touch, game::Fn (fnum::deathpit_GrenadeTouch));
 		return;
 	}
-	if (QCPP_SEQ (E (G->other)->classname, qstr::zgrenade))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("zgrenade")))
 	{
 		G->other.set (&qfields::groundentity, G->self);
 		G->other.set (&qfields::touch, game::Fn (fnum::deathpit_ZombieGrenadeTouch));
@@ -622,7 +577,7 @@ Also causes rockets and grenades inside it to not explode.
 void trigger_deathpit (Ent self)
 {
 	QCPP_FN (trigger_deathpit);
-	bi::precache_sound (qstr::ambience_windfly_wav);
+	bi::precache_sound (QS ("ambience/windfly.wav"));
 	qc::InitTrigger (self);
 	if (!QI (self->height))
 	{
@@ -672,10 +627,10 @@ void door_temp_trigger_check ()
 		{
 			game::self ().set (&qfields::state, qk::DTT_STATE_OPENING);
 			G->self = E (G->self)->owner;
-			if (QI (QCPP_SNE (E (G->self)->message, qstr::empty)))
+			if (QI (QCPP_SNE (E (G->self)->message, QS (""))))
 			{
 				qc::centerprint (G->activator, Str (QI (E (G->self)->message.bits ())));
-				qc::sound (G->activator, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (G->activator, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NORM);
 			}
 			qc::door_do (game::Fn (fnum::door_go_up));
 		}
@@ -770,38 +725,38 @@ void func_door_temp (Ent self)
 	QCPP_FN (func_door_temp);
 	if (self->sounds == 0.0f)
 	{
-		bi::precache_sound (qstr::misc_null_wav);
-		bi::precache_sound (qstr::misc_null_wav);
-		self.set (&qfields::noise1, qstr::misc_null_wav);
-		self.set (&qfields::noise2, qstr::misc_null_wav);
+		bi::precache_sound (QS ("misc/null.wav"));
+		bi::precache_sound (QS ("misc/null.wav"));
+		self.set (&qfields::noise1, QS ("misc/null.wav"));
+		self.set (&qfields::noise2, QS ("misc/null.wav"));
 	}
 	if (self->sounds == 1.0f)
 	{
-		bi::precache_sound (qstr::doors_drclos4_wav);
-		bi::precache_sound (qstr::doors_doormv1_wav);
-		self.set (&qfields::noise1, qstr::doors_drclos4_wav);
-		self.set (&qfields::noise2, qstr::doors_doormv1_wav);
+		bi::precache_sound (QS ("doors/drclos4.wav"));
+		bi::precache_sound (QS ("doors/doormv1.wav"));
+		self.set (&qfields::noise1, QS ("doors/drclos4.wav"));
+		self.set (&qfields::noise2, QS ("doors/doormv1.wav"));
 	}
 	if (self->sounds == 2.0f)
 	{
-		bi::precache_sound (qstr::doors_hydro1_wav);
-		bi::precache_sound (qstr::doors_hydro2_wav);
-		self.set (&qfields::noise2, qstr::doors_hydro1_wav);
-		self.set (&qfields::noise1, qstr::doors_hydro2_wav);
+		bi::precache_sound (QS ("doors/hydro1.wav"));
+		bi::precache_sound (QS ("doors/hydro2.wav"));
+		self.set (&qfields::noise2, QS ("doors/hydro1.wav"));
+		self.set (&qfields::noise1, QS ("doors/hydro2.wav"));
 	}
 	if (self->sounds == 3.0f)
 	{
-		bi::precache_sound (qstr::doors_stndr1_wav);
-		bi::precache_sound (qstr::doors_stndr2_wav);
-		self.set (&qfields::noise2, qstr::doors_stndr1_wav);
-		self.set (&qfields::noise1, qstr::doors_stndr2_wav);
+		bi::precache_sound (QS ("doors/stndr1.wav"));
+		bi::precache_sound (QS ("doors/stndr2.wav"));
+		self.set (&qfields::noise2, QS ("doors/stndr1.wav"));
+		self.set (&qfields::noise1, QS ("doors/stndr2.wav"));
 	}
 	if (self->sounds == 4.0f)
 	{
-		bi::precache_sound (qstr::doors_ddoor1_wav);
-		bi::precache_sound (qstr::doors_ddoor2_wav);
-		self.set (&qfields::noise1, qstr::doors_ddoor2_wav);
-		self.set (&qfields::noise2, qstr::doors_ddoor1_wav);
+		bi::precache_sound (QS ("doors/ddoor1.wav"));
+		bi::precache_sound (QS ("doors/ddoor2.wav"));
+		self.set (&qfields::noise1, QS ("doors/ddoor2.wav"));
+		self.set (&qfields::noise2, QS ("doors/ddoor1.wav"));
 	}
 	if (qvnot (self->movedir))
 	{
@@ -811,7 +766,7 @@ void func_door_temp (Ent self)
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	bi::setorigin (self, self->origin);
 	bi::setmodel (self, self->model);
-	self.set (&qfields::classname, qstr::door_temp);
+	self.set (&qfields::classname, QS ("door_temp"));
 	// Clear all but this one
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags & (int)qk::DOOR_START_OPEN));
 	// Add this one
@@ -862,12 +817,12 @@ void func_door_temp (Ent self)
 void hublevel_touch ()
 {
 	QCPP_FN (hublevel_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
 	float noexit = qbi::cvar_hget (G->cvarh_noexit);
-	if ((noexit == 1.0f) || ((noexit == 2.0f) && QCPP_SNE (G->mapname, qstr::start)))
+	if ((noexit == 1.0f) || ((noexit == 2.0f) && QCPP_SNE (G->mapname, QS ("start"))))
 	{
 		qc::T_Damage (G->other, G->self, G->self, 50000.0f);
 		return;
@@ -875,21 +830,21 @@ void hublevel_touch ()
 	if (G->coop || G->deathmatch)
 	{
 		bi::bprint (E (G->other)->netname);
-		bi::bprint (qstr::exited_the_level_nl);
+		bi::bprint (QS (" exited the level\n"));
 	}
 	G->serverflags = (float)((int)G->serverflags | (int)E (G->self)->spawnflags);
 	// if((serverflags & (LEVEL_1|LEVEL_2)) == (LEVEL_1|LEVEL_2)){
 	if ((float)((int)G->serverflags & (int)6.0f) == 6.0f)
 	{
-		G->nextmap = qstr::h_end;
+		G->nextmap = QS ("h_end");
 	}
 	else if ((float)((int)G->serverflags & (int)qk::LEVEL_1) != 0.0f)
 	{
-		G->nextmap = qstr::h_hub1;
+		G->nextmap = QS ("h_hub1");
 	}
 	else if ((float)((int)G->serverflags & (int)qk::LEVEL_2) != 0.0f)
 	{
-		G->nextmap = qstr::h_hub2;
+		G->nextmap = QS ("h_hub2");
 	}
 	qc::SUB_UseTargets ();
 	if ((float)((int)E (G->self)->spawnflags & (int)1.0f) && (G->deathmatch == 0.0f))
@@ -911,12 +866,12 @@ void trigger_backtohub (Ent self)
 {
 	QCPP_FN (trigger_backtohub);
 	// Don't ask
-	bi::precache_sound (qstr::misc_null_wav);
+	bi::precache_sound (QS ("misc/null.wav"));
 	// Don't ask
-	bi::precache_sound (qstr::misc_runekey_wav);
+	bi::precache_sound (QS ("misc/runekey.wav"));
 	if (!QI (self->spawnflags))
 	{
-		bi::objerror (qstr::backtohub_without_level_flag_set);
+		bi::objerror (QS ("backtohub without level flag set"));
 	}
 	qc::InitTrigger (self);
 	self.set (&qfields::touch, game::Fn (fnum::hublevel_touch));
@@ -995,7 +950,7 @@ void ghost_think_OLD (Ent self)
 void ghost_touch ()
 {
 	QCPP_FN (ghost_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -1003,7 +958,7 @@ void ghost_touch ()
 	{
 		return;
 	}
-	if (QCPP_SEQ (E (G->self)->message, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->message, QS ("")))
 	{
 		return;
 	}
@@ -1017,7 +972,7 @@ void ghost_touch ()
 	G->self = Ent (oself);
 	game::self ().set (&qfields::attack_finished, G->time + 2.0f);
 	qc::centerprint (G->other, Str (QI (E (G->self)->message.bits ())));
-	qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // honey_misc2.qc:956
@@ -1027,7 +982,7 @@ void ghost (Ent self)
 	if (!E (G->ghost_boss)->think)
 	{
 		G->ghost_boss = Ent (bi::spawn ().ofs ());
-		G->ghost_boss.set (&qfields::classname, qstr::ghost_manager);
+		G->ghost_boss.set (&qfields::classname, QS ("ghost_manager"));
 		G->ghost_boss.set (&qfields::think, game::Fn (fnum::ghost_think));
 		G->ghost_boss.set (&qfields::nextthink, G->time + 1.0f);
 		G->ghost_boss.set (&qfields::owner, self);
@@ -1072,7 +1027,7 @@ void func_pump_use (Ent self)
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::nextthink, -1.0f);
 	qc::sound (self, qk::CHAN_VOICE, self->noise3, 0.800000012f, 1.79999995f);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::misc_null_wav, 0.800000012f, 1.79999995f);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("misc/null.wav"), 0.800000012f, 1.79999995f);
 }
 
 // honey_misc2.qc:1015
@@ -1142,15 +1097,15 @@ void func_pump (Ent self)
 	self.set (&qfields::pos2, self->pos2 * 1.20000005f);
 	if (QCPP_SNOT (self->noise1))
 	{
-		self.set (&qfields::noise1, qstr::honey_ting1_wav);
+		self.set (&qfields::noise1, QS ("honey/ting1.wav"));
 	}
 	if (QCPP_SNOT (self->noise2))
 	{
-		self.set (&qfields::noise2, qstr::honey_ting4_wav);
+		self.set (&qfields::noise2, QS ("honey/ting4.wav"));
 	}
 	if (QCPP_SNOT (self->noise3))
 	{
-		self.set (&qfields::noise3, qstr::misc_null_wav);
+		self.set (&qfields::noise3, QS ("misc/null.wav"));
 	}
 	bi::precache_sound (self->noise1);
 	bi::precache_sound (self->noise2);

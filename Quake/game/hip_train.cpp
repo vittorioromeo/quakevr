@@ -25,16 +25,6 @@ constexpr int HIP_func_train_find = 7100;
 constexpr int func_train2 = 7101;
 constexpr int train_blocked = 2471;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm func_train_without_a_target {56766}; // "func_train without a target"
-constexpr game::StrImm hip_train_next_no_next_target {62288}; // "HIP_train_next: no next target"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm plats_train1_wav {56768}; // "plats/train1.wav"
-constexpr game::StrImm plats_train2_wav {56767}; // "plats/train2.wav"
-constexpr game::StrImm train2 {62289}; // "train2"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -89,7 +79,7 @@ void HIP_train_next ()
 	self.set (&qfields::target, E (targ)->target);
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::hip_train_next_no_next_target);
+		bi::objerror (QS ("HIP_train_next: no next target"));
 	}
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::wait, E (targ)->wait);
@@ -179,7 +169,7 @@ void func_train2 (Ent self)
 	}
 	if (QCPP_SNOT (self->target))
 	{
-		bi::objerror (qstr::func_train_without_a_target);
+		bi::objerror (QS ("func_train without a target"));
 	}
 	if (!QI (self->dmg))
 	{
@@ -189,22 +179,22 @@ void func_train2 (Ent self)
 	{
 		if (self->sounds == 0.0f)
 		{
-			self.set (&qfields::noise, qstr::misc_null_wav);
+			self.set (&qfields::noise, QS ("misc/null.wav"));
 		}
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise, qstr::plats_train2_wav);
+			self.set (&qfields::noise, QS ("plats/train2.wav"));
 		}
 	}
 	if (QCPP_SNOT (self->noise1))
 	{
 		if (self->sounds == 0.0f)
 		{
-			self.set (&qfields::noise1, qstr::misc_null_wav);
+			self.set (&qfields::noise1, QS ("misc/null.wav"));
 		}
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise1, qstr::plats_train1_wav);
+			self.set (&qfields::noise1, QS ("plats/train1.wav"));
 		}
 	}
 	bi::precache_sound (self->noise);
@@ -214,7 +204,7 @@ void func_train2 (Ent self)
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	self.set (&qfields::blocked, game::Fn (fnum::train_blocked));
 	self.set (&qfields::use, game::Fn (fnum::HIP_train_use));
-	self.set (&qfields::classname, qstr::train2);
+	self.set (&qfields::classname, QS ("train2"));
 	bi::setmodel (self, self->model);
 	bi::setsize (self, self->mins, self->maxs);
 	bi::setorigin (self, self->origin);

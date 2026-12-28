@@ -24,19 +24,6 @@ namespace fnum
 {
 constexpr int VR_Shock_TestFrame = 4020;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm shockhittest_no_monster_near_nl {58688}; // "shockhittest: no monster near\n"
-constexpr game::StrImm shockhittest_plain_kill_of_s_alive {58689}; // "shockhittest: plain kill of %s: alive_before=%g health=%g..."
-constexpr game::StrImm shockhittest_shock_left_g_lasting_sent {
-    58692}; // "shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_..."
-constexpr game::StrImm shockhittest_target_s_at_v_alive {58691}; // "shockhittest: target=%s at=%v alive_before=%g health=%g c..."
-constexpr game::StrImm vr_shock_hit_test {53084}; // "vr_shock_hit_test"
-constexpr game::StrImm whole_from_the_last_bolt_g {58690}; // " (whole from the last bolt %g, %g s ago) carried=%g\n"
-} // namespace qstr
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -54,8 +41,8 @@ void VR_Shock_TestFrame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_shock_hit_test, qstr::n0);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	bi::cvar_set (QS ("vr_shock_hit_test"), QS ("0"));
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (p == G->world.ofs ())
 	{
 		return;
@@ -76,7 +63,7 @@ void VR_Shock_TestFrame ()
 	}
 	if (best == G->world.ofs ())
 	{
-		bi::bprint (qstr::shockhittest_no_monster_near_nl);
+		bi::bprint (QS ("shockhittest: no monster near\n"));
 		return;
 	}
 	float sent = G->vr_shock_sent;
@@ -88,13 +75,13 @@ void VR_Shock_TestFrame ()
 		float carried = G->vr_shock_carried;
 		float before = qbi::max_ (0.0f, E (best)->vr_shock_until - G->time);
 		qc::T_Damage (Ent (best), Ent (p), Ent (p), qbi::max_ (1.0f, E (best)->health + 1.0f));
-		bi::bprint (bi::sprintf (qstr::shockhittest_plain_kill_of_s_alive,
+		bi::bprint (bi::sprintf (QS ("shockhittest: plain kill of %s: alive_before=%g health=%g shock_left %g -> %g"),
 		                         E (best)->classname.bits (),
 		                         alive,
 		                         E (best)->health,
 		                         before,
 		                         qbi::max_ (0.0f, E (best)->vr_shock_until - G->time)));
-		bi::bprint (bi::sprintf (qstr::whole_from_the_last_bolt_g,
+		bi::bprint (bi::sprintf (QS (" (whole from the last bolt %g, %g s ago) carried=%g\n"),
 		                         qbi::cvar_hget (G->cvarh_vr_shock_death_time),
 		                         G->time - E (best)->vr_shock_bolt,
 		                         G->vr_shock_carried - carried));
@@ -126,13 +113,13 @@ void VR_Shock_TestFrame ()
 	G->vr_decap_weapon = 0.0f;
 	qc::VR_Hit_End ();
 	G->self = game::Ent (oself);
-	bi::bprint (bi::sprintf (qstr::shockhittest_target_s_at_v_alive,
+	bi::bprint (bi::sprintf (QS ("shockhittest: target=%s at=%v alive_before=%g health=%g corpse=%g\n"),
 	                         E (best)->classname.bits (),
 	                         E (best)->origin,
 	                         alive,
 	                         E (best)->health,
 	                         E (best)->vr_corpse));
-	bi::bprint (bi::sprintf (qstr::shockhittest_shock_left_g_lasting_sent,
+	bi::bprint (bi::sprintf (QS ("shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_wounds=%g time=%g\n"),
 	                         qbi::max_ (0.0f, E (best)->vr_shock_until - G->time),
 	                         G->vr_shock_sent - sent,
 	                         G->vr_shock_burnt - burnt,

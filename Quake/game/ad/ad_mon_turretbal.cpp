@@ -120,27 +120,6 @@ constexpr int ad_turretb_die = 18476;
 constexpr int ad_monster_turretbal = 18477;
 constexpr int ad_TurretbCheckAttack = 10286;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm progs_gib_metal1_mdl {69037}; // "progs/gib_metal1.mdl"
-constexpr game::StrImm progs_gib_turretbal1_mdl {69807}; // "progs/gib_turretbal1.mdl"
-constexpr game::StrImm progs_gib_turretbal2_mdl {69808}; // "progs/gib_turretbal2.mdl"
-constexpr game::StrImm progs_gib_turretbal3_mdl {69809}; // "progs/gib_turretbal3.mdl"
-constexpr game::StrImm progs_gib_turretbal4_mdl {69810}; // "progs/gib_turretbal4.mdl"
-constexpr game::StrImm progs_mon_turretbal_mdl {69806}; // "progs/mon_turretbal.mdl"
-constexpr game::StrImm turretb_attack1_wav {69804}; // "turretb/attack1.wav"
-constexpr game::StrImm turretb_barrel_idle1_wav {69793}; // "turretb/barrel_idle1.wav"
-constexpr game::StrImm turretb_barrel_idle2_wav {69794}; // "turretb/barrel_idle2.wav"
-constexpr game::StrImm turretb_explode_major_wav {69814}; // "turretb/explode_major.wav"
-constexpr game::StrImm turretb_idle1_wav {69811}; // "turretb/idle1.wav"
-constexpr game::StrImm turretb_idle2_wav {69812}; // "turretb/idle2.wav"
-constexpr game::StrImm turretb_pain1_wav {69813}; // "turretb/pain1.wav"
-constexpr game::StrImm turretb_sight1_wav {69815}; // "turretb/sight1.wav"
-constexpr game::StrImm turretb_spin_down_wav {69805}; // "turretb/spin_down.wav"
-constexpr game::StrImm was_blasted_to_hell_by_a {69816}; // " was blasted to hell by a Turret\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -293,7 +272,7 @@ static void ad_turretb_idleA1_act (Ent)
 	QCPP_VM ();
 	// void() ad_turretb_idleA1 =[ $wakeup2, ad_turretb_idleA2 ] {ad_ai_stand();
 	qc::ad_ai_stand ();
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::turretb_barrel_idle1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("turretb/barrel_idle1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_turretbal.qc:265
@@ -302,7 +281,7 @@ static void ad_turretb_idleB1_act (Ent)
 	QCPP_VM ();
 	// void() ad_turretb_idleB1 =[ $idleB1, ad_turretb_idleB2 ] {ad_ai_stand();
 	qc::ad_ai_stand ();
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::turretb_barrel_idle1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("turretb/barrel_idle1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_turretbal.qc:280
@@ -311,7 +290,7 @@ static void ad_turretb_idleC1_act (Ent)
 	QCPP_VM ();
 	// void() ad_turretb_idleC1 =[ $idleC1, ad_turretb_idleC2 ] {ad_ai_stand();
 	qc::ad_ai_stand ();
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::turretb_barrel_idle2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("turretb/barrel_idle2.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_turretbal.qc:292
@@ -320,7 +299,7 @@ static void ad_turretb_idleD1_act (Ent)
 	QCPP_VM ();
 	// void() ad_turretb_idleD1 =[ $idleD1, ad_turretb_idleD2 ] {ad_ai_stand();
 	qc::ad_ai_stand ();
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::turretb_barrel_idle2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("turretb/barrel_idle2.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_turretbal.qc:307
@@ -383,8 +362,8 @@ static void ad_turretb_opening1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_turretb_opening1 = [ $move1, ad_turretb_opening2 ] {
 	self.set (&qfields::state, qk::ad_TURRETB_OPENING);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::turretb_barrel_idle2_wav, 1.0f, qk::ATTN_NORM);
-	if (QI (QCPP_SNE (self->ad_turretopening, qstr::empty)))
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("turretb/barrel_idle2.wav"), 1.0f, qk::ATTN_NORM);
+	if (QI (QCPP_SNE (self->ad_turretopening, QS (""))))
 	{
 		qc::ad_trigger_strs (self->ad_turretopening, self->enemy);
 	}
@@ -413,7 +392,7 @@ static void ad_turretb_wakeup_act (Ent self)
 	self.set (&qfields::ad_attack_timer, G->time + self->waitmin);
 	self.set (&qfields::state, qk::ad_TURRETB_BARREL);
 	self.set (&qfields::angles, qc::ad_turretb_ai_face (self, 1.0f));
-	qc::sound (self, qk::CHAN_VOICE, qstr::turretb_barrel_idle1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("turretb/barrel_idle1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_turretbal.qc:386
@@ -472,7 +451,7 @@ static void ad_turretb_return_act (Ent self)
 	// void() ad_turretb_return =[ $wakeup8, ad_turretb_return2 ] {
 	self.set (&qfields::state, qk::ad_TURRETB_BARREL);
 	qc::ad_turretb_ai_return (self);
-	qc::sound (self, qk::CHAN_VOICE, qstr::turretb_barrel_idle1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("turretb/barrel_idle1.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_turretbal.qc:441
@@ -492,7 +471,7 @@ static void ad_turretb_closing1_act (Ent self)
 	self.set (&qfields::state, qk::ad_TURRETB_CLOSING);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	qc::sound (self, qk::CHAN_VOICE, qstr::turretb_barrel_idle2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("turretb/barrel_idle2.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_turretbal.qc:462
@@ -500,7 +479,7 @@ static void ad_turretb_closing6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_turretb_closing6 = [ $move3, ad_turretb_closing7 ] {
-	if (QI (QCPP_SNE (self->ad_turretclosing, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_turretclosing, QS (""))))
 	{
 		qc::ad_trigger_strs (self->ad_turretclosing, self->ad_oldenemy);
 	}
@@ -641,7 +620,7 @@ void ad_turretb_fireframe (Ent self)
 		}
 		if (self->ad_walkframe == 2.0f)
 		{
-			qc::sound (self, qk::CHAN_BODY, qstr::turretb_attack1_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_BODY, QS ("turretb/attack1.wav"), 1.0f, qk::ATTN_NORM);
 		}
 		// self.frame = $fire1 + self.ad_walkframe;
 	}
@@ -662,15 +641,15 @@ void ad_turretb_fireframe (Ent self)
 		}
 		if (self->ad_walkframe == 2.0f)
 		{
-			qc::sound (self, qk::CHAN_BODY, qstr::turretb_attack1_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_BODY, QS ("turretb/attack1.wav"), 1.0f, qk::ATTN_NORM);
 		}
 		if (self->ad_walkframe == 11.0f)
 		{
-			qc::sound (self, qk::CHAN_BODY, qstr::turretb_attack1_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_BODY, QS ("turretb/attack1.wav"), 1.0f, qk::ATTN_NORM);
 		}
 		if (self->ad_walkframe == 19.0f)
 		{
-			qc::sound (self, qk::CHAN_BODY, qstr::turretb_attack1_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_BODY, QS ("turretb/attack1.wav"), 1.0f, qk::ATTN_NORM);
 		}
 	}
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
@@ -688,7 +667,7 @@ void ad_turretb_fireframe (Ent self)
 		QSETF (self, fld::ad_finaldest, 596126, 0.0f - self->ad_finaldest.x);
 		if (!QI (qc::ad_visang (self, self->enemy, glm::vec3 (0.0f, 0.0f, 0.0f), self->ad_finaldest, 0.0f)))
 		{
-			qc::sound (self, qk::CHAN_BODY, qstr::turretb_spin_down_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_BODY, QS ("turretb/spin_down.wav"), 1.0f, qk::ATTN_NORM);
 			self.set (&qfields::think, game::Fn (fnum::ad_turretb_combat));
 			if (qc::ad_visxray (self, self->enemy, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f)
 			{
@@ -794,17 +773,17 @@ void ad_monster_turretbal ()
 		return;
 	}
 	// Turret
-	self.set (&qfields::mdl, qstr::progs_mon_turretbal_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_turretbal.mdl"));
 	// base of gun barrel
-	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_turretbal1_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/gib_turretbal1.mdl"));
 	// end of metal barrel
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_turretbal2_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_turretbal2.mdl"));
 	// barrel section
-	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_turretbal3_mdl);
+	self.set (&qfields::ad_gib3mdl, QS ("progs/gib_turretbal3.mdl"));
 	// main body section
-	self.set (&qfields::ad_gib4mdl, qstr::progs_gib_turretbal4_mdl);
+	self.set (&qfields::ad_gib4mdl, QS ("progs/gib_turretbal4.mdl"));
 	// generic metal chunk
-	self.set (&qfields::ad_gib5mdl, qstr::progs_gib_metal1_mdl);
+	self.set (&qfields::ad_gib5mdl, QS ("progs/gib_metal1.mdl"));
 	// Turret
 	bi::precache_model (self->mdl);
 	// frame of gun barrel
@@ -817,14 +796,14 @@ void ad_monster_turretbal ()
 	bi::precache_model (self->ad_gib4mdl);
 	// generic metal chunk
 	bi::precache_model (self->ad_gib5mdl);
-	self.set (&qfields::ad_idle_sound, qstr::turretb_idle1_wav);
+	self.set (&qfields::ad_idle_sound, QS ("turretb/idle1.wav"));
 	bi::precache_sound (self->ad_idle_sound);
-	self.set (&qfields::ad_idle_sound2, qstr::turretb_idle2_wav);
+	self.set (&qfields::ad_idle_sound2, QS ("turretb/idle2.wav"));
 	bi::precache_sound (self->ad_idle_sound2);
-	bi::precache_sound (qstr::turretb_barrel_idle1_wav);
-	bi::precache_sound (qstr::turretb_barrel_idle2_wav);
-	bi::precache_sound (qstr::turretb_attack1_wav);
-	bi::precache_sound (qstr::turretb_spin_down_wav);
+	bi::precache_sound (QS ("turretb/barrel_idle1.wav"));
+	bi::precache_sound (QS ("turretb/barrel_idle2.wav"));
+	bi::precache_sound (QS ("turretb/attack1.wav"));
+	bi::precache_sound (QS ("turretb/spin_down.wav"));
 	// Copy of enforcer laser
 	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
 	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
@@ -833,11 +812,11 @@ void ad_monster_turretbal ()
 	bi::precache_model (Str (G->ad_MODEL_PROJ_LASERBLUE));
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
-	self.set (&qfields::ad_pain_sound, qstr::turretb_pain1_wav);
+	self.set (&qfields::ad_pain_sound, QS ("turretb/pain1.wav"));
 	bi::precache_sound (self->ad_pain_sound);
-	self.set (&qfields::ad_death_sound, qstr::turretb_explode_major_wav);
+	self.set (&qfields::ad_death_sound, QS ("turretb/explode_major.wav"));
 	bi::precache_sound (self->ad_death_sound);
-	self.set (&qfields::ad_sight_sound, qstr::turretb_sight1_wav);
+	self.set (&qfields::ad_sight_sound, QS ("turretb/sight1.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -868,7 +847,7 @@ void ad_monster_turretbal ()
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// Immune to slime/lava
 	self.set (&qfields::ad_no_liquiddmg, 1.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_blasted_to_hell_by_a);
+	self.set (&qfields::ad_deathstring, QS (" was blasted to hell by a Turret\n"));
 	// Middle of three barrels
 	self.set (&qfields::ad_attack_offset, glm::vec3 (66.0f, 0.0f, 0.0f));
 	// Has no front facing

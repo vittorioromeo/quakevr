@@ -14,7 +14,7 @@ calls the engine's value function, game_bicore.h, with no OFS_PARM stores).
 The conversion is driven by the compiler: the file is compiled alone (game_types_strict.py's command) with
 QVR_BI_PROBE, under which game_rt.h's QBUILTIN names its argument types in a warning; each argument is then written in
 its parameter's type by the bit-preserving named forms (an int where an Ent / Str / Fn is wanted: `Ent (x)`; a float
-holding one: `x.bits ()` dropped when x has the type, else `Str (QI (x))`; a string immediate: `QSTRS (o, "text")`; a
+holding one: `x.bits ()` dropped when x has the type, else `Str (QI (x))`; a
 typed value where a float is wanted: `x.bits ()`, an int's bits: `QF (x)`); the return as the macro read it
 (QBUILTINI of an Ent: `bi::spawn ().ofs ()`; QBUILTINF of a Str: `.bits ()`), and `Ent (bi::find (...).ofs ())` folded
 to `bi::find (...)`. A bare QBUILTIN statement becomes the call: the wrapper still leaves its value in OFS_RETURN, so the
@@ -83,8 +83,7 @@ def gen_header(sigs):
          '// OFS_RETURN, which keeps it for the readers after the call); a `core` builtin calls the engine\'s value function',
          '// (game_bicore.h) without the OFS_PARM stores, then leaves its value in OFS_RETURN as the builtin did.',
          '#pragma once', '', '#include "game_rt.h"', '#include "game_types.h"', '#include "game_bicore.h"', '',
-         '// a string immediate where a Str is wanted (QSTR\'s typed form: the string_t in the global slot, text for the reader)',
-         '#define QSTRS(o, text) game::Str::imm (o)', '', 'namespace game::bi', '{', 'namespace detail', '{',
+         'namespace game::bi', '{', 'namespace detail', '{',
          'inline float retF ()', '{', '\treturn qcvm->globals[OFS_RETURN];', '}', 'inline int retI ()', '{',
          '\treturn ((const int *)qcvm->globals)[OFS_RETURN];', '}', 'inline glm::vec3 retV ()', '{',
          '\treturn qcpp_retv (qcvm->globals);', '}', 'inline void setRet (float v)', '{',
@@ -231,9 +230,6 @@ def conv_arg(ctx, a, ct, slot):
         return a
     if slot in ('Ent', 'Str', 'Fn'):
         if ct == 'int':
-            m = re.match(r'^QSTR\((\d+), (".*")\)$', a)
-            if m and slot == 'Str':
-                return 'QSTRS(%s, %s)' % (m.group(1), m.group(2))
             m = re.match(r'^(.*)\.(ofs|id|num) \(\)$', a)
             if m and ACC[slot] == '.%s ()' % m.group(2) and ctx.base_type(m.group(1)) == slot:
                 return m.group(1)

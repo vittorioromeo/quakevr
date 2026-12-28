@@ -112,7 +112,7 @@ def weight(path):
 
 
 NS_OPEN = re.compile(r"^namespace(?:\s+(\w+(?:::\w+)*))?\s*(\{)?\s*(?://.*)?$")
-RENAMED = {"g", "fld", "qb", "fnum", "qstr"}  # renamed per member by the unity file's macros: never a clash
+RENAMED = {"g", "fld", "qb", "fnum"}  # renamed per member by the unity file's macros: never a clash
 KEYWORDS = {"if", "for", "while", "switch", "return", "sizeof", "decltype", "static_assert", "alignof", "operator"}
 VAR_DEF = re.compile(r"^(?:static\s+|inline\s+|thread_local\s+)*(?:constexpr|const|static)\b")
 TYPE_DEF = re.compile(r"^(?:template\s*<[^>]*>\s*)?(?:struct|class|union|enum(?:\s+class|\s+struct)?)\s+(\w+)\s*(?!;)")
@@ -358,8 +358,8 @@ def main():
             out.append("#pragma clang optimize off")
         for k, m in enumerate(grp):
             out += ["#define g qvr_gu%d_g" % k, "#define fld qvr_gu%d_fld" % k, "#define qb qvr_gu%d_qb" % k,
-                    "#define fnum qvr_gu%d_fnum" % k, "#define qstr qvr_gu%d_qstr" % k, '#include "%s"' % rel(m),
-                    "#undef g", "#undef fld", "#undef qb", "#undef fnum", "#undef qstr"]
+                    "#define fnum qvr_gu%d_fnum" % k, '#include "%s"' % rel(m),
+                    "#undef g", "#undef fld", "#undef qb", "#undef fnum"]
         fname = "gu_%s.cpp" % name
         wanted.add(fname.lower())
         write_if_changed(os.path.join(outdir, fname), "\n".join(out) + "\n")

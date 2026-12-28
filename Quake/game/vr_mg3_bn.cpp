@@ -39,19 +39,6 @@ constexpr int MG3_OgreBurst = 9088;
 constexpr int MG3_OgreBurstVelocity = 9089;
 constexpr int SUB_Remove = 881;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm laser {55220}; // "laser"
-constexpr game::StrImm monster_boss {53517}; // "monster_boss"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm ogre_burst {63131}; // "ogre_burst"
-constexpr game::StrImm owned_mg3_progs_w_spike2_mdl {63130}; // "owned/mg3/progs/w_spike2.mdl"
-constexpr game::StrImm progs_laser_mdl {55587}; // "progs/laser.mdl"
-constexpr game::StrImm progs_w_spike_mdl {53531}; // "progs/w_spike.mdl"
-constexpr game::StrImm shal_missile {62028}; // "shal_missile"
-constexpr game::StrImm wizspike {55223}; // "wizspike"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -100,7 +87,7 @@ float MG3_NightmarePainRest (Ent e)
 		return 0.0f;
 	}
 	return !qc::MG3_Campaign () ||
-	       (QCPP_SNE (E (e)->classname, qstr::monster_zombie) && QCPP_SNE (E (e)->classname, qstr::monster_boss));
+	       (QCPP_SNE (E (e)->classname, QS ("monster_zombie")) && QCPP_SNE (E (e)->classname, QS ("monster_boss")));
 }
 
 // vr_mg3_bn.qc:54
@@ -141,7 +128,7 @@ float MG3_ShalSteer (Ent self, glm::vec3 dir)
 	float maxd = 32.0f;
 	float dist = maxd;
 	int nearest = G->world.ofs ();
-	int cur = bi::find (G->world, fld::classname, qstr::shal_missile).ofs ();
+	int cur = bi::find (G->world, fld::classname, QS ("shal_missile")).ofs ();
 	while (frame.turn () && cur)
 	{
 		if (cur != self.ofs ())
@@ -153,7 +140,7 @@ float MG3_ShalSteer (Ent self, glm::vec3 dir)
 				nearest = cur;
 			}
 		}
-		cur = bi::find (Ent (cur), fld::classname, qstr::shal_missile).ofs ();
+		cur = bi::find (Ent (cur), fld::classname, QS ("shal_missile")).ofs ();
 	}
 	dist = dist / maxd;
 	dist = 0.25f - ((dist * dist) * 0.25f);
@@ -226,12 +213,12 @@ void MG3_EnforcerAltLaser (Ent self, glm::vec3 org)
 	int m = bi::spawn ().ofs ();
 	Ent (m).set (&qfields::owner, self);
 	qc::VR_AI_Tag (self, Ent (m));
-	Ent (m).set (&qfields::classname, qstr::laser);
+	Ent (m).set (&qfields::classname, QS ("laser"));
 	Ent (m).set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// (a projectile: it meets corpses, gibs, knocked-down bodies: weapons.qc)
 	qc::VR_Proj_Mark (Ent (m));
 	Ent (m).set (&qfields::solid, qk::SOLID_BBOX);
-	bi::setmodel (Ent (m), qstr::progs_laser_mdl);
+	bi::setmodel (Ent (m), QS ("progs/laser.mdl"));
 	bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (m), org);
 	Ent (m).set (&qfields::velocity, vec * projectile::rifleSpeed);
@@ -282,11 +269,11 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 		int m = qc::launch_spike (self->origin, vec2).ofs ();
 		Ent (m).set (&qfields::velocity, vec2 * (600.0f - ((5.0f * t) + (qbi::random () * 50.0f))));
 		Ent (m).set (&qfields::owner, self->owner);
-		Ent (m).set (&qfields::classname, qstr::wizspike);
+		Ent (m).set (&qfields::classname, QS ("wizspike"));
 		bi::setmodel (Ent (m),
-		              Str (bi::fileexists (qstr::owned_mg3_progs_w_spike2_mdl) != 0.0f
-		                       ? qstr::owned_mg3_progs_w_spike2_mdl.id ()
-		                       : qstr::progs_w_spike_mdl.id ()));
+		              Str (bi::fileexists (QS ("owned/mg3/progs/w_spike2.mdl")) != 0.0f
+		                       ? QS ("owned/mg3/progs/w_spike2.mdl").id ()
+		                       : QS ("progs/w_spike.mdl").id ()));
 		bi::setsize (Ent (m), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
 		t = t + -1.0f;
@@ -300,11 +287,11 @@ void MG3_WizardPrecache ()
 	float t0 = qc::MG3_Campaign ();
 	if (t0 != 0.0f)
 	{
-		bi::fileexists (qstr::owned_mg3_progs_w_spike2_mdl);
+		bi::fileexists (QS ("owned/mg3/progs/w_spike2.mdl"));
 	}
 	if (t0 && F (OFS_RETURN))
 	{
-		bi::precache_model (qstr::owned_mg3_progs_w_spike2_mdl);
+		bi::precache_model (QS ("owned/mg3/progs/w_spike2.mdl"));
 	}
 }
 
@@ -345,7 +332,7 @@ void MG3_OgreBurst (Ent self)
 	self.set (&qfields::mg3_burst, 2.0f);
 	int h = bi::spawn ().ofs ();
 	Ent (h).set (&qfields::owner, self);
-	Ent (h).set (&qfields::classname, qstr::ogre_burst);
+	Ent (h).set (&qfields::classname, QS ("ogre_burst"));
 	Ent (h).set (&qfields::think, game::Fn (fnum::MG3_OgreBurstThink));
 	Ent (h).set (&qfields::nextthink, G->time + 0.300000012f);
 }

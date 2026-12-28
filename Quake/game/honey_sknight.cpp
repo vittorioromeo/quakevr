@@ -47,31 +47,6 @@ constexpr int hknight_die = 5392;
 constexpr int hknight_magicc1 = 5420;
 constexpr int sknight_spearpos_init = 8406;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm hknight_attack1_wav {55561}; // "hknight/attack1.wav"
-constexpr game::StrImm hknight_death1_wav {55562}; // "hknight/death1.wav"
-constexpr game::StrImm hknight_grunt_wav {55567}; // "hknight/grunt.wav"
-constexpr game::StrImm hknight_hit_wav {55564}; // "hknight/hit.wav"
-constexpr game::StrImm hknight_idle_wav {55566}; // "hknight/idle.wav"
-constexpr game::StrImm hknight_pain1_wav {55563}; // "hknight/pain1.wav"
-constexpr game::StrImm hknight_sight1_wav {53639}; // "hknight/sight1.wav"
-constexpr game::StrImm hknight_slash1_wav {55565}; // "hknight/slash1.wav"
-constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
-constexpr game::StrImm knight_sword2_wav {54237}; // "knight/sword2.wav"
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_h_hellkn_mdl {53710}; // "progs/h_hellkn.mdl"
-constexpr game::StrImm progs_hknight_mdl {55472}; // "progs/hknight.mdl"
-constexpr game::StrImm progs_k_spike_mdl {55560}; // "progs/k_spike.mdl"
-constexpr game::StrImm progs_s_bubble_spr {56742}; // "progs/s_bubble.spr"
-constexpr game::StrImm progs_s_light_spr {56718}; // "progs/s_light.spr"
-constexpr game::StrImm progs_spear_mdl {62961}; // "progs/spear.mdl"
-constexpr game::StrImm spear {59881}; // "spear"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -84,11 +59,11 @@ void sknight_spears_do (game::Fn call)
 {
 	QCPP_FN (sknight_spears_do);
 	int oself = G->self.ofs ();
-	G->self = Ent (bi::find (G->world, fld::classname, qstr::spear).ofs ());
+	G->self = Ent (bi::find (G->world, fld::classname, QS ("spear")).ofs ());
 	while (frame.turn () && G->self)
 	{
 		QCALLD (call);
-		G->self = Ent (bi::find (G->self, fld::classname, qstr::spear).ofs ());
+		G->self = Ent (bi::find (G->self, fld::classname, QS ("spear")).ofs ());
 	}
 	G->self = Ent (oself);
 }
@@ -97,7 +72,7 @@ void sknight_spears_do (game::Fn call)
 void sknight_spears_do_if (game::Fn conditional, game::Fn call)
 {
 	QCPP_FN (sknight_spears_do_if);
-	int spear = bi::find (G->world, fld::classname, qstr::spear).ofs ();
+	int spear = bi::find (G->world, fld::classname, QS ("spear")).ofs ();
 	int oself = G->self.ofs ();
 	while (frame.turn () && spear)
 	{
@@ -106,7 +81,7 @@ void sknight_spears_do_if (game::Fn conditional, game::Fn call)
 		{
 			QCALLD (call);
 		}
-		spear = bi::find (Ent (spear), fld::classname, qstr::spear).ofs ();
+		spear = bi::find (Ent (spear), fld::classname, QS ("spear")).ofs ();
 	}
 	G->self = Ent (oself);
 }
@@ -115,7 +90,7 @@ void sknight_spears_do_if (game::Fn conditional, game::Fn call)
 void sknight_spears_do_if_not (game::Fn conditional, game::Fn call)
 {
 	QCPP_FN (sknight_spears_do_if_not);
-	int spear = bi::find (G->world, fld::classname, qstr::spear).ofs ();
+	int spear = bi::find (G->world, fld::classname, QS ("spear")).ofs ();
 	int oself = G->self.ofs ();
 	while (frame.turn () && spear)
 	{
@@ -125,7 +100,7 @@ void sknight_spears_do_if_not (game::Fn conditional, game::Fn call)
 		{
 			QCALLD (call);
 		}
-		spear = bi::find (Ent (spear), fld::classname, qstr::spear).ofs ();
+		spear = bi::find (Ent (spear), fld::classname, QS ("spear")).ofs ();
 	}
 	G->self = Ent (oself);
 }
@@ -134,7 +109,7 @@ void sknight_spears_do_if_not (game::Fn conditional, game::Fn call)
 float IS_PARENTED_ (Ent self)
 {
 	QCPP_FN (IS_PARENTED);
-	int t0 = QI (QCPP_SEQ (self->classname, qstr::spear));
+	int t0 = QI (QCPP_SEQ (self->classname, QS ("spear")));
 	if (t0)
 	{
 		self.set (&qfields::flags, qk::SPEAR_STATE_PARENTED);
@@ -284,13 +259,13 @@ void sknight_setup_spears (Ent sknight)
 	while (frame.turn () && (i < qk::SKNIGHT_NUMSPEARS))
 	{
 		int spear = bi::spawn ().ofs ();
-		Ent (spear).set (&qfields::classname, qstr::spear);
+		Ent (spear).set (&qfields::classname, QS ("spear"));
 		Ent (spear).set (&qfields::cnt, i);
 		Ent (spear).set (&qfields::solid, qk::SOLID_NOT);
 		Ent (spear).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		Ent (spear).set (&qfields::owner, sknight);
 		Ent (spear).set (&qfields::flags, qk::SPEAR_STATE_PARENTED);
-		bi::setmodel (Ent (spear), qstr::progs_spear_mdl);
+		bi::setmodel (Ent (spear), QS ("progs/spear.mdl"));
 		bi::setsize (Ent (spear), glm::vec3 (-1.0f, -1.0f, -34.0f), glm::vec3 (1.0f, 1.0f, 37.0f));
 		i = i + 1.0f;
 	}
@@ -304,15 +279,15 @@ void sknight_die (Ent self)
 	QCPP_FN (sknight_die);
 	if (self->health < -40.0f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		qc::ThrowHead (self, qstr::progs_h_hellkn_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
+		qc::sound (self, qk::CHAN_VOICE, QS ("player/udeath.wav"), 1.0f, qk::ATTN_NORM);
+		qc::ThrowHead (self, QS ("progs/h_hellkn.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib1.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib2.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib3.mdl"), self->health);
 	}
 	else
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::hknight_death1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("hknight/death1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::nextthink, -1.0f);
@@ -331,23 +306,23 @@ void monster_sknight ()
 		bi::remove (G->self);
 		return;
 	}
-	bi::precache_model2 (qstr::progs_hknight_mdl);
-	bi::precache_model2 (qstr::progs_k_spike_mdl);
-	bi::precache_model2 (qstr::progs_h_hellkn_mdl);
-	bi::precache_model2 (qstr::progs_spear_mdl);
-	bi::precache_model2 (qstr::progs_s_light_spr);
-	bi::precache_model2 (qstr::progs_s_bubble_spr);
-	bi::precache_sound2 (qstr::hknight_attack1_wav);
-	bi::precache_sound2 (qstr::hknight_death1_wav);
-	bi::precache_sound2 (qstr::hknight_pain1_wav);
-	bi::precache_sound2 (qstr::hknight_sight1_wav);
+	bi::precache_model2 (QS ("progs/hknight.mdl"));
+	bi::precache_model2 (QS ("progs/k_spike.mdl"));
+	bi::precache_model2 (QS ("progs/h_hellkn.mdl"));
+	bi::precache_model2 (QS ("progs/spear.mdl"));
+	bi::precache_model2 (QS ("progs/s_light.spr"));
+	bi::precache_model2 (QS ("progs/s_bubble.spr"));
+	bi::precache_sound2 (QS ("hknight/attack1.wav"));
+	bi::precache_sound2 (QS ("hknight/death1.wav"));
+	bi::precache_sound2 (QS ("hknight/pain1.wav"));
+	bi::precache_sound2 (QS ("hknight/sight1.wav"));
 	// used by C code, so don't sound2
-	bi::precache_sound (qstr::hknight_hit_wav);
-	bi::precache_sound2 (qstr::hknight_slash1_wav);
-	bi::precache_sound2 (qstr::hknight_idle_wav);
-	bi::precache_sound2 (qstr::hknight_grunt_wav);
-	bi::precache_sound (qstr::knight_sword1_wav);
-	bi::precache_sound (qstr::knight_sword2_wav);
+	bi::precache_sound (QS ("hknight/hit.wav"));
+	bi::precache_sound2 (QS ("hknight/slash1.wav"));
+	bi::precache_sound2 (QS ("hknight/idle.wav"));
+	bi::precache_sound2 (QS ("hknight/grunt.wav"));
+	bi::precache_sound (QS ("knight/sword1.wav"));
+	bi::precache_sound (QS ("knight/sword2.wav"));
 	if ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && !self->cnt)
 	{
 		self.set (&qfields::cnt, -1.0f);
@@ -373,7 +348,7 @@ void monster_sknight ()
 	{
 		qc::flymonster_start (self);
 	}
-	bi::setmodel (G->self, qstr::progs_hknight_mdl);
+	bi::setmodel (G->self, QS ("progs/hknight.mdl"));
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 }
 } // namespace qc

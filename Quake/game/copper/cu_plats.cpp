@@ -82,41 +82,6 @@ constexpr int cu_teleball_init = 22561;
 constexpr int cu_misc_teleporttrain = 22562;
 constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm flytrain_without_a_target_at {75983}; // "flytrain without a target at "
-constexpr game::StrImm func_flytrain {75987}; // "func_flytrain"
-constexpr game::StrImm func_flytrain_ghost {75985}; // "func_flytrain_ghost"
-constexpr game::StrImm func_plat_had_0_height_are {75982}; // "........ func_plat had 0 height - are you using lip corre..."
-constexpr game::StrImm func_train_without_a_target {56766}; // "func_train without a target"
-constexpr game::StrImm in_flytrain_nl {75986}; // "in flytrain\n"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm overriding_plat_trigger_nl {75980}; // "overriding plat trigger\n"
-constexpr game::StrImm path_corner {55363}; // "path_corner"
-constexpr game::StrImm plat_crush_bad_self_state_nl {56759}; // "plat_crush: bad self.state\n"
-constexpr game::StrImm plat_targets_a_non_trigger_nl {75978}; // "plat targets a non-trigger\n"
-constexpr game::StrImm plat_trigger_found {75979}; // "plat trigger found, "
-constexpr game::StrImm plat_use_not_in_up_state {75981}; // "plat_use: not in up state\n"
-constexpr game::StrImm plat_with_unmatched_target_nl {75976}; // "plat with unmatched target\n"
-constexpr game::StrImm plats_medplat1_wav {56763}; // "plats/medplat1.wav"
-constexpr game::StrImm plats_medplat2_wav {56764}; // "plats/medplat2.wav"
-constexpr game::StrImm plats_plat1_wav {56761}; // "plats/plat1.wav"
-constexpr game::StrImm plats_plat2_wav {56762}; // "plats/plat2.wav"
-constexpr game::StrImm plats_train1_wav {56768}; // "plats/train1.wav"
-constexpr game::StrImm plats_train2_wav {56767}; // "plats/train2.wav"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_teleport_mdl {56773}; // "progs/teleport.mdl"
-constexpr game::StrImm train {56769}; // "train"
-constexpr game::StrImm train_next_no_next_target_after {75989}; // "train_next: no next target after curve point\n"
-constexpr game::StrImm train_next_no_next_target_nl {75988}; // "train_next: no next target\n"
-constexpr game::StrImm trigger_multiple {55123}; // "trigger_multiple"
-constexpr game::StrImm trigger_multiple_box {75977}; // "trigger_multiple_box"
-constexpr game::StrImm trigger_once {55124}; // "trigger_once"
-constexpr game::StrImm will_hover_in_place_nl {75984}; // " will hover in place\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -132,22 +97,22 @@ float cu_plat_try_find_trigger (Ent self)
 	int cu_t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	if (!cu_t)
 	{
-		bi::dprint (qstr::plat_with_unmatched_target_nl);
+		bi::dprint (QS ("plat with unmatched target\n"));
 		return 0.0f;
 	}
-	if (QCPP_SNE (E (cu_t)->classname, qstr::trigger_once) && QCPP_SNE (E (cu_t)->classname, qstr::trigger_multiple) &&
-	    QCPP_SNE (E (cu_t)->classname, qstr::trigger_multiple_box))
+	if (QCPP_SNE (E (cu_t)->classname, QS ("trigger_once")) && QCPP_SNE (E (cu_t)->classname, QS ("trigger_multiple")) &&
+	    QCPP_SNE (E (cu_t)->classname, QS ("trigger_multiple_box")))
 	{
-		bi::dprint (qstr::plat_targets_a_non_trigger_nl);
+		bi::dprint (QS ("plat targets a non-trigger\n"));
 		return 0.0f;
 	}
-	qc::cu_dprint3 (qstr::plat_trigger_found, E (cu_t)->classname, qstr::nl);
+	qc::cu_dprint3 (QS ("plat trigger found, "), E (cu_t)->classname, QS ("\n"));
 	Ent (cu_t).set (&qfields::touch, game::Fn (fnum::cu_plat_center_touch));
 	Ent (cu_t).set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
 	Ent (cu_t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	Ent (cu_t).set (&qfields::enemy, self);
 	self.set (&qfields::cu_trigger_field, Ent (cu_t));
-	self.set (&qfields::target, qstr::empty);
+	self.set (&qfields::target, QS (""));
 	self.set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
 	return 1.0f;
 }
@@ -158,7 +123,7 @@ void cu_plat_spawn_inside_trigger (Ent self)
 	QCPP_FN (cu_plat_spawn_inside_trigger);
 	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
 	{
-		bi::dprint (qstr::overriding_plat_trigger_nl);
+		bi::dprint (QS ("overriding plat trigger\n"));
 		if (qc::cu_plat_try_find_trigger (self) != 0.0f)
 		{
 			return;
@@ -279,7 +244,7 @@ float cu_plat_check_other_clients ()
 	int cu_pl = G->world.ofs ();
 	while (frame.turn () && (cu_cl < G->cu_clients))
 	{
-		cu_pl = bi::find (Ent (cu_pl), fld::classname, qstr::player).ofs ();
+		cu_pl = bi::find (Ent (cu_pl), fld::classname, QS ("player")).ofs ();
 		if (!cu_pl)
 		{
 			return 0.0f;
@@ -380,7 +345,7 @@ void cu_plat_crush ()
 		qc::cu_plat_go_up ();
 		return;
 	}
-	bi::dprint (qstr::plat_crush_bad_self_state_nl);
+	bi::dprint (QS ("plat_crush: bad self.state\n"));
 }
 
 // copper/cu_plats.qc:238
@@ -407,7 +372,7 @@ void cu_plat_use ()
 	self.set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
 	if (self->state != qk::STATE_UP)
 	{
-		bi::dprint (qstr::plat_use_not_in_up_state);
+		bi::dprint (QS ("plat_use: not in up state\n"));
 	}
 	qc::cu_plat_go_down ();
 }
@@ -484,28 +449,28 @@ void cu_func_plat (Ent self)
 	{
 		if (QCPP_SNOT (self->noise))
 		{
-			self.set (&qfields::noise, qstr::misc_null_wav);
+			self.set (&qfields::noise, QS ("misc/null.wav"));
 		}
 		if (QCPP_SNOT (self->noise1))
 		{
-			self.set (&qfields::noise1, qstr::misc_null_wav);
+			self.set (&qfields::noise1, QS ("misc/null.wav"));
 		}
 		qc::cu_precache_sound_safe (self->noise);
 		qc::cu_precache_sound_safe (self->noise1);
 	}
 	if (self->sounds == 1.0f)
 	{
-		qc::cu_precache_sound_safe (qstr::plats_plat1_wav);
-		qc::cu_precache_sound_safe (qstr::plats_plat2_wav);
-		self.set (&qfields::noise, qstr::plats_plat1_wav);
-		self.set (&qfields::noise1, qstr::plats_plat2_wav);
+		qc::cu_precache_sound_safe (QS ("plats/plat1.wav"));
+		qc::cu_precache_sound_safe (QS ("plats/plat2.wav"));
+		self.set (&qfields::noise, QS ("plats/plat1.wav"));
+		self.set (&qfields::noise1, QS ("plats/plat2.wav"));
 	}
 	if (self->sounds == 2.0f)
 	{
-		qc::cu_precache_sound_safe (qstr::plats_medplat1_wav);
-		qc::cu_precache_sound_safe (qstr::plats_medplat2_wav);
-		self.set (&qfields::noise, qstr::plats_medplat1_wav);
-		self.set (&qfields::noise1, qstr::plats_medplat2_wav);
+		qc::cu_precache_sound_safe (QS ("plats/medplat1.wav"));
+		qc::cu_precache_sound_safe (QS ("plats/medplat2.wav"));
+		self.set (&qfields::noise, QS ("plats/medplat1.wav"));
+		self.set (&qfields::noise1, QS ("plats/medplat2.wav"));
 	}
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -540,7 +505,7 @@ void cu_func_plat (Ent self)
 	}
 	if (!QI (self->height))
 	{
-		bi::dprint (qstr::func_plat_had_0_height_are);
+		bi::dprint (QS ("\367\341\362\356\351\356\347\272 func_plat had 0 height - are you using lip correctly?"));
 		QSETF (self, fld::height, 806158, self->size.z);
 	}
 	if (qvnot (self->pos1) && qvnot (self->pos2))
@@ -567,28 +532,28 @@ void cu_train_sounds (Ent self)
 	{
 		if (QCPP_SNOT (self->noise))
 		{
-			self.set (&qfields::noise, qstr::misc_null_wav);
+			self.set (&qfields::noise, QS ("misc/null.wav"));
 		}
 		if (QCPP_SNOT (self->noise1))
 		{
-			self.set (&qfields::noise1, qstr::misc_null_wav);
+			self.set (&qfields::noise1, QS ("misc/null.wav"));
 		}
 		qc::cu_precache_sound_safe (self->noise);
 		qc::cu_precache_sound_safe (self->noise1);
 	}
 	if (self->sounds == 1.0f)
 	{
-		self.set (&qfields::noise, qstr::plats_train2_wav);
-		qc::cu_precache_sound_safe (qstr::plats_train2_wav);
-		self.set (&qfields::noise1, qstr::plats_train1_wav);
-		qc::cu_precache_sound_safe (qstr::plats_train1_wav);
+		self.set (&qfields::noise, QS ("plats/train2.wav"));
+		qc::cu_precache_sound_safe (QS ("plats/train2.wav"));
+		self.set (&qfields::noise1, QS ("plats/train1.wav"));
+		qc::cu_precache_sound_safe (QS ("plats/train1.wav"));
 	}
 	if (self->sounds == 2.0f)
 	{
-		qc::cu_precache_sound_safe (qstr::plats_plat1_wav);
-		qc::cu_precache_sound_safe (qstr::plats_plat2_wav);
-		self.set (&qfields::noise1, qstr::plats_plat1_wav);
-		self.set (&qfields::noise, qstr::plats_plat2_wav);
+		qc::cu_precache_sound_safe (QS ("plats/plat1.wav"));
+		qc::cu_precache_sound_safe (QS ("plats/plat2.wav"));
+		self.set (&qfields::noise1, QS ("plats/plat1.wav"));
+		self.set (&qfields::noise, QS ("plats/plat2.wav"));
 	}
 }
 
@@ -739,20 +704,20 @@ void cu_flytrain_setup ()
 	self->cu_buddy.set (&qfields::solid, -1.0f);
 	if (QCPP_SNOT (self->target))
 	{
-		qc::cu_dprint3 (qstr::flytrain_without_a_target_at,
+		qc::cu_dprint3 (QS ("flytrain without a target at "),
 		                game::Str (QI (bi::vtos (self->origin + self->movedir).bits ())),
-		                qstr::will_hover_in_place_nl);
+		                QS (" will hover in place\n"));
 		t0 = self->cu_buddy.ofs ();
 		Ent (t0).set (&qfields::enemy, bi::spawn ());
 		bi::setorigin (E (self->cu_buddy)->enemy, self->origin + self->movedir);
-		Ent (E (self->cu_buddy)->enemy).set (&qfields::classname, qstr::path_corner);
+		Ent (E (self->cu_buddy)->enemy).set (&qfields::classname, QS ("path_corner"));
 		Ent (E (self->cu_buddy)->enemy).set (&qfields::wait, -1.0f);
 	}
 	qc::cu_SUB_CopyTargets (self, self->cu_buddy);
 	self->cu_buddy.set (&qfields::targetname, self->targetname);
 	self->cu_buddy.set (&qfields::owner, G->self);
 	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_func_train_point), self->cu_buddy);
-	self->cu_buddy.set (&qfields::classname, qstr::func_flytrain_ghost);
+	self->cu_buddy.set (&qfields::classname, QS ("func_flytrain_ghost"));
 	self->cu_buddy.set (&qfields::cu_th_stand, game::Fn (fnum::cu_train_wait));
 	self->cu_buddy.set (&qfields::cu_th_melee, game::Fn (fnum::cu_flytrain_ghost_die));
 	self.set (&qfields::cu_width, qc::cu_zeroconvertdefault (self->cu_width, 8.0f));
@@ -812,7 +777,7 @@ void cu_func_flytrain ()
 	{
 		return;
 	}
-	bi::dprint (qstr::in_flytrain_nl);
+	bi::dprint (QS ("in flytrain\n"));
 	qc::cu_precache_model_safe (self, self->model);
 	bi::setmodel (G->self, self->model);
 	bi::setsize (G->self, self->mins, self->maxs);
@@ -846,7 +811,7 @@ void cu_func_flytrain_point ()
 	qc::cu_precache_model_safe (self, self->model);
 	bi::setmodel (G->self, self->model);
 	bi::setsize (G->self, self->mins, self->maxs);
-	self.set (&qfields::classname, qstr::func_flytrain);
+	self.set (&qfields::classname, QS ("func_flytrain"));
 	self.set (&qfields::movedir, glm::vec3 (0.0f, 0.0f, 0.0f));
 	qc::cu_flytrain_setup ();
 }
@@ -976,7 +941,7 @@ void cu_train_wait ()
 		game::self ().set (&qfields::wait, E (G->self)->pausetime);
 	}
 	G->cu_activator = E (G->self)->aiment;
-	if (QI (QCPP_SNE (E (G->cu_activator)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->cu_activator)->classname, QS ("player"))))
 	{
 		G->cu_activator = qc::cu_get_closest_client (game::self ());
 		game::self ().set (&qfields::aiment, G->cu_activator);
@@ -1019,7 +984,7 @@ void cu_train_next ()
 	int cu_corner = qc::cu_findunlockedtarget (Ent (QI (E (G->self)->enemy.bits ())), G->world).ofs ();
 	if (!cu_corner)
 	{
-		bi::dprint (qstr::train_next_no_next_target_nl);
+		bi::dprint (QS ("train_next: no next target\n"));
 		if (E (G->self)->cu_th_melee)
 		{
 			QCALLD (E (G->self)->cu_th_melee);
@@ -1039,7 +1004,7 @@ void cu_train_next ()
 		cu_corner = qc::cu_findunlockedtarget (Ent (cu_ctrl), G->world).ofs ();
 		if (!cu_corner)
 		{
-			bi::dprint (qstr::train_next_no_next_target_after);
+			bi::dprint (QS ("train_next: no next target after curve point\n"));
 			if (E (G->self)->cu_th_melee)
 			{
 				QCALLD (E (G->self)->cu_th_melee);
@@ -1160,7 +1125,7 @@ void cu_func_train_setup (Ent self)
 	}
 	if (QCPP_SNOT (self->target) && QCPP_ENOT (self->enemy))
 	{
-		bi::objerror (qstr::func_train_without_a_target);
+		bi::objerror (QS ("func_train without a target"));
 	}
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault (self->dmg, 2.0f));
 	if (!QI (self->cu_dmgtime))
@@ -1183,7 +1148,7 @@ void cu_func_train_setup (Ent self)
 	self.set (&qfields::blocked, game::Fn (fnum::cu_train_blocked));
 	self.set (&qfields::use, game::Fn (fnum::cu_train_use));
 	self.set (&qfields::cu_lock, game::Fn (fnum::cu_train_lock));
-	self.set (&qfields::classname, qstr::train);
+	self.set (&qfields::classname, QS ("train"));
 	self.set (&qfields::max_health, 0.0f);
 	if (self->health != 0.0f)
 	{
@@ -1532,7 +1497,7 @@ void cu_teleball_init (Ent self)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		self.set (&qfields::spawnflags, self->spawnflags - 1.0f);
-		bi::setmodel (self, qstr::progs_teleport_mdl);
+		bi::setmodel (self, QS ("progs/teleport.mdl"));
 		bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	}
 	float t0 = qc::cu_crandom ();
@@ -1559,11 +1524,11 @@ void cu_misc_teleporttrain ()
 	{
 		return;
 	}
-	bi::precache_model2 (qstr::progs_teleport_mdl);
+	bi::precache_model2 (QS ("progs/teleport.mdl"));
 	bi::setorigin (G->self, self->origin);
 	int cu_path = bi::spawn ().ofs ();
 	bi::setorigin (Ent (cu_path), self->origin);
-	Ent (cu_path).set (&qfields::classname, qstr::path_corner);
+	Ent (cu_path).set (&qfields::classname, QS ("path_corner"));
 	// dumb, but unique!
 	Ent (cu_path).set (&qfields::targetname, bi::vtos (self->origin));
 	Ent (cu_path).set (&qfields::target, self->target);
@@ -1582,7 +1547,7 @@ void cu_misc_teleporttrain ()
 	if (!QI ((float)((int)self->spawnflags & (int)1.0f)))
 	{
 		qc::cu_teleball_init (self);
-		bi::setmodel (G->self, qstr::progs_teleport_mdl);
+		bi::setmodel (G->self, QS ("progs/teleport.mdl"));
 		bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		return;
 	}

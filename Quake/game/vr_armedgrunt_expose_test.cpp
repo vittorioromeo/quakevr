@@ -36,46 +36,6 @@ constexpr int VR_AGX_InFlight = 21285;
 constexpr int VR_AGX_End = 21286;
 constexpr int VR_AGX_Frame = 21287;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm behind_a_wall {73937}; // "behind a wall"
-constexpr game::StrImm belly {73939}; // "belly"
-constexpr game::StrImm chest {73938}; // "chest"
-constexpr game::StrImm crate {59927}; // "crate"
-constexpr game::StrImm door_frame {73936}; // "door frame"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm expose_s_all_guns_hits_0f {73965}; // "expose: %s, all guns: hits %.0f%% of %g shots, before %.0..."
-constexpr game::StrImm expose_s_s_s {73962}; // "expose: %s, %s, %s: "
-constexpr game::StrImm expose_the_case_s_box_made {73958}; // "expose: the case's box made (timed out)"
-constexpr game::StrImm expose_the_last_box_removed_timed {73954}; // "expose: the last box removed (timed out)"
-constexpr game::StrImm expose_the_looks_traces_1f_a {73951}; // "expose: the looks' traces %.1f a second per armed grunt (..."
-constexpr game::StrImm expose_yaw_1f_your_box_v {73953}; // "expose: yaw %.1f, your box %v..%v, eyes %.1f, headset %.1..."
-constexpr game::StrImm floor {61084}; // "floor"
-constexpr game::StrImm floorl {73946}; // "floorL"
-constexpr game::StrImm floorr {73947}; // "floorR"
-constexpr game::StrImm func_qvr_brush {73948}; // "func_qvr_brush"
-constexpr game::StrImm head {57789}; // "head"
-constexpr game::StrImm headl {73942}; // "headL"
-constexpr game::StrImm headr {73943}; // "headR"
-constexpr game::StrImm hipl {73944}; // "hipL"
-constexpr game::StrImm hipr {73945}; // "hipR"
-constexpr game::StrImm in_the_open {73934}; // "in the open"
-constexpr game::StrImm legs {61226}; // "legs"
-constexpr game::StrImm low_wall {73935}; // "low wall"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm new_ {61431}; // "new"
-constexpr game::StrImm none {53498}; // "none"
-constexpr game::StrImm old {61430}; // "old"
-constexpr game::StrImm s_g {73961}; // " %s %g"
-constexpr game::StrImm shots_g_hits_g_0f_held {73963}; // "shots %g, hits %g (%.0f%%), held %g, aimed at:%s"
-constexpr game::StrImm shoulderl {73940}; // "shoulderL"
-constexpr game::StrImm shoulderr {73941}; // "shoulderR"
-constexpr game::StrImm vr_agrunt_aim_exposed {51225}; // "vr_agrunt_aim_exposed"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm vr_brush_box_v_v_nl {73949}; // "vr_brush_box %v %v\n"
-constexpr game::StrImm vr_brush_delete_all_nl {73950}; // "vr_brush_delete all\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -115,21 +75,21 @@ Str VR_AGX_CaseName (float c)
 	QCPP_ENTERF (21281);
 	if (c == 0.0f)
 	{
-		return Str (QRET (qstr::in_the_open.id ()));
+		return Str (QRET (QS ("in the open").id ()));
 	}
 	if (c == 1.0f)
 	{
-		return Str (QRET (qstr::low_wall.id ()));
+		return Str (QRET (QS ("low wall").id ()));
 	}
 	if (c == 2.0f)
 	{
-		return Str (QRET (qstr::door_frame.id ()));
+		return Str (QRET (QS ("door frame").id ()));
 	}
 	if (c == 3.0f)
 	{
-		return Str (QRET (qstr::crate.id ()));
+		return Str (QRET (QS ("crate").id ()));
 	}
-	return Str (QRET (qstr::behind_a_wall.id ()));
+	return Str (QRET (QS ("behind a wall").id ()));
 }
 
 // vr_armedgrunt_expose_test.qc:63
@@ -138,57 +98,57 @@ Str VR_AGX_PartName (float i)
 	QCPP_FN (VR_AGX_PartName);
 	if (i == 1.0f)
 	{
-		return qstr::chest;
+		return QS ("chest");
 	}
 	if (i == 2.0f)
 	{
-		return qstr::head;
+		return QS ("head");
 	}
 	if (i == 3.0f)
 	{
-		return qstr::belly;
+		return QS ("belly");
 	}
 	if (i == 4.0f)
 	{
-		return qstr::shoulderl;
+		return QS ("shoulderL");
 	}
 	if (i == 5.0f)
 	{
-		return qstr::shoulderr;
+		return QS ("shoulderR");
 	}
 	if (i == 6.0f)
 	{
-		return qstr::headl;
+		return QS ("headL");
 	}
 	if (i == 7.0f)
 	{
-		return qstr::headr;
+		return QS ("headR");
 	}
 	if (i == 8.0f)
 	{
-		return qstr::hipl;
+		return QS ("hipL");
 	}
 	if (i == 9.0f)
 	{
-		return qstr::hipr;
+		return QS ("hipR");
 	}
 	if (i == 10.0f)
 	{
-		return qstr::legs;
+		return QS ("legs");
 	}
 	if (i == 11.0f)
 	{
-		return qstr::floor;
+		return QS ("floor");
 	}
 	if (i == 12.0f)
 	{
-		return qstr::floorl;
+		return QS ("floorL");
 	}
 	if (i == 13.0f)
 	{
-		return qstr::floorr;
+		return QS ("floorR");
 	}
-	return qstr::none;
+	return QS ("none");
 }
 
 // vr_armedgrunt_expose_test.qc:84
@@ -196,7 +156,7 @@ float VR_AGX_Blocked ()
 {
 	QCPP_FN (VR_AGX_Blocked);
 	bi::traceline (G->vr_agx_boxc, G->vr_agx_boxc - glm::vec3 (0.0f, 0.0f, 200.0f), 1.0f, G->vr_agt_player);
-	return QCPP_SEQ (E (G->trace_ent)->classname, qstr::func_qvr_brush);
+	return QCPP_SEQ (E (G->trace_ent)->classname, QS ("func_qvr_brush"));
 }
 
 // vr_armedgrunt_expose_test.qc:92
@@ -210,7 +170,7 @@ void VR_AGX_Box (float lo, float hi, float top, float depth)
 	b.z = G->vr_agx_start.z + top;
 	G->vr_agx_boxc = c - (G->vr_agx_side * 15.0f);
 	G->vr_agx_boxc.z = b.z + 40.0f;
-	bi::localcmd (bi::sprintf (qstr::vr_brush_box_v_v_nl, a, b));
+	bi::localcmd (bi::sprintf (QS ("vr_brush_box %v %v\n"), a, b));
 }
 
 // vr_armedgrunt_expose_test.qc:105
@@ -241,16 +201,16 @@ void VR_AGX_End ()
 {
 	QCPP_FN (VR_AGX_End);
 	qc::VR_AGPT_Clear ();
-	bi::localcmd (qstr::vr_brush_delete_all_nl);
+	bi::localcmd (QS ("vr_brush_delete all\n"));
 	bi::setorigin (G->vr_agt_player, G->vr_agx_start);
-	bi::cvar_set (qstr::vr_agrunt_aim_exposed, Str (QI (bi::ftos (G->vr_agx_keep).bits ())));
+	bi::cvar_set (QS ("vr_agrunt_aim_exposed"), Str (QI (bi::ftos (G->vr_agx_keep).bits ())));
 	Cvar_SetValueQuick (&qvr::vr_geomod_explosions, geomodKeptForTest);
-	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::expose_the_looks_traces_1f_a,
+	qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("expose: the looks' traces %.1f a second per armed grunt (%g in %.1f s)"),
 	                                        G->vr_agx_tr_n / qbi::max_ (0.100000001f, G->vr_agx_tr_secs),
 	                                        G->vr_agx_tr_n,
 	                                        G->vr_agx_tr_secs)
 	                               .bits ())));
-	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }
 
 // vr_armedgrunt_expose_test.qc:130
@@ -289,7 +249,13 @@ void VR_AGX_Frame ()
 		                    : E (p)->view_ofs.z;
 		F (OFS_RETURN) = qc::VR_AGT_Kind ();
 		qc::VR_AGT_Print (Str (QI (
-		    bi::sprintf (qstr::expose_yaw_1f_your_box_v, E (p)->angles.y, E (p)->mins, E (p)->maxs, E (p)->view_ofs.z, ternary, F (OFS_RETURN))
+		    bi::sprintf (QS ("expose: yaw %.1f, your box %v..%v, eyes %.1f, headset %.1f over your origin, kind %g"),
+		                 E (p)->angles.y,
+		                 E (p)->mins,
+		                 E (p)->maxs,
+		                 E (p)->view_ofs.z,
+		                 ternary,
+		                 F (OFS_RETURN))
 		        .bits ())));
 		G->vr_agt_step = 1.0f;
 	}
@@ -312,7 +278,7 @@ void VR_AGX_Frame ()
 	{
 		qc::VR_AGPT_Clear ();
 		G->vr_agt_grunt = G->world;
-		bi::localcmd (qstr::vr_brush_delete_all_nl);
+		bi::localcmd (QS ("vr_brush_delete all\n"));
 		G->vr_agx_t0 = G->time;
 		G->vr_agt_step = 2.0f;
 		return;
@@ -323,12 +289,12 @@ void VR_AGX_Frame ()
 		{
 			if ((G->time - G->vr_agx_t0) > 2.0f)
 			{
-				qc::VR_AGT_Check (qstr::expose_the_last_box_removed_timed, 0.0f);
+				qc::VR_AGT_Check (QS ("expose: the last box removed (timed out)"), 0.0f);
 				qc::VR_AGX_End ();
 			}
 			return;
 		}
-		bi::cvar_set (qstr::vr_agrunt_aim_exposed, Str (QI (bi::ftos (G->vr_agx_mode).bits ())));
+		bi::cvar_set (QS ("vr_agrunt_aim_exposed"), Str (QI (bi::ftos (G->vr_agx_mode).bits ())));
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (qc::VR_AGX_Wid (G->vr_agx_w), 300.0f);
 		g_ = G->vr_agt_grunt.ofs ();
 		bi::traceline (E (g_)->origin, E (g_)->origin - glm::vec3 (0.0f, 0.0f, 512.0f), 1.0f, Ent (g_));
@@ -362,7 +328,7 @@ void VR_AGX_Frame ()
 		{
 			if ((G->time - G->vr_agx_t0) > 2.0f)
 			{
-				qc::VR_AGT_Check (qstr::expose_the_case_s_box_made, 0.0f);
+				qc::VR_AGT_Check (QS ("expose: the case's box made (timed out)"), 0.0f);
 				qc::VR_AGX_End ();
 			}
 			return;
@@ -411,7 +377,7 @@ void VR_AGX_Frame ()
 		float shots = G->vr_ag_shots_fired - G->vr_agx_shots0;
 		float hits = G->vr_agr_pl_hits - G->vr_agx_hits0;
 		float held = G->vr_ag_xheld - G->vr_agx_held0;
-		int parts = qstr::empty.id ();
+		int parts = QS ("").id ();
 		float chest = 0.0f;
 		float aimed = 0.0f;
 		i = 0.0f;
@@ -422,7 +388,7 @@ void VR_AGX_Frame ()
 			if (n > 0.0f)
 			{
 				I (OFS_RETURN) = qc::VR_AGX_PartName (i).id ();
-				bi::sprintf (qstr::s_g, F (OFS_RETURN), n);
+				bi::sprintf (QS (" %s %g"), F (OFS_RETURN), n);
 				parts = bi::strcat (Str (parts), Str (QI (F (OFS_RETURN)))).id ();
 				aimed = aimed + n;
 				if (i == 1.0f)
@@ -435,12 +401,17 @@ void VR_AGX_Frame ()
 		int t90 = qc::VR_AGT_Name (qc::VR_AGX_Wid (G->vr_agx_w)).id ();
 		t0 = QF (t90);
 		I (OFS_RETURN) = qc::VR_AGX_CaseName (G->vr_agx_case).id ();
-		int what = bi::sprintf (qstr::expose_s_s_s,
+		int what = bi::sprintf (QS ("expose: %s, %s, %s: "),
 		                        t0,
 		                        F (OFS_RETURN),
-		                        G->vr_agx_mode != 0.0f ? qstr::new_.id () : qstr::old.id ())
+		                        G->vr_agx_mode != 0.0f ? QS ("new").id () : QS ("old").id ())
 		               .id ();
-		bi::sprintf (qstr::shots_g_hits_g_0f_held, shots, hits, (100.0f * hits) / qbi::max_ (1.0f, shots), held, parts);
+		bi::sprintf (QS ("shots %g, hits %g (%.0f%%), held %g, aimed at:%s"),
+		             shots,
+		             hits,
+		             (100.0f * hits) / qbi::max_ (1.0f, shots),
+		             held,
+		             parts);
 		what = bi::strcat (Str (what), Str (QI (F (OFS_RETURN)))).id ();
 		float pool = (G->vr_agx_case * 4.0f) + (G->vr_agx_mode * 2.0f);
 		t0 = game::at (G->vr_agx_pool, pool) + shots;
@@ -509,7 +480,13 @@ void VR_AGX_Frame ()
 				float t2 = 100.0f * oldHit;
 				float t3 = t95;
 				float t96 = game::at (G->vr_agx_pool, i * 4.0f);
-				qc::VR_AGT_Check (Str (QI (bi::sprintf (qstr::expose_s_all_guns_hits_0f, t1, t0, t3, t2, t96).bits ())),
+				qc::VR_AGT_Check (Str (QI (bi::sprintf (QS ("expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%% of %g"),
+				                                        t1,
+				                                        t0,
+				                                        t3,
+				                                        t2,
+				                                        t96)
+				                               .bits ())),
 				                  pooled);
 				i = i + 1.0f;
 			}

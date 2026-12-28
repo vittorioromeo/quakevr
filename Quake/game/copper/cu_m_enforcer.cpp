@@ -131,25 +131,6 @@ constexpr int cu_monster_enforcer_spawner = 24400;
 constexpr int cu_monster_enforcer = 24401;
 constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm enforcer_death1_wav {55588}; // "enforcer/death1.wav"
-constexpr game::StrImm enforcer_enfire_wav {55589}; // "enforcer/enfire.wav"
-constexpr game::StrImm enforcer_enfstop_wav {55590}; // "enforcer/enfstop.wav"
-constexpr game::StrImm enforcer_idle1_wav {55591}; // "enforcer/idle1.wav"
-constexpr game::StrImm enforcer_pain1_wav {55592}; // "enforcer/pain1.wav"
-constexpr game::StrImm enforcer_pain2_wav {55593}; // "enforcer/pain2.wav"
-constexpr game::StrImm enforcer_sight1_wav {53647}; // "enforcer/sight1.wav"
-constexpr game::StrImm enforcer_sight2_wav {53648}; // "enforcer/sight2.wav"
-constexpr game::StrImm enforcer_sight3_wav {53649}; // "enforcer/sight3.wav"
-constexpr game::StrImm enforcer_sight4_wav {53650}; // "enforcer/sight4.wav"
-constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
-constexpr game::StrImm progs_enforcer_mdl {55470}; // "progs/enforcer.mdl"
-constexpr game::StrImm progs_h_mega_mdl {53706}; // "progs/h_mega.mdl"
-constexpr game::StrImm progs_laser_mdl {55587}; // "progs/laser.mdl"
-constexpr game::StrImm was_blasted_by_an_enforcer {76135}; // "was blasted by an Enforcer"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -242,7 +223,7 @@ void cu_enforcer_fire (Ent self)
 {
 	QCPP_FN (cu_enforcer_fire);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("enforcer/enfire.wav"), 1.0f, qk::ATTN_NORM);
 	glm::vec3 cu_org = qc::cu_enforcer_muzzle_org (self);
 	glm::vec3 v0 = qc::cu_enemy_vispos (self) - cu_org;
 	glm::vec3 cu_vec = qbi::normalize (v0 + qc::cu_enemy_aim_vertical (self));
@@ -264,7 +245,7 @@ static void cu_enf_walk1_act (Ent)
 	// void() cu_enf_walk1 =[ $walk1 , cu_enf_walk2 ] {
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("enforcer/idle1.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::cu_ai_walk (2.0f);
 }
@@ -276,7 +257,7 @@ static void cu_enf_run1_act (Ent)
 	// void() cu_enf_run1 =[ $run1  , cu_enf_run2 ] {
 	if (qbi::random () < 0.200000003f && G->time > E (G->self)->cu_show_hostile)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("enforcer/idle1.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	game::self ().set (&qfields::yaw_speed, 20.0f);
 	qc::cu_ai_run (18.0f);
@@ -356,11 +337,11 @@ void cu_enf_pain (Ent self, Ent, float)
 	}
 	if (cu_r < 0.5f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_pain1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("enforcer/pain1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_pain2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("enforcer/pain2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	if (cu_r < 0.200000003f)
 	{
@@ -386,10 +367,10 @@ void cu_enf_die (Ent self)
 	QCPP_FN (cu_enf_die);
 	if (self->health < -35.0f)
 	{
-		qc::cu_Gib (self, qstr::progs_h_mega_mdl, self->health);
+		qc::cu_Gib (self, QS ("progs/h_mega.mdl"), self->health);
 		return;
 	}
-	qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_death1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("enforcer/death1.wav"), 1.0f, qk::ATTN_NORM);
 	if (qbi::random () > 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::cu_enf_die1));
@@ -402,9 +383,9 @@ void cu_enf_die (Ent self)
 void cu_monster_enforcer_spawn ()
 {
 	QCPP_FN (cu_monster_enforcer_spawn);
-	game::self ().set (&qfields::classname, qstr::monster_enforcer);
+	game::self ().set (&qfields::classname, QS ("monster_enforcer"));
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	bi::setmodel (G->self, qstr::progs_enforcer_mdl);
+	bi::setmodel (G->self, QS ("progs/enforcer.mdl"));
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	game::self ().set (&qfields::health, 80.0f);
 	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_enf_stand1));
@@ -416,7 +397,7 @@ void cu_monster_enforcer_spawn ()
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_enforcer_check_attack));
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
-		game::self ().set (&qfields::deathtype, qstr::was_blasted_by_an_enforcer);
+		game::self ().set (&qfields::deathtype, QS ("was blasted by an Enforcer"));
 	}
 	qc::cu_walkmonster_start ();
 }
@@ -460,19 +441,19 @@ void cu_monster_enforcer ()
 		bi::remove (G->self);
 		return;
 	}
-	bi::precache_model2 (qstr::progs_enforcer_mdl);
-	bi::precache_model2 (qstr::progs_h_mega_mdl);
-	bi::precache_model2 (qstr::progs_laser_mdl);
-	bi::precache_sound2 (qstr::enforcer_death1_wav);
-	bi::precache_sound2 (qstr::enforcer_enfire_wav);
-	bi::precache_sound2 (qstr::enforcer_enfstop_wav);
-	bi::precache_sound2 (qstr::enforcer_idle1_wav);
-	bi::precache_sound2 (qstr::enforcer_pain1_wav);
-	bi::precache_sound2 (qstr::enforcer_pain2_wav);
-	bi::precache_sound2 (qstr::enforcer_sight1_wav);
-	bi::precache_sound2 (qstr::enforcer_sight2_wav);
-	bi::precache_sound2 (qstr::enforcer_sight3_wav);
-	bi::precache_sound2 (qstr::enforcer_sight4_wav);
+	bi::precache_model2 (QS ("progs/enforcer.mdl"));
+	bi::precache_model2 (QS ("progs/h_mega.mdl"));
+	bi::precache_model2 (QS ("progs/laser.mdl"));
+	bi::precache_sound2 (QS ("enforcer/death1.wav"));
+	bi::precache_sound2 (QS ("enforcer/enfire.wav"));
+	bi::precache_sound2 (QS ("enforcer/enfstop.wav"));
+	bi::precache_sound2 (QS ("enforcer/idle1.wav"));
+	bi::precache_sound2 (QS ("enforcer/pain1.wav"));
+	bi::precache_sound2 (QS ("enforcer/pain2.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight1.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight2.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight3.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight4.wav"));
 	game::self ().set (&qfields::health, 80.0f);
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_enforcer_spawner)) != 0.0f)

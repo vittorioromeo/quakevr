@@ -69,16 +69,6 @@ constexpr int bot_fight_style = 9553;
 constexpr int BackpackTouch = 875;
 constexpr int wpnthrow_handtouch = 3022;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm botdual_s_holds_its_s_beside {64029}; // "botdual: %s holds its %s beside its %s\n"
-constexpr game::StrImm botparry_s_sees_s_s_blow {64028}; // "botparry: %s sees %s's blow coming: its guard up in %.2f ..."
-constexpr game::StrImm grenade {53559}; // "grenade"
-constexpr game::StrImm missile {55215}; // "missile"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm spike {55218}; // "spike"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -231,7 +221,7 @@ void bot_dodge_stuff (Ent self)
 		foesz = 9999999.0f;
 	}
 	float avdist = 256.0f;
-	int foe = bi::find (G->world, fld::classname, qstr::grenade).ofs ();
+	int foe = bi::find (G->world, fld::classname, QS ("grenade")).ofs ();
 	while (frame.turn () && foe)
 	{
 		flen = qbi::vlen (E (foe)->origin - self->origin);
@@ -240,11 +230,11 @@ void bot_dodge_stuff (Ent self)
 			avdist = flen;
 			self.set (&qfields::avoid, Ent (foe));
 		}
-		foe = bi::find (Ent (foe), fld::classname, qstr::grenade).ofs ();
+		foe = bi::find (Ent (foe), fld::classname, QS ("grenade")).ofs ();
 	}
 	if (!self->avoid)
 	{
-		foe = bi::find (G->world, fld::classname, qstr::missile).ofs ();
+		foe = bi::find (G->world, fld::classname, QS ("missile")).ofs ();
 		while (frame.turn () && foe)
 		{
 			if (E (foe)->owner != self)
@@ -256,11 +246,11 @@ void bot_dodge_stuff (Ent self)
 					self.set (&qfields::avoid, Ent (foe));
 				}
 			}
-			foe = bi::find (Ent (foe), fld::classname, qstr::missile).ofs ();
+			foe = bi::find (Ent (foe), fld::classname, QS ("missile")).ofs ();
 		}
 		if (!self->avoid)
 		{
-			foe = bi::find (G->world, fld::classname, qstr::spike).ofs ();
+			foe = bi::find (G->world, fld::classname, QS ("spike")).ofs ();
 			while (frame.turn () && foe)
 			{
 				if (E (foe)->owner != self)
@@ -272,7 +262,7 @@ void bot_dodge_stuff (Ent self)
 						self.set (&qfields::avoid, Ent (foe));
 					}
 				}
-				foe = bi::find (Ent (foe), fld::classname, qstr::spike).ofs ();
+				foe = bi::find (Ent (foe), fld::classname, QS ("spike")).ofs ();
 			}
 		}
 	}
@@ -883,9 +873,9 @@ void bot_parry_frame (Ent self)
 				self.set (&qfields::vr_botparry_at, G->time + delay);
 				QSETF (self, fld::vr_botparry_until, 431320, (G->time + delay) + qk::BOT_PARRY_HOLD);
 				bi::dprint (
-				    bi::sprintf (qstr::botparry_s_sees_s_s_blow,
+				    bi::sprintf (QS ("botparry: %s sees %s's blow coming: its guard up in %.2f s (skill %g, chance %g)\n"),
 				                 self->netname.bits (),
-				                 QCPP_SEQ (E (a)->classname, qstr::player) ? E (a)->netname.id () : E (a)->classname.id (),
+				                 QCPP_SEQ (E (a)->classname, QS ("player")) ? E (a)->netname.id () : E (a)->classname.id (),
 				                 delay,
 				                 sk,
 				                 chance));
@@ -1404,7 +1394,8 @@ void bot_offhand_ai ()
 			qc::W_SetCurrentAmmoFor (game::self (), 0.0f);
 			t13 = QI (qc::WeaponIdToWeaponName (pick).bits ());
 			int t93 = qc::WeaponIdToWeaponName (mw).id ();
-			bi::dprint (bi::sprintf (qstr::botdual_s_holds_its_s_beside, E (G->self)->netname.bits (), t13, QF (t93)));
+			bi::dprint (
+			    bi::sprintf (QS ("botdual: %s holds its %s beside its %s\n"), E (G->self)->netname.bits (), t13, QF (t93)));
 			return;
 		}
 	}
@@ -1513,7 +1504,7 @@ void bot_fight_style ()
 		bi::traceline (v0, v1_86419 + (G->v_forward * v.z), 0.0f, G->self);
 		if (qbi::vlen (G->trace_endpos - (self->origin + self->view_ofs)) >= v.y)
 		{
-			if (QCPP_SEQ (E (G->trace_ent)->classname, qstr::player))
+			if (QCPP_SEQ (E (G->trace_ent)->classname, QS ("player")))
 			{
 				if (((E (G->trace_ent)->team == self->team) && G->teamplay) || G->coop)
 				{

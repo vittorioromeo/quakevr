@@ -154,30 +154,6 @@ constexpr int ad_deflect_die = 13619;
 constexpr int ad_monster_deflector = 13620;
 constexpr int ad_DeflectorCheckAttack = 10274;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm deflector_death1_wav {68921}; // "deflector/death1.wav"
-constexpr game::StrImm deflector_death2_wav {68922}; // "deflector/death2.wav"
-constexpr game::StrImm deflector_flame_explode_wav {68909}; // "deflector/flame_explode.wav"
-constexpr game::StrImm deflector_flame_fire_wav {68905}; // "deflector/flame_fire.wav"
-constexpr game::StrImm deflector_idle1_wav {68915}; // "deflector/idle1.wav"
-constexpr game::StrImm deflector_melee_attack_wav {68910}; // "deflector/melee_attack.wav"
-constexpr game::StrImm deflector_pain1_wav {68919}; // "deflector/pain1.wav"
-constexpr game::StrImm deflector_pain2_wav {68920}; // "deflector/pain2.wav"
-constexpr game::StrImm deflector_rocket_fire_wav {68911}; // "deflector/rocket_fire.wav"
-constexpr game::StrImm deflector_rocket_hit_wav {67656}; // "deflector/rocket_hit.wav"
-constexpr game::StrImm deflector_rocket_load_wav {68912}; // "deflector/rocket_load.wav"
-constexpr game::StrImm deflector_shield_off_wav {68904}; // "deflector/shield_off.wav"
-constexpr game::StrImm deflector_shield_on_wav {68903}; // "deflector/shield_on.wav"
-constexpr game::StrImm deflector_sight1_wav {68916}; // "deflector/sight1.wav"
-constexpr game::StrImm deflector_sight2_wav {68917}; // "deflector/sight2.wav"
-constexpr game::StrImm deflector_sight3_wav {68918}; // "deflector/sight3.wav"
-constexpr game::StrImm progs_h_deflector_mdl {68914}; // "progs/h_deflector.mdl"
-constexpr game::StrImm progs_mon_deflector_mdl {68913}; // "progs/mon_deflector.mdl"
-constexpr game::StrImm progs_w_enforcergun_mdl {68763}; // "progs/w_enforcergun.mdl"
-constexpr game::StrImm was_crushed_by_the_deflector_nl {68926}; // " was crushed by the Deflector\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -235,14 +211,14 @@ void ad_deflect_shieldoff (Ent self)
 void ad_deflect_shieldsound_on (Ent self)
 {
 	QCPP_FN (ad_deflect_shieldsound_on);
-	qc::sound (self, qk::CHAN_ITEM, qstr::deflector_shield_on_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_ITEM, QS ("deflector/shield_on.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_deflector.qc:94
 void ad_deflect_shieldsound_off (Ent self)
 {
 	QCPP_FN (ad_deflect_shieldsound_off);
-	qc::sound (self, qk::CHAN_ITEM, qstr::deflector_shield_off_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_ITEM, QS ("deflector/shield_off.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_deflector.qc:99
@@ -419,7 +395,7 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 	{
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, qstr::deflector_flame_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("deflector/flame_fire.wav"), 1.0f, qk::ATTN_NORM);
 	qc::ad_ai_face (self);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
@@ -441,7 +417,7 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 		{
 			ad_expl_type = qk::ad_EXPLODE_SMALL;
 		}
-		qc::ad_SpawnExplosion (ad_expl_type, ad_eorg, qstr::deflector_flame_explode_wav);
+		qc::ad_SpawnExplosion (ad_expl_type, ad_eorg, QS ("deflector/flame_explode.wav"));
 	}
 	else
 	{
@@ -488,7 +464,7 @@ void ad_deflect_flameframe (Ent self)
 		self.set (&qfields::frame, 31.0f);
 		self.set (&qfields::ad_attack_timer, 0.0f);
 		self.set (&qfields::ad_attack_switch, 0.0f);
-		qc::sound (self, qk::CHAN_WEAPON, qstr::deflector_melee_attack_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("deflector/melee_attack.wav"), 1.0f, qk::ATTN_NORM);
 		// else if (self.ad_walkframe == 1) { self.frame = $attack2;ad_ai_face();
 	}
 	else if (self->ad_walkframe == 1.0f)
@@ -606,7 +582,7 @@ void ad_deflect_plasmaframe (Ent self)
 			self.set (&qfields::ad_attack_timer, 0.0f);
 			self.set (&qfields::ad_attack_switch, 0.0f);
 			self.set (&qfields::ad_attack_count, 0.0f);
-			qc::sound (self, qk::CHAN_WEAPON, qstr::deflector_melee_attack_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_WEAPON, QS ("deflector/melee_attack.wav"), 1.0f, qk::ATTN_NORM);
 			// else if (self.ad_walkframe == 1) { self.frame = $attack2; ad_ai_face();
 			break;
 		case 1:
@@ -710,7 +686,7 @@ void ad_deflect_fire_rocket (Ent self, float ad_sideang)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::deflector_rocket_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("deflector/rocket_fire.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_DEFLECTROCKET + (G->ad_skill * qk::ad_SPEED_DEFLECTRSKILL));
 	qc::ad_ai_trackenemy (self);
 	bi::makevectors (self->angles);
@@ -739,7 +715,7 @@ void ad_deflect_rocketframe (Ent self)
 			self.set (&qfields::frame, 112.0f);
 			self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 			self.set (&qfields::ad_attack_track, qc::ad_SUB_orgEnemyTarget (self));
-			qc::sound (self, qk::CHAN_WEAPON, qstr::deflector_rocket_load_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_WEAPON, QS ("deflector/rocket_load.wav"), 1.0f, qk::ATTN_NORM);
 			break;
 		case 1:
 			// ad_ai_trackenemy(); self.frame = $attackp2;
@@ -916,16 +892,16 @@ void ad_monster_deflector ()
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_deflector_mdl);
-	self.set (&qfields::ad_headmdl, qstr::progs_h_deflector_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_deflector.mdl"));
+	self.set (&qfields::ad_headmdl, QS ("progs/h_deflector.mdl"));
 	// Unique weapon
-	self.set (&qfields::ad_gib1mdl, qstr::progs_w_enforcergun_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/w_enforcergun.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	bi::precache_model (self->ad_gib1mdl);
 	// Gib sound for gun
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
-	bi::precache_sound (qstr::deflector_melee_attack_wav);
+	bi::precache_sound (QS ("deflector/melee_attack.wav"));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_DEFLECTOR_PLASMA) != 0.0f)
 	{
 		// Blue armour
@@ -943,33 +919,33 @@ void ad_monster_deflector ()
 	else
 	{
 		qc::ad_PreCache_Flame ();
-		bi::precache_sound (qstr::deflector_flame_fire_wav);
-		bi::precache_sound (qstr::deflector_flame_explode_wav);
+		bi::precache_sound (QS ("deflector/flame_fire.wav"));
+		bi::precache_sound (QS ("deflector/flame_explode.wav"));
 		bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
 	}
-	self.set (&qfields::ad_idle_sound, qstr::deflector_idle1_wav);
+	self.set (&qfields::ad_idle_sound, QS ("deflector/idle1.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	self.set (&qfields::ad_sight_count, 3.0f);
-	self.set (&qfields::ad_sight_sound, qstr::deflector_sight1_wav);
-	self.set (&qfields::ad_sight_sound2, qstr::deflector_sight2_wav);
-	self.set (&qfields::ad_sight_sound3, qstr::deflector_sight3_wav);
+	self.set (&qfields::ad_sight_sound, QS ("deflector/sight1.wav"));
+	self.set (&qfields::ad_sight_sound2, QS ("deflector/sight2.wav"));
+	self.set (&qfields::ad_sight_sound3, QS ("deflector/sight3.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound2);
 	bi::precache_sound (self->ad_sight_sound3);
-	bi::precache_sound (qstr::deflector_shield_off_wav);
-	bi::precache_sound (qstr::deflector_shield_on_wav);
-	bi::precache_sound (qstr::deflector_rocket_load_wav);
-	bi::precache_sound (qstr::deflector_rocket_fire_wav);
-	bi::precache_sound (qstr::deflector_rocket_hit_wav);
+	bi::precache_sound (QS ("deflector/shield_off.wav"));
+	bi::precache_sound (QS ("deflector/shield_on.wav"));
+	bi::precache_sound (QS ("deflector/rocket_load.wav"));
+	bi::precache_sound (QS ("deflector/rocket_fire.wav"));
+	bi::precache_sound (QS ("deflector/rocket_hit.wav"));
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_LOAD));
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
-	self.set (&qfields::ad_pain_sound, qstr::deflector_pain1_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::deflector_pain2_wav);
+	self.set (&qfields::ad_pain_sound, QS ("deflector/pain1.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("deflector/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
-	self.set (&qfields::ad_death_sound, qstr::deflector_death1_wav);
-	self.set (&qfields::ad_death_sound2, qstr::deflector_death2_wav);
+	self.set (&qfields::ad_death_sound, QS ("deflector/death1.wav"));
+	self.set (&qfields::ad_death_sound2, QS ("deflector/death2.wav"));
 	bi::precache_sound (self->ad_death_sound);
 	bi::precache_sound (self->ad_death_sound2);
 	// No interaction with world
@@ -1007,7 +983,7 @@ void ad_monster_deflector ()
 	self.set (&qfields::ad_meleeoffset, glm::vec3 (8.0f, 8.0f, 28.0f));
 	// End of Gun
 	self.set (&qfields::ad_attack_offset, glm::vec3 (28.0f, 8.5f, 16.0f));
-	self.set (&qfields::ad_deathstring, qstr::was_crushed_by_the_deflector_nl);
+	self.set (&qfields::ad_deathstring, QS (" was crushed by the Deflector\n"));
 	self.set (&qfields::ad_attack_timer, 0.0f);
 	self.set (&qfields::ad_attack_count, 0.0f);
 	self.set (&qfields::ad_part_exitsound, 1.0f);

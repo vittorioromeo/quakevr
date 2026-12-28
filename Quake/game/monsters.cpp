@@ -37,17 +37,6 @@ constexpr int swimmonster_start_go = 2457;
 constexpr int swimmonster_start = 2458;
 constexpr int FoundTarget = 629;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm at {53810}; // " at "
-constexpr game::StrImm flymonster_in_wall_nl {56752}; // "flymonster in wall!\n"
-constexpr game::StrImm monster_can_t_find_target_at {56751}; // "Monster can't find target at "
-constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm path_corner {55363}; // "path_corner"
-constexpr game::StrImm player {53483}; // "player"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -77,7 +66,7 @@ void monster_use (Ent self)
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->activator)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->activator)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -119,7 +108,7 @@ void walkmonster_start_go ()
 	}
 	// raise off floor a bit
 	QSETF (G->self, fld::origin_z, 186701, E (G->self)->origin.z + 1.0f);
-	if (QCPP_SEQ (E (G->self)->classname, qstr::monster_tarbaby) && !qc::VR_OtherFlags () &&
+	if (QCPP_SEQ (E (G->self)->classname, QS ("monster_tarbaby")) && !qc::VR_OtherFlags () &&
 	    (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TBABY_HIPHOP))
 	{
 	}
@@ -143,11 +132,11 @@ void walkmonster_start_go ()
 		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E (E (G->self)->goalentity)->origin - E (G->self)->origin));
 		if (!E (G->self)->movetarget)
 		{
-			bi::dprint (qstr::monster_can_t_find_target_at);
+			bi::dprint (QS ("Monster can't find target at "));
 			bi::dprint (bi::vtos (E (G->self)->origin));
-			bi::dprint (qstr::nl);
+			bi::dprint (QS ("\n"));
 		}
-		if (QCPP_SEQ (E (E (G->self)->movetarget)->classname, qstr::path_corner))
+		if (QCPP_SEQ (E (E (G->self)->movetarget)->classname, QS ("path_corner")))
 		{
 			if (!QI (qc::MG_MonsterStartPaused ()))
 			{
@@ -235,11 +224,11 @@ void flymonster_start_go ()
 	QSETF (G->self, fld::flags, 186887, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
 	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
-		bi::dprint (qstr::flymonster_in_wall_nl);
+		bi::dprint (QS ("flymonster in wall!\n"));
 		bi::dprint (E (G->self)->classname);
-		bi::dprint (qstr::at);
+		bi::dprint (QS (" at "));
 		bi::dprint (bi::vtos (E (G->self)->origin));
-		bi::dprint (qstr::nl);
+		bi::dprint (QS ("\n"));
 	}
 	if (QI (QCPP_SNE (E (G->self)->target, I (616))))
 	{
@@ -247,11 +236,11 @@ void flymonster_start_go ()
 		game::self ().set (&qfields::goalentity, Ent (I (OFS_RETURN)));
 		if (!E (G->self)->movetarget)
 		{
-			bi::dprint (qstr::monster_can_t_find_target_at);
+			bi::dprint (QS ("Monster can't find target at "));
 			bi::dprint (bi::vtos (E (G->self)->origin));
-			bi::dprint (qstr::nl);
+			bi::dprint (QS ("\n"));
 		}
-		if (QCPP_SEQ (E (E (G->self)->movetarget)->classname, qstr::path_corner))
+		if (QCPP_SEQ (E (E (G->self)->movetarget)->classname, QS ("path_corner")))
 		{
 			if (!QI (qc::MG_MonsterStartPaused ()))
 			{
@@ -348,9 +337,9 @@ void swimmonster_start_go ()
 		game::self ().set (&qfields::goalentity, Ent (I (OFS_RETURN)));
 		if (!E (G->self)->movetarget)
 		{
-			bi::dprint (qstr::monster_can_t_find_target_at);
+			bi::dprint (QS ("Monster can't find target at "));
 			bi::dprint (bi::vtos (E (G->self)->origin));
-			bi::dprint (qstr::nl);
+			bi::dprint (QS ("\n"));
 		}
 		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E (E (G->self)->goalentity)->origin - E (G->self)->origin));
 		if (!QI (qc::MG_MonsterStartPaused ()))

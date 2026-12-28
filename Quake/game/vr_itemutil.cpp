@@ -23,18 +23,6 @@ constexpr int VR_ItemUtil_EntAddItem = 917;
 constexpr int VR_ItemUtil_EntDelItem = 918;
 constexpr int VR_ItemUtil_EntClearItems = 919;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm c60 {54072}; // "`"
-constexpr game::StrImm invalid_item_category_for_item {54075}; // "`: invalid item category for item '"
-constexpr game::StrImm invalid_item_id {54073}; // "`: invalid item id '"
-constexpr game::StrImm nl {54074}; // "'\n"
-constexpr game::StrImm vr_itemutil_enthasitem {54080}; // "VR_ItemUtil_EntHasItem"
-constexpr game::StrImm vr_itemutil_entsetitem {54081}; // "VR_ItemUtil_EntSetItem"
-constexpr game::StrImm vr_itemutil_impl_itemidtoflag {54076}; // "VR_ItemUtil_Impl_ItemIdToFlag"
-constexpr game::StrImm vr_itemutil_itemidtoitemcategory {54078}; // "VR_ItemUtil_ItemIdToItemCategory"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -49,14 +37,14 @@ namespace qc
 void VR_ItemUtil_Impl_PrintInvalidItemId (Str xFnName, float xItemId)
 {
 	QCPP_FN (VR_ItemUtil_Impl_PrintInvalidItemId);
-	game::bprint (qstr::c60, xFnName, qstr::invalid_item_id, xItemId, qstr::nl);
+	game::bprint (QS ("`"), xFnName, QS ("`: invalid item id '"), xItemId, QS ("'\n"));
 }
 
 // vr_itemutil.qc:18
 void VR_ItemUtil_Impl_PrintInvalidItemCategory (Str xFnName, float xItemId)
 {
 	QCPP_FN (VR_ItemUtil_Impl_PrintInvalidItemCategory);
-	game::bprint (qstr::c60, xFnName, qstr::invalid_item_category_for_item, xItemId, qstr::nl);
+	game::bprint (QS ("`"), xFnName, QS ("`: invalid item category for item '"), xItemId, QS ("'\n"));
 }
 
 // vr_itemutil.qc:161
@@ -65,7 +53,7 @@ float VR_ItemUtil_Impl_ItemIdToFlag (float xItemId)
 	QCPP_FN (VR_ItemUtil_Impl_ItemIdToFlag);
 	if ((xItemId < qk::IID_ARMOR1) || (xItemId > qk::IID_LAST))
 	{
-		qc::VR_ItemUtil_Impl_PrintInvalidItemId (qstr::vr_itemutil_impl_itemidtoflag, xItemId);
+		qc::VR_ItemUtil_Impl_PrintInvalidItemId (QS ("VR_ItemUtil_Impl_ItemIdToFlag"), xItemId);
 		return 0.0f;
 	}
 	return game::at (G->vr_itemutil_flag, xItemId);
@@ -77,7 +65,7 @@ float VR_ItemUtil_ItemIdToItemCategory (float xItemId)
 	QCPP_FN (VR_ItemUtil_ItemIdToItemCategory);
 	if ((xItemId < qk::IID_ARMOR1) || (xItemId > qk::IID_LAST))
 	{
-		qc::VR_ItemUtil_Impl_PrintInvalidItemId (qstr::vr_itemutil_itemidtoitemcategory, xItemId);
+		qc::VR_ItemUtil_Impl_PrintInvalidItemId (QS ("VR_ItemUtil_ItemIdToItemCategory"), xItemId);
 		// return IID_CATEGORY_INVALID;
 		return 0.0f;
 	}
@@ -106,7 +94,7 @@ float VR_ItemUtil_EntHasItem (Ent xEnt, float xItemId)
 	{
 		return !(!(float)((int)E (xEnt)->rogue_items & (int)itemFlag));
 	}
-	qc::VR_ItemUtil_Impl_PrintInvalidItemCategory (qstr::vr_itemutil_enthasitem, xItemId);
+	qc::VR_ItemUtil_Impl_PrintInvalidItemCategory (QS ("VR_ItemUtil_EntHasItem"), xItemId);
 	return 0.0f;
 }
 
@@ -135,7 +123,7 @@ void VR_ItemUtil_EntSetItem (Ent xEnt, float xItemId, float xOwned)
 		xEnt.set (&qfields::rogue_items, qc::VRSetBit (E (xEnt)->rogue_items, itemFlag, xOwned));
 		return;
 	}
-	qc::VR_ItemUtil_Impl_PrintInvalidItemCategory (qstr::vr_itemutil_entsetitem, xItemId);
+	qc::VR_ItemUtil_Impl_PrintInvalidItemCategory (QS ("VR_ItemUtil_EntSetItem"), xItemId);
 }
 
 // vr_itemutil.qc:246

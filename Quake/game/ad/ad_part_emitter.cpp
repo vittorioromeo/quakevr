@@ -55,47 +55,6 @@ constexpr int ad_misc_particle_trail_disable = 10076;
 constexpr int ad_misc_particle_trail = 10077;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm altar {67549}; // "ALTAR"
-constexpr game::StrImm armor1 {67529}; // "ARMOR1"
-constexpr game::StrImm armor2 {67530}; // "ARMOR2"
-constexpr game::StrImm armor3 {67531}; // "ARMOR3"
-constexpr game::StrImm book {67532}; // "BOOK"
-constexpr game::StrImm bskill {67551}; // "BSKILL"
-constexpr game::StrImm electric {67533}; // "ELECTRIC"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm error_updating_emitter {67527}; // "............... Error updating emitter!"
-constexpr game::StrImm fcircle {67534}; // "FCIRCLE"
-constexpr game::StrImm flamel {67536}; // "FLAMEL"
-constexpr game::StrImm flames {67535}; // "FLAMES"
-constexpr game::StrImm gskill {67552}; // "GSKILL"
-constexpr game::StrImm jumppad {67546}; // "JUMPPAD"
-constexpr game::StrImm keygold {67537}; // "KEYGOLD"
-constexpr game::StrImm keygreen {67540}; // "KEYGREEN"
-constexpr game::StrImm keypurple {67541}; // "KEYPURPLE"
-constexpr game::StrImm keyred {67539}; // "KEYRED"
-constexpr game::StrImm keysilver {67538}; // "KEYSILVER"
-constexpr game::StrImm keywhite {67542}; // "KEYWHITE"
-constexpr game::StrImm megah {67543}; // "MEGAH"
-constexpr game::StrImm missing_particle_style_nl {67556}; // "............... Missing particle style!\n"
-constexpr game::StrImm missing_target_template_nl {67528}; // "............... Missing target template!\n"
-constexpr game::StrImm not_valid_nl {67523}; // ") not valid!\n"
-constexpr game::StrImm pent {67544}; // "PENT"
-constexpr game::StrImm portal {67545}; // "PORTAL"
-constexpr game::StrImm pskill {67553}; // "PSKILL"
-constexpr game::StrImm quad {67547}; // "QUAD"
-constexpr game::StrImm sigil {67548}; // "SIGIL"
-constexpr game::StrImm skill {67550}; // "SKILL"
-constexpr game::StrImm sring {67554}; // "SRING"
-constexpr game::StrImm style_no {67522}; // ".......... Style no ("
-constexpr game::StrImm suit {67555}; // "SUIT"
-constexpr game::StrImm target_entity_is_missing_nl {67570}; // "............ target entity is missing!\n"
-constexpr game::StrImm target_entity_not_valid_nl {67571}; // "............ target entity not valid!\n"
-constexpr game::StrImm tr_rocket {67569}; // "TR_ROCKET"
-constexpr game::StrImm type_and_colour_missing_nl {67572}; // "............ type and colour missing!\n"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -113,7 +72,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 	// Use all sprite frames (Light/Dark)
 	ad_pe_ent.set (&qfields::ad_spr_frame, 1.0f);
 	// DP particle effect name
-	ad_pe_ent.set (&qfields::ad_dpp_name, qstr::empty);
+	ad_pe_ent.set (&qfields::ad_dpp_name, QS (""));
 	// Defautlt timer
 	ad_pe_ent.set (&qfields::ad_dpp_wait, 0.100000001f);
 	// Random time multiplier
@@ -1677,7 +1636,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 	}
 	else
 	{
-		game::dprint (qstr::style_no, E (ad_pe_ent)->ad_part_style, qstr::not_valid_nl);
+		game::dprint (QS ("\333\320\305\315\311\324\324\305\322\335 Style no ("),
+		              E (ad_pe_ent)->ad_part_style,
+		              QS (") not valid!\n"));
 		// empty definition
 		ad_pe_ent.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_EMPTY);
 		// Visual problem
@@ -1825,7 +1786,7 @@ void ad_misc_particle_update (Ent ad_pe_ent, float ad_partemit_style)
 	ad_pe_ent.set (&qfields::ad_part_style, ad_partemit_style);
 	if (qc::ad_misc_particle_style (ad_pe_ent) == 0.0f)
 	{
-		bi::dprint (qstr::error_updating_emitter);
+		bi::dprint (QS ("\333\315\311\323\303\337\320\301\322\324\311\303\314\305\335 Error updating emitter!"));
 	}
 }
 
@@ -1861,7 +1822,7 @@ void ad_misc_particle_finishsetup (Ent self)
 		// Initial state
 		self.set (&qfields::state, qk::ad_STATE_OFF);
 		self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
-		if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+		if (QI (QCPP_SNE (self->targetname, QS (""))))
 		{
 			self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 		}
@@ -1884,13 +1845,13 @@ void ad_misc_particle_finishsetup (Ent self)
 void ad_misc_particle_delay (Ent self)
 {
 	QCPP_FN (ad_misc_particle_delay);
-	if (QI (QCPP_SNE (self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, QS (""))))
 	{
 		self.set (&qfields::ad_pemit_target, bi::find (G->world, fld::targetname, self->target));
 	}
 	if (!self->ad_pemit_target)
 	{
-		self.set (&qfields::target, qstr::empty);
+		self.set (&qfields::target, QS (""));
 	}
 	if (!QI (self->ad_start_delay))
 	{
@@ -1905,15 +1866,15 @@ void ad_misc_particletemplate (Ent self)
 {
 	QCPP_FN (ad_misc_particletemplate);
 	self.set (&qfields::ad_classtype, qk::ad_CT_PARTICLETEMP);
-	if (QI (QCPP_SNE (self->ad_spr_name1, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_spr_name1, QS (""))))
 	{
 		bi::precache_model (self->ad_spr_name1);
 	}
-	if (QI (QCPP_SNE (self->ad_spr_name2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_spr_name2, QS (""))))
 	{
 		bi::precache_model (self->ad_spr_name2);
 	}
-	if (QI (QCPP_SNE (self->ad_spr_name3, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_spr_name3, QS (""))))
 	{
 		bi::precache_model (self->ad_spr_name3);
 	}
@@ -1937,7 +1898,7 @@ void ad_misc_particle_copytemplate (Ent self)
 	}
 	if (!self->owner)
 	{
-		bi::dprint (qstr::missing_target_template_nl);
+		bi::dprint (QS ("\333\315\311\323\303\337\320\301\322\324\311\303\314\305\335 Missing target template!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		return;
 	}
@@ -2079,7 +2040,7 @@ void ad_misc_particle_copytemplate (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::ad_dpp_name, qstr::empty);
+		self.set (&qfields::ad_dpp_name, QS (""));
 	}
 	if (E (self->owner)->ad_dpp_wait != 0.0f)
 	{
@@ -2180,130 +2141,130 @@ void ad_misc_particle (Ent self)
 	self.set (&qfields::ad_pemit_source, self);
 	qc::ad_gen_unique_no (self);
 	self.set (&qfields::state, qk::ad_STATE_SETUP);
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_misc_particle_use));
 	}
-	if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_target2, QS (""))))
 	{
 		self.set (&qfields::nextthink, (G->time + 0.100000001f) + qbi::random ());
 		self.set (&qfields::think, game::Fn (fnum::ad_misc_particle_copytemplate));
 		return;
 	}
-	if (QCPP_SEQ (self->message, qstr::armor1))
+	if (QCPP_SEQ (self->message, QS ("ARMOR1")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_ARMOR);
 		self.set (&qfields::items, qk::IT_ARMOR1);
 	}
-	else if (QCPP_SEQ (self->message, qstr::armor2))
+	else if (QCPP_SEQ (self->message, QS ("ARMOR2")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_ARMOR);
 		self.set (&qfields::items, qk::IT_ARMOR2);
 	}
-	else if (QCPP_SEQ (self->message, qstr::armor3))
+	else if (QCPP_SEQ (self->message, QS ("ARMOR3")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_ARMOR);
 		self.set (&qfields::items, qk::IT_ARMOR3);
 	}
-	else if (QCPP_SEQ (self->message, qstr::book))
+	else if (QCPP_SEQ (self->message, QS ("BOOK")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_BOOK);
 	}
-	else if (QCPP_SEQ (self->message, qstr::electric))
+	else if (QCPP_SEQ (self->message, QS ("ELECTRIC")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_ELECTRIC);
 	}
-	else if (QCPP_SEQ (self->message, qstr::fcircle))
+	else if (QCPP_SEQ (self->message, QS ("FCIRCLE")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_FCIRCLE);
 	}
-	else if (QCPP_SEQ (self->message, qstr::flames))
+	else if (QCPP_SEQ (self->message, QS ("FLAMES")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_FLAMES);
 	}
-	else if (QCPP_SEQ (self->message, qstr::flamel))
+	else if (QCPP_SEQ (self->message, QS ("FLAMEL")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_FLAMEL);
 	}
-	else if (QCPP_SEQ (self->message, qstr::keygold))
+	else if (QCPP_SEQ (self->message, QS ("KEYGOLD")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_KEYGOLD);
 	}
-	else if (QCPP_SEQ (self->message, qstr::keysilver))
+	else if (QCPP_SEQ (self->message, QS ("KEYSILVER")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_KEYSILVER);
 	}
-	else if (QCPP_SEQ (self->message, qstr::keyred))
+	else if (QCPP_SEQ (self->message, QS ("KEYRED")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_KEYRED);
 	}
-	else if (QCPP_SEQ (self->message, qstr::keygreen))
+	else if (QCPP_SEQ (self->message, QS ("KEYGREEN")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_KEYGREEN);
 	}
-	else if (QCPP_SEQ (self->message, qstr::keypurple))
+	else if (QCPP_SEQ (self->message, QS ("KEYPURPLE")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_KEYPURPLE);
 	}
-	else if (QCPP_SEQ (self->message, qstr::keywhite))
+	else if (QCPP_SEQ (self->message, QS ("KEYWHITE")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_KEYWHITE);
 	}
-	else if (QCPP_SEQ (self->message, qstr::megah))
+	else if (QCPP_SEQ (self->message, QS ("MEGAH")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_MEGAH);
 	}
-	else if (QCPP_SEQ (self->message, qstr::pent))
+	else if (QCPP_SEQ (self->message, QS ("PENT")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_PENT);
 	}
-	else if (QCPP_SEQ (self->message, qstr::portal))
+	else if (QCPP_SEQ (self->message, QS ("PORTAL")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_PORTAL);
 	}
-	else if (QCPP_SEQ (self->message, qstr::jumppad))
+	else if (QCPP_SEQ (self->message, QS ("JUMPPAD")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_JUMPPAD);
 	}
-	else if (QCPP_SEQ (self->message, qstr::quad))
+	else if (QCPP_SEQ (self->message, QS ("QUAD")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_QUAD);
 	}
-	else if (QCPP_SEQ (self->message, qstr::sigil))
+	else if (QCPP_SEQ (self->message, QS ("SIGIL")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_SIGIL);
 	}
-	else if (QCPP_SEQ (self->message, qstr::altar))
+	else if (QCPP_SEQ (self->message, QS ("ALTAR")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_ALTAR);
 	}
-	else if (QCPP_SEQ (self->message, qstr::skill))
+	else if (QCPP_SEQ (self->message, QS ("SKILL")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_SKILL);
 	}
-	else if (QCPP_SEQ (self->message, qstr::bskill))
+	else if (QCPP_SEQ (self->message, QS ("BSKILL")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_BSKILL);
 	}
-	else if (QCPP_SEQ (self->message, qstr::gskill))
+	else if (QCPP_SEQ (self->message, QS ("GSKILL")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_GSKILL);
 	}
-	else if (QCPP_SEQ (self->message, qstr::pskill))
+	else if (QCPP_SEQ (self->message, QS ("PSKILL")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_PSKILL);
 	}
-	else if (QCPP_SEQ (self->message, qstr::sring))
+	else if (QCPP_SEQ (self->message, QS ("SRING")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_SRING);
 	}
-	else if (QCPP_SEQ (self->message, qstr::suit))
+	else if (QCPP_SEQ (self->message, QS ("SUIT")))
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_SUIT);
 	}
 	else
 	{
-		bi::dprint (qstr::missing_particle_style_nl);
+		bi::dprint (QS ("\333\315\311\323\303\337\320\301\322\324\311\303\314\305\335 Missing particle style!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		return;
 	}
@@ -2581,7 +2542,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 	if (E (ad_targ)->ad_part_trstyle == qk::ad_PARTICLE_TRAIL_FIRE)
 	{
 		ad_targ.set (&qfields::ad_part_style, qk::ad_PARTICLE_BURST_RED);
-		ad_targ.set (&qfields::ad_dpp_name, qstr::tr_rocket);
+		ad_targ.set (&qfields::ad_dpp_name, QS ("TR_ROCKET"));
 		// Light red (64+6)
 		ad_targ.set (&qfields::ad_part_qccol1, 70.0f);
 		// Skin/Yellow (96+8)
@@ -2714,9 +2675,9 @@ void ad_misc_particle_trail_on (Ent self)
 	}
 	if (!self->ad_part_qctarget)
 	{
-		if (QCPP_SEQ (self->target, qstr::empty))
+		if (QCPP_SEQ (self->target, QS ("")))
 		{
-			bi::dprint (qstr::target_entity_is_missing_nl);
+			bi::dprint (QS ("\333\320\301\322\324\337\324\322\301\311\314\335 target entity is missing!\n"));
 			qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 			qc::ad_entity_hide (self);
 			return;
@@ -2728,7 +2689,7 @@ void ad_misc_particle_trail_on (Ent self)
 		}
 		else
 		{
-			bi::dprint (qstr::target_entity_not_valid_nl);
+			bi::dprint (QS ("\333\320\301\322\324\337\324\322\301\311\314\335 target entity not valid!\n"));
 			qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 			qc::ad_entity_hide (self);
 			return;
@@ -2738,7 +2699,7 @@ void ad_misc_particle_trail_on (Ent self)
 	float t0 = G->ad_ext_dppart != 0.0f;
 	if (QI (t0))
 	{
-		t0 = QCPP_SNE (self->ad_dpp_name, qstr::empty);
+		t0 = QCPP_SNE (self->ad_dpp_name, QS (""));
 	}
 	if (G->ad_ext_dppart && t0)
 	{
@@ -2789,7 +2750,7 @@ void ad_misc_particle_trail ()
 	self.set (&qfields::ad_pemit_source, G->self);
 	if ((self->ad_part_style < qk::ad_PARTICLE_TRAIL_YELLOW) || (self->ad_part_style > qk::ad_PARTICLE_TRAIL_WHITE))
 	{
-		bi::dprint (qstr::type_and_colour_missing_nl);
+		bi::dprint (QS ("\333\320\301\322\324\337\324\322\301\311\314\335 type and colour missing!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		qc::ad_entity_hide (G->self);
 		return;
@@ -2800,7 +2761,7 @@ void ad_misc_particle_trail ()
 	self.set (&qfields::ad_poisonous, 0.0f);
 	self.set (&qfields::ad_part_sectimer, qk::ad_LARGE_TIMER);
 	self.set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}

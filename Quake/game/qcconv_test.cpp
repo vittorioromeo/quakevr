@@ -25,11 +25,6 @@ constexpr int qcconv_bench_add3 = 1528;
 constexpr int qcconv_fuse_check = 1529;
 constexpr int qcconv_bench_keep = 1530;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm abc {55054}; // "abc"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -151,7 +146,7 @@ float qcconv_fuse_check (float n)
 		G->qcconv_bench_ent = Ent (bi::spawn ().ofs ());
 	}
 	int e = G->qcconv_bench_ent.ofs ();
-	Ent (e).set (&qfields::netname, qstr::abc);
+	Ent (e).set (&qfields::netname, QS ("abc"));
 	while (frame.turn () && (i < n))
 	{
 		float x = i * 0.5f;
@@ -187,7 +182,7 @@ float qcconv_fuse_check (float n)
 		{
 			h = h + 2.0f;
 		}
-		if (QCPP_SEQ (E (e)->netname, qstr::abc))
+		if (QCPP_SEQ (E (e)->netname, QS ("abc")))
 		{
 			h = h + 1.0f;
 		}

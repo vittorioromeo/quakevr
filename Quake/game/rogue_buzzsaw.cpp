@@ -37,29 +37,6 @@ constexpr int buzzsaw = 7125;
 constexpr int VR_Buzzsaw_Test = 7126;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_corpse {58543}; // "a corpse"
-constexpr game::StrImm alive {56219}; // "alive"
-constexpr game::StrImm buzz_buzz1_wav {62296}; // "buzz/buzz1.wav"
-constexpr game::StrImm buzz_buzz_wav {62297}; // "buzz/buzz.wav"
-constexpr game::StrImm buzzsaw {53699}; // "buzzsaw"
-constexpr game::StrImm buzzsaw_not_at_90_degree_angle {62319}; // "Buzzsaw: Not at 90 degree angle!"
-constexpr game::StrImm buzzsaw_s_s_struck_at_v {62298}; // "buzzsaw: %s (%s) struck at %v on %s for %g: health %g, ra..."
-constexpr game::StrImm buzzsaw_test_a_buzzsaw_at_s {62321}; // "buzzsaw test: a buzzsaw at %s's middle %v (%s, health %g)\n"
-constexpr game::StrImm buzzsaw_test_no_ragdoll_nl {62320}; // "buzzsaw test: no ragdoll\n"
-constexpr game::StrImm corpse {58764}; // "corpse"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm its_head {62300}; // "its head"
-constexpr game::StrImm its_torso {62299}; // "its torso"
-constexpr game::StrImm limb_g {62301}; // "limb %g"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_buzzsaw_mdl {62302}; // "progs/buzzsaw.mdl"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm sound_buzz_buzz1_wav {62304}; // "sound/buzz/buzz1.wav"
-constexpr game::StrImm sound_buzz_buzz_wav {62303}; // "sound/buzz/buzz.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -74,7 +51,7 @@ static void buzzsaw_stand1_act (Ent self)
 	// void() buzzsaw_stand1 = [ $buzzsaw, buzzsaw_stand1 ]
 	if (self->pain_finished < G->time)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::buzz_buzz1_wav, 0.200000003f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("buzz/buzz1.wav"), 0.200000003f, qk::ATTN_NORM);
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 	}
 	QSETF (self, fld::angles_x, 378573, self->angles.x - 60.0f);
@@ -87,7 +64,7 @@ void buzzsaw_fly (Ent self)
 	QCPP_FN (buzzsaw_fly);
 	if (self->pain_finished < G->time)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::buzz_buzz1_wav, 0.200000003f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("buzz/buzz1.wav"), 0.200000003f, qk::ATTN_NORM);
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 	}
 	glm::vec3 dir = E (self->goalentity)->origin - self->origin;
@@ -107,11 +84,11 @@ void buzzsaw_touch ()
 		// QVR: a ragdoll's parts are cut where they are in the blade (VR_Buzzsaw_Ragdolls below)
 		return;
 	}
-	if (QCPP_SEQ (E (G->other)->classname, qstr::player) || (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("player")) || (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER))
 	{
 		if (E (G->self)->attack_finished < G->time)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, qstr::buzz_buzz_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS ("buzz/buzz.wav"), 1.0f, qk::ATTN_NORM);
 			game::self ().set (&qfields::attack_finished, G->time + 2.0f);
 		}
 		qc::T_Damage (G->other, G->self, G->self, E (G->self)->currentammo);
@@ -134,7 +111,7 @@ float VR_Buzzsaw_Hit (Ent e, glm::vec3 xAt)
 	float damage = E (G->self)->currentammo * qk::VR_BUZZ_RAGDOLL_SCALE;
 	if (E (G->self)->attack_finished < G->time)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::buzz_buzz_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("buzz/buzz.wav"), 1.0f, qk::ATTN_NORM);
 		game::self ().set (&qfields::attack_finished, G->time + 2.0f);
 	}
 	qc::SpawnMeatSpray (game::self (), xAt, vel * 0.5f);
@@ -142,30 +119,30 @@ float VR_Buzzsaw_Hit (Ent e, glm::vec3 xAt)
 	float piece = qc::VR_Limb_RagdollHit (e, G->self, xAt, vel, damage, qk::QVR_DECAP_SAW);
 	if (alive != 0.0f)
 	{
-		ternary = qstr::alive.id ();
+		ternary = QS ("alive").id ();
 	}
 	else
 	{
-		ternary = qstr::corpse.id ();
+		ternary = QS ("corpse").id ();
 	}
 	if (piece < 0.0f)
 	{
-		ternary_77510 = qstr::its_torso.id ();
+		ternary_77510 = QS ("its torso").id ();
 	}
 	else
 	{
 		if (piece == 0.0f)
 		{
-			ternary_77511 = qstr::its_head.id ();
+			ternary_77511 = QS ("its head").id ();
 		}
 		else
 		{
-			ternary_77511 = bi::sprintf (qstr::limb_g, piece).id ();
+			ternary_77511 = bi::sprintf (QS ("limb %g"), piece).id ();
 		}
 		ternary_77510 = ternary_77511;
 	}
 	bi::isragdoll (e);
-	bi::dprint (bi::sprintf (qstr::buzzsaw_s_s_struck_at_v,
+	bi::dprint (bi::sprintf (QS ("buzzsaw: %s (%s) struck at %v on %s for %g: health %g, ragdoll %g\n"),
 	                         E (e)->classname.bits (),
 	                         ternary,
 	                         xAt,
@@ -258,7 +235,7 @@ void VR_Buzzsaw_Frame ()
 		return;
 	}
 	int oself = G->self.ofs ();
-	int saw = bi::find (G->world, fld::classname, qstr::buzzsaw).ofs ();
+	int saw = bi::find (G->world, fld::classname, QS ("buzzsaw")).ofs ();
 	while (frame.turn () && saw)
 	{
 		if (E (saw)->touch == game::Fn (fnum::buzzsaw_touch))
@@ -266,7 +243,7 @@ void VR_Buzzsaw_Frame ()
 			G->self = Ent (saw);
 			qc::VR_Buzzsaw_Ragdolls ();
 		}
-		saw = bi::find (Ent (saw), fld::classname, qstr::buzzsaw).ofs ();
+		saw = bi::find (Ent (saw), fld::classname, QS ("buzzsaw")).ofs ();
 	}
 	G->self = Ent (oself);
 }
@@ -314,18 +291,18 @@ void buzzsaw (Ent self)
 {
 	QCPP_FN (buzzsaw);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::progs_buzzsaw_mdl,
-	                                                qstr::sound_buzz_buzz_wav,
-	                                                qstr::sound_buzz_buzz1_wav,
-	                                                qstr::empty),
-	                                   qstr::rogue)))
+	                                   qc::VR_Has4 (QS ("progs/buzzsaw.mdl"),
+	                                                QS ("sound/buzz/buzz.wav"),
+	                                                QS ("sound/buzz/buzz1.wav"),
+	                                                QS ("")),
+	                                   QS ("Rogue"))))
 	{
 		return;
 	}
-	bi::precache_model (qstr::progs_buzzsaw_mdl);
-	bi::precache_sound (qstr::buzz_buzz_wav);
-	bi::precache_sound (qstr::buzz_buzz1_wav);
-	bi::setmodel (self, qstr::progs_buzzsaw_mdl);
+	bi::precache_model (QS ("progs/buzzsaw.mdl"));
+	bi::precache_sound (QS ("buzz/buzz.wav"));
+	bi::precache_sound (QS ("buzz/buzz1.wav"));
+	bi::setmodel (self, QS ("progs/buzzsaw.mdl"));
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
@@ -350,7 +327,7 @@ void buzzsaw (Ent self)
 		}
 		else
 		{
-			bi::objerror (qstr::buzzsaw_not_at_90_degree_angle);
+			bi::objerror (QS ("Buzzsaw: Not at 90 degree angle!"));
 		}
 	}
 	bi::setorigin (self, self->origin);
@@ -393,11 +370,11 @@ void VR_Buzzsaw_Test ()
 	}
 	if (best == G->world.ofs ())
 	{
-		bi::dprint (qstr::buzzsaw_test_no_ragdoll_nl);
+		bi::dprint (QS ("buzzsaw test: no ragdoll\n"));
 		return;
 	}
 	int saw = bi::spawn ().ofs ();
-	Ent (saw).set (&qfields::classname, qstr::buzzsaw);
+	Ent (saw).set (&qfields::classname, QS ("buzzsaw"));
 	QSETV3 (saw, fld::angles_x, 379002, glm::vec3 (0.0f, 0.0f, 0.0f));
 	QSETF (saw, fld::angles_y, 379005, E (G->self)->angles.y);
 	bi::setorigin (Ent (saw), E (best)->origin);
@@ -413,14 +390,17 @@ void VR_Buzzsaw_Test ()
 	G->vr_spawn_live = oldLive;
 	if (E (best)->health > 0.0f)
 	{
-		ternary = qstr::alive.id ();
+		ternary = QS ("alive").id ();
 	}
 	else
 	{
-		ternary = qstr::a_corpse.id ();
+		ternary = QS ("a corpse").id ();
 	}
-	bi::dprint (
-	    bi::sprintf (qstr::buzzsaw_test_a_buzzsaw_at_s, E (best)->classname.bits (), E (best)->origin, ternary, E (best)->health));
+	bi::dprint (bi::sprintf (QS ("buzzsaw test: a buzzsaw at %s's middle %v (%s, health %g)\n"),
+	                         E (best)->classname.bits (),
+	                         E (best)->origin,
+	                         ternary,
+	                         E (best)->health));
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

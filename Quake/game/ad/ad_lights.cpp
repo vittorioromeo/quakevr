@@ -56,51 +56,6 @@ constexpr int ad_light_candle_setup = 10821;
 constexpr int ad_light_candle = 10822;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a {55407}; // "a"
-constexpr game::StrImm aaaaaaaazzzzzzzz {55430}; // "aaaaaaaazzzzzzzz"
-constexpr game::StrImm abcdefghijklmnopqrrqponmlkjihgfedcba {55432}; // "abcdefghijklmnopqrrqponmlkjihgfedcba"
-constexpr game::StrImm abcdefghijklmnopqrstuvwxyzyxwvutsrqponml {55423}; // "abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba"
-constexpr game::StrImm ambience_buzz1_wav {56717}; // "ambience/buzz1.wav"
-constexpr game::StrImm ambience_fire1_wav {55271}; // "ambience/fire1.wav"
-constexpr game::StrImm ambience_fl_hum1_wav {56716}; // "ambience/fl_hum1.wav"
-constexpr game::StrImm cannot_be_used_error_nl {68248}; // ") cannot be used, error!\n"
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {68250}; // "....... ("
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm jklmnopqrstuvwxyzyxwvutsrqponmlkj {55426}; // "jklmnopqrstuvwxyzyxwvutsrqponmlkj"
-constexpr game::StrImm light_style {68254}; // "....... light style ("
-constexpr game::StrImm m {55419}; // "m"
-constexpr game::StrImm mamamamamama {61183}; // "mamamamamama"
-constexpr game::StrImm mmamammmmammamamaaamammma {55431}; // "mmamammmmammamamaaamammma"
-constexpr game::StrImm mmmaaaabcdefgmmmmaaaammmaamm {55428}; // "mmmaaaabcdefgmmmmaaaammmaamm"
-constexpr game::StrImm mmmaaammmaaammmabcdefaaaammmmabcdefmmmaa {55429}; // "mmmaaammmaaammmabcdefaaaammmmabcdefmmmaaaa"
-constexpr game::StrImm mmmmmaaaaammmmmaaaaaabcdefgabcdefg {55424}; // "mmmmmaaaaammmmmaaaaaabcdefgabcdefg"
-constexpr game::StrImm mmnmmommommnonmmonqnmmo {55422}; // "mmnmmommommnonmmonqnmmo"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm nmonqnmomnmomomno {55427}; // "nmonqnmomnmomomno"
-constexpr game::StrImm out_of_range_nl {68255}; // ") out of range!\n"
-constexpr game::StrImm progs_flame2_mdl {55323}; // "progs/flame2.mdl"
-constexpr game::StrImm progs_flame_mdl {56719}; // "progs/flame.mdl"
-constexpr game::StrImm progs_misc_brazshrt_mdl {68261}; // "progs/misc_brazshrt.mdl"
-constexpr game::StrImm progs_misc_braztall_mdl {68262}; // "progs/misc_braztall.mdl"
-constexpr game::StrImm progs_misc_candle1_mdl {68265}; // "progs/misc_candle1.mdl"
-constexpr game::StrImm progs_misc_candle2_mdl {68266}; // "progs/misc_candle2.mdl"
-constexpr game::StrImm progs_misc_candle3_mdl {68267}; // "progs/misc_candle3.mdl"
-constexpr game::StrImm progs_misc_fixture1_mdl {68264}; // "progs/misc_fixture1.mdl"
-constexpr game::StrImm progs_misc_flame_big_mdl {68260}; // "progs/misc_flame_big.mdl"
-constexpr game::StrImm progs_misc_lightpost_mdl {68258}; // "progs/misc_lightpost.mdl"
-constexpr game::StrImm progs_misc_lighttube_mdl {68259}; // "progs/misc_lighttube.mdl"
-constexpr game::StrImm progs_misc_longtrch_mdl {68263}; // "progs/misc_longtrch.mdl"
-constexpr game::StrImm progs_s_light_spr {56718}; // "progs/s_light.spr"
-constexpr game::StrImm remap {68252}; // ") remap ("
-constexpr game::StrImm remap_and_style_are_the_same {68249}; // "....... remap and style are the same!\n"
-constexpr game::StrImm remap_style {68256}; // "....... remap style ("
-constexpr game::StrImm string {68253}; // ") string ("
-constexpr game::StrImm style {68247}; // "....... style ("
-constexpr game::StrImm style_2 {68251}; // ") style ("
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -132,22 +87,22 @@ void ad_light_style_boundary ()
 void ad_light_style_setuparray ()
 {
 	QCPP_FN (ad_light_style_setuparray);
-	G->ad_light_style_str[0] = qstr::m.id ();
-	G->ad_light_style_str[1] = qstr::mmnmmommommnonmmonqnmmo.id ();
-	G->ad_light_style_str[2] = qstr::abcdefghijklmnopqrstuvwxyzyxwvutsrqponml.id ();
-	G->ad_light_style_str[3] = qstr::mmmmmaaaaammmmmaaaaaabcdefgabcdefg.id ();
-	G->ad_light_style_str[4] = qstr::mamamamamama.id ();
-	G->ad_light_style_str[5] = qstr::jklmnopqrstuvwxyzyxwvutsrqponmlkj.id ();
-	G->ad_light_style_str[6] = qstr::nmonqnmomnmomomno.id ();
-	G->ad_light_style_str[7] = qstr::mmmaaaabcdefgmmmmaaaammmaamm.id ();
-	G->ad_light_style_str[8] = qstr::mmmaaammmaaammmabcdefaaaammmmabcdefmmmaa.id ();
-	G->ad_light_style_str[9] = qstr::aaaaaaaazzzzzzzz.id ();
-	G->ad_light_style_str[10] = qstr::mmamammmmammamamaaamammma.id ();
-	G->ad_light_style_str[11] = qstr::abcdefghijklmnopqrrqponmlkjihgfedcba.id ();
+	G->ad_light_style_str[0] = QS ("m").id ();
+	G->ad_light_style_str[1] = QS ("mmnmmommommnonmmonqnmmo").id ();
+	G->ad_light_style_str[2] = QS ("abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba").id ();
+	G->ad_light_style_str[3] = QS ("mmmmmaaaaammmmmaaaaaabcdefgabcdefg").id ();
+	G->ad_light_style_str[4] = QS ("mamamamamama").id ();
+	G->ad_light_style_str[5] = QS ("jklmnopqrstuvwxyzyxwvutsrqponmlkj").id ();
+	G->ad_light_style_str[6] = QS ("nmonqnmomnmomomno").id ();
+	G->ad_light_style_str[7] = QS ("mmmaaaabcdefgmmmmaaaammmaamm").id ();
+	G->ad_light_style_str[8] = QS ("mmmaaammmaaammmabcdefaaaammmmabcdefmmmaaaa").id ();
+	G->ad_light_style_str[9] = QS ("aaaaaaaazzzzzzzz").id ();
+	G->ad_light_style_str[10] = QS ("mmamammmmammamamaaamammma").id ();
+	G->ad_light_style_str[11] = QS ("abcdefghijklmnopqrrqponmlkjihgfedcba").id ();
 	float ad_loopint = qk::ad_LIGHT_IDSTYLE;
 	while (frame.turn () && (ad_loopint < qk::ad_LIGHT_MAXLIGHTSTYLE))
 	{
-		game::ref (G->ad_light_style_str, ad_loopint) = qstr::m.id ();
+		game::ref (G->ad_light_style_str, ad_loopint) = QS ("m").id ();
 		ad_loopint = ad_loopint + 1.0f;
 	}
 	ad_loopint = 0.0f;
@@ -187,12 +142,12 @@ void ad_setup_light_sound (Ent self)
 	// if (vr_spawn_live == 1 && self.noise == "") { self.noise = "ambience/fire1.wav"; precache_sound(self.noise); }
 	// QVR: the toolgun's AD fires (braziers, pyre, long wall torch: no sound of their own unless a map gives one) crackle
 	// as id's flames do (tgspawn)
-	if (G->vr_spawn_live == 1.0f && QCPP_SEQ (self->noise, qstr::empty))
+	if (G->vr_spawn_live == 1.0f && QCPP_SEQ (self->noise, QS ("")))
 	{
-		self.set (&qfields::noise, qstr::ambience_fire1_wav);
+		self.set (&qfields::noise, QS ("ambience/fire1.wav"));
 		bi::precache_sound (self->noise);
 	}
-	if (!(float)((int)self->spawnflags & (int)qk::ad_LIGHT_NOSOUND) && QCPP_SNE (self->noise, qstr::empty))
+	if (!(float)((int)self->spawnflags & (int)qk::ad_LIGHT_NOSOUND) && QCPP_SNE (self->noise, QS ("")))
 	{
 		// QVR: made live (the toolgun): no ambient sound reaches the game
 		if (self->targetname.bits () || G->vr_spawn_live)
@@ -246,7 +201,7 @@ void ad_setup_vanilla_nostatic (Ent self)
 		self.set (&qfields::ad_part_static, 0.0f);
 		return;
 	}
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::ad_part_static, 0.0f);
 		return;
@@ -333,9 +288,9 @@ void ad_light_off (Ent self)
 	if (self->mdl.id ())
 	{
 		self.set (&qfields::modelindex, 0.0f);
-		self.set (&qfields::model, qstr::empty);
+		self.set (&qfields::model, QS (""));
 	}
-	bi::lightstyle (self->style, qstr::a);
+	bi::lightstyle (self->style, QS ("a"));
 	if (self->ad_attachment)
 	{
 		qc::sound (self->ad_attachment, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_STATIC);
@@ -346,19 +301,19 @@ void ad_light_off (Ent self)
 void ad_light_customstyle_finish ()
 {
 	QCPP_FN (ad_light_customstyle_finish);
-	if ((E (G->self)->style >= G->ad_mapstyle_start) && QCPP_SEQ (E (G->self)->targetname, qstr::empty))
+	if ((E (G->self)->style >= G->ad_mapstyle_start) && QCPP_SEQ (E (G->self)->targetname, QS ("")))
 	{
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
-		bi::dprint (qstr::style);
+		bi::dprint (QS ("\333\314\311\307\310\324\335 style ("));
 		bi::dprint (bi::ftos (E (G->self)->style));
-		bi::dprint (qstr::cannot_be_used_error_nl);
+		bi::dprint (QS (") cannot be used, error!\n"));
 		bi::remove (G->self);
 		return;
 	}
 	if ((E (G->self)->ad_customstyle_remap > 0.0f) && (E (G->self)->ad_customstyle_remap == E (G->self)->style))
 	{
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
-		bi::dprint (qstr::remap_and_style_are_the_same);
+		bi::dprint (QS ("\333\314\311\307\310\324\335 remap and style are the same!\n"));
 		bi::remove (G->self);
 		return;
 	}
@@ -366,30 +321,30 @@ void ad_light_customstyle_finish ()
 	{
 		int t90 = game::at (G->ad_light_style_str, E (G->self)->ad_customstyle_remap);
 		game::self ().set (&qfields::ad_customstyle_string, game::Str (t90));
-		bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
+		bi::dprint (QS ("\333\314\311\307\310\324\335 ("));
 		bi::dprint (E (G->self)->classname);
-		bi::dprint (qstr::style_2);
+		bi::dprint (QS (") style ("));
 		bi::dprint (bi::ftos (E (G->self)->style));
-		bi::dprint (qstr::remap);
+		bi::dprint (QS (") remap ("));
 		bi::dprint (bi::ftos (E (G->self)->ad_customstyle_remap));
-		bi::dprint (qstr::nl);
+		bi::dprint (QS (")\n"));
 	}
-	if (QI (QCPP_SNE (E (G->self)->ad_customstyle_string, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->ad_customstyle_string, QS (""))))
 	{
 		game::ref (G->ad_light_style_str, E (G->self)->style) = E (G->self)->ad_customstyle_string.id ();
 		bi::lightstyle (E (G->self)->style, E (G->self)->ad_customstyle_string);
 		if (E (G->self)->ad_customstyle_remap == 0.0f)
 		{
-			bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
+			bi::dprint (QS ("\333\314\311\307\310\324\335 ("));
 			bi::dprint (E (G->self)->classname);
-			bi::dprint (qstr::style_2);
+			bi::dprint (QS (") style ("));
 			bi::dprint (bi::ftos (E (G->self)->style));
-			bi::dprint (qstr::string);
+			bi::dprint (QS (") string ("));
 			bi::dprint (E (G->self)->ad_customstyle_string);
-			bi::dprint (qstr::nl);
+			bi::dprint (QS (")\n"));
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 		if (!E (G->self)->ad_estate_on)
@@ -426,18 +381,20 @@ void ad_light_customstyle_start ()
 	if (E (G->self)->style < 0.0f || E (G->self)->style >= qk::ad_LIGHT_MAXLIGHTSTYLE)
 	{
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
-		game::dprint (qstr::light_style, E (G->self)->style, qstr::out_of_range_nl);
+		game::dprint (QS ("\333\314\311\307\310\324\335 light style ("), E (G->self)->style, QS (") out of range!\n"));
 		bi::remove (G->self);
 		return;
 	}
 	if (E (G->self)->ad_customstyle_remap < 0.0f || E (G->self)->ad_customstyle_remap >= qk::ad_LIGHT_MAXLIGHTSTYLE)
 	{
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
-		game::dprint (qstr::remap_style, E (G->self)->ad_customstyle_remap, qstr::out_of_range_nl);
+		game::dprint (QS ("\333\314\311\307\310\324\335 remap style ("),
+		              E (G->self)->ad_customstyle_remap,
+		              QS (") out of range!\n"));
 		bi::remove (G->self);
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->self)->ad_customstyle_string, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->ad_customstyle_string, QS (""))))
 	{
 		game::self ().set (&qfields::ad_customstyle_remap, 0.0f);
 		game::self ().set (&qfields::think, game::Fn (fnum::ad_light_customstyle_finish));
@@ -446,12 +403,12 @@ void ad_light_customstyle_start ()
 	}
 	if (E (G->self)->ad_customstyle_remap > 0.0f && E (G->self)->style > 0.0f)
 	{
-		game::self ().set (&qfields::ad_customstyle_string, qstr::empty);
+		game::self ().set (&qfields::ad_customstyle_string, QS (""));
 		game::self ().set (&qfields::think, game::Fn (fnum::ad_light_customstyle_finish));
 		game::self ().set (&qfields::nextthink, G->time + 0.300000012f);
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		qc::ad_light_customstyle_finish ();
 		return;
@@ -471,7 +428,7 @@ void ad_light_customstyle_start ()
 void ad_light ()
 {
 	QCPP_FN (ad_light);
-	if (QI (QCPP_SNE (E (G->self)->mdl, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->mdl, QS (""))))
 	{
 		bi::precache_model (E (G->self)->mdl);
 	}
@@ -483,9 +440,9 @@ void ad_light ()
 void ad_light_fluoro ()
 {
 	QCPP_FN (ad_light_fluoro);
-	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
-		game::self ().set (&qfields::noise, qstr::ambience_fl_hum1_wav);
+		game::self ().set (&qfields::noise, QS ("ambience/fl_hum1.wav"));
 	}
 	bi::precache_sound (E (G->self)->noise);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
@@ -498,9 +455,9 @@ void ad_light_fluoro ()
 void ad_light_fluorospark ()
 {
 	QCPP_FN (ad_light_fluorospark);
-	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
-		game::self ().set (&qfields::noise, qstr::ambience_buzz1_wav);
+		game::self ().set (&qfields::noise, QS ("ambience/buzz1.wav"));
 	}
 	bi::precache_sound (E (G->self)->noise);
 	if (!QI (E (G->self)->style))
@@ -517,7 +474,7 @@ void ad_light_fluorospark ()
 void ad_light_globe ()
 {
 	QCPP_FN (ad_light_globe);
-	game::self ().set (&qfields::mdl, qstr::progs_s_light_spr);
+	game::self ().set (&qfields::mdl, QS ("progs/s_light.spr"));
 	bi::precache_model (E (G->self)->mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
@@ -546,7 +503,7 @@ void ad_light_torch_off (Ent self)
 	QCPP_FN (ad_light_torch_off);
 	self.set (&qfields::frame, 1.0f);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
-	bi::lightstyle (self->style, qstr::a);
+	bi::lightstyle (self->style, QS ("a"));
 	if (self->ad_attachment)
 	{
 		qc::sound (self->ad_attachment, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_STATIC);
@@ -557,14 +514,14 @@ void ad_light_torch_off (Ent self)
 void ad_light_torch_small_walltorch ()
 {
 	QCPP_FN (ad_light_torch_small_walltorch);
-	if (QCPP_SEQ (E (G->self)->mdl, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->mdl, QS ("")))
 	{
-		game::self ().set (&qfields::mdl, qstr::progs_flame_mdl);
+		game::self ().set (&qfields::mdl, QS ("progs/flame.mdl"));
 	}
 	bi::precache_model (E (G->self)->mdl);
-	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
-		game::self ().set (&qfields::noise, qstr::ambience_fire1_wav);
+		game::self ().set (&qfields::noise, QS ("ambience/fire1.wav"));
 	}
 	bi::precache_sound (E (G->self)->noise);
 	if (!QI (E (G->self)->waitmin))
@@ -592,14 +549,14 @@ void ad_light_torch_small_walltorch ()
 void ad_light_flame_large_yellow ()
 {
 	QCPP_FN (ad_light_flame_large_yellow);
-	if (QCPP_SEQ (E (G->self)->mdl, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->mdl, QS ("")))
 	{
-		game::self ().set (&qfields::mdl, qstr::progs_flame2_mdl);
+		game::self ().set (&qfields::mdl, QS ("progs/flame2.mdl"));
 	}
 	bi::precache_model (E (G->self)->mdl);
-	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
-		game::self ().set (&qfields::noise, qstr::ambience_fire1_wav);
+		game::self ().set (&qfields::noise, QS ("ambience/fire1.wav"));
 	}
 	bi::precache_sound (E (G->self)->noise);
 	if (!QI (E (G->self)->waitmin))
@@ -635,14 +592,14 @@ void ad_light_flame_large_yellow ()
 void ad_light_flame_small_yellow ()
 {
 	QCPP_FN (ad_light_flame_small_yellow);
-	if (QCPP_SEQ (E (G->self)->mdl, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->mdl, QS ("")))
 	{
-		game::self ().set (&qfields::mdl, qstr::progs_flame2_mdl);
+		game::self ().set (&qfields::mdl, QS ("progs/flame2.mdl"));
 	}
 	bi::precache_model (E (G->self)->mdl);
-	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
-		game::self ().set (&qfields::noise, qstr::ambience_fire1_wav);
+		game::self ().set (&qfields::noise, QS ("ambience/fire1.wav"));
 	}
 	bi::precache_sound (E (G->self)->noise);
 	if (!QI (E (G->self)->waitmin))
@@ -684,7 +641,7 @@ void ad_light_flame_small_white ()
 void ad_light_postlight ()
 {
 	QCPP_FN (ad_light_postlight);
-	game::self ().set (&qfields::mdl, qstr::progs_misc_lightpost_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/misc_lightpost.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	qc::ad_setup_quoth_nostatic (game::self ());
@@ -696,7 +653,7 @@ void ad_light_postlight ()
 void ad_light_tubelight ()
 {
 	QCPP_FN (ad_light_tubelight);
-	game::self ().set (&qfields::mdl, qstr::progs_misc_lighttube_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/misc_lighttube.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	qc::ad_setup_quoth_nostatic (game::self ());
@@ -708,7 +665,7 @@ void ad_light_tubelight ()
 void ad_light_flame_pyre ()
 {
 	QCPP_FN (ad_light_flame_pyre);
-	game::self ().set (&qfields::mdl, qstr::progs_misc_flame_big_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/misc_flame_big.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	qc::ad_setup_quoth_nostatic (game::self ());
@@ -724,7 +681,7 @@ void ad_light_flame_pyre ()
 void ad_light_flame_brazier_short ()
 {
 	QCPP_FN (ad_light_flame_brazier_short);
-	game::self ().set (&qfields::mdl, qstr::progs_misc_brazshrt_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/misc_brazshrt.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	qc::ad_setup_quoth_nostatic (game::self ());
@@ -740,7 +697,7 @@ void ad_light_flame_brazier_short ()
 void ad_light_flame_brazier_tall ()
 {
 	QCPP_FN (ad_light_flame_brazier_tall);
-	game::self ().set (&qfields::mdl, qstr::progs_misc_braztall_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/misc_braztall.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	qc::ad_setup_quoth_nostatic (game::self ());
@@ -756,7 +713,7 @@ void ad_light_flame_brazier_tall ()
 void ad_light_torch_long_walltorch ()
 {
 	QCPP_FN (ad_light_torch_long_walltorch);
-	game::self ().set (&qfields::mdl, qstr::progs_misc_longtrch_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/misc_longtrch.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	qc::ad_setup_quoth_nostatic (game::self ());
@@ -770,7 +727,7 @@ void ad_light_torch_long_walltorch ()
 void ad_light_fixture1 ()
 {
 	QCPP_FN (ad_light_fixture1);
-	game::self ().set (&qfields::mdl, qstr::progs_misc_fixture1_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/misc_fixture1.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	QSETF (G->self, fld::angles_y, 509522, E (G->self)->fixangle);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
@@ -798,7 +755,7 @@ void ad_light_candle_off (Ent self)
 	QCPP_FN (ad_light_candle_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::frame, (self->t_width + -1.0f) * 2.0f);
-	bi::lightstyle (self->style, qstr::a);
+	bi::lightstyle (self->style, QS ("a"));
 }
 
 // ad/ad_lights.qc:1106
@@ -834,24 +791,24 @@ void ad_light_candle_setup ()
 void ad_light_candle ()
 {
 	QCPP_FN (ad_light_candle);
-	bi::precache_model (qstr::progs_misc_candle1_mdl);
-	bi::precache_model (qstr::progs_misc_candle2_mdl);
-	bi::precache_model (qstr::progs_misc_candle3_mdl);
+	bi::precache_model (QS ("progs/misc_candle1.mdl"));
+	bi::precache_model (QS ("progs/misc_candle2.mdl"));
+	bi::precache_model (QS ("progs/misc_candle3.mdl"));
 	if (E (G->self)->height < 0.0f)
 	{
 		QSETF (G->self, fld::height, 509621, 1.0f + qbi::rint (qbi::random () * 2.0f));
 	}
 	if (E (G->self)->height == 1.0f)
 	{
-		game::self ().set (&qfields::mdl, qstr::progs_misc_candle1_mdl);
+		game::self ().set (&qfields::mdl, QS ("progs/misc_candle1.mdl"));
 	}
 	else if (E (G->self)->height == 2.0f)
 	{
-		game::self ().set (&qfields::mdl, qstr::progs_misc_candle2_mdl);
+		game::self ().set (&qfields::mdl, QS ("progs/misc_candle2.mdl"));
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, qstr::progs_misc_candle3_mdl);
+		game::self ().set (&qfields::mdl, QS ("progs/misc_candle3.mdl"));
 	}
 	if (E (G->self)->t_width < 0.0f)
 	{
@@ -883,7 +840,7 @@ void ad_light_candle ()
 		qc::ad_light_candle_setup ();
 		return;
 	}
-	if (QCPP_SNE (E (G->self)->ad_lighttarget, qstr::empty) && !E (G->self)->style)
+	if (QCPP_SNE (E (G->self)->ad_lighttarget, QS ("")) && !E (G->self)->style)
 	{
 		game::self ().set (&qfields::targetname, E (G->self)->ad_lighttarget);
 		game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_OFF);

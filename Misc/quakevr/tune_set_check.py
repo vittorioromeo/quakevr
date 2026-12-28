@@ -1,7 +1,7 @@
 """tune_set check: nothing sets a tuning constant (Quake/vr/vr_tunables.inc) through cvar_set / Cvar_Set*.
 
 A tuning constant is no cvar: cvar_set never reaches it (the engine prints "is a TUNING CONSTANT ... NOT SET" now), so a
-test that does it runs the wrong rule (test 237, ragfire4). The game code sets one with bi::tune_set(qstr::name, value),
+test that does it runs the wrong rule (test 237, ragfire4). The game code sets one with bi::tune_set (QS ("name"), value),
 the engine with qvr::tunableSet, a console script with `tune name value` (or the bare `name value`).
 Usage: python tune_set_check.py   (exit 1 and the sites on a problem)
 """
@@ -12,7 +12,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 names = set(re.findall(r"^QVR_TUNABLE\w*\((\w+)", open(os.path.join(ROOT, "Quake/vr/vr_tunables.inc"), encoding="utf8").read(), re.M))
-game = re.compile(r"\bcvar_set\s*\(\s*qstr::(\w+)")
+game = re.compile(r'\bcvar_set\s*\(\s*QS \(\s*"(\w+)"')
 quoted = re.compile(r"\bcvar_set\w*\s*\(\s*\"(\w+)\"", re.I)
 bad = []
 files = glob.glob(os.path.join(ROOT, "Quake", "**", "*.cpp"), recursive=True) + glob.glob(os.path.join(ROOT, "Quake", "**", "*.c"), recursive=True)

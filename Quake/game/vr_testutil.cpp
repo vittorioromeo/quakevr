@@ -47,18 +47,6 @@ constexpr int VR_Test_Unnest = 548;
 constexpr int VR_Test_Spawn = 549;
 constexpr int VR_TestsFrame = 550;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm echo_s_nl {53509}; // "echo \"%s\"\n"
-constexpr game::StrImm fail {53507}; // "FAIL"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm pass {53506}; // "PASS"
-constexpr game::StrImm s_fail_g_cvar_handle_s {53504}; // "%s: FAIL %g cvar handle(s) name no cvar or tunable (\"cva..."
-constexpr game::StrImm s_g_passed_g_failed {53508}; // "%s: %g passed, %g failed"
-constexpr game::StrImm s_s_g_passed_g_failed {53511}; // "%s: %s %g passed, %g failed\n"
-constexpr game::StrImm s_s_s_nl {53505}; // "%s: %s %s\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -80,7 +68,9 @@ void VR_Test_Begin (Str tag)
 	if (G->vr_cvar_handles_bad > 0.0f)
 	{
 		G->vr_test_fail = 1.0f;
-		bi::bprint (bi::sprintf (qstr::s_fail_g_cvar_handle_s, tag, G->vr_cvar_handles_bad));
+		bi::bprint (bi::sprintf (QS ("%s: FAIL %g cvar handle(s) name no cvar or tunable (\"cvar_hmake: unknown\" lines)\n"),
+		                         tag,
+		                         G->vr_cvar_handles_bad));
 	}
 }
 
@@ -122,13 +112,13 @@ void VR_Test_Check (float ok, Str what)
 	{
 		if (ok != 0.0f)
 		{
-			ternary = qstr::pass.id ();
+			ternary = QS ("PASS").id ();
 		}
 		else
 		{
-			ternary = qstr::fail.id ();
+			ternary = QS ("FAIL").id ();
 		}
-		qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::s_s_s_nl, G->vr_test_tag, ternary, what).bits ())));
+		qc::VR_Test_Print (Str (QI (bi::sprintf (QS ("%s: %s %s\n"), G->vr_test_tag, ternary, what).bits ())));
 	}
 }
 
@@ -148,27 +138,27 @@ void VR_Test_Count (float ok)
 void VR_Test_Verdict ()
 {
 	QCPP_FN (VR_Test_Verdict);
-	int line = bi::sprintf (qstr::s_g_passed_g_failed, G->vr_test_tag, G->vr_test_pass, G->vr_test_fail).id ();
+	int line = bi::sprintf (QS ("%s: %g passed, %g failed"), G->vr_test_tag, G->vr_test_pass, G->vr_test_fail).id ();
 	if ((float)((int)G->vr_test_flags & (int)qk::VR_TEST_ECHO) != 0.0f)
 	{
-		bi::localcmd (bi::sprintf (qstr::echo_s_nl, line));
+		bi::localcmd (bi::sprintf (QS ("echo \"%s\"\n"), line));
 		return;
 	}
 	// (a quiet test's verdict shows without developer prints too: a run's end is always seen)
 	if (!((int)G->vr_test_flags & 1) && !developer.value)
 	{
-		bi::bprint (bi::strcat (Str (line), qstr::nl));
+		bi::bprint (bi::strcat (Str (line), QS ("\n")));
 		return;
 	}
-	qc::VR_Test_Print (Str (QI (bi::strcat (Str (line), qstr::nl).bits ())));
+	qc::VR_Test_Print (Str (QI (bi::strcat (Str (line), QS ("\n")).bits ())));
 }
 
 // vr_testutil.qc:73
 void VR_Test_VerdictPart (Str part)
 {
 	QCPP_FN (VR_Test_VerdictPart);
-	qc::VR_Test_Print (Str (
-	    QI (bi::sprintf (qstr::s_s_g_passed_g_failed, G->vr_test_tag, part, G->vr_test_pass, G->vr_test_fail).bits ())));
+	qc::VR_Test_Print (Str (QI (
+	    bi::sprintf (QS ("%s: %s %g passed, %g failed\n"), G->vr_test_tag, part, G->vr_test_pass, G->vr_test_fail).bits ())));
 }
 
 // vr_testutil.qc:82

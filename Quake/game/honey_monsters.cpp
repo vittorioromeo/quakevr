@@ -25,12 +25,6 @@ constexpr int monster_add_to_counter = 8403;
 constexpr int monster_SPAWNFLAG_REMOVE_CORPSE = 8404;
 constexpr int monster_check_remove_corpse = 8405;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm player {53483}; // "player"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -54,7 +48,8 @@ void monster_add_to_counter (Ent self)
 {
 	QCPP_FN (monster_add_to_counter);
 	float t0 = qc::MG_WorldCampaign ();
-	if (t0 && (t0 != 0.0f) && QCPP_SEQ (self->classname, qstr::monster_zombie) && (float)((int)self->spawnflags & (int)1.0f))
+	if (t0 && (t0 != 0.0f) && QCPP_SEQ (self->classname, QS ("monster_zombie")) &&
+	    (float)((int)self->spawnflags & (int)1.0f))
 	{
 		return;
 	}
@@ -88,7 +83,7 @@ void monster_check_remove_corpse ()
 	{
 		return;
 	}
-	int player = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int player = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && player)
 	{
 		if (qc::canSee (Ent (player), G->self) != 0.0f)
@@ -97,7 +92,7 @@ void monster_check_remove_corpse ()
 			self.set (&qfields::nextthink, G->time + 5.0f);
 			return;
 		}
-		player = bi::find (Ent (player), fld::classname, qstr::player).ofs ();
+		player = bi::find (Ent (player), fld::classname, QS ("player")).ofs ();
 	}
 	qc::monster_SPAWNFLAG_REMOVE_CORPSE (self);
 }

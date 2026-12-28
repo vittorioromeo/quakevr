@@ -51,22 +51,6 @@ constexpr int cu_SUB_Remove = 21829;
 constexpr int cu_W_ResetWeaponState = 22080;
 constexpr int cu_trigger_multiple = 22421;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm fell_out_of_level_at {75720}; // " fell out of level at "
-constexpr game::StrImm had_their_life_removed {75724}; // "had their life removed"
-constexpr game::StrImm item {75721}; // "item"
-constexpr game::StrImm item_key1 {56869}; // "item_key1"
-constexpr game::StrImm item_key2 {56870}; // "item_key2"
-constexpr game::StrImm item_sigil {53882}; // "item_sigil"
-constexpr game::StrImm items_itembk2_wav {53877}; // "items/itembk2.wav"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm trigger_inventory_is_deprecated_use_an {
-    75726}; // "trigger_inventory is deprecated; use an ALL_CLIENTS trigg..."
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -123,7 +107,7 @@ void cu_ItemPiff (Ent self)
 	bi::particle (cu_org, glm::vec3 (-8.0f, 8.0f, 0.0f), 8.0f, 16.0f);
 	bi::particle (cu_org, glm::vec3 (-8.0f, -8.0f, 0.0f), 8.0f, 16.0f);
 	// play respawn sound
-	qc::sound (self, qk::CHAN_VOICE, qstr::items_itembk2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("items/itembk2.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // copper/cu_items.qc:96
@@ -275,9 +259,9 @@ void cu_ItemDrop (Ent self)
 	float cu_oldz = self->origin.z;
 	if (!QI (bi::droptofloor ()))
 	{
-		qc::cu_dprint4 (self->classname, qstr::fell_out_of_level_at, Str (QI (bi::vtos (self->origin).bits ())), qstr::nl);
-		if (QCPP_SEQ (self->classname, qstr::item_sigil) || QCPP_SEQ (self->classname, qstr::item_key1) ||
-		    QCPP_SEQ (self->classname, qstr::item_key2))
+		qc::cu_dprint4 (self->classname, QS (" fell out of level at "), Str (QI (bi::vtos (self->origin).bits ())), QS ("\n"));
+		if (QCPP_SEQ (self->classname, QS ("item_sigil")) || QCPP_SEQ (self->classname, QS ("item_key1")) ||
+		    QCPP_SEQ (self->classname, QS ("item_key2")))
 		{
 			QSETF (self, fld::origin_z, 788435, cu_oldz);
 			// relink
@@ -332,7 +316,7 @@ void cu_StartItem (Ent self)
 	}
 	if (QCPP_SNOT (self->cu_type))
 	{
-		self.set (&qfields::cu_type, qstr::item);
+		self.set (&qfields::cu_type, QS ("item"));
 	}
 	// so it can be restored on respawn
 	self.set (&qfields::wad, self->model);
@@ -825,7 +809,7 @@ void cu_target_items_use ()
 	QCPP_FN (cu_target_items_use);
 	int cu_act, t0;
 	cu_act = qc::cu_SUB_PlayerizeActivator ().ofs ();
-	if (QI (QCPP_SNE (E (cu_act)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (cu_act)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -868,7 +852,7 @@ void cu_target_items_use ()
 s789279:
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TGTITEMS_FLASH) != 0.0f)
 	{
-		qc::stuffcmd (Ent (cu_act), qstr::bf_nl);
+		qc::stuffcmd (Ent (cu_act), QS ("bf\n"));
 	}
 	if (QI (QCPP_SNE (E (G->self)->noise, G->cu_string_null)))
 	{
@@ -934,7 +918,7 @@ void cu_target_items (Ent self)
 	}
 	if (QCPP_SEQ (self->deathtype, G->cu_string_null))
 	{
-		self.set (&qfields::deathtype, qstr::had_their_life_removed);
+		self.set (&qfields::deathtype, QS ("had their life removed"));
 	}
 	if (self->items > 0.0f)
 	{
@@ -975,7 +959,7 @@ void cu_trigger_inventory ()
 {
 	QCPP_FN (cu_trigger_inventory);
 	const Ent self = game::self ();
-	bi::dprint (qstr::trigger_inventory_is_deprecated_use_an);
+	bi::dprint (QS ("trigger_inventory is deprecated; use an ALL_CLIENTS trigger with a target_items\n"));
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

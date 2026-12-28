@@ -19,12 +19,6 @@ constexpr int SUB_Activate = 8427;
 constexpr int DelayCenterprint_think = 8432;
 constexpr int SUB_CalcMoveDone = 886;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
-constexpr game::StrImm no_time_is_defined {62968}; // "No time is defined!"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -39,7 +33,7 @@ void SUB_CalcMove_time (Ent self, glm::vec3 tdest, float traveltime, game::Fn fu
 	QCPP_FN (SUB_CalcMove_time);
 	if (!QI (traveltime))
 	{
-		bi::objerror (qstr::no_time_is_defined);
+		bi::objerror (QS ("No time is defined!"));
 	}
 	self.set (&qfields::think1, func);
 	self.set (&qfields::finaldest, tdest);
@@ -70,7 +64,7 @@ void DelayCenterprint_think (Ent self)
 {
 	QCPP_FN (DelayCenterprint_think);
 	qc::centerprint (Ent (QI (self->enemy.bits ())), game::Str (QI (self->message.bits ())));
-	qc::sound (Ent (QI (self->enemy.bits ())), qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (Ent (QI (self->enemy.bits ())), qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 } // namespace qc

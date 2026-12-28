@@ -25,23 +25,6 @@ constexpr int VR_SLTest_Grunts = 20818;
 constexpr int VR_SLTest_Hands = 20819;
 constexpr int VR_SLTest_Frame = 20820;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm after_the_load {72498}; // "after the load"
-constexpr game::StrImm after_the_load_two_armed_grunts {72499}; // "after the load: two armed grunts"
-constexpr game::StrImm armed_kind_g_at_v_its {72490}; // "armed kind %g at %v: its gun %.1f from its hand"
-constexpr game::StrImm before {72495}; // "before"
-constexpr game::StrImm echo_sltest_wet_after_nl_vr {72500}; // "echo \"sltest: wet after\"\nvr_drips_info\nvr_wounds_info\n"
-constexpr game::StrImm echo_sltest_wet_before_nl_vr {72497}; // "echo \"sltest: wet before\"\nvr_drips_info\nvr_wounds_inf..."
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm s_the_main_hand_holds_the {72492}; // "%s: the main hand holds the shotgun (%g)"
-constexpr game::StrImm s_the_off_hand_empty_g {72493}; // "%s: the off hand empty (%g, %s)"
-constexpr game::StrImm sltest {72489}; // "sltest"
-constexpr game::StrImm the_grunt_at_v_no_spell {72491}; // "the grunt at %v: no spell"
-constexpr game::StrImm timed_out_the_waterdrips_scene_not {72494}; // "timed out: the waterdrips scene not placed (run vr_scenar..."
-constexpr game::StrImm vr_drips_soak_nl {72496}; // "vr_drips_soak\n"
-} // namespace qstr
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -54,7 +37,7 @@ void VR_SLTest_Start ()
 {
 	QCPP_FN (VR_SLTest_Start);
 	// VR_Test_BeginFlags("sltest", VR_TEST_LOUD | VR_TEST_ECHO);
-	qc::VR_Test_BeginFlags (qstr::sltest, 5.0f);
+	qc::VR_Test_BeginFlags (QS ("sltest"), 5.0f);
 	G->vr_slt_phase = 1.0f;
 	G->vr_slt_until = G->time + 30.0f;
 	G->vr_slt_frames = 0.0f;
@@ -85,12 +68,12 @@ float VR_SLTest_Grunts ()
 			}
 			float d = ternary;
 			float t0 = d < qk::VR_SLT_HAND_NEAR;
-			bi::sprintf (qstr::armed_kind_g_at_v_its, E (e)->vr_ag_kind, E (e)->origin, d);
+			bi::sprintf (QS ("armed kind %g at %v: its gun %.1f from its hand"), E (e)->vr_ag_kind, E (e)->origin, d);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			if (E (e)->vr_ag_kind == 0.0f)
 			{
 				t0 = !qc::VR_AM_HasSpell (Ent (e));
-				bi::sprintf (qstr::the_grunt_at_v_no_spell, E (e)->origin);
+				bi::sprintf (QS ("the grunt at %v: no spell"), E (e)->origin);
 				qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			}
 		}
@@ -106,12 +89,15 @@ void VR_SLTest_Hands (Ent p, game::Str when)
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_SHOTGUN, sprintf("%s: the main hand holds the shotgun (%g)", when,
 	float t2 = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SHOTGUN;
 	// VRGetEntWeapon(p, cVR_MainHand)));
-	bi::sprintf (qstr::s_the_main_hand_holds_the, when, E (p)->weapon + (E (p)->weapon2 * 0.0f));
+	bi::sprintf (QS ("%s: the main hand holds the shotgun (%g)"), when, E (p)->weapon + (E (p)->weapon2 * 0.0f));
 	qc::VR_Test_Check (t2, game::Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_OffHand) == WID_FIST, sprintf("%s: the off hand empty (%g, %s)", when,
 	int t7 = QI (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 0.0f);
 	// VRGetEntWeapon(p, cVR_OffHand), p.weaponmodel2));
-	bi::sprintf (qstr::s_the_off_hand_empty_g, when, (E (p)->weapon * 0.0f) + E (p)->weapon2, E (p)->weaponmodel2.bits ());
+	bi::sprintf (QS ("%s: the off hand empty (%g, %s)"),
+	             when,
+	             (E (p)->weapon * 0.0f) + E (p)->weapon2,
+	             E (p)->weaponmodel2.bits ());
 	qc::VR_Test_Check (QF (t7), game::Str (QI (F (OFS_RETURN))));
 }
 
@@ -123,7 +109,7 @@ void VR_SLTest_Frame ()
 	{
 		return;
 	}
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (p == G->world.ofs ())
 	{
 		return;
@@ -143,15 +129,16 @@ void VR_SLTest_Frame ()
 		{
 			if (G->time > G->vr_slt_until)
 			{
-				qc::VR_Test_Check (0.0f, qstr::timed_out_the_waterdrips_scene_not);
+				qc::VR_Test_Check (0.0f,
+				                   QS ("timed out: the waterdrips scene not placed (run vr_scenario waterdrips first)"));
 				G->vr_slt_phase = 0.0f;
 				qc::VR_Test_Verdict ();
 			}
 			return;
 		}
-		qc::VR_SLTest_Hands (Ent (p), qstr::before);
+		qc::VR_SLTest_Hands (Ent (p), QS ("before"));
 		qc::VR_SLTest_Grunts ();
-		bi::localcmd (qstr::vr_drips_soak_nl);
+		bi::localcmd (QS ("vr_drips_soak\n"));
 		G->vr_slt_phase = 2.0f;
 		G->vr_slt_frames = 0.0f;
 		return;
@@ -165,13 +152,14 @@ void VR_SLTest_Frame ()
 		// (saved so: the load goes on at phase 3)
 		G->vr_slt_phase = 3.0f;
 		G->vr_slt_asked = 1.0f;
-		bi::localcmd (qstr::echo_sltest_wet_before_nl_vr);
+		bi::localcmd (
+		    QS ("echo \"sltest: wet before\"\nvr_drips_info\nvr_wounds_info\nsave qvr_saveload\nload qvr_saveload\n"));
 		return;
 	}
-	qc::VR_SLTest_Hands (Ent (p), qstr::after_the_load);
-	qc::VR_Test_Check (float (qc::VR_SLTest_Grunts () >= 2.0f), qstr::after_the_load_two_armed_grunts);
+	qc::VR_SLTest_Hands (Ent (p), QS ("after the load"));
+	qc::VR_Test_Check (float (qc::VR_SLTest_Grunts () >= 2.0f), QS ("after the load: two armed grunts"));
 	G->vr_slt_phase = 0.0f;
-	bi::localcmd (qstr::echo_sltest_wet_after_nl_vr);
+	bi::localcmd (QS ("echo \"sltest: wet after\"\nvr_drips_info\nvr_wounds_info\n"));
 	// (echoed: after the drips' lines)
 	qc::VR_Test_Verdict ();
 }

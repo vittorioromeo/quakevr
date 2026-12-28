@@ -31,40 +31,6 @@ constexpr int VR_TG_KillSpeed = 4375;
 constexpr int VR_TG_KillPush = 4376;
 constexpr int VR_TG_Frame = 4377;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dagger {59825}; // "dagger"
-constexpr game::StrImm kill_push_a_thrown_axe_s {60293}; // "kill push: a thrown axe's %.1f u/s, %.2f of the player's ..."
-constexpr game::StrImm kill_push_a_thrown_shotgun_s {60294}; // "kill push: a thrown shotgun's %.1f u/s, unchanged (the pl..."
-constexpr game::StrImm kill_push_a_thrown_sword_s {60292}; // "kill push: a thrown sword's %.1f u/s, %.2f of the player'..."
-constexpr game::StrImm kill_push_the_player_s_blow {60291}; // "kill push: the player's blow throws the body (%.1f u/s)"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm s_at_g_m_s_the {60298}; // "%s at %g m/s: the throw killed it (health %g of %g)"
-constexpr game::StrImm s_deep_in_it_1f_units {60302}; // "%s: deep in it: %.1f units of the blade's %.1f (%.0f%%; a..."
-constexpr game::StrImm s_gibbed_as_before_model_s {60303}; // "%s: gibbed, as before (model %s, health %g)"
-constexpr game::StrImm s_it_dies_whole_no_gibs {60299}; // "%s: it dies whole, no gibs (model %s, health %g)"
-constexpr game::StrImm s_its_blow_counted_blade_first {60301}; // "%s: its blow counted blade first (%g), point first by its..."
-constexpr game::StrImm s_its_blow_not_counted_blade {60305}; // "%s: its blow not counted blade first (%g; health %g of %g)"
-constexpr game::StrImm s_its_box_s_blow_counted {60308}; // "%s: its box's blow counted point first (%g)"
-constexpr game::StrImm s_no_blade_in_it_kind {60304}; // "%s: no blade in it (kind %g)"
-constexpr game::StrImm s_no_blade_sticks_kind_g {60307}; // "%s: no blade sticks (kind %g)"
-constexpr game::StrImm s_not_point_first_by_its {60306}; // "%s: not point first by its box (VR_Throw_PointFirst %g)"
-constexpr game::StrImm s_the_blade_still_in_the {60300}; // "%s: the blade still in the body (kind %g, how %g)"
-constexpr game::StrImm sword {59838}; // "sword"
-constexpr game::StrImm sword_handle_first {60296}; // "sword handle first"
-constexpr game::StrImm sword_under_quad {60295}; // "sword under Quad"
-constexpr game::StrImm sword_vr_embed_0 {60297}; // "sword, vr_embed 0"
-constexpr game::StrImm throwgib {60289}; // "throwgib"
-constexpr game::StrImm throwgib_kill_push_from_s_1f {60290}; // "throwgib: kill push from %s: %.1f u/s (health %g)\n"
-constexpr game::StrImm timed_out_case_g_state_g {59521}; // "timed out: case %g state %g"
-constexpr game::StrImm vr_embed {51991}; // "vr_embed"
-constexpr game::StrImm vr_hit_stagger {52436}; // "vr_hit_stagger"
-constexpr game::StrImm vr_knockdown {52552}; // "vr_knockdown"
-constexpr game::StrImm vr_smallgib {55205}; // "vr_smallgib"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -89,10 +55,10 @@ float VR_TG_Flags ()
 void VR_TG_Begin ()
 {
 	QCPP_FN (VR_TG_Begin);
-	qc::VR_Test_BeginFlags (qstr::throwgib, qk::VR_TEST_LOUD);
-	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
-	bi::cvar_set (qstr::vr_hit_stagger, qstr::n0);
-	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
+	qc::VR_Test_BeginFlags (QS ("throwgib"), qk::VR_TEST_LOUD);
+	bi::cvar_set (QS ("vr_knockdown"), QS ("0"));
+	bi::cvar_set (QS ("vr_hit_stagger"), QS ("0"));
+	G->vr_eh_home = E (bi::find (G->world, fld::classname, QS ("player")).ofs ())->origin;
 	G->vr_et_on = 41.0f;
 	G->vr_et_case = 0.0f;
 	qc::VR_ET_To (0.0f);
@@ -136,7 +102,8 @@ float VR_TG_KillSpeed (Ent m, float xWid)
 	glm::vec3 v = E (m)->velocity;
 	v.z = 0.0f;
 	float s = qbi::vlen (v);
-	bi::dprint (bi::sprintf (qstr::throwgib_kill_push_from_s_1f, E (inf)->classname.bits (), s, E (m)->health));
+	bi::dprint (
+	    bi::sprintf (QS ("throwgib: kill push from %s: %.1f u/s (health %g)\n"), E (inf)->classname.bits (), s, E (m)->health));
 	if (inf != p)
 	{
 		bi::remove (Ent (inf));
@@ -202,16 +169,23 @@ void VR_TG_KillPush ()
 	float axe = G->vr_tg_axe;
 	float gun = G->vr_tg_gun;
 	float t0 = own > 50.0f;
-	bi::sprintf (qstr::kill_push_the_player_s_blow, own);
+	bi::sprintf (QS ("kill push: the player's blow throws the body (%.1f u/s)"), own);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	t0 = qbi::fabs (sword - (own * mult)) < 1.0f;
-	bi::sprintf (qstr::kill_push_a_thrown_sword_s, sword, sword / qbi::max_ (1.0f, own), own, mult);
+	bi::sprintf (QS ("kill push: a thrown sword's %.1f u/s, %.2f of the player's %.1f (want %.2f)"),
+	             sword,
+	             sword / qbi::max_ (1.0f, own),
+	             own,
+	             mult);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	t0 = qbi::fabs (axe - (own * mult)) < 1.0f;
-	bi::sprintf (qstr::kill_push_a_thrown_axe_s, axe, axe / qbi::max_ (1.0f, own), mult);
+	bi::sprintf (QS ("kill push: a thrown axe's %.1f u/s, %.2f of the player's (want %.2f)"),
+	             axe,
+	             axe / qbi::max_ (1.0f, own),
+	             mult);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	t0 = qbi::fabs (gun - own) < 1.0f;
-	bi::sprintf (qstr::kill_push_a_thrown_shotgun_s, gun, own);
+	bi::sprintf (QS ("kill push: a thrown shotgun's %.1f u/s, unchanged (the player's %.1f)"), gun, own);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	qc::VR_ET_To (9.0f);
 }
@@ -225,10 +199,10 @@ void VR_TG_Frame ()
 	float t = G->time - G->vr_et_t0;
 	if (t > qk::VR_ET_GIVEUP)
 	{
-		bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+		bi::sprintf (QS ("timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
 		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		Ent (p).set (&qfields::super_damage_finished, 0.0f);
-		bi::cvar_set (qstr::vr_embed, qstr::n1);
+		bi::cvar_set (QS ("vr_embed"), QS ("1"));
 		qc::VR_ET_NextCase ();
 		return;
 	}
@@ -247,34 +221,34 @@ void VR_TG_Frame ()
 		}
 		return;
 	}
-	int name = G->vr_et_case == 1.0f ? qstr::dagger.id () : qstr::sword.id ();
+	int name = G->vr_et_case == 1.0f ? QS ("dagger").id () : QS ("sword").id ();
 	if (G->vr_et_case == 2.0f)
 	{
-		name = qstr::sword_under_quad.id ();
+		name = QS ("sword under Quad").id ();
 	}
 	if (G->vr_et_case == 3.0f)
 	{
-		name = qstr::sword_handle_first.id ();
+		name = QS ("sword handle first").id ();
 	}
 	if (G->vr_et_case == 4.0f)
 	{
-		name = qstr::sword_vr_embed_0.id ();
+		name = QS ("sword, vr_embed 0").id ();
 	}
 	if (G->vr_et_s == 0.0f)
 	{
 		// (the last case's gibs would take the throw)
 		qc::VR_EH_ClearGibs ();
-		int sg = bi::find (G->world, fld::classname, qstr::vr_smallgib).ofs ();
+		int sg = bi::find (G->world, fld::classname, QS ("vr_smallgib")).ofs ();
 		while (frame.turn () && sg)
 		{
-			int sgn = bi::find (Ent (sg), fld::classname, qstr::vr_smallgib).ofs ();
+			int sgn = bi::find (Ent (sg), fld::classname, QS ("vr_smallgib")).ofs ();
 			bi::remove (Ent (sg));
 			sg = sgn;
 		}
 		bi::setorigin (Ent (p), G->vr_eh_home);
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		Ent (p).set (&qfields::super_damage_finished, G->vr_et_case == 2.0f ? G->time + 30.0f : 0.0f);
-		bi::cvar_set (qstr::vr_embed, Str (G->vr_et_case == 4.0f ? qstr::n0.id () : qstr::n1.id ()));
+		bi::cvar_set (QS ("vr_embed"), Str (G->vr_et_case == 4.0f ? QS ("0").id () : QS ("1").id ()));
 		G->vr_tg_count0 = G->vr_throw_bladein_count;
 		G->vr_et_m = qc::VR_ET_Grunt (110.0f);
 		// (a grunt's own)
@@ -329,58 +303,74 @@ void VR_TG_Frame ()
 		float counted = G->vr_throw_bladein_count - G->vr_tg_count0;
 		if (G->vr_et_case != 3.0f)
 		{
-			bi::sprintf (qstr::s_at_g_m_s_the, name, qk::VR_TG_SPEED, E (m)->health, G->vr_tg_hp);
+			bi::sprintf (QS ("%s at %g m/s: the throw killed it (health %g of %g)"),
+			             name,
+			             qk::VR_TG_SPEED,
+			             E (m)->health,
+			             G->vr_tg_hp);
 			qc::VR_Test_Check (G->vr_tg_dead, Str (QI (F (OFS_RETURN))));
 		}
 		if (G->vr_et_case <= 1.0f)
 		{
 			t0 = !qc::VR_TG_Gibbed (Ent (m));
-			bi::sprintf (qstr::s_it_dies_whole_no_gibs, name, E (m)->model.bits (), E (m)->health);
+			bi::sprintf (QS ("%s: it dies whole, no gibs (model %s, health %g)"), name, E (m)->model.bits (), E (m)->health);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			t0 = qc::VR_AxeStick_InMonster (Ent (w)) && (E (w)->vr_stick_embed == qk::AXESTICK_POINT);
-			bi::sprintf (qstr::s_the_blade_still_in_the, name, E (w)->vr_stick_kind, E (w)->vr_stick_embed);
+			bi::sprintf (QS ("%s: the blade still in the body (kind %g, how %g)"),
+			             name,
+			             E (w)->vr_stick_kind,
+			             E (w)->vr_stick_embed);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			t0 = (counted >= 1.0f) && G->vr_tg_pf;
-			bi::sprintf (qstr::s_its_blow_counted_blade_first, name, counted, G->vr_tg_pf);
+			bi::sprintf (QS ("%s: its blow counted blade first (%g), point first by its box too (%g)"), name, counted, G->vr_tg_pf);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			float want = (blade * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_throw_kill_depth))) * 0.00999999978f;
 			t0 = in >= (want - 1.0f);
 			float t1 = (in / blade) * 100.0f;
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_throw_kill_depth);
-			bi::sprintf (qstr::s_deep_in_it_1f_units, name, in, blade, t1, F (OFS_RETURN));
+			bi::sprintf (QS ("%s: deep in it: %.1f units of the blade's %.1f (%.0f%%; a kill's %g%%)"),
+			             name,
+			             in,
+			             blade,
+			             t1,
+			             F (OFS_RETURN));
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
 		else if (G->vr_et_case == 2.0f)
 		{
 			F (OFS_RETURN) = qc::VR_TG_Gibbed (Ent (m));
 			t0 = F (OFS_RETURN);
-			bi::sprintf (qstr::s_gibbed_as_before_model_s, name, E (m)->model.bits (), E (m)->health);
+			bi::sprintf (QS ("%s: gibbed, as before (model %s, health %g)"), name, E (m)->model.bits (), E (m)->health);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
 		else if (G->vr_et_case == 3.0f)
 		{
 			t0 = !qc::VR_AxeStick_IsStuck (Ent (w));
-			bi::sprintf (qstr::s_no_blade_in_it_kind, name, E (w)->vr_stick_kind);
+			bi::sprintf (QS ("%s: no blade in it (kind %g)"), name, E (w)->vr_stick_kind);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			t0 = counted == 0.0f;
-			bi::sprintf (qstr::s_its_blow_not_counted_blade, name, counted, E (m)->health, G->vr_tg_hp);
+			bi::sprintf (QS ("%s: its blow not counted blade first (%g; health %g of %g)"),
+			             name,
+			             counted,
+			             E (m)->health,
+			             G->vr_tg_hp);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			t0 = !G->vr_tg_pf;
-			bi::sprintf (qstr::s_not_point_first_by_its, name, G->vr_tg_pf);
+			bi::sprintf (QS ("%s: not point first by its box (VR_Throw_PointFirst %g)"), name, G->vr_tg_pf);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
 		else
 		{
 			t0 = !qc::VR_AxeStick_IsStuck (Ent (w));
-			bi::sprintf (qstr::s_no_blade_sticks_kind_g, name, E (w)->vr_stick_kind);
+			bi::sprintf (QS ("%s: no blade sticks (kind %g)"), name, E (w)->vr_stick_kind);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			t0 = counted >= 1.0f;
-			bi::sprintf (qstr::s_its_box_s_blow_counted, name, counted);
+			bi::sprintf (QS ("%s: its box's blow counted point first (%g)"), name, counted);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			t0 = !qc::VR_TG_Gibbed (Ent (m));
-			bi::sprintf (qstr::s_it_dies_whole_no_gibs, name, E (m)->model.bits (), E (m)->health);
+			bi::sprintf (QS ("%s: it dies whole, no gibs (model %s, health %g)"), name, E (m)->model.bits (), E (m)->health);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-			bi::cvar_set (qstr::vr_embed, qstr::n1);
+			bi::cvar_set (QS ("vr_embed"), QS ("1"));
 		}
 		Ent (p).set (&qfields::super_damage_finished, 0.0f);
 		qc::VR_ET_NextCase ();

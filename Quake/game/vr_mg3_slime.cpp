@@ -37,16 +37,6 @@ constexpr int tbaby_run1 = 6140;
 constexpr int tbaby_jump1 = 6170;
 constexpr int tbaby_die1 = 6176;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm blob_death1_wav {62050}; // "blob/death1.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
-constexpr game::StrImm progs_tarbaby_mdl {56450}; // "progs/tarbaby.mdl"
-constexpr game::StrImm progs_v_spike_mdl {55604}; // "progs/v_spike.mdl"
-constexpr game::StrImm slime_blob {63096}; // "slime_blob"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -58,7 +48,7 @@ namespace qc
 void MG3_Slime_Explode (Ent self)
 {
 	QCPP_FN (MG3_Slime_Explode);
-	qc::sound (self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("blob/death1.wav"), 1.0f, qk::ATTN_NORM);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 v1 = 8.0f * qbi::normalize (self->velocity);
 	self.set (&qfields::origin, v0 - v1);
@@ -106,7 +96,7 @@ void MG3_Slime_BlobTouch ()
 		return;
 	}
 	int c = bi::spawn ().ofs ();
-	Ent (c).set (&qfields::classname, qstr::monster_tarbaby);
+	Ent (c).set (&qfields::classname, QS ("monster_tarbaby"));
 	QSETF (c, fld::angles_y, 405393, qc::crandom () * 180.0f);
 	Ent (c).set (&qfields::health, 80.0f);
 	bi::setorigin (Ent (c), E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 25.0f));
@@ -126,7 +116,7 @@ void MG3_Slime_BlobTouch ()
 	Ent (c).set (&qfields::use, game::Fn (fnum::monster_use));
 	Ent (c).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	Ent (c).set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (Ent (c), qstr::progs_tarbaby_mdl);
+	bi::setmodel (Ent (c), QS ("progs/tarbaby.mdl"));
 	// (Quake VR's spawn's box: monster_tarbaby)
 	bi::setsize (Ent (c), glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 24.0f));
 	Ent (c).set (&qfields::pausetime, 100000000.0f);
@@ -140,13 +130,13 @@ void MG3_Slime_Blob (Ent self, float xOffset)
 {
 	QCPP_FN (MG3_Slime_Blob);
 	int m = bi::spawn ().ofs ();
-	Ent (m).set (&qfields::classname, qstr::slime_blob);
+	Ent (m).set (&qfields::classname, QS ("slime_blob"));
 	Ent (m).set (&qfields::owner, self);
 	Ent (m).set (&qfields::enemy, self->enemy);
 	Ent (m).set (&qfields::mg3_slime, self->mg3_slime);
 	Ent (m).set (&qfields::solid, qk::SOLID_BBOX);
 	Ent (m).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	bi::setmodel (Ent (m), qstr::progs_v_spike_mdl);
+	bi::setmodel (Ent (m), QS ("progs/v_spike.mdl"));
 	bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (m), self->origin + glm::vec3 (0.0f, 0.0f, 16.0f));
 	bi::makevectors (self->angles + (glm::vec3 (0.0f, 1.0f, 0.0f) * xOffset));
@@ -185,12 +175,12 @@ Dawn of the Machine's slime: a spawn that, blowing up, throws two or three blobs
 void monster_slime (Ent self)
 {
 	QCPP_FN (monster_slime);
-	bi::precache_model (qstr::progs_v_spike_mdl);
+	bi::precache_model (QS ("progs/v_spike.mdl"));
 	self.set (&qfields::mg3_slime, 2.0f);
 	self.set (&qfields::mg3_slimekin, 1.0f);
-	self.set (&qfields::classname, qstr::monster_tarbaby);
+	self.set (&qfields::classname, QS ("monster_tarbaby"));
 	qc::monster_tarbaby (self);
-	if (QCPP_SEQ (self->model, qstr::empty))
+	if (QCPP_SEQ (self->model, QS ("")))
 	{
 		// (removed: not in this game)
 		return;

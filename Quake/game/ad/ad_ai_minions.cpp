@@ -35,11 +35,6 @@ constexpr int ad_Create_Egg = 10216;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -104,7 +99,7 @@ void ad_update_minioncount (Ent ad_msource, float ad_countupd)
 		if (E (ad_msource)->ad_minion_trigger >= E (ad_msource)->ad_minion_maxtrigger)
 		{
 			ad_msource.set (&qfields::ad_minion_trigger, 0.0f);
-			if (QI (QCPP_SNE (E (ad_msource)->ad_miniontarget, qstr::empty)))
+			if (QI (QCPP_SNE (E (ad_msource)->ad_miniontarget, QS (""))))
 			{
 				qc::ad_trigger_strs (E (ad_msource)->ad_miniontarget, ad_msource);
 			}
@@ -231,7 +226,7 @@ float ad_find_minionspace (glm::vec3 ad_org)
 void ad_Explode_Egg (Ent self)
 {
 	QCPP_FN (ad_Explode_Egg);
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	if (self->ad_classgroup == qk::ad_CT_MONWRAITH)
 	{
 		self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_WSHELL));

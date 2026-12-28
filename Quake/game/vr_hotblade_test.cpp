@@ -37,37 +37,6 @@ constexpr int VR_HotBlade_TestFlame = 4008;
 constexpr int VR_HotBlade_TestFind = 4009;
 constexpr int VR_HotBlade_TestFrame = 4010;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dropped {57357}; // "dropped"
-constexpr game::StrImm hotblade_lying_g_blades_nl {58681}; // "hotblade: lying: %g blades\n"
-constexpr game::StrImm hotblade_lying_s_sent_2f_speed {58680}; // "hotblade: lying: %s; sent %.2f speed %.0f\n"
-constexpr game::StrImm hotblade_report_holsters_glow_g_g {58670}; // "hotblade: report: holsters' glow %g %g %g %g %g %g\n"
-constexpr game::StrImm hotblade_report_main_s_off_s {58669}; // "hotblade: report: main %s; off %s; hud %g %g\n"
-constexpr game::StrImm hotblade_test {58676}; // "hotblade test"
-constexpr game::StrImm hotblade_test_aimed_at_s_from {58684}; // "hotblade: test: aimed at %s from %v (%.0f away), on the w..."
-constexpr game::StrImm hotblade_test_blade_put_in_s {58665}; // "hotblade: test: blade put in %s at %v (moved %.0f)\n"
-constexpr game::StrImm hotblade_test_g_hand_g_s {58668}; // "hotblade: test %g: hand %g %s\n"
-constexpr game::StrImm hotblade_test_no_blade_in_the {58664}; // "hotblade: test: no blade in the main hand\n"
-constexpr game::StrImm hotblade_test_no_flame_g_fire {58673}; // "hotblade: test: no flame (%g fire spots)\n"
-constexpr game::StrImm hotblade_test_no_lit_torch_in {58679}; // "hotblade: test: no lit torch in the off hand\n"
-constexpr game::StrImm hotblade_test_none_near_nl {58675}; // "hotblade: test: none near\n"
-constexpr game::StrImm hotblade_test_nothing_in_the_main {58682}; // "hotblade: test: nothing in the main hand\n"
-constexpr game::StrImm hotblade_test_strike_s_health_g {58671}; // "hotblade: test: strike %s (health %g, corpse %g) for %g\n"
-constexpr game::StrImm hotblade_test_the_off_hand_s {58678}; // "hotblade: test: the off hand's torch's flame brought to t..."
-constexpr game::StrImm hotblade_test_weapon_g_s_at {58685}; // "hotblade: test: weapon %g %s at %.0f u/s (%s)\n"
-constexpr game::StrImm lava {55304}; // "lava"
-constexpr game::StrImm light_torch_small_walltorch {55270}; // "light_torch_small_walltorch"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm the_nearest_map_flame {58672}; // "the nearest map flame"
-constexpr game::StrImm thrown {55241}; // "thrown"
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm vr_hotblade_test {52459}; // "vr_hotblade_test"
-constexpr game::StrImm vr_mock_hand_to_off_by {58677}; // "vr_mock_hand_to off by %g %g %g\n"
-constexpr game::StrImm water {58674}; // "water"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -99,13 +68,13 @@ void VR_HotBlade_TestPut (Ent self, glm::vec3 xTo, game::Str xWhat)
 	glm::vec3 tip = qc::VR_HotBlade_TestTip (self);
 	if (qveq (tip, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
-		bi::dprint (qstr::hotblade_test_no_blade_in_the);
+		bi::dprint (QS ("hotblade: test: no blade in the main hand\n"));
 		return;
 	}
 	glm::vec3 d = xTo - tip;
 	bi::setorigin (self, self->origin + d);
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	bi::dprint (bi::sprintf (qstr::hotblade_test_blade_put_in_s, xWhat, xTo, qbi::vlen (d)));
+	bi::dprint (bi::sprintf (QS ("hotblade: test: blade put in %s at %v (moved %.0f)\n"), xWhat, xTo, qbi::vlen (d)));
 }
 
 // vr_hotblade_test.qc:34
@@ -137,7 +106,7 @@ glm::vec3 VR_HotBlade_TestFlame (Ent self)
 		}
 		i = i + 1.0f;
 	}
-	int e = bi::find (G->world, fld::classname, qstr::light_torch_small_walltorch).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("light_torch_small_walltorch")).ofs ();
 	while (frame.turn () && e)
 	{
 		float t0 = E (e)->wt_state == 0.0f;
@@ -150,7 +119,7 @@ glm::vec3 VR_HotBlade_TestFlame (Ent self)
 			bestD = qbi::vlen ((E (e)->origin + glm::vec3 (0.0f, 0.0f, 10.0f)) - tip);
 			best = E (e)->origin + glm::vec3 (0.0f, 0.0f, 10.0f);
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::light_torch_small_walltorch).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("light_torch_small_walltorch")).ofs ();
 	}
 	return best;
 }
@@ -213,9 +182,9 @@ void VR_HotBlade_TestFrame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_hotblade_test, qstr::n0);
+	bi::cvar_set (QS ("vr_hotblade_test"), QS ("0"));
 	oldSelf = G->self.ofs ();
-	G->self = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
+	G->self = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 	if (G->self == G->world)
 	{
 		G->self = Ent (oldSelf);
@@ -267,7 +236,7 @@ void VR_HotBlade_TestFrame ()
 				                                       (E (G->self)->weapon * t5) +
 				                                           (E (G->self)->weapon2 * (h == qk::cVR_OffHand)))
 				                     .id ();
-				bi::dprint (bi::sprintf (qstr::hotblade_test_g_hand_g_s, ask, h, F (OFS_RETURN)));
+				bi::dprint (bi::sprintf (QS ("hotblade: test %g: hand %g %s\n"), ask, h, F (OFS_RETURN)));
 			}
 			h = h + 1.0f;
 		}
@@ -277,8 +246,11 @@ void VR_HotBlade_TestFrame ()
 		I (OFS_RETURN) = qc::VR_HotBlade_Desc (Ent (QI (E (G->self)->weaponinst.bits ())), E (G->self)->weapon).id ();
 		t8 = F (OFS_RETURN);
 		I (OFS_RETURN) = qc::VR_HotBlade_Desc (Ent (QI (E (G->self)->weaponinst2.bits ())), E (G->self)->weapon2).id ();
-		bi::dprint (
-		    bi::sprintf (qstr::hotblade_report_main_s_off_s, t8, F (OFS_RETURN), E (G->self)->vr_hot_hud, E (G->self)->vr_hot_hud2));
+		bi::dprint (bi::sprintf (QS ("hotblade: report: main %s; off %s; hud %g %g\n"),
+		                         t8,
+		                         F (OFS_RETURN),
+		                         E (G->self)->vr_hot_hud,
+		                         E (G->self)->vr_hot_hud2));
 		F (OFS_RETURN) = qc::VR_HotBlade_Glow (Ent (QI (E (G->self)->holsterweaponinst0.bits ())));
 		t8 = F (OFS_RETURN);
 		F (OFS_RETURN) = qc::VR_HotBlade_Glow (Ent (QI (E (G->self)->holsterweaponinst1.bits ())));
@@ -290,7 +262,8 @@ void VR_HotBlade_TestFrame ()
 		F (OFS_RETURN) = qc::VR_HotBlade_Glow (Ent (QI (E (G->self)->holsterweaponinst4.bits ())));
 		t12 = F (OFS_RETURN);
 		F (OFS_RETURN) = qc::VR_HotBlade_Glow (Ent (QI (E (G->self)->holsterweaponinst5.bits ())));
-		bi::dprint (bi::sprintf (qstr::hotblade_report_holsters_glow_g_g, t8, t9, t10, t11, t12, F (OFS_RETURN)));
+		bi::dprint (
+		    bi::sprintf (QS ("hotblade: report: holsters' glow %g %g %g %g %g %g\n"), t8, t9, t10, t11, t12, F (OFS_RETURN)));
 	}
 	else if (ask == 6.0f)
 	{
@@ -321,7 +294,7 @@ void VR_HotBlade_TestFrame ()
 		{
 			dmg = 20.0f + qc::VR_HotBlade_Extra (G->self, qk::cVR_MainHand);
 			mid = (E (near_)->absmin + E (near_)->absmax) * 0.5f;
-			bi::dprint (bi::sprintf (qstr::hotblade_test_strike_s_health_g,
+			bi::dprint (bi::sprintf (QS ("hotblade: test: strike %s (health %g, corpse %g) for %g\n"),
 			                         E (near_)->classname.bits (),
 			                         E (near_)->health,
 			                         E (near_)->vr_corpse,
@@ -337,11 +310,11 @@ void VR_HotBlade_TestFrame ()
 		f = qc::VR_HotBlade_TestFlame (game::self ());
 		if (qvne (f, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
-			qc::VR_HotBlade_TestPut (game::self (), f, qstr::the_nearest_map_flame);
+			qc::VR_HotBlade_TestPut (game::self (), f, QS ("the nearest map flame"));
 		}
 		else
 		{
-			bi::dprint (bi::sprintf (qstr::hotblade_test_no_flame_g_fire, G->vr_fire_spots));
+			bi::dprint (bi::sprintf (QS ("hotblade: test: no flame (%g fire spots)\n"), G->vr_fire_spots));
 		}
 	}
 	else
@@ -366,17 +339,17 @@ void VR_HotBlade_TestFrame ()
 			{
 				if (ask == 8.0f)
 				{
-					ternary_77517 = qstr::lava.id ();
+					ternary_77517 = QS ("lava").id ();
 				}
 				else
 				{
-					ternary_77517 = qstr::water.id ();
+					ternary_77517 = QS ("water").id ();
 				}
 				qc::VR_HotBlade_TestPut (game::self (), l, game::Str (ternary_77517));
 			}
 			else
 			{
-				bi::dprint (qstr::hotblade_test_none_near_nl);
+				bi::dprint (QS ("hotblade: test: none near\n"));
 			}
 		}
 		else if (ask == 9.0f)
@@ -390,7 +363,7 @@ void VR_HotBlade_TestFrame ()
 				frame.loop ();
 				if (!t)
 					break;
-				t8 = QCPP_SEQ (E (t)->classname, qstr::light_torch_small_walltorch);
+				t8 = QCPP_SEQ (E (t)->classname, QS ("light_torch_small_walltorch"));
 				if (QI (t8))
 				{
 					t9 = E (t)->wt_state == 0.0f;
@@ -409,7 +382,7 @@ void VR_HotBlade_TestFrame ()
 			}
 			if (best == G->world.ofs ())
 			{
-				t = bi::find (G->world, fld::classname, qstr::light_torch_small_walltorch).ofs ();
+				t = bi::find (G->world, fld::classname, QS ("light_torch_small_walltorch")).ofs ();
 				for (;;)
 				{
 					frame.loop ();
@@ -425,12 +398,12 @@ void VR_HotBlade_TestFrame ()
 						bestD = qbi::vlen (E (t)->origin - E (G->self)->origin);
 						best = t;
 					}
-					t = bi::find (Ent (t), fld::classname, qstr::light_torch_small_walltorch).ofs ();
+					t = bi::find (Ent (t), fld::classname, QS ("light_torch_small_walltorch")).ofs ();
 				}
 			}
 			if (best != G->world.ofs ())
 			{
-				qc::VR_WallTorch_Grip (Ent (best), G->self, qk::cVR_OffHand, qstr::hotblade_test);
+				qc::VR_WallTorch_Grip (Ent (best), G->self, qk::cVR_OffHand, QS ("hotblade test"));
 			}
 		}
 		else if (ask == 10.0f)
@@ -457,19 +430,24 @@ void VR_HotBlade_TestFrame ()
 			{
 				QSETV (OFS_RETURN, qc::VR_WallTorch_Head (Ent (c)));
 				d = tip - (QV (OFS_RETURN) + (glm::vec3 (0.0f, 0.0f, 1.0f) * (6.0f * E (c)->wt_fire)));
-				bi::localcmd (bi::sprintf (qstr::vr_mock_hand_to_off_by, d.x, d.y, d.z));
+				bi::localcmd (bi::sprintf (QS ("vr_mock_hand_to off by %g %g %g\n"), d.x, d.y, d.z));
 				F (OFS_RETURN) = qbi::vlen (d);
-				bi::dprint (bi::sprintf (qstr::hotblade_test_the_off_hand_s, F (OFS_RETURN), d.x, d.y, d.z));
+				bi::dprint (
+				    bi::sprintf (QS ("hotblade: test: the off hand's torch's flame brought to the blade (moved %.0f: by %g %g %g)\n"),
+				                 F (OFS_RETURN),
+				                 d.x,
+				                 d.y,
+				                 d.z));
 			}
 			else
 			{
-				bi::dprint (qstr::hotblade_test_no_lit_torch_in);
+				bi::dprint (QS ("hotblade: test: no lit torch in the off hand\n"));
 			}
 		}
 		else if (ask == 12.0f)
 		{
 			n = 0.0f;
-			w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+			w = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 			for (;;)
 			{
 				frame.loop ();
@@ -482,18 +460,21 @@ void VR_HotBlade_TestFrame ()
 					I (OFS_RETURN) = qc::VR_HotBlade_Desc (E (w)->weaponinst, E (w)->weapon).id ();
 					t8 = F (OFS_RETURN);
 					F (OFS_RETURN) = qbi::vlen (E (w)->velocity);
-					bi::dprint (bi::sprintf (qstr::hotblade_lying_s_sent_2f_speed, t8, E (w)->vr_hot_glow, F (OFS_RETURN)));
+					bi::dprint (bi::sprintf (QS ("hotblade: lying: %s; sent %.2f speed %.0f\n"),
+					                         t8,
+					                         E (w)->vr_hot_glow,
+					                         F (OFS_RETURN)));
 				}
-				w = bi::find (Ent (w), fld::classname, qstr::thrown_weapon).ofs ();
+				w = bi::find (Ent (w), fld::classname, QS ("thrown_weapon")).ofs ();
 			}
-			bi::dprint (bi::sprintf (qstr::hotblade_lying_g_blades_nl, n));
+			bi::dprint (bi::sprintf (QS ("hotblade: lying: %g blades\n"), n));
 		}
 		else if ((ask == 13.0f) || (ask == 14.0f))
 		{
 			wid = E (G->self)->weapon;
 			if (wid == WID_FIST)
 			{
-				bi::dprint (qstr::hotblade_test_nothing_in_the_main);
+				bi::dprint (QS ("hotblade: test: nothing in the main hand\n"));
 				// vector from = VRGetHandPos(cVR_MainHand);
 			}
 			else
@@ -537,12 +518,13 @@ void VR_HotBlade_TestFrame ()
 						from = mid_77541 - (v3 * (24.0f + t8));
 						bi::traceline (from, mid_77541, 0.0f, G->self);
 						F (OFS_RETURN) = qbi::vlen (mid_77541 - from);
-						bi::dprint (bi::sprintf (qstr::hotblade_test_aimed_at_s_from,
-						                         E (aim)->classname.bits (),
-						                         from,
-						                         F (OFS_RETURN),
-						                         E (G->trace_ent)->classname.bits (),
-						                         G->trace_fraction));
+						bi::dprint (
+						    bi::sprintf (QS ("hotblade: test: aimed at %s from %v (%.0f away), on the way: %s at %.2f\n"),
+						                 E (aim)->classname.bits (),
+						                 from,
+						                 F (OFS_RETURN),
+						                 E (G->trace_ent)->classname.bits (),
+						                 G->trace_fraction));
 					}
 					// entity thrown = CreateThrownWeapon(self, wid, self.weaponflags, self.weaponinst, from, VRGetHandRot(cVR_MainHand),
 				}
@@ -578,15 +560,19 @@ void VR_HotBlade_TestFrame ()
 					Ent (thrown).set (&qfields::vr_rigid, 1.0f);
 					if (ask == 13.0f)
 					{
-						ternary_77546 = qstr::thrown.id ();
+						ternary_77546 = QS ("thrown").id ();
 					}
 					else
 					{
-						ternary_77546 = qstr::dropped.id ();
+						ternary_77546 = QS ("dropped").id ();
 					}
 					t8 = qbi::vlen (vel);
 					I (OFS_RETURN) = qc::VR_HotBlade_Desc (E (thrown)->weaponinst, wid).id ();
-					bi::dprint (bi::sprintf (qstr::hotblade_test_weapon_g_s_at, wid, ternary_77546, t8, F (OFS_RETURN)));
+					bi::dprint (bi::sprintf (QS ("hotblade: test: weapon %g %s at %.0f u/s (%s)\n"),
+					                         wid,
+					                         ternary_77546,
+					                         t8,
+					                         F (OFS_RETURN)));
 				}
 				qc::VRSetHandEmpty (G->self, qk::cVR_MainHand);
 				qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);

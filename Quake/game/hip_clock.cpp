@@ -19,7 +19,6 @@ constexpr int clock_think = 6493;
 constexpr int clock_firstthink = 6494;
 constexpr int func_clock = 6495;
 } // namespace fnum
-constexpr int clockStrImm = 62095; // "clock": its string immediate (the classname)
 
 using game::Ent;
 using game::FnFrame;
@@ -99,7 +98,7 @@ void func_clock (Ent self)
 	// (a spawn function's body stays here, its self from the global: the map keys it reads are fgdgen's)
 	const FnFrame frame (fnum::func_clock);
 	const float time = game::glob<QG_VIEW> ().time;
-	self.set (&qfields::classname, game::Str::imm (clockStrImm));
+	self.set (&qfields::classname, QS ("clock"));
 	self.set (&qfields::think, game::Fn (fnum::clock_firstthink));
 	self.set (&qfields::nextthink, time + 0.1f);
 	self.set (&qfields::ltime, time);

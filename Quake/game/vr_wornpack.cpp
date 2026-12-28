@@ -58,43 +58,6 @@ constexpr int item_vr_enfpack = 25218;
 constexpr int backpack_think = 876;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_landing_at_1f_m_s {72213}; // "a landing at %.1f m/s"
-constexpr game::StrImm backpack {60523}; // "backpack"
-constexpr game::StrImm blast {63823}; // "blast"
-constexpr game::StrImm down_already {72202}; // "down already"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm fire {55238}; // "fire"
-constexpr game::StrImm gibbed {57819}; // "gibbed"
-constexpr game::StrImm hand_g_s_hold_force_0f {72199}; // "hand %g's hold: force %.0f N, the held point %.2f units o..."
-constexpr game::StrImm held_3f_s_pull_0f_n {72203}; // "held %.3f s: pull %.0f N (%g hands)"
-constexpr game::StrImm hit {53771}; // "hit"
-constexpr game::StrImm its_wearer_dead_takeable_shells_g {72205}; // "its wearer dead: takeable (shells %g nails %g)"
-constexpr game::StrImm its_wearer_gone {72209}; // "its wearer gone"
-constexpr game::StrImm its_wearer_removed_the_pack_with {72208}; // "its wearer removed: the pack with it"
-constexpr game::StrImm landing {72214}; // "landing"
-constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
-constexpr game::StrImm pack_of_s_torn_off_s {72198}; // "pack of %s torn off (%s)"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
-constexpr game::StrImm pulled_at_0f_n_g_hands {72201}; // "pulled at %.0f N (%g hands): %s lifted by its pack (%s), ..."
-constexpr game::StrImm pulled_at_0f_n_s_can {72200}; // "pulled at %.0f N: %s can't be lifted now"
-constexpr game::StrImm s_lost_its_pack_alive_reserve {72197}; // "%s lost its pack alive: reserve now %g (shells in the pac..."
-constexpr game::StrImm s_on_its_pack_1f_units {72212}; // "%s on its pack (%.1f units off): %.1f damage counted, %.1..."
-constexpr game::StrImm s_removed_its_pack_with_it {72206}; // "%s removed: its pack with it"
-constexpr game::StrImm s_wears_a_pack {72211}; // "%s wears a pack"
-constexpr game::StrImm standing {58499}; // "standing"
-constexpr game::StrImm taken {57365}; // "taken"
-constexpr game::StrImm tug_0f_n_g_hands_main {72204}; // "tug: %.0f N (%g hands; main %.1f, off %.1f units)"
-constexpr game::StrImm vr_adpoison {70635}; // "vr_adpoison"
-constexpr game::StrImm vr_ag_weapon {54163}; // "vr_ag_weapon"
-constexpr game::StrImm vr_fueltank_gone {72207}; // "vr_fueltank_gone"
-constexpr game::StrImm vr_fueltank_worn {55117}; // "vr_fueltank_worn"
-constexpr game::StrImm vr_wornpack {58772}; // "vr_wornpack"
-constexpr game::StrImm wornpack_s_nl {72193}; // "wornpack: %s\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -109,7 +72,7 @@ void VR_WP_Log (Str s)
 	QCPP_FN (VR_WP_Log);
 	if (qbi::cvar_hget (G->cvarh_vr_worn_backpack_debug) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::wornpack_s_nl, s));
+		bi::dprint (bi::sprintf (QS ("wornpack: %s\n"), s));
 	}
 }
 
@@ -223,9 +186,11 @@ void VR_WP_Lose (Ent pk, Ent g_)
 		g_.set (&qfields::vr_ag_main_reserve, E (g_)->vr_ag_main_reserve - n);
 	}
 	qc::VR_WP_Stock (pk, g_);
-	qc::VR_WP_Log (Str (QI (
-	    bi::sprintf (qstr::s_lost_its_pack_alive_reserve, E (g_)->classname.bits (), E (g_)->vr_ag_reserve, E (pk)->ammo_shells)
-	        .bits ())));
+	qc::VR_WP_Log (Str (QI (bi::sprintf (QS ("%s lost its pack alive: reserve now %g (shells in the pack %g)"),
+	                                     E (g_)->classname.bits (),
+	                                     E (g_)->vr_ag_reserve,
+	                                     E (pk)->ammo_shells)
+	                            .bits ())));
 }
 
 // vr_wornpack.qc:140
@@ -287,7 +252,7 @@ void VR_WP_Off (Ent pk, Str why)
 	// vr_wp_rip_sound = VR_WP_RIP_SOUND;
 	G->vr_wp_rip_sound = game::Str (G->VR_WP_RIP_SOUND_);
 	G->vr_wp_rip_pack = pk;
-	qc::VR_WP_Log (Str (QI (bi::sprintf (qstr::pack_of_s_torn_off_s, E (g_)->classname.bits (), why).bits ())));
+	qc::VR_WP_Log (Str (QI (bi::sprintf (QS ("pack of %s torn off (%s)"), E (g_)->classname.bits (), why).bits ())));
 }
 
 // vr_wornpack.qc:182
@@ -326,7 +291,13 @@ float VR_WP_HandPull (Ent g_, Ent pl, float pnum, float hand)
 	float s = bi::ragdollbone (g_, v0, qk::QVR_WORNPACK);
 	if (qbi::cvar_hget (G->cvarh_vr_worn_backpack_debug) >= 2.0f)
 	{
-		qc::VR_WP_Log (Str (QI (bi::sprintf (qstr::hand_g_s_hold_force_0f, hand, f, s, 0.0f - E (pl)->velocity.z).bits ())));
+		qc::VR_WP_Log (Str (QI (
+		    bi::sprintf (QS ("hand %g's hold: force %.0f N, the held point %.2f units off the hand (your fall %.0f u/s)"),
+		                 hand,
+		                 f,
+		                 s,
+		                 0.0f - E (pl)->velocity.z)
+		        .bits ())));
 	}
 	return qbi::max_ (f, s * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_lift_stiffness)));
 }
@@ -368,7 +339,8 @@ float VR_WP_Lift (Ent pk, Ent g_, Ent, float pnum, float pull, float hands)
 	float held = bi::ragdollbone (g_, v0, qk::QVR_WORNPACK);
 	if (held < 1.0f)
 	{
-		qc::VR_WP_Log (Str (QI (bi::sprintf (qstr::pulled_at_0f_n_s_can, pull, E (g_)->classname.bits ()).bits ())));
+		qc::VR_WP_Log (Str (
+		    QI (bi::sprintf (QS ("pulled at %.0f N: %s can't be lifted now"), pull, E (g_)->classname.bits ()).bits ())));
 		pk.set (&qfields::vr_wp_over_at, 0.0f);
 		return 0.0f;
 	}
@@ -377,11 +349,11 @@ float VR_WP_Lift (Ent pk, Ent g_, Ent, float pnum, float pull, float hands)
 	G->vr_wp_lift_pull = pull;
 	G->vr_wp_two_hands = hands;
 	qc::VR_WP_Log (Str (QI (
-	    bi::sprintf (qstr::pulled_at_0f_n_g_hands,
+	    bi::sprintf (QS ("pulled at %.0f N (%g hands): %s lifted by its pack (%s), held by %g hands"),
 	                 pull,
 	                 hands,
 	                 E (g_)->classname.bits (),
-	                 down != 0.0f ? qstr::down_already.id () : qstr::standing.id (),
+	                 down != 0.0f ? QS ("down already").id () : QS ("standing").id (),
 	                 held)
 	        .bits ())));
 	return 1.0f;
@@ -397,8 +369,8 @@ void VR_WP_Pull (Ent pk, Ent g_, Ent pl, float pnum, float pull, float hands)
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_worn_backpack_debug) >= 2.0f)
 	{
-		qc::VR_WP_Log (
-		    Str (QI (bi::sprintf (qstr::held_3f_s_pull_0f_n, G->time - E (pk)->vr_wp_hold_at, pull, hands).bits ())));
+		qc::VR_WP_Log (Str (QI (
+		    bi::sprintf (QS ("held %.3f s: pull %.0f N (%g hands)"), G->time - E (pk)->vr_wp_hold_at, pull, hands).bits ())));
 	}
 	if ((G->time - E (pk)->vr_wp_hold_at) < qk::VR_WP_PULL_SETTLE)
 	{
@@ -421,16 +393,16 @@ void VR_WP_Pulls (Ent pk, Ent g_)
 		float t0 = QF (pl) && (pnum <= 16.0f);
 		if (QI (t0))
 		{
-			t1 = QI (QCPP_SEQ (E (pl)->classname, qstr::player));
+			t1 = QI (QCPP_SEQ (E (pl)->classname, QS ("player")));
 			if (!t1)
 			{
-				bi::find (Ent (pl), fld::classname, qstr::player);
+				bi::find (Ent (pl), fld::classname, QS ("player"));
 			}
 			t1 = QI (QF (t1) || F (OFS_RETURN));
 		}
 		if (!(t0 && QF (t1)))
 			break;
-		if (QCPP_SEQ (E (pl)->classname, qstr::player))
+		if (QCPP_SEQ (E (pl)->classname, QS ("player")))
 		{
 			float pm = qc::VR_WP_HandPull (g_, Ent (pl), pnum, qk::cVR_MainHand);
 			float po = qc::VR_WP_HandPull (g_, Ent (pl), pnum, qk::cVR_OffHand);
@@ -474,16 +446,16 @@ void VR_WP_Tug (Ent pk, Ent g_)
 		float t0 = QF (pl) && (pnum <= 16.0f);
 		if (QI (t0))
 		{
-			t1 = QI (QCPP_SEQ (E (pl)->classname, qstr::player));
+			t1 = QI (QCPP_SEQ (E (pl)->classname, QS ("player")));
 			if (!t1)
 			{
-				bi::find (Ent (pl), fld::classname, qstr::player);
+				bi::find (Ent (pl), fld::classname, QS ("player"));
 			}
 			t1 = QI (QF (t1) || F (OFS_RETURN));
 		}
 		if (!(t0 && QF (t1)))
 			break;
-		if (QCPP_SEQ (E (pl)->classname, qstr::player))
+		if (QCPP_SEQ (E (pl)->classname, QS ("player")))
 		{
 			v0.x = 5.0f;
 			v0.y = pnum;
@@ -507,7 +479,8 @@ void VR_WP_Tug (Ent pk, Ent g_)
 				pk.set (&qfields::vr_wp_peak, F (OFS_RETURN));
 				if (qbi::cvar_hget (G->cvarh_vr_worn_backpack_debug) >= 2.0f)
 				{
-					qc::VR_WP_Log (Str (QI (bi::sprintf (qstr::tug_0f_n_g_hands_main, force, hands, sm, so).bits ())));
+					qc::VR_WP_Log (Str (QI (
+					    bi::sprintf (QS ("tug: %.0f N (%g hands; main %.1f, off %.1f units)"), force, hands, sm, so).bits ())));
 				}
 				if (qc::VR_WP_Lift (pk, g_, Ent (pl), pnum, force, hands) != 0.0f)
 				{
@@ -549,8 +522,8 @@ void VR_WP_Dead (Ent pk)
 	pk.set (&qfields::nextthink, G->time);
 	// (no fading while it is worn)
 	pk.set (&qfields::nextthink2, 0.0f);
-	qc::VR_WP_Log (Str (
-	    QI (bi::sprintf (qstr::its_wearer_dead_takeable_shells_g, E (pk)->ammo_shells, E (pk)->ammo_nails).bits ())));
+	qc::VR_WP_Log (Str (QI (
+	    bi::sprintf (QS ("its wearer dead: takeable (shells %g nails %g)"), E (pk)->ammo_shells, E (pk)->ammo_nails).bits ())));
 }
 
 // vr_wornpack.qc:388
@@ -571,7 +544,7 @@ void VR_AG_RemoveWith (Ent e)
 	}
 	if (QF (t0) && t1)
 	{
-		qc::VR_WP_Log (Str (QI (bi::sprintf (qstr::s_removed_its_pack_with_it, E (e)->classname.bits ()).bits ())));
+		qc::VR_WP_Log (Str (QI (bi::sprintf (QS ("%s removed: its pack with it"), E (e)->classname.bits ()).bits ())));
 		bi::remove (Ent (pk));
 		G->vr_ag_removed_with = G->vr_ag_removed_with + 1.0f;
 	}
@@ -589,14 +562,14 @@ void VR_AG_RemoveWith (Ent e)
 		t0 = QI (QF (w) && QF (t0));
 		if (t0)
 		{
-			t1 = QCPP_SEQ (E (w)->classname, qstr::vr_ag_weapon);
+			t1 = QCPP_SEQ (E (w)->classname, QS ("vr_ag_weapon"));
 		}
 		if (QF (t0) && t1)
 		{
 			if (E (w)->weapon == WID_CHAINSAW)
 			{
 				// (its engine's loop)
-				qc::sound (Ent (w), qk::CHAN_WEAPON, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
+				qc::sound (Ent (w), qk::CHAN_WEAPON, QS ("misc/null.wav"), 1.0f, qk::ATTN_NORM);
 			}
 			Ent (w).set (&qfields::weaponinst, G->world);
 			bi::remove (Ent (w));
@@ -606,7 +579,7 @@ void VR_AG_RemoveWith (Ent e)
 	}
 	e.set (&qfields::vr_ag_prop2, G->world);
 	e.set (&qfields::vr_ag_prop, G->world);
-	int t = bi::find (G->world, fld::classname, qstr::vr_fueltank_worn).ofs ();
+	int t = bi::find (G->world, fld::classname, QS ("vr_fueltank_worn")).ofs ();
 	while (frame.turn () && t)
 	{
 		if (E (t)->owner == e)
@@ -614,11 +587,11 @@ void VR_AG_RemoveWith (Ent e)
 			qc::VR_FuelTank_Hush (Ent (t));
 			Ent (t).set (&qfields::vr_fuellink, G->world);
 			// (find goes on past it)
-			Ent (t).set (&qfields::classname, qstr::vr_fueltank_gone);
+			Ent (t).set (&qfields::classname, QS ("vr_fueltank_gone"));
 			bi::remove (Ent (t));
 			G->vr_ag_removed_with = G->vr_ag_removed_with + 1.0f;
 		}
-		t = bi::find (Ent (t), fld::classname, qstr::vr_fueltank_worn).ofs ();
+		t = bi::find (Ent (t), fld::classname, QS ("vr_fueltank_worn")).ofs ();
 	}
 	t0 = E (e)->vr_ag_poser.ofs ();
 	if (t0)
@@ -647,7 +620,7 @@ void VR_WP_Think (Ent self)
 	if (qc::VR_AG_Freed (Ent (g_)) && (E (g_)->vr_wp_pack.ofs () == pk))
 	{
 		// (removed outright, not dying: never a pack left behind)
-		qc::VR_WP_Log (qstr::its_wearer_removed_the_pack_with);
+		qc::VR_WP_Log (QS ("its wearer removed: the pack with it"));
 		bi::remove (Ent (pk));
 		return;
 	}
@@ -670,7 +643,7 @@ void VR_WP_Think (Ent self)
 			bi::remove (Ent (pk));
 			return;
 		}
-		if (QCPP_SEQ (E (g_)->model, qstr::empty) || E (g_)->MG_deferred)
+		if (QCPP_SEQ (E (g_)->model, QS ("")) || E (g_)->MG_deferred)
 		{
 			return;
 		}
@@ -685,7 +658,7 @@ void VR_WP_Think (Ent self)
 	if (QCPP_ENOT (g_) || E (g_)->vr_wp_pack.ofs () != pk)
 	{
 		// (removed, faded)
-		qc::VR_WP_Rip (Ent (pk), qstr::its_wearer_gone, E (pk)->velocity);
+		qc::VR_WP_Rip (Ent (pk), QS ("its wearer gone"), E (pk)->velocity);
 		return;
 	}
 	if (E (g_)->health <= 0.0f && E (pk)->vr_wp_state == qk::VR_WP_WORN)
@@ -693,13 +666,13 @@ void VR_WP_Think (Ent self)
 		// (its loot counted as it drops it: VR_WP_DeathLoot)
 		qc::VR_WP_Dead (Ent (pk));
 	}
-	if (QCPP_SEQ (E (g_)->model, qstr::empty) || E (g_)->MG_deferred)
+	if (QCPP_SEQ (E (g_)->model, QS ("")) || E (g_)->MG_deferred)
 	{
 		// (unseen with it)
-		bi::setmodel (Ent (pk), qstr::empty);
+		bi::setmodel (Ent (pk), QS (""));
 		return;
 	}
-	if (QCPP_SEQ (E (pk)->model, qstr::empty))
+	if (QCPP_SEQ (E (pk)->model, QS ("")))
 	{
 		bi::setmodel (Ent (pk), qc::VR_WP_Model (E (pk)->vr_ag_kind));
 	}
@@ -723,7 +696,7 @@ void VR_WP_Think (Ent self)
 		v1.x = t0;
 		v1.y = t1;
 		v1.z = 250.0f;
-		qc::VR_WP_Rip (Ent (pk), qstr::gibbed, v0 + v1);
+		qc::VR_WP_Rip (Ent (pk), QS ("gibbed"), v0 + v1);
 		return;
 	}
 	if (bi::isragdoll (Ent (g_)) != 0.0f)
@@ -781,7 +754,7 @@ float VR_WP_Packless (Ent e)
 Str VR_WP_Model (float kind)
 {
 	QCPP_VM ();
-	return kind == 1.0f ? Str::engine ("progs/vrenfpack.mdl") : Str (qstr::progs_backpack_mdl); // (VR_AM_ENFORCER)
+	return kind == 1.0f ? Str::engine ("progs/vrenfpack.mdl") : Str (QS ("progs/backpack.mdl")); // (VR_AM_ENFORCER)
 }
 
 // vr_wornpack.qc:539
@@ -803,8 +776,8 @@ void VR_WP_Spawn (Ent e)
 	// precache_sound(VR_WP_RIP_SOUND);
 	bi::precache_sound (Str (G->VR_WP_RIP_SOUND_));
 	int pk = bi::spawn ().ofs ();
-	Ent (pk).set (&qfields::classname, qstr::vr_wornpack);
-	Ent (pk).set (&qfields::netname, qstr::backpack);
+	Ent (pk).set (&qfields::classname, QS ("vr_wornpack"));
+	Ent (pk).set (&qfields::netname, QS ("backpack"));
 	bi::setmodel (Ent (pk), model);
 	Ent (pk).set (&qfields::vr_ag_kind, E (e)->vr_ag_kind);
 	qc::VR_WP_Size (Ent (pk));
@@ -819,7 +792,7 @@ void VR_WP_Spawn (Ent e)
 	e.set (&qfields::vr_wp_worn, 1.0f);
 	e.set (&qfields::vr_wp_had, 1.0f);
 	bi::setorigin (Ent (pk), E (e)->origin);
-	qc::VR_WP_Log (Str (QI (bi::sprintf (qstr::s_wears_a_pack, E (e)->classname.bits ()).bits ())));
+	qc::VR_WP_Log (Str (QI (bi::sprintf (QS ("%s wears a pack"), E (e)->classname.bits ()).bits ())));
 }
 
 /*QUAKED item_vr_enfpack (0 .5 .5) (-7 -10 0) (7 10 28)
@@ -841,7 +814,7 @@ void item_vr_enfpack (Ent self)
 	bi::setmodel (self, model);
 	bi::setsize (self, glm::vec3 (-7.0f, -10.0f, 0.0f) * s, glm::vec3 (7.0f, 10.0f, 28.0f) * s);
 	self.set (&qfields::classname, Str::engine ("item_vr_enfpack")); // (kept for the toolgun's permanent placements)
-	self.set (&qfields::netname, qstr::backpack);
+	self.set (&qfields::netname, QS ("backpack"));
 	self.set (&qfields::think2, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::nextthink2, 0.0f);
 	qc::VR_AM_Row (1.0f); // (the loot an enforcer's pack holds: VR_WP_Stock's)
@@ -880,19 +853,19 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	{
 		return;
 	}
-	if (QCPP_SEQ (E (inflictor)->classname, qstr::vr_adpoison) || (E (inflictor)->vr_adgun_poison > 0.0f))
+	if (QCPP_SEQ (E (inflictor)->classname, QS ("vr_adpoison")) || (E (inflictor)->vr_adgun_poison > 0.0f))
 	{
 		// (poison: the pack doesn't mind)
 		return;
 	}
 	float share = 1.0f;
-	int kind = qstr::hit.id ();
+	int kind = QS ("hit").id ();
 	float d = 0.0f;
 	if (G->hit_kind == qk::QVR_HITKIND_SPLASH)
 	{
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool_blast);
 		share = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
-		kind = qstr::blast.id ();
+		kind = QS ("blast").id ();
 	}
 	else
 	{
@@ -902,7 +875,7 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 		{
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool_fire);
 			share = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
-			kind = qstr::fire.id ();
+			kind = QS ("fire").id ();
 		}
 		else
 		{
@@ -926,8 +899,14 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	G->vr_wp_hit_counted = take * share;
 	Ent (pk).set (&qfields::vr_wp_dmg, E (pk)->vr_wp_dmg + G->vr_wp_hit_counted);
 	float pool = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool));
-	qc::VR_WP_Log (Str (
-	    QI (bi::sprintf (qstr::s_on_its_pack_1f_units, kind, d, G->vr_wp_hit_counted, E (pk)->vr_wp_dmg, pool).bits ())));
+	qc::VR_WP_Log (Str (QI (
+	    bi::sprintf (QS ("%s on its pack (%.1f units off): %.1f damage counted, %.1f of %g"),
+	                 kind,
+	                 d,
+	                 G->vr_wp_hit_counted,
+	                 E (pk)->vr_wp_dmg,
+	                 pool)
+	        .bits ())));
 	float t0 = (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT);
 	float t1 = (t0 != 0.0f) && (E (targ)->enemy == G->world);
 	t0 = t0 && t1;
@@ -956,7 +935,7 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	}
 	if (!QI (torn))
 	{
-		if (QCPP_SEQ (kind, qstr::hit))
+		if (QCPP_SEQ (kind, QS ("hit")))
 		{
 			t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_hit_roll)) * take;
 			float chance = qbi::min_ (1.0f, t0 / qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_hit_ref)));
@@ -970,11 +949,11 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	{
 		return;
 	}
-	glm::vec3 from = QCPP_SEQ (kind, qstr::hit) ? G->vr_hr_at : bi::limbpiece (targ, 0.0f, 22.0f);
+	glm::vec3 from = QCPP_SEQ (kind, QS ("hit")) ? G->vr_hr_at : bi::limbpiece (targ, 0.0f, 22.0f);
 	glm::vec3 dir = qbi::normalize (
 	    from - (qveq (E (inflictor)->origin, from) ? E (attacker)->origin : E (inflictor)->origin));
 	qc::VR_WP_Rip (Ent (pk),
-	               Str (QCPP_SEQ (kind, qstr::hit) ? qstr::hit.id () : kind),
+	               Str (QCPP_SEQ (kind, QS ("hit")) ? QS ("hit").id () : kind),
 	               (E (targ)->velocity + (dir * 180.0f)) + glm::vec3 (0.0f, 0.0f, 120.0f));
 }
 
@@ -990,19 +969,19 @@ void VR_WP_Impact (Ent m, glm::vec3, float xSpeed)
 	{
 		return;
 	}
-	qc::VR_WP_Log (Str (QI (bi::sprintf (qstr::a_landing_at_1f_m_s, xSpeed).bits ())));
-	qc::VR_WP_Rip (Ent (pk), qstr::landing, (E (m)->velocity * 0.5f) + glm::vec3 (0.0f, 0.0f, 160.0f));
+	qc::VR_WP_Log (Str (QI (bi::sprintf (QS ("a landing at %.1f m/s"), xSpeed).bits ())));
+	qc::VR_WP_Rip (Ent (pk), QS ("landing"), (E (m)->velocity * 0.5f) + glm::vec3 (0.0f, 0.0f, 160.0f));
 }
 
 // vr_wornpack.qc:696
 void VR_WP_Taken (Ent e)
 {
 	QCPP_FN (VR_WP_Taken);
-	if (QCPP_SNE (E (e)->classname, qstr::vr_wornpack) || (E (e)->vr_wp_state == qk::VR_WP_OFF))
+	if (QCPP_SNE (E (e)->classname, QS ("vr_wornpack")) || (E (e)->vr_wp_state == qk::VR_WP_OFF))
 	{
 		return;
 	}
-	qc::VR_WP_Off (e, qstr::taken);
+	qc::VR_WP_Off (e, QS ("taken"));
 	e.set (&qfields::think, game::Fn (fnum::backpack_think));
 	e.set (&qfields::nextthink, G->time + 0.0199999996f);
 	e.set (&qfields::nextthink2, G->time + 120.0f);

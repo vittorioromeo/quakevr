@@ -16,26 +16,6 @@ namespace fnum
 {
 constexpr int monster_spikemine = 7037;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm demon_ddeath_wav {55572}; // "demon/ddeath.wav"
-constexpr game::StrImm demon_dhit2_wav {55573}; // "demon/dhit2.wav"
-constexpr game::StrImm demon_djump_wav {55574}; // "demon/djump.wav"
-constexpr game::StrImm demon_dpain1_wav {55575}; // "demon/dpain1.wav"
-constexpr game::StrImm demon_idle1_wav {55576}; // "demon/idle1.wav"
-constexpr game::StrImm demon_sight2_wav {53632}; // "demon/sight2.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm hipnotic {62108}; // "Hipnotic"
-constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
-constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
-constexpr game::StrImm sound_demon_ddeath_wav {62246}; // "sound/demon/ddeath.wav"
-constexpr game::StrImm sound_demon_dhit2_wav {62205}; // "sound/demon/dhit2.wav"
-constexpr game::StrImm sound_demon_djump_wav {62206}; // "sound/demon/djump.wav"
-constexpr game::StrImm sound_demon_dpain1_wav {62247}; // "sound/demon/dpain1.wav"
-constexpr game::StrImm sound_demon_idle1_wav {62248}; // "sound/demon/idle1.wav"
-constexpr game::StrImm sound_demon_sight2_wav {62249}; // "sound/demon/sight2.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -48,15 +28,15 @@ void monster_spikemine (Ent self)
 {
 	QCPP_FN (monster_spikemine);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/demon/ddeath.wav", "sound/demon/dhit2.wav", "sound/demon/djump.wav", "sound/demon/dpain1.wav") && VR_Has4("sound/demon/i
-	float t0 = qc::VR_Has4 (qstr::sound_demon_ddeath_wav,
-	                        qstr::sound_demon_dhit2_wav,
-	                        qstr::sound_demon_djump_wav,
-	                        qstr::sound_demon_dpain1_wav);
+	float t0 = qc::VR_Has4 (QS ("sound/demon/ddeath.wav"),
+	                        QS ("sound/demon/dhit2.wav"),
+	                        QS ("sound/demon/djump.wav"),
+	                        QS ("sound/demon/dpain1.wav"));
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_demon_idle1_wav, qstr::sound_demon_sight2_wav, qstr::empty, qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (QS ("sound/demon/idle1.wav"), QS ("sound/demon/sight2.wav"), QS (""), QS (""));
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), QS ("Hipnotic"))))
 	{
 		return;
 	}
@@ -65,18 +45,18 @@ void monster_spikemine (Ent self)
 		bi::remove (self);
 		return;
 	}
-	bi::precache_model (qstr::progs_demon_mdl);
-	bi::precache_model (qstr::progs_h_demon_mdl);
-	bi::precache_sound (qstr::demon_ddeath_wav);
-	bi::precache_sound (qstr::demon_dhit2_wav);
-	bi::precache_sound (qstr::demon_djump_wav);
-	bi::precache_sound (qstr::demon_dpain1_wav);
-	bi::precache_sound (qstr::demon_idle1_wav);
-	bi::precache_sound (qstr::demon_sight2_wav);
+	bi::precache_model (QS ("progs/demon.mdl"));
+	bi::precache_model (QS ("progs/h_demon.mdl"));
+	bi::precache_sound (QS ("demon/ddeath.wav"));
+	bi::precache_sound (QS ("demon/dhit2.wav"));
+	bi::precache_sound (QS ("demon/djump.wav"));
+	bi::precache_sound (QS ("demon/dpain1.wav"));
+	bi::precache_sound (QS ("demon/idle1.wav"));
+	bi::precache_sound (QS ("demon/sight2.wav"));
 	qc::monster_add_to_counter (self);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (self, qstr::progs_demon_mdl);
+	bi::setmodel (self, QS ("progs/demon.mdl"));
 	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 }
 } // namespace qc

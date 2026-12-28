@@ -106,261 +106,6 @@ constexpr int MGH_NextArena = 1900;
 constexpr int FoundTarget = 629;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm check_monsters_killed_as_any_other {55715}; // "check monsters killed as any other wave\n"
-constexpr game::StrImm check_monsters_killed_as_boss_wave {55714}; // "check monsters killed as boss wave\n"
-constexpr game::StrImm checking_kills {55710}; // "checking kills: "
-constexpr game::StrImm demon {55685}; // "demon"
-constexpr game::StrImm demon_ddeath_wav {55572}; // "demon/ddeath.wav"
-constexpr game::StrImm demon_dhit2_wav {55573}; // "demon/dhit2.wav"
-constexpr game::StrImm demon_djump_wav {55574}; // "demon/djump.wav"
-constexpr game::StrImm demon_dpain1_wav {55575}; // "demon/dpain1.wav"
-constexpr game::StrImm demon_idle1_wav {55576}; // "demon/idle1.wav"
-constexpr game::StrImm demon_sight2_wav {53632}; // "demon/sight2.wav"
-constexpr game::StrImm didn_t_find_key_with_matching {55661}; // "didn't find key with matching spawnflag. Return last: "
-constexpr game::StrImm dog_dattack1_wav {55568}; // "dog/dattack1.wav"
-constexpr game::StrImm dog_ddeath_wav {55569}; // "dog/ddeath.wav"
-constexpr game::StrImm dog_dpain1_wav {55570}; // "dog/dpain1.wav"
-constexpr game::StrImm dog_dsight_wav {53637}; // "dog/dsight.wav"
-constexpr game::StrImm dog_idle_wav {55571}; // "dog/idle.wav"
-constexpr game::StrImm double_demon {55684}; // "double demon"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm enforcer_death1_wav {55588}; // "enforcer/death1.wav"
-constexpr game::StrImm enforcer_enfire_wav {55589}; // "enforcer/enfire.wav"
-constexpr game::StrImm enforcer_enfstop_wav {55590}; // "enforcer/enfstop.wav"
-constexpr game::StrImm enforcer_idle1_wav {55591}; // "enforcer/idle1.wav"
-constexpr game::StrImm enforcer_pain1_wav {55592}; // "enforcer/pain1.wav"
-constexpr game::StrImm enforcer_pain2_wav {55593}; // "enforcer/pain2.wav"
-constexpr game::StrImm enforcer_sight1_wav {53647}; // "enforcer/sight1.wav"
-constexpr game::StrImm enforcer_sight2_wav {53648}; // "enforcer/sight2.wav"
-constexpr game::StrImm enforcer_sight3_wav {53649}; // "enforcer/sight3.wav"
-constexpr game::StrImm enforcer_sight4_wav {53650}; // "enforcer/sight4.wav"
-constexpr game::StrImm error_no_info_horde_key_nl {55660}; // "ERROR: No info_horde_key!\n"
-constexpr game::StrImm error_should_not_spawn_boss_squad {55700}; // "ERROR: should not spawn boss squad in army wave\n"
-constexpr game::StrImm error_unrecognized_squad_name_nl {55687}; // "ERROR: unrecognized squad name!\n"
-constexpr game::StrImm gold_keys_nl {55630}; // " gold keys\n"
-constexpr game::StrImm hknight_attack1_wav {55561}; // "hknight/attack1.wav"
-constexpr game::StrImm hknight_death1_wav {55562}; // "hknight/death1.wav"
-constexpr game::StrImm hknight_grunt_wav {55567}; // "hknight/grunt.wav"
-constexpr game::StrImm hknight_hit_wav {55564}; // "hknight/hit.wav"
-constexpr game::StrImm hknight_idle_wav {55566}; // "hknight/idle.wav"
-constexpr game::StrImm hknight_pain1_wav {55563}; // "hknight/pain1.wav"
-constexpr game::StrImm hknight_sight1_wav {53639}; // "hknight/sight1.wav"
-constexpr game::StrImm hknight_slash1_wav {55565}; // "hknight/slash1.wav"
-constexpr game::StrImm horde_event {55719}; // "horde_event"
-constexpr game::StrImm horde_g {55732}; // "horde%g"
-constexpr game::StrImm horde_kill_streak_g_nl {55731}; // "Horde kill streak: %g\n"
-constexpr game::StrImm horde_manager {55655}; // "horde_manager"
-constexpr game::StrImm horde_nyom_wav {55625}; // "horde/nyom.wav"
-constexpr game::StrImm hordefindspawnpoint_found_0_valid_spawns {55693}; // "HordeFindSpawnPoint: FOUND 0 Valid spawns\n"
-constexpr game::StrImm hordefindspawnpoint_found_0_valid_spawns_2 {
-    55694}; // "HordeFindSpawnPoint: FOUND 0 Valid spawns after recheck\n"
-constexpr game::StrImm info_horde_item {55705}; // "info_horde_item"
-constexpr game::StrImm info_horde_key {55659}; // "info_horde_key"
-constexpr game::StrImm info_monster_start {55692}; // "info_monster_start"
-constexpr game::StrImm info_monster_start_boss {55689}; // "info_monster_start_boss"
-constexpr game::StrImm info_monster_start_flying {55690}; // "info_monster_start_flying"
-constexpr game::StrImm info_monster_start_ranged {55691}; // "info_monster_start_ranged"
-constexpr game::StrImm info_player_coop {55342}; // "info_player_coop"
-constexpr game::StrImm intermission_running {55726}; // " intermission running."
-constexpr game::StrImm item_armor1 {51088}; // "item_armor1"
-constexpr game::StrImm item_armor2 {51089}; // "item_armor2"
-constexpr game::StrImm item_armorinv {51090}; // "item_armorInv"
-constexpr game::StrImm item_artifact_invulnerability {53997}; // "item_artifact_invulnerability"
-constexpr game::StrImm item_artifact_super_damage {54001}; // "item_artifact_super_damage"
-constexpr game::StrImm item_cells {51087}; // "item_cells"
-constexpr game::StrImm item_health {54263}; // "item_health"
-constexpr game::StrImm item_rockets {51083}; // "item_rockets"
-constexpr game::StrImm item_shells {51081}; // "item_shells"
-constexpr game::StrImm item_spikes {51082}; // "item_spikes"
-constexpr game::StrImm items_armor1_wav {53900}; // "items/armor1.wav"
-constexpr game::StrImm items_damage2_wav {54017}; // "items/damage2.wav"
-constexpr game::StrImm items_damage3_wav {53834}; // "items/damage3.wav"
-constexpr game::StrImm items_damage_wav {54016}; // "items/damage.wav"
-constexpr game::StrImm items_health1_wav {53894}; // "items/health1.wav"
-constexpr game::StrImm items_protect2_wav {54004}; // "items/protect2.wav"
-constexpr game::StrImm items_protect3_wav {53769}; // "items/protect3.wav"
-constexpr game::StrImm items_protect_wav {54003}; // "items/protect.wav"
-constexpr game::StrImm items_r_item1_wav {53884}; // "items/r_item1.wav"
-constexpr game::StrImm key_shouldn_t_trigger_next_wave {55632}; // "key shouldn't trigger next wave!\n"
-constexpr game::StrImm key_triggers_next_wave_nl {55631}; // "key triggers next wave\n"
-constexpr game::StrImm knight_idle_wav {55559}; // "knight/idle.wav"
-constexpr game::StrImm knight_kdeath_wav {55557}; // "knight/kdeath.wav"
-constexpr game::StrImm knight_khurt_wav {55558}; // "knight/khurt.wav"
-constexpr game::StrImm knight_ksight_wav {53629}; // "knight/ksight.wav"
-constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
-constexpr game::StrImm knight_sword2_wav {54237}; // "knight/sword2.wav"
-constexpr game::StrImm maps_b_batt0_bsp {53963}; // "maps/b_batt0.bsp"
-constexpr game::StrImm maps_b_batt1_bsp {53962}; // "maps/b_batt1.bsp"
-constexpr game::StrImm maps_b_bh10_bsp {53883}; // "maps/b_bh10.bsp"
-constexpr game::StrImm maps_b_bh25_bsp {53893}; // "maps/b_bh25.bsp"
-constexpr game::StrImm maps_b_nail0_bsp {53954}; // "maps/b_nail0.bsp"
-constexpr game::StrImm maps_b_nail1_bsp {53955}; // "maps/b_nail1.bsp"
-constexpr game::StrImm maps_b_rock0_bsp {53958}; // "maps/b_rock0.bsp"
-constexpr game::StrImm maps_b_rock1_bsp {53959}; // "maps/b_rock1.bsp"
-constexpr game::StrImm maps_b_shell0_bsp {53949}; // "maps/b_shell0.bsp"
-constexpr game::StrImm maps_b_shell1_bsp {53950}; // "maps/b_shell1.bsp"
-constexpr game::StrImm maps_s_bsp {55733}; // "maps/%s.bsp"
-constexpr game::StrImm misc_basekey_wav {53969}; // "misc/basekey.wav"
-constexpr game::StrImm misc_medkey_wav {53967}; // "misc/medkey.wav"
-constexpr game::StrImm misc_runekey_wav {53968}; // "misc/runekey.wav"
-constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
-constexpr game::StrImm monster {55539}; // "monster"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm monsters_alive_nl {55544}; // " monsters alive.\n"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm n2 {54925}; // "2"
-constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm nl_nl {55709}; // "\n===============\n"
-constexpr game::StrImm nl_nl_2 {55727}; // "\n\n"
-constexpr game::StrImm no_horde_ent_found {55725}; // " no horde ent found."
-constexpr game::StrImm no_valid_spawns_wait_a_moment {55703}; // "no valid spawns, wait a moment\n"
-constexpr game::StrImm no_wavecheck {55724}; // "no wavecheck."
-constexpr game::StrImm of {55711}; // " of "
-constexpr game::StrImm ogre_ogdrag_wav {53625}; // "ogre/ogdrag.wav"
-constexpr game::StrImm ogre_ogdth_wav {55577}; // "ogre/ogdth.wav"
-constexpr game::StrImm ogre_ogidle2_wav {55579}; // "ogre/ogidle2.wav"
-constexpr game::StrImm ogre_ogidle_wav {55578}; // "ogre/ogidle.wav"
-constexpr game::StrImm ogre_ogpain1_wav {55580}; // "ogre/ogpain1.wav"
-constexpr game::StrImm ogre_ogsawatk_wav {55581}; // "ogre/ogsawatk.wav"
-constexpr game::StrImm ogre_ogwake_wav {53628}; // "ogre/ogwake.wav"
-constexpr game::StrImm picked_spawnpoint {55698}; // "picked spawnpoint: "
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm player_blocking_spawn_nl {55729}; // "player blocking spawn\n"
-constexpr game::StrImm player_is_no_longer_a_client {55540}; // "Player is no longer a client!\n"
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm players_alive_nl {55542}; // " players alive.\n"
-constexpr game::StrImm position_of_monster {55712}; // "Position of monster: "
-constexpr game::StrImm powerup_chance_was {55721}; // "powerup chance was: "
-constexpr game::StrImm progs_armor_mdl {53922}; // "progs/armor.mdl"
-constexpr game::StrImm progs_b_g_key_mdl {53986}; // "progs/b_g_key.mdl"
-constexpr game::StrImm progs_b_s_key_mdl {53974}; // "progs/b_s_key.mdl"
-constexpr game::StrImm progs_bolt_mdl {55595}; // "progs/bolt.mdl"
-constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
-constexpr game::StrImm progs_dog_mdl {55469}; // "progs/dog.mdl"
-constexpr game::StrImm progs_enforcer_mdl {55470}; // "progs/enforcer.mdl"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_grenade_mdl {54214}; // "progs/grenade.mdl"
-constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
-constexpr game::StrImm progs_h_dog_mdl {53707}; // "progs/h_dog.mdl"
-constexpr game::StrImm progs_h_guard_mdl {53705}; // "progs/h_guard.mdl"
-constexpr game::StrImm progs_h_hellkn_mdl {53710}; // "progs/h_hellkn.mdl"
-constexpr game::StrImm progs_h_knight_mdl {53711}; // "progs/h_knight.mdl"
-constexpr game::StrImm progs_h_mega_mdl {53706}; // "progs/h_mega.mdl"
-constexpr game::StrImm progs_h_ogre_mdl {53709}; // "progs/h_ogre.mdl"
-constexpr game::StrImm progs_h_shal_mdl {53715}; // "progs/h_shal.mdl"
-constexpr game::StrImm progs_h_shams_mdl {53716}; // "progs/h_shams.mdl"
-constexpr game::StrImm progs_h_wizard_mdl {53717}; // "progs/h_wizard.mdl"
-constexpr game::StrImm progs_h_zombie_mdl {53720}; // "progs/h_zombie.mdl"
-constexpr game::StrImm progs_hknight_mdl {55472}; // "progs/hknight.mdl"
-constexpr game::StrImm progs_invulner_mdl {54002}; // "progs/invulner.mdl"
-constexpr game::StrImm progs_k_spike_mdl {55560}; // "progs/k_spike.mdl"
-constexpr game::StrImm progs_knight_mdl {55473}; // "progs/knight.mdl"
-constexpr game::StrImm progs_laser_mdl {55587}; // "progs/laser.mdl"
-constexpr game::StrImm progs_m_g_key_mdl {53984}; // "progs/m_g_key.mdl"
-constexpr game::StrImm progs_m_s_key_mdl {53972}; // "progs/m_s_key.mdl"
-constexpr game::StrImm progs_ogre_mdl {55360}; // "progs/ogre.mdl"
-constexpr game::StrImm progs_quaddama_mdl {54015}; // "progs/quaddama.mdl"
-constexpr game::StrImm progs_s_light_mdl {55594}; // "progs/s_light.mdl"
-constexpr game::StrImm progs_shalrath_mdl {55477}; // "progs/shalrath.mdl"
-constexpr game::StrImm progs_shambler_mdl {55478}; // "progs/shambler.mdl"
-constexpr game::StrImm progs_soldier_mdl {55480}; // "progs/soldier.mdl"
-constexpr game::StrImm progs_v_spike_mdl {55604}; // "progs/v_spike.mdl"
-constexpr game::StrImm progs_w_g_key_mdl {53982}; // "progs/w_g_key.mdl"
-constexpr game::StrImm progs_w_s_key_mdl {53970}; // "progs/w_s_key.mdl"
-constexpr game::StrImm progs_w_spike_mdl {53531}; // "progs/w_spike.mdl"
-constexpr game::StrImm progs_wizard_mdl {55481}; // "progs/wizard.mdl"
-constexpr game::StrImm progs_zom_gib_mdl {55616}; // "progs/zom_gib.mdl"
-constexpr game::StrImm progs_zombie_mdl {55615}; // "progs/zombie.mdl"
-constexpr game::StrImm qc_cells {55639}; // "$qc_cells"
-constexpr game::StrImm qc_gold_key {55644}; // "$qc_gold_key"
-constexpr game::StrImm qc_gold_keycard {55642}; // "$qc_gold_keycard"
-constexpr game::StrImm qc_gold_runekey {55640}; // "$qc_gold_runekey"
-constexpr game::StrImm qc_horde_boss_wave {55707}; // "$qc_horde_boss_wave"
-constexpr game::StrImm qc_horde_fight {55708}; // "$qc_horde_fight"
-constexpr game::StrImm qc_horde_gold_key_appears {55645}; // "$qc_horde_gold_key_appears"
-constexpr game::StrImm qc_horde_gold_keycard_appears {55643}; // "$qc_horde_gold_keycard_appears"
-constexpr game::StrImm qc_horde_gold_runekey_appears {55641}; // "$qc_horde_gold_runekey_appears"
-constexpr game::StrImm qc_horde_silver_key_appears {55651}; // "$qc_horde_silver_key_appears"
-constexpr game::StrImm qc_horde_silver_keycard_appears {55649}; // "$qc_horde_silver_keycard_appears"
-constexpr game::StrImm qc_horde_silver_runekey_appears {55647}; // "$qc_horde_silver_runekey_appears"
-constexpr game::StrImm qc_nails {55637}; // "$qc_nails"
-constexpr game::StrImm qc_pentagram_of_protection {55722}; // "$qc_pentagram_of_protection"
-constexpr game::StrImm qc_quad_damage {55723}; // "$qc_quad_damage"
-constexpr game::StrImm qc_rockets {55638}; // "$qc_rockets"
-constexpr game::StrImm qc_shells {55636}; // "$qc_shells"
-constexpr game::StrImm qc_silver_key {55650}; // "$qc_silver_key"
-constexpr game::StrImm qc_silver_keycard {55648}; // "$qc_silver_keycard"
-constexpr game::StrImm qc_silver_runekey {55646}; // "$qc_silver_runekey"
-constexpr game::StrImm randomspawn {55695}; // "randomspawn: "
-constexpr game::StrImm remote_wavecheck_from {55728}; // "remote wavecheck from: "
-constexpr game::StrImm restart_fresh_nl {55730}; // "restart fresh\n"
-constexpr game::StrImm shalrath_attack2_wav {55606}; // "shalrath/attack2.wav"
-constexpr game::StrImm shalrath_attack_wav {55605}; // "shalrath/attack.wav"
-constexpr game::StrImm shalrath_death_wav {55607}; // "shalrath/death.wav"
-constexpr game::StrImm shalrath_idle_wav {55608}; // "shalrath/idle.wav"
-constexpr game::StrImm shalrath_pain_wav {55609}; // "shalrath/pain.wav"
-constexpr game::StrImm shalrath_sight_wav {53654}; // "shalrath/sight.wav"
-constexpr game::StrImm shambler {55683}; // "shambler"
-constexpr game::StrImm shambler_melee1_wav {55601}; // "shambler/melee1.wav"
-constexpr game::StrImm shambler_melee2_wav {55602}; // "shambler/melee2.wav"
-constexpr game::StrImm shambler_sattck1_wav {55596}; // "shambler/sattck1.wav"
-constexpr game::StrImm shambler_sboom_wav {55597}; // "shambler/sboom.wav"
-constexpr game::StrImm shambler_sdeath_wav {55598}; // "shambler/sdeath.wav"
-constexpr game::StrImm shambler_shurt2_wav {55599}; // "shambler/shurt2.wav"
-constexpr game::StrImm shambler_sidle_wav {55600}; // "shambler/sidle.wav"
-constexpr game::StrImm shambler_smack_wav {55603}; // "shambler/smack.wav"
-constexpr game::StrImm shambler_ssight_wav {53631}; // "shambler/ssight.wav"
-constexpr game::StrImm silver_keys {55629}; // " silver keys : "
-constexpr game::StrImm soldier_death1_wav {55582}; // "soldier/death1.wav"
-constexpr game::StrImm soldier_idle_wav {55583}; // "soldier/idle.wav"
-constexpr game::StrImm soldier_pain1_wav {55584}; // "soldier/pain1.wav"
-constexpr game::StrImm soldier_pain2_wav {55585}; // "soldier/pain2.wav"
-constexpr game::StrImm soldier_sattck1_wav {55586}; // "soldier/sattck1.wav"
-constexpr game::StrImm soldier_sight1_wav {53652}; // "soldier/sight1.wav"
-constexpr game::StrImm something_has_gone_horribly_wrong_nl {55699}; // "something has gone horribly wrong!\n"
-constexpr game::StrImm space_colon_space {55713}; // " : "
-constexpr game::StrImm spawnpoint_found_was {55701}; // "spawnpoint found was: "
-constexpr game::StrImm test_it_is_september_23_2021 {55718}; // "TEST: It is September 23, 2021!\n"
-constexpr game::StrImm there_are {55541}; // "there are "
-constexpr game::StrImm valid_count {55697}; // " | valid count: "
-constexpr game::StrImm verification_count_there_are {55543}; // "verification count. There are "
-constexpr game::StrImm warning_last_player_died_at_round {55704}; // "WARNING: Last player died at round end, don't start new r..."
-constexpr game::StrImm warning_powerup_fell_out_of_world {55720}; // "WARNING: Powerup fell out of world. Remove\n"
-constexpr game::StrImm wave {55706}; // "wave "
-constexpr game::StrImm wave_spawn_completed_nl {55702}; // "wave spawn completed!\n"
-constexpr game::StrImm wavecheck_looks_good_respawning_players {55716}; // "wavecheck looks good! Respawning players\n"
-constexpr game::StrImm wavecheck_now_completed_nl {55717}; // "wavecheck now completed.\n"
-constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
-constexpr game::StrImm whole_count {55696}; // " | whole count: "
-constexpr game::StrImm wizard_hit_wav {55610}; // "wizard/hit.wav"
-constexpr game::StrImm wizard_wattack_wav {53532}; // "wizard/wattack.wav"
-constexpr game::StrImm wizard_wdeath_wav {55611}; // "wizard/wdeath.wav"
-constexpr game::StrImm wizard_widle1_wav {55612}; // "wizard/widle1.wav"
-constexpr game::StrImm wizard_widle2_wav {55613}; // "wizard/widle2.wav"
-constexpr game::StrImm wizard_wpain_wav {55614}; // "wizard/wpain.wav"
-constexpr game::StrImm wizard_wsight_wav {53634}; // "wizard/wsight.wav"
-constexpr game::StrImm you_got {53995}; // "You got "
-constexpr game::StrImm you_got_armor_nl {53899}; // "You got armor\n"
-constexpr game::StrImm you_got_g_health_nl {55628}; // "You got %g health\n"
-constexpr game::StrImm zombie {55627}; // "zombie"
-constexpr game::StrImm zombie_idle_w2_wav {55624}; // "zombie/idle_w2.wav"
-constexpr game::StrImm zombie_z_fall_wav {55622}; // "zombie/z_fall.wav"
-constexpr game::StrImm zombie_z_gib_wav {55619}; // "zombie/z_gib.wav"
-constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
-constexpr game::StrImm zombie_z_idle1_wav {55617}; // "zombie/z_idle1.wav"
-constexpr game::StrImm zombie_z_idle_wav {53636}; // "zombie/z_idle.wav"
-constexpr game::StrImm zombie_z_miss_wav {55197}; // "zombie/z_miss.wav"
-constexpr game::StrImm zombie_z_pain1_wav {55621}; // "zombie/z_pain1.wav"
-constexpr game::StrImm zombie_z_pain_wav {55620}; // "zombie/z_pain.wav"
-constexpr game::StrImm zombie_z_shot1_wav {55618}; // "zombie/z_shot1.wav"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -376,7 +121,7 @@ float MGH_HordeGetPlayersAlive ()
 {
 	QCPP_FN (MGH_HordeGetPlayersAlive);
 	float playercount = 0.0f;
-	int e = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && e)
 	{
 		if (E (e)->health > 0.0f)
@@ -387,12 +132,12 @@ float MGH_HordeGetPlayersAlive ()
 			}
 			else
 			{
-				bi::dprint (qstr::player_is_no_longer_a_client);
+				bi::dprint (QS ("Player is no longer a client!\n"));
 			}
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::player).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("player")).ofs ();
 	}
-	game::dprint (qstr::there_are, playercount, qstr::players_alive_nl);
+	game::dprint (QS ("there are "), playercount, QS (" players alive.\n"));
 	return playercount;
 }
 
@@ -402,23 +147,23 @@ float MGH_HordeGetMonstersAlive ()
 	QCPP_FN (MGH_HordeGetMonstersAlive);
 	int t1 = I (80529); // (read before written on a path: the VM's slot)
 	float monstercount = 0.0f;
-	int e = bi::find (G->world, fld::MGH_category, qstr::monster).ofs ();
+	int e = bi::find (G->world, fld::MGH_category, QS ("monster")).ofs ();
 	while (frame.turn () && e)
 	{
 		float t0 = E (e)->health > 0.0f;
 		if (QI (t0))
 		{
-			t1 = QI (QCPP_SNE (E (e)->classname, qstr::monster_zombie));
+			t1 = QI (QCPP_SNE (E (e)->classname, QS ("monster_zombie")));
 		}
 		if (t0 && QF (t1))
 		{
 			monstercount = monstercount + 1.0f;
 		}
-		e = bi::find (Ent (e), fld::MGH_category, qstr::monster).ofs ();
+		e = bi::find (Ent (e), fld::MGH_category, QS ("monster")).ofs ();
 	}
-	bi::dprint (qstr::verification_count_there_are);
+	bi::dprint (QS ("verification count. There are "));
 	bi::dprint (bi::ftos (monstercount));
-	bi::dprint (qstr::monsters_alive_nl);
+	bi::dprint (QS (" monsters alive.\n"));
 	return monstercount;
 }
 
@@ -434,7 +179,7 @@ Ent MGH_HordeFindTarget ()
 	float rcount = qbi::random () * playercount;
 	// reset for new count
 	playercount = 0.0f;
-	int e = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int e = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && e)
 	{
 		if (E (e)->health > 0.0f)
@@ -445,7 +190,7 @@ Ent MGH_HordeFindTarget ()
 		{
 			return Ent (e);
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::player).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("player")).ofs ();
 	}
 	return G->world;
 }
@@ -570,169 +315,169 @@ void info_horde_key (Ent self)
 void MGH_PrecacheMonsters ()
 {
 	QCPP_FN (MGH_PrecacheMonsters);
-	bi::precache_model (qstr::progs_knight_mdl);
-	bi::precache_model (qstr::progs_h_knight_mdl);
-	bi::precache_sound (qstr::knight_kdeath_wav);
-	bi::precache_sound (qstr::knight_khurt_wav);
-	bi::precache_sound (qstr::knight_ksight_wav);
-	bi::precache_sound (qstr::knight_sword1_wav);
-	bi::precache_sound (qstr::knight_sword2_wav);
-	bi::precache_sound (qstr::knight_idle_wav);
-	bi::precache_model (qstr::progs_hknight_mdl);
-	bi::precache_model (qstr::progs_k_spike_mdl);
-	bi::precache_model (qstr::progs_h_hellkn_mdl);
-	bi::precache_sound (qstr::hknight_attack1_wav);
-	bi::precache_sound (qstr::hknight_death1_wav);
-	bi::precache_sound (qstr::hknight_pain1_wav);
-	bi::precache_sound (qstr::hknight_sight1_wav);
+	bi::precache_model (QS ("progs/knight.mdl"));
+	bi::precache_model (QS ("progs/h_knight.mdl"));
+	bi::precache_sound (QS ("knight/kdeath.wav"));
+	bi::precache_sound (QS ("knight/khurt.wav"));
+	bi::precache_sound (QS ("knight/ksight.wav"));
+	bi::precache_sound (QS ("knight/sword1.wav"));
+	bi::precache_sound (QS ("knight/sword2.wav"));
+	bi::precache_sound (QS ("knight/idle.wav"));
+	bi::precache_model (QS ("progs/hknight.mdl"));
+	bi::precache_model (QS ("progs/k_spike.mdl"));
+	bi::precache_model (QS ("progs/h_hellkn.mdl"));
+	bi::precache_sound (QS ("hknight/attack1.wav"));
+	bi::precache_sound (QS ("hknight/death1.wav"));
+	bi::precache_sound (QS ("hknight/pain1.wav"));
+	bi::precache_sound (QS ("hknight/sight1.wav"));
 	// used by C code, so don't sound2
-	bi::precache_sound (qstr::hknight_hit_wav);
-	bi::precache_sound (qstr::hknight_slash1_wav);
-	bi::precache_sound (qstr::hknight_idle_wav);
-	bi::precache_sound (qstr::hknight_grunt_wav);
-	bi::precache_sound (qstr::knight_sword1_wav);
-	bi::precache_sound (qstr::knight_sword2_wav);
-	bi::precache_model (qstr::progs_h_dog_mdl);
-	bi::precache_model (qstr::progs_dog_mdl);
-	bi::precache_sound (qstr::dog_dattack1_wav);
-	bi::precache_sound (qstr::dog_ddeath_wav);
-	bi::precache_sound (qstr::dog_dpain1_wav);
-	bi::precache_sound (qstr::dog_dsight_wav);
-	bi::precache_sound (qstr::dog_idle_wav);
-	bi::precache_model (qstr::progs_demon_mdl);
-	bi::precache_model (qstr::progs_h_demon_mdl);
-	bi::precache_sound (qstr::demon_ddeath_wav);
-	bi::precache_sound (qstr::demon_dhit2_wav);
-	bi::precache_sound (qstr::demon_djump_wav);
-	bi::precache_sound (qstr::demon_dpain1_wav);
-	bi::precache_sound (qstr::demon_idle1_wav);
-	bi::precache_sound (qstr::demon_sight2_wav);
-	bi::precache_model (qstr::progs_ogre_mdl);
-	bi::precache_model (qstr::progs_h_ogre_mdl);
-	bi::precache_model (qstr::progs_grenade_mdl);
-	bi::precache_sound (qstr::ogre_ogdrag_wav);
-	bi::precache_sound (qstr::ogre_ogdth_wav);
-	bi::precache_sound (qstr::ogre_ogidle_wav);
-	bi::precache_sound (qstr::ogre_ogidle2_wav);
-	bi::precache_sound (qstr::ogre_ogpain1_wav);
-	bi::precache_sound (qstr::ogre_ogsawatk_wav);
-	bi::precache_sound (qstr::ogre_ogwake_wav);
-	bi::precache_model (qstr::progs_soldier_mdl);
-	bi::precache_model (qstr::progs_h_guard_mdl);
-	bi::precache_model (qstr::progs_gib1_mdl);
-	bi::precache_model (qstr::progs_gib2_mdl);
-	bi::precache_model (qstr::progs_gib3_mdl);
-	bi::precache_sound (qstr::soldier_death1_wav);
-	bi::precache_sound (qstr::soldier_idle_wav);
-	bi::precache_sound (qstr::soldier_pain1_wav);
-	bi::precache_sound (qstr::soldier_pain2_wav);
-	bi::precache_sound (qstr::soldier_sattck1_wav);
-	bi::precache_sound (qstr::soldier_sight1_wav);
+	bi::precache_sound (QS ("hknight/hit.wav"));
+	bi::precache_sound (QS ("hknight/slash1.wav"));
+	bi::precache_sound (QS ("hknight/idle.wav"));
+	bi::precache_sound (QS ("hknight/grunt.wav"));
+	bi::precache_sound (QS ("knight/sword1.wav"));
+	bi::precache_sound (QS ("knight/sword2.wav"));
+	bi::precache_model (QS ("progs/h_dog.mdl"));
+	bi::precache_model (QS ("progs/dog.mdl"));
+	bi::precache_sound (QS ("dog/dattack1.wav"));
+	bi::precache_sound (QS ("dog/ddeath.wav"));
+	bi::precache_sound (QS ("dog/dpain1.wav"));
+	bi::precache_sound (QS ("dog/dsight.wav"));
+	bi::precache_sound (QS ("dog/idle.wav"));
+	bi::precache_model (QS ("progs/demon.mdl"));
+	bi::precache_model (QS ("progs/h_demon.mdl"));
+	bi::precache_sound (QS ("demon/ddeath.wav"));
+	bi::precache_sound (QS ("demon/dhit2.wav"));
+	bi::precache_sound (QS ("demon/djump.wav"));
+	bi::precache_sound (QS ("demon/dpain1.wav"));
+	bi::precache_sound (QS ("demon/idle1.wav"));
+	bi::precache_sound (QS ("demon/sight2.wav"));
+	bi::precache_model (QS ("progs/ogre.mdl"));
+	bi::precache_model (QS ("progs/h_ogre.mdl"));
+	bi::precache_model (QS ("progs/grenade.mdl"));
+	bi::precache_sound (QS ("ogre/ogdrag.wav"));
+	bi::precache_sound (QS ("ogre/ogdth.wav"));
+	bi::precache_sound (QS ("ogre/ogidle.wav"));
+	bi::precache_sound (QS ("ogre/ogidle2.wav"));
+	bi::precache_sound (QS ("ogre/ogpain1.wav"));
+	bi::precache_sound (QS ("ogre/ogsawatk.wav"));
+	bi::precache_sound (QS ("ogre/ogwake.wav"));
+	bi::precache_model (QS ("progs/soldier.mdl"));
+	bi::precache_model (QS ("progs/h_guard.mdl"));
+	bi::precache_model (QS ("progs/gib1.mdl"));
+	bi::precache_model (QS ("progs/gib2.mdl"));
+	bi::precache_model (QS ("progs/gib3.mdl"));
+	bi::precache_sound (QS ("soldier/death1.wav"));
+	bi::precache_sound (QS ("soldier/idle.wav"));
+	bi::precache_sound (QS ("soldier/pain1.wav"));
+	bi::precache_sound (QS ("soldier/pain2.wav"));
+	bi::precache_sound (QS ("soldier/sattck1.wav"));
+	bi::precache_sound (QS ("soldier/sight1.wav"));
 	// gib death
-	bi::precache_sound (qstr::player_udeath_wav);
-	bi::precache_model (qstr::progs_enforcer_mdl);
-	bi::precache_model (qstr::progs_h_mega_mdl);
-	bi::precache_model (qstr::progs_laser_mdl);
-	bi::precache_sound (qstr::enforcer_death1_wav);
-	bi::precache_sound (qstr::enforcer_enfire_wav);
-	bi::precache_sound (qstr::enforcer_enfstop_wav);
-	bi::precache_sound (qstr::enforcer_idle1_wav);
-	bi::precache_sound (qstr::enforcer_pain1_wav);
-	bi::precache_sound (qstr::enforcer_pain2_wav);
-	bi::precache_sound (qstr::enforcer_sight1_wav);
-	bi::precache_sound (qstr::enforcer_sight2_wav);
-	bi::precache_sound (qstr::enforcer_sight3_wav);
-	bi::precache_sound (qstr::enforcer_sight4_wav);
-	bi::precache_model (qstr::progs_shambler_mdl);
-	bi::precache_model (qstr::progs_s_light_mdl);
-	bi::precache_model (qstr::progs_h_shams_mdl);
-	bi::precache_model (qstr::progs_bolt_mdl);
-	bi::precache_sound (qstr::shambler_sattck1_wav);
-	bi::precache_sound (qstr::shambler_sboom_wav);
-	bi::precache_sound (qstr::shambler_sdeath_wav);
-	bi::precache_sound (qstr::shambler_shurt2_wav);
-	bi::precache_sound (qstr::shambler_sidle_wav);
-	bi::precache_sound (qstr::shambler_ssight_wav);
-	bi::precache_sound (qstr::shambler_melee1_wav);
-	bi::precache_sound (qstr::shambler_melee2_wav);
-	bi::precache_sound (qstr::shambler_smack_wav);
-	bi::precache_model (qstr::progs_shalrath_mdl);
-	bi::precache_model (qstr::progs_h_shal_mdl);
-	bi::precache_model (qstr::progs_v_spike_mdl);
-	bi::precache_sound (qstr::shalrath_attack_wav);
-	bi::precache_sound (qstr::shalrath_attack2_wav);
-	bi::precache_sound (qstr::shalrath_death_wav);
-	bi::precache_sound (qstr::shalrath_idle_wav);
-	bi::precache_sound (qstr::shalrath_pain_wav);
-	bi::precache_sound (qstr::shalrath_sight_wav);
-	bi::precache_model (qstr::progs_wizard_mdl);
-	bi::precache_model (qstr::progs_h_wizard_mdl);
-	bi::precache_model (qstr::progs_w_spike_mdl);
+	bi::precache_sound (QS ("player/udeath.wav"));
+	bi::precache_model (QS ("progs/enforcer.mdl"));
+	bi::precache_model (QS ("progs/h_mega.mdl"));
+	bi::precache_model (QS ("progs/laser.mdl"));
+	bi::precache_sound (QS ("enforcer/death1.wav"));
+	bi::precache_sound (QS ("enforcer/enfire.wav"));
+	bi::precache_sound (QS ("enforcer/enfstop.wav"));
+	bi::precache_sound (QS ("enforcer/idle1.wav"));
+	bi::precache_sound (QS ("enforcer/pain1.wav"));
+	bi::precache_sound (QS ("enforcer/pain2.wav"));
+	bi::precache_sound (QS ("enforcer/sight1.wav"));
+	bi::precache_sound (QS ("enforcer/sight2.wav"));
+	bi::precache_sound (QS ("enforcer/sight3.wav"));
+	bi::precache_sound (QS ("enforcer/sight4.wav"));
+	bi::precache_model (QS ("progs/shambler.mdl"));
+	bi::precache_model (QS ("progs/s_light.mdl"));
+	bi::precache_model (QS ("progs/h_shams.mdl"));
+	bi::precache_model (QS ("progs/bolt.mdl"));
+	bi::precache_sound (QS ("shambler/sattck1.wav"));
+	bi::precache_sound (QS ("shambler/sboom.wav"));
+	bi::precache_sound (QS ("shambler/sdeath.wav"));
+	bi::precache_sound (QS ("shambler/shurt2.wav"));
+	bi::precache_sound (QS ("shambler/sidle.wav"));
+	bi::precache_sound (QS ("shambler/ssight.wav"));
+	bi::precache_sound (QS ("shambler/melee1.wav"));
+	bi::precache_sound (QS ("shambler/melee2.wav"));
+	bi::precache_sound (QS ("shambler/smack.wav"));
+	bi::precache_model (QS ("progs/shalrath.mdl"));
+	bi::precache_model (QS ("progs/h_shal.mdl"));
+	bi::precache_model (QS ("progs/v_spike.mdl"));
+	bi::precache_sound (QS ("shalrath/attack.wav"));
+	bi::precache_sound (QS ("shalrath/attack2.wav"));
+	bi::precache_sound (QS ("shalrath/death.wav"));
+	bi::precache_sound (QS ("shalrath/idle.wav"));
+	bi::precache_sound (QS ("shalrath/pain.wav"));
+	bi::precache_sound (QS ("shalrath/sight.wav"));
+	bi::precache_model (QS ("progs/wizard.mdl"));
+	bi::precache_model (QS ("progs/h_wizard.mdl"));
+	bi::precache_model (QS ("progs/w_spike.mdl"));
 	// used by c code
-	bi::precache_sound (qstr::wizard_hit_wav);
-	bi::precache_sound (qstr::wizard_wattack_wav);
-	bi::precache_sound (qstr::wizard_wdeath_wav);
-	bi::precache_sound (qstr::wizard_widle1_wav);
-	bi::precache_sound (qstr::wizard_widle2_wav);
-	bi::precache_sound (qstr::wizard_wpain_wav);
-	bi::precache_sound (qstr::wizard_wsight_wav);
-	bi::precache_model (qstr::progs_zombie_mdl);
-	bi::precache_model (qstr::progs_h_zombie_mdl);
-	bi::precache_model (qstr::progs_zom_gib_mdl);
-	bi::precache_sound (qstr::zombie_z_idle_wav);
-	bi::precache_sound (qstr::zombie_z_idle1_wav);
-	bi::precache_sound (qstr::zombie_z_shot1_wav);
-	bi::precache_sound (qstr::zombie_z_gib_wav);
-	bi::precache_sound (qstr::zombie_z_pain_wav);
-	bi::precache_sound (qstr::zombie_z_pain1_wav);
-	bi::precache_sound (qstr::zombie_z_fall_wav);
-	bi::precache_sound (qstr::zombie_z_miss_wav);
-	bi::precache_sound (qstr::zombie_z_hit_wav);
-	bi::precache_sound (qstr::zombie_idle_w2_wav);
-	bi::precache_model (qstr::maps_b_shell1_bsp);
-	bi::precache_model (qstr::maps_b_shell0_bsp);
-	bi::precache_model (qstr::maps_b_nail1_bsp);
-	bi::precache_model (qstr::maps_b_nail0_bsp);
-	bi::precache_model (qstr::maps_b_rock1_bsp);
-	bi::precache_model (qstr::maps_b_rock0_bsp);
-	bi::precache_model (qstr::maps_b_batt1_bsp);
-	bi::precache_model (qstr::maps_b_batt0_bsp);
+	bi::precache_sound (QS ("wizard/hit.wav"));
+	bi::precache_sound (QS ("wizard/wattack.wav"));
+	bi::precache_sound (QS ("wizard/wdeath.wav"));
+	bi::precache_sound (QS ("wizard/widle1.wav"));
+	bi::precache_sound (QS ("wizard/widle2.wav"));
+	bi::precache_sound (QS ("wizard/wpain.wav"));
+	bi::precache_sound (QS ("wizard/wsight.wav"));
+	bi::precache_model (QS ("progs/zombie.mdl"));
+	bi::precache_model (QS ("progs/h_zombie.mdl"));
+	bi::precache_model (QS ("progs/zom_gib.mdl"));
+	bi::precache_sound (QS ("zombie/z_idle.wav"));
+	bi::precache_sound (QS ("zombie/z_idle1.wav"));
+	bi::precache_sound (QS ("zombie/z_shot1.wav"));
+	bi::precache_sound (QS ("zombie/z_gib.wav"));
+	bi::precache_sound (QS ("zombie/z_pain.wav"));
+	bi::precache_sound (QS ("zombie/z_pain1.wav"));
+	bi::precache_sound (QS ("zombie/z_fall.wav"));
+	bi::precache_sound (QS ("zombie/z_miss.wav"));
+	bi::precache_sound (QS ("zombie/z_hit.wav"));
+	bi::precache_sound (QS ("zombie/idle_w2.wav"));
+	bi::precache_model (QS ("maps/b_shell1.bsp"));
+	bi::precache_model (QS ("maps/b_shell0.bsp"));
+	bi::precache_model (QS ("maps/b_nail1.bsp"));
+	bi::precache_model (QS ("maps/b_nail0.bsp"));
+	bi::precache_model (QS ("maps/b_rock1.bsp"));
+	bi::precache_model (QS ("maps/b_rock0.bsp"));
+	bi::precache_model (QS ("maps/b_batt1.bsp"));
+	bi::precache_model (QS ("maps/b_batt0.bsp"));
 	// rotten health
-	bi::precache_model (qstr::maps_b_bh10_bsp);
-	bi::precache_sound (qstr::items_r_item1_wav);
+	bi::precache_model (QS ("maps/b_bh10.bsp"));
+	bi::precache_sound (QS ("items/r_item1.wav"));
 	// regular health
-	bi::precache_model (qstr::maps_b_bh25_bsp);
-	bi::precache_sound (qstr::items_health1_wav);
+	bi::precache_model (QS ("maps/b_bh25.bsp"));
+	bi::precache_sound (QS ("items/health1.wav"));
 	// regular armor
-	bi::precache_model (qstr::progs_armor_mdl);
-	bi::precache_model (qstr::progs_quaddama_mdl);
-	bi::precache_sound (qstr::items_damage_wav);
-	bi::precache_sound (qstr::items_damage2_wav);
-	bi::precache_sound (qstr::items_damage3_wav);
-	bi::precache_model (qstr::progs_invulner_mdl);
-	bi::precache_sound (qstr::items_protect_wav);
-	bi::precache_sound (qstr::items_protect2_wav);
-	bi::precache_sound (qstr::items_protect3_wav);
-	bi::precache_sound (qstr::horde_nyom_wav);
+	bi::precache_model (QS ("progs/armor.mdl"));
+	bi::precache_model (QS ("progs/quaddama.mdl"));
+	bi::precache_sound (QS ("items/damage.wav"));
+	bi::precache_sound (QS ("items/damage2.wav"));
+	bi::precache_sound (QS ("items/damage3.wav"));
+	bi::precache_model (QS ("progs/invulner.mdl"));
+	bi::precache_sound (QS ("items/protect.wav"));
+	bi::precache_sound (QS ("items/protect2.wav"));
+	bi::precache_sound (QS ("items/protect3.wav"));
+	bi::precache_sound (QS ("horde/nyom.wav"));
 	if (E (G->world)->worldtype == 0.0f || E (G->world)->worldtype == 3.0f)
 	{
-		bi::precache_sound (qstr::misc_medkey_wav);
+		bi::precache_sound (QS ("misc/medkey.wav"));
 		// gold key
-		bi::precache_model (qstr::progs_w_g_key_mdl);
+		bi::precache_model (QS ("progs/w_g_key.mdl"));
 		// silver key
-		bi::precache_model (qstr::progs_w_s_key_mdl);
+		bi::precache_model (QS ("progs/w_s_key.mdl"));
 	}
 	if (E (G->world)->worldtype == 1.0f)
 	{
-		bi::precache_sound (qstr::misc_runekey_wav);
-		bi::precache_model (qstr::progs_m_g_key_mdl);
-		bi::precache_model (qstr::progs_m_s_key_mdl);
+		bi::precache_sound (QS ("misc/runekey.wav"));
+		bi::precache_model (QS ("progs/m_g_key.mdl"));
+		bi::precache_model (QS ("progs/m_s_key.mdl"));
 	}
 	if (E (G->world)->worldtype == 2.0f)
 	{
-		bi::precache_sound (qstr::misc_basekey_wav);
-		bi::precache_model (qstr::progs_b_g_key_mdl);
-		bi::precache_model (qstr::progs_b_s_key_mdl);
+		bi::precache_sound (QS ("misc/basekey.wav"));
+		bi::precache_model (QS ("progs/b_g_key.mdl"));
+		bi::precache_model (QS ("progs/b_s_key.mdl"));
 	}
 }
 
@@ -764,7 +509,7 @@ Ent MGH_SpawnMonster (Str class_, glm::vec3 org, glm::vec3 v0)
 	Ent (monster).set (&qfields::think, game::Fn (fnum::MGH_MonsterStart));
 	Ent (monster).set (&qfields::nextthink, G->time + 0.100000001f);
 	Ent (monster).set (&qfields::owner, Ent (manager));
-	if (QCPP_SEQ (class_, qstr::zombie))
+	if (QCPP_SEQ (class_, QS ("zombie")))
 	{
 		G->total_monsters = G->total_monsters + -1.0f;
 	}
@@ -792,7 +537,7 @@ void MGH_horde_ammo_touch ()
 	QCPP_FN (MGH_horde_ammo_touch);
 	float t2 = F (77502); // (read before written on a path: the VM's slot)
 	float t3 = F (77503); // (read before written on a path: the VM's slot)
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -852,12 +597,12 @@ void MGH_horde_ammo_touch ()
 	{
 		return;
 	}
-	qc::sprint (G->other, qstr::you_got);
+	qc::sprint (G->other, QS ("You got "));
 	qc::sprint (G->other, Str (QI (E (G->self)->netname.bits ())));
-	qc::sprint (G->other, qstr::nl);
-	qc::sound (G->other, qk::CHAN_ITEM, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
-	int t0 = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	qc::sprint (G->other, QS ("\n"));
+	qc::sound (G->other, qk::CHAN_ITEM, QS ("weapons/lock4.wav"), 1.0f, qk::ATTN_NORM);
+	qc::stuffcmd (G->other, QS ("bf\n"));
+	int t0 = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && t0)
 	{
 		// only give ammo to living players
@@ -891,7 +636,7 @@ void MGH_horde_ammo_touch ()
 			qc::W_SetCurrentAmmo (game::self ());
 			G->self = Ent (t);
 		}
-		t0 = bi::find (Ent (t0), fld::classname, qstr::player).ofs ();
+		t0 = bi::find (Ent (t0), fld::classname, QS ("player")).ofs ();
 	}
 	game::self ().set (&qfields::model, G->string_null);
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
@@ -905,7 +650,7 @@ void MGH_horde_ammo_touch ()
 void MGH_horde_health_touch (Ent self)
 {
 	QCPP_FN (MGH_horde_health_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -913,10 +658,10 @@ void MGH_horde_health_touch (Ent self)
 	{
 		return;
 	}
-	bi::sprintf (qstr::you_got_g_health_nl, self->healamount);
+	bi::sprintf (QS ("You got %g health\n"), self->healamount);
 	qc::sprint (G->other, Str (QI (F (OFS_RETURN))));
 	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	self.set (&qfields::model, G->string_null);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self->MGH_pickup_spawn.set (&qfields::wait, 0.0f);
@@ -935,23 +680,23 @@ void MGH_horde_armor_touch (Ent self)
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->classname, qstr::item_armor1))
+	if (QCPP_SEQ (self->classname, QS ("item_armor1")))
 	{
 		type = 0.300000012f;
 		value = 100.0f;
 		bit = qk::IT_ARMOR1;
 	}
-	if (QCPP_SEQ (self->classname, qstr::item_armor2))
+	if (QCPP_SEQ (self->classname, QS ("item_armor2")))
 	{
 		type = 0.600000024f;
 		value = 150.0f;
 		bit = qk::IT_ARMOR2;
 	}
-	if (QCPP_SEQ (self->classname, qstr::item_armorinv))
+	if (QCPP_SEQ (self->classname, QS ("item_armorInv")))
 	{
 		type = 0.800000012f;
 		value = 200.0f;
@@ -970,9 +715,9 @@ void MGH_horde_armor_touch (Ent self)
 	qc::VR_ItemUtil_EntAddItem (G->other, bit == 8192.0f ? 1.0f : (bit == 16384.0f ? qk::IID_ARMOR2 : qk::IID_ARMOR3));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::model, G->string_null);
-	qc::sprint (G->other, qstr::you_got_armor_nl);
-	qc::sound (G->other, qk::CHAN_ITEM, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::sprint (G->other, QS ("You got armor\n"));
+	qc::sound (G->other, qk::CHAN_ITEM, QS ("items/armor1.wav"), 1.0f, qk::ATTN_NORM);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	self->MGH_pickup_spawn.set (&qfields::wait, 0.0f);
 	qc::VR_Carry_Forget (self);
 	bi::remove (self);
@@ -982,7 +727,7 @@ void MGH_horde_armor_touch (Ent self)
 void MGH_horde_print_keys ()
 {
 	QCPP_FN (MGH_horde_print_keys);
-	game::dprint (G->MGH_keys_silver, qstr::silver_keys, G->MGH_keys_gold, qstr::gold_keys_nl);
+	game::dprint (G->MGH_keys_silver, QS (" silver keys : "), G->MGH_keys_gold, QS (" gold keys\n"));
 }
 
 // vr_mg_horde.qc:609
@@ -1006,7 +751,7 @@ void MGH_horde_set_keys (Ent p0)
 void MGH_horde_key_set_all (float key_item, float xGive)
 {
 	QCPP_FN (MGH_horde_key_set_all);
-	int t0 = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int t0 = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && t0)
 	{
 		if (xGive != 0.0f)
@@ -1017,7 +762,7 @@ void MGH_horde_key_set_all (float key_item, float xGive)
 		{
 			qc::VR_ItemUtil_EntDelItem (Ent (t0), key_item == qk::IT_KEY1 ? qk::IID_KEY1 : qk::IID_KEY2);
 		}
-		t0 = bi::find (Ent (t0), fld::classname, qstr::player).ofs ();
+		t0 = bi::find (Ent (t0), fld::classname, QS ("player")).ofs ();
 	}
 	qc::MGH_horde_print_keys ();
 }
@@ -1094,7 +839,7 @@ void MGH_horde_key_spend (float key_item)
 void MGH_horde_key_touch (Ent self)
 {
 	QCPP_FN (MGH_horde_key_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -1102,22 +847,22 @@ void MGH_horde_key_touch (Ent self)
 	{
 		return;
 	}
-	qc::sprint (G->other, qstr::you_got);
+	qc::sprint (G->other, QS ("You got "));
 	qc::sprint (G->other, self->netname);
-	qc::sprint (G->other, qstr::nl);
+	qc::sprint (G->other, QS ("\n"));
 	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
-	qc::stuffcmd (G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, QS ("bf\n"));
 	qc::MGH_horde_key_give (self->items);
 	if (G->MGH_key_spawned != 0.0f)
 	{
-		bi::dprint (qstr::key_triggers_next_wave_nl);
+		bi::dprint (QS ("key triggers next wave\n"));
 		G->MGH_horde_ent.set (&qfields::wait, 1.0f);
 		G->MGH_horde_ent.set (&qfields::think, game::Fn (fnum::MGH_Countdown));
 		G->MGH_horde_ent.set (&qfields::nextthink, G->time);
 	}
 	else
 	{
-		bi::dprint (qstr::key_shouldn_t_trigger_next_wave);
+		bi::dprint (QS ("key shouldn't trigger next wave!\n"));
 	}
 	qc::VR_Carry_Forget (self);
 	bi::remove (self);
@@ -1143,70 +888,70 @@ void MGH_SpawnAmmo ()
 	// shells
 	if (r <= 7.0f)
 	{
-		Ent (item).set (&qfields::classname, qstr::item_shells);
+		Ent (item).set (&qfields::classname, QS ("item_shells"));
 		if (is_big != 0.0f)
 		{
-			bi::setmodel (Ent (item), qstr::maps_b_shell1_bsp);
+			bi::setmodel (Ent (item), QS ("maps/b_shell1.bsp"));
 			Ent (item).set (&qfields::aflag, 40.0f);
 		}
 		else
 		{
-			bi::setmodel (Ent (item), qstr::maps_b_shell0_bsp);
+			bi::setmodel (Ent (item), QS ("maps/b_shell0.bsp"));
 			Ent (item).set (&qfields::aflag, 20.0f);
 		}
 		Ent (item).set (&qfields::weapon, 1.0f);
-		Ent (item).set (&qfields::netname, qstr::qc_shells);
+		Ent (item).set (&qfields::netname, QS ("$qc_shells"));
 		// spikes
 	}
 	else if (r <= 14.0f)
 	{
-		Ent (item).set (&qfields::classname, qstr::item_spikes);
+		Ent (item).set (&qfields::classname, QS ("item_spikes"));
 		if (is_big != 0.0f)
 		{
-			bi::setmodel (Ent (item), qstr::maps_b_nail1_bsp);
+			bi::setmodel (Ent (item), QS ("maps/b_nail1.bsp"));
 			Ent (item).set (&qfields::aflag, 50.0f);
 		}
 		else
 		{
-			bi::setmodel (Ent (item), qstr::maps_b_nail0_bsp);
+			bi::setmodel (Ent (item), QS ("maps/b_nail0.bsp"));
 			Ent (item).set (&qfields::aflag, 25.0f);
 		}
 		Ent (item).set (&qfields::weapon, 2.0f);
-		Ent (item).set (&qfields::netname, qstr::qc_nails);
+		Ent (item).set (&qfields::netname, QS ("$qc_nails"));
 		// rockets
 	}
 	else if (r <= 17.0f)
 	{
-		Ent (item).set (&qfields::classname, qstr::item_rockets);
+		Ent (item).set (&qfields::classname, QS ("item_rockets"));
 		if (is_big != 0.0f)
 		{
-			bi::setmodel (Ent (item), qstr::maps_b_rock1_bsp);
+			bi::setmodel (Ent (item), QS ("maps/b_rock1.bsp"));
 			Ent (item).set (&qfields::aflag, 10.0f);
 		}
 		else
 		{
-			bi::setmodel (Ent (item), qstr::maps_b_rock0_bsp);
+			bi::setmodel (Ent (item), QS ("maps/b_rock0.bsp"));
 			Ent (item).set (&qfields::aflag, 5.0f);
 		}
 		Ent (item).set (&qfields::weapon, 3.0f);
-		Ent (item).set (&qfields::netname, qstr::qc_rockets);
+		Ent (item).set (&qfields::netname, QS ("$qc_rockets"));
 		// cells
 	}
 	else
 	{
-		Ent (item).set (&qfields::classname, qstr::item_cells);
+		Ent (item).set (&qfields::classname, QS ("item_cells"));
 		if (is_big != 0.0f)
 		{
-			bi::setmodel (Ent (item), qstr::maps_b_batt1_bsp);
+			bi::setmodel (Ent (item), QS ("maps/b_batt1.bsp"));
 			Ent (item).set (&qfields::aflag, 12.0f);
 		}
 		else
 		{
-			bi::setmodel (Ent (item), qstr::maps_b_batt0_bsp);
+			bi::setmodel (Ent (item), QS ("maps/b_batt0.bsp"));
 			Ent (item).set (&qfields::aflag, 6.0f);
 		}
 		Ent (item).set (&qfields::weapon, 4.0f);
-		Ent (item).set (&qfields::netname, qstr::qc_cells);
+		Ent (item).set (&qfields::netname, QS ("$qc_cells"));
 	}
 	bi::setorigin (Ent (item), pos + glm::vec3 (0.0f, 0.0f, 1.0f));
 	bi::setsize (Ent (item), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 56.0f));
@@ -1234,10 +979,10 @@ void MGH_SpawnItem ()
 	// rotten health
 	if (r < 3.0f)
 	{
-		Ent (item).set (&qfields::classname, qstr::item_health);
+		Ent (item).set (&qfields::classname, QS ("item_health"));
 		Ent (item).set (&qfields::touch, game::Fn (fnum::MGH_horde_health_touch));
-		bi::setmodel (Ent (item), qstr::maps_b_bh10_bsp);
-		Ent (item).set (&qfields::noise, qstr::items_r_item1_wav);
+		bi::setmodel (Ent (item), QS ("maps/b_bh10.bsp"));
+		Ent (item).set (&qfields::noise, QS ("items/r_item1.wav"));
 		Ent (item).set (&qfields::healamount, 15.0f);
 		Ent (item).set (&qfields::healtype, 0.0f);
 		bi::setsize (Ent (item), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 56.0f));
@@ -1245,10 +990,10 @@ void MGH_SpawnItem ()
 	// regular health
 	if (r < 5.0f)
 	{
-		Ent (item).set (&qfields::classname, qstr::item_health);
+		Ent (item).set (&qfields::classname, QS ("item_health"));
 		Ent (item).set (&qfields::touch, game::Fn (fnum::MGH_horde_health_touch));
-		bi::setmodel (Ent (item), qstr::maps_b_bh25_bsp);
-		Ent (item).set (&qfields::noise, qstr::items_health1_wav);
+		bi::setmodel (Ent (item), QS ("maps/b_bh25.bsp"));
+		Ent (item).set (&qfields::noise, QS ("items/health1.wav"));
 		Ent (item).set (&qfields::healamount, 25.0f);
 		Ent (item).set (&qfields::healtype, 1.0f);
 		bi::setsize (Ent (item), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 56.0f));
@@ -1257,11 +1002,11 @@ void MGH_SpawnItem ()
 	}
 	else
 	{
-		Ent (item).set (&qfields::classname, qstr::item_armor1);
+		Ent (item).set (&qfields::classname, QS ("item_armor1"));
 		Ent (item).set (&qfields::touch, game::Fn (fnum::MGH_horde_armor_touch));
 		Ent (item).set (&qfields::armortype, 0.300000012f);
 		Ent (item).set (&qfields::armorvalue, 100.0f);
-		bi::setmodel (Ent (item), qstr::progs_armor_mdl);
+		bi::setmodel (Ent (item), QS ("progs/armor.mdl"));
 		Ent (item).set (&qfields::skin, 0.0f);
 		bi::setsize (Ent (item), glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 	}
@@ -1272,7 +1017,7 @@ void MGH_SpawnItem ()
 	Ent (item).set (&qfields::solid, qk::SOLID_TRIGGER);
 	Ent (item).set (&qfields::flags, qk::FL_ITEM);
 	qc::MGH_SilentFog (pos + glm::vec3 (0.0f, 0.0f, 8.0f));
-	if (QCPP_SEQ (E (item)->classname, qstr::item_health))
+	if (QCPP_SEQ (E (item)->classname, QS ("item_health")))
 	{
 		ternary = 2.0f;
 	}
@@ -1295,25 +1040,25 @@ void MGH_SpawnKey (float is_gold)
 		Ent (item).set (&qfields::items, qk::IT_KEY2);
 		if (E (G->world)->worldtype == 1.0f)
 		{
-			Ent (item).set (&qfields::netname, qstr::qc_gold_runekey);
-			Ent (item).set (&qfields::noise, qstr::misc_runekey_wav);
-			bi::setmodel (Ent (item), qstr::progs_m_g_key_mdl);
-			qc::MGH_CenterprintAll (qstr::qc_horde_gold_runekey_appears);
+			Ent (item).set (&qfields::netname, QS ("$qc_gold_runekey"));
+			Ent (item).set (&qfields::noise, QS ("misc/runekey.wav"));
+			bi::setmodel (Ent (item), QS ("progs/m_g_key.mdl"));
+			qc::MGH_CenterprintAll (QS ("$qc_horde_gold_runekey_appears"));
 		}
 		else if (E (G->world)->worldtype == 2.0f)
 		{
-			Ent (item).set (&qfields::netname, qstr::qc_gold_keycard);
-			Ent (item).set (&qfields::noise, qstr::misc_basekey_wav);
-			bi::setmodel (Ent (item), qstr::progs_b_g_key_mdl);
-			qc::MGH_CenterprintAll (qstr::qc_horde_gold_keycard_appears);
+			Ent (item).set (&qfields::netname, QS ("$qc_gold_keycard"));
+			Ent (item).set (&qfields::noise, QS ("misc/basekey.wav"));
+			bi::setmodel (Ent (item), QS ("progs/b_g_key.mdl"));
+			qc::MGH_CenterprintAll (QS ("$qc_horde_gold_keycard_appears"));
 			// assume medieval
 		}
 		else
 		{
-			Ent (item).set (&qfields::netname, qstr::qc_gold_key);
-			Ent (item).set (&qfields::noise, qstr::misc_medkey_wav);
-			bi::setmodel (Ent (item), qstr::progs_w_g_key_mdl);
-			qc::MGH_CenterprintAll (qstr::qc_horde_gold_key_appears);
+			Ent (item).set (&qfields::netname, QS ("$qc_gold_key"));
+			Ent (item).set (&qfields::noise, QS ("misc/medkey.wav"));
+			bi::setmodel (Ent (item), QS ("progs/w_g_key.mdl"));
+			qc::MGH_CenterprintAll (QS ("$qc_horde_gold_key_appears"));
 		}
 	}
 	else
@@ -1321,25 +1066,25 @@ void MGH_SpawnKey (float is_gold)
 		Ent (item).set (&qfields::items, qk::IT_KEY1);
 		if (E (G->world)->worldtype == 1.0f)
 		{
-			Ent (item).set (&qfields::netname, qstr::qc_silver_runekey);
-			Ent (item).set (&qfields::noise, qstr::misc_runekey_wav);
-			bi::setmodel (Ent (item), qstr::progs_m_s_key_mdl);
-			qc::MGH_CenterprintAll (qstr::qc_horde_silver_runekey_appears);
+			Ent (item).set (&qfields::netname, QS ("$qc_silver_runekey"));
+			Ent (item).set (&qfields::noise, QS ("misc/runekey.wav"));
+			bi::setmodel (Ent (item), QS ("progs/m_s_key.mdl"));
+			qc::MGH_CenterprintAll (QS ("$qc_horde_silver_runekey_appears"));
 		}
 		else if (E (G->world)->worldtype == 2.0f)
 		{
-			Ent (item).set (&qfields::netname, qstr::qc_silver_keycard);
-			Ent (item).set (&qfields::noise, qstr::misc_basekey_wav);
-			bi::setmodel (Ent (item), qstr::progs_b_s_key_mdl);
-			qc::MGH_CenterprintAll (qstr::qc_horde_silver_keycard_appears);
+			Ent (item).set (&qfields::netname, QS ("$qc_silver_keycard"));
+			Ent (item).set (&qfields::noise, QS ("misc/basekey.wav"));
+			bi::setmodel (Ent (item), QS ("progs/b_s_key.mdl"));
+			qc::MGH_CenterprintAll (QS ("$qc_horde_silver_keycard_appears"));
 			// assume medieval
 		}
 		else
 		{
-			Ent (item).set (&qfields::netname, qstr::qc_silver_key);
-			Ent (item).set (&qfields::noise, qstr::misc_medkey_wav);
-			bi::setmodel (Ent (item), qstr::progs_w_s_key_mdl);
-			qc::MGH_CenterprintAll (qstr::qc_horde_silver_key_appears);
+			Ent (item).set (&qfields::netname, QS ("$qc_silver_key"));
+			Ent (item).set (&qfields::noise, QS ("misc/medkey.wav"));
+			bi::setmodel (Ent (item), QS ("progs/w_s_key.mdl"));
+			qc::MGH_CenterprintAll (QS ("$qc_horde_silver_key_appears"));
 		}
 	}
 	bi::setsize (Ent (item), glm::vec3 (-16.0f, -16.0f, -25.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
@@ -1354,7 +1099,7 @@ void MGH_SpawnKey (float is_gold)
 	}
 	Ent (item).set (&qfields::vr_itemId, ternary);
 	// when used, retrigger the horde manager
-	Ent (item).set (&qfields::target, qstr::horde_manager);
+	Ent (item).set (&qfields::target, QS ("horde_manager"));
 	// make extra wide
 	Ent (item).set (&qfields::flags, qk::FL_ITEM);
 	Ent (item).set (&qfields::solid, qk::SOLID_TRIGGER);
@@ -1389,12 +1134,12 @@ void MGH_GetKey (Ent self)
 {
 	QCPP_FN (MGH_GetKey);
 	int t, l;
-	t = bi::find (G->world, fld::classname, qstr::info_horde_key).ofs ();
+	t = bi::find (G->world, fld::classname, QS ("info_horde_key")).ofs ();
 	// save ref for later
 	l = t;
 	if (t == G->world.ofs ())
 	{
-		bi::dprint (qstr::error_no_info_horde_key_nl);
+		bi::dprint (QS ("ERROR: No info_horde_key!\n"));
 		self.set (&qfields::think, game::Fn (fnum::MGH_Countdown));
 		self.set (&qfields::nextthink, G->time + 4.0f);
 		return;
@@ -1438,9 +1183,9 @@ void MGH_GetKey (Ent self)
 			return;
 		}
 	s153306:
-		t = bi::find (Ent (t), fld::classname, qstr::info_horde_key).ofs ();
+		t = bi::find (Ent (t), fld::classname, QS ("info_horde_key")).ofs ();
 	}
-	game::dprint (qstr::didn_t_find_key_with_matching, E (l)->classname);
+	game::dprint (QS ("didn't find key with matching spawnflag. Return last: "), E (l)->classname);
 	if (self->wave == 9.0f)
 	{
 		Ent (l).set (&qfields::think, game::Fn (fnum::MGH_SpawnGoldKey));
@@ -1458,21 +1203,21 @@ void MGH_SpawnSquad2 (Str name, glm::vec3 org, glm::vec3 v0)
 	QCPP_FN (MGH_SpawnSquad2);
 	float t1 = F (77513); // (read before written on a path: the VM's slot)
 	glm::vec3 v1;
-	if (QCPP_SEQ (name, qstr::double_demon))
+	if (QCPP_SEQ (name, QS ("double demon")))
 	{
 		if ((G->skill >= 3.0f) && (qbi::random () > 0.800000012f))
 		{
-			qc::MGH_SpawnMonster (qstr::shambler, org + glm::vec3 (40.0f, 40.0f, 0.0f), v0);
-			qc::MGH_SpawnMonster (qstr::shambler, org + glm::vec3 (-40.0f, -40.0f, 0.0f), v0);
+			qc::MGH_SpawnMonster (QS ("shambler"), org + glm::vec3 (40.0f, 40.0f, 0.0f), v0);
+			qc::MGH_SpawnMonster (QS ("shambler"), org + glm::vec3 (-40.0f, -40.0f, 0.0f), v0);
 		}
 		else if (G->skill >= 1.0f)
 		{
-			qc::MGH_SpawnMonster (qstr::demon, org + glm::vec3 (40.0f, 40.0f, 0.0f), v0);
-			qc::MGH_SpawnMonster (qstr::demon, org + glm::vec3 (-40.0f, -40.0f, 0.0f), v0);
+			qc::MGH_SpawnMonster (QS ("demon"), org + glm::vec3 (40.0f, 40.0f, 0.0f), v0);
+			qc::MGH_SpawnMonster (QS ("demon"), org + glm::vec3 (-40.0f, -40.0f, 0.0f), v0);
 		}
 		else
 		{
-			qc::MGH_SpawnMonster (qstr::demon, org, v0);
+			qc::MGH_SpawnMonster (QS ("demon"), org, v0);
 		}
 	}
 	else
@@ -1509,7 +1254,7 @@ void MGH_SpawnSquad2 (Str name, glm::vec3 org, glm::vec3 v0)
 		}
 		if (!QI (found))
 		{
-			bi::dprint (qstr::error_unrecognized_squad_name_nl);
+			bi::dprint (QS ("ERROR: unrecognized squad name!\n"));
 		}
 	}
 	qc::spawn_tfog (org);
@@ -1568,19 +1313,19 @@ Ent MGH_HordeFindSpawnpoint (float squad_type)
 	float loopcount = 0.0f;
 	if (squad_type == qk::MGH_HORDE_SQUAD_TYPE_BOSS)
 	{
-		squad_class = qstr::info_monster_start_boss.id ();
+		squad_class = QS ("info_monster_start_boss").id ();
 	}
 	else if (squad_type == qk::MGH_HORDE_SQUAD_TYPE_FLYING)
 	{
-		squad_class = qstr::info_monster_start_flying.id ();
+		squad_class = QS ("info_monster_start_flying").id ();
 	}
 	else if (squad_type == qk::MGH_HORDE_SQUAD_TYPE_RANGED)
 	{
-		squad_class = qstr::info_monster_start_ranged.id ();
+		squad_class = QS ("info_monster_start_ranged").id ();
 	}
 	else
 	{
-		squad_class = qstr::info_monster_start.id ();
+		squad_class = QS ("info_monster_start").id ();
 	}
 	float t0 = 0.0f;
 	float t1 = 0.0f;
@@ -1608,12 +1353,12 @@ Ent MGH_HordeFindSpawnpoint (float squad_type)
 	{
 		if (squad_type == qk::MGH_HORDE_SQUAD_TYPE_NORMAL)
 		{
-			bi::dprint (qstr::hordefindspawnpoint_found_0_valid_spawns);
+			bi::dprint (QS ("HordeFindSpawnPoint: FOUND 0 Valid spawns\n"));
 			// already on fallback option, oops
 			return G->world;
 		}
 		squad_type = qk::MGH_HORDE_SQUAD_TYPE_NORMAL;
-		squad_class = qstr::info_monster_start.id ();
+		squad_class = QS ("info_monster_start").id ();
 		t = G->world.ofs ();
 		loopcount = 1.0f;
 	}
@@ -1644,19 +1389,19 @@ Ent MGH_HordeFindSpawnpoint (float squad_type)
 	}
 	if (t1 <= 0.0f)
 	{
-		bi::dprint (qstr::hordefindspawnpoint_found_0_valid_spawns_2);
+		bi::dprint (QS ("HordeFindSpawnPoint: FOUND 0 Valid spawns after recheck\n"));
 		// already on fallback option, oops
 		return G->world;
 	}
 	loopcount = 0.0f;
 	float randomspawn = t0 * qbi::random ();
-	bi::dprint (qstr::randomspawn);
+	bi::dprint (QS ("randomspawn: "));
 	bi::dprint (bi::ftos (randomspawn));
-	bi::dprint (qstr::whole_count);
+	bi::dprint (QS (" | whole count: "));
 	bi::dprint (bi::ftos (t0));
-	bi::dprint (qstr::valid_count);
+	bi::dprint (QS (" | valid count: "));
 	bi::dprint (bi::ftos (t1));
-	bi::dprint (qstr::nl);
+	bi::dprint (QS ("\n"));
 	t = bi::find (G->world, fld::classname, Str (squad_class)).ofs ();
 	while (frame.turn () && t)
 	{
@@ -1675,9 +1420,9 @@ Ent MGH_HordeFindSpawnpoint (float squad_type)
 			}
 			if (t2 && t3)
 			{
-				bi::dprint (qstr::picked_spawnpoint);
+				bi::dprint (QS ("picked spawnpoint: "));
 				bi::dprint (bi::ftos (spawnpoint));
-				bi::dprint (qstr::nl);
+				bi::dprint (QS ("\n"));
 				return Ent (t);
 			}
 		}
@@ -1686,7 +1431,7 @@ Ent MGH_HordeFindSpawnpoint (float squad_type)
 			continue;
 		if (loopcount != 0.0f)
 		{
-			bi::dprint (qstr::something_has_gone_horribly_wrong_nl);
+			bi::dprint (QS ("something has gone horribly wrong!\n"));
 			continue;
 		}
 		loopcount = 1.0f;
@@ -1704,7 +1449,7 @@ void MGH_SpawnWave2 ()
 	QCPP_FN (MGH_SpawnWave2);
 	float squad_type = 0.0f;
 	// specific squad name
-	int squad_name = qstr::empty.id ();
+	int squad_name = QS ("").id ();
 	float squad_cat = 0.0f;
 	if (E (G->self)->fodder > 0.0f)
 	{
@@ -1720,7 +1465,7 @@ void MGH_SpawnWave2 ()
 	}
 	if (E (G->self)->army && (squad_cat == qk::MGH_HORDE_SQUAD_CAT_BOSS))
 	{
-		bi::dprint (qstr::error_should_not_spawn_boss_squad);
+		bi::dprint (QS ("ERROR: should not spawn boss squad in army wave\n"));
 		game::self ().set (&qfields::bosses, 0.0f);
 		squad_cat = qk::MGH_HORDE_SQUAD_CAT_ERROR;
 	}
@@ -1736,7 +1481,7 @@ void MGH_SpawnWave2 ()
 		}
 	}
 	int t = qc::MGH_HordeFindSpawnpoint (squad_type).ofs ();
-	game::dprint (qstr::spawnpoint_found_was, E (t)->classname, qstr::nl);
+	game::dprint (QS ("spawnpoint found was: "), E (t)->classname, QS ("\n"));
 	if (QF (t) && (squad_cat != qk::MGH_HORDE_SQUAD_CAT_ERROR))
 	{
 		// block spawnpoint from reuse for a duration
@@ -1769,7 +1514,7 @@ void MGH_SpawnWave2 ()
 		// max spawns hit
 		if (((E (G->self)->fodder + E (G->self)->elites) + E (G->self)->bosses) <= 0.0f)
 		{
-			bi::dprint (qstr::wave_spawn_completed_nl);
+			bi::dprint (QS ("wave spawn completed!\n"));
 			game::self ().set (&qfields::wait, 0.0f);
 			game::self ().set (&qfields::think, game::Fn (fnum::MGH_Wavecheck));
 			game::self ().set (&qfields::nextthink, G->time + 30.0f);
@@ -1779,7 +1524,7 @@ void MGH_SpawnWave2 ()
 		game::self ().set (&qfields::nextthink, ((G->time + 1.0f) + qbi::random ()) + 1.0f);
 		return;
 	}
-	bi::dprint (qstr::no_valid_spawns_wait_a_moment);
+	bi::dprint (QS ("no valid spawns, wait a moment\n"));
 	game::self ().set (&qfields::think, game::Fn (fnum::MGH_SpawnWave2));
 	game::self ().set (&qfields::nextthink, G->time + 1.0f);
 }
@@ -1792,10 +1537,10 @@ float MGH_SpawnWavePrep ()
 	G->MGH_key_spawned = 0.0f;
 	if (qc::MGH_HordeGetPlayersAlive () < 1.0f)
 	{
-		bi::dprint (qstr::warning_last_player_died_at_round);
+		bi::dprint (QS ("WARNING: Last player died at round end, don't start new round!\n"));
 		return 0.0f;
 	}
-	int p = bi::find (G->world, fld::classname, qstr::info_horde_item).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("info_horde_item")).ofs ();
 	while (frame.turn () && p)
 	{
 		if (!QI (E (p)->wait))
@@ -1803,10 +1548,10 @@ float MGH_SpawnWavePrep ()
 			Ent (p).set (&qfields::think, game::Fn (fnum::MGH_SpawnItem));
 			Ent (p).set (&qfields::nextthink, G->time + (qbi::random () * 2.0f));
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::info_horde_item).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("info_horde_item")).ofs ();
 	}
 	QSETF (G->self, fld::wave, 153795, E (G->self)->wave + 1.0f);
-	game::dprint (qstr::wave, E (G->self)->wave, qstr::nl);
+	game::dprint (QS ("wave "), E (G->self)->wave, QS ("\n"));
 	float t0 = G->skill >= 3.0f ? E (G->self)->wave + 6.0f
 	                            : (G->skill >= 2.0f ? E (G->self)->wave + 3.0f : E (G->self)->wave);
 	if (qc::mod (t0 + 2.0f, 3.0f) == 0.0f)
@@ -1879,34 +1624,34 @@ void MGH_Countdown4 ()
 	const Ent self = game::self ();
 	if (qc::mod (self->wave, 3.0f) == 0.0f)
 	{
-		qc::MGH_CenterprintAll (qstr::qc_horde_boss_wave);
+		qc::MGH_CenterprintAll (QS ("$qc_horde_boss_wave"));
 	}
 	else
 	{
-		qc::MGH_CenterprintAll (qstr::qc_horde_fight);
+		qc::MGH_CenterprintAll (QS ("$qc_horde_fight"));
 	}
 	qc::MGH_SpawnWave2 ();
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NONE);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NONE);
 }
 
 // vr_mg_horde.qc:1514
 void MGH_Countdown3 (Ent self)
 {
 	QCPP_FN (MGH_Countdown3);
-	qc::MGH_CenterprintAll (qstr::n1);
+	qc::MGH_CenterprintAll (QS ("1"));
 	self.set (&qfields::think, game::Fn (fnum::MGH_Countdown4));
 	self.set (&qfields::nextthink, G->time + 1.0f);
-	qc::sound (self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NONE);
+	qc::sound (self, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NONE);
 }
 
 // vr_mg_horde.qc:1521
 void MGH_Countdown2 (Ent self)
 {
 	QCPP_FN (MGH_Countdown2);
-	qc::MGH_CenterprintAll (qstr::n2);
+	qc::MGH_CenterprintAll (QS ("2"));
 	self.set (&qfields::think, game::Fn (fnum::MGH_Countdown3));
 	self.set (&qfields::nextthink, G->time + 1.0f);
-	qc::sound (self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NONE);
+	qc::sound (self, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NONE);
 }
 
 // vr_mg_horde.qc:1528
@@ -1918,17 +1663,17 @@ void MGH_Countdown ()
 	{
 		return;
 	}
-	qc::MGH_CenterprintAll (qstr::n3);
+	qc::MGH_CenterprintAll (QS ("3"));
 	self.set (&qfields::think, game::Fn (fnum::MGH_Countdown2));
 	self.set (&qfields::nextthink, G->time + 1.0f);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NONE);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NONE);
 }
 
 // vr_mg_horde.qc:1540
 void MGH_RespawnAllPlayers ()
 {
 	QCPP_FN (MGH_RespawnAllPlayers);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
 		if (E (p)->deadflag > 0.0f)
@@ -1936,7 +1681,7 @@ void MGH_RespawnAllPlayers ()
 			const SelfScope selfScope {Ent (p)};
 			qc::MGH_Revive ();
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 }
 
@@ -1955,7 +1700,12 @@ void MGH_Wavecheck ()
 	self.set (&qfields::think, game::Fn (fnum::MGH_Wavecheck));
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 154009);
 	QCPP_STOREP (t1, QI (G->time + 10.0f));
-	game::dprint (qstr::nl_nl, qstr::checking_kills, G->killed_monsters, qstr::of, G->total_monsters, qstr::nl);
+	game::dprint (QS ("\n===============\n"),
+	              QS ("checking kills: "),
+	              G->killed_monsters,
+	              QS (" of "),
+	              G->total_monsters,
+	              QS ("\n"));
 	if ((G->killed_monsters + 3.0f) >= G->total_monsters)
 	{
 		// t = find(world, MGH_category, MGH_CATEGORY_MONSTER);
@@ -1967,7 +1717,7 @@ void MGH_Wavecheck ()
 				break;
 			if (E (t)->health > 0.0f)
 			{
-				game::dprint (qstr::position_of_monster, E (t)->classname, qstr::space_colon_space, E (t)->origin, qstr::nl);
+				game::dprint (QS ("Position of monster: "), E (t)->classname, QS (" : "), E (t)->origin, QS ("\n"));
 			}
 			else
 			{
@@ -1985,21 +1735,21 @@ void MGH_Wavecheck ()
 	}
 	if (t0 || QF (t1))
 	{
-		bi::dprint (qstr::check_monsters_killed_as_boss_wave);
+		bi::dprint (QS ("check monsters killed as boss wave\n"));
 		// testing the new way
 		t0 = qc::MGH_HordeGetMonstersAlive () > 0.0f;
 		if (!QI (t0))
 			goto s154082;
 		return;
 	}
-	bi::dprint (qstr::check_monsters_killed_as_any_other);
+	bi::dprint (QS ("check monsters killed as any other wave\n"));
 	t0 = qc::MGH_HordeGetMonstersAlive () > 5.0f;
 	if (QI (t0))
 	{
 		return;
 	}
 s154082:
-	bi::dprint (qstr::wavecheck_looks_good_respawning_players);
+	bi::dprint (QS ("wavecheck looks good! Respawning players\n"));
 	// Revival telefrags cannot re-enter this completed wave.
 	self.set (&qfields::wait, 1.0f);
 	qc::MGH_RespawnAllPlayers ();
@@ -2020,7 +1770,7 @@ s154082:
 	{
 		self.set (&qfields::nextthink, G->time);
 	}
-	bi::dprint (qstr::wavecheck_now_completed_nl);
+	bi::dprint (QS ("wavecheck now completed.\n"));
 }
 
 // vr_mg_horde.qc:1638
@@ -2028,7 +1778,7 @@ void MGH_SetHorde (Ent self)
 {
 	QCPP_FN (MGH_SetHorde);
 	// yoder sanity test
-	bi::dprint (qstr::test_it_is_september_23_2021);
+	bi::dprint (QS ("TEST: It is September 23, 2021!\n"));
 	// entity m = nextent(world); while(m) { if((m.flags & FL_MONSTER) && m.health > 0 && !m.MG_deferred) m.MGH_category=MGH_CATEGORY_MONSTER; m=nextent(m); }
 	int m = bi::nextent (G->world).ofs ();
 	while (frame.turn () && m)
@@ -2063,9 +1813,9 @@ void horde_manager (Ent self)
 	if (QCPP_SNOT (self->target))
 	{
 		// default name
-		self.set (&qfields::target, qstr::horde_event);
+		self.set (&qfields::target, QS ("horde_event"));
 	}
-	self.set (&qfields::targetname, qstr::horde_manager);
+	self.set (&qfields::targetname, QS ("horde_manager"));
 	self.set (&qfields::think, game::Fn (fnum::MGH_SetHorde));
 	self.set (&qfields::nextthink, G->time + qk::MGH_HORDE_START_DELAY);
 	self.set (&qfields::use, game::Fn (fnum::MGH_Wavecheck));
@@ -2097,7 +1847,7 @@ void MGH_horde_powerup_think (Ent self)
 	QCPP_FN (MGH_horde_powerup_think);
 	if (self->velocity.z < 0.0f)
 	{
-		bi::dprint (qstr::warning_powerup_fell_out_of_world);
+		bi::dprint (QS ("WARNING: Powerup fell out of world. Remove\n"));
 		qc::VR_Carry_Forget (self);
 		bi::remove (self);
 		return;
@@ -2118,7 +1868,7 @@ void MGH_horde_spawn_powerup ()
 	// "if(1)" to guarantee powerup drop
 	if (qbi::random () < G->MGH_powerup_chance)
 	{
-		game::dprint (qstr::powerup_chance_was, G->MGH_powerup_chance, qstr::nl);
+		game::dprint (QS ("powerup chance was: "), G->MGH_powerup_chance, QS ("\n"));
 		G->MGH_powerup_chance = qk::MGH_DEFAULT_POWERUP_CHANCE;
 		int powerup = bi::spawn ().ofs ();
 		bi::setorigin (Ent (powerup), E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -2137,22 +1887,22 @@ void MGH_horde_spawn_powerup ()
 		// spawn pentagram (invulnerability)
 		if (qbi::random () < 0.25f)
 		{
-			Ent (powerup).set (&qfields::noise, qstr::items_protect_wav);
-			bi::setmodel (Ent (powerup), qstr::progs_invulner_mdl);
-			Ent (powerup).set (&qfields::netname, qstr::qc_pentagram_of_protection);
+			Ent (powerup).set (&qfields::noise, QS ("items/protect.wav"));
+			bi::setmodel (Ent (powerup), QS ("progs/invulner.mdl"));
+			Ent (powerup).set (&qfields::netname, QS ("$qc_pentagram_of_protection"));
 			Ent (powerup).set (&qfields::items, qk::IT_INVULNERABILITY);
 			Ent (powerup).set (&qfields::vr_itemId, qk::IID_INVULNERABILITY);
-			Ent (powerup).set (&qfields::classname, qstr::item_artifact_invulnerability);
+			Ent (powerup).set (&qfields::classname, QS ("item_artifact_invulnerability"));
 			// spawn quad damage
 		}
 		else
 		{
-			Ent (powerup).set (&qfields::noise, qstr::items_damage_wav);
-			bi::setmodel (Ent (powerup), qstr::progs_quaddama_mdl);
-			Ent (powerup).set (&qfields::netname, qstr::qc_quad_damage);
+			Ent (powerup).set (&qfields::noise, QS ("items/damage.wav"));
+			bi::setmodel (Ent (powerup), QS ("progs/quaddama.mdl"));
+			Ent (powerup).set (&qfields::netname, QS ("$qc_quad_damage"));
 			Ent (powerup).set (&qfields::items, qk::IT_QUAD);
 			Ent (powerup).set (&qfields::vr_itemId, qk::IID_QUAD);
-			Ent (powerup).set (&qfields::classname, qstr::item_artifact_super_damage);
+			Ent (powerup).set (&qfields::classname, QS ("item_artifact_super_damage"));
 		}
 		bi::setsize (Ent (powerup), glm::vec3 (-12.0f, -12.0f, -12.0f), glm::vec3 (12.0f, 12.0f, 12.0f));
 		const SelfScope selfScope {Ent (powerup)};
@@ -2169,19 +1919,19 @@ void MGH_remote_wavecheck ()
 	QCPP_FN (MGH_remote_wavecheck);
 	if (QCPP_ENOT (G->MGH_horde_ent) || G->intermission_running)
 	{
-		bi::dprint (qstr::no_wavecheck);
+		bi::dprint (QS ("no wavecheck."));
 		if (!G->MGH_horde_ent)
 		{
-			bi::dprint (qstr::no_horde_ent_found);
+			bi::dprint (QS (" no horde ent found."));
 		}
 		if (G->intermission_running != 0.0f)
 		{
-			bi::dprint (qstr::intermission_running);
+			bi::dprint (QS (" intermission running."));
 		}
-		bi::dprint (qstr::nl_nl_2);
+		bi::dprint (QS ("\n\n"));
 		return;
 	}
-	game::dprint (qstr::remote_wavecheck_from, E (G->self)->classname, qstr::nl);
+	game::dprint (QS ("remote wavecheck from: "), E (G->self)->classname, QS ("\n"));
 	// the entity that is triggering the remote wavecheck
 	const SelfScope selfScope (G->MGH_horde_ent);
 	QCALLD (E (G->self)->use);
@@ -2198,7 +1948,7 @@ float MGH_CheckBlockedSpawn (Ent spawnpoint)
 	{
 		return 0.0f;
 	}
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && QF (p) && (!blocked))
 	{
 		float t12 = E (p)->health > 0.0f;
@@ -2225,11 +1975,11 @@ float MGH_CheckBlockedSpawn (Ent spawnpoint)
 			}
 			if (t12 && t13)
 			{
-				bi::dprint (qstr::player_blocking_spawn_nl);
+				bi::dprint (QS ("player blocking spawn\n"));
 				blocked = 1.0f;
 			}
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 	return blocked;
 }
@@ -2245,11 +1995,11 @@ float MGH_Active ()
 void MGH_CenterprintAll (Str text)
 {
 	QCPP_FN (MGH_CenterprintAll);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
 		qc::centerprint (Ent (p), text);
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 }
 
@@ -2334,7 +2084,7 @@ void MGH_DeathThink ()
 	}
 	G->MGH_restart_queued = 1.0f;
 	G->serverflags = G->MGH_initial_serverflags;
-	bi::localcmd (qstr::restart_fresh_nl);
+	bi::localcmd (QS ("restart fresh\n"));
 }
 
 // vr_mg_horde.qc:1866
@@ -2355,11 +2105,11 @@ void MGH_RuneHunger (Ent self)
 	{
 		return;
 	}
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
 		Ent (p).set (&qfields::MGH_hunger_time, G->time + 10.0f);
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 }
 
@@ -2372,10 +2122,10 @@ void MGH_Kill (Ent attacker)
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->classname, qstr::player))
+	if (QCPP_SEQ (self->classname, QS ("player")))
 	{
 		self.set (&qfields::MGH_killspree, 0.0f);
-		if (QCPP_SEQ (E (attacker)->classname, qstr::player) && (attacker != G->self))
+		if (QCPP_SEQ (E (attacker)->classname, QS ("player")) && (attacker != G->self))
 		{
 			attacker.set (&qfields::MGH_killspree, 0.0f);
 			attacker.set (&qfields::MGH_killtime, 0.0f);
@@ -2387,7 +2137,7 @@ void MGH_Kill (Ent attacker)
 	{
 		return;
 	}
-	if (QCPP_SEQ (E (attacker)->classname, qstr::player))
+	if (QCPP_SEQ (E (attacker)->classname, QS ("player")))
 	{
 		attacker.set (&qfields::frags, E (attacker)->frags + 1.0f);
 		if (G->time > E (attacker)->MGH_killtime)
@@ -2398,7 +2148,7 @@ void MGH_Kill (Ent attacker)
 		attacker.set (&qfields::MGH_killtime, G->time + 2.0f);
 		if (E (attacker)->MGH_killspree >= 2.0f)
 		{
-			bi::sprintf (qstr::horde_kill_streak_g_nl, E (attacker)->MGH_killspree);
+			bi::sprintf (QS ("Horde kill streak: %g\n"), E (attacker)->MGH_killspree);
 			qc::sprint (attacker, Str (QI (F (OFS_RETURN))));
 		}
 	}
@@ -2467,7 +2217,7 @@ Ent MGH_SelectSpawn (Ent self)
 	{
 		return G->world;
 	}
-	int spot = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
+	int spot = bi::find (G->world, fld::classname, QS ("info_player_coop")).ofs ();
 	while (frame.turn () && spot)
 	{
 		RadiusList inRange (E (spot)->origin, 64.0f);
@@ -2475,7 +2225,7 @@ Ent MGH_SelectSpawn (Ent self)
 		float blocked = 0.0f;
 		while (frame.turn () && thing)
 		{
-			if (QCPP_SEQ (E (thing)->classname, qstr::player) && E (thing)->health > 0.0f && (thing != self.ofs ()))
+			if (QCPP_SEQ (E (thing)->classname, QS ("player")) && E (thing)->health > 0.0f && (thing != self.ofs ()))
 			{
 				blocked = 1.0f;
 			}
@@ -2485,7 +2235,7 @@ Ent MGH_SelectSpawn (Ent self)
 		{
 			return Ent (spot);
 		}
-		spot = bi::find (Ent (spot), fld::classname, qstr::info_player_coop).ofs ();
+		spot = bi::find (Ent (spot), fld::classname, QS ("info_player_coop")).ofs ();
 	}
 	return G->world;
 }
@@ -2494,7 +2244,7 @@ Ent MGH_SelectSpawn (Ent self)
 void MGH_powerup_touch ()
 {
 	QCPP_FN (MGH_powerup_touch);
-	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
+	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f) ||
 	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
 		return;
@@ -2523,7 +2273,7 @@ Str MGH_NextArena ()
 	float i = 1.0f;
 	while (frame.turn () && (i <= 7.0f))
 	{
-		bi::sprintf (qstr::horde_g, i);
+		bi::sprintf (QS ("horde%g"), i);
 		if (QCPP_SEQ (G->mapname, I (OFS_RETURN)))
 		{
 			current = i;
@@ -2538,8 +2288,8 @@ Str MGH_NextArena ()
 		{
 			i = 1.0f;
 		}
-		int name = bi::sprintf (qstr::horde_g, i).id ();
-		if (bi::fileexists (bi::sprintf (qstr::maps_s_bsp, name)) != 0.0f)
+		int name = bi::sprintf (QS ("horde%g"), i).id ();
+		if (bi::fileexists (bi::sprintf (QS ("maps/%s.bsp"), name)) != 0.0f)
 		{
 			return Str (name);
 		}

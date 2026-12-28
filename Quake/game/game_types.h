@@ -36,11 +36,6 @@ public:
 	constexpr explicit Str (int id) : id_ (id)
 	{
 	}
-	// a converted string immediate (QSTR (ofs, "text")): the string_t in the global at ofs
-	static Str imm (int ofs)
-	{
-		return Str (((const int*)qcvm->globals)[ofs]);
-	}
 	// a static string the code makes (PR_SetEngineString: the pointer is kept, never copied)
 	static Str engine (const char* s)
 	{
@@ -76,47 +71,35 @@ private:
 	int id_; // (no initialiser: a trivial default constructor; `T x{}` is 0)
 };
 
-// A named string immediate (a file's `namespace qstr` constants, Misc/quakevr/game_strs.py: GAME_CPP_IDIOMS.md step 8):
-// the global slot that holds the string_t, read each time it is used, as QSTR (ofs, "text") read it. A Str where one is
-// wanted; id () where the translation wants the int.
-class StrImm
+// A text the game code names where it uses it, QS ("progs/vr_rock1.mdl"): its string_t in the loaded progs' string table,
+// looked up at the first use after a load (QCCpp_Text: equal texts have one string_t) and kept.
+class Text
 {
 public:
-	constexpr explicit StrImm (int ofs) : ofs_ (ofs)
+	constexpr explicit Text (const char* text) : text_ (text)
 	{
 	}
-	constexpr int ofs () const
+	Str str ()
 	{
-		return ofs_;
-	}
-	Str str () const
-	{
-		return Str::imm (ofs_);
-	}
-	operator Str () const
-	{
-		return str ();
-	}
-	int id () const
-	{
-		return str ().id ();
-	}
-	float bits () const
-	{
-		return str ().bits ();
-	}
-	const char* c_str () const
-	{
-		return str ().c_str ();
-	}
-	bool empty () const
-	{
-		return str ().empty ();
+		if (load_ != qcpp_textload) [[unlikely]]
+		{
+			id_ = QCCpp_Text (text_);
+			load_ = qcpp_textload;
+		}
+		return Str (id_);
 	}
 
 private:
-	int ofs_;
+	const char* text_;
+	int id_ = 0;
+	unsigned load_ = 0;
 };
+#define QS(text)                                    \
+	([] () -> game::Str                             \
+	{                                               \
+		static constinit game::Text qs_text {text}; \
+		return qs_text.str ();                      \
+	}())
 
 // A function reference (a think, touch, use or th_* field; a function global): its progs function number, the index
 // of its game_table.cpp line. Saves keep it by name; 0 is no function.
@@ -241,10 +224,6 @@ constexpr int qcpp_i (Ent e)
 constexpr int qcpp_i (Fn f)
 {
 	return f.num ();
-}
-inline int qcpp_i (StrImm s)
-{
-	return s.id ();
 }
 inline void qcpp_parm (float* qg, int o, Str v)
 {

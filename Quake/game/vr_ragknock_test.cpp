@@ -27,42 +27,6 @@ constexpr int VR_RK_Name = 21161;
 constexpr int VR_RK_Spot = 21162;
 constexpr int VR_RK_Frame = 21163;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_body_falling_from_height {73596}; // "a body falling from height"
-constexpr game::StrImm a_corpse_falling_beside_it {73594}; // "a corpse falling beside it"
-constexpr game::StrImm a_grunt_struck_by_a_flung {73598}; // "a grunt struck by a flung corpse"
-constexpr game::StrImm a_hard_shove_into_it {73595}; // "a hard shove into it"
-constexpr game::StrImm a_light_drop {73593}; // "a light drop"
-constexpr game::StrImm an_ogre_struck_by_a_flung {73597}; // "an ogre struck by a flung corpse"
-constexpr game::StrImm down {54440}; // "down"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n100 {61166}; // "100"
-constexpr game::StrImm n4 {54990}; // "4"
-constexpr game::StrImm no_trial_timed_out_g {73610}; // "no trial timed out (%g)"
-constexpr game::StrImm ragknock_not_run_on_s_map {73601}; // "ragknock: NOT RUN on %s: map vrragtriggers"
-constexpr game::StrImm ragknock_s_no_ragdoll {73625}; // "ragknock: %s: no ragdoll"
-constexpr game::StrImm ragknock_s_the_body_above_could {73623}; // "ragknock: %s: the body above could not be knocked down"
-constexpr game::StrImm ragknock_s_the_body_at_0f {73624}; // "ragknock: %s: the body at %.0f over the target's feet (it..."
-constexpr game::StrImm ragknock_s_trial_g_the_target {73629}; // "ragknock: %s, trial %g: the target %s%s, %.2f s%s"
-constexpr game::StrImm s_both_down_the_shoved_g {73606}; // "%s: both down (the shoved %g, the one behind %g of %g)"
-constexpr game::StrImm s_down_g_of_g {73607}; // "%s: down (%g of %g)"
-constexpr game::StrImm s_down_g_of_g_at {73609}; // "%s: down (%g of %g, at least %g)"
-constexpr game::StrImm s_not_down_g_of_g {73608}; // "%s: not down (%g of %g down, %g staggered)"
-constexpr game::StrImm s_stands_g_of_g_down {73605}; // "%s: stands (%g of %g down, %g staggered)"
-constexpr game::StrImm staggered {55917}; // "staggered"
-constexpr game::StrImm stood {73630}; // "stood"
-constexpr game::StrImm the_shoved_down {73631}; // ", the shoved down"
-constexpr game::StrImm the_shoved_up {73632}; // ", the shoved up"
-constexpr game::StrImm timed_out {61011}; // " (timed out)"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm vr_kdtrig_test_class {52525}; // "vr_kdtrig_test_class"
-constexpr game::StrImm vr_kill_push {52551}; // "vr_kill_push"
-constexpr game::StrImm vr_knockdown_chance {52554}; // "vr_knockdown_chance"
-constexpr game::StrImm vrragtriggers {73600}; // "vrragtriggers"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -79,25 +43,25 @@ Str VR_RK_Name (float c)
 	QCPP_FN (VR_RK_Name);
 	if (c == 0.0f)
 	{
-		return qstr::a_light_drop;
+		return QS ("a light drop");
 	}
 	if (c == 1.0f)
 	{
-		return qstr::a_corpse_falling_beside_it;
+		return QS ("a corpse falling beside it");
 	}
 	if (c == 2.0f)
 	{
-		return qstr::a_hard_shove_into_it;
+		return QS ("a hard shove into it");
 	}
 	if (c == 3.0f)
 	{
-		return qstr::a_body_falling_from_height;
+		return QS ("a body falling from height");
 	}
 	if (c == 4.0f)
 	{
-		return qstr::an_ogre_struck_by_a_flung;
+		return QS ("an ogre struck by a flung corpse");
 	}
-	return qstr::a_grunt_struck_by_a_flung;
+	return QS ("a grunt struck by a flung corpse");
 }
 
 // vr_ragknock_test.qc:42
@@ -116,10 +80,10 @@ void VR_RK_Frame ()
 {
 	QCPP_FN (VR_RK_Frame);
 	int p = G->vr_agt_player.ofs ();
-	if (QI (QCPP_SNE (G->mapname, qstr::vrragtriggers)))
+	if (QI (QCPP_SNE (G->mapname, QS ("vrragtriggers"))))
 	{
-		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::ragknock_not_run_on_s_map, G->mapname).bits ())));
-		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+		qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("ragknock: NOT RUN on %s: map vrragtriggers"), G->mapname).bits ())));
+		bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 		return;
 	}
 	if (G->rk_step == 0.0f)
@@ -142,47 +106,51 @@ void VR_RK_Frame ()
 		if (G->rk_case >= qk::RK_CASES)
 		{
 			qc::VR_KdTrig_TestClear ();
-			bi::cvar_set (qstr::vr_knockdown_chance, Str (QI (bi::ftos (G->rk_keep_chance).bits ())));
-			bi::cvar_set (qstr::vr_kdtrig_test_class, Str (QI (bi::ftos (G->rk_keep_class).bits ())));
-			bi::cvar_set (qstr::vr_kill_push, Str (QI (bi::ftos (G->rk_keep_push).bits ())));
+			bi::cvar_set (QS ("vr_knockdown_chance"), Str (QI (bi::ftos (G->rk_keep_chance).bits ())));
+			bi::cvar_set (QS ("vr_kdtrig_test_class"), Str (QI (bi::ftos (G->rk_keep_class).bits ())));
+			bi::cvar_set (QS ("vr_kill_push"), Str (QI (bi::ftos (G->rk_keep_push).bits ())));
 			Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 			float n = qk::RK_TRIALS;
 			I (OFS_RETURN) = qc::VR_RK_Name (0.0f).id ();
-			bi::sprintf (qstr::s_stands_g_of_g_down, F (OFS_RETURN), G->rk_downs[0], n, G->rk_staggers[0]);
+			bi::sprintf (QS ("%s: stands (%g of %g down, %g staggered)"), F (OFS_RETURN), G->rk_downs[0], n, G->rk_staggers[0]);
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rk_downs[0] == 0.0f));
 			I (OFS_RETURN) = qc::VR_RK_Name (1.0f).id ();
-			bi::sprintf (qstr::s_stands_g_of_g_down, F (OFS_RETURN), G->rk_downs[1], n, G->rk_staggers[1]);
+			bi::sprintf (QS ("%s: stands (%g of %g down, %g staggered)"), F (OFS_RETURN), G->rk_downs[1], n, G->rk_staggers[1]);
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rk_downs[1] == 0.0f));
 			I (OFS_RETURN) = qc::VR_RK_Name (2.0f).id ();
-			bi::sprintf (qstr::s_both_down_the_shoved_g, F (OFS_RETURN), G->rk_bodydowns[2], G->rk_downs[2], n);
+			bi::sprintf (QS ("%s: both down (the shoved %g, the one behind %g of %g)"),
+			             F (OFS_RETURN),
+			             G->rk_bodydowns[2],
+			             G->rk_downs[2],
+			             n);
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((G->rk_bodydowns[2] == n) && (G->rk_downs[2] == n)));
 			I (OFS_RETURN) = qc::VR_RK_Name (3.0f).id ();
-			bi::sprintf (qstr::s_down_g_of_g, F (OFS_RETURN), G->rk_downs[3], n);
+			bi::sprintf (QS ("%s: down (%g of %g)"), F (OFS_RETURN), G->rk_downs[3], n);
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rk_downs[3] == n));
 			I (OFS_RETURN) = qc::VR_RK_Name (4.0f).id ();
-			bi::sprintf (qstr::s_not_down_g_of_g, F (OFS_RETURN), G->rk_downs[4], n, G->rk_staggers[4]);
+			bi::sprintf (QS ("%s: not down (%g of %g down, %g staggered)"), F (OFS_RETURN), G->rk_downs[4], n, G->rk_staggers[4]);
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rk_downs[4] == 0.0f));
 			I (OFS_RETURN) = qc::VR_RK_Name (5.0f).id ();
-			bi::sprintf (qstr::s_down_g_of_g_at, F (OFS_RETURN), G->rk_downs[5], n, n - 1.0f);
+			bi::sprintf (QS ("%s: down (%g of %g, at least %g)"), F (OFS_RETURN), G->rk_downs[5], n, n - 1.0f);
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rk_downs[5] >= (n - 1.0f)));
-			bi::sprintf (qstr::no_trial_timed_out_g, G->rk_timeouts);
+			bi::sprintf (QS ("no trial timed out (%g)"), G->rk_timeouts);
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rk_timeouts == 0.0f));
 			// (another run starts over)
 			G->rk_case = 0.0f;
 			G->rk_trial = 0.0f;
-			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 			return;
 		}
-		bi::cvar_set (qstr::vr_knockdown_chance,
-		              Str (G->rk_case == 2.0f ? qstr::n100.id () : bi::ftos (G->rk_keep_chance).id ()));
-		bi::cvar_set (qstr::vr_kill_push, Str (G->rk_case == 1.0f ? qstr::n0.id () : bi::ftos (G->rk_keep_push).id ()));
+		bi::cvar_set (QS ("vr_knockdown_chance"),
+		              Str (G->rk_case == 2.0f ? QS ("100").id () : bi::ftos (G->rk_keep_chance).id ()));
+		bi::cvar_set (QS ("vr_kill_push"), Str (G->rk_case == 1.0f ? QS ("0").id () : bi::ftos (G->rk_keep_push).id ()));
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		qc::VR_KdTrig_TestClear ();
 		glm::vec3 at = qc::VR_RK_Spot ();
-		bi::cvar_set (qstr::vr_kdtrig_test_class, Str (G->rk_case == 4.0f ? qstr::n4.id () : qstr::n0.id ()));
+		bi::cvar_set (QS ("vr_kdtrig_test_class"), Str (G->rk_case == 4.0f ? QS ("4").id () : QS ("0").id ()));
 		G->rk_tgt = qc::VR_KdTrig_TestSpawn (Ent (p), at);
-		bi::cvar_set (qstr::vr_kdtrig_test_class, qstr::n0);
+		bi::cvar_set (QS ("vr_kdtrig_test_class"), QS ("0"));
 		// (facing north, towards the body)
 		QSETF (G->rk_tgt, fld::angles_y, 734746, 90.0f);
 		glm::vec3 off = glm::vec3 (0.0f, 128.0f, 0.0f);
@@ -250,14 +218,16 @@ void VR_RK_Frame ()
 			if (!QI (qc::VR_Knockdown_Start (Ent (b))))
 			{
 				int t90 = qc::VR_RK_Name (G->rk_case).id ();
-				qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::ragknock_s_the_body_above_could, QF (t90)).bits ())));
+				qc::VR_AGT_Print (Str (
+				    QI (bi::sprintf (QS ("ragknock: %s: the body above could not be knocked down"), QF (t90)).bits ())));
 			}
 			int t91 = qc::VR_RK_Name (G->rk_case).id ();
-			qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::ragknock_s_the_body_at_0f,
-			                                        QF (t91),
-			                                        E (b)->origin.z - E (t)->origin.z,
-			                                        E (t)->absmax.z - E (t)->origin.z)
-			                               .bits ())));
+			qc::VR_AGT_Print (
+			    Str (QI (bi::sprintf (QS ("ragknock: %s: the body at %.0f over the target's feet (its top %.0f)"),
+			                          QF (t91),
+			                          E (b)->origin.z - E (t)->origin.z,
+			                          E (t)->absmax.z - E (t)->origin.z)
+			                 .bits ())));
 		}
 		else if (G->rk_case == 2.0f)
 		{
@@ -283,7 +253,7 @@ void VR_RK_Frame ()
 			if (G->time > (G->rk_t0 + 5.0f))
 			{
 				int t93 = qc::VR_RK_Name (G->rk_case).id ();
-				qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::ragknock_s_no_ragdoll, QF (t93)).bits ())));
+				qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("ragknock: %s: no ragdoll"), QF (t93)).bits ())));
 				G->rk_step = 3.0f;
 			}
 			return;
@@ -340,18 +310,19 @@ void VR_RK_Frame ()
 	int t94 = qc::VR_RK_Name (G->rk_case).id ();
 	t0 = G->rk_trial + 1.0f;
 	float t2 = QF (t94);
-	int ternary_77532 = G->rk_down != 0.0f ? qstr::down.id ()
-	                                       : (G->rk_bumped == 1.0f ? qstr::staggered.id () : qstr::stood.id ());
-	int ternary_77535 = G->rk_case == 2.0f ? (bodyDown != 0.0f ? qstr::the_shoved_down.id () : qstr::the_shoved_up.id ())
-	                                       : qstr::empty.id ();
+	int ternary_77532 = G->rk_down != 0.0f ? QS ("down").id ()
+	                                       : (G->rk_bumped == 1.0f ? QS ("staggered").id () : QS ("stood").id ());
+	int ternary_77535 = G->rk_case == 2.0f
+	                        ? (bodyDown != 0.0f ? QS (", the shoved down").id () : QS (", the shoved up").id ())
+	                        : QS ("").id ();
 	qc::VR_AGT_Print (Str (QI (
-	    bi::sprintf (qstr::ragknock_s_trial_g_the_target,
+	    bi::sprintf (QS ("ragknock: %s, trial %g: the target %s%s, %.2f s%s"),
 	                 t2,
 	                 t0,
 	                 ternary_77532,
 	                 ternary_77535,
 	                 G->time - G->rk_t0,
-	                 done || settled ? qstr::empty.id () : qstr::timed_out.id ())
+	                 done || settled ? QS ("").id () : QS (" (timed out)").id ())
 	        .bits ())));
 	G->rk_trial = G->rk_trial + 1.0f;
 	if (G->rk_trial >= qk::RK_TRIALS)

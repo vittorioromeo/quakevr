@@ -148,32 +148,6 @@ constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SUB_Remove = 9731;
 constexpr int ad_WraithCheckAttack = 10292;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cannot_find_scorpion_template_nl {69680}; // "........ Cannot find scorpion template!\n"
-constexpr game::StrImm cannot_find_spider_template_nl {69679}; // "........ Cannot find spider template!\n"
-constexpr game::StrImm drole_r_explode_wav {67647}; // "drole/r_explode.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm monster_wraithminion {57130}; // "monster_wraithminion"
-constexpr game::StrImm monster_wraithminion2 {57131}; // "monster_wraithminion2"
-constexpr game::StrImm progs_gib_wraith1_mdl {69684}; // "progs/gib_wraith1.mdl"
-constexpr game::StrImm progs_gib_wraith2_mdl {69685}; // "progs/gib_wraith2.mdl"
-constexpr game::StrImm progs_gib_wraith3_mdl {69686}; // "progs/gib_wraith3.mdl"
-constexpr game::StrImm progs_mon_wraith_glow_mdl {69683}; // "progs/mon_wraith_glow.mdl"
-constexpr game::StrImm progs_mon_wraith_mdl {69682}; // "progs/mon_wraith.mdl"
-constexpr game::StrImm was_shattered_by_a_wraith_nl {69692}; // " was shattered by a Wraith\n"
-constexpr game::StrImm wraith_attack1_wav {69619}; // "wraith/attack1.wav"
-constexpr game::StrImm wraith_attack2_wav {69647}; // "wraith/attack2.wav"
-constexpr game::StrImm wraith_attack3_wav {69672}; // "wraith/attack3.wav"
-constexpr game::StrImm wraith_bounce_wav {67663}; // "wraith/bounce.wav"
-constexpr game::StrImm wraith_death1_wav {69681}; // "wraith/death1.wav"
-constexpr game::StrImm wraith_idle1_wav {69687}; // "wraith/idle1.wav"
-constexpr game::StrImm wraith_idle2_wav {69688}; // "wraith/idle2.wav"
-constexpr game::StrImm wraith_idle3_wav {69689}; // "wraith/idle3.wav"
-constexpr game::StrImm wraith_pain1_wav {69690}; // "wraith/pain1.wav"
-constexpr game::StrImm wraith_sight1_wav {69691}; // "wraith/sight1.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -235,17 +209,17 @@ void ad_wraith_finish_attachment (Ent self)
 	QCPP_FN (ad_wraith_finish_attachment);
 	if (self->ad_attachment)
 	{
-		bi::setmodel (self->ad_attachment, qstr::empty);
+		bi::setmodel (self->ad_attachment, QS (""));
 		self->ad_attachment.set (&qfields::state, qk::ad_STATE_OFF);
 	}
 	if (self->ad_attachment2)
 	{
-		bi::setmodel (self->ad_attachment2, qstr::empty);
+		bi::setmodel (self->ad_attachment2, QS (""));
 		self->ad_attachment2.set (&qfields::state, qk::ad_STATE_OFF);
 	}
 	if (self->ad_attachment3)
 	{
-		bi::setmodel (self->ad_attachment3, qstr::empty);
+		bi::setmodel (self->ad_attachment3, QS (""));
 		self->ad_attachment3.set (&qfields::state, qk::ad_STATE_OFF);
 		self->ad_attachment3.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
@@ -283,7 +257,7 @@ void ad_debuff_fade (Ent self)
 		// Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// hide model
-		self.set (&qfields::model, qstr::empty);
+		self.set (&qfields::model, QS (""));
 		self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		return;
@@ -341,7 +315,7 @@ void ad_wraith_fire_touch (Ent self)
 	// Make sure no model
 	self.set (&qfields::modelindex, 0.0f);
 	// hide model
-	self.set (&qfields::model, qstr::empty);
+	self.set (&qfields::model, QS (""));
 	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 }
@@ -497,7 +471,7 @@ void ad_wraith_debuff_trail ()
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->ad_finaldest.x);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->ad_finaldest.y);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->ad_finaldest.z);
-	qc::sound (Ent (ad_tent), qk::CHAN_WEAPON, qstr::drole_r_explode_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (Ent (ad_tent), qk::CHAN_WEAPON, QS ("drole/r_explode.wav"), 1.0f, qk::ATTN_NORM);
 	qc::ad_wraith_debuff_explode (E (G->self)->ad_finaldest);
 }
 
@@ -533,7 +507,7 @@ void ad_wraith_debuff (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 	if (ad_dbframe == 0.0f)
 	{
 		self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
-		qc::sound (self, qk::CHAN_WEAPON, qstr::wraith_attack1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("wraith/attack1.wav"), 1.0f, qk::ATTN_NORM);
 		bi::setorigin (self->ad_attachment3, self->origin);
 		bi::setmodel (self->ad_attachment3, E (self->ad_attachment3)->mdl);
 		bi::setsize (self->ad_attachment3, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
@@ -591,7 +565,7 @@ void ad_wraith_nailball (Ent self, glm::vec3 ad_orgofs, float ad_nbframe)
 			self->ad_attachment.set (&qfields::skin, 0.0f);
 		}
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
-		qc::sound (self, qk::CHAN_WEAPON, qstr::wraith_attack2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("wraith/attack2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	qc::ad_ai_face (self);
 	bi::makevectors (self->angles);
@@ -671,7 +645,7 @@ void ad_Setup_WraithEgg (Ent self, glm::vec3 ad_eggofs, float ad_eggframe)
 		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		self->ad_attachment.set (&qfields::skin, qk::ad_BALL_SPIDER_COL1);
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
-		qc::sound (self, qk::CHAN_WEAPON, qstr::wraith_attack3_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("wraith/attack3.wav"), 1.0f, qk::ATTN_NORM);
 		self.set (&qfields::skin, self->ad_exactskin + 1.0f);
 		self.set (&qfields::alpha, qk::ad_WRAITH_ALPHAFIRE);
 	}
@@ -707,14 +681,14 @@ void ad_wraith_magic (Ent self)
 	int ad_truetarg = qc::ad_SUB_entEnemyTarget (self).ofs ();
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_WRAITH_SPIDERS) && !self->ad_minion_active)
 	{
-		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_wraithminion).ofs ();
+		ad_miniondef = bi::find (G->world, fld::classname, QS ("monster_wraithminion")).ofs ();
 		if (E (ad_miniondef)->ad_classtype == qk::ad_CT_CACHESPIDER)
 		{
 			qc::ad_setup_minionsupport (self);
 		}
 		else
 		{
-			bi::dprint (qstr::cannot_find_spider_template_nl);
+			bi::dprint (QS ("\333\327\322\301\311\324\310\335 Cannot find spider template!\n"));
 			self.set (&qfields::spawnflags, self->spawnflags - qk::ad_MON_WRAITH_SPIDERS);
 			self.set (&qfields::ad_poisonous, 0.0f);
 		}
@@ -722,14 +696,14 @@ void ad_wraith_magic (Ent self)
 	float t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_WRAITH_SCORPIONS);
 	if (t0 && (t0 != 0.0f) && !self->ad_minion_active)
 	{
-		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_wraithminion2).ofs ();
+		ad_miniondef = bi::find (G->world, fld::classname, QS ("monster_wraithminion2")).ofs ();
 		if (E (ad_miniondef)->ad_classtype == qk::ad_CT_CACHESCORPION)
 		{
 			qc::ad_setup_minionsupport (self);
 		}
 		else
 		{
-			bi::dprint (qstr::cannot_find_scorpion_template_nl);
+			bi::dprint (QS ("\333\327\322\301\311\324\310\335 Cannot find scorpion template!\n"));
 			QSETF (self, fld::spawnflags, 589174, self->spawnflags - qk::ad_MON_WRAITH_SCORPIONS);
 		}
 	}
@@ -846,7 +820,7 @@ void ad_wraith_die ()
 	QCPP_FN (ad_wraith_die);
 	qc::ad_monster_death_precheck ();
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::wraith_death1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("wraith/death1.wav"), 1.0f, qk::ATTN_NORM);
 	game::self ().set (&qfields::skin, E (G->self)->ad_exactskin);
 	game::self ().set (&qfields::alpha, qk::ad_WRAITH_ALPHA);
 	qc::ad_wraith_remove_attachment (game::self ());
@@ -864,14 +838,14 @@ void ad_monster_wraith ()
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_wraith_mdl);
-	self.set (&qfields::ad_weaponglow, qstr::progs_mon_wraith_glow_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_wraith.mdl"));
+	self.set (&qfields::ad_weaponglow, QS ("progs/mon_wraith_glow.mdl"));
 	// Forearm
-	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_wraith1_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/gib_wraith1.mdl"));
 	// Hand/Claw
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_wraith2_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_wraith2.mdl"));
 	// stump?
-	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_wraith3_mdl);
+	self.set (&qfields::ad_gib3mdl, QS ("progs/gib_wraith3.mdl"));
 	bi::precache_model (self->mdl);
 	// Glowing halo effect
 	bi::precache_model (self->ad_weaponglow);
@@ -890,27 +864,27 @@ void ad_monster_wraith ()
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
-	self.set (&qfields::ad_idle_sound, qstr::wraith_idle1_wav);
-	self.set (&qfields::ad_idle_sound2, qstr::wraith_idle2_wav);
-	self.set (&qfields::ad_idle_soundcom, qstr::wraith_idle3_wav);
+	self.set (&qfields::ad_idle_sound, QS ("wraith/idle1.wav"));
+	self.set (&qfields::ad_idle_sound2, QS ("wraith/idle2.wav"));
+	self.set (&qfields::ad_idle_soundcom, QS ("wraith/idle3.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
 	bi::precache_sound (self->ad_idle_soundcom);
-	bi::precache_sound (qstr::wraith_death1_wav);
-	self.set (&qfields::ad_pain_sound, qstr::wraith_pain1_wav);
+	bi::precache_sound (QS ("wraith/death1.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("wraith/pain1.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	// HITSCAN bolt
-	bi::precache_sound (qstr::wraith_attack1_wav);
-	bi::precache_sound (qstr::drole_r_explode_wav);
+	bi::precache_sound (QS ("wraith/attack1.wav"));
+	bi::precache_sound (QS ("drole/r_explode.wav"));
 	// Flames
 	bi::precache_model (Str (G->ad_SBURST_FLAME));
 	// Nail/Bones
-	bi::precache_sound (qstr::wraith_attack2_wav);
+	bi::precache_sound (QS ("wraith/attack2.wav"));
 	// Minions
-	bi::precache_sound (qstr::wraith_attack3_wav);
+	bi::precache_sound (QS ("wraith/attack3.wav"));
 	// Egg bounce
-	bi::precache_sound (qstr::wraith_bounce_wav);
-	self.set (&qfields::ad_sight_sound, qstr::wraith_sight1_wav);
+	bi::precache_sound (QS ("wraith/bounce.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("wraith/sight1.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -945,7 +919,7 @@ void ad_monster_wraith ()
 	}
 	// First frame is never used!
 	self.set (&qfields::frame, 1.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_shattered_by_a_wraith_nl);
+	self.set (&qfields::ad_deathstring, QS (" was shattered by a Wraith\n"));
 	// Half way point
 	self.set (&qfields::ad_attack_offset, glm::vec3 (30.0f, 2.0f, 8.0f));
 	self.set (&qfields::ad_resist_nails, 0.0f);

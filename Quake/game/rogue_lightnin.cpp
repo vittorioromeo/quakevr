@@ -29,17 +29,6 @@ constexpr int ltrail_relay = 7545;
 constexpr int ltrail_end = 7546;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm ltrail_end {62407}; // "ltrail_end"
-constexpr game::StrImm ltrail_relay {56612}; // "ltrail_relay"
-constexpr game::StrImm ltrail_start {56611}; // "ltrail_start"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm sound_weapons_lhit_wav {62130}; // "sound/weapons/lhit.wav"
-constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -60,9 +49,9 @@ void ltrail_chain ()
 void ltrail_fire ()
 {
 	QCPP_FN (ltrail_fire);
-	if (QI (QCPP_SNE (E (G->self)->classname, qstr::ltrail_end)))
+	if (QI (QCPP_SNE (E (G->self)->classname, QS ("ltrail_end"))))
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
 		int myTarget = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
@@ -89,7 +78,7 @@ void ltrail_start_fire ()
 	QCPP_FN (ltrail_start_fire);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::LT_TOGGLE) != 0.0f)
 	{
-		if (QI (QCPP_SNE (E (G->other)->classname, qstr::ltrail_end)))
+		if (QI (QCPP_SNE (E (G->other)->classname, QS ("ltrail_end"))))
 		{
 			if ((float)((int)E (G->self)->spawnflags & (int)qk::LT_ACTIVE) != 0.0f)
 			{
@@ -103,14 +92,14 @@ void ltrail_start_fire ()
 			return;
 		}
 	}
-	if (QCPP_SEQ (E (G->self)->classname, qstr::ltrail_start))
+	if (QCPP_SEQ (E (G->self)->classname, QS ("ltrail_start")))
 	{
 		game::self ().set (&qfields::items, G->time + E (G->self)->weapon);
 		qc::ltrail_fire ();
 		game::self ().set (&qfields::ltrailLastUsed, G->time);
 		return;
 	}
-	if (QCPP_SEQ (E (G->self)->classname, qstr::ltrail_relay))
+	if (QCPP_SEQ (E (G->self)->classname, QS ("ltrail_relay")))
 	{
 		game::self ().set (&qfields::items, G->time + E (G->self)->weapon);
 		qc::ltrail_fire ();
@@ -138,13 +127,13 @@ void ltrail_start (Ent self)
 {
 	QCPP_FN (ltrail_start);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::rogue)))
+	                                   qc::VR_Has4 (QS ("sound/weapons/lhit.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Rogue"))))
 	{
 		return;
 	}
 	self.set (&qfields::ltrailLastUsed, G->time);
-	bi::precache_sound (qstr::weapons_lhit_wav);
+	bi::precache_sound (QS ("weapons/lhit.wav"));
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	self.set (&qfields::use, game::Fn (fnum::ltrail_start_fire));
@@ -184,12 +173,12 @@ void ltrail_relay (Ent self)
 {
 	QCPP_FN (ltrail_relay);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::rogue)))
+	                                   qc::VR_Has4 (QS ("sound/weapons/lhit.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Rogue"))))
 	{
 		return;
 	}
-	bi::precache_sound (qstr::weapons_lhit_wav);
+	bi::precache_sound (QS ("weapons/lhit.wav"));
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	self.set (&qfields::use, game::Fn (fnum::ltrail_start_fire));
@@ -219,12 +208,12 @@ void ltrail_end (Ent self)
 {
 	QCPP_FN (ltrail_end);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
-	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
-	                                   qstr::rogue)))
+	                                   qc::VR_Has4 (QS ("sound/weapons/lhit.wav"), QS (""), QS (""), QS ("")),
+	                                   QS ("Rogue"))))
 	{
 		return;
 	}
-	bi::precache_sound (qstr::weapons_lhit_wav);
+	bi::precache_sound (QS ("weapons/lhit.wav"));
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	self.set (&qfields::use, game::Fn (fnum::ltrail_start_fire));

@@ -40,40 +40,6 @@ constexpr int VR_ARENA_DirClearLine = 20691;
 constexpr int VR_ARENA_DirDropWhat = 20692;
 constexpr int VR_ARENA_DirDrops = 20693;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_boss_is_coming_nl_nl {72341}; // "A BOSS IS COMING\n\n%s\n"
-constexpr game::StrImm arena_budget_director_no_data_arena {72347}; // "arena: budget director: no data/arena_director.txt: the c..."
-constexpr game::StrImm arena_budget_director_on_seed_g {72348}; // "arena: budget director on, seed %g\n"
-constexpr game::StrImm arena_group_g_of_g_foes {72349}; // "arena: group %g of %g foes, next gap %.1f s (x%.2f now), ..."
-constexpr game::StrImm arena_no_free_place_for_supply {72354}; // "arena: no free place for supply %g\n"
-constexpr game::StrImm arena_quick_kill_1f_s_after {72352}; // "arena: quick kill %.1f s after it came in: +%g\n"
-constexpr game::StrImm arena_supplies_wave_g_hp_2f {72355}; // "arena: supplies wave %g (hp %.2f dom %.2f): %g medkits, a..."
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm g_mega_g_ammo_power_g {72356}; // "%g mega, %g ammo, power %g\n"
-constexpr game::StrImm g_quick_kills_g_nl {72353}; // "%g quick kills: +%g\n"
-constexpr game::StrImm items_damage2_wav {54017}; // "items/damage2.wav"
-constexpr game::StrImm items_damage3_wav {53834}; // "items/damage3.wav"
-constexpr game::StrImm items_damage_wav {54016}; // "items/damage.wav"
-constexpr game::StrImm items_inv1_wav {54011}; // "items/inv1.wav"
-constexpr game::StrImm items_inv2_wav {54012}; // "items/inv2.wav"
-constexpr game::StrImm items_inv3_wav {54013}; // "items/inv3.wav"
-constexpr game::StrImm items_protect2_wav {54004}; // "items/protect2.wav"
-constexpr game::StrImm items_protect3_wav {53769}; // "items/protect3.wav"
-constexpr game::StrImm items_protect_wav {54003}; // "items/protect.wav"
-constexpr game::StrImm items_r_item1_wav {53884}; // "items/r_item1.wav"
-constexpr game::StrImm items_r_item2_wav {53889}; // "items/r_item2.wav"
-constexpr game::StrImm maps_b_bh100_bsp {53888}; // "maps/b_bh100.bsp"
-constexpr game::StrImm maps_b_bh10_bsp {53883}; // "maps/b_bh10.bsp"
-constexpr game::StrImm maps_b_shell0_bsp {53949}; // "maps/b_shell0.bsp"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_invisibl_mdl {54010}; // "progs/invisibl.mdl"
-constexpr game::StrImm progs_invulner_mdl {54002}; // "progs/invulner.mdl"
-constexpr game::StrImm progs_quaddama_mdl {54015}; // "progs/quaddama.mdl"
-constexpr game::StrImm surge_nl_nl_they_come_from {72350}; // "SURGE!\n\nthey come from all sides\n"
-constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
-} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
@@ -132,28 +98,28 @@ void VR_ARENA_DirStart ()
 	G->ar_dir = bi::arenadirstart (qc::VR_ARENA_SkillLevel (), seed, lo, hi);
 	if (!QI (G->ar_dir))
 	{
-		bi::dprint (qstr::arena_budget_director_no_data_arena);
+		bi::dprint (QS ("arena: budget director: no data/arena_director.txt: the classic waves\n"));
 		return;
 	}
-	bi::dprint (bi::sprintf (qstr::arena_budget_director_on_seed_g, seed));
-	bi::precache_model (qstr::maps_b_bh10_bsp);
-	bi::precache_model (qstr::maps_b_bh100_bsp);
-	bi::precache_model (qstr::maps_b_shell0_bsp);
-	bi::precache_model (qstr::progs_quaddama_mdl);
-	bi::precache_model (qstr::progs_invisibl_mdl);
-	bi::precache_model (qstr::progs_invulner_mdl);
-	bi::precache_sound (qstr::items_r_item1_wav);
-	bi::precache_sound (qstr::items_r_item2_wav);
-	bi::precache_sound (qstr::items_damage_wav);
-	bi::precache_sound (qstr::items_damage2_wav);
-	bi::precache_sound (qstr::items_damage3_wav);
-	bi::precache_sound (qstr::items_inv1_wav);
-	bi::precache_sound (qstr::items_inv2_wav);
-	bi::precache_sound (qstr::items_inv3_wav);
-	bi::precache_sound (qstr::items_protect_wav);
-	bi::precache_sound (qstr::items_protect2_wav);
-	bi::precache_sound (qstr::items_protect3_wav);
-	bi::precache_sound (qstr::weapons_lock4_wav);
+	bi::dprint (bi::sprintf (QS ("arena: budget director on, seed %g\n"), seed));
+	bi::precache_model (QS ("maps/b_bh10.bsp"));
+	bi::precache_model (QS ("maps/b_bh100.bsp"));
+	bi::precache_model (QS ("maps/b_shell0.bsp"));
+	bi::precache_model (QS ("progs/quaddama.mdl"));
+	bi::precache_model (QS ("progs/invisibl.mdl"));
+	bi::precache_model (QS ("progs/invulner.mdl"));
+	bi::precache_sound (QS ("items/r_item1.wav"));
+	bi::precache_sound (QS ("items/r_item2.wav"));
+	bi::precache_sound (QS ("items/damage.wav"));
+	bi::precache_sound (QS ("items/damage2.wav"));
+	bi::precache_sound (QS ("items/damage3.wav"));
+	bi::precache_sound (QS ("items/inv1.wav"));
+	bi::precache_sound (QS ("items/inv2.wav"));
+	bi::precache_sound (QS ("items/inv3.wav"));
+	bi::precache_sound (QS ("items/protect.wav"));
+	bi::precache_sound (QS ("items/protect2.wav"));
+	bi::precache_sound (QS ("items/protect3.wav"));
+	bi::precache_sound (QS ("weapons/lock4.wav"));
 }
 
 // vr_arena_director.qc:110
@@ -246,7 +212,7 @@ game::Str VR_ARENA_DirTheme (float xWave)
 	QCPP_FN (VR_ARENA_DirTheme);
 	if (!qc::VR_ARENA_DirOn () || qbi::cvar_hget (G->cvarh_vr_arena_theme_banner) == 0.0f)
 	{
-		return qstr::empty;
+		return QS ("");
 	}
 	qc::VR_ARENA_DirAsk (xWave);
 	return bi::arenadirname (0.0f, 0.0f);
@@ -323,7 +289,13 @@ void VR_ARENA_DirGroupDone (float xN)
 	G->ar_dir_group_max = qbi::max_ (G->ar_dir_group_max, xN);
 	t0 = qc::VR_ARENA_DirStretch ();
 	float t90 = qc::VR_ARENA_DirThreatUp ();
-	bi::dprint (bi::sprintf (qstr::arena_group_g_of_g_foes, G->ar_dir_groups, xN, G->ar_dir_gap, t0, t90, G->ar_dir_threat));
+	bi::dprint (bi::sprintf (QS ("arena: group %g of %g foes, next gap %.1f s (x%.2f now), threat up %g of %g\n"),
+	                         G->ar_dir_groups,
+	                         xN,
+	                         G->ar_dir_gap,
+	                         t0,
+	                         t90,
+	                         G->ar_dir_threat));
 }
 
 // vr_arena_director.qc:225
@@ -447,14 +419,14 @@ float VR_ARENA_DirCadence (float xAlive)
 		if (boss != 0.0f)
 		{
 			int t92 = qc::VR_ARENA_BossName (G->ar_wave).id ();
-			F (OFS_PARM0) = bi::sprintf (qstr::a_boss_is_coming_nl_nl, QF (t92)).bits ();
+			F (OFS_PARM0) = bi::sprintf (QS ("A BOSS IS COMING\n\n%s\n"), QF (t92)).bits ();
 			F (OFS_PARM1) = qk::AR_BOSS_WARN;
 			QCPP_CALL (695585, 2, game::entry<qc::VR_ARENA_ShowAll>);
 		}
 		else
 		{
 			float ambush = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_AMBUSH) != 0.0f;
-			int say = qstr::surge_nl_nl_they_come_from.id ();
+			int say = QS ("SURGE!\n\nthey come from all sides\n").id ();
 			// if(ambush) { say = "AMBUSH!\n\nbehind you\n"; } (vr_arena_coop.cpp: behind whom)
 			if (ambush != 0.0f)
 			{
@@ -464,12 +436,12 @@ float VR_ARENA_DirCadence (float xAlive)
 			{
 				qc::VR_ARENA_ShowAll (game::Str (say), qbi::max_ (1.0f, warn));
 			}
-			int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+			int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 			// while(p) { sound_pitch(p, CHAN_AUTO, AR_BEEP_GO, 1, ATTN_NONE, 60); p = VR_NextPlayer(p); }
 			while (frame.turn () && p)
 			{
 				qc::sound_pitch (Ent (p), qk::CHAN_AUTO, game::Str (G->AR_BEEP_GO_), 1.0f, qk::ATTN_NONE, 60.0f);
-				p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+				p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 			}
 		}
 		G->ar_dir_warn_at = G->time + qbi::max_ (qk::AR_TICK, warn);
@@ -529,7 +501,8 @@ float VR_ARENA_DirWorth (Ent xFoe)
 		G->ar_dir_quick = G->ar_dir_quick + 1.0f;
 		G->ar_dir_quick_pts = G->ar_dir_quick_pts + more;
 		worth = worth + more;
-		bi::dprint (bi::sprintf (qstr::arena_quick_kill_1f_s_after, G->time - E (xFoe)->ar_born, more));
+		bi::dprint (
+		    bi::sprintf (QS ("arena: quick kill %.1f s after it came in: +%g\n"), G->time - E (xFoe)->ar_born, more));
 	}
 	return worth;
 }
@@ -540,9 +513,9 @@ game::Str VR_ARENA_DirClearLine ()
 	QCPP_FN (VR_ARENA_DirClearLine);
 	if (!qc::VR_ARENA_DirOn () || (G->ar_dir_quick <= 0.0f))
 	{
-		return qstr::empty;
+		return QS ("");
 	}
-	return bi::sprintf (qstr::g_quick_kills_g_nl, G->ar_dir_quick, G->ar_dir_quick_pts);
+	return bi::sprintf (QS ("%g quick kills: +%g\n"), G->ar_dir_quick, G->ar_dir_quick_pts);
 }
 
 // vr_arena_director.qc:347
@@ -629,7 +602,7 @@ void VR_ARENA_DirDrops (float xWave)
 		glm::vec3 at = qc::VR_ARENA_DropPlace (i);
 		if (!QI (G->ar_place_ok))
 		{
-			bi::dprint (bi::sprintf (qstr::arena_no_free_place_for_supply, code));
+			bi::dprint (bi::sprintf (QS ("arena: no free place for supply %g\n"), code));
 		}
 		else
 		{
@@ -667,9 +640,15 @@ void VR_ARENA_DirDrops (float xWave)
 		}
 		i = i + 1.0f;
 	}
+	bi::dprint (bi::sprintf (QS ("arena: supplies wave %g (hp %.2f dom %.2f): %g medkits, armour %g, %g shards, "),
+	                         xWave,
+	                         hp,
+	                         dom,
+	                         G->ar_drop_health,
+	                         G->ar_drop_armour_kind,
+	                         G->ar_drop_shards));
 	bi::dprint (
-	    bi::sprintf (qstr::arena_supplies_wave_g_hp_2f, xWave, hp, dom, G->ar_drop_health, G->ar_drop_armour_kind, G->ar_drop_shards));
-	bi::dprint (bi::sprintf (qstr::g_mega_g_ammo_power_g, G->ar_dir_drop_mega, G->ar_dir_drop_ammo, G->ar_dir_drop_power));
+	    bi::sprintf (QS ("%g mega, %g ammo, power %g\n"), G->ar_dir_drop_mega, G->ar_dir_drop_ammo, G->ar_dir_drop_power));
 }
 } // namespace qc
 

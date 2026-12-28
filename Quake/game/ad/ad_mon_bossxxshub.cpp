@@ -42,29 +42,6 @@ constexpr int ad_monster_shub = 18781;
 constexpr int ad_monster_shubupsd = 18782;
 constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm became_one_with_shub_niggurath_nl {56661}; // " became one with Shub-Niggurath\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm hp {67610}; // ") HP ("
-constexpr game::StrImm missing_trigger_name_nl {70051}; // "...... Missing trigger name!\n"
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm progs_oldone_mdl {62020}; // "progs/oldone.mdl"
-constexpr game::StrImm shub_attack1_wav {70033}; // "shub/attack1.wav"
-constexpr game::StrImm shub_attack2_wav {70034}; // "shub/attack2.wav"
-constexpr game::StrImm shub_bounce_wav {67667}; // "shub/bounce.wav"
-constexpr game::StrImm shub_death1_wav {70036}; // "shub/death1.wav"
-constexpr game::StrImm shub_explode_death_wav {70035}; // "shub/explode_death.wav"
-constexpr game::StrImm shub_idle1_wav {70037}; // "shub/idle1.wav"
-constexpr game::StrImm shub_idle2_wav {70038}; // "shub/idle2.wav"
-constexpr game::StrImm shub_pain1_wav {70039}; // "shub/pain1.wav"
-constexpr game::StrImm shub_pain2_wav {70040}; // "shub/pain2.wav"
-constexpr game::StrImm shub_sight1_wav {70041}; // "shub/sight1.wav"
-constexpr game::StrImm space_slash_space {66996}; // " / "
-constexpr game::StrImm trig {67612}; // ") Trig ("
-constexpr game::StrImm wave {69817}; // "...... Wave ("
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -131,15 +108,15 @@ void ad_xxshub_WaveSetupHP (Ent self)
 		self.set (&qfields::health, ((self->ad_bosswavetotal - self->ad_bosswave) + 1.0f) * self->ad_bosswaveqty);
 		self.set (&qfields::ad_bosswavetrig, self->health - self->ad_bosswaveqty);
 	}
-	game::dprint (qstr::wave,
+	game::dprint (QS ("\333\302\317\323\323\335 Wave ("),
 	              self->ad_bosswave,
-	              qstr::space_slash_space,
+	              QS (" / "),
 	              self->ad_bosswavetotal,
-	              qstr::hp,
+	              QS (") HP ("),
 	              self->health,
-	              qstr::trig,
+	              QS (") Trig ("),
 	              self->ad_bosswavetrig,
-	              qstr::nl);
+	              QS (")\n"));
 }
 
 // ad/ad_mon_bossxxshub.qc:89
@@ -149,7 +126,7 @@ float ad_xxshub_WaveCheck ()
 	const Ent self = game::self ();
 	if (self->health > 1.0f && self->health < self->ad_bosswavetrig)
 	{
-		self.set (&qfields::noise, qstr::empty);
+		self.set (&qfields::noise, QS (""));
 		switch (qcpp_case (self->ad_bosswave))
 		{
 			case 1:
@@ -165,7 +142,7 @@ float ad_xxshub_WaveCheck ()
 				self.set (&qfields::noise, self->noise4);
 				break;
 		}
-		if (QI (QCPP_SNE (self->noise, qstr::empty)))
+		if (QI (QCPP_SNE (self->noise, QS (""))))
 		{
 			qc::ad_trigger_strs (self->noise, G->self);
 		}
@@ -270,7 +247,7 @@ void ad_xxshub_attack1 (Ent self)
 	}
 	qc::ad_SUB_AttackFinished (self, 2.0f + (2.0f * qbi::random ()));
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::shub_attack1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("shub/attack1.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::ad_attack_speed, self->pos1.x + (G->ad_skill * self->pos1.y));
 	qc::ad_Launch_HomingMissile (self, self->dest1, glm::vec3 (0.0f, 0.0f, 10.0f), qk::ad_CT_PROJ_SHUB1, self->ad_attack_speed);
 }
@@ -302,7 +279,7 @@ void ad_xxshub_shakeframe (Ent self)
 	}
 	if (self->ad_walkframe == 0.0f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::shub_attack2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("shub/attack2.wav"), 1.0f, qk::ATTN_NORM);
 		self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -380,7 +357,7 @@ void ad_xxshub_explode (Ent self)
 	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	qc::WriteByte (to::everyoneLossy (), 35.0f);
 	qc::WriteByte (to::everyoneLossy (), 8.0f);
-	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, self->origin, qstr::shub_explode_death_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, self->origin, QS ("shub/explode_death.wav"));
 	// large blobs
 	qc::ad_ThrowGib (self, 11.0f, 10.0f + qbi::rint (qbi::random () * 10.0f));
 	// Some flesh bits
@@ -429,7 +406,7 @@ void ad_xxshub_die (Ent self)
 	// no longer need to block
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::max_health, qk::ad_MON_GIBEXPLOSION);
-	qc::sound (self, qk::CHAN_VOICE, qstr::shub_death1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("shub/death1.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::count, 0.0f);
 	self.set (&qfields::ad_walkframe, 0.0f);
 	qc::ad_xxshub_deathframe (self);
@@ -550,7 +527,7 @@ void ad_monster_shub (Ent self)
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_oldone_mdl);
+	self.set (&qfields::mdl, QS ("progs/oldone.mdl"));
 	bi::precache_model (self->mdl);
 	// Large Homing Missile
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SHUB1));
@@ -558,20 +535,20 @@ void ad_monster_shub (Ent self)
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SHUB2));
 	self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_SHUB2));
 	self.set (&qfields::ad_gib1frame, 9.0f);
-	self.set (&qfields::ad_idle_sound, qstr::shub_idle1_wav);
-	self.set (&qfields::ad_idle_sound2, qstr::shub_idle2_wav);
+	self.set (&qfields::ad_idle_sound, QS ("shub/idle1.wav"));
+	self.set (&qfields::ad_idle_sound2, QS ("shub/idle2.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
-	bi::precache_sound (qstr::shub_attack1_wav);
-	bi::precache_sound (qstr::shub_attack2_wav);
-	bi::precache_sound (qstr::shub_bounce_wav);
-	self.set (&qfields::ad_pain_sound, qstr::shub_pain1_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::shub_pain2_wav);
+	bi::precache_sound (QS ("shub/attack1.wav"));
+	bi::precache_sound (QS ("shub/attack2.wav"));
+	bi::precache_sound (QS ("shub/bounce.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("shub/pain1.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("shub/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
-	bi::precache_sound (qstr::shub_death1_wav);
-	bi::precache_sound (qstr::shub_explode_death_wav);
-	self.set (&qfields::ad_sight_sound, qstr::shub_sight1_wav);
+	bi::precache_sound (QS ("shub/death1.wav"));
+	bi::precache_sound (QS ("shub/explode_death.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("shub/sight1.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -597,7 +574,7 @@ void ad_monster_shub (Ent self)
 	self.set (&qfields::ad_gibbed, 0.0f);
 	// Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
-	self.set (&qfields::ad_deathstring, qstr::became_one_with_shub_niggurath_nl);
+	self.set (&qfields::ad_deathstring, QS (" became one with Shub-Niggurath\n"));
 	// Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	qc::ad_setup_passivestate_boss (self);
@@ -640,9 +617,9 @@ void ad_monster_shub (Ent self)
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONXXSHUB);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_BOSS);
 	self.set (&qfields::style, 0.0f);
-	if (QCPP_SEQ (self->targetname, qstr::empty))
+	if (QCPP_SEQ (self->targetname, QS ("")))
 	{
-		bi::dprint (qstr::missing_trigger_name_nl);
+		bi::dprint (QS ("\333\323\310\325\302\335 Missing trigger name!\n"));
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		return;
 	}

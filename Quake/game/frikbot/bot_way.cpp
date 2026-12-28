@@ -41,18 +41,6 @@ constexpr int waypoint = 9515;
 constexpr int make_way = 9516;
 constexpr int SpawnTempWaypoint = 9517;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm door {55536}; // "door"
-constexpr game::StrImm echo_bsp_waypoints_detected_nl {64007}; // "echo BSP waypoints detected\n"
-constexpr game::StrImm echo_quakec_waypoints_detected_nl {64008}; // "echo QuakeC waypoints detected\n"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_s_bubble_spr {56742}; // "progs/s_bubble.spr"
-constexpr game::StrImm progs_s_light_spr {56718}; // "progs/s_light.spr"
-constexpr game::StrImm temp_waypoint {64009}; // "temp_waypoint"
-constexpr game::StrImm waypoint {64006}; // "waypoint"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -263,7 +251,7 @@ Ent make_waypoint (glm::vec3 org)
 {
 	QCPP_FN (make_waypoint);
 	int point = bi::spawn ().ofs ();
-	Ent (point).set (&qfields::classname, qstr::waypoint);
+	Ent (point).set (&qfields::classname, QS ("waypoint"));
 	Ent (point).set (&qfields::solid, qk::SOLID_TRIGGER);
 	Ent (point).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	Ent (point).set (&qfields::items, -1.0f);
@@ -285,7 +273,7 @@ Ent make_waypoint (glm::vec3 org)
 	// editor modes
 	if (G->waypoint_mode > qk::WM_LOADED)
 	{
-		bi::setmodel (Ent (point), qstr::progs_s_bubble_spr);
+		bi::setmodel (Ent (point), QS ("progs/s_bubble.spr"));
 	}
 	return Ent (point);
 }
@@ -459,10 +447,10 @@ void DynamicWaypoint (Ent self)
 					}
 					if (editor != 0.0f)
 					{
-						bi::setmodel (Ent (t), qstr::progs_s_light_spr);
+						bi::setmodel (Ent (t), QS ("progs/s_light.spr"));
 						if (self->current_way)
 						{
-							bi::setmodel (self->current_way, qstr::progs_s_bubble_spr);
+							bi::setmodel (self->current_way, QS ("progs/s_bubble.spr"));
 						}
 					}
 				}
@@ -529,10 +517,10 @@ void DynamicWaypoint (Ent self)
 	}
 	if (editor != 0.0f)
 	{
-		bi::setmodel (Ent (t), qstr::progs_s_light_spr);
+		bi::setmodel (Ent (t), QS ("progs/s_light.spr"));
 		if (self->current_way)
 		{
-			bi::setmodel (self->current_way, qstr::progs_s_bubble_spr);
+			bi::setmodel (self->current_way, QS ("progs/s_bubble.spr"));
 		}
 	}
 	self.set (&qfields::current_way, Ent (t));
@@ -540,7 +528,7 @@ void DynamicWaypoint (Ent self)
 	self.set (&qfields::dyn_dest, self->origin + self->view_ofs);
 	if (qc::frik_recognize_plat (self, 0.0f) != 0.0f)
 	{
-		if (QCPP_SEQ (E (G->trace_ent)->classname, qstr::door))
+		if (QCPP_SEQ (E (G->trace_ent)->classname, QS ("door")))
 		{
 			Ent (t).set (&qfields::b_aiflags, (float)((int)E (t)->b_aiflags | (int)qk::AI_DOORFLAG));
 		}
@@ -761,7 +749,7 @@ void mark_path (Ent this_)
 		const SelfScope selfScope (this_);
 		t = qc::FindWayPoint (game::self (), E (this_)->current_way).ofs ();
 	}
-	if (QI (QCPP_SNE (E (this_)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (this_)->classname, QS ("player"))))
 	{
 		this_.set (&qfields::current_way, Ent (t));
 	}
@@ -1002,7 +990,7 @@ void waypoint (Ent self)
 	G->waypoint_mode = qk::WM_LOADED;
 	if (self->count == 1.0f)
 	{
-		bi::localcmd (qstr::echo_bsp_waypoints_detected_nl);
+		bi::localcmd (QS ("echo BSP waypoints detected\n"));
 		// wait until all bsp loaded points are spawned
 		self.set (&qfields::think, game::Fn (fnum::FixWaypoints));
 		self.set (&qfields::nextthink, G->time);
@@ -1022,7 +1010,7 @@ void make_way (glm::vec3 org, glm::vec3 bit1, float bit4, float flargs)
 	Ent (y).set (&qfields::b_frags, bit4);
 	if (E (y)->count == 1.0f)
 	{
-		bi::localcmd (qstr::echo_quakec_waypoints_detected_nl);
+		bi::localcmd (QS ("echo QuakeC waypoints detected\n"));
 		// wait until all qc loaded points are spawned
 		Ent (y).set (&qfields::think, game::Fn (fnum::FixWaypoints));
 		Ent (y).set (&qfields::nextthink, G->time);
@@ -1043,7 +1031,7 @@ void SpawnTempWaypoint (Ent self, glm::vec3 org)
 	{
 		tep = QCPP_LOAD (self, I (23527));
 	}
-	Ent (tep).set (&qfields::classname, qstr::temp_waypoint);
+	Ent (tep).set (&qfields::classname, QS ("temp_waypoint"));
 	Ent (tep).set (&qfields::solid, qk::SOLID_TRIGGER);
 	Ent (tep).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	bi::setorigin (Ent (tep), org);

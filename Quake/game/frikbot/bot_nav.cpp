@@ -25,27 +25,6 @@ constexpr int BotNav_Look = 9619;
 constexpr int BotNav_Step = 9620;
 constexpr int BotShaft = 9621;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm botnav_s_navmesh_to_s_s {64127}; // "botnav: %s navmesh to %s (%s: path %.0f, route %.0f)\n"
-constexpr game::StrImm botnav_s_navmesh_to_s_s_2 {64133}; // "botnav: %s navmesh to %s (%s)\n"
-constexpr game::StrImm botnav_s_waypoints_s_nl {64126}; // "botnav: %s waypoints (%s)\n"
-constexpr game::StrImm item_armor {64125}; // "item_armor"
-constexpr game::StrImm item_artifact {64124}; // "item_artifact_"
-constexpr game::StrImm item_health {54263}; // "item_health"
-constexpr game::StrImm its_goal_reached_or_dropped {64132}; // "its goal reached or dropped"
-constexpr game::StrImm no_navmesh_path {64134}; // "no navmesh path"
-constexpr game::StrImm no_route {64122}; // "no route"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm seen {64121}; // "seen"
-constexpr game::StrImm shorter {64123}; // "shorter"
-constexpr game::StrImm temp_waypoint {64009}; // "temp_waypoint"
-constexpr game::StrImm the_player_in_sight {64128}; // "the player in sight"
-constexpr game::StrImm the_player_lost_or_far {64131}; // "the player lost or far"
-constexpr game::StrImm water_or_a_waypoint_s_way {64130}; // "water or a waypoint's way"
-constexpr game::StrImm waypoint {64006}; // "waypoint"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -61,12 +40,12 @@ Ent BotNav_StackGoal (Ent self)
 	int t0 = self->target1.ofs ();
 	if (t0)
 	{
-		t1 = QI (QCPP_SNE (E (self->target1)->classname, qstr::waypoint));
+		t1 = QI (QCPP_SNE (E (self->target1)->classname, QS ("waypoint")));
 	}
 	t0 = QI (QF (t0) && QF (t1));
 	if (t0)
 	{
-		t1 = QI (QCPP_SNE (E (self->target1)->classname, qstr::temp_waypoint));
+		t1 = QI (QCPP_SNE (E (self->target1)->classname, QS ("temp_waypoint")));
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -75,12 +54,12 @@ Ent BotNav_StackGoal (Ent self)
 	t0 = self->target2.ofs ();
 	if (t0)
 	{
-		t1 = QI (QCPP_SNE (E (self->target2)->classname, qstr::waypoint));
+		t1 = QI (QCPP_SNE (E (self->target2)->classname, QS ("waypoint")));
 	}
 	t0 = QI (QF (t0) && QF (t1));
 	if (t0)
 	{
-		t1 = QI (QCPP_SNE (E (self->target2)->classname, qstr::temp_waypoint));
+		t1 = QI (QCPP_SNE (E (self->target2)->classname, QS ("temp_waypoint")));
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -89,12 +68,12 @@ Ent BotNav_StackGoal (Ent self)
 	t0 = self->target3.ofs ();
 	if (t0)
 	{
-		t1 = QI (QCPP_SNE (E (self->target3)->classname, qstr::waypoint));
+		t1 = QI (QCPP_SNE (E (self->target3)->classname, QS ("waypoint")));
 	}
 	t0 = QI (QF (t0) && QF (t1));
 	if (t0)
 	{
-		t1 = QI (QCPP_SNE (E (self->target3)->classname, qstr::temp_waypoint));
+		t1 = QI (QCPP_SNE (E (self->target3)->classname, QS ("temp_waypoint")));
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -103,9 +82,9 @@ Ent BotNav_StackGoal (Ent self)
 	t0 = self->target4.ofs ();
 	if (t0)
 	{
-		t1 = QI (QCPP_SNE (E (self->target4)->classname, qstr::waypoint));
+		t1 = QI (QCPP_SNE (E (self->target4)->classname, QS ("waypoint")));
 	}
-	if (QF (t0) && QF (t1) && QCPP_SNE (E (self->target4)->classname, qstr::temp_waypoint))
+	if (QF (t0) && QF (t1) && QCPP_SNE (E (self->target4)->classname, QS ("temp_waypoint")))
 	{
 		return self->target4;
 	}
@@ -118,13 +97,13 @@ game::Str BotNav_Why (float why)
 	QCPP_FN (BotNav_Why);
 	if (why == 1.0f)
 	{
-		return qstr::seen;
+		return QS ("seen");
 	}
 	if (why == 2.0f)
 	{
-		return qstr::no_route;
+		return QS ("no route");
 	}
-	return qstr::shorter;
+	return QS ("shorter");
 }
 
 // frikbot/bot_nav.qc:29
@@ -132,7 +111,7 @@ void BotNav_NoteSeen (Ent self)
 {
 	QCPP_FN (BotNav_NoteSeen);
 	int p = G->world.ofs ();
-	int t0 = QI (QCPP_SEQ (E (self->enemy)->classname, qstr::player));
+	int t0 = QI (QCPP_SEQ (E (self->enemy)->classname, QS ("player")));
 	if (t0)
 	{
 		p = self->enemy.ofs ();
@@ -140,7 +119,7 @@ void BotNav_NoteSeen (Ent self)
 	else
 	{
 		int g_ = qc::BotNav_StackGoal (self).ofs ();
-		t0 = QI (QCPP_SEQ (E (g_)->classname, qstr::player) && qc::fisible (self, Ent (g_)));
+		t0 = QI (QCPP_SEQ (E (g_)->classname, QS ("player")) && qc::fisible (self, Ent (g_)));
 		if (t0)
 		{
 			p = g_;
@@ -171,7 +150,7 @@ void BotNav_Note (Ent self)
 float BotNav_FoeOk (Ent self, Ent p)
 {
 	QCPP_FN (BotNav_FoeOk);
-	if ((QCPP_ENOT (p) || (p == self) || QCPP_SNE (E (p)->classname, qstr::player) || (E (p)->health <= 0.0f)) ||
+	if ((QCPP_ENOT (p) || (p == self) || QCPP_SNE (E (p)->classname, QS ("player")) || (E (p)->health <= 0.0f)) ||
 	    !E (p)->modelindex)
 	{
 		return 0.0f;
@@ -191,12 +170,13 @@ float BotNav_Needs (Ent self, Ent g_)
 	{
 		return 0.0f;
 	}
-	if (QCPP_SEQ (bi::substring (E (g_)->classname, 0.0f, 14.0f).id (), qstr::item_artifact))
+	if (QCPP_SEQ (bi::substring (E (g_)->classname, 0.0f, 14.0f).id (), QS ("item_artifact_")))
 	{
 		return 1.0f;
 	}
-	return (self->health < 60.0f) && (QCPP_SEQ (bi::substring (E (g_)->classname, 0.0f, 11.0f).id (), qstr::item_health) ||
-	                                  QCPP_SEQ (bi::substring (E (g_)->classname, 0.0f, 10.0f).id (), qstr::item_armor));
+	return (self->health < 60.0f) &&
+	       (QCPP_SEQ (bi::substring (E (g_)->classname, 0.0f, 11.0f).id (), QS ("item_health")) ||
+	        QCPP_SEQ (bi::substring (E (g_)->classname, 0.0f, 10.0f).id (), QS ("item_armor")));
 }
 
 // frikbot/bot_nav.qc:89
@@ -207,7 +187,7 @@ void BotNav_Stop (Ent self, game::Str why)
 	{
 		return;
 	}
-	bi::dprint (bi::sprintf (qstr::botnav_s_waypoints_s_nl, self->netname.bits (), why));
+	bi::dprint (bi::sprintf (QS ("botnav: %s waypoints (%s)\n"), self->netname.bits (), why));
 	bi::navbot (self, G->world, 2.0f);
 	self.set (&qfields::vr_botnav, G->world);
 	self.set (&qfields::vr_botnav_why, 0.0f);
@@ -252,8 +232,12 @@ float BotNav_Take (Ent self, Ent g_, float why, float route)
 	if (self->vr_botnav != g_)
 	{
 		int t90 = qc::BotNav_Why (why).id ();
-		bi::dprint (
-		    bi::sprintf (qstr::botnav_s_navmesh_to_s_s, self->netname.bits (), E (g_)->classname.bits (), QF (t90), pr.y, route));
+		bi::dprint (bi::sprintf (QS ("botnav: %s navmesh to %s (%s: path %.0f, route %.0f)\n"),
+		                         self->netname.bits (),
+		                         E (g_)->classname.bits (),
+		                         QF (t90),
+		                         pr.y,
+		                         route));
 	}
 	bi::navbot (self, G->world, 2.0f);
 	self.set (&qfields::vr_botnav, g_);
@@ -282,7 +266,7 @@ float BotNav_Look ()
 	int e = inRange.next ();
 	while (frame.turn () && e)
 	{
-		t0 = QCPP_SEQ (E (e)->classname, qstr::player);
+		t0 = QCPP_SEQ (E (e)->classname, QS ("player"));
 		if (QI (t0))
 		{
 			t1 = !qc::fisible (game::self (), Ent (e));
@@ -309,7 +293,7 @@ float BotNav_Look ()
 	{
 		return 1.0f;
 	}
-	if (QI (QCPP_SNE (E (best)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (best)->classname, QS ("player"))))
 	{
 		Ent (best).set (&qfields::search_time, G->time + 5.0f);
 	}
@@ -341,7 +325,7 @@ float BotNav_Step (Ent self)
 		}
 		else if (self->vr_botnav_why == 1.0f)
 		{
-			qc::BotNav_Stop (self, qstr::the_player_in_sight);
+			qc::BotNav_Stop (self, QS ("the player in sight"));
 			return 0.0f;
 		}
 	}
@@ -359,22 +343,22 @@ float BotNav_Step (Ent self)
 	}
 	if (QF (goal) && t0)
 	{
-		qc::BotNav_Stop (self, qstr::water_or_a_waypoint_s_way);
+		qc::BotNav_Stop (self, QS ("water or a waypoint's way"));
 		return 0.0f;
 	}
 	if (!goal)
 	{
 		qc::BotNav_Stop (self,
-		                 game::Str (self->vr_botnav_why == 1.0f ? qstr::the_player_lost_or_far.id ()
-		                                                        : qstr::its_goal_reached_or_dropped.id ()));
+		                 game::Str (self->vr_botnav_why == 1.0f ? QS ("the player lost or far").id ()
+		                                                        : QS ("its goal reached or dropped").id ()));
 		return 0.0f;
 	}
 	if (goal != self->vr_botnav.ofs ())
 	{
-		int ternary_77503 = QCPP_SEQ (E (goal)->classname, qstr::player) ? E (goal)->netname.id ()
-		                                                                 : E (goal)->classname.id ();
+		int ternary_77503 = QCPP_SEQ (E (goal)->classname, QS ("player")) ? E (goal)->netname.id ()
+		                                                                  : E (goal)->classname.id ();
 		int t90 = qc::BotNav_Why (why).id ();
-		bi::dprint (bi::sprintf (qstr::botnav_s_navmesh_to_s_s_2, self->netname.bits (), ternary_77503, QF (t90)));
+		bi::dprint (bi::sprintf (QS ("botnav: %s navmesh to %s (%s)\n"), self->netname.bits (), ternary_77503, QF (t90)));
 		bi::navbot (self, G->world, 2.0f);
 		self.set (&qfields::vr_botnav, Ent (goal));
 		self.set (&qfields::vr_botnav_why, why);
@@ -389,7 +373,7 @@ float BotNav_Step (Ent self)
 	}
 	if (st.x != 1.0f)
 	{
-		qc::BotNav_Stop (self, qstr::no_navmesh_path);
+		qc::BotNav_Stop (self, QS ("no navmesh path"));
 		if (why == 1.0f)
 		{
 			self.set (&qfields::vr_botnav_foe, G->world);
@@ -445,7 +429,7 @@ void BotShaft (Ent self)
 		return;
 	}
 	int g_ = self->target1.ofs ();
-	if (QCPP_SEQ (E (g_)->classname, qstr::waypoint) || QCPP_SEQ (E (g_)->classname, qstr::temp_waypoint))
+	if (QCPP_SEQ (E (g_)->classname, QS ("waypoint")) || QCPP_SEQ (E (g_)->classname, QS ("temp_waypoint")))
 	{
 		// (a point on its route, never a reason to stand under a lift)
 		g_ = G->world.ofs ();

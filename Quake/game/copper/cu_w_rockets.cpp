@@ -29,15 +29,6 @@ constexpr int cu_GrenadeExplode = 22106;
 constexpr int cu_GrenadeTouch = 22107;
 constexpr int cu_W_FireGrenade = 22108;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm weapons_bounce_wav {54643}; // "weapons/bounce.wav"
-constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
-constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
-constexpr game::StrImm zombie {55627}; // "zombie"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -55,7 +46,8 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 		return;
 	}
 	// (Copper's own walk of the shared chain: a zombie whose end blows something up cuts the rest off, as in Copper)
-	SharedChain zombies (qc::cu_findradiusplus (cu_org + glm::vec3 (0.0f, 0.0f, 16.0f), cu_rad, fld::cu_type, qstr::zombie));
+	SharedChain zombies (
+	    qc::cu_findradiusplus (cu_org + glm::vec3 (0.0f, 0.0f, 16.0f), cu_rad, fld::cu_type, QS ("zombie")));
 	int cu_head = zombies.next ();
 	while (frame.turn () && cu_head)
 	{
@@ -87,7 +79,7 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 void cu_T_ExplosiveTouch ()
 {
 	QCPP_FN (cu_T_ExplosiveTouch);
-	if (QCPP_SEQ (E (G->other)->classname, qstr::monster_shambler))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("monster_shambler")))
 	{
 		qc::cu_BecomeWeakExplosion (game::self ());
 		return;
@@ -141,7 +133,7 @@ void cu_W_FireRocket (Ent self)
 	float t0 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sgun1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sgun1.wav"), 1.0f, qk::ATTN_NORM);
 	QSETF (self, fld::punchangle_x, 793759, -2.0f);
 	bi::makevectors (self->v_angle);
 	glm::vec3 cu_loc = (self->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
@@ -184,7 +176,7 @@ void cu_GrenadeTouch ()
 	}
 	qc::cu_GrenadeHandlePhysics (game::self ());
 	// bounce sound
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_bounce_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/bounce.wav"), 1.0f, qk::ATTN_NORM);
 	if (qveq (E (G->self)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -199,7 +191,7 @@ void cu_W_FireGrenade (Ent self)
 	float t1 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t1);
 	self.set (&qfields::currentammo, t1);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/grenade.wav"), 1.0f, qk::ATTN_NORM);
 	QSETF (self, fld::punchangle_x, 793825, -2.0f);
 	bi::makevectors (self->v_angle);
 	float cu_base = 200.0f;

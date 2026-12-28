@@ -22,16 +22,6 @@ constexpr int VR_Rules_PathCornerTouch = 19482;
 constexpr int VR_SF_MonsterPrepare = 19483;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm th_die {70395}; // " th_die"
-constexpr game::StrImm th_run {70394}; // " th_run"
-constexpr game::StrImm th_stand {70392}; // " th_stand"
-constexpr game::StrImm th_walk {70393}; // " th_walk"
-constexpr game::StrImm vr_rules_qc_error_s_at {70396}; // "VR_Rules: QC error: %s at %v has no%s (its spawn function..."
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -86,28 +76,32 @@ void VR_SF_MonsterActivate (Ent self)
 float VR_Rules_MonsterThCheck (Ent e)
 {
 	QCPP_FN (VR_Rules_MonsterThCheck);
-	int missing = qstr::empty.id ();
+	int missing = QS ("").id ();
 	if (!E (e)->th_stand)
 	{
-		missing = bi::strcat (Str (missing), qstr::th_stand).id ();
+		missing = bi::strcat (Str (missing), QS (" th_stand")).id ();
 	}
 	if (!E (e)->th_walk)
 	{
-		missing = bi::strcat (Str (missing), qstr::th_walk).id ();
+		missing = bi::strcat (Str (missing), QS (" th_walk")).id ();
 	}
 	if (!E (e)->th_run)
 	{
-		missing = bi::strcat (Str (missing), qstr::th_run).id ();
+		missing = bi::strcat (Str (missing), QS (" th_run")).id ();
 	}
 	if (!E (e)->th_die)
 	{
-		missing = bi::strcat (Str (missing), qstr::th_die).id ();
+		missing = bi::strcat (Str (missing), QS (" th_die")).id ();
 	}
-	if (QCPP_SEQ (missing, qstr::empty))
+	if (QCPP_SEQ (missing, QS ("")))
 	{
 		return 1.0f;
 	}
-	bi::bprint (bi::sprintf (qstr::vr_rules_qc_error_s_at, E (e)->classname.bits (), E (e)->origin, missing));
+	bi::bprint (
+	    bi::sprintf (QS ("VR_Rules: QC error: %s at %v has no%s (its spawn function or an adapter left it unset)\n"),
+	                 E (e)->classname.bits (),
+	                 E (e)->origin,
+	                 missing));
 	return 0.0f;
 }
 
@@ -165,7 +159,7 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER));
-	bi::setmodel (self, qstr::empty);
+	bi::setmodel (self, QS (""));
 	return 1.0f;
 }
 } // namespace qc

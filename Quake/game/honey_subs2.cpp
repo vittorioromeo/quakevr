@@ -50,28 +50,6 @@ constexpr int sin_tbl = 8472;
 constexpr int sin_interpolate = 8473;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm comma_space {54021}; // ", "
-constexpr game::StrImm dash {58150}; // "-"
-constexpr game::StrImm dot {58847}; // "."
-constexpr game::StrImm illegal_op_mod_x_0 {62969}; // "Illegal op: mod(x, 0)!"
-constexpr game::StrImm lb {62971}; // "["
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm n2 {54925}; // "2"
-constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm n4 {54990}; // "4"
-constexpr game::StrImm n5 {60847}; // "5"
-constexpr game::StrImm n6 {56385}; // "6"
-constexpr game::StrImm n7 {58852}; // "7"
-constexpr game::StrImm n8 {56223}; // "8"
-constexpr game::StrImm n9 {62970}; // "9"
-constexpr game::StrImm no_speed_is_defined {54046}; // "No speed is defined!"
-constexpr game::StrImm no_time_is_defined {62968}; // "No time is defined!"
-constexpr game::StrImm rb {62972}; // "]"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -87,7 +65,7 @@ float mod (float v, float m)
 	QCPP_FN (mod);
 	if (m == 0.0f)
 	{
-		bi::objerror (qstr::illegal_op_mod_x_0);
+		bi::objerror (QS ("Illegal op: mod(x, 0)!"));
 	}
 	if (qbi::fabs (v) < m)
 	{
@@ -158,52 +136,52 @@ void stuffcmd_digit (Ent client, float f)
 	d = qc::mod (d, 10.0f);
 	if (d == 0.0f)
 	{
-		qc::stuffcmd (client, qstr::n0);
+		qc::stuffcmd (client, QS ("0"));
 		return;
 	}
 	if (d == 1.0f)
 	{
-		qc::stuffcmd (client, qstr::n1);
+		qc::stuffcmd (client, QS ("1"));
 		return;
 	}
 	if (d == 2.0f)
 	{
-		qc::stuffcmd (client, qstr::n2);
+		qc::stuffcmd (client, QS ("2"));
 		return;
 	}
 	if (d == 3.0f)
 	{
-		qc::stuffcmd (client, qstr::n3);
+		qc::stuffcmd (client, QS ("3"));
 		return;
 	}
 	if (d == 4.0f)
 	{
-		qc::stuffcmd (client, qstr::n4);
+		qc::stuffcmd (client, QS ("4"));
 		return;
 	}
 	if (d == 5.0f)
 	{
-		qc::stuffcmd (client, qstr::n5);
+		qc::stuffcmd (client, QS ("5"));
 		return;
 	}
 	if (d == 6.0f)
 	{
-		qc::stuffcmd (client, qstr::n6);
+		qc::stuffcmd (client, QS ("6"));
 		return;
 	}
 	if (d == 7.0f)
 	{
-		qc::stuffcmd (client, qstr::n7);
+		qc::stuffcmd (client, QS ("7"));
 		return;
 	}
 	if (d == 8.0f)
 	{
-		qc::stuffcmd (client, qstr::n8);
+		qc::stuffcmd (client, QS ("8"));
 		return;
 	}
 	if (d == 9.0f)
 	{
-		qc::stuffcmd (client, qstr::n9);
+		qc::stuffcmd (client, QS ("9"));
 	}
 }
 
@@ -213,12 +191,12 @@ void stuffcmd_int (Ent client, float f, float numdigits)
 	QCPP_FN (stuffcmd_int);
 	if (f == 0.0f)
 	{
-		qc::stuffcmd (client, qstr::n0);
+		qc::stuffcmd (client, QS ("0"));
 		return;
 	}
 	if (f < 0.0f)
 	{
-		qc::stuffcmd (client, qstr::dash);
+		qc::stuffcmd (client, QS ("-"));
 		f = qbi::fabs (f);
 	}
 	if (numdigits <= 0.0f)
@@ -245,7 +223,7 @@ void stuffcmd_float (Ent client, float f)
 	float isNegative = 0.0f;
 	if (f == 0.0f)
 	{
-		qc::stuffcmd (client, qstr::n0);
+		qc::stuffcmd (client, QS ("0"));
 		return;
 	}
 	if (f < 0.0f)
@@ -256,10 +234,10 @@ void stuffcmd_float (Ent client, float f)
 	float intpart = qbi::floor (f);
 	if (isNegative != 0.0f)
 	{
-		qc::stuffcmd (client, qstr::dash);
+		qc::stuffcmd (client, QS ("-"));
 	}
 	qc::stuffcmd_int (client, intpart, 0.0f);
-	qc::stuffcmd (client, qstr::dot);
+	qc::stuffcmd (client, QS ("."));
 	float decpart = qc::mod (f, 1.0f);
 	decpart = decpart * 10000.0f;
 	qc::stuffcmd_int (client, decpart, 10000.0f);
@@ -273,52 +251,52 @@ void dprint_digit (float f)
 	d = qc::mod (d, 10.0f);
 	if (d == 0.0f)
 	{
-		bi::dprint (qstr::n0);
+		bi::dprint (QS ("0"));
 		return;
 	}
 	if (d == 1.0f)
 	{
-		bi::dprint (qstr::n1);
+		bi::dprint (QS ("1"));
 		return;
 	}
 	if (d == 2.0f)
 	{
-		bi::dprint (qstr::n2);
+		bi::dprint (QS ("2"));
 		return;
 	}
 	if (d == 3.0f)
 	{
-		bi::dprint (qstr::n3);
+		bi::dprint (QS ("3"));
 		return;
 	}
 	if (d == 4.0f)
 	{
-		bi::dprint (qstr::n4);
+		bi::dprint (QS ("4"));
 		return;
 	}
 	if (d == 5.0f)
 	{
-		bi::dprint (qstr::n5);
+		bi::dprint (QS ("5"));
 		return;
 	}
 	if (d == 6.0f)
 	{
-		bi::dprint (qstr::n6);
+		bi::dprint (QS ("6"));
 		return;
 	}
 	if (d == 7.0f)
 	{
-		bi::dprint (qstr::n7);
+		bi::dprint (QS ("7"));
 		return;
 	}
 	if (d == 8.0f)
 	{
-		bi::dprint (qstr::n8);
+		bi::dprint (QS ("8"));
 		return;
 	}
 	if (d == 9.0f)
 	{
-		bi::dprint (qstr::n9);
+		bi::dprint (QS ("9"));
 	}
 }
 
@@ -328,12 +306,12 @@ void dprint_int (float f, float numdigits)
 	QCPP_FN (dprint_int);
 	if (f == 0.0f)
 	{
-		bi::dprint (qstr::n0);
+		bi::dprint (QS ("0"));
 		return;
 	}
 	if (f < 0.0f)
 	{
-		bi::dprint (qstr::dash);
+		bi::dprint (QS ("-"));
 		f = qbi::fabs (f);
 	}
 	if (numdigits <= 0.0f)
@@ -360,7 +338,7 @@ void dprint_float (float f)
 	float isNegative = 0.0f;
 	if (f == 0.0f)
 	{
-		bi::dprint (qstr::n0);
+		bi::dprint (QS ("0"));
 		return;
 	}
 	if (f < 0.0f)
@@ -371,10 +349,10 @@ void dprint_float (float f)
 	float intpart = qbi::floor (f);
 	if (isNegative != 0.0f)
 	{
-		bi::dprint (qstr::dash);
+		bi::dprint (QS ("-"));
 	}
 	qc::dprint_int (intpart, 0.0f);
-	bi::dprint (qstr::dot);
+	bi::dprint (QS ("."));
 	float decpart = qc::mod (f, 1.0f);
 	decpart = decpart * 10000.0f;
 	qc::dprint_int (decpart, 10000.0f);
@@ -393,13 +371,13 @@ void dprint_str_f_str (Str s1, float f, Str s2)
 void dprint_str_v_str (Str s1, glm::vec3 v, Str s2)
 {
 	QCPP_FN (dprint_str_v_str);
-	game::dprint (s1, qstr::lb);
+	game::dprint (s1, QS ("["));
 	qc::dprint_float (v.x);
-	bi::dprint (qstr::comma_space);
+	bi::dprint (QS (", "));
 	qc::dprint_float (v.y);
-	bi::dprint (qstr::comma_space);
+	bi::dprint (QS (", "));
 	qc::dprint_float (v.z);
-	game::dprint (qstr::rb, s2);
+	game::dprint (QS ("]"), s2);
 }
 
 // honey_subs2.qc:376
@@ -408,7 +386,7 @@ void SUB_CalcMoveRotate (Ent self, glm::vec3 tdest, float tspeed, glm::vec3 tang
 	QCPP_FN (SUB_CalcMoveRotate);
 	if (!QI (tspeed))
 	{
-		bi::objerror (qstr::no_speed_is_defined);
+		bi::objerror (QS ("No speed is defined!"));
 	}
 	self.set (&qfields::think1, func);
 	self.set (&qfields::finaldest, tdest);
@@ -471,7 +449,7 @@ void SUB_CalcMoveRotateTime (Ent self, glm::vec3 tdest, float ttime, glm::vec3 t
 	[[maybe_unused]] float travelspeed;
 	if (!QI (ttime))
 	{
-		bi::objerror (qstr::no_time_is_defined);
+		bi::objerror (QS ("No time is defined!"));
 	}
 	self.set (&qfields::think1, func);
 	self.set (&qfields::finaldest, tdest);
@@ -546,7 +524,7 @@ void SUB_CalcMoveSpline (Ent self, glm::vec3 tdest, glm::vec3 tangle, float ttim
 	}
 	if (!QI (ttime))
 	{
-		bi::objerror (qstr::no_time_is_defined);
+		bi::objerror (QS ("No time is defined!"));
 	}
 	// What to do when done
 	self.set (&qfields::think2, func);
@@ -583,7 +561,7 @@ void SUB_CalcMoveSpline_norotate (Ent self, glm::vec3 tdest, glm::vec3 tangle, f
 	}
 	if (!QI (ttime))
 	{
-		bi::objerror (qstr::no_time_is_defined);
+		bi::objerror (QS ("No time is defined!"));
 	}
 	// What to do when done
 	self.set (&qfields::think2, func);

@@ -24,12 +24,6 @@ constexpr int sham_magic1 = 5955;
 constexpr int sham_pain = 5971;
 constexpr int sham_die = 5985;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm progs_shambler_mdl {55478}; // "progs/shambler.mdl"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -48,7 +42,7 @@ void shambler_start ()
 		n = bi::spawn ().ofs ();
 		bi::setorigin (Ent (n), E (G->self)->origin);
 		Ent (n).set (&qfields::angles, E (G->self)->angles);
-		Ent (n).set (&qfields::classname, qstr::monster_shambler);
+		Ent (n).set (&qfields::classname, QS ("monster_shambler"));
 		Ent (n).set (&qfields::spawnflags, E (G->self)->spawnflags);
 		Ent (n).set (&qfields::target, E (G->self)->target);
 		Ent (n).set (&qfields::killtarget, E (G->self)->killtarget);
@@ -74,7 +68,7 @@ void shambler_start ()
 	}
 	Ent (n).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	Ent (n).set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (Ent (n), qstr::progs_shambler_mdl);
+	bi::setmodel (Ent (n), QS ("progs/shambler.mdl"));
 	bi::setsize (Ent (n), qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	G->self = Ent (n);
 	qc::teleport_glitter (game::self ());

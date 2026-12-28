@@ -31,18 +31,6 @@ constexpr int ad_Resist_Rockets = 10146;
 constexpr int ad_Resist_Lightning = 10147;
 constexpr int ad_Resist_Plasma = 10148;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm c {67600}; // " C="
-constexpr game::StrImm dot_dot_dot_dot_dot_dot {67596}; // "............."
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm n {67598}; // " N="
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm r {67599}; // " R="
-constexpr game::StrImm s {67597}; // " S="
-constexpr game::StrImm vr_ad_resistance {51137}; // "vr_ad_resistance"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -56,7 +44,7 @@ float ad_Resist_Damage (Ent ad_targ, float ad_resist_type, float ad_damage)
 {
 	QCPP_FN (ad_Resist_Damage);
 	float ad_ret_damage = F (77219); // (read before written on a path: the VM's slot)
-	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (QS ("vr_ad_resistance")))))
 	{
 		return ad_damage;
 	}
@@ -151,23 +139,23 @@ void ad_Resist_ChangeType (Ent ad_targ, float ad_artype)
 		ad_targ.set (&qfields::ad_resist_cells, E (ad_targ)->ammo_cells);
 		ad_targ.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	}
-	game::dprint (qstr::dot_dot_dot_dot_dot_dot,
-	              qstr::s,
+	game::dprint (QS ("\333\301\315\315\317\240\322\305\323\311\323\324\335"),
+	              QS (" S="),
 	              E (ad_targ)->ad_resist_shells,
-	              qstr::n,
+	              QS (" N="),
 	              E (ad_targ)->ad_resist_nails,
-	              qstr::r,
+	              QS (" R="),
 	              E (ad_targ)->ad_resist_rockets,
-	              qstr::c,
+	              QS (" C="),
 	              E (ad_targ)->ad_resist_cells,
-	              qstr::nl);
+	              QS ("\n"));
 }
 
 // ad/ad_ai_ammoresist.qc:83
 void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_FN (ad_Resist_Axe);
-	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (QS ("vr_ad_resistance")))))
 	{
 		return;
 	}
@@ -194,7 +182,7 @@ void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 {
 	QCPP_FN (ad_Resist_Shells);
-	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (QS ("vr_ad_resistance")))))
 	{
 		return;
 	}
@@ -235,7 +223,7 @@ void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 void ad_Resist_Nails (Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_FN (ad_Resist_Nails);
-	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (QS ("vr_ad_resistance")))))
 	{
 		return;
 	}
@@ -266,7 +254,7 @@ void ad_Resist_Nails (Ent ad_targ, glm::vec3 ad_org)
 void ad_Resist_Rockets (Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_FN (ad_Resist_Rockets);
-	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (QS ("vr_ad_resistance")))))
 	{
 		return;
 	}
@@ -290,7 +278,7 @@ void ad_Resist_Rockets (Ent ad_targ, glm::vec3 ad_org)
 void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_FN (ad_Resist_Lightning);
-	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (QS ("vr_ad_resistance")))))
 	{
 		return;
 	}
@@ -302,7 +290,7 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 	if (self->ad_lightning_timer < G->time)
 	{
 		QSETF (self, fld::ad_lightning_timer, 469950, G->time + 0.300000012f);
-		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, ad_org, qstr::empty);
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, ad_org, QS (""));
 	}
 	qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 150.0f);
 	if (E (ad_targ)->ad_resist_cells < 1.0f && qbi::random () < 0.400000006f)
@@ -315,7 +303,7 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 void ad_Resist_Plasma (Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_FN (ad_Resist_Plasma);
-	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (QS ("vr_ad_resistance")))))
 	{
 		return;
 	}

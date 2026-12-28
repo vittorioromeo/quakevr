@@ -262,155 +262,6 @@ constexpr int W_HandFireFrame = 2939;
 constexpr int SUB_Remove = 881;
 constexpr int SUB_Null = 879;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_dry_click_the_super_shotgun {57020}; // "a dry click: the super shotgun (hand %g) is open"
-constexpr game::StrImm a_quick_melee_a_bash {57049}; // "a quick melee (a bash)"
-constexpr game::StrImm a_quick_melee_a_shove {57048}; // "a quick melee (a shove)"
-constexpr game::StrImm ammo_hand_g_s_s_ammo {57038}; // "ammo: hand %g, %s: %s ammo\n"
-constexpr game::StrImm ammo_switch_no_other_ammo_hand {57041}; // "ammo switch: no other ammo, hand %g's grip flipped (if it..."
-constexpr game::StrImm ammo_switch_refused_the_crystal_lance {57031}; // "ammo switch: refused, the Crystal Lance has no other ammo\n"
-constexpr game::StrImm ammo_switch_refused_the_other_hand {57033}; // "ammo switch: refused, the other hand is full\n"
-constexpr game::StrImm ammo_switch_refused_the_rounds_loaded {57032}; // "ammo switch: refused, the rounds loaded set the ammo (imm..."
-constexpr game::StrImm ammo_switch_toggled_other_hand_weapon {57034}; // "ammo switch: toggled (other hand: weapon %d, %s)\n"
-constexpr game::StrImm at {53810}; // " at "
-constexpr game::StrImm bias {57070}; // " bias "
-constexpr game::StrImm biosuit {54009}; // "Biosuit"
-constexpr game::StrImm buttons_switch02_wav {56436}; // "buttons/switch02.wav"
-constexpr game::StrImm clip {56952}; // "clip"
-constexpr game::StrImm dumping_player_location_nl {57029}; // "Dumping Player Location\n"
-constexpr game::StrImm empathy_shields_cheat_nl {57026}; // "empathy shields cheat\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm empty_2 {57035}; // "empty"
-constexpr game::StrImm empty_click_hand_g_weapon_g {57021}; // "empty click: hand %g, weapon %g\n"
-constexpr game::StrImm enforcer_enfstop_wav {55590}; // "enforcer/enfstop.wav"
-constexpr game::StrImm error_shot_refused_hand_g_weapon {56951}; // "ERROR: shot refused: hand %g, weapon %g, %s %g, it costs ..."
-constexpr game::StrImm exploding {57016}; // "exploding"
-constexpr game::StrImm fired {57317}; // "fired"
-constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
-constexpr game::StrImm flat_toolgun_in_the_main_hand {57043}; // "flat toolgun: in the main hand (weapon %g kept)\n"
-constexpr game::StrImm flat_toolgun_put_away_back_to {57042}; // "flat toolgun: put away, back to weapon %g\n"
-constexpr game::StrImm full {57036}; // "full"
-constexpr game::StrImm genocide_nl {57028}; // "Genocide!\n"
-constexpr game::StrImm grenade {53559}; // "grenade"
-constexpr game::StrImm gunclick_wav {54712}; // "gunclick.wav"
-constexpr game::StrImm headshot_sound_s_by_s_nl {56959}; // "headshot sound: %s by %s\n"
-constexpr game::StrImm hiplaser {55221}; // "hiplaser"
-constexpr game::StrImm hipweap_laserg_wav {56962}; // "hipweap/laserg.wav"
-constexpr game::StrImm hipweap_laserric_wav {56960}; // "hipweap/laserric.wav"
-constexpr game::StrImm hipweap_mjolhit_wav {56968}; // "hipweap/mjolhit.wav"
-constexpr game::StrImm hipweap_mjolslap_wav {56967}; // "hipweap/mjolslap.wav"
-constexpr game::StrImm hipweap_mjoltink_wav {56969}; // "hipweap/mjoltink.wav"
-constexpr game::StrImm hipweap_proxbomb_wav {56976}; // "hipweap/proxbomb.wav"
-constexpr game::StrImm hipweap_proxwarn_wav {56975}; // "hipweap/proxwarn.wav"
-constexpr game::StrImm holster_give_s_every_holster_emptied {57047}; // "holster give: %s every holster emptied\n"
-constexpr game::StrImm holster_give_s_holster_g_a {57045}; // "holster give: %s holster %g a shotgun\n"
-constexpr game::StrImm hook {54432}; // "hook"
-constexpr game::StrImm hotspot_hand {57068}; // "hotspot: hand "
-constexpr game::StrImm its_other {57039}; // "its other"
-constexpr game::StrImm its_own {57040}; // "its own"
-constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
-constexpr game::StrImm knight_sword2_wav {54237}; // "knight/sword2.wav"
-constexpr game::StrImm knightspike {55222}; // "knightspike"
-constexpr game::StrImm laser_bolt_stopped_touch_g_on {56961}; // "laser bolt stopped: touch %g on %s (health %g)\n"
-constexpr game::StrImm lavagun_snail_wav {56740}; // "lavagun/snail.wav"
-constexpr game::StrImm lgsplash_at_v_s_nl {57014}; // "lgsplash: at %v%s\n"
-constexpr game::StrImm lgwater_electrified_at_v_nl {57006}; // "lgwater: electrified at %v\n"
-constexpr game::StrImm lgwater_s_takes_g_at_g {57010}; // "lgwater: %s takes %g at %g units\n"
-constexpr game::StrImm lgwater_shock_hand_g_in_g {57011}; // "lgwater: shock (hand %g in %g, body %g, waterlevel %g, we..."
-constexpr game::StrImm lgwater_you_take_g_health_g {57013}; // "lgwater: you take %g: health %g -> %g\n"
-constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
-constexpr game::StrImm missile {55215}; // "missile"
-constexpr game::StrImm mjolnir_s_lightning {56966}; // "Mjolnir's lightning"
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monster_boss {53517}; // "monster_boss"
-constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
-constexpr game::StrImm monster_dog {53519}; // "monster_dog"
-constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
-constexpr game::StrImm monster_gremlin {53518}; // "monster_gremlin"
-constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
-constexpr game::StrImm monster_mummy {53721}; // "monster_mummy"
-constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
-constexpr game::StrImm monster_ogre_marksman {53665}; // "monster_ogre_marksman"
-constexpr game::StrImm monster_scourge {53656}; // "monster_scourge"
-constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
-constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
-constexpr game::StrImm monster_super_shambler {53773}; // "monster_super_shambler"
-constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
-constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm nl_2 {57027}; // "--------------------\n"
-constexpr game::StrImm no_weapon_nl {57023}; // "no weapon.\n"
-constexpr game::StrImm not_enough_ammo_nl {57024}; // "not enough ammo.\n"
-constexpr game::StrImm nothing {54842}; // "nothing"
-constexpr game::StrImm pendulum_hit_wav {55863}; // "pendulum/hit.wav"
-constexpr game::StrImm pentagram_of_protection {54005}; // "Pentagram of Protection"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm player_2 {57030}; // "Player: "
-constexpr game::StrImm player_axhit2_wav {53747}; // "player/axhit2.wav"
-constexpr game::StrImm plip {57015}; // ", plip"
-constexpr game::StrImm progs_grenade_mdl {54214}; // "progs/grenade.mdl"
-constexpr game::StrImm progs_lasrspik_mdl {56963}; // "progs/lasrspik.mdl"
-constexpr game::StrImm progs_missile_mdl {56739}; // "progs/missile.mdl"
-constexpr game::StrImm progs_proxbomb_mdl {54216}; // "progs/proxbomb.mdl"
-constexpr game::StrImm progs_s_explod_spr {57005}; // "progs/s_explod.spr"
-constexpr game::StrImm progs_s_spike_mdl {57018}; // "progs/s_spike.mdl"
-constexpr game::StrImm progs_spike_mdl {57017}; // "progs/spike.mdl"
-constexpr game::StrImm progs_zom_gib_mdl {55616}; // "progs/zom_gib.mdl"
-constexpr game::StrImm projectile_hit_s_s_at_s {56994}; // "projectile hit: %s (%s) at %s at %v, part factor %.2f, po..."
-constexpr game::StrImm proximity_grenade {54665}; // "proximity_grenade"
-constexpr game::StrImm quad_damage {54018}; // "Quad Damage"
-constexpr game::StrImm reserve {56953}; // "reserve"
-constexpr game::StrImm ring_of_shadows {54014}; // "Ring of Shadows"
-constexpr game::StrImm share {57071}; // " share "
-constexpr game::StrImm shot_body_shield_s_from_v {56992}; // "shot: body shield: %s from %v to %v (his middle): %g\n"
-constexpr game::StrImm shot_from_v_dir_v_d {56995}; // "shot: from %v dir %v: %d on %s (%d head), %d world, %d no..."
-constexpr game::StrImm shot_push_kind_d_1f_n {56990}; // "shot push: kind %d, %.1f N s, from %v to %v: %s\n"
-constexpr game::StrImm shot_push_kind_d_met_s {56991}; // "shot push: kind %d met %s at %v: nothing pushed\n"
-constexpr game::StrImm shot_s_held_by_s_takes {56993}; // "shot: %s held by %s takes it (body shield) at %v\n"
-constexpr game::StrImm sound_lavagun_snail_wav {56977}; // "sound/lavagun/snail.wav"
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm space_hash {57069}; // " #"
-constexpr game::StrImm spike {55218}; // "spike"
-constexpr game::StrImm the_ammo_changed {57037}; // "the ammo changed"
-constexpr game::StrImm the_client_s_cancel {57050}; // "the client's cancel"
-constexpr game::StrImm type {53908}; // " type "
-constexpr game::StrImm vr_blade_hot_wav {56985}; // "vr/blade_hot.wav"
-constexpr game::StrImm vr_blade_quench_wav {56986}; // "vr/blade_quench.wav"
-constexpr game::StrImm vr_blade_sizzle_wav {56984}; // "vr/blade_sizzle.wav"
-constexpr game::StrImm vr_flashlight_attach_wav {56980}; // "vr/flashlight_attach.wav"
-constexpr game::StrImm vr_flashlight_detach_wav {56981}; // "vr/flashlight_detach.wav"
-constexpr game::StrImm vr_grapple_reel_wav {55845}; // "vr/grapple_reel.wav"
-constexpr game::StrImm vr_grapple_taut_wav {55842}; // "vr/grapple_taut.wav"
-constexpr game::StrImm vr_grapple_unreel_wav {55849}; // "vr/grapple_unreel.wav"
-constexpr game::StrImm vr_headshot_wav {56958}; // "vr/headshot.wav"
-constexpr game::StrImm vr_magholster_draw_wav {56983}; // "vr/magholster_draw.wav"
-constexpr game::StrImm vr_magholster_zip_wav {56982}; // "vr/magholster_zip.wav"
-constexpr game::StrImm weapons_ax1_wav {54512}; // "weapons/ax1.wav"
-constexpr game::StrImm weapons_bounce_wav {54643}; // "weapons/bounce.wav"
-constexpr game::StrImm weapons_chain1_wav {55803}; // "weapons/chain1.wav"
-constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
-constexpr game::StrImm weapons_guncock_wav {56970}; // "weapons/guncock.wav"
-constexpr game::StrImm weapons_holster0_wav {56978}; // "weapons/holster0.wav"
-constexpr game::StrImm weapons_holster1_wav {56979}; // "weapons/holster1.wav"
-constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
-constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
-constexpr game::StrImm weapons_lstart_wav {57019}; // "weapons/lstart.wav"
-constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
-constexpr game::StrImm weapons_ric1_wav {56971}; // "weapons/ric1.wav"
-constexpr game::StrImm weapons_ric2_wav {56972}; // "weapons/ric2.wav"
-constexpr game::StrImm weapons_ric3_wav {56973}; // "weapons/ric3.wav"
-constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
-constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
-constexpr game::StrImm weapons_shotgn2_wav {56974}; // "weapons/shotgn2.wav"
-constexpr game::StrImm weapons_spike2_wav {56731}; // "weapons/spike2.wav"
-constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
-constexpr game::StrImm wetsuit_cheat_nl {57025}; // "wetsuit cheat\n"
-constexpr game::StrImm wizspike {55223}; // "wizspike"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -598,10 +449,10 @@ float delAmmoOrClipAndUpdateCounter (Ent self, float xHand, float xAid, float xV
 	{
 		G->vr_clip_short = G->vr_clip_short + 1.0f;
 		float t6 = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
-		bi::dprint (bi::sprintf (qstr::error_shot_refused_hand_g_weapon,
+		bi::dprint (bi::sprintf (QS ("ERROR: shot refused: hand %g, weapon %g, %s %g, it costs %g\n"),
 		                         xHand,
 		                         t6,
-		                         clipped != 0.0f ? qstr::clip.id () : qstr::reserve.id (),
+		                         clipped != 0.0f ? QS ("clip").id () : QS ("reserve").id (),
 		                         have,
 		                         xValue));
 		xValue = qbi::max_ (0.0f, have);
@@ -865,126 +716,126 @@ float PositionalHead (Ent xTarget)
 	{
 		return qc::VR_AD_PositionalHead (xTarget);
 	}
-	if (QCPP_SEQ (c, qstr::monster_army))
+	if (QCPP_SEQ (c, QS ("monster_army")))
 	{
 		G->xHeadForward = 3.0f;
 		G->xHeadUp = 23.0f;
 		G->xHeadRadius = 7.19999981f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_ogre) || QCPP_SEQ (c, qstr::monster_ogre_marksman))
+	if (QCPP_SEQ (c, QS ("monster_ogre")) || QCPP_SEQ (c, QS ("monster_ogre_marksman")))
 	{
 		G->xHeadForward = 9.0f;
 		G->xHeadUp = 33.0f;
 		G->xHeadRadius = 10.0f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_enforcer))
+	if (QCPP_SEQ (c, QS ("monster_enforcer")))
 	{
 		G->xHeadForward = 2.0f;
 		G->xHeadUp = 27.0f;
 		G->xHeadRadius = 7.4000001f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_gremlin))
+	if (QCPP_SEQ (c, QS ("monster_gremlin")))
 	{
 		G->xHeadForward = 7.0f;
 		G->xHeadUp = 12.0f;
 		G->xHeadRadius = 6.4000001f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_hell_knight))
+	if (QCPP_SEQ (c, QS ("monster_hell_knight")))
 	{
 		G->xHeadForward = 6.0f;
 		G->xHeadUp = 33.0f;
 		G->xHeadRadius = 7.19999981f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_knight))
+	if (QCPP_SEQ (c, QS ("monster_knight")))
 	{
 		G->xHeadForward = 4.0f;
 		G->xHeadUp = 22.0f;
 		G->xHeadRadius = 6.19999981f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_shambler))
+	if (QCPP_SEQ (c, QS ("monster_shambler")))
 	{
 		G->xHeadForward = 14.0f;
 		G->xHeadUp = 57.0f;
 		G->xHeadRadius = 12.0f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_super_shambler))
+	if (QCPP_SEQ (c, QS ("monster_super_shambler")))
 	{
 		G->xHeadForward = 30.0f;
 		G->xHeadUp = 53.0f;
 		G->xHeadRadius = 13.0f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_shalrath))
+	if (QCPP_SEQ (c, QS ("monster_shalrath")))
 	{
 		G->xHeadForward = 0.0f;
 		G->xHeadUp = 45.0f;
 		G->xHeadRadius = 8.0f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_zombie))
+	if (QCPP_SEQ (c, QS ("monster_zombie")))
 	{
 		G->xHeadForward = 0.0f;
 		G->xHeadUp = 22.0f;
 		G->xHeadRadius = 6.0f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_wizard))
+	if (QCPP_SEQ (c, QS ("monster_wizard")))
 	{
 		G->xHeadForward = 6.0f;
 		G->xHeadUp = 25.0f;
 		G->xHeadRadius = 7.0f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_mummy))
+	if (QCPP_SEQ (c, QS ("monster_mummy")))
 	{
 		G->xHeadForward = 0.0f;
 		G->xHeadUp = 30.0f;
 		G->xHeadRadius = 6.5f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_demon1))
+	if (QCPP_SEQ (c, QS ("monster_demon1")))
 	{
 		G->xHeadForward = 27.0f;
 		G->xHeadUp = -5.0f;
 		G->xHeadRadius = 8.0f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_scourge))
+	if (QCPP_SEQ (c, QS ("monster_scourge")))
 	{
 		G->xHeadForward = 11.0f;
 		G->xHeadUp = -9.0f;
 		G->xHeadRadius = 8.0f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_dog))
+	if (QCPP_SEQ (c, QS ("monster_dog")))
 	{
 		G->xHeadForward = 23.0f;
 		G->xHeadUp = 1.0f;
 		G->xHeadRadius = 7.0f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::player))
+	if (QCPP_SEQ (c, QS ("player")))
 	{
 		G->xHeadForward = 4.0f;
 		G->xHeadUp = 23.0f;
 		G->xHeadRadius = 7.19999981f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_lava_man) && E (xTarget)->mg3_lavaman)
+	if (QCPP_SEQ (c, QS ("monster_lava_man")) && E (xTarget)->mg3_lavaman)
 	{
 		G->xHeadForward = 31.0f;
 		G->xHeadUp = 70.0f;
 		G->xHeadRadius = 13.0f;
 		return 1.0f;
 	}
-	if (QCPP_SEQ (c, qstr::monster_boss) && E (xTarget)->mg3_chthon)
+	if (QCPP_SEQ (c, QS ("monster_boss")) && E (xTarget)->mg3_chthon)
 	{
 		G->xHeadForward = 80.0f;
 		G->xHeadUp = 240.0f;
@@ -1188,16 +1039,16 @@ void PositionalHeadshotFeedback (Ent self, Ent xTarget)
 	}
 	G->positionalHeadshotTime = G->time;
 	int shooter = self.ofs ();
-	if (QI (QCPP_SNE (E (shooter)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (shooter)->classname, QS ("player"))))
 	{
 		shooter = self->owner.ofs ();
 	}
-	if (QCPP_SNE (E (shooter)->classname, qstr::player) && QCPP_SEQ (self->classname, qstr::hiplaser))
+	if (QCPP_SNE (E (shooter)->classname, QS ("player")) && QCPP_SEQ (self->classname, QS ("hiplaser")))
 	{
 		// a laser cannon's bolt: its owner is cleared as it touches (it may bounce back)
 		shooter = self->lastvictim.ofs ();
 	}
-	if (QCPP_SNE (E (shooter)->classname, qstr::player) || (shooter == xTarget.ofs ()))
+	if (QCPP_SNE (E (shooter)->classname, QS ("player")) || (shooter == xTarget.ofs ()))
 	{
 		return;
 	}
@@ -1205,12 +1056,13 @@ void PositionalHeadshotFeedback (Ent self, Ent xTarget)
 	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
 	qc::VR_SoundVaried (Ent (shooter),
 	                    qk::CHAN_AUTO,
-	                    qstr::vr_headshot_wav,
+	                    QS ("vr/headshot.wav"),
 	                    qvr::ownvolume::headshotSent,
 	                    qk::ATTN_NORM + qvr::ownvolume::mark);
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::headshot_sound_s_by_s_nl, E (xTarget)->classname.bits (), self->classname.bits ()));
+		bi::dprint (
+		    bi::sprintf (QS ("headshot sound: %s by %s\n"), E (xTarget)->classname.bits (), self->classname.bits ()));
 	}
 }
 
@@ -1280,19 +1132,19 @@ void HIP_LaserTouch ()
 				game::self ().set (&qfields::flags, E (G->self)->flags - qk::FL_ONGROUND);
 			}
 			r = qbi::random ();
-			qc::sound (G->self, qk::CHAN_WEAPON, qstr::hipweap_laserric_wav, 1.0f, qk::ATTN_STATIC);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS ("hipweap/laserric.wav"), 1.0f, qk::ATTN_STATIC);
 			return;
 		}
 	}
 	G->vr_laser_stops = G->vr_laser_stops + 1.0f;
 	if (qbi::cvar_hget (G->cvarh_developer) > 1.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::laser_bolt_stopped_touch_g_on,
+		bi::dprint (bi::sprintf (QS ("laser bolt stopped: touch %g on %s (health %g)\n"),
 		                         E (G->self)->cnt,
 		                         E (G->other)->classname.bits (),
 		                         E (G->other)->health));
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_STATIC);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("enforcer/enfstop.wav"), 1.0f, qk::ATTN_STATIC);
 	bi::remove (G->self);
 }
 
@@ -1447,13 +1299,13 @@ float VR_LaserBoltDamage (Ent self, float xLit)
 Ent HIP_LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, glm::vec3 extraVel, float light)
 {
 	QCPP_FN (HIP_LaunchLaser);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::hipweap_laserg_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("hipweap/laserg.wav"), 1.0f, qk::ATTN_NORM);
 	// QVR: a monster's bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (self, qbi::normalize (vec), qk::VR_AIM_NARROW);
 	int newmis = bi::spawn ().ofs ();
 	Ent (newmis).set (&qfields::owner, self);
 	qc::VR_AI_Tag (self, Ent (newmis));
-	Ent (newmis).set (&qfields::classname, qstr::hiplaser);
+	Ent (newmis).set (&qfields::classname, QS ("hiplaser"));
 	Ent (newmis).set (&qfields::lastvictim, self);
 	Ent (newmis).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	Ent (newmis).set (&qfields::solid, qk::SOLID_BBOX);
@@ -1461,7 +1313,7 @@ Ent HIP_LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, glm::vec3 extraVel,
 	{
 		Ent (newmis).set (&qfields::effects, qk::EF_DIMLIGHT);
 	}
-	bi::setmodel (Ent (newmis), qstr::progs_lasrspik_mdl);
+	bi::setmodel (Ent (newmis), QS ("progs/lasrspik.mdl"));
 	bi::setsize (Ent (newmis), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (newmis), org);
 	// The cannon also uses this speed on ricochets.
@@ -1566,9 +1418,9 @@ void HIP_HammerDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 	{
 		bi::particle (G->trace_endpos, glm::vec3 (0.0f, 0.0f, 100.0f), 225.0f, damage * 4.0f);
 		qc::T_Damage (G->trace_ent, from, from, damage);
-		if (QCPP_SEQ (E (G->self)->classname, qstr::player))
+		if (QCPP_SEQ (E (G->self)->classname, QS ("player")))
 		{
-			if (QCPP_SEQ (E (G->other)->classname, qstr::player))
+			if (QCPP_SEQ (E (G->other)->classname, QS ("player")))
 			{
 				QSETF (G->trace_ent, fld::velocity_z, 195186, E (G->trace_ent)->velocity.z + 400.0f);
 			}
@@ -1726,7 +1578,7 @@ void HIP_LightningThink ()
 		dam = dam * 0.375f;
 	}
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, -1.0f, G->trace_endpos, qbi::normalize (G->trace_endpos - org));
-	G->hit_weapon = qstr::mjolnir_s_lightning;
+	G->hit_weapon = QS ("Mjolnir's lightning");
 	if (dot > 0.300000012f)
 	{
 		qc::HIP_HammerDamage (org, G->trace_endpos, G->self, dam);
@@ -1772,8 +1624,8 @@ void HIP_SpawnMjolnirBase (Ent self, float xHand)
 	Ent (light).set (&qfields::struck_by_mjolnir, 1.0f);
 	Ent (light).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	Ent (light).set (&qfields::nextthink, G->time + 1.0f);
-	qc::sound (Ent (light), qk::CHAN_AUTO, qstr::hipweap_mjolslap_wav, 1.0f, qk::ATTN_NORM);
-	qc::sound (Ent (light), qk::CHAN_WEAPON, qstr::hipweap_mjolhit_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (Ent (light), qk::CHAN_AUTO, QS ("hipweap/mjolslap.wav"), 1.0f, qk::ATTN_NORM);
+	qc::sound (Ent (light), qk::CHAN_WEAPON, QS ("hipweap/mjolhit.wav"), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->v_angle);
 	Ent (light).set (&qfields::movedir, G->v_forward);
 	qc::HIP_SpawnMjolnirLightning (self, Ent (light), Ent (light), 350.0f);
@@ -1912,7 +1764,7 @@ void HIP_FireMjolnir (float xHand)
 			qc::HIP_FireMjolnirLightning (xHand, org);
 			qc::VRSetAttackFinished (game::self (), xHand, G->time + 0.5f);
 		}
-		if (QCPP_SEQ (E (G->trace_ent)->classname, qstr::monster_zombie))
+		if (QCPP_SEQ (E (G->trace_ent)->classname, QS ("monster_zombie")))
 		{
 			xdmg = xdmg * 1.25f;
 		}
@@ -1931,7 +1783,7 @@ void HIP_FireMjolnir (float xHand)
 		{
 			// the head's hit has none
 			float t11 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
-			int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::empty, 0.0f).id ();
+			int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), QS (""), 0.0f).id ();
 			qc::VR_SoundVaried (G->self, t11, Str (t90), 1.0f, qk::ATTN_NORM);
 		}
 		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
@@ -1956,7 +1808,7 @@ void HIP_FireMjolnir (float xHand)
 		qc::VRMeleeHapticByHand (game::self (), xHand);
 		qc::sound (G->self,
 		           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-		           qstr::hipweap_mjoltink_wav,
+		           QS ("hipweap/mjoltink.wav"),
 		           1.0f,
 		           qk::ATTN_NORM);
 		qc::BroadcastGunshotEffect (org);
@@ -1969,7 +1821,7 @@ void HIP_FireMjolnir (float xHand)
 		qc::VRMeleeHapticByHand (game::self (), xHand);
 		qc::VR_SoundVaried (G->self,
 		                    (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-		                    qstr::knight_sword1_wav,
+		                    QS ("knight/sword1.wav"),
 		                    1.0f,
 		                    qk::ATTN_NORM);
 		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
@@ -1981,73 +1833,73 @@ void W_Precache ()
 {
 	QCPP_FN (W_Precache);
 	// new rocket explosion
-	bi::precache_sound (qstr::weapons_r_exp3_wav);
+	bi::precache_sound (QS ("weapons/r_exp3.wav"));
 	// spike gun
-	bi::precache_sound (qstr::weapons_rocket1i_wav);
-	bi::precache_sound (qstr::weapons_sgun1_wav);
+	bi::precache_sound (QS ("weapons/rocket1i.wav"));
+	bi::precache_sound (QS ("weapons/sgun1.wav"));
 	// player shotgun
-	bi::precache_sound (qstr::weapons_guncock_wav);
+	bi::precache_sound (QS ("weapons/guncock.wav"));
 	// ricochet (used in c code)
-	bi::precache_sound (qstr::weapons_ric1_wav);
+	bi::precache_sound (QS ("weapons/ric1.wav"));
 	// ricochet (used in c code)
-	bi::precache_sound (qstr::weapons_ric2_wav);
+	bi::precache_sound (QS ("weapons/ric2.wav"));
 	// ricochet (used in c code)
-	bi::precache_sound (qstr::weapons_ric3_wav);
+	bi::precache_sound (QS ("weapons/ric3.wav"));
 	// super spikes
-	bi::precache_sound (qstr::weapons_spike2_wav);
+	bi::precache_sound (QS ("weapons/spike2.wav"));
 	// spikes tink (used in c code)
-	bi::precache_sound (qstr::weapons_tink1_wav);
+	bi::precache_sound (QS ("weapons/tink1.wav"));
 	// grenade launcher
-	bi::precache_sound (qstr::weapons_grenade_wav);
+	bi::precache_sound (QS ("weapons/grenade.wav"));
 	// grenade bounce
-	bi::precache_sound (qstr::weapons_bounce_wav);
+	bi::precache_sound (QS ("weapons/bounce.wav"));
 	// super shotgun
-	bi::precache_sound (qstr::weapons_shotgn2_wav);
+	bi::precache_sound (QS ("weapons/shotgn2.wav"));
 	// gun melee
-	bi::precache_sound (qstr::knight_sword1_wav);
+	bi::precache_sound (QS ("knight/sword1.wav"));
 	// laser cannon
-	bi::precache_sound (qstr::enforcer_enfstop_wav);
+	bi::precache_sound (QS ("enforcer/enfstop.wav"));
 	// laser cannon
-	bi::precache_sound (qstr::hipweap_laserg_wav);
+	bi::precache_sound (QS ("hipweap/laserg.wav"));
 	// laser cannon ricochet
-	bi::precache_sound (qstr::hipweap_laserric_wav);
+	bi::precache_sound (QS ("hipweap/laserric.wav"));
 	// proximity bomb
-	bi::precache_sound (qstr::hipweap_proxwarn_wav);
+	bi::precache_sound (QS ("hipweap/proxwarn.wav"));
 	// proximity bomb
-	bi::precache_sound (qstr::hipweap_proxbomb_wav);
+	bi::precache_sound (QS ("hipweap/proxbomb.wav"));
 	// mjolnir
-	bi::precache_sound (qstr::hipweap_mjolhit_wav);
+	bi::precache_sound (QS ("hipweap/mjolhit.wav"));
 	// mjolnir
-	bi::precache_sound (qstr::hipweap_mjolslap_wav);
+	bi::precache_sound (QS ("hipweap/mjolslap.wav"));
 	// mjolnir
-	bi::precache_sound (qstr::hipweap_mjoltink_wav);
-	bi::precache_sound (qstr::weapons_chain1_wav);
-	bi::precache_sound (qstr::pendulum_hit_wav);
+	bi::precache_sound (QS ("hipweap/mjoltink.wav"));
+	bi::precache_sound (QS ("weapons/chain1.wav"));
+	bi::precache_sound (QS ("pendulum/hit.wav"));
 	// the reel winding in (vr_grapple.qc)
-	bi::precache_sound (qstr::vr_grapple_reel_wav);
+	bi::precache_sound (QS ("vr/grapple_reel.wav"));
 	// the unreel paying out (vr_grapple.qc)
-	bi::precache_sound (qstr::vr_grapple_unreel_wav);
+	bi::precache_sound (QS ("vr/grapple_unreel.wav"));
 	// the rope snapping taut
-	bi::precache_sound (qstr::vr_grapple_taut_wav);
+	bi::precache_sound (QS ("vr/grapple_taut.wav"));
 	// lava nail gun cooldown
-	if (qc::VR_Has (qstr::sound_lavagun_snail_wav) != 0.0f)
+	if (qc::VR_Has (QS ("sound/lavagun/snail.wav")) != 0.0f)
 	{
-		bi::precache_sound (qstr::lavagun_snail_wav);
+		bi::precache_sound (QS ("lavagun/snail.wav"));
 	}
-	bi::precache_sound (qstr::knight_sword1_wav);
-	bi::precache_sound (qstr::knight_sword2_wav);
-	bi::precache_sound (qstr::weapons_holster0_wav);
-	bi::precache_sound (qstr::weapons_holster1_wav);
+	bi::precache_sound (QS ("knight/sword1.wav"));
+	bi::precache_sound (QS ("knight/sword2.wav"));
+	bi::precache_sound (QS ("weapons/holster0.wav"));
+	bi::precache_sound (QS ("weapons/holster1.wav"));
 	// (a magnetic holster bound, unbound: vr_magholster.qc)
-	bi::precache_sound (qstr::vr_flashlight_attach_wav);
-	bi::precache_sound (qstr::vr_flashlight_detach_wav);
+	bi::precache_sound (QS ("vr/flashlight_attach.wav"));
+	bi::precache_sound (QS ("vr/flashlight_detach.wav"));
 	// (a bound weapon reeled home, drawn: vr_magholster.qc)
-	bi::precache_sound (qstr::vr_magholster_zip_wav);
-	bi::precache_sound (qstr::vr_magholster_draw_wav);
+	bi::precache_sound (QS ("vr/magholster_zip.wav"));
+	bi::precache_sound (QS ("vr/magholster_draw.wav"));
 	// incandescent blades (vr_hotblade.qc)
-	bi::precache_sound (qstr::vr_blade_sizzle_wav);
-	bi::precache_sound (qstr::vr_blade_hot_wav);
-	bi::precache_sound (qstr::vr_blade_quench_wav);
+	bi::precache_sound (QS ("vr/blade_sizzle.wav"));
+	bi::precache_sound (QS ("vr/blade_hot.wav"));
+	bi::precache_sound (QS ("vr/blade_quench.wav"));
 }
 
 // weapons.qc:1472
@@ -2065,14 +1917,14 @@ void W_FireAxe (float xHand)
 		int zombie = bi::find (G->world, fld::wad, Str (G->ZOMBIE_ONGROUND_)).ofs ();
 		while (frame.turn () && zombie)
 		{
-			if (QCPP_SEQ (E (zombie)->classname, qstr::monster_zombie))
+			if (QCPP_SEQ (E (zombie)->classname, QS ("monster_zombie")))
 			{
 				float zombie_dist = qbi::vlen (E (G->self)->origin - E (zombie)->origin);
 				if (zombie_dist <= 64.0f)
 				{
 					if (qc::infront (game::self (), Ent (zombie)) != 0.0f)
 					{
-						Ent (zombie).set (&qfields::wad, qstr::empty);
+						Ent (zombie).set (&qfields::wad, QS (""));
 						qc::SpawnBloodSplash (E (zombie)->origin, 20.0f);
 						Ent (zombie).set (&qfields::health, 0.0f);
 						qc::Killed (Ent (zombie), G->self);
@@ -2113,7 +1965,7 @@ void W_FireAxe (float xHand)
 		{
 			qc::VRMeleeHapticByHand (game::self (), xHand);
 			float t8 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
-			int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::fisthit_wav, 1.0f).id ();
+			int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), QS ("fisthit.wav"), 1.0f).id ();
 			qc::VR_SoundVaried (G->self, t8, Str (t90), 1.0f, qk::ATTN_NORM);
 			qc::VR_Blunt_HitLayer (G->self,
 			                       (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) +
@@ -2132,7 +1984,7 @@ void W_FireAxe (float xHand)
 			qc::VRMeleeHapticByHand (game::self (), xHand);
 			qc::VR_SoundVaried (G->self,
 			                    (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-			                    qstr::player_axhit2_wav,
+			                    QS ("player/axhit2.wav"),
 			                    1.0f,
 			                    qk::ATTN_NORM);
 			qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
@@ -2171,7 +2023,7 @@ void W_GunMelee (float xHand)
 			return;
 		}
 		float t8 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
-		int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::fisthit_wav, 0.0f).id ();
+		int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), QS ("fisthit.wav"), 0.0f).id ();
 		qc::VR_SoundVaried (G->self, t8, Str (t90), 1.0f, qk::ATTN_NORM);
 		qc::VR_Blunt_HitLayer (G->self,
 		                       (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
@@ -2189,7 +2041,7 @@ void W_GunMelee (float xHand)
 		{
 			qc::VR_SoundVaried (G->self,
 			                    (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-			                    qstr::player_axhit2_wav,
+			                    QS ("player/axhit2.wav"),
 			                    1.0f,
 			                    qk::ATTN_NORM);
 		}
@@ -2263,7 +2115,7 @@ void W_SwordMelee (float xHand)
 		{
 			qc::VRMeleeHapticByHand (game::self (), xHand);
 			float t27 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
-			I (OFS_RETURN) = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::knight_sword2_wav, 1.0f).id ();
+			I (OFS_RETURN) = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), QS ("knight/sword2.wav"), 1.0f).id ();
 			qc::VR_SoundVaried (G->self, t27, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 			float t26 = qc::VR_ADMelee_Blunt (kind);
 			if (!(t26 != 0.0f))
@@ -2289,7 +2141,7 @@ void W_SwordMelee (float xHand)
 		qc::VRMeleeHapticByHand (game::self (), xHand);
 		qc::VR_SoundVaried (G->self,
 		                    (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-		                    qstr::player_axhit2_wav,
+		                    QS ("player/axhit2.wav"),
 		                    1.0f,
 		                    qk::ATTN_NORM);
 		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
@@ -2334,7 +2186,7 @@ void W_ChainsawMelee (float xHand)
 		{
 			qc::VRMeleeHapticByHand (game::self (), xHand);
 			float t12 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
-			int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::fisthit_wav, 1.0f).id ();
+			int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), QS ("fisthit.wav"), 1.0f).id ();
 			qc::VR_SoundVaried (G->self, t12, Str (t90), 1.0f, qk::ATTN_NORM);
 			qc::VR_Blunt_HitLayer (G->self,
 			                       (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) +
@@ -2351,7 +2203,7 @@ void W_ChainsawMelee (float xHand)
 		qc::VRMeleeHapticByHand (game::self (), xHand);
 		qc::VR_SoundVaried (G->self,
 		                    (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-		                    qstr::player_axhit2_wav,
+		                    QS ("player/axhit2.wav"),
 		                    1.0f,
 		                    qk::ATTN_NORM);
 		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
@@ -2425,7 +2277,7 @@ void W_FistMelee (float xHand)
 	         G->vr_melee_slap)
 	{
 		t11 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
-		I (OFS_RETURN) = qc::VR_Melee_HitSound (qstr::empty).id ();
+		I (OFS_RETURN) = qc::VR_Melee_HitSound (QS ("")).id ();
 		qc::VR_SoundVaried (G->self, t11, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 		playedsound = 1.0f;
 	}
@@ -2434,7 +2286,7 @@ void W_FistMelee (float xHand)
 	{
 		// (bayonet7b: the carried blade's: W_SwordMelee's sound, no blunt layer)
 		t18 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
-		const Str hitSound = qc::VR_Melee_HitSoundOn (game::self (), G->trace_ent, qstr::knight_sword2_wav, 1.0f);
+		const Str hitSound = qc::VR_Melee_HitSoundOn (game::self (), G->trace_ent, QS ("knight/sword2.wav"), 1.0f);
 		qc::VR_SoundVaried (G->self, t18, hitSound, 1.0f, 1.0f);
 		playedsound = 1.0f;
 	}
@@ -2453,12 +2305,12 @@ void W_FistMelee (float xHand)
 			t17 = qc::VR_Hit_Metal (G->trace_ent) != 0.0f;
 			if (QI (t17))
 			{
-				t17 = qc::VR_Melee_HitSoundOn (game::self (), G->trace_ent, qstr::fisthit_wav, 0.0f).bits ();
+				t17 = qc::VR_Melee_HitSoundOn (game::self (), G->trace_ent, QS ("fisthit.wav"), 0.0f).bits ();
 				ternary_77507 = QI (t17);
 			}
 			else
 			{
-				ternary_77507 = qstr::fisthit_wav.id ();
+				ternary_77507 = QS ("fisthit.wav").id ();
 			}
 			ternary = ternary_77507;
 		}
@@ -2538,7 +2390,7 @@ void SpawnMeatSpray (Ent self, glm::vec3 org, glm::vec3 vel)
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (3000.0f, 1000.0f, 2000.0f));
 	Ent (missile).set (&qfields::nextthink, G->time + 1.0f);
 	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	bi::setmodel (Ent (missile), qstr::progs_zom_gib_mdl);
+	bi::setmodel (Ent (missile), QS ("progs/zom_gib.mdl"));
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (missile), org);
 }
@@ -2720,12 +2572,12 @@ Ent VR_ShotPush (Ent xHit, glm::vec3 xFrom, glm::vec3 xAt, glm::vec3 xDir, float
 	}
 	if (((pushed != G->world.ofs ()) || (xKind == qk::QVR_SHOTPUSH_LIGHTNING)) && qbi::cvar_hget (G->cvarh_vr_debug_shots))
 	{
-		bi::dprint (bi::sprintf (qstr::shot_push_kind_d_1f_n,
+		bi::dprint (bi::sprintf (QS ("shot push: kind %d, %.1f N s, from %v to %v: %s\n"),
 		                         xKind,
 		                         momentum,
 		                         xFrom,
 		                         xAt,
-		                         pushed == G->world.ofs () ? qstr::nothing.id () : E (pushed)->classname.id ()));
+		                         pushed == G->world.ofs () ? QS ("nothing").id () : E (pushed)->classname.id ()));
 	}
 	return Ent (pushed);
 }
@@ -2776,7 +2628,7 @@ void VR_ShotPush_Touch (Ent self)
 		              .ofs ();
 		if ((t90 == G->world.ofs ()) && qbi::cvar_hget (G->cvarh_vr_debug_shots))
 		{
-			bi::dprint (bi::sprintf (qstr::shot_push_kind_d_met_s,
+			bi::dprint (bi::sprintf (QS ("shot push: kind %d met %s at %v: nothing pushed\n"),
 			                         self->vr_shot_push_kind,
 			                         E (G->other)->classname.bits (),
 			                         self->origin));
@@ -2848,7 +2700,11 @@ float VR_BodyShield_Take (Ent xP, glm::vec3 xA, glm::vec3 xB)
 			float t = bi::hitmodel_segment (Ent (h), xA, mid, 0.0f, qk::HITCLASS_GUNS);
 			if (qbi::cvar_hget (G->cvarh_vr_debug_shots) >= 2.0f)
 			{
-				bi::dprint (bi::sprintf (qstr::shot_body_shield_s_from_v, E (h)->classname.bits (), xA, mid, t));
+				bi::dprint (bi::sprintf (QS ("shot: body shield: %s from %v to %v (his middle): %g\n"),
+				                         E (h)->classname.bits (),
+				                         xA,
+				                         mid,
+				                         t));
 			}
 			t1 = t < bestT;
 			if ((t >= 0.0f) && t1)
@@ -2871,8 +2727,10 @@ float VR_BodyShield_Take (Ent xP, glm::vec3 xA, glm::vec3 xB)
 	G->trace_startsolid = 0.0f;
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		bi::dprint (
-		    bi::sprintf (qstr::shot_s_held_by_s_takes, E (best)->classname.bits (), E (xP)->netname.bits (), G->trace_endpos));
+		bi::dprint (bi::sprintf (QS ("shot: %s held by %s takes it (body shield) at %v\n"),
+		                         E (best)->classname.bits (),
+		                         E (xP)->netname.bits (),
+		                         G->trace_endpos));
 	}
 	return 1.0f;
 }
@@ -2930,7 +2788,7 @@ void VR_Proj_Begin (Ent self, float xKind, float xDamage)
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
 		bi::ftos (xKind);
-		bi::dprint (bi::sprintf (qstr::projectile_hit_s_s_at_s,
+		bi::dprint (bi::sprintf (QS ("projectile hit: %s (%s) at %s at %v, part factor %.2f, pop armed %g\n"),
 		                         self->classname.bits (),
 		                         F (OFS_RETURN),
 		                         E (G->other)->classname.bits (),
@@ -2974,7 +2832,7 @@ void TraceAttack (float damage, glm::vec3 dir)
 		float t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = QCPP_SNE (E (G->trace_ent)->classname, qstr::hook);
+			t1 = QCPP_SNE (E (G->trace_ent)->classname, QS ("hook"));
 		}
 		if (t0 && t1)
 		{
@@ -3035,7 +2893,7 @@ void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec
 	float hitsHead = 0.0f;
 	float hitsWorld = 0.0f;
 	float misses = 0.0f;
-	int targetName = qstr::empty.id ();
+	int targetName = QS ("").id ();
 	qc::ClearMultiDamage ();
 	// VR: the blast's pellets one hit for the small gibs (vr_smallgibs.qc)
 	qc::VR_SmallGib_BlastBegin (game::self ());
@@ -3153,7 +3011,14 @@ void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec
 	qc::VR_SmallGib_BlastEnd ();
 	if (debugShots != 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::shot_from_v_dir_v_d, src, dir, hitsTarget, targetName, hitsHead, hitsWorld, misses));
+		bi::dprint (bi::sprintf (QS ("shot: from %v dir %v: %d on %s (%d head), %d world, %d nothing\n"),
+		                         src,
+		                         dir,
+		                         hitsTarget,
+		                         targetName,
+		                         hitsHead,
+		                         hitsWorld,
+		                         misses));
 	}
 }
 
@@ -3272,14 +3137,14 @@ void W_FireShotgun (float xHand)
 	{
 		qc::sound (G->self,
 		           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-		           qstr::gunclick_wav,
+		           QS ("gunclick.wav"),
 		           1.0f,
 		           qk::ATTN_NORM);
 		return;
 	}
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-	           qstr::weapons_guncock_wav,
+	           QS ("weapons/guncock.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 197919, -2.0f);
@@ -3329,7 +3194,7 @@ void W_FireSuperShotgun (float xHand)
 	}
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-	           qstr::weapons_shotgn2_wav,
+	           QS ("weapons/shotgn2.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 198040, -4.0f);
@@ -3383,7 +3248,7 @@ void BecomeExplosion (Ent self)
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
-	bi::setmodel (self, qstr::progs_s_explod_spr);
+	bi::setmodel (self, QS ("progs/s_explod.spr"));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	game::playFrame (game::Fn (fnum::s_explode1));
 }
@@ -3435,14 +3300,14 @@ Ent VR_LaunchRocket (Ent shooter, glm::vec3 org, glm::vec3 dir)
 	Ent (missile).set (&qfields::owner, shooter);
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
-	Ent (missile).set (&qfields::classname, qstr::missile);
+	Ent (missile).set (&qfields::classname, QS ("missile"));
 	glm::vec3 v0 = qbi::normalize (dir) * 1000.0f;
 	Ent (missile).set (&qfields::velocity, v0);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	Ent (missile).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
 	Ent (missile).set (&qfields::nextthink, G->time + 5.0f);
 	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	bi::setmodel (Ent (missile), qstr::progs_missile_mdl);
+	bi::setmodel (Ent (missile), QS ("progs/missile.mdl"));
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (missile), org);
 	return Ent (missile);
@@ -3457,7 +3322,7 @@ Ent VR_FireRocketMissile (float xHand)
 	Ent (missile).set (&qfields::owner, G->self);
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
-	Ent (missile).set (&qfields::classname, qstr::missile);
+	Ent (missile).set (&qfields::classname, QS ("missile"));
 	glm::vec3 v0 = qc::VRGetWeaponFireRotFwd (self, xHand) * 1000.0f;
 	Ent (missile).set (&qfields::velocity, v0);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
@@ -3466,7 +3331,7 @@ Ent VR_FireRocketMissile (float xHand)
 	Ent (missile).set (&qfields::velocity, E (missile)->velocity + QV (OFS_RETURN));
 	Ent (missile).set (&qfields::nextthink, G->time + 5.0f);
 	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	bi::setmodel (Ent (missile), qstr::progs_missile_mdl);
+	bi::setmodel (Ent (missile), QS ("progs/missile.mdl"));
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (missile),
 	               (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
@@ -3486,7 +3351,7 @@ Ent W_FireRocket (float xHand)
 	qc::delAmmoOrClipAndUpdateCounter (self, xHand, qk::AID_ROCKETS, 1.0f);
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-	           qstr::weapons_sgun1_wav,
+	           QS ("weapons/sgun1.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 198307, -2.0f);
@@ -3576,9 +3441,9 @@ void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 		{
 			qc::VR_HitBloodSplash (G->trace_ent, G->trace_endpos, damage * 5.0f);
 		}
-		if (QCPP_SEQ (E (G->self)->classname, qstr::player))
+		if (QCPP_SEQ (E (G->self)->classname, QS ("player")))
 		{
-			if (QCPP_SEQ (E (G->other)->classname, qstr::player))
+			if (QCPP_SEQ (E (G->other)->classname, QS ("player")))
 			{
 				QSETF (G->trace_ent, fld::velocity_z, 198467, E (G->trace_ent)->velocity.z + 400.0f);
 			}
@@ -3618,7 +3483,7 @@ glm::vec3 VR_LGWater_Zap (glm::vec3 xFrom, glm::vec3 xEnd)
 	glm::vec3 at = bi::liquidentry (xFrom, xEnd);
 	if (qvne (at, xFrom) && qbi::cvar_hget (G->cvarh_vr_lg_water))
 	{
-		bi::dprint (bi::sprintf (qstr::lgwater_electrified_at_v_nl, at));
+		bi::dprint (bi::sprintf (QS ("lgwater: electrified at %v\n"), at));
 		// watershock(QVR_SHOCK_SURFACE, at, max(1, cvar_hget(cvarh_vr_lg_water_radius)), 0.3);
 		bi::watershock (1.0f, at, qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_lg_water_radius)), 0.300000012f);
 	}
@@ -3691,8 +3556,10 @@ float VR_LGWater_Spread (glm::vec3 xAt, float xDamage, float xRadius, Ent xSkip)
 			bi::traceline (xAt, mid, 1.0f, G->world);
 			if ((damage >= 1.0f) && (G->trace_fraction == 1.0f))
 			{
-				bi::dprint (
-				    bi::sprintf (qstr::lgwater_s_takes_g_at_g, E (head)->classname.bits (), damage, qbi::vlen (mid - xAt)));
+				bi::dprint (bi::sprintf (QS ("lgwater: %s takes %g at %g units\n"),
+				                         E (head)->classname.bits (),
+				                         damage,
+				                         qbi::vlen (mid - xAt)));
 				bi::particle2 (mid, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 6.0f);
 				t0 = (float)((int)E (head)->flags & (int)qk::FL_CLIENT);
 				if (t0 && (t0 != 0.0f) && (E (head)->health > 0.0f) && !E (head)->wetsuit_finished)
@@ -3757,9 +3624,14 @@ float VR_LGWater_ShockAt (float xHand, glm::vec3 xAt, float xCells, float xWeapo
 	// (the shock's: the player's, its inflictor)
 	qc::VR_DamageCredit_FromHand (G->self, G->self, xHand);
 	float radius = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_lg_water_radius));
-	bi::dprint (bi::sprintf (qstr::lgwater_shock_hand_g_in_g, xHand, handIn, bodyIn, E (G->self)->waterlevel, xWeapon));
-	qc::sound (G->self, qk::CHAN_AUTO, qstr::misc_power_wav, 1.0f, qk::ATTN_NORM);
-	qc::sound (G->self, qk::CHAN_BODY, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
+	bi::dprint (bi::sprintf (QS ("lgwater: shock (hand %g in %g, body %g, waterlevel %g, weapon %g)\n"),
+	                         xHand,
+	                         handIn,
+	                         bodyIn,
+	                         E (G->self)->waterlevel,
+	                         xWeapon));
+	qc::sound (G->self, qk::CHAN_AUTO, QS ("misc/power.wav"), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_BODY, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
 	bi::particle2 (muzzle, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_LIGHTNING, 60.0f);
 	bi::particle2 (muzzle, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 24.0f);
 	bi::watershock (qk::QVR_SHOCK_SELF, muzzle, radius, 1.20000005f);
@@ -3776,7 +3648,7 @@ float VR_LGWater_ShockAt (float xHand, glm::vec3 xAt, float xCells, float xWeapo
 	G->discharged = 1.0f;
 	qc::T_Damage (G->self, G->self, G->self, selfDamage);
 	G->discharged = 0.0f;
-	bi::dprint (bi::sprintf (qstr::lgwater_you_take_g_health_g, selfDamage, before, E (G->self)->health));
+	bi::dprint (bi::sprintf (QS ("lgwater: you take %g: health %g -> %g\n"), selfDamage, before, E (G->self)->health));
 	return 1.0f;
 }
 
@@ -3828,13 +3700,13 @@ void VR_LGWater_Splash (Ent self, glm::vec3 xMuzzle, glm::vec3 xEnd)
 	}
 	if (snd == qk::QVR_SPLASH_SHOT)
 	{
-		ternary = qstr::plip.id ();
+		ternary = QS (", plip").id ();
 	}
 	else
 	{
-		ternary = qstr::empty.id ();
+		ternary = QS ("").id ();
 	}
-	bi::dprint (bi::sprintf (qstr::lgsplash_at_v_s_nl, at, ternary));
+	bi::dprint (bi::sprintf (QS ("lgsplash: at %v%s\n"), at, ternary));
 	bi::watersplash (at, qbi::normalize (xEnd - xMuzzle), 8.0f, snd);
 }
 
@@ -3872,7 +3744,7 @@ void W_FireLightning (float xHand)
 	{
 		qc::sound (G->self,
 		           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-		           qstr::weapons_lhit_wav,
+		           QS ("weapons/lhit.wav"),
 		           1.0f,
 		           qk::ATTN_NORM);
 		game::self ().set (&qfields::t_width, G->time + 0.600000024f);
@@ -4011,7 +3883,7 @@ void GrenadeTouch ()
 	if (qbi::vlen (E (G->self)->velocity) > 10.0f)
 	{
 		// bounce sound
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_bounce_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/bounce.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	if (qveq (E (G->self)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -4029,7 +3901,7 @@ Ent VR_FireGrenadeMissile (float xHand)
 	Ent (missile).set (&qfields::owner, G->self);
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
-	Ent (missile).set (&qfields::classname, qstr::grenade);
+	Ent (missile).set (&qfields::classname, QS ("grenade"));
 	glm::vec3 v0 = qc::VRGetWeaponFireRot (self, xHand);
 	bi::makevectors (v0);
 	if (!((!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED)) != 0.0f))
@@ -4065,7 +3937,7 @@ Ent VR_FireGrenadeMissile (float xHand)
 	float t94 = qc::VR_Grenade_Fuse ();
 	Ent (missile).set (&qfields::nextthink, G->time + t94);
 	Ent (missile).set (&qfields::think, game::Fn (fnum::GrenadeExplode));
-	bi::setmodel (Ent (missile), qstr::progs_grenade_mdl);
+	bi::setmodel (Ent (missile), QS ("progs/grenade.mdl"));
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (missile),
 	               (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
@@ -4087,7 +3959,7 @@ void W_FireGrenade (float xHand)
 	qc::delAmmoOrClipAndUpdateCounter (self, xHand, qk::AID_ROCKETS, 1.0f);
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-	           qstr::weapons_grenade_wav,
+	           QS ("weapons/grenade.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 199363, -2.0f);
@@ -4127,7 +3999,7 @@ void ProximityGrenadeExplode (Ent self)
 	QCPP_FN (ProximityGrenadeExplode);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	G->NumProximityGrenades = G->NumProximityGrenades - 1.0f;
-	self.set (&qfields::deathtype, qstr::exploding);
+	self.set (&qfields::deathtype, QS ("exploding"));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	self.set (&qfields::owner, self->lastvictim);
 	self.set (&qfields::think, game::Fn (fnum::ProximityExplode));
@@ -4167,7 +4039,7 @@ void ProximityGrenadeTouch ()
 		return;
 	}
 	// bounce sound
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_bounce_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/bounce.wav"), 1.0f, qk::ATTN_NORM);
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	bi::setsize (G->self, glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
 	game::self ().set (&qfields::state, 1.0f);
@@ -4209,7 +4081,7 @@ void ProximityBomb ()
 		}
 		if (blowup == 1.0f)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, qstr::hipweap_proxwarn_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS ("hipweap/proxwarn.wav"), 1.0f, qk::ATTN_NORM);
 			qc::ProximityGrenadeExplode (game::self ());
 			game::self ().set (&qfields::nextthink, G->time + 0.5f);
 			return;
@@ -4229,7 +4101,7 @@ void W_FireProximityGrenade (float xHand)
 	qc::delAmmoOrClipAndUpdateCounter (self, xHand, qk::AID_ROCKETS, 1.0f);
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-	           qstr::hipweap_proxbomb_wav,
+	           QS ("hipweap/proxbomb.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 199561, -2.0f);
@@ -4238,7 +4110,7 @@ void W_FireProximityGrenade (float xHand)
 	Ent (missile).set (&qfields::lastvictim, G->self);
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
-	Ent (missile).set (&qfields::classname, qstr::proximity_grenade);
+	Ent (missile).set (&qfields::classname, QS ("proximity_grenade"));
 	Ent (missile).set (&qfields::takedamage, qk::DAMAGE_NO);
 	Ent (missile).set (&qfields::health, 5.0f);
 	Ent (missile).set (&qfields::state, 0.0f);
@@ -4277,7 +4149,7 @@ void W_FireProximityGrenade (float xHand)
 	Ent (missile).set (&qfields::delay, (G->time + 15.0f) + (10.0f * qbi::random ()));
 	Ent (missile).set (&qfields::think, game::Fn (fnum::ProximityBomb));
 	Ent (missile).set (&qfields::th_die, game::Fn (fnum::ProximityGrenadeExplode));
-	bi::setmodel (Ent (missile), qstr::progs_proxbomb_mdl);
+	bi::setmodel (Ent (missile), QS ("progs/proxbomb.mdl"));
 	bi::setorigin (Ent (missile),
 	               (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)));
@@ -4321,10 +4193,10 @@ Ent launch_spike (glm::vec3 org, glm::vec3 dir)
 	Ent (newmis).set (&qfields::touch, game::Fn (fnum::spike_touch));
 	// newmis.vr_ags_kind = QVR_AGS_NAIL + 1; // VR: a nail, whatever touch it gets (vr_armedgrunt_shot.qc VR_AGS_ProjKind)
 	Ent (newmis).set (&qfields::vr_ags_kind, 2.0f);
-	Ent (newmis).set (&qfields::classname, qstr::spike);
+	Ent (newmis).set (&qfields::classname, QS ("spike"));
 	Ent (newmis).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	Ent (newmis).set (&qfields::nextthink, G->time + 6.0f);
-	bi::setmodel (Ent (newmis), qstr::progs_spike_mdl);
+	bi::setmodel (Ent (newmis), QS ("progs/spike.mdl"));
 	bi::setsize (Ent (newmis), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	bi::setorigin (Ent (newmis), org);
 	// QVR: 1750 until round 23 (id's 1000)
@@ -4344,7 +4216,7 @@ void W_FireSuperSpikes (float xHand)
 	const Ent self = game::self ();
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-	           qstr::weapons_spike2_wav,
+	           QS ("weapons/spike2.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
 	qc::VRSetAttackFinished (self, xHand, G->time + 0.200000003f);
@@ -4359,7 +4231,7 @@ void W_FireSuperSpikes (float xHand)
 	qc::VR_ShotLaunched (self, Ent (newmis), xHand);
 	Ent (newmis).set (&qfields::touch, game::Fn (fnum::superspike_touch));
 	Ent (newmis).set (&qfields::vr_shot_push_kind, qk::QVR_SHOTPUSH_SUPERNAIL);
-	bi::setmodel (Ent (newmis), qstr::progs_s_spike_mdl);
+	bi::setmodel (Ent (newmis), QS ("progs/s_spike.mdl"));
 	bi::setsize (Ent (newmis), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	QSETV (OFS_RETURN, qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_FAST));
 	Ent (newmis).set (&qfields::velocity, E (newmis)->velocity + QV (OFS_RETURN));
@@ -4394,7 +4266,7 @@ void W_FireSpikes (float xHand, float ox)
 	}
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-	           qstr::weapons_rocket1i_wav,
+	           QS ("weapons/rocket1i.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
 	qc::VRSetAttackFinished (self, xHand, G->time + 0.200000003f);
@@ -4489,11 +4361,11 @@ void spike_touch ()
 	if (!QI (bleed))
 	{
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-		if (QCPP_SEQ (E (G->self)->classname, qstr::wizspike))
+		if (QCPP_SEQ (E (G->self)->classname, QS ("wizspike")))
 		{
 			qc::WriteByte (to::everyoneLossy (), TE_WIZSPIKE);
 		}
-		else if (QCPP_SEQ (E (G->self)->classname, qstr::knightspike))
+		else if (QCPP_SEQ (E (G->self)->classname, QS ("knightspike")))
 		{
 			qc::WriteByte (to::everyoneLossy (), TE_KNIGHTSPIKE);
 		}
@@ -4647,7 +4519,7 @@ void W_Fire_Melee (Ent self, float xHand, int xOutAttackFinished)
 		}
 		qc::VR_SoundVaried (self,
 		                    (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-		                    qstr::weapons_ax1_wav,
+		                    QS ("weapons/ax1.wav"),
 		                    1.0f,
 		                    qk::ATTN_NORM);
 		self.set (&qfields::vr_botswing, G->time);
@@ -4660,7 +4532,7 @@ void W_Fire_Melee (Ent self, float xHand, int xOutAttackFinished)
 	{
 		qc::VR_SoundVaried (self,
 		                    (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-		                    qstr::weapons_ax1_wav,
+		                    QS ("weapons/ax1.wav"),
 		                    1.0f,
 		                    qk::ATTN_NORM);
 		float r = qbi::random ();
@@ -4810,7 +4682,7 @@ void W_Fire_Lightning (float xHand, float xWeaponFlags, int xOutAttackFinished)
 	}
 	qc::sound (G->self,
 	           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-	           qstr::weapons_lstart_wav,
+	           QS ("weapons/lstart.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
 	G->vr_lg_starts = G->vr_lg_starts + 1.0f;
@@ -4934,7 +4806,7 @@ void W_AttackImpl (float xHand, float xWeapon, float xWeaponFlags, float xAttack
 	float t6 = F (77514); // (read before written on a path: the VM's slot)
 	if (qc::VR_Run_RefusesFire (xWeapon) != 0.0f)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::gunclick_wav, 0.600000024f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("gunclick.wav"), 0.600000024f, qk::ATTN_NORM);
 		QCPP_STOREP (xOutAttackFinished, QI (G->time + 0.5f));
 		return;
 	}
@@ -4972,11 +4844,12 @@ void W_AttackImpl (float xHand, float xWeapon, float xWeaponFlags, float xAttack
 		{
 			qc::sound (G->self,
 			           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-			           qstr::gunclick_wav,
+			           QS ("gunclick.wav"),
 			           1.0f,
 			           qk::ATTN_NORM);
 			QCPP_STOREP (xOutAttackFinished, QI (G->time + 0.5f));
-			qc::VR_Reload_Log (Str (QI (bi::sprintf (qstr::a_dry_click_the_super_shotgun, xHand).bits ())));
+			qc::VR_Reload_Log (
+			    Str (QI (bi::sprintf (QS ("a dry click: the super shotgun (hand %g) is open"), xHand).bits ())));
 		}
 		return;
 	}
@@ -5001,13 +4874,13 @@ void W_AttackImpl (float xHand, float xWeapon, float xWeaponFlags, float xAttack
 		{
 			qc::sound (G->self,
 			           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-			           qstr::gunclick_wav,
+			           QS ("gunclick.wav"),
 			           1.0f,
 			           qk::ATTN_NORM);
 			QCPP_STOREP (xOutAttackFinished, QI (G->time + 0.5f));
 			if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 			{
-				bi::dprint (bi::sprintf (qstr::empty_click_hand_g_weapon_g, xHand, xWeapon));
+				bi::dprint (bi::sprintf (QS ("empty click: hand %g, weapon %g\n"), xHand, xWeapon));
 			}
 		}
 		return;
@@ -5152,7 +5025,7 @@ void W_ChangeWeapon (Ent self)
 			float t91 = qc::WeaponIdToItemId (wid);
 			if (!QI (qc::VR_ItemUtil_EntHasItem (self, t91)))
 			{
-				qc::sprint (self, qstr::no_weapon_nl);
+				qc::sprint (self, QS ("no weapon.\n"));
 				return;
 			}
 			if (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (self, qk::AID_ROCKETS) < 1.0f)
@@ -5166,13 +5039,13 @@ void W_ChangeWeapon (Ent self)
 		}
 		else
 		{
-			qc::sprint (self, qstr::no_weapon_nl);
+			qc::sprint (self, QS ("no weapon.\n"));
 			return;
 		}
 	}
 	if (am != 0.0f)
 	{
-		qc::sprint (self, qstr::not_enough_ammo_nl);
+		qc::sprint (self, QS ("not enough ammo.\n"));
 		return;
 	}
 	if (wid != self->weapon)
@@ -5392,7 +5265,7 @@ void WetsuitCheat (Ent self)
 	qc::VR_ItemUtil_EntAddItem (self, qk::IID_WETSUIT);
 	self.set (&qfields::wetsuit_time, 1.0f);
 	self.set (&qfields::wetsuit_finished, G->time + 30.0f);
-	bi::bprint (qstr::wetsuit_cheat_nl);
+	bi::bprint (QS ("wetsuit cheat\n"));
 }
 
 // weapons.qc:4491
@@ -5406,7 +5279,7 @@ void EmpathyShieldsCheat (Ent self)
 	qc::VR_ItemUtil_EntAddItem (self, qk::IID_EMPATHY_SHIELDS);
 	self.set (&qfields::empathy_time, 1.0f);
 	self.set (&qfields::empathy_finished, G->time + 30.0f);
-	bi::bprint (qstr::empathy_shields_cheat_nl);
+	bi::bprint (QS ("empathy shields cheat\n"));
 }
 
 // weapons.qc:4501
@@ -5417,7 +5290,7 @@ void DumpEntities ()
 	int head = bi::nextent (G->world).ofs ();
 	while (frame.turn () && (head != G->world.ofs ()))
 	{
-		game::dprint (i, qstr::space, E (head)->classname, qstr::nl);
+		game::dprint (i, QS (" "), E (head)->classname, QS ("\n"));
 		head = bi::nextent (Ent (head)).ofs ();
 		i = i + 1.0f;
 	}
@@ -5433,7 +5306,7 @@ void DumpLiveEntities ()
 	{
 		if (E (head)->health > 0.0f)
 		{
-			game::dprint (i, qstr::space, E (head)->classname, qstr::space, E (head)->origin, qstr::nl, qstr::nl_2);
+			game::dprint (i, QS (" "), E (head)->classname, QS (" "), E (head)->origin, QS ("\n"), QS ("--------------------\n"));
 		}
 		head = bi::nextent (Ent (head)).ofs ();
 		i = i + 1.0f;
@@ -5448,7 +5321,7 @@ void Genocide ()
 	{
 		return;
 	}
-	bi::bprint (qstr::genocide_nl);
+	bi::bprint (QS ("Genocide!\n"));
 	int head = bi::nextent (G->world).ofs ();
 	while (frame.turn () && (head != G->world.ofs ()))
 	{
@@ -5467,7 +5340,7 @@ void ToggleDump ()
 	G->dump_coord = 1.0f - G->dump_coord;
 	if (G->dump_coord == 1.0f)
 	{
-		bi::bprint (qstr::dumping_player_location_nl);
+		bi::bprint (QS ("Dumping Player Location\n"));
 	}
 }
 
@@ -5478,7 +5351,7 @@ void DumpCoordinates ()
 	int pl = bi::checkclient ().ofs ();
 	if (pl)
 	{
-		game::bprint (qstr::player_2, E (pl)->origin, qstr::nl);
+		game::bprint (QS ("Player: "), E (pl)->origin, QS ("\n"));
 	}
 }
 
@@ -5581,14 +5454,14 @@ void ToggleSecondaryAmmo (float xHand)
 		if (qc::DW_LanceInHand (self, xHand) != 0.0f)
 		{
 			// (flatlance_test.sh)
-			bi::dprint (qstr::ammo_switch_refused_the_crystal_lance);
+			bi::dprint (QS ("ammo switch: refused, the Crystal Lance has no other ammo\n"));
 		}
 		return;
 	}
 	if (qc::VR_Reload_AmmoByMag (G->self, xHand) != 0.0f)
 	{
 		// (vr_ammomags_test.qc)
-		bi::dprint (qstr::ammo_switch_refused_the_rounds_loaded);
+		bi::dprint (QS ("ammo switch: refused, the rounds loaded set the ammo (immersive reloading)\n"));
 		return;
 	}
 	// if(cvar_hget(cvarh_vr_ammo_switch_empty_hand) && !VR_FlatPlay(self) && !VRIsHandEmpty(self, VRGetOtherHand(xHand)))
@@ -5597,7 +5470,7 @@ void ToggleSecondaryAmmo (float xHand)
 	if (bi::clientpref (self, G->cvarh_vr_ammo_switch_empty_hand) != 0.0f && qc::VR_FlatPlay (G->self) == 0.0f &&
 	    !qc::VRIsHandEmpty (G->self, (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand)))
 	{
-		bi::dprint (qstr::ammo_switch_refused_the_other_hand);
+		bi::dprint (QS ("ammo switch: refused, the other hand is full\n"));
 		qc::VRGunHaptic (self,
 		                 (0.0f * (xHand != qk::cVR_OffHand)) + float (xHand == qk::cVR_OffHand),
 		                 0.150000006f,
@@ -5605,7 +5478,7 @@ void ToggleSecondaryAmmo (float xHand)
 		                 0.600000024f);
 		qc::sound (G->self,
 		           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-		           qstr::weapons_lock4_wav,
+		           QS ("weapons/lock4.wav"),
 		           0.400000006f,
 		           qk::ATTN_NORM);
 		return;
@@ -5613,14 +5486,14 @@ void ToggleSecondaryAmmo (float xHand)
 	float t13 = (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand);
 	float t19 = (self->weapon * (t13 != 0.0f)) + (self->weapon2 * (t13 == 0.0f));
 	bi::dprint (
-	    bi::sprintf (qstr::ammo_switch_toggled_other_hand_weapon,
+	    bi::sprintf (QS ("ammo switch: toggled (other hand: weapon %d, %s)\n"),
 	                 t19,
 	                 qc::VRIsHandEmpty (G->self, (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand)) != 0.0f
-	                     ? qstr::empty_2.id ()
-	                     : qstr::full.id ()));
+	                     ? QS ("empty").id ()
+	                     : QS ("full").id ()));
 	if (qc::VR_Reload_MagIn (G->self, xHand) != 0.0f)
 	{
-		qc::VR_Reload_EjectOut (G->self, xHand, 40.0f, qstr::the_ammo_changed);
+		qc::VR_Reload_EjectOut (G->self, xHand, 40.0f, QS ("the ammo changed"));
 	}
 	else
 	{
@@ -5641,7 +5514,7 @@ void ToggleSecondaryAmmo (float xHand)
 	qc::VRGunHaptic (self, (0.0f * (xHand != qk::cVR_OffHand)) + float (xHand == qk::cVR_OffHand), 0.300000012f, 75.0f, 1.0f);
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-	           qstr::buttons_switch02_wav,
+	           QS ("buttons/switch02.wav"),
 	           0.5f,
 	           qk::ATTN_NORM);
 	float t31 = (self->weaponflags * (xHand != qk::cVR_OffHand)) + (self->weaponflags2 * (xHand == qk::cVR_OffHand));
@@ -5655,13 +5528,13 @@ void ToggleSecondaryAmmo (float xHand)
 	if ((float)((int)((self->weaponflags * (xHand != qk::cVR_OffHand)) + (self->weaponflags2 * (xHand == qk::cVR_OffHand))) &
 	            (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
 	{
-		ternary_77502 = qstr::its_other.id ();
+		ternary_77502 = QS ("its other").id ();
 	}
 	else
 	{
-		ternary_77502 = qstr::its_own.id ();
+		ternary_77502 = QS ("its own").id ();
 	}
-	bi::dprint (bi::sprintf (qstr::ammo_hand_g_s_s_ammo, xHand, t34, ternary_77502));
+	bi::dprint (bi::sprintf (QS ("ammo: hand %g, %s: %s ammo\n"), xHand, t34, ternary_77502));
 }
 
 // weapons.qc:4717
@@ -5730,7 +5603,7 @@ void VR_Impulse_WeaponButton (float xHand)
 	    !(((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f))
 	{
 		// (flat_ammo_key_test.sh)
-		bi::dprint (bi::sprintf (qstr::ammo_switch_no_other_ammo_hand, xHand));
+		bi::dprint (bi::sprintf (QS ("ammo switch: no other ammo, hand %g's grip flipped (if it may be)\n"), xHand));
 		qc::VR_RevGrip_Flip (self, xHand);
 		return;
 	}
@@ -5754,7 +5627,7 @@ void VR_FlatToolgun_Toggle (Ent self)
 		self.set (&qfields::vr_flattg_on, 0.0f);
 		self.set (&qfields::vr_flattg_inst, G->world);
 		qc::W_SetCurrentAmmo (self);
-		bi::dprint (bi::sprintf (qstr::flat_toolgun_put_away_back_to, self->weapon));
+		bi::dprint (bi::sprintf (QS ("flat toolgun: put away, back to weapon %g\n"), self->weapon));
 		return;
 	}
 	if (self->weapon == WID_TOOLGUN)
@@ -5777,7 +5650,7 @@ void VR_FlatToolgun_Toggle (Ent self)
 	qc::VRSetEntWeaponFlags (self, qk::cVR_MainHand, 0.0f);
 	qc::VRSetEntWeaponInst (self, qk::cVR_MainHand, qc::WeaponInst_New (0.0f));
 	qc::W_SetCurrentAmmo (self);
-	bi::dprint (bi::sprintf (qstr::flat_toolgun_in_the_main_hand, self->vr_flattg_wid));
+	bi::dprint (bi::sprintf (QS ("flat toolgun: in the main hand (weapon %g kept)\n"), self->vr_flattg_wid));
 }
 
 // ammosync (2026-12-04): the weapon the flat toolgun (F7) keeps while it is out (.vr_flattg_wid, _flags, _inst) is never
@@ -6082,7 +5955,7 @@ void ImpulseCommands ()
 			game::self ().set (&qfields::holsterweaponinst5, Ent (hsInst));
 			game::self ().set (&qfields::holsterweaponmodel5, game::Str (hsModel));
 		}
-		bi::dprint (bi::sprintf (qstr::holster_give_s_holster_g_a, E (G->self)->netname.bits (), hs));
+		bi::dprint (bi::sprintf (QS ("holster give: %s holster %g a shotgun\n"), E (G->self)->netname.bits (), hs));
 		return;
 	}
 	t0 = !G->deathmatch;
@@ -6107,7 +5980,7 @@ void ImpulseCommands ()
 			QCPP_CALL (202015, 4, game::entrySelf<qc::VR_FlatHolster_Set>);
 			hsc = hsc + 1.0f;
 		}
-		bi::dprint (bi::sprintf (qstr::holster_give_s_every_holster_emptied, E (G->self)->netname.bits ()));
+		bi::dprint (bi::sprintf (QS ("holster give: %s every holster emptied\n"), E (G->self)->netname.bits ()));
 		return;
 	}
 #endif
@@ -6169,7 +6042,7 @@ void ImpulseCommands ()
 	// flatkick: impulse 19, the front kick (vr_melee_bash.cpp VR_FlatKick; sent by vr_flatkick.cpp as the leg reaches out)
 	if (E (G->self)->impulse == 19.0f) // (vrkick: a headset player's too)
 	{
-		qc::VR_FlatReload_ProcCancelAll (qstr::a_quick_melee_a_shove);
+		qc::VR_FlatReload_ProcCancelAll (QS ("a quick melee (a shove)"));
 		qc::VR_FlatKick ();
 		game::self ().set (&qfields::impulse, 0.0f);
 		return;
@@ -6178,7 +6051,7 @@ void ImpulseCommands ()
 	// vr_flatkick.cpp as the foot comes down)
 	if (E (G->self)->impulse == 114.0f) // (vrkick: a headset player's too)
 	{
-		qc::VR_FlatReload_ProcCancelAll (qstr::a_quick_melee_a_shove);
+		qc::VR_FlatReload_ProcCancelAll (QS ("a quick melee (a shove)"));
 		qc::VR_FlatStomp ();
 		game::self ().set (&qfields::impulse, 0.0f);
 		return;
@@ -6187,7 +6060,7 @@ void ImpulseCommands ()
 	// server's clock; sent by the drawn sweep as its foot reaches the arc)
 	if (E (G->self)->impulse == 113.0f) // Like 19 and 114, also sent by the headset kick button.
 	{
-		qc::VR_FlatReload_ProcCancelAll (qstr::a_quick_melee_a_shove);
+		qc::VR_FlatReload_ProcCancelAll (QS ("a quick melee (a shove)"));
 		qvr::flatlegsweep::gameStart (G->self.ed ());
 		qc::VR_Buttons_FootSweep (game::self ());
 		game::self ().set (&qfields::impulse, 0.0f);
@@ -6206,7 +6079,7 @@ void ImpulseCommands ()
 	if ((t0 || t1) && qc::VR_FlatPlay (G->self))
 	{
 		// (flatprocreload: its round back in the pouch)
-		qc::VR_FlatReload_ProcCancelAll (qstr::a_quick_melee_a_shove);
+		qc::VR_FlatReload_ProcCancelAll (QS ("a quick melee (a shove)"));
 		if (E (G->self)->impulse == 53.0f)
 		{
 			ternary_77515 = qk::cVR_OffHand;
@@ -6226,7 +6099,7 @@ void ImpulseCommands ()
 	}
 	if ((t0 || t1) && qc::VR_FlatPlay (G->self))
 	{
-		qc::VR_FlatReload_ProcCancelAll (qstr::a_quick_melee_a_bash);
+		qc::VR_FlatReload_ProcCancelAll (QS ("a quick melee (a bash)"));
 		if (E (G->self)->impulse == 58.0f)
 		{
 			ternary_77516 = qk::cVR_OffHand;
@@ -6275,10 +6148,10 @@ void ImpulseCommands ()
 			case 110:
 				// reloadcancel (2026-12-10): the client's cancel by a shot, its fire button held back till the gun is back in
 				// its pose (vr_flatprocreload.cpp sendFire): the game's own "fired" cancel, as the button would have.
-				qc::VR_FlatReload_ProcCancelAll (qstr::fired);
+				qc::VR_FlatReload_ProcCancelAll (QS ("fired"));
 				break;
 			default:
-				qc::VR_FlatReload_ProcCancelAll (qstr::the_client_s_cancel);
+				qc::VR_FlatReload_ProcCancelAll (QS ("the client's cancel"));
 				break;
 		}
 		game::self ().set (&qfields::impulse, 0.0f);
@@ -6546,7 +6419,7 @@ void ImpulseCommands ()
 	}
 	if (E (G->self)->impulse == 190.0f)
 	{
-		qc::VR_Cheat_TogglePowerup (game::self (), fld::super_damage_finished, fld::super_time, qk::IID_QUAD, qstr::quad_damage);
+		qc::VR_Cheat_TogglePowerup (game::self (), fld::super_damage_finished, fld::super_time, qk::IID_QUAD, QS ("Quad Damage"));
 	}
 	if (E (G->self)->impulse == 191.0f)
 	{
@@ -6554,7 +6427,7 @@ void ImpulseCommands ()
 		                            fld::invincible_finished,
 		                            fld::invincible_time,
 		                            qk::IID_INVULNERABILITY,
-		                            qstr::pentagram_of_protection);
+		                            QS ("Pentagram of Protection"));
 	}
 	if (E (G->self)->impulse == 192.0f)
 	{
@@ -6562,11 +6435,11 @@ void ImpulseCommands ()
 		                            fld::invisible_finished,
 		                            fld::invisible_time,
 		                            qk::IID_INVISIBILITY,
-		                            qstr::ring_of_shadows);
+		                            QS ("Ring of Shadows"));
 	}
 	if (E (G->self)->impulse == 193.0f)
 	{
-		qc::VR_Cheat_TogglePowerup (game::self (), fld::radsuit_finished, fld::rad_time, qk::IID_SUIT, qstr::biosuit);
+		qc::VR_Cheat_TogglePowerup (game::self (), fld::radsuit_finished, fld::rad_time, qk::IID_SUIT, QS ("Biosuit"));
 	}
 	if (E (G->self)->impulse == 194.0f)
 	{
@@ -6628,19 +6501,19 @@ void ImpulseCommands ()
 				testType = bi::weaponhotspotinfo (G->self, testHand, testIndex, 0.0f);
 				if (testType != 0.0f)
 				{
-					bi::dprint (qstr::hotspot_hand);
+					bi::dprint (QS ("hotspot: hand "));
 					bi::dprint (bi::ftos (testHand));
-					bi::dprint (qstr::space_hash);
+					bi::dprint (QS (" #"));
 					bi::dprint (bi::ftos (testIndex));
-					bi::dprint (qstr::type);
+					bi::dprint (QS (" type "));
 					bi::dprint (bi::ftos (testType));
-					bi::dprint (qstr::at);
+					bi::dprint (QS (" at "));
 					bi::dprint (bi::vtos (bi::weaponhotspot (G->self, testHand, testIndex)));
-					bi::dprint (qstr::bias);
+					bi::dprint (QS (" bias "));
 					bi::dprint (bi::ftos (bi::weaponhotspotinfo (G->self, testHand, testIndex, 1.0f)));
-					bi::dprint (qstr::share);
+					bi::dprint (QS (" share "));
 					bi::dprint (bi::ftos (bi::weaponhotspotinfo (G->self, testHand, testIndex, 2.0f)));
-					bi::dprint (qstr::nl);
+					bi::dprint (QS ("\n"));
 				}
 				testIndex = testIndex + 1.0f;
 			}
@@ -6805,7 +6678,7 @@ void W_HandFireFrame (float xHand, float xProp)
 		{
 			qc::sound (G->self,
 			           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-			           qstr::lavagun_snail_wav,
+			           QS ("lavagun/snail.wav"),
 			           1.0f,
 			           qk::ATTN_NORM);
 			bi::particle2 ((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +

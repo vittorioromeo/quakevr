@@ -32,11 +32,6 @@ constexpr int armagon_stop1 = 6673;
 constexpr int eel_attack1 = 7273;
 constexpr int lavaman_fire1 = 7493;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
-} // namespace qstr
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -48,7 +43,7 @@ namespace qc
 float VR_MeleeRule_Of (Ent m)
 {
 	QCPP_FN (VR_MeleeRule_Of);
-	if (QCPP_SEQ (E (m)->classname, qstr::monster_dragon))
+	if (QCPP_SEQ (E (m)->classname, QS ("monster_dragon")))
 	{
 		// (its tail all round it: rogue_dragon.qc dragon_tail, dragon_tail_touch)
 		return qk::VR_MELEE_RULE_ROUND;
@@ -97,7 +92,7 @@ float VR_MeleeRule_Reach (Ent m)
 	QCPP_FN (VR_MeleeRule_Reach);
 	float ternary;
 	int t1 = I (87638); // (read before written on a path: the VM's slot)
-	if (QCPP_SEQ (E (m)->classname, qstr::monster_dragon))
+	if (QCPP_SEQ (E (m)->classname, QS ("monster_dragon")))
 	{
 		return 250.0f;
 	}

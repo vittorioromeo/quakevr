@@ -42,23 +42,6 @@ constexpr int VR_AGG_Label = 20309;
 constexpr int VR_AG_ThinkLod = 20310;
 constexpr int VR_AG_ThinkLodKeep = 20311;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm guard_dropped_recovering_2f_s {71957}; // "guard: dropped, recovering %.2f s"
-constexpr game::StrImm guard_raised_for_2f_s {71958}; // "guard: raised for %.2f s"
-constexpr game::StrImm guard_s_not_raised_chance_2f {71955}; // "guard: %s: not raised (chance %.2f, rolled %.2f)"
-constexpr game::StrImm guard_s_raised_in_2f_s {71956}; // "guard: %s: raised in %.2f s (chance %.2f, rolled %.2f)"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm preparry {71959}; // "preparry"
-constexpr game::StrImm recovering_2f_s {71962}; // "recovering %.2f s"
-constexpr game::StrImm s_2f_s {71961}; // "%s %.2f s"
-constexpr game::StrImm s_in_2f_s {71960}; // "%s in %.2f s"
-constexpr game::StrImm windup {61257}; // "windup"
-constexpr game::StrImm you_up_close {71953}; // "you up close"
-constexpr game::StrImm your_wind_up {71954}; // "your wind-up"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -340,10 +323,11 @@ float VR_AGG_Roll (Ent g_, Ent pl, float h, float kind)
 	float delay = dm * ternary_77515;
 	G->vr_agg_rolls = G->vr_agg_rolls + 1.0f;
 	float roll = qbi::random ();
-	int what = pre != 0.0f ? qstr::you_up_close.id () : qstr::your_wind_up.id ();
+	int what = pre != 0.0f ? QS ("you up close").id () : QS ("your wind-up").id ();
 	if (roll >= chance)
 	{
-		qc::VR_AG_Log (game::Str (QI (bi::sprintf (qstr::guard_s_not_raised_chance_2f, what, chance, roll).bits ())));
+		qc::VR_AG_Log (game::Str (
+		    QI (bi::sprintf (QS ("guard: %s: not raised (chance %.2f, rolled %.2f)"), what, chance, roll).bits ())));
 		G->vr_agg_force_ok = 0.0f;
 		return 0.0f;
 	}
@@ -355,7 +339,8 @@ float VR_AGG_Roll (Ent g_, Ent pl, float h, float kind)
 	g_.set (&qfields::vr_agg_until, G->time + delay);
 	g_.set (&qfields::vr_agg_pl, pl);
 	g_.set (&qfields::vr_agg_hand, h >= 0.0f ? h + 1.0f : qc::VR_AGG_ThreatHand (pl));
-	qc::VR_AG_Log (game::Str (QI (bi::sprintf (qstr::guard_s_raised_in_2f_s, what, delay, chance, roll).bits ())));
+	qc::VR_AG_Log (game::Str (QI (
+	    bi::sprintf (QS ("guard: %s: raised in %.2f s (chance %.2f, rolled %.2f)"), what, delay, chance, roll).bits ())));
 	return 1.0f;
 }
 
@@ -385,7 +370,7 @@ void VR_AGG_Drop (Ent g_)
 	g_.set (&qfields::vr_agg_until, G->time + r);
 	g_.set (&qfields::vr_agpar_ready, -1.0f);
 	g_.set (&qfields::vr_agpar_since, 0.0f);
-	qc::VR_AG_Log (game::Str (QI (bi::sprintf (qstr::guard_dropped_recovering_2f_s, r).bits ())));
+	qc::VR_AG_Log (game::Str (QI (bi::sprintf (QS ("guard: dropped, recovering %.2f s"), r).bits ())));
 }
 
 // vr_armedgrunt_guard.qc:244
@@ -419,8 +404,8 @@ static int VR_AGG_Threat (Ent g_, float wup, float* dist)
 	float topCat = 100.0f;
 	float topD = 100000.0f;
 	const float reach = (wup != 0.0f) ? qc::VR_AGG_ReadReach () : 0.0f;
-	for (int pl = bi::find (G->world, fld::classname, qstr::player).ofs (); pl;
-	     pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ())
+	for (int pl = bi::find (G->world, fld::classname, QS ("player")).ofs (); pl;
+	     pl = bi::find (Ent (pl), fld::classname, QS ("player")).ofs ())
 	{
 		if (!(E (pl)->health > 0.0f))
 		{
@@ -523,7 +508,7 @@ float VR_AGG_Frame (Ent self, Ent g_)
 			QSETF (g_, fld::vr_agg_until, 674949, G->time + dur);
 			g_.set (&qfields::vr_agpar_ready, G->time);
 			g_.set (&qfields::vr_agpar_since, G->time);
-			qc::VR_AG_Log (game::Str (QI (bi::sprintf (qstr::guard_raised_for_2f_s, dur).bits ())));
+			qc::VR_AG_Log (game::Str (QI (bi::sprintf (QS ("guard: raised for %.2f s"), dur).bits ())));
 			// (it can't now: in pain, unaware)
 		}
 		else
@@ -694,26 +679,26 @@ game::Str VR_AGG_Label (Ent g_)
 	int ternary;
 	if (E (g_)->vr_agg_kind == qk::VR_AGG_KIND_PRE)
 	{
-		ternary = qstr::preparry.id ();
+		ternary = QS ("preparry").id ();
 	}
 	else
 	{
-		ternary = qstr::windup.id ();
+		ternary = QS ("windup").id ();
 	}
 	int k = ternary;
 	if (E (g_)->vr_agg_state == qk::VR_AGG_REACTING)
 	{
-		return bi::sprintf (qstr::s_in_2f_s, k, E (g_)->vr_agg_until - G->time);
+		return bi::sprintf (QS ("%s in %.2f s"), k, E (g_)->vr_agg_until - G->time);
 	}
 	if (E (g_)->vr_agg_state == qk::VR_AGG_RAISED)
 	{
-		return bi::sprintf (qstr::s_2f_s, k, E (g_)->vr_agg_until - G->time);
+		return bi::sprintf (QS ("%s %.2f s"), k, E (g_)->vr_agg_until - G->time);
 	}
 	if (E (g_)->vr_agg_state == qk::VR_AGG_RECOVERING)
 	{
-		return bi::sprintf (qstr::recovering_2f_s, E (g_)->vr_agg_until - G->time);
+		return bi::sprintf (QS ("recovering %.2f s"), E (g_)->vr_agg_until - G->time);
 	}
-	return qstr::empty;
+	return QS ("");
 }
 
 // vr_armedgrunt_guard.qc:444

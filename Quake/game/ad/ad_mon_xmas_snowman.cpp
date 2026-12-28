@@ -65,25 +65,6 @@ constexpr int ad_snowm_die = 18286;
 constexpr int ad_monster_xmas_snowman = 18287;
 constexpr int ad_SnowmanCheckAttack = 10270;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm progs_xmas_gib_snowball_mdl {69744}; // "progs/xmas/gib_snowball.mdl"
-constexpr game::StrImm progs_xmas_gib_snowclaw_mdl {69742}; // "progs/xmas/gib_snowclaw.mdl"
-constexpr game::StrImm progs_xmas_gib_snowgun_mdl {69743}; // "progs/xmas/gib_snowgun.mdl"
-constexpr game::StrImm progs_xmas_h_snowman_mdl {69741}; // "progs/xmas/h_snowman.mdl"
-constexpr game::StrImm progs_xmas_mon_snowman_mdl {69740}; // "progs/xmas/mon_snowman.mdl"
-constexpr game::StrImm was_smashed_on_a_snowman_nl {69752}; // " was smashed on a Snowman\n"
-constexpr game::StrImm xmas_snowman_claw_wav {69738}; // "xmas/snowman/claw.wav"
-constexpr game::StrImm xmas_snowman_death1_wav {69750}; // "xmas/snowman/death1.wav"
-constexpr game::StrImm xmas_snowman_death2_wav {69751}; // "xmas/snowman/death2.wav"
-constexpr game::StrImm xmas_snowman_idle_wav {69745}; // "xmas/snowman/idle.wav"
-constexpr game::StrImm xmas_snowman_nail_fire_wav {69739}; // "xmas/snowman/nail_fire.wav"
-constexpr game::StrImm xmas_snowman_pain1_wav {69748}; // "xmas/snowman/pain1.wav"
-constexpr game::StrImm xmas_snowman_pain2_wav {69749}; // "xmas/snowman/pain2.wav"
-constexpr game::StrImm xmas_snowman_sight1_wav {69746}; // "xmas/snowman/sight1.wav"
-constexpr game::StrImm xmas_snowman_sight2_wav {69747}; // "xmas/snowman/sight2.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -119,7 +100,7 @@ void ad_SnowmMelee ()
 	{
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::xmas_snowman_claw_wav, 1.0f, 1.0f);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("xmas/snowman/claw.wav"), 1.0f, 1.0f);
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
 	float ad_ldmg = (QF (t0) + qbi::random ()) * 5.0f;
@@ -157,7 +138,7 @@ void ad_SnowmFireNails (Ent self)
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	const float baseSpeed = qk::ad_SPEED_NAILSNOWMPROJ + (G->ad_skill * qk::ad_SPEED_NAILSNOWMSKILL);
 	self.set (&qfields::ad_attack_speed, baseSpeed * projectile::nailScale);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_snowman_nail_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("xmas/snowman/nail_fire.wav"), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
@@ -253,15 +234,15 @@ void ad_monster_xmas_snowman ()
 		return;
 	}
 	// Top Hat Snow
-	self.set (&qfields::mdl, qstr::progs_xmas_mon_snowman_mdl);
+	self.set (&qfields::mdl, QS ("progs/xmas/mon_snowman.mdl"));
 	// Top Hat
-	self.set (&qfields::ad_headmdl, qstr::progs_xmas_h_snowman_mdl);
+	self.set (&qfields::ad_headmdl, QS ("progs/xmas/h_snowman.mdl"));
 	// Claw
-	self.set (&qfields::ad_gib1mdl, qstr::progs_xmas_gib_snowclaw_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/xmas/gib_snowclaw.mdl"));
 	// Nail Gun
-	self.set (&qfields::ad_gib2mdl, qstr::progs_xmas_gib_snowgun_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/xmas/gib_snowgun.mdl"));
 	// Snowballs
-	self.set (&qfields::ad_gib3mdl, qstr::progs_xmas_gib_snowball_mdl);
+	self.set (&qfields::ad_gib3mdl, QS ("progs/xmas/gib_snowball.mdl"));
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
 	self.set (&qfields::ad_gib2sound, qk::ad_GIB_IMPACT_METALA);
 	bi::precache_model (self->mdl);
@@ -276,21 +257,21 @@ void ad_monster_xmas_snowman ()
 	// Red Nails (easier to see)
 	bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
 	// Rustling sound
-	self.set (&qfields::ad_idle_sound, qstr::xmas_snowman_idle_wav);
+	self.set (&qfields::ad_idle_sound, QS ("xmas/snowman/idle.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	// Deep voice
-	self.set (&qfields::ad_sight_sound, qstr::xmas_snowman_sight1_wav);
+	self.set (&qfields::ad_sight_sound, QS ("xmas/snowman/sight1.wav"));
 	// Growling
-	self.set (&qfields::ad_sight_sound2, qstr::xmas_snowman_sight2_wav);
+	self.set (&qfields::ad_sight_sound2, QS ("xmas/snowman/sight2.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound2);
 	self.set (&qfields::ad_sight_count, 2.0f);
-	bi::precache_sound (qstr::xmas_snowman_claw_wav);
-	bi::precache_sound (qstr::xmas_snowman_nail_fire_wav);
-	self.set (&qfields::ad_pain_sound, qstr::xmas_snowman_pain1_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::xmas_snowman_pain2_wav);
-	self.set (&qfields::ad_death_sound, qstr::xmas_snowman_death1_wav);
-	self.set (&qfields::ad_death_sound2, qstr::xmas_snowman_death2_wav);
+	bi::precache_sound (QS ("xmas/snowman/claw.wav"));
+	bi::precache_sound (QS ("xmas/snowman/nail_fire.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("xmas/snowman/pain1.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("xmas/snowman/pain2.wav"));
+	self.set (&qfields::ad_death_sound, QS ("xmas/snowman/death1.wav"));
+	self.set (&qfields::ad_death_sound2, QS ("xmas/snowman/death2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
 	bi::precache_sound (self->ad_death_sound);
@@ -331,7 +312,7 @@ void ad_monster_xmas_snowman ()
 	self.set (&qfields::ad_attack_offset, glm::vec3 (24.0f, 0.0f, 20.0f));
 	// Red is odd for snow
 	self.set (&qfields::ad_bleedcolour, qk::ad_MON_BCOLOR_SILVER);
-	self.set (&qfields::ad_deathstring, qstr::was_smashed_on_a_snowman_nl);
+	self.set (&qfields::ad_deathstring, QS (" was smashed on a Snowman\n"));
 	if (self->ad_attack_count < 1.0f)
 	{
 		self.set (&qfields::ad_attack_count, 5.0f);

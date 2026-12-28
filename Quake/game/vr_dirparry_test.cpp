@@ -59,107 +59,6 @@ constexpr int ogre_swing1 = 5643;
 constexpr int ogre_smash1 = 5657;
 constexpr int sham_smash1 = 5922;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_dog_s_bite {73282}; // "a dog's bite"
-constexpr game::StrImm a_fiend_s_claw {73280}; // "a fiend's claw"
-constexpr game::StrImm a_fiend_s_leap {73284}; // "a fiend's leap"
-constexpr game::StrImm a_knight_s_blow_as_it {73283}; // "a knight's blow as it stands"
-constexpr game::StrImm a_knight_s_chop {73277}; // "a knight's chop"
-constexpr game::StrImm a_shambler_s_smash {73281}; // "a shambler's smash"
-constexpr game::StrImm an_armed_grunt_s_overhead {73285}; // "an armed grunt's overhead"
-constexpr game::StrImm an_ogre_s_smash {73279}; // "an ogre's smash"
-constexpr game::StrImm an_ogre_s_swing {73278}; // "an ogre's swing"
-constexpr game::StrImm contact_distance_past_its_gap_overhead {
-    73249}; // "contact distance past its gap: overhead vs your sword lev..."
-constexpr game::StrImm dirparry_run_on_s_needs_map {73310}; // "dirparry: run on %s: needs map vrtesthall first"
-constexpr game::StrImm dirparry_s_its_line_1f_long {73301}; // "dirparry %s: its line %.1f long, along (to you, up) [%.2f..."
-constexpr game::StrImm dirparry_s_s_expected_s {73274}; // "dirparry %s: %s; expected %s"
-constexpr game::StrImm dirparry_s_s_reference_hurt_g {73308}; // "dirparry %s: %s; reference hurt %g"
-constexpr game::StrImm dirparry_s_timed_out_no_monster {73299}; // "dirparry %s: timed out (no monster)"
-constexpr game::StrImm dirparry_s_timed_out_takedamage_g {73314}; // "dirparry %s: timed out (takedamage %g, weapon %g)"
-constexpr game::StrImm dirparry_s_timed_out_weapon_g {73298}; // "dirparry %s: timed out (weapon %g, want %g, its line %.1f)"
-constexpr game::StrImm dirparry_s_timed_out_weapon_g_2 {73312}; // "dirparry %s: timed out (weapon %g, want %g, its line %.1f..."
-constexpr game::StrImm dirparry_test_weapon_g_its_line {73313}; // "dirparry test: weapon %g, its line in the hand %v .. %v, ..."
-constexpr game::StrImm dirparry_the_timing_s_share_his {73259}; // "dirparry the timing's share (his rule, 2026-11-15): well ..."
-constexpr game::StrImm dirparryshot_case_g_s_line_mid {73317}; // "dirparryshot: case %g's line mid-strike, close"
-constexpr game::StrImm dirparryshot_case_g_s_line_mid_2 {73318}; // "dirparryshot: case %g's line mid-strike"
-constexpr game::StrImm dirparryshot_s {73300}; // "dirparryshot: %s"
-constexpr game::StrImm dirparryshot_s_its_saw_at_rest {73303}; // "dirparryshot: %s, its saw at rest"
-constexpr game::StrImm dirparryshot_the_strike_s_verdict_held {73268}; // "dirparryshot: the strike's verdict held"
-constexpr game::StrImm enemy_melee_speed_0_5_overhead {73250}; // "Enemy Melee Speed 0.5: overhead vs your fists"
-constexpr game::StrImm enemy_melee_speed_0_5_overhead_2 {73251}; // "Enemy Melee Speed 0.5: overhead vs your sword level across"
-constexpr game::StrImm horizontal_vs_your_fists_reference {73241}; // "horizontal vs your fists (reference)"
-constexpr game::StrImm horizontal_vs_your_sword_level_across {73245}; // "horizontal vs your sword level across"
-constexpr game::StrImm horizontal_vs_your_sword_upright {73244}; // "horizontal vs your sword upright"
-constexpr game::StrImm hurt_g_at_2f_s_directional {73304}; // "hurt %g at %.2f s, directional parries %g, sparks %g, rea..."
-constexpr game::StrImm hurt_g_directional_parries_g_early {73261}; // "hurt %g, directional parries %g (early, all cases so far:..."
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n0_5 {58905}; // "0.5"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm n2 {54925}; // "2"
-constexpr game::StrImm n3 {54890}; // "3"
-constexpr game::StrImm overhead_straight_down_vs_your {73243}; // "overhead (straight down) vs your sword upright"
-constexpr game::StrImm overhead_vs_a_shotgun_s_barrel {73246}; // "overhead vs a shotgun's barrel level across"
-constexpr game::StrImm overhead_vs_your_fists_reference {73240}; // "overhead vs your fists (reference)"
-constexpr game::StrImm overhead_vs_your_sword_level_across {73242}; // "overhead vs your sword level across"
-constexpr game::StrImm overhead_vs_your_sword_level_across_2 {73247}; // "overhead vs your sword level across, 40 units to the side"
-constexpr game::StrImm parried_no_damage_sparks_at_the {73275}; // "parried, no damage, sparks at the meeting"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm s_contact_distance_s_case_7 {73269}; // "%s; contact distance %s (case 7: %.1f units apart)"
-constexpr game::StrImm s_held_early_s_2f_s {73307}; // "%s; held early's %.2f s"
-constexpr game::StrImm s_hurt_g_at_3f_s {73271}; // "%s; hurt %g at %.3f s (x%.3f; full speed: %g)"
-constexpr game::StrImm s_its_length_3f_s_x {73270}; // "%s; its length %.3f s (x%.3f), its end %.2f s (x%.2f)"
-constexpr game::StrImm s_its_line_measured_on_g {73272}; // "%s; its line measured on %g frames, its ends at worst %.2..."
-constexpr game::StrImm s_its_way_2f_2f_2f {73265}; // "%s, its way [%.2f %.2f %.2f] (%.2f s)"
-constexpr game::StrImm s_last_score_2f_0f_deg {73262}; // "%s; last: score %.2f, %.0f deg off square, gap %.1f"
-constexpr game::StrImm s_last_score_2f_0f_deg_2 {73305}; // "%s; last: score %.2f, %.0f deg off square, gap %.1f, %.2f s"
-constexpr game::StrImm s_sparks_1f_units_off_your {73273}; // "%s; sparks %.1f units off your line, %.1f off its blade"
-constexpr game::StrImm s_square_up_2f_g_lines {73302}; // "%s, square (up) %.2f; %g lines at its blow"
-constexpr game::StrImm s_the_view_took_g_readings {73267}; // "%s; the view took %g readings, %g a strike's verdict"
-constexpr game::StrImm s_timing_x_2f_in_place {73306}; // "%s; timing x%.2f (in place %.2f s before, %.2f s late), i..."
-constexpr game::StrImm s_towards_you_its_left_up {73264}; // "%s; (towards you, its left, up) its blade [%.2f %.2f %.2f]"
-constexpr game::StrImm s_vs_s {73286}; // "%s vs %s"
-constexpr game::StrImm s_your_line_2f_2f_2f {73266}; // "%s, your line [%.2f %.2f %.2f]"
-constexpr game::StrImm s_your_line_along_the_axis {73263}; // "%s; your line along the axis %.3f, its middle %.1f units ..."
-constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
-constexpr game::StrImm show_directional_parry_on_overhead_vs {73248}; // "Show Directional Parry on: overhead vs your sword level a..."
-constexpr game::StrImm the_blow_lands {73276}; // "the blow lands"
-constexpr game::StrImm the_line_on_the_drawn_weapon {73252}; // "the line on the drawn weapon: a grunt's sword, swings 0-3"
-constexpr game::StrImm the_line_on_the_drawn_weapon_2 {73253}; // "the line on the drawn weapon: a grunt's axe, swings 0-3"
-constexpr game::StrImm the_line_on_the_drawn_weapon_3 {73254}; // "the line on the drawn weapon: an armed knight's sword, sw..."
-constexpr game::StrImm the_line_on_the_drawn_weapon_4 {73255}; // "the line on the drawn weapon: a grunt's Mjolnir, swings 0-3"
-constexpr game::StrImm the_line_on_the_drawn_weapon_5 {73256}; // "the line on the drawn weapon: a grunt's chainsaw, swings ..."
-constexpr game::StrImm the_line_on_the_drawn_weapon_6 {73257}; // "the line on the drawn weapon: a grunt's crowbar (AD), swi..."
-constexpr game::StrImm the_line_on_the_drawn_weapon_7 {73258}; // "the line on the drawn weapon: a grunt's super axe (AD), s..."
-constexpr game::StrImm tune_vr_dirparry_contact_g_nl {73260}; // "tune vr_dirparry_contact %g\ntune vr_dirparry_through_mon..."
-constexpr game::StrImm tune_vr_dirparry_contact_g_nl_2 {73296}; // "tune vr_dirparry_contact %g\n"
-constexpr game::StrImm tune_vr_dirparry_through_monster_g {73297}; // "tune vr_dirparry_through_monster %g\ntune vr_dirparry_thr..."
-constexpr game::StrImm vr_agknight {51215}; // "vr_agknight"
-constexpr game::StrImm vr_agrunt_melee_speed {51296}; // "vr_agrunt_melee_speed"
-constexpr game::StrImm vr_agrunt_parry {51302}; // "vr_agrunt_parry"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm vr_dirparry_debug {51888}; // "vr_dirparry_debug"
-constexpr game::StrImm vr_dirparry_linecheck_dump_nl {73315}; // "vr_dirparry_linecheck dump\n"
-constexpr game::StrImm vr_dirparry_linecheck_look_nl_wait {73316}; // "vr_dirparry_linecheck look\nwait\nwait\nvr_eyeshot 3\n"
-constexpr game::StrImm vr_eyeshot {72741}; // "vr_eyeshot"
-constexpr game::StrImm vr_melee_bloodlust {52631}; // "vr_melee_bloodlust"
-constexpr game::StrImm vr_mock_button_main_grip_0 {58287}; // "vr_mock_button main grip 0\n"
-constexpr game::StrImm vr_mock_button_main_grip_1 {73311}; // "vr_mock_button main grip 1\n"
-constexpr game::StrImm vr_mock_fast {52685}; // "vr_mock_fast"
-constexpr game::StrImm vrtesthall {73309}; // "vrtesthall"
-constexpr game::StrImm your_fists_reference {73287}; // "your fists (reference)"
-constexpr game::StrImm your_sword_across_it_half_let {73293}; // "your sword across it, half let through"
-constexpr game::StrImm your_sword_across_it_held_early {73288}; // "your sword across it, held early"
-constexpr game::StrImm your_sword_along_its_way {73289}; // "your sword along its way"
-constexpr game::StrImm your_sword_level_across {73294}; // "your sword level across"
-constexpr game::StrImm your_sword_level_across_ahead_the {73290}; // "your sword level across ahead (the guard)"
-constexpr game::StrImm your_sword_moved_in {73291}; // "your sword moved in"
-constexpr game::StrImm your_sword_turned_in {73292}; // "your sword turned in"
-constexpr game::StrImm your_sword_upright {73295}; // "your sword upright"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -176,78 +75,78 @@ Str VR_DRPT_Name (float c)
 	QCPP_FN (VR_DRPT_Name);
 	if (c == 0.0f)
 	{
-		return qstr::overhead_vs_your_fists_reference;
+		return QS ("overhead vs your fists (reference)");
 	}
 	if (c == 1.0f)
 	{
-		return qstr::horizontal_vs_your_fists_reference;
+		return QS ("horizontal vs your fists (reference)");
 	}
 	if (c == 2.0f)
 	{
-		return qstr::overhead_vs_your_sword_level_across;
+		return QS ("overhead vs your sword level across");
 	}
 	// if(c == 3) { return "overhead (straight down) vs your sword upright"; }
 	if (c == 3.0f)
 	{
-		return qstr::overhead_straight_down_vs_your;
+		return QS ("overhead (straight down) vs your sword upright");
 	}
 	if (c == 4.0f)
 	{
-		return qstr::horizontal_vs_your_sword_upright;
+		return QS ("horizontal vs your sword upright");
 	}
 	if (c == 5.0f)
 	{
-		return qstr::horizontal_vs_your_sword_level_across;
+		return QS ("horizontal vs your sword level across");
 	}
 	if (c == 6.0f)
 	{
-		return qstr::overhead_vs_a_shotgun_s_barrel;
+		return QS ("overhead vs a shotgun's barrel level across");
 	}
 	if (c == 7.0f)
 	{
-		return qstr::overhead_vs_your_sword_level_across_2;
+		return QS ("overhead vs your sword level across, 40 units to the side");
 	}
 	if (c == 9.0f)
 	{
-		return qstr::show_directional_parry_on_overhead_vs;
+		return QS ("Show Directional Parry on: overhead vs your sword level across");
 	}
 	if (c == 10.0f)
 	{
-		return qstr::contact_distance_past_its_gap_overhead;
+		return QS ("contact distance past its gap: overhead vs your sword level across, 40 units to the side");
 	}
 	if (c == 11.0f)
 	{
-		return qstr::enemy_melee_speed_0_5_overhead;
+		return QS ("Enemy Melee Speed 0.5: overhead vs your fists");
 	}
 	if (c == 12.0f)
 	{
-		return qstr::enemy_melee_speed_0_5_overhead_2;
+		return QS ("Enemy Melee Speed 0.5: overhead vs your sword level across");
 	}
 	if (c == 13.0f)
 	{
-		return qstr::the_line_on_the_drawn_weapon;
+		return QS ("the line on the drawn weapon: a grunt's sword, swings 0-3");
 	}
 	if (c == 14.0f)
 	{
-		return qstr::the_line_on_the_drawn_weapon_2;
+		return QS ("the line on the drawn weapon: a grunt's axe, swings 0-3");
 	}
 	if (c == 15.0f)
 	{
-		return qstr::the_line_on_the_drawn_weapon_3;
+		return QS ("the line on the drawn weapon: an armed knight's sword, swings 0-3");
 	}
 	if (c == 16.0f)
 	{
-		return qstr::the_line_on_the_drawn_weapon_4;
+		return QS ("the line on the drawn weapon: a grunt's Mjolnir, swings 0-3");
 	}
 	if (c == 17.0f)
 	{
-		return qstr::the_line_on_the_drawn_weapon_5;
+		return QS ("the line on the drawn weapon: a grunt's chainsaw, swings 0-3 and its thrust");
 	}
 	if (c == 18.0f)
 	{
-		return qstr::the_line_on_the_drawn_weapon_6;
+		return QS ("the line on the drawn weapon: a grunt's crowbar (AD), swings 0-3");
 	}
-	return qstr::the_line_on_the_drawn_weapon_7;
+	return QS ("the line on the drawn weapon: a grunt's super axe (AD), swings 0-3");
 }
 
 // vr_dirparry_test.qc:136
@@ -263,7 +162,7 @@ Ent VR_DRPT_Knight (float dist)
 	glm::vec3 at = G->trace_endpos - (fw * 24.0f);
 	int oldself = G->self.ofs ();
 	G->self = Ent (bi::spawn ().ofs ());
-	game::self ().set (&qfields::classname, qstr::monster_knight);
+	game::self ().set (&qfields::classname, QS ("monster_knight"));
 	bi::setorigin (G->self, at);
 	bi::vectoyaw (E (p)->origin - at);
 	QSETF (G->self, fld::angles_y, 725061, F (OFS_RETURN));
@@ -587,7 +486,13 @@ void VR_DRPT_TimingCurve ()
 	F (OFS_PARM1) = gr + (lf * 0.5f);
 	float t2 = F (OFS_RETURN);
 	QCPP_CALL (725419, 2, game::entry<qc::VR_DRP_TimingShare>);
-	qc::VR_AGT_Check (Str (QI (bi::sprintf (qstr::dirparry_the_timing_s_share_his, t0, t2, t1, F (OFS_RETURN), least).bits ())),
+	qc::VR_AGT_Check (Str (QI (bi::sprintf (QS ("dirparry the timing's share (his rule, 2026-11-15): well timed 1, early by %.2f s %.2f, late by %.2f s %.2f, past the fades %.2f, never rising"),
+	                                        t0,
+	                                        t2,
+	                                        t1,
+	                                        F (OFS_RETURN),
+	                                        least)
+	                               .bits ())),
 	                  ok);
 }
 
@@ -597,25 +502,27 @@ void VR_DRPT_End ()
 	QCPP_FN (VR_DRPT_End);
 	int p = G->vr_agt_player.ofs ();
 	qc::VR_DRPT_TimingCurve ();
-	bi::cvar_set (qstr::vr_agrunt_parry, Str (QI (bi::ftos (G->vr_drpt_keep_parry).bits ())));
+	bi::cvar_set (QS ("vr_agrunt_parry"), Str (QI (bi::ftos (G->vr_drpt_keep_parry).bits ())));
 	// (tunables: se
-	bi::localcmd (bi::sprintf (qstr::tune_vr_dirparry_contact_g_nl, G->vr_drpt_keep_contact));
-	bi::cvar_set (qstr::vr_dirparry_debug, Str (QI (bi::ftos (G->vr_drpt_keep_debug).bits ())));
+	bi::localcmd (
+	    bi::sprintf (QS ("tune vr_dirparry_contact %g\ntune vr_dirparry_through_monster 0\ntune vr_dirparry_through_armed 0\n"),
+	                 G->vr_drpt_keep_contact));
+	bi::cvar_set (QS ("vr_dirparry_debug"), Str (QI (bi::ftos (G->vr_drpt_keep_debug).bits ())));
 	if (G->vr_drpt_drawn_forced != 0.0f)
 	{
 		// (undrawn again, as the run started)
-		bi::cvar_set (qstr::vr_mock_fast, qstr::n2);
+		bi::cvar_set (QS ("vr_mock_fast"), QS ("2"));
 		G->vr_drpt_drawn_forced = 0.0f;
 	}
-	bi::cvar_set (qstr::vr_agrunt_melee_speed, Str (QI (bi::ftos (G->vr_drpt_keep_speed).bits ())));
-	bi::cvar_set (qstr::vr_agknight, Str (QI (bi::ftos (G->vr_drpt_keep_knight).bits ())));
-	bi::cvar_set (qstr::vr_melee_bloodlust, Str (QI (bi::ftos (G->vr_drpt_keep_lust).bits ())));
-	bi::localcmd (qstr::vr_mock_button_main_grip_0);
+	bi::cvar_set (QS ("vr_agrunt_melee_speed"), Str (QI (bi::ftos (G->vr_drpt_keep_speed).bits ())));
+	bi::cvar_set (QS ("vr_agknight"), Str (QI (bi::ftos (G->vr_drpt_keep_knight).bits ())));
+	bi::cvar_set (QS ("vr_melee_bloodlust"), Str (QI (bi::ftos (G->vr_drpt_keep_lust).bits ())));
+	bi::localcmd (QS ("vr_mock_button main grip 0\n"));
 	qc::VR_AGPT_Clear ();
 	qc::VR_AGPT_EmptyHand (Ent (p));
 	Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 	G->vr_drpt_case = 0.0f;
-	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }
 
 // vr_dirparry_test.qc:291
@@ -630,23 +537,45 @@ void VR_DRPT_Judge (Ent g_, float c)
 	float parries = G->vr_drp_parries - G->vr_drpt_pr0;
 	float fx = G->vr_drp_fx_n - G->vr_drpt_fx0;
 	float want = qc::VR_DRPT_Wants (c);
-	int got = bi::sprintf (qstr::hurt_g_directional_parries_g_early, hurt, parries, G->vr_drp_early, fx, evals).id ();
+	int got = bi::sprintf (QS ("hurt %g, directional parries %g (early, all cases so far: %g), sparks %g, readings %g"),
+	                       hurt,
+	                       parries,
+	                       G->vr_drp_early,
+	                       fx,
+	                       evals)
+	              .id ();
 	if (G->vr_drp_hand >= 0.0f)
 	{
-		got = bi::sprintf (qstr::s_last_score_2f_0f_deg, got, G->vr_drp_score, G->vr_drp_off, G->vr_drp_gap).id ();
+		got = bi::sprintf (QS ("%s; last: score %.2f, %.0f deg off square, gap %.1f"),
+		                   got,
+		                   G->vr_drp_score,
+		                   G->vr_drp_off,
+		                   G->vr_drp_gap)
+		          .id ();
 		float al = qbi::fabs (qdot (qbi::normalize (G->vr_drp_pb - G->vr_drp_pa), G->vr_drpt_axis));
 		float mid = qbi::vlen (((G->vr_drp_pa + G->vr_drp_pb) * 0.5f) - G->vr_drpt_center);
 		t0 = qbi::vlen (G->vr_drpt_center - E (p)->origin);
 		F (OFS_RETURN) = qbi::vlen (E (p)->handpos - G->vr_drpt_hand);
-		got = bi::sprintf (qstr::s_your_line_along_the_axis, got, al, mid, t0, F (OFS_RETURN)).id ();
+		got = bi::sprintf (QS ("%s; your line along the axis %.3f, its middle %.1f units off (%.1f from you; your hand %.1f off its pose)"),
+		                   got,
+		                   al,
+		                   mid,
+		                   t0,
+		                   F (OFS_RETURN))
+		          .id ();
 		glm::vec3 tf = E (p)->origin - E (g_)->origin;
 		tf.z = 0.0f;
 		tf = qbi::normalize (tf);
 		// (its left)
 		tl = qc::VR_Cross (glm::vec3 (0.0f, 0.0f, 1.0f), tf);
 		glm::vec3 bx = qbi::normalize (G->vr_drp_eb - G->vr_drp_ea);
-		got = bi::sprintf (qstr::s_towards_you_its_left_up, got, qdot (bx, tf), qdot (bx, tl), bx.z).id ();
-		got = bi::sprintf (qstr::s_its_way_2f_2f_2f,
+		got = bi::sprintf (QS ("%s; (towards you, its left, up) its blade [%.2f %.2f %.2f]"),
+		                   got,
+		                   qdot (bx, tf),
+		                   qdot (bx, tl),
+		                   bx.z)
+		          .id ();
+		got = bi::sprintf (QS ("%s, its way [%.2f %.2f %.2f] (%.2f s)"),
 		                   got,
 		                   qdot (G->vr_drp_sweep, tf),
 		                   qdot (G->vr_drp_sweep, tl),
@@ -654,7 +583,7 @@ void VR_DRPT_Judge (Ent g_, float c)
 		                   G->vr_drp_tau)
 		          .id ();
 		glm::vec3 yl = qbi::normalize (G->vr_drp_pb - G->vr_drp_pa);
-		got = bi::sprintf (qstr::s_your_line_2f_2f_2f, got, qdot (yl, tf), qdot (yl, tl), yl.z).id ();
+		got = bi::sprintf (QS ("%s, your line [%.2f %.2f %.2f]"), got, qdot (yl, tf), qdot (yl, tl), yl.z).id ();
 	}
 	if (c == 0.0f)
 	{
@@ -682,34 +611,41 @@ void VR_DRPT_Judge (Ent g_, float c)
 		float dn = G->vr_drp_dbg_n - G->vr_drpt_dbg0;
 		float df = G->vr_drp_dbg_final - G->vr_drpt_dbgf0;
 		extra = (dn >= 2.0f) && (df == 1.0f);
-		got = bi::sprintf (qstr::s_the_view_took_g_readings, got, dn, df).id ();
+		got = bi::sprintf (QS ("%s; the view took %g readings, %g a strike's verdict"), got, dn, df).id ();
 		// (its verdict held 3 s from its blow: drawn now)
-		bi::cvar_set (qstr::vr_eyeshot, qstr::n3);
-		qc::VR_AGT_Print (qstr::dirparryshot_the_strike_s_verdict_held);
+		bi::cvar_set (QS ("vr_eyeshot"), QS ("3"));
+		qc::VR_AGT_Print (QS ("dirparryshot: the strike's verdict held"));
 	}
 	if (c == 10.0f)
 	{
 		bi::ftos (qbi::cvar_hget (G->cvarh_vr_dirparry_contact));
-		got = bi::sprintf (qstr::s_contact_distance_s_case_7, got, F (OFS_RETURN), G->vr_drpt_gap7).id ();
+		got = bi::sprintf (QS ("%s; contact distance %s (case 7: %.1f units apart)"), got, F (OFS_RETURN), G->vr_drpt_gap7)
+		          .id ();
 	}
 	if ((c == 11.0f) || (c == 12.0f))
 	{
 		float lr = G->vr_drpt_len / qbi::max_ (0.00100000005f, G->vr_drpt_ref_len);
 		float sr = G->vr_drpt_swung / qbi::max_ (0.00100000005f, G->vr_drpt_ref_swung);
 		extra = (qbi::fabs (lr - 2.0f) < 0.00999999978f) && (((sr >= 1.79999995f) && (sr <= 2.20000005f)) || (c == 12.0f));
-		got = bi::sprintf (qstr::s_its_length_3f_s_x, got, G->vr_drpt_len, lr, G->vr_drpt_swung, sr).id ();
+		got = bi::sprintf (QS ("%s; its length %.3f s (x%.3f), its end %.2f s (x%.2f)"), got, G->vr_drpt_len, lr, G->vr_drpt_swung, sr)
+		          .id ();
 		if (c == 11.0f)
 		{
 			float ar = G->vr_drpt_hurt_at / qbi::max_ (0.00100000005f, G->vr_drpt_ref_at);
 			extra = (extra && (qbi::fabs (ar - 2.0f) <= 0.0500000007f)) && (hurt == G->vr_drpt_ref_hurt);
-			got = bi::sprintf (qstr::s_hurt_g_at_3f_s, got, hurt, G->vr_drpt_hurt_at, ar, G->vr_drpt_ref_hurt).id ();
+			got = bi::sprintf (QS ("%s; hurt %g at %.3f s (x%.3f; full speed: %g)"), got, hurt, G->vr_drpt_hurt_at, ar, G->vr_drpt_ref_hurt)
+			          .id ();
 		}
 	}
 	if (c >= 13.0f)
 	{
 		float ln = G->vr_drp_line_n - G->vr_drpt_ln0;
 		extra = (ln >= 20.0f) && (G->vr_drp_line_worst <= 1.0f);
-		got = bi::sprintf (qstr::s_its_line_measured_on_g, got, ln, G->vr_drp_line_worst).id ();
+		got = bi::sprintf (QS ("%s; its line measured on %g frames, its ends at worst %.2f units from the drawn weapon's"),
+		                   got,
+		                   ln,
+		                   G->vr_drp_line_worst)
+		          .id ();
 	}
 	if (c >= 13.0f)
 	{
@@ -724,7 +660,7 @@ void VR_DRPT_Judge (Ent g_, float c)
 		float half = (qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_dirparry_contact)) * 0.5f) + 0.00999999978f;
 		ok = (hurt == 0.0f) && (parries == 1.0f) && (fx == 1.0f) &&
 		     (qbi::vlen (G->vr_drp_fx_at - G->vr_drp_at) <= 2.0f) && (dp <= half) && (de <= half);
-		got = bi::sprintf (qstr::s_sparks_1f_units_off_your, got, dp, de).id ();
+		got = bi::sprintf (QS ("%s; sparks %.1f units off your line, %.1f off its blade"), got, dp, de).id ();
 	}
 	else
 	{
@@ -734,11 +670,11 @@ void VR_DRPT_Judge (Ent g_, float c)
 	}
 	ok = ok && extra;
 	t4 = qc::VR_DRPT_Name (c).bits ();
-	qc::VR_AGT_Check (Str (QI (bi::sprintf (qstr::dirparry_s_s_expected_s,
+	qc::VR_AGT_Check (Str (QI (bi::sprintf (QS ("dirparry %s: %s; expected %s"),
 	                                        t4,
 	                                        got,
-	                                        want != 0.0f ? qstr::parried_no_damage_sparks_at_the.id ()
-	                                                     : qstr::the_blow_lands.id ())
+	                                        want != 0.0f ? QS ("parried, no damage, sparks at the meeting").id ()
+	                                                     : QS ("the blow lands").id ())
 	                               .bits ())),
 	                  ok);
 }
@@ -934,53 +870,53 @@ Str VR_DRPT_BName (float c)
 	float r = qc::VR_DRPT_BRole (c);
 	if (k == 0.0f)
 	{
-		ternary = qstr::a_knight_s_chop.id ();
+		ternary = QS ("a knight's chop").id ();
 	}
 	else
 	{
 		if (k == 1.0f)
 		{
-			ternary_77504 = qstr::an_ogre_s_swing.id ();
+			ternary_77504 = QS ("an ogre's swing").id ();
 		}
 		else
 		{
 			if (k == 2.0f)
 			{
-				ternary_77505 = qstr::an_ogre_s_smash.id ();
+				ternary_77505 = QS ("an ogre's smash").id ();
 			}
 			else
 			{
 				if (k == 3.0f)
 				{
-					ternary_77506 = qstr::a_fiend_s_claw.id ();
+					ternary_77506 = QS ("a fiend's claw").id ();
 				}
 				else
 				{
 					if (k == 4.0f)
 					{
-						ternary_77507 = qstr::a_shambler_s_smash.id ();
+						ternary_77507 = QS ("a shambler's smash").id ();
 					}
 					else
 					{
 						if (k == 5.0f)
 						{
-							ternary_77508 = qstr::a_dog_s_bite.id ();
+							ternary_77508 = QS ("a dog's bite").id ();
 						}
 						else
 						{
 							if (k == 6.0f)
 							{
-								ternary_77509 = qstr::a_knight_s_blow_as_it.id ();
+								ternary_77509 = QS ("a knight's blow as it stands").id ();
 							}
 							else
 							{
 								if (k == 7.0f)
 								{
-									ternary_77510 = qstr::a_fiend_s_leap.id ();
+									ternary_77510 = QS ("a fiend's leap").id ();
 								}
 								else
 								{
-									ternary_77510 = qstr::an_armed_grunt_s_overhead.id ();
+									ternary_77510 = QS ("an armed grunt's overhead").id ();
 								}
 								ternary_77509 = ternary_77510;
 							}
@@ -999,53 +935,53 @@ Str VR_DRPT_BName (float c)
 	int who = ternary;
 	if (r == 0.0f)
 	{
-		ternary_77511 = qstr::your_fists_reference.id ();
+		ternary_77511 = QS ("your fists (reference)").id ();
 	}
 	else
 	{
 		if (r == 1.0f)
 		{
-			ternary_77512 = qstr::your_sword_across_it_held_early.id ();
+			ternary_77512 = QS ("your sword across it, held early").id ();
 		}
 		else
 		{
 			if (r == 2.0f)
 			{
-				ternary_77513 = qstr::your_sword_along_its_way.id ();
+				ternary_77513 = QS ("your sword along its way").id ();
 			}
 			else
 			{
 				if (r == 3.0f)
 				{
-					ternary_77514 = qstr::your_sword_level_across_ahead_the.id ();
+					ternary_77514 = QS ("your sword level across ahead (the guard)").id ();
 				}
 				else
 				{
 					if (r == 4.0f)
 					{
-						ternary_77515 = qstr::your_sword_moved_in.id ();
+						ternary_77515 = QS ("your sword moved in").id ();
 					}
 					else
 					{
 						if (r == 5.0f)
 						{
-							ternary_77516 = qstr::your_sword_turned_in.id ();
+							ternary_77516 = QS ("your sword turned in").id ();
 						}
 						else
 						{
 							if (r == 6.0f)
 							{
-								ternary_77517 = qstr::your_sword_across_it_half_let.id ();
+								ternary_77517 = QS ("your sword across it, half let through").id ();
 							}
 							else
 							{
 								if (r == 7.0f)
 								{
-									ternary_77518 = qstr::your_sword_level_across.id ();
+									ternary_77518 = QS ("your sword level across").id ();
 								}
 								else
 								{
-									ternary_77518 = qstr::your_sword_upright.id ();
+									ternary_77518 = QS ("your sword upright").id ();
 								}
 								ternary_77517 = ternary_77518;
 							}
@@ -1061,7 +997,7 @@ Str VR_DRPT_BName (float c)
 		}
 		ternary_77511 = ternary_77512;
 	}
-	return bi::sprintf (qstr::s_vs_s, who, ternary_77511);
+	return bi::sprintf (QS ("%s vs %s"), who, ternary_77511);
 }
 
 // vr_dirparry_test.qc:445
@@ -1070,7 +1006,7 @@ void VR_DRPT_BStart (Ent g_, float k)
 	QCPP_FN (VR_DRPT_BStart);
 	int was = G->self.ofs ();
 	G->self = g_;
-	g_.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
+	g_.set (&qfields::enemy, bi::find (G->world, fld::classname, QS ("player")));
 	if (k != 8.0f)
 	{
 		g_.set (&qfields::vr_melee_begun, G->time);
@@ -1132,14 +1068,14 @@ void VR_DRPT_BFrame ()
 	{
 		bi::setorigin (Ent (p), G->vr_drpt_home);
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		bi::cvar_set (qstr::vr_agknight, qstr::n0);
-		bi::localcmd (bi::sprintf (qstr::tune_vr_dirparry_contact_g_nl_2, G->vr_drpt_keep_contact));
+		bi::cvar_set (QS ("vr_agknight"), QS ("0"));
+		bi::localcmd (bi::sprintf (QS ("tune vr_dirparry_contact %g\n"), G->vr_drpt_keep_contact));
 		// localcmd(sprintf("tune vr_dirparry_through_monster %g\ntune vr_dirparry_through_armed %g\n", ((r == 6) && (k != 8)) ? 0.5 : 0, ((r == 6) && (k == 8)) ? 0.5 : 0)
-		bi::localcmd (bi::sprintf (qstr::tune_vr_dirparry_through_monster_g,
+		bi::localcmd (bi::sprintf (QS ("tune vr_dirparry_through_monster %g\ntune vr_dirparry_through_armed %g\n"),
 		                           (r == 6.0f) && (k != 8.0f) ? 0.5f : 0.0f,
 		                           (r == 6.0f) && (k == 8.0f) ? 0.5f : 0.0f));
-		bi::cvar_set (qstr::vr_dirparry_debug, Str (QI (bi::ftos (G->vr_drpt_keep_debug).bits ())));
-		bi::cvar_set (qstr::vr_agrunt_melee_speed, Str (QI (bi::ftos (G->vr_drpt_keep_speed).bits ())));
+		bi::cvar_set (QS ("vr_dirparry_debug"), Str (QI (bi::ftos (G->vr_drpt_keep_debug).bits ())));
+		bi::cvar_set (QS ("vr_agrunt_melee_speed"), Str (QI (bi::ftos (G->vr_drpt_keep_speed).bits ())));
 		qc::VR_AGPT_Clear ();
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		G->vr_drpt_wid = r == 0.0f ? WID_FIST : WID_SWORD;
@@ -1164,7 +1100,7 @@ void VR_DRPT_BFrame ()
 				if (G->time > G->vr_drpt_until)
 				{
 					t0 = qc::VR_DRPT_BName (c).bits ();
-					F (OFS_PARM0) = bi::sprintf (qstr::dirparry_s_timed_out_weapon_g,
+					F (OFS_PARM0) = bi::sprintf (QS ("dirparry %s: timed out (weapon %g, want %g, its line %.1f)"),
 					                             t0,
 					                             E (p)->weapon,
 					                             G->vr_drpt_wid,
@@ -1292,7 +1228,7 @@ void VR_DRPT_BFrame ()
 			if (G->time > G->vr_drpt_until)
 			{
 				int t91 = qc::VR_DRPT_BName (c).id ();
-				F (OFS_PARM0) = bi::sprintf (qstr::dirparry_s_timed_out_no_monster, QF (t91)).bits ();
+				F (OFS_PARM0) = bi::sprintf (QS ("dirparry %s: timed out (no monster)"), QF (t91)).bits ();
 				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (726416, 2, game::entry<qc::VR_AGT_Check>);
 				G->vr_agt_step = 4.0f;
@@ -1357,9 +1293,9 @@ void VR_DRPT_BFrame ()
 			G->vr_drpt_b_mark = 0.0f;
 			if ((qbi::cvar_hget (G->cvarh_scratch2) > 0.0f) && (k < 2.0f))
 			{
-				bi::localcmd (qstr::screenshot_nl);
+				bi::localcmd (QS ("screenshot\n"));
 				int t93 = qc::VR_DRPT_BName (c).id ();
-				qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::dirparryshot_s, QF (t93)).bits ())));
+				qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("dirparryshot: %s"), QF (t93)).bits ())));
 			}
 			float tt = k == 4.0f ? 0.0500000007f : 0.0f;
 			G->vr_drpt_b_n = 1.0f;
@@ -1394,7 +1330,7 @@ void VR_DRPT_BFrame ()
 				G->vr_drpt_b_sq = qbi::normalize (qc::VR_Cross (ax, way));
 				glm::vec3 ptr = qbi::normalize (E (p)->origin - E (g_)->origin);
 				t0 = qc::VR_DRPT_BName (c).bits ();
-				int lt = bi::sprintf (qstr::dirparry_s_its_line_1f_long,
+				int lt = bi::sprintf (QS ("dirparry %s: its line %.1f long, along (to you, up) [%.2f %.2f], way (to you, up) [%.2f %.2f]"),
 				                      t0,
 				                      qbi::vlen (G->vr_drpt_b_b - G->vr_drpt_b_a),
 				                      qdot (ax, ptr),
@@ -1402,8 +1338,9 @@ void VR_DRPT_BFrame ()
 				                      qdot (way, ptr),
 				                      way.z)
 				             .id ();
-				qc::VR_AGT_Print (
-				    Str (QI (bi::sprintf (qstr::s_square_up_2f_g_lines, lt, G->vr_drpt_b_sq.z, G->vr_drpt_b_n).bits ())));
+				qc::VR_AGT_Print (Str (QI (
+				    bi::sprintf (QS ("%s, square (up) %.2f; %g lines at its blow"), lt, G->vr_drpt_b_sq.z, G->vr_drpt_b_n)
+				        .bits ())));
 			}
 		}
 		if (k == 8.0f)
@@ -1418,9 +1355,9 @@ void VR_DRPT_BFrame ()
 		{
 			// (its saw near still after its chop: the line against the drawn saw, a frame's lag no matter)
 			G->vr_drpt_shot = 1.0f;
-			bi::localcmd (qstr::screenshot_nl);
+			bi::localcmd (QS ("screenshot\n"));
 			int t95 = qc::VR_DRPT_BName (c).id ();
-			qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::dirparryshot_s_its_saw_at_rest, QF (t95)).bits ())));
+			qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("dirparryshot: %s, its saw at rest"), QF (t95)).bits ())));
 		}
 		if ((G->time - G->vr_drpt_t0) < G->vr_drpt_b_len)
 		{
@@ -1430,16 +1367,33 @@ void VR_DRPT_BFrame ()
 		float evals = G->vr_drp_evals - G->vr_drpt_ev0;
 		float parries = G->vr_drp_parries - G->vr_drpt_pr0;
 		float fx = G->vr_drp_fx_n - G->vr_drpt_fx0;
-		int got = bi::sprintf (qstr::hurt_g_at_2f_s_directional, hurt, G->vr_drpt_hurt_at, parries, fx, evals, G->vr_parried, G->vr_parry_welltimed)
+		int got = bi::sprintf (QS ("hurt %g at %.2f s, directional parries %g, sparks %g, readings %g, vr_parried %g, well timed %g"),
+		                       hurt,
+		                       G->vr_drpt_hurt_at,
+		                       parries,
+		                       fx,
+		                       evals,
+		                       G->vr_parried,
+		                       G->vr_parry_welltimed)
 		              .id ();
 		if (G->vr_drp_hand >= 0.0f)
 		{
-			got = bi::sprintf (qstr::s_last_score_2f_0f_deg_2, got, G->vr_drp_score, G->vr_drp_off, G->vr_drp_gap, G->vr_drp_tau)
+			got = bi::sprintf (QS ("%s; last: score %.2f, %.0f deg off square, gap %.1f, %.2f s"),
+			                   got,
+			                   G->vr_drp_score,
+			                   G->vr_drp_off,
+			                   G->vr_drp_gap,
+			                   G->vr_drp_tau)
 			          .id ();
 		}
 		if (parries > 0.0f)
 		{
-			got = bi::sprintf (qstr::s_timing_x_2f_in_place, got, G->vr_drp_share, G->vr_drp_lead, G->vr_drp_late, G->vr_parry_last_stagger)
+			got = bi::sprintf (QS ("%s; timing x%.2f (in place %.2f s before, %.2f s late), its stagger %.2f s"),
+			                   got,
+			                   G->vr_drp_share,
+			                   G->vr_drp_lead,
+			                   G->vr_drp_late,
+			                   G->vr_parry_last_stagger)
 			          .id ();
 		}
 		if (r == 1.0f)
@@ -1484,7 +1438,7 @@ void VR_DRPT_BFrame ()
 			     (G->vr_drp_share >= 0.999000013f);
 			if ((r == 4.0f) && (G->vr_drpt_stag_early > 0.0f))
 			{
-				got = bi::sprintf (qstr::s_held_early_s_2f_s, got, G->vr_drpt_stag_early).id ();
+				got = bi::sprintf (QS ("%s; held early's %.2f s"), got, G->vr_drpt_stag_early).id ();
 				ok = ok && (G->vr_parry_last_stagger >= (G->vr_drpt_stag_early * 1.5f));
 			}
 		}
@@ -1501,8 +1455,8 @@ void VR_DRPT_BFrame ()
 			ok = (evals == 0.0f) && (G->vr_parried == 1.0f);
 		}
 		int t96 = qc::VR_DRPT_BName (c).id ();
-		qc::VR_AGT_Check (Str (QI (
-		                      bi::sprintf (qstr::dirparry_s_s_reference_hurt_g, QF (t96), got, G->vr_drpt_b_hurt).bits ())),
+		qc::VR_AGT_Check (Str (QI (bi::sprintf (QS ("dirparry %s: %s; reference hurt %g"), QF (t96), got, G->vr_drpt_b_hurt)
+		                               .bits ())),
 		                  ok);
 		G->vr_agt_step = 4.0f;
 		return;
@@ -1545,13 +1499,13 @@ void VR_DRPT_Frame ()
 	}
 	if (G->vr_agt_step == 0.0f)
 	{
-		if ((c == 0.0f) && QCPP_SNE (G->mapname, qstr::vrtesthall))
+		if ((c == 0.0f) && QCPP_SNE (G->mapname, QS ("vrtesthall")))
 		{
-			F (OFS_PARM0) = bi::sprintf (qstr::dirparry_run_on_s_needs_map, G->mapname).bits ();
+			F (OFS_PARM0) = bi::sprintf (QS ("dirparry: run on %s: needs map vrtesthall first"), G->mapname).bits ();
 			F (OFS_PARM1) = 0.0f;
 			QCPP_CALL (726853, 2, game::entry<qc::VR_AGT_Check>);
 			// (its verdict; nothing set yet to put back)
-			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 			return;
 		}
 		if (c == 0.0f)
@@ -1563,11 +1517,11 @@ void VR_DRPT_Frame ()
 			G->vr_drpt_keep_knight = qbi::cvar_hget (G->cvarh_vr_agknight);
 			G->vr_drpt_keep_lust = qbi::cvar_hget (G->cvarh_vr_melee_bloodlust);
 			// (0 is on: QVR_MELEEBLOODLUST_ENABLED)
-			bi::cvar_set (qstr::vr_melee_bloodlust, Str (QI (bi::ftos (qk::QVR_MELEEBLOODLUST_DISABLED).bits ())));
+			bi::cvar_set (QS ("vr_melee_bloodlust"), Str (QI (bi::ftos (qk::QVR_MELEEBLOODLUST_DISABLED).bits ())));
 			// (its own guard and parries out of it: its swing as forced)
-			bi::cvar_set (qstr::vr_agrunt_parry, qstr::n0);
+			bi::cvar_set (QS ("vr_agrunt_parry"), QS ("0"));
 			// (your weapon held: not let go of)
-			bi::localcmd (qstr::vr_mock_button_main_grip_1);
+			bi::localcmd (QS ("vr_mock_button main grip 1\n"));
 			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 			G->vr_drpt_home = E (p)->origin;
 			// (the monster's own blows' references need their kind's first case)
@@ -1586,18 +1540,18 @@ void VR_DRPT_Frame ()
 		}
 		bi::setorigin (Ent (p), G->vr_drpt_home);
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		bi::cvar_set (qstr::vr_dirparry_debug,
-		              Str ((c == 9.0f) || float (c >= 13.0f) ? qstr::n1.id () : bi::ftos (G->vr_drpt_keep_debug).id ()));
+		bi::cvar_set (QS ("vr_dirparry_debug"),
+		              Str ((c == 9.0f) || float (c >= 13.0f) ? QS ("1").id () : bi::ftos (G->vr_drpt_keep_debug).id ()));
 		if ((c >= 13.0f) && (qbi::cvar_hget (G->cvarh_vr_mock_fast) >= 2.0f))
 		{
-			bi::cvar_set (qstr::vr_mock_fast, qstr::n1);
+			bi::cvar_set (QS ("vr_mock_fast"), QS ("1"));
 			G->vr_drpt_drawn_forced = 1.0f;
 		}
-		bi::cvar_set (qstr::vr_agknight, Str (c == 15.0f ? qstr::n1.id () : bi::ftos (G->vr_drpt_keep_knight).id ()));
-		bi::localcmd (bi::sprintf (qstr::tune_vr_dirparry_contact_g_nl_2,
+		bi::cvar_set (QS ("vr_agknight"), Str (c == 15.0f ? QS ("1").id () : bi::ftos (G->vr_drpt_keep_knight).id ()));
+		bi::localcmd (bi::sprintf (QS ("tune vr_dirparry_contact %g\n"),
 		                           c == 10.0f ? qbi::ceil (G->vr_drpt_gap7) + 1.0f : G->vr_drpt_keep_contact));
-		bi::cvar_set (qstr::vr_agrunt_melee_speed,
-		              Str ((c == 11.0f) || (c == 12.0f) ? qstr::n0_5.id () : bi::ftos (G->vr_drpt_keep_speed).id ()));
+		bi::cvar_set (QS ("vr_agrunt_melee_speed"),
+		              Str ((c == 11.0f) || (c == 12.0f) ? QS ("0.5").id () : bi::ftos (G->vr_drpt_keep_speed).id ()));
 		float geo = qc::VR_DRPT_Geo (c);
 		qc::VR_AGPT_Clear ();
 		qc::VR_AGPT_EmptyHand (Ent (p));
@@ -1625,7 +1579,7 @@ void VR_DRPT_Frame ()
 				if (G->time > G->vr_drpt_until)
 				{
 					t0 = qc::VR_DRPT_Name (c).bits ();
-					F (OFS_PARM0) = bi::sprintf (qstr::dirparry_s_timed_out_weapon_g_2,
+					F (OFS_PARM0) = bi::sprintf (QS ("dirparry %s: timed out (weapon %g, want %g, its line %.1f units)"),
 					                             t0,
 					                             E (p)->weapon,
 					                             G->vr_drpt_wid,
@@ -1653,12 +1607,13 @@ void VR_DRPT_Frame ()
 			G->vr_drpt_center = (ra + ((rb - ra) * 0.600000024f)) +
 			                    (gc == 7.0f ? side * 40.0f : glm::vec3 (0.0f, 0.0f, 0.0f));
 			G->vr_drpt_rot = qc::VR_DRPT_Solve (G->vr_drpt_axis);
-			bi::dprint (bi::sprintf (qstr::dirparry_test_weapon_g_its_line,
-			                         E (p)->weapon,
-			                         G->vr_drpt_lg,
-			                         G->vr_drpt_lf,
-			                         G->vr_drpt_rot,
-			                         G->vr_drpt_center));
+			bi::dprint (
+			    bi::sprintf (QS ("dirparry test: weapon %g, its line in the hand %v .. %v, the turn %v, its middle at %v\n"),
+			                 E (p)->weapon,
+			                 G->vr_drpt_lg,
+			                 G->vr_drpt_lf,
+			                 G->vr_drpt_rot,
+			                 G->vr_drpt_center));
 			G->vr_drpt_posed = 1.0f;
 			qc::VR_DRPT_Apply (Ent (p));
 		}
@@ -1691,7 +1646,7 @@ void VR_DRPT_Frame ()
 			if (G->time > G->vr_drpt_until)
 			{
 				int t92 = qc::VR_DRPT_Name (c).id ();
-				F (OFS_PARM0) = bi::sprintf (qstr::dirparry_s_timed_out_takedamage_g,
+				F (OFS_PARM0) = bi::sprintf (QS ("dirparry %s: timed out (takedamage %g, weapon %g)"),
 				                             QF (t92),
 				                             E (g_)->takedamage,
 				                             float (E (g_)->vr_ag_prop != G->world))
@@ -1778,17 +1733,17 @@ void VR_DRPT_Frame ()
 		{
 			G->vr_drpt_shot = 1.0f;
 			// (its line and the drawn weapon's ends in its own frame, printed)
-			bi::localcmd (qstr::vr_dirparry_linecheck_dump_nl);
+			bi::localcmd (QS ("vr_dirparry_linecheck dump\n"));
 			if (qbi::cvar_hget (G->cvarh_scratch2) > 0.0f)
 			{
-				bi::localcmd (qstr::vr_dirparry_linecheck_look_nl_wait);
-				qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::dirparryshot_case_g_s_line_mid, c).bits ())));
+				bi::localcmd (QS ("vr_dirparry_linecheck look\nwait\nwait\nvr_eyeshot 3\n"));
+				qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("dirparryshot: case %g's line mid-strike, close"), c).bits ())));
 			}
 			else if (c == 13.0f)
 			{
 				// (mid-strike: its line, last frame's and the drawn ends)
-				bi::cvar_set (qstr::vr_eyeshot, qstr::n3);
-				qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::dirparryshot_case_g_s_line_mid_2, c).bits ())));
+				bi::cvar_set (QS ("vr_eyeshot"), QS ("3"));
+				qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("dirparryshot: case %g's line mid-strike"), c).bits ())));
 			}
 		}
 		if (E (g_)->vr_ag_act == qk::VR_AGP_SWING)

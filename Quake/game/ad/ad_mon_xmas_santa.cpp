@@ -103,31 +103,6 @@ constexpr int ad_SUB_Null = 9730;
 constexpr int ad_model_fade = 9780;
 constexpr int ad_SantaCheckAttack = 10268;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm missing_targetname_name_nl {69772}; // "............ Missing targetname name!\n"
-constexpr game::StrImm progs_xmas_gib_santagun_mdl {69757}; // "progs/xmas/gib_santagun.mdl"
-constexpr game::StrImm progs_xmas_gib_santasack_mdl {69758}; // "progs/xmas/gib_santasack.mdl"
-constexpr game::StrImm progs_xmas_gib_snowball_mdl {69744}; // "progs/xmas/gib_snowball.mdl"
-constexpr game::StrImm progs_xmas_h_santa_mdl {58026}; // "progs/xmas/h_santa.mdl"
-constexpr game::StrImm progs_xmas_mon_santa_mdl {69756}; // "progs/xmas/mon_santa.mdl"
-constexpr game::StrImm was_wrapped_up_by_santa_nl {69771}; // " was wrapped up by Santa\n"
-constexpr game::StrImm xmas_santa_death2_wav {69767}; // "xmas/santa/death2.wav"
-constexpr game::StrImm xmas_santa_fire_wav {69755}; // "xmas/santa/fire.wav"
-constexpr game::StrImm xmas_santa_good_hohoho_wav {69759}; // "xmas/santa/good_hohoho.wav"
-constexpr game::StrImm xmas_santa_good_saved_wav {69760}; // "xmas/santa/good_saved.wav"
-constexpr game::StrImm xmas_santa_hohoho_wav {69761}; // "xmas/santa/hohoho.wav"
-constexpr game::StrImm xmas_santa_laugh1_wav {69762}; // "xmas/santa/laugh1.wav"
-constexpr game::StrImm xmas_santa_laugh3_com_wav {69763}; // "xmas/santa/laugh3_com.wav"
-constexpr game::StrImm xmas_santa_pain1_wav {69765}; // "xmas/santa/pain1.wav"
-constexpr game::StrImm xmas_santa_pain2_wav {69766}; // "xmas/santa/pain2.wav"
-constexpr game::StrImm xmas_santa_sack_hit_wav {69753}; // "xmas/santa/sack_hit.wav"
-constexpr game::StrImm xmas_santa_sack_swing_wav {69754}; // "xmas/santa/sack_swing.wav"
-constexpr game::StrImm xmas_santa_sight_wav {69764}; // "xmas/santa/sight.wav"
-constexpr game::StrImm you_have_rescued_santa_nl_from {69773}; // "You have rescued Santa!\nfrom the claws of hell!\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -196,7 +171,7 @@ void ad_SantaMelee ()
 	{
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::xmas_santa_sack_hit_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("xmas/santa/sack_hit.wav"), 1.0f, qk::ATTN_NORM);
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
 	float ad_ldmg = (QF (t0) + qbi::random ()) * 20.0f;
@@ -218,7 +193,7 @@ static void ad_santa_sack4_act (Ent self)
 	QCPP_VM ();
 	// void() ad_santa_sack4 = [ $sack4, ad_santa_sack5 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_santa_sack_swing_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("xmas/santa/sack_swing.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_xmas_santa.qc:181
@@ -243,7 +218,7 @@ void ad_Santa_FireSnow (Ent self)
 	self.set (&qfields::ad_attack_chance, self->ad_attack_chance + 1.0f);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_SANTAPROJ + (G->ad_skill * qk::ad_SPEED_SANTASKILL));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_santa_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("xmas/santa/fire.wav"), 1.0f, qk::ATTN_NORM);
 	qc::ad_ai_trackenemy (self);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
@@ -263,7 +238,7 @@ static void ad_santa_snow1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_santa_snow1 = [ $attack1, ad_santa_snow2 ] {ad_ai_trackenemy();
 	qc::ad_ai_trackenemy (self);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_santa_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("xmas/santa/fire.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_xmas_santa.qc:230
@@ -359,13 +334,13 @@ void ad_monster_xmas_santa ()
 		return;
 	}
 	// Big Sack Man!
-	self.set (&qfields::mdl, qstr::progs_xmas_mon_santa_mdl);
+	self.set (&qfields::mdl, QS ("progs/xmas/mon_santa.mdl"));
 	// Pointy Face
-	self.set (&qfields::ad_headmdl, qstr::progs_xmas_h_santa_mdl);
-	self.set (&qfields::ad_gib1mdl, qstr::progs_xmas_gib_santagun_mdl);
-	self.set (&qfields::ad_gib2mdl, qstr::progs_xmas_gib_santasack_mdl);
+	self.set (&qfields::ad_headmdl, QS ("progs/xmas/h_santa.mdl"));
+	self.set (&qfields::ad_gib1mdl, QS ("progs/xmas/gib_santagun.mdl"));
+	self.set (&qfields::ad_gib2mdl, QS ("progs/xmas/gib_santasack.mdl"));
 	// Snowballs
-	self.set (&qfields::ad_gib3mdl, qstr::progs_xmas_gib_snowball_mdl);
+	self.set (&qfields::ad_gib3mdl, QS ("progs/xmas/gib_snowball.mdl"));
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
 	self.set (&qfields::ad_gib2sound, qk::ad_GIB_IMPACT_WOOD);
 	bi::precache_model (self->mdl);
@@ -375,34 +350,34 @@ void ad_monster_xmas_santa ()
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SNOWBALL));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SANTA_GOOD) != 0.0f)
 	{
-		self.set (&qfields::ad_idle_sound, qstr::xmas_santa_good_hohoho_wav);
+		self.set (&qfields::ad_idle_sound, QS ("xmas/santa/good_hohoho.wav"));
 		bi::precache_sound (self->ad_idle_sound);
-		self.set (&qfields::ad_sight_sound, qstr::xmas_santa_good_hohoho_wav);
+		self.set (&qfields::ad_sight_sound, QS ("xmas/santa/good_hohoho.wav"));
 		bi::precache_sound (self->ad_sight_sound);
-		self.set (&qfields::noise2, qstr::xmas_santa_good_saved_wav);
+		self.set (&qfields::noise2, QS ("xmas/santa/good_saved.wav"));
 		bi::precache_sound (self->noise2);
 		// Slow ho-ho-ho
 	}
 	else
 	{
-		self.set (&qfields::ad_idle_sound, qstr::xmas_santa_hohoho_wav);
+		self.set (&qfields::ad_idle_sound, QS ("xmas/santa/hohoho.wav"));
 		// long laugh
-		self.set (&qfields::ad_idle_sound2, qstr::xmas_santa_laugh1_wav);
+		self.set (&qfields::ad_idle_sound2, QS ("xmas/santa/laugh1.wav"));
 		bi::precache_sound (self->ad_idle_sound);
 		bi::precache_sound (self->ad_idle_sound2);
-		self.set (&qfields::ad_idle_soundcom, qstr::xmas_santa_laugh3_com_wav);
-		self.set (&qfields::ad_idle_soundcom2, qstr::xmas_santa_hohoho_wav);
+		self.set (&qfields::ad_idle_soundcom, QS ("xmas/santa/laugh3_com.wav"));
+		self.set (&qfields::ad_idle_soundcom2, QS ("xmas/santa/hohoho.wav"));
 		bi::precache_sound (self->ad_idle_soundcom);
 		bi::precache_sound (self->ad_idle_soundcom2);
-		self.set (&qfields::ad_sight_sound, qstr::xmas_santa_sight_wav);
+		self.set (&qfields::ad_sight_sound, QS ("xmas/santa/sight.wav"));
 		bi::precache_sound (self->ad_sight_sound);
 	}
-	bi::precache_sound (qstr::xmas_santa_sack_swing_wav);
-	bi::precache_sound (qstr::xmas_santa_sack_hit_wav);
-	bi::precache_sound (qstr::xmas_santa_fire_wav);
-	self.set (&qfields::ad_pain_sound, qstr::xmas_santa_pain1_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::xmas_santa_pain2_wav);
-	self.set (&qfields::ad_death_sound, qstr::xmas_santa_death2_wav);
+	bi::precache_sound (QS ("xmas/santa/sack_swing.wav"));
+	bi::precache_sound (QS ("xmas/santa/sack_hit.wav"));
+	bi::precache_sound (QS ("xmas/santa/fire.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("xmas/santa/pain1.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("xmas/santa/pain2.wav"));
+	self.set (&qfields::ad_death_sound, QS ("xmas/santa/death2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
 	bi::precache_sound (self->ad_death_sound);
@@ -446,7 +421,7 @@ void ad_monster_xmas_santa ()
 	self.set (&qfields::ad_attack_offset, glm::vec3 (28.0f, 22.0f, 26.0f));
 	// Not in combat yet
 	self.set (&qfields::ad_attack_rage, 1.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_wrapped_up_by_santa_nl);
+	self.set (&qfields::ad_deathstring, QS (" was wrapped up by Santa\n"));
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
 	self.set (&qfields::ad_resist_cells, 0.5f);
@@ -459,16 +434,16 @@ void ad_monster_xmas_santa ()
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_santa_die));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SANTA_GOOD) != 0.0f)
 	{
-		if (QCPP_SEQ (self->targetname, qstr::empty))
+		if (QCPP_SEQ (self->targetname, QS ("")))
 		{
-			bi::dprint (qstr::missing_targetname_name_nl);
+			bi::dprint (QS ("\333\307\317\317\304\240\323\301\316\324\301\335 Missing targetname name!\n"));
 			qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 			return;
 		}
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
-		if (QCPP_SEQ (self->message, qstr::empty))
+		if (QCPP_SEQ (self->message, QS ("")))
 		{
-			self.set (&qfields::message, qstr::you_have_rescued_santa_nl_from);
+			self.set (&qfields::message, QS ("You have rescued Santa!\nfrom the claws of hell!\n"));
 		}
 		self.set (&qfields::ad_resist_nails, 1.0f);
 		self.set (&qfields::ad_resist_shells, 1.0f);

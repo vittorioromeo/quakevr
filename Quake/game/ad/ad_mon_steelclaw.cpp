@@ -124,27 +124,6 @@ constexpr int ad_monster_steelclaw = 17448;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SteelclawCheckAttack = 10310;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm progs_gib_steelbody_mdl {69573}; // "progs/gib_steelbody.mdl"
-constexpr game::StrImm progs_gib_steelleg_mdl {69572}; // "progs/gib_steelleg.mdl"
-constexpr game::StrImm progs_h_steelclaw_mdl {69571}; // "progs/h_steelclaw.mdl"
-constexpr game::StrImm progs_mon_steelclaw_mdl {69570}; // "progs/mon_steelclaw.mdl"
-constexpr game::StrImm steelclaw_attackmunch_wav {69565}; // "steelclaw/attackmunch.wav"
-constexpr game::StrImm steelclaw_attacktear_wav {69566}; // "steelclaw/attacktear.wav"
-constexpr game::StrImm steelclaw_death1_wav {69578}; // "steelclaw/death1.wav"
-constexpr game::StrImm steelclaw_idle1_wav {69574}; // "steelclaw/idle1.wav"
-constexpr game::StrImm steelclaw_idle2_wav {69575}; // "steelclaw/idle2.wav"
-constexpr game::StrImm steelclaw_jumpattack1_wav {69568}; // "steelclaw/jumpattack1.wav"
-constexpr game::StrImm steelclaw_jumpattack2_wav {69569}; // "steelclaw/jumpattack2.wav"
-constexpr game::StrImm steelclaw_jumphit_wav {69567}; // "steelclaw/jumphit.wav"
-constexpr game::StrImm steelclaw_jumpland_wav {69579}; // "steelclaw/jumpland.wav"
-constexpr game::StrImm steelclaw_pain1_wav {69576}; // "steelclaw/pain1.wav"
-constexpr game::StrImm steelclaw_pain2_wav {69577}; // "steelclaw/pain2.wav"
-constexpr game::StrImm steelclaw_sight1_wav {69580}; // "steelclaw/sight1.wav"
-constexpr game::StrImm was_bled_out_by_a_steelclaw {69581}; // " was bled out by a Steelclaw\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -241,11 +220,11 @@ void ad_steelc_melee ()
 	}
 	if (qbi::random () < 0.5f)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::steelclaw_attackmunch_wav, 1.0f, 1.0f);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("steelclaw/attackmunch.wav"), 1.0f, 1.0f);
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::steelclaw_attacktear_wav, 1.0f, 1.0f);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("steelclaw/attacktear.wav"), 1.0f, 1.0f);
 	}
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
@@ -290,7 +269,7 @@ void ad_steelc_JumpTouch ()
 	game::self ().set (&qfields::ad_jumptouch, G->other);
 	if ((E (G->self)->ad_classgroup != E (G->other)->ad_classgroup) && E (G->other)->takedamage)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::steelclaw_jumphit_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("steelclaw/jumphit.wav"), 1.0f, qk::ATTN_NORM);
 		qc::ad_BleedDeBuff (G->other);
 		qc::ad_spawn_touchblood (G->self, Ent (QI (E (G->self)->enemy.bits ())), 100.0f);
 	}
@@ -320,11 +299,11 @@ static void ad_steelc_leap1_act (Ent self)
 		self.set (&qfields::volume, 0.5f + (qbi::random () * 0.5f));
 		if (self->lefty < 1.0f)
 		{
-			qc::sound (self, qk::CHAN_VOICE, qstr::steelclaw_jumpattack1_wav, self->volume, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_VOICE, QS ("steelclaw/jumpattack1.wav"), self->volume, qk::ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (self, qk::CHAN_VOICE, qstr::steelclaw_jumpattack2_wav, self->volume, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_VOICE, QS ("steelclaw/jumpattack2.wav"), self->volume, qk::ATTN_NORM);
 		}
 		self.set (&qfields::lefty, 1.0f - self->lefty);
 	}
@@ -421,35 +400,35 @@ void ad_monster_steelclaw ()
 	{
 		return;
 	}
-	self.set (&qfields::mdl, qstr::progs_mon_steelclaw_mdl);
+	self.set (&qfields::mdl, QS ("progs/mon_steelclaw.mdl"));
 	// Front Jaws
-	self.set (&qfields::ad_headmdl, qstr::progs_h_steelclaw_mdl);
+	self.set (&qfields::ad_headmdl, QS ("progs/h_steelclaw.mdl"));
 	// Single Leg
-	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_steelleg_mdl);
+	self.set (&qfields::ad_gib1mdl, QS ("progs/gib_steelleg.mdl"));
 	// Back Body
-	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_steelbody_mdl);
+	self.set (&qfields::ad_gib2mdl, QS ("progs/gib_steelbody.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	self.set (&qfields::ad_gib1frame, 9.0f);
-	self.set (&qfields::ad_idle_sound, qstr::steelclaw_idle1_wav);
-	self.set (&qfields::ad_idle_sound2, qstr::steelclaw_idle2_wav);
+	self.set (&qfields::ad_idle_sound, QS ("steelclaw/idle1.wav"));
+	self.set (&qfields::ad_idle_sound2, QS ("steelclaw/idle2.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
-	self.set (&qfields::ad_pain_sound, qstr::steelclaw_pain1_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::steelclaw_pain2_wav);
+	self.set (&qfields::ad_pain_sound, QS ("steelclaw/pain1.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("steelclaw/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
-	self.set (&qfields::ad_death_sound, qstr::steelclaw_death1_wav);
+	self.set (&qfields::ad_death_sound, QS ("steelclaw/death1.wav"));
 	bi::precache_sound (self->ad_death_sound);
-	bi::precache_sound (qstr::steelclaw_attackmunch_wav);
-	bi::precache_sound (qstr::steelclaw_attacktear_wav);
-	bi::precache_sound (qstr::steelclaw_jumpattack1_wav);
-	bi::precache_sound (qstr::steelclaw_jumpattack2_wav);
-	bi::precache_sound (qstr::steelclaw_jumphit_wav);
-	bi::precache_sound (qstr::steelclaw_jumpland_wav);
-	self.set (&qfields::ad_sight_sound, qstr::steelclaw_sight1_wav);
+	bi::precache_sound (QS ("steelclaw/attackmunch.wav"));
+	bi::precache_sound (QS ("steelclaw/attacktear.wav"));
+	bi::precache_sound (QS ("steelclaw/jumpattack1.wav"));
+	bi::precache_sound (QS ("steelclaw/jumpattack2.wav"));
+	bi::precache_sound (QS ("steelclaw/jumphit.wav"));
+	bi::precache_sound (QS ("steelclaw/jumpland.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("steelclaw/sight1.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -480,7 +459,7 @@ void ad_monster_steelclaw ()
 	self.set (&qfields::ad_meleeoffset, glm::vec3 (24.0f, 0.0f, 20.0f));
 	// Can never be a turret
 	self.set (&qfields::ad_movespeed, 1.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_bled_out_by_a_steelclaw);
+	self.set (&qfields::ad_deathstring, QS (" was bled out by a Steelclaw\n"));
 	if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 	{
 		self.set (&qfields::ad_jumpdist, glm::vec3 (650.0f, 0.0f, 50.0f));

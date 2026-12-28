@@ -26,20 +26,6 @@ constexpr int SUB_Null = 879;
 constexpr int SUB_NullPain = 880;
 constexpr int SUB_Remove = 881;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm breakablewallwithrubble {54300}; // "breakablewallwithrubble"
-constexpr game::StrImm breakaway {62091}; // "breakaway"
-constexpr game::StrImm damagethreshold {62090}; // "damagethreshold"
-constexpr game::StrImm progs_rubble1_mdl {62092}; // "progs/rubble1.mdl"
-constexpr game::StrImm progs_rubble2_mdl {62093}; // "progs/rubble2.mdl"
-constexpr game::StrImm progs_rubble3_mdl {62094}; // "progs/rubble3.mdl"
-constexpr game::StrImm progs_vr_rock1_mdl {53712}; // "progs/vr_rock1.mdl"
-constexpr game::StrImm progs_vr_rock2_mdl {53713}; // "progs/vr_rock2.mdl"
-constexpr game::StrImm progs_vr_rock3_mdl {53714}; // "progs/vr_rock3.mdl"
-constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -92,7 +78,7 @@ void trigger_damagethreshold (Ent self)
 	QCPP_FN (trigger_damagethreshold);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	self.set (&qfields::classname, qstr::damagethreshold);
+	self.set (&qfields::classname, QS ("damagethreshold"));
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	bi::setorigin (self, self->origin);
@@ -122,7 +108,7 @@ void func_breakawaywall (Ent self)
 	QCPP_FN (func_breakawaywall);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	self.set (&qfields::classname, qstr::breakaway);
+	self.set (&qfields::classname, QS ("breakaway"));
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	bi::setorigin (self, self->origin);
@@ -153,13 +139,13 @@ void func_breakablewallwithrubble_think ()
 void func_breakablewallwithrubble (Ent self)
 {
 	QCPP_FN (func_breakablewallwithrubble);
-	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
-	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
-	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
-	bi::precache_sound (qstr::zombie_z_hit_wav);
+	bi::precache_model (Str (QI (qc::VR_ModelOr (QS ("progs/rubble1.mdl"), QS ("progs/vr_rock1.mdl")).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr (QS ("progs/rubble2.mdl"), QS ("progs/vr_rock2.mdl")).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr (QS ("progs/rubble3.mdl"), QS ("progs/vr_rock3.mdl")).bits ())));
+	bi::precache_sound (QS ("zombie/z_hit.wav"));
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	self.set (&qfields::classname, qstr::breakablewallwithrubble);
+	self.set (&qfields::classname, QS ("breakablewallwithrubble"));
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	bi::setorigin (self, self->origin);

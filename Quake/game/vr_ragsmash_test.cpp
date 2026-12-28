@@ -37,60 +37,6 @@ constexpr int VR_RWG_Finish = 20875;
 constexpr int VR_RWG_Frame = 20876;
 constexpr int VR_RagSmash_TestFrame = 20877;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_grunt_spawned {60785}; // "a grunt spawned"
-constexpr game::StrImm a_held_slam_5_m_s {72665}; // "a held slam (5 m/s): a sound and blood"
-constexpr game::StrImm a_slow_touch_2_m_s {72664}; // "a slow touch (2 m/s): no sound, no blood"
-constexpr game::StrImm a_wall_near_it_0f_units {72656}; // "a wall near it (%.0f units)"
-constexpr game::StrImm active_ragdoll_off {72625}; // "active ragdoll off"
-constexpr game::StrImm all_on {72624}; // "all on"
-constexpr game::StrImm all_on_open_floor {72627}; // "all on, open floor"
-constexpr game::StrImm dog {55666}; // "dog"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm grunt {55662}; // "grunt"
-constexpr game::StrImm impact_multiplier_2f_the_strike_2f {72668}; // "Impact Multiplier %.2f: the strike %.2f -> %.2f damage"
-constexpr game::StrImm it_bled_g {72659}; // "it bled (%g)"
-constexpr game::StrImm it_sounded_g {72658}; // "it sounded (%g)"
-constexpr game::StrImm its_middle_1f_units_up_while {72636}; // "its middle %.1f units up while a ragdoll"
-constexpr game::StrImm kept_its_feet {72648}; // "kept its feet"
-constexpr game::StrImm knocked_down {58549}; // "knocked down"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n100 {61166}; // "100"
-constexpr game::StrImm not_up_after_10_s {72650}; // ", NOT UP after 10 s"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm ragsmash {72623}; // "ragsmash"
-constexpr game::StrImm ragsmash_flung_at_the_wall_at {72622}; // "ragsmash: flung at the wall at %g m/s (and %g up) from %v\n"
-constexpr game::StrImm ragsmash_settled_at_v_g_strikes {72662}; // "ragsmash: settled at %v (%g strikes reported, fastest %.1..."
-constexpr game::StrImm ragsmash_the_wall_0f_units_off {72661}; // "ragsmash: the wall %.0f units off its middle\n"
-constexpr game::StrImm s_s {60272}; // "%s, %s"
-constexpr game::StrImm s_s_g {72651}; // "%s, %s, %g"
-constexpr game::StrImm s_s_s_its_middle_1f {72647}; // "%s%s%s, its middle %.1f up"
-constexpr game::StrImm staggered {72649}; // ", staggered"
-constexpr game::StrImm the_first_smash_at_the_wall {72660}; // "the first smash at the wall (%.1f units off its plane)"
-constexpr game::StrImm the_grunt_is_a_corpse_ragdoll {72655}; // "the grunt is a corpse ragdoll"
-constexpr game::StrImm the_hard_fling_struck_g_strikes {72657}; // "the hard fling struck (%g strikes, fastest %.1f m/s)"
-constexpr game::StrImm the_held_slam_s_volume_3f {72667}; // "the held slam's volume %.3f (strength %.2f, Smash Volume ..."
-constexpr game::StrImm the_same_again_at_once_none {72666}; // "the same again at once: none (cooldown)"
-constexpr game::StrImm the_soft_fling_neither_sounded_nor {72663}; // "the soft fling neither sounded nor bled (%g, %g)"
-constexpr game::StrImm timed_out_or_the_corpse_gone {72654}; // "timed out (or the corpse gone) in state %g (%s ragdoll %g..."
-constexpr game::StrImm trial_g_a_wall_within_256 {72646}; // "trial %g: a wall within 256 units"
-constexpr game::StrImm trial_g_its_monster_spawned_and {72645}; // "trial %g: its monster spawned and lived (state %g)"
-constexpr game::StrImm trial_g_up_again_within_10 {72653}; // "trial %g: up again within 10 s, propped against the wall ..."
-constexpr game::StrImm vr_knockdown_chance {52554}; // "vr_knockdown_chance"
-constexpr game::StrImm vr_knockdown_debug {52568}; // "vr_knockdown_debug"
-constexpr game::StrImm vr_knockdown_wiggle {52603}; // "vr_knockdown_wiggle"
-constexpr game::StrImm vr_ragdoll_active {52843}; // "vr_ragdoll_active"
-constexpr game::StrImm vr_ragdoll_active_env {52845}; // "vr_ragdoll_active_env"
-constexpr game::StrImm vr_ragdoll_active_getup {52846}; // "vr_ragdoll_active_getup"
-constexpr game::StrImm vr_ragdoll_active_stagger {52848}; // "vr_ragdoll_active_stagger"
-constexpr game::StrImm vr_ragsmash_test {52892}; // "vr_ragsmash_test"
-constexpr game::StrImm wallglue {72628}; // "wallglue"
-constexpr game::StrImm wallglue_mean_s_rag_2f_s {72639}; // "wallglue: mean %s: rag %.2f s, at the wall %.2f s, proppe..."
-constexpr game::StrImm wallglue_s_rag_2f_s_at {72652}; // "wallglue: %s: rag %.2f s, at the wall %.2f s, propped %.2..."
-constexpr game::StrImm wiggle_off {72626}; // "wiggle off"
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -158,7 +104,7 @@ void VR_RST_Fling (float xSpeed, float xUp)
 	QCPP_FN (VR_RST_Fling);
 	float u = qc::VRMetersToUnits ();
 	G->vr_rst_g.set (&qfields::velocity, ((G->vr_rst_way * xSpeed) * u) + ((glm::vec3 (0.0f, 0.0f, 1.0f) * xUp) * u));
-	bi::find (G->world, fld::classname, qstr::player);
+	bi::find (G->world, fld::classname, QS ("player"));
 	G->vr_rst_g.set (&qfields::vr_rag_letgo, Ent (I (OFS_RETURN)));
 	G->vr_rst_g.set (&qfields::vr_rag_letgo_hand, 0.0f);
 	G->vr_rst_g.set (&qfields::vr_rag_letgo_time, G->time);
@@ -169,16 +115,18 @@ void VR_RST_Fling (float xSpeed, float xUp)
 	G->vr_rst_first = -1.0f;
 	G->vr_rst_still = 0.0f;
 	G->vr_rst_frames = 0.0f;
-	qc::VR_Test_Print (Str (QI (
-	    bi::sprintf (qstr::ragsmash_flung_at_the_wall_at, xSpeed, xUp, (E (G->vr_rst_g)->absmin + E (G->vr_rst_g)->absmax) * 0.5f)
-	        .bits ())));
+	qc::VR_Test_Print (Str (QI (bi::sprintf (QS ("ragsmash: flung at the wall at %g m/s (and %g up) from %v\n"),
+	                                         xSpeed,
+	                                         xUp,
+	                                         (E (G->vr_rst_g)->absmin + E (G->vr_rst_g)->absmax) * 0.5f)
+	                                .bits ())));
 }
 
 // vr_ragsmash_test.qc:77
 void VR_RST_Finish ()
 {
 	QCPP_FN (VR_RST_Finish);
-	bi::cvar_set (qstr::vr_knockdown_debug, Str (QI (bi::ftos (G->vr_rst_old_debug).bits ())));
+	bi::cvar_set (QS ("vr_knockdown_debug"), Str (QI (bi::ftos (G->vr_rst_old_debug).bits ())));
 	G->vr_rimp_test = 0.0f;
 	G->vr_rst_state = 0.0f;
 	qc::VR_Test_Verdict ();
@@ -188,10 +136,10 @@ void VR_RST_Finish ()
 void VR_RST_Begin (Ent p)
 {
 	QCPP_FN (VR_RST_Begin);
-	qc::VR_Test_Begin (qstr::ragsmash);
+	qc::VR_Test_Begin (QS ("ragsmash"));
 	G->vr_rst_old_debug = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
 	// (2: the engine's every strike too)
-	bi::cvar_set (qstr::vr_knockdown_debug, Str (QI (bi::ftos (qbi::max_ (1.0f, G->vr_rst_old_debug)).bits ())));
+	bi::cvar_set (QS ("vr_knockdown_debug"), Str (QI (bi::ftos (qbi::max_ (1.0f, G->vr_rst_old_debug)).bits ())));
 	G->vr_rimp_test = 1.0f;
 	bi::makevectors (E (p)->angles);
 	glm::vec3 fw = G->v_forward;
@@ -201,7 +149,7 @@ void VR_RST_Begin (Ent p)
 	G->vr_rst_g = qc::VR_Test_Spawn (p, 0.0f, v0, bi::vectoyaw (fw * -1.0f));
 	if (G->vr_rst_g == G->world)
 	{
-		qc::VR_Test_Check (0.0f, qstr::a_grunt_spawned);
+		qc::VR_Test_Check (0.0f, QS ("a grunt spawned"));
 		qc::VR_RST_Finish ();
 		return;
 	}
@@ -217,22 +165,22 @@ Str VR_RWG_Variant (float v)
 	int ternary, ternary_77501, ternary_77502;
 	if (v == 0.0f)
 	{
-		ternary = qstr::all_on.id ();
+		ternary = QS ("all on").id ();
 		return Str (ternary);
 	}
 	if (v == 1.0f)
 	{
-		ternary_77501 = qstr::active_ragdoll_off.id ();
+		ternary_77501 = QS ("active ragdoll off").id ();
 	}
 	else
 	{
 		if (v == 2.0f)
 		{
-			ternary_77502 = qstr::wiggle_off.id ();
+			ternary_77502 = QS ("wiggle off").id ();
 		}
 		else
 		{
-			ternary_77502 = qstr::all_on_open_floor.id ();
+			ternary_77502 = QS ("all on, open floor").id ();
 		}
 		ternary_77501 = ternary_77502;
 	}
@@ -261,7 +209,7 @@ void VR_RWG_SetVariant (float v)
 	{
 		ternary = G->vr_rwg_keep_active;
 	}
-	bi::cvar_set (qstr::vr_ragdoll_active, Str (QI (bi::ftos (ternary).bits ())));
+	bi::cvar_set (QS ("vr_ragdoll_active"), Str (QI (bi::ftos (ternary).bits ())));
 	if (v == 1.0f)
 	{
 		ternary_77501 = 0.0f;
@@ -270,7 +218,7 @@ void VR_RWG_SetVariant (float v)
 	{
 		ternary_77501 = G->vr_rwg_keep_stagger;
 	}
-	bi::cvar_set (qstr::vr_ragdoll_active_stagger, Str (QI (bi::ftos (ternary_77501).bits ())));
+	bi::cvar_set (QS ("vr_ragdoll_active_stagger"), Str (QI (bi::ftos (ternary_77501).bits ())));
 	if (v == 1.0f)
 	{
 		ternary_77502 = 0.0f;
@@ -279,7 +227,7 @@ void VR_RWG_SetVariant (float v)
 	{
 		ternary_77502 = G->vr_rwg_keep_getup;
 	}
-	bi::cvar_set (qstr::vr_ragdoll_active_getup, Str (QI (bi::ftos (ternary_77502).bits ())));
+	bi::cvar_set (QS ("vr_ragdoll_active_getup"), Str (QI (bi::ftos (ternary_77502).bits ())));
 	if (v == 1.0f)
 	{
 		ternary_77503 = 0.0f;
@@ -288,7 +236,7 @@ void VR_RWG_SetVariant (float v)
 	{
 		ternary_77503 = G->vr_rwg_keep_env;
 	}
-	bi::cvar_set (qstr::vr_ragdoll_active_env, Str (QI (bi::ftos (ternary_77503).bits ())));
+	bi::cvar_set (QS ("vr_ragdoll_active_env"), Str (QI (bi::ftos (ternary_77503).bits ())));
 	if (v == 2.0f)
 	{
 		ternary_77504 = 0.0f;
@@ -297,7 +245,7 @@ void VR_RWG_SetVariant (float v)
 	{
 		ternary_77504 = G->vr_rwg_keep_wiggle;
 	}
-	bi::cvar_set (qstr::vr_knockdown_wiggle, Str (QI (bi::ftos (ternary_77504).bits ())));
+	bi::cvar_set (QS ("vr_knockdown_wiggle"), Str (QI (bi::ftos (ternary_77504).bits ())));
 }
 
 // vr_ragsmash_test.qc:156
@@ -325,7 +273,7 @@ void VR_RWG_Spawn (Ent p)
 void VR_RWG_Begin (Ent p, float xFirst)
 {
 	QCPP_FN (VR_RWG_Begin);
-	qc::VR_Test_Begin (qstr::wallglue);
+	qc::VR_Test_Begin (QS ("wallglue"));
 	G->vr_rwg_keep_active = qbi::cvar_hget (G->cvarh_vr_ragdoll_active);
 	G->vr_rwg_keep_stagger = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_stagger);
 	G->vr_rwg_keep_getup = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_getup);
@@ -333,7 +281,7 @@ void VR_RWG_Begin (Ent p, float xFirst)
 	G->vr_rwg_keep_wiggle = qbi::cvar_hget (G->cvarh_vr_knockdown_wiggle);
 	G->vr_rwg_keep_chance = qbi::cvar_hget (G->cvarh_vr_knockdown_chance);
 	// (every shove a knockdown, or the active stagger's fall)
-	bi::cvar_set (qstr::vr_knockdown_chance, qstr::n100);
+	bi::cvar_set (QS ("vr_knockdown_chance"), QS ("100"));
 	float i = 0.0f;
 	while (frame.turn () && (i < 8.0f))
 	{
@@ -362,23 +310,31 @@ void VR_RWG_Finish ()
 {
 	QCPP_FN (VR_RWG_Finish);
 	qc::VR_RWG_SetVariant (0.0f);
-	bi::cvar_set (qstr::vr_knockdown_chance, Str (QI (bi::ftos (G->vr_rwg_keep_chance).bits ())));
+	bi::cvar_set (QS ("vr_knockdown_chance"), Str (QI (bi::ftos (G->vr_rwg_keep_chance).bits ())));
 	float c = 0.0f;
 	while (frame.turn () && (c < 8.0f))
 	{
-		int ternary = c >= 4.0f ? qstr::dog.id () : qstr::grunt.id ();
+		int ternary = c >= 4.0f ? QS ("dog").id () : QS ("grunt").id ();
 		int t90 = qc::VR_RWG_Variant (c - (4.0f * qbi::floor (c / 4.0f))).id ();
-		int cell = bi::sprintf (qstr::s_s, ternary, QF (t90)).id ();
+		int cell = bi::sprintf (QS ("%s, %s"), ternary, QF (t90)).id ();
 		float t0 = game::at (G->vr_rwg_sum_h, c);
 		float t91 = game::at (G->vr_rwg_sum_n, c);
-		int height = bi::sprintf (qstr::its_middle_1f_units_up_while, t0 / qbi::max_ (1.0f, t91)).id ();
+		int height = bi::sprintf (QS ("its middle %.1f units up while a ragdoll"), t0 / qbi::max_ (1.0f, t91)).id ();
 		t0 = game::at (G->vr_rwg_sum_rag, c) / 3.0f;
 		float t1 = game::at (G->vr_rwg_sum_wall, c) / 3.0f;
 		float t2 = game::at (G->vr_rwg_sum_prop, c) / 3.0f;
 		float t3 = game::at (G->vr_rwg_sum_most, c) / 3.0f;
 		float t92 = game::at (G->vr_rwg_sum_kd, c);
-		qc::VR_Test_Print (
-		    Str (QI (bi::sprintf (qstr::wallglue_mean_s_rag_2f_s, cell, t0, t1, t2, t3, t92, height).bits ())));
+		qc::VR_Test_Print (Str (QI (
+		    bi::sprintf (QS ("wallglue: mean %s: rag %.2f s, at the wall %.2f s, propped %.2f s (longest %.2f s), knocked down %g of 3, %s\n"),
+		                 cell,
+		                 t0,
+		                 t1,
+		                 t2,
+		                 t3,
+		                 t92,
+		                 height)
+		        .bits ())));
 		c = c + 1.0f;
 	}
 	G->vr_rwg_state = 0.0f;
@@ -394,7 +350,7 @@ void VR_RWG_Frame (Ent p)
 	G->vr_rwg_frames = G->vr_rwg_frames + 1.0f;
 	if (QCPP_ENOT (g_) || (E (g_)->health <= 0.0f) || ((G->vr_rwg_state < 3.0f) && (G->vr_rwg_frames > 360.0f)))
 	{
-		bi::sprintf (qstr::trial_g_its_monster_spawned_and, G->vr_rwg_trial, G->vr_rwg_state);
+		bi::sprintf (QS ("trial %g: its monster spawned and lived (state %g)"), G->vr_rwg_trial, G->vr_rwg_state);
 		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		qc::VR_RWG_Finish ();
 		return;
@@ -410,7 +366,7 @@ void VR_RWG_Frame (Ent p)
 		float w = qc::VR_RST_FindWall ();
 		if (w >= 1000.0f)
 		{
-			bi::sprintf (qstr::trial_g_a_wall_within_256, G->vr_rwg_trial);
+			bi::sprintf (QS ("trial %g: a wall within 256 units"), G->vr_rwg_trial);
 			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 			qc::VR_RWG_Finish ();
 			return;
@@ -508,18 +464,18 @@ void VR_RWG_Frame (Ent p)
 		t0 = game::at (G->vr_rwg_sum_n, c) + 1.0f;
 		game::ref (G->vr_rwg_sum_n, c) = t0;
 	}
-	int ternary_77525 = G->vr_rwg_kd != 0.0f ? qstr::knocked_down.id () : qstr::kept_its_feet.id ();
-	int how = bi::sprintf (qstr::s_s_s_its_middle_1f,
+	int ternary_77525 = G->vr_rwg_kd != 0.0f ? QS ("knocked down").id () : QS ("kept its feet").id ();
+	int how = bi::sprintf (QS ("%s%s%s, its middle %.1f up"),
 	                       ternary_77525,
-	                       G->vr_rwg_stg != 0.0f ? qstr::staggered.id () : qstr::empty.id (),
-	                       G->vr_rwg_up < 72.0f ? qstr::not_up_after_10_s.id () : qstr::empty.id (),
+	                       G->vr_rwg_stg != 0.0f ? QS (", staggered").id () : QS ("").id (),
+	                       G->vr_rwg_up < 72.0f ? QS (", NOT UP after 10 s").id () : QS ("").id (),
 	                       hmean)
 	              .id ();
-	int ternary_77529 = G->vr_rwg_trial >= 12.0f ? qstr::dog.id () : qstr::grunt.id ();
+	int ternary_77529 = G->vr_rwg_trial >= 12.0f ? QS ("dog").id () : QS ("grunt").id ();
 	I (OFS_RETURN) = qc::VR_RWG_Variant (qc::VR_RWG_Var ()).id ();
-	int cell = bi::sprintf (qstr::s_s_g, ternary_77529, F (OFS_RETURN), G->vr_rwg_trial - (3.0f * c)).id ();
+	int cell = bi::sprintf (QS ("%s, %s, %g"), ternary_77529, F (OFS_RETURN), G->vr_rwg_trial - (3.0f * c)).id ();
 	qc::VR_Test_Print (Str (QI (
-	    bi::sprintf (qstr::wallglue_s_rag_2f_s_at,
+	    bi::sprintf (QS ("wallglue: %s: rag %.2f s, at the wall %.2f s, propped %.2f s (longest %.2f s), %s\n"),
 	                 cell,
 	                 G->vr_rwg_rag * tick,
 	                 G->vr_rwg_wallf * tick,
@@ -528,7 +484,10 @@ void VR_RWG_Frame (Ent p)
 	                 how)
 	        .bits ())));
 	t0 = G->vr_rwg_up >= 72.0f && (G->vr_rwg_wallmost * tick) <= qk::VR_RWG_MOST;
-	bi::sprintf (qstr::trial_g_up_again_within_10, G->vr_rwg_trial, qk::VR_RWG_MOST, G->vr_rwg_wallmost * tick);
+	bi::sprintf (QS ("trial %g: up again within 10 s, propped against the wall at most %g s in one run (%.2f s)"),
+	             G->vr_rwg_trial,
+	             qk::VR_RWG_MOST,
+	             G->vr_rwg_wallmost * tick);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	bi::remove (Ent (g_));
 	G->vr_rwg_g = G->world;
@@ -546,7 +505,7 @@ void VR_RagSmash_TestFrame ()
 {
 	QCPP_FN (VR_RagSmash_TestFrame);
 	float t0;
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (G->vr_rwg_state > 0.0f)
 	{
 		if (p)
@@ -562,7 +521,7 @@ void VR_RagSmash_TestFrame ()
 		{
 			return;
 		}
-		bi::cvar_set (qstr::vr_ragsmash_test, qstr::n0);
+		bi::cvar_set (QS ("vr_ragsmash_test"), QS ("0"));
 		if (request == 1.0f)
 		{
 			qc::VR_RST_Begin (Ent (p));
@@ -581,7 +540,7 @@ void VR_RagSmash_TestFrame ()
 	if ((G->vr_rst_frames > qk::VR_RST_GIVEUP) || QCPP_ENOT (G->vr_rst_g) || E (G->vr_rst_g)->vr_gib)
 	{
 		bi::isragdoll (G->vr_rst_g);
-		bi::sprintf (qstr::timed_out_or_the_corpse_gone,
+		bi::sprintf (QS ("timed out (or the corpse gone) in state %g (%s ragdoll %g health %g, still %g frames)"),
 		             G->vr_rst_state,
 		             E (G->vr_rst_g)->classname.bits (),
 		             F (OFS_RETURN),
@@ -620,10 +579,10 @@ void VR_RagSmash_TestFrame ()
 	if (G->vr_rst_state == 2.0f)
 	{
 		qc::VR_Test_Check (float (bi::isragdoll (G->vr_rst_g) && (E (G->vr_rst_g)->health <= 0.0f)),
-		                   qstr::the_grunt_is_a_corpse_ragdoll);
+		                   QS ("the grunt is a corpse ragdoll"));
 		float d = qc::VR_RST_FindWall ();
 		t0 = d < 160.0f;
-		bi::sprintf (qstr::a_wall_near_it_0f_units, d);
+		bi::sprintf (QS ("a wall near it (%.0f units)"), d);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		if (d >= 160.0f)
 		{
@@ -637,19 +596,21 @@ void VR_RagSmash_TestFrame ()
 	if (G->vr_rst_state == 3.0f)
 	{
 		t0 = G->vr_rsmash_strikes > G->vr_rst_k0;
-		bi::sprintf (qstr::the_hard_fling_struck_g_strikes, G->vr_rsmash_strikes - G->vr_rst_k0, G->vr_rsmash_fastest);
+		bi::sprintf (QS ("the hard fling struck (%g strikes, fastest %.1f m/s)"),
+		             G->vr_rsmash_strikes - G->vr_rst_k0,
+		             G->vr_rsmash_fastest);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		t0 = G->vr_rsmash_sounds > G->vr_rst_s0;
-		bi::sprintf (qstr::it_sounded_g, G->vr_rsmash_sounds - G->vr_rst_s0);
+		bi::sprintf (QS ("it sounded (%g)"), G->vr_rsmash_sounds - G->vr_rst_s0);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		t0 = G->vr_rsmash_bloods > G->vr_rst_b0;
-		bi::sprintf (qstr::it_bled_g, G->vr_rsmash_bloods - G->vr_rst_b0);
+		bi::sprintf (QS ("it bled (%g)"), G->vr_rsmash_bloods - G->vr_rst_b0);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		t0 = (G->vr_rst_first >= 0.0f) && (G->vr_rst_first <= 24.0f);
-		bi::sprintf (qstr::the_first_smash_at_the_wall, G->vr_rst_first);
+		bi::sprintf (QS ("the first smash at the wall (%.1f units off its plane)"), G->vr_rst_first);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		float t90 = qc::VR_RST_FindWall ();
-		qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::ragsmash_the_wall_0f_units_off, t90).bits ())));
+		qc::VR_Test_Print (Str (QI (bi::sprintf (QS ("ragsmash: the wall %.0f units off its middle\n"), t90).bits ())));
 		// (up off the floor, a new touch: it lands back on it as softly)
 		qc::VR_RST_Fling (1.0f, 2.4000001f);
 		G->vr_rst_state = 4.0f;
@@ -657,31 +618,35 @@ void VR_RagSmash_TestFrame ()
 	}
 	if (G->vr_rst_state == 4.0f)
 	{
-		qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::ragsmash_settled_at_v_g_strikes,
+		qc::VR_Test_Print (Str (QI (bi::sprintf (QS ("ragsmash: settled at %v (%g strikes reported, fastest %.1f m/s)\n"),
 		                                         (E (G->vr_rst_g)->absmin + E (G->vr_rst_g)->absmax) * 0.5f,
 		                                         G->vr_rsmash_strikes - G->vr_rst_k0,
 		                                         G->vr_rsmash_fastest)
 		                                .bits ())));
 		t0 = (G->vr_rsmash_sounds == G->vr_rst_s0) && (G->vr_rsmash_bloods == G->vr_rst_b0);
-		bi::sprintf (qstr::the_soft_fling_neither_sounded_nor,
+		bi::sprintf (QS ("the soft fling neither sounded nor bled (%g, %g)"),
 		             G->vr_rsmash_sounds - G->vr_rst_s0,
 		             G->vr_rsmash_bloods - G->vr_rst_b0);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		float s1 = G->vr_rsmash_sounds;
 		float b1 = G->vr_rsmash_bloods;
 		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 2.0f, 15.0f, 2.0f, 0.0f, G->vr_rst_wn);
-		qc::VR_Test_Check (float ((G->vr_rsmash_sounds == s1) && (G->vr_rsmash_bloods == b1)), qstr::a_slow_touch_2_m_s);
+		qc::VR_Test_Check (float ((G->vr_rsmash_sounds == s1) && (G->vr_rsmash_bloods == b1)),
+		                   QS ("a slow touch (2 m/s): no sound, no blood"));
 		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
 		qc::VR_Test_Check (float ((G->vr_rsmash_sounds == (s1 + 1.0f)) && (G->vr_rsmash_bloods == (b1 + 1.0f))),
-		                   qstr::a_held_slam_5_m_s);
+		                   QS ("a held slam (5 m/s): a sound and blood"));
 		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
 		qc::VR_Test_Check (float ((G->vr_rsmash_sounds == (s1 + 1.0f)) && (G->vr_rsmash_bloods == (b1 + 1.0f))),
-		                   qstr::the_same_again_at_once_none);
+		                   QS ("the same again at once: none (cooldown)"));
 		float sv_ = qbi::cvar_hget (G->cvarh_vr_ragsmash_volume);
 		t0 = qbi::fabs (sv_ - 1.35000002f) < 0.00100000005f &&
 		     qbi::fabs (G->vr_rsmash_vol - qbi::min_ (4.0f, (0.25f + (0.75f * G->vr_rsmash_t)) * sv_)) < 0.00100000005f &&
 		     (G->vr_rsmash_vol > 1.0f);
-		bi::sprintf (qstr::the_held_slam_s_volume_3f, G->vr_rsmash_vol, G->vr_rsmash_t, sv_);
+		bi::sprintf (QS ("the held slam's volume %.3f (strength %.2f, Smash Volume %.2f: louder than full)"),
+		             G->vr_rsmash_vol,
+		             G->vr_rsmash_t,
+		             sv_);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		float mult = qbi::cvar_hget (G->cvarh_vr_ragimpact_mult);
 		t0 = 5.0f - qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_ragimpact_held_speed));
@@ -691,7 +656,7 @@ void VR_RagSmash_TestFrame ()
 		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
 		// (the shipped default: 1.25 since fc3f51a52)
 		t0 = ((mult > 1.0f) && (d1 > 0.5f)) && qbi::fabs (G->vr_rimp_last - (d1 * mult)) < 0.00999999978f;
-		bi::sprintf (qstr::impact_multiplier_2f_the_strike_2f, mult, d1, G->vr_rimp_last);
+		bi::sprintf (QS ("Impact Multiplier %.2f: the strike %.2f -> %.2f damage"), mult, d1, G->vr_rimp_last);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		qc::VR_RST_Finish ();
 	}

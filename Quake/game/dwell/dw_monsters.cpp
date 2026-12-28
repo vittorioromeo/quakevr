@@ -71,53 +71,6 @@ constexpr int DW_Run = 24494;
 constexpr int DW_BruteCheckAttack = 24502;
 constexpr int DW_ConstructCheckAttack = 24503;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm brute_death1_wav {76211}; // "brute/death1.wav"
-constexpr game::StrImm brute_death2_wav {76212}; // "brute/death2.wav"
-constexpr game::StrImm brute_idle1_wav {76205}; // "brute/idle1.wav"
-constexpr game::StrImm brute_idle2_wav {76206}; // "brute/idle2.wav"
-constexpr game::StrImm brute_injure1_wav {76209}; // "brute/injure1.wav"
-constexpr game::StrImm brute_injure2_wav {76210}; // "brute/injure2.wav"
-constexpr game::StrImm brute_meleeswing_wav {76208}; // "brute/meleeswing.wav"
-constexpr game::StrImm brute_shoot_wav {76207}; // "brute/shoot.wav"
-constexpr game::StrImm brute_sight1_wav {76213}; // "brute/sight1.wav"
-constexpr game::StrImm brute_sight2_wav {76214}; // "brute/sight2.wav"
-constexpr game::StrImm exca_ex_alert1_wav {76224}; // "exca/ex_alert1.wav"
-constexpr game::StrImm exca_ex_alert2_wav {76225}; // "exca/ex_alert2.wav"
-constexpr game::StrImm exca_ex_fire_wav {76215}; // "exca/ex_fire.wav"
-constexpr game::StrImm exca_ex_kami_wav {76221}; // "exca/ex_kami.wav"
-constexpr game::StrImm exca_ex_pain1_wav {76222}; // "exca/ex_pain1.wav"
-constexpr game::StrImm exca_ex_pain2_wav {76223}; // "exca/ex_pain2.wav"
-constexpr game::StrImm grenade {53559}; // "grenade"
-constexpr game::StrImm kamikaze_kami_idle_wav {76204}; // "kamikaze/kami_idle.wav"
-constexpr game::StrImm kamikaze_kami_pain_wav {76203}; // "kamikaze/kami_pain.wav"
-constexpr game::StrImm kamikaze_kami_scream_wav {76202}; // "kamikaze/kami_scream.wav"
-constexpr game::StrImm monster_brute {55780}; // "monster_brute"
-constexpr game::StrImm monster_excavator {55781}; // "monster_excavator"
-constexpr game::StrImm monster_kamikaze {55779}; // "monster_kamikaze"
-constexpr game::StrImm ogre_grenade {56879}; // "ogre_grenade"
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm progs_e1_mon_kami_mdl {56467}; // "progs/e1/mon_kami.mdl"
-constexpr game::StrImm progs_e2_gib_excavatora_mdl {76220}; // "progs/e2/gib_excavatora.mdl"
-constexpr game::StrImm progs_e2_gib_excavatorb_mdl {76219}; // "progs/e2/gib_excavatorb.mdl"
-constexpr game::StrImm progs_e2_gib_excavatorc_mdl {76218}; // "progs/e2/gib_excavatorc.mdl"
-constexpr game::StrImm progs_e2_gib_excavatord_mdl {76217}; // "progs/e2/gib_excavatord.mdl"
-constexpr game::StrImm progs_e2_h_brute_mdl {76148}; // "progs/e2/h_brute.mdl"
-constexpr game::StrImm progs_e2_mon_brute_mdl {56469}; // "progs/e2/mon_brute.mdl"
-constexpr game::StrImm progs_e2_mon_excavator_mdl {56470}; // "progs/e2/mon_excavator.mdl"
-constexpr game::StrImm progs_e2_proj_crystal_mdl {76216}; // "progs/e2/proj_crystal.mdl"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_grenade_mdl {54214}; // "progs/grenade.mdl"
-constexpr game::StrImm rocket {53558}; // "rocket"
-constexpr game::StrImm shambler_smack_wav {55603}; // "shambler/smack.wav"
-constexpr game::StrImm spike {55218}; // "spike"
-constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
-constexpr game::StrImm zombie_z_gib_wav {55619}; // "zombie/z_gib.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -139,12 +92,12 @@ void dw_kami_explode ()
 	QCPP_FN (dw_kami_explode);
 	// (the explosion's sight: BecomeExplosion alone drew none, his note 2026-11-21)
 	qc::DW_Boom (E (G->self)->origin);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::zombie_z_gib_wav, 1.0f, qk::ATTN_NORM);
-	qc::ThrowGib (game::self (), qstr::progs_gib3_mdl, -60.0f);
-	qc::ThrowGib (game::self (), qstr::progs_gib3_mdl, -60.0f);
-	qc::ThrowGib (game::self (), qstr::progs_gib1_mdl, -60.0f);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("zombie/z_gib.wav"), 1.0f, qk::ATTN_NORM);
+	qc::ThrowGib (game::self (), QS ("progs/gib3.mdl"), -60.0f);
+	qc::ThrowGib (game::self (), QS ("progs/gib3.mdl"), -60.0f);
+	qc::ThrowGib (game::self (), QS ("progs/gib1.mdl"), -60.0f);
 	qc::DW_Blast (G->self, G->self, 60.0f, 190.0f);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/r_exp3.wav"), 1.0f, qk::ATTN_NORM);
 	qc::BecomeExplosion (game::self ());
 }
 
@@ -192,7 +145,7 @@ void dw_kami_runev ()
 	}
 	if (E (G->self)->cnt <= 0.0f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::kamikaze_kami_scream_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("kamikaze/kami_scream.wav"), 1.0f, qk::ATTN_NORM);
 		game::self ().set (&qfields::cnt, 6.0f);
 	}
 	else
@@ -228,7 +181,7 @@ void dw_kami_pain (Ent, float)
 		return;
 	}
 	game::self ().set (&qfields::pain_finished, G->time + 1.5f);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::kamikaze_kami_pain_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("kamikaze/kami_pain.wav"), 1.0f, qk::ATTN_NORM);
 	float r = qbi::random ();
 	// if(r < 0.34)      { DW_Seq(49, 57, DW_AI_NONE, 0, __NULL__, DW_Run); }
 	if (r < 0.340000004f)
@@ -270,12 +223,12 @@ void dw_monster_kamikaze ()
 		bi::remove (G->self);
 		return;
 	}
-	bi::precache_model (qstr::progs_e1_mon_kami_mdl);
-	bi::precache_sound (qstr::kamikaze_kami_idle_wav);
-	bi::precache_sound (qstr::kamikaze_kami_scream_wav);
-	bi::precache_sound (qstr::kamikaze_kami_pain_wav);
-	bi::precache_sound (qstr::zombie_z_gib_wav);
-	self.set (&qfields::classname, qstr::monster_kamikaze);
+	bi::precache_model (QS ("progs/e1/mon_kami.mdl"));
+	bi::precache_sound (QS ("kamikaze/kami_idle.wav"));
+	bi::precache_sound (QS ("kamikaze/kami_scream.wav"));
+	bi::precache_sound (QS ("kamikaze/kami_pain.wav"));
+	bi::precache_sound (QS ("zombie/z_gib.wav"));
+	self.set (&qfields::classname, QS ("monster_kamikaze"));
 	self.set (&qfields::dw_mon, qk::DW_MON_KAMIKAZE);
 	self.set (&qfields::health, 40.0f);
 	self.set (&qfields::th_stand, game::Fn (fnum::dw_kami_stand));
@@ -286,7 +239,7 @@ void dw_monster_kamikaze ()
 	qc::monster_add_to_counter (self);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (G->self, qstr::progs_e1_mon_kami_mdl);
+	bi::setmodel (G->self, QS ("progs/e1/mon_kami.mdl"));
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 24.0f));
 	qc::DW_MonsterRow ();
 	qc::walkmonster_start (self);
@@ -301,11 +254,11 @@ void dw_brute_standev (Ent self)
 	{
 		if (qbi::random () < 0.5f)
 		{
-			ternary = qstr::brute_idle1_wav.id ();
+			ternary = QS ("brute/idle1.wav").id ();
 		}
 		else
 		{
-			ternary = qstr::brute_idle2_wav.id ();
+			ternary = QS ("brute/idle2.wav").id ();
 		}
 		qc::sound (self, qk::CHAN_VOICE, game::Str (ternary), 1.0f, qk::ATTN_IDLE);
 	}
@@ -347,7 +300,7 @@ void dw_brute_punch ()
 		QSETF (E (G->self)->enemy, fld::velocity_z, 829827, E (E (G->self)->enemy)->velocity.z + 270.0f);
 	}
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, 60.0f);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::shambler_smack_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("shambler/smack.wav"), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (E (G->self)->angles);
 	qc::SpawnMeatSpray (game::self (), E (G->self)->origin + (G->v_forward * 16.0f), (qc::crandom () * 100.0f) * G->v_right);
 }
@@ -380,14 +333,14 @@ void dw_brute_grenade (Ent self, float hand, float spray)
 		}
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::brute_shoot_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("brute/shoot.wav"), 1.0f, qk::ATTN_NORM);
 	int g_ = bi::spawn ().ofs ();
 	Ent (g_).set (&qfields::owner, self);
 	qc::VR_AI_Tag (self, Ent (g_));
 	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	Ent (g_).set (&qfields::solid, qk::SOLID_BBOX);
-	Ent (g_).set (&qfields::classname, qstr::ogre_grenade);
-	bi::setmodel (Ent (g_), qstr::progs_grenade_mdl);
+	Ent (g_).set (&qfields::classname, QS ("ogre_grenade"));
+	bi::setmodel (Ent (g_), QS ("progs/grenade.mdl"));
 	bi::setsize (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (g_), org);
 	// (our ogre's lob, shared: Z-aware toward its enemy)
@@ -470,7 +423,7 @@ void dw_brute_meleeev ()
 	QCPP_FN (dw_brute_meleeev);
 	if ((E (G->self)->frame == 178.0f) || (E (G->self)->frame == 190.0f))
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::brute_meleeswing_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("brute/meleeswing.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if ((E (G->self)->frame == 179.0f) || (E (G->self)->frame == 191.0f))
@@ -521,7 +474,7 @@ void dw_brute_pain (Ent, float damage)
 	game::self ().set (&qfields::pain_finished, G->time + 1.0f);
 	qc::sound (G->self,
 	           qk::CHAN_VOICE,
-	           game::Str (qbi::random () < 0.5f ? qstr::brute_injure1_wav.id () : qstr::brute_injure2_wav.id ()),
+	           game::Str (qbi::random () < 0.5f ? QS ("brute/injure1.wav").id () : QS ("brute/injure2.wav").id ()),
 	           1.0f,
 	           qk::ATTN_NORM);
 	// DW_Seq(212, 218, DW_AI_NONE, 0, __NULL__, DW_Run);
@@ -547,20 +500,20 @@ void dw_brute_die ()
 	int ternary;
 	if (qbi::random () < 0.5f)
 	{
-		ternary = qstr::brute_death1_wav.id ();
+		ternary = QS ("brute/death1.wav").id ();
 	}
 	else
 	{
-		ternary = qstr::brute_death2_wav.id ();
+		ternary = QS ("brute/death2.wav").id ();
 	}
 	qc::sound (G->self, qk::CHAN_VOICE, game::Str (ternary), 1.0f, qk::ATTN_NORM);
 	if (E (G->self)->health < -150.0f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		qc::ThrowGib (game::self (), qstr::progs_gib1_mdl, E (G->self)->health);
-		qc::ThrowGib (game::self (), qstr::progs_gib2_mdl, E (G->self)->health);
-		qc::ThrowGib (game::self (), qstr::progs_gib3_mdl, E (G->self)->health);
-		qc::ThrowHead (game::self (), qstr::progs_e2_h_brute_mdl, E (G->self)->health);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("player/udeath.wav"), 1.0f, qk::ATTN_NORM);
+		qc::ThrowGib (game::self (), QS ("progs/gib1.mdl"), E (G->self)->health);
+		qc::ThrowGib (game::self (), QS ("progs/gib2.mdl"), E (G->self)->health);
+		qc::ThrowGib (game::self (), QS ("progs/gib3.mdl"), E (G->self)->health);
+		qc::ThrowHead (game::self (), QS ("progs/e2/h_brute.mdl"), E (G->self)->health);
 		return;
 	}
 	if (qbi::random () < 0.5f)
@@ -588,21 +541,21 @@ void dw_monster_brute ()
 		bi::remove (G->self);
 		return;
 	}
-	bi::precache_model (qstr::progs_e2_mon_brute_mdl);
-	bi::precache_model (qstr::progs_e2_h_brute_mdl);
-	bi::precache_model (qstr::progs_grenade_mdl);
-	bi::precache_sound (qstr::brute_death1_wav);
-	bi::precache_sound (qstr::brute_death2_wav);
-	bi::precache_sound (qstr::brute_idle1_wav);
-	bi::precache_sound (qstr::brute_idle2_wav);
-	bi::precache_sound (qstr::brute_injure1_wav);
-	bi::precache_sound (qstr::brute_injure2_wav);
-	bi::precache_sound (qstr::brute_meleeswing_wav);
-	bi::precache_sound (qstr::brute_shoot_wav);
-	bi::precache_sound (qstr::brute_sight1_wav);
-	bi::precache_sound (qstr::brute_sight2_wav);
-	bi::precache_sound (qstr::shambler_smack_wav);
-	self.set (&qfields::classname, qstr::monster_brute);
+	bi::precache_model (QS ("progs/e2/mon_brute.mdl"));
+	bi::precache_model (QS ("progs/e2/h_brute.mdl"));
+	bi::precache_model (QS ("progs/grenade.mdl"));
+	bi::precache_sound (QS ("brute/death1.wav"));
+	bi::precache_sound (QS ("brute/death2.wav"));
+	bi::precache_sound (QS ("brute/idle1.wav"));
+	bi::precache_sound (QS ("brute/idle2.wav"));
+	bi::precache_sound (QS ("brute/injure1.wav"));
+	bi::precache_sound (QS ("brute/injure2.wav"));
+	bi::precache_sound (QS ("brute/meleeswing.wav"));
+	bi::precache_sound (QS ("brute/shoot.wav"));
+	bi::precache_sound (QS ("brute/sight1.wav"));
+	bi::precache_sound (QS ("brute/sight2.wav"));
+	bi::precache_sound (QS ("shambler/smack.wav"));
+	self.set (&qfields::classname, QS ("monster_brute"));
 	self.set (&qfields::dw_mon, qk::DW_MON_BRUTE);
 	self.set (&qfields::health, 600.0f);
 	self.set (&qfields::th_stand, game::Fn (fnum::dw_brute_stand));
@@ -616,7 +569,7 @@ void dw_monster_brute ()
 	qc::monster_add_to_counter (self);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (G->self, qstr::progs_e2_mon_brute_mdl);
+	bi::setmodel (G->self, QS ("progs/e2/mon_brute.mdl"));
 	bi::setsize (G->self, glm::vec3 (-32.0f, -32.0f, -24.0f), glm::vec3 (32.0f, 32.0f, 64.0f));
 	qc::DW_MonsterRow ();
 	qc::walkmonster_start (self);
@@ -649,7 +602,7 @@ void dw_exca_fireev (Ent self)
 	QCPP_FN (dw_exca_fireev);
 	if (self->frame == 57.0f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::exca_ex_fire_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("exca/ex_fire.wav"), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if ((self->frame == 63.0f) && self->enemy.bits ())
@@ -658,7 +611,7 @@ void dw_exca_fireev (Ent self)
 		glm::vec3 org = self->origin + glm::vec3 (0.0f, 0.0f, 35.0f);
 		glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy) + glm::vec3 (0.0f, 0.0f, 10.0f);
 		glm::vec3 dir = qbi::normalize (v0 - org);
-		qc::DW_Missile (self, org, dir * 700.0f, qstr::progs_e2_proj_crystal_mdl, 40.0f, 40.0f, 6.0f);
+		qc::DW_Missile (self, org, dir * 700.0f, QS ("progs/e2/proj_crystal.mdl"), 40.0f, 40.0f, 6.0f);
 		return;
 	}
 	if (self->frame == 65.0f)
@@ -679,11 +632,11 @@ void dw_exca_die (Ent self)
 {
 	QCPP_FN (dw_exca_die);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	qc::ThrowGib (self, qstr::progs_e2_gib_excavatord_mdl, -100.0f);
-	qc::ThrowGib (self, qstr::progs_e2_gib_excavatorc_mdl, -100.0f);
-	qc::ThrowGib (self, qstr::progs_e2_gib_excavatorb_mdl, -100.0f);
-	qc::ThrowGib (self, qstr::progs_e2_gib_excavatora_mdl, -100.0f);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
+	qc::ThrowGib (self, QS ("progs/e2/gib_excavatord.mdl"), -100.0f);
+	qc::ThrowGib (self, QS ("progs/e2/gib_excavatorc.mdl"), -100.0f);
+	qc::ThrowGib (self, QS ("progs/e2/gib_excavatorb.mdl"), -100.0f);
+	qc::ThrowGib (self, QS ("progs/e2/gib_excavatora.mdl"), -100.0f);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/r_exp3.wav"), 1.0f, qk::ATTN_NORM);
 	// (as the Kamikaze's: BecomeExplosion alone drew none)
 	qc::DW_Boom (self->origin);
 	qc::BecomeExplosion (self);
@@ -693,8 +646,8 @@ void dw_exca_die (Ent self)
 void dw_exca_divetouch ()
 {
 	QCPP_FN (dw_exca_divetouch);
-	if (QCPP_SEQ (E (G->other)->classname, qstr::spike) || QCPP_SEQ (E (G->other)->classname, qstr::rocket) ||
-	    QCPP_SEQ (E (G->other)->classname, qstr::grenade))
+	if (QCPP_SEQ (E (G->other)->classname, QS ("spike")) || QCPP_SEQ (E (G->other)->classname, QS ("rocket")) ||
+	    QCPP_SEQ (E (G->other)->classname, QS ("grenade")))
 	{
 		return;
 	}
@@ -748,7 +701,7 @@ void dw_exca_diveloop ()
 void dw_exca_dive ()
 {
 	QCPP_FN (dw_exca_dive);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::exca_ex_kami_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("exca/ex_kami.wav"), 1.0f, qk::ATTN_NORM);
 	game::self ().set (&qfields::touch, game::Fn (fnum::dw_exca_divetouch));
 	game::self ().set (&qfields::th_missile, game::Fn (fnum::SUB_Null));
 	// (no way back: it dives on)
@@ -777,7 +730,7 @@ void dw_exca_pain (Ent, float damage)
 	game::self ().set (&qfields::pain_finished, G->time + 1.0f);
 	qc::sound (G->self,
 	           qk::CHAN_VOICE,
-	           game::Str (qbi::random () > 0.5f ? qstr::exca_ex_pain1_wav.id () : qstr::exca_ex_pain2_wav.id ()),
+	           game::Str (qbi::random () > 0.5f ? QS ("exca/ex_pain1.wav").id () : QS ("exca/ex_pain2.wav").id ()),
 	           1.0f,
 	           qk::ATTN_NORM);
 	// DW_Seq(66, 71, DW_AI_NONE, 0, __NULL__, DW_Run);
@@ -801,19 +754,19 @@ void dw_monster_excavator ()
 		bi::remove (G->self);
 		return;
 	}
-	bi::precache_model (qstr::progs_e2_mon_excavator_mdl);
-	bi::precache_model (qstr::progs_e2_proj_crystal_mdl);
-	bi::precache_model (qstr::progs_e2_gib_excavatora_mdl);
-	bi::precache_model (qstr::progs_e2_gib_excavatorb_mdl);
-	bi::precache_model (qstr::progs_e2_gib_excavatorc_mdl);
-	bi::precache_model (qstr::progs_e2_gib_excavatord_mdl);
-	bi::precache_sound (qstr::exca_ex_alert1_wav);
-	bi::precache_sound (qstr::exca_ex_alert2_wav);
-	bi::precache_sound (qstr::exca_ex_kami_wav);
-	bi::precache_sound (qstr::exca_ex_pain1_wav);
-	bi::precache_sound (qstr::exca_ex_pain2_wav);
-	bi::precache_sound (qstr::exca_ex_fire_wav);
-	self.set (&qfields::classname, qstr::monster_excavator);
+	bi::precache_model (QS ("progs/e2/mon_excavator.mdl"));
+	bi::precache_model (QS ("progs/e2/proj_crystal.mdl"));
+	bi::precache_model (QS ("progs/e2/gib_excavatora.mdl"));
+	bi::precache_model (QS ("progs/e2/gib_excavatorb.mdl"));
+	bi::precache_model (QS ("progs/e2/gib_excavatorc.mdl"));
+	bi::precache_model (QS ("progs/e2/gib_excavatord.mdl"));
+	bi::precache_sound (QS ("exca/ex_alert1.wav"));
+	bi::precache_sound (QS ("exca/ex_alert2.wav"));
+	bi::precache_sound (QS ("exca/ex_kami.wav"));
+	bi::precache_sound (QS ("exca/ex_pain1.wav"));
+	bi::precache_sound (QS ("exca/ex_pain2.wav"));
+	bi::precache_sound (QS ("exca/ex_fire.wav"));
+	self.set (&qfields::classname, QS ("monster_excavator"));
 	self.set (&qfields::dw_mon, qk::DW_MON_CONSTRUCT);
 	self.set (&qfields::health, 600.0f);
 	self.set (&qfields::yaw_speed, 30.0f);
@@ -827,7 +780,7 @@ void dw_monster_excavator ()
 	qc::monster_add_to_counter (self);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (G->self, qstr::progs_e2_mon_excavator_mdl);
+	bi::setmodel (G->self, QS ("progs/e2/mon_excavator.mdl"));
 	bi::setsize (G->self, glm::vec3 (-32.0f, -32.0f, -16.0f), glm::vec3 (32.0f, 32.0f, 72.0f));
 	qc::DW_MonsterRow ();
 	qc::flymonster_start (self);

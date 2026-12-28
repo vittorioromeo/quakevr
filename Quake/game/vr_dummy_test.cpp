@@ -26,24 +26,6 @@ constexpr int VR_Dummy_TestZone = 4685;
 constexpr int VR_Dummy_TestFrame = 4687;
 constexpr int vr_dummy_think = 4668;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dummytest_health_g_g_1f_s {61284}; // "dummytest: health %g/%g (%.1f s since its last hit)\n"
-constexpr game::StrImm dummytest_hit_for_g_health_g {61281}; // "dummytest: hit for %g: health %g/%g, %s\n"
-constexpr game::StrImm dummytest_no_training_dummy_nl {61277}; // "dummytest: no training dummy\n"
-constexpr game::StrImm dummytest_own_health_g_health_g {61279}; // "dummytest: own health %g, health %g/%g\n"
-constexpr game::StrImm dummytest_recovery_down_g_dummy_think {61285}; // "dummytest: recovery down %g, dummy think %g, frame %g, ho..."
-constexpr game::StrImm dummytest_s_s_model_s_box {61278}; // "dummytest: %s (%s) model %s box %v .. %v\n"
-constexpr game::StrImm dummytest_shoved_anchored_g_knocked_down {
-    61283}; // "dummytest: shoved (anchored %g): knocked down %g, sliding..."
-constexpr game::StrImm dummytest_zones_head_g_body_g {61280}; // "dummytest: zones head %g body %g legs %g (1 head, 0 body,..."
-constexpr game::StrImm killed_s_health_g {61282}; // "killed (%s, health %g)"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm standing {58499}; // "standing"
-constexpr game::StrImm vr_dummy_test {51958}; // "vr_dummy_test"
-} // namespace qstr
 namespace bi = game::bi;
 } // namespace
 
@@ -82,7 +64,7 @@ void VR_Dummy_Test (float xTest)
 	int d = qc::VR_Dummy_Nearest (G->self).ofs ();
 	if (d == G->world.ofs ())
 	{
-		bi::bprint (qstr::dummytest_no_training_dummy_nl);
+		bi::bprint (QS ("dummytest: no training dummy\n"));
 		QCPP_LEAVE ();
 		return;
 	}
@@ -90,13 +72,13 @@ void VR_Dummy_Test (float xTest)
 	if (xTest == 1.0f)
 	{
 		int t90 = qc::VR_Dummy_Name (game::Ent (d)).id ();
-		bi::bprint (bi::sprintf (qstr::dummytest_s_s_model_s_box,
+		bi::bprint (bi::sprintf (QS ("dummytest: %s (%s) model %s box %v .. %v\n"),
 		                         QF (t90),
 		                         E (d)->classname.bits (),
 		                         E (d)->model.bits (),
 		                         E (d)->mins,
 		                         E (d)->maxs));
-		bi::bprint (bi::sprintf (qstr::dummytest_own_health_g_health_g,
+		bi::bprint (bi::sprintf (QS ("dummytest: own health %g, health %g/%g\n"),
 		                         E (d)->vr_dummy_own_health,
 		                         E (d)->vr_dummy_hp,
 		                         E (d)->vr_dummy_hpmax));
@@ -109,7 +91,11 @@ void VR_Dummy_Test (float xTest)
 		F (OFS_PARM1) = E (d)->mins.z * 0.5f;
 		float t1 = F (OFS_RETURN);
 		QCPP_CALL (342595, 2, game::entrySelf<qc::VR_Dummy_TestZone>);
-		bi::bprint (bi::sprintf (qstr::dummytest_zones_head_g_body_g, t0, t1, F (OFS_RETURN)));
+		bi::bprint (
+		    bi::sprintf (QS ("dummytest: zones head %g body %g legs %g (1 head, 0 body, 2 limbs, 3 legs, -1 none, -2 missed)\n"),
+		                 t0,
+		                 t1,
+		                 F (OFS_RETURN)));
 		QCPP_LEAVE ();
 		return;
 	}
@@ -118,10 +104,13 @@ void VR_Dummy_Test (float xTest)
 		float hurt = xTest == 2.0f ? 10.0f : qbi::max_ (1.0f, E (d)->vr_dummy_hp);
 		qc::T_Damage (game::Ent (d), G->self, G->self, hurt);
 		int ternary_77503 = qc::VR_IsDummy (game::Ent (d)) != 0.0f
-		                        ? qstr::standing.id ()
-		                        : bi::sprintf (qstr::killed_s_health_g, E (d)->classname.bits (), E (d)->health).id ();
-		bi::bprint (
-		    bi::sprintf (qstr::dummytest_hit_for_g_health_g, hurt, E (d)->vr_dummy_hp, E (d)->vr_dummy_hpmax, ternary_77503));
+		                        ? QS ("standing").id ()
+		                        : bi::sprintf (QS ("killed (%s, health %g)"), E (d)->classname.bits (), E (d)->health).id ();
+		bi::bprint (bi::sprintf (QS ("dummytest: hit for %g: health %g/%g, %s\n"),
+		                         hurt,
+		                         E (d)->vr_dummy_hp,
+		                         E (d)->vr_dummy_hpmax,
+		                         ternary_77503));
 		QCPP_LEAVE ();
 		return;
 	}
@@ -132,19 +121,19 @@ void VR_Dummy_Test (float xTest)
 		float down = qc::VR_Knockdown_Try (game::Ent (d), dir, qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f);
 		qc::VR_Shove_Start (game::Ent (d), dir, 400.0f);
 		t0 = qbi::cvar_hget (G->cvarh_vr_dummy_anchored);
-		bi::bprint (bi::sprintf (qstr::dummytest_shoved_anchored_g_knocked_down,
+		bi::bprint (bi::sprintf (QS ("dummytest: shoved (anchored %g): knocked down %g, sliding %g\n"),
 		                         t0,
 		                         float (down || E (d)->vr_knockdown),
 		                         float (E (d)->vr_shove != G->world)));
 		QCPP_LEAVE ();
 		return;
 	}
-	bi::bprint (bi::sprintf (qstr::dummytest_health_g_g_1f_s,
+	bi::bprint (bi::sprintf (QS ("dummytest: health %g/%g (%.1f s since its last hit)\n"),
 	                         E (d)->vr_dummy_hp,
 	                         E (d)->vr_dummy_hpmax,
 	                         G->time - E (d)->vr_dummy_hit_time));
 	t0 = E (d)->think == game::Fn (fnum::vr_dummy_think);
-	bi::bprint (bi::sprintf (qstr::dummytest_recovery_down_g_dummy_think,
+	bi::bprint (bi::sprintf (QS ("dummytest: recovery down %g, dummy think %g, frame %g, home gap %.2f, movement %g\n"),
 	                         E (d)->vr_knockdown,
 	                         t0,
 	                         E (d)->frame,
@@ -163,8 +152,8 @@ void VR_Dummy_TestFrame ()
 	{
 		return;
 	}
-	bi::cvar_set (qstr::vr_dummy_test, qstr::n0);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	bi::cvar_set (QS ("vr_dummy_test"), QS ("0"));
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (p == G->world.ofs ())
 	{
 		return;

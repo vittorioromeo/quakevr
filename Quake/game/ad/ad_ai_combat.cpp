@@ -38,18 +38,6 @@ constexpr int ad_T_Damage = 10204;
 constexpr int ad_T_RadiusDamage = 10205;
 constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm cannot_add_hp_triggers_to_bosses {67608}; // "......... Cannot add HP triggers to bosses!\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm hp {67610}; // ") HP ("
-constexpr game::StrImm nl {62831}; // ")\n"
-constexpr game::StrImm rp_space_pct_space_lp {67611}; // ") % ("
-constexpr game::StrImm second_hp_trigger_high_than_first {67613}; // "......... Second HP % trigger high than first!\n"
-constexpr game::StrImm target {67609}; // "Target ("
-constexpr game::StrImm trig {67612}; // ") Trig ("
-} // namespace qstr
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;
@@ -378,26 +366,26 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 	{
 		if (E (ad_targ)->ad_bossflag > 0.0f)
 		{
-			bi::dprint (qstr::cannot_add_hp_triggers_to_bosses);
+			bi::dprint (QS ("\333\315\317\316\323\324\305\322\335 Cannot add HP triggers to bosses!\n"));
 			ad_targ.set (&qfields::ad_turrethealth2, 0.0f);
 			ad_targ.set (&qfields::ad_turrethealth, 0.0f);
-			ad_targ.set (&qfields::ad_turrettarget2, qstr::empty);
-			ad_targ.set (&qfields::ad_turrettarget, qstr::empty);
+			ad_targ.set (&qfields::ad_turrettarget2, QS (""));
+			ad_targ.set (&qfields::ad_turrettarget, QS (""));
 		}
 		else if ((float)((int)E (ad_targ)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			if (E (ad_targ)->health < (E (ad_targ)->max_health * E (ad_targ)->ad_turrethealth))
 			{
-				game::dprint (qstr::target,
+				game::dprint (QS ("Target ("),
 				              E (ad_targ)->classname,
-				              qstr::hp,
+				              QS (") HP ("),
 				              E (ad_targ)->health,
-				              qstr::rp_space_pct_space_lp,
+				              QS (") % ("),
 				              E (ad_targ)->ad_turrethealth,
-				              qstr::trig,
+				              QS (") Trig ("),
 				              E (ad_targ)->ad_turrettarget,
-				              qstr::nl);
-				if (QI (QCPP_SNE (E (ad_targ)->ad_turrettarget, qstr::empty)))
+				              QS (")\n"));
+				if (QI (QCPP_SNE (E (ad_targ)->ad_turrettarget, QS (""))))
 				{
 					qc::ad_trigger_strs (E (ad_targ)->ad_turrettarget, ad_attacker);
 				}
@@ -409,11 +397,11 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 				{
 					if (E (ad_targ)->ad_turrethealth2 >= E (ad_targ)->ad_turrethealth)
 					{
-						bi::dprint (qstr::second_hp_trigger_high_than_first);
+						bi::dprint (QS ("\333\315\317\316\323\324\305\322\335 Second HP % trigger high than first!\n"));
 						ad_targ.set (&qfields::ad_turrethealth2, 0.0f);
 						ad_targ.set (&qfields::ad_turrethealth, 0.0f);
-						ad_targ.set (&qfields::ad_turrettarget2, qstr::empty);
-						ad_targ.set (&qfields::ad_turrettarget, qstr::empty);
+						ad_targ.set (&qfields::ad_turrettarget2, QS (""));
+						ad_targ.set (&qfields::ad_turrettarget, QS (""));
 					}
 					else
 					{
@@ -426,7 +414,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 				else
 				{
 					ad_targ.set (&qfields::ad_turrethealth, 0.0f);
-					ad_targ.set (&qfields::ad_turrettarget, qstr::empty);
+					ad_targ.set (&qfields::ad_turrettarget, QS (""));
 				}
 			}
 		}

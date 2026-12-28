@@ -19,13 +19,6 @@ constexpr int vr_bayonet = 1540;
 constexpr int SUB_Null = 879;
 constexpr int forcegrabbable_touch = 3016;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm progs_bayonet_mdl {55076}; // "progs/bayonet.mdl"
-constexpr game::StrImm progs_bayonet_mount_mdl {55077}; // "progs/bayonet_mount.mdl"
-constexpr game::StrImm vr_bayonet {55084}; // "vr_bayonet"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -37,9 +30,9 @@ namespace qc
 void VR_Bayonet_Precache ()
 {
 	QCPP_FN (VR_Bayonet_Precache);
-	bi::precache_model (qstr::progs_bayonet_mdl);
+	bi::precache_model (QS ("progs/bayonet.mdl"));
 	// (bayomounts: drawn by the client on every gun a bayonet fits)
-	bi::precache_model (qstr::progs_bayonet_mount_mdl);
+	bi::precache_model (QS ("progs/bayonet_mount.mdl"));
 }
 
 /*QUAKED vr_bayonet (0.5 0.5 0.6) (-1 -1 -1) (7 1 1)
@@ -50,14 +43,14 @@ Props, "Bayonet"). "angle": its yaw. It lies on its side on whatever is below it
 void vr_bayonet (Ent self)
 {
 	QCPP_FN (vr_bayonet);
-	bi::setmodel (self, qstr::progs_bayonet_mdl);
+	bi::setmodel (self, QS ("progs/bayonet.mdl"));
 	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 1.0f), self->origin - glm::vec3 (0.0f, 0.0f, 128.0f), 1.0f, self);
 	bi::setorigin (self, G->trace_endpos + glm::vec3 (0.0f, 0.0f, 0.5f));
 	// on its side: the blade flat
 	glm::vec3 v0 = glm::vec3 (0.0f, 0.0f, 90.0f) + (self->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	self.set (&qfields::angles, v0);
 	bi::setsize (self, glm::vec3 (-1.0f, -1.0f, -0.5f), glm::vec3 (6.5f, 1.0f, 0.5f));
-	self.set (&qfields::classname, qstr::vr_bayonet);
+	self.set (&qfields::classname, QS ("vr_bayonet"));
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	self.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	self.set (&qfields::flags,

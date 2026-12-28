@@ -53,20 +53,6 @@ constexpr int ad_mapobject_custom = 11235;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ambience_power_off_wav {68379}; // "ambience/power_off.wav"
-constexpr game::StrImm ambience_power_on_wav {68378}; // "ambience/power_on.wav"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm maps_ad_sepulcher_bsp {68493}; // "maps/ad_sepulcher.bsp"
-constexpr game::StrImm misc_laseroff_wav {68376}; // "misc/laseroff.wav"
-constexpr game::StrImm misc_laseron_wav {68377}; // "misc/laseron.wav"
-constexpr game::StrImm missing_model_to_load_nl {68492}; // "......... Missing model to load\n"
-constexpr game::StrImm nl {68491}; // "\n....... "
-constexpr game::StrImm nl_2 {62831}; // ")\n"
-constexpr game::StrImm stuck_at {68097}; // " stuck at ("
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -124,12 +110,12 @@ float ad_misc_model_turning (float ad_curr_ang, float ad_ideal_ang, float ad_tur
 void ad_misc_model_findtarget (Ent self)
 {
 	QCPP_FN (ad_misc_model_findtarget);
-	if (QI (QCPP_SNE (self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, QS (""))))
 	{
 		self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->target));
 		if (E (self->goalentity)->ad_classtype != qk::ad_CT_PATHCORNER)
 		{
-			self.set (&qfields::target, qstr::empty);
+			self.set (&qfields::target, QS (""));
 		}
 		else
 		{
@@ -142,7 +128,7 @@ void ad_misc_model_findtarget (Ent self)
 			self.set (&qfields::count, 0.0f);
 		}
 	}
-	if (QCPP_SEQ (self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, QS ("")))
 	{
 		self.set (&qfields::goalentity, G->world);
 	}
@@ -257,7 +243,7 @@ void ad_misc_model_loop ()
 	{
 		self.set (&qfields::state, qk::ad_STATE_OFF);
 	}
-	if (QCPP_SNE (self->target, qstr::empty) && (self->ad_corner_pause == 0.0f))
+	if (QCPP_SNE (self->target, QS ("")) && (self->ad_corner_pause == 0.0f))
 	{
 		if (!self->goalentity)
 		{
@@ -306,7 +292,7 @@ void ad_misc_model_use ()
 			if (E (G->self)->state == qk::ad_STATE_ON)
 			{
 				game::self ().set (&qfields::waitmin, 0.0f);
-				if (QI (QCPP_SNE (E (G->self)->noise2, qstr::empty)))
+				if (QI (QCPP_SNE (E (G->self)->noise2, QS (""))))
 				{
 					qc::sound (G->self,
 					           qk::CHAN_VOICE,
@@ -321,7 +307,7 @@ void ad_misc_model_use ()
 				game::self ().set (&qfields::state, qk::ad_STATE_ON);
 				// Constant loop
 				game::self ().set (&qfields::waitmin, -1.0f);
-				if (QI (QCPP_SNE (E (G->self)->noise1, qstr::empty)))
+				if (QI (QCPP_SNE (E (G->self)->noise1, QS (""))))
 				{
 					qc::sound (G->self,
 					           qk::CHAN_VOICE,
@@ -364,7 +350,7 @@ void ad_misc_model_use ()
 			if (E (G->self)->state == qk::ad_STATE_ON)
 			{
 				game::self ().set (&qfields::ad_waitmin2, 0.0f);
-				if (QI (QCPP_SNE (E (G->self)->noise2, qstr::empty)))
+				if (QI (QCPP_SNE (E (G->self)->noise2, QS (""))))
 				{
 					qc::sound (G->self,
 					           qk::CHAN_VOICE,
@@ -379,7 +365,7 @@ void ad_misc_model_use ()
 				game::self ().set (&qfields::state, qk::ad_STATE_ON);
 				// Constant loop
 				game::self ().set (&qfields::ad_waitmin2, -1.0f);
-				if (QI (QCPP_SNE (E (G->self)->noise1, qstr::empty)))
+				if (QI (QCPP_SNE (E (G->self)->noise1, QS (""))))
 				{
 					qc::sound (G->self,
 					           qk::CHAN_VOICE,
@@ -429,7 +415,7 @@ void ad_misc_model_use ()
 			if (E (G->self)->state == qk::ad_STATE_ON)
 			{
 				game::self ().set (&qfields::ad_waitmin3, 0.0f);
-				if (QI (QCPP_SNE (E (G->self)->noise2, qstr::empty)))
+				if (QI (QCPP_SNE (E (G->self)->noise2, QS (""))))
 				{
 					qc::sound (G->self,
 					           qk::CHAN_VOICE,
@@ -444,7 +430,7 @@ void ad_misc_model_use ()
 				game::self ().set (&qfields::state, qk::ad_STATE_ON);
 				// Constant loop
 				game::self ().set (&qfields::ad_waitmin3, -1.0f);
-				if (QI (QCPP_SNE (E (G->self)->noise1, qstr::empty)))
+				if (QI (QCPP_SNE (E (G->self)->noise1, QS (""))))
 				{
 					qc::sound (G->self,
 					           qk::CHAN_VOICE,
@@ -484,7 +470,7 @@ void ad_misc_model_use ()
 	{
 		game::self ().set (&qfields::state, qk::ad_STATE_ON);
 	}
-	if (ad_trigsound == 1.0f && QCPP_SNE (E (G->self)->noise, qstr::empty))
+	if (ad_trigsound == 1.0f && QCPP_SNE (E (G->self)->noise, QS ("")))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, qk::ATTN_NORM);
 	}
@@ -572,7 +558,11 @@ void ad_misc_model_on ()
 		QSETF (G->self, fld::origin_z, 530258, E (G->self)->origin.z + 6.0f);
 		if (!QI (bi::droptofloor ()))
 		{
-			game::dprint (qstr::nl, E (G->self)->mdl, qstr::stuck_at, E (G->self)->origin, qstr::nl_2);
+			game::dprint (QS ("\n\333\315\357\344\345\354\335 "),
+			              E (G->self)->mdl,
+			              QS (" stuck at ("),
+			              E (G->self)->origin,
+			              QS (")\n"));
 			qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 			bi::remove (G->self);
 			return;
@@ -711,7 +701,7 @@ void ad_misc_model ()
 	QCPP_FN (ad_misc_model);
 	if (QCPP_SNOT (E (G->self)->mdl))
 	{
-		bi::dprint (qstr::missing_model_to_load_nl);
+		bi::dprint (QS ("\333\315\311\323\303\315\304\314\335 Missing model to load\n"));
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		bi::remove (G->self);
 		return;
@@ -723,19 +713,19 @@ void ad_misc_model ()
 	qc::ad_trigger_bmodel_sounds (game::self ());
 	if (E (G->self)->ad_locksounds == 1.0f)
 	{
-		game::self ().set (&qfields::noise1, qstr::misc_laseron_wav);
-		game::self ().set (&qfields::noise2, qstr::misc_laseroff_wav);
+		game::self ().set (&qfields::noise1, QS ("misc/laseron.wav"));
+		game::self ().set (&qfields::noise2, QS ("misc/laseroff.wav"));
 	}
 	else if (E (G->self)->ad_locksounds == 2.0f)
 	{
-		game::self ().set (&qfields::noise1, qstr::ambience_power_on_wav);
-		game::self ().set (&qfields::noise2, qstr::ambience_power_off_wav);
+		game::self ().set (&qfields::noise1, QS ("ambience/power_on.wav"));
+		game::self ().set (&qfields::noise2, QS ("ambience/power_off.wav"));
 	}
-	if (QI (QCPP_SNE (E (G->self)->noise1, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->noise1, QS (""))))
 	{
 		bi::precache_sound (E (G->self)->noise1);
 	}
-	if (QI (QCPP_SNE (E (G->self)->noise2, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->noise2, QS (""))))
 	{
 		bi::precache_sound (E (G->self)->noise2);
 	}
@@ -777,7 +767,7 @@ void ad_misc_model ()
 		QSETF (G->self, fld::angles_y, 530510, F (OFS_RETURN));
 	}
 	game::self ().set (&qfields::mangle, E (G->self)->angles);
-	if (QCPP_SEQ (E (G->world)->model, qstr::maps_ad_sepulcher_bsp))
+	if (QCPP_SEQ (E (G->world)->model, QS ("maps/ad_sepulcher.bsp")))
 	{
 		if ((G->ad_engine == qk::ad_ENG_DPEXT) && (G->ad_ext_ftepart == 0.0f))
 		{
@@ -954,7 +944,7 @@ void ad_misc_model ()
 		game::self ().set (&qfields::frame, E (G->self)->ad_framestart);
 		game::self ().set (&qfields::skin, E (G->self)->ad_skinstart);
 	}
-	if (QI (QCPP_SNE (E (G->self)->target, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->target, QS (""))))
 	{
 		if (E (G->self)->yaw_speed < 1.0f)
 		{
@@ -1028,7 +1018,7 @@ void ad_misc_model ()
 		Ent (E (G->self)->ad_attachment).set (&qfields::origin, E (G->self)->origin);
 		game::self ().set (&qfields::alpha, 0.00999999978f);
 	}
-	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, QS (""))))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}

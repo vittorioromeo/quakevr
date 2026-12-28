@@ -17,20 +17,6 @@ constexpr int VR_Grab_Query = 537;
 constexpr int VR_Grab_Name = 538;
 constexpr int VR_Grab_Answers = 539;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ammo_pouch {53497}; // "ammo pouch"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm grabquery_s_hand_s_s_1f {53499}; // "grabquery: %s hand, %s (%s, %.1f u)%s\n"
-constexpr game::StrImm grenade_pouch {53496}; // "grenade pouch"
-constexpr game::StrImm made {53502}; // "made"
-constexpr game::StrImm main {53500}; // "main"
-constexpr game::StrImm none {53498}; // "none"
-constexpr game::StrImm not_the_s_s {53503}; // ", not the %s's"
-constexpr game::StrImm off {53501}; // "off"
-constexpr game::StrImm torch {53495}; // "torch"
-} // namespace qstr
 namespace bi = game::bi;
 } // namespace
 
@@ -65,19 +51,19 @@ game::Str VR_Grab_Name (float xKind)
 	int ternary;
 	if (xKind == qk::VR_GRAB_TORCH)
 	{
-		return qstr::torch;
+		return QS ("torch");
 	}
 	if (xKind == qk::VR_GRAB_GRENADE_POUCH)
 	{
-		return qstr::grenade_pouch;
+		return QS ("grenade pouch");
 	}
 	if (xKind == qk::VR_GRAB_AMMO_POUCH)
 	{
-		return qstr::ammo_pouch;
+		return QS ("ammo pouch");
 	}
 	if (xKind == qk::VR_GRAB_NONE)
 	{
-		ternary = qstr::none.id ();
+		ternary = QS ("none").id ();
 		return game::Str (ternary);
 	}
 	ternary = bi::ftos (xKind).id ();
@@ -92,19 +78,20 @@ float VR_Grab_Answers (float xHand, float xKind)
 	float kind = qc::VR_Grab_Query (xHand, xKind);
 	if (kind != qk::VR_GRAB_NONE && qbi::cvar_hget (G->cvarh_vr_debug_grab))
 	{
-		int ternary = xHand == qk::cVR_MainHand ? qstr::main.id () : qstr::off.id ();
+		int ternary = xHand == qk::cVR_MainHand ? QS ("main").id () : QS ("off").id ();
 		float t1 = qc::VR_Grab_Name (kind).bits ();
-		int ternary_77503 = G->vr_grab_ent == G->world ? qstr::made.id () : E (G->vr_grab_ent)->classname.id ();
+		int ternary_77503 = G->vr_grab_ent == G->world ? QS ("made").id () : E (G->vr_grab_ent)->classname.id ();
 		if (kind == xKind)
 		{
-			ternary_77504 = qstr::empty.id ();
+			ternary_77504 = QS ("").id ();
 		}
 		else
 		{
 			int t90 = qc::VR_Grab_Name (xKind).id ();
-			ternary_77504 = bi::sprintf (qstr::not_the_s_s, QF (t90)).id ();
+			ternary_77504 = bi::sprintf (QS (", not the %s's"), QF (t90)).id ();
 		}
-		bi::bprint (bi::sprintf (qstr::grabquery_s_hand_s_s_1f, ternary, t1, ternary_77503, G->vr_grab_dist, ternary_77504));
+		bi::bprint (
+		    bi::sprintf (QS ("grabquery: %s hand, %s (%s, %.1f u)%s\n"), ternary, t1, ternary_77503, G->vr_grab_dist, ternary_77504));
 	}
 	return kind == xKind;
 }

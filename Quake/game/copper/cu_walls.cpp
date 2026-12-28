@@ -31,14 +31,6 @@ constexpr int cu_func_episodegate = 22660;
 constexpr int cu_func_bossgate = 22661;
 constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm inhibiting_episodegate {76018}; // "inhibiting episodegate "
-constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm player {53483}; // "player"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -165,7 +157,7 @@ void cu_func_wall_flip (Ent self)
 void cu_wall_touch (Ent self)
 {
 	QCPP_FN (cu_wall_touch);
-	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
 		return;
 	}
@@ -182,7 +174,7 @@ void cu_wall_touch (Ent self)
 		}
 		else
 		{
-			qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->other, qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NORM);
 		}
 	}
 	self.set (&qfields::cu_attack_finished, G->time + 2.0f);
@@ -351,7 +343,7 @@ void cu_func_episodegate (Ent self)
 	}
 	if (cu_inhibit != 0.0f)
 	{
-		qc::cu_dprint3 (qstr::inhibiting_episodegate, game::Str (QI (bi::ftos (cu_runes).bits ())), qstr::nl);
+		qc::cu_dprint3 (QS ("inhibiting episodegate "), game::Str (QI (bi::ftos (cu_runes).bits ())), QS ("\n"));
 		qc::cu_bmodel_lightstyle (self, 0.0f);
 		// can still enter episode
 		return;

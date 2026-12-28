@@ -34,33 +34,6 @@ constexpr int VR_ARENA_SupplyLine = 20748;
 constexpr int VR_ARENA_SupplyFrame = 20749;
 constexpr int VR_ARENA_SupplyReset = 20750;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_box_of_shells {60955}; // "a box of shells"
-constexpr game::StrImm a_medkit {72389}; // "a medkit"
-constexpr game::StrImm a_megahealth {72393}; // "a megahealth"
-constexpr game::StrImm a_pentagram {72397}; // "a PENTAGRAM"
-constexpr game::StrImm a_quad_damage {72395}; // "a QUAD DAMAGE"
-constexpr game::StrImm a_ring_of_shadows {72396}; // "a RING OF SHADOWS"
-constexpr game::StrImm an_armour_shard {72391}; // "an armour shard"
-constexpr game::StrImm arena_supply_places_g_g_high {72385}; // "arena: supply places %g (%g high), lowest floor %g%s\n"
-constexpr game::StrImm arena_supply_places_no_floor_under {72384}; // "arena: supply places: no floor under the start %s\n"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm g_armour_shards {72392}; // "%g armour shards"
-constexpr game::StrImm g_boxes_of_shells {72394}; // "%g boxes of shells"
-constexpr game::StrImm g_medkits {72390}; // "%g medkits"
-constexpr game::StrImm green_armour {60513}; // "green armour"
-constexpr game::StrImm info_player_start {56503}; // "info_player_start"
-constexpr game::StrImm red_armour {60515}; // "red armour"
-constexpr game::StrImm s_nl {70758}; // "%s\n"
-constexpr game::StrImm s_s {60272}; // "%s, %s"
-constexpr game::StrImm s_s_2 {72398}; // "%s: %s"
-constexpr game::StrImm supplies {72400}; // "Supplies"
-constexpr game::StrImm supplies_around_the_arena {72399}; // "Supplies around the arena"
-constexpr game::StrImm the_cap {72386}; // " (the cap)"
-constexpr game::StrImm yellow_armour {60514}; // "yellow armour"
-} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -139,7 +112,7 @@ void VR_ARNAV_Frame ()
 	G->ar_nav_state = 2.0f;
 	G->ar_nav_n = 0.0f;
 	G->ar_nav_hi_n = 0.0f;
-	int s = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
+	int s = bi::find (G->world, fld::classname, QS ("info_player_start")).ofs ();
 	if (s)
 	{
 		from = E (s)->origin;
@@ -163,7 +136,7 @@ void VR_ARNAV_Frame ()
 	              G->world);
 	if (G->trace_startsolid || (G->trace_fraction >= 1.0f))
 	{
-		bi::dprint (bi::sprintf (qstr::arena_supply_places_no_floor_under, bi::vtos (from).bits ()));
+		bi::dprint (bi::sprintf (QS ("arena: supply places: no floor under the start %s\n"), bi::vtos (from).bits ()));
 		return;
 	}
 	glm::vec3 walked = bi::navplace (-1.0f, G->trace_endpos, qk::AR_NAV_GRID, qk::AR_NAV_MAX);
@@ -188,11 +161,11 @@ void VR_ARNAV_Frame ()
 		}
 		k = k + 1.0f;
 	}
-	bi::dprint (bi::sprintf (qstr::arena_supply_places_g_g_high,
+	bi::dprint (bi::sprintf (QS ("arena: supply places %g (%g high), lowest floor %g%s\n"),
 	                         G->ar_nav_n,
 	                         G->ar_nav_hi_n,
 	                         G->ar_nav_low - 24.0f,
-	                         G->ar_nav_n >= qk::AR_NAV_MAX ? qstr::the_cap.id () : qstr::empty.id ()));
+	                         G->ar_nav_n >= qk::AR_NAV_MAX ? QS (" (the cap)").id () : QS ("").id ()));
 }
 
 // vr_arena_supply.qc:121
@@ -346,11 +319,11 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 game::Str VR_ARENA_ListAdd (game::Str xSoFar, game::Str xMore)
 {
 	QCPP_FN (VR_ARENA_ListAdd);
-	if (QCPP_SEQ (xSoFar, qstr::empty))
+	if (QCPP_SEQ (xSoFar, QS ("")))
 	{
 		return xMore;
 	}
-	return bi::sprintf (qstr::s_s, xSoFar, xMore);
+	return bi::sprintf (QS ("%s, %s"), xSoFar, xMore);
 }
 
 // vr_arena_supply.qc:197
@@ -358,67 +331,67 @@ game::Str VR_ARENA_SupplyLine ()
 {
 	QCPP_FN (VR_ARENA_SupplyLine);
 	int ternary_77502;
-	int s = qstr::empty.id ();
+	int s = QS ("").id ();
 	if (G->ar_drop_health == 1.0f)
 	{
-		s = qstr::a_medkit.id ();
+		s = QS ("a medkit").id ();
 	}
 	else if (G->ar_drop_health > 1.0f)
 	{
-		s = bi::sprintf (qstr::g_medkits, G->ar_drop_health).id ();
+		s = bi::sprintf (QS ("%g medkits"), G->ar_drop_health).id ();
 	}
 	if (G->ar_drop_armour > 0.0f)
 	{
 		s = qc::VR_ARENA_ListAdd (game::Str (s),
 		                          game::Str (G->ar_drop_armour_kind == 4.0f
-		                                         ? qstr::red_armour.id ()
-		                                         : (G->ar_drop_armour_kind == 3.0f ? qstr::yellow_armour.id ()
-		                                                                           : qstr::green_armour.id ())))
+		                                         ? QS ("red armour").id ()
+		                                         : (G->ar_drop_armour_kind == 3.0f ? QS ("yellow armour").id ()
+		                                                                           : QS ("green armour").id ())))
 		        .id ();
 	}
 	if (G->ar_drop_shards == 1.0f)
 	{
-		s = qc::VR_ARENA_ListAdd (game::Str (s), qstr::an_armour_shard).id ();
+		s = qc::VR_ARENA_ListAdd (game::Str (s), QS ("an armour shard")).id ();
 	}
 	else if (G->ar_drop_shards > 1.0f)
 	{
-		bi::sprintf (qstr::g_armour_shards, G->ar_drop_shards);
+		bi::sprintf (QS ("%g armour shards"), G->ar_drop_shards);
 		s = qc::VR_ARENA_ListAdd (game::Str (s), game::Str (QI (F (OFS_RETURN)))).id ();
 	}
 	if (G->ar_dir_drop_mega > 0.0f)
 	{
-		s = qc::VR_ARENA_ListAdd (game::Str (s), qstr::a_megahealth).id ();
+		s = qc::VR_ARENA_ListAdd (game::Str (s), QS ("a megahealth")).id ();
 	}
 	if (G->ar_dir_drop_ammo > 0.0f)
 	{
 		if (G->ar_dir_drop_ammo > 1.0f)
 		{
-			float t0 = bi::sprintf (qstr::g_boxes_of_shells, G->ar_dir_drop_ammo).bits ();
+			float t0 = bi::sprintf (QS ("%g boxes of shells"), G->ar_dir_drop_ammo).bits ();
 			ternary_77502 = QI (t0);
 		}
 		else
 		{
-			ternary_77502 = qstr::a_box_of_shells.id ();
+			ternary_77502 = QS ("a box of shells").id ();
 		}
 		s = qc::VR_ARENA_ListAdd (game::Str (s), game::Str (ternary_77502)).id ();
 	}
 	switch (qcpp_case (G->ar_dir_drop_power))
 	{
 		case 9:
-			s = qc::VR_ARENA_ListAdd (game::Str (s), qstr::a_quad_damage).id ();
+			s = qc::VR_ARENA_ListAdd (game::Str (s), QS ("a QUAD DAMAGE")).id ();
 			break;
 		case 10:
-			s = qc::VR_ARENA_ListAdd (game::Str (s), qstr::a_ring_of_shadows).id ();
+			s = qc::VR_ARENA_ListAdd (game::Str (s), QS ("a RING OF SHADOWS")).id ();
 			break;
 		case 11:
-			s = qc::VR_ARENA_ListAdd (game::Str (s), qstr::a_pentagram).id ();
+			s = qc::VR_ARENA_ListAdd (game::Str (s), QS ("a PENTAGRAM")).id ();
 			break;
 	}
-	if (QCPP_SEQ (s, qstr::empty))
+	if (QCPP_SEQ (s, QS ("")))
 	{
-		return qstr::empty;
+		return QS ("");
 	}
-	return bi::sprintf (qstr::s_s_2, G->ar_sc_n > 0.0f ? qstr::supplies_around_the_arena.id () : qstr::supplies.id (), s);
+	return bi::sprintf (QS ("%s: %s"), G->ar_sc_n > 0.0f ? QS ("Supplies around the arena").id () : QS ("Supplies").id (), s);
 }
 
 // vr_arena_supply.qc:218
@@ -447,9 +420,9 @@ void VR_ARENA_SupplyFrame ()
 	{
 		G->ar_supply_say = 0.0f;
 		int s = qc::VR_ARENA_SupplyLine ().id ();
-		if (QI (QCPP_SNE (s, qstr::empty)))
+		if (QI (QCPP_SNE (s, QS (""))))
 		{
-			F (OFS_PARM0) = bi::sprintf (qstr::s_nl, s).bits ();
+			F (OFS_PARM0) = bi::sprintf (QS ("%s\n"), s).bits ();
 			F (OFS_PARM1) = qk::AR_SAY;
 			QCPP_CALL (697151, 2, game::entry<qc::VR_ARENA_ShowAll>);
 		}

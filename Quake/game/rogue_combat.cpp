@@ -16,11 +16,6 @@ namespace fnum
 {
 constexpr int T_EELZap = 7127;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_eel {53522}; // "monster_eel"
-} // namespace qstr
 namespace bi = game::bi;
 } // namespace
 
@@ -53,7 +48,7 @@ void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 			{
 				if (qc::CanDamage (game::self (), game::Ent (head), inflictor) != 0.0f)
 				{
-					float t0 = QCPP_SNE (E (head)->classname, qstr::monster_eel);
+					float t0 = QCPP_SNE (E (head)->classname, QS ("monster_eel"));
 					if (QI (t0))
 					{
 						t1 = (float)((int)E (head)->flags & (int)qk::FL_INWATER);

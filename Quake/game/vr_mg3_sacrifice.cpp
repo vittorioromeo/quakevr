@@ -36,30 +36,6 @@ constexpr int check_sacrifices_think = 8787;
 constexpr int check_sacrifices_touch = 8788;
 constexpr int trigger_check_sacrifices = 8789;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dawn_of_the_machine {56928}; // "Dawn of the Machine"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm mg3_qc_sacricie_count_1_more {63086}; // "$mg3_qc_sacricie_count_1_more"
-constexpr game::StrImm mg3_qc_sacricie_count_2_more {63087}; // "$mg3_qc_sacricie_count_2_more"
-constexpr game::StrImm mg3_qc_sacricie_count_3_more {63088}; // "$mg3_qc_sacricie_count_3_more"
-constexpr game::StrImm mg3_qc_sacricie_count_4_more {63089}; // "$mg3_qc_sacricie_count_4_more"
-constexpr game::StrImm mg3_qc_sacricie_count_5_more {63090}; // "$mg3_qc_sacricie_count_5_more"
-constexpr game::StrImm mg3_qc_sacricie_count_6_more {63091}; // "$mg3_qc_sacricie_count_6_more"
-constexpr game::StrImm mg3_qc_sacricie_count_7_more {63092}; // "$mg3_qc_sacricie_count_7_more"
-constexpr game::StrImm mg3_qc_sacricie_count_8_more {63093}; // "$mg3_qc_sacricie_count_8_more"
-constexpr game::StrImm mg3_qc_sacricie_count_complete {63095}; // "$mg3_qc_sacricie_count_complete"
-constexpr game::StrImm mg3_qc_sacricie_count_more {63094}; // "$mg3_qc_sacricie_count_more"
-constexpr game::StrImm owned_mg3_progs_player_hanging_animated {56462}; // "owned/mg3/progs/player_hanging_animated.mdl"
-constexpr game::StrImm owned_mg3_progs_player_hanging_mdl {63073}; // "owned/mg3/progs/player_hanging.mdl"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm player_gib_wav {56829}; // "player/gib.wav"
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -72,10 +48,10 @@ namespace qc
 float MG3_Sacrifice_Available ()
 {
 	QCPP_FN (MG3_Sacrifice_Available);
-	float t0 = bi::fileexists (qstr::owned_mg3_progs_player_hanging_mdl);
+	float t0 = bi::fileexists (QS ("owned/mg3/progs/player_hanging.mdl"));
 	if (t0 != 0.0f)
 	{
-		bi::fileexists (qstr::owned_mg3_progs_player_hanging_animated);
+		bi::fileexists (QS ("owned/mg3/progs/player_hanging_animated.mdl"));
 	}
 	return t0 && F (OFS_RETURN);
 }
@@ -85,22 +61,22 @@ void MG3_Sacrifice_Gib (float xTargets)
 {
 	QCPP_FN (MG3_Sacrifice_Gib);
 	const Ent self = game::self ();
-	if (QCPP_SEQ (self->model, qstr::empty))
+	if (QCPP_SEQ (self->model, QS ("")))
 	{
 		// (gibbed already: used and killed in one frame)
 		return;
 	}
 	self.set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, -32.0f));
-	qc::ThrowGib (self, qstr::progs_gib1_mdl, -10.0f);
-	qc::ThrowGib (self, qstr::progs_gib2_mdl, -10.0f);
-	qc::ThrowGib (self, qstr::progs_gib3_mdl, -10.0f);
+	qc::ThrowGib (self, QS ("progs/gib1.mdl"), -10.0f);
+	qc::ThrowGib (self, QS ("progs/gib2.mdl"), -10.0f);
+	qc::ThrowGib (self, QS ("progs/gib3.mdl"), -10.0f);
 	if (qbi::random () < 0.5f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_gib_wav, 1.0f, qk::ATTN_NONE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("player/gib.wav"), 1.0f, qk::ATTN_NONE);
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NONE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("player/udeath.wav"), 1.0f, qk::ATTN_NONE);
 	}
 	G->mg3_sacrifices = G->mg3_sacrifices + 1.0f;
 	if (xTargets != 0.0f)
@@ -160,14 +136,14 @@ void misc_sacrifice (Ent self)
 	{
 		return;
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_Sacrifice_Available (), qstr::dawn_of_the_machine)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_Sacrifice_Available (), QS ("Dawn of the Machine"))))
 	{
 		return;
 	}
-	bi::precache_sound (qstr::player_gib_wav);
-	bi::precache_sound (qstr::player_udeath_wav);
-	bi::precache_model (qstr::owned_mg3_progs_player_hanging_mdl);
-	bi::precache_model (qstr::owned_mg3_progs_player_hanging_animated);
+	bi::precache_sound (QS ("player/gib.wav"));
+	bi::precache_sound (QS ("player/udeath.wav"));
+	bi::precache_model (QS ("owned/mg3/progs/player_hanging.mdl"));
+	bi::precache_model (QS ("owned/mg3/progs/player_hanging_animated.mdl"));
 	self.set (&qfields::use, game::Fn (fnum::sacrifice_gib));
 	self.set (&qfields::th_die, game::Fn (fnum::sacrifice_die));
 	self.set (&qfields::health, 100.0f);
@@ -185,7 +161,7 @@ void misc_sacrifice (Ent self)
 	// bouncing
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
-		bi::setmodel (self, qstr::owned_mg3_progs_player_hanging_mdl);
+		bi::setmodel (self, QS ("owned/mg3/progs/player_hanging.mdl"));
 		self.set (&qfields::count, 0.0f);
 		self.set (&qfields::think, game::Fn (fnum::sacrifice_think));
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -194,7 +170,7 @@ void misc_sacrifice (Ent self)
 	}
 	else
 	{
-		bi::setmodel (self, qstr::owned_mg3_progs_player_hanging_animated);
+		bi::setmodel (self, QS ("owned/mg3/progs/player_hanging_animated.mdl"));
 		self.set (&qfields::count, 5.0f + qbi::floor ((qbi::random () * 65.0f) + 0.5f));
 		self.set (&qfields::frame, self->count);
 		self.set (&qfields::think, game::Fn (fnum::sacrifice_animate));
@@ -214,45 +190,45 @@ void get_sacrifice_count (Ent counter)
 	}
 	if (E (counter)->count == 1.0f)
 	{
-		qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_1_more);
+		qc::MG_PrintAll (QS ("$mg3_qc_sacricie_count_1_more"));
 		return;
 	}
 	if (E (counter)->count == 2.0f)
 	{
-		qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_2_more);
+		qc::MG_PrintAll (QS ("$mg3_qc_sacricie_count_2_more"));
 		return;
 	}
 	if (E (counter)->count == 3.0f)
 	{
-		qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_3_more);
+		qc::MG_PrintAll (QS ("$mg3_qc_sacricie_count_3_more"));
 		return;
 	}
 	if (E (counter)->count == 4.0f)
 	{
-		qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_4_more);
+		qc::MG_PrintAll (QS ("$mg3_qc_sacricie_count_4_more"));
 		return;
 	}
 	if (E (counter)->count == 5.0f)
 	{
-		qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_5_more);
+		qc::MG_PrintAll (QS ("$mg3_qc_sacricie_count_5_more"));
 		return;
 	}
 	if (E (counter)->count == 6.0f)
 	{
-		qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_6_more);
+		qc::MG_PrintAll (QS ("$mg3_qc_sacricie_count_6_more"));
 		return;
 	}
 	if (E (counter)->count == 7.0f)
 	{
-		qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_7_more);
+		qc::MG_PrintAll (QS ("$mg3_qc_sacricie_count_7_more"));
 		return;
 	}
 	if (E (counter)->count == 8.0f)
 	{
-		qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_8_more);
+		qc::MG_PrintAll (QS ("$mg3_qc_sacricie_count_8_more"));
 		return;
 	}
-	qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_more);
+	qc::MG_PrintAll (QS ("$mg3_qc_sacricie_count_more"));
 }
 
 // vr_mg3_sacrifice.qc:129
@@ -267,17 +243,17 @@ void sacrifice_counter_use ()
 	}
 	if (self->count != 0.0f)
 	{
-		if (QCPP_SEQ (E (G->activator)->classname, qstr::player) &&
+		if (QCPP_SEQ (E (G->activator)->classname, QS ("player")) &&
 		    ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f))
 		{
 			qc::get_sacrifice_count (G->self);
 		}
 		return;
 	}
-	if (QCPP_SEQ (E (G->activator)->classname, qstr::player) &&
+	if (QCPP_SEQ (E (G->activator)->classname, QS ("player")) &&
 	    ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f))
 	{
-		qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_complete);
+		qc::MG_PrintAll (QS ("$mg3_qc_sacricie_count_complete"));
 	}
 	self.set (&qfields::enemy, G->activator);
 	qc::multi_trigger ();
@@ -313,7 +289,7 @@ void check_sacrifices_think (Ent self)
 void check_sacrifices_touch (Ent self)
 {
 	QCPP_FN (check_sacrifices_touch);
-	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f))
+	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f))
 	{
 		return;
 	}

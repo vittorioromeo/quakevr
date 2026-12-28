@@ -68,37 +68,6 @@ constexpr int VR_ARK_ArmorBonus = 20733;
 constexpr int VR_ARK_Kept = 20734;
 constexpr int VR_ARK_PlateCost = 20735;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm arena_every_perk_is_taken_already {72365}; // "ARENA - every perk is taken already\n"
-constexpr game::StrImm arena_no_perk_panel_to_choose {72362}; // "ARENA - no perk panel to choose on: the offer is withdrawn\n"
-constexpr game::StrImm arena_perk_cards_come_only_between {72375}; // "ARENA - perk cards come only between two waves\n"
-constexpr game::StrImm arena_perks_a_boss_wave_offers {72364}; // "arena_perks: a boss wave offers nothing (vr_arena_perks 0)\n"
-constexpr game::StrImm arena_perks_feeder_g_back_for {72381}; // "arena_perks: Feeder: %g back for %s (%g health)\n"
-constexpr game::StrImm arena_perks_iron_skin_armour_worth {72383}; // "arena_perks: Iron Skin: armour worth %g, not %g\n"
-constexpr game::StrImm arena_perks_neck_snapper_g_back {72382}; // "arena_perks: Neck Snapper: %g back for %s (%g health)\n"
-constexpr game::StrImm arena_perks_no_panel_showed_the {72363}; // "arena_perks: no panel showed the cards, the offer is with..."
-constexpr game::StrImm arena_perks_no_survival_arena_run {72374}; // "arena_perks: no Survival Arena run here (not an arena map)\n"
-constexpr game::StrImm arena_perks_quad_strike_g_s {72380}; // "arena_perks: Quad Strike: %g s of quad for a hand kill of..."
-constexpr game::StrImm arena_perks_quartermaster_wave_g_gave {72379}; // "arena_perks: Quartermaster: wave %g gave %g rounds to %g ..."
-constexpr game::StrImm arena_perks_s_chosen_card_g {72373}; // "arena_perks: %s chosen (card %g of %g, %g perks)\n"
-constexpr game::StrImm arena_perks_s_taken_g_of {72358}; // "arena_perks: %s taken (%g of %g)\n"
-constexpr game::StrImm arena_perks_second_wind_s_s {72377}; // "arena_perks: Second Wind: %s's health tops at %g\n"
-constexpr game::StrImm arena_perks_the_arena_goes_on {72360}; // "arena_perks: the arena goes on after %g s held (%g s of i..."
-constexpr game::StrImm arena_perks_the_arena_waits_for {72361}; // "arena_perks: the arena waits for the choice (%g s of its ..."
-constexpr game::StrImm arena_perks_the_panel_shows_the {72370}; // "arena_perks: the panel shows the %g cards\n"
-constexpr game::StrImm arena_perks_the_pool_is_empty {72366}; // "arena_perks: the pool is empty, nothing to offer\n"
-constexpr game::StrImm arena_perks_wave_g_offers_g {72367}; // "arena_perks: wave %g offers %g cards (%g perks left)\n"
-constexpr game::StrImm arena_quartermaster_g_rounds_back_g {72378}; // "ARENA - Quartermaster: %g rounds back (%g armed)\n"
-constexpr game::StrImm arena_s_taken_nl {72372}; // "ARENA - %s taken\n"
-constexpr game::StrImm arena_s_taken_nl_nl_s {72371}; // "ARENA - %s taken\n\n%s\n"
-constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm boss_wave_g_cleared {72369}; // "BOSS WAVE %g CLEARED"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm the_arena_s_quad_strike {72376}; // "the arena's Quad Strike"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -151,7 +120,7 @@ game::Str VR_ARK_Name (float xBit)
 	{
 		return game::Str (QI (F (g::VR_ARK_PERKS_ + game::arrayIndex ((i * 7.0f) + 1.0f, 56))));
 	}
-	return qstr::empty;
+	return QS ("");
 }
 
 // vr_arena_perks.qc:118
@@ -164,7 +133,7 @@ game::Str VR_ARK_What (float xBit)
 	{
 		return game::Str (QI (F (g::VR_ARK_PERKS_ + game::arrayIndex ((i * 7.0f) + 2.0f, 56))));
 	}
-	return qstr::empty;
+	return QS ("");
 }
 
 // vr_arena_perks.qc:124
@@ -177,7 +146,7 @@ game::Str VR_ARK_Model (float xBit)
 	{
 		return game::Str (QI (F (g::VR_ARK_PERKS_ + game::arrayIndex ((i * 7.0f) + 3.0f, 56))));
 	}
-	return qstr::empty;
+	return QS ("");
 }
 
 // vr_arena_perks.qc:130
@@ -286,7 +255,7 @@ float VR_ARK_Take (float xBit)
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
 		float t0 = qc::VR_ARK_Name (xBit).bits ();
-		bi::dprint (bi::sprintf (qstr::arena_perks_s_taken_g_of, t0, qc::VR_ARK_CountTaken (), qk::ARK_POOL_N));
+		bi::dprint (bi::sprintf (QS ("arena_perks: %s taken (%g of %g)\n"), t0, qc::VR_ARK_CountTaken (), qk::ARK_POOL_N));
 	}
 	return 1.0f;
 }
@@ -367,7 +336,9 @@ void VR_ARK_Resume ()
 	G->ar_mgr.set (&qfields::think, E (G->ar_mgr)->ark_resume);
 	G->ar_mgr.set (&qfields::nextthink, G->time + E (G->ar_mgr)->ark_resume_left);
 	G->ark_hold_at = 0.0f;
-	bi::dprint (bi::sprintf (qstr::arena_perks_the_arena_goes_on, held, E (G->ar_mgr)->ark_resume_left));
+	bi::dprint (bi::sprintf (QS ("arena_perks: the arena goes on after %g s held (%g s of its rest left)\n"),
+	                         held,
+	                         E (G->ar_mgr)->ark_resume_left));
 }
 
 // vr_arena_perks.qc:254
@@ -399,7 +370,8 @@ void VR_ARK_Hold ()
 	G->ar_mgr.set (&qfields::think, game::Fn (fnum::VR_ARK_HoldThink));
 	G->ar_mgr.set (&qfields::nextthink, G->time + qk::AR_TICK);
 	G->ark_hold_at = G->time;
-	bi::dprint (bi::sprintf (qstr::arena_perks_the_arena_waits_for, E (G->ar_mgr)->ark_resume_left));
+	bi::dprint (bi::sprintf (QS ("arena_perks: the arena waits for the choice (%g s of its rest left)\n"),
+	                         E (G->ar_mgr)->ark_resume_left));
 }
 
 // vr_arena_perks.qc:277
@@ -408,8 +380,8 @@ void VR_ARK_HoldThink (Ent self)
 	QCPP_FN (VR_ARK_HoldThink);
 	if ((G->ark_open && (G->ark_seen_at <= 0.0f)) && (G->time - G->ark_open_at) > qk::ARK_UNSEEN)
 	{
-		qc::VR_ARENA_PrintAll (qstr::arena_no_perk_panel_to_choose);
-		bi::dprint (qstr::arena_perks_no_panel_showed_the);
+		qc::VR_ARENA_PrintAll (QS ("ARENA - no perk panel to choose on: the offer is withdrawn\n"));
+		bi::dprint (QS ("arena_perks: no panel showed the cards, the offer is withdrawn\n"));
 		G->ark_open = 0.0f;
 	}
 	if (!QI (G->ark_open))
@@ -434,14 +406,14 @@ void VR_ARK_Offer (float xWave)
 	G->ar_mgr.set (&qfields::ark_offer_wave, xWave);
 	if (!QI (qc::VR_ARK_Opt_On ()))
 	{
-		bi::dprint (qstr::arena_perks_a_boss_wave_offers);
+		bi::dprint (QS ("arena_perks: a boss wave offers nothing (vr_arena_perks 0)\n"));
 		return;
 	}
 	qc::VR_ARK_Choose (xWave);
 	if (G->ark_offer_n == 0.0f)
 	{
-		qc::VR_ARENA_PrintAll (qstr::arena_every_perk_is_taken_already);
-		bi::dprint (qstr::arena_perks_the_pool_is_empty);
+		qc::VR_ARENA_PrintAll (QS ("ARENA - every perk is taken already\n"));
+		bi::dprint (QS ("arena_perks: the pool is empty, nothing to offer\n"));
 		return;
 	}
 	G->ark_open = 1.0f;
@@ -450,7 +422,7 @@ void VR_ARK_Offer (float xWave)
 	G->ark_seen_at = 0.0f;
 	qc::VR_ARK_Hold ();
 	float t90 = qc::VR_ARK_CountLeft ();
-	bi::dprint (bi::sprintf (qstr::arena_perks_wave_g_offers_g, xWave, G->ark_offer_n, t90));
+	bi::dprint (bi::sprintf (QS ("arena_perks: wave %g offers %g cards (%g perks left)\n"), xWave, G->ark_offer_n, t90));
 }
 
 // vr_arena_perks.qc:325
@@ -496,7 +468,7 @@ game::Str VR_ARK_CardTitle ()
 	QCPP_FN (VR_ARK_CardTitle);
 	// string() VR_ARK_CardTitle = { return sprintf("BOSS WAVE %g CLEARED", ar_mgr.ark_offer_wave); }
 	F (OFS_PARM1) = E (G->ar_mgr)->ark_offer_wave;
-	I (OFS_PARM0) = qstr::boss_wave_g_cleared.id ();
+	I (OFS_PARM0) = QS ("BOSS WAVE %g CLEARED").id ();
 	QCPP_BUILTIN (696246, 2, 65); // sprintf
 	return game::Str (I (OFS_RETURN));
 }
@@ -515,7 +487,7 @@ float VR_ARK_CardsSeen ()
 	QCPP_FN (VR_ARK_CardsSeen);
 	if (G->ark_open && (G->ark_seen_at <= 0.0f))
 	{
-		bi::dprint (bi::sprintf (qstr::arena_perks_the_panel_shows_the, G->ark_offer_n));
+		bi::dprint (bi::sprintf (QS ("arena_perks: the panel shows the %g cards\n"), G->ark_offer_n));
 	}
 	G->ark_seen_at = G->time;
 	return qc::VR_ARK_CountTaken ();
@@ -538,30 +510,30 @@ float VR_ARK_CardPick (float i)
 	qc::VR_ARK_Take (bit);
 	qc::VR_ARK_CloseOffer ();
 	int p = qc::VR_PlayerAlive ().ofs ();
-	int o = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int o = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && o)
 	{
 		if (o == p)
 		{
 			I (OFS_RETURN) = qc::VR_ARK_What (bit).id ();
-			bi::sprintf (qstr::arena_s_taken_nl_nl_s, name, F (OFS_RETURN));
+			bi::sprintf (QS ("ARENA - %s taken\n\n%s\n"), name, F (OFS_RETURN));
 			qc::VR_ARENA_Show (Ent (o), game::Str (QI (F (OFS_RETURN))), qk::AR_SAY);
 		}
 		else
 		{
-			bi::sprintf (qstr::arena_s_taken_nl, name);
+			bi::sprintf (QS ("ARENA - %s taken\n"), name);
 			qc::VR_ARENA_Show (Ent (o), game::Str (QI (F (OFS_RETURN))), qk::AR_SAY);
 		}
-		o = bi::find (Ent (o), fld::classname, qstr::player).ofs ();
+		o = bi::find (Ent (o), fld::classname, QS ("player")).ofs ();
 	}
 	// (the same little haptic the shipped pickups give)
 	if (p != G->world.ofs ())
 	{
-		qc::stuffcmd (Ent (p), qstr::bf_nl);
+		qc::stuffcmd (Ent (p), QS ("bf\n"));
 	}
 	float t0 = i + 1.0f;
 	float t90 = qc::VR_ARK_CountTaken ();
-	bi::dprint (bi::sprintf (qstr::arena_perks_s_chosen_card_g, name, t0, G->ark_offer_n, t90));
+	bi::dprint (bi::sprintf (QS ("arena_perks: %s chosen (card %g of %g, %g perks)\n"), name, t0, G->ark_offer_n, t90));
 	return 1.0f;
 }
 
@@ -571,12 +543,12 @@ void VR_ARK_DebugOffer ()
 	QCPP_FN (VR_ARK_DebugOffer);
 	if (!QI (qc::VR_ARK_Running ()))
 	{
-		bi::dprint (qstr::arena_perks_no_survival_arena_run);
+		bi::dprint (QS ("arena_perks: no Survival Arena run here (not an arena map)\n"));
 		return;
 	}
 	if (!QI (qc::VR_ARENA_Between ()))
 	{
-		qc::VR_ARENA_PrintAll (qstr::arena_perk_cards_come_only_between);
+		qc::VR_ARENA_PrintAll (QS ("ARENA - perk cards come only between two waves\n"));
 		return;
 	}
 	float every = qbi::max_ (1.0f, qc::VR_ARENA_BossEvery ());
@@ -617,7 +589,7 @@ void VR_ARK_GiveQuad (Ent p, float xSecs)
 	p.set (&qfields::super_time, 1.0f);
 	p.set (&qfields::super_damage_finished, G->time + xSecs);
 	qc::VR_ItemUtil_EntAddItem (p, qk::IID_QUAD);
-	qc::VR_QuadSound (p, qstr::the_arena_s_quad_strike);
+	qc::VR_QuadSound (p, QS ("the arena's Quad Strike"));
 }
 
 // vr_arena_perks.qc:418
@@ -625,7 +597,7 @@ void VR_ARK_SecondWind ()
 {
 	QCPP_FN (VR_ARK_SecondWind);
 	float t1 = F (87669); // (read before written on a path: the VM's slot)
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
 		if (!QI ((float)((int)E (p)->flags & (int)qk::FL_CLIENT)))
@@ -653,10 +625,11 @@ void VR_ARK_SecondWind ()
 				{
 					Ent (p).set (&qfields::health, top);
 				}
-				bi::dprint (bi::sprintf (qstr::arena_perks_second_wind_s_s, E (p)->classname.bits (), top));
+				bi::dprint (
+				    bi::sprintf (QS ("arena_perks: Second Wind: %s's health tops at %g\n"), E (p)->classname.bits (), top));
 			}
 		}
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 }
 
@@ -728,7 +701,7 @@ void VR_ARK_WaveDone (float xWave)
 	{
 		float gave = 0.0f;
 		float living = 0.0f;
-		int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 		while (frame.turn () && p)
 		{
 			if (!QI ((float)((int)E (p)->flags & (int)qk::FL_CLIENT)))
@@ -742,11 +715,12 @@ void VR_ARK_WaveDone (float xWave)
 				gave = gave + qc::VR_ARK_Quartermaster (Ent (p));
 				living = living + 1.0f;
 			}
-			p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+			p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 		}
-		qc::VR_ARENA_PrintAll (
-		    game::Str (QI (bi::sprintf (qstr::arena_quartermaster_g_rounds_back_g, gave, living).bits ())));
-		bi::dprint (bi::sprintf (qstr::arena_perks_quartermaster_wave_g_gave, xWave, gave, living));
+		qc::VR_ARENA_PrintAll (game::Str (
+		    QI (bi::sprintf (QS ("ARENA - Quartermaster: %g rounds back (%g armed)\n"), gave, living).bits ())));
+		bi::dprint (
+		    bi::sprintf (QS ("arena_perks: Quartermaster: wave %g gave %g rounds to %g players\n"), xWave, gave, living));
 	}
 	if (qc::VR_ARENA_IsBossWave (xWave) != 0.0f)
 	{
@@ -774,15 +748,19 @@ void VR_ARK_Kill (Ent e, Ent by)
 	if (((float)((int)bits & (int)qk::QVR_HITKIND_MELEE) != 0.0f) && (G->hit_kind == qk::ARK_QUAD))
 	{
 		qc::VR_ARK_GiveQuad (by, qk::ARK_QUAD_SECS);
-		bi::dprint (bi::sprintf (qstr::arena_perks_quad_strike_g_s, qk::ARK_QUAD_SECS, E (e)->classname.bits ()));
+		bi::dprint (bi::sprintf (QS ("arena_perks: Quad Strike: %g s of quad for a hand kill of %s\n"),
+		                         qk::ARK_QUAD_SECS,
+		                         E (e)->classname.bits ()));
 	}
 	if ((float)((int)bits & (int)qk::ARK_FEED) != 0.0f && G->time >= E (G->ar_mgr)->ark_feed_at)
 	{
 		G->ar_mgr.set (&qfields::ark_feed_at, G->time + qk::ARK_FEED_GAP);
 		float before = E (by)->health;
 		qc::VR_ARK_Heal (by, qk::ARK_FEED_HP);
-		bi::dprint (
-		    bi::sprintf (qstr::arena_perks_feeder_g_back_for, E (by)->health - before, E (e)->classname.bits (), E (by)->health));
+		bi::dprint (bi::sprintf (QS ("arena_perks: Feeder: %g back for %s (%g health)\n"),
+		                         E (by)->health - before,
+		                         E (e)->classname.bits (),
+		                         E (by)->health));
 	}
 }
 
@@ -804,8 +782,10 @@ void VR_ARK_Decap (Ent e, Ent by, float)
 	}
 	float before = E (by)->health;
 	qc::VR_ARK_Heal (by, qk::ARK_SNAP_HP);
-	bi::dprint (
-	    bi::sprintf (qstr::arena_perks_neck_snapper_g_back, E (by)->health - before, E (e)->classname.bits (), E (by)->health));
+	bi::dprint (bi::sprintf (QS ("arena_perks: Neck Snapper: %g back for %s (%g health)\n"),
+	                         E (by)->health - before,
+	                         E (e)->classname.bits (),
+	                         E (by)->health));
 }
 
 // vr_arena_perks.qc:531
@@ -825,7 +805,7 @@ void VR_ARK_ArmorBonus (Ent p, float xValue)
 		return;
 	}
 	p.set (&qfields::armorvalue, xValue + qk::ARK_IRON_ARM);
-	bi::dprint (bi::sprintf (qstr::arena_perks_iron_skin_armour_worth, E (p)->armorvalue, xValue));
+	bi::dprint (bi::sprintf (QS ("arena_perks: Iron Skin: armour worth %g, not %g\n"), E (p)->armorvalue, xValue));
 }
 
 // vr_arena_perks.qc:542

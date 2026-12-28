@@ -37,35 +37,6 @@ constexpr int VR_AGRG_Frame = 21253;
 constexpr int VR_AGAIM_Wid = 21254;
 constexpr int VR_AGAIM_Frame = 21255;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm aim {73866}; // "aim: "
-constexpr game::StrImm aim_kind_g {73859}; // "aim: kind %g"
-constexpr game::StrImm alive_holding {73854}; // ", alive, holding "
-constexpr game::StrImm bin_shots_right_of_you_aimed {73867}; // " (bin: shots, right of you aimed from its grip / as fired):"
-constexpr game::StrImm charging_axe {73850}; // "charging, axe"
-constexpr game::StrImm colon {72407}; // ":"
-constexpr game::StrImm first_thrust_at_0f_reach_g {73856}; // " first thrust at %.0f (reach %g), %s:"
-constexpr game::StrImm g_g_g_1f_1f {73868}; // " %g-%g: %g, %+.1f / %+.1f;"
-constexpr game::StrImm g_shoves {73858}; // " %g shoves:"
-constexpr game::StrImm it_cut_you {73857}; // "it cut you"
-constexpr game::StrImm killed_holding {73855}; // ", killed, holding "
-constexpr game::StrImm missed {55811}; // "missed"
-constexpr game::StrImm n0 {53525}; // "0"
-constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm nothing {54842}; // "nothing"
-constexpr game::StrImm range_s_dist_min_0f_mean {73853}; // "range: %s: dist min %.0f mean %.0f, inside 64 %.2f s, sho..."
-constexpr game::StrImm range_vr_agrunt_range_g_scale {73852}; // "range: vr_agrunt_range %g, scale %g, walkfire %g, kind %g"
-constexpr game::StrImm space {53739}; // " "
-constexpr game::StrImm standing {58499}; // "standing"
-constexpr game::StrImm vr_agrunt_aim_error {51224}; // "vr_agrunt_aim_error"
-constexpr game::StrImm vr_agrunt_range {51362}; // "vr_agrunt_range"
-constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
-constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
-constexpr game::StrImm walking_at_it {73849}; // "walking at it"
-constexpr game::StrImm walking_at_it_axe {73851}; // "walking at it, axe"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -139,22 +110,22 @@ Str VR_AGRG_CaseName (float c)
 	int ternary, ternary_77501, ternary_77502;
 	if (c == 0.0f)
 	{
-		ternary = qstr::standing.id ();
+		ternary = QS ("standing").id ();
 		return Str (ternary);
 	}
 	if (c == 1.0f)
 	{
-		ternary_77501 = qstr::walking_at_it.id ();
+		ternary_77501 = QS ("walking at it").id ();
 	}
 	else
 	{
 		if (c == 2.0f)
 		{
-			ternary_77502 = qstr::charging_axe.id ();
+			ternary_77502 = QS ("charging, axe").id ();
 		}
 		else
 		{
-			ternary_77502 = qstr::walking_at_it_axe.id ();
+			ternary_77502 = QS ("walking at it, axe").id ();
 		}
 		ternary_77501 = ternary_77502;
 	}
@@ -190,14 +161,15 @@ void VR_AGRG_Frame ()
 		G->vr_agrg_keepgrip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		rangeRun.geomod = qvr::vr_geomod.value;
 		Cvar_SetValueQuick (&qvr::vr_geomod, 0.0f); // (its rockets' craters and rubble by you filled your start)
-		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
+		bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 		G->vr_agrg_w = (one >= 1.0f) && (one <= qk::VR_AGRG_N) ? one - 1.0f : 0.0f;
 		G->vr_agrg_case = 0.0f;
 		t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_range);
 		t1 = qbi::cvar_hget (G->cvarh_vr_agrunt_range_scale);
 		float t2 = qbi::cvar_hget (G->cvarh_vr_agrunt_range_walkfire);
 		F (OFS_RETURN) = qc::VR_AGT_Kind ();
-		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::range_vr_agrunt_range_g_scale, t0, t1, t2, F (OFS_RETURN)).bits ())));
+		qc::VR_AGT_Print (Str (QI (
+		    bi::sprintf (QS ("range: vr_agrunt_range %g, scale %g, walkfire %g, kind %g"), t0, t1, t2, F (OFS_RETURN)).bits ())));
 		G->vr_agt_step = 1.0f;
 	}
 	if (G->vr_agt_step == 1.0f)
@@ -322,10 +294,10 @@ void VR_AGRG_Frame ()
 	}
 	float wid = qc::VR_AGRG_Wid (G->vr_agrg_w);
 	float mean = G->vr_agrg_dsum / qbi::max_ (1.0f, G->vr_agrg_dn);
-	t0 = bi::strcat (Str (QI (qc::VR_AGT_Name (wid).bits ())), qstr::space).bits ();
+	t0 = bi::strcat (Str (QI (qc::VR_AGT_Name (wid).bits ())), QS (" ")).bits ();
 	I (OFS_RETURN) = qc::VR_AGRG_CaseName (G->vr_agrg_case).id ();
 	bi::strcat (Str (QI (t0)), Str (QI (F (OFS_RETURN))));
-	int s = bi::sprintf (qstr::range_s_dist_min_0f_mean,
+	int s = bi::sprintf (QS ("range: %s: dist min %.0f mean %.0f, inside 64 %.2f s, shots %g (%g walking), backing steps %g"),
 	                     F (OFS_RETURN),
 	                     G->vr_agrg_dmin,
 	                     mean,
@@ -334,18 +306,18 @@ void VR_AGRG_Frame ()
 	                     G->vr_agrg_walkshots,
 	                     G->vr_ag_range_backs - G->vr_agrg_backs0)
 	            .id ();
-	t0 = bi::strcat (Str (s), Str (alive != 0.0f ? qstr::alive_holding.id () : qstr::killed_holding.id ())).bits ();
-	bi::strcat (Str (QF (g_) && E (g_)->vr_ag_prop.bits () ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ()),
-	            qstr::colon);
+	t0 = bi::strcat (Str (s), Str (alive != 0.0f ? QS (", alive, holding ").id () : QS (", killed, holding ").id ())).bits ();
+	bi::strcat (Str (QF (g_) && E (g_)->vr_ag_prop.bits () ? E (E (g_)->vr_ag_prop)->netname.id () : QS ("nothing").id ()),
+	            QS (":"));
 	s = bi::strcat (Str (QI (t0)), Str (QI (F (OFS_RETURN)))).id ();
 	if ((wid == WID_CHAINSAW) && (G->vr_agrg_case == 0.0f))
 	{
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_saw_start);
 		t1 = F (OFS_RETURN);
-		bi::sprintf (qstr::first_thrust_at_0f_reach_g,
+		bi::sprintf (QS (" first thrust at %.0f (reach %g), %s:"),
 		             G->vr_agrg_saw_d,
 		             t1,
-		             G->vr_agrg_saw_hit > 0.0f ? qstr::it_cut_you.id () : qstr::missed.id ());
+		             G->vr_agrg_saw_hit > 0.0f ? QS ("it cut you").id () : QS ("missed").id ());
 		s = bi::strcat (Str (s), Str (QI (F (OFS_RETURN)))).id ();
 		t0 = G->vr_agrg_saw_d > 0.0f;
 		if (QI (t0))
@@ -384,7 +356,7 @@ void VR_AGRG_Frame ()
 		else if (G->vr_agrg_case == 3.0f)
 		{
 			float shoves = G->vr_ag_close_shoves - G->vr_agrg_shoves0;
-			bi::sprintf (qstr::g_shoves, shoves);
+			bi::sprintf (QS (" %g shoves:"), shoves);
 			s = bi::strcat (Str (s), Str (QI (F (OFS_RETURN)))).id ();
 			static_cast<void> (snprintf (rangeRun.say, sizeof rangeRun.say, " by you unstaggered %.2f s:", rangeRun.idle));
 			s = bi::strcat (Str (s), Str (PR_SetEngineString (rangeRun.say))).id ();
@@ -416,8 +388,8 @@ void VR_AGRG_Frame ()
 			Ent (p).set (&qfields::weapon, G->vr_agrg_keepw);
 			Ent (p).set (&qfields::weapon2, G->vr_agrg_keepw2);
 			Cvar_SetValueQuick (&qvr::vr_geomod, rangeRun.geomod);
-			bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_agrg_keepgrip).bits ())));
-			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+			bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_agrg_keepgrip).bits ())));
+			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 		}
 	}
 }
@@ -458,11 +430,11 @@ void VR_AGAIM_Frame ()
 		G->vr_agrg_yaw0 = E (p)->angles.y;
 		G->vr_agaim_keep_err = qbi::cvar_hget (G->cvarh_vr_agrunt_aim_error);
 		G->vr_agaim_keep_range = qbi::cvar_hget (G->cvarh_vr_agrunt_range);
-		bi::cvar_set (qstr::vr_agrunt_aim_error, qstr::n0);
-		bi::cvar_set (qstr::vr_agrunt_range, qstr::n0);
+		bi::cvar_set (QS ("vr_agrunt_aim_error"), QS ("0"));
+		bi::cvar_set (QS ("vr_agrunt_range"), QS ("0"));
 		G->vr_agaim_w = 0.0f;
 		float t90 = qc::VR_AGT_Kind ();
-		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::aim_kind_g, t90).bits ())));
+		qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("aim: kind %g"), t90).bits ())));
 		G->vr_agt_step = 1.0f;
 	}
 	if (G->vr_agt_step == 1.0f)
@@ -519,7 +491,9 @@ void VR_AGAIM_Frame ()
 		return;
 	}
 	I (OFS_RETURN) = qc::VR_AGT_Name (qc::VR_AGAIM_Wid (G->vr_agaim_w)).id ();
-	int s = bi::strcat (bi::strcat (qstr::aim, Str (QI (F (OFS_RETURN)))), qstr::bin_shots_right_of_you_aimed).id ();
+	int s = bi::strcat (bi::strcat (QS ("aim: "), Str (QI (F (OFS_RETURN)))),
+	                    QS (" (bin: shots, right of you aimed from its grip / as fired):"))
+	            .id ();
 	float ok = 1.0f;
 	float any = 0.0f;
 	i = 0.0f;
@@ -532,7 +506,7 @@ void VR_AGAIM_Frame ()
 			int t1 = QI ((i * 100.0f) + 100.0f);
 			float t2 = game::at (G->vr_agaim_raw, i) / n;
 			float t3 = game::at (G->vr_agaim_lat, i) / n;
-			bi::sprintf (qstr::g_g_g_1f_1f, t0, t1, n, t2, t3);
+			bi::sprintf (QS (" %g-%g: %g, %+.1f / %+.1f;"), t0, t1, n, t2, t3);
 			s = bi::strcat (Str (s), Str (QI (F (OFS_RETURN)))).id ();
 			if (qbi::fabs (game::at (G->vr_agaim_lat, i) / n) > 1.5f)
 			{
@@ -549,9 +523,9 @@ void VR_AGAIM_Frame ()
 	{
 		qc::VR_AGPT_Clear ();
 		bi::setorigin (Ent (p), G->vr_agrg_start);
-		bi::cvar_set (qstr::vr_agrunt_aim_error, Str (QI (bi::ftos (G->vr_agaim_keep_err).bits ())));
-		bi::cvar_set (qstr::vr_agrunt_range, Str (QI (bi::ftos (G->vr_agaim_keep_range).bits ())));
-		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
+		bi::cvar_set (QS ("vr_agrunt_aim_error"), Str (QI (bi::ftos (G->vr_agaim_keep_err).bits ())));
+		bi::cvar_set (QS ("vr_agrunt_range"), Str (QI (bi::ftos (G->vr_agaim_keep_range).bits ())));
+		bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 	}
 }
 } // namespace qc

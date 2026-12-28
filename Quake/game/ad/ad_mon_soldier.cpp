@@ -170,32 +170,6 @@ constexpr int ad_monster_army_grenade = 12710;
 constexpr int ad_monster_army_plasma = 12711;
 constexpr int ad_SoldierCheckAttack = 10262;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm enforcer_elim_pg_load_wav {68759}; // "enforcer/elim_pg_load.wav"
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm progs_gib_soldfoot1_mdl {68443}; // "progs/gib_soldfoot1.mdl"
-constexpr game::StrImm progs_gib_soldfoot2_mdl {68444}; // "progs/gib_soldfoot2.mdl"
-constexpr game::StrImm progs_h_soldier_mdl {58023}; // "progs/h_soldier.mdl"
-constexpr game::StrImm progs_mon_soldier_mdl {68844}; // "progs/mon_soldier.mdl"
-constexpr game::StrImm progs_w_soldiergun_mdl {68446}; // "progs/w_soldiergun.mdl"
-constexpr game::StrImm soldier_death1_wav {55582}; // "soldier/death1.wav"
-constexpr game::StrImm soldier_idle_wav {55583}; // "soldier/idle.wav"
-constexpr game::StrImm soldier_pain1_wav {55584}; // "soldier/pain1.wav"
-constexpr game::StrImm soldier_pain2_wav {55585}; // "soldier/pain2.wav"
-constexpr game::StrImm soldier_rocket_fire_wav {68842}; // "soldier/rocket_fire.wav"
-constexpr game::StrImm soldier_rocket_hit_wav {67655}; // "soldier/rocket_hit.wav"
-constexpr game::StrImm soldier_rocket_load_wav {68843}; // "soldier/rocket_load.wav"
-constexpr game::StrImm soldier_sattck1_wav {55586}; // "soldier/sattck1.wav"
-constexpr game::StrImm soldier_sight1_wav {53652}; // "soldier/sight1.wav"
-constexpr game::StrImm was_blown_up_by_a_rocketeer {68848}; // " was blown up by a Rocketeer\n"
-constexpr game::StrImm was_fried_by_an_electrocutioner_nl {68850}; // " was fried by an Electrocutioner\n"
-constexpr game::StrImm was_pineappled_by_a_grenader_nl {68849}; // " was pineappled by a Grenader\n"
-constexpr game::StrImm was_shot_by_a_grunt_nl {56595}; // " was shot by a Grunt\n"
-constexpr game::StrImm weapons_plasma_fire_wav {66913}; // "weapons/plasma_fire.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -223,7 +197,7 @@ void ad_army_fire ()
 	}
 	qc::ad_ai_face (game::self ());
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::soldier_sattck1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("soldier/sattck1.wav"), 1.0f, qk::ATTN_NORM);
 	if (qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ) != 0.0f)
 	{
 		qc::ad_FireBullets (qk::ad_QUANTITY_GRUNT, qk::ad_SPREAD_GRUNT);
@@ -251,7 +225,7 @@ void ad_army_fire_rocket (Ent self)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::soldier_rocket_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("soldier/rocket_fire.wav"), 1.0f, qk::ATTN_NORM);
 	// AD support: its tube's flash, smoke and backblast (vr_weaponfx.cpp, vr_gunfx.cpp)
 	bi::weaponfired (self, qk::QVR_FIRED_ROCKET);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_ARMYROCKPROJ + (G->ad_skill * qk::ad_SPEED_ARMYROCKPROJSKILL));
@@ -272,7 +246,7 @@ static void ad_army_rocket_atk1_act (Ent self)
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	glm::vec3 v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::soldier_rocket_load_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("soldier/rocket_load.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_soldier.qc:176
@@ -354,7 +328,7 @@ void ad_army_plasma_fire (Ent self)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_plasma_fire_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/plasma_fire.wav"), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
@@ -370,7 +344,7 @@ static void ad_army_plasma_atk1_act (Ent self)
 	// void() ad_army_plasma_atk1 =[ $shoot1, ad_army_plasma_atk2 ] {ad_ai_face();
 	qc::ad_ai_face (self);
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
-	qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_elim_pg_load_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS ("enforcer/elim_pg_load.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_soldier.qc:275
@@ -458,7 +432,7 @@ void ad_army_die ()
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_death1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("soldier/death1.wav"), 1.0f, qk::ATTN_NORM);
 		// Forward
 		if (qbi::random () < 0.5f)
 		{
@@ -482,14 +456,14 @@ void ad_monster_army ()
 	{
 		return;
 	}
-	game::self ().set (&qfields::mdl, qstr::progs_mon_soldier_mdl);
-	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_soldier_mdl);
+	game::self ().set (&qfields::mdl, QS ("progs/mon_soldier.mdl"));
+	game::self ().set (&qfields::ad_headmdl, QS ("progs/h_soldier.mdl"));
 	// Unique weapon
-	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_w_soldiergun_mdl);
+	game::self ().set (&qfields::ad_gib1mdl, QS ("progs/w_soldiergun.mdl"));
 	// Upright foot
-	game::self ().set (&qfields::ad_gib2mdl, qstr::progs_gib_soldfoot1_mdl);
+	game::self ().set (&qfields::ad_gib2mdl, QS ("progs/gib_soldfoot1.mdl"));
 	// Fallen down foot
-	game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_soldfoot2_mdl);
+	game::self ().set (&qfields::ad_gib3mdl, QS ("progs/gib_soldfoot2.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
 	bi::precache_model (E (G->self)->ad_gib1mdl);
@@ -509,18 +483,18 @@ void ad_monster_army ()
 	{
 		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
 	}
-	game::self ().set (&qfields::ad_idle_sound, qstr::soldier_idle_wav);
+	game::self ().set (&qfields::ad_idle_sound, QS ("soldier/idle.wav"));
 	bi::precache_sound (E (G->self)->ad_idle_sound);
-	bi::precache_sound (qstr::soldier_death1_wav);
-	game::self ().set (&qfields::ad_pain_sound, qstr::soldier_pain1_wav);
-	game::self ().set (&qfields::ad_pain_sound2, qstr::soldier_pain2_wav);
+	bi::precache_sound (QS ("soldier/death1.wav"));
+	game::self ().set (&qfields::ad_pain_sound, QS ("soldier/pain1.wav"));
+	game::self ().set (&qfields::ad_pain_sound2, QS ("soldier/pain2.wav"));
 	bi::precache_sound (E (G->self)->ad_pain_sound);
 	bi::precache_sound (E (G->self)->ad_pain_sound2);
 	// gib death
-	bi::precache_sound (qstr::player_udeath_wav);
+	bi::precache_sound (QS ("player/udeath.wav"));
 	// Shotgun sound
-	bi::precache_sound (qstr::soldier_sattck1_wav);
-	game::self ().set (&qfields::ad_sight_sound, qstr::soldier_sight1_wav);
+	bi::precache_sound (QS ("soldier/sattck1.wav"));
+	game::self ().set (&qfields::ad_sight_sound, QS ("soldier/sight1.wav"));
 	bi::precache_sound (E (G->self)->ad_sight_sound);
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
@@ -553,9 +527,9 @@ void ad_monster_army ()
 	game::self ().set (&qfields::ad_steptype, qk::ad_FS_TYPEMEDIUM);
 	// End of Gun
 	game::self ().set (&qfields::ad_attack_offset, glm::vec3 (12.0f, 8.0f, 12.0f));
-	if (QCPP_SEQ (E (G->self)->ad_deathstring, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->ad_deathstring, QS ("")))
 	{
-		game::self ().set (&qfields::ad_deathstring, qstr::was_shot_by_a_grunt_nl);
+		game::self ().set (&qfields::ad_deathstring, QS (" was shot by a Grunt\n"));
 	}
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
@@ -633,12 +607,12 @@ void ad_monster_army_rocket ()
 	}
 	// Has explosive attack
 	game::self ().set (&qfields::ad_attack_explosive, 1.0f);
-	bi::precache_sound (qstr::soldier_rocket_load_wav);
-	bi::precache_sound (qstr::soldier_rocket_fire_wav);
-	bi::precache_sound (qstr::soldier_rocket_hit_wav);
+	bi::precache_sound (QS ("soldier/rocket_load.wav"));
+	bi::precache_sound (QS ("soldier/rocket_fire.wav"));
+	bi::precache_sound (QS ("soldier/rocket_hit.wav"));
 	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_army_rocket_atk1));
 	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_army_runback1));
-	game::self ().set (&qfields::ad_deathstring, qstr::was_blown_up_by_a_rocketeer);
+	game::self ().set (&qfields::ad_deathstring, QS (" was blown up by a Rocketeer\n"));
 	qc::ad_monster_army ();
 }
 
@@ -686,7 +660,7 @@ void ad_monster_army_grenade ()
 	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_army_grenade_atk1));
 	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_army_runback1));
 	game::self ().set (&qfields::ad_bouncegrenade, 1.0f);
-	game::self ().set (&qfields::ad_deathstring, qstr::was_pineappled_by_a_grenader_nl);
+	game::self ().set (&qfields::ad_deathstring, QS (" was pineappled by a Grenader\n"));
 	qc::ad_monster_army ();
 }
 
@@ -729,11 +703,11 @@ void ad_monster_army_plasma ()
 	{
 		game::self ().set (&qfields::ammo_cells, 2.0f);
 	}
-	bi::precache_sound (qstr::enforcer_elim_pg_load_wav);
+	bi::precache_sound (QS ("enforcer/elim_pg_load.wav"));
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
 	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_army_plasma_atk1));
-	game::self ().set (&qfields::ad_deathstring, qstr::was_fried_by_an_electrocutioner_nl);
+	game::self ().set (&qfields::ad_deathstring, QS (" was fried by an Electrocutioner\n"));
 	qc::ad_monster_army ();
 }
 

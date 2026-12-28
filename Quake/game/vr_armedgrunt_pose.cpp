@@ -135,35 +135,6 @@ constexpr int VR_AGP_Attack = 20158;
 constexpr int VR_AGP_Frame = 20159;
 constexpr int VR_AGP_Demo = 20160;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_fist_s {71543}; // "a fist's"
-constexpr game::StrImm agarms_s_muzzle_v_butt_v {71636}; // "agarms: %s muzzle %v butt %v second %v"
-constexpr game::StrImm agk_the_studio_plays_its_strike {71776}; // "agk: the studio plays its strike (pose %g) at %.2fx: %.3f..."
-constexpr game::StrImm agk_the_studio_s_hold_let {71777}; // "agk: the studio's hold let go (its Swing stopped, its pos..."
-constexpr game::StrImm agp_bayonet_thrust_starts_s {71789}; // "agp: bayonet thrust starts (%s)"
-constexpr game::StrImm agp_cast_its_fireballs_from_its {71541}; // "agp: cast its fireballs from its palm at %v, %.0f from it..."
-constexpr game::StrImm agp_casting_s {71788}; // "agp: casting (%s)"
-constexpr game::StrImm agp_s_blow_at_s_outside {71542}; // "agp: %s blow at %s: outside its arc or reach, missed"
-constexpr game::StrImm agp_s_blow_s_at_s {71544}; // "agp: %s blow (%s) at %s"
-constexpr game::StrImm agp_shove_lands_3f_s_in {71783}; // "agp: shove lands %.3f s in (wind-up %.2f, push %.2f)"
-constexpr game::StrImm agp_shove_starts_s {71787}; // "agp: shove starts (%s)"
-constexpr game::StrImm agpose_s_act_g_kind_g {71784}; // "agpose %s act %g kind %g s %.3f wr %.2f grip %v"
-constexpr game::StrImm fists {55237}; // "fists"
-constexpr game::StrImm fw_v_up_v_torso_v {71785}; // " fw %v up %v torso %v wind %.2f follow %.2f\n"
-constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
-constexpr game::StrImm knight_sword2_wav {54237}; // "knight/sword2.wav"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm player_axhit2_wav {53747}; // "player/axhit2.wav"
-constexpr game::StrImm the_pose_studio {71782}; // "the Pose Studio"
-constexpr game::StrImm the_pose_studio_s_target {71779}; // "the Pose Studio's target"
-constexpr game::StrImm vr_ag_caster {71540}; // "vr_ag_caster"
-constexpr game::StrImm vr_ag_poser {71786}; // "vr_ag_poser"
-constexpr game::StrImm vr_agk_live_target {71778}; // "vr_agk_live_target"
-constexpr game::StrImm vr_agk_target {71772}; // "vr_agk_target"
-constexpr game::StrImm weapons_ax1_wav {54512}; // "weapons/ax1.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -618,7 +589,7 @@ void VR_AGP_CastVolley (Ent g_, glm::vec3 org, glm::vec3 grip, float by)
 	// (the first at the blow)
 	qc::VR_AGP_CastShot (g_, org, -2.0f);
 	int c = bi::spawn ().ofs ();
-	Ent (c).set (&qfields::classname, qstr::vr_ag_caster);
+	Ent (c).set (&qfields::classname, QS ("vr_ag_caster"));
 	Ent (c).set (&qfields::owner, g_);
 	Ent (c).set (&qfields::cnt, -1.0f);
 	Ent (c).set (&qfields::weapon, by);
@@ -639,8 +610,9 @@ void VR_AGP_CastVolley (Ent g_, glm::vec3 org, glm::vec3 grip, float by)
 	}
 	G->vr_am_cast_tip = ternary;
 	G->vr_am_cast_by = by;
-	qc::VR_AG_Log (
-	    game::Str (QI (bi::sprintf (qstr::agp_cast_its_fireballs_from_its, org, qbi::vlen (org - grip)).bits ())));
+	qc::VR_AG_Log (game::Str (QI (
+	    bi::sprintf (QS ("agp: cast its fireballs from its palm at %v, %.0f from its shoulder"), org, qbi::vlen (org - grip))
+	        .bits ())));
 }
 
 // vr_armedgrunt_pose.qc:414
@@ -690,7 +662,7 @@ void VR_AGP_BayonetStab (float xHand)
 			qc::VR_HitBloodSplash (Ent (victim), org, xdmg);
 		}
 		float t4 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
-		int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::knight_sword2_wav, 1.0f).id ();
+		int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), QS ("knight/sword2.wav"), 1.0f).id ();
 		qc::VR_SoundVaried (G->self, t4, game::Str (t90), 1.0f, qk::ATTN_NORM);
 		return;
 	}
@@ -698,7 +670,7 @@ void VR_AGP_BayonetStab (float xHand)
 	qc::VR_Melee_WallMark (game::self (), xHand, xdmg, 0.0f);
 	qc::VR_SoundVaried (G->self,
 	                    (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
-	                    qstr::player_axhit2_wav,
+	                    QS ("player/axhit2.wav"),
 	                    1.0f,
 	                    qk::ATTN_NORM);
 }
@@ -712,8 +684,8 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 	{
 		g_.set (&qfields::vr_ag_strikes, E (g_)->vr_ag_strikes + 1.0f);
 		G->vr_agp_events = G->vr_agp_events + 1.0f;
-		qc::VR_AG_Log (game::Str (QI (bi::sprintf (qstr::agp_s_blow_at_s_outside,
-		                                           p ? E (p)->netname.id () : qstr::a_fist_s.id (),
+		qc::VR_AG_Log (game::Str (QI (bi::sprintf (QS ("agp: %s blow at %s: outside its arc or reach, missed"),
+		                                           p ? E (p)->netname.id () : QS ("a fist's").id (),
 		                                           E (E (g_)->enemy)->classname.bits ())
 		                                  .bits ())));
 		return;
@@ -825,10 +797,10 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 	game::self ().set (&qfields::weaponinst, G->world);
 	game::self ().set (&qfields::vr_ag_strikes, E (G->self)->vr_ag_strikes + 1.0f);
 	G->vr_agp_events = G->vr_agp_events + 1.0f;
-	int ternary_77534 = p ? E (p)->netname.id () : qstr::a_fist_s.id ();
+	int ternary_77534 = p ? E (p)->netname.id () : QS ("a fist's").id ();
 	bi::vtos (from);
 	qc::VR_AG_Log (game::Str (QI (
-	    bi::sprintf (qstr::agp_s_blow_s_at_s, ternary_77534, F (OFS_RETURN), E (E (G->self)->enemy)->classname.bits ())
+	    bi::sprintf (QS ("agp: %s blow (%s) at %s"), ternary_77534, F (OFS_RETURN), E (E (G->self)->enemy)->classname.bits ())
 	        .bits ())));
 	G->vr_drp_w = G->world;
 	G->self = Ent (oldself);
@@ -1420,7 +1392,7 @@ void VR_AGP_Geo (Ent p)
 	p.set (&qfields::vr_agp_butt, bi::weapondrawnpose (p, 0.0f, 9.0f));
 	p.set (&qfields::vr_agp_sec, bi::weapondrawnpose (p, 0.0f, 10.0f));
 	qc::VR_AG_Log (game::Str (
-	    QI (bi::sprintf (qstr::agarms_s_muzzle_v_butt_v,
+	    QI (bi::sprintf (QS ("agarms: %s muzzle %v butt %v second %v"),
 	                     E (p)->netname.bits (),
 	                     E (p)->vr_agp_muz,
 	                     E (p)->vr_agp_butt,
@@ -2622,7 +2594,7 @@ void VR_AGK_Hold (Ent g_, Ent p)
 	if (!G->vr_agk_tgt)
 	{
 		G->vr_agk_tgt = Ent (bi::spawn ().ofs ());
-		G->vr_agk_tgt.set (&qfields::classname, qstr::vr_agk_target);
+		G->vr_agk_tgt.set (&qfields::classname, QS ("vr_agk_target"));
 	}
 	float gun = qc::VR_AGK_IsGun (cls_);
 	float aimed = (pose == 1.0f) || (pose == VR_AGK_CAST) || (pose >= 10.0f);
@@ -2744,7 +2716,10 @@ void VR_AGK_Hold (Ent g_, Ent p)
 		float t90 = qc::VR_AGP_Length (g_);
 		g_.set (&qfields::vr_agk_play_end, (G->time + t90) + 0.400000006f);
 		t0 = QI (qc::VR_AGP_Speed (g_));
-		bi::dprint (bi::sprintf (qstr::agk_the_studio_plays_its_strike, pose, t0, qc::VR_AGP_Length (g_)));
+		bi::dprint (bi::sprintf (QS ("agk: the studio plays its strike (pose %g) at %.2fx: %.3f s\n"),
+		                         pose,
+		                         t0,
+		                         qc::VR_AGP_Length (g_)));
 	}
 	g_.set (&qfields::vr_agk_play, G->vr_agk_hplay);
 	if (G->time >= E (g_)->vr_agk_play_end)
@@ -2760,7 +2735,7 @@ void VR_AGK_Hold (Ent g_, Ent p)
 void VR_AGK_Release (Ent g_)
 {
 	QCPP_FN (VR_AGK_Release);
-	bi::dprint (qstr::agk_the_studio_s_hold_let);
+	bi::dprint (QS ("agk: the studio's hold let go (its Swing stopped, its pose dropped)\n"));
 	g_.set (&qfields::vr_agk_held, 0.0f);
 	g_.set (&qfields::vr_ag_took_at, 0.0f);
 	g_.set (&qfields::vr_ag_act, 0.0f);
@@ -2791,8 +2766,8 @@ Ent VR_AGK_LiveTarget ()
 	if (!G->vr_agk_ltgt)
 	{
 		G->vr_agk_ltgt = Ent (bi::spawn ().ofs ());
-		G->vr_agk_ltgt.set (&qfields::classname, qstr::vr_agk_live_target);
-		G->vr_agk_ltgt.set (&qfields::netname, qstr::the_pose_studio_s_target);
+		G->vr_agk_ltgt.set (&qfields::classname, QS ("vr_agk_live_target"));
+		G->vr_agk_ltgt.set (&qfields::netname, QS ("the Pose Studio's target"));
 		// (its AI shoots only with a clear shot at it: CheckAttack)
 		G->vr_agk_ltgt.set (&qfields::solid, qk::SOLID_BBOX);
 		G->vr_agk_ltgt.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -2820,7 +2795,7 @@ void VR_AGK_LiveEnd (Ent g_)
 	{
 		g_.set (&qfields::health, E (g_)->vr_agk_live_hp);
 	}
-	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (QF (pl) && (float)((int)G->vr_agk_live_cheats & (int)1.0f))
 	{
 		Ent (pl).set (&qfields::flags, E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_GODMODE));
@@ -2864,7 +2839,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 			g_.set (&qfields::vr_agk_live_hp, E (g_)->health);
 			t0 = E (g_)->vr_ag_prop != G->world;
 			g_.set (&qfields::vr_agk_live_armed, t0);
-			int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+			int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 			if (pl)
 			{
 				t0 = !(float)((int)E (pl)->flags & (int)qk::FL_GODMODE);
@@ -2991,7 +2966,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 	{
 		g_.set (&qfields::vr_agk_live_knock, 1.0f);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 60.0f));
-		qc::VR_AG_Disarm (g_, G->v_forward, 120.0f, qstr::the_pose_studio);
+		qc::VR_AG_Disarm (g_, G->v_forward, 120.0f, QS ("the Pose Studio"));
 	}
 	t0 = !E (g_)->vr_agk_live_knock;
 	if (QI (t0))
@@ -3118,8 +3093,9 @@ void VR_AGP_ShoveLands (Ent g_)
 	QCPP_FN (VR_AGP_ShoveLands);
 	g_.set (&qfields::vr_ag_act_hit, 1.0f);
 	g_.set (&qfields::vr_ag_shove_s, G->time - E (g_)->vr_ag_act_at);
-	qc::VR_AG_Log (game::Str (
-	    QI (bi::sprintf (qstr::agp_shove_lands_3f_s_in, E (g_)->vr_ag_shove_s, G->vr_agp_tw, G->vr_agp_ts).bits ())));
+	qc::VR_AG_Log (game::Str (QI (
+	    bi::sprintf (QS ("agp: shove lands %.3f s in (wind-up %.2f, push %.2f)"), E (g_)->vr_ag_shove_s, G->vr_agp_tw, G->vr_agp_ts)
+	        .bits ())));
 	const SelfScope selfScope (g_);
 	qc::VR_EnemyShove_Hit ();
 }
@@ -3675,8 +3651,8 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f)
 	{
 		// (sprintf: 7 arguments at most)
-		bi::dprint (bi::sprintf (qstr::agpose_s_act_g_kind_g,
-		                         p ? E (p)->netname.id () : qstr::fists.id (),
+		bi::dprint (bi::sprintf (QS ("agpose %s act %g kind %g s %.3f wr %.2f grip %v"),
+		                         p ? E (p)->netname.id () : QS ("fists").id (),
 		                         E (g_)->vr_ag_act,
 		                         E (g_)->vr_ag_act_kind,
 		                         G->time - E (g_)->vr_ag_act_at,
@@ -3684,7 +3660,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		                         posL));
 		v0 = qc::VR_AGP_ToLocal (G->vr_agp_fw);
 		glm::vec3 v1 = qc::VR_AGP_ToLocal (G->vr_agp_up);
-		bi::dprint (bi::sprintf (qstr::fw_v_up_v_torso_v,
+		bi::dprint (bi::sprintf (QS (" fw %v up %v torso %v wind %.2f follow %.2f\n"),
 		                         v0,
 		                         v1,
 		                         G->vr_agp_tq,
@@ -3858,7 +3834,7 @@ void VR_AGP_Spawn (Ent g_)
 		return;
 	}
 	int e = bi::spawn ().ofs ();
-	Ent (e).set (&qfields::classname, qstr::vr_ag_poser);
+	Ent (e).set (&qfields::classname, QS ("vr_ag_poser"));
 	Ent (e).set (&qfields::owner, g_);
 	Ent (e).set (&qfields::think, game::Fn (fnum::VR_AGP_PoserThink));
 	Ent (e).set (&qfields::nextthink, G->time);
@@ -3952,7 +3928,7 @@ void VR_AGP_Begin (float act)
 	{
 		// float blade = (self.vr_ag_wid == WID_SWORD) && !VR_AGP_Heavy(self.vr_ag_prop);
 		blade = (E (G->self)->vr_ag_wid == 13.0f) && !qc::VR_AGP_Heavy (Ent (QI (E (G->self)->vr_ag_prop.bits ())));
-		int w = blade != 0.0f ? qstr::knight_sword1_wav.id () : qstr::weapons_ax1_wav.id ();
+		int w = blade != 0.0f ? QS ("knight/sword1.wav").id () : QS ("weapons/ax1.wav").id ();
 		// (the swing's whoosh; its hit sounds are the weapon's)
 		qc::VR_SoundVaried (G->self, qk::CHAN_WEAPON, game::Str (w), 1.0f, qk::ATTN_NORM);
 	}
@@ -3997,8 +3973,8 @@ void VR_AGP_Shove ()
 	game::self ().set (&qfields::vr_ag_demo, 0.0f);
 	qc::VR_AGP_ShoveAim (G->self);
 	qc::VR_AG_Log (game::Str (
-	    QI (bi::sprintf (qstr::agp_shove_starts_s,
-	                     E (G->self)->vr_ag_prop ? E (E (G->self)->vr_ag_prop)->netname.id () : qstr::fists.id ())
+	    QI (bi::sprintf (QS ("agp: shove starts (%s)"),
+	                     E (G->self)->vr_ag_prop ? E (E (G->self)->vr_ag_prop)->netname.id () : QS ("fists").id ())
 	            .bits ())));
 	game::playFrame (game::Fn (fnum::vr_agp_act));
 }
@@ -4022,7 +3998,8 @@ void VR_AGP_Cast ()
 	game::self ().set (&qfields::vr_ag_demo, 0.0f);
 	// (a gun kept at you)
 	qc::VR_AGP_ShoveAim (G->self);
-	qc::VR_AG_Log (game::Str (QI (bi::sprintf (qstr::agp_casting_s, p ? E (p)->netname.id () : qstr::fists.id ()).bits ())));
+	qc::VR_AG_Log (
+	    game::Str (QI (bi::sprintf (QS ("agp: casting (%s)"), p ? E (p)->netname.id () : QS ("fists").id ()).bits ())));
 	game::playFrame (game::Fn (fnum::vr_agp_act));
 }
 
@@ -4034,7 +4011,7 @@ void VR_AGP_Thrust ()
 	// (its gun at you: its aimed hold under the thrust)
 	qc::VR_AGP_ShoveAim (G->self);
 	qc::VR_AG_Log (game::Str (
-	    QI (bi::sprintf (qstr::agp_bayonet_thrust_starts_s, E (E (G->self)->vr_ag_prop)->netname.bits ()).bits ())));
+	    QI (bi::sprintf (QS ("agp: bayonet thrust starts (%s)"), E (E (G->self)->vr_ag_prop)->netname.bits ()).bits ())));
 }
 
 // Humanoid `g_` holds a saw in one hand and a melee weapon in the other.

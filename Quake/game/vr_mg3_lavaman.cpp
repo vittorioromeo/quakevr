@@ -28,25 +28,6 @@ constexpr int SUB_Null = 879;
 constexpr int lavaman_death1 = 7527;
 constexpr int lavaman_awake = 7539;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm boss1_death_wav {61930}; // "boss1/death.wav"
-constexpr game::StrImm boss1_out1_wav {61922}; // "boss1/out1.wav"
-constexpr game::StrImm boss1_pain_wav {61941}; // "boss1/pain.wav"
-constexpr game::StrImm boss1_sight1_wav {61923}; // "boss1/sight1.wav"
-constexpr game::StrImm boss1_throw_wav {61934}; // "boss1/throw.wav"
-constexpr game::StrImm dawn_of_the_machine {56928}; // "Dawn of the Machine"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm hiplaser {55221}; // "hiplaser"
-constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
-constexpr game::StrImm monster_boss {53517}; // "monster_boss"
-constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
-constexpr game::StrImm owned_mg3_progs_lavaman_mdl {56463}; // "owned/mg3/progs/lavaman.mdl"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
-constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -58,10 +39,10 @@ namespace qc
 float MG3_LavaMan_Available ()
 {
 	QCPP_FN (MG3_LavaMan_Available);
-	float t0 = bi::fileexists (qstr::owned_mg3_progs_lavaman_mdl);
+	float t0 = bi::fileexists (QS ("owned/mg3/progs/lavaman.mdl"));
 	if (t0 != 0.0f)
 	{
-		bi::fileexists (qstr::progs_lavaball_mdl);
+		bi::fileexists (QS ("progs/lavaball.mdl"));
 	}
 	return t0 && F (OFS_RETURN);
 }
@@ -88,15 +69,16 @@ void lavaman_force_death ()
 float MG3_LavaManDamage (Ent, Ent inflictor, Ent attacker, float damage)
 {
 	QCPP_FN (MG3_LavaManDamage);
-	if (QCPP_SEQ (E (attacker)->classname, qstr::monster_boss))
+	if (QCPP_SEQ (E (attacker)->classname, QS ("monster_boss")))
 	{
 		return 0.0f;
 	}
-	if (QCPP_SEQ (E (inflictor)->classname, qstr::hiplaser))
+	if (QCPP_SEQ (E (inflictor)->classname, QS ("hiplaser")))
 	{
 		return damage;
 	}
-	if (QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == qk::QVR_HITKIND_SHOT) && (G->hit_hand >= 0.0f) &&
+	if (QCPP_SEQ (E (attacker)->classname, QS ("player")) && (G->hit_kind == qk::QVR_HITKIND_SHOT) &&
+	    (G->hit_hand >= 0.0f) &&
 	    (((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == WID_LIGHTNING))
 	{
 		return damage;
@@ -117,23 +99,23 @@ void MG3_LavaMan_Spawn (Ent self)
 		bi::remove (self);
 		return;
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_LavaMan_Available (), qstr::dawn_of_the_machine)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_LavaMan_Available (), QS ("Dawn of the Machine"))))
 	{
 		return;
 	}
-	bi::precache_model (qstr::owned_mg3_progs_lavaman_mdl);
-	bi::precache_model (qstr::progs_lavaball_mdl);
-	bi::precache_sound (qstr::weapons_rocket1i_wav);
-	bi::precache_sound (qstr::boss1_out1_wav);
-	bi::precache_sound (qstr::boss1_sight1_wav);
-	bi::precache_sound (qstr::misc_power_wav);
-	bi::precache_sound (qstr::boss1_throw_wav);
-	bi::precache_sound (qstr::boss1_pain_wav);
-	bi::precache_sound (qstr::boss1_death_wav);
-	self.set (&qfields::classname, qstr::monster_lava_man);
+	bi::precache_model (QS ("owned/mg3/progs/lavaman.mdl"));
+	bi::precache_model (QS ("progs/lavaball.mdl"));
+	bi::precache_sound (QS ("weapons/rocket1i.wav"));
+	bi::precache_sound (QS ("boss1/out1.wav"));
+	bi::precache_sound (QS ("boss1/sight1.wav"));
+	bi::precache_sound (QS ("misc/power.wav"));
+	bi::precache_sound (QS ("boss1/throw.wav"));
+	bi::precache_sound (QS ("boss1/pain.wav"));
+	bi::precache_sound (QS ("boss1/death.wav"));
+	self.set (&qfields::classname, QS ("monster_lava_man"));
 	self.set (&qfields::mg3_lavaman, 1.0f);
 	qc::monster_add_to_counter (self);
-	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, QS (""))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::lavaman_awake));
 		return;

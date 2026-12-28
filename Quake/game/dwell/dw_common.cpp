@@ -42,15 +42,6 @@ constexpr int DW_ConstructCheckAttack = 24503;
 constexpr int DW_DamageScale = 24504;
 constexpr int DW_MonsterRow = 24505;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm dw_missile {76144}; // "dw_missile"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm progs_e2_h_brute_mdl {76148}; // "progs/e2/h_brute.mdl"
-constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -163,7 +154,7 @@ void DW_UseNamed (Str t)
 	QCPP_FN (DW_UseNamed);
 	const Ent self = game::self ();
 	int ternary;
-	if (QCPP_SEQ (t, qstr::empty))
+	if (QCPP_SEQ (t, QS ("")))
 	{
 		return;
 	}
@@ -173,7 +164,7 @@ void DW_UseNamed (Str t)
 	self.set (&qfields::target, t);
 	self.set (&qfields::killtarget, G->string_null);
 	self.set (&qfields::delay, 0.0f);
-	if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
+	if (QCPP_SEQ (E (self->enemy)->classname, QS ("player")))
 	{
 		ternary = self->enemy.ofs ();
 	}
@@ -222,7 +213,7 @@ void DW_MissileTouch ()
 	{
 		qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->cnt, G->other);
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/r_exp3.wav"), 1.0f, qk::ATTN_NORM);
 	qc::DW_Boom (E (G->self)->origin);
 	bi::remove (G->self);
 }
@@ -242,7 +233,7 @@ Ent DW_Missile (Ent self, glm::vec3 org, glm::vec3 vel, Str mdl, float direct, f
 	int m = bi::spawn ().ofs ();
 	Ent (m).set (&qfields::owner, self);
 	Ent (m).set (&qfields::enemy, self->enemy);
-	Ent (m).set (&qfields::classname, qstr::dw_missile);
+	Ent (m).set (&qfields::classname, QS ("dw_missile"));
 	Ent (m).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	Ent (m).set (&qfields::solid, qk::SOLID_BBOX);
 	bi::setmodel (Ent (m), mdl);
@@ -403,7 +394,7 @@ void DW_MonsterRow ()
 		       G->cvarh_vr_knockdown_chance_shambler,
 		       211.0f,
 		       199.0f);
-		self.set (&qfields::ad_headmdl, qstr::progs_e2_h_brute_mdl);
+		self.set (&qfields::ad_headmdl, QS ("progs/e2/h_brute.mdl"));
 		return;
 	}
 	if (m == qk::DW_MON_CONSTRUCT)

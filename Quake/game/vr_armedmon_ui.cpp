@@ -33,15 +33,6 @@ constexpr int VR_AM_UiGhostModel = 20775;
 constexpr int VR_AM_UiGhostOrigin = 20776;
 constexpr int VR_AM_UiGhostAngles = 20777;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm plasma_gun {68118}; // "Plasma Gun"
-constexpr game::StrImm shadow_axe {68115}; // "Shadow Axe"
-constexpr game::StrImm vr_am_ghost {72405}; // "vr_am_ghost"
-constexpr game::StrImm widowmaker {70372}; // "Widowmaker"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -145,15 +136,15 @@ Str VR_AM_UiWeaponName (float code)
 	qc::VR_AG_Decode (code);
 	if (code == qk::VR_AG_CODE_SHADOWAXE)
 	{
-		return qstr::shadow_axe;
+		return QS ("Shadow Axe");
 	}
 	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
-		return qstr::widowmaker;
+		return QS ("Widowmaker");
 	}
 	if (code == qk::VR_AG_CODE_PLASMAGUN)
 	{
-		return qstr::plasma_gun;
+		return QS ("Plasma Gun");
 	}
 	if (G->vr_ag_dec_up < 0.0f)
 	{
@@ -168,7 +159,7 @@ Ent VR_AM_UiProp (Ent g_, float code)
 	QCPP_FN (VR_AM_UiProp);
 	qc::VR_AG_Decode (code);
 	int p = bi::spawn ().ofs ();
-	Ent (p).set (&qfields::classname, qstr::vr_am_ghost);
+	Ent (p).set (&qfields::classname, QS ("vr_am_ghost"));
 	Ent (p).set (&qfields::owner, g_);
 	Ent (p).set (&qfields::weapon, G->vr_ag_dec_wid);
 	Ent (p).set (&qfields::weaponflags, G->vr_ag_dec_flags);
@@ -195,8 +186,8 @@ Ent VR_AM_UiProp (Ent g_, float code)
 float VR_AM_UiGhost (float k, float code, float code2)
 {
 	QCPP_FN (VR_AM_UiGhost);
-	G->vr_am_ui_model1 = qstr::empty;
-	G->vr_am_ui_model2 = qstr::empty;
+	G->vr_am_ui_model1 = QS ("");
+	G->vr_am_ui_model2 = QS ("");
 	float w1 = code > 0.0f ? qc::VR_AM_UiWeapon (k, code) : 0.0f;
 	if (!QI (w1))
 	{
@@ -205,7 +196,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	float w2 = code2 > 0.0f ? qc::VR_AM_UiWeapon (k, code2) : 0.0f;
 	qc::VR_AM_Row (k);
 	int g_ = bi::spawn ().ofs ();
-	Ent (g_).set (&qfields::classname, qstr::vr_am_ghost);
+	Ent (g_).set (&qfields::classname, QS ("vr_am_ghost"));
 	Ent (g_).set (&qfields::vr_ag_kind, k);
 	bi::precache_model (G->vr_am_model);
 	bi::setmodel (Ent (g_), G->vr_am_model);

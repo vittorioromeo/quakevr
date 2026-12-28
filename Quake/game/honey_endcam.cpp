@@ -38,19 +38,6 @@ constexpr int func_slide_repeating_think = 8315;
 constexpr int func_slide_repeating_done = 8316;
 constexpr int func_slide_repeating = 8317;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm honey_muzak4_wav {62813}; // "honey/muzak4.wav"
-constexpr game::StrImm nl {53510}; // "\n"
-constexpr game::StrImm nl_v_ipitch_level {62812}; // "\nv_ipitch_level "
-constexpr game::StrImm nl_v_iroll_level {62811}; // "\nv_iroll_level "
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm start {54065}; // "start"
-constexpr game::StrImm v_iyaw_level {62810}; // "v_iyaw_level "
-constexpr game::StrImm v_iyaw_level_0_nl_v {62809}; // "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -78,11 +65,11 @@ void clear_idlescale ()
 	QSETF (G->endcam, fld::pos1_x, 394830, qbi::cvar_hget (G->cvarh_v_iyaw_level));
 	QSETF (G->endcam, fld::pos1_y, 394834, qbi::cvar_hget (G->cvarh_v_iroll_level));
 	QSETF (G->endcam, fld::pos1_z, 394838, qbi::cvar_hget (G->cvarh_v_ipitch_level));
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && (p != G->world.ofs ()))
 	{
-		qc::stuffcmd (Ent (p), qstr::v_iyaw_level_0_nl_v);
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		qc::stuffcmd (Ent (p), QS ("v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"));
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 }
 
@@ -90,17 +77,17 @@ void clear_idlescale ()
 void reset_idlescale ()
 {
 	QCPP_FN (reset_idlescale);
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && (p != G->world.ofs ()))
 	{
-		qc::stuffcmd (Ent (p), qstr::v_iyaw_level);
+		qc::stuffcmd (Ent (p), QS ("v_iyaw_level "));
 		qc::stuffcmd_float (Ent (p), E (G->endcam)->pos1.x);
-		qc::stuffcmd (Ent (p), qstr::nl_v_iroll_level);
+		qc::stuffcmd (Ent (p), QS ("\nv_iroll_level "));
 		qc::stuffcmd_float (Ent (p), E (G->endcam)->pos1.y);
-		qc::stuffcmd (Ent (p), qstr::nl_v_ipitch_level);
+		qc::stuffcmd (Ent (p), QS ("\nv_ipitch_level "));
 		qc::stuffcmd_float (Ent (p), E (G->endcam)->pos1.z);
-		qc::stuffcmd (Ent (p), qstr::nl);
-		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		qc::stuffcmd (Ent (p), QS ("\n"));
+		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 }
 
@@ -117,7 +104,7 @@ void endcam_done ()
 		}
 		else
 		{
-			G->nextmap = qstr::start;
+			G->nextmap = QS ("start");
 		}
 	}
 	qc::GotoNextMap ();
@@ -127,7 +114,7 @@ void endcam_done ()
 void endcam_cutscene ()
 {
 	QCPP_FN (endcam_cutscene);
-	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
+	G->other = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 	while (frame.turn () && (G->other != G->world))
 	{
 		G->other.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -140,13 +127,13 @@ void endcam_cutscene ()
 		G->other.set (&qfields::takedamage, qk::DAMAGE_NO);
 		G->other.set (&qfields::solid, qk::SOLID_NOT);
 		G->other.set (&qfields::movetype, qk::MOVETYPE_NONE);
-		G->other.set (&qfields::weaponmodel, qstr::empty);
+		G->other.set (&qfields::weaponmodel, QS (""));
 		G->other.set (&qfields::modelindex, 0.0f);
 		bi::setorigin (G->other, E (G->endcam)->origin);
-		G->other = Ent (bi::find (G->other, fld::classname, qstr::player).ofs ());
+		G->other = Ent (bi::find (G->other, fld::classname, QS ("player")).ofs ());
 	}
 	qc::WriteByte (to::everyone (), qk::SVC_CUTSCENE);
-	qc::WriteString (to::everyone (), qstr::empty);
+	qc::WriteString (to::everyone (), QS (""));
 }
 
 // honey_endcam.qc:96
@@ -157,11 +144,11 @@ void execute_endcam ()
 	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	qc::WriteByte (to::everyone (), 0.0f);
 	qc::WriteByte (to::everyone (), 0.0f);
-	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
+	G->other = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 	while (frame.turn () && (G->other != G->world))
 	{
 		G->other.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
-		G->other = Ent (bi::find (G->other, fld::classname, qstr::player).ofs ());
+		G->other = Ent (bi::find (G->other, fld::classname, QS ("player")).ofs ());
 	}
 	qc::SUB_DoLater (game::Fn (fnum::endcam_cutscene), 0.0f);
 	qc::SUB_Activate (G->endcam);
@@ -173,7 +160,7 @@ void execute_endcam ()
 void endcam_muzak_start (Ent self)
 {
 	QCPP_FN (endcam_muzak_start);
-	qc::sound (self, qk::CHAN_VOICE, qstr::honey_muzak4_wav, 1.0f, qk::ATTN_NONE);
+	qc::sound (self, qk::CHAN_VOICE, QS ("honey/muzak4.wav"), 1.0f, qk::ATTN_NONE);
 }
 
 /*QUAKED endcam_muzak (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -182,7 +169,7 @@ void endcam_muzak_start (Ent self)
 void endcam_muzak (Ent self)
 {
 	QCPP_FN (endcam_muzak);
-	bi::precache_sound (qstr::honey_muzak4_wav);
+	bi::precache_sound (QS ("honey/muzak4.wav"));
 	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
 		self.set (&qfields::use, game::Fn (fnum::endcam_muzak_start));

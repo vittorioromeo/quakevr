@@ -17,14 +17,6 @@ constexpr int shield_think = 8139;
 constexpr int shield_spawn = 8140;
 constexpr int shield_hit = 8141;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm lava_spike {55219}; // "lava_spike"
-constexpr game::StrImm power_shield {56675}; // "power_shield"
-constexpr game::StrImm progs_p_shield_mdl {53440}; // "progs/p_shield.mdl"
-constexpr game::StrImm shield_hit_wav {61182}; // "shield/hit.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -71,13 +63,13 @@ void shield_spawn (Ent shieldOwner, glm::vec3)
 	Ent (newShield).set (&qfields::solid, qk::SOLID_NOT);
 	Ent (newShield).set (&qfields::takedamage, qk::DAMAGE_NO);
 	Ent (newShield).set (&qfields::movetype, qk::MOVETYPE_NONE);
-	Ent (newShield).set (&qfields::classname, qstr::power_shield);
+	Ent (newShield).set (&qfields::classname, QS ("power_shield"));
 	shieldOwner.set (&qfields::shield_death_time, G->time + 0.300000012f);
 	shieldOwner.set (&qfields::shield_entity, Ent (newShield));
 	Ent (newShield).set (&qfields::v_angle, E (shieldOwner)->v_angle);
 	Ent (newShield).set (&qfields::angles, E (shieldOwner)->angles);
 	bi::setorigin (Ent (newShield), E (shieldOwner)->origin);
-	bi::setmodel (Ent (newShield), qstr::progs_p_shield_mdl);
+	bi::setmodel (Ent (newShield), QS ("progs/p_shield.mdl"));
 	bi::setsize (Ent (newShield), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	Ent (newShield).set (&qfields::nextthink, G->time + 0.100000001f);
 	Ent (newShield).set (&qfields::think, game::Fn (fnum::shield_think));
@@ -102,10 +94,10 @@ float shield_hit (Ent targ, Ent inflictor, Ent, float damage)
 	qc::shield_spawn (targ, dir);
 	if (E (targ)->shieldSoundTime < G->time)
 	{
-		qc::sound (targ, qk::CHAN_ITEM, qstr::shield_hit_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (targ, qk::CHAN_ITEM, QS ("shield/hit.wav"), 1.0f, qk::ATTN_NORM);
 		targ.set (&qfields::shieldSoundTime, G->time + 0.5f);
 	}
-	if (QCPP_SEQ (E (inflictor)->classname, qstr::lava_spike))
+	if (QCPP_SEQ (E (inflictor)->classname, QS ("lava_spike")))
 	{
 		save = damage * 0.699999988f;
 		return save;

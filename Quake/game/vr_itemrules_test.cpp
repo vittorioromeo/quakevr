@@ -61,63 +61,6 @@ constexpr int VR_CLTest_Wait = 4605;
 constexpr int VR_CrucialLiftTest_Run = 4606;
 constexpr int itemTouch = 8334;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm ad_crucial {61015}; // "ad_crucial"
-constexpr game::StrImm ad_crucial_s_lift1_and_its {61016}; // "ad_crucial's lift1 and its super shotgun (map %s)"
-constexpr game::StrImm another_player_s_spawn_doesn_t {61004}; // "another player's spawn doesn't hold him: he fired (magazi..."
-constexpr game::StrImm at_full_health {60977}; // "at full health"
-constexpr game::StrImm at_full_health_a_honey_secret {60982}; // "at full health (a Honey secret)"
-constexpr game::StrImm by_a_hand_that_doesn_t {60981}; // "by a hand that doesn't grip"
-constexpr game::StrImm crucial_lift {61012}; // "crucial_lift"
-constexpr game::StrImm ctfparms {60994}; // "ctfparms"
-constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm func_plat {61014}; // "func_plat"
-constexpr game::StrImm gone {57367}; // "gone"
-constexpr game::StrImm his_own_spawn_holds_him_he {61006}; // "his own spawn holds him: he didn't fire (magazine %g -> %g)"
-constexpr game::StrImm his_spawn_set_his_own_vr {61000}; // "his spawn set his own vr_readytime (%g, now %g)"
-constexpr game::StrImm holding_mjolnir_model_index_g_player {61008}; // "holding Mjolnir: model index %g (player.mdl's %g)"
-constexpr game::StrImm in_pain_holding_mjolnir_model_index {61009}; // "in pain holding Mjolnir: model index %g"
-constexpr game::StrImm item_health {54263}; // "item_health"
-constexpr game::StrImm item_key1 {56869}; // "item_key1"
-constexpr game::StrImm item_shells {51081}; // "item_shells"
-constexpr game::StrImm itemtargets {60974}; // "itemtargets"
-constexpr game::StrImm itemtargets_honey_s_extensions_off_here {
-    60983}; // "itemtargets: (Honey's extensions off here: the secret cas..."
-constexpr game::StrImm its_pickup_sent_the_lift_down {61019}; // "its pickup sent the lift down (state %g)"
-constexpr game::StrImm lift1 {61013}; // "lift1"
-constexpr game::StrImm mjolnirmodel {61007}; // "mjolnirmodel"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm readytime {60999}; // "readytime"
-constexpr game::StrImm s_a_secret_not_taken_is {60971}; // "%s: a secret not taken is not found (%g, was %g)"
-constexpr game::StrImm s_its_pickup_goes_through_itemtouch {60969}; // "%s: its pickup goes through itemTouch"
-constexpr game::StrImm s_taken_s_its_target_fired {60972}; // "%s taken: %s, its target fired %g times (1)"
-constexpr game::StrImm s_the_secret_taken_is_found {60973}; // "%s: the secret taken is found (%g, was %g)"
-constexpr game::StrImm s_touched_s_not_taken_s {60970}; // "%s touched %s: not taken (%s), its target fired %g times (0)"
-constexpr game::StrImm still_there {58205}; // "still there"
-constexpr game::StrImm teamplay {51114}; // "teamplay"
-constexpr game::StrImm the_lift_came_down_state_g {61010}; // "the lift came down: state %g (%g: its bottom), its top at..."
-constexpr game::StrImm the_lift_waits_raised_and_locked {61017}; // "the lift waits raised and locked for its target (state %g..."
-constexpr game::StrImm the_loadout_is_a_new_game {60996}; // "the loadout is a new game's (hand %g, holsters %g %g)"
-constexpr game::StrImm the_main_hand_is_empty_for {60976}; // "the main hand is empty (for the weapon's grip)"
-constexpr game::StrImm the_map_s_super_shotgun_taken {61018}; // "the map's super shotgun taken"
-constexpr game::StrImm the_next_weapon_id_is_kept {60998}; // "the next weapon id is kept (parm49 %g, %g)"
-constexpr game::StrImm the_shotgun_is_loaded_again_g {61005}; // "the shotgun is loaded again (%g)"
-constexpr game::StrImm the_team_is_kept_parm22_g {60997}; // "the team is kept (parm22 %g)"
-constexpr game::StrImm the_weapons_flags_magazines_and_ids {60995}; // "the weapons' flags, magazines and ids are a new game's (w..."
-constexpr game::StrImm timed_out {61011}; // " (timed out)"
-constexpr game::StrImm under_red_armour {60980}; // "under red armour"
-constexpr game::StrImm vr_cltest_wait {61020}; // "vr_cltest_wait"
-constexpr game::StrImm vr_itt_counter {60975}; // "vr_itt_counter"
-constexpr game::StrImm vr_itt_target {60968}; // "vr_itt_target"
-constexpr game::StrImm vr_mock_button_main_trigger_0 {61003}; // "vr_mock_button main trigger 0\n"
-constexpr game::StrImm vr_mock_button_main_trigger_1 {61002}; // "vr_mock_button main trigger 1\n"
-constexpr game::StrImm vr_rdt_other {61001}; // "vr_rdt_other"
-constexpr game::StrImm weapon_supershotgun {54096}; // "weapon_supershotgun"
-constexpr game::StrImm with_shells_at_the_cap {60978}; // "with shells at the cap"
-constexpr game::StrImm with_the_key_held {60979}; // "with the key held"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -143,17 +86,17 @@ Ent VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
 	bi::setorigin (Ent (it), xAt);
 	Ent (it).set (&qfields::classname, xClass);
 	Ent (it).set (&qfields::spawnflags, xFlags);
-	Ent (it).set (&qfields::target, qstr::vr_itt_target);
+	Ent (it).set (&qfields::target, QS ("vr_itt_target"));
 	G->self = Ent (it);
-	if (QCPP_SEQ (xClass, qstr::item_health))
+	if (QCPP_SEQ (xClass, QS ("item_health")))
 	{
 		qc::item_health (game::self ());
 	}
-	else if (QCPP_SEQ (xClass, qstr::item_shells))
+	else if (QCPP_SEQ (xClass, QS ("item_shells")))
 	{
 		qc::item_shells (game::self ());
 	}
-	else if (QCPP_SEQ (xClass, qstr::item_key1))
+	else if (QCPP_SEQ (xClass, QS ("item_key1")))
 	{
 		qc::item_key1 (game::self ());
 		// else if(xClass == ITEM_NAME_ARMOR1) { item_armor1(); }
@@ -261,37 +204,37 @@ void VR_ITT_Case (Ent p, Str xClass, Str xWhat, float xFlags)
 	bi::makevectors (E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	int it = qc::VR_ITT_Spawn (xClass, E (p)->origin + (G->v_forward * 64.0f), xFlags).ofs ();
 	float t0 = (E (it)->handtouch == game::Fn (fnum::itemTouch)) || (E (it)->carry_use == game::Fn (fnum::itemTouch));
-	bi::sprintf (qstr::s_its_pickup_goes_through_itemtouch, xClass);
+	bi::sprintf (QS ("%s: its pickup goes through itemTouch"), xClass);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	float secrets = G->found_secrets;
 	G->vr_itt_fired = 0.0f;
 	qc::VR_ITT_Set (p, 0.0f);
 	qc::VR_ITT_Touch (p, Ent (it));
 	t0 = QCPP_SNE (E (it)->model, G->string_null) && (G->vr_itt_fired == 0.0f);
-	bi::sprintf (qstr::s_touched_s_not_taken_s,
+	bi::sprintf (QS ("%s touched %s: not taken (%s), its target fired %g times (0)"),
 	             xClass,
 	             xWhat,
-	             QI (QCPP_SNE (E (it)->model, G->string_null)) ? qstr::still_there.id () : qstr::gone.id (),
+	             QI (QCPP_SNE (E (it)->model, G->string_null)) ? QS ("still there").id () : QS ("gone").id (),
 	             G->vr_itt_fired);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	if ((float)((int)xFlags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET) != 0.0f)
 	{
 		t0 = G->found_secrets == secrets;
-		bi::sprintf (qstr::s_a_secret_not_taken_is, xClass, G->found_secrets, secrets);
+		bi::sprintf (QS ("%s: a secret not taken is not found (%g, was %g)"), xClass, G->found_secrets, secrets);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	}
 	qc::VR_ITT_Set (p, 1.0f);
 	qc::VR_ITT_Touch (p, Ent (it));
 	t0 = QCPP_SEQ (E (it)->model, G->string_null) && (G->vr_itt_fired == 1.0f);
-	bi::sprintf (qstr::s_taken_s_its_target_fired,
+	bi::sprintf (QS ("%s taken: %s, its target fired %g times (1)"),
 	             xClass,
-	             QCPP_SEQ (E (it)->model, G->string_null) ? qstr::gone.id () : qstr::still_there.id (),
+	             QCPP_SEQ (E (it)->model, G->string_null) ? QS ("gone").id () : QS ("still there").id (),
 	             G->vr_itt_fired);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	if ((float)((int)xFlags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET) != 0.0f)
 	{
 		t0 = G->found_secrets == (secrets + 1.0f);
-		bi::sprintf (qstr::s_the_secret_taken_is_found, xClass, G->found_secrets, secrets);
+		bi::sprintf (QS ("%s: the secret taken is found (%g, was %g)"), xClass, G->found_secrets, secrets);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	}
 	G->vr_itt_case = G->vr_itt_case + 1.0f;
@@ -301,34 +244,34 @@ void VR_ITT_Case (Ent p, Str xClass, Str xWhat, float xFlags)
 void VR_ItemTargetsTest_Run ()
 {
 	QCPP_FN (VR_ItemTargetsTest_Run);
-	qc::VR_Test_BeginFlags (qstr::itemtargets, qk::VR_TEST_LOUD);
+	qc::VR_Test_BeginFlags (QS ("itemtargets"), qk::VR_TEST_LOUD);
 	int p = G->self.ofs ();
 	int counter = bi::spawn ().ofs ();
-	Ent (counter).set (&qfields::classname, qstr::vr_itt_counter);
-	Ent (counter).set (&qfields::targetname, qstr::vr_itt_target);
+	Ent (counter).set (&qfields::classname, QS ("vr_itt_counter"));
+	Ent (counter).set (&qfields::targetname, QS ("vr_itt_target"));
 	Ent (counter).set (&qfields::use, game::Fn (fnum::VR_ITT_Use));
 	float oldHealth = E (p)->health;
 	float oldShells = E (p)->ammo_shells;
 	float oldType = E (p)->armortype;
 	float oldArmor = E (p)->armorvalue;
 	float hadKey = qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_KEY1);
-	qc::VR_Test_Check (qc::VRIsHandEmpty (Ent (p), qk::cVR_MainHand), qstr::the_main_hand_is_empty_for);
+	qc::VR_Test_Check (qc::VRIsHandEmpty (Ent (p), qk::cVR_MainHand), QS ("the main hand is empty (for the weapon's grip)"));
 	G->vr_itt_case = 0.0f;
-	qc::VR_ITT_Case (Ent (p), qstr::item_health, qstr::at_full_health, 0.0f);
-	qc::VR_ITT_Case (Ent (p), qstr::item_shells, qstr::with_shells_at_the_cap, 0.0f);
-	qc::VR_ITT_Case (Ent (p), qstr::item_key1, qstr::with_the_key_held, 0.0f);
+	qc::VR_ITT_Case (Ent (p), QS ("item_health"), QS ("at full health"), 0.0f);
+	qc::VR_ITT_Case (Ent (p), QS ("item_shells"), QS ("with shells at the cap"), 0.0f);
+	qc::VR_ITT_Case (Ent (p), QS ("item_key1"), QS ("with the key held"), 0.0f);
 	// VR_ITT_Case(p, ITEM_NAME_ARMOR1, "under red armour", 0);
-	qc::VR_ITT_Case (Ent (p), Str (G->ITEM_NAME_ARMOR1_), qstr::under_red_armour, 0.0f);
-	qc::VR_ITT_Case (Ent (p), qstr::weapon_supershotgun, qstr::by_a_hand_that_doesn_t, 0.0f);
+	qc::VR_ITT_Case (Ent (p), Str (G->ITEM_NAME_ARMOR1_), QS ("under red armour"), 0.0f);
+	qc::VR_ITT_Case (Ent (p), QS ("weapon_supershotgun"), QS ("by a hand that doesn't grip"), 0.0f);
 	qc::VRSetMainHandGrabbingBit (Ent (p), 0.0f);
 	if (qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f)
 	{
 		G->vr_itt_case = 0.0f;
-		qc::VR_ITT_Case (Ent (p), qstr::item_health, qstr::at_full_health_a_honey_secret, qk::HONEY_SPAWNFLAG_ITEM_SECRET);
+		qc::VR_ITT_Case (Ent (p), QS ("item_health"), QS ("at full health (a Honey secret)"), qk::HONEY_SPAWNFLAG_ITEM_SECRET);
 	}
 	else
 	{
-		qc::VR_Test_Print (qstr::itemtargets_honey_s_extensions_off_here);
+		qc::VR_Test_Print (QS ("itemtargets: (Honey's extensions off here: the secret case not run)\n"));
 	}
 	bi::remove (Ent (counter));
 	qc::VRSetEntWeapon (Ent (p), qk::cVR_MainHand, WID_FIST);
@@ -375,14 +318,14 @@ void VR_AmmoRollTest_Run ()
 	QCPP_BUILTIN (335800, 0, 13); // spawn
 	I (l_probe) = I (l_return);
 	I (l_ok) = I (g::VR_TEST_LOUD_);
-	I (l_names) = I (51081); // "item_shells"
-	I (l_names + 1) = I (51082); // "item_spikes"
-	I (l_names + 2) = I (51083); // "item_rockets"
-	I (l_names + 3) = I (51087); // "item_cells"
-	I (l_names + 4) = I (51084); // "item_lava_spikes"
-	I (l_names + 5) = I (51085); // "item_multi_rockets"
-	I (l_names + 6) = I (51086); // "item_plasma"
-	I (l_names + 7) = I (54263); // "item_health"
+	I (l_names) = QS ("item_shells").id ();
+	I (l_names + 1) = QS ("item_spikes").id ();
+	I (l_names + 2) = QS ("item_rockets").id ();
+	I (l_names + 3) = QS ("item_cells").id ();
+	I (l_names + 4) = QS ("item_lava_spikes").id ();
+	I (l_names + 5) = QS ("item_multi_rockets").id ();
+	I (l_names + 6) = QS ("item_plasma").id ();
+	I (l_names + 7) = QS ("item_health").id ();
 	F (l_i) = 0.0f;
 	for (;;)
 	{
@@ -490,7 +433,7 @@ void VR_AmmoRollTest_Run ()
 	QCPP_VSTORE (g::parm1, 86059);
 	QCPP_BUILTIN (335901, 2, 3); // setorigin
 	I (l_locked_8294) = QCPP_ADDRESS (I (l_box), fld::classname, 335902);
-	QCPP_STOREP (I (l_locked_8294), I (51081)); // "item_shells"
+	QCPP_STOREP (I (l_locked_8294), QS ("item_shells").id ());
 	I (g::self) = I (l_box);
 	QCPP_CALL (335905, 0, game::entrySelf<qc::item_shells>);
 	QCPP_CALL (335906, 0, game::entry<qc::VRPlaceItemNow>);
@@ -553,7 +496,7 @@ void VR_AmmoRollTest_Run ()
 void VR_CtfParmsTest_Run ()
 {
 	QCPP_FN (VR_CtfParmsTest_Run);
-	qc::VR_Test_BeginFlags (qstr::ctfparms, qk::VR_TEST_LOUD);
+	qc::VR_Test_BeginFlags (QS ("ctfparms"), qk::VR_TEST_LOUD);
 	int p = G->self.ofs ();
 	float oldTeamplay = qbi::cvar_hget (G->cvarh_teamplay);
 	Ent (p).set (&qfields::weaponflags, 1.0f);
@@ -565,9 +508,9 @@ void VR_CtfParmsTest_Run ()
 		E (p)->holsterweaponinst2.set (&qfields::wi_clip, 7.0f);
 	}
 	Ent (p).set (&qfields::steam, 2.0f);
-	bi::cvar_set (qstr::teamplay, Str (QI (bi::ftos (qk::TEAM_CTF).bits ())));
+	bi::cvar_set (QS ("teamplay"), Str (QI (bi::ftos (qk::TEAM_CTF).bits ())));
 	qc::SetChangeParms ();
-	bi::cvar_set (qstr::teamplay, Str (QI (bi::ftos (oldTeamplay).bits ())));
+	bi::cvar_set (QS ("teamplay"), Str (QI (bi::ftos (oldTeamplay).bits ())));
 	float bad = 0.0f;
 	if (((((((G->parm23 || G->parm24) || G->parm25) || G->parm26) || G->parm27) || G->parm28) || G->parm29) || G->parm30)
 	{
@@ -582,17 +525,17 @@ void VR_CtfParmsTest_Run ()
 		bad = bad + 4.0f;
 	}
 	int t0 = QI (bad == 0.0f);
-	bi::sprintf (qstr::the_weapons_flags_magazines_and_ids, bad);
+	bi::sprintf (QS ("the weapons' flags, magazines and ids are a new game's (wrong groups %g)"), bad);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(parm8 == WID_FIST && parm14 == WID_SHOTGUN && parm13 == WID_AXE,
 	t0 = QI ((G->parm8 == 0.0f) && (G->parm14 == 4.0f) && (G->parm13 == 2.0f));
-	bi::sprintf (qstr::the_loadout_is_a_new_game, G->parm8, G->parm13, G->parm14);
+	bi::sprintf (QS ("the loadout is a new game's (hand %g, holsters %g %g)"), G->parm8, G->parm13, G->parm14);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	t0 = QI (G->parm22 == 2.0f);
-	bi::sprintf (qstr::the_team_is_kept_parm22_g, G->parm22);
+	bi::sprintf (QS ("the team is kept (parm22 %g)"), G->parm22);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	t0 = QI (G->parm49 == G->qvr_weaponinst_next);
-	bi::sprintf (qstr::the_next_weapon_id_is_kept, G->parm49, G->qvr_weaponinst_next);
+	bi::sprintf (QS ("the next weapon id is kept (parm49 %g, %g)"), G->parm49, G->qvr_weaponinst_next);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	qc::VR_Test_Verdict ();
 }
@@ -602,27 +545,27 @@ float VR_RDT_Clip ()
 {
 	QCPP_FN (VR_RDT_Clip);
 	// float() VR_RDT_Clip = { return VRGetEntWeaponClip(VR_Player(), cVR_MainHand); };
-	return qc::VRGetEntWeaponClip (Ent (QI (bi::find (G->world, fld::classname, qstr::player).bits ())), qk::cVR_MainHand);
+	return qc::VRGetEntWeaponClip (Ent (QI (bi::find (G->world, fld::classname, QS ("player")).bits ())), qk::cVR_MainHand);
 }
 
 // vr_itemrules_test.qc:238
 void VR_ReadyTest_Start (Ent self)
 {
 	QCPP_FN (VR_ReadyTest_Start);
-	qc::VR_Test_BeginFlags (qstr::readytime, qk::VR_TEST_LOUD);
+	qc::VR_Test_BeginFlags (QS ("readytime"), qk::VR_TEST_LOUD);
 	int p = self.ofs ();
 	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_SHOTGUN, 0.0f, qc::WeaponIdToBaseClipSize (WID_SHOTGUN));
 	F (OFS_RETURN) = qbi::max_ (E (p)->ammo_shells, 25.0f);
 	Ent (p).set (&qfields::ammo_shells, F (OFS_RETURN));
 	int t0 = QI ((E (p)->vr_readytime > 0.0f) && (E (p)->vr_readytime <= G->time));
-	bi::sprintf (qstr::his_spawn_set_his_own_vr, E (p)->vr_readytime, G->time);
+	bi::sprintf (QS ("his spawn set his own vr_readytime (%g, now %g)"), E (p)->vr_readytime, G->time);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	G->vr_rdt_other = Ent (bi::spawn ().ofs ());
-	G->vr_rdt_other.set (&qfields::classname, qstr::vr_rdt_other);
+	G->vr_rdt_other.set (&qfields::classname, QS ("vr_rdt_other"));
 	// (another player just spawned)
 	G->vr_rdt_other.set (&qfields::vr_readytime, G->time + 30.0f);
 	G->vr_rdt_clip = qc::VR_RDT_Clip ();
-	bi::localcmd (qstr::vr_mock_button_main_trigger_1);
+	bi::localcmd (QS ("vr_mock_button main trigger 1\n"));
 	G->vr_rdt_frames = 0.0f;
 	G->vr_rdt_step = 1.0f;
 }
@@ -632,15 +575,17 @@ void VR_ReadyTest_Frame ()
 {
 	QCPP_FN (VR_ReadyTest_Frame);
 	float t0;
-	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	G->vr_rdt_frames = G->vr_rdt_frames + 1.0f;
 	if ((G->vr_rdt_step == 1.0f) && (G->vr_rdt_frames >= 20.0f))
 	{
-		bi::localcmd (qstr::vr_mock_button_main_trigger_0);
+		bi::localcmd (QS ("vr_mock_button main trigger 0\n"));
 		float t90 = qc::VR_RDT_Clip ();
 		t0 = t90 < G->vr_rdt_clip;
 		F (OFS_RETURN) = qc::VR_RDT_Clip ();
-		bi::sprintf (qstr::another_player_s_spawn_doesn_t, G->vr_rdt_clip, F (OFS_RETURN));
+		bi::sprintf (QS ("another player's spawn doesn't hold him: he fired (magazine %g -> %g)"),
+		             G->vr_rdt_clip,
+		             F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		G->vr_rdt_step = 2.0f;
 		G->vr_rdt_frames = 0.0f;
@@ -655,20 +600,20 @@ void VR_ReadyTest_Frame ()
 		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_SHOTGUN, 0.0f, F (OFS_RETURN));
 		G->vr_rdt_clip = qc::VR_RDT_Clip ();
 		t0 = G->vr_rdt_clip > 0.0f;
-		bi::sprintf (qstr::the_shotgun_is_loaded_again_g, G->vr_rdt_clip);
+		bi::sprintf (QS ("the shotgun is loaded again (%g)"), G->vr_rdt_clip);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		bi::localcmd (qstr::vr_mock_button_main_trigger_1);
+		bi::localcmd (QS ("vr_mock_button main trigger 1\n"));
 		G->vr_rdt_step = 3.0f;
 		G->vr_rdt_frames = 0.0f;
 		return;
 	}
 	if ((G->vr_rdt_step == 3.0f) && (G->vr_rdt_frames >= 20.0f))
 	{
-		bi::localcmd (qstr::vr_mock_button_main_trigger_0);
+		bi::localcmd (QS ("vr_mock_button main trigger 0\n"));
 		float t91 = qc::VR_RDT_Clip ();
 		t0 = t91 == G->vr_rdt_clip;
 		F (OFS_RETURN) = qc::VR_RDT_Clip ();
-		bi::sprintf (qstr::his_own_spawn_holds_him_he, G->vr_rdt_clip, F (OFS_RETURN));
+		bi::sprintf (QS ("his own spawn holds him: he didn't fire (magazine %g -> %g)"), G->vr_rdt_clip, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		Ent (p).set (&qfields::vr_readytime, G->time);
 		bi::remove (G->vr_rdt_other);
@@ -681,20 +626,20 @@ void VR_ReadyTest_Frame ()
 void VR_MjolnirModelTest_Run ()
 {
 	QCPP_FN (VR_MjolnirModelTest_Run);
-	qc::VR_Test_BeginFlags (qstr::mjolnirmodel, qk::VR_TEST_LOUD);
+	qc::VR_Test_BeginFlags (QS ("mjolnirmodel"), qk::VR_TEST_LOUD);
 	int p = G->self.ofs ();
 	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_MJOLNIR, 0.0f, 0.0f);
 	Ent (p).set (&qfields::weapon, WID_MJOLNIR);
 	qc::CheckPowerups (game::self ());
 	int t0 = QI ((E (p)->modelindex != 0.0f) && (E (p)->modelindex == G->modelindex_player));
-	bi::sprintf (qstr::holding_mjolnir_model_index_g_player, E (p)->modelindex, G->modelindex_player);
+	bi::sprintf (QS ("holding Mjolnir: model index %g (player.mdl's %g)"), E (p)->modelindex, G->modelindex_player);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	float hadHealth = E (p)->health;
 	Ent (p).set (&qfields::pain_finished, 0.0f);
 	qc::player_pain (game::self (), G->world, 1.0f);
 	QCALLD (E (p)->think);
 	t0 = QI (E (p)->modelindex == G->modelindex_player);
-	bi::sprintf (qstr::in_pain_holding_mjolnir_model_index, E (p)->modelindex);
+	bi::sprintf (QS ("in pain holding Mjolnir: model index %g"), E (p)->modelindex);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	Ent (p).set (&qfields::health, hadHealth);
 	qc::VRSetEntWeapon (Ent (p), qk::cVR_MainHand, WID_FIST);
@@ -713,11 +658,11 @@ void VR_CLTest_Wait (Ent self)
 		return;
 	}
 	float t0 = E (lift)->state == qk::STATE_BOTTOM;
-	bi::sprintf (qstr::the_lift_came_down_state_g,
+	bi::sprintf (QS ("the lift came down: state %g (%g: its bottom), its top at z %g%s"),
 	             E (lift)->state,
 	             qk::STATE_BOTTOM,
 	             E (lift)->absmax.z,
-	             E (lift)->state == qk::STATE_BOTTOM ? qstr::empty.id () : qstr::timed_out.id ());
+	             E (lift)->state == qk::STATE_BOTTOM ? QS ("").id () : QS (" (timed out)").id ());
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	bi::remove (self);
 	qc::VR_Test_Verdict ();
@@ -728,41 +673,43 @@ void VR_CrucialLiftTest_Run ()
 {
 	QCPP_FN (VR_CrucialLiftTest_Run);
 	int t0 = I (77503); // (read before written on a path: the VM's slot)
-	qc::VR_Test_BeginFlags (qstr::crucial_lift, qk::VR_TEST_LOUD);
+	qc::VR_Test_BeginFlags (QS ("crucial_lift"), qk::VR_TEST_LOUD);
 	int p = G->self.ofs ();
-	int lift = bi::find (G->world, fld::targetname, qstr::lift1).ofs ();
+	int lift = bi::find (G->world, fld::targetname, QS ("lift1")).ofs ();
 	while (frame.turn ())
 	{
 		if (lift)
 		{
-			t0 = QI (QCPP_SNE (E (lift)->classname, qstr::func_plat));
+			t0 = QI (QCPP_SNE (E (lift)->classname, QS ("func_plat")));
 		}
 		t0 = QI (QF (lift) && QF (t0));
 		if (!t0)
 			break;
-		lift = bi::find (Ent (lift), fld::targetname, qstr::lift1).ofs ();
+		lift = bi::find (Ent (lift), fld::targetname, QS ("lift1")).ofs ();
 	}
-	int gun = bi::find (G->world, fld::target, qstr::lift1).ofs ();
+	int gun = bi::find (G->world, fld::target, QS ("lift1")).ofs ();
 	while (frame.turn ())
 	{
 		if (gun)
 		{
-			t0 = QI (QCPP_SNE (E (gun)->classname, qstr::weapon_supershotgun));
+			t0 = QI (QCPP_SNE (E (gun)->classname, QS ("weapon_supershotgun")));
 		}
 		t0 = QI (QF (gun) && QF (t0));
 		if (!t0)
 			break;
-		gun = bi::find (Ent (gun), fld::target, qstr::lift1).ofs ();
+		gun = bi::find (Ent (gun), fld::target, QS ("lift1")).ofs ();
 	}
-	if (QCPP_SNE (G->mapname, qstr::ad_crucial) || QCPP_ENOT (lift) || QCPP_ENOT (gun))
+	if (QCPP_SNE (G->mapname, QS ("ad_crucial")) || QCPP_ENOT (lift) || QCPP_ENOT (gun))
 	{
-		bi::sprintf (qstr::ad_crucial_s_lift1_and_its, G->mapname);
+		bi::sprintf (QS ("ad_crucial's lift1 and its super shotgun (map %s)"), G->mapname);
 		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		qc::VR_Test_Verdict ();
 		return;
 	}
 	t0 = QI (E (lift)->state == qk::ad_STATE_DISABLED);
-	bi::sprintf (qstr::the_lift_waits_raised_and_locked, E (lift)->state, E (lift)->absmax.z);
+	bi::sprintf (QS ("the lift waits raised and locked for its target (state %g, top z %g)"),
+	             E (lift)->state,
+	             E (lift)->absmax.z);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	qc::VRSetMainHandGrabbingBit (Ent (p), 1.0f);
 	qc::VR_ITT_Touch (Ent (p), Ent (gun));
@@ -772,12 +719,12 @@ void VR_CrucialLiftTest_Run ()
 	{
 		F (OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon (Ent (p), WID_SUPER_SHOTGUN);
 	}
-	qc::VR_Test_Check (float (QF (t0) && F (OFS_RETURN)), qstr::the_map_s_super_shotgun_taken);
+	qc::VR_Test_Check (float (QF (t0) && F (OFS_RETURN)), QS ("the map's super shotgun taken"));
 	t0 = QI (E (lift)->state == qk::STATE_DOWN);
-	bi::sprintf (qstr::its_pickup_sent_the_lift_down, E (lift)->state);
+	bi::sprintf (QS ("its pickup sent the lift down (state %g)"), E (lift)->state);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	int w = bi::spawn ().ofs ();
-	Ent (w).set (&qfields::classname, qstr::vr_cltest_wait);
+	Ent (w).set (&qfields::classname, QS ("vr_cltest_wait"));
 	Ent (w).set (&qfields::enemy, Ent (lift));
 	Ent (w).set (&qfields::ltime, G->time + 10.0f);
 	Ent (w).set (&qfields::think, game::Fn (fnum::VR_CLTest_Wait));

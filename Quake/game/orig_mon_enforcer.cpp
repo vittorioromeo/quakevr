@@ -147,32 +147,6 @@ constexpr int monster_enforcer = 5228;
 constexpr int SUB_Remove = 881;
 constexpr int enforcer_start = 8386;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm enforcer_death1_wav {55588}; // "enforcer/death1.wav"
-constexpr game::StrImm enforcer_enfire_wav {55589}; // "enforcer/enfire.wav"
-constexpr game::StrImm enforcer_enfstop_wav {55590}; // "enforcer/enfstop.wav"
-constexpr game::StrImm enforcer_idle1_wav {55591}; // "enforcer/idle1.wav"
-constexpr game::StrImm enforcer_laser {61957}; // "enforcer_laser"
-constexpr game::StrImm enforcer_pain1_wav {55592}; // "enforcer/pain1.wav"
-constexpr game::StrImm enforcer_pain2_wav {55593}; // "enforcer/pain2.wav"
-constexpr game::StrImm enforcer_sight1_wav {53647}; // "enforcer/sight1.wav"
-constexpr game::StrImm enforcer_sight2_wav {53648}; // "enforcer/sight2.wav"
-constexpr game::StrImm enforcer_sight3_wav {53649}; // "enforcer/sight3.wav"
-constexpr game::StrImm enforcer_sight4_wav {53650}; // "enforcer/sight4.wav"
-constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
-constexpr game::StrImm monster_morph {53776}; // "monster_morph"
-constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
-constexpr game::StrImm progs_enforcer_mdl {55470}; // "progs/enforcer.mdl"
-constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
-constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
-constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
-constexpr game::StrImm progs_h_mega_mdl {53706}; // "progs/h_mega.mdl"
-constexpr game::StrImm progs_laser_mdl {55587}; // "progs/laser.mdl"
-constexpr game::StrImm shot_a_laser_met_s_health {61956}; // "shot: a laser met %s (health %g) at %v\n"
-constexpr game::StrImm the_world {55813}; // "the world"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -198,7 +172,7 @@ void Laser_Touch ()
 	}
 	if (!(!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_SILENT)))
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_STATIC);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("enforcer/enfstop.wav"), 1.0f, qk::ATTN_STATIC);
 	}
 	glm::vec3 v0 = E (G->self)->origin;
 	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
@@ -218,13 +192,16 @@ void Laser_Touch ()
 	{
 		if (G->other == G->world)
 		{
-			ternary_77504 = qstr::the_world.id ();
+			ternary_77504 = QS ("the world").id ();
 		}
 		else
 		{
 			ternary_77504 = E (G->other)->classname.id ();
 		}
-		bi::dprint (bi::sprintf (qstr::shot_a_laser_met_s_health, ternary_77504, E (G->other)->health, E (G->self)->origin));
+		bi::dprint (bi::sprintf (QS ("shot: a laser met %s (health %g) at %v\n"),
+		                         ternary_77504,
+		                         E (G->other)->health,
+		                         E (G->self)->origin));
 	}
 	if (E (G->other)->health != 0.0f)
 	{
@@ -245,9 +222,9 @@ void Laser_Touch ()
 Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, float fixedSpeed)
 {
 	QCPP_FN (LaunchLaser);
-	if (QCPP_SEQ (self->classname, qstr::monster_enforcer))
+	if (QCPP_SEQ (self->classname, QS ("monster_enforcer")))
 	{
-		qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS ("enforcer/enfire.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	// QVR: a monster's bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (self, qbi::normalize (vec), qk::VR_AIM_NARROW);
@@ -258,10 +235,10 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, float fixedSpeed)
 	Ent (newmis).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	Ent (newmis).set (&qfields::solid, qk::SOLID_BBOX);
 	Ent (newmis).set (&qfields::effects, qk::EF_DIMLIGHT);
-	Ent (newmis).set (&qfields::classname, qstr::enforcer_laser);
-	bi::setmodel (Ent (newmis), qstr::progs_laser_mdl);
+	Ent (newmis).set (&qfields::classname, QS ("enforcer_laser"));
+	bi::setmodel (Ent (newmis), QS ("progs/laser.mdl"));
 	bi::setsize (Ent (newmis), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	if (QCPP_SEQ (self->classname, qstr::monster_morph))
+	if (QCPP_SEQ (self->classname, QS ("monster_morph")))
 	{
 		if (!self->owner)
 		{
@@ -315,7 +292,7 @@ static void enf_walk1_act (Ent)
 	// void()    enf_walk1    =[    $walk1 ,    enf_walk2    ] {
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("enforcer/idle1.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::ai_walk (2.0f);
 }
@@ -327,7 +304,7 @@ static void enf_run1_act (Ent)
 	// void()    enf_run1    =[    $run1  ,    enf_run2    ] {
 	if (qbi::random () < 0.200000003f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("enforcer/idle1.wav"), 1.0f, qk::ATTN_IDLE);
 	}
 	qc::ai_run (18.0f);
 }
@@ -348,11 +325,11 @@ void enf_pain (Ent self, Ent, float damage)
 	}
 	if (r < 0.5f)
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_pain1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("enforcer/pain1.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_pain2_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS ("enforcer/pain2.wav"), 1.0f, qk::ATTN_NORM);
 	}
 	if (r < 0.200000003f)
 	{
@@ -434,15 +411,15 @@ void enf_die ()
 	}
 	if (self->health < -35.0f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		qc::ThrowHead (self, qstr::progs_h_mega_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("player/udeath.wav"), 1.0f, qk::ATTN_NORM);
+		qc::ThrowHead (self, QS ("progs/h_mega.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib1.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib2.mdl"), self->health);
+		qc::ThrowGib (self, QS ("progs/gib3.mdl"), self->health);
 		qc::EnforcerDrop ();
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_death1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS ("enforcer/death1.wav"), 1.0f, qk::ATTN_NORM);
 	if (qbi::random () > 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::enf_die1));
@@ -472,19 +449,19 @@ void monster_enforcer ()
 	{
 		return;
 	}
-	bi::precache_model2 (qstr::progs_enforcer_mdl);
-	bi::precache_model2 (qstr::progs_h_mega_mdl);
-	bi::precache_model2 (qstr::progs_laser_mdl);
-	bi::precache_sound2 (qstr::enforcer_death1_wav);
-	bi::precache_sound2 (qstr::enforcer_enfire_wav);
-	bi::precache_sound2 (qstr::enforcer_enfstop_wav);
-	bi::precache_sound2 (qstr::enforcer_idle1_wav);
-	bi::precache_sound2 (qstr::enforcer_pain1_wav);
-	bi::precache_sound2 (qstr::enforcer_pain2_wav);
-	bi::precache_sound2 (qstr::enforcer_sight1_wav);
-	bi::precache_sound2 (qstr::enforcer_sight2_wav);
-	bi::precache_sound2 (qstr::enforcer_sight3_wav);
-	bi::precache_sound2 (qstr::enforcer_sight4_wav);
+	bi::precache_model2 (QS ("progs/enforcer.mdl"));
+	bi::precache_model2 (QS ("progs/h_mega.mdl"));
+	bi::precache_model2 (QS ("progs/laser.mdl"));
+	bi::precache_sound2 (QS ("enforcer/death1.wav"));
+	bi::precache_sound2 (QS ("enforcer/enfire.wav"));
+	bi::precache_sound2 (QS ("enforcer/enfstop.wav"));
+	bi::precache_sound2 (QS ("enforcer/idle1.wav"));
+	bi::precache_sound2 (QS ("enforcer/pain1.wav"));
+	bi::precache_sound2 (QS ("enforcer/pain2.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight1.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight2.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight3.wav"));
+	bi::precache_sound2 (QS ("enforcer/sight4.wav"));
 	if ((!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) &&
 	    !E (G->self)->cnt)
 	{
@@ -506,7 +483,7 @@ void monster_enforcer ()
 	}
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
-	bi::setmodel (G->self, qstr::progs_enforcer_mdl);
+	bi::setmodel (G->self, QS ("progs/enforcer.mdl"));
 	bi::setsize (G->self, glm::vec3 (-14.0f, -14.0f, -24.0f), glm::vec3 (14.0f, 14.0f, 28.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_enforcer, $paind7, enf_paind7); // VR: knocked down (vr_knockdown.qc): on a knee: paind7 on rises
 	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_enforcer, 89.0f, game::Fn (fnum::enf_paind7));

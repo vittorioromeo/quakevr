@@ -66,31 +66,6 @@ constexpr int VR_Skewer_CutOn = 3819;
 constexpr int VR_Skewer_AllOff = 3820;
 constexpr int SUB_Remove = 881;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm s_not_skewered_s {58414}; // "%s NOT SKEWERED: %s"
-constexpr game::StrImm s_not_skewered_the_blade_is {58415}; // "%s NOT SKEWERED: the blade is full"
-constexpr game::StrImm s_not_skewered_the_blade_s {58413}; // "%s NOT SKEWERED: the blade's line goes by it"
-constexpr game::StrImm s_skewered_1f_m_s {58416}; // "%s skewered: %.1f m/s"
-constexpr game::StrImm skewer_depth {58404}; // "skewer_depth"
-constexpr game::StrImm skewer_most {58403}; // "skewer_most"
-constexpr game::StrImm skewer_s_bursts_on_what_it {58411}; // "skewer: %s bursts on what it met at %.1f m/s\n"
-constexpr game::StrImm skewer_s_bursts_the_swing_s {58418}; // "skewer: %s bursts: the swing's contact at it, %.1f m/s\n"
-constexpr game::StrImm skewer_s_cut_off_not_onto {58419}; // "skewer: %s cut off, not onto a blade: no edge at the cut\n"
-constexpr game::StrImm skewer_s_cut_off_not_onto_2 {58420}; // "skewer: %s cut off, not onto the blade: it has %g already\n"
-constexpr game::StrImm skewer_s_cut_off_s_onto {58421}; // "skewer: %s cut off %s onto hand %g's blade (its edge %.1f..."
-constexpr game::StrImm skewer_s_falls_off_nl {58405}; // "skewer: %s falls off\n"
-constexpr game::StrImm skewer_s_flung_off_the_edge {58412}; // "skewer: %s flung off the edge: %.1f m/s, stopped to %.1f\n"
-constexpr game::StrImm skewer_s_held_by_hand_g {58407}; // "skewer: %s held by hand %g\n"
-constexpr game::StrImm skewer_s_slid_off_the_tip {58409}; // "skewer: %s slid off the tip\n"
-constexpr game::StrImm skewer_s_taken_by_hand_g {58406}; // "skewer: %s taken by hand %g\n"
-constexpr game::StrImm skewer_s_tugged_off_1f_m {58408}; // "skewer: %s tugged off: %.1f m/s, %.0f cm\n"
-constexpr game::StrImm skewer_the_thrown_s_a_gib {58410}; // "skewer: the thrown %s a gib is on bounced off %s\n"
-constexpr game::StrImm the_level {54288}; // "the level"
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -172,7 +147,7 @@ float VR_Skewer_Most (Ent p, float xHand)
 		                                                         (E (p)->weaponflags * (xHand != qk::cVR_OffHand)) +
 		                                                             (E (p)->weaponflags2 * (xHand == qk::cVR_OffHand)))
 		                                        .bits ())),
-		                           qstr::skewer_most);
+		                           QS ("skewer_most"));
 	}
 	float own = ternary;
 	if (own > 0.0f)
@@ -245,7 +220,7 @@ float VR_Skewer_Place0 (Ent g_)
 		              .id ();
 	}
 	int m = ternary;
-	float share = bi::weaponvalue (Str (m), qstr::skewer_depth);
+	float share = bi::weaponvalue (Str (m), QS ("skewer_depth"));
 	t0 = QI (qbi::cvar_hget (G->cvarh_vr_embed_skewer_depth) * (share > 0.0f ? share : 1.0f));
 	return QF (t0) + (E (g_)->vr_skewer_slot * qbi::cvar_hget (G->cvarh_vr_embed_skewer_gap));
 }
@@ -392,7 +367,7 @@ void VR_Skewer_Off (Ent g_)
 	glm::vec3 ternary, ternary_77509;
 	int p = E (g_)->vr_skewer_p.ofs ();
 	float h = E (g_)->vr_skewer_hand;
-	float inHand = (E (g_)->vr_skewer_w == G->world) && QCPP_SEQ (E (p)->classname, qstr::player);
+	float inHand = (E (g_)->vr_skewer_w == G->world) && QCPP_SEQ (E (p)->classname, QS ("player"));
 	if (E (g_)->vr_skewer_w != G->world)
 	{
 		ternary = E (E (g_)->vr_skewer_w)->velocity;
@@ -431,7 +406,7 @@ void VR_Skewer_Off (Ent g_)
 	qc::VR_Skewer_Clear (g_);
 	qc::VR_Carry_Loose (g_);
 	g_.set (&qfields::velocity, v);
-	bi::dprint (bi::sprintf (qstr::skewer_s_falls_off_nl, E (g_)->classname.bits ()));
+	bi::dprint (bi::sprintf (QS ("skewer: %s falls off\n"), E (g_)->classname.bits ()));
 }
 
 // vr_skewer.qc:295
@@ -455,7 +430,7 @@ void VR_Skewer_Take (Ent g_, Ent p, float xHand)
 	G->vr_carry_asheld = asHeld;
 	qc::VR_Carry_Start (p, xHand, g_);
 	G->vr_carry_asheld = 0.0f;
-	bi::dprint (bi::sprintf (qstr::skewer_s_taken_by_hand_g, E (g_)->classname.bits (), xHand));
+	bi::dprint (bi::sprintf (QS ("skewer: %s taken by hand %g\n"), E (g_)->classname.bits (), xHand));
 }
 
 // vr_skewer.qc:317
@@ -481,7 +456,7 @@ float VR_Skewer_Find (Ent g_)
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = QCPP_SEQ (E (w)->classname, qstr::thrown_weapon);
+			t1 = QCPP_SEQ (E (w)->classname, QS ("thrown_weapon"));
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -492,7 +467,7 @@ float VR_Skewer_Find (Ent g_)
 			goto s256570;
 		return 1.0f;
 	}
-	t0 = QCPP_SEQ (E (p)->classname, qstr::player);
+	t0 = QCPP_SEQ (E (p)->classname, QS ("player"));
 	if (QI (t0))
 	{
 		t1 = E (p)->health > 0.0f;
@@ -526,7 +501,7 @@ s256570:
 		// (on the edge only in the hand that cut it)
 		return 0.0f;
 	}
-	e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	e = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -543,9 +518,9 @@ s256570:
 			g_.set (&qfields::vr_skewer_gentle, 1.0f);
 			return 1.0f;
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("thrown_weapon")).ofs ();
 	}
-	e = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	e = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -592,7 +567,7 @@ s256570:
 			g_.set (&qfields::vr_skewer_grip, 0.0f);
 			return 1.0f;
 		}
-		e = bi::find (Ent (e), fld::classname, qstr::player).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS ("player")).ofs ();
 	}
 	return 0.0f;
 }
@@ -734,7 +709,7 @@ float VR_Skewer_Grip (Ent g_)
 				g_.set (&qfields::vr_skewer_gripv, QV (OFS_RETURN));
 			}
 			qc::VRMeleeHapticByHand (game::self (), h);
-			bi::dprint (bi::sprintf (qstr::skewer_s_held_by_hand_g, E (g_)->classname.bits (), h));
+			bi::dprint (bi::sprintf (QS ("skewer: %s held by hand %g\n"), E (g_)->classname.bits (), h));
 		}
 		return 0.0f;
 	}
@@ -802,7 +777,8 @@ float VR_Skewer_Grip (Ent g_)
 	if (((tugSpeed > 0.0f) && (yank >= tugSpeed) && (stretch >= qbi::max_ (qk::VR_SKEWER_YANK_FROM, tugStretch * 0.5f))) ||
 	    ((tugStretch > 0.0f) && (stretch >= tugStretch)))
 	{
-		bi::dprint (bi::sprintf (qstr::skewer_s_tugged_off_1f_m, E (g_)->classname.bits (), yank, stretch));
+		bi::dprint (
+		    bi::sprintf (QS ("skewer: %s tugged off: %.1f m/s, %.0f cm\n"), E (g_)->classname.bits (), yank, stretch));
 		qc::VR_Skewer_Take (g_, Ent (p), h);
 		return 1.0f;
 	}
@@ -878,7 +854,7 @@ float VR_Skewer_Grip (Ent g_)
 	t11 = 0.0f - qc::VR_Skewer_Radius (g_);
 	if (want <= t11)
 	{
-		bi::dprint (bi::sprintf (qstr::skewer_s_slid_off_the_tip, E (g_)->classname.bits ()));
+		bi::dprint (bi::sprintf (QS ("skewer: %s slid off the tip\n"), E (g_)->classname.bits ()));
 		qc::VR_Skewer_Take (g_, Ent (p), h);
 		return 1.0f;
 	}
@@ -910,9 +886,10 @@ float VR_Skewer_ThrownBounce (Ent g_, Ent w, glm::vec3 xLastV, glm::vec3 xV, flo
 		if (G->trace_fraction < 1.0f && G->trace_ent != E (g_)->vr_skewer_p && (G->trace_ent != g_) &&
 		    ((E (G->trace_ent)->carry_player != E (g_)->vr_skewer_p) || (G->trace_ent == G->world)))
 		{
-			bi::dprint (bi::sprintf (qstr::skewer_the_thrown_s_a_gib,
-			                         E (w)->netname.bits (),
-			                         G->trace_ent == G->world ? qstr::the_level.id () : E (G->trace_ent)->classname.id ()));
+			bi::dprint (
+			    bi::sprintf (QS ("skewer: the thrown %s a gib is on bounced off %s\n"),
+			                 E (w)->netname.bits (),
+			                 G->trace_ent == G->world ? QS ("the level").id () : E (G->trace_ent)->classname.id ()));
 			return 1.0f;
 		}
 		i = i + 1.0f;
@@ -1020,7 +997,9 @@ float VR_Skewer_Impact (Ent g_)
 	{
 		return 0.0f;
 	}
-	bi::dprint (bi::sprintf (qstr::skewer_s_bursts_on_what_it, E (g_)->classname.bits (), qbi::max_ (sp, lastsp)));
+	bi::dprint (bi::sprintf (QS ("skewer: %s bursts on what it met at %.1f m/s\n"),
+	                         E (g_)->classname.bits (),
+	                         qbi::max_ (sp, lastsp)));
 	if (w == G->world.ofs ())
 	{
 		qc::VRMeleeHapticByHand (game::self (), E (g_)->vr_skewer_hand);
@@ -1116,7 +1095,10 @@ s257628:
 	}
 	p = E (g_)->vr_skewer_p.ofs ();
 	v = E (g_)->vr_skewer_peakv + E (p)->velocity;
-	bi::dprint (bi::sprintf (qstr::skewer_s_flung_off_the_edge, E (g_)->classname.bits (), E (g_)->vr_skewer_peak, sp));
+	bi::dprint (bi::sprintf (QS ("skewer: %s flung off the edge: %.1f m/s, stopped to %.1f\n"),
+	                         E (g_)->classname.bits (),
+	                         E (g_)->vr_skewer_peak,
+	                         sp));
 	qc::VR_Skewer_Off (g_);
 	g_.set (&qfields::velocity, v);
 	return 1.0f;
@@ -1275,7 +1257,7 @@ float VR_Skewer_GoesBy (Ent self, float xHand, Ent b)
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_debug_embed) != 0.0f)
 	{
-		bi::embedsay (bi::sprintf (qstr::s_not_skewered_the_blade_s, E (g_)->classname.bits ()));
+		bi::embedsay (bi::sprintf (QS ("%s NOT SKEWERED: the blade's line goes by it"), E (g_)->classname.bits ()));
 	}
 	return 1.0f;
 }
@@ -1317,19 +1299,19 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 	{
 		if (QI (QCPP_SNE (why, G->string_null)))
 		{
-			t1 = bi::sprintf (qstr::s_not_skewered_s, E (g_)->classname.bits (), why).bits ();
+			t1 = bi::sprintf (QS ("%s NOT SKEWERED: %s"), E (g_)->classname.bits (), why).bits ();
 			ternary_77513 = QI (t1);
 		}
 		else
 		{
 			if (slot < 0.0f)
 			{
-				t1 = bi::sprintf (qstr::s_not_skewered_the_blade_is, E (g_)->classname.bits ()).bits ();
+				t1 = bi::sprintf (QS ("%s NOT SKEWERED: the blade is full"), E (g_)->classname.bits ()).bits ();
 				ternary_77514 = QI (t1);
 			}
 			else
 			{
-				ternary_77514 = bi::sprintf (qstr::s_skewered_1f_m_s, E (g_)->classname.bits (), xSpeed).id ();
+				ternary_77514 = bi::sprintf (QS ("%s skewered: %.1f m/s"), E (g_)->classname.bits (), xSpeed).id ();
 			}
 			ternary_77513 = ternary_77514;
 		}
@@ -1446,7 +1428,9 @@ void VR_Skewer_SwingHit (Ent self, float xHand, Ent b)
 		}
 		if (QF (t0) && t1)
 		{
-			bi::dprint (bi::sprintf (qstr::skewer_s_bursts_the_swing_s, E (e)->classname.bits (), E (b)->mh_speed));
+			bi::dprint (bi::sprintf (QS ("skewer: %s bursts: the swing's contact at it, %.1f m/s\n"),
+			                         E (e)->classname.bits (),
+			                         E (b)->mh_speed));
 			qc::VR_Gib_Burst (Ent (e), E (b)->mh_c_dir);
 		}
 		e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
@@ -1524,7 +1508,8 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	}
 	if (hand < 0.0f)
 	{
-		bi::dprint (bi::sprintf (qstr::skewer_s_cut_off_not_onto, E (g_)->classname.bits ()));
+		bi::dprint (
+		    bi::sprintf (QS ("skewer: %s cut off, not onto a blade: no edge at the cut\n"), E (g_)->classname.bits ()));
 		return 0.0f;
 	}
 	float n = 0.0f;
@@ -1539,7 +1524,8 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	}
 	if (n >= qc::VR_Skewer_Most (by, hand))
 	{
-		bi::dprint (bi::sprintf (qstr::skewer_s_cut_off_not_onto_2, E (g_)->classname.bits (), n));
+		bi::dprint (
+		    bi::sprintf (QS ("skewer: %s cut off, not onto the blade: it has %g already\n"), E (g_)->classname.bits (), n));
 		return 0.0f;
 	}
 	qc::VR_Head_StopFlies (g_);
@@ -1612,8 +1598,11 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	g_.set (&qfields::vr_skewer_at, qc::VR_Skewer_ToBasis (c0 - G->vr_skewer_o));
 	qc::VR_Skewer_Place (g_);
 	qc::VRMeleeHapticByHand (game::self (), hand);
-	bi::dprint (
-	    bi::sprintf (qstr::skewer_s_cut_off_s_onto, E (g_)->classname.bits (), E (c)->classname.bits (), hand, bestD));
+	bi::dprint (bi::sprintf (QS ("skewer: %s cut off %s onto hand %g's blade (its edge %.1f units from the cut)\n"),
+	                         E (g_)->classname.bits (),
+	                         E (c)->classname.bits (),
+	                         hand,
+	                         bestD));
 	return 1.0f;
 }
 

@@ -41,28 +41,6 @@ namespace fnum
 constexpr int VR_ImpTest_Target = 4688;
 constexpr int VR_ImpTest_One = 4689;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
-constexpr game::StrImm imptest_ladder_g_on_s_nl {61288}; // "imptest: ladder %g on %s\n"
-constexpr game::StrImm imptest_melee_sound_blade_s_blunt {61291}; // "imptest: melee sound blade %s, blunt %s\n"
-constexpr game::StrImm imptest_nonflesh_g_nl {61290}; // "imptest: nonflesh %g\n"
-constexpr game::StrImm light_torch_small_walltorch {55270}; // "light_torch_small_walltorch"
-constexpr game::StrImm misc_explobox {55114}; // "misc_explobox"
-constexpr game::StrImm monster_knight {53524}; // "monster_knight"
-constexpr game::StrImm n0 {45497}; // "0"
-constexpr game::StrImm n1 {45459}; // "1"
-constexpr game::StrImm player {53483}; // "player"
-constexpr game::StrImm player_axhit1_wav {61173}; // "player/axhit1.wav"
-constexpr game::StrImm vr_crate_piece {55119}; // "vr_crate_piece"
-constexpr game::StrImm vr_debug_impacts {51815}; // "vr_debug_impacts"
-constexpr game::StrImm vr_impact_qc_test {52464}; // "vr_impact_qc_test"
-constexpr game::StrImm vr_imptest_flesh {61286}; // "vr_imptest_flesh"
-constexpr game::StrImm vr_imptest_grenade {61287}; // "vr_imptest_grenade"
-constexpr game::StrImm vr_imptest_nail {61289}; // "vr_imptest_nail"
-constexpr game::StrImm world {58106}; // "world"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -83,35 +61,35 @@ Ent VR_ImpTest_Target (float i, glm::vec3 xAt)
 	int e = bi::spawn ().ofs ();
 	if (i == 1.0f)
 	{
-		ternary = qstr::vr_crate_piece.id ();
+		ternary = QS ("vr_crate_piece").id ();
 	}
 	else
 	{
 		if (i == 2.0f)
 		{
-			ternary_77505 = qstr::misc_explobox.id ();
+			ternary_77505 = QS ("misc_explobox").id ();
 		}
 		else
 		{
 			if (i == 3.0f)
 			{
-				ternary_77506 = qstr::vr_imptest_flesh.id ();
+				ternary_77506 = QS ("vr_imptest_flesh").id ();
 			}
 			else
 			{
 				if (i == 4.0f)
 				{
-					ternary_77507 = qstr::monster_knight.id ();
+					ternary_77507 = QS ("monster_knight").id ();
 				}
 				else
 				{
 					if (i == 5.0f)
 					{
-						ternary_77508 = qstr::light_torch_small_walltorch.id ();
+						ternary_77508 = QS ("light_torch_small_walltorch").id ();
 					}
 					else
 					{
-						ternary_77508 = qstr::vr_imptest_grenade.id ();
+						ternary_77508 = QS ("vr_imptest_grenade").id ();
 					}
 					ternary_77507 = ternary_77508;
 				}
@@ -137,7 +115,8 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	QCPP_FN (VR_ImpTest_One);
 	glm::vec3 dir = qbi::normalize (at - E (xFrom)->origin);
 	G->vr_imptest_calls = G->vr_imptest_calls + 1.0f;
-	bi::bprint (bi::sprintf (qstr::imptest_ladder_g_on_s_nl, k, t == G->world ? qstr::world.id () : E (t)->classname.id ()));
+	bi::bprint (
+	    bi::sprintf (QS ("imptest: ladder %g on %s\n"), k, t == G->world ? QS ("world").id () : E (t)->classname.id ()));
 	int oself = G->self.ofs ();
 	if (k == 1.0f)
 	{
@@ -152,7 +131,7 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	if (k == 2.0f)
 	{
 		int m = bi::spawn ().ofs ();
-		Ent (m).set (&qfields::classname, qstr::vr_imptest_nail);
+		Ent (m).set (&qfields::classname, QS ("vr_imptest_nail"));
 		bi::setorigin (Ent (m), at - (dir * 4.0f));
 		Ent (m).set (&qfields::velocity, dir * 1000.0f);
 		G->trace_plane_normal = glm::vec3 (0.0f, 0.0f, 0.0f) - dir;
@@ -171,7 +150,7 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	if (k == 4.0f)
 	{
 		float fl = qc::VR_HitNonFlesh (t, at, dir, 15.0f);
-		bi::bprint (bi::sprintf (qstr::imptest_nonflesh_g_nl, fl));
+		bi::bprint (bi::sprintf (QS ("imptest: nonflesh %g\n"), fl));
 		return;
 	}
 	if (k == 5.0f)
@@ -186,10 +165,10 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	}
 	if (k == 7.0f)
 	{
-		float t0 = qc::VR_Melee_HitSoundOn (game::self (), t, qstr::player_axhit1_wav, 1.0f).bits ();
-		bi::bprint (bi::sprintf (qstr::imptest_melee_sound_blade_s_blunt,
+		float t0 = qc::VR_Melee_HitSoundOn (game::self (), t, QS ("player/axhit1.wav"), 1.0f).bits ();
+		bi::bprint (bi::sprintf (QS ("imptest: melee sound blade %s, blunt %s\n"),
 		                         t0,
-		                         qc::VR_Melee_HitSoundOn (game::self (), t, qstr::fisthit_wav, 0.0f).bits ()));
+		                         qc::VR_Melee_HitSoundOn (game::self (), t, QS ("fisthit.wav"), 0.0f).bits ()));
 		return;
 	}
 	if (k == 8.0f)
@@ -224,12 +203,12 @@ void VR_ImpTest_Frame ()
 		QCPP_RETURN (0, 342887);
 		return;
 	}
-	I (g::parm0) = qstr::vr_impact_qc_test.id ();
-	I (g::parm1) = qstr::n0.id ();
+	I (g::parm0) = QS ("vr_impact_qc_test").id ();
+	I (g::parm1) = QS ("0").id ();
 	QCPP_BUILTIN (342890, 2, 49); // cvar_set
 	I (g::parm0) = I (g::world);
 	I (g::parm1) = I (g::classname);
-	I (g::parm2) = qstr::player.id ();
+	I (g::parm2) = QS ("player").id ();
 	QCPP_BUILTIN (342894, 3, 17); // find
 	I (l_p) = I (l_return);
 	F (l_locked_8383) = I (l_p) == I (g::world);
@@ -241,8 +220,8 @@ void VR_ImpTest_Frame ()
 	I (g::parm0) = I (g::cvarh_vr_debug_impacts);
 	QCPP_BUILTIN (342900, 1, 241); // cvar_hget
 	I (l_dbg) = I (l_return);
-	I (g::parm0) = qstr::vr_debug_impacts.id ();
-	I (g::parm1) = qstr::n1.id ();
+	I (g::parm0) = QS ("vr_debug_impacts").id ();
+	I (g::parm1) = QS ("1").id ();
 	QCPP_BUILTIN (342904, 2, 49); // cvar_set
 	I (l_locked_8383) = QCPP_LOAD (I (l_p), fld::angles_y);
 	QCPP_MULVF (g::parm0, 53614, l_locked_8383);
@@ -333,7 +312,7 @@ void VR_ImpTest_Frame ()
 	}
 	I (g::parm0) = I (l_dbg);
 	QCPP_BUILTIN (342976, 1, 23); // ftos
-	I (g::parm0) = qstr::vr_debug_impacts.id ();
+	I (g::parm0) = QS ("vr_debug_impacts").id ();
 	I (g::parm1) = I (l_return);
 	QCPP_BUILTIN (342979, 2, 49); // cvar_set
 	I (g::parm0) = PR_SetEngineString ("imptest: %g calls\n");

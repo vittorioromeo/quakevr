@@ -170,144 +170,6 @@ constexpr int GrenadeTouch = 2873;
 constexpr int VR_FuelTank_FreeThink = 19614;
 constexpr int VR_ADGun_PlasmaTouch = 19626;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm a_living_crossbow_knight_near_you {70686}; // "a living crossbow knight near you"
-constexpr game::StrImm a_living_freddie_near_you {70698}; // "a living Freddie near you"
-constexpr game::StrImm a_shot_control {70673}; // "a shot (control)"
-constexpr game::StrImm a_super_nailgun_dropped_g {70700}; // "a super nailgun dropped (%g)"
-constexpr game::StrImm ad_s_bolt_our_hit {70681}; // "AD's bolt, our hit"
-constexpr game::StrImm adfred_freddie_s_super_nailgun_test {70709}; // "adfred: Freddie's super nailgun test %s\n"
-constexpr game::StrImm adfred_s_s_nl {70697}; // "adfred: %s: %s\n"
-constexpr game::StrImm adgun_fly_s_on_s_dealt {70671}; // "adgun fly: %s on %s: dealt %g, burning %g, poisoned %g: %s\n"
-constexpr game::StrImm adgun_fx_s_on_s_dealt {70672}; // "adgun fx: %s on %s: dealt %g, gore %g, wounds %g, blood %g, "
-constexpr game::StrImm adgun_fx_the_monster_is_gone {70670}; // "adgun fx: the monster is gone: FAIL\n"
-constexpr game::StrImm adgun_shots_g_0_3_s {70682}; // "adgun shots: %g: 0.3 s on: %s, %.0f from the muzzle, touc..."
-constexpr game::StrImm adgun_shots_g_its_projectile_s {70679}; // "adgun shots: %g: its projectile %s: %s\n"
-constexpr game::StrImm adgun_shots_g_nothing_fired_fail {70675}; // "adgun shots: %g: nothing fired: FAIL\n"
-constexpr game::StrImm adgun_shots_g_s_box_v {70676}; // "adgun shots: %g: %s, box %v, move %g, solid %g, "
-constexpr game::StrImm adgun_shots_the_grenade_soldier_s {70678}; // "adgun shots: the grenade soldier's grenade is the grenade..."
-constexpr game::StrImm adgun_test_s_s_rounds_g {70669}; // "adgun test: %s (%s): rounds %g -> %g, dealt %g (hits %g):..."
-constexpr game::StrImm adxb_crossbow_test_s_nl {70696}; // "adxb: crossbow test %s\n"
-constexpr game::StrImm adxb_hold_hand_g_weapon_g {70685}; // "adxb: hold (hand %g, weapon %g): muzzle %.1f ahead of the..."
-constexpr game::StrImm adxb_s_s_nl {70684}; // "adxb: %s: %s\n"
-constexpr game::StrImm angles_v_health_g_a_shot {70743}; // "angles %v, health %g; a shot from your eyes meets %s\n"
-constexpr game::StrImm before_not_counted {70683}; // "(before, not counted)"
-constexpr game::StrImm burning_g_poisoned_g_s_nl {70674}; // "burning %g, poisoned %g: %s\n"
-constexpr game::StrImm burst_g_reached_g_fields_made {70764}; // "burst %g, reached %g, fields made %g\n"
-constexpr game::StrImm bursts_g_worn_tanks_made_g {70734}; // "bursts %g, worn tanks made %g, 3D flames made %g (%g now), "
-constexpr game::StrImm cut {54499}; // "cut"
-constexpr game::StrImm damage {61478}; // "damage"
-constexpr game::StrImm drawn_into_the_off_hand_weapon {70694}; // "drawn into the off hand (weapon %g, %g bolts)"
-constexpr game::StrImm fail {53507}; // "FAIL"
-constexpr game::StrImm fields_effects_sent_fire_g_smoke {70736}; // "fields' effects sent: fire %g, smoke %g, cloud %g\n"
-constexpr game::StrImm fire {55238}; // "fire"
-constexpr game::StrImm flying {55791}; // "flying"
-constexpr game::StrImm fuel {53583}; // "fuel"
-constexpr game::StrImm fuel_kept_2f_health_g_cut {70752}; // "fuel kept %.2f, health %g, cut %g, free think %g\n"
-constexpr game::StrImm fueltank_a_burst_flamethrower_in_the {70724}; // "fueltank: a burst flamethrower in the main hand (flags %g)\n"
-constexpr game::StrImm fueltank_dropped_s_from_the_s {70714}; // "fueltank: dropped %s from the %s hand\n"
-constexpr game::StrImm fueltank_g_tanks_g_fuelled_guns {70711}; // "fueltank: %g tanks, %g fuelled guns lying about, %g paire..."
-constexpr game::StrImm fueltank_gun_s_at_v_tank {70710}; // "fueltank: gun %s at %v, tank %s at %v, %.2f m apart\n"
-constexpr game::StrImm fueltank_hands_g_flags_g_clip {70728}; // "fueltank: hands %g (flags %g, clip %g) %g (flags %g, clip..."
-constexpr game::StrImm fueltank_hands_g_g_holsters_g {70712}; // "fueltank: hands %g %g, holsters %g %g\n"
-constexpr game::StrImm fueltank_made_s_its_tank_s {70721}; // "fueltank: made %s, its tank %s\n"
-constexpr game::StrImm fueltank_no_fuelled_gun_lying_about {70715}; // "fueltank: no fuelled gun lying about\n"
-constexpr game::StrImm fueltank_no_fuelled_gun_lying_about_2 {70725}; // "fueltank: no fuelled gun lying about; hands %g (flags %g,..."
-constexpr game::StrImm fueltank_no_tank_to_shoot_nl {70722}; // "fueltank: no tank to shoot\n"
-constexpr game::StrImm fueltank_s_at_v_burst_g {70726}; // "fueltank: %s at %v: burst %g, depleted %g, fuel %g, "
-constexpr game::StrImm fueltank_s_at_v_its_tank {70716}; // "fueltank: %s at %v (its tank %s) %s\n"
-constexpr game::StrImm fueltank_s_in_the_s_hand {70713}; // "fueltank: %s in the %s hand\n"
-constexpr game::StrImm fueltank_s_kicked_from_v_nl {70720}; // "fueltank: %s kicked from %v\n"
-constexpr game::StrImm fueltank_shot_s_s_tank_health {70723}; // "fueltank: shot %s's tank: health %g, burst %g, reached %g..."
-constexpr game::StrImm fueltank_tank_s_carried_by_s {70719}; // "fueltank: tank %s, carried by %s\n"
-constexpr game::StrImm fueltank_the_sprayer_in_holster_0 {70718}; // "fueltank: the sprayer in holster 0, the flamethrower in h..."
-constexpr game::StrImm fuse_2f_speed_0f_ours_g {70677}; // "fuse %.2f, speed %.0f, ours %g\n"
-constexpr game::StrImm gibbed_whole_health_g_gibbed_g {70699}; // "gibbed whole (health %g, gibbed %g)"
-constexpr game::StrImm gone {57367}; // "gone"
-constexpr game::StrImm grenade {53559}; // "grenade"
-constexpr game::StrImm held {54759}; // "held"
-constexpr game::StrImm his_body_gibbed_after_the_cut {70708}; // "his body gibbed after the cut: no second super nailgun (%g)"
-constexpr game::StrImm his_gun_arm_bone_g_cut {70704}; // "his gun arm (bone %g) cut off: %s"
-constexpr game::StrImm holstered_at_the_left_hip_holster {70693}; // "holstered at the left hip (holster %g, model %s, %g bolts..."
-constexpr game::StrImm hosecut_cuts_g_refused_g_gun {70749}; // "hosecut: cuts %g, refused %g; gun %s: burst %g, depleted ..."
-constexpr game::StrImm hosecut_field_s_at_v_1f {70765}; // "hosecut: field %s at %v: %.1f s, reach %.0f, strength %.2f\n"
-constexpr game::StrImm hosecut_hands_emptied_g_g_nl {70754}; // "hosecut: hands emptied (%g %g)\n"
-constexpr game::StrImm hosecut_made_s_its_tank_s {70753}; // "hosecut: made %s, its tank %s\n"
-constexpr game::StrImm hosecut_no_cut_tank_nl {70761}; // "hosecut: no cut tank\n"
-constexpr game::StrImm hosecut_no_gun_lying_with_its {70755}; // "hosecut: no gun lying with its tank\n"
-constexpr game::StrImm hosecut_no_hose_found_across_v {70756}; // "hosecut: no hose found across %v (%g)\n"
-constexpr game::StrImm hosecut_s_still_has_its_tank {70760}; // "hosecut: %s still has its tank: %s\n"
-constexpr game::StrImm hosecut_swept_thing_g_weapon_g {70757}; // "hosecut: swept thing %g (weapon %g, %.0f long, %g lines) ..."
-constexpr game::StrImm hosecut_tank_carried_by_the_main {70762}; // "hosecut: tank carried by the main hand %g, thrown from %v\n"
-constexpr game::StrImm hosecut_the_tank_at_v_0f {70763}; // "hosecut: the tank at %v, %.0f units from where it was thr..."
-constexpr game::StrImm it_lies_s_g_in_it {70706}; // "it lies (%s, %g in it, %.0f from his body)"
-constexpr game::StrImm its_bolt_at_0f_u_s {70689}; // "its bolt at %.0f u/s (setting %g; the knights' %g on this..."
-constexpr game::StrImm its_bolt_leaves_from_the_drawn {70691}; // "its bolt leaves from the drawn bolt's place (%.2f off; la..."
-constexpr game::StrImm its_crossbow_lying_s_g_bolts {70687}; // "its crossbow lying (%s, %g bolts)"
-constexpr game::StrImm its_tank_s_cut_g {70750}; // "its tank %s, cut %g; "
-constexpr game::StrImm killed_health_g {60468}; // "killed (health %g)"
-constexpr game::StrImm main {53500}; // "main"
-constexpr game::StrImm main_hand_fired_bolts_g_g {70692}; // "main hand fired: bolts %g -> %g, the target took %g"
-constexpr game::StrImm missile {55215}; // "missile"
-constexpr game::StrImm monster_army {53651}; // "monster_army"
-constexpr game::StrImm monsters_firing_now_g_streams_ended {70748}; // "monsters firing now %g, streams ended %g (on death or a d..."
-constexpr game::StrImm monsters_streams_ended_g_on_death {70735}; // "monsters' streams ended %g (on death or a drop %g); "
-constexpr game::StrImm n0 {45497}; // "0"
-constexpr game::StrImm n1 {45459}; // "1"
-constexpr game::StrImm no {58129}; // "no"
-constexpr game::StrImm no_piece {70705}; // "no piece"
-constexpr game::StrImm none {53498}; // "none"
-constexpr game::StrImm not_cut {70759}; // "not cut"
-constexpr game::StrImm nothing {54842}; // "nothing"
-constexpr game::StrImm off {53501}; // "off"
-constexpr game::StrImm off_hand_fired_bolts_g_g {70695}; // "off hand fired: bolts %g -> %g, the target took %g"
-constexpr game::StrImm on {58909}; // "on"
-constexpr game::StrImm our_rocket {70680}; // "our rocket"
-constexpr game::StrImm pass {53506}; // "PASS"
-constexpr game::StrImm poison {70641}; // "poison"
-constexpr game::StrImm poisoned_g_1f_s_1f_s {70730}; // "poisoned %g (%.1f/s, %.1f s more)\n"
-constexpr game::StrImm progs_grenade_mdl {54214}; // "progs/grenade.mdl"
-constexpr game::StrImm progs_missile_mdl {56739}; // "progs/missile.mdl"
-constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
-constexpr game::StrImm progs_soldier_mdl {10584}; // "progs/soldier.mdl"
-constexpr game::StrImm rate {70660}; // "rate"
-constexpr game::StrImm removed {70717}; // "removed"
-constexpr game::StrImm rocket {53558}; // "rocket"
-constexpr game::StrImm s_nl {70758}; // "%s\n"
-constexpr game::StrImm speed {70626}; // "speed"
-constexpr game::StrImm splash {70627}; // "splash"
-constexpr game::StrImm strength_2f_loop_step_g_whoosh {70732}; // "strength %.2f, loop step %g, whoosh %s\n"
-constexpr game::StrImm taken {57365}; // "taken"
-constexpr game::StrImm taken_into_the_main_hand_weapon {70688}; // "taken into the main hand (weapon %g, model %s)"
-constexpr game::StrImm taken_into_the_main_hand_weapon_2 {70707}; // "taken into the main hand (weapon %g)"
-constexpr game::StrImm tank_s_at_v_linked_g {70751}; // "tank %s at %v: linked %g, owner %s, force grab %g, "
-constexpr game::StrImm tank_s_force_grab_skips_g {70727}; // "tank %s, force grab skips %g, bursts %g\n"
-constexpr game::StrImm tankfield_hits_on_s_metal_g {70739}; // "tankfield: hits on %s: metal %g, blood particles sent %g\n"
-constexpr game::StrImm tankfield_its_wearer_after_s_wearers {70746}; // "tankfield: its wearer after %s, wearers alerted by their ..."
-constexpr game::StrImm tankfield_killed_s_health_g_firing {70747}; // "tankfield: killed %s (health %g), firing %g: its stream e..."
-constexpr game::StrImm tankfield_no_field_nl {70737}; // "tankfield: no field\n"
-constexpr game::StrImm tankfield_no_tank_to_hit_nl {70738}; // "tankfield: no tank to hit\n"
-constexpr game::StrImm tankfield_no_worn_tank_nl {70741}; // "tankfield: no worn tank\n"
-constexpr game::StrImm tankfield_s_armed_with_s_at {70740}; // "tankfield: %s armed with %s at %v\n"
-constexpr game::StrImm tankfield_s_at_v_1f_s {70731}; // "tankfield: %s at %v: %.1f s left of %.1f, reach %.0f, "
-constexpr game::StrImm tankfield_s_at_v_health_g {70729}; // "tankfield: %s at %v: health %g, burning %g (%.1f s more), "
-constexpr game::StrImm tankfield_shot_s_s_worn_tank {70745}; // "tankfield: shot %s's worn tank: health %g, burst %g, reac..."
-constexpr game::StrImm tankfield_time_2f_g_fields_g {70733}; // "tankfield: time %.2f: %g fields (%g made), %g reached, lo..."
-constexpr game::StrImm tankfield_worn_tank_s_on_s {70742}; // "tankfield: worn tank %s on %s: %.1f forward, %.1f right, ..."
-constexpr game::StrImm the_tank {70744}; // "the tank"
-constexpr game::StrImm there {61806}; // "there"
-constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm vr_adflame {70654}; // "vr_adflame"
-constexpr game::StrImm vr_adgun_target {70668}; // "vr_adgun_target"
-constexpr game::StrImm vr_fueltank {55116}; // "vr_fueltank"
-constexpr game::StrImm vr_tankfield {70642}; // "vr_tankfield"
-constexpr game::StrImm vr_tankflame {70639}; // "vr_tankflame"
-constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
-constexpr game::StrImm world {58106}; // "world"
-constexpr game::StrImm yes {58128}; // "yes"
-} // namespace qstr
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -343,7 +205,7 @@ void VR_ADGun_TestPlace (Ent p, float xDist)
 	if (t == G->world.ofs ())
 	{
 		t = bi::spawn ().ofs ();
-		Ent (t).set (&qfields::classname, qstr::vr_adgun_target);
+		Ent (t).set (&qfields::classname, QS ("vr_adgun_target"));
 		Ent (t).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		Ent (t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
@@ -351,7 +213,7 @@ void VR_ADGun_TestPlace (Ent p, float xDist)
 		Ent (t).set (&qfields::th_die, game::Fn (fnum::VR_ADGun_TestTargetDie));
 		// (not a monster: the monsters' hooks would want its AI)
 		Ent (t).set (&qfields::flags, 0.0f);
-		bi::setmodel (Ent (t), qstr::progs_player_mdl);
+		bi::setmodel (Ent (t), QS ("progs/player.mdl"));
 		bi::setsize (Ent (t), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 		G->vr_adgun_test_target = Ent (t);
 	}
@@ -411,14 +273,14 @@ void VR_ADGun_TestThink ()
 	float ok = (clip < G->vr_adgun_test_clip) && (dealt > 0.0f) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == wid);
 	int model = qc::WeaponIdToModel (wid, 0.0f).id ();
 	float t3 = qc::VR_ADGun_Name (wid).bits ();
-	bi::bprint (bi::sprintf (qstr::adgun_test_s_s_rounds_g,
+	bi::bprint (bi::sprintf (QS ("adgun test: %s (%s): rounds %g -> %g, dealt %g (hits %g): %s\n"),
 	                         t3,
 	                         model,
 	                         G->vr_adgun_test_clip,
 	                         clip,
 	                         dealt,
 	                         G->vr_adgun_hits,
-	                         ok != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
+	                         ok != 0.0f ? QS ("PASS").id () : QS ("FAIL").id ()));
 	qc::VR_Test_Count (ok);
 	G->vr_adgun_test_index = G->vr_adgun_test_index + 1.0f;
 	if ((WID_ADROCKET + G->vr_adgun_test_index) == WID_ADELIMINATOR)
@@ -431,7 +293,7 @@ void VR_ADGun_TestThink ()
 	if (G->vr_adgun_test_index > 8.0f)
 	{
 		qc::VR_Test_Verdict ();
-		bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
+		bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 		bi::remove (G->vr_adgun_test_target);
 		G->vr_adgun_test_target = G->world;
 		bi::remove (G->self);
@@ -484,7 +346,7 @@ void VR_ADGun_FxTestThink ()
 	}
 	if (t0 || t1)
 	{
-		bi::bprint (qstr::adgun_fx_the_monster_is_gone);
+		bi::bprint (QS ("adgun fx: the monster is gone: FAIL\n"));
 		G->vr_test_fail = G->vr_test_fail + 1.0f;
 		bi::remove (G->self);
 		return;
@@ -516,7 +378,7 @@ void VR_ADGun_FxTestThink ()
 			t0 = QF (QCPP_ADDRESS (G->self, fld::attack_finished, 631136));
 			qc::VR_EnemyGun_Attack (qk::cVR_MainHand, wid, 0.0f, QI (t0));
 			int fl = G->world.ofs ();
-			int f2 = bi::find (G->world, fld::classname, qstr::vr_adflame).ofs ();
+			int f2 = bi::find (G->world, fld::classname, QS ("vr_adflame")).ofs ();
 			while (frame.turn () && f2)
 			{
 				t0 = E (f2)->owner.ofs () == p;
@@ -533,7 +395,7 @@ void VR_ADGun_FxTestThink ()
 				{
 					fl = f2;
 				}
-				f2 = bi::find (Ent (f2), fld::classname, qstr::vr_adflame).ofs ();
+				f2 = bi::find (Ent (f2), fld::classname, QS ("vr_adflame")).ofs ();
 			}
 			if ((fl != G->world.ofs ()) && (!G->vr_adgun_t73_fly))
 			{
@@ -574,20 +436,20 @@ void VR_ADGun_FxTestThink ()
 		}
 		ok = ok && ternary_77517;
 		t1 = qc::VR_ADGun_Name (wid).bits ();
-		bi::bprint (bi::sprintf (qstr::adgun_fly_s_on_s_dealt,
+		bi::bprint (bi::sprintf (QS ("adgun fly: %s on %s: dealt %g, burning %g, poisoned %g: %s\n"),
 		                         t1,
 		                         E (m)->classname.bits (),
 		                         dealt,
 		                         burning,
 		                         poisoned,
-		                         ok != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
+		                         ok != 0.0f ? QS ("PASS").id () : QS ("FAIL").id ()));
 		qc::VR_Test_Count (ok);
 		G->vr_adgun_test_step = 0.0f;
 		G->vr_adgun_t73_phase = ph + 1.0f;
 		if (G->vr_adgun_t73_phase > 1.0f)
 		{
 			qc::VR_Test_Verdict ();
-			bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
+			bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 			bi::remove (G->self);
 			return;
 		}
@@ -609,19 +471,26 @@ void VR_ADGun_FxTestThink ()
 	}
 	else
 	{
-		ternary_77520 = qstr::a_shot_control.id ();
+		ternary_77520 = QS ("a shot (control)").id ();
 	}
-	bi::bprint (
-	    bi::sprintf (qstr::adgun_fx_s_on_s_dealt, ternary_77520, E (m)->classname.bits (), dealt, gore, wound, blood));
-	bi::bprint (
-	    bi::sprintf (qstr::burning_g_poisoned_g_s_nl, burning, poisoned, ok != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
+	bi::bprint (bi::sprintf (QS ("adgun fx: %s on %s: dealt %g, gore %g, wounds %g, blood %g, "),
+	                         ternary_77520,
+	                         E (m)->classname.bits (),
+	                         dealt,
+	                         gore,
+	                         wound,
+	                         blood));
+	bi::bprint (bi::sprintf (QS ("burning %g, poisoned %g: %s\n"),
+	                         burning,
+	                         poisoned,
+	                         ok != 0.0f ? QS ("PASS").id () : QS ("FAIL").id ()));
 	qc::VR_Test_Count (ok);
 	G->vr_adgun_test_step = 0.0f;
 	G->vr_adgun_t73_phase = ph + 1.0f;
 	if (G->vr_adgun_t73_phase > 2.0f)
 	{
 		qc::VR_Test_Verdict ();
-		bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
+		bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 		bi::remove (G->self);
 		return;
 	}
@@ -665,7 +534,7 @@ void VR_ADGun_ShotsTestThink ()
 			Ent (og).set (&qfields::owner, G->self);
 			Ent (og).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 			Ent (og).set (&qfields::solid, qk::SOLID_BBOX);
-			Ent (og).set (&qfields::classname, qstr::grenade);
+			Ent (og).set (&qfields::classname, QS ("grenade"));
 			glm::vec3 v3 = qc::VRGetWeaponFireRotFwd (game::self (), qk::cVR_MainHand) * 600.0f;
 			Ent (og).set (&qfields::velocity,
 			              v3 + qc::vrProjectileVelocity (game::self (), qk::cVR_MainHand, qk::VR_PROJK_LOBBED));
@@ -695,7 +564,7 @@ void VR_ADGun_ShotsTestThink ()
 		else
 		{
 			float t1 = ph == 4.0f;
-			int cn = (ph <= 1.0f) || t1 ? qstr::grenade.id () : qstr::missile.id ();
+			int cn = (ph <= 1.0f) || t1 ? QS ("grenade").id () : QS ("missile").id ();
 			int g_ = bi::find (G->world, fld::classname, Str (cn)).ofs ();
 			while (frame.turn () && (g_ != G->world.ofs ()))
 			{
@@ -714,7 +583,7 @@ void VR_ADGun_ShotsTestThink ()
 		G->vr_adgun_t90_shot = Ent (s);
 		if (s == G->world.ofs ())
 		{
-			bi::bprint (bi::sprintf (qstr::adgun_shots_g_nothing_fired_fail, ph));
+			bi::bprint (bi::sprintf (QS ("adgun shots: %g: nothing fired: FAIL\n"), ph));
 			G->vr_test_fail = G->vr_test_fail + 1.0f;
 			G->vr_adgun_test_step = 20.0f;
 			// (marked: this test's)
@@ -742,9 +611,13 @@ void VR_ADGun_ShotsTestThink ()
 			{
 				funcs = E (s)->touch == game::Fn (fnum::VR_ADGun_PlasmaTouch);
 			}
-			bi::bprint (
-			    bi::sprintf (qstr::adgun_shots_g_s_box_v, ph, E (s)->model.bits (), E (s)->size, E (s)->movetype, E (s)->solid));
-			bi::bprint (bi::sprintf (qstr::fuse_2f_speed_0f_ours_g, fuse, spd, funcs));
+			bi::bprint (bi::sprintf (QS ("adgun shots: %g: %s, box %v, move %g, solid %g, "),
+			                         ph,
+			                         E (s)->model.bits (),
+			                         E (s)->size,
+			                         E (s)->movetype,
+			                         E (s)->solid));
+			bi::bprint (bi::sprintf (QS ("fuse %.2f, speed %.0f, ours %g\n"), fuse, spd, funcs));
 			if (ph == 0.0f)
 			{
 				G->vr_adgun_t90_gsize = E (s)->size;
@@ -756,22 +629,22 @@ void VR_ADGun_ShotsTestThink ()
 			}
 			else if (ph == 1.0f)
 			{
-				float same = G->vr_adgun_t90_gfuncs && funcs && QCPP_SEQ (E (s)->model, qstr::progs_grenade_mdl) &&
+				float same = G->vr_adgun_t90_gfuncs && funcs && QCPP_SEQ (E (s)->model, QS ("progs/grenade.mdl")) &&
 				             qveq (E (s)->size, G->vr_adgun_t90_gsize) && (E (s)->movetype == G->vr_adgun_t90_gmove) &&
 				             (E (s)->solid == G->vr_adgun_t90_gsolid) &&
 				             (qbi::fabs (fuse - G->vr_adgun_t90_gfuse) < 0.0599999987f) &&
 				             (qbi::fabs (spd - G->vr_adgun_t90_gspeed) < (0.0500000007f * spd));
-				bi::bprint (bi::sprintf (qstr::adgun_shots_the_grenade_soldier_s,
-				                         same != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
+				bi::bprint (bi::sprintf (QS ("adgun shots: the grenade soldier's grenade is the grenade launcher's: %s\n"),
+				                         same != 0.0f ? QS ("PASS").id () : QS ("FAIL").id ()));
 				qc::VR_Test_Count (same);
 			}
 			else if (ph != 4.0f)
 			{
-				float own = funcs && ((ph == 3.0f) || QCPP_SEQ (E (s)->model, qstr::progs_missile_mdl));
-				bi::bprint (bi::sprintf (qstr::adgun_shots_g_its_projectile_s,
+				float own = funcs && ((ph == 3.0f) || QCPP_SEQ (E (s)->model, QS ("progs/missile.mdl")));
+				bi::bprint (bi::sprintf (QS ("adgun shots: %g: its projectile %s: %s\n"),
 				                         ph,
-				                         ph == 2.0f ? qstr::our_rocket.id () : qstr::ad_s_bolt_our_hit.id (),
-				                         own != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
+				                         ph == 2.0f ? QS ("our rocket").id () : QS ("AD's bolt, our hit").id (),
+				                         own != 0.0f ? QS ("PASS").id () : QS ("FAIL").id ()));
 				qc::VR_Test_Count (own);
 			}
 		}
@@ -783,15 +656,15 @@ void VR_ADGun_ShotsTestThink ()
 		float alive = (E (t)->vr_adgun_wid == (-1.0f - ph)) && QCPP_SEQ (E (t)->model, G->vr_adgun_t90_model);
 		float d = alive != 0.0f ? qbi::vlen (E (t)->origin - G->vr_adgun_t90_from) : 0.0f;
 		float ok = (alive && (E (t)->carry_player == G->world)) && (d >= 90.0f);
-		int ternary_77528 = alive != 0.0f ? (E (t)->carry_player != G->world ? qstr::held.id () : qstr::flying.id ())
-		                                  : qstr::gone.id ();
-		bi::bprint (
-		    bi::sprintf (qstr::adgun_shots_g_0_3_s,
-		                 ph,
-		                 ternary_77528,
-		                 d,
-		                 G->vr_owner_touches,
-		                 ph == 4.0f ? qstr::before_not_counted.id () : (ok != 0.0f ? qstr::pass.id () : qstr::fail.id ())));
+		int ternary_77528 = alive != 0.0f ? (E (t)->carry_player != G->world ? QS ("held").id () : QS ("flying").id ())
+		                                  : QS ("gone").id ();
+		bi::bprint (bi::sprintf (QS ("adgun shots: %g: 0.3 s on: %s, %.0f from the muzzle, touches of its firer %g: %s\n"),
+		                         ph,
+		                         ternary_77528,
+		                         d,
+		                         G->vr_owner_touches,
+		                         ph == 4.0f ? QS ("(before, not counted)").id ()
+		                                    : (ok != 0.0f ? QS ("PASS").id () : QS ("FAIL").id ())));
 		if (ph != 4.0f)
 		{
 			qc::VR_Test_Count (ok);
@@ -807,7 +680,7 @@ void VR_ADGun_ShotsTestThink ()
 	if (G->vr_adgun_t90_phase > 4.0f)
 	{
 		qc::VR_Test_Verdict ();
-		bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
+		bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 		bi::remove (G->self);
 		return;
 	}
@@ -839,13 +712,13 @@ void VR_ADXbow_Report (Str xWhat, float xOk)
 	int ternary;
 	if (xOk != 0.0f)
 	{
-		ternary = qstr::pass.id ();
+		ternary = QS ("PASS").id ();
 	}
 	else
 	{
-		ternary = qstr::fail.id ();
+		ternary = QS ("FAIL").id ();
 	}
-	bi::bprint (bi::sprintf (qstr::adxb_s_s_nl, xWhat, ternary));
+	bi::bprint (bi::sprintf (QS ("adxb: %s: %s\n"), xWhat, ternary));
 	G->vr_adxb_ok = G->vr_adxb_ok && xOk;
 }
 
@@ -863,12 +736,13 @@ void VR_ADXbow_Hold (Ent p, float xHand)
 		bi::makevectors (qc::VRGetWeaponFireRot (game::self (), xHand));
 	}
 	float t8 = (E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand));
-	bi::bprint (bi::sprintf (qstr::adxb_hold_hand_g_weapon_g,
-	                         xHand,
-	                         t8,
-	                         qdot (toMuzzle, G->v_forward),
-	                         qdot (toMuzzle, G->v_right),
-	                         qdot (toMuzzle, G->v_up)));
+	bi::bprint (
+	    bi::sprintf (QS ("adxb: hold (hand %g, weapon %g): muzzle %.1f ahead of the hand along the shot, %.1f right, %.1f up\n"),
+	                 xHand,
+	                 t8,
+	                 qdot (toMuzzle, G->v_forward),
+	                 qdot (toMuzzle, G->v_right),
+	                 qdot (toMuzzle, G->v_up)));
 }
 
 // vr_ad_enemyguns_test.qc:422
@@ -913,14 +787,14 @@ void VR_ADXbow_Think ()
 			}
 			m = bi::nextent (Ent (m)).ofs ();
 		}
-		qc::VR_ADXbow_Report (qstr::a_living_crossbow_knight_near_you, float (k != G->world.ofs ()));
+		qc::VR_ADXbow_Report (QS ("a living crossbow knight near you"), float (k != G->world.ofs ()));
 		if (!k)
 		{
 			bi::remove (G->self);
 			return;
 		}
 		qc::T_Damage (Ent (k), Ent (p), Ent (p), E (k)->health + 5.0f);
-		bi::sprintf (qstr::killed_health_g, E (k)->health);
+		bi::sprintf (QS ("killed (health %g)"), E (k)->health);
 		qc::VR_ADXbow_Report (Str (QI (F (OFS_RETURN))), float (E (k)->health <= 0.0f));
 		G->vr_adxb_step = 1.0f;
 		// (the drop lands)
@@ -930,17 +804,17 @@ void VR_ADXbow_Think ()
 	if (G->vr_adxb_step == 1.0f)
 	{
 		int w = G->world.ofs ();
-		int t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+		int t = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 		while (frame.turn () && t)
 		{
 			if (E (t)->weapon == WID_ADCROSSBOW)
 			{
 				w = t;
 			}
-			t = bi::find (Ent (t), fld::classname, qstr::thrown_weapon).ofs ();
+			t = bi::find (Ent (t), fld::classname, QS ("thrown_weapon")).ofs ();
 		}
-		bi::sprintf (qstr::its_crossbow_lying_s_g_bolts,
-		             w ? E (w)->model.id () : qstr::none.id (),
+		bi::sprintf (QS ("its crossbow lying (%s, %g bolts)"),
+		             w ? E (w)->model.id () : QS ("none").id (),
 		             w ? E (E (w)->weaponinst)->wi_clip : 0.0f);
 		t0 = w != G->world.ofs ();
 		t1 = F (OFS_RETURN);
@@ -963,7 +837,7 @@ void VR_ADXbow_Think ()
 		qc::VR_ADWeapons_Take (Ent (p), Ent (w));
 		// VR_ADXbow_Report(sprintf("taken into the main hand (weapon %g, model %s)", VRGetEntWeapon(p, cVR_MainHand),
 		// p.weaponmodel), VRGetEntWeapon(p, cVR_MainHand) == WID_ADCROSSBOW);
-		t2 = bi::sprintf (qstr::taken_into_the_main_hand_weapon,
+		t2 = bi::sprintf (QS ("taken into the main hand (weapon %g, model %s)"),
 		                  E (p)->weapon + (E (p)->weapon2 * 0.0f),
 		                  E (p)->weaponmodel.bits ())
 		         .bits ();
@@ -1007,7 +881,11 @@ void VR_ADXbow_Think ()
 		{
 			ternary_77519 = 0.0f;
 		}
-		bi::sprintf (qstr::its_bolt_at_0f_u_s, bspeed, bwant, t5, ternary_77519);
+		bi::sprintf (QS ("its bolt at %.0f u/s (setting %g; the knights' %g on this skill, 700 on normal), along the shot %.4f"),
+		             bspeed,
+		             bwant,
+		             t5,
+		             ternary_77519);
 		t2 = bspeed > 0.0f;
 		t5 = F (OFS_RETURN);
 		if (QI (t2))
@@ -1023,7 +901,7 @@ void VR_ADXbow_Think ()
 			t6 = t6 > 0.999000013f;
 		}
 		qc::VR_ADXbow_Report (Str (QI (t5)), float (t2 && t6));
-		bi::sprintf (qstr::its_bolt_leaves_from_the_drawn,
+		bi::sprintf (QS ("its bolt leaves from the drawn bolt's place (%.2f off; launch offset %v)"),
 		             bspeed > 0.0f ? qbi::vlen (E (bolt)->origin - groove) : -1.0f,
 		             E (p)->launchofs);
 		t2 = bspeed > 0.0f;
@@ -1047,7 +925,7 @@ void VR_ADXbow_Think ()
 	{
 		hit = 100000.0f - E (G->vr_adgun_test_target)->health;
 		F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
-		bi::sprintf (qstr::main_hand_fired_bolts_g_g, G->vr_adxb_clip, F (OFS_RETURN), hit);
+		bi::sprintf (QS ("main hand fired: bolts %g -> %g, the target took %g"), G->vr_adxb_clip, F (OFS_RETURN), hit);
 		t2 = hit > 0.0f;
 		t5 = F (OFS_RETURN);
 		if (QI (t2))
@@ -1074,7 +952,7 @@ void VR_ADXbow_Think ()
 		G->self = Ent (was);
 		// p.holsterweaponmodel2, hinst ? hinst.wi_clip : -1, VRGetEntWeapon(p, cVR_MainHand)),
 		// freeHip && inHolster == WID_ADCROSSBOW && p.holsterweaponmodel2 == WeaponIdToModel(WID_ADCROSSBOW, 0) &&
-		t6 = bi::sprintf (qstr::holstered_at_the_left_hip_holster,
+		t6 = bi::sprintf (QS ("holstered at the left hip (holster %g, model %s, %g bolts; hand %g)"),
 		                  inHolster,
 		                  E (p)->holsterweaponmodel2.bits (),
 		                  hinst ? E (hinst)->wi_clip : -1.0f,
@@ -1101,7 +979,7 @@ void VR_ADXbow_Think ()
 		t11 = (E (p)->weapon * 0.0f) + E (p)->weapon2;
 		// VRGetEntWeaponClip(p, cVR_OffHand)), VRGetEntWeapon(p, cVR_OffHand) == WID_ADCROSSBOW &&
 		float t92 = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_OffHand);
-		t11 = bi::sprintf (qstr::drawn_into_the_off_hand_weapon, t11, t92).bits ();
+		t11 = bi::sprintf (QS ("drawn into the off hand (weapon %g, %g bolts)"), t11, t92).bits ();
 		t15 = QI (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 28.0f);
 		if (t15)
 		{
@@ -1121,7 +999,7 @@ void VR_ADXbow_Think ()
 	}
 	hit = 100000.0f - E (G->vr_adgun_test_target)->health;
 	F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_OffHand);
-	bi::sprintf (qstr::off_hand_fired_bolts_g_g, G->vr_adxb_clip, F (OFS_RETURN), hit);
+	bi::sprintf (QS ("off hand fired: bolts %g -> %g, the target took %g"), G->vr_adxb_clip, F (OFS_RETURN), hit);
 	t11 = hit > 0.0f;
 	t15 = QI (F (OFS_RETURN));
 	if (QI (t11))
@@ -1131,8 +1009,9 @@ void VR_ADXbow_Think ()
 	}
 	qc::VR_ADXbow_Report (Str (t15), float (t11 && t16));
 	qc::VR_ADXbow_Hold (Ent (p), qk::cVR_OffHand);
-	bi::bprint (bi::sprintf (qstr::adxb_crossbow_test_s_nl, G->vr_adxb_ok != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
-	bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_adxb_grip).bits ())));
+	bi::bprint (
+	    bi::sprintf (QS ("adxb: crossbow test %s\n"), G->vr_adxb_ok != 0.0f ? QS ("PASS").id () : QS ("FAIL").id ()));
+	bi::cvar_set (QS ("vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adxb_grip).bits ())));
 	bi::remove (G->vr_adgun_test_target);
 	G->vr_adgun_test_target = G->world;
 	bi::remove (G->self);
@@ -1145,13 +1024,13 @@ void VR_ADFred_Report (Str xWhat, float xOk)
 	int ternary;
 	if (xOk != 0.0f)
 	{
-		ternary = qstr::pass.id ();
+		ternary = QS ("PASS").id ();
 	}
 	else
 	{
-		ternary = qstr::fail.id ();
+		ternary = QS ("FAIL").id ();
 	}
-	bi::bprint (bi::sprintf (qstr::adfred_s_s_nl, xWhat, ternary));
+	bi::bprint (bi::sprintf (QS ("adfred: %s: %s\n"), xWhat, ternary));
 	G->vr_adfred_ok = G->vr_adfred_ok && xOk;
 }
 
@@ -1191,7 +1070,7 @@ void VR_ADFred_Think ()
 			}
 			m = bi::nextent (Ent (m)).ofs ();
 		}
-		qc::VR_ADFred_Report (qstr::a_living_freddie_near_you, float (k != G->world.ofs ()));
+		qc::VR_ADFred_Report (QS ("a living Freddie near you"), float (k != G->world.ofs ()));
 		if (!k)
 		{
 			bi::remove (G->self);
@@ -1204,9 +1083,9 @@ void VR_ADFred_Think ()
 			// (gibbed whole: far past his gib health)
 			Ent (k).set (&qfields::health, 1.0f);
 			qc::T_Damage (Ent (k), Ent (p), Ent (p), 1000.0f);
-			bi::sprintf (qstr::gibbed_whole_health_g_gibbed_g, E (k)->health, E (k)->ad_gibbed);
+			bi::sprintf (QS ("gibbed whole (health %g, gibbed %g)"), E (k)->health, E (k)->ad_gibbed);
 			qc::VR_ADFred_Report (Str (QI (F (OFS_RETURN))), E (k)->ad_gibbed);
-			bi::sprintf (qstr::a_super_nailgun_dropped_g, G->vr_adgun_freddie_drops - G->vr_adfred_drops);
+			bi::sprintf (QS ("a super nailgun dropped (%g)"), G->vr_adgun_freddie_drops - G->vr_adfred_drops);
 			qc::VR_ADFred_Report (Str (QI (F (OFS_RETURN))),
 			                      float (G->vr_adgun_freddie_drops == (G->vr_adfred_drops + 1.0f)));
 			G->vr_adfred_step = 2.0f;
@@ -1217,7 +1096,7 @@ void VR_ADFred_Think ()
 		// (killed, not gibbed: a body to cut)
 		Ent (k).set (&qfields::health, 1.0f);
 		qc::T_Damage (Ent (k), Ent (p), Ent (p), 5.0f);
-		bi::sprintf (qstr::killed_health_g, E (k)->health);
+		bi::sprintf (QS ("killed (health %g)"), E (k)->health);
 		qc::VR_ADFred_Report (Str (QI (F (OFS_RETURN))), float (E (k)->health <= 0.0f));
 		G->vr_adfred_step = 1.0f;
 		game::self ().set (&qfields::nextthink, G->time + 0.300000012f);
@@ -1233,12 +1112,12 @@ void VR_ADFred_Think ()
 		                             qk::QVR_DECAP_SWING,
 		                             qk::VR_AD_FREDDIE_GUNBONE,
 		                             0.0f);
-		qc::VR_ADFred_Report (Str (QI (bi::sprintf (qstr::his_gun_arm_bone_g_cut,
+		qc::VR_ADFred_Report (Str (QI (bi::sprintf (QS ("his gun arm (bone %g) cut off: %s"),
 		                                            4.0f,
-		                                            G->vr_limb_last ? E (G->vr_limb_last)->model.id () : qstr::no_piece.id ())
+		                                            G->vr_limb_last ? E (G->vr_limb_last)->model.id () : QS ("no piece").id ())
 		                                   .bits ())),
 		                      cut);
-		bi::sprintf (qstr::a_super_nailgun_dropped_g, G->vr_adgun_freddie_drops - G->vr_adfred_drops);
+		bi::sprintf (QS ("a super nailgun dropped (%g)"), G->vr_adgun_freddie_drops - G->vr_adfred_drops);
 		qc::VR_ADFred_Report (Str (QI (F (OFS_RETURN))), float (G->vr_adgun_freddie_drops == (G->vr_adfred_drops + 1.0f)));
 		G->vr_adfred_step = 2.0f;
 		// (the drop lands)
@@ -1246,17 +1125,17 @@ void VR_ADFred_Think ()
 		return;
 	}
 	int w = G->world.ofs ();
-	int t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	int t = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 	while (frame.turn () && t)
 	{
 		if (E (t)->weapon == WID_SUPER_NAILGUN)
 		{
 			w = t;
 		}
-		t = bi::find (Ent (t), fld::classname, qstr::thrown_weapon).ofs ();
+		t = bi::find (Ent (t), fld::classname, QS ("thrown_weapon")).ofs ();
 	}
-	bi::sprintf (qstr::it_lies_s_g_in_it,
-	             w ? E (w)->model.id () : qstr::none.id (),
+	bi::sprintf (QS ("it lies (%s, %g in it, %.0f from his body)"),
+	             w ? E (w)->model.id () : QS ("none").id (),
 	             w ? E (E (w)->weaponinst)->wi_clip : 0.0f,
 	             w ? qbi::vlen (E (w)->origin - E (E (G->self)->enemy)->origin) : -1.0f);
 	t0 = w != G->world.ofs ();
@@ -1277,7 +1156,7 @@ void VR_ADFred_Think ()
 		qc::VR_ADWeapons_Take (Ent (p), Ent (w));
 		// VR_ADFred_Report(sprintf("taken into the main hand (weapon %g)", VRGetEntWeapon(p, cVR_MainHand)),
 		// VRGetEntWeapon(p, cVR_MainHand) == WID_SUPER_NAILGUN);
-		t2 = bi::sprintf (qstr::taken_into_the_main_hand_weapon_2, E (p)->weapon + (E (p)->weapon2 * 0.0f)).bits ();
+		t2 = bi::sprintf (QS ("taken into the main hand (weapon %g)"), E (p)->weapon + (E (p)->weapon2 * 0.0f)).bits ();
 		qc::VR_ADFred_Report (Str (QI (t2)), (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 7.0f);
 	}
 	if (!G->vr_adfred_gib && (E (E (G->self)->enemy)->ad_classtype == qk::ad_CT_MONFREDDIE) &&
@@ -1288,12 +1167,13 @@ void VR_ADFred_Think ()
 			const SelfScope selfScope (E (G->self)->enemy);
 			qc::ad_monster_ThrowGib ();
 		}
-		bi::sprintf (qstr::his_body_gibbed_after_the_cut, G->vr_adgun_freddie_drops - G->vr_adfred_drops);
+		bi::sprintf (QS ("his body gibbed after the cut: no second super nailgun (%g)"),
+		             G->vr_adgun_freddie_drops - G->vr_adfred_drops);
 		qc::VR_ADFred_Report (Str (QI (F (OFS_RETURN))),
 		                      float (E (E (G->self)->enemy)->ad_gibbed && (G->vr_adgun_freddie_drops == G->vr_adfred_drops)));
 	}
-	bi::bprint (bi::sprintf (qstr::adfred_freddie_s_super_nailgun_test,
-	                         G->vr_adfred_ok != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
+	bi::bprint (bi::sprintf (QS ("adfred: Freddie's super nailgun test %s\n"),
+	                         G->vr_adfred_ok != 0.0f ? QS ("PASS").id () : QS ("FAIL").id ()));
 	bi::remove (G->self);
 }
 
@@ -1303,7 +1183,7 @@ Ent AD_FuelTank_Nearest (Ent p)
 	QCPP_FN (AD_FuelTank_Nearest);
 	float t2 = F (77504); // (read before written on a path: the VM's slot)
 	int best = G->world.ofs ();
-	int t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	int t = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 	while (frame.turn () && t)
 	{
 		float t0 = qc::VR_FuelTank_Fuelled (E (t)->weapon);
@@ -1322,7 +1202,7 @@ Ent AD_FuelTank_Nearest (Ent p)
 		{
 			best = t;
 		}
-		t = bi::find (Ent (t), fld::classname, qstr::thrown_weapon).ofs ();
+		t = bi::find (Ent (t), fld::classname, QS ("thrown_weapon")).ofs ();
 	}
 	return Ent (best);
 }
@@ -1344,7 +1224,7 @@ void AD_FuelTankTest (float request, Ent p)
 		int e = bi::nextent (G->world).ofs ();
 		while (frame.turn () && e)
 		{
-			if (QCPP_SEQ (E (e)->classname, qstr::vr_fueltank))
+			if (QCPP_SEQ (E (e)->classname, QS ("vr_fueltank")))
 			{
 				tanks = tanks + 1.0f;
 				int g_ = qc::VR_FuelTank_Gun (Ent (e)).ofs ();
@@ -1353,7 +1233,7 @@ void AD_FuelTankTest (float request, Ent p)
 					paired = paired + 1.0f;
 					t0 = qbi::vlen (E (e)->origin - E (g_)->origin);
 					t0 = t0 / qc::VRMetersToUnits ();
-					bi::bprint (bi::sprintf (qstr::fueltank_gun_s_at_v_tank,
+					bi::bprint (bi::sprintf (QS ("fueltank: gun %s at %v, tank %s at %v, %.2f m apart\n"),
 					                         E (g_)->netname.bits (),
 					                         E (g_)->origin,
 					                         E (e)->model.bits (),
@@ -1367,7 +1247,7 @@ void AD_FuelTankTest (float request, Ent p)
 			}
 			else
 			{
-				t0 = QCPP_SEQ (E (e)->classname, qstr::thrown_weapon);
+				t0 = QCPP_SEQ (E (e)->classname, QS ("thrown_weapon"));
 				if (QI (t0))
 				{
 					t90 = qc::VR_FuelTank_Fuelled (E (e)->weapon);
@@ -1381,8 +1261,14 @@ void AD_FuelTankTest (float request, Ent p)
 			e = bi::nextent (Ent (e)).ofs ();
 		}
 		bi::bprint (
-		    bi::sprintf (qstr::fueltank_g_tanks_g_fuelled_guns, tanks, guns, paired, orphans, bare, G->vr_fueltank_made));
-		bi::bprint (bi::sprintf (qstr::fueltank_hands_g_g_holsters_g,
+		    bi::sprintf (QS ("fueltank: %g tanks, %g fuelled guns lying about, %g paired, %g orphan tanks, %g guns without a tank; %g made\n"),
+		                 tanks,
+		                 guns,
+		                 paired,
+		                 orphans,
+		                 bare,
+		                 G->vr_fueltank_made));
+		bi::bprint (bi::sprintf (QS ("fueltank: hands %g %g, holsters %g %g\n"),
 		                         E (p)->weapon,
 		                         E (p)->weapon2,
 		                         E (p)->holsterweapon0,
@@ -1401,8 +1287,9 @@ void AD_FuelTankTest (float request, Ent p)
 		qc::W_SetCurrentAmmoFor (game::self (), hand);
 		G->self = Ent (was);
 		int t92 = qc::VR_ADGun_Name (gw).id ();
-		bi::bprint (
-		    bi::sprintf (qstr::fueltank_s_in_the_s_hand, QF (t92), request == 151.0f ? qstr::main.id () : qstr::off.id ()));
+		bi::bprint (bi::sprintf (QS ("fueltank: %s in the %s hand\n"),
+		                         QF (t92),
+		                         request == 151.0f ? QS ("main").id () : QS ("off").id ()));
 		return;
 	}
 	if ((request == 153.0f) || (request == 154.0f))
@@ -1413,9 +1300,9 @@ void AD_FuelTankTest (float request, Ent p)
 		qc::DropWeaponInHand (game::self (), p, dh, dw, (E (p)->weaponflags * (dh != 0.0f)) + (E (p)->weaponflags2 * (dh == 0.0f)));
 		G->self = Ent (was);
 		int t93 = qc::WeaponIdToWeaponName (dw).id ();
-		bi::bprint (bi::sprintf (qstr::fueltank_dropped_s_from_the_s,
+		bi::bprint (bi::sprintf (QS ("fueltank: dropped %s from the %s hand\n"),
 		                         QF (t93),
-		                         request == 153.0f ? qstr::main.id () : qstr::off.id ()));
+		                         request == 153.0f ? QS ("main").id () : QS ("off").id ()));
 		return;
 	}
 	if ((request == 155.0f) || (request == 157.0f))
@@ -1423,15 +1310,15 @@ void AD_FuelTankTest (float request, Ent p)
 		int n = qc::AD_FuelTank_Nearest (p).ofs ();
 		if (!n)
 		{
-			bi::bprint (qstr::fueltank_no_fuelled_gun_lying_about);
+			bi::bprint (QS ("fueltank: no fuelled gun lying about\n"));
 			return;
 		}
-		int ternary_77519 = QI (qc::VR_FuelTank_Of (Ent (n)).bits ()) ? qstr::there.id () : qstr::none.id ();
-		bi::bprint (bi::sprintf (qstr::fueltank_s_at_v_its_tank,
+		int ternary_77519 = QI (qc::VR_FuelTank_Of (Ent (n)).bits ()) ? QS ("there").id () : QS ("none").id ();
+		bi::bprint (bi::sprintf (QS ("fueltank: %s at %v (its tank %s) %s\n"),
 		                         E (n)->netname.bits (),
 		                         E (n)->origin,
 		                         ternary_77519,
-		                         request == 155.0f ? qstr::taken.id () : qstr::removed.id ()));
+		                         request == 155.0f ? QS ("taken").id () : QS ("removed").id ()));
 		if (request == 155.0f)
 		{
 			qc::VR_ADWeapons_Take (p, Ent (n));
@@ -1454,7 +1341,7 @@ void AD_FuelTankTest (float request, Ent p)
 		p.set (&qfields::holsterweaponinst2,
 		       qc::WeaponInst_Carried (WID_ADPYRO, qc::WeaponIdToBaseClipSize (WID_ADPYRO), 0.0f));
 		p.set (&qfields::holsterweaponmodel2, qc::WeaponIdToModel (WID_ADPYRO, 0.0f));
-		bi::bprint (qstr::fueltank_the_sprayer_in_holster_0);
+		bi::bprint (QS ("fueltank: the sprayer in holster 0, the flamethrower in holster 2\n"));
 		return;
 	}
 	if (request == 160.0f)
@@ -1464,8 +1351,8 @@ void AD_FuelTankTest (float request, Ent p)
 		{
 			qc::VR_Carry_Start (p, qk::cVR_MainHand, Ent (ct));
 		}
-		bi::bprint (bi::sprintf (qstr::fueltank_tank_s_carried_by_s,
-		                         ct ? qstr::there.id () : qstr::none.id (),
+		bi::bprint (bi::sprintf (QS ("fueltank: tank %s, carried by %s\n"),
+		                         ct ? QS ("there").id () : QS ("none").id (),
 		                         E (E (ct)->carry_player)->classname.bits ()));
 		return;
 	}
@@ -1476,17 +1363,17 @@ void AD_FuelTankTest (float request, Ent p)
 		{
 			bi::makevectors (E (p)->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 			Ent (k).set (&qfields::velocity, (G->v_right * 700.0f) + glm::vec3 (0.0f, 0.0f, 250.0f));
-			bi::bprint (bi::sprintf (qstr::fueltank_s_kicked_from_v_nl, E (k)->netname.bits (), E (k)->origin));
+			bi::bprint (bi::sprintf (QS ("fueltank: %s kicked from %v\n"), E (k)->netname.bits (), E (k)->origin));
 		}
 		return;
 	}
 	if (request == 158.0f)
 	{
 		int m = qc::VR_ADWeapons_Make (p, 319.0f, 64.0f).ofs ();
-		int ternary_77525 = m ? E (m)->netname.id () : qstr::nothing.id ();
-		bi::bprint (bi::sprintf (qstr::fueltank_made_s_its_tank_s,
+		int ternary_77525 = m ? E (m)->netname.id () : QS ("nothing").id ();
+		bi::bprint (bi::sprintf (QS ("fueltank: made %s, its tank %s\n"),
 		                         ternary_77525,
-		                         QI (qc::VR_FuelTank_Of (Ent (m)).bits ()) ? qstr::there.id () : qstr::none.id ()));
+		                         QI (qc::VR_FuelTank_Of (Ent (m)).bits ()) ? QS ("there").id () : QS ("none").id ()));
 		return;
 	}
 	if ((request == 161.0f) || (request == 162.0f))
@@ -1495,7 +1382,7 @@ void AD_FuelTankTest (float request, Ent p)
 		int bt = qc::VR_FuelTank_Of (Ent (bg)).ofs ();
 		if (!bt)
 		{
-			bi::bprint (qstr::fueltank_no_tank_to_shoot_nl);
+			bi::bprint (QS ("fueltank: no tank to shoot\n"));
 			return;
 		}
 		if ((request == 162.0f) && E (bg)->weaponinst.bits ())
@@ -1507,7 +1394,7 @@ void AD_FuelTankTest (float request, Ent p)
 		}
 		float bursts = G->vr_fueltank_bursts;
 		qc::T_Damage (Ent (bt), p, p, request == 161.0f ? 10.0f : 1000.0f);
-		bi::bprint (bi::sprintf (qstr::fueltank_shot_s_s_tank_health,
+		bi::bprint (bi::sprintf (QS ("fueltank: shot %s's tank: health %g, burst %g, reached %g, fuel %g\n"),
 		                         E (bg)->netname.bits (),
 		                         E (bt)->health,
 		                         G->vr_fueltank_bursts - bursts,
@@ -1523,7 +1410,7 @@ void AD_FuelTankTest (float request, Ent p)
 		qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, WID_ADPYRO, qk::QVR_WPNFLAG_TANK_BURST, 0.0f);
 		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		G->self = Ent (was);
-		bi::bprint (bi::sprintf (qstr::fueltank_a_burst_flamethrower_in_the, E (p)->weaponflags));
+		bi::bprint (bi::sprintf (QS ("fueltank: a burst flamethrower in the main hand (flags %g)\n"), E (p)->weaponflags));
 		return;
 	}
 	if (request == 163.0f)
@@ -1533,28 +1420,30 @@ void AD_FuelTankTest (float request, Ent p)
 		{
 			t8 = qc::VRGetEntWeaponClip (p, qk::cVR_MainHand);
 			float t103 = qc::VRGetEntWeaponClip (p, qk::cVR_OffHand);
-			bi::bprint (bi::sprintf (qstr::fueltank_no_fuelled_gun_lying_about_2,
-			                         E (p)->weapon,
-			                         E (p)->weaponflags,
-			                         t8,
-			                         E (p)->weapon2,
-			                         E (p)->weaponflags2,
-			                         t103));
+			bi::bprint (
+			    bi::sprintf (QS ("fueltank: no fuelled gun lying about; hands %g (flags %g, clip %g) %g (flags %g, clip %g)\n"),
+			                 E (p)->weapon,
+			                 E (p)->weaponflags,
+			                 t8,
+			                 E (p)->weapon2,
+			                 E (p)->weaponflags2,
+			                 t103));
 			return;
 		}
 		float ternary_77532 = (float)((int)E (sg)->weaponflags & (int)qk::QVR_WPNFLAG_TANK_BURST) != 0.0f ? 1.0f : 0.0f;
-		bi::bprint (bi::sprintf (qstr::fueltank_s_at_v_burst_g,
+		bi::bprint (bi::sprintf (QS ("fueltank: %s at %v: burst %g, depleted %g, fuel %g, "),
 		                         E (sg)->netname.bits (),
 		                         E (sg)->origin,
 		                         ternary_77532,
 		                         E (sg)->vr_depleted,
 		                         E (E (sg)->weaponinst)->wi_clip));
-		int ternary_77533 = QI (qc::VR_FuelTank_Of (Ent (sg)).bits ()) ? qstr::there.id () : qstr::none.id ();
+		int ternary_77533 = QI (qc::VR_FuelTank_Of (Ent (sg)).bits ()) ? QS ("there").id () : QS ("none").id ();
 		float t104 = qc::VR_EnemyGun_DepletedSkipped (Ent (sg));
-		bi::bprint (bi::sprintf (qstr::tank_s_force_grab_skips_g, ternary_77533, t104, G->vr_fueltank_bursts));
+		bi::bprint (
+		    bi::sprintf (QS ("tank %s, force grab skips %g, bursts %g\n"), ternary_77533, t104, G->vr_fueltank_bursts));
 		t8 = qc::VRGetEntWeaponClip (p, qk::cVR_MainHand);
 		float t106 = qc::VRGetEntWeaponClip (p, qk::cVR_OffHand);
-		bi::bprint (bi::sprintf (qstr::fueltank_hands_g_flags_g_clip,
+		bi::bprint (bi::sprintf (QS ("fueltank: hands %g (flags %g, clip %g) %g (flags %g, clip %g)\n"),
 		                         E (p)->weapon,
 		                         E (p)->weaponflags,
 		                         t8,
@@ -1572,7 +1461,7 @@ Ent AD_TankField_Nearest (Ent p)
 	float t1 = F (77503); // (read before written on a path: the VM's slot)
 	float t2 = F (77504); // (read before written on a path: the VM's slot)
 	int best = G->world.ofs ();
-	int f = bi::find (G->world, fld::classname, qstr::vr_tankfield).ofs ();
+	int f = bi::find (G->world, fld::classname, QS ("vr_tankfield")).ofs ();
 	while (frame.turn () && f)
 	{
 		float t0 = E (f)->vr_tf_end > G->time;
@@ -1590,7 +1479,7 @@ Ent AD_TankField_Nearest (Ent p)
 		{
 			best = f;
 		}
-		f = bi::find (Ent (f), fld::classname, qstr::vr_tankfield).ofs ();
+		f = bi::find (Ent (f), fld::classname, QS ("vr_tankfield")).ofs ();
 	}
 	return Ent (best);
 }
@@ -1614,8 +1503,12 @@ void AD_TankField_PrintMon (Ent e)
 	{
 		ternary = 0.0f;
 	}
-	bi::bprint (
-	    bi::sprintf (qstr::tankfield_s_at_v_health_g, E (e)->classname.bits (), E (e)->origin, E (e)->health, burning, ternary));
+	bi::bprint (bi::sprintf (QS ("tankfield: %s at %v: health %g, burning %g (%.1f s more), "),
+	                         E (e)->classname.bits (),
+	                         E (e)->origin,
+	                         E (e)->health,
+	                         burning,
+	                         ternary));
 	if (poisoned != 0.0f)
 	{
 		ternary_77503 = E (E (e)->vr_adpoison)->dmg;
@@ -1632,7 +1525,7 @@ void AD_TankField_PrintMon (Ent e)
 	{
 		ternary_77504 = 0.0f;
 	}
-	bi::bprint (bi::sprintf (qstr::poisoned_g_1f_s_1f_s, poisoned, ternary_77503, ternary_77504));
+	bi::bprint (bi::sprintf (QS ("poisoned %g (%.1f/s, %.1f s more)\n"), poisoned, ternary_77503, ternary_77504));
 }
 
 // vr_ad_enemyguns_test.qc:892
@@ -1644,44 +1537,47 @@ void AD_TankFieldTest (float request, Ent p)
 	if (request == 175.0f)
 	{
 		float n = 0.0f;
-		int f = bi::find (G->world, fld::classname, qstr::vr_tankfield).ofs ();
+		int f = bi::find (G->world, fld::classname, QS ("vr_tankfield")).ofs ();
 		while (frame.turn () && f)
 		{
 			n = n + 1.0f;
-			bi::bprint (bi::sprintf (qstr::tankfield_s_at_v_1f_s,
-			                         E (f)->vr_tf_kind == 1.0f ? qstr::fire.id () : qstr::poison.id (),
+			bi::bprint (bi::sprintf (QS ("tankfield: %s at %v: %.1f s left of %.1f, reach %.0f, "),
+			                         E (f)->vr_tf_kind == 1.0f ? QS ("fire").id () : QS ("poison").id (),
 			                         E (f)->origin,
 			                         E (f)->vr_tf_end - G->time,
 			                         E (f)->vr_tf_end - E (f)->vr_tf_start,
 			                         E (f)->vr_tf_radius));
 			t1 = qc::VR_TankField_Strength (Ent (f));
-			bi::bprint (bi::sprintf (qstr::strength_2f_loop_step_g_whoosh,
+			bi::bprint (bi::sprintf (QS ("strength %.2f, loop step %g, whoosh %s\n"),
 			                         t1,
 			                         E (f)->vr_tf_level,
-			                         E (f)->vr_tf_hush != 0.0f ? qstr::on.id () : qstr::off.id ()));
-			f = bi::find (Ent (f), fld::classname, qstr::vr_tankfield).ofs ();
+			                         E (f)->vr_tf_hush != 0.0f ? QS ("on").id () : QS ("off").id ()));
+			f = bi::find (Ent (f), fld::classname, QS ("vr_tankfield")).ofs ();
 		}
-		bi::bprint (bi::sprintf (qstr::tankfield_time_2f_g_fields_g,
-		                         G->time,
-		                         n,
-		                         G->vr_tankfield_made,
-		                         G->vr_tankfield_hits,
-		                         G->vr_tankfield_loops,
-		                         G->vr_tankfield_whoosh));
+		bi::bprint (
+		    bi::sprintf (QS ("tankfield: time %.2f: %g fields (%g made), %g reached, loops playing %g, whooshes playing %g, "),
+		                 G->time,
+		                 n,
+		                 G->vr_tankfield_made,
+		                 G->vr_tankfield_hits,
+		                 G->vr_tankfield_loops,
+		                 G->vr_tankfield_whoosh));
 		float flames = 0.0f;
-		int fm = bi::find (G->world, fld::classname, qstr::vr_tankflame).ofs ();
+		int fm = bi::find (G->world, fld::classname, QS ("vr_tankflame")).ofs ();
 		while (frame.turn () && fm)
 		{
 			flames = flames + 1.0f;
-			fm = bi::find (Ent (fm), fld::classname, qstr::vr_tankflame).ofs ();
+			fm = bi::find (Ent (fm), fld::classname, QS ("vr_tankflame")).ofs ();
 		}
-		bi::bprint (bi::sprintf (qstr::bursts_g_worn_tanks_made_g,
+		bi::bprint (bi::sprintf (QS ("bursts %g, worn tanks made %g, 3D flames made %g (%g now), "),
 		                         G->vr_fueltank_bursts,
 		                         G->vr_fueltank_worn_made,
 		                         G->vr_tankflame_made,
 		                         flames));
-		bi::bprint (bi::sprintf (qstr::monsters_streams_ended_g_on_death, G->vr_ag_stream_ends, G->vr_ag_stream_ends_gone));
-		bi::bprint (bi::sprintf (qstr::fields_effects_sent_fire_g_smoke,
+		bi::bprint (bi::sprintf (QS ("monsters' streams ended %g (on death or a drop %g); "),
+		                         G->vr_ag_stream_ends,
+		                         G->vr_ag_stream_ends_gone));
+		bi::bprint (bi::sprintf (QS ("fields' effects sent: fire %g, smoke %g, cloud %g\n"),
 		                         G->vr_tankfield_fx_fire,
 		                         G->vr_tankfield_fx_smoke,
 		                         G->vr_tankfield_fx_cloud));
@@ -1694,7 +1590,7 @@ void AD_TankFieldTest (float request, Ent p)
 		int nf = qc::AD_TankField_Nearest (p).ofs ();
 		if (!nf)
 		{
-			bi::bprint (qstr::tankfield_no_field_nl);
+			bi::bprint (QS ("tankfield: no field\n"));
 			return;
 		}
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
@@ -1705,7 +1601,7 @@ void AD_TankFieldTest (float request, Ent p)
 			bi::setorigin (G->self,
 			               (E (nf)->origin + (G->v_right * (E (nf)->vr_tf_radius + 48.0f))) + glm::vec3 (0.0f, 0.0f, 25.0f));
 			QSETF (G->self, fld::angles_y, 633292, E (p)->angles.y + 90.0f);
-			game::self ().set (&qfields::classname, qstr::monster_army);
+			game::self ().set (&qfields::classname, QS ("monster_army"));
 			qc::monster_army ();
 			G->vr_tankfield_testmon = G->self;
 			G->self = Ent (was);
@@ -1744,22 +1640,24 @@ void AD_TankFieldTest (float request, Ent p)
 		}
 		if (!ht)
 		{
-			bi::bprint (qstr::tankfield_no_tank_to_hit_nl);
+			bi::bprint (QS ("tankfield: no tank to hit\n"));
 			return;
 		}
 		float blood = G->vr_blood_sent;
 		qc::VR_HitBlood (Ent (ht), E (ht)->origin, glm::vec3 (0.0f, 0.0f, -100.0f), 10.0f);
 		qc::VR_HitBloodSplash (Ent (ht), E (ht)->origin, 10.0f);
 		float t90 = qc::VR_Hit_Metal (Ent (ht));
-		bi::bprint (
-		    bi::sprintf (qstr::tankfield_hits_on_s_metal_g, E (ht)->classname.bits (), t90, G->vr_blood_sent - blood));
+		bi::bprint (bi::sprintf (QS ("tankfield: hits on %s: metal %g, blood particles sent %g\n"),
+		                         E (ht)->classname.bits (),
+		                         t90,
+		                         G->vr_blood_sent - blood));
 		return;
 	}
 	if (request == 178.0f)
 	{
 		int w = qc::VR_FuelTank_TestWearer (p, qbi::cvar_hget (G->cvarh_temp1) == 1.0f ? WID_ADFUMIGATOR : WID_ADPYRO, 160.0f)
 		            .ofs ();
-		bi::bprint (bi::sprintf (qstr::tankfield_s_armed_with_s_at,
+		bi::bprint (bi::sprintf (QS ("tankfield: %s armed with %s at %v\n"),
 		                         E (w)->classname.bits (),
 		                         E (E (w)->vr_ag_prop)->netname.bits (),
 		                         E (w)->origin));
@@ -1768,7 +1666,7 @@ void AD_TankFieldTest (float request, Ent p)
 	int t = qc::VR_FuelTank_TestWorn (p).ofs ();
 	if (!t)
 	{
-		bi::bprint (qstr::tankfield_no_worn_tank_nl);
+		bi::bprint (QS ("tankfield: no worn tank\n"));
 		return;
 	}
 	int m = E (t)->owner.ofs ();
@@ -1779,16 +1677,16 @@ void AD_TankFieldTest (float request, Ent p)
 		glm::vec3 eye = E (p)->origin + E (p)->view_ofs;
 		// traceline(eye, t.origin, MOVE_HITGIBS | MOVE_HITMODEL, p); // (as a bullet: weapons.qc FireBullets)
 		bi::traceline (eye, E (t)->origin, 768.0f, p);
-		bi::bprint (bi::sprintf (qstr::tankfield_worn_tank_s_on_s,
+		bi::bprint (bi::sprintf (QS ("tankfield: worn tank %s on %s: %.1f forward, %.1f right, %.1f up of its origin, "),
 		                         E (t)->model.bits (),
 		                         E (m)->classname.bits (),
 		                         qdot (d, G->v_forward),
 		                         qdot (d, G->v_right),
 		                         qdot (d, G->v_up)));
-		bi::bprint (bi::sprintf (qstr::angles_v_health_g_a_shot,
+		bi::bprint (bi::sprintf (QS ("angles %v, health %g; a shot from your eyes meets %s\n"),
 		                         E (t)->angles,
 		                         E (t)->health,
-		                         G->trace_ent.ofs () == t ? qstr::the_tank.id () : E (G->trace_ent)->classname.id ()));
+		                         G->trace_ent.ofs () == t ? QS ("the tank").id () : E (G->trace_ent)->classname.id ()));
 		return;
 	}
 	if (request == 180.0f)
@@ -1797,17 +1695,18 @@ void AD_TankFieldTest (float request, Ent p)
 		float hp = E (m)->health;
 		qc::T_Damage (Ent (t), p, p, 10.0f);
 		t0 = G->vr_fueltank_bursts - bursts;
-		int ternary_77525 = E (m)->vr_ag_prop ? E (E (m)->vr_ag_prop)->netname.id () : qstr::nothing.id ();
-		bi::bprint (bi::sprintf (qstr::tankfield_shot_s_s_worn_tank,
-		                         E (m)->classname.bits (),
-		                         E (t)->health,
-		                         t0,
-		                         G->vr_fueltank_burst_hit,
-		                         hp,
-		                         E (m)->health,
-		                         ternary_77525));
-		bi::bprint (bi::sprintf (qstr::tankfield_its_wearer_after_s_wearers,
-		                         E (m)->enemy ? E (E (m)->enemy)->classname.id () : qstr::nothing.id (),
+		int ternary_77525 = E (m)->vr_ag_prop ? E (E (m)->vr_ag_prop)->netname.id () : QS ("nothing").id ();
+		bi::bprint (
+		    bi::sprintf (QS ("tankfield: shot %s's worn tank: health %g, burst %g, reached %g; its wearer: health %g -> %g, holds %s\n"),
+		                 E (m)->classname.bits (),
+		                 E (t)->health,
+		                 t0,
+		                 G->vr_fueltank_burst_hit,
+		                 hp,
+		                 E (m)->health,
+		                 ternary_77525));
+		bi::bprint (bi::sprintf (QS ("tankfield: its wearer after %s, wearers alerted by their tank %g\n"),
+		                         E (m)->enemy ? E (E (m)->enemy)->classname.id () : QS ("nothing").id (),
 		                         G->vr_fueltank_worn_alerts));
 		qc::AD_TankField_PrintMon (Ent (m));
 		return;
@@ -1836,12 +1735,13 @@ void AD_TankFieldTest (float request, Ent p)
 		float firing = E (m)->vr_adgun_stream > 0.0f;
 		float ends = G->vr_ag_stream_ends;
 		qc::T_Damage (Ent (m), p, p, 1000.0f);
-		bi::bprint (bi::sprintf (qstr::tankfield_killed_s_health_g_firing,
-		                         E (m)->classname.bits (),
-		                         E (m)->health,
-		                         firing,
-		                         G->vr_ag_stream_ends - ends,
-		                         float (E (m)->vr_adgun_stream > 0.0f)));
+		bi::bprint (
+		    bi::sprintf (QS ("tankfield: killed %s (health %g), firing %g: its stream ended %g, still firing %g; "),
+		                 E (m)->classname.bits (),
+		                 E (m)->health,
+		                 firing,
+		                 G->vr_ag_stream_ends - ends,
+		                 float (E (m)->vr_adgun_stream > 0.0f)));
 		float on = 0.0f;
 		int g_ = bi::nextent (G->world).ofs ();
 		while (frame.turn () && g_)
@@ -1854,8 +1754,10 @@ void AD_TankFieldTest (float request, Ent p)
 			on = on + (t0 && t1);
 			g_ = bi::nextent (Ent (g_)).ofs ();
 		}
-		bi::bprint (
-		    bi::sprintf (qstr::monsters_firing_now_g_streams_ended, on, G->vr_ag_stream_ends, G->vr_ag_stream_ends_gone));
+		bi::bprint (bi::sprintf (QS ("monsters firing now %g, streams ended %g (on death or a drop %g)\n"),
+		                         on,
+		                         G->vr_ag_stream_ends,
+		                         G->vr_ag_stream_ends_gone));
 		return;
 	}
 }
@@ -1866,27 +1768,27 @@ void AD_HoseCut_Print (Ent)
 	QCPP_FN (AD_HoseCut_Print);
 	int g_ = G->vr_hosecut_gun.ofs ();
 	int t = G->vr_hosecut_tank.ofs ();
-	int ternary = g_ ? E (g_)->netname.id () : qstr::none.id ();
+	int ternary = g_ ? E (g_)->netname.id () : QS ("none").id ();
 	float ternary_77503 = (float)((int)E (g_)->weaponflags & (int)qk::QVR_WPNFLAG_TANK_BURST) != 0.0f ? 1.0f : 0.0f;
-	bi::bprint (bi::sprintf (qstr::hosecut_cuts_g_refused_g_gun,
+	bi::bprint (bi::sprintf (QS ("hosecut: cuts %g, refused %g; gun %s: burst %g, depleted %g, fuel %g, "),
 	                         G->vr_hosecut_count,
 	                         G->vr_hosecut_refused,
 	                         ternary,
 	                         ternary_77503,
 	                         E (g_)->vr_depleted,
 	                         E (E (g_)->weaponinst)->wi_clip));
-	int ternary_77504 = QI (qc::VR_FuelTank_Of (Ent (g_)).bits ()) ? qstr::there.id () : qstr::none.id ();
-	bi::bprint (bi::sprintf (qstr::its_tank_s_cut_g, ternary_77504, float (E (g_)->vr_hosecut > 0.0f)));
-	int ternary_77505 = t ? E (t)->classname.id () : qstr::none.id ();
+	int ternary_77504 = QI (qc::VR_FuelTank_Of (Ent (g_)).bits ()) ? QS ("there").id () : QS ("none").id ();
+	bi::bprint (bi::sprintf (QS ("its tank %s, cut %g; "), ternary_77504, float (E (g_)->vr_hosecut > 0.0f)));
+	int ternary_77505 = t ? E (t)->classname.id () : QS ("none").id ();
 	float t0 = E (t)->vr_fuellink != G->world;
-	int ternary_77506 = E (t)->owner ? E (E (t)->owner)->classname.id () : qstr::world.id ();
-	bi::bprint (bi::sprintf (qstr::tank_s_at_v_linked_g,
+	int ternary_77506 = E (t)->owner ? E (E (t)->owner)->classname.id () : QS ("world").id ();
+	bi::bprint (bi::sprintf (QS ("tank %s at %v: linked %g, owner %s, force grab %g, "),
 	                         ternary_77505,
 	                         E (t)->origin,
 	                         t0,
 	                         ternary_77506,
 	                         (float)((int)E (t)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f ? 1.0f : 0.0f));
-	bi::bprint (bi::sprintf (qstr::fuel_kept_2f_health_g_cut,
+	bi::bprint (bi::sprintf (QS ("fuel kept %.2f, health %g, cut %g, free think %g\n"),
 	                         E (t)->vr_fueltank_fuel,
 	                         E (t)->health,
 	                         float (E (t)->vr_hosecut > 0.0f),
@@ -1901,17 +1803,17 @@ void AD_HoseCutTest (float request, Ent p)
 	if (request == 191.0f)
 	{
 		int m = qc::VR_ADWeapons_Make (p, qbi::cvar_hget (G->cvarh_temp1) != 0.0f ? 319.0f : 318.0f, 64.0f).ofs ();
-		int ternary_77503 = m ? E (m)->netname.id () : qstr::nothing.id ();
-		bi::bprint (bi::sprintf (qstr::hosecut_made_s_its_tank_s,
+		int ternary_77503 = m ? E (m)->netname.id () : QS ("nothing").id ();
+		bi::bprint (bi::sprintf (QS ("hosecut: made %s, its tank %s\n"),
 		                         ternary_77503,
-		                         QI (qc::VR_FuelTank_Of (Ent (m)).bits ()) ? qstr::there.id () : qstr::none.id ()));
+		                         QI (qc::VR_FuelTank_Of (Ent (m)).bits ()) ? QS ("there").id () : QS ("none").id ()));
 		return;
 	}
 	if (request == 192.0f)
 	{
 		qc::VRSetHandEmpty (p, qk::cVR_MainHand);
 		qc::VRSetHandEmpty (p, qk::cVR_OffHand);
-		bi::bprint (bi::sprintf (qstr::hosecut_hands_emptied_g_g_nl, E (p)->weapon, E (p)->weapon2));
+		bi::bprint (bi::sprintf (QS ("hosecut: hands emptied (%g %g)\n"), E (p)->weapon, E (p)->weapon2));
 		return;
 	}
 	if (request == 193.0f)
@@ -1920,7 +1822,7 @@ void AD_HoseCutTest (float request, Ent p)
 		int t = qc::VR_FuelTank_Of (Ent (g_)).ofs ();
 		if (!t)
 		{
-			bi::bprint (qstr::hosecut_no_gun_lying_with_its);
+			bi::bprint (QS ("hosecut: no gun lying with its tank\n"));
 			return;
 		}
 		glm::vec3 mid = (E (g_)->origin + E (t)->origin) * 0.5f;
@@ -1939,7 +1841,7 @@ void AD_HoseCutTest (float request, Ent p)
 		                                    -1.0f);
 		if (along < 0.0f)
 		{
-			bi::bprint (bi::sprintf (qstr::hosecut_no_hose_found_across_v, floorAt, along));
+			bi::bprint (bi::sprintf (QS ("hosecut: no hose found across %v (%g)\n"), floorAt, along));
 			return;
 		}
 		glm::vec3 hoseAt = G->trace_endpos;
@@ -1997,19 +1899,20 @@ void AD_HoseCutTest (float request, Ent p)
 			qc::VR_HoseCut_Melee (game::self (), qk::cVR_MainHand, Ent (b));
 		}
 		G->vr_hosecut_speed_test = 0.0f;
-		bi::bprint (bi::sprintf (qstr::hosecut_swept_thing_g_weapon_g,
-		                         thing,
-		                         E (b)->mh_wid,
-		                         len,
-		                         G->vr_rib_n,
-		                         qbi::cvar_hget (G->cvarh_temp1) > 0.0f ? qbi::cvar_hget (G->cvarh_temp1) : 5.0f,
-		                         hoseAt,
-		                         along));
-		bi::bprint (bi::sprintf (qstr::s_nl, G->vr_hosecut_count > cuts ? qstr::cut.id () : qstr::not_cut.id ()));
+		bi::bprint (
+		    bi::sprintf (QS ("hosecut: swept thing %g (weapon %g, %.0f long, %g lines) at %.1f m/s across the hose at %v (%.2f along it): "),
+		                 thing,
+		                 E (b)->mh_wid,
+		                 len,
+		                 G->vr_rib_n,
+		                 qbi::cvar_hget (G->cvarh_temp1) > 0.0f ? qbi::cvar_hget (G->cvarh_temp1) : 5.0f,
+		                 hoseAt,
+		                 along));
+		bi::bprint (bi::sprintf (QS ("%s\n"), G->vr_hosecut_count > cuts ? QS ("cut").id () : QS ("not cut").id ()));
 		if (G->vr_hosecut_count == cuts)
 		{
-			int ternary_77538 = QI (qc::VR_FuelTank_Of (Ent (g_)).bits ()) ? qstr::yes.id () : qstr::no.id ();
-			bi::bprint (bi::sprintf (qstr::hosecut_s_still_has_its_tank, E (g_)->netname.bits (), ternary_77538));
+			int ternary_77538 = QI (qc::VR_FuelTank_Of (Ent (g_)).bits ()) ? QS ("yes").id () : QS ("no").id ();
+			bi::bprint (bi::sprintf (QS ("hosecut: %s still has its tank: %s\n"), E (g_)->netname.bits (), ternary_77538));
 			return;
 		}
 		qc::AD_HoseCut_Print (p);
@@ -2023,7 +1926,7 @@ void AD_HoseCutTest (float request, Ent p)
 	int ct = G->vr_hosecut_tank.ofs ();
 	if (QCPP_ENOT (ct) || !E (ct)->modelindex)
 	{
-		bi::bprint (qstr::hosecut_no_cut_tank_nl);
+		bi::bprint (QS ("hosecut: no cut tank\n"));
 		return;
 	}
 	if (request == 195.0f)
@@ -2042,7 +1945,7 @@ void AD_HoseCutTest (float request, Ent p)
 		// (where it was thrown from: 196's distance)
 		G->vr_ad_test_z = E (ct)->origin.x;
 		G->vr_ad_test_clip = E (ct)->origin.y;
-		bi::bprint (bi::sprintf (qstr::hosecut_tank_carried_by_the_main, held, E (ct)->origin));
+		bi::bprint (bi::sprintf (QS ("hosecut: tank carried by the main hand %g, thrown from %v\n"), held, E (ct)->origin));
 		return;
 	}
 	if (request == 196.0f)
@@ -2053,22 +1956,24 @@ void AD_HoseCutTest (float request, Ent p)
 		from.x = G->vr_ad_test_z;
 		from.y = G->vr_ad_test_clip;
 		from.z = E (ct)->origin.z;
-		bi::bprint (bi::sprintf (qstr::hosecut_the_tank_at_v_0f, E (ct)->origin, qbi::vlen (E (ct)->origin - from)));
+		bi::bprint (bi::sprintf (QS ("hosecut: the tank at %v, %.0f units from where it was thrown; shot for 1000: "),
+		                         E (ct)->origin,
+		                         qbi::vlen (E (ct)->origin - from)));
 		qc::T_Damage (Ent (ct), p, p, 1000.0f);
-		bi::bprint (bi::sprintf (qstr::burst_g_reached_g_fields_made,
+		bi::bprint (bi::sprintf (QS ("burst %g, reached %g, fields made %g\n"),
 		                         G->vr_fueltank_bursts - bursts,
 		                         G->vr_fueltank_burst_hit,
 		                         G->vr_tankfield_made - fields));
-		int f = bi::find (G->world, fld::classname, qstr::vr_tankfield).ofs ();
+		int f = bi::find (G->world, fld::classname, QS ("vr_tankfield")).ofs ();
 		while (frame.turn () && f)
 		{
-			bi::bprint (bi::sprintf (qstr::hosecut_field_s_at_v_1f,
-			                         E (f)->vr_tf_kind == 1.0f ? qstr::fire.id () : qstr::poison.id (),
+			bi::bprint (bi::sprintf (QS ("hosecut: field %s at %v: %.1f s, reach %.0f, strength %.2f\n"),
+			                         E (f)->vr_tf_kind == 1.0f ? QS ("fire").id () : QS ("poison").id (),
 			                         E (f)->origin,
 			                         E (f)->vr_tf_end - E (f)->vr_tf_start,
 			                         E (f)->vr_tf_radius,
 			                         E (f)->vr_tf_s));
-			f = bi::find (Ent (f), fld::classname, qstr::vr_tankfield).ofs ();
+			f = bi::find (Ent (f), fld::classname, QS ("vr_tankfield")).ofs ();
 		}
 		return;
 	}
@@ -2252,7 +2157,7 @@ void AD_GunTest (float p0, Ent p1)
 				}
 				else
 				{
-					I (l_ternary) = I (70767); // "(not made)"
+					I (l_ternary) = QS ("(not made)").id ();
 				}
 				F (l_locked_8962) = I (l_pk) != I (g::world);
 				if (I (l_locked_8962))
@@ -2261,7 +2166,7 @@ void AD_GunTest (float p0, Ent p1)
 				}
 				else
 				{
-					I (l_ternary_77504) = I (53425); // ""
+					I (l_ternary_77504) = QS ("").id ();
 				}
 				I (g::parm0) = PR_SetEngineString ("adweapons-vr: %g %s model %s\n");
 				I (g::parm1) = I (l_u);
@@ -2299,7 +2204,7 @@ void AD_GunTest (float p0, Ent p1)
 			I (g::self) = I (l_os99);
 			I (g::parm0) = I (g::world);
 			I (g::parm1) = I (g::classname);
-			I (g::parm2) = qstr::thrown_weapon.id ();
+			I (g::parm2) = QS ("thrown_weapon").id ();
 			QCPP_BUILTIN (634108, 3, 17); // find
 			I (l_t) = I (l_return);
 			for (;;)
@@ -2327,7 +2232,7 @@ void AD_GunTest (float p0, Ent p1)
 				}
 				I (g::parm0) = I (l_t);
 				I (g::parm1) = I (g::classname);
-				I (g::parm2) = qstr::thrown_weapon.id ();
+				I (g::parm2) = QS ("thrown_weapon").id ();
 				QCPP_BUILTIN (634129, 3, 17); // find
 				I (l_t) = I (l_return);
 			}
@@ -2451,7 +2356,7 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (634230, 0, 13); // spawn
 		I (l_fr) = I (l_return);
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_fr), fld::classname, 634232);
-		QCPP_STOREP (I (l_locked_8966), I (70772)); // "vr_adfred_test"
+		QCPP_STOREP (I (l_locked_8966), QS ("vr_adfred_test").id ());
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_fr), fld::owner, 634234);
 		QCPP_STOREP (I (l_locked_8966), I (l_p));
 		F (g::vr_adfred_step) = 0.0f;
@@ -2494,7 +2399,7 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (634264, 0, 13); // spawn
 		I (l_xb) = I (l_return);
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_xb), fld::classname, 634266);
-		QCPP_STOREP (I (l_locked_8966), I (70774)); // "vr_adxb_test"
+		QCPP_STOREP (I (l_locked_8966), QS ("vr_adxb_test").id ());
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_xb), fld::owner, 634268);
 		QCPP_STOREP (I (l_locked_8966), I (l_p));
 		F (g::vr_adxb_step) = 0.0f;
@@ -2503,8 +2408,8 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (634273, 1, 241); // cvar_hget
 		I (g::vr_adxb_grip) = I (l_return);
 		// (the gun stays in a hand not gripping; as it was again at the end)
-		I (g::parm0) = qstr::vr_weapon_grip_mode.id ();
-		I (g::parm1) = qstr::n1.id ();
+		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
+		I (g::parm1) = QS ("1").id ();
 		QCPP_BUILTIN (634277, 2, 49); // cvar_set
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_xb), fld::think, 634278);
 		QCPP_STOREP (I (l_locked_8966), I (g::VR_ADXbow_Think));
@@ -2523,8 +2428,8 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (634289, 1, 241); // cvar_hget
 		I (l_grip) = I (l_return);
 		// (a weapon stays in a hand not gripping)
-		I (g::parm0) = qstr::vr_weapon_grip_mode.id ();
-		I (g::parm1) = qstr::n1.id ();
+		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
+		I (g::parm1) = QS ("1").id ();
 		QCPP_BUILTIN (634293, 2, 49); // cvar_set
 		I (g::parm0) = QCPP_LOAD (I (l_p), fld::ammo_shells);
 		F (g::parm1) = 50.0f;
@@ -2641,7 +2546,7 @@ void AD_GunTest (float p0, Ent p1)
 		}
 		I (g::parm0) = I (l_grip);
 		QCPP_BUILTIN (634383, 1, 23); // ftos
-		I (g::parm0) = qstr::vr_weapon_grip_mode.id ();
+		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
 		I (g::parm1) = I (l_return);
 		QCPP_BUILTIN (634386, 2, 49); // cvar_set
 		QCPP_RETURN (0, 634387);
@@ -2700,13 +2605,13 @@ void AD_GunTest (float p0, Ent p1)
 			F (l_locked_8966) = F (l_locked_8966) > 0.0f;
 			if (I (l_locked_8966))
 			{
-				F (l_locked_8967) = QCPP_SEQ (I (l_k_77530), I (70778)); // "item_"
-				F (l_locked_8968) = QCPP_SEQ (I (l_k_77530), I (70779)); // "weapo"
+				F (l_locked_8967) = QCPP_SEQ (I (l_k_77530), QS ("item_").id ());
+				F (l_locked_8968) = QCPP_SEQ (I (l_k_77530), QS ("weapo").id ());
 				F (l_locked_8967) = F (l_locked_8967) || F (l_locked_8968);
 				if (!I (l_locked_8967))
 				{
 					I (l_locked_8968) = QCPP_LOAD (I (l_e3), fld::classname);
-					F (l_locked_8968) = QCPP_SEQ (I (l_locked_8968), I (53762)); // "thrown_weapon"
+					F (l_locked_8968) = QCPP_SEQ (I (l_locked_8968), QS ("thrown_weapon").id ());
 				}
 				F (l_locked_8967) = F (l_locked_8967) || F (l_locked_8968);
 				if (!I (l_locked_8967))
@@ -2811,11 +2716,11 @@ void AD_GunTest (float p0, Ent p1)
 		I (86834) = I (g::return_);
 		if (I (l_locked_8969))
 		{
-			I (l_ternary_77542) = qstr::pass.id ();
+			I (l_ternary_77542) = QS ("PASS").id ();
 		}
 		else
 		{
-			I (l_ternary_77542) = I (53507); // "FAIL"
+			I (l_ternary_77542) = QS ("FAIL").id ();
 		}
 		I (g::parm2) = QCPP_LOAD (I (l_n), fld::classname);
 		I (g::parm3) = QCPP_LOAD (I (l_n), fld::model);
@@ -2843,20 +2748,20 @@ void AD_GunTest (float p0, Ent p1)
 		I (g::parm0) = I (g::cvarh_vr_weapon_grip_mode);
 		QCPP_BUILTIN (634541, 1, 241); // cvar_hget
 		I (l_grip2) = I (l_return);
-		I (g::parm0) = qstr::vr_weapon_grip_mode.id ();
-		I (g::parm1) = qstr::n1.id ();
+		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
+		I (g::parm1) = QS ("1").id ();
 		QCPP_BUILTIN (634545, 2, 49); // cvar_set
 		I (g::parm0) = I (l_p);
-		I (g::parm1) = qstr::held.id ();
+		I (g::parm1) = QS ("held").id ();
 		QCPP_CALL (634548, 2, game::entry<qc::VR_ADWeapons_Fire>);
 		F (l_locked_8966) = F (l_return) != 0.0f;
 		if (I (l_locked_8966))
 		{
-			I (l_ternary_77544) = qstr::pass.id ();
+			I (l_ternary_77544) = QS ("PASS").id ();
 		}
 		else
 		{
-			I (l_ternary_77544) = I (53507); // "FAIL"
+			I (l_ternary_77544) = QS ("FAIL").id ();
 		}
 		I (g::parm0) = PR_SetEngineString ("adweapons: the main hand fires: %s\n");
 		I (g::parm1) = I (l_ternary_77544);
@@ -2865,7 +2770,7 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (634558, 1, 21); // bprint
 		I (g::parm0) = I (l_grip2);
 		QCPP_BUILTIN (634560, 1, 23); // ftos
-		I (g::parm0) = qstr::vr_weapon_grip_mode.id ();
+		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
 		I (g::parm1) = I (l_return);
 		QCPP_BUILTIN (634563, 2, 49); // cvar_set
 		QCPP_RETURN (0, 634564);
@@ -3087,7 +2992,7 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (634732, 0, 13); // spawn
 		I (l_e90) = I (l_return);
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_e90), fld::classname, 634734);
-		QCPP_STOREP (I (l_locked_8966), I (70786)); // "vr_adgun_test"
+		QCPP_STOREP (I (l_locked_8966), QS ("vr_adgun_test").id ());
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_e90), fld::owner, 634736);
 		QCPP_STOREP (I (l_locked_8966), I (l_p));
 		F (g::vr_adgun_t90_phase) = 0.0f;
@@ -3099,8 +3004,8 @@ void AD_GunTest (float p0, Ent p1)
 		I (g::parm0) = I (g::cvarh_vr_weapon_grip_mode);
 		QCPP_BUILTIN (634744, 1, 241); // cvar_hget
 		I (g::vr_adgun_test_grip) = I (l_return);
-		I (g::parm0) = qstr::vr_weapon_grip_mode.id ();
-		I (g::parm1) = qstr::n1.id ();
+		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
+		I (g::parm1) = QS ("1").id ();
 		QCPP_BUILTIN (634748, 2, 49); // cvar_set
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_e90), fld::think, 634749);
 		QCPP_STOREP (I (l_locked_8966), I (g::VR_ADGun_ShotsTestThink));
@@ -3131,7 +3036,7 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (634767, 0, 13); // spawn
 		I (l_e) = I (l_return);
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_e), fld::classname, 634769);
-		QCPP_STOREP (I (l_locked_8966), I (70786)); // "vr_adgun_test"
+		QCPP_STOREP (I (l_locked_8966), QS ("vr_adgun_test").id ());
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_e), fld::owner, 634771);
 		QCPP_STOREP (I (l_locked_8966), I (l_p));
 		F (g::vr_adgun_test_index) = 0.0f;
@@ -3144,8 +3049,8 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (634779, 1, 241); // cvar_hget
 		I (g::vr_adgun_test_grip) = I (l_return);
 		// (as it was again at the end)
-		I (g::parm0) = qstr::vr_weapon_grip_mode.id ();
-		I (g::parm1) = qstr::n1.id ();
+		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
+		I (g::parm1) = QS ("1").id ();
 		QCPP_BUILTIN (634783, 2, 49); // cvar_set
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_e), fld::think, 634784);
 		QCPP_STOREP (I (l_locked_8966), I (g::VR_ADGun_TestThink));
@@ -3257,7 +3162,7 @@ void AD_GunTest (float p0, Ent p1)
 			I (l_w_77578) = I (g::world);
 			I (g::parm0) = I (g::world);
 			I (g::parm1) = I (g::classname);
-			I (g::parm2) = qstr::thrown_weapon.id ();
+			I (g::parm2) = QS ("thrown_weapon").id ();
 			QCPP_BUILTIN (634860, 3, 17); // find
 			I (l_e2) = I (l_return);
 			for (;;)
@@ -3278,7 +3183,7 @@ void AD_GunTest (float p0, Ent p1)
 				}
 				I (g::parm0) = I (l_e2);
 				I (g::parm1) = I (g::classname);
-				I (g::parm2) = qstr::thrown_weapon.id ();
+				I (g::parm2) = QS ("thrown_weapon").id ();
 				QCPP_BUILTIN (634874, 3, 17); // find
 				I (l_e2) = I (l_return);
 			}
@@ -3330,7 +3235,7 @@ void AD_GunTest (float p0, Ent p1)
 			}
 			else
 			{
-				I (l_ternary_77582) = I (53498); // "none"
+				I (l_ternary_77582) = QS ("none").id ();
 			}
 			F (l_locked_8966) = I (l_w_77578) != I (g::world);
 			if (I (l_locked_8966))
@@ -3345,11 +3250,11 @@ void AD_GunTest (float p0, Ent p1)
 			F (l_locked_8966) = F (l_ok) != 0.0f;
 			if (I (l_locked_8966))
 			{
-				I (l_ternary_77584) = qstr::pass.id ();
+				I (l_ternary_77584) = QS ("PASS").id ();
 			}
 			else
 			{
-				I (l_ternary_77584) = I (53507); // "FAIL"
+				I (l_ternary_77584) = QS ("FAIL").id ();
 			}
 			I (g::parm0) = PR_SetEngineString ("adgun drop: %s (%g): %s, %g rounds: %s\n");
 			I (g::parm1) = I (l_ternary_77581);
@@ -3369,7 +3274,7 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (634939, 0, 13); // spawn
 		I (l_old) = I (l_return);
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_old), fld::classname, 634941);
-		QCPP_STOREP (I (l_locked_8966), I (53762)); // "thrown_weapon"
+		QCPP_STOREP (I (l_locked_8966), QS ("thrown_weapon").id ());
 		// old.weapon = WID_ADELIMINATOR;
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_old), fld::weapon, 634943);
 		QCPP_STOREP (I (l_locked_8966), I (695));
@@ -3418,11 +3323,11 @@ void AD_GunTest (float p0, Ent p1)
 		F (l_locked_8966) = F (l_okOld) != 0.0f;
 		if (I (l_locked_8966))
 		{
-			I (l_ternary_77588) = qstr::pass.id ();
+			I (l_ternary_77588) = QS ("PASS").id ();
 		}
 		else
 		{
-			I (l_ternary_77588) = I (53507); // "FAIL"
+			I (l_ternary_77588) = QS ("FAIL").id ();
 		}
 		I (g::parm1) = QCPP_LOAD (I (l_old), fld::weapon);
 		I (g::parm2) = QCPP_LOAD (I (l_old), fld::model);
@@ -3489,8 +3394,8 @@ void AD_GunTest (float p0, Ent p1)
 	F (l_locked_8966) = F (l_request) == 87.0f;
 	if (I (l_locked_8966))
 	{
-		I (g::parm0) = qstr::vr_weapon_grip_mode.id ();
-		I (g::parm1) = qstr::n1.id ();
+		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
+		I (g::parm1) = QS ("1").id ();
 		QCPP_BUILTIN (635041, 2, 49); // cvar_set
 		I (l_was2) = I (g::self);
 		I (g::self) = I (l_p);
@@ -3549,8 +3454,8 @@ void AD_GunTest (float p0, Ent p1)
 	F (l_locked_8966) = F (l_request) == 88.0f;
 	if (I (l_locked_8966))
 	{
-		I (g::parm0) = qstr::vr_weapon_grip_mode.id ();
-		I (g::parm1) = qstr::n0.id ();
+		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
+		I (g::parm1) = QS ("0").id ();
 		QCPP_BUILTIN (635097, 2, 49); // cvar_set
 		I (l_locked_8966) = QCPP_LOAD (I (l_p), fld::weapon);
 		F (l_locked_8966) = F (l_locked_8966) == WID_ADROCKET;
@@ -3581,11 +3486,11 @@ void AD_GunTest (float p0, Ent p1)
 		F (l_locked_8967) = F (l_okHand) && F (l_okHolster);
 		if (I (l_locked_8967))
 		{
-			I (l_ternary_77594) = qstr::pass.id ();
+			I (l_ternary_77594) = QS ("PASS").id ();
 		}
 		else
 		{
-			I (l_ternary_77594) = I (53507); // "FAIL"
+			I (l_ternary_77594) = QS ("FAIL").id ();
 		}
 		I (g::parm2) = QCPP_LOAD (I (l_p), fld::weapon);
 		I (g::parm3) = QCPP_LOAD (I (l_p), fld::weaponmodel);
@@ -3608,7 +3513,7 @@ void AD_GunTest (float p0, Ent p1)
 		I (l_g) = I (l_return);
 		// (made: setmodel precaches it late)
 		I (g::parm0) = PR_SetEngineString ("%s#gun0");
-		I (g::parm1) = qstr::progs_soldier_mdl.id ();
+		I (g::parm1) = QS ("progs/soldier.mdl").id ();
 		QCPP_BUILTIN (635143, 2, 65); // sprintf
 		I (g::parm0) = I (l_g);
 		I (g::parm1) = I (l_return);
@@ -3624,11 +3529,11 @@ void AD_GunTest (float p0, Ent p1)
 		F (l_locked_8966) = F (l_locked_8966) && F (l_locked_8967);
 		if (I (l_locked_8966))
 		{
-			I (l_ternary_77596) = qstr::pass.id ();
+			I (l_ternary_77596) = QS ("PASS").id ();
 		}
 		else
 		{
-			I (l_ternary_77596) = I (53507); // "FAIL"
+			I (l_ternary_77596) = QS ("FAIL").id ();
 		}
 		I (g::parm1) = QCPP_LOAD (I (l_g), fld::model);
 		I (g::parm2) = QCPP_LOAD (I (l_g), fld::modelindex);
@@ -3750,7 +3655,7 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (635242, 0, 13); // spawn
 		I (l_t73) = I (l_return);
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_t73), fld::classname, 635244);
-		QCPP_STOREP (I (l_locked_8966), I (70786)); // "vr_adgun_test"
+		QCPP_STOREP (I (l_locked_8966), QS ("vr_adgun_test").id ());
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_t73), fld::owner, 635246);
 		QCPP_STOREP (I (l_locked_8966), I (l_p));
 		I (g::vr_adgun_t73_mon) = I (l_m73);
@@ -3764,7 +3669,7 @@ void AD_GunTest (float p0, Ent p1)
 		}
 		else
 		{
-			I (l_ternary_77604) = I (70804); // "adgun fx"
+			I (l_ternary_77604) = QS ("adgun fx").id ();
 		}
 		I (g::parm0) = I (l_ternary_77604);
 		I (g::parm1) = I (g::cVR_MainHand);
@@ -3772,8 +3677,8 @@ void AD_GunTest (float p0, Ent p1)
 		I (g::parm0) = I (g::cvarh_vr_weapon_grip_mode);
 		QCPP_BUILTIN (635260, 1, 241); // cvar_hget
 		I (g::vr_adgun_test_grip) = I (l_return);
-		I (g::parm0) = qstr::vr_weapon_grip_mode.id ();
-		I (g::parm1) = qstr::n1.id ();
+		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
+		I (g::parm1) = QS ("1").id ();
 		QCPP_BUILTIN (635264, 2, 49); // cvar_set
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_t73), fld::think, 635265);
 		QCPP_STOREP (I (l_locked_8966), I (g::VR_ADGun_FxTestThink));
@@ -3849,11 +3754,11 @@ void AD_GunTest (float p0, Ent p1)
 				I (l_locked_8968) = I (g::return_);
 				if (I (l_locked_8967))
 				{
-					I (l_ternary_77608) = qstr::rocket.id ();
+					I (l_ternary_77608) = QS ("rocket").id ();
 				}
 				else
 				{
-					I (l_ternary_77608) = I (53559); // "grenade"
+					I (l_ternary_77608) = QS ("grenade").id ();
 				}
 				I (g::parm0) = PR_SetEngineString ("%s (%s): Quake VR's %s, ");
 				I (g::parm1) = I (l_locked_8966);
@@ -3872,15 +3777,15 @@ void AD_GunTest (float p0, Ent p1)
 				I (l_locked_8966) = I (g::return_);
 				QCPP_CALL (635340, 2, game::entry<qc::WeaponIdToModel>);
 				I (g::parm0) = I (l_w2);
-				I (g::parm1) = qstr::damage.id ();
+				I (g::parm1) = QS ("damage").id ();
 				I (l_locked_8967) = I (g::return_);
 				QCPP_CALL (635344, 2, game::entry<qc::VR_ADGun_Value>);
 				I (g::parm0) = I (l_w2);
-				I (g::parm1) = qstr::splash.id ();
+				I (g::parm1) = QS ("splash").id ();
 				I (l_locked_8968) = I (g::return_);
 				QCPP_CALL (635348, 2, game::entry<qc::VR_ADGun_Value>);
 				I (g::parm0) = I (l_w2);
-				I (g::parm1) = qstr::speed.id ();
+				I (g::parm1) = QS ("speed").id ();
 				I (l_locked_8969) = I (g::return_);
 				QCPP_CALL (635352, 2, game::entry<qc::VR_ADGun_Value>);
 				I (g::parm0) = PR_SetEngineString ("%s (%s): damage %g, splash %g, speed %g, ");
@@ -3896,11 +3801,11 @@ void AD_GunTest (float p0, Ent p1)
 			F (l_locked_8966) = F (l_st) != 0.0f;
 			if (I (l_locked_8966))
 			{
-				I (l_ternary_77609) = qstr::fuel.id ();
+				I (l_ternary_77609) = QS ("fuel").id ();
 			}
 			else
 			{
-				I (l_ternary_77609) = I (53584); // "ammo"
+				I (l_ternary_77609) = QS ("ammo").id ();
 			}
 			I (g::parm0) = I (l_w2);
 			QCPP_CALL (635368, 1, game::entry<qc::VR_ADGun_ClipSize>);
@@ -3908,20 +3813,20 @@ void AD_GunTest (float p0, Ent p1)
 			I (l_locked_8967) = I (g::return_);
 			if (I (l_locked_8966))
 			{
-				I (l_ternary_77610) = qstr::rate.id ();
+				I (l_ternary_77610) = QS ("rate").id ();
 			}
 			else
 			{
-				I (l_ternary_77610) = I (70661); // "refire"
+				I (l_ternary_77610) = QS ("refire").id ();
 			}
 			F (l_locked_8966) = F (l_st) != 0.0f;
 			if (I (l_locked_8966))
 			{
-				I (l_ternary_77611) = qstr::rate.id ();
+				I (l_ternary_77611) = QS ("rate").id ();
 			}
 			else
 			{
-				I (l_ternary_77611) = I (70661); // "refire"
+				I (l_ternary_77611) = QS ("refire").id ();
 			}
 			I (g::parm0) = I (l_w2);
 			I (g::parm1) = I (l_ternary_77611);

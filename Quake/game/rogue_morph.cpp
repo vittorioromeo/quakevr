@@ -177,26 +177,6 @@ constexpr int morph_use = 7699;
 constexpr int morph_teleport = 7700;
 constexpr int monster_morph = 7701;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm enforcer_enfire_wav {55589}; // "enforcer/enfire.wav"
-constexpr game::StrImm enforcer_enfstop_wav {55590}; // "enforcer/enfstop.wav"
-constexpr game::StrImm guard_death_wav {62409}; // "guard/death.wav"
-constexpr game::StrImm guard_pain1_wav {62408}; // "guard/pain1.wav"
-constexpr game::StrImm guard_see1_wav {62410}; // "guard/see1.wav"
-constexpr game::StrImm monster_morph {53776}; // "monster_morph"
-constexpr game::StrImm monster_morph_no_skin_selection {62417}; // "monster_morph: no skin selection!"
-constexpr game::StrImm progs_laser_mdl {55587}; // "progs/laser.mdl"
-constexpr game::StrImm progs_morph_az_mdl {62411}; // "progs/morph_az.mdl"
-constexpr game::StrImm progs_morph_eg_mdl {56456}; // "progs/morph_eg.mdl"
-constexpr game::StrImm progs_morph_gr_mdl {62412}; // "progs/morph_gr.mdl"
-constexpr game::StrImm rogue {62305}; // "Rogue"
-constexpr game::StrImm sound_enforcer_enfire_wav {62413}; // "sound/enforcer/enfire.wav"
-constexpr game::StrImm sound_guard_death_wav {62414}; // "sound/guard/death.wav"
-constexpr game::StrImm sound_guard_pain1_wav {62415}; // "sound/guard/pain1.wav"
-constexpr game::StrImm sound_guard_see1_wav {62416}; // "sound/guard/see1.wav"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
@@ -237,7 +217,7 @@ void morph_stab2 ()
 			// QVR: (melee arc: the stab misses beside or behind it; no lasers point-blank either)
 			return;
 		}
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_STATIC);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("enforcer/enfstop.wav"), 1.0f, qk::ATTN_STATIC);
 		float attackDamage = (qbi::random () * 10.0f) + 20.0f;
 		qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, attackDamage);
 		qc::SpawnBlood (E (E (G->self)->enemy)->origin, G->v_forward * 150.0f, 14.0f);
@@ -355,7 +335,7 @@ void morph_pain (Ent self, Ent, float)
 	}
 	float painChoice = qbi::random ();
 	self.set (&qfields::pain_finished, G->time + 2.0f);
-	qc::sound (self, qk::CHAN_VOICE, qstr::guard_pain1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("guard/pain1.wav"), 1.0f, qk::ATTN_NORM);
 	if (painChoice > 0.600000024f)
 	{
 		self.set (&qfields::think, game::Fn (fnum::morph_painB1));
@@ -371,7 +351,7 @@ void morph_pain (Ent self, Ent, float)
 void morph_die (Ent self)
 {
 	QCPP_FN (morph_die);
-	qc::sound (self, qk::CHAN_VOICE, qstr::guard_death_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("guard/death.wav"), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::think, game::Fn (fnum::morph_die1));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -382,7 +362,7 @@ static void morph_wake1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() morph_wake1 = [ $start01, morph_wake2 ]
-	qc::sound (self, qk::CHAN_VOICE, qstr::guard_see1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS ("guard/see1.wav"), 1.0f, qk::ATTN_NORM);
 	if (self->owner)
 	{
 		G->total_monsters = G->total_monsters + 1.0f;
@@ -502,7 +482,7 @@ void morph_teleport (Ent self)
 	Ent (theChild).set (&qfields::movetarget, self->movetarget);
 	Ent (theChild).set (&qfields::goalentity, self->goalentity);
 	Ent (theChild).set (&qfields::mangle, E (theDest)->mangle);
-	Ent (theChild).set (&qfields::classname, qstr::monster_morph);
+	Ent (theChild).set (&qfields::classname, QS ("monster_morph"));
 	qc::morph_setup (Ent (theChild));
 	bi::setorigin (Ent (theChild), E (theDest)->origin);
 	bi::droptofloor ();
@@ -521,15 +501,18 @@ void monster_morph (Ent self)
 {
 	QCPP_FN (monster_morph);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/laser.mdl", "progs/morph_az.mdl", "progs/morph_eg.mdl", "progs/morph_gr.mdl") && VR_Has4("sound/enforcer/enfire.wav", "s
-	float t0 = qc::VR_Has4 (qstr::progs_laser_mdl, qstr::progs_morph_az_mdl, qstr::progs_morph_eg_mdl, qstr::progs_morph_gr_mdl);
+	float t0 = qc::VR_Has4 (QS ("progs/laser.mdl"),
+	                        QS ("progs/morph_az.mdl"),
+	                        QS ("progs/morph_eg.mdl"),
+	                        QS ("progs/morph_gr.mdl"));
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_enforcer_enfire_wav,
-		                              qstr::sound_guard_death_wav,
-		                              qstr::sound_guard_pain1_wav,
-		                              qstr::sound_guard_see1_wav);
+		F (OFS_RETURN) = qc::VR_Has4 (QS ("sound/enforcer/enfire.wav"),
+		                              QS ("sound/guard/death.wav"),
+		                              QS ("sound/guard/pain1.wav"),
+		                              QS ("sound/guard/see1.wav"));
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue)))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), QS ("Rogue"))))
 	{
 		return;
 	}
@@ -541,29 +524,29 @@ void monster_morph (Ent self)
 	// Aztec
 	if ((float)((int)self->spawnflags & (int)qk::MORPH_AZTEC) != 0.0f)
 	{
-		bi::precache_model (qstr::progs_morph_az_mdl);
-		self.set (&qfields::model, qstr::progs_morph_az_mdl);
+		bi::precache_model (QS ("progs/morph_az.mdl"));
+		self.set (&qfields::model, QS ("progs/morph_az.mdl"));
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::MORPH_EGYPT) != 0.0f)
 	{
-		bi::precache_model (qstr::progs_morph_eg_mdl);
-		self.set (&qfields::model, qstr::progs_morph_eg_mdl);
+		bi::precache_model (QS ("progs/morph_eg.mdl"));
+		self.set (&qfields::model, QS ("progs/morph_eg.mdl"));
 		// greek
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::MORPH_GREEK) != 0.0f)
 	{
-		bi::precache_model (qstr::progs_morph_gr_mdl);
-		self.set (&qfields::model, qstr::progs_morph_gr_mdl);
+		bi::precache_model (QS ("progs/morph_gr.mdl"));
+		self.set (&qfields::model, QS ("progs/morph_gr.mdl"));
 	}
 	else
 	{
-		bi::objerror (qstr::monster_morph_no_skin_selection);
+		bi::objerror (QS ("monster_morph: no skin selection!"));
 	}
-	bi::precache_model2 (qstr::progs_laser_mdl);
-	bi::precache_sound2 (qstr::enforcer_enfire_wav);
-	bi::precache_sound2 (qstr::guard_death_wav);
-	bi::precache_sound2 (qstr::guard_pain1_wav);
-	bi::precache_sound2 (qstr::guard_see1_wav);
+	bi::precache_model2 (QS ("progs/laser.mdl"));
+	bi::precache_sound2 (QS ("enforcer/enfire.wav"));
+	bi::precache_sound2 (QS ("guard/death.wav"));
+	bi::precache_sound2 (QS ("guard/pain1.wav"));
+	bi::precache_sound2 (QS ("guard/see1.wav"));
 	qc::monster_add_to_counter (self);
 	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{

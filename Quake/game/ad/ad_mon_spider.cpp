@@ -179,31 +179,6 @@ constexpr int ad_minion_spider = 17353;
 constexpr int ad_SUB_Null = 9730;
 constexpr int ad_SpiderCheckAttack = 10309;
 } // namespace fnum
-// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
-namespace qstr
-{
-constexpr game::StrImm monster_spider {57080}; // "monster_spider"
-constexpr game::StrImm progs_gib_spidbodyb_mdl {69552}; // "progs/gib_spidbodyb.mdl"
-constexpr game::StrImm progs_gib_spidbodyg_mdl {69548}; // "progs/gib_spidbodyg.mdl"
-constexpr game::StrImm progs_gib_spidlegb_mdl {69551}; // "progs/gib_spidlegb.mdl"
-constexpr game::StrImm progs_gib_spidlegg_mdl {69547}; // "progs/gib_spidlegg.mdl"
-constexpr game::StrImm progs_h_spiderb_mdl {69550}; // "progs/h_spiderb.mdl"
-constexpr game::StrImm progs_h_spiderg_mdl {69546}; // "progs/h_spiderg.mdl"
-constexpr game::StrImm progs_mon_spiderb_mdl {69549}; // "progs/mon_spiderb.mdl"
-constexpr game::StrImm progs_mon_spiderg_mdl {69545}; // "progs/mon_spiderg.mdl"
-constexpr game::StrImm spider_attackmunch_wav {69542}; // "spider/attackmunch.wav"
-constexpr game::StrImm spider_attacktear_wav {69543}; // "spider/attacktear.wav"
-constexpr game::StrImm spider_death1_wav {69544}; // "spider/death1.wav"
-constexpr game::StrImm spider_hiss1_wav {69557}; // "spider/hiss1.wav"
-constexpr game::StrImm spider_hiss2_wav {69554}; // "spider/hiss2.wav"
-constexpr game::StrImm spider_hiss3_wav {69555}; // "spider/hiss3.wav"
-constexpr game::StrImm spider_idle1_wav {69553}; // "spider/idle1.wav"
-constexpr game::StrImm spider_jumpland_wav {69556}; // "spider/jumpland.wav"
-constexpr game::StrImm spider_miss_wav {67638}; // "spider/miss.wav"
-constexpr game::StrImm spider_pain1_wav {69417}; // "spider/pain1.wav"
-constexpr game::StrImm spider_pain2_wav {69418}; // "spider/pain2.wav"
-constexpr game::StrImm was_bitten_by_a_spider_nl {69561}; // " was bitten by a Spider\n"
-} // namespace qstr
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;
@@ -373,11 +348,11 @@ void ad_spider_melee ()
 	}
 	if (qbi::random () < 0.5f)
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::spider_attackmunch_wav, 1.0f, 1.0f);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("spider/attackmunch.wav"), 1.0f, 1.0f);
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::spider_attacktear_wav, 1.0f, 1.0f);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS ("spider/attacktear.wav"), 1.0f, 1.0f);
 	}
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
@@ -718,7 +693,7 @@ void ad_spider_die ()
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::spider_death1_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_VOICE, QS ("spider/death1.wav"), 1.0f, qk::ATTN_NORM);
 		game::playFrame (game::Fn (fnum::ad_spider_die1));
 	}
 }
@@ -734,13 +709,13 @@ void ad_monster_spider ()
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPIDER_LARGE) != 0.0f)
 	{
-		self.set (&qfields::mdl, qstr::progs_mon_spiderg_mdl);
+		self.set (&qfields::mdl, QS ("progs/mon_spiderg.mdl"));
 		// Front Jaws
-		self.set (&qfields::ad_headmdl, qstr::progs_h_spiderg_mdl);
+		self.set (&qfields::ad_headmdl, QS ("progs/h_spiderg.mdl"));
 		// Single Leg
-		self.set (&qfields::ad_gib1mdl, qstr::progs_gib_spidlegg_mdl);
+		self.set (&qfields::ad_gib1mdl, QS ("progs/gib_spidlegg.mdl"));
 		// Back Body
-		self.set (&qfields::ad_gib2mdl, qstr::progs_gib_spidbodyg_mdl);
+		self.set (&qfields::ad_gib2mdl, QS ("progs/gib_spidbodyg.mdl"));
 		bi::precache_model (self->mdl);
 		bi::precache_model (self->ad_headmdl);
 		bi::precache_model (self->ad_gib1mdl);
@@ -750,37 +725,37 @@ void ad_monster_spider ()
 	}
 	if (!(float)((int)self->spawnflags & (int)qk::ad_MON_SPIDER_LARGE) || (self->ad_classtype == qk::ad_CT_CACHESPIDER))
 	{
-		self.set (&qfields::mdl, qstr::progs_mon_spiderb_mdl);
+		self.set (&qfields::mdl, QS ("progs/mon_spiderb.mdl"));
 		// Front Jaws
-		self.set (&qfields::ad_headmdl, qstr::progs_h_spiderb_mdl);
+		self.set (&qfields::ad_headmdl, QS ("progs/h_spiderb.mdl"));
 		// Single Leg
-		self.set (&qfields::ad_gib1mdl, qstr::progs_gib_spidlegb_mdl);
+		self.set (&qfields::ad_gib1mdl, QS ("progs/gib_spidlegb.mdl"));
 		// Back Body
-		self.set (&qfields::ad_gib2mdl, qstr::progs_gib_spidbodyb_mdl);
+		self.set (&qfields::ad_gib2mdl, QS ("progs/gib_spidbodyb.mdl"));
 		bi::precache_model (self->mdl);
 		bi::precache_model (self->ad_headmdl);
 		bi::precache_model (self->ad_gib1mdl);
 		bi::precache_model (self->ad_gib2mdl);
 	}
 	self.set (&qfields::ad_gib1frame, 9.0f);
-	self.set (&qfields::ad_idle_sound, qstr::spider_idle1_wav);
-	self.set (&qfields::ad_idle_sound2, qstr::spider_hiss2_wav);
-	self.set (&qfields::ad_idle_soundcom, qstr::spider_idle1_wav);
-	self.set (&qfields::ad_idle_soundcom2, qstr::spider_hiss3_wav);
+	self.set (&qfields::ad_idle_sound, QS ("spider/idle1.wav"));
+	self.set (&qfields::ad_idle_sound2, QS ("spider/hiss2.wav"));
+	self.set (&qfields::ad_idle_soundcom, QS ("spider/idle1.wav"));
+	self.set (&qfields::ad_idle_soundcom2, QS ("spider/hiss3.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
 	bi::precache_sound (self->ad_idle_soundcom);
 	bi::precache_sound (self->ad_idle_soundcom2);
-	bi::precache_sound (qstr::spider_death1_wav);
-	self.set (&qfields::ad_pain_sound, qstr::spider_pain1_wav);
-	self.set (&qfields::ad_pain_sound2, qstr::spider_pain2_wav);
+	bi::precache_sound (QS ("spider/death1.wav"));
+	self.set (&qfields::ad_pain_sound, QS ("spider/pain1.wav"));
+	self.set (&qfields::ad_pain_sound2, QS ("spider/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound2);
-	bi::precache_sound (qstr::spider_miss_wav);
-	bi::precache_sound (qstr::spider_attackmunch_wav);
-	bi::precache_sound (qstr::spider_attacktear_wav);
-	bi::precache_sound (qstr::spider_jumpland_wav);
-	self.set (&qfields::ad_sight_sound, qstr::spider_hiss1_wav);
+	bi::precache_sound (QS ("spider/miss.wav"));
+	bi::precache_sound (QS ("spider/attackmunch.wav"));
+	bi::precache_sound (QS ("spider/attacktear.wav"));
+	bi::precache_sound (QS ("spider/jumpland.wav"));
+	self.set (&qfields::ad_sight_sound, QS ("spider/hiss1.wav"));
 	bi::precache_sound (self->ad_sight_sound);
 	if (self->ad_classtype != qk::ad_CT_CACHESPIDER)
 	{
@@ -826,7 +801,7 @@ void ad_setup_spider ()
 	self.set (&qfields::ad_attack_offset, glm::vec3 (14.0f, 0.0f, 8.0f));
 	// Can never be a turret
 	self.set (&qfields::ad_movespeed, 1.0f);
-	self.set (&qfields::ad_deathstring, qstr::was_bitten_by_a_spider_nl);
+	self.set (&qfields::ad_deathstring, QS (" was bitten by a Spider\n"));
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
 	self.set (&qfields::ad_resist_cells, 0.0f);
@@ -923,7 +898,7 @@ void ad_minion_spider (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	qc::ad_update_minioncount (self->owner, 1.0f);
 	int ad_minion = bi::spawn ().ofs ();
 	// For function searching
-	Ent (ad_minion).set (&qfields::classname, qstr::monster_spider);
+	Ent (ad_minion).set (&qfields::classname, QS ("monster_spider"));
 	// Move to new location
 	bi::setorigin (Ent (ad_minion), ad_minion_org);
 	// Spawner Parent Link
@@ -953,32 +928,32 @@ void ad_minion_spider (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	}
 	if ((float)((int)E (ad_minion)->spawnflags & (int)qk::ad_MON_SPIDER_LARGE) != 0.0f)
 	{
-		Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_spiderg_mdl);
+		Ent (ad_minion).set (&qfields::mdl, QS ("progs/mon_spiderg.mdl"));
 		// Front Jaws
-		Ent (ad_minion).set (&qfields::ad_headmdl, qstr::progs_h_spiderg_mdl);
+		Ent (ad_minion).set (&qfields::ad_headmdl, QS ("progs/h_spiderg.mdl"));
 		// Single Leg
-		Ent (ad_minion).set (&qfields::ad_gib1mdl, qstr::progs_gib_spidlegg_mdl);
+		Ent (ad_minion).set (&qfields::ad_gib1mdl, QS ("progs/gib_spidlegg.mdl"));
 		// Back Body
-		Ent (ad_minion).set (&qfields::ad_gib2mdl, qstr::progs_gib_spidbodyg_mdl);
+		Ent (ad_minion).set (&qfields::ad_gib2mdl, QS ("progs/gib_spidbodyg.mdl"));
 	}
 	else
 	{
-		Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_spiderb_mdl);
+		Ent (ad_minion).set (&qfields::mdl, QS ("progs/mon_spiderb.mdl"));
 		// Front Jaws
-		Ent (ad_minion).set (&qfields::ad_headmdl, qstr::progs_h_spiderb_mdl);
+		Ent (ad_minion).set (&qfields::ad_headmdl, QS ("progs/h_spiderb.mdl"));
 		// Single Leg
-		Ent (ad_minion).set (&qfields::ad_gib1mdl, qstr::progs_gib_spidlegb_mdl);
+		Ent (ad_minion).set (&qfields::ad_gib1mdl, QS ("progs/gib_spidlegb.mdl"));
 		// Back Body
-		Ent (ad_minion).set (&qfields::ad_gib2mdl, qstr::progs_gib_spidbodyb_mdl);
+		Ent (ad_minion).set (&qfields::ad_gib2mdl, QS ("progs/gib_spidbodyb.mdl"));
 	}
 	Ent (ad_minion).set (&qfields::ad_gib1frame, 9.0f);
-	Ent (ad_minion).set (&qfields::ad_idle_sound, qstr::spider_idle1_wav);
-	Ent (ad_minion).set (&qfields::ad_idle_sound2, qstr::spider_hiss2_wav);
-	Ent (ad_minion).set (&qfields::ad_idle_soundcom, qstr::spider_idle1_wav);
-	Ent (ad_minion).set (&qfields::ad_idle_soundcom2, qstr::spider_hiss3_wav);
-	Ent (ad_minion).set (&qfields::ad_sight_sound, qstr::spider_hiss1_wav);
-	Ent (ad_minion).set (&qfields::ad_pain_sound, qstr::spider_pain1_wav);
-	Ent (ad_minion).set (&qfields::ad_pain_sound2, qstr::spider_pain2_wav);
+	Ent (ad_minion).set (&qfields::ad_idle_sound, QS ("spider/idle1.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound2, QS ("spider/hiss2.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_soundcom, QS ("spider/idle1.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_soundcom2, QS ("spider/hiss3.wav"));
+	Ent (ad_minion).set (&qfields::ad_sight_sound, QS ("spider/hiss1.wav"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound, QS ("spider/pain1.wav"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound2, QS ("spider/pain2.wav"));
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_spider));
 }
