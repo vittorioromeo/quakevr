@@ -38,6 +38,9 @@ void apply(hands::State& s);
 // view's candidate this frame: setFreeCandidate).
 [[nodiscard]] bool onOtherWeapon(int hand);
 
+// An empty hand within reach of the blade on the other hand's gun (VR_Attach_Frame).
+[[nodiscard]] bool canPullBlade(const hands::State& s, int hand);
+
 // Whether the weapon in `holding` may be flick-reloaded (vr_flick.cpp): held in that hand alone, or the other hand
 // holds it by a cup only (not its barrel, a foregrip or anywhere on it), and not carried off its handle.
 [[nodiscard]] bool flickAllowed(int holding);

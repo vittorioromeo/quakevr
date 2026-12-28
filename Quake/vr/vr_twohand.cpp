@@ -86,6 +86,7 @@
 #include "vr_flatsight.hpp"
 #include "vr_handpose.hpp"
 #include "vr_held.hpp"
+#include "vr_input.hpp"
 #include "vr_main.hpp"
 #include "vr_protocol.hpp"
 #include "vr_units.hpp"
@@ -124,6 +125,12 @@ using weapons::Key;
 [[nodiscard]] bool helperFree(int h)
 {
     return held::handEmpty(h) && !axestick::handOnBlade(h);
+}
+
+// Only a grip that starts a pull should block the gun's normal support grip.
+[[nodiscard]] bool pullingBlade(const hands::State& s, int hand)
+{
+    return (!vr_attach_pull_button.value || input::secondaryHeld(hand)) && canPullBlade(s, hand);
 }
 
 enum Wpn2HMode : int
@@ -1021,7 +1028,7 @@ bool startFree(const hands::State& s, const glm::vec3 (&originalRots)[2], int ho
 {
     if (!vr_weapon_grab_anywhere.value || slot < 0 || th().shouldAim[holding] || th().aimTransition[holding] > 0.f ||
         !client::grabbing(helping) || !helperFree(helping) || carrying(helping) || !candidate(helping) ||
-        !freshGrab(helping) ||
+        !freshGrab(helping) || pullingBlade(s, helping) ||
         (svstatus::local().active && localpose::host().hands.reachesSkewered(CL_SeatIndex(), helping)))
     {
         return false;
@@ -1388,12 +1395,7 @@ void applyFixed(hands::State& s, const glm::vec3 (&originalRots)[2], int holding
     }
     else if (th().grabStart[helping] == vr_gametime)
     {
-        // (vr_attach_pull_button 0: a grip closed on the gun's attachment pulls it off (QC vr_attach.qc VR_Attach_Frame),
-        // never the gun's grip too. 1, the default: the pull is the grip and B/Y, so a grip there is the gun's as ever.)
-        glm::vec3  mount, tip;
-        const bool onAttachment = !vr_attach_pull_button.value && view::drawnAttachment(holding, mount, tip) &&
-                                  glm::distance(s.pos[helping], mount) <= vr_attach_pull_radius.value;
-        th().gripArmed[helping] = goodDistance && goodDot && !onAttachment;
+        th().gripArmed[helping] = goodDistance && goodDot && !pullingBlade(s, helping);
     }
     const bool edgeOk = wasHeld || th().gripArmed[helping];
     if (vr_debug_2h_grip.value && !wasHeld && canGrab && goodDistance && goodDot && !edgeOk &&
@@ -1680,6 +1682,13 @@ bool swordHeld(int hand)
 {
     const int slot = weapons::heldSlot(hand);
     return slot >= 0 && weaponId(hand) != widFist && static_cast<int>(weapons::value(slot, Key::TwoHMode)) == WPN_2H_SWORD;
+}
+
+bool canPullBlade(const hands::State& s, int hand)
+{
+    glm::vec3 mount, tip;
+    return view::drawnAttachment(1 - hand, mount, tip) && helperFree(hand) &&
+           geom::segmentDistance(s.pos[hand], mount, tip) <= vr_attach_pull_radius.value;
 }
 
 bool onOtherWeapon(int hand)

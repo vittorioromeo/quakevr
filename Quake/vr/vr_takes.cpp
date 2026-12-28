@@ -11,6 +11,8 @@
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include "vr_obs.hpp"
+#include "vr_twohand.hpp"
+#include "cvars/vr_cvars_attach.hpp"
 #include "cvars/vr_cvars_misc_o.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include <glm/vec2.hpp>
@@ -1887,6 +1889,12 @@ bool controllerButton(int hand, int button, bool down)
     const int chordHand = mode == 1 ? HAND_OFF : mode == 2 ? HAND_MAIN : -1;
     if (!down || hand != chordHand || !vr_takes.value || !runningTake() || !chordHeld[hand][1] ||
         (button != 2 && button != 3))
+    {
+        return false;
+    }
+    // Grip + Y/B also pulls a blade off the other hand's gun. Leave its press and release to the game.
+    if (button == 3 && key_dest == key_game && vr_attach_pull_button.value &&
+        twohand::canPullBlade(hands::lastPosed(), hand))
     {
         return false;
     }

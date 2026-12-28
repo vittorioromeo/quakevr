@@ -222,7 +222,8 @@ seconds, whatever you were doing. It is named as a take with the rating `clip` (
 During a take, `vr_take_in` (Home) and `vr_take_out` (PgUp) keep the moment (seconds from the take's start), and ask
 OBS for a chapter there (`CreateRecordChapter`: OBS 30.2+, Hybrid MP4 only; elsewhere OBS refuses and only the take
 keeps them). VR: the gadget's IN / OUT, or the chord (`vr_takes_chord`): hold the left grip and press X (in) or Y
-(out); 2: the right grip with A / B. Those presses never reach the game, and only during a take. `vr_take_list`
+(out). Mode 2 uses the right grip with A / B. The shortcut is active only during a take. When your empty hand
+is on a blade attached to your other hand's gun, Grip + B/Y removes the blade without marking Out. `vr_take_list`
 prints the session's takes with their marks.
 
 ### Voice notes

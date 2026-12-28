@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_shared_world.hpp"
+#include "vr/vr_geom_closest.hpp"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_ad.h"
@@ -536,9 +537,9 @@ void VR_Attach_Frame (Ent p)
 		return; // (mpwpnhands: a hand at another player's gun this frame)
 	float t4 = F (77551); // (read before written on a path: the VM's slot)
 	float h, g_, kind, along, bit, ternary, dgap, grip, was, ternary_77531, sec, ternary_77533, secWas, ternary_77535,
-	    pull, t2, t3, t6, t7;
+	    t2, t3, t6, t7;
 	int c;
-	glm::vec3 at, oldF, oldR, oldU, ca, cf, dt, v3, v6;
+	glm::vec3 at, oldF, oldR, oldU, ca, cf, dt, v3;
 	// for(float h = 0; h < 2; h++)
 	h = 0.0f;
 	for (;;)
@@ -732,34 +733,19 @@ void VR_Attach_Frame (Ent p)
 		p.set (&qfields::vr_att_sec, ternary_77535);
 		// Pull once when the second button goes down. Either order works, including both in one frame.
 		const bool needButton = qbi::cvar_hget (G->cvarh_vr_attach_pull_button) != 0.0f;
-		pull = grip && (needButton ? (sec && (!secWas || !was)) : !was);
-		// if(pull && VR_Attach_Hand(p, g) && VRIsHandEmpty(p, h) && VR_Carry_Held(p, h) == world &&
-		if (pull != 0.0f)
+		const bool pull = grip && (needButton ? (sec && (!secWas || !was)) : !was);
+		if (pull && qc::VRIsHandEmpty (p, h) && qc::VR_Carry_Held (p, h) == G->world)
 		{
-			F (OFS_RETURN) = qc::VR_Attach_Hand (p, g_);
+			// A hand on the tip can be well outside the mount's radius. Use the same blade as the client.
+			if (const float blade = qc::VR_Attach_Hand (p, g_))
+			{
+				const glm::vec3 hand = h == G->cVR_OffHand ? E (p)->offhandpos : E (p)->handpos;
+				const glm::vec3 mount = qc::VR_Attach_HandPoint (p, g_, blade, 1.0f);
+				const glm::vec3 tip = qc::VR_Attach_HandPoint (p, g_, blade, 2.0f);
+				if (qvr::geom::segmentDistance (hand, mount, tip) <= qbi::cvar_hget (G->cvarh_vr_attach_pull_radius))
+					qc::VR_Attach_TakeOff (p, h, G->cVR_OffHand);
+			}
 		}
-		t2 = (pull && F (OFS_RETURN)) && qc::VRIsHandEmpty (p, h);
-		if (QI (t2))
-		{
-			I (OFS_RETURN) = qc::VR_Carry_Held (p, h).ofs ();
-			t6 = I (OFS_RETURN) == G->world.ofs ();
-		}
-		t2 = t2 && t6;
-		if (QI (t2))
-		{
-			// vlen(VRGetEntHandPos(p, h) - VR_Attach_HandPoint(p, g, VR_Attach_Hand(p, g), 1)) <= cvar_hget(cvarh_vr_attach_pull_radius))
-			v6 = (E (p)->handpos * float (h != G->cVR_OffHand)) + (E (p)->offhandpos * float (h == G->cVR_OffHand));
-			F (OFS_RETURN) = qc::VR_Attach_Hand (p, g_);
-			F (OFS_RETURN) = qbi::vlen (v6 - qc::VR_Attach_HandPoint (p, g_, F (OFS_RETURN), 1.0f));
-			t7 = F (OFS_RETURN);
-			t7 = t7 <= qbi::cvar_hget (G->cvarh_vr_attach_pull_radius);
-		}
-		if (t2 && t7)
-		{
-			// VR_Attach_TakeOff(p, h, FALSE);
-			qc::VR_Attach_TakeOff (p, h, G->cVR_OffHand);
-		}
-		// }
 		h = h + 1.0f;
 	}
 	// };

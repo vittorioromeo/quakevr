@@ -562,7 +562,7 @@ QVR_CVAR(vr_takes_light_up, "0.27", CVAR_ARCHIVE)      // headset: and up
 QVR_CVAR(vr_takes_light_dist, "1.2", CVAR_ARCHIVE)     // headset: and how far (metres)
 QVR_CVAR(vr_takes_prompt_time, "10", CVAR_ARCHIVE)     // seconds the rating prompt shows after a take or a clip (0: never)
 QVR_CVAR(vr_takes_gadget, "1", CVAR_ARCHIVE)           // 1: the wrist gadget's screen shows the takes' touch buttons while a take session is open (vr_takes_session); 0: never
-QVR_CVAR(vr_takes_chord, "1", CVAR_ARCHIVE)            // in/out marks by controller during a take: 1 both thumbsticks clicked (in, then out); 2 off-hand stick click while the off grip is held; 0 off
+QVR_CVAR(vr_takes_chord, "1", CVAR_ARCHIVE)            // During a take, grip plus X/Y (1, left) or A/B (2, right) marks In/Out. 0 disables the shortcut.
 QVR_CVAR(vr_takes_clip_seconds, "30", CVAR_ARCHIVE)    // a clip's length on the timeline when OBS does not say (its Replay Buffer's Maximum Replay Time)
 QVR_CVAR(vr_takes_retake_delay, "0.5", CVAR_ARCHIVE)  // seconds after a retake's snapshot is loaded before its take starts (the view settled)
 QVR_CVAR(vr_takes_connect_wait, "5", CVAR_ARCHIVE)    // seconds an action waits for OBS's connection (a take asked for before it is connected)
