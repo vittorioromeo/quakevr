@@ -537,7 +537,7 @@ void VR_Attach_Frame (Ent p)
 	float t4 = F (77551); // (read before written on a path: the VM's slot)
 	float h, g_, kind, along, bit, ternary, dgap, grip, was, ternary_77531, sec, ternary_77533, secWas, ternary_77535,
 	    pull, t2, t3, t6, t7;
-	int c, ternary_77537;
+	int c;
 	glm::vec3 at, oldF, oldR, oldU, ca, cf, dt, v3, v6;
 	// for(float h = 0; h < 2; h++)
 	h = 0.0f;
@@ -730,18 +730,9 @@ void VR_Attach_Frame (Ent p)
 			ternary_77535 = E (p)->vr_att_sec - t6;
 		}
 		p.set (&qfields::vr_att_sec, ternary_77535);
-		// float pull = cvar_hget(cvarh_vr_attach_pull_button) ? (grip && sec && !secWas) : (grip && !was);
-		t2 = qbi::cvar_hget (G->cvarh_vr_attach_pull_button) != 0.0f;
-		if (QI (t2))
-		{
-			t6 = !secWas;
-			ternary_77537 = QI ((grip && sec) && t6);
-		}
-		else
-		{
-			ternary_77537 = QI (grip && (!was));
-		}
-		pull = QF (ternary_77537);
+		// Pull once when the second button goes down. Either order works, including both in one frame.
+		const bool needButton = qbi::cvar_hget (G->cvarh_vr_attach_pull_button) != 0.0f;
+		pull = grip && (needButton ? (sec && (!secWas || !was)) : !was);
 		// if(pull && VR_Attach_Hand(p, g) && VRIsHandEmpty(p, h) && VR_Carry_Held(p, h) == world &&
 		if (pull != 0.0f)
 		{

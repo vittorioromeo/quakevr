@@ -151,7 +151,7 @@ constexpr game::StrImm grabmain_nl_vr_mock_hand_aim {60102}; // "+grabmain\nvr_m
 constexpr game::StrImm graboff_nl {59093}; // "+graboff\n"
 constexpr game::StrImm graboff_nl_2 {59096}; // "-graboff\n"
 constexpr game::StrImm graboff_nl_vr_mock_hand_aim {60069}; // "-graboff\nvr_mock_hand_aim off off\n"
-constexpr game::StrImm gripping_at_the_mount_its_b {60074}; // "gripping at the mount, its B/Y pulls it off into that han..."
+constexpr game::StrImm grip_and_secondary_at_mount {60074}; // "grip and B/Y at the mount pull it off into that hand..."
 constexpr game::StrImm hand {57368}; // "hand"
 constexpr game::StrImm held_at_the_mount_just_after {60076}; // "held at the mount just after the pull, it doesn't snap st..."
 constexpr game::StrImm holstered_the_same_record_the_bayonet {60078}; // "holstered: the same record, the bayonet on it (attach %g)"
@@ -217,7 +217,7 @@ constexpr game::StrImm the_attach_key_takes_it_off {60138}; // "the Attach key t
 constexpr game::StrImm the_attach_key_takes_the_main {60150}; // "the Attach key takes the main hand's dagger off into the ..."
 constexpr game::StrImm the_attachment_never_snapped_on_1f {60067}; // "the attachment never snapped on (%.1f units off the mount)"
 constexpr game::StrImm the_broken_record_made_a_record {60148}; // "the broken record made a record at the load (%s #%g, clip..."
-constexpr game::StrImm the_empty_hand_s_grip_at {60071}; // "the empty hand's grip at the mount alone leaves the bayon..."
+constexpr game::StrImm one_button_at_mount {60071}; // "one button alone at the mount leaves the attachment on..."
 constexpr game::StrImm the_entity_it_was_keeps_none {60149}; // "... the entity it was keeps none of it (attachment %g; %g..."
 constexpr game::StrImm the_gun {60177}; // "the gun"
 constexpr game::StrImm the_holstered_nailgun {60145}; // "the holstered nailgun"
@@ -1306,8 +1306,8 @@ void VR_AT_Frame ()
 		bi::bprint (qstr::attach_the_pull_begins_nl);
 		// vr_at_count = vr_att_detached;
 		G->vr_at_count = G->vr_att_detached;
-		// localcmd("+graboff\n");
-		bi::localcmd (qstr::graboff_nl);
+		// Try both orders at the same mount. The dagger tests B/Y first.
+		bi::localcmd (G->vr_at_kind == G->VR_ATT_DAGGER_ ? qstr::vr_mock_button_off_secondary_1 : qstr::graboff_nl);
 		// VR_AT_To(60);
 		qc::VR_AT_To (60.0f);
 		// };
@@ -1323,11 +1323,10 @@ void VR_AT_Frame ()
 	{
 		// VR_Test_Check(vr_at_rec.wi_attach == vr_at_kind && vr_att_detached == vr_at_count,
 		t0 = (E (G->vr_at_rec)->wi_attach == G->vr_at_kind) && (G->vr_att_detached == G->vr_at_count);
-		// sprintf("the empty hand's grip at the mount alone leaves the bayonet on (attach %g)", vr_at_rec.wi_attach));
-		bi::sprintf (qstr::the_empty_hand_s_grip_at, E (G->vr_at_rec)->wi_attach);
+		// sprintf("one button alone at the mount leaves the attachment on (attach %g)", vr_at_rec.wi_attach));
+		bi::sprintf (qstr::one_button_at_mount, E (G->vr_at_rec)->wi_attach);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// localcmd("vr_mock_button off secondary 1\n");
-		bi::localcmd (qstr::vr_mock_button_off_secondary_1);
+		bi::localcmd (G->vr_at_kind == G->VR_ATT_DAGGER_ ? qstr::graboff_nl : qstr::vr_mock_button_off_secondary_1);
 		// VR_AT_To(6);
 		qc::VR_AT_To (6.0f);
 		// };
@@ -1357,7 +1356,7 @@ void VR_AT_Frame ()
 			ternary = qstr::nothing.id ();
 		}
 		t3 = E (p)->weapon2;
-		bi::sprintf (qstr::gripping_at_the_mount_its_b, E (G->vr_at_rec)->wi_attach, ternary, (E (p)->weapon * 0.0f) + t3);
+		bi::sprintf (qstr::grip_and_secondary_at_mount, E (G->vr_at_rec)->wi_attach, ternary, (E (p)->weapon * 0.0f) + t3);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_AT_To(7);
 		qc::VR_AT_To (7.0f);
