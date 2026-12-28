@@ -394,7 +394,11 @@ every whole, fractional, outside and NaN index; the 1,100+ callers now index the
 `game::at (G->ad_mapvar, i)` to read, `game::ref (G->ad_mapvar, i) = v` to store, and for a table of mixed types or a
 frame-mode function's local array the slot, `F (g::VR_WEAPONS_ + game::arrayIndex (i, 767))` (`* 3` for vectors).
 `arrayIndex` stops the game with QuakeC's own message, "bounds check failed". Where something reads OFS_RETURN later, the
-read still stores it there. The table rows stay, empty (a function's number is its row). 121,000 lines fewer.
+read still stores it there. The table rows stay, empty (a function's number is its row). 121,000 lines fewer. The four
+of `ad_asmonent` were wrong (FTEQCC laid their parameters over the array's first two elements) and are right now.
+Proof: `vr_bench_statetrace` in the 5 scenes, the same at every tick. (Not `vr_bench_statehash`: it takes strings by
+their number, which differs when a build's string constants do. And not a new tree's first run of a map: it differs from
+the later ones with any build.)
 
 ### Tools to update as files are rewritten
 

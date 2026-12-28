@@ -143,10 +143,6 @@ void ad_SaveSecretCamera (game::Ent);
 void ad_NextSecretCamera (game::Ent);
 void ad_CheckSecretCamera (game::Ent);
 void ad_display_secretlocs (game::Ent);
-void ArraySet_ad_asmonent (float, int);
-void ArrayGet_ad_asmonent (float);
-void ArraySet_ad_asmonent_24978 (float, int);
-void ArrayGet_ad_asmonent_24981 (float);
 } // namespace qc
 namespace qct
 {
@@ -286,8 +282,4 @@ void ad_SaveSecretCamera ();
 void ad_NextSecretCamera ();
 void ad_CheckSecretCamera ();
 void ad_display_secretlocs ();
-void ArraySet_ad_asmonent ();
-void ArrayGet_ad_asmonent ();
-void ArraySet_ad_asmonent_24978 ();
-void ArrayGet_ad_asmonent_24981 ();
 } // namespace qct
