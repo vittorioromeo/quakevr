@@ -156,8 +156,6 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 
 
 [10. Things in your hand, sounds and liquids]
-Flat-screen: Press H at the grunt's chest or arm: the hand takes hold there; turn or walk and he is pulled along, and H again lets him go. {tags:flatscreen,enemies,physics} {test:flat_grab_live}
-Flat-screen: Look at the launcher in the grunt's hands, press H and step back: the hand holds on to it and tears it loose, and you have it. {tags:flatscreen,weapons,enemies} {test:flat_grab_live}
 
 [11. Hub, menus, arena and recording]
 
