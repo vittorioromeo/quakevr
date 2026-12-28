@@ -4372,13 +4372,13 @@ DOLL_ARM_A = 1.2  # backlog1122c: A's vr_body_arm_length (B keeps 1): his ragdol
 
 
 def doll_rigs_of(lines):
-    """"mp_doll_rig:" lines -> {player ent: (doll, parts, dollscale, leg, arm, restarm)}."""
+    """"mp_doll_rig:" lines -> {player ent: (doll, parts, dollscale, leg, arm, restarm, fitarm)}."""
     out = {}
     for l in lines:
-        m = re.match(r"mp_doll_rig: ent=(\d+) doll=(\d+) parts=(\d+) dollscale=(\S+) leg=(\S+)(?: arm=(\S+) restarm=(\S+))?", l.strip())
+        m = re.match(r"mp_doll_rig: ent=(\d+) doll=(\d+) parts=(\d+) dollscale=(\S+) leg=(\S+)(?: arm=(\S+) restarm=(\S+)(?: fitarm=(\S+))?)?", l.strip())
         if m:
             out[int(m.group(1))] = (int(m.group(2)), int(m.group(3)), float(m.group(4)), float(m.group(5)),
-                                    float(m.group(6) or 0), float(m.group(7) or 0))
+                                    float(m.group(6) or 0), float(m.group(7) or 0), float(m.group(8) or 0))
     return out
 
 
@@ -4440,8 +4440,10 @@ def deathbody_case(s, srv, a, b, ea, eb, victim, ev, own_models, tone, label):
     if "A" in rigs and "B" in rigs:
         s.check("%s: B's ragdoll the host's size (ragsync: scale %.3f, %.3f)" % (label, rigs["A"][2], rigs["B"][2]),
                 abs(rigs["A"][2] - rigs["B"][2]) < 0.01)
-        s.check("%s: B's ragdoll the host's proportions (arm %.2f, %.2f)" % (label, rigs["A"][4], rigs["B"][4]),
-                abs(rigs["A"][4] - rigs["B"][4]) < 0.15)
+        # Compare the fitted arms. The live poses checked above travel in steps of 1/3 unit per coordinate.
+        host_arm, peer_arm = rigs["A"][6], rigs["B"][6]
+        s.check("%s: B's ragdoll the host's proportions (fitted arm %.2f, %.2f)" % (label, host_arm, peer_arm),
+                host_arm > 0 and peer_arm > 0 and abs(host_arm - peer_arm) < 0.15)
     for who in ("A", "B"):
         if who in rigs:
             seen[who]["rig"] = rigs[who]

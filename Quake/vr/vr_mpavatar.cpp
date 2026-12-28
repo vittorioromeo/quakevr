@@ -835,15 +835,15 @@ void avatars_f()
                 float               scale = 1.f;
                 const ragdoll::Rig* rig   = nullptr;
                 int                 parts = 0;
-                float               leg = 0.f, arm = 0.f, restArm = 0.f;
+                float               leg = 0.f, arm = 0.f, restArm = 0.f, fitArm = 0.f;
                 if (ragdoll::drawnPart(d.doll, 0, rot, pos, scale, &rig) && rig)
                 {
                     parts = rig->numBones;
                     // (a chain's length as drawn: its three bones' pivots; backlog1122c: the left arm, shoulder to
                     // elbow to wrist, in his proportions, beside the model's own arm at his size)
-                    const auto chain = [&](const char* const(&names)[3], float& rest)
+                    const auto chain = [&](const char* const(&names)[3], float& rest, float& fit)
                     {
-                        glm::vec3       at[3], was[3];
+                        glm::vec3       at[3], was[3], fitted[3];
                         bool            all      = true;
                         const qmodel_t* source   = ragdoll::sourceModel(&de); // (drawn with its skinned copy: its .mdl)
                         qmodel_t*       mdl      = const_cast<qmodel_t*>(source ? source : de.model);
@@ -855,28 +855,32 @@ void avatars_f()
                             {
                                 b++;
                             }
-                            float s = 1.f;
-                            all     = all && b < rig->numBones && ragdoll::drawnPart(d.doll, b, rot, pos, s);
-                            at[j]   = all ? rot * (s * rig->bones[b].pivot) + pos : glm::vec3{0.f};
-                            was[j]  = all && base && b < base->numBones ? s * base->bones[b].pivot : glm::vec3{0.f};
+                            float s   = 1.f;
+                            all       = all && b < rig->numBones && ragdoll::drawnPart(d.doll, b, rot, pos, s);
+                            fitted[j] = all ? s * rig->bones[b].pivot : glm::vec3{0.f};
+                            at[j]     = all ? rot * fitted[j] + pos : glm::vec3{0.f};
+                            was[j]    = all && base && b < base->numBones ? s * base->bones[b].pivot : glm::vec3{0.f};
                         }
+                        // Compare fitted proportions before the wire quantises each moving bone separately.
+                        fit  = all ? glm::distance(fitted[0], fitted[1]) + glm::distance(fitted[1], fitted[2]) : 0.f;
                         rest = glm::distance(was[0], was[1]) + glm::distance(was[1], was[2]);
                         return all ? glm::distance(at[0], at[1]) + glm::distance(at[1], at[2]) : 0.f;
                     };
                     const char* const legNames[3] = {"thigh_l", "shin_l", "foot_l"};
                     const char* const armNames[3] = {"upperarm_l", "forearm_l", "hand_l"};
-                    float             restLeg     = 0.f;
-                    leg                           = chain(legNames, restLeg);
-                    arm                           = chain(armNames, restArm);
+                    float             restLeg = 0.f, fitLeg = 0.f;
+                    leg = chain(legNames, restLeg, fitLeg);
+                    arm = chain(armNames, restArm, fitArm);
                 }
-                Con_Printf("mp_doll_rig: ent=%d doll=%d parts=%d dollscale=%.3f leg=%.2f arm=%.2f restarm=%.2f",
+                Con_Printf("mp_doll_rig: ent=%d doll=%d parts=%d dollscale=%.3f leg=%.2f arm=%.2f restarm=%.2f fitarm=%.2f",
                            d.owner,
                            d.doll,
                            parts,
                            scale,
                            leg,
                            arm,
-                           restArm);
+                           restArm,
+                           fitArm);
                 avatar::reportDollCuts(k);
             }
         }
