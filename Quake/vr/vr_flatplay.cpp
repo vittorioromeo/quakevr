@@ -5125,7 +5125,7 @@ void frame()
         flatgrenade::frame(false);
         flatswap::frame(false);
         flatkick::frame(vrActive() && cls.signon == SIGNONS); // (vrkick: the headset's kick runs on its clock too)
-        flatlegsweep::frame(false);
+        flatlegsweep::frame(vrActive() && cls.signon == SIGNONS);
         flatpress::frame();    // (vr_flatpress_test in a headset: that nothing reaches)
         flathand::testFrame(); // (vr_flathand_test in a headset: nothing picked)
         return;

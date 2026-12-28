@@ -1691,7 +1691,7 @@ def bough(root, d, ln, half, droop, cards):
     return hull(pts, lambda n, centre: spec)
 
 
-def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
+def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False, ground_height=height):
     """An old pine: a slightly crooked, tapering trunk with roots, a few bare branches under an uneven crown, whose tiers
     of drooping boughs leave gaps against the sky. Only the trunk is solid ("boughs": and the crown's dark heart): what
     is thin goes to `leaf_out`, func_illusionary (nothing snags on it). The crown by `style`: "tiers" crossed lopsided
@@ -1728,7 +1728,7 @@ def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
         leaf_out.append(hull([(x + c * rt * 0.5, y + s * rt * 0.5, g + rt * rnd.uniform(1.1, 1.7)),
                               (x + c * rt * 0.6 - s * w, y + s * rt * 0.6 + c * w, g - 10),
                               (x + c * rt * 0.6 + s * w, y + s * rt * 0.6 - c * w, g - 10),
-                              (tx, ty, min(height(tx, ty), g + 8) - 4)], bark))
+                              (tx, ty, min(ground_height(tx, ty), g + 8) - 4)], bark))
 
     def bare(z, a, ln, r, rise):
         p = trunk_at(z)
@@ -1802,7 +1802,7 @@ def old_pine(wood_out, leaf_out, x, y, g, h, rnd, style, dead=False):
                 droop = ln * rnd.uniform(0.42, 0.68)
                 d, root = (math.cos(b), math.sin(b), 0.0), (p[0], p[1], p[2] + ln * 0.25)
                 # over the heads of those who walk under it: uphill it hangs less, or it isn't there
-                droop = min(droop, root[2] - BOUGH_CLEAR - height(p[0] + d[0] * ln, p[1] + d[1] * ln))
+                droop = min(droop, root[2] - BOUGH_CLEAR - ground_height(p[0] + d[0] * ln, p[1] + d[1] * ln))
                 if droop > ln * 0.1:
                     leaf_out.append(bough(root, d, ln, half, droop, cards))
     # the leader: a thin spike on top

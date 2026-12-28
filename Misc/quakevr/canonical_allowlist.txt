@@ -76,6 +76,7 @@ fixed-player Quake/vr/vr_navshaft.cpp 1  # Shaft navigation fixture.
 fixed-player Quake/vr/vr_physics.cpp 1  # Grab benchmark fixture.
 fixed-player Quake/vr/vr_ragtest.cpp 5  # Single-player scripted ragdoll fixture.
 fixed-player Quake/vr/vr_scenario.cpp 3  # Primary scene driver.
+fixed-player Quake/vr/vr_spillway.inc 1  # Primary scene driver: the Spillway's recording tour (vr_scenario.cpp).
 fixed-player Quake/vr/vr_seatsync_server.cpp 4  # Two-seat test initiator.
 fixed-player Quake/vr/vr_server.cpp 3  # Sound loop fixture.
 fixed-player Quake/vr/vr_toolsync_server_test.cpp 1  # Two-seat synchronization fixture.
@@ -568,6 +569,7 @@ seat-index Quake/vr/vr_view_hands.cpp 7  # 7 asks for this seat
 seat-index Quake/vr/vr_viewtrace.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_visor.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_voicenotes.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_vrkick.cpp 2  # vr_kick_test, a headset test
 seat-index Quake/vr/vr_walljump_view.cpp 6  # 6 asks for this seat
 seat-index Quake/vr/vr_walltorch.cpp 9  # 9 asks for this seat
 seat-index Quake/vr/vr_water.cpp 1  # 1 asks for this seat
@@ -576,7 +578,7 @@ seat-index Quake/vr/vr_weaponwheel.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_weight.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_wetlights.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_worldtext.cpp 3  # 3 asks for this seat
-seat-index Quake/vr/vr_worldui.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_worldui.cpp 7  # 6 asks for this seat; the Spillway's tablets: this seat's take list
 seat-index Quake/vr/vr_wounds.cpp 5  # 6 asks for this seat
 
 # --- sv-player: take the edict as a parameter (sv_player: the client whose input was read last)

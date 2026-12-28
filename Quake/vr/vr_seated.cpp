@@ -153,7 +153,7 @@ void cancelByRealCrouch(const TrackingState& in)
     {
         return;
     }
-    if (in.head.position.y < units::eyeHeight() - za::max(0.05f, vr_crouch_toggle_cancel.value))
+    if (realCrouch(in.head.position.y))
     {
         crouch.on = false;
         Con_Printf("vr_crouch_toggle: standing (you crouched for real)\n");
@@ -294,6 +294,11 @@ float lift()
 bool toggled()
 {
     return crouch.on && !flatplay::active();
+}
+
+bool realCrouch(float height)
+{
+    return height < units::eyeHeight() - za::max(0.05f, vr_crouch_toggle_cancel.value);
 }
 
 float handDrop(float realY)

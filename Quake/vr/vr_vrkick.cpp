@@ -23,6 +23,7 @@
 // body, the game's blow once. The stick held up at vr_stick_up 0 does nothing (no kick); both sticks clicked (the menu)
 // stop the right click's kick before its blow. Ends "vr_kick_test: N passed, M failed".
 #include "vr_flatkick.hpp"
+#include "vr_flatlegsweep_internal.hpp"
 #include "q_limits.h"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_misc_s.hpp"
@@ -81,7 +82,9 @@ enum class Kind
 {
     Front,
     Stomp,
-    Jump
+    Jump,
+    Duck,
+    Toggle
 };
 struct Case
 {
@@ -94,6 +97,8 @@ const Case           cases[]      = {{"level", 0.f, Kind::Front, Act::Click},
                                      {"looking up", -60.f, Kind::Front, Act::Click},
                                      {"looking down", -1.f, Kind::Stomp, Act::Click},
                                      {"in a jump", 0.f, Kind::Jump, Act::Click},
+                                     {"crouch toggle", 0.f, Kind::Toggle, Act::Click},
+                                     {"physically crouched", 0.f, Kind::Duck, Act::Click},
                                      {"the stick flicked up (vr_stick_up 1)", 0.f, Kind::Front, Act::Flick},
                                      {"the stick held up (vr_stick_up 0)", 0.f, Kind::Front, Act::Still},
                                      {"both sticks clicked (the menu)", 0.f, Kind::Front, Act::Chord}};
@@ -129,7 +134,7 @@ struct VrTest
     char           rthumbWas[128]{};
     bool           seenJump{false}, seenStomp{false}, legSeen{false}, kicked{false};
     float          chamberMax{0.f};
-    int            kicksWas{0}, stompsWas{0}, cancelsWas{0};
+    int            kicksWas{0}, stompsWas{0}, cancelsWas{0}, sweepsWas{0};
     testkit::Tally tally;
 };
 VrTest vt; // seat-shared: the one test
@@ -166,6 +171,10 @@ void vrTestEnd()
 
 void nextCase()
 {
+    if (vt.c >= 0 && cases[vt.c].kind == Kind::Duck)
+        Cbuf_AddText("vr_mock_hand head\n");
+    if (vt.c >= 0 && cases[vt.c].kind == Kind::Toggle)
+        Cbuf_AddText("vr_crouch_toggle\n");
     vt.c++;
     vt.frames = vt.total = 0;
     vt.stage             = vt.c < caseCount ? Stage::Settle : Stage::Done;
@@ -177,6 +186,10 @@ void nextCase()
     const Case& k = cases[vt.c];
     Cvar_SetValueQuick(&vr_stick_up, k.act == Act::Flick ? 1.f : 0.f);
     Cbuf_AddText(va("vr_mock_look %g 0\n", casePitch(k)));
+    if (k.kind == Kind::Duck)
+        Cbuf_AddText("vr_mock_hand head 0 1.03 0 0 0 0\n");
+    if (k.kind == Kind::Toggle)
+        Cbuf_AddText("vr_crouch_toggle\n");
 }
 
 // An old config (bindings version 3) picks up the kick on the right stick's click; his own bind there stays. Versions
@@ -255,6 +268,16 @@ void vrWait()
 
 void runEnd(VrTest& t, const Case& k)
 {
+    if (k.kind == Kind::Duck || k.kind == Kind::Toggle)
+    {
+        const int sweeps = localpose::host().sweep.reportFor(CL_SeatIndex()).sweeps - t.sweepsWas;
+        vrCheck(sweeps == 1, va("%s: one leg sweep", k.name));
+        vrCheck(localpose::host().kick.lastKick().kicks == t.kicksWas &&
+                    localpose::host().kick.lastStomp().stomps == t.stompsWas,
+                va("%s: no front kick or stomp", k.name));
+        Con_Printf("vr_kick_test: %s: sweeps %d\n", k.name, sweeps);
+        return;
+    }
     const bool stomp = k.kind == Kind::Stomp, jump = k.kind == Kind::Jump;
     vrCheck(t.seenStomp == stomp, va("%s: %s", k.name, stomp ? "a stomp" : "no stomp"));
     vrCheck(t.seenJump == jump, va("%s: %s", k.name, jump ? "a jumping kick" : "not a jumping kick"));
@@ -307,7 +330,7 @@ void vrStep()
         case Stage::Done:
             break;
         case Stage::Settle:
-            if (busy() || !cl.onground || key_dest != key_game)
+            if (busy() || flatlegsweep::busy() || !cl.onground || key_dest != key_game)
             {
                 t.frames = 0; // (counted from the last kick's end: its cooldown, vr_flat_kick_cooldown, from there)
             }
@@ -315,6 +338,7 @@ void vrStep()
             {
                 t.kicksWas   = localpose::host().kick.lastKick().kicks;
                 t.stompsWas  = localpose::host().kick.lastStomp().stomps;
+                t.sweepsWas  = localpose::host().sweep.reportFor(CL_SeatIndex()).sweeps;
                 t.cancelsWas = cancels();
                 t.kicked     = false;
                 t.frames     = 0;
@@ -338,7 +362,7 @@ void vrStep()
             }
             break;
         case Stage::Press:
-            if (busy())
+            if (busy() || flatlegsweep::busy())
             {
                 Cbuf_AddText(k.act == Act::Flick ? "vr_mock_stick main 0 0\n" : "vr_mock_button main stickclick 0\n");
                 t.seenJump   = jumping();
@@ -357,7 +381,7 @@ void vrStep()
                 t.legSeen    = true;
                 t.chamberMax = za::max(t.chamberMax, p.c);
             }
-            if (!busy())
+            if (!busy() && !flatlegsweep::busy())
             {
                 runEnd(t, k);
                 nextCase();

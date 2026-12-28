@@ -1015,6 +1015,9 @@ za::Vector<Item>               pageLightningWater();
 [[nodiscard]] za::Vector<Item> pageTutorialWeapons();
 [[nodiscard]] za::Vector<Item> pageTutorialFlashlight();
 [[nodiscard]] za::Vector<Item> pageMeleePractice();
+#define SPILL(n, ...) [[nodiscard]] za::Vector<Item> pageSpillway##n();
+#include "vr_spill_stations.inc"
+#undef SPILL
 [[nodiscard]] za::Vector<Item> pageVisorSettings();
 [[nodiscard]] za::Vector<Item> pageFlatThirdPerson();
 za::Vector<Item>               pageMain();

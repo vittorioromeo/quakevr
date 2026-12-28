@@ -63,6 +63,7 @@
 #include "vr_glutil.hpp"
 #include "vr_main.hpp"
 #include "vr_menu.hpp"
+#include "vr_spillpad.hpp"
 #include "vr_menuui.hpp"
 #include "vr_panel.hpp"
 #include "vr_profile.hpp"
@@ -1276,6 +1277,122 @@ void faceTestCompare(int canvasWide)
 namespace qvr::worldui
 {
 
+static spillpad::List& takeList()
+{
+    return spillpad::lists[CLAMP(0, CL_SeatIndex(), MAX_SPLITSEATS - 1)];
+}
+
+void tablets(const hands::State& s)
+{
+    auto& list = takeList();
+    list.held = list.visible = 0;
+    const auto previousMain  = list.pointer[HAND_MAIN];
+    const auto previousOff   = list.pointer[HAND_OFF];
+    for (auto& ptr : list.pointer)
+    {
+        ptr.entity = 0;
+        ptr.target = -1;
+    }
+    if (!cl.worldmodel || q_strcasecmp(cl.mapname, "vrspillway"))
+        return;
+
+    struct Glass
+    {
+        int       num, station;
+        glm::vec3 centre, normal, up;
+    };
+    Glass glass[spillpad::count]; // one pad at each station
+    for (int num = 1; num < cl.num_entities && list.visible < spillpad::count; ++num)
+    {
+        const entity_t& e = cl_entities[num];
+        if (!e.model || e.skinnum < 0 || e.skinnum >= spillpad::count || ZA_STRCMP(e.model->name, "progs/vr_spillpad.mdl"))
+            continue;
+        const glm::mat3 rot     = held::axesFromAngles(e.angles, false);
+        const glm::vec3 origin  = geom::vec(e.origin);
+        const glm::vec3 eye     = s.head - origin;
+        const glm::vec3 normal  = glm::dot(eye, rot[2]) < 0.f ? -rot[2] : rot[2];
+        const bool      carried = held::heldEntity(0) == num || held::heldEntity(1) == num;
+        if (carried)
+        {
+            list.held = num;
+            list.last = e.skinnum;
+        }
+        // Face the reader on a table, including tablets left upside down. A held one turns with the wrist.
+        const bool flip       = !carried && (glm::abs(rot[1].z) > .5f ? rot[1].z < 0.f : glm::dot(eye, rot[1]) > 0.f);
+        glass[list.visible++] = {num, e.skinnum, origin + .6f * normal, normal, flip ? -rot[1] : rot[1]};
+    }
+    for (int h = 0; h < 2; ++h)
+    {
+        auto& ptr = list.pointer[h];
+        if (key_dest != key_game || held::heldEntity(h) || st.ptrs[h].held)
+            continue;
+        glm::vec3 o, d;
+        if (!menuui::laserRay(s, h, o, d))
+            continue;
+        float nearest = 72.f;
+        for (int i = 0; i < list.visible; ++i)
+        {
+            const Glass& g   = glass[i];
+            const float  dot = glm::dot(d, g.normal);
+            if (dot >= -.05f)
+                continue;
+            const float t = glm::dot(g.centre - o, g.normal) / dot;
+            if (t < 0.f || t >= nearest)
+                continue;
+            const glm::vec3 point = o + t * d;
+            const glm::vec3 delta = point - g.centre;
+            const float     x     = glm::dot(delta, glm::cross(g.up, g.normal));
+            const float     y     = glm::dot(delta, g.up);
+            if (glm::abs(x) > 6.5f || glm::abs(y) > 4.35f || !clearLine(o, point))
+                continue;
+            nearest     = t;
+            ptr.entity  = g.num;
+            ptr.station = g.station;
+            ptr.target  = spillpad::List::target(g.station, x, y);
+            ptr.spot    = point;
+            ptr.x       = x;
+            ptr.y       = y;
+        }
+        const auto& previous = h == HAND_MAIN ? previousMain : previousOff;
+        if (ptr.target >= 0 && (ptr.entity != previous.entity || ptr.target != previous.target))
+            haptics::pulse(h, .01f, .12f, 200.f);
+    }
+    for (int i = 0; i < list.visible; ++i)
+    {
+        const Glass& g     = glass[i];
+        const auto&  page  = spillpad::pages[g.station];
+        int          focus = -1;
+        for (const auto& ptr : list.pointer)
+            if (ptr.entity == g.num && ptr.target >= 0)
+                focus = ptr.target;
+        char line[80];
+        q_snprintf(line, sizeof(line), "%02d %-14s %02d/%02d", g.station + 1, page.title, list.checked(g.station), page.size());
+        za::String text{line};
+        for (int row = 0; row < spillpad::rows; ++row)
+        {
+            if (row < page.size())
+                q_snprintf(line,
+                           sizeof(line),
+                           "\n\n\n%c%c%c %-20s",
+                           focus == row ? '>' : '[',
+                           list.done[g.station][row] ? 'X' : ' ',
+                           focus == row ? '<' : ']',
+                           page.items[row]);
+            else
+                q_snprintf(line, sizeof(line), "\n\n\n ");
+            text += line;
+        }
+        text += list.checked(g.station) == page.size() ? "\n\n\n      TAKE COMPLETE     " : "\n\n\n    POINT + TRIGGER     ";
+        const auto angles = hands::anglesFromVectors(-g.normal, g.up);
+        text3d::queue(text, g.centre, angles, text3d::Align::Centre, .0625f, true);
+        // Keep the aim point in scene captures that omit the eye's laser overlay.
+        const glm::vec3 ink{1.f, .65f, .16f};
+        for (const auto& ptr : list.pointer)
+            if (ptr.entity == g.num)
+                text3d::queue("+", ptr.spot + .10f * g.normal, angles, text3d::Align::Centre, .055f, false, &ink);
+    }
+}
+
 bool pointing()
 {
     // (the pointer is player 1's: another splitscreen player's crosshair and tips are not its)
@@ -1339,6 +1456,8 @@ void frame(const hands::State& s)
     {
         Pointer& ptr = st.ptrs[hand];
         ptr.hit      = inGame ? (ptr.held ? heldPoint(s, hand) : point(s, hand)) : Hit{};
+        if (takeList().pointer[hand].entity && !ptr.held && ptr.hit.source == Source::Hand)
+            ptr.hit = {};
     }
     // Two hands on one panel (its menu has one mouse): the one holding a click keeps it, else the main hand.
     Pointer&       off  = st.ptrs[HAND_OFF];
@@ -1570,7 +1689,10 @@ void drawInEye(const hands::State& s)
     {
         const Pointer& ptr = st.ptrs[hand];
         glm::vec3      o, d;
-        if (ptr.hit.valid && ptr.hit.source == Source::Hand && menuui::laserRay(s, hand, o, d))
+        const auto&    pad = takeList().pointer[hand];
+        if (pad.entity && menuui::laserRay(s, hand, o, d))
+            menuui::drawLaser(o, pad.spot, true, pad.pressed, .38f);
+        else if (ptr.hit.valid && ptr.hit.source == Source::Hand && menuui::laserRay(s, hand, o, d))
         {
             menuui::drawLaser(o, ptr.hit.point, true, ptr.held, 1.f);
         }
@@ -1582,6 +1704,25 @@ bool button(int hand, posing::Button b, bool down)
     if (b != posing::Button::Trigger || (hand != HAND_MAIN && hand != HAND_OFF))
     {
         return false;
+    }
+    auto& pad = takeList().pointer[hand];
+    if (!down && pad.pressed)
+    {
+        pad.pressed = false;
+        return true;
+    }
+    if (down && pad.entity && key_dest == key_game && cl.worldmodel && !q_strcasecmp(cl.mapname, "vrspillway"))
+    {
+        if (!pad.pressed && pad.target >= 0)
+        {
+            const bool changed = takeList().select(pad.station, pad.target);
+            haptics::pulse(hand, .035f, changed ? .45f : .18f, 160.f);
+            S_LocalSound(!changed                      ? "vr/worldui_deny.wav"
+                         : pad.target < spillpad::rows ? "vr/worldui_select.wav"
+                                                       : "vr/worldui_adjust.wav");
+        }
+        pad.pressed = true;
+        return true;
     }
     Pointer& ptr = st.ptrs[hand];
     if (!down)
@@ -6489,6 +6630,37 @@ namespace qvr::worldui
 void registerCommands()
 {
     Cmd_AddCommand("vr_worldui_dump", dump_f);
+    Cmd_AddCommand("vr_spillpad",
+                   []
+    {
+        auto& list = takeList();
+        if (!q_strcasecmp(Cmd_Argv(1), "clear"))
+            list = {};
+        if (!q_strcasecmp(Cmd_Argv(1), "near"))
+        {
+            for (int n = 1; n < cl.num_entities; ++n)
+            {
+                const entity_t& e = cl_entities[n];
+                if (e.model && !ZA_STRCMP(e.model->name, "progs/vr_spillpad.mdl") && e.skinnum >= 0 &&
+                    e.skinnum < spillpad::count &&
+                    glm::distance(geom::vec(e.origin), geom::vec(cl_entities[cl.viewentity].origin)) < 222.f)
+                    Con_Printf("Local tablet %d %s checked %d\n",
+                               e.skinnum + 1,
+                               spillpad::pages[e.skinnum].title,
+                               list.checked(e.skinnum));
+            }
+        }
+        const auto& ptr = list.pointer[HAND_MAIN];
+        Con_Printf("Spillpad: entity %d page %d checked %d screens %d pointed %d target %d at %.2f %.2f\n",
+                   list.held,
+                   list.last + 1,
+                   list.checked(list.last),
+                   list.visible,
+                   ptr.entity,
+                   ptr.target,
+                   ptr.x,
+                   ptr.y);
+    });
     Cmd_AddCommand("vr_worldui_point", point_f);
     Cmd_AddCommand("vr_worldui_redraws", redraws_f);
     Cmd_AddCommand("vr_worldui_add", add_f);

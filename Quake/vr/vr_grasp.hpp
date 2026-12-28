@@ -120,6 +120,7 @@ struct Settings
     bool  thenar{false};      // the ball of the thumb meets it too (a thing held against the palm; not a weapon's grip)
     bool  thumbTop{false};    // the thumb along the top of what it holds, not wrapped round it
     bool thumbOutside{false}; // the thumb round the outside of what the palm holds (In the Palm), never tucked under it
+    bool thumbHandle{false};  // close over a handle, never fold back as for a flat surface
     float thumbSink{0.f}; // with it: hand units more the thumb may sink into it (its base, on the thing the palm holds)
     bool  thumbWide{false};   // In the Palm: try lifting the thumb along the upper edge too.
     bool  thumbAround{false}; // (ropes12) a bar across the palm (a rope, a pole): the thumb opposed further (up to 90

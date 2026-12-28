@@ -3,6 +3,7 @@
 #include "vr_grip_measure.hpp"
 #include "vr_connection.hpp"
 #include "vr_grip.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "vr_box3d.hpp"
 #include "vr_limbmodel.hpp"
 #include "q_types.h"
@@ -554,6 +555,15 @@ ankerl::unordered_dense::map<int, Held> heldProps;
 
 void placeNow(Held& h)
 {
+    if (h.model && !ZA_STRCMP(h.model->name, "progs/vr_spillpad.mdl"))
+    {
+        // The narrow side rail sits in the fist on either a direct pickup or a force catch.
+        // Tilt the glass up towards the eyes, leaving the full touch area inside the hand.
+        const glm::mat3 axes{{0.f, -1.f, 0.f}, {.8f, 0.f, .6f}, {-.6f, 0.f, .8f}};
+        h.now        = {h.frame.channelPoint + axes[0] * (h.left ? 6.8f : -6.8f), axes};
+        h.generation = props::settingsGeneration();
+        return;
+    }
     const int mode = static_cast<int>(za::lround(props::value(h.prop.slot, props::Key::GripMode)));
     if (h.kept && mode == static_cast<int>(h.keptMode) && h.keptMode != Mode::Fixed)
     {
@@ -913,7 +923,8 @@ glm::vec3 serverTake(edict_t*         e,
     }
     // The grip fit (vr_gripfit.hpp): the hand's spheres into the prop's frame where it is now placed in the hand; moved
     // out of the hand if they sink in too deep, and kept so (placeNow adds it again when its settings change).
-    if (fit && (fits || (h.kept && !byHandle)) && (!torn || (h.kept && vr_grip_seat_reach.value > 0.f)))
+    if (fit && !(model && !ZA_STRCMP(model->name, "progs/vr_spillpad.mdl")) && (fits || (h.kept && !byHandle)) &&
+        (!torn || (h.kept && vr_grip_seat_reach.value > 0.f)))
     {
         const auto initial = h.now.pos;
         if (byHandle)

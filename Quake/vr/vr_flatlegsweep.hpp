@@ -36,6 +36,10 @@ void init();
 // The kick key's press while wanted(): a sweep starts unless one runs, it cools down or a state stops it.
 void press(const char* from);
 
+// Both sticks open the menu. Cancel a pending kick before its impact.
+void               cancelPress(double seconds);
+[[nodiscard]] bool busy();
+
 // Once a frame from flatplay::frame (`on`: the mode runs): the sweep stepped, the game told as the sweep starts.
 void frame(bool on);
 

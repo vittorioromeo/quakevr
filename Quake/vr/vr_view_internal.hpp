@@ -667,6 +667,7 @@ struct Held
     bool ropeCarried{false}; // (ropehand) a loose rope carried (drawn through the fist): wrapped in the grip channel
                              // as the hand is placed this frame (carriedInFist), not where the fist was last frame
     bool  inPalm{false};     // a prop held In the Palm (its Grip): the thumb round the outside of it
+    bool  byHandle{false};   // Along the Handle: the thumb wraps over the shaft
     float palmMost{-1.f};    // flatgrabhands: cm the palm fit may move it at most (a flat hand laid on it already:
                              // layOnSurface); negative: vr_hand_fit_palm's
     float overlap{-1.f};     // cm the fingers and palm may sink into it (round 21, third pass: the weapon's or the

@@ -7136,6 +7136,7 @@ hands::State unposedHands; // (VR_SetupViewEntities: the game's hands, put back 
 // a frame, the calls cost nothing. BUILD_SPEED.md, "The heaviest TUs' backend".)
 namespace
 {
+
 // The seat's own hands, weapons, body and gear, and the effects: moved on where the pass gives a step, drawn into its scene.
 void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
 {
@@ -7715,6 +7716,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
     }
     lighter::flame();
     qvr::dynamite::frame(); // after carried props follow the drawn hands, once per seat
+    worldui::tablets(s);
 
     // The muzzle flashes on the weapons as drawn now (vr_weaponfx.cpp).
     {

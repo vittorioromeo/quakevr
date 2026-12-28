@@ -9228,7 +9228,7 @@ void ImpulseCommands ()
 	}
 	// sweepkick: impulse 113, the crouched leg sweep starts (vr_flatlegsweep.cpp gameStart: its stamina, its arc swept on the
 	// server's clock; sent by the drawn sweep as its foot reaches the arc)
-	if (E (G->self)->impulse == 113.0f && (qc::VR_FlatPlay (G->self) || qvr::flatkick::trackedFlags (G->self.ed ())))
+	if (E (G->self)->impulse == 113.0f) // Like 19 and 114, also sent by the headset kick button.
 	{
 		qc::VR_FlatReload_ProcCancelAll (qstr::a_quick_melee_a_shove);
 		qvr::flatlegsweep::gameStart (G->self.ed ());

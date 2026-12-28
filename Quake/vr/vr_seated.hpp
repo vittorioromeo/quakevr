@@ -52,6 +52,9 @@ bool raise(const TrackingState& in, TrackingState& out);
 // disconnect or a new game; kept into the next level.
 [[nodiscard]] bool toggled();
 
+// Same physical duck that takes over from the toggle. Height is in metres above the play-space floor.
+[[nodiscard]] bool realCrouch(float height);
+
 // A stick press chosen for the crouch toggle (vr_crouch_button 2, 3): `now` is the press (true) or its release. True: the
 // press (and its release) is taken here, its bound key never sent (not when bullet time is on the same stick: it takes it).
 [[nodiscard]] bool stickPress(int hand, bool now);

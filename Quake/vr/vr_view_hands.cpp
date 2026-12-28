@@ -289,8 +289,8 @@ namespace
     return a.palmLimit != b.palmLimit || a.palmTurnLimit != b.palmTurnLimit || a.overlap != b.overlap ||
            a.thenar != b.thenar || a.thumbTop != b.thumbTop || a.thumbOutside != b.thumbOutside ||
            a.thumbSink != b.thumbSink || a.thumbWide != b.thumbWide || a.thumbAround != b.thumbAround ||
-           a.thumbAlong != b.thumbAlong || a.searchPlace != b.searchPlace || a.laid != b.laid ||
-           a.fixedPalm != b.fixedPalm || a.palmMove != b.palmMove || a.palmTurnMove != b.palmTurnMove;
+           a.thumbAlong != b.thumbAlong || a.thumbHandle != b.thumbHandle || a.searchPlace != b.searchPlace ||
+           a.laid != b.laid || a.fixedPalm != b.fixedPalm || a.palmMove != b.palmMove || a.palmTurnMove != b.palmTurnMove;
 }
 
 // reloadstudio3: a grip `g` found afresh at rest for a prop held where `inRig` is (Grasp::restGrips), or null.
@@ -401,6 +401,7 @@ void printGrasp(int hand, const Grasp& g, float rigUnit)
     s.thumbTop     = held.thumbTop;
     s.thumbAround  = held.thumbAround;
     s.thumbAlong   = held.thumbAlong;
+    s.thumbHandle  = held.byHandle;
     s.thumbOutside = held.inPalm && vr_hand_fit_thumb_outside.value > 0.f;
     s.thumbSink    = s.thumbOutside ? vr_hand_fit_thumb_outside.value * toRig : 0.f;
     s.thumbWide    = s.thumbOutside && vr_hand_fit_thumb_wide.value > 0.f;
@@ -606,7 +607,8 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
                              rh.fitSettings.thumbSink == settings.thumbSink &&
                              rh.fitSettings.thumbWide == settings.thumbWide &&
                              rh.fitSettings.thumbAround == settings.thumbAround &&
-                             rh.fitSettings.thumbAlong == settings.thumbAlong;
+                             rh.fitSettings.thumbAlong == settings.thumbAlong &&
+                             rh.fitSettings.thumbHandle == settings.thumbHandle;
         if (!fitSame)
         {
             QVR_PROFILE("grasp solve");
@@ -6227,8 +6229,10 @@ void ropeHeld(int hand, Held& held)
     {
         const int slot = props::slotForModel(model);
         using props::Key;
-        held.overlap = props::value(slot, Key::Overlap);
-        held.inPalm  = static_cast<int>(props::value(slot, Key::GripMode)) == 2; // (vr_grip.hpp's Palm)
+        held.overlap    = props::value(slot, Key::Overlap);
+        const auto mode = static_cast<grip::Mode>(static_cast<int>(props::value(slot, Key::GripMode)));
+        held.inPalm     = mode == grip::Mode::Palm;
+        held.byHandle   = mode == grip::Mode::Handle;
         const float curl[handrig::FingerCount]{props::value(slot, Key::FingerCurlThumb),
                                                props::value(slot, Key::FingerCurlIndex),
                                                props::value(slot, Key::FingerCurlMiddle),

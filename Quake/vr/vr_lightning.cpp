@@ -440,7 +440,8 @@ void frame(const double time, const char* const map, const bool others)
     }
     while (state().time >= state().next.at)
     {
-        if (rested(state().next.at) && state().time - state().next.at < 1.0)
+        // The recording course cues each strike from a panel, leaving quiet takes uninterrupted.
+        if (rested(state().next.at) && state().time - state().next.at < 1.0 && (!map || q_strcasecmp(map, "vrspillway")))
         {
             begin(state().next);
         }

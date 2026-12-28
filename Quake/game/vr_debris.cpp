@@ -496,6 +496,15 @@ void vr_debris_piece (Ent self)
 		// self.model = "progs/vr_rock1.mdl";
 		self.set (&qfields::model, qstr::progs_vr_rock1_mdl);
 	}
+	if (self->model == Str::engine ("progs/vr_spillpad.mdl"))
+	{
+		bi::precache_model (self->model);
+		bi::setmodel (self, self->model);
+		const glm::vec3 extent {7.125f, 5.0625f, 0.625f};
+		bi::setsize (self, -extent, extent);
+		qc::VR_Debris_Setup (self, 1.f);
+		return;
+	}
 	// setmodel(self, self.model); // (precached: VR_Debris_Precache)
 	bi::setmodel (self, self->model);
 	if (self->model == Str::engine (dynamite::stickModel) || self->model == Str::engine (dynamite::bundleModel))

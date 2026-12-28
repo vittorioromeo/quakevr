@@ -1958,7 +1958,7 @@ Quake/vr/vr_flatkick_tilt.cpp|@qcvm 3
 Quake/vr/vr_flatkick_tilt.cpp|@sv 1
 Quake/vr/vr_flatleanpose.cpp|@cl 22
 Quake/vr/vr_flatleanpose.cpp|@cl_entities 2
-Quake/vr/vr_flatlegsweep.cpp|@cl 5
+Quake/vr/vr_flatlegsweep.cpp|@cl 6
 Quake/vr/vr_flatlegsweep.cpp|@cl_entities 1
 Quake/vr/vr_flatlegsweep.cpp|@cls 1
 Quake/vr/vr_flatlegsweep.cpp|@r_refdef 6
@@ -1977,7 +1977,7 @@ Quake/vr/vr_flatmove_server.cpp|@SV_Move 2
 Quake/vr/vr_flatmove_server.cpp|@qcvm 1
 Quake/vr/vr_flatplay.cpp|@cl 47
 Quake/vr/vr_flatplay.cpp|@cl_entities 5
-Quake/vr/vr_flatplay.cpp|@cls 4
+Quake/vr/vr_flatplay.cpp|@cls 5
 Quake/vr/vr_flatplay.cpp|@r_refdef 9
 Quake/vr/vr_flatplay.cpp|@seat::current 2
 Quake/vr/vr_flatpress.cpp|@cl 6
@@ -3450,6 +3450,9 @@ Quake/vr/vr_savefx.cpp|@cls 1
 Quake/vr/vr_scenario.cpp|@SV_Move 5
 Quake/vr/vr_scenario.cpp|@qcvm 14
 Quake/vr/vr_scenario.cpp|@sv 24
+reviewed:Quake/vr/vr_spillpad.hpp|lists 1
+reviewed:Quake/vr/vr_spillway.inc|@qcvm 2
+reviewed:Quake/vr/vr_spillway.inc|@sv 4
 Quake/vr/vr_scenario_view.cpp|@cls 2
 Quake/vr/vr_scene_fixture.cpp|@qcvm 1
 Quake/vr/vr_scene_fixture.cpp|@sv 1
@@ -4088,7 +4091,7 @@ Quake/vr/vr_weaponwheel.cpp|@cls 8
 Quake/vr/vr_weaponwheel.cpp|@seat::current 1
 Quake/vr/vr_weaponwheel_server.cpp|@qcvm 1
 Quake/vr/vr_weaponwheel_server.cpp|@sv 3
-Quake/vr/vr_weather.cpp|@cl 5
+Quake/vr/vr_weather.cpp|@cl 6
 Quake/vr/vr_weather.cpp|@cls 1
 Quake/vr/vr_weather.cpp|@currentCtx 1
 Quake/vr/vr_weather.cpp|@r_refdef 1
@@ -4130,7 +4133,10 @@ Quake/vr/vr_worldtext.cpp|clientTextList 1
 Quake/vr/vr_worldtext.cpp|clientTokenSignature 1
 Quake/vr/vr_worldtext.cpp|viewMessage 1
 Quake/vr/vr_worldtext_server.cpp|@sv 7
-Quake/vr/vr_worldui.cpp|@cl 45
+Quake/vr/vr_worldui.cpp|@cl 52
+reviewed:Quake/vr/vr_worldui.cpp|@cl_entities 3
+reviewed:Quake/vr/vr_worldui.cpp|@loop:for(intn=1;n<cl.num_entities;++n) 1
+reviewed:Quake/vr/vr_worldui.cpp|@loop:for(intnum=1;num<cl.num_entities&&list.visible<spillpad::count;++num) 1
 Quake/vr/vr_worldui.cpp|@cls 2
 Quake/vr/vr_worldui.cpp|@r_refdef 30
 Quake/vr/vr_worldui.cpp|@seat::current 3

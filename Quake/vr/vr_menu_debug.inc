@@ -1825,7 +1825,8 @@ za::Vector<Item> pageDebugReports()
             .help("vr_kick_test (headset): RTHUMB ships bound to vr_kick and an old config's +reloadmain there becomes it; "
                   "an old config's reload button binds (X +reloadoff) are cleared and vr_stick_up 2 becomes 0, its "
                   "other binds kept; from the right stick's click a front kick with the head level and looking up, a "
-                  "stomp looking down, a jumping kick in a jump, one from the stick flicked up (vr_stick_up 1): each its "
+                  "stomp looking down, a jumping kick in a jump, a sweep when ducking or using the crouch toggle, "
+                  "one from the stick flicked up (vr_stick_up 1): each its "
                   "kind, the body's leg kicking, the game's blow once; the stick held up at vr_stick_up 0 does nothing; "
                   "both sticks clicked stop the kick. Ends \"vr_kick_test: N passed, M failed\"."),
         command("Crouch Toggle Test", "map vrtesthall; god; notarget; vr_crouch_toggle_test crouch")
