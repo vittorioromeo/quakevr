@@ -386,8 +386,9 @@ the switch's commits). Rules while the code still has the converted shape:
   - a string the code makes: `PR_SetEngineString ("text")` (a static string), or an `initstrings` value of a global.
   - a frame function (QuakeC's `void() army_run2 = [$run2, army_run3] {ai_run(15);};`) is no function of its own but a
     row of its file's `frames_<file>[]` table: `{fnum::army_run2, 74, fnum::army_run3, [] (Ent) { qc::ai_run (15.0f); }},`
-    (a longer action: `static void army_run2_act (Ent self)` above the table, named in the row). Its game_table.cpp row is
-    `{"army_run2", &qct::frameStep, qc::<file>_frames}`; a table's rows are in the order of their numbers.
+    (a longer action: `static void army_run2_act (Ent self)` above the table, named in the row). Its number comes from a
+    line of game_table.cpp that covers consecutive rows of the table: `QCPP_FRAMES (<file>, army_run1, 8),` (new ones: a
+    line at the end; the build stops at a row no line covers). A table's rows are in the order of their numbers.
     Called at once: `game::playFrame (G->army_run2)`. Then run `python Misc/quakevr/game_frames.py` (it regenerates
     vr_mdl_frames.inc, the models' animation loops; `--check` says whether it is current and the rows agree).
   The build fails on a definition past `qglobals`/`qfields` (a Sys_Error at the load names it).

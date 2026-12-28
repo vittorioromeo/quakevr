@@ -199,7 +199,7 @@ private:
 
 // A frame function (QuakeC's `void() army_run2 = [$run2, army_run3] {ai_run(15);};`) is a row of its file's table, `static
 // constexpr game::Frame frames_<file>[]`: playing it shows `frame`, thinks `next` 0.1 s later and does `action` (nullptr:
-// nothing). Its game_table.cpp row names the table: `{"army_run2", &qct::frameStep, qc::<file>_frames}`. A think is set to it as to any function
+// nothing). A game_table.cpp line covers it with the rows beside it: `QCPP_FRAMES (<file>, army_run1, 8)`. A think is set to it as to any function
 // (`self.set (&qfields::think, G->army_run2)`); called at once it is `game::playFrame (G->army_run2)`.
 struct Frame
 {

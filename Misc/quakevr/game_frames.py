@@ -8,7 +8,7 @@ the model's that the functions naming the loop's functions name too (string imme
 
 Run it after adding or changing frame functions or the models a function names (the build's source checks run
 `--check`, which fails when vr_mdl_frames.inc is out of date, or when the tables' rows and game_table.cpp's
-`&qct::frameStep` rows are not the same functions):
+QCPP_FRAMES lines are not the same functions):
     python Misc/quakevr/game_frames.py          (rewrites Quake/vr/vr_mdl_frames.inc)
     python Misc/quakevr/game_frames.py --check  (exit 1 if it would change)
 """
@@ -59,16 +59,12 @@ def derive():
     ints = {o: fnum[v[4:-1]] for o, v in init['ints'].items() if v.startswith('FN (')}
     alldefs = {d[1] for d in game_gview.definitions('game_globals.h')}  # (a text of one of these can change: no immediate)
     # the function table's names (game_table.cpp, by function number)
-    table = open(os.path.join(GAME, 'game_table.cpp'), encoding='latin1').read()
-    table = table[table.index('qcpp_functions['):]
-    table = table[table.index('\n') + 1:table.index('\n};')]
-    funcs, marked = {}, set()
-    for k, line in enumerate(table.split('\n')):
-        g = re.match(r'\t(?:QVR_TEST_FN\(|\{)"(\w+)", &?(qct::\w+|game::entry(?:Self)?<qc::\w+>)', line)
-        if g:
-            funcs.setdefault(g.group(1), k)
-            if g.group(2) == 'qct::frameStep':
-                marked.add(k)
+    rows = game_gview.function_rows()
+    marked = {n for n, r in enumerate(rows) if r[2]}
+    funcs = {}
+    for n, (name, row, frames) in enumerate(rows):
+        if frames or re.search(r'&?(?:qct::\w+|game::entry(?:Self)?<qc::\w+>)', row):
+            funcs.setdefault(name, n)
     # each function body: its number, its first QCPP_STATE, the texts (QS ("text")) and G->x it names
     bodies, gconst, states, order = [], {}, {}, {}
     for p in sorted(glob.glob(os.path.join(GAME, '**', '*.cpp'), recursive=True)):
@@ -125,7 +121,7 @@ def derive():
     if set(states) != marked:
         odd = sorted(set(states) ^ marked)
         names = {v: k for k, v in funcs.items()}
-        raise SystemExit('game_frames: rows of the frame tables and of game_table.cpp (&qct::frameStep) differ: '
+        raise SystemExit('game_frames: rows of the frame tables and of game_table.cpp (QCPP_FRAMES) differ: '
                          + ', '.join(names.get(n, str(n)) for n in odd[:10]))
     uses = []
     for num, code, where in sorted(bodies, key=lambda b: b[0]):

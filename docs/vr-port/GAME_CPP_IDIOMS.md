@@ -451,6 +451,7 @@ come with its view of the globals, which the build makes from game_table.cpp, ga
 engine's definitions of the globals and fields come from the two headers' members the same way (a member's remark says what its
 type doesn't: `// 617, no definition`), so do the field offsets that `int` globals hold; game_defs.cpp keeps the initial
 values, consecutive ones in one row, functions by name (`FN (name)`), and constants that no code names are padding.
+The 12,452 frame functions' rows of game_table.cpp are 448 `QCPP_FRAMES (file, first, n)` lines, expanded from the files' tables.
 game_types.py only checks now (the types are the source, not the tables).
 
 ### Tools to update as files are rewritten

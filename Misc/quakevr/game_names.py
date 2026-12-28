@@ -24,7 +24,7 @@ OPTIONAL = {"bprint", "sprint", "centerprint"}  # (pr_edict.c PR_PatchRereleaseB
 
 def main():
     table = open(os.path.join(ROOT, "Quake", "game", "game_table.cpp"), encoding="utf-8").read()
-    live = set(re.findall(r'^\s*(?:QVR_TEST_FN\(|\{)"([^"]+)"', table, re.M))
+    live = {r[0] for r in game_gview.function_rows() if r[0]}
     blanked = set(re.findall(r'^\s*\{"", nullptr\},\s*//\s*\(\w+:\s*(\w+)', table, re.M)) - live
     if len(live) < 1000:
         print("game_names: FAIL no functions read from game_table.cpp (its rows' form changed?)")

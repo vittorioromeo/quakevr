@@ -216,24 +216,70 @@ def table_texts():
     rows = ['\t{"%s", %d, %s%s},\n' % (n, at, ev, " | QSAVE" if s else "") for n, at, ev, s in definitions("game_globals.h")]
     return {"game_globaldefs.inc": head + "".join(rows),
             "game_fielddefs.inc": head + "".join('\t{"%s", %d, %s},\n' % d[:3] for d in definitions("game_fields.h")),
+            "game_framerows.inc": head + frame_text(),
             "game_fieldofs.inc": head + "".join("\t{%d, {%d}},\n" % e for e in field_offsets())}
 
 
-def numbers():
-    """{namespace: {name: number}}: what a view can give of fnum::, fld:: and g::."""
+FRAME_RUN = re.compile(r"\tQCPP_FRAMES \((\w+), (\w+), (\d+)\),")  # (a file's table, the first function, how many)
+
+
+def frame_tables():
+    """{table: [its functions, in its order]}: each file's `game::Frame frames_x[]`, by its FrameTable's name (x_frames)."""
+    out = {}
+    for rel in game_files():
+        text = read(os.path.join(GAME, rel))
+        for m in re.finditer(r"^extern const game::FrameTable (\w+)_frames\s*\{\s*(\w+),", text, re.M):
+            rows = text.split("game::Frame %s[]" % m.group(2), 1)[1].split("\n};", 1)[0]
+            out[m.group(1)] = re.findall(r"^\t\{fnum::(\w+),", rows, re.M)
+    return out
+
+
+def function_rows():
+    """[(a function's name or "", its row in game_table.cpp, its frame table or None)] by number."""
     table = read(os.path.join(GAME, "game_table.cpp")).split("qcpp_functions[]", 1)[1].split("\n};", 1)[0]
-    fns, n = {}, 0
+    frames, out, seen = frame_tables(), [], set()
     for line in table.split("\n")[1:]:
         if not line.strip() or line.lstrip().startswith("//"):
+            continue
+        run = FRAME_RUN.match(line)
+        if run:
+            file, first, n = run.group(1), run.group(2), int(run.group(3))
+            rows = frames.get(file, [])
+            at = rows.index(first) if first in rows else len(rows)
+            if at + n > len(rows):
+                sys.exit("game_gview.py: game_table.cpp: %s: the table of %s_frames has no %d rows from %s on" % (line.strip(), file, n, first))
+            out += [(name, line, file) for name in rows[at:at + n]]
             continue
         m = FN_ROW.match(line)
         if not m:
             sys.exit("game_gview.py: game_table.cpp: not a function's row: " + line[:120])
-        if m.group(1):
-            if m.group(1) in fns:
-                sys.exit("game_gview.py: game_table.cpp has two functions named " + m.group(1))
-            fns[m.group(1)] = n
-        n += 1
+        out.append((m.group(1) or "", line, None))
+    for name, _, file in out:
+        if name and name in seen:
+            sys.exit("game_gview.py: game_table.cpp has two functions named " + name)
+        seen.add(name)
+    for file, rows in frames.items():
+        odd = [n for n in rows if n not in seen]
+        if odd:
+            sys.exit("game_gview.py: %s_frames: %s: no QCPP_FRAMES line in game_table.cpp covers it (add one at the end)" % (file, ", ".join(odd[:6])))
+    return out
+
+
+def frame_text():
+    """game_framerows.inc: the frame tables' declarations, and each QCPP_FRAMES line's rows as a macro."""
+    rows, runs = function_rows(), {}
+    for name, line, file in rows:
+        if file:
+            runs.setdefault(FRAME_RUN.match(line).groups()[:2], []).append(name)
+    files = sorted({f for f, _ in runs})
+    return ("namespace qc\n{\nextern const game::FrameTable " + ",\n\t".join(f + "_frames" for f in files) + ";\n} // namespace qc\n"
+            + "".join("#define QCPP_FRAMES_%s \\\n\t%s\n" % (first, ", \\\n\t".join('{"%s", &qct::frameStep, qc::%s_frames}' % (n, f) for n in names))
+                      for (f, first), names in runs.items()))
+
+
+def numbers():
+    """{namespace: {name: number}}: what a view can give of fnum::, fld:: and g::."""
+    fns = {name: n for n, (name, _, _) in enumerate(function_rows()) if name}
     at = offsets("game_globals.h")
     at.update(("parm%d" % k, 4 + 3 * k) for k in range(8))
     return {"fnum": fns, "fld": offsets("game_fields.h"), "g": at}
