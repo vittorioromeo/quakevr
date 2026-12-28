@@ -13,16 +13,6 @@ struct qgv_copper_cu_meat
 	game::Str cu_string_null; // 47725
 	int _47726[1];
 	game::Ent cu_damage_attacker; // 47727
-	int _47728[209];
-	game::Fn cu_SUB_Null; // 47937
-	game::Fn cu_SUB_Remove; // 47938
-	int _47939[101];
-	game::Fn cu_target_meat_fireworks_go; // 48040
-	game::Fn cu_target_meat_fireworks_use; // 48041
-	int _48042[83];
-	game::Fn cu_projectile_toss_think; // 48125
-	int _48126[3];
-	game::Fn cu_projectile_touch_null; // 48129
 };
 
 #endif

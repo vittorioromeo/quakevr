@@ -34,6 +34,7 @@ constexpr int sphere_attack = 8144;
 constexpr int sphere_think = 8145;
 constexpr int sphere_spawn = 8146;
 constexpr int item_sphere = 8147;
+constexpr int newitems_touch = 7929;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -132,7 +133,7 @@ void sphere_attack (Ent self)
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = sphere_impact;
-	self.set (&qfields::touch, G->sphere_impact);
+	self.set (&qfields::touch, game::Fn (fnum::sphere_impact));
 	// if(self.enemy.health < 1)
 	if (E (self->enemy)->health < 1.0f)
 	{
@@ -148,7 +149,7 @@ void sphere_attack (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = sphere_attack;
-	self.set (&qfields::think, G->sphere_attack);
+	self.set (&qfields::think, game::Fn (fnum::sphere_attack));
 	// };
 }
 
@@ -210,7 +211,7 @@ void sphere_think (Ent self)
 	// ai_orbit(self.owner, 16, '0 0 48');
 	qc::ai_orbit (self, self->owner, 16.0f, glm::vec3 (0.0f, 0.0f, 48.0f));
 	// self.think = sphere_think;
-	self.set (&qfields::think, G->sphere_think);
+	self.set (&qfields::think, game::Fn (fnum::sphere_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -245,7 +246,7 @@ void sphere_spawn (Ent self)
 	// missile.avelocity = '40 40 40';
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (40.0f, 40.0f, 40.0f));
 	// missile.think = sphere_think;
-	Ent (missile).set (&qfields::think, G->sphere_think);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::sphere_think));
 	// missile.nextthink = time + 0.1;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -287,7 +288,7 @@ void item_sphere (Ent self)
 	// self.classname = "item_sphere";
 	self.set (&qfields::classname, qstr::item_sphere);
 	// self.handtouch = newitems_touch;
-	self.set (&qfields::handtouch, G->newitems_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::newitems_touch));
 	// setmodel(self, "progs/sphere.mdl");
 	bi::setmodel (self, qstr::progs_sphere_mdl);
 	// setsize(self, '-8 -8 -8', '8 8 8');

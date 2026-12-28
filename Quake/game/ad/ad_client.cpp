@@ -58,6 +58,11 @@ constexpr int ad_CheckWaterJump = 10425;
 constexpr int ad_ClientRespawn = 10426;
 constexpr int ad_ClientDeath = 10427;
 constexpr int ad_ClientObituary = 10431;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_player_stand1 = 10647;
+constexpr int ad_player_pain = 10721;
+constexpr int ad_player_death = 10787;
+constexpr int ad_trigger_changelevel_finish = 10865;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1188,7 +1193,7 @@ void ad_NextLevel ()
 	if (E (ad_o)->nextthink < G->time)
 	{
 		// ad_o.think = ad_trigger_changelevel_finish;
-		Ent (ad_o).set (&qfields::think, G->ad_trigger_changelevel_finish);
+		Ent (ad_o).set (&qfields::think, game::Fn (fnum::ad_trigger_changelevel_finish));
 		// ad_o.nextthink = time + 0.1;
 		Ent (ad_o).set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -1524,7 +1529,7 @@ void ad_PutClientInServer ()
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.ad_estate_off = ad_SUB_Null;
-	self.set (&qfields::ad_estate_off, G->ad_SUB_Null);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_SUB_Null));
 	// ad_intermission_running = ad_cinematic_running = 0;
 	G->ad_cinematic_running = 0.0f;
 	G->ad_intermission_running = 0.0f;
@@ -1621,9 +1626,9 @@ void ad_PutClientInServer ()
 	// self.ad_attack_finished = time;
 	self.set (&qfields::ad_attack_finished, G->time);
 	// self.ad_th_pain = ad_player_pain;
-	self.set (&qfields::ad_th_pain, G->ad_player_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_player_pain));
 	// self.ad_th_die = ad_player_death;
-	self.set (&qfields::ad_th_die, G->ad_player_death);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_player_death));
 	// self.deadflag = ad_DEAD_NO;   // The player is alive!
 	self.set (&qfields::deadflag, 0.0f);
 	// self.ad_pausetime = 0;     // make sure player has 0 velocity when spawning
@@ -1668,7 +1673,7 @@ void ad_PutClientInServer ()
 	// self.view_ofs = '0 0 22';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
 	// ad_player_stand1 ();
-	game::playFrame (G->ad_player_stand1, self);
+	game::playFrame (game::Fn (fnum::ad_player_stand1), self);
 	// if (self.ad_cameratarget != "" && coop == 0) {
 	if (QCPP_SNE (self->ad_cameratarget, qstr::empty) && (G->coop == 0.0f))
 	{

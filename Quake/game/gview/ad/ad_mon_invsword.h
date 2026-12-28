@@ -19,22 +19,6 @@ struct qgv_ad_ad_mon_invsword
 	int ad_SOUND_IMP_METAL2; // 25812
 	int _25813[561];
 	int ad_GIB_SOUND_METALB; // 26374
-	int _26375[6665];
-	game::Fn ad_invsword_stand1; // 33040
-	game::Fn ad_invsword_stand; // 33041
-	game::Fn ad_invsword_runframe; // 33042
-	game::Fn ad_invsword_walk; // 33043
-	game::Fn ad_invsword_run; // 33044
-	game::Fn ad_invsword_atk1; // 33045
-	int _33046[9];
-	game::Fn ad_invsword_pain1; // 33055
-	int _33056[3];
-	game::Fn ad_invsword_pain; // 33059
-	game::Fn ad_invsword_die1; // 33060
-	int _33061[9];
-	game::Fn ad_invsword_dieb1; // 33070
-	int _33071[10];
-	game::Fn ad_invsword_die; // 33081
 };
 
 #endif

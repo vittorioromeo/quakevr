@@ -27,56 +27,8 @@ struct qgv_orig_mon_ogre
 	int _2903[1771];
 	float vr_agr_native_fire; // 4674
 	glm::vec3 vr_agr_native_from; // 4675
-	int _4678[425];
-	game::Fn ogre_die; // 5103
-	int _5104[187];
+	int _4678[613];
 	float enemy_range; // 5291
-	int _5292[222];
-	game::Fn SUB_Null; // 5514
-	int _5515[6635];
-	game::Fn OgreGrenadeTouch; // 12150
-	game::Fn OgreGrenadeExplode; // 12151
-	int _12152[200];
-	game::Fn s_explode1; // 12352
-	int _12353[4235];
-	game::Fn ogre_run1; // 16588
-	game::Fn ogre_swing1; // 16589
-	int _16590[2659];
-	game::Fn ogre_stand1; // 19249
-	int _19250[8];
-	game::Fn ogre_walk1; // 19258
-	int _19259[35];
-	game::Fn ogre_smash1; // 19294
-	int _19295[13];
-	game::Fn ogre_nail1; // 19308
-	game::Fn ogre_nail2; // 19309
-	int _19310[1];
-	game::Fn ogre_nail4; // 19311
-	int _19312[3];
-	game::Fn ogre_pain1; // 19315
-	int _19316[4];
-	game::Fn ogre_painb1; // 19320
-	int _19321[2];
-	game::Fn ogre_painc1; // 19323
-	int _19324[5];
-	game::Fn ogre_paind1; // 19329
-	int _19330[3];
-	game::Fn ogre_paind5; // 19333
-	int _19334[11];
-	game::Fn ogre_paine1; // 19345
-	int _19346[14];
-	game::Fn ogre_pain; // 19360
-	int _19361[1];
-	game::Fn ogre_die1; // 19362
-	int _19363[13];
-	game::Fn ogre_bdie1; // 19376
-	int _19377[9];
-	game::Fn ogre_melee; // 19386
-	int _19387[1987];
-	game::Fn MultiGrenadeExplode; // 21374
-	game::Fn MultiGrenadeTouch; // 21375
-	int _21376[694];
-	game::Fn ogre_start; // 22070
 };
 
 #endif

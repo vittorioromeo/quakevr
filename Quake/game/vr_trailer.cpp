@@ -34,6 +34,14 @@ constexpr int VR_Trailer_TakeWeapon = 6109;
 constexpr int VR_Trailer_Reset = 6110;
 constexpr int VR_Trailer_Log = 6111;
 constexpr int VR_Trailer_Frame = 6112;
+constexpr int army_stand1 = 5988;
+constexpr int army_stand2 = 5989;
+constexpr int army_stand3 = 5990;
+constexpr int army_stand4 = 5991;
+constexpr int army_stand5 = 5992;
+constexpr int army_stand6 = 5993;
+constexpr int army_stand7 = 5994;
+constexpr int army_stand8 = 5995;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -584,38 +592,38 @@ void VR_Trailer_Log ()
 	// string doing = "other";
 	doing = qstr::other.id ();
 	// if(g.think == army_stand1 || g.think == army_stand2 || g.think == army_stand3 || g.think == army_stand4 ||
-	t0 = E (g_)->think == G->army_stand1;
+	t0 = E (g_)->think == game::Fn (fnum::army_stand1);
 	if (!QI (t0))
 	{
-		t1 = E (g_)->think == G->army_stand2;
+		t1 = E (g_)->think == game::Fn (fnum::army_stand2);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (g_)->think == G->army_stand3;
+		t1 = E (g_)->think == game::Fn (fnum::army_stand3);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (g_)->think == G->army_stand4;
+		t1 = E (g_)->think == game::Fn (fnum::army_stand4);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
 		// g.think == army_stand5 || g.think == army_stand6 || g.think == army_stand7 || g.think == army_stand8)
-		t1 = E (g_)->think == G->army_stand5;
+		t1 = E (g_)->think == game::Fn (fnum::army_stand5);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (g_)->think == G->army_stand6;
+		t1 = E (g_)->think == game::Fn (fnum::army_stand6);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (g_)->think == G->army_stand7;
+		t1 = E (g_)->think == game::Fn (fnum::army_stand7);
 	}
-	if ((t0 || t1) || E (g_)->think == G->army_stand8)
+	if ((t0 || t1) || E (g_)->think == game::Fn (fnum::army_stand8))
 	{
 		// doing = "stand";
 		doing = qstr::stand.id ();

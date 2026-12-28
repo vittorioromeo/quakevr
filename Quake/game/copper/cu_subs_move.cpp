@@ -144,7 +144,7 @@ void cu_SUB_CalcMove (Ent self, glm::vec3 cu_tdest, float cu_tspeed, game::Fn cu
 	// self.cu_finaldest = cu_tdest;
 	self.set (&qfields::cu_finaldest, cu_tdest);
 	// self.think = cu_SUB_CalcMoveDone;
-	self.set (&qfields::think, G->cu_SUB_CalcMoveDone);
+	self.set (&qfields::think, game::Fn (fnum::cu_SUB_CalcMoveDone));
 	// if (cu_tdest == self.origin)
 	if (qveq (cu_tdest, self->origin))
 	{
@@ -252,7 +252,7 @@ void cu_SUB_CalcMoveLight (Ent self, glm::vec3 cu_tstart, glm::vec3 cu_tdest, fl
 		t0 = t0 + t1;
 		Ent (cu_mon).set (&qfields::cu_lifetime_finished, t0);
 		// cu_mon.think = cu_shadowmonitor_think;
-		Ent (cu_mon).set (&qfields::think, G->cu_shadowmonitor_think);
+		Ent (cu_mon).set (&qfields::think, game::Fn (fnum::cu_shadowmonitor_think));
 		// cu_mon.nextthink = time;
 		Ent (cu_mon).set (&qfields::nextthink, G->time);
 		// cu_mon.pos1 = cu_tstart;
@@ -309,7 +309,7 @@ void cu_SUB_CalcMoveCurveSeg ()
 		// self.nextthink = cu_chron + 0.05;
 		game::self ().set (&qfields::nextthink, cu_chron + 0.0500000007f);
 		// self.think = cu_SUB_CalcMoveDone;
-		game::self ().set (&qfields::think, G->cu_SUB_CalcMoveDone);
+		game::self ().set (&qfields::think, game::Fn (fnum::cu_SUB_CalcMoveDone));
 		// return;
 		return;
 	}
@@ -317,7 +317,7 @@ void cu_SUB_CalcMoveCurveSeg ()
 	v0 = cu_destdelta * (1.0f / cu_traveltime);
 	game::self ().set (&qfields::velocity, v0);
 	// self.think = cu_SUB_CalcMoveCurveSeg;
-	game::self ().set (&qfields::think, G->cu_SUB_CalcMoveCurveSeg);
+	game::self ().set (&qfields::think, game::Fn (fnum::cu_SUB_CalcMoveCurveSeg));
 	// self.nextthink = cu_chron + cu_traveltime;
 	game::self ().set (&qfields::nextthink, cu_chron + cu_traveltime);
 	// }
@@ -398,7 +398,7 @@ void cu_SUB_CalcAngleMove (Ent self, glm::vec3 cu_destangle, float cu_tspeed, ga
 	// self.cu_dest2 = cu_destangle;
 	self.set (&qfields::cu_dest2, cu_destangle);
 	// self.think = cu_SUB_CalcAngleMoveDone;
-	self.set (&qfields::think, G->cu_SUB_CalcAngleMoveDone);
+	self.set (&qfields::think, game::Fn (fnum::cu_SUB_CalcAngleMoveDone));
 	// }
 }
 

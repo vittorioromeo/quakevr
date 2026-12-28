@@ -27,10 +27,6 @@ struct qgv_vr_portal_ai_test
 	int _4061[740];
 	game::Ent sight_entity; // 4801
 	float sight_entity_time; // 4802
-	int _4803[711];
-	game::Fn SUB_Null; // 5514
-	int _5515[14310];
-	game::Fn Wiz_FastFire; // 19825
 };
 
 #endif

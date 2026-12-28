@@ -46,9 +46,7 @@ struct qgv_vr_skewer
 	float cvarh_vr_embed_skewer_throw_burst; // 2421
 	float cvarh_vr_embed_skewer_tug_speed; // 2422
 	float cvarh_vr_embed_skewer_tug_stretch; // 2423
-	int _2424[3092];
-	game::Fn SUB_Remove; // 5516
-	int _5517[774];
+	int _2424[3867];
 	float vr_carry_asheld; // 6291
 	int _6292[906];
 	glm::vec3 vr_mline_grip; // 7198
@@ -57,8 +55,6 @@ struct qgv_vr_skewer
 	glm::vec3 vr_skewer_o; // 15792
 	glm::vec3 vr_skewer_tip; // 15795
 	glm::vec3 vr_skewer_way; // 15798
-	int _15801[27];
-	game::Fn VR_Skewer_Think; // 15828
 };
 
 #endif

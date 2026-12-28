@@ -89,7 +89,7 @@ void cu_button_wait ()
 	t0 = QI (self->ltime + self->wait);
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = cu_button_return;
-	self.set (&qfields::think, G->cu_button_return);
+	self.set (&qfields::think, game::Fn (fnum::cu_button_return));
 	// cu_activator = self.enemy;
 	G->cu_activator = self->enemy;
 	// self.frame = 1;   // use alternate textures
@@ -143,7 +143,7 @@ void cu_button_return ()
 	// self.state = cu_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_SUB_CalcMove (self.pos1, self.speed, cu_button_done);
-	qc::cu_SUB_CalcMove (self, self->pos1, self->speed, G->cu_button_done);
+	qc::cu_SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::cu_button_done));
 	// self.frame = 0;   // use normal textures
 	self.set (&qfields::frame, 0.0f);
 	// if (self.health)
@@ -192,7 +192,7 @@ void cu_button_fire ()
 	// cu_SUB_UseTargetsAlt(target);
 	qc::cu_SUB_UseTargetsAlt (fld::target);
 	// cu_SUB_CalcMove (self.pos2, self.speed, cu_button_wait);
-	qc::cu_SUB_CalcMove (self, self->pos2, self->speed, G->cu_button_wait);
+	qc::cu_SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::cu_button_wait));
 	// }
 }
 
@@ -285,7 +285,7 @@ void cu_button_lock (Ent self, float cu_unlock)
 		// self.state = cu_STATE_DOWN;
 		self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// cu_SUB_CalcMove (self.pos1, self.speed, cu_button_done_unlock);
-		qc::cu_SUB_CalcMove (self, self->pos1, self->speed, G->cu_button_done_unlock);
+		qc::cu_SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::cu_button_done_unlock));
 		// }
 		return;
 	}
@@ -300,7 +300,7 @@ void cu_button_lock (Ent self, float cu_unlock)
 	// self.state = cu_STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
 	// cu_SUB_CalcMove (self.pos2, self.speed, cu_button_wait);
-	qc::cu_SUB_CalcMove (self, self->pos2, self->speed, G->cu_button_wait);
+	qc::cu_SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::cu_button_wait));
 	// }
 }
 
@@ -334,7 +334,7 @@ void cu_button_force (Ent cu_b)
 	// cu_b.enemy = self;
 	cu_b.set (&qfields::enemy, G->self);
 	// cu_SUB_CallAsSelf(cu_button_fire, cu_b);
-	qc::cu_SUB_CallAsSelf (G->cu_button_fire, cu_b);
+	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_button_fire), cu_b);
 	// }
 }
 
@@ -435,7 +435,7 @@ void cu_func_button (Ent self)
 	if ((float)((int)self->spawnflags & (int)128.0f) != 0.0f)
 	{
 		// self.use = cu_func_button_spawn;
-		self.set (&qfields::use, G->cu_func_button_spawn);
+		self.set (&qfields::use, game::Fn (fnum::cu_func_button_spawn));
 		// }
 		return;
 	}
@@ -466,18 +466,18 @@ void cu_func_button_spawn (Ent self)
 	v0 = self->pos1 + (self->movedir * self->distance);
 	self.set (&qfields::pos2, v0);
 	// self.blocked = cu_button_blocked;
-	self.set (&qfields::blocked, G->cu_button_blocked);
+	self.set (&qfields::blocked, game::Fn (fnum::cu_button_blocked));
 	// self.use = cu_button_use;
-	self.set (&qfields::use, G->cu_button_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_button_use));
 	// self.cu_lock = cu_button_lock;
-	self.set (&qfields::cu_lock, G->cu_button_lock);
+	self.set (&qfields::cu_lock, game::Fn (fnum::cu_button_lock));
 	// if (self.health)
 	if (self->health != 0.0f)
 	{
 		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
 		// self.cu_th_die = cu_button_killed;
-		self.set (&qfields::cu_th_die, G->cu_button_killed);
+		self.set (&qfields::cu_th_die, game::Fn (fnum::cu_button_killed));
 		// self.takedamage = cu_DAMAGE_YES;
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// else
@@ -485,7 +485,7 @@ void cu_func_button_spawn (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::touch, G->cu_button_touch);
+		self.set (&qfields::touch, game::Fn (fnum::cu_button_touch));
 		// if (self.cu_customflags & cu_CFL_LOCKED)
 	}
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
@@ -537,7 +537,7 @@ void cu_skillbutton_go_up ()
 		cu_spd = self->speed;
 		// cu_SUB_CalcMoveLight(self.pos1, self.pos2, cu_spd, cu_skillbutton_hit_top, cu_FALSE);
 	}
-	qc::cu_SUB_CalcMoveLight (self, self->pos1, self->pos2, cu_spd, G->cu_skillbutton_hit_top, 0.0f);
+	qc::cu_SUB_CalcMoveLight (self, self->pos1, self->pos2, cu_spd, game::Fn (fnum::cu_skillbutton_hit_top), 0.0f);
 	// cu_SUB_UseTargetsAlt(target);
 	qc::cu_SUB_UseTargetsAlt (fld::target);
 	// }
@@ -607,7 +607,7 @@ void cu_skillbutton_go_down ()
 		cu_spd = self->speed2;
 		// cu_SUB_CalcMoveLight(self.pos2, self.pos1, cu_spd, cu_skillbutton_hit_bottom, cu_TRUE);
 	}
-	qc::cu_SUB_CalcMoveLight (self, self->pos2, self->pos1, cu_spd, G->cu_skillbutton_hit_bottom, 1.0f);
+	qc::cu_SUB_CalcMoveLight (self, self->pos2, self->pos1, cu_spd, game::Fn (fnum::cu_skillbutton_hit_bottom), 1.0f);
 	// cu_SUB_UseTargetsAlt(cu_target3);
 	qc::cu_SUB_UseTargetsAlt (fld::cu_target3);
 	// }
@@ -822,16 +822,16 @@ void cu_func_button_skill (Ent self)
 	v0 = self->pos1 + (self->movedir * self->distance);
 	self.set (&qfields::pos2, v0);
 	// self.blocked = cu_button_blocked;
-	self.set (&qfields::blocked, G->cu_button_blocked);
+	self.set (&qfields::blocked, game::Fn (fnum::cu_button_blocked));
 	// self.use = cu_skillbutton_use;
-	self.set (&qfields::use, G->cu_skillbutton_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_skillbutton_use));
 	// if (self.health)
 	if (self->health != 0.0f)
 	{
 		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
 		// self.cu_th_die = cu_skillbutton_die;
-		self.set (&qfields::cu_th_die, G->cu_skillbutton_die);
+		self.set (&qfields::cu_th_die, game::Fn (fnum::cu_skillbutton_die));
 		// self.takedamage = cu_DAMAGE_YES;
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// else
@@ -839,7 +839,7 @@ void cu_func_button_skill (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::touch, G->cu_skillbutton_touch);
+		self.set (&qfields::touch, game::Fn (fnum::cu_skillbutton_touch));
 		// if (self.spawnflags & 1)
 	}
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
@@ -908,7 +908,7 @@ void cu_func_button_skill (Ent self)
 			// self.think = cu_skillbutton_activate; // assume correct position and set up any related target states
 		}
 	}
-	self.set (&qfields::think, G->cu_skillbutton_activate);
+	self.set (&qfields::think, game::Fn (fnum::cu_skillbutton_activate));
 	// self.nextthink = self.ltime + 0.2;
 	self.set (&qfields::nextthink, self->ltime + 0.200000003f);
 	// }

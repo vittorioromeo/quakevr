@@ -31,6 +31,7 @@ namespace fnum
 constexpr int VR_GPT_Nearest = 19783;
 constexpr int VR_GPT_Count = 19784;
 constexpr int VR_GibProps_TestFrame = 19785;
+constexpr int VR_Gib_Die = 1100;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -233,7 +234,7 @@ void VR_GPT_Count (game::Str xHow)
 				// grab += (e.flags & FL_FORCEGRABBABLE) != 0;
 				grab = grab + ((float)((int)E (e)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f);
 				// destroy += e.th_die == VR_Gib_Die;
-				destroy = destroy + (E (e)->th_die == G->VR_Gib_Die);
+				destroy = destroy + (E (e)->th_die == game::Fn (fnum::VR_Gib_Die));
 				// if(cvar_hget(cvarh_developer) >= 2)
 				t0 = qbi::cvar_hget (G->cvarh_developer) >= 2.0f;
 				if (QI (t0))
@@ -293,7 +294,7 @@ void VR_GPT_Count (game::Str xHow)
 	t1 = h != G->world.ofs ();
 	if (QI (t1))
 	{
-		t2 = E (h)->th_die == G->VR_Gib_Die;
+		t2 = E (h)->th_die == game::Fn (fnum::VR_Gib_Die);
 	}
 	bi::bprint (bi::sprintf (qstr::gibprops_heads_g_head_s_grabbable, heads, ternary, t0, float (t1 && t2)));
 	// bprint(sprintf("gibprops: gibs %g grabbable %g destroyable %g; AD's left %g\n", gibs, grab, destroy, adLeft));
@@ -458,7 +459,7 @@ void VR_GibProps_TestFrame ()
 				// g += (e8.flags & FL_FORCEGRABBABLE) != 0;
 				g_ = g_ + ((float)((int)E (e8)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f);
 				// d += e8.th_die == VR_Gib_Die;
-				d = d + (E (e8)->th_die == G->VR_Gib_Die);
+				d = d + (E (e8)->th_die == game::Fn (fnum::VR_Gib_Die));
 			}
 			// ad += (e8.classname == "item_gib" && !e8.vr_gib && e8.model != "");
 			t0 = QCPP_SEQ (E (e8)->classname, qstr::item_gib);
@@ -599,7 +600,7 @@ void VR_GibProps_TestFrame ()
 		t0 = !E (h)->vr_gib;
 		if (QI (t0))
 		{
-			t1 = E (h)->th_die != G->VR_Gib_Die;
+			t1 = E (h)->th_die != game::Fn (fnum::VR_Gib_Die);
 		}
 		bi::bprint (bi::sprintf (qstr::gibprops_s_head_shot_armed_g, G->vr_gpt_class, armed, float (t0 && t1), made));
 		// };

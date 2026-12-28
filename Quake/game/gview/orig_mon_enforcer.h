@@ -28,41 +28,6 @@ struct qgv_orig_mon_enforcer
 	float cvarh_vr_knockdown_chance_enforcer; // 2897
 	int _2898[1788];
 	float vr_agr_shots_enf; // 4686
-	int _4687[413];
-	game::Fn enf_die; // 5100
-	int _5101[415];
-	game::Fn SUB_Remove; // 5516
-	int _5517[13238];
-	game::Fn Laser_Touch; // 18755
-	int _18756[1];
-	game::Fn enforcer_fire; // 18757
-	game::Fn enf_stand1; // 18758
-	int _18759[6];
-	game::Fn enf_walk1; // 18765
-	int _18766[15];
-	game::Fn enf_run1; // 18781
-	int _18782[7];
-	game::Fn enf_atk1; // 18789
-	int _18790[13];
-	game::Fn enf_shove1; // 18803
-	int _18804[5];
-	game::Fn enf_paina1; // 18809
-	int _18810[3];
-	game::Fn enf_painb1; // 18813
-	int _18814[4];
-	game::Fn enf_painc1; // 18818
-	int _18819[7];
-	game::Fn enf_paind1; // 18826
-	int _18827[5];
-	game::Fn enf_paind7; // 18832
-	int _18833[12];
-	game::Fn enf_pain; // 18845
-	int _18846[1];
-	game::Fn enf_die1; // 18847
-	int _18848[13];
-	game::Fn enf_fdie1; // 18861
-	int _18862[3204];
-	game::Fn enforcer_start; // 22066
 };
 
 #endif

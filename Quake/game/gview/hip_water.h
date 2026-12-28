@@ -11,8 +11,6 @@ struct qgv_hip_water
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[20691];
-	game::Fn bobbingwater_think; // 20753
 };
 
 #endif

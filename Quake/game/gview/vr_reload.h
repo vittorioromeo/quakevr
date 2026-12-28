@@ -133,11 +133,7 @@ struct qgv_vr_reload
 	game::PrefHandle cvarh_vr_revolver_shell_pairs; // 3376
 	int _3377[492];
 	game::Ent vr_fire_prop; // 3869
-	int _3870[1612];
-	game::Fn ammo_touch; // 5482
-	int _5483[31];
-	game::Fn SUB_Null; // 5514
-	int _5515[775];
+	int _3870[2420];
 	float vr_carry_quiet; // 6290
 	int _6291[1951];
 	int VR_RELOAD_FRONTCLASS_; // 8242
@@ -155,15 +151,7 @@ struct qgv_vr_reload
 	float vr_flatreload_proc_go; // 8328
 	int _8329[12];
 	float vr_reload_mixed; // 8341
-	int _8342[12];
-	game::Fn VR_Reload_SecondShellThink; // 8354
-	int _8355[10];
-	game::Fn VR_Reload_RoundUse; // 8365
-	game::Fn VR_Reload_Impact; // 8366
-	int _8367[6];
-	game::Fn VR_Reload_RoundThink; // 8373
-	int _8374[1];
-	game::Fn VR_Reload_RoundBoom; // 8375
+	int _8342[34];
 	float vr_reload_make_front; // 8376
 	int _8377[16];
 	game::Ent vr_reload_out_r; // 8393
@@ -189,10 +177,6 @@ struct qgv_vr_reload
 	float vr_pouch_contact; // 8489
 	int _8490[4];
 	float vr_reload_props_time; // 8494
-	int _8495[2232];
-	game::Fn MGH_horde_ammo_touch; // 10727
-	int _10728[3485];
-	game::Fn forcegrabbable_touch; // 14213
 };
 
 #endif

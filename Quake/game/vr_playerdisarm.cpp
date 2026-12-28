@@ -50,6 +50,11 @@ constexpr int VR_PD_ProjDamage = 20357;
 constexpr int VR_PD_Projectiles = 20358;
 constexpr int VR_PD_Frame = 20359;
 constexpr int VR_PD_Blow = 20360;
+constexpr int superspike_touch = 2889;
+constexpr int Laser_Touch = 5110;
+constexpr int OgreGrenadeTouch = 5606;
+constexpr int ShalMissileTouch = 5885;
+constexpr int ZombieGrenadeTouch = 6311;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -991,10 +996,10 @@ float VR_PD_ProjKind (Ent e, Ent pl)
 		return k;
 	}
 	// if(e.touch == Laser_Touch || e.touch == ZombieGrenadeTouch)
-	t0 = QI (E (e)->touch == G->Laser_Touch);
+	t0 = QI (E (e)->touch == game::Fn (fnum::Laser_Touch));
 	if (!t0)
 	{
-		t1 = QI (E (e)->touch == G->ZombieGrenadeTouch);
+		t1 = QI (E (e)->touch == game::Fn (fnum::ZombieGrenadeTouch));
 	}
 	if (QF (t0) || QF (t1))
 	{
@@ -1002,10 +1007,10 @@ float VR_PD_ProjKind (Ent e, Ent pl)
 		return qk::QVR_AGS_NAIL;
 	}
 	// if(e.touch == OgreGrenadeTouch || e.touch == ShalMissileTouch)
-	t0 = QI (E (e)->touch == G->OgreGrenadeTouch);
+	t0 = QI (E (e)->touch == game::Fn (fnum::OgreGrenadeTouch));
 	if (!t0)
 	{
-		t1 = QI (E (e)->touch == G->ShalMissileTouch);
+		t1 = QI (E (e)->touch == game::Fn (fnum::ShalMissileTouch));
 	}
 	if (QF (t0) || QF (t1))
 	{
@@ -1028,17 +1033,17 @@ float VR_PD_ProjDamage (Ent e, float kind)
 		return qc::VR_AGS_ProjDamage (e, kind);
 	}
 	// if(e.touch == Laser_Touch) { return 15; }
-	if (E (e)->touch == G->Laser_Touch)
+	if (E (e)->touch == game::Fn (fnum::Laser_Touch))
 	{
 		return 15.0f;
 	}
 	// if(e.touch == superspike_touch) { return 18; }
-	if (E (e)->touch == G->superspike_touch)
+	if (E (e)->touch == game::Fn (fnum::superspike_touch))
 	{
 		return 18.0f;
 	}
 	// if(e.touch == ZombieGrenadeTouch) { return 10; }
-	if (E (e)->touch == G->ZombieGrenadeTouch)
+	if (E (e)->touch == game::Fn (fnum::ZombieGrenadeTouch))
 	{
 		return 10.0f;
 	}

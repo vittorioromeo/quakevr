@@ -340,7 +340,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	// g.health = 1000;
 	Ent (g_).set (&qfields::health, 1000.0f);
 	// g.think = VR_AS_BeastHold;
-	Ent (g_).set (&qfields::think, G->VR_AS_BeastHold);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::VR_AS_BeastHold));
 	// g.nextthink = time + 0.1;
 	Ent (g_).set (&qfields::nextthink, G->time + 0.100000001f);
 	// g.movetype = MOVETYPE_NONE;

@@ -486,7 +486,7 @@ void overlord_melee ()
 	if (r < 0.330000013f)
 	{
 		// overlord_at_a01();
-		game::playFrame (G->overlord_at_a01);
+		game::playFrame (game::Fn (fnum::overlord_at_a01));
 		// };
 		return;
 	}
@@ -494,12 +494,12 @@ void overlord_melee ()
 	if (r < 0.660000026f)
 	{
 		// overlord_at_b01();
-		game::playFrame (G->overlord_at_b01);
+		game::playFrame (game::Fn (fnum::overlord_at_b01));
 		// };
 		return;
 	}
 	// overlord_at_c01();
-	game::playFrame (G->overlord_at_c01);
+	game::playFrame (game::Fn (fnum::overlord_at_c01));
 	// };
 }
 
@@ -512,7 +512,7 @@ void overlord_missile ()
 	// r = random();
 	r = qbi::random ();
 	// overlord_msl_a01();
-	game::playFrame (G->overlord_msl_a01);
+	game::playFrame (game::Fn (fnum::overlord_msl_a01));
 	// };
 }
 
@@ -540,13 +540,13 @@ void overlord_pain (Ent self, Ent, float)
 	if (r < 0.150000006f)
 	{
 		// overlord_pn_a01();
-		game::playFrame (G->overlord_pn_a01);
+		game::playFrame (game::Fn (fnum::overlord_pn_a01));
 		// else
 		// overlord_pn_b01();
 	}
 	else
 	{
-		game::playFrame (G->overlord_pn_b01);
+		game::playFrame (game::Fn (fnum::overlord_pn_b01));
 		// self.pain_finished = time + 2;
 	}
 	self.set (&qfields::pain_finished, G->time + 2.0f);
@@ -783,19 +783,19 @@ void monster_super_wrath (Ent self)
 	// self.pain_finished = 0;
 	self.set (&qfields::pain_finished, 0.0f);
 	// self.th_stand = overlord_stand1;
-	self.set (&qfields::th_stand, G->overlord_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::overlord_stand1));
 	// self.th_walk = overlord_walk01;
-	self.set (&qfields::th_walk, G->overlord_walk01);
+	self.set (&qfields::th_walk, game::Fn (fnum::overlord_walk01));
 	// self.th_run = overlord_run01;
-	self.set (&qfields::th_run, G->overlord_run01);
+	self.set (&qfields::th_run, game::Fn (fnum::overlord_run01));
 	// self.th_missile = overlord_missile;
-	self.set (&qfields::th_missile, G->overlord_missile);
+	self.set (&qfields::th_missile, game::Fn (fnum::overlord_missile));
 	// self.th_melee = overlord_melee;
-	self.set (&qfields::th_melee, G->overlord_melee);
+	self.set (&qfields::th_melee, game::Fn (fnum::overlord_melee));
 	// self.th_pain = overlord_pain;
-	self.set (&qfields::th_pain, G->overlord_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::overlord_pain));
 	// self.th_die = overlord_die02;
-	self.set (&qfields::th_die, G->overlord_die02);
+	self.set (&qfields::th_die, game::Fn (fnum::overlord_die02));
 	// flymonster_start();
 	qc::flymonster_start (self);
 	// };

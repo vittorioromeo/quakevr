@@ -89,16 +89,10 @@ struct qgv_vr_decap
 	float vr_decap_weapon; // 5084
 	float vr_decap_pellets; // 5085
 	glm::vec3 vr_decap_src; // 5086
-	int _5089[9];
-	game::Fn VR_Decap_ZombieDie; // 5098
-	int _5099[415];
-	game::Fn SUB_Null; // 5514
-	int _5515[3725];
+	int _5089[4151];
 	float vr_sgib_blast; // 9240
 	float vr_sgib_blastserial; // 9241
-	int _9242[2807];
-	game::Fn HeadThink; // 12049
-	int _12050[202];
+	int _9242[3010];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
 	float xHeadRadius; // 12254
@@ -126,9 +120,7 @@ struct qgv_vr_decap
 	int _14740[8];
 	game::Str vr_decap_judge_why; // 14748
 	float vr_decap_judge_zone; // 14749
-	int _14750[7];
-	game::Fn VR_Decap_FountainThink; // 14757
-	int _14758[19];
+	int _14750[27];
 	float vr_decap_rolls; // 14777
 	float vr_decap_rollpops; // 14778
 	int _14779[4];

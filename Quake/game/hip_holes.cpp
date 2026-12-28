@@ -185,7 +185,7 @@ void placebullethole (Ent self, glm::vec3 pos)
 	// setorigin(new, pos - (v_forward * (0.03 + new.angles_z / 450)));
 	bi::setorigin (Ent (new_), pos - (G->v_forward * (0.0299999993f + (E (new_)->angles.z / 450.0f))));
 	// new.think = remove_bullethole;
-	Ent (new_).set (&qfields::think, G->remove_bullethole);
+	Ent (new_).set (&qfields::think, game::Fn (fnum::remove_bullethole));
 	// new.nextthink = time + 250 + (150 * random());
 	t2 = QI (G->time + 250.0f);
 	t3 = 150.0f * qbi::random ();

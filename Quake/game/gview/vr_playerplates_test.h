@@ -31,9 +31,7 @@ struct qgv_vr_playerplates_test
 	float cvarh_vr_player_plates_morph_time; // 3132
 	int _3133[4];
 	float cvarh_vr_pp_test; // 3137
-	int _3138[878];
-	game::Fn VR_Test_Check; // 4016
-	int _4017[10973];
+	int _3138[11852];
 	float vr_ar_debris_made; // 14990
 	int _14991[13];
 	float vr_ar_split_made; // 15004

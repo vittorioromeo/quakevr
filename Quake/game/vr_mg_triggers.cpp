@@ -64,6 +64,7 @@ constexpr int MG_ButtonCanTouch = 1815;
 constexpr int MG_ButtonInit = 1816;
 constexpr int MG_trigger_explosion_activate = 1817;
 constexpr int MG_trigger_explosion_use = 1818;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -320,7 +321,7 @@ void MG_counter_timed_use ()
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// multi_trigger();
 	qc::multi_trigger ();
 	// remove(self);
@@ -358,9 +359,9 @@ void trigger_counter_timed (Ent self)
 	// self.cnt = self.count;
 	self.set (&qfields::cnt, self->count);
 	// self.use = MG_counter_timed_use;
-	self.set (&qfields::use, G->MG_counter_timed_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_counter_timed_use));
 	// self.think = MG_counter_timed_think;
-	self.set (&qfields::think, G->MG_counter_timed_think);
+	self.set (&qfields::think, game::Fn (fnum::MG_counter_timed_think));
 	// };
 }
 
@@ -398,7 +399,7 @@ void MG_repeater_use (Ent self)
 		self.set (&qfields::spawnflags, self->spawnflags - 1.0f);
 		// self.nextthink = 0; self.think = SUB_Null;
 		self.set (&qfields::nextthink, 0.0f);
-		self.set (&qfields::think, G->SUB_Null);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// };
 		return;
 	}
@@ -413,7 +414,7 @@ void MG_repeater_use (Ent self)
 	t0 = t0 + QF (t1);
 	self.set (&qfields::nextthink, t0);
 	// self.think = MG_repeater_think;
-	self.set (&qfields::think, G->MG_repeater_think);
+	self.set (&qfields::think, game::Fn (fnum::MG_repeater_think));
 	// };
 }
 
@@ -438,7 +439,7 @@ void trigger_repeater (Ent self)
 		self.set (&qfields::wait, 1.0f);
 	}
 	// self.use = MG_repeater_use;
-	self.set (&qfields::use, G->MG_repeater_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_repeater_use));
 	// if(self.spawnflags & 1) {
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -449,13 +450,13 @@ void trigger_repeater (Ent self)
 		t0 = t0 + t1;
 		self.set (&qfields::nextthink, t0);
 		// self.think = MG_repeater_think;
-		self.set (&qfields::think, G->MG_repeater_think);
+		self.set (&qfields::think, game::Fn (fnum::MG_repeater_think));
 		// };
 		return;
 	}
 	// } else { self.nextthink = 0; self.think = SUB_Null; }
 	self.set (&qfields::nextthink, 0.0f);
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// };
 }
 
@@ -505,7 +506,7 @@ void trigger_changetarget (Ent self)
 		bi::objerror (qstr::missing_target_to_change_to);
 	}
 	// self.use = MG_changetarget_use;
-	self.set (&qfields::use, G->MG_changetarget_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_changetarget_use));
 	// };
 }
 
@@ -568,7 +569,7 @@ void trigger_cleanup_corpses (Ent self)
 		return;
 	}
 	// self.use = MG_cleanup_corpses_use;
-	self.set (&qfields::use, G->MG_cleanup_corpses_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_cleanup_corpses_use));
 	// };
 }
 
@@ -660,7 +661,7 @@ void MG_screenshake_use (Ent self)
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// self.think = MG_T_Shake;
-	self.set (&qfields::think, G->MG_T_Shake);
+	self.set (&qfields::think, game::Fn (fnum::MG_T_Shake));
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -708,7 +709,7 @@ void trigger_screenshake (Ent self)
 		self.set (&qfields::dmg, 3.0f);
 	}
 	// self.use = MG_screenshake_use;
-	self.set (&qfields::use, G->MG_screenshake_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_screenshake_use));
 	// }
 }
 
@@ -751,7 +752,7 @@ void trigger_sound (Ent self)
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.use = MG_trigger_sound_play;
-	self.set (&qfields::use, G->MG_trigger_sound_play);
+	self.set (&qfields::use, game::Fn (fnum::MG_trigger_sound_play));
 	// };
 }
 
@@ -979,7 +980,7 @@ void trigger_lightning (Ent self)
 	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
 	// self.use = MG_play_lightning;
-	self.set (&qfields::use, G->MG_play_lightning);
+	self.set (&qfields::use, game::Fn (fnum::MG_play_lightning));
 	// switch(self.style)
 	t0 = self->style;
 	goto s151085;
@@ -1137,7 +1138,7 @@ void MG_spawn_fade_manager (Ent self)
 	// dprint("spawn fade manager\n");
 	bi::dprint (qstr::spawn_fade_manager_nl);
 	// fademanager.think = MG_SUB_FadeTargets;
-	Ent (fademanager).set (&qfields::think, G->MG_SUB_FadeTargets);
+	Ent (fademanager).set (&qfields::think, game::Fn (fnum::MG_SUB_FadeTargets));
 	// fademanager.nextthink = time;
 	Ent (fademanager).set (&qfields::nextthink, G->time);
 	// fademanager.target = self.target;
@@ -1160,7 +1161,7 @@ void trigger_fade (Ent self)
 		return;
 	}
 	// self.use = MG_spawn_fade_manager;
-	self.set (&qfields::use, G->MG_spawn_fade_manager);
+	self.set (&qfields::use, game::Fn (fnum::MG_spawn_fade_manager));
 	// if (!self.delay)
 	if (!QI (self->delay))
 	{
@@ -1202,7 +1203,7 @@ void MG_SUB_FreezeTargets (Ent self)
 				// t.nextthink = time;
 				Ent (t).set (&qfields::nextthink, G->time);
 				// t.think = SUB_Null;
-				Ent (t).set (&qfields::think, G->SUB_Null);
+				Ent (t).set (&qfields::think, game::Fn (fnum::SUB_Null));
 				// t.MG_is_frozen = 1;
 				Ent (t).set (&qfields::MG_is_frozen, 1.0f);
 				// else
@@ -1235,7 +1236,7 @@ void trigger_freeze (Ent self)
 		return;
 	}
 	// self.use = MG_SUB_FreezeTargets;
-	self.set (&qfields::use, G->MG_SUB_FreezeTargets);
+	self.set (&qfields::use, game::Fn (fnum::MG_SUB_FreezeTargets));
 	// };
 }
 
@@ -1408,7 +1409,7 @@ void MG_trigger_explosion_use ()
 	// if(self.delay > 0) { self.think = MG_trigger_explosion_activate; self.nextthink = time + self.delay; }
 	if (E (G->self)->delay > 0.0f)
 	{
-		game::self ().set (&qfields::think, G->MG_trigger_explosion_activate);
+		game::self ().set (&qfields::think, game::Fn (fnum::MG_trigger_explosion_activate));
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
 		// };
 		return;

@@ -26,9 +26,7 @@ struct qgv_vr_mg3_triggers
 	game::Ent activator; // 682
 	int _683[2323];
 	float cvarh_vr_mg3_aggro_groups; // 3006
-	int _3007[2520];
-	game::Fn SUB_UseTargets; // 5527
-	int _5528[4939];
+	int _3007[7460];
 	game::Str MG_intermissiontext; // 10467
 	int _10468[562];
 	float MG3_upgrade_health; // 11030
@@ -38,34 +36,8 @@ struct qgv_vr_mg3_triggers
 	float MG3_upgrade_cells; // 11034
 	int _11035[653];
 	game::Str nextmap; // 11688
-	int _11689[486];
-	game::Fn MG3_door_relay_use; // 12175
-	int _12176[2];
-	game::Fn MG3_doorgroup_relay_use; // 12178
-	int _12179[1];
-	game::Fn MG3_teleport_silent_touch; // 12180
-	game::Fn MG3_multitouch_think; // 12181
-	game::Fn MG3_multitouch_touch; // 12182
-	int _12183[3];
+	int _11689[497];
 	float MG3_explosion_blasts; // 12186
-	int _12187[1];
-	game::Fn MG3_explosion_repeater_use; // 12188
-	int _12189[1];
-	game::Fn MG3_music_use; // 12190
-	int _12191[1];
-	game::Fn MG3_heal_touch; // 12192
-	int _12193[1];
-	game::Fn MG3_quad_touch; // 12194
-	int _12195[1];
-	game::Fn MG3_killmonster_use; // 12196
-	int _12197[1];
-	game::Fn MG3_AggroDelayed; // 12198
-	int _12199[2];
-	game::Fn MG3_lore_touch; // 12201
-	game::Fn MG3_rune_relay_use; // 12202
-	game::Fn MG3_rune_counter_use; // 12203
-	game::Fn MG3_setskill_use; // 12204
-	game::Fn MG3_bn_relay_use; // 12205
 };
 
 #endif

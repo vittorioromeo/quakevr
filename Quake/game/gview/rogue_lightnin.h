@@ -12,12 +12,6 @@ struct qgv_rogue_lightnin
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[5482];
-	game::Fn SUB_Null; // 5514
-	int _5515[15694];
-	game::Fn ltrail_chain; // 21209
-	game::Fn ltrail_fire; // 21210
-	game::Fn ltrail_start_fire; // 21211
 };
 
 #endif

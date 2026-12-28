@@ -84,6 +84,28 @@ constexpr int VR_SmallGib_Burst = 1648;
 constexpr int VR_SmallGib_BurstOf = 1649;
 constexpr int VR_SmallGib_Brains = 1650;
 constexpr int VR_SmallGib_Stomp = 1651;
+constexpr int SUB_Null = 879;
+constexpr int VR_Tooth_Touch = 3512;
+constexpr int hknight_die = 5392;
+constexpr int knight_die = 5601;
+constexpr int VR_Decap_ZombieDie = 3376;
+constexpr int demon_die = 5008;
+constexpr int dog_die = 5105;
+constexpr int enf_die = 5227;
+constexpr int f_death1 = 5293;
+constexpr int fish_die = 5314;
+constexpr int ogre_die = 5749;
+constexpr int shalrath_die = 5882;
+constexpr int sham_die = 5985;
+constexpr int army_die = 6102;
+constexpr int wiz_die = 6247;
+constexpr int zombie_die = 6456;
+constexpr int gremlin_die = 6931;
+constexpr int scourge_die = 7032;
+constexpr int eel_death = 7301;
+constexpr int mummy_die = 7919;
+constexpr int rknight_die = 8626;
+constexpr int supsham_die = 8922;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -515,7 +537,7 @@ void VR_SmallGib_Remove (Ent g_)
 	// g.vr_sgib_id = 0;
 	g_.set (&qfields::vr_sgib_id, 0.0f);
 	// g.think2 = SUB_Null;
-	g_.set (&qfields::think2, G->SUB_Null);
+	g_.set (&qfields::think2, game::Fn (fnum::SUB_Null));
 	// g.nextthink2 = 0;
 	g_.set (&qfields::nextthink2, 0.0f);
 	// remove(g);
@@ -889,13 +911,13 @@ Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 	if (t0 && (xBrain == 2.0f))
 	{
 		// g.touch = VR_Tooth_Touch; // (no squish, no blood, never sticks to a wall)
-		Ent (g_).set (&qfields::touch, G->VR_Tooth_Touch);
+		Ent (g_).set (&qfields::touch, game::Fn (fnum::VR_Tooth_Touch));
 		// else if(g.vr_gib)
 	}
 	else if (E (g_)->vr_gib != 0.0f)
 	{
 		// g.touch = VR_SmallGib_Touch;
-		Ent (g_).set (&qfields::touch, G->VR_SmallGib_Touch);
+		Ent (g_).set (&qfields::touch, game::Fn (fnum::VR_SmallGib_Touch));
 		// if(cvar_hget(cvarh_vr_smallgibs_destroy))
 		t0 = qbi::cvar_hget (G->cvarh_vr_smallgibs_destroy) != 0.0f;
 		if (QI (t0))
@@ -937,7 +959,7 @@ Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 	// g.vr_sgib_born = time;
 	Ent (g_).set (&qfields::vr_sgib_born, G->time);
 	// g.think = VR_SmallGib_Think;
-	Ent (g_).set (&qfields::think, G->VR_SmallGib_Think);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::VR_SmallGib_Think));
 	// g.nextthink = time + max(0.01, min(grace, 0.5));
 	F (OFS_RETURN) = qbi::min_ (grace, 0.5f);
 	F (OFS_RETURN) = qbi::max_ (0.00999999978f, F (OFS_RETURN));
@@ -1148,36 +1170,36 @@ float VR_SmallGib_Bleeds (Ent targ)
 // 19-compare chain: the first row whose death function e has; its cvar handles, the brains' and the rest.
 struct VR_SmallGibRow
 {
-	game::Fn QG_VIEW::* die;
+	int die; // (fnum::)
 	float QG_VIEW::*mult, QG_VIEW::*brains;
 };
 static constexpr VR_SmallGibRow vr_smallgib_rows[] = {
     // clang-format off
-	{&QG_VIEW::army_die, &QG_VIEW::cvarh_vr_smallgibs_mult_grunt, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_grunt},
-	{&QG_VIEW::enf_die, &QG_VIEW::cvarh_vr_smallgibs_mult_enforcer, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_enforcer},
-	{&QG_VIEW::dog_die, &QG_VIEW::cvarh_vr_smallgibs_mult_dog, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_dog},
-	{&QG_VIEW::demon_die, &QG_VIEW::cvarh_vr_smallgibs_mult_fiend, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_fiend},
-	{&QG_VIEW::ogre_die, &QG_VIEW::cvarh_vr_smallgibs_mult_ogre, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_ogre},
-	{&QG_VIEW::knight_die, &QG_VIEW::cvarh_vr_smallgibs_mult_knight, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_knight},
-	{&QG_VIEW::hknight_die, &QG_VIEW::cvarh_vr_smallgibs_mult_hellknight, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_hellknight},
-	{&QG_VIEW::rknight_die, &QG_VIEW::cvarh_vr_smallgibs_mult_hellknight, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_hellknight}, // (MG3's ranged knight)
-	{&QG_VIEW::shalrath_die, &QG_VIEW::cvarh_vr_smallgibs_mult_vore, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_vore},
-	{&QG_VIEW::sham_die, &QG_VIEW::cvarh_vr_smallgibs_mult_shambler, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_shambler},
-	{&QG_VIEW::supsham_die, &QG_VIEW::cvarh_vr_smallgibs_mult_shambler, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_shambler},
-	{&QG_VIEW::wiz_die, &QG_VIEW::cvarh_vr_smallgibs_mult_scrag, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_scrag},
-	{&QG_VIEW::fish_die, &QG_VIEW::cvarh_vr_smallgibs_mult_fish, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_fish},
-	{&QG_VIEW::f_death1, &QG_VIEW::cvarh_vr_smallgibs_mult_fish, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_fish},
-	{&QG_VIEW::gremlin_die, &QG_VIEW::cvarh_vr_smallgibs_mult_gremlin, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_gremlin},
-	{&QG_VIEW::scourge_die, &QG_VIEW::cvarh_vr_smallgibs_mult_scourge, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_scourge},
-	{&QG_VIEW::eel_death, &QG_VIEW::cvarh_vr_smallgibs_mult_eel, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_eel},
+	{fnum::army_die, &QG_VIEW::cvarh_vr_smallgibs_mult_grunt, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_grunt},
+	{fnum::enf_die, &QG_VIEW::cvarh_vr_smallgibs_mult_enforcer, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_enforcer},
+	{fnum::dog_die, &QG_VIEW::cvarh_vr_smallgibs_mult_dog, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_dog},
+	{fnum::demon_die, &QG_VIEW::cvarh_vr_smallgibs_mult_fiend, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_fiend},
+	{fnum::ogre_die, &QG_VIEW::cvarh_vr_smallgibs_mult_ogre, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_ogre},
+	{fnum::knight_die, &QG_VIEW::cvarh_vr_smallgibs_mult_knight, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_knight},
+	{fnum::hknight_die, &QG_VIEW::cvarh_vr_smallgibs_mult_hellknight, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_hellknight},
+	{fnum::rknight_die, &QG_VIEW::cvarh_vr_smallgibs_mult_hellknight, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_hellknight}, // (MG3's ranged knight)
+	{fnum::shalrath_die, &QG_VIEW::cvarh_vr_smallgibs_mult_vore, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_vore},
+	{fnum::sham_die, &QG_VIEW::cvarh_vr_smallgibs_mult_shambler, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_shambler},
+	{fnum::supsham_die, &QG_VIEW::cvarh_vr_smallgibs_mult_shambler, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_shambler},
+	{fnum::wiz_die, &QG_VIEW::cvarh_vr_smallgibs_mult_scrag, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_scrag},
+	{fnum::fish_die, &QG_VIEW::cvarh_vr_smallgibs_mult_fish, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_fish},
+	{fnum::f_death1, &QG_VIEW::cvarh_vr_smallgibs_mult_fish, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_fish},
+	{fnum::gremlin_die, &QG_VIEW::cvarh_vr_smallgibs_mult_gremlin, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_gremlin},
+	{fnum::scourge_die, &QG_VIEW::cvarh_vr_smallgibs_mult_scourge, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_scourge},
+	{fnum::eel_death, &QG_VIEW::cvarh_vr_smallgibs_mult_eel, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_eel},
     // clang-format on
     // a zombie or a mummy beheaded (vr_decap.qc): as VR_Corpse_Parts reads them (the mummy's row by its classname, below)
-    {&QG_VIEW::VR_Decap_ZombieDie, &QG_VIEW::cvarh_vr_smallgibs_mult_zombie, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_zombie},
-    {&QG_VIEW::zombie_die, &QG_VIEW::cvarh_vr_smallgibs_mult_zombie, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_zombie},
-    {&QG_VIEW::mummy_die, &QG_VIEW::cvarh_vr_smallgibs_mult_mummy, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_mummy},
+    {fnum::VR_Decap_ZombieDie, &QG_VIEW::cvarh_vr_smallgibs_mult_zombie, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_zombie},
+    {fnum::zombie_die, &QG_VIEW::cvarh_vr_smallgibs_mult_zombie, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_zombie},
+    {fnum::mummy_die, &QG_VIEW::cvarh_vr_smallgibs_mult_mummy, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_mummy},
 };
 static constexpr VR_SmallGibRow vr_smallgib_mummy =
-    {&QG_VIEW::mummy_die, &QG_VIEW::cvarh_vr_smallgibs_mult_mummy, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_mummy};
+    {fnum::mummy_die, &QG_VIEW::cvarh_vr_smallgibs_mult_mummy, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_mummy};
 
 // vr_smallgibs.qc:528
 float VR_SmallGib_Mult (Ent e, float xBrains)
@@ -1193,9 +1215,9 @@ float VR_SmallGib_Mult (Ent e, float xBrains)
 	const game::Fn die = E (e)->th_die;
 	for (const VR_SmallGibRow& row : vr_smallgib_rows)
 	{
-		if (die != G->*row.die)
+		if (die.num () != row.die)
 			continue;
-		const bool mummy = row.die == &QG_VIEW::VR_Decap_ZombieDie && QCPP_SEQ (E (e)->classname, qstr::monster_mummy);
+		const bool mummy = row.die == fnum::VR_Decap_ZombieDie && QCPP_SEQ (E (e)->classname, qstr::monster_mummy);
 		const VR_SmallGibRow& pick = mummy ? vr_smallgib_mummy : row;
 		// return max(0, cvar_hget(h));
 		return qbi::max_ (0.0f, qbi::cvar_hget (G->*(xBrains != 0.0f ? pick.brains : pick.mult)));
@@ -2419,10 +2441,10 @@ void VR_SmallGib_Gibbed (Ent self, float dm)
 	if (!QI (t0))
 	{
 		// ((self.th_die == knight_die || self.th_die == hknight_die) && (self.spawnflags & 2)))
-		t1 = self->th_die == G->knight_die;
+		t1 = self->th_die == game::Fn (fnum::knight_die);
 		if (!QI (t1))
 		{
-			t9 = self->th_die == G->hknight_die;
+			t9 = self->th_die == game::Fn (fnum::hknight_die);
 		}
 		t1 = t1 || t9;
 		if (QI (t1))

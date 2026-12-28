@@ -15,13 +15,6 @@ struct qgv_copper_cu_weapons
 	float deathmatch; // 35
 	int _36[47689];
 	game::Str cu_string_null; // 47725
-	int _47726[519];
-	game::Fn cu_player_run; // 48245
-	game::Fn cu_player_shot1; // 48246
-	int _48247[30];
-	game::Fn cu_player_light1; // 48277
-	int _48278[1];
-	game::Fn cu_player_rocket1; // 48279
 };
 
 #endif

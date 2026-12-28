@@ -12,11 +12,6 @@ struct qgv_vr_mg_func_bob
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[10449];
-	game::Fn MG_func_bob_blocked; // 10481
-	game::Fn MG_func_bob_tick; // 10482
-	game::Fn MG_func_bob_think; // 10483
-	game::Fn MG_func_bob_use; // 10484
 };
 
 #endif

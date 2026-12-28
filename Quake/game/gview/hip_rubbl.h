@@ -12,12 +12,6 @@ struct qgv_hip_rubbl
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[5484];
-	game::Fn SUB_Remove; // 5516
-	int _5517[15220];
-	game::Fn hipRubbleTouch; // 20737
-	int _20738[1];
-	game::Fn hip_rubble_use; // 20739
 };
 
 #endif

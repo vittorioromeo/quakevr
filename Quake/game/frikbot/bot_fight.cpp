@@ -70,6 +70,8 @@ constexpr int bot_shoot = 9550;
 constexpr int bot_dual_pick = 9551;
 constexpr int bot_offhand_ai = 9552;
 constexpr int bot_fight_style = 9553;
+constexpr int BackpackTouch = 875;
+constexpr int wpnthrow_handtouch = 3022;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -2324,7 +2326,7 @@ void bot_offhand_ai ()
 		if (!e)
 			break;
 		// float gun = (e.handtouch == wpnthrow_handtouch) && (e.vr_wpn_from != self) &&
-		t20 = E (e)->handtouch == G->wpnthrow_handtouch;
+		t20 = E (e)->handtouch == game::Fn (fnum::wpnthrow_handtouch);
 		if (QI (t20))
 		{
 			t22 = E (e)->vr_wpn_from != G->self;
@@ -2340,7 +2342,7 @@ void bot_offhand_ai ()
 		t20 = gun != 0.0f;
 		if (!QI (t20))
 		{
-			t20 = E (e)->handtouch == G->BackpackTouch;
+			t20 = E (e)->handtouch == game::Fn (fnum::BackpackTouch);
 		}
 		t20 = gun || t20;
 		if (QI (t20))

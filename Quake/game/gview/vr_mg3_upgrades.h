@@ -22,9 +22,6 @@ struct qgv_vr_mg3_upgrades
 	float item_taken; // 743
 	int _744[3122];
 	float vr_spawn_live; // 3866
-	int _3867[7196];
-	game::Fn MG3_UpgradeTouch; // 11063
-	game::Fn MG3_UpgradeStart; // 11064
 };
 
 #endif

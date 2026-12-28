@@ -38,6 +38,7 @@ constexpr int ad_item_proglist_controller_setup = 10596;
 constexpr int ad_item_proglist_controller = 10597;
 constexpr int ad_item_progspawn_setup = 10598;
 constexpr int ad_item_progspawn = 10599;
+constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -88,8 +89,8 @@ void ad_item_proglist_setup (Ent ad_targ)
 		return;
 	}
 	// ad_targ.touch = ad_targ.think = ad_SUB_Null; // No more thinking/animation
-	ad_targ.set (&qfields::think, G->ad_SUB_Null);
-	ad_targ.set (&qfields::touch, G->ad_SUB_Null);
+	ad_targ.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
+	ad_targ.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// ad_targ.nextthink = -1;    // Never fire think
 	ad_targ.set (&qfields::nextthink, -1.0f);
 	// ad_targ.effects = 0;     // reset effects
@@ -140,7 +141,7 @@ void ad_item_progspawn_animateskin (Ent self)
 	// self.skin = self.ad_item_skinanim_no;
 	self.set (&qfields::skin, self->ad_item_skinanim_no);
 	// self.think = ad_item_progspawn_animateskin;
-	self.set (&qfields::think, G->ad_item_progspawn_animateskin);
+	self.set (&qfields::think, game::Fn (fnum::ad_item_progspawn_animateskin));
 	// self.nextthink = time + (ad_MODEL_ANIM_SPEED * 0.1);
 	self.set (&qfields::nextthink, G->time + 0.300000012f);
 	// };
@@ -419,7 +420,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 		// ad_targ.ad_item_skinanim_no = 0;
 		ad_targ.set (&qfields::ad_item_skinanim_no, 0.0f);
 		// ad_targ.think = ad_item_progspawn_animateskin;
-		ad_targ.set (&qfields::think, G->ad_item_progspawn_animateskin);
+		ad_targ.set (&qfields::think, game::Fn (fnum::ad_item_progspawn_animateskin));
 		// ad_targ.nextthink = time + 0.1;
 		ad_targ.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -821,7 +822,7 @@ void ad_item_proglist_controller_setup (Ent self)
 		if (!self->goalentity)
 			break;
 		// self.goalentity.touch = ad_item_progspawn_touch;
-		self->goalentity.set (&qfields::touch, G->ad_item_progspawn_touch);
+		self->goalentity.set (&qfields::touch, game::Fn (fnum::ad_item_progspawn_touch));
 		// ad_item_progspawn_on(self.goalentity, self.ad_movetarget);
 		qc::ad_item_progspawn_on (self->goalentity, self->ad_movetarget);
 		// self.goalentity.owner = self;
@@ -875,7 +876,7 @@ void ad_item_proglist_controller (Ent self)
 		// self.ad_movetarget.ad_progspawncont.nextthink = time + 0.5;
 		Ent (E (self->ad_movetarget)->ad_progspawncont).set (&qfields::nextthink, G->time + 0.5f);
 		// self.ad_movetarget.ad_progspawncont.think = ad_item_proglist_controller_setup;
-		Ent (E (self->ad_movetarget)->ad_progspawncont).set (&qfields::think, G->ad_item_proglist_controller_setup);
+		Ent (E (self->ad_movetarget)->ad_progspawncont).set (&qfields::think, game::Fn (fnum::ad_item_proglist_controller_setup));
 	}
 	// };
 }
@@ -968,7 +969,7 @@ void ad_item_progspawn (Ent self)
 	t0 = QI (QF (t0) + t1);
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_item_progspawn_setup;
-	self.set (&qfields::think, G->ad_item_progspawn_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_item_progspawn_setup));
 	// };
 }
 } // namespace qc

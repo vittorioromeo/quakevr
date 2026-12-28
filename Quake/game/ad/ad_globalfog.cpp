@@ -479,7 +479,7 @@ void ad_fog_controller_think (Ent self)
 		}
 		// self.think = ad_fog_controller_think;
 	}
-	self.set (&qfields::think, G->ad_fog_controller_think);
+	self.set (&qfields::think, game::Fn (fnum::ad_fog_controller_think));
 	// self.nextthink = time + ad_FADEFOG_TIME;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -609,7 +609,7 @@ void ad_setup_fog_controller (Ent self)
 		// ad_fog_control.ad_fog_steptime = 0; // How many steps to fade
 		G->ad_fog_control.set (&qfields::ad_fog_steptime, 0.0f);
 		// ad_fog_control.think = ad_fog_controller_think;
-		G->ad_fog_control.set (&qfields::think, G->ad_fog_controller_think);
+		G->ad_fog_control.set (&qfields::think, game::Fn (fnum::ad_fog_controller_think));
 		// ad_fog_control.nextthink = time + ad_FADEFOG_TIME;
 		G->ad_fog_control.set (&qfields::nextthink, G->time + 0.0500000007f);
 		// if (ad_fog_active) ad_change_fog(self);
@@ -716,7 +716,7 @@ void ad_skyfog_controller_think (Ent self)
 		}
 		// self.think = ad_skyfog_controller_think;
 	}
-	self.set (&qfields::think, G->ad_skyfog_controller_think);
+	self.set (&qfields::think, game::Fn (fnum::ad_skyfog_controller_think));
 	// self.nextthink = time + ad_FADEFOG_TIME;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -796,7 +796,7 @@ void ad_setup_skyfog_controller (Ent self)
 		// ad_skyfog_control.ad_skyfog_steptime = 0; // How many steps to fade
 		G->ad_skyfog_control.set (&qfields::ad_skyfog_steptime, 0.0f);
 		// ad_skyfog_control.think = ad_skyfog_controller_think;
-		G->ad_skyfog_control.set (&qfields::think, G->ad_skyfog_controller_think);
+		G->ad_skyfog_control.set (&qfields::think, game::Fn (fnum::ad_skyfog_controller_think));
 		// ad_skyfog_control.nextthink = time + ad_FADEFOG_TIME;
 		G->ad_skyfog_control.set (&qfields::nextthink, G->time + 0.0500000007f);
 		// if (ad_skyfog_active) ad_change_skyfog(self);

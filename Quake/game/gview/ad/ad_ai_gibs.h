@@ -31,9 +31,7 @@ struct qgv_ad_ad_ai_gibs
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[18];
 	int ad_SOUND_REXP3; // 24843
-	int _24844[640];
-	game::Fn ad_model_fade; // 25484
-	int _25485[649];
+	int _24844[1290];
 	int ad_DPP_TRBLOOD; // 26134
 	int ad_DPP_TRSBLOOD; // 26135
 	int ad_DPP_TRPBLOOD; // 26136
@@ -76,10 +74,6 @@ struct qgv_ad_ad_ai_gibs
 	int ad_GIBHIT1_METALSOUND; // 26406
 	int ad_GIBHIT3_METALSOUND; // 26407
 	int ad_GIBHIT5_METALSOUND; // 26408
-	int _26409[5];
-	game::Fn ad_RemoveGib; // 26414
-	game::Fn ad_CheckFloorGib; // 26415
-	game::Fn ad_TouchGib; // 26416
 };
 
 #endif

@@ -16,39 +16,6 @@ struct qgv_ad_ad_mon_steelclaw
 	glm::vec3 v_forward; // 59
 	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[2630];
-	game::Fn ad_SteelclawCheckAttack; // 26655
-	int _26656[7170];
-	game::Fn ad_steelc_idle1; // 33826
-	int _33827[12];
-	game::Fn ad_steelc_walk1; // 33839
-	int _33840[8];
-	game::Fn ad_steelc_runp1; // 33848
-	int _33849[13];
-	game::Fn ad_steelc_run1; // 33862
-	int _33863[7];
-	game::Fn ad_steelc_slide1; // 33870
-	int _33871[8];
-	game::Fn ad_steelc_bite9; // 33879
-	game::Fn ad_steelc_bite1; // 33880
-	int _33881[7];
-	game::Fn ad_steelc_JumpTouch; // 33888
-	game::Fn ad_steelc_leap1; // 33889
-	int _33890[1];
-	game::Fn ad_steelc_leap3; // 33891
-	int _33892[5];
-	game::Fn ad_steelc_leap9; // 33897
-	int _33898[1];
-	game::Fn ad_steelc_paind1; // 33899
-	int _33900[4];
-	game::Fn ad_steelc_painu1; // 33904
-	int _33905[3];
-	game::Fn ad_steelc_pain; // 33908
-	game::Fn ad_steelc_die1; // 33909
-	int _33910[9];
-	game::Fn ad_steelc_die; // 33919
 };
 
 #endif

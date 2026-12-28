@@ -42,6 +42,7 @@ constexpr int VR_STT7_Next = 2229;
 constexpr int VR_STT7_Fail = 2230;
 constexpr int VR_STT7_Frame = 2231;
 constexpr int VR_STT7_Start = 2232;
+constexpr int plat_go_down = 2462;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -291,7 +292,7 @@ void VR_STT7_Release ()
 	if (E (G->stt7_plat)->state == qk::STATE_TOP)
 	{
 		// stt7_plat.think = plat_go_down;
-		G->stt7_plat.set (&qfields::think, G->plat_go_down);
+		G->stt7_plat.set (&qfields::think, game::Fn (fnum::plat_go_down));
 		// stt7_plat.nextthink = stt7_plat.ltime + 0.05;
 		G->stt7_plat.set (&qfields::nextthink, E (G->stt7_plat)->ltime + 0.0500000007f);
 	}

@@ -101,6 +101,10 @@ constexpr int tbaby_die2 = 6177;
 constexpr int tbaby_checknew = 6178;
 constexpr int tbaby_mitosis = 6179;
 constexpr int monster_tarbaby = 6180;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int monster_use = 2451;
+constexpr int tarbaby_start = 8399;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -173,9 +177,9 @@ void Tar_JumpTouch ()
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = SUB_Null;
-			game::self ().set (&qfields::touch, G->SUB_Null);
+			game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 			// self.think = tbaby_run1;
-			game::self ().set (&qfields::think, G->tbaby_run1);
+			game::self ().set (&qfields::think, game::Fn (fnum::tbaby_run1));
 			// self.movetype = MOVETYPE_STEP;
 			game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 			// self.nextthink = time + 0.1;
@@ -185,9 +189,9 @@ void Tar_JumpTouch ()
 		return;
 	}
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.think = tbaby_jump1;
-	game::self ().set (&qfields::think, G->tbaby_jump1);
+	game::self ().set (&qfields::think, game::Fn (fnum::tbaby_jump1));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -204,7 +208,7 @@ static void tbaby_fly4_act (Ent self)
 	if (self->cnt == 4.0f)
 	{
 		// tbaby_jump5();
-		game::playFrame (G->tbaby_jump5, self);
+		game::playFrame (game::Fn (fnum::tbaby_jump5), self);
 	}
 	// };
 }
@@ -221,14 +225,14 @@ static void tbaby_jump5_act (Ent self)
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_LIVID))
 	{
 		// self.th_missile = tbaby_jump1; //Reset
-		self.set (&qfields::th_missile, G->tbaby_jump1);
+		self.set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));
 		// self.spawnflags = self.spawnflags - SPAWNFLAG_TBABY_LIVID;
 		self.set (&qfields::spawnflags, self->spawnflags - qk::SPAWNFLAG_TBABY_LIVID);
 	}
 	// self.movetype = MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.touch = Tar_JumpTouch;
-	self.set (&qfields::touch, G->Tar_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::Tar_JumpTouch));
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
@@ -328,15 +332,15 @@ void tbaby_checknew ()
 	// self.th_stand = tbaby_stand1;
 	game::self ().set (&qfields::th_stand, G->tbaby_stand1);
 	// self.th_walk = tbaby_walk1;
-	game::self ().set (&qfields::th_walk, G->tbaby_walk1);
+	game::self ().set (&qfields::th_walk, game::Fn (fnum::tbaby_walk1));
 	// self.th_run = tbaby_run1;
-	game::self ().set (&qfields::th_run, G->tbaby_run1);
+	game::self ().set (&qfields::th_run, game::Fn (fnum::tbaby_run1));
 	// self.th_missile = tbaby_jump1;
-	game::self ().set (&qfields::th_missile, G->tbaby_jump1);
+	game::self ().set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));
 	// self.th_melee = tbaby_jump1;
-	game::self ().set (&qfields::th_melee, G->tbaby_jump1);
+	game::self ().set (&qfields::th_melee, game::Fn (fnum::tbaby_jump1));
 	// self.th_die = tbaby_die1;
-	game::self ().set (&qfields::th_die, G->tbaby_die1);
+	game::self ().set (&qfields::th_die, game::Fn (fnum::tbaby_die1));
 	// self.origin_z = self.origin_z + 1;      // raise off floor a bit
 	QSETF (G->self, fld::origin_z, 363739, E (G->self)->origin.z + 1.0f);
 	// droptofloor();
@@ -346,7 +350,7 @@ void tbaby_checknew ()
 	if (!QI (t0))
 	{
 		// self.owner.th_pain = tbaby_mitosis;
-		Ent (E (G->self)->owner).set (&qfields::th_pain, G->tbaby_mitosis);
+		Ent (E (G->self)->owner).set (&qfields::th_pain, game::Fn (fnum::tbaby_mitosis));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -365,7 +369,7 @@ void tbaby_checknew ()
 	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// self.use = monster_use;
-	game::self ().set (&qfields::use, G->monster_use);
+	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
 	// self.flags = self.flags | FL_MONSTER;
 	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
 	// self.pausetime = 99999999;
@@ -424,7 +428,7 @@ void tbaby_mitosis (Ent self, Ent, float)
 		// newSpawn.owner = self;
 		Ent (newSpawn).set (&qfields::owner, self);
 		// self.th_pain = SUB_NullPain;
-		self.set (&qfields::th_pain, G->SUB_NullPain);
+		self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 		// setmodel(newSpawn, "progs/tarbaby.mdl");
 		bi::setmodel (Ent (newSpawn), qstr::progs_tarbaby_mdl);
 		// newSpawn.solid = SOLID_SLIDEBOX;
@@ -434,7 +438,7 @@ void tbaby_mitosis (Ent self, Ent, float)
 		// setorigin(newSpawn, self.origin);
 		bi::setorigin (Ent (newSpawn), self->origin);
 		// newSpawn.think = tbaby_checknew;
-		Ent (newSpawn).set (&qfields::think, G->tbaby_checknew);
+		Ent (newSpawn).set (&qfields::think, game::Fn (fnum::tbaby_checknew));
 		// newSpawn.nextthink = time + 0.5;
 		Ent (newSpawn).set (&qfields::nextthink, G->time + 0.5f);
 		// sound(newSpawn, CHAN_VOICE, VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav"), 1, ATTN_NORM);
@@ -505,9 +509,9 @@ void monster_tarbaby (Ent self)
 	// self.th_stand = tbaby_stand1;
 	self.set (&qfields::th_stand, G->tbaby_stand1);
 	// self.th_walk = tbaby_walk1;
-	self.set (&qfields::th_walk, G->tbaby_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::tbaby_walk1));
 	// self.th_run = tbaby_run1;
-	self.set (&qfields::th_run, G->tbaby_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::tbaby_run1));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TBABY_LIVID))) { self.th_missile = tbaby_jump5; } // Really go flying
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
@@ -516,17 +520,17 @@ void monster_tarbaby (Ent self)
 	}
 	if (t0 && t1)
 	{
-		self.set (&qfields::th_missile, G->tbaby_jump5);
+		self.set (&qfields::th_missile, game::Fn (fnum::tbaby_jump5));
 		// else                                        { self.th_missile = tbaby_jump1; }
 	}
 	else
 	{
-		self.set (&qfields::th_missile, G->tbaby_jump1);
+		self.set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));
 		// self.th_melee = tbaby_jump1;
 	}
-	self.set (&qfields::th_melee, G->tbaby_jump1);
+	self.set (&qfields::th_melee, game::Fn (fnum::tbaby_jump1));
 	// self.th_die = tbaby_die1;
-	self.set (&qfields::th_die, G->tbaby_die1);
+	self.set (&qfields::th_die, game::Fn (fnum::tbaby_die1));
 	// if(MG_WorldCampaign())
 	t0 = qc::MG_WorldCampaign () != 0.0f;
 	if (QI (t0))
@@ -545,7 +549,7 @@ void monster_tarbaby (Ent self)
 		if (t0 && t1)
 		{
 			// self.th_pain = tbaby_mitosis;
-			self.set (&qfields::th_pain, G->tbaby_mitosis);
+			self.set (&qfields::th_pain, game::Fn (fnum::tbaby_mitosis));
 			// self.skin = 2;
 			self.set (&qfields::skin, 2.0f);
 			// self.health = 100;
@@ -562,7 +566,7 @@ void monster_tarbaby (Ent self)
 			if (t0 && t1)
 			{
 				// self.th_pain = tbaby_mitosis;
-				self.set (&qfields::th_pain, G->tbaby_mitosis);
+				self.set (&qfields::th_pain, game::Fn (fnum::tbaby_mitosis));
 				// self.skin = 1;
 				self.set (&qfields::skin, 1.0f);
 				// self.health = 60;
@@ -595,7 +599,7 @@ void monster_tarbaby (Ent self)
 					if ((myRand > 0.800000012f) && t1)
 					{
 						// self.th_pain = tbaby_mitosis;
-						self.set (&qfields::th_pain, G->tbaby_mitosis);
+						self.set (&qfields::th_pain, game::Fn (fnum::tbaby_mitosis));
 						// self.skin = 2;
 						self.set (&qfields::skin, 2.0f);
 						// self.health = 100;
@@ -605,7 +609,7 @@ void monster_tarbaby (Ent self)
 					else if (myRand > 0.5f)
 					{
 						// self.th_pain = tbaby_mitosis;
-						self.set (&qfields::th_pain, G->tbaby_mitosis);
+						self.set (&qfields::th_pain, game::Fn (fnum::tbaby_mitosis));
 						// self.skin = 1;
 						self.set (&qfields::skin, 1.0f);
 						// self.health = 60;
@@ -627,7 +631,7 @@ void monster_tarbaby (Ent self)
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = tarbaby_start;
-		self.set (&qfields::use, G->tarbaby_start);
+		self.set (&qfields::use, game::Fn (fnum::tarbaby_start));
 		// return;
 		return;
 	}

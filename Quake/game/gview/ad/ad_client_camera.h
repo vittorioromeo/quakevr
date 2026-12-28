@@ -23,9 +23,7 @@ struct qgv_ad_ad_client_camera
 	int _23894[102];
 	float ad_intermission_running; // 23996
 	float ad_intermission_exittime; // 23997
-	int _23998[26];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[27];
+	int _23998[54];
 	game::Ent ad_client_ent; // 24052
 	game::Ent ad_camera_ent; // 24053
 	int _24054[7];

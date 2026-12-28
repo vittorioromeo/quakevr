@@ -37,6 +37,10 @@ constexpr int cu_explobox_drop = 22602;
 constexpr int cu_misc_explobox = 22603;
 constexpr int cu_misc_explobox2 = 22604;
 constexpr int cu_func_explobox = 22605;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_BecomeExplosion = 22721;
+constexpr int cu_BecomeTarExplosion = 22722;
+constexpr int cu_BecomeWeakExplosion = 22723;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -71,7 +75,7 @@ void cu_explobox_respawn (Ent self)
 	if (cu_who)
 	{
 		// self.think = cu_explobox_respawn;
-		self.set (&qfields::think, G->cu_explobox_respawn);
+		self.set (&qfields::think, game::Fn (fnum::cu_explobox_respawn));
 		// self.nextthink = self.ltime + 0.2;
 		self.set (&qfields::nextthink, self->ltime + 0.200000003f);
 		// return;
@@ -82,7 +86,7 @@ void cu_explobox_respawn (Ent self)
 	// self.movetype = cu_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.use = cu_explobox_use;
-	self.set (&qfields::use, G->cu_explobox_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_explobox_use));
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// if (self.health != -1)
@@ -137,7 +141,7 @@ void cu_explobox_prespawn (Ent self)
 	// self.enemy = world;
 	self.set (&qfields::enemy, G->world);
 	// self.think = cu_explobox_flicker;
-	self.set (&qfields::think, G->cu_explobox_flicker);
+	self.set (&qfields::think, game::Fn (fnum::cu_explobox_flicker));
 	// cu_explobox_flicker();
 	qc::cu_explobox_flicker (self);
 	// }
@@ -154,7 +158,7 @@ void cu_explobox_explode_go ()
 	// self.classname = "explo_box";
 	game::self ().set (&qfields::classname, qstr::explo_box);
 	// self.use = cu_SUB_Null;
-	game::self ().set (&qfields::use, G->cu_SUB_Null);
+	game::self ().set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
 	// self.health = 0; // ensure triggered exploboxes don't hurt themselves and loop again
 	game::self ().set (&qfields::health, 0.0f);
 	// entity cu_boom = spawn();
@@ -183,19 +187,19 @@ void cu_explobox_explode_go ()
 		// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
 		// cu_boom.think = cu_BecomeTarExplosion;
-		Ent (cu_boom).set (&qfields::think, G->cu_BecomeTarExplosion);
+		Ent (cu_boom).set (&qfields::think, game::Fn (fnum::cu_BecomeTarExplosion));
 		// else if (self.spawnflags & 2)
 	}
 	else if ((float)((int)E (G->self)->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// cu_boom.think = cu_BecomeWeakExplosion;
-		Ent (cu_boom).set (&qfields::think, G->cu_BecomeWeakExplosion);
+		Ent (cu_boom).set (&qfields::think, game::Fn (fnum::cu_BecomeWeakExplosion));
 		// else
 		// cu_boom.think = cu_BecomeExplosion;
 	}
 	else
 	{
-		Ent (cu_boom).set (&qfields::think, G->cu_BecomeExplosion);
+		Ent (cu_boom).set (&qfields::think, game::Fn (fnum::cu_BecomeExplosion));
 		// cu_bmodel_lightstyle(self, 0);
 	}
 	qc::cu_bmodel_lightstyle (G->self, 0.0f);
@@ -220,7 +224,7 @@ void cu_explobox_explode_go ()
 	// self.solid = cu_SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.think = cu_explobox_prespawn;
-	game::self ().set (&qfields::think, G->cu_explobox_prespawn);
+	game::self ().set (&qfields::think, game::Fn (fnum::cu_explobox_prespawn));
 	// self.cu_attack_finished = self.ltime + self.wait;
 	t0 = QI (E (G->self)->ltime + E (G->self)->wait);
 	game::self ().set (&qfields::cu_attack_finished, QF (t0));
@@ -258,7 +262,7 @@ void cu_explobox_explode (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_explode);
 	// if (self.think == cu_explobox_explode_go)
-	if (self->think == G->cu_explobox_explode_go)
+	if (self->think == game::Fn (fnum::cu_explobox_explode_go))
 	{
 		// return; // already exploding
 		return;
@@ -266,7 +270,7 @@ void cu_explobox_explode (Ent self)
 	// self.enemy = cu_damage_attacker;
 	self.set (&qfields::enemy, G->cu_damage_attacker);
 	// self.think = cu_explobox_explode_go;
-	self.set (&qfields::think, G->cu_explobox_explode_go);
+	self.set (&qfields::think, game::Fn (fnum::cu_explobox_explode_go));
 	// self.nextthink = self.ltime + 0.05; // infini-barrel crash fixed
 	self.set (&qfields::nextthink, self->ltime + 0.0500000007f);
 	// }
@@ -314,7 +318,7 @@ void cu_explobox_appear (Ent self)
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle (self, 1.0f);
 	// self.use = cu_explobox_use;
-	self.set (&qfields::use, G->cu_explobox_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_explobox_use));
 	// }
 }
 
@@ -324,7 +328,7 @@ void cu_explobox_start_invis (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_start_invis);
 	// self.use = cu_explobox_appear;
-	self.set (&qfields::use, G->cu_explobox_appear);
+	self.set (&qfields::use, game::Fn (fnum::cu_explobox_appear));
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = cu_MOVETYPE_NONE;
@@ -350,9 +354,9 @@ void cu_explobox_setup (Ent self)
 		qc::cu_precache_sound_safe (qstr::blob_death1_wav);
 	}
 	// self.cu_th_die = cu_explobox_explode;
-	self.set (&qfields::cu_th_die, G->cu_explobox_explode);
+	self.set (&qfields::cu_th_die, game::Fn (fnum::cu_explobox_explode));
 	// self.use = cu_explobox_use;
-	self.set (&qfields::use, G->cu_explobox_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_explobox_use));
 	// if (!self.health)
 	if (!QI (self->health))
 	{
@@ -400,7 +404,7 @@ void cu_explobox_setup (Ent self)
 		return;
 	}
 	// self.think = cu_explobox_drop;
-	self.set (&qfields::think, G->cu_explobox_drop);
+	self.set (&qfields::think, game::Fn (fnum::cu_explobox_drop));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }

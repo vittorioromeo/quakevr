@@ -132,6 +132,8 @@ constexpr int sham_death11 = 5984;
 constexpr int sham_die = 5985;
 constexpr int monster_shambler_precache = 5986;
 constexpr int monster_shambler = 5987;
+constexpr int SUB_Remove = 881;
+constexpr int shambler_start = 8397;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -262,7 +264,7 @@ static void sham_smash12_act (Ent self)
 	t0 = qc::MG3_ShamblerCasts (self) != 0.0f;
 	if (QI (t0))
 	{
-		self.set (&qfields::think, G->sham_magic1);
+		self.set (&qfields::think, game::Fn (fnum::sham_magic1));
 	}
 }
 
@@ -337,7 +339,7 @@ static void sham_swingl9_act (Ent self)
 	if (QI (t0))
 	{
 		// self.think = sham_magic1; // QVR: Dawn of the Machine's skill 3: its lightning after 3-4 blows (vr_mg3_bn.qc)
-		self.set (&qfields::think, G->sham_magic1);
+		self.set (&qfields::think, game::Fn (fnum::sham_magic1));
 		// };
 		return;
 	}
@@ -346,7 +348,7 @@ static void sham_swingl9_act (Ent self)
 	if (QI (t0))
 	{
 		// self.think = sham_swingr1;
-		self.set (&qfields::think, G->sham_swingr1);
+		self.set (&qfields::think, game::Fn (fnum::sham_swingr1));
 	}
 	// };
 }
@@ -376,7 +378,7 @@ static void sham_swingr9_act (Ent self)
 	if (QI (t0))
 	{
 		// self.think = sham_magic1; // QVR: Dawn of the Machine's skill 3 (vr_mg3_bn.qc)
-		self.set (&qfields::think, G->sham_magic1);
+		self.set (&qfields::think, game::Fn (fnum::sham_magic1));
 		// };
 		return;
 	}
@@ -385,7 +387,7 @@ static void sham_swingr9_act (Ent self)
 	if (QI (t0))
 	{
 		// self.think = sham_swingl1;
-		self.set (&qfields::think, G->sham_swingl1);
+		self.set (&qfields::think, game::Fn (fnum::sham_swingl1));
 	}
 	// };
 }
@@ -402,7 +404,7 @@ void sham_melee (Ent self)
 	if (chance > 0.600000024f || self->health == 600.0f)
 	{
 		// sham_smash1();
-		game::playFrame (G->sham_smash1, self);
+		game::playFrame (game::Fn (fnum::sham_smash1), self);
 		// };
 		return;
 	}
@@ -410,12 +412,12 @@ void sham_melee (Ent self)
 	if (chance > 0.300000012f)
 	{
 		// sham_swingr1();
-		game::playFrame (G->sham_swingr1, self);
+		game::playFrame (game::Fn (fnum::sham_swingr1), self);
 		// };
 		return;
 	}
 	// sham_swingl1();
-	game::playFrame (G->sham_swingl1, self);
+	game::playFrame (game::Fn (fnum::sham_swingl1), self);
 	// };
 }
 
@@ -475,7 +477,7 @@ static void sham_magic3_act (Ent self)
 	// o.nextthink = time + 0.7;
 	Ent (o).set (&qfields::nextthink, G->time + 0.699999988f);
 	// o.think = SUB_Remove;
-	Ent (o).set (&qfields::think, G->SUB_Remove);
+	Ent (o).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// };
 }
 
@@ -498,7 +500,7 @@ static void sham_magic5_act (Ent self)
 	// void() sham_magic5     =[      $magic5,       sham_magic6    ]
 	float t0;
 	// if(VR_AimCone_Wait(sham_magic5, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->sham_magic5, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::sham_magic5), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -575,7 +577,7 @@ void sham_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sham_pain1();
-	game::playFrame (G->sham_pain1);
+	game::playFrame (game::Fn (fnum::sham_pain1));
 	// };
 }
 
@@ -690,7 +692,7 @@ void sham_die ()
 	// sound(self, CHAN_VOICE, "shambler/sdeath.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sdeath_wav, 1.0f, qk::ATTN_NORM);
 	// sham_death1();
-	game::playFrame (G->sham_death1);
+	game::playFrame (game::Fn (fnum::sham_death1));
 	// };
 }
 
@@ -769,26 +771,26 @@ void monster_shambler (Ent self)
 	// self.health = 600;
 	self.set (&qfields::health, 600.0f);
 	// self.th_stand = sham_stand1;
-	self.set (&qfields::th_stand, G->sham_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::sham_stand1));
 	// self.th_walk = sham_walk1;
-	self.set (&qfields::th_walk, G->sham_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::sham_walk1));
 	// self.th_run = sham_run1;
-	self.set (&qfields::th_run, G->sham_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::sham_run1));
 	// self.th_die = sham_die;
-	self.set (&qfields::th_die, G->sham_die);
+	self.set (&qfields::th_die, game::Fn (fnum::sham_die));
 	// self.th_melee = sham_melee;
-	self.set (&qfields::th_melee, G->sham_melee);
+	self.set (&qfields::th_melee, game::Fn (fnum::sham_melee));
 	// self.th_missile = sham_magic1;
-	self.set (&qfields::th_missile, G->sham_magic1);
+	self.set (&qfields::th_missile, game::Fn (fnum::sham_magic1));
 	// self.th_pain = sham_pain;
-	self.set (&qfields::th_pain, G->sham_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::sham_pain));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = shambler_start;
-		self.set (&qfields::use, G->shambler_start);
+		self.set (&qfields::use, game::Fn (fnum::shambler_start));
 		// return;
 		return;
 	}

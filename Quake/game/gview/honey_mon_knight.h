@@ -13,18 +13,6 @@ struct qgv_honey_mon_knight
 	float total_monsters; // 40
 	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4470];
-	game::Fn knight_die; // 5104
-	int _5105[14041];
-	game::Fn knight_stand1; // 19146
-	int _19147[9];
-	game::Fn knight_walk1; // 19156
-	int _19157[13];
-	game::Fn knight_run1; // 19170
-	int _19171[18];
-	game::Fn knight_atk1; // 19189
-	int _19190[23];
-	game::Fn knight_pain; // 19213
 };
 
 #endif

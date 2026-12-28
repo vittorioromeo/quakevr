@@ -68,6 +68,15 @@ constexpr int func_pump_use = 8380;
 constexpr int func_pump_blocked = 8381;
 constexpr int func_pump_think = 8382;
 constexpr int func_pump = 8383;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int SUB_Remove = 881;
+constexpr int execute_changelevel = 2318;
+constexpr int door_blocked = 2376;
+constexpr int door_go_down = 2379;
+constexpr int door_go_up = 2380;
+constexpr int LinkDoors = 2388;
+constexpr int func_wall_use = 2435;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -249,7 +258,7 @@ void trigger_settarget (Ent self)
 		return;
 	}
 	// self.use = trigger_settarget_use;
-	self.set (&qfields::use, G->trigger_settarget_use);
+	self.set (&qfields::use, game::Fn (fnum::trigger_settarget_use));
 	// }
 }
 
@@ -309,7 +318,7 @@ void trigger_setmessage (Ent self)
 		return;
 	}
 	// self.use = trigger_setmessage_use;
-	self.set (&qfields::use, G->trigger_setmessage_use);
+	self.set (&qfields::use, game::Fn (fnum::trigger_setmessage_use));
 	// }
 }
 
@@ -388,7 +397,7 @@ void func_refwall (Ent self)
 		self.set (&qfields::solid, qk::SOLID_BSP);
 		// self.use = func_wall_use;
 	}
-	self.set (&qfields::use, G->func_wall_use);
+	self.set (&qfields::use, game::Fn (fnum::func_wall_use));
 	// setmodel(self, myModel);
 	bi::setmodel (self, Str (myModel));
 	// setorigin(self, self.origin);
@@ -539,7 +548,7 @@ void PlayerHitPitBottom (Ent self)
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// self.think = PlayerLingerInPit;
-	self.set (&qfields::think, G->PlayerLingerInPit);
+	self.set (&qfields::think, game::Fn (fnum::PlayerLingerInPit));
 	// }
 }
 
@@ -578,7 +587,7 @@ void PlayerStartFallInPit (Ent client)
 	const SelfScope selfScope (client);
 	// SUB_DoLater(PlayerHitPitBottom, 1.5 + (random() * 2.5));
 	t0 = qbi::random () * 2.5f;
-	qc::SUB_DoLater (G->PlayerHitPitBottom, 1.5f + t0);
+	qc::SUB_DoLater (game::Fn (fnum::PlayerHitPitBottom), 1.5f + t0);
 	// self = oself;
 	// };
 }
@@ -796,7 +805,7 @@ void deathpit_touch ()
 		// other.trigger_field = tmp;
 		G->other.set (&qfields::trigger_field, Ent (t0));
 		// tmp.think = deathpit_checkplayer_think;
-		Ent (t0).set (&qfields::think, G->deathpit_checkplayer_think);
+		Ent (t0).set (&qfields::think, game::Fn (fnum::deathpit_checkplayer_think));
 		// tmp.nextthink = time + 0.1;
 		Ent (t0).set (&qfields::nextthink, G->time + 0.100000001f);
 		// self = tmp;
@@ -816,7 +825,7 @@ void deathpit_touch ()
 		// other.groundentity = self;
 		G->other.set (&qfields::groundentity, G->self);
 		// other.touch = deathpit_MissileTouch;
-		G->other.set (&qfields::touch, G->deathpit_MissileTouch);
+		G->other.set (&qfields::touch, game::Fn (fnum::deathpit_MissileTouch));
 		// }
 		return;
 	}
@@ -826,7 +835,7 @@ void deathpit_touch ()
 		// other.groundentity = self;
 		G->other.set (&qfields::groundentity, G->self);
 		// other.touch = deathpit_GrenadeTouch;
-		G->other.set (&qfields::touch, G->deathpit_GrenadeTouch);
+		G->other.set (&qfields::touch, game::Fn (fnum::deathpit_GrenadeTouch));
 		// }
 		return;
 	}
@@ -836,7 +845,7 @@ void deathpit_touch ()
 		// other.groundentity = self;
 		G->other.set (&qfields::groundentity, G->self);
 		// other.touch = deathpit_ZombieGrenadeTouch;
-		G->other.set (&qfields::touch, G->deathpit_ZombieGrenadeTouch);
+		G->other.set (&qfields::touch, game::Fn (fnum::deathpit_ZombieGrenadeTouch));
 		// }
 		return;
 	}
@@ -857,7 +866,7 @@ void deathpit_touch ()
 		// tmp.owner = self;  //pit
 		Ent (t0).set (&qfields::owner, G->self);
 		// tmp.think = deathpit_checkmonster_think;
-		Ent (t0).set (&qfields::think, G->deathpit_checkmonster_think);
+		Ent (t0).set (&qfields::think, game::Fn (fnum::deathpit_checkmonster_think));
 		// tmp.nextthink = time + 0.1;
 		Ent (t0).set (&qfields::nextthink, G->time + 0.100000001f);
 		// }
@@ -871,7 +880,7 @@ void deathpit_touch ()
 		// self = other;
 		G->self = G->other;
 		// SUB_DoLater(SUB_Remove, 0.1);
-		qc::SUB_DoLater (G->SUB_Remove, 0.100000001f);
+		qc::SUB_DoLater (game::Fn (fnum::SUB_Remove), 0.100000001f);
 	}
 	// }
 }
@@ -907,7 +916,7 @@ void trigger_deathpit (Ent self)
 		self.set (&qfields::lip, self->absmin.z + 160.0f);
 	}
 	// self.touch = deathpit_touch;
-	self.set (&qfields::touch, G->deathpit_touch);
+	self.set (&qfields::touch, game::Fn (fnum::deathpit_touch));
 	// };
 }
 
@@ -974,7 +983,7 @@ void door_temp_trigger_check ()
 				qc::sound (G->activator, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
 			}
 			// door_do(door_go_up);
-			qc::door_do (G->door_go_up);
+			qc::door_do (game::Fn (fnum::door_go_up));
 			// }else if(self.state == DTT_STATE_OPENING){
 		}
 		else
@@ -997,7 +1006,7 @@ void door_temp_trigger_check ()
 				// self = self.owner;
 				G->self = E (G->self)->owner;
 				// door_do(door_go_up);
-				qc::door_do (G->door_go_up);
+				qc::door_do (game::Fn (fnum::door_go_up));
 			}
 			// }else{ // Player is NOT inside
 			// if(self.state == DTT_STATE_ENTERED){
@@ -1020,7 +1029,7 @@ void door_temp_trigger_check ()
 			// self = self.owner;
 			G->self = E (G->self)->owner;
 			// door_do(door_go_down);
-			qc::door_do (G->door_go_down);
+			qc::door_do (game::Fn (fnum::door_go_down));
 			// }else if(self.state == DTT_STATE_CLOSING){
 		}
 		else if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -1063,7 +1072,7 @@ void door_temp_trigger_touch ()
 	// self.state = DTT_STATE_ENTERED;
 	game::self ().set (&qfields::state, qk::DTT_STATE_ENTERED);
 	// self.think = door_temp_trigger_check;
-	game::self ().set (&qfields::think, G->door_temp_trigger_check);
+	game::self ().set (&qfields::think, game::Fn (fnum::door_temp_trigger_check));
 	// self.enemy = other; // Activator
 	game::self ().set (&qfields::enemy, G->other);
 	// door_temp_trigger_check();
@@ -1174,7 +1183,7 @@ void func_door_temp (Ent self)
 	// self.spawnflags = self.spawnflags | DOOR_TRIGGER_ON_END; //Add this one
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::DOOR_TRIGGER_ON_END));
 	// self.blocked = door_blocked;
-	self.set (&qfields::blocked, G->door_blocked);
+	self.set (&qfields::blocked, game::Fn (fnum::door_blocked));
 	// if(!self.speed)
 	if (!QI (self->speed))
 	{
@@ -1231,7 +1240,7 @@ void func_door_temp (Ent self)
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.think = LinkDoors;
-	self.set (&qfields::think, G->LinkDoors);
+	self.set (&qfields::think, game::Fn (fnum::LinkDoors));
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// };
@@ -1306,9 +1315,9 @@ void hublevel_touch ()
 		return;
 	}
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.think = execute_changelevel;
-	game::self ().set (&qfields::think, G->execute_changelevel);
+	game::self ().set (&qfields::think, game::Fn (fnum::execute_changelevel));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1336,7 +1345,7 @@ void trigger_backtohub (Ent self)
 	// InitTrigger ();
 	qc::InitTrigger (self);
 	// self.touch = hublevel_touch;
-	self.set (&qfields::touch, G->hublevel_touch);
+	self.set (&qfields::touch, game::Fn (fnum::hublevel_touch));
 	// };
 }
 
@@ -1508,7 +1517,7 @@ void ghost (Ent self)
 		// ghost_boss.classname = "ghost_manager";
 		G->ghost_boss.set (&qfields::classname, qstr::ghost_manager);
 		// ghost_boss.think = ghost_think;
-		G->ghost_boss.set (&qfields::think, G->ghost_think);
+		G->ghost_boss.set (&qfields::think, game::Fn (fnum::ghost_think));
 		// ghost_boss.nextthink = time + 1;
 		G->ghost_boss.set (&qfields::nextthink, G->time + 1.0f);
 		// ghost_boss.owner = self;
@@ -1549,13 +1558,13 @@ void ghost (Ent self)
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = ghost_touch;
-	self.set (&qfields::touch, G->ghost_touch);
+	self.set (&qfields::touch, game::Fn (fnum::ghost_touch));
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.th_die = SUB_Null;
-	self.set (&qfields::th_die, G->SUB_Null);
+	self.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// self.th_pain = SUB_NullPain;
-	self.set (&qfields::th_pain, G->SUB_NullPain);
+	self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// self.oldorigin = self.origin;
@@ -1579,7 +1588,7 @@ void func_pump_use (Ent self)
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
 	// sound(self, CHAN_VOICE, self.noise3, 0.8, 1.8);
@@ -1663,11 +1672,11 @@ void func_pump (Ent self)
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.think = func_pump_think;
-	self.set (&qfields::think, G->func_pump_think);
+	self.set (&qfields::think, game::Fn (fnum::func_pump_think));
 	// self.blocked = func_pump_blocked;
-	self.set (&qfields::blocked, G->func_pump_blocked);
+	self.set (&qfields::blocked, game::Fn (fnum::func_pump_blocked));
 	// self.use = func_pump_use;
-	self.set (&qfields::use, G->func_pump_use);
+	self.set (&qfields::use, game::Fn (fnum::func_pump_use));
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// if(!self.pos2) self.pos2 = '0 0 20';

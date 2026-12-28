@@ -154,6 +154,8 @@ constexpr int ad_corpse_flayed2 = 11219;
 constexpr int ad_corpse_flayed3 = 11220;
 constexpr int ad_corpse_flayed4 = 11221;
 constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -304,7 +306,7 @@ void ad_misc_explod_fire ()
 	// ad_ent_explode.dmg = self.dmg;
 	Ent (ad_ent_explode).set (&qfields::dmg, self->dmg);
 	// ad_ent_explode.think = ad_misc_explod_delay;
-	Ent (ad_ent_explode).set (&qfields::think, G->ad_misc_explod_delay);
+	Ent (ad_ent_explode).set (&qfields::think, game::Fn (fnum::ad_misc_explod_delay));
 	// ad_ent_explode.nextthink = 0.01 + random()*0.1;
 	t0 = qbi::random () * 0.100000001f;
 	Ent (ad_ent_explode).set (&qfields::nextthink, 0.00999999978f + t0);
@@ -371,13 +373,13 @@ void ad_misc_explobox_on (Ent self)
 	// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.ad_th_die = ad_misc_explod_fire;
-	self.set (&qfields::ad_th_die, G->ad_misc_explod_fire);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_misc_explod_fire));
 	// self.takedamage = ad_DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_misc_ebox_0;
-	self.set (&qfields::think, G->ad_misc_ebox_0);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_ebox_0));
 	// VR: a model box (not a floating one) is a loose prop as id1's (misc.cpp VR_Explobox_Setup: pushed, carried, thrown,
 	// blown up by a hard hit; vr_explobox_physics). A brush box (ad_func_explobox) stays: its estate toggles swap its model.
 	if (self->ad_bsporigin == 0.0f && !((int)self->spawnflags & 32)) // (ad_ITEM_FLOATING)
@@ -414,9 +416,9 @@ void ad_misc_explobox_off (Ent self)
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.ad_th_die = ad_SUB_Null;
-	self.set (&qfields::ad_th_die, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
 	// self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// };
 }
 
@@ -541,14 +543,14 @@ void ad_misc_explobox_setup ()
 	}
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_explobox_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_misc_explobox_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_explobox_on));
 	// self.ad_estate_off = ad_misc_explobox_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_misc_explobox_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_misc_explobox_off));
 	// self.ad_estate_use = ad_misc_explobox_use;
-	game::self ().set (&qfields::ad_estate_use, G->ad_misc_explobox_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_misc_explobox_use));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -640,7 +642,7 @@ void ad_barrel_explode (Ent self)
 	// self.enemy.dmg = 160;
 	self->enemy.set (&qfields::dmg, 160.0f);
 	// self.enemy.think = ad_misc_explod_delay;
-	self->enemy.set (&qfields::think, G->ad_misc_explod_delay);
+	self->enemy.set (&qfields::think, game::Fn (fnum::ad_misc_explod_delay));
 	// self.enemy.nextthink = 0.01 + random()*0.1;
 	t0 = self->enemy.ofs ();
 	t1 = QI (qbi::random () * 0.100000001f);
@@ -655,7 +657,7 @@ void ad_misc_lavaball_reset (Ent self)
 	const FnFrame frame (fnum::ad_misc_lavaball_reset);
 	int t0;
 	// self.touch = ad_SUB_Null;
-	self.set (&qfields::touch, G->ad_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.flags = 0;
 	self.set (&qfields::flags, 0.0f);
 	// self.modelindex = 0;   // Make sure no model
@@ -677,7 +679,7 @@ void ad_misc_lavaball_reset (Ent self)
 	t0 = QI (QF (t0) + (F (OFS_RETURN) * self->wait));
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_misc_lavaball_fly;
-	self.set (&qfields::think, G->ad_misc_lavaball_fly);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_lavaball_fly));
 	// };
 }
 
@@ -689,7 +691,7 @@ void ad_misc_lavaball_touch ()
 	float t1;
 	int t0;
 	// self.touch = ad_SUB_Null;
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// if (other.takedamage) {
 	if (E (G->other)->takedamage != 0.0f)
 	{
@@ -776,9 +778,9 @@ void ad_misc_lavaball_fly (Ent self)
 	}
 	self.set (&qfields::nextthink, G->time + self->wait);
 	// self.think = ad_misc_lavaball_reset;
-	self.set (&qfields::think, G->ad_misc_lavaball_reset);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_lavaball_reset));
 	// self.touch = ad_misc_lavaball_touch;
-	self.set (&qfields::touch, G->ad_misc_lavaball_touch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_misc_lavaball_touch));
 	// };
 }
 
@@ -796,7 +798,7 @@ void ad_misc_lavaball_on (Ent self)
 	t0 = QI (QF (t0) + (F (OFS_RETURN) * self->wait));
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_misc_lavaball_fly;
-	self.set (&qfields::think, G->ad_misc_lavaball_fly);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_lavaball_fly));
 	// };
 }
 
@@ -862,10 +864,10 @@ void ad_misc_fireball ()
 	}
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_lavaball_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_misc_lavaball_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_lavaball_on));
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)65.0f) != 0.0f)
 	{
@@ -982,7 +984,7 @@ void ad_misc_gibfountain_fly (Ent self)
 	t0 = t0 + (F (OFS_RETURN) * self->wait);
 	self.set (&qfields::nextthink, t0);
 	// self.think = ad_misc_gibfountain_fly;
-	self.set (&qfields::think, G->ad_misc_gibfountain_fly);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_gibfountain_fly));
 	// };
 }
 
@@ -1238,10 +1240,10 @@ void ad_misc_gibfountain ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_gibfountain_on;
-	self.set (&qfields::ad_estate_on, G->ad_misc_gibfountain_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_gibfountain_on));
 	// if (self.spawnflags & ad_ENT_STARTOFF) ad_entity_state_off();
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -1302,9 +1304,9 @@ void ad_misc_bubble_split (Ent self)
 	// ad_bubble.nextthink = time + 0.5;
 	Ent (ad_bubble).set (&qfields::nextthink, G->time + 0.5f);
 	// ad_bubble.think = ad_misc_bubble_bob;
-	Ent (ad_bubble).set (&qfields::think, G->ad_misc_bubble_bob);
+	Ent (ad_bubble).set (&qfields::think, game::Fn (fnum::ad_misc_bubble_bob));
 	// ad_bubble.touch = ad_misc_bubble_remove;
-	Ent (ad_bubble).set (&qfields::touch, G->ad_misc_bubble_remove);
+	Ent (ad_bubble).set (&qfields::touch, game::Fn (fnum::ad_misc_bubble_remove));
 	// ad_bubble.frame = 1;
 	Ent (ad_bubble).set (&qfields::frame, 1.0f);
 	// ad_bubble.cnt = 10;
@@ -1394,7 +1396,7 @@ void ad_misc_bubble_bob (Ent self)
 	// self.nextthink = time + 0.5;
 	self.set (&qfields::nextthink, G->time + 0.5f);
 	// self.think = ad_misc_bubble_bob;
-	self.set (&qfields::think, G->ad_misc_bubble_bob);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_bubble_bob));
 	// };
 }
 
@@ -1432,9 +1434,9 @@ void ad_misc_bubble_spawn (Ent self)
 	// ad_bubble.nextthink = time + 0.5;
 	Ent (ad_bubble).set (&qfields::nextthink, G->time + 0.5f);
 	// ad_bubble.think = ad_misc_bubble_bob;
-	Ent (ad_bubble).set (&qfields::think, G->ad_misc_bubble_bob);
+	Ent (ad_bubble).set (&qfields::think, game::Fn (fnum::ad_misc_bubble_bob));
 	// ad_bubble.touch = ad_misc_bubble_remove;
-	Ent (ad_bubble).set (&qfields::touch, G->ad_misc_bubble_remove);
+	Ent (ad_bubble).set (&qfields::touch, game::Fn (fnum::ad_misc_bubble_remove));
 	// ad_bubble.frame = ad_bubble.cnt = 0;
 	Ent (ad_bubble).set (&qfields::cnt, 0.0f);
 	Ent (ad_bubble).set (&qfields::frame, 0.0f);
@@ -1444,7 +1446,7 @@ void ad_misc_bubble_spawn (Ent self)
 	F (OFS_RETURN) = qbi::random ();
 	self.set (&qfields::nextthink, (G->time + F (OFS_RETURN)) + 0.5f);
 	// self.think = ad_misc_bubble_spawn;
-	self.set (&qfields::think, G->ad_misc_bubble_spawn);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_bubble_spawn));
 	// };
 }
 
@@ -1473,7 +1475,7 @@ void ad_misc_bubble_on (Ent self)
 	t0 = QI (QF (t0) + qbi::random ());
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_misc_bubble_spawn;
-	self.set (&qfields::think, G->ad_misc_bubble_spawn);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_bubble_spawn));
 	// };
 }
 
@@ -1500,10 +1502,10 @@ void ad_air_bubbles ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_bubble_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_misc_bubble_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_bubble_on));
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)65.0f) != 0.0f)
 	{
@@ -1523,7 +1525,7 @@ void ad_misc_drip_reset (Ent self)
 	const FnFrame frame (fnum::ad_misc_drip_reset);
 	int t0;
 	// self.touch = ad_SUB_Null;
-	self.set (&qfields::touch, G->ad_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.frame = self.flags = 0;
 	self.set (&qfields::flags, 0.0f);
 	self.set (&qfields::frame, 0.0f);
@@ -1543,7 +1545,7 @@ void ad_misc_drip_reset (Ent self)
 	t0 = QI ((G->time + F (OFS_RETURN)) + self->wait);
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_misc_drip_spawn;
-	self.set (&qfields::think, G->ad_misc_drip_spawn);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_drip_spawn));
 	// };
 }
 
@@ -1555,7 +1557,7 @@ void ad_misc_drip_touch (Ent self)
 	int t0, t1;
 	glm::vec3 v0;
 	// self.touch = ad_SUB_Null;
-	self.set (&qfields::touch, G->ad_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1599,7 +1601,7 @@ void ad_misc_drip_touch (Ent self)
 	// setmodel (self, self.ad_headmdl);
 	bi::setmodel (self, self->ad_headmdl);
 	// ad_s_splash1();
-	game::playFrame (G->ad_s_splash1, self);
+	game::playFrame (game::Fn (fnum::ad_s_splash1), self);
 	// };
 }
 
@@ -1645,7 +1647,7 @@ void ad_misc_drip_spawn (Ent self)
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = ad_misc_drip_spawn;
-		self.set (&qfields::think, G->ad_misc_drip_spawn);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_drip_spawn));
 		// return;
 		return;
 	}
@@ -1658,7 +1660,7 @@ void ad_misc_drip_spawn (Ent self)
 		t0 = (G->time + F (OFS_RETURN)) + self->wait;
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_misc_drip_spawn;
-		self.set (&qfields::think, G->ad_misc_drip_spawn);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_drip_spawn));
 		// return;
 		return;
 	}
@@ -1683,11 +1685,11 @@ void ad_misc_drip_spawn (Ent self)
 	// self.velocity_z = -ad_map_gravity;
 	QSETF (self, fld::velocity_z, 526868, 0.0f - G->ad_map_gravity);
 	// self.think = ad_misc_drip_reset;
-	self.set (&qfields::think, G->ad_misc_drip_reset);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_drip_reset));
 	// self.nextthink = time + 3;
 	self.set (&qfields::nextthink, G->time + 3.0f);
 	// self.touch = ad_misc_drip_touch;
-	self.set (&qfields::touch, G->ad_misc_drip_touch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_misc_drip_touch));
 	// if (self.cnt) {
 	if (self->cnt != 0.0f)
 	{
@@ -1696,7 +1698,7 @@ void ad_misc_drip_spawn (Ent self)
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = ad_misc_drip_water;
-		self.set (&qfields::think, G->ad_misc_drip_water);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_drip_water));
 	}
 	// };
 }
@@ -1714,7 +1716,7 @@ void ad_misc_drip_on (Ent self)
 	t0 = QI ((G->time + F (OFS_RETURN)) + self->wait);
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_misc_drip_spawn;
-	self.set (&qfields::think, G->ad_misc_drip_spawn);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_drip_spawn));
 	// };
 }
 
@@ -1868,10 +1870,10 @@ void ad_misc_drip ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_drip_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_misc_drip_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_drip_on));
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)65.0f) != 0.0f)
 	{
@@ -1908,7 +1910,7 @@ void ad_misc_smoke_model (Ent self)
 	// self.frame = self.count;
 	self.set (&qfields::frame, self->count);
 	// self.think = ad_misc_smoke_model;
-	self.set (&qfields::think, G->ad_misc_smoke_model);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_smoke_model));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -2010,12 +2012,12 @@ void ad_misc_smoke_setup ()
 	}
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_smoke_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_misc_smoke_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_smoke_on));
 	// self.ad_estate_off = ad_misc_smoke_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_misc_smoke_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_misc_smoke_off));
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)65.0f) != 0.0f)
 	{
@@ -2137,7 +2139,7 @@ void ad_misc_smoke (Ent self)
 	t0 = QI (QF (t0) + QF (t1));
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_misc_smoke_setup;
-	self.set (&qfields::think, G->ad_misc_smoke_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_smoke_setup));
 	// };
 }
 
@@ -2195,7 +2197,7 @@ void ad_misc_spark_switchoff ()
 	if (self->wait > 0.0f)
 	{
 		// self.think = ad_misc_spark_spawn;
-		self.set (&qfields::think, G->ad_misc_spark_spawn);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_spark_spawn));
 		// self.nextthink = time + self.wait + (random()*self.wait);
 		t0 = G->time + self->wait;
 		F (OFS_RETURN) = qbi::random ();
@@ -2274,7 +2276,7 @@ void ad_misc_spark_spawn ()
 		t0 = t0 + t1;
 		Ent (ad_spark).set (&qfields::nextthink, t0);
 		// ad_spark.think = ad_misc_sparks_fade1;
-		Ent (ad_spark).set (&qfields::think, G->ad_misc_sparks_fade1);
+		Ent (ad_spark).set (&qfields::think, game::Fn (fnum::ad_misc_sparks_fade1));
 		// if (ad_engine == ad_ENG_DPEXT) ad_spark.effects = ad_spark.effects + ad_EF_NOSHADOW;
 		if (G->ad_engine == qk::ad_ENG_DPEXT)
 		{
@@ -2335,7 +2337,7 @@ void ad_misc_spark_spawn ()
 		t0 = t0 + t1;
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_misc_spark_switchoff;
-		self.set (&qfields::think, G->ad_misc_spark_switchoff);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_spark_switchoff));
 		// };
 		return;
 	}
@@ -2348,7 +2350,7 @@ void ad_misc_spark_spawn ()
 		t0 = t0 + (F (OFS_RETURN) * self->wait);
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_misc_spark_spawn;
-		self.set (&qfields::think, G->ad_misc_spark_spawn);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_spark_spawn));
 	}
 	// };
 }
@@ -2366,7 +2368,7 @@ void ad_misc_spark_on (Ent self)
 	t0 = QI (QF (t0) + qbi::random ());
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_misc_spark_spawn;
-	self.set (&qfields::think, G->ad_misc_spark_spawn);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_spark_spawn));
 	// };
 }
 
@@ -2454,10 +2456,10 @@ void ad_misc_spark ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_spark_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_misc_spark_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_spark_on));
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)65.0f) != 0.0f)
 	{
@@ -2557,7 +2559,7 @@ void ad_misc_shake_think (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_misc_shake_think;
-	self.set (&qfields::think, G->ad_misc_shake_think);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_shake_think));
 	// };
 }
 
@@ -2578,7 +2580,7 @@ void ad_misc_shake_on (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_misc_shake_think;
-	self.set (&qfields::think, G->ad_misc_shake_think);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_shake_think));
 	// };
 }
 
@@ -2637,10 +2639,10 @@ void ad_misc_shake (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_shake_on;
-	self.set (&qfields::ad_estate_on, G->ad_misc_shake_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_shake_on));
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// };
@@ -2683,7 +2685,7 @@ void ad_misc_marshlight_move (Ent self)
 		}
 		// self.think = ad_misc_marshlight_move;
 	}
-	self.set (&qfields::think, G->ad_misc_marshlight_move);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_marshlight_move));
 	// self.nextthink = time + self.owner.speed;
 	t1 = QF (QCPP_ADDRESS (self, fld::nextthink, 527801));
 	QCPP_STOREP (QI (t1), QI (G->time + E (self->owner)->speed));
@@ -2933,14 +2935,14 @@ void ad_misc_marshlight_spawn (Ent self)
 	// self.ad_movetarget.nextthink = time + 0.1;
 	self->ad_movetarget.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.ad_movetarget.think = ad_misc_marshlight_move;
-	self->ad_movetarget.set (&qfields::think, G->ad_misc_marshlight_move);
+	self->ad_movetarget.set (&qfields::think, game::Fn (fnum::ad_misc_marshlight_move));
 	// self.ad_bubble_count =  self.ad_bubble_count + 1;
 	self.set (&qfields::ad_bubble_count, self->ad_bubble_count + 1.0f);
 	// if (self.ad_bubble_count < self.count) {
 	if (self->ad_bubble_count < self->count)
 	{
 		// self.think = ad_misc_marshlight_spawn;
-		self.set (&qfields::think, G->ad_misc_marshlight_spawn);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_marshlight_spawn));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -2967,7 +2969,7 @@ void ad_misc_marshlight_on (Ent self)
 	t0 = t0 + qbi::random ();
 	self.set (&qfields::nextthink, t0);
 	// self.think = ad_misc_marshlight_spawn;
-	self.set (&qfields::think, G->ad_misc_marshlight_spawn);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_marshlight_spawn));
 	// };
 }
 
@@ -3107,12 +3109,12 @@ void ad_misc_marshlight ()
 	}
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_marshlight_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_misc_marshlight_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_marshlight_on));
 	// self.ad_estate_off = ad_misc_marshlight_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_misc_marshlight_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_misc_marshlight_off));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -3223,12 +3225,12 @@ void ad_misc_deadbody_setup ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_deadbody_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_misc_deadbody_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_deadbody_on));
 	// self.ad_estate_off = ad_misc_deadbody_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_misc_deadbody_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_misc_deadbody_off));
 	// if (self.spawnflags & ad_ENT_STARTOFF) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -3703,7 +3705,7 @@ void ad_misc_builtineffects_fire (Ent self)
 	if (self->wait > 0.0f)
 	{
 		// self.think = ad_misc_builtineffects_fire;
-		self.set (&qfields::think, G->ad_misc_builtineffects_fire);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_builtineffects_fire));
 		// self.nextthink = time + self.wait + random()*self.delay;
 		t0 = G->time + self->wait;
 		F (OFS_RETURN) = qbi::random ();
@@ -3798,12 +3800,12 @@ void ad_misc_builtineffects_setup (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_misc_builtineffects_use;
-	self.set (&qfields::ad_estate_use, G->ad_misc_builtineffects_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_misc_builtineffects_use));
 	// self.ad_estate_reset = ad_misc_builtineffects_reset;
-	self.set (&qfields::ad_estate_reset, G->ad_misc_builtineffects_reset);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_misc_builtineffects_reset));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.state = ad_STATE_OFF;
@@ -3840,7 +3842,7 @@ void ad_misc_builtineffects (Ent self)
 		self.set (&qfields::count, 0.0f);
 	}
 	// self.think = ad_misc_builtineffects_setup;
-	self.set (&qfields::think, G->ad_misc_builtineffects_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_builtineffects_setup));
 	// self.nextthink = time + 0.1 + random();
 	t0 = G->time + 0.100000001f;
 	t0 = t0 + qbi::random ();
@@ -3854,7 +3856,7 @@ void ad_misc_corpse_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_corpse_die);
 	// self.use = ad_SUB_Null;    // No triggers
-	game::self ().set (&qfields::use, G->ad_SUB_Null);
+	game::self ().set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_gibhealth = -1; self.health = -1; // Low damage velocity
 	game::self ().set (&qfields::ad_gibhealth, -1.0f);
 	game::self ().set (&qfields::health, -1.0f);
@@ -3898,7 +3900,7 @@ void ad_misc_corpse_on (Ent self)
 	// self.ad_estate = ad_ESTATE_ON;   // Show entity
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.use = ad_SUB_Null;    // No more triggers
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.solid = ad_SOLID_BBOX;   // Interact with objects
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = ad_MOVETYPE_NONE;  // Pretend to be a func mover
@@ -3921,11 +3923,11 @@ void ad_misc_corpse_on (Ent self)
 	// self.deadflag = ad_DEAD_NO;   // used to stop death re-triggering
 	self.set (&qfields::deadflag, 0.0f);
 	// self.ad_th_pain = ad_misc_corpse_pain; // Reset pain timer
-	self.set (&qfields::ad_th_pain, G->ad_misc_corpse_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_misc_corpse_pain));
 	// self.ad_th_die = ad_misc_corpse_die;  // Custom death
-	self.set (&qfields::ad_th_die, G->ad_misc_corpse_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_misc_corpse_die));
 	// self.use = ad_misc_corpse_die;   // Trigger death
-	self.set (&qfields::use, G->ad_misc_corpse_die);
+	self.set (&qfields::use, game::Fn (fnum::ad_misc_corpse_die));
 	// };
 }
 
@@ -3952,9 +3954,9 @@ void ad_misc_corpse_off (Ent self)
 	// self.ad_bodyonflr = "";   // No Shadows Axe interaction
 	self.set (&qfields::ad_bodyonflr, qstr::empty);
 	// self.ad_th_die = ad_SUB_Null;   // No death
-	self.set (&qfields::ad_th_die, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
 	// self.use = ad_SUB_Null;   // No triggers
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// };
 }
 
@@ -4025,12 +4027,12 @@ void ad_misc_corpse_setup ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_corpse_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_misc_corpse_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_corpse_on));
 	// self.ad_estate_off = ad_misc_corpse_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_misc_corpse_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_misc_corpse_off));
 	// if (self.spawnflags & ad_ENT_STARTOFF) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{

@@ -14,13 +14,6 @@ struct qgv_hip_part
 	float time; // 31
 	int _32[648];
 	game::Str string_null; // 680
-	int _681[20028];
-	game::Fn particlefield_XZ; // 20709
-	game::Fn particlefield_YZ; // 20710
-	game::Fn particlefield_XY; // 20711
-	game::Fn particlefield_touch; // 20712
-	game::Fn blocker_touch; // 20713
-	game::Fn blocker_use; // 20714
 };
 
 #endif

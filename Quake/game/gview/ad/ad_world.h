@@ -239,8 +239,6 @@ struct qgv_ad_ad_world
 	game::Ent ad_lastspawn; // 26659
 	int _26660[10];
 	game::Ent ad_bodyque_head; // 26670
-	int _26671[1];
-	game::Fn ad_trigger_onlyregistered_touch; // 26672
 };
 
 #endif

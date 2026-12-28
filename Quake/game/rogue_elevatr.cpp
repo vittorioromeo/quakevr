@@ -83,7 +83,7 @@ void elvtr_button_wait ()
 	t0 = self->ltime + self->wait;
 	self.set (&qfields::nextthink, t0);
 	// self.think = elvtr_button_return;
-	self.set (&qfields::think, G->elvtr_button_return);
+	self.set (&qfields::think, game::Fn (fnum::elvtr_button_return));
 	// activator = self.enemy;
 	G->activator = self->enemy;
 	// SUB_UseTargets();
@@ -111,7 +111,7 @@ void elvtr_button_return (Ent self)
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos1, self.speed, elvtr_button_done);
-	qc::SUB_CalcMove (self, self->pos1, self->speed, G->elvtr_button_done);
+	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::elvtr_button_done));
 	// self.frame = 0;            // use normal textures
 	self.set (&qfields::frame, 0.0f);
 	// if(self.health)
@@ -146,7 +146,7 @@ void elvtr_button_fire (Ent self)
 	// self.state = STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
 	// SUB_CalcMove (self.pos2, self.speed, elvtr_button_wait);
-	qc::SUB_CalcMove (self, self->pos2, self->speed, G->elvtr_button_wait);
+	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::elvtr_button_wait));
 	// };
 }
 
@@ -275,16 +275,16 @@ void func_elvtr_button (Ent self)
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// self.blocked = elvtr_button_blocked;
-	self.set (&qfields::blocked, G->elvtr_button_blocked);
+	self.set (&qfields::blocked, game::Fn (fnum::elvtr_button_blocked));
 	// self.use = elvtr_button_use;
-	self.set (&qfields::use, G->elvtr_button_use);
+	self.set (&qfields::use, game::Fn (fnum::elvtr_button_use));
 	// if(self.health)
 	if (self->health != 0.0f)
 	{
 		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
 		// self.th_die = elvtr_button_killed;
-		self.set (&qfields::th_die, G->elvtr_button_killed);
+		self.set (&qfields::th_die, game::Fn (fnum::elvtr_button_killed));
 		// self.takedamage = DAMAGE_YES;
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// else
@@ -292,7 +292,7 @@ void func_elvtr_button (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::touch, G->elvtr_button_touch);
+		self.set (&qfields::touch, game::Fn (fnum::elvtr_button_touch));
 		// if(!self.speed)
 	}
 	if (!QI (self->speed))

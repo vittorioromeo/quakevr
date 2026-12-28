@@ -14,14 +14,6 @@ struct qgv_hip_count
 	float time; // 31
 	int _32[650];
 	game::Ent activator; // 682
-	int _683[4831];
-	game::Fn SUB_Null; // 5514
-	int _5515[14615];
-	game::Fn counter_think; // 20130
-	game::Fn counter_on_use; // 20131
-	game::Fn counter_off_use; // 20132
-	int _20133[1];
-	game::Fn oncount_use; // 20134
 };
 
 #endif

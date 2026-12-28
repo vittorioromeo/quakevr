@@ -44,6 +44,7 @@ constexpr int MG3_ItemSpawn = 2758;
 constexpr int MG3_ItemUnspawn = 2759;
 constexpr int MG3_sigil_touch = 2760;
 constexpr int MG3_item_sigil = 2761;
+constexpr int powerup_touch = 869;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -213,7 +214,7 @@ void item_armor_shard (Ent self)
 		bi::setmodel (self, qstr::owned_mg3_progs_armorshard_mdl);
 		// self.handtouch = MG3_armor_shard_touch;
 	}
-	self.set (&qfields::handtouch, G->MG3_armor_shard_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::MG3_armor_shard_touch));
 	// setsize(self, '-16 -16 0', '16 16 56');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 	// StartItem();
@@ -340,7 +341,7 @@ void MG3_DraughtSpawn (Str mdl, Str name, float defheight)
 		self.set (&qfields::height, defheight);
 	}
 	// self.handtouch = MG3_ring_touch;
-	self.set (&qfields::handtouch, G->MG3_ring_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::MG3_ring_touch));
 	// if(!(self.spawnflags & MG3_ITEM_SPAWNED)) MG3_draught_fx();
 	if (!QI ((float)((int)self->spawnflags & (int)qk::MG3_ITEM_SPAWNED)))
 	{
@@ -396,7 +397,7 @@ void item_artifact_lavasuit (Ent self)
 	                      Str (QI (qc::VR_ModelOr (qstr::owned_mg3_progs_lavasuit_mdl, qstr::progs_suit_mdl).bits ())))
 	          .id ();
 	// self.handtouch = powerup_touch;
-	self.set (&qfields::handtouch, G->powerup_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::powerup_touch));
 	// precache_model(mdl);
 	bi::precache_model (Str (mdl));
 	// precache_sound("items/suit.wav");
@@ -546,7 +547,7 @@ void item_head_hellknight (Ent self)
 			// setmodel(self, "progs/g_bunny.mdl");
 			bi::setmodel (self, qstr::progs_g_bunny_mdl);
 			// self.handtouch = MG3_tette_touch;
-			self.set (&qfields::handtouch, G->MG3_tette_touch);
+			self.set (&qfields::handtouch, game::Fn (fnum::MG3_tette_touch));
 			// self.netname = "$mg3_qc_newgameplus_item";
 			self.set (&qfields::netname, qstr::mg3_qc_newgameplus_item);
 			// else { // a megahealth instead
@@ -577,7 +578,7 @@ void item_head_hellknight (Ent self)
 	// self.netname = "the Hell Knight's head";
 	self.set (&qfields::netname, qstr::the_hell_knight_s_head);
 	// self.handtouch = MG3_hellknight_head_touch;
-	self.set (&qfields::handtouch, G->MG3_hellknight_head_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::MG3_hellknight_head_touch));
 	// setsize(self, '-16 -16 -16', '16 16 40');
 s193410:
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
@@ -610,7 +611,7 @@ void MG3_ItemUnspawn (Ent self)
 	// item_unspawn();
 	qc::item_unspawn (self);
 	// self.use = MG3_ItemSpawn;
-	self.set (&qfields::use, G->MG3_ItemSpawn);
+	self.set (&qfields::use, game::Fn (fnum::MG3_ItemSpawn));
 	// };
 }
 
@@ -708,7 +709,7 @@ void MG3_item_sigil (Ent self)
 	// setmodel(self, mdl);
 	bi::setmodel (self, Str (mdl));
 	// self.handtouch = MG3_sigil_touch;
-	self.set (&qfields::handtouch, G->MG3_sigil_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::MG3_sigil_touch));
 	// setsize(self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// StartItem();

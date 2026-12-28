@@ -99,6 +99,7 @@ constexpr int VR_Decap_TestBluntBlow = 3397;
 constexpr int VR_Decap_BluntTest = 3398;
 constexpr int VR_Decap_Test = 3399;
 constexpr int VR_Decap_TestFrame = 3400;
+constexpr int gremlin_flip8 = 6929;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1815,7 +1816,7 @@ void VR_Decap_Test (float xTest)
 			// self.solid = SOLID_NOT;
 			game::self ().set (&qfields::solid, 0.0f);
 			// gremlin_flip8();
-			game::playFrame (G->gremlin_flip8);
+			game::playFrame (game::Fn (fnum::gremlin_flip8));
 			// VR_Corpse_Watch(g);
 			qc::VR_Corpse_Watch (Ent (g_));
 			// self = player;

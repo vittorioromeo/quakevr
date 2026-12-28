@@ -36,6 +36,10 @@ namespace fnum
 constexpr int MG_ActivationTestFinish = 1715;
 constexpr int MG_ActivationTest = 1716;
 constexpr int MG_ProgressTest = 1717;
+constexpr int FoundTarget = 629;
+constexpr int MG_MonsterBeginWalking = 1706;
+constexpr int monster_use = 2451;
+constexpr int play_teleport = 2650;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -189,7 +193,7 @@ void MG_ActivationTest ()
 	t0 = QI (E (e)->enemy.ofs () == p);
 	if (t0)
 	{
-		t1 = E (e)->think == G->FoundTarget;
+		t1 = E (e)->think == game::Fn (fnum::FoundTarget);
 	}
 	qc::MG_TestCheck (float (QF (t0) && t1), qstr::angry_activation_attacks_triggering);
 	// MG_TestCheck(total_monsters == total + 1, "activation does not count monster twice");
@@ -282,7 +286,7 @@ void MG_ActivationTest ()
 	qc::monster_army ();
 	qc::walkmonster_start_go ();
 	// MG_TestCheck(e.use == MG_MonsterBeginWalking && e.movetarget == path, "waitwalk retains authored path and waits for use");
-	t0 = QI (E (e)->use == G->MG_MonsterBeginWalking);
+	t0 = QI (E (e)->use == game::Fn (fnum::MG_MonsterBeginWalking));
 	if (t0)
 	{
 		t1 = E (e)->movetarget.ofs () == path;
@@ -291,7 +295,7 @@ void MG_ActivationTest ()
 	// MG_MonsterBeginWalking();
 	qc::MG_MonsterBeginWalking ();
 	// MG_TestCheck(e.use == monster_use && !e.pausetime, "waitwalk use resumes authored walking"); remove(e); remove(path);
-	t0 = QI (E (e)->use == G->monster_use);
+	t0 = QI (E (e)->use == game::Fn (fnum::monster_use));
 	if (t0)
 	{
 		t1 = !E (e)->pausetime;
@@ -374,7 +378,7 @@ void MG_ActivationTest ()
 		frame.loop ();
 		if (!fog)
 			break;
-		t0 = QI (E (fog)->think == G->play_teleport);
+		t0 = QI (E (fog)->think == game::Fn (fnum::play_teleport));
 		if (t0)
 		{
 			t1 = qveq (E (fog)->origin, E (G->self)->origin);
@@ -389,7 +393,7 @@ void MG_ActivationTest ()
 	qc::MG_TestCheck (found, qstr::tfog_flag_emits_authored_teleport_effect);
 	// entity finish = spawn(); finish.think = MG_ActivationTestFinish; finish.nextthink = time + 0.4;
 	finish = bi::spawn ().ofs ();
-	Ent (finish).set (&qfields::think, G->MG_ActivationTestFinish);
+	Ent (finish).set (&qfields::think, game::Fn (fnum::MG_ActivationTestFinish));
 	Ent (finish).set (&qfields::nextthink, G->time + 0.400000006f);
 	// self = oldself; activator = oldact;
 	G->self = Ent (oldself);

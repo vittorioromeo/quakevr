@@ -25,33 +25,6 @@ struct qgv_ad_ad_mon_freddie
 	int ad_MODEL_PROJ_NGRED; // 24862
 	int _24863[53];
 	int ad_MODEL_PROJ_LASER; // 24916
-	int _24917[1708];
-	game::Fn ad_FreddieCheckAttack; // 26625
-	int _26626[5273];
-	game::Fn ad_fred_stand1; // 31899
-	int _31900[7];
-	game::Fn ad_fred_walk1; // 31907
-	int _31908[16];
-	game::Fn ad_fred_sfire1; // 31924
-	int _31925[23];
-	game::Fn ad_fred_sfire24; // 31948
-	int _31949[3];
-	game::Fn ad_fred_runframe; // 31952
-	game::Fn ad_fred_run; // 31953
-	int _31954[1];
-	game::Fn ad_fred_bswing1; // 31955
-	int _31956[13];
-	game::Fn ad_fred_fswing1; // 31969
-	int _31970[20];
-	game::Fn ad_fred_pain1; // 31990
-	int _31991[11];
-	game::Fn ad_fred_painb1; // 32002
-	int _32003[4];
-	game::Fn ad_fred_pain; // 32007
-	game::Fn ad_fred_death1; // 32008
-	int _32009[34];
-	game::Fn ad_fred_explode; // 32043
-	game::Fn ad_fred_die; // 32044
 };
 
 #endif

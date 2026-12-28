@@ -13,8 +13,6 @@ struct qgv_copper_cu_item_powerups
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[48065];
-	game::Fn cu_powerup_touch; // 48101
 };
 
 #endif

@@ -210,6 +210,9 @@ constexpr int ad_iceg_tranB13 = 19160;
 constexpr int ad_iceg_setup = 19161;
 constexpr int ad_monster_icegolem = 19162;
 constexpr int ad_monster_icegolem_wavetrig = 19163;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Null_pain = 9732;
+constexpr int ad_funcbreakable_use = 9971;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -576,7 +579,7 @@ void ad_iceg_idleframe (Ent self)
 	// self.frame = $wait1 + self.ad_walkframe;
 	self.set (&qfields::frame, self->ad_walkframe);
 	// self.think = ad_iceg_idleframe;
-	self.set (&qfields::think, G->ad_iceg_idleframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_iceg_idleframe));
 	// self.ad_ticktimer = 0.1;
 	self.set (&qfields::ad_ticktimer, 0.100000001f);
 	// self.nextthink = time + self.ad_ticktimer;
@@ -659,7 +662,7 @@ void ad_iceg_walkframe (Ent self)
 	// self.frame = $walk1 + self.ad_walkframe;
 	self.set (&qfields::frame, 51.0f + self->ad_walkframe);
 	// self.think = ad_iceg_walkframe;
-	self.set (&qfields::think, G->ad_iceg_walkframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_iceg_walkframe));
 	// self.ad_ticktimer = 0.05;
 	self.set (&qfields::ad_ticktimer, 0.0500000007f);
 	// self.nextthink = time + self.ad_ticktimer;
@@ -773,7 +776,7 @@ void ad_iceg_runframe ()
 	// self.frame = $run1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, 85.0f + E (G->self)->ad_walkframe);
 	// self.think = ad_iceg_runframe;
-	game::self ().set (&qfields::think, G->ad_iceg_runframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_iceg_runframe));
 	// self.ad_ticktimer = 0.05;
 	game::self ().set (&qfields::ad_ticktimer, 0.0500000007f);
 	// self.nextthink = time + self.ad_ticktimer;
@@ -924,7 +927,7 @@ void ad_iceg_shardtrail (Ent self)
 	// ad_oring.angles = vectoangles(self.pos2);
 	Ent (ad_oring).set (&qfields::angles, bi::vectoangles (self->pos2));
 	// ad_oring.think = ad_iceg_shardanimate;
-	Ent (ad_oring).set (&qfields::think, G->ad_iceg_shardanimate);
+	Ent (ad_oring).set (&qfields::think, game::Fn (fnum::ad_iceg_shardanimate));
 	// ad_oring.nextthink = time + 0.1;
 	Ent (ad_oring).set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (!self.ad_pain_finished) {
@@ -962,7 +965,7 @@ void ad_iceg_shardtrail (Ent self)
 		bi::particle (self->origin, self->oldorigin, self->lip, QF (t0));
 	}
 	// self.think = ad_iceg_shardtrail;
-	self.set (&qfields::think, G->ad_iceg_shardtrail);
+	self.set (&qfields::think, game::Fn (fnum::ad_iceg_shardtrail));
 	// self.nextthink = time + 0.05 + random()*0.05;
 	t0 = QI (G->time + 0.0500000007f);
 	t1 = QI (qbi::random () * 0.0500000007f);
@@ -1212,7 +1215,7 @@ void ad_iceg_ceilingrubble (Ent self)
 	// self.ad_attachment.ad_brkvol = self.ad_brkvol;
 	self->ad_attachment.set (&qfields::ad_brkvol, self->ad_brkvol);
 	// self.ad_attachment.think = ad_funcbreakable_use;
-	self->ad_attachment.set (&qfields::think, G->ad_funcbreakable_use);
+	self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_funcbreakable_use));
 	// self.ad_attachment.nextthink = time + 0.05;
 	self->ad_attachment.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -1504,12 +1507,12 @@ void ad_iceg_turnframe (Ent self)
 	// if (self.ad_attack_elev == ad_FALSE) self.think = ad_iceg_waveb1;
 	if (self->ad_attack_elev == 0.0f)
 	{
-		self.set (&qfields::think, G->ad_iceg_waveb1);
+		self.set (&qfields::think, game::Fn (fnum::ad_iceg_waveb1));
 		// };
 		return;
 	}
 	// else self.think = ad_iceg_turnframe;
-	self.set (&qfields::think, G->ad_iceg_turnframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_iceg_turnframe));
 	// };
 }
 
@@ -1634,7 +1637,7 @@ void ad_iceg_startfade ()
 	// self.ltime = time + 2;
 	self.set (&qfields::ltime, G->time + 2.0f);
 	// self.think = ad_iceg_fadeout;
-	self.set (&qfields::think, G->ad_iceg_fadeout);
+	self.set (&qfields::think, game::Fn (fnum::ad_iceg_fadeout));
 	// ad_iceg_fadeout();
 	qc::ad_iceg_fadeout (self);
 	// };
@@ -1713,7 +1716,7 @@ void ad_iceg_die (Ent self)
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// ad_iceg_death1 ();
-	game::playFrame (G->ad_iceg_death1, self);
+	game::playFrame (game::Fn (fnum::ad_iceg_death1), self);
 	// };
 }
 
@@ -1754,7 +1757,7 @@ static void ad_iceg_wake1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_iceg_wake1 =[ $birth1, ad_iceg_wake2 ] {
 	// self.use = ad_SUB_Null;    // No more triggers
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.style = ad_ICEG_PHASE2;   // Free to fight
 	self.set (&qfields::style, qk::ad_ICEG_PHASE2);
 	// self.yaw_speed = 20 + (ad_skill * 4); // Really Fast Speed
@@ -1772,27 +1775,27 @@ static void ad_iceg_wake1_act (Ent self)
 		self.set (&qfields::enemy, G->world);
 		// self.ad_th_stand = ad_iceg_stand1;
 	}
-	self.set (&qfields::ad_th_stand, G->ad_iceg_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_iceg_stand1));
 	// self.ad_th_walk = ad_iceg_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_iceg_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_iceg_walk1));
 	// self.ad_th_run = ad_iceg_run1;
-	self.set (&qfields::ad_th_run, G->ad_iceg_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_iceg_run1));
 	// self.ad_th_melee = ad_iceg_knock1;
-	self.set (&qfields::ad_th_melee, G->ad_iceg_knock1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_iceg_knock1));
 	// self.ad_th_missile = ad_iceg_magic1;
-	self.set (&qfields::ad_th_missile, G->ad_iceg_magic1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_iceg_magic1));
 	// self.ad_th_updmissile = ad_iceg_shardtrail;
-	self.set (&qfields::ad_th_updmissile, G->ad_iceg_shardtrail);
+	self.set (&qfields::ad_th_updmissile, game::Fn (fnum::ad_iceg_shardtrail));
 	// self.ad_th_charge = ad_iceg_magic7;
-	self.set (&qfields::ad_th_charge, G->ad_iceg_magic7);
+	self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_iceg_magic7));
 	// self.ad_th_slide = ad_iceg_stomp1;
-	self.set (&qfields::ad_th_slide, G->ad_iceg_stomp1);
+	self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_iceg_stomp1));
 	// self.ad_th_jump = ad_iceg_waveboundary;
-	self.set (&qfields::ad_th_jump, G->ad_iceg_waveboundary);
+	self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_iceg_waveboundary));
 	// self.ad_th_pain = ad_iceg_pain;
-	self.set (&qfields::ad_th_pain, G->ad_iceg_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_iceg_pain));
 	// self.ad_th_die = ad_iceg_die;
-	self.set (&qfields::ad_th_die, G->ad_iceg_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_iceg_die));
 	// self.ad_pain_finished = time + 3;  // Make pain go away
 	self.set (&qfields::ad_pain_finished, G->time + 3.0f);
 	// self.ad_attack_finished = time + 2; // Reset attack system
@@ -1853,7 +1856,7 @@ void ad_iceg_setup ()
 	// VR_AD_MonsterSetup();
 	qc::VR_AD_MonsterSetup ();
 	// self.use = ad_SUB_Null;  // No more triggers
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.style = ad_ICEG_PHASE1; // Bursting intro sequence
 	self.set (&qfields::style, qk::ad_ICEG_PHASE1);
 	// self.flags = ad_FL_MONSTER; // Reset flag (no user settings)
@@ -1927,16 +1930,16 @@ void ad_iceg_setup ()
 	// ad_iceg_WaveSetupHP();
 	qc::ad_iceg_WaveSetupHP (self);
 	// self.ad_th_checkattack = ad_IcegCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_IcegCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_IcegCheckAttack));
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_SUB_Null;
-	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_stand, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_missile = self.ad_th_die = ad_SUB_Null;
-	self.set (&qfields::ad_th_die, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_missile, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_pain = ad_SUB_Null_pain;
-	self.set (&qfields::ad_th_pain, G->ad_SUB_Null_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_SUB_Null_pain));
 	// self.origin_z = self.origin_z + 1;
 	QSETF (G->self, fld::origin_z, 609601, self->origin.z + 1.0f);
 	// droptofloor();
@@ -1989,7 +1992,7 @@ void ad_iceg_setup ()
 	self.set (&qfields::ad_target2, qstr::empty);
 	self.set (&qfields::target, qstr::empty);
 	// self.use = ad_iceg_wake1;
-	self.set (&qfields::use, G->ad_iceg_wake1);
+	self.set (&qfields::use, game::Fn (fnum::ad_iceg_wake1));
 	// };
 }
 
@@ -2183,7 +2186,7 @@ void ad_monster_icegolem (Ent self)
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.use = ad_iceg_setup;
-	self.set (&qfields::use, G->ad_iceg_setup);
+	self.set (&qfields::use, game::Fn (fnum::ad_iceg_setup));
 	// };
 }
 

@@ -99,6 +99,11 @@ constexpr int VR_Burn_LavaBodies = 3944;
 constexpr int VR_Burn_LavaPlayers = 3945;
 constexpr int VR_Burn_LavaFrame = 3946;
 constexpr int VR_Burn_NailFrame = 3947;
+constexpr int spike_touch = 2888;
+constexpr int superspike_touch = 2889;
+constexpr int VR_NailPistol_SpikeTouch = 3582;
+constexpr int lavaspike_touch = 7397;
+constexpr int superlavaspike_touch = 7398;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -2401,7 +2406,7 @@ void VR_Burn_Ignite (Ent xVictim, Ent xAttacker, glm::vec3 xAt, glm::vec3 xDir, 
 		}
 		Ent (f).set (&qfields::burn_catch_next, G->time + ternary_77516);
 		// f.think = VR_Burn_Think;
-		Ent (f).set (&qfields::think, G->VR_Burn_Think);
+		Ent (f).set (&qfields::think, game::Fn (fnum::VR_Burn_Think));
 		// f.nextthink = time;
 		Ent (f).set (&qfields::nextthink, G->time);
 		// f.burn_crackle_next = time + 0.3; // (the whoosh first)
@@ -3493,16 +3498,16 @@ void VR_Burn_NailToLava (Ent n, glm::vec3 xFlame, Ent xTorch)
 	// n.classname = "lava_spike";
 	n.set (&qfields::classname, qstr::lava_spike);
 	// if(n.touch != VR_NailPistol_SpikeTouch) // (the nail pistol's: its own touch, a lava nail by its class: nplava)
-	if (E (n)->touch != G->VR_NailPistol_SpikeTouch)
+	if (E (n)->touch != game::Fn (fnum::VR_NailPistol_SpikeTouch))
 	{
 		// n.touch = n.touch == superspike_touch ? superlavaspike_touch : lavaspike_touch;
-		if (E (n)->touch == G->superspike_touch)
+		if (E (n)->touch == game::Fn (fnum::superspike_touch))
 		{
-			ternary_77506 = G->superlavaspike_touch.num ();
+			ternary_77506 = game::Fn (fnum::superlavaspike_touch).num ();
 		}
 		else
 		{
-			ternary_77506 = G->lavaspike_touch.num ();
+			ternary_77506 = game::Fn (fnum::lavaspike_touch).num ();
 		}
 		n.set (&qfields::touch, game::Fn (ternary_77506));
 	}
@@ -3516,7 +3521,7 @@ void VR_Burn_NailToLava (Ent n, glm::vec3 xFlame, Ent xTorch)
 	// particle2(xFlame, n.velocity * 0.02, QVR_PARTICLE_PRESET_LAVASPIKE, 6);
 	bi::particle2 (xFlame, E (n)->velocity * 0.0199999996f, qk::QVR_PARTICLE_PRESET_LAVASPIKE, 6.0f);
 	// n.touch == superlavaspike_touch ? "super" : "normal"));
-	if (E (n)->touch == G->superlavaspike_touch)
+	if (E (n)->touch == game::Fn (fnum::superlavaspike_touch))
 	{
 		ternary_77507 = qstr::super.id ();
 	}
@@ -4032,20 +4037,20 @@ void VR_Burn_LavaNailsWater ()
 			}
 			at = ternary;
 			// float super = n.touch == superlavaspike_touch;
-			super = E (n)->touch == G->superlavaspike_touch;
+			super = E (n)->touch == game::Fn (fnum::superlavaspike_touch);
 			// n.classname = "spike";
 			Ent (n).set (&qfields::classname, qstr::spike);
 			// if(n.touch != VR_NailPistol_SpikeTouch) // (the nail pistol's lava nail: its plain nail by its class, nplava)
-			if (E (n)->touch != G->VR_NailPistol_SpikeTouch)
+			if (E (n)->touch != game::Fn (fnum::VR_NailPistol_SpikeTouch))
 			{
 				// n.touch = super ? superspike_touch : spike_touch;
 				if (super != 0.0f)
 				{
-					ternary_77512 = G->superspike_touch.num ();
+					ternary_77512 = game::Fn (fnum::superspike_touch).num ();
 				}
 				else
 				{
-					ternary_77512 = G->spike_touch.num ();
+					ternary_77512 = game::Fn (fnum::spike_touch).num ();
 				}
 				Ent (n).set (&qfields::touch, game::Fn (ternary_77512));
 			}

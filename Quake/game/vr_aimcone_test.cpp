@@ -31,6 +31,7 @@ namespace fnum
 {
 constexpr int VR_AimConeTest_Place = 4793;
 constexpr int VR_AimConeTest_Start = 4794;
+constexpr int VR_AimCone_HoldThink = 780;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -291,7 +292,7 @@ void VR_AimConeTest_Frame ()
 			t0 = G->time - G->vr_act_start;
 			t1 = qbi::fabs (qc::VR_AimCone_Yaw (Ent (m), d));
 			t3 = qbi::vlen (d);
-			if (E (m)->think == G->VR_AimCone_HoldThink)
+			if (E (m)->think == game::Fn (fnum::VR_AimCone_HoldThink))
 			{
 				ternary = qstr::hold.id ();
 			}

@@ -33,8 +33,6 @@ struct qgv_vr_burning_test
 	int _15983[50];
 	glm::vec3 vr_fv_lo; // 16033
 	glm::vec3 vr_fv_hi; // 16036
-	int _16039[5026];
-	game::Fn lavaspike_touch; // 21065
 };
 
 #endif

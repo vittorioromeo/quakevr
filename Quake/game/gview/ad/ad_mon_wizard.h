@@ -25,29 +25,6 @@ struct qgv_ad_ad_mon_wizard
 	float ad_gibpoison; // 24080
 	int _24081[820];
 	int ad_MODEL_PROJ_WIZ; // 24901
-	int _24902[1724];
-	game::Fn ad_WizardCheckAttack; // 26626
-	int _26627[2633];
-	game::Fn ad_wiz_stand1; // 29260
-	int _29261[7];
-	game::Fn ad_wiz_walk1; // 29268
-	int _29269[7];
-	game::Fn ad_wiz_side1; // 29276
-	int _29277[7];
-	game::Fn ad_wiz_run1; // 29284
-	int _29285[14];
-	game::Fn ad_Wiz_FastFire; // 29299
-	int _29300[1];
-	game::Fn ad_wiz_fast1; // 29301
-	int _29302[9];
-	game::Fn ad_wiz_wakeup; // 29311
-	game::Fn ad_wiz_pain1; // 29312
-	int _29313[3];
-	game::Fn ad_wiz_pain; // 29316
-	game::Fn ad_wiz_death1; // 29317
-	int _29318[7];
-	game::Fn ad_wiz_die; // 29325
-	game::Fn ad_setup_wizard; // 29326
 };
 
 #endif

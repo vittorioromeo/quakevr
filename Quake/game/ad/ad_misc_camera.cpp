@@ -54,6 +54,8 @@ constexpr int ad_misc_camera_str = 11252;
 constexpr int ad_misc_camera_float = 11253;
 constexpr int ad_misc_camera_vec = 11254;
 constexpr int ad_misc_camera_filewrite = 11255;
+constexpr int ad_entity_state_use = 9790;
+constexpr int ad_player_stand1 = 10647;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -342,7 +344,7 @@ void ad_camera_controller_think ()
 	int t0, t1;
 	glm::vec3 v0;
 	// self.think = ad_camera_controller_think;
-	self.set (&qfields::think, G->ad_camera_controller_think);
+	self.set (&qfields::think, game::Fn (fnum::ad_camera_controller_think));
 	// self.nextthink = time + ad_CINECAM_CONTIME;
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 531126);
 	QCPP_STOREP (t1, QI (G->time + 0.0500000007f));
@@ -833,7 +835,7 @@ void ad_camera_controller_think ()
 						// ad_cam_track.ad_attack_finished = time + ad_cam_track.wait;
 						G->ad_cam_track.set (&qfields::ad_attack_finished, G->time + E (G->ad_cam_track)->wait);
 						// ad_cam_track.think = ad_camera_tracking_finish;
-						G->ad_cam_track.set (&qfields::think, G->ad_camera_tracking_finish);
+						G->ad_cam_track.set (&qfields::think, game::Fn (fnum::ad_camera_tracking_finish));
 						// ad_cam_track.nextthink = time + ad_cam_track.wait;
 						t1 = QCPP_ADDRESS (G->ad_cam_track, fld::nextthink, 531608);
 						QCPP_STOREP (t1, QI (G->time + E (G->ad_cam_track)->wait));
@@ -891,7 +893,7 @@ void ad_camera_controller_think ()
 						// ad_cam_track.ad_attack_finished = time + ad_cam_focus.ad_waitmin3;
 						G->ad_cam_track.set (&qfields::ad_attack_finished, G->time + E (G->ad_cam_focus)->ad_waitmin3);
 						// ad_cam_track.think = ad_camera_tracking_finish;
-						G->ad_cam_track.set (&qfields::think, G->ad_camera_tracking_finish);
+						G->ad_cam_track.set (&qfields::think, game::Fn (fnum::ad_camera_tracking_finish));
 						// ad_cam_track.nextthink = time + ad_cam_focus.ad_waitmin3;
 						t1 = QCPP_ADDRESS (G->ad_cam_track, fld::nextthink, 531676);
 						QCPP_STOREP (t1, QI (G->time + E (G->ad_cam_focus)->ad_waitmin3));
@@ -1096,7 +1098,7 @@ void ad_camera_controller_think ()
 			qc::ad_trigger_strs (self->ad_deathtarget, G->ad_cam_client);
 		}
 		// ad_cam_client.think = ad_player_stand1;
-		G->ad_cam_client.set (&qfields::think, G->ad_player_stand1);
+		G->ad_cam_client.set (&qfields::think, game::Fn (fnum::ad_player_stand1));
 		// ad_cam_client.nextthink = time + 0.1;
 		G->ad_cam_client.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -1173,7 +1175,7 @@ void ad_camera_player_animate (Ent self)
 	// self.frame = self.ad_walkframe;
 	self.set (&qfields::frame, self->ad_walkframe);
 	// self.think = ad_camera_player_animate;
-	self.set (&qfields::think, G->ad_camera_player_animate);
+	self.set (&qfields::think, game::Fn (fnum::ad_camera_player_animate));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1224,7 +1226,7 @@ void ad_camera_controller_setup (Ent self)
 		// ad_cam_player.view_ofs = '0 0 0';
 		G->ad_cam_player.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_cam_player.ad_th_altstand = ad_camera_player_animate;
-		G->ad_cam_player.set (&qfields::ad_th_altstand, G->ad_camera_player_animate);
+		G->ad_cam_player.set (&qfields::ad_th_altstand, game::Fn (fnum::ad_camera_player_animate));
 		// ad_cam_track = spawn();
 		G->ad_cam_track = Ent (bi::spawn ().ofs ());
 		// ad_cam_track.owner = ad_cam_control;
@@ -1244,7 +1246,7 @@ void ad_camera_controller_setup (Ent self)
 		// ad_cam_track.velocity = '0 0 0';
 		G->ad_cam_track.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_cam_control.think = ad_camera_controller_think;
-		G->ad_cam_control.set (&qfields::think, G->ad_camera_controller_think);
+		G->ad_cam_control.set (&qfields::think, game::Fn (fnum::ad_camera_controller_think));
 		// ad_cam_control.nextthink = time + ad_CINECAM_CONTIME;
 		G->ad_cam_control.set (&qfields::nextthink, G->time + 0.0500000007f);
 	}
@@ -1421,10 +1423,10 @@ void ad_misc_camera (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.use = ad_misc_camera_use;
-	self.set (&qfields::use, G->ad_misc_camera_use);
+	self.set (&qfields::use, game::Fn (fnum::ad_misc_camera_use));
 	// ad_camera_controller_setup();
 	qc::ad_camera_controller_setup (self);
 	// if (self.ad_controltarget != "" && !self.ad_nodebuginfo) {
@@ -1436,7 +1438,7 @@ void ad_misc_camera (Ent self)
 	if (t0 && QF (t1))
 	{
 		// self.think = ad_misc_camera_bezier_debug;
-		self.set (&qfields::think, G->ad_misc_camera_bezier_debug);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_camera_bezier_debug));
 		// self.nextthink = time + 0.2;
 		self.set (&qfields::nextthink, G->time + 0.200000003f);
 	}

@@ -481,7 +481,7 @@ void VR_ARK_Resume ()
 		return;
 	}
 	// if(ar_mgr.think != VR_ARK_HoldThink) { return; }
-	if (E (G->ar_mgr)->think != G->VR_ARK_HoldThink)
+	if (E (G->ar_mgr)->think != game::Fn (fnum::VR_ARK_HoldThink))
 	{
 		return;
 	}
@@ -527,7 +527,7 @@ void VR_ARK_Hold ()
 		return;
 	}
 	// if(ar_mgr.think == VR_ARK_HoldThink) { return; }
-	if (E (G->ar_mgr)->think == G->VR_ARK_HoldThink)
+	if (E (G->ar_mgr)->think == game::Fn (fnum::VR_ARK_HoldThink))
 	{
 		return;
 	}
@@ -543,7 +543,7 @@ void VR_ARK_Hold ()
 	F (OFS_RETURN) = qbi::max_ (0.0f, E (G->ar_mgr)->nextthink - G->time);
 	G->ar_mgr.set (&qfields::ark_resume_left, F (OFS_RETURN));
 	// ar_mgr.think = VR_ARK_HoldThink;
-	G->ar_mgr.set (&qfields::think, G->VR_ARK_HoldThink);
+	G->ar_mgr.set (&qfields::think, game::Fn (fnum::VR_ARK_HoldThink));
 	// ar_mgr.nextthink = time + AR_TICK;
 	G->ar_mgr.set (&qfields::nextthink, G->time + qk::AR_TICK);
 	// ark_hold_at = time;

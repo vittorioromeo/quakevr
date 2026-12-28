@@ -28,35 +28,6 @@ struct qgv_ad_ad_mon_turretbal
 	int ad_MODEL_PROJ_LASER; // 24916
 	int _24917[1];
 	int ad_MODEL_PROJ_LASERBLUE; // 24918
-	int _24919[1713];
-	game::Fn ad_TurretbCheckAttack; // 26632
-	int _26633[8215];
-	game::Fn ad_turretb_idleA1; // 34848
-	int _34849[9];
-	game::Fn ad_turretb_idleB1; // 34858
-	int _34859[9];
-	game::Fn ad_turretb_idleC1; // 34868
-	int _34869[6];
-	game::Fn ad_turretb_idleD1; // 34875
-	int _34876[9];
-	game::Fn ad_turretb_idle1; // 34885
-	int _34886[9];
-	game::Fn ad_turretb_opening1; // 34895
-	int _34896[7];
-	game::Fn ad_turretb_wakeup; // 34903
-	int _34904[3];
-	game::Fn ad_turretb_closed; // 34907
-	game::Fn ad_turretb_return; // 34908
-	int _34909[11];
-	game::Fn ad_turretb_stand; // 34920
-	game::Fn ad_turretb_combat; // 34921
-	game::Fn ad_turretb_run; // 34922
-	int _34923[1];
-	game::Fn ad_turretb_fireframe; // 34924
-	game::Fn ad_turretb_fire; // 34925
-	int _34926[1];
-	game::Fn ad_turretb_pain; // 34927
-	game::Fn ad_turretb_die; // 34928
 };
 
 #endif

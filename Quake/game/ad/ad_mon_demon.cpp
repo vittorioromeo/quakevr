@@ -103,6 +103,8 @@ constexpr int ad_demon1_death8 = 11530;
 constexpr int ad_demon1_death9 = 11531;
 constexpr int ad_demon1_die = 11532;
 constexpr int ad_monster_demon1 = 11533;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_DemonCheckAttack = 10306;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -230,7 +232,7 @@ void ad_Demon_JumpTouch ()
 	// ad_ai_jumpbreakable(50);    // Damage any breakables
 	qc::ad_ai_jumpbreakable (50.0f);
 	// self.touch = ad_SUB_Null;    // No more touching
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.count = self.count + 1;  // Total amount of touch jumps
 	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
 	// self.think = self.ad_th_jumpexit;  // Exit frame
@@ -317,7 +319,7 @@ static void ad_demon1_jump4_act (Ent self)
 	// self.jump_flag = time; // No jump time limits
 	self.set (&qfields::jump_flag, G->time);
 	// self.touch = ad_Demon_JumpTouch;
-	self.set (&qfields::touch, G->ad_Demon_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_Demon_JumpTouch));
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
@@ -351,7 +353,7 @@ static void ad_demon1_jump10_act (Ent self)
 		t0 = qbi::random () * 360.0f;
 		self.set (&qfields::ideal_yaw, t0);
 		// self.think = ad_demon1_jump3;
-		self.set (&qfields::think, G->ad_demon1_jump3);
+		self.set (&qfields::think, game::Fn (fnum::ad_demon1_jump3));
 	}
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
@@ -364,7 +366,7 @@ void ad_demon1_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_demon1_pain);
 	// if (self.touch == ad_Demon_JumpTouch) return;
-	if (self->touch == G->ad_Demon_JumpTouch)
+	if (self->touch == game::Fn (fnum::ad_Demon_JumpTouch))
 	{
 		return;
 	}
@@ -378,7 +380,7 @@ void ad_demon1_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_pain_check == 1) ad_demon1_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_demon1_pain1);
+			game::playFrame (game::Fn (fnum::ad_demon1_pain1));
 			// };
 			return;
 		}
@@ -390,7 +392,7 @@ void ad_demon1_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_demon1_pain1 ();
-			game::playFrame (G->ad_demon1_pain1);
+			game::playFrame (game::Fn (fnum::ad_demon1_pain1));
 		}
 		// };
 	}
@@ -409,7 +411,7 @@ void ad_demon1_die ()
 		// sound (self, ad_CHAN_VOICE, "demon/ddeath.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::demon_ddeath_wav, 1.0f, qk::ATTN_NORM);
 		// ad_demon1_death1 ();
-		game::playFrame (G->ad_demon1_death1);
+		game::playFrame (game::Fn (fnum::ad_demon1_death1));
 	}
 	// };
 }
@@ -578,23 +580,23 @@ void ad_monster_demon1 ()
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_DemonCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_DemonCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DemonCheckAttack));
 	// self.ad_th_stand = ad_demon1_stand1;
-	game::self ().set (&qfields::ad_th_stand, G->ad_demon1_stand1);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_demon1_stand1));
 	// self.ad_th_walk = ad_demon1_walk1;
-	game::self ().set (&qfields::ad_th_walk, G->ad_demon1_walk1);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_demon1_walk1));
 	// self.ad_th_run = ad_demon1_run1;
-	game::self ().set (&qfields::ad_th_run, G->ad_demon1_run1);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_demon1_run1));
 	// self.ad_th_melee = ad_demon1_atta1;  // one of two attacks
-	game::self ().set (&qfields::ad_th_melee, G->ad_demon1_atta1);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_demon1_atta1));
 	// self.ad_th_jump = ad_demon1_jump1;  // jump attack
-	game::self ().set (&qfields::ad_th_jump, G->ad_demon1_jump1);
+	game::self ().set (&qfields::ad_th_jump, game::Fn (fnum::ad_demon1_jump1));
 	// self.ad_th_jumpexit = ad_demon1_jump11;
-	game::self ().set (&qfields::ad_th_jumpexit, G->ad_demon1_jump11);
+	game::self ().set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_demon1_jump11));
 	// self.ad_th_pain = ad_demon1_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_demon1_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_demon1_pain));
 	// self.ad_th_die = ad_demon1_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_demon1_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_demon1_die));
 	// self.ad_classtype = ad_CT_MONDEMON;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONDEMON);
 	// self.ad_classgroup = ad_CG_DEMON;

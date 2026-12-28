@@ -28,13 +28,7 @@ struct qgv_vr_mg_horde_test
 	float skill; // 685
 	int _686[2331];
 	float cvarh_vr_mg_horde_test; // 3017
-	int _3018[1799];
-	game::Fn FoundTarget; // 4817
-	int _4818[290];
-	game::Fn sham_die; // 5108
-	int _5109[405];
-	game::Fn SUB_Null; // 5514
-	int _5515[5181];
+	int _3018[7678];
 	game::Ent MGH_horde_ent; // 10696
 	int _10697[4];
 	float MGH_keys_silver; // 10701
@@ -42,33 +36,19 @@ struct qgv_vr_mg_horde_test
 	float MGH_powerup_chance; // 10703
 	int _10704[1];
 	int MGH_CATEGORY_MONSTER_; // 10705
-	int _10706[4];
-	game::Fn MGH_SpawnAmmo; // 10710
-	int _10711[7];
+	int _10706[12];
 	float MGH_key_spawned; // 10718
-	int _10719[8];
-	game::Fn MGH_horde_ammo_touch; // 10727
-	game::Fn MGH_horde_health_touch; // 10728
-	game::Fn MGH_horde_armor_touch; // 10729
-	int _10730[7];
-	game::Fn MGH_horde_key_touch; // 10737
-	int _10738[289];
-	game::Fn MGH_powerup_touch; // 11027
-	int _11028[647];
+	int _10719[956];
 	float intermission_running; // 11675
 	int _11676[12];
 	game::Str nextmap; // 11688
-	int _11689[208];
-	game::Fn door_touch; // 11897
-	int _11898[6446];
+	int _11689[6655];
 	float MGH_test_monitor; // 18344
 	float MGH_test_wave; // 18345
 	float MGH_test_fodder; // 18346
 	float MGH_test_elites; // 18347
 	float MGH_test_bosses; // 18348
 	float MGH_test_squad; // 18349
-	int _18350[439];
-	game::Fn enf_atk1; // 18789
 };
 
 #endif

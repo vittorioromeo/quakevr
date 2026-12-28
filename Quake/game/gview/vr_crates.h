@@ -79,14 +79,9 @@ struct qgv_vr_crates
 	float cvarh_vr_snd_hit_layer; // 3537
 	int _3538[1627];
 	float vr_melee_blunt; // 5165
-	int _5166[348];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[891];
+	int _5166[1242];
 	float vr_prop_held_hit; // 6408
-	game::Fn barrel_explode; // 6409
-	int _6410[2191];
+	int _6409[2192];
 	float vr_crates_done; // 8601
 	float vr_crate_piecesoundtime; // 8602
 	int _8603[13];
@@ -94,24 +89,7 @@ struct qgv_vr_crates
 	float vr_metal_hits; // 8617
 	float vr_splinters_sent; // 8618
 	float vr_blood_sent; // 8619
-	int _8620[11];
-	game::Fn VR_SolidProp_Impact; // 8631
-	game::Fn VR_Crate_Impact; // 8632
-	int _8633[1];
-	game::Fn VR_Crate_Pain; // 8634
-	int _8635[7];
-	game::Fn VR_CratePiece_Die; // 8642
-	int _8643[1];
-	game::Fn VR_CratePiece_Impact; // 8644
-	game::Fn VR_CratePiece_Think; // 8645
-	game::Fn VR_CratePiece_Touch; // 8646
-	int _8647[5];
-	game::Fn VR_Crate_Break; // 8652
-	int _8653[1981];
-	game::Fn MG_func_explode_die; // 10634
-	int _10635[3578];
-	game::Fn forcegrabbable_touch; // 14213
-	int _14214[5933];
+	int _8620[11527];
 	game::Ent damage_inflictor; // 20147
 };
 

@@ -19,8 +19,6 @@ struct qgv_vr_enemyshove_test
 	int _634[6481];
 	float vr_bash_exhaust_dmg; // 7115
 	float vr_bash_exhaust_push; // 7116
-	int _7117[4148];
-	game::Fn VR_Climb_TestBlastGo; // 11265
 };
 
 #endif

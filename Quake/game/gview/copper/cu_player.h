@@ -24,31 +24,6 @@ struct qgv_copper_cu_player
 	float cu_clientsAlive; // 47733
 	int _47734[17];
 	float cu_modelindex_player; // 47751
-	int _47752[492];
-	game::Fn cu_player_stand1; // 48244
-	game::Fn cu_player_run; // 48245
-	int _48246[6];
-	game::Fn cu_player_axecyc; // 48252
-	int _48253[23];
-	game::Fn cu_player_nail; // 48276
-	int _48277[9];
-	game::Fn cu_player_pain1; // 48286
-	int _48287[5];
-	game::Fn cu_player_axpain1; // 48292
-	int _48293[6];
-	game::Fn cu_DeathBubblesSpawn; // 48299
-	int _48300[5];
-	game::Fn cu_player_diea1; // 48305
-	int _48306[10];
-	game::Fn cu_player_dieb1; // 48316
-	int _48317[8];
-	game::Fn cu_player_diec1; // 48325
-	int _48326[14];
-	game::Fn cu_player_died1; // 48340
-	int _48341[8];
-	game::Fn cu_player_diee1; // 48349
-	int _48350[8];
-	game::Fn cu_player_die_ax1; // 48358
 };
 
 #endif

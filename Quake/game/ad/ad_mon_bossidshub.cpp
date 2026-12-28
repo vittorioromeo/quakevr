@@ -155,7 +155,7 @@ static void ad_idshub_pain15_act (Ent self)
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	if (self->cnt < 3.0f)
 	{
-		self.set (&qfields::think, G->ad_idshub_pain1);
+		self.set (&qfields::think, game::Fn (fnum::ad_idshub_pain1));
 	}
 }
 
@@ -231,7 +231,7 @@ void ad_finale_1 (Ent self)
 	// self.nextthink = time + 0.3;
 	self.set (&qfields::nextthink, G->time + 0.300000012f);
 	// self.think = ad_finale_2;
-	self.set (&qfields::think, G->ad_finale_2);
+	self.set (&qfields::think, game::Fn (fnum::ad_finale_2));
 	// self.count = 10;
 	self.set (&qfields::count, 10.0f);
 	// };
@@ -278,7 +278,7 @@ void ad_finale_2 (Ent self)
 	t0 = qbi::random () * 0.5f;
 	self.set (&qfields::nextthink, G->time + t0);
 	// self.think = ad_finale_2;
-	self.set (&qfields::think, G->ad_finale_2);
+	self.set (&qfields::think, game::Fn (fnum::ad_finale_2));
 	// };
 }
 
@@ -297,7 +297,7 @@ void ad_finale_3 (Ent self)
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
 	bi::lightstyle (0.0f, qstr::abcdefghijklmlkjihgfedcb);
 	// ad_idshub_pain1();
-	game::playFrame (G->ad_idshub_pain1);
+	game::playFrame (game::Fn (fnum::ad_idshub_pain1));
 	// };
 }
 
@@ -578,13 +578,13 @@ void ad_monster_oldone (Ent self)
 	// self.ad_reflectaxe = ad_TRUE;   // Prevent axe damage
 	self.set (&qfields::ad_reflectaxe, 1.0f);
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_idshub_idle1;
-	self.set (&qfields::ad_th_run, G->ad_idshub_idle1);
-	self.set (&qfields::ad_th_walk, G->ad_idshub_idle1);
-	self.set (&qfields::ad_th_stand, G->ad_idshub_idle1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_idshub_idle1));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_idshub_idle1));
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_idshub_idle1));
 	// self.ad_th_pain = ad_idshub_pain;
-	self.set (&qfields::ad_th_pain, G->ad_idshub_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_idshub_pain));
 	// self.ad_th_die = ad_idshub_die;
-	self.set (&qfields::ad_th_die, G->ad_idshub_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_idshub_die));
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.ad_classtype = ad_CT_MONIDSHUB;
@@ -602,7 +602,7 @@ void ad_monster_oldone (Ent self)
 	// self.takedamage = ad_DAMAGE_YES;    // Can be telefragged!
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.think = ad_idshub_idle1;
-	self.set (&qfields::think, G->ad_idshub_idle1);
+	self.set (&qfields::think, game::Fn (fnum::ad_idshub_idle1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };

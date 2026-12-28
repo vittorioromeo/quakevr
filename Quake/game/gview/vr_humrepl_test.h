@@ -51,11 +51,6 @@ struct qgv_vr_humrepl_test
 	float vr_hum_made; // 38237
 	int _38238[12819];
 	float vr_humt_used; // 51057
-	game::Fn VR_HUMT_Used; // 51058
-	int _51059[3];
-	game::Fn VR_HUMT_ClientThink; // 51062
-	int _51063[5];
-	game::Fn VR_HUM_CensusThink; // 51068
 };
 
 #endif

@@ -43,9 +43,7 @@ struct qgv_vr_limbs_wear_test
 	float vr_decap_weapon; // 5084
 	int _5085[65];
 	float vr_corpse_last_hit; // 5150
-	int _5151[365];
-	game::Fn SUB_Remove; // 5516
-	int _5517[9333];
+	int _5151[9699];
 	float vr_limb_cuts; // 14850
 	float vr_limb_pops; // 14851
 	int _14852[32];

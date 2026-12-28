@@ -38,11 +38,6 @@ struct qgv_copper_cu_ai
 	float cu_enemy_range; // 47743
 	game::Ent cu_sight_entity; // 47744
 	float cu_sight_entity_time; // 47745
-	int _47746[192];
-	game::Fn cu_SUB_Remove; // 47938
-	int _47939[61];
-	game::Fn cu_path_corner_touch; // 48000
-	game::Fn cu_victim_path_expand; // 48001
 };
 
 #endif

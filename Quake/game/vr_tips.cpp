@@ -344,7 +344,7 @@ void func_vr_tip (Ent self)
 		if ((float)((int)self->spawnflags & (int)qk::VR_TIP_TRIGGERED) != 0.0f)
 		{
 			// self.use = VR_Tip_Use;
-			self.set (&qfields::use, G->VR_Tip_Use);
+			self.set (&qfields::use, game::Fn (fnum::VR_Tip_Use));
 		}
 		// if(self.distance != 0)
 		if (self->distance != 0.0f)
@@ -386,7 +386,7 @@ void func_vr_tip (Ent self)
 			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
 			// self.think = VR_Tip_Retry;
-			self.set (&qfields::think, G->VR_Tip_Retry);
+			self.set (&qfields::think, game::Fn (fnum::VR_Tip_Retry));
 		}
 		// return;
 		return;
@@ -441,7 +441,7 @@ void func_vr_tip (Ent self)
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = VR_Tip_Retry;
-		self.set (&qfields::think, G->VR_Tip_Retry);
+		self.set (&qfields::think, game::Fn (fnum::VR_Tip_Retry));
 	}
 	// };
 }

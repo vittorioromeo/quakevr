@@ -56,32 +56,19 @@ struct qgv_vr_grenade
 	float hit_hand; // 4851
 	int _4852[5];
 	glm::vec3 hit_dir; // 4857
-	int _4860[654];
-	game::Fn SUB_Null; // 5514
-	int _5515[775];
+	int _4860[1430];
 	float vr_carry_quiet; // 6290
-	int _6291[85];
-	game::Fn VR_Carry_Handtouch; // 6376
-	game::Fn VR_Carry_Weapontouch; // 6377
-	int _6378[1811];
-	game::Fn ProximityGrenadeTouch; // 8189
-	game::Fn ProximityBomb; // 8190
-	game::Fn ProximityGrenadeExplode; // 8191
+	int _6291[1901];
 	float NumProximityGrenades; // 8192
 	int _8193[2];
 	float vr_gren_fuse_last; // 8195
 	float vr_gren_rearms; // 8196
 	float vr_gren_ticks; // 8197
-	int _8198[8];
-	game::Fn VR_GrenShot_Boom; // 8206
-	int _8207[1];
+	int _8198[10];
 	float vr_grenshot_saw; // 8208
 	int _8209[1];
 	game::Str vr_grenshot_why; // 8210
-	int _8211[13];
-	game::Fn VR_Grenade_Touch; // 8224
-	int _8225[16];
-	game::Fn VR_Grenade_Think; // 8241
+	int _8211[31];
 	int VR_RELOAD_FRONTCLASS_; // 8242
 	int _8243[1];
 	int VR_RELOAD_GRENADE_; // 8244
@@ -91,14 +78,6 @@ struct qgv_vr_grenade
 	float vr_lob_time; // 8270
 	float vr_lob_how; // 8271
 	float vr_lob_speed; // 8272
-	int _8273[3878];
-	game::Fn OgreGrenadeExplode; // 12151
-	int _12152[221];
-	game::Fn GrenadeExplode; // 12373
-	game::Fn GrenadeTouch; // 12374
-	int _12375[8999];
-	game::Fn MultiGrenadeExplode; // 21374
-	game::Fn MultiGrenadeTouch; // 21375
 };
 
 #endif

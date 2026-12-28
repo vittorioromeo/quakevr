@@ -121,6 +121,7 @@ constexpr int cu_monster_wizard_spawn = 23428;
 constexpr int cu_monster_wizard_spawner = 23429;
 constexpr int cu_monster_wizard = 23430;
 constexpr int cu_SUB_Null = 21828;
+constexpr int cu_spike_touch = 22117;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -295,7 +296,7 @@ Ent cu_launch_wizspike (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 		qc::cu_SUB_ChangeModel (Ent (cu_spike), qstr::progs_w_spike_mdl);
 		// cu_spike.touch = cu_spike_touch;
 	}
-	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
+	Ent (cu_spike).set (&qfields::touch, game::Fn (fnum::cu_spike_touch));
 	// return cu_spike;
 	return Ent (cu_spike);
 }
@@ -352,7 +353,7 @@ void cu_Wiz_Shot (Ent self, float cu_when, float cu_where)
 	// cu_missile.nextthink = time + cu_when;
 	Ent (cu_missile).set (&qfields::nextthink, G->time + cu_when);
 	// cu_missile.think = cu_Wiz_FastFire;
-	Ent (cu_missile).set (&qfields::think, G->cu_Wiz_FastFire);
+	Ent (cu_missile).set (&qfields::think, game::Fn (fnum::cu_Wiz_FastFire));
 	// cu_missile.movedir = v_right * cu_where;
 	Ent (cu_missile).set (&qfields::movedir, G->v_right * cu_where);
 	// }
@@ -417,7 +418,7 @@ static void cu_wiz_side1_act (Ent)
 	if (E (G->self)->cu_attack_state == qk::AS_STRAIGHT)
 	{
 		// cu_wiz_run1();
-		game::playFrame (G->cu_wiz_run1);
+		game::playFrame (game::Fn (fnum::cu_wiz_run1));
 		// return;
 		return;
 	}
@@ -440,7 +441,7 @@ static void cu_wiz_side15_act (Ent)
 		// self.cu_attack_state = cu_AS_STRAIGHT; // we've casually strafed out of view like an idiot
 		game::self ().set (&qfields::cu_attack_state, qk::AS_STRAIGHT);
 		// self.think = cu_wiz_run1;
-		game::self ().set (&qfields::think, G->cu_wiz_run1);
+		game::self ().set (&qfields::think, game::Fn (fnum::cu_wiz_run1));
 	}
 	// }
 }
@@ -454,7 +455,7 @@ static void cu_wiz_run1_act (Ent)
 	if (E (G->self)->cu_attack_state == qk::AS_SLIDING)
 	{
 		// cu_wiz_side1();
-		game::playFrame (G->cu_wiz_side1);
+		game::playFrame (game::Fn (fnum::cu_wiz_side1));
 		// return;
 		return;
 	}
@@ -533,7 +534,7 @@ void cu_wiz_die (Ent self)
 		return;
 	}
 	// cu_wiz_death1 ();
-	game::playFrame (G->cu_wiz_death1, self);
+	game::playFrame (game::Fn (fnum::cu_wiz_death1), self);
 	// }
 }
 
@@ -553,7 +554,7 @@ void cu_Wiz_Pain (Ent self, Ent, float cu_damage)
 		return;
 	}
 	// cu_wiz_pain1 ();
-	game::playFrame (G->cu_wiz_pain1, self);
+	game::playFrame (game::Fn (fnum::cu_wiz_pain1), self);
 	// }
 }
 
@@ -573,19 +574,19 @@ void cu_monster_wizard_spawn ()
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// self.cu_th_stand = cu_wiz_stand1;
-	game::self ().set (&qfields::cu_th_stand, G->cu_wiz_stand1);
+	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_wiz_stand1));
 	// self.cu_th_walk = cu_wiz_walk1;
-	game::self ().set (&qfields::cu_th_walk, G->cu_wiz_walk1);
+	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_wiz_walk1));
 	// self.cu_th_run = cu_wiz_run1;
-	game::self ().set (&qfields::cu_th_run, G->cu_wiz_run1);
+	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_wiz_run1));
 	// self.cu_th_missile = cu_wiz_fast1;
-	game::self ().set (&qfields::cu_th_missile, G->cu_wiz_fast1);
+	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_wiz_fast1));
 	// self.cu_th_pain = cu_Wiz_Pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_Wiz_Pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_Wiz_Pain));
 	// self.cu_th_die = cu_wiz_die;
-	game::self ().set (&qfields::cu_th_die, G->cu_wiz_die);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_wiz_die));
 	// self.cu_th_checkattack = cu_WizardCheckAttack;
-	game::self ().set (&qfields::cu_th_checkattack, G->cu_WizardCheckAttack);
+	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_WizardCheckAttack));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
@@ -608,7 +609,7 @@ void cu_monster_wizard_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_wizard_spawner);
 	// void() cu_monster_wizard_spawner = {cu_mon_spawner_use(cu_monster_wizard_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_wizard_spawn);
+	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_wizard_spawn));
 }
 
 /*cu:QUAKED monster_wizard (1 0 0) (-16 -16 -24) (16 16 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -679,7 +680,7 @@ void cu_monster_wizard ()
 	// setsize (self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
 	bi::setsize (G->self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// if ( cu_monster_spawnsetup( cu_monster_wizard_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_wizard_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_wizard_spawner)) != 0.0f;
 	if (QI (t0))
 	{
 		return;

@@ -118,6 +118,8 @@ constexpr int VR_EnemyDispenser_Model = 2290;
 constexpr int VR_EnemyDispenser_Spawn = 2291;
 constexpr int func_enemy_dispenser_use = 2292;
 constexpr int func_enemy_dispenser = 2293;
+constexpr int VR_Carry_Handtouch = 1073;
+constexpr int button_wait = 2245;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -325,7 +327,7 @@ void button_wait ()
 	t0 = QI (E (G->self)->ltime + E (G->self)->wait);
 	QSETF (G->self, fld::nextthink, 176487, QF (t0));
 	// self.think = button_return;
-	QSETI (G->self, fld::think, 176489, G->button_return);
+	QSETI (G->self, fld::think, 176489, game::Fn (fnum::button_return));
 	// activator = self.enemy;
 	G->activator = E (G->self)->enemy;
 	// SUB_UseTargets();
@@ -374,7 +376,7 @@ void button_return (Ent self)
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos1, self.speed, button_done);
-	qc::SUB_CalcMove (self, self->pos1, self->speed, G->button_done);
+	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::button_done));
 	// self.frame = 0;            // use normal textures
 	self.set (&qfields::frame, 0.0f);
 	// if(self.health)
@@ -647,7 +649,7 @@ void button_fire (Ent self)
 	// self.state = STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
 	// SUB_CalcMove(self.pos2, self.speed, button_wait);
-	qc::SUB_CalcMove (self, self->pos2, self->speed, G->button_wait);
+	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::button_wait));
 	// if(self.buttonEffect == 1) // Test
 	if (self->buttonEffect == 1.0f)
 	{
@@ -815,7 +817,7 @@ void VR_Buttons_List ()
 			continue;
 		}
 		// if(b.vr_wpntouch == button_wpntouch)
-		if (E (b)->vr_wpntouch == G->button_wpntouch)
+		if (E (b)->vr_wpntouch == game::Fn (fnum::button_wpntouch))
 		{
 			// b.vr_button_next = vr_buttons;
 			Ent (b).set (&qfields::vr_button_next, G->vr_buttons);
@@ -910,7 +912,7 @@ float VR_Button_Pressable (Ent xButton)
 	t0 = E (xButton)->solid == qk::SOLID_BSP;
 	if (QI (t0))
 	{
-		t1 = QI (E (xButton)->vr_wpntouch == G->button_wpntouch);
+		t1 = QI (E (xButton)->vr_wpntouch == game::Fn (fnum::button_wpntouch));
 	}
 	t0 = t0 && QF (t1);
 	if (QI (t0))
@@ -1337,7 +1339,7 @@ float VR_Button_Thrown (Ent xThing)
 	t0 = QCPP_SEQ (E (xThing)->classname, qstr::thrown_weapon) || t1;
 	if (!QI (t0))
 	{
-		t1 = E (xThing)->handtouch == G->VR_Carry_Handtouch;
+		t1 = E (xThing)->handtouch == game::Fn (fnum::VR_Carry_Handtouch);
 	}
 	return t0 || t1;
 }
@@ -1642,16 +1644,16 @@ void func_button (Ent self)
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// self.blocked = button_blocked;
-	self.set (&qfields::blocked, G->button_blocked);
+	self.set (&qfields::blocked, game::Fn (fnum::button_blocked));
 	// self.use = button_use;
-	self.set (&qfields::use, G->button_use);
+	self.set (&qfields::use, game::Fn (fnum::button_use));
 	// if(self.health)
 	if (self->health != 0.0f)
 	{
 		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
 		// self.th_die = button_killed;
-		self.set (&qfields::th_die, G->button_killed);
+		self.set (&qfields::th_die, game::Fn (fnum::button_killed));
 		// self.takedamage = DAMAGE_YES;
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// else
@@ -1659,11 +1661,11 @@ void func_button (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::touch, G->button_touch_any);
+		self.set (&qfields::touch, game::Fn (fnum::button_touch_any));
 		// self.handtouch = button_handtouch;
-		self.set (&qfields::handtouch, G->button_handtouch);
+		self.set (&qfields::handtouch, game::Fn (fnum::button_handtouch));
 		// self.vr_wpntouch = button_wpntouch;
-		self.set (&qfields::vr_wpntouch, G->button_wpntouch);
+		self.set (&qfields::vr_wpntouch, game::Fn (fnum::button_wpntouch));
 		G->vr_buttons_listed = 0.0f; // (one spawned later is pressed as the map's own are)
 		// if(!self.speed)
 	}
@@ -1858,7 +1860,7 @@ void VR_Buttons_ChoiceFrame ()
 			else if (b->state == stateBottom)
 			{
 				b.set (&qfields::state, stateUp);
-				qc::SUB_CalcMove (b, b->pos2, b->speed, G->button_wait);
+				qc::SUB_CalcMove (b, b->pos2, b->speed, game::Fn (fnum::button_wait));
 			}
 			else if (b->state == stateTop && b->nextthink != 0.0f) // (pressed: button_wait would send it out again)
 			{
@@ -1890,7 +1892,7 @@ void func_particle_emitter (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_particle_emitter);
 	// self.think = func_particle_emitter_think;
-	self.set (&qfields::think, G->func_particle_emitter_think);
+	self.set (&qfields::think, game::Fn (fnum::func_particle_emitter_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
@@ -2112,7 +2114,7 @@ void func_worldtext_banner (Ent self)
 	if (self->lip > 1.0f)
 	{
 		// self.think = func_worldtext_banner_think;
-		self.set (&qfields::think, G->func_worldtext_banner_think);
+		self.set (&qfields::think, game::Fn (fnum::func_worldtext_banner_think));
 		// self.nextthink = time + 0.05;
 		self.set (&qfields::nextthink, G->time + 0.0500000007f);
 		// }
@@ -2161,7 +2163,7 @@ void func_weapon_dispenser (Ent self)
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// self.use = func_weapon_dispenser_use;
-	self.set (&qfields::use, G->func_weapon_dispenser_use);
+	self.set (&qfields::use, game::Fn (fnum::func_weapon_dispenser_use));
 	// }
 }
 
@@ -3225,7 +3227,7 @@ void func_enemy_dispenser (Ent self)
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// self.use = func_enemy_dispenser_use;
-	self.set (&qfields::use, G->func_enemy_dispenser_use);
+	self.set (&qfields::use, game::Fn (fnum::func_enemy_dispenser_use));
 	// }
 }
 } // namespace qc

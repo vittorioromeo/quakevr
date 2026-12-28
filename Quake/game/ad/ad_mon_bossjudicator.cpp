@@ -119,6 +119,9 @@ constexpr int ad_judge_awake = 19243;
 constexpr int ad_monster_judicator = 19244;
 constexpr int ad_monster_justice = 19245;
 constexpr int ad_monster_baron = 19246;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_JusticeCheckAttack = 10300;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -515,7 +518,7 @@ void ad_justice_remove_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -584,7 +587,7 @@ void ad_judge_standframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_judge_standframe;
-	game::self ().set (&qfields::think, G->ad_judge_standframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_standframe));
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -703,7 +706,7 @@ void ad_judge_tauntframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 610302);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_judge_tauntframe;
-	game::self ().set (&qfields::think, G->ad_judge_tauntframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_tauntframe));
 	// if (self.ad_pausetime > 0) self.ad_pausetime = self.ad_pausetime + 0.1;
 	if (E (G->self)->ad_pausetime > 0.0f)
 	{
@@ -770,7 +773,7 @@ void ad_judge_idleCframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 610361);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_judge_idleCframe;
-	game::self ().set (&qfields::think, G->ad_judge_idleCframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_idleCframe));
 	// if (self.ad_pausetime > 0) self.ad_pausetime = self.ad_pausetime + 0.1;
 	if (E (G->self)->ad_pausetime > 0.0f)
 	{
@@ -829,7 +832,7 @@ void ad_judge_idleDframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_judge_idleDframe;
-	game::self ().set (&qfields::think, G->ad_judge_idleDframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_idleDframe));
 	// if (self.ad_pausetime > 0) self.ad_pausetime = self.ad_pausetime + 0.1;
 	if (E (G->self)->ad_pausetime > 0.0f)
 	{
@@ -887,7 +890,7 @@ void ad_judge_walkframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 610464);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_judge_walkframe;
-	game::self ().set (&qfields::think, G->ad_judge_walkframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_walkframe));
 	// self.ad_attack_switch = ad_TRUE;
 	game::self ().set (&qfields::ad_attack_switch, 1.0f);
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
@@ -971,7 +974,7 @@ void ad_judge_runframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 610535);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_judge_runframe;
-	game::self ().set (&qfields::think, G->ad_judge_runframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_runframe));
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -1061,7 +1064,7 @@ void ad_judge_fistframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 610611);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_judge_fistframe;
-	game::self ().set (&qfields::think, G->ad_judge_fistframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_fistframe));
 	// if (self.ad_walkframe >= 0  && self.ad_walkframe <= 7) ad_ai_face();
 	t0 = E (G->self)->ad_walkframe >= 0.0f;
 	if (QI (t0))
@@ -1160,7 +1163,7 @@ void ad_judge_chargeframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 610703);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_judge_chargeframe;
-	game::self ().set (&qfields::think, G->ad_judge_chargeframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_chargeframe));
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -1278,7 +1281,7 @@ void ad_judge_swingframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 610797);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_judge_swingframe;
-	game::self ().set (&qfields::think, G->ad_judge_swingframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_swingframe));
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -1386,7 +1389,7 @@ void ad_judge_smashframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 610881);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_judge_smashframe;
-	game::self ().set (&qfields::think, G->ad_judge_smashframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_smashframe));
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -1516,7 +1519,7 @@ void ad_judge_magicAframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 610995);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_judge_magicAframe;
-	game::self ().set (&qfields::think, G->ad_judge_magicAframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_magicAframe));
 	// ad_ai_face();
 	qc::ad_ai_face (game::self ());
 	// if (self.ad_walkframe == 0) {
@@ -1716,7 +1719,7 @@ void ad_judge_flamewall (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_judge_flamewall;
-	self.set (&qfields::think, G->ad_judge_flamewall);
+	self.set (&qfields::think, game::Fn (fnum::ad_judge_flamewall));
 	// self.frame = $flame1 + self.ad_walkframe;
 	t1 = QCPP_ADDRESS (self, fld::frame, 611198);
 	QCPP_STOREP (t1, QI (43.0f + self->ad_walkframe));
@@ -1938,7 +1941,7 @@ void ad_judge_magicBframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_judge_magicBframe;
-	game::self ().set (&qfields::think, G->ad_judge_magicBframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_magicBframe));
 	// ad_ai_face();
 	qc::ad_ai_face (game::self ());
 	// self.frame = $magicB1 + self.ad_walkframe;
@@ -2050,7 +2053,7 @@ void ad_judge_flameline ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_judge_flameline;
-	game::self ().set (&qfields::think, G->ad_judge_flameline);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_flameline));
 	// if (self.ad_walkframe <= 6) ad_ai_face();
 	if (E (G->self)->ad_walkframe <= 6.0f)
 	{
@@ -2111,7 +2114,7 @@ void ad_judge_JumpTouch ()
 	// ad_ai_jumpbreakable(30);   // Damage any breakables
 	qc::ad_ai_jumpbreakable (30.0f);
 	// self.touch = ad_SUB_Null;   // No more touching
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.count = self.count + 1; // Total amount of touch jumps
 	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
 	// self.think = self.ad_th_jumpexit; // Exit frame
@@ -2184,7 +2187,7 @@ static void ad_judge_jump2_act (Ent self)
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.touch = ad_judge_JumpTouch;
-	self.set (&qfields::touch, G->ad_judge_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_judge_JumpTouch));
 	// if (self.ad_classtype == ad_CT_MONJUDGE) {
 	if (self->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
@@ -2606,7 +2609,7 @@ void ad_judge_finishsword ()
 	// else if (self.state == ad_JUDGE_JUMP) ad_judge_jump1();
 	if (E (G->self)->state == qk::ad_JUDGE_JUMP)
 	{
-		game::playFrame (G->ad_judge_jump1);
+		game::playFrame (game::Fn (fnum::ad_judge_jump1));
 		// };
 		return;
 	}
@@ -2663,7 +2666,7 @@ void ad_judge_movesword ()
 	}
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_judge_movesword;
-	game::self ().set (&qfields::think, G->ad_judge_movesword);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_movesword));
 	// if (self.ad_walkframe == 2) {
 	if (E (G->self)->ad_walkframe == 2.0f)
 	{
@@ -3023,7 +3026,7 @@ void ad_Spawn_judgeMin ()
 		if (!(self->lip > 0.0f))
 			break;
 		// self.ad_bossminchain.think = ad_Spawn_judgeMinFX;
-		self->ad_bossminchain.set (&qfields::think, G->ad_Spawn_judgeMinFX);
+		self->ad_bossminchain.set (&qfields::think, game::Fn (fnum::ad_Spawn_judgeMinFX));
 		// self.ad_bossminchain.nextthink = time + 0.01 + random()*0.3;
 		t0 = self->ad_bossminchain.bits ();
 		t1 = QI (G->time + 0.00999999978f);
@@ -3143,7 +3146,7 @@ void ad_judge_summonframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 612514);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_judge_summonframe;
-	game::self ().set (&qfields::think, G->ad_judge_summonframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_summonframe));
 	// self.ad_part_exitbusy = ad_TRUE;
 	game::self ().set (&qfields::ad_part_exitbusy, 1.0f);
 	// if (self.ad_walkframe < 4 || self.ad_walkframe > 9) ad_ai_face();
@@ -3253,7 +3256,7 @@ void ad_judge_summon ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_judge_summonframe;
-	game::self ().set (&qfields::think, G->ad_judge_summonframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_summonframe));
 	// ad_Resist_ChangeType(self, ad_TRUE);
 	qc::ad_Resist_ChangeType (G->self, 1.0f);
 	// self.ad_attack_state = ad_AS_STRAIGHT;
@@ -3361,7 +3364,7 @@ void ad_judge_pain (Ent, Ent ad_attacker, float ad_damage)
 		if (t0 || QF (t1))
 		{
 			// ad_judge_painA1 ();
-			game::playFrame (G->ad_judge_painA1);
+			game::playFrame (game::Fn (fnum::ad_judge_painA1));
 		}
 		// };
 	}
@@ -3405,12 +3408,12 @@ void ad_judge_die ()
 		t0 = QI (qbi::random () > 0.5f);
 		if (t0)
 		{
-			game::playFrame (G->ad_judge_dieA1);
+			game::playFrame (game::Fn (fnum::ad_judge_dieA1));
 			// };
 			return;
 		}
 		// else ad_judge_dieB1 ();
-		game::playFrame (G->ad_judge_dieB1);
+		game::playFrame (game::Fn (fnum::ad_judge_dieB1));
 	}
 	// };
 }
@@ -3525,7 +3528,7 @@ void ad_judge_awake ()
 		return;
 	}
 	// self.use = ad_SUB_Null;   // No more triggers
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.style = ad_JUDGE_PHASE1;  // Bursting intro sequence
 	self.set (&qfields::style, qk::ad_JUDGE_PHASE1);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
@@ -3915,29 +3918,29 @@ void ad_monster_judicator (Ent self)
 	// self.ad_reflectplasma = ad_TRUE;  // Reflect plasma projectiles
 	self.set (&qfields::ad_reflectplasma, 1.0f);
 	// self.ad_th_checkattack = ad_JudgeCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_JudgeCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_JudgeCheckAttack));
 	// self.ad_th_stand = ad_judge_stand;
-	self.set (&qfields::ad_th_stand, G->ad_judge_stand);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_judge_stand));
 	// self.ad_th_walk = ad_judge_walk;
-	self.set (&qfields::ad_th_walk, G->ad_judge_walk);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_judge_walk));
 	// self.ad_th_run = ad_judge_run;
-	self.set (&qfields::ad_th_run, G->ad_judge_run);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_judge_run));
 	// self.ad_th_melee = ad_judge_melee;
-	self.set (&qfields::ad_th_melee, G->ad_judge_melee);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_judge_melee));
 	// self.ad_th_charge = ad_SUB_Null;
-	self.set (&qfields::ad_th_charge, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_missile = ad_judge_range;
-	self.set (&qfields::ad_th_missile, G->ad_judge_range);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_judge_range));
 	// self.ad_th_jump = ad_judge_jump;
-	self.set (&qfields::ad_th_jump, G->ad_judge_jump);
+	self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_judge_jump));
 	// self.ad_th_jumpexit = ad_judge_jump6;
-	self.set (&qfields::ad_th_jumpexit, G->ad_judge_jump6);
+	self.set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_judge_jump6));
 	// self.ad_th_summon = ad_judge_summon;
-	self.set (&qfields::ad_th_summon, G->ad_judge_summon);
+	self.set (&qfields::ad_th_summon, game::Fn (fnum::ad_judge_summon));
 	// self.ad_th_pain = ad_judge_pain;
-	self.set (&qfields::ad_th_pain, G->ad_judge_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_judge_pain));
 	// self.ad_th_die = ad_judge_die;
-	self.set (&qfields::ad_th_die, G->ad_judge_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_judge_die));
 	// self.ad_classtype = ad_CT_MONJUDGE;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONJUDGE);
 	// self.ad_classgroup = ad_CG_DCAPTAIN;
@@ -3997,7 +4000,7 @@ void ad_monster_judicator (Ent self)
 	// ad_monster_devmarker(self);
 	qc::ad_monster_devmarker (self);
 	// self.use = ad_judge_awake;
-	self.set (&qfields::use, G->ad_judge_awake);
+	self.set (&qfields::use, game::Fn (fnum::ad_judge_awake));
 	// };
 }
 
@@ -4178,27 +4181,27 @@ void ad_monster_justice ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_JusticeCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_JusticeCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_JusticeCheckAttack));
 	// self.ad_th_stand = ad_judge_stand;
-	self.set (&qfields::ad_th_stand, G->ad_judge_stand);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_judge_stand));
 	// self.ad_th_walk = ad_judge_walk;
-	self.set (&qfields::ad_th_walk, G->ad_judge_walk);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_judge_walk));
 	// self.ad_th_run = ad_judge_run;
-	self.set (&qfields::ad_th_run, G->ad_judge_run);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_judge_run));
 	// self.ad_th_melee = ad_judge_melee;
-	self.set (&qfields::ad_th_melee, G->ad_judge_melee);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_judge_melee));
 	// self.ad_th_charge = ad_judge_chargeframe;
-	self.set (&qfields::ad_th_charge, G->ad_judge_chargeframe);
+	self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_judge_chargeframe));
 	// self.ad_th_missile = ad_judge_range;
-	self.set (&qfields::ad_th_missile, G->ad_judge_range);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_judge_range));
 	// self.ad_th_jump = ad_judge_jump;
-	self.set (&qfields::ad_th_jump, G->ad_judge_jump);
+	self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_judge_jump));
 	// self.ad_th_jumpexit = ad_judge_jump6;
-	self.set (&qfields::ad_th_jumpexit, G->ad_judge_jump6);
+	self.set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_judge_jump6));
 	// self.ad_th_pain = ad_judge_pain;
-	self.set (&qfields::ad_th_pain, G->ad_judge_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_judge_pain));
 	// self.ad_th_die = ad_judge_die;
-	self.set (&qfields::ad_th_die, G->ad_judge_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_judge_die));
 	// self.ad_classtype = ad_CT_MONJUSTICE;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONJUSTICE);
 	// self.ad_classgroup = ad_CG_DCAPTAIN;

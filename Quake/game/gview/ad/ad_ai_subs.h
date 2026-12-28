@@ -48,8 +48,6 @@ struct qgv_ad_ad_ai_subs
 	float ad_cinematic_running; // 24196
 	int _24197[669];
 	int ad_MODEL_PROJ_RINGSHOCK; // 24866
-	int _24867[1657];
-	game::Fn ad_ai_shockwave_think; // 26524
 };
 
 #endif

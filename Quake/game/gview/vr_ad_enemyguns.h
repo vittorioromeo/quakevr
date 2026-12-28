@@ -65,11 +65,7 @@ struct qgv_vr_ad_enemyguns
 	float cvarh_vr_debug_shots; // 2159
 	int _2160[2121];
 	float vr_ad_ammo; // 4281
-	int _4282[1232];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[624];
+	int _4282[1859];
 	float forcegrabCatching; // 6141
 	int _6142[993];
 	float vr_mpt_kind[9]; // 7135
@@ -125,32 +121,18 @@ struct qgv_vr_ad_enemyguns
 	int _36014[6];
 	float vr_fueltank_bursts; // 36020
 	float vr_fueltank_burst_hit; // 36021
-	game::Fn VR_FuelTank_Burst; // 36022
-	int _36023[2];
+	int _36022[3];
 	float vr_fueltank_next; // 36025
 	float vr_fueltank_made; // 36026
-	int _36027[9];
-	game::Fn VR_FuelTank_Impact; // 36036
-	int _36037[1];
-	game::Fn VR_FuelTank_Think; // 36038
-	game::Fn VR_FuelTank_Pain; // 36039
-	int _36040[2];
+	int _36027[15];
 	float vr_hosecut_count; // 36042
 	float vr_hosecut_refused; // 36043
 	float vr_hosecut_speed_test; // 36044
 	game::Ent vr_hosecut_tank; // 36045
 	game::Ent vr_hosecut_gun; // 36046
-	int _36047[1];
-	game::Fn VR_FuelTank_FreeThink; // 36048
-	int _36049[2];
+	int _36047[4];
 	float vr_adgun_freddie_drops; // 36051
-	int _36052[3];
-	game::Fn VR_ADGun_PlasmaTouch; // 36055
-	int _36056[1];
-	game::Fn VR_ADGun_BoltTouch; // 36057
-	int _36058[2];
-	game::Fn VR_ADGun_PoisonThink; // 36060
-	int _36061[10];
+	int _36052[19];
 	float vr_tankfield_made; // 36071
 	float vr_tankfield_hits; // 36072
 	float vr_tankfield_loops; // 36073
@@ -163,13 +145,7 @@ struct qgv_vr_ad_enemyguns
 	float vr_tankfield_fx_cloud; // 36086
 	int _36087[11];
 	float vr_tankflame_made; // 36098
-	game::Fn VR_TankFlame_Think; // 36099
-	int _36100[1];
-	game::Fn VR_TankField_Think; // 36101
-	int _36102[1];
-	game::Fn VR_ADGun_FlameThink; // 36103
-	game::Fn VR_ADGun_FlameTouch; // 36104
-	int _36105[4];
+	int _36099[10];
 	float vr_ag_stream_ends; // 36109
 	float vr_ag_stream_ends_gone; // 36110
 };

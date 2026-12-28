@@ -13,18 +13,6 @@ struct qgv_honey_mon_fish
 	float total_monsters; // 40
 	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4477];
-	game::Fn f_death1; // 5111
-	int _5112[13761];
-	game::Fn f_stand1; // 18873
-	int _18874[17];
-	game::Fn f_walk1; // 18891
-	int _18892[17];
-	game::Fn f_run1; // 18909
-	int _18910[9];
-	game::Fn f_attack1; // 18919
-	int _18920[46];
-	game::Fn fish_pain; // 18966
 };
 
 #endif

@@ -216,6 +216,9 @@ constexpr int ad_hknight_pointpain = 11884;
 constexpr int ad_hknight_pointuse = 11885;
 constexpr int ad_monster_hell_knight = 11886;
 constexpr int ad_monster_hell_pointknight = 11887;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_knight_statue = 12049;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -399,19 +402,19 @@ void ad_hknight_melee (Ent self)
 	// if (self.ad_meleeattack == 1) ad_hknight_slice1 ();
 	if (self->ad_meleeattack == 1.0f)
 	{
-		game::playFrame (G->ad_hknight_slice1, self);
+		game::playFrame (game::Fn (fnum::ad_hknight_slice1), self);
 		// };
 		return;
 	}
 	// else if (self.ad_meleeattack == 2) ad_hknight_smash1 ();
 	if (self->ad_meleeattack == 2.0f)
 	{
-		game::playFrame (G->ad_hknight_smash1, self);
+		game::playFrame (game::Fn (fnum::ad_hknight_smash1), self);
 		// };
 		return;
 	}
 	// ad_hknight_watk1 ();
-	game::playFrame (G->ad_hknight_watk1, self);
+	game::playFrame (game::Fn (fnum::ad_hknight_watk1), self);
 	// self.ad_meleeattack = 0;
 	self.set (&qfields::ad_meleeattack, 0.0f);
 	// };
@@ -466,7 +469,7 @@ static void ad_hknight_magica7_act (Ent self)
 	// void() ad_hknight_magica7 =[ $magica7, ad_hknight_magica8 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_hknight_magica7, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_hknight_magica7, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magica7), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -482,7 +485,7 @@ static void ad_hknight_magicb7_act (Ent self)
 	// void() ad_hknight_magicb7 =[ $magicb7, ad_hknight_magicb8 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_hknight_magicb7, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_hknight_magicb7, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magicb7), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -498,7 +501,7 @@ static void ad_hknight_magicc6_act (Ent self)
 	// void() ad_hknight_magicc6 =[ $magicc6, ad_hknight_magicc7 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_hknight_magicc6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_hknight_magicc6, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magicc6), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -544,7 +547,7 @@ void ad_hknight_remove_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -745,7 +748,7 @@ void ad_hknight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_pain_check == 1) ad_hknight_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_hknight_pain1);
+			game::playFrame (game::Fn (fnum::ad_hknight_pain1));
 			// };
 			return;
 		}
@@ -757,7 +760,7 @@ void ad_hknight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_hknight_pain1 ();
-			game::playFrame (G->ad_hknight_pain1);
+			game::playFrame (game::Fn (fnum::ad_hknight_pain1));
 		}
 		// };
 	}
@@ -792,12 +795,12 @@ void ad_hknight_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_hknight_die1);
+			game::playFrame (game::Fn (fnum::ad_hknight_die1));
 			// };
 			return;
 		}
 		// else ad_hknight_dieb1 ();     // Backward - standard
-		game::playFrame (G->ad_hknight_dieb1);
+		game::playFrame (game::Fn (fnum::ad_hknight_dieb1));
 	}
 	// };
 }
@@ -841,21 +844,21 @@ void ad_hknight_aistates (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hknight_aistates);
 	// self.ad_th_stand = ad_hknight_stand1;  // Idling on feet
-	self.set (&qfields::ad_th_stand, G->ad_hknight_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_hknight_stand1));
 	// self.ad_th_walk = ad_hknight_walk1;  // Walking
-	self.set (&qfields::ad_th_walk, G->ad_hknight_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_hknight_walk1));
 	// self.ad_th_run = ad_hknight_run1;   // Running
-	self.set (&qfields::ad_th_run, G->ad_hknight_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_hknight_run1));
 	// self.ad_th_melee = ad_hknight_melee;  // Sword attack
-	self.set (&qfields::ad_th_melee, G->ad_hknight_melee);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_hknight_melee));
 	// self.ad_th_missile = ad_hknight_magicc1; // Fire spikes
-	self.set (&qfields::ad_th_missile, G->ad_hknight_magicc1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_hknight_magicc1));
 	// self.ad_th_charge = ad_hknight_char_a1; // Run + melee
-	self.set (&qfields::ad_th_charge, G->ad_hknight_char_a1);
+	self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_hknight_char_a1));
 	// self.ad_th_pain = ad_hknight_pain;  // Stumble and pain
-	self.set (&qfields::ad_th_pain, G->ad_hknight_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_hknight_pain));
 	// self.ad_th_die = ad_hknight_die;   // Face meets floor
-	self.set (&qfields::ad_th_die, G->ad_hknight_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_hknight_die));
 	// };
 }
 
@@ -870,7 +873,7 @@ void ad_hknight_wakeup (Ent self)
 		return;
 	}
 	// self.use = ad_SUB_Null;    // no re-trigger
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.takedamage = ad_DAMAGE_AIM;  // Can receive damage
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.ad_spawnstatue = ad_FALSE;   // No longer stationary
@@ -990,7 +993,7 @@ void ad_hknight_pointuse ()
 		return;
 	}
 	// self.use = ad_SUB_Null;
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// if (ad_activator.flags & ad_FL_CLIENT) self.enemy = ad_activator;
 	if ((float)((int)E (G->ad_activator)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -1161,7 +1164,7 @@ void ad_monster_hell_knight ()
 	F (OFS_RETURN) = qbi::rint (qbi::random () * 3.0f);
 	game::self ().set (&qfields::ad_meleeattack, F (OFS_RETURN));
 	// self.ad_th_die = ad_hknight_die;    // Face meets floor
-	game::self ().set (&qfields::ad_th_die, G->ad_hknight_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_hknight_die));
 	// self.ad_deathstring = " was slain by a Hell Knight\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_slain_by_a_hell_knight);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
@@ -1195,13 +1198,13 @@ void ad_monster_hell_knight ()
 			game::self ().set (&qfields::ad_no_liquiddmg, 1.0f);
 		}
 		// self.ad_th_stand = ad_hknight_pointsetup; // Find target before shoot
-		game::self ().set (&qfields::ad_th_stand, G->ad_hknight_pointsetup);
+		game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_hknight_pointsetup));
 		// self.ad_th_run = ad_hknight_pointfire; // Keep Looping
-		game::self ().set (&qfields::ad_th_run, G->ad_hknight_pointfire);
+		game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_hknight_pointfire));
 		// self.ad_th_pain = ad_hknight_pointpain; // Release from pointing
-		game::self ().set (&qfields::ad_th_pain, G->ad_hknight_pointpain);
+		game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_hknight_pointpain));
 		// self.ad_think1 = ad_hknight_pointuse;  // Special trigger event
-		game::self ().set (&qfields::ad_think1, G->ad_hknight_pointuse);
+		game::self ().set (&qfields::ad_think1, game::Fn (fnum::ad_hknight_pointuse));
 		// self.ad_reset_health = self.health; // Save for later
 		game::self ().set (&qfields::ad_reset_health, E (G->self)->health);
 		// self.health = ad_MEGADEATH;   // Should be impossible to kill
@@ -1273,9 +1276,9 @@ void ad_monster_hell_knight ()
 		{
 			game::self ().set (&qfields::ad_spawnstatue, 1.0f);
 			// self.ad_th_stand = ad_knight_statue; // Stone idle sound
-			game::self ().set (&qfields::ad_th_stand, G->ad_knight_statue);
+			game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_knight_statue));
 			// self.ad_think1 = ad_hknight_wakeup; // Wakeup function when triggered
-			game::self ().set (&qfields::ad_think1, G->ad_hknight_wakeup);
+			game::self ().set (&qfields::ad_think1, game::Fn (fnum::ad_hknight_wakeup));
 			// if (!self.pos1_x) {
 			if (!QI (E (G->self)->pos1.x))
 			{

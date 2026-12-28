@@ -55,6 +55,8 @@ constexpr int ad_func_train_blocked = 11118;
 constexpr int ad_func_train_setup = 11119;
 constexpr int ad_func_train = 11120;
 constexpr int ad_train_wait = 11121;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -589,7 +591,7 @@ s524758:
 		return;
 	}
 	// ad_SUB_CalcMove (self.ad_finaldest, self.distance, ad_func_train_pause);
-	qc::ad_SUB_CalcMove (game::self (), E (G->self)->ad_finaldest, E (G->self)->distance, G->ad_func_train_pause);
+	qc::ad_SUB_CalcMove (game::self (), E (G->self)->ad_finaldest, E (G->self)->distance, game::Fn (fnum::ad_func_train_pause));
 	// };
 }
 
@@ -652,7 +654,10 @@ void ad_func_train_resume ()
 			game::self ().set (&qfields::ltime, G->time);
 		}
 		// ad_SUB_CalcMove (self.ad_finaldest, self.distance, ad_func_train_pause);
-		qc::ad_SUB_CalcMove (game::self (), E (G->self)->ad_finaldest, E (G->self)->distance, G->ad_func_train_pause);
+		qc::ad_SUB_CalcMove (game::self (),
+		                     E (G->self)->ad_finaldest,
+		                     E (G->self)->distance,
+		                     game::Fn (fnum::ad_func_train_pause));
 		// };
 		return;
 	}
@@ -878,7 +883,7 @@ void ad_func_train_off (Ent self)
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.think = ad_SUB_Null;    // Stop any future thinking
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// };
 }
 
@@ -911,7 +916,7 @@ void ad_func_train_reset ()
 	// self.ad_estate_on();   // Switch train back on (reset location)
 	QCALLD (E (G->self)->ad_estate_on);
 	// self.think = ad_SUB_Null;  // Stop any future thinking
-	game::self ().set (&qfields::think, G->ad_SUB_Null);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// };
 }
 
@@ -951,18 +956,18 @@ void ad_func_train_setup ()
 	t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 525275));
 	QCPP_STOREP (QI (t1), QI (t0));
 	// self.ad_estate_on = ad_func_train_on;  // Reset train on function
-	self.set (&qfields::ad_estate_on, G->ad_func_train_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_train_on));
 	// self.ad_estate_use = ad_func_train_use; // Switch ON train only, no toggle
-	self.set (&qfields::ad_estate_use, G->ad_func_train_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_train_use));
 	// self.ad_estate_fire = ad_func_train_next; // Move train to next path corner
-	self.set (&qfields::ad_estate_fire, G->ad_func_train_next);
+	self.set (&qfields::ad_estate_fire, game::Fn (fnum::ad_func_train_next));
 	// self.state = ad_STATE_OFF;    // Train is OFF, waiting
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// if (self.solid == ad_SOLID_TRIGGER && self.spawnflags & ad_TRAIN_TOUCH)
 	if (self->solid == qk::SOLID_TRIGGER && (float)((int)self->spawnflags & (int)qk::ad_TRAIN_TOUCH))
 	{
 		// self.touch = ad_func_train_touch;
-		self.set (&qfields::touch, G->ad_func_train_touch);
+		self.set (&qfields::touch, game::Fn (fnum::ad_func_train_touch));
 	}
 	// ad_func_train_startcorner();
 	qc::ad_func_train_startcorner ();
@@ -1112,7 +1117,7 @@ void ad_func_train ()
 		game::self ().set (&qfields::ad_dest0, glm::vec3 (0.0f, 0.0f, 0.0f));
 		game::self ().set (&qfields::ad_finaldest, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.blocked = ad_func_train_blocked;  // bmodel collision/block
-		game::self ().set (&qfields::blocked, G->ad_func_train_blocked);
+		game::self ().set (&qfields::blocked, game::Fn (fnum::ad_func_train_blocked));
 		// self.ad_faceangle = ad_FALSE;     // Does not work with bmodels
 		game::self ().set (&qfields::ad_faceangle, 0.0f);
 		// if (world.model == "maps/e2m7.bsp") self.spawnflags = 0;
@@ -1151,16 +1156,16 @@ void ad_func_train ()
 	}
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_train_bmodel_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_train_bmodel_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_train_bmodel_on));
 	// self.ad_estate_off = ad_func_train_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_train_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_train_off));
 	// self.ad_estate_reset = ad_func_train_reset;
-	game::self ().set (&qfields::ad_estate_reset, G->ad_func_train_reset);
+	game::self ().set (&qfields::ad_estate_reset, game::Fn (fnum::ad_func_train_reset));
 	// self.ad_estate_disable = ad_func_train_disable;
-	game::self ().set (&qfields::ad_estate_disable, G->ad_func_train_disable);
+	game::self ().set (&qfields::ad_estate_disable, game::Fn (fnum::ad_func_train_disable));
 	// if (self.target == "") {
 	if (QCPP_SEQ (E (G->self)->target, qstr::empty))
 	{
@@ -1175,18 +1180,18 @@ void ad_func_train ()
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		// self.ad_estate_use = ad_func_train_setup;
-		game::self ().set (&qfields::ad_estate_use, G->ad_func_train_setup);
+		game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_train_setup));
 		// self.ad_estate_on = ad_func_train_setup;
-		game::self ().set (&qfields::ad_estate_on, G->ad_func_train_setup);
+		game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_train_setup));
 		// self.ad_estate_off();
 		QCALLD (E (G->self)->ad_estate_off);
 		// };
 		return;
 	}
 	// self.ad_estate_use = ad_func_train_setup;
-	game::self ().set (&qfields::ad_estate_use, G->ad_func_train_setup);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_train_setup));
 	// self.ad_estate_on = ad_func_train_setup;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_train_setup);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_train_setup));
 	// ad_func_train_bmodel_on();
 	qc::ad_func_train_bmodel_on (game::self ());
 	// self.ltime = time;
@@ -1194,7 +1199,7 @@ void ad_func_train ()
 	// self.nextthink = self.ltime + 0.1;
 	game::self ().set (&qfields::nextthink, E (G->self)->ltime + 0.100000001f);
 	// self.think = ad_func_train_setup;
-	game::self ().set (&qfields::think, G->ad_func_train_setup);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_train_setup));
 	// };
 }
 

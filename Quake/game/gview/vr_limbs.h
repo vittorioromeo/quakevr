@@ -71,15 +71,11 @@ struct qgv_vr_limbs
 	float vr_decap_weapon; // 5084
 	int _5085[1];
 	glm::vec3 vr_decap_src; // 5086
-	int _5089[9];
-	game::Fn VR_Decap_ZombieDie; // 5098
-	int _5099[45];
+	int _5089[55];
 	glm::vec3 vr_limb_wear_at; // 5144
 	game::Ent vr_limb_wear_ent; // 5147
 	float vr_limb_wear_time; // 5148
-	int _5149[367];
-	game::Fn SUB_Remove; // 5516
-	int _5517[3723];
+	int _5149[4091];
 	float vr_sgib_blast; // 9240
 	float vr_sgib_blastserial; // 9241
 	int _9242[5453];
@@ -96,9 +92,7 @@ struct qgv_vr_limbs
 	float vr_decap_quiet; // 14737
 	int _14738[1];
 	game::Str vr_decap_why; // 14739
-	int _14740[17];
-	game::Fn VR_Decap_FountainThink; // 14757
-	int _14758[92];
+	int _14740[110];
 	float vr_limb_cuts; // 14850
 	float vr_limb_pops; // 14851
 	game::Ent vr_limb_last; // 14852
@@ -109,8 +103,6 @@ struct qgv_vr_limbs
 	int vr_limb_corpse_dmg[24]; // 14884
 	int _14908[6];
 	int vr_limb_wn[24]; // 14914
-	int _14938[7];
-	game::Fn VR_Limb_EndFountainThink; // 14945
 };
 
 #endif

@@ -27,37 +27,6 @@ struct qgv_copper_cu_m_enforcer
 	float cu_skill; // 47734
 	int _47735[8];
 	float cu_enemy_range; // 47743
-	int _47744[2495];
-	game::Fn cu_enforcer_check_attack; // 50239
-	int _50240[1];
-	game::Fn cu_enf_stand1; // 50241
-	int _50242[6];
-	game::Fn cu_enf_walk1; // 50248
-	int _50249[15];
-	game::Fn cu_enf_run1; // 50264
-	int _50265[8];
-	game::Fn cu_enf_atk1; // 50273
-	int _50274[4];
-	game::Fn cu_enf_atk6; // 50278
-	int _50279[4];
-	game::Fn cu_enf_atk7nm; // 50283
-	int _50284[1];
-	game::Fn cu_enf_paina1; // 50285
-	int _50286[3];
-	game::Fn cu_enf_painb1; // 50289
-	int _50290[4];
-	game::Fn cu_enf_painc1; // 50294
-	int _50295[7];
-	game::Fn cu_enf_paind1; // 50302
-	int _50303[18];
-	game::Fn cu_enf_pain; // 50321
-	game::Fn cu_enf_die1; // 50322
-	int _50323[13];
-	game::Fn cu_enf_fdie1; // 50336
-	int _50337[10];
-	game::Fn cu_enf_die; // 50347
-	game::Fn cu_monster_enforcer_spawn; // 50348
-	game::Fn cu_monster_enforcer_spawner; // 50349
 };
 
 #endif

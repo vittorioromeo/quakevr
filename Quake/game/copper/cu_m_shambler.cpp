@@ -129,6 +129,7 @@ constexpr int cu_monster_shambler_spawn = 23121;
 constexpr int cu_monster_shambler_spawner = 23122;
 constexpr int cu_monster_shambler = 23123;
 constexpr int cu_SUB_Null = 21828;
+constexpr int cu_SUB_Remove = 21829;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -332,7 +333,7 @@ static void cu_sham_swingl9_act (Ent)
 	if (t0 && F (OFS_RETURN))
 	{
 		// self.think = cu_sham_swingr1;
-		game::self ().set (&qfields::think, G->cu_sham_swingr1);
+		game::self ().set (&qfields::think, game::Fn (fnum::cu_sham_swingr1));
 	}
 	// }
 }
@@ -379,7 +380,7 @@ static void cu_sham_swingr9_act (Ent)
 	if (t0 && F (OFS_RETURN))
 	{
 		// self.think = cu_sham_swingl1;
-		game::self ().set (&qfields::think, G->cu_sham_swingl1);
+		game::self ().set (&qfields::think, game::Fn (fnum::cu_sham_swingl1));
 	}
 	// }
 }
@@ -395,7 +396,7 @@ void cu_sham_melee ()
 	if (QCPP_SEQ (E (E (G->self)->enemy)->cu_type, qstr::zombie))
 	{
 		// cu_sham_smash1(); // just fuck up a zombie and get on with life
-		game::playFrame (G->cu_sham_smash1);
+		game::playFrame (game::Fn (fnum::cu_sham_smash1));
 		// return;
 		return;
 	}
@@ -406,7 +407,7 @@ void cu_sham_melee ()
 	if (cu_chance < QF (t0))
 	{
 		// cu_sham_magic1();
-		game::playFrame (G->cu_sham_magic1);
+		game::playFrame (game::Fn (fnum::cu_sham_magic1));
 		// return;
 		return;
 	}
@@ -417,19 +418,19 @@ void cu_sham_melee ()
 		if (cu_chance > 0.200000003f)
 		{
 			// cu_sham_smash1 ();
-			game::playFrame (G->cu_sham_smash1);
+			game::playFrame (game::Fn (fnum::cu_sham_smash1));
 			// else if (cu_chance > 0.1)
 		}
 		else if (cu_chance > 0.100000001f)
 		{
 			// cu_sham_swingr1 ();
-			game::playFrame (G->cu_sham_swingr1);
+			game::playFrame (game::Fn (fnum::cu_sham_swingr1));
 			// else
 			// cu_sham_swingl1 ();
 		}
 		else
 		{
-			game::playFrame (G->cu_sham_swingl1);
+			game::playFrame (game::Fn (fnum::cu_sham_swingl1));
 			// else
 			// if (cu_chance > 0.6)
 		}
@@ -437,19 +438,19 @@ void cu_sham_melee ()
 	else if (cu_chance > 0.600000024f)
 	{
 		// cu_sham_smash1 ();
-		game::playFrame (G->cu_sham_smash1);
+		game::playFrame (game::Fn (fnum::cu_sham_smash1));
 		// else if (cu_chance > 0.3)
 	}
 	else if (cu_chance > 0.300000012f)
 	{
 		// cu_sham_swingr1 ();
-		game::playFrame (G->cu_sham_swingr1);
+		game::playFrame (game::Fn (fnum::cu_sham_swingr1));
 		// else
 		// cu_sham_swingl1 ();
 	}
 	else
 	{
-		game::playFrame (G->cu_sham_swingl1);
+		game::playFrame (game::Fn (fnum::cu_sham_swingl1));
 		// self.lip += 0.5;
 	}
 	game::self ().set (&qfields::lip, E (G->self)->lip + 0.5f);
@@ -534,7 +535,7 @@ void cu_sham_spawn_effect (Ent self)
 	// cu_o.nextthink = time + 0.7;
 	Ent (cu_o).set (&qfields::nextthink, G->time + 0.699999988f);
 	// cu_o.think = cu_SUB_Remove;
-	Ent (cu_o).set (&qfields::think, G->cu_SUB_Remove);
+	Ent (cu_o).set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 	// }
 }
 
@@ -641,7 +642,7 @@ static void cu_sham_magic10_act (Ent)
 	if (F (OFS_RETURN) < qk::cu_SHAM_LIGHTNING_RANGE)
 	{
 		// cu_ai_check_refire(cu_sham_magic2nm);
-		qc::cu_ai_check_refire (game::self (), G->cu_sham_magic2nm);
+		qc::cu_ai_check_refire (game::self (), game::Fn (fnum::cu_sham_magic2nm));
 	}
 	// cu_ai_attack_finished (1 + 2*random());
 	t0 = 2.0f * qbi::random ();
@@ -687,7 +688,7 @@ void cu_sham_pain (Ent self, Ent, float cu_damage)
 	// cu_PainFinished(2);
 	qc::cu_PainFinished (self, 2.0f);
 	// cu_sham_pain1 ();
-	game::playFrame (G->cu_sham_pain1);
+	game::playFrame (game::Fn (fnum::cu_sham_pain1));
 	// }
 }
 
@@ -787,7 +788,7 @@ void cu_sham_die (Ent self)
 	// sound (self, cu_CHAN_VOICE, "shambler/sdeath.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_sdeath_wav, 1.0f, qk::ATTN_NORM);
 	// cu_sham_death1 ();
-	game::playFrame (G->cu_sham_death1);
+	game::playFrame (game::Fn (fnum::cu_sham_death1));
 	// }
 }
 
@@ -805,21 +806,21 @@ void cu_monster_shambler_spawn ()
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
 	bi::setsize (G->self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// self.cu_th_stand = cu_sham_stand1;
-	game::self ().set (&qfields::cu_th_stand, G->cu_sham_stand1);
+	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_sham_stand1));
 	// self.cu_th_walk = cu_sham_walk1;
-	game::self ().set (&qfields::cu_th_walk, G->cu_sham_walk1);
+	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_sham_walk1));
 	// self.cu_th_run = cu_sham_run1;
-	game::self ().set (&qfields::cu_th_run, G->cu_sham_run1);
+	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_sham_run1));
 	// self.cu_th_die = cu_sham_die;
-	game::self ().set (&qfields::cu_th_die, G->cu_sham_die);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_sham_die));
 	// self.cu_th_melee = cu_sham_melee;
-	game::self ().set (&qfields::cu_th_melee, G->cu_sham_melee);
+	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_sham_melee));
 	// self.cu_th_missile = cu_sham_magic1;
-	game::self ().set (&qfields::cu_th_missile, G->cu_sham_magic1);
+	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_sham_magic1));
 	// self.cu_th_pain = cu_sham_pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_sham_pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_sham_pain));
 	// self.cu_th_checkattack = cu_ShamCheckAttack;
-	game::self ().set (&qfields::cu_th_checkattack, G->cu_ShamCheckAttack);
+	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_ShamCheckAttack));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
@@ -839,7 +840,7 @@ void cu_monster_shambler_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_shambler_spawner);
 	// void() cu_monster_shambler_spawner = {cu_mon_spawner_use(cu_monster_shambler_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_shambler_spawn);
+	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_shambler_spawn));
 }
 
 /*cu:QUAKED monster_shambler (1 0 0) (-32 -32 -24) (32 32 64) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -915,7 +916,7 @@ void cu_monster_shambler ()
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
 	bi::setsize (G->self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// if ( cu_monster_spawnsetup( cu_monster_shambler_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_shambler_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_shambler_spawner)) != 0.0f;
 	if (QI (t0))
 	{
 		return;

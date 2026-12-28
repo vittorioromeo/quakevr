@@ -21,35 +21,6 @@ struct qgv_copper_cu_m_fish
 	float cu_skill; // 47734
 	int _47735[8];
 	float cu_enemy_range; // 47743
-	int _47744[2325];
-	game::Fn cu_f_stand1; // 50069
-	int _50070[17];
-	game::Fn cu_f_walk1; // 50087
-	int _50088[17];
-	game::Fn cu_f_run1; // 50105
-	int _50106[10];
-	game::Fn cu_f_dash1; // 50116
-	int _50117[6];
-	game::Fn cu_f_attack; // 50123
-	game::Fn cu_f_attack1; // 50124
-	int _50125[1];
-	game::Fn cu_f_attack3; // 50126
-	int _50127[3];
-	game::Fn cu_f_attack7; // 50130
-	int _50131[5];
-	game::Fn cu_f_attack13; // 50136
-	int _50137[5];
-	game::Fn cu_f_death1; // 50142
-	int _50143[20];
-	game::Fn cu_f_pain1; // 50163
-	int _50164[8];
-	game::Fn cu_fish_pain; // 50172
-	int _50173[1];
-	game::Fn cu_fish_gib; // 50174
-	game::Fn cu_fish_die; // 50175
-	game::Fn cu_fish_check_attack; // 50176
-	game::Fn cu_monster_fish_spawn; // 50177
-	game::Fn cu_monster_fish_spawner; // 50178
 };
 
 #endif

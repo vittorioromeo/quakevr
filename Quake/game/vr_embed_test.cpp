@@ -109,6 +109,8 @@ constexpr int VR_LA_Next = 4194;
 constexpr int VR_LA_Step = 4195;
 constexpr int VR_FS_Deg = 4196;
 constexpr int VR_Embed_TestFrame = 4198;
+constexpr int SUB_Remove = 881;
+constexpr int VR_Skewer_Think = 3809;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -8171,7 +8173,7 @@ Ent VR_ETS_Gib (Ent, glm::vec3 xAt)
 	// g.solid = SOLID_NOT;
 	Ent (g_).set (&qfields::solid, 0.0f);
 	// g.think = SUB_Remove;
-	Ent (g_).set (&qfields::think, G->SUB_Remove);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// g.ltime = time;
 	Ent (g_).set (&qfields::ltime, G->time);
 	// g.nextthink = time + 10;
@@ -8750,7 +8752,7 @@ void VR_ETS_Step ()
 		// VR_Test_Check(!VR_Blow_Strikable(g), "the blade's own blows pass it");
 		qc::VR_Test_Check (float (!qc::VR_Blow_Strikable (game::self (), Ent (g_))), qstr::the_blade_s_own_blows_pass);
 		// VR_Test_Check(g.think == VR_Skewer_Think, "its fade held");
-		qc::VR_Test_Check (float (E (g_)->think == G->VR_Skewer_Think), qstr::its_fade_held);
+		qc::VR_Test_Check (float (E (g_)->think == game::Fn (fnum::VR_Skewer_Think)), qstr::its_fade_held);
 		// VR_ETS_PutOn(vr_ets_g[3], 0);
 		qc::VR_ETS_PutOn (Ent (G->vr_ets_g[3]), 0.0f);
 		// VR_ETS_Blow(p, vr_ets_g[3], VR_MKIND_STAB, 30);
@@ -9105,7 +9107,7 @@ void VR_ETS_Step ()
 		t0 = t0 && t4;
 		if (QI (t0))
 		{
-			t4 = E (held)->think == G->SUB_Remove;
+			t4 = E (held)->think == game::Fn (fnum::SUB_Remove);
 		}
 		t0 = t0 && t4;
 		if (QI (t0))
@@ -9352,12 +9354,12 @@ void VR_ETS_Step ()
 		t0 = t0 && t4;
 		if (QI (t0))
 		{
-			t4 = E (G->vr_ets_r)->think == G->SUB_Remove;
+			t4 = E (G->vr_ets_r)->think == game::Fn (fnum::SUB_Remove);
 		}
 		t0 = (t0 && t4) && E (G->vr_ets_r)->nextthink > (G->time + 25.0f);
 		bi::sprintf (qstr::a_switch_off_the_blade_loose,
 		             E (G->vr_ets_r)->solid,
-		             float (E (G->vr_ets_r)->think == G->SUB_Remove),
+		             float (E (G->vr_ets_r)->think == game::Fn (fnum::SUB_Remove)),
 		             E (G->vr_ets_r)->nextthink - G->time);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(vr_ets_r.vr_gib && vr_ets_r.model != string_null, "and not destroyed");

@@ -57,6 +57,7 @@ constexpr int SUB_DoLaterSelf_think = 8470;
 constexpr int SUB_DoLaterSelf = 8471;
 constexpr int sin_tbl = 8472;
 constexpr int sin_interpolate = 8473;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -629,7 +630,7 @@ void SUB_CalcMoveRotate (Ent self, glm::vec3 tdest, float tspeed, glm::vec3 tang
 	// self.finalangle = tangle;
 	self.set (&qfields::finalangle, tangle);
 	// self.think = SUB_CalcMoveRotateDone;
-	self.set (&qfields::think, G->SUB_CalcMoveRotateDone);
+	self.set (&qfields::think, game::Fn (fnum::SUB_CalcMoveRotateDone));
 	// if(tdest == self.origin)
 	if (qveq (tdest, self->origin))
 	{
@@ -724,7 +725,7 @@ void SUB_CalcMoveRotateTime (Ent self, glm::vec3 tdest, float ttime, glm::vec3 t
 	// self.finalangle = tangle;
 	self.set (&qfields::finalangle, tangle);
 	// self.think = SUB_CalcMoveRotateDone;
-	self.set (&qfields::think, G->SUB_CalcMoveRotateDone);
+	self.set (&qfields::think, game::Fn (fnum::SUB_CalcMoveRotateDone));
 	// if(tdest == self.origin)
 	if (qveq (tdest, self->origin))
 	{
@@ -862,7 +863,7 @@ void SUB_CalcMoveSpline (Ent self, glm::vec3 tdest, glm::vec3 tangle, float ttim
 	// self.s_finalangle = tangle;
 	self.set (&qfields::s_finalangle, tangle);
 	// self.think = SUB_CalcMoveSplineTick;
-	self.set (&qfields::think, G->SUB_CalcMoveSplineTick);
+	self.set (&qfields::think, game::Fn (fnum::SUB_CalcMoveSplineTick));
 	// SUB_CalcMoveSplineTick();
 	qc::SUB_CalcMoveSplineTick (self);
 	// }
@@ -916,7 +917,7 @@ void SUB_CalcMoveSpline_norotate (Ent self, glm::vec3 tdest, glm::vec3 tangle, f
 	// self.s_finalangle = tangle;
 	self.set (&qfields::s_finalangle, tangle);
 	// self.think = SUB_CalcMoveSplineTick_norotate;
-	self.set (&qfields::think, G->SUB_CalcMoveSplineTick_norotate);
+	self.set (&qfields::think, game::Fn (fnum::SUB_CalcMoveSplineTick_norotate));
 	// SUB_CalcMoveSplineTick_norotate();
 	qc::SUB_CalcMoveSplineTick_norotate (self);
 	// }
@@ -938,7 +939,7 @@ void SUB_CalcMoveSplineTick (Ent self)
 		// nextAngle = InterpolateAngle();
 		nextAngle = qc::InterpolateAngle (self);
 		// SUB_CalcMoveRotateTime(nextOrigin, 0.1, nextAngle, SUB_CalcMoveSplineTick);
-		qc::SUB_CalcMoveRotateTime (self, nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineTick);
+		qc::SUB_CalcMoveRotateTime (self, nextOrigin, 0.100000001f, nextAngle, game::Fn (fnum::SUB_CalcMoveSplineTick));
 		// }
 		return;
 	}
@@ -947,7 +948,7 @@ void SUB_CalcMoveSplineTick (Ent self)
 	// nextAngle = self.s_finalangle;
 	nextAngle = self->s_finalangle;
 	// SUB_CalcMoveRotateTime(nextOrigin, 0.1, nextAngle, SUB_CalcMoveSplineDone);
-	qc::SUB_CalcMoveRotateTime (self, nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineDone);
+	qc::SUB_CalcMoveRotateTime (self, nextOrigin, 0.100000001f, nextAngle, game::Fn (fnum::SUB_CalcMoveSplineDone));
 	// }
 }
 
@@ -965,14 +966,14 @@ void SUB_CalcMoveSplineTick_norotate (Ent self)
 		// nextOrigin = InterpolatePoint();
 		nextOrigin = qc::InterpolatePoint (self);
 		// SUB_CalcMove_time(nextOrigin, 0.1, SUB_CalcMoveSplineTick_norotate);
-		qc::SUB_CalcMove_time (self, nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineTick_norotate);
+		qc::SUB_CalcMove_time (self, nextOrigin, 0.100000001f, game::Fn (fnum::SUB_CalcMoveSplineTick_norotate));
 		// }
 		return;
 	}
 	// nextOrigin = self.s_p3;
 	nextOrigin = self->s_p3;
 	// SUB_CalcMove_time(nextOrigin, 0.1, SUB_CalcMoveSplineDone_norotate);
-	qc::SUB_CalcMove_time (self, nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineDone_norotate);
+	qc::SUB_CalcMove_time (self, nextOrigin, 0.100000001f, game::Fn (fnum::SUB_CalcMoveSplineDone_norotate));
 	// }
 }
 
@@ -998,7 +999,7 @@ void SUB_CalcMoveSplineDone ()
 		// doIt = self.think2;
 		doIt = E (G->self)->think2.num ();
 		// self.think2 = SUB_Null;
-		game::self ().set (&qfields::think2, G->SUB_Null);
+		game::self ().set (&qfields::think2, game::Fn (fnum::SUB_Null));
 		// doIt();
 		QCALLD (doIt);
 	}
@@ -1025,7 +1026,7 @@ void SUB_CalcMoveSplineDone_norotate ()
 		// doIt = self.think2;
 		doIt = E (G->self)->think2.num ();
 		// self.think2 = SUB_Null;
-		game::self ().set (&qfields::think2, G->SUB_Null);
+		game::self ().set (&qfields::think2, game::Fn (fnum::SUB_Null));
 		// doIt();
 		QCALLD (doIt);
 	}
@@ -1174,7 +1175,7 @@ void SUB_DoLater (game::Fn func, float later)
 	// tmp.movetarget = activator;
 	Ent (t0).set (&qfields::movetarget, G->activator);
 	// tmp.think = SUB_DoLater_think;
-	Ent (t0).set (&qfields::think, G->SUB_DoLater_think);
+	Ent (t0).set (&qfields::think, game::Fn (fnum::SUB_DoLater_think));
 	// tmp.nextthink = time + later;
 	Ent (t0).set (&qfields::nextthink, G->time + later);
 	// }
@@ -1215,7 +1216,7 @@ void SUB_DoLaterSelf (game::Fn func, float later)
 	// self.movetarget = activator;
 	game::self ().set (&qfields::movetarget, G->activator);
 	// self.think = SUB_DoLaterSelf_think;
-	game::self ().set (&qfields::think, G->SUB_DoLaterSelf_think);
+	game::self ().set (&qfields::think, game::Fn (fnum::SUB_DoLaterSelf_think));
 	// self.nextthink = time + later;
 	game::self ().set (&qfields::nextthink, G->time + later);
 	// }

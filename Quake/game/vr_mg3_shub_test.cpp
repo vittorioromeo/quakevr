@@ -53,6 +53,9 @@ constexpr int MG3_ST_SZombies = 9290;
 constexpr int MG3_ST_ZombieStep = 9291;
 constexpr int MG3_ST_DummyStep = 9292;
 constexpr int MG3_ShubTestFrame = 9293;
+constexpr int oldnew_idle1 = 9098;
+constexpr int spammer_think = 9241;
+constexpr int oldnew_swipe = 9243;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -576,7 +579,7 @@ void MG3_ST_PhaseStep ()
 		{
 			t = bi::spawn ().ofs ();
 			Ent (t).set (&qfields::targetname, qstr::mg3st_target);
-			Ent (t).set (&qfields::use, G->MG3_ST_TargetUse);
+			Ent (t).set (&qfields::use, game::Fn (fnum::MG3_ST_TargetUse));
 		}
 		// m.wave1 = "mg3st_target";
 		Ent (m).set (&qfields::wave1, qstr::mg3st_target);
@@ -599,7 +602,7 @@ void MG3_ST_PhaseStep ()
 		t0 = E (m)->enemy.ofs () == p;
 		if (QI (t0))
 		{
-			t1 = QI (E (m)->think != G->oldnew_idle1);
+			t1 = QI (E (m)->think != game::Fn (fnum::oldnew_idle1));
 		}
 		qc::VR_Test_Check (float (t0 && QF (t1)), qstr::awake_facing_you);
 		// vector o = m.origin;
@@ -853,11 +856,11 @@ void MG3_ST_PhaseStep ()
 			frame.loop ();
 			if (!e)
 				break;
-			if (E (e)->think == G->spammer_think)
+			if (E (e)->think == game::Fn (fnum::spammer_think))
 			{
 				spammers = spammers + 1.0f;
 			}
-			if (E (e)->think == G->oldnew_swipe)
+			if (E (e)->think == game::Fn (fnum::oldnew_swipe))
 			{
 				swipers = swipers + 1.0f;
 			}

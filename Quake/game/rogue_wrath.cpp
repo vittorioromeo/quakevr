@@ -129,6 +129,8 @@ constexpr int monster_wrath = 8288;
 constexpr int WrathMissile = 8289;
 constexpr int WrathHome = 8290;
 constexpr int WrathMissileTouch = 8291;
+constexpr int SUB_Null = 879;
+constexpr int s_explode1 = 2849;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -176,19 +178,19 @@ void wrath_attack (Ent self)
 	if (r < 0.25f)
 	{
 		// wrath_at_a01();
-		game::playFrame (G->wrath_at_a01, self);
+		game::playFrame (game::Fn (fnum::wrath_at_a01), self);
 		// else if(r < 0.65)
 	}
 	else if (r < 0.649999976f)
 	{
 		// wrath_at_b01();
-		game::playFrame (G->wrath_at_b01, self);
+		game::playFrame (game::Fn (fnum::wrath_at_b01), self);
 		// else
 		// wrath_at_c01();
 	}
 	else
 	{
-		game::playFrame (G->wrath_at_c01, self);
+		game::playFrame (game::Fn (fnum::wrath_at_c01), self);
 		// sound(self, CHAN_VOICE, "wrath/watt.wav", 1, ATTN_NORM);
 	}
 	qc::sound (self, qk::CHAN_VOICE, qstr::wrath_watt_wav, 1.0f, qk::ATTN_NORM);
@@ -221,13 +223,13 @@ void wrath_pain (Ent self, Ent, float)
 	if (r < 0.0700000003f)
 	{
 		// wrath_pn_a01();
-		game::playFrame (G->wrath_pn_a01);
+		game::playFrame (game::Fn (fnum::wrath_pn_a01));
 		// else
 		// wrath_pn_b01();
 	}
 	else
 	{
-		game::playFrame (G->wrath_pn_b01);
+		game::playFrame (game::Fn (fnum::wrath_pn_b01));
 		// self.pain_finished = time + 3;
 	}
 	self.set (&qfields::pain_finished, G->time + 3.0f);
@@ -334,17 +336,17 @@ void monster_wrath (Ent self)
 	// self.yaw_speed = 35;
 	self.set (&qfields::yaw_speed, 35.0f);
 	// self.th_stand = wrath_stand1;
-	self.set (&qfields::th_stand, G->wrath_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::wrath_stand1));
 	// self.th_walk = wrath_walk01;
-	self.set (&qfields::th_walk, G->wrath_walk01);
+	self.set (&qfields::th_walk, game::Fn (fnum::wrath_walk01));
 	// self.th_run = wrath_run01;
-	self.set (&qfields::th_run, G->wrath_run01);
+	self.set (&qfields::th_run, game::Fn (fnum::wrath_run01));
 	// self.th_missile = wrath_attack;
-	self.set (&qfields::th_missile, G->wrath_attack);
+	self.set (&qfields::th_missile, game::Fn (fnum::wrath_attack));
 	// self.th_pain = wrath_pain;
-	self.set (&qfields::th_pain, G->wrath_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::wrath_pain));
 	// self.th_die = wrath_die02;
-	self.set (&qfields::th_die, G->wrath_die02);
+	self.set (&qfields::th_die, game::Fn (fnum::wrath_die02));
 	// flymonster_start();
 	qc::flymonster_start (self);
 	// };
@@ -445,11 +447,11 @@ void WrathMissile (Ent self, float AttackNumber)
 	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
 	// missile.touch = WrathMissileTouch;
-	Ent (missile).set (&qfields::touch, G->WrathMissileTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::WrathMissileTouch));
 	// missile.nextthink = time + 0.1;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.100000001f);
 	// missile.think = WrathHome;
-	Ent (missile).set (&qfields::think, G->WrathHome);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::WrathHome));
 	// self.attack_finished = time + 2;
 	self.set (&qfields::attack_finished, G->time + 2.0f);
 	// };
@@ -502,7 +504,7 @@ void WrathHome (Ent self)
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = WrathHome;
-	self.set (&qfields::think, G->WrathHome);
+	self.set (&qfields::think, game::Fn (fnum::WrathHome));
 	// };
 }
 
@@ -554,13 +556,13 @@ void WrathMissileTouch ()
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (G->self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
-	game::playFrame (G->s_explode1);
+	game::playFrame (game::Fn (fnum::s_explode1));
 	// };
 }
 

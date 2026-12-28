@@ -33,11 +33,7 @@ struct qgv_ad_ad_subs_soc
 	float ad_skill; // 23898
 	int _23899[1];
 	float ad_developer; // 23900
-	int _23901[123];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[21];
+	int _23901[147];
 	float ad_coop_cvar; // 24048
 	float ad_skill_cvar; // 24049
 	int _24050[2];

@@ -16,9 +16,7 @@ struct qgv_ad_ad_mon_shalrath
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[127];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[798];
+	int _23899[926];
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[79];
 	int ad_MODEL_PROJ_SHAL; // 24905
@@ -28,25 +26,6 @@ struct qgv_ad_ad_mon_shalrath
 	int ad_MODEL_PROJ_SBALL; // 24909
 	int ad_MODEL_PROJ_SEGG; // 24910
 	int ad_MODEL_PROJ_SSHELL; // 24911
-	int _24912[1706];
-	game::Fn ad_ShalCheckAttack; // 26618
-	int _26619[2295];
-	game::Fn ad_shal_stand; // 28914
-	game::Fn ad_shal_walk1; // 28915
-	int _28916[11];
-	game::Fn ad_shal_run1; // 28927
-	int _28928[16];
-	game::Fn ad_shal_attack1; // 28944
-	int _28945[11];
-	game::Fn ad_shal_minion1; // 28956
-	int _28957[10];
-	game::Fn ad_shal_magic; // 28967
-	game::Fn ad_shal_pain1; // 28968
-	int _28969[4];
-	game::Fn ad_shal_pain; // 28973
-	game::Fn ad_shal_death1; // 28974
-	int _28975[6];
-	game::Fn ad_shal_die; // 28981
 };
 
 #endif

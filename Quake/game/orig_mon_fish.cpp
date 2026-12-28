@@ -124,6 +124,8 @@ constexpr int f_pain8 = 5322;
 constexpr int f_pain9 = 5323;
 constexpr int fish_pain = 5324;
 constexpr int monster_fish = 5325;
+constexpr int SUB_Remove = 881;
+constexpr int fish_start = 8387;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -213,14 +215,14 @@ void fish_die (Ent self)
 		// ThrowGib("progs/gib3.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
 		// self.think = SUB_Remove;
-		self.set (&qfields::think, G->SUB_Remove);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// self.nextthink= time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
 		return;
 	}
 	// f_death1();
-	game::playFrame (G->f_death1, self);
+	game::playFrame (game::Fn (fnum::f_death1), self);
 	// };
 }
 
@@ -230,7 +232,7 @@ void fish_pain (Ent, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::fish_pain);
 	// f_pain1();
-	game::playFrame (G->f_pain1);
+	game::playFrame (game::Fn (fnum::f_pain1));
 	// };
 }
 
@@ -279,24 +281,24 @@ void monster_fish (Ent self)
 	// self.health = 25;
 	self.set (&qfields::health, 25.0f);
 	// self.th_stand = f_stand1;
-	self.set (&qfields::th_stand, G->f_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::f_stand1));
 	// self.th_walk = f_walk1;
-	self.set (&qfields::th_walk, G->f_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::f_walk1));
 	// self.th_run = f_run1;
-	self.set (&qfields::th_run, G->f_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::f_run1));
 	// self.th_die = fish_die;
-	self.set (&qfields::th_die, G->fish_die);
+	self.set (&qfields::th_die, game::Fn (fnum::fish_die));
 	// self.th_pain = fish_pain;
-	self.set (&qfields::th_pain, G->fish_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::fish_pain));
 	// self.th_melee = f_attack1;
-	self.set (&qfields::th_melee, G->f_attack1);
+	self.set (&qfields::th_melee, game::Fn (fnum::f_attack1));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = fish_start;
-		self.set (&qfields::use, G->fish_start);
+		self.set (&qfields::use, game::Fn (fnum::fish_start));
 		// return;
 		return;
 	}

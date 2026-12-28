@@ -73,7 +73,7 @@ void earthquake_rumble (Ent self)
 	I (OFS_RETURN) = qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).id ();
 	qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NONE);
 	// self.think = earthquake_rumble;
-	self.set (&qfields::think, G->earthquake_rumble);
+	self.set (&qfields::think, game::Fn (fnum::earthquake_rumble));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// };
@@ -112,7 +112,7 @@ void stop_earthquake (Ent self)
 	// earthquake_active = 0;
 	G->earthquake_active = 0.0f;
 	// self.think = start_earthquake;
-	self.set (&qfields::think, G->start_earthquake);
+	self.set (&qfields::think, game::Fn (fnum::start_earthquake));
 	// if(self.spawnflags & EQ_RANDOM)
 	if ((float)((int)self->spawnflags & (int)qk::EQ_RANDOM) != 0.0f)
 	{
@@ -173,7 +173,7 @@ void earthquake (Ent self)
 	// setsize(self, '0 0 0', '0 0 0');
 	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.think = stop_earthquake;
-	self.set (&qfields::think, G->stop_earthquake);
+	self.set (&qfields::think, game::Fn (fnum::stop_earthquake));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// };
@@ -272,12 +272,12 @@ void trigger_earthquake (Ent self)
 	// self.delay = 1;
 	self.set (&qfields::delay, 1.0f);
 	// self.touch = earthquake_touch;
-	self.set (&qfields::touch, G->earthquake_touch);
+	self.set (&qfields::touch, game::Fn (fnum::earthquake_touch));
 	// if(self.targetname != NULLSTR)
 	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
 		// self.use = rogue_earthquake_use;
-		self.set (&qfields::use, G->rogue_earthquake_use);
+		self.set (&qfields::use, game::Fn (fnum::rogue_earthquake_use));
 		// self.delay = 0;
 		self.set (&qfields::delay, 0.0f);
 	}

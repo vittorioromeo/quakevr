@@ -36,9 +36,7 @@ struct qgv_vr_axestick
 	float cvarh_vr_embed_wound_stream; // 2449
 	int _2450[2736];
 	float vr_throw_bladestuck; // 5186
-	int _5187[328];
-	game::Fn SUB_NullPain; // 5515
-	int _5516[10016];
+	int _5187[10345];
 	float vr_embed_woundruns; // 15532
 	float vr_embed_stabbing; // 15533
 };

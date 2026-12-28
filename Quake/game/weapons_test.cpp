@@ -53,6 +53,11 @@ constexpr int VR_Test_Fling = 3317;
 constexpr int VR_Throw_Test2H_Print = 3318;
 constexpr int VR_Throw_Test2H = 3319;
 constexpr int VR_Throw_TestUp = 3320;
+constexpr int T_MissileTouch = 2856;
+constexpr int GrenadeExplode = 2872;
+constexpr int GrenadeTouch = 2873;
+constexpr int superspike_touch = 2889;
+constexpr int forcegrabbable_touch = 3016;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -681,7 +686,7 @@ void VR_Test_Missiles (float xRockets)
 		Ent (m).set (&qfields::velocity, dir * 1000.0f);
 	}
 	// m.touch = VR_Test_MissileTouch;
-	Ent (m).set (&qfields::touch, G->VR_Test_MissileTouch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::VR_Test_MissileTouch));
 	// string kind = "nail";
 	kind = qstr::nail.id ();
 	// if(xRockets == 2) { kind = "hook"; } else if(xRockets) { kind = "rocket"; }
@@ -801,11 +806,11 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		// m.classname = "grenade";
 		Ent (m).set (&qfields::classname, qstr::grenade);
 		// m.touch = GrenadeTouch;
-		Ent (m).set (&qfields::touch, G->GrenadeTouch);
+		Ent (m).set (&qfields::touch, game::Fn (fnum::GrenadeTouch));
 		// m.nextthink = time + 2.5;
 		Ent (m).set (&qfields::nextthink, G->time + 2.5f);
 		// m.think = GrenadeExplode;
-		Ent (m).set (&qfields::think, G->GrenadeExplode);
+		Ent (m).set (&qfields::think, game::Fn (fnum::GrenadeExplode));
 		// setmodel(m, "progs/grenade.mdl");
 		bi::setmodel (Ent (m), qstr::progs_grenade_mdl);
 		// setsize(m, '0 0 0', '0 0 0');
@@ -815,7 +820,7 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		// m.velocity = dir * 600;
 		Ent (m).set (&qfields::velocity, dir * 600.0f);
 		// VR_Grenade_Make(m, GrenadeExplode, 2.5, TRUE); // (as the launcher's: W_FireGrenade)
-		qc::VR_Grenade_Make (Ent (m), G->GrenadeExplode, 2.5f, 1.0f);
+		qc::VR_Grenade_Make (Ent (m), game::Fn (fnum::GrenadeExplode), 2.5f, 1.0f);
 		// else if(xKind == 4)
 	}
 	else if (xKind == 4.0f)
@@ -844,7 +849,7 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 			// m.classname = "missile";
 			Ent (m).set (&qfields::classname, qstr::missile);
 			// m.touch = T_MissileTouch;
-			Ent (m).set (&qfields::touch, G->T_MissileTouch);
+			Ent (m).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
 			// m.vr_shot_push_kind = 0;
 			Ent (m).set (&qfields::vr_shot_push_kind, 0.0f);
 			// setmodel(m, "progs/missile.mdl");
@@ -856,7 +861,7 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		else if (xKind == 3.0f)
 		{
 			// m.touch = superspike_touch;
-			Ent (m).set (&qfields::touch, G->superspike_touch);
+			Ent (m).set (&qfields::touch, game::Fn (fnum::superspike_touch));
 			// m.vr_shot_push_kind = QVR_SHOTPUSH_SUPERNAIL;
 			Ent (m).set (&qfields::vr_shot_push_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// setmodel(m, "progs/s_spike.mdl");
@@ -1433,7 +1438,7 @@ void VR_Test_Fling (Ent self)
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = (E (e)->touch == G->forcegrabbable_touch) || E (e)->vr_impact.bits ();
+			t1 = (E (e)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (e)->vr_impact.bits ();
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -1617,7 +1622,7 @@ void VR_Throw_Test2H (Ent self)
 	// VR_Throw_TwoHanded(self, g);
 	qc::VR_Throw_TwoHanded (self, Ent (g_));
 	// g.think = VR_Throw_Test2H_Print;
-	Ent (g_).set (&qfields::think, G->VR_Throw_Test2H_Print);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::VR_Throw_Test2H_Print));
 	// g.nextthink = time + 0.01;
 	Ent (g_).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// };
@@ -1652,7 +1657,7 @@ void VR_Throw_TestUp (Ent self)
 		t0 = t0 && t2;
 		if (QI (t0))
 		{
-			t2 = (E (e)->touch == G->forcegrabbable_touch) || E (e)->vr_impact.bits ();
+			t2 = (E (e)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (e)->vr_impact.bits ();
 		}
 		t0 = t0 && t2;
 		if (QI (t0))

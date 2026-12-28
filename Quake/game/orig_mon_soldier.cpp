@@ -147,6 +147,7 @@ constexpr int army_cdie11 = 6101;
 constexpr int army_die = 6102;
 constexpr int monster_army_precache = 6103;
 constexpr int monster_army = 6104;
+constexpr int army_start = 8398;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -214,7 +215,7 @@ static void army_atk5_act (Ent)
 	float t0;
 	qc::ai_face (game::self ());
 	// if(VR_AimCone_Wait(army_atk5, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->army_atk5, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::army_atk5), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -252,7 +253,7 @@ void army_pain (Ent self, Ent, float damage)
 		// self.pain_finished = time + 0.6;
 		self.set (&qfields::pain_finished, G->time + 0.600000024f);
 		// army_pain1();
-		game::playFrame (G->army_pain1);
+		game::playFrame (game::Fn (fnum::army_pain1));
 		// sound(self, CHAN_VOICE, "soldier/pain1.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain1_wav, 1.0f, qk::ATTN_NORM);
 		// };
@@ -264,7 +265,7 @@ void army_pain (Ent self, Ent, float damage)
 		// self.pain_finished = time + 1.1;
 		self.set (&qfields::pain_finished, G->time + 1.10000002f);
 		// army_painb1();
-		game::playFrame (G->army_painb1);
+		game::playFrame (game::Fn (fnum::army_painb1));
 		// sound(self, CHAN_VOICE, "soldier/pain2.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain2_wav, 1.0f, qk::ATTN_NORM);
 		// };
@@ -273,7 +274,7 @@ void army_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 1.1;
 	self.set (&qfields::pain_finished, G->time + 1.10000002f);
 	// army_painc1();
-	game::playFrame (G->army_painc1);
+	game::playFrame (game::Fn (fnum::army_painc1));
 	// sound(self, CHAN_VOICE, "soldier/pain2.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain2_wav, 1.0f, qk::ATTN_NORM);
 	// };
@@ -464,12 +465,12 @@ void army_die ()
 	if (QI (t0))
 	{
 		// army_die1();
-		game::playFrame (G->army_die1);
+		game::playFrame (game::Fn (fnum::army_die1));
 		// };
 		return;
 	}
 	// army_cdie1();
-	game::playFrame (G->army_cdie1);
+	game::playFrame (game::Fn (fnum::army_cdie1));
 	// };
 }
 
@@ -550,26 +551,26 @@ void monster_army ()
 	// self.health = 30;
 	game::self ().set (&qfields::health, 30.0f);
 	// self.th_stand = army_stand1;
-	game::self ().set (&qfields::th_stand, G->army_stand1);
+	game::self ().set (&qfields::th_stand, game::Fn (fnum::army_stand1));
 	// self.th_walk = army_walk1;
-	game::self ().set (&qfields::th_walk, G->army_walk1);
+	game::self ().set (&qfields::th_walk, game::Fn (fnum::army_walk1));
 	// self.th_run = army_run1;
-	game::self ().set (&qfields::th_run, G->army_run1);
+	game::self ().set (&qfields::th_run, game::Fn (fnum::army_run1));
 	// self.th_missile = army_atk1;
-	game::self ().set (&qfields::th_missile, G->army_atk1);
+	game::self ().set (&qfields::th_missile, game::Fn (fnum::army_atk1));
 	// self.th_vrshove = army_shove1;
-	game::self ().set (&qfields::th_vrshove, G->army_shove1);
+	game::self ().set (&qfields::th_vrshove, game::Fn (fnum::army_shove1));
 	// self.th_pain = army_pain;
-	game::self ().set (&qfields::th_pain, G->army_pain);
+	game::self ().set (&qfields::th_pain, game::Fn (fnum::army_pain));
 	// self.th_die = army_die;
-	game::self ().set (&qfields::th_die, G->army_die);
+	game::self ().set (&qfields::th_die, game::Fn (fnum::army_die));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (game::self ());
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = army_start;
-		game::self ().set (&qfields::use, G->army_start);
+		game::self ().set (&qfields::use, game::Fn (fnum::army_start));
 		// return;
 		return;
 	}
@@ -582,7 +583,7 @@ void monster_army ()
 	// setsize(self, '-12 -12 -24', '12 12 27');
 	bi::setsize (G->self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 27.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_army, $painb7, army_painb7); // VR: knocked down (vr_knockdown.qc): sat on the floor: painb7 on rises
-	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_army, 52.0f, G->army_painb7);
+	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_army, 52.0f, game::Fn (fnum::army_painb7));
 	// walkmonster_start();
 	qc::walkmonster_start (game::self ());
 	// };
@@ -644,7 +645,7 @@ static constexpr game::Frame frames_orig_mon_soldier[] = {
 	{fnum::army_atk4, 84, fnum::army_atk5, [] (Ent self) { qc::ai_face (self); }}, // $shoot4
 	{fnum::army_atk5, 85, fnum::army_atk6, army_atk5_act}, // $shoot5
 	{fnum::army_atk6, 86, fnum::army_atk7, [] (Ent self) { qc::ai_face (self); qc::army_burst (); }}, // $shoot6
-	{fnum::army_atk7, 87, fnum::army_atk8, [] (Ent self) { QCPP_VM (); qc::ai_face (self); qc::army_burst (); qc::SUB_CheckRefire (game::self (), G->army_atk1); }}, // $shoot7
+	{fnum::army_atk7, 87, fnum::army_atk8, [] (Ent self) { QCPP_VM (); qc::ai_face (self); qc::army_burst (); qc::SUB_CheckRefire (game::self (), game::Fn (fnum::army_atk1)); }}, // $shoot7
 	{fnum::army_atk8, 88, fnum::army_atk9, [] (Ent self) { qc::ai_face (self); }}, // $shoot8
 	{fnum::army_atk9, 89, fnum::army_run1, [] (Ent self) { qc::ai_face (self); }}, // $shoot9
 

@@ -41,6 +41,7 @@ constexpr int flymonster_start_go = 2455;
 constexpr int flymonster_start = 2456;
 constexpr int swimmonster_start_go = 2457;
 constexpr int swimmonster_start = 2458;
+constexpr int FoundTarget = 629;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -105,7 +106,7 @@ void monster_use (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = FoundTarget;
-	self.set (&qfields::think, G->FoundTarget);
+	self.set (&qfields::think, game::Fn (fnum::FoundTarget));
 	// };
 }
 
@@ -200,7 +201,7 @@ void walkmonster_start_go ()
 	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// self.use = monster_use;
-	game::self ().set (&qfields::use, G->monster_use);
+	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
 	// self.flags = self.flags | FL_MONSTER;
 	t1 = QCPP_ADDRESS (G->self, fld::flags, 186732);
 	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)qk::FL_MONSTER)));
@@ -274,10 +275,10 @@ void walkmonster_start_go ()
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = FoundTarget;
-		game::self ().set (&qfields::think, G->FoundTarget);
+		game::self ().set (&qfields::think, game::Fn (fnum::FoundTarget));
 		// }else if(self.think != self.th_run){
 	}
-	else if (E (G->self)->think != E (G->self)->th_run && E (G->self)->think != G->FoundTarget &&
+	else if (E (G->self)->think != E (G->self)->th_run && E (G->self)->think != game::Fn (fnum::FoundTarget) &&
 	         !qc::VR_Stealth_Waking (game::self ()))
 	{
 		// self.enemy = world;
@@ -298,13 +299,13 @@ void walkmonster_start (Ent self)
 	const FnFrame frame (fnum::walkmonster_start);
 	float t0, t1;
 	// if(MG_MonsterPrepare(walkmonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare (self, G->walkmonster_start_go) != 0.0f;
+	t0 = qc::MG_MonsterPrepare (self, game::Fn (fnum::walkmonster_start_go)) != 0.0f;
 	if (QI (t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(walkmonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare (self, G->walkmonster_start_go) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare (self, game::Fn (fnum::walkmonster_start_go)) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -320,7 +321,7 @@ void walkmonster_start (Ent self)
 	t1 = QF (QCPP_ADDRESS (self, fld::flags, 186839));
 	QCPP_STOREP (QI (t1), QI ((float)((int)self->flags | (int)qk::FL_MONSTER)));
 	// self.think = walkmonster_start_go;
-	self.set (&qfields::think, G->walkmonster_start_go);
+	self.set (&qfields::think, game::Fn (fnum::walkmonster_start_go));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)) && !intermission_running)
 	t0 = !qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN);
 	if (t0 && (!G->intermission_running))
@@ -361,7 +362,7 @@ void flymonster_start_go ()
 	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// self.use = monster_use;
-	game::self ().set (&qfields::use, G->monster_use);
+	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
 	// self.flags = self.flags | FL_FLY;
 	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_FLY));
 	// self.flags = self.flags | FL_MONSTER;
@@ -448,12 +449,12 @@ void flymonster_start_go ()
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = FoundTarget;
-		game::self ().set (&qfields::think, G->FoundTarget);
+		game::self ().set (&qfields::think, game::Fn (fnum::FoundTarget));
 		// };
 		return;
 	}
 	// }else if(self.think != self.th_run){
-	if (E (G->self)->think != E (G->self)->th_run && E (G->self)->think != G->FoundTarget &&
+	if (E (G->self)->think != E (G->self)->th_run && E (G->self)->think != game::Fn (fnum::FoundTarget) &&
 	    !qc::VR_Stealth_Waking (game::self ()))
 	{
 		// self.enemy = world;
@@ -469,13 +470,13 @@ void flymonster_start (Ent self)
 	const FnFrame frame (fnum::flymonster_start);
 	float t0, t1;
 	// if(MG_MonsterPrepare(flymonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare (self, G->flymonster_start_go) != 0.0f;
+	t0 = qc::MG_MonsterPrepare (self, game::Fn (fnum::flymonster_start_go)) != 0.0f;
 	if (QI (t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(flymonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare (self, G->flymonster_start_go) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare (self, game::Fn (fnum::flymonster_start_go)) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -493,7 +494,7 @@ void flymonster_start (Ent self)
 	t1 = QF (QCPP_ADDRESS (self, fld::flags, 186998));
 	QCPP_STOREP (QI (t1), QI ((float)((int)self->flags | (int)qk::FL_MONSTER)));
 	// self.think = flymonster_start_go;
-	self.set (&qfields::think, G->flymonster_start_go);
+	self.set (&qfields::think, game::Fn (fnum::flymonster_start_go));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)) && !intermission_running)
 	t0 = !qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN);
 	if (t0 && (!G->intermission_running))
@@ -542,7 +543,7 @@ void swimmonster_start_go ()
 	// self.view_ofs = '0 0 10';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 10.0f));
 	// self.use = monster_use;
-	game::self ().set (&qfields::use, G->monster_use);
+	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
 	// self.flags = self.flags | FL_SWIM;
 	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_SWIM));
 	// self.flags = self.flags | FL_MONSTER;
@@ -604,10 +605,10 @@ void swimmonster_start_go ()
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = FoundTarget;
-		game::self ().set (&qfields::think, G->FoundTarget);
+		game::self ().set (&qfields::think, game::Fn (fnum::FoundTarget));
 		// }else if(self.think != self.th_run){
 	}
-	else if (E (G->self)->think != E (G->self)->th_run && E (G->self)->think != G->FoundTarget &&
+	else if (E (G->self)->think != E (G->self)->th_run && E (G->self)->think != game::Fn (fnum::FoundTarget) &&
 	         !qc::VR_Stealth_Waking (game::self ()))
 	{
 		// self.enemy = world;
@@ -629,13 +630,13 @@ void swimmonster_start (Ent self)
 	float t0;
 	int t1;
 	// if(MG_MonsterPrepare(swimmonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare (self, G->swimmonster_start_go) != 0.0f;
+	t0 = qc::MG_MonsterPrepare (self, game::Fn (fnum::swimmonster_start_go)) != 0.0f;
 	if (QI (t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(swimmonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare (self, G->swimmonster_start_go) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare (self, game::Fn (fnum::swimmonster_start_go)) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -651,7 +652,7 @@ void swimmonster_start (Ent self)
 	t1 = QCPP_ADDRESS (self, fld::nextthink, 187147);
 	QCPP_STOREP (t1, QI (t0));
 	// self.think = swimmonster_start_go;
-	self.set (&qfields::think, G->swimmonster_start_go);
+	self.set (&qfields::think, game::Fn (fnum::swimmonster_start_go));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)) && !intermission_running)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))

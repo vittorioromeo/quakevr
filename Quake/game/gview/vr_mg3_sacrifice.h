@@ -18,16 +18,6 @@ struct qgv_vr_mg3_sacrifice
 	game::Ent activator; // 682
 	int _683[21846];
 	float mg3_sacrifices; // 22529
-	int _22530[2];
-	game::Fn sacrifice_gib; // 22532
-	game::Fn sacrifice_die; // 22533
-	game::Fn sacrifice_animate; // 22534
-	game::Fn sacrifice_think; // 22535
-	int _22536[2];
-	game::Fn sacrifice_counter_use; // 22538
-	int _22539[1];
-	game::Fn check_sacrifices_think; // 22540
-	game::Fn check_sacrifices_touch; // 22541
 };
 
 #endif

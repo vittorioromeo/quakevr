@@ -28,34 +28,6 @@ struct qgv_copper_cu_m_demon
 	game::Str cu_string_null; // 47725
 	int _47726[17];
 	float cu_enemy_range; // 47743
-	int _47744[193];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[956];
-	game::Fn cu_demon1_stand1; // 48894
-	int _48895[12];
-	game::Fn cu_demon1_walk1; // 48907
-	int _48908[7];
-	game::Fn cu_demon1_run1; // 48915
-	int _48916[11];
-	game::Fn cu_demon1_pain1; // 48927
-	int _48928[5];
-	game::Fn cu_demon1_pain; // 48933
-	game::Fn cu_demon1_die1; // 48934
-	int _48935[8];
-	game::Fn cu_demon_die; // 48943
-	game::Fn cu_demon1_jump1; // 48944
-	int _48945[9];
-	game::Fn cu_demon1_jump11; // 48954
-	int _48955[1];
-	game::Fn cu_demon1_airthink; // 48956
-	int _48957[1];
-	game::Fn cu_Demon_JumpTouch; // 48958
-	int _48959[4];
-	game::Fn cu_demon1_atta1; // 48963
-	int _48964[16];
-	game::Fn cu_DemonCheckAttack; // 48980
-	game::Fn cu_monster_demon_spawn; // 48981
-	game::Fn cu_monster_demon_spawner; // 48982
 };
 
 #endif

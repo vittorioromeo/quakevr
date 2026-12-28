@@ -18,56 +18,10 @@ struct qgv_ad_ad_mon_swampling
 	glm::vec3 v_right; // 65
 	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[37];
+	int _634[23428];
 	float ad_engine; // 24062
 	int _24063[841];
 	int ad_MODEL_PROJ_SWAMP; // 24904
-	int _24905[1753];
-	game::Fn ad_SwamplingCheckAttack; // 26658
-	int _26659[7262];
-	game::Fn ad_swampling_idle1; // 33921
-	int _33922[12];
-	game::Fn ad_swampling_walk1; // 33934
-	int _33935[5];
-	game::Fn ad_swampling_runp1; // 33940
-	int _33941[13];
-	game::Fn ad_swampling_run1; // 33954
-	int _33955[7];
-	game::Fn ad_swampling_slide1; // 33962
-	int _33963[5];
-	game::Fn ad_swampling_spit1; // 33968
-	int _33969[2];
-	game::Fn ad_swampling_spit4; // 33971
-	int _33972[6];
-	game::Fn ad_swampling_bite1; // 33978
-	game::Fn ad_swampling_bite2; // 33979
-	int _33980[5];
-	game::Fn ad_swampling_JumpTouch; // 33985
-	game::Fn ad_swampling_leap1; // 33986
-	int _33987[1];
-	game::Fn ad_swampling_leap3; // 33988
-	int _33989[3];
-	game::Fn ad_swampling_leap7; // 33992
-	int _33993[2];
-	game::Fn ad_swampling_idleup1; // 33995
-	int _33996[5];
-	game::Fn ad_swampling_droptouch; // 34001
-	game::Fn ad_swampling_drop1; // 34002
-	int _34003[4];
-	game::Fn ad_swampling_wakeup; // 34007
-	int _34008[1];
-	game::Fn ad_swampling_grow1; // 34009
-	int _34010[9];
-	game::Fn ad_swampling_pain1; // 34019
-	int _34020[1];
-	game::Fn ad_swampling_pain; // 34021
-	game::Fn ad_swampling_die1; // 34022
-	int _34023[5];
-	game::Fn ad_swampling_dieB1; // 34028
-	int _34029[6];
-	game::Fn ad_swampling_die; // 34035
 };
 
 #endif

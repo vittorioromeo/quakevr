@@ -55,6 +55,9 @@ constexpr int MG3_CT_Spawn = 9333;
 constexpr int MG3_CT_AnywhereStep = 9334;
 constexpr int MG3_CT_MapStep = 9335;
 constexpr int MG3_ChthonTestFrame = 9336;
+constexpr int SUB_Null = 879;
+constexpr int monster_use = 2451;
+constexpr int boss_final_awake = 9060;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -553,7 +556,7 @@ float MG3_CT_Ready (Ent c)
 	if (QI (t0))
 	{
 		// c.think != SUB_Null && c.frame >= MG3_CT_WALK1;
-		t1 = E (c)->think != G->SUB_Null;
+		t1 = E (c)->think != game::Fn (fnum::SUB_Null);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -750,7 +753,7 @@ void MG3_CT_AfterFit (Ent c, Ent p)
 			t0 = G->mg3ct_tele == 1.0f;
 			if (QI (t0))
 			{
-				t1 = E (c)->think != G->SUB_Null;
+				t1 = E (c)->think != game::Fn (fnum::SUB_Null);
 			}
 			t0 = t0 && t1;
 			if (QI (t0))
@@ -817,7 +820,7 @@ void MG3_CT_FightStep (Ent p)
 				// c.think == SUB_Null, c.mg3_chthon_immune, c.frame));
 				bi::sprintf (qstr::he_was_never_ready_for_fit,
 				             G->mg3ct_k,
-				             float (E (c)->think == G->SUB_Null),
+				             float (E (c)->think == game::Fn (fnum::SUB_Null)),
 				             E (c)->mg3_chthon_immune,
 				             E (c)->frame);
 				qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
@@ -941,7 +944,7 @@ void MG3_CT_FightStep (Ent p)
 		qc::VR_Test_Check (near_, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(c.think == SUB_Null && c.mg3_chthon_immune && c.frame == 0, "he sank and waits, immune");
 		t1 = E (c)->mg3_chthon_immune;
-		t0 = (E (c)->think == G->SUB_Null) && t1;
+		t0 = (E (c)->think == game::Fn (fnum::SUB_Null)) && t1;
 		if (QI (t0))
 		{
 			t1 = E (c)->frame == 0.0f;
@@ -962,7 +965,7 @@ void MG3_CT_FightStep (Ent p)
 		// entity bp = find(world, classname, "info_boss_teleport_boss");
 		bp = bi::find (G->world, fld::classname, qstr::info_boss_teleport_boss).ofs ();
 		// if(c.think == SUB_Null)
-		t0 = E (c)->think == G->SUB_Null;
+		t0 = E (c)->think == game::Fn (fnum::SUB_Null);
 		if (QI (t0))
 		{
 			// if(time - mg3ct_waited > 30)
@@ -1243,9 +1246,9 @@ void MG3_CT_AnywhereStep (Ent p)
 		qc::MG3_CT_Target (qstr::mg3ct_w2, game::Fn (G->MG3_CT_W2_));
 		// MG3_CT_Target("mg3ct_w3", MG3_CT_W3); MG3_CT_Target("mg3ct_tele", MG3_CT_Tele);
 		qc::MG3_CT_Target (qstr::mg3ct_w3, game::Fn (G->MG3_CT_W3_));
-		qc::MG3_CT_Target (qstr::mg3ct_tele, G->MG3_CT_Tele);
+		qc::MG3_CT_Target (qstr::mg3ct_tele, game::Fn (fnum::MG3_CT_Tele));
 		// MG3_CT_Target("mg3ct_used", MG3_CT_Used);
-		qc::MG3_CT_Target (qstr::mg3ct_used, G->MG3_CT_Used);
+		qc::MG3_CT_Target (qstr::mg3ct_used, game::Fn (fnum::MG3_CT_Used));
 		// mg3ct_w1 = mg3ct_w2 = mg3ct_w3 = mg3ct_tele = mg3ct_used = 0;
 		G->mg3ct_used = 0.0f;
 		G->mg3ct_tele = 0.0f;
@@ -1304,7 +1307,7 @@ void MG3_CT_AnywhereStep (Ent p)
 	if (G->mg3ct_step == 2.0f)
 	{
 		// VR_Test_Check(c.use == monster_use && c.health == 12000 && c.frame < MG3_CT_WALK1 && c.enemy == p, "woken at you: rising, 12000 health");
-		t0 = E (c)->use == G->monster_use;
+		t0 = E (c)->use == game::Fn (fnum::monster_use);
 		if (QI (t0))
 		{
 			t1 = E (c)->health == 12000.0f;
@@ -1370,7 +1373,7 @@ void MG3_CT_MapStep (Ent p)
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (c)->use == G->boss_final_awake;
+			t1 = E (c)->use == game::Fn (fnum::boss_final_awake);
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -1454,7 +1457,7 @@ void MG3_CT_MapStep (Ent p)
 	if (G->mg3ct_step == 31.0f)
 	{
 		// VR_Test_Check(c.use == monster_use && c.health == 12000 && c.enemy == p, "the trigger woke him at you");
-		t0 = E (c)->use == G->monster_use;
+		t0 = E (c)->use == game::Fn (fnum::monster_use);
 		if (QI (t0))
 		{
 			t1 = E (c)->health == 12000.0f;

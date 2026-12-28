@@ -20,21 +20,12 @@ struct qgv_ad_ad_ai_minions
 	glm::vec3 trace_endpos; // 71
 	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[798];
+	int _634[24191];
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[85];
 	int ad_MODEL_PROJ_SSHELL; // 24911
 	int _24912[27];
 	int ad_MODEL_PROJ_WSHELL; // 24939
-	int _24940[1604];
-	game::Fn ad_touch_minionspace; // 26544
-	int _26545[4];
-	game::Fn ad_Explode_Egg; // 26549
-	game::Fn ad_Hatch_Egg; // 26550
 };
 
 #endif

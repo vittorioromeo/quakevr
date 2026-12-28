@@ -22,36 +22,7 @@ struct qgv_rogue_mummy
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[2267];
 	float cvarh_vr_knockdown_chance_mummy; // 2901
-	int _2902[2614];
-	game::Fn SUB_Remove; // 5516
-	int _5517[15874];
-	game::Fn mummy_stand1; // 21391
-	int _21392[14];
-	game::Fn mummy_walk1; // 21406
-	int _21407[18];
-	game::Fn mummy_run1; // 21425
-	int _21426[17];
-	game::Fn mummyGrenadeTouch; // 21443
-	int _21444[1];
-	game::Fn mummy_atta1; // 21445
-	int _21446[12];
-	game::Fn mummy_attb1; // 21458
-	int _21459[13];
-	game::Fn mummy_attc1; // 21472
-	int _21473[11];
-	game::Fn mummy_missile; // 21484
-	game::Fn mummy_paina1; // 21485
-	int _21486[11];
-	game::Fn mummy_painb1; // 21497
-	int _21498[27];
-	game::Fn mummy_painc1; // 21525
-	int _21526[17];
-	game::Fn mummy_paind1; // 21543
-	int _21544[21];
-	game::Fn mummy_paine11; // 21565
-	game::Fn mummy_paine12; // 21566
-	game::Fn mummy_paine13; // 21567
-	int _21568[17];
+	int _2902[18683];
 	game::Fn mummy_die; // 21585
 	game::Fn mummy_pain; // 21586
 	game::Fn mummy_sleep; // 21587

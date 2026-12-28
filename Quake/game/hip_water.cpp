@@ -89,7 +89,7 @@ void func_bobbingwater (Ent self)
 	// setmodel(self,self.model);
 	bi::setmodel (self, self->model);
 	// self.think = bobbingwater_think;
-	self.set (&qfields::think, G->bobbingwater_think);
+	self.set (&qfields::think, game::Fn (fnum::bobbingwater_think));
 	// self.count = 0;
 	self.set (&qfields::count, 0.0f);
 	// self.cnt = self.size_z / 2;

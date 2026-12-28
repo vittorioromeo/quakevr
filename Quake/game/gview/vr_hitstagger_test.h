@@ -19,9 +19,7 @@ struct qgv_vr_hitstagger_test
 	float cvarh_vr_hit_stagger_throw_ref; // 2783
 	int _2784[891];
 	float cvarh_vr_test_throw_up_speed; // 3675
-	int _3676[10537];
-	game::Fn forcegrabbable_touch; // 14213
-	int _14214[8984];
+	int _3676[19522];
 	float vr_hst_test; // 23198
 };
 

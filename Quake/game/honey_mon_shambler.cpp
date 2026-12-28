@@ -25,6 +25,13 @@ namespace qb
 namespace fnum
 {
 constexpr int shambler_start = 8397;
+constexpr int sham_stand1 = 5887;
+constexpr int sham_walk1 = 5904;
+constexpr int sham_run1 = 5916;
+constexpr int sham_melee = 5953;
+constexpr int sham_magic1 = 5955;
+constexpr int sham_pain = 5971;
+constexpr int sham_die = 5985;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -75,19 +82,19 @@ void shambler_start ()
 		// n.health = 600;
 		Ent (n).set (&qfields::health, 600.0f);
 		// n.th_stand = sham_stand1;
-		Ent (n).set (&qfields::th_stand, G->sham_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::sham_stand1));
 		// n.th_walk = sham_walk1;
-		Ent (n).set (&qfields::th_walk, G->sham_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::sham_walk1));
 		// n.th_run = sham_run1;
-		Ent (n).set (&qfields::th_run, G->sham_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::sham_run1));
 		// n.th_die = sham_die;
-		Ent (n).set (&qfields::th_die, G->sham_die);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::sham_die));
 		// n.th_melee = sham_melee;
-		Ent (n).set (&qfields::th_melee, G->sham_melee);
+		Ent (n).set (&qfields::th_melee, game::Fn (fnum::sham_melee));
 		// n.th_missile = sham_magic1;
-		Ent (n).set (&qfields::th_missile, G->sham_magic1);
+		Ent (n).set (&qfields::th_missile, game::Fn (fnum::sham_magic1));
 		// n.th_pain = sham_pain;
-		Ent (n).set (&qfields::th_pain, G->sham_pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::sham_pain));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

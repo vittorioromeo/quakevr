@@ -14,10 +14,6 @@ struct qgv_copper_cu_item_health_armor
 	float coop; // 36
 	int _37[596];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47447];
-	game::Fn cu_health_touch; // 48081
-	int _48082[3];
-	game::Fn cu_armor_touch; // 48085
 };
 
 #endif

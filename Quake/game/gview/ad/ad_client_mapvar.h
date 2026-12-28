@@ -18,15 +18,9 @@ struct qgv_ad_ad_client_mapvar
 	float ad_developer; // 23900
 	int _23901[150];
 	float ad_mapvar_cvar; // 24051
-	int _24052[1440];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1189];
+	int _24052[2630];
 	float ad_bitflags[24]; // 26682
 	float ad_mapvar[6]; // 26706
-	int _26712[4];
-	game::Fn ad_trigger_mapvar_base_use; // 26716
-	int _26717[1];
-	game::Fn ad_trigger_mapvar_multiple_fire; // 26718
 };
 
 #endif

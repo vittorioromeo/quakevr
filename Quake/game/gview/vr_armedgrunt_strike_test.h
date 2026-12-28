@@ -24,9 +24,7 @@ struct qgv_vr_armedgrunt_strike_test
 	float cvarh_vr_agrunt_strike_beat; // 1768
 	int _1769[1935];
 	float cvarh_vr_timescale; // 3704
-	int _3705[1809];
-	game::Fn SUB_Null; // 5514
-	int _5515[10396];
+	int _3705[12206];
 	glm::vec3 vr_hr_at; // 15911
 	int _15914[21494];
 	float vr_ag_feedbacks; // 37408

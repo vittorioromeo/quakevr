@@ -24,35 +24,6 @@ struct qgv_ad_ad_player
 	int ad_SBUBBLE_DROWN; // 24970
 	int _24971[991];
 	int ad_SOUND_AXE_PLAYER; // 25962
-	int _25963[855];
-	game::Fn ad_player_stand1; // 26818
-	int _26819[207];
-	game::Fn ad_player_run; // 27026
-	int _27027[55];
-	game::Fn ad_player_run_nofeet; // 27082
-	game::Fn ad_player_grapple4; // 27083
-	game::Fn ad_player_grapple5; // 27084
-	int _27085[1];
-	game::Fn ad_player_grapple3; // 27086
-	int _27087[37];
-	game::Fn ad_misc_bubble_bob; // 27124
-	game::Fn ad_death_bubble_spawn; // 27125
-	int _27126[2];
-	game::Fn ad_player_pain1; // 27128
-	int _27129[5];
-	game::Fn ad_player_axpain1; // 27134
-	int _27135[6];
-	game::Fn ad_player_diea1; // 27141
-	int _27142[10];
-	game::Fn ad_player_dieb1; // 27152
-	int _27153[8];
-	game::Fn ad_player_diec1; // 27161
-	int _27162[14];
-	game::Fn ad_player_died1; // 27176
-	int _27177[8];
-	game::Fn ad_player_diee1; // 27185
-	int _27186[8];
-	game::Fn ad_player_die_ax1; // 27194
 };
 
 #endif

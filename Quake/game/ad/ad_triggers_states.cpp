@@ -53,6 +53,8 @@ constexpr int ad_multi_killed = 10843;
 constexpr int ad_multi_use = 10844;
 constexpr int ad_multi_touch = 10845;
 constexpr int ad_multi_wait = 10846;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -220,7 +222,7 @@ void ad_trigger_bmodel_inview ()
 	}
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_trigger_bmodel_inview;
-	game::self ().set (&qfields::think, G->ad_trigger_bmodel_inview);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_trigger_bmodel_inview));
 	// };
 }
 
@@ -528,7 +530,7 @@ void ad_trigger_bmodel_delay ()
 	t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 510075));
 	QCPP_STOREP (QI (t1), QI (t0));
 	// self.ad_estate_use = ad_trigger_bmodel_use;
-	game::self ().set (&qfields::ad_estate_use, G->ad_trigger_bmodel_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_bmodel_use));
 	// self.ad_attack_finished = 0;
 	game::self ().set (&qfields::ad_attack_finished, 0.0f);
 	// self.ad_estate = ad_ESTATE_ON;
@@ -543,7 +545,7 @@ void ad_trigger_bmodel_delay ()
 		                   (float)((int)(float)((int)E (G->self)->spawnflags | (int)qk::ad_TRIG_NOTOUCH) |
 		                           (int)qk::ad_TRIG_NODAMAGE));
 		// self.ad_estate_use = ad_trigger_bmodel_inview;
-		game::self ().set (&qfields::ad_estate_use, G->ad_trigger_bmodel_inview);
+		game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_bmodel_inview));
 		// self.ad_estate_use();
 		QCALLD (E (G->self)->ad_estate_use);
 		// return;
@@ -561,7 +563,7 @@ void ad_trigger_bmodel_delay ()
 		// self.max_health = self.health;   // save health for later
 		game::self ().set (&qfields::max_health, E (G->self)->health);
 		// self.ad_th_die = ad_trigger_bmodel_killed; // damage trigger
-		game::self ().set (&qfields::ad_th_die, G->ad_trigger_bmodel_killed);
+		game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_trigger_bmodel_killed));
 		// else {
 		// if ( !(self.spawnflags & ad_TRIG_NOTOUCH) || self.spawnflags & ad_TRIG_ALWAYTOUCH) {
 	}
@@ -577,7 +579,7 @@ void ad_trigger_bmodel_delay ()
 			// if (!self.touch) self.touch = ad_trigger_bmodel_touch;
 			if (!E (G->self)->touch)
 			{
-				game::self ().set (&qfields::touch, G->ad_trigger_bmodel_touch);
+				game::self ().set (&qfields::touch, game::Fn (fnum::ad_trigger_bmodel_touch));
 			}
 			// ad_trigger_bmodel_restore();
 		}
@@ -645,7 +647,7 @@ void ad_trigger_bmodel_disable (Ent self)
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// };
 }
 
@@ -669,18 +671,18 @@ void ad_trigger_bmodel_default (Ent self)
 	// self.ad_classgroup = ad_CG_TRIGGERS;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TRIGGERS);
 	// self.ad_estate_on = ad_trigger_bmodel_on;
-	self.set (&qfields::ad_estate_on, G->ad_trigger_bmodel_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_trigger_bmodel_on));
 	// self.ad_estate_off = ad_trigger_bmodel_off;
-	self.set (&qfields::ad_estate_off, G->ad_trigger_bmodel_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_trigger_bmodel_off));
 	// if (!self.ad_estate_fire) self.ad_estate_fire = ad_trigger_bmodel_fire;
 	if (!self->ad_estate_fire)
 	{
-		self.set (&qfields::ad_estate_fire, G->ad_trigger_bmodel_fire);
+		self.set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_bmodel_fire));
 	}
 	// self.ad_estate_disable = ad_trigger_bmodel_disable;
-	self.set (&qfields::ad_estate_disable, G->ad_trigger_bmodel_disable);
+	self.set (&qfields::ad_estate_disable, game::Fn (fnum::ad_trigger_bmodel_disable));
 	// self.ad_estate_reset = ad_trigger_bmodel_reset;
-	self.set (&qfields::ad_estate_reset, G->ad_trigger_bmodel_reset);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trigger_bmodel_reset));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// ad_trigger_bmodel_volume(1);
@@ -698,17 +700,17 @@ void ad_trigger_bmodel_setup ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_bmodel_delay;
-	game::self ().set (&qfields::ad_estate_use, G->ad_trigger_bmodel_delay);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_bmodel_delay));
 	// if (self.spawnflags & ad_ENT_STARTOFF) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		// self.ad_estate_use = ad_trigger_bmodel_delay;
-		game::self ().set (&qfields::ad_estate_use, G->ad_trigger_bmodel_delay);
+		game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_bmodel_delay));
 		// self.ad_estate_on = ad_trigger_bmodel_delay;
-		game::self ().set (&qfields::ad_estate_on, G->ad_trigger_bmodel_delay);
+		game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_trigger_bmodel_delay));
 		// self.ad_estate_off();
 		QCALLD (E (G->self)->ad_estate_off);
 		// };

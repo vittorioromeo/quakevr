@@ -12,14 +12,6 @@ struct qgv_ad_ad_func_insvolume
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[25460];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1993];
-	game::Fn ad_func_insvolume_touch; // 27486
-	game::Fn ad_func_insvolume_on; // 27487
-	game::Fn ad_func_insvolume_off; // 27488
-	game::Fn ad_func_insvolume_controller_think; // 27489
-	game::Fn ad_func_insvolume_controller_setup; // 27490
 };
 
 #endif

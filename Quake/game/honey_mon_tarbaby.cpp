@@ -25,6 +25,10 @@ namespace qb
 namespace fnum
 {
 constexpr int tarbaby_start = 8399;
+constexpr int tbaby_walk1 = 6115;
+constexpr int tbaby_run1 = 6140;
+constexpr int tbaby_jump1 = 6170;
+constexpr int tbaby_die1 = 6176;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -77,15 +81,15 @@ void tarbaby_start ()
 		// n.th_stand = tbaby_stand1;
 		Ent (n).set (&qfields::th_stand, G->tbaby_stand1);
 		// n.th_walk = tbaby_walk1;
-		Ent (n).set (&qfields::th_walk, G->tbaby_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::tbaby_walk1));
 		// n.th_run = tbaby_run1;
-		Ent (n).set (&qfields::th_run, G->tbaby_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::tbaby_run1));
 		// n.th_missile = tbaby_jump1;
-		Ent (n).set (&qfields::th_missile, G->tbaby_jump1);
+		Ent (n).set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));
 		// n.th_melee = tbaby_jump1;
-		Ent (n).set (&qfields::th_melee, G->tbaby_jump1);
+		Ent (n).set (&qfields::th_melee, game::Fn (fnum::tbaby_jump1));
 		// n.th_die = tbaby_die1;
-		Ent (n).set (&qfields::th_die, G->tbaby_die1);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::tbaby_die1));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

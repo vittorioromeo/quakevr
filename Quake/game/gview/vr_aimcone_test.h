@@ -27,9 +27,7 @@ struct qgv_vr_aimcone_test
 	float vr_aimcone_last_wait; // 5340
 	int _5341[1];
 	float vr_aimcone_waits; // 5342
-	int _5343[8];
-	game::Fn VR_AimCone_HoldThink; // 5351
-	int _5352[13068];
+	int _5343[13077];
 	game::Ent vr_act_mon; // 18420
 	float vr_act_angle; // 18421
 	float vr_act_dist; // 18422

@@ -172,7 +172,7 @@ float OrbCheckAttack ()
 			// self.attack_state = AS_STRAIGHT;
 			game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 			// orb_run1(); // (upstream: wiz_run1)
-			game::playFrame (G->orb_run1);
+			game::playFrame (game::Fn (fnum::orb_run1));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -203,7 +203,7 @@ float OrbCheckAttack ()
 			// self.attack_state = AS_STRAIGHT;
 			game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 			// orb_run1();
-			game::playFrame (G->orb_run1);
+			game::playFrame (game::Fn (fnum::orb_run1));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -252,7 +252,7 @@ float OrbCheckAttack ()
 		// self.attack_state = AS_STRAIGHT;
 		game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// orb_run1();
-		game::playFrame (G->orb_run1);
+		game::playFrame (game::Fn (fnum::orb_run1));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -262,7 +262,7 @@ float OrbCheckAttack ()
 		// self.attack_state = AS_SLIDING;
 		game::self ().set (&qfields::attack_state, qk::AS_SLIDING);
 		// orb_side1();
-		game::playFrame (G->orb_side1);
+		game::playFrame (game::Fn (fnum::orb_side1));
 	}
 	// return FALSE;
 	return 0.0f;
@@ -279,14 +279,14 @@ void OrbAttackFinished (Ent self)
 		// self.attack_state = AS_STRAIGHT;
 		self.set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// self.think = orb_run1;
-		self.set (&qfields::think, G->orb_run1);
+		self.set (&qfields::think, game::Fn (fnum::orb_run1));
 		// };
 		return;
 	}
 	// self.attack_state = AS_SLIDING;
 	self.set (&qfields::attack_state, qk::AS_SLIDING);
 	// self.think = orb_side1;
-	self.set (&qfields::think, G->orb_side1);
+	self.set (&qfields::think, game::Fn (fnum::orb_side1));
 	// };
 }
 
@@ -328,7 +328,7 @@ static void orb_fast4_act (Ent self)
 	// void() orb_fast4 = [$hover1, orb_fast5]
 	float t0;
 	// if(VR_AimCone_Wait(orb_fast4, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->orb_fast4, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::orb_fast4), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -345,7 +345,7 @@ static void orb_fast4_act (Ent self)
 	if (self->ammo_nails > 0.0f)
 	{
 		// self.think = orb_fast2;
-		self.set (&qfields::think, G->orb_fast2);
+		self.set (&qfields::think, game::Fn (fnum::orb_fast2));
 	}
 	// };
 }
@@ -365,7 +365,7 @@ static void orb_pain2_act (Ent self)
 	if (self->ammo_shells > 0.0f)
 	{
 		// self.think = orb_pain2;
-		self.set (&qfields::think, G->orb_pain2);
+		self.set (&qfields::think, game::Fn (fnum::orb_pain2));
 	}
 	// };
 }
@@ -468,7 +468,7 @@ void orb_die (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_die);
 	// orb_death1();
-	game::playFrame (G->orb_death1, self);
+	game::playFrame (game::Fn (fnum::orb_death1), self);
 	// };
 }
 
@@ -496,7 +496,7 @@ void Orb_Pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 8;
 	self.set (&qfields::pain_finished, G->time + 8.0f);
 	// orb_pain1();
-	game::playFrame (G->orb_pain1, self);
+	game::playFrame (game::Fn (fnum::orb_pain1), self);
 	// };
 }
 
@@ -506,7 +506,7 @@ void Orb_Missile (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::Orb_Missile);
 	// orb_fast1();
-	game::playFrame (G->orb_fast1, self);
+	game::playFrame (game::Fn (fnum::orb_fast1), self);
 	// };
 }
 
@@ -618,7 +618,7 @@ void orb_blast ()
 			Ent (mis).set (&qfields::frags, 1.0f);
 		}
 		// mis.touch = T_OrbTouch;
-		Ent (mis).set (&qfields::touch, G->T_OrbTouch);
+		Ent (mis).set (&qfields::touch, game::Fn (fnum::T_OrbTouch));
 		// mg3_orb_spheres = mg3_orb_spheres + 1;
 		G->mg3_orb_spheres = G->mg3_orb_spheres + 1.0f;
 		// orbs = orbs - 1;
@@ -767,17 +767,17 @@ void monster_orb (Ent self)
 	// self.health = 300;
 	self.set (&qfields::health, 300.0f);
 	// self.th_stand = orb_stand1;
-	self.set (&qfields::th_stand, G->orb_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::orb_stand1));
 	// self.th_walk = orb_walk1;
-	self.set (&qfields::th_walk, G->orb_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::orb_walk1));
 	// self.th_run = orb_run1;
-	self.set (&qfields::th_run, G->orb_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::orb_run1));
 	// self.th_missile = Orb_Missile;
-	self.set (&qfields::th_missile, G->Orb_Missile);
+	self.set (&qfields::th_missile, game::Fn (fnum::Orb_Missile));
 	// self.th_pain = Orb_Pain;
-	self.set (&qfields::th_pain, G->Orb_Pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::Orb_Pain));
 	// self.th_die = orb_die;
-	self.set (&qfields::th_die, G->orb_die);
+	self.set (&qfields::th_die, game::Fn (fnum::orb_die));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
@@ -824,7 +824,7 @@ static constexpr game::Frame frames_vr_mg3_orb[] = {
 	// vr_mg3_orb.qc:200
 	{fnum::orb_death1, 1, fnum::orb_death2, orb_death1_act}, // $blink1
 	{fnum::orb_death2, 2, fnum::orb_death3}, // $blink2
-	{fnum::orb_death3, 2, fnum::orb_death4, [] (Ent self) { QCPP_VM (); self.set (&qfields::touch, G->orb_death_touch); }}, // $blink2
+	{fnum::orb_death3, 2, fnum::orb_death4, [] (Ent self) { QCPP_VM (); self.set (&qfields::touch, game::Fn (fnum::orb_death_touch)); }}, // $blink2
 	{fnum::orb_death4, 2, fnum::orb_death4, orb_death4_act}, // $blink2
 };
 // clang-format on

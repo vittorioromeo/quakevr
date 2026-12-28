@@ -44,6 +44,7 @@ constexpr int VR_AGST_Melee = 21013;
 constexpr int VR_AGST_End = 21014;
 constexpr int VR_AGST_Strike = 21015;
 constexpr int VR_AGST_Frame = 21016;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -187,7 +188,7 @@ void VR_AGST_Hold (Ent g_, float state)
 	float ternary_77502, ternary_77503;
 	int ternary;
 	// g.think = SUB_Null;
-	g_.set (&qfields::think, G->SUB_Null);
+	g_.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// g.nextthink = -1;
 	g_.set (&qfields::nextthink, -1.0f);
 	// g.health = 1000;

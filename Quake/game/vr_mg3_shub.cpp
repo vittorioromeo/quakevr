@@ -217,6 +217,9 @@ constexpr int MG3_Shub_GrenadeHit = 9265;
 constexpr int monster_shub_eye = 9266;
 constexpr int monster_shub_seeker = 9267;
 constexpr int MG3_Shub_SphereDir = 9268;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int monster_use = 2451;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -602,7 +605,7 @@ static void oldnew_death15_act (Ent self)
 	if (self->cnt != 3.0f)
 	{
 		// self.think = oldnew_death1;
-		self.set (&qfields::think, G->oldnew_death1);
+		self.set (&qfields::think, game::Fn (fnum::oldnew_death1));
 	}
 	// };
 }
@@ -619,7 +622,7 @@ void oldnew_finale_1 (Ent self)
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
 	// oldnew_death1();
-	game::playFrame (G->oldnew_death1, self);
+	game::playFrame (game::Fn (fnum::oldnew_death1), self);
 	// oldnew_cleanup();
 	qc::oldnew_cleanup ();
 	// if(skill > 2)
@@ -687,7 +690,7 @@ void MG3_Shub_ThrowGibVec (glm::vec3 org, glm::vec3 vec)
 	t0 = QI (qbi::random () * 600.0f);
 	QSETF (g_, fld::avelocity_z, 409572, QF (t0));
 	// g.think = SUB_Remove;
-	Ent (g_).set (&qfields::think, G->SUB_Remove);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// g.ltime = time;
 	Ent (g_).set (&qfields::ltime, G->time);
 	// g.nextthink = time + 10 + random() * 10;
@@ -725,7 +728,7 @@ void oldnew_finale_4 ()
 			// dprint("MG3 Shub: the player is dead, no completion\n");
 			bi::dprint (qstr::mg3_shub_the_player_is_dead);
 			// oldnew_idle1();
-			game::playFrame (G->oldnew_idle1);
+			game::playFrame (game::Fn (fnum::oldnew_idle1));
 			// return;
 			return;
 		}
@@ -850,7 +853,7 @@ void oldnew_cleanup ()
 		// f.nextthink = time + 0.1;
 		Ent (f).set (&qfields::nextthink, G->time + 0.100000001f);
 		// f.think = oldnew_cleanup_think;
-		Ent (f).set (&qfields::think, G->oldnew_cleanup_think);
+		Ent (f).set (&qfields::think, game::Fn (fnum::oldnew_cleanup_think));
 		// f = find(f, classname, "oldnew_child");
 		f = bi::find (Ent (f), fld::classname, qstr::oldnew_child).ofs ();
 	}
@@ -864,7 +867,7 @@ void oldnew_cleanup ()
 		if (!f)
 			break;
 		// f.think = oldnew_cleanup_think;
-		Ent (f).set (&qfields::think, G->oldnew_cleanup_think);
+		Ent (f).set (&qfields::think, game::Fn (fnum::oldnew_cleanup_think));
 		// f.nextthink = time + 0.1;
 		Ent (f).set (&qfields::nextthink, G->time + 0.100000001f);
 		// f = find(f, classname, "oldnew_eye");
@@ -876,7 +879,7 @@ void oldnew_cleanup ()
 	// f.classname = "oldnew_zombie_cleaner";
 	Ent (f).set (&qfields::classname, qstr::oldnew_zombie_cleaner);
 	// f.think = oldnew_cleanup_zombies;
-	Ent (f).set (&qfields::think, G->oldnew_cleanup_zombies);
+	Ent (f).set (&qfields::think, game::Fn (fnum::oldnew_cleanup_zombies));
 	// f.nextthink = time + 2;
 	Ent (f).set (&qfields::nextthink, G->time + 2.0f);
 	// };
@@ -973,7 +976,7 @@ void oldnew_pain (Ent, float)
 		// self.pain_finished = time + 2.1;
 		self.set (&qfields::pain_finished, G->time + 2.0999999f);
 		// oldnew_thrash1();
-		game::playFrame (G->oldnew_thrash1);
+		game::playFrame (game::Fn (fnum::oldnew_thrash1));
 	}
 	// };
 }
@@ -1074,7 +1077,7 @@ void monster_oldone_new (Ent self)
 	// self.max_health = self.health;
 	self.set (&qfields::max_health, self->health);
 	// self.think = oldnew_idle1;
-	self.set (&qfields::think, G->oldnew_idle1);
+	self.set (&qfields::think, game::Fn (fnum::oldnew_idle1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.takedamage = DAMAGE_AIM;
@@ -1084,15 +1087,15 @@ void monster_oldone_new (Ent self)
 	// self.view_ofs = '0 0 24';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 24.0f));
 	// self.th_pain = oldnew_pain;
-	self.set (&qfields::th_pain, G->oldnew_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::oldnew_pain));
 	// self.th_die = oldnew_finale_1;
-	self.set (&qfields::th_die, G->oldnew_finale_1);
+	self.set (&qfields::th_die, game::Fn (fnum::oldnew_finale_1));
 	// self.th_walk = SUB_Null;
-	self.set (&qfields::th_walk, G->SUB_Null);
+	self.set (&qfields::th_walk, game::Fn (fnum::SUB_Null));
 	// self.use = monster_use;
-	self.set (&qfields::use, G->monster_use);
+	self.set (&qfields::use, game::Fn (fnum::monster_use));
 	// self.th_run = oldnew_walk1;
-	self.set (&qfields::th_run, G->oldnew_walk1);
+	self.set (&qfields::th_run, game::Fn (fnum::oldnew_walk1));
 	// self.yaw_speed = 10;
 	self.set (&qfields::yaw_speed, 10.0f);
 	// self.ideal_yaw = self.angles * '0 1 0';
@@ -1126,7 +1129,7 @@ void oldnew_spam_think (Ent self)
 	// MG3_Shub_Beam(TE_LIGHTNING1, 0, self.origin, self.origin + '0 0 500');
 	qc::MG3_Shub_Beam (self, TE_LIGHTNING1, 0.0f, self->origin, self->origin + glm::vec3 (0.0f, 0.0f, 500.0f));
 	// self.think = oldnew_spam_think2;
-	self.set (&qfields::think, G->oldnew_spam_think2);
+	self.set (&qfields::think, game::Fn (fnum::oldnew_spam_think2));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1159,9 +1162,9 @@ void oldnew_spam_touch ()
 		// setmodel(self, "owned/mg3/maps/bmodel/b_splash.bsp");
 		bi::setmodel (G->self, qstr::owned_mg3_maps_bmodel_b_splash);
 		// self.touch = SUB_Null;
-		game::self ().set (&qfields::touch, G->SUB_Null);
+		game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 		// self.think = oldnew_spam_think;
-		game::self ().set (&qfields::think, G->oldnew_spam_think);
+		game::self ().set (&qfields::think, game::Fn (fnum::oldnew_spam_think));
 		// self.nextthink = time + 2;
 		game::self ().set (&qfields::nextthink, G->time + 2.0f);
 		// };
@@ -1215,7 +1218,7 @@ void oldnew_spam_shot (Ent self, glm::vec3 offset)
 	// setsize(m, '0 0 0', '0 0 0');
 	bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// m.touch = oldnew_spam_touch;
-	Ent (m).set (&qfields::touch, G->oldnew_spam_touch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::oldnew_spam_touch));
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
 	// m.solid = SOLID_BBOX;
@@ -1351,7 +1354,7 @@ void spawn_spammer (Ent self)
 	// setorigin(s, self.origin);
 	bi::setorigin (Ent (s), self->origin);
 	// s.think = spammer_think;
-	Ent (s).set (&qfields::think, G->spammer_think);
+	Ent (s).set (&qfields::think, game::Fn (fnum::spammer_think));
 	// s.owner = self;
 	Ent (s).set (&qfields::owner, self);
 	// if(self.enemy)
@@ -1450,7 +1453,7 @@ void oldnew_swipe ()
 	if (E (G->self)->count > 50.0f)
 	{
 		// self.think = SUB_Remove;
-		game::self ().set (&qfields::think, G->SUB_Remove);
+		game::self ().set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	}
 	// self.nextthink = time + 0.025;
 	game::self ().set (&qfields::nextthink, G->time + 0.0250000004f);
@@ -1468,7 +1471,7 @@ void spawn_swiper (Ent self)
 	// s.classname = "oldnew_child";
 	Ent (s).set (&qfields::classname, qstr::oldnew_child);
 	// s.think = oldnew_swipe;
-	Ent (s).set (&qfields::think, G->oldnew_swipe);
+	Ent (s).set (&qfields::think, game::Fn (fnum::oldnew_swipe));
 	// s.nextthink = time + 0.025;
 	Ent (s).set (&qfields::nextthink, G->time + 0.0250000004f);
 	// s.count = 0;
@@ -1584,7 +1587,7 @@ void blast ()
 	// entity m = launch_spike(self.origin + vec * 8, vec);
 	m = qc::launch_spike (E (G->self)->origin + (vec * 8.0f), vec).ofs ();
 	// m.touch = blast_touch;
-	Ent (m).set (&qfields::touch, G->blast_touch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::blast_touch));
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// setmodel(m, "owned/mg3/progs/rogue/sphere.mdl");
@@ -1692,11 +1695,11 @@ void spawn_boss_tdeath (glm::vec3 org, Ent death_owner)
 	// setorigin(death, org);
 	bi::setorigin (Ent (death), org);
 	// death.touch = tdeath_boss_touch;
-	Ent (death).set (&qfields::touch, G->tdeath_boss_touch);
+	Ent (death).set (&qfields::touch, game::Fn (fnum::tdeath_boss_touch));
 	// death.nextthink = time + 0.2;
 	Ent (death).set (&qfields::nextthink, G->time + 0.200000003f);
 	// death.think = SUB_Remove;
-	Ent (death).set (&qfields::think, G->SUB_Remove);
+	Ent (death).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// death.owner = death_owner;
 	Ent (death).set (&qfields::owner, death_owner);
 	// force_retouch = 2; // make sure even still objects get hit
@@ -1721,9 +1724,9 @@ Ent MG3_Shub_TurretEye (Ent self, glm::vec3 org, float side)
 	// e.solid = SOLID_SLIDEBOX;
 	Ent (e).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// e.th_die = eye_die;
-	Ent (e).set (&qfields::th_die, G->eye_die);
+	Ent (e).set (&qfields::th_die, game::Fn (fnum::eye_die));
 	// e.th_run = blast;
-	Ent (e).set (&qfields::th_run, G->blast);
+	Ent (e).set (&qfields::th_run, game::Fn (fnum::blast));
 	// e.movetype = MOVETYPE_STEP;
 	Ent (e).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// e.flags = FL_MONSTER | FL_FLY;
@@ -1751,7 +1754,7 @@ Ent MG3_Shub_TurretEye (Ent self, glm::vec3 org, float side)
 	// e.count = 0;
 	Ent (e).set (&qfields::count, 0.0f);
 	// e.think = blast;
-	Ent (e).set (&qfields::think, G->blast);
+	Ent (e).set (&qfields::think, game::Fn (fnum::blast));
 	// e.nextthink = time + 2;
 	Ent (e).set (&qfields::nextthink, G->time + 2.0f);
 	// return e;
@@ -1936,13 +1939,13 @@ Ent MG3_Shub_SeekerEye (Ent self, glm::vec3 org)
 	// e.takedamage = DAMAGE_AIM;
 	Ent (e).set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// e.think = eye_chase;
-	Ent (e).set (&qfields::think, G->eye_chase);
+	Ent (e).set (&qfields::think, game::Fn (fnum::eye_chase));
 	// e.th_run = eye_chase;
-	Ent (e).set (&qfields::th_run, G->eye_chase);
+	Ent (e).set (&qfields::th_run, game::Fn (fnum::eye_chase));
 	// e.nextthink = time + 0.1;
 	Ent (e).set (&qfields::nextthink, G->time + 0.100000001f);
 	// e.th_pain = eye_pain;
-	Ent (e).set (&qfields::th_pain, G->eye_pain);
+	Ent (e).set (&qfields::th_pain, game::Fn (fnum::eye_pain));
 	// e.owner = self;
 	Ent (e).set (&qfields::owner, self);
 	// e.speed = 100;
@@ -1952,9 +1955,9 @@ Ent MG3_Shub_SeekerEye (Ent self, glm::vec3 org)
 	// e.max_health = 300;
 	Ent (e).set (&qfields::max_health, 300.0f);
 	// e.th_die = eye_die;
-	Ent (e).set (&qfields::th_die, G->eye_die);
+	Ent (e).set (&qfields::th_die, game::Fn (fnum::eye_die));
 	// e.touch = eye_touch;
-	Ent (e).set (&qfields::touch, G->eye_touch);
+	Ent (e).set (&qfields::touch, game::Fn (fnum::eye_touch));
 	// e.enemy = VR_Player();
 	Ent (e).set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	// return e;
@@ -2063,7 +2066,7 @@ void actual_sphere ()
 		// m.owner = self.owner;
 		Ent (m).set (&qfields::owner, self->owner);
 		// m.touch = sphere_mis_touch;
-		Ent (m).set (&qfields::touch, G->sphere_mis_touch);
+		Ent (m).set (&qfields::touch, game::Fn (fnum::sphere_mis_touch));
 		// m.velocity = vec2 * 800;
 		Ent (m).set (&qfields::velocity, vec2 * 800.0f);
 		// m.dmg = 18;
@@ -2141,7 +2144,7 @@ void spawn_sphere_manager (Ent self, float max_)
 	// m.count = max;
 	Ent (m).set (&qfields::count, max_);
 	// m.think = actual_sphere;
-	Ent (m).set (&qfields::think, G->actual_sphere);
+	Ent (m).set (&qfields::think, game::Fn (fnum::actual_sphere));
 	// m.nextthink = time + 0.1;
 	Ent (m).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -2216,7 +2219,7 @@ void sphere_chunk ()
 				t1 = QF (QCPP_ADDRESS (m, fld::owner, 410943));
 				QCPP_STOREP (QI (t1), self->owner);
 				// m.touch = sphere_mis_touch;
-				Ent (m).set (&qfields::touch, G->sphere_mis_touch);
+				Ent (m).set (&qfields::touch, game::Fn (fnum::sphere_mis_touch));
 				// setmodel(m, "owned/mg3/progs/diamond.mdl");
 				bi::setmodel (Ent (m), qstr::owned_mg3_progs_diamond_mdl);
 				// setsize(m, '0 0 0', '0 0 0');
@@ -2290,7 +2293,7 @@ void spawn_sphere_chunk_manager (Ent self, float max_)
 		Ent (m).set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 		// m.think = sphere_chunk;
 	}
-	Ent (m).set (&qfields::think, G->sphere_chunk);
+	Ent (m).set (&qfields::think, game::Fn (fnum::sphere_chunk));
 	// m.nextthink = time + 0.1;
 	Ent (m).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -2321,7 +2324,7 @@ void auto_gun (glm::vec3 org, float a)
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// m.touch = sphere_mis_touch;
-	Ent (m).set (&qfields::touch, G->sphere_mis_touch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::sphere_mis_touch));
 	// if(a == 0)
 	if (a == 0.0f)
 	{
@@ -2446,9 +2449,9 @@ void monster_shub_eye (Ent self)
 	// e.solid = SOLID_SLIDEBOX;
 	Ent (e).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// e.th_die = eye_die;
-	Ent (e).set (&qfields::th_die, G->eye_die);
+	Ent (e).set (&qfields::th_die, game::Fn (fnum::eye_die));
 	// e.th_run = blast;
-	Ent (e).set (&qfields::th_run, G->blast);
+	Ent (e).set (&qfields::th_run, game::Fn (fnum::blast));
 	// e.movetype = MOVETYPE_STEP;
 	Ent (e).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// e.flags = FL_MONSTER | FL_FLY;
@@ -2466,7 +2469,7 @@ void monster_shub_eye (Ent self)
 	// e.count = 0;
 	Ent (e).set (&qfields::count, 0.0f);
 	// e.think = blast;
-	Ent (e).set (&qfields::think, G->blast);
+	Ent (e).set (&qfields::think, game::Fn (fnum::blast));
 	// e.nextthink = time + 2;
 	Ent (e).set (&qfields::nextthink, G->time + 2.0f);
 	// monster_add_to_counter();
@@ -2515,13 +2518,13 @@ void monster_shub_seeker (Ent self)
 	// e.takedamage = DAMAGE_AIM;
 	Ent (e).set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// e.think = eye_chase;
-	Ent (e).set (&qfields::think, G->eye_chase);
+	Ent (e).set (&qfields::think, game::Fn (fnum::eye_chase));
 	// e.th_run = eye_chase;
-	Ent (e).set (&qfields::th_run, G->eye_chase);
+	Ent (e).set (&qfields::th_run, game::Fn (fnum::eye_chase));
 	// e.nextthink = time + 0.1;
 	Ent (e).set (&qfields::nextthink, G->time + 0.100000001f);
 	// e.th_pain = eye_pain;
-	Ent (e).set (&qfields::th_pain, G->eye_pain);
+	Ent (e).set (&qfields::th_pain, game::Fn (fnum::eye_pain));
 	// e.speed = 100;
 	Ent (e).set (&qfields::speed, 100.0f);
 	// e.health = 300;
@@ -2529,9 +2532,9 @@ void monster_shub_seeker (Ent self)
 	// e.max_health = 300;
 	Ent (e).set (&qfields::max_health, 300.0f);
 	// e.th_die = eye_die;
-	Ent (e).set (&qfields::th_die, G->eye_die);
+	Ent (e).set (&qfields::th_die, game::Fn (fnum::eye_die));
 	// e.touch = eye_touch;
-	Ent (e).set (&qfields::touch, G->eye_touch);
+	Ent (e).set (&qfields::touch, game::Fn (fnum::eye_touch));
 	// e.enemy = VR_Player();
 	Ent (e).set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	// };

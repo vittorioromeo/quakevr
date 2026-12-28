@@ -21,24 +21,6 @@ struct qgv_copper_cu_misc
 	int _43[47682];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
-	int _47727[210];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[679];
-	game::Fn cu_misc_model_animate; // 48617
-	game::Fn cu_misc_model_use; // 48618
-	int _48619[2];
-	game::Fn cu_target_heal_use; // 48621
-	int _48622[2];
-	game::Fn cu_target_kill_go; // 48624
-	game::Fn cu_target_kill_use; // 48625
-	int _48626[1];
-	game::Fn cu_target_autosave_use; // 48627
-	game::Fn cu_lavaball_touch; // 48628
-	game::Fn cu_lavaball_fly; // 48629
-	game::Fn cu_lavaball_toggle; // 48630
-	game::Fn cu_lavaball_use; // 48631
-	game::Fn cu_lavaball_idle; // 48632
-	game::Fn cu_target_multiprint_use; // 48633
 };
 
 #endif

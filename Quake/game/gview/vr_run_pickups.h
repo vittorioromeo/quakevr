@@ -22,9 +22,7 @@ struct qgv_vr_run_pickups
 	float cvarh_vr_run_seed; // 3401
 	int _3402[464];
 	float vr_spawn_live; // 3866
-	int _3867[1562];
-	game::Fn PlaceItem; // 5429
-	int _5430[7963];
+	int _3867[9526];
 	float vr_rpk_busy; // 13393
 	float vr_rpk_misfit; // 13394
 	float vr_rpk_seed; // 13395

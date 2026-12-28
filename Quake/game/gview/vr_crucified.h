@@ -18,10 +18,6 @@ struct qgv_vr_crucified
 	int _62[6];
 	float trace_allsolid; // 68
 	float trace_startsolid; // 69
-	int _70[11862];
-	game::Fn monster_use; // 11932
-	int _11933[8164];
-	game::Fn zombie_pain; // 20097
 };
 
 #endif

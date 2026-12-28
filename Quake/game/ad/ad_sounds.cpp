@@ -53,6 +53,8 @@ constexpr int ad_ambient_custom_rumble = 11456;
 constexpr int ad_ambient_custom_wind = 11457;
 constexpr int ad_ambient_custom_wood = 11458;
 constexpr int ad_ambient_custom_chime = 11459;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -430,7 +432,7 @@ void ad_ambient_custom_stop (Ent self)
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (self.ad_estate & ad_ESTATE_DISABLE) return;
@@ -548,7 +550,7 @@ void ad_ambient_custom_play ()
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_ambient_custom_play;
 	}
-	self.set (&qfields::think, G->ad_ambient_custom_play);
+	self.set (&qfields::think, game::Fn (fnum::ad_ambient_custom_play));
 	// };
 }
 
@@ -731,16 +733,16 @@ void ad_ambient_custom_sound ()
 	}
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_ambient_custom_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_ambient_custom_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_ambient_custom_on));
 	// self.ad_estate_off = ad_ambient_custom_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_ambient_custom_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_ambient_custom_off));
 	// self.ad_estate_use = ad_ambient_custom_use;
-	game::self ().set (&qfields::ad_estate_use, G->ad_ambient_custom_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_ambient_custom_use));
 	// self.ad_estate_disable = ad_ambient_custom_disable;
-	game::self ().set (&qfields::ad_estate_disable, G->ad_ambient_custom_disable);
+	game::self ().set (&qfields::ad_estate_disable, game::Fn (fnum::ad_ambient_custom_disable));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{

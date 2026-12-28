@@ -55,6 +55,7 @@ constexpr int VR_AGRT_GunAxe = 21334;
 constexpr int VR_AGRT_Census = 21335;
 constexpr int VR_AGRT_Frame = 21336;
 constexpr int VR_AGRT_Begin = 21337;
+constexpr int vr_ag_takestep = 20029;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -527,7 +528,7 @@ static void VR_AGRT_ReachCut (bool melee, bool swapped, const char* what)
 	{
 		const SelfScope selfScope (g_);
 		const auto think = E (g_)->think;
-		g_.set (&qfields::think, G->vr_ag_takestep);
+		g_.set (&qfields::think, game::Fn (fnum::vr_ag_takestep));
 		g_.set (&qfields::vr_ag_seek, lying);
 		qc::VR_AG_TakeBegin ();
 		const Ent second = E (g_)->vr_ag_prop2;

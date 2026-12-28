@@ -46,6 +46,8 @@ constexpr int VR_Quoth_Play = 24734;
 constexpr int VR_QF_Floor = 24735;
 constexpr int VR_QF_Think = 24736;
 constexpr int VR_Quoth_FieldTest = 24737;
+constexpr int SUB_Null = 879;
+constexpr int monster_army = 6104;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -238,7 +240,7 @@ void VR_Quoth_Test (Ent p)
 	// t.classname = "vr_qt_target";
 	Ent (t).set (&qfields::classname, qstr::vr_qt_target);
 	// t.use = VR_QT_CountUse;
-	Ent (t).set (&qfields::use, G->VR_QT_CountUse);
+	Ent (t).set (&qfields::use, game::Fn (fnum::VR_QT_CountUse));
 	// t.targetname2 = "vr_qt_second";
 	Ent (t).set (&qfields::targetname2, qstr::vr_qt_second);
 	// t.targetname3 = "vr_qt_third";
@@ -279,7 +281,7 @@ void VR_Quoth_Test (Ent p)
 	// w.targetname = "vr_qt_more";
 	Ent (w).set (&qfields::targetname, qstr::vr_qt_more);
 	// w.use = VR_QT_CountMore;
-	Ent (w).set (&qfields::use, G->VR_QT_CountMore);
+	Ent (w).set (&qfields::use, game::Fn (fnum::VR_QT_CountMore));
 	// s = spawn();
 	s = bi::spawn ().ofs ();
 	// s.classname = "vr_qt_source";
@@ -377,7 +379,7 @@ void VR_Quoth_Test (Ent p)
 	// vr_qt_made.classname = "info_multispawn";
 	G->vr_qt_made.set (&qfields::classname, qstr::info_multispawn);
 	// vr_qt_made.spawnfunction = monster_army;
-	G->vr_qt_made.set (&qfields::spawnfunction, G->monster_army);
+	G->vr_qt_made.set (&qfields::spawnfunction, game::Fn (fnum::monster_army));
 	// vr_qt_made.spawnclassname = "monster_army";
 	G->vr_qt_made.set (&qfields::spawnclassname, qstr::monster_army);
 	// vr_qt_made.count = 2;
@@ -403,7 +405,7 @@ void VR_Quoth_Test (Ent p)
 	// w = spawn();
 	w = bi::spawn ().ofs ();
 	// w.think = VR_QT_SpawnersDone;
-	Ent (w).set (&qfields::think, G->VR_QT_SpawnersDone);
+	Ent (w).set (&qfields::think, game::Fn (fnum::VR_QT_SpawnersDone));
 	// w.nextthink = time + 0.3 * 2 + 0.5;
 	Ent (w).set (&qfields::nextthink, (G->time + 0.600000024f) + 0.5f);
 	// };
@@ -766,7 +768,7 @@ void VR_QP_Round ()
 				if (!e)
 					break;
 				// e.targetname, e.solid, e.touch != SUB_Null && e.touch != __NULL__, e.use != __NULL__, e.ad_estate,
-				t0 = QI (E (e)->touch != G->SUB_Null);
+				t0 = QI (E (e)->touch != game::Fn (fnum::SUB_Null));
 				if (t0)
 				{
 					t2 = QI (E (e)->touch.num () != I (616));
@@ -832,14 +834,14 @@ void VR_Quoth_Play (Ent p)
 		// s.targetname = VR_QP_Goal();
 		Ent (s).set (&qfields::targetname, qc::VR_QP_Goal ());
 		// s.use = VR_QP_GoalUse;
-		Ent (s).set (&qfields::use, G->VR_QP_GoalUse);
+		Ent (s).set (&qfields::use, game::Fn (fnum::VR_QP_GoalUse));
 	}
 	// w = spawn();
 	w = bi::spawn ().ofs ();
 	// w.classname = "vr_qp_driver";
 	Ent (w).set (&qfields::classname, qstr::vr_qp_driver);
 	// w.think = VR_QP_Round;
-	Ent (w).set (&qfields::think, G->VR_QP_Round);
+	Ent (w).set (&qfields::think, game::Fn (fnum::VR_QP_Round));
 	// w.nextthink = time + 0.5;
 	Ent (w).set (&qfields::nextthink, G->time + 0.5f);
 	// };
@@ -1041,7 +1043,7 @@ void VR_Quoth_FieldTest (Ent p)
 	// w.classname = "vr_qf_driver";
 	Ent (w).set (&qfields::classname, qstr::vr_qf_driver);
 	// w.think = VR_QF_Think;
-	Ent (w).set (&qfields::think, G->VR_QF_Think);
+	Ent (w).set (&qfields::think, game::Fn (fnum::VR_QF_Think));
 	// w.nextthink = time + 1;
 	Ent (w).set (&qfields::nextthink, G->time + 1.0f);
 	// };

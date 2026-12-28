@@ -26,9 +26,7 @@ struct qgv_ad_ad_client_ghook
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23266];
 	float ad_developer; // 23900
-	int _23901[123];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[37];
+	int _23901[161];
 	float ad_engine; // 24062
 	int _24063[763];
 	int ad_MODEL_BROKEN; // 24826
@@ -40,26 +38,12 @@ struct qgv_ad_ad_client_ghook
 	int ad_MODEL_PROJ_GHOOK; // 24871
 	int _24872[131];
 	int ad_SOUND_GHOOKFIRE; // 25003
-	int _25004[488];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[467];
+	int _25004[956];
 	int ad_SOUND_AXE_FLESH; // 25960
 	int _25961[2];
 	int ad_SOUND_AXE_STONE; // 25963
 	int _25964[803];
 	int ad_GHC_SEARCHSTR; // 26767
-	int _26768[12];
-	game::Fn ad_GrappleHook_Touch; // 26780
-	int _26781[8];
-	game::Fn ad_GrappleHook_ResetNoParm; // 26789
-	int _26790[2];
-	game::Fn ad_GrappleHook_Thinking; // 26792
-	int _26793[2];
-	game::Fn ad_func_ghook_touch; // 26795
-	game::Fn ad_func_ghook_think; // 26796
-	game::Fn ad_func_ghook_setup; // 26797
-	game::Fn ad_func_ghook_on; // 26798
-	game::Fn ad_func_ghook_off; // 26799
 };
 
 #endif

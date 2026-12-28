@@ -22,35 +22,6 @@ struct qgv_copper_cu_m_dog
 	game::Str cu_string_null; // 47725
 	int _47726[17];
 	float cu_enemy_range; // 47743
-	int _47744[193];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[1452];
-	game::Fn cu_Dog_JumpTouch; // 49390
-	game::Fn cu_dog_airthink; // 49391
-	game::Fn cu_dog_stand1; // 49392
-	int _49393[8];
-	game::Fn cu_dog_walk1; // 49401
-	int _49402[7];
-	game::Fn cu_dog_run1; // 49409
-	int _49410[11];
-	game::Fn cu_dog_atta1; // 49421
-	int _49422[7];
-	game::Fn cu_dog_leap1; // 49429
-	int _49430[8];
-	game::Fn cu_dog_pain1; // 49438
-	int _49439[5];
-	game::Fn cu_dog_painb1; // 49444
-	int _49445[15];
-	game::Fn cu_dog_pain; // 49460
-	game::Fn cu_dog_die1; // 49461
-	int _49462[8];
-	game::Fn cu_dog_dieb1; // 49470
-	int _49471[8];
-	game::Fn cu_dog_die; // 49479
-	int _49480[2];
-	game::Fn cu_DogCheckAttack; // 49482
-	game::Fn cu_monster_dog_spawn; // 49483
-	game::Fn cu_monster_dog_spawner; // 49484
 };
 
 #endif

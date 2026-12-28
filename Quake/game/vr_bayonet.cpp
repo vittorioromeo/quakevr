@@ -25,6 +25,8 @@ namespace fnum
 {
 constexpr int VR_Bayonet_Precache = 1539;
 constexpr int vr_bayonet = 1540;
+constexpr int SUB_Null = 879;
+constexpr int forcegrabbable_touch = 3016;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -84,9 +86,9 @@ void vr_bayonet (Ent self)
 	self.set (&qfields::flags,
 	          (float)((int)(float)((int)self->flags | (int)qk::FL_FORCEGRABBABLE) | (int)qk::FL_EASYHANDTOUCH));
 	// self.touch = forcegrabbable_touch; // thrown hard, it hurts what it hits as a thrown prop does
-	self.set (&qfields::touch, G->forcegrabbable_touch);
+	self.set (&qfields::touch, game::Fn (fnum::forcegrabbable_touch));
 	// self.handtouch = SUB_Null;         // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	self.set (&qfields::handtouch, G->SUB_Null);
+	self.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// self.throwhit = QVR_THROWHIT_HIT;
 	self.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// self.owner = world;

@@ -50,16 +50,9 @@ struct qgv_vr_ad_enemyguns_test
 	float vr_mline_bend; // 7209
 	int _7210[811];
 	float vr_rib_n; // 8021
-	int _8022[202];
-	game::Fn VR_Grenade_Touch; // 8224
-	int _8225[394];
+	int _8022[597];
 	float vr_blood_sent; // 8619
-	int _8620[3739];
-	game::Fn T_MissileTouch; // 12359
-	int _12360[13];
-	game::Fn GrenadeExplode; // 12373
-	game::Fn GrenadeTouch; // 12374
-	int _12375[2477];
+	int _8620[6232];
 	game::Ent vr_limb_last; // 14852
 	int _14853[1037];
 	float vr_wound_sent; // 15890
@@ -85,13 +78,9 @@ struct qgv_vr_ad_enemyguns_test
 	float vr_hosecut_speed_test; // 36044
 	game::Ent vr_hosecut_tank; // 36045
 	game::Ent vr_hosecut_gun; // 36046
-	int _36047[1];
-	game::Fn VR_FuelTank_FreeThink; // 36048
-	int _36049[2];
+	int _36047[4];
 	float vr_adgun_freddie_drops; // 36051
-	int _36052[3];
-	game::Fn VR_ADGun_PlasmaTouch; // 36055
-	int _36056[15];
+	int _36052[19];
 	float vr_tankfield_made; // 36071
 	float vr_tankfield_hits; // 36072
 	float vr_tankfield_loops; // 36073
@@ -122,10 +111,7 @@ struct qgv_vr_ad_enemyguns_test
 	float vr_adgun_t90_gfuse; // 36129
 	float vr_adgun_t90_gspeed; // 36130
 	float vr_adgun_t90_gfuncs; // 36131
-	int _36132[5];
-	game::Fn VR_ADGun_TestTargetPain; // 36137
-	game::Fn VR_ADGun_TestTargetDie; // 36138
-	int _36139[2];
+	int _36132[9];
 	game::Ent vr_adgun_t73_mon; // 36141
 	float vr_adgun_t73_phase; // 36142
 	float vr_adgun_t73_gore; // 36143

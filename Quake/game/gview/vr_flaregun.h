@@ -40,11 +40,7 @@ struct qgv_vr_flaregun
 	float cvarh_vr_flaregun_gravity; // 2517
 	float cvarh_vr_flaregun_speed; // 2518
 	float cvarh_vr_flaregun_volume; // 2519
-	int _2520[2994];
-	game::Fn SUB_Null; // 5514
-	int _5515[894];
-	game::Fn barrel_explode; // 6409
-	int _6410[9693];
+	int _2520[13583];
 	float vr_fg_shots; // 16103
 	float vr_fg_dry; // 16104
 	float vr_fg_ignited; // 16105
@@ -56,10 +52,6 @@ struct qgv_vr_flaregun
 	float vr_fg_lastbarrel; // 16115
 	game::Ent vr_fg_out; // 16116
 	float vr_fg_out_at; // 16117
-	int _16118[4];
-	game::Fn VR_Flare_Think; // 16122
-	int _16123[5];
-	game::Fn VR_Flare_Touch; // 16128
 };
 
 #endif

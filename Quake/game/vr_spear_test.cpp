@@ -43,6 +43,7 @@ namespace fnum
 constexpr int VR_SP_Flags = 4263;
 constexpr int VR_SP_InHand = 4264;
 constexpr int VR_SP_Begin = 4265;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -893,7 +894,7 @@ void VR_SP_Frame ()
 			}
 			QSETF (G->vr_et_m, fld::frame, 306569, ternary_77512);
 			// vr_et_m.think = SUB_Null; // (no AI step of its own: its spawn's start would set its frame, at a random time)
-			QSETI (G->vr_et_m, fld::think, 306571, G->SUB_Null);
+			QSETI (G->vr_et_m, fld::think, 306571, game::Fn (fnum::SUB_Null));
 			// vr_et_m.nextthink = time + 1;
 			QSETF (G->vr_et_m, fld::nextthink, 306574, G->time + 1.0f);
 			// vr_et_m.angles_y = vr_et_m.angles_y + (vr_sp_k - 3 * floor(vr_sp_k / 3) - 1) * 35;

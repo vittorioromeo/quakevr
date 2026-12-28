@@ -16,19 +16,6 @@ struct qgv_hip_trig
 	float deathmatch; // 35
 	int _36[646];
 	game::Ent activator; // 682
-	int _683[4831];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[14617];
-	game::Fn oncount_use; // 20134
-	int _20135[612];
-	game::Fn keytrigger_use; // 20747
-	game::Fn keytrigger_touch; // 20748
-	game::Fn remove_touch; // 20749
-	game::Fn trigger_gravity_touch; // 20750
-	game::Fn trigger_decoy_touch; // 20751
-	game::Fn trigger_waterfall_touch; // 20752
 };
 
 #endif

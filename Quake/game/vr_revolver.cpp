@@ -2794,9 +2794,9 @@ void VR_Revolver_PlayerFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Revolver_PlayerFrame);
 	// VR_PropFire_With(cVR_MainHand, VR_Revolver_HandFrame);
-	qc::VR_PropFire_With (qk::cVR_MainHand, G->VR_Revolver_HandFrame);
+	qc::VR_PropFire_With (qk::cVR_MainHand, game::Fn (fnum::VR_Revolver_HandFrame));
 	// VR_PropFire_With(cVR_OffHand, VR_Revolver_HandFrame);
-	qc::VR_PropFire_With (qk::cVR_OffHand, G->VR_Revolver_HandFrame);
+	qc::VR_PropFire_With (qk::cVR_OffHand, game::Fn (fnum::VR_Revolver_HandFrame));
 	// };
 }
 

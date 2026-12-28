@@ -45,9 +45,7 @@ struct qgv_vr_mg3_test
 	float cvarh_vr_mg3_bn_discovered; // 3007
 	int _3008[7];
 	float cvarh_vr_mg3_test; // 3015
-	int _3016[2445];
-	game::Fn VR_PickupObj_Handtouch; // 5461
-	int _5462[5568];
+	int _3016[8014];
 	float MG3_upgrade_health; // 11030
 	float MG3_upgrade_shells; // 11031
 	float MG3_upgrade_nails; // 11032
@@ -58,15 +56,9 @@ struct qgv_vr_mg3_test
 	float intermission_running; // 11675
 	int _11676[12];
 	game::Str nextmap; // 11688
-	int _11689[427];
-	game::Fn trigger_multiple; // 12116
-	int _12117[69];
+	int _11689[497];
 	float MG3_explosion_blasts; // 12186
-	int _12187[21];
-	game::Fn MG3_armor_shard_touch; // 12208
-	int _12209[6];
-	game::Fn MG3_ItemSpawn; // 12215
-	int _12216[6118];
+	int _12187[6147];
 	float MG1_H_spotfound; // 18334
 	int _18335[22];
 	float MG3_T_blasts0; // 18357
@@ -74,19 +66,11 @@ struct qgv_vr_mg3_test
 	float MG3_T_repcount; // 18359
 	game::Ent MG3_T_player; // 18360
 	float MG3_T_health0; // 18361
-	int _18362[5];
-	game::Fn MG3_T_TriggersLate; // 18367
-	int _18368[1];
-	game::Fn MG3_T_RepeatersLate; // 18369
-	int _18370[1];
+	int _18362[9];
 	game::Ent MG3_T_aggro_m; // 18371
 	game::Str MG3_T_aggro_name; // 18372
 	float MG3_T_aggro_n; // 18373
 	game::Ent MG3_T_lore; // 18374
-	int _18375[1];
-	game::Fn MG3_T_KeysLate; // 18376
-	int _18377[6];
-	game::Fn MG3_T_HubLate; // 18383
 };
 
 #endif

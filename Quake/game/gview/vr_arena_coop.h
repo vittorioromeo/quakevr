@@ -11,9 +11,7 @@ struct qgv_vr_arena_coop
 	float coop; // 36
 	int _37[33];
 	float trace_fraction; // 70
-	int _71[5443];
-	game::Fn SUB_Null; // 5514
-	int _5515[18046];
+	int _71[23490];
 	float active_clients; // 23561
 	int _23562[14755];
 	game::Ent ar_mgr; // 38317
@@ -22,9 +20,7 @@ struct qgv_vr_arena_coop
 	int _38320[391];
 	float ar_stripped; // 38711
 	float ar_down; // 38712
-	int _38713[25];
-	game::Fn VR_ARENA_ManagerThink; // 38738
-	int _38739[443];
+	int _38713[469];
 	float ar_dir_groups; // 39182
 };
 

@@ -14,33 +14,12 @@ struct qgv_rogue_newplats
 	float time; // 31
 	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4880];
-	game::Fn SUB_Null; // 5514
-	int _5515[16086];
+	int _634[20967];
 	float ELV_BUTN_DIR_; // 21601
-	game::Fn dn_and_wait_hit_top; // 21602
+	int _21602[1];
 	game::Fn dn_and_wait_hit_bottom; // 21603
-	int _21604[1];
-	game::Fn dn_and_wait_go_up; // 21605
-	game::Fn dn_and_wait_crush; // 21606
-	game::Fn dn_and_wait_use; // 21607
-	int _21608[2];
-	game::Fn toggle_crush; // 21610
-	game::Fn toggle_hit_top; // 21611
-	game::Fn toggle_hit_bottom; // 21612
-	game::Fn toggle_use; // 21613
-	game::Fn elvtr_crush; // 21614
-	game::Fn elvtr_stop; // 21615
-	int _21616[1];
-	game::Fn elvtr_use; // 21617
-	game::Fn plat2_center_touch; // 21618
-	game::Fn plat2_go_up; // 21619
-	game::Fn plat2_go_down; // 21620
+	int _21604[17];
 	game::Fn plat2_crush; // 21621
-	int _21622[1];
-	game::Fn plat2_hit_top; // 21623
-	game::Fn plat2_hit_bottom; // 21624
-	game::Fn plat2_use; // 21625
 };
 
 #endif

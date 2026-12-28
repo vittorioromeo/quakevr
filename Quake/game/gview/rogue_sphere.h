@@ -18,12 +18,6 @@ struct qgv_rogue_sphere
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[3232];
 	float vr_spawn_live; // 3866
-	int _3867[17728];
-	game::Fn newitems_touch; // 21595
-	int _21596[212];
-	game::Fn sphere_impact; // 21808
-	game::Fn sphere_attack; // 21809
-	game::Fn sphere_think; // 21810
 };
 
 #endif

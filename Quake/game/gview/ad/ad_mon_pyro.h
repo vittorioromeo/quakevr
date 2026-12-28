@@ -34,34 +34,6 @@ struct qgv_ad_ad_mon_pyro
 	int ad_DPP_PYROFLAME1; // 26208
 	int ad_DPP_PYROFLAME2; // 26209
 	int ad_DPP_PYROFLAME3; // 26210
-	int _26211[399];
-	game::Fn ad_PyroCheckAttack; // 26610
-	int _26611[6702];
-	game::Fn ad_pyro_stand1; // 33313
-	int _33314[6];
-	game::Fn ad_pyro_walk1; // 33320
-	int _33321[15];
-	game::Fn ad_pyro_run1; // 33336
-	int _33337[7];
-	game::Fn ad_pyroflame_touch; // 33344
-	game::Fn ad_pyroflame_think; // 33345
-	int _33346[2];
-	game::Fn ad_pyro_atk1; // 33348
-	int _33349[2];
-	game::Fn ad_pyro_atk4; // 33351
-	int _33352[1];
-	game::Fn ad_pyro_paina1; // 33353
-	int _33354[3];
-	game::Fn ad_pyro_painb1; // 33357
-	int _33358[4];
-	game::Fn ad_pyro_painc1; // 33362
-	int _33363[7];
-	game::Fn ad_pyro_pain; // 33370
-	game::Fn ad_pyro_die1; // 33371
-	int _33372[13];
-	game::Fn ad_pyro_fdie1; // 33385
-	int _33386[10];
-	game::Fn ad_pyro_die; // 33396
 };
 
 #endif

@@ -205,6 +205,9 @@ constexpr int ad_monster_ogre_precache = 12221;
 constexpr int ad_monster_ogre = 12222;
 constexpr int ad_monster_ogre_marksman = 12223;
 constexpr int ad_monster_ogre_flak = 12224;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_OgreCheckAttack = 10277;
+constexpr int ad_monster_use = 10473;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -516,12 +519,12 @@ void ad_ogre_melee (Ent self)
 	t0 = qbi::random () > 0.5f;
 	if (t0)
 	{
-		game::playFrame (G->ad_ogre_smash1, self);
+		game::playFrame (game::Fn (fnum::ad_ogre_smash1), self);
 		// };
 		return;
 	}
 	// else ad_ogre_swing1 ();
-	game::playFrame (G->ad_ogre_swing1, self);
+	game::playFrame (game::Fn (fnum::ad_ogre_swing1), self);
 	// };
 }
 
@@ -533,7 +536,7 @@ void ad_OgreFireNails (Ent self)
 	float ad_loopvar, t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_OgreFireNails, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_OgreFireNails, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_OgreFireNails), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -627,7 +630,7 @@ static void ad_ogre_shoot4_act (Ent self)
 	// void() ad_ogre_shoot4 =[ $shoot3, ad_ogre_shoot5 ] {
 	float t0;
 	// if (VR_AimCone_Wait(ad_ogre_shoot4, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_ogre_shoot4, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_ogre_shoot4), qk::VR_AIM_WIDE) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -660,23 +663,23 @@ void ad_ogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.25) ad_ogre_pain1 ();
 			if (self->lip < 0.25f)
 			{
-				game::playFrame (G->ad_ogre_pain1);
+				game::playFrame (game::Fn (fnum::ad_ogre_pain1));
 				// else if (self.lip < 0.5) ad_ogre_painb1 ();
 			}
 			else if (self->lip < 0.5f)
 			{
-				game::playFrame (G->ad_ogre_painb1);
+				game::playFrame (game::Fn (fnum::ad_ogre_painb1));
 				// else if (self.lip < 0.75) ad_ogre_painc1 ();
 			}
 			else if (self->lip < 0.75f)
 			{
-				game::playFrame (G->ad_ogre_painc1);
+				game::playFrame (game::Fn (fnum::ad_ogre_painc1));
 				// else if (self.lip < 0.88) {
 			}
 			else if (self->lip < 0.879999995f)
 			{
 				// ad_ogre_paind1 ();
-				game::playFrame (G->ad_ogre_paind1);
+				game::playFrame (game::Fn (fnum::ad_ogre_paind1));
 				// self.ad_pain_finished = time + 2;
 				self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 				// else {
@@ -684,7 +687,7 @@ void ad_ogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			}
 			else
 			{
-				game::playFrame (G->ad_ogre_paine1);
+				game::playFrame (game::Fn (fnum::ad_ogre_paine1));
 				// self.ad_pain_finished = time + 2;
 				self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 				// if (self.ad_pain_check == 2) {
@@ -701,14 +704,14 @@ void ad_ogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 				// self.ad_pain_finished = time + 1.6;
 				self.set (&qfields::ad_pain_finished, G->time + 1.60000002f);
 				// ad_ogre_paind1 (); // Fall to ground
-				game::playFrame (G->ad_ogre_paind1);
+				game::playFrame (game::Fn (fnum::ad_ogre_paind1));
 				// };
 				return;
 			}
 			// self.ad_pain_finished = time + 1.5;
 			self.set (&qfields::ad_pain_finished, G->time + 1.5f);
 			// ad_ogre_paine1 (); // Stagger backwards
-			game::playFrame (G->ad_ogre_paine1);
+			game::playFrame (game::Fn (fnum::ad_ogre_paine1));
 		}
 		// };
 	}
@@ -760,12 +763,12 @@ void ad_ogre_die ()
 		// if (self.lip < 0.5) ad_ogre_die1();
 		if (E (G->self)->lip < 0.5f)
 		{
-			game::playFrame (G->ad_ogre_die1);
+			game::playFrame (game::Fn (fnum::ad_ogre_die1));
 			// };
 			return;
 		}
 		// else ad_ogre_bdie1();
-		game::playFrame (G->ad_ogre_bdie1);
+		game::playFrame (game::Fn (fnum::ad_ogre_bdie1));
 	}
 	// };
 }
@@ -784,25 +787,25 @@ static void ad_ogre_fishd16_act (Ent self)
 	// self.ad_noradiusdmg = ad_FALSE;
 	self.set (&qfields::ad_noradiusdmg, 0.0f);
 	// self.use = ad_monster_use;
-	self.set (&qfields::use, G->ad_monster_use);
+	self.set (&qfields::use, game::Fn (fnum::ad_monster_use));
 	// self.ad_pain_flinch = 200;
 	self.set (&qfields::ad_pain_flinch, 200.0f);
 	// self.ad_pain_timeout = 3;
 	self.set (&qfields::ad_pain_timeout, 3.0f);
 	// self.ad_th_stand = ad_ogre_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_ogre_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_ogre_stand1));
 	// self.ad_th_walk = ad_ogre_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_ogre_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_ogre_walk1));
 	// self.ad_th_run = ad_ogre_run1;
-	self.set (&qfields::ad_th_run, G->ad_ogre_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_ogre_run1));
 	// self.ad_th_melee = ad_ogre_melee;
-	self.set (&qfields::ad_th_melee, G->ad_ogre_melee);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_ogre_melee));
 	// self.ad_th_missile = ad_ogre_shoot1;
-	self.set (&qfields::ad_th_missile, G->ad_ogre_shoot1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_ogre_shoot1));
 	// self.ad_th_pain = ad_ogre_pain;
-	self.set (&qfields::ad_th_pain, G->ad_ogre_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_ogre_pain));
 	// self.ad_th_die = ad_ogre_die;
-	self.set (&qfields::ad_th_die, G->ad_ogre_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_ogre_die));
 	// };
 }
 
@@ -813,7 +816,7 @@ void ad_ogre_fishwakeup ()
 	const FnFrame frame (fnum::ad_ogre_fishwakeup);
 	const Ent self = game::self ();
 	// self.use = ad_SUB_Null; // Stop re-triggering
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// ad_monster_sightsound(); // Classic wakeup sound
 	qc::ad_monster_sightsound (self);
 	// self.takedamage = ad_DAMAGE_NO;
@@ -847,7 +850,7 @@ void ad_ogre_fishwakeup ()
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// ad_ogre_fishd6();
-	game::playFrame (G->ad_ogre_fishd6);
+	game::playFrame (game::Fn (fnum::ad_ogre_fishd6));
 	// };
 }
 
@@ -1028,23 +1031,23 @@ void ad_monster_ogre ()
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_OgreCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_OgreCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_OgreCheckAttack));
 	// self.ad_th_stand = ad_ogre_stand1;
-	game::self ().set (&qfields::ad_th_stand, G->ad_ogre_stand1);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_ogre_stand1));
 	// self.ad_th_walk = ad_ogre_walk1;
-	game::self ().set (&qfields::ad_th_walk, G->ad_ogre_walk1);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_ogre_walk1));
 	// self.ad_th_run = ad_ogre_run1;
-	game::self ().set (&qfields::ad_th_run, G->ad_ogre_run1);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_ogre_run1));
 	// self.ad_th_melee = ad_ogre_melee;
-	game::self ().set (&qfields::ad_th_melee, G->ad_ogre_melee);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_ogre_melee));
 	// self.ad_th_missile = ad_ogre_shoot1;
-	game::self ().set (&qfields::ad_th_missile, G->ad_ogre_shoot1);
+	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_ogre_shoot1));
 	// self.ad_th_pain = ad_ogre_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_ogre_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_ogre_pain));
 	// self.ad_th_die = ad_ogre_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_ogre_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_ogre_die));
 	// self.ad_th_wakeup = ad_ogre_wakeup1;
-	game::self ().set (&qfields::ad_th_wakeup, G->ad_ogre_wakeup1);
+	game::self ().set (&qfields::ad_th_wakeup, game::Fn (fnum::ad_ogre_wakeup1));
 	// if (self.spawnflags & ad_MON_OGRE_NAIL) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_OGRE_NAIL) != 0.0f)
 	{
@@ -1059,7 +1062,7 @@ void ad_monster_ogre ()
 			game::self ().set (&qfields::ammo_nails, 5.0f);
 		}
 		// self.ad_th_missile = ad_ogre_nail1;
-		game::self ().set (&qfields::ad_th_missile, G->ad_ogre_nail1);
+		game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_ogre_nail1));
 		// else {
 		// if (self.ammo_rockets < 0) self.ammo_rockets = 0;
 	}
@@ -1075,7 +1078,7 @@ void ad_monster_ogre ()
 			game::self ().set (&qfields::ammo_rockets, 2.0f);
 		}
 		// self.ad_th_missile = ad_ogre_shoot1;
-		game::self ().set (&qfields::ad_th_missile, G->ad_ogre_shoot1);
+		game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_ogre_shoot1));
 		// self.ad_classtype = ad_CT_MONOGRE;  // Old style ogre
 	}
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONOGRE);

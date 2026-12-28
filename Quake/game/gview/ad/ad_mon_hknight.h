@@ -24,54 +24,9 @@ struct qgv_ad_ad_mon_hknight
 	float ad_skill; // 23898
 	int _23899[112];
 	float ad_enemy_vis; // 24011
-	int _24012[12];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[847];
+	int _24012[862];
 	int ad_MODEL_PROJ_HKN; // 24874
 	int ad_MODEL_PROJ_HKNGRN; // 24875
-	int _24876[3373];
-	game::Fn ad_knight_statue; // 28249
-	game::Fn ad_hknight_stand1; // 28250
-	int _28251[8];
-	game::Fn ad_hknight_walk1; // 28259
-	int _28260[20];
-	game::Fn ad_hknight_run1; // 28280
-	int _28281[7];
-	game::Fn ad_hknight_char_a1; // 28288
-	int _28289[22];
-	game::Fn ad_hknight_slice1; // 28311
-	int _28312[9];
-	game::Fn ad_hknight_smash1; // 28321
-	int _28322[10];
-	game::Fn ad_hknight_watk1; // 28332
-	int _28333[21];
-	game::Fn ad_hknight_melee; // 28354
-	int _28355[6];
-	game::Fn ad_hknight_magica7; // 28361
-	int _28362[12];
-	game::Fn ad_hknight_magicb7; // 28374
-	int _28375[6];
-	game::Fn ad_hknight_magicc1; // 28381
-	int _28382[4];
-	game::Fn ad_hknight_magicc6; // 28386
-	int _28387[7];
-	game::Fn ad_hknight_pointfire; // 28394
-	game::Fn ad_hknight_pointsetup; // 28395
-	game::Fn ad_hknight_pain1; // 28396
-	int _28397[4];
-	game::Fn ad_hknight_pain; // 28401
-	game::Fn ad_hknight_die1; // 28402
-	int _28403[11];
-	game::Fn ad_hknight_dieb1; // 28414
-	int _28415[8];
-	game::Fn ad_hknight_die; // 28423
-	int _28424[1];
-	game::Fn ad_hknight_wakeup; // 28425
-	int _28426[1];
-	game::Fn ad_hknight_pointpain; // 28427
-	game::Fn ad_hknight_pointuse; // 28428
 };
 
 #endif

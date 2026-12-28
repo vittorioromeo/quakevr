@@ -89,6 +89,14 @@ constexpr int VR_BMP_Pieces = 4110;
 constexpr int VR_BMP_Say = 4111;
 constexpr int VR_BMP_Kill = 4112;
 constexpr int VR_BMP_Frame = 4113;
+constexpr int SUB_Null = 879;
+constexpr int dog_run1 = 5035;
+constexpr int dog_leap1 = 5055;
+constexpr int dog_painb1 = 5070;
+constexpr int ogre_run1 = 5635;
+constexpr int ogre_swing1 = 5643;
+constexpr int sham_run1 = 5916;
+constexpr int wiz_run1 = 6211;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -875,7 +883,7 @@ void VR_BAT_TailCutPrepare ()
 	// e.health = 2;
 	Ent (e).set (&qfields::health, 2.0f);
 	// e.think = SUB_Null;
-	Ent (e).set (&qfields::think, G->SUB_Null);
+	Ent (e).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// float type4 = e.vr_ar_type;
 	type4 = E (e)->vr_ar_type;
 	// e.vr_ar_type = 0; // (the killing blow past its plates)
@@ -1235,7 +1243,7 @@ void VR_BAT_Frame (float req)
 			t1 = QCPP_ADDRESS (e, fld::nextthink, 278969);
 			QCPP_STOREP (t1, QI (G->time + 60.0f));
 			// e.think = SUB_Null;
-			QSETI (e, fld::think, 278971, G->SUB_Null);
+			QSETI (e, fld::think, 278971, game::Fn (fnum::SUB_Null));
 			// e.frame = 0;
 			QSETF (e, fld::frame, 278973, 0.0f);
 			// }
@@ -1654,7 +1662,7 @@ void VR_BAT_Frame (float req)
 			// e.health = 2;
 			QSETF (e, fld::health, 279478, 2.0f);
 			// e.think = SUB_Null;
-			QSETI (e, fld::think, 279480, G->SUB_Null);
+			QSETI (e, fld::think, 279480, game::Fn (fnum::SUB_Null));
 			// float type4 = e.vr_ar_type;
 			type4 = E (e)->vr_ar_type;
 			// e.vr_ar_type = 0; // (the killing blow past its plates: a corpse wearing them, not a hit they absorb)
@@ -1950,12 +1958,12 @@ void VR_DLT_Move (Ent p, float c)
 	{
 		case 0:
 			// dog_leap1();
-			game::playFrame (G->dog_leap1);
+			game::playFrame (game::Fn (fnum::dog_leap1));
 			// else if(k == 1)
 			break;
 		case 1:
 			// dog_run1();
-			game::playFrame (G->dog_run1);
+			game::playFrame (game::Fn (fnum::dog_run1));
 			// else if(k == 2)
 			break;
 		case 2:
@@ -1964,27 +1972,27 @@ void VR_DLT_Move (Ent p, float c)
 			// VR_Push(self, -v_forward, 300, 120);
 			qc::VR_Push (G->self, glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_forward, 300.0f, 120.0f);
 			// dog_painb1();
-			game::playFrame (G->dog_painb1);
+			game::playFrame (game::Fn (fnum::dog_painb1));
 			// else if(k == 3)
 			break;
 		case 3:
 			// wiz_run1();
-			game::playFrame (G->wiz_run1);
+			game::playFrame (game::Fn (fnum::wiz_run1));
 			// else if(k == 4)
 			break;
 		case 4:
 			// ogre_run1();
-			game::playFrame (G->ogre_run1);
+			game::playFrame (game::Fn (fnum::ogre_run1));
 			// else if(k == 5)
 			break;
 		case 5:
 			// ogre_swing1(); // (its chainsaw's frames: the player out of its reach)
-			game::playFrame (G->ogre_swing1);
+			game::playFrame (game::Fn (fnum::ogre_swing1));
 			// else
 			// sham_run1();
 			break;
 		default:
-			game::playFrame (G->sham_run1);
+			game::playFrame (game::Fn (fnum::sham_run1));
 			// self = oself;
 			break;
 	}
@@ -2372,7 +2380,7 @@ void VR_ARC_Frame (float req)
 				// self.attack_finished = time + 100;
 				game::self ().set (&qfields::attack_finished, G->time + 100.0f);
 				// ogre_run1();
-				game::playFrame (G->ogre_run1);
+				game::playFrame (game::Fn (fnum::ogre_run1));
 				// self = oself;
 			}
 			// i = i + 1;
@@ -2672,7 +2680,7 @@ void VR_TTK_Hold (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TTK_Hold);
 	// e.think = SUB_Null;
-	e.set (&qfields::think, G->SUB_Null);
+	e.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// e.nextthink = time + 60;
 	e.set (&qfields::nextthink, G->time + 60.0f);
 	// e.enemy = world;

@@ -42,6 +42,9 @@ constexpr int cu_item_spikes = 22008;
 constexpr int cu_item_rockets = 22009;
 constexpr int cu_item_cells = 22010;
 constexpr int cu_item_weapon = 22011;
+constexpr int cu_W_SelectBestWeapon = 22070;
+constexpr int cu_W_SetCurrentAmmo = 22079;
+constexpr int cu_W_ResetWeaponState = 22080;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -222,7 +225,7 @@ void cu_weapon_touch ()
 	if (cu_nsw != 0.0f)
 	{
 		// cu_SUB_CallAsSelf(cu_W_ResetWeaponState, other);
-		qc::cu_SUB_CallAsSelf (G->cu_W_ResetWeaponState, G->other);
+		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_W_ResetWeaponState), G->other);
 		// else
 		// cu_W_BetterWeapon(other, self.items);
 	}
@@ -269,7 +272,7 @@ void cu_StartWeapon (Ent self)
 	// self.cu_type = "weapon";
 	self.set (&qfields::cu_type, qstr::weapon);
 	// self.touch = cu_weapon_touch;
-	self.set (&qfields::touch, G->cu_weapon_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_weapon_touch));
 	// setsize (self, '-16 -16 0', '16 16 56');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 	// if (deathmatch == 1)
@@ -657,13 +660,13 @@ s790107:
 	if (!QI (self->weapon))
 	{
 		// cu_SUB_CallAsSelf(cu_W_SelectBestWeapon, other);
-		qc::cu_SUB_CallAsSelf (G->cu_W_SelectBestWeapon, G->other);
+		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_W_SelectBestWeapon), G->other);
 		// else
 		// cu_SUB_CallAsSelf(cu_W_SetCurrentAmmo, other);
 	}
 	else
 	{
-		qc::cu_SUB_CallAsSelf (G->cu_W_SetCurrentAmmo, G->other);
+		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_W_SetCurrentAmmo), G->other);
 		// cu_ItemTouched();
 	}
 	qc::cu_ItemTouched ();
@@ -680,7 +683,7 @@ void cu_StartAmmo (Ent self)
 	// setsize (self, '0 0 0', '32 32 56');
 	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 56.0f));
 	// self.touch = cu_ammo_touch;
-	self.set (&qfields::touch, G->cu_ammo_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_ammo_touch));
 	// if (deathmatch == 1)
 	if (G->deathmatch == 1.0f)
 	{

@@ -193,9 +193,7 @@ struct qgv_vr_armedgrunt
 	int _5290[1];
 	float enemy_range; // 5291
 	float enemy_yaw; // 5292
-	int _5293[221];
-	game::Fn SUB_Null; // 5514
-	int _5515[626];
+	int _5293[848];
 	float forcegrabCatching; // 6141
 	int _6142[9769];
 	glm::vec3 vr_hr_at; // 15911
@@ -251,11 +249,7 @@ struct qgv_vr_armedgrunt
 	float vr_ag_dec_up; // 36788
 	int _36789[7];
 	float vr_agp_lod_dt; // 36796
-	int _36797[8];
-	game::Fn VR_AG_PropHandTouch; // 36805
-	int _36806[2];
-	game::Fn VR_AG_PropThink; // 36808
-	int _36809[23];
+	int _36797[35];
 	float vr_ag_aim_mult; // 36832
 	float vr_ag_last_aimdev; // 36833
 	float vr_ag_last_kick; // 36834
@@ -288,60 +282,10 @@ struct qgv_vr_armedgrunt
 	glm::vec3 vr_ag_blast_at; // 36903
 	int _36906[1];
 	game::Ent vr_ag_arc_hit; // 36907
-	int _36908[10];
-	game::Fn vr_ag_run1; // 36918
-	game::Fn vr_ag_run2; // 36919
-	game::Fn vr_ag_run3; // 36920
-	game::Fn vr_ag_run4; // 36921
-	game::Fn vr_ag_run5; // 36922
-	game::Fn vr_ag_run6; // 36923
-	game::Fn vr_ag_run7; // 36924
-	game::Fn vr_ag_run8; // 36925
-	int _36926[2];
-	game::Fn vr_ag_taunt_wait; // 36928
-	game::Fn VR_AG_SeqEvent; // 36929
-	game::Fn vr_ag_hunt; // 36930
-	game::Fn VR_AG_AfterAttack; // 36931
-	int _36932[6];
-	game::Fn vr_ag_atk2; // 36938
-	game::Fn vr_ag_atk3; // 36939
-	game::Fn vr_ag_atk4; // 36940
-	game::Fn vr_ag_atk5; // 36941
-	game::Fn vr_ag_atk6; // 36942
-	game::Fn vr_ag_atk7; // 36943
-	game::Fn vr_ag_atk8; // 36944
-	game::Fn vr_ag_atk9; // 36945
-	int _36946[1];
-	game::Fn vr_ag_swing2; // 36947
-	game::Fn vr_ag_swing3; // 36948
-	game::Fn vr_ag_swing4; // 36949
-	game::Fn vr_ag_swing5; // 36950
-	game::Fn vr_ag_swing6; // 36951
-	int _36952[1];
-	game::Fn vr_ag_reload2; // 36953
-	game::Fn vr_ag_reload3; // 36954
-	game::Fn vr_ag_reload4; // 36955
-	game::Fn vr_ag_reload5; // 36956
-	game::Fn vr_ag_reload6; // 36957
-	game::Fn vr_ag_reload7; // 36958
-	game::Fn vr_ag_reload8; // 36959
-	game::Fn vr_ag_reload9; // 36960
-	game::Fn vr_ag_reload10; // 36961
-	game::Fn vr_ag_reload11; // 36962
-	int _36963[3];
-	game::Fn vr_ag_takestep; // 36966
-	game::Fn vr_ag_take2; // 36967
-	game::Fn vr_ag_take3; // 36968
-	game::Fn vr_ag_take4; // 36969
-	game::Fn vr_ag_take5; // 36970
-	game::Fn vr_ag_take6; // 36971
-	int _36972[6];
+	int _36908[70];
 	float vr_am_gun_rolls; // 36978
 	float vr_am_gun_casts; // 36979
-	int _36980[1];
-	game::Fn VR_AG_Missile; // 36981
-	game::Fn VR_AG_Melee; // 36982
-	int _36983[4];
+	int _36980[7];
 	float vr_ag_arm_rolled; // 36987
 	float vr_ag_arm_roll; // 36988
 	float vr_ag_flare_draws; // 36989

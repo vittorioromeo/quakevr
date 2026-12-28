@@ -18,16 +18,8 @@ struct qgv_rogue_buzzsaw
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[3232];
 	float vr_spawn_live; // 3866
-	int _3867[1647];
-	game::Fn SUB_Null; // 5514
-	int _5515[15239];
-	game::Fn buzzsaw_stand1; // 20754
-	int _20755[1];
-	game::Fn buzzsaw_fly1; // 20756
-	game::Fn buzzsaw_touch; // 20757
+	int _3867[16891];
 	float vr_buzzsaws; // 20758
-	int _20759[4];
-	game::Fn buzzsaw_use; // 20763
 };
 
 #endif

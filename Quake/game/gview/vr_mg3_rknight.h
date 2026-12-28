@@ -19,43 +19,10 @@ struct qgv_vr_mg3_rknight
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[2265];
 	float cvarh_vr_knockdown_chance_hknight; // 2899
-	int _2900[2206];
-	game::Fn rknight_die; // 5106
-	int _5107[17164];
+	int _2900[19371];
 	int MG3_RKNIGHT_MDL_; // 22271
 	int MG3_DIAMOND_MDL_; // 22272
 	float vr_mg3_diamonds; // 22273
-	int _22274[2];
-	game::Fn rknight_run1; // 22276
-	int _22277[4];
-	game::Fn rknight_stand1; // 22281
-	int _22282[8];
-	game::Fn rknight_walk1; // 22290
-	int _22291[19];
-	game::Fn rknight_runb1; // 22310
-	int _22311[27];
-	game::Fn rknight_pain1; // 22338
-	int _22339[4];
-	game::Fn rknight_pain; // 22343
-	game::Fn rknight_die1; // 22344
-	int _22345[11];
-	game::Fn rknight_dieb1; // 22356
-	int _22357[8];
-	game::Fn rknight_magica1; // 22365
-	int _22366[6];
-	game::Fn rknight_magica8; // 22372
-	int _22373[6];
-	game::Fn rknight_magicb1; // 22379
-	int _22380[5];
-	game::Fn rknight_magicb7; // 22385
-	int _22386[4];
-	game::Fn rknight_magicb12; // 22390
-	int _22391[1];
-	game::Fn rknight_magicc1; // 22392
-	int _22393[4];
-	game::Fn rknight_magicc6; // 22397
-	int _22398[5];
-	game::Fn rknight_magic; // 22403
 };
 
 #endif

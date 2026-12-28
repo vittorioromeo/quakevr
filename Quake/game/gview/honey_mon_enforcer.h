@@ -13,18 +13,6 @@ struct qgv_honey_mon_enforcer
 	float total_monsters; // 40
 	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4466];
-	game::Fn enf_die; // 5100
-	int _5101[13657];
-	game::Fn enf_stand1; // 18758
-	int _18759[6];
-	game::Fn enf_walk1; // 18765
-	int _18766[15];
-	game::Fn enf_run1; // 18781
-	int _18782[7];
-	game::Fn enf_atk1; // 18789
-	int _18790[55];
-	game::Fn enf_pain; // 18845
 };
 
 #endif

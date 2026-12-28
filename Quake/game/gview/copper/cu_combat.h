@@ -27,13 +27,8 @@ struct qgv_copper_cu_combat
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	game::Ent cu_damage_attacker; // 47727
-	int _47728[209];
-	game::Fn cu_SUB_Null; // 47937
-	game::Fn cu_SUB_Remove; // 47938
-	int _47939[107];
+	int _47728[318];
 	game::Ent cu_multi_ent; // 48046
-	int _48047[415];
-	game::Fn cu_multi_killed; // 48462
 };
 
 #endif

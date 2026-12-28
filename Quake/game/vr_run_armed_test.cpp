@@ -50,6 +50,7 @@ constexpr int VR_Run_ArmedCheck4 = 21351;
 constexpr int VR_Run_ElitesCheck = 21352;
 constexpr int VR_Classic_Check = 21353;
 constexpr int VR_Classic_DropCheck = 21354;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1071,7 +1072,7 @@ float VR_Classic_DropCheck (float, float, float)
 				t0 = E (e)->vr_drop_fade > 0.0f;
 				if (QI (t0))
 				{
-					t1 = E (e)->handtouch == G->SUB_Null;
+					t1 = E (e)->handtouch == game::Fn (fnum::SUB_Null);
 				}
 				t0 = t0 && t1;
 				if (QI (t0))

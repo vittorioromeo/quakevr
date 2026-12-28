@@ -682,7 +682,7 @@ void pend_use (Ent self)
 	// self.nextthink = time + self.delay;
 	self.set (&qfields::nextthink, G->time + self->delay);
 	// self.think = pend_swing1;
-	self.set (&qfields::think, G->pend_swing1);
+	self.set (&qfields::think, game::Fn (fnum::pend_swing1));
 	// };
 }
 
@@ -777,19 +777,19 @@ void pendulum (Ent self)
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.touch = pend_touch;
-	self.set (&qfields::touch, G->pend_touch);
+	self.set (&qfields::touch, game::Fn (fnum::pend_touch));
 	// if(self.spawnflags & PEND_TRG)
 	if ((float)((int)self->spawnflags & (int)qk::PEND_TRG) != 0.0f)
 	{
 		// self.use = pend_use;
-		self.set (&qfields::use, G->pend_use);
+		self.set (&qfields::use, game::Fn (fnum::pend_use));
 		// };
 		return;
 	}
 	// self.nextthink = time + self.delay;
 	self.set (&qfields::nextthink, G->time + self->delay);
 	// self.think = pend_swing1;
-	self.set (&qfields::think, G->pend_swing1);
+	self.set (&qfields::think, game::Fn (fnum::pend_swing1));
 	// };
 }
 

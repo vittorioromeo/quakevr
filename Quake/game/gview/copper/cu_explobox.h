@@ -21,22 +21,6 @@ struct qgv_copper_cu_explobox
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	game::Ent cu_damage_attacker; // 47727
-	int _47728[209];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[669];
-	game::Fn cu_explobox_respawn; // 48607
-	game::Fn cu_explobox_flicker; // 48608
-	game::Fn cu_explobox_prespawn; // 48609
-	game::Fn cu_explobox_explode_go; // 48610
-	game::Fn cu_explobox_explode; // 48611
-	game::Fn cu_explobox_use; // 48612
-	game::Fn cu_explobox_appear; // 48613
-	int _48614[2];
-	game::Fn cu_explobox_drop; // 48616
-	int _48617[81];
-	game::Fn cu_BecomeExplosion; // 48698
-	game::Fn cu_BecomeTarExplosion; // 48699
-	game::Fn cu_BecomeWeakExplosion; // 48700
 };
 
 #endif

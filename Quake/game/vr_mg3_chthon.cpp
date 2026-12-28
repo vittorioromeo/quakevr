@@ -191,6 +191,11 @@ constexpr int MG3_Chthon_Precache = 9073;
 constexpr int monster_boss_final = 9074;
 constexpr int MG3_Chthon_SpawnerWake = 9075;
 constexpr int MG3_Chthon_FromSpawner = 9076;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int monster_use = 2451;
+constexpr int T_MissileTouch = 2856;
+constexpr int T_OrbTouch = 8705;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -302,12 +307,12 @@ static void boss_final_idle31_act (Ent self)
 	if (self->enemy)
 	{
 		// boss_final_missile1();
-		game::playFrame (G->boss_final_missile1, self);
+		game::playFrame (game::Fn (fnum::boss_final_missile1), self);
 		// };
 		return;
 	}
 	// boss_final_idle1();
-	game::playFrame (G->boss_final_idle1);
+	game::playFrame (game::Fn (fnum::boss_final_idle1));
 	// };
 }
 
@@ -373,7 +378,7 @@ static void boss_final_mg8_act (Ent self)
 	if (self->mg3_ch_left > 0.0f)
 	{
 		// self.think = boss_final_mg8;
-		self.set (&qfields::think, G->boss_final_mg8);
+		self.set (&qfields::think, game::Fn (fnum::boss_final_mg8));
 	}
 	// self.mg3_ch_left = self.mg3_ch_left - 1;
 	self.set (&qfields::mg3_ch_left, self->mg3_ch_left - 1.0f);
@@ -391,12 +396,12 @@ void boss_final_decide (Ent self)
 	if (self->wait > 0.0f && qbi::random () < 0.300000012f)
 	{
 		// boss_final_mg1();
-		game::playFrame (G->boss_final_mg1, self);
+		game::playFrame (game::Fn (fnum::boss_final_mg1), self);
 		// };
 		return;
 	}
 	// boss_final_missile1();
-	game::playFrame (G->boss_final_missile1, self);
+	game::playFrame (game::Fn (fnum::boss_final_missile1), self);
 	// };
 }
 
@@ -462,7 +467,7 @@ void boss_final_upgrade ()
 			return;
 		}
 		// self.think = SUB_Null;
-		self.set (&qfields::think, G->SUB_Null);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// self.frame = 0;
 		self.set (&qfields::frame, 0.0f);
 		// self.nextthink = time;
@@ -584,7 +589,7 @@ Ent MG3_Chthon_Rock (glm::vec3 org, glm::vec3 dir, float speed, Str mdl)
 	t0 = QI (QF (t0) * qc::crandom ());
 	QSETF (m, fld::avelocity_z, 407409, QF (t0));
 	// m.touch = T_OrbTouch;
-	Ent (m).set (&qfields::touch, G->T_OrbTouch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::T_OrbTouch));
 	// mg3_chthon_spheres = mg3_chthon_spheres + 1;
 	G->mg3_chthon_spheres = G->mg3_chthon_spheres + 1.0f;
 	// return m;
@@ -882,7 +887,7 @@ void boss_final_missile (glm::vec3 p)
 	// m.velocity = vec * 300;
 	Ent (m).set (&qfields::velocity, vec * 300.0f);
 	// m.touch = T_MissileTouch; // (a rocket's blast)
-	Ent (m).set (&qfields::touch, G->T_MissileTouch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
 	// mg3_chthon_lavaballs = mg3_chthon_lavaballs + 1;
 	G->mg3_chthon_lavaballs = G->mg3_chthon_lavaballs + 1.0f;
 	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
@@ -891,7 +896,7 @@ void boss_final_missile (glm::vec3 p)
 	if (E (E (G->self)->enemy)->health <= 0.0f)
 	{
 		// boss_final_idle1();
-		game::playFrame (G->boss_final_idle1);
+		game::playFrame (game::Fn (fnum::boss_final_idle1));
 	}
 	// };
 }
@@ -1000,7 +1005,7 @@ void MG3_Chthon_Spiral (Ent self)
 	// s.count = 50;
 	Ent (s).set (&qfields::count, 50.0f);
 	// s.think = MG3_Chthon_SpiralStep;
-	Ent (s).set (&qfields::think, G->MG3_Chthon_SpiralStep);
+	Ent (s).set (&qfields::think, game::Fn (fnum::MG3_Chthon_SpiralStep));
 	// s.nextthink = time + s.delay;
 	Ent (s).set (&qfields::nextthink, G->time + E (s)->delay);
 	// mg3_chthon_spirals = mg3_chthon_spirals + 1;
@@ -1048,7 +1053,7 @@ void MG3_Chthon_Circle ()
 	}
 	// }
 	// self.think = SUB_Remove;
-	self.set (&qfields::think, G->SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// self.nextthink = time + 21;
 	self.set (&qfields::nextthink, G->time + 21.0f);
 	// };
@@ -1067,7 +1072,7 @@ void MG3_Chthon_CircleLater (Ent self, float wait)
 	// t.origin = self.origin + '0 0 60';
 	Ent (t).set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 60.0f));
 	// t.think = MG3_Chthon_Circle;
-	Ent (t).set (&qfields::think, G->MG3_Chthon_Circle);
+	Ent (t).set (&qfields::think, game::Fn (fnum::MG3_Chthon_Circle));
 	// t.nextthink = time + wait;
 	Ent (t).set (&qfields::nextthink, G->time + wait);
 	// };
@@ -1103,15 +1108,15 @@ void boss_final_awake (Ent self)
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
 	// self.th_die = boss_final_death1;
-	self.set (&qfields::th_die, G->boss_final_death1);
+	self.set (&qfields::th_die, game::Fn (fnum::boss_final_death1));
 	// self.health = 12000;
 	self.set (&qfields::health, 12000.0f);
 	// self.max_health = self.health;
 	self.set (&qfields::max_health, self->health);
 	// self.use = monster_use; // (not woken twice)
-	self.set (&qfields::use, G->monster_use);
+	self.set (&qfields::use, game::Fn (fnum::monster_use));
 	// self.th_pain = boss_final_pain;
-	self.set (&qfields::th_pain, G->boss_final_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::boss_final_pain));
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
@@ -1121,7 +1126,7 @@ void boss_final_awake (Ent self)
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// boss_final_rise1();
-	game::playFrame (G->boss_final_rise1, self);
+	game::playFrame (game::Fn (fnum::boss_final_rise1), self);
 	// };
 }
 
@@ -1200,12 +1205,12 @@ void boss_final_pain (Ent self, Ent, float)
 	if (fit == 2.0f)
 	{
 		// boss_final_shockb1();
-		game::playFrame (G->boss_final_shockb1);
+		game::playFrame (game::Fn (fnum::boss_final_shockb1));
 		// };
 		return;
 	}
 	// boss_final_shocka1();
-	game::playFrame (G->boss_final_shocka1);
+	game::playFrame (game::Fn (fnum::boss_final_shocka1));
 	// };
 }
 
@@ -1328,7 +1333,7 @@ void MG3_Chthon_Teleport (float variant)
 			// WriteVec3(MSG_BROADCAST, e.origin);
 			qc::WriteVec3 (to::everyoneLossy (), E (e)->origin);
 			// e.think = boss_final_rise1;
-			Ent (e).set (&qfields::think, G->boss_final_rise1);
+			Ent (e).set (&qfields::think, game::Fn (fnum::boss_final_rise1));
 			// e.nextthink = time + 0.1;
 			t0 = G->time + 0.100000001f;
 			Ent (e).set (&qfields::nextthink, t0);
@@ -1486,7 +1491,7 @@ void trigger_boss_teleport (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_boss_teleport);
 	// self.use = trigger_boss_teleport_use;
-	self.set (&qfields::use, G->trigger_boss_teleport_use);
+	self.set (&qfields::use, game::Fn (fnum::trigger_boss_teleport_use));
 	// };
 }
 
@@ -1540,7 +1545,7 @@ void MG3_Chthon_Gib (glm::vec3 org, glm::vec3 dir)
 	t0 = QI (qbi::random () * 600.0f);
 	QSETF (g_, fld::avelocity_z, 408260, QF (t0));
 	// g.think = SUB_Remove;
-	Ent (g_).set (&qfields::think, G->SUB_Remove);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// g.ltime = time;
 	Ent (g_).set (&qfields::ltime, G->time);
 	// g.nextthink = time + 10 + random() * 10;
@@ -1629,7 +1634,7 @@ void MG3_Chthon_Finale (Ent self)
 		// t.classname = "chthon_ending";
 		Ent (t).set (&qfields::classname, qstr::chthon_ending);
 		// t.think = MG3_Chthon_End;
-		Ent (t).set (&qfields::think, G->MG3_Chthon_End);
+		Ent (t).set (&qfields::think, game::Fn (fnum::MG3_Chthon_End));
 		// t.nextthink = time + 8;
 		Ent (t).set (&qfields::nextthink, G->time + 8.0f);
 	}
@@ -1719,11 +1724,11 @@ void monster_boss_final (Ent self)
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.th_run = boss_final_missile1; // (HuntTarget's, upstream)
-	self.set (&qfields::th_run, G->boss_final_missile1);
+	self.set (&qfields::th_run, game::Fn (fnum::boss_final_missile1));
 	// self.frags = 0;
 	self.set (&qfields::frags, 0.0f);
 	// self.use = boss_final_awake;
-	self.set (&qfields::use, G->boss_final_awake);
+	self.set (&qfields::use, game::Fn (fnum::boss_final_awake));
 	// };
 }
 
@@ -1767,7 +1772,7 @@ void MG3_Chthon_FromSpawner (Ent self, Ent user)
 	// self.enemy = user;
 	self.set (&qfields::enemy, user);
 	// self.think = MG3_Chthon_SpawnerWake;
-	self.set (&qfields::think, G->MG3_Chthon_SpawnerWake);
+	self.set (&qfields::think, game::Fn (fnum::MG3_Chthon_SpawnerWake));
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };

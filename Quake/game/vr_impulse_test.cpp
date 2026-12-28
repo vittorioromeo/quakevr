@@ -44,6 +44,8 @@ namespace qb
 namespace fnum
 {
 constexpr int VR_TestImpulse = 3302;
+constexpr int SUB_Remove = 881;
+constexpr int VR_Carry_Handtouch = 1073;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -869,7 +871,7 @@ float VR_TestImpulse ()
 		if (t4 && F (OFS_RETURN))
 		{
 			// if(spawned.handtouch == VR_Carry_Handtouch && spawned.carry_player == world && VRIsHandEmpty(self, cVR_MainHand))
-			t4 = E (spawned)->handtouch == G->VR_Carry_Handtouch;
+			t4 = E (spawned)->handtouch == game::Fn (fnum::VR_Carry_Handtouch);
 			if (QI (t4))
 			{
 				t5 = E (spawned)->carry_player == G->world;
@@ -1040,7 +1042,7 @@ float VR_TestImpulse ()
 			// testGib.solid = SOLID_NOT;
 			Ent (testGib).set (&qfields::solid, 0.0f);
 			// testGib.think = SUB_Remove;
-			Ent (testGib).set (&qfields::think, G->SUB_Remove);
+			Ent (testGib).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 			// testGib.nextthink = time + 60;
 			Ent (testGib).set (&qfields::nextthink, G->time + 60.0f);
 			// VR_MakeGibGrabbable(testGib);
@@ -1112,7 +1114,7 @@ float VR_TestImpulse ()
 		// shooter.angles = vectoangles(away * -1);
 		Ent (shooter).set (&qfields::angles, bi::vectoangles (away * -1.0f));
 		// shooter.think = SUB_Remove;
-		Ent (shooter).set (&qfields::think, G->SUB_Remove);
+		Ent (shooter).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// shooter.nextthink = time + 6;
 		Ent (shooter).set (&qfields::nextthink, G->time + 6.0f);
 		// entity player = self;

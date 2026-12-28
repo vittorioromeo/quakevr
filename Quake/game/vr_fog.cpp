@@ -261,12 +261,12 @@ void trigger_fog (Ent self)
 		self.set (&qfields::delay, 0.5f);
 	}
 	// self.use = MG_trigger_fog_use;
-	self.set (&qfields::use, G->MG_trigger_fog_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_trigger_fog_use));
 	// if ( !(self.spawnflags & MG_SPAWNFLAG_NOTOUCH) )
 	if (!QI ((float)((int)self->spawnflags & (int)qk::MG_SPAWNFLAG_NOTOUCH)))
 	{
 		// self.touch = MG_trigger_fog_activate;
-		self.set (&qfields::touch, G->MG_trigger_fog_activate);
+		self.set (&qfields::touch, game::Fn (fnum::MG_trigger_fog_activate));
 	}
 	// InitTrigger ();
 	qc::InitTrigger (self);
@@ -388,7 +388,7 @@ void trigger_fog_transition (Ent self)
 		bi::objerror (qstr::invalid_style_for_trigger_fog_transition);
 	}
 	// self.touch = MG_trigger_fog_transition_touch;
-	self.set (&qfields::touch, G->MG_trigger_fog_transition_touch);
+	self.set (&qfields::touch, game::Fn (fnum::MG_trigger_fog_transition_touch));
 	// InitTrigger ();
 	qc::InitTrigger (self);
 	// }

@@ -40,6 +40,8 @@ constexpr int AD_HasMelee = 19486;
 constexpr int AD_HasMissile = 19487;
 constexpr int AD_IsBoss = 19488;
 constexpr int AD_TestWake = 19489;
+constexpr int ad_monster_spawn = 10486;
+constexpr int ad_monster_spawndelay = 10487;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -381,7 +383,8 @@ float AD_TestWaiting (Ent e)
 	// ad_monster_start sets FL_MONSTER before installing the trigger. Its use function
 	// identifies a waiting monster even with that flag set. Only ad_monster_spawn
 	// replaces the empty model (or developer marker) with the animated monster.
-	return qc::AD_Run (e) && (e->use == G->ad_monster_spawn || e->use == G->ad_monster_spawndelay);
+	return qc::AD_Run (e) &&
+	       (e->use == game::Fn (fnum::ad_monster_spawn) || e->use == game::Fn (fnum::ad_monster_spawndelay));
 }
 #endif
 
@@ -438,7 +441,7 @@ float AD_TestWake (Ent self, Ent p)
 	}
 	// A spawn delayed by sight, space or the opening of the map still owns its think.
 	// Starting the AI now would cancel that spawn and animate the developer marker.
-	if (self->think == G->ad_monster_spawn)
+	if (self->think == game::Fn (fnum::ad_monster_spawn))
 		return 0.0f;
 	// self.enemy = p;
 	self.set (&qfields::enemy, p);

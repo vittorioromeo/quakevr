@@ -23,9 +23,7 @@ struct qgv_vr_armedgrunt_parry_test
 	float cvarh_vr_agrunt_parry_damage; // 1644
 	int _1645[2363];
 	game::Str vr_test_tag; // 4008
-	int _4009[1505];
-	game::Fn SUB_Null; // 5514
-	int _5515[31893];
+	int _4009[33399];
 	float vr_ag_feedbacks; // 37408
 	int _37409[1];
 	glm::vec3 vr_ag_wa; // 37410

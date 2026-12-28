@@ -35,6 +35,7 @@ constexpr int cu_trigger_fogblend = 22693;
 constexpr int cu_target_fogblend_use = 22694;
 constexpr int cu_fog_blendTimeThink = 22695;
 constexpr int cu_target_fogblend = 22696;
+constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -522,7 +523,7 @@ void cu_trigger_fogblend (Ent self)
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger (self);
 	// self.touch = cu_fog_blendTouch;
-	self.set (&qfields::touch, G->cu_fog_blendTouch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_fog_blendTouch));
 	// self.distance = cu_zeroconvertdefault(self.distance, cu_BoundsAngleSize(self.movedir, self.size));
 	F (OFS_RETURN) = qc::cu_BoundsAngleSize (self->movedir, self->size);
 	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->distance, F (OFS_RETURN));
@@ -564,7 +565,7 @@ void cu_target_fogblend_use (Ent self)
 	if (self->delay > 0.0f)
 	{
 		// self.think = cu_fog_blendTimeThink;
-		self.set (&qfields::think, G->cu_fog_blendTimeThink);
+		self.set (&qfields::think, game::Fn (fnum::cu_fog_blendTimeThink));
 		// self.nextthink = time + self.delay;
 		self.set (&qfields::nextthink, G->time + self->delay);
 		// }
@@ -590,13 +591,13 @@ void cu_fog_blendTimeThink (Ent self)
 		// cu_f = 1;
 		cu_f = 1.0f;
 		// self.use = cu_target_fogblend_use;
-		self.set (&qfields::use, G->cu_target_fogblend_use);
+		self.set (&qfields::use, game::Fn (fnum::cu_target_fogblend_use));
 		// else
 		// self.use = cu_SUB_Null;
 	}
 	else
 	{
-		self.set (&qfields::use, G->cu_SUB_Null);
+		self.set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
 		// self.nextthink = time + cu_FOG_INTERVAL;//self.delay;//wtf
 		self.set (&qfields::nextthink, G->time + 0.0500000007f);
 		// if (self.state && self.speed)
@@ -720,9 +721,9 @@ void cu_target_fogblend (Ent self)
 		return;
 	}
 	// self.use = cu_target_fogblend_use;
-	self.set (&qfields::use, G->cu_target_fogblend_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_fogblend_use));
 	// self.think = cu_fog_blendTimeThink;
-	self.set (&qfields::think, G->cu_fog_blendTimeThink);
+	self.set (&qfields::think, game::Fn (fnum::cu_fog_blendTimeThink));
 	// cu_fog_fixKeys();
 	qc::cu_fog_fixKeys (self);
 	// if (self.spawnflags & 2)

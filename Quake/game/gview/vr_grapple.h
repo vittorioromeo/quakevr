@@ -71,10 +71,7 @@ struct qgv_vr_grapple
 	float cvarh_vr_grapple_unreel_speed; // 2730
 	int _2731[994];
 	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
-	int _3726[1788];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	int _5516[5610];
+	int _3726[7400];
 	float gg_where; // 11126
 	game::Ent gg_player; // 11127
 	float gg_hand; // 11128
@@ -90,12 +87,6 @@ struct qgv_vr_grapple
 	glm::vec3 gr_pb; // 11157
 	float gr_bb; // 11160
 	game::Ent gr_sim; // 11161
-	int _11162[24];
-	game::Fn VR_Grapple_Shot; // 11186
-	int _11187[10];
-	game::Fn VR_Grapple_FlightOver; // 11197
-	int _11198[1];
-	game::Fn GrappleAnchor; // 11199
 };
 
 #endif

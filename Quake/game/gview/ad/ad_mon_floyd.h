@@ -23,39 +23,6 @@ struct qgv_ad_ad_mon_floyd
 	int ad_SOUND_PLASMA_HIT; // 24846
 	int _24847[71];
 	int ad_MODEL_PROJ_LASERBLUE; // 24918
-	int _24919[1575];
-	game::Fn ad_FoundTarget; // 26494
-	int _26495[127];
-	game::Fn ad_FloydCheckAttack; // 26622
-	int _26623[5199];
-	game::Fn ad_floyd_sleep; // 31822
-	game::Fn ad_floyd_standframe; // 31823
-	game::Fn ad_floyd_stand1; // 31824
-	game::Fn ad_floyd_walkframe; // 31825
-	game::Fn ad_floyd_walk1; // 31826
-	game::Fn ad_floyd_runframe; // 31827
-	game::Fn ad_floyd_run1; // 31828
-	game::Fn ad_floyd_run5; // 31829
-	int _31830[1];
-	game::Fn ad_floyd_ready1; // 31831
-	int _31832[3];
-	game::Fn ad_floyd_attack1; // 31835
-	int _31836[8];
-	game::Fn ad_floyd_paina1; // 31844
-	int _31845[5];
-	game::Fn ad_floyd_painb1; // 31850
-	int _31851[9];
-	game::Fn ad_floyd_painc1; // 31860
-	int _31861[13];
-	game::Fn ad_floyd_pain; // 31874
-	int _31875[1];
-	game::Fn ad_floyd_death2; // 31876
-	int _31877[13];
-	game::Fn ad_floyd_die; // 31890
-	int _31891[1];
-	game::Fn ad_floyd_awake; // 31892
-	game::Fn ad_floyd_painawake; // 31893
-	game::Fn ad_floyd_roll; // 31894
 };
 
 #endif

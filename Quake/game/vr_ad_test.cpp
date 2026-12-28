@@ -52,6 +52,18 @@ constexpr int AD_BuiltinsSurface = 19540;
 constexpr int AD_BuiltinsShift = 19541;
 constexpr int AD_BuiltinsTest = 19542;
 constexpr int AD_RulesTest = 19543;
+constexpr int SUB_Null = 879;
+constexpr int monster_hell_knight = 5501;
+constexpr int monster_army = 6104;
+constexpr int ad_item_healthvial = 10517;
+constexpr int ad_item_artifact_sharp_shooter = 10570;
+constexpr int ad_item_artifact_nail_piercer = 10571;
+constexpr int ad_item_artifact_airtank = 10572;
+constexpr int ad_item_artifact_lavashield = 10574;
+constexpr int ad_item_artifact_blastbelt = 10575;
+constexpr int ad_item_artifact_jumpboots = 10576;
+constexpr int ad_monster_army = 12708;
+constexpr int ad_monster_army_rocket = 12709;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -435,7 +447,8 @@ void AD_HealthItemsTest (float request, Ent p)
 	// p.flags = savedflags;
 	p.set (&qfields::flags, savedflags);
 	// entity a = AD_TestSpawn("item_healthvial", ad_item_healthvial, p.origin + v_forward * 48);
-	a = qc::AD_TestSpawn (qstr::item_healthvial, G->ad_item_healthvial, E (p)->origin + (G->v_forward * 48.0f)).ofs ();
+	a = qc::AD_TestSpawn (qstr::item_healthvial, game::Fn (fnum::ad_item_healthvial), E (p)->origin + (G->v_forward * 48.0f))
+	        .ofs ();
 	// p.health = 50;
 	p.set (&qfields::health, 50.0f);
 	// AD_TestTouch(a, p);
@@ -1056,7 +1069,7 @@ void AD_RulesTest (float request, Ent p)
 				// report.count = big;
 				Ent (report).set (&qfields::count, big);
 				// report.think = AD_MenuAmmoReport;
-				Ent (report).set (&qfields::think, G->AD_MenuAmmoReport);
+				Ent (report).set (&qfields::think, game::Fn (fnum::AD_MenuAmmoReport));
 				// report.nextthink = time + 0.9;
 				Ent (report).set (&qfields::nextthink, G->time + 0.899999976f);
 				// big = big + 1;
@@ -1137,7 +1150,7 @@ void AD_RulesTest (float request, Ent p)
 			distance = 128.0f;
 		}
 		// entity g = AD_TestSpawn("monster_army", ad_monster_army, muzzle + dir * distance);
-		g_ = qc::AD_TestSpawn (qstr::monster_army, G->ad_monster_army, muzzle + (dir * distance)).ofs ();
+		g_ = qc::AD_TestSpawn (qstr::monster_army, game::Fn (fnum::ad_monster_army), muzzle + (dir * distance)).ofs ();
 		// setmodel(g, g.mdl);
 		bi::setmodel (Ent (g_), E (g_)->mdl);
 		// setsize(g, '-16 -16 -24', '16 16 32');
@@ -1149,7 +1162,7 @@ void AD_RulesTest (float request, Ent p)
 		// g.health = 10000;
 		Ent (g_).set (&qfields::health, 10000.0f);
 		// g.think = SUB_Null;
-		Ent (g_).set (&qfields::think, G->SUB_Null);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// g.nextthink = -1;
 		Ent (g_).set (&qfields::nextthink, -1.0f);
 		// entity report = spawn();
@@ -1161,16 +1174,16 @@ void AD_RulesTest (float request, Ent p)
 		// report.speed = distance;
 		Ent (report_77524).set (&qfields::speed, distance);
 		// report.think = AD_TestPelletReport;
-		Ent (report_77524).set (&qfields::think, G->AD_TestPelletReport);
+		Ent (report_77524).set (&qfields::think, game::Fn (fnum::AD_TestPelletReport));
 		// report.nextthink = time + 0.8;
 		Ent (report_77524).set (&qfields::nextthink, G->time + 0.800000012f);
 		// g.ad_th_pain = AD_TestPelletPain;
-		Ent (g_).set (&qfields::ad_th_pain, G->AD_TestPelletPain);
+		Ent (g_).set (&qfields::ad_th_pain, game::Fn (fnum::AD_TestPelletPain));
 		// g.ad_th_run = g.ad_th_stand = g.ad_th_walk = g.ad_th_missile = SUB_Null;
-		Ent (g_).set (&qfields::ad_th_missile, G->SUB_Null);
-		Ent (g_).set (&qfields::ad_th_walk, G->SUB_Null);
-		Ent (g_).set (&qfields::ad_th_stand, G->SUB_Null);
-		Ent (g_).set (&qfields::ad_th_run, G->SUB_Null);
+		Ent (g_).set (&qfields::ad_th_missile, game::Fn (fnum::SUB_Null));
+		Ent (g_).set (&qfields::ad_th_walk, game::Fn (fnum::SUB_Null));
+		Ent (g_).set (&qfields::ad_th_stand, game::Fn (fnum::SUB_Null));
+		Ent (g_).set (&qfields::ad_th_run, game::Fn (fnum::SUB_Null));
 		// g.takedamage = DAMAGE_AIM;
 		Ent (g_).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// g.weapon = wid;
@@ -1254,11 +1267,12 @@ void AD_RulesTest (float request, Ent p)
 		bi::sprintf (qstr::the_map_s_own_grunts_replaced, t1, F (OFS_RETURN), scope, G->vr_agr_made);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// entity g1 = AD_TestSpawn("monster_army", monster_army, at);
-		g1 = qc::AD_TestSpawn (qstr::monster_army, G->monster_army, at).ofs ();
+		g1 = qc::AD_TestSpawn (qstr::monster_army, game::Fn (fnum::monster_army), at).ofs ();
 		// VR_Test_Check(g1.vr_ag, "a plain monster_army armed");
 		qc::VR_Test_Check (E (g1)->vr_ag, qstr::a_plain_monster_army_armed);
 		// entity k1 = AD_TestSpawn("monster_hell_knight", monster_hell_knight, at + v_right * 80);
-		k1 = qc::AD_TestSpawn (qstr::monster_hell_knight, G->monster_hell_knight, at + (G->v_right * 80.0f)).ofs ();
+		k1 = qc::AD_TestSpawn (qstr::monster_hell_knight, game::Fn (fnum::monster_hell_knight), at + (G->v_right * 80.0f))
+		         .ofs ();
 		// VR_Test_Check(k1.vr_ag || !cvar_hget(cvarh_vr_agdknight), "a plain monster_hell_knight armed");
 		t0 = E (k1)->vr_ag;
 		t1 = t0 != 0.0f;
@@ -1284,7 +1298,8 @@ void AD_RulesTest (float request, Ent p)
 		// VR_Test_Check(!k2.vr_ag, "AD's point knight (spawnflags 8192) skipped");
 		qc::VR_Test_Check (float (!E (k2)->vr_ag), qstr::ad_s_point_knight_spawnflags_8192);
 		// entity r1 = AD_TestSpawn("monster_army_rocket", ad_monster_army_rocket, at + v_forward * 80);
-		r1 = qc::AD_TestSpawn (qstr::monster_army_rocket, G->ad_monster_army_rocket, at + (G->v_forward * 80.0f)).ofs ();
+		r1 = qc::AD_TestSpawn (qstr::monster_army_rocket, game::Fn (fnum::ad_monster_army_rocket), at + (G->v_forward * 80.0f))
+		         .ofs ();
 		// VR_Test_Check((r1.vr_ag != 0) == (cvar_hget(cvarh_vr_agrunt_repl_variants) != 0),
 		t0 = E (r1)->vr_ag != 0.0f;
 		t1 = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_variants) != 0.0f;
@@ -1332,22 +1347,25 @@ void AD_RulesTest (float request, Ent p)
 	if (request == 10.0f)
 	{
 		// AD_TestTouch(AD_TestSpawn("item_artifact_lavashield", ad_item_artifact_lavashield, ahead), p);
-		qc::AD_TestTouch (Ent (QI (qc::AD_TestSpawn (qstr::item_artifact_lavashield, G->ad_item_artifact_lavashield, ahead)
+		qc::AD_TestTouch (Ent (QI (qc::AD_TestSpawn (qstr::item_artifact_lavashield, game::Fn (fnum::ad_item_artifact_lavashield), ahead)
 		                               .bits ())),
 		                  p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_airtank", ad_item_artifact_airtank, ahead), p);
-		qc::AD_TestTouch (Ent (QI (qc::AD_TestSpawn (qstr::item_artifact_airtank, G->ad_item_artifact_airtank, ahead).bits ())),
+		qc::AD_TestTouch (Ent (QI (qc::AD_TestSpawn (qstr::item_artifact_airtank, game::Fn (fnum::ad_item_artifact_airtank), ahead)
+		                               .bits ())),
 		                  p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_blastbelt", ad_item_artifact_blastbelt, ahead), p);
-		qc::AD_TestTouch (Ent (QI (
-		                      qc::AD_TestSpawn (qstr::item_artifact_blastbelt, G->ad_item_artifact_blastbelt, ahead).bits ())),
+		qc::AD_TestTouch (Ent (QI (qc::AD_TestSpawn (qstr::item_artifact_blastbelt, game::Fn (fnum::ad_item_artifact_blastbelt), ahead)
+		                               .bits ())),
 		                  p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_jumpboots", ad_item_artifact_jumpboots, ahead), p);
-		qc::AD_TestTouch (Ent (QI (
-		                      qc::AD_TestSpawn (qstr::item_artifact_jumpboots, G->ad_item_artifact_jumpboots, ahead).bits ())),
+		qc::AD_TestTouch (Ent (QI (qc::AD_TestSpawn (qstr::item_artifact_jumpboots, game::Fn (fnum::ad_item_artifact_jumpboots), ahead)
+		                               .bits ())),
 		                  p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_sharp_shooter", ad_item_artifact_sharp_shooter, ahead), p);
-		qc::AD_TestTouch (Ent (QI (qc::AD_TestSpawn (qstr::item_artifact_sharp_shooter, G->ad_item_artifact_sharp_shooter, ahead)
+		qc::AD_TestTouch (Ent (QI (qc::AD_TestSpawn (qstr::item_artifact_sharp_shooter,
+		                                             game::Fn (fnum::ad_item_artifact_sharp_shooter),
+		                                             ahead)
 		                               .bits ())),
 		                  p);
 		// self = p;
@@ -1447,7 +1465,9 @@ void AD_RulesTest (float request, Ent p)
 		// ad_ResetPowerSharp(p, 0);
 		qc::ad_ResetPowerSharp (p, 0.0f);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_nail_piercer", ad_item_artifact_nail_piercer, ahead), p);
-		qc::AD_TestTouch (Ent (QI (qc::AD_TestSpawn (qstr::item_artifact_nail_piercer, G->ad_item_artifact_nail_piercer, ahead)
+		qc::AD_TestTouch (Ent (QI (qc::AD_TestSpawn (qstr::item_artifact_nail_piercer,
+		                                             game::Fn (fnum::ad_item_artifact_nail_piercer),
+		                                             ahead)
 		                               .bits ())),
 		                  p);
 		// vector flat = v_forward;
@@ -1457,9 +1477,9 @@ void AD_RulesTest (float request, Ent p)
 		// flat = normalize(flat);
 		flat = qbi::normalize (flat);
 		// vr_ad_test_a = AD_TestSpawn("monster_army", monster_army, p.origin + flat * 96);
-		G->vr_ad_test_a = qc::AD_TestSpawn (qstr::monster_army, G->monster_army, E (p)->origin + (flat * 96.0f));
+		G->vr_ad_test_a = qc::AD_TestSpawn (qstr::monster_army, game::Fn (fnum::monster_army), E (p)->origin + (flat * 96.0f));
 		// vr_ad_test_b = AD_TestSpawn("monster_army", monster_army, p.origin + flat * 168);
-		G->vr_ad_test_b = qc::AD_TestSpawn (qstr::monster_army, G->monster_army, E (p)->origin + (flat * 168.0f));
+		G->vr_ad_test_b = qc::AD_TestSpawn (qstr::monster_army, game::Fn (fnum::monster_army), E (p)->origin + (flat * 168.0f));
 		// vr_ad_test_a.ideal_yaw = vr_ad_test_b.ideal_yaw = vectoyaw(flat * -1);
 		bi::vectoyaw (flat * -1.0f);
 		G->vr_ad_test_b.set (&qfields::ideal_yaw, F (OFS_RETURN));
@@ -1643,7 +1663,7 @@ void AD_RulesTest (float request, Ent p)
 	if (request == 21.0f)
 	{
 		// entity g = AD_TestSpawn("monster_army", monster_army, ahead);
-		g__77568 = qc::AD_TestSpawn (qstr::monster_army, G->monster_army, ahead).ofs ();
+		g__77568 = qc::AD_TestSpawn (qstr::monster_army, game::Fn (fnum::monster_army), ahead).ofs ();
 		// g.health = 200;
 		Ent (g__77568).set (&qfields::health, 200.0f);
 		// g.takedamage = DAMAGE_AIM;

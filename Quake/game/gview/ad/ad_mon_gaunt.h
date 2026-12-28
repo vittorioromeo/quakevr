@@ -17,11 +17,7 @@ struct qgv_ad_ad_mon_gaunt
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[53];
+	int _23899[181];
 	float ad_gibpoison; // 24080
 	int _24081[743];
 	int ad_SOUND_EMPTY; // 24824
@@ -30,35 +26,6 @@ struct qgv_ad_ad_mon_gaunt
 	int _24844[79];
 	int ad_MODEL_PROJ_GAPLASMA; // 24923
 	int ad_MODEL_PROJ_GAPLASMAGRN; // 24924
-	int _24925[1710];
-	game::Fn ad_GauntCheckAttack; // 26635
-	int _26636[5508];
-	game::Fn ad_gaunt_idle1; // 32144
-	int _32145[19];
-	game::Fn ad_gaunt_walk1; // 32164
-	int _32165[19];
-	game::Fn ad_gaunt_run1; // 32184
-	int _32185[19];
-	game::Fn ad_gaunt_plasma; // 32204
-	game::Fn ad_gaunt_fire1; // 32205
-	int _32206[19];
-	game::Fn ad_gaunt_perch1; // 32225
-	int _32226[15];
-	game::Fn ad_gaunt_wakeup1; // 32241
-	int _32242[7];
-	game::Fn ad_gaunt_wakeup; // 32249
-	game::Fn ad_gaunt_minwake; // 32250
-	game::Fn ad_gaunt_painA1; // 32251
-	int _32252[5];
-	game::Fn ad_gaunt_painB1; // 32257
-	int _32258[4];
-	game::Fn ad_gaunt_pain; // 32262
-	game::Fn ad_gaunt_deathA1; // 32263
-	int _32264[7];
-	game::Fn ad_gaunt_deathB1; // 32271
-	int _32272[7];
-	game::Fn ad_gaunt_die; // 32279
-	game::Fn ad_setup_gaunt; // 32280
 };
 
 #endif

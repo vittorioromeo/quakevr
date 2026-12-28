@@ -70,6 +70,7 @@ constexpr int MG1_H_GridFrac = 4738;
 constexpr int MG1_H_SpotIn = 4739;
 constexpr int MG1_H_After = 4740;
 constexpr int MG1_H_TestFrame = 4742;
+constexpr int door_use = 2382;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -290,7 +291,7 @@ void MG1_H_Unit ()
 	// entity sink = spawn(); sink.targetname = "mghub_test_sink"; sink.use = MG1_H_Sink;
 	sink = bi::spawn ().ofs ();
 	Ent (sink).set (&qfields::targetname, qstr::mghub_test_sink);
-	Ent (sink).set (&qfields::use, G->MG1_H_Sink);
+	Ent (sink).set (&qfields::use, game::Fn (fnum::MG1_H_Sink));
 	// while(i <= 5) {
 	for (;;)
 	{
@@ -386,7 +387,7 @@ void MG1_H_PuzzleDone ()
 		t0 = QI (QCPP_SEQ (E (door)->classname, qstr::door));
 		if (t0)
 		{
-			t1 = QI (E (door)->use == G->door_use);
+			t1 = QI (E (door)->use == game::Fn (fnum::door_use));
 		}
 		if (QF (t0) && QF (t1))
 		{
@@ -501,7 +502,7 @@ void MG1_H_PuzzleOpen ()
 		t0 = QCPP_SEQ (E (door)->classname, qstr::door);
 		if (QI (t0))
 		{
-			t1 = E (door)->use == G->door_use;
+			t1 = E (door)->use == game::Fn (fnum::door_use);
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -535,7 +536,7 @@ void MG1_H_PuzzleOpen ()
 	QCALLD (E (button)->handtouch);
 	// self = manager; self.think = MG1_H_PuzzleDone; self.nextthink = time + 2.5;
 	G->self = Ent (manager);
-	game::self ().set (&qfields::think, G->MG1_H_PuzzleDone);
+	game::self ().set (&qfields::think, game::Fn (fnum::MG1_H_PuzzleDone));
 	game::self ().set (&qfields::nextthink, G->time + 2.5f);
 	// };
 }
@@ -641,7 +642,7 @@ void MG1_H_Puzzle ()
 	// entity manager = spawn(); manager.MG1_H_player = p; manager.think = MG1_H_PuzzleOpen; manager.nextthink = time + 17;
 	manager = bi::spawn ().ofs ();
 	Ent (manager).set (&qfields::MG1_H_player, Ent (p));
-	Ent (manager).set (&qfields::think, G->MG1_H_PuzzleOpen);
+	Ent (manager).set (&qfields::think, game::Fn (fnum::MG1_H_PuzzleOpen));
 	Ent (manager).set (&qfields::nextthink, G->time + 17.0f);
 	// self = caller;
 	G->self = Ent (caller);
@@ -868,7 +869,7 @@ void MG1_H_Presser ()
 	// entity e = spawn(); e.classname = "mghub_presser"; e.think = MG1_H_PresserThink; e.nextthink = time;
 	e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, qstr::mghub_presser);
-	Ent (e).set (&qfields::think, G->MG1_H_PresserThink);
+	Ent (e).set (&qfields::think, game::Fn (fnum::MG1_H_PresserThink));
 	Ent (e).set (&qfields::nextthink, G->time);
 	// };
 }

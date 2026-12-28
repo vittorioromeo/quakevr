@@ -198,6 +198,7 @@ constexpr int ad_player_death_sound = 10785;
 constexpr int ad_player_gib = 10786;
 constexpr int ad_player_death = 10787;
 constexpr int ad_set_suicide_frame = 10788;
+constexpr int ad_misc_bubble_bob = 11143;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -516,7 +517,7 @@ static void ad_player_stand1_act (Ent self)
 		// self.ad_walkframe = 0;
 		self.set (&qfields::ad_walkframe, 0.0f);
 		// ad_player_run();
-		game::playFrame (G->ad_player_run, self);
+		game::playFrame (game::Fn (fnum::ad_player_run), self);
 		// return;
 		return;
 	}
@@ -573,7 +574,7 @@ static void ad_player_run_act (Ent self)
 		// self.ad_walkframe = 0;
 		self.set (&qfields::ad_walkframe, 0.0f);
 		// ad_player_stand1();
-		game::playFrame (G->ad_player_stand1, self);
+		game::playFrame (game::Fn (fnum::ad_player_stand1), self);
 		// return;
 		return;
 	}
@@ -655,7 +656,7 @@ static void ad_player_run_nofeet_act (Ent self)
 		// self.ad_walkframe = 0;
 		self.set (&qfields::ad_walkframe, 0.0f);
 		// ad_player_stand1();
-		game::playFrame (G->ad_player_stand1, self);
+		game::playFrame (game::Fn (fnum::ad_player_stand1), self);
 		// return;
 		return;
 	}
@@ -695,7 +696,7 @@ void ad_remoteplayer_run (Ent ad_targ)
 	// ad_tself = self; self = ad_targ;
 	const SelfScope selfScope (ad_targ);
 	// ad_player_run_nofeet();
-	game::playFrame (G->ad_player_run_nofeet);
+	game::playFrame (game::Fn (fnum::ad_player_run_nofeet));
 	// self = ad_tself;
 	// };
 }
@@ -760,7 +761,7 @@ static void ad_player_grapple3_act (Ent self)
 	// if (!self.ad_gh_hookout) { ad_player_grapple5(); return; }
 	if (!QI (self->ad_gh_hookout))
 	{
-		game::playFrame (G->ad_player_grapple5, self);
+		game::playFrame (game::Fn (fnum::ad_player_grapple5), self);
 		return;
 	}
 	// ad_GrappleHook_Distance();
@@ -771,7 +772,7 @@ static void ad_player_grapple3_act (Ent self)
 		// if (self.ad_gh_onhook) { ad_player_grapple4(); return; }
 		if (self->ad_gh_onhook != 0.0f)
 		{
-			game::playFrame (G->ad_player_grapple4, self);
+			game::playFrame (game::Fn (fnum::ad_player_grapple4), self);
 			return;
 		}
 		// };
@@ -795,7 +796,7 @@ static void ad_player_grapple4_act (Ent self)
 	// if (!self.ad_gh_hookout) { ad_player_grapple5(); return; }
 	if (!QI (self->ad_gh_hookout))
 	{
-		game::playFrame (G->ad_player_grapple5, self);
+		game::playFrame (game::Fn (fnum::ad_player_grapple5), self);
 		return;
 	}
 	// ad_GrappleHook_Distance();
@@ -804,7 +805,7 @@ static void ad_player_grapple4_act (Ent self)
 	if (!self->ad_gh_onhook || self->ad_gh_hookdist < E (self->ad_hookent)->ad_gh_minbeam)
 	{
 		// ad_player_grapple3(); return;
-		game::playFrame (G->ad_player_grapple3, self);
+		game::playFrame (game::Fn (fnum::ad_player_grapple3), self);
 		return;
 	}
 	// };
@@ -855,7 +856,7 @@ static void ad_player_sg1_act (Ent)
 	// if (!self.button0) { ad_player_run(); return; }
 	if (!QI (E (G->self)->button0))
 	{
-		game::playFrame (G->ad_player_run);
+		game::playFrame (game::Fn (fnum::ad_player_run));
 		return;
 	}
 	// ad_W_FireShotgun ();
@@ -943,7 +944,7 @@ static void ad_player_supersg1_act (Ent)
 	// if (!self.button0) { ad_player_run(); return; }
 	if (!QI (E (G->self)->button0))
 	{
-		game::playFrame (G->ad_player_run);
+		game::playFrame (game::Fn (fnum::ad_player_run));
 		return;
 	}
 	// ad_W_FireSuperShotgun ();
@@ -1036,7 +1037,7 @@ void ad_nail_upd (float ad_oframe, float ad_ox)
 	// if (!self.button0) { ad_player_run(); return; }
 	if (!QI (self->button0))
 	{
-		game::playFrame (G->ad_player_run, self);
+		game::playFrame (game::Fn (fnum::ad_player_run), self);
 		return;
 	}
 	// self.weaponframe = ad_oframe;
@@ -1062,7 +1063,7 @@ void ad_snail_upd (float ad_oframe, float ad_oz, float ad_ox)
 	// if (!self.button0) { ad_player_run(); return; }
 	if (!QI (self->button0))
 	{
-		game::playFrame (G->ad_player_run, self);
+		game::playFrame (game::Fn (fnum::ad_player_run), self);
 		return;
 	}
 	// self.weaponframe = ad_oframe;
@@ -1087,7 +1088,7 @@ static void ad_player_plasma1_act (Ent)
 	// if (!self.button0) { ad_player_run(); return; }
 	if (!QI (E (G->self)->button0))
 	{
-		game::playFrame (G->ad_player_run);
+		game::playFrame (game::Fn (fnum::ad_player_run));
 		return;
 	}
 	// self.weaponframe = self.weaponframe + 1;
@@ -1117,7 +1118,7 @@ static void ad_player_plasma2_act (Ent)
 	// if (!self.button0) { ad_player_run(); return; }
 	if (!QI (E (G->self)->button0))
 	{
-		game::playFrame (G->ad_player_run);
+		game::playFrame (game::Fn (fnum::ad_player_run));
 		return;
 	}
 	// self.weaponframe = self.weaponframe + 1;
@@ -1147,7 +1148,7 @@ static void ad_player_light1_act (Ent)
 	// if (!self.button0) { ad_player_run(); return; }
 	if (!QI (E (G->self)->button0))
 	{
-		game::playFrame (G->ad_player_run);
+		game::playFrame (game::Fn (fnum::ad_player_run));
 		return;
 	}
 	// self.weaponframe = self.weaponframe + 1;
@@ -1177,7 +1178,7 @@ static void ad_player_light2_act (Ent)
 	// if (!self.button0) { ad_player_run(); return; }
 	if (!QI (E (G->self)->button0))
 	{
-		game::playFrame (G->ad_player_run);
+		game::playFrame (game::Fn (fnum::ad_player_run));
 		return;
 	}
 	// self.weaponframe = self.weaponframe + 1;
@@ -1224,7 +1225,7 @@ static void ad_player_rocket1_act (Ent self)
 	// if (!self.button0) { ad_player_run(); return; }
 	if (!QI (self->button0))
 	{
-		game::playFrame (G->ad_player_run, self);
+		game::playFrame (game::Fn (fnum::ad_player_run), self);
 		return;
 	}
 	// ad_W_FireRocket();
@@ -1324,7 +1325,7 @@ static void ad_player_grenade1_act (Ent self)
 	// if (!self.button0) { ad_player_run(); return; }
 	if (!QI (self->button0))
 	{
-		game::playFrame (G->ad_player_run, self);
+		game::playFrame (game::Fn (fnum::ad_player_run), self);
 		return;
 	}
 	// ad_W_FireGrenade();
@@ -1425,11 +1426,11 @@ void ad_death_bubble_spawn (Ent self)
 	// ad_bubble.nextthink = time + 0.5;
 	Ent (ad_bubble).set (&qfields::nextthink, G->time + 0.5f);
 	// ad_bubble.think = ad_misc_bubble_bob;
-	Ent (ad_bubble).set (&qfields::think, G->ad_misc_bubble_bob);
+	Ent (ad_bubble).set (&qfields::think, game::Fn (fnum::ad_misc_bubble_bob));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_death_bubble_spawn;
-	self.set (&qfields::think, G->ad_death_bubble_spawn);
+	self.set (&qfields::think, game::Fn (fnum::ad_death_bubble_spawn));
 	// self.ad_air_finished = self.ad_air_finished + 1;
 	self.set (&qfields::ad_air_finished, self->ad_air_finished + 1.0f);
 	// if (self.ad_air_finished >= self.ad_bubble_count) remove(self);
@@ -1459,7 +1460,7 @@ void ad_death_bubbles (Ent self, float ad_num_bubbles)
 	// ad_bubble_spawner.nextthink = time + 0.1;
 	Ent (ad_bubble_spawner).set (&qfields::nextthink, G->time + 0.100000001f);
 	// ad_bubble_spawner.think = ad_death_bubble_spawn;
-	Ent (ad_bubble_spawner).set (&qfields::think, G->ad_death_bubble_spawn);
+	Ent (ad_bubble_spawner).set (&qfields::think, game::Fn (fnum::ad_death_bubble_spawn));
 	// };
 }
 
@@ -1607,12 +1608,12 @@ void ad_player_pain (Ent self, Ent, Ent, float)
 	// if (self.weapon == ad_IT_AXE) ad_player_axpain1 ();
 	if (self->weapon == qk::IT_AXE)
 	{
-		game::playFrame (G->ad_player_axpain1, self);
+		game::playFrame (game::Fn (fnum::ad_player_axpain1), self);
 		// };
 		return;
 	}
 	// else ad_player_pain1 ();
-	game::playFrame (G->ad_player_pain1, self);
+	game::playFrame (game::Fn (fnum::ad_player_pain1), self);
 	// };
 }
 
@@ -1818,7 +1819,7 @@ void ad_player_death ()
 	// if (self.weapon == ad_IT_AXE) ad_player_die_ax1 ();
 	if (self->weapon == qk::IT_AXE)
 	{
-		game::playFrame (G->ad_player_die_ax1);
+		game::playFrame (game::Fn (fnum::ad_player_die_ax1));
 		// };
 		return;
 	}
@@ -1828,33 +1829,33 @@ void ad_player_death ()
 	// if (self.lip == 1) ad_player_diea1();
 	if (self->lip == 1.0f)
 	{
-		game::playFrame (G->ad_player_diea1);
+		game::playFrame (game::Fn (fnum::ad_player_diea1));
 		// };
 		return;
 	}
 	// else if (self.lip == 2) ad_player_dieb1();
 	if (self->lip == 2.0f)
 	{
-		game::playFrame (G->ad_player_dieb1);
+		game::playFrame (game::Fn (fnum::ad_player_dieb1));
 		// };
 		return;
 	}
 	// else if (self.lip == 3) ad_player_diec1();
 	if (self->lip == 3.0f)
 	{
-		game::playFrame (G->ad_player_diec1);
+		game::playFrame (game::Fn (fnum::ad_player_diec1));
 		// };
 		return;
 	}
 	// else if (self.lip == 4) ad_player_died1();
 	if (self->lip == 4.0f)
 	{
-		game::playFrame (G->ad_player_died1);
+		game::playFrame (game::Fn (fnum::ad_player_died1));
 		// };
 		return;
 	}
 	// else ad_player_diee1();
-	game::playFrame (G->ad_player_diee1);
+	game::playFrame (game::Fn (fnum::ad_player_diee1));
 	// };
 }
 

@@ -25,9 +25,7 @@ struct qgv_ad_ad_pushable
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[18];
 	int ad_SOUND_REXP3; // 24843
-	int _24844[648];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[493];
+	int _24844[1142];
 	int ad_SOUND_PUSH_ROCK1; // 25986
 	int ad_SOUND_PUSH_ROCK2; // 25987
 	int ad_SOUND_PUSH_ROCK3; // 25988
@@ -43,17 +41,6 @@ struct qgv_ad_ad_pushable
 	int ad_SOUND_PUSH_BRICK1; // 25998
 	int ad_SOUND_PUSH_BRICK2; // 25999
 	int ad_SOUND_PUSH_BRICK3; // 26000
-	int _26001[2];
-	game::Fn ad_func_pushable_movement; // 26003
-	game::Fn ad_func_pushable_touch; // 26004
-	game::Fn ad_func_pushable_pain; // 26005
-	game::Fn ad_func_pushable_death; // 26006
-	game::Fn ad_pushable_controller_think; // 26007
-	int _26008[1];
-	game::Fn ad_func_pushable_use; // 26009
-	game::Fn ad_func_pushable_reset; // 26010
-	game::Fn ad_func_pushable_off; // 26011
-	game::Fn ad_func_pushable_on; // 26012
 };
 
 #endif

@@ -118,8 +118,6 @@ struct qgv_vr_revolver
 	glm::vec3 vr_rv_push; // 15415
 	float vr_rv_pushmax; // 15418
 	float vr_rv_pushturn; // 15419
-	int _15420[4];
-	game::Fn VR_Revolver_HandFrame; // 15424
 };
 
 #endif

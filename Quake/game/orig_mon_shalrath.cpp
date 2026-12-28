@@ -91,6 +91,9 @@ constexpr int ShalMissile = 5883;
 constexpr int ShalHome = 5884;
 constexpr int ShalMissileTouch = 5885;
 constexpr int monster_shalrath = 5886;
+constexpr int SUB_Null = 879;
+constexpr int s_explode1 = 2849;
+constexpr int shalrath_start = 8396;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -169,7 +172,7 @@ void shalrath_pain (Ent self, Ent, float)
 	// sound(self, CHAN_VOICE, "shalrath/pain.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shalrath_pain_wav, 1.0f, qk::ATTN_NORM);
 	// shal_pain1();
-	game::playFrame (G->shal_pain1);
+	game::playFrame (game::Fn (fnum::shal_pain1));
 	// self.pain_finished = time + 3;
 	self.set (&qfields::pain_finished, G->time + 3.0f);
 	// };
@@ -199,7 +202,7 @@ void shalrath_die (Ent self)
 	// sound(self, CHAN_VOICE, "shalrath/death.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shalrath_death_wav, 1.0f, qk::ATTN_NORM);
 	// shal_death1();
-	game::playFrame (G->shal_death1);
+	game::playFrame (game::Fn (fnum::shal_death1));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// };
@@ -260,7 +263,7 @@ void ShalMissile (Ent self)
 	// missile.nextthink = flytime + time;
 	Ent (missile).set (&qfields::nextthink, flytime + G->time);
 	// missile.think = ShalHome;
-	Ent (missile).set (&qfields::think, G->ShalHome);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::ShalHome));
 	// if(MG3_Campaign())
 	t0 = qc::MG3_Campaign () != 0.0f;
 	if (QI (t0))
@@ -271,7 +274,7 @@ void ShalMissile (Ent self)
 	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
 	// missile.touch = ShalMissileTouch;
-	Ent (missile).set (&qfields::touch, G->ShalMissileTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::ShalMissileTouch));
 	// };
 }
 
@@ -316,7 +319,7 @@ void ShalHome (Ent self)
 	}
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = ShalHome;
-	self.set (&qfields::think, G->ShalHome);
+	self.set (&qfields::think, game::Fn (fnum::ShalHome));
 	// };
 }
 
@@ -352,13 +355,13 @@ void ShalMissileTouch ()
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (G->self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
-	game::playFrame (G->s_explode1);
+	game::playFrame (game::Fn (fnum::s_explode1));
 	// };
 }
 
@@ -417,19 +420,19 @@ void monster_shalrath (Ent self)
 	// self.health = 400;
 	self.set (&qfields::health, 400.0f);
 	// self.th_stand = shal_stand;
-	self.set (&qfields::th_stand, G->shal_stand);
+	self.set (&qfields::th_stand, game::Fn (fnum::shal_stand));
 	// self.th_walk = shal_walk1;
-	self.set (&qfields::th_walk, G->shal_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::shal_walk1));
 	// self.th_run = shal_run1;
-	self.set (&qfields::th_run, G->shal_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::shal_run1));
 	// self.th_die = shalrath_die;
-	self.set (&qfields::th_die, G->shalrath_die);
+	self.set (&qfields::th_die, game::Fn (fnum::shalrath_die));
 	// self.th_pain = shalrath_pain;
-	self.set (&qfields::th_pain, G->shalrath_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::shalrath_pain));
 	// self.th_missile = shal_attack1;
-	self.set (&qfields::th_missile, G->shal_attack1);
+	self.set (&qfields::th_missile, game::Fn (fnum::shal_attack1));
 	// self.th_vrshove = shal_shove1; // (VR: up close, vr_enemyshove.qc)
-	self.set (&qfields::th_vrshove, G->shal_shove1);
+	self.set (&qfields::th_vrshove, game::Fn (fnum::shal_shove1));
 	// self.vr_eshove_kind = VR_ESHOVE_VORE; // (syshands2: the vore's shove, vr_enemyshove.cpp; was its classname)
 	self.set (&qfields::vr_eshove_kind, 1.0f);
 	// monster_add_to_counter();
@@ -438,7 +441,7 @@ void monster_shalrath (Ent self)
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = shalrath_start;
-		self.set (&qfields::use, G->shalrath_start);
+		self.set (&qfields::use, game::Fn (fnum::shalrath_start));
 		// return;
 		return;
 	}

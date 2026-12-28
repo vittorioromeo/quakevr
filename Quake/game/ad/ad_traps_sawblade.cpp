@@ -35,6 +35,11 @@ constexpr int ad_trap_sawblade_setup = 11426;
 constexpr int ad_trap_sawblade_on = 11427;
 constexpr int ad_trap_sawbladey = 11428;
 constexpr int ad_trap_sawbladex = 11429;
+constexpr int ad_entity_state_use = 9790;
+constexpr int ad_func_train_next = 11108;
+constexpr int ad_func_train_off = 11115;
+constexpr int ad_func_train_disable = 11116;
+constexpr int ad_func_train_reset = 11117;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -192,7 +197,7 @@ void ad_trap_sawblade_stop ()
 		game::self ().set (&qfields::ad_rad_time, G->time + ad_d);
 	}
 	// self.think = ad_trap_sawblade_stopthink;
-	game::self ().set (&qfields::think, G->ad_trap_sawblade_stopthink);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_trap_sawblade_stopthink));
 	// self.think();
 	QCALLD (E (G->self)->think);
 	// };
@@ -244,13 +249,13 @@ void ad_trap_sawblade_setup ()
 	// ad_func_train_startcorner();   // Move to first corner
 	qc::ad_func_train_startcorner ();
 	// self.ad_estate_use = ad_trap_sawblade_use;// Switch ON sawblade
-	game::self ().set (&qfields::ad_estate_use, G->ad_trap_sawblade_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_trap_sawblade_use));
 	// self.ad_estate_fire = ad_func_train_next; // Move to next path corner
-	game::self ().set (&qfields::ad_estate_fire, G->ad_func_train_next);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_func_train_next));
 	// self.state = ad_STATE_OFF;    // sawblade is OFF, waiting
 	game::self ().set (&qfields::state, qk::ad_STATE_OFF);
 	// self.touch = ad_trap_sawblade_touch;
-	game::self ().set (&qfields::touch, G->ad_trap_sawblade_touch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_trap_sawblade_touch));
 	// if (self.owner && self.spawnflags & ad_SAW_STARTON) {
 	t0 = E (G->self)->owner.bits ();
 	if (QI (t0))
@@ -457,18 +462,18 @@ void ad_trap_sawbladey ()
 	}
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_trap_sawblade_on;
-	self.set (&qfields::ad_estate_on, G->ad_trap_sawblade_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_trap_sawblade_on));
 	// self.ad_estate_off = ad_func_train_off;
-	self.set (&qfields::ad_estate_off, G->ad_func_train_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_train_off));
 	// self.ad_estate_use = ad_trap_sawblade_setup;
-	self.set (&qfields::ad_estate_use, G->ad_trap_sawblade_setup);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trap_sawblade_setup));
 	// self.ad_estate_reset = ad_func_train_reset;
-	self.set (&qfields::ad_estate_reset, G->ad_func_train_reset);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_func_train_reset));
 	// self.ad_estate_disable = ad_func_train_disable;
-	self.set (&qfields::ad_estate_disable, G->ad_func_train_disable);
+	self.set (&qfields::ad_estate_disable, game::Fn (fnum::ad_func_train_disable));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{

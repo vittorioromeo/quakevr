@@ -37,6 +37,7 @@ constexpr int VR_SKL_Gone = 4244;
 constexpr int VR_SKL_End = 4245;
 constexpr int VR_SKL_Step = 4246;
 constexpr int VR_SKL_AfterLoad = 4247;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -122,7 +123,7 @@ Ent VR_SKL_StabInto (Ent p, Ent g_)
 		// g.solid = SOLID_NOT;
 		g_.set (&qfields::solid, 0.0f);
 		// g.think = SUB_Remove;
-		g_.set (&qfields::think, G->SUB_Remove);
+		g_.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// g.ltime = time;
 		g_.set (&qfields::ltime, G->time);
 		// g.nextthink = time + 10;
@@ -430,7 +431,7 @@ void VR_SKL_Step ()
 			}
 			else
 			{
-				Ent (e).set (&qfields::think, G->SUB_Remove);
+				Ent (e).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 				Ent (e).set (&qfields::nextthink, G->time + 0.100000001f);
 				// }
 			}
@@ -511,7 +512,7 @@ void VR_SKL_Step ()
 			}
 			else
 			{
-				Ent (e2).set (&qfields::think, G->SUB_Remove);
+				Ent (e2).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 				Ent (e2).set (&qfields::nextthink, G->time + 0.100000001f);
 				// }
 			}

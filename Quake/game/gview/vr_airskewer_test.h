@@ -14,9 +14,7 @@ struct qgv_vr_airskewer_test
 	game::Str string_null; // 680
 	int _681[768];
 	float cvarh_sv_gravity; // 1449
-	int _1450[4066];
-	game::Fn SUB_Remove; // 5516
-	int _5517[11260];
+	int _1450[15327];
 	float vr_et_on; // 16777
 	float vr_et_case; // 16778
 	float vr_et_s; // 16779

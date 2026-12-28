@@ -14,12 +14,7 @@ struct qgv_rogue_earthq
 	int _32[20735];
 	float earthquake_active; // 20767
 	float earthquake_intensity; // 20768
-	int _20769[147];
-	game::Fn earthquake_rumble; // 20916
-	game::Fn start_earthquake; // 20917
-	game::Fn stop_earthquake; // 20918
-	game::Fn earthquake_touch; // 20919
-	game::Fn rogue_earthquake_use; // 20920
+	int _20769[152];
 	game::Fn kill_earthquake; // 20921
 };
 

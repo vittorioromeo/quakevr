@@ -45,6 +45,7 @@ constexpr int VR_DCTest_Fire = 19802;
 constexpr int VR_DCTest_Hit = 19803;
 constexpr int VR_DCTest_Think = 19804;
 constexpr int VR_DCTest_Frame = 19805;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -483,7 +484,7 @@ void VR_DCTest_ClearShots (Ent p)
 		t0 = QI ((E (e)->owner == p) && QF (t1));
 		if (t0)
 		{
-			t1 = QI (E (e)->touch != G->SUB_Null);
+			t1 = QI (E (e)->touch != game::Fn (fnum::SUB_Null));
 		}
 		t0 = QI (QF (t0) && QF (t1));
 		if (t0)
@@ -552,9 +553,9 @@ void VR_DCTest_Place (Ent self, float xDist, float xItems)
 		// t.takedamage = DAMAGE_AIM;
 		Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// t.th_pain = VR_DCTest_TargetPain;
-		Ent (t).set (&qfields::th_pain, G->VR_DCTest_TargetPain);
+		Ent (t).set (&qfields::th_pain, game::Fn (fnum::VR_DCTest_TargetPain));
 		// t.th_die = VR_DCTest_TargetDie;
-		Ent (t).set (&qfields::th_die, G->VR_DCTest_TargetDie);
+		Ent (t).set (&qfields::th_die, game::Fn (fnum::VR_DCTest_TargetDie));
 		// setmodel(t, "progs/player.mdl");
 		bi::setmodel (Ent (t), qstr::progs_player_mdl);
 		// setsize(t, '-16 -16 -24', '16 16 32');
@@ -1039,7 +1040,7 @@ void VR_DCTest_Frame ()
 	// d.classname = "vr_dmgcredit_test";
 	Ent (d).set (&qfields::classname, qstr::vr_dmgcredit_test);
 	// d.think = VR_DCTest_Think;
-	Ent (d).set (&qfields::think, G->VR_DCTest_Think);
+	Ent (d).set (&qfields::think, game::Fn (fnum::VR_DCTest_Think));
 	// d.nextthink = time + 0.1;
 	Ent (d).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };

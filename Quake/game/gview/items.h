@@ -63,64 +63,15 @@ struct qgv_items
 	float vr_forcegrabbable_return; // 3766
 	int _3767[99];
 	float vr_spawn_live; // 3866
-	int _3867[81];
-	game::Fn VR_Haptic_Pickup; // 3948
-	int _3949[1467];
-	game::Fn SUB_regen; // 5416
-	int _5417[5];
+	int _3867[1555];
 	float vr_ammobox_rolled_map; // 5422
 	int _5423[1];
 	game::Ent vr_ammobox_roller; // 5424
-	int _5425[4];
-	game::Fn PlaceItem; // 5429
-	int _5430[7];
-	game::Fn health_touch; // 5437
-	game::Fn item_megahealth_rot; // 5438
-	int _5439[1];
-	game::Fn armor_touch; // 5440
-	int _5441[14];
-	game::Fn VR_PickupObj_Regen; // 5455
-	int _5456[5];
-	game::Fn VR_PickupObj_Handtouch; // 5461
-	int _5462[1];
-	game::Fn VR_PickupObj_Place; // 5463
-	int _5464[5];
-	game::Fn weapon_touch; // 5469
-	int _5470[2];
-	game::Fn weapon_item_think; // 5472
-	int _5473[9];
-	game::Fn ammo_touch; // 5482
-	game::Fn PlacedItem; // 5483
-	int _5484[1];
-	game::Fn forcegrabbable_item_think; // 5485
-	int _5486[2];
-	game::Fn AfterPlacementAmmoBox; // 5488
-	game::Fn AfterPlacementHealthBox; // 5489
-	int _5490[5];
-	game::Fn key_touch; // 5495
-	int _5496[4];
-	game::Fn sigil_touch; // 5500
-	int _5501[1];
-	game::Fn powerup_touch; // 5502
-	int _5503[5];
+	int _5425[83];
 	float vr_backpack_empties; // 5508
 	float vr_backpack_last_empty; // 5509
-	game::Fn BackpackTouch; // 5510
-	game::Fn backpack_think; // 5511
-	int _5512[2];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[624];
+	int _5510[631];
 	float forcegrabCatching; // 6141
-	int _6142[234];
-	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[7836];
-	game::Fn forcegrabbable_touch; // 14213
-	int _14214[7442];
-	game::Fn random_regen; // 21656
-	int _21657[373];
-	game::Fn itemTouch; // 22030
 };
 
 #endif

@@ -21,33 +21,7 @@ struct qgv_vr_mg_triggers
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[48];
 	game::Ent activator; // 682
-	int _683[4831];
-	game::Fn SUB_Null; // 5514
-	int _5515[5131];
-	game::Fn MG_counter_timed_think; // 10646
-	game::Fn MG_counter_timed_use; // 10647
-	int _10648[1];
-	game::Fn MG_repeater_think; // 10649
-	game::Fn MG_repeater_use; // 10650
-	int _10651[1];
-	game::Fn MG_changetarget_use; // 10652
-	int _10653[1];
-	game::Fn MG_cleanup_corpses_use; // 10654
-	int _10655[4];
-	game::Fn MG_T_Shake; // 10659
-	game::Fn MG_screenshake_use; // 10660
-	int _10661[1];
-	game::Fn MG_trigger_sound_play; // 10662
-	int _10663[1];
-	game::Fn MG_play_lightning; // 10664
-	int _10665[1];
-	game::Fn MG_SUB_FadeTargets; // 10666
-	game::Fn MG_spawn_fade_manager; // 10667
-	int _10668[1];
-	game::Fn MG_SUB_FreezeTargets; // 10669
-	int _10670[3];
-	game::Fn MG_trigger_explosion_activate; // 10673
-	int _10674[1001];
+	int _683[10992];
 	float intermission_running; // 11675
 };
 

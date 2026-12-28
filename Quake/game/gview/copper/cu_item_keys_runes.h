@@ -19,10 +19,6 @@ struct qgv_copper_cu_item_keys_runes
 	game::Ent cu_activator; // 47726
 	int _47727[27];
 	game::Str cu_keyType; // 47754
-	int _47755[360];
-	game::Fn cu_key_touch; // 48115
-	int _48116[2];
-	game::Fn cu_sigil_touch; // 48118
 };
 
 #endif

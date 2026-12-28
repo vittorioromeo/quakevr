@@ -20,27 +20,6 @@ struct qgv_hip_rot
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[46];
 	game::Str string_null; // 680
-	int _681[4833];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[15203];
-	game::Fn rotate_entity_think; // 20720
-	game::Fn rotate_entity_use; // 20721
-	game::Fn rotate_entity_firstthink; // 20722
-	game::Fn rotate_train_next; // 20723
-	game::Fn rotate_train_find; // 20724
-	game::Fn rotate_train_think; // 20725
-	game::Fn rotate_train_use; // 20726
-	game::Fn rotate_train_wait; // 20727
-	game::Fn rotate_train_stop; // 20728
-	int _20729[2];
-	game::Fn movewall_touch; // 20731
-	game::Fn movewall_blocked; // 20732
-	game::Fn movewall_think; // 20733
-	game::Fn rotate_door_think2; // 20734
-	game::Fn rotate_door_think; // 20735
-	game::Fn rotate_door_use; // 20736
 };
 
 #endif

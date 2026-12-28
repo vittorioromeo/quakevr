@@ -314,7 +314,7 @@ void ad_generate_particlechain (Ent self)
 	if ((self->count + 1.0f) < G->ad_part_max)
 	{
 		// self.think = ad_generate_particlechain;
-		self.set (&qfields::think, G->ad_generate_particlechain);
+		self.set (&qfields::think, game::Fn (fnum::ad_generate_particlechain));
 		// self.nextthink = time + 0.2;
 		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// };
@@ -354,7 +354,7 @@ void ad_setup_particlechain ()
 		G->ad_part_control.set (&qfields::waitmin, 1.0f);
 	}
 	// ad_part_control.think = ad_generate_particlechain;
-	G->ad_part_control.set (&qfields::think, G->ad_generate_particlechain);
+	G->ad_part_control.set (&qfields::think, game::Fn (fnum::ad_generate_particlechain));
 	// ad_part_control.nextthink = time + 0.3;
 	G->ad_part_control.set (&qfields::nextthink, G->time + 0.300000012f);
 	// };
@@ -404,7 +404,7 @@ void ad_extend_particlechain ()
 	bi::dprint (bi::ftos (G->ad_part_max));
 	bi::dprint (qstr::nl);
 	// ad_part_control.think = ad_generate_particlechain;
-	G->ad_part_control.set (&qfields::think, G->ad_generate_particlechain);
+	G->ad_part_control.set (&qfields::think, game::Fn (fnum::ad_generate_particlechain));
 	// ad_part_control.nextthink = time + 0.3;
 	G->ad_part_control.set (&qfields::nextthink, G->time + 0.300000012f);
 	// ad_part_control.waitmin = ad_TRUE;

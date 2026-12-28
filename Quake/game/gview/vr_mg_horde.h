@@ -33,11 +33,7 @@ struct qgv_vr_mg_horde
 	float cvarh_vr_forcegrabbable_ammo_boxes; // 2659
 	int _2660[1];
 	float cvarh_vr_forcegrabbable_health_boxes; // 2661
-	int _2662[2155];
-	game::Fn FoundTarget; // 4817
-	int _4818[696];
-	game::Fn SUB_Null; // 5514
-	int _5515[5181];
+	int _2662[8034];
 	game::Ent MGH_horde_ent; // 10696
 	float MGH_initial_serverflags; // 10697
 	float MGH_restart_queued; // 10698
@@ -47,37 +43,9 @@ struct qgv_vr_mg_horde
 	float MGH_powerup_chance; // 10703
 	int _10704[1];
 	int MGH_CATEGORY_MONSTER_; // 10705
-	int _10706[2];
-	game::Fn MGH_Countdown; // 10708
-	game::Fn MGH_Wavecheck; // 10709
-	game::Fn MGH_SpawnAmmo; // 10710
-	int _10711[7];
+	int _10706[12];
 	float MGH_key_spawned; // 10718
-	int _10719[3];
-	game::Fn MGH_monster_start_use; // 10722
-	int _10723[3];
-	game::Fn MGH_MonsterStart; // 10726
-	game::Fn MGH_horde_ammo_touch; // 10727
-	game::Fn MGH_horde_health_touch; // 10728
-	game::Fn MGH_horde_armor_touch; // 10729
-	int _10730[7];
-	game::Fn MGH_horde_key_touch; // 10737
-	game::Fn MGH_SpawnItem; // 10738
-	int _10739[1];
-	game::Fn MGH_SpawnGoldKey; // 10740
-	game::Fn MGH_SpawnSilverKey; // 10741
-	int _10742[264];
-	game::Fn MGH_SpawnWave2; // 11006
-	int _11007[1];
-	game::Fn MGH_Countdown4; // 11008
-	game::Fn MGH_Countdown3; // 11009
-	game::Fn MGH_Countdown2; // 11010
-	int _11011[1];
-	game::Fn MGH_SetHorde; // 11012
-	game::Fn MGH_PowerupFade; // 11013
-	int _11014[13];
-	game::Fn MGH_powerup_touch; // 11027
-	int _11028[647];
+	int _10719[956];
 	float intermission_running; // 11675
 };
 

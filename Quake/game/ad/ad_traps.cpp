@@ -48,6 +48,9 @@ constexpr int ad_trap_gasshooter_reset = 11378;
 constexpr int ad_trap_gasshooter_on = 11379;
 constexpr int ad_trap_gasshooter_use = 11380;
 constexpr int ad_trap_gasshooter = 11381;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_TargetMovedirReturn = 9734;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -259,7 +262,7 @@ void ad_trap_shooter_fire ()
 			t7 = QCPP_ADDRESS (G->ad_newmis, fld::nextthink, 534568);
 			QCPP_STOREP (t7, QI (t0));
 			// ad_newmis.think = ad_SUB_Remove;
-			G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+			G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		}
 		// if (self.spawnflags & ad_TRAP_LIGHTPART)
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAP_LIGHTPART) != 0.0f)
@@ -299,7 +302,7 @@ void ad_trap_shooter_fire ()
 	if (t0 && QF (t7))
 	{
 		// self.think = ad_trap_shooter_fire;
-		game::self ().set (&qfields::think, G->ad_trap_shooter_fire);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_trap_shooter_fire));
 		// self.nextthink = time + self.ad_waitmin2;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->ad_waitmin2);
 		// };
@@ -309,7 +312,7 @@ void ad_trap_shooter_fire ()
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAP_TOGGLE) != 0.0f)
 	{
 		// self.think = ad_trap_shooter_fire;
-		game::self ().set (&qfields::think, G->ad_trap_shooter_fire);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_trap_shooter_fire));
 		// self.nextthink = time + self.wait + random()*self.delay;
 		t0 = G->time + E (G->self)->wait;
 		F (OFS_RETURN) = qbi::random ();
@@ -505,12 +508,12 @@ void ad_trap_spikeshooter (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trap_shooter_use;
-	self.set (&qfields::ad_estate_use, G->ad_trap_shooter_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trap_shooter_use));
 	// self.ad_estate_reset = ad_trap_shooter_reset;
-	self.set (&qfields::ad_estate_reset, G->ad_trap_shooter_reset);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trap_shooter_reset));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.state = ad_STATE_OFF;
@@ -525,7 +528,7 @@ void ad_trap_spikeshooter (Ent self)
 		t0 = t0 + qbi::random ();
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_TargetMovedirReturn;
-		self.set (&qfields::think, G->ad_TargetMovedirReturn);
+		self.set (&qfields::think, game::Fn (fnum::ad_TargetMovedirReturn));
 	}
 	// };
 }
@@ -590,12 +593,12 @@ void ad_trap_grenadeshooter (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trap_shooter_use;
-	self.set (&qfields::ad_estate_use, G->ad_trap_shooter_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trap_shooter_use));
 	// self.ad_estate_reset = ad_trap_shooter_reset;
-	self.set (&qfields::ad_estate_reset, G->ad_trap_shooter_reset);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trap_shooter_reset));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.state = ad_STATE_OFF;
@@ -610,7 +613,7 @@ void ad_trap_grenadeshooter (Ent self)
 		t0 = QI (QF (t0) + qbi::random ());
 		self.set (&qfields::nextthink, QF (t0));
 		// self.think = ad_TargetMovedirReturn;
-		self.set (&qfields::think, G->ad_TargetMovedirReturn);
+		self.set (&qfields::think, game::Fn (fnum::ad_TargetMovedirReturn));
 	}
 	// };
 }
@@ -723,12 +726,12 @@ void ad_trap_rocketshooter (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trap_shooter_use;
-	self.set (&qfields::ad_estate_use, G->ad_trap_shooter_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trap_shooter_use));
 	// self.ad_estate_reset = ad_trap_shooter_reset;
-	self.set (&qfields::ad_estate_reset, G->ad_trap_shooter_reset);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trap_shooter_reset));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.state = ad_STATE_OFF;
@@ -743,7 +746,7 @@ void ad_trap_rocketshooter (Ent self)
 		t0 = t0 + qbi::random ();
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_TargetMovedirReturn;
-		self.set (&qfields::think, G->ad_TargetMovedirReturn);
+		self.set (&qfields::think, game::Fn (fnum::ad_TargetMovedirReturn));
 	}
 	// };
 }
@@ -813,12 +816,12 @@ void ad_trap_lightningshooter (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trap_shooter_use;
-	self.set (&qfields::ad_estate_use, G->ad_trap_shooter_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trap_shooter_use));
 	// self.ad_estate_reset = ad_trap_shooter_reset;
-	self.set (&qfields::ad_estate_reset, G->ad_trap_shooter_reset);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trap_shooter_reset));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.state = ad_STATE_OFF;
@@ -830,7 +833,7 @@ void ad_trap_lightningshooter (Ent self)
 	t0 = QI (QF (t0) + qbi::random ());
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_TargetMovedirReturn;
-	self.set (&qfields::think, G->ad_TargetMovedirReturn);
+	self.set (&qfields::think, game::Fn (fnum::ad_TargetMovedirReturn));
 	// };
 }
 
@@ -994,9 +997,9 @@ void ad_trap_gasshooter_spawn (Ent self)
 	t0 = t0 + QF (t1);
 	Ent (ad_partemit).set (&qfields::nextthink, t0);
 	// ad_partemit.think = ad_trap_gasshooter_think;
-	Ent (ad_partemit).set (&qfields::think, G->ad_trap_gasshooter_think);
+	Ent (ad_partemit).set (&qfields::think, game::Fn (fnum::ad_trap_gasshooter_think));
 	// ad_partemit.touch = ad_trap_gasshooter_touch;
-	Ent (ad_partemit).set (&qfields::touch, G->ad_trap_gasshooter_touch);
+	Ent (ad_partemit).set (&qfields::touch, game::Fn (fnum::ad_trap_gasshooter_touch));
 	// if (self.spawnflags & ad_TRAP_TOGGLE || self.ad_waitmin2 > time) {
 	t0 = (float)((int)self->spawnflags & (int)qk::ad_TRAP_TOGGLE);
 	t1 = QI (t0 != 0.0f);
@@ -1007,7 +1010,7 @@ void ad_trap_gasshooter_spawn (Ent self)
 	if (t0 || QF (t1))
 	{
 		// self.think = ad_trap_gasshooter_spawn;
-		self.set (&qfields::think, G->ad_trap_gasshooter_spawn);
+		self.set (&qfields::think, game::Fn (fnum::ad_trap_gasshooter_spawn));
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// };
@@ -1207,16 +1210,16 @@ void ad_trap_gasshooter (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trap_gasshooter_use;
-	self.set (&qfields::ad_estate_use, G->ad_trap_gasshooter_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trap_gasshooter_use));
 	// self.ad_estate_reset = ad_trap_gasshooter_reset;
-	self.set (&qfields::ad_estate_reset, G->ad_trap_gasshooter_reset);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trap_gasshooter_reset));
 	// self.ad_estate_off = ad_trap_gasshooter_off;
-	self.set (&qfields::ad_estate_off, G->ad_trap_gasshooter_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_trap_gasshooter_off));
 	// self.ad_estate_on = ad_trap_gasshooter_on;
-	self.set (&qfields::ad_estate_on, G->ad_trap_gasshooter_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_trap_gasshooter_on));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.state = ad_STATE_OFF;
@@ -1231,7 +1234,7 @@ void ad_trap_gasshooter (Ent self)
 		t0 = t0 + qbi::random ();
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_TargetMovedirReturn;
-		self.set (&qfields::think, G->ad_TargetMovedirReturn);
+		self.set (&qfields::think, game::Fn (fnum::ad_TargetMovedirReturn));
 	}
 	// };
 }

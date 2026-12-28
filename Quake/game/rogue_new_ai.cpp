@@ -29,6 +29,7 @@ constexpr int ai_track = 7925;
 constexpr int AccelerateGib = 7926;
 constexpr int ViolentDeath = 7927;
 constexpr int StartGib = 7928;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -192,7 +193,7 @@ void AccelerateGib (Ent self, Str gibname, float)
 	t0 = QI (qbi::random () * 600.0f);
 	QSETF (new_, fld::avelocity_z, 387133, QF (t0));
 	// new.think = SUB_Remove;
-	Ent (new_).set (&qfields::think, G->SUB_Remove);
+	Ent (new_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// new.ltime = time;
 	Ent (new_).set (&qfields::ltime, G->time);
 	// new.nextthink = time + 10 + random()*10;
@@ -251,7 +252,7 @@ Ent StartGib (Ent self, Str gibname)
 	// new.solid = SOLID_NOT;
 	Ent (new_).set (&qfields::solid, 0.0f);
 	// new.think = SUB_Remove;
-	Ent (new_).set (&qfields::think, G->SUB_Remove);
+	Ent (new_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// new.ltime = time;
 	Ent (new_).set (&qfields::ltime, G->time);
 	// new.nextthink = time + 10 + random()*10;

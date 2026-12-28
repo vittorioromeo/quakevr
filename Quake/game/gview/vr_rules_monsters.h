@@ -18,11 +18,6 @@ struct qgv_vr_rules_monsters
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[48];
 	game::Ent activator; // 682
-	int _683[4831];
-	game::Fn SUB_Null; // 5514
-	int _5515[30405];
-	game::Fn VR_SF_MonsterRunStart; // 35920
-	game::Fn VR_SF_MonsterActivate; // 35921
 };
 
 #endif

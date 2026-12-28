@@ -28,6 +28,7 @@ constexpr int trigger_buttonenabler_enable = 8298;
 constexpr int trigger_buttonenabler_disable = 8299;
 constexpr int trigger_buttonenabler_toggle = 8300;
 constexpr int trigger_buttontoggle = 8301;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 using game::Ent;
 using game::FnFrame;
@@ -47,7 +48,7 @@ void button_disable (Ent but)
 	// but.nextthink = -1;
 	but.set (&qfields::nextthink, -1.0f);
 	// but.think = SUB_Null;
-	but.set (&qfields::think, G->SUB_Null);
+	but.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// but.frame = 1;   // use alternate textures
 	but.set (&qfields::frame, 1.0f);
 	// but.velocity = '0 0 0';
@@ -69,7 +70,7 @@ void button_enable (Ent but)
 	// but.nextthink = -1;
 	but.set (&qfields::nextthink, -1.0f);
 	// but.think = SUB_Null;
-	but.set (&qfields::think, G->SUB_Null);
+	but.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// but.frame = 0;   // use normal textures
 	but.set (&qfields::frame, 0.0f);
 	// but.velocity = '0 0 0';
@@ -169,7 +170,7 @@ void trigger_buttontoggle (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_buttontoggle);
 	// self.use = trigger_buttonenabler_toggle;
-	self.set (&qfields::use, G->trigger_buttonenabler_toggle);
+	self.set (&qfields::use, game::Fn (fnum::trigger_buttonenabler_toggle));
 	// }
 }
 } // namespace qc

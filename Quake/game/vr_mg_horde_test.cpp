@@ -38,6 +38,17 @@ constexpr int MGH_Unit = 4744;
 constexpr int MGH_KillWave = 4745;
 constexpr int MGH_TestMonitor = 4746;
 constexpr int MGH_TestFrame = 4747;
+constexpr int FoundTarget = 629;
+constexpr int SUB_Null = 879;
+constexpr int MGH_horde_ammo_touch = 1852;
+constexpr int MGH_horde_health_touch = 1853;
+constexpr int MGH_horde_armor_touch = 1854;
+constexpr int MGH_horde_key_touch = 1862;
+constexpr int MGH_SpawnAmmo = 1863;
+constexpr int MGH_powerup_touch = 1898;
+constexpr int door_touch = 2385;
+constexpr int enf_atk1 = 5144;
+constexpr int sham_die = 5985;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -211,7 +222,7 @@ void MGH_Unit ()
 	qc::VR_Test_Begin (qstr::mghordetest);
 	// manager.nextthink=0; manager.think=SUB_Null;
 	Ent (manager).set (&qfields::nextthink, 0.0f);
-	Ent (manager).set (&qfields::think, G->SUB_Null);
+	Ent (manager).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// vector pos=p.origin; float savedflags=serverflags;
 	pos = E (p)->origin;
 	savedflags = G->serverflags;
@@ -261,7 +272,7 @@ void MGH_Unit ()
 	t0 = QI (E (m)->enemy.ofs () == p);
 	if (t0)
 	{
-		t1 = E (m)->think == G->FoundTarget;
+		t1 = E (m)->think == game::Fn (fnum::FoundTarget);
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::spawned_scrag_targets_living_player);
 	bi::remove (Ent (m));
@@ -280,7 +291,7 @@ void MGH_Unit ()
 	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
-		t1 = E (m)->th_die == G->sham_die;
+		t1 = E (m)->th_die == game::Fn (fnum::sham_die);
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::boss_uses_native_vr_shambler_constructor);
 	bi::remove (Ent (m));
@@ -299,7 +310,7 @@ void MGH_Unit ()
 	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
-		t1 = E (m)->th_missile == G->enf_atk1;
+		t1 = E (m)->th_missile == game::Fn (fnum::enf_atk1);
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::ranged_squad_uses_native_vr_enforcer);
 	bi::remove (Ent (m));
@@ -369,7 +380,7 @@ void MGH_Unit ()
 	// VR_Test_Check(item && item.carry_use==MGH_horde_ammo_touch && (item.flags & FL_FORCEGRABBABLE),"spawned ammunition has physical VR box interface");
 	if (item)
 	{
-		t0 = QI (E (item)->carry_use == G->MGH_horde_ammo_touch);
+		t0 = QI (E (item)->carry_use == game::Fn (fnum::MGH_horde_ammo_touch));
 	}
 	t0 = QI (QF (item) && QF (t0));
 	if (t0)
@@ -388,7 +399,7 @@ void MGH_Unit ()
 	t0 = QI ((QF (t0) + t1) > 0.0f);
 	if (t0)
 	{
-		t1 = E (sp)->think == G->MGH_SpawnAmmo;
+		t1 = E (sp)->think == game::Fn (fnum::MGH_SpawnAmmo);
 	}
 	t0 = QI (QF (t0) && t1);
 	if (t0)
@@ -438,15 +449,15 @@ void MGH_Unit ()
 	// VR_Test_Check(reward && (reward.carry_use==MGH_horde_health_touch || reward.carry_use==MGH_horde_armor_touch || reward.handtouch==MGH_horde_armor_touch),"wave r
 	if (reward)
 	{
-		t0 = QI (E (reward)->carry_use == G->MGH_horde_health_touch);
+		t0 = QI (E (reward)->carry_use == game::Fn (fnum::MGH_horde_health_touch));
 		if (!t0)
 		{
-			t1 = E (reward)->carry_use == G->MGH_horde_armor_touch;
+			t1 = E (reward)->carry_use == game::Fn (fnum::MGH_horde_armor_touch);
 		}
 		t0 = QI (QF (t0) || t1);
 		if (!t0)
 		{
-			t1 = E (reward)->handtouch == G->MGH_horde_armor_touch;
+			t1 = E (reward)->handtouch == game::Fn (fnum::MGH_horde_armor_touch);
 		}
 		t0 = QI (QF (t0) || t1);
 	}
@@ -504,7 +515,7 @@ void MGH_Unit ()
 	t0 = QI (QF (power) && QF (t0));
 	if (t0)
 	{
-		t1 = E (power)->carry_use == G->MGH_powerup_touch;
+		t1 = E (power)->carry_use == game::Fn (fnum::MGH_powerup_touch);
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::chance_drop_exposes_native_physical);
 	// self=power; other=p; MGH_powerup_touch();
@@ -756,10 +767,10 @@ void MGH_TestFrame ()
 				frame.loop ();
 				if (!key)
 					break;
-				t0 = E (key)->touch == G->MGH_horde_key_touch;
+				t0 = E (key)->touch == game::Fn (fnum::MGH_horde_key_touch);
 				if (!QI (t0))
 				{
-					t1 = QI (E (key)->carry_use == G->MGH_horde_key_touch);
+					t1 = QI (E (key)->carry_use == game::Fn (fnum::MGH_horde_key_touch));
 				}
 				if (t0 || QF (t1))
 				{
@@ -1101,7 +1112,7 @@ void MGH_TestFrame ()
 								frame.loop ();
 								if (door)
 								{
-									t0 = E (door)->touch == G->door_touch;
+									t0 = E (door)->touch == game::Fn (fnum::door_touch);
 									if (QI (t0))
 									{
 										t1 = QI (E (door)->vr_itemId == qk::IID_KEY1);
@@ -1146,7 +1157,7 @@ void MGH_TestFrame ()
 								QCPP_STOREP (t1, I (616));
 								qc::door_touch ();
 								// VR_Test_Check(door.touch==door_touch && door.owner.state==STATE_BOTTOM,"keyed door stays shut without shared currency");
-								t0 = E (door)->touch == G->door_touch;
+								t0 = E (door)->touch == game::Fn (fnum::door_touch);
 								if (QI (t0))
 								{
 									t1 = QI (E (E (door)->owner)->state == qk::STATE_BOTTOM);
@@ -1170,7 +1181,7 @@ void MGH_TestFrame ()
 								t0 = ternary_77532 == 1.0f;
 								if (QI (t0))
 								{
-									t1 = QI (E (door)->touch == G->SUB_Null);
+									t1 = QI (E (door)->touch == game::Fn (fnum::SUB_Null));
 								}
 								t0 = t0 && QF (t1);
 								if (QI (t0))

@@ -13,12 +13,8 @@ struct qgv_vr_deathdoll
 	int _32[2107];
 	float cvarh_vr_death_ragdoll_push; // 2139
 	game::PrefHandle cvarh_vr_death_view; // 2140
-	int _2141[3373];
-	game::Fn SUB_Null; // 5514
-	int _5515[6151];
+	int _2141[9525];
 	float vr_deathdoll_models; // 11666
-	int _11667[4];
-	game::Fn VR_DeathDoll_Anim; // 11671
 };
 
 #endif

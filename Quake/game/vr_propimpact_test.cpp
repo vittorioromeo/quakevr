@@ -351,7 +351,7 @@ Ent VR_PropImp_Spawn (float xWhat, glm::vec3 xAt)
 	// e.takedamage = DAMAGE_YES;
 	Ent (e).set (&qfields::takedamage, qk::DAMAGE_YES);
 	// e.th_die = VR_PropImp_StandInDie;
-	Ent (e).set (&qfields::th_die, G->VR_PropImp_StandInDie);
+	Ent (e).set (&qfields::th_die, game::Fn (fnum::VR_PropImp_StandInDie));
 	// return e;
 	return Ent (e);
 }

@@ -151,7 +151,7 @@ void monster_check_remove_corpse ()
 		if (QI (t0))
 		{
 			// self.think = monster_check_remove_corpse;
-			self.set (&qfields::think, G->monster_check_remove_corpse);
+			self.set (&qfields::think, game::Fn (fnum::monster_check_remove_corpse));
 			// self.nextthink = time + 5;
 			self.set (&qfields::nextthink, G->time + 5.0f);
 			// return;

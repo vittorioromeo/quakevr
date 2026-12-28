@@ -9,13 +9,6 @@ struct qgv_vr_mg_model
 {
 	int _0[31];
 	float time; // 31
-	int _32[5482];
-	game::Fn SUB_Null; // 5514
-	int _5515[5031];
-	game::Fn MG_misc_model_think_loop; // 10546
-	game::Fn MG_misc_model_use_loop; // 10547
-	game::Fn MG_misc_model_think_once; // 10548
-	game::Fn MG_misc_model_use_once; // 10549
 };
 
 #endif

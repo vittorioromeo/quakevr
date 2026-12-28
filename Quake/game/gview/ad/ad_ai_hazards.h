@@ -27,13 +27,9 @@ struct qgv_ad_ad_ai_hazards
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[18];
 	int ad_SOUND_REXP3; // 24843
-	int _24844[640];
-	game::Fn ad_model_fade; // 25484
-	int _25485[677];
+	int _24844[1318];
 	int ad_DPP_FLAMES; // 26162
-	int _26163[145];
-	game::Fn ad_Custom_ParticleTrail; // 26308
-	int _26309[69];
+	int _26163[215];
 	int ad_GIB_SOUND_ACID; // 26378
 	int _26379[188];
 	int ad_MODEL_PROJ_FLAMETINY; // 26567
@@ -42,11 +38,6 @@ struct qgv_ad_ad_ai_hazards
 	int ad_MODEL_PROJ_BFLAMETINY; // 26570
 	int ad_MODEL_PROJ_BFLAMESML; // 26571
 	int ad_MODEL_PROJ_BFLAMEMED; // 26572
-	int _26573[3];
-	game::Fn ad_Animate_HazardProjectile; // 26576
-	game::Fn ad_Touch_HazardProjectile; // 26577
-	int _26578[2];
-	game::Fn ad_Fire_Trail; // 26580
 };
 
 #endif

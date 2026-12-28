@@ -99,6 +99,7 @@ constexpr int cu_tbaby_check_attack = 23935;
 constexpr int cu_monster_tarbaby_spawn = 23936;
 constexpr int cu_monster_tarbaby_spawner = 23937;
 constexpr int cu_monster_tarbaby = 23938;
+constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -244,7 +245,7 @@ void cu_Tar_JumpTouchGround (Ent self)
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.think = cu_tbaby_jump1;
-			self.set (&qfields::think, G->cu_tbaby_jump1);
+			self.set (&qfields::think, game::Fn (fnum::cu_tbaby_jump1));
 			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
 		}
@@ -252,7 +253,7 @@ void cu_Tar_JumpTouchGround (Ent self)
 		return;
 	}
 	// self.touch = cu_SUB_Null;
-	self.set (&qfields::touch, G->cu_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// if (self.cu_cnt > cu_Tar_Max() && (!cu_tar_visible(self.enemy)))
 	t0 = self->cu_cnt;
 	t0 = t0 > qc::cu_Tar_Max ();
@@ -263,7 +264,7 @@ void cu_Tar_JumpTouchGround (Ent self)
 	if (t0 && QF (t1))
 	{
 		// self.think = cu_tbaby_run1;
-		self.set (&qfields::think, G->cu_tbaby_run1);
+		self.set (&qfields::think, game::Fn (fnum::cu_tbaby_run1));
 		// self.cu_cnt = 0;
 		self.set (&qfields::cu_cnt, 0.0f);
 		// if (cu_skill < 3) cu_ai_attack_finished(1);
@@ -276,7 +277,7 @@ void cu_Tar_JumpTouchGround (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::think, G->cu_tbaby_jump1);
+		self.set (&qfields::think, game::Fn (fnum::cu_tbaby_jump1));
 		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -354,7 +355,7 @@ static void cu_tbaby_fly4_act (Ent self)
 	if (self->delay == 4.0f)
 	{
 		// cu_tbaby_jump1 ();
-		game::playFrame (G->cu_tbaby_jump1, self);
+		game::playFrame (game::Fn (fnum::cu_tbaby_jump1), self);
 	}
 	// }
 }
@@ -369,7 +370,7 @@ static void cu_tbaby_jump5_act (Ent self)
 	// self.movetype = cu_MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.touch = cu_Tar_JumpTouch;
-	self.set (&qfields::touch, G->cu_Tar_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_Tar_JumpTouch));
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.velocity = v_forward * 600 + '0 0 200';
@@ -422,7 +423,7 @@ void cu_tbaby_pain (Ent self, Ent cu_attacker, float)
 		// self.cu_cnt = cu_Tar_Max();
 		self.set (&qfields::cu_cnt, qc::cu_Tar_Max ());
 		// cu_tbaby_jump1();
-		game::playFrame (G->cu_tbaby_jump1, self);
+		game::playFrame (game::Fn (fnum::cu_tbaby_jump1), self);
 		// return;
 		return;
 	}
@@ -534,21 +535,21 @@ void cu_monster_tarbaby_spawn ()
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
 	game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY));
 	// self.cu_th_stand = cu_tbaby_stand1;
-	game::self ().set (&qfields::cu_th_stand, G->cu_tbaby_stand1);
+	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_tbaby_stand1));
 	// self.cu_th_walk = cu_tbaby_walk1;
-	game::self ().set (&qfields::cu_th_walk, G->cu_tbaby_walk1);
+	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_tbaby_walk1));
 	// self.cu_th_run = cu_tbaby_run1;
-	game::self ().set (&qfields::cu_th_run, G->cu_tbaby_run1);
+	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_tbaby_run1));
 	// self.cu_th_missile = cu_tbaby_jump1;
-	game::self ().set (&qfields::cu_th_missile, G->cu_tbaby_jump1);
+	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_tbaby_jump1));
 	// self.cu_th_melee = cu_tbaby_jump1;
-	game::self ().set (&qfields::cu_th_melee, G->cu_tbaby_jump1);
+	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_tbaby_jump1));
 	// self.cu_th_die = cu_tbaby_die1;
-	game::self ().set (&qfields::cu_th_die, G->cu_tbaby_die1);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_tbaby_die1));
 	// self.cu_th_checkattack = cu_tbaby_check_attack;
-	game::self ().set (&qfields::cu_th_checkattack, G->cu_tbaby_check_attack);
+	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_tbaby_check_attack));
 	// self.cu_th_pain = cu_tbaby_pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_tbaby_pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_tbaby_pain));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
@@ -566,7 +567,7 @@ void cu_monster_tarbaby_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_tarbaby_spawner);
 	// void() cu_monster_tarbaby_spawner = {cu_mon_spawner_use(cu_monster_tarbaby_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_tarbaby_spawn);
+	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_tarbaby_spawn));
 }
 
 /*cu:QUAKED monster_tarbaby (1 0 0) (-16 -16 -24) (16 16 24) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -628,7 +629,7 @@ void cu_monster_tarbaby ()
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// if ( cu_monster_spawnsetup( cu_monster_tarbaby_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_tarbaby_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_tarbaby_spawner)) != 0.0f;
 	if (QI (t0))
 	{
 		return;

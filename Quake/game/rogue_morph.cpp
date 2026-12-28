@@ -361,7 +361,7 @@ void morph_attack ()
 	if (attackChoice < 0.5f)
 	{
 		// morph_bigattack01();
-		game::playFrame (G->morph_bigattack01);
+		game::playFrame (game::Fn (fnum::morph_bigattack01));
 		// };
 		return;
 	}
@@ -369,12 +369,12 @@ void morph_attack ()
 	if (attackChoice < 0.75f)
 	{
 		// morph_attack01();
-		game::playFrame (G->morph_attack01);
+		game::playFrame (game::Fn (fnum::morph_attack01));
 		// };
 		return;
 	}
 	// morph_knockback01();
-	game::playFrame (G->morph_knockback01);
+	game::playFrame (game::Fn (fnum::morph_knockback01));
 	// };
 }
 
@@ -386,7 +386,7 @@ void morph_fire (Ent self)
 	float t0;
 	glm::vec3 org, dir, v0;
 	// if(VR_AimCone_Wait(morph_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->morph_fire, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::morph_fire), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -472,13 +472,13 @@ void morph_pain (Ent self, Ent, float)
 	if (painChoice > 0.600000024f)
 	{
 		// self.think = morph_painB1;
-		self.set (&qfields::think, G->morph_painB1);
+		self.set (&qfields::think, game::Fn (fnum::morph_painB1));
 		// else
 		// self.think = morph_painA1;
 	}
 	else
 	{
-		self.set (&qfields::think, G->morph_painA1);
+		self.set (&qfields::think, game::Fn (fnum::morph_painA1));
 		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -495,7 +495,7 @@ void morph_die (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.think = morph_die1;
-	self.set (&qfields::think, G->morph_die1);
+	self.set (&qfields::think, game::Fn (fnum::morph_die1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -540,7 +540,7 @@ static void morph_wake31_act (Ent self)
 	if (self->owner)
 	{
 		// self.think = morph_run1;
-		self.set (&qfields::think, G->morph_run1);
+		self.set (&qfields::think, game::Fn (fnum::morph_run1));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -577,19 +577,19 @@ void morph_setup (Ent theMorph)
 	// setsize(theMorph, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (theMorph, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// theMorph.th_stand = morph_stand1;
-	theMorph.set (&qfields::th_stand, G->morph_stand1);
+	theMorph.set (&qfields::th_stand, game::Fn (fnum::morph_stand1));
 	// theMorph.th_walk = morph_walk1;
-	theMorph.set (&qfields::th_walk, G->morph_walk1);
+	theMorph.set (&qfields::th_walk, game::Fn (fnum::morph_walk1));
 	// theMorph.th_run = morph_run1;
-	theMorph.set (&qfields::th_run, G->morph_run1);
+	theMorph.set (&qfields::th_run, game::Fn (fnum::morph_run1));
 	// theMorph.th_missile = morph_fire1;
-	theMorph.set (&qfields::th_missile, G->morph_fire1);
+	theMorph.set (&qfields::th_missile, game::Fn (fnum::morph_fire1));
 	// theMorph.th_melee = morph_attack;
 	theMorph.set (&qfields::th_melee, G->morph_attack);
 	// theMorph.th_pain = morph_pain;
-	theMorph.set (&qfields::th_pain, G->morph_pain);
+	theMorph.set (&qfields::th_pain, game::Fn (fnum::morph_pain));
 	// theMorph.th_die = morph_die;
-	theMorph.set (&qfields::th_die, G->morph_die);
+	theMorph.set (&qfields::th_die, game::Fn (fnum::morph_die));
 	// if(theMorph.owner)
 	if (E (theMorph)->owner)
 	{
@@ -626,13 +626,13 @@ void morph_wake (Ent self)
 		// morph_setup(self);
 		qc::morph_setup (self);
 		// self.think = morph_wake1;
-		self.set (&qfields::think, G->morph_wake1);
+		self.set (&qfields::think, game::Fn (fnum::morph_wake1));
 		// else
 		// self.think = morph_wake;
 	}
 	else
 	{
-		self.set (&qfields::think, G->morph_wake);
+		self.set (&qfields::think, game::Fn (fnum::morph_wake));
 		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -648,14 +648,14 @@ void morph_use (Ent self)
 	if (self->delay != 0.0f)
 	{
 		// self.think = morph_wake;
-		self.set (&qfields::think, G->morph_wake);
+		self.set (&qfields::think, game::Fn (fnum::morph_wake));
 		// self.nextthink = time + self.delay;
 		self.set (&qfields::nextthink, G->time + self->delay);
 		// };
 		return;
 	}
 	// self.think = morph_wake;
-	self.set (&qfields::think, G->morph_wake);
+	self.set (&qfields::think, game::Fn (fnum::morph_wake));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -712,7 +712,7 @@ void morph_teleport (Ent self)
 	// droptofloor();
 	bi::droptofloor ();
 	// theChild.think = morph_wake1;
-	Ent (theChild).set (&qfields::think, G->morph_wake1);
+	Ent (theChild).set (&qfields::think, game::Fn (fnum::morph_wake1));
 	// theChild.nextthink = time + 0.3;
 	Ent (theChild).set (&qfields::nextthink, G->time + 0.300000012f);
 	// };
@@ -798,7 +798,7 @@ void monster_morph (Ent self)
 	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
 		// self.use = morph_use;
-		self.set (&qfields::use, G->morph_use);
+		self.set (&qfields::use, game::Fn (fnum::morph_use));
 		// };
 		return;
 	}

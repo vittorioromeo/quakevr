@@ -13,9 +13,7 @@ struct qgv_vr_elitereload_test
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[36889];
-	game::Fn vr_ag_reload6; // 36957
-	int _36958[5119];
+	int _68[42009];
 	game::Ent vr_agtt_pl; // 42077
 };
 

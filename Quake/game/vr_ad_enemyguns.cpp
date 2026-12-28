@@ -124,6 +124,8 @@ constexpr int VR_ADWeapons_Take = 19661;
 constexpr int VR_ADWeapons_Rounds = 19662;
 constexpr int VR_ADWeapons_Fire = 19663;
 constexpr int VR_ADWeapons_Report = 19664;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -792,10 +794,10 @@ void VR_FuelTank_ImpactFix (Ent t)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_ImpactFix);
 	// if(t.vr_impact != VR_FuelTank_Impact)
-	if (E (t)->vr_impact != G->VR_FuelTank_Impact)
+	if (E (t)->vr_impact != game::Fn (fnum::VR_FuelTank_Impact))
 	{
 		// t.vr_impact = VR_FuelTank_Impact;
-		t.set (&qfields::vr_impact, G->VR_FuelTank_Impact);
+		t.set (&qfields::vr_impact, game::Fn (fnum::VR_FuelTank_Impact));
 		// t.throwhit = QVR_THROWHIT_HIT;
 		t.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	}
@@ -1057,17 +1059,17 @@ void VR_FuelTank_Attach (Ent xGun, Ent xFrom)
 	F (OFS_RETURN) = qbi::max_ (0.200000003f, F (OFS_RETURN));
 	Ent (t).set (&qfields::vr_prop_mass, F (OFS_RETURN));
 	// t.touch = SUB_Null;
-	Ent (t).set (&qfields::touch, G->SUB_Null);
+	Ent (t).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// t.vr_impact = VR_FuelTank_Impact;
-	Ent (t).set (&qfields::vr_impact, G->VR_FuelTank_Impact);
+	Ent (t).set (&qfields::vr_impact, game::Fn (fnum::VR_FuelTank_Impact));
 	// t.throwhit = QVR_THROWHIT_HIT; // (not thrown yet: QVR_THROWHIT_NEVER_HIT, 0, is a throw in flight)
 	Ent (t).set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// t.handtouch = SUB_Null; // (nothing to take: a hand carries it, VR_Carry_Setup)
-	Ent (t).set (&qfields::handtouch, G->SUB_Null);
+	Ent (t).set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// VR_Carry_Setup(t);
 	qc::VR_Carry_Setup (Ent (t));
 	// t.think = VR_FuelTank_Think;
-	Ent (t).set (&qfields::think, G->VR_FuelTank_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::VR_FuelTank_Think));
 	// t.nextthink = time + 0.01;
 	Ent (t).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// float hp = cvar_hget(cvarh_vr_adgun_tank_health);
@@ -1082,9 +1084,9 @@ void VR_FuelTank_Attach (Ent xGun, Ent xFrom)
 		// t.max_health = hp;
 		Ent (t).set (&qfields::max_health, hp);
 		// t.th_die = VR_FuelTank_Burst;
-		Ent (t).set (&qfields::th_die, G->VR_FuelTank_Burst);
+		Ent (t).set (&qfields::th_die, game::Fn (fnum::VR_FuelTank_Burst));
 		// t.th_pain = VR_FuelTank_Pain;
-		Ent (t).set (&qfields::th_pain, G->VR_FuelTank_Pain);
+		Ent (t).set (&qfields::th_pain, game::Fn (fnum::VR_FuelTank_Pain));
 	}
 	// vr_fueltank_made++;
 	G->vr_fueltank_made = G->vr_fueltank_made + 1.0f;
@@ -1238,7 +1240,7 @@ void VR_HoseCut_Cut (Ent g_, Ent t, glm::vec3 xAt, Ent xBy)
 	// t.flags = t.flags | FL_FORCEGRABBABLE;
 	t.set (&qfields::flags, (float)((int)E (t)->flags | (int)qk::FL_FORCEGRABBABLE));
 	// t.think = VR_FuelTank_FreeThink;
-	t.set (&qfields::think, G->VR_FuelTank_FreeThink);
+	t.set (&qfields::think, game::Fn (fnum::VR_FuelTank_FreeThink));
 	// t.nextthink = time + 0.05;
 	t.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// sound(t, CHAN_WEAPON, poison ? "enforcer/fum_poisonoff.wav" : "enforcer/pyro_flameoff.wav", 0.7, ATTN_NORM);
@@ -1930,7 +1932,7 @@ void VR_ADGun_FirePlasma (Ent self, float xHand, float xWid)
 	// entity m = ad_newmis;
 	m = G->ad_newmis.ofs ();
 	// m.touch = VR_ADGun_PlasmaTouch;
-	Ent (m).set (&qfields::touch, G->VR_ADGun_PlasmaTouch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::VR_ADGun_PlasmaTouch));
 	// m.velocity = dir * speed + vrProjectileVelocity(xHand, VR_PROJK_FAST);
 	v3 = dir * speed;
 	v3 = v3 + qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_FAST);
@@ -2108,7 +2110,7 @@ void VR_ADGun_FireCrossbow (Ent self, float xHand)
 		bi::dprint (bi::sprintf (qstr::adgun_crossbow_bolt_launched_at_v, org, dir, ofs));
 	}
 	// m.touch = VR_ADGun_BoltTouch;
-	Ent (m).set (&qfields::touch, G->VR_ADGun_BoltTouch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::VR_ADGun_BoltTouch));
 	// m.velocity = dir * speed + vrProjectileVelocity(xHand, VR_PROJK_FAST);
 	v3 = dir * speed;
 	v3 = v3 + qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_FAST);
@@ -2318,7 +2320,7 @@ void VR_ADGun_Poison (Ent xVictim, Ent xFrom, Ent xBy, float xDps, float xTime)
 		// p.solid = SOLID_NOT;
 		Ent (p).set (&qfields::solid, 0.0f);
 		// p.think = VR_ADGun_PoisonThink;
-		Ent (p).set (&qfields::think, G->VR_ADGun_PoisonThink);
+		Ent (p).set (&qfields::think, game::Fn (fnum::VR_ADGun_PoisonThink));
 		// p.nextthink = time + 0.5;
 		Ent (p).set (&qfields::nextthink, G->time + 0.5f);
 		// setorigin(p, xVictim.origin);
@@ -3051,7 +3053,7 @@ void VR_TankField_Flames (Ent f, float s, float xLife)
 			// lit = TRUE;
 			lit = 1.0f;
 			// m.think = VR_TankFlame_Think;
-			Ent (m).set (&qfields::think, G->VR_TankFlame_Think);
+			Ent (m).set (&qfields::think, game::Fn (fnum::VR_TankFlame_Think));
 			// m.nextthink = time + 0.05;
 			Ent (m).set (&qfields::nextthink, G->time + 0.0500000007f);
 			// vr_tankflame_made++;
@@ -3206,7 +3208,7 @@ Ent VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy
 	// f.vr_tf_looked = time;
 	Ent (f).set (&qfields::vr_tf_looked, G->time);
 	// f.think = VR_TankField_Think;
-	Ent (f).set (&qfields::think, G->VR_TankField_Think);
+	Ent (f).set (&qfields::think, game::Fn (fnum::VR_TankField_Think));
 	// f.nextthink = time + (f.vr_tf_spread > 0 ? 0.05 : 0.1);
 	if (E (f)->vr_tf_spread > 0.0f)
 	{
@@ -3455,7 +3457,7 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 	// t.takedamage = DAMAGE_NO;
 	t.set (&qfields::takedamage, 0.0f);
 	// t.th_die = SUB_Null;
-	t.set (&qfields::th_die, G->SUB_Null);
+	t.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// t.solid = SOLID_NOT;
 	t.set (&qfields::solid, 0.0f);
 	// t.vr_fuellink = world;
@@ -3463,7 +3465,7 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 	// setmodel(t, "");
 	bi::setmodel (t, qstr::empty);
 	// t.think = SUB_Remove;
-	t.set (&qfields::think, G->SUB_Remove);
+	t.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// t.nextthink = time + 0.1;
 	t.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(f <= 0)
@@ -4291,11 +4293,11 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 	}
 	Ent (f).set (&qfields::vr_adgun_ptime, ternary_77517);
 	// f.think = VR_ADGun_FlameThink;
-	Ent (f).set (&qfields::think, G->VR_ADGun_FlameThink);
+	Ent (f).set (&qfields::think, game::Fn (fnum::VR_ADGun_FlameThink));
 	// f.nextthink = time + 0.05;
 	Ent (f).set (&qfields::nextthink, G->time + 0.0500000007f);
 	// f.touch = VR_ADGun_FlameTouch;
-	Ent (f).set (&qfields::touch, G->VR_ADGun_FlameTouch);
+	Ent (f).set (&qfields::touch, game::Fn (fnum::VR_ADGun_FlameTouch));
 	// VR_ADGun_StreamFx(f, poison);
 	qc::VR_ADGun_StreamFx (Ent (f), poison);
 	// VR_ADGun_StreamMuzzle(org, dir, poison, water);

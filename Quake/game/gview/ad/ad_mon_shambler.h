@@ -19,38 +19,8 @@ struct qgv_ad_ad_mon_shambler
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[127];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[870];
+	int _23899[998];
 	int ad_MODEL_PROJ_SHAMLIT; // 24897
-	int _24898[1713];
-	game::Fn ad_ShamCheckAttack; // 26611
-	int _26612[2370];
-	game::Fn ad_sham_swingr1; // 28982
-	int _28983[1];
-	game::Fn ad_sham_stand1; // 28984
-	int _28985[16];
-	game::Fn ad_sham_walk1; // 29001
-	int _29002[11];
-	game::Fn ad_sham_run1; // 29013
-	int _29014[6];
-	game::Fn ad_sham_smash1; // 29020
-	int _29021[11];
-	game::Fn ad_sham_swingl1; // 29032
-	int _29033[16];
-	game::Fn ad_sham_melee; // 29049
-	int _29050[3];
-	game::Fn ad_sham_lightning; // 29053
-	int _29054[1];
-	game::Fn ad_sham_magic1; // 29055
-	int _29056[10];
-	game::Fn ad_sham_pain1; // 29066
-	int _29067[5];
-	game::Fn ad_sham_pain; // 29072
-	game::Fn ad_sham_death1; // 29073
-	int _29074[10];
-	game::Fn ad_sham_die; // 29084
-	game::Fn ad_sham_wakeup1; // 29085
 };
 
 #endif

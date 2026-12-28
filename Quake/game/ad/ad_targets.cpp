@@ -80,6 +80,9 @@ constexpr int ad_trigger_monsterattack = 10971;
 constexpr int ad_trig_explode_fire = 10972;
 constexpr int ad_trig_explode_use = 10973;
 constexpr int ad_trigger_explode = 10974;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -198,7 +201,7 @@ void ad_trigger_relay_fire ()
 				}
 				// self.think = ad_SUB_Null;
 			}
-			self.set (&qfields::think, G->ad_SUB_Null);
+			self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 			// return;
 			return;
 		}
@@ -225,7 +228,7 @@ void ad_trigger_relay_fire ()
 			qc::sound (G->self, qk::CHAN_BODY, self->noise2, self->volume, qk::ATTN_NORM);
 			// self.think = ad_trigger_relay_fire;
 		}
-		self.set (&qfields::think, G->ad_trigger_relay_fire);
+		self.set (&qfields::think, game::Fn (fnum::ad_trigger_relay_fire));
 		// else {
 		// if (self.wait < 0) self.ad_attack_finished = time + ad_LARGE_TIMER;
 	}
@@ -512,14 +515,14 @@ void ad_trigger_relay ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_relay_use;
-	game::self ().set (&qfields::ad_estate_use, G->ad_trigger_relay_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_relay_use));
 	// self.ad_estate_off = ad_trigger_relay_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_trigger_relay_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_trigger_relay_off));
 	// self.ad_estate_reset = ad_trigger_relay_reset;
-	game::self ().set (&qfields::ad_estate_reset, G->ad_trigger_relay_reset);
+	game::self ().set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trigger_relay_reset));
 	// if (self.spawnflags & ad_TRIG_RELAYSTARTDIS) self.ad_estate = ad_ESTATE_DISABLE;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_RELAYSTARTDIS) != 0.0f)
 	{
@@ -724,7 +727,7 @@ void ad_trigger_counter_delay (Ent self)
 		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_ENT_STARTOFF);
 	}
 	// self.ad_estate_use = ad_trigger_counter_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_counter_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_counter_use));
 	// };
 }
 
@@ -789,10 +792,10 @@ void ad_trigger_counter (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_reset = ad_trigger_counter_reset;
-	self.set (&qfields::ad_estate_reset, G->ad_trigger_counter_reset);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trigger_counter_reset));
 	// if (!self.ad_estate) self.ad_estate = ad_ESTATE_ON;
 	if (!QI (self->ad_estate))
 	{
@@ -806,15 +809,15 @@ void ad_trigger_counter (Ent self)
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_use = ad_trigger_counter_delay;
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
-		self.set (&qfields::ad_estate_use, G->ad_trigger_counter_delay);
+		self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_counter_delay));
 		// else self.ad_estate_use = ad_trigger_counter_use;
 	}
 	else
 	{
-		self.set (&qfields::ad_estate_use, G->ad_trigger_counter_use);
+		self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_counter_use));
 		// self.think = ad_trigger_counter_setup;
 	}
-	self.set (&qfields::think, G->ad_trigger_counter_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_trigger_counter_setup));
 	// self.nextthink = time + 0.5 + random();
 	t0 = QI (G->time + 0.5f);
 	t0 = QI (QF (t0) + qbi::random ());
@@ -876,7 +879,7 @@ void ad_trigger_timer_think ()
 	// ad_trigger_timer_updateno(self.ad_attack_finished, self.ad_timertarget);
 	qc::ad_trigger_timer_updateno (self->ad_attack_finished, self->ad_timertarget);
 	// self.think = ad_trigger_timer_think;
-	self.set (&qfields::think, G->ad_trigger_timer_think);
+	self.set (&qfields::think, game::Fn (fnum::ad_trigger_timer_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1013,7 +1016,7 @@ void ad_trigger_timer_delay (Ent self)
 		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_ENT_STARTOFF);
 	}
 	// self.ad_estate_use = ad_trigger_timer_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_timer_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_timer_use));
 	// };
 }
 
@@ -1159,7 +1162,7 @@ void ad_trigger_timer (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// if (self.spawnflags & ad_TRIG_COUNTSTARTDIS) self.ad_estate = ad_ESTATE_DISABLE;
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_COUNTSTARTDIS) != 0.0f)
@@ -1179,19 +1182,19 @@ void ad_trigger_timer (Ent self)
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
-		self.set (&qfields::ad_estate_use, G->ad_trigger_timer_delay);
+		self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_timer_delay));
 		// else self.ad_estate_use = ad_trigger_timer_use;
 	}
 	else
 	{
-		self.set (&qfields::ad_estate_use, G->ad_trigger_timer_use);
+		self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_timer_use));
 		// self.ad_estate_on = ad_trigger_timer_on;
 	}
-	self.set (&qfields::ad_estate_on, G->ad_trigger_timer_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_trigger_timer_on));
 	// self.ad_estate_off = ad_trigger_timer_off;
-	self.set (&qfields::ad_estate_off, G->ad_trigger_timer_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_trigger_timer_off));
 	// self.ad_estate_reset = ad_trigger_timer_on;
-	self.set (&qfields::ad_estate_reset, G->ad_trigger_timer_on);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trigger_timer_on));
 	// if (self.ad_spawndelay < 0.1) self.ad_spawndelay = 0.5;
 	if (self->ad_spawndelay < 0.100000001f)
 	{
@@ -1200,7 +1203,7 @@ void ad_trigger_timer (Ent self)
 	// self.ad_meleetimer = time + self.ad_spawndelay;
 	self.set (&qfields::ad_meleetimer, G->time + self->ad_spawndelay);
 	// self.think = ad_trigger_timer_setup;
-	self.set (&qfields::think, G->ad_trigger_timer_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_trigger_timer_setup));
 	// self.nextthink = self.ad_meleetimer;
 	self.set (&qfields::nextthink, self->ad_meleetimer);
 	// };
@@ -1315,7 +1318,7 @@ void ad_trigger_engine_use ()
 	if (self->delay > 0.0f)
 	{
 		// self.think = ad_trigger_engine_fire;
-		self.set (&qfields::think, G->ad_trigger_engine_fire);
+		self.set (&qfields::think, game::Fn (fnum::ad_trigger_engine_fire));
 		// self.nextthink = time + self.delay;
 		self.set (&qfields::nextthink, G->time + self->delay);
 		// };
@@ -1367,10 +1370,10 @@ void ad_trigger_engine (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_engine_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_engine_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_engine_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -1564,12 +1567,12 @@ void ad_trigger_playerparticles (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_playerparticles_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_playerparticles_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_playerparticles_use));
 	// self.ad_estate_off = ad_trigger_playerparticles_off;
-	self.set (&qfields::ad_estate_off, G->ad_trigger_playerparticles_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_trigger_playerparticles_off));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -1769,10 +1772,10 @@ void ad_trigger_lightstyle_setup (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_lightstyle_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_lightstyle_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_lightstyle_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -1831,7 +1834,7 @@ void ad_trigger_lightstyle (Ent self)
 		return;
 	}
 	// self.think = ad_trigger_lightstyle_setup;
-	self.set (&qfields::think, G->ad_trigger_lightstyle_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_trigger_lightstyle_setup));
 	// self.nextthink = time + 0.5;
 	self.set (&qfields::nextthink, G->time + 0.5f);
 	// };
@@ -1908,10 +1911,10 @@ void ad_trigger_clientmsg (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_clientmsg_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_clientmsg_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_clientmsg_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -1987,10 +1990,10 @@ void ad_trigger_cdtrack (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_cdtrack_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_cdtrack_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_cdtrack_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -2091,10 +2094,10 @@ void ad_trigger_skybox (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_skybox_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_skybox_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_skybox_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -2191,10 +2194,10 @@ void ad_trigger_itemrespawnupd (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_itemrespawnupd_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_itemrespawnupd_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_itemrespawnupd_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -2320,10 +2323,10 @@ void ad_trigger_monstermovespeed (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_monstermovespeed_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_monstermovespeed_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_monstermovespeed_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -2341,7 +2344,7 @@ void ad_trigger_monsterkill_use ()
 		return;
 	}
 	// self.use = ad_SUB_Null;
-	game::self ().set (&qfields::use, G->ad_SUB_Null);
+	game::self ().set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.enemy = find (world, targetname, self.target);
 	game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E (G->self)->target));
 	// while(self.enemy) {
@@ -2429,7 +2432,7 @@ void ad_trigger_monsterkill_use ()
 				// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
 				qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 				// self.enemy.think = ad_SUB_Null;
-				Ent (E (G->self)->enemy).set (&qfields::think, G->ad_SUB_Null);
+				Ent (E (G->self)->enemy).set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 				// self.enemy.nextthink = time + ad_LARGE_TIMER;
 				Ent (E (G->self)->enemy).set (&qfields::nextthink, G->time + qk::ad_LARGE_TIMER);
 				// ad_entity_hide(self.enemy);
@@ -2503,10 +2506,10 @@ void ad_trigger_monsterkill (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_monsterkill_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_monsterkill_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_monsterkill_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -2598,10 +2601,10 @@ void ad_trigger_monsterattack (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_monsterattack_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_monsterattack_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_monsterattack_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -2677,7 +2680,7 @@ void ad_trig_explode_fire ()
 			t0 = t0 + QF (t1);
 			G->ad_newmis.set (&qfields::nextthink, t0);
 			// ad_newmis.think = ad_SUB_Remove;
-			G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+			G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 			// self.lip = self.lip - 1;
 			game::self ().set (&qfields::lip, E (G->self)->lip - 1.0f);
 		}
@@ -2791,7 +2794,7 @@ void ad_trig_explode_use ()
 		// self.nextthink = time + self.delay;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
 		// self.think = ad_trig_explode_fire;
-		game::self ().set (&qfields::think, G->ad_trig_explode_fire);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_trig_explode_fire));
 		// };
 		return;
 	}
@@ -2943,10 +2946,10 @@ void ad_trigger_explode (Ent self)
 	}
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trig_explode_use;
-	self.set (&qfields::ad_estate_use, G->ad_trig_explode_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trig_explode_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };

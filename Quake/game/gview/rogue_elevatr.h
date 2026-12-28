@@ -14,16 +14,7 @@ struct qgv_rogue_elevatr
 	int _634[48];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
-	int _684[20294];
-	game::Fn elvtr_button_wait; // 20978
-	game::Fn elvtr_button_done; // 20979
-	game::Fn elvtr_button_return; // 20980
-	game::Fn elvtr_button_blocked; // 20981
-	int _20982[1];
-	game::Fn elvtr_button_use; // 20983
-	game::Fn elvtr_button_touch; // 20984
-	game::Fn elvtr_button_killed; // 20985
-	int _20986[615];
+	int _684[20917];
 	float ELV_BUTN_DIR_; // 21601
 };
 

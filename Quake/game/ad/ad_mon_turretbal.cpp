@@ -124,6 +124,7 @@ constexpr int ad_turretb_spawnvec = 18474;
 constexpr int ad_turretb_pain = 18475;
 constexpr int ad_turretb_die = 18476;
 constexpr int ad_monster_turretbal = 18477;
+constexpr int ad_TurretbCheckAttack = 10286;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -455,26 +456,26 @@ static void ad_turretb_idle10_act (Ent self)
 		// if (self.lip < 1) self.think = ad_turretb_idleA1;  // Push barrels out/in
 		if (self->lip < 1.0f)
 		{
-			self.set (&qfields::think, G->ad_turretb_idleA1);
+			self.set (&qfields::think, game::Fn (fnum::ad_turretb_idleA1));
 			// };
 			return;
 		}
 		// else if (self.lip < 2) self.think = ad_turretb_idleB1; // Slight rotate
 		if (self->lip < 2.0f)
 		{
-			self.set (&qfields::think, G->ad_turretb_idleB1);
+			self.set (&qfields::think, game::Fn (fnum::ad_turretb_idleB1));
 			// };
 			return;
 		}
 		// else if (self.lip < 3) self.think = ad_turretb_idleC1; // Slight Twist
 		if (self->lip < 3.0f)
 		{
-			self.set (&qfields::think, G->ad_turretb_idleC1);
+			self.set (&qfields::think, game::Fn (fnum::ad_turretb_idleC1));
 			// };
 			return;
 		}
 		// else self.think = ad_turretb_idleD1;     // Full rotate
-		self.set (&qfields::think, G->ad_turretb_idleD1);
+		self.set (&qfields::think, game::Fn (fnum::ad_turretb_idleD1));
 	}
 	// };
 }
@@ -512,7 +513,7 @@ static void ad_turretb_opening8_act (Ent self)
 	// if (!self.enemy) self.think = ad_turretb_idle1;
 	if (!self->enemy)
 	{
-		self.set (&qfields::think, G->ad_turretb_idle1);
+		self.set (&qfields::think, game::Fn (fnum::ad_turretb_idle1));
 	}
 	// };
 }
@@ -587,11 +588,11 @@ static void ad_turretb_closed_act (Ent self)
 					self.set (&qfields::goalentity, G->world);
 					self.set (&qfields::enemy, G->world);
 					// self.think = ad_turretb_closed;
-					self.set (&qfields::think, G->ad_turretb_closed);
+					self.set (&qfields::think, game::Fn (fnum::ad_turretb_closed));
 					// else self.think = ad_turretb_opening1;
 					return;
 				}
-				self.set (&qfields::think, G->ad_turretb_opening1);
+				self.set (&qfields::think, game::Fn (fnum::ad_turretb_opening1));
 				// };
 				return;
 			}
@@ -600,7 +601,7 @@ static void ad_turretb_closed_act (Ent self)
 			self.set (&qfields::goalentity, G->world);
 			self.set (&qfields::enemy, G->world);
 			// self.think = ad_turretb_closed;
-			self.set (&qfields::think, G->ad_turretb_closed);
+			self.set (&qfields::think, game::Fn (fnum::ad_turretb_closed));
 		}
 		// };
 	}
@@ -697,14 +698,14 @@ void ad_turretb_stand ()
 	// if (self.state == ad_TURRETB_CLOSED) ad_turretb_closed();
 	if (E (G->self)->state == qk::ad_TURRETB_CLOSED)
 	{
-		game::playFrame (G->ad_turretb_closed);
+		game::playFrame (game::Fn (fnum::ad_turretb_closed));
 		// };
 		return;
 	}
 	// else if (self.state == ad_TURRETB_OPENED) ad_turretb_idle1();
 	if (E (G->self)->state == qk::ad_TURRETB_OPENED)
 	{
-		game::playFrame (G->ad_turretb_idle1);
+		game::playFrame (game::Fn (fnum::ad_turretb_idle1));
 	}
 	// };
 }
@@ -735,7 +736,7 @@ static void ad_turretb_combat_act (Ent)
 		game::self ().set (&qfields::goalentity, G->world);
 		game::self ().set (&qfields::enemy, G->world);
 		// ad_turretb_return();
-		game::playFrame (G->ad_turretb_return);
+		game::playFrame (game::Fn (fnum::ad_turretb_return));
 		// };
 		return;
 	}
@@ -763,21 +764,21 @@ void ad_turretb_run ()
 	// if (self.state == ad_TURRETB_CLOSED) ad_turretb_opening1();
 	if (E (G->self)->state == qk::ad_TURRETB_CLOSED)
 	{
-		game::playFrame (G->ad_turretb_opening1);
+		game::playFrame (game::Fn (fnum::ad_turretb_opening1));
 		// };
 		return;
 	}
 	// else if (self.state == ad_TURRETB_OPENED) ad_turretb_wakeup();
 	if (E (G->self)->state == qk::ad_TURRETB_OPENED)
 	{
-		game::playFrame (G->ad_turretb_wakeup);
+		game::playFrame (game::Fn (fnum::ad_turretb_wakeup));
 		// };
 		return;
 	}
 	// else if (self.state == ad_TURRETB_COMBAT) ad_turretb_combat();
 	if (E (G->self)->state == qk::ad_TURRETB_COMBAT)
 	{
-		game::playFrame (G->ad_turretb_combat);
+		game::playFrame (game::Fn (fnum::ad_turretb_combat));
 	}
 	// };
 }
@@ -841,7 +842,7 @@ void ad_turretb_fireframe (Ent self)
 	t0 = (G->time + 0.0500000007f) + (0.00999999978f * (self->ad_attack_rage - self->ad_attack_chance));
 	self.set (&qfields::nextthink, t0);
 	// self.think = ad_turretb_fireframe;
-	self.set (&qfields::think, G->ad_turretb_fireframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_turretb_fireframe));
 	// self.angles = ad_turretb_ai_face(ad_FALSE);
 	self.set (&qfields::angles, qc::ad_turretb_ai_face (self, 0.0f));
 	// if (self.spawnflags & ad_MON_TURRETB_TRIPLE) {
@@ -923,7 +924,7 @@ void ad_turretb_fireframe (Ent self)
 		if (self->lip >= self->distance)
 		{
 			// self.think = ad_turretb_combat;
-			self.set (&qfields::think, G->ad_turretb_combat);
+			self.set (&qfields::think, game::Fn (fnum::ad_turretb_combat));
 			// self.ad_attack_timer = 0;
 			self.set (&qfields::ad_attack_timer, 0.0f);
 			// };
@@ -940,7 +941,7 @@ void ad_turretb_fireframe (Ent self)
 			// sound (self, ad_CHAN_BODY, "turretb/spin_down.wav", 1, ad_ATTN_NORM);
 			qc::sound (self, qk::CHAN_BODY, qstr::turretb_spin_down_wav, 1.0f, qk::ATTN_NORM);
 			// self.think = ad_turretb_combat;
-			self.set (&qfields::think, G->ad_turretb_combat);
+			self.set (&qfields::think, game::Fn (fnum::ad_turretb_combat));
 			// if ( ad_visxray(self.enemy, '0 0 0',  '0 0 0', ad_FALSE) ) {
 			t0 = qc::ad_visxray (self, self->enemy, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) !=
 			     0.0f;
@@ -1388,19 +1389,19 @@ void ad_monster_turretbal ()
 	// self.ad_resist_rockets = -1; // Double damage from grenades/rockets
 	self.set (&qfields::ad_resist_rockets, -1.0f);
 	// self.ad_th_checkattack = ad_TurretbCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_TurretbCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_TurretbCheckAttack));
 	// self.ad_th_stand = ad_turretb_stand;
-	self.set (&qfields::ad_th_stand, G->ad_turretb_stand);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_turretb_stand));
 	// self.ad_th_walk = ad_turretb_stand;
-	self.set (&qfields::ad_th_walk, G->ad_turretb_stand);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_turretb_stand));
 	// self.ad_th_run = ad_turretb_run;
-	self.set (&qfields::ad_th_run, G->ad_turretb_run);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_turretb_run));
 	// self.ad_th_missile = ad_turretb_fire;
-	self.set (&qfields::ad_th_missile, G->ad_turretb_fire);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_turretb_fire));
 	// self.ad_th_pain = ad_turretb_pain;
-	self.set (&qfields::ad_th_pain, G->ad_turretb_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_turretb_pain));
 	// self.ad_th_die = ad_turretb_die;
-	self.set (&qfields::ad_th_die, G->ad_turretb_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_turretb_die));
 	// self.ad_classtype = ad_CT_MONTURRETB;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONTURRETB);
 	// self.ad_classgroup = ad_CG_ROBOT;

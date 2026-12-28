@@ -81,6 +81,9 @@ constexpr int AD_WidowTubeTestRun = 19779;
 constexpr int AD_PlasmaHitRun = 19780;
 constexpr int AD_PlasmaHitStart = 19781;
 constexpr int AD_UpgradesTest = 19782;
+constexpr int ad_monster_knight = 12050;
+constexpr int ad_monster_zombie = 13015;
+constexpr int AD_ShadowAxeTestRun = 19774;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1317,7 +1320,7 @@ void AD_WidowTubeTestRun ()
 	// vr_ad_wspin_test = TRUE;
 	G->vr_ad_wspin_test = 1.0f;
 	// self.think = AD_WidowFireRun;
-	game::self ().set (&qfields::think, G->AD_WidowFireRun);
+	game::self ().set (&qfields::think, game::Fn (fnum::AD_WidowFireRun));
 	// self.nextthink = time + 0.01;
 	game::self ().set (&qfields::nextthink, G->time + 0.00999999978f);
 	// };
@@ -1391,7 +1394,7 @@ void AD_PlasmaHitStart (Ent p, float xDelay)
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// t.think = AD_PlasmaHitRun;
-	Ent (t).set (&qfields::think, G->AD_PlasmaHitRun);
+	Ent (t).set (&qfields::think, game::Fn (fnum::AD_PlasmaHitRun));
 	// t.nextthink = time + xDelay;
 	Ent (t).set (&qfields::nextthink, G->time + xDelay);
 	// };
@@ -1478,7 +1481,7 @@ void AD_UpgradesTest (float request, Ent p)
 		// t6.owner = p;
 		Ent (t6).set (&qfields::owner, p);
 		// t6.think = AD_PlasmaBoltTestRun;
-		Ent (t6).set (&qfields::think, G->AD_PlasmaBoltTestRun);
+		Ent (t6).set (&qfields::think, game::Fn (fnum::AD_PlasmaBoltTestRun));
 		// t6.nextthink = time + 0.001;
 		Ent (t6).set (&qfields::nextthink, G->time + 0.00100000005f);
 		// bprint(sprintf("adplasmabolt: the Plasma Gun in the main hand (model %s); hold the trigger\n", p.weaponmodel));
@@ -1696,7 +1699,7 @@ void AD_UpgradesTest (float request, Ent p)
 		// t2.owner = p;
 		Ent (t2).set (&qfields::owner, p);
 		// t2.think = AD_WidowTubeTestRun;
-		Ent (t2).set (&qfields::think, G->AD_WidowTubeTestRun);
+		Ent (t2).set (&qfields::think, game::Fn (fnum::AD_WidowTubeTestRun));
 		// t2.nextthink = time + 0.5;
 		Ent (t2).set (&qfields::nextthink, G->time + 0.5f);
 		// bprint("adwidow: the Widowmaker in the off hand, empty; the checks in 0.5 s\n");
@@ -1737,7 +1740,7 @@ void AD_UpgradesTest (float request, Ent p)
 		// t.owner = p;
 		Ent (t).set (&qfields::owner, p);
 		// t.think = AD_PlasmaCellTestRun;
-		Ent (t).set (&qfields::think, G->AD_PlasmaCellTestRun);
+		Ent (t).set (&qfields::think, game::Fn (fnum::AD_PlasmaCellTestRun));
 		// t.nextthink = time + 0.5;
 		Ent (t).set (&qfields::nextthink, G->time + 0.5f);
 		// bprint("adplasma: the Plasma Gun in the off hand; the checks in 0.5 s\n");
@@ -1759,14 +1762,14 @@ void AD_UpgradesTest (float request, Ent p)
 	side = G->v_right;
 	// vr_adsa_z1 = AD_TestSpawn("monster_zombie", ad_monster_zombie, p.origin + flat * 96 - side * 48);
 	v0 = E (p)->origin + (flat * 96.0f);
-	G->vr_adsa_z1 = qc::AD_TestSpawn (qstr::monster_zombie, G->ad_monster_zombie, v0 - (side * 48.0f));
+	G->vr_adsa_z1 = qc::AD_TestSpawn (qstr::monster_zombie, game::Fn (fnum::ad_monster_zombie), v0 - (side * 48.0f));
 	// vr_adsa_z2 = AD_TestSpawn("monster_zombie", ad_monster_zombie, p.origin + flat * 96 + side * 48);
 	v0 = E (p)->origin + (flat * 96.0f);
-	G->vr_adsa_z2 = qc::AD_TestSpawn (qstr::monster_zombie, G->ad_monster_zombie, v0 + (side * 48.0f));
+	G->vr_adsa_z2 = qc::AD_TestSpawn (qstr::monster_zombie, game::Fn (fnum::ad_monster_zombie), v0 + (side * 48.0f));
 	// vr_adsa_z3 = AD_TestSpawn("monster_zombie", ad_monster_zombie, p.origin + flat * 160);
-	G->vr_adsa_z3 = qc::AD_TestSpawn (qstr::monster_zombie, G->ad_monster_zombie, E (p)->origin + (flat * 160.0f));
+	G->vr_adsa_z3 = qc::AD_TestSpawn (qstr::monster_zombie, game::Fn (fnum::ad_monster_zombie), E (p)->origin + (flat * 160.0f));
 	// vr_adsa_k = AD_TestSpawn("monster_knight", ad_monster_knight, p.origin + flat * 224);
-	G->vr_adsa_k = qc::AD_TestSpawn (qstr::monster_knight, G->ad_monster_knight, E (p)->origin + (flat * 224.0f));
+	G->vr_adsa_k = qc::AD_TestSpawn (qstr::monster_knight, game::Fn (fnum::ad_monster_knight), E (p)->origin + (flat * 224.0f));
 	// entity t = spawn();
 	t_77530 = bi::spawn ().ofs ();
 	// t.classname = "vr_adsa_timer";
@@ -1774,7 +1777,7 @@ void AD_UpgradesTest (float request, Ent p)
 	// t.owner = p;
 	Ent (t_77530).set (&qfields::owner, p);
 	// t.think = AD_ShadowAxeTestRun;
-	Ent (t_77530).set (&qfields::think, G->AD_ShadowAxeTestRun);
+	Ent (t_77530).set (&qfields::think, game::Fn (fnum::AD_ShadowAxeTestRun));
 	// t.nextthink = time + 2;
 	Ent (t_77530).set (&qfields::nextthink, G->time + 2.0f);
 	// bprint("adshadowaxe: three AD zombies and an AD knight ahead; the checks in 2 s\n");

@@ -16,8 +16,6 @@ struct qgv_rogue_shield
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[46];
 	game::Str string_null; // 680
-	int _681[21124];
-	game::Fn shield_think; // 21805
 };
 
 #endif

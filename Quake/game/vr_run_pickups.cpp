@@ -55,6 +55,7 @@ constexpr int VR_RPK_Make = 2982;
 constexpr int VR_RPK_NearMask = 2983;
 constexpr int VR_RPK_One = 2984;
 constexpr int VR_RunPickups_MapSpawned = 2985;
+constexpr int PlaceItem = 803;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -781,7 +782,7 @@ Ent VR_RPK_Make (Ent e, float r0, float r)
 		return G->world;
 	}
 	// if(n.think != PlaceItem)
-	if (E (n)->think != G->PlaceItem)
+	if (E (n)->think != game::Fn (fnum::PlaceItem))
 	{
 		// self = oldself;
 		G->self = Ent (oldself);

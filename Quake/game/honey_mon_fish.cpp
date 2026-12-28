@@ -25,6 +25,12 @@ namespace qb
 namespace fnum
 {
 constexpr int fish_start = 8387;
+constexpr int f_stand1 = 5229;
+constexpr int f_walk1 = 5247;
+constexpr int f_run1 = 5265;
+constexpr int f_attack1 = 5275;
+constexpr int f_death1 = 5293;
+constexpr int fish_pain = 5324;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -75,17 +81,17 @@ void fish_start ()
 		// n.health = 25;
 		Ent (n).set (&qfields::health, 25.0f);
 		// n.th_stand = f_stand1;
-		Ent (n).set (&qfields::th_stand, G->f_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::f_stand1));
 		// n.th_walk = f_walk1;
-		Ent (n).set (&qfields::th_walk, G->f_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::f_walk1));
 		// n.th_run = f_run1;
-		Ent (n).set (&qfields::th_run, G->f_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::f_run1));
 		// n.th_die = f_death1;
-		Ent (n).set (&qfields::th_die, G->f_death1);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::f_death1));
 		// n.th_pain = fish_pain;
-		Ent (n).set (&qfields::th_pain, G->fish_pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::fish_pain));
 		// n.th_melee = f_attack1;
-		Ent (n).set (&qfields::th_melee, G->f_attack1);
+		Ent (n).set (&qfields::th_melee, game::Fn (fnum::f_attack1));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

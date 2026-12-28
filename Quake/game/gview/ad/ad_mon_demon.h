@@ -14,32 +14,6 @@ struct qgv_ad_ad_mon_demon
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[23962];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[2626];
-	game::Fn ad_DemonCheckAttack; // 26651
-	int _26652[1356];
-	game::Fn ad_demon1_stand1; // 28008
-	int _28009[12];
-	game::Fn ad_demon1_walk1; // 28021
-	int _28022[7];
-	game::Fn ad_demon1_run1; // 28029
-	int _28030[6];
-	game::Fn ad_demon1_atta1; // 28036
-	int _28037[14];
-	game::Fn ad_Demon_JumpTouch; // 28051
-	game::Fn ad_demon1_jump1; // 28052
-	int _28053[1];
-	game::Fn ad_demon1_jump3; // 28054
-	int _28055[7];
-	game::Fn ad_demon1_jump11; // 28062
-	int _28063[1];
-	game::Fn ad_demon1_pain1; // 28064
-	int _28065[5];
-	game::Fn ad_demon1_pain; // 28070
-	game::Fn ad_demon1_death1; // 28071
-	int _28072[8];
-	game::Fn ad_demon1_die; // 28080
 };
 
 #endif

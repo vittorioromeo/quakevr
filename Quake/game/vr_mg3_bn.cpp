@@ -43,6 +43,7 @@ constexpr int MG3_WizardPrecache = 9086;
 constexpr int MG3_OgreBurstThink = 9087;
 constexpr int MG3_OgreBurst = 9088;
 constexpr int MG3_OgreBurstVelocity = 9089;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -342,9 +343,9 @@ void MG3_EnforcerAltLaser (Ent self, glm::vec3 org)
 	// m.nextthink = time + 5;
 	Ent (m).set (&qfields::nextthink, G->time + 5.0f);
 	// m.think = SUB_Remove;
-	Ent (m).set (&qfields::think, G->SUB_Remove);
+	Ent (m).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// m.touch = MG3_LaserAltTouch;
-	Ent (m).set (&qfields::touch, G->MG3_LaserAltTouch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::MG3_LaserAltTouch));
 	// mg3_bn_extra = mg3_bn_extra + 1;
 	G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
 	// };
@@ -550,7 +551,7 @@ void MG3_OgreBurst (Ent self)
 	// h.classname = "ogre_burst";
 	Ent (h).set (&qfields::classname, qstr::ogre_burst);
 	// h.think = MG3_OgreBurstThink;
-	Ent (h).set (&qfields::think, G->MG3_OgreBurstThink);
+	Ent (h).set (&qfields::think, game::Fn (fnum::MG3_OgreBurstThink));
 	// h.nextthink = time + 0.3;
 	Ent (h).set (&qfields::nextthink, G->time + 0.300000012f);
 	// };

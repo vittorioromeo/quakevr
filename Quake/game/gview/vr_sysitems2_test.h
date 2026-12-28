@@ -19,16 +19,6 @@ struct qgv_vr_sysitems2_test
 	float cvarh_vr_forcegrabbable_health_boxes; // 2661
 	int _2662[144];
 	float cvarh_vr_item_objects; // 2806
-	int _2807[2654];
-	game::Fn VR_PickupObj_Handtouch; // 5461
-	int _5462[52];
-	game::Fn SUB_Null; // 5514
-	int _5515[861];
-	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[15653];
-	game::Fn itemTouch; // 22030
-	int _22031[4938];
-	game::Fn ad_item_touch; // 26969
 };
 
 #endif

@@ -60,6 +60,7 @@ constexpr int VR_Reload_TestPouchCatchEject = 1517;
 constexpr int VR_Reload_TestPouchCatch = 1518;
 constexpr int VR_Reload_TestStartGun = 1519;
 constexpr int VR_Reload_Test = 1520;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -2953,7 +2954,7 @@ void VR_Reload_MagNailsLayout (Ent self)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.think = SUB_Remove;
-	self.set (&qfields::think, G->SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -3346,7 +3347,7 @@ void VR_Reload_TestPouchCatch ()
 	// vr_rt_pc_watch.owner = self;
 	G->vr_rt_pc_watch.set (&qfields::owner, G->self);
 	// vr_rt_pc_watch.think = VR_Reload_TestPouchCatchWatch;
-	G->vr_rt_pc_watch.set (&qfields::think, G->VR_Reload_TestPouchCatchWatch);
+	G->vr_rt_pc_watch.set (&qfields::think, game::Fn (fnum::VR_Reload_TestPouchCatchWatch));
 	// vr_rt_pc_watch.nextthink = time;
 	G->vr_rt_pc_watch.set (&qfields::nextthink, G->time);
 	// VR_Reload_TestPouchCatchNext();

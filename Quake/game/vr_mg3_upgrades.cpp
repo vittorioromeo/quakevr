@@ -333,7 +333,7 @@ void MG3_UpgradeStart (Ent self)
 		self.set (&qfields::alpha, 0.600000024f);
 	}
 	// self.handtouch = MG3_UpgradeTouch;
-	self.set (&qfields::handtouch, G->MG3_UpgradeTouch);
+	self.set (&qfields::handtouch, game::Fn (fnum::MG3_UpgradeTouch));
 	// StartItem();
 	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
@@ -396,7 +396,7 @@ void MG3_UpgradeSpawn (Ent self, float kind, Str mdl, Str owned, Str snd, Str na
 		bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 		// self.think = MG3_UpgradeStart;
 	}
-	self.set (&qfields::think, G->MG3_UpgradeStart);
+	self.set (&qfields::think, game::Fn (fnum::MG3_UpgradeStart));
 	// self.nextthink = time + 0.5;
 	self.set (&qfields::nextthink, G->time + 0.5f);
 	// };

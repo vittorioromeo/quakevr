@@ -12,15 +12,9 @@ struct qgv_vr_mg_lights
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[5477];
-	game::Fn SUB_Null; // 5514
-	int _5515[4980];
+	int _37[10458];
 	int LightStyles[26]; // 10495
 	int LightStylesHalf[13]; // 10521
-	int _10534[3];
-	game::Fn MG_target_lightramp_tick; // 10537
-	game::Fn MG_target_lightramp_use; // 10538
-	game::Fn MG_target_lightramp_init; // 10539
 };
 
 #endif

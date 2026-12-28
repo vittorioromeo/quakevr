@@ -86,6 +86,7 @@ constexpr int cu_ai_run_missile = 21924;
 constexpr int cu_ai_run_slide = 21925;
 constexpr int cu_ai_run = 21926;
 constexpr int cu_ai_nop = 21927;
+constexpr int cu_SUB_Remove = 21829;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1467,7 +1468,7 @@ void cu_path_corner (Ent self)
 	}
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = cu_path_corner_touch;
-	self.set (&qfields::touch, G->cu_path_corner_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_path_corner_touch));
 	// setsize (self, '-8 -8 -8', '8 8 8');
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
 	// }
@@ -1487,7 +1488,7 @@ void cu_victim_path_expand (Ent self)
 		// setsize(self, self.mins - '512 512 0', self.maxs + '512 512 0');
 		bi::setsize (self, self->mins - glm::vec3 (512.0f, 512.0f, 0.0f), self->maxs + glm::vec3 (512.0f, 512.0f, 0.0f));
 		// self.think = cu_SUB_Remove;
-		self.set (&qfields::think, G->cu_SUB_Remove);
+		self.set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 		// self.nextthink = time + 0.2;
 		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// force_retouch = 2;
@@ -1535,9 +1536,9 @@ void cu_ai_approach_victim (Ent cu_vic)
 		// setsize (cu_targ, '-64 -64 -512', '64 64 1024');
 		bi::setsize (Ent (cu_targ), glm::vec3 (-64.0f, -64.0f, -512.0f), glm::vec3 (64.0f, 64.0f, 1024.0f));
 		// cu_targ.touch = cu_path_corner_touch;
-		Ent (cu_targ).set (&qfields::touch, G->cu_path_corner_touch);
+		Ent (cu_targ).set (&qfields::touch, game::Fn (fnum::cu_path_corner_touch));
 		// cu_targ.think = cu_victim_path_expand;
-		Ent (cu_targ).set (&qfields::think, G->cu_victim_path_expand);
+		Ent (cu_targ).set (&qfields::think, game::Fn (fnum::cu_victim_path_expand));
 		// cu_targ.nextthink = time + 5;
 		Ent (cu_targ).set (&qfields::nextthink, G->time + 5.0f);
 		// cu_targ.cu_lifetime_finished = time + 10;

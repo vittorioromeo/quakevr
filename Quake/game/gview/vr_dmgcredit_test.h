@@ -28,9 +28,7 @@ struct qgv_vr_dmgcredit_test
 	float vr_have_plasma; // 3781
 	int _3782[12];
 	float vr_pack_refreshed; // 3794
-	int _3795[1719];
-	game::Fn SUB_Null; // 5514
-	int _5515[14632];
+	int _3795[16352];
 	game::Ent damage_inflictor; // 20147
 	int _20148[16276];
 	game::Ent vr_dctest_target; // 36424
@@ -45,11 +43,6 @@ struct qgv_vr_dmgcredit_test
 	float vr_dctest_grip; // 36433
 	float vr_dctest_end; // 36434
 	glm::vec3 vr_dctest_home; // 36435
-	int _36438[6];
-	game::Fn VR_DCTest_TargetPain; // 36444
-	game::Fn VR_DCTest_TargetDie; // 36445
-	int _36446[4];
-	game::Fn VR_DCTest_Think; // 36450
 };
 
 #endif

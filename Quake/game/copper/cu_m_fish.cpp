@@ -212,7 +212,7 @@ void cu_fish_melee ()
 	if (t0)
 	{
 		// self.think = cu_f_run1;
-		game::self ().set (&qfields::think, G->cu_f_run1);
+		game::self ().set (&qfields::think, game::Fn (fnum::cu_f_run1));
 		// cu_ai_attack_finished(1);
 		qc::cu_ai_attack_finished (game::self (), 1.0f);
 		// return;
@@ -273,12 +273,12 @@ void cu_fish_checkcontinuedash ()
 		if (t0)
 		{
 			// cu_f_attack3();
-			game::playFrame (G->cu_f_attack3);
+			game::playFrame (game::Fn (fnum::cu_f_attack3));
 			// return;
 			return;
 		}
 		// cu_f_run1();
-		game::playFrame (G->cu_f_run1);
+		game::playFrame (game::Fn (fnum::cu_f_run1));
 		// return;
 		return;
 	}
@@ -291,7 +291,7 @@ void cu_fish_checkcontinuedash ()
 	if (QF (t0) || t1)
 	{
 		// cu_f_run1();
-		game::playFrame (G->cu_f_run1);
+		game::playFrame (game::Fn (fnum::cu_f_run1));
 		// return;
 		return;
 	}
@@ -315,7 +315,7 @@ void cu_f_dash (Ent self)
 	// self.cu_oldvelocity = self.velocity;
 	self.set (&qfields::cu_oldvelocity, self->velocity);
 	// cu_f_dash1();
-	game::playFrame (G->cu_f_dash1, self);
+	game::playFrame (game::Fn (fnum::cu_f_dash1), self);
 	// }
 }
 
@@ -347,7 +347,7 @@ void cu_f_attack ()
 	if (cu_r < 0.330000013f)
 	{
 		// cu_f_attack1();
-		game::playFrame (G->cu_f_attack1);
+		game::playFrame (game::Fn (fnum::cu_f_attack1));
 		// }
 		return;
 	}
@@ -355,12 +355,12 @@ void cu_f_attack ()
 	if (cu_r < 0.660000026f)
 	{
 		// cu_f_attack7();
-		game::playFrame (G->cu_f_attack7);
+		game::playFrame (game::Fn (fnum::cu_f_attack7));
 		// }
 		return;
 	}
 	// cu_f_attack13();
-	game::playFrame (G->cu_f_attack13);
+	game::playFrame (game::Fn (fnum::cu_f_attack13));
 	// }
 }
 
@@ -375,7 +375,7 @@ void cu_fish_pain (Ent self, Ent, float)
 		return;
 	}
 	// cu_f_pain1 ();
-	game::playFrame (G->cu_f_pain1, self);
+	game::playFrame (game::Fn (fnum::cu_f_pain1), self);
 	// cu_PainFinished(1);
 	qc::cu_PainFinished (self, 1.0f);
 	// }
@@ -452,7 +452,7 @@ void cu_fish_die (Ent self)
 	if (self->health < -30.0f)
 	{
 		// self.think = cu_fish_gib;
-		self.set (&qfields::think, G->cu_fish_gib);
+		self.set (&qfields::think, game::Fn (fnum::cu_fish_gib));
 		// self.nextthink = time;
 		self.set (&qfields::nextthink, G->time);
 		// return;
@@ -461,7 +461,7 @@ void cu_fish_die (Ent self)
 	// sound (self, cu_CHAN_VOICE, "fish/death.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::fish_death_wav, 1.0f, qk::ATTN_NORM);
 	// cu_f_death1();
-	game::playFrame (G->cu_f_death1);
+	game::playFrame (game::Fn (fnum::cu_f_death1));
 	// }
 }
 
@@ -540,19 +540,19 @@ void cu_monster_fish_spawn ()
 	t1 = QCPP_ADDRESS (G->self, fld::cu_customflags, 825111);
 	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY)));
 	// self.cu_th_stand = cu_f_stand1;
-	game::self ().set (&qfields::cu_th_stand, G->cu_f_stand1);
+	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_f_stand1));
 	// self.cu_th_walk = cu_f_walk1;
-	game::self ().set (&qfields::cu_th_walk, G->cu_f_walk1);
+	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_f_walk1));
 	// self.cu_th_run = cu_f_run1;
-	game::self ().set (&qfields::cu_th_run, G->cu_f_run1);
+	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_f_run1));
 	// self.cu_th_die = cu_fish_die;
-	game::self ().set (&qfields::cu_th_die, G->cu_fish_die);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_fish_die));
 	// self.cu_th_pain = cu_fish_pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_fish_pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_fish_pain));
 	// self.cu_th_melee = cu_f_attack;
-	game::self ().set (&qfields::cu_th_melee, G->cu_f_attack);
+	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_f_attack));
 	// self.cu_th_checkattack = cu_fish_check_attack;
-	game::self ().set (&qfields::cu_th_checkattack, G->cu_fish_check_attack);
+	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_fish_check_attack));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
@@ -587,7 +587,7 @@ void cu_monster_fish_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_fish_spawner);
 	// void() cu_monster_fish_spawner = {cu_mon_spawner_use(cu_monster_fish_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_fish_spawn);
+	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_fish_spawn));
 }
 
 /*cu:QUAKED monster_fish (1 0 0) (-16 -16 -16) (16 16 16) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -647,7 +647,7 @@ void cu_monster_fish ()
 	// setorigin(self,self.origin - '0 0 8');
 	bi::setorigin (G->self, E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 8.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_fish_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_fish_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_fish_spawner)) != 0.0f;
 	if (QI (t0))
 	{
 		return;

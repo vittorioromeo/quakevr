@@ -493,7 +493,7 @@ s468378:
 		t0 = QI (QF (t0) + qbi::random ());
 		self.set (&qfields::nextthink, QF (t0));
 		// self.think = ad_path_corner_setuparrow;
-		self.set (&qfields::think, G->ad_path_corner_setuparrow);
+		self.set (&qfields::think, game::Fn (fnum::ad_path_corner_setuparrow));
 	}
 	// };
 }
@@ -914,9 +914,9 @@ void ad_path_corner (Ent self)
 	// setsize (self, '-8 -8 -16', '8 8 16'); // Size of trigger
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -16.0f), glm::vec3 (8.0f, 8.0f, 16.0f));
 	// self.touch = ad_path_corner_touch;   // Useable by monsters
-	self.set (&qfields::touch, G->ad_path_corner_touch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_path_corner_touch));
 	// self.use = ad_path_corner_use;    // Used by trigger events
-	self.set (&qfields::use, G->ad_path_corner_use);
+	self.set (&qfields::use, game::Fn (fnum::ad_path_corner_use));
 	// if (self.spawnflags & ad_PATHC_EXACT) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_PATHC_EXACT) != 0.0f)
 	{
@@ -996,7 +996,7 @@ void ad_path_corner (Ent self)
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_PATHC_DEADEND));
 	}
 	// self.think = ad_path_corner_setuptargets;
-	self.set (&qfields::think, G->ad_path_corner_setuptargets);
+	self.set (&qfields::think, game::Fn (fnum::ad_path_corner_setuptargets));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };

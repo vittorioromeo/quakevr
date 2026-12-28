@@ -28,6 +28,11 @@ constexpr int spawn_think = 7091;
 constexpr int spawn_use = 7092;
 constexpr int func_spawn = 7093;
 constexpr int func_spawn_small = 7094;
+constexpr int monster_demon1 = 5010;
+constexpr int monster_dog = 5109;
+constexpr int monster_ogre = 5753;
+constexpr int monster_shambler = 5987;
+constexpr int monster_zombie = 6484;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -54,7 +59,7 @@ void spawn_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_think);
 	// self.think = spawn_think;
-	self.set (&qfields::think, G->spawn_think);
+	self.set (&qfields::think, game::Fn (fnum::spawn_think));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// };
@@ -178,7 +183,7 @@ void func_spawn ()
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		// self.spawnfunction = monster_dog;
-		game::self ().set (&qfields::spawnfunction, G->monster_dog);
+		game::self ().set (&qfields::spawnfunction, game::Fn (fnum::monster_dog));
 		// self.spawnclassname = "monster_dog";
 		game::self ().set (&qfields::spawnclassname, qstr::monster_dog);
 		// self.classname = self.spawnclassname;
@@ -202,7 +207,7 @@ void func_spawn ()
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
-		game::self ().set (&qfields::think, G->spawn_think);
+		game::self ().set (&qfields::think, game::Fn (fnum::spawn_think));
 		// self.nextthink = time + 1;
 		game::self ().set (&qfields::nextthink, G->time + 1.0f);
 		// if(spawnchance<0.5 && monster==tempself)
@@ -216,7 +221,7 @@ void func_spawn ()
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		// self.spawnfunction = monster_ogre;
-		game::self ().set (&qfields::spawnfunction, G->monster_ogre);
+		game::self ().set (&qfields::spawnfunction, game::Fn (fnum::monster_ogre));
 		// self.spawnclassname = "monster_ogre";
 		game::self ().set (&qfields::spawnclassname, qstr::monster_ogre);
 		// self.classname = self.spawnclassname;
@@ -240,7 +245,7 @@ void func_spawn ()
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
-		game::self ().set (&qfields::think, G->spawn_think);
+		game::self ().set (&qfields::think, game::Fn (fnum::spawn_think));
 		// self.nextthink = time + 1;
 		game::self ().set (&qfields::nextthink, G->time + 1.0f);
 		// if(spawnchance<0.8 && monster==tempself)
@@ -254,7 +259,7 @@ void func_spawn ()
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		// self.spawnfunction = monster_demon1;
-		game::self ().set (&qfields::spawnfunction, G->monster_demon1);
+		game::self ().set (&qfields::spawnfunction, game::Fn (fnum::monster_demon1));
 		// self.spawnclassname = "monster_demon1";
 		game::self ().set (&qfields::spawnclassname, qstr::monster_demon1);
 		// self.classname = self.spawnclassname;
@@ -278,7 +283,7 @@ void func_spawn ()
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
-		game::self ().set (&qfields::think, G->spawn_think);
+		game::self ().set (&qfields::think, game::Fn (fnum::spawn_think));
 		// self.nextthink = time + 1;
 		game::self ().set (&qfields::nextthink, G->time + 1.0f);
 		// if(spawnchance<0.92 && monster==tempself)
@@ -292,7 +297,7 @@ void func_spawn ()
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		// self.spawnfunction = monster_zombie;
-		game::self ().set (&qfields::spawnfunction, G->monster_zombie);
+		game::self ().set (&qfields::spawnfunction, game::Fn (fnum::monster_zombie));
 		// self.spawnclassname = "monster_zombie";
 		game::self ().set (&qfields::spawnclassname, qstr::monster_zombie);
 		// self.classname = self.spawnclassname;
@@ -316,7 +321,7 @@ void func_spawn ()
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
-		game::self ().set (&qfields::think, G->spawn_think);
+		game::self ().set (&qfields::think, game::Fn (fnum::spawn_think));
 		// self.nextthink = time + 1;
 		game::self ().set (&qfields::nextthink, G->time + 1.0f);
 		// if(spawnchance<0.97 && monster==tempself)
@@ -330,7 +335,7 @@ void func_spawn ()
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		// self.spawnfunction = monster_shambler;
-		game::self ().set (&qfields::spawnfunction, G->monster_shambler);
+		game::self ().set (&qfields::spawnfunction, game::Fn (fnum::monster_shambler));
 		// self.spawnclassname = "monster_shambler";
 		game::self ().set (&qfields::spawnclassname, qstr::monster_shambler);
 		// self.classname = self.spawnclassname;
@@ -354,7 +359,7 @@ void func_spawn ()
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
-		game::self ().set (&qfields::think, G->spawn_think);
+		game::self ().set (&qfields::think, game::Fn (fnum::spawn_think));
 		// self.nextthink = time + 1;
 		game::self ().set (&qfields::nextthink, G->time + 1.0f);
 		// if(monster==tempself)
@@ -410,7 +415,7 @@ void func_spawn ()
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
-		game::self ().set (&qfields::think, G->spawn_think);
+		game::self ().set (&qfields::think, game::Fn (fnum::spawn_think));
 		// self.nextthink = time + 1;
 		game::self ().set (&qfields::nextthink, G->time + 1.0f);
 		// monster = self;
@@ -431,7 +436,7 @@ void func_spawn ()
 	// setmodel(self, self.model);  // set size and link into world
 	bi::setmodel (G->self, E (G->self)->model);
 	// self.use = spawn_use;
-	game::self ().set (&qfields::use, G->spawn_use);
+	game::self ().set (&qfields::use, game::Fn (fnum::spawn_use));
 	// self.spawnmaster = monster;
 	game::self ().set (&qfields::spawnmaster, Ent (monster));
 	// };

@@ -20,21 +20,6 @@ struct qgv_rogue_eel
 	float trace_inwater; // 80
 	int _81[552];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4480];
-	game::Fn eel_death; // 5114
-	int _5115[15808];
-	game::Fn eel_stand1; // 20923
-	int _20924[5];
-	game::Fn eel_walk1; // 20929
-	int _20930[5];
-	game::Fn eel_run1; // 20935
-	int _20936[6];
-	game::Fn eel_attack1; // 20942
-	int _20943[11];
-	game::Fn eel_death1; // 20954
-	int _20955[14];
-	game::Fn eel_pain; // 20969
-	game::Fn eel_pain1; // 20970
 };
 
 #endif

@@ -73,6 +73,7 @@ constexpr int ad_xxchthon_rise16 = 18762;
 constexpr int ad_xxchthon_rise17 = 18763;
 constexpr int ad_xxchthon_awake = 18764;
 constexpr int ad_monster_chthon = 18765;
+constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -309,7 +310,7 @@ void ad_xxchthon_idleframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_xxchthon_idleframe;
-	game::self ().set (&qfields::think, G->ad_xxchthon_idleframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_xxchthon_idleframe));
 	// self.frame = $walk1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, 17.0f + E (G->self)->ad_walkframe);
 	// if (ad_xxchthon_WaveCheck() == ad_TRUE) self.ad_th_jump();
@@ -439,7 +440,7 @@ void ad_xxchthon_attackframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_xxchthon_attackframe;
-	game::self ().set (&qfields::think, G->ad_xxchthon_attackframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_xxchthon_attackframe));
 	// self.ad_sight_nofront = ad_FALSE;
 	game::self ().set (&qfields::ad_sight_nofront, 0.0f);
 	// self.frame = $attack1 + self.ad_walkframe;
@@ -543,7 +544,7 @@ void ad_xxchthon_shakeframe (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_xxchthon_shakeframe;
-	self.set (&qfields::think, G->ad_xxchthon_shakeframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_xxchthon_shakeframe));
 	// self.ad_walkframe = self.ad_walkframe + 1;
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
 	// if (self.ad_walkframe > 9) {
@@ -740,7 +741,7 @@ void ad_xxchthon_die (Ent self)
 	// sound (self, ad_CHAN_VOICE, "chthon/death1.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::chthon_death1_wav, 1.0f, qk::ATTN_NORM);
 	// ad_xxchthon_death1 ();
-	game::playFrame (G->ad_xxchthon_death1);
+	game::playFrame (game::Fn (fnum::ad_xxchthon_death1));
 	// };
 }
 
@@ -766,7 +767,7 @@ static void ad_xxchthon_rise17_act (Ent self)
 	// if (self.ad_bosswaveuse > 0) self.use = ad_xxchthon_WaveTrigger;
 	if (self->ad_bosswaveuse > 0.0f)
 	{
-		self.set (&qfields::use, G->ad_xxchthon_WaveTrigger);
+		self.set (&qfields::use, game::Fn (fnum::ad_xxchthon_WaveTrigger));
 	}
 	// self.style = ad_CHTHON_PHASE2;  // Start fighting
 	self.set (&qfields::style, qk::ad_CHTHON_PHASE2);
@@ -782,7 +783,7 @@ void ad_xxchthon_awake (Ent self)
 	const FnFrame frame (fnum::ad_xxchthon_awake);
 	int t0;
 	// self.use = ad_SUB_Null;   // No more triggers
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.style = ad_CHTHON_PHASE1;  // Rising from Lava
 	self.set (&qfields::style, qk::ad_CHTHON_PHASE1);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
@@ -846,19 +847,19 @@ void ad_xxchthon_awake (Ent self)
 	// ad_xxchthon_WaveSetupHP();
 	qc::ad_xxchthon_WaveSetupHP (self);
 	// self.ad_th_stand = ad_xxchthon_idle;
-	self.set (&qfields::ad_th_stand, G->ad_xxchthon_idle);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_xxchthon_idle));
 	// self.ad_th_walk = ad_xxchthon_idle;
-	self.set (&qfields::ad_th_walk, G->ad_xxchthon_idle);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_xxchthon_idle));
 	// self.ad_th_run = ad_xxchthon_idle;
-	self.set (&qfields::ad_th_run, G->ad_xxchthon_idle);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_xxchthon_idle));
 	// self.ad_th_missile = ad_xxchthon_attack;
-	self.set (&qfields::ad_th_missile, G->ad_xxchthon_attack);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_xxchthon_attack));
 	// self.ad_th_jump = ad_xxchthon_shake;
-	self.set (&qfields::ad_th_jump, G->ad_xxchthon_shake);
+	self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_xxchthon_shake));
 	// self.ad_th_pain = ad_xxchthon_pain;
-	self.set (&qfields::ad_th_pain, G->ad_xxchthon_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_xxchthon_pain));
 	// self.ad_th_die = ad_xxchthon_die;
-	self.set (&qfields::ad_th_die, G->ad_xxchthon_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_xxchthon_die));
 	// self.ad_pain_finished = time + 3;  // Make pain go away
 	self.set (&qfields::ad_pain_finished, G->time + 3.0f);
 	// self.ad_attack_finished = time + 2; // Reset attack system
@@ -873,7 +874,7 @@ void ad_xxchthon_awake (Ent self)
 		self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (self->ad_dpp_name));
 	}
 	// ad_xxchthon_rise1 ();
-	game::playFrame (G->ad_xxchthon_rise1, self);
+	game::playFrame (game::Fn (fnum::ad_xxchthon_rise1), self);
 	// };
 }
 
@@ -1067,7 +1068,7 @@ void ad_monster_chthon (Ent self)
 	}
 	qc::ad_monster_devmarker (self);
 	// self.use = ad_xxchthon_awake;
-	self.set (&qfields::use, G->ad_xxchthon_awake);
+	self.set (&qfields::use, game::Fn (fnum::ad_xxchthon_awake));
 	// };
 }
 

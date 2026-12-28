@@ -13,18 +13,8 @@ struct qgv_ad_ad_sounds
 	float time; // 31
 	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[799];
+	int _634[24190];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[667];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[2509];
-	game::Fn ad_ambient_custom_play; // 28002
-	game::Fn ad_ambient_custom_use; // 28003
-	game::Fn ad_ambient_custom_on; // 28004
-	game::Fn ad_ambient_custom_off; // 28005
-	game::Fn ad_ambient_custom_disable; // 28006
 };
 
 #endif

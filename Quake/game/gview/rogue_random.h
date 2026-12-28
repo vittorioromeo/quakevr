@@ -11,12 +11,6 @@ struct qgv_rogue_random
 	float deathmatch; // 35
 	int _36[3830];
 	float vr_spawn_live; // 3866
-	int _3867[1635];
-	game::Fn powerup_touch; // 5502
-	int _5503[16092];
-	game::Fn newitems_touch; // 21595
-	int _21596[434];
-	game::Fn itemTouch; // 22030
 };
 
 #endif

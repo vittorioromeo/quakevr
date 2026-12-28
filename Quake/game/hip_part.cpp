@@ -354,7 +354,7 @@ void func_particlefield (Ent self)
 	// setsize(self, self.mins, self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
 	// self.touch = particlefield_touch;
-	self.set (&qfields::touch, G->particlefield_touch);
+	self.set (&qfields::touch, game::Fn (fnum::particlefield_touch));
 	// if(self.dest_x > self.dest_z)
 	if (self->dest.x > self->dest.z)
 	{
@@ -362,7 +362,7 @@ void func_particlefield (Ent self)
 		if (self->dest.y > self->dest.z)
 		{
 			// self.use = particlefield_XY;
-			self.set (&qfields::use, G->particlefield_XY);
+			self.set (&qfields::use, game::Fn (fnum::particlefield_XY));
 			// self.dest1_z = (self.dest1_z + self.dest2_z) / 2;
 			t0 = (self->dest1.z + self->dest2.z) / 2.0f;
 			QSETF (self, fld::dest1_z, 375060, t0);
@@ -371,7 +371,7 @@ void func_particlefield (Ent self)
 		}
 		else
 		{
-			self.set (&qfields::use, G->particlefield_XZ);
+			self.set (&qfields::use, game::Fn (fnum::particlefield_XZ));
 			// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
 			t0 = (self->dest1.y + self->dest2.y) / 2.0f;
 			QSETF (self, fld::dest1_y, 375069, t0);
@@ -382,7 +382,7 @@ void func_particlefield (Ent self)
 	else if (self->dest.y > self->dest.x)
 	{
 		// self.use = particlefield_YZ;
-		self.set (&qfields::use, G->particlefield_YZ);
+		self.set (&qfields::use, game::Fn (fnum::particlefield_YZ));
 		// self.dest1_x = (self.dest1_x + self.dest2_x) / 2;
 		t0 = (self->dest1.x + self->dest2.x) / 2.0f;
 		QSETF (self, fld::dest1, 375082, t0);
@@ -391,7 +391,7 @@ void func_particlefield (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::use, G->particlefield_XZ);
+		self.set (&qfields::use, game::Fn (fnum::particlefield_XZ));
 		// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
 		t0 = (self->dest1.y + self->dest2.y) / 2.0f;
 		QSETF (self, fld::dest1_y, 375091, t0);
@@ -484,9 +484,9 @@ void func_togglewall (Ent self)
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// self.touch = blocker_touch;
-	self.set (&qfields::touch, G->blocker_touch);
+	self.set (&qfields::touch, game::Fn (fnum::blocker_touch));
 	// self.use = blocker_use;
-	self.set (&qfields::use, G->blocker_use);
+	self.set (&qfields::use, game::Fn (fnum::blocker_use));
 	// self.vr_monster_avoid = self.dmg > 0; // QVR: monsters keep off a hurting one (the engine's SV_movestep; defs.qc)
 	self.set (&qfields::vr_monster_avoid, self->dmg > 0.0f);
 	// if(!self.noise)

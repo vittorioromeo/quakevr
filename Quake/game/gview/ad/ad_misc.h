@@ -26,9 +26,7 @@ struct qgv_ad_ad_misc
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23259];
 	game::Str ad_string_null; // 23893
-	int _23894[130];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[37];
+	int _23894[168];
 	float ad_engine; // 24062
 	int _24063[2];
 	float ad_ext_dppart; // 24065
@@ -58,64 +56,6 @@ struct qgv_ad_ad_misc
 	int ad_SMARSH_MED; // 24978
 	int _24979[44];
 	int ad_SOUND_ARTLSHIELD3; // 25023
-	int _25024[468];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1631];
-	game::Fn ad_misc_bubble_bob; // 27124
-	int _27125[392];
-	game::Fn ad_misc_ebox_0; // 27517
-	game::Fn ad_misc_explod_delay; // 27518
-	game::Fn ad_misc_explod_fire; // 27519
-	game::Fn ad_misc_explobox_use; // 27520
-	game::Fn ad_misc_explobox_on; // 27521
-	game::Fn ad_misc_explobox_off; // 27522
-	int _27523[3];
-	game::Fn ad_misc_lavaball_fly; // 27526
-	game::Fn ad_misc_lavaball_reset; // 27527
-	game::Fn ad_misc_lavaball_touch; // 27528
-	game::Fn ad_misc_lavaball_on; // 27529
-	game::Fn ad_misc_gibfountain_fly; // 27530
-	game::Fn ad_misc_gibfountain_on; // 27531
-	game::Fn ad_misc_bubble_remove; // 27532
-	int _27533[1];
-	game::Fn ad_misc_bubble_spawn; // 27534
-	game::Fn ad_misc_bubble_on; // 27535
-	game::Fn ad_misc_drip_spawn; // 27536
-	game::Fn ad_misc_drip_reset; // 27537
-	game::Fn ad_s_splash1; // 27538
-	int _27539[5];
-	game::Fn ad_misc_drip_touch; // 27544
-	game::Fn ad_misc_drip_water; // 27545
-	game::Fn ad_misc_drip_on; // 27546
-	int _27547[1];
-	game::Fn ad_misc_smoke_model; // 27548
-	game::Fn ad_misc_smoke_on; // 27549
-	game::Fn ad_misc_smoke_off; // 27550
-	game::Fn ad_misc_smoke_setup; // 27551
-	game::Fn ad_misc_sparks_fade1; // 27552
-	int _27553[3];
-	game::Fn ad_misc_spark_spawn; // 27556
-	game::Fn ad_misc_spark_switchoff; // 27557
-	game::Fn ad_misc_spark_on; // 27558
-	game::Fn ad_misc_shake_think; // 27559
-	game::Fn ad_misc_shake_on; // 27560
-	int _27561[1];
-	game::Fn ad_misc_marshlight_move; // 27562
-	game::Fn ad_misc_marshlight_spawn; // 27563
-	game::Fn ad_misc_marshlight_on; // 27564
-	game::Fn ad_misc_marshlight_off; // 27565
-	int _27566[1];
-	game::Fn ad_misc_deadbody_on; // 27567
-	game::Fn ad_misc_deadbody_off; // 27568
-	int _27569[1];
-	game::Fn ad_misc_builtineffects_fire; // 27570
-	game::Fn ad_misc_builtineffects_use; // 27571
-	game::Fn ad_misc_builtineffects_reset; // 27572
-	game::Fn ad_misc_builtineffects_setup; // 27573
-	game::Fn ad_misc_corpse_die; // 27574
-	game::Fn ad_misc_corpse_pain; // 27575
-	game::Fn ad_misc_corpse_on; // 27576
-	game::Fn ad_misc_corpse_off; // 27577
 };
 
 #endif

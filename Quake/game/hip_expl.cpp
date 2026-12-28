@@ -111,7 +111,7 @@ void exploder_use ()
 		// self.delay = 0;
 		game::self ().set (&qfields::delay, 0.0f);
 		// self.think = exploder_fire;
-		game::self ().set (&qfields::think, G->exploder_fire);
+		game::self ().set (&qfields::think, game::Fn (fnum::exploder_fire));
 		// };
 		return;
 	}
@@ -140,7 +140,7 @@ void func_exploder (Ent self)
 	// self.classname = "exploder";
 	self.set (&qfields::classname, qstr::exploder);
 	// self.use = exploder_use;
-	self.set (&qfields::use, G->exploder_use);
+	self.set (&qfields::use, game::Fn (fnum::exploder_use));
 	// if(self.dmg == 0)
 	if (self->dmg == 0.0f)
 	{
@@ -274,7 +274,7 @@ void multi_explosion (glm::vec3 loc, float rad, float damage, float dur, float p
 	// self.absmax = self.origin + (rad * '1 1 1');
 	game::self ().set (&qfields::absmax, E (G->self)->origin + (rad * glm::vec3 (1.0f, 1.0f, 1.0f)));
 	// self.think = multi_exploder_fire;
-	game::self ().set (&qfields::think, G->multi_exploder_fire);
+	game::self ().set (&qfields::think, game::Fn (fnum::multi_exploder_fire));
 	// self.volume = vol;
 	game::self ().set (&qfields::volume, vol);
 	// multi_exploder_fire();
@@ -297,12 +297,12 @@ void multi_exploder_use ()
 		// self.delay = 0;
 		game::self ().set (&qfields::delay, 0.0f);
 		// self.think = multi_exploder_fire;
-		game::self ().set (&qfields::think, G->multi_exploder_fire);
+		game::self ().set (&qfields::think, game::Fn (fnum::multi_exploder_fire));
 		// };
 		return;
 	}
 	// self.think = multi_exploder_fire;
-	game::self ().set (&qfields::think, G->multi_exploder_fire);
+	game::self ().set (&qfields::think, game::Fn (fnum::multi_exploder_fire));
 	// multi_exploder_fire();
 	qc::multi_exploder_fire ();
 	// };
@@ -333,7 +333,7 @@ void func_multi_exploder (Ent self)
 	// self.classname = "exploder";
 	self.set (&qfields::classname, qstr::exploder);
 	// self.use = multi_exploder_use;
-	self.set (&qfields::use, G->multi_exploder_use);
+	self.set (&qfields::use, game::Fn (fnum::multi_exploder_use));
 	// setmodel(self,self.model);
 	bi::setmodel (self, self->model);
 	// self.movetype = MOVETYPE_NONE;

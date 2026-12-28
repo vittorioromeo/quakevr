@@ -41,11 +41,7 @@ struct qgv_vr_beastarmour_test
 	float cvarh_vr_timescale_ramp; // 3705
 	int _3706[1005];
 	int vr_ar_hp[15]; // 4711
-	int _4726[788];
-	game::Fn SUB_Null; // 5514
-	int _5515[5848];
-	game::Fn dog_leap1; // 11363
-	int _11364[3626];
+	int _4726[10264];
 	float vr_ar_debris_made; // 14990
 	int _14991[1480];
 	game::Ent vr_bat_e0; // 16471
@@ -90,13 +86,7 @@ struct qgv_vr_beastarmour_test
 	float vr_dlt_ramp0; // 16582
 	float vr_dlt_kd0; // 16583
 	game::Ent vr_dlt_e; // 16584
-	game::Fn dog_run1; // 16585
-	game::Fn dog_painb1; // 16586
-	game::Fn wiz_run1; // 16587
-	game::Fn ogre_run1; // 16588
-	game::Fn ogre_swing1; // 16589
-	game::Fn sham_run1; // 16590
-	int _16591[4];
+	int _16585[10];
 	float vr_arc_busy; // 16595
 	float vr_arc_state; // 16596
 	float vr_arc_frames; // 16597

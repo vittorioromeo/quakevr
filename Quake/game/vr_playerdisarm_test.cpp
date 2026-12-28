@@ -52,6 +52,9 @@ constexpr int VR_PDT_RuleBlow = 20377;
 constexpr int VR_PDT_Rules = 20378;
 constexpr int VR_PDT_IsMelee = 20379;
 constexpr int VR_PlayerDisarmTest_Frame = 20380;
+constexpr int walkmonster_start_go = 2453;
+constexpr int wpnthrow_handtouch = 3022;
+constexpr int Laser_Touch = 5110;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -414,7 +417,7 @@ void VR_PDT_Run (Ent p)
 		if (QI (t2))
 		{
 			// vr_pdt_drop.handtouch == wpnthrow_handtouch,
-			t4 = QI (E (G->vr_pdt_drop)->handtouch == G->wpnthrow_handtouch);
+			t4 = QI (E (G->vr_pdt_drop)->handtouch == game::Fn (fnum::wpnthrow_handtouch));
 		}
 		t2 = t2 && QF (t4);
 		// sprintf("dropped as a world weapon you can take: %s, weapon %g", vr_pdt_drop.classname, vr_pdt_drop.weapon));
@@ -536,7 +539,7 @@ void VR_PDT_Run (Ent p)
 		t2 = t2 && t6;
 		if (QI (t2))
 		{
-			t6 = E (G->vr_pdt_laser)->touch == G->Laser_Touch;
+			t6 = E (G->vr_pdt_laser)->touch == game::Fn (fnum::Laser_Touch);
 		}
 		if (t2 && t6)
 		{
@@ -678,7 +681,7 @@ Ent VR_PDT_Grunt (float wid, float wid2)
 	// entity g = self;
 	g_ = G->self.ofs ();
 	// if(g.think == walkmonster_start_go)
-	if (E (g_)->think == G->walkmonster_start_go)
+	if (E (g_)->think == game::Fn (fnum::walkmonster_start_go))
 	{
 		// walkmonster_start_go();
 		qc::walkmonster_start_go ();

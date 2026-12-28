@@ -182,6 +182,8 @@ constexpr int ad_monster_spider = 17350;
 constexpr int ad_monster_wraithminion = 17351;
 constexpr int ad_setup_spider = 17352;
 constexpr int ad_minion_spider = 17353;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SpiderCheckAttack = 10309;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -286,7 +288,7 @@ void ad_spider_checkpause (float ad_dist)
 		F (OFS_RETURN) = qbi::random ();
 		game::self ().set (&qfields::jump_flag, G->time + F (OFS_RETURN));
 		// self.think = ad_spider_runp1;
-		game::self ().set (&qfields::think, G->ad_spider_runp1);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_spider_runp1));
 	}
 	// };
 }
@@ -383,7 +385,7 @@ static void ad_spider_spit8_act (Ent self)
 	// void() ad_spider_spit8 = [ $atkloop5,  ad_spider_spit9 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_spider_spit8, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_spider_spit8, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_spider_spit8), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -476,7 +478,7 @@ static void ad_spider_bite10_act (Ent self)
 	if ((t0 && t1) && self->health > 0.0f)
 	{
 		// self.think = ad_spider_bite6;};
-		self.set (&qfields::think, G->ad_spider_bite6);
+		self.set (&qfields::think, game::Fn (fnum::ad_spider_bite6));
 	}
 }
 
@@ -494,7 +496,7 @@ void ad_Spider_JumpTouch ()
 	// ad_ai_jumpbreakable(20);   // Damage any breakables
 	qc::ad_ai_jumpbreakable (20.0f);
 	// self.touch = ad_SUB_Null;   // No more touching
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.count = self.count + 1; // Total amount of touch jumps
 	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
 	// self.think = self.ad_th_jumpexit; // Exit frame
@@ -569,7 +571,7 @@ static void ad_spider_leap3_act (Ent self)
 	// self.jump_flag = time + ad_MONAI_JUMPTIMEOUT; // Stop jumping so much
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPTIMEOUT);
 	// self.touch = ad_Spider_JumpTouch;
-	self.set (&qfields::touch, G->ad_Spider_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_Spider_JumpTouch));
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
@@ -605,7 +607,7 @@ static void ad_spider_leap7_act (Ent self)
 		t0 = qbi::random () * 360.0f;
 		self.set (&qfields::ideal_yaw, t0);
 		// self.think = ad_spider_leap3;
-		self.set (&qfields::think, G->ad_spider_leap3);
+		self.set (&qfields::think, game::Fn (fnum::ad_spider_leap3));
 	}
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
@@ -652,7 +654,7 @@ void ad_spider_droptouch (Ent self)
 	// self.view_ofs_z = self.maxs_z*0.5;
 	QSETF (self, fld::view_ofs_z, 584209, self->maxs.z * 0.5f);
 	// self.touch = ad_SUB_Null;   // No more jump touching
-	self.set (&qfields::touch, G->ad_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// ad_FoundHuntTarget(ad_TRUE);   // Setup goals and warn other monsters
 	qc::ad_FoundHuntTarget (self, 1.0f);
 	// if (self.enemy.flags & ad_FL_CLIENT) ad_monster_sightsound();
@@ -661,24 +663,24 @@ void ad_spider_droptouch (Ent self)
 		qc::ad_monster_sightsound (self);
 	}
 	// self.ad_th_stand = ad_spider_idle1;
-	self.set (&qfields::ad_th_stand, G->ad_spider_idle1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_spider_idle1));
 	// self.ad_th_walk = ad_spider_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_spider_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_spider_walk1));
 	// self.ad_th_run = ad_spider_run1;
-	self.set (&qfields::ad_th_run, G->ad_spider_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_spider_run1));
 	// self.ad_th_slide = ad_spider_slide1;
-	self.set (&qfields::ad_th_slide, G->ad_spider_slide1);
+	self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_spider_slide1));
 	// self.ad_th_melee = ad_spider_bite1;
-	self.set (&qfields::ad_th_melee, G->ad_spider_bite1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_spider_bite1));
 	// if (self.spawnflags & ad_MON_SPIDER_LARGE) self.ad_th_missile = ad_spider_spit1;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPIDER_LARGE) != 0.0f)
 	{
-		self.set (&qfields::ad_th_missile, G->ad_spider_spit1);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_spider_spit1));
 		// else self.ad_th_jump = ad_spider_leap1;
 	}
 	else
 	{
-		self.set (&qfields::ad_th_jump, G->ad_spider_leap1);
+		self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_spider_leap1));
 		// if (!self.enemy) self.think = self.ad_th_stand;
 	}
 	if (!self->enemy)
@@ -720,9 +722,9 @@ void ad_spider_wakeup (Ent self)
 		return;
 	}
 	// self.ad_th_walk = self.ad_th_run = self.ad_th_slide = ad_SUB_Null;
-	self.set (&qfields::ad_th_slide, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_SPIDER_CEILING);
 	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_SPIDER_CEILING);
 	self.set (&qfields::spawnflags, t0);
@@ -757,7 +759,7 @@ void ad_spider_wakeup (Ent self)
 	// self.velocity = v_forward * 50;  // Slight nudge forward
 	self.set (&qfields::velocity, G->v_forward * 50.0f);
 	// self.touch = ad_spider_droptouch;  // Touch something?
-	self.set (&qfields::touch, G->ad_spider_droptouch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_spider_droptouch));
 	// if (!self.jump_flag)
 	if (!QI (self->jump_flag))
 	{
@@ -768,7 +770,7 @@ void ad_spider_wakeup (Ent self)
 		self.set (&qfields::jump_flag, t0);
 	}
 	// ad_spider_drop1();      // Turn around, cat tricks!
-	game::playFrame (G->ad_spider_drop1);
+	game::playFrame (game::Fn (fnum::ad_spider_drop1));
 	// };
 }
 
@@ -805,26 +807,26 @@ static void ad_spider_grow10_act (Ent self)
 	// ad_FoundHuntTarget(ad_TRUE);
 	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_spider_idle1;
-	self.set (&qfields::ad_th_stand, G->ad_spider_idle1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_spider_idle1));
 	// self.ad_th_walk = ad_spider_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_spider_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_spider_walk1));
 	// self.ad_th_run = ad_spider_run1;
-	self.set (&qfields::ad_th_run, G->ad_spider_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_spider_run1));
 	// self.ad_th_slide = ad_spider_slide1;
-	self.set (&qfields::ad_th_slide, G->ad_spider_slide1);
+	self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_spider_slide1));
 	// self.ad_th_melee = ad_spider_bite1;
-	self.set (&qfields::ad_th_melee, G->ad_spider_bite1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_spider_bite1));
 	// if (self.spawnflags & ad_MON_SPIDER_LARGE) self.ad_th_missile = ad_spider_spit1;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPIDER_LARGE) != 0.0f)
 	{
-		self.set (&qfields::ad_th_missile, G->ad_spider_spit1);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_spider_spit1));
 		// };
 		return;
 	}
 	// self.ad_th_jump = ad_spider_leap1;
-	self.set (&qfields::ad_th_jump, G->ad_spider_leap1);
+	self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_spider_leap1));
 	// self.ad_th_jumpexit = ad_spider_leap9;
-	self.set (&qfields::ad_th_jumpexit, G->ad_spider_leap9);
+	self.set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_spider_leap9));
 	// };
 }
 
@@ -835,9 +837,9 @@ void ad_spider_grow (Ent self)
 	const FnFrame frame (fnum::ad_spider_grow);
 	int t0;
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run  = ad_SUB_Null;
-	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_stand, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
 	// if (random() < 0.5) self.lefty = 36;
 	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
@@ -852,7 +854,7 @@ void ad_spider_grow (Ent self)
 	}
 	qc::ad_monster_sightsound (self);
 	// ad_spider_grow1();
-	game::playFrame (G->ad_spider_grow1);
+	game::playFrame (game::Fn (fnum::ad_spider_grow1));
 	// };
 }
 
@@ -917,12 +919,12 @@ void ad_spider_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			}
 			if (t0 && QF (t1))
 			{
-				game::playFrame (G->ad_spider_painu1);
+				game::playFrame (game::Fn (fnum::ad_spider_painu1));
 				// };
 				return;
 			}
 			// else ad_spider_paind1();
-			game::playFrame (G->ad_spider_paind1);
+			game::playFrame (game::Fn (fnum::ad_spider_paind1));
 		}
 		// };
 	}
@@ -949,7 +951,7 @@ void ad_spider_die ()
 		// sound (self, ad_CHAN_VOICE, "spider/death1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::spider_death1_wav, 1.0f, qk::ATTN_NORM);
 		// ad_spider_die1();
-		game::playFrame (G->ad_spider_die1);
+		game::playFrame (game::Fn (fnum::ad_spider_die1));
 	}
 	// };
 }
@@ -1120,11 +1122,11 @@ void ad_setup_spider ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_SpiderCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_SpiderCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_SpiderCheckAttack));
 	// self.ad_th_pain = ad_spider_pain;
-	self.set (&qfields::ad_th_pain, G->ad_spider_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_spider_pain));
 	// self.ad_th_die = ad_spider_die;
-	self.set (&qfields::ad_th_die, G->ad_spider_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_spider_die));
 	// if(!self.ad_classtype) self.ad_classtype = ad_CT_MONSPIDER;
 	if (!QI (self->ad_classtype))
 	{
@@ -1147,7 +1149,7 @@ void ad_setup_spider ()
 		// self.ad_poisonous = ad_TRUE;  // Always poisonous
 		self.set (&qfields::ad_poisonous, 1.0f);
 		// self.ad_th_missile = ad_spider_spit1;
-		self.set (&qfields::ad_th_missile, G->ad_spider_spit1);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_spider_spit1));
 		// else {
 		// if (self.health < 1) self.health = 30;
 	}
@@ -1162,9 +1164,9 @@ void ad_setup_spider ()
 		// self.ad_poisonous = ad_FALSE;  // Large only are poisonous
 		self.set (&qfields::ad_poisonous, 0.0f);
 		// self.ad_th_jump = ad_spider_leap1;
-		self.set (&qfields::ad_th_jump, G->ad_spider_leap1);
+		self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_spider_leap1));
 		// self.ad_th_jumpexit = ad_spider_leap9;
-		self.set (&qfields::ad_th_jumpexit, G->ad_spider_leap9);
+		self.set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_spider_leap9));
 		// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '400 0 200';
 		t0 = QI (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f);
 		if (t0)
@@ -1192,43 +1194,43 @@ void ad_setup_spider ()
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPIDER_CEILING) != 0.0f)
 	{
 		// self.ad_th_stand = self.ad_th_walk = ad_spider_idleup1;
-		self.set (&qfields::ad_th_walk, G->ad_spider_idleup1);
-		self.set (&qfields::ad_th_stand, G->ad_spider_idleup1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_spider_idleup1));
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_spider_idleup1));
 		// self.ad_th_run = self.ad_th_slide = ad_spider_wakeup;
-		self.set (&qfields::ad_th_slide, G->ad_spider_wakeup);
-		self.set (&qfields::ad_th_run, G->ad_spider_wakeup);
+		self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_spider_wakeup));
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_spider_wakeup));
 		// self.ad_th_melee = self.ad_th_missile = self.ad_th_jump = ad_spider_wakeup;
-		self.set (&qfields::ad_th_jump, G->ad_spider_wakeup);
-		self.set (&qfields::ad_th_missile, G->ad_spider_wakeup);
-		self.set (&qfields::ad_th_melee, G->ad_spider_wakeup);
+		self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_spider_wakeup));
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_spider_wakeup));
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_spider_wakeup));
 		// else if (self.ad_classtype == ad_CT_MINIONSPIDER) {
 	}
 	else if (self->ad_classtype == qk::ad_CT_MINIONSPIDER)
 	{
 		// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_spider_grow;
-		self.set (&qfields::ad_th_run, G->ad_spider_grow);
-		self.set (&qfields::ad_th_walk, G->ad_spider_grow);
-		self.set (&qfields::ad_th_stand, G->ad_spider_grow);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_spider_grow));
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_spider_grow));
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_spider_grow));
 		// self.ad_th_melee = self.ad_th_slide = ad_SUB_Null;
-		self.set (&qfields::ad_th_slide, G->ad_SUB_Null);
-		self.set (&qfields::ad_th_melee, G->ad_SUB_Null);
+		self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_SUB_Null));
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_SUB_Null));
 		// self.ad_th_missile = self.ad_th_jump = ad_SUB_Null;
-		self.set (&qfields::ad_th_jump, G->ad_SUB_Null);
-		self.set (&qfields::ad_th_missile, G->ad_SUB_Null);
+		self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_SUB_Null));
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_SUB_Null));
 		// else {
 		// self.ad_th_stand = ad_spider_idle1;
 	}
 	else
 	{
-		self.set (&qfields::ad_th_stand, G->ad_spider_idle1);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_spider_idle1));
 		// self.ad_th_walk = ad_spider_walk1;
-		self.set (&qfields::ad_th_walk, G->ad_spider_walk1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_spider_walk1));
 		// self.ad_th_run = ad_spider_run1;
-		self.set (&qfields::ad_th_run, G->ad_spider_run1);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_spider_run1));
 		// self.ad_th_melee = ad_spider_bite1;
-		self.set (&qfields::ad_th_melee, G->ad_spider_bite1);
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_spider_bite1));
 		// self.ad_th_slide = ad_spider_slide1;
-		self.set (&qfields::ad_th_slide, G->ad_spider_slide1);
+		self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_spider_slide1));
 		// ad_monster_start();
 	}
 	qc::ad_monster_start ();
@@ -1328,7 +1330,7 @@ void ad_minion_spider (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_minion.think = ad_setup_spider;
-	Ent (ad_minion).set (&qfields::think, G->ad_setup_spider);
+	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_spider));
 	// };
 }
 

@@ -319,22 +319,22 @@ static void ad_dguard_stand12_act (Ent)
 		// if (self.lip < 0.2) self.think = ad_dguard_standD1;   // Poke the ground
 		if (E (G->self)->lip < 0.200000003f)
 		{
-			game::self ().set (&qfields::think, G->ad_dguard_standD1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dguard_standD1));
 			// else if (self.lip < 0.4) self.think = ad_dguard_standC1; // Look at weapon
 		}
 		else if (E (G->self)->lip < 0.400000006f)
 		{
-			game::self ().set (&qfields::think, G->ad_dguard_standC1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dguard_standC1));
 			// else if (self.lip < 0.7) self.think = ad_dguard_standA1; // Shoulder hunch
 		}
 		else if (E (G->self)->lip < 0.699999988f)
 		{
-			game::self ().set (&qfields::think, G->ad_dguard_standA1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dguard_standA1));
 			// else self.think = ad_dguard_standB1;           // Look around
 		}
 		else
 		{
-			game::self ().set (&qfields::think, G->ad_dguard_standB1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dguard_standB1));
 			// ad_ai_stand();
 		}
 	}
@@ -413,11 +413,11 @@ void ad_dguard_melee (Ent self)
 		t0 = QI (qbi::random () > 0.5f);
 		if (t0)
 		{
-			game::playFrame (G->ad_dguard_atk1, self);
+			game::playFrame (game::Fn (fnum::ad_dguard_atk1), self);
 			// else ad_dguard_atkB1();
 			return;
 		}
-		game::playFrame (G->ad_dguard_atkB1, self);
+		game::playFrame (game::Fn (fnum::ad_dguard_atkB1), self);
 		// };
 		return;
 	}
@@ -425,12 +425,12 @@ void ad_dguard_melee (Ent self)
 	t0 = QI (qbi::random () > 0.5f);
 	if (t0)
 	{
-		game::playFrame (G->ad_dguard_runatk1, self);
+		game::playFrame (game::Fn (fnum::ad_dguard_runatk1), self);
 		// };
 		return;
 	}
 	// else ad_dguard_runatkB1();
-	game::playFrame (G->ad_dguard_runatkB1, self);
+	game::playFrame (game::Fn (fnum::ad_dguard_runatkB1), self);
 	// };
 }
 
@@ -460,12 +460,12 @@ void ad_dguard_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			t0 = qbi::random () < 0.850000024f;
 			if (QI (t0))
 			{
-				game::playFrame (G->ad_dguard_painA1);
+				game::playFrame (game::Fn (fnum::ad_dguard_painA1));
 				// };
 				return;
 			}
 			// ad_dguard_painD1 ();           // Cool stumble, hand over mouth
-			game::playFrame (G->ad_dguard_painD1);
+			game::playFrame (game::Fn (fnum::ad_dguard_painD1));
 			// self.ad_pain_finished = time + 2;    // long animation
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 		}
@@ -510,7 +510,7 @@ void ad_dguard_die ()
 		t0 = qbi::random () > 0.75f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_dguard_dieC1);
+			game::playFrame (game::Fn (fnum::ad_dguard_dieC1));
 			// };
 			return;
 		}
@@ -518,12 +518,12 @@ void ad_dguard_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_dguard_dieA1);
+			game::playFrame (game::Fn (fnum::ad_dguard_dieA1));
 			// };
 			return;
 		}
 		// else ad_dguard_dieB1 ();            // Backward - standard
-		game::playFrame (G->ad_dguard_dieB1);
+		game::playFrame (game::Fn (fnum::ad_dguard_dieB1));
 	}
 	// };
 }
@@ -674,17 +674,17 @@ void ad_monster_dguard ()
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_stand = ad_dguard_stand1;
-	game::self ().set (&qfields::ad_th_stand, G->ad_dguard_stand1);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_dguard_stand1));
 	// self.ad_th_walk = ad_dguard_walk1;
-	game::self ().set (&qfields::ad_th_walk, G->ad_dguard_walk1);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_dguard_walk1));
 	// self.ad_th_run = ad_dguard_run1;
-	game::self ().set (&qfields::ad_th_run, G->ad_dguard_run1);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_dguard_run1));
 	// self.ad_th_melee = ad_dguard_melee;
-	game::self ().set (&qfields::ad_th_melee, G->ad_dguard_melee);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_dguard_melee));
 	// self.ad_th_pain = ad_dguard_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_dguard_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_dguard_pain));
 	// self.ad_th_die = ad_dguard_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_dguard_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_dguard_die));
 	// self.ad_classtype = ad_CT_MONDGUARD;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONDGUARD);
 	// self.ad_classgroup = ad_CG_KNIGHT;

@@ -12,24 +12,8 @@ struct qgv_ad_ad_func_plats
 	game::Ent other; // 29
 	int _30[603];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[799];
+	int _634[24190];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[667];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1998];
-	game::Fn ad_func_plat_hit_bottom; // 27491
-	game::Fn ad_func_plat_go_down; // 27492
-	game::Fn ad_func_plat_hit_top; // 27493
-	int _27494[1];
-	game::Fn ad_func_plat_trigger_touch; // 27495
-	int _27496[1];
-	game::Fn ad_func_plat_use; // 27497
-	game::Fn ad_func_plat_on; // 27498
-	game::Fn ad_func_plat_off; // 27499
-	game::Fn ad_func_plat_disable; // 27500
-	game::Fn ad_func_plat_blocked; // 27501
 };
 
 #endif

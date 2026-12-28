@@ -15,11 +15,6 @@ struct qgv_vr_fog
 	float coop; // 36
 	int _37[645];
 	game::Ent activator; // 682
-	int _683[9793];
-	game::Fn MG_trigger_fog_activate; // 10476
-	game::Fn MG_trigger_fog_use; // 10477
-	int _10478[1];
-	game::Fn MG_trigger_fog_transition_touch; // 10479
 };
 
 #endif

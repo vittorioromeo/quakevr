@@ -31,9 +31,7 @@ struct qgv_vr_stealth_test4
 	float cvarh_vr_stealth_glimpse; // 3553
 	int _3554[1];
 	float cvarh_vr_stealth_hunt_clue; // 3555
-	int _3556[1960];
-	game::Fn SUB_Remove; // 5516
-	int _5517[5853];
+	int _3556[7814];
 	float vr_nav_trail_steps; // 11370
 	float stt2_step; // 11371
 	float stt2_stage; // 11372

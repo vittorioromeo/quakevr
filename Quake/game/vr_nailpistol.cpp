@@ -508,7 +508,7 @@ void W_FireNailPistol (float xHand)
 	// VR_ShotLaunched(newmis, xHand); // behind what the muzzle is inside (VR_ShotPlace)
 	qc::VR_ShotLaunched (self, Ent (newmis), xHand);
 	// newmis.touch = VR_NailPistol_SpikeTouch;
-	Ent (newmis).set (&qfields::touch, G->VR_NailPistol_SpikeTouch);
+	Ent (newmis).set (&qfields::touch, game::Fn (fnum::VR_NailPistol_SpikeTouch));
 	// newmis.velocity = dir * max(100, cvar_hget(cvarh_vr_nailpistol_speed));
 	v6 = dir * qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_nailpistol_speed));
 	Ent (newmis).set (&qfields::velocity, v6);

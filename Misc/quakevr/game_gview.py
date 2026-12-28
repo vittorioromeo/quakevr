@@ -3,8 +3,8 @@
     python Misc/quakevr/game_gview.py           # write the views (and point new files at theirs)
     python Misc/quakevr/game_gview.py --check   # what is stale, written nowhere (qvr_checks game_gview)
 
-game_globals.h's qglobals is the VM's globals block as one struct: ~35,500 members, ~60 ms of every game compile's
-frontend. A game file names a few dozen of them (median 38), so it includes a view instead: a struct of only the
+game_globals.h's qglobals is the VM's globals block as one struct: ~9,500 members (35,500 when the views were made: ~60 ms of every game compile's
+frontend). A game file names a few dozen of them (median 38), so it includes a view instead: a struct of only the
 globals it names, each at its offset in qglobals (padding between), with the same names and types, so `G->name`
 reads the same memory as before. game_rt.h's QCPP_ENTERF / QCPP_VM type G as QG_VIEW, which each view #defines to
 itself (outside its include guard: in a unity group each member's include re-points it before the member's code).

@@ -24,29 +24,6 @@ struct qgv_copper_cu_m_shalrath
 	float cu_skill; // 47734
 	int _47735[7];
 	float cu_enemy_vis; // 47742
-	int _47743[251];
-	game::Fn cu_CheckAttack; // 47994
-	int _47995[2185];
-	game::Fn cu_shal_stand; // 50180
-	game::Fn cu_shal_walk1; // 50181
-	int _50182[11];
-	game::Fn cu_shal_run1; // 50193
-	int _50194[11];
-	game::Fn cu_shal_attack1; // 50205
-	int _50206[10];
-	game::Fn cu_shal_pain1; // 50216
-	int _50217[4];
-	game::Fn cu_shal_death1; // 50221
-	int _50222[6];
-	game::Fn cu_shalrath_pain; // 50228
-	game::Fn cu_shalrath_die; // 50229
-	game::Fn cu_ShalMissileExplode; // 50230
-	game::Fn cu_ShalMissileTouch; // 50231
-	int _50232[1];
-	game::Fn cu_ShalHome; // 50233
-	int _50234[1];
-	game::Fn cu_monster_shalrath_spawn; // 50235
-	game::Fn cu_monster_shalrath_spawner; // 50236
 };
 
 #endif

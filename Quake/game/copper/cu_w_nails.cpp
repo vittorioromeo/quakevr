@@ -212,9 +212,9 @@ void cu_W_FirePerforator (Ent self)
 	t0 = qbi::random () * 30.0f;
 	cu_spike2 = qc::cu_launch_nail (self, v0, v1 * ((1020.0f + t0) * projectile::nailScale)).ofs ();
 	// cu_spike1.think = cu_spike_unfatten;
-	Ent (cu_spike1).set (&qfields::think, G->cu_spike_unfatten);
+	Ent (cu_spike1).set (&qfields::think, game::Fn (fnum::cu_spike_unfatten));
 	// cu_spike2.think = cu_spike_unfatten;
-	Ent (cu_spike2).set (&qfields::think, G->cu_spike_unfatten);
+	Ent (cu_spike2).set (&qfields::think, game::Fn (fnum::cu_spike_unfatten));
 	// cu_spike1.nextthink = time + 0.25;
 	Ent (cu_spike1).set (&qfields::nextthink, G->time + 0.25f);
 	// cu_spike2.nextthink = time + 0.3;

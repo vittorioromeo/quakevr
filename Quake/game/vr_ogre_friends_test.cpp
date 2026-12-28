@@ -41,6 +41,12 @@ constexpr int VR_OGFT_Spawn = 21186;
 constexpr int VR_OGFT_Remove = 21187;
 constexpr int VR_OGFT_End = 21188;
 constexpr int VR_OGFT_Frame = 21189;
+constexpr int ogre_nail2 = 5672;
+constexpr int ogre_nail3 = 5673;
+constexpr int ogre_nail4 = 5674;
+constexpr int ogre_nail5 = 5675;
+constexpr int ogre_nail6 = 5676;
+constexpr int ogre_nail7 = 5677;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -352,31 +358,31 @@ void VR_OGFT_Frame ()
 		t0 = G->vr_agt_step == 2.0f;
 		if (QI (t0))
 		{
-			t2 = QI (E (og)->think == G->ogre_nail2);
+			t2 = QI (E (og)->think == game::Fn (fnum::ogre_nail2));
 			if (!t2)
 			{
-				t3 = QI (E (og)->think == G->ogre_nail3);
+				t3 = QI (E (og)->think == game::Fn (fnum::ogre_nail3));
 			}
 			t2 = QI (QF (t2) || QF (t3));
 			if (!t2)
 			{
-				t3 = QI (E (og)->think == G->ogre_nail4);
+				t3 = QI (E (og)->think == game::Fn (fnum::ogre_nail4));
 			}
 			t2 = QI (QF (t2) || QF (t3));
 			if (!t2)
 			{
 				// (og.think == ogre_nail5) || (og.think == ogre_nail6) || (og.think == ogre_nail7)));
-				t3 = QI (E (og)->think == G->ogre_nail5);
+				t3 = QI (E (og)->think == game::Fn (fnum::ogre_nail5));
 			}
 			t2 = QI (QF (t2) || QF (t3));
 			if (!t2)
 			{
-				t3 = QI (E (og)->think == G->ogre_nail6);
+				t3 = QI (E (og)->think == game::Fn (fnum::ogre_nail6));
 			}
 			t2 = QI (QF (t2) || QF (t3));
 			if (!t2)
 			{
-				t3 = QI (E (og)->think == G->ogre_nail7);
+				t3 = QI (E (og)->think == game::Fn (fnum::ogre_nail7));
 			}
 			t2 = QI (QF (t2) || QF (t3));
 		}

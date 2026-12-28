@@ -26,58 +26,14 @@ struct qgv_vr_mg3_infected
 	float cvarh_vr_knockdown_chance_zombie; // 2904
 	int _2905[1768];
 	float vr_agr_hold; // 4673
-	int _4674[428];
-	game::Fn demon_die; // 5102
-	int _5103[411];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	int _5516[6416];
-	game::Fn monster_use; // 11932
-	int _11933[2762];
+	int _4674[10021];
 	game::Ent vr_decap_ent; // 14695
-	int _14696[3895];
-	game::Fn demon1_stand1; // 18591
-	int _18592[12];
-	game::Fn demon1_walk1; // 18604
-	int _18605[7];
-	game::Fn demon1_run1; // 18612
-	int _18613[5];
-	game::Fn demon1_jump1; // 18618
-	int _18619[26];
-	game::Fn demon1_pain1; // 18645
-	int _18646[5];
-	game::Fn demon1_pain; // 18651
-	int _18652[9];
-	game::Fn Demon_MeleeAttack; // 18661
-	int _18662[313];
-	game::Fn hknight_stand1; // 18975
-	int _18976[28];
-	game::Fn hknight_run1; // 19004
-	int _19005[135];
-	game::Fn hknight_pain; // 19140
-	int _19141[750];
-	game::Fn zombie_stand1; // 19891
-	int _19892[21];
-	game::Fn zombie_walk1; // 19913
-	int _19914[18];
-	game::Fn zombie_run1; // 19932
-	int _19933[58];
-	game::Fn zombie_missile; // 19991
-	game::Fn zombie_paina1; // 19992
-	int _19993[84];
+	int _14696[5381];
 	game::Fn zombie_paine13; // 20077
-	int _20078[17];
-	game::Fn zombie_die; // 20095
-	int _20096[1];
-	game::Fn zombie_pain; // 20097
-	int _20098[2066];
+	int _20078[2086];
 	float vr_mg3_infected_turned; // 22164
 	int _22165[4];
 	float vr_mg3_infected_drops; // 22169
-	int _22170[71];
-	game::Fn MG3_HKnight_Lie; // 22241
-	game::Fn MG3_HKnight_RiseStep; // 22242
-	game::Fn MG3_HKnight_Rise; // 22243
 };
 
 #endif

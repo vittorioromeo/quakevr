@@ -102,6 +102,16 @@ constexpr int DW_CoexistCheck = 24689;
 constexpr int DW_CoexistRound = 24690;
 constexpr int DW_CoexistTest_Think = 24691;
 constexpr int DW_CoexistTest = 24692;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int toolgun_bloody_sg = 3653;
+constexpr int toolgun_bloody_ssg = 3654;
+constexpr int toolgun_upgrade_lg = 19466;
+constexpr int dw_weapon_quad_shotgun = 24521;
+constexpr int dw_weapon_railgun = 24522;
+constexpr int toolgun_dw_rotary = 24524;
+constexpr int toolgun_dw_lance = 24525;
+constexpr int dw_d2_think = 24614;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -808,7 +818,7 @@ void DW_BossTest (Ent p)
 		Ent (t).set (&qfields::dw_test_peak, E (t)->dw_test_base);
 	}
 	// t.think = DW_BossTest_Think;
-	Ent (t).set (&qfields::think, G->DW_BossTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_BossTest_Think));
 	// t.nextthink = time + 0.5;
 	Ent (t).set (&qfields::nextthink, G->time + 0.5f);
 	// };
@@ -890,9 +900,9 @@ void DW_WeaponsTest_Hold (Ent g_, glm::vec3 at)
 	// g.movetype = MOVETYPE_NONE;
 	g_.set (&qfields::movetype, 0.0f);
 	// g.think = SUB_Null; // (frozen: no animation, no pain's steps off the line)
-	g_.set (&qfields::think, G->SUB_Null);
+	g_.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// g.th_pain = SUB_NullPain;
-	g_.set (&qfields::th_pain, G->SUB_NullPain);
+	g_.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// g.nextthink = time + 5;
 	g_.set (&qfields::nextthink, G->time + 5.0f);
 	// g.health = 1000;
@@ -1334,7 +1344,7 @@ void DW_GruntTest (Ent p)
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// t.think = DW_GruntTest_Think;
-	Ent (t).set (&qfields::think, G->DW_GruntTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_GruntTest_Think));
 	// t.nextthink = time;
 	Ent (t).set (&qfields::nextthink, G->time);
 	// };
@@ -1478,7 +1488,7 @@ void DW_ModelsTest (Ent p, float xRequest)
 		// t.owner = p;
 		Ent (t).set (&qfields::owner, p);
 		// t.think = DW_ModelsTest_Think;
-		Ent (t).set (&qfields::think, G->DW_ModelsTest_Think);
+		Ent (t).set (&qfields::think, game::Fn (fnum::DW_ModelsTest_Think));
 		// t.nextthink = time;
 		Ent (t).set (&qfields::nextthink, G->time);
 		// return;
@@ -1742,7 +1752,7 @@ void DW_PickupTest (Ent p)
 	// p.touchinghand = cVR_FakeHand; // (the body's touch: the first free hand)
 	p.set (&qfields::touchinghand, qk::cVR_FakeHand);
 	// entity pk = DW_PickupTest_Make(p, "weapon_quad_shotgun", dw_weapon_quad_shotgun);
-	pk = qc::DW_PickupTest_Make (p, qstr::weapon_quad_shotgun, G->dw_weapon_quad_shotgun).ofs ();
+	pk = qc::DW_PickupTest_Make (p, qstr::weapon_quad_shotgun, game::Fn (fnum::dw_weapon_quad_shotgun)).ofs ();
 	// self = pk; other = p; weapon_touch(); self = os;
 	G->self = Ent (pk);
 	G->other = p;
@@ -1774,7 +1784,7 @@ void DW_PickupTest (Ent p)
 	bi::sprintf (qstr::the_map_s_rotary_shotgun_taken, E (p)->weapon, E (QI (t1))->wi_dwvar, ternary);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	// pk = DW_PickupTest_Make(p, "weapon_railgun", dw_weapon_railgun);
-	pk = qc::DW_PickupTest_Make (p, qstr::weapon_railgun, G->dw_weapon_railgun).ofs ();
+	pk = qc::DW_PickupTest_Make (p, qstr::weapon_railgun, game::Fn (fnum::dw_weapon_railgun)).ofs ();
 	// self = pk; other = p; weapon_touch(); self = os;
 	G->self = Ent (pk);
 	G->other = p;
@@ -1828,11 +1838,11 @@ void DW_PickupTest (Ent p)
 		// DW_PickupTest_Make(p, "toolgun", k == 0 ? toolgun_dw_rotary : toolgun_dw_lance);
 		if (k == 0.0f)
 		{
-			ternary_77509 = G->toolgun_dw_rotary.num ();
+			ternary_77509 = game::Fn (fnum::toolgun_dw_rotary).num ();
 		}
 		else
 		{
-			ternary_77509 = G->toolgun_dw_lance.num ();
+			ternary_77509 = game::Fn (fnum::toolgun_dw_lance).num ();
 		}
 		qc::DW_PickupTest_Make (p, qstr::toolgun, game::Fn (ternary_77509));
 		// entity w = vr_grab_made;
@@ -1899,11 +1909,11 @@ void DW_PickupTest (Ent p)
 		// DW_PickupTest_Make(p, "toolgun", k == 0 ? toolgun_bloody_sg : toolgun_bloody_ssg);
 		if (k == 0.0f)
 		{
-			ternary_77512 = G->toolgun_bloody_sg.num ();
+			ternary_77512 = game::Fn (fnum::toolgun_bloody_sg).num ();
 		}
 		else
 		{
-			ternary_77512 = G->toolgun_bloody_ssg.num ();
+			ternary_77512 = game::Fn (fnum::toolgun_bloody_ssg).num ();
 		}
 		qc::DW_PickupTest_Make (p, qstr::toolgun, game::Fn (ternary_77512));
 		// entity b = vr_grab_made;
@@ -2282,7 +2292,7 @@ void DW_GateTest (Ent p)
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// t.think = DW_GateTest_Think;
-	Ent (t).set (&qfields::think, G->DW_GateTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_GateTest_Think));
 	// t.nextthink = time + 0.1;
 	Ent (t).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -2423,7 +2433,7 @@ void DW_KamiTest (Ent p)
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// t.think = DW_KamiTest_Think;
-	Ent (t).set (&qfields::think, G->DW_KamiTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_KamiTest_Think));
 	// t.nextthink = time + 0.5; // (its start, walkmonster_start's, has given it its damage by then)
 	Ent (t).set (&qfields::nextthink, G->time + 0.5f);
 	// };
@@ -2515,7 +2525,7 @@ void DW_StuckTest (Ent p)
 	// DW_D2_FightBox(b);
 	qc::DW_D2_FightBox (Ent (b));
 	// b.think = dw_d2_think;
-	Ent (b).set (&qfields::think, G->dw_d2_think);
+	Ent (b).set (&qfields::think, game::Fn (fnum::dw_d2_think));
 	// b.nextthink = time + 0.1;
 	Ent (b).set (&qfields::nextthink, G->time + 0.100000001f);
 	// dw_st_from = b.origin + '60 0 0';
@@ -2535,7 +2545,7 @@ void DW_StuckTest (Ent p)
 	// t.enemy = b;
 	Ent (t).set (&qfields::enemy, Ent (b));
 	// t.think = DW_StuckTest_Think;
-	Ent (t).set (&qfields::think, G->DW_StuckTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_StuckTest_Think));
 	// t.nextthink = time + 0.05;
 	Ent (t).set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -2625,7 +2635,7 @@ void DW_LanceTest (Ent p)
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// t.think = DW_LanceTest_Think;
-	Ent (t).set (&qfields::think, G->DW_LanceTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_LanceTest_Think));
 	// t.nextthink = time;
 	Ent (t).set (&qfields::nextthink, G->time);
 	// };
@@ -3039,7 +3049,7 @@ void DW_ChargeTest (Ent p)
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// t.think = DW_ChargeTest_Think;
-	Ent (t).set (&qfields::think, G->DW_ChargeTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_ChargeTest_Think));
 	// t.nextthink = time;
 	Ent (t).set (&qfields::nextthink, G->time);
 	// };
@@ -3427,7 +3437,7 @@ void DW_PushTest (Ent p)
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// t.think = DW_PushTest_Think;
-	Ent (t).set (&qfields::think, G->DW_PushTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_PushTest_Think));
 	// t.nextthink = time;
 	Ent (t).set (&qfields::nextthink, G->time);
 	// };
@@ -3636,7 +3646,7 @@ void DW_RotaryTest (Ent p)
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// t.think = DW_RotaryTest_Think;
-	Ent (t).set (&qfields::think, G->DW_RotaryTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_RotaryTest_Think));
 	// t.nextthink = time;
 	Ent (t).set (&qfields::nextthink, G->time);
 	// };
@@ -3746,7 +3756,7 @@ void DW_WeaponsTest (Ent p, float xRequest)
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// t.think = DW_WeaponsTest_Think;
-	Ent (t).set (&qfields::think, G->DW_WeaponsTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_WeaponsTest_Think));
 	// t.nextthink = time;
 	Ent (t).set (&qfields::nextthink, G->time);
 	// };
@@ -4281,7 +4291,7 @@ void DW_OwnedTest (Ent p)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.think = DW_OwnedTest_Think;
-	Ent (t).set (&qfields::think, G->DW_OwnedTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_OwnedTest_Think));
 	// t.nextthink = time + 0.001;
 	Ent (t).set (&qfields::nextthink, G->time + 0.00100000005f);
 	// };
@@ -4503,7 +4513,7 @@ void DW_OwnedTests (Ent p, float xRequest)
 		// entity t = spawn();
 		t = bi::spawn ().ofs ();
 		// t.think = DW_OwnedMP_Think;
-		Ent (t).set (&qfields::think, G->DW_OwnedMP_Think);
+		Ent (t).set (&qfields::think, game::Fn (fnum::DW_OwnedMP_Think));
 		// t.nextthink = time + 0.001;
 		Ent (t).set (&qfields::nextthink, G->time + 0.00100000005f);
 	}
@@ -4722,17 +4732,17 @@ void DW_CoexistRound (int p, float xLanceFirst)
 	if (xLanceFirst != 0.0f)
 	{
 		// DW_CoexistTake(p, lanceHand, toolgun_dw_lance, "Crystal Lance");
-		qc::DW_CoexistTake (p, lanceHand, G->toolgun_dw_lance.num (), qstr::crystal_lance.id ());
+		qc::DW_CoexistTake (p, lanceHand, game::Fn (fnum::toolgun_dw_lance).num (), qstr::crystal_lance.id ());
 		// DW_CoexistTake(p, plasmaHand, toolgun_upgrade_lg, "Plasma Gun");
-		qc::DW_CoexistTake (p, plasmaHand, G->toolgun_upgrade_lg.num (), qstr::plasma_gun.id ());
+		qc::DW_CoexistTake (p, plasmaHand, game::Fn (fnum::toolgun_upgrade_lg).num (), qstr::plasma_gun.id ());
 		// else
 		// DW_CoexistTake(p, plasmaHand, toolgun_upgrade_lg, "Plasma Gun");
 	}
 	else
 	{
-		qc::DW_CoexistTake (p, plasmaHand, G->toolgun_upgrade_lg.num (), qstr::plasma_gun.id ());
+		qc::DW_CoexistTake (p, plasmaHand, game::Fn (fnum::toolgun_upgrade_lg).num (), qstr::plasma_gun.id ());
 		// DW_CoexistTake(p, lanceHand, toolgun_dw_lance, "Crystal Lance");
-		qc::DW_CoexistTake (p, lanceHand, G->toolgun_dw_lance.num (), qstr::crystal_lance.id ());
+		qc::DW_CoexistTake (p, lanceHand, game::Fn (fnum::toolgun_dw_lance).num (), qstr::crystal_lance.id ());
 		// DW_CoexistCheck(p, lanceHand, TRUE, FALSE, sprintf("%s, both taken", ord));
 	}
 	bi::sprintf (qstr::s_both_taken, ord);
@@ -4914,7 +4924,7 @@ void DW_CoexistTest (int p)
 	// DW_CoexistRound(p, TRUE);
 	qc::DW_CoexistRound (p, 1.0f);
 	// t.think = DW_CoexistTest_Think;
-	Ent (t).set (&qfields::think, G->DW_CoexistTest_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::DW_CoexistTest_Think));
 	// t.nextthink = time + 0.001;
 	Ent (t).set (&qfields::nextthink, G->time + 0.00100000005f);
 	// };

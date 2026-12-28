@@ -24,11 +24,6 @@ struct qgv_rogue_runes
 	int _2757[18906];
 	float runespawn; // 21663
 	game::Ent rune_spawn_spot; // 21664
-	game::Fn RuneTouch; // 21665
-	int _21666[1];
-	game::Fn RuneRespawn; // 21667
-	int _21668[2];
-	game::Fn DoSpawnRunes; // 21670
 };
 
 #endif

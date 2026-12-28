@@ -48,11 +48,7 @@ struct qgv_dwell_dw_items
 	float dw_lc_fires; // 4408
 	int _4409[675];
 	float vr_decap_weapon; // 5084
-	int _5085[331];
-	game::Fn SUB_regen; // 5416
-	int _5417[45029];
-	game::Fn dw_powerup_touch; // 50446
-	int _50447[11];
+	int _5085[45373];
 	float dw_vrmodels_made; // 50458
 	float dw_lance_pushes; // 50459
 	float dw_lance_impacts; // 50460
@@ -60,11 +56,6 @@ struct qgv_dwell_dw_items
 	float dw_lance_aim_test; // 50464
 	glm::vec3 dw_lance_aim_src; // 50465
 	glm::vec3 dw_lance_aim_dir; // 50468
-	int _50471[9];
-	game::Fn dw_fade_think; // 50480
-	game::Fn dw_fade_use; // 50481
-	game::Fn dw_storycam_page; // 50482
-	game::Fn dw_storycam_use; // 50483
 };
 
 #endif

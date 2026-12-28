@@ -44,6 +44,7 @@ constexpr int ad_info_command_use = 10452;
 constexpr int ad_info_command = 10453;
 constexpr int ad_info_multispawn = 10454;
 constexpr int ad_func_hordespawn = 10455;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -151,7 +152,7 @@ void ad_info_player_coop (Ent self)
 	}
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// };
 }
@@ -176,7 +177,7 @@ void ad_info_player_deathmatch (Ent self)
 	}
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// };
 }
@@ -312,7 +313,7 @@ void ad_info_teleport_destination (Ent self)
 		t0 = QI (QF (t0) + qbi::random ());
 		self.set (&qfields::nextthink, QF (t0));
 		// self.think = ad_info_teleport_angle;
-		self.set (&qfields::think, G->ad_info_teleport_angle);
+		self.set (&qfields::think, game::Fn (fnum::ad_info_teleport_angle));
 	}
 	// };
 }
@@ -389,7 +390,7 @@ void ad_info_teleportinstant_dest (Ent self)
 		t0 = t0 + qbi::random ();
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_info_teleport_angle;
-		self.set (&qfields::think, G->ad_info_teleport_angle);
+		self.set (&qfields::think, game::Fn (fnum::ad_info_teleport_angle));
 	}
 	// };
 }

@@ -39,6 +39,7 @@ constexpr int VR_AGCT_Point = 21122;
 constexpr int VR_AGCT_Grab = 21123;
 constexpr int VR_AGCT_Lying = 21124;
 constexpr int VR_AGCT_Frame = 21125;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -319,7 +320,7 @@ void VR_AGCT_Grab ()
 	if (G->vr_agt_step == 1.0f)
 	{
 		// g.think = SUB_Null;
-		Ent (g_).set (&qfields::think, G->SUB_Null);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// g.nextthink = -1;
 		Ent (g_).set (&qfields::nextthink, -1.0f);
 		// g.velocity = '0 0 0';

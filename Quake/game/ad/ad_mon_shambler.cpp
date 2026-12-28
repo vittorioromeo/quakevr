@@ -137,6 +137,8 @@ constexpr int ad_sham_wakeup3 = 12558;
 constexpr int ad_sham_wakeup4 = 12559;
 constexpr int ad_sham_wakeup5 = 12560;
 constexpr int ad_monster_shambler = 12561;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_ShamCheckAttack = 10264;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -325,12 +327,12 @@ static void ad_sham_swingl9_act (Ent self)
 			// if (self.enemy.ad_classgroup == ad_CG_ZOMBIE) self.think = ad_sham_smash1;
 			if (E (self->enemy)->ad_classgroup == qk::ad_CG_ZOMBIE)
 			{
-				self.set (&qfields::think, G->ad_sham_smash1);
+				self.set (&qfields::think, game::Fn (fnum::ad_sham_smash1));
 				// };
 				return;
 			}
 			// else self.think = ad_sham_swingr1;
-			self.set (&qfields::think, G->ad_sham_swingr1);
+			self.set (&qfields::think, game::Fn (fnum::ad_sham_swingr1));
 		}
 		// };
 	}
@@ -369,12 +371,12 @@ static void ad_sham_swingr9_act (Ent self)
 			// if (self.enemy.ad_classgroup == ad_CG_ZOMBIE) self.think = ad_sham_smash1;
 			if (E (self->enemy)->ad_classgroup == qk::ad_CG_ZOMBIE)
 			{
-				self.set (&qfields::think, G->ad_sham_smash1);
+				self.set (&qfields::think, game::Fn (fnum::ad_sham_smash1));
 				// };
 				return;
 			}
 			// else self.think = ad_sham_swingl1;
-			self.set (&qfields::think, G->ad_sham_swingl1);
+			self.set (&qfields::think, game::Fn (fnum::ad_sham_swingl1));
 		}
 		// };
 	}
@@ -398,7 +400,7 @@ void ad_sham_melee (Ent self)
 	}
 	if (QF (t0) && t1)
 	{
-		game::playFrame (G->ad_sham_smash1, self);
+		game::playFrame (game::Fn (fnum::ad_sham_smash1), self);
 		// };
 		return;
 	}
@@ -412,19 +414,19 @@ void ad_sham_melee (Ent self)
 	}
 	if (QF (t0) || t1)
 	{
-		game::playFrame (G->ad_sham_smash1, self);
+		game::playFrame (game::Fn (fnum::ad_sham_smash1), self);
 		// };
 		return;
 	}
 	// else if (self.ad_meleeattack > 0.3) ad_sham_swingr1 ();
 	if (self->ad_meleeattack > 0.300000012f)
 	{
-		game::playFrame (G->ad_sham_swingr1, self);
+		game::playFrame (game::Fn (fnum::ad_sham_swingr1), self);
 		// };
 		return;
 	}
 	// else ad_sham_swingl1 ();
-	game::playFrame (G->ad_sham_swingl1, self);
+	game::playFrame (game::Fn (fnum::ad_sham_swingl1), self);
 	// };
 }
 
@@ -515,7 +517,7 @@ void ad_sham_remove_attachment (Ent self)
 		// self.ad_attachment.state = ad_FALSE;
 		self->ad_attachment.set (&qfields::state, 0.0f);
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -530,7 +532,7 @@ void ad_sham_lightning ()
 	float t3;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_sham_lightning, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t3 = qc::VR_AimCone_Wait (game::self (), G->ad_sham_lightning, qk::VR_AIM_NARROW) != 0.0f;
+	t3 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_sham_lightning), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t3))
 	{
 		return;
@@ -728,7 +730,7 @@ void ad_sham_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_pain_check == 1) ad_sham_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_sham_pain1);
+			game::playFrame (game::Fn (fnum::ad_sham_pain1));
 			// };
 			return;
 		}
@@ -740,7 +742,7 @@ void ad_sham_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_sham_pain1 ();
-			game::playFrame (G->ad_sham_pain1);
+			game::playFrame (game::Fn (fnum::ad_sham_pain1));
 		}
 		// };
 	}
@@ -763,7 +765,7 @@ void ad_sham_die ()
 		// sound (self, ad_CHAN_VOICE, "shambler/sdeath.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sdeath_wav, 1.0f, qk::ATTN_NORM);
 		// ad_sham_death1 ();
-		game::playFrame (G->ad_sham_death1);
+		game::playFrame (game::Fn (fnum::ad_sham_death1));
 	}
 	// };
 }
@@ -928,23 +930,23 @@ void ad_monster_shambler ()
 	game::self ().set (&qfields::ad_resist_rockets, 0.5f);
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	// self.ad_th_checkattack = ad_ShamCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_ShamCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_ShamCheckAttack));
 	// self.ad_th_stand = ad_sham_stand1;
-	game::self ().set (&qfields::ad_th_stand, G->ad_sham_stand1);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_sham_stand1));
 	// self.ad_th_walk = ad_sham_walk1;
-	game::self ().set (&qfields::ad_th_walk, G->ad_sham_walk1);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_sham_walk1));
 	// self.ad_th_run = ad_sham_run1;
-	game::self ().set (&qfields::ad_th_run, G->ad_sham_run1);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_sham_run1));
 	// self.ad_th_die = ad_sham_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_sham_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_sham_die));
 	// self.ad_th_melee = ad_sham_melee;
-	game::self ().set (&qfields::ad_th_melee, G->ad_sham_melee);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_sham_melee));
 	// self.ad_th_missile = ad_sham_magic1;
-	game::self ().set (&qfields::ad_th_missile, G->ad_sham_magic1);
+	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_sham_magic1));
 	// self.ad_th_pain = ad_sham_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_sham_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_sham_pain));
 	// self.ad_th_wakeup = ad_sham_wakeup1;
-	game::self ().set (&qfields::ad_th_wakeup, G->ad_sham_wakeup1);
+	game::self ().set (&qfields::ad_th_wakeup, game::Fn (fnum::ad_sham_wakeup1));
 	// self.ad_classtype = ad_CT_MONSHAM;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONSHAM);
 	// self.ad_classgroup = ad_CG_SHAM;

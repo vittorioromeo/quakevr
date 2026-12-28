@@ -203,6 +203,13 @@ constexpr int VR_Gib_TraceHeld = 1126;
 constexpr int VR_Gib_HeldFrameHand = 1127;
 constexpr int VR_Gib_HeldFrame = 1128;
 constexpr int VR_Carry_Setup = 1129;
+constexpr int health_touch = 809;
+constexpr int BackpackTouch = 875;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int SUB_Remove = 881;
+constexpr int MGH_horde_health_touch = 1853;
+constexpr int barrel_explode = 2417;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -3884,7 +3891,7 @@ float VR_Carry_IsCollectable (Ent e, float xBackpack)
 		return 0.0f;
 	}
 	// if(e.carry_use == BackpackTouch)
-	if (E (e)->carry_use == G->BackpackTouch)
+	if (E (e)->carry_use == game::Fn (fnum::BackpackTouch))
 	{
 		// return xBackpack;
 		return xBackpack;
@@ -3899,13 +3906,13 @@ float VR_Carry_IsCollectable (Ent e, float xBackpack)
 	t0 = t0 || QF (t1);
 	if (!QI (t0))
 	{
-		t1 = QI (E (e)->carry_use == G->health_touch);
+		t1 = QI (E (e)->carry_use == game::Fn (fnum::health_touch));
 	}
 	t0 = t0 || QF (t1);
 	if (!QI (t0))
 	{
 		// e.carry_use == MGH_horde_health_touch;
-		t1 = QI (E (e)->carry_use == G->MGH_horde_health_touch);
+		t1 = QI (E (e)->carry_use == game::Fn (fnum::MGH_horde_health_touch));
 	}
 	return t0 || QF (t1);
 }
@@ -4711,7 +4718,7 @@ void VR_Carry_KeepAlive (Ent box)
 	float t1 = F (78698); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(box.think == SUB_Remove && box.nextthink < time + 5)
-	t0 = QI (E (box)->think == G->SUB_Remove);
+	t0 = QI (E (box)->think == game::Fn (fnum::SUB_Remove));
 	if (t0)
 	{
 		t1 = E (box)->nextthink < (G->time + 5.0f);
@@ -4723,7 +4730,7 @@ void VR_Carry_KeepAlive (Ent box)
 		QCPP_STOREP (QI (t1), QI (G->time + 5.0f));
 	}
 	// if(box.think2 == SUB_Remove && box.nextthink2 < time + 5)
-	t0 = QI (E (box)->think2 == G->SUB_Remove);
+	t0 = QI (E (box)->think2 == game::Fn (fnum::SUB_Remove));
 	if (t0)
 	{
 		t1 = E (box)->nextthink2 < (G->time + 5.0f);
@@ -5726,9 +5733,9 @@ void VR_MakeGibGrabbable (Ent xGib)
 	// xGib.solid = SOLID_NOT_BUT_TOUCHABLE;
 	xGib.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// xGib.touch = VR_Gib_Touch;
-	xGib.set (&qfields::touch, G->VR_Gib_Touch);
+	xGib.set (&qfields::touch, game::Fn (fnum::VR_Gib_Touch));
 	// xGib.handtouch = SUB_Null; // nothing to take: VR_Carry_Setup keeps it as carry_use
-	xGib.set (&qfields::handtouch, G->SUB_Null);
+	xGib.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// if(xGib.flags & FL_MONSTER)
 	if ((float)((int)E (xGib)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
@@ -5755,7 +5762,7 @@ void VR_MakeGibGrabbable (Ent xGib)
 	// xGib.vr_rigid = 0; // Quake's bounce until it first lands (VR_Gib_Touch) or is picked up; then a rigid body
 	xGib.set (&qfields::vr_rigid, 0.0f);
 	// if(xGib.think == SUB_Remove)
-	if (E (xGib)->think == G->SUB_Remove)
+	if (E (xGib)->think == game::Fn (fnum::SUB_Remove))
 	{
 		// VR_Gib_FadeAnew(xGib);
 		qc::VR_Gib_FadeAnew (xGib);
@@ -5770,7 +5777,7 @@ float VR_Gib_IsDestroyable (Ent xGib)
 	const FnFrame frame (fnum::VR_Gib_IsDestroyable);
 	int t0;
 	// return xGib.th_die == VR_Gib_Die && cvar_hget(cvarh_vr_gib_destroy);
-	t0 = QI (E (xGib)->th_die == G->VR_Gib_Die);
+	t0 = QI (E (xGib)->th_die == game::Fn (fnum::VR_Gib_Die));
 	if (t0)
 	{
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_gib_destroy);
@@ -5845,15 +5852,15 @@ void VR_Gib_MakeDestroyable (Ent xGib, float xHealthMult)
 		xGib.set (&qfields::health, -1.0f);
 	}
 	// xGib.th_die = VR_Gib_Die; // a head's own death code (it is the monster) never runs again
-	xGib.set (&qfields::th_die, G->VR_Gib_Die);
+	xGib.set (&qfields::th_die, game::Fn (fnum::VR_Gib_Die));
 	// xGib.th_pain = SUB_NullPain;
-	xGib.set (&qfields::th_pain, G->SUB_NullPain);
+	xGib.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// xGib.takedamage = DAMAGE_NO; // until armed: VR_Gib_Think2
 	xGib.set (&qfields::takedamage, 0.0f);
 	// xGib.vr_gib_armtime = time + 0.2;
 	xGib.set (&qfields::vr_gib_armtime, G->time + 0.200000003f);
 	// xGib.think2 = VR_Gib_Think2;
-	xGib.set (&qfields::think2, G->VR_Gib_Think2);
+	xGib.set (&qfields::think2, game::Fn (fnum::VR_Gib_Think2));
 	// xGib.nextthink2 = xGib.vr_gib_armtime;
 	xGib.set (&qfields::nextthink2, E (xGib)->vr_gib_armtime);
 	// };
@@ -6099,7 +6106,7 @@ float VR_Prop_Kind (Ent e)
 	}
 	// if(e.th_die == barrel_explode || e.classname == "func_explode")
 	// (or Arcane Dimensions' explosive box, ad_misc_explobox*: its explobox class)
-	if (E (e)->th_die == G->barrel_explode || QCPP_SEQ (E (e)->classname, qstr::func_explode) ||
+	if (E (e)->th_die == game::Fn (fnum::barrel_explode) || QCPP_SEQ (E (e)->classname, qstr::func_explode) ||
 	    (6650.0f != 0.0f && E (e)->ad_classtype == 6650.0f))
 	{
 		// return VR_PROPK_EXPLOSIVE;
@@ -6973,7 +6980,7 @@ void VR_Gib_Released (Ent xGib, float xSpeed, float xHand)
 	// xGib.vr_gib_lastvel = xGib.velocity;
 	xGib.set (&qfields::vr_gib_lastvel, E (xGib)->velocity);
 	// xGib.think2 = VR_Gib_Think2;
-	xGib.set (&qfields::think2, G->VR_Gib_Think2);
+	xGib.set (&qfields::think2, game::Fn (fnum::VR_Gib_Think2));
 	// xGib.nextthink2 = time + 0.01;
 	xGib.set (&qfields::nextthink2, G->time + 0.00999999978f);
 	// };
@@ -7059,7 +7066,7 @@ void VR_Gib_Die (Ent self)
 bool VR_Gib_TriggerRemove (Ent xGib)
 {
 	QCPP_VM ();
-	if (E (xGib)->th_die != G->VR_Gib_Die && !QI (E (xGib)->vr_sgib))
+	if (E (xGib)->th_die != game::Fn (fnum::VR_Gib_Die) && !QI (E (xGib)->vr_sgib))
 	{
 		return false;
 	}
@@ -7248,11 +7255,11 @@ void VR_Gib_Burst (Ent xGib, glm::vec3 xDir)
 	// xGib.think = xGib.vr_flies ? VR_Head_RemoveSilenced : SUB_Remove;
 	if (E (xGib)->vr_flies != 0.0f)
 	{
-		ternary = G->VR_Head_RemoveSilenced.num ();
+		ternary = game::Fn (fnum::VR_Head_RemoveSilenced).num ();
 	}
 	else
 	{
-		ternary = G->SUB_Remove.num ();
+		ternary = game::Fn (fnum::SUB_Remove).num ();
 	}
 	xGib.set (&qfields::think, game::Fn (ternary));
 	// VR_Head_StopFlies(xGib);
@@ -7260,15 +7267,15 @@ void VR_Gib_Burst (Ent xGib, glm::vec3 xDir)
 	// xGib.takedamage = DAMAGE_NO;
 	xGib.set (&qfields::takedamage, 0.0f);
 	// xGib.th_die = SUB_Null;
-	xGib.set (&qfields::th_die, G->SUB_Null);
+	xGib.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// xGib.vr_gib_hp = 0;
 	xGib.set (&qfields::vr_gib_hp, 0.0f);
 	// xGib.touch = SUB_Null;
-	xGib.set (&qfields::touch, G->SUB_Null);
+	xGib.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// xGib.handtouch = SUB_Null;
-	xGib.set (&qfields::handtouch, G->SUB_Null);
+	xGib.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// xGib.vr_wpntouch = SUB_Null;
-	xGib.set (&qfields::vr_wpntouch, G->SUB_Null);
+	xGib.set (&qfields::vr_wpntouch, game::Fn (fnum::SUB_Null));
 	// xGib.vr_gib = FALSE;
 	xGib.set (&qfields::vr_gib, 0.0f);
 	// xGib.vr_gib_flight = 0;
@@ -7299,7 +7306,7 @@ void VR_Gib_Burst (Ent xGib, glm::vec3 xDir)
 	// xGib.nextthink = time + 0.1;
 	xGib.set (&qfields::nextthink, G->time + 0.100000001f);
 	// xGib.think2 = SUB_Null;
-	xGib.set (&qfields::think2, G->SUB_Null);
+	xGib.set (&qfields::think2, game::Fn (fnum::SUB_Null));
 	// xGib.nextthink2 = 0;
 	xGib.set (&qfields::nextthink2, 0.0f);
 	// };
@@ -7625,7 +7632,7 @@ float VR_Gore_Stick (Ent g_, glm::vec3 at, glm::vec3 normal, float xSpeed)
 	// g.vr_gib_stuckpos = g.origin;
 	g_.set (&qfields::vr_gib_stuckpos, E (g_)->origin);
 	// g.think2 = VR_Gib_StuckThink2;
-	g_.set (&qfields::think2, G->VR_Gib_StuckThink2);
+	g_.set (&qfields::think2, game::Fn (fnum::VR_Gib_StuckThink2));
 	// g.nextthink2 = time + 0.1;
 	g_.set (&qfields::nextthink2, G->time + 0.100000001f);
 	// return TRUE;
@@ -7643,14 +7650,14 @@ void VR_Gore_Handover (Ent self)
 	if (QI (t0))
 	{
 		// self.think2 = VR_Gib_Think2;
-		self.set (&qfields::think2, G->VR_Gib_Think2);
+		self.set (&qfields::think2, game::Fn (fnum::VR_Gib_Think2));
 		// self.nextthink2 = time + 0.01;
 		self.set (&qfields::nextthink2, G->time + 0.00999999978f);
 		// };
 		return;
 	}
 	// self.think2 = SUB_Null;
-	self.set (&qfields::think2, G->SUB_Null);
+	self.set (&qfields::think2, game::Fn (fnum::SUB_Null));
 	// self.nextthink2 = 0;
 	self.set (&qfields::nextthink2, 0.0f);
 	// };
@@ -7798,7 +7805,7 @@ void VR_Gore_WatchFling (Ent g_)
 	// g.vr_gib_lastvel = g.velocity;
 	g_.set (&qfields::vr_gib_lastvel, E (g_)->velocity);
 	// g.think2 = VR_Gib_FlingThink2;
-	g_.set (&qfields::think2, G->VR_Gib_FlingThink2);
+	g_.set (&qfields::think2, game::Fn (fnum::VR_Gib_FlingThink2));
 	// g.nextthink2 = time + 0.01;
 	g_.set (&qfields::nextthink2, G->time + 0.00999999978f);
 	// };
@@ -8725,15 +8732,15 @@ void VR_Carry_Setup (Ent xBox)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Carry_Setup);
 	// if(xBox.handtouch != VR_Carry_Handtouch)
-	if (E (xBox)->handtouch != G->VR_Carry_Handtouch)
+	if (E (xBox)->handtouch != game::Fn (fnum::VR_Carry_Handtouch))
 	{
 		// xBox.carry_use = xBox.handtouch;
 		xBox.set (&qfields::carry_use, E (xBox)->handtouch);
 	}
 	// xBox.handtouch = VR_Carry_Handtouch;
-	xBox.set (&qfields::handtouch, G->VR_Carry_Handtouch);
+	xBox.set (&qfields::handtouch, game::Fn (fnum::VR_Carry_Handtouch));
 	// xBox.vr_wpntouch = VR_Carry_Weapontouch;
-	xBox.set (&qfields::vr_wpntouch, G->VR_Carry_Weapontouch);
+	xBox.set (&qfields::vr_wpntouch, game::Fn (fnum::VR_Carry_Weapontouch));
 	// xBox.vr_rigid = 1;
 	xBox.set (&qfields::vr_rigid, 1.0f);
 	// };

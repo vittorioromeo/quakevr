@@ -30,6 +30,7 @@ namespace fnum
 {
 constexpr int VR_Dummy_TestZone = 4685;
 constexpr int VR_Dummy_TestFrame = 4687;
+constexpr int vr_dummy_think = 4668;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -206,7 +207,7 @@ void VR_Dummy_Test (float xTest)
 	                         E (d)->vr_dummy_hpmax,
 	                         G->time - E (d)->vr_dummy_hit_time));
 	// d.vr_knockdown, d.think == vr_dummy_think, d.frame, vlen(d.origin - d.vr_dummy_home), d.movetype));
-	t0 = E (d)->think == G->vr_dummy_think;
+	t0 = E (d)->think == game::Fn (fnum::vr_dummy_think);
 	bi::bprint (bi::sprintf (qstr::dummytest_recovery_down_g_dummy_think,
 	                         E (d)->vr_knockdown,
 	                         t0,

@@ -33,6 +33,7 @@ constexpr int W_FireSuperLavaSpikes = 7395;
 constexpr int W_FireLavaSpikes = 7396;
 constexpr int lavaspike_touch = 7397;
 constexpr int superlavaspike_touch = 7398;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -72,11 +73,11 @@ Ent launch_lava_spike (Ent self, glm::vec3 org, glm::vec3 dir)
 	// newmis.angles = vectoangles(dir);
 	Ent (newmis).set (&qfields::angles, bi::vectoangles (dir));
 	// newmis.touch = lavaspike_touch;
-	Ent (newmis).set (&qfields::touch, G->lavaspike_touch);
+	Ent (newmis).set (&qfields::touch, game::Fn (fnum::lavaspike_touch));
 	// newmis.classname = "lava_spike";
 	Ent (newmis).set (&qfields::classname, qstr::lava_spike);
 	// newmis.think = SUB_Remove;
-	Ent (newmis).set (&qfields::think, G->SUB_Remove);
+	Ent (newmis).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// newmis.nextthink = time + 6;
 	Ent (newmis).set (&qfields::nextthink, G->time + 6.0f);
 	// newmis.effects = newmis.effects | EF_VERYDIMLIGHT;
@@ -131,7 +132,7 @@ void W_FireSuperLavaSpikes (Ent self, float xHand)
 	QSETV (OFS_RETURN, qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_FAST));
 	Ent (newmis).set (&qfields::velocity, E (newmis)->velocity + QV (OFS_RETURN));
 	// newmis.touch = superlavaspike_touch;
-	Ent (newmis).set (&qfields::touch, G->superlavaspike_touch);
+	Ent (newmis).set (&qfields::touch, game::Fn (fnum::superlavaspike_touch));
 	// newmis.vr_shot_push_kind = QVR_SHOTPUSH_SUPERNAIL;
 	Ent (newmis).set (&qfields::vr_shot_push_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel(newmis, "progs/lspike.mdl");

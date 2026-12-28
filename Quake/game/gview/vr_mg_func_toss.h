@@ -10,15 +10,8 @@ struct qgv_vr_mg_func_toss
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[5482];
-	game::Fn SUB_Null; // 5514
-	int _5515[4970];
+	int _32[10453];
 	int TOSS_WAVE_NETNAME_; // 10485
-	game::Fn MG_func_toss_think; // 10486
-	game::Fn MG_func_toss_toss; // 10487
-	game::Fn MG_func_toss_use; // 10488
-	game::Fn MG_func_toss_linkcascade; // 10489
-	game::Fn MG_func_shatter_use; // 10490
 };
 
 #endif

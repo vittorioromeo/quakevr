@@ -90,6 +90,8 @@ constexpr int ad_mammoth_wakeup = 18522;
 constexpr int ad_mammoth_locked1 = 18523;
 constexpr int ad_mammoth_start = 18524;
 constexpr int ad_monster_mammoth = 18525;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Null_pain = 9732;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -521,7 +523,7 @@ void ad_mammothshield_update (Ent self)
 		}
 		// self.think = ad_mammothshield_update;
 	}
-	self.set (&qfields::think, G->ad_mammothshield_update);
+	self.set (&qfields::think, game::Fn (fnum::ad_mammothshield_update));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -560,7 +562,7 @@ void ad_mammothshield_setup (Ent self)
 	// self.ad_attachment.skin = 0;
 	self->ad_attachment.set (&qfields::skin, 0.0f);
 	// self.ad_attachment.think = ad_mammothshield_update;
-	self->ad_attachment.set (&qfields::think, G->ad_mammothshield_update);
+	self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_mammothshield_update));
 	// self.ad_attachment.nextthink = time + 0.1;
 	self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
@@ -718,7 +720,7 @@ void ad_mammoth_spritesmoke (glm::vec3 ad_smorg, glm::vec3 ad_smdir)
 	// ad_newmis.velocity = ad_smdir; // Move downward
 	G->ad_newmis.set (&qfields::velocity, ad_smdir);
 	// ad_newmis.think = ad_mammoth_smoke_think;
-	G->ad_newmis.set (&qfields::think, G->ad_mammoth_smoke_think);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_mammoth_smoke_think));
 	// ad_newmis.nextthink = time + ad_newmis.speed;
 	G->ad_newmis.set (&qfields::nextthink, G->time + E (G->ad_newmis)->speed);
 	// };
@@ -1761,7 +1763,7 @@ void ad_mammoth_frame ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 598161);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_mammoth_frame;
-	game::self ().set (&qfields::think, G->ad_mammoth_frame);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_mammoth_frame));
 	// if (ad_mammoth_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
 	F (OFS_RETURN) = qc::ad_mammoth_WaveCheck ();
 	if (F (OFS_RETURN) == 1.0f)
@@ -3042,9 +3044,9 @@ void ad_mammoth_framecheck (Ent self)
 	// setorigin(self, self.origin+'0 0 64');
 	bi::setorigin (self, self->origin + glm::vec3 (0.0f, 0.0f, 64.0f));
 	// self.use = ad_SUB_Null;
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// self.nextthink = ad_LARGE_TIMER;
 	self.set (&qfields::nextthink, qk::ad_LARGE_TIMER);
 	// makevectors (self.angles);
@@ -3384,7 +3386,7 @@ void ad_mammoth_wakeframe (Ent self)
 	t1 = QCPP_ADDRESS (self, fld::nextthink, 599882);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_mammoth_wakeframe;
-	self.set (&qfields::think, G->ad_mammoth_wakeframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_mammoth_wakeframe));
 	// if (self.ad_walkframe > 31) ad_mammoth_jeteffects(self.ad_walkframe - 31, 0.25);
 	if (self->ad_walkframe > 31.0f)
 	{
@@ -3465,21 +3467,21 @@ void ad_mammoth_wakeframe (Ent self)
 		// self.style = ad_MM_PHASE1;
 		self.set (&qfields::style, qk::ad_MM_PHASE1);
 		// self.ad_th_summon = ad_mammoth_phaseswitch;
-		self.set (&qfields::ad_th_summon, G->ad_mammoth_phaseswitch);
+		self.set (&qfields::ad_th_summon, game::Fn (fnum::ad_mammoth_phaseswitch));
 		// self.ad_th_stand = ad_mammoth_stand;
-		self.set (&qfields::ad_th_stand, G->ad_mammoth_stand);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_mammoth_stand));
 		// self.ad_th_walk = ad_mammoth_walk;
-		self.set (&qfields::ad_th_walk, G->ad_mammoth_walk);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_mammoth_walk));
 		// self.ad_th_run = ad_mammoth_run;
-		self.set (&qfields::ad_th_run, G->ad_mammoth_run);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_mammoth_run));
 		// self.ad_th_melee = ad_mammoth_dump;
-		self.set (&qfields::ad_th_melee, G->ad_mammoth_dump);
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_mammoth_dump));
 		// self.ad_th_missile = ad_mammoth_range;
-		self.set (&qfields::ad_th_missile, G->ad_mammoth_range);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_mammoth_range));
 		// self.ad_th_pain = ad_mammoth_pain;
-		self.set (&qfields::ad_th_pain, G->ad_mammoth_pain);
+		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_mammoth_pain));
 		// self.ad_th_die = ad_mammoth_die;
-		self.set (&qfields::ad_th_die, G->ad_mammoth_die);
+		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_mammoth_die));
 		// self.think = self.ad_th_stand;
 		self.set (&qfields::think, self->ad_th_stand);
 	}
@@ -3631,11 +3633,11 @@ void ad_mammoth_start (Ent self)
 		self.set (&qfields::ad_tetherrange, 64.0f);
 	}
 	// self.think = ad_mammoth_locked1;
-	self.set (&qfields::think, G->ad_mammoth_locked1);
+	self.set (&qfields::think, game::Fn (fnum::ad_mammoth_locked1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.use = ad_mammoth_wakeup;
-	self.set (&qfields::use, G->ad_mammoth_wakeup);
+	self.set (&qfields::use, game::Fn (fnum::ad_mammoth_wakeup));
 	// };
 }
 
@@ -3856,19 +3858,19 @@ void ad_monster_mammoth (Ent self)
 	// ad_setup_passivestate_boss(self);
 	qc::ad_setup_passivestate_boss (self);
 	// self.ad_th_checkattack = ad_mammothCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_mammothCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_mammothCheckAttack));
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_SUB_Null;
-	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_stand, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_melee = self.ad_th_missile = self.ad_th_summon = ad_SUB_Null;
-	self.set (&qfields::ad_th_summon, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_missile, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_melee, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_summon, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_die = ad_SUB_Null;
-	self.set (&qfields::ad_th_die, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_pain = ad_SUB_Null_pain;
-	self.set (&qfields::ad_th_pain, G->ad_SUB_Null_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_SUB_Null_pain));
 	// self.ad_classtype = ad_CT_MONMAMMOTH;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONMAMMOTH);
 	// self.ad_classgroup = ad_CG_ROBOT;
@@ -3888,7 +3890,7 @@ void ad_monster_mammoth (Ent self)
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.think = ad_mammoth_start;
-	self.set (&qfields::think, G->ad_mammoth_start);
+	self.set (&qfields::think, game::Fn (fnum::ad_mammoth_start));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };

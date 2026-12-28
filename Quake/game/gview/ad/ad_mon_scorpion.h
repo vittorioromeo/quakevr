@@ -20,45 +20,8 @@ struct qgv_ad_ad_mon_scorpion
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[915];
+	int _23899[1041];
 	int ad_MODEL_PROJ_SCORP; // 24940
-	int _24941[1711];
-	game::Fn ad_ScorpionCheckAttack; // 26652
-	int _26653[6744];
-	game::Fn ad_pinch_idle1; // 33397
-	int _33398[9];
-	game::Fn ad_pinch_walk1; // 33407
-	int _33408[7];
-	game::Fn ad_pinch_run1; // 33415
-	int _33416[8];
-	game::Fn ad_pinch_claw1; // 33424
-	game::Fn ad_pinch_claw2; // 33425
-	int _33426[10];
-	game::Fn ad_pinch_tail1; // 33436
-	int _33437[5];
-	game::Fn ad_pinch_tail7; // 33442
-	int _33443[4];
-	game::Fn ad_pinch_jumptouch; // 33447
-	game::Fn ad_pinch_leap1; // 33448
-	int _33449[1];
-	game::Fn ad_pinch_leap3; // 33450
-	int _33451[3];
-	game::Fn ad_pinch_leap8; // 33454
-	int _33455[7];
-	game::Fn ad_pinch_grow1; // 33462
-	int _33463[9];
-	game::Fn ad_pinch_grow; // 33472
-	game::Fn ad_pinch_painA1; // 33473
-	int _33474[4];
-	game::Fn ad_pinch_painB1; // 33478
-	int _33479[4];
-	game::Fn ad_pinch_pain; // 33483
-	game::Fn ad_pinch_die1; // 33484
-	int _33485[10];
-	game::Fn ad_pinch_die; // 33495
-	game::Fn ad_setup_scorpion; // 33496
 };
 
 #endif

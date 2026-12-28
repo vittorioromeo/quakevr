@@ -18,13 +18,7 @@ struct qgv_hip_decoy
 	float total_monsters; // 40
 	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[11298];
-	game::Fn monster_use; // 11932
-	int _11933[8202];
-	game::Fn decoy_stand1; // 20135
-	game::Fn decoy_stand1_pain; // 20136
-	game::Fn decoy_walk1; // 20137
-	int _20138[60];
+	int _634[19564];
 	game::Ent hipdecoy; // 20198
 };
 

@@ -39,6 +39,9 @@ constexpr int trigger_decoy_touch = 7111;
 constexpr int trigger_decoy_use = 7112;
 constexpr int trigger_waterfall_touch = 7113;
 constexpr int trigger_waterfall = 7114;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int oncount_use = 6501;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -159,13 +162,13 @@ void keytrigger_use ()
 	// VR_ItemUtil_EntDelItem(activator, self.vr_itemId);
 	qc::VR_ItemUtil_EntDelItem (G->activator, self->vr_itemId);
 	// self.touch = SUB_Null;
-	self.set (&qfields::touch, G->SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = SUB_Remove;
-	self.set (&qfields::think, G->SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// self.message = "";
 	self.set (&qfields::message, qstr::empty);
 	// sound(self, CHAN_VOICE, self.noise4, 1, ATTN_NORM);
@@ -266,9 +269,9 @@ void trigger_usekey (Ent self)
 		self.set (&qfields::vr_itemId, qk::IID_KEY1);
 		// self.use = keytrigger_use;
 	}
-	self.set (&qfields::use, G->keytrigger_use);
+	self.set (&qfields::use, game::Fn (fnum::keytrigger_use));
 	// self.touch = keytrigger_touch;
-	self.set (&qfields::touch, G->keytrigger_touch);
+	self.set (&qfields::touch, game::Fn (fnum::keytrigger_touch));
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// };
@@ -286,7 +289,7 @@ void remove_touch (Ent self)
 		return;
 	}
 	// other.touch = SUB_Null;
-	G->other.set (&qfields::touch, G->SUB_Null);
+	G->other.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// other.model = "";
 	G->other.set (&qfields::model, qstr::empty);
 	// remove(self);
@@ -321,7 +324,7 @@ void trigger_remove (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = remove_touch;
-	self.set (&qfields::touch, G->remove_touch);
+	self.set (&qfields::touch, game::Fn (fnum::remove_touch));
 	// };
 }
 
@@ -369,7 +372,7 @@ void trigger_setgravity (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = trigger_gravity_touch;
-	self.set (&qfields::touch, G->trigger_gravity_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trigger_gravity_touch));
 	// if(!self.gravity)
 	if (!QI (self->gravity))
 	{
@@ -409,9 +412,9 @@ void trigger_command (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_command);
 	// self.use = oncount_use;
-	self.set (&qfields::use, G->oncount_use);
+	self.set (&qfields::use, game::Fn (fnum::oncount_use));
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// };
 }
 
@@ -428,11 +431,11 @@ void trigger_decoy_touch ()
 		return;
 	}
 	// self.touch = SUB_Null;
-	self.set (&qfields::touch, G->SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = SUB_Remove;
-	self.set (&qfields::think, G->SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// };
@@ -458,7 +461,7 @@ void trigger_decoy_use (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = trigger_decoy_touch;
-	self.set (&qfields::touch, G->trigger_decoy_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trigger_decoy_touch));
 	// };
 }
 
@@ -506,7 +509,7 @@ void trigger_waterfall (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = trigger_waterfall_touch;
-	self.set (&qfields::touch, G->trigger_waterfall_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trigger_waterfall_touch));
 	// if(self.count == 0)
 	if (self->count == 0.0f)
 	{

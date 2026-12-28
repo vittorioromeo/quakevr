@@ -35,6 +35,7 @@ constexpr int VR_Burn_TestPieces = 3948;
 constexpr int VR_Burn_TestCrate = 3949;
 constexpr int VR_Burn_TestFlamesOff = 3950;
 constexpr int VR_Burn_TestFrame = 3951;
+constexpr int lavaspike_touch = 7397;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -447,7 +448,7 @@ void VR_Burn_TestFrame ()
 		// n16.classname = "lava_spike";
 		Ent (n16).set (&qfields::classname, qstr::lava_spike);
 		// n16.touch = lavaspike_touch;
-		Ent (n16).set (&qfields::touch, G->lavaspike_touch);
+		Ent (n16).set (&qfields::touch, game::Fn (fnum::lavaspike_touch));
 		// self = n16;
 		G->self = Ent (n16);
 		// other = p;
@@ -927,7 +928,7 @@ void VR_Burn_TestFrame ()
 		// nl.classname = "lava_spike";
 		Ent (nl).set (&qfields::classname, qstr::lava_spike);
 		// nl.touch = lavaspike_touch;
-		Ent (nl).set (&qfields::touch, G->lavaspike_touch);
+		Ent (nl).set (&qfields::touch, game::Fn (fnum::lavaspike_touch));
 		// setmodel(nl, "progs/lspike.mdl");
 		bi::setmodel (Ent (nl), qstr::progs_lspike_mdl);
 		// setsize(nl, VEC_ORIGIN, VEC_ORIGIN);

@@ -18,59 +18,10 @@ struct qgv_ad_ad_mon_spider
 	glm::vec3 v_right; // 65
 	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[37];
+	int _634[23428];
 	float ad_engine; // 24062
 	int _24063[839];
 	int ad_MODEL_PROJ_SPID; // 24902
-	int _24903[1751];
-	game::Fn ad_SpiderCheckAttack; // 26654
-	int _26655[7027];
-	game::Fn ad_spider_idle1; // 33682
-	int _33683[12];
-	game::Fn ad_spider_walk1; // 33695
-	int _33696[8];
-	game::Fn ad_spider_runp1; // 33704
-	int _33705[13];
-	game::Fn ad_spider_run1; // 33718
-	int _33719[7];
-	game::Fn ad_spider_slide1; // 33726
-	int _33727[8];
-	game::Fn ad_spider_spit1; // 33735
-	int _33736[6];
-	game::Fn ad_spider_spit8; // 33742
-	int _33743[5];
-	game::Fn ad_spider_bite1; // 33748
-	int _33749[4];
-	game::Fn ad_spider_bite6; // 33753
-	int _33754[6];
-	game::Fn ad_Spider_JumpTouch; // 33760
-	game::Fn ad_spider_leap1; // 33761
-	int _33762[1];
-	game::Fn ad_spider_leap3; // 33763
-	int _33764[5];
-	game::Fn ad_spider_leap9; // 33769
-	int _33770[1];
-	game::Fn ad_spider_idleup1; // 33771
-	int _33772[12];
-	game::Fn ad_spider_droptouch; // 33784
-	game::Fn ad_spider_drop1; // 33785
-	int _33786[5];
-	game::Fn ad_spider_wakeup; // 33791
-	int _33792[1];
-	game::Fn ad_spider_grow1; // 33793
-	int _33794[9];
-	game::Fn ad_spider_grow; // 33803
-	game::Fn ad_spider_paind1; // 33804
-	int _33805[4];
-	game::Fn ad_spider_painu1; // 33809
-	int _33810[3];
-	game::Fn ad_spider_pain; // 33813
-	game::Fn ad_spider_die1; // 33814
-	int _33815[9];
-	game::Fn ad_spider_die; // 33824
-	game::Fn ad_setup_spider; // 33825
 };
 
 #endif

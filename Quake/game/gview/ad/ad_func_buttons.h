@@ -16,25 +16,8 @@ struct qgv_ad_ad_func_buttons
 	int _634[23261];
 	game::Ent ad_activator; // 23895
 	game::Ent ad_damage_attacker; // 23896
-	int _23897[127];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[799];
+	int _23897[927];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[667];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1973];
-	game::Fn ad_func_button_final_setup; // 27466
-	game::Fn ad_func_button_done; // 27467
-	game::Fn ad_func_button_return; // 27468
-	game::Fn ad_func_button_wait; // 27469
-	int _27470[1];
-	game::Fn ad_func_button_use; // 27471
-	game::Fn ad_func_button_touch; // 27472
-	game::Fn ad_func_button_killed; // 27473
-	game::Fn ad_func_button_blocked; // 27474
-	game::Fn ad_func_button_on; // 27475
-	game::Fn ad_func_button_off; // 27476
-	game::Fn ad_func_button_disable; // 27477
 };
 
 #endif

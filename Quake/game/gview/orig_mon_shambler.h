@@ -24,36 +24,6 @@ struct qgv_orig_mon_shambler
 	float skill; // 685
 	int _686[2217];
 	float cvarh_vr_knockdown_chance_shambler; // 2903
-	int _2904[2204];
-	game::Fn sham_die; // 5108
-	int _5109[407];
-	game::Fn SUB_Remove; // 5516
-	int _5517[11073];
-	game::Fn sham_run1; // 16590
-	int _16591[2930];
-	game::Fn sham_stand1; // 19521
-	int _19522[16];
-	game::Fn sham_walk1; // 19538
-	int _19539[16];
-	game::Fn sham_smash1; // 19555
-	int _19556[11];
-	game::Fn sham_swingr1; // 19567
-	int _19568[1];
-	game::Fn sham_swingl1; // 19569
-	int _19570[16];
-	game::Fn sham_melee; // 19586
-	int _19587[1];
-	game::Fn sham_magic1; // 19588
-	int _19589[3];
-	game::Fn sham_magic5; // 19592
-	int _19593[5];
-	game::Fn sham_pain1; // 19598
-	int _19599[5];
-	game::Fn sham_pain; // 19604
-	int _19605[2];
-	game::Fn sham_death1; // 19607
-	int _19608[2472];
-	game::Fn shambler_start; // 22080
 };
 
 #endif

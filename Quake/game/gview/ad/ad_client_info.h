@@ -15,10 +15,6 @@ struct qgv_ad_ad_client_info
 	game::Ent ad_client_ent; // 24052
 	int _24053[772];
 	int ad_MODEL_EMPTY; // 24825
-	int _24826[666];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1350];
-	game::Fn ad_info_teleport_angle; // 26843
 };
 
 #endif

@@ -43,10 +43,6 @@ struct qgv_copper_cu_dev
 	float cu_num_rockets; // 47740
 	int _47741[11];
 	float cu_icantsee; // 47752
-	int _47753[864];
-	game::Fn cu_misc_model_animate; // 48617
-	int _48618[1181];
-	game::Fn cu_boss_death1; // 49799
 };
 
 #endif

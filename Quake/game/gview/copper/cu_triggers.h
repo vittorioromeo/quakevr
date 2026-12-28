@@ -30,30 +30,6 @@ struct qgv_copper_cu_triggers
 	game::Ent cu_damage_attacker; // 47727
 	int _47728[7];
 	game::Str cu_skill_str; // 47735
-	int _47736[201];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[516];
-	game::Fn cu_trigger_reactivate; // 48454
-	int _48455[4];
-	game::Fn cu_multi_wait; // 48459
-	game::Fn cu_multi_trigger; // 48460
-	game::Fn cu_multi_trigger_coop; // 48461
-	game::Fn cu_multi_killed; // 48462
-	game::Fn cu_multi_use; // 48463
-	game::Fn cu_multi_touch; // 48464
-	int _48465[3];
-	game::Fn cu_secret_use; // 48468
-	int _48469[1];
-	game::Fn cu_target_secret_check; // 48470
-	int _48471[2];
-	game::Fn cu_target_setskill_use; // 48473
-	game::Fn cu_trigger_skill_touch; // 48474
-	game::Fn cu_trigger_onlyregistered_touch; // 48475
-	game::Fn cu_hurt_retouch; // 48476
-	game::Fn cu_hurt_touch; // 48477
-	game::Fn cu_trigger_push_touch; // 48478
-	game::Fn cu_trigger_push_find; // 48479
-	game::Fn cu_trigger_monsterjump_touch; // 48480
 };
 
 #endif

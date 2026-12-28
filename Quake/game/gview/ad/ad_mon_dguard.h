@@ -14,42 +14,6 @@ struct qgv_ad_ad_mon_dguard
 	int _32[26341];
 	int ad_GIB_SOUND_METALA; // 26373
 	int ad_GIB_SOUND_METALB; // 26374
-	int _26375[4008];
-	game::Fn ad_dguard_standA1; // 30383
-	int _30384[11];
-	game::Fn ad_dguard_standB1; // 30395
-	int _30396[23];
-	game::Fn ad_dguard_standC1; // 30419
-	int _30420[23];
-	game::Fn ad_dguard_standD1; // 30443
-	int _30444[22];
-	game::Fn ad_dguard_stand1; // 30466
-	int _30467[11];
-	game::Fn ad_dguard_walk1; // 30478
-	int _30479[13];
-	game::Fn ad_dguard_run1; // 30492
-	int _30493[5];
-	game::Fn ad_dguard_runatk1; // 30498
-	int _30499[10];
-	game::Fn ad_dguard_runatkB1; // 30509
-	int _30510[10];
-	game::Fn ad_dguard_atk1; // 30520
-	int _30521[10];
-	game::Fn ad_dguard_atkB1; // 30531
-	int _30532[20];
-	game::Fn ad_dguard_melee; // 30552
-	game::Fn ad_dguard_painA1; // 30553
-	int _30554[4];
-	game::Fn ad_dguard_painD1; // 30558
-	int _30559[10];
-	game::Fn ad_dguard_pain; // 30569
-	game::Fn ad_dguard_dieA1; // 30570
-	int _30571[11];
-	game::Fn ad_dguard_dieB1; // 30582
-	int _30583[19];
-	game::Fn ad_dguard_dieC1; // 30602
-	int _30603[27];
-	game::Fn ad_dguard_die; // 30630
 };
 
 #endif

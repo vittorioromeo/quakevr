@@ -59,11 +59,7 @@ struct qgv_vr_ad_monsters
 	game::Str vr_corpse_gib1; // 5117
 	int _5118[2];
 	float vr_corpse_healthh; // 5120
-	int _5121[395];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6532];
-	game::Fn HeadThink; // 12049
-	int _12050[202];
+	int _5121[7131];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
 	float xHeadRadius; // 12254
@@ -77,9 +73,7 @@ struct qgv_vr_ad_monsters
 	game::Str vr_hl_what; // 18278
 	int _18279[5614];
 	game::Str ad_string_null; // 23893
-	int _23894[130];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[800];
+	int _23894[931];
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[4];
 	int ad_MODEL_BACKPACK; // 24830
@@ -177,31 +171,11 @@ struct qgv_vr_ad_monsters
 	int ad_GIBHIT1_METALSOUND; // 26406
 	int ad_GIBHIT3_METALSOUND; // 26407
 	int ad_GIBHIT5_METALSOUND; // 26408
-	int _26409[3057];
-	game::Fn ad_zombie_painb2; // 29466
-	int _29467[27];
-	game::Fn ad_zombie_paine2; // 29494
-	int _29495[10];
-	game::Fn ad_zombie_paine13; // 29505
-	int _29506[17];
-	game::Fn ad_zombie_pain; // 29523
-	int _29524[4964];
-	game::Fn ad_zombiek_paind2; // 34488
-	int _34489[34];
-	game::Fn ad_zombiek_paine2; // 34523
-	int _34524[10];
-	game::Fn ad_zombiek_paine13; // 34534
-	int _34535[18];
-	game::Fn ad_zombiek_pain; // 34553
-	int _34554[1019];
-	game::Fn ad_iceg_wake1; // 35573
-	int _35574[237];
+	int _26409[9402];
 	float vr_ad_melee; // 35811
-	int _35812[175];
-	game::Fn VR_AD_ZombiePain; // 35987
+	int _35812[176];
 	float vr_ad_deathprecached; // 35988
-	int _35989[1];
-	game::Fn VR_AD_ZombieDie; // 35990
+	int _35989[2];
 	game::Ent vr_ad_kd_ent; // 35991
 	float vr_ad_kd_frame; // 35992
 	float vr_ad_kd_next; // 35993

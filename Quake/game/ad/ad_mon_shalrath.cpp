@@ -96,6 +96,8 @@ constexpr int ad_shal_death6 = 12448;
 constexpr int ad_shal_death7 = 12449;
 constexpr int ad_shal_die = 12450;
 constexpr int ad_monster_shalrath = 12451;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_ShalCheckAttack = 10272;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -204,7 +206,7 @@ void ad_shalrath_remove_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -388,7 +390,7 @@ void ad_shal_magic (Ent self)
 			}
 			if (t0 && t1)
 			{
-				game::playFrame (G->ad_shal_attack1, self);
+				game::playFrame (game::Fn (fnum::ad_shal_attack1), self);
 				// else {
 				return;
 			}
@@ -396,7 +398,7 @@ void ad_shal_magic (Ent self)
 			F (OFS_RETURN) = qc::ad_query_minionactive (self);
 			if (F (OFS_RETURN) == 1.0f)
 			{
-				game::playFrame (G->ad_shal_minion1, self);
+				game::playFrame (game::Fn (fnum::ad_shal_minion1), self);
 				// else self.think = self.ad_th_run;
 				return;
 			}
@@ -404,12 +406,12 @@ void ad_shal_magic (Ent self)
 			// else ad_shal_attack1();
 			return;
 		}
-		game::playFrame (G->ad_shal_attack1, self);
+		game::playFrame (game::Fn (fnum::ad_shal_attack1), self);
 		// };
 		return;
 	}
 	// else ad_shal_attack1();
-	game::playFrame (G->ad_shal_attack1, self);
+	game::playFrame (game::Fn (fnum::ad_shal_attack1), self);
 	// };
 }
 
@@ -430,7 +432,7 @@ void ad_shal_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_pain_check == 1) ad_shal_pain1();
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_shal_pain1);
+			game::playFrame (game::Fn (fnum::ad_shal_pain1));
 			// };
 			return;
 		}
@@ -442,7 +444,7 @@ void ad_shal_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_shal_pain1();
-			game::playFrame (G->ad_shal_pain1);
+			game::playFrame (game::Fn (fnum::ad_shal_pain1));
 		}
 		// };
 	}
@@ -463,7 +465,7 @@ void ad_shal_die ()
 		// sound (self, ad_CHAN_VOICE, "shalrath/death.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shalrath_death_wav, 1.0f, qk::ATTN_NORM);
 		// ad_shal_death1();
-		game::playFrame (G->ad_shal_death1);
+		game::playFrame (game::Fn (fnum::ad_shal_death1));
 	}
 	// };
 }
@@ -578,19 +580,19 @@ void ad_monster_shalrath ()
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_ShalCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_ShalCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_ShalCheckAttack));
 	// self.ad_th_stand = ad_shal_stand;
-	game::self ().set (&qfields::ad_th_stand, G->ad_shal_stand);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_shal_stand));
 	// self.ad_th_walk = ad_shal_walk1;
-	game::self ().set (&qfields::ad_th_walk, G->ad_shal_walk1);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_shal_walk1));
 	// self.ad_th_run = ad_shal_run1;
-	game::self ().set (&qfields::ad_th_run, G->ad_shal_run1);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_shal_run1));
 	// self.ad_th_missile = ad_shal_magic;
-	game::self ().set (&qfields::ad_th_missile, G->ad_shal_magic);
+	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_shal_magic));
 	// self.ad_th_pain = ad_shal_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_shal_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_shal_pain));
 	// self.ad_th_die = ad_shal_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_shal_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_shal_die));
 	// if (self.spawnflags & ad_MON_SHALRATH_MINIONS) self.ad_exactskin = 2;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SHALRATH_MINIONS) != 0.0f)
 	{

@@ -20,45 +20,6 @@ struct qgv_ad_ad_mon_hogre
 	int ad_MODEL_PROJ_GRENADEGRN; // 24865
 	int _24866[1510];
 	int ad_GIB_SOUND_WOOD; // 26376
-	int _26377[246];
-	game::Fn ad_OgreCheckAttack; // 26623
-	int _26624[5936];
-	game::Fn ad_hogre_stand1; // 32560
-	int _32561[7];
-	game::Fn ad_hogre_walkB1; // 32568
-	int _32569[11];
-	game::Fn ad_hogre_walk1; // 32580
-	int _32581[11];
-	game::Fn ad_hogre_run1; // 32592
-	int _32593[7];
-	game::Fn ad_hogre_swing1; // 32600
-	int _32601[13];
-	game::Fn ad_hogre_smash1; // 32614
-	int _32615[13];
-	game::Fn ad_hogre_thrust1; // 32628
-	int _32629[13];
-	game::Fn ad_hogre_melee; // 32642
-	game::Fn ad_hogre_shoot1; // 32643
-	int _32644[6];
-	game::Fn ad_hogre_painA1; // 32650
-	int _32651[4];
-	game::Fn ad_hogre_painB1; // 32655
-	int _32656[12];
-	game::Fn ad_hogre_painC1; // 32668
-	int _32669[16];
-	game::Fn ad_hogre_pain; // 32685
-	game::Fn ad_hogre_dieS1; // 32686
-	int _32687[9];
-	game::Fn ad_hogre_dieA1; // 32696
-	int _32697[9];
-	game::Fn ad_hogre_dieB1; // 32706
-	int _32707[13];
-	game::Fn ad_hogre_die; // 32720
-	game::Fn ad_hogre_wakeup1a; // 32721
-	int _32722[8];
-	game::Fn ad_hogre_wakeup1b; // 32730
-	int _32731[8];
-	game::Fn ad_hogre_wakeup1; // 32739
 };
 
 #endif

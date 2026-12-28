@@ -28,11 +28,7 @@ struct qgv_ad_ad_mon_bossjudicator
 	float ad_skill; // 23898
 	int _23899[112];
 	float ad_enemy_vis; // 24011
-	int _24012[12];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[823];
+	int _24012[838];
 	int ad_SOUND_RESIST_ROCKET; // 24850
 	int _24851[15];
 	int ad_MODEL_PROJ_RINGSHOCK; // 24866
@@ -40,56 +36,6 @@ struct qgv_ad_ad_mon_bossjudicator
 	int ad_MODEL_PROJ_JUDGER; // 24880
 	int _24881[1492];
 	int ad_GIB_SOUND_METALA; // 26373
-	int _26374[272];
-	game::Fn ad_JusticeCheckAttack; // 26646
-	int _26647[8964];
-	game::Fn ad_JudgeCheckAttack; // 35611
-	int _35612[5];
-	game::Fn ad_judge_standframe; // 35617
-	game::Fn ad_judge_tauntframe; // 35618
-	game::Fn ad_judge_idleCframe; // 35619
-	game::Fn ad_judge_idleDframe; // 35620
-	game::Fn ad_judge_walkframe; // 35621
-	game::Fn ad_judge_runframe; // 35622
-	game::Fn ad_judge_fistframe; // 35623
-	game::Fn ad_judge_chargeframe; // 35624
-	game::Fn ad_judge_swingframe; // 35625
-	game::Fn ad_judge_smashframe; // 35626
-	int _35627[1];
-	game::Fn ad_judge_magicAframe; // 35628
-	int _35629[1];
-	game::Fn ad_judge_flamewall; // 35630
-	int _35631[1];
-	game::Fn ad_judge_magicBframe; // 35632
-	int _35633[1];
-	game::Fn ad_judge_flameline; // 35634
-	game::Fn ad_judge_JumpTouch; // 35635
-	game::Fn ad_judge_jump1; // 35636
-	int _35637[4];
-	game::Fn ad_judge_jump6; // 35641
-	int _35642[1];
-	game::Fn ad_judge_jump; // 35643
-	game::Fn ad_judge_stand; // 35644
-	game::Fn ad_judge_walk; // 35645
-	game::Fn ad_judge_run; // 35646
-	game::Fn ad_judge_melee; // 35647
-	game::Fn ad_judge_range; // 35648
-	int _35649[1];
-	game::Fn ad_judge_movesword; // 35650
-	game::Fn ad_Spawn_judgeMinFX; // 35651
-	int _35652[3];
-	game::Fn ad_judge_summonframe; // 35655
-	game::Fn ad_judge_summon; // 35656
-	game::Fn ad_judge_painA1; // 35657
-	int _35658[3];
-	game::Fn ad_judge_pain; // 35661
-	game::Fn ad_judge_dieA1; // 35662
-	int _35663[9];
-	game::Fn ad_judge_dieB1; // 35672
-	int _35673[8];
-	game::Fn ad_judge_die; // 35681
-	int _35682[3];
-	game::Fn ad_judge_awake; // 35685
 };
 
 #endif

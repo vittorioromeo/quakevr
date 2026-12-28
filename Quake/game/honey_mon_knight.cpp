@@ -25,6 +25,12 @@ namespace qb
 namespace fnum
 {
 constexpr int knight_start = 8389;
+constexpr int knight_stand1 = 5502;
+constexpr int knight_walk1 = 5512;
+constexpr int knight_run1 = 5526;
+constexpr int knight_atk1 = 5545;
+constexpr int knight_pain = 5569;
+constexpr int knight_die = 5601;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -75,17 +81,17 @@ void knight_start ()
 		// n.health = 75;
 		Ent (n).set (&qfields::health, 75.0f);
 		// n.th_stand = knight_stand1;
-		Ent (n).set (&qfields::th_stand, G->knight_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::knight_stand1));
 		// n.th_walk = knight_walk1;
-		Ent (n).set (&qfields::th_walk, G->knight_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::knight_walk1));
 		// n.th_run = knight_run1;
-		Ent (n).set (&qfields::th_run, G->knight_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::knight_run1));
 		// n.th_melee = knight_atk1;
-		Ent (n).set (&qfields::th_melee, G->knight_atk1);
+		Ent (n).set (&qfields::th_melee, game::Fn (fnum::knight_atk1));
 		// n.th_pain = knight_pain;
-		Ent (n).set (&qfields::th_pain, G->knight_pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::knight_pain));
 		// n.th_die = knight_die;
-		Ent (n).set (&qfields::th_die, G->knight_die);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::knight_die));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

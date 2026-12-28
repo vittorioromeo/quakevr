@@ -73,6 +73,13 @@ constexpr int VR_SmallGib_TraceAge = 4065;
 constexpr int VR_SmallGib_TraceFrame = 4066;
 constexpr int VR_SmallGib_TestUnderfoot = 4067;
 constexpr int VR_SmallGib_TestFrame = 4068;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int VR_Gib_Die = 1100;
+constexpr int enf_die = 5227;
+constexpr int ogre_die = 5749;
+constexpr int sham_die = 5985;
+constexpr int army_die = 6102;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1107,7 +1114,7 @@ void VR_SmallGib_StickThrow (Ent self, float xCell)
 		// setorigin(g, from);
 		bi::setorigin (Ent (g_), from);
 		// g.think = SUB_Remove;
-		Ent (g_).set (&qfields::think, G->SUB_Remove);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// g.nextthink = time + 30;
 		Ent (g_).set (&qfields::nextthink, G->time + 30.0f);
 		// VR_MakeGibGrabbable(g);
@@ -1435,7 +1442,7 @@ Ent VR_SmallGib_TestHead (glm::vec3 at)
 	// setorigin(h, at);
 	bi::setorigin (Ent (h), at);
 	// h.think = SUB_Remove;
-	Ent (h).set (&qfields::think, G->SUB_Remove);
+	Ent (h).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// h.nextthink = time + 10;
 	Ent (h).set (&qfields::nextthink, G->time + 10.0f);
 	// VR_MakeGibGrabbable(h);
@@ -1706,19 +1713,19 @@ void VR_SmallGib_TestMults ()
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// e.th_die = army_die;
-	Ent (e).set (&qfields::th_die, G->army_die);
+	Ent (e).set (&qfields::th_die, game::Fn (fnum::army_die));
 	// VR_SmallGib_TestMultName(e, "vr_smallgibs_mult_grunt", FALSE, 1);
 	qc::VR_SmallGib_TestMultName (Ent (e), qstr::vr_smallgibs_mult_grunt, 0.0f, 1.0f);
 	// e.th_die = enf_die;
-	Ent (e).set (&qfields::th_die, G->enf_die);
+	Ent (e).set (&qfields::th_die, game::Fn (fnum::enf_die));
 	// VR_SmallGib_TestMultName(e, "vr_smallgibs_brains_mult_enforcer", TRUE, 1.25);
 	qc::VR_SmallGib_TestMultName (Ent (e), qstr::vr_smallgibs_brains_mult_enforcer, 1.0f, 1.25f);
 	// e.th_die = sham_die;
-	Ent (e).set (&qfields::th_die, G->sham_die);
+	Ent (e).set (&qfields::th_die, game::Fn (fnum::sham_die));
 	// VR_SmallGib_TestMultName(e, "vr_smallgibs_brains_mult_shambler", TRUE, 2);
 	qc::VR_SmallGib_TestMultName (Ent (e), qstr::vr_smallgibs_brains_mult_shambler, 1.0f, 2.0f);
 	// e.th_die = ogre_die;
-	Ent (e).set (&qfields::th_die, G->ogre_die);
+	Ent (e).set (&qfields::th_die, game::Fn (fnum::ogre_die));
 	// VR_SmallGib_TestMultName(e, "vr_smallgibs_mult_ogre", FALSE, 1.5);
 	qc::VR_SmallGib_TestMultName (Ent (e), qstr::vr_smallgibs_mult_ogre, 0.0f, 1.5f);
 	// remove(e);
@@ -2203,7 +2210,7 @@ void VR_SmallGib_TestStart (float xCase)
 		if (t0 && t4)
 		{
 			// m.think = SUB_Null;
-			Ent (m).set (&qfields::think, G->SUB_Null);
+			Ent (m).set (&qfields::think, game::Fn (fnum::SUB_Null));
 			// m.nextthink = -1;
 			Ent (m).set (&qfields::nextthink, -1.0f);
 			// m.frame = 0;
@@ -2548,7 +2555,7 @@ void VR_SmallGib_TestStart (float xCase)
 					// setorigin(tg, from);
 					bi::setorigin (Ent (tg), from_77550);
 					// tg.think = SUB_Remove;
-					Ent (tg).set (&qfields::think, G->SUB_Remove);
+					Ent (tg).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 					// tg.nextthink = time + 30;
 					Ent (tg).set (&qfields::nextthink, G->time + 30.0f);
 					// VR_MakeGibGrabbable(tg);
@@ -2731,7 +2738,7 @@ void VR_SmallGib_TestStart (float xCase)
 		else if (xCase == 10.0f)
 		{
 			// m.think = SUB_Null; // (still: its AI stopped)
-			Ent (m).set (&qfields::think, G->SUB_Null);
+			Ent (m).set (&qfields::think, game::Fn (fnum::SUB_Null));
 			// m.nextthink = -1;
 			Ent (m).set (&qfields::nextthink, -1.0f);
 			// m.velocity = '0 0 0';
@@ -3458,7 +3465,7 @@ void VR_SmallGib_TestFrame ()
 					t0 = t0 && t1;
 					if (QI (t0))
 					{
-						t1 = E (e_77527)->th_die == G->VR_Gib_Die;
+						t1 = E (e_77527)->th_die == game::Fn (fnum::VR_Gib_Die);
 					}
 					if (t0 && t1)
 					{

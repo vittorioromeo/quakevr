@@ -40,18 +40,9 @@ struct qgv_vr_mg_hub_test
 	float intermission_exittime; // 11676
 	int _11677[11];
 	game::Str nextmap; // 11688
-	int _11689[205];
-	game::Fn door_use; // 11894
-	int _11895[6426];
-	game::Fn MG1_H_Sink; // 18321
-	int _18322[2];
-	game::Fn MG1_H_PuzzleDone; // 18324
-	game::Fn MG1_H_PuzzleOpen; // 18325
-	int _18326[2];
+	int _11689[6639];
 	float MG1_H_autoran; // 18328
-	int _18329[3];
-	game::Fn MG1_H_PresserThink; // 18332
-	int _18333[1];
+	int _18329[5];
 	float MG1_H_spotfound; // 18334
 };
 

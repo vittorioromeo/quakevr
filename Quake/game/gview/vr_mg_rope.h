@@ -11,8 +11,6 @@ struct qgv_vr_mg_rope
 	glm::vec3 trace_endpos; // 71
 	int _74[10479];
 	int misc_rope_mdl; // 10553
-	int _10554[1];
-	game::Fn MG_misc_rope_tick; // 10555
 };
 
 #endif

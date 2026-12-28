@@ -18,35 +18,10 @@ struct qgv_ad_ad_mon_tarbaby
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[40];
+	int _23899[166];
 	float ad_ext_dppart; // 24065
 	int _24066[777];
 	int ad_SOUND_REXP3; // 24843
-	int _24844[1806];
-	game::Fn ad_SpawnCheckAttack; // 26650
-	int _26651[297];
-	game::Fn ad_monster_start; // 26948
-	int _26949[2288];
-	game::Fn ad_tbaby_standframe; // 29237
-	game::Fn ad_tbaby_stand1; // 29238
-	int _29239[1];
-	game::Fn ad_tbaby_walkframe; // 29240
-	game::Fn ad_tbaby_walk1; // 29241
-	game::Fn ad_tbaby_runframe; // 29242
-	game::Fn ad_tbaby_run1; // 29243
-	game::Fn ad_Tar_JumpTouch; // 29244
-	int _29245[4];
-	game::Fn ad_tbaby_jump1; // 29249
-	int _29250[3];
-	game::Fn ad_tbaby_jump5; // 29253
-	int _29254[1];
-	game::Fn ad_tbaby_pain; // 29255
-	int _29256[1];
-	game::Fn ad_tbaby_explode; // 29257
-	int _29258[1];
-	game::Fn ad_tbaby_die; // 29259
 };
 
 #endif

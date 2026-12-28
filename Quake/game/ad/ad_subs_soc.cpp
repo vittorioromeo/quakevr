@@ -55,6 +55,8 @@ constexpr int ad_clear_trigstrs = 9779;
 constexpr int ad_model_fade = 9780;
 constexpr int ad_SUB_Tracking = 9783;
 constexpr int ad_SUB_Elevation = 9784;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -560,10 +562,10 @@ void ad_entity_stop (Ent ad_targ)
 		return;
 	}
 	// ad_targ.use = ad_targ.touch = ad_SUB_Null; // No more touchy
-	ad_targ.set (&qfields::touch, G->ad_SUB_Null);
-	ad_targ.set (&qfields::use, G->ad_SUB_Null);
+	ad_targ.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
+	ad_targ.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// ad_targ.think = ad_SUB_Null;    // No more thinking/animation
-	ad_targ.set (&qfields::think, G->ad_SUB_Null);
+	ad_targ.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// ad_targ.nextthink = -1;    // Never fire think
 	ad_targ.set (&qfields::nextthink, -1.0f);
 	// ad_targ.ad_estate = ad_ESTATE_OFF;   // Entity state off
@@ -623,7 +625,7 @@ void ad_entity_remove (Ent ad_targ, float ad_removetime)
 	// ad_entity_hide(ad_targ);     // Prepare entity for removal
 	qc::ad_entity_hide (ad_targ);
 	// ad_targ.think = ad_SUB_Remove;   // Remove entity gradually
-	ad_targ.set (&qfields::think, G->ad_SUB_Remove);
+	ad_targ.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// ad_targ.nextthink = time + ad_removetime;
 	ad_targ.set (&qfields::nextthink, G->time + ad_removetime);
 	// };
@@ -922,7 +924,7 @@ void ad_model_fade (Ent self)
 		if (self->height == 0.0f)
 		{
 			// self.think = ad_SUB_Remove;
-			self.set (&qfields::think, G->ad_SUB_Remove);
+			self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 			// self.nextthink = time + 1;
 			self.set (&qfields::nextthink, G->time + 1.0f);
 		}

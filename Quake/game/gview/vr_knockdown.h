@@ -70,23 +70,14 @@ struct qgv_vr_knockdown
 	float cvarh_vr_ragdoll_active_drown; // 3182
 	int _3183[5];
 	float cvarh_vr_ragdoll_max; // 3188
-	int _3189[2325];
-	game::Fn SUB_Null; // 5514
-	int _5515[2603];
+	int _3189[4929];
 	float vr_kd_surprise; // 8118
 	float vr_kd_stagger_recover; // 8119
 	float vr_kd_stagger_sure; // 8120
 	float vr_kd_stagger_far; // 8121
-	int _8122[10124];
-	game::Fn vr_dummy_think; // 18246
-	int _18247[4931];
+	int _8122[15056];
 	float vr_kd_room_dead_only; // 23178
-	int _23179[2];
-	game::Fn VR_Knockdown_Reverse; // 23181
-	game::Fn VR_Knockdown_Step; // 23182
-	int _23183[4];
-	game::Fn VR_Knockdown_Think; // 23187
-	int _23188[1];
+	int _23179[10];
 	float vr_kd_ledge_past; // 23189
 	float vr_kd_ledge_edge; // 23190
 	float vr_kd_ledge_zone; // 23191

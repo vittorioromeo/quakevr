@@ -308,6 +308,8 @@ constexpr int ad_golem_tranB13 = 16062;
 constexpr int ad_golem_wakeup = 16063;
 constexpr int ad_golem_statue = 16064;
 constexpr int ad_monster_golem = 16065;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_GolemCheckAttack = 10271;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -644,7 +646,7 @@ void ad_golem_melee (Ent self)
 	// if (self.enemy.flags & ad_FL_MONSTER) ad_golem_knock1();
 	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
-		game::playFrame (G->ad_golem_knock1, self);
+		game::playFrame (game::Fn (fnum::ad_golem_knock1), self);
 		// }
 		return;
 	}
@@ -653,19 +655,19 @@ void ad_golem_melee (Ent self)
 	// if (self.ad_meleeattack < 0.2) ad_golem_knock1();
 	if (self->ad_meleeattack < 0.200000003f)
 	{
-		game::playFrame (G->ad_golem_knock1, self);
+		game::playFrame (game::Fn (fnum::ad_golem_knock1), self);
 		// }
 		return;
 	}
 	// else if (self.ad_meleeattack < 0.6) ad_golem_punch1();
 	if (self->ad_meleeattack < 0.600000024f)
 	{
-		game::playFrame (G->ad_golem_punch1, self);
+		game::playFrame (game::Fn (fnum::ad_golem_punch1), self);
 		// }
 		return;
 	}
 	// else ad_golem_pound1();
-	game::playFrame (G->ad_golem_pound1, self);
+	game::playFrame (game::Fn (fnum::ad_golem_pound1), self);
 	// }
 }
 
@@ -774,7 +776,7 @@ static void ad_golem_magic13_act (Ent self)
 	// void() ad_golem_magic13 = [ $magic13, ad_golem_magic14 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_golem_magic13, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_golem_magic13, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_golem_magic13), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -812,11 +814,11 @@ void ad_golem_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.4) ad_golem_painB1(); // Long
 			if (self->lip < 0.400000006f)
 			{
-				game::playFrame (G->ad_golem_painB1);
+				game::playFrame (game::Fn (fnum::ad_golem_painB1));
 				// else ad_golem_painA1();    // Short
 				return;
 			}
-			game::playFrame (G->ad_golem_painA1);
+			game::playFrame (game::Fn (fnum::ad_golem_painA1));
 			// };
 			return;
 		}
@@ -828,7 +830,7 @@ void ad_golem_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_pain_finished = time + 0.9;
 			self.set (&qfields::ad_pain_finished, G->time + 0.899999976f);
 			// ad_golem_painB1 ();
-			game::playFrame (G->ad_golem_painB1);
+			game::playFrame (game::Fn (fnum::ad_golem_painB1));
 		}
 		// };
 	}
@@ -853,7 +855,7 @@ void ad_golem_die ()
 		// sound (self, ad_CHAN_VOICE, "golem/death.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::golem_death_wav, 1.0f, qk::ATTN_NORM);
 		// ad_golem_death1 ();
-		game::playFrame (G->ad_golem_death1);
+		game::playFrame (game::Fn (fnum::ad_golem_death1));
 	}
 	// };
 }
@@ -889,25 +891,25 @@ void ad_golem_wakefinished (Ent self)
 	// self.ad_spawnstatue = ad_FALSE;  // No longer stationary
 	self.set (&qfields::ad_spawnstatue, 0.0f);
 	// self.ad_th_stand = ad_golem_stand1; // Idling on feet
-	self.set (&qfields::ad_th_stand, G->ad_golem_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_golem_stand1));
 	// self.ad_th_walk = ad_golem_walk1;  // Walking
-	self.set (&qfields::ad_th_walk, G->ad_golem_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_golem_walk1));
 	// self.ad_th_run = ad_golem_run1;  // Running
-	self.set (&qfields::ad_th_run, G->ad_golem_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_golem_run1));
 	// self.ad_th_melee = ad_golem_melee; // Fist attack
-	self.set (&qfields::ad_th_melee, G->ad_golem_melee);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_golem_melee));
 	// if (!(self.spawnflags & ad_MON_GOLEM_MELEEONLY))
 	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_MON_GOLEM_MELEEONLY)))
 	{
 		// self.ad_th_missile = ad_golem_magic1;
-		self.set (&qfields::ad_th_missile, G->ad_golem_magic1);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_golem_magic1));
 	}
 	// self.ad_th_slide = ad_golem_stomp1; // Floor stomp
-	self.set (&qfields::ad_th_slide, G->ad_golem_stomp1);
+	self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_golem_stomp1));
 	// self.ad_th_pain = ad_golem_pain;  // Stumble and pain
-	self.set (&qfields::ad_th_pain, G->ad_golem_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_golem_pain));
 	// self.ad_th_die = ad_golem_die;  // Face meets floor
-	self.set (&qfields::ad_th_die, G->ad_golem_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_golem_die));
 	// self.takedamage = ad_DAMAGE_AIM; // Can receive damage
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// ad_monster_targets();    // Check for targets
@@ -938,15 +940,15 @@ void ad_golem_wakeup (Ent self)
 		return;
 	}
 	// self.use = ad_SUB_Null;
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_SUB_Null;
-	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_stand, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
 	// self.skin = 0; // Glowing eyes!
 	self.set (&qfields::skin, 0.0f);
 	// ad_golem_wake1();
-	game::playFrame (G->ad_golem_wake1, self);
+	game::playFrame (game::Fn (fnum::ad_golem_wake1), self);
 	// };
 }
 
@@ -1005,7 +1007,7 @@ void ad_golem_statue (Ent self)
 		}
 		// self.think = ad_golem_statue;
 	}
-	self.set (&qfields::think, G->ad_golem_statue);
+	self.set (&qfields::think, game::Fn (fnum::ad_golem_statue));
 	// self.nextthink = time + 5 + random()*5;
 	t0 = G->time + 5.0f;
 	t1 = qbi::random () * 5.0f;
@@ -1139,9 +1141,9 @@ void ad_monster_golem ()
 	// self.ad_deathstring = " was crushed by a Golem\n";
 	self.set (&qfields::ad_deathstring, qstr::was_crushed_by_a_golem_nl);
 	// self.ad_th_checkattack = ad_GolemCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_GolemCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_GolemCheckAttack));
 	// self.ad_th_die = ad_golem_die;
-	self.set (&qfields::ad_th_die, G->ad_golem_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_golem_die));
 	// self.ad_resist_shells = 0; self.ad_resist_nails = 0.5;
 	self.set (&qfields::ad_resist_shells, 0.0f);
 	self.set (&qfields::ad_resist_nails, 0.5f);
@@ -1177,9 +1179,9 @@ void ad_monster_golem ()
 		// self.ad_spawnstatue = ad_TRUE;  // Start as a statue
 		self.set (&qfields::ad_spawnstatue, 1.0f);
 		// self.ad_th_stand = ad_golem_statue; // Stone idle sound
-		self.set (&qfields::ad_th_stand, G->ad_golem_statue);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_golem_statue));
 		// self.ad_think1 = ad_golem_wakeup;  // Wakeup statue angry at player
-		self.set (&qfields::ad_think1, G->ad_golem_wakeup);
+		self.set (&qfields::ad_think1, game::Fn (fnum::ad_golem_wakeup));
 		// self.skin = 1;     // Statue skin (+grey, no eyes)
 		self.set (&qfields::skin, 1.0f);
 		// else {
@@ -1187,23 +1189,23 @@ void ad_monster_golem ()
 	}
 	else
 	{
-		self.set (&qfields::ad_th_stand, G->ad_golem_stand1);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_golem_stand1));
 		// self.ad_th_walk = ad_golem_walk1;
-		self.set (&qfields::ad_th_walk, G->ad_golem_walk1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_golem_walk1));
 		// self.ad_th_run = ad_golem_run1;
-		self.set (&qfields::ad_th_run, G->ad_golem_run1);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_golem_run1));
 		// self.ad_th_melee = ad_golem_melee;
-		self.set (&qfields::ad_th_melee, G->ad_golem_melee);
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_golem_melee));
 		// if (!(self.spawnflags & ad_MON_GOLEM_MELEEONLY))
 		if (!QI ((float)((int)self->spawnflags & (int)qk::ad_MON_GOLEM_MELEEONLY)))
 		{
 			// self.ad_th_missile = ad_golem_magic1;
-			self.set (&qfields::ad_th_missile, G->ad_golem_magic1);
+			self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_golem_magic1));
 		}
 		// self.ad_th_slide = ad_golem_stomp1;
-		self.set (&qfields::ad_th_slide, G->ad_golem_stomp1);
+		self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_golem_stomp1));
 		// self.ad_th_pain = ad_golem_pain;
-		self.set (&qfields::ad_th_pain, G->ad_golem_pain);
+		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_golem_pain));
 		// self.ad_classtype = ad_CT_MONGOLEM;
 	}
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONGOLEM);

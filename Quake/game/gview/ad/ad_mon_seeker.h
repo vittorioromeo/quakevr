@@ -18,11 +18,7 @@ struct qgv_ad_ad_mon_seeker
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[35];
+	int _23899[163];
 	float ad_engine; // 24062
 	int _24063[782];
 	int ad_SOUND_PLASMA_FIRE; // 24845
@@ -33,28 +29,6 @@ struct qgv_ad_ad_mon_seeker
 	int ad_MODEL_PROJ_LASER; // 24916
 	int _24917[3];
 	int ad_MODEL_PROJ_PLASMA; // 24920
-	int _24921[1692];
-	game::Fn ad_SeekerCheckAttack; // 26613
-	int _26614[6883];
-	game::Fn ad_seek_sparks_fade1; // 33497
-	int _33498[8];
-	game::Fn ad_seek_standframe; // 33506
-	game::Fn ad_seek_stand; // 33507
-	game::Fn ad_seek_walkframe; // 33508
-	game::Fn ad_seek_walk; // 33509
-	game::Fn ad_seek_run; // 33510
-	int _33511[1];
-	game::Fn ad_seek_melee1; // 33512
-	int _33513[10];
-	game::Fn ad_seek_fireframe; // 33523
-	game::Fn ad_seek_fire; // 33524
-	int _33525[1];
-	game::Fn ad_seek_pain; // 33526
-	game::Fn ad_seek_explode; // 33527
-	game::Fn ad_seek_dieframe; // 33528
-	game::Fn ad_seek_die; // 33529
-	game::Fn ad_seek_shield; // 33530
-	game::Fn ad_seek_wakeup; // 33531
 };
 
 #endif

@@ -38,6 +38,7 @@ constexpr int ad_trigger_entitystate_on = 9795;
 constexpr int ad_trigger_entitystate_disable = 9796;
 constexpr int ad_trigger_entitystate_reset = 9797;
 constexpr int ad_trigger_entitystate_aframe = 9798;
+constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -232,7 +233,7 @@ void ad_trigger_entitystate_target (Str ad_targstr)
 		if (t0 && t1)
 		{
 			// if (ad_t.use != ad_SUB_Null) {
-			if (E (ad_t)->use != G->ad_SUB_Null)
+			if (E (ad_t)->use != game::Fn (fnum::ad_SUB_Null))
 			{
 				// if (ad_t.use) {
 				if (E (ad_t)->use)
@@ -301,7 +302,7 @@ void ad_trigger_entitystate_use ()
 	if (self->delay > 0.0f)
 	{
 		// self.think = ad_trigger_entitystate_fire;
-		self.set (&qfields::think, G->ad_trigger_entitystate_fire);
+		self.set (&qfields::think, game::Fn (fnum::ad_trigger_entitystate_fire));
 		// if (self.cnt <= 0) self.cnt = 0;
 		if (self->cnt <= 0.0f)
 		{
@@ -337,7 +338,7 @@ void ad_trigger_entitystate_off (Ent self)
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_trigger_entitystate_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_trigger_entitystate_use));
 	}
 	// self.ad_estate_trigger = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate_trigger, qk::ad_ESTATE_OFF);
@@ -361,7 +362,7 @@ void ad_trigger_entitystate_on (Ent self)
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_trigger_entitystate_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_trigger_entitystate_use));
 	}
 	// self.ad_estate_trigger = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate_trigger, qk::ad_ESTATE_ON);
@@ -385,7 +386,7 @@ void ad_trigger_entitystate_disable (Ent self)
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_trigger_entitystate_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_trigger_entitystate_use));
 	}
 	// self.ad_estate_trigger = ad_ESTATE_DISABLE;
 	self.set (&qfields::ad_estate_trigger, qk::ad_ESTATE_DISABLE);
@@ -409,7 +410,7 @@ void ad_trigger_entitystate_reset (Ent self)
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_trigger_entitystate_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_trigger_entitystate_use));
 	}
 	// self.ad_estate_trigger = ad_ESTATE_RESET;
 	self.set (&qfields::ad_estate_trigger, qk::ad_ESTATE_RESET);
@@ -433,7 +434,7 @@ void ad_trigger_entitystate_aframe (Ent self)
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_trigger_entitystate_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_trigger_entitystate_use));
 	}
 	// self.ad_estate_trigger = ad_ESTATE_AFRAME;
 	self.set (&qfields::ad_estate_trigger, qk::ad_ESTATE_AFRAME);

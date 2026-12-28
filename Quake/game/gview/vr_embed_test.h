@@ -86,9 +86,7 @@ struct qgv_vr_embed_test
 	float cvarh_vr_particle_near_cull; // 3110
 	int _3111[897];
 	game::Str vr_test_tag; // 4008
-	int _4009[1507];
-	game::Fn SUB_Remove; // 5516
-	int _5517[720];
+	int _4009[2228];
 	float vr_skewer_rebuilds; // 6237
 	int _6238[192];
 	glm::vec3 vr_gib_burst_at; // 6430
@@ -114,9 +112,7 @@ struct qgv_vr_embed_test
 	int _15700[95];
 	glm::vec3 vr_skewer_tip; // 15795
 	glm::vec3 vr_skewer_way; // 15798
-	int _15801[27];
-	game::Fn VR_Skewer_Think; // 15828
-	int _15829[941];
+	int _15801[969];
 	float vr_eh_in0; // 16770
 	float vr_eh_sounds; // 16771
 	float vr_eh_spurts; // 16772

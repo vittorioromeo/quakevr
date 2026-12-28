@@ -37,99 +37,11 @@ struct qgv_player
 	float vr_limb_blast_time; // 5035
 	int _5036[147];
 	float vr_gib_speed; // 5183
-	int _5184[330];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6157];
+	int _5184[6490];
 	float modelindex_player; // 11674
-	int _11675[254];
-	game::Fn bubble_bob; // 11929
-	int _11930[25];
-	game::Fn player_stand1; // 11955
-	game::Fn player_run; // 11956
-	int _11957[2];
-	game::Fn doThinkArgFn; // 11959
-	game::Fn doThink2ArgFn; // 11960
-	int _11961[7];
-	game::Fn player_shot2; // 11968
-	game::Fn player_shot3; // 11969
-	game::Fn player_shot4; // 11970
-	game::Fn player_shot5; // 11971
-	game::Fn player_shot6; // 11972
-	int _11973[1];
-	game::Fn player_axe2; // 11974
-	game::Fn player_axe3; // 11975
-	game::Fn player_axe4; // 11976
-	int _11977[1];
-	game::Fn player_axeb2; // 11978
-	game::Fn player_axeb3; // 11979
-	game::Fn player_axeb4; // 11980
-	int _11981[1];
-	game::Fn player_axec2; // 11982
-	game::Fn player_axec3; // 11983
-	game::Fn player_axec4; // 11984
-	int _11985[1];
-	game::Fn player_axed2; // 11986
-	game::Fn player_axed3; // 11987
-	game::Fn player_axed4; // 11988
-	int _11989[1];
-	game::Fn player_grapple2; // 11990
-	game::Fn player_grapple3; // 11991
-	game::Fn player_grapple4; // 11992
-	int _11993[3];
-	game::Fn player_nail1; // 11996
-	game::Fn player_nail2; // 11997
-	int _11998[1];
-	game::Fn player_lava_nail1; // 11999
-	game::Fn player_lava_nail2; // 12000
-	int _12001[1];
-	game::Fn player_light1; // 12002
-	game::Fn player_light2; // 12003
-	int _12004[1];
-	game::Fn player_hammer2; // 12005
-	game::Fn player_hammer3; // 12006
-	game::Fn player_hammer4; // 12007
-	game::Fn player_hammer5; // 12008
-	game::Fn player_hammer6; // 12009
-	int _12010[1];
-	game::Fn player_mjolnir2; // 12011
-	game::Fn player_mjolnir3; // 12012
-	game::Fn player_mjolnir4; // 12013
-	game::Fn player_mjolnir5; // 12014
-	game::Fn player_mjolnir6; // 12015
-	int _12016[1];
-	game::Fn player_laser1; // 12017
-	game::Fn player_laser3; // 12018
-	int _12019[1];
-	game::Fn player_rocket2; // 12020
-	game::Fn player_rocket3; // 12021
-	game::Fn player_rocket4; // 12022
-	game::Fn player_rocket5; // 12023
-	game::Fn player_rocket6; // 12024
-	int _12025[1];
-	game::Fn player_pain1; // 12026
-	int _12027[5];
-	game::Fn player_axpain1; // 12032
-	int _12033[6];
-	game::Fn player_diea1; // 12039
-	game::Fn player_dieb1; // 12040
-	game::Fn player_diec1; // 12041
-	game::Fn player_died1; // 12042
-	game::Fn player_diee1; // 12043
-	game::Fn player_die_ax1; // 12044
-	game::Fn DeathBubblesSpawn; // 12045
-	int _12046[3];
-	game::Fn HeadThink; // 12049
-	int _12050[333];
-	game::Fn W_FireSpikes; // 12383
-	int _12384[7763];
+	int _11675[8472];
 	game::Ent damage_inflictor; // 20147
 	float footsteps; // 20148
-	int _20149[915];
-	game::Fn W_FireLavaSpikes; // 21064
-	int _21065[1023];
-	game::Fn monster_check_remove_corpse; // 22088
 };
 
 #endif

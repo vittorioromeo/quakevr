@@ -59,6 +59,11 @@ constexpr int cu_info_player_deathmatch = 22180;
 constexpr int cu_coop_lock = 22181;
 constexpr int cu_coop_enable = 22182;
 constexpr int cu_info_player_coop = 22183;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_player_stand1 = 22184;
+constexpr int cu_player_pain = 22248;
+constexpr int cu_PlayerDie = 22254;
+constexpr int cu_execute_changelevel = 22486;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -677,7 +682,7 @@ void cu_clear_respawning_flag ()
 	// entity cu_e = spawn();
 	cu_e = bi::spawn ().ofs ();
 	// cu_e.think = cu_clear_respawning_flag_do;
-	Ent (cu_e).set (&qfields::think, G->cu_clear_respawning_flag_do);
+	Ent (cu_e).set (&qfields::think, game::Fn (fnum::cu_clear_respawning_flag_do));
 	// cu_e.nextthink = 2;
 	Ent (cu_e).set (&qfields::nextthink, 2.0f);
 	// }
@@ -1126,9 +1131,9 @@ void cu_PutClientInServer ()
 	// self.cu_attack_finished = time;
 	game::self ().set (&qfields::cu_attack_finished, G->time);
 	// self.cu_th_pain = cu_player_pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_player_pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_player_pain));
 	// self.cu_th_die = cu_PlayerDie;
-	game::self ().set (&qfields::cu_th_die, G->cu_PlayerDie);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_PlayerDie));
 	// self.deadflag = cu_DEAD_NO;
 	game::self ().set (&qfields::deadflag, 0.0f);
 	// cu_clientsAlive += 1;
@@ -1209,7 +1214,7 @@ void cu_PutClientInServer ()
 	// self.view_ofs = '0 0 22';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
 	// cu_player_stand1();
-	game::playFrame (G->cu_player_stand1);
+	game::playFrame (game::Fn (fnum::cu_player_stand1));
 	// cu_activator = self;
 	G->cu_activator = G->self;
 	// cu_SUB_UseEntTargets(cu_spot);
@@ -1323,7 +1328,7 @@ void cu_NextLevel ()
 	if (E (cu_o)->nextthink < G->time)
 	{
 		// cu_o.think = cu_execute_changelevel;
-		Ent (cu_o).set (&qfields::think, G->cu_execute_changelevel);
+		Ent (cu_o).set (&qfields::think, game::Fn (fnum::cu_execute_changelevel));
 		// cu_o.nextthink = time + 0.1;
 		Ent (cu_o).set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -1513,7 +1518,7 @@ void cu_PlayerDeathThink ()
 		// self.modelindex = cu_modelindex_player;
 		game::self ().set (&qfields::modelindex, G->cu_modelindex_player);
 		// cu_player_stand1();
-		game::playFrame (G->cu_player_stand1);
+		game::playFrame (game::Fn (fnum::cu_player_stand1));
 		// cu_W_ResetWeaponState();
 		qc::cu_W_ResetWeaponState (game::self ());
 		// return;
@@ -2282,7 +2287,7 @@ void cu_coop_enable (Ent self)
 	// self.classname = "info_player_coop";
 	self.set (&qfields::classname, qstr::info_player_coop);
 	// self.use = cu_SUB_Null;
-	self.set (&qfields::use, G->cu_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
 	// }
 }
 
@@ -2307,10 +2312,10 @@ void cu_info_player_coop (Ent self)
 		// self.classname = "info_player_coop_notyet";
 		self.set (&qfields::classname, qstr::info_player_coop_notyet);
 		// self.use = cu_coop_enable;
-		self.set (&qfields::use, G->cu_coop_enable);
+		self.set (&qfields::use, game::Fn (fnum::cu_coop_enable));
 	}
 	// self.cu_lock = cu_coop_lock;
-	self.set (&qfields::cu_lock, G->cu_coop_lock);
+	self.set (&qfields::cu_lock, game::Fn (fnum::cu_coop_lock));
 	// cu_fog_fixKeys();
 	qc::cu_fog_fixKeys (self);
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX); // for telefrag testing

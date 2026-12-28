@@ -232,33 +232,13 @@ struct qgv_combat
 	glm::vec3 vr_limb_blast_at; // 5031
 	game::Ent vr_limb_blast_by; // 5034
 	float vr_limb_blast_time; // 5035
-	int _5036[62];
-	game::Fn VR_Decap_ZombieDie; // 5098
-	game::Fn army_die; // 5099
-	game::Fn enf_die; // 5100
-	game::Fn dog_die; // 5101
-	game::Fn demon_die; // 5102
-	game::Fn ogre_die; // 5103
-	game::Fn knight_die; // 5104
-	game::Fn hknight_die; // 5105
-	game::Fn rknight_die; // 5106
-	game::Fn shalrath_die; // 5107
-	game::Fn sham_die; // 5108
-	game::Fn wiz_die; // 5109
-	game::Fn fish_die; // 5110
-	game::Fn f_death1; // 5111
-	game::Fn gremlin_die; // 5112
-	game::Fn scourge_die; // 5113
-	game::Fn eel_death; // 5114
-	game::Fn eel_death16; // 5115
+	int _5036[80];
 	game::Str vr_corpse_head; // 5116
 	game::Str vr_corpse_gib1; // 5117
 	game::Str vr_corpse_gib2; // 5118
 	game::Str vr_corpse_gib3; // 5119
 	float vr_corpse_healthh; // 5120
-	int _5121[7];
-	game::Fn VR_Corpse_Think2; // 5128
-	int _5129[5];
+	int _5121[13];
 	float vr_sgib_corpsegib; // 5134
 	int _5135[14];
 	float vr_corpse_bodyscale; // 5149
@@ -269,9 +249,7 @@ struct qgv_combat
 	float vr_cstrike_blunt; // 5161
 	int _5162[3];
 	float vr_melee_blunt; // 5165
-	int _5166[10];
-	game::Fn VR_Shove_Think; // 5176
-	int _5177[5];
+	int _5166[16];
 	float empathyused; // 5182
 	float vr_gib_speed; // 5183
 	int _5184[1];
@@ -293,8 +271,7 @@ struct qgv_combat
 	glm::vec3 vr_parry_from; // 5230
 	int _5233[6];
 	float vr_parried; // 5239
-	game::Fn VR_Parry_Recover; // 5240
-	int _5241[9];
+	int _5240[10];
 	float vr_parry_strength; // 5250
 	float vr_parry_welltimed; // 5251
 	float vr_parry_dir_timed; // 5252
@@ -313,19 +290,11 @@ struct qgv_combat
 	float vr_melee_blowhand; // 5272
 	int _5273[1];
 	float vr_dmg_dealonly; // 5274
-	int _5275[239];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[909];
-	game::Fn VR_Gib_Die; // 6426
-	int _6427[768];
+	int _5275[1920];
 	glm::vec3 vr_mline_near; // 7195
 	int _7198[3];
 	glm::vec3 vr_mline_far; // 7201
-	int _7204[3430];
-	game::Fn MG_func_explode_die; // 10634
-	int _10635[418];
+	int _7204[3849];
 	float mg3_damage; // 11053
 	int _11054[3641];
 	game::Ent vr_decap_ent; // 14695
@@ -347,9 +316,7 @@ struct qgv_combat
 	game::Ent damage_inflictor; // 20147
 	int _20148[49];
 	float discharged; // 20197
-	int _20198[2482];
-	game::Fn supsham_die; // 22680
-	int _22681[15061];
+	int _20198[17544];
 	float vr_drp_hand; // 37742
 	int _37743[1];
 	float vr_drp_gap; // 37744

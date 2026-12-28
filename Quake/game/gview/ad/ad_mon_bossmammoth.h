@@ -33,9 +33,7 @@ struct qgv_ad_ad_mon_bossmammoth
 	float ad_enemy_vis; // 24011
 	int _24012[1];
 	float ad_enemy_range; // 24013
-	int _24014[10];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[40];
+	int _24014[51];
 	float ad_ext_dppart; // 24065
 	int _24066[130];
 	float ad_cinematic_running; // 24196
@@ -53,28 +51,6 @@ struct qgv_ad_ad_mon_bossmammoth
 	int ad_MODEL_PROJ_PLASMA; // 24920
 	int _24921[47];
 	int ad_SBURST_SMOKE; // 24968
-	int _24969[474];
-	game::Fn ad_SUB_Null_pain; // 25443
-	int _25444[9495];
-	game::Fn ad_mammothshield_update; // 34939
-	int _34940[4];
-	game::Fn ad_mammoth_smoke_think; // 34944
-	int _34945[9];
-	game::Fn ad_mammothCheckAttack; // 34954
-	int _34955[8];
-	game::Fn ad_mammoth_frame; // 34963
-	game::Fn ad_mammoth_stand; // 34964
-	game::Fn ad_mammoth_walk; // 34965
-	game::Fn ad_mammoth_run; // 34966
-	game::Fn ad_mammoth_dump; // 34967
-	game::Fn ad_mammoth_range; // 34968
-	game::Fn ad_mammoth_phaseswitch; // 34969
-	game::Fn ad_mammoth_pain; // 34970
-	game::Fn ad_mammoth_die; // 34971
-	game::Fn ad_mammoth_wakeframe; // 34972
-	game::Fn ad_mammoth_wakeup; // 34973
-	game::Fn ad_mammoth_locked1; // 34974
-	game::Fn ad_mammoth_start; // 34975
 };
 
 #endif

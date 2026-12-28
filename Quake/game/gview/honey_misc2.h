@@ -30,48 +30,12 @@ struct qgv_honey_misc2
 	float cvarh_sv_aim; // 1447
 	int _1448[2418];
 	float vr_spawn_live; // 3866
-	int _3867[1647];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	game::Fn SUB_Remove; // 5516
-	int _5517[6157];
+	int _3867[7807];
 	float modelindex_player; // 11674
 	int _11675[13];
 	game::Str nextmap; // 11688
-	int _11689[4];
-	game::Fn execute_changelevel; // 11693
-	int _11694[194];
-	game::Fn door_blocked; // 11888
-	int _11889[2];
-	game::Fn door_go_down; // 11891
-	game::Fn door_go_up; // 11892
-	int _11893[7];
-	game::Fn LinkDoors; // 11900
-	int _11901[29];
-	game::Fn func_wall_use; // 11930
-	int _11931[10110];
-	game::Fn trigger_settarget_use; // 22041
-	game::Fn trigger_setmessage_use; // 22042
-	game::Fn PlayerLingerInPit; // 22043
-	game::Fn PlayerHitPitBottom; // 22044
-	int _22045[2];
-	game::Fn deathpit_checkplayer_think; // 22047
-	game::Fn deathpit_checkmonster_think; // 22048
-	game::Fn deathpit_MissileTouch; // 22049
-	game::Fn deathpit_GrenadeTouch; // 22050
-	game::Fn deathpit_ZombieGrenadeTouch; // 22051
-	game::Fn deathpit_touch; // 22052
-	int _22053[1];
-	game::Fn door_temp_trigger_check; // 22054
-	int _22055[1];
-	game::Fn hublevel_touch; // 22056
-	int _22057[1];
+	int _11689[10369];
 	game::Ent ghost_boss; // 22058
-	game::Fn ghost_think; // 22059
-	game::Fn ghost_touch; // 22060
-	game::Fn func_pump_use; // 22061
-	game::Fn func_pump_blocked; // 22062
-	game::Fn func_pump_think; // 22063
 };
 
 #endif

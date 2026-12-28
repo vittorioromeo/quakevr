@@ -16,9 +16,7 @@ struct qgv_vr_gibprops_test
 	float cvarh_developer; // 1430
 	int _1431[1254];
 	float cvarh_vr_gibprops_test; // 2685
-	int _2686[3740];
-	game::Fn VR_Gib_Die; // 6426
-	int _6427[29975];
+	int _2686[33716];
 	game::Ent vr_gpt_head; // 36402
 	game::Str vr_gpt_class; // 36403
 	glm::vec3 vr_gpt_at; // 36404

@@ -19,14 +19,8 @@ struct qgv_vr_mg3_bn
 	float skill; // 685
 	int _686[2382];
 	float cvarh_vr_ogre_friendly_care; // 3068
-	int _3069[2447];
-	game::Fn SUB_Remove; // 5516
-	int _5517[17321];
+	int _3069[19769];
 	float mg3_bn_extra; // 22838
-	int _22839[5];
-	game::Fn MG3_LaserAltTouch; // 22844
-	int _22845[4];
-	game::Fn MG3_OgreBurstThink; // 22849
 };
 
 #endif

@@ -42,11 +42,7 @@ struct qgv_frikbot_bot_ed
 	float scratch4; // 23797
 	float bytecounter; // 23798
 	float filecount; // 23799
-	int _23800[3];
-	game::Fn PrintWaypoint; // 23803
-	game::Fn PrintQCWaypoint; // 23804
-	game::Fn PrintBSPWaypoint; // 23805
-	int _23806[6];
+	int _23800[12];
 	float file; // 23812
 };
 

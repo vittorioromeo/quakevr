@@ -22,17 +22,6 @@ struct qgv_vr_ad_world_test
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[1435];
 	float cvarh_vr_climb_ladders; // 2069
-	int _2070[4306];
-	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[5245];
-	game::Fn button_handtouch; // 11622
-	game::Fn button_wpntouch; // 11623
-	int _11624[3];
-	game::Fn button_touch_any; // 11627
-	int _11628[2585];
-	game::Fn forcegrabbable_touch; // 14213
-	int _14214[12798];
-	game::Fn ad_BackpackTouch; // 27012
 };
 
 #endif

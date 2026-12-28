@@ -47,6 +47,7 @@ constexpr int VR_CST_Again = 20893;
 constexpr int VR_CST_Doors = 20894;
 constexpr int VR_CST_Judge = 20895;
 constexpr int VR_CrushTest_Frame = 20896;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -113,7 +114,7 @@ void VR_CST_Put (Ent m, glm::vec3 xAt)
 	// m.velocity = '0 0 0';
 	m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// m.think = SUB_Null;
-	m.set (&qfields::think, G->SUB_Null);
+	m.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// m.nextthink = 0;
 	m.set (&qfields::nextthink, 0.0f);
 	// setorigin(m, xAt - c);
@@ -135,7 +136,7 @@ void VR_CST_Move (Ent m, glm::vec3 xTo)
 	// self = m;
 	const SelfScope selfScope (m);
 	// SUB_CalcMove(xTo - c, 100, SUB_Null);
-	qc::SUB_CalcMove (game::self (), xTo - c, 100.0f, G->SUB_Null);
+	qc::SUB_CalcMove (game::self (), xTo - c, 100.0f, game::Fn (fnum::SUB_Null));
 	// self = oldSelf;
 	// };
 }
@@ -148,7 +149,7 @@ void VR_CST_Park (Ent m)
 	// m.velocity = '0 0 0';
 	m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// m.think = SUB_Null;
-	m.set (&qfields::think, G->SUB_Null);
+	m.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// m.nextthink = 0;
 	m.set (&qfields::nextthink, 0.0f);
 	// setorigin(m, '0 0 0');

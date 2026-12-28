@@ -19,21 +19,10 @@ struct qgv_rogue_timemach
 	glm::vec3 v_right; // 65
 	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4880];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	game::Fn SUB_Remove; // 5516
-	int _5517[15252];
+	int _634[20135];
 	float cutscene_running; // 20769
 	int _20770[217];
 	game::Ent theMachine; // 20987
-	int _20988[857];
-	game::Fn time_stop_shake; // 21845
-	game::Fn time_boom; // 21846
-	game::Fn time_fall; // 21847
-	int _21848[5];
-	game::Fn time_pain; // 21853
-	game::Fn time_pain_die; // 21854
 };
 
 #endif

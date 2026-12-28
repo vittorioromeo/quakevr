@@ -20,9 +20,7 @@ struct qgv_ad_ad_client_advinfo
 	float ad_skill; // 23898
 	int _23899[96];
 	float ad_modelindex_player; // 23995
-	int _23996[22];
-	game::Fn ad_SUB_regen; // 24018
-	int _24019[216];
+	int _23996[239];
 	float ad_secloc_running; // 24235
 	game::Ent ad_secloc_cam; // 24236
 	int _24237[588];
@@ -67,11 +65,6 @@ struct qgv_ad_ad_client_advinfo
 	float ad_as_finalammo; // 26917
 	float ad_as_zombiehp; // 26918
 	float ad_as_finalmonhp; // 26919
-	game::Fn ad_ammostats_phase1; // 26920
-	game::Fn ad_ammostats_phase2; // 26921
-	game::Fn ad_ammostats_phase3; // 26922
-	game::Fn ad_ammostats_phase4; // 26923
-	game::Fn ad_ammostats_phase5; // 26924
 };
 
 #endif

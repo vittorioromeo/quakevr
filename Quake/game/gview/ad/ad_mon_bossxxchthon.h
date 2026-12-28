@@ -26,9 +26,7 @@ struct qgv_ad_ad_mon_bossxxchthon
 	float ad_intermission_running; // 23996
 	int _23997[14];
 	float ad_enemy_vis; // 24011
-	int _24012[12];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[40];
+	int _24012[53];
 	float ad_ext_dppart; // 24065
 	int _24066[130];
 	float ad_cinematic_running; // 24196
@@ -37,24 +35,6 @@ struct qgv_ad_ad_mon_bossxxchthon
 	int ad_MODEL_PROJ_SLIME; // 24913
 	int _24914[38];
 	int ad_MODEL_PROJ_CHTHON1; // 24952
-	int _24953[10220];
-	game::Fn ad_xxchthon_WaveTrigger; // 35173
-	game::Fn ad_xxchthon_idleframe; // 35174
-	game::Fn ad_xxchthon_idle; // 35175
-	int _35176[1];
-	game::Fn ad_xxchthon_attackframe; // 35177
-	game::Fn ad_xxchthon_attack; // 35178
-	int _35179[1];
-	game::Fn ad_xxchthon_shakeframe; // 35180
-	game::Fn ad_xxchthon_shake; // 35181
-	game::Fn ad_xxchthon_pain; // 35182
-	int _35183[3];
-	game::Fn ad_xxchthon_death1; // 35186
-	int _35187[8];
-	game::Fn ad_xxchthon_die; // 35195
-	game::Fn ad_xxchthon_rise1; // 35196
-	int _35197[16];
-	game::Fn ad_xxchthon_awake; // 35213
 };
 
 #endif

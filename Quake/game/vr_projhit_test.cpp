@@ -34,6 +34,11 @@ constexpr int VR_ProjTest_Way = 19765;
 constexpr int VR_ProjTest_Report = 19766;
 constexpr int VR_ProjTest_Fire = 19767;
 constexpr int AD_ProjHitTest = 19768;
+constexpr int SUB_Null = 879;
+constexpr int monster_army = 6104;
+constexpr int VR_ADGun_PlasmaTouch = 19626;
+constexpr int VR_ADGun_BoltTouch = 19628;
+constexpr int AD_ShotsPain = 19758;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -109,7 +114,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 			if (xKind == 6.0f)
 			{
 				// m.touch = VR_ADGun_BoltTouch;
-				Ent (m).set (&qfields::touch, G->VR_ADGun_BoltTouch);
+				Ent (m).set (&qfields::touch, game::Fn (fnum::VR_ADGun_BoltTouch));
 				// m.vr_adgun_wid = WID_ADCROSSBOW;
 				Ent (m).set (&qfields::vr_adgun_wid, 28.0f);
 				// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADCROSSBOW, "damage");
@@ -127,7 +132,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 					// m = ad_newmis;
 					m = G->ad_newmis.ofs ();
 					// m.touch = VR_ADGun_PlasmaTouch;
-					Ent (m).set (&qfields::touch, G->VR_ADGun_PlasmaTouch);
+					Ent (m).set (&qfields::touch, game::Fn (fnum::VR_ADGun_PlasmaTouch));
 					// m.vr_adgun_wid = WID_ADPLASMA;
 					Ent (m).set (&qfields::vr_adgun_wid, 22.0f);
 					// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADPLASMA, "damage");
@@ -354,7 +359,7 @@ void VR_ProjTest_Fire ()
 	// self = report;
 	G->self = Ent (report);
 	// report.think = VR_ProjTest_Report;
-	Ent (report).set (&qfields::think, G->VR_ProjTest_Report);
+	Ent (report).set (&qfields::think, game::Fn (fnum::VR_ProjTest_Report));
 	// report.nextthink = time + 0.6;
 	Ent (report).set (&qfields::nextthink, G->time + 0.600000024f);
 	// };
@@ -396,7 +401,7 @@ void AD_ProjHitTest (float, Ent p)
 	bi::makevectors (E (p)->angles);
 	// entity g = AD_TestSpawn("monster_army", monster_army, p.origin + v_forward * 160 + '0 0 8');
 	g_ = qc::AD_TestSpawn (qstr::monster_army,
-	                       G->monster_army,
+	                       game::Fn (fnum::monster_army),
 	                       (E (p)->origin + (G->v_forward * 160.0f)) + glm::vec3 (0.0f, 0.0f, 8.0f))
 	         .ofs ();
 	// self = os;
@@ -424,7 +429,7 @@ void AD_ProjHitTest (float, Ent p)
 	// g.nextthink2 = 0;
 	Ent (g_).set (&qfields::nextthink2, 0.0f);
 	// g.think2 = SUB_Null;
-	Ent (g_).set (&qfields::think2, G->SUB_Null);
+	Ent (g_).set (&qfields::think2, game::Fn (fnum::SUB_Null));
 	// setorigin(g, g.origin);
 	bi::setorigin (Ent (g_), E (g_)->origin);
 	// g.health = scenario == 0 ? 1 : 100;
@@ -438,11 +443,11 @@ void AD_ProjHitTest (float, Ent p)
 	}
 	Ent (g_).set (&qfields::health, ternary);
 	// g.think = SUB_Null;
-	Ent (g_).set (&qfields::think, G->SUB_Null);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// g.nextthink = -1;
 	Ent (g_).set (&qfields::nextthink, -1.0f);
 	// g.th_pain = AD_ShotsPain;
-	Ent (g_).set (&qfields::th_pain, G->AD_ShotsPain);
+	Ent (g_).set (&qfields::th_pain, game::Fn (fnum::AD_ShotsPain));
 	// vr_projtest_g = g;
 	G->vr_projtest_g = Ent (g_);
 	// float wait = 0.1;
@@ -493,7 +498,7 @@ void AD_ProjHitTest (float, Ent p)
 	// r.count = scenario;
 	Ent (r).set (&qfields::count, scenario);
 	// r.think = VR_ProjTest_Fire;
-	Ent (r).set (&qfields::think, G->VR_ProjTest_Fire);
+	Ent (r).set (&qfields::think, game::Fn (fnum::VR_ProjTest_Fire));
 	// r.nextthink = time + wait;
 	Ent (r).set (&qfields::nextthink, G->time + wait);
 	// };

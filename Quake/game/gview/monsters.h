@@ -20,18 +20,8 @@ struct qgv_monsters
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[48];
 	game::Ent activator; // 682
-	int _683[4134];
-	game::Fn FoundTarget; // 4817
-	int _4818[6857];
+	int _683[10992];
 	float intermission_running; // 11675
-	int _11676[256];
-	game::Fn monster_use; // 11932
-	int _11933[1];
-	game::Fn walkmonster_start_go; // 11934
-	int _11935[2];
-	game::Fn flymonster_start_go; // 11937
-	int _11938[1];
-	game::Fn swimmonster_start_go; // 11939
 };
 
 #endif

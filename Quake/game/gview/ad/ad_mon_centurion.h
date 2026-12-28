@@ -25,31 +25,6 @@ struct qgv_ad_ad_mon_centurion
 	int ad_MODEL_PROJ_PLASMAGRN; // 24921
 	int _24922[1454];
 	int ad_GIB_SOUND_WOOD; // 26376
-	int _26377[256];
-	game::Fn ad_CenturionCheckAttack; // 26633
-	int _26634[2983];
-	game::Fn ad_cent_stand1; // 29617
-	int _29618[7];
-	game::Fn ad_cent_walk1; // 29625
-	int _29626[7];
-	game::Fn ad_cent_run1; // 29633
-	int _29634[7];
-	game::Fn ad_cent_fire; // 29641
-	game::Fn ad_cent_atk1; // 29642
-	int _29643[13];
-	game::Fn ad_cent_paina1; // 29656
-	int _29657[3];
-	game::Fn ad_cent_painb1; // 29660
-	int _29661[4];
-	game::Fn ad_cent_painc1; // 29665
-	int _29666[25];
-	game::Fn ad_cent_pain; // 29691
-	int _29692[1];
-	game::Fn ad_cent_die1; // 29693
-	int _29694[13];
-	game::Fn ad_cent_fdie1; // 29707
-	int _29708[10];
-	game::Fn ad_cent_die; // 29718
 };
 
 #endif

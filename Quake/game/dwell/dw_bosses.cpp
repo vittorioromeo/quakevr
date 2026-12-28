@@ -86,6 +86,9 @@ constexpr int dw_hell_tick = 24634;
 constexpr int DW_HellStart = 24635;
 constexpr int dw_bullethell_use = 24636;
 constexpr int dw_target_bullethell = 24637;
+constexpr int SUB_Remove = 881;
+constexpr int DW_Run = 24494;
+constexpr int DW_MissileHome = 24500;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -238,7 +241,7 @@ float dw_d1_missile (Ent self, float offSide, float isDash)
 	// m.pain_finished = time + 1.25;
 	Ent (m).set (&qfields::pain_finished, G->time + 1.25f);
 	// m.think = DW_MissileHome;
-	Ent (m).set (&qfields::think, G->DW_MissileHome);
+	Ent (m).set (&qfields::think, game::Fn (fnum::DW_MissileHome));
 	// m.nextthink = time + delay;
 	Ent (m).set (&qfields::nextthink, G->time + delay);
 	// sound(self, CHAN_WEAPON, "d1boss/proj.wav", 1, ATTN_NORM);
@@ -478,12 +481,12 @@ void dw_d1_side ()
 	// if(left) { DW_Seq(32, 40, DW_AI_NONE, 1, dw_d1_sideev, dw_d1_sidenext); }
 	if (left != 0.0f)
 	{
-		qc::DW_Seq (32.0f, 40.0f, qk::DW_AI_NONE, 1.0f, G->dw_d1_sideev, G->dw_d1_sidenext);
+		qc::DW_Seq (32.0f, 40.0f, qk::DW_AI_NONE, 1.0f, game::Fn (fnum::dw_d1_sideev), game::Fn (fnum::dw_d1_sidenext));
 		// };
 		return;
 	}
 	// else { DW_Seq(23, 31, DW_AI_NONE, 0, dw_d1_sideev, dw_d1_sidenext); }
-	qc::DW_Seq (23.0f, 31.0f, qk::DW_AI_NONE, 0.0f, G->dw_d1_sideev, G->dw_d1_sidenext);
+	qc::DW_Seq (23.0f, 31.0f, qk::DW_AI_NONE, 0.0f, game::Fn (fnum::dw_d1_sideev), game::Fn (fnum::dw_d1_sidenext));
 	// };
 }
 
@@ -497,7 +500,7 @@ void dw_d1_attack ()
 	if (qbi::random () > 0.800000012f && !E (G->self)->cnt)
 	{
 		// DW_Seq(41, 64, DW_AI_FACE, 0, dw_d1_bigev, DW_Run);
-		qc::DW_Seq (41.0f, 64.0f, qk::DW_AI_FACE, 0.0f, G->dw_d1_bigev, G->DW_Run);
+		qc::DW_Seq (41.0f, 64.0f, qk::DW_AI_FACE, 0.0f, game::Fn (fnum::dw_d1_bigev), game::Fn (fnum::DW_Run));
 		// return;
 		return;
 	}
@@ -629,7 +632,7 @@ float dw_d1_survive ()
 	// sound(self, CHAN_VOICE, "d1boss/phasechange.wav", 1, ATTN_NONE);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::d1boss_phasechange_wav, 1.0f, qk::ATTN_NONE);
 	// DW_Seq(89, 123, DW_AI_NONE, 0, __NULL__, dw_d1_wake);
-	qc::DW_Seq (89.0f, 123.0f, 0.0f, 0.0f, game::Fn (QI (0.0f)), G->dw_d1_wake);
+	qc::DW_Seq (89.0f, 123.0f, 0.0f, 0.0f, game::Fn (QI (0.0f)), game::Fn (fnum::dw_d1_wake));
 	// return TRUE;
 	return 1.0f;
 }
@@ -678,7 +681,7 @@ void dw_d1_die ()
 	// DW_UseNamed(self.cu_target4);
 	qc::DW_UseNamed (Str (QI (E (G->self)->cu_target4.bits ())));
 	// DW_Seq(89, 123, DW_AI_NONE, 0, dw_d1_deathev, SUB_Remove);
-	qc::DW_Seq (89.0f, 123.0f, qk::DW_AI_NONE, 0.0f, G->dw_d1_deathev, G->SUB_Remove);
+	qc::DW_Seq (89.0f, 123.0f, qk::DW_AI_NONE, 0.0f, game::Fn (fnum::dw_d1_deathev), game::Fn (fnum::SUB_Remove));
 	// };
 }
 
@@ -778,23 +781,23 @@ void dw_monster_d1boss ()
 	// self.yaw_speed = 30;
 	self.set (&qfields::yaw_speed, 30.0f);
 	// self.th_stand = dw_d1_channel;
-	self.set (&qfields::th_stand, G->dw_d1_channel);
+	self.set (&qfields::th_stand, game::Fn (fnum::dw_d1_channel));
 	// self.th_walk = dw_d1_walk;
-	self.set (&qfields::th_walk, G->dw_d1_walk);
+	self.set (&qfields::th_walk, game::Fn (fnum::dw_d1_walk));
 	// self.th_run = dw_d1_run;
-	self.set (&qfields::th_run, G->dw_d1_run);
+	self.set (&qfields::th_run, game::Fn (fnum::dw_d1_run));
 	// self.th_missile = dw_d1_attack;
-	self.set (&qfields::th_missile, G->dw_d1_attack);
+	self.set (&qfields::th_missile, game::Fn (fnum::dw_d1_attack));
 	// self.th_melee = dw_d1_run;
-	self.set (&qfields::th_melee, G->dw_d1_run);
+	self.set (&qfields::th_melee, game::Fn (fnum::dw_d1_run));
 	// self.th_pain = dw_d1_pain;
-	self.set (&qfields::th_pain, G->dw_d1_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::dw_d1_pain));
 	// self.th_die = dw_d1_die;
-	self.set (&qfields::th_die, G->dw_d1_die);
+	self.set (&qfields::th_die, game::Fn (fnum::dw_d1_die));
 	// self.th_survive = dw_d1_survive;
-	self.set (&qfields::th_survive, G->dw_d1_survive);
+	self.set (&qfields::th_survive, game::Fn (fnum::dw_d1_survive));
 	// self.vr_th_checkattack = dw_d1_check;
-	self.set (&qfields::vr_th_checkattack, G->dw_d1_check);
+	self.set (&qfields::vr_th_checkattack, game::Fn (fnum::dw_d1_check));
 	// if(self.deathtype == "") { self.deathtype = " was put to sleep by The Awoken"; }
 	if (QCPP_SEQ (self->deathtype, qstr::empty))
 	{
@@ -901,7 +904,7 @@ Ent DW_SwarmShot (Ent self, glm::vec3 from, glm::vec3 spot, float dmg, float spd
 	// m.lip = spd;
 	Ent (m).set (&qfields::lip, spd);
 	// m.think = DW_MissileHome;
-	Ent (m).set (&qfields::think, G->DW_MissileHome);
+	Ent (m).set (&qfields::think, game::Fn (fnum::DW_MissileHome));
 	// m.nextthink = time + 0.1;
 	Ent (m).set (&qfields::nextthink, G->time + 0.100000001f);
 	// entity mk = spawn();
@@ -913,7 +916,7 @@ Ent DW_SwarmShot (Ent self, glm::vec3 from, glm::vec3 spot, float dmg, float spd
 	// setorigin(mk, spot);
 	bi::setorigin (Ent (mk), spot);
 	// mk.think = SUB_Remove;
-	Ent (mk).set (&qfields::think, G->SUB_Remove);
+	Ent (mk).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// mk.nextthink = time + 5;
 	Ent (mk).set (&qfields::nextthink, G->time + 5.0f);
 	// mk.health = 1;
@@ -1430,7 +1433,7 @@ void dw_d2_wake (Ent self)
 	// dw_d2_fly();
 	qc::dw_d2_fly (self);
 	// self.think = dw_d2_think;
-	self.set (&qfields::think, G->dw_d2_think);
+	self.set (&qfields::think, game::Fn (fnum::dw_d2_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1465,7 +1468,7 @@ void dw_d2_intro (Ent self)
 	// self.state = DW_D2_INTRO;
 	self.set (&qfields::state, qk::DW_D2_INTRO);
 	// self.think = dw_d2_wake;
-	self.set (&qfields::think, G->dw_d2_wake);
+	self.set (&qfields::think, game::Fn (fnum::dw_d2_wake));
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// };
@@ -1590,7 +1593,7 @@ void dw_d2_die ()
 	// setmodel(self.dw_child, "");
 	bi::setmodel (E (G->self)->dw_child, qstr::empty);
 	// DW_Seq(16, 80, DW_AI_NONE, 0, dw_d2_deathev, dw_d2_dead);
-	qc::DW_Seq (16.0f, 80.0f, qk::DW_AI_NONE, 0.0f, G->dw_d2_deathev, G->dw_d2_dead);
+	qc::DW_Seq (16.0f, 80.0f, qk::DW_AI_NONE, 0.0f, game::Fn (fnum::dw_d2_deathev), game::Fn (fnum::dw_d2_dead));
 	// };
 }
 
@@ -1716,11 +1719,11 @@ void dw_monster_d2boss (Ent self)
 	// self.state = DW_D2_DORMANT;
 	self.set (&qfields::state, 0.0f);
 	// self.th_die = dw_d2_die;
-	self.set (&qfields::th_die, G->dw_d2_die);
+	self.set (&qfields::th_die, game::Fn (fnum::dw_d2_die));
 	// self.th_survive = dw_d2_survive;
-	self.set (&qfields::th_survive, G->dw_d2_survive);
+	self.set (&qfields::th_survive, game::Fn (fnum::dw_d2_survive));
 	// self.use = dw_d2_intro;
-	self.set (&qfields::use, G->dw_d2_intro);
+	self.set (&qfields::use, game::Fn (fnum::dw_d2_intro));
 	// if(self.deathtype == "") { self.deathtype = " was killed by the Sculptor"; }
 	if (QCPP_SEQ (self->deathtype, qstr::empty))
 	{
@@ -1730,7 +1733,7 @@ void dw_monster_d2boss (Ent self)
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		// self.think = dw_d2_intro;
-		self.set (&qfields::think, G->dw_d2_intro);
+		self.set (&qfields::think, game::Fn (fnum::dw_d2_intro));
 		// self.nextthink = time + 1;
 		self.set (&qfields::nextthink, G->time + 1.0f);
 	}
@@ -1776,7 +1779,7 @@ void dw_trigger_killboss (Ent self)
 		return;
 	}
 	// self.use = dw_killboss_use;
-	self.set (&qfields::use, G->dw_killboss_use);
+	self.set (&qfields::use, game::Fn (fnum::dw_killboss_use));
 	// };
 }
 
@@ -1818,7 +1821,7 @@ void dw_hb_fade (Ent self)
 		return;
 	}
 	// self.think = dw_hb_fade;
-	self.set (&qfields::think, G->dw_hb_fade);
+	self.set (&qfields::think, game::Fn (fnum::dw_hb_fade));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1836,7 +1839,7 @@ void dw_hb_resume (Ent self)
 	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	self.set (&qfields::flags, QF (t0));
 	// self.think = dw_hb_fade;
-	self.set (&qfields::think, G->dw_hb_fade);
+	self.set (&qfields::think, game::Fn (fnum::dw_hb_fade));
 	// self.nextthink = max(time, self.pain_finished);
 	self.set (&qfields::nextthink, qbi::max_ (G->time, self->pain_finished));
 	// };
@@ -1904,7 +1907,7 @@ void dw_hb_touch ()
 		// self.owner = other;
 		game::self ().set (&qfields::owner, G->other);
 		// self.think = dw_hb_resume;
-		game::self ().set (&qfields::think, G->dw_hb_resume);
+		game::self ().set (&qfields::think, game::Fn (fnum::dw_hb_resume));
 		// self.nextthink = time;
 		game::self ().set (&qfields::nextthink, G->time);
 		// return;
@@ -1952,11 +1955,11 @@ Ent DW_HellShot (Ent self, glm::vec3 org, glm::vec3 dir, float spd, float hurt, 
 	// b.dmg = hurt;
 	Ent (b).set (&qfields::dmg, hurt);
 	// b.touch = dw_hb_touch;
-	Ent (b).set (&qfields::touch, G->dw_hb_touch);
+	Ent (b).set (&qfields::touch, game::Fn (fnum::dw_hb_touch));
 	// b.pain_finished = time + life;
 	Ent (b).set (&qfields::pain_finished, G->time + life);
 	// b.think = dw_hb_fade;
-	Ent (b).set (&qfields::think, G->dw_hb_fade);
+	Ent (b).set (&qfields::think, game::Fn (fnum::dw_hb_fade));
 	// b.nextthink = b.pain_finished;
 	Ent (b).set (&qfields::nextthink, E (b)->pain_finished);
 	// dw_hell_shots = dw_hell_shots + 1;
@@ -2130,7 +2133,7 @@ void dw_hell_wheelshot (Ent self)
 	// self.angles = vectoangles(self.velocity);
 	self.set (&qfields::angles, bi::vectoangles (self->velocity));
 	// self.think = dw_hell_wheelshot;
-	self.set (&qfields::think, G->dw_hell_wheelshot);
+	self.set (&qfields::think, game::Fn (fnum::dw_hell_wheelshot));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -2350,7 +2353,7 @@ void dw_hell_tick ()
 				// s.pain_finished = time + r.life - 1;
 				Ent (s).set (&qfields::pain_finished, (G->time + v2.x) - 1.0f);
 				// s.think = dw_hell_wheelshot;
-				Ent (s).set (&qfields::think, G->dw_hell_wheelshot);
+				Ent (s).set (&qfields::think, game::Fn (fnum::dw_hell_wheelshot));
 				// s.nextthink = time;
 				Ent (s).set (&qfields::nextthink, G->time);
 				// }
@@ -2588,7 +2591,7 @@ void DW_HellStart (Ent self, float row)
 			// t.dw_r0 = time + r.delay;
 			Ent (t).set (&qfields::dw_r0, G->time + v2.y);
 			// t.think = dw_hell_tick;
-			Ent (t).set (&qfields::think, G->dw_hell_tick);
+			Ent (t).set (&qfields::think, game::Fn (fnum::dw_hell_tick));
 			// t.nextthink = time + r.delay;
 			t3 = QF (QCPP_ADDRESS (t, fld::nextthink, 832878));
 			QCPP_STOREP (QI (t3), QI (G->time + v2.y));
@@ -2683,7 +2686,7 @@ void dw_target_bullethell (Ent self)
 	// precache_model("progs/e2/marker.mdl");
 	bi::precache_model (qstr::progs_e2_marker_mdl);
 	// self.use = dw_bullethell_use;
-	self.set (&qfields::use, G->dw_bullethell_use);
+	self.set (&qfields::use, game::Fn (fnum::dw_bullethell_use));
 	// };
 }
 } // namespace qc

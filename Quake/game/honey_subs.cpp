@@ -26,6 +26,7 @@ namespace fnum
 constexpr int SUB_CalcMove_time = 8426;
 constexpr int SUB_Activate = 8427;
 constexpr int DelayCenterprint_think = 8432;
+constexpr int SUB_CalcMoveDone = 886;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -59,7 +60,7 @@ void SUB_CalcMove_time (Ent self, glm::vec3 tdest, float traveltime, game::Fn fu
 	// self.finaldest = tdest;
 	self.set (&qfields::finaldest, tdest);
 	// self.think = SUB_CalcMoveDone;
-	self.set (&qfields::think, G->SUB_CalcMoveDone);
+	self.set (&qfields::think, game::Fn (fnum::SUB_CalcMoveDone));
 	// if(tdest == self.origin)
 	if (qveq (tdest, self->origin))
 	{

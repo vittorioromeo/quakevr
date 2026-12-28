@@ -224,7 +224,7 @@ void cu_army_pain (Ent self, Ent, float)
 		// cu_PainFinished(0.6);
 		qc::cu_PainFinished (self, 0.600000024f);
 		// cu_army_pain1 ();
-		game::playFrame (G->cu_army_pain1);
+		game::playFrame (game::Fn (fnum::cu_army_pain1));
 		// sound (self, cu_CHAN_VOICE, "soldier/pain1.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain1_wav, 1.0f, qk::ATTN_NORM);
 		// }
@@ -236,7 +236,7 @@ void cu_army_pain (Ent self, Ent, float)
 		// cu_PainFinished(1.1);
 		qc::cu_PainFinished (self, 1.10000002f);
 		// cu_army_painb1 ();
-		game::playFrame (G->cu_army_painb1);
+		game::playFrame (game::Fn (fnum::cu_army_painb1));
 		// sound (self, cu_CHAN_VOICE, "soldier/pain2.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain2_wav, 1.0f, qk::ATTN_NORM);
 		// }
@@ -245,7 +245,7 @@ void cu_army_pain (Ent self, Ent, float)
 	// cu_PainFinished(1.1);
 	qc::cu_PainFinished (self, 1.10000002f);
 	// cu_army_painc1 ();
-	game::playFrame (G->cu_army_painc1);
+	game::playFrame (game::Fn (fnum::cu_army_painc1));
 	// sound (self, cu_CHAN_VOICE, "soldier/pain2.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain2_wav, 1.0f, qk::ATTN_NORM);
 	// }
@@ -386,12 +386,12 @@ void cu_army_die (Ent self)
 	if (QI (t0))
 	{
 		// cu_army_die1 ();
-		game::playFrame (G->cu_army_die1);
+		game::playFrame (game::Fn (fnum::cu_army_die1));
 		// }
 		return;
 	}
 	// cu_army_cdie1 ();
-	game::playFrame (G->cu_army_cdie1);
+	game::playFrame (game::Fn (fnum::cu_army_cdie1));
 	// }
 }
 
@@ -411,19 +411,19 @@ void cu_monster_army_spawn ()
 	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
 	// self.cu_th_stand = cu_army_stand1;
-	game::self ().set (&qfields::cu_th_stand, G->cu_army_stand1);
+	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_army_stand1));
 	// self.cu_th_walk = cu_army_walk1;
-	game::self ().set (&qfields::cu_th_walk, G->cu_army_walk1);
+	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_army_walk1));
 	// self.cu_th_run = cu_army_run1;
-	game::self ().set (&qfields::cu_th_run, G->cu_army_run1);
+	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_army_run1));
 	// self.cu_th_missile = cu_army_atk1;
-	game::self ().set (&qfields::cu_th_missile, G->cu_army_atk1);
+	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_army_atk1));
 	// self.cu_th_pain = cu_army_pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_army_pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_army_pain));
 	// self.cu_th_die = cu_army_die;
-	game::self ().set (&qfields::cu_th_die, G->cu_army_die);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_army_die));
 	// self.cu_th_checkattack = cu_SoldierCheckAttack;
-	game::self ().set (&qfields::cu_th_checkattack, G->cu_SoldierCheckAttack);
+	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_SoldierCheckAttack));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
@@ -441,7 +441,7 @@ void cu_monster_army_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_army_spawner);
 	// void() cu_monster_army_spawner = {cu_mon_spawner_use(cu_monster_army_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_army_spawn);
+	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_army_spawn));
 }
 
 /*cu:QUAKED monster_army (1 0 0) (-16 -16 -24) (16 16 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -515,7 +515,7 @@ void cu_monster_army ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_army_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_army_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_army_spawner)) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -583,7 +583,7 @@ static constexpr game::Frame frames_cu_m_soldier[] = {
 	{fnum::cu_army_atk4, 84, fnum::cu_army_atk5, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_face (self); }}, // $shoot4
 	{fnum::cu_army_atk5, 85, fnum::cu_army_atk6, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_face (game::self ()); qc::cu_army_fire (); }}, // $shoot5
 	{fnum::cu_army_atk6, 86, fnum::cu_army_atk7, [] (Ent self) { qc::cu_ai_face (self); }}, // $shoot6
-	{fnum::cu_army_atk7, 87, fnum::cu_army_atk8, [] (Ent self) { QCPP_VM (); qc::cu_ai_face (self); qc::cu_ai_check_refire (self, G->cu_army_atk3); }}, // $shoot7
+	{fnum::cu_army_atk7, 87, fnum::cu_army_atk8, [] (Ent self) { QCPP_VM (); qc::cu_ai_face (self); qc::cu_ai_check_refire (self, game::Fn (fnum::cu_army_atk3)); }}, // $shoot7
 	{fnum::cu_army_atk8, 88, fnum::cu_army_atk9, cu_army_atk8_act}, // $shoot8
 	{fnum::cu_army_atk9, 89, fnum::cu_army_run1, [] (Ent self) { qc::cu_ai_face (self); }}, // $shoot9
 

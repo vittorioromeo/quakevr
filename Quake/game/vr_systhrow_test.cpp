@@ -25,6 +25,12 @@
 #include "game_ent.h"
 #include "console.h"
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int barrel_explode = 2417;
+} // namespace fnum
+
 #ifdef QVR_TESTS
 
 namespace
@@ -288,7 +294,7 @@ void VR_SysThrowTest_Start ()
 	{
 		const Ent box = barrel (base + glm::vec3 (0.0f, 0.0f, 64.0f));
 		box.set (&qfields::vr_cratekind, 0.0f);
-		box.set (&qfields::th_die, game::Fn (g.barrel_explode));
+		box.set (&qfields::th_die, game::Fn (game::Fn (fnum::barrel_explode)));
 		const Ent gib = barrel (base + glm::vec3 (0.0f, 0.0f, 96.0f));
 		gib.set (&qfields::vr_cratekind, 0.0f);
 		gib.set (&qfields::vr_gib, 1.0f);

@@ -18,29 +18,13 @@ struct qgv_rogue_ending
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[46];
 	game::Str string_null; // 680
-	int _681[4833];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6158];
+	int _681[10994];
 	float intermission_running; // 11675
 	float intermission_exittime; // 11676
 	int _11677[9309];
 	game::Ent theActor; // 20986
 	game::Ent theMachine; // 20987
 	float actorStage; // 20988
-	int _20989[2];
-	game::Fn track_camera; // 20991
-	int _20992[2];
-	game::Fn actor_run; // 20994
-	game::Fn actor_fire1; // 20995
-	int _20996[20];
-	game::Fn actor_teleport; // 21016
-	game::Fn actor_control; // 21017
-	int _21018[831];
-	game::Fn time_crash_think; // 21849
-	game::Fn time_crash_die; // 21850
-	game::Fn time_crash_pain; // 21851
 };
 
 #endif

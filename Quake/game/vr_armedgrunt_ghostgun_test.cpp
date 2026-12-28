@@ -20,6 +20,12 @@
 #include "game_ent.h"
 #include "../vr/tunables/vr_tunables_agrunt.hpp"
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int VR_Knockdown_Think = 9355;
+} // namespace fnum
+
 #ifdef QVR_TESTS
 
 	#include <stdio.h>
@@ -149,7 +155,7 @@ void VR_AGGG_Frame ()
 			g_.set (&qfields::enemy, p);
 			qc::FoundTarget (g_);
 			G->self = oldself;
-			gg.thinkKept = E (g_)->think.num () == G->VR_Knockdown_Think.num ();
+			gg.thinkKept = E (g_)->think.num () == game::Fn (fnum::VR_Knockdown_Think).num ();
 		}
 		else
 		{

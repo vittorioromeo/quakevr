@@ -31,10 +31,7 @@ struct qgv_ai
 	int _2131[2670];
 	game::Ent sight_entity; // 4801
 	float sight_entity_time; // 4802
-	int _4803[1];
-	game::Fn t_movetarget; // 4804
-	game::Fn t_followtarget; // 4805
-	int _4806[18];
+	int _4803[21];
 	float vr_eshove_holdfire; // 4824
 	int _4825[17];
 	float RUN_STRAIGHT_; // 4842

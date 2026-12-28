@@ -20,9 +20,7 @@ struct qgv_ad_ad_traps
 	glm::vec3 trace_endpos; // 71
 	int _74[23820];
 	game::Ent ad_newmis; // 23894
-	int _23895[131];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[35];
+	int _23895[167];
 	float ad_engine; // 24062
 	int _24063[761];
 	int ad_SOUND_EMPTY; // 24824
@@ -54,21 +52,6 @@ struct qgv_ad_ad_traps
 	int ad_SBURST_POISON; // 24966
 	int _24967[2];
 	int ad_SBURST_STEAM; // 24969
-	int _24970[482];
-	game::Fn ad_TargetMovedirReturn; // 25452
-	int _25453[39];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[2219];
-	game::Fn ad_trap_shooter_fire; // 27712
-	game::Fn ad_trap_shooter_use; // 27713
-	game::Fn ad_trap_shooter_reset; // 27714
-	game::Fn ad_trap_gasshooter_touch; // 27715
-	game::Fn ad_trap_gasshooter_think; // 27716
-	game::Fn ad_trap_gasshooter_spawn; // 27717
-	game::Fn ad_trap_gasshooter_off; // 27718
-	game::Fn ad_trap_gasshooter_reset; // 27719
-	game::Fn ad_trap_gasshooter_on; // 27720
-	game::Fn ad_trap_gasshooter_use; // 27721
 };
 
 #endif

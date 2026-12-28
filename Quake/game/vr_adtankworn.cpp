@@ -37,6 +37,8 @@ constexpr int VR_FuelTank_WornMake = 20761;
 constexpr int VR_FuelTank_Wear = 20762;
 constexpr int VR_FuelTank_TestWearer = 20763;
 constexpr int VR_FuelTank_TestWorn = 20764;
+constexpr int SUB_Null = 879;
+constexpr int VR_FuelTank_Burst = 19645;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -225,9 +227,9 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	// t.vr_tw_hi = vr_am_back_hi;
 	Ent (t).set (&qfields::vr_tw_hi, G->vr_am_back_hi);
 	// t.touch = SUB_Null;
-	Ent (t).set (&qfields::touch, G->SUB_Null);
+	Ent (t).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// t.think = VR_FuelTank_WornThink;
-	Ent (t).set (&qfields::think, G->VR_FuelTank_WornThink);
+	Ent (t).set (&qfields::think, game::Fn (fnum::VR_FuelTank_WornThink));
 	// t.nextthink = time + 0.05;
 	Ent (t).set (&qfields::nextthink, G->time + 0.0500000007f);
 	// float hp = cvar_hget(cvarh_vr_adgun_tank_health);
@@ -242,9 +244,9 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 		// t.max_health = hp;
 		Ent (t).set (&qfields::max_health, hp);
 		// t.th_die = VR_FuelTank_Burst;
-		Ent (t).set (&qfields::th_die, G->VR_FuelTank_Burst);
+		Ent (t).set (&qfields::th_die, game::Fn (fnum::VR_FuelTank_Burst));
 		// t.th_pain = VR_FuelTank_WornPain;
-		Ent (t).set (&qfields::th_pain, G->VR_FuelTank_WornPain);
+		Ent (t).set (&qfields::th_pain, game::Fn (fnum::VR_FuelTank_WornPain));
 	}
 	// vr_fueltank_worn_made++;
 	G->vr_fueltank_worn_made = G->vr_fueltank_worn_made + 1.0f;

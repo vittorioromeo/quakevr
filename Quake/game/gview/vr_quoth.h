@@ -22,25 +22,12 @@ struct qgv_vr_quoth
 	game::Ent activator; // 682
 	int _683[24142];
 	int ad_MODEL_EMPTY; // 24825
-	int _24826[2486];
-	game::Fn ad_trigger_once; // 27312
-	game::Fn ad_trigger_secret; // 27313
-	int _27314[29];
-	game::Fn ad_trigger_monsterjump; // 27343
-	game::Fn ad_trigger_drolejump; // 27344
-	int _27345[23665];
+	int _24826[26184];
 	float vr_quoth_aliased; // 51010
-	game::Fn VR_Quoth_AliasUse; // 51011
-	int _51012[1];
+	int _51011[2];
 	float vr_quoth_relays; // 51013
-	game::Fn VR_Quoth_RelayUse; // 51014
-	int _51015[2];
+	int _51014[3];
 	float vr_quoth_kell_trapped; // 51017
-	int _51018[2];
-	game::Fn VR_Quoth_KellThink; // 51020
-	int _51021[2];
-	game::Fn VR_Quoth_SpawnerThink; // 51023
-	game::Fn VR_Quoth_SpawnerUse; // 51024
 };
 
 #endif

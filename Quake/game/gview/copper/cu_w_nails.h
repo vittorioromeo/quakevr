@@ -18,8 +18,6 @@ struct qgv_copper_cu_w_nails
 	glm::vec3 v_right; // 65
 	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47555];
-	game::Fn cu_spike_unfatten; // 48189
 };
 
 #endif

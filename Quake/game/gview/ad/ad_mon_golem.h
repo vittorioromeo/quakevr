@@ -17,9 +17,7 @@ struct qgv_ad_ad_mon_golem
 	glm::vec3 v_right; // 65
 	int _68[23830];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[841];
+	int _23899[967];
 	int ad_MODEL_PROJ_RINGSHOCK; // 24866
 	int _24867[78];
 	int ad_MODEL_PROJ_GROCK1; // 24945
@@ -29,42 +27,6 @@ struct qgv_ad_ad_mon_golem
 	int ad_SOUND_IMP_ROCK2; // 25800
 	int ad_SOUND_IMP_ROCK3; // 25801
 	int ad_SOUND_IMP_ROCK4; // 25802
-	int _25803[814];
-	game::Fn ad_GolemCheckAttack; // 26617
-	int _26618[5665];
-	game::Fn ad_golem_stand1; // 32283
-	int _32284[21];
-	game::Fn ad_golem_walk1; // 32305
-	int _32306[34];
-	game::Fn ad_golem_run1; // 32340
-	int _32341[23];
-	game::Fn ad_golem_punch1; // 32364
-	int _32365[23];
-	game::Fn ad_golem_pound1; // 32388
-	int _32389[23];
-	game::Fn ad_golem_knock1; // 32412
-	int _32413[24];
-	game::Fn ad_golem_stomp1; // 32437
-	int _32438[23];
-	game::Fn ad_golem_melee; // 32461
-	int _32462[2];
-	game::Fn ad_golem_magic1; // 32464
-	int _32465[11];
-	game::Fn ad_golem_magic13; // 32476
-	int _32477[11];
-	game::Fn ad_golem_painA1; // 32488
-	int _32489[4];
-	game::Fn ad_golem_painB1; // 32493
-	int _32494[8];
-	game::Fn ad_golem_pain; // 32502
-	game::Fn ad_golem_death1; // 32503
-	int _32504[21];
-	game::Fn ad_golem_die; // 32525
-	int _32526[2];
-	game::Fn ad_golem_wake1; // 32528
-	int _32529[28];
-	game::Fn ad_golem_wakeup; // 32557
-	game::Fn ad_golem_statue; // 32558
 };
 
 #endif

@@ -18,22 +18,6 @@ struct qgv_plats
 	float cvarh_vr_nav; // 3049
 	int _3050[4];
 	float cvarh_vr_nav_plat_monsters; // 3054
-	int _3055[2459];
-	game::Fn SUB_Null; // 5514
-	int _5515[6427];
-	game::Fn plat_hit_top; // 11942
-	game::Fn plat_hit_bottom; // 11943
-	game::Fn plat_go_down; // 11944
-	int _11945[1];
-	game::Fn plat_center_touch; // 11946
-	game::Fn plat_trigger_use; // 11947
-	game::Fn plat_crush; // 11948
-	game::Fn plat_use; // 11949
-	game::Fn train_next; // 11950
-	game::Fn func_train_find; // 11951
-	game::Fn train_blocked; // 11952
-	game::Fn train_use; // 11953
-	game::Fn train_wait; // 11954
 };
 
 #endif

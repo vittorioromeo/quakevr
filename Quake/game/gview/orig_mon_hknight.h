@@ -21,49 +21,13 @@ struct qgv_orig_mon_hknight
 	game::Ent activator; // 682
 	int _683[2216];
 	float cvarh_vr_knockdown_chance_hknight; // 2899
-	int _2900[1917];
-	game::Fn FoundTarget; // 4817
-	int _4818[287];
-	game::Fn hknight_die; // 5105
-	int _5106[183];
+	int _2900[2389];
 	float enemy_vis; // 5289
-	int _5290[224];
-	game::Fn SUB_Null; // 5514
-	int _5515[13453];
+	int _5290[13678];
 	float vr_hk_shot_from; // 18968
 	glm::vec3 vr_hk_shot_org; // 18969
-	int _18972[3];
-	game::Fn hknight_stand1; // 18975
-	int _18976[8];
-	game::Fn hknight_walk1; // 18984
-	int _18985[19];
-	game::Fn hknight_run1; // 19004
-	int _19005[7];
-	game::Fn hknight_pain1; // 19012
-	int _19013[4];
-	game::Fn hknight_die1; // 19017
-	int _19018[11];
-	game::Fn hknight_dieb1; // 19029
-	int _19030[33];
-	game::Fn hknight_magicc1; // 19063
-	int _19064[4];
-	game::Fn hknight_magicc6; // 19068
-	int _19069[5];
-	game::Fn hknight_char_a1; // 19074
-	int _19075[21];
-	game::Fn hknight_slice1; // 19096
-	int _19097[9];
-	game::Fn hknight_smash1; // 19106
-	int _19107[10];
-	game::Fn hknight_watk1; // 19117
-	int _19118[22];
-	game::Fn hknight_pain; // 19140
+	int _18972[169];
 	float hknight_type; // 19141
-	game::Fn hknight_melee; // 19142
-	game::Fn hknight_pause; // 19143
-	game::Fn hknight_pause1; // 19144
-	int _19145[2923];
-	game::Fn hell_knight_start; // 22068
 };
 
 #endif

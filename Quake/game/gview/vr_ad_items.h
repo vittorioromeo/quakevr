@@ -30,26 +30,11 @@ struct qgv_vr_ad_items
 	float cvarh_vr_ad_healthvial_scale; // 1465
 	int _1466[3382];
 	float hit_kind; // 4848
-	int _4849[588];
-	game::Fn health_touch; // 5437
-	int _5438[51];
-	game::Fn AfterPlacementHealthBox; // 5489
-	int _5490[21];
-	game::Fn backpack_think; // 5511
-	int _5512[4];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6099];
+	int _4849[6767];
 	game::Str vr_button_how; // 11616
-	int _11617[5];
-	game::Fn button_handtouch; // 11622
-	game::Fn button_wpntouch; // 11623
-	int _11624[3];
-	game::Fn button_touch_any; // 11627
-	int _11628[47];
+	int _11617[58];
 	float intermission_running; // 11675
-	int _11676[2537];
-	game::Fn forcegrabbable_touch; // 14213
-	int _14214[9684];
+	int _11676[12222];
 	float ad_skill; // 23898
 	int _23899[1];
 	float ad_developer; // 23900
@@ -91,13 +76,7 @@ struct qgv_vr_ad_items
 	int ad_SOUND_ARTJUMPBOOTS3B; // 25034
 	int ad_SOUND_ARTJUMPBOOTS3C; // 25035
 	int ad_SOUND_HEARTBEAT; // 25036
-	int _25037[1932];
-	game::Fn ad_item_touch; // 26969
-	int _26970[42];
-	game::Fn ad_BackpackTouch; // 27012
-	int _27013[1];
-	game::Fn ad_item_backpack_setup; // 27014
-	int _27015[8923];
+	int _25037[10901];
 	float vr_ad_soonest; // 35938
 };
 

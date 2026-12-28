@@ -44,6 +44,14 @@ constexpr int sknight_star_attack_begin = 8422;
 constexpr int sknight_setup_spears = 8423;
 constexpr int sknight_die = 8424;
 constexpr int monster_sknight = 8425;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int flymonster_start = 2456;
+constexpr int hknight_stand1 = 5329;
+constexpr int hknight_run1 = 5358;
+constexpr int hknight_die = 5392;
+constexpr int hknight_magicc1 = 5420;
+constexpr int sknight_spearpos_init = 8406;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -214,7 +222,7 @@ void sknight_reset_spears_think2 (Ent self)
 	// d = self.owner.origin + self.pos1;
 	d = E (self->owner)->origin + self->pos1;
 	// SUB_CalcMoveRotateTime(d, SKNIGHT_MOVETIME / 4 , self.pos2, SUB_Null);
-	qc::SUB_CalcMoveRotateTime (self, d, G->SKNIGHT_MOVETIME_ / 4.0f, self->pos2, G->SUB_Null);
+	qc::SUB_CalcMoveRotateTime (self, d, G->SKNIGHT_MOVETIME_ / 4.0f, self->pos2, game::Fn (fnum::SUB_Null));
 	// }
 }
 
@@ -235,7 +243,7 @@ void sknight_reset_spears_think (Ent self)
 	                        (3.0f * G->SKNIGHT_MOVETIME_) / 4.0f,
 	                        192.0f,
 	                        glm::vec3 (0.0f, 0.0f, 0.0f),
-	                        G->sknight_reset_spears_think2);
+	                        game::Fn (fnum::sknight_reset_spears_think2));
 	// }
 }
 
@@ -247,7 +255,7 @@ void sknight_reset_spears (float t)
 	// SKNIGHT_MOVETIME = t;
 	G->SKNIGHT_MOVETIME_ = t;
 	// sknight_spears_do(sknight_reset_spears_think);
-	qc::sknight_spears_do (G->sknight_reset_spears_think);
+	qc::sknight_spears_do (game::Fn (fnum::sknight_reset_spears_think));
 	// }
 }
 
@@ -260,7 +268,7 @@ void sknight_move_spears_think (Ent self)
 	// d = self.origin + self.owner.dest;
 	d = self->origin + E (self->owner)->dest;
 	// SUB_CalcMoveRotate(d, SKNIGHT_SPEED, self.angles, SUB_Null);
-	qc::SUB_CalcMoveRotate (self, d, qk::SKNIGHT_SPEED, self->angles, G->SUB_Null);
+	qc::SUB_CalcMoveRotate (self, d, qk::SKNIGHT_SPEED, self->angles, game::Fn (fnum::SUB_Null));
 	// }
 }
 
@@ -273,7 +281,7 @@ void sknight_move_spears (glm::vec3 offset)
 	// self.dest = offset;
 	self.set (&qfields::dest, offset);
 	// sknight_spears_do(sknight_move_spears_think);
-	qc::sknight_spears_do (G->sknight_move_spears_think);
+	qc::sknight_spears_do (game::Fn (fnum::sknight_move_spears_think));
 	// }
 }
 
@@ -316,7 +324,7 @@ void sknight_spears_orbit (Ent self)
 	// ang_z = 90;
 	ang.z = 90.0f;
 	// SUB_CalcMoveRotateTime(nOrg, 0.1, ang, sknight_spears_orbit);
-	qc::SUB_CalcMoveRotateTime (self, nOrg, 0.100000001f, ang, G->sknight_spears_orbit);
+	qc::SUB_CalcMoveRotateTime (self, nOrg, 0.100000001f, ang, game::Fn (fnum::sknight_spears_orbit));
 	// }
 }
 
@@ -338,7 +346,7 @@ void sknight_star_attack_end_think (Ent self)
 	// dir = dir + self.owner.origin;
 	dir = dir + E (self->owner)->origin;
 	// SUB_CalcMoveRotate(dir, SKNIGHT_SPEED, self.angles, SUB_Null);
-	qc::SUB_CalcMoveRotate (self, dir, qk::SKNIGHT_SPEED, self->angles, G->SUB_Null);
+	qc::SUB_CalcMoveRotate (self, dir, qk::SKNIGHT_SPEED, self->angles, game::Fn (fnum::SUB_Null));
 	// }
 }
 
@@ -349,7 +357,7 @@ void sknight_star_attack_end ()
 	const FnFrame frame (fnum::sknight_star_attack_end);
 	const Ent self = game::self ();
 	// sknight_spears_do(sknight_star_attack_end_think);
-	qc::sknight_spears_do (G->sknight_star_attack_end_think);
+	qc::sknight_spears_do (game::Fn (fnum::sknight_star_attack_end_think));
 	// self.state = SK_STATE_DOWN;
 	self.set (&qfields::state, qk::SK_STATE_DOWN);
 	// }
@@ -374,7 +382,7 @@ void sknight_star_attack_begin_think (Ent self)
 	// ang_z = 90;
 	ang.z = 90.0f;
 	// SUB_CalcMoveRotateTime(nOrg, 1, ang, sknight_spears_orbit);
-	qc::SUB_CalcMoveRotateTime (self, nOrg, 1.0f, ang, G->sknight_spears_orbit);
+	qc::SUB_CalcMoveRotateTime (self, nOrg, 1.0f, ang, game::Fn (fnum::sknight_spears_orbit));
 	// }
 }
 
@@ -385,7 +393,7 @@ void sknight_star_attack_begin ()
 	const FnFrame frame (fnum::sknight_star_attack_begin);
 	const Ent self = game::self ();
 	// sknight_spears_do(sknight_star_attack_begin_think);
-	qc::sknight_spears_do (G->sknight_star_attack_begin_think);
+	qc::sknight_spears_do (game::Fn (fnum::sknight_star_attack_begin_think));
 	// self.state = SK_STATE_SATTACK;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
@@ -432,7 +440,7 @@ void sknight_setup_spears (Ent sknight)
 	}
 	// }
 	// sknight_spears_do(sknight_spearpos_init);
-	qc::sknight_spears_do (G->sknight_spearpos_init);
+	qc::sknight_spears_do (game::Fn (fnum::sknight_spearpos_init));
 	// sknight_reset_spears(0.2);
 	qc::sknight_reset_spears (0.200000003f);
 	// };
@@ -464,7 +472,7 @@ void sknight_die (Ent self)
 		qc::sound (self, qk::CHAN_VOICE, qstr::hknight_death1_wav, 1.0f, qk::ATTN_NORM);
 		// self.think = SUB_Null;
 	}
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
 	// };
@@ -535,19 +543,19 @@ void monster_sknight ()
 	// self.health = 250;
 	self.set (&qfields::health, 250.0f);
 	// self.th_stand = hknight_stand1;
-	self.set (&qfields::th_stand, G->hknight_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::hknight_stand1));
 	// self.th_walk = SUB_Null;
-	self.set (&qfields::th_walk, G->SUB_Null);
+	self.set (&qfields::th_walk, game::Fn (fnum::SUB_Null));
 	// self.th_run = hknight_run1;
-	self.set (&qfields::th_run, G->hknight_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::hknight_run1));
 	// self.th_melee = SUB_Null;
-	self.set (&qfields::th_melee, G->SUB_Null);
+	self.set (&qfields::th_melee, game::Fn (fnum::SUB_Null));
 	// self.th_missile = hknight_magicc1;
-	self.set (&qfields::th_missile, G->hknight_magicc1);
+	self.set (&qfields::th_missile, game::Fn (fnum::hknight_magicc1));
 	// self.th_pain = SUB_NullPain;
-	self.set (&qfields::th_pain, G->SUB_NullPain);
+	self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// self.th_die = hknight_die;
-	self.set (&qfields::th_die, G->hknight_die);
+	self.set (&qfields::th_die, game::Fn (fnum::hknight_die));
 	// self.state = SK_STATE_SLEEPING;
 	self.set (&qfields::state, qk::SK_STATE_SLEEPING);
 	// sknight_setup_spears(self);
@@ -562,7 +570,7 @@ void monster_sknight ()
 		// self.movetype = MOVETYPE_STEP;
 		self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.use = flymonster_start;
-		self.set (&qfields::use, G->flymonster_start);
+		self.set (&qfields::use, game::Fn (fnum::flymonster_start));
 		// else
 		// flymonster_start();
 	}

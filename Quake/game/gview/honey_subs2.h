@@ -15,19 +15,6 @@ struct qgv_honey_subs2
 	glm::vec3 v_forward; // 59
 	int _62[620];
 	game::Ent activator; // 682
-	int _683[4831];
-	game::Fn SUB_Null; // 5514
-	int _5515[16601];
-	game::Fn SUB_CalcMoveRotateDone; // 22116
-	int _22117[22];
-	game::Fn SUB_CalcMoveSplineTick; // 22139
-	game::Fn SUB_CalcMoveSplineTick_norotate; // 22140
-	game::Fn SUB_CalcMoveSplineDone; // 22141
-	game::Fn SUB_CalcMoveSplineDone_norotate; // 22142
-	int _22143[8];
-	game::Fn SUB_DoLater_think; // 22151
-	int _22152[1];
-	game::Fn SUB_DoLaterSelf_think; // 22153
 };
 
 #endif

@@ -37,6 +37,7 @@ constexpr int ad_misc_targetnumber_dispno = 11362;
 constexpr int ad_misc_targetnumber_use = 11363;
 constexpr int ad_misc_targetnumber_spawn = 11364;
 constexpr int ad_misc_targetnumber = 11365;
+constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -338,7 +339,7 @@ void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, floa
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// ad_newmis.think = ad_SUB_Remove;
-	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// ad_newmis.nextthink = time + self.wait;
 	G->ad_newmis.set (&qfields::nextthink, G->time + self->wait);
 	// };
@@ -569,15 +570,15 @@ void ad_misc_targetdummy (Ent self)
 		self->ad_attachment2.set (&qfields::alpha, 0.150000006f);
 	}
 	// self.ad_th_pain = ad_misc_targetdummy_pain;
-	self.set (&qfields::ad_th_pain, G->ad_misc_targetdummy_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_misc_targetdummy_pain));
 	// self.ad_th_stand = ad_misc_targetdummy_stand;
-	self.set (&qfields::ad_th_stand, G->ad_misc_targetdummy_stand);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_misc_targetdummy_stand));
 	// self.ad_th_walk = ad_misc_targetdummy_stand;
-	self.set (&qfields::ad_th_walk, G->ad_misc_targetdummy_stand);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_misc_targetdummy_stand));
 	// self.ad_th_run = ad_misc_targetdummy_stand;
-	self.set (&qfields::ad_th_run, G->ad_misc_targetdummy_stand);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_misc_targetdummy_stand));
 	// self.ad_th_melee = ad_misc_targetdummy_stand;
-	self.set (&qfields::ad_th_melee, G->ad_misc_targetdummy_stand);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_misc_targetdummy_stand));
 	// self.think = self.ad_th_stand;
 	self.set (&qfields::think, self->ad_th_stand);
 	// self.nextthink = time + 0.5 + random();
@@ -884,7 +885,7 @@ void ad_misc_targetnumber (Ent self)
 	}
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_misc_targetnumber_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_misc_targetnumber_use));
 	}
 	// if (self.cnt > 0) ad_misc_targetnumber_dispno();
 	if (self->cnt > 0.0f)

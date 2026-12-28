@@ -24,49 +24,6 @@ struct qgv_copper_cu_fx
 	float cu_clients; // 47732
 	int _47733[15];
 	float cu_intermission; // 47748
-	int _47749[188];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[1];
-	game::Fn cu_SUB_RemoveSoon; // 47939
-	int _47940[543];
-	game::Fn cu_teleport_flasher; // 48483
-	int _48484[207];
-	game::Fn cu_s_explode1; // 48691
-	int _48692[6];
-	game::Fn cu_BecomeExplosion; // 48698
-	int _48699[8];
-	game::Fn cu_particlefield_think; // 48707
-	int _48708[1];
-	game::Fn cu_particlefield_use; // 48709
-	int _48710[2];
-	game::Fn cu_screenshake_think; // 48712
-	game::Fn cu_screenshake_use; // 48713
-	int _48714[2];
-	game::Fn cu_target_explosion_go; // 48716
-	game::Fn cu_target_explosion_use; // 48717
-	game::Fn cu_target_telefog_use; // 48718
-	int _48719[1];
-	game::Fn cu_bubble_bob; // 48720
-	int _48721[1];
-	game::Fn cu_make_bubbles; // 48722
-	int _48723[1];
-	game::Fn cu_air_bubbles_think; // 48724
-	game::Fn cu_air_bubbles_use; // 48725
-	game::Fn cu_target_debris_use; // 48726
-	int _48727[2];
-	game::Fn cu_target_fade_cleanup; // 48729
-	int _48730[2];
-	game::Fn cu_target_fade_think; // 48732
-	int _48733[1];
-	game::Fn cu_target_fade_time_done; // 48734
-	game::Fn cu_target_fade_time; // 48735
-	game::Fn cu_target_fade_dist_done; // 48736
-	game::Fn cu_target_fade_dist; // 48737
-	game::Fn cu_target_fade_hold_bottom; // 48738
-	game::Fn cu_target_fade_down; // 48739
-	game::Fn cu_target_fade_hold_top; // 48740
-	game::Fn cu_target_fade_hold; // 48741
-	game::Fn cu_target_fade_init; // 48742
 };
 
 #endif

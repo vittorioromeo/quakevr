@@ -24,34 +24,8 @@ struct qgv_rogue_morph
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[51];
 	float skill; // 685
-	int _686[20526];
-	game::Fn morph_stand1; // 21212
-	game::Fn morph_walk1; // 21213
-	int _21214[12];
-	game::Fn morph_run1; // 21226
-	int _21227[12];
-	game::Fn morph_attack01; // 21239
-	int _21240[11];
-	game::Fn morph_bigattack01; // 21251
-	int _21252[17];
-	game::Fn morph_knockback01; // 21269
-	int _21270[11];
+	int _686[20595];
 	game::Fn morph_attack; // 21281
-	game::Fn morph_fire; // 21282
-	game::Fn morph_fire1; // 21283
-	int _21284[8];
-	game::Fn morph_painA1; // 21292
-	int _21293[9];
-	game::Fn morph_painB1; // 21302
-	int _21303[6];
-	game::Fn morph_pain; // 21309
-	game::Fn morph_die1; // 21310
-	int _21311[20];
-	game::Fn morph_die; // 21331
-	game::Fn morph_wake1; // 21332
-	int _21333[30];
-	game::Fn morph_wake; // 21363
-	game::Fn morph_use; // 21364
 };
 
 #endif

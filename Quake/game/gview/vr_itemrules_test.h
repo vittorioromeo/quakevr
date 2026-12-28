@@ -65,18 +65,13 @@ struct qgv_vr_itemrules_test
 	float modelindex_player; // 11674
 	int _11675[6403];
 	float vr_itt_fired; // 18078
-	game::Fn VR_ITT_Use; // 18079
-	int _18080[2];
+	int _18079[3];
 	float vr_itt_case; // 18082
 	int _18083[5];
 	float vr_rdt_step; // 18088
 	float vr_rdt_frames; // 18089
 	float vr_rdt_clip; // 18090
 	game::Ent vr_rdt_other; // 18091
-	int _18092[4];
-	game::Fn VR_CLTest_Wait; // 18096
-	int _18097[3933];
-	game::Fn itemTouch; // 22030
 };
 
 #endif

@@ -135,6 +135,7 @@ constexpr int ad_cent_fdie10 = 13200;
 constexpr int ad_cent_fdie11 = 13201;
 constexpr int ad_cent_die = 13202;
 constexpr int ad_monster_centurion = 13203;
+constexpr int ad_CenturionCheckAttack = 10287;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -215,7 +216,7 @@ void ad_cent_fire (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_cent_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_cent_fire, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_cent_fire), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -290,19 +291,19 @@ void ad_cent_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.3) ad_cent_paina1 ();
 			if (self->lip < 0.300000012f)
 			{
-				game::playFrame (G->ad_cent_paina1);
+				game::playFrame (game::Fn (fnum::ad_cent_paina1));
 				// };
 				return;
 			}
 			// else if (self.lip < 0.6) ad_cent_painb1 ();
 			if (self->lip < 0.600000024f)
 			{
-				game::playFrame (G->ad_cent_painb1);
+				game::playFrame (game::Fn (fnum::ad_cent_painb1));
 				// };
 				return;
 			}
 			// else ad_cent_painc1 ();
-			game::playFrame (G->ad_cent_painc1);
+			game::playFrame (game::Fn (fnum::ad_cent_painc1));
 		}
 		// };
 	}
@@ -411,12 +412,12 @@ void ad_cent_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_cent_die1);
+			game::playFrame (game::Fn (fnum::ad_cent_die1));
 			// };
 			return;
 		}
 		// else ad_cent_fdie1 ();
-		game::playFrame (G->ad_cent_fdie1);
+		game::playFrame (game::Fn (fnum::ad_cent_fdie1));
 	}
 	// };
 }
@@ -544,19 +545,19 @@ void ad_monster_centurion ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_CenturionCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_CenturionCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_CenturionCheckAttack));
 	// self.ad_th_stand = ad_cent_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_cent_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_cent_stand1));
 	// self.ad_th_walk = ad_cent_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_cent_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_cent_walk1));
 	// self.ad_th_run = ad_cent_run1;
-	self.set (&qfields::ad_th_run, G->ad_cent_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_cent_run1));
 	// self.ad_th_pain = ad_cent_pain;
-	self.set (&qfields::ad_th_pain, G->ad_cent_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_cent_pain));
 	// self.ad_th_die = ad_cent_die;
-	self.set (&qfields::ad_th_die, G->ad_cent_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_cent_die));
 	// self.ad_th_missile = ad_cent_atk1;
-	self.set (&qfields::ad_th_missile, G->ad_cent_atk1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_cent_atk1));
 	// self.ad_classtype = ad_CT_MONCENTURION;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONCENTURION);
 	// self.ad_classgroup = ad_CG_ENFORCER;
@@ -615,7 +616,7 @@ static constexpr game::Frame frames_ad_mon_centurion[] = {
 	{fnum::ad_cent_atk11, 14, fnum::ad_cent_atk12}, // $attack7
 	{fnum::ad_cent_atk12, 15, fnum::ad_cent_atk13}, // $attack8
 	{fnum::ad_cent_atk13, 16, fnum::ad_cent_atk14, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack9
-	{fnum::ad_cent_atk14, 17, fnum::ad_cent_run1, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_SUB_CheckRefire (self, G->ad_cent_atk1); }}, // $attack10
+	{fnum::ad_cent_atk14, 17, fnum::ad_cent_run1, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_SUB_CheckRefire (self, game::Fn (fnum::ad_cent_atk1)); }}, // $attack10
 
 	// ad/ad_mon_centurion.qc:119
 	{fnum::ad_cent_paina1, 43, fnum::ad_cent_paina2}, // $paina1

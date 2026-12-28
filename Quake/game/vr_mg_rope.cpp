@@ -202,7 +202,7 @@ void misc_rope (Ent self)
 	// setsize(self, '-4 -4 0', '4 4 32');
 	bi::setsize (self, glm::vec3 (-4.0f, -4.0f, 0.0f), glm::vec3 (4.0f, 4.0f, 32.0f));
 	// self.MG_tick = MG_misc_rope_tick;
-	self.set (&qfields::MG_tick, G->MG_misc_rope_tick);
+	self.set (&qfields::MG_tick, game::Fn (fnum::MG_misc_rope_tick));
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity (self);
 	// QVR (sysprefs2, A Loco 9): climbable. A pole along it with the climbing capability 3 (the engine's pole, drawn

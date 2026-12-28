@@ -38,6 +38,9 @@ constexpr int cu_void_trigger_touch = 22708;
 constexpr int cu_void_find_teleport = 22709;
 constexpr int cu_void_lock = 22710;
 constexpr int cu_func_void = 22711;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_SUB_Remove = 21829;
+constexpr int cu_W_ResetWeaponState = 22080;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -164,7 +167,7 @@ void cu_void_unplunge (Ent cu_e)
 	// cu_e.model = "progs/player.mdl";
 	cu_e.set (&qfields::model, qstr::progs_player_mdl);
 	// cu_SUB_CallAsSelf(cu_W_ResetWeaponState, cu_e); // restore weaponmodel
-	qc::cu_SUB_CallAsSelf (G->cu_W_ResetWeaponState, cu_e);
+	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_W_ResetWeaponState), cu_e);
 	// cu_TintScreen(cu_e,0);
 	qc::cu_TintScreen (cu_e, 0.0f);
 	// }
@@ -288,7 +291,7 @@ void cu_void_func_touch ()
 			return;
 		}
 		// cu_SUB_CallAsSelf(cu_SUB_Remove,other);
-		qc::cu_SUB_CallAsSelf (G->cu_SUB_Remove, G->other);
+		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_SUB_Remove), G->other);
 	}
 	// }
 }
@@ -396,7 +399,7 @@ void cu_void_fallthink ()
 			return;
 		}
 		// self.think = cu_void_fall_hitbottom;
-		game::self ().set (&qfields::think, G->cu_void_fall_hitbottom);
+		game::self ().set (&qfields::think, game::Fn (fnum::cu_void_fall_hitbottom));
 		// self.nextthink = self.cu_pain_finished;
 		game::self ().set (&qfields::nextthink, E (G->self)->cu_pain_finished);
 		// return;
@@ -472,7 +475,7 @@ void cu_player_spawn_void_monitor (Ent self)
 	// cu_vmon.velocity = self.velocity;
 	Ent (cu_vmon).set (&qfields::velocity, self->velocity);
 	// cu_vmon.think = cu_player_void_monitor_think;
-	Ent (cu_vmon).set (&qfields::think, G->cu_player_void_monitor_think);
+	Ent (cu_vmon).set (&qfields::think, game::Fn (fnum::cu_player_void_monitor_think));
 	// cu_vmon.nextthink = time;
 	Ent (cu_vmon).set (&qfields::nextthink, G->time);
 	// }
@@ -491,7 +494,7 @@ void cu_void_trigger_touch ()
 		// cu_e = other.owner;
 		cu_e = E (G->other)->owner.ofs ();
 		// other.think = cu_SUB_Remove;
-		G->other.set (&qfields::think, G->cu_SUB_Remove);
+		G->other.set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 		// cu_e.movetype = cu_MOVETYPE_TOSS; // so gib head doesn't bounce 'out' of the fog
 		Ent (cu_e).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 		// if (cu_e.cu_customflags & cu_CFL_PLUNGE) return;
@@ -538,7 +541,7 @@ s812537:
 	// cu_fall.nextthink = time + 0.05;
 	Ent (cu_fall).set (&qfields::nextthink, G->time + 0.0500000007f);
 	// cu_fall.think = cu_void_fallthink;
-	Ent (cu_fall).set (&qfields::think, G->cu_void_fallthink);
+	Ent (cu_fall).set (&qfields::think, game::Fn (fnum::cu_void_fallthink));
 	// cu_fall.enemy = cu_e;
 	Ent (cu_fall).set (&qfields::enemy, Ent (cu_e));
 	// cu_fall.owner = self.owner;
@@ -703,7 +706,7 @@ void cu_void_lock (Ent self, float cu_unlock)
 		// self.solid = cu_SOLID_TRIGGER;
 		self.set (&qfields::solid, qk::SOLID_TRIGGER);
 		// self.enemy.touch = cu_void_trigger_touch;
-		self->enemy.set (&qfields::touch, G->cu_void_trigger_touch);
+		self->enemy.set (&qfields::touch, game::Fn (fnum::cu_void_trigger_touch));
 		// self.cu_buddy.modelindex = self.modelindex;
 		self->cu_buddy.set (&qfields::modelindex, self->modelindex);
 		// self.flags = cu_not(self.flags, cu_CFL_LOCKED);
@@ -722,7 +725,7 @@ void cu_void_lock (Ent self, float cu_unlock)
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.enemy.touch = cu_SUB_Null;
-	self->enemy.set (&qfields::touch, G->cu_SUB_Null);
+	self->enemy.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// self.cu_buddy.modelindex = 0;
 	self->cu_buddy.set (&qfields::modelindex, 0.0f);
 	// self.flags |= cu_CFL_LOCKED;
@@ -787,7 +790,7 @@ void cu_func_void (Ent self)
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// self.touch = cu_void_func_touch;
-	self.set (&qfields::touch, G->cu_void_func_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_void_func_touch));
 	// self.lip = cu_zeroconvertdefault(self.lip, 32);
 	self.set (&qfields::lip, qc::cu_zeroconvertdefault (self->lip, 32.0f));
 	// cu_offset = cu_VEC_UP * self.lip;
@@ -830,7 +833,7 @@ void cu_func_void (Ent self)
 	// self.enemy.owner = self;
 	self->enemy.set (&qfields::owner, self);
 	// self.enemy.touch = cu_void_trigger_touch;
-	self->enemy.set (&qfields::touch, G->cu_void_trigger_touch);
+	self->enemy.set (&qfields::touch, game::Fn (fnum::cu_void_trigger_touch));
 	// self.enemy.height = self.height + 32;
 	self->enemy.set (&qfields::height, self->height + 32.0f);
 	// self.enemy.wait = self.delay; // if trigger has 'delay' field it adds a delay to its own usetargets
@@ -854,7 +857,7 @@ void cu_func_void (Ent self)
 	             (self->mins + cu_offset) - glm::vec3 (0.0f, 0.0f, 32.0f),
 	             (self->maxs + cu_offset) + glm::vec3 (0.0f, 0.0f, 32.0f));
 	// self.cu_lock = cu_void_lock;
-	self.set (&qfields::cu_lock, G->cu_void_lock);
+	self.set (&qfields::cu_lock, game::Fn (fnum::cu_void_lock));
 	// }
 }
 } // namespace qc

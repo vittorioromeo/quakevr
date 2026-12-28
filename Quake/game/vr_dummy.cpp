@@ -90,6 +90,8 @@ constexpr int vr_dummy_attack_toggle_think = 4681;
 constexpr int vr_dummy_attack_toggle_use = 4682;
 constexpr int vr_dummy_attack_toggle = 4683;
 constexpr int VR_Dummy_Nearest = 4684;
+constexpr int SUB_Null = 879;
+constexpr int superspike_touch = 2889;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -271,7 +273,7 @@ Str VR_Dummy_ProjectileName (Ent e)
 	// if(c == "spike")             { return e.touch == superspike_touch ? "super nail" : "nail"; }
 	if (QCPP_SEQ (c, qstr::spike))
 	{
-		if (E (e)->touch == G->superspike_touch)
+		if (E (e)->touch == game::Fn (fnum::superspike_touch))
 		{
 			ternary = qstr::super_nail.id ();
 			return Str (ternary);
@@ -2309,13 +2311,13 @@ void VR_Dummy_Setup (float xType)
 	// self.netname = "training dummy";
 	game::self ().set (&qfields::netname, qstr::training_dummy);
 	// self.th_pain = vr_dummy_pain;
-	game::self ().set (&qfields::th_pain, G->vr_dummy_pain);
+	game::self ().set (&qfields::th_pain, game::Fn (fnum::vr_dummy_pain));
 	// self.th_die = vr_dummy_die;
-	game::self ().set (&qfields::th_die, G->vr_dummy_die);
+	game::self ().set (&qfields::th_die, game::Fn (fnum::vr_dummy_die));
 	// self.frame = vr_dt_stand;
 	game::self ().set (&qfields::frame, G->vr_dt_stand);
 	// self.think = vr_dummy_think;
-	game::self ().set (&qfields::think, G->vr_dummy_think);
+	game::self ().set (&qfields::think, game::Fn (fnum::vr_dummy_think));
 	// self.nextthink = time + 0.05;
 	game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -2529,7 +2531,7 @@ void VR_Dummy_Die (int d, float xHealth)
 	// VR_Dummy_ShowBoard(n, TRUE);
 	qc::VR_Dummy_ShowBoard (Ent (n), 1.0f);
 	// n.think = VR_Dummy_Return;
-	Ent (n).set (&qfields::think, G->VR_Dummy_Return);
+	Ent (n).set (&qfields::think, game::Fn (fnum::VR_Dummy_Return));
 	// n.nextthink = time + max(0.1, cvar_hget(cvarh_vr_dummy_gib_respawn));
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_dummy_gib_respawn);
 	F (OFS_RETURN) = qbi::max_ (0.100000001f, F (OFS_RETURN));
@@ -2557,7 +2559,7 @@ void VR_Dummy_Die (int d, float xHealth)
 	// d.velocity = '0 0 0';
 	Ent (d).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// d.think = SUB_Null; // (its death code's frames take over: never vr_dummy_think again)
-	Ent (d).set (&qfields::think, G->SUB_Null);
+	Ent (d).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// d.nextthink = 0;
 	Ent (d).set (&qfields::nextthink, 0.0f);
 	// d.vr_dummy_painframe = 0;
@@ -2594,7 +2596,7 @@ float VR_Dummy_Killed (Ent d)
 		return 0.0f;
 	}
 	// if(d.th_die != vr_dummy_die)
-	if (E (d)->th_die != G->vr_dummy_die)
+	if (E (d)->th_die != game::Fn (fnum::vr_dummy_die))
 	{
 		// d.vr_dummy_th_die = d.th_die;
 		d.set (&qfields::vr_dummy_th_die, E (d)->th_die);
@@ -2623,7 +2625,7 @@ void vr_dummy_start (Ent self)
 	// VR_Dummy_ShowBoard(self, FALSE);
 	qc::VR_Dummy_ShowBoard (self, 0.0f);
 	// self.think = vr_dummy_think;
-	self.set (&qfields::think, G->vr_dummy_think);
+	self.set (&qfields::think, game::Fn (fnum::vr_dummy_think));
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -2654,7 +2656,7 @@ void vr_dummy ()
 	// VR_Dummy_Setup(VR_Dummy_Wanted());
 	qc::VR_Dummy_Setup (qc::VR_Dummy_Wanted ());
 	// self.think = vr_dummy_start;
-	game::self ().set (&qfields::think, G->vr_dummy_start);
+	game::self ().set (&qfields::think, game::Fn (fnum::vr_dummy_start));
 	// self.nextthink = time + 0.1 + random() * 0.1;
 	t0 = QI (G->time + 0.100000001f);
 	t1 = qbi::random () * 0.100000001f;
@@ -2805,7 +2807,7 @@ void vr_dummy_attack_toggle (Ent self)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.use = vr_dummy_attack_toggle_use;
-	self.set (&qfields::use, G->vr_dummy_attack_toggle_use);
+	self.set (&qfields::use, game::Fn (fnum::vr_dummy_attack_toggle_use));
 	// self.vr_dummy_label = worldtext_hmake();
 	bi::worldtext_hmake ();
 	self.set (&qfields::vr_dummy_label, F (OFS_RETURN));
@@ -2830,7 +2832,7 @@ void vr_dummy_attack_toggle (Ent self)
 	// vr_dummy_attack_toggle_show();
 	qc::vr_dummy_attack_toggle_show (self);
 	// self.think = vr_dummy_attack_toggle_think;
-	self.set (&qfields::think, G->vr_dummy_attack_toggle_think);
+	self.set (&qfields::think, game::Fn (fnum::vr_dummy_attack_toggle_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };

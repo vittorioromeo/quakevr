@@ -58,6 +58,8 @@ constexpr int rotate_door_reversedirection = 7080;
 constexpr int rotate_door_group_reversedirection = 7081;
 constexpr int rotate_door_use = 7082;
 constexpr int func_rotate_door = 7083;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -118,7 +120,7 @@ void info_rotate (Ent self)
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = SUB_Remove;
-	self.set (&qfields::think, G->SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// };
 }
 
@@ -402,7 +404,7 @@ void rotate_entity_think (Ent self)
 			// self.state = STATE_INACTIVE;
 			self.set (&qfields::state, qk::STATE_INACTIVE);
 			// self.think = SUB_Null;
-			self.set (&qfields::think, G->SUB_Null);
+			self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 			// return;
 			return;
 		}
@@ -448,7 +450,7 @@ void rotate_entity_use (Ent self)
 		// self.state = STATE_INACTIVE;
 		self.set (&qfields::state, qk::STATE_INACTIVE);
 		// self.think = SUB_Null;
-		self.set (&qfields::think, G->SUB_Null);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// };
 		return;
 	}
@@ -456,7 +458,7 @@ void rotate_entity_use (Ent self)
 	if (self->state == qk::STATE_INACTIVE)
 	{
 		// self.think = rotate_entity_think;
-		self.set (&qfields::think, G->rotate_entity_think);
+		self.set (&qfields::think, game::Fn (fnum::rotate_entity_think));
 		// self.nextthink = time + 0.02;
 		self.set (&qfields::nextthink, G->time + 0.0199999996f);
 		// self.ltime = time;
@@ -507,7 +509,7 @@ void rotate_entity_firstthink (Ent self)
 		// self.state = STATE_ACTIVE;
 		self.set (&qfields::state, 0.0f);
 		// self.think = rotate_entity_think;
-		self.set (&qfields::think, G->rotate_entity_think);
+		self.set (&qfields::think, game::Fn (fnum::rotate_entity_think));
 		// self.nextthink = time + 0.02;
 		self.set (&qfields::nextthink, G->time + 0.0199999996f);
 		// self.ltime = time;
@@ -519,10 +521,10 @@ void rotate_entity_firstthink (Ent self)
 	{
 		self.set (&qfields::state, qk::STATE_INACTIVE);
 		// self.think = SUB_Null;
-		self.set (&qfields::think, G->SUB_Null);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// self.use = rotate_entity_use;
 	}
-	self.set (&qfields::use, G->rotate_entity_use);
+	self.set (&qfields::use, game::Fn (fnum::rotate_entity_use));
 	// };
 }
 
@@ -560,7 +562,7 @@ void func_rotate_entity (Ent self)
 		self.set (&qfields::cnt, 1.0f / self->speed);
 	}
 	// self.think = rotate_entity_firstthink;
-	self.set (&qfields::think, G->rotate_entity_firstthink);
+	self.set (&qfields::think, game::Fn (fnum::rotate_entity_firstthink));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.ltime = time;
@@ -677,7 +679,7 @@ void rotate_train_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_train_use);
 	// if(self.think1 != rotate_train_find)
-	if (E (G->self)->think1 != G->rotate_train_find)
+	if (E (G->self)->think1 != game::Fn (fnum::rotate_train_find))
 	{
 		// if(self.velocity != '0 0 0')
 		if (qvne (E (G->self)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -733,7 +735,7 @@ void rotate_train_wait (Ent self)
 	t0 = QI (self->ltime + E (self->goalentity)->wait);
 	self.set (&qfields::endtime, QF (t0));
 	// self.think1 = rotate_train_next;
-	self.set (&qfields::think1, G->rotate_train_next);
+	self.set (&qfields::think1, game::Fn (fnum::rotate_train_next));
 	// };
 }
 
@@ -773,7 +775,7 @@ void rotate_train_stop (Ent self)
 	// self.dmg = 0;
 	self.set (&qfields::dmg, 0.0f);
 	// self.think1 = rotate_train_next;
-	self.set (&qfields::think1, G->rotate_train_next);
+	self.set (&qfields::think1, game::Fn (fnum::rotate_train_next));
 	// };
 }
 
@@ -820,19 +822,19 @@ void rotate_train_next ()
 	if ((float)((int)E (targ)->spawnflags & (int)qk::STOP) != 0.0f)
 	{
 		// self.think1 = rotate_train_stop;
-		self.set (&qfields::think1, G->rotate_train_stop);
+		self.set (&qfields::think1, game::Fn (fnum::rotate_train_stop));
 		// else if(targ.wait)
 	}
 	else if (E (targ)->wait != 0.0f)
 	{
 		// self.think1 = rotate_train_wait;
-		self.set (&qfields::think1, G->rotate_train_wait);
+		self.set (&qfields::think1, game::Fn (fnum::rotate_train_wait));
 		// else
 		// self.think1 = rotate_train_next;
 	}
 	else
 	{
-		self.set (&qfields::think1, G->rotate_train_next);
+		self.set (&qfields::think1, game::Fn (fnum::rotate_train_next));
 		// if(current.event != NULLSTR)
 	}
 	if (QI (QCPP_SNE (E (current)->event, I (616))))
@@ -1034,7 +1036,7 @@ void rotate_train_find (Ent self)
 	// RotateTargetsFinal();
 	qc::RotateTargetsFinal (self);
 	// self.think1 = rotate_train_next;
-	self.set (&qfields::think1, G->rotate_train_next);
+	self.set (&qfields::think1, game::Fn (fnum::rotate_train_next));
 	// if(!self.targetname)
 	if (QCPP_SNOT (self->targetname))
 	{
@@ -1155,7 +1157,7 @@ void func_rotate_train (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.use = rotate_train_use;
-	self.set (&qfields::use, G->rotate_train_use);
+	self.set (&qfields::use, game::Fn (fnum::rotate_train_use));
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// setsize(self, self.mins, self.maxs);
@@ -1169,9 +1171,9 @@ void func_rotate_train (Ent self)
 	// self.endtime = self.ltime + 0.1;
 	self.set (&qfields::endtime, self->ltime + 0.100000001f);
 	// self.think = rotate_train_think;
-	self.set (&qfields::think, G->rotate_train_think);
+	self.set (&qfields::think, game::Fn (fnum::rotate_train_think));
 	// self.think1 = rotate_train_find;
-	self.set (&qfields::think1, G->rotate_train_find);
+	self.set (&qfields::think1, game::Fn (fnum::rotate_train_find));
 	// self.state = STATE_FIND;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.duration = 1;        // 1 / duration
@@ -1307,13 +1309,13 @@ void func_movewall (Ent self)
 	{
 		self.set (&qfields::solid, qk::SOLID_BSP);
 		// self.blocked = movewall_blocked;
-		self.set (&qfields::blocked, G->movewall_blocked);
+		self.set (&qfields::blocked, game::Fn (fnum::movewall_blocked));
 		// if(self.spawnflags & TOUCH)
 	}
 	if ((float)((int)self->spawnflags & (int)qk::TOUCH) != 0.0f)
 	{
 		// self.touch = movewall_touch;
-		self.set (&qfields::touch, G->movewall_touch);
+		self.set (&qfields::touch, game::Fn (fnum::movewall_touch));
 	}
 	// setmodel(self,self.model);
 	bi::setmodel (self, self->model);
@@ -1324,7 +1326,7 @@ void func_movewall (Ent self)
 		self.set (&qfields::model, G->string_null);
 	}
 	// self.think = movewall_think;
-	self.set (&qfields::think, G->movewall_think);
+	self.set (&qfields::think, game::Fn (fnum::movewall_think));
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// self.ltime = time;
@@ -1351,7 +1353,7 @@ void rotate_object (Ent self)
 	// setsize(self, self.mins, self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// };
 }
 
@@ -1392,7 +1394,7 @@ void rotate_door_think2 ()
 	}
 	qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->noise3.bits ())), 1.0f, qk::ATTN_NORM);
 	// self.think = SUB_Null;
-	game::self ().set (&qfields::think, G->SUB_Null);
+	game::self ().set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// RotateTargetsFinal();
 	qc::RotateTargetsFinal (game::self ());
 	// };
@@ -1424,7 +1426,7 @@ void rotate_door_think (Ent self)
 		// RotateTargets();
 		qc::RotateTargets (self);
 		// self.think = rotate_door_think2;
-		self.set (&qfields::think, G->rotate_door_think2);
+		self.set (&qfields::think, game::Fn (fnum::rotate_door_think2));
 		// self.nextthink = time + 0.01;
 	}
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
@@ -1466,7 +1468,7 @@ void rotate_door_reversedirection (Ent self)
 	v0 = (self->dest - start) * (1.0f / self->speed);
 	self.set (&qfields::rotate, v0);
 	// self.think = rotate_door_think;
-	self.set (&qfields::think, G->rotate_door_think);
+	self.set (&qfields::think, game::Fn (fnum::rotate_door_think));
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// self.endtime = time + self.speed - (self.endtime - time);
@@ -1558,7 +1560,7 @@ void rotate_door_use (Ent self)
 	v0 = (self->dest - start) * (1.0f / self->speed);
 	self.set (&qfields::rotate, v0);
 	// self.think = rotate_door_think;
-	self.set (&qfields::think, G->rotate_door_think);
+	self.set (&qfields::think, game::Fn (fnum::rotate_door_think));
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.endtime = time + self.speed;
@@ -1701,9 +1703,9 @@ void func_rotate_door (Ent self)
 	// self.state = STATE_CLOSED;
 	self.set (&qfields::state, qk::STATE_CLOSED);
 	// self.use = rotate_door_use;
-	self.set (&qfields::use, G->rotate_door_use);
+	self.set (&qfields::use, game::Fn (fnum::rotate_door_use));
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// };
 }
 } // namespace qc

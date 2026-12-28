@@ -53,6 +53,7 @@ constexpr int VR_TestCut_Frame = 3521;
 constexpr int VR_TestCut = 3522;
 constexpr int VR_Limb_TestFrame = 3523;
 constexpr int VR_Gore_TestCrowd = 3524;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1306,7 +1307,7 @@ void VR_Limb_Test (float xTest)
 			// m.frame = 17;
 			QSETF (m, fld::frame, 239675, 17.0f);
 			// m.think = SUB_Null;
-			QSETI (m, fld::think, 239677, G->SUB_Null);
+			QSETI (m, fld::think, 239677, game::Fn (fnum::SUB_Null));
 			// m.nextthink = 0;
 			QSETF (m, fld::nextthink, 239679, 0.0f);
 			// m.velocity = '0 0 0';

@@ -21,9 +21,7 @@ struct qgv_ad_ad_mon_gargoyle
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[55];
+	int _23899[181];
 	float ad_gibpoison; // 24080
 	int _24081[743];
 	int ad_SOUND_EMPTY; // 24824
@@ -34,36 +32,6 @@ struct qgv_ad_ad_mon_gargoyle
 	int ad_MODEL_PROJ_GARGOYLE; // 24931
 	int ad_MODEL_PROJ_GARGBALLGRN; // 24932
 	int ad_MODEL_PROJ_GARGOYLEGRN; // 24933
-	int _24934[1700];
-	game::Fn ad_GargoyleCheckAttack; // 26634
-	int _26635[5413];
-	game::Fn ad_garg_idle1; // 32048
-	int _32049[9];
-	game::Fn ad_garg_walk1; // 32058
-	int _32059[9];
-	game::Fn ad_garg_run1; // 32068
-	int _32069[9];
-	game::Fn ad_garg_fbthrow; // 32078
-	int _32079[1];
-	game::Fn ad_garg_fire1; // 32080
-	int _32081[9];
-	game::Fn ad_garg_perch1; // 32090
-	int _32091[11];
-	game::Fn ad_garg_wakeup1; // 32102
-	int _32103[5];
-	game::Fn ad_gargoyle_wakeup; // 32108
-	game::Fn ad_gargoyle_statue; // 32109
-	int _32110[1];
-	game::Fn ad_gargoyle_grow1; // 32111
-	int _32112[9];
-	game::Fn ad_gargoyle_grow; // 32121
-	game::Fn ad_garg_pain1; // 32122
-	int _32123[4];
-	game::Fn ad_garg_pain; // 32127
-	game::Fn ad_garg_death1; // 32128
-	int _32129[7];
-	game::Fn ad_garg_die; // 32136
-	game::Fn ad_setup_gargoyle; // 32137
 };
 
 #endif

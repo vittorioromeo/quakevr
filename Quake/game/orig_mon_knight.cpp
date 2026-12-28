@@ -132,6 +132,9 @@ constexpr int knight_die = 5601;
 constexpr int knight_pause = 5602;
 constexpr int knight_pause1 = 5603;
 constexpr int monster_knight = 5604;
+constexpr int FoundTarget = 629;
+constexpr int SUB_Null = 879;
+constexpr int knight_start = 8389;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -262,14 +265,14 @@ void knight_pain (Ent self, Ent, float)
 	if (r < 0.850000024f)
 	{
 		// knight_pain1();
-		game::playFrame (G->knight_pain1);
+		game::playFrame (game::Fn (fnum::knight_pain1));
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// };
 		return;
 	}
 	// knight_painb1();
-	game::playFrame (G->knight_painb1, self);
+	game::playFrame (game::Fn (fnum::knight_painb1), self);
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// };
@@ -350,12 +353,12 @@ void knight_die ()
 	if (QI (t0))
 	{
 		// knight_die1();
-		game::playFrame (G->knight_die1);
+		game::playFrame (game::Fn (fnum::knight_die1));
 		// };
 		return;
 	}
 	// knight_dieb1();
-	game::playFrame (G->knight_dieb1);
+	game::playFrame (game::Fn (fnum::knight_dieb1));
 	// };
 }
 
@@ -370,27 +373,27 @@ void knight_pause (Ent self)
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.th_stand = knight_stand1;
-	self.set (&qfields::th_stand, G->knight_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::knight_stand1));
 	// self.th_walk = knight_walk1;
-	self.set (&qfields::th_walk, G->knight_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::knight_walk1));
 	// self.th_run = knight_run1;
-	self.set (&qfields::th_run, G->knight_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::knight_run1));
 	// self.th_melee = knight_atk1;
-	self.set (&qfields::th_melee, G->knight_atk1);
+	self.set (&qfields::th_melee, game::Fn (fnum::knight_atk1));
 	// self.th_pain = knight_pain;
-	self.set (&qfields::th_pain, G->knight_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::knight_pain));
 	// self.th_die = knight_die;
-	self.set (&qfields::th_die, G->knight_die);
+	self.set (&qfields::th_die, game::Fn (fnum::knight_die));
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// self.think = knight_run1;
-	self.set (&qfields::think, G->knight_run1);
+	self.set (&qfields::think, game::Fn (fnum::knight_run1));
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = FoundTarget;
-	self.set (&qfields::think, G->FoundTarget);
+	self.set (&qfields::think, game::Fn (fnum::FoundTarget));
 	// self.delay = 0;
 	self.set (&qfields::delay, 0.0f);
 	// };
@@ -404,9 +407,9 @@ void knight_pause1 (Ent self)
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.use = knight_pause;
-	self.set (&qfields::use, G->knight_pause);
+	self.set (&qfields::use, game::Fn (fnum::knight_pause));
 	// self.think = knight_pause1;
-	self.set (&qfields::think, G->knight_pause1);
+	self.set (&qfields::think, game::Fn (fnum::knight_pause1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -439,7 +442,7 @@ void monster_knight ()
 		return;
 	}
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_knight, $painb9, knight_painb9); // VR: knocked down (vr_knockdown.qc): low: painb9 on rises
-	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_knight, 39.0f, G->knight_painb9);
+	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_knight, 39.0f, game::Fn (fnum::knight_painb9));
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -510,7 +513,7 @@ void monster_knight ()
 	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = knight_start;
-		game::self ().set (&qfields::use, G->knight_start);
+		game::self ().set (&qfields::use, game::Fn (fnum::knight_start));
 		// return;
 		return;
 	}
@@ -550,30 +553,30 @@ void monster_knight ()
 			return;
 		}
 		// self.use = knight_pause;
-		game::self ().set (&qfields::use, G->knight_pause);
+		game::self ().set (&qfields::use, game::Fn (fnum::knight_pause));
 		// self.th_stand = knight_pause1;
-		game::self ().set (&qfields::th_stand, G->knight_pause1);
+		game::self ().set (&qfields::th_stand, game::Fn (fnum::knight_pause1));
 		// self.th_walk = knight_pause1;
-		game::self ().set (&qfields::th_walk, G->knight_pause1);
+		game::self ().set (&qfields::th_walk, game::Fn (fnum::knight_pause1));
 		// self.th_run = knight_pause1;
-		game::self ().set (&qfields::th_run, G->knight_pause1);
+		game::self ().set (&qfields::th_run, game::Fn (fnum::knight_pause1));
 		// walkmonster_start();
 		qc::walkmonster_start (game::self ());
 		// };
 		return;
 	}
 	// self.th_stand = knight_stand1;
-	game::self ().set (&qfields::th_stand, G->knight_stand1);
+	game::self ().set (&qfields::th_stand, game::Fn (fnum::knight_stand1));
 	// self.th_walk = knight_walk1;
-	game::self ().set (&qfields::th_walk, G->knight_walk1);
+	game::self ().set (&qfields::th_walk, game::Fn (fnum::knight_walk1));
 	// self.th_run = knight_run1;
-	game::self ().set (&qfields::th_run, G->knight_run1);
+	game::self ().set (&qfields::th_run, game::Fn (fnum::knight_run1));
 	// self.th_melee = knight_atk1;
-	game::self ().set (&qfields::th_melee, G->knight_atk1);
+	game::self ().set (&qfields::th_melee, game::Fn (fnum::knight_atk1));
 	// self.th_pain = knight_pain;
-	game::self ().set (&qfields::th_pain, G->knight_pain);
+	game::self ().set (&qfields::th_pain, game::Fn (fnum::knight_pain));
 	// self.th_die = knight_die;
-	game::self ().set (&qfields::th_die, G->knight_die);
+	game::self ().set (&qfields::th_die, game::Fn (fnum::knight_die));
 	// walkmonster_start();
 	qc::walkmonster_start (game::self ());
 	// };

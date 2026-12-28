@@ -19,9 +19,7 @@ struct qgv_ad_ad_mon_dfury
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[853];
+	int _23899[979];
 	int ad_MODEL_PROJ_FURY1; // 24878
 	int ad_MODEL_PROJ_FURY2; // 24879
 	int _24880[26];
@@ -30,61 +28,6 @@ struct qgv_ad_ad_mon_dfury
 	int ad_GIB_SOUND_HEAVY2; // 26372
 	int ad_GIB_SOUND_METALA; // 26373
 	int ad_GIB_SOUND_METALB; // 26374
-	int _26375[270];
-	game::Fn ad_DFuryCheckAttack; // 26645
-	int _26646[3488];
-	game::Fn ad_dfury_standL1; // 30134
-	game::Fn ad_dfury_magic; // 30135
-	int _30136[2];
-	game::Fn ad_dfury_standB1; // 30138
-	int _30139[11];
-	game::Fn ad_dfury_standC1; // 30150
-	int _30151[19];
-	game::Fn ad_dfury_standRL1; // 30170
-	int _30171[18];
-	game::Fn ad_dfury_standLR1; // 30189
-	int _30190[17];
-	game::Fn ad_dfury_walk1; // 30207
-	int _30208[13];
-	game::Fn ad_dfury_run1; // 30221
-	int _30222[5];
-	game::Fn ad_dfury_slice1; // 30227
-	int _30228[10];
-	game::Fn ad_dfury_smash1; // 30238
-	int _30239[10];
-	game::Fn ad_dfury_lswing3; // 30249
-	game::Fn ad_dfury_rswing1; // 30250
-	game::Fn ad_dfury_rswing3; // 30251
-	int _30252[5];
-	game::Fn ad_dfury_lswing1; // 30257
-	int _30258[5];
-	game::Fn ad_dfury_JumpTouch; // 30263
-	game::Fn ad_dfury_lunge1; // 30264
-	int _30265[2];
-	game::Fn ad_dfury_lunge4; // 30267
-	int _30268[4];
-	game::Fn ad_dfury_lunge9; // 30272
-	int _30273[6];
-	game::Fn ad_dfury_watk1; // 30279
-	int _30280[20];
-	game::Fn ad_dfury_melee; // 30300
-	int _30301[2];
-	game::Fn ad_dfury_attachment_finish; // 30303
-	int _30304[2];
-	game::Fn ad_dfury_magica1; // 30306
-	int _30307[14];
-	game::Fn ad_dfury_magicb1; // 30321
-	int _30322[12];
-	game::Fn ad_dfury_painA1; // 30334
-	int _30335[4];
-	game::Fn ad_dfury_painD1; // 30339
-	int _30340[10];
-	game::Fn ad_dfury_pain; // 30350
-	game::Fn ad_dfury_die1; // 30351
-	int _30352[15];
-	game::Fn ad_dfury_dieb1; // 30367
-	int _30368[13];
-	game::Fn ad_dfury_die; // 30381
 };
 
 #endif

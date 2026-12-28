@@ -269,6 +269,9 @@ constexpr int zombie_lay12_pain = 6481;
 constexpr int zombie_lay = 6482;
 constexpr int monster_zombie_precache = 6483;
 constexpr int monster_zombie = 6484;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int zombie_start2 = 8401;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -335,7 +338,7 @@ void zombie_lurk ()
 		if (self->pain_finished < G->time)
 		{
 			// self.think = zombie_escape1;
-			self.set (&qfields::think, G->zombie_escape1);
+			self.set (&qfields::think, game::Fn (fnum::zombie_escape1));
 			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
 			// return;
@@ -467,7 +470,7 @@ void ZombieGrenadeTouch ()
 	// self.avelocity = '0 0 0';
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Remove;
-	game::self ().set (&qfields::touch, G->SUB_Remove);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Remove));
 	// };
 }
 
@@ -520,11 +523,11 @@ void ZombieFireGrenade (Ent self, glm::vec3 st)
 	// missile.avelocity = '3000 1000 2000';
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (3000.0f, 1000.0f, 2000.0f));
 	// missile.touch = ZombieGrenadeTouch;
-	Ent (missile).set (&qfields::touch, G->ZombieGrenadeTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::ZombieGrenadeTouch));
 	// missile.nextthink = time + 2.5;
 	Ent (missile).set (&qfields::nextthink, G->time + 2.5f);
 	// missile.think = SUB_Remove;
-	Ent (missile).set (&qfields::think, G->SUB_Remove);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// setmodel(missile, "progs/zom_gib.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_zom_gib_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -541,7 +544,7 @@ static void zombie_atta13_act (Ent self)
 	// void() zombie_atta13    =[    $atta13,    zombie_run1    ] {
 	bool t0;
 	// if(VR_AimCone_Wait(zombie_atta13, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->zombie_atta13, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::zombie_atta13), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -558,7 +561,7 @@ static void zombie_attb14_act (Ent self)
 	// void() zombie_attb14    =[    $attb13,    zombie_run1    ] {
 	bool t0;
 	// if(VR_AimCone_Wait(zombie_attb14, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->zombie_attb14, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::zombie_attb14), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -575,7 +578,7 @@ static void zombie_attc12_act (Ent self)
 	// void() zombie_attc12    =[    $attc12,    zombie_run1        ] {
 	bool t0;
 	// if(VR_AimCone_Wait(zombie_attc12, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->zombie_attc12, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::zombie_attc12), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -599,7 +602,7 @@ void zombie_missile ()
 	if (r < 0.300000012f)
 	{
 		// zombie_atta1();
-		game::playFrame (G->zombie_atta1);
+		game::playFrame (game::Fn (fnum::zombie_atta1));
 		// };
 		return;
 	}
@@ -607,12 +610,12 @@ void zombie_missile ()
 	if (r < 0.600000024f)
 	{
 		// zombie_attb1();
-		game::playFrame (G->zombie_attb1);
+		game::playFrame (game::Fn (fnum::zombie_attb1));
 		// };
 		return;
 	}
 	// zombie_attc1();
-	game::playFrame (G->zombie_attc1);
+	game::playFrame (game::Fn (fnum::zombie_attc1));
 	// };
 }
 
@@ -712,7 +715,7 @@ static void zombie_paine12_act (Ent self)
 	if (!t0)
 	{
 		// self.think = zombie_paine11;
-		self.set (&qfields::think, G->zombie_paine11);
+		self.set (&qfields::think, game::Fn (fnum::zombie_paine11));
 		// zombie_lie(); // QVR: (stock: not solid; it could lie there for good, untouchable)
 		qc::zombie_lie (self);
 		// return;
@@ -768,7 +771,7 @@ void zombie_fall (Ent attacker)
 		return;
 	}
 	// zombie_paine1();
-	game::playFrame (G->zombie_paine1, self);
+	game::playFrame (game::Fn (fnum::zombie_paine1), self);
 	// };
 }
 
@@ -835,7 +838,7 @@ void zombie_pain (Ent attacker, float take)
 	if (r < 0.25f)
 	{
 		// zombie_paina1();
-		game::playFrame (G->zombie_paina1, self);
+		game::playFrame (game::Fn (fnum::zombie_paina1), self);
 		// };
 		return;
 	}
@@ -843,7 +846,7 @@ void zombie_pain (Ent attacker, float take)
 	if (r < 0.5f)
 	{
 		// zombie_painb1();
-		game::playFrame (G->zombie_painb1, self);
+		game::playFrame (game::Fn (fnum::zombie_painb1), self);
 		// };
 		return;
 	}
@@ -851,12 +854,12 @@ void zombie_pain (Ent attacker, float take)
 	if (r < 0.75f)
 	{
 		// zombie_painc1();
-		game::playFrame (G->zombie_painc1, self);
+		game::playFrame (game::Fn (fnum::zombie_painc1), self);
 		// };
 		return;
 	}
 	// zombie_paind1();
-	game::playFrame (G->zombie_paind1, self);
+	game::playFrame (game::Fn (fnum::zombie_paind1), self);
 	// };
 }
 
@@ -871,7 +874,7 @@ float VR_Zombie_SawDown (Ent z)
 	t0 = QI (QCPP_SEQ (E (z)->classname, qstr::monster_zombie));
 	if (t0)
 	{
-		t1 = QI (E (z)->th_pain == G->zombie_pain);
+		t1 = QI (E (z)->th_pain == game::Fn (fnum::zombie_pain));
 	}
 	t0 = QI (QF (t0) && QF (t1));
 	if (t0)
@@ -898,7 +901,7 @@ float VR_Zombie_SawHurt (Ent z, float hurt)
 	t0 = QI (QCPP_SNE (E (z)->classname, qstr::monster_zombie));
 	if (!t0)
 	{
-		t1 = QI (E (z)->th_pain != G->zombie_pain);
+		t1 = QI (E (z)->th_pain != game::Fn (fnum::zombie_pain));
 	}
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
@@ -966,17 +969,17 @@ void zombie_wake (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::zombie_wake);
 	// self.th_stand = zombie_stand1;
-	self.set (&qfields::th_stand, G->zombie_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::zombie_stand1));
 	// self.th_walk = zombie_walk1;
-	self.set (&qfields::th_walk, G->zombie_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::zombie_walk1));
 	// self.th_pain = zombie_pain;
-	self.set (&qfields::th_pain, G->zombie_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::zombie_pain));
 	// self.th_run = zombie_run1;
-	self.set (&qfields::th_run, G->zombie_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::zombie_run1));
 	// self.th_missile = zombie_missile;
-	self.set (&qfields::th_missile, G->zombie_missile);
+	self.set (&qfields::th_missile, game::Fn (fnum::zombie_missile));
 	// zombie_paine12();
-	game::playFrame (G->zombie_paine12, self);
+	game::playFrame (game::Fn (fnum::zombie_paine12), self);
 	// };
 }
 
@@ -1020,15 +1023,15 @@ static void zombie_escape16_act (Ent self)
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.th_stand = zombie_stand1;
-	self.set (&qfields::th_stand, G->zombie_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::zombie_stand1));
 	// self.th_walk = zombie_walk1;
-	self.set (&qfields::th_walk, G->zombie_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::zombie_walk1));
 	// self.th_pain = zombie_pain;
-	self.set (&qfields::th_pain, G->zombie_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::zombie_pain));
 	// self.th_run = zombie_run1;
-	self.set (&qfields::th_run, G->zombie_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::zombie_run1));
 	// self.th_missile = zombie_missile;
-	self.set (&qfields::th_missile, G->zombie_missile);
+	self.set (&qfields::th_missile, game::Fn (fnum::zombie_missile));
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
@@ -1050,7 +1053,7 @@ void zombie_escape (Ent self)
 		self.set (&qfields::pain_finished, G->time + self->delay);
 	}
 	// self.think = zombie_cruc1;
-	self.set (&qfields::think, G->zombie_cruc1);
+	self.set (&qfields::think, game::Fn (fnum::zombie_cruc1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1062,7 +1065,7 @@ void zombie_lay12_pain (Ent self, Ent, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::zombie_lay12_pain);
 	// zombie_lay12();
-	game::playFrame (G->zombie_lay12, self);
+	game::playFrame (game::Fn (fnum::zombie_lay12), self);
 	// }
 }
 
@@ -1073,9 +1076,9 @@ static void zombie_lay_act (Ent self)
 	// void() zombie_lay   =[ $paine11,   zombie_lay ]
 	int t0;
 	// self.th_stand = zombie_stand1;
-	self.set (&qfields::th_stand, G->zombie_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::zombie_stand1));
 	// self.th_pain = zombie_lay12_pain;
-	self.set (&qfields::th_pain, G->zombie_lay12_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::zombie_lay12_pain));
 	// self.nextthink = self.nextthink + 0.1;
 	self.set (&qfields::nextthink, self->nextthink + 0.100000001f);
 	// self.health = 60;
@@ -1085,7 +1088,7 @@ static void zombie_lay_act (Ent self)
 	if (t0)
 	{
 		// zombie_lay12();
-		game::playFrame (G->zombie_lay12, self);
+		game::playFrame (game::Fn (fnum::zombie_lay12), self);
 		// return;
 		return;
 	}
@@ -1174,17 +1177,17 @@ void monster_zombie ()
 	// self.health = 60;
 	game::self ().set (&qfields::health, 60.0f);
 	// self.th_stand = zombie_stand1;
-	game::self ().set (&qfields::th_stand, G->zombie_stand1);
+	game::self ().set (&qfields::th_stand, game::Fn (fnum::zombie_stand1));
 	// self.th_walk = zombie_walk1;
-	game::self ().set (&qfields::th_walk, G->zombie_walk1);
+	game::self ().set (&qfields::th_walk, game::Fn (fnum::zombie_walk1));
 	// self.th_run = zombie_run1;
-	game::self ().set (&qfields::th_run, G->zombie_run1);
+	game::self ().set (&qfields::th_run, game::Fn (fnum::zombie_run1));
 	// self.th_pain = zombie_pain;
-	game::self ().set (&qfields::th_pain, G->zombie_pain);
+	game::self ().set (&qfields::th_pain, game::Fn (fnum::zombie_pain));
 	// self.th_die = zombie_die;
-	game::self ().set (&qfields::th_die, G->zombie_die);
+	game::self ().set (&qfields::th_die, game::Fn (fnum::zombie_die));
 	// self.th_missile = zombie_missile;
-	game::self ().set (&qfields::th_missile, G->zombie_missile);
+	game::self ().set (&qfields::th_missile, game::Fn (fnum::zombie_missile));
 	// if(MG3_Campaign() && (self.spawnflags & MG3_ZOMBIE_CLOSE_THROW))
 	t0 = qc::MG3_Campaign ();
 	t1 = t0 != 0.0f;
@@ -1195,9 +1198,9 @@ void monster_zombie ()
 	if (t0 && t1)
 	{
 		// self.th_missile = SUB_Null; // QVR: Dawn of the Machine's spawnflag 128: it throws flesh only up close
-		game::self ().set (&qfields::th_missile, G->SUB_Null);
+		game::self ().set (&qfields::th_missile, game::Fn (fnum::SUB_Null));
 		// self.th_melee = zombie_missile;
-		game::self ().set (&qfields::th_melee, G->zombie_missile);
+		game::self ().set (&qfields::th_melee, game::Fn (fnum::zombie_missile));
 	}
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (game::self ());
@@ -1210,7 +1213,7 @@ void monster_zombie ()
 	if (t0 && t1)
 	{
 		// self.use = zombie_start2;
-		game::self ().set (&qfields::use, G->zombie_start2);
+		game::self ().set (&qfields::use, game::Fn (fnum::zombie_start2));
 		// return;
 		return;
 	}
@@ -1228,7 +1231,7 @@ void monster_zombie ()
 		// self.movetype = MOVETYPE_NONE;
 		game::self ().set (&qfields::movetype, 0.0f);
 		// zombie_cruc1();
-		game::playFrame (G->zombie_cruc1);
+		game::playFrame (game::Fn (fnum::zombie_cruc1));
 		qc::VR_Cruc_Setup (game::self ()); // QVR: it can be torn off its wall (vr_crucified.cpp)
 		// else if(MG3_Campaign() && (self.spawnflags & MG3_ZOMBIE_HANGING))
 	}
@@ -1247,7 +1250,7 @@ void monster_zombie ()
 			// setsize(self, '-16 -16 -24', '16 16 40');
 			bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 			// mg3_zombie_hang1();
-			game::playFrame (G->mg3_zombie_hang1);
+			game::playFrame (game::Fn (fnum::mg3_zombie_hang1));
 			// else if(!VR_OtherFlags() && (self.spawnflags & SPAWN_LYING))
 		}
 		else
@@ -1262,16 +1265,16 @@ void monster_zombie ()
 				// self.solid = SOLID_NOT;
 				game::self ().set (&qfields::solid, 0.0f);
 				// self.th_stand = zombie_sleep;
-				game::self ().set (&qfields::th_stand, G->zombie_sleep);
+				game::self ().set (&qfields::th_stand, game::Fn (fnum::zombie_sleep));
 				// self.th_run = zombie_wake;
-				game::self ().set (&qfields::th_run, G->zombie_wake);
+				game::self ().set (&qfields::th_run, game::Fn (fnum::zombie_wake));
 				// self.th_walk = zombie_wake;
-				game::self ().set (&qfields::th_walk, G->zombie_wake);
+				game::self ().set (&qfields::th_walk, game::Fn (fnum::zombie_wake));
 				// self.th_pain = asPainFn(zombie_wake);
-				I (OFS_RETURN) = qc::asPainFn (G->zombie_wake.num ());
+				I (OFS_RETURN) = qc::asPainFn (game::Fn (fnum::zombie_wake).num ());
 				game::self ().set (&qfields::th_pain, game::Fn (I (OFS_RETURN)));
 				// self.th_missile = zombie_wake;
-				game::self ().set (&qfields::th_missile, G->zombie_wake);
+				game::self ().set (&qfields::th_missile, game::Fn (fnum::zombie_wake));
 				// setsize(self, '-16 -16 -24', '16 16 -16');
 				bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, -16.0f));
 				// if(!VR_OtherFlags() && (self.spawnflags & SPAWN_AMBUSH))
@@ -1303,16 +1306,16 @@ void monster_zombie ()
 					// self.solid = SOLID_NOT;
 					game::self ().set (&qfields::solid, 0.0f);
 					// self.th_stand = zombie_cruc1;
-					game::self ().set (&qfields::th_stand, G->zombie_cruc1);
+					game::self ().set (&qfields::th_stand, game::Fn (fnum::zombie_cruc1));
 					// self.th_run = zombie_escape;
-					game::self ().set (&qfields::th_run, G->zombie_escape);
+					game::self ().set (&qfields::th_run, game::Fn (fnum::zombie_escape));
 					// self.th_walk = zombie_escape;
-					game::self ().set (&qfields::th_walk, G->zombie_escape);
+					game::self ().set (&qfields::th_walk, game::Fn (fnum::zombie_escape));
 					// self.th_pain = asPainFn(zombie_escape);
-					I (OFS_RETURN) = qc::asPainFn (G->zombie_escape.num ());
+					I (OFS_RETURN) = qc::asPainFn (game::Fn (fnum::zombie_escape).num ());
 					game::self ().set (&qfields::th_pain, game::Fn (I (OFS_RETURN)));
 					// self.th_missile = zombie_escape;
-					game::self ().set (&qfields::th_missile, G->zombie_escape);
+					game::self ().set (&qfields::th_missile, game::Fn (fnum::zombie_escape));
 					// if(!self.delay)
 					if (!QI (E (G->self)->delay))
 					{
@@ -1361,7 +1364,7 @@ void monster_zombie ()
 	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWN_LYINGDOWN))
 	{
 		// self.th_stand = zombie_lay;
-		game::self ().set (&qfields::th_stand, G->zombie_lay);
+		game::self ().set (&qfields::th_stand, game::Fn (fnum::zombie_lay));
 	}
 	// };
 }
@@ -1616,7 +1619,7 @@ static constexpr game::Frame frames_orig_mon_zombie[] = {
 	{fnum::zombie_escape16, 207, fnum::zombie_run1, zombie_escape16_act}, // $cruc_16
 
 	// orig_mon_zombie.qc:691
-	{fnum::zombie_lay12, 173, fnum::zombie_paine13, [] (Ent self) { QCPP_VM (); self.set (&qfields::th_pain, G->zombie_pain); }}, // $paine12
+	{fnum::zombie_lay12, 173, fnum::zombie_paine13, [] (Ent self) { QCPP_VM (); self.set (&qfields::th_pain, game::Fn (fnum::zombie_pain)); }}, // $paine12
 	{fnum::zombie_lay, 172, fnum::zombie_lay, zombie_lay_act}, // $paine11
 };
 // clang-format on

@@ -11,15 +11,8 @@ struct qgv_ad_ad_switchshad
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[25460];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[522];
+	int _32[25983];
 	int ad_shad_str[10]; // 26015
-	int _26025[3];
-	game::Fn ad_func_shadow_controller; // 26028
-	int _26029[1];
-	game::Fn ad_func_shadow_on; // 26030
-	game::Fn ad_func_shadow_off; // 26031
 };
 
 #endif

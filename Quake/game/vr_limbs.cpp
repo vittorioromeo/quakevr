@@ -89,6 +89,9 @@ constexpr int VR_Decap_BoltArm = 3444;
 constexpr int VR_Decap_ProjArm = 3445;
 constexpr int VR_Dismember_ThrownArm = 3446;
 constexpr int VR_Decap_QuadArm = 3447;
+constexpr int SUB_Remove = 881;
+constexpr int VR_Decap_FountainThink = 3371;
+constexpr int VR_Decap_ZombieDie = 3376;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -369,7 +372,7 @@ Ent VR_Limb_Throw (Ent c, Str m, float xBone, glm::vec3 xAt, glm::vec3 xAng, glm
 	// h.flags = 0;
 	Ent (h).set (&qfields::flags, 0.0f);
 	// h.think = SUB_Remove;
-	Ent (h).set (&qfields::think, G->SUB_Remove);
+	Ent (h).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// h.nextthink = time + 10;
 	Ent (h).set (&qfields::nextthink, G->time + 10.0f);
 	// h.vr_limb_bone = xBone;
@@ -638,7 +641,7 @@ void VR_Limb_EndFountain (Ent h, Ent c, float xBone, float xHead)
 	Ent (f).set (&qfields::delay,
 	             qc::VR_Dummy_Clean (c) != 0.0f || qc::VR_Hit_Statue (c) != 0.0f ? 0.0f : qvr::vr_limbs_end_stream_time.value);
 	// f.think = VR_Limb_EndFountainThink;
-	Ent (f).set (&qfields::think, G->VR_Limb_EndFountainThink);
+	Ent (f).set (&qfields::think, game::Fn (fnum::VR_Limb_EndFountainThink));
 	// f.nextthink = time;
 	Ent (f).set (&qfields::nextthink, G->time);
 	// f.dest = h.origin + modelpoint(h, h.angles, end);
@@ -874,7 +877,7 @@ void VR_Limb_Stump (Ent e, float xBone, glm::vec3 xVel, float xPop)
 		// f.vr_limb_bone = xBone;
 		Ent (f).set (&qfields::vr_limb_bone, xBone);
 		// f.think = VR_Decap_FountainThink;
-		Ent (f).set (&qfields::think, G->VR_Decap_FountainThink);
+		Ent (f).set (&qfields::think, game::Fn (fnum::VR_Decap_FountainThink));
 		// f.nextthink = time;
 		Ent (f).set (&qfields::nextthink, G->time);
 	}
@@ -1052,7 +1055,7 @@ void VR_Limb_Killed (Ent e)
 	if (QI (t0))
 	{
 		// e.th_die = VR_Decap_ZombieDie;
-		e.set (&qfields::th_die, G->VR_Decap_ZombieDie);
+		e.set (&qfields::th_die, game::Fn (fnum::VR_Decap_ZombieDie));
 	}
 	// };
 }
@@ -2541,7 +2544,7 @@ void VR_Limb_BlastKilled (Ent e)
 	if (QI (t0))
 	{
 		// e.th_die = VR_Decap_ZombieDie;
-		e.set (&qfields::th_die, G->VR_Decap_ZombieDie);
+		e.set (&qfields::th_die, game::Fn (fnum::VR_Decap_ZombieDie));
 	}
 	// };
 }

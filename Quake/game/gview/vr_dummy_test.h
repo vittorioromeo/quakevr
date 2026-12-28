@@ -25,8 +25,6 @@ struct qgv_vr_dummy_test
 	int _2297[9955];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
-	int _12254[5992];
-	game::Fn vr_dummy_think; // 18246
 };
 
 #endif

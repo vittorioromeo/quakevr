@@ -129,7 +129,7 @@ void ad_emitdpp_particle (Ent self)
 	if (!QI (G->ad_ext_dppart))
 	{
 		// self.think = ad_emit_particle;
-		self.set (&qfields::think, G->ad_emit_particle);
+		self.set (&qfields::think, game::Fn (fnum::ad_emit_particle));
 		// self.nextthink = time + random();
 		F (OFS_RETURN) = qbi::random ();
 		self.set (&qfields::nextthink, G->time + F (OFS_RETURN));
@@ -192,7 +192,7 @@ void ad_emitdpp_particle (Ent self)
 	bi::particleeffectnum (self->ad_dpp_name);
 	bi::pointparticles (F (OFS_RETURN), self->pos1, self->ad_dpp_vel, 1.0f);
 	// self.think = ad_emitdpp_particle;
-	self.set (&qfields::think, G->ad_emitdpp_particle);
+	self.set (&qfields::think, game::Fn (fnum::ad_emitdpp_particle));
 	// self.nextthink = time + self.ad_dpp_wait + (random() * self.ad_dpp_rnd);
 	t0 = G->time + self->ad_dpp_wait;
 	F (OFS_RETURN) = qbi::random ();
@@ -218,7 +218,7 @@ void ad_emitdpp_fcircle (Ent self)
 	if (!QI (G->ad_ext_dppart))
 	{
 		// self.think = ad_emit_particle;
-		self.set (&qfields::think, G->ad_emit_particle);
+		self.set (&qfields::think, game::Fn (fnum::ad_emit_particle));
 		// self.nextthink = time + random();
 		F (OFS_RETURN) = qbi::random ();
 		self.set (&qfields::nextthink, G->time + F (OFS_RETURN));
@@ -257,7 +257,7 @@ void ad_emitdpp_fcircle (Ent self)
 		bi::pointparticles (F (OFS_RETURN), E (self->ad_pemit_source)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 	}
 	// self.think = ad_emitdpp_fcircle;
-	self.set (&qfields::think, G->ad_emitdpp_fcircle);
+	self.set (&qfields::think, game::Fn (fnum::ad_emitdpp_fcircle));
 	// self.nextthink = time + self.ad_dpp_wait + (random() * self.ad_dpp_rnd);
 	t1 = G->time + self->ad_dpp_wait;
 	F (OFS_RETURN) = qbi::random ();
@@ -313,7 +313,7 @@ void ad_emitepp_weather (Ent self)
 	if (F (OFS_RETURN) == 0.0f)
 	{
 		// self.think = ad_emitepp_weather;
-		self.set (&qfields::think, G->ad_emitepp_weather);
+		self.set (&qfields::think, game::Fn (fnum::ad_emitepp_weather));
 		// self.nextthink = time + 2;
 		self.set (&qfields::nextthink, G->time + 2.0f);
 		// };
@@ -331,7 +331,7 @@ void ad_emitepp_weather (Ent self)
 		bi::te_particlerain (self->ad_bbmins, self->ad_bbmaxs, self->ad_pos3, self->t_length, self->t_width);
 		// self.think = ad_emitepp_weather;
 	}
-	self.set (&qfields::think, G->ad_emitepp_weather);
+	self.set (&qfields::think, game::Fn (fnum::ad_emitepp_weather));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -354,12 +354,12 @@ void ad_emit_weather_think (Ent self)
 		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_pe_splash1();
-		game::playFrame (G->ad_pe_splash1, self);
+		game::playFrame (game::Fn (fnum::ad_pe_splash1), self);
 		// };
 		return;
 	}
 	// self.think = ad_emit_weather_think;
-	self.set (&qfields::think, G->ad_emit_weather_think);
+	self.set (&qfields::think, game::Fn (fnum::ad_emit_weather_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -383,7 +383,7 @@ void ad_emit_weather (Ent self)
 		return;
 	}
 	// self.think = ad_emit_weather;
-	self.set (&qfields::think, G->ad_emit_weather);
+	self.set (&qfields::think, game::Fn (fnum::ad_emit_weather));
 	// if (!self.enemy) self.enemy = find(world, classname, "player");
 	if (!self->enemy)
 	{
@@ -508,7 +508,7 @@ void ad_emit_weather (Ent self)
 		}
 		// }
 		// ad_part.think = ad_emit_weather_think;
-		G->ad_part.set (&qfields::think, G->ad_emit_weather_think);
+		G->ad_part.set (&qfields::think, game::Fn (fnum::ad_emit_weather_think));
 		// ad_part.nextthink = time + 0.1;
 		G->ad_part.set (&qfields::nextthink, G->time + 0.100000001f);
 		// };
@@ -537,7 +537,7 @@ void ad_emit_particle (Ent self)
 		return;
 	}
 	// self.think = ad_emit_particle;
-	self.set (&qfields::think, G->ad_emit_particle);
+	self.set (&qfields::think, game::Fn (fnum::ad_emit_particle));
 	// if (!self.enemy) self.enemy = find(world, classname, "player");
 	if (!self->enemy)
 	{
@@ -892,7 +892,7 @@ void ad_emit_particle (Ent self)
 		t1 = (G->time + F (OFS_RETURN)) + self->ad_part_life;
 		G->ad_part.set (&qfields::nextthink, t1);
 		// ad_part.think = ad_finish_particle;
-		G->ad_part.set (&qfields::think, G->ad_finish_particle);
+		G->ad_part.set (&qfields::think, game::Fn (fnum::ad_finish_particle));
 		// };
 		return;
 	}
@@ -1190,7 +1190,7 @@ void ad_particle_ring (Ent self,
 				t2 = QF (QCPP_ADDRESS (G->ad_part, fld::nextthink, 461113));
 				QCPP_STOREP (QI (t2), QI ((G->time + t1) + ad_ring_time));
 				// ad_part.think = ad_finish_particle;
-				G->ad_part.set (&qfields::think, G->ad_finish_particle);
+				G->ad_part.set (&qfields::think, game::Fn (fnum::ad_finish_particle));
 			}
 			// ad_ring_loop = ad_ring_loop + 1;
 		}
@@ -1518,7 +1518,7 @@ void ad_particle_implode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 		// ad_part.nextthink = time + ad_e_traveltime;
 		G->ad_part.set (&qfields::nextthink, G->time + ad_e_traveltime);
 		// ad_part.think = ad_finish_particle;
-		G->ad_part.set (&qfields::think, G->ad_finish_particle);
+		G->ad_part.set (&qfields::think, game::Fn (fnum::ad_finish_particle));
 	}
 	// }
 	// };
@@ -1641,7 +1641,7 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 		t0 = qbi::random () * ad_e_time;
 		G->ad_part.set (&qfields::nextthink, (G->time + t0) + ad_e_time);
 		// ad_part.think = ad_finish_particle;
-		G->ad_part.set (&qfields::think, G->ad_finish_particle);
+		G->ad_part.set (&qfields::think, game::Fn (fnum::ad_finish_particle));
 	}
 	// }
 	// };
@@ -1854,7 +1854,7 @@ void ad_particle_stream (Ent self,
 		t0 = qbi::random () * ad_e_time;
 		G->ad_part.set (&qfields::nextthink, (G->time + t0) + ad_e_time);
 		// ad_part.think = ad_finish_particle;
-		G->ad_part.set (&qfields::think, G->ad_finish_particle);
+		G->ad_part.set (&qfields::think, game::Fn (fnum::ad_finish_particle));
 	}
 	// }
 	// };
@@ -1990,7 +1990,7 @@ void ad_particle_debuff (Ent self, glm::vec3 ad_debuff_center, float ad_debuff_v
 				t1 = QF (QCPP_ADDRESS (G->ad_part, fld::nextthink, 461893));
 				QCPP_STOREP (QI (t1), QI ((G->time + t0) + ad_debuff_time));
 				// ad_part.think = ad_finish_particle;
-				G->ad_part.set (&qfields::think, G->ad_finish_particle);
+				G->ad_part.set (&qfields::think, game::Fn (fnum::ad_finish_particle));
 			}
 			// ad_debuff_loop = ad_debuff_loop + 1;
 		}
@@ -2134,7 +2134,7 @@ void ad_particle_dust (Ent self, glm::vec3 ad_dust_center, float ad_dust_qty, fl
 				t1 = QF (QCPP_ADDRESS (G->ad_part, fld::nextthink, 462015));
 				QCPP_STOREP (QI (t1), QI ((G->time + t0) + ad_dust_time));
 				// ad_part.think = ad_finish_particle;
-				G->ad_part.set (&qfields::think, G->ad_finish_particle);
+				G->ad_part.set (&qfields::think, game::Fn (fnum::ad_finish_particle));
 			}
 			// ad_dust_loop = ad_dust_loop + 1;
 		}

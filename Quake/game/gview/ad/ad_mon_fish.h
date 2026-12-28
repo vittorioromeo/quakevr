@@ -11,30 +11,6 @@ struct qgv_ad_ad_mon_fish
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[26604];
-	game::Fn ad_FishCheckAttack; // 26636
-	int _26637[1588];
-	game::Fn ad_f_stand1; // 28225
-	game::Fn ad_f_standS1; // 28226
-	game::Fn ad_f_stand; // 28227
-	game::Fn ad_f_walk1; // 28228
-	game::Fn ad_f_walkS1; // 28229
-	game::Fn ad_f_walk; // 28230
-	game::Fn ad_f_run1; // 28231
-	game::Fn ad_f_runS1; // 28232
-	game::Fn ad_f_run; // 28233
-	int _28234[2];
-	game::Fn ad_f_attack1; // 28236
-	game::Fn ad_f_attackS1; // 28237
-	game::Fn ad_f_attack; // 28238
-	int _28239[1];
-	game::Fn ad_f_pain1; // 28240
-	game::Fn ad_f_painS1; // 28241
-	game::Fn ad_fish_pain; // 28242
-	int _28243[2];
-	game::Fn ad_f_death1; // 28245
-	game::Fn ad_f_deathS1; // 28246
-	game::Fn ad_fish_die; // 28247
 };
 
 #endif

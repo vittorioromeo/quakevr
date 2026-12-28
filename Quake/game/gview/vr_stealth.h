@@ -90,16 +90,8 @@ struct qgv_vr_stealth
 	float stl_was_on; // 11267
 	game::Ent stl_players; // 11268
 	float stl_anim_guard; // 11269
-	int _11270[9];
-	game::Fn VR_Stealth_Found; // 11279
-	int _11280[9];
-	game::Fn VR_Stealth_MarkerThink; // 11289
-	int _11290[5];
-	game::Fn VR_Stealth_ShareThink; // 11295
-	int _11296[26];
+	int _11270[52];
 	glm::vec3 stl_ahead_way; // 11322
-	int _11325[6];
-	game::Fn VR_Stealth_NoiseThink; // 11331
 };
 
 #endif

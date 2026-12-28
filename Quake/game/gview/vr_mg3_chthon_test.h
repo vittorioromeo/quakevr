@@ -33,17 +33,13 @@ struct qgv_vr_mg3_chthon_test
 	int _3011[998];
 	float vr_test_pass; // 4009
 	float vr_test_fail; // 4010
-	int _4011[1503];
-	game::Fn SUB_Null; // 5514
-	int _5515[4952];
+	int _4011[6456];
 	game::Str MG_intermissiontext; // 10467
 	int _10468[1207];
 	float intermission_running; // 11675
 	int _11676[12];
 	game::Str nextmap; // 11688
-	int _11689[243];
-	game::Fn monster_use; // 11932
-	int _11933[319];
+	int _11689[563];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
 	int _12254[10431];
@@ -53,9 +49,7 @@ struct qgv_vr_mg3_chthon_test
 	float mg3_chthon_gibs; // 22689
 	float mg3_chthon_fades; // 22690
 	float mg3_chthon_endings; // 22691
-	int _22692[137];
-	game::Fn boss_final_awake; // 22829
-	int _22830[292];
+	int _22692[430];
 	float mg3ct_step; // 23122
 	float mg3ct_next; // 23123
 	float mg3ct_k; // 23124
@@ -79,8 +73,6 @@ struct qgv_vr_mg3_chthon_test
 	int MG3_CT_W1_; // 23146
 	int MG3_CT_W2_; // 23147
 	int MG3_CT_W3_; // 23148
-	game::Fn MG3_CT_Tele; // 23149
-	game::Fn MG3_CT_Used; // 23150
 };
 
 #endif

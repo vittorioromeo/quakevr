@@ -10,8 +10,6 @@ struct qgv_honey_weapons
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[22131];
-	game::Fn splashy; // 22163
 };
 
 #endif

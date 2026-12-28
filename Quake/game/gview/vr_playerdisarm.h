@@ -65,19 +65,9 @@ struct qgv_vr_playerdisarm
 	glm::vec3 vr_parry_end; // 5224
 	int _5227[914];
 	float forcegrabCatching; // 6141
-	int _6142[6008];
-	game::Fn OgreGrenadeTouch; // 12150
-	int _12151[237];
-	game::Fn superspike_touch; // 12388
-	int _12389[1865];
+	int _6142[8112];
 	game::Ent vr_wpn_dropped; // 14254
-	int _14255[4500];
-	game::Fn Laser_Touch; // 18755
-	int _18756[761];
-	game::Fn ShalMissileTouch; // 19517
-	int _19518[432];
-	game::Fn ZombieGrenadeTouch; // 19950
-	int _19951[17606];
+	int _14255[23302];
 	float vr_ags_s; // 37557
 	int _37558[30];
 	float vr_disarm_chance; // 37588

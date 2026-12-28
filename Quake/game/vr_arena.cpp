@@ -212,6 +212,11 @@ constexpr int VR_ARENA_Frame = 20674;
 constexpr int VR_ARENA_FastForward = 20675;
 constexpr int info_arena_spawn = 20676;
 constexpr int info_arena_item = 20677;
+constexpr int FoundTarget = 629;
+constexpr int SUB_Null = 879;
+constexpr int play_teleport = 2650;
+constexpr int MG3_armor_shard_touch = 2747;
+constexpr int VR_ARK_HoldThink = 20714;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -3562,7 +3567,7 @@ void VR_ARENA_Tfog (glm::vec3 xAt)
 	// setorigin(s, xAt);
 	bi::setorigin (Ent (s), xAt);
 	// s.think = play_teleport; // (its sound, then it goes)
-	Ent (s).set (&qfields::think, G->play_teleport);
+	Ent (s).set (&qfields::think, game::Fn (fnum::play_teleport));
 	// s.nextthink = time + 0.01;
 	Ent (s).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// }
@@ -4481,7 +4486,7 @@ void VR_ARENA_PlainShard (Ent self)
 	// self.skin = 0;
 	self.set (&qfields::skin, 0.0f);
 	// self.handtouch = MG3_armor_shard_touch;
-	self.set (&qfields::handtouch, G->MG3_armor_shard_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::MG3_armor_shard_touch));
 	// setsize(self, '-16 -16 0', '16 16 56');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 	// StartItem();
@@ -4912,7 +4917,7 @@ void VR_ARENA_HuntPlayer ()
 			p = qc::VR_ARENA_PlayerNear (E (e)->origin).ofs ();
 			Ent (e).set (&qfields::enemy, Ent (p));
 			// e.think = FoundTarget;
-			Ent (e).set (&qfields::think, G->FoundTarget);
+			Ent (e).set (&qfields::think, game::Fn (fnum::FoundTarget));
 			// e.nextthink = time + 0.1 + 0.1 * VR_ARENA_Rand();
 			t0 = G->time + 0.100000001f;
 			t1 = 0.100000001f * qc::VR_ARENA_Rand ();
@@ -4977,7 +4982,8 @@ void VR_ARENA_MonsterDie (Ent self)
 	// VR_ARENA_BodyDown(self); // (its body's time: the cleanup)
 	qc::VR_ARENA_BodyDown (self);
 	// if(ar_mgr.think == VR_ARENA_ManagerThink && ar_mgr.nextthink > time + 0.05) { ar_mgr.nextthink = time + 0.05; }
-	if (E (G->ar_mgr)->think == G->VR_ARENA_ManagerThink && E (G->ar_mgr)->nextthink > (G->time + 0.0500000007f))
+	if (E (G->ar_mgr)->think == game::Fn (fnum::VR_ARENA_ManagerThink) &&
+	    E (G->ar_mgr)->nextthink > (G->time + 0.0500000007f))
 	{
 		G->ar_mgr.set (&qfields::nextthink, G->time + 0.0500000007f);
 	}
@@ -5743,7 +5749,7 @@ void VR_ARENA_WaveStart (Ent self)
 	// ar_count_at = 0;
 	G->ar_count_at = 0.0f;
 	// self.think = VR_ARENA_ManagerThink;
-	self.set (&qfields::think, G->VR_ARENA_ManagerThink);
+	self.set (&qfields::think, game::Fn (fnum::VR_ARENA_ManagerThink));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// }
@@ -5768,7 +5774,7 @@ void VR_ARENA_RestBegin (Ent self, float xRest)
 	// ar_count_at = 0;
 	G->ar_count_at = 0.0f;
 	// self.think = VR_ARENA_CountStart;
-	self.set (&qfields::think, G->VR_ARENA_CountStart);
+	self.set (&qfields::think, game::Fn (fnum::VR_ARENA_CountStart));
 	// self.nextthink = time + xRest;
 	self.set (&qfields::nextthink, G->time + xRest);
 	// }
@@ -5998,7 +6004,7 @@ void VR_ARENA_CountThink (Ent self)
 	// ar_count_said = ar_count_said + 1;
 	G->ar_count_said = G->ar_count_said + 1.0f;
 	// self.think = VR_ARENA_CountThink;
-	self.set (&qfields::think, G->VR_ARENA_CountThink);
+	self.set (&qfields::think, game::Fn (fnum::VR_ARENA_CountThink));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// }
@@ -6012,21 +6018,21 @@ float VR_ARENA_Between ()
 	int t1 = I (87669); // (read before written on a path: the VM's slot)
 	int t0;
 	// return ar_mgr.think == VR_ARENA_CountStart || ar_mgr.think == VR_ARENA_CountThink ||
-	t0 = QI (E (G->ar_mgr)->think == G->VR_ARENA_CountStart);
+	t0 = QI (E (G->ar_mgr)->think == game::Fn (fnum::VR_ARENA_CountStart));
 	if (!t0)
 	{
-		t1 = QI (E (G->ar_mgr)->think == G->VR_ARENA_CountThink);
+		t1 = QI (E (G->ar_mgr)->think == game::Fn (fnum::VR_ARENA_CountThink));
 	}
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
 		// ar_mgr.think == VR_ARENA_WaveStart || ar_mgr.think == VR_ARK_HoldThink;
-		t1 = QI (E (G->ar_mgr)->think == G->VR_ARENA_WaveStart);
+		t1 = QI (E (G->ar_mgr)->think == game::Fn (fnum::VR_ARENA_WaveStart));
 	}
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
-		t1 = QI (E (G->ar_mgr)->think == G->VR_ARK_HoldThink);
+		t1 = QI (E (G->ar_mgr)->think == game::Fn (fnum::VR_ARK_HoldThink));
 	}
 	return QF (t0) || QF (t1);
 }
@@ -6049,7 +6055,7 @@ void VR_ARENA_CountStart (Ent self)
 		// dprint(sprintf("arena: preset over after wave %g score %g\n", ar_wave, ar_score));
 		bi::dprint (bi::sprintf (qstr::arena_preset_over_after_wave_g, G->ar_wave, G->ar_score));
 		// self.think = SUB_Null;
-		self.set (&qfields::think, G->SUB_Null);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// self.nextthink = 0;
 		self.set (&qfields::nextthink, 0.0f);
 		// return;
@@ -6101,7 +6107,7 @@ void VR_ARENA_ManagerThink ()
 		// dprint(sprintf("arena: fell wave %g score %g\n", ar_wave, ar_score));
 		bi::dprint (bi::sprintf (qstr::arena_fell_wave_g_score_g, G->ar_wave, G->ar_score));
 		// self.think = VR_ARENA_RestartThink;
-		game::self ().set (&qfields::think, G->VR_ARENA_RestartThink);
+		game::self ().set (&qfields::think, game::Fn (fnum::VR_ARENA_RestartThink));
 		// self.nextthink = time + 10;
 		game::self ().set (&qfields::nextthink, G->time + 10.0f);
 		// return;
@@ -6579,7 +6585,7 @@ void VR_ARENA_FastForward (float xWave)
 	// ar_count_at = 0;
 	G->ar_count_at = 0.0f;
 	// ar_mgr.think = VR_ARENA_WaveStart;
-	G->ar_mgr.set (&qfields::think, G->VR_ARENA_WaveStart);
+	G->ar_mgr.set (&qfields::think, game::Fn (fnum::VR_ARENA_WaveStart));
 	// ar_mgr.nextthink = time + 0.5;
 	G->ar_mgr.set (&qfields::nextthink, G->time + 0.5f);
 	// }

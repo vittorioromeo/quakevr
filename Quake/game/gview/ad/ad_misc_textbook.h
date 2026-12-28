@@ -18,34 +18,8 @@ struct qgv_ad_ad_misc_textbook
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23362];
 	float ad_intermission_running; // 23996
-	int _23997[27];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[171];
+	int _23997[199];
 	float ad_cinematic_running; // 24196
-	int _24197[1295];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[2114];
-	game::Fn ad_book_closed1; // 27607
-	int _27608[1];
-	game::Fn ad_book_idleb1; // 27609
-	int _27610[19];
-	game::Fn ad_book_idlec1; // 27629
-	int _27630[28];
-	game::Fn ad_book_closing1; // 27658
-	int _27659[9];
-	game::Fn ad_book_stayopen1; // 27668
-	int _27669[10];
-	game::Fn ad_book_open1; // 27679
-	int _27680[9];
-	game::Fn ad_book_opening1; // 27689
-	int _27690[9];
-	game::Fn ad_info_book_fade; // 27699
-	int _27700[1];
-	game::Fn ad_info_book_touch; // 27701
-	game::Fn ad_info_book_on; // 27702
-	game::Fn ad_info_book_off; // 27703
-	game::Fn ad_info_book_setup; // 27704
-	game::Fn ad_info_bookcont_setup; // 27705
 };
 
 #endif

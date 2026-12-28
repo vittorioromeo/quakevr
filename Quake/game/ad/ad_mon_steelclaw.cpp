@@ -127,6 +127,8 @@ constexpr int ad_steelc_die9 = 17445;
 constexpr int ad_steelc_die10 = 17446;
 constexpr int ad_steelc_die = 17447;
 constexpr int ad_monster_steelclaw = 17448;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SteelclawCheckAttack = 10310;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -226,7 +228,7 @@ void ad_steelc_checkpause (float ad_dist)
 		F (OFS_RETURN) = qbi::random ();
 		game::self ().set (&qfields::jump_flag, G->time + F (OFS_RETURN));
 		// self.think = ad_steelc_runp1;
-		game::self ().set (&qfields::think, G->ad_steelc_runp1);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_steelc_runp1));
 	}
 	// };
 }
@@ -313,7 +315,7 @@ static void ad_steelc_bite3_act (Ent self)
 	if (!qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESPIDER, 0.0f) && self->health > 0.0f)
 	{
 		// self.think = ad_steelc_bite9;};
-		self.set (&qfields::think, G->ad_steelc_bite9);
+		self.set (&qfields::think, game::Fn (fnum::ad_steelc_bite9));
 	}
 }
 
@@ -331,7 +333,7 @@ void ad_steelc_JumpTouch ()
 	// ad_ai_jumpbreakable(20);   // Damage any breakables
 	qc::ad_ai_jumpbreakable (20.0f);
 	// self.touch = ad_SUB_Null;   // No more touching
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.count = self.count + 1; // Total amount of touch jumps
 	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
 	// self.think = self.ad_th_jumpexit; // Exit frame
@@ -431,7 +433,7 @@ static void ad_steelc_leap3_act (Ent self)
 	// self.jump_flag = time + ad_MONAI_JUMPSTEELTIME; // Stop jumping so much
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPSTEELTIME);
 	// self.touch = ad_steelc_JumpTouch;
-	self.set (&qfields::touch, G->ad_steelc_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_steelc_JumpTouch));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
@@ -459,7 +461,7 @@ static void ad_steelc_leap7_act (Ent self)
 		t0 = qbi::random () * 360.0f;
 		self.set (&qfields::ideal_yaw, t0);
 		// self.think = ad_steelc_leap3;
-		self.set (&qfields::think, G->ad_steelc_leap3);
+		self.set (&qfields::think, game::Fn (fnum::ad_steelc_leap3));
 	}
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
@@ -517,12 +519,12 @@ void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			}
 			if (t0 && QF (t1))
 			{
-				game::playFrame (G->ad_steelc_painu1);
+				game::playFrame (game::Fn (fnum::ad_steelc_painu1));
 				// };
 				return;
 			}
 			// else ad_steelc_paind1();
-			game::playFrame (G->ad_steelc_paind1);
+			game::playFrame (game::Fn (fnum::ad_steelc_paind1));
 		}
 		// };
 	}
@@ -543,7 +545,7 @@ void ad_steelc_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// ad_steelc_die1();
-		game::playFrame (G->ad_steelc_die1);
+		game::playFrame (game::Fn (fnum::ad_steelc_die1));
 	}
 	// };
 }
@@ -674,25 +676,25 @@ void ad_monster_steelclaw ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_SteelclawCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_SteelclawCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_SteelclawCheckAttack));
 	// self.ad_th_stand = ad_steelc_idle1;
-	self.set (&qfields::ad_th_stand, G->ad_steelc_idle1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_steelc_idle1));
 	// self.ad_th_walk = ad_steelc_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_steelc_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_steelc_walk1));
 	// self.ad_th_run = ad_steelc_run1;
-	self.set (&qfields::ad_th_run, G->ad_steelc_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_steelc_run1));
 	// self.ad_th_melee = ad_steelc_bite1;
-	self.set (&qfields::ad_th_melee, G->ad_steelc_bite1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_steelc_bite1));
 	// self.ad_th_slide = ad_steelc_slide1;
-	self.set (&qfields::ad_th_slide, G->ad_steelc_slide1);
+	self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_steelc_slide1));
 	// self.ad_th_jump = ad_steelc_leap1;
-	self.set (&qfields::ad_th_jump, G->ad_steelc_leap1);
+	self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_steelc_leap1));
 	// self.ad_th_jumpexit = ad_steelc_leap9;
-	self.set (&qfields::ad_th_jumpexit, G->ad_steelc_leap9);
+	self.set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_steelc_leap9));
 	// self.ad_th_pain = ad_steelc_pain;
-	self.set (&qfields::ad_th_pain, G->ad_steelc_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_steelc_pain));
 	// self.ad_th_die = ad_steelc_die;
-	self.set (&qfields::ad_th_die, G->ad_steelc_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_steelc_die));
 	// self.ad_classtype = ad_CT_MONSTEELCLAW;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONSTEELCLAW);
 	// self.ad_classgroup = ad_CG_SPIDER;

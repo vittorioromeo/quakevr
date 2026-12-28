@@ -46,9 +46,7 @@ struct qgv_vr_wornpack_test
 	float cvarh_vr_worn_backpack_pool; // 3755
 	int _3756[5];
 	float cvarh_vr_wornpack_test; // 3761
-	int _3762[2614];
-	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[31828];
+	int _3762[34443];
 	int VR_WP_RIP_SOUND_; // 38205
 	int _38206[5];
 	float vr_wp_rips; // 38211

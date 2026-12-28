@@ -231,6 +231,7 @@ constexpr int mummy_pain = 7920;
 constexpr int mummy_sleep = 7921;
 constexpr int mummy_wake = 7922;
 constexpr int monster_mummy = 7923;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -354,7 +355,7 @@ void mummyGrenadeTouch ()
 	// self.avelocity = '0 0 0';
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Remove;
-	game::self ().set (&qfields::touch, G->SUB_Remove);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Remove));
 	// };
 }
 
@@ -401,11 +402,11 @@ void mummyFireGrenade (Ent self, glm::vec3 st)
 	// missile.avelocity = '3000 1000 2000';
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (3000.0f, 1000.0f, 2000.0f));
 	// missile.touch = mummyGrenadeTouch;
-	Ent (missile).set (&qfields::touch, G->mummyGrenadeTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::mummyGrenadeTouch));
 	// missile.nextthink = time + 2.5;
 	Ent (missile).set (&qfields::nextthink, G->time + 2.5f);
 	// missile.think = SUB_Remove;
-	Ent (missile).set (&qfields::think, G->SUB_Remove);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// setmodel(missile, "progs/zom_gib.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_zom_gib_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -427,7 +428,7 @@ void mummy_missile ()
 	if (r < 0.300000012f)
 	{
 		// mummy_atta1();
-		game::playFrame (G->mummy_atta1);
+		game::playFrame (game::Fn (fnum::mummy_atta1));
 		// };
 		return;
 	}
@@ -435,12 +436,12 @@ void mummy_missile ()
 	if (r < 0.600000024f)
 	{
 		// mummy_attb1();
-		game::playFrame (G->mummy_attb1);
+		game::playFrame (game::Fn (fnum::mummy_attb1));
 		// };
 		return;
 	}
 	// mummy_attc1();
-	game::playFrame (G->mummy_attc1);
+	game::playFrame (game::Fn (fnum::mummy_attc1));
 	// };
 }
 
@@ -473,7 +474,7 @@ static void mummy_paine12_act (Ent self)
 	if (!t0)
 	{
 		// self.think = mummy_paine11;
-		self.set (&qfields::think, G->mummy_paine11);
+		self.set (&qfields::think, game::Fn (fnum::mummy_paine11));
 		// zombie_lie(); // QVR: waiting for room, solid (stock: not solid, out of reach for good if it never fit)
 		qc::zombie_lie (self);
 		// return;
@@ -528,7 +529,7 @@ void mummy_pain (Ent self, Ent, float)
 	if (r < 0.0599999987f)
 	{
 		// mummy_paina1();
-		game::playFrame (G->mummy_paina1, self);
+		game::playFrame (game::Fn (fnum::mummy_paina1), self);
 		// };
 		return;
 	}
@@ -536,7 +537,7 @@ void mummy_pain (Ent self, Ent, float)
 	if (r < 0.119999997f)
 	{
 		// mummy_painb1();
-		game::playFrame (G->mummy_painb1, self);
+		game::playFrame (game::Fn (fnum::mummy_painb1), self);
 		// };
 		return;
 	}
@@ -544,12 +545,12 @@ void mummy_pain (Ent self, Ent, float)
 	if (r < 0.180000007f)
 	{
 		// mummy_painc1();
-		game::playFrame (G->mummy_painc1, self);
+		game::playFrame (game::Fn (fnum::mummy_painc1), self);
 		// };
 		return;
 	}
 	// mummy_paind1();
-	game::playFrame (G->mummy_paind1, self);
+	game::playFrame (game::Fn (fnum::mummy_paind1), self);
 	// };
 }
 
@@ -559,17 +560,17 @@ void mummy_wake (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_wake);
 	// self.th_stand = mummy_stand1;
-	self.set (&qfields::th_stand, G->mummy_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::mummy_stand1));
 	// self.th_walk = mummy_walk1;
-	self.set (&qfields::th_walk, G->mummy_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::mummy_walk1));
 	// self.th_pain = mummy_pain;
 	self.set (&qfields::th_pain, G->mummy_pain);
 	// self.th_run = mummy_run1;
-	self.set (&qfields::th_run, G->mummy_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::mummy_run1));
 	// self.th_missile = mummy_missile;
-	self.set (&qfields::th_missile, G->mummy_missile);
+	self.set (&qfields::th_missile, game::Fn (fnum::mummy_missile));
 	// mummy_paine12();
-	game::playFrame (G->mummy_paine12, self);
+	game::playFrame (game::Fn (fnum::mummy_paine12), self);
 	// };
 }
 
@@ -610,7 +611,7 @@ void monster_mummy (Ent self)
 		return;
 	}
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_mummy, $paine12, mummy_paine13); // VR: knocked down (vr_knockdown.qc): lying: paine13 on rises
-	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_mummy, 173.0f, G->mummy_paine13);
+	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_mummy, 173.0f, game::Fn (fnum::mummy_paine13));
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -668,17 +669,17 @@ void monster_mummy (Ent self)
 		self.set (&qfields::health, 500.0f);
 		// self.th_stand = mummy_stand1;
 	}
-	self.set (&qfields::th_stand, G->mummy_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::mummy_stand1));
 	// self.th_walk = mummy_walk1;
-	self.set (&qfields::th_walk, G->mummy_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::mummy_walk1));
 	// self.th_run = mummy_run1;
-	self.set (&qfields::th_run, G->mummy_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::mummy_run1));
 	// self.th_pain = mummy_pain;
 	self.set (&qfields::th_pain, G->mummy_pain);
 	// self.th_die = mummy_die;
 	self.set (&qfields::th_die, G->mummy_die);
 	// self.th_missile = mummy_missile;
-	self.set (&qfields::th_missile, G->mummy_missile);
+	self.set (&qfields::th_missile, game::Fn (fnum::mummy_missile));
 	// if(self.spawnflags & SPAWN_LYING)
 	if ((float)((int)self->spawnflags & (int)qk::SPAWN_LYING) != 0.0f)
 	{

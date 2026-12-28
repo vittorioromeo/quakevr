@@ -46,6 +46,7 @@ constexpr int VR_AGPT2_At = 21006;
 constexpr int VR_AGPT2_WeaponBlow = 21007;
 constexpr int VR_AGPT2_End = 21008;
 constexpr int VR_AGPar_Test = 21009;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -116,7 +117,7 @@ void VR_AGPT2_Hold (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPT2_Hold);
 	// g.think = SUB_Null;
-	g_.set (&qfields::think, G->SUB_Null);
+	g_.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// g.nextthink = -1;
 	g_.set (&qfields::nextthink, -1.0f);
 	// g.enemy = vr_agt_player;
@@ -660,7 +661,7 @@ void VR_AGPar_Test ()
 		bi::vectoyaw (E (G->vr_agpt2_ogre)->origin - E (g_)->origin);
 		QSETF (g_, fld::angles_y, 719375, F (OFS_RETURN));
 		// vr_agpt2_ogre.think = SUB_Null;
-		G->vr_agpt2_ogre.set (&qfields::think, G->SUB_Null);
+		G->vr_agpt2_ogre.set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// vr_agpt2_ogre.nextthink = -1;
 		G->vr_agpt2_ogre.set (&qfields::nextthink, -1.0f);
 		// vr_agpt2_ogre.enemy = g;

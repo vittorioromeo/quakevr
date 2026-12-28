@@ -33,6 +33,12 @@ namespace qb
 namespace fnum
 {
 constexpr int AD_WorldTest = 19531;
+constexpr int VR_Carry_Handtouch = 1073;
+constexpr int button_handtouch = 2254;
+constexpr int button_wpntouch = 2255;
+constexpr int button_touch_any = 2265;
+constexpr int forcegrabbable_touch = 3016;
+constexpr int ad_BackpackTouch = 10578;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -140,9 +146,9 @@ void AD_WorldTest (float request, Ent p)
 		                         E (button)->model.bits (),
 		                         (E (button)->absmin + E (button)->absmax) * 0.5f,
 		                         E (button)->target.bits (),
-		                         float (E (button)->handtouch == G->button_handtouch),
-		                         float (E (button)->vr_wpntouch == G->button_wpntouch),
-		                         float (E (button)->touch == G->button_touch_any)));
+		                         float (E (button)->handtouch == game::Fn (fnum::button_handtouch)),
+		                         float (E (button)->vr_wpntouch == game::Fn (fnum::button_wpntouch)),
+		                         float (E (button)->touch == game::Fn (fnum::button_touch_any))));
 		// for(float mode = 0; mode < 4; ++mode)
 		mode = 0.0f;
 		for (;;)
@@ -264,7 +270,7 @@ void AD_WorldTest (float request, Ent p)
 			if (!b_77519)
 				break;
 			// if(b.ad_touch2 != ad_BackpackTouch || b.model == "") continue;
-			t9 = E (b_77519)->ad_touch2 != G->ad_BackpackTouch;
+			t9 = E (b_77519)->ad_touch2 != game::Fn (fnum::ad_BackpackTouch);
 			if (!QI (t9))
 			{
 				t10 = QCPP_SEQ (E (b_77519)->model, qstr::empty);
@@ -281,12 +287,12 @@ void AD_WorldTest (float request, Ent p)
 				t10 = t9 != 0.0f;
 				if (QI (t10))
 				{
-					t10 = E (b_77519)->handtouch == G->VR_Carry_Handtouch;
+					t10 = E (b_77519)->handtouch == game::Fn (fnum::VR_Carry_Handtouch);
 				}
 				t9 = t9 && t10;
 				if (QI (t9))
 				{
-					t10 = E (b_77519)->touch == G->forcegrabbable_touch;
+					t10 = E (b_77519)->touch == game::Fn (fnum::forcegrabbable_touch);
 				}
 				if (t9 && t10)
 				{
@@ -423,12 +429,12 @@ void AD_WorldTest (float request, Ent p)
 		t10 = t9 != 0.0f;
 		if (QI (t10))
 		{
-			t10 = E (placed)->touch == G->forcegrabbable_touch;
+			t10 = E (placed)->touch == game::Fn (fnum::forcegrabbable_touch);
 		}
 		t9 = t9 && t10;
 		if (QI (t9))
 		{
-			t10 = E (placed)->handtouch == G->VR_Carry_Handtouch;
+			t10 = E (placed)->handtouch == game::Fn (fnum::VR_Carry_Handtouch);
 		}
 		t9 = t9 && t10;
 		// firstsize == placed.maxs - placed.mins, placed.vr_pickup_obj == QVR_PICKUPOBJ_HOLSTER));

@@ -20,10 +20,6 @@ struct qgv_ad_ad_globalfog
 	game::Ent ad_skyfog_control; // 24189
 	int _24190[495];
 	int ad_DEF_FOGEXT; // 24685
-	int _24686[862];
-	game::Fn ad_fog_controller_think; // 25548
-	int _25549[3];
-	game::Fn ad_skyfog_controller_think; // 25552
 };
 
 #endif

@@ -30,6 +30,7 @@ constexpr int ad_FinishIntermissionCamera = 10433;
 constexpr int ad_NextIntermissionCamera = 10434;
 constexpr int ad_CycleIntermissionCamera = 10435;
 constexpr int ad_StartIntermissionCamera = 10436;
+constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -481,7 +482,7 @@ void ad_StartIntermissionCamera ()
 		// self.waitmin = time + 0.5;   // Delay before start
 		game::self ().set (&qfields::waitmin, G->time + 0.5f);
 		// self.think = ad_SUB_Null;    // Stop player.qc
-		game::self ().set (&qfields::think, G->ad_SUB_Null);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 		// ad_ResetPowerSystem(self,0,ad_FALSE);
 		qc::ad_ResetPowerSystem (G->self, 0.0f, 0.0f);
 		// self.goalentity = ad_camera_ent;

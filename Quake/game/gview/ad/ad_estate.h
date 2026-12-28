@@ -12,11 +12,6 @@ struct qgv_ad_ad_estate
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[23992];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1469];
-	game::Fn ad_trigger_entitystate_fire; // 25494
-	game::Fn ad_trigger_entitystate_use; // 25495
 };
 
 #endif

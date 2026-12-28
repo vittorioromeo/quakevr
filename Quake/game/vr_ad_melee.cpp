@@ -66,6 +66,7 @@ constexpr int VR_ADMelee_HolsterTest = 19717;
 constexpr int VR_FlailHead_Nearest = 19718;
 constexpr int VR_FlailHead_Test = 19719;
 constexpr int AD_MeleeTest = 19720;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1084,9 +1085,9 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 	F (OFS_RETURN) = qbi::max_ (0.200000003f, F (OFS_RETURN));
 	Ent (h).set (&qfields::vr_prop_mass, F (OFS_RETURN));
 	// h.touch = SUB_Null;
-	Ent (h).set (&qfields::touch, G->SUB_Null);
+	Ent (h).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// h.vr_impact = VR_FlailHead_Impact;
-	Ent (h).set (&qfields::vr_impact, G->VR_FlailHead_Impact);
+	Ent (h).set (&qfields::vr_impact, game::Fn (fnum::VR_FlailHead_Impact));
 	// h.throwhit = QVR_THROWHIT_HIT; // (not thrown yet: QVR_THROWHIT_NEVER_HIT, 0, is a throw in flight)
 	Ent (h).set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// if(h.vr_flailhead_grace && (xFrom.flags & FL_CLIENT))
@@ -1104,11 +1105,11 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 		Ent (h).set (&qfields::carry_letgo_time, G->time);
 	}
 	// h.handtouch = SUB_Null; // (nothing to take: a hand carries it, VR_Carry_Setup)
-	Ent (h).set (&qfields::handtouch, G->SUB_Null);
+	Ent (h).set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// VR_Carry_Setup(h);
 	qc::VR_Carry_Setup (Ent (h));
 	// h.think = VR_FlailHead_Think;
-	Ent (h).set (&qfields::think, G->VR_FlailHead_Think);
+	Ent (h).set (&qfields::think, game::Fn (fnum::VR_FlailHead_Think));
 	// h.nextthink = time + 0.01;
 	Ent (h).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// vr_flailhead_made++;
@@ -1948,7 +1949,7 @@ void VR_ADMelee_Think ()
 	// vr_adgun_test_target = world;
 	G->vr_adgun_test_target = G->world;
 	// self.think = VR_ADMelee_Finish;
-	game::self ().set (&qfields::think, G->VR_ADMelee_Finish);
+	game::self ().set (&qfields::think, game::Fn (fnum::VR_ADMelee_Finish));
 	// self.nextthink = time + 0.3; // (the hands' new weapons placed: their tips)
 	game::self ().set (&qfields::nextthink, G->time + 0.300000012f);
 	// };
@@ -3147,7 +3148,7 @@ void AD_MeleeTest (float request, Ent p)
 	// cvar_set("vr_weapon_grip_mode", "1"); // (the weapons stay in hands not gripping; as it was again at the end)
 	bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 	// t.think = VR_ADMelee_Think;
-	Ent (t).set (&qfields::think, G->VR_ADMelee_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::VR_ADMelee_Think));
 	// t.nextthink = time + 0.1;
 	Ent (t).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };

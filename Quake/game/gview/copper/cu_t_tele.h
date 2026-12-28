@@ -28,23 +28,6 @@ struct qgv_copper_cu_t_tele
 	int _47733[17];
 	float cu_modelindex_eyes; // 47750
 	float cu_modelindex_player; // 47751
-	int _47752[185];
-	game::Fn cu_SUB_Null; // 47937
-	game::Fn cu_SUB_Remove; // 47938
-	int _47939[543];
-	game::Fn cu_teleport_flash; // 48482
-	game::Fn cu_teleport_flasher; // 48483
-	int _48484[5];
-	game::Fn cu_tpush_touch; // 48489
-	int _48490[1];
-	game::Fn cu_tdeath_touch; // 48491
-	int _48492[1];
-	game::Fn cu_teleport_touch; // 48493
-	int _48494[2];
-	game::Fn cu_teleport_target_use; // 48496
-	int _48497[1];
-	game::Fn cu_teleport_use; // 48498
-	game::Fn cu_teleport_reactivate; // 48499
 };
 
 #endif

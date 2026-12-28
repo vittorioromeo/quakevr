@@ -420,7 +420,7 @@ static void cu_enf_atk6_act (Ent self)
 	{
 		qc::cu_ai_face (self);
 		self.set (&qfields::nextthink, G->time + 0.0799999982f);
-		self.set (&qfields::think, G->cu_enf_atk7nm);
+		self.set (&qfields::think, game::Fn (fnum::cu_enf_atk7nm));
 	}
 }
 
@@ -434,7 +434,7 @@ static void cu_enf_atk9_act (Ent self)
 	t0 = qc::cu_enf_shouldbreak (self);
 	if (!QI (t0))
 	{
-		self.set (&qfields::think, G->cu_enf_atk6);
+		self.set (&qfields::think, game::Fn (fnum::cu_enf_atk6));
 	}
 }
 
@@ -475,7 +475,7 @@ void cu_enf_pain (Ent self, Ent, float)
 	if (cu_r < 0.200000003f)
 	{
 		// cu_enf_paina1 ();
-		game::playFrame (G->cu_enf_paina1, self);
+		game::playFrame (game::Fn (fnum::cu_enf_paina1), self);
 		// }
 		return;
 	}
@@ -483,7 +483,7 @@ void cu_enf_pain (Ent self, Ent, float)
 	if (cu_r < 0.400000006f)
 	{
 		// cu_enf_painb1 ();
-		game::playFrame (G->cu_enf_painb1, self);
+		game::playFrame (game::Fn (fnum::cu_enf_painb1), self);
 		// }
 		return;
 	}
@@ -491,12 +491,12 @@ void cu_enf_pain (Ent self, Ent, float)
 	if (cu_r < 0.699999988f)
 	{
 		// cu_enf_painc1 ();
-		game::playFrame (G->cu_enf_painc1, self);
+		game::playFrame (game::Fn (fnum::cu_enf_painc1), self);
 		// }
 		return;
 	}
 	// cu_enf_paind1 ();
-	game::playFrame (G->cu_enf_paind1, self);
+	game::playFrame (game::Fn (fnum::cu_enf_paind1), self);
 	// }
 }
 
@@ -521,12 +521,12 @@ void cu_enf_die (Ent self)
 	if (QI (t0))
 	{
 		// cu_enf_die1 ();
-		game::playFrame (G->cu_enf_die1);
+		game::playFrame (game::Fn (fnum::cu_enf_die1));
 		// }
 		return;
 	}
 	// cu_enf_fdie1 ();
-	game::playFrame (G->cu_enf_fdie1);
+	game::playFrame (game::Fn (fnum::cu_enf_fdie1));
 	// }
 }
 
@@ -546,19 +546,19 @@ void cu_monster_enforcer_spawn ()
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// self.cu_th_stand = cu_enf_stand1;
-	game::self ().set (&qfields::cu_th_stand, G->cu_enf_stand1);
+	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_enf_stand1));
 	// self.cu_th_walk = cu_enf_walk1;
-	game::self ().set (&qfields::cu_th_walk, G->cu_enf_walk1);
+	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_enf_walk1));
 	// self.cu_th_run = cu_enf_run1;
-	game::self ().set (&qfields::cu_th_run, G->cu_enf_run1);
+	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_enf_run1));
 	// self.cu_th_pain = cu_enf_pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_enf_pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_enf_pain));
 	// self.cu_th_die = cu_enf_die;
-	game::self ().set (&qfields::cu_th_die, G->cu_enf_die);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_enf_die));
 	// self.cu_th_missile = cu_enf_atk1;
-	game::self ().set (&qfields::cu_th_missile, G->cu_enf_atk1);
+	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_enf_atk1));
 	// self.cu_th_checkattack = cu_enforcer_check_attack;
-	game::self ().set (&qfields::cu_th_checkattack, G->cu_enforcer_check_attack);
+	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_enforcer_check_attack));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
@@ -576,7 +576,7 @@ void cu_monster_enforcer_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_enforcer_spawner);
 	// void() cu_monster_enforcer_spawner = {cu_mon_spawner_use(cu_monster_enforcer_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_enforcer_spawn);
+	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_enforcer_spawn));
 }
 
 /*cu:QUAKED monster_enforcer (1 0 0) (-16 -16 -24) (16 16 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -651,7 +651,7 @@ void cu_monster_enforcer ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_enforcer_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_enforcer_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_enforcer_spawner)) != 0.0f;
 	if (QI (t0))
 	{
 		return;

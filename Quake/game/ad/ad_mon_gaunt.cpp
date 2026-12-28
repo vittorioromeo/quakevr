@@ -174,6 +174,9 @@ constexpr int ad_monster_judgeminion = 15785;
 constexpr int ad_setup_gaunt = 15786;
 constexpr int ad_minion_gaunt = 15787;
 constexpr int ad_monster_polyp = 15788;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_GauntCheckAttack = 10289;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -262,7 +265,7 @@ void ad_gaunt_remove_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -352,7 +355,7 @@ void ad_gaunt_plasma (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_gaunt_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_gaunt_plasma, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_gaunt_plasma), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -410,15 +413,15 @@ void ad_gaunt_wakeup (Ent self)
 	// self.takedamage = ad_DAMAGE_AIM;  // Can receive damage
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.use = ad_SUB_Null;    // no re-trigger
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_stand = ad_gaunt_idle1;
-	self.set (&qfields::ad_th_stand, G->ad_gaunt_idle1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_gaunt_idle1));
 	// self.ad_th_walk = ad_gaunt_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_gaunt_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_gaunt_walk1));
 	// self.ad_th_run = ad_gaunt_run1;
-	self.set (&qfields::ad_th_run, G->ad_gaunt_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_gaunt_run1));
 	// self.ad_th_missile = ad_gaunt_fire1;
-	self.set (&qfields::ad_th_missile, G->ad_gaunt_fire1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_gaunt_fire1));
 	// self.flags = self.flags | ad_FL_FLY;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FLY));
 	// self.movetype = ad_MOVETYPE_STEP;
@@ -429,7 +432,7 @@ void ad_gaunt_wakeup (Ent self)
 	t0 = 1.5f + qbi::random ();
 	self.set (&qfields::ad_attack_finished, t0);
 	// ad_gaunt_wakeup1();
-	game::playFrame (G->ad_gaunt_wakeup1, self);
+	game::playFrame (game::Fn (fnum::ad_gaunt_wakeup1), self);
 	// };
 }
 
@@ -453,13 +456,13 @@ static void ad_gaunt_minwake_act (Ent self)
 	// ad_FoundHuntTarget(ad_TRUE);
 	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_gaunt_idle1;
-	self.set (&qfields::ad_th_stand, G->ad_gaunt_idle1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_gaunt_idle1));
 	// self.ad_th_walk = ad_gaunt_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_gaunt_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_gaunt_walk1));
 	// self.ad_th_run = ad_gaunt_run1;
-	self.set (&qfields::ad_th_run, G->ad_gaunt_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_gaunt_run1));
 	// self.ad_th_missile = ad_gaunt_fire1;
-	self.set (&qfields::ad_th_missile, G->ad_gaunt_fire1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_gaunt_fire1));
 	// };
 }
 
@@ -493,12 +496,12 @@ void ad_gaunt_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.4) ad_gaunt_painB1(); // Long
 			if (self->lip < 0.400000006f)
 			{
-				game::playFrame (G->ad_gaunt_painB1);
+				game::playFrame (game::Fn (fnum::ad_gaunt_painB1));
 				// };
 				return;
 			}
 			// else ad_gaunt_painA1();    // Short
-			game::playFrame (G->ad_gaunt_painA1);
+			game::playFrame (game::Fn (fnum::ad_gaunt_painA1));
 		}
 		// };
 	}
@@ -588,12 +591,12 @@ void ad_gaunt_die ()
 		t0 = qbi::random () < 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_gaunt_deathA1);
+			game::playFrame (game::Fn (fnum::ad_gaunt_deathA1));
 			// };
 			return;
 		}
 		// else ad_gaunt_deathB1();
-		game::playFrame (G->ad_gaunt_deathB1);
+		game::playFrame (game::Fn (fnum::ad_gaunt_deathB1));
 	}
 	// };
 }
@@ -731,42 +734,42 @@ void ad_setup_gaunt ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_GauntCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_GauntCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_GauntCheckAttack));
 	// self.ad_th_pain = ad_gaunt_pain;
-	self.set (&qfields::ad_th_pain, G->ad_gaunt_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_gaunt_pain));
 	// self.ad_th_die = ad_gaunt_die;
-	self.set (&qfields::ad_th_die, G->ad_gaunt_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_gaunt_die));
 	// if (self.spawnflags & ad_MON_GAUNT_PERCH) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GAUNT_PERCH) != 0.0f)
 	{
 		// self.ad_th_stand = self.ad_th_walk = ad_gaunt_perch1;
-		self.set (&qfields::ad_th_walk, G->ad_gaunt_perch1);
-		self.set (&qfields::ad_th_stand, G->ad_gaunt_perch1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_gaunt_perch1));
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_gaunt_perch1));
 		// self.ad_th_run = self.ad_th_missile = ad_gaunt_wakeup;
-		self.set (&qfields::ad_th_missile, G->ad_gaunt_wakeup);
-		self.set (&qfields::ad_th_run, G->ad_gaunt_wakeup);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_gaunt_wakeup));
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_gaunt_wakeup));
 		// else if (self.ad_classtype == ad_CT_MINIONGAUNT) {
 	}
 	else if (self->ad_classtype == qk::ad_CT_MINIONGAUNT)
 	{
 		// self.ad_th_stand = self.ad_th_walk = ad_gaunt_minwake;
-		self.set (&qfields::ad_th_walk, G->ad_gaunt_minwake);
-		self.set (&qfields::ad_th_stand, G->ad_gaunt_minwake);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_gaunt_minwake));
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_gaunt_minwake));
 		// self.ad_th_run = self.ad_th_missile = ad_gaunt_minwake;
-		self.set (&qfields::ad_th_missile, G->ad_gaunt_minwake);
-		self.set (&qfields::ad_th_run, G->ad_gaunt_minwake);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_gaunt_minwake));
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_gaunt_minwake));
 		// else {
 		// self.ad_th_stand = ad_gaunt_idle1;
 	}
 	else
 	{
-		self.set (&qfields::ad_th_stand, G->ad_gaunt_idle1);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_gaunt_idle1));
 		// self.ad_th_walk = ad_gaunt_walk1;
-		self.set (&qfields::ad_th_walk, G->ad_gaunt_walk1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_gaunt_walk1));
 		// self.ad_th_run = ad_gaunt_run1;
-		self.set (&qfields::ad_th_run, G->ad_gaunt_run1);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_gaunt_run1));
 		// self.ad_th_missile = ad_gaunt_fire1;
-		self.set (&qfields::ad_th_missile, G->ad_gaunt_fire1);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_gaunt_fire1));
 		// if(!self.ad_classtype) self.ad_classtype = ad_CT_MONGAUNT;
 	}
 	if (!QI (self->ad_classtype))
@@ -860,7 +863,7 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_mini
 	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_minion.think = ad_setup_gaunt;
-	Ent (ad_minion).set (&qfields::think, G->ad_setup_gaunt);
+	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_gaunt));
 	// };
 }
 

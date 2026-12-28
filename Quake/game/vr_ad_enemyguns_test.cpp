@@ -165,6 +165,12 @@ constexpr int AD_TankField_PrintMon = 19681;
 constexpr int AD_TankFieldTest = 19682;
 constexpr int AD_HoseCut_Print = 19683;
 constexpr int AD_HoseCutTest = 19684;
+constexpr int VR_Grenade_Touch = 1318;
+constexpr int T_MissileTouch = 2856;
+constexpr int GrenadeExplode = 2872;
+constexpr int GrenadeTouch = 2873;
+constexpr int VR_FuelTank_FreeThink = 19614;
+constexpr int VR_ADGun_PlasmaTouch = 19626;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -353,9 +359,9 @@ void VR_ADGun_TestPlace (Ent p, float xDist)
 		// t.takedamage = DAMAGE_AIM;
 		Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// t.th_pain = VR_ADGun_TestTargetPain;
-		Ent (t).set (&qfields::th_pain, G->VR_ADGun_TestTargetPain);
+		Ent (t).set (&qfields::th_pain, game::Fn (fnum::VR_ADGun_TestTargetPain));
 		// t.th_die = VR_ADGun_TestTargetDie;
-		Ent (t).set (&qfields::th_die, G->VR_ADGun_TestTargetDie);
+		Ent (t).set (&qfields::th_die, game::Fn (fnum::VR_ADGun_TestTargetDie));
 		// t.flags = 0; // (not a monster: the monsters' hooks would want its AI)
 		Ent (t).set (&qfields::flags, 0.0f);
 		// setmodel(t, "progs/player.mdl");
@@ -963,11 +969,11 @@ void VR_ADGun_ShotsTestThink ()
 			// og.angles = vectoangles(og.velocity);
 			Ent (og).set (&qfields::angles, bi::vectoangles (E (og)->velocity));
 			// og.touch = GrenadeTouch;
-			Ent (og).set (&qfields::touch, G->GrenadeTouch);
+			Ent (og).set (&qfields::touch, game::Fn (fnum::GrenadeTouch));
 			// og.nextthink = time + 2.5;
 			Ent (og).set (&qfields::nextthink, G->time + 2.5f);
 			// og.think = GrenadeExplode;
-			Ent (og).set (&qfields::think, G->GrenadeExplode);
+			Ent (og).set (&qfields::think, game::Fn (fnum::GrenadeExplode));
 			// setmodel(og, ad_MODEL_PROJ_GRENADE);
 			bi::setmodel (Ent (og), Str (G->ad_MODEL_PROJ_GRENADE));
 			// setsize(og, '0 0 0', '0 0 0');
@@ -977,7 +983,7 @@ void VR_ADGun_ShotsTestThink ()
 			// VR_ShotLaunched(og, cVR_MainHand);
 			qc::VR_ShotLaunched (game::self (), Ent (og), qk::cVR_MainHand);
 			// VR_Grenade_Make(og, GrenadeExplode, 2.5, TRUE);
-			qc::VR_Grenade_Make (Ent (og), G->GrenadeExplode, 2.5f, 1.0f);
+			qc::VR_Grenade_Make (Ent (og), game::Fn (fnum::GrenadeExplode), 2.5f, 1.0f);
 			// else { VR_EnemyGun_Attack(cVR_MainHand, wid, 0, &self.attack_finished); }
 		}
 		else
@@ -1068,7 +1074,7 @@ void VR_ADGun_ShotsTestThink ()
 			if (ph <= 1.0f)
 			{
 				// funcs = ((s.touch == VR_Grenade_Touch ? s.vr_gren_touch : s.touch) == GrenadeTouch &&
-				if (E (s)->touch == G->VR_Grenade_Touch)
+				if (E (s)->touch == game::Fn (fnum::VR_Grenade_Touch))
 				{
 					ternary_77515 = E (s)->vr_gren_touch.num ();
 				}
@@ -1076,7 +1082,7 @@ void VR_ADGun_ShotsTestThink ()
 				{
 					ternary_77515 = E (s)->touch.num ();
 				}
-				t0 = ternary_77515 == G->GrenadeTouch.num ();
+				t0 = ternary_77515 == game::Fn (fnum::GrenadeTouch).num ();
 				if (QI (t0))
 				{
 					// (s.vr_gren_boom ? s.vr_gren_boom : s.think) == GrenadeExplode);
@@ -1088,19 +1094,19 @@ void VR_ADGun_ShotsTestThink ()
 					{
 						ternary_77516 = E (s)->think.num ();
 					}
-					t1 = ternary_77516 == G->GrenadeExplode.num ();
+					t1 = ternary_77516 == game::Fn (fnum::GrenadeExplode).num ();
 				}
 				funcs = t0 && t1;
 				// else if(ph == 2) { funcs = s.touch == T_MissileTouch; }
 			}
 			else if (ph == 2.0f)
 			{
-				funcs = E (s)->touch == G->T_MissileTouch;
+				funcs = E (s)->touch == game::Fn (fnum::T_MissileTouch);
 				// else { funcs = s.touch == VR_ADGun_PlasmaTouch; }
 			}
 			else
 			{
-				funcs = E (s)->touch == G->VR_ADGun_PlasmaTouch;
+				funcs = E (s)->touch == game::Fn (fnum::VR_ADGun_PlasmaTouch);
 				// bprint(sprintf("adgun shots: %g: %s, box %v, move %g, solid %g, ", ph, s.model, s.size, s.movetype, s.solid));
 			}
 			bi::bprint (
@@ -3162,7 +3168,7 @@ void AD_HoseCut_Print (Ent)
 	                         E (t)->vr_fueltank_fuel,
 	                         E (t)->health,
 	                         float (E (t)->vr_hosecut > 0.0f),
-	                         float (E (t)->think == G->VR_FuelTank_FreeThink)));
+	                         float (E (t)->think == game::Fn (fnum::VR_FuelTank_FreeThink))));
 	// };
 }
 

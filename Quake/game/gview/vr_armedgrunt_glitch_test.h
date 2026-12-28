@@ -70,9 +70,6 @@ struct qgv_vr_armedgrunt_glitch_test
 	glm::vec3 vr_agg_centre; // 39819
 	glm::vec3 vr_agg_far; // 39822
 	game::Ent vr_agg_tgt; // 39825
-	int _39826[1];
-	game::Fn VR_AGG_TargetPain; // 39827
-	game::Fn VR_AGG_TargetDie; // 39828
 };
 
 #endif

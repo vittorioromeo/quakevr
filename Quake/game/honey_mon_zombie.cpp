@@ -25,6 +25,12 @@ namespace qb
 namespace fnum
 {
 constexpr int zombie_start2 = 8401;
+constexpr int zombie_stand1 = 6252;
+constexpr int zombie_walk1 = 6274;
+constexpr int zombie_run1 = 6293;
+constexpr int zombie_missile = 6352;
+constexpr int zombie_die = 6456;
+constexpr int zombie_pain = 6458;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -75,17 +81,17 @@ void zombie_start2 ()
 		// n.health = 60;
 		Ent (n).set (&qfields::health, 60.0f);
 		// n.th_stand = zombie_stand1;
-		Ent (n).set (&qfields::th_stand, G->zombie_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::zombie_stand1));
 		// n.th_walk = zombie_walk1;
-		Ent (n).set (&qfields::th_walk, G->zombie_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::zombie_walk1));
 		// n.th_run = zombie_run1;
-		Ent (n).set (&qfields::th_run, G->zombie_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::zombie_run1));
 		// n.th_pain = zombie_pain;
-		Ent (n).set (&qfields::th_pain, G->zombie_pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::zombie_pain));
 		// n.th_die = zombie_die;
-		Ent (n).set (&qfields::th_die, G->zombie_die);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::zombie_die));
 		// n.th_missile = zombie_missile;
-		Ent (n).set (&qfields::th_missile, G->zombie_missile);
+		Ent (n).set (&qfields::th_missile, game::Fn (fnum::zombie_missile));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

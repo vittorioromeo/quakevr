@@ -27,14 +27,6 @@ struct qgv_vr_magholster
 	float cvarh_vr_magholster_return_distance; // 2965
 	float cvarh_vr_magholster_return_time; // 2966
 	float cvarh_vr_magholster_zip_volume; // 2967
-	int _2968[2546];
-	game::Fn SUB_Null; // 5514
-	int _5515[8697];
-	game::Fn wpnthrow_think; // 14212
-	int _14213[1];
-	game::Fn wpnthrow_touch; // 14214
-	int _14215[1641];
-	game::Fn VR_MagHolster_FlyThink; // 15856
 };
 
 #endif

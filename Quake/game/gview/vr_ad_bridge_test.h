@@ -32,9 +32,6 @@ struct qgv_vr_ad_bridge_test
 	float ad_cinematic_running; // 24196
 	int _24197[5];
 	float ad_cam_active; // 24202
-	int _24203[2741];
-	game::Fn ad_monster_spawn; // 26944
-	game::Fn ad_monster_spawndelay; // 26945
 };
 
 #endif

@@ -200,14 +200,7 @@ struct qgv_weapons
 	float vr_melee_blunt; // 5165
 	int _5166[106];
 	float vr_melee_blowhand; // 5272
-	int _5273[241];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[2672];
-	game::Fn ProximityGrenadeTouch; // 8189
-	game::Fn ProximityBomb; // 8190
-	game::Fn ProximityGrenadeExplode; // 8191
+	int _5273[2919];
 	float NumProximityGrenades; // 8192
 	int _8193[15];
 	float vr_grenshot_saw; // 8208
@@ -226,39 +219,21 @@ struct qgv_weapons
 	float vr_laser_bounces; // 12268
 	float vr_laser_bounce_ratio; // 12269
 	float vr_laser_stops; // 12270
-	game::Fn HIP_LaserTouch; // 12271
-	game::Fn HIP_LaserThink; // 12272
-	int _12273[6];
+	int _12271[8];
 	game::Ent vr_shot_pending; // 12279
-	int _12280[10];
-	game::Fn HIP_LightningThink; // 12290
-	int _12291[22];
+	int _12280[33];
 	game::Ent multi_ent; // 12313
 	float multi_damage; // 12314
-	int _12315[10];
-	game::Fn VR_ShotPush_Fly; // 12325
-	int _12326[3];
+	int _12315[14];
 	game::Ent vr_proj_target; // 12329
 	glm::vec3 vr_proj_at; // 12330
 	glm::vec3 vr_proj_dir; // 12333
 	float vr_proj_factor; // 12336
 	float vr_proj_armed; // 12337
 	float vr_proj_hits; // 12338
-	int _12339[13];
-	game::Fn s_explode1; // 12352
-	int _12353[6];
-	game::Fn T_MissileTouch; // 12359
-	int _12360[5];
+	int _12339[26];
 	float vr_lightning_hitpass; // 12365
-	int _12366[7];
-	game::Fn GrenadeExplode; // 12373
-	game::Fn GrenadeTouch; // 12374
-	int _12375[2];
-	game::Fn ProximityExplode; // 12377
-	int _12378[9];
-	game::Fn spike_touch; // 12387
-	game::Fn superspike_touch; // 12388
-	int _12389[9];
+	int _12366[32];
 	float vr_lg_starts; // 12398
 	int _12399[23];
 	float dump_coord; // 12422

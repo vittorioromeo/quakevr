@@ -20,17 +20,12 @@ struct qgv_vr_mg_world_test
 	float cvarh_vr_mg_world_test; // 3022
 	int _3023[5596];
 	float vr_blood_sent; // 8619
-	int _8620[1872];
-	game::Fn MG_rotate_object_continuously_tick; // 10492
-	int _10493[7797];
+	int _8620[9670];
 	float MG_test_targets; // 18290
 	game::Ent MG_test_barrel; // 18291
 	float MG_test_blood; // 18292
 	int _18293[1];
 	game::Ent MG_test_actor; // 18294
-	int _18295[1];
-	game::Fn MG_TestTarget; // 18296
-	game::Fn MG_TestFinish; // 18297
 };
 
 #endif

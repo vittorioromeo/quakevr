@@ -305,7 +305,7 @@ void eel_death (Ent self)
 		return;
 	}
 	// eel_death1();
-	game::playFrame (G->eel_death1, self);
+	game::playFrame (game::Fn (fnum::eel_death1), self);
 	// };
 }
 
@@ -315,7 +315,7 @@ void eel_pain (Ent self, Ent, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_pain);
 	// eel_pain1();
-	game::playFrame (G->eel_pain1, self);
+	game::playFrame (game::Fn (fnum::eel_pain1), self);
 	// }
 }
 
@@ -398,17 +398,17 @@ void monster_eel (Ent self)
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// self.th_stand = eel_stand1;
-	self.set (&qfields::th_stand, G->eel_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::eel_stand1));
 	// self.th_walk = eel_walk1;
-	self.set (&qfields::th_walk, G->eel_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::eel_walk1));
 	// self.th_run = eel_run1;
-	self.set (&qfields::th_run, G->eel_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::eel_run1));
 	// self.th_die = eel_death;
-	self.set (&qfields::th_die, G->eel_death);
+	self.set (&qfields::th_die, game::Fn (fnum::eel_death));
 	// self.th_pain = eel_pain;
-	self.set (&qfields::th_pain, G->eel_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::eel_pain));
 	// self.th_melee = eel_attack1;
-	self.set (&qfields::th_melee, G->eel_attack1);
+	self.set (&qfields::th_melee, game::Fn (fnum::eel_attack1));
 	// self.delay = time + random() * 6;
 	t0 = qbi::random () * 6.0f;
 	self.set (&qfields::delay, G->time + t0);

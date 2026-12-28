@@ -11,8 +11,6 @@ struct qgv_hip_push
 	game::Ent other; // 29
 	int _30[2];
 	float frametime; // 32
-	int _33[20682];
-	game::Fn push_use; // 20715
 };
 
 #endif

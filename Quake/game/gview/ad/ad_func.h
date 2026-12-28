@@ -21,55 +21,14 @@ struct qgv_ad_ad_func
 	game::Ent ad_damage_attacker; // 23896
 	int _23897[1];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[801];
+	int _23899[927];
 	int ad_MODEL_BROKEN; // 24826
 	int _24827[14];
 	int ad_SOUND_TALK; // 24841
-	int _24842[650];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1895];
-	game::Fn ad_func_bmodelfade_think; // 27388
-	game::Fn ad_func_bmodelfade_use; // 27389
-	int _27390[1];
-	game::Fn ad_func_wall_use; // 27391
-	game::Fn ad_func_wall_on; // 27392
-	game::Fn ad_func_wall_off; // 27393
-	game::Fn ad_func_wall_aframe; // 27394
-	game::Fn ad_func_illusionary_on; // 27395
-	game::Fn ad_func_illusionary_aframe; // 27396
+	int _24842[2555];
 	float vr_twall_monhits; // 27397
-	game::Fn ad_func_togglewall_touch; // 27398
-	game::Fn ad_func_togglewall_use; // 27399
-	game::Fn ad_func_togglewall_on; // 27400
-	game::Fn ad_func_togglewall_off; // 27401
+	int _27398[4];
 	float vr_twall_sparks; // 27402
-	game::Fn vr_twall_fx_think; // 27403
-	int _27404[1];
-	game::Fn ad_func_episodegate_touch; // 27405
-	game::Fn ad_func_episodegate_use; // 27406
-	game::Fn ad_func_episodegate_aframe; // 27407
-	game::Fn ad_func_bossgate_use; // 27408
-	game::Fn ad_func_bossgate_aframe; // 27409
-	game::Fn ad_func_laser_touch; // 27410
-	game::Fn ad_func_laser_think; // 27411
-	game::Fn ad_func_laser_on; // 27412
-	game::Fn ad_func_laser_off; // 27413
-	int _27414[1];
-	game::Fn ad_func_chaos_check; // 27415
-	game::Fn ad_func_chaos_touch; // 27416
-	game::Fn ad_func_skill_check; // 27417
-	game::Fn ad_func_skill_touch; // 27418
-	game::Fn ad_func_skill_killed; // 27419
-	game::Fn ad_func_skill_on; // 27420
-	game::Fn ad_func_skill_finishmove; // 27421
-	game::Fn ad_func_skill_startmove; // 27422
-	game::Fn ad_func_skill_disable; // 27423
-	game::Fn ad_func_skill_off; // 27424
-	game::Fn ad_func_bob_timer; // 27425
-	game::Fn ad_func_bob_on; // 27426
-	game::Fn ad_func_bob_off; // 27427
 };
 
 #endif

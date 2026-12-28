@@ -90,6 +90,7 @@ constexpr int dw_func_fade = 24549;
 constexpr int dw_storycam_page = 24550;
 constexpr int dw_storycam_use = 24551;
 constexpr int dw_info_storycamera = 24552;
+constexpr int SUB_regen = 792;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -225,7 +226,7 @@ void dw_powerup_touch ()
 		// self.nextthink = time + 60;
 		game::self ().set (&qfields::nextthink, G->time + 60.0f);
 		// self.think = SUB_regen;
-		game::self ().set (&qfields::think, G->SUB_regen);
+		game::self ().set (&qfields::think, game::Fn (fnum::SUB_regen));
 	}
 	// activator = other;
 	G->activator = G->other;
@@ -258,7 +259,7 @@ void dw_powerup (Ent self, Str mdl, Str nm, Str snd, float kind)
 	// self.cnt = kind;
 	self.set (&qfields::cnt, kind);
 	// self.handtouch = dw_powerup_touch;
-	self.set (&qfields::handtouch, G->dw_powerup_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::dw_powerup_touch));
 	// setmodel(self, mdl);
 	bi::setmodel (self, mdl);
 	// setsize(self, '-16 -16 -24', '16 16 32');
@@ -1773,9 +1774,9 @@ void dw_func_fade (Ent self)
 	}
 	self.set (&qfields::state, ternary_77501);
 	// self.use = dw_fade_use;
-	self.set (&qfields::use, G->dw_fade_use);
+	self.set (&qfields::use, game::Fn (fnum::dw_fade_use));
 	// self.think = dw_fade_think;
-	self.set (&qfields::think, G->dw_fade_think);
+	self.set (&qfields::think, game::Fn (fnum::dw_fade_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1861,7 +1862,7 @@ void dw_storycam_page ()
 	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// self.think = dw_storycam_page;
-	self.set (&qfields::think, G->dw_storycam_page);
+	self.set (&qfields::think, game::Fn (fnum::dw_storycam_page));
 	// self.nextthink = time + 5;
 	self.set (&qfields::nextthink, G->time + 5.0f);
 	// };
@@ -1899,7 +1900,7 @@ void dw_info_storycamera (Ent self)
 		return;
 	}
 	// self.use = dw_storycam_use;
-	self.set (&qfields::use, G->dw_storycam_use);
+	self.set (&qfields::use, game::Fn (fnum::dw_storycam_use));
 	// };
 }
 } // namespace qc

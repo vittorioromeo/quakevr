@@ -71,6 +71,17 @@ constexpr int VR_AD_ButtonSpawned = 19510;
 constexpr int VR_AD_BackpackSetup = 19511;
 constexpr int VR_AD_BackpackRestore = 19512;
 constexpr int AD_SpawnLive_Finish = 19513;
+constexpr int health_touch = 809;
+constexpr int AfterPlacementHealthBox = 853;
+constexpr int backpack_think = 876;
+constexpr int SUB_Remove = 881;
+constexpr int button_handtouch = 2254;
+constexpr int button_wpntouch = 2255;
+constexpr int button_touch_any = 2265;
+constexpr int forcegrabbable_touch = 3016;
+constexpr int ad_item_touch = 10506;
+constexpr int ad_BackpackTouch = 10578;
+constexpr int ad_item_backpack_setup = 10580;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -201,7 +212,7 @@ void item_healthvial (Ent self)
 	// self.healtype = 0; // (not a megahealth: up to the maximum)
 	self.set (&qfields::healtype, 0.0f);
 	// self.handtouch = health_touch;
-	self.set (&qfields::handtouch, G->health_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::health_touch));
 	// self.vr_pickup_scale = max(0.1, cvar_hget(cvarh_vr_ad_healthvial_scale));
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ad_healthvial_scale);
 	F (OFS_RETURN) = qbi::max_ (0.100000001f, F (OFS_RETURN));
@@ -214,7 +225,7 @@ void item_healthvial (Ent self)
 	// StartItem();
 	qc::StartItem (self);
 	// self.think2 = AfterPlacementHealthBox;
-	self.set (&qfields::think2, G->AfterPlacementHealthBox);
+	self.set (&qfields::think2, game::Fn (fnum::AfterPlacementHealthBox));
 	// self.nextthink2 = time + 0.75;
 	self.set (&qfields::nextthink2, G->time + 0.75f);
 	// };
@@ -1170,11 +1181,11 @@ void VR_AD_ButtonSpawned (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_ButtonSpawned);
 	// self.handtouch = button_handtouch;
-	self.set (&qfields::handtouch, G->button_handtouch);
+	self.set (&qfields::handtouch, game::Fn (fnum::button_handtouch));
 	// self.vr_wpntouch = button_wpntouch;
-	self.set (&qfields::vr_wpntouch, G->button_wpntouch);
+	self.set (&qfields::vr_wpntouch, game::Fn (fnum::button_wpntouch));
 	// self.touch = button_touch_any;
-	self.set (&qfields::touch, G->button_touch_any);
+	self.set (&qfields::touch, game::Fn (fnum::button_touch_any));
 	// };
 }
 
@@ -1218,7 +1229,7 @@ void VR_AD_BackpackSetup (Ent bag)
 	// setsize(bag, -target * 0.5, target * 0.5);
 	bi::setsize (bag, (glm::vec3 (0.0f, 0.0f, 0.0f) - target) * 0.5f, target * 0.5f);
 	// bag.handtouch = ad_item_touch;
-	bag.set (&qfields::handtouch, G->ad_item_touch);
+	bag.set (&qfields::handtouch, game::Fn (fnum::ad_item_touch));
 	// MakeGrabbable(bag);
 	qc::MakeGrabbable (bag);
 	// bag.flags |= FL_FORCEGRABBABLE;
@@ -1226,7 +1237,7 @@ void VR_AD_BackpackSetup (Ent bag)
 	// bag.solid = SOLID_NOT_BUT_TOUCHABLE;
 	bag.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// bag.touch = forcegrabbable_touch;
-	bag.set (&qfields::touch, G->forcegrabbable_touch);
+	bag.set (&qfields::touch, game::Fn (fnum::forcegrabbable_touch));
 	// bag.owner = world;
 	bag.set (&qfields::owner, G->world);
 	// bag.vr_pickup_obj = QVR_PICKUPOBJ_HOLSTER;
@@ -1242,14 +1253,14 @@ void VR_AD_BackpackSetup (Ent bag)
 	// bag.ad_item_flrcheck = 0; // physics owns movement; AD's broad floor checks must not teleport a held bag
 	bag.set (&qfields::ad_item_flrcheck, 0.0f);
 	// bag.think = backpack_think;
-	bag.set (&qfields::think, G->backpack_think);
+	bag.set (&qfields::think, game::Fn (fnum::backpack_think));
 	// bag.nextthink = time + 0.02;
 	bag.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// if(bag.ad_item_expired > 0)
 	if (E (bag)->ad_item_expired > 0.0f)
 	{
 		// bag.think2 = SUB_Remove;
-		bag.set (&qfields::think2, G->SUB_Remove);
+		bag.set (&qfields::think2, game::Fn (fnum::SUB_Remove));
 		// bag.nextthink2 = bag.ad_item_expired;
 		bag.set (&qfields::nextthink2, E (bag)->ad_item_expired);
 	}
@@ -1266,7 +1277,7 @@ float VR_AD_BackpackRestore ()
 	float t1;
 	int t0;
 	// if(self.ad_touch2 != ad_BackpackTouch)
-	if (self->ad_touch2 != G->ad_BackpackTouch)
+	if (self->ad_touch2 != game::Fn (fnum::ad_BackpackTouch))
 	{
 		// if((self.flags & ad_FL_ITEM) && self.ad_classgroup != ad_CG_WEAPON && self.ad_touch2)
 		t0 = QI ((float)((int)self->flags & (int)qk::FL_ITEM));
@@ -1279,7 +1290,7 @@ float VR_AD_BackpackRestore ()
 		if (QF (t0) && self->ad_touch2.bits ())
 		{
 			// self.handtouch = ad_item_touch;
-			self.set (&qfields::handtouch, G->ad_item_touch);
+			self.set (&qfields::handtouch, game::Fn (fnum::ad_item_touch));
 			// sysitems2 (sysaudit A Items 2): AD's artifacts (the Tome too), custom keys and item_custom (AD's key group)
 			// and AD's armour are hand pickups like ours (VR_PickupObj_Mark: held, holstered, handed over, armour worn at
 			// the chest), ad_item_touch (AD's checks, then ad_touch2) their carry_use (VR_Carry_Setup, at the placing).
@@ -1322,7 +1333,7 @@ void AD_SpawnLive_Finish ()
 		if (!(n < 3.0f))
 			break;
 		// if(self.think == ad_item_backpack_setup) { ad_item_backpack_setup(); }
-		if (E (G->self)->think == G->ad_item_backpack_setup)
+		if (E (G->self)->think == game::Fn (fnum::ad_item_backpack_setup))
 		{
 			qc::ad_item_backpack_setup ();
 			// else if((self.flags & ad_FL_ITEM) && self.ad_estate_use && self.think == self.ad_estate_use) { self.think(); }

@@ -11,10 +11,6 @@ struct qgv_vr_bayonet
 	game::Ent world; // 30
 	int _31[40];
 	glm::vec3 trace_endpos; // 71
-	int _74[5440];
-	game::Fn SUB_Null; // 5514
-	int _5515[8698];
-	game::Fn forcegrabbable_touch; // 14213
 };
 
 #endif

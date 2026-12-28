@@ -46,6 +46,7 @@ constexpr int ad_xxshub_wakeup = 18779;
 constexpr int ad_xxshub_start = 18780;
 constexpr int ad_monster_shub = 18781;
 constexpr int ad_monster_shubupsd = 18782;
+constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -266,7 +267,7 @@ void ad_xxshub_idleframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_xxshub_idleframe;
-	game::self ().set (&qfields::think, G->ad_xxshub_idleframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_xxshub_idleframe));
 	// self.frame = $idle1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, E (G->self)->ad_walkframe);
 	// if (ad_xxshub_WaveCheck() == ad_TRUE) self.ad_th_missile();
@@ -412,7 +413,7 @@ void ad_xxshub_shakeframe (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_xxshub_shakeframe;
-	self.set (&qfields::think, G->ad_xxshub_shakeframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_xxshub_shakeframe));
 	// self.ad_walkframe = self.ad_walkframe + 1;
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
 	// if (self.ad_walkframe > 14) {
@@ -596,7 +597,7 @@ void ad_xxshub_deathframe (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_xxshub_deathframe;
-	self.set (&qfields::think, G->ad_xxshub_deathframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_xxshub_deathframe));
 	// };
 }
 
@@ -633,7 +634,7 @@ void ad_xxshub_wakeup (Ent self)
 	float t1;
 	int t0;
 	// self.use = ad_SUB_Null;   // No more triggers
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.style = ad_SHUB_PHASE2;  // Start fighting
 	self.set (&qfields::style, qk::ad_SHUB_PHASE2);
 	// ad_Resist_ChangeType(self, ad_FALSE); // Default resistance
@@ -666,7 +667,7 @@ void ad_xxshub_start ()
 	const FnFrame frame (fnum::ad_xxshub_start);
 	int t0;
 	// self.use = ad_SUB_Null;   // Suppress trigger events
-	game::self ().set (&qfields::use, G->ad_SUB_Null);
+	game::self ().set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.style = ad_SHUB_PHASE1;  // Waiting for combat trigger
 	game::self ().set (&qfields::style, qk::ad_SHUB_PHASE1);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
@@ -749,21 +750,21 @@ void ad_xxshub_start ()
 	// ad_xxshub_WaveSetupHP();
 	qc::ad_xxshub_WaveSetupHP (game::self ());
 	// self.ad_th_stand = ad_xxshub_idle;
-	game::self ().set (&qfields::ad_th_stand, G->ad_xxshub_idle);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_xxshub_idle));
 	// self.ad_th_walk = ad_xxshub_idle;
-	game::self ().set (&qfields::ad_th_walk, G->ad_xxshub_idle);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_xxshub_idle));
 	// self.ad_th_run = ad_xxshub_idle;
-	game::self ().set (&qfields::ad_th_run, G->ad_xxshub_idle);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_xxshub_idle));
 	// self.ad_th_melee = ad_xxshub_attack1;
-	game::self ().set (&qfields::ad_th_melee, G->ad_xxshub_attack1);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_xxshub_attack1));
 	// self.ad_th_missile = ad_xxshub_attack2;
-	game::self ().set (&qfields::ad_th_missile, G->ad_xxshub_attack2);
+	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_xxshub_attack2));
 	// self.ad_th_pain = ad_xxshub_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_xxshub_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_xxshub_pain));
 	// self.ad_th_die = ad_xxshub_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_xxshub_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_xxshub_die));
 	// self.use = ad_xxshub_wakeup;
-	game::self ().set (&qfields::use, G->ad_xxshub_wakeup);
+	game::self ().set (&qfields::use, game::Fn (fnum::ad_xxshub_wakeup));
 	// self.ad_th_stand();
 	QCALLD (E (G->self)->ad_th_stand);
 	// };
@@ -931,12 +932,12 @@ void ad_monster_shub (Ent self)
 		t0 = t0 + t1;
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_xxshub_start;
-		self.set (&qfields::think, G->ad_xxshub_start);
+		self.set (&qfields::think, game::Fn (fnum::ad_xxshub_start));
 		// };
 		return;
 	}
 	// else self.use = ad_xxshub_start;
-	self.set (&qfields::use, G->ad_xxshub_start);
+	self.set (&qfields::use, game::Fn (fnum::ad_xxshub_start));
 	// };
 }
 

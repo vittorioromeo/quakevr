@@ -200,9 +200,9 @@ Ent VR_AGG_Target ()
 		// vr_agg_tgt.takedamage = DAMAGE_AIM;
 		G->vr_agg_tgt.set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// vr_agg_tgt.th_pain = VR_AGG_TargetPain;
-		G->vr_agg_tgt.set (&qfields::th_pain, G->VR_AGG_TargetPain);
+		G->vr_agg_tgt.set (&qfields::th_pain, game::Fn (fnum::VR_AGG_TargetPain));
 		// vr_agg_tgt.th_die = VR_AGG_TargetDie;
-		G->vr_agg_tgt.set (&qfields::th_die, G->VR_AGG_TargetDie);
+		G->vr_agg_tgt.set (&qfields::th_die, game::Fn (fnum::VR_AGG_TargetDie));
 		// vr_agg_tgt.view_ofs = '0 0 22';
 		G->vr_agg_tgt.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
 		// setsize(vr_agg_tgt, '-16 -16 -24', '16 16 32');

@@ -81,14 +81,7 @@ struct qgv_vr_smallgibs_test
 	float cvarh_vr_test_throw_up_speed; // 3675
 	int _3676[1171];
 	float vr_melee_slap; // 4847
-	int _4848[251];
-	game::Fn army_die; // 5099
-	game::Fn enf_die; // 5100
-	int _5101[2];
-	game::Fn ogre_die; // 5103
-	int _5104[4];
-	game::Fn sham_die; // 5108
-	int _5109[25];
+	int _4848[286];
 	float vr_sgib_corpsegib; // 5134
 	int _5135[30];
 	float vr_melee_blunt; // 5165
@@ -96,19 +89,13 @@ struct qgv_vr_smallgibs_test
 	float vr_gib_speed; // 5183
 	int _5184[90];
 	float vr_dmg_dealonly; // 5274
-	int _5275[239];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[801];
+	int _5275[1043];
 	float vr_fling_gibhits; // 6318
 	float vr_fling_gibspared; // 6319
 	int _6320[1];
 	float vr_fling_drophits; // 6321
 	float vr_fling_dropspared; // 6322
-	int _6323[103];
-	game::Fn VR_Gib_Die; // 6426
-	int _6427[15];
+	int _6323[119];
 	float vr_gore_sent; // 6442
 	int _6443[2176];
 	float vr_blood_sent; // 8619

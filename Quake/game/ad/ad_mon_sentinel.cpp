@@ -36,6 +36,7 @@ constexpr int ad_sent_inpain = 17060;
 constexpr int ad_sent_pain = 17061;
 constexpr int ad_sent_die = 17062;
 constexpr int ad_monster_sentinel = 17063;
+constexpr int ad_SentinelCheckAttack = 10285;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -92,7 +93,7 @@ void ad_sent_update ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 581579);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_sent_update;
-	game::self ().set (&qfields::think, G->ad_sent_update);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_sent_update));
 	// if (self.ad_attack_timer == ad_SENT_STAND) {
 	if (E (G->self)->ad_attack_timer == qk::ad_SENT_STAND)
 	{
@@ -207,7 +208,7 @@ void ad_sent_attack (Ent self)
 	int t0, t1;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// self.think = ad_sent_run;
-	self.set (&qfields::think, G->ad_sent_run);
+	self.set (&qfields::think, game::Fn (fnum::ad_sent_run));
 	// self.nextthink = time + 0.1;
 	t1 = QCPP_ADDRESS (self, fld::nextthink, 581663);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
@@ -287,7 +288,7 @@ void ad_sent_inpain (Ent self)
 	// ad_ai_backface(5-self.ad_inpain);
 	qc::ad_ai_backface (self, 5.0f - self->ad_inpain);
 	// self.think = ad_sent_inpain;
-	self.set (&qfields::think, G->ad_sent_inpain);
+	self.set (&qfields::think, game::Fn (fnum::ad_sent_inpain));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (self.ad_inpain ==  0) {
@@ -485,19 +486,19 @@ void ad_monster_sentinel ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_SentinelCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_SentinelCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_SentinelCheckAttack));
 	// self.ad_th_stand = ad_sent_stand;
-	self.set (&qfields::ad_th_stand, G->ad_sent_stand);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_sent_stand));
 	// self.ad_th_walk = ad_sent_walk;
-	self.set (&qfields::ad_th_walk, G->ad_sent_walk);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_sent_walk));
 	// self.ad_th_run = ad_sent_run;
-	self.set (&qfields::ad_th_run, G->ad_sent_run);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_sent_run));
 	// self.ad_th_missile = ad_sent_attack;
-	self.set (&qfields::ad_th_missile, G->ad_sent_attack);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_sent_attack));
 	// self.ad_th_pain = ad_sent_pain;
-	self.set (&qfields::ad_th_pain, G->ad_sent_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_sent_pain));
 	// self.ad_th_die = ad_sent_die;
-	self.set (&qfields::ad_th_die, G->ad_sent_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_sent_die));
 	// self.ad_classtype = ad_CT_MONSENTINEL;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONSENTINEL);
 	// self.ad_classgroup = ad_CG_ROBOT;

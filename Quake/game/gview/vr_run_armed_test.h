@@ -37,9 +37,7 @@ struct qgv_vr_run_armed_test
 	float vr_test_fail; // 4010
 	int _4011[662];
 	float vr_agr_hold; // 4673
-	int _4674[840];
-	game::Fn SUB_Null; // 5514
-	int _5515[9466];
+	int _4674[10307];
 	float vr_ar_seq; // 14981
 	float vr_ar_roll_type; // 14982
 	int _14983[1];

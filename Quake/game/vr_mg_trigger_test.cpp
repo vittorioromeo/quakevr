@@ -42,6 +42,9 @@ constexpr int MG_T_MapStart = 4724;
 constexpr int MG_T_LightningDamage = 4725;
 constexpr int MG_T_RetargetGate = 4726;
 constexpr int MG_TriggerTestFrame = 4727;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int SUB_UseTargets = 893;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -205,7 +208,7 @@ Ent MG_T_NewSink (Str name)
 	// entity e = spawn(); e.targetname = name; e.use = MG_T_Sink; return e;
 	e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::targetname, name);
-	Ent (e).set (&qfields::use, G->MG_T_Sink);
+	Ent (e).set (&qfields::use, game::Fn (fnum::MG_T_Sink));
 	return Ent (e);
 }
 
@@ -218,7 +221,7 @@ Ent MG_T_NewRelay (Str name)
 	// entity e = spawn(); e.target = name; e.use = SUB_UseTargets; return e;
 	e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::target, name);
-	Ent (e).set (&qfields::use, G->SUB_UseTargets);
+	Ent (e).set (&qfields::use, game::Fn (fnum::SUB_UseTargets));
 	return Ent (e);
 }
 
@@ -560,7 +563,7 @@ void MG_T_Start ()
 	manager = bi::spawn ().ofs ();
 	Ent (manager).set (&qfields::MG_T_actor, Ent (p));
 	// manager.think = MG_T_Finish; manager.nextthink = time + 0.45;
-	Ent (manager).set (&qfields::think, G->MG_T_Finish);
+	Ent (manager).set (&qfields::think, game::Fn (fnum::MG_T_Finish));
 	Ent (manager).set (&qfields::nextthink, G->time + 0.449999988f);
 	// MG_T_NewSink("mgtt_repeat_sink"); MG_T_NewSink("mgtt_stopped_sink");
 	qc::MG_T_NewSink (qstr::mgtt_repeat_sink);
@@ -595,7 +598,7 @@ void MG_T_Start ()
 	t0 = !E (stopped)->nextthink;
 	if (QI (t0))
 	{
-		t1 = E (stopped)->think == G->SUB_Null;
+		t1 = E (stopped)->think == game::Fn (fnum::SUB_Null);
 	}
 	qc::VR_Test_Check (float (t0 && t1), qstr::start_on_repeater_toggles_fully_off);
 	// MG_T_NewSink("mgtt_delayed_sink"); MG_T_NewSink("mgtt_other_sink");
@@ -707,7 +710,7 @@ void MG_T_Start ()
 	frozenTarget = bi::spawn ().ofs ();
 	Ent (frozenTarget).set (&qfields::targetname, qstr::mgtt_freeze);
 	Ent (frozenTarget).set (&qfields::nextthink, G->time + 1.0f);
-	Ent (frozenTarget).set (&qfields::think, G->SUB_Null);
+	Ent (frozenTarget).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self = freeze; freeze.target = frozenTarget.targetname; trigger_freeze(); MG_SUB_FreezeTargets();
 	G->self = Ent (freeze);
 	Ent (freeze).set (&qfields::target, E (frozenTarget)->targetname);
@@ -938,7 +941,7 @@ void MG_T_MapSecond ()
 	qc::button_handtouch ();
 	// self = manager; manager.think = MG_T_MapFinish; manager.nextthink = MG_T_started + 10.2;
 	G->self = Ent (manager);
-	Ent (manager).set (&qfields::think, G->MG_T_MapFinish);
+	Ent (manager).set (&qfields::think, game::Fn (fnum::MG_T_MapFinish));
 	Ent (manager).set (&qfields::nextthink, G->MG_T_started + 10.1999998f);
 	// };
 }
@@ -967,7 +970,7 @@ void MG_T_MapStart ()
 	// entity manager = spawn(); manager.MG_T_actor = p; manager.think = MG_T_MapSecond; manager.nextthink = time + 3.2;
 	manager = bi::spawn ().ofs ();
 	Ent (manager).set (&qfields::MG_T_actor, Ent (p));
-	Ent (manager).set (&qfields::think, G->MG_T_MapSecond);
+	Ent (manager).set (&qfields::think, game::Fn (fnum::MG_T_MapSecond));
 	Ent (manager).set (&qfields::nextthink, G->time + 3.20000005f);
 	// entity teleport = find(world,targetname,"voidtele"); MG_T_Fire("pickup_rune",p);
 	teleport = bi::find (G->world, fld::targetname, qstr::voidtele).ofs ();
@@ -1065,7 +1068,7 @@ void MG_T_LightningDamage ()
 	// dummy.health = 100; dummy.takedamage = DAMAGE_YES; dummy.th_pain = SUB_NullPain;
 	Ent (dummy).set (&qfields::health, 100.0f);
 	Ent (dummy).set (&qfields::takedamage, qk::DAMAGE_YES);
-	Ent (dummy).set (&qfields::th_pain, G->SUB_NullPain);
+	Ent (dummy).set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// setsize(dummy,'-4 -4 -4','4 4 4'); setorigin(dummy,startpos+raydir*64);
 	bi::setsize (Ent (dummy), glm::vec3 (-4.0f, -4.0f, -4.0f), glm::vec3 (4.0f, 4.0f, 4.0f));
 	bi::setorigin (Ent (dummy), startpos + (raydir * 64.0f));

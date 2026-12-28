@@ -108,7 +108,7 @@ void MG_func_explode_die (Ent self)
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.think = MG_func_explode_detonate;
-	self.set (&qfields::think, G->MG_func_explode_detonate);
+	self.set (&qfields::think, game::Fn (fnum::MG_func_explode_detonate));
 	// self.nextthink = self.ltime + 0.15;
 	// VR: a loose prop (MOVETYPE_TOSS: vr_explobox_physics) thinks on the level's clock; only a pusher has an ltime.
 	const float clock = self->movetype == movetypePush ? self->ltime : game::glob<QG_VIEW> ().time;
@@ -144,7 +144,7 @@ void func_explode (Ent self)
 	// self.health = 20;
 	self.set (&qfields::health, 20.0f);
 	// self.th_die = MG_func_explode_die;
-	self.set (&qfields::th_die, G->MG_func_explode_die);
+	self.set (&qfields::th_die, game::Fn (fnum::MG_func_explode_die));
 	// self.classname = "func_explode";
 	self.set (&qfields::classname, qstr::func_explode);
 	// self.takedamage = DAMAGE_AIM;
@@ -323,11 +323,11 @@ void func_hurt (Ent self)
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// self.touch = MG_func_hurt_touch;
-	self.set (&qfields::touch, G->MG_func_hurt_touch);
+	self.set (&qfields::touch, game::Fn (fnum::MG_func_hurt_touch));
 	// self.use = MG_func_hurt_use;
-	self.set (&qfields::use, G->MG_func_hurt_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_func_hurt_use));
 	// self.MG_tick = MG_func_hurt_tick;
-	self.set (&qfields::MG_tick, G->MG_func_hurt_tick);
+	self.set (&qfields::MG_tick, game::Fn (fnum::MG_func_hurt_tick));
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity (self);
 	// if(!self.dmg) self.dmg = 10;

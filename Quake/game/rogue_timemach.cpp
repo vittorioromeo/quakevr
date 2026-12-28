@@ -40,6 +40,9 @@ constexpr int time_pain = 8189;
 constexpr int time_pain_die = 8190;
 constexpr int item_time_machine = 8191;
 constexpr int item_time_core = 8192;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -98,7 +101,7 @@ void time_chunk (Ent self)
 	// self.owner.frame = 1;
 	self->owner.set (&qfields::frame, 1.0f);
 	// timeChunk.think = SUB_Remove;
-	Ent (timeChunk).set (&qfields::think, G->SUB_Remove);
+	Ent (timeChunk).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// timeChunk.nextthink = time + 5;
 	Ent (timeChunk).set (&qfields::nextthink, G->time + 5.0f);
 	// };
@@ -191,7 +194,7 @@ void time_boom ()
 	// stopShakeEnt.target = self.target;
 	Ent (stopShakeEnt).set (&qfields::target, self->target);
 	// stopShakeEnt.think = time_stop_shake;
-	Ent (stopShakeEnt).set (&qfields::think, G->time_stop_shake);
+	Ent (stopShakeEnt).set (&qfields::think, game::Fn (fnum::time_stop_shake));
 	// stopShakeEnt.nextthink = time + 0.7;
 	Ent (stopShakeEnt).set (&qfields::nextthink, G->time + 0.699999988f);
 	// };
@@ -242,7 +245,7 @@ void time_fall (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = time_fall;
-	self.set (&qfields::think, G->time_fall);
+	self.set (&qfields::think, game::Fn (fnum::time_fall));
 	// };
 }
 
@@ -265,7 +268,7 @@ void time_crash_impl ()
 	// setsize(self, '0 0 0', '0 0 0');
 	bi::setsize (G->self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.think = time_fall;
-	self.set (&qfields::think, G->time_fall);
+	self.set (&qfields::think, game::Fn (fnum::time_fall));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.target = "timeramp";
@@ -362,7 +365,7 @@ void time_pain_impl (Ent self)
 		// painEnt.owner = self;
 		Ent (painEnt).set (&qfields::owner, self);
 		// painEnt.think = time_boom;
-		Ent (painEnt).set (&qfields::think, G->time_boom);
+		Ent (painEnt).set (&qfields::think, game::Fn (fnum::time_boom));
 		// painEnt.nextthink = time + 0.2 + random() * 0.3;
 		t0 = G->time + 0.200000003f;
 		t1 = QI (qbi::random () * 0.300000012f);
@@ -375,9 +378,9 @@ void time_pain_impl (Ent self)
 		// self.pain_finished = 0;
 		self.set (&qfields::pain_finished, 0.0f);
 		// self.th_pain = SUB_NullPain;
-		self.set (&qfields::th_pain, G->SUB_NullPain);
+		self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 		// self.th_die = SUB_Null;
-		self.set (&qfields::th_die, G->SUB_Null);
+		self.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 		// cutscene_running = 1;
 		G->cutscene_running = 1.0f;
 		// return;
@@ -454,17 +457,17 @@ void item_time_machine (Ent self)
 	// self.flags = self.flags | FL_MONSTER;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	// self.th_stand = SUB_Null;
-	self.set (&qfields::th_stand, G->SUB_Null);
+	self.set (&qfields::th_stand, game::Fn (fnum::SUB_Null));
 	// self.th_walk = SUB_Null;
-	self.set (&qfields::th_walk, G->SUB_Null);
+	self.set (&qfields::th_walk, game::Fn (fnum::SUB_Null));
 	// self.th_run = SUB_Null;
-	self.set (&qfields::th_run, G->SUB_Null);
+	self.set (&qfields::th_run, game::Fn (fnum::SUB_Null));
 	// self.th_die = time_pain_die;
-	self.set (&qfields::th_die, G->time_pain_die);
+	self.set (&qfields::th_die, game::Fn (fnum::time_pain_die));
 	// self.th_missile = SUB_Null;
-	self.set (&qfields::th_missile, G->SUB_Null);
+	self.set (&qfields::th_missile, game::Fn (fnum::SUB_Null));
 	// self.th_pain = time_pain;
-	self.set (&qfields::th_pain, G->time_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::time_pain));
 	// theMachine = self;
 	G->theMachine = self;
 	// };

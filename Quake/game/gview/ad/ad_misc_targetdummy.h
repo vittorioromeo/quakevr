@@ -18,15 +18,8 @@ struct qgv_ad_ad_misc_targetdummy
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23260];
 	game::Ent ad_newmis; // 23894
-	int _23895[131];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[800];
+	int _23895[932];
 	int ad_MODEL_IMPACT; // 24827
-	int _24828[2879];
-	game::Fn ad_misc_targetdummy_stand; // 27707
-	game::Fn ad_misc_targetdummy_pain; // 27708
-	int _27709[1];
-	game::Fn ad_misc_targetnumber_use; // 27710
 };
 
 #endif

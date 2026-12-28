@@ -55,6 +55,7 @@ constexpr int VR_AxeStick_CutDone = 3717;
 constexpr int VR_AxeStick_Turn = 3718;
 constexpr int VR_AxeStick_Angles = 3719;
 constexpr int VR_AxeStick_Nearest = 3720;
+constexpr int SUB_NullPain = 880;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -964,7 +965,7 @@ void VR_AxeStick_Think ()
 			// void(entity attacker, float damage) pain = h.th_pain;
 			pain = E (h)->th_pain.num ();
 			// h.th_pain = SUB_NullPain;
-			Ent (h).set (&qfields::th_pain, G->SUB_NullPain);
+			Ent (h).set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 			// VR_Hit_Begin(QVR_HITKIND_BLEED, -1, self.vr_stick_at, self.vr_stick_dir);
 			qc::VR_Hit_Begin (qk::QVR_HITKIND_BLEED, -1.0f, E (G->self)->vr_stick_at, E (G->self)->vr_stick_dir);
 			// T_Damage(h, self, by, dmg);
@@ -972,7 +973,7 @@ void VR_AxeStick_Think ()
 			// VR_Hit_End();
 			qc::VR_Hit_End ();
 			// if(h.th_pain == SUB_NullPain)
-			if (E (h)->th_pain == G->SUB_NullPain)
+			if (E (h)->th_pain == game::Fn (fnum::SUB_NullPain))
 			{
 				// h.th_pain = pain;
 				Ent (h).set (&qfields::th_pain, game::Fn (pain));

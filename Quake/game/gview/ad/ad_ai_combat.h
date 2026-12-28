@@ -28,9 +28,7 @@ struct qgv_ad_ad_ai_combat
 	game::Ent ad_damage_attacker; // 23896
 	int _23897[1];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[818];
+	int _23899[944];
 	int ad_SOUND_REXP3; // 24843
 };
 

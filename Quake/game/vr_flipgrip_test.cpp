@@ -40,6 +40,7 @@ constexpr int VR_FG_HelpCheck = 4365;
 constexpr int VR_FG_SpotCheck = 4366;
 constexpr int VR_FG_Begin = 4367;
 constexpr int VR_FG_Frame = 4368;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1174,7 +1175,7 @@ void VR_FG_Frame ()
 			// vr_fg_d = w;
 			G->vr_fg_d = Ent (w);
 			// vr_et_m.think = SUB_Null;
-			G->vr_et_m.set (&qfields::think, G->SUB_Null);
+			G->vr_et_m.set (&qfields::think, game::Fn (fnum::SUB_Null));
 			// vr_et_m.takedamage = DAMAGE_NO;
 			G->vr_et_m.set (&qfields::takedamage, 0.0f);
 			// VR_ET_To(10);

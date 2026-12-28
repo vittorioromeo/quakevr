@@ -152,6 +152,8 @@ constexpr int enf_fdie10 = 5225;
 constexpr int enf_fdie11 = 5226;
 constexpr int enf_die = 5227;
 constexpr int monster_enforcer = 5228;
+constexpr int SUB_Remove = 881;
+constexpr int enforcer_start = 8386;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -332,9 +334,9 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, float fixedSpeed)
 	// newmis.nextthink = time + 5;
 	Ent (newmis).set (&qfields::nextthink, G->time + 5.0f);
 	// newmis.think = SUB_Remove;
-	Ent (newmis).set (&qfields::think, G->SUB_Remove);
+	Ent (newmis).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// newmis.touch = Laser_Touch;
-	Ent (newmis).set (&qfields::touch, G->Laser_Touch);
+	Ent (newmis).set (&qfields::touch, game::Fn (fnum::Laser_Touch));
 	// VR_ShotPush_Launch(newmis, QVR_SHOTPUSH_NAIL); // VR: pushes the prop it hits or flies through
 	qc::VR_ShotPush_Launch (Ent (newmis), qk::QVR_SHOTPUSH_NAIL);
 	// return newmis;
@@ -349,7 +351,7 @@ void enforcer_fire (Ent self)
 	float t0;
 	glm::vec3 org, v0;
 	// if(VR_AimCone_Wait(enforcer_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->enforcer_fire, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::enforcer_fire), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -452,7 +454,7 @@ void enf_pain (Ent self, Ent, float damage)
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// enf_paina1();
-		game::playFrame (G->enf_paina1);
+		game::playFrame (game::Fn (fnum::enf_paina1));
 		// };
 		return;
 	}
@@ -462,7 +464,7 @@ void enf_pain (Ent self, Ent, float damage)
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// enf_painb1();
-		game::playFrame (G->enf_painb1);
+		game::playFrame (game::Fn (fnum::enf_painb1));
 		// };
 		return;
 	}
@@ -472,14 +474,14 @@ void enf_pain (Ent self, Ent, float damage)
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// enf_painc1();
-		game::playFrame (G->enf_painc1);
+		game::playFrame (game::Fn (fnum::enf_painc1));
 		// };
 		return;
 	}
 	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// enf_paind1();
-	game::playFrame (G->enf_paind1);
+	game::playFrame (game::Fn (fnum::enf_paind1));
 	// };
 }
 
@@ -591,12 +593,12 @@ void enf_die ()
 	if (QI (t0))
 	{
 		// enf_die1();
-		game::playFrame (G->enf_die1);
+		game::playFrame (game::Fn (fnum::enf_die1));
 		// };
 		return;
 	}
 	// enf_fdie1();
-	game::playFrame (G->enf_fdie1);
+	game::playFrame (game::Fn (fnum::enf_fdie1));
 	// };
 }
 
@@ -670,26 +672,26 @@ void monster_enforcer ()
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// self.th_stand = enf_stand1;
-	game::self ().set (&qfields::th_stand, G->enf_stand1);
+	game::self ().set (&qfields::th_stand, game::Fn (fnum::enf_stand1));
 	// self.th_walk = enf_walk1;
-	game::self ().set (&qfields::th_walk, G->enf_walk1);
+	game::self ().set (&qfields::th_walk, game::Fn (fnum::enf_walk1));
 	// self.th_run = enf_run1;
-	game::self ().set (&qfields::th_run, G->enf_run1);
+	game::self ().set (&qfields::th_run, game::Fn (fnum::enf_run1));
 	// self.th_pain = enf_pain;
-	game::self ().set (&qfields::th_pain, G->enf_pain);
+	game::self ().set (&qfields::th_pain, game::Fn (fnum::enf_pain));
 	// self.th_die = enf_die;
-	game::self ().set (&qfields::th_die, G->enf_die);
+	game::self ().set (&qfields::th_die, game::Fn (fnum::enf_die));
 	// self.th_missile = enf_atk1;
-	game::self ().set (&qfields::th_missile, G->enf_atk1);
+	game::self ().set (&qfields::th_missile, game::Fn (fnum::enf_atk1));
 	// self.th_vrshove = enf_shove1;
-	game::self ().set (&qfields::th_vrshove, G->enf_shove1);
+	game::self ().set (&qfields::th_vrshove, game::Fn (fnum::enf_shove1));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (game::self ());
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = enforcer_start;
-		game::self ().set (&qfields::use, G->enforcer_start);
+		game::self ().set (&qfields::use, game::Fn (fnum::enforcer_start));
 		// return;
 		return;
 	}
@@ -702,7 +704,7 @@ void monster_enforcer ()
 	// setsize(self, '-14 -14 -24', '14 14 28');
 	bi::setsize (G->self, glm::vec3 (-14.0f, -14.0f, -24.0f), glm::vec3 (14.0f, 14.0f, 28.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_enforcer, $paind7, enf_paind7); // VR: knocked down (vr_knockdown.qc): on a knee: paind7 on rises
-	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_enforcer, 89.0f, G->enf_paind7);
+	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_enforcer, 89.0f, game::Fn (fnum::enf_paind7));
 	// walkmonster_start();
 	qc::walkmonster_start (game::self ());
 	// };
@@ -762,7 +764,7 @@ static constexpr game::Frame frames_orig_mon_enforcer[] = {
 	{fnum::enf_atk11, 37, fnum::enf_atk12, [] (Ent self) { qc::ai_face (self); }}, // $attack7
 	{fnum::enf_atk12, 38, fnum::enf_atk13, [] (Ent self) { qc::ai_face (self); }}, // $attack8
 	{fnum::enf_atk13, 39, fnum::enf_atk14, [] (Ent self) { qc::ai_face (self); }}, // $attack9
-	{fnum::enf_atk14, 40, fnum::enf_run1, [] (Ent self) { QCPP_VM (); qc::ai_face (self); qc::SUB_CheckRefire (self, G->enf_atk1); }}, // $attack10
+	{fnum::enf_atk14, 40, fnum::enf_run1, [] (Ent self) { QCPP_VM (); qc::ai_face (self); qc::SUB_CheckRefire (self, game::Fn (fnum::enf_atk1)); }}, // $attack10
 
 	// orig_mon_enforcer.qc:208
 	{fnum::enf_shove1, 102, fnum::enf_shove2, [] (Ent self) { qc::ai_face (self); }}, // $shove1

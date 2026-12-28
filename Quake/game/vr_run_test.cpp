@@ -43,6 +43,8 @@ constexpr int VR_RunTest_Frame = 4584;
 constexpr int VR_RLT_Blow = 4585;
 constexpr int VR_Run_LaunchCheck = 4586;
 constexpr int VR_Run_PresetLaunchCheck = 4587;
+constexpr int weapon_touch = 835;
+constexpr int ammo_touch = 847;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1419,19 +1421,19 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 		t0 = QCPP_SEQ (E (e)->classname, qstr::thrown_weapon);
 		if (!QI (t0))
 		{
-			t1 = E (e)->handtouch == G->weapon_touch;
+			t1 = E (e)->handtouch == game::Fn (fnum::weapon_touch);
 		}
 		gun = (t0 || t1) && qc::VR_RunMeleeOnly_IsGun (E (e)->weapon);
 		// if(gun || (e.handtouch == ammo_touch) || (e.touch == ammo_touch))
 		t0 = gun != 0.0f;
 		if (!QI (t0))
 		{
-			t0 = E (e)->handtouch == G->ammo_touch;
+			t0 = E (e)->handtouch == game::Fn (fnum::ammo_touch);
 		}
 		t0 = gun || t0;
 		if (!QI (t0))
 		{
-			t1 = E (e)->touch == G->ammo_touch;
+			t1 = E (e)->touch == game::Fn (fnum::ammo_touch);
 		}
 		if (t0 || t1)
 		{

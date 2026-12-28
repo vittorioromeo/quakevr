@@ -17,53 +17,9 @@ struct qgv_ad_ad_mon_dknight
 	int _24825[49];
 	int ad_MODEL_PROJ_HKN; // 24874
 	int ad_MODEL_PROJ_HKNGRN; // 24875
-	int _24876[616];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[880];
+	int _24876[1497];
 	int ad_GIB_SOUND_METALA; // 26373
 	int ad_GIB_SOUND_METALB; // 26374
-	int _26375[4362];
-	game::Fn ad_dknight_standA1; // 30737
-	int _30738[11];
-	game::Fn ad_dknight_standB1; // 30749
-	int _30750[23];
-	game::Fn ad_dknight_standC1; // 30773
-	int _30774[23];
-	game::Fn ad_dknight_standD1; // 30797
-	int _30798[19];
-	game::Fn ad_dknight_stand1; // 30817
-	int _30818[12];
-	game::Fn ad_dknight_walk1; // 30830
-	int _30831[13];
-	game::Fn ad_dknight_run1; // 30844
-	int _30845[5];
-	game::Fn ad_dknight_char_a1; // 30850
-	int _30851[17];
-	game::Fn ad_dknight_slice1; // 30868
-	int _30869[10];
-	game::Fn ad_dknight_smash1; // 30879
-	int _30880[10];
-	game::Fn ad_dknight_watk1; // 30890
-	int _30891[21];
-	game::Fn ad_dknight_melee; // 30912
-	game::Fn ad_dknight_magicc1; // 30913
-	int _30914[4];
-	game::Fn ad_dknight_magicc6; // 30918
-	int _30919[5];
-	game::Fn ad_dknight_painA1; // 30924
-	int _30925[4];
-	game::Fn ad_dknight_painD1; // 30929
-	int _30930[10];
-	game::Fn ad_dknight_pain; // 30940
-	game::Fn ad_dknight_die1; // 30941
-	int _30942[11];
-	game::Fn ad_dknight_dieb1; // 30953
-	int _30954[19];
-	game::Fn ad_dknight_die; // 30973
-	game::Fn ad_dknight_ghost_use; // 30974
-	game::Fn ad_dknight_ghost_fade; // 30975
-	game::Fn ad_dknight_ghost_off; // 30976
-	game::Fn ad_dknight_ghost_on; // 30977
 };
 
 #endif

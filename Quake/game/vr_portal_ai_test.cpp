@@ -35,6 +35,8 @@ namespace qb
 namespace fnum
 {
 constexpr int VR_AI_TestFrame = 575;
+constexpr int SUB_Null = 879;
+constexpr int Wiz_FastFire = 6184;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -143,7 +145,7 @@ void VR_AI_TestFrame ()
 		                         E (G->vr_ai_test_monster)->classname.bits (),
 		                         E (G->vr_ai_test_monster)->origin,
 		                         E (G->vr_ai_test_monster)->view_ofs,
-		                         float (E (G->vr_ai_test_monster)->th_missile != G->SUB_Null)));
+		                         float (E (G->vr_ai_test_monster)->th_missile != game::Fn (fnum::SUB_Null))));
 		// player.health = 1000;
 		Ent (player).set (&qfields::health, 1000.0f);
 		// precache_model("progs/w_spike.mdl");
@@ -202,7 +204,7 @@ void VR_AI_TestFrame ()
 		                         t1,
 		                         QV (OFS_RETURN)));
 		// self.think = SUB_Null; self.nextthink = -1;
-		game::self ().set (&qfields::think, G->SUB_Null);
+		game::self ().set (&qfields::think, game::Fn (fnum::SUB_Null));
 		game::self ().set (&qfields::nextthink, -1.0f);
 		// else if(ask == 2) { makevectors(self.angles); EnemyFireBullets(1, v_forward, '0 0 0'); }
 	}
@@ -256,7 +258,7 @@ void VR_AI_TestFrame ()
 					projectiles = projectiles + 1.0f;
 				}
 				// if(e.think == Wiz_FastFire) { pending++; }
-				if (E (e)->think == G->Wiz_FastFire)
+				if (E (e)->think == game::Fn (fnum::Wiz_FastFire))
 				{
 					pending = pending + 1.0f;
 				}
@@ -395,7 +397,7 @@ void VR_AI_TestFrame ()
 				// else if(ask == 13) { self.think = SUB_Null; self.nextthink = -1; }
 				if (ask == 13.0f)
 				{
-					game::self ().set (&qfields::think, G->SUB_Null);
+					game::self ().set (&qfields::think, game::Fn (fnum::SUB_Null));
 					game::self ().set (&qfields::nextthink, -1.0f);
 				}
 				// self = player;

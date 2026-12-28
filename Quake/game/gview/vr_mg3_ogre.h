@@ -18,9 +18,7 @@ struct qgv_vr_mg3_ogre
 	glm::vec3 v_right; // 65
 	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4882];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6735];
+	int _634[11618];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
 	float xHeadRadius; // 12254
@@ -28,8 +26,6 @@ struct qgv_vr_mg3_ogre
 	int MG3_OGRE_ROCKET_MDL_; // 22245
 	int _22246[2];
 	float vr_mg3_rockets; // 22248
-	int _22249[4];
-	game::Fn MG3_OgreMissileTouch; // 22253
 };
 
 #endif

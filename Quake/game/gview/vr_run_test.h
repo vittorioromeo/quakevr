@@ -41,11 +41,7 @@ struct qgv_vr_run_test
 	float vr_test_flags; // 4011
 	int _4012[660];
 	float vr_map_content_seed; // 4672
-	int _4673[796];
-	game::Fn weapon_touch; // 5469
-	int _5470[12];
-	game::Fn ammo_touch; // 5482
-	int _5483[6215];
+	int _4673[7025];
 	float vr_death_menu_hold; // 11698
 	int _11699[1699];
 	float vr_rpk_seen; // 13398

@@ -147,15 +147,7 @@ struct qgv_vr_ad_bridge
 	float vr_decap_weapon; // 5084
 	float vr_decap_pellets; // 5085
 	glm::vec3 vr_decap_src; // 5086
-	int _5089[340];
-	game::Fn PlaceItem; // 5429
-	int _5430[25];
-	game::Fn VR_PickupObj_Regen; // 5455
-	int _5456[58];
-	game::Fn SUB_Null; // 5514
-	int _5515[911];
-	game::Fn VR_Gib_Die; // 6426
-	int _6427[2813];
+	int _5089[4151];
 	float vr_sgib_blast; // 9240
 	float vr_sgib_blastserial; // 9241
 	int _9242[5453];
@@ -203,33 +195,23 @@ struct qgv_vr_ad_bridge
 	int ad_SOUND_MISFIRE; // 24842
 	int _24843[2];
 	int ad_SOUND_PLASMA_FIRE; // 24845
-	int _24846[1754];
-	game::Fn ad_Explode_Grenade; // 26600
-	int _26601[105];
+	int _24846[1860];
 	float ad_mapvar[6]; // 26706
-	int _26712[300];
-	game::Fn ad_BackpackTouch; // 27012
-	int _27013[8798];
+	int _26712[9099];
 	float vr_ad_melee; // 35811
 	int _35812[17];
 	float vr_ad_skysent; // 35829
 	int _35830[1];
 	game::Ent vr_ad_spot; // 35831
 	float vr_ad_firstframe; // 35832
-	int _35833[8];
-	game::Fn AD_ItemAppear; // 35841
-	game::Fn AD_ItemRespawnUse; // 35842
+	int _35833[10];
 	float vr_ad_resetinv; // 35843
-	int _35844[18];
-	game::Fn AD_ChangelevelUse; // 35862
-	int _35863[27];
+	int _35844[46];
 	float ad_vrmodels_made; // 35890
 	int _35891[8];
 	float vr_ad_wspin_test; // 35899
 	int _35900[5];
 	float ad_plasma_shots; // 35905
-	int _35906[13];
-	game::Fn VR_AD_RocketBoom; // 35919
 };
 
 #endif

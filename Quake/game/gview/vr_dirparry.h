@@ -123,8 +123,6 @@ struct qgv_vr_dirparry
 	int _37838[11];
 	float vr_drp_line_n; // 37849
 	float vr_drp_line_worst; // 37850
-	int _37851[5];
-	game::Fn VR_DRP_HeldThink; // 37856
 };
 
 #endif

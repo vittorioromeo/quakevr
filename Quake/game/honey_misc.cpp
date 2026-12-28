@@ -35,6 +35,7 @@ constexpr int ambient_machine = 8344;
 constexpr int ambient_teleport = 8345;
 constexpr int ambient_secret_think = 8346;
 constexpr int ambient_secret_spawn = 8347;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -279,7 +280,7 @@ void ambient_use (Ent self)
 	// sound(self, CHAN_VOICE, self.noise, self.volume, self.delay);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, self->delay);
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// }
 }
 
@@ -303,7 +304,7 @@ void ambient_machine (Ent self)
 	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
 	// self.use = ambient_use;
-	self.set (&qfields::use, G->ambient_use);
+	self.set (&qfields::use, game::Fn (fnum::ambient_use));
 	// }
 }
 
@@ -365,7 +366,7 @@ void ambient_secret_think (Ent self)
 	t0 = 3.0f * qbi::random ();
 	rnd = 0.200000003f + t0;
 	// self.think = ambient_secret_think;
-	self.set (&qfields::think, G->ambient_secret_think);
+	self.set (&qfields::think, game::Fn (fnum::ambient_secret_think));
 	// self.nextthink = time + rnd;
 	self.set (&qfields::nextthink, G->time + rnd);
 	// }

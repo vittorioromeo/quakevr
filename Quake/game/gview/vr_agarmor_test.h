@@ -78,7 +78,7 @@ struct qgv_vr_agarmor_test
 	float vr_art_helm; // 16716
 	float vr_art_cuts; // 16717
 	float vr_art_dtime; // 16718
-	game::Fn VR_ART_Check; // 16719
+	int _16719[1];
 	game::Ent vr_art_c; // 16720
 	float vr_art_cwear; // 16721
 	game::Ent vr_art_deb; // 16722

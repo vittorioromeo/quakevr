@@ -135,31 +135,11 @@ struct qgv_vr_smallgibs
 	int _4853[1];
 	glm::vec3 hit_pos; // 4854
 	glm::vec3 hit_dir; // 4857
-	int _4860[238];
-	game::Fn VR_Decap_ZombieDie; // 5098
-	game::Fn army_die; // 5099
-	game::Fn enf_die; // 5100
-	game::Fn dog_die; // 5101
-	game::Fn demon_die; // 5102
-	game::Fn ogre_die; // 5103
-	game::Fn knight_die; // 5104
-	game::Fn hknight_die; // 5105
-	game::Fn rknight_die; // 5106
-	game::Fn shalrath_die; // 5107
-	game::Fn sham_die; // 5108
-	game::Fn wiz_die; // 5109
-	game::Fn fish_die; // 5110
-	game::Fn f_death1; // 5111
-	game::Fn gremlin_die; // 5112
-	game::Fn scourge_die; // 5113
-	game::Fn eel_death; // 5114
-	int _5115[19];
+	int _4860[274];
 	float vr_sgib_corpsegib; // 5134
 	int _5135[30];
 	float vr_melee_blunt; // 5165
-	int _5166[348];
-	game::Fn SUB_Null; // 5514
-	int _5515[867];
+	int _5166[1216];
 	float vr_sgib_live; // 6382
 	int _6383[2306];
 	float vr_sgib_st_n[10]; // 8689
@@ -184,16 +164,6 @@ struct qgv_vr_smallgibs
 	game::Ent vr_sgib_blastself; // 9245
 	float vr_sgib_flushing; // 9246
 	glm::vec3 vr_sgib_at; // 9247
-	int _9250[10];
-	game::Fn VR_SmallGib_Think; // 9260
-	game::Fn VR_Tooth_Touch; // 9261
-	game::Fn VR_SmallGib_Touch; // 9262
-	int _9263[10832];
-	game::Fn zombie_die; // 20095
-	int _20096[1489];
-	game::Fn mummy_die; // 21585
-	int _21586[1094];
-	game::Fn supsham_die; // 22680
 };
 
 #endif

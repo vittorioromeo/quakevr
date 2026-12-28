@@ -29,6 +29,7 @@ constexpr int counter_GetCount = 6499;
 constexpr int func_counter = 6500;
 constexpr int oncount_use = 6501;
 constexpr int func_oncount = 6502;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -125,9 +126,9 @@ void counter_on_use (Ent self)
 		return;
 	}
 	// self.use = counter_off_use;
-	self.set (&qfields::use, G->counter_off_use);
+	self.set (&qfields::use, game::Fn (fnum::counter_off_use));
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self.aflag = FALSE;
 	self.set (&qfields::aflag, 0.0f);
 	// };
@@ -145,13 +146,13 @@ void counter_off_use ()
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_TOGGLE) != 0.0f)
 	{
 		// self.use = counter_on_use;
-		self.set (&qfields::use, G->counter_on_use);
+		self.set (&qfields::use, game::Fn (fnum::counter_on_use));
 		// else
 		// self.use = SUB_Null;
 	}
 	else
 	{
-		self.set (&qfields::use, G->SUB_Null);
+		self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 		// if(self.spawnflags & COUNTER_RESET)
 	}
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_RESET) != 0.0f)
@@ -162,7 +163,7 @@ void counter_off_use ()
 		self.set (&qfields::state, 0.0f);
 	}
 	// self.think = counter_think;
-	self.set (&qfields::think, G->counter_think);
+	self.set (&qfields::think, game::Fn (fnum::counter_think));
 	// if(self.delay)
 	if (self->delay != 0.0f)
 	{
@@ -244,14 +245,14 @@ void func_counter (Ent self)
 	// self.classname = "counter";
 	self.set (&qfields::classname, qstr::counter);
 	// self.use = counter_off_use;
-	self.set (&qfields::use, G->counter_off_use);
+	self.set (&qfields::use, game::Fn (fnum::counter_off_use));
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// if(self.spawnflags & COUNTER_START_ON)
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_START_ON) != 0.0f)
 	{
 		// self.think = counter_off_use;
-		self.set (&qfields::think, G->counter_off_use);
+		self.set (&qfields::think, game::Fn (fnum::counter_off_use));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -300,9 +301,9 @@ void func_oncount (Ent self)
 	// self.classname = "oncount";
 	self.set (&qfields::classname, qstr::oncount);
 	// self.use = oncount_use;
-	self.set (&qfields::use, G->oncount_use);
+	self.set (&qfields::use, game::Fn (fnum::oncount_use));
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// };
 }
 } // namespace qc

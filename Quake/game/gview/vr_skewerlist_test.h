@@ -20,9 +20,7 @@ struct qgv_vr_skewerlist_test
 	game::Ent trace_ent; // 78
 	int _79[4772];
 	float hit_hand; // 4851
-	int _4852[664];
-	game::Fn SUB_Remove; // 5516
-	int _5517[716];
+	int _4852[1381];
 	game::Ent vr_skewer_head; // 6233
 	int _6234[2];
 	float vr_skewer_walked; // 6236

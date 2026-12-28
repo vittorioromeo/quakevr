@@ -175,6 +175,8 @@ constexpr int ad_dog_dieb8 = 11675;
 constexpr int ad_dog_dieb9 = 11676;
 constexpr int ad_dog_die = 11677;
 constexpr int ad_monster_dog = 11678;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_DogCheckAttack = 10308;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -244,17 +246,17 @@ static void ad_dog_stand9_act (Ent)
 		// if (self.lip < 0.2) self.think = ad_dog_idlec1;   // Howling at moon
 		if (E (G->self)->lip < 0.200000003f)
 		{
-			game::self ().set (&qfields::think, G->ad_dog_idlec1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dog_idlec1));
 			// else if (self.lip < 0.4) self.think = ad_dog_idleb1; // sniff ground
 		}
 		else if (E (G->self)->lip < 0.400000006f)
 		{
-			game::self ().set (&qfields::think, G->ad_dog_idleb1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dog_idleb1));
 			// else self.think = ad_dog_idlea1;           // Growling
 		}
 		else
 		{
-			game::self ().set (&qfields::think, G->ad_dog_idlea1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dog_idlea1));
 			// ad_ai_stand();
 		}
 	}
@@ -271,7 +273,7 @@ static void ad_dog_walk8_act (Ent)
 	F (OFS_RETURN) = qbi::random ();
 	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION)
 	{
-		game::self ().set (&qfields::think, G->ad_dog_walkb1);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_dog_walkb1));
 	}
 	// ad_monster_footstep(ad_FALSE); ad_ai_walk(8);
 	qc::ad_monster_footstep (game::self (), 0.0f);
@@ -360,7 +362,7 @@ void ad_Dog_JumpTouch ()
 	// ad_ai_jumpbreakable(20);   // Damage any breakables
 	qc::ad_ai_jumpbreakable (20.0f);
 	// self.touch = ad_SUB_Null;   // No more touching
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.count = self.count + 1; // Total amount of touch jumps
 	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
 	// self.think = self.ad_th_jumpexit; // Exit frame
@@ -432,7 +434,7 @@ static void ad_dog_leap2_act (Ent self)
 	// self.jump_flag = time; // No jump time limits
 	self.set (&qfields::jump_flag, G->time);
 	// self.touch = ad_Dog_JumpTouch;
-	self.set (&qfields::touch, G->ad_Dog_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_Dog_JumpTouch));
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
@@ -468,7 +470,7 @@ static void ad_dog_leap6_act (Ent self)
 		t0 = qbi::random () * 360.0f;
 		self.set (&qfields::ideal_yaw, t0);
 		// self.think = ad_dog_leap2;
-		self.set (&qfields::think, G->ad_dog_leap2);
+		self.set (&qfields::think, game::Fn (fnum::ad_dog_leap2));
 	}
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
@@ -501,12 +503,12 @@ void ad_dog_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			t0 = qbi::random () > 0.5f;
 			if (QI (t0))
 			{
-				game::playFrame (G->ad_dog_pain1);
+				game::playFrame (game::Fn (fnum::ad_dog_pain1));
 				// };
 				return;
 			}
 			// ad_dog_painb1 ();      // roll over
-			game::playFrame (G->ad_dog_painb1);
+			game::playFrame (game::Fn (fnum::ad_dog_painb1));
 			// self.ad_pain_finished = time + 2;  // long animation
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 		}
@@ -531,12 +533,12 @@ void ad_dog_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_dog_die1);
+			game::playFrame (game::Fn (fnum::ad_dog_die1));
 			// };
 			return;
 		}
 		// else ad_dog_dieb1 ();
-		game::playFrame (G->ad_dog_dieb1);
+		game::playFrame (game::Fn (fnum::ad_dog_dieb1));
 	}
 	// };
 }
@@ -646,23 +648,23 @@ void ad_monster_dog ()
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_DogCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_DogCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DogCheckAttack));
 	// self.ad_th_stand = ad_dog_stand1;
-	game::self ().set (&qfields::ad_th_stand, G->ad_dog_stand1);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_dog_stand1));
 	// self.ad_th_walk = ad_dog_walk1;
-	game::self ().set (&qfields::ad_th_walk, G->ad_dog_walk1);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_dog_walk1));
 	// self.ad_th_run = ad_dog_run1;
-	game::self ().set (&qfields::ad_th_run, G->ad_dog_run1);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_dog_run1));
 	// self.ad_th_pain = ad_dog_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_dog_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_dog_pain));
 	// self.ad_th_die = ad_dog_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_dog_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_dog_die));
 	// self.ad_th_melee = ad_dog_atta1;
-	game::self ().set (&qfields::ad_th_melee, G->ad_dog_atta1);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_dog_atta1));
 	// self.ad_th_jump = ad_dog_leap1;
-	game::self ().set (&qfields::ad_th_jump, G->ad_dog_leap1);
+	game::self ().set (&qfields::ad_th_jump, game::Fn (fnum::ad_dog_leap1));
 	// self.ad_th_jumpexit = ad_dog_leap8;
-	game::self ().set (&qfields::ad_th_jumpexit, G->ad_dog_leap8);
+	game::self ().set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_dog_leap8));
 	// self.ad_classtype = ad_CT_MONDOG;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONDOG);
 	// self.ad_classgroup = ad_CG_DOG;

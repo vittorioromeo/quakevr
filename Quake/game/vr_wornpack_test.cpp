@@ -61,6 +61,7 @@ constexpr int VR_WPT_Eyeshot = 20846;
 constexpr int VR_WPP_Begin = 20847;
 constexpr int VR_WPP_Frame = 20848;
 constexpr int VR_WornPack_TestFrame = 20849;
+constexpr int VR_Carry_Handtouch = 1073;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -604,7 +605,7 @@ void VR_WPT_Standing (Ent p)
 	if (QI (t0))
 	{
 		// pk.handtouch != VR_Carry_Handtouch, "not takeable from the living (not touchable, not force-grabbable)");
-		t1 = QI (E (pk)->handtouch != G->VR_Carry_Handtouch);
+		t1 = QI (E (pk)->handtouch != game::Fn (fnum::VR_Carry_Handtouch));
 	}
 	qc::VR_Test_Check (float (t0 && QF (t1)), qstr::not_takeable_from_the_living_not);
 	// float up0 = mid_z;
@@ -1129,7 +1130,7 @@ void VR_WPT_Deaths (Ent p)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = E (pk)->handtouch == G->VR_Carry_Handtouch;
+		t1 = E (pk)->handtouch == game::Fn (fnum::VR_Carry_Handtouch);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -2094,7 +2095,8 @@ void VR_WPB_Frame (Ent p)
 	const float loose = qc::VR_WPT_Loose ();
 	qc::VR_Test_Check (loose == G->vr_wpt_loose0 && G->vr_wp_deathloots == 1.0f && E (ps)->vr_wp_state == 2.0f &&
 	                       QCPP_SEQ (E (ps)->model, own) && ((int)E (ps)->flags & (int)qk::FL_FORCEGRABBABLE) != 0 &&
-	                       E (ps)->handtouch == G->VR_Carry_Handtouch && qc::Backpack_HasAmmo (Ent (ps)) != 0.0f,
+	                       E (ps)->handtouch == game::Fn (fnum::VR_Carry_Handtouch) &&
+	                       qc::Backpack_HasAmmo (Ent (ps)) != 0.0f,
 	                   bi::sprintf (Str::engine ("S killed: no other backpack dropped (loose %g -> %g), its own pack takeable with "
 	                                             "its loot (cells %g, shells %g)"),
 	                                G->vr_wpt_loose0,

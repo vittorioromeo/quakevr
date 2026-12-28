@@ -91,6 +91,7 @@ constexpr int ad_SaveSecretCamera = 10469;
 constexpr int ad_NextSecretCamera = 10470;
 constexpr int ad_CheckSecretCamera = 10471;
 constexpr int ad_display_secretlocs = 10472;
+constexpr int ad_SUB_regen = 10501;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -345,7 +346,7 @@ void ad_display_ammostats (Ent self)
 		// ad_ammocontrol.state = ad_AC_PHASE1;
 		G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE1);
 		// ad_ammocontrol.think = ad_ammostats_phase1;
-		G->ad_ammocontrol.set (&qfields::think, G->ad_ammostats_phase1);
+		G->ad_ammocontrol.set (&qfields::think, game::Fn (fnum::ad_ammostats_phase1));
 		// ad_ammocontrol.nextthink = time + 0.1;
 		G->ad_ammocontrol.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -661,7 +662,7 @@ void ad_ammostats_phase1 (Ent self)
 	// ad_ammocontrol.state = ad_AC_PHASE2;
 	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE2);
 	// ad_ammocontrol.think = ad_ammostats_phase2;
-	G->ad_ammocontrol.set (&qfields::think, G->ad_ammostats_phase2);
+	G->ad_ammocontrol.set (&qfields::think, game::Fn (fnum::ad_ammostats_phase2));
 	// ad_ammocontrol.nextthink = time + 0.1;
 	G->ad_ammocontrol.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -720,7 +721,7 @@ void ad_ammostats_phase2 (Ent self)
 				t1 = t0 != 0.0f;
 				if (!QI (t1))
 				{
-					t1 = E (ad_entlist)->use == G->ad_SUB_regen;
+					t1 = E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen);
 				}
 				if (t0 || t1)
 				{
@@ -800,7 +801,7 @@ void ad_ammostats_phase2 (Ent self)
 				t1 = t0 != 0.0f;
 				if (!QI (t1))
 				{
-					t1 = E (ad_entlist)->use == G->ad_SUB_regen;
+					t1 = E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen);
 				}
 				if (t0 || t1)
 				{
@@ -880,7 +881,7 @@ void ad_ammostats_phase2 (Ent self)
 				t1 = t0 != 0.0f;
 				if (!QI (t1))
 				{
-					t1 = E (ad_entlist)->use == G->ad_SUB_regen;
+					t1 = E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen);
 				}
 				if (t0 || t1)
 				{
@@ -960,7 +961,7 @@ void ad_ammostats_phase2 (Ent self)
 				t1 = t0 != 0.0f;
 				if (!QI (t1))
 				{
-					t1 = E (ad_entlist)->use == G->ad_SUB_regen;
+					t1 = E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen);
 				}
 				if (t0 || t1)
 				{
@@ -1156,7 +1157,7 @@ void ad_ammostats_phase2 (Ent self)
 	// ad_ammocontrol.state = ad_AC_PHASE3;
 	G->ad_ammocontrol.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ammocontrol.think = ad_ammostats_phase3;
-	G->ad_ammocontrol.set (&qfields::think, G->ad_ammostats_phase3);
+	G->ad_ammocontrol.set (&qfields::think, game::Fn (fnum::ad_ammostats_phase3));
 	// ad_ammocontrol.nextthink = time + 0.1;
 	G->ad_ammocontrol.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1387,7 +1388,7 @@ void ad_ammostats_phase3 (Ent self)
 	// ad_ammocontrol.state = ad_AC_PHASE4;
 	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE4);
 	// ad_ammocontrol.think = ad_ammostats_phase4;
-	G->ad_ammocontrol.set (&qfields::think, G->ad_ammostats_phase4);
+	G->ad_ammocontrol.set (&qfields::think, game::Fn (fnum::ad_ammostats_phase4));
 	// ad_ammocontrol.nextthink = time + 0.1;
 	G->ad_ammocontrol.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1621,7 +1622,7 @@ void ad_ammostats_phase4 (Ent self)
 	// ad_ammocontrol.state = ad_AC_PHASE5;
 	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE5);
 	// ad_ammocontrol.think = ad_ammostats_phase5;
-	G->ad_ammocontrol.set (&qfields::think, G->ad_ammostats_phase5);
+	G->ad_ammocontrol.set (&qfields::think, game::Fn (fnum::ad_ammostats_phase5));
 	// ad_ammocontrol.nextthink = time + 0.1;
 	G->ad_ammocontrol.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };

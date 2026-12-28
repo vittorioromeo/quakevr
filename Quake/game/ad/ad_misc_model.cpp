@@ -56,6 +56,8 @@ constexpr int ad_misc_model_RandomRange = 11232;
 constexpr int ad_misc_model = 11233;
 constexpr int ad_misc_gtkmodel = 11234;
 constexpr int ad_mapobject_custom = 11235;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -423,7 +425,7 @@ void ad_misc_model_loop ()
 	if (self->state == qk::ad_STATE_ON)
 	{
 		// self.think = ad_misc_model_loop;
-		self.set (&qfields::think, G->ad_misc_model_loop);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_model_loop));
 		// self.nextthink = time + self.speed;
 		self.set (&qfields::nextthink, G->time + self->speed);
 	}
@@ -758,7 +760,7 @@ void ad_misc_model_on ()
 	if (E (G->self)->delay > 0.0f)
 	{
 		// self.think = ad_misc_model_on;
-		game::self ().set (&qfields::think, G->ad_misc_model_on);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_misc_model_on));
 		// self.nextthink = time + self.delay;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
 		// self.delay = 0;
@@ -772,7 +774,7 @@ void ad_misc_model_on ()
 		// self.alpha = 0.01;  // Starting value (can't be zero)
 		game::self ().set (&qfields::alpha, 0.00999999978f);
 		// self.ad_attachment.think = ad_misc_model_fade;
-		Ent (E (G->self)->ad_attachment).set (&qfields::think, G->ad_misc_model_fade);
+		Ent (E (G->self)->ad_attachment).set (&qfields::think, game::Fn (fnum::ad_misc_model_fade));
 		// self.ad_attachment.nextthink = time + 0.01;
 		Ent (E (G->self)->ad_attachment).set (&qfields::nextthink, G->time + 0.00999999978f);
 		// self.ad_attachment.ad_alphastart = self.ad_alphastart;
@@ -839,7 +841,7 @@ void ad_misc_model_on ()
 			return;
 		}
 		// self.touch = ad_SUB_Null;
-		game::self ().set (&qfields::touch, G->ad_SUB_Null);
+		game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 		// self.oldorigin = self.origin;
 		game::self ().set (&qfields::oldorigin, E (G->self)->origin);
 	}
@@ -1479,17 +1481,17 @@ void ad_misc_model ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// if (self.aflag == ad_TRUE) self.ad_estate_use = ad_misc_model_use;
 	if (E (G->self)->aflag == 1.0f)
 	{
-		game::self ().set (&qfields::ad_estate_use, G->ad_misc_model_use);
+		game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_misc_model_use));
 	}
 	// self.ad_estate_on = ad_misc_model_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_misc_model_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_model_on));
 	// self.ad_estate_off = ad_misc_model_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_misc_model_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_misc_model_off));
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)65.0f) != 0.0f)
 	{

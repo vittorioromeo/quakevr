@@ -189,13 +189,13 @@ void func_bob (Ent self)
 	// self.count = 360 * self.delay;
 	self.set (&qfields::count, 360.0f * self->delay);
 	// self.use = MG_func_bob_use;
-	self.set (&qfields::use, G->MG_func_bob_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_func_bob_use));
 	// self.MG_tick = MG_func_bob_tick;
-	self.set (&qfields::MG_tick, G->MG_func_bob_tick);
+	self.set (&qfields::MG_tick, game::Fn (fnum::MG_func_bob_tick));
 	// self.think = MG_func_bob_think;
-	self.set (&qfields::think, G->MG_func_bob_think);
+	self.set (&qfields::think, game::Fn (fnum::MG_func_bob_think));
 	// self.blocked = MG_func_bob_blocked;
-	self.set (&qfields::blocked, G->MG_func_bob_blocked);
+	self.set (&qfields::blocked, game::Fn (fnum::MG_func_bob_blocked));
 	// if(self.spawnflags & FUNC_BOB_NONSOLID)
 	if ((float)((int)self->spawnflags & (int)qk::FUNC_BOB_NONSOLID) != 0.0f)
 	{

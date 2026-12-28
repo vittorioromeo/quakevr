@@ -26,6 +26,11 @@ namespace fnum
 constexpr int VR_RunMeleeOnly_IsGun = 2958;
 constexpr int VR_RunMeleeOnly_Refuses = 2959;
 constexpr int VR_RunMeleeOnly_RefusesEnt = 2960;
+constexpr int weapon_touch = 835;
+constexpr int ammo_touch = 847;
+constexpr int BackpackTouch = 875;
+constexpr int ad_ammo_touch = 10543;
+constexpr int ad_BackpackTouch = 10578;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -99,13 +104,13 @@ float VR_RunMeleeOnly_RefusesEnt (game::Ent e)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (e)->handtouch == G->weapon_touch;
+		t1 = E (e)->handtouch == game::Fn (fnum::weapon_touch);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
 		// e.th_die == weapon_touch)
-		t1 = E (e)->th_die == G->weapon_touch;
+		t1 = E (e)->th_die == game::Fn (fnum::weapon_touch);
 	}
 	if (t0 || t1)
 	{
@@ -113,12 +118,12 @@ float VR_RunMeleeOnly_RefusesEnt (game::Ent e)
 		return qc::VR_RunMeleeOnly_Refuses (E (e)->weapon);
 	}
 	// if(e.handtouch == BackpackTouch || e.carry_use == BackpackTouch || e.ad_touch2 == ad_BackpackTouch)
-	t0 = E (e)->handtouch == G->BackpackTouch;
+	t0 = E (e)->handtouch == game::Fn (fnum::BackpackTouch);
 	if (!QI (t0))
 	{
-		t1 = E (e)->carry_use == G->BackpackTouch;
+		t1 = E (e)->carry_use == game::Fn (fnum::BackpackTouch);
 	}
-	if ((t0 || t1) || E (e)->ad_touch2 == G->ad_BackpackTouch)
+	if ((t0 || t1) || E (e)->ad_touch2 == game::Fn (fnum::ad_BackpackTouch))
 	{
 		// return Backpack_HasAmmo(e);
 		return qc::Backpack_HasAmmo (e);
@@ -128,17 +133,17 @@ float VR_RunMeleeOnly_RefusesEnt (game::Ent e)
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = E (e)->handtouch == G->ammo_touch;
+		t1 = E (e)->handtouch == game::Fn (fnum::ammo_touch);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (e)->th_die == G->ammo_touch;
+		t1 = E (e)->th_die == game::Fn (fnum::ammo_touch);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (e)->ad_touch2 == G->ad_ammo_touch;
+		t1 = E (e)->ad_touch2 == game::Fn (fnum::ad_ammo_touch);
 	}
 	return t0 || t1;
 }

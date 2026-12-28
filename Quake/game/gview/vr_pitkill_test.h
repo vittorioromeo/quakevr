@@ -11,9 +11,7 @@ struct qgv_vr_pitkill_test
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[6394];
-	game::Fn VR_Gib_Die; // 6426
-	int _6427[2];
+	int _32[6397];
 	float vr_gib_burstsoundtime; // 6429
 	int _6430[35647];
 	game::Ent vr_agtt_pl; // 42077

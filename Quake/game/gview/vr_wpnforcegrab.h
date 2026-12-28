@@ -55,17 +55,9 @@ struct qgv_vr_wpnforcegrab
 	float cvarh_vr_ragdoll_grab; // 3187
 	int _3188[579];
 	float vr_grab_gibs_level; // 3767
-	int _3768[1693];
-	game::Fn VR_PickupObj_Handtouch; // 5461
-	int _5462[7];
-	game::Fn weapon_touch; // 5469
-	int _5470[671];
+	int _3768[2373];
 	float forcegrabCatching; // 6141
-	int _6142[43];
-	game::Fn VR_Forcegrab_FlightThink; // 6185
-	int _6186[190];
-	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[81658];
+	int _6142[81893];
 	game::PrefHandle cvarh_vr_forcegrab_button; // 88035
 	game::PrefHandle cvarh_vr_forcegrab_aim; // 88036
 	game::PrefHandle cvarh_vr_forcegrab_leniency; // 88037

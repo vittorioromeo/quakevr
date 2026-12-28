@@ -70,6 +70,7 @@ constexpr int cu_trigger_monsterjump_touch = 22446;
 constexpr int cu_trigger_monsterjump_init = 22447;
 constexpr int cu_trigger_monsterjump = 22448;
 constexpr int cu_trigger_monsterjump_box = 22449;
+constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -197,7 +198,7 @@ void cu_InitTrigger (Ent self)
 		// self.cu_think1 = self.use;
 		self.set (&qfields::cu_think1, self->use);
 		// self.use = cu_trigger_reactivate;
-		self.set (&qfields::use, G->cu_trigger_reactivate);
+		self.set (&qfields::use, game::Fn (fnum::cu_trigger_reactivate));
 	}
 	// if (self.distance > 1)
 	if (self->distance > 1.0f)
@@ -259,7 +260,7 @@ void cu_InitTriggerBounds (Ent self)
 		// self.cu_think1 = self.use;
 		self.set (&qfields::cu_think1, self->use);
 		// self.use = cu_trigger_reactivate;
-		self.set (&qfields::use, G->cu_trigger_reactivate);
+		self.set (&qfields::use, game::Fn (fnum::cu_trigger_reactivate));
 	}
 	// self.movetype = cu_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
@@ -384,14 +385,14 @@ float cu_multi_trigger ()
 	if (self->wait > 0.0f)
 	{
 		// self.think = cu_multi_wait;
-		self.set (&qfields::think, G->cu_multi_wait);
+		self.set (&qfields::think, game::Fn (fnum::cu_multi_wait));
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// return cu_TRUE;
 		return 1.0f;
 	}
 	// self.touch = cu_SUB_Null;
-	self.set (&qfields::touch, G->cu_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// cu_SUB_RemoveSoon();
 	qc::cu_SUB_RemoveSoon (self);
 	// return cu_TRUE;
@@ -537,7 +538,7 @@ s802575:
 	if (!E (G->self)->cu_th_checkattack)
 	{
 		// self.cu_th_checkattack = cu_multi_trigger;
-		game::self ().set (&qfields::cu_th_checkattack, G->cu_multi_trigger);
+		game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_multi_trigger));
 	}
 	// self.cu_th_checkattack();
 	QCALLD (E (G->self)->cu_th_checkattack);
@@ -556,7 +557,7 @@ void cu_init_trigger_multiple (Ent self)
 		self.set (&qfields::wait, 0.200000003f);
 	}
 	// self.use = cu_multi_use;
-	self.set (&qfields::use, G->cu_multi_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_multi_use));
 	// if (self.health)
 	if (self->health != 0.0f)
 	{
@@ -575,7 +576,7 @@ void cu_init_trigger_multiple (Ent self)
 		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
 		// self.cu_th_die = cu_multi_killed;
-		self.set (&qfields::cu_th_die, G->cu_multi_killed);
+		self.set (&qfields::cu_th_die, game::Fn (fnum::cu_multi_killed));
 		// self.takedamage = cu_DAMAGE_YES;
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// self.solid = cu_SOLID_BBOX;
@@ -597,13 +598,13 @@ void cu_init_trigger_multiple (Ent self)
 			bi::objerror (qstr::init_trigger_allclients_and_notouch_don);
 		}
 		// self.cu_th_checkattack = cu_multi_trigger_coop;
-		self.set (&qfields::cu_th_checkattack, G->cu_multi_trigger_coop);
+		self.set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_multi_trigger_coop));
 	}
 	// if ( !(self.spawnflags & cu_SPAWNFLAG_NOTOUCH) )
 	if (!QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOTOUCH)))
 	{
 		// self.touch = cu_multi_touch;
-		self.set (&qfields::touch, G->cu_multi_touch);
+		self.set (&qfields::touch, game::Fn (fnum::cu_multi_touch));
 	}
 	// }
 }
@@ -819,7 +820,7 @@ void cu_secret_use (Ent self)
 	// cu_sprint2_to_others(cu_activator.netname, " found a secret area\n", cu_activator);
 	qc::cu_sprint2_to_others (Str (QI (E (G->cu_activator)->netname.bits ())), qstr::found_a_secret_area_nl, G->cu_activator);
 	// self.touch = cu_SUB_Null;
-	self.set (&qfields::touch, G->cu_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// cu_SUB_RemoveSoon();
 	qc::cu_SUB_RemoveSoon (self);
 	// }
@@ -942,9 +943,9 @@ void cu_target_secret (Ent self)
 	// cu_trigger_secret_setup();
 	qc::cu_trigger_secret_setup (self);
 	// self.use = cu_secret_use;
-	self.set (&qfields::use, G->cu_secret_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_secret_use));
 	// self.think = cu_target_secret_check;
-	self.set (&qfields::think, G->cu_target_secret_check);
+	self.set (&qfields::think, game::Fn (fnum::cu_target_secret_check));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// }
@@ -1086,7 +1087,7 @@ void cu_target_setskill (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_setskill);
 	// self.use = cu_target_setskill_use;
-	self.set (&qfields::use, G->cu_target_setskill_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_setskill_use));
 	// }
 }
 
@@ -1141,7 +1142,7 @@ void cu_trigger_setskill (Ent self)
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger (self);
 	// self.touch = cu_trigger_skill_touch;
-	self.set (&qfields::touch, G->cu_trigger_skill_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_trigger_skill_touch));
 	// }
 }
 
@@ -1205,7 +1206,7 @@ void cu_trigger_onlyregistered (Ent self)
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger (self);
 	// self.touch = cu_trigger_onlyregistered_touch;
-	self.set (&qfields::touch, G->cu_trigger_onlyregistered_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_trigger_onlyregistered_touch));
 	// }
 }
 
@@ -1328,7 +1329,7 @@ void cu_hurt_touch ()
 	if ((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// self.think = cu_hurt_retouch;
-		game::self ().set (&qfields::think, G->cu_hurt_retouch);
+		game::self ().set (&qfields::think, game::Fn (fnum::cu_hurt_retouch));
 		// self.nextthink = time + self.delay;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
 	}
@@ -1365,7 +1366,7 @@ void cu_trigger_hurt (Ent self)
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger (self);
 	// self.touch = cu_hurt_touch;
-	self.set (&qfields::touch, G->cu_hurt_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_hurt_touch));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,5);
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault (self->dmg, 5.0f));
 	// if (!self.delay)
@@ -1407,7 +1408,7 @@ void cu_trigger_hurt_box (Ent self)
 	// cu_InitTriggerBounds ();
 	qc::cu_InitTriggerBounds (self);
 	// self.touch = cu_hurt_touch;
-	self.set (&qfields::touch, G->cu_hurt_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_hurt_touch));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,5);
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault (self->dmg, 5.0f));
 	// self.delay = cu_zeroconvertdefault(self.delay,1);
@@ -1602,7 +1603,7 @@ void cu_trigger_push (Ent self)
 	// cu_precache_sound_safe (self.noise);
 	qc::cu_precache_sound_safe (self->noise);
 	// self.touch = cu_trigger_push_touch;
-	self.set (&qfields::touch, G->cu_trigger_push_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_trigger_push_touch));
 	// if (!self.speed)
 	if (!QI (self->speed))
 	{
@@ -1613,7 +1614,7 @@ void cu_trigger_push (Ent self)
 	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
 	{
 		// self.think = cu_trigger_push_find;
-		self.set (&qfields::think, G->cu_trigger_push_find);
+		self.set (&qfields::think, game::Fn (fnum::cu_trigger_push_find));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -1837,7 +1838,7 @@ void cu_trigger_monsterjump_init (Ent self)
 		self.set (&qfields::angles, glm::vec3 (0.0f, 360.0f, 0.0f));
 	}
 	// self.touch = cu_trigger_monsterjump_touch;
-	self.set (&qfields::touch, G->cu_trigger_monsterjump_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_trigger_monsterjump_touch));
 	// }
 }
 

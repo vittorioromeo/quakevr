@@ -17,15 +17,6 @@ struct qgv_copper_cu_item_weap_ammo
 	int _634[47091];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
-	int _47727[363];
-	game::Fn cu_weapon_touch; // 48090
-	int _48091[1];
-	game::Fn cu_ammo_touch; // 48092
-	int _48093[54];
-	game::Fn cu_W_SelectBestWeapon; // 48147
-	int _48148[8];
-	game::Fn cu_W_SetCurrentAmmo; // 48156
-	game::Fn cu_W_ResetWeaponState; // 48157
 };
 
 #endif

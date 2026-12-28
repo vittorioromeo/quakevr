@@ -166,7 +166,7 @@ void SUB_CalcMove (Ent self, glm::vec3 tdest, float tspeed, game::Fn func)
 	// self.finaldest = tdest;
 	self.set (&qfields::finaldest, tdest);
 	// self.think = SUB_CalcMoveDone;
-	self.set (&qfields::think, G->SUB_CalcMoveDone);
+	self.set (&qfields::think, game::Fn (fnum::SUB_CalcMoveDone));
 	// if(tdest == self.origin)
 	if (qveq (tdest, self->origin))
 	{
@@ -246,7 +246,7 @@ void SUB_CalcAngleMove (Ent self, glm::vec3 destangle, float tspeed, game::Fn fu
 	// self.finalangle = destangle;
 	self.set (&qfields::finalangle, destangle);
 	// self.think = SUB_CalcAngleMoveDone;
-	self.set (&qfields::think, G->SUB_CalcAngleMoveDone);
+	self.set (&qfields::think, game::Fn (fnum::SUB_CalcAngleMoveDone));
 	// };
 }
 
@@ -397,7 +397,7 @@ void SUB_UseTargets ()
 		// t.nextthink = time + self.delay;
 		Ent (t).set (&qfields::nextthink, G->time + E (G->self)->delay);
 		// t.think = DelayThink;
-		Ent (t).set (&qfields::think, G->DelayThink);
+		Ent (t).set (&qfields::think, game::Fn (fnum::DelayThink));
 		// t.enemy = activator;
 		Ent (t).set (&qfields::enemy, G->activator);
 		// t.message = self.message;
@@ -415,7 +415,7 @@ void SUB_UseTargets ()
 			// t.spawnflags = self.spawnflags;
 			Ent (t).set (&qfields::spawnflags, E (G->self)->spawnflags);
 			// t.use = SUB_Null;
-			Ent (t).set (&qfields::use, G->SUB_Null);
+			Ent (t).set (&qfields::use, game::Fn (fnum::SUB_Null));
 			// return;
 			return;
 		}
@@ -497,7 +497,7 @@ void SUB_UseTargets ()
 			// other = stemp;
 			G->other = Ent (stemp);
 			// if(self.use != SUB_Null)
-			if (E (G->self)->use != G->SUB_Null)
+			if (E (G->self)->use != game::Fn (fnum::SUB_Null))
 			{
 				// if(self.use)
 				if (E (G->self)->use)

@@ -161,6 +161,8 @@ constexpr int ad_nour_revealframe = 19369;
 constexpr int ad_nour_awake = 19370;
 constexpr int ad_monster_nour = 19371;
 constexpr int ad_monster_vermis = 19372;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -458,7 +460,7 @@ void ad_nour_slideframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_nour_slideframe;
-	game::self ().set (&qfields::think, G->ad_nour_slideframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_nour_slideframe));
 	// self.frame = $idle1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, E (G->self)->ad_walkframe);
 	// self.ideal_yaw = vectoyaw(ad_SUB_orgEnemyTarget() - self.origin);
@@ -528,7 +530,7 @@ void ad_nour_runframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_nour_runframe;
-	game::self ().set (&qfields::think, G->ad_nour_runframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_nour_runframe));
 	// self.frame = $fly1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, 11.0f + E (G->self)->ad_walkframe);
 	// self.ideal_yaw = vectoyaw(ad_SUB_orgEnemyTarget() - self.origin);
@@ -603,7 +605,7 @@ void ad_nour_remove_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -882,7 +884,7 @@ void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 		if (!(self->lip > 0.0f))
 			break;
 		// self.ad_bossminchain.think = ad_Spawn_NourFog;
-		self->ad_bossminchain.set (&qfields::think, G->ad_Spawn_NourFog);
+		self->ad_bossminchain.set (&qfields::think, game::Fn (fnum::ad_Spawn_NourFog));
 		// self.ad_bossminchain.nextthink = time + 0.01 + random()*0.3;
 		t0 = self->ad_bossminchain.bits ();
 		t1 = QI (G->time + 0.00999999978f);
@@ -1154,12 +1156,12 @@ void ad_nour_pain (Ent, Ent ad_attacker, float ad_damage)
 			t0 = qbi::random () < 0.800000012f;
 			if (QI (t0))
 			{
-				game::playFrame (G->ad_nour_paina1);
+				game::playFrame (game::Fn (fnum::ad_nour_paina1));
 				// };
 				return;
 			}
 			// ad_nour_painb1 ();      // Long recoil left
-			game::playFrame (G->ad_nour_painb1);
+			game::playFrame (game::Fn (fnum::ad_nour_painb1));
 			// self.ad_pain_finished = time + 2;  // long animation
 			game::self ().set (&qfields::ad_pain_finished, G->time + 2.0f);
 		}
@@ -1349,7 +1351,7 @@ void ad_nour_die (Ent self)
 	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	self.set (&qfields::flags, QF (t0));
 	// ad_nour_die1 ();
-	game::playFrame (G->ad_nour_die1);
+	game::playFrame (game::Fn (fnum::ad_nour_die1));
 	// };
 }
 
@@ -1531,7 +1533,7 @@ void ad_nour_revealframe ()
 		return;
 	}
 	// self.think = ad_nour_revealframe;
-	game::self ().set (&qfields::think, G->ad_nour_revealframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_nour_revealframe));
 	// self.frame = $reveal1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, 117.0f + E (G->self)->ad_walkframe);
 	// };
@@ -1549,7 +1551,7 @@ void ad_nour_awake ()
 		return;
 	}
 	// self.use = ad_SUB_Null;   // No more triggers
-	game::self ().set (&qfields::use, G->ad_SUB_Null);
+	game::self ().set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.style = ad_NOUR_PHASE1;  // Bursting intro sequence
 	game::self ().set (&qfields::style, qk::ad_NOUR_PHASE1);
 	// self.flags = ad_FL_MONSTER | ad_FL_FLY; // Reset flag (no user settings)
@@ -1932,25 +1934,25 @@ void ad_monster_nour ()
 		self.set (&qfields::ad_reflectplasma, 1.0f);
 		// self.ad_th_checkattack = ad_NourCheckAttack;
 	}
-	self.set (&qfields::ad_th_checkattack, G->ad_NourCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_NourCheckAttack));
 	// self.ad_th_stand = ad_nour_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_nour_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_nour_stand1));
 	// self.ad_th_walk = ad_nour_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_nour_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_nour_walk1));
 	// self.ad_th_run = ad_nour_run1;
-	self.set (&qfields::ad_th_run, G->ad_nour_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_nour_run1));
 	// self.ad_th_slide = ad_nour_slide1;
-	self.set (&qfields::ad_th_slide, G->ad_nour_slide1);
+	self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_nour_slide1));
 	// self.ad_th_melee = ad_nour_atta1;
-	self.set (&qfields::ad_th_melee, G->ad_nour_atta1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_nour_atta1));
 	// self.ad_th_missile = ad_nour_attb1;
-	self.set (&qfields::ad_th_missile, G->ad_nour_attb1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_nour_attb1));
 	// self.ad_th_summon = ad_nour_attc1;
-	self.set (&qfields::ad_th_summon, G->ad_nour_attc1);
+	self.set (&qfields::ad_th_summon, game::Fn (fnum::ad_nour_attc1));
 	// self.ad_th_pain = ad_nour_pain;
-	self.set (&qfields::ad_th_pain, G->ad_nour_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_nour_pain));
 	// self.ad_th_die = ad_nour_die;
-	self.set (&qfields::ad_th_die, G->ad_nour_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_nour_die));
 	// self.ad_classtype = ad_CT_MONNOUR;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONNOUR);
 	// self.ad_classgroup = ad_CG_WIZARD;
@@ -2013,7 +2015,7 @@ void ad_monster_nour ()
 		// ad_monster_devmarker(self);
 		qc::ad_monster_devmarker (G->self);
 		// self.use = ad_nour_awake;
-		self.set (&qfields::use, G->ad_nour_awake);
+		self.set (&qfields::use, game::Fn (fnum::ad_nour_awake));
 		// };
 		return;
 	}

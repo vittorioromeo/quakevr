@@ -533,7 +533,7 @@ void cu_item_key1 (Ent self)
 	// cu_key_setsounds();
 	qc::cu_key_setsounds (self);
 	// self.touch = cu_key_touch;
-	self.set (&qfields::touch, G->cu_key_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_key_touch));
 	// self.items = cu_IT_KEY1;
 	self.set (&qfields::items, qk::IT_KEY1);
 	// setsize (self, '-16 -16 -24', '16 16 32');
@@ -598,7 +598,7 @@ void cu_item_key2 (Ent self)
 	// cu_key_setsounds();
 	qc::cu_key_setsounds (self);
 	// self.touch = cu_key_touch;
-	self.set (&qfields::touch, G->cu_key_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_key_touch));
 	// self.items = cu_IT_KEY2;
 	self.set (&qfields::items, qk::IT_KEY2);
 	// setsize (self, '-16 -16 -24', '16 16 32');
@@ -765,7 +765,7 @@ void cu_item_sigil (Ent self)
 		self.set (&qfields::spawnflags, (self->spawnflags - 16.0f) + qk::cu_ITEM_SUSPENDED);
 	}
 	// self.touch = cu_sigil_touch;
-	self.set (&qfields::touch, G->cu_sigil_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_sigil_touch));
 	// setsize (self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// cu_StartItem ();

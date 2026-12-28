@@ -192,7 +192,7 @@ static void cu_old_thrash18_act (Ent self)
 			// self.cu_strength -= 1;
 			self.set (&qfields::cu_strength, self->cu_strength - 1.0f);
 			// self.think = cu_old_thrash1;
-			self.set (&qfields::think, G->cu_old_thrash1);
+			self.set (&qfields::think, game::Fn (fnum::cu_old_thrash1));
 		}
 		// return;
 		return;
@@ -203,7 +203,7 @@ static void cu_old_thrash18_act (Ent self)
 		// lightstyle(0, "m");
 		bi::lightstyle (0.0f, qstr::m);
 		// self.think = cu_old_idle1;
-		self.set (&qfields::think, G->cu_old_idle1);
+		self.set (&qfields::think, game::Fn (fnum::cu_old_idle1));
 		// return;
 		return;
 	}
@@ -292,7 +292,7 @@ void cu_shub_finale_1 (Ent self)
 	// cu_timer.nextthink = time + 1;
 	Ent (cu_timer).set (&qfields::nextthink, G->time + 1.0f);
 	// cu_timer.think = cu_shub_finale_2;
-	Ent (cu_timer).set (&qfields::think, G->cu_shub_finale_2);
+	Ent (cu_timer).set (&qfields::think, game::Fn (fnum::cu_shub_finale_2));
 	// cu_timer.enemy = self;
 	Ent (cu_timer).set (&qfields::enemy, self);
 	// }
@@ -323,7 +323,7 @@ void cu_shub_finale_2 (Ent self)
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = cu_shub_finale_3;
-	self.set (&qfields::think, G->cu_shub_finale_3);
+	self.set (&qfields::think, game::Fn (fnum::cu_shub_finale_3));
 	// }
 }
 
@@ -335,7 +335,7 @@ void cu_shub_finale_3 (Ent self)
 	// self.enemy.cu_strength = 2;
 	self->enemy.set (&qfields::cu_strength, 2.0f);
 	// self.enemy.think = cu_old_thrash1;
-	self->enemy.set (&qfields::think, G->cu_old_thrash1);
+	self->enemy.set (&qfields::think, game::Fn (fnum::cu_old_thrash1));
 	// }
 }
 
@@ -458,7 +458,7 @@ void cu_shub_finale_4 ()
 			Ent (cu_n).set (&qfields::frame, t3);
 			// cu_n.think = cu_shub_dudecycle;
 		}
-		Ent (cu_n).set (&qfields::think, G->cu_shub_dudecycle);
+		Ent (cu_n).set (&qfields::think, game::Fn (fnum::cu_shub_dudecycle));
 		// cu_n.nextthink = time + 0.1;
 		Ent (cu_n).set (&qfields::nextthink, G->time + 0.100000001f);
 		// cu_shub_gibnearby();
@@ -576,7 +576,7 @@ void cu_shub_use ()
 	// self.enemy = cu_activator;
 	self.set (&qfields::enemy, G->cu_activator);
 	// cu_old_thrash1();
-	game::playFrame (G->cu_old_thrash1);
+	game::playFrame (game::Fn (fnum::cu_old_thrash1));
 	// }
 }
 
@@ -681,17 +681,17 @@ void cu_monster_oldone (Ent self)
 	// self.health = 49999;  // kill by telefrag
 	self.set (&qfields::health, 49999.0f);
 	// self.think = cu_old_idle1;
-	self.set (&qfields::think, G->cu_old_idle1);
+	self.set (&qfields::think, game::Fn (fnum::cu_old_idle1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.takedamage = cu_DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.cu_th_pain = cu_shub_pain;
-	self.set (&qfields::cu_th_pain, G->cu_shub_pain);
+	self.set (&qfields::cu_th_pain, game::Fn (fnum::cu_shub_pain));
 	// self.cu_th_die = cu_shub_die;
-	self.set (&qfields::cu_th_die, G->cu_shub_die);
+	self.set (&qfields::cu_th_die, game::Fn (fnum::cu_shub_die));
 	// self.use = cu_shub_use;
-	self.set (&qfields::use, G->cu_shub_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_shub_use));
 	// if (self.message != cu_string_null)
 	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
 	{

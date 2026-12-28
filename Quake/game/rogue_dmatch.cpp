@@ -33,6 +33,7 @@ constexpr int tag_token_think = 7131;
 constexpr int tag_token_touch = 7132;
 constexpr int dmatch_tag_token = 7133;
 constexpr int dmatch_score = 7134;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -83,9 +84,9 @@ void tag_token_respawn (Ent self)
 	// tagToken.solid = SOLID_TRIGGER;
 	Ent (tagToken).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// tagToken.touch = tag_token_touch;
-	Ent (tagToken).set (&qfields::touch, G->tag_token_touch);
+	Ent (tagToken).set (&qfields::touch, game::Fn (fnum::tag_token_touch));
 	// tagToken.think = SUB_Null;
-	Ent (tagToken).set (&qfields::think, G->SUB_Null);
+	Ent (tagToken).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// tagToken.owner = world;
 	Ent (tagToken).set (&qfields::owner, G->world);
 	// tagToken.tag_frags = 0;
@@ -103,7 +104,7 @@ void tag_token_fall (Ent self)
 	// self.tag_frags = 0;
 	self.set (&qfields::tag_frags, 0.0f);
 	// self.think = tag_token_respawn;
-	self.set (&qfields::think, G->tag_token_respawn);
+	self.set (&qfields::think, game::Fn (fnum::tag_token_respawn));
 	// self.nextthink = time + 30;
 	self.set (&qfields::nextthink, G->time + 30.0f);
 	// droptofloor();
@@ -135,9 +136,9 @@ void tag_token_drop ()
 	// tagToken.owner = world;
 	Ent (tagToken).set (&qfields::owner, G->world);
 	// tagToken.touch = tag_token_touch;
-	Ent (tagToken).set (&qfields::touch, G->tag_token_touch);
+	Ent (tagToken).set (&qfields::touch, game::Fn (fnum::tag_token_touch));
 	// tagToken.think = tag_token_fall;
-	Ent (tagToken).set (&qfields::think, G->tag_token_fall);
+	Ent (tagToken).set (&qfields::think, game::Fn (fnum::tag_token_fall));
 	// tagToken.nextthink = time + 0.1;
 	Ent (tagToken).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -163,7 +164,7 @@ void tag_token_think (Ent self)
 		// setorigin(self, self.owner.origin + '0 0 48');
 		bi::setorigin (self, E (self->owner)->origin + glm::vec3 (0.0f, 0.0f, 48.0f));
 		// self.think = tag_token_think;
-		self.set (&qfields::think, G->tag_token_think);
+		self.set (&qfields::think, game::Fn (fnum::tag_token_think));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// };
@@ -201,9 +202,9 @@ void tag_token_touch (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.touch = SUB_Null;
-	self.set (&qfields::touch, G->SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.think = tag_token_think;
-	self.set (&qfields::think, G->tag_token_think);
+	self.set (&qfields::think, game::Fn (fnum::tag_token_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -245,7 +246,7 @@ void dmatch_tag_token (Ent self)
 	// setsize(self, '-16 -16 -16', '16 16 16');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
 	// self.touch = tag_token_touch;
-	self.set (&qfields::touch, G->tag_token_touch);
+	self.set (&qfields::touch, game::Fn (fnum::tag_token_touch));
 	// self.effects = self.effects | EF_DIMLIGHT;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_DIMLIGHT));
 	// StartItem();
@@ -309,7 +310,7 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			// tagToken.tag_frags = 0;
 			Ent (tagToken).set (&qfields::tag_frags, 0.0f);
 			// tagToken.touch = tag_token_touch;
-			Ent (tagToken).set (&qfields::touch, G->tag_token_touch);
+			Ent (tagToken).set (&qfields::touch, game::Fn (fnum::tag_token_touch));
 			// tag_token_respawn();
 			qc::tag_token_respawn (self);
 			// };
@@ -338,9 +339,9 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			// tagToken.solid = SOLID_NOT;
 			Ent (tagToken).set (&qfields::solid, 0.0f);
 			// tagToken.touch = SUB_Null;
-			Ent (tagToken).set (&qfields::touch, G->SUB_Null);
+			Ent (tagToken).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 			// tagToken.think = tag_token_think;
-			Ent (tagToken).set (&qfields::think, G->tag_token_think);
+			Ent (tagToken).set (&qfields::think, game::Fn (fnum::tag_token_think));
 			// tagToken.nextthink = time + 0.1;
 			Ent (tagToken).set (&qfields::nextthink, G->time + 0.100000001f);
 			// };

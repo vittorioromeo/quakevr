@@ -39,26 +39,14 @@ struct qgv_vr_walltorch
 	float hit_hand; // 4851
 	int _4852[313];
 	float vr_melee_blunt; // 5165
-	int _5166[348];
-	game::Fn SUB_Null; // 5514
-	int _5515[775];
+	int _5166[1124];
 	float vr_carry_quiet; // 6290
-	int _6291[3067];
-	game::Fn VR_WallTorch_Think; // 9358
-	game::Fn VR_WallTorch_Touch; // 9359
-	int _9360[7];
-	game::Fn VR_WallTorch_MountOff; // 9367
-	int _9368[3];
-	game::Fn VR_WallTorch_Handtouch; // 9371
-	int _9372[1];
+	int _6291[3082];
 	float vr_wt_near_dist; // 9373
 	int _9374[7];
 	glm::vec3 vr_fire_spot[256]; // 9381
 	float vr_fire_spot_large[256]; // 10149
 	float vr_fire_spots; // 10405
-	int _10406[6];
-	game::Fn VR_FlameProp_Think; // 10412
-	game::Fn VR_FlameProp_Touch; // 10413
 };
 
 #endif

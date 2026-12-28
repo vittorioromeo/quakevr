@@ -42,7 +42,7 @@ void splashy (Ent self)
 	// spawn_tfog(self.origin);
 	qc::spawn_tfog (self->origin);
 	// self.think = splashy;
-	self.set (&qfields::think, G->splashy);
+	self.set (&qfields::think, game::Fn (fnum::splashy));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// }
@@ -68,7 +68,7 @@ void poopy (Str lol)
 			// eprint(rnde);
 			bi::eprint (Ent (rnde));
 			// rnde.think = splashy;
-			Ent (rnde).set (&qfields::think, G->splashy);
+			Ent (rnde).set (&qfields::think, game::Fn (fnum::splashy));
 			// rnde.nextthink = time + 0.1;
 			Ent (rnde).set (&qfields::nextthink, G->time + 0.100000001f);
 		}

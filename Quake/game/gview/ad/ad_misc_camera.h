@@ -57,18 +57,6 @@ struct qgv_ad_ad_misc_camera
 	int ad_MODEL_BROKEN; // 24826
 	int _24827[4];
 	int ad_MODEL_PLAYER; // 24831
-	int _24832[660];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1325];
-	game::Fn ad_player_stand1; // 26818
-	int _26819[774];
-	game::Fn ad_camera_tracking_finish; // 27593
-	int _27594[3];
-	game::Fn ad_misc_camera_bezier_debug; // 27597
-	game::Fn ad_camera_controller_think; // 27598
-	game::Fn ad_camera_player_animate; // 27599
-	int _27600[1];
-	game::Fn ad_misc_camera_use; // 27601
 };
 
 #endif

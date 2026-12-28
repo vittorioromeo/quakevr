@@ -11,16 +11,6 @@ struct qgv_vr_run_meleeonly
 	game::Ent world; // 30
 	int _31[3367];
 	float cvarh_vr_run_meleeonly; // 3398
-	int _3399[2070];
-	game::Fn weapon_touch; // 5469
-	int _5470[12];
-	game::Fn ammo_touch; // 5482
-	int _5483[27];
-	game::Fn BackpackTouch; // 5510
-	int _5511[21479];
-	game::Fn ad_ammo_touch; // 26990
-	int _26991[21];
-	game::Fn ad_BackpackTouch; // 27012
 };
 
 #endif

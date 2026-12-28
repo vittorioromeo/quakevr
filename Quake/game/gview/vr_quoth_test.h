@@ -20,11 +20,7 @@ struct qgv_vr_quoth_test
 	glm::vec3 trace_endpos; // 71
 	int _74[608];
 	game::Ent activator; // 682
-	int _683[4831];
-	game::Fn SUB_Null; // 5514
-	int _5515[14222];
-	game::Fn monster_army; // 19737
-	int _19738[4157];
+	int _683[23212];
 	game::Ent ad_activator; // 23895
 	int _23896[3501];
 	float vr_twall_monhits; // 27397
@@ -37,12 +33,9 @@ struct qgv_vr_quoth_test
 	float vr_qt_before; // 51027
 	game::Ent vr_qt_map; // 51028
 	game::Ent vr_qt_made; // 51029
-	game::Fn VR_QT_CountUse; // 51030
+	int _51030[1];
 	float vr_qt_more; // 51031
-	game::Fn VR_QT_CountMore; // 51032
-	int _51033[1];
-	game::Fn VR_QT_SpawnersDone; // 51034
-	int _51035[1];
+	int _51032[4];
 	float vr_qp_round; // 51036
 	float vr_qp_killed; // 51037
 	float vr_qp_touched; // 51038
@@ -51,18 +44,13 @@ struct qgv_vr_quoth_test
 	float vr_qp_after; // 51041
 	float vr_qp_made; // 51042
 	game::Ent vr_qp_player; // 51043
-	int _51044[1];
-	game::Fn VR_QP_GoalUse; // 51045
-	int _51046[1];
-	game::Fn VR_QP_Round; // 51047
+	int _51044[4];
 	game::Ent vr_qf_wall; // 51048
 	game::Ent vr_qf_foe; // 51049
 	game::Ent vr_qf_player; // 51050
 	float vr_qf_end; // 51051
 	float vr_qf_hits0; // 51052
 	float vr_qf_sparks0; // 51053
-	int _51054[1];
-	game::Fn VR_QF_Think; // 51055
 };
 
 #endif

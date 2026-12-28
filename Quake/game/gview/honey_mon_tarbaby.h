@@ -15,14 +15,6 @@ struct qgv_honey_mon_tarbaby
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[19122];
 	game::Fn tbaby_stand1; // 19756
-	int _19757[1];
-	game::Fn tbaby_walk1; // 19758
-	int _19759[24];
-	game::Fn tbaby_run1; // 19783
-	int _19784[29];
-	game::Fn tbaby_jump1; // 19813
-	int _19814[5];
-	game::Fn tbaby_die1; // 19819
 };
 
 #endif

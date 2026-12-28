@@ -46,6 +46,11 @@ constexpr int VR_AGPJ_AimAt = 20978;
 constexpr int VR_AGPJ_Fire = 20979;
 constexpr int VR_AGPJ_Report = 20980;
 constexpr int VR_AGS_ProjTestFrame = 20981;
+constexpr int SUB_Remove = 881;
+constexpr int T_MissileTouch = 2856;
+constexpr int superspike_touch = 2889;
+constexpr int VR_NailPistol_SpikeTouch = 3582;
+constexpr int lavaspike_touch = 7397;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1148,7 +1153,7 @@ void VR_AGPJ_Fire (Ent g_, Ent p, float k, float w)
 		// e.classname = "missile";
 		Ent (e).set (&qfields::classname, qstr::missile);
 		// e.touch = T_MissileTouch;
-		Ent (e).set (&qfields::touch, G->T_MissileTouch);
+		Ent (e).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
 		// e.angles = vectoangles(dir);
 		Ent (e).set (&qfields::angles, bi::vectoangles (dir));
 		// setmodel(e, "progs/missile.mdl");
@@ -1162,7 +1167,7 @@ void VR_AGPJ_Fire (Ent g_, Ent p, float k, float w)
 		// e.nextthink = time + 5;
 		Ent (e).set (&qfields::nextthink, G->time + 5.0f);
 		// e.think = SUB_Remove;
-		Ent (e).set (&qfields::think, G->SUB_Remove);
+		Ent (e).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// else
 		// e = launch_spike(from, dir);
 	}
@@ -1172,17 +1177,17 @@ void VR_AGPJ_Fire (Ent g_, Ent p, float k, float w)
 		// if(k == 1) { e.touch = superspike_touch; }
 		if (k == 1.0f)
 		{
-			Ent (e).set (&qfields::touch, G->superspike_touch);
+			Ent (e).set (&qfields::touch, game::Fn (fnum::superspike_touch));
 		}
 		// if(k == 2) { e.touch = VR_NailPistol_SpikeTouch; }
 		if (k == 2.0f)
 		{
-			Ent (e).set (&qfields::touch, G->VR_NailPistol_SpikeTouch);
+			Ent (e).set (&qfields::touch, game::Fn (fnum::VR_NailPistol_SpikeTouch));
 		}
 		// if(k == 3) { e.touch = lavaspike_touch; }
 		if (k == 3.0f)
 		{
-			Ent (e).set (&qfields::touch, G->lavaspike_touch);
+			Ent (e).set (&qfields::touch, game::Fn (fnum::lavaspike_touch));
 		}
 		// self = oldself;
 	}

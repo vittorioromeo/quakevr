@@ -441,7 +441,7 @@ float VR_AimCone_Wait (Ent self, game::Fn fn, float kind)
 		return 0.0f;
 	}
 	// if(self.think == VR_AimCone_HoldThink)
-	if (self->think == G->VR_AimCone_HoldThink)
+	if (self->think == game::Fn (fnum::VR_AimCone_HoldThink))
 	{
 		// return TRUE; // (a second shot in a held frame: dropped, its wait's own shot made when it ends)
 		return 1.0f;
@@ -502,7 +502,7 @@ float VR_AimCone_Wait (Ent self, game::Fn fn, float kind)
 	// self.vr_aim_holding = time;
 	self.set (&qfields::vr_aim_holding, G->time);
 	// self.think = VR_AimCone_HoldThink;
-	self.set (&qfields::think, G->VR_AimCone_HoldThink);
+	self.set (&qfields::think, game::Fn (fnum::VR_AimCone_HoldThink));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// vr_aimcone_waits++;
@@ -693,7 +693,7 @@ void VR_AimCone_ShowFrame ()
 					// m.vr_aim_shown = time;
 					Ent (m).set (&qfields::vr_aim_shown, G->time);
 					// if(m.think != VR_AimCone_HoldThink)
-					if (E (m)->think != G->VR_AimCone_HoldThink)
+					if (E (m)->think != game::Fn (fnum::VR_AimCone_HoldThink))
 					{
 						// m.vr_aim_holding = 0; // (a wait cut short: its pain, its death)
 						Ent (m).set (&qfields::vr_aim_holding, 0.0f);

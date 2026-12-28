@@ -28,6 +28,7 @@ namespace qb
 namespace fnum
 {
 constexpr int VR_HitStagger_Test = 9373;
+constexpr int forcegrabbable_touch = 3016;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -180,7 +181,7 @@ void VR_HitStagger_Test (float xMode)
 			t0 = t0 && t1;
 			if (QI (t0))
 			{
-				t1 = (E (p)->touch == G->forcegrabbable_touch) || E (p)->vr_impact.bits ();
+				t1 = (E (p)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (p)->vr_impact.bits ();
 			}
 			t0 = t0 && t1;
 			if (QI (t0))

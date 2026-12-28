@@ -45,6 +45,8 @@ constexpr int cu_changelevel_touch = 22489;
 constexpr int cu_trigger_changelevel = 22490;
 constexpr int cu_target_changelevel = 22491;
 constexpr int cu_info_intermission = 22492;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_player_run = 22185;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -584,7 +586,7 @@ void cu_move_players_to_intermission ()
 		if (!(G->other != G->world))
 			break;
 		// other.think = cu_player_run; // properly end all weapon firing states
-		G->other.set (&qfields::think, G->cu_player_run);
+		G->other.set (&qfields::think, game::Fn (fnum::cu_player_run));
 		// other.nextthink = time;
 		G->other.set (&qfields::nextthink, G->time);
 		// cu_move_player_to_intermission(other,cu_spot);
@@ -733,9 +735,9 @@ void cu_changelevel_do (Ent self)
 	if (QI (t0))
 	{
 		// self.think = cu_execute_changelevel;
-		self.set (&qfields::think, G->cu_execute_changelevel);
+		self.set (&qfields::think, game::Fn (fnum::cu_execute_changelevel));
 		// self.touch = cu_SUB_Null;
-		self.set (&qfields::touch, G->cu_SUB_Null);
+		self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 		// self.nextthink = time;
 		self.set (&qfields::nextthink, G->time + VR_LevelExitFade ()); // (the view covered first)
 	}
@@ -819,7 +821,7 @@ void cu_trigger_changelevel (Ent self)
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger (self);
 	// self.touch = cu_changelevel_touch;
-	self.set (&qfields::touch, G->cu_changelevel_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_changelevel_touch));
 	// }
 }
 
@@ -850,7 +852,7 @@ void cu_target_changelevel (Ent self)
 		bi::objerror (qstr::target_changelevel_doesn_t_have_map);
 	}
 	// self.use = cu_changelevel_do;
-	self.set (&qfields::use, G->cu_changelevel_do);
+	self.set (&qfields::use, game::Fn (fnum::cu_changelevel_do));
 	// }
 }
 

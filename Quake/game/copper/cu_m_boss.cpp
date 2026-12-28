@@ -148,6 +148,7 @@ constexpr int cu_monster_boss = 23860;
 constexpr int cu_lightning_fire = 23861;
 constexpr int cu_lightning_use = 23862;
 constexpr int cu_event_lightning = 23863;
+constexpr int cu_door_go_down = 22347;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -209,7 +210,7 @@ static void cu_boss_missile1_act (Ent self)
 	if (self->cu_lifetime_finished == -1.0f)
 	{
 		// cu_boss_idle1();
-		game::playFrame (G->cu_boss_idle1, self);
+		game::playFrame (game::Fn (fnum::cu_boss_idle1), self);
 		// return;
 		return;
 	}
@@ -268,7 +269,7 @@ static void cu_boss_shockc10_act (Ent self)
 	if (t0 && t1)
 	{
 		// self.think = cu_boss_missile1;
-		self.set (&qfields::think, G->cu_boss_missile1);
+		self.set (&qfields::think, game::Fn (fnum::cu_boss_missile1));
 	}
 	// }
 }
@@ -459,11 +460,11 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 	// cu_missile.dmg = 100;
 	Ent (cu_missile).set (&qfields::dmg, 100.0f);
 	// cu_missile.think = cu_boss_missile_think;
-	Ent (cu_missile).set (&qfields::think, G->cu_boss_missile_think);
+	Ent (cu_missile).set (&qfields::think, game::Fn (fnum::cu_boss_missile_think));
 	// cu_missile.nextthink = time;
 	Ent (cu_missile).set (&qfields::nextthink, G->time);
 	// cu_missile.touch = cu_boss_missile_touch;
-	Ent (cu_missile).set (&qfields::touch, G->cu_boss_missile_touch);
+	Ent (cu_missile).set (&qfields::touch, game::Fn (fnum::cu_boss_missile_touch));
 	// sound (self, cu_CHAN_WEAPON, "boss1/throw.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_throw_wav, 1.0f, qk::ATTN_NORM);
 	// if (!cu_alive(self.enemy))
@@ -482,7 +483,7 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 			if (t0 || t1)
 			{
 				// cu_boss_idle1 ();
-				game::playFrame (G->cu_boss_idle1, self);
+				game::playFrame (game::Fn (fnum::cu_boss_idle1), self);
 				// else
 				return;
 			}
@@ -550,19 +551,19 @@ void cu_boss_pain (Ent self, Ent, float cu_damage)
 	if (cu_d >= 2.0f)
 	{
 		// cu_boss_shocka1();
-		game::playFrame (G->cu_boss_shocka1);
+		game::playFrame (game::Fn (fnum::cu_boss_shocka1));
 		// else if (cu_d == 1)
 	}
 	else if (cu_d == 1.0f)
 	{
 		// cu_boss_shockb1();
-		game::playFrame (G->cu_boss_shockb1);
+		game::playFrame (game::Fn (fnum::cu_boss_shockb1));
 		// else if (cu_d == 0)
 	}
 	else if (cu_d == 0.0f)
 	{
 		// cu_boss_shockc1();
-		game::playFrame (G->cu_boss_shockc1);
+		game::playFrame (game::Fn (fnum::cu_boss_shockc1));
 	}
 	// self.cu_pain_finished = time + 1 + random() + random() * 2;
 	t0 = G->time + 1.0f;
@@ -643,7 +644,7 @@ void cu_boss_awake (Ent self)
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// cu_boss_rise1 ();
-	game::playFrame (G->cu_boss_rise1, self);
+	game::playFrame (game::Fn (fnum::cu_boss_rise1), self);
 	// }
 }
 
@@ -711,17 +712,17 @@ void cu_monster_boss (Ent self)
 	// self.cu_type = "boss"; // so nobody gets mad at us
 	self.set (&qfields::cu_type, qstr::boss);
 	// self.use = cu_boss_awake;
-	self.set (&qfields::use, G->cu_boss_awake);
+	self.set (&qfields::use, game::Fn (fnum::cu_boss_awake));
 	// self.cu_th_pain = cu_boss_pain;
-	self.set (&qfields::cu_th_pain, G->cu_boss_pain);
+	self.set (&qfields::cu_th_pain, game::Fn (fnum::cu_boss_pain));
 	// self.cu_th_die = cu_boss_death1;
-	self.set (&qfields::cu_th_die, G->cu_boss_death1);
+	self.set (&qfields::cu_th_die, game::Fn (fnum::cu_boss_death1));
 	// self.cu_th_run = cu_boss_missile1;
-	self.set (&qfields::cu_th_run, G->cu_boss_missile1);
+	self.set (&qfields::cu_th_run, game::Fn (fnum::cu_boss_missile1));
 	// self.cu_th_stand = cu_boss_missile1;
-	self.set (&qfields::cu_th_stand, G->cu_boss_missile1);
+	self.set (&qfields::cu_th_stand, game::Fn (fnum::cu_boss_missile1));
 	// self.cu_th_walk = cu_boss_missile1;
-	self.set (&qfields::cu_th_walk, G->cu_boss_missile1);
+	self.set (&qfields::cu_th_walk, game::Fn (fnum::cu_boss_missile1));
 	// if (cvar("nomonsters") != 0)
 	t0 = bi::cvar (qstr::nomonsters) != 0.0f;
 	if (QI (t0))
@@ -750,9 +751,9 @@ void cu_lightning_fire ()
 		// cu_activator = self.enemy;
 		G->cu_activator = self->enemy;
 		// cu_SUB_CallAsSelf(cu_door_go_down, cu_le1);
-		qc::cu_SUB_CallAsSelf (G->cu_door_go_down, Ent (cu_le1));
+		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_door_go_down), Ent (cu_le1));
 		// cu_SUB_CallAsSelf(cu_door_go_down, cu_le2);
-		qc::cu_SUB_CallAsSelf (G->cu_door_go_down, Ent (cu_le2));
+		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_door_go_down), Ent (cu_le2));
 		// return;
 		return;
 	}
@@ -770,7 +771,7 @@ void cu_lightning_fire ()
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = cu_lightning_fire;
-	self.set (&qfields::think, G->cu_lightning_fire);
+	self.set (&qfields::think, game::Fn (fnum::cu_lightning_fire));
 	// WriteByte (cu_MSG_ALL, cu_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyone (), qk::SVC_TEMPENTITY);
 	// WriteByte (cu_MSG_ALL, cu_TE_LIGHTNING3);
@@ -897,7 +898,7 @@ void cu_event_lightning (Ent self)
 	// precache_sound ("misc/power.wav");   //lightning for boss
 	bi::precache_sound (qstr::misc_power_wav);
 	// self.use = cu_lightning_use;
-	self.set (&qfields::use, G->cu_lightning_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_lightning_use));
 	// }
 }
 

@@ -19,33 +19,6 @@ struct qgv_copper_cu_m_soldier
 	game::Str cu_string_null; // 47725
 	int _47726[17];
 	float cu_enemy_range; // 47743
-	int _47744[1442];
-	game::Fn cu_army_stand1; // 49186
-	int _49187[7];
-	game::Fn cu_army_walk1; // 49194
-	int _49195[23];
-	game::Fn cu_army_run1; // 49218
-	int _49219[7];
-	game::Fn cu_army_atk1; // 49226
-	int _49227[1];
-	game::Fn cu_army_atk3; // 49228
-	int _49229[6];
-	game::Fn cu_army_pain1; // 49235
-	int _49236[5];
-	game::Fn cu_army_painb1; // 49241
-	int _49242[13];
-	game::Fn cu_army_painc1; // 49255
-	int _49256[12];
-	game::Fn cu_army_pain; // 49268
-	int _49269[2];
-	game::Fn cu_SoldierCheckAttack; // 49271
-	game::Fn cu_army_die1; // 49272
-	int _49273[9];
-	game::Fn cu_army_cdie1; // 49282
-	int _49283[10];
-	game::Fn cu_army_die; // 49293
-	game::Fn cu_monster_army_spawn; // 49294
-	game::Fn cu_monster_army_spawner; // 49295
 };
 
 #endif

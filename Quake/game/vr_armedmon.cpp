@@ -43,6 +43,13 @@ constexpr int VR_AM_StandFrame = 19863;
 constexpr int VR_AM_Holds = 19864;
 constexpr int VR_AM_Takes = 19865;
 constexpr int VR_AM_Pain = 19866;
+constexpr int SUB_Null = 879;
+constexpr int monster_enforcer = 5228;
+constexpr int hknight_magicc1 = 5420;
+constexpr int monster_hell_knight = 5501;
+constexpr int monster_knight = 5604;
+constexpr int monster_ogre = 5753;
+constexpr int monster_army = 6104;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -172,7 +179,7 @@ void VR_AM_OgreRow ()
 	G->vr_am_spawnname = game::Str::engine ("monster_vr_ogre");
 	G->vr_am_classname = game::Str::engine ("monster_ogre");
 	G->vr_am_model = game::Str::engine ("progs/vrogre.mdl");
-	G->vr_am_spawn = G->monster_ogre;
+	G->vr_am_spawn = game::Fn (fnum::monster_ogre);
 	G->vr_am_hand = glm::vec3 (371.0f, 375.0f, 381.0f);
 	G->vr_am_gun_rear = glm::vec3 (451.0f, 456.0f, 0.0f); // (the saw's vertices, still in the mesh, undrawn)
 	G->vr_am_gun_muzzle = glm::vec3 (418.0f, 430.0f, 0.0f);
@@ -250,7 +257,7 @@ void VR_AM_Row (float k)
 	G->vr_am_kind = k;
 	const VR_AM_RigBaseAfter rigBase {k}; // (rigauto3)
 	// vr_am_spell = SUB_Null;
-	G->vr_am_spell = G->SUB_Null;
+	G->vr_am_spell = game::Fn (fnum::SUB_Null);
 	if (k == armed::ogre)
 	{
 		VR_AM_OgreRow ();
@@ -262,7 +269,7 @@ void VR_AM_Row (float k)
 		// vr_am_classname = "monster_knight";
 		G->vr_am_classname = qstr::monster_knight;
 		// vr_am_spawn = monster_knight;
-		G->vr_am_spawn = G->monster_knight;
+		G->vr_am_spawn = game::Fn (fnum::monster_knight);
 		// vr_am_f_stand = 0; vr_am_n_stand = 9; // stand1..9 (AD's stand)
 		G->vr_am_f_stand = 0.0f;
 		G->vr_am_n_stand = 9.0f;
@@ -409,7 +416,7 @@ void VR_AM_Row (float k)
 		// vr_am_model = "progs/vrhknight.mdl";
 		G->vr_am_model = qstr::progs_vrhknight_mdl;
 		// vr_am_spawn = monster_hell_knight;
-		G->vr_am_spawn = G->monster_hell_knight;
+		G->vr_am_spawn = game::Fn (fnum::monster_hell_knight);
 		// vr_am_hand = '79 67 75';
 		G->vr_am_hand = glm::vec3 (79.0f, 67.0f, 75.0f);
 		// vr_am_gun_rear = '55 56 0';
@@ -490,7 +497,7 @@ void VR_AM_Row (float k)
 		// vr_am_range_threat = 1.3;
 		G->vr_am_range_threat = 1.29999995f;
 		// vr_am_spell = hknight_magicc1;
-		G->vr_am_spell = G->hknight_magicc1;
+		G->vr_am_spell = game::Fn (fnum::hknight_magicc1);
 		// return;
 		return;
 	}
@@ -506,7 +513,7 @@ void VR_AM_Row (float k)
 		// vr_am_model = "progs/vrknight.mdl";
 		G->vr_am_model = qstr::progs_vrknight_mdl;
 		// vr_am_spawn = monster_knight;
-		G->vr_am_spawn = G->monster_knight;
+		G->vr_am_spawn = game::Fn (fnum::monster_knight);
 		// vr_am_hand = '106 110 114';
 		G->vr_am_hand = glm::vec3 (106.0f, 110.0f, 114.0f);
 		// vr_am_gun_rear = '568 571 0';
@@ -601,7 +608,7 @@ void VR_AM_Row (float k)
 		// vr_am_model = "progs/vrenforcer.mdl";
 		G->vr_am_model = qstr::progs_vrenforcer_mdl;
 		// vr_am_spawn = monster_enforcer;
-		G->vr_am_spawn = G->monster_enforcer;
+		G->vr_am_spawn = game::Fn (fnum::monster_enforcer);
 		// vr_am_hand = '41 364 365';
 		G->vr_am_hand = glm::vec3 (41.0f, 364.0f, 365.0f);
 		// vr_am_gun_rear = '425 420 0';
@@ -697,7 +704,7 @@ void VR_AM_Row (float k)
 	// vr_am_model = "progs/vrgrunt.mdl";
 	G->vr_am_model = qstr::progs_vrgrunt_mdl;
 	// vr_am_spawn = monster_army;
-	G->vr_am_spawn = G->monster_army;
+	G->vr_am_spawn = game::Fn (fnum::monster_army);
 	// vr_am_hand = '32 26 31';
 	G->vr_am_hand = glm::vec3 (32.0f, 26.0f, 31.0f);
 	// vr_am_gun_rear = '497 545 0';
@@ -836,7 +843,7 @@ float VR_AM_HasSpell (Ent m)
 	// VR_AM_Row(m.vr_ag_kind);
 	qc::VR_AM_Row (E (m)->vr_ag_kind);
 	// return vr_am_spell != SUB_Null;
-	return G->vr_am_spell != G->SUB_Null;
+	return G->vr_am_spell != game::Fn (fnum::SUB_Null);
 }
 
 // vr_armedmon.qc:431

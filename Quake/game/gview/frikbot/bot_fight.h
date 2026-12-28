@@ -44,11 +44,7 @@ struct qgv_frikbot_bot_fight
 	int _3126[2095];
 	glm::vec3 vr_parry_butt; // 5221
 	glm::vec3 vr_parry_end; // 5224
-	int _5227[283];
-	game::Fn BackpackTouch; // 5510
-	int _5511[8708];
-	game::Fn wpnthrow_handtouch; // 14219
-	int _14220[9346];
+	int _5227[18339];
 	float waypoint_mode; // 23566
 	int _23567[13];
 	game::Ent player_head; // 23580

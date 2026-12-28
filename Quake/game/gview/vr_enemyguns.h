@@ -43,23 +43,15 @@ struct qgv_vr_enemyguns
 	int _2497[251];
 	float cvarh_vr_gruntgun_ammo; // 2748
 	float cvarh_vr_gruntgun_damage; // 2749
-	int _2750[2764];
-	game::Fn SUB_Null; // 5514
-	int _5515[626];
+	int _2750[3391];
 	float forcegrabCatching; // 6141
 	int _6142[6194];
 	float vr_proj_factor; // 12336
-	int _12337[2880];
-	game::Fn VR_EnemyWeapons_FadeThink; // 15217
-	int _15218[1];
+	int _12337[2882];
 	float vr_held_scenery_n; // 15219
 	float vr_dropcap_mended; // 15220
-	int _15221[5];
-	game::Fn VR_RifleLaser_Touch; // 15226
-	int _15227[5];
+	int _15221[11];
 	float vr_enemygun_spent_arcs; // 15232
-	int _15233[1];
-	game::Fn VR_EnemyGun_SpentThink; // 15234
 };
 
 #endif

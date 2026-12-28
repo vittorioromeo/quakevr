@@ -21,37 +21,6 @@ struct qgv_ad_ad_mon_hogremac
 	int ad_GIB_SOUND_HEAVY; // 26371
 	int _26372[4];
 	int ad_GIB_SOUND_WOOD; // 26376
-	int _26377[246];
-	game::Fn ad_OgreCheckAttack; // 26623
-	int _26624[6269];
-	game::Fn ad_hogremac_stand1; // 32893
-	int _32894[7];
-	game::Fn ad_hogremac_walkB1; // 32901
-	int _32902[11];
-	game::Fn ad_hogremac_walk1; // 32913
-	int _32914[11];
-	game::Fn ad_hogremac_run1; // 32925
-	int _32926[7];
-	game::Fn ad_hogremac_swing1; // 32933
-	int _32934[13];
-	game::Fn ad_hogremac_smash1; // 32947
-	int _32948[13];
-	game::Fn ad_hogremac_melee; // 32961
-	game::Fn ad_hogremac_shoot1; // 32962
-	int _32963[6];
-	game::Fn ad_hogremac_painA1; // 32969
-	int _32970[4];
-	game::Fn ad_hogremac_painB1; // 32974
-	int _32975[12];
-	game::Fn ad_hogremac_painC1; // 32987
-	int _32988[16];
-	game::Fn ad_hogremac_pain; // 33004
-	game::Fn ad_hogremac_dieA1; // 33005
-	int _33006[9];
-	game::Fn ad_hogremac_dieB1; // 33015
-	int _33016[13];
-	game::Fn ad_hogremac_die; // 33029
-	game::Fn ad_hogremac_wakeup1a; // 33030
 };
 
 #endif

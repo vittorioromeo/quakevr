@@ -28,63 +28,10 @@ struct qgv_orig_mon_zombie
 	float cvarh_vr_debug_chainsaw; // 2144
 	int _2145[759];
 	float cvarh_vr_knockdown_chance_zombie; // 2904
-	int _2905[2609];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[14374];
-	game::Fn zombie_stand1; // 19891
-	int _19892[15];
-	game::Fn zombie_cruc1; // 19907
-	int _19908[5];
-	game::Fn zombie_walk1; // 19913
-	int _19914[18];
-	game::Fn zombie_run1; // 19932
-	int _19933[17];
-	game::Fn ZombieGrenadeTouch; // 19950
-	int _19951[1];
-	game::Fn zombie_atta1; // 19952
-	int _19953[11];
-	game::Fn zombie_atta13; // 19964
-	game::Fn zombie_attb1; // 19965
-	int _19966[12];
-	game::Fn zombie_attb14; // 19978
-	game::Fn zombie_attc1; // 19979
-	int _19980[10];
-	game::Fn zombie_attc12; // 19990
-	game::Fn zombie_missile; // 19991
-	game::Fn zombie_paina1; // 19992
-	int _19993[11];
-	game::Fn zombie_painb1; // 20004
-	int _20005[27];
-	game::Fn zombie_painc1; // 20032
-	int _20033[17];
-	game::Fn zombie_paind1; // 20050
-	int _20051[12];
-	game::Fn mg3_zombie_hang1; // 20063
-	int _20064[1];
-	game::Fn zombie_paine1; // 20065
-	int _20066[9];
-	game::Fn zombie_paine11; // 20075
-	game::Fn zombie_paine12; // 20076
+	int _2905[17172];
 	game::Fn zombie_paine13; // 20077
-	int _20078[17];
-	game::Fn zombie_die; // 20095
-	int _20096[1];
-	game::Fn zombie_pain; // 20097
-	int _20098[2];
-	game::Fn zombie_sleep; // 20100
-	game::Fn zombie_wake; // 20101
-	game::Fn zombie_escape1; // 20102
-	int _20103[15];
-	game::Fn zombie_escape; // 20118
-	game::Fn zombie_lay12; // 20119
-	game::Fn zombie_lay12_pain; // 20120
-	game::Fn zombie_lay; // 20121
-	int _20122[1841];
+	int _20078[1885];
 	int ZOMBIE_ONGROUND_; // 21963
-	int _21964[120];
-	game::Fn zombie_start2; // 22084
 };
 
 #endif

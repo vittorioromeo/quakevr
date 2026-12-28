@@ -34,6 +34,7 @@ constexpr int ad_func_insvolume_off = 11088;
 constexpr int ad_func_insvolume_controller_think = 11089;
 constexpr int ad_func_insvolume_controller_setup = 11090;
 constexpr int ad_func_insidevolume = 11091;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -418,7 +419,7 @@ void ad_func_insvolume_controller_think ()
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.think = ad_func_insvolume_controller_think;
-	self.set (&qfields::think, G->ad_func_insvolume_controller_think);
+	self.set (&qfields::think, game::Fn (fnum::ad_func_insvolume_controller_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.owner.ad_targetnumber = ad_FALSE;
@@ -558,7 +559,7 @@ void ad_func_insvolume_controller_setup (Ent self)
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.ad_attachment.think = ad_func_insvolume_controller_think;
-	self->ad_attachment.set (&qfields::think, G->ad_func_insvolume_controller_think);
+	self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_func_insvolume_controller_think));
 	// self.ad_attachment.nextthink = time + 0.1 + self.delay;
 	t1 = QI ((G->time + 0.100000001f) + self->delay);
 	self->ad_attachment.set (&qfields::nextthink, QF (t1));
@@ -628,14 +629,14 @@ void ad_func_insidevolume ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_insvolume_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_insvolume_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_insvolume_on));
 	// self.ad_estate_off = ad_func_insvolume_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_insvolume_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_insvolume_off));
 	// self.touch = ad_func_insvolume_touch;
-	game::self ().set (&qfields::touch, G->ad_func_insvolume_touch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_func_insvolume_touch));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -647,7 +648,7 @@ void ad_func_insidevolume ()
 		QCALLD (E (G->self)->ad_estate_on);
 		// self.think = ad_func_insvolume_controller_setup;
 	}
-	game::self ().set (&qfields::think, G->ad_func_insvolume_controller_setup);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_insvolume_controller_setup));
 	// self.nextthink = time + 0.2;
 	game::self ().set (&qfields::nextthink, G->time + 0.200000003f);
 	// };

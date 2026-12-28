@@ -23,48 +23,6 @@ struct qgv_ad_ad_mon_dsergeant
 	int ad_GIB_SOUND_HEAVY2; // 26372
 	int _26373[2];
 	int ad_GIB_SOUND_CHAIN; // 26375
-	int _26376[266];
-	game::Fn ad_DSergeantCheckAttack; // 26642
-	int _26643[4893];
-	game::Fn ad_dsergeant_standA1; // 31536
-	int _31537[11];
-	game::Fn ad_dsergeant_standB1; // 31548
-	int _31549[23];
-	game::Fn ad_dsergeant_standC1; // 31572
-	int _31573[23];
-	game::Fn ad_dsergeant_standD1; // 31596
-	int _31597[23];
-	game::Fn ad_dsergeant_stand1; // 31620
-	int _31621[11];
-	game::Fn ad_dsergeant_walk1; // 31632
-	int _31633[13];
-	game::Fn ad_dsergeant_run1; // 31646
-	int _31647[6];
-	game::Fn ad_dsergeant_char_b1; // 31653
-	int _31654[5];
-	game::Fn ad_dsergeant_char_a1; // 31659
-	int _31660[11];
-	game::Fn ad_dsergeant_charging; // 31671
-	game::Fn ad_dsergeant_slice1; // 31672
-	int _31673[10];
-	game::Fn ad_dsergeant_smash1; // 31683
-	int _31684[12];
-	game::Fn ad_dsergeant_watk1; // 31696
-	int _31697[21];
-	game::Fn ad_dsergeant_melee; // 31718
-	int _31719[1];
-	game::Fn ad_dsergeant_magicc1; // 31720
-	int _31721[10];
-	game::Fn ad_dsergeant_painA1; // 31731
-	int _31732[4];
-	game::Fn ad_dsergeant_painD1; // 31736
-	int _31737[10];
-	game::Fn ad_dsergeant_pain; // 31747
-	game::Fn ad_dsergeant_die1; // 31748
-	int _31749[11];
-	game::Fn ad_dsergeant_dieb1; // 31760
-	int _31761[19];
-	game::Fn ad_dsergeant_die; // 31780
 };
 
 #endif

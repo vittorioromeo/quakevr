@@ -229,7 +229,7 @@ void cu_item_artifact_invulnerability (Ent self)
 		return;
 	}
 	// self.touch = cu_powerup_touch;
-	self.set (&qfields::touch, G->cu_powerup_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_powerup_touch));
 	// cu_precache_invulnerability();
 	qc::cu_precache_invulnerability (self);
 	// self.noise = "items/protect.wav";
@@ -289,7 +289,7 @@ void cu_item_artifact_envirosuit (Ent self)
 		return;
 	}
 	// self.touch = cu_powerup_touch;
-	self.set (&qfields::touch, G->cu_powerup_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_powerup_touch));
 	// cu_precache_envirosuit();
 	qc::cu_precache_envirosuit (self);
 	// self.noise = "items/suit.wav";
@@ -352,7 +352,7 @@ void cu_item_artifact_invisibility (Ent self)
 		return;
 	}
 	// self.touch = cu_powerup_touch;
-	self.set (&qfields::touch, G->cu_powerup_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_powerup_touch));
 	// cu_precache_invisibility();
 	qc::cu_precache_invisibility (self);
 	// self.noise = "items/inv1.wav";
@@ -414,7 +414,7 @@ void cu_item_artifact_super_damage (Ent self)
 		return;
 	}
 	// self.touch = cu_powerup_touch;
-	self.set (&qfields::touch, G->cu_powerup_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_powerup_touch));
 	// cu_precache_super_damage();
 	qc::cu_precache_super_damage (self);
 	// setmodel (self, "progs/quaddama.mdl");

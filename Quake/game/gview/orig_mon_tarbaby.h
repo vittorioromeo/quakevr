@@ -22,30 +22,8 @@ struct qgv_orig_mon_tarbaby
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[811];
 	float cvarh_skill; // 1445
-	int _1446[4068];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	int _5516[6416];
-	game::Fn monster_use; // 11932
-	int _11933[7823];
+	int _1446[18310];
 	game::Fn tbaby_stand1; // 19756
-	int _19757[1];
-	game::Fn tbaby_walk1; // 19758
-	int _19759[24];
-	game::Fn tbaby_run1; // 19783
-	int _19784[24];
-	game::Fn Tar_JumpTouch; // 19808
-	int _19809[4];
-	game::Fn tbaby_jump1; // 19813
-	int _19814[3];
-	game::Fn tbaby_jump5; // 19817
-	int _19818[1];
-	game::Fn tbaby_die1; // 19819
-	int _19820[1];
-	game::Fn tbaby_checknew; // 19821
-	game::Fn tbaby_mitosis; // 19822
-	int _19823[2259];
-	game::Fn tarbaby_start; // 22082
 };
 
 #endif

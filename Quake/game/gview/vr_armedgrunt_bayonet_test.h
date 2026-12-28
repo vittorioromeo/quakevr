@@ -30,9 +30,7 @@ struct qgv_vr_armedgrunt_bayonet_test
 	float cvarh_vr_agrunt_melee_dmg_fist; // 1630
 	int _1631[3582];
 	float vr_parry_count; // 5213
-	int _5214[300];
-	game::Fn SUB_Null; // 5514
-	int _5515[31219];
+	int _5214[31520];
 	float vr_ag_player_dmg; // 36734
 	int _36735[41];
 	float vr_ag_close_steps; // 36776

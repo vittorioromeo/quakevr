@@ -15,22 +15,6 @@ struct qgv_rogue_invis_sw
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[884];
 	float cvarh_vr_admelee_drops; // 1518
-	int _1519[3996];
-	game::Fn SUB_NullPain; // 5515
-	game::Fn SUB_Remove; // 5516
-	int _5517[15502];
-	game::Fn sword_stand1; // 21019
-	game::Fn sword_run1; // 21020
-	int _21021[7];
-	game::Fn sword_atk1; // 21028
-	int _21029[9];
-	game::Fn sword_die1; // 21038
-	int _21039[9];
-	game::Fn sword_dieb1; // 21048
-	int _21049[10];
-	game::Fn sword_die; // 21059
-	game::Fn sword_pause; // 21060
-	game::Fn sword_pain; // 21061
 };
 
 #endif

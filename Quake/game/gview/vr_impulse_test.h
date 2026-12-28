@@ -43,11 +43,7 @@ struct qgv_vr_impulse_test
 	float cvarh_vr_test_spawn_yaw; // 3673
 	int _3674[999];
 	float vr_agr_hold; // 4673
-	int _4674[842];
-	game::Fn SUB_Remove; // 5516
-	int _5517[859];
-	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[6051];
+	int _4674[7754];
 	float vr_test_armor_kind; // 12428
 	float vr_test_held_kind; // 12429
 	game::Ent vr_test_armor_last; // 12430

@@ -18,12 +18,7 @@ struct qgv_vr_ogresaw_test
 	float vr_agr_pl_dmg; // 4688
 	int _4689[567];
 	float vr_parry_test_force; // 5256
-	int _5257[11331];
-	game::Fn ogre_run1; // 16588
-	game::Fn ogre_swing1; // 16589
-	int _16590[2704];
-	game::Fn ogre_smash1; // 19294
-	int _19295[20098];
+	int _5257[34136];
 	float vr_agt_step; // 39393
 	int _39394[1];
 	float vr_agt_until; // 39395

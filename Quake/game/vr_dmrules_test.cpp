@@ -64,6 +64,13 @@ constexpr int VR_DMT_Bots = 20402;
 constexpr int VR_DMT_Coop = 20403;
 constexpr int VR_DMT_Rewind = 20404;
 constexpr int VR_DMRulesTest_Frame = 20405;
+constexpr int SUB_regen = 792;
+constexpr int VR_PickupObj_Regen = 820;
+constexpr int weapon_touch = 835;
+constexpr int BackpackTouch = 875;
+constexpr int SUB_Remove = 881;
+constexpr int wpnthrow_handtouch = 3022;
+constexpr int itemTouch = 8334;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -278,7 +285,7 @@ void VR_DMT_Touch (Ent toucher)
 	// vr_dmt_item.handtouch_ent = toucher;
 	G->vr_dmt_item.set (&qfields::handtouch_ent, toucher);
 	// vr_dmt_item.handtouch == itemTouch ? "itemTouch" : "other", vr_dmt_item.th_die == weapon_touch ? "weapon_touch" :
-	if (E (G->vr_dmt_item)->handtouch == G->itemTouch)
+	if (E (G->vr_dmt_item)->handtouch == game::Fn (fnum::itemTouch))
 	{
 		ternary = qstr::itemtouch.id ();
 	}
@@ -286,7 +293,7 @@ void VR_DMT_Touch (Ent toucher)
 	{
 		ternary = qstr::other.id ();
 	}
-	if (E (G->vr_dmt_item)->th_die == G->weapon_touch)
+	if (E (G->vr_dmt_item)->th_die == game::Fn (fnum::weapon_touch))
 	{
 		ternary_77503 = qstr::weapon_touch.id ();
 		// "other"));
@@ -462,7 +469,7 @@ void VR_DMT_Run (float ask)
 			if (QI (t0))
 			{
 				// e.th_die == weapon_touch)
-				t1 = E (e)->th_die == G->weapon_touch;
+				t1 = E (e)->th_die == game::Fn (fnum::weapon_touch);
 			}
 			if (t0 && t1)
 			{
@@ -552,10 +559,10 @@ void VR_DMT_Run (float ask)
 		}
 		qc::VR_Test_Check (float (t0 && t1), qstr::dm_1_the_pickup_is_gone);
 		// VR_Test_Check((it.think2 == SUB_regen || it.think2 == VR_PickupObj_Regen) && fabs(it.nextthink2 - (time + it.wait)) < 0.1 && it.wait == 30,
-		t0 = E (it)->think2 == G->SUB_regen;
+		t0 = E (it)->think2 == game::Fn (fnum::SUB_regen);
 		if (!QI (t0))
 		{
-			t1 = E (it)->think2 == G->VR_PickupObj_Regen;
+			t1 = E (it)->think2 == game::Fn (fnum::VR_PickupObj_Regen);
 		}
 		t0 = t0 || t1;
 		if (QI (t0))
@@ -1794,7 +1801,7 @@ void VR_DMT_Hands (float ask)
 				if (!g_)
 					break;
 				// if((g.handtouch == wpnthrow_handtouch) && (g.weapon == WID_NAILGUN))
-				t18 = E (g_)->handtouch == G->wpnthrow_handtouch;
+				t18 = E (g_)->handtouch == game::Fn (fnum::wpnthrow_handtouch);
 				if (QI (t18))
 				{
 					t19 = E (g_)->weapon == 6.0f;
@@ -1838,10 +1845,10 @@ void VR_DMT_Hands (float ask)
 				t18 = c != G->vr_dmt_gun.ofs ();
 				if (QI (t18))
 				{
-					t19 = E (c)->handtouch == G->wpnthrow_handtouch;
+					t19 = E (c)->handtouch == game::Fn (fnum::wpnthrow_handtouch);
 					if (!QI (t19))
 					{
-						t20 = QI (E (c)->handtouch == G->BackpackTouch);
+						t20 = QI (E (c)->handtouch == game::Fn (fnum::BackpackTouch));
 					}
 					t19 = t19 || QF (t20);
 				}
@@ -2084,7 +2091,7 @@ void VR_DMT_LayLoose ()
 		// g.movetype = MOVETYPE_BOUNCE;
 		Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 		// g.think = SUB_Remove;
-		Ent (g_).set (&qfields::think, G->SUB_Remove);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// g.nextthink = time + 30;
 		Ent (g_).set (&qfields::nextthink, G->time + 30.0f);
 		// VR_MakeGibGrabbable(g);

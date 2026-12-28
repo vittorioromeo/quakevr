@@ -77,6 +77,11 @@ constexpr int VR_FFX_GuideDrop = 4482;
 constexpr int VR_FFX_GuideNext = 4483;
 constexpr int VR_FFX_Guide = 4484;
 constexpr int VR_FlatItemsTest_Frame = 4485;
+constexpr int PlaceItem = 803;
+constexpr int BackpackTouch = 875;
+constexpr int SUB_Null = 879;
+constexpr int OgreGrenadeExplode = 5605;
+constexpr int OgreGrenadeTouch = 5606;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -469,7 +474,7 @@ Ent VR_FFX_SpawnKind (float xKind, glm::vec3 xAt)
 			if (!e)
 				break;
 			// if(e.carry_use == BackpackTouch && e.ammo_shells == 20 && vlen(e.origin - xAt) < 64)
-			t0 = E (e)->carry_use == G->BackpackTouch;
+			t0 = E (e)->carry_use == game::Fn (fnum::BackpackTouch);
 			if (QI (t0))
 			{
 				t1 = E (e)->ammo_shells == 20.0f;
@@ -610,12 +615,12 @@ float VR_FFX_Placed (Ent xItem)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FFX_Placed);
 	// if(xItem.think == PlaceItem) { return FALSE; }
-	if (E (xItem)->think == G->PlaceItem)
+	if (E (xItem)->think == game::Fn (fnum::PlaceItem))
 	{
 		return 0.0f;
 	}
 	// if(xItem.carry_use == BackpackTouch) { return TRUE; } // (dropped, not placed: nothing to wait for)
-	if (E (xItem)->carry_use == G->BackpackTouch)
+	if (E (xItem)->carry_use == game::Fn (fnum::BackpackTouch))
 	{
 		return 1.0f;
 	}
@@ -3552,11 +3557,11 @@ void VR_FFX_Grenade (Ent p)
 			// g.solid = SOLID_BBOX;
 			Ent (g_).set (&qfields::solid, qk::SOLID_BBOX);
 			// g.touch = OgreGrenadeTouch;
-			Ent (g_).set (&qfields::touch, G->OgreGrenadeTouch);
+			Ent (g_).set (&qfields::touch, game::Fn (fnum::OgreGrenadeTouch));
 			// g.nextthink = time + 6;
 			Ent (g_).set (&qfields::nextthink, G->time + 6.0f);
 			// g.think = OgreGrenadeExplode;
-			Ent (g_).set (&qfields::think, G->OgreGrenadeExplode);
+			Ent (g_).set (&qfields::think, game::Fn (fnum::OgreGrenadeExplode));
 			// setmodel(g, "progs/grenade.mdl");
 			bi::setmodel (Ent (g_), qstr::progs_grenade_mdl);
 			// setsize(g, '0 0 0', '0 0 0');
@@ -3564,7 +3569,7 @@ void VR_FFX_Grenade (Ent p)
 			// setorigin(g, at);
 			bi::setorigin (Ent (g_), at);
 			// VR_Grenade_Make(g, OgreGrenadeExplode, 6, FALSE);
-			qc::VR_Grenade_Make (Ent (g_), G->OgreGrenadeExplode, 6.0f, 0.0f);
+			qc::VR_Grenade_Make (Ent (g_), game::Fn (fnum::OgreGrenadeExplode), 6.0f, 0.0f);
 			// vr_ffx_gren = g;
 		}
 		G->vr_ffx_gren = Ent (g_);
@@ -3752,11 +3757,11 @@ void VR_FFX_GuideGrenade (Ent p)
 	// g.solid = SOLID_BBOX;
 	Ent (g_).set (&qfields::solid, qk::SOLID_BBOX);
 	// g.touch = OgreGrenadeTouch;
-	Ent (g_).set (&qfields::touch, G->OgreGrenadeTouch);
+	Ent (g_).set (&qfields::touch, game::Fn (fnum::OgreGrenadeTouch));
 	// g.nextthink = time + 6;
 	Ent (g_).set (&qfields::nextthink, G->time + 6.0f);
 	// g.think = OgreGrenadeExplode;
-	Ent (g_).set (&qfields::think, G->OgreGrenadeExplode);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::OgreGrenadeExplode));
 	// setmodel(g, "progs/grenade.mdl");
 	bi::setmodel (Ent (g_), qstr::progs_grenade_mdl);
 	// setsize(g, '0 0 0', '0 0 0');
@@ -3764,7 +3769,7 @@ void VR_FFX_GuideGrenade (Ent p)
 	// setorigin(g, palm + palmDir * 3);
 	bi::setorigin (Ent (g_), palm + (palmDir * 3.0f));
 	// VR_Grenade_Make(g, OgreGrenadeExplode, 6, FALSE);
-	qc::VR_Grenade_Make (Ent (g_), G->OgreGrenadeExplode, 6.0f, 0.0f);
+	qc::VR_Grenade_Make (Ent (g_), game::Fn (fnum::OgreGrenadeExplode), 6.0f, 0.0f);
 	// g.vr_gren_made = time - 1;
 	Ent (g_).set (&qfields::vr_gren_made, G->time - 1.0f);
 	// g.vr_rigid = 0; // (not the physics' body: it stays where it is put, its velocity kept)
@@ -3772,7 +3777,7 @@ void VR_FFX_GuideGrenade (Ent p)
 	// g.movetype = MOVETYPE_NONE; // (its solid kept: the palm's sweep finds it, findradius)
 	Ent (g_).set (&qfields::movetype, 0.0f);
 	// g.touch = SUB_Null; // (inside his box by a hand at rest: no hit on him; the palm's sweep alone, VR_Grenade_CatchCheck)
-	Ent (g_).set (&qfields::touch, G->SUB_Null);
+	Ent (g_).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// g.velocity = palmDir * -300;
 	Ent (g_).set (&qfields::velocity, palmDir * -300.0f);
 	// vr_ffx_guideGren = g;
@@ -3854,7 +3859,7 @@ void VR_FFX_GuideThrowAt (Ent p)
 	// g.nextthink = time + 6;
 	Ent (g_).set (&qfields::nextthink, G->time + 6.0f);
 	// g.think = OgreGrenadeExplode;
-	Ent (g_).set (&qfields::think, G->OgreGrenadeExplode);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::OgreGrenadeExplode));
 	// setmodel(g, "progs/grenade.mdl");
 	bi::setmodel (Ent (g_), qstr::progs_grenade_mdl);
 	// setsize(g, '0 0 0', '0 0 0');
@@ -3862,7 +3867,7 @@ void VR_FFX_GuideThrowAt (Ent p)
 	// setorigin(g, from);
 	bi::setorigin (Ent (g_), from);
 	// VR_Grenade_Make(g, OgreGrenadeExplode, 6, FALSE);
-	qc::VR_Grenade_Make (Ent (g_), G->OgreGrenadeExplode, 6.0f, 0.0f);
+	qc::VR_Grenade_Make (Ent (g_), game::Fn (fnum::OgreGrenadeExplode), 6.0f, 0.0f);
 	// g.vr_gren_made = time - 1; // (old enough to catch)
 	Ent (g_).set (&qfields::vr_gren_made, G->time - 1.0f);
 	// g.vr_rigid = 0;
@@ -3870,7 +3875,7 @@ void VR_FFX_GuideThrowAt (Ent p)
 	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// g.touch = VR_FFX_GuideTouch;
-	Ent (g_).set (&qfields::touch, G->VR_FFX_GuideTouch);
+	Ent (g_).set (&qfields::touch, game::Fn (fnum::VR_FFX_GuideTouch));
 	// float flight = 90 / 450;
 	flight = 0.200000003f;
 	// g.velocity = normalize(head - from) * 450 + '0 0 1' * (cvar_hget(cvarh_sv_gravity) * flight * 0.5);

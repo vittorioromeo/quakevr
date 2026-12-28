@@ -33,41 +33,6 @@ struct qgv_triggers
 	float cvarh_registered; // 1435
 	int _1436[9];
 	float cvarh_skill; // 1445
-	int _1446[4068];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[10];
-	game::Fn SUB_UseTargets; // 5527
-	int _5528[5117];
-	game::Fn MG_counter_use; // 10645
-	int _10646[1465];
-	game::Fn multi_wait; // 12111
-	int _12112[1];
-	game::Fn multi_killed; // 12113
-	game::Fn multi_use; // 12114
-	game::Fn multi_touch; // 12115
-	game::Fn trigger_multiple; // 12116
-	int _12117[1];
-	game::Fn counter_use; // 12118
-	int _12119[1];
-	game::Fn play_teleport; // 12120
-	int _12121[1];
-	game::Fn tdeath_touch; // 12122
-	int _12123[1];
-	game::Fn teleport_touch; // 12124
-	int _12125[1];
-	game::Fn teleport_use; // 12126
-	game::Fn MG3_teleport_activate; // 12127
-	game::Fn trigger_teleport; // 12128
-	game::Fn trigger_skill_touch; // 12129
-	game::Fn trigger_onlyregistered_touch; // 12130
-	int _12131[1];
-	game::Fn hurt_on; // 12132
-	game::Fn hurt_touch; // 12133
-	game::Fn trigger_push_touch; // 12134
-	game::Fn trigger_push_use; // 12135
-	game::Fn trigger_monsterjump_touch; // 12136
 };
 
 #endif

@@ -18,14 +18,7 @@ struct qgv_vr_ogre_friends_test
 	glm::vec3 v_right; // 65
 	int _68[3000];
 	float cvarh_vr_ogre_friendly_care; // 3068
-	int _3069[16240];
-	game::Fn ogre_nail2; // 19309
-	game::Fn ogre_nail3; // 19310
-	game::Fn ogre_nail4; // 19311
-	game::Fn ogre_nail5; // 19312
-	game::Fn ogre_nail6; // 19313
-	game::Fn ogre_nail7; // 19314
-	int _19315[17682];
+	int _3069[33928];
 	float vr_ogre_ff_held; // 36997
 	float vr_ogre_ff_shots; // 36998
 	int _36999[2394];

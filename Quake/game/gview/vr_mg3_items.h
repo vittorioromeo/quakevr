@@ -24,17 +24,6 @@ struct qgv_vr_mg3_items
 	float skill; // 685
 	int _686[57];
 	float item_taken; // 743
-	int _744[4758];
-	game::Fn powerup_touch; // 5502
-	int _5503[6705];
-	game::Fn MG3_armor_shard_touch; // 12208
-	int _12209[1];
-	game::Fn MG3_ring_touch; // 12210
-	int _12211[2];
-	game::Fn MG3_hellknight_head_touch; // 12213
-	game::Fn MG3_tette_touch; // 12214
-	game::Fn MG3_ItemSpawn; // 12215
-	game::Fn MG3_sigil_touch; // 12216
 };
 
 #endif

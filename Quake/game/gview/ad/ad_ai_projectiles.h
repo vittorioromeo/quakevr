@@ -30,11 +30,7 @@ struct qgv_ad_ad_ai_projectiles
 	float ad_skill; // 23898
 	int _23899[97];
 	float ad_intermission_running; // 23996
-	int _23997[27];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[23];
+	int _23997[53];
 	float ad_autoaim_cvar; // 24050
 	int _24051[14];
 	float ad_ext_dppart; // 24065
@@ -141,9 +137,7 @@ struct qgv_ad_ad_ai_projectiles
 	int ad_MODEL_PROJ_CHTHON1; // 24952
 	int ad_MODEL_PROJ_SHUB1; // 24953
 	int ad_MODEL_PROJ_SHUB2; // 24954
-	int _24955[529];
-	game::Fn ad_model_fade; // 25484
-	int _25485[314];
+	int _24955[844];
 	int ad_SOUND_IMP_ROCK1; // 25799
 	int ad_SOUND_IMP_ROCK2; // 25800
 	int ad_SOUND_IMP_ROCK3; // 25801
@@ -157,30 +151,6 @@ struct qgv_ad_ad_ai_projectiles
 	int ad_DPP_TEPOISON; // 26143
 	int _26144[58];
 	int ad_DPP_TEVORESPIKE; // 26202
-	int _26203[105];
-	game::Fn ad_Custom_ParticleTrail; // 26308
-	int _26309[241];
-	game::Fn ad_Hatch_Egg; // 26550
-	int _26551[32];
-	game::Fn ad_Particle_Bullet; // 26583
-	game::Fn ad_Touch_Bullet; // 26584
-	int _26585[3];
-	game::Fn ad_Particle_Plasma; // 26588
-	game::Fn ad_Touch_PlasmaProjectile; // 26589
-	int _26590[1];
-	game::Fn ad_Think_Projectile; // 26591
-	game::Fn ad_Touch_Projectile; // 26592
-	game::Fn ad_Touch_HomingMissile; // 26593
-	game::Fn ad_Steer_HomingMissile; // 26594
-	int _26595[1];
-	game::Fn ad_Touch_Missile; // 26596
-	int _26597[1];
-	game::Fn ad_Steer_LimitedMissile; // 26598
-	int _26599[1];
-	game::Fn ad_Explode_Grenade; // 26600
-	game::Fn ad_Touch_Grenade; // 26601
-	int _26602[1];
-	game::Fn ad_Touch_ShellCasing; // 26603
 };
 
 #endif

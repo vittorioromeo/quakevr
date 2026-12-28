@@ -103,6 +103,8 @@ constexpr int Wiz_Pain = 6248;
 constexpr int Wiz_Missile = 6249;
 constexpr int monster_wizard_precache = 6250;
 constexpr int monster_wizard = 6251;
+constexpr int scrag_start = 8400;
+constexpr int monster_check_remove_corpse = 8405;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -158,7 +160,7 @@ float WizardCheckAttack ()
 			// self.attack_state = AS_STRAIGHT;
 			game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 			// wiz_run1();
-			game::playFrame (G->wiz_run1);
+			game::playFrame (game::Fn (fnum::wiz_run1));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -189,7 +191,7 @@ float WizardCheckAttack ()
 			// self.attack_state = AS_STRAIGHT;
 			game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 			// wiz_run1();
-			game::playFrame (G->wiz_run1);
+			game::playFrame (game::Fn (fnum::wiz_run1));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -238,7 +240,7 @@ float WizardCheckAttack ()
 		// self.attack_state = AS_STRAIGHT;
 		game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// wiz_run1();
-		game::playFrame (G->wiz_run1);
+		game::playFrame (game::Fn (fnum::wiz_run1));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -248,7 +250,7 @@ float WizardCheckAttack ()
 		// self.attack_state = AS_SLIDING;
 		game::self ().set (&qfields::attack_state, qk::AS_SLIDING);
 		// wiz_side1();
-		game::playFrame (G->wiz_side1);
+		game::playFrame (game::Fn (fnum::wiz_side1));
 	}
 	// return FALSE;
 	return 0.0f;
@@ -265,14 +267,14 @@ void WizardAttackFinished (Ent self)
 		// self.attack_state = AS_STRAIGHT;
 		self.set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// self.think = wiz_run1;
-		self.set (&qfields::think, G->wiz_run1);
+		self.set (&qfields::think, game::Fn (fnum::wiz_run1));
 		// };
 		return;
 	}
 	// self.attack_state = AS_SLIDING;
 	self.set (&qfields::attack_state, qk::AS_SLIDING);
 	// self.think = wiz_side1;
-	self.set (&qfields::think, G->wiz_side1);
+	self.set (&qfields::think, game::Fn (fnum::wiz_side1));
 	// };
 }
 
@@ -286,7 +288,7 @@ void Wiz_FastFire ()
 	int newmis;
 	glm::vec3 vec, dst, v0;
 	// if(VR_AimCone_Wait(Wiz_FastFire, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->Wiz_FastFire, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::Wiz_FastFire), qk::VR_AIM_WIDE) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -366,7 +368,7 @@ void Wiz_StartFast (Ent self)
 	// missile.nextthink = time + 0.8;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.800000012f);
 	// missile.think = Wiz_FastFire;
-	Ent (missile).set (&qfields::think, G->Wiz_FastFire);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::Wiz_FastFire));
 	// missile.movedir = v_right;
 	Ent (missile).set (&qfields::movedir, G->v_right);
 	// missile = spawn();
@@ -389,7 +391,7 @@ void Wiz_StartFast (Ent self)
 	// missile.nextthink = time + 0.3;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.300000012f);
 	// missile.think = Wiz_FastFire;
-	Ent (missile).set (&qfields::think, G->Wiz_FastFire);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::Wiz_FastFire));
 	// missile.movedir = VEC_ORIGIN - v_right;
 	Ent (missile).set (&qfields::movedir, qk::VEC_ORIGIN - G->v_right);
 	// };
@@ -469,7 +471,7 @@ void wiz_die (Ent self)
 		return;
 	}
 	// wiz_death1();
-	game::playFrame (G->wiz_death1, self);
+	game::playFrame (game::Fn (fnum::wiz_death1), self);
 	// };
 }
 
@@ -489,7 +491,7 @@ void Wiz_Pain (Ent self, Ent, float damage)
 		return;
 	}
 	// wiz_pain1();
-	game::playFrame (G->wiz_pain1);
+	game::playFrame (game::Fn (fnum::wiz_pain1));
 	// };
 }
 
@@ -499,7 +501,7 @@ void Wiz_Missile ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Wiz_Missile);
 	// wiz_fast1();
-	game::playFrame (G->wiz_fast1);
+	game::playFrame (game::Fn (fnum::wiz_fast1));
 	// };
 }
 
@@ -572,24 +574,24 @@ void monster_wizard (Ent self)
 	// self.health = 80;
 	self.set (&qfields::health, 80.0f);
 	// self.th_stand = wiz_stand1;
-	self.set (&qfields::th_stand, G->wiz_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::wiz_stand1));
 	// self.th_walk = wiz_walk1;
-	self.set (&qfields::th_walk, G->wiz_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::wiz_walk1));
 	// self.th_run = wiz_run1;
-	self.set (&qfields::th_run, G->wiz_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::wiz_run1));
 	// self.th_missile = Wiz_Missile;
-	self.set (&qfields::th_missile, G->Wiz_Missile);
+	self.set (&qfields::th_missile, game::Fn (fnum::Wiz_Missile));
 	// self.th_pain = Wiz_Pain;
-	self.set (&qfields::th_pain, G->Wiz_Pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::Wiz_Pain));
 	// self.th_die = wiz_die;
-	self.set (&qfields::th_die, G->wiz_die);
+	self.set (&qfields::th_die, game::Fn (fnum::wiz_die));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = scrag_start;
-		self.set (&qfields::use, G->scrag_start);
+		self.set (&qfields::use, game::Fn (fnum::scrag_start));
 		// return;
 		return;
 	}
@@ -681,7 +683,7 @@ static constexpr game::Frame frames_orig_mon_wizard[] = {
 	{fnum::wiz_death5, 50, fnum::wiz_death6}, // $death5
 	{fnum::wiz_death6, 51, fnum::wiz_death7}, // $death6
 	{fnum::wiz_death7, 52, fnum::wiz_death8}, // $death7
-	{fnum::wiz_death8, 53, fnum::wiz_death8, [] (Ent) { QCPP_VM (); qc::SUB_DoLaterSelf (G->monster_check_remove_corpse, 5.0f); }}, // $death8
+	{fnum::wiz_death8, 53, fnum::wiz_death8, [] (Ent) { QCPP_VM (); qc::SUB_DoLaterSelf (game::Fn (fnum::monster_check_remove_corpse), 5.0f); }}, // $death8
 };
 // clang-format on
 extern const game::FrameTable orig_mon_wizard_frames {frames_orig_mon_wizard, (int)Q_COUNTOF (frames_orig_mon_wizard)};

@@ -55,12 +55,7 @@ struct qgv_vr_mg3_shub_test
 	float mg3_shub_gibs; // 22867
 	int _22868[1];
 	float mg3_shub_spamhits; // 22869
-	int _22870[19];
-	game::Fn oldnew_idle1; // 22889
-	int _22890[140];
-	game::Fn spammer_think; // 23030
-	game::Fn oldnew_swipe; // 23031
-	int _23032[23];
+	int _22870[185];
 	float mg3st_step; // 23055
 	float mg3st_next; // 23056
 	game::Ent mg3st_m; // 23057
@@ -69,9 +64,7 @@ struct qgv_vr_mg3_shub_test
 	float mg3st_k; // 23060
 	float mg3st_n; // 23061
 	float mg3st_n2; // 23062
-	int _23063[1];
-	game::Fn MG3_ST_TargetUse; // 23064
-	int _23065[6];
+	int _23063[8];
 	float mg3st_c1; // 23071
 	float mg3st_c2; // 23072
 	float mg3st_c3; // 23073

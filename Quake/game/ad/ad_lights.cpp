@@ -61,6 +61,7 @@ constexpr int ad_light_candle_on = 10819;
 constexpr int ad_light_candle_off = 10820;
 constexpr int ad_light_candle_setup = 10821;
 constexpr int ad_light_candle = 10822;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -218,7 +219,7 @@ void ad_play_light_sound (Ent self)
 		return;
 	}
 	// self.think = ad_play_light_sound;
-	self.set (&qfields::think, G->ad_play_light_sound);
+	self.set (&qfields::think, game::Fn (fnum::ad_play_light_sound));
 	// self.nextthink = time + self.owner.waitmin;
 	self.set (&qfields::nextthink, G->time + E (self->owner)->waitmin);
 	// sound (self, ad_CHAN_VOICE, self.owner.noise, self.owner.volume, ad_ATTN_STATIC);
@@ -270,7 +271,7 @@ void ad_setup_light_sound (Ent self)
 			// self.ad_attachment.nextthink = time + 1;
 			self->ad_attachment.set (&qfields::nextthink, G->time + 1.0f);
 			// self.ad_attachment.think = ad_play_light_sound;
-			self->ad_attachment.set (&qfields::think, G->ad_play_light_sound);
+			self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_play_light_sound));
 			// };
 			return;
 		}
@@ -419,7 +420,7 @@ void ad_light_part_emitter_on (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_play_light_sound;
-		self->ad_attachment.set (&qfields::think, G->ad_play_light_sound);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_play_light_sound));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -570,16 +571,16 @@ void ad_light_customstyle_finish ()
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
 		// self.use = ad_entity_state_use;
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 		// if (!self.ad_estate_on) self.ad_estate_on = ad_light_on;
 		if (!E (G->self)->ad_estate_on)
 		{
-			game::self ().set (&qfields::ad_estate_on, G->ad_light_on);
+			game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_light_on));
 		}
 		// if (!self.ad_estate_off) self.ad_estate_off = ad_light_off;
 		if (!E (G->self)->ad_estate_off)
 		{
-			game::self ().set (&qfields::ad_estate_off, G->ad_light_off);
+			game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_light_off));
 		}
 		// if (self.spawnflags & ad_LIGHT_STARTOFF) self.ad_estate_off();
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_LIGHT_STARTOFF) != 0.0f)
@@ -644,7 +645,7 @@ void ad_light_customstyle_start ()
 		// self.ad_customstyle_remap = 0;
 		game::self ().set (&qfields::ad_customstyle_remap, 0.0f);
 		// self.think = ad_light_customstyle_finish;
-		game::self ().set (&qfields::think, G->ad_light_customstyle_finish);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_light_customstyle_finish));
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		// };
@@ -656,7 +657,7 @@ void ad_light_customstyle_start ()
 		// self.ad_customstyle_string = "";
 		game::self ().set (&qfields::ad_customstyle_string, qstr::empty);
 		// self.think = ad_light_customstyle_finish;
-		game::self ().set (&qfields::think, G->ad_light_customstyle_finish);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_light_customstyle_finish));
 		// self.nextthink = time + 0.3;
 		game::self ().set (&qfields::nextthink, G->time + 0.300000012f);
 		// };
@@ -857,9 +858,9 @@ void ad_light_torch_small_walltorch ()
 	// ad_setup_light_particle(ad_PARTICLE_STYLE_FLAMET);
 	qc::ad_setup_light_particle (game::self (), qk::ad_PARTICLE_STYLE_FLAMET);
 	// self.ad_estate_on = ad_light_torch_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_light_torch_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_light_torch_on));
 	// self.ad_estate_off = ad_light_torch_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_light_torch_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_light_torch_off));
 	// VR_AD_FireSpot(2); // QVR: its flame heats blades and lights torches again (vr_walltorch.qc)
 	qc::VR_AD_FireSpot (game::self (), 2.0f);
 	// ad_light_customstyle_start();
@@ -1231,9 +1232,9 @@ void ad_light_candle_setup ()
 		return;
 	}
 	// self.ad_estate_on = ad_light_candle_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_light_candle_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_light_candle_on));
 	// self.ad_estate_off = ad_light_candle_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_light_candle_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_light_candle_off));
 	// ad_light_customstyle_start();
 	qc::ad_light_customstyle_start ();
 	// };
@@ -1334,9 +1335,9 @@ void ad_light_candle ()
 		// self.ad_estate = ad_ESTATE_OFF;
 		game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 		// self.use = ad_entity_state_use;
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 		// self.ad_estate_on = ad_light_candle_setup;
-		game::self ().set (&qfields::ad_estate_on, G->ad_light_candle_setup);
+		game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_light_candle_setup));
 		// };
 		return;
 	}

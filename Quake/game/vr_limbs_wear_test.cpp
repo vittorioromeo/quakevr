@@ -36,6 +36,7 @@ constexpr int VR_Limb_WearTestBone = 19788;
 constexpr int VR_Limb_WearTestHit = 19789;
 constexpr int VR_Limb_WearTestEvery = 19790;
 constexpr int VR_Limb_WearTest = 19791;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -346,7 +347,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 				// s.angles = vectoangles(dir);
 				Ent (s).set (&qfields::angles, bi::vectoangles (dir));
 				// s.think = SUB_Remove;
-				Ent (s).set (&qfields::think, G->SUB_Remove);
+				Ent (s).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 				// s.nextthink = time + 0.1;
 				Ent (s).set (&qfields::nextthink, G->time + 0.100000001f);
 				// setsize(s, '0 0 0', '0 0 0');

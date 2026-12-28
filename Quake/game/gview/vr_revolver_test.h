@@ -76,9 +76,7 @@ struct qgv_vr_revolver_test
 	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[1358];
 	float vr_decap_weapon; // 5084
-	int _5085[430];
-	game::Fn SUB_NullPain; // 5515
-	int _5516[2797];
+	int _5085[3228];
 	int VR_RELOAD_SHELL_; // 8313
 	int VR_RELOAD_PAIR_; // 8314
 	int VR_RELOAD_CLASS_; // 8315

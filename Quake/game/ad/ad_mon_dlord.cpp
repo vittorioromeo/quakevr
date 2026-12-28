@@ -146,6 +146,8 @@ constexpr int ad_dlord_dieb9 = 14589;
 constexpr int ad_dlord_die = 14590;
 constexpr int ad_dlord_sword_sound = 14591;
 constexpr int ad_monster_death_lord = 14592;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_DLordCheckAttack = 10297;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -271,12 +273,12 @@ void ad_dlord_run (float ad_movespd)
 			// if (!ad_enemy_vis) self.think = ad_dlord_fast1;
 			if (!QI (G->ad_enemy_vis))
 			{
-				game::self ().set (&qfields::think, G->ad_dlord_fast1);
+				game::self ().set (&qfields::think, game::Fn (fnum::ad_dlord_fast1));
 				// else self.think = ad_dlord_slow1;
 			}
 			else
 			{
-				game::self ().set (&qfields::think, G->ad_dlord_slow1);
+				game::self ().set (&qfields::think, game::Fn (fnum::ad_dlord_slow1));
 				// ad_ai_run(ad_movespd);
 			}
 		}
@@ -367,7 +369,7 @@ static void ad_dlord_magica7_act (Ent)
 	// void() ad_dlord_magica7 =[ $magica7, ad_dlord_magica8 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_dlord_magica7, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_dlord_magica7, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_dlord_magica7), qk::VR_AIM_NARROW) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -423,7 +425,7 @@ void ad_dlord_spike_think (Ent self)
 	// self.nextthink = time + ad_LIFE_PROJECTILE;
 	self.set (&qfields::nextthink, G->time + qk::ad_LIFE_PROJECTILE);
 	// self.think = ad_SUB_Remove;
-	self.set (&qfields::think, G->ad_SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// };
 }
 
@@ -510,7 +512,7 @@ static void ad_dlord_magicb9_act (Ent self)
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (VR_AimCone_Wait(ad_dlord_magicb9, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_dlord_magicb9, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dlord_magicb9), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -538,7 +540,7 @@ static void ad_dlord_magicb9_act (Ent self)
 			// if (self.ad_attack_timer > time) self.think = ad_dlord_magicb8;
 			if (self->ad_attack_timer > G->time)
 			{
-				self.set (&qfields::think, G->ad_dlord_magicb8);
+				self.set (&qfields::think, game::Fn (fnum::ad_dlord_magicb8));
 			}
 			// };
 		}
@@ -560,7 +562,7 @@ void ad_dlord_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_pain_check == 1) ad_dlord_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_dlord_pain1);
+			game::playFrame (game::Fn (fnum::ad_dlord_pain1));
 			// };
 			return;
 		}
@@ -572,7 +574,7 @@ void ad_dlord_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_dlord_pain1 ();
-			game::playFrame (G->ad_dlord_pain1);
+			game::playFrame (game::Fn (fnum::ad_dlord_pain1));
 		}
 		// };
 	}
@@ -595,12 +597,12 @@ void ad_dlord_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_dlord_die1);
+			game::playFrame (game::Fn (fnum::ad_dlord_die1));
 			// };
 			return;
 		}
 		// else ad_dlord_dieb1 ();    // Backward - standard
-		game::playFrame (G->ad_dlord_dieb1);
+		game::playFrame (game::Fn (fnum::ad_dlord_dieb1));
 	}
 	// };
 }
@@ -752,23 +754,23 @@ void ad_monster_death_lord ()
 	// ad_dlord_shieldoff();
 	qc::ad_dlord_shieldoff (self);
 	// self.ad_th_checkattack = ad_DLordCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_DLordCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DLordCheckAttack));
 	// self.ad_th_stand = ad_dlord_stand1;  // Idling on feet
-	self.set (&qfields::ad_th_stand, G->ad_dlord_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_dlord_stand1));
 	// self.ad_th_walk = ad_dlord_walk1;   // Walking
-	self.set (&qfields::ad_th_walk, G->ad_dlord_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_dlord_walk1));
 	// self.ad_th_run = ad_dlord_slow1;   // Running
-	self.set (&qfields::ad_th_run, G->ad_dlord_slow1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_dlord_slow1));
 	// self.ad_th_melee = ad_dlord_magica1;  // Sword attack
-	self.set (&qfields::ad_th_melee, G->ad_dlord_magica1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_dlord_magica1));
 	// self.ad_th_missile = ad_dlord_magicb1; // Spike ball attack
-	self.set (&qfields::ad_th_missile, G->ad_dlord_magicb1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_dlord_magicb1));
 	// self.ad_th_updmissile = ad_dlord_spike_think; // Update flying spikeball
-	self.set (&qfields::ad_th_updmissile, G->ad_dlord_spike_think);
+	self.set (&qfields::ad_th_updmissile, game::Fn (fnum::ad_dlord_spike_think));
 	// self.ad_th_pain = ad_dlord_pain;   // Stumble and pain
-	self.set (&qfields::ad_th_pain, G->ad_dlord_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_dlord_pain));
 	// self.ad_th_die = ad_dlord_die;   // Face meets floor
-	self.set (&qfields::ad_th_die, G->ad_dlord_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_dlord_die));
 	// self.ad_classtype = ad_CT_MONDLORD;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONDLORD);
 	// self.ad_classgroup = ad_CG_DCAPTAIN;  // Classic tincan!

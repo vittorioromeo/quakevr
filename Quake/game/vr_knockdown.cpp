@@ -67,6 +67,8 @@ constexpr int VR_Knockdown_LedgeBackpedal = 9362;
 constexpr int VR_Knockdown_Try = 9363;
 constexpr int VR_Knockdown_GetUpShove = 9364;
 constexpr int VR_Knockdown_WhyNot = 9365;
+constexpr int SUB_Null = 879;
+constexpr int vr_dummy_think = 4668;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -621,7 +623,7 @@ void VR_Knockdown_EaseDummy (Ent self)
 	const FnFrame frame (fnum::VR_Knockdown_EaseDummy);
 	int t0;
 	// self.think = vr_dummy_think;
-	self.set (&qfields::think, G->vr_dummy_think);
+	self.set (&qfields::think, game::Fn (fnum::vr_dummy_think));
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.vr_dummy_painframe = 0;
@@ -685,7 +687,7 @@ void VR_Knockdown_Reverse (Ent self)
 	// self.frame = self.frame - 1;
 	self.set (&qfields::frame, self->frame - 1.0f);
 	// self.think = VR_Knockdown_Reverse;
-	self.set (&qfields::think, G->VR_Knockdown_Reverse);
+	self.set (&qfields::think, game::Fn (fnum::VR_Knockdown_Reverse));
 	// self.nextthink = time + VR_Knockdown_Interval();
 	F (OFS_RETURN) = qc::VR_Knockdown_Interval (self);
 	self.set (&qfields::nextthink, G->time + F (OFS_RETURN));
@@ -754,7 +756,7 @@ void VR_Knockdown_Step ()
 	// self.vr_kd_next = self.think;
 	game::self ().set (&qfields::vr_kd_next, E (G->self)->think);
 	// self.think = VR_Knockdown_Step;
-	game::self ().set (&qfields::think, G->VR_Knockdown_Step);
+	game::self ().set (&qfields::think, game::Fn (fnum::VR_Knockdown_Step));
 	// self.nextthink = time + VR_Knockdown_Interval();
 	F (OFS_RETURN) = qc::VR_Knockdown_Interval (game::self ());
 	game::self ().set (&qfields::nextthink, G->time + F (OFS_RETURN));
@@ -812,7 +814,7 @@ void VR_Knockdown_Afoot (Ent self, game::Str xWhat)
 	if (t0)
 	{
 		// self.think = vr_dummy_think;
-		self.set (&qfields::think, G->vr_dummy_think);
+		self.set (&qfields::think, game::Fn (fnum::vr_dummy_think));
 		// self.movetype = MOVETYPE_NONE;
 		self.set (&qfields::movetype, 0.0f);
 		// self.vr_dummy_painframe = 0;
@@ -838,7 +840,7 @@ void VR_Knockdown_Afoot (Ent self, game::Str xWhat)
 	if (!self->think)
 	{
 		// self.think = SUB_Null;
-		self.set (&qfields::think, G->SUB_Null);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	}
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -919,7 +921,7 @@ void VR_Knockdown_Stand (float xWhich)
 	}
 	game::self ().set (&qfields::vr_kd_rev_to, ternary_77501);
 	// self.think = VR_Knockdown_Reverse;
-	game::self ().set (&qfields::think, G->VR_Knockdown_Reverse);
+	game::self ().set (&qfields::think, game::Fn (fnum::VR_Knockdown_Reverse));
 	// self.nextthink = time + VR_Knockdown_Interval();
 	F (OFS_RETURN) = qc::VR_Knockdown_Interval (game::self ());
 	game::self ().set (&qfields::nextthink, G->time + F (OFS_RETURN));
@@ -946,7 +948,7 @@ void VR_Knockdown_Think ()
 		return;
 	}
 	// self.think = VR_Knockdown_Think;
-	game::self ().set (&qfields::think, G->VR_Knockdown_Think);
+	game::self ().set (&qfields::think, game::Fn (fnum::VR_Knockdown_Think));
 	// self.nextthink = time + 0.1;
 	t1 = QF (QCPP_ADDRESS (G->self, fld::nextthink, 418062));
 	QCPP_STOREP (QI (t1), QI (G->time + 0.100000001f));
@@ -1352,7 +1354,7 @@ float VR_Knockdown_Start (Ent e)
 	// e.vr_kd_rise = 0;
 	e.set (&qfields::vr_kd_rise, 0.0f);
 	// e.think = VR_Knockdown_Think;
-	e.set (&qfields::think, G->VR_Knockdown_Think);
+	e.set (&qfields::think, game::Fn (fnum::VR_Knockdown_Think));
 	// e.nextthink = time + 0.1;
 	e.set (&qfields::nextthink, G->time + 0.100000001f);
 	// return TRUE;
@@ -2516,7 +2518,7 @@ float VR_Knockdown_GetUpShove (Ent e, glm::vec3 xForward, float xPush)
 		// e.vr_kd_rise = 0;
 		e.set (&qfields::vr_kd_rise, 0.0f);
 		// e.think = VR_Knockdown_Think;
-		e.set (&qfields::think, G->VR_Knockdown_Think);
+		e.set (&qfields::think, game::Fn (fnum::VR_Knockdown_Think));
 		// e.nextthink = time + 0.1;
 		e.set (&qfields::nextthink, G->time + 0.100000001f);
 	}

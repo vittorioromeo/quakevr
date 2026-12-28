@@ -471,9 +471,9 @@ void VR_Debris_Setup (Ent e, float kind)
 	// thing that deals no damage of its own and stays, VR_Carry_Setup: the light props' one, vr_crates.cpp)
 	qc::VR_LightProp_Setup (e);
 	// e.touch = VR_Debris_Touch;
-	e.set (&qfields::touch, G->VR_Debris_Touch);
+	e.set (&qfields::touch, game::Fn (fnum::VR_Debris_Touch));
 	// e.vr_impact = VR_Debris_Impact;
-	e.set (&qfields::vr_impact, G->VR_Debris_Impact);
+	e.set (&qfields::vr_impact, game::Fn (fnum::VR_Debris_Impact));
 	// };
 }
 

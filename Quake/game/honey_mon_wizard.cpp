@@ -25,6 +25,12 @@ namespace qb
 namespace fnum
 {
 constexpr int scrag_start = 8400;
+constexpr int wiz_stand1 = 6187;
+constexpr int wiz_walk1 = 6195;
+constexpr int wiz_run1 = 6211;
+constexpr int wiz_die = 6247;
+constexpr int Wiz_Pain = 6248;
+constexpr int Wiz_Missile = 6249;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -75,17 +81,17 @@ void scrag_start ()
 		// n.health = 80;
 		Ent (n).set (&qfields::health, 80.0f);
 		// n.th_stand = wiz_stand1;
-		Ent (n).set (&qfields::th_stand, G->wiz_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::wiz_stand1));
 		// n.th_walk = wiz_walk1;
-		Ent (n).set (&qfields::th_walk, G->wiz_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::wiz_walk1));
 		// n.th_run = wiz_run1;
-		Ent (n).set (&qfields::th_run, G->wiz_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::wiz_run1));
 		// n.th_missile = Wiz_Missile;
-		Ent (n).set (&qfields::th_missile, G->Wiz_Missile);
+		Ent (n).set (&qfields::th_missile, game::Fn (fnum::Wiz_Missile));
 		// n.th_pain = Wiz_Pain;
-		Ent (n).set (&qfields::th_pain, G->Wiz_Pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::Wiz_Pain));
 		// n.th_die = wiz_die;
-		Ent (n).set (&qfields::th_die, G->wiz_die);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::wiz_die));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

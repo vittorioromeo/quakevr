@@ -14,10 +14,6 @@ struct qgv_rogue_pendulum
 	float time; // 31
 	int _32[21594];
 	float impactVelocity; // 21626
-	game::Fn pend_swing1; // 21627
-	int _21628[25];
-	game::Fn pend_touch; // 21653
-	game::Fn pend_use; // 21654
 };
 
 #endif

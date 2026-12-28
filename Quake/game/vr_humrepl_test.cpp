@@ -606,7 +606,7 @@ void VR_HUM_Test (Ent p)
 	// relay.targetname = "vr_humt_relay";
 	Ent (relay).set (&qfields::targetname, qstr::vr_humt_relay);
 	// relay.use = VR_HUMT_Used;
-	Ent (relay).set (&qfields::use, G->VR_HUMT_Used);
+	Ent (relay).set (&qfields::use, game::Fn (fnum::VR_HUMT_Used));
 	// entity r = VR_HUMT_Spawn(VR_HUM_V_ROCKET, at + hf * 96);
 	r = qc::VR_HUMT_Spawn (qk::VR_HUM_V_ROCKET, at + (hf * 96.0f)).ofs ();
 	// r.target = "vr_humt_relay";
@@ -780,7 +780,7 @@ void VR_HUM_Test (Ent p)
 	// w.ltime = time + 3;
 	Ent (w).set (&qfields::ltime, G->time + 3.0f);
 	// w.think = VR_HUMT_ClientThink;
-	Ent (w).set (&qfields::think, G->VR_HUMT_ClientThink);
+	Ent (w).set (&qfields::think, game::Fn (fnum::VR_HUMT_ClientThink));
 	// w.nextthink = time;
 	Ent (w).set (&qfields::nextthink, G->time);
 	// };
@@ -1266,7 +1266,7 @@ void VR_HUM_Census ()
 	// w.ltime = time + 10;
 	Ent (w).set (&qfields::ltime, G->time + 10.0f);
 	// w.think = VR_HUM_CensusThink;
-	Ent (w).set (&qfields::think, G->VR_HUM_CensusThink);
+	Ent (w).set (&qfields::think, game::Fn (fnum::VR_HUM_CensusThink));
 	// w.nextthink = time;
 	Ent (w).set (&qfields::nextthink, G->time);
 	// };

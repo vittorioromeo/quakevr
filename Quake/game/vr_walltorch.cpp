@@ -77,6 +77,7 @@ constexpr int VR_FlameProp_Setup = 1692;
 constexpr int VR_WallTorch_Melee = 1693;
 constexpr int VR_WallTorch_Setup = 1694;
 constexpr int VR_Fire_SupportGone = 25223;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -376,9 +377,9 @@ void VR_WallTorch_Take (Ent t)
 	// t.velocity = '0 0 0';
 	t.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// t.touch = VR_WallTorch_Touch;
-	t.set (&qfields::touch, G->VR_WallTorch_Touch);
+	t.set (&qfields::touch, game::Fn (fnum::VR_WallTorch_Touch));
 	// t.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	t.set (&qfields::handtouch, G->SUB_Null);
+	t.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// t.flags = t.flags | FL_FORCEGRABBABLE;
 	t.set (&qfields::flags, (float)((int)E (t)->flags | (int)qk::FL_FORCEGRABBABLE));
 	// t.throwhit = QVR_THROWHIT_HIT;
@@ -394,7 +395,7 @@ void VR_WallTorch_Take (Ent t)
 	// VR_WallTorch_SetShootable(t, FALSE); // (a taken torch is a prop: shots and missiles go past it as before)
 	qc::VR_WallTorch_SetShootable (t, 0.0f);
 	// t.think = VR_WallTorch_Think;
-	t.set (&qfields::think, G->VR_WallTorch_Think);
+	t.set (&qfields::think, game::Fn (fnum::VR_WallTorch_Think));
 	// t.nextthink = time + 0.1;
 	t.set (&qfields::nextthink, G->time + 0.100000001f);
 	// VR_WallTorch_Show(t);
@@ -1699,7 +1700,7 @@ void VR_WallTorch_LiveCrackle (Ent self)
 	// VR_WallTorch_Crackle(self, TRUE);
 	qc::VR_WallTorch_Crackle (self, 1.0f);
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// };
 }
 
@@ -1727,9 +1728,9 @@ void VR_FlameProp_Setup (Ent self, float xKind, float xCrackle)
 	self.set (&qfields::flags,
 	          (float)((int)(float)((int)self->flags | (int)qk::FL_FORCEGRABBABLE) | (int)qk::FL_EASYHANDTOUCH));
 	// self.touch = VR_FlameProp_Touch;
-	self.set (&qfields::touch, G->VR_FlameProp_Touch);
+	self.set (&qfields::touch, game::Fn (fnum::VR_FlameProp_Touch));
 	// self.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	self.set (&qfields::handtouch, G->SUB_Null);
+	self.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// self.throwhit = QVR_THROWHIT_HIT;
 	self.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// self.owner = world;
@@ -1744,7 +1745,7 @@ void VR_FlameProp_Setup (Ent self, float xKind, float xCrackle)
 	if (xKind != 0.0f)
 	{
 		// self.think = VR_FlameProp_Think;
-		self.set (&qfields::think, G->VR_FlameProp_Think);
+		self.set (&qfields::think, game::Fn (fnum::VR_FlameProp_Think));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -1914,7 +1915,7 @@ void VR_WallTorch_Setup (Ent self)
 	// self.wt_state = 0;
 	self.set (&qfields::wt_state, 0.0f);
 	// VR_Mount_Attach(self, VR_WallTorch_MountOff); // (on its wall: vr_mount.qc's detach rule knocks it off)
-	qc::VR_Mount_Attach (self, G->VR_WallTorch_MountOff);
+	qc::VR_Mount_Attach (self, game::Fn (fnum::VR_WallTorch_MountOff));
 	// self.wt_home = self.origin;
 	self.set (&qfields::wt_home, self->origin);
 	// self.wt_fire = 1;
@@ -1926,9 +1927,9 @@ void VR_WallTorch_Setup (Ent self)
 	// self.flags = self.flags | FL_FORCEGRABBABLE; // (the hand takes it by its drawn shape: vr_physics.cpp handOn)
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FORCEGRABBABLE));
 	// self.handtouch = VR_WallTorch_Handtouch;
-	self.set (&qfields::handtouch, G->VR_WallTorch_Handtouch);
+	self.set (&qfields::handtouch, game::Fn (fnum::VR_WallTorch_Handtouch));
 	// self.touch = VR_WallTorch_Touch; // (what is thrown into it: the wt_state 0 branch)
-	self.set (&qfields::touch, G->VR_WallTorch_Touch);
+	self.set (&qfields::touch, game::Fn (fnum::VR_WallTorch_Touch));
 	// setsize(self, '-3 -3 -14', '3 3 3'); // its stick and cup (not its flame)
 	bi::setsize (self, glm::vec3 (-3.0f, -3.0f, -14.0f), glm::vec3 (3.0f, 3.0f, 3.0f));
 	// setorigin(self, self.origin);

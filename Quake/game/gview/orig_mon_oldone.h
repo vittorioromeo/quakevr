@@ -24,15 +24,6 @@ struct qgv_orig_mon_oldone
 	float intermission_exittime; // 11676
 	int _11677[7712];
 	game::Ent shub; // 19389
-	game::Fn old_idle1; // 19390
-	int _19391[45];
-	game::Fn old_thrash1; // 19436
-	int _19437[19];
-	game::Fn finale_1; // 19456
-	game::Fn finale_2; // 19457
-	game::Fn finale_3; // 19458
-	int _19459[1];
-	game::Fn nopain; // 19460
 };
 
 #endif

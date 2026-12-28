@@ -24,56 +24,6 @@ struct qgv_ad_ad_mon_dcrossbow
 	int ad_MODEL_PROJ_BOLT2; // 24926
 	int _24927[1449];
 	int ad_GIB_SOUND_WOOD; // 26376
-	int _26377[270];
-	game::Fn ad_DCrossCheckAttack; // 26647
-	int _26648[3071];
-	game::Fn ad_dcrossbow_hold1; // 29719
-	game::Fn ad_dcrossbow_slide1; // 29720
-	int _29721[3];
-	game::Fn ad_dcrossbow_standA1; // 29724
-	int _29725[21];
-	game::Fn ad_dcrossbow_standB1; // 29746
-	int _29747[19];
-	game::Fn ad_dcrossbow_standC1; // 29766
-	int _29767[18];
-	game::Fn ad_dcrossbow_standD1; // 29785
-	int _29786[29];
-	game::Fn ad_dcrossbow_standE1; // 29815
-	int _29816[20];
-	game::Fn ad_dcrossbow_standF1; // 29836
-	int _29837[10];
-	game::Fn ad_dcrossbow_stand1; // 29847
-	int _29848[9];
-	game::Fn ad_dcrossbow_walk1; // 29857
-	int _29858[13];
-	game::Fn ad_dcrossbow_run1; // 29871
-	int _29872[5];
-	game::Fn ad_dcrossbow_stop1; // 29877
-	int _29878[6];
-	game::Fn ad_dcrossbow_shot; // 29884
-	game::Fn ad_dcrossbow_fire1; // 29885
-	int _29886[26];
-	game::Fn ad_dcrossbow_slideup1; // 29912
-	int _29913[6];
-	game::Fn ad_dcrossbow_checkslide; // 29919
-	int _29920[5];
-	game::Fn ad_dcrossbow_ready1; // 29925
-	int _29926[6];
-	game::Fn ad_dcrossbow_slice1; // 29932
-	int _29933[10];
-	game::Fn ad_dcrossbow_smash1; // 29943
-	int _29944[10];
-	game::Fn ad_dcrossbow_melee; // 29954
-	game::Fn ad_dcrossbow_painA1; // 29955
-	int _29956[4];
-	game::Fn ad_dcrossbow_painD1; // 29960
-	int _29961[10];
-	game::Fn ad_dcrossbow_pain; // 29971
-	game::Fn ad_dcrossbow_die1; // 29972
-	int _29973[10];
-	game::Fn ad_dcrossbow_dieb1; // 29983
-	int _29984[19];
-	game::Fn ad_dcrossbow_die; // 30003
 };
 
 #endif

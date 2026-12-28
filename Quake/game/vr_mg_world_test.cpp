@@ -34,6 +34,7 @@ constexpr int MG_TestCheck = 4711;
 constexpr int MG_TestTarget = 4712;
 constexpr int MG_TestFinish = 4713;
 constexpr int MG_TestFrame = 4714;
+constexpr int MG_rotate_object_continuously_tick = 1743;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -245,7 +246,7 @@ void MG_TestFrame ()
 	// e.state = RotateStateOff;
 	Ent (e).set (&qfields::state, 0.0f);
 	// e.MG_tick = MG_rotate_object_continuously_tick;
-	Ent (e).set (&qfields::MG_tick, G->MG_rotate_object_continuously_tick);
+	Ent (e).set (&qfields::MG_tick, game::Fn (fnum::MG_rotate_object_continuously_tick));
 	// MG_rotate_object_continuously_use();
 	qc::MG_rotate_object_continuously_use (game::self ());
 	// MG_rotate_object_tween_tick(1);
@@ -436,7 +437,7 @@ void MG_TestFrame ()
 		// receiver.targetname = "MG_world_test_receiver";
 		Ent (receiver).set (&qfields::targetname, qstr::mg_world_test_receiver);
 		// receiver.use = MG_TestTarget;
-		Ent (receiver).set (&qfields::use, G->MG_TestTarget);
+		Ent (receiver).set (&qfields::use, game::Fn (fnum::MG_TestTarget));
 		// MG_test_barrel.MG_test_tag = 1;
 		G->MG_test_barrel.set (&qfields::MG_test_tag, 1.0f);
 		// MG_test_barrel.target = receiver.targetname;
@@ -477,7 +478,7 @@ void MG_TestFrame ()
 		// e = spawn();
 		e = bi::spawn ().ofs ();
 		// e.think = MG_TestFinish;
-		Ent (e).set (&qfields::think, G->MG_TestFinish);
+		Ent (e).set (&qfields::think, game::Fn (fnum::MG_TestFinish));
 		// e.nextthink = time + 0.5;
 		Ent (e).set (&qfields::nextthink, G->time + 0.5f);
 		// self = oself;

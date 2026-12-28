@@ -317,9 +317,9 @@ void cu_W_FireGrenade (Ent self)
 	// self.cu_attack_finished = time + 0.6;
 	self.set (&qfields::cu_attack_finished, G->time + 0.600000024f);
 	// cu_g.touch = cu_GrenadeTouch;
-	Ent (cu_g).set (&qfields::touch, G->cu_GrenadeTouch);
+	Ent (cu_g).set (&qfields::touch, game::Fn (fnum::cu_GrenadeTouch));
 	// cu_g.cu_th_die = cu_GrenadeExplode;
-	Ent (cu_g).set (&qfields::cu_th_die, G->cu_GrenadeExplode);
+	Ent (cu_g).set (&qfields::cu_th_die, game::Fn (fnum::cu_GrenadeExplode));
 	// }
 }
 } // namespace qc

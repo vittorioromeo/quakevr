@@ -16,6 +16,14 @@
 #include "console.h"
 #include <glm/geometric.hpp>
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int ogre_run1 = 5635;
+constexpr int ogre_swing1 = 5643;
+constexpr int ogre_smash1 = 5657;
+} // namespace fnum
+
 #ifdef QVR_TESTS
 
 	#include <stdio.h>
@@ -168,7 +176,7 @@ void startStroke (QG_VIEW* G, const Case& c, const Ent g, const Ent p)
 	G->vr_parry_test_force = c.mode == Parried ? 2.0f : 0.0f;
 	if (stock (c.who))
 	{
-		g.set (&qfields::think, c.who == StockSwing ? G->ogre_swing1 : G->ogre_smash1);
+		g.set (&qfields::think, c.who == StockSwing ? game::Fn (fnum::ogre_swing1) : game::Fn (fnum::ogre_smash1));
 		g.set (&qfields::nextthink, G->time);
 		return;
 	}
@@ -182,7 +190,7 @@ bool strokeOver (QG_VIEW* G, const Case& c, const Ent g)
 	if (G->time > st.t0 + 5.0f)
 		return true;
 	if (stock (c.who))
-		return E (g)->think == G->ogre_run1;
+		return E (g)->think == game::Fn (fnum::ogre_run1);
 	return E (g)->vr_ag_act == 0.0f || E (g)->vr_ag_act_at != st.t0; // (or its next one begun)
 }
 

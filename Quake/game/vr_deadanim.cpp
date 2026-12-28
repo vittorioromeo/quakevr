@@ -36,6 +36,9 @@ constexpr int VR_DeadAnim_AiThink = 19743;
 constexpr int VR_DeadAnim_Name = 19744;
 constexpr int VR_DeadAnim_Nearest = 19747;
 constexpr int VR_DeadAnim_TestFrame = 19749;
+constexpr int SUB_Null = 879;
+constexpr int zombie_paine1 = 6426;
+constexpr int ad_zombie_paine1 = 12971;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -96,7 +99,7 @@ float VR_DeadAnim_AiThink (Ent e)
 	// void() f = e.think;
 	f = E (e)->think.num ();
 	// if(!f || f == SUB_Null)
-	t1 = f == G->SUB_Null.num ();
+	t1 = f == game::Fn (fnum::SUB_Null).num ();
 	if ((!(f)) || t1)
 	{
 		// return 0;
@@ -486,7 +489,7 @@ void VR_DeadAnim_Test (float xMode)
 			if (E (m)->ad_classtype == qk::ad_CT_MONZOMBIE || E (m)->ad_classtype == qk::ad_CT_MONMUMMY)
 			{
 				// ad_zombie_paine1();
-				game::playFrame (G->ad_zombie_paine1);
+				game::playFrame (game::Fn (fnum::ad_zombie_paine1));
 				// r = 1;
 				r = 1.0f;
 				// else if(m.classname == "monster_zombie")
@@ -494,7 +497,7 @@ void VR_DeadAnim_Test (float xMode)
 			else if (QCPP_SEQ (E (m)->classname, qstr::monster_zombie))
 			{
 				// zombie_paine1();
-				game::playFrame (G->zombie_paine1);
+				game::playFrame (game::Fn (fnum::zombie_paine1));
 				// r = 1;
 				r = 1.0f;
 			}

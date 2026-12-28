@@ -49,14 +49,7 @@ struct qgv_weapons_test
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
 	float xHeadRadius; // 12254
-	int _12255[104];
-	game::Fn T_MissileTouch; // 12359
-	int _12360[13];
-	game::Fn GrenadeExplode; // 12373
-	game::Fn GrenadeTouch; // 12374
-	int _12375[13];
-	game::Fn superspike_touch; // 12388
-	int _12389[42];
+	int _12255[176];
 	game::Ent vr_test_target; // 12431
 	glm::vec3 vr_test_home; // 12432
 	float vr_test_shot; // 12435
@@ -64,12 +57,6 @@ struct qgv_weapons_test
 	float vr_test_world; // 12437
 	float vr_test_other; // 12438
 	game::Ent vr_test_cover_grunt; // 12439
-	int _12440[1773];
-	game::Fn forcegrabbable_touch; // 14213
-	int _14214[409];
-	game::Fn VR_Test_MissileTouch; // 14623
-	int _14624[10];
-	game::Fn VR_Throw_Test2H_Print; // 14634
 };
 
 #endif

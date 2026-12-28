@@ -33,51 +33,12 @@ struct qgv_dwell_dw_bosses
 	float skill; // 685
 	int _686[4603];
 	float enemy_vis; // 5289
-	int _5290[226];
-	game::Fn SUB_Remove; // 5516
-	int _5517[44915];
-	game::Fn DW_Run; // 50432
-	int _50433[6];
-	game::Fn DW_MissileHome; // 50439
-	int _50440[79];
-	game::Fn dw_d1_run; // 50519
-	game::Fn dw_d1_bigev; // 50520
-	game::Fn dw_d1_sideev; // 50521
-	int _50522[1];
-	game::Fn dw_d1_sidenext; // 50523
-	game::Fn dw_d1_attack; // 50524
-	game::Fn dw_d1_check; // 50525
-	game::Fn dw_d1_channel; // 50526
-	game::Fn dw_d1_wake; // 50527
-	game::Fn dw_d1_survive; // 50528
-	game::Fn dw_d1_deathev; // 50529
-	game::Fn dw_d1_die; // 50530
-	game::Fn dw_d1_pain; // 50531
-	game::Fn dw_d1_walk; // 50532
+	int _5290[45243];
 	int DW_D2_SHIELD_MDL_; // 50533
-	int _50534[15];
-	game::Fn dw_d2_think; // 50549
-	int _50550[1];
-	game::Fn dw_d2_wake; // 50551
-	game::Fn dw_d2_intro; // 50552
-	game::Fn dw_d2_survive; // 50553
-	game::Fn dw_d2_deathev; // 50554
-	game::Fn dw_d2_dead; // 50555
-	game::Fn dw_d2_die; // 50556
-	game::Fn dw_killboss_use; // 50557
-	int _50558[308];
+	int _50534[332];
 	int DW_HELL_MDL_; // 50866
 	float dw_hell_shots; // 50867
 	float dw_hell_hits; // 50868
-	int _50869[1];
-	game::Fn dw_hb_fade; // 50870
-	game::Fn dw_hb_resume; // 50871
-	game::Fn dw_hb_touch; // 50872
-	int _50873[4];
-	game::Fn dw_hell_wheelshot; // 50877
-	game::Fn dw_hell_tick; // 50878
-	int _50879[1];
-	game::Fn dw_bullethell_use; // 50880
 };
 
 #endif

@@ -93,6 +93,7 @@ constexpr int ghost_diee8 = 8773;
 constexpr int ghost_diee9 = 8774;
 constexpr int mg3_ghost_touch = 8775;
 constexpr int monster_ghost = 8776;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -175,7 +176,7 @@ static void ghost_stand5_act (Ent self)
 	if (!QI (self->count))
 	{
 		// self.think = ghost_run1;
-		self.set (&qfields::think, G->ghost_run1);
+		self.set (&qfields::think, game::Fn (fnum::ghost_run1));
 		// makevectors(random() * 360 * '0 1 0');
 		t0 = qbi::random () * 360.0f;
 		bi::makevectors (t0 * glm::vec3 (0.0f, 1.0f, 0.0f));
@@ -224,9 +225,9 @@ void mg3_ghost_touch ()
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
 		// self.touch = SUB_Null;
-		game::self ().set (&qfields::touch, G->SUB_Null);
+		game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 		// self.handtouch = SUB_Null;
-		game::self ().set (&qfields::handtouch, G->SUB_Null);
+		game::self ().set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 		// self.takedamage = DAMAGE_NO;
 		game::self ().set (&qfields::takedamage, 0.0f);
 		// self.health = 0;
@@ -266,11 +267,11 @@ void monster_ghost ()
 	// float r = random() * 5;
 	r = qbi::random () * 5.0f;
 	// self.th_stand = ghost_stand1;
-	game::self ().set (&qfields::th_stand, G->ghost_stand1);
+	game::self ().set (&qfields::th_stand, game::Fn (fnum::ghost_stand1));
 	// self.th_walk = ghost_run1;
-	game::self ().set (&qfields::th_walk, G->ghost_run1);
+	game::self ().set (&qfields::th_walk, game::Fn (fnum::ghost_run1));
 	// self.th_run = ghost_run1;
-	game::self ().set (&qfields::th_run, G->ghost_run1);
+	game::self ().set (&qfields::th_run, game::Fn (fnum::ghost_run1));
 	// if(!self.wait)
 	if (!QI (E (G->self)->wait))
 	{
@@ -281,31 +282,31 @@ void monster_ghost ()
 	if (r < 1.0f)
 	{
 		// self.th_die = ghost_diea1;
-		game::self ().set (&qfields::th_die, G->ghost_diea1);
+		game::self ().set (&qfields::th_die, game::Fn (fnum::ghost_diea1));
 		// else if(r < 2)
 	}
 	else if (r < 2.0f)
 	{
 		// self.th_die = ghost_dieb1;
-		game::self ().set (&qfields::th_die, G->ghost_dieb1);
+		game::self ().set (&qfields::th_die, game::Fn (fnum::ghost_dieb1));
 		// else if(r < 3)
 	}
 	else if (r < 3.0f)
 	{
 		// self.th_die = ghost_diec1;
-		game::self ().set (&qfields::th_die, G->ghost_diec1);
+		game::self ().set (&qfields::th_die, game::Fn (fnum::ghost_diec1));
 		// else if(r < 4)
 	}
 	else if (r < 4.0f)
 	{
 		// self.th_die = ghost_died1;
-		game::self ().set (&qfields::th_die, G->ghost_died1);
+		game::self ().set (&qfields::th_die, game::Fn (fnum::ghost_died1));
 		// else
 		// self.th_die = ghost_diee1;
 	}
 	else
 	{
-		game::self ().set (&qfields::th_die, G->ghost_diee1);
+		game::self ().set (&qfields::th_die, game::Fn (fnum::ghost_diee1));
 		// self.health = 10;
 	}
 	game::self ().set (&qfields::health, 10.0f);
@@ -320,9 +321,9 @@ void monster_ghost ()
 	// self.takedamage = DAMAGE_YES;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.touch = mg3_ghost_touch;
-	game::self ().set (&qfields::touch, G->mg3_ghost_touch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::mg3_ghost_touch));
 	// self.handtouch = mg3_ghost_touch;
-	game::self ().set (&qfields::handtouch, G->mg3_ghost_touch);
+	game::self ().set (&qfields::handtouch, game::Fn (fnum::mg3_ghost_touch));
 	// self.movetype = MOVETYPE_FLY;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.dest1 = self.origin; // home

@@ -59,6 +59,7 @@ constexpr int ad_misc_particle_trail_reset = 10074;
 constexpr int ad_misc_particle_trail_off = 10075;
 constexpr int ad_misc_particle_trail_disable = 10076;
 constexpr int ad_misc_particle_trail = 10077;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -2217,7 +2218,7 @@ void ad_misc_particle_on (Ent ad_pe_ent)
 	// ad_pe_ent.state = ad_STATE_OFF;
 	ad_pe_ent.set (&qfields::state, qk::ad_STATE_OFF);
 	// ad_pe_ent.think = ad_misc_particle_use;
-	ad_pe_ent.set (&qfields::think, G->ad_misc_particle_use);
+	ad_pe_ent.set (&qfields::think, game::Fn (fnum::ad_misc_particle_use));
 	// ad_pe_ent.nextthink = time + ad_TIME_MINTICK;
 	ad_pe_ent.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// };
@@ -2299,21 +2300,21 @@ void ad_misc_particle_finishsetup (Ent self)
 		// if (self.targetname != "") self.use = ad_entity_state_use;
 		if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 		{
-			self.set (&qfields::use, G->ad_entity_state_use);
+			self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 			// else self.use = ad_misc_particle_use;
 		}
 		else
 		{
-			self.set (&qfields::use, G->ad_misc_particle_use);
+			self.set (&qfields::use, game::Fn (fnum::ad_misc_particle_use));
 			// self.ad_estate_on = ad_misc_particle_switch_on;
 		}
-		self.set (&qfields::ad_estate_on, G->ad_misc_particle_switch_on);
+		self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_particle_switch_on));
 		// self.ad_estate_off = ad_misc_particle_switch_off;
-		self.set (&qfields::ad_estate_off, G->ad_misc_particle_switch_off);
+		self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_misc_particle_switch_off));
 		// self.ad_estate_disable = ad_misc_particle_switch_disable;
-		self.set (&qfields::ad_estate_disable, G->ad_misc_particle_switch_disable);
+		self.set (&qfields::ad_estate_disable, game::Fn (fnum::ad_misc_particle_switch_disable));
 		// self.ad_estate_use = ad_misc_particle_use;
-		self.set (&qfields::ad_estate_use, G->ad_misc_particle_use);
+		self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_misc_particle_use));
 		// if (self.spawnflags & ad_PARTICLE_START_ON) ad_misc_particle_use();
 		if ((float)((int)self->spawnflags & (int)qk::ad_PARTICLE_START_ON) != 0.0f)
 		{
@@ -2348,7 +2349,7 @@ void ad_misc_particle_delay (Ent self)
 	// self.nextthink = time + self.ad_start_delay;
 	self.set (&qfields::nextthink, G->time + self->ad_start_delay);
 	// self.think = ad_misc_particle_finishsetup;
-	self.set (&qfields::think, G->ad_misc_particle_finishsetup);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_particle_finishsetup));
 	// };
 }
 
@@ -2695,7 +2696,7 @@ Ent ad_spawn_pemitter (Ent ad_pe_source, Ent ad_pe_target, float ad_pe_style, fl
 	// ad_new_pe.angles = ad_pe_source.angles; // Copy over any angle params
 	Ent (ad_new_pe).set (&qfields::angles, E (ad_pe_source)->angles);
 	// ad_new_pe.think = ad_misc_particle_setup;
-	Ent (ad_new_pe).set (&qfields::think, G->ad_misc_particle_setup);
+	Ent (ad_new_pe).set (&qfields::think, game::Fn (fnum::ad_misc_particle_setup));
 	// ad_new_pe.nextthink = time + 0.1 + random();
 	t0 = QI (G->time + 0.100000001f);
 	t0 = QI (QF (t0) + qbi::random ());
@@ -2731,7 +2732,7 @@ void ad_misc_particle (Ent self)
 	// if (self.targetname != "") self.use = ad_misc_particle_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_misc_particle_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_misc_particle_use));
 	}
 	// if (self.ad_target2 != "") {
 	if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
@@ -2741,7 +2742,7 @@ void ad_misc_particle (Ent self)
 		t0 = t0 + qbi::random ();
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_misc_particle_copytemplate;
-		self.set (&qfields::think, G->ad_misc_particle_copytemplate);
+		self.set (&qfields::think, game::Fn (fnum::ad_misc_particle_copytemplate));
 		// return;
 		return;
 	}
@@ -2898,7 +2899,7 @@ void ad_misc_particle (Ent self)
 	t0 = t0 + qbi::random ();
 	self.set (&qfields::nextthink, t0);
 	// self.think = ad_misc_particle_setup;
-	self.set (&qfields::think, G->ad_misc_particle_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_particle_setup));
 	// };
 }
 
@@ -2932,7 +2933,7 @@ void ad_misc_particle_burst_use (Ent self)
 		if (self->ad_pausetime > G->time)
 		{
 			// self.think = ad_misc_particle_burst_use;
-			self.set (&qfields::think, G->ad_misc_particle_burst_use);
+			self.set (&qfields::think, game::Fn (fnum::ad_misc_particle_burst_use));
 			// self.nextthink = time + self.ad_waitmin2;
 			self.set (&qfields::nextthink, G->time + self->ad_waitmin2);
 			// };
@@ -3051,7 +3052,7 @@ void ad_misc_particle_burst (Ent self)
 	// ad_misc_particle_burst_setup();
 	qc::ad_misc_particle_burst_setup (self);
 	// self.use = ad_misc_particle_burst_use;
-	self.set (&qfields::use, G->ad_misc_particle_burst_use);
+	self.set (&qfields::use, game::Fn (fnum::ad_misc_particle_burst_use));
 	// };
 }
 
@@ -3173,7 +3174,7 @@ void ad_misc_weather (Ent self)
 	t0 = t0 + qbi::random ();
 	self.set (&qfields::nextthink, t0);
 	// self.think = ad_misc_particle_setup;
-	self.set (&qfields::think, G->ad_misc_particle_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_misc_particle_setup));
 	// };
 }
 
@@ -3454,7 +3455,7 @@ void ad_Custom_ParticleTrail ()
 		}
 		self.set (&qfields::oldorigin, self->ad_part_qcorigin);
 		// self.think = ad_Custom_ParticleTrail;
-		self.set (&qfields::think, G->ad_Custom_ParticleTrail);
+		self.set (&qfields::think, game::Fn (fnum::ad_Custom_ParticleTrail));
 		// self.nextthink = time + 0.02;
 		self.set (&qfields::nextthink, G->time + 0.0199999996f);
 		// };
@@ -3474,7 +3475,7 @@ void ad_Custom_ParticleTrail ()
 		qc::ad_particle_explode (self, v0, t0, t1, self->ad_part_style, 0.0f);
 	}
 	// self.think = ad_Custom_ParticleTrail;
-	self.set (&qfields::think, G->ad_Custom_ParticleTrail);
+	self.set (&qfields::think, game::Fn (fnum::ad_Custom_ParticleTrail));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -3551,7 +3552,7 @@ void ad_misc_particle_trail_on (Ent self)
 		return;
 	}
 	// self.think = ad_Custom_ParticleTrail;
-	self.set (&qfields::think, G->ad_Custom_ParticleTrail);
+	self.set (&qfields::think, game::Fn (fnum::ad_Custom_ParticleTrail));
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// };
@@ -3642,16 +3643,16 @@ void ad_misc_particle_trail ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_misc_particle_trail_on;
-	self.set (&qfields::ad_estate_on, G->ad_misc_particle_trail_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_misc_particle_trail_on));
 	// self.ad_estate_off = ad_misc_particle_trail_off;
-	self.set (&qfields::ad_estate_off, G->ad_misc_particle_trail_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_misc_particle_trail_off));
 	// self.ad_estate_disable = ad_misc_particle_trail_disable;
-	self.set (&qfields::ad_estate_disable, G->ad_misc_particle_trail_disable);
+	self.set (&qfields::ad_estate_disable, game::Fn (fnum::ad_misc_particle_trail_disable));
 	// self.ad_estate_use = ad_misc_particle_trail_on;
-	self.set (&qfields::ad_estate_use, G->ad_misc_particle_trail_on);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_misc_particle_trail_on));
 	// if (self.spawnflags & ad_ENT_STARTOFF) ad_entity_state_off();
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{

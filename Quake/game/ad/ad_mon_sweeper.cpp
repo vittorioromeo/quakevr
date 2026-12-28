@@ -55,6 +55,9 @@ constexpr int ad_sweeper_shieldoff = 18386;
 constexpr int ad_sweeper_shield = 18387;
 constexpr int ad_sweeper_wakeup = 18388;
 constexpr int ad_monster_sweeper = 18389;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_SweeperCheckAttack = 10284;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -133,7 +136,7 @@ void ad_sweeper_remove_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -208,7 +211,7 @@ void ad_sweeper_frame ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 594039);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_sweeper_frame;
-	game::self ().set (&qfields::think, G->ad_sweeper_frame);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_sweeper_frame));
 	// if (self.ad_walkframe == 0 && !self.enemy) ad_monster_idle_sound();
 	t0 = E (G->self)->ad_walkframe == 0.0f;
 	if (QI (t0))
@@ -1199,7 +1202,7 @@ void ad_sweeper_wakeup ()
 		return;
 	}
 	// self.use = ad_SUB_Null;    // no re-trigger
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// ad_sweeper_finish_attachment();  // Remove shield + spawnflag
 	qc::ad_sweeper_finish_attachment (self);
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_SWEEPER_SHIELD);
@@ -1220,17 +1223,17 @@ void ad_sweeper_wakeup ()
 	// self.ad_target2 = "";
 	self.set (&qfields::ad_target2, qstr::empty);
 	// self.ad_th_stand = ad_sweeper_stand;
-	self.set (&qfields::ad_th_stand, G->ad_sweeper_stand);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_sweeper_stand));
 	// self.ad_th_walk = ad_sweeper_walk;
-	self.set (&qfields::ad_th_walk, G->ad_sweeper_walk);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_sweeper_walk));
 	// self.ad_th_run = ad_sweeper_run;
-	self.set (&qfields::ad_th_run, G->ad_sweeper_run);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_sweeper_run));
 	// self.ad_th_missile = ad_sweeper_fire;
-	self.set (&qfields::ad_th_missile, G->ad_sweeper_fire);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_sweeper_fire));
 	// self.ad_th_pain = ad_sweeper_pain;
-	self.set (&qfields::ad_th_pain, G->ad_sweeper_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_sweeper_pain));
 	// self.ad_th_die = ad_sweeper_die;
-	self.set (&qfields::ad_th_die, G->ad_sweeper_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_sweeper_die));
 	// ad_sweeper_shieldoff();   // Ammo resist + reflection
 	qc::ad_sweeper_shieldoff (self);
 	// ad_monster_targets();    // Check for targets
@@ -1403,9 +1406,9 @@ void ad_monster_sweeper ()
 		// ad_sweeper_shieldon();    // Ammo resist + reflection
 		qc::ad_sweeper_shieldon (self);
 		// self.ad_th_stand = ad_sweeper_shield; // Setup Shield
-		self.set (&qfields::ad_th_stand, G->ad_sweeper_shield);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_sweeper_shield));
 		// self.ad_think1 = ad_sweeper_wakeup; // Wakeup function when triggered
-		self.set (&qfields::ad_think1, G->ad_sweeper_wakeup);
+		self.set (&qfields::ad_think1, game::Fn (fnum::ad_sweeper_wakeup));
 		// else {
 		// ad_sweeper_shieldoff();   // Ammo resist + reflection
 	}
@@ -1413,20 +1416,20 @@ void ad_monster_sweeper ()
 	{
 		qc::ad_sweeper_shieldoff (self);
 		// self.ad_th_stand = ad_sweeper_stand;
-		self.set (&qfields::ad_th_stand, G->ad_sweeper_stand);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_sweeper_stand));
 		// self.ad_th_walk = ad_sweeper_walk;
-		self.set (&qfields::ad_th_walk, G->ad_sweeper_walk);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_sweeper_walk));
 		// self.ad_th_run = ad_sweeper_run;
-		self.set (&qfields::ad_th_run, G->ad_sweeper_run);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_sweeper_run));
 		// self.ad_th_missile = ad_sweeper_fire;
-		self.set (&qfields::ad_th_missile, G->ad_sweeper_fire);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_sweeper_fire));
 		// self.ad_th_pain = ad_sweeper_pain;
-		self.set (&qfields::ad_th_pain, G->ad_sweeper_pain);
+		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_sweeper_pain));
 		// self.ad_th_die = ad_sweeper_die;
-		self.set (&qfields::ad_th_die, G->ad_sweeper_die);
+		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_sweeper_die));
 		// self.ad_th_checkattack = ad_SweeperCheckAttack;
 	}
-	self.set (&qfields::ad_th_checkattack, G->ad_SweeperCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_SweeperCheckAttack));
 	// self.ad_classtype = ad_CT_MONSWEEPER;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONSWEEPER);
 	// self.ad_classgroup = ad_CG_ROBOT;

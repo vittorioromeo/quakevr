@@ -85,6 +85,7 @@ constexpr int cu_monster_shalrath_spawn = 24285;
 constexpr int cu_monster_shalrath_spawner = 24286;
 constexpr int cu_monster_shalrath = 24287;
 constexpr int cu_SUB_Null = 21828;
+constexpr int cu_CheckAttack = 21888;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -215,7 +216,7 @@ void cu_shalrath_pain (Ent self, Ent, float)
 	// sound (self, cu_CHAN_VOICE, "shalrath/pain.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shalrath_pain_wav, 1.0f, qk::ATTN_NORM);
 	// cu_shal_pain1();
-	game::playFrame (G->cu_shal_pain1);
+	game::playFrame (game::Fn (fnum::cu_shal_pain1));
 	// cu_PainFinished(3);
 	qc::cu_PainFinished (self, 3.0f);
 	// }
@@ -237,7 +238,7 @@ void cu_shalrath_die (Ent self)
 	// sound (self, cu_CHAN_VOICE, "shalrath/death.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shalrath_death_wav, 1.0f, qk::ATTN_NORM);
 	// cu_shal_death1();
-	game::playFrame (G->cu_shal_death1);
+	game::playFrame (game::Fn (fnum::cu_shal_death1));
 	// }
 }
 
@@ -354,7 +355,7 @@ void cu_ShalHome ()
 	if (!QI (t0))
 	{
 		// self.think = cu_ShalMissileExplode;
-		game::self ().set (&qfields::think, G->cu_ShalMissileExplode);
+		game::self ().set (&qfields::think, game::Fn (fnum::cu_ShalMissileExplode));
 		// self.nextthink = self.cu_lifetime_finished;
 		game::self ().set (&qfields::nextthink, E (G->self)->cu_lifetime_finished);
 		// return;
@@ -382,7 +383,7 @@ void cu_ShalHome ()
 		}
 		// self.think = cu_ShalHome;
 	}
-	game::self ().set (&qfields::think, G->cu_ShalHome);
+	game::self ().set (&qfields::think, game::Fn (fnum::cu_ShalHome));
 	// self.nextthink = time + cu_SHAL_BALL_THINK_RATE;
 	game::self ().set (&qfields::nextthink, G->time + qk::cu_SHAL_BALL_THINK_RATE);
 	// cu_rate = cu_SHAL_BALL_TURN_RATE;
@@ -557,11 +558,11 @@ void cu_ShalMissile (Ent self)
 	// cu_missile.nextthink = time + 0.1;
 	Ent (cu_missile).set (&qfields::nextthink, G->time + 0.100000001f);
 	// cu_missile.think = cu_ShalHome;
-	Ent (cu_missile).set (&qfields::think, G->cu_ShalHome);
+	Ent (cu_missile).set (&qfields::think, game::Fn (fnum::cu_ShalHome));
 	// cu_missile.enemy = self.enemy;
 	Ent (cu_missile).set (&qfields::enemy, self->enemy);
 	// cu_missile.touch = cu_ShalMissileTouch;
-	Ent (cu_missile).set (&qfields::touch, G->cu_ShalMissileTouch);
+	Ent (cu_missile).set (&qfields::touch, game::Fn (fnum::cu_ShalMissileTouch));
 	// cu_missile.cu_lifetime_finished = time + 30;  // blow up after a while
 	Ent (cu_missile).set (&qfields::cu_lifetime_finished, G->time + 30.0f);
 	// if (cu_skill == 3) cu_missile.dest = self.dest;
@@ -588,19 +589,19 @@ void cu_monster_shalrath_spawn ()
 	// self.health = 400;
 	game::self ().set (&qfields::health, 400.0f);
 	// self.cu_th_stand = cu_shal_stand;
-	game::self ().set (&qfields::cu_th_stand, G->cu_shal_stand);
+	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_shal_stand));
 	// self.cu_th_walk = cu_shal_walk1;
-	game::self ().set (&qfields::cu_th_walk, G->cu_shal_walk1);
+	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_shal_walk1));
 	// self.cu_th_run = cu_shal_run1;
-	game::self ().set (&qfields::cu_th_run, G->cu_shal_run1);
+	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_shal_run1));
 	// self.cu_th_die = cu_shalrath_die;
-	game::self ().set (&qfields::cu_th_die, G->cu_shalrath_die);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_shalrath_die));
 	// self.cu_th_pain = cu_shalrath_pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_shalrath_pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_shalrath_pain));
 	// self.cu_th_missile = cu_shal_attack1;
-	game::self ().set (&qfields::cu_th_missile, G->cu_shal_attack1);
+	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_shal_attack1));
 	// self.cu_th_checkattack = cu_CheckAttack;
-	game::self ().set (&qfields::cu_th_checkattack, G->cu_CheckAttack);
+	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_CheckAttack));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
@@ -618,7 +619,7 @@ void cu_monster_shalrath_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_shalrath_spawner);
 	// void() cu_monster_shalrath_spawner = {cu_mon_spawner_use(cu_monster_shalrath_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_shalrath_spawn);
+	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_shalrath_spawn));
 }
 
 /*cu:QUAKED monster_shalrath (1 0 0) (-32 -32 -24) (32 32 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -688,7 +689,7 @@ void cu_monster_shalrath ()
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
 	bi::setsize (G->self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// if ( cu_monster_spawnsetup( cu_monster_shalrath_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_shalrath_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_shalrath_spawner)) != 0.0f;
 	if (QI (t0))
 	{
 		return;

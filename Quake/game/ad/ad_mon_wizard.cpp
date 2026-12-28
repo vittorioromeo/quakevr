@@ -98,6 +98,7 @@ constexpr int ad_monster_wizard = 12803;
 constexpr int ad_monster_nourminion = 12804;
 constexpr int ad_setup_wizard = 12805;
 constexpr int ad_minion_wizard = 12806;
+constexpr int ad_WizardCheckAttack = 10280;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -139,14 +140,14 @@ void ad_WizardAttackFinished (Ent self)
 		// self.ad_attack_state = ad_AS_STRAIGHT;
 		self.set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 		// self.think = ad_wiz_run1;
-		self.set (&qfields::think, G->ad_wiz_run1);
+		self.set (&qfields::think, game::Fn (fnum::ad_wiz_run1));
 		// };
 		return;
 	}
 	// self.ad_attack_state = ad_AS_SLIDING;
 	self.set (&qfields::ad_attack_state, qk::AS_SLIDING);
 	// self.think = ad_wiz_side1;
-	self.set (&qfields::think, G->ad_wiz_side1);
+	self.set (&qfields::think, game::Fn (fnum::ad_wiz_side1));
 	// };
 }
 
@@ -159,7 +160,7 @@ void ad_Wiz_FastFire ()
 	int ad_twizard, ad_tmissile;
 	glm::vec3 ad_vec, ad_dst;
 	// if (VR_AimCone_Wait(ad_Wiz_FastFire, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_Wiz_FastFire, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_Wiz_FastFire), qk::VR_AIM_WIDE) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -226,7 +227,7 @@ void ad_Wiz_StartFast (Ent self)
 	// ad_missile.nextthink = time + 0.8;
 	Ent (ad_missile).set (&qfields::nextthink, G->time + 0.800000012f);
 	// ad_missile.think = ad_Wiz_FastFire;
-	Ent (ad_missile).set (&qfields::think, G->ad_Wiz_FastFire);
+	Ent (ad_missile).set (&qfields::think, game::Fn (fnum::ad_Wiz_FastFire));
 	// ad_missile.movedir = v_right;
 	Ent (ad_missile).set (&qfields::movedir, G->v_right);
 	// ad_missile = spawn ();
@@ -246,7 +247,7 @@ void ad_Wiz_StartFast (Ent self)
 	// ad_missile.nextthink = time + 0.3;
 	Ent (ad_missile).set (&qfields::nextthink, G->time + 0.300000012f);
 	// ad_missile.think = ad_Wiz_FastFire;
-	Ent (ad_missile).set (&qfields::think, G->ad_Wiz_FastFire);
+	Ent (ad_missile).set (&qfields::think, game::Fn (fnum::ad_Wiz_FastFire));
 	// ad_missile.movedir = ad_VEC_ORIGIN - v_right;
 	Ent (ad_missile).set (&qfields::movedir, qk::VEC_ORIGIN - G->v_right);
 	// };
@@ -272,15 +273,15 @@ static void ad_wiz_wakeup_act (Ent self)
 	// ad_FoundHuntTarget(ad_TRUE);
 	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_wiz_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_wiz_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_wiz_stand1));
 	// self.ad_th_walk = ad_wiz_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_wiz_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_wiz_walk1));
 	// self.ad_th_run = ad_wiz_run1;
-	self.set (&qfields::ad_th_run, G->ad_wiz_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_wiz_run1));
 	// self.ad_th_missile = ad_wiz_fast1;
-	self.set (&qfields::ad_th_missile, G->ad_wiz_fast1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_wiz_fast1));
 	// self.ad_th_slide = ad_wiz_side1;
-	self.set (&qfields::ad_th_slide, G->ad_wiz_side1);
+	self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_wiz_side1));
 	// };
 }
 
@@ -299,7 +300,7 @@ void ad_wiz_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_pain_check == 1) ad_wiz_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_wiz_pain1);
+			game::playFrame (game::Fn (fnum::ad_wiz_pain1));
 			// };
 			return;
 		}
@@ -311,7 +312,7 @@ void ad_wiz_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_wiz_pain1 ();
-			game::playFrame (G->ad_wiz_pain1);
+			game::playFrame (game::Fn (fnum::ad_wiz_pain1));
 		}
 		// };
 	}
@@ -343,7 +344,7 @@ void ad_wiz_die ()
 		t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND);
 		game::self ().set (&qfields::flags, t0);
 		// ad_wiz_death1 ();
-		game::playFrame (G->ad_wiz_death1);
+		game::playFrame (game::Fn (fnum::ad_wiz_death1));
 	}
 	// };
 }
@@ -497,35 +498,35 @@ void ad_setup_wizard ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_WizardCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_WizardCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_WizardCheckAttack));
 	// self.ad_th_pain = ad_wiz_pain;
-	self.set (&qfields::ad_th_pain, G->ad_wiz_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_wiz_pain));
 	// self.ad_th_die = ad_wiz_die;
-	self.set (&qfields::ad_th_die, G->ad_wiz_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_wiz_die));
 	// if (self.ad_classtype == ad_CT_MINIONWIZARD) {
 	if (self->ad_classtype == qk::ad_CT_MINIONWIZARD)
 	{
 		// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_wiz_wakeup;
-		self.set (&qfields::ad_th_run, G->ad_wiz_wakeup);
-		self.set (&qfields::ad_th_walk, G->ad_wiz_wakeup);
-		self.set (&qfields::ad_th_stand, G->ad_wiz_wakeup);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_wiz_wakeup));
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_wiz_wakeup));
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_wiz_wakeup));
 		// self.ad_th_missile = self.ad_th_slide = ad_wiz_wakeup;
-		self.set (&qfields::ad_th_slide, G->ad_wiz_wakeup);
-		self.set (&qfields::ad_th_missile, G->ad_wiz_wakeup);
+		self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_wiz_wakeup));
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_wiz_wakeup));
 		// else {
 		// self.ad_th_stand = ad_wiz_stand1;
 	}
 	else
 	{
-		self.set (&qfields::ad_th_stand, G->ad_wiz_stand1);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_wiz_stand1));
 		// self.ad_th_walk = ad_wiz_walk1;
-		self.set (&qfields::ad_th_walk, G->ad_wiz_walk1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_wiz_walk1));
 		// self.ad_th_run = ad_wiz_run1;
-		self.set (&qfields::ad_th_run, G->ad_wiz_run1);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_wiz_run1));
 		// self.ad_th_missile = ad_wiz_fast1;
-		self.set (&qfields::ad_th_missile, G->ad_wiz_fast1);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_wiz_fast1));
 		// self.ad_th_slide = ad_wiz_side1;
-		self.set (&qfields::ad_th_slide, G->ad_wiz_side1);
+		self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_wiz_side1));
 		// if (!self.ad_classtype) self.ad_classtype = ad_CT_MONWIZARD;
 	}
 	if (!QI (self->ad_classtype))
@@ -621,7 +622,7 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_min
 	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_minion.think = ad_setup_wizard;
-	Ent (ad_minion).set (&qfields::think, G->ad_setup_wizard);
+	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_wizard));
 	// };
 }
 

@@ -67,15 +67,7 @@ struct qgv_vr_arena
 	float cvarh_vr_elite_arena_wave; // 2314
 	int _2315[2358];
 	float vr_agr_hold; // 4673
-	int _4674[143];
-	game::Fn FoundTarget; // 4817
-	int _4818[696];
-	game::Fn SUB_Null; // 5514
-	int _5515[6605];
-	game::Fn play_teleport; // 12120
-	int _12121[87];
-	game::Fn MG3_armor_shard_touch; // 12208
-	int _12209[2775];
+	int _4674[10310];
 	float vr_ar_hold_roll; // 14984
 	int _14985[21625];
 	float vr_am_kind; // 36610
@@ -147,14 +139,7 @@ struct qgv_vr_arena
 	float ar_preset_over; // 38730
 	float ar_listed_asked; // 38731
 	float ar_listed; // 38732
-	game::Fn VR_ARENA_WaveStart; // 38733
-	game::Fn VR_ARENA_CountStart; // 38734
-	int _38735[3];
-	game::Fn VR_ARENA_ManagerThink; // 38738
-	game::Fn VR_ARENA_RestartThink; // 38739
-	int _38740[6];
-	game::Fn VR_ARK_HoldThink; // 38746
-	int _38747[58];
+	int _38733[72];
 	float ar_gr_lo; // 38805
 	float ar_gr_hi; // 38806
 	float ar_gr_from; // 38807
@@ -199,8 +184,6 @@ struct qgv_vr_arena
 	int _39154[9];
 	int AR_BEEP_TICK_; // 39163
 	int AR_BEEP_GO_; // 39164
-	int _39165[2];
-	game::Fn VR_ARENA_CountThink; // 39167
 };
 
 #endif

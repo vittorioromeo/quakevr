@@ -39,17 +39,9 @@ struct qgv_vr_flatitems_test
 	float cvarh_vr_flatitems_test; // 2618
 	int _2619[1247];
 	float vr_spawn_live; // 3866
-	int _3867[1562];
-	game::Fn PlaceItem; // 5429
-	int _5430[79];
+	int _3867[1642];
 	float vr_backpack_last_empty; // 5509
-	game::Fn BackpackTouch; // 5510
-	int _5511[3];
-	game::Fn SUB_Null; // 5514
-	int _5515[6635];
-	game::Fn OgreGrenadeTouch; // 12150
-	game::Fn OgreGrenadeExplode; // 12151
-	int _12152[2353];
+	int _5510[8995];
 	float vr_flatgren_thrown; // 14505
 	float vr_flatgren_lastspeed; // 14506
 	int _14507[1];
@@ -101,8 +93,6 @@ struct qgv_vr_flatitems_test
 	game::Ent vr_ffx_guideGren; // 17832
 	float vr_ffx_guideHit; // 17833
 	float vr_ffx_guideCount; // 17834
-	int _17835[2];
-	game::Fn VR_FFX_GuideTouch; // 17837
 };
 
 #endif

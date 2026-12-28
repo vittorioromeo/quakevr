@@ -80,6 +80,8 @@ constexpr int ad_func_bob_on = 11019;
 constexpr int ad_func_bob_off = 11020;
 constexpr int ad_func_bob = 11021;
 constexpr int ad_misc_bob = 11022;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -184,7 +186,7 @@ void ad_func_bmodelfade_think (Ent self)
 		return;
 	}
 	// self.think = ad_func_bmodelfade_think;
-	self.set (&qfields::think, G->ad_func_bmodelfade_think);
+	self.set (&qfields::think, game::Fn (fnum::ad_func_bmodelfade_think));
 	// self.nextthink = time + ad_FADEMODEL_TIME;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// };
@@ -230,7 +232,7 @@ void ad_func_bmodelfade_use ()
 	if (E (G->self)->delay > 0.0f)
 	{
 		// self.think = ad_func_bmodelfade_think;
-		game::self ().set (&qfields::think, G->ad_func_bmodelfade_think);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_func_bmodelfade_think));
 		// self.nextthink = time + self.delay;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
 		// self.ltime = self.nextthink;
@@ -456,25 +458,25 @@ void ad_func_wall ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_wall_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_wall_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_wall_on));
 	// self.ad_estate_off = ad_func_wall_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_wall_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_wall_off));
 	// if (ad_func_bmodelfade_setup()) self.ad_estate_use = ad_func_bmodelfade_use;
 	t0 = qc::ad_func_bmodelfade_setup (game::self ()) != 0.0f;
 	if (QI (t0))
 	{
-		game::self ().set (&qfields::ad_estate_use, G->ad_func_bmodelfade_use);
+		game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_bmodelfade_use));
 		// else self.ad_estate_use = ad_func_wall_use;
 	}
 	else
 	{
-		game::self ().set (&qfields::ad_estate_use, G->ad_func_wall_use);
+		game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_wall_use));
 		// self.ad_estate_aframe = ad_func_wall_aframe;
 	}
-	game::self ().set (&qfields::ad_estate_aframe, G->ad_func_wall_aframe);
+	game::self ().set (&qfields::ad_estate_aframe, game::Fn (fnum::ad_func_wall_aframe));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -570,24 +572,24 @@ void ad_func_illusionary ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_illusionary_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_illusionary_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_illusionary_on));
 	// self.ad_estate_off = ad_func_wall_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_wall_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_wall_off));
 	// self.ad_estate_aframe = ad_func_illusionary_aframe;
-	game::self ().set (&qfields::ad_estate_aframe, G->ad_func_illusionary_aframe);
+	game::self ().set (&qfields::ad_estate_aframe, game::Fn (fnum::ad_func_illusionary_aframe));
 	// if (ad_func_bmodelfade_setup()) self.ad_estate_use = ad_func_bmodelfade_use;
 	t0 = qc::ad_func_bmodelfade_setup (game::self ()) != 0.0f;
 	if (QI (t0))
 	{
-		game::self ().set (&qfields::ad_estate_use, G->ad_func_bmodelfade_use);
+		game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_bmodelfade_use));
 		// else self.ad_estate_use = ad_func_wall_use;
 	}
 	else
 	{
-		game::self ().set (&qfields::ad_estate_use, G->ad_func_wall_use);
+		game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_wall_use));
 		// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	}
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
@@ -866,7 +868,7 @@ void vr_twall_fx (Ent w)
 	// setorigin(e, (e.pos1 + e.pos2) * 0.5); // (checkclient's eye)
 	bi::setorigin (Ent (e), (E (e)->pos1 + E (e)->pos2) * 0.5f);
 	// e.think = vr_twall_fx_think;
-	Ent (e).set (&qfields::think, G->vr_twall_fx_think);
+	Ent (e).set (&qfields::think, game::Fn (fnum::vr_twall_fx_think));
 	// e.nextthink = time + 0.1 + random() * 0.1;
 	t3 = QI (G->time + 0.100000001f);
 	t4 = qbi::random () * 0.100000001f;
@@ -960,7 +962,7 @@ void ad_func_togglewall ()
 		return;
 	}
 	// self.touch = ad_func_togglewall_touch;
-	game::self ().set (&qfields::touch, G->ad_func_togglewall_touch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_func_togglewall_touch));
 	// self.vr_monster_avoid = self.dmg > 0; // QVR: monsters keep off a hurting one (the engine's SV_movestep; defs.qc)
 	game::self ().set (&qfields::vr_monster_avoid, E (G->self)->dmg > 0.0f);
 	// if (self.spawnflags & ad_FUNC_TWALLFX) vr_twall_fx(self); // QVR: Quoth's visible field (above)
@@ -971,14 +973,14 @@ void ad_func_togglewall ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_togglewall_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_togglewall_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_togglewall_on));
 	// self.ad_estate_off = ad_func_togglewall_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_togglewall_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_togglewall_off));
 	// self.ad_estate_use = ad_func_togglewall_use;
-	game::self ().set (&qfields::ad_estate_use, G->ad_func_togglewall_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_togglewall_use));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -1036,7 +1038,7 @@ void ad_func_episodegate_use ()
 		// self.ad_estate_on();
 		QCALLD (E (G->self)->ad_estate_on);
 		// self.touch = ad_func_episodegate_touch;
-		game::self ().set (&qfields::touch, G->ad_func_episodegate_touch);
+		game::self ().set (&qfields::touch, game::Fn (fnum::ad_func_episodegate_touch));
 		// };
 		return;
 	}
@@ -1097,16 +1099,16 @@ void ad_func_episodegate ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_wall_on;
-	self.set (&qfields::ad_estate_on, G->ad_func_wall_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_wall_on));
 	// self.ad_estate_off = ad_func_wall_off;
-	self.set (&qfields::ad_estate_off, G->ad_func_wall_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_wall_off));
 	// self.ad_estate_use = ad_func_episodegate_use;
-	self.set (&qfields::ad_estate_use, G->ad_func_episodegate_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_episodegate_use));
 	// self.ad_estate_aframe = ad_func_episodegate_aframe;
-	self.set (&qfields::ad_estate_aframe, G->ad_func_episodegate_aframe);
+	self.set (&qfields::ad_estate_aframe, game::Fn (fnum::ad_func_episodegate_aframe));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -1115,7 +1117,7 @@ void ad_func_episodegate ()
 		return;
 	}
 	// self.think = ad_func_episodegate_use;
-	self.set (&qfields::think, G->ad_func_episodegate_use);
+	self.set (&qfields::think, game::Fn (fnum::ad_func_episodegate_use));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1182,16 +1184,16 @@ void ad_func_bossgate ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_wall_on;
-	self.set (&qfields::ad_estate_on, G->ad_func_wall_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_wall_on));
 	// self.ad_estate_off = ad_func_wall_off;
-	self.set (&qfields::ad_estate_off, G->ad_func_wall_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_wall_off));
 	// self.ad_estate_use = ad_func_bossgate_use;
-	self.set (&qfields::ad_estate_use, G->ad_func_bossgate_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_bossgate_use));
 	// self.ad_estate_aframe = ad_func_bossgate_aframe;
-	self.set (&qfields::ad_estate_aframe, G->ad_func_bossgate_aframe);
+	self.set (&qfields::ad_estate_aframe, game::Fn (fnum::ad_func_bossgate_aframe));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -1200,7 +1202,7 @@ void ad_func_bossgate ()
 		return;
 	}
 	// self.think = ad_func_bossgate_use;
-	self.set (&qfields::think, G->ad_func_bossgate_use);
+	self.set (&qfields::think, game::Fn (fnum::ad_func_bossgate_use));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1353,9 +1355,9 @@ void ad_func_laser_on (Ent self)
 		qc::ad_misc_particle_on (self->ad_part_emitter);
 	}
 	// self.touch = ad_func_laser_touch;
-	self.set (&qfields::touch, G->ad_func_laser_touch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_func_laser_touch));
 	// self.think = ad_func_laser_think;
-	self.set (&qfields::think, G->ad_func_laser_think);
+	self.set (&qfields::think, game::Fn (fnum::ad_func_laser_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1538,12 +1540,12 @@ void ad_func_laser ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_laser_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_laser_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_laser_on));
 	// self.ad_estate_off = ad_func_laser_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_laser_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_laser_off));
 	// if (self.spawnflags & ad_ENT_STARTOFF) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -1632,7 +1634,7 @@ void ad_func_chaos_check (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_func_chaos_check;
-	self.set (&qfields::think, G->ad_func_chaos_check);
+	self.set (&qfields::think, game::Fn (fnum::ad_func_chaos_check));
 	// };
 }
 
@@ -1748,7 +1750,7 @@ void ad_func_skill_check (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_func_skill_check;
-	self.set (&qfields::think, G->ad_func_skill_check);
+	self.set (&qfields::think, game::Fn (fnum::ad_func_skill_check));
 	// };
 }
 
@@ -1922,7 +1924,7 @@ void ad_func_skill_startmove (Ent self)
 	const FnFrame frame (fnum::ad_func_skill_startmove);
 	int t0;
 	// self.ad_estate_use = ad_SUB_Null;
-	self.set (&qfields::ad_estate_use, G->ad_SUB_Null);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_SUB_Null));
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
 	t0 = QI (self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	self.set (&qfields::spawnflags, QF (t0));
@@ -1932,7 +1934,7 @@ void ad_func_skill_startmove (Ent self)
 	// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise2, self->volume, qk::ATTN_NORM);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_skill_finishmove);
-	qc::ad_SUB_CalcMove (self, self->pos2, self->speed, G->ad_func_skill_finishmove);
+	qc::ad_SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::ad_func_skill_finishmove));
 	// };
 }
 
@@ -2040,9 +2042,9 @@ void ad_func_skill (Ent self)
 		// self.ad_classtype = ad_CT_FUNCCHAOS;
 		self.set (&qfields::ad_classtype, qk::ad_CT_FUNCCHAOS);
 		// self.ad_touch2 = ad_func_chaos_touch;
-		self.set (&qfields::ad_touch2, G->ad_func_chaos_touch);
+		self.set (&qfields::ad_touch2, game::Fn (fnum::ad_func_chaos_touch));
 		// self.ad_th_wakeup = ad_func_chaos_check;
-		self.set (&qfields::ad_th_wakeup, G->ad_func_chaos_check);
+		self.set (&qfields::ad_th_wakeup, game::Fn (fnum::ad_func_chaos_check));
 		// if (self.style <= 0) self.style = 0;
 		if (self->style <= 0.0f)
 		{
@@ -2067,9 +2069,9 @@ void ad_func_skill (Ent self)
 	{
 		self.set (&qfields::ad_classtype, qk::ad_CT_FUNCSKILL);
 		// self.ad_touch2 = ad_func_skill_touch;
-		self.set (&qfields::ad_touch2, G->ad_func_skill_touch);
+		self.set (&qfields::ad_touch2, game::Fn (fnum::ad_func_skill_touch));
 		// self.ad_th_wakeup = ad_func_skill_check;
-		self.set (&qfields::ad_th_wakeup, G->ad_func_skill_check);
+		self.set (&qfields::ad_th_wakeup, game::Fn (fnum::ad_func_skill_check));
 		// if (self.style < ad_SKILL_EASY) self.style = ad_SKILL_EASY;
 		if (self->style < qk::ad_SKILL_EASY)
 		{
@@ -2125,19 +2127,19 @@ void ad_func_skill (Ent self)
 		// self.spawnflags = self.spawnflags | ad_FUNC_SKILLSTARTDIS;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_FUNC_SKILLSTARTDIS));
 		// self.use = ad_func_skill_startmove;
-		self.set (&qfields::use, G->ad_func_skill_startmove);
+		self.set (&qfields::use, game::Fn (fnum::ad_func_skill_startmove));
 		// else self.use = ad_func_skill_on;
 	}
 	else
 	{
-		self.set (&qfields::use, G->ad_func_skill_on);
+		self.set (&qfields::use, game::Fn (fnum::ad_func_skill_on));
 		// self.ad_estate_on = ad_func_skill_on;
 	}
-	self.set (&qfields::ad_estate_on, G->ad_func_skill_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_skill_on));
 	// self.ad_estate_off = ad_func_skill_off;
-	self.set (&qfields::ad_estate_off, G->ad_func_skill_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_skill_off));
 	// self.ad_estate_disable = ad_func_skill_disable;
-	self.set (&qfields::ad_estate_disable, G->ad_func_skill_disable);
+	self.set (&qfields::ad_estate_disable, game::Fn (fnum::ad_func_skill_disable));
 	// if (self.wait < 0) {
 	if (self->wait < 0.0f)
 	{
@@ -2145,11 +2147,11 @@ void ad_func_skill (Ent self)
 		self.set (&qfields::max_health, 0.0f);
 		self.set (&qfields::health, 0.0f);
 		// self.ad_th_die = ad_SUB_Null;
-		self.set (&qfields::ad_th_die, G->ad_SUB_Null);
+		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
 		// self.takedamage = ad_DAMAGE_NO;
 		self.set (&qfields::takedamage, 0.0f);
 		// self.touch = ad_SUB_Null;
-		self.set (&qfields::touch, G->ad_SUB_Null);
+		self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 		// else if (self.health != 0) {
 	}
 	else if (self->health != 0.0f)
@@ -2158,11 +2160,11 @@ void ad_func_skill (Ent self)
 		self.set (&qfields::max_health, 1.0f);
 		self.set (&qfields::health, 1.0f);
 		// self.ad_th_die = ad_func_skill_killed;
-		self.set (&qfields::ad_th_die, G->ad_func_skill_killed);
+		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_func_skill_killed));
 		// self.takedamage = ad_DAMAGE_YES;
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// self.touch = ad_SUB_Null;
-		self.set (&qfields::touch, G->ad_SUB_Null);
+		self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 		// else {
 		// self.health = self.max_health = 0;
 	}
@@ -2171,7 +2173,7 @@ void ad_func_skill (Ent self)
 		self.set (&qfields::max_health, 0.0f);
 		self.set (&qfields::health, 0.0f);
 		// self.ad_th_die = ad_SUB_Null;
-		self.set (&qfields::ad_th_die, G->ad_SUB_Null);
+		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
 		// self.takedamage = ad_DAMAGE_NO;
 		self.set (&qfields::takedamage, 0.0f);
 		// self.touch = self.ad_touch2;
@@ -2233,7 +2235,7 @@ void ad_func_bob_timer (Ent self)
 	int t0;
 	glm::vec3 v0;
 	// self.think = ad_func_bob_timer;
-	self.set (&qfields::think, G->ad_func_bob_timer);
+	self.set (&qfields::think, game::Fn (fnum::ad_func_bob_timer));
 	// if (self.ad_bsporigin) self.nextthink = self.ltime + 0.1;
 	if (self->ad_bsporigin != 0.0f)
 	{
@@ -2455,12 +2457,12 @@ void ad_func_bob ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_bob_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_bob_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_bob_on));
 	// self.ad_estate_off = ad_func_bob_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_bob_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_bob_off));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -2472,7 +2474,7 @@ void ad_func_bob ()
 		QCALLD (E (G->self)->ad_estate_on);
 		// self.think = ad_func_bob_timer;
 	}
-	game::self ().set (&qfields::think, G->ad_func_bob_timer);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_bob_timer));
 	// self.nextthink = time + 0.1 + self.delay;
 	t0 = QI ((G->time + 0.100000001f) + E (G->self)->delay);
 	game::self ().set (&qfields::nextthink, QF (t0));

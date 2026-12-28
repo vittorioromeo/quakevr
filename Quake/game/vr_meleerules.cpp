@@ -32,6 +32,13 @@ constexpr int VR_MeleeArc_Shown = 20434;
 constexpr int VR_MeleeArc_ShowSwing = 20435;
 constexpr int VR_MeleeArc_ShowSwings = 20436;
 constexpr int VR_MeleeArc_ShowLanded = 20437;
+constexpr int SUB_Null = 879;
+constexpr int tbaby_jump1 = 6170;
+constexpr int zombie_missile = 6352;
+constexpr int spikemine_Home = 6528;
+constexpr int armagon_stop1 = 6673;
+constexpr int eel_attack1 = 7273;
+constexpr int lavaman_fire1 = 7493;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -66,37 +73,37 @@ float VR_MeleeRule_Of (Ent m)
 		return 0.0f;
 	}
 	// if(m.th_melee == tbaby_jump1)
-	if (E (m)->th_melee == G->tbaby_jump1)
+	if (E (m)->th_melee == game::Fn (fnum::tbaby_jump1))
 	{
 		// return VR_MELEE_RULE_LEAP; // (the spawn's, the MG3 slime's)
 		return qk::VR_MELEE_RULE_LEAP;
 	}
 	// if(m.th_melee == zombie_missile || m.th_melee == armagon_stop1 || m.th_melee == spikemine_Home ||
-	t0 = QI (E (m)->th_melee == G->zombie_missile);
+	t0 = QI (E (m)->th_melee == game::Fn (fnum::zombie_missile));
 	if (!t0)
 	{
-		t1 = QI (E (m)->th_melee == G->armagon_stop1);
+		t1 = QI (E (m)->th_melee == game::Fn (fnum::armagon_stop1));
 	}
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
-		t1 = QI (E (m)->th_melee == G->spikemine_Home);
+		t1 = QI (E (m)->th_melee == game::Fn (fnum::spikemine_Home));
 	}
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
 		// m.th_melee == lavaman_fire1 || m.th_melee == eel_attack1 || m.th_melee == SUB_Null)
-		t1 = QI (E (m)->th_melee == G->lavaman_fire1);
+		t1 = QI (E (m)->th_melee == game::Fn (fnum::lavaman_fire1));
 	}
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
-		t1 = QI (E (m)->th_melee == G->eel_attack1);
+		t1 = QI (E (m)->th_melee == game::Fn (fnum::eel_attack1));
 	}
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
-		t1 = QI (E (m)->th_melee == G->SUB_Null);
+		t1 = QI (E (m)->th_melee == game::Fn (fnum::SUB_Null));
 	}
 	if (QF (t0) || QF (t1))
 	{
@@ -144,7 +151,7 @@ float VR_MeleeRule_Reach (Ent m)
 		return 250.0f;
 	}
 	// if(m.th_melee == tbaby_jump1)
-	if (E (m)->th_melee == G->tbaby_jump1)
+	if (E (m)->th_melee == game::Fn (fnum::tbaby_jump1))
 	{
 		// return 120;
 		return 120.0f;

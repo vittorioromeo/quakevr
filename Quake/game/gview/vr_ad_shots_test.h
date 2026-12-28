@@ -36,49 +36,28 @@ struct qgv_vr_ad_shots_test
 	int _1463[6];
 	float cvarh_vr_ad_pellet_speed; // 1469
 	float cvarh_vr_ad_pellet_spread; // 1470
-	int _1471[4043];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[3100];
+	int _1471[7146];
 	float vr_metal_hits; // 8617
 	float vr_splinters_sent; // 8618
 	int _8619[1];
 	float vr_ad_blood_sent; // 8620
 	game::Ent vr_ad_blood_watch; // 8621
 	float vr_ad_blood_watched; // 8622
-	int _8623[32];
-	game::Fn vr_crate; // 8655
-	int _8656[585];
+	int _8623[618];
 	float vr_sgib_blastserial; // 9241
 	int _9242[3010];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
-	int _12254[2972];
-	game::Fn VR_RifleLaser_Touch; // 15226
-	int _15227[4510];
-	game::Fn monster_army; // 19737
-	int _19738[4156];
+	int _12254[11640];
 	game::Ent ad_newmis; // 23894
 	int _23895[182];
 	float ad_playerprojsize; // 24077
-	int _24078[1529];
-	game::Fn ad_monster_army; // 25607
-	int _25608[10311];
-	game::Fn VR_AD_RocketBoom; // 35919
-	int _35920[53];
-	game::Fn AD_TestPelletPain; // 35973
-	int _35974[368];
-	game::Fn AD_ShotsPain; // 36342
-	game::Fn AD_ShotsReport; // 36343
-	game::Fn AD_ShotsFire; // 36344
-	int _36345[1];
+	int _24078[12268];
 	game::Ent adpellets_crate; // 36346
 	game::Ent adpellets_grunt; // 36347
 	float adpellets_metal; // 36348
 	float adpellets_wood; // 36349
 	float adpellets_blood; // 36350
-	game::Fn AD_PelletMat_Step; // 36351
 };
 
 #endif

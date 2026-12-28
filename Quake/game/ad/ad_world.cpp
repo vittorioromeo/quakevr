@@ -1463,7 +1463,7 @@ void ad_trigger_onlyregistered (Ent self)
 	// ad_InitTrigger ();
 	qc::ad_InitTrigger (self);
 	// self.touch = ad_trigger_onlyregistered_touch;
-	self.set (&qfields::touch, G->ad_trigger_onlyregistered_touch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_trigger_onlyregistered_touch));
 	// };
 }
 

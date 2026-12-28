@@ -25,9 +25,7 @@ struct qgv_ad_ad_part_generate
 	float ad_part_max; // 26038
 	int _26039[1];
 	game::Ent ad_part; // 26040
-	int _26041[76];
-	game::Fn ad_finish_particle; // 26117
-	int _26118[87];
+	int _26041[164];
 	int ad_DPP_FCIRCLE_RING; // 26205
 	int _26206[1];
 	int ad_DPP_BURSTSHOCKWAVE1; // 26207
@@ -73,16 +71,6 @@ struct qgv_ad_ad_part_generate
 	int ad_PART_DOTMED_GREY; // 26263
 	int ad_PART_DOTSML_GREY; // 26264
 	int ad_PART_TORCH1; // 26265
-	int _26266[3];
-	game::Fn ad_emit_particle; // 26269
-	int _26270[1];
-	game::Fn ad_emitdpp_particle; // 26271
-	game::Fn ad_emitdpp_fcircle; // 26272
-	game::Fn ad_pe_splash1; // 26273
-	int _26274[5];
-	game::Fn ad_emitepp_weather; // 26279
-	game::Fn ad_emit_weather_think; // 26280
-	game::Fn ad_emit_weather; // 26281
 };
 
 #endif

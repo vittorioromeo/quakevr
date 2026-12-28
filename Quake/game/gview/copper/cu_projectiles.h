@@ -26,20 +26,6 @@ struct qgv_copper_cu_projectiles
 	float cu_framecount; // 47728
 	int _47729[12];
 	float cu_trace_debug; // 47741
-	int _47742[195];
-	game::Fn cu_SUB_Null; // 47937
-	game::Fn cu_SUB_Remove; // 47938
-	int _47939[185];
-	game::Fn cu_projectile_passthru_think; // 48124
-	game::Fn cu_projectile_toss_think; // 48125
-	int _48126[3];
-	game::Fn cu_projectile_touch_null; // 48129
-	int _48130[10];
-	game::Fn cu_GrenadeForceBounceThink; // 48140
-	int _48141[39];
-	game::Fn cu_T_MissileTouch; // 48180
-	int _48181[12];
-	game::Fn cu_spike_touch; // 48193
 };
 
 #endif

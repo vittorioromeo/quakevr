@@ -28,28 +28,13 @@ struct qgv_ad_ad_mon_bossxxshub
 	float ad_intermission_running; // 23996
 	int _23997[14];
 	float ad_enemy_vis; // 24011
-	int _24012[12];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[171];
+	int _24012[184];
 	float ad_cinematic_running; // 24196
 	int _24197[646];
 	int ad_SOUND_REXP3; // 24843
 	int _24844[109];
 	int ad_MODEL_PROJ_SHUB1; // 24953
 	int ad_MODEL_PROJ_SHUB2; // 24954
-	int _24955[10262];
-	game::Fn ad_xxshub_idleframe; // 35217
-	game::Fn ad_xxshub_idle; // 35218
-	game::Fn ad_xxshub_attack1; // 35219
-	int _35220[1];
-	game::Fn ad_xxshub_shakeframe; // 35221
-	game::Fn ad_xxshub_attack2; // 35222
-	game::Fn ad_xxshub_pain; // 35223
-	int _35224[1];
-	game::Fn ad_xxshub_deathframe; // 35225
-	game::Fn ad_xxshub_die; // 35226
-	game::Fn ad_xxshub_wakeup; // 35227
-	game::Fn ad_xxshub_start; // 35228
 };
 
 #endif

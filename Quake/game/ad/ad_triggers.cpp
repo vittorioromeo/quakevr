@@ -146,6 +146,13 @@ constexpr int ad_trigger_tsound_syncalpha = 10924;
 constexpr int ad_trigger_touchsound = 10925;
 constexpr int ad_trigger_void_touch = 10926;
 constexpr int ad_trigger_void = 10927;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_TargetMovedirReturn = 9734;
+constexpr int ad_entity_state_use = 9790;
+constexpr int ad_Explode_Grenade = 10249;
+constexpr int ad_trigger_bmodel_anytouch = 10829;
+constexpr int ad_trigger_bmodel_off = 10834;
+constexpr int ad_trigger_bmodel_disable = 10835;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -442,7 +449,7 @@ void ad_trigger_remove_bubble (Ent self)
 		return;
 	}
 	// self.touch = ad_SUB_Null;
-	self.set (&qfields::touch, G->ad_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// if (self.owner.ad_bubble_count > 0)
 	if (E (self->owner)->ad_bubble_count > 0.0f)
 	{
@@ -582,12 +589,12 @@ void ad_trigger_spawn_bubbles (Ent self)
 		t0 = t0 + t1;
 		Ent (ad_bubble).set (&qfields::nextthink, t0);
 		// ad_bubble.think = ad_trigger_update_bubble;
-		Ent (ad_bubble).set (&qfields::think, G->ad_trigger_update_bubble);
+		Ent (ad_bubble).set (&qfields::think, game::Fn (fnum::ad_trigger_update_bubble));
 		// ad_bubble.touch = ad_trigger_remove_bubble;
-		Ent (ad_bubble).set (&qfields::touch, G->ad_trigger_remove_bubble);
+		Ent (ad_bubble).set (&qfields::touch, game::Fn (fnum::ad_trigger_remove_bubble));
 	}
 	// self.think = ad_trigger_spawn_bubbles;
-	self.set (&qfields::think, G->ad_trigger_spawn_bubbles);
+	self.set (&qfields::think, game::Fn (fnum::ad_trigger_spawn_bubbles));
 	// self.nextthink = time + self.yaw_speed + random()*self.yaw_speed;
 	t0 = G->time + self->yaw_speed;
 	F (OFS_RETURN) = qbi::random ();
@@ -765,7 +772,7 @@ void ad_trigger_teleport_sound (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_trigger_teleport_sound;
-	self.set (&qfields::think, G->ad_trigger_teleport_sound);
+	self.set (&qfields::think, game::Fn (fnum::ad_trigger_teleport_sound));
 	// if (self.owner.ad_estate != self.ad_estate) {
 	if (E (self->owner)->ad_estate != self->ad_estate)
 	{
@@ -856,7 +863,7 @@ void ad_trigger_teleport_use ()
 	// self.nextthink = time + 0.2;
 	game::self ().set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = ad_SUB_Null;
-	game::self ().set (&qfields::think, G->ad_SUB_Null);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// };
 }
 
@@ -1447,19 +1454,19 @@ void ad_trigger_teleport ()
 	// ad_trigger_dmgsetup(0);
 	qc::ad_trigger_dmgsetup (game::self (), 0.0f);
 	// self.touch = ad_trigger_teleport_touch;
-	game::self ().set (&qfields::touch, G->ad_trigger_teleport_touch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_trigger_teleport_touch));
 	// self.solid = ad_SOLID_TRIGGER;
 	game::self ().set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (G->self, E (G->self)->ad_bbmins, E (G->self)->ad_bbmaxs);
 	// self.ad_estate_on = ad_trigger_teleport_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_trigger_teleport_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_trigger_teleport_on));
 	// self.ad_estate_off = ad_trigger_teleport_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_trigger_teleport_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_trigger_teleport_off));
 	// self.ad_estate_use = ad_trigger_teleport_use;
-	game::self ().set (&qfields::ad_estate_use, G->ad_trigger_teleport_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_teleport_use));
 	// self.use = ad_entity_state_use;
-	game::self ().set (&qfields::use, G->ad_entity_state_use);
+	game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	// if (self.spawnflags & ad_TRIG_TELEALWAYSON) self.ad_estate_on();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_TELEALWAYSON) != 0.0f)
 	{
@@ -1498,10 +1505,10 @@ void ad_trigger_teleport ()
 		// self.ad_attachment.nextthink = time + 1;
 		Ent (E (G->self)->ad_attachment).set (&qfields::nextthink, G->time + 1.0f);
 		// self.ad_attachment.think = ad_trigger_teleport_sound;
-		Ent (E (G->self)->ad_attachment).set (&qfields::think, G->ad_trigger_teleport_sound);
+		Ent (E (G->self)->ad_attachment).set (&qfields::think, game::Fn (fnum::ad_trigger_teleport_sound));
 	}
 	// self.think = ad_trigger_teleport_setup;
-	game::self ().set (&qfields::think, G->ad_trigger_teleport_setup);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_trigger_teleport_setup));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1662,7 +1669,7 @@ void ad_trigger_changelevel_fire ()
 		return;
 	}
 	// self.think = ad_trigger_changelevel_finish;
-	game::self ().set (&qfields::think, G->ad_trigger_changelevel_finish);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_trigger_changelevel_finish));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f + VR_LevelExitFade ()); // (the view covered first)
 	// };
@@ -1718,14 +1725,14 @@ void ad_trigger_changelevel ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_fire = ad_trigger_changelevel_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_changelevel_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_changelevel_fire));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// self.think = ad_trigger_changelevel_setup;
-	game::self ().set (&qfields::think, G->ad_trigger_changelevel_setup);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_trigger_changelevel_setup));
 	// self.nextthink = time + 1;
 	game::self ().set (&qfields::nextthink, G->time + 1.0f);
 	// };
@@ -1801,7 +1808,7 @@ void ad_trigger_setskill ()
 	t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_MONSTERS);
 	game::self ().set (&qfields::spawnflags, t0);
 	// self.ad_estate_fire = ad_trigger_setskill_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_setskill_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_setskill_fire));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };
@@ -1965,7 +1972,7 @@ void ad_trigger_rune ()
 		return;
 	}
 	// self.ad_estate_fire = ad_trigger_rune_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_rune_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_rune_fire));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };
@@ -2130,9 +2137,9 @@ void ad_trigger_push ()
 		game::self ().set (&qfields::wait, -1.0f);
 	}
 	// self.ad_estate_fire = ad_trigger_push_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_push_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_push_fire));
 	// self.touch = ad_trigger_bmodel_anytouch;
-	game::self ().set (&qfields::touch, G->ad_trigger_bmodel_anytouch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_trigger_bmodel_anytouch));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };
@@ -2537,7 +2544,7 @@ void ad_trigger_ladder ()
 		game::self ().set (&qfields::skin, -16.0f);
 	}
 	// self.ad_estate_fire = ad_trigger_ladder_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_ladder_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_ladder_fire));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// VR_AD_LadderSpawned();
@@ -2730,10 +2737,10 @@ void ad_trigger_fallspeed ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_fire = ad_trigger_fallspeed_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_fallspeed_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_fallspeed_fire));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };
@@ -2909,10 +2916,10 @@ void ad_trigger_maxhp ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_fire = ad_trigger_maxhp_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_maxhp_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_maxhp_fire));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };
@@ -3230,10 +3237,10 @@ void ad_trigger_gravity ()
 	}
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_fire = ad_trigger_gravity_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_gravity_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_gravity_fire));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };
@@ -3450,7 +3457,7 @@ void ad_trigger_velocity_fire ()
 		if (t0 && self->dmg_take)
 		{
 			// self.ad_bmodel_act.think = ad_Explode_Grenade;
-			self->ad_bmodel_act.set (&qfields::think, G->ad_Explode_Grenade);
+			self->ad_bmodel_act.set (&qfields::think, game::Fn (fnum::ad_Explode_Grenade));
 			// self.ad_bmodel_act.nextthink = time;
 			self->ad_bmodel_act.set (&qfields::nextthink, G->time);
 		}
@@ -3476,9 +3483,9 @@ void ad_trigger_velocity_setup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_velocity_setup);
 	// self.ad_estate_fire = ad_trigger_velocity_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_velocity_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_velocity_fire));
 	// self.touch = ad_trigger_bmodel_anytouch;
-	game::self ().set (&qfields::touch, G->ad_trigger_bmodel_anytouch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_trigger_bmodel_anytouch));
 	// self.delay = 0; // Reset delay variable
 	game::self ().set (&qfields::delay, 0.0f);
 	// ad_trigger_bmodel_setup();
@@ -3542,7 +3549,7 @@ void ad_trigger_velocity ()
 	if (E (G->self)->delay > 0.0f)
 	{
 		// self.think = ad_trigger_velocity_setup;
-		game::self ().set (&qfields::think, G->ad_trigger_velocity_setup);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_trigger_velocity_setup));
 		// self.nextthink = time + self.delay;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
 		// };
@@ -3762,7 +3769,7 @@ void ad_trigger_takeartifact ()
 	// self.spawnflags = self.spawnflags | ad_TRIG_NODAMAGE;
 	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_TRIG_NODAMAGE));
 	// self.ad_estate_fire = ad_trigger_takeartifact_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_takeartifact_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_takeartifact_fire));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };
@@ -3823,7 +3830,7 @@ void ad_trigger_giveitem_fire ()
 			if ((float)((int)E (E (G->self)->enemy)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 			{
 				// if (self.enemy.ad_touch2 != ad_SUB_Null) {
-				if (E (E (G->self)->enemy)->ad_touch2 != G->ad_SUB_Null)
+				if (E (E (G->self)->enemy)->ad_touch2 != game::Fn (fnum::ad_SUB_Null))
 				{
 					// other = self.ad_bmodel_act;
 					G->other = E (G->self)->ad_bmodel_act;
@@ -3907,7 +3914,7 @@ void ad_trigger_giveitems ()
 	// self.spawnflags = self.spawnflags | ad_TRIG_NODAMAGE;
 	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_TRIG_NODAMAGE));
 	// self.ad_estate_fire = ad_trigger_giveitem_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_giveitem_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_giveitem_fire));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };
@@ -4026,14 +4033,14 @@ void ad_trigger_fog_waitforcontrol ()
 	if (G->ad_fog_control.bits () && G->ad_fog_active)
 	{
 		// self.ad_estate_fire = ad_trigger_fog_fire;
-		game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_fog_fire);
+		game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_fog_fire));
 		// ad_trigger_bmodel_setup();
 		qc::ad_trigger_bmodel_setup ();
 		// };
 		return;
 	}
 	// self.think = ad_trigger_fog_waitforcontrol;
-	game::self ().set (&qfields::think, G->ad_trigger_fog_waitforcontrol);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_trigger_fog_waitforcontrol));
 	// self.nextthink = time + 0.1 + random();
 	t0 = G->time + 0.100000001f;
 	t0 = t0 + qbi::random ();
@@ -4227,14 +4234,14 @@ void ad_trigger_skyfog_waitforcontrol ()
 	if (G->ad_skyfog_control.bits () && G->ad_skyfog_active)
 	{
 		// self.ad_estate_fire = ad_trigger_skyfog_fire;
-		game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_skyfog_fire);
+		game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_skyfog_fire));
 		// ad_trigger_bmodel_setup();
 		qc::ad_trigger_bmodel_setup ();
 		// };
 		return;
 	}
 	// self.think = ad_trigger_skyfog_waitforcontrol;
-	game::self ().set (&qfields::think, G->ad_trigger_skyfog_waitforcontrol);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_trigger_skyfog_waitforcontrol));
 	// self.nextthink = time + 0.1 + random();
 	t0 = G->time + 0.100000001f;
 	t0 = t0 + qbi::random ();
@@ -4397,9 +4404,9 @@ void ad_trigger_monsternojump ()
 	                   (float)((int)(float)((int)E (G->self)->spawnflags | (int)qk::ad_TRIG_ALWAYTOUCH) |
 	                           (int)qk::ad_TRIG_NODAMAGE));
 	// self.ad_estate_fire = ad_trigger_monsternojump_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_monsternojump_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_monsternojump_fire));
 	// self.touch = ad_trigger_bmodel_anytouch;
-	game::self ().set (&qfields::touch, G->ad_trigger_bmodel_anytouch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_trigger_bmodel_anytouch));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };
@@ -4503,10 +4510,10 @@ void ad_trigger_monsterdrop (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_monsterdrop_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_monsterdrop_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_monsterdrop_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -4715,9 +4722,9 @@ void ad_trigger_monsterjump ()
 	                   (float)((int)(float)((int)E (G->self)->spawnflags | (int)qk::ad_TRIG_ALWAYTOUCH) |
 	                           (int)qk::ad_TRIG_NODAMAGE));
 	// self.ad_estate_fire = ad_trigger_monsterjump_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_monsterjump_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_monsterjump_fire));
 	// self.touch = ad_trigger_bmodel_anytouch;
-	game::self ().set (&qfields::touch, G->ad_trigger_bmodel_anytouch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_trigger_bmodel_anytouch));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// if (self.target != "") {
@@ -4730,7 +4737,7 @@ void ad_trigger_monsterjump ()
 		t0 = t0 + qbi::random ();
 		game::self ().set (&qfields::nextthink, t0);
 		// self.think = ad_TargetMovedirReturn;
-		game::self ().set (&qfields::think, G->ad_TargetMovedirReturn);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_TargetMovedirReturn));
 	}
 	// };
 }
@@ -4872,9 +4879,9 @@ void ad_trigger_monsterturret ()
 	                   (float)((int)(float)((int)E (G->self)->spawnflags | (int)qk::ad_TRIG_ALWAYTOUCH) |
 	                           (int)qk::ad_TRIG_NODAMAGE));
 	// self.ad_estate_fire = ad_trigger_monsterturret_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_monsterturret_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_monsterturret_fire));
 	// self.touch = ad_trigger_bmodel_anytouch;
-	game::self ().set (&qfields::touch, G->ad_trigger_bmodel_anytouch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_trigger_bmodel_anytouch));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };
@@ -5034,21 +5041,21 @@ void ad_trigger_hurt ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_trigger_hurt_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_trigger_hurt_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_trigger_hurt_on));
 	// self.ad_estate_off = ad_trigger_bmodel_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_trigger_bmodel_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_trigger_bmodel_off));
 	// self.ad_estate_disable = ad_trigger_bmodel_disable;
-	game::self ().set (&qfields::ad_estate_disable, G->ad_trigger_bmodel_disable);
+	game::self ().set (&qfields::ad_estate_disable, game::Fn (fnum::ad_trigger_bmodel_disable));
 	// if (self.dmg > 0) {
 	if (E (G->self)->dmg > 0.0f)
 	{
 		// self.ad_estate_fire = ad_trigger_hurt_fire;
-		game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_hurt_fire);
+		game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_hurt_fire));
 		// self.touch = ad_trigger_bmodel_anytouch;
-		game::self ().set (&qfields::touch, G->ad_trigger_bmodel_anytouch);
+		game::self ().set (&qfields::touch, game::Fn (fnum::ad_trigger_bmodel_anytouch));
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
@@ -5308,18 +5315,18 @@ void ad_trigger_heal ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_trigger_heal_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_trigger_heal_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_trigger_heal_on));
 	// self.ad_estate_off = ad_trigger_bmodel_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_trigger_bmodel_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_trigger_bmodel_off));
 	// self.ad_estate_disable = ad_trigger_bmodel_disable;
-	game::self ().set (&qfields::ad_estate_disable, G->ad_trigger_bmodel_disable);
+	game::self ().set (&qfields::ad_estate_disable, game::Fn (fnum::ad_trigger_bmodel_disable));
 	// self.ad_estate_reset = ad_trigger_heal_reset;
-	game::self ().set (&qfields::ad_estate_reset, G->ad_trigger_heal_reset);
+	game::self ().set (&qfields::ad_estate_reset, game::Fn (fnum::ad_trigger_heal_reset));
 	// self.touch = ad_trigger_heal_touch;
-	game::self ().set (&qfields::touch, G->ad_trigger_heal_touch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_trigger_heal_touch));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -5462,11 +5469,11 @@ void ad_trigger_tsound_disable (Ent self)
 		// self.ltime = time;
 		self.set (&qfields::ltime, G->time);
 		// self.think = ad_trigger_tsound_fade;
-		self.set (&qfields::think, G->ad_trigger_tsound_fade);
+		self.set (&qfields::think, game::Fn (fnum::ad_trigger_tsound_fade));
 		// self.nextthink = time + ad_FADEMODEL_TIME;
 		self.set (&qfields::nextthink, G->time + 0.00999999978f);
 		// self.ad_sound_emitter.think = ad_trigger_tsound_drain;
-		self->ad_sound_emitter.set (&qfields::think, G->ad_trigger_tsound_drain);
+		self->ad_sound_emitter.set (&qfields::think, game::Fn (fnum::ad_trigger_tsound_drain));
 		// self.ad_sound_emitter.nextthink = time + self.super_time;
 		self->ad_sound_emitter.set (&qfields::nextthink, G->time + self->super_time);
 	}
@@ -5635,23 +5642,23 @@ void ad_trigger_touchsound ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_trigger_tsound_on;
-	self.set (&qfields::ad_estate_on, G->ad_trigger_tsound_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_trigger_tsound_on));
 	// self.ad_estate_off = ad_trigger_bmodel_off;
-	self.set (&qfields::ad_estate_off, G->ad_trigger_bmodel_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_trigger_bmodel_off));
 	// self.ad_estate_disable = ad_trigger_tsound_disable;
-	self.set (&qfields::ad_estate_disable, G->ad_trigger_tsound_disable);
+	self.set (&qfields::ad_estate_disable, game::Fn (fnum::ad_trigger_tsound_disable));
 	// self.touch = ad_trigger_tsound_touch;
-	self.set (&qfields::touch, G->ad_trigger_tsound_touch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_trigger_tsound_touch));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (self->ad_estate_off);
 	}
 	// self.think = ad_trigger_tsound_syncalpha;
-	self.set (&qfields::think, G->ad_trigger_tsound_syncalpha);
+	self.set (&qfields::think, game::Fn (fnum::ad_trigger_tsound_syncalpha));
 	// self.nextthink = time + 0.1 + random();
 	t0 = G->time + 0.100000001f;
 	t0 = t0 + qbi::random ();
@@ -5959,10 +5966,10 @@ void ad_trigger_void (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.touch = ad_trigger_void_touch;
-	self.set (&qfields::touch, G->ad_trigger_void_touch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_trigger_void_touch));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate = ad_ESTATE_OFF;
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{

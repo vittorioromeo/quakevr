@@ -53,6 +53,7 @@ constexpr int plat2_use = 7961;
 constexpr int plat2_center_touch = 7962;
 constexpr int plat2_crush = 7963;
 constexpr int func_new_plat = 7964;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -102,7 +103,7 @@ void dn_and_wait_hit_bottom (Ent self)
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.think = dn_and_wait_go_up;
-	self.set (&qfields::think, G->dn_and_wait_go_up);
+	self.set (&qfields::think, game::Fn (fnum::dn_and_wait_go_up));
 	// self.nextthink = self.ltime + self.health;
 	t0 = QI (self->ltime + self->health);
 	self.set (&qfields::nextthink, QF (t0));
@@ -133,7 +134,7 @@ void dn_and_wait_go_up (Ent self)
 	// self.state = STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
 	// SUB_CalcMove (self.pos1, self.speed, dn_and_wait_hit_top);
-	qc::SUB_CalcMove (self, self->pos1, self->speed, G->dn_and_wait_hit_top);
+	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::dn_and_wait_hit_top));
 	// };
 }
 
@@ -217,7 +218,7 @@ void toggle_go_down (Ent self)
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos2, self.speed, toggle_hit_bottom);
-	qc::SUB_CalcMove (self, self->pos2, self->speed, G->toggle_hit_bottom);
+	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::toggle_hit_bottom));
 	// };
 }
 
@@ -231,7 +232,7 @@ void toggle_go_up (Ent self)
 	// self.state = STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
 	// SUB_CalcMove (self.pos1, self.speed, toggle_hit_top);
-	qc::SUB_CalcMove (self, self->pos1, self->speed, G->toggle_hit_top);
+	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::toggle_hit_top));
 	// };
 }
 
@@ -320,7 +321,7 @@ void elvtr_go (Ent self)
 	// self.state = STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
 	// SUB_CalcMove (self.elevatorDestination, self.speed, elvtr_stop);
-	qc::SUB_CalcMove (self, self->elevatorDestination, self->speed, G->elvtr_stop);
+	qc::SUB_CalcMove (self, self->elevatorDestination, self->speed, game::Fn (fnum::elvtr_stop));
 	// self.elevatorLastUse = time;
 	self.set (&qfields::elevatorLastUse, G->time);
 	// };
@@ -432,7 +433,7 @@ void plat2_spawn_inside_trigger (Ent self)
 	// trigger = spawn();
 	trigger = bi::spawn ().ofs ();
 	// trigger.touch = plat2_center_touch;
-	Ent (trigger).set (&qfields::touch, G->plat2_center_touch);
+	Ent (trigger).set (&qfields::touch, game::Fn (fnum::plat2_center_touch));
 	// trigger.movetype = MOVETYPE_NONE;
 	Ent (trigger).set (&qfields::movetype, 0.0f);
 	// trigger.solid = SOLID_TRIGGER;
@@ -488,7 +489,7 @@ void plat2_hit_top (Ent self)
 	if (self->plat2Called == 1.0f)
 	{
 		// self.think = plat2_go_down;
-		self.set (&qfields::think, G->plat2_go_down);
+		self.set (&qfields::think, game::Fn (fnum::plat2_go_down));
 		// self.nextthink = self.ltime + 1.5;
 		self.set (&qfields::nextthink, self->ltime + 1.5f);
 		// self.plat2Called = 0;
@@ -502,7 +503,7 @@ void plat2_hit_top (Ent self)
 	if (!QI ((float)((int)self->spawnflags & (int)qk::START_AT_TOP)))
 	{
 		// self.think = plat2_go_down;
-		self.set (&qfields::think, G->plat2_go_down);
+		self.set (&qfields::think, game::Fn (fnum::plat2_go_down));
 		// self.nextthink = self.ltime + self.delay;
 		t0 = QI (self->ltime + self->delay);
 		self.set (&qfields::nextthink, QF (t0));
@@ -528,7 +529,7 @@ void plat2_hit_bottom (Ent self)
 	if (self->plat2Called == 1.0f)
 	{
 		// self.think = plat2_go_up;
-		self.set (&qfields::think, G->plat2_go_up);
+		self.set (&qfields::think, game::Fn (fnum::plat2_go_up));
 		// self.nextthink = self.ltime + 1.5;
 		self.set (&qfields::nextthink, self->ltime + 1.5f);
 		// self.plat2Called = 0;
@@ -542,7 +543,7 @@ void plat2_hit_bottom (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::START_AT_TOP) != 0.0f)
 	{
 		// self.think = plat2_go_up;
-		self.set (&qfields::think, G->plat2_go_up);
+		self.set (&qfields::think, game::Fn (fnum::plat2_go_up));
 		// self.nextthink = self.ltime + self.delay;
 		t0 = QI (self->ltime + self->delay);
 		self.set (&qfields::nextthink, QF (t0));
@@ -562,7 +563,7 @@ void plat2_go_down (Ent self)
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos2, self.speed, plat2_hit_bottom);
-	qc::SUB_CalcMove (self, self->pos2, self->speed, G->plat2_hit_bottom);
+	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::plat2_hit_bottom));
 	// };
 }
 
@@ -576,7 +577,7 @@ void plat2_go_up (Ent self)
 	// self.state = STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
 	// SUB_CalcMove (self.pos1, self.speed, plat2_hit_top);
-	qc::SUB_CalcMove (self, self->pos1, self->speed, G->plat2_hit_top);
+	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::plat2_hit_top));
 	// };
 }
 
@@ -592,7 +593,7 @@ void plat2_use (Ent self)
 		self.set (&qfields::state, self->state - 10.0f);
 	}
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// };
 }
 
@@ -902,9 +903,9 @@ void func_new_plat (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::DN_N_WAIT) != 0.0f)
 	{
 		// self.use = dn_and_wait_use;
-		self.set (&qfields::use, G->dn_and_wait_use);
+		self.set (&qfields::use, game::Fn (fnum::dn_and_wait_use));
 		// self.blocked = dn_and_wait_crush;
-		self.set (&qfields::blocked, G->dn_and_wait_crush);
+		self.set (&qfields::blocked, game::Fn (fnum::dn_and_wait_crush));
 		// if(negativeHeight == 1)
 		if (negativeHeight == 1.0f)
 		{
@@ -933,9 +934,9 @@ void func_new_plat (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::PLT_TOGGLE) != 0.0f)
 	{
 		// self.use = toggle_use;
-		self.set (&qfields::use, G->toggle_use);
+		self.set (&qfields::use, game::Fn (fnum::toggle_use));
 		// self.blocked = toggle_crush;
-		self.set (&qfields::blocked, G->toggle_crush);
+		self.set (&qfields::blocked, game::Fn (fnum::toggle_crush));
 		// if(negativeHeight == 1)
 		if (negativeHeight == 1.0f)
 		{
@@ -987,9 +988,9 @@ void func_new_plat (Ent self)
 			self.set (&qfields::elevatorOnFloor, 0.0f);
 			// self.use = elvtr_use;
 		}
-		self.set (&qfields::use, G->elvtr_use);
+		self.set (&qfields::use, game::Fn (fnum::elvtr_use));
 		// self.blocked = elvtr_crush;
-		self.set (&qfields::blocked, G->elvtr_crush);
+		self.set (&qfields::blocked, game::Fn (fnum::elvtr_crush));
 		// };
 		return;
 	}
@@ -1036,7 +1037,7 @@ void func_new_plat (Ent self)
 		if (QI (QCPP_SNE (self->targetname, I (616))))
 		{
 			// self.use = plat2_use;
-			self.set (&qfields::use, G->plat2_use);
+			self.set (&qfields::use, game::Fn (fnum::plat2_use));
 			// self.state = self.state + 10;
 			self.set (&qfields::state, self->state + 10.0f);
 		}

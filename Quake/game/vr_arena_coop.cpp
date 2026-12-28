@@ -18,6 +18,13 @@
 #include "../vr/vr_fallencam.hpp"
 #include "../vr/vr_hull.hpp"
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int SUB_Null = 879;
+constexpr int VR_ARENA_ManagerThink = 20670;
+} // namespace fnum
+
 namespace bi = game::bi;
 using game::Ent;
 using game::Str;
@@ -78,7 +85,7 @@ enum Key // (.vr_fallen_keys)
 [[nodiscard]] bool waveOn ()
 {
 	QCPP_VM ();
-	return G->ar_down == 0.0f && G->ar_mgr->think == G->VR_ARENA_ManagerThink;
+	return G->ar_down == 0.0f && G->ar_mgr->think == game::Fn (fnum::VR_ARENA_ManagerThink);
 }
 
 // Who has a camera of their own: a client (a bot has none).
@@ -163,7 +170,7 @@ void lookOn (Ent p)
 	p.set (&qfields::waterlevel, 0.0f); // (nothing sets either again: noclip)
 	p.set (&qfields::solid, 0.0f); // SOLID_NOT
 	p.set (&qfields::takedamage, 0.0f);
-	p.set (&qfields::think, G->SUB_Null); // (a gibbed one's head rolling)
+	p.set (&qfields::think, game::Fn (fnum::SUB_Null)); // (a gibbed one's head rolling)
 	p.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	p.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, eyes));
 	bi::setsize (p, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));

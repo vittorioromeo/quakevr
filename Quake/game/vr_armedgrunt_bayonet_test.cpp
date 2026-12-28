@@ -48,6 +48,7 @@ constexpr int VR_AGBY_SpawnOne = 20962;
 constexpr int VR_AGBY_StripFrame = 20963;
 constexpr int VR_AGBY_LoopStop = 20964;
 constexpr int VR_AGBY_LoopFrame = 20965;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -868,7 +869,7 @@ void VR_AGBY_StripFrame ()
 	if (G->vr_agby_shot >= qk::VR_AGBY_SHOTS)
 	{
 		// g.think = SUB_Null; // (held after: nothing more of its AI)
-		Ent (g_).set (&qfields::think, G->SUB_Null);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// g.nextthink = -1;
 		Ent (g_).set (&qfields::nextthink, -1.0f);
 		// VR_AGT_Print("agbystrip: done");

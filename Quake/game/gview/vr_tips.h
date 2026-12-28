@@ -12,10 +12,6 @@ struct qgv_vr_tips
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[11630];
-	game::Fn VR_Tip_Retry; // 11662
-	int _11663[1];
-	game::Fn VR_Tip_Use; // 11664
 };
 
 #endif

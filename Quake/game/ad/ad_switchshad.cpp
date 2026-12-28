@@ -32,6 +32,7 @@ constexpr int ad_func_shadow_setup_controller = 10020;
 constexpr int ad_func_shadow_on = 10021;
 constexpr int ad_func_shadow_off = 10022;
 constexpr int ad_func_shadow = 10023;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -120,7 +121,7 @@ void ad_func_shadow_controller ()
 	const FnFrame frame (fnum::ad_func_shadow_controller);
 	int t1;
 	// self.think = ad_func_shadow_controller;
-	game::self ().set (&qfields::think, G->ad_func_shadow_controller);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_shadow_controller));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (self.ad_estate != self.owner.ad_estate) {
@@ -184,7 +185,7 @@ void ad_func_shadow_setup_controller (Ent self)
 	// self.ad_switchfader.state = 0;
 	self->ad_switchfader.set (&qfields::state, 0.0f);
 	// self.ad_switchfader.think = ad_func_shadow_controller;
-	self->ad_switchfader.set (&qfields::think, G->ad_func_shadow_controller);
+	self->ad_switchfader.set (&qfields::think, game::Fn (fnum::ad_func_shadow_controller));
 	// self.ad_switchfader.nextthink = time + 0.1;
 	self->ad_switchfader.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -286,12 +287,12 @@ void ad_func_shadow ()
 	}
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_shadow_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_shadow_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_shadow_on));
 	// self.ad_estate_off = ad_func_shadow_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_shadow_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_shadow_off));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{

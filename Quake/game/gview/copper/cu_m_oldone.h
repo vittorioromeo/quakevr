@@ -32,19 +32,6 @@ struct qgv_copper_cu_m_oldone
 	int _47735[13];
 	float cu_intermission; // 47748
 	float cu_intermission_exittime; // 47749
-	int _47750[2600];
-	game::Fn cu_old_idle1; // 50350
-	int _50351[45];
-	game::Fn cu_old_thrash1; // 50396
-	int _50397[20];
-	game::Fn cu_shub_dudecycle; // 50417
-	int _50418[1];
-	game::Fn cu_shub_finale_2; // 50419
-	game::Fn cu_shub_finale_3; // 50420
-	int _50421[2];
-	game::Fn cu_shub_die; // 50423
-	game::Fn cu_shub_use; // 50424
-	game::Fn cu_shub_pain; // 50425
 };
 
 #endif

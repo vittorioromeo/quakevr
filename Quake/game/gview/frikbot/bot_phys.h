@@ -24,9 +24,7 @@ struct qgv_frikbot_bot_phys
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[46];
 	game::Str string_null; // 680
-	int _681[4833];
-	game::Fn SUB_Null; // 5514
-	int _5515[18048];
+	int _681[22882];
 	float real_frametime; // 23563
 	int _23564[6];
 	float sv_friction; // 23570
@@ -36,12 +34,6 @@ struct qgv_frikbot_bot_phys
 	float sv_stopspeed; // 23574
 	int _23575[37];
 	float bot_pmove; // 23612
-	int _23613[161];
-	game::Fn RemoveThud; // 23774
-	int _23775[3];
-	game::Fn PostPhysics; // 23778
-	int _23779[2];
-	game::Fn PostPmoveWalk; // 23781
 };
 
 #endif

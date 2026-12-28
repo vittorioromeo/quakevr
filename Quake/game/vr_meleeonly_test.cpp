@@ -36,6 +36,8 @@ constexpr int VR_MOT_Make = 4589;
 constexpr int VR_MOT_Offer = 4590;
 constexpr int VR_MOT_Eligible = 4591;
 constexpr int VR_MeleeOnlyTest_Run = 4592;
+constexpr int PlaceItem = 803;
+constexpr int VR_PickupObj_Place = 828;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -204,13 +206,13 @@ Ent VR_MOT_Make (Ent pl, float k)
 		qc::item_shells (game::self ());
 		// if(w.think == PlaceItem)
 	}
-	if (E (w)->think == G->PlaceItem)
+	if (E (w)->think == game::Fn (fnum::PlaceItem))
 	{
 		// w.think(); // (placed now, not 0.2 s later)
 		QCALLD (E (w)->think);
 	}
 	// if(w.think2 == VR_PickupObj_Place)
-	if (E (w)->think2 == G->VR_PickupObj_Place)
+	if (E (w)->think2 == game::Fn (fnum::VR_PickupObj_Place))
 	{
 		// w.think2(); // (made an object now: Item Pickup Mode's)
 		QCALLD (E (w)->think2);

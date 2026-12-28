@@ -9,10 +9,6 @@ struct qgv_vr_mg_rotate
 {
 	int _0[28];
 	game::Ent self; // 28
-	int _29[10463];
-	game::Fn MG_rotate_object_continuously_tick; // 10492
-	game::Fn MG_rotate_object_tween_tick; // 10493
-	game::Fn MG_rotate_object_continuously_use; // 10494
 };
 
 #endif

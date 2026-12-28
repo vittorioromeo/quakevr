@@ -23,45 +23,8 @@ struct qgv_copper_cu_m_hknight
 	float cu_skill; // 47734
 	int _47735[7];
 	float cu_enemy_vis; // 47742
-	int _47743[251];
-	game::Fn cu_CheckAttack; // 47994
-	int _47995[198];
-	game::Fn cu_spike_touch; // 48193
-	int _48194[1699];
-	game::Fn cu_hknight_stand1; // 49893
-	int _49894[8];
-	game::Fn cu_hknight_walk1; // 49902
-	int _49903[19];
-	game::Fn cu_hknight_run1; // 49922
-	int _49923[7];
-	game::Fn cu_hknight_pain1; // 49930
-	int _49931[6];
-	game::Fn cu_hknight_die1; // 49937
-	int _49938[11];
-	game::Fn cu_hknight_dieb1; // 49949
-	int _49950[8];
-	game::Fn cu_hknight_die; // 49958
-	int _49959[3];
-	game::Fn cu_hknight_magicnm1; // 49962
-	int _49963[16];
-	game::Fn cu_hknight_magicc1; // 49979
-	int _49980[10];
-	game::Fn cu_hknight_magicc6nm; // 49990
-	int _49991[5];
-	game::Fn cu_hknight_char_a1; // 49996
-	int _49997[21];
-	game::Fn cu_hknight_slice1; // 50018
-	int _50019[9];
-	game::Fn cu_hknight_smash1; // 50028
-	int _50029[10];
-	game::Fn cu_hknight_watk1; // 50039
-	int _50040[23];
-	game::Fn cu_hknight_pain; // 50063
+	int _47743[2321];
 	float cu_hknight_type; // 50064
-	game::Fn cu_hknight_melee; // 50065
-	game::Fn cu_hknight_ranged; // 50066
-	game::Fn cu_monster_hell_knight_spawn; // 50067
-	game::Fn cu_monster_hell_knight_spawner; // 50068
 };
 
 #endif

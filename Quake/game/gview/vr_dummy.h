@@ -59,16 +59,12 @@ struct qgv_vr_dummy
 	glm::vec3 hit_pelparts; // 4869
 	int _4872[367];
 	float vr_parried; // 5239
-	int _5240[274];
-	game::Fn SUB_Null; // 5514
-	int _5515[1598];
+	int _5240[1873];
 	float vr_bash_counter; // 7113
 	float vr_bash_both; // 7114
 	float vr_bash_exhaust_dmg; // 7115
 	float vr_bash_exhaust_push; // 7116
-	int _7117[5271];
-	game::Fn superspike_touch; // 12388
-	int _12389[2359];
+	int _7117[7631];
 	game::Str vr_decap_judge_why; // 14748
 	float vr_decap_judge_zone; // 14749
 	int _14750[3438];
@@ -87,18 +83,6 @@ struct qgv_vr_dummy
 	glm::vec3 vr_dummy_colour; // 18200
 	int _18203[12];
 	float vr_dummy_warned; // 18215
-	int _18216[27];
-	game::Fn vr_dummy_pain; // 18243
-	game::Fn vr_dummy_die; // 18244
-	int _18245[1];
-	game::Fn vr_dummy_think; // 18246
-	int _18247[4];
-	game::Fn VR_Dummy_Return; // 18251
-	int _18252[1];
-	game::Fn vr_dummy_start; // 18253
-	int _18254[4];
-	game::Fn vr_dummy_attack_toggle_think; // 18258
-	game::Fn vr_dummy_attack_toggle_use; // 18259
 };
 
 #endif

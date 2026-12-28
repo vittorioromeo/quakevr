@@ -42,6 +42,10 @@ constexpr int cu_target_meat_fireworks_go = 21937;
 constexpr int cu_target_meat_fireworks_use = 21938;
 constexpr int cu_target_meat_fireworks = 21939;
 constexpr int cu_misc_meat_fireworks = 21940;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_SUB_Remove = 21829;
+constexpr int cu_projectile_toss_think = 22048;
+constexpr int cu_projectile_touch_null = 22052;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -103,15 +107,15 @@ Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 	Ent (cu_gib).set (&qfields::cu_trueowner, self);
 	Ent (cu_gib).set (&qfields::owner, self);
 	// cu_gib.touch = cu_projectile_touch_null;
-	Ent (cu_gib).set (&qfields::touch, G->cu_projectile_touch_null);
+	Ent (cu_gib).set (&qfields::touch, game::Fn (fnum::cu_projectile_touch_null));
 	// cu_gib.cu_th_die = cu_SUB_Remove;
-	Ent (cu_gib).set (&qfields::cu_th_die, G->cu_SUB_Remove);
+	Ent (cu_gib).set (&qfields::cu_th_die, game::Fn (fnum::cu_SUB_Remove));
 	// cu_gib.think = cu_projectile_toss_think;
-	Ent (cu_gib).set (&qfields::think, G->cu_projectile_toss_think);
+	Ent (cu_gib).set (&qfields::think, game::Fn (fnum::cu_projectile_toss_think));
 	// cu_gib.nextthink = time;
 	Ent (cu_gib).set (&qfields::nextthink, G->time);
 	// cu_gib.touch = cu_projectile_touch_null;
-	Ent (cu_gib).set (&qfields::touch, G->cu_projectile_touch_null);
+	Ent (cu_gib).set (&qfields::touch, game::Fn (fnum::cu_projectile_touch_null));
 	// cu_gib.cu_lifetime_finished = time + 6 + random() * 6;
 	t0 = QI (G->time + 6.0f);
 	t1 = qbi::random () * 6.0f;
@@ -152,7 +156,7 @@ void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// self.think = cu_SUB_Null;
-	self.set (&qfields::think, G->cu_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
 	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
 	// self.movetype = cu_MOVETYPE_BOUNCE;
@@ -437,7 +441,7 @@ void cu_target_meat_fireworks_use (Ent self)
 		// setorigin(cu_meats, self.origin);
 		bi::setorigin (Ent (cu_meats), self->origin);
 		// cu_meats.think = cu_target_meat_fireworks_go;
-		Ent (cu_meats).set (&qfields::think, G->cu_target_meat_fireworks_go);
+		Ent (cu_meats).set (&qfields::think, game::Fn (fnum::cu_target_meat_fireworks_go));
 		// cu_meats.nextthink = time + cu_tnext;
 		Ent (cu_meats).set (&qfields::nextthink, G->time + cu_tnext);
 		// cu_tnext += self.wait + self.cu_rand * random();
@@ -484,7 +488,7 @@ void cu_target_meat_fireworks (Ent self)
 	// self.count = cu_zeroconvertdefault(self.count, 1);
 	self.set (&qfields::count, qc::cu_zeroconvertdefault (self->count, 1.0f));
 	// self.use = cu_target_meat_fireworks_use;
-	self.set (&qfields::use, G->cu_target_meat_fireworks_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_meat_fireworks_use));
 	// if (!self.wait)
 	if (!QI (self->wait))
 	{

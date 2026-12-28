@@ -77,12 +77,7 @@ struct qgv_vr_burning
 	glm::vec3 vr_fire_spot[256]; // 9381
 	float vr_fire_spot_large[256]; // 10149
 	float vr_fire_spots; // 10405
-	int _10406[1981];
-	game::Fn spike_touch; // 12387
-	game::Fn superspike_touch; // 12388
-	int _12389[2911];
-	game::Fn VR_NailPistol_SpikeTouch; // 15300
-	int _15301[588];
+	int _10406[5483];
 	float vr_wound_liquid; // 15889
 	int _15890[72];
 	float vr_burn_part; // 15962
@@ -100,8 +95,7 @@ struct qgv_vr_burning
 	int _15995[5];
 	float vr_burn_blasted; // 16000
 	game::Ent vr_burn_blast_last; // 16001
-	int _16002[2];
-	game::Fn VR_Burn_Think; // 16004
+	int _16002[3];
 	float vr_burn_len; // 16005
 	int _16006[11];
 	float vr_map_got; // 16017
@@ -120,9 +114,6 @@ struct qgv_vr_burning
 	glm::vec3 vr_mb_fire; // 16051
 	int _16054[3];
 	float vr_burn_lava_next; // 16057
-	int _16058[5007];
-	game::Fn lavaspike_touch; // 21065
-	game::Fn superlavaspike_touch; // 21066
 };
 
 #endif

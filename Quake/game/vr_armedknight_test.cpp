@@ -1587,7 +1587,7 @@ void VR_KMT_Frame (float t)
 		// vr_kmt_keep.use = vr_kmt_t.use;
 		G->vr_kmt_keep.set (&qfields::use, E (G->vr_kmt_t)->use);
 		// vr_kmt_t.use = VR_KMT_TargetUse;
-		G->vr_kmt_t.set (&qfields::use, G->VR_KMT_TargetUse);
+		G->vr_kmt_t.set (&qfields::use, game::Fn (fnum::VR_KMT_TargetUse));
 		// vr_kmt_fired = 0;
 		G->vr_kmt_fired = 0.0f;
 		// vr_kmt_state0 = vr_kmt_t.state;

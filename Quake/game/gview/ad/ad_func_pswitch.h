@@ -14,19 +14,8 @@ struct qgv_ad_ad_func_pswitch
 	float time; // 31
 	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[799];
+	int _634[24190];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[667];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1985];
-	game::Fn ad_func_pswitch_ready; // 27478
-	game::Fn ad_func_pswitch_return; // 27479
-	game::Fn ad_func_pswitch_finished; // 27480
-	game::Fn ad_func_pswitch_use; // 27481
-	game::Fn ad_func_pswitch_on; // 27482
-	game::Fn ad_func_pswitch_off; // 27483
 };
 
 #endif

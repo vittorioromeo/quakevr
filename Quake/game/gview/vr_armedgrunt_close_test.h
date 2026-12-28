@@ -31,9 +31,7 @@ struct qgv_vr_armedgrunt_close_test
 	float cvarh_vr_mock_hand_pull; // 3025
 	int _3026[699];
 	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
-	int _3726[1788];
-	game::Fn SUB_Null; // 5514
-	int _5515[31895];
+	int _3726[33684];
 	glm::vec3 vr_ag_wa; // 37410
 	glm::vec3 vr_ag_wb; // 37413
 	int _37416[1977];

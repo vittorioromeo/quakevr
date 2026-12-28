@@ -14,21 +14,6 @@ struct qgv_ad_ad_traps_sawblade
 	float time; // 31
 	int _32[24792];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[667];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[2012];
-	game::Fn ad_func_train_next; // 27505
-	int _27506[6];
-	game::Fn ad_func_train_off; // 27512
-	game::Fn ad_func_train_disable; // 27513
-	game::Fn ad_func_train_reset; // 27514
-	int _27515[477];
-	game::Fn ad_trap_sawblade_touch; // 27992
-	game::Fn ad_trap_sawblade_stopthink; // 27993
-	int _27994[1];
-	game::Fn ad_trap_sawblade_use; // 27995
-	game::Fn ad_trap_sawblade_setup; // 27996
-	game::Fn ad_trap_sawblade_on; // 27997
 };
 
 #endif

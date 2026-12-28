@@ -16,21 +16,6 @@ struct qgv_ad_ad_mon_eel
 	int _23899[1021];
 	int ad_MODEL_PROJ_PLASMA; // 24920
 	int ad_MODEL_PROJ_PLASMAGRN; // 24921
-	int _24922[1715];
-	game::Fn ad_EelCheckAttack; // 26637
-	int _26638[5144];
-	game::Fn ad_eel_stand; // 31782
-	game::Fn ad_eel_walk; // 31783
-	game::Fn ad_eel_run; // 31784
-	game::Fn ad_eel_plasma; // 31785
-	game::Fn ad_eel_attack1; // 31786
-	int _31787[11];
-	game::Fn ad_eel_pain1; // 31798
-	int _31799[6];
-	game::Fn ad_eel_pain; // 31805
-	game::Fn ad_eel_die1; // 31806
-	int _31807[14];
-	game::Fn ad_eel_die; // 31821
 };
 
 #endif

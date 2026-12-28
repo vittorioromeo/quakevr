@@ -39,6 +39,8 @@ constexpr int cu_dev_i_cant_see = 22130;
 constexpr int cu_dev_whatami = 22131;
 constexpr int cu_dev_add_meatball = 22132;
 constexpr int cu_dev_remove_meatball = 22133;
+constexpr int cu_misc_model_animate = 22608;
+constexpr int cu_boss_death1 = 23844;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -361,7 +363,7 @@ void cu_dev_invoke ()
 		if (QCPP_SEQ (E (G->trace_ent)->classname, qstr::monster_boss))
 		{
 			// cu_SUB_CallAsSelf(cu_boss_death1, trace_ent);
-			qc::cu_SUB_CallAsSelf (G->cu_boss_death1, G->trace_ent);
+			qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_boss_death1), G->trace_ent);
 			// }
 			return;
 		}
@@ -707,7 +709,7 @@ void cu_dev_add_meatball ()
 	// cu_meatball.frame = 12;
 	Ent (cu_meatball).set (&qfields::frame, 12.0f);
 	// cu_meatball.think = cu_misc_model_animate;
-	Ent (cu_meatball).set (&qfields::think, G->cu_misc_model_animate);
+	Ent (cu_meatball).set (&qfields::think, game::Fn (fnum::cu_misc_model_animate));
 	// cu_meatball.speed = 0.1;
 	Ent (cu_meatball).set (&qfields::speed, 0.100000001f);
 	// cu_meatball.nextthink = time + 0.1;

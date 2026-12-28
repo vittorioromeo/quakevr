@@ -174,6 +174,8 @@ constexpr int lavaman_touch = 7537;
 constexpr int lavaman_missile = 7538;
 constexpr int lavaman_awake = 7539;
 constexpr int monster_lava_man = 7540;
+constexpr int SUB_Remove = 881;
+constexpr int lavaman_force_death = 8797;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -426,7 +428,7 @@ void lavaman_pain (Ent self, Ent, float)
 		// self.pain_finished = time + 2;
 		self.set (&qfields::pain_finished, G->time + 2.0f);
 		// lavaman_shocka1();
-		game::playFrame (G->lavaman_shocka1, self);
+		game::playFrame (game::Fn (fnum::lavaman_shocka1), self);
 		// return;
 		return;
 	}
@@ -443,7 +445,7 @@ void lavaman_pain (Ent self, Ent, float)
 		// self.pain_finished = time + 2;
 		self.set (&qfields::pain_finished, G->time + 2.0f);
 		// lavaman_shocka1();
-		game::playFrame (G->lavaman_shocka1, self);
+		game::playFrame (game::Fn (fnum::lavaman_shocka1), self);
 	}
 	// };
 }
@@ -631,7 +633,7 @@ void lavaman_missile (Ent self, float AttackNumber)
 	// fireball.angles = vectoangles(vec);
 	Ent (fireball).set (&qfields::angles, bi::vectoangles (vec));
 	// fireball.touch = lavaman_touch;
-	Ent (fireball).set (&qfields::touch, G->lavaman_touch);
+	Ent (fireball).set (&qfields::touch, game::Fn (fnum::lavaman_touch));
 	// fireball.classname = "lavaman_ball";
 	Ent (fireball).set (&qfields::classname, qstr::lavaman_ball);
 	// setmodel(fireball, "progs/lavaball.mdl");
@@ -648,7 +650,7 @@ void lavaman_missile (Ent self, float AttackNumber)
 	// fireball.avelocity = '200 100 300';
 	Ent (fireball).set (&qfields::avelocity, glm::vec3 (200.0f, 100.0f, 300.0f));
 	// fireball.think = SUB_Remove;
-	Ent (fireball).set (&qfields::think, G->SUB_Remove);
+	Ent (fireball).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// fireball.nextthink = time + 6;
 	Ent (fireball).set (&qfields::nextthink, G->time + 6.0f);
 	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
@@ -657,7 +659,7 @@ void lavaman_missile (Ent self, float AttackNumber)
 	if (E (self->enemy)->health <= 0.0f)
 	{
 		// lavaman_idle1();
-		game::playFrame (G->lavaman_idle1, self);
+		game::playFrame (game::Fn (fnum::lavaman_idle1), self);
 	}
 	// };
 }
@@ -712,24 +714,24 @@ void lavaman_awake (Ent self)
 	t0 = QI (250.0f * qbi::cvar_hget (G->cvarh_skill));
 	self.set (&qfields::health, 1250.0f + QF (t0));
 	// self.th_stand = lavaman_idle1;
-	self.set (&qfields::th_stand, G->lavaman_idle1);
+	self.set (&qfields::th_stand, game::Fn (fnum::lavaman_idle1));
 	// self.th_walk = lavaman_walk1;
-	self.set (&qfields::th_walk, G->lavaman_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::lavaman_walk1));
 	// self.th_run = lavaman_walk1;
-	self.set (&qfields::th_run, G->lavaman_walk1);
+	self.set (&qfields::th_run, game::Fn (fnum::lavaman_walk1));
 	// self.th_missile = lavaman_fire1;
-	self.set (&qfields::th_missile, G->lavaman_fire1);
+	self.set (&qfields::th_missile, game::Fn (fnum::lavaman_fire1));
 	// self.th_pain = lavaman_pain;
-	self.set (&qfields::th_pain, G->lavaman_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::lavaman_pain));
 	// self.th_die = lavaman_death1;
-	self.set (&qfields::th_die, G->lavaman_death1);
+	self.set (&qfields::th_die, game::Fn (fnum::lavaman_death1));
 	// self.th_melee = lavaman_fire1;
-	self.set (&qfields::th_melee, G->lavaman_fire1);
+	self.set (&qfields::th_melee, game::Fn (fnum::lavaman_fire1));
 	// if(self.mg3_lavaman)
 	if (self->mg3_lavaman != 0.0f)
 	{
 		// self.use = lavaman_force_death; // (MG3's: used again, it dies, counted, its targets fired)
-		self.set (&qfields::use, G->lavaman_force_death);
+		self.set (&qfields::use, game::Fn (fnum::lavaman_force_death));
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -767,7 +769,7 @@ void lavaman_awake (Ent self)
 		bi::droptofloor ();
 	}
 	// lavaman_rise1();
-	game::playFrame (G->lavaman_rise1, self);
+	game::playFrame (game::Fn (fnum::lavaman_rise1), self);
 	// };
 }
 
@@ -845,7 +847,7 @@ void monster_lava_man (Ent self)
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// self.use = lavaman_awake;
-		self.set (&qfields::use, G->lavaman_awake);
+		self.set (&qfields::use, game::Fn (fnum::lavaman_awake));
 		// return;
 		return;
 	}

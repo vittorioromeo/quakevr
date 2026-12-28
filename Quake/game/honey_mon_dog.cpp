@@ -25,6 +25,13 @@ namespace qb
 namespace fnum
 {
 constexpr int dog_start = 8385;
+constexpr int dog_stand1 = 5018;
+constexpr int dog_walk1 = 5027;
+constexpr int dog_run1 = 5035;
+constexpr int dog_atta1 = 5047;
+constexpr int dog_leap1 = 5055;
+constexpr int dog_pain = 5086;
+constexpr int dog_die = 5105;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -75,19 +82,19 @@ void dog_start ()
 		// n.health = 25;
 		Ent (n).set (&qfields::health, 25.0f);
 		// n.th_stand = dog_stand1;
-		Ent (n).set (&qfields::th_stand, G->dog_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::dog_stand1));
 		// n.th_walk = dog_walk1;
-		Ent (n).set (&qfields::th_walk, G->dog_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::dog_walk1));
 		// n.th_run = dog_run1;
-		Ent (n).set (&qfields::th_run, G->dog_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::dog_run1));
 		// n.th_pain = dog_pain;
-		Ent (n).set (&qfields::th_pain, G->dog_pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::dog_pain));
 		// n.th_die = dog_die;
-		Ent (n).set (&qfields::th_die, G->dog_die);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::dog_die));
 		// n.th_melee = dog_atta1;
-		Ent (n).set (&qfields::th_melee, G->dog_atta1);
+		Ent (n).set (&qfields::th_melee, game::Fn (fnum::dog_atta1));
 		// n.th_missile = dog_leap1;
-		Ent (n).set (&qfields::th_missile, G->dog_leap1);
+		Ent (n).set (&qfields::th_missile, game::Fn (fnum::dog_leap1));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

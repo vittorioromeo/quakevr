@@ -15,12 +15,6 @@ struct qgv_vr_mg3_lavaman
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851
-	int _4852[662];
-	game::Fn SUB_Null; // 5514
-	int _5515[15680];
-	game::Fn lavaman_death1; // 21195
-	int _21196[11];
-	game::Fn lavaman_awake; // 21207
 };
 
 #endif

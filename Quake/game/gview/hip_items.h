@@ -33,40 +33,12 @@ struct qgv_hip_items
 	float item_taken; // 743
 	int _744[701];
 	float cvarh_skill; // 1445
-	int _1446[3970];
-	game::Fn SUB_regen; // 5416
-	int _5417[97];
-	game::Fn SUB_Null; // 5514
-	int _5515[6417];
-	game::Fn monster_use; // 11932
-	int _11933[419];
-	game::Fn s_explode1; // 12352
-	int _12353[7823];
+	int _1446[18730];
 	float horn_active; // 20176
 	game::Ent horn_charmer; // 20177
-	int _20178[39];
-	game::Fn HIP_powerup_touch; // 20217
-	game::Fn horn_touch; // 20218
-	int _20219[3];
-	game::Fn spikemine_Home; // 20222
-	game::Fn spikemine_Touch; // 20223
-	game::Fn spike_mine_first_think; // 20224
-	game::Fn SpawnLightningThink; // 20225
-	game::Fn trap_lightning_use; // 20226
-	game::Fn lightning_think; // 20227
-	game::Fn lightning_firstthink; // 20228
-	int _20229[1];
-	game::Fn trap_lightning_switched_use; // 20230
+	int _20178[53];
 	game::Ent tesla_target; // 20231
 	float tesla_numtargets; // 20232
-	int _20233[1];
-	game::Fn TeslaLightningThink; // 20234
-	int _20235[1];
-	game::Fn trap_tesla_think; // 20236
-	int _20237[1];
-	game::Fn trap_gods_wrath_use; // 20238
-	game::Fn trap_gravity_touch; // 20239
-	game::Fn trap_gravity_think; // 20240
 };
 
 #endif

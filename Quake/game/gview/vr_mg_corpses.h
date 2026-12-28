@@ -13,19 +13,7 @@ struct qgv_vr_mg_corpses
 	float cvarh_vr_corpse_placed; // 2107
 	int _2108[1758];
 	float vr_spawn_live; // 3866
-	int _3867[1232];
-	game::Fn army_die; // 5099
-	game::Fn enf_die; // 5100
-	game::Fn dog_die; // 5101
-	game::Fn demon_die; // 5102
-	game::Fn ogre_die; // 5103
-	game::Fn knight_die; // 5104
-	game::Fn hknight_die; // 5105
-	int _5106[1];
-	game::Fn shalrath_die; // 5107
-	game::Fn sham_die; // 5108
-	game::Fn wiz_die; // 5109
-	int _5110[6];
+	int _3867[1249];
 	game::Str vr_corpse_head; // 5116
 	game::Str vr_corpse_gib1; // 5117
 	game::Str vr_corpse_gib2; // 5118

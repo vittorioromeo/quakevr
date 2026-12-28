@@ -18,22 +18,6 @@ struct qgv_honey_mon_ogre
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[2154];
 	float cvarh_vr_honey_context; // 2788
-	int _2789[2314];
-	game::Fn ogre_die; // 5103
-	int _5104[11484];
-	game::Fn ogre_run1; // 16588
-	int _16589[2660];
-	game::Fn ogre_stand1; // 19249
-	int _19250[8];
-	game::Fn ogre_walk1; // 19258
-	int _19259[49];
-	game::Fn ogre_nail1; // 19308
-	int _19309[51];
-	game::Fn ogre_pain; // 19360
-	int _19361[25];
-	game::Fn ogre_melee; // 19386
-	int _19387[2689];
-	game::Fn ogre_crown_update; // 22076
 };
 
 #endif

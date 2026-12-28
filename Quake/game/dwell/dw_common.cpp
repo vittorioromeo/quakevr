@@ -124,7 +124,7 @@ void DW_Tick ()
 	// self.frame = f;
 	game::self ().set (&qfields::frame, f);
 	// self.think = DW_Tick;
-	game::self ().set (&qfields::think, G->DW_Tick);
+	game::self ().set (&qfields::think, game::Fn (fnum::DW_Tick));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// float id = self.dw_seqid;
@@ -375,9 +375,9 @@ Ent DW_Missile (Ent self, glm::vec3 org, glm::vec3 vel, Str mdl, float direct, f
 	// m.cnt = splash;
 	Ent (m).set (&qfields::cnt, splash);
 	// m.touch = DW_MissileTouch;
-	Ent (m).set (&qfields::touch, G->DW_MissileTouch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::DW_MissileTouch));
 	// m.think = DW_MissileBurst;
-	Ent (m).set (&qfields::think, G->DW_MissileBurst);
+	Ent (m).set (&qfields::think, game::Fn (fnum::DW_MissileBurst));
 	// m.nextthink = time + life;
 	Ent (m).set (&qfields::nextthink, G->time + life);
 	// m.attack_finished = time + life;
@@ -405,7 +405,7 @@ void DW_MissileHome ()
 		return;
 	}
 	// self.think = DW_MissileHome;
-	game::self ().set (&qfields::think, G->DW_MissileHome);
+	game::self ().set (&qfields::think, game::Fn (fnum::DW_MissileHome));
 	// self.nextthink = time + 0.1;
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 827529);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));

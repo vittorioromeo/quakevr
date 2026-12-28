@@ -25,24 +25,14 @@ struct qgv_vr_projhit_test
 	int _634[807];
 	float cvarh_scratch1; // 1441
 	float cvarh_scratch2; // 1442
-	int _1443[4071];
-	game::Fn SUB_Null; // 5514
-	int _5515[6737];
+	int _1443[10809];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
 	int _12254[84];
 	float vr_proj_hits; // 12338
-	int _12339[7398];
-	game::Fn monster_army; // 19737
-	int _19738[4156];
+	int _12339[11555];
 	game::Ent ad_newmis; // 23894
-	int _23895[12160];
-	game::Fn VR_ADGun_PlasmaTouch; // 36055
-	int _36056[1];
-	game::Fn VR_ADGun_BoltTouch; // 36057
-	int _36058[284];
-	game::Fn AD_ShotsPain; // 36342
-	int _36343[10];
+	int _23895[12458];
 	game::Ent vr_projtest_g; // 36353
 	game::Ent vr_projtest_m; // 36354
 	glm::vec3 vr_projtest_mark; // 36355
@@ -50,9 +40,6 @@ struct qgv_vr_projhit_test
 	int _36359[1];
 	glm::vec3 vr_projtest_from; // 36360
 	glm::vec3 vr_projtest_dir; // 36363
-	int _36366[1];
-	game::Fn VR_ProjTest_Report; // 36367
-	game::Fn VR_ProjTest_Fire; // 36368
 };
 
 #endif

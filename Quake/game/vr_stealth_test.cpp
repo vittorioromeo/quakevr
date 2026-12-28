@@ -36,6 +36,7 @@ constexpr int VR_STT_Stage = 2235;
 constexpr int VR_STT_Next = 2236;
 constexpr int VR_STT_FindWalled = 2237;
 constexpr int VR_Stealth_TestFrame = 2238;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -891,7 +892,7 @@ void VR_Stealth_TestFrame ()
 			// stt_gib = g;
 			G->stt_gib = Ent (g_);
 			// g.think = SUB_Remove;
-			Ent (g_).set (&qfields::think, G->SUB_Remove);
+			Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 			// g.nextthink = time + 20;
 			Ent (g_).set (&qfields::nextthink, G->time + 20.0f);
 			// stt_at = g.origin;

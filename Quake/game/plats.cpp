@@ -50,6 +50,7 @@ constexpr int train_next = 2474;
 constexpr int func_train_find = 2475;
 constexpr int func_train = 2476;
 constexpr int misc_teleporttrain = 2477;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -88,7 +89,7 @@ void plat_spawn_inside_trigger (Ent self)
 	// trigger = spawn();
 	trigger = bi::spawn ().ofs ();
 	// trigger.touch = plat_center_touch;
-	Ent (trigger).set (&qfields::touch, G->plat_center_touch);
+	Ent (trigger).set (&qfields::touch, game::Fn (fnum::plat_center_touch));
 	// trigger.movetype = MOVETYPE_NONE;
 	Ent (trigger).set (&qfields::movetype, 0.0f);
 	// trigger.solid = SOLID_TRIGGER;
@@ -138,7 +139,7 @@ void plat_hit_top (Ent self)
 	// self.state = STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// self.think = plat_go_down;
-	self.set (&qfields::think, G->plat_go_down);
+	self.set (&qfields::think, game::Fn (fnum::plat_go_down));
 	// self.nextthink = self.ltime + 3;
 	self.set (&qfields::nextthink, self->ltime + 3.0f);
 	// };
@@ -179,7 +180,7 @@ void plat_go_down (Ent self)
 		if (under && G->time < self->pain_finished)
 		{
 			qc::VR_Shaft_Blocked (Ent (EDICT_TO_PROG (under)));
-			self.set (&qfields::think, G->plat_go_down);
+			self.set (&qfields::think, game::Fn (fnum::plat_go_down));
 			self.set (&qfields::nextthink, self->ltime + 0.25f);
 			return;
 		}
@@ -190,7 +191,7 @@ void plat_go_down (Ent self)
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos2, self.speed, plat_hit_bottom);
-	qc::SUB_CalcMove (self, self->pos2, self->speed, G->plat_hit_bottom);
+	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::plat_hit_bottom));
 	// };
 }
 
@@ -204,7 +205,7 @@ void plat_go_up (Ent self)
 	// self.state = STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
 	// SUB_CalcMove (self.pos1, self.speed, plat_hit_top);
-	qc::SUB_CalcMove (self, self->pos1, self->speed, G->plat_hit_top);
+	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::plat_hit_top));
 	// };
 }
 
@@ -378,7 +379,7 @@ void plat_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_use);
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// if(self.state != STATE_UP)
 	if (self->state != qk::STATE_UP)
 	{
@@ -467,7 +468,7 @@ void func_plat (Ent self)
 	// setsize(self, self.mins , self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
 	// self.blocked = plat_crush;
-	self.set (&qfields::blocked, G->plat_crush);
+	self.set (&qfields::blocked, game::Fn (fnum::plat_crush));
 	// if(!self.speed)
 	if (!QI (self->speed))
 	{
@@ -500,7 +501,7 @@ void func_plat (Ent self)
 		QSETF (self, fld::pos2_z, 187457, t0);
 		// self.use = plat_trigger_use;
 	}
-	self.set (&qfields::use, G->plat_trigger_use);
+	self.set (&qfields::use, game::Fn (fnum::plat_trigger_use));
 	// plat_spawn_inside_trigger();    // the "start moving" trigger
 	qc::plat_spawn_inside_trigger (self);
 	// if(self.targetname != NULLSTR)
@@ -509,7 +510,7 @@ void func_plat (Ent self)
 		// self.state = STATE_UP;
 		self.set (&qfields::state, qk::STATE_UP);
 		// self.use = plat_use;
-		self.set (&qfields::use, G->plat_use);
+		self.set (&qfields::use, game::Fn (fnum::plat_use));
 		// };
 		return;
 	}
@@ -546,7 +547,7 @@ void train_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::train_use);
 	// if(self.think != func_train_find)
-	if (self->think != G->func_train_find)
+	if (self->think != game::Fn (fnum::func_train_find))
 	{
 		// return;        // already activated
 		return;
@@ -578,7 +579,7 @@ void train_wait (Ent self)
 		self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 		// self.think = train_next;
 	}
-	self.set (&qfields::think, G->train_next);
+	self.set (&qfields::think, game::Fn (fnum::train_next));
 	// };
 }
 
@@ -613,7 +614,7 @@ void train_next (Ent self)
 	}
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// SUB_CalcMove (targ.origin - self.mins, self.speed, train_wait);
-	qc::SUB_CalcMove (self, E (targ)->origin - self->mins, self->speed, G->train_wait);
+	qc::SUB_CalcMove (self, E (targ)->origin - self->mins, self->speed, game::Fn (fnum::train_wait));
 	// };
 }
 
@@ -635,7 +636,7 @@ void func_train_find (Ent self)
 		// self.nextthink = self.ltime + 0.1;
 		self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 		// self.think = train_next;
-		self.set (&qfields::think, G->train_next);
+		self.set (&qfields::think, game::Fn (fnum::train_next));
 	}
 	// };
 }
@@ -705,9 +706,9 @@ void func_train (Ent self)
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.blocked = train_blocked;
-	self.set (&qfields::blocked, G->train_blocked);
+	self.set (&qfields::blocked, game::Fn (fnum::train_blocked));
 	// self.use = train_use;
-	self.set (&qfields::use, G->train_use);
+	self.set (&qfields::use, game::Fn (fnum::train_use));
 	// self.classname = "train";
 	self.set (&qfields::classname, qstr::train);
 	// setmodel(self, self.model);
@@ -719,7 +720,7 @@ void func_train (Ent self)
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.think = func_train_find;
-	self.set (&qfields::think, G->func_train_find);
+	self.set (&qfields::think, game::Fn (fnum::func_train_find));
 	// };
 }
 
@@ -750,9 +751,9 @@ void misc_teleporttrain (Ent self)
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.blocked = train_blocked;
-	self.set (&qfields::blocked, G->train_blocked);
+	self.set (&qfields::blocked, game::Fn (fnum::train_blocked));
 	// self.use = train_use;
-	self.set (&qfields::use, G->train_use);
+	self.set (&qfields::use, game::Fn (fnum::train_use));
 	// self.avelocity = '100 200 300';
 	self.set (&qfields::avelocity, glm::vec3 (100.0f, 200.0f, 300.0f));
 	// self.noise = ("misc/null.wav");
@@ -774,7 +775,7 @@ void misc_teleporttrain (Ent self)
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.think = func_train_find;
-	self.set (&qfields::think, G->func_train_find);
+	self.set (&qfields::think, game::Fn (fnum::func_train_find));
 	// };
 }
 } // namespace qc

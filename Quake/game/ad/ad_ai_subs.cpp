@@ -2204,7 +2204,7 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	// ad_swave.movetype = ad_MOVETYPE_NONE; // Static item, no movement
 	Ent (ad_swave).set (&qfields::movetype, 0.0f);
 	// ad_swave.think = ad_ai_shockwave_think;
-	Ent (ad_swave).set (&qfields::think, G->ad_ai_shockwave_think);
+	Ent (ad_swave).set (&qfields::think, game::Fn (fnum::ad_ai_shockwave_think));
 	// ad_swave.nextthink = time + ad_TIME_MINTICK; // High time loop
 	Ent (ad_swave).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_swave.ltime = ad_swave.nextthink;

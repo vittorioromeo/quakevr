@@ -14,28 +14,10 @@ struct qgv_ad_ad_func_trains
 	float time; // 31
 	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[799];
+	int _634[24190];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[1];
 	int ad_MODEL_BROKEN; // 24826
-	int _24827[665];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[2011];
-	game::Fn ad_func_train_pause; // 27504
-	game::Fn ad_func_train_next; // 27505
-	int _27506[1];
-	game::Fn ad_func_train_use; // 27507
-	game::Fn ad_func_train_touch; // 27508
-	int _27509[1];
-	game::Fn ad_func_train_bmodel_on; // 27510
-	game::Fn ad_func_train_on; // 27511
-	game::Fn ad_func_train_off; // 27512
-	game::Fn ad_func_train_disable; // 27513
-	game::Fn ad_func_train_reset; // 27514
-	game::Fn ad_func_train_blocked; // 27515
-	game::Fn ad_func_train_setup; // 27516
 };
 
 #endif

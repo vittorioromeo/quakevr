@@ -4036,7 +4036,7 @@ void VR_KdTrig_Frame ()
 		F (OFS_RETURN) = qbi::max_ (1.0f, F (OFS_RETURN));
 		Ent (c).set (&qfields::vr_kdt_trial_left, F (OFS_RETURN));
 		// c.think = VR_KdTrig_TrialThink;
-		Ent (c).set (&qfields::think, G->VR_KdTrig_TrialThink);
+		Ent (c).set (&qfields::think, game::Fn (fnum::VR_KdTrig_TrialThink));
 		// c.nextthink = time + 0.05;
 		Ent (c).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// return;

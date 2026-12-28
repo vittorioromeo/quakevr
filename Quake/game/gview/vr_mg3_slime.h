@@ -18,31 +18,13 @@ struct qgv_vr_mg3_slime
 	glm::vec3 v_forward; // 59
 	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4183];
-	game::Fn FoundTarget; // 4817
-	int _4818[697];
-	game::Fn SUB_NullPain; // 5515
-	game::Fn SUB_Remove; // 5516
-	int _5517[6415];
-	game::Fn monster_use; // 11932
-	int _11933[7823];
+	int _634[19122];
 	game::Fn tbaby_stand1; // 19756
-	int _19757[1];
-	game::Fn tbaby_walk1; // 19758
-	int _19759[24];
-	game::Fn tbaby_run1; // 19783
-	int _19784[29];
-	game::Fn tbaby_jump1; // 19813
-	int _19814[5];
-	game::Fn tbaby_die1; // 19819
-	int _19820[2722];
+	int _19757[2785];
 	float mg3_slime_blobs; // 22542
 	float mg3_slime_children; // 22543
 	float mg3_slime_stuck; // 22544
 	float mg3_slime_hits; // 22545
-	int _22546[1];
-	game::Fn MG3_Slime_StartCheck; // 22547
-	game::Fn MG3_Slime_BlobTouch; // 22548
 };
 
 #endif

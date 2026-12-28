@@ -106,6 +106,8 @@ constexpr int MGH_SelectSpawn = 1897;
 constexpr int MGH_powerup_touch = 1898;
 constexpr int MGH_MarkMonster = 1899;
 constexpr int MGH_NextArena = 1900;
+constexpr int FoundTarget = 629;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -545,7 +547,7 @@ void info_monster_start (Ent self)
 	// self.wait = FALSE; // used for checking if this is a valid spawn
 	self.set (&qfields::wait, 0.0f);
 	// self.use = MGH_monster_start_use;
-	self.set (&qfields::use, G->MGH_monster_start_use);
+	self.set (&qfields::use, game::Fn (fnum::MGH_monster_start_use));
 	// setorigin (self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setsize(self, '-80 -80 0', '80 80 128');
@@ -569,7 +571,7 @@ void info_monster_start_ranged (Ent self)
 	// self.wait = FALSE; // used for checking if this is a valid spawn
 	self.set (&qfields::wait, 0.0f);
 	// self.use = MGH_monster_start_use;
-	self.set (&qfields::use, G->MGH_monster_start_use);
+	self.set (&qfields::use, game::Fn (fnum::MGH_monster_start_use));
 	// setorigin (self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setsize(self, '-44 -44 0', '44 44 128');
@@ -593,7 +595,7 @@ void info_monster_start_flying (Ent self)
 	// self.wait = FALSE; // used for checking if this is a valid spawn
 	self.set (&qfields::wait, 0.0f);
 	// self.use = MGH_monster_start_use;
-	self.set (&qfields::use, G->MGH_monster_start_use);
+	self.set (&qfields::use, game::Fn (fnum::MGH_monster_start_use));
 	// setorigin (self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setsize(self, '-80 -80 0', '80 80 128');
@@ -617,7 +619,7 @@ void info_monster_start_boss (Ent self)
 	// self.wait = FALSE; // used for checking if this is a valid spawn
 	self.set (&qfields::wait, 0.0f);
 	// self.use = MGH_monster_start_use;
-	self.set (&qfields::use, G->MGH_monster_start_use);
+	self.set (&qfields::use, game::Fn (fnum::MGH_monster_start_use));
 	// setorigin (self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setsize(self, '-44 -44 0', '44 44 128');
@@ -639,7 +641,7 @@ void info_horde_ammo (Ent self)
 		return;
 	}
 	// self.think = MGH_SpawnAmmo;
-	self.set (&qfields::think, G->MGH_SpawnAmmo);
+	self.set (&qfields::think, game::Fn (fnum::MGH_SpawnAmmo));
 	// self.nextthink = time + MGH_HORDE_START_DELAY + random() * 3;
 	t0 = G->time + qk::MGH_HORDE_START_DELAY;
 	t1 = qbi::random () * 3.0f;
@@ -1032,7 +1034,7 @@ Ent MGH_SpawnMonster (Str class_, glm::vec3 org, glm::vec3 v0)
 	// monster.MGH_start = monster.think;
 	Ent (monster).set (&qfields::MGH_start, E (monster)->think);
 	// monster.think = MGH_MonsterStart; monster.nextthink = time + 0.1;
-	Ent (monster).set (&qfields::think, G->MGH_MonsterStart);
+	Ent (monster).set (&qfields::think, game::Fn (fnum::MGH_MonsterStart));
 	Ent (monster).set (&qfields::nextthink, G->time + 0.100000001f);
 	// monster.owner = manager;
 	Ent (monster).set (&qfields::owner, Ent (manager));
@@ -1059,7 +1061,7 @@ void MGH_MonsterStart ()
 	// if(self.enemy) { self.think = FoundTarget; self.nextthink = time + 0.1; }
 	if (E (G->self)->enemy)
 	{
-		game::self ().set (&qfields::think, G->FoundTarget);
+		game::self ().set (&qfields::think, game::Fn (fnum::FoundTarget));
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// };
@@ -1213,7 +1215,7 @@ void MGH_horde_ammo_touch ()
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.MGH_pickup_spawn.think = MGH_SpawnAmmo;
-	Ent (E (G->self)->MGH_pickup_spawn).set (&qfields::think, G->MGH_SpawnAmmo);
+	Ent (E (G->self)->MGH_pickup_spawn).set (&qfields::think, game::Fn (fnum::MGH_SpawnAmmo));
 	// self.MGH_pickup_spawn.nextthink = time + MGH_HORDE_AMMO_RESPAWN_DELAY;
 	Ent (E (G->self)->MGH_pickup_spawn).set (&qfields::nextthink, G->time + qk::MGH_HORDE_AMMO_RESPAWN_DELAY);
 	// VR_Carry_Forget(self); remove(self);
@@ -1582,7 +1584,7 @@ void MGH_horde_key_touch (Ent self)
 		// MGH_horde_ent.wait = TRUE;
 		G->MGH_horde_ent.set (&qfields::wait, 1.0f);
 		// MGH_horde_ent.think = MGH_Countdown;
-		G->MGH_horde_ent.set (&qfields::think, G->MGH_Countdown);
+		G->MGH_horde_ent.set (&qfields::think, game::Fn (fnum::MGH_Countdown));
 		// MGH_horde_ent.nextthink = time;
 		G->MGH_horde_ent.set (&qfields::nextthink, G->time);
 		// else
@@ -1747,7 +1749,7 @@ void MGH_SpawnAmmo ()
 	// item.flags = FL_ITEM;
 	Ent (item).set (&qfields::flags, qk::FL_ITEM);
 	// item.touch = MGH_horde_ammo_touch; MGH_PlacePickup(item, 1);
-	Ent (item).set (&qfields::touch, G->MGH_horde_ammo_touch);
+	Ent (item).set (&qfields::touch, game::Fn (fnum::MGH_horde_ammo_touch));
 	qc::MGH_PlacePickup (Ent (item), 1.0f);
 	// MGH_SilentFog(pos + '0 0 8'); // added aug30
 	qc::MGH_SilentFog (pos + glm::vec3 (0.0f, 0.0f, 8.0f));
@@ -1775,7 +1777,7 @@ void MGH_SpawnItem ()
 		// item.classname = "item_health";
 		Ent (item).set (&qfields::classname, qstr::item_health);
 		// item.touch = MGH_horde_health_touch;
-		Ent (item).set (&qfields::touch, G->MGH_horde_health_touch);
+		Ent (item).set (&qfields::touch, game::Fn (fnum::MGH_horde_health_touch));
 		// setmodel (item, "maps/b_bh10.bsp");
 		bi::setmodel (Ent (item), qstr::maps_b_bh10_bsp);
 		// item.noise = "items/r_item1.wav";
@@ -1793,7 +1795,7 @@ void MGH_SpawnItem ()
 		// item.classname = "item_health";
 		Ent (item).set (&qfields::classname, qstr::item_health);
 		// item.touch = MGH_horde_health_touch;
-		Ent (item).set (&qfields::touch, G->MGH_horde_health_touch);
+		Ent (item).set (&qfields::touch, game::Fn (fnum::MGH_horde_health_touch));
 		// setmodel (item, "maps/b_bh25.bsp");
 		bi::setmodel (Ent (item), qstr::maps_b_bh25_bsp);
 		// item.noise = "items/health1.wav";
@@ -1813,7 +1815,7 @@ void MGH_SpawnItem ()
 	{
 		Ent (item).set (&qfields::classname, qstr::item_armor1);
 		// item.touch = MGH_horde_armor_touch;
-		Ent (item).set (&qfields::touch, G->MGH_horde_armor_touch);
+		Ent (item).set (&qfields::touch, game::Fn (fnum::MGH_horde_armor_touch));
 		// item.armortype = 0.3;
 		Ent (item).set (&qfields::armortype, 0.300000012f);
 		// item.armorvalue = 100;
@@ -1948,7 +1950,7 @@ void MGH_SpawnKey (float is_gold)
 	}
 	bi::setsize (Ent (item), glm::vec3 (-16.0f, -16.0f, -25.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// item.touch = MGH_horde_key_touch; item.vr_itemId=is_gold ? IID_KEY2 : IID_KEY1;
-	Ent (item).set (&qfields::touch, G->MGH_horde_key_touch);
+	Ent (item).set (&qfields::touch, game::Fn (fnum::MGH_horde_key_touch));
 	if (is_gold != 0.0f)
 	{
 		ternary = qk::IID_KEY2;
@@ -2020,7 +2022,7 @@ void MGH_GetKey (Ent self)
 		// dprint("ERROR: No info_horde_key!\n");
 		bi::dprint (qstr::error_no_info_horde_key_nl);
 		// self.think = MGH_Countdown;
-		self.set (&qfields::think, G->MGH_Countdown);
+		self.set (&qfields::think, game::Fn (fnum::MGH_Countdown));
 		// self.nextthink = time + 4;
 		self.set (&qfields::nextthink, G->time + 4.0f);
 		// return;
@@ -2039,7 +2041,7 @@ void MGH_GetKey (Ent self)
 			if (!((float)((int)E (t)->spawnflags & (int)qk::MGH_KEY_FIRST) != 0.0f))
 				goto s153306;
 			// t.think = MGH_SpawnSilverKey;
-			Ent (t).set (&qfields::think, G->MGH_SpawnSilverKey);
+			Ent (t).set (&qfields::think, game::Fn (fnum::MGH_SpawnSilverKey));
 			// t.nextthink = time;
 			Ent (t).set (&qfields::nextthink, G->time);
 			// return;
@@ -2052,7 +2054,7 @@ void MGH_GetKey (Ent self)
 			if (!((float)((int)E (t)->spawnflags & (int)qk::MGH_KEY_SECOND) != 0.0f))
 				goto s153306;
 			// t.think = MGH_SpawnSilverKey;
-			Ent (t).set (&qfields::think, G->MGH_SpawnSilverKey);
+			Ent (t).set (&qfields::think, game::Fn (fnum::MGH_SpawnSilverKey));
 			// t.nextthink = time;
 			Ent (t).set (&qfields::nextthink, G->time);
 			// return;
@@ -2065,7 +2067,7 @@ void MGH_GetKey (Ent self)
 			if (!((float)((int)E (t)->spawnflags & (int)qk::MGH_KEY_THIRD) != 0.0f))
 				goto s153306;
 			// t.think = MGH_SpawnGoldKey;
-			Ent (t).set (&qfields::think, G->MGH_SpawnGoldKey);
+			Ent (t).set (&qfields::think, game::Fn (fnum::MGH_SpawnGoldKey));
 			// t.nextthink = time;
 			Ent (t).set (&qfields::nextthink, G->time);
 			// return;
@@ -2075,7 +2077,7 @@ void MGH_GetKey (Ent self)
 		if ((float)((int)E (t)->spawnflags & (int)qk::MGH_KEY_FOURTH_PLUS) != 0.0f)
 		{
 			// t.think = MGH_SpawnSilverKey;
-			Ent (t).set (&qfields::think, G->MGH_SpawnSilverKey);
+			Ent (t).set (&qfields::think, game::Fn (fnum::MGH_SpawnSilverKey));
 			// t.nextthink = time;
 			Ent (t).set (&qfields::nextthink, G->time);
 			// return;
@@ -2093,13 +2095,13 @@ void MGH_GetKey (Ent self)
 	if (self->wave == 9.0f)
 	{
 		// l.think = MGH_SpawnGoldKey;
-		Ent (l).set (&qfields::think, G->MGH_SpawnGoldKey);
+		Ent (l).set (&qfields::think, game::Fn (fnum::MGH_SpawnGoldKey));
 		// else
 		// l.think = MGH_SpawnSilverKey;
 	}
 	else
 	{
-		Ent (l).set (&qfields::think, G->MGH_SpawnSilverKey);
+		Ent (l).set (&qfields::think, game::Fn (fnum::MGH_SpawnSilverKey));
 		// l.nextthink = time;
 	}
 	Ent (l).set (&qfields::nextthink, G->time);
@@ -2604,14 +2606,14 @@ void MGH_SpawnWave2 ()
 			// self.wait = FALSE;
 			game::self ().set (&qfields::wait, 0.0f);
 			// self.think = MGH_Wavecheck;
-			game::self ().set (&qfields::think, G->MGH_Wavecheck);
+			game::self ().set (&qfields::think, game::Fn (fnum::MGH_Wavecheck));
 			// self.nextthink = time + 30;
 			game::self ().set (&qfields::nextthink, G->time + 30.0f);
 			// else
 			return;
 		}
 		// self.think = MGH_SpawnWave2;
-		game::self ().set (&qfields::think, G->MGH_SpawnWave2);
+		game::self ().set (&qfields::think, game::Fn (fnum::MGH_SpawnWave2));
 		// self.nextthink = time + 1 + random() + 1;
 		t0 = G->time + 1.0f;
 		t0 = t0 + qbi::random ();
@@ -2622,7 +2624,7 @@ void MGH_SpawnWave2 ()
 	// dprint("no valid spawns, wait a moment\n");
 	bi::dprint (qstr::no_valid_spawns_wait_a_moment);
 	// self.think = MGH_SpawnWave2;
-	game::self ().set (&qfields::think, G->MGH_SpawnWave2);
+	game::self ().set (&qfields::think, game::Fn (fnum::MGH_SpawnWave2));
 	// self.nextthink = time + 1;
 	game::self ().set (&qfields::nextthink, G->time + 1.0f);
 	// };
@@ -2658,7 +2660,7 @@ float MGH_SpawnWavePrep ()
 		if (!QI (E (p)->wait))
 		{
 			// p.think = MGH_SpawnItem;
-			Ent (p).set (&qfields::think, G->MGH_SpawnItem);
+			Ent (p).set (&qfields::think, game::Fn (fnum::MGH_SpawnItem));
 			// p.nextthink = time + random() * 2;
 			t1 = qbi::random () * 2.0f;
 			Ent (p).set (&qfields::nextthink, G->time + t1);
@@ -2779,7 +2781,7 @@ float MGH_SpawnWavePrep ()
 		{
 			const SelfScope selfScope {Ent (p)};
 			// if (self.use != SUB_Null)
-			if (E (G->self)->use != G->SUB_Null)
+			if (E (G->self)->use != game::Fn (fnum::SUB_Null))
 			{
 				// if (self.use)
 				if (E (G->self)->use)
@@ -2835,7 +2837,7 @@ void MGH_Countdown3 (Ent self)
 	// MGH_CenterprintAll("1");
 	qc::MGH_CenterprintAll (qstr::n1);
 	// self.think = MGH_Countdown4;
-	self.set (&qfields::think, G->MGH_Countdown4);
+	self.set (&qfields::think, game::Fn (fnum::MGH_Countdown4));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NONE);
@@ -2851,7 +2853,7 @@ void MGH_Countdown2 (Ent self)
 	// MGH_CenterprintAll("2");
 	qc::MGH_CenterprintAll (qstr::n2);
 	// self.think = MGH_Countdown3;
-	self.set (&qfields::think, G->MGH_Countdown3);
+	self.set (&qfields::think, game::Fn (fnum::MGH_Countdown3));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NONE);
@@ -2876,7 +2878,7 @@ void MGH_Countdown ()
 	// MGH_CenterprintAll("3");
 	qc::MGH_CenterprintAll (qstr::n3);
 	// self.think = MGH_Countdown2;
-	self.set (&qfields::think, G->MGH_Countdown2);
+	self.set (&qfields::think, game::Fn (fnum::MGH_Countdown2));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NONE);
@@ -2930,7 +2932,7 @@ void MGH_Wavecheck ()
 		return;
 	}
 	// self.think = MGH_Wavecheck;
-	self.set (&qfields::think, G->MGH_Wavecheck);
+	self.set (&qfields::think, game::Fn (fnum::MGH_Wavecheck));
 	// self.nextthink = time + 10;
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 154009);
 	QCPP_STOREP (t1, QI (G->time + 10.0f));
@@ -3007,7 +3009,7 @@ s154082:
 	// MGH_RespawnAllPlayers();
 	qc::MGH_RespawnAllPlayers ();
 	// self.think = MGH_Countdown;
-	self.set (&qfields::think, G->MGH_Countdown);
+	self.set (&qfields::think, game::Fn (fnum::MGH_Countdown));
 	// if (self.wave % 3 == 0) // it was a boss wave
 	t0 = qc::mod (self->wave, 3.0f) == 0.0f;
 	if (QI (t0))
@@ -3066,7 +3068,7 @@ void MGH_SetHorde (Ent self)
 		m = bi::nextent (Ent (m)).ofs ();
 	}
 	// self.think = MGH_Countdown;
-	self.set (&qfields::think, G->MGH_Countdown);
+	self.set (&qfields::think, game::Fn (fnum::MGH_Countdown));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// }
@@ -3102,11 +3104,11 @@ void horde_manager (Ent self)
 	// self.targetname = "horde_manager";
 	self.set (&qfields::targetname, qstr::horde_manager);
 	// self.think = MGH_SetHorde;
-	self.set (&qfields::think, G->MGH_SetHorde);
+	self.set (&qfields::think, game::Fn (fnum::MGH_SetHorde));
 	// self.nextthink = time + MGH_HORDE_START_DELAY;
 	self.set (&qfields::nextthink, G->time + qk::MGH_HORDE_START_DELAY);
 	// self.use = MGH_Wavecheck;
-	self.set (&qfields::use, G->MGH_Wavecheck);
+	self.set (&qfields::use, game::Fn (fnum::MGH_Wavecheck));
 	// self.wait = 1; // waiting before next wave?
 	self.set (&qfields::wait, 1.0f);
 	// self.delay = 9; // max number of  squads to spawn in a wave
@@ -3158,7 +3160,7 @@ void MGH_horde_powerup_think (Ent self)
 	// self.alpha = 1;
 	self.set (&qfields::alpha, 1.0f);
 	// self.think = MGH_PowerupFade;
-	self.set (&qfields::think, G->MGH_PowerupFade);
+	self.set (&qfields::think, game::Fn (fnum::MGH_PowerupFade));
 	// self.nextthink = time;
 	self.set (&qfields::nextthink, G->time);
 	// };
@@ -3200,13 +3202,13 @@ void MGH_horde_spawn_powerup ()
 		// powerup.velocity = '0 0 300';
 		Ent (powerup).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 300.0f));
 		// powerup.touch = MGH_powerup_touch; powerup.handtouch=MGH_powerup_touch; powerup.carry_use=MGH_powerup_touch; powerup.MGH_powerup_expire=time+14; powerup.MGH_exp
-		Ent (powerup).set (&qfields::touch, G->MGH_powerup_touch);
-		Ent (powerup).set (&qfields::handtouch, G->MGH_powerup_touch);
-		Ent (powerup).set (&qfields::carry_use, G->MGH_powerup_touch);
+		Ent (powerup).set (&qfields::touch, game::Fn (fnum::MGH_powerup_touch));
+		Ent (powerup).set (&qfields::handtouch, game::Fn (fnum::MGH_powerup_touch));
+		Ent (powerup).set (&qfields::carry_use, game::Fn (fnum::MGH_powerup_touch));
 		Ent (powerup).set (&qfields::MGH_powerup_expire, G->time + 14.0f);
 		Ent (powerup).set (&qfields::MGH_expiring, 1.0f);
 		// powerup.think = SUB_Null;
-		Ent (powerup).set (&qfields::think, G->SUB_Null);
+		Ent (powerup).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// powerup.nextthink = 0;
 		Ent (powerup).set (&qfields::nextthink, 0.0f);
 		// if (random() < 0.25) // spawn pentagram (invulnerability)

@@ -27,6 +27,8 @@ namespace fnum
 constexpr int newitems_touch = 7929;
 constexpr int item_powerup_shield = 7930;
 constexpr int item_powerup_belt = 7931;
+constexpr int SUB_regen = 792;
+constexpr int random_regen = 7996;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -111,7 +113,7 @@ void newitems_touch (Ent self)
 			// self.nextthink = time + 60;
 			self.set (&qfields::nextthink, G->time + 60.0f);
 			// self.think = random_regen;
-			self.set (&qfields::think, G->random_regen);
+			self.set (&qfields::think, game::Fn (fnum::random_regen));
 			// else if(self.classname == "item_sphere")
 		}
 		else if (QCPP_SEQ (self->classname, qstr::item_sphere))
@@ -121,7 +123,7 @@ void newitems_touch (Ent self)
 			// self.nextthink = time + 60*3;
 			self.set (&qfields::nextthink, G->time + 180.0f);
 			// self.think = SUB_regen;
-			self.set (&qfields::think, G->SUB_regen);
+			self.set (&qfields::think, game::Fn (fnum::SUB_regen));
 			// else
 			// self.mdl = self.model;
 		}
@@ -131,7 +133,7 @@ void newitems_touch (Ent self)
 			// self.nextthink = time + 60;
 			self.set (&qfields::nextthink, G->time + 60.0f);
 			// self.think = SUB_regen;
-			self.set (&qfields::think, G->SUB_regen);
+			self.set (&qfields::think, game::Fn (fnum::SUB_regen));
 			// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		}
 	}
@@ -202,7 +204,7 @@ void item_powerup_shield (Ent self)
 		return;
 	}
 	// self.handtouch = newitems_touch;
-	self.set (&qfields::handtouch, G->newitems_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::newitems_touch));
 	// precache_model("progs/shield.mdl");
 	bi::precache_model (qstr::progs_shield_mdl);
 	// precache_model("progs/p_shield.mdl");
@@ -249,7 +251,7 @@ void item_powerup_belt (Ent self)
 		return;
 	}
 	// self.handtouch = newitems_touch;
-	self.set (&qfields::handtouch, G->newitems_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::newitems_touch));
 	// precache_model("progs/beltup.mdl");
 	bi::precache_model (qstr::progs_beltup_mdl);
 	// precache_sound("belt/pickup.wav");

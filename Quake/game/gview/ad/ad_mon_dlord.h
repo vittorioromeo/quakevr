@@ -25,39 +25,8 @@ struct qgv_ad_ad_mon_dlord
 	float ad_skill; // 23898
 	int _23899[112];
 	float ad_enemy_vis; // 24011
-	int _24012[14];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[854];
+	int _24012[869];
 	int ad_MODEL_PROJ_DLORD1; // 24881
-	int _24882[1761];
-	game::Fn ad_DLordCheckAttack; // 26643
-	int _26644[4336];
-	game::Fn ad_dlord_stand1; // 30980
-	int _30981[8];
-	game::Fn ad_dlord_walk1; // 30989
-	int _30990[19];
-	game::Fn ad_dlord_slow1; // 31009
-	game::Fn ad_dlord_fast1; // 31010
-	int _31011[28];
-	game::Fn ad_dlord_magica1; // 31039
-	int _31040[5];
-	game::Fn ad_dlord_magica7; // 31045
-	int _31046[7];
-	game::Fn ad_dlord_spike_think; // 31053
-	int _31054[1];
-	game::Fn ad_dlord_magicb1; // 31055
-	int _31056[6];
-	game::Fn ad_dlord_magicb8; // 31062
-	game::Fn ad_dlord_magicb9; // 31063
-	int _31064[4];
-	game::Fn ad_dlord_pain1; // 31068
-	int _31069[4];
-	game::Fn ad_dlord_pain; // 31073
-	game::Fn ad_dlord_die1; // 31074
-	int _31075[11];
-	game::Fn ad_dlord_dieb1; // 31086
-	int _31087[8];
-	game::Fn ad_dlord_die; // 31095
 };
 
 #endif

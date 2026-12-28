@@ -33,14 +33,8 @@ struct qgv_frikbot_bot_way
 	int _23577[5];
 	game::Ent way_head; // 23582
 	float busy_waypoints; // 23583
-	int _23584[13];
-	game::Fn FixWaypoints; // 23597
-	int _23598[2];
-	game::Fn WaypointThink; // 23600
-	int _23601[95];
+	int _23584[112];
 	game::Ent way_foot; // 23696
-	int _23697[1];
-	game::Fn FixThisWaypoint; // 23698
 };
 
 #endif

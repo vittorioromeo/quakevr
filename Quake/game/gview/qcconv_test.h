@@ -11,15 +11,8 @@ struct qgv_qcconv_test
 	game::Ent world; // 30
 	int _31[8524];
 	float qcconv_bench_sink; // 8555
-	int _8556[1];
-	game::Fn qcconv_bench_empty; // 8557
-	game::Fn qcconv_bench_builtin; // 8558
-	game::Fn qcconv_bench_vbuiltin; // 8559
-	game::Fn qcconv_bench_qccall; // 8560
-	game::Fn qcconv_bench_field; // 8561
+	int _8556[6];
 	game::Ent qcconv_bench_ent; // 8562
-	int _8563[2];
-	game::Fn qcconv_fuse_check; // 8565
 };
 
 #endif

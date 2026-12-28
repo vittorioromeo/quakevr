@@ -36,9 +36,7 @@ struct qgv_vr_stealth_test
 	int _3591[1210];
 	game::Ent sight_entity; // 4801
 	float sight_entity_time; // 4802
-	int _4803[713];
-	game::Fn SUB_Remove; // 5516
-	int _5517[5854];
+	int _4803[6568];
 	float stt2_step; // 11371
 	int _11372[209];
 	game::Ent stt_m; // 11581

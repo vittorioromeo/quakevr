@@ -158,6 +158,7 @@ constexpr int ad_deflect_fdie10 = 13617;
 constexpr int ad_deflect_fdie11 = 13618;
 constexpr int ad_deflect_die = 13619;
 constexpr int ad_monster_deflector = 13620;
+constexpr int ad_DeflectorCheckAttack = 10274;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -306,7 +307,7 @@ static void ad_deflect_stand1_act (Ent)
 		// self.ad_weaponstate = ad_DEFLECT_IDLE;
 		game::self ().set (&qfields::ad_weaponstate, 0.0f);
 		// ad_deflect_stands7();
-		game::playFrame (G->ad_deflect_stands7);
+		game::playFrame (game::Fn (fnum::ad_deflect_stands7));
 		// };
 		return;
 	}
@@ -337,7 +338,7 @@ static void ad_deflect_walk1_act (Ent)
 		// self.ad_weaponstate = ad_DEFLECT_WALK;
 		game::self ().set (&qfields::ad_weaponstate, qk::ad_DEFLECT_WALK);
 		// ad_deflect_walks5();
-		game::playFrame (G->ad_deflect_walks5);
+		game::playFrame (game::Fn (fnum::ad_deflect_walks5));
 		// };
 		return;
 	}
@@ -425,12 +426,12 @@ void ad_deflect_run (float ad_movespd)
 			// if (!ad_enemy_vis) self.think = ad_deflect_fast1;
 			if (!QI (G->ad_enemy_vis))
 			{
-				game::self ().set (&qfields::think, G->ad_deflect_fast1);
+				game::self ().set (&qfields::think, game::Fn (fnum::ad_deflect_fast1));
 				// else self.think = ad_deflect_slow1;
 			}
 			else
 			{
-				game::self ().set (&qfields::think, G->ad_deflect_slow1);
+				game::self ().set (&qfields::think, game::Fn (fnum::ad_deflect_slow1));
 				// ad_ai_run(ad_movespd);
 			}
 		}
@@ -591,7 +592,7 @@ void ad_deflect_flameframe (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_deflect_flameframe;
-	self.set (&qfields::think, G->ad_deflect_flameframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_deflect_flameframe));
 	// if (self.ad_walkframe < 0) {
 	if (self->ad_walkframe < 0.0f)
 	{
@@ -762,7 +763,7 @@ void ad_deflect_plasmaframe (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_deflect_plasmaframe;
-	self.set (&qfields::think, G->ad_deflect_plasmaframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_deflect_plasmaframe));
 	// if (self.ad_walkframe == 0) { self.frame = $attack1; ad_ai_face();
 	switch (qcpp_case (self->ad_walkframe))
 	{
@@ -939,7 +940,7 @@ void ad_deflect_rocketframe (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_deflect_rocketframe;
-	self.set (&qfields::think, G->ad_deflect_rocketframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_deflect_rocketframe));
 	// if (self.ad_walkframe == 0) { ad_ai_face();
 	switch (qcpp_case (self->ad_walkframe))
 	{
@@ -1070,26 +1071,26 @@ void ad_deflect_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.2) ad_deflect_paina1 ();
 			if (self->lip < 0.200000003f)
 			{
-				game::playFrame (G->ad_deflect_paina1);
+				game::playFrame (game::Fn (fnum::ad_deflect_paina1));
 				// else if (self.lip < 0.4) ad_deflect_painb1 ();
 				return;
 			}
 			if (self->lip < 0.400000006f)
 			{
-				game::playFrame (G->ad_deflect_painb1);
+				game::playFrame (game::Fn (fnum::ad_deflect_painb1));
 				// else if (self.lip < 0.7) ad_deflect_painc1 ();
 				return;
 			}
 			if (self->lip < 0.699999988f)
 			{
-				game::playFrame (G->ad_deflect_painc1);
+				game::playFrame (game::Fn (fnum::ad_deflect_painc1));
 				// else {
 				return;
 			}
 			// self.ad_pain_finished = time + 2;
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 			// ad_deflect_paind1 ();
-			game::playFrame (G->ad_deflect_paind1);
+			game::playFrame (game::Fn (fnum::ad_deflect_paind1));
 			// };
 			return;
 		}
@@ -1101,7 +1102,7 @@ void ad_deflect_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_deflect_paind1 ();
-			game::playFrame (G->ad_deflect_paind1);
+			game::playFrame (game::Fn (fnum::ad_deflect_paind1));
 		}
 		// };
 	}
@@ -1153,14 +1154,14 @@ void ad_deflect_die ()
 		if (QI (t0))
 		{
 			// ad_deflect_die1 ();
-			game::playFrame (G->ad_deflect_die1);
+			game::playFrame (game::Fn (fnum::ad_deflect_die1));
 			// sound (self, ad_CHAN_VOICE, self.ad_death_sound2, 1, ad_ATTN_NORM);
 			qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound2.bits ())), 1.0f, qk::ATTN_NORM);
 			// };
 			return;
 		}
 		// ad_deflect_fdie1 ();
-		game::playFrame (G->ad_deflect_fdie1);
+		game::playFrame (game::Fn (fnum::ad_deflect_fdie1));
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 	}
@@ -1368,21 +1369,21 @@ void ad_monster_deflector ()
 	}
 	qc::ad_deflect_shieldoff (self);
 	// self.ad_th_checkattack = ad_DeflectorCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_DeflectorCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DeflectorCheckAttack));
 	// self.ad_th_stand = ad_deflect_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_deflect_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_deflect_stand1));
 	// self.ad_th_walk = ad_deflect_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_deflect_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_deflect_walk1));
 	// self.ad_th_run = ad_deflect_slow1;
-	self.set (&qfields::ad_th_run, G->ad_deflect_slow1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_deflect_slow1));
 	// self.ad_th_melee = ad_deflect_melee;
-	self.set (&qfields::ad_th_melee, G->ad_deflect_melee);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_deflect_melee));
 	// self.ad_th_missile = ad_deflector_range;
-	self.set (&qfields::ad_th_missile, G->ad_deflector_range);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_deflector_range));
 	// self.ad_th_pain = ad_deflect_pain;
-	self.set (&qfields::ad_th_pain, G->ad_deflect_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_deflect_pain));
 	// self.ad_th_die = ad_deflect_die;
-	self.set (&qfields::ad_th_die, G->ad_deflect_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_deflect_die));
 	// self.ad_classtype = ad_CT_MONDEFLECTOR;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONDEFLECTOR);
 	// self.ad_classgroup = ad_CG_DCAPTAIN;

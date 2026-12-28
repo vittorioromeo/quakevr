@@ -16,11 +16,7 @@ struct qgv_vr_sysaudit_test
 	float killed_monsters; // 42
 	int _43[4803];
 	float IsExplosionDamage; // 4846
-	int _4847[257];
-	game::Fn knight_die; // 5104
-	int _5105[409];
-	game::Fn SUB_Null; // 5514
-	int _5515[9659];
+	int _4847[10327];
 	glm::vec3 vr_teeth_mouth; // 15174
 	glm::vec3 vr_teeth_facing; // 15177
 };

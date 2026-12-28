@@ -60,6 +60,8 @@ constexpr int VR_WP_Taken = 20514;
 constexpr int VR_WP_HandOnPack = 20515;
 constexpr int VR_WP_DeathLoot = 20516;
 constexpr int item_vr_enfpack = 25218;
+constexpr int backpack_think = 876;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -812,7 +814,7 @@ void VR_WP_Dead (Ent pk)
 	// pk.velocity = '0 0 0';
 	pk.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// pk.think = VR_WP_Think;
-	pk.set (&qfields::think, G->VR_WP_Think);
+	pk.set (&qfields::think, game::Fn (fnum::VR_WP_Think));
 	// pk.nextthink = time;
 	pk.set (&qfields::nextthink, G->time);
 	// pk.nextthink2 = 0; // (no fading while it is worn)
@@ -1254,7 +1256,7 @@ void VR_WP_Spawn (Ent e)
 	// pk.vr_wp_state = VR_WP_WORN;
 	Ent (pk).set (&qfields::vr_wp_state, qk::VR_WP_WORN);
 	// pk.think = VR_WP_Think;
-	Ent (pk).set (&qfields::think, G->VR_WP_Think);
+	Ent (pk).set (&qfields::think, game::Fn (fnum::VR_WP_Think));
 	// pk.nextthink = time;
 	Ent (pk).set (&qfields::nextthink, G->time);
 	// e.vr_wp_pack = pk;
@@ -1291,7 +1293,7 @@ void item_vr_enfpack (Ent self)
 	bi::setsize (self, glm::vec3 (-7.0f, -10.0f, 0.0f) * s, glm::vec3 (7.0f, 10.0f, 28.0f) * s);
 	self.set (&qfields::classname, Str::engine ("item_vr_enfpack")); // (kept for the toolgun's permanent placements)
 	self.set (&qfields::netname, qstr::backpack);
-	self.set (&qfields::think2, G->SUB_Null);
+	self.set (&qfields::think2, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::nextthink2, 0.0f);
 	qc::VR_AM_Row (1.0f); // (the loot an enforcer's pack holds: VR_WP_Stock's)
 	qc::VR_AmmoUtil_SetAmmoCountByAmmoId (self, G->vr_am_loot_aid, G->vr_am_loot_n);
@@ -1595,7 +1597,7 @@ void VR_WP_Taken (Ent e)
 	// VR_WP_Off(e, "taken");
 	qc::VR_WP_Off (e, qstr::taken);
 	// e.think = backpack_think;
-	e.set (&qfields::think, G->backpack_think);
+	e.set (&qfields::think, game::Fn (fnum::backpack_think));
 	// e.nextthink = time + 0.02;
 	e.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// e.nextthink2 = time + 120;

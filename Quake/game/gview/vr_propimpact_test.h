@@ -75,8 +75,7 @@ struct qgv_vr_propimpact_test
 	float vr_flailhead_spared; // 36189
 	int _36190[261];
 	float vr_propimp_dead; // 36451
-	game::Fn VR_PropImp_StandInDie; // 36452
-	int _36453[6];
+	int _36452[7];
 	glm::vec3 vr_propimp_wall; // 36459
 	glm::vec3 vr_propimp_walldir; // 36462
 	int _36465[6];

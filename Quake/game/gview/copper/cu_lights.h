@@ -32,18 +32,6 @@ struct qgv_copper_cu_lights
 	int cu_light10; // 48584
 	int cu_light11; // 48585
 	int cu_light_off; // 48586
-	int _48587[2];
-	game::Fn cu_light_use; // 48589
-	int _48590[2];
-	game::Fn cu_light_inc_use; // 48592
-	int _48593[4];
-	game::Fn cu_light_candle_bob; // 48597
-	int _48598[3];
-	game::Fn cu_light_candle_use; // 48601
-	game::Fn cu_light_candle_group; // 48602
-	int _48603[2];
-	game::Fn cu_target_lightstyle_go; // 48605
-	game::Fn cu_target_lightstyle_use; // 48606
 };
 
 #endif

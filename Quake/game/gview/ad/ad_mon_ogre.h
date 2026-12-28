@@ -18,55 +18,11 @@ struct qgv_ad_ad_mon_ogre
 	float vr_melee_ahead; // 5305
 	int _5306[18592];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[837];
+	int _23899[963];
 	int ad_MODEL_PROJ_NGRED; // 24862
 	int _24863[1];
 	int ad_MODEL_PROJ_GRENADE; // 24864
 	int ad_MODEL_PROJ_GRENADEGRN; // 24865
-	int _24866[1757];
-	game::Fn ad_OgreCheckAttack; // 26623
-	int _26624[310];
-	game::Fn ad_monster_use; // 26934
-	int _26935[1653];
-	game::Fn ad_ogre_stand1; // 28588
-	int _28589[8];
-	game::Fn ad_ogre_walk1; // 28597
-	int _28598[15];
-	game::Fn ad_ogre_run1; // 28613
-	int _28614[8];
-	game::Fn ad_ogre_swing1; // 28622
-	int _28623[13];
-	game::Fn ad_ogre_smash1; // 28636
-	int _28637[13];
-	game::Fn ad_ogre_melee; // 28650
-	game::Fn ad_OgreFireNails; // 28651
-	game::Fn ad_ogre_shoot1; // 28652
-	int _28653[2];
-	game::Fn ad_ogre_shoot4; // 28655
-	int _28656[3];
-	game::Fn ad_ogre_nail1; // 28659
-	int _28660[6];
-	game::Fn ad_ogre_pain1; // 28666
-	int _28667[4];
-	game::Fn ad_ogre_painb1; // 28671
-	int _28672[2];
-	game::Fn ad_ogre_painc1; // 28674
-	int _28675[5];
-	game::Fn ad_ogre_paind1; // 28680
-	int _28681[15];
-	game::Fn ad_ogre_paine1; // 28696
-	int _28697[14];
-	game::Fn ad_ogre_pain; // 28711
-	game::Fn ad_ogre_die1; // 28712
-	int _28713[13];
-	game::Fn ad_ogre_bdie1; // 28726
-	int _28727[9];
-	game::Fn ad_ogre_die; // 28736
-	game::Fn ad_ogre_wakeup1; // 28737
-	int _28738[8];
-	game::Fn ad_ogre_fishd6; // 28746
 };
 
 #endif

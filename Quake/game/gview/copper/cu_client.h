@@ -52,20 +52,6 @@ struct qgv_copper_cu_client
 	float cu_intermission_exittime; // 47749
 	float cu_modelindex_eyes; // 47750
 	float cu_modelindex_player; // 47751
-	int _47752[185];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[293];
-	game::Fn cu_clear_respawning_flag_do; // 48231
-	int _48232[10];
-	game::Fn cu_coop_lock; // 48242
-	game::Fn cu_coop_enable; // 48243
-	game::Fn cu_player_stand1; // 48244
-	int _48245[53];
-	game::Fn cu_player_pain; // 48298
-	int _48299[5];
-	game::Fn cu_PlayerDie; // 48304
-	int _48305[208];
-	game::Fn cu_execute_changelevel; // 48513
 };
 
 #endif

@@ -27,8 +27,6 @@ struct qgv_vr_playerplates
 	float vr_pp_last_pop; // 15161
 	float vr_pp_pulses; // 15162
 	float vr_pp_cracks; // 15163
-	int _15164[6];
-	game::Fn VR_PP_Pulse; // 15170
 };
 
 #endif

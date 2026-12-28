@@ -19,56 +19,11 @@ struct qgv_ad_ad_mon_zombie
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[703];
+	int _23899[829];
 	int ad_MON_ONFLR; // 24728
 	int _24729[143];
 	int ad_MODEL_PROJ_FLESH; // 24872
 	int ad_MODEL_PROJ_FLESHP; // 24873
-	int _24874[2060];
-	game::Fn ad_monster_use; // 26934
-	int _26935[2394];
-	game::Fn ad_zombie_stand1; // 29329
-	int _29330[14];
-	game::Fn ad_zombie_walk1; // 29344
-	int _29345[18];
-	game::Fn ad_zombie_run1; // 29363
-	int _29364[18];
-	game::Fn ad_zombie_atta1; // 29382
-	int _29383[10];
-	game::Fn ad_zombie_atta12; // 29393
-	int _29394[1];
-	game::Fn ad_zombie_attb1; // 29395
-	int _29396[11];
-	game::Fn ad_zombie_attb13; // 29407
-	int _29408[1];
-	game::Fn ad_zombie_attc1; // 29409
-	int _29410[9];
-	game::Fn ad_zombie_attc11; // 29419
-	int _29420[1];
-	game::Fn ad_zombie_missile; // 29421
-	game::Fn ad_zombie_paina1; // 29422
-	int _29423[11];
-	game::Fn ad_zombie_painc1; // 29434
-	int _29435[17];
-	game::Fn ad_zombie_paind1; // 29452
-	int _29453[12];
-	game::Fn ad_zombie_painb1; // 29465
-	int _29466[8];
-	game::Fn ad_zombie_painb10; // 29474
-	int _29475[18];
-	game::Fn ad_zombie_paine1; // 29493
-	int _29494[11];
-	game::Fn ad_zombie_paine13; // 29505
-	int _29506[17];
-	game::Fn ad_zombie_pain; // 29523
-	game::Fn ad_zombie_wakeup; // 29524
-	game::Fn ad_zombie_die; // 29525
-	game::Fn ad_zombie_cruc1; // 29526
-	int _29527[5];
-	game::Fn ad_zombie_cruc_pain; // 29532
-	game::Fn ad_zombie_cruc_spawn; // 29533
 };
 
 #endif

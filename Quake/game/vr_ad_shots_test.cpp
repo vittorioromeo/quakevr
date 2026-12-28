@@ -36,6 +36,14 @@ constexpr int AD_ShotsFire = 19760;
 constexpr int AD_ShotsTest = 19761;
 constexpr int AD_PelletMat_Step = 19762;
 constexpr int AD_PelletMatTest = 19763;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int vr_crate = 1604;
+constexpr int VR_RifleLaser_Touch = 3545;
+constexpr int monster_army = 6104;
+constexpr int ad_monster_army = 12708;
+constexpr int VR_AD_RocketBoom = 19473;
+constexpr int AD_TestPelletPain = 19534;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -423,9 +431,9 @@ void AD_ShotsFire ()
 		// laser.vr_laser_damage = 18;
 		Ent (laser).set (&qfields::vr_laser_damage, 18.0f);
 		// laser.touch = VR_RifleLaser_Touch;
-		Ent (laser).set (&qfields::touch, G->VR_RifleLaser_Touch);
+		Ent (laser).set (&qfields::touch, game::Fn (fnum::VR_RifleLaser_Touch));
 		// laser.think = SUB_Remove;
-		Ent (laser).set (&qfields::think, G->SUB_Remove);
+		Ent (laser).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// laser.nextthink = time + 1;
 		Ent (laser).set (&qfields::nextthink, G->time + 1.0f);
 		// setmodel(laser, "progs/laser.mdl");
@@ -442,7 +450,7 @@ void AD_ShotsFire ()
 	// self = report;
 	G->self = Ent (report);
 	// report.think = AD_ShotsReport;
-	Ent (report).set (&qfields::think, G->AD_ShotsReport);
+	Ent (report).set (&qfields::think, game::Fn (fnum::AD_ShotsReport));
 	// report.nextthink = time + 0.25;
 	Ent (report).set (&qfields::nextthink, G->time + 0.25f);
 	// };
@@ -484,11 +492,11 @@ void AD_ShotsTest (float request, Ent p)
 		// entity g = AD_TestSpawn("monster_army", ad ? ad_monster_army : monster_army, at);
 		if (ad != 0.0f)
 		{
-			ternary_77511 = G->ad_monster_army.num ();
+			ternary_77511 = game::Fn (fnum::ad_monster_army).num ();
 		}
 		else
 		{
-			ternary_77511 = G->monster_army.num ();
+			ternary_77511 = game::Fn (fnum::monster_army).num ();
 		}
 		g_ = qc::AD_TestSpawn (qstr::monster_army, game::Fn (ternary_77511), at).ofs ();
 		// if(g.mdl != "") setmodel(g, g.mdl);
@@ -510,20 +518,20 @@ void AD_ShotsTest (float request, Ent p)
 		// g.movetype = MOVETYPE_STEP;
 		Ent (g_).set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// g.think = SUB_Null;
-		Ent (g_).set (&qfields::think, G->SUB_Null);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// g.nextthink = -1;
 		Ent (g_).set (&qfields::nextthink, -1.0f);
 		// if(ad) g.ad_th_pain = AD_TestPelletPain;
 		if (ad != 0.0f)
 		{
-			Ent (g_).set (&qfields::ad_th_pain, G->AD_TestPelletPain);
+			Ent (g_).set (&qfields::ad_th_pain, game::Fn (fnum::AD_TestPelletPain));
 		}
 		// g.th_pain = AD_ShotsPain;
-		Ent (g_).set (&qfields::th_pain, G->AD_ShotsPain);
+		Ent (g_).set (&qfields::th_pain, game::Fn (fnum::AD_ShotsPain));
 		// g.nextthink2 = 0;
 		Ent (g_).set (&qfields::nextthink2, 0.0f);
 		// g.think2 = SUB_Null;
-		Ent (g_).set (&qfields::think2, G->SUB_Null);
+		Ent (g_).set (&qfields::think2, game::Fn (fnum::SUB_Null));
 		// g.takedamage = DAMAGE_AIM;
 		Ent (g_).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// g.health = cvar_hget(cvarh_scratch2) ? 10000 : 1;
@@ -558,7 +566,7 @@ void AD_ShotsTest (float request, Ent p)
 		// r.dmg = g.health;
 		Ent (r).set (&qfields::dmg, E (g_)->health);
 		// r.think = AD_ShotsFire;
-		Ent (r).set (&qfields::think, G->AD_ShotsFire);
+		Ent (r).set (&qfields::think, game::Fn (fnum::AD_ShotsFire));
 		// r.nextthink = time + (corpse ? 2.5 : 0.1);
 		if (corpse != 0.0f)
 		{
@@ -707,10 +715,10 @@ void AD_ShotsTest (float request, Ent p)
 			// rocket.vr_shot_boom == VR_AD_RocketBoom));
 			bi::bprint (bi::sprintf (qstr::adshots_test_rocket_intercepted_g,
 			                         E (rocket)->vr_shot_off,
-			                         float (E (rocket)->vr_shot_boom == G->VR_AD_RocketBoom)));
+			                         float (E (rocket)->vr_shot_boom == game::Fn (fnum::VR_AD_RocketBoom))));
 			// shooter.think = SUB_Remove;
 		}
-		Ent (shooter_77523).set (&qfields::think, G->SUB_Remove);
+		Ent (shooter_77523).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// shooter.nextthink = time + 5;
 		Ent (shooter_77523).set (&qfields::nextthink, G->time + 5.0f);
 		// self = os;
@@ -903,10 +911,12 @@ void AD_PelletMatTest (Ent p)
 	qc::VR_FuelTank_TestWearer (p, 26.0f, 160.0f);
 	// adpellets_crate = AD_TestSpawn("vr_crate", vr_crate, p.origin + fw * 110 - rt * 70 + '0 0 -8');
 	v0 = E (p)->origin + (fw * 110.0f);
-	G->adpellets_crate = qc::AD_TestSpawn (qstr::vr_crate, G->vr_crate, (v0 - (rt * 70.0f)) + glm::vec3 (0.0f, 0.0f, -8.0f));
+	G->adpellets_crate = qc::AD_TestSpawn (qstr::vr_crate,
+	                                       game::Fn (fnum::vr_crate),
+	                                       (v0 - (rt * 70.0f)) + glm::vec3 (0.0f, 0.0f, -8.0f));
 	// adpellets_grunt = AD_TestSpawn("monster_army", monster_army, p.origin + fw * 130 + rt * 80);
 	v0 = E (p)->origin + (fw * 130.0f);
-	G->adpellets_grunt = qc::AD_TestSpawn (qstr::monster_army, G->monster_army, v0 + (rt * 80.0f));
+	G->adpellets_grunt = qc::AD_TestSpawn (qstr::monster_army, game::Fn (fnum::monster_army), v0 + (rt * 80.0f));
 	// setsize(adpellets_grunt, '-16 -16 -24', '16 16 32');
 	bi::setsize (G->adpellets_grunt, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// adpellets_grunt.flags = adpellets_grunt.flags | FL_MONSTER | FL_ONGROUND;
@@ -918,7 +928,7 @@ void AD_PelletMatTest (Ent p)
 	// adpellets_grunt.movetype = MOVETYPE_STEP;
 	G->adpellets_grunt.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// adpellets_grunt.think = SUB_Null;
-	G->adpellets_grunt.set (&qfields::think, G->SUB_Null);
+	G->adpellets_grunt.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// adpellets_grunt.nextthink = -1;
 	G->adpellets_grunt.set (&qfields::nextthink, -1.0f);
 	// adpellets_grunt.takedamage = DAMAGE_AIM;
@@ -932,7 +942,7 @@ void AD_PelletMatTest (Ent p)
 	// r.owner = p;
 	Ent (r).set (&qfields::owner, p);
 	// r.think = AD_PelletMat_Step;
-	Ent (r).set (&qfields::think, G->AD_PelletMat_Step);
+	Ent (r).set (&qfields::think, game::Fn (fnum::AD_PelletMat_Step));
 	// r.nextthink = time + 0.5;
 	Ent (r).set (&qfields::nextthink, G->time + 0.5f);
 	// };

@@ -28,36 +28,6 @@ struct qgv_copper_cu_m_shambler
 	int _47735[7];
 	float cu_enemy_vis; // 47742
 	float cu_enemy_range; // 47743
-	int _47744[194];
-	game::Fn cu_SUB_Remove; // 47938
-	int _47939[1044];
-	game::Fn cu_sham_stand1; // 48983
-	int _48984[16];
-	game::Fn cu_sham_walk1; // 49000
-	int _49001[11];
-	game::Fn cu_sham_run1; // 49012
-	int _49013[6];
-	game::Fn cu_sham_smash1; // 49019
-	int _49020[12];
-	game::Fn cu_sham_swingl1; // 49032
-	int _49033[8];
-	game::Fn cu_sham_swingr1; // 49041
-	int _49042[8];
-	game::Fn cu_sham_melee; // 49050
-	int _49051[2];
-	game::Fn cu_sham_magic1; // 49053
-	int _49054[1];
-	game::Fn cu_sham_magic2nm; // 49055
-	int _49056[8];
-	game::Fn cu_sham_pain1; // 49064
-	int _49065[5];
-	game::Fn cu_sham_pain; // 49070
-	game::Fn cu_ShamCheckAttack; // 49071
-	game::Fn cu_sham_death1; // 49072
-	int _49073[10];
-	game::Fn cu_sham_die; // 49083
-	game::Fn cu_monster_shambler_spawn; // 49084
-	game::Fn cu_monster_shambler_spawner; // 49085
 };
 
 #endif

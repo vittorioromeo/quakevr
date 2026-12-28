@@ -217,7 +217,7 @@ static void cu_player_stand1_act (Ent self)
 		// self.cu_walkframe=0;
 		self.set (&qfields::cu_walkframe, 0.0f);
 		// cu_player_run();
-		game::playFrame (G->cu_player_run, self);
+		game::playFrame (game::Fn (fnum::cu_player_run), self);
 		// return;
 		return;
 	}
@@ -270,7 +270,7 @@ static void cu_player_run_act (Ent self)
 		// self.cu_walkframe=0;
 		self.set (&qfields::cu_walkframe, 0.0f);
 		// cu_player_stand1();
-		game::playFrame (G->cu_player_stand1, self);
+		game::playFrame (game::Fn (fnum::cu_player_stand1), self);
 		// return;
 		return;
 	}
@@ -365,7 +365,7 @@ void cu_player_axe (Ent self)
 		self.set (&qfields::frame, 137.0f);
 		// self.cu_think1 = cu_player_axecyc;
 	}
-	self.set (&qfields::cu_think1, G->cu_player_axecyc);
+	self.set (&qfields::cu_think1, game::Fn (fnum::cu_player_axecyc));
 	// }
 }
 
@@ -378,7 +378,7 @@ void cu_player_nail (Ent self)
 	if (!QI (self->button0))
 	{
 		// cu_player_run();
-		game::playFrame (G->cu_player_run, self);
+		game::playFrame (game::Fn (fnum::cu_player_run), self);
 		// return;
 		return;
 	}
@@ -395,7 +395,7 @@ void cu_player_nail (Ent self)
 		self.set (&qfields::frame, self->frame + 1.0f);
 		// self.think = cu_player_nail;
 	}
-	self.set (&qfields::think, G->cu_player_nail);
+	self.set (&qfields::think, game::Fn (fnum::cu_player_nail));
 	// self.nextthink = time + 0.125; // TODO: oh fuck it, it works, you're never touching this again
 	self.set (&qfields::nextthink, G->time + 0.125f);
 	// self.weaponframe = self.cu_cnt + 1;
@@ -412,7 +412,7 @@ static void cu_player_light1_act (Ent)
 	if (!E (G->self)->button0 || (float)((int)E (G->self)->cu_customflags & (int)2112.0f))
 	{
 		// cu_player_run();
-		game::playFrame (G->cu_player_run);
+		game::playFrame (game::Fn (fnum::cu_player_run));
 		// return;
 		return;
 	}
@@ -442,7 +442,7 @@ static void cu_player_light2_act (Ent)
 	if (!E (G->self)->button0 || (float)((int)E (G->self)->cu_customflags & (int)2112.0f))
 	{
 		// cu_player_run();
-		game::playFrame (G->cu_player_run);
+		game::playFrame (game::Fn (fnum::cu_player_run));
 		// return;
 		return;
 	}
@@ -634,12 +634,12 @@ void cu_player_pain (Ent self, Ent, float)
 	if (self->weapon == qk::IT_AXE)
 	{
 		// cu_player_axpain1 ();
-		game::playFrame (G->cu_player_axpain1, self);
+		game::playFrame (game::Fn (fnum::cu_player_axpain1), self);
 		// }
 		return;
 	}
 	// cu_player_pain1 ();
-	game::playFrame (G->cu_player_pain1, self);
+	game::playFrame (game::Fn (fnum::cu_player_pain1), self);
 	// }
 }
 
@@ -662,7 +662,7 @@ void cu_DeathBubblesSpawn (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = cu_DeathBubblesSpawn;
-	self.set (&qfields::think, G->cu_DeathBubblesSpawn);
+	self.set (&qfields::think, game::Fn (fnum::cu_DeathBubblesSpawn));
 	// self.cu_air_finished += 1;
 	self.set (&qfields::cu_air_finished, self->cu_air_finished + 1.0f);
 	// if (self.cu_air_finished >= self.cu_bubble_count)
@@ -691,7 +691,7 @@ void cu_DeathBubbles (Ent self, float cu_num_bubbles)
 	// cu_bubble_spawner.nextthink = time + 0.1;
 	Ent (cu_bubble_spawner).set (&qfields::nextthink, G->time + 0.100000001f);
 	// cu_bubble_spawner.think = cu_DeathBubblesSpawn;
-	Ent (cu_bubble_spawner).set (&qfields::think, G->cu_DeathBubblesSpawn);
+	Ent (cu_bubble_spawner).set (&qfields::think, game::Fn (fnum::cu_DeathBubblesSpawn));
 	// cu_bubble_spawner.cu_air_finished = 0;
 	Ent (cu_bubble_spawner).set (&qfields::cu_air_finished, 0.0f);
 	// cu_bubble_spawner.owner = self;
@@ -908,7 +908,7 @@ void cu_PlayerDie (Ent self)
 	if (self->weapon == qk::IT_AXE)
 	{
 		// cu_player_die_ax1 ();
-		game::playFrame (G->cu_player_die_ax1);
+		game::playFrame (game::Fn (fnum::cu_player_die_ax1));
 		// return;
 		return;
 	}
@@ -918,7 +918,7 @@ void cu_PlayerDie (Ent self)
 	if (cu_i == 1.0f)
 	{
 		// cu_player_diea1();
-		game::playFrame (G->cu_player_diea1);
+		game::playFrame (game::Fn (fnum::cu_player_diea1));
 		// }
 		return;
 	}
@@ -926,7 +926,7 @@ void cu_PlayerDie (Ent self)
 	if (cu_i == 2.0f)
 	{
 		// cu_player_dieb1();
-		game::playFrame (G->cu_player_dieb1);
+		game::playFrame (game::Fn (fnum::cu_player_dieb1));
 		// }
 		return;
 	}
@@ -934,7 +934,7 @@ void cu_PlayerDie (Ent self)
 	if (cu_i == 3.0f)
 	{
 		// cu_player_diec1();
-		game::playFrame (G->cu_player_diec1);
+		game::playFrame (game::Fn (fnum::cu_player_diec1));
 		// }
 		return;
 	}
@@ -942,12 +942,12 @@ void cu_PlayerDie (Ent self)
 	if (cu_i == 4.0f)
 	{
 		// cu_player_died1();
-		game::playFrame (G->cu_player_died1);
+		game::playFrame (game::Fn (fnum::cu_player_died1));
 		// }
 		return;
 	}
 	// cu_player_diee1();
-	game::playFrame (G->cu_player_diee1);
+	game::playFrame (game::Fn (fnum::cu_player_diee1));
 	// }
 }
 

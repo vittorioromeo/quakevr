@@ -17,30 +17,10 @@ struct qgv_ad_ad_func_doorsecret
 	glm::vec3 v_right; // 65
 	int _68[23825];
 	game::Str ad_string_null; // 23893
-	int _23894[130];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[799];
+	int _23894[930];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[16];
 	int ad_SOUND_TALK; // 24841
-	int _24842[650];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1958];
-	game::Fn ad_func_door_secret_touch; // 27451
-	game::Fn ad_func_door_secret_done; // 27452
-	game::Fn ad_func_door_secret_move6; // 27453
-	game::Fn ad_func_door_secret_move5; // 27454
-	game::Fn ad_func_door_secret_move4; // 27455
-	game::Fn ad_func_door_secret_move3; // 27456
-	game::Fn ad_func_door_secret_move2; // 27457
-	game::Fn ad_func_door_secret_move1; // 27458
-	game::Fn ad_func_door_secret_use; // 27459
-	game::Fn ad_func_door_secret_killed; // 27460
-	game::Fn ad_func_door_secret_on; // 27461
-	game::Fn ad_func_door_secret_off; // 27462
-	game::Fn ad_func_door_secret_disable; // 27463
-	game::Fn ad_func_door_secret_reset; // 27464
-	game::Fn ad_func_door_secret_blocked; // 27465
 };
 
 #endif

@@ -16,11 +16,6 @@ struct qgv_hip_expl
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[48];
 	game::Ent activator; // 682
-	int _683[19527];
-	game::Fn exploder_fire; // 20210
-	game::Fn exploder_use; // 20211
-	game::Fn multi_exploder_fire; // 20212
-	game::Fn multi_exploder_use; // 20213
 };
 
 #endif

@@ -77,11 +77,11 @@ void cu_SUB_RemoveSoon (Ent self)
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.touch = cu_SUB_Null;
-	self.set (&qfields::touch, G->cu_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// self.use = cu_SUB_Null;
-	self.set (&qfields::use, G->cu_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
 	// self.think = cu_SUB_Remove;
-	self.set (&qfields::think, G->cu_SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 	// self.nextthink = time;
 	self.set (&qfields::nextthink, G->time);
 	// }

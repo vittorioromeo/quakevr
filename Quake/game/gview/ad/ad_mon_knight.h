@@ -16,40 +16,6 @@ struct qgv_ad_ad_mon_knight
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23259];
 	game::Str ad_string_null; // 23893
-	int _23894[130];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[4224];
-	game::Fn ad_knight_statue; // 28249
-	int _28250[181];
-	game::Fn ad_knight_walk1; // 28431
-	game::Fn ad_knight_run1; // 28432
-	game::Fn ad_knight_idlea1; // 28433
-	int _28434[15];
-	game::Fn ad_knight_idleb1; // 28449
-	int _28450[30];
-	game::Fn ad_knight_kneel1; // 28480
-	int _28481[13];
-	game::Fn ad_knight_attn1; // 28494
-	int _28495[3];
-	game::Fn ad_knight_stand1; // 28498
-	int _28499[28];
-	game::Fn ad_knight_runatk1; // 28527
-	int _28528[10];
-	game::Fn ad_knight_atk1; // 28538
-	int _28539[9];
-	game::Fn ad_knight_melee; // 28548
-	game::Fn ad_knight_pain1; // 28549
-	int _28550[2];
-	game::Fn ad_knight_painb1; // 28552
-	int _28553[10];
-	game::Fn ad_knight_pain; // 28563
-	game::Fn ad_knight_die1; // 28564
-	int _28565[9];
-	game::Fn ad_knight_dieb1; // 28574
-	int _28575[10];
-	game::Fn ad_knight_die; // 28585
-	int _28586[1];
-	game::Fn ad_knight_wakeup; // 28587
 };
 
 #endif

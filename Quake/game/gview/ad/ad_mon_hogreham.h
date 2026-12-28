@@ -22,41 +22,6 @@ struct qgv_ad_ad_mon_hogreham
 	int ad_GIB_SOUND_HEAVY; // 26371
 	int _26372[4];
 	int ad_GIB_SOUND_WOOD; // 26376
-	int _26377[247];
-	game::Fn ad_OgreHamCheckAttack; // 26624
-	int _26625[6030];
-	game::Fn ad_hogre_painB1; // 32655
-	int _32656[12];
-	game::Fn ad_hogre_painC1; // 32668
-	int _32669[72];
-	game::Fn ad_hogreham_stand1; // 32741
-	int _32742[7];
-	game::Fn ad_hogreham_walk1; // 32749
-	int _32750[11];
-	game::Fn ad_hogreham_run1; // 32761
-	int _32762[7];
-	game::Fn ad_hogreham_swing1; // 32769
-	int _32770[13];
-	game::Fn ad_hogreham_smash1; // 32783
-	int _32784[13];
-	game::Fn ad_hogreham_slam1; // 32797
-	int _32798[16];
-	game::Fn ad_hogreham_melee; // 32814
-	game::Fn ad_hogreham_shoot1; // 32815
-	int _32816[6];
-	game::Fn ad_hogreham_painA1; // 32822
-	int _32823[4];
-	game::Fn ad_hogreham_painB1; // 32827
-	int _32828[12];
-	game::Fn ad_hogreham_painC1; // 32840
-	int _32841[16];
-	game::Fn ad_hogreham_pain; // 32857
-	game::Fn ad_hogreham_dieA1; // 32858
-	int _32859[9];
-	game::Fn ad_hogreham_dieB1; // 32868
-	int _32869[13];
-	game::Fn ad_hogreham_die; // 32882
-	game::Fn ad_hogreham_wakeup1a; // 32883
 };
 
 #endif

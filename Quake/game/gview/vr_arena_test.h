@@ -55,25 +55,13 @@ struct qgv_vr_arena_test
 	float vr_test_flags; // 4011
 	int _4012[661];
 	float vr_agr_hold; // 4673
-	int _4674[143];
-	game::Fn FoundTarget; // 4817
-	int _4818[611];
-	game::Fn PlaceItem; // 5429
-	int _5430[80];
-	game::Fn BackpackTouch; // 5510
-	int _5511[3];
-	game::Fn SUB_Null; // 5514
-	int _5515[8704];
-	game::Fn wpnthrow_handtouch; // 14219
-	int _14220[761];
+	int _4674[10307];
 	float vr_ar_seq; // 14981
 	int _14982[2];
 	float vr_ar_hold_roll; // 14984
 	int _14985[169];
 	float vr_ar_last_save; // 15154
-	int _15155[62];
-	game::Fn VR_EnemyWeapons_FadeThink; // 15217
-	int _15218[2];
+	int _15155[65];
 	float vr_dropcap_mended; // 15220
 	int _15221[6948];
 	float vr_mg3_infected_drops; // 22169

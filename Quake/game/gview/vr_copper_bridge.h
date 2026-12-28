@@ -29,10 +29,6 @@ struct qgv_vr_copper_bridge
 	float cu_skill; // 47734
 	int _47735[710];
 	game::Ent cu_skill_head; // 48445
-	int _48446[76];
-	game::Fn cu_lock_targets; // 48522
-	int _48523[1903];
-	game::Fn CU_SpawnTargets_Think; // 50426
 };
 
 #endif

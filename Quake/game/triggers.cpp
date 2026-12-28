@@ -73,6 +73,10 @@ constexpr int trigger_push_use = 2670;
 constexpr int trigger_push = 2671;
 constexpr int trigger_monsterjump_touch = 2672;
 constexpr int trigger_monsterjump = 2673;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int SUB_UseTargets = 893;
+constexpr int MG_counter_use = 1789;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -170,7 +174,7 @@ void multi_trigger ()
 		qc::WriteByte (to::everyone (), qk::SVC_FOUNDSECRET);
 		achieve::secret (self->enemy);
 		// self.think = SUB_Null;
-		self.set (&qfields::think, G->SUB_Null);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// if(skill == 0){
 		if (G->skill == 0.0f)
 		{
@@ -195,7 +199,7 @@ void multi_trigger ()
 	if (self->wait > 0.0f)
 	{
 		// self.think = multi_wait;
-		self.set (&qfields::think, G->multi_wait);
+		self.set (&qfields::think, game::Fn (fnum::multi_wait));
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// else
@@ -203,11 +207,11 @@ void multi_trigger ()
 	}
 	else
 	{
-		self.set (&qfields::touch, G->SUB_Null);
+		self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = SUB_Remove;
-		self.set (&qfields::think, G->SUB_Remove);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// if(self.cnt > 0)
 	}
 	if (self->cnt > 0.0f)
@@ -218,11 +222,11 @@ void multi_trigger ()
 		if (self->cnt == 0.0f)
 		{
 			// self.touch = SUB_Null;
-			self.set (&qfields::touch, G->SUB_Null);
+			self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
 			// self.think = SUB_Remove;
-			self.set (&qfields::think, G->SUB_Remove);
+			self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		}
 		// };
 	}
@@ -354,7 +358,7 @@ void trigger_multiple (Ent self)
 		// self.sounds = 0; // (its noise is precached: not again outside the spawn functions)
 		self.set (&qfields::sounds, 0.0f);
 		// self.use = trigger_multiple;
-		self.set (&qfields::use, G->trigger_multiple);
+		self.set (&qfields::use, game::Fn (fnum::trigger_multiple));
 		// return;
 		return;
 	}
@@ -365,7 +369,7 @@ void trigger_multiple (Ent self)
 		self.set (&qfields::wait, 0.200000003f);
 	}
 	// self.use = multi_use;
-	self.set (&qfields::use, G->multi_use);
+	self.set (&qfields::use, game::Fn (fnum::multi_use));
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// if(self.health)
@@ -381,7 +385,7 @@ void trigger_multiple (Ent self)
 		t1 = QF (QCPP_ADDRESS (self, fld::max_health, 189869));
 		QCPP_STOREP (QI (t1), QI (self->health));
 		// self.th_die = multi_killed;
-		self.set (&qfields::th_die, G->multi_killed);
+		self.set (&qfields::th_die, game::Fn (fnum::multi_killed));
 		// self.takedamage = DAMAGE_YES;
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// self.solid = SOLID_BBOX;
@@ -394,7 +398,7 @@ void trigger_multiple (Ent self)
 	else if (!QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOTOUCH)))
 	{
 		// self.touch = multi_touch;
-		self.set (&qfields::touch, G->multi_touch);
+		self.set (&qfields::touch, game::Fn (fnum::multi_touch));
 	}
 	// if(self.cnt == 0)
 	if (self->cnt == 0.0f)
@@ -461,7 +465,7 @@ void trigger_relay (Ent self)
 		return;
 	}
 	// self.use = SUB_UseTargets;
-	self.set (&qfields::use, G->SUB_UseTargets);
+	self.set (&qfields::use, game::Fn (fnum::SUB_UseTargets));
 	// };
 }
 
@@ -650,7 +654,7 @@ void trigger_counter (Ent self)
 			self.set (&qfields::wait, self->count);
 		}
 		// self.use = MG_counter_use;
-		self.set (&qfields::use, G->MG_counter_use);
+		self.set (&qfields::use, game::Fn (fnum::MG_counter_use));
 		// return;
 		return;
 	}
@@ -663,7 +667,7 @@ void trigger_counter (Ent self)
 		self.set (&qfields::count, 2.0f);
 	}
 	// self.use = counter_use;
-	self.set (&qfields::use, G->counter_use);
+	self.set (&qfields::use, game::Fn (fnum::counter_use));
 	// };
 }
 
@@ -726,7 +730,7 @@ void spawn_tfog (glm::vec3 org)
 	// s.nextthink = time + 0.2;
 	Ent (s).set (&qfields::nextthink, G->time + 0.200000003f);
 	// s.think = play_teleport;
-	Ent (s).set (&qfields::think, G->play_teleport);
+	Ent (s).set (&qfields::think, game::Fn (fnum::play_teleport));
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
@@ -802,11 +806,11 @@ Ent spawn_tdeath (glm::vec3 org, Ent death_owner) // (spawnspread: returns it, f
 	// setorigin(death, org);
 	bi::setorigin (Ent (death), org);
 	// death.touch = tdeath_touch;
-	Ent (death).set (&qfields::touch, G->tdeath_touch);
+	Ent (death).set (&qfields::touch, game::Fn (fnum::tdeath_touch));
 	// death.nextthink = time + 0.2;
 	Ent (death).set (&qfields::nextthink, G->time + 0.200000003f);
 	// death.think = SUB_Remove;
-	Ent (death).set (&qfields::think, G->SUB_Remove);
+	Ent (death).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// death.owner = death_owner;
 	Ent (death).set (&qfields::owner, death_owner);
 	// force_retouch = 2;        // make sure even still objects get hit
@@ -1029,7 +1033,7 @@ void teleport_use (Ent self)
 	// force_retouch = 2;        // make sure even still objects get hit
 	G->force_retouch = 2.0f;
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// };
 }
 
@@ -1039,9 +1043,9 @@ void MG3_teleport_activate (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_teleport_activate);
 	// self.use = teleport_use;
-	self.set (&qfields::use, G->teleport_use);
+	self.set (&qfields::use, game::Fn (fnum::teleport_use));
 	// self.touch = teleport_touch;
-	self.set (&qfields::touch, G->teleport_touch);
+	self.set (&qfields::touch, game::Fn (fnum::teleport_touch));
 	// };
 }
 
@@ -1068,7 +1072,7 @@ void trigger_teleport (Ent self)
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = trigger_teleport;
-		self.set (&qfields::use, G->trigger_teleport);
+		self.set (&qfields::use, game::Fn (fnum::trigger_teleport));
 		// self.spawnflags = (self.spawnflags & PLAYER_ONLY) | SILENT | IGNORE_TARGETNAME;
 		self.set (&qfields::spawnflags,
 		          (float)((int)(float)((int)(float)((int)self->spawnflags & (int)qk::PLAYER_ONLY) | (int)qk::SILENT) |
@@ -1091,7 +1095,7 @@ void trigger_teleport (Ent self)
 	}
 	qc::InitTrigger (self);
 	// self.touch = teleport_touch;
-	self.set (&qfields::touch, G->teleport_touch);
+	self.set (&qfields::touch, game::Fn (fnum::teleport_touch));
 	// if(!self.target)
 	if (QCPP_SNOT (self->target))
 	{
@@ -1099,7 +1103,7 @@ void trigger_teleport (Ent self)
 		bi::objerror (qstr::no_target);
 	}
 	// self.use = teleport_use;
-	self.set (&qfields::use, G->teleport_use);
+	self.set (&qfields::use, game::Fn (fnum::teleport_use));
 	// if(MG3_Campaign() && (self.spawnflags & 8) && self.targetname != NULLSTR)
 	t0 = qc::MG3_Campaign ();
 	t1 = t0 != 0.0f;
@@ -1110,9 +1114,9 @@ void trigger_teleport (Ent self)
 	if ((t0 && t1) && QCPP_SNE (self->targetname, I (616)))
 	{
 		// self.use = MG3_teleport_activate;
-		self.set (&qfields::use, G->MG3_teleport_activate);
+		self.set (&qfields::use, game::Fn (fnum::MG3_teleport_activate));
 		// self.touch = SUB_Null;
-		self.set (&qfields::touch, G->SUB_Null);
+		self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	}
 	// if(!(self.spawnflags & SILENT))
 	if (!QI ((float)((int)self->spawnflags & (int)qk::SILENT)))
@@ -1155,7 +1159,7 @@ void trigger_setskill (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = trigger_skill_touch;
-	self.set (&qfields::touch, G->trigger_skill_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trigger_skill_touch));
 	// };
 }
 
@@ -1217,7 +1221,7 @@ void trigger_onlyregistered (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = trigger_onlyregistered_touch;
-	self.set (&qfields::touch, G->trigger_onlyregistered_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trigger_onlyregistered_touch));
 	// };
 }
 
@@ -1278,7 +1282,7 @@ void hurt_touch ()
 		// T_Damage(other, self, self, self.dmg);
 		qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
 		// self.think = hurt_on;
-		game::self ().set (&qfields::think, G->hurt_on);
+		game::self ().set (&qfields::think, game::Fn (fnum::hurt_on));
 		// self.nextthink = time + 1;
 		game::self ().set (&qfields::nextthink, G->time + 1.0f);
 		// if(self.cnt > 0)
@@ -1290,11 +1294,11 @@ void hurt_touch ()
 			if (E (G->self)->cnt == 0.0f)
 			{
 				// self.touch = SUB_Null;
-				game::self ().set (&qfields::touch, G->SUB_Null);
+				game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 				// self.nextthink = time + 0.1;
 				game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 				// self.think = SUB_Remove;
-				game::self ().set (&qfields::think, G->SUB_Remove);
+				game::self ().set (&qfields::think, game::Fn (fnum::SUB_Remove));
 			}
 			// return;
 		}
@@ -1315,7 +1319,7 @@ void trigger_hurt (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = hurt_touch;
-	self.set (&qfields::touch, G->hurt_touch);
+	self.set (&qfields::touch, game::Fn (fnum::hurt_touch));
 	// if(!self.dmg)
 	if (!QI (self->dmg))
 	{
@@ -1424,7 +1428,7 @@ void trigger_push (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::PUSH_TOGL) != 0.0f)
 	{
 		// self.use = trigger_push_use;
-		self.set (&qfields::use, G->trigger_push_use);
+		self.set (&qfields::use, game::Fn (fnum::trigger_push_use));
 		// else
 		// self.spawnflags = self.spawnflags + PUSH_ACTIVE;
 	}
@@ -1437,7 +1441,7 @@ void trigger_push (Ent self)
 	// precache_sound("ambience/windfly.wav");
 	bi::precache_sound (qstr::ambience_windfly_wav);
 	// self.touch = trigger_push_touch;
-	self.set (&qfields::touch, G->trigger_push_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trigger_push_touch));
 	// if(!self.speed)
 	if (!QI (self->speed))
 	{
@@ -1494,7 +1498,7 @@ void trigger_monsterjump_touch ()
 		if (E (G->self)->delay != 0.0f)
 		{
 			// SUB_DoLater(SUB_Remove, self.delay);
-			qc::SUB_DoLater (G->SUB_Remove, E (G->self)->delay);
+			qc::SUB_DoLater (game::Fn (fnum::SUB_Remove), E (G->self)->delay);
 			// }else{
 			// SUB_Remove();
 		}
@@ -1512,11 +1516,11 @@ void trigger_monsterjump_touch ()
 		if (E (G->self)->cnt == 0.0f)
 		{
 			// self.touch = SUB_Null;
-			game::self ().set (&qfields::touch, G->SUB_Null);
+			game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 			// self.nextthink = time + 0.1;
 			game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 			// self.think = SUB_Remove;
-			game::self ().set (&qfields::think, G->SUB_Remove);
+			game::self ().set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		}
 		// };
 	}
@@ -1560,7 +1564,7 @@ void trigger_monsterjump (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = trigger_monsterjump_touch;
-	self.set (&qfields::touch, G->trigger_monsterjump_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trigger_monsterjump_touch));
 	// };
 }
 } // namespace qc

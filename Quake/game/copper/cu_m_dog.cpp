@@ -202,9 +202,9 @@ void cu_Dog_JumpTouchGround (Ent self)
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = cu_SUB_Null;
-			self.set (&qfields::touch, G->cu_SUB_Null);
+			self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 			// self.think = cu_dog_leap1;
-			self.set (&qfields::think, G->cu_dog_leap1);
+			self.set (&qfields::think, game::Fn (fnum::cu_dog_leap1));
 			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
 		}
@@ -212,9 +212,9 @@ void cu_Dog_JumpTouchGround (Ent self)
 		return;
 	}
 	// self.touch = cu_SUB_Null;
-	self.set (&qfields::touch, G->cu_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// self.think = cu_dog_run1;
-	self.set (&qfields::think, G->cu_dog_run1);
+	self.set (&qfields::think, game::Fn (fnum::cu_dog_run1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
@@ -273,7 +273,7 @@ void cu_dog_airthink ()
 	const FnFrame frame (fnum::cu_dog_airthink);
 	int t0, t1;
 	// self.think = cu_dog_airthink;
-	game::self ().set (&qfields::think, G->cu_dog_airthink);
+	game::self ().set (&qfields::think, game::Fn (fnum::cu_dog_airthink));
 	// self.nextthink = time + 0.1;
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 819882);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
@@ -281,7 +281,7 @@ void cu_dog_airthink ()
 	if (G->time >= E (G->self)->cu_lifetime_finished)
 	{
 		// cu_dog_leap1();
-		game::playFrame (G->cu_dog_leap1);
+		game::playFrame (game::Fn (fnum::cu_dog_leap1));
 		// return;
 		return;
 	}
@@ -294,7 +294,7 @@ void cu_dog_airthink ()
 	if (QF (t0) && QF (t1))
 	{
 		// cu_dog_run1();
-		game::playFrame (G->cu_dog_run1);
+		game::playFrame (game::Fn (fnum::cu_dog_run1));
 		// return;
 		return;
 	}
@@ -376,7 +376,7 @@ static void cu_dog_leap2_act (Ent self)
 		// self.velocity = v_forward * 300 + '0 0 200';
 		self.set (&qfields::velocity, (G->v_forward * 300.0f) + glm::vec3 (0.0f, 0.0f, 200.0f));
 		// self.touch = cu_Dog_JumpTouch;
-		self.set (&qfields::touch, G->cu_Dog_JumpTouch);
+		self.set (&qfields::touch, game::Fn (fnum::cu_Dog_JumpTouch));
 	}
 	// }
 }
@@ -411,14 +411,14 @@ void cu_dog_pain (Ent self, Ent, float)
 	if (QI (t0))
 	{
 		// cu_dog_pain1 ();
-		game::playFrame (G->cu_dog_pain1, self);
+		game::playFrame (game::Fn (fnum::cu_dog_pain1), self);
 		// cu_PainFinished(0.5);
 		qc::cu_PainFinished (self, 0.5f);
 		// }
 		return;
 	}
 	// cu_dog_painb1 ();
-	game::playFrame (G->cu_dog_painb1, self);
+	game::playFrame (game::Fn (fnum::cu_dog_painb1), self);
 	// cu_PainFinished(1.5);
 	qc::cu_PainFinished (self, 1.5f);
 	// }
@@ -445,12 +445,12 @@ void cu_dog_die (Ent self)
 	if (QI (t0))
 	{
 		// cu_dog_die1 ();
-		game::playFrame (G->cu_dog_die1);
+		game::playFrame (game::Fn (fnum::cu_dog_die1));
 		// }
 		return;
 	}
 	// cu_dog_dieb1 ();
-	game::playFrame (G->cu_dog_dieb1);
+	game::playFrame (game::Fn (fnum::cu_dog_dieb1));
 	// }
 }
 
@@ -564,21 +564,21 @@ void cu_monster_dog_spawn ()
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
 	game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY));
 	// self.cu_th_stand = cu_dog_stand1;
-	game::self ().set (&qfields::cu_th_stand, G->cu_dog_stand1);
+	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_dog_stand1));
 	// self.cu_th_walk = cu_dog_walk1;
-	game::self ().set (&qfields::cu_th_walk, G->cu_dog_walk1);
+	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_dog_walk1));
 	// self.cu_th_run = cu_dog_run1;
-	game::self ().set (&qfields::cu_th_run, G->cu_dog_run1);
+	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_dog_run1));
 	// self.cu_th_pain = cu_dog_pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_dog_pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_dog_pain));
 	// self.cu_th_die = cu_dog_die;
-	game::self ().set (&qfields::cu_th_die, G->cu_dog_die);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_dog_die));
 	// self.cu_th_melee = cu_dog_atta1;
-	game::self ().set (&qfields::cu_th_melee, G->cu_dog_atta1);
+	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_dog_atta1));
 	// self.cu_th_missile = cu_dog_leap1;
-	game::self ().set (&qfields::cu_th_missile, G->cu_dog_leap1);
+	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_dog_leap1));
 	// self.cu_th_checkattack = cu_DogCheckAttack;
-	game::self ().set (&qfields::cu_th_checkattack, G->cu_DogCheckAttack);
+	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_DogCheckAttack));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
@@ -598,7 +598,7 @@ void cu_monster_dog_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_dog_spawner);
 	// void() cu_monster_dog_spawner = {cu_mon_spawner_use(cu_monster_dog_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_dog_spawn);
+	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_dog_spawn));
 }
 
 /*cu:QUAKED monster_dog (1 0 0) (-32 -32 -24) (32 32 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -661,7 +661,7 @@ void cu_monster_dog ()
 	// setsize (self, '-32 -32 -24', '32 32 40');
 	bi::setsize (G->self, glm::vec3 (-32.0f, -32.0f, -24.0f), glm::vec3 (32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_dog_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_dog_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_dog_spawner)) != 0.0f;
 	if (QI (t0))
 	{
 		return;

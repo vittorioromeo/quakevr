@@ -37,13 +37,9 @@ struct qgv_vr_flatgrab
 	float cvarh_vr_flat_grab_drag_mass; // 2551
 	int _2552[2];
 	float cvarh_vr_flat_grab_reach; // 2554
-	int _2555[2914];
-	game::Fn weapon_touch; // 5469
-	int _5470[671];
+	int _2555[3586];
 	float forcegrabCatching; // 6141
-	int _6142[234];
-	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[1818];
+	int _6142[2053];
 	float vr_gren_fuse_last; // 8195
 	int _8196[6391];
 	glm::vec3 vr_flatgrab_hitpt; // 14587

@@ -20,15 +20,9 @@ struct qgv_vr_deadanim
 	float cvarh_vr_deadanim_test; // 2138
 	int _2139[8];
 	float cvarh_vr_debug_deadanim; // 2147
-	int _2148[3366];
-	game::Fn SUB_Null; // 5514
-	int _5515[14550];
-	game::Fn zombie_paine1; // 20065
-	int _20066[3829];
+	int _2148[21747];
 	game::Ent ad_activator; // 23895
-	int _23896[5597];
-	game::Fn ad_zombie_paine1; // 29493
-	int _29494[6820];
+	int _23896[12418];
 	float vr_deadanim_count; // 36314
 };
 

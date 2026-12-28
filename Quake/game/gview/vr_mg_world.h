@@ -25,12 +25,6 @@ struct qgv_vr_mg_world
 	game::Ent activator; // 682
 	int _683[1815];
 	float cvarh_vr_explobox_physics; // 2498
-	int _2499[8134];
-	game::Fn MG_func_explode_detonate; // 10633
-	game::Fn MG_func_explode_die; // 10634
-	game::Fn MG_func_hurt_touch; // 10635
-	game::Fn MG_func_hurt_use; // 10636
-	game::Fn MG_func_hurt_tick; // 10637
 };
 
 #endif

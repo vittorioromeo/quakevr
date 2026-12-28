@@ -19,9 +19,7 @@ struct qgv_ad_ad_mon_bossboglord
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[127];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[816];
+	int _23899[944];
 	int ad_SOUND_REXP3; // 24843
 	int _24844[46];
 	int ad_MODEL_PROJ_BLORD1B; // 24890
@@ -31,27 +29,6 @@ struct qgv_ad_ad_mon_bossboglord
 	int ad_MODEL_PROJ_BLORD2B; // 24894
 	int ad_MODEL_PROJ_BLORDBOLT2; // 24895
 	int ad_MODEL_PROJ_BLORDBEAM2; // 24896
-	int _24897[1715];
-	game::Fn ad_BogLordCheckAttack; // 26612
-	int _26613[8617];
-	game::Fn ad_bogl_stand1; // 35230
-	int _35231[16];
-	game::Fn ad_bogl_walk1; // 35247
-	int _35248[11];
-	game::Fn ad_bogl_run1; // 35259
-	int _35260[10];
-	game::Fn ad_bogl_smash1; // 35270
-	int _35271[13];
-	game::Fn ad_bogl_magic1; // 35284
-	int _35285[9];
-	game::Fn ad_bogl_tetherattack; // 35294
-	game::Fn ad_bogl_pain1; // 35295
-	int _35296[5];
-	game::Fn ad_bogl_pain; // 35301
-	game::Fn ad_bogl_death1; // 35302
-	int _35303[10];
-	game::Fn ad_bogl_die; // 35313
-	game::Fn ad_bogl_wakeup1; // 35314
 };
 
 #endif

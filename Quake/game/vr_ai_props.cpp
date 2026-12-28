@@ -38,6 +38,7 @@ constexpr int VR_Shaft_Leave = 2152;
 constexpr int VR_Shaft_Stand = 2153;
 constexpr int VR_Shaft_Blocked = 2154;
 constexpr int VR_AI_MoveToGoal = 2155;
+constexpr int dog_leap1 = 5055;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -339,7 +340,7 @@ float VR_NAV_Melee (Ent self)
 	t0 = !(self->th_missile);
 	if (!QI (t0))
 	{
-		t1 = QI (self->th_missile == G->dog_leap1);
+		t1 = QI (self->th_missile == game::Fn (fnum::dog_leap1));
 	}
 	return t0 || QF (t1);
 }

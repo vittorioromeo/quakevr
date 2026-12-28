@@ -25,6 +25,13 @@ namespace qb
 namespace fnum
 {
 constexpr int demon1_start = 8384;
+constexpr int demon1_stand1 = 4938;
+constexpr int demon1_walk1 = 4951;
+constexpr int demon1_run1 = 4959;
+constexpr int demon1_jump1 = 4965;
+constexpr int demon1_pain = 4998;
+constexpr int demon_die = 5008;
+constexpr int Demon_MeleeAttack = 5009;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -75,19 +82,19 @@ void demon1_start ()
 		// n.health = 300;
 		Ent (n).set (&qfields::health, 300.0f);
 		// n.th_stand = demon1_stand1;
-		Ent (n).set (&qfields::th_stand, G->demon1_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::demon1_stand1));
 		// n.th_walk = demon1_walk1;
-		Ent (n).set (&qfields::th_walk, G->demon1_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::demon1_walk1));
 		// n.th_run = demon1_run1;
-		Ent (n).set (&qfields::th_run, G->demon1_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::demon1_run1));
 		// n.th_die = demon_die;
-		Ent (n).set (&qfields::th_die, G->demon_die);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::demon_die));
 		// n.th_melee = Demon_MeleeAttack;
-		Ent (n).set (&qfields::th_melee, G->Demon_MeleeAttack);
+		Ent (n).set (&qfields::th_melee, game::Fn (fnum::Demon_MeleeAttack));
 		// n.th_missile = demon1_jump1;
-		Ent (n).set (&qfields::th_missile, G->demon1_jump1);
+		Ent (n).set (&qfields::th_missile, game::Fn (fnum::demon1_jump1));
 		// n.th_pain = demon1_pain;
-		Ent (n).set (&qfields::th_pain, G->demon1_pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::demon1_pain));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

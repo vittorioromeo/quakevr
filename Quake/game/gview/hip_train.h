@@ -13,13 +13,6 @@ struct qgv_hip_train
 	game::Ent world; // 30
 	int _31[649];
 	game::Str string_null; // 680
-	int _681[11271];
-	game::Fn train_blocked; // 11952
-	int _11953[8790];
-	game::Fn HIP_train_use; // 20743
-	game::Fn HIP_train_wait; // 20744
-	game::Fn HIP_train_next; // 20745
-	game::Fn HIP_func_train_find; // 20746
 };
 
 #endif

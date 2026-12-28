@@ -38,25 +38,6 @@ struct qgv_ad_ad_mon_bossidchthon
 	game::Ent ad_le1; // 34976
 	game::Ent ad_le2; // 34977
 	float ad_lightning_end; // 34978
-	int _34979[1];
-	game::Fn ad_idchthon_idle1; // 34980
-	int _34981[32];
-	game::Fn ad_idchthon_missile1; // 35013
-	int _35014[22];
-	game::Fn ad_idchthon_rise1; // 35036
-	int _35037[16];
-	game::Fn ad_idchthon_awake; // 35053
-	game::Fn ad_idchthon_shocka1; // 35054
-	int _35055[9];
-	game::Fn ad_idchthon_shockb1; // 35064
-	int _35065[9];
-	game::Fn ad_idchthon_shockc1; // 35074
-	int _35075[9];
-	game::Fn ad_lightning_fire; // 35084
-	game::Fn ad_lightning_use; // 35085
-	int _35086[10];
-	game::Fn ad_teleporttrain_next; // 35096
-	game::Fn ad_teleporttrain_target; // 35097
 };
 
 #endif

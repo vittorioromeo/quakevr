@@ -59,6 +59,8 @@ constexpr int ad_func_ghook_setup = 10393;
 constexpr int ad_func_ghook_on = 10394;
 constexpr int ad_func_ghook_off = 10395;
 constexpr int ad_func_grapplehook = 10396;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -929,7 +931,7 @@ void ad_GrappleHook_Thinking (Ent self)
 		self.set (&qfields::velocity, v0);
 		// self.think = ad_GrappleHook_Thinking;
 	}
-	self.set (&qfields::think, G->ad_GrappleHook_Thinking);
+	self.set (&qfields::think, game::Fn (fnum::ad_GrappleHook_Thinking));
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -968,7 +970,7 @@ void ad_GrappleHook_Touch ()
 	// self.ad_attack_finished = time + ad_LARGE_TIMER;
 	game::self ().set (&qfields::ad_attack_finished, G->time + qk::ad_LARGE_TIMER);
 	// self.touch = ad_SUB_Null;
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.solid = ad_SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.velocity = self.avelocity = '0 0 0';
@@ -1112,7 +1114,7 @@ void ad_GrappleHook_Touch ()
 	// self.frame = ad_GH_PROJCLOSED;
 	game::self ().set (&qfields::frame, qk::ad_GH_PROJCLOSED);
 	// self.think = ad_GrappleHook_Thinking;
-	game::self ().set (&qfields::think, G->ad_GrappleHook_Thinking);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_GrappleHook_Thinking));
 	// self.nextthink = time + 0.05;
 	game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -1286,11 +1288,11 @@ void ad_W_FireGrapple (Ent self)
 	// self.ad_hookent.flags = 0;
 	self->ad_hookent.set (&qfields::flags, 0.0f);
 	// self.ad_hookent.touch = ad_GrappleHook_Touch;
-	self->ad_hookent.set (&qfields::touch, G->ad_GrappleHook_Touch);
+	self->ad_hookent.set (&qfields::touch, game::Fn (fnum::ad_GrappleHook_Touch));
 	// self.ad_hookent.nextthink = time + self.ad_hookent.ad_gh_timetravel;
 	self->ad_hookent.set (&qfields::nextthink, G->time + E (self->ad_hookent)->ad_gh_timetravel);
 	// self.ad_hookent.think = ad_GrappleHook_ResetNoParm;
-	self->ad_hookent.set (&qfields::think, G->ad_GrappleHook_ResetNoParm);
+	self->ad_hookent.set (&qfields::think, game::Fn (fnum::ad_GrappleHook_ResetNoParm));
 	// };
 }
 
@@ -1947,7 +1949,7 @@ void ad_func_ghook_setup (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::ad_FUNC_GHOOKALPHA) != 0.0f)
 	{
 		// self.think = ad_func_ghook_think;
-		self.set (&qfields::think, G->ad_func_ghook_think);
+		self.set (&qfields::think, game::Fn (fnum::ad_func_ghook_think));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -1996,7 +1998,7 @@ void ad_func_ghook_on (Ent self)
 		if ((float)((int)self->spawnflags & (int)qk::ad_FUNC_GHOOKALPHA) != 0.0f)
 		{
 			// self.think = ad_func_ghook_think;
-			self.set (&qfields::think, G->ad_func_ghook_think);
+			self.set (&qfields::think, game::Fn (fnum::ad_func_ghook_think));
 			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
 			// self.ltime = time;
@@ -2131,19 +2133,19 @@ void ad_func_grapplehook ()
 	if (E (G->self)->dmg > 0.0f)
 	{
 		// self.touch = ad_func_ghook_touch;
-		game::self ().set (&qfields::touch, G->ad_func_ghook_touch);
+		game::self ().set (&qfields::touch, game::Fn (fnum::ad_func_ghook_touch));
 		// self.spawnflags = self.spawnflags | ad_FUNC_GHOOKSOLID;
 		game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_FUNC_GHOOKSOLID));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_ghook_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_ghook_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_ghook_on));
 	// self.ad_estate_off = ad_func_ghook_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_ghook_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_ghook_off));
 	// if (self.spawnflags & ad_ENT_STARTOFF) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -2155,7 +2157,7 @@ void ad_func_grapplehook ()
 		qc::ad_entity_state_on ();
 		// self.think = ad_func_ghook_setup;
 	}
-	game::self ().set (&qfields::think, G->ad_func_ghook_setup);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_ghook_setup));
 	// self.nextthink = time + 0.2 + (random()*0.3);
 	t0 = G->time + 0.200000003f;
 	t1 = QI (qbi::random () * 0.300000012f);

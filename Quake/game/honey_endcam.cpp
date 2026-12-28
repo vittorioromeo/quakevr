@@ -78,7 +78,7 @@ void info_endcam (Ent self)
 		self.set (&qfields::wait, 180.0f);
 	}
 	// self.think = execute_endcam;
-	self.set (&qfields::think, G->execute_endcam);
+	self.set (&qfields::think, game::Fn (fnum::execute_endcam));
 	// self.nextthink = 2;
 	self.set (&qfields::nextthink, 2.0f);
 	// }
@@ -253,11 +253,11 @@ void execute_endcam ()
 	}
 	// }
 	// SUB_DoLater(endcam_cutscene, 0);
-	qc::SUB_DoLater (G->endcam_cutscene, 0.0f);
+	qc::SUB_DoLater (game::Fn (fnum::endcam_cutscene), 0.0f);
 	// SUB_Activate(endcam);
 	qc::SUB_Activate (G->endcam);
 	// endcam.think = endcam_done;
-	G->endcam.set (&qfields::think, G->endcam_done);
+	G->endcam.set (&qfields::think, game::Fn (fnum::endcam_done));
 	// endcam.nextthink = time + endcam.wait;
 	G->endcam.set (&qfields::nextthink, G->time + E (G->endcam)->wait);
 	// };
@@ -286,7 +286,7 @@ void endcam_muzak (Ent self)
 	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
 		// self.use = endcam_muzak_start;
-		self.set (&qfields::use, G->endcam_muzak_start);
+		self.set (&qfields::use, game::Fn (fnum::endcam_muzak_start));
 		// };
 		return;
 	}
@@ -304,7 +304,7 @@ void func_slide_think (Ent self)
 	// tdest = self.origin + self.movedir;
 	tdest = self->origin + self->movedir;
 	// SUB_CalcMove(tdest, self.speed, func_slide_done);
-	qc::SUB_CalcMove (self, tdest, self->speed, G->func_slide_done);
+	qc::SUB_CalcMove (self, tdest, self->speed, game::Fn (fnum::func_slide_done));
 	// }
 }
 
@@ -321,7 +321,7 @@ void func_slide_done ()
 		// self.cnt = self.cnt - 1;
 		self.set (&qfields::cnt, self->cnt - 1.0f);
 		// self.think = func_slide_think;
-		self.set (&qfields::think, G->func_slide_think);
+		self.set (&qfields::think, game::Fn (fnum::func_slide_think));
 		// self.nextthink = self.ltime + self.wait;
 		t0 = self->ltime + self->wait;
 		self.set (&qfields::nextthink, t0);
@@ -385,7 +385,7 @@ void func_slide (Ent self)
 		self.set (&qfields::cnt, 20.0f);
 	}
 	// self.use = func_slide_think;
-	self.set (&qfields::use, G->func_slide_think);
+	self.set (&qfields::use, game::Fn (fnum::func_slide_think));
 	// }
 }
 
@@ -407,7 +407,7 @@ void func_slide_repeating_think_first (Ent self)
 	if (self->delay != 0.0f)
 	{
 		// self.think = func_slide_repeating_think;
-		self.set (&qfields::think, G->func_slide_repeating_think);
+		self.set (&qfields::think, game::Fn (fnum::func_slide_repeating_think));
 		// self.nextthink = self.ltime + self.delay;
 		t0 = QI (self->ltime + self->delay);
 		self.set (&qfields::nextthink, QF (t0));
@@ -429,7 +429,7 @@ void func_slide_repeating_think (Ent self)
 	I (OFS_PARM0) = self.ofs ();
 	QCPP_BUILTIN (395104, 2, 3); // setorigin
 	// SUB_CalcMove(self.pos2, 128, func_slide_repeating_done);
-	qc::SUB_CalcMove (self, self->pos2, 128.0f, G->func_slide_repeating_done);
+	qc::SUB_CalcMove (self, self->pos2, 128.0f, game::Fn (fnum::func_slide_repeating_done));
 	// }
 }
 
@@ -484,7 +484,7 @@ void func_slide_repeating (Ent self)
 		self.set (&qfields::movedir, glm::vec3 (128.0f, 0.0f, 128.0f));
 	}
 	// self.use = func_slide_repeating_think_first;
-	self.set (&qfields::use, G->func_slide_repeating_think_first);
+	self.set (&qfields::use, game::Fn (fnum::func_slide_repeating_think_first));
 	// self.enemy = spawn();
 	self.set (&qfields::enemy, bi::spawn ());
 	// self.enemy.owner = self;

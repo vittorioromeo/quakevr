@@ -82,6 +82,7 @@ constexpr int VR_RVR_Set = 21722;
 constexpr int VR_RVR_End = 21723;
 constexpr int VR_RVR_Next = 21724;
 constexpr int VR_RVR_Frame = 21725;
+constexpr int SUB_NullPain = 880;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1200,7 +1201,7 @@ void VR_RVP_Start (float xCase)
 	// vr_rvp_g.enemy = vr_rvt_player;
 	G->vr_rvp_g.set (&qfields::enemy, G->vr_rvt_player);
 	// vr_rvp_g.th_pain = SUB_NullPain;
-	G->vr_rvp_g.set (&qfields::th_pain, G->SUB_NullPain);
+	G->vr_rvp_g.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// vr_rvp_pops0 = vr_decap_pops;
 	G->vr_rvp_pops0 = G->vr_decap_pops;
 	// vr_rvp_health0 = vr_rvp_g.health;
@@ -3640,7 +3641,7 @@ void VR_Revolver_TestFrame ()
 					// g.enemy = p; // (aware of you: no sneak attack's x vr_stealth_sneak, vr_stealth.qc)
 					QSETI (g_, fld::enemy, 781220, p);
 					// g.th_pain = SUB_NullPain; // (it stands as it is: no flinch bowing its head into a body shot's way)
-					QSETI (g_, fld::th_pain, 781222, G->SUB_NullPain);
+					QSETI (g_, fld::th_pain, 781222, game::Fn (fnum::SUB_NullPain));
 					// g.nextthink = 0;
 					QSETF (g_, fld::nextthink, 781224, 0.0f);
 					// VR_RVT_SlugAt(g, s == 15 ? -1 : (s == 16 ? 6 : 16)); // (the ogre's chest)

@@ -62,6 +62,7 @@ constexpr int PostPmoveWalk = 9597;
 constexpr int SV_PmoveWalk = 9598;
 constexpr int SV_Physics_Toss = 9599;
 constexpr int SV_Physics_Client = 9600;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1172,7 +1173,7 @@ void SV_FlyMove (Ent self)
 	// self.phys_obj.solid = SOLID_TRIGGER;
 	self->phys_obj.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.phys_obj.touch = RemoveThud;
-	self->phys_obj.set (&qfields::touch, G->RemoveThud);
+	self->phys_obj.set (&qfields::touch, game::Fn (fnum::RemoveThud));
 	// setsize(self.phys_obj, self.mins, self.maxs);
 	bi::setsize (self->phys_obj, self->mins, self->maxs);
 	// self.phys_obj.dest2 = self.phys_obj.origin = self.origin;
@@ -1195,7 +1196,7 @@ void SV_FlyMove (Ent self)
 	// self.phys_obj.flags = 0;
 	self->phys_obj.set (&qfields::flags, 0.0f);
 	// self.phys_obj.think = PostPhysics;
-	self->phys_obj.set (&qfields::think, G->PostPhysics);
+	self->phys_obj.set (&qfields::think, game::Fn (fnum::PostPhysics));
 	// self.phys_obj.nextthink = time;
 	self->phys_obj.set (&qfields::nextthink, G->time);
 	// };
@@ -1272,7 +1273,7 @@ void SV_PmoveWalk (Ent self)
 	// self.phys_obj.solid = SOLID_NOT;
 	self->phys_obj.set (&qfields::solid, 0.0f);
 	// self.phys_obj.touch = SUB_Null;
-	self->phys_obj.set (&qfields::touch, G->SUB_Null);
+	self->phys_obj.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.phys_obj.velocity = '0 0 0';
 	QSETV3 (self->phys_obj, fld::velocity_x, 435884, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(self.phys_obj, self.origin);
@@ -1280,7 +1281,7 @@ void SV_PmoveWalk (Ent self)
 	// self.phys_obj.dest1 = obstr;
 	self->phys_obj.set (&qfields::dest1, obstr);
 	// self.phys_obj.think = PostPmoveWalk;
-	self->phys_obj.set (&qfields::think, G->PostPmoveWalk);
+	self->phys_obj.set (&qfields::think, game::Fn (fnum::PostPmoveWalk));
 	// self.phys_obj.nextthink = time;
 	self->phys_obj.set (&qfields::nextthink, G->time);
 	// };

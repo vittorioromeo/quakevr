@@ -22,20 +22,6 @@ struct qgv_vr_mg_hub
 	game::Ent activator; // 682
 	int _683[1345];
 	float cvarh_vr_campaign; // 2028
-	int _2029[3485];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[10];
-	game::Fn SUB_UseTargets; // 5527
-	int _5528[5154];
-	game::Fn MG1_sigil_touch; // 10682
-	int _10683[2];
-	game::Fn mge2m2_rune_egg_opener_use; // 10685
-	game::Fn mge2m2_rune_pickup_fixer_use; // 10686
-	game::Fn misc_rune_indicator_use; // 10687
-	int _10688[1206];
-	game::Fn door_use; // 11894
 };
 
 #endif

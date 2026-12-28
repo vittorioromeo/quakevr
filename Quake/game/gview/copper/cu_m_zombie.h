@@ -25,51 +25,6 @@ struct qgv_copper_cu_m_zombie
 	game::Ent cu_activator; // 47726
 	int _47727[7];
 	float cu_skill; // 47734
-	int _47735[203];
-	game::Fn cu_SUB_Remove; // 47938
-	int _47939[55];
-	game::Fn cu_CheckAttack; // 47994
-	int _47995[1490];
-	game::Fn cu_zombie_stand1; // 49485
-	int _49486[14];
-	game::Fn cu_zombie_cruc1; // 49500
-	int _49501[5];
-	game::Fn cu_zombie_walk1; // 49506
-	int _49507[18];
-	game::Fn cu_zombie_run1; // 49525
-	int _49526[17];
-	game::Fn cu_ZombieGrenadeTouch; // 49543
-	int _49544[1];
-	game::Fn cu_zombie_atta1; // 49545
-	int _49546[12];
-	game::Fn cu_zombie_attb1; // 49558
-	int _49559[13];
-	game::Fn cu_zombie_attc1; // 49572
-	int _49573[11];
-	game::Fn cu_zombie_missile; // 49584
-	game::Fn cu_zombie_paina1; // 49585
-	int _49586[11];
-	game::Fn cu_zombie_painb1; // 49597
-	int _49598[27];
-	game::Fn cu_zombie_painc1; // 49625
-	int _49626[17];
-	game::Fn cu_zombie_paind1; // 49643
-	int _49644[13];
-	game::Fn cu_zombie_paine1; // 49657
-	int _49658[10];
-	game::Fn cu_zombie_paine12; // 49668
-	game::Fn cu_zombie_paine13; // 49669
-	int _49670[18];
-	game::Fn cu_zombie_layidle; // 49688
-	game::Fn cu_zombie_getup; // 49689
-	game::Fn cu_zombie_getupw; // 49690
-	int _49691[1];
-	game::Fn cu_zombie_pain; // 49692
-	game::Fn cu_zombie_die; // 49693
-	game::Fn cu_zombie_return; // 49694
-	int _49695[1];
-	game::Fn cu_monster_zombie_spawn; // 49696
-	game::Fn cu_monster_zombie_spawner; // 49697
 };
 
 #endif

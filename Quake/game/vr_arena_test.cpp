@@ -253,6 +253,12 @@ constexpr int VR_AT40_ClearDrops = 21541;
 constexpr int VR_AT40_Begin = 21542;
 constexpr int VR_AT40_Frame = 21543;
 constexpr int VR_ARENA_Test_Frame = 21544;
+constexpr int FoundTarget = 629;
+constexpr int PlaceItem = 803;
+constexpr int BackpackTouch = 875;
+constexpr int SUB_Null = 879;
+constexpr int wpnthrow_handtouch = 3022;
+constexpr int VR_EnemyWeapons_FadeThink = 3536;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -4882,7 +4888,7 @@ void VR_AT_GunScan ()
 					t1 = E (e)->solid == qk::SOLID_NOT;
 					if (!QI (t1))
 					{
-						t2 = QI (E (e)->handtouch != G->wpnthrow_handtouch);
+						t2 = QI (E (e)->handtouch != game::Fn (fnum::wpnthrow_handtouch));
 					}
 					t1 = t1 || QF (t2);
 				}
@@ -5195,13 +5201,13 @@ void VR_AT6_Finish ()
 	// VR_EnemyWeapons_Fade(w);
 	qc::VR_EnemyWeapons_Fade (Ent (w));
 	// w.think = SUB_Null;
-	Ent (w).set (&qfields::think, G->SUB_Null);
+	Ent (w).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// VR_EnemyWeapons_MendFades();
 	qc::VR_EnemyWeapons_MendFades ();
 	// float on = w.think == VR_EnemyWeapons_FadeThink;
-	on = E (w)->think == G->VR_EnemyWeapons_FadeThink;
+	on = E (w)->think == game::Fn (fnum::VR_EnemyWeapons_FadeThink);
 	// w.think = SUB_Null;
-	Ent (w).set (&qfields::think, G->SUB_Null);
+	Ent (w).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// w.vr_drop_fade = time - 5;
 	Ent (w).set (&qfields::vr_drop_fade, G->time - 5.0f);
 	// VR_EnemyWeapons_MendFades();
@@ -8887,7 +8893,7 @@ void VR_AT15_Frame ()
 			t0 = E (e)->ar_drop_wave == G->vr_at15_from;
 			if (QI (t0))
 			{
-				t1 = QI (E (e)->think == G->PlaceItem);
+				t1 = QI (E (e)->think == game::Fn (fnum::PlaceItem));
 			}
 			if (t0 && QF (t1))
 			{
@@ -9472,7 +9478,7 @@ void VR_AT19_Frame ()
 			frame.loop ();
 			if (pack)
 			{
-				t0 = E (pack)->handtouch != G->BackpackTouch;
+				t0 = E (pack)->handtouch != game::Fn (fnum::BackpackTouch);
 			}
 			t0 = QF (pack) && t0;
 			if (!QI (t0))
@@ -10204,7 +10210,7 @@ void VR_AT35_Begin ()
 	// vr_at_until = time + 600;
 	G->vr_at_until = G->time + 600.0f;
 	// ar_mgr.think = SUB_Null; // (no waves)
-	G->ar_mgr.set (&qfields::think, G->SUB_Null);
+	G->ar_mgr.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// ar_mgr.nextthink = 0;
 	G->ar_mgr.set (&qfields::nextthink, 0.0f);
 	// at35_kind = 0;
@@ -10559,7 +10565,7 @@ void VR_AT36_Begin ()
 	// vr_at_until = time + 2 * AT36_KINDS * AT36_SLOTS * (AT36_CAP + 1) + 60;
 	G->vr_at_until = (G->time + 1664.0f) + 60.0f;
 	// ar_mgr.think = SUB_Null; // (no waves)
-	G->ar_mgr.set (&qfields::think, G->SUB_Null);
+	G->ar_mgr.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// ar_mgr.nextthink = 0;
 	G->ar_mgr.set (&qfields::nextthink, 0.0f);
 	// at36_kind = 0;
@@ -10869,7 +10875,7 @@ void VR_AT36_Frame ()
 		// m.enemy = p;
 		Ent (m).set (&qfields::enemy, Ent (p));
 		// m.think = FoundTarget;
-		Ent (m).set (&qfields::think, G->FoundTarget);
+		Ent (m).set (&qfields::think, game::Fn (fnum::FoundTarget));
 		// m.nextthink = time + 0.05;
 		Ent (m).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// at36_t0 = time;
@@ -11079,7 +11085,7 @@ void VR_AT41_Begin ()
 	// vr_at_until = time + AT41_KINDS * AT41_DIRS * AT41_TOWERS * (AT41_CAP + 1) + 60;
 	G->vr_at_until = (G->time + 2460.0f) + 60.0f;
 	// ar_mgr.think = SUB_Null; // (no waves)
-	G->ar_mgr.set (&qfields::think, G->SUB_Null);
+	G->ar_mgr.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// ar_mgr.nextthink = 0;
 	G->ar_mgr.set (&qfields::nextthink, 0.0f);
 	// at41_kind = 0;
@@ -11394,7 +11400,7 @@ void VR_AT41_Frame ()
 		// m.enemy = p;
 		Ent (m).set (&qfields::enemy, Ent (p));
 		// m.think = FoundTarget;
-		Ent (m).set (&qfields::think, G->FoundTarget);
+		Ent (m).set (&qfields::think, game::Fn (fnum::FoundTarget));
 		// m.nextthink = time + 0.05;
 		Ent (m).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// at41_t0 = time;
@@ -11845,7 +11851,7 @@ void VR_AT43_Begin ()
 	// vr_at_until = time + 5 * (AT43_CAP + AT43_SETTLE + 1) + 2 * AT43_SETTLE + AT43_QUIET / 72 + 30;
 	G->vr_at_until = (((G->time + 255.0f) + 40.0f) + 5.0f) + 30.0f;
 	// ar_mgr.think = SUB_Null; // (no waves)
-	G->ar_mgr.set (&qfields::think, G->SUB_Null);
+	G->ar_mgr.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// ar_mgr.nextthink = 0;
 	G->ar_mgr.set (&qfields::nextthink, 0.0f);
 	// at43_phase = 0;
@@ -11986,7 +11992,7 @@ void VR_AT43_Frame ()
 		// m.enemy = p;
 		Ent (m).set (&qfields::enemy, Ent (p));
 		// m.think = FoundTarget;
-		Ent (m).set (&qfields::think, G->FoundTarget);
+		Ent (m).set (&qfields::think, game::Fn (fnum::FoundTarget));
 		// m.nextthink = time + 0.05;
 		Ent (m).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// at43_t0 = time;

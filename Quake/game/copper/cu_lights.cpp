@@ -452,7 +452,7 @@ void cu_light_oldstyle (Ent self)
 		if (self->count > 0.0f)
 		{
 			// self.use = cu_light_inc_use;
-			self.set (&qfields::use, G->cu_light_inc_use);
+			self.set (&qfields::use, game::Fn (fnum::cu_light_inc_use));
 			// if (self.spawnflags & cu_START_OFF)
 			if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 			{
@@ -472,7 +472,7 @@ void cu_light_oldstyle (Ent self)
 			return;
 		}
 		// self.use = cu_light_use;
-		self.set (&qfields::use, G->cu_light_use);
+		self.set (&qfields::use, game::Fn (fnum::cu_light_use));
 		// if (self.spawnflags & cu_START_OFF)
 		if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 		{
@@ -597,7 +597,7 @@ void cu_light_fluoro (Ent self)
 	if (self->style >= 32.0f)
 	{
 		// self.use = cu_light_use;
-		self.set (&qfields::use, G->cu_light_use);
+		self.set (&qfields::use, game::Fn (fnum::cu_light_use));
 		// if (self.spawnflags & cu_START_OFF)
 		if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 		{
@@ -1007,7 +1007,7 @@ float cu_light_candle_check_bob (Ent self)
 	// self.movetype = cu_MOVETYPE_NOCLIP;
 	self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// self.think = cu_light_candle_bob;
-	self.set (&qfields::think, G->cu_light_candle_bob);
+	self.set (&qfields::think, game::Fn (fnum::cu_light_candle_bob));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// setorigin (self, cu_func_bobbing_pos(time / self.speed + self.delay));
@@ -1112,7 +1112,7 @@ void cu_light_candle_group (Ent self)
 		// self.targetname = cu_oh;
 		self.set (&qfields::targetname, game::Str (cu_oh));
 		// self.use = cu_light_candle_use;
-		self.set (&qfields::use, G->cu_light_candle_use);
+		self.set (&qfields::use, game::Fn (fnum::cu_light_candle_use));
 	}
 	// cu_light_candle_check_bob();
 	qc::cu_light_candle_check_bob (self);
@@ -1231,7 +1231,7 @@ void cu_light_candle (Ent self)
 		// cu_light_oldstyle();
 		qc::cu_light_oldstyle (self);
 		// self.think = cu_light_candle_group;
-		self.set (&qfields::think, G->cu_light_candle_group);
+		self.set (&qfields::think, game::Fn (fnum::cu_light_candle_group));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
@@ -1541,7 +1541,7 @@ void cu_target_lightstyle_use (Ent self)
 		// cu_tls = spawn();
 		cu_tls = bi::spawn ().ofs ();
 		// cu_tls.think = cu_target_lightstyle_go;
-		Ent (cu_tls).set (&qfields::think, G->cu_target_lightstyle_go);
+		Ent (cu_tls).set (&qfields::think, game::Fn (fnum::cu_target_lightstyle_go));
 		// cu_tls.nextthink = time + self.delay;
 		Ent (cu_tls).set (&qfields::nextthink, G->time + self->delay);
 		// cu_SUB_CopyTargets(cu_tls);
@@ -1606,7 +1606,7 @@ void cu_target_lightstyle (Ent self)
 		self.set (&qfields::message, qstr::azam);
 	}
 	// self.use = cu_target_lightstyle_use;
-	self.set (&qfields::use, G->cu_target_lightstyle_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_lightstyle_use));
 	// if (self.spawnflags & 1 || self.targetname == cu_string_null)
 	t0 = (float)((int)self->spawnflags & (int)1.0f);
 	t1 = t0 != 0.0f;
@@ -1617,7 +1617,7 @@ void cu_target_lightstyle (Ent self)
 	if (t0 || t1)
 	{
 		// self.think = cu_target_lightstyle_go;
-		self.set (&qfields::think, G->cu_target_lightstyle_go);
+		self.set (&qfields::think, game::Fn (fnum::cu_target_lightstyle_go));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}

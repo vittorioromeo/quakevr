@@ -31,38 +31,6 @@ struct qgv_hip_mon_arma
 	float RUN_STRAIGHT_; // 4842
 	int _4843[449];
 	float enemy_yaw; // 5292
-	int _5293[223];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6835];
-	game::Fn s_explode1; // 12352
-	int _12353[6];
-	game::Fn T_MissileTouch; // 12359
-	int _12360[7892];
-	game::Fn armagon_overleft1; // 20252
-	game::Fn armagon_overright1; // 20253
-	int _20254[5];
-	game::Fn armagon_stand1; // 20259
-	int _20260[19];
-	game::Fn armagon_walk1; // 20279
-	int _20280[11];
-	game::Fn armagon_run1; // 20291
-	int _20292[11];
-	game::Fn armagon_watk1; // 20303
-	int _20304[11];
-	game::Fn armagon_wlaseratk1; // 20315
-	int _20316[37];
-	game::Fn armagon_stop1; // 20353
-	int _20354[1];
-	game::Fn armagon_satk1; // 20355
-	int _20356[15];
-	game::Fn armagon_slaser1; // 20371
-	int _20372[19];
-	game::Fn armagon_body_explode1; // 20391
-	game::Fn armagon_die1; // 20392
-	int _20393[13];
-	game::Fn armagon_body_explode2; // 20406
-	game::Fn armagon_pain; // 20407
-	game::Fn armagon_missile_attack; // 20408
 };
 
 #endif

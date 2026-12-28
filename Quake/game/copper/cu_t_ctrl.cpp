@@ -272,7 +272,7 @@ void cu_trigger_relay_use ()
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// self.think = cu_trigger_relay_release;
-		self.set (&qfields::think, G->cu_trigger_relay_release);
+		self.set (&qfields::think, game::Fn (fnum::cu_trigger_relay_release));
 	}
 	// }
 }
@@ -316,7 +316,7 @@ void cu_trigger_relay (Ent self)
 		qc::cu_dprint3 (qstr::trigger_relay_at, Str (QI (bi::vtos (self->origin).bits ())), qstr::not_targeted_by_anything_nl);
 	}
 	// self.use = cu_trigger_relay_use;
-	self.set (&qfields::use, G->cu_trigger_relay_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_trigger_relay_use));
 	// cu_InitTriggerSounds();
 	qc::cu_InitTriggerSounds (self);
 	// }
@@ -485,7 +485,7 @@ void cu_target_state (Ent self)
 		self.set (&qfields::style, 1.0f);
 	}
 	// self.use = cu_target_state_use;
-	self.set (&qfields::use, G->cu_target_state_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_state_use));
 	// }
 }
 
@@ -639,7 +639,7 @@ void cu_target_lock_use ()
 		// if (cu_undoing) self.think = cu_unlock_targets;
 		if (cu_undoing != 0.0f)
 		{
-			self.set (&qfields::think, G->cu_unlock_targets);
+			self.set (&qfields::think, game::Fn (fnum::cu_unlock_targets));
 		}
 		// return;
 		return;
@@ -649,7 +649,7 @@ void cu_target_lock_use ()
 	// if (cu_undoing) self.think = cu_lock_targets;
 	if (cu_undoing != 0.0f)
 	{
-		self.set (&qfields::think, G->cu_lock_targets);
+		self.set (&qfields::think, game::Fn (fnum::cu_lock_targets));
 	}
 	// }
 }
@@ -682,14 +682,14 @@ void cu_target_lock (Ent self)
 		return;
 	}
 	// self.use = cu_target_lock_use;
-	self.set (&qfields::use, G->cu_target_lock_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_lock_use));
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// if (self.spawnflags & cu_SPAWN_LOCK_START)
 	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_LOCK_START) != 0.0f)
 	{
 		// self.think = cu_lock_targets;
-		self.set (&qfields::think, G->cu_lock_targets);
+		self.set (&qfields::think, game::Fn (fnum::cu_lock_targets));
 		// self.nextthink = time + 0.25;
 		self.set (&qfields::nextthink, G->time + 0.25f);
 	}
@@ -737,7 +737,7 @@ void cu_counter_use ()
 	if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{
 		// self.think = cu_counter_reset;
-		self.set (&qfields::think, G->cu_counter_reset);
+		self.set (&qfields::think, game::Fn (fnum::cu_counter_reset));
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 	}
@@ -902,7 +902,7 @@ void cu_trigger_counter (Ent self)
 		self.set (&qfields::message, qstr::sequence_completed);
 	}
 	// self.use = cu_counter_use;
-	self.set (&qfields::use, G->cu_counter_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_counter_use));
 	// }
 }
 
@@ -991,9 +991,9 @@ void cu_trigger_timer (Ent self)
 		QSETF (self, fld::cu_rand, 805569, 0.0f);
 	}
 	// self.think = cu_timer_think;
-	self.set (&qfields::think, G->cu_timer_think);
+	self.set (&qfields::think, game::Fn (fnum::cu_timer_think));
 	// self.use = cu_timer_use;
-	self.set (&qfields::use, G->cu_timer_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_timer_use));
 	// if (self.spawnflags & 1) // start on
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -1108,7 +1108,7 @@ void cu_target_playercount_use ()
 		// cu_tpc.nextthink = time + self.delay;
 		Ent (cu_tpc).set (&qfields::nextthink, G->time + self->delay);
 		// cu_tpc.think = cu_target_playercount_go_delay;
-		Ent (cu_tpc).set (&qfields::think, G->cu_target_playercount_go_delay);
+		Ent (cu_tpc).set (&qfields::think, game::Fn (fnum::cu_target_playercount_go_delay));
 		// return;
 		return;
 	}
@@ -1138,7 +1138,7 @@ void cu_target_playercount (Ent self)
 		return;
 	}
 	// self.use = cu_target_playercount_use;
-	self.set (&qfields::use, G->cu_target_playercount_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_playercount_use));
 	// }
 }
 } // namespace qc

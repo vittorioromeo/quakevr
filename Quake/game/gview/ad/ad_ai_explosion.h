@@ -25,9 +25,7 @@ struct qgv_ad_ad_ai_explosion
 	float vr_ad_blood_watched; // 8622
 	int _8623[15271];
 	game::Ent ad_newmis; // 23894
-	int _23895[131];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[38];
+	int _23895[170];
 	float ad_ext_dppart; // 24065
 	int _24066[793];
 	int ad_MODEL_PROJ_SMOKE; // 24859
@@ -60,8 +58,6 @@ struct qgv_ad_ad_ai_explosion
 	int ad_DPP_TEBSMOKE; // 26145
 	int ad_DPP_TEBFLAME; // 26146
 	int ad_DPP_TEBPOISON; // 26147
-	int _26148[325];
-	game::Fn ad_SpawnExplosion_think; // 26473
 };
 
 #endif

@@ -77,7 +77,7 @@ void shield_think (Ent self)
 		self.set (&qfields::angles, v0);
 		// self.think = shield_think;
 	}
-	self.set (&qfields::think, G->shield_think);
+	self.set (&qfields::think, game::Fn (fnum::shield_think));
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -124,7 +124,7 @@ void shield_spawn (Ent shieldOwner, glm::vec3)
 	// newShield.nextthink = time + 0.1;
 	Ent (newShield).set (&qfields::nextthink, G->time + 0.100000001f);
 	// newShield.think = shield_think;
-	Ent (newShield).set (&qfields::think, G->shield_think);
+	Ent (newShield).set (&qfields::think, game::Fn (fnum::shield_think));
 	// };
 }
 

@@ -168,6 +168,10 @@ constexpr int VR_Reload_IntoProp = 1481;
 constexpr int VR_Reload_PropRound = 1482;
 constexpr int VR_Reload_PropsFrame = 1483;
 constexpr int VR_Reload_LevelEnd = 1484;
+constexpr int ammo_touch = 847;
+constexpr int SUB_Null = 879;
+constexpr int MGH_horde_ammo_touch = 1852;
+constexpr int forcegrabbable_touch = 3016;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1150,7 +1154,7 @@ void VR_Reload_ShellsIn (Ent e, float xChannel, float n)
 	t0 = qbi::random () * 0.150000006f;
 	Ent (s).set (&qfields::cnt, 0.800000012f + t0);
 	// s.think = VR_Reload_SecondShellThink;
-	Ent (s).set (&qfields::think, G->VR_Reload_SecondShellThink);
+	Ent (s).set (&qfields::think, game::Fn (fnum::VR_Reload_SecondShellThink));
 	// s.nextthink = time + 0.07 + random() * 0.02;
 	t0 = G->time + 0.0700000003f;
 	t1 = QI (qbi::random () * 0.0199999996f);
@@ -2000,9 +2004,9 @@ void VR_Reload_RoundBoom ()
 	t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)40960.0f);
 	game::self ().set (&qfields::flags, t0);
 	// self.handtouch = SUB_Null;
-	game::self ().set (&qfields::handtouch, G->SUB_Null);
+	game::self ().set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// self.carry_use = SUB_Null;
-	game::self ().set (&qfields::carry_use, G->SUB_Null);
+	game::self ().set (&qfields::carry_use, game::Fn (fnum::SUB_Null));
 	// self.movetype = MOVETYPE_NONE;
 	game::self ().set (&qfields::movetype, 0.0f);
 	// self.velocity = '0 0 0';
@@ -2094,12 +2098,12 @@ Ent VR_Reload_MakeRound (float xWid, float xAid, float xCount, glm::vec3 xOrg, g
 	Ent (r).set (&qfields::flags,
 	             (float)((int)(float)((int)E (r)->flags | (int)qk::FL_FORCEGRABBABLE) | (int)qk::FL_EASYHANDTOUCH));
 	// r.handtouch = VR_Reload_RoundUse; // (VR_Carry_Setup keeps it as carry_use: its pickup)
-	Ent (r).set (&qfields::handtouch, G->VR_Reload_RoundUse);
+	Ent (r).set (&qfields::handtouch, game::Fn (fnum::VR_Reload_RoundUse));
 	// if(xWid)
 	if (xWid != 0.0f)
 	{
 		// r.touch = forcegrabbable_touch;
-		Ent (r).set (&qfields::touch, G->forcegrabbable_touch);
+		Ent (r).set (&qfields::touch, game::Fn (fnum::forcegrabbable_touch));
 		// r.throwhit = QVR_THROWHIT_HIT;
 		Ent (r).set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 		// else
@@ -2107,7 +2111,7 @@ Ent VR_Reload_MakeRound (float xWid, float xAid, float xCount, glm::vec3 xOrg, g
 	}
 	else
 	{
-		Ent (r).set (&qfields::touch, G->SUB_Null);
+		Ent (r).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 		// r.throwhit = QVR_THROWHIT_NEVER_HIT; // (a shell or a launcher's round thrown hurts nothing)
 		Ent (r).set (&qfields::throwhit, 0.0f);
 		// r.owner = world;
@@ -2120,18 +2124,18 @@ Ent VR_Reload_MakeRound (float xWid, float xAid, float xCount, glm::vec3 xOrg, g
 	// VR_Carry_Setup(r);
 	qc::VR_Carry_Setup (Ent (r));
 	// r.vr_impact = VR_Reload_Impact;
-	Ent (r).set (&qfields::vr_impact, G->VR_Reload_Impact);
+	Ent (r).set (&qfields::vr_impact, game::Fn (fnum::VR_Reload_Impact));
 	// r.vr_ammo_born = time;
 	Ent (r).set (&qfields::vr_ammo_born, G->time);
 	// r.think = VR_Reload_RoundThink;
-	Ent (r).set (&qfields::think, G->VR_Reload_RoundThink);
+	Ent (r).set (&qfields::think, game::Fn (fnum::VR_Reload_RoundThink));
 	// r.nextthink = time + 0.25;
 	Ent (r).set (&qfields::nextthink, G->time + 0.25f);
 	// if(front)
 	if (front != 0.0f)
 	{
 		// r.vr_ammo_boom = VR_Reload_RoundBoom;
-		Ent (r).set (&qfields::vr_ammo_boom, G->VR_Reload_RoundBoom);
+		Ent (r).set (&qfields::vr_ammo_boom, game::Fn (fnum::VR_Reload_RoundBoom));
 		// VR_GrenShot_Make(r);
 		qc::VR_GrenShot_Make (Ent (r));
 		// VR_GrenShot_Update(r);
@@ -3890,12 +3894,12 @@ float VR_Reload_IsAmmoBox (Ent e)
 	if (!QI (t0))
 	{
 		// e.carry_use == ammo_touch || e.carry_use == MGH_horde_ammo_touch;
-		t1 = E (e)->carry_use == G->ammo_touch;
+		t1 = E (e)->carry_use == game::Fn (fnum::ammo_touch);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (e)->carry_use == G->MGH_horde_ammo_touch;
+		t1 = E (e)->carry_use == game::Fn (fnum::MGH_horde_ammo_touch);
 	}
 	return t0 || t1;
 }

@@ -14,8 +14,6 @@ struct qgv_honey_monsters
 	float time; // 31
 	int _32[8];
 	float total_monsters; // 40
-	int _41[22047];
-	game::Fn monster_check_remove_corpse; // 22088
 };
 
 #endif

@@ -39,19 +39,14 @@ struct qgv_vr_wornpack
 	float cvarh_vr_worn_backpack_volume; // 3760
 	int _3761[1087];
 	float hit_kind; // 4848
-	int _4849[662];
-	game::Fn backpack_think; // 5511
-	int _5512[2];
-	game::Fn SUB_Null; // 5514
-	int _5515[10396];
+	int _4849[11062];
 	glm::vec3 vr_hr_at; // 15911
 	int _15914[20734];
 	float vr_am_loot_aid; // 36648
 	float vr_am_loot_n; // 36649
 	int _36650[1555];
 	int VR_WP_RIP_SOUND_; // 38205
-	int _38206[4];
-	game::Fn VR_WP_Think; // 38210
+	int _38206[5];
 	float vr_wp_rips; // 38211
 	game::Str vr_wp_rip_why; // 38212
 	game::Str vr_wp_rip_sound; // 38213

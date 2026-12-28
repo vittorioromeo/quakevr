@@ -190,6 +190,7 @@ constexpr int ad_knight_aistates = 12047;
 constexpr int ad_knight_wakeup = 12048;
 constexpr int ad_knight_statue = 12049;
 constexpr int ad_monster_knight = 12050;
+constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -316,28 +317,28 @@ static void ad_knight_stand1_act (Ent)
 	// if (self.ad_startingpose == ad_KNIGHT_KNEELING) ad_knight_kneel1();
 	if (E (G->self)->ad_startingpose == qk::ad_KNIGHT_KNEELING)
 	{
-		game::playFrame (G->ad_knight_kneel1);
+		game::playFrame (game::Fn (fnum::ad_knight_kneel1));
 		// };
 		return;
 	}
 	// else if (self.ad_startingpose == ad_KNIGHT_ATTENTION) ad_knight_attn1();
 	if (E (G->self)->ad_startingpose == qk::ad_KNIGHT_ATTENTION)
 	{
-		game::playFrame (G->ad_knight_attn1);
+		game::playFrame (game::Fn (fnum::ad_knight_attn1));
 		// };
 		return;
 	}
 	// else if (self.ad_startingpose == ad_KNIGHT_LOOKLEFT) ad_knight_idlea1();
 	if (E (G->self)->ad_startingpose == qk::ad_KNIGHT_LOOKLEFT)
 	{
-		game::playFrame (G->ad_knight_idlea1);
+		game::playFrame (game::Fn (fnum::ad_knight_idlea1));
 		// };
 		return;
 	}
 	// else if (self.ad_startingpose == ad_KNIGHT_LOOKRIGHT) ad_knight_idleb1();
 	if (E (G->self)->ad_startingpose == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		game::playFrame (G->ad_knight_idleb1);
+		game::playFrame (game::Fn (fnum::ad_knight_idleb1));
 		// };
 		return;
 	}
@@ -380,12 +381,12 @@ static void ad_knight_stand9_act (Ent self)
 		// if (self.lefty == 1) self.think = ad_knight_idlea1; // Look left
 		if (self->lefty == 1.0f)
 		{
-			self.set (&qfields::think, G->ad_knight_idlea1);
+			self.set (&qfields::think, game::Fn (fnum::ad_knight_idlea1));
 			// };
 			return;
 		}
 		// else self.think = ad_knight_idleb1;     // Look right
-		self.set (&qfields::think, G->ad_knight_idleb1);
+		self.set (&qfields::think, game::Fn (fnum::ad_knight_idleb1));
 	}
 	// };
 }
@@ -411,12 +412,12 @@ void ad_knight_melee (Ent self)
 	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEKNIGHT, 0.0f) != 0.0f;
 	if (t0)
 	{
-		game::playFrame (G->ad_knight_atk1, self);
+		game::playFrame (game::Fn (fnum::ad_knight_atk1), self);
 		// };
 		return;
 	}
 	// else ad_knight_runatk1 ();
-	game::playFrame (G->ad_knight_runatk1, self);
+	game::playFrame (game::Fn (fnum::ad_knight_runatk1), self);
 	// };
 }
 
@@ -440,14 +441,14 @@ void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			t0 = qbi::random () < 0.850000024f;
 			if (QI (t0))
 			{
-				game::playFrame (G->ad_knight_pain1);
+				game::playFrame (game::Fn (fnum::ad_knight_pain1));
 				// else {
 				return;
 			}
 			// self.ad_pain_finished = time + 2;  // long animation
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 			// ad_knight_painb1 ();     // Cool stumble, hand over mouth
-			game::playFrame (G->ad_knight_painb1, self);
+			game::playFrame (game::Fn (fnum::ad_knight_painb1), self);
 			// };
 			return;
 		}
@@ -459,7 +460,7 @@ void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_pain_finished = time + 1.1;
 			self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
 			// ad_knight_painb1 ();
-			game::playFrame (G->ad_knight_painb1, self);
+			game::playFrame (game::Fn (fnum::ad_knight_painb1), self);
 		}
 		// };
 	}
@@ -482,12 +483,12 @@ void ad_knight_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_knight_die1);
+			game::playFrame (game::Fn (fnum::ad_knight_die1));
 			// };
 			return;
 		}
 		// else ad_knight_dieb1 ();     // Backward
-		game::playFrame (G->ad_knight_dieb1);
+		game::playFrame (game::Fn (fnum::ad_knight_dieb1));
 	}
 	// };
 }
@@ -517,17 +518,17 @@ void ad_knight_aistates (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_aistates);
 	// self.ad_th_stand = ad_knight_stand1;  // Idling on feet
-	self.set (&qfields::ad_th_stand, G->ad_knight_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_knight_stand1));
 	// self.ad_th_walk = ad_knight_walk1;  // Walking
-	self.set (&qfields::ad_th_walk, G->ad_knight_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_knight_walk1));
 	// self.ad_th_run = ad_knight_run1;   // Running
-	self.set (&qfields::ad_th_run, G->ad_knight_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_knight_run1));
 	// self.ad_th_melee = ad_knight_melee;  // Sword attack
-	self.set (&qfields::ad_th_melee, G->ad_knight_melee);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_knight_melee));
 	// self.ad_th_pain = ad_knight_pain;   // Stumble and pain
-	self.set (&qfields::ad_th_pain, G->ad_knight_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_knight_pain));
 	// self.ad_th_die = ad_knight_die;   // Face meets floor
-	self.set (&qfields::ad_th_die, G->ad_knight_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_knight_die));
 	// };
 }
 
@@ -542,7 +543,7 @@ void ad_knight_wakeup (Ent self)
 		return;
 	}
 	// self.use = ad_SUB_Null;    // no re-trigger
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.takedamage = ad_DAMAGE_AIM;  // Can receive damage
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.ad_spawnstatue = ad_FALSE;   // No longer stationary
@@ -609,7 +610,7 @@ void ad_knight_statue (Ent self)
 		}
 		// self.think = ad_knight_statue;
 	}
-	self.set (&qfields::think, G->ad_knight_statue);
+	self.set (&qfields::think, game::Fn (fnum::ad_knight_statue));
 	// self.nextthink = time + 5 + random()*5;
 	t0 = G->time + 5.0f;
 	t1 = qbi::random () * 5.0f;
@@ -766,7 +767,7 @@ void ad_monster_knight ()
 	// self.skin = 0;      // Always reset (use exactskin)
 	game::self ().set (&qfields::skin, 0.0f);
 	// self.ad_th_die = ad_knight_die;   // Face meets floor
-	game::self ().set (&qfields::ad_th_die, G->ad_knight_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_knight_die));
 	// self.ad_deathstring = " was slashed by a Knight\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_slashed_by_a_knight_nl);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
@@ -817,9 +818,9 @@ void ad_monster_knight ()
 		{
 			game::self ().set (&qfields::ad_spawnstatue, 1.0f);
 			// self.ad_th_stand = ad_knight_statue; // Stone idle sound
-			game::self ().set (&qfields::ad_th_stand, G->ad_knight_statue);
+			game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_knight_statue));
 			// self.ad_think1 = ad_knight_wakeup; // Wakeup function when triggered
-			game::self ().set (&qfields::ad_think1, G->ad_knight_wakeup);
+			game::self ().set (&qfields::ad_think1, game::Fn (fnum::ad_knight_wakeup));
 			// if (!self.pos1_x) {
 			if (!QI (E (G->self)->pos1.x))
 			{

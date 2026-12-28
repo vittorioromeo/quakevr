@@ -25,6 +25,13 @@ namespace qb
 namespace fnum
 {
 constexpr int shalrath_start = 8396;
+constexpr int shal_stand = 5826;
+constexpr int shal_walk1 = 5827;
+constexpr int shal_run1 = 5839;
+constexpr int shal_attack1 = 5851;
+constexpr int shal_shove1 = 5862;
+constexpr int shalrath_pain = 5881;
+constexpr int shalrath_die = 5882;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -75,19 +82,19 @@ void shalrath_start ()
 		// n.health = 400;
 		Ent (n).set (&qfields::health, 400.0f);
 		// n.th_stand = shal_stand;
-		Ent (n).set (&qfields::th_stand, G->shal_stand);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::shal_stand));
 		// n.th_walk = shal_walk1;
-		Ent (n).set (&qfields::th_walk, G->shal_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::shal_walk1));
 		// n.th_run = shal_run1;
-		Ent (n).set (&qfields::th_run, G->shal_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::shal_run1));
 		// n.th_die = shalrath_die;
-		Ent (n).set (&qfields::th_die, G->shalrath_die);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::shalrath_die));
 		// n.th_pain = shalrath_pain;
-		Ent (n).set (&qfields::th_pain, G->shalrath_pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::shalrath_pain));
 		// n.th_missile = shal_attack1;
-		Ent (n).set (&qfields::th_missile, G->shal_attack1);
+		Ent (n).set (&qfields::th_missile, game::Fn (fnum::shal_attack1));
 		// n.th_vrshove = shal_shove1; // (VR: up close, vr_enemyshove.qc)
-		Ent (n).set (&qfields::th_vrshove, G->shal_shove1);
+		Ent (n).set (&qfields::th_vrshove, game::Fn (fnum::shal_shove1));
 		// n.vr_eshove_kind = VR_ESHOVE_VORE; // (syshands2: the vore's shove, vr_enemyshove.cpp; was its classname)
 		Ent (n).set (&qfields::vr_eshove_kind, 1.0f);
 		// if(self.cnt <= -1){

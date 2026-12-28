@@ -61,6 +61,11 @@ constexpr int actor_fire21 = 7346;
 constexpr int actor_teleport = 7347;
 constexpr int actor_control = 7348;
 constexpr int spawn_actor = 7349;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int time_crash_think = 8185;
+constexpr int time_crash_die = 8186;
+constexpr int time_crash_pain = 8187;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -126,7 +131,7 @@ void ending_for_coop (Ent self)
 	// ending_remove_stuff();
 	qc::ending_remove_stuff ();
 	// theMachine.think = time_crash_think;
-	G->theMachine.set (&qfields::think, G->time_crash_think);
+	G->theMachine.set (&qfields::think, game::Fn (fnum::time_crash_think));
 	// theMachine.nextthink = time + 0.1;
 	G->theMachine.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -190,7 +195,7 @@ void track_camera (Ent self)
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// self.think = track_camera;
-	self.set (&qfields::think, G->track_camera);
+	self.set (&qfields::think, game::Fn (fnum::track_camera));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -234,7 +239,7 @@ void move_camera (Ent self, Ent)
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// self.think = track_camera;
-	self.set (&qfields::think, G->track_camera);
+	self.set (&qfields::think, game::Fn (fnum::track_camera));
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -273,7 +278,7 @@ void ending_remove_stuff ()
 	// WriteByte(MSG_BROADCAST, 5);
 	qc::WriteByte (to::everyoneLossy (), 5.0f);
 	// curEnt.think = SUB_Remove;
-	Ent (curEnt).set (&qfields::think, G->SUB_Remove);
+	Ent (curEnt).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// curEnt.nextthink = time + 0.1;
 	Ent (curEnt).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -304,7 +309,7 @@ void actor_run (Ent self)
 		// actorStage = STAGE_AT_POINT1;
 		G->actorStage = qk::STAGE_AT_POINT1;
 		// self.think = actor_control;
-		self.set (&qfields::think, G->actor_control);
+		self.set (&qfields::think, game::Fn (fnum::actor_control));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
@@ -316,7 +321,7 @@ void actor_run (Ent self)
 		// actorStage = STAGE_AT_POINT2;
 		G->actorStage = qk::STAGE_AT_POINT2;
 		// self.think = actor_control;
-		self.set (&qfields::think, G->actor_control);
+		self.set (&qfields::think, game::Fn (fnum::actor_control));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
@@ -335,7 +340,7 @@ void actor_run (Ent self)
 	// movetogoal (15);
 	bi::movetogoal (15.0f);
 	// self.think = actor_run;
-	self.set (&qfields::think, G->actor_run);
+	self.set (&qfields::think, game::Fn (fnum::actor_run));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -349,9 +354,9 @@ static void actor_fire1_act (Ent self)
 	// self.goalentity = theMachine;
 	self.set (&qfields::goalentity, G->theMachine);
 	// theMachine.th_pain = time_crash_pain;
-	G->theMachine.set (&qfields::th_pain, G->time_crash_pain);
+	G->theMachine.set (&qfields::th_pain, game::Fn (fnum::time_crash_pain));
 	// theMachine.th_die = time_crash_die;
-	G->theMachine.set (&qfields::th_die, G->time_crash_die);
+	G->theMachine.set (&qfields::th_die, game::Fn (fnum::time_crash_die));
 	// theMachine.health = 1;
 	G->theMachine.set (&qfields::health, 1.0f);
 	// self.angles = vectoangles (self.goalentity.origin - self.origin);
@@ -400,7 +405,7 @@ static void actor_fire5_act (Ent self)
 	if (E (G->theMachine)->health > 0.0f)
 	{
 		// theMachine.think = time_crash_think;
-		G->theMachine.set (&qfields::think, G->time_crash_think);
+		G->theMachine.set (&qfields::think, game::Fn (fnum::time_crash_think));
 		// theMachine.nextthink = time + 0.1;
 		G->theMachine.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -429,7 +434,7 @@ void actor_teleport (Ent self)
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self.nextthink = time + 999999;
 	self.set (&qfields::nextthink, G->time + 999999.0f);
 	// };
@@ -459,7 +464,7 @@ void actor_control ()
 		// self.frame = 6;
 		self.set (&qfields::frame, 6.0f);
 		// self.think = actor_run;
-		self.set (&qfields::think, G->actor_run);
+		self.set (&qfields::think, game::Fn (fnum::actor_run));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// actorStage = STAGE_TO_POINT1;
@@ -485,7 +490,7 @@ void actor_control ()
 		// actorStage = STAGE_FIRING;
 		G->actorStage = qk::STAGE_FIRING;
 		// self.think = actor_fire1;
-		self.set (&qfields::think, G->actor_fire1);
+		self.set (&qfields::think, game::Fn (fnum::actor_fire1));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// };
@@ -497,7 +502,7 @@ void actor_control ()
 		// self.frame = $stand1;
 		self.set (&qfields::frame, 12.0f);
 		// self.think = actor_teleport;
-		self.set (&qfields::think, G->actor_teleport);
+		self.set (&qfields::think, game::Fn (fnum::actor_teleport));
 		// self.nextthink = time + 2;
 		self.set (&qfields::nextthink, G->time + 2.0f);
 		// };
@@ -525,7 +530,7 @@ void actor_control ()
 		// self.frame = 6;
 		self.set (&qfields::frame, 6.0f);
 		// self.think = actor_run;
-		self.set (&qfields::think, G->actor_run);
+		self.set (&qfields::think, game::Fn (fnum::actor_run));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -589,7 +594,7 @@ void spawn_actor (Ent self, Ent)
 		}
 		// theActor.think = actor_control;
 	}
-	G->theActor.set (&qfields::think, G->actor_control);
+	G->theActor.set (&qfields::think, game::Fn (fnum::actor_control));
 	// theActor.nextthink = time + 0.1;
 	G->theActor.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };

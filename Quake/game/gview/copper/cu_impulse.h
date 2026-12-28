@@ -22,10 +22,6 @@ struct qgv_copper_cu_impulse
 	game::Str cu_string_null; // 47725
 	int _47726[121];
 	int cu_version_s; // 47847
-	int _47848[526];
-	game::Fn cu_mon_spawner_tryspawn; // 48374
-	int _48375[143];
-	game::Fn cu_trigger_relay_use; // 48518
 };
 
 #endif

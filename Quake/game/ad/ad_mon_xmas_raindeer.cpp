@@ -82,6 +82,7 @@ constexpr int ad_raind_explode = 18240;
 constexpr int ad_raind_die = 18241;
 constexpr int ad_raind_deadbody = 18242;
 constexpr int ad_monster_xmas_raindeer = 18243;
+constexpr int ad_RaindeerCheckAttack = 10269;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -118,7 +119,7 @@ static void ad_raind_stand8_act (Ent self)
 	F (OFS_RETURN) = qbi::random ();
 	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION)
 	{
-		self.set (&qfields::think, G->ad_raind_idlefeet1);
+		self.set (&qfields::think, game::Fn (fnum::ad_raind_idlefeet1));
 	}
 	// };
 }
@@ -195,7 +196,7 @@ static void ad_raind_ram4_act (Ent self)
 		// if (self.health > 0) self.think = ad_raind_ram1;
 		if (self->health > 0.0f)
 		{
-			self.set (&qfields::think, G->ad_raind_ram1);
+			self.set (&qfields::think, game::Fn (fnum::ad_raind_ram1));
 		}
 		// };
 	}
@@ -263,7 +264,7 @@ static void ad_raind_shoot4_act (Ent self)
 	if (G->ad_skill < qk::ad_SKILL_HARD)
 	{
 		// self.think = ad_raind_run1;
-		self.set (&qfields::think, G->ad_raind_run1);
+		self.set (&qfields::think, game::Fn (fnum::ad_raind_run1));
 		// if (random() < 0.5) ad_raind_attack('-2 -12 12');
 		t0 = qbi::random () < 0.5f;
 		if (QI (t0))
@@ -296,7 +297,7 @@ void ad_raind_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_pain_check == 1) ad_raind_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_raind_pain1);
+			game::playFrame (game::Fn (fnum::ad_raind_pain1));
 			// };
 			return;
 		}
@@ -308,7 +309,7 @@ void ad_raind_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_raind_pain1 ();
-			game::playFrame (G->ad_raind_pain1);
+			game::playFrame (game::Fn (fnum::ad_raind_pain1));
 		}
 		// };
 	}
@@ -528,21 +529,21 @@ void ad_monster_xmas_raindeer ()
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_RaindeerCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_RaindeerCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_RaindeerCheckAttack));
 	// self.ad_th_stand = ad_raind_stand1;
-	game::self ().set (&qfields::ad_th_stand, G->ad_raind_stand1);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_raind_stand1));
 	// self.ad_th_walk = ad_raind_walk1;
-	game::self ().set (&qfields::ad_th_walk, G->ad_raind_walk1);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_raind_walk1));
 	// self.ad_th_run = ad_raind_run1;
-	game::self ().set (&qfields::ad_th_run, G->ad_raind_run1);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_raind_run1));
 	// self.ad_th_melee = ad_raind_ram1;
-	game::self ().set (&qfields::ad_th_melee, G->ad_raind_ram1);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_raind_ram1));
 	// self.ad_th_missile = ad_raind_shoot1;
-	game::self ().set (&qfields::ad_th_missile, G->ad_raind_shoot1);
+	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_raind_shoot1));
 	// self.ad_th_pain = ad_raind_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_raind_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_raind_pain));
 	// self.ad_th_die = ad_raind_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_raind_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_raind_die));
 	// self.ad_classtype = ad_CT_MONRAINDEER;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONRAINDEER);
 	// self.ad_classgroup = ad_CG_XMAS;

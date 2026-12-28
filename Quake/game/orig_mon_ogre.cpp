@@ -187,6 +187,11 @@ constexpr int ogre_melee = 5750;
 constexpr int monster_ogre_precache = 5751;
 constexpr int monster_ogre_real = 5752;
 constexpr int monster_ogre = 5753;
+constexpr int SUB_Null = 879;
+constexpr int s_explode1 = 2849;
+constexpr int MultiGrenadeExplode = 7707;
+constexpr int MultiGrenadeTouch = 7708;
+constexpr int ogre_start = 8390;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -240,13 +245,13 @@ void OgreGrenadeExplode ()
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (G->self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
-	game::playFrame (G->s_explode1);
+	game::playFrame (game::Fn (fnum::s_explode1));
 	// };
 }
 
@@ -432,12 +437,12 @@ void OgreFireGrenade (Ent self)
 	if (t0 && QF (t1))
 	{
 		// missile.touch = MultiGrenadeTouch;
-		Ent (missile).set (&qfields::touch, G->MultiGrenadeTouch);
+		Ent (missile).set (&qfields::touch, game::Fn (fnum::MultiGrenadeTouch));
 		// missile.nextthink = time + VR_Grenade_Fuse(); // QVR: every grenade's fuse (id's 2.5 s: vr_grenade_fuse)
 		F (OFS_RETURN) = qc::VR_Grenade_Fuse ();
 		Ent (missile).set (&qfields::nextthink, G->time + F (OFS_RETURN));
 		// missile.think = MultiGrenadeExplode;
-		Ent (missile).set (&qfields::think, G->MultiGrenadeExplode);
+		Ent (missile).set (&qfields::think, game::Fn (fnum::MultiGrenadeExplode));
 		// setmodel(missile, "progs/mervup.mdl");
 		bi::setmodel (Ent (missile), qstr::progs_mervup_mdl);
 		// setsize(missile, '0 0 0', '0 0 0');
@@ -447,17 +452,17 @@ void OgreFireGrenade (Ent self)
 		// missile.classname = "MultiGrenade";
 		Ent (missile).set (&qfields::classname, qstr::multigrenade);
 		// VR_Grenade_Make(missile, MultiGrenadeExplode, missile.nextthink - time, FALSE); // QVR: a physics object you can catch (vr_grenade_catch)
-		qc::VR_Grenade_Make (Ent (missile), G->MultiGrenadeExplode, E (missile)->nextthink - G->time, 0.0f);
+		qc::VR_Grenade_Make (Ent (missile), game::Fn (fnum::MultiGrenadeExplode), E (missile)->nextthink - G->time, 0.0f);
 		// };
 		return;
 	}
 	// missile.touch = OgreGrenadeTouch;
-	Ent (missile).set (&qfields::touch, G->OgreGrenadeTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::OgreGrenadeTouch));
 	// missile.nextthink = time + VR_Grenade_Fuse(); // QVR: every grenade's fuse (id's 2.5 s: vr_grenade_fuse)
 	F (OFS_RETURN) = qc::VR_Grenade_Fuse ();
 	Ent (missile).set (&qfields::nextthink, G->time + F (OFS_RETURN));
 	// missile.think = OgreGrenadeExplode;
-	Ent (missile).set (&qfields::think, G->OgreGrenadeExplode);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::OgreGrenadeExplode));
 	// setmodel(missile, "progs/grenade.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_grenade_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -465,7 +470,7 @@ void OgreFireGrenade (Ent self)
 	// setorigin(missile, self.origin);
 	bi::setorigin (Ent (missile), from);
 	// VR_Grenade_Make(missile, OgreGrenadeExplode, missile.nextthink - time, FALSE); // QVR: a physics object you can catch (vr_grenade_catch)
-	qc::VR_Grenade_Make (Ent (missile), G->OgreGrenadeExplode, E (missile)->nextthink - G->time, 0.0f);
+	qc::VR_Grenade_Make (Ent (missile), game::Fn (fnum::OgreGrenadeExplode), E (missile)->nextthink - G->time, 0.0f);
 	// };
 }
 
@@ -766,7 +771,7 @@ static void ogre_nail4_act (Ent self)
 	// void() ogre_nail4    =[    $shoot3,        ogre_nail5    ]
 	float t0;
 	// if(VR_AimCone_Wait(ogre_nail4, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ogre_nail4, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ogre_nail4), qk::VR_AIM_WIDE) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -786,7 +791,7 @@ static void ogre_nail4_act (Ent self)
 		t0 = qc::MG3_RocketOgre_Shoot (self) != 0.0f;
 		if (QI (t0))
 		{
-			self.set (&qfields::think, G->ogre_nail2);
+			self.set (&qfields::think, game::Fn (fnum::ogre_nail2));
 		}
 		// return;
 		return;
@@ -826,7 +831,7 @@ void ogre_pain (Ent self, Ent, float damage)
 	if (r < 0.25f)
 	{
 		// ogre_pain1();
-		game::playFrame (G->ogre_pain1);
+		game::playFrame (game::Fn (fnum::ogre_pain1));
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// else if(r < 0.5)
@@ -834,7 +839,7 @@ void ogre_pain (Ent self, Ent, float damage)
 	else if (r < 0.5f)
 	{
 		// ogre_painb1();
-		game::playFrame (G->ogre_painb1);
+		game::playFrame (game::Fn (fnum::ogre_painb1));
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// else if(r < 0.75)
@@ -842,7 +847,7 @@ void ogre_pain (Ent self, Ent, float damage)
 	else if (r < 0.75f)
 	{
 		// ogre_painc1();
-		game::playFrame (G->ogre_painc1);
+		game::playFrame (game::Fn (fnum::ogre_painc1));
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// else if(r < 0.88)
@@ -850,7 +855,7 @@ void ogre_pain (Ent self, Ent, float damage)
 	else if (r < 0.879999995f)
 	{
 		// ogre_paind1();
-		game::playFrame (G->ogre_paind1);
+		game::playFrame (game::Fn (fnum::ogre_paind1));
 		// self.pain_finished = time + 2;
 		self.set (&qfields::pain_finished, G->time + 2.0f);
 		// else
@@ -858,7 +863,7 @@ void ogre_pain (Ent self, Ent, float damage)
 	}
 	else
 	{
-		game::playFrame (G->ogre_paine1);
+		game::playFrame (game::Fn (fnum::ogre_paine1));
 		// self.pain_finished = time + 2;
 		self.set (&qfields::pain_finished, G->time + 2.0f);
 		// if(self.vr_mg3_mon)
@@ -1044,12 +1049,12 @@ void ogre_die ()
 	if (QI (t0))
 	{
 		// ogre_die1();
-		game::playFrame (G->ogre_die1);
+		game::playFrame (game::Fn (fnum::ogre_die1));
 		// };
 		return;
 	}
 	// ogre_bdie1();
-	game::playFrame (G->ogre_bdie1);
+	game::playFrame (game::Fn (fnum::ogre_bdie1));
 	// };
 }
 
@@ -1064,12 +1069,12 @@ void ogre_melee (Ent self)
 	if (t0)
 	{
 		// ogre_smash1();
-		game::playFrame (G->ogre_smash1, self);
+		game::playFrame (game::Fn (fnum::ogre_smash1), self);
 		// };
 		return;
 	}
 	// ogre_swing1();
-	game::playFrame (G->ogre_swing1, self);
+	game::playFrame (game::Fn (fnum::ogre_swing1), self);
 	// };
 }
 
@@ -1117,7 +1122,7 @@ void monster_ogre_real (Ent self)
 		return;
 	}
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_ogre, $paind5, ogre_paind5); // VR: knocked down (vr_knockdown.qc): down at paind5, from it it rises
-	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_ogre, 85.0f, G->ogre_paind5);
+	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_ogre, 85.0f, game::Fn (fnum::ogre_paind5));
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -1149,19 +1154,19 @@ void monster_ogre_real (Ent self)
 	// self.health = 200;
 	self.set (&qfields::health, 200.0f);
 	// self.th_stand = ogre_stand1;
-	self.set (&qfields::th_stand, G->ogre_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::ogre_stand1));
 	// self.th_walk = ogre_walk1;
-	self.set (&qfields::th_walk, G->ogre_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::ogre_walk1));
 	// self.th_run = ogre_run1;
-	self.set (&qfields::th_run, G->ogre_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::ogre_run1));
 	// self.th_die = ogre_die;
-	self.set (&qfields::th_die, G->ogre_die);
+	self.set (&qfields::th_die, game::Fn (fnum::ogre_die));
 	// self.th_melee = ogre_melee;
-	self.set (&qfields::th_melee, G->ogre_melee);
+	self.set (&qfields::th_melee, game::Fn (fnum::ogre_melee));
 	// self.th_missile = ogre_nail1;
-	self.set (&qfields::th_missile, G->ogre_nail1);
+	self.set (&qfields::th_missile, game::Fn (fnum::ogre_nail1));
 	// self.th_pain = ogre_pain;
-	self.set (&qfields::th_pain, G->ogre_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::ogre_pain));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
@@ -1173,7 +1178,7 @@ void monster_ogre_real (Ent self)
 	if (t0 && t1)
 	{
 		// self.use = ogre_start;
-		self.set (&qfields::use, G->ogre_start);
+		self.set (&qfields::use, game::Fn (fnum::ogre_start));
 		// return;
 		return;
 	}

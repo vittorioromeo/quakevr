@@ -56,7 +56,6 @@ struct qgv_vr_nailpistol
 	float vr_np_lavahits; // 15297
 	float vr_np_lavashots; // 15298
 	float vr_np_lastdmg; // 15299
-	game::Fn VR_NailPistol_SpikeTouch; // 15300
 };
 
 #endif

@@ -137,11 +137,7 @@ struct qgv_client
 	float vr_melee_blowhand; // 5272
 	int _5273[149];
 	float vr_ammobox_rolled_map; // 5422
-	int _5423[6];
-	game::Fn PlaceItem; // 5429
-	int _5430[84];
-	game::Fn SUB_Null; // 5514
-	int _5515[3732];
+	int _5423[3824];
 	glm::vec3 vr_sgib_at; // 9247
 	int _9250[1217];
 	game::Str MG_intermissiontext; // 10467
@@ -150,15 +146,11 @@ struct qgv_client
 	float modelindex_player; // 11674
 	float intermission_running; // 11675
 	float intermission_exittime; // 11676
-	int _11677[6];
-	game::Fn VR_Crackles_AfterLoad; // 11683
-	int _11684[4];
+	int _11677[11];
 	game::Str nextmap; // 11688
 	int _11689[3];
 	float foundHoneyFogSettings; // 11692
-	game::Fn execute_changelevel; // 11693
-	game::Fn changelevel_touch; // 11694
-	int _11695[2];
+	int _11693[4];
 	float vr_restart_queued; // 11697
 	float vr_death_menu_hold; // 11698
 	float vr_death_menu_asked; // 11699
@@ -166,30 +158,7 @@ struct qgv_client
 	int _11701[4];
 	glm::vec3 vr_dm_beside_at; // 11705
 	game::Ent vr_dm_beside; // 11708
-	int _11709[164];
-	game::Fn VR_PoleMelee; // 11873
-	int _11874[164];
-	game::Fn player_pain; // 12038
-	int _12039[14];
-	game::Fn PlayerDie; // 12053
-	int _12054[56];
-	game::Fn player_touch; // 12110
-	int _12111[190];
-	game::Fn HIP_FireMjolnir; // 12301
-	int _12302[1];
-	game::Fn W_FireAxe; // 12303
-	game::Fn W_GunMelee; // 12304
-	game::Fn W_SwordMelee; // 12305
-	game::Fn W_ChainsawMelee; // 12306
-	int _12307[2];
-	game::Fn W_FistMelee; // 12309
-	int _12310[2927];
-	game::Fn VR_EnemyGuns_Frame; // 15237
-	int _15238[6];
-	game::Fn W_CrowbarMelee; // 15244
-	int _15245[188];
-	game::Fn W_SuperAxeMelee; // 15433
-	int _15434[2708];
+	int _11709[6433];
 	game::Ent lastspawn; // 18142
 	int _18143[2624];
 	float earthquake_active; // 20767
@@ -199,10 +168,6 @@ struct qgv_client
 	int _20771[1049];
 	game::Ent team1_lastspawn; // 21820
 	game::Ent team2_lastspawn; // 21821
-	int _21822[140];
-	game::Fn Honey_UpdateSecrets; // 21962
-	int _21963[77];
-	game::Fn info_stuffcmd_do; // 22040
 };
 
 #endif

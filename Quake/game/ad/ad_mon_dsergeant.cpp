@@ -273,6 +273,7 @@ constexpr int ad_dsergeant_die = 15277;
 constexpr int ad_dsergeant_sword_sound = 15278;
 constexpr int ad_dsergeant_grunt_sound = 15279;
 constexpr int ad_monster_dsergeant = 15280;
+constexpr int ad_DSergeantCheckAttack = 10296;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -346,22 +347,22 @@ static void ad_dsergeant_stand12_act (Ent)
 		// if (self.lip < 1) self.think = ad_dsergeant_standD1;    // Big Sigh
 		if (E (G->self)->lip < 1.0f)
 		{
-			game::self ().set (&qfields::think, G->ad_dsergeant_standD1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dsergeant_standD1));
 			// else if (self.lip < 2) self.think = ad_dsergeant_standC1; // Look at weapon
 		}
 		else if (E (G->self)->lip < 2.0f)
 		{
-			game::self ().set (&qfields::think, G->ad_dsergeant_standC1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dsergeant_standC1));
 			// else if (self.lip < 3) self.think = ad_dsergeant_standA1; // Shoulder hunch
 		}
 		else if (E (G->self)->lip < 3.0f)
 		{
-			game::self ().set (&qfields::think, G->ad_dsergeant_standA1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dsergeant_standA1));
 			// else self.think = ad_dsergeant_standB1;           // Look around
 		}
 		else
 		{
-			game::self ().set (&qfields::think, G->ad_dsergeant_standB1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_dsergeant_standB1));
 			// ad_ai_stand();};
 		}
 	}
@@ -423,7 +424,7 @@ void ad_CheckForSergeantCharge (Ent self)
 		// self.ad_attack_state = ad_AS_STRAIGHT;
 		self.set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 		// self.think = ad_dsergeant_run1;
-		self.set (&qfields::think, G->ad_dsergeant_run1);
+		self.set (&qfields::think, game::Fn (fnum::ad_dsergeant_run1));
 	}
 	// };
 }
@@ -570,12 +571,12 @@ void ad_dsergeant_charging ()
 	t0 = qbi::random () < 0.349999994f;
 	if (t0)
 	{
-		game::playFrame (G->ad_dsergeant_char_a1);
+		game::playFrame (game::Fn (fnum::ad_dsergeant_char_a1));
 		// };
 		return;
 	}
 	// else ad_dsergeant_char_b1 ();         // fast spin around head
-	game::playFrame (G->ad_dsergeant_char_b1);
+	game::playFrame (game::Fn (fnum::ad_dsergeant_char_b1));
 	// };
 }
 
@@ -665,19 +666,19 @@ void ad_dsergeant_melee (Ent self)
 	// if (self.ad_meleeattack < 0.4) ad_dsergeant_slice1 ();
 	if (self->ad_meleeattack < 0.400000006f)
 	{
-		game::playFrame (G->ad_dsergeant_slice1, self);
+		game::playFrame (game::Fn (fnum::ad_dsergeant_slice1), self);
 		// };
 		return;
 	}
 	// else if (self.ad_meleeattack < 0.9) ad_dsergeant_smash1 ();
 	if (self->ad_meleeattack < 0.899999976f)
 	{
-		game::playFrame (G->ad_dsergeant_smash1, self);
+		game::playFrame (game::Fn (fnum::ad_dsergeant_smash1), self);
 		// };
 		return;
 	}
 	// else ad_dsergeant_watk1 ();
-	game::playFrame (G->ad_dsergeant_watk1, self);
+	game::playFrame (game::Fn (fnum::ad_dsergeant_watk1), self);
 	// };
 }
 
@@ -742,12 +743,12 @@ void ad_dsergeant_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			t0 = qbi::random () < 0.850000024f;
 			if (QI (t0))
 			{
-				game::playFrame (G->ad_dsergeant_painA1);
+				game::playFrame (game::Fn (fnum::ad_dsergeant_painA1));
 				// else {
 				return;
 			}
 			// ad_dsergeant_painD1 ();     // Cool stumble
-			game::playFrame (G->ad_dsergeant_painD1);
+			game::playFrame (game::Fn (fnum::ad_dsergeant_painD1));
 			// self.ad_pain_finished = time + 2;   // long animation
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 			// };
@@ -761,7 +762,7 @@ void ad_dsergeant_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_dsergeant_painD1 ();
-			game::playFrame (G->ad_dsergeant_painD1);
+			game::playFrame (game::Fn (fnum::ad_dsergeant_painD1));
 		}
 		// };
 	}
@@ -794,12 +795,12 @@ void ad_dsergeant_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_dsergeant_die1);
+			game::playFrame (game::Fn (fnum::ad_dsergeant_die1));
 			// };
 			return;
 		}
 		// else ad_dsergeant_dieb1 ();
-		game::playFrame (G->ad_dsergeant_dieb1);
+		game::playFrame (game::Fn (fnum::ad_dsergeant_dieb1));
 	}
 	// };
 }
@@ -1010,23 +1011,23 @@ void ad_monster_dsergeant ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_DSergeantCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_DSergeantCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DSergeantCheckAttack));
 	// self.ad_th_stand = ad_dsergeant_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_dsergeant_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_dsergeant_stand1));
 	// self.ad_th_walk = ad_dsergeant_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_dsergeant_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_dsergeant_walk1));
 	// self.ad_th_run = ad_dsergeant_run1;
-	self.set (&qfields::ad_th_run, G->ad_dsergeant_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_dsergeant_run1));
 	// self.ad_th_melee = ad_dsergeant_melee;
-	self.set (&qfields::ad_th_melee, G->ad_dsergeant_melee);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_dsergeant_melee));
 	// self.ad_th_missile = ad_dsergeant_magicc1;
-	self.set (&qfields::ad_th_missile, G->ad_dsergeant_magicc1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_dsergeant_magicc1));
 	// self.ad_th_pain = ad_dsergeant_pain;
-	self.set (&qfields::ad_th_pain, G->ad_dsergeant_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_dsergeant_pain));
 	// self.ad_th_die = ad_dsergeant_die;
-	self.set (&qfields::ad_th_die, G->ad_dsergeant_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_dsergeant_die));
 	// self.ad_th_charge = ad_dsergeant_charging;
-	self.set (&qfields::ad_th_charge, G->ad_dsergeant_charging);
+	self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_dsergeant_charging));
 	// self.ad_meleeattack = rint(random()*3); // randomize last melee attack
 	self.set (&qfields::ad_meleeattack, qbi::rint (qbi::random () * 3.0f));
 	// self.ad_classtype = ad_CT_MONDSERG;

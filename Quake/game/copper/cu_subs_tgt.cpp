@@ -50,6 +50,8 @@ constexpr int cu_SUB_UseRandomTarget = 21865;
 constexpr int cu_SUB_CountTargets = 21866;
 constexpr int cu_SUB_VerifyTrigger = 21867;
 constexpr int cu_SUB_VerifyTriggerable = 21868;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_SUB_regen = 21959;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -446,7 +448,7 @@ Ent cu_SUB_UseNextTarget (Ent cu_t, Str cu_tname)
 	// other = cu_stemp;
 	G->other = Ent (cu_stemp);
 	// if (self.use != cu_SUB_Null)
-	if (E (G->self)->use != G->cu_SUB_Null)
+	if (E (G->self)->use != game::Fn (fnum::cu_SUB_Null))
 	{
 		// if (self.use) self.use ();
 		if (E (G->self)->use)
@@ -515,7 +517,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 	// cu_t.nextthink = time + self.delay;
 	Ent (cu_t).set (&qfields::nextthink, G->time + self->delay);
 	// cu_t.think = cu_SUB_UseTargetsGo;
-	Ent (cu_t).set (&qfields::think, G->cu_SUB_UseTargetsGo);
+	Ent (cu_t).set (&qfields::think, game::Fn (fnum::cu_SUB_UseTargetsGo));
 	// cu_t.enemy = cu_activator;
 	Ent (cu_t).set (&qfields::enemy, G->cu_activator);
 	// cu_t.message = self.message;
@@ -632,12 +634,12 @@ Ent cu_SUB_UseCheck (Ent self, float cu_hush)
 		if (cu_hush != 0.0f)
 		{
 			// cu_dly = cu_SUB_UseTargetsDelay(cu_DelayThinkSilent);
-			cu_dly = qc::cu_SUB_UseTargetsDelay (self, G->cu_DelayThinkSilent).ofs ();
+			cu_dly = qc::cu_SUB_UseTargetsDelay (self, game::Fn (fnum::cu_DelayThinkSilent)).ofs ();
 			// return cu_dly;
 			return Ent (cu_dly);
 		}
 		// cu_dly = cu_SUB_UseTargetsDelay(cu_DelayThink);
-		cu_dly = qc::cu_SUB_UseTargetsDelay (self, G->cu_DelayThink).ofs ();
+		cu_dly = qc::cu_SUB_UseTargetsDelay (self, game::Fn (fnum::cu_DelayThink)).ofs ();
 	}
 	// return cu_dly;
 	return Ent (cu_dly);
@@ -817,7 +819,7 @@ void cu_SUB_UseRandomTarget ()
 	if (E (G->self)->delay != 0.0f)
 	{
 		// cu_SUB_UseTargetsDelay(cu_DelayThinkRandom);
-		qc::cu_SUB_UseTargetsDelay (game::self (), G->cu_DelayThinkRandom);
+		qc::cu_SUB_UseTargetsDelay (game::self (), game::Fn (fnum::cu_DelayThinkRandom));
 		// return;
 		return;
 	}
@@ -935,7 +937,7 @@ void cu_SUB_UseRandomTarget ()
 		// other = cu_stemp;
 		G->other = Ent (cu_stemp);
 		// if (self.use != cu_SUB_Null) {
-		if (E (G->self)->use != G->cu_SUB_Null)
+		if (E (G->self)->use != game::Fn (fnum::cu_SUB_Null))
 		{
 			// if (self.use) self.use ();
 			if (E (G->self)->use)
@@ -1153,7 +1155,7 @@ float cu_SUB_VerifyTriggerable (Ent self)
 		return 0.0f;
 	}
 	// if (self.use == cu_SUB_regen || self.classname == "info_notnull") return cu_FALSE;
-	t0 = QI (self->use == G->cu_SUB_regen);
+	t0 = QI (self->use == game::Fn (fnum::cu_SUB_regen));
 	if (!t0)
 	{
 		t1 = QI (QCPP_SEQ (self->classname, qstr::info_notnull));

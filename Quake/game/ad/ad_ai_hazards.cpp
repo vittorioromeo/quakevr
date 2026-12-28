@@ -41,6 +41,8 @@ constexpr int ad_Launch_Flame = 10226;
 constexpr int ad_Fire_Trail = 10227;
 constexpr int ad_Launch_Trail = 10228;
 constexpr int ad_Launch_Hazard = 10229;
+constexpr int ad_model_fade = 9780;
+constexpr int ad_Custom_ParticleTrail = 10072;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -180,7 +182,7 @@ void ad_HazardProjectile_Finished (Ent ad_targ)
 		// ad_targ.nextthink = time + 0.02;
 		ad_targ.set (&qfields::nextthink, G->time + 0.0199999996f);
 		// ad_targ.think = ad_model_fade;
-		ad_targ.set (&qfields::think, G->ad_model_fade);
+		ad_targ.set (&qfields::think, game::Fn (fnum::ad_model_fade));
 		// };
 		return;
 	}
@@ -311,7 +313,7 @@ void ad_Animate_HazardProjectile (Ent self)
 		}
 		// self.think = ad_Animate_HazardProjectile;
 	}
-	self.set (&qfields::think, G->ad_Animate_HazardProjectile);
+	self.set (&qfields::think, game::Fn (fnum::ad_Animate_HazardProjectile));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -556,7 +558,7 @@ void ad_Launch_Flame (Ent ad_targ,
 		G->ad_newmis.set (&qfields::ad_infightextra, E (ad_targ)->ad_infightextra);
 	}
 	// ad_newmis.touch = ad_Touch_HazardProjectile;
-	G->ad_newmis.set (&qfields::touch, G->ad_Touch_HazardProjectile);
+	G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_HazardProjectile));
 	// if (ad_proj_life <= 0)
 	if (ad_proj_life <= 0.0f)
 	{
@@ -710,7 +712,7 @@ void ad_Launch_Flame (Ent ad_targ,
 	// ad_newmis.nextthink = time + 0.1;
 	G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 	// ad_newmis.think = ad_Animate_HazardProjectile;
-	G->ad_newmis.set (&qfields::think, G->ad_Animate_HazardProjectile);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Animate_HazardProjectile));
 	// };
 }
 
@@ -848,7 +850,7 @@ void ad_Fire_Trail ()
 		return;
 	}
 	// self.think = ad_Fire_Trail;
-	game::self ().set (&qfields::think, G->ad_Fire_Trail);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_Fire_Trail));
 	// self.nextthink = time + self.speed;
 	game::self ().set (&qfields::nextthink, G->time + E (G->self)->speed);
 	// };
@@ -991,7 +993,7 @@ void ad_Launch_Trail (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pro
 	                     -1.0f,
 	                     0.0f);
 	// self.ad_proj_trcont.think = ad_Fire_Trail;
-	self->ad_proj_trcont.set (&qfields::think, G->ad_Fire_Trail);
+	self->ad_proj_trcont.set (&qfields::think, game::Fn (fnum::ad_Fire_Trail));
 	// self.ad_proj_trcont.nextthink = time + self.ad_proj_trcont.speed;
 	self->ad_proj_trcont.set (&qfields::nextthink, G->time + E (self->ad_proj_trcont)->speed);
 	// };
@@ -1029,7 +1031,7 @@ void ad_Launch_Hazard (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 a
 	// ad_newmis.ad_bbmaxs = '4 4 0';
 	G->ad_newmis.set (&qfields::ad_bbmaxs, glm::vec3 (4.0f, 4.0f, 0.0f));
 	// ad_newmis.touch = ad_Touch_HazardProjectile;
-	G->ad_newmis.set (&qfields::touch, G->ad_Touch_HazardProjectile);
+	G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_HazardProjectile));
 	// ad_newmis.ad_attack_finished = time + ad_LIFE_HAZARD + random() + random();
 	t0 = G->time + qk::ad_LIFE_HAZARD;
 	t0 = t0 + qbi::random ();
@@ -1100,7 +1102,7 @@ void ad_Launch_Hazard (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 a
 	// ad_Default_ParticleTrail(ad_newmis);
 	qc::ad_Default_ParticleTrail (G->ad_newmis);
 	// ad_newmis.think = ad_Custom_ParticleTrail;
-	G->ad_newmis.set (&qfields::think, G->ad_Custom_ParticleTrail);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Custom_ParticleTrail));
 	// ad_newmis.nextthink = time + 0.1;
 	G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (ad_newmis.ad_part_qctrail == ad_TRUE ) {

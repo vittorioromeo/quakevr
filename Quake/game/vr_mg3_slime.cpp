@@ -34,6 +34,14 @@ constexpr int MG3_Slime_BlobTouch = 8792;
 constexpr int MG3_Slime_Blob = 8793;
 constexpr int MG3_Slime_Split = 8794;
 constexpr int monster_slime = 8795;
+constexpr int FoundTarget = 629;
+constexpr int SUB_NullPain = 880;
+constexpr int SUB_Remove = 881;
+constexpr int monster_use = 2451;
+constexpr int tbaby_walk1 = 6115;
+constexpr int tbaby_run1 = 6140;
+constexpr int tbaby_jump1 = 6170;
+constexpr int tbaby_die1 = 6176;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -94,7 +102,7 @@ void MG3_Slime_StartCheck (Ent self)
 		return;
 	}
 	// self.think = FoundTarget;
-	self.set (&qfields::think, G->FoundTarget);
+	self.set (&qfields::think, game::Fn (fnum::FoundTarget));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// total_monsters = total_monsters + 1;
@@ -166,17 +174,17 @@ void MG3_Slime_BlobTouch ()
 	// c.th_stand = tbaby_stand1;
 	Ent (c).set (&qfields::th_stand, G->tbaby_stand1);
 	// c.th_walk = tbaby_walk1;
-	Ent (c).set (&qfields::th_walk, G->tbaby_walk1);
+	Ent (c).set (&qfields::th_walk, game::Fn (fnum::tbaby_walk1));
 	// c.th_run = tbaby_run1;
-	Ent (c).set (&qfields::th_run, G->tbaby_run1);
+	Ent (c).set (&qfields::th_run, game::Fn (fnum::tbaby_run1));
 	// c.th_missile = tbaby_jump1;
-	Ent (c).set (&qfields::th_missile, G->tbaby_jump1);
+	Ent (c).set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));
 	// c.th_melee = tbaby_jump1;
-	Ent (c).set (&qfields::th_melee, G->tbaby_jump1);
+	Ent (c).set (&qfields::th_melee, game::Fn (fnum::tbaby_jump1));
 	// c.th_die = tbaby_die1;
-	Ent (c).set (&qfields::th_die, G->tbaby_die1);
+	Ent (c).set (&qfields::th_die, game::Fn (fnum::tbaby_die1));
 	// c.use = monster_use;
-	Ent (c).set (&qfields::use, G->monster_use);
+	Ent (c).set (&qfields::use, game::Fn (fnum::monster_use));
 	// c.solid = SOLID_SLIDEBOX;
 	Ent (c).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// c.movetype = MOVETYPE_STEP;
@@ -188,7 +196,7 @@ void MG3_Slime_BlobTouch ()
 	// c.pausetime = 99999999;
 	Ent (c).set (&qfields::pausetime, 100000000.0f);
 	// c.think = MG3_Slime_StartCheck;
-	Ent (c).set (&qfields::think, G->MG3_Slime_StartCheck);
+	Ent (c).set (&qfields::think, game::Fn (fnum::MG3_Slime_StartCheck));
 	// c.nextthink = time + 0.1;
 	Ent (c).set (&qfields::nextthink, G->time + 0.100000001f);
 	// remove(self);
@@ -231,9 +239,9 @@ void MG3_Slime_Blob (Ent self, float xOffset)
 	// m.avelocity = '300 300 300';
 	Ent (m).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
 	// m.touch = MG3_Slime_BlobTouch;
-	Ent (m).set (&qfields::touch, G->MG3_Slime_BlobTouch);
+	Ent (m).set (&qfields::touch, game::Fn (fnum::MG3_Slime_BlobTouch));
 	// m.think = SUB_Remove;
-	Ent (m).set (&qfields::think, G->SUB_Remove);
+	Ent (m).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// m.nextthink = time + 5;
 	Ent (m).set (&qfields::nextthink, G->time + 5.0f);
 	// mg3_slime_blobs = mg3_slime_blobs + 1;
@@ -304,7 +312,7 @@ void monster_slime (Ent self)
 	// self.health = 80;
 	self.set (&qfields::health, 80.0f);
 	// self.th_pain = SUB_NullPain;
-	self.set (&qfields::th_pain, G->SUB_NullPain);
+	self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// };
 }
 } // namespace qc

@@ -35,6 +35,7 @@ constexpr int ad_SUB_switchEnemyTarget = 10098;
 constexpr int ad_SUB_removeEnemyTarget = 10099;
 constexpr int ad_SUB_updateEnemyTarget = 10100;
 constexpr int ad_SUB_setupEnemyTarget = 10101;
+constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
 using game::Ent;
 using game::FnFrame;
@@ -226,7 +227,7 @@ void ad_SUB_removeEnemyTarget (Ent ad_targ)
 	// ad_targ.ad_enemytarget.state = ad_STATE_OFF;
 	E (ad_targ)->ad_enemytarget.set (&qfields::state, qk::ad_STATE_OFF);
 	// ad_targ.ad_enemytarget.think = ad_SUB_Remove;
-	E (ad_targ)->ad_enemytarget.set (&qfields::think, G->ad_SUB_Remove);
+	E (ad_targ)->ad_enemytarget.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// ad_targ.ad_enemytarget.nextthink = time + 0.1;
 	E (ad_targ)->ad_enemytarget.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -245,7 +246,7 @@ void ad_SUB_updateEnemyTarget (Ent self)
 		// self.state = ad_STATE_OFF;
 		self.set (&qfields::state, qk::ad_STATE_OFF);
 		// self.think = ad_SUB_Remove;
-		self.set (&qfields::think, G->ad_SUB_Remove);
+		self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// };
@@ -318,7 +319,7 @@ void ad_SUB_updateEnemyTarget (Ent self)
 			bi::setorigin (self, E (self->enemy)->origin + self->view_ofs);
 			// self.think = ad_SUB_updateEnemyTarget;
 		}
-		self.set (&qfields::think, G->ad_SUB_updateEnemyTarget);
+		self.set (&qfields::think, game::Fn (fnum::ad_SUB_updateEnemyTarget));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -412,7 +413,7 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 	// self.ad_enemytarget.enemy = ad_targ;
 	self->ad_enemytarget.set (&qfields::enemy, ad_targ);
 	// self.ad_enemytarget.think = ad_SUB_updateEnemyTarget;
-	self->ad_enemytarget.set (&qfields::think, G->ad_SUB_updateEnemyTarget);
+	self->ad_enemytarget.set (&qfields::think, game::Fn (fnum::ad_SUB_updateEnemyTarget));
 	// self.ad_enemytarget.nextthink = time + 0.1;
 	self->ad_enemytarget.set (&qfields::nextthink, G->time + 0.100000001f);
 	// return ad_TRUE;

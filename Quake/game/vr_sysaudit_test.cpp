@@ -29,6 +29,13 @@
 #include "vr_dmgflags.h"
 #include "console.h"
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int SUB_Null = 879;
+constexpr int knight_die = 5601;
+} // namespace fnum
+
 #ifdef QVR_TESTS
 
 namespace
@@ -93,7 +100,7 @@ void sysdmgCases (QG_VIEW& g, const Ent p)
 	cu.set (&qfields::health, targetHealth);
 	cu.set (&qfields::max_health, targetHealth);
 	cu.set (&qfields::model, Str::engine ("progs/soldier.mdl"));
-	cu.set (&qfields::cu_th_pain, game::Fn (g.SUB_Null));
+	cu.set (&qfields::cu_th_pain, game::Fn (game::Fn (fnum::SUB_Null)));
 	cu.set (&qfields::vr_bled_at, -1.0f);
 	bi::setsize (cu, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	bi::setorigin (cu, p->origin + glm::vec3 (64.0f, 0.0f, 0.0f));
@@ -133,7 +140,7 @@ void sysdmgCases (QG_VIEW& g, const Ent p)
 	doomed.set (&qfields::flags, qk::FL_MONSTER);
 	doomed.set (&qfields::takedamage, damageYes);
 	doomed.set (&qfields::health, 50.0f);
-	doomed.set (&qfields::th_die, game::Fn (g.SUB_Null));
+	doomed.set (&qfields::th_die, game::Fn (game::Fn (fnum::SUB_Null)));
 	doomed.set (&qfields::movetype, 4.0f); // MOVETYPE_STEP (a MOVETYPE_NONE thing dies as a barrel: no monster count)
 	const float killed0 = g.killed_monsters;
 	qc::T_Kill (doomed, p, p, 0.0f);
@@ -275,7 +282,7 @@ void VR_SysAuditTest_Start ()
 	{
 		k.set (&qfields::classname, Str::engine ("monster_knight"));
 		k.set (&qfields::flags, 32.0f); // FL_MONSTER
-		k.set (&qfields::th_die, game::Fn (g.knight_die));
+		k.set (&qfields::th_die, game::Fn (game::Fn (fnum::knight_die)));
 		k.set (&qfields::model, Str::engine ("progs/knight.mdl"));
 	}
 	statue.set (&qfields::spawnflags, 2.0f);

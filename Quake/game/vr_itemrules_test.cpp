@@ -61,6 +61,7 @@ constexpr int VR_ReadyTest_Frame = 4603;
 constexpr int VR_MjolnirModelTest_Run = 4604;
 constexpr int VR_CLTest_Wait = 4605;
 constexpr int VR_CrucialLiftTest_Run = 4606;
+constexpr int itemTouch = 8334;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -312,10 +313,10 @@ void VR_ITT_Case (Ent p, Str xClass, Str xWhat, float xFlags)
 	// entity it = VR_ITT_Spawn(xClass, p.origin + v_forward * 64, xFlags);
 	it = qc::VR_ITT_Spawn (xClass, E (p)->origin + (G->v_forward * 64.0f), xFlags).ofs ();
 	// VR_Test_Check(it.handtouch == itemTouch || it.carry_use == itemTouch,
-	t0 = E (it)->handtouch == G->itemTouch;
+	t0 = E (it)->handtouch == game::Fn (fnum::itemTouch);
 	if (!QI (t0))
 	{
-		t1 = QI (E (it)->carry_use == G->itemTouch);
+		t1 = QI (E (it)->carry_use == game::Fn (fnum::itemTouch));
 	}
 	t0 = t0 || QF (t1);
 	// sprintf("%s: its pickup goes through itemTouch", xClass));
@@ -401,7 +402,7 @@ void VR_ItemTargetsTest_Run ()
 	// counter.targetname = "vr_itt_target";
 	Ent (counter).set (&qfields::targetname, qstr::vr_itt_target);
 	// counter.use = VR_ITT_Use;
-	Ent (counter).set (&qfields::use, G->VR_ITT_Use);
+	Ent (counter).set (&qfields::use, game::Fn (fnum::VR_ITT_Use));
 	// float oldHealth = p.health, oldShells = p.ammo_shells, oldType = p.armortype, oldArmor = p.armorvalue;
 	oldHealth = E (p)->health;
 	oldShells = E (p)->ammo_shells;
@@ -1089,7 +1090,7 @@ void VR_CrucialLiftTest_Run ()
 	// w.ltime = time + 10;
 	Ent (w).set (&qfields::ltime, G->time + 10.0f);
 	// w.think = VR_CLTest_Wait;
-	Ent (w).set (&qfields::think, G->VR_CLTest_Wait);
+	Ent (w).set (&qfields::think, game::Fn (fnum::VR_CLTest_Wait));
 	// w.nextthink = time;
 	Ent (w).set (&qfields::nextthink, G->time);
 	// };

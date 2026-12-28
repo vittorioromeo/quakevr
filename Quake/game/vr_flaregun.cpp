@@ -59,6 +59,8 @@ constexpr int VR_FlareGun_PlayerFrame = 3983;
 constexpr int VR_FlareGun_Spawn = 3984;
 constexpr int VR_FlareGun_OnCrate = 3985;
 constexpr int weapon_flaregun = 3986;
+constexpr int SUB_Null = 879;
+constexpr int barrel_explode = 2417;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -261,7 +263,7 @@ void VR_Flare_Stick (Ent f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 	// f.solid = SOLID_NOT;
 	f.set (&qfields::solid, 0.0f);
 	// f.touch = SUB_Null;
-	f.set (&qfields::touch, G->SUB_Null);
+	f.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// f.velocity = '0 0 0';
 	f.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// f.avelocity = '0 0 0';
@@ -396,7 +398,7 @@ void VR_Flare_Strike (Ent f, Ent e)
 	t0 = QI (burn != 0.0f);
 	if (t0)
 	{
-		t0 = QI (E (e)->th_die == G->barrel_explode);
+		t0 = QI (E (e)->th_die == game::Fn (fnum::barrel_explode));
 		if (!t0)
 		{
 			t1 = QI (QCPP_SEQ (E (e)->classname, qstr::misc_explobox));
@@ -826,9 +828,9 @@ Ent VR_Flare_Launch (Ent self, glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, gl
 	// f.angles = vectoangles(f.velocity);
 	Ent (f).set (&qfields::angles, bi::vectoangles (E (f)->velocity));
 	// f.touch = VR_Flare_Touch;
-	Ent (f).set (&qfields::touch, G->VR_Flare_Touch);
+	Ent (f).set (&qfields::touch, game::Fn (fnum::VR_Flare_Touch));
 	// f.think = VR_Flare_Think;
-	Ent (f).set (&qfields::think, G->VR_Flare_Think);
+	Ent (f).set (&qfields::think, game::Fn (fnum::VR_Flare_Think));
 	// f.nextthink = time + 0.05;
 	Ent (f).set (&qfields::nextthink, G->time + 0.0500000007f);
 	// f.vr_flare_state = VR_FLARE_FLYING;

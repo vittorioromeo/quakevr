@@ -37,6 +37,7 @@ constexpr int VR_GFT_Ahead = 4523;
 constexpr int VR_GFT_Launch = 4524;
 constexpr int VR_GFT_Gone = 4525;
 constexpr int VR_GrenFuseTest_Frame = 4527;
+constexpr int VR_Grenade_Think = 1335;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -286,7 +287,7 @@ float VR_GFT_Gone (Ent g_)
 	t0 = !E (g_)->vr_grenade;
 	if (!QI (t0))
 	{
-		t1 = QI (E (g_)->think != G->VR_Grenade_Think);
+		t1 = QI (E (g_)->think != game::Fn (fnum::VR_Grenade_Think));
 	}
 	return t0 || QF (t1);
 }

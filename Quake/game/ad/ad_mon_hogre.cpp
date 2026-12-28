@@ -212,6 +212,7 @@ constexpr int ad_hogre_wakeup8b = 16244;
 constexpr int ad_hogre_wakeup9b = 16245;
 constexpr int ad_hogre_wakeup1 = 16246;
 constexpr int ad_monster_hogre = 16247;
+constexpr int ad_OgreCheckAttack = 10277;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -268,7 +269,7 @@ static void ad_hogre_walk12_act (Ent)
 	t0 = qbi::random () < 0.0500000007f;
 	if (QI (t0))
 	{
-		game::self ().set (&qfields::think, G->ad_hogre_walkB1);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_hogre_walkB1));
 	}
 	// ad_ai_walk(4);};
 	qc::ad_ai_walk (4.0f);
@@ -493,19 +494,19 @@ void ad_hogre_melee (Ent self)
 	// if (self.lip < 0.2 && ad_skill > ad_SKILL_NORMAL) ad_hogre_thrust1();
 	if ((self->lip < 0.200000003f) && (G->ad_skill > qk::ad_SKILL_NORMAL))
 	{
-		game::playFrame (G->ad_hogre_thrust1, self);
+		game::playFrame (game::Fn (fnum::ad_hogre_thrust1), self);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.4) ad_hogre_smash1();
 	if (self->lip < 0.400000006f)
 	{
-		game::playFrame (G->ad_hogre_smash1, self);
+		game::playFrame (game::Fn (fnum::ad_hogre_smash1), self);
 		// };
 		return;
 	}
 	// else ad_hogre_swing1();
-	game::playFrame (G->ad_hogre_swing1, self);
+	game::playFrame (game::Fn (fnum::ad_hogre_swing1), self);
 	// };
 }
 
@@ -564,7 +565,7 @@ void ad_hogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.65) ad_hogre_painA1 ();
 			if (self->lip < 0.649999976f)
 			{
-				game::playFrame (G->ad_hogre_painA1);
+				game::playFrame (game::Fn (fnum::ad_hogre_painA1));
 				// else if (self.lip < 0.85) {
 			}
 			else if (self->lip < 0.850000024f)
@@ -572,7 +573,7 @@ void ad_hogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 				// self.ad_pain_finished = time + 2;
 				self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 				// ad_hogre_painB1 ();
-				game::playFrame (G->ad_hogre_painB1);
+				game::playFrame (game::Fn (fnum::ad_hogre_painB1));
 				// else {
 				// self.ad_pain_finished = time + 2;
 			}
@@ -580,7 +581,7 @@ void ad_hogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 				// ad_hogre_painC1 ();
-				game::playFrame (G->ad_hogre_painC1);
+				game::playFrame (game::Fn (fnum::ad_hogre_painC1));
 				// if (self.ad_pain_check == 2) {
 			}
 		}
@@ -595,14 +596,14 @@ void ad_hogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 				// self.ad_pain_finished = time + 1.3;
 				self.set (&qfields::ad_pain_finished, G->time + 1.29999995f);
 				// ad_hogre_painC1 (); // Fall to ground
-				game::playFrame (G->ad_hogre_painC1);
+				game::playFrame (game::Fn (fnum::ad_hogre_painC1));
 				// };
 				return;
 			}
 			// self.ad_pain_finished = time + 1.7;
 			self.set (&qfields::ad_pain_finished, G->time + 1.70000005f);
 			// ad_hogre_painB1 (); // Stagger backwards
-			game::playFrame (G->ad_hogre_painB1);
+			game::playFrame (game::Fn (fnum::ad_hogre_painB1));
 		}
 		// };
 	}
@@ -671,19 +672,19 @@ void ad_hogre_die ()
 		// if (self.lip < 0.05) ad_hogre_dieS1();
 		if (E (G->self)->lip < 0.0500000007f)
 		{
-			game::playFrame (G->ad_hogre_dieS1);
+			game::playFrame (game::Fn (fnum::ad_hogre_dieS1));
 			// };
 			return;
 		}
 		// else if (self.lip < 0.5) ad_hogre_dieA1();
 		if (E (G->self)->lip < 0.5f)
 		{
-			game::playFrame (G->ad_hogre_dieA1);
+			game::playFrame (game::Fn (fnum::ad_hogre_dieA1));
 			// };
 			return;
 		}
 		// else ad_hogre_dieB1();
-		game::playFrame (G->ad_hogre_dieB1);
+		game::playFrame (game::Fn (fnum::ad_hogre_dieB1));
 	}
 	// };
 }
@@ -732,12 +733,12 @@ void ad_hogre_wakeup1 ()
 	t0 = qbi::random () < 0.699999988f;
 	if (t0)
 	{
-		game::playFrame (G->ad_hogre_wakeup1a);
+		game::playFrame (game::Fn (fnum::ad_hogre_wakeup1a));
 		// };
 		return;
 	}
 	// else ad_hogre_wakeup1b();
-	game::playFrame (G->ad_hogre_wakeup1b);
+	game::playFrame (game::Fn (fnum::ad_hogre_wakeup1b));
 	// };
 }
 
@@ -879,23 +880,23 @@ void ad_monster_hogre ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_OgreCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_OgreCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_OgreCheckAttack));
 	// self.ad_th_stand = ad_hogre_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_hogre_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_hogre_stand1));
 	// self.ad_th_walk = ad_hogre_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_hogre_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_hogre_walk1));
 	// self.ad_th_run = ad_hogre_run1;
-	self.set (&qfields::ad_th_run, G->ad_hogre_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_hogre_run1));
 	// self.ad_th_die = ad_hogre_die;
-	self.set (&qfields::ad_th_die, G->ad_hogre_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_hogre_die));
 	// self.ad_th_melee = ad_hogre_melee;
-	self.set (&qfields::ad_th_melee, G->ad_hogre_melee);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_hogre_melee));
 	// self.ad_th_missile = ad_hogre_shoot1;
-	self.set (&qfields::ad_th_missile, G->ad_hogre_shoot1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_hogre_shoot1));
 	// self.ad_th_pain = ad_hogre_pain;
-	self.set (&qfields::ad_th_pain, G->ad_hogre_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_hogre_pain));
 	// self.ad_th_wakeup = ad_hogre_wakeup1;
-	self.set (&qfields::ad_th_wakeup, G->ad_hogre_wakeup1);
+	self.set (&qfields::ad_th_wakeup, game::Fn (fnum::ad_hogre_wakeup1));
 	// if (self.ammo_rockets < 0) self.ammo_rockets = 0;
 	if (self->ammo_rockets < 0.0f)
 	{

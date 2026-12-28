@@ -61,6 +61,8 @@ constexpr int ai_melee_side = 767;
 constexpr int SoldierCheckAttack = 768;
 constexpr int ShamCheckAttack = 769;
 constexpr int OgreCheckAttack = 770;
+constexpr int knight_runatk1 = 5534;
+constexpr int knight_atk1 = 5545;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -98,12 +100,12 @@ void knight_attack (Ent self)
 	if (len < 80.0f)
 	{
 		// knight_atk1();
-		game::playFrame (G->knight_atk1, self);
+		game::playFrame (game::Fn (fnum::knight_atk1), self);
 		// };
 		return;
 	}
 	// knight_runatk1();
-	game::playFrame (G->knight_runatk1, self);
+	game::playFrame (game::Fn (fnum::knight_runatk1), self);
 	// };
 }
 

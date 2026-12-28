@@ -35,12 +35,7 @@ struct qgv_ad_ad_monsters
 	float ad_intermission_running; // 23996
 	int _23997[14];
 	float ad_enemy_vis; // 24011
-	int _24012[11];
-	game::Fn ad_monster_ThrowGib; // 24023
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[61];
+	int _24012[76];
 	float ad_map_bodyflrcheck; // 24088
 	float ad_map_bodyfadeaway; // 24089
 	int _24090[106];
@@ -83,19 +78,6 @@ struct qgv_ad_ad_monsters
 	int ad_SOUND_FS_GIANT3; // 25069
 	int ad_SOUND_FS_GIANT4; // 25070
 	int ad_SOUND_FS_GIANT5; // 25071
-	int _25072[412];
-	game::Fn ad_model_fade; // 25484
-	int _25485[1009];
-	game::Fn ad_FoundTarget; // 26494
-	int _26495[113];
-	game::Fn ad_CheckAttack; // 26608
-	int _26609[325];
-	game::Fn ad_monster_use; // 26934
-	int _26935[5];
-	game::Fn ad_monster_deadbody_check; // 26940
-	int _26941[3];
-	game::Fn ad_monster_spawn; // 26944
-	game::Fn ad_monster_spawndelay; // 26945
 };
 
 #endif

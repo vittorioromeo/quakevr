@@ -59,9 +59,7 @@ struct qgv_vr_armedgrunt_test
 	game::Ent hit_targ; // 4861
 	int _4862[3330];
 	float NumProximityGrenades; // 8192
-	int _8193[3741];
-	game::Fn walkmonster_start_go; // 11934
-	int _11935[24678];
+	int _8193[28420];
 	game::Str vr_am_classname; // 36613
 	int _36614[16];
 	float vr_am_f_run; // 36630
@@ -82,9 +80,7 @@ struct qgv_vr_armedgrunt_test
 	float vr_ag_self_kills; // 36900
 	float vr_ag_self_dmg; // 36901
 	float vr_ag_held_fire; // 36902
-	int _36903[63];
-	game::Fn vr_ag_takestep; // 36966
-	int _36967[193];
+	int _36903[257];
 	float vr_agp_tw; // 37160
 	float vr_agp_ts; // 37161
 	float vr_agp_th; // 37162

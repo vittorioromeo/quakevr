@@ -33,6 +33,8 @@ constexpr int cu_W_AxeThink = 22088;
 constexpr int cu_W_AxeThinkReverse = 22089;
 constexpr int cu_W_AxeSwing = 22090;
 constexpr int cu_W_FireAxe = 22091;
+constexpr int cu_player_run = 22185;
+constexpr int cu_player_axe = 22225;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -98,7 +100,7 @@ void cu_W_AxeCycle (float cu_foff)
 		// cu_W_SetIdleWeaponFrame();
 		qc::cu_W_SetIdleWeaponFrame (game::self ());
 		// cu_player_run();
-		game::playFrame (G->cu_player_run);
+		game::playFrame (game::Fn (fnum::cu_player_run));
 		// return;
 		return;
 	}
@@ -135,7 +137,7 @@ void cu_W_AxeThink ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeThink);
 	// void() cu_W_AxeThink = { self.think = cu_W_AxeThink; cu_W_AxeCycle(1);  }
-	game::self ().set (&qfields::think, G->cu_W_AxeThink);
+	game::self ().set (&qfields::think, game::Fn (fnum::cu_W_AxeThink));
 	qc::cu_W_AxeCycle (1.0f);
 }
 
@@ -145,7 +147,7 @@ void cu_W_AxeThinkReverse ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeThinkReverse);
 	// void() cu_W_AxeThinkReverse = {  self.think = cu_W_AxeThinkReverse; cu_W_AxeCycle(-1); }
-	game::self ().set (&qfields::think, G->cu_W_AxeThinkReverse);
+	game::self ().set (&qfields::think, game::Fn (fnum::cu_W_AxeThinkReverse));
 	qc::cu_W_AxeCycle (-1.0f);
 }
 
@@ -165,7 +167,7 @@ void cu_W_AxeSwing ()
 	// self.cu_attack_finished = time + 0.49;
 	game::self ().set (&qfields::cu_attack_finished, G->time + 0.49000001f);
 	// self.cu_think1 = cu_player_axe;
-	game::self ().set (&qfields::cu_think1, G->cu_player_axe);
+	game::self ().set (&qfields::cu_think1, game::Fn (fnum::cu_player_axe));
 	// cu_W_AxeThink();
 	qc::cu_W_AxeThink ();
 	// }

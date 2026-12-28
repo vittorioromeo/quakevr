@@ -60,6 +60,12 @@ constexpr int ad_monster_start = 10490;
 constexpr int ad_walkmonster_start_go = 10491;
 constexpr int ad_flymonster_start_go = 10492;
 constexpr int ad_swimmonster_start_go = 10493;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_model_fade = 9780;
+constexpr int ad_monster_ThrowGib = 10088;
+constexpr int ad_FoundTarget = 10163;
+constexpr int ad_CheckAttack = 10261;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -194,7 +200,7 @@ void ad_monster_use ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_FoundTarget;
-	game::self ().set (&qfields::think, G->ad_FoundTarget);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_FoundTarget));
 	// };
 }
 
@@ -880,7 +886,7 @@ void ad_monster_death_precheck ()
 		// self.effects = 0;   // Remove effects on death
 		game::self ().set (&qfields::effects, 0.0f);
 		// self.think = ad_SUB_Null;  // No more thinking/animation
-		game::self ().set (&qfields::think, G->ad_SUB_Null);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 		// self.nextthink = -1;  // Never fire think
 		game::self ().set (&qfields::nextthink, -1.0f);
 		// ad_monster_check_gib();  // Check for gib state
@@ -897,7 +903,7 @@ void ad_monster_fade (Ent self)
 	// self.height = 0;
 	self.set (&qfields::height, 0.0f);
 	// self.think = ad_model_fade;
-	self.set (&qfields::think, G->ad_model_fade);
+	self.set (&qfields::think, game::Fn (fnum::ad_model_fade));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.ltime = self.nextthink;
@@ -926,7 +932,7 @@ void ad_monster_death_postcheck (Ent self)
 	// VR_AD_BodySolid();
 	qc::VR_AD_BodySolid (self);
 	// self.touch = ad_SUB_Null;
-	self.set (&qfields::touch, G->ad_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// if (self.ad_corpse_time > 0) self.ad_bodyfadeaway = self.ad_corpse_time;
 	if (self->ad_corpse_time > 0.0f)
 	{
@@ -991,7 +997,7 @@ void ad_monster_deadbody_check (Ent self)
 	if (t0 && t1)
 	{
 		// self.touch = ad_SUB_Null;
-		self.set (&qfields::touch, G->ad_SUB_Null);
+		self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 		// self.solid = ad_SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// self.ad_bodyonflr = "";
@@ -1001,12 +1007,12 @@ void ad_monster_deadbody_check (Ent self)
 		// if (self.deadflag == ad_DEAD_EXPLODE) self.think = ad_monster_ThrowGib;
 		if (self->deadflag == qk::ad_DEAD_EXPLODE)
 		{
-			self.set (&qfields::think, G->ad_monster_ThrowGib);
+			self.set (&qfields::think, game::Fn (fnum::ad_monster_ThrowGib));
 			// else self.think = ad_SUB_Remove;
 		}
 		else
 		{
-			self.set (&qfields::think, G->ad_SUB_Remove);
+			self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 			// self.nextthink = time + 0.1;
 		}
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -1022,7 +1028,7 @@ void ad_monster_deadbody_check (Ent self)
 		qc::ad_ent_floorcheck (self, qk::ad_FLOOR_TRACE_MONSTER);
 	}
 	// self.think = ad_monster_deadbody_check;
-	self.set (&qfields::think, G->ad_monster_deadbody_check);
+	self.set (&qfields::think, game::Fn (fnum::ad_monster_deadbody_check));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1151,7 +1157,7 @@ void ad_monster_remove_kill (Ent ad_targ, float ad_deathfunc, float ad_gibdeath)
 		// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
 		qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 		// ad_targ.think = ad_SUB_Null;
-		ad_targ.set (&qfields::think, G->ad_SUB_Null);
+		ad_targ.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 		// ad_targ.nextthink = time + ad_LARGE_TIMER;
 		ad_targ.set (&qfields::nextthink, G->time + qk::ad_LARGE_TIMER);
 		// ad_entity_hide(ad_targ);
@@ -1325,7 +1331,7 @@ void ad_monster_targets (Ent self)
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = ad_FoundTarget;
-		self.set (&qfields::think, G->ad_FoundTarget);
+		self.set (&qfields::think, game::Fn (fnum::ad_FoundTarget));
 		// ad_monster_sightsound (); // Wake up sound
 		qc::ad_monster_sightsound (self);
 		// return;
@@ -1429,7 +1435,7 @@ void ad_monster_spawn ()
 			// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 			bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 			// self.think = ad_monster_spawn;
-			game::self ().set (&qfields::think, G->ad_monster_spawn);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_monster_spawn));
 			// self.nextthink = time + 0.1 + random()*0.5;
 			t0 = G->time + 0.100000001f;
 			t1 = QI (qbi::random () * 0.5f);
@@ -1502,7 +1508,7 @@ void ad_monster_spawn ()
 		if (t0 && QF (t1))
 		{
 			// self.think = ad_monster_spawn;
-			game::self ().set (&qfields::think, G->ad_monster_spawn);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_monster_spawn));
 			// self.nextthink = time + 0.1;
 			game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 			// return;
@@ -1517,7 +1523,7 @@ void ad_monster_spawn ()
 	}
 	else
 	{
-		game::self ().set (&qfields::use, G->ad_monster_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_monster_use));
 		// self.solid = ad_SOLID_SLIDEBOX;    // Standard monster movement
 	}
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -2032,7 +2038,7 @@ void ad_monster_spawndelay (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_spawndelay);
 	// self.think = ad_monster_spawn;
-	self.set (&qfields::think, G->ad_monster_spawn);
+	self.set (&qfields::think, game::Fn (fnum::ad_monster_spawn));
 	// self.nextthink = time + self.ad_spawndelay;
 	self.set (&qfields::nextthink, G->time + self->ad_spawndelay);
 	// };
@@ -2307,7 +2313,7 @@ void ad_monster_start ()
 	// if (!self.ad_th_checkattack) self.ad_th_checkattack = ad_CheckAttack;
 	if (!self->ad_th_checkattack)
 	{
-		self.set (&qfields::ad_th_checkattack, G->ad_CheckAttack);
+		self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_CheckAttack));
 	}
 	// if (!self.ad_classgroup) self.ad_classgroup = ad_CG_MONSTERS;
 	if (!QI (self->ad_classgroup))
@@ -2383,7 +2389,7 @@ void ad_monster_start ()
 		// self.solid = ad_SOLID_NOT;    // No world interaction
 		self.set (&qfields::solid, 0.0f);
 		// self.use = ad_monster_spawn;   // Wait for trigger
-		self.set (&qfields::use, G->ad_monster_spawn);
+		self.set (&qfields::use, game::Fn (fnum::ad_monster_spawn));
 		// if (self.ad_spawndelay != 0) {
 		if (self->ad_spawndelay != 0.0f)
 		{
@@ -2394,7 +2400,7 @@ void ad_monster_start ()
 				self.set (&qfields::ad_spawndelay, 0.100000001f + QF (t0));
 			}
 			// self.use = ad_monster_spawndelay;
-			self.set (&qfields::use, G->ad_monster_spawndelay);
+			self.set (&qfields::use, game::Fn (fnum::ad_monster_spawndelay));
 		}
 		// ad_monster_devmarker(self);
 		qc::ad_monster_devmarker (G->self);
@@ -2407,7 +2413,7 @@ void ad_monster_start ()
 	t0 = QI (QF (t0) + QF (t1));
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_monster_spawn;
-	self.set (&qfields::think, G->ad_monster_spawn);
+	self.set (&qfields::think, game::Fn (fnum::ad_monster_spawn));
 	// };
 }
 

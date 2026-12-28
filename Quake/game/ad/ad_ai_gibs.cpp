@@ -47,6 +47,7 @@ constexpr int ad_ThrowGib = 10087;
 constexpr int ad_monster_ThrowGib = 10088;
 constexpr int ad_monster_check_gib = 10089;
 constexpr int ad_monster_flrbody_gib = 10090;
+constexpr int ad_model_fade = 9780;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -357,7 +358,7 @@ void ad_RemoveGib (Ent self)
 	// self.waitmin = ad_LARGE_TIMER;
 	self.set (&qfields::waitmin, qk::ad_LARGE_TIMER);
 	// self.think = ad_model_fade;
-	self.set (&qfields::think, G->ad_model_fade);
+	self.set (&qfields::think, game::Fn (fnum::ad_model_fade));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.ltime = self.nextthink;
@@ -420,7 +421,7 @@ void ad_CheckFloorGib (Ent self)
 			self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
 		}
 		// self.think = ad_CheckFloorGib;
-		self.set (&qfields::think, G->ad_CheckFloorGib);
+		self.set (&qfields::think, game::Fn (fnum::ad_CheckFloorGib));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// };
@@ -481,7 +482,7 @@ void ad_TouchGib ()
 	if (E (G->self)->ad_pain_finished > (G->time + 0.100000001f))
 	{
 		// self.think = ad_CheckFloorGib;
-		game::self ().set (&qfields::think, G->ad_CheckFloorGib);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_CheckFloorGib));
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -1082,7 +1083,7 @@ void ad_ThrowGib (Ent self, float ad_gib_no, float ad_gib_qty)
 			QSETF (G->ad_gibitem, fld::velocity_z, 466447, 0.0f);
 		}
 		// ad_gibitem.touch = ad_TouchGib;
-		G->ad_gibitem.set (&qfields::touch, G->ad_TouchGib);
+		G->ad_gibitem.set (&qfields::touch, game::Fn (fnum::ad_TouchGib));
 		// ad_gibitem.nextthink = time + ad_GIB_FADETIME + random() * ad_GIB_FADETIME;
 		t0 = G->time + qk::ad_GIB_FADETIME;
 		F (OFS_RETURN) = qbi::random ();
@@ -1091,7 +1092,7 @@ void ad_ThrowGib (Ent self, float ad_gib_no, float ad_gib_qty)
 		// ad_gibitem.ad_pain_finished = ad_gibitem.nextthink;
 		G->ad_gibitem.set (&qfields::ad_pain_finished, E (G->ad_gibitem)->nextthink);
 		// ad_gibitem.think = ad_RemoveGib;
-		G->ad_gibitem.set (&qfields::think, G->ad_RemoveGib);
+		G->ad_gibitem.set (&qfields::think, game::Fn (fnum::ad_RemoveGib));
 		// VR_AD_GibThrown(ad_gibitem, ad_gib_no);
 		qc::VR_AD_GibThrown (self, G->ad_gibitem, ad_gib_no);
 		// ad_gib_qty = ad_gib_qty - 1;

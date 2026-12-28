@@ -31,6 +31,9 @@ constexpr int func_breakawaywall = 6488;
 constexpr int breakablewallwithrubble_killed = 6489;
 constexpr int func_breakablewallwithrubble_think = 6490;
 constexpr int func_breakablewallwithrubble = 6491;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -141,11 +144,11 @@ void trigger_damagethreshold (Ent self)
 	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.blocked = SUB_Null;
-	self.set (&qfields::blocked, G->SUB_Null);
+	self.set (&qfields::blocked, game::Fn (fnum::SUB_Null));
 	// self.th_pain = damagethreshold_pain;
-	self.set (&qfields::th_pain, G->damagethreshold_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::damagethreshold_pain));
 	// self.th_die  = damagethreshold_killed;
-	self.set (&qfields::th_die, G->damagethreshold_killed);
+	self.set (&qfields::th_die, game::Fn (fnum::damagethreshold_killed));
 	// };
 }
 
@@ -174,7 +177,7 @@ void func_breakawaywall (Ent self)
 	// setsize(self, self.mins , self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
 	// self.use = SUB_Remove;
-	self.set (&qfields::use, G->SUB_Remove);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Remove));
 	// };
 }
 
@@ -242,11 +245,11 @@ void func_breakablewallwithrubble (Ent self)
 	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.blocked = SUB_Null;
-	self.set (&qfields::blocked, G->SUB_Null);
+	self.set (&qfields::blocked, game::Fn (fnum::SUB_Null));
 	// self.th_pain = SUB_NullPain;
-	self.set (&qfields::th_pain, G->SUB_NullPain);
+	self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// self.th_die  = breakablewallwithrubble_killed;
-	self.set (&qfields::th_die, G->breakablewallwithrubble_killed);
+	self.set (&qfields::th_die, game::Fn (fnum::breakablewallwithrubble_killed));
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
 	// }

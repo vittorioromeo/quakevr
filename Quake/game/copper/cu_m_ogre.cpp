@@ -347,9 +347,9 @@ void cu_OgreFireGrenade (Ent self)
 	// cu_g = cu_launch_grenade(cu_gorg, cu_gvel);
 	cu_g = qc::cu_launch_grenade (cu_gorg, cu_gvel).ofs ();
 	// cu_g.touch = cu_OgreGrenadeTouch;
-	Ent (cu_g).set (&qfields::touch, G->cu_OgreGrenadeTouch);
+	Ent (cu_g).set (&qfields::touch, game::Fn (fnum::cu_OgreGrenadeTouch));
 	// cu_g.cu_th_die = cu_OgreGrenadeExplode;
-	Ent (cu_g).set (&qfields::cu_th_die, G->cu_OgreGrenadeExplode);
+	Ent (cu_g).set (&qfields::cu_th_die, game::Fn (fnum::cu_OgreGrenadeExplode));
 	// }
 }
 
@@ -627,7 +627,7 @@ void cu_ogre_pain (Ent self, Ent, float)
 	if (cu_r < 0.25f)
 	{
 		// cu_ogre_painb1 (); // shortest
-		game::playFrame (G->cu_ogre_painb1, self);
+		game::playFrame (game::Fn (fnum::cu_ogre_painb1), self);
 		// }
 		return;
 	}
@@ -635,7 +635,7 @@ void cu_ogre_pain (Ent self, Ent, float)
 	if (cu_r < 0.5f)
 	{
 		// cu_ogre_pain1 ();
-		game::playFrame (G->cu_ogre_pain1, self);
+		game::playFrame (game::Fn (fnum::cu_ogre_pain1), self);
 		// }
 		return;
 	}
@@ -643,7 +643,7 @@ void cu_ogre_pain (Ent self, Ent, float)
 	if (cu_r < 0.75f)
 	{
 		// cu_ogre_painc1 ();
-		game::playFrame (G->cu_ogre_painc1, self);
+		game::playFrame (game::Fn (fnum::cu_ogre_painc1), self);
 		// }
 		return;
 	}
@@ -651,12 +651,12 @@ void cu_ogre_pain (Ent self, Ent, float)
 	if (cu_r < 0.879999995f)
 	{
 		// cu_ogre_paine1 ();
-		game::playFrame (G->cu_ogre_paine1, self);
+		game::playFrame (game::Fn (fnum::cu_ogre_paine1), self);
 		// }
 		return;
 	}
 	// cu_ogre_paind1 (); // longest
-	game::playFrame (G->cu_ogre_paind1, self);
+	game::playFrame (game::Fn (fnum::cu_ogre_paind1), self);
 	// }
 }
 
@@ -683,12 +683,12 @@ void cu_ogre_die (Ent self)
 	if (QI (t0))
 	{
 		// cu_ogre_die1 ();
-		game::playFrame (G->cu_ogre_die1);
+		game::playFrame (game::Fn (fnum::cu_ogre_die1));
 		// }
 		return;
 	}
 	// cu_ogre_bdie1 ();
-	game::playFrame (G->cu_ogre_bdie1);
+	game::playFrame (game::Fn (fnum::cu_ogre_bdie1));
 	// }
 }
 
@@ -703,12 +703,12 @@ void cu_ogre_melee ()
 	if (t0)
 	{
 		// cu_ogre_smash1 ();
-		game::playFrame (G->cu_ogre_smash1);
+		game::playFrame (game::Fn (fnum::cu_ogre_smash1));
 		// }
 		return;
 	}
 	// cu_ogre_swing1 ();
-	game::playFrame (G->cu_ogre_swing1);
+	game::playFrame (game::Fn (fnum::cu_ogre_swing1));
 	// }
 }
 
@@ -730,21 +730,21 @@ void cu_monster_ogre_spawn ()
 	// self.health = 200;
 	game::self ().set (&qfields::health, 200.0f);
 	// self.cu_th_stand = cu_ogre_stand1;
-	game::self ().set (&qfields::cu_th_stand, G->cu_ogre_stand1);
+	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_ogre_stand1));
 	// self.cu_th_walk = cu_ogre_walk1;
-	game::self ().set (&qfields::cu_th_walk, G->cu_ogre_walk1);
+	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_ogre_walk1));
 	// self.cu_th_run = cu_ogre_run1;
-	game::self ().set (&qfields::cu_th_run, G->cu_ogre_run1);
+	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_ogre_run1));
 	// self.cu_th_die = cu_ogre_die;
-	game::self ().set (&qfields::cu_th_die, G->cu_ogre_die);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_ogre_die));
 	// self.cu_th_melee = cu_ogre_melee;
-	game::self ().set (&qfields::cu_th_melee, G->cu_ogre_melee);
+	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_ogre_melee));
 	// self.cu_th_missile = cu_ogre_nail1;
-	game::self ().set (&qfields::cu_th_missile, G->cu_ogre_nail1);
+	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_ogre_nail1));
 	// self.cu_th_pain = cu_ogre_pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_ogre_pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_ogre_pain));
 	// self.cu_th_checkattack = cu_OgreCheckAttack;
-	game::self ().set (&qfields::cu_th_checkattack, G->cu_OgreCheckAttack);
+	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_OgreCheckAttack));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
@@ -762,7 +762,7 @@ void cu_monster_ogre_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_ogre_spawner);
 	// void() cu_monster_ogre_spawner = {cu_mon_spawner_use(cu_monster_ogre_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_ogre_spawn);
+	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_ogre_spawn));
 }
 
 /*cu:QUAKED monster_ogre (1 0 0) (-32 -32 -24) (32 32 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -832,7 +832,7 @@ void cu_monster_ogre ()
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
 	bi::setsize (G->self, qk::VEC_HULL2_MIN, glm::vec3 (32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_ogre_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_ogre_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_ogre_spawner)) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -933,7 +933,7 @@ static constexpr game::Frame frames_cu_m_ogre[] = {
 	{fnum::cu_ogre_nail2, 62, fnum::cu_ogre_nail3, [] (Ent self) { qc::cu_ai_face (self); }}, // $shoot2
 	{fnum::cu_ogre_nail3, 62, fnum::cu_ogre_nail4, [] (Ent self) { qc::cu_ai_face (self); }}, // $shoot2
 	{fnum::cu_ogre_nail4, 63, fnum::cu_ogre_nail5, [] (Ent self) { qc::cu_ai_face (self); qc::cu_OgreFireGrenade (self); }}, // $shoot3
-	{fnum::cu_ogre_nail5, 64, fnum::cu_ogre_nail6, [] (Ent self) { QCPP_VM (); qc::cu_ai_face (self); qc::cu_ai_check_refire (self, G->cu_ogre_nail6l); }}, // $shoot4
+	{fnum::cu_ogre_nail5, 64, fnum::cu_ogre_nail6, [] (Ent self) { QCPP_VM (); qc::cu_ai_face (self); qc::cu_ai_check_refire (self, game::Fn (fnum::cu_ogre_nail6l)); }}, // $shoot4
 	{fnum::cu_ogre_nail6, 65, fnum::cu_ogre_nail7, [] (Ent self) { qc::cu_ai_face (self); }}, // $shoot5
 	{fnum::cu_ogre_nail7, 66, fnum::cu_ogre_run1, cu_ogre_nail7_act}, // $shoot6
 

@@ -40,6 +40,7 @@ constexpr int VR_DL_DoKill = 19754;
 constexpr int VR_DL_Poke = 19755;
 [[maybe_unused]] constexpr int VR_DeadLeap_Frame = 19756; // (its function keeps QCPP_ENTERF: unused unless a release build)
 constexpr int VR_DeadLeap_Start = 19757;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -382,7 +383,7 @@ void VR_DL_DoKill ()
 		// dl_prey.health = 1;
 		G->dl_prey.set (&qfields::health, 1.0f);
 		// dl_prey.th_die = VR_DL_PreyDie;
-		G->dl_prey.set (&qfields::th_die, G->VR_DL_PreyDie);
+		G->dl_prey.set (&qfields::th_die, game::Fn (fnum::VR_DL_PreyDie));
 		// dl_prey.solid = SOLID_NOT;
 		G->dl_prey.set (&qfields::solid, 0.0f);
 		// setorigin(dl_prey, dl_m.origin + '16 0 0');
@@ -403,7 +404,7 @@ void VR_DL_DoKill ()
 		// other = dl_prey;
 		G->other = G->dl_prey;
 		// if(self.touch != SUB_Null)
-		if (E (G->self)->touch != G->SUB_Null)
+		if (E (G->self)->touch != game::Fn (fnum::SUB_Null))
 		{
 			// self.touch();
 			QCALLD (E (G->self)->touch);
@@ -687,7 +688,7 @@ void VR_DeadLeap_Frame ()
 		G->dl_ai = G->dl_ai + 1.0f;
 	}
 	// if(dl_m.touch != SUB_Null)
-	if (E (G->dl_m)->touch != G->SUB_Null)
+	if (E (G->dl_m)->touch != game::Fn (fnum::SUB_Null))
 	{
 		// dl_touch = dl_touch + 1;
 		G->dl_touch = G->dl_touch + 1.0f;

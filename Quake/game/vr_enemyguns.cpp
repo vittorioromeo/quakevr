@@ -67,6 +67,7 @@ constexpr int VR_EnemyGun_Attack = 3552;
 constexpr int VR_EnemyGun_Counter = 3553;
 constexpr int VR_EnemyGuns_Impulse = 3554;
 constexpr int VR_EnemyGuns_TakeNearest = 3555;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -366,9 +367,9 @@ void VR_EnemyWeapons_Fade (Ent e)
 	// e.vr_drop_fade = time;
 	e.set (&qfields::vr_drop_fade, G->time);
 	// e.handtouch = SUB_Null;
-	e.set (&qfields::handtouch, G->SUB_Null);
+	e.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// e.touch = SUB_Null;
-	e.set (&qfields::touch, G->SUB_Null);
+	e.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// e.flags = e.flags - (e.flags & FL_FORCEGRABBABLE);
 	t0 = QI (E (e)->flags - (float)((int)E (e)->flags & (int)qk::FL_FORCEGRABBABLE));
 	e.set (&qfields::flags, QF (t0));
@@ -377,7 +378,7 @@ void VR_EnemyWeapons_Fade (Ent e)
 	// e.alpha = 1;
 	e.set (&qfields::alpha, 1.0f);
 	// e.think = VR_EnemyWeapons_FadeThink;
-	e.set (&qfields::think, G->VR_EnemyWeapons_FadeThink);
+	e.set (&qfields::think, game::Fn (fnum::VR_EnemyWeapons_FadeThink));
 	// e.nextthink = time + 0.02;
 	e.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// };
@@ -398,9 +399,9 @@ Ent VR_EnemyHeld_Scenery (Ent w)
 	// VR_Saw_PropStop(w);
 	qc::VR_Saw_PropStop (w);
 	// w.handtouch = SUB_Null;
-	w.set (&qfields::handtouch, G->SUB_Null);
+	w.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// w.touch = SUB_Null;
-	w.set (&qfields::touch, G->SUB_Null);
+	w.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// w.flags = w.flags - (w.flags & FL_FORCEGRABBABLE);
 	t0 = E (w)->flags - (float)((int)E (w)->flags & (int)qk::FL_FORCEGRABBABLE);
 	w.set (&qfields::flags, t0);
@@ -415,7 +416,7 @@ Ent VR_EnemyHeld_Scenery (Ent w)
 	// w.alpha = 1;
 	w.set (&qfields::alpha, 1.0f);
 	// w.think = VR_EnemyWeapons_FadeThink;
-	w.set (&qfields::think, G->VR_EnemyWeapons_FadeThink);
+	w.set (&qfields::think, game::Fn (fnum::VR_EnemyWeapons_FadeThink));
 	// w.nextthink = max(time + 0.02, w.vr_drop_fade);
 	w.set (&qfields::nextthink, qbi::max_ (G->time + 0.0199999996f, E (w)->vr_drop_fade));
 	// vr_held_scenery_n = vr_held_scenery_n + 1;
@@ -464,7 +465,7 @@ float VR_EnemyWeapons_MendFades ()
 			}
 			else
 			{
-				t0 = E (e)->think != G->VR_EnemyWeapons_FadeThink;
+				t0 = E (e)->think != game::Fn (fnum::VR_EnemyWeapons_FadeThink);
 				if (!QI (t0))
 				{
 					t1 = E (e)->nextthink <= 0.0f;
@@ -474,7 +475,7 @@ float VR_EnemyWeapons_MendFades ()
 					// dprint(sprintf("dropcap: %s's fade had stopped: on again\n", e.netname));
 					bi::dprint (bi::sprintf (qstr::dropcap_s_s_fade_had_stopped, E (e)->netname.bits ()));
 					// e.think = VR_EnemyWeapons_FadeThink;
-					Ent (e).set (&qfields::think, G->VR_EnemyWeapons_FadeThink);
+					Ent (e).set (&qfields::think, game::Fn (fnum::VR_EnemyWeapons_FadeThink));
 					// e.nextthink = time + 0.02;
 					t1 = QF (QCPP_ADDRESS (e, fld::nextthink, 241095));
 					QCPP_STOREP (QI (t1), QI (G->time + 0.0199999996f));
@@ -900,7 +901,7 @@ void VR_FireEnforcerRifle (Ent self, float xHand)
 	// laser.angles = vectoangles(laser.velocity);
 	Ent (laser).set (&qfields::angles, bi::vectoangles (E (laser)->velocity));
 	// laser.touch = VR_RifleLaser_Touch;
-	Ent (laser).set (&qfields::touch, G->VR_RifleLaser_Touch);
+	Ent (laser).set (&qfields::touch, game::Fn (fnum::VR_RifleLaser_Touch));
 	// laser.classname = "rifle_laser";
 	Ent (laser).set (&qfields::classname, qstr::rifle_laser);
 	// VR_ShotLaunched(laser, xHand);
@@ -1190,7 +1191,7 @@ void VR_OneUse_Spent (Ent sounder, Ent owner, Ent inst, game::Str what, float xH
 	inst.set (&qfields::wi_spent_where, 0.0f);
 	inst.set (&qfields::wi_spent_owner, owner);
 	inst.set (&qfields::wi_spent_puffs, 0.0f);
-	inst.set (&qfields::think, G->VR_EnemyGun_SpentThink);
+	inst.set (&qfields::think, game::Fn (fnum::VR_EnemyGun_SpentThink));
 	inst.set (&qfields::nextthink, G->time + 0.0500000007f);
 	const float vol = qbi::cvar_hget (G->cvarh_vr_enemygun_spent_volume);
 	if ((crackle > 0.0f) && (vol > 0.0f))

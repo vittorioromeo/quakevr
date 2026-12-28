@@ -17,33 +17,6 @@ struct qgv_copper_cu_m_knight
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[47091];
 	game::Str cu_string_null; // 47725
-	int _47726[268];
-	game::Fn cu_CheckAttack; // 47994
-	int _47995[1091];
-	game::Fn cu_knight_stand1; // 49086
-	int _49087[8];
-	game::Fn cu_knight_walk1; // 49095
-	int _49096[13];
-	game::Fn cu_knight_run1; // 49109
-	int _49110[7];
-	game::Fn cu_knight_runatk1; // 49117
-	int _49118[10];
-	game::Fn cu_knight_atk1; // 49128
-	int _49129[9];
-	game::Fn cu_knight_attack; // 49138
-	game::Fn cu_knight_pain1; // 49139
-	int _49140[2];
-	game::Fn cu_knight_painb1; // 49142
-	int _49143[10];
-	game::Fn cu_knight_pain; // 49153
-	int _49154[8];
-	game::Fn cu_knight_die1; // 49162
-	int _49163[9];
-	game::Fn cu_knight_dieb1; // 49172
-	int _49173[10];
-	game::Fn cu_knight_die; // 49183
-	game::Fn cu_monster_knight_spawn; // 49184
-	game::Fn cu_monster_knight_spawner; // 49185
 };
 
 #endif

@@ -105,6 +105,18 @@ constexpr int VR_AD_DispenserSpawn = 19570;
 constexpr int VR_AD_DispenserBossPrepare = 19571;
 constexpr int VR_AD_DispenserBossWake = 19572;
 constexpr int VR_AD_LiveBossStart = 19573;
+constexpr int SUB_Remove = 881;
+constexpr int HeadThink = 2570;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_zombie_painb2 = 12944;
+constexpr int ad_zombie_paine2 = 12972;
+constexpr int ad_zombie_paine13 = 12983;
+constexpr int ad_zombie_pain = 13001;
+constexpr int ad_zombiek_paind2 = 18027;
+constexpr int ad_zombiek_paine2 = 18062;
+constexpr int ad_zombiek_paine13 = 18073;
+constexpr int ad_zombiek_pain = 18092;
+constexpr int ad_iceg_wake1 = 19132;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -402,9 +414,9 @@ void VR_AD_ZombiePain (Ent xInflictor, Ent xAttacker, float xTake)
 	// void() t = self.think;
 	t = self->think.num ();
 	// if(t == ad_zombie_paine2 || t == ad_zombie_painb2 || t == ad_zombiek_paine2 || t == ad_zombiek_paind2)
-	t0 = (t == G->ad_zombie_paine2.num ()) || (t == G->ad_zombie_painb2.num ());
-	t0 = t0 || (t == G->ad_zombiek_paine2.num ());
-	if (t0 || (t == G->ad_zombiek_paind2.num ()))
+	t0 = (t == game::Fn (fnum::ad_zombie_paine2).num ()) || (t == game::Fn (fnum::ad_zombie_painb2).num ());
+	t0 = t0 || (t == game::Fn (fnum::ad_zombiek_paine2).num ());
+	if (t0 || (t == game::Fn (fnum::ad_zombiek_paind2).num ()))
 	{
 		// VR_Knockdown_ZombieFall(self, xAttacker);
 		qc::VR_Knockdown_ZombieFall (G->self, xAttacker);
@@ -672,14 +684,14 @@ void VR_AD_MonsterSetup ()
 		// self.vr_ad_headl = 3;
 		self.set (&qfields::vr_ad_headl, 3.0f);
 		// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, 132, ad_zombiek_paine13);
-		qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, 132.0f, G->ad_zombiek_paine13);
+		qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, 132.0f, game::Fn (fnum::ad_zombiek_paine13));
 		// if(self.ad_th_pain == ad_zombiek_pain)
-		if (!(self->ad_th_pain == G->ad_zombiek_pain))
+		if (!(self->ad_th_pain == game::Fn (fnum::ad_zombiek_pain)))
 		{
 			return;
 		}
 		// self.ad_th_pain = VR_AD_ZombiePain; // (its fall a ragdoll's)
-		self.set (&qfields::ad_th_pain, G->VR_AD_ZombiePain);
+		self.set (&qfields::ad_th_pain, game::Fn (fnum::VR_AD_ZombiePain));
 		// };
 		return;
 	}
@@ -1233,12 +1245,12 @@ void VR_AD_MonsterSetup ()
 		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ZOMBIE, 0, 21.5, 5.5, cvarh_vr_corpse_health_zombie);
 		qc::VR_AD_Mon (self, 10.0f, 0.0f, 21.5f, 5.5f, G->cvarh_vr_corpse_health_zombie);
 		// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, 173, ad_zombie_paine13);
-		qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, 173.0f, G->ad_zombie_paine13);
+		qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, 173.0f, game::Fn (fnum::ad_zombie_paine13));
 		// if(self.ad_th_pain == ad_zombie_pain)
-		if (self->ad_th_pain == G->ad_zombie_pain)
+		if (self->ad_th_pain == game::Fn (fnum::ad_zombie_pain))
 		{
 			// self.ad_th_pain = VR_AD_ZombiePain; // (its fall a ragdoll's; not a crucified one's pain)
-			self.set (&qfields::ad_th_pain, G->VR_AD_ZombiePain);
+			self.set (&qfields::ad_th_pain, game::Fn (fnum::VR_AD_ZombiePain));
 		}
 		// };
 	}
@@ -1366,7 +1378,7 @@ void VR_AD_ZombieDie ()
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.use = ad_SUB_Null;
-	game::self ().set (&qfields::use, G->ad_SUB_Null);
+	game::self ().set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// };
 }
 
@@ -1376,7 +1388,7 @@ void VR_AD_ZombieKilled (Ent e, Ent by)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_ZombieKilled);
 	// e.ad_th_die = VR_AD_ZombieDie;
-	e.set (&qfields::ad_th_die, G->VR_AD_ZombieDie);
+	e.set (&qfields::ad_th_die, game::Fn (fnum::VR_AD_ZombieDie));
 	// ad_Killed(e, by);
 	qc::ad_Killed (e, by);
 	// };
@@ -1607,7 +1619,7 @@ void VR_AD_Dying (Ent attacker)
 	if (t0 && t1)
 	{
 		// self.ad_th_die = VR_AD_ZombieDie; // (its own death gibs it)
-		game::self ().set (&qfields::ad_th_die, G->VR_AD_ZombieDie);
+		game::self ().set (&qfields::ad_th_die, game::Fn (fnum::VR_AD_ZombieDie));
 	}
 	// VR_Shock_Killed(self);
 	qc::VR_Shock_Killed (G->self);
@@ -1820,7 +1832,7 @@ void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 		// setmodel(g, ""); // (its limbs instead of the meat gibs: vr_gib_limbs 2, as ThrowGib)
 		bi::setmodel (g_, qstr::empty);
 		// g.think = SUB_Remove;
-		g_.set (&qfields::think, G->SUB_Remove);
+		g_.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// g.nextthink = time;
 		g_.set (&qfields::nextthink, G->time);
 		// return;
@@ -1834,7 +1846,7 @@ void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 		// setmodel(g, ""); // (its head cut off already: vr_decap.qc threw it)
 		bi::setmodel (g_, qstr::empty);
 		// g.think = SUB_Remove;
-		g_.set (&qfields::think, G->SUB_Remove);
+		g_.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// g.nextthink = time;
 		g_.set (&qfields::nextthink, G->time);
 		// return;
@@ -1856,7 +1868,7 @@ void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 		// g.view_ofs = '0 0 8';
 		g_.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 8.0f));
 		// g.think = HeadThink;
-		g_.set (&qfields::think, G->HeadThink);
+		g_.set (&qfields::think, game::Fn (fnum::HeadThink));
 		// g.nextthink = time + 1.5;
 		g_.set (&qfields::nextthink, G->time + 1.5f);
 		// VR_MakeGibGrabbable(g);
@@ -1870,7 +1882,7 @@ void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 	}
 	else
 	{
-		g_.set (&qfields::think, G->SUB_Remove);
+		g_.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// VR_MakeGibGrabbable(g);
 		qc::VR_MakeGibGrabbable (g_);
 		// VR_Gib_MakeDestroyable(g, 1);
@@ -3155,7 +3167,7 @@ void VR_AD_DispenserBossWake ()
 	t0 = QI (t == qk::ad_CT_MONICEGOLEM);
 	if (t0)
 	{
-		t1 = QI (E (G->self)->use == G->ad_iceg_wake1);
+		t1 = QI (E (G->self)->use == game::Fn (fnum::ad_iceg_wake1));
 	}
 	if (QF (t0) && QF (t1))
 	{

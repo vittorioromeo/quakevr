@@ -13,20 +13,6 @@ struct qgv_honey_mon_shambler
 	float total_monsters; // 40
 	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4474];
-	game::Fn sham_die; // 5108
-	int _5109[11481];
-	game::Fn sham_run1; // 16590
-	int _16591[2930];
-	game::Fn sham_stand1; // 19521
-	int _19522[16];
-	game::Fn sham_walk1; // 19538
-	int _19539[47];
-	game::Fn sham_melee; // 19586
-	int _19587[1];
-	game::Fn sham_magic1; // 19588
-	int _19589[15];
-	game::Fn sham_pain; // 19604
 };
 
 #endif

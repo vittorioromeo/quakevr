@@ -128,7 +128,7 @@ void cu_item_health_go (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_health_go);
 	// self.touch = cu_health_touch;
-	self.set (&qfields::touch, G->cu_health_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_health_touch));
 	// self.cu_type = "health";
 	self.set (&qfields::cu_type, qstr::health);
 	// if (self.spawnflags & cu_ITEM_HEALTH_ROTTEN)
@@ -475,7 +475,7 @@ void cu_StartArmor (Ent self, float cu_skn, float cu_amt)
 		self.set (&qfields::armortype, qk::cu_ARMORTYPE_GREEN);
 		// self.touch = cu_armor_touch;
 	}
-	self.set (&qfields::touch, G->cu_armor_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_armor_touch));
 	// self.cu_type = "armor";
 	self.set (&qfields::cu_type, qstr::armor);
 	// cu_precache_model_safe ("progs/armor.mdl");

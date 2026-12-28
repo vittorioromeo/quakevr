@@ -72,6 +72,7 @@ constexpr int MG3_bn_relay_use = 2743;
 constexpr int trigger_bloodynightmare_relay = 2744;
 constexpr int MG3_BossEnding = 2745;
 constexpr int MG3_ShubEnding = 2746;
+constexpr int SUB_UseTargets = 893;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -178,7 +179,7 @@ void trigger_always (Ent self)
 		return;
 	}
 	// self.think = SUB_UseTargets;
-	self.set (&qfields::think, G->SUB_UseTargets);
+	self.set (&qfields::think, game::Fn (fnum::SUB_UseTargets));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -294,7 +295,7 @@ void trigger_door_relay (Ent self)
 		return;
 	}
 	// self.use = MG3_door_relay_use;
-	self.set (&qfields::use, G->MG3_door_relay_use);
+	self.set (&qfields::use, game::Fn (fnum::MG3_door_relay_use));
 	// };
 }
 
@@ -382,7 +383,7 @@ void trigger_doorgroup_relay (Ent self)
 		return;
 	}
 	// self.use = MG3_doorgroup_relay_use;
-	self.set (&qfields::use, G->MG3_doorgroup_relay_use);
+	self.set (&qfields::use, game::Fn (fnum::MG3_doorgroup_relay_use));
 	// };
 }
 
@@ -434,7 +435,7 @@ void trigger_teleport_silent (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = MG3_teleport_silent_touch;
-	self.set (&qfields::touch, G->MG3_teleport_silent_touch);
+	self.set (&qfields::touch, game::Fn (fnum::MG3_teleport_silent_touch));
 	// };
 }
 
@@ -497,7 +498,7 @@ void MG3_multitouch_touch ()
 		}
 		// self.think = MG3_multitouch_think;
 	}
-	self.set (&qfields::think, G->MG3_multitouch_think);
+	self.set (&qfields::think, game::Fn (fnum::MG3_multitouch_think));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// };
@@ -515,7 +516,7 @@ void trigger_multitouch (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = MG3_multitouch_touch;
-	self.set (&qfields::touch, G->MG3_multitouch_touch);
+	self.set (&qfields::touch, game::Fn (fnum::MG3_multitouch_touch));
 	// self.wait = 0; // 0 empty, 1 touched
 	self.set (&qfields::wait, 0.0f);
 	// };
@@ -554,7 +555,7 @@ void MG3_explosion_repeater_use ()
 	if (QI (t0))
 	{
 		// self.think = MG3_explosion_repeater_use;
-		game::self ().set (&qfields::think, G->MG3_explosion_repeater_use);
+		game::self ().set (&qfields::think, game::Fn (fnum::MG3_explosion_repeater_use));
 		// self.nextthink = time + self.delay;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
 		// self.delay = 0;
@@ -611,7 +612,7 @@ void MG3_explosion_repeater_use ()
 		}
 		// self.think = MG3_explosion_repeater_use;
 	}
-	game::self ().set (&qfields::think, G->MG3_explosion_repeater_use);
+	game::self ().set (&qfields::think, game::Fn (fnum::MG3_explosion_repeater_use));
 	// self.nextthink = time + self.wait + random() * self.pausetime;
 	t0 = G->time + E (G->self)->wait;
 	F (OFS_RETURN) = qbi::random ();
@@ -630,7 +631,7 @@ void trigger_explosion_repeater (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_explosion_repeater);
 	// self.use = MG3_explosion_repeater_use;
-	self.set (&qfields::use, G->MG3_explosion_repeater_use);
+	self.set (&qfields::use, game::Fn (fnum::MG3_explosion_repeater_use));
 	// if(!self.wait) self.wait = 0.8;
 	if (!QI (self->wait))
 	{
@@ -692,7 +693,7 @@ void trigger_music (Ent self)
 		self.set (&qfields::style, 3.0f);
 	}
 	// self.use = MG3_music_use;
-	self.set (&qfields::use, G->MG3_music_use);
+	self.set (&qfields::use, game::Fn (fnum::MG3_music_use));
 	// };
 }
 
@@ -740,7 +741,7 @@ void trigger_heal (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = MG3_heal_touch;
-	self.set (&qfields::touch, G->MG3_heal_touch);
+	self.set (&qfields::touch, game::Fn (fnum::MG3_heal_touch));
 	// };
 }
 
@@ -784,7 +785,7 @@ void trigger_quad (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = MG3_quad_touch;
-	self.set (&qfields::touch, G->MG3_quad_touch);
+	self.set (&qfields::touch, game::Fn (fnum::MG3_quad_touch));
 	// };
 }
 
@@ -844,7 +845,7 @@ void trigger_relay_killmonster (Ent self)
 		return;
 	}
 	// self.use = MG3_killmonster_use;
-	self.set (&qfields::use, G->MG3_killmonster_use);
+	self.set (&qfields::use, game::Fn (fnum::MG3_killmonster_use));
 	// };
 }
 
@@ -926,7 +927,7 @@ void trigger_health_relay (Ent self)
 		self.set (&qfields::health, 0.5f);
 	}
 	// self.use = SUB_UseTargets;
-	self.set (&qfields::use, G->SUB_UseTargets);
+	self.set (&qfields::use, game::Fn (fnum::SUB_UseTargets));
 	// };
 }
 
@@ -1006,7 +1007,7 @@ void MG3_AggroWake (Ent self)
 	// t.enemy = self.enemy;
 	Ent (t).set (&qfields::enemy, self->enemy);
 	// t.think = MG3_AggroDelayed;
-	Ent (t).set (&qfields::think, G->MG3_AggroDelayed);
+	Ent (t).set (&qfields::think, game::Fn (fnum::MG3_AggroDelayed));
 	// t.nextthink = time + 0.1;
 	Ent (t).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1126,7 +1127,7 @@ void trigger_lore (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = MG3_lore_touch;
-	self.set (&qfields::touch, G->MG3_lore_touch);
+	self.set (&qfields::touch, game::Fn (fnum::MG3_lore_touch));
 	// };
 }
 
@@ -1142,7 +1143,7 @@ void MG3_rune_relay_use (Ent self)
 		return;
 	}
 	// self.think = SUB_UseTargets;
-	self.set (&qfields::think, G->SUB_UseTargets);
+	self.set (&qfields::think, game::Fn (fnum::SUB_UseTargets));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1164,7 +1165,7 @@ void trigger_rune_relay (Ent self)
 		return;
 	}
 	// self.use = MG3_rune_relay_use;
-	self.set (&qfields::use, G->MG3_rune_relay_use);
+	self.set (&qfields::use, game::Fn (fnum::MG3_rune_relay_use));
 	// };
 }
 
@@ -1204,7 +1205,7 @@ void trigger_rune_counter (Ent self)
 		self.set (&qfields::count, 2.0f);
 	}
 	// self.use = MG3_rune_counter_use;
-	self.set (&qfields::use, G->MG3_rune_counter_use);
+	self.set (&qfields::use, game::Fn (fnum::MG3_rune_counter_use));
 	// };
 }
 
@@ -1280,7 +1281,7 @@ void trigger_relay_setskill (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_relay_setskill);
 	// self.use = MG3_setskill_use;
-	self.set (&qfields::use, G->MG3_setskill_use);
+	self.set (&qfields::use, game::Fn (fnum::MG3_setskill_use));
 	// };
 }
 
@@ -1359,7 +1360,7 @@ void trigger_bloodynightmare_relay (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_bloodynightmare_relay);
 	// self.use = MG3_bn_relay_use;
-	self.set (&qfields::use, G->MG3_bn_relay_use);
+	self.set (&qfields::use, game::Fn (fnum::MG3_bn_relay_use));
 	// };
 }
 

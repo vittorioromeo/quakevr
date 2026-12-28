@@ -21,11 +21,7 @@ struct qgv_ad_ad_items
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23261];
 	game::Ent ad_activator; // 23895
-	int _23896[122];
-	game::Fn ad_SUB_regen; // 24018
-	int _24019[5];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[30];
+	int _23896[159];
 	float ad_coop_artifacts; // 24055
 	float ad_coop_ammoboxes; // 24056
 	float ad_coop_weapons; // 24057
@@ -106,51 +102,11 @@ struct qgv_ad_ad_items
 	int ad_SOUND_ARTJUMPBOOTS3A; // 25033
 	int ad_SOUND_ARTJUMPBOOTS3B; // 25034
 	int ad_SOUND_ARTJUMPBOOTS3C; // 25035
-	int _25036[448];
-	game::Fn ad_model_fade; // 25484
-	int _25485[7];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[713];
+	int _25036[1170];
 	int ad_DPP_SIGILPICKUP; // 26206
 	int _26207[742];
 	int ad_WEAPON_PICKUP; // 26949
 	int ad_AMMO_PICKUP; // 26950
-	int _26951[8];
-	game::Fn ad_item_thinkloop; // 26959
-	int _26960[1];
-	game::Fn ad_item_reset; // 26961
-	int _26962[3];
-	game::Fn ad_alphafade_item_respawn; // 26965
-	int _26966[2];
-	game::Fn ad_item_use; // 26968
-	game::Fn ad_item_touch; // 26969
-	int _26970[1];
-	game::Fn ad_item_delay; // 26971
-	game::Fn ad_item_on; // 26972
-	game::Fn ad_item_off; // 26973
-	int _26974[2];
-	game::Fn ad_health_touch; // 26976
-	int _26977[2];
-	game::Fn ad_armor_touch; // 26979
-	int _26980[4];
-	game::Fn ad_weapon_touch; // 26984
-	int _26985[5];
-	game::Fn ad_ammo_touch; // 26990
-	int _26991[1];
-	game::Fn ad_key_touchbindmsg; // 26992
-	int _26993[2];
-	game::Fn ad_key_touch; // 26995
-	int _26996[2];
-	game::Fn ad_item_custom_touch; // 26998
-	int _26999[1];
-	game::Fn ad_sigil_touch; // 27000
-	game::Fn ad_tomeofpower_touch; // 27001
-	int _27002[1];
-	game::Fn ad_artifact_touch; // 27003
-	int _27004[8];
-	game::Fn ad_BackpackTouch; // 27012
-	int _27013[1];
-	game::Fn ad_item_backpack_setup; // 27014
 };
 
 #endif

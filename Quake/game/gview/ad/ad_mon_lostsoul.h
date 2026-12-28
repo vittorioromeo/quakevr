@@ -18,31 +18,6 @@ struct qgv_ad_ad_mon_lostsoul
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[2603];
-	game::Fn ad_LostCheckAttack; // 26628
-	int _26629[6481];
-	game::Fn ad_lost_stand1; // 33110
-	game::Fn ad_lost_guard1; // 33111
-	game::Fn ad_lost_walk1; // 33112
-	game::Fn ad_lost_run1; // 33113
-	game::Fn ad_lost_charge_touch; // 33114
-	game::Fn ad_lost_charge1; // 33115
-	game::Fn ad_lost_charge2; // 33116
-	int _33117[1];
-	game::Fn ad_lost_melee2; // 33118
-	game::Fn ad_lost_melee1; // 33119
-	int _33120[1];
-	game::Fn ad_lost_grow1; // 33121
-	int _33122[9];
-	game::Fn ad_lost_grow; // 33131
-	game::Fn ad_lost_inpain; // 33132
-	game::Fn ad_lost_pain; // 33133
-	game::Fn ad_lost_die1; // 33134
-	int _33135[1];
-	game::Fn ad_lost_die; // 33136
-	game::Fn ad_setup_lostsoul; // 33137
 };
 
 #endif

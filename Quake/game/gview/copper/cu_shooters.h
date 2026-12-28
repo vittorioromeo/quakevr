@@ -21,19 +21,6 @@ struct qgv_copper_cu_shooters
 	int _634[47091];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
-	int _47727[907];
-	game::Fn cu_spikeshooter_fire; // 48634
-	game::Fn cu_shooter_proxy_think; // 48635
-	game::Fn cu_shooter_once_think; // 48636
-	game::Fn cu_shooter_think; // 48637
-	game::Fn cu_shooter_use; // 48638
-	int _48639[2];
-	game::Fn cu_trap_lightning_fire; // 48641
-	game::Fn cu_trap_lightning_proxy; // 48642
-	game::Fn cu_trap_lightning_use; // 48643
-	int _48644[99];
-	game::Fn cu_OgreGrenadeExplode; // 48743
-	game::Fn cu_OgreGrenadeTouch; // 48744
 };
 
 #endif

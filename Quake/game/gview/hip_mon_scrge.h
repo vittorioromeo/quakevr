@@ -24,34 +24,8 @@ struct qgv_hip_mon_scrge
 	float trace_inwater; // 80
 	int _81[552];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4479];
-	game::Fn scourge_die; // 5113
-	int _5114[175];
+	int _634[4655];
 	float enemy_vis; // 5289
-	int _5290[15342];
-	game::Fn scourge_stand1; // 20632
-	int _20633[11];
-	game::Fn scourge_walk1; // 20644
-	int _20645[5];
-	game::Fn scourge_run1; // 20650
-	int _20651[5];
-	game::Fn scourge_strafeleft1; // 20656
-	int _20657[5];
-	game::Fn scourge_straferight1; // 20662
-	int _20663[11];
-	game::Fn scourge_atk1; // 20674
-	int _20675[7];
-	game::Fn scourge_melee1; // 20682
-	int _20683[10];
-	game::Fn scourge_pain1; // 20693
-	int _20694[4];
-	game::Fn scourge_pain; // 20698
-	int _20699[1];
-	game::Fn scourge_die1; // 20700
-	int _20701[4];
-	game::Fn scourge_melee; // 20705
-	game::Fn ScourgeTriggerThink; // 20706
-	game::Fn ScourgeTriggerTouch; // 20707
 };
 
 #endif

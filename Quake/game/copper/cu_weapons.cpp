@@ -46,6 +46,10 @@ constexpr int cu_W_ResetWeaponState = 22080;
 constexpr int cu_W_SelectLastWeapon = 22081;
 constexpr int cu_W_Select = 22082;
 constexpr int cu_W_Attack = 22083;
+constexpr int cu_player_run = 22185;
+constexpr int cu_player_shot1 = 22186;
+constexpr int cu_player_light1 = 22227;
+constexpr int cu_player_rocket1 = 22229;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -833,7 +837,7 @@ void cu_W_ResetWeaponState (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_ResetWeaponState);
 	// cu_player_run ();  // get out of any weapon firing states
-	game::playFrame (G->cu_player_run, self);
+	game::playFrame (game::Fn (fnum::cu_player_run), self);
 	// self.lip = 0; // reset nailgun barrel cycle
 	self.set (&qfields::lip, 0.0f);
 	// self.weaponframe = 0;
@@ -997,7 +1001,7 @@ void cu_W_Attack ()
 	if (E (G->self)->weapon == qk::IT_SHOTGUN)
 	{
 		// cu_player_shot1 ();
-		game::playFrame (G->cu_player_shot1);
+		game::playFrame (game::Fn (fnum::cu_player_shot1));
 		// cu_W_FireShotgun ();
 		qc::cu_W_FireShotgun ();
 		// }
@@ -1007,7 +1011,7 @@ void cu_W_Attack ()
 	if (E (G->self)->weapon == qk::IT_SUPER_SHOTGUN)
 	{
 		// cu_player_shot1 ();
-		game::playFrame (G->cu_player_shot1);
+		game::playFrame (game::Fn (fnum::cu_player_shot1));
 		// cu_W_FireSuperShotgun ();
 		qc::cu_W_FireSuperShotgun ();
 		// }
@@ -1027,7 +1031,7 @@ void cu_W_Attack ()
 	if (E (G->self)->weapon == qk::IT_GRENADE_LAUNCHER)
 	{
 		// cu_player_rocket1();
-		game::playFrame (G->cu_player_rocket1);
+		game::playFrame (game::Fn (fnum::cu_player_rocket1));
 		// cu_W_FireGrenade();
 		qc::cu_W_FireGrenade (game::self ());
 		// }
@@ -1037,7 +1041,7 @@ void cu_W_Attack ()
 	if (E (G->self)->weapon == qk::IT_ROCKET_LAUNCHER)
 	{
 		// cu_player_rocket1();
-		game::playFrame (G->cu_player_rocket1);
+		game::playFrame (game::Fn (fnum::cu_player_rocket1));
 		// cu_W_FireRocket();
 		qc::cu_W_FireRocket (game::self ());
 		// }
@@ -1047,7 +1051,7 @@ void cu_W_Attack ()
 	if (E (G->self)->weapon == qk::IT_LIGHTNING)
 	{
 		// cu_player_light1();
-		game::playFrame (G->cu_player_light1);
+		game::playFrame (game::Fn (fnum::cu_player_light1));
 		// self.cu_attack_finished = time + 0.1;
 		game::self ().set (&qfields::cu_attack_finished, G->time + 0.100000001f);
 		// sound (self, cu_CHAN_AUTO, "weapons/lstart.wav", 1, cu_ATTN_NORM);

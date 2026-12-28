@@ -53,9 +53,7 @@ struct qgv_vr_nailpistol_test
 	glm::vec3 vr_np_lasthit; // 15280
 	glm::vec3 vr_np_lasthitvel; // 15283
 	float vr_np_lasthitat; // 15286
-	int _15287[13];
-	game::Fn VR_NailPistol_SpikeTouch; // 15300
-	int _15301[51];
+	int _15287[65];
 	float vr_rv_shots; // 15352
 	int _15353[31262];
 	float vr_npt_step; // 46615

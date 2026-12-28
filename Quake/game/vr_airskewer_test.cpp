@@ -31,6 +31,7 @@ namespace fnum
 constexpr int VR_AS_Begin = 4413;
 constexpr int VR_AS_Gib = 4414;
 constexpr int VR_AS_Frame = 4415;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -101,7 +102,7 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 	// setsize(g, '0 0 0', '0 0 0');
 	bi::setsize (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// g.think = SUB_Remove;
-	Ent (g_).set (&qfields::think, G->SUB_Remove);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// g.nextthink = time + 10;
 	Ent (g_).set (&qfields::nextthink, G->time + 10.0f);
 	// VR_MakeGibGrabbable(g);

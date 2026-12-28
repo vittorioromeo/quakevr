@@ -39,6 +39,12 @@ constexpr int VR_FoeGrab_HeadZone = 9414;
 constexpr int VR_FoeGrab_HeadLeft = 9415;
 constexpr int VR_FoeGrab_Crack = 9416;
 constexpr int VR_FoeGrab_NeckSnap = 9417;
+constexpr int VR_Haptic_FoeHolds = 522;
+constexpr int VR_Haptic_FoeBreakFree = 523;
+constexpr int VR_Haptic_NeckSnap = 524;
+constexpr int VR_Haptic_NeckCrack = 525;
+constexpr int VR_Haptic_NeckBreak = 526;
+constexpr int VR_Decap_ZombieDie = 3376;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -276,7 +282,7 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier, float xHandSpeed)
 	if (result < 1.0f)
 	{
 		// VR_Haptic_Both(VR_Haptic_FoeHolds);
-		qc::VR_Haptic_Both (G->VR_Haptic_FoeHolds);
+		qc::VR_Haptic_Both (game::Fn (fnum::VR_Haptic_FoeHolds));
 	}
 	// if(dummy)
 	if (dummy != 0.0f)
@@ -403,7 +409,7 @@ float VR_FoeGrab_Lift (Ent m, float xUp, float xHold)
 	if (result < 1.0f)
 	{
 		// VR_Haptic_Both(VR_Haptic_FoeHolds); // (it holds its ground)
-		qc::VR_Haptic_Both (G->VR_Haptic_FoeHolds);
+		qc::VR_Haptic_Both (game::Fn (fnum::VR_Haptic_FoeHolds));
 	}
 	// if(dummy)
 	if (dummy != 0.0f)
@@ -451,7 +457,7 @@ float VR_FoeGrab_BreakFree (Ent m, float xDist, float xSound)
 	// m.vr_kd_until = time;
 	m.set (&qfields::vr_kd_until, G->time);
 	// VR_Haptic_Both(VR_Haptic_FoeBreakFree);
-	qc::VR_Haptic_Both (G->VR_Haptic_FoeBreakFree);
+	qc::VR_Haptic_Both (game::Fn (fnum::VR_Haptic_FoeBreakFree));
 	// return 1;
 	return 1.0f;
 }
@@ -596,7 +602,7 @@ namespace
 		if (QI (t0))
 		{
 			// m.th_die = VR_Decap_ZombieDie; // (its death code gibs it)
-			m.set (&qfields::th_die, G->VR_Decap_ZombieDie);
+			m.set (&qfields::th_die, game::Fn (fnum::VR_Decap_ZombieDie));
 		}
 		// Killed(m, self); (sysdmg, A Damage 12: the kill tail too: T_Kill)
 		qc::T_Kill (m, by, by, 1.0f);
@@ -627,7 +633,7 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 		               glm::vec3 (0.400000006f, 1.0f, 0.400000006f),
 		               0.600000024f);
 		// VR_Haptic_Both(VR_Haptic_NeckSnap);
-		qc::VR_Haptic_Both (G->VR_Haptic_NeckSnap);
+		qc::VR_Haptic_Both (game::Fn (fnum::VR_Haptic_NeckSnap));
 		// return 2;
 		return 2.0f;
 	}
@@ -662,7 +668,7 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 		// VR_FoeGrab_Crack(m, xVolume * 0.6);
 		qc::VR_FoeGrab_Crack (game::self (), m, xVolume * 0.600000024f);
 		// VR_Haptic_Both(VR_Haptic_NeckCrack);
-		qc::VR_Haptic_Both (G->VR_Haptic_NeckCrack);
+		qc::VR_Haptic_Both (game::Fn (fnum::VR_Haptic_NeckCrack));
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "its neck holds", '1 0.7 0.3', 0.6);
 		bi::floattext (E (m)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->maxs.z + 8.0f)),
 		               qstr::its_neck_holds,
@@ -697,7 +703,7 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 	// VR_FoeGrab_Crack(m, xVolume);
 	qc::VR_FoeGrab_Crack (game::self (), m, xVolume);
 	// VR_Haptic_Both(VR_Haptic_NeckBreak);
-	qc::VR_Haptic_Both (G->VR_Haptic_NeckBreak);
+	qc::VR_Haptic_Both (game::Fn (fnum::VR_Haptic_NeckBreak));
 	// xRagdoll ? "a ragdoll" : "held standing", down ? "its ragdoll held" : "no ragdoll", killed_monsters));
 	if (xRagdoll != 0.0f)
 	{

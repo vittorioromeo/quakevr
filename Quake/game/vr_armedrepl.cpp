@@ -2579,7 +2579,7 @@ void VR_AGR_NatStep ()
 		return;
 	}
 	// VR_AM_Anim(VR_AM_A_ATK, idx, VR_AGR_NatStep);
-	qc::VR_AM_Anim (game::self (), qk::VR_AM_A_ATK, idx, G->VR_AGR_NatStep);
+	qc::VR_AM_Anim (game::self (), qk::VR_AM_A_ATK, idx, game::Fn (fnum::VR_AGR_NatStep));
 	// ai_face();
 	qc::ai_face (game::self ());
 	// if(!self.enemy)
@@ -2607,7 +2607,7 @@ void VR_AGR_NatStep ()
 	{
 		// if((self.vr_ag_kind == VR_AM_ENFORCER || s == 5) && VR_AimCone_Wait(VR_AGR_NatRetry, VR_AIM_NARROW))
 		if (((E (G->self)->vr_ag_kind == qk::VR_AM_ENFORCER) || (s == 5.0f)) &&
-		    qc::VR_AimCone_Wait (game::self (), G->VR_AGR_NatRetry, qk::VR_AIM_NARROW))
+		    qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::VR_AGR_NatRetry), qk::VR_AIM_NARROW))
 		{
 			// return;
 			return;

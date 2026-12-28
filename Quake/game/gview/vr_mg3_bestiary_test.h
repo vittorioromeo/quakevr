@@ -45,58 +45,29 @@ struct qgv_vr_mg3_bestiary_test
 	int _3181[828];
 	float vr_test_pass; // 4009
 	float vr_test_fail; // 4010
-	int _4011[1503];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	int _5516[3719];
+	int _4011[5224];
 	float vr_sgib_made; // 9235
 	int _9236[3017];
 	float xHeadUp; // 12253
 	int _12254[2596];
 	float vr_limb_cuts; // 14850
 	float vr_limb_pops; // 14851
-	int _14852[5139];
-	game::Fn zombie_missile; // 19991
-	int _19992[71];
-	game::Fn mg3_zombie_hang1; // 20063
-	int _20064[1143];
-	game::Fn lavaman_awake; // 21207
-	int _21208[1220];
+	int _14852[7576];
 	float mg3_orb_spheres; // 22428
 	float mg3_orb_blowups; // 22429
-	int _22430[4];
-	game::Fn orb_death_touch; // 22434
-	int _22435[12];
-	game::Fn orb_pain2; // 22447
-	int _22448[5];
-	game::Fn orb_death4; // 22453
-	int _22454[5];
+	int _22430[29];
 	float mg3_ghosts_gone; // 22459
-	int _22460[2];
-	game::Fn mg3_ghost_touch; // 22462
-	int _22463[66];
+	int _22460[69];
 	float mg3_sacrifices; // 22529
-	int _22530[8];
-	game::Fn sacrifice_counter_use; // 22538
-	int _22539[3];
+	int _22530[12];
 	float mg3_slime_blobs; // 22542
 	float mg3_slime_children; // 22543
 	float mg3_slime_stuck; // 22544
 	float mg3_slime_hits; // 22545
-	int _22546[7];
-	game::Fn lavaman_force_death; // 22553
-	int _22554[3];
+	int _22546[11];
 	float mg3_supsham_plasma; // 22557
 	float mg3_supsham_bolts; // 22558
-	int _22559[4];
-	game::Fn supsham_swingl1; // 22563
-	int _22564[42];
-	game::Fn supsham_smash1; // 22606
-	int _22607[28];
-	game::Fn supsham_magic_b1; // 22635
-	int _22636[44];
-	game::Fn supsham_die; // 22680
-	int _22681[157];
+	int _22559[279];
 	float mg3_bn_extra; // 22838
 	int _22839[251];
 	float mg3bt_step; // 23090
@@ -111,8 +82,6 @@ struct qgv_vr_mg3_bestiary_test
 	float mg3bt_c0; // 23099
 	float mg3bt_c1; // 23100
 	game::Ent mg3bt_ctr; // 23101
-	int _23102[3];
-	game::Fn MG3_BT_TargetUse; // 23105
 };
 
 #endif

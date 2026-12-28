@@ -32,6 +32,8 @@ constexpr int cu_Cheat_Ring = 22140;
 constexpr int cu_Cheat_Suit = 22141;
 constexpr int cu_ServerflagsCommand = 22142;
 constexpr int cu_ImpulseCommands = 22143;
+constexpr int cu_mon_spawner_tryspawn = 22325;
+constexpr int cu_trigger_relay_use = 22495;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -141,7 +143,7 @@ void cu_Cheat_Genocide ()
 			// cu_t.count = 0;
 			Ent (cu_t).set (&qfields::count, 0.0f);
 			// cu_t.use = cu_trigger_relay_use;
-			Ent (cu_t).set (&qfields::use, G->cu_trigger_relay_use);
+			Ent (cu_t).set (&qfields::use, game::Fn (fnum::cu_trigger_relay_use));
 			// cu_t.spawnflags = 0;
 			Ent (cu_t).set (&qfields::spawnflags, 0.0f);
 		}
@@ -161,7 +163,7 @@ void cu_Cheat_Genocide ()
 		if ((float)((int)E (cu_t)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// if (cu_t.think == cu_mon_spawner_tryspawn || cu_t.modelindex == 0 || cu_t.classname == cu_string_null )
-			t0 = E (cu_t)->think == G->cu_mon_spawner_tryspawn;
+			t0 = E (cu_t)->think == game::Fn (fnum::cu_mon_spawner_tryspawn);
 			if (!QI (t0))
 			{
 				t1 = E (cu_t)->modelindex == 0.0f;

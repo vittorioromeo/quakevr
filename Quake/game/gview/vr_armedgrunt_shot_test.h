@@ -52,17 +52,7 @@ struct qgv_vr_armedgrunt_shot_test
 	int _2274[1735];
 	float vr_test_pass; // 4009
 	float vr_test_fail; // 4010
-	int _4011[1505];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6842];
-	game::Fn T_MissileTouch; // 12359
-	int _12360[28];
-	game::Fn superspike_touch; // 12388
-	int _12389[2911];
-	game::Fn VR_NailPistol_SpikeTouch; // 15300
-	int _15301[5764];
-	game::Fn lavaspike_touch; // 21065
-	int _21066[16344];
+	int _4011[33399];
 	glm::vec3 vr_ag_wa; // 37410
 	glm::vec3 vr_ag_wb; // 37413
 	int _37416[142];

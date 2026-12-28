@@ -21,9 +21,7 @@ struct qgv_ad_ad_part_emitter
 	int _24066[2];
 	float ad_ext_dprain; // 24068
 	float ad_ext_dpsnow; // 24069
-	int _24070[1422];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[646];
+	int _24070[2069];
 	int ad_DPP_TRPLASMA; // 26139
 	int _26140[2];
 	int ad_DPP_TRPOISON; // 26142
@@ -128,24 +126,6 @@ struct qgv_ad_ad_part_emitter
 	int ad_PART_TORCH2; // 26266
 	int ad_PART_BOOKRUNE1; // 26267
 	int ad_PART_BOOKRUNE2; // 26268
-	int _26269[24];
-	game::Fn ad_misc_particle_use; // 26293
-	int _26294[2];
-	game::Fn ad_misc_particle_switch_on; // 26296
-	game::Fn ad_misc_particle_switch_off; // 26297
-	game::Fn ad_misc_particle_switch_disable; // 26298
-	game::Fn ad_misc_particle_finishsetup; // 26299
-	int _26300[1];
-	game::Fn ad_misc_particle_copytemplate; // 26301
-	game::Fn ad_misc_particle_setup; // 26302
-	int _26303[1];
-	game::Fn ad_misc_particle_burst_use; // 26304
-	int _26305[3];
-	game::Fn ad_Custom_ParticleTrail; // 26308
-	game::Fn ad_misc_particle_trail_on; // 26309
-	int _26310[1];
-	game::Fn ad_misc_particle_trail_off; // 26311
-	game::Fn ad_misc_particle_trail_disable; // 26312
 };
 
 #endif

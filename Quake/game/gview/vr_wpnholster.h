@@ -77,13 +77,7 @@ struct qgv_vr_wpnholster
 	int _6142[166];
 	glm::vec3 vr_throw_vel; // 6308
 	float vr_throw_age; // 6311
-	int _6312[7900];
-	game::Fn wpnthrow_think; // 14212
-	int _14213[1];
-	game::Fn wpnthrow_touch; // 14214
-	int _14215[4];
-	game::Fn wpnthrow_handtouch; // 14219
-	int _14220[34];
+	int _6312[7942];
 	game::Ent vr_wpn_dropped; // 14254
 	int _14255[5];
 	float vr_flatreload_go; // 14260

@@ -13,17 +13,6 @@ struct qgv_honey_mon_wizard
 	float total_monsters; // 40
 	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4475];
-	game::Fn wiz_die; // 5109
-	int _5110[11477];
-	game::Fn wiz_run1; // 16587
-	int _16588[3240];
-	game::Fn wiz_stand1; // 19828
-	int _19829[7];
-	game::Fn wiz_walk1; // 19836
-	int _19837[50];
-	game::Fn Wiz_Pain; // 19887
-	game::Fn Wiz_Missile; // 19888
 };
 
 #endif

@@ -58,22 +58,10 @@ struct qgv_vr_dmrules_test
 	int _5220[1];
 	glm::vec3 vr_parry_butt; // 5221
 	glm::vec3 vr_parry_end; // 5224
-	int _5227[189];
-	game::Fn SUB_regen; // 5416
-	int _5417[38];
-	game::Fn VR_PickupObj_Regen; // 5455
-	int _5456[13];
-	game::Fn weapon_touch; // 5469
-	int _5470[40];
-	game::Fn BackpackTouch; // 5510
-	int _5511[5];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6188];
+	int _5227[6478];
 	glm::vec3 vr_dm_beside_at; // 11705
 	game::Ent vr_dm_beside; // 11708
-	int _11709[2510];
-	game::Fn wpnthrow_handtouch; // 14219
-	int _14220[34];
+	int _11709[2545];
 	game::Ent vr_wpn_dropped; // 14254
 	int _14255[35];
 	float vr_dml_weapons_gone; // 14290
@@ -83,9 +71,7 @@ struct qgv_vr_dmrules_test
 	float vr_dml_test_off; // 14298
 	int _14299[3843];
 	game::Ent lastspawn; // 18142
-	int _18143[3887];
-	game::Fn itemTouch; // 22030
-	int _22031[15806];
+	int _18143[19694];
 	float vr_drp_pvp_n; // 37837
 	int _37838[33];
 	float vr_pd_hits; // 37871

@@ -16,34 +16,10 @@ struct qgv_vr_rules_test
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[130];
 	int ITEM_NAME_ARMORINV_; // 764
-	int _765[4344];
-	game::Fn wiz_die; // 5109
-	int _5110[327];
-	game::Fn health_touch; // 5437
-	int _5438[2];
-	game::Fn armor_touch; // 5440
-	int _5441[54];
-	game::Fn key_touch; // 5495
-	int _5496[18];
-	game::Fn SUB_Null; // 5514
-	int _5515[894];
-	game::Fn barrel_explode; // 6409
-	int _6410[10177];
-	game::Fn wiz_run1; // 16587
-	int _16588[3240];
-	game::Fn wiz_stand1; // 19828
-	int _19829[7];
-	game::Fn wiz_walk1; // 19836
-	int _19837[6630];
-	game::Fn ad_path_corner_touch; // 26467
-	int _26468[21532];
-	game::Fn cu_path_corner_touch; // 48000
-	int _48001[3073];
+	int _765[50309];
 	game::Ent vr_rn_test_p; // 51074
 	game::Ent vr_rn_test_m1; // 51075
 	game::Ent vr_rn_test_m2; // 51076
-	int _51077[3];
-	game::Fn VR_RN_TestRot; // 51080
 };
 
 #endif

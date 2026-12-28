@@ -505,7 +505,7 @@ void cu_sound_delayed (Ent cu_on, float cu__chan, game::Str cu__noise, float cu_
 	// cu_snd.style = cu__chan;
 	Ent (cu_snd).set (&qfields::style, cu__chan);
 	// cu_snd.think = cu_target_sound_use;
-	Ent (cu_snd).set (&qfields::think, G->cu_target_sound_use);
+	Ent (cu_snd).set (&qfields::think, game::Fn (fnum::cu_target_sound_use));
 	// cu_snd.count = 1; // remove after use
 	Ent (cu_snd).set (&qfields::count, 1.0f);
 	// cu_snd.nextthink = time + cu__delay;
@@ -686,7 +686,7 @@ void cu_target_sound_use (Ent self)
 			// cu_target_sound_find();
 			qc::cu_target_sound_find (self);
 			// self.think = cu_target_sound_think;
-			self.set (&qfields::think, G->cu_target_sound_think);
+			self.set (&qfields::think, game::Fn (fnum::cu_target_sound_think));
 			// self.nextthink = time;
 			self.set (&qfields::nextthink, G->time);
 			// return;
@@ -751,7 +751,7 @@ void cu_target_sound (Ent self)
 	// cu_sound_setup(1);
 	qc::cu_sound_setup (self, 1.0f);
 	// self.use = cu_target_sound_use;
-	self.set (&qfields::use, G->cu_target_sound_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_sound_use));
 	// if ((self.style < 0) || (self.style > 7)) self.style = 0;
 	t0 = QI (self->style < 0.0f);
 	if (!t0)
@@ -795,7 +795,7 @@ void cu_target_music (Ent self)
 	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->sounds, 2.0f);
 	self.set (&qfields::sounds, F (OFS_RETURN));
 	// self.use = cu_target_music_use;
-	self.set (&qfields::use, G->cu_target_music_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_music_use));
 	// }
 }
 
@@ -854,7 +854,7 @@ void cu_misc_noisemaker (Ent self)
 	t0 = t0 + qbi::random ();
 	self.set (&qfields::nextthink, t0);
 	// self.think = cu_noise_think;
-	self.set (&qfields::think, G->cu_noise_think);
+	self.set (&qfields::think, game::Fn (fnum::cu_noise_think));
 	// }
 }
 } // namespace qc

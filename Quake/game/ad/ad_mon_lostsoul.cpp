@@ -70,6 +70,8 @@ constexpr int ad_monster_lostsoul = 16650;
 constexpr int ad_monster_skullwizminion = 16651;
 constexpr int ad_setup_lostsoul = 16652;
 constexpr int ad_minion_lostsoul = 16653;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_LostCheckAttack = 10282;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -568,7 +570,7 @@ void ad_lost_guard1 ()
 	const FnFrame frame (fnum::ad_lost_guard1);
 	// void() ad_lost_guard1 = { self.state = ad_LOST_STATE_GUARD; ad_lost_stand1(); };
 	game::self ().set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	game::playFrame (G->ad_lost_stand1);
+	game::playFrame (game::Fn (fnum::ad_lost_stand1));
 }
 
 // ad/ad_mon_lostsoul.qc:259
@@ -610,7 +612,7 @@ void ad_lost_charge_touch ()
 	const FnFrame frame (fnum::ad_lost_charge_touch);
 	int t0;
 	// self.touch = ad_SUB_Null;
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.think = self.ad_th_run;
 	game::self ().set (&qfields::think, E (G->self)->ad_th_run);
 	// if (self.ad_classtype != other.ad_classtype && other.takedamage) {
@@ -665,7 +667,7 @@ void ad_lost_charge1 (Ent self)
 	// self.pos2 = normalize(self.pos1 - self.origin); // Vector direction
 	self.set (&qfields::pos2, qbi::normalize (self->pos1 - self->origin));
 	// self.touch = ad_lost_charge_touch;     // Damage/end function
-	self.set (&qfields::touch, G->ad_lost_charge_touch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_lost_charge_touch));
 	// self.velocity = self.pos2 * self.ad_attack_speed; // Launch body missile!
 	v0 = self->pos2 * self->ad_attack_speed;
 	self.set (&qfields::velocity, v0);
@@ -801,7 +803,7 @@ void ad_lost_melee2 ()
 	}
 	else
 	{
-		game::self ().set (&qfields::think, G->ad_lost_melee2);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_lost_melee2));
 		// self.nextthink = time + 0.1;
 	}
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
@@ -822,7 +824,7 @@ void ad_lost_melee1 (Ent self)
 	// ad_lost_update(ad_LOST_MELEE); // Update skin
 	qc::ad_lost_update (self, qk::ad_LOST_MELEE);
 	// self.think = ad_lost_melee2;
-	self.set (&qfields::think, G->ad_lost_melee2);
+	self.set (&qfields::think, game::Fn (fnum::ad_lost_melee2));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -867,19 +869,19 @@ static void ad_lost_grow10_act (Ent self)
 	// ad_FoundHuntTarget(ad_TRUE);
 	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_lost_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_lost_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_lost_stand1));
 	// self.ad_th_altstand = ad_lost_guard1;
-	self.set (&qfields::ad_th_altstand, G->ad_lost_guard1);
+	self.set (&qfields::ad_th_altstand, game::Fn (fnum::ad_lost_guard1));
 	// self.ad_th_walk = ad_lost_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_lost_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_lost_walk1));
 	// self.ad_th_run = ad_lost_run1;
-	self.set (&qfields::ad_th_run, G->ad_lost_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_lost_run1));
 	// self.ad_th_melee = ad_lost_melee1;
-	self.set (&qfields::ad_th_melee, G->ad_lost_melee1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_lost_melee1));
 	// self.ad_th_missile = ad_lost_charge1;
-	self.set (&qfields::ad_th_missile, G->ad_lost_charge1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_lost_charge1));
 	// self.ad_th_charge = ad_lost_charge2;
-	self.set (&qfields::ad_th_charge, G->ad_lost_charge2);
+	self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_lost_charge2));
 	// if (self.health > 0 && self.enemy) {
 	if ((self->health > 0.0f) && self->enemy.bits ())
 	{
@@ -898,9 +900,9 @@ void ad_lost_grow (Ent self)
 	const FnFrame frame (fnum::ad_lost_grow);
 	int t0;
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run  = ad_SUB_Null;
-	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_stand, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
 	// if (random() < 0.5) self.lefty = 36;
 	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
@@ -917,7 +919,7 @@ void ad_lost_grow (Ent self)
 	// ad_lost_stepmode();
 	qc::ad_lost_stepmode (self);
 	// ad_lost_grow1();
-	game::playFrame (G->ad_lost_grow1);
+	game::playFrame (game::Fn (fnum::ad_lost_grow1));
 	// };
 }
 
@@ -938,7 +940,7 @@ void ad_lost_inpain (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::think, G->ad_lost_inpain);
+		self.set (&qfields::think, game::Fn (fnum::ad_lost_inpain));
 		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -1029,7 +1031,7 @@ void ad_lost_die ()
 	// self.takedamage = ad_DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// ad_lost_die1();
-	game::playFrame (G->ad_lost_die1);
+	game::playFrame (game::Fn (fnum::ad_lost_die1));
 	// };
 }
 
@@ -1161,38 +1163,38 @@ void ad_setup_lostsoul ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_LostCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_LostCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_LostCheckAttack));
 	// self.ad_th_pain = ad_lost_pain;
-	self.set (&qfields::ad_th_pain, G->ad_lost_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_lost_pain));
 	// self.ad_th_die = ad_lost_die;
-	self.set (&qfields::ad_th_die, G->ad_lost_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_lost_die));
 	// if (self.ad_classtype == ad_CT_MINIONLOSTSOUL) {
 	if (self->ad_classtype == qk::ad_CT_MINIONLOSTSOUL)
 	{
 		// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_lost_grow;
-		self.set (&qfields::ad_th_run, G->ad_lost_grow);
-		self.set (&qfields::ad_th_walk, G->ad_lost_grow);
-		self.set (&qfields::ad_th_stand, G->ad_lost_grow);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_lost_grow));
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_lost_grow));
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_lost_grow));
 		// self.ad_th_missile = ad_SUB_Null;
-		self.set (&qfields::ad_th_missile, G->ad_SUB_Null);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_SUB_Null));
 		// else {
 		// self.ad_th_stand = ad_lost_stand1;
 	}
 	else
 	{
-		self.set (&qfields::ad_th_stand, G->ad_lost_stand1);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_lost_stand1));
 		// self.ad_th_altstand = ad_lost_guard1;
-		self.set (&qfields::ad_th_altstand, G->ad_lost_guard1);
+		self.set (&qfields::ad_th_altstand, game::Fn (fnum::ad_lost_guard1));
 		// self.ad_th_walk = ad_lost_walk1;
-		self.set (&qfields::ad_th_walk, G->ad_lost_walk1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_lost_walk1));
 		// self.ad_th_run = ad_lost_run1;
-		self.set (&qfields::ad_th_run, G->ad_lost_run1);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_lost_run1));
 		// self.ad_th_melee = ad_lost_melee1;
-		self.set (&qfields::ad_th_melee, G->ad_lost_melee1);
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_lost_melee1));
 		// self.ad_th_missile = ad_lost_charge1;
-		self.set (&qfields::ad_th_missile, G->ad_lost_charge1);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_lost_charge1));
 		// self.ad_th_charge = ad_lost_charge2;
-		self.set (&qfields::ad_th_charge, G->ad_lost_charge2);
+		self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_lost_charge2));
 		// self.ad_classtype = ad_CT_MONLOSTSOUL;
 	}
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONLOSTSOUL);
@@ -1254,7 +1256,7 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_minion.think = ad_setup_lostsoul;
-	Ent (ad_minion).set (&qfields::think, G->ad_setup_lostsoul);
+	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_lostsoul));
 	// };
 }
 

@@ -112,7 +112,7 @@ void particle_embers (Ent self)
 		self.set (&qfields::velocity, glm::vec3 (1.0f, 1.0f, 1.0f));
 	}
 	// self.think = MG_particle_embers_think;
-	self.set (&qfields::think, G->MG_particle_embers_think);
+	self.set (&qfields::think, game::Fn (fnum::MG_particle_embers_think));
 	// self.nextthink = time + self.wait + self.delay * random();
 	t0 = G->time + self->wait;
 	t1 = self->delay;
@@ -156,7 +156,7 @@ void particle_embers_tall (Ent self)
 		self.set (&qfields::velocity, glm::vec3 (1.0f, 1.0f, 2.0f));
 	}
 	// self.think = MG_particle_embers_think;
-	self.set (&qfields::think, G->MG_particle_embers_think);
+	self.set (&qfields::think, game::Fn (fnum::MG_particle_embers_think));
 	// self.nextthink = time + self.wait + self.delay * random();
 	t0 = G->time + self->wait;
 	t1 = self->delay;
@@ -236,7 +236,7 @@ void particle_tele (Ent self)
 		self.set (&qfields::wait, 0.0f);
 	}
 	// self.think = MG_particle_tele_think;
-	self.set (&qfields::think, G->MG_particle_tele_think);
+	self.set (&qfields::think, game::Fn (fnum::MG_particle_tele_think));
 	// self.nextthink = time + self.wait + self.delay * random();
 	t0 = G->time + self->wait;
 	t1 = self->delay;
@@ -278,7 +278,7 @@ void MG_particle_tele_fountain_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_tele_fountain_use);
 	// self.think = MG_particle_tele_fountain_think;
-	self.set (&qfields::think, G->MG_particle_tele_fountain_think);
+	self.set (&qfields::think, game::Fn (fnum::MG_particle_tele_fountain_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -315,12 +315,12 @@ void particle_tele_fountain (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		// self.use = MG_particle_tele_fountain_use;
-		self.set (&qfields::use, G->MG_particle_tele_fountain_use);
+		self.set (&qfields::use, game::Fn (fnum::MG_particle_tele_fountain_use));
 		// };
 		return;
 	}
 	// self.think = MG_particle_tele_fountain_think;
-	self.set (&qfields::think, G->MG_particle_tele_fountain_think);
+	self.set (&qfields::think, game::Fn (fnum::MG_particle_tele_fountain_think));
 	// self.nextthink = time + self.wait + self.delay * random();
 	t0 = G->time + self->wait;
 	t1 = self->delay;

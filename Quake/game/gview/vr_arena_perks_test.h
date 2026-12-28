@@ -30,9 +30,7 @@ struct qgv_vr_arena_perks_test
 	float ar_count_at; // 38723
 	int _38724[1];
 	float ar_count_said; // 38725
-	int _38726[20];
-	game::Fn VR_ARK_HoldThink; // 38746
-	int _38747[535];
+	int _38726[556];
 	float ark_seen_at; // 39282
 	int _39283[6906];
 	float ark_t_case; // 46189

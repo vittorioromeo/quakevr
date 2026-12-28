@@ -28,15 +28,8 @@ struct qgv_dwell_dw_common
 	float enemy_vis; // 5289
 	int _5290[1];
 	float enemy_range; // 5291
-	int _5292[45137];
-	game::Fn DW_Tick; // 50429
-	int _50430[4];
+	int _5292[45142];
 	float dw_boom_count; // 50434
-	int _50435[1];
-	game::Fn DW_MissileTouch; // 50436
-	game::Fn DW_MissileBurst; // 50437
-	int _50438[1];
-	game::Fn DW_MissileHome; // 50439
 };
 
 #endif

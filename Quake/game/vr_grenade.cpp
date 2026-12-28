@@ -93,6 +93,17 @@ constexpr int VR_HandGrenade_HandFrame = 1357;
 constexpr int VR_Lob_Clear = 1358;
 constexpr int VR_Lob_Velocity = 1359;
 constexpr int VR_Lob_Aim = 1360;
+constexpr int SUB_Null = 879;
+constexpr int VR_Carry_Handtouch = 1073;
+constexpr int VR_Carry_Weapontouch = 1074;
+constexpr int GrenadeExplode = 2872;
+constexpr int GrenadeTouch = 2873;
+constexpr int ProximityGrenadeExplode = 2877;
+constexpr int ProximityGrenadeTouch = 2878;
+constexpr int ProximityBomb = 2879;
+constexpr int OgreGrenadeExplode = 5605;
+constexpr int MultiGrenadeExplode = 7707;
+constexpr int MultiGrenadeTouch = 7708;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -393,7 +404,7 @@ void VR_GrenShot_SetOff (Ent g_, Ent xBy, float xDelay, Str xHow)
 		g_.set (&qfields::vr_shot_boom, E (g_)->vr_ammo_boom);
 	}
 	// g.think = VR_GrenShot_Boom;
-	g_.set (&qfields::think, G->VR_GrenShot_Boom);
+	g_.set (&qfields::think, game::Fn (fnum::VR_GrenShot_Boom));
 	// g.nextthink = time + xDelay;
 	g_.set (&qfields::nextthink, G->time + xDelay);
 	// };
@@ -781,11 +792,11 @@ void VR_Grenade_Setup (Ent g_, game::Fn xBoom, float xFuse)
 	// g.vr_gren_touch = g.touch;
 	g_.set (&qfields::vr_gren_touch, E (g_)->touch);
 	// g.touch = VR_Grenade_Touch;
-	g_.set (&qfields::touch, G->VR_Grenade_Touch);
+	g_.set (&qfields::touch, game::Fn (fnum::VR_Grenade_Touch));
 	// g.flags = g.flags | FL_FORCEGRABBABLE;
 	g_.set (&qfields::flags, (float)((int)E (g_)->flags | (int)qk::FL_FORCEGRABBABLE));
 	// g.handtouch = SUB_Null; // nothing to take: VR_Carry_Setup keeps it as carry_use
-	g_.set (&qfields::handtouch, G->SUB_Null);
+	g_.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// g.throwhit = QVR_THROWHIT_HIT;
 	g_.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// SetThrownWeaponDealDamage(g, FALSE);
@@ -803,7 +814,7 @@ void VR_Grenade_Setup (Ent g_, game::Fn xBoom, float xFuse)
 	// g.vr_gren_lastorg = g.origin;
 	g_.set (&qfields::vr_gren_lastorg, E (g_)->origin);
 	// g.think = VR_Grenade_Think;
-	g_.set (&qfields::think, G->VR_Grenade_Think);
+	g_.set (&qfields::think, game::Fn (fnum::VR_Grenade_Think));
 	// g.nextthink = time;
 	g_.set (&qfields::nextthink, G->time);
 	// setorigin(g, g.origin);
@@ -983,9 +994,9 @@ void VR_Grenade_Spent (Ent g_)
 	t0 = QI (E (g_)->flags - (float)((int)E (g_)->flags & (int)qk::FL_FORCEGRABBABLE));
 	g_.set (&qfields::flags, QF (t0));
 	// g.handtouch = SUB_Null;
-	g_.set (&qfields::handtouch, G->SUB_Null);
+	g_.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// g.vr_wpntouch = SUB_Null;
-	g_.set (&qfields::vr_wpntouch, G->SUB_Null);
+	g_.set (&qfields::vr_wpntouch, game::Fn (fnum::SUB_Null));
 	// VR_GrenShot_Spent(g);
 	qc::VR_GrenShot_Spent (g_);
 	// };
@@ -1043,7 +1054,7 @@ void VR_Grenade_Touch ()
 	// self.vr_gren_touch();
 	QCALLD (E (G->self)->vr_gren_touch);
 	// if(self.touch == VR_Grenade_Touch)
-	if (E (G->self)->touch == G->VR_Grenade_Touch)
+	if (E (G->self)->touch == game::Fn (fnum::VR_Grenade_Touch))
 	{
 		// self.vr_gren_fuse = fuse;
 		game::self ().set (&qfields::vr_gren_fuse, fuse);
@@ -1054,9 +1065,9 @@ void VR_Grenade_Touch ()
 		// self.flags = oldFlags;
 		game::self ().set (&qfields::flags, oldFlags);
 		// self.handtouch = VR_Carry_Handtouch;
-		game::self ().set (&qfields::handtouch, G->VR_Carry_Handtouch);
+		game::self ().set (&qfields::handtouch, game::Fn (fnum::VR_Carry_Handtouch));
 		// self.vr_wpntouch = VR_Carry_Weapontouch;
-		game::self ().set (&qfields::vr_wpntouch, G->VR_Carry_Weapontouch);
+		game::self ().set (&qfields::vr_wpntouch, game::Fn (fnum::VR_Carry_Weapontouch));
 		// self.vr_shot_off = FALSE; // (shots meet it again: VR_GrenShot_Update at its tick)
 		game::self ().set (&qfields::vr_shot_off, 0.0f);
 	}
@@ -1151,12 +1162,12 @@ float VR_Grenade_Is (Ent e)
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = E (e)->think == G->OgreGrenadeExplode;
+		t1 = E (e)->think == game::Fn (fnum::OgreGrenadeExplode);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (e)->think == G->MultiGrenadeExplode;
+		t1 = E (e)->think == game::Fn (fnum::MultiGrenadeExplode);
 	}
 	return t0 || t1;
 }
@@ -1178,23 +1189,23 @@ void VR_Grenade_Return (Ent g_, Str xHow)
 	if (E (g_)->vr_grenade != 0.0f)
 	{
 		// if(g.vr_gren_boom != OgreGrenadeExplode)
-		if (E (g_)->vr_gren_boom != G->OgreGrenadeExplode)
+		if (E (g_)->vr_gren_boom != game::Fn (fnum::OgreGrenadeExplode))
 		{
 			// return;
 			return;
 		}
 		// g.vr_gren_boom = GrenadeExplode;
-		g_.set (&qfields::vr_gren_boom, G->GrenadeExplode);
+		g_.set (&qfields::vr_gren_boom, game::Fn (fnum::GrenadeExplode));
 		// g.vr_gren_touch = GrenadeTouch;
-		g_.set (&qfields::vr_gren_touch, G->GrenadeTouch);
+		g_.set (&qfields::vr_gren_touch, game::Fn (fnum::GrenadeTouch));
 		// else if(g.think == OgreGrenadeExplode)
 	}
-	else if (E (g_)->think == G->OgreGrenadeExplode)
+	else if (E (g_)->think == game::Fn (fnum::OgreGrenadeExplode))
 	{
 		// g.think = GrenadeExplode; // (Quake's grenade, vr_grenade_catch 0: its fuse and touch)
-		g_.set (&qfields::think, G->GrenadeExplode);
+		g_.set (&qfields::think, game::Fn (fnum::GrenadeExplode));
 		// g.touch = GrenadeTouch;
-		g_.set (&qfields::touch, G->GrenadeTouch);
+		g_.set (&qfields::touch, game::Fn (fnum::GrenadeTouch));
 		// else
 		// return;
 	}
@@ -2257,9 +2268,9 @@ Ent VR_HandGrenade_Make (Ent p, float xFront, float xAid, glm::vec3 xOrg, glm::v
 	if (multi != 0.0f)
 	{
 		// g.touch = MultiGrenadeTouch; // (rogue's: a launcher's grenade on what it hits, its cluster on its fuse)
-		Ent (g_).set (&qfields::touch, G->MultiGrenadeTouch);
+		Ent (g_).set (&qfields::touch, game::Fn (fnum::MultiGrenadeTouch));
 		// VR_Grenade_Setup(g, MultiGrenadeExplode, 0);
-		qc::VR_Grenade_Setup (Ent (g_), G->MultiGrenadeExplode, 0.0f);
+		qc::VR_Grenade_Setup (Ent (g_), game::Fn (fnum::MultiGrenadeExplode), 0.0f);
 		// else
 		// g.touch = prox ? SUB_Null : GrenadeTouch; // (a proximity grenade: a mine once armed and let go of)
 	}
@@ -2267,15 +2278,15 @@ Ent VR_HandGrenade_Make (Ent p, float xFront, float xAid, glm::vec3 xOrg, glm::v
 	{
 		if (prox != 0.0f)
 		{
-			ternary = G->SUB_Null.num ();
+			ternary = game::Fn (fnum::SUB_Null).num ();
 		}
 		else
 		{
-			ternary = G->GrenadeTouch.num ();
+			ternary = game::Fn (fnum::GrenadeTouch).num ();
 		}
 		Ent (g_).set (&qfields::touch, game::Fn (ternary));
 		// VR_Grenade_Setup(g, GrenadeExplode, 0);
-		qc::VR_Grenade_Setup (Ent (g_), G->GrenadeExplode, 0.0f);
+		qc::VR_Grenade_Setup (Ent (g_), game::Fn (fnum::GrenadeExplode), 0.0f);
 		// g.flags = g.flags | FL_EASYHANDTOUCH; // (a small round lying about: as the shells)
 	}
 	Ent (g_).set (&qfields::flags, (float)((int)E (g_)->flags | (int)qk::FL_EASYHANDTOUCH));
@@ -2330,7 +2341,7 @@ void VR_HandGrenade_Mine (Ent g_, Ent p)
 	t0 = QI (E (g_)->flags - (float)((int)E (g_)->flags & (int)qk::FL_EASYHANDTOUCH));
 	g_.set (&qfields::flags, QF (t0));
 	// g.carry_use = SUB_Null;
-	g_.set (&qfields::carry_use, G->SUB_Null);
+	g_.set (&qfields::carry_use, game::Fn (fnum::SUB_Null));
 	// g.classname = "proximity_grenade";
 	g_.set (&qfields::classname, qstr::proximity_grenade);
 	// g.movetype = MOVETYPE_TOSS;
@@ -2352,9 +2363,9 @@ void VR_HandGrenade_Mine (Ent g_, Ent p)
 	// g.avelocity = '100 600 100';
 	g_.set (&qfields::avelocity, glm::vec3 (100.0f, 600.0f, 100.0f));
 	// g.touch = ProximityGrenadeTouch;
-	g_.set (&qfields::touch, G->ProximityGrenadeTouch);
+	g_.set (&qfields::touch, game::Fn (fnum::ProximityGrenadeTouch));
 	// g.think = ProximityBomb;
-	g_.set (&qfields::think, G->ProximityBomb);
+	g_.set (&qfields::think, game::Fn (fnum::ProximityBomb));
 	// g.nextthink = time + 2;
 	g_.set (&qfields::nextthink, G->time + 2.0f);
 	// g.delay = time + 15 + 10 * random();
@@ -2363,7 +2374,7 @@ void VR_HandGrenade_Mine (Ent g_, Ent p)
 	t0 = QI (QF (t0) + t1);
 	g_.set (&qfields::delay, QF (t0));
 	// g.th_die = ProximityGrenadeExplode;
-	g_.set (&qfields::th_die, G->ProximityGrenadeExplode);
+	g_.set (&qfields::th_die, game::Fn (fnum::ProximityGrenadeExplode));
 	// NumProximityGrenades = NumProximityGrenades + 1;
 	G->NumProximityGrenades = G->NumProximityGrenades + 1.0f;
 	// dprint(sprintf("grenade: the proximity grenade let go of armed at %v (%.0f u/s): a mine\n", g.origin, vlen(g.velocity)));

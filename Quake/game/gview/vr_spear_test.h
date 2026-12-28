@@ -16,9 +16,7 @@ struct qgv_vr_spear_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[5446];
-	game::Fn SUB_Null; // 5514
-	int _5515[10376];
+	int _68[15823];
 	float vr_wound_lastkind; // 15891
 	int _15892[885];
 	float vr_et_on; // 16777

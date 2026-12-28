@@ -223,9 +223,9 @@ void misc_sacrifice (Ent self)
 	// precache_model("owned/mg3/progs/player_hanging_animated.mdl");
 	bi::precache_model (qstr::owned_mg3_progs_player_hanging_animated);
 	// self.use = sacrifice_gib;
-	self.set (&qfields::use, G->sacrifice_gib);
+	self.set (&qfields::use, game::Fn (fnum::sacrifice_gib));
 	// self.th_die = sacrifice_die;
-	self.set (&qfields::th_die, G->sacrifice_die);
+	self.set (&qfields::th_die, game::Fn (fnum::sacrifice_die));
 	// self.health = 100;
 	self.set (&qfields::health, 100.0f);
 	// self.solid = SOLID_SLIDEBOX;
@@ -252,7 +252,7 @@ void misc_sacrifice (Ent self)
 		// self.count = 0;
 		self.set (&qfields::count, 0.0f);
 		// self.think = sacrifice_think;
-		self.set (&qfields::think, G->sacrifice_think);
+		self.set (&qfields::think, game::Fn (fnum::sacrifice_think));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.avelocity = '0 36 0';
@@ -272,7 +272,7 @@ void misc_sacrifice (Ent self)
 		// self.frame = self.count;
 		self.set (&qfields::frame, self->count);
 		// self.think = sacrifice_animate;
-		self.set (&qfields::think, G->sacrifice_animate);
+		self.set (&qfields::think, game::Fn (fnum::sacrifice_animate));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// setsize(self, VEC_HULL_MIN - '0 0 32', VEC_HULL_MAX - '0 0 32');
@@ -426,7 +426,7 @@ void trigger_sacrifice_counter (Ent self)
 		self.set (&qfields::wait, self->count);
 	}
 	// self.use = sacrifice_counter_use;
-	self.set (&qfields::use, G->sacrifice_counter_use);
+	self.set (&qfields::use, game::Fn (fnum::sacrifice_counter_use));
 	// };
 }
 
@@ -472,7 +472,7 @@ void check_sacrifices_touch (Ent self)
 		}
 		// self.think = check_sacrifices_think;
 	}
-	self.set (&qfields::think, G->check_sacrifices_think);
+	self.set (&qfields::think, game::Fn (fnum::check_sacrifices_think));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// };
@@ -489,7 +489,7 @@ void trigger_check_sacrifices (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = check_sacrifices_touch;
-	self.set (&qfields::touch, G->check_sacrifices_touch);
+	self.set (&qfields::touch, game::Fn (fnum::check_sacrifices_touch));
 	// self.wait = 0;
 	self.set (&qfields::wait, 0.0f);
 	// };

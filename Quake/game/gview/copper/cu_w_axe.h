@@ -20,13 +20,6 @@ struct qgv_copper_cu_w_axe
 	game::Ent trace_ent; // 78
 	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47530];
-	game::Fn cu_W_AxeThink; // 48164
-	game::Fn cu_W_AxeThinkReverse; // 48165
-	int _48166[79];
-	game::Fn cu_player_run; // 48245
-	int _48246[29];
-	game::Fn cu_player_axe; // 48275
 };
 
 #endif

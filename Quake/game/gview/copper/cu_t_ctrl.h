@@ -17,22 +17,6 @@ struct qgv_copper_cu_t_ctrl
 	game::Ent cu_activator; // 47726
 	int _47727[5];
 	float cu_clients; // 47732
-	int _47733[784];
-	game::Fn cu_trigger_relay_release; // 48517
-	game::Fn cu_trigger_relay_use; // 48518
-	int _48519[1];
-	game::Fn cu_target_state_use; // 48520
-	int _48521[1];
-	game::Fn cu_lock_targets; // 48522
-	game::Fn cu_unlock_targets; // 48523
-	game::Fn cu_target_lock_use; // 48524
-	game::Fn cu_counter_reset; // 48525
-	game::Fn cu_counter_use; // 48526
-	game::Fn cu_timer_think; // 48527
-	game::Fn cu_timer_use; // 48528
-	int _48529[1];
-	game::Fn cu_target_playercount_go_delay; // 48530
-	game::Fn cu_target_playercount_use; // 48531
 };
 
 #endif

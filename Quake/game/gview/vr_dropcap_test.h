@@ -34,8 +34,6 @@ struct qgv_vr_dropcap_test
 	game::Ent vr_dct_other1; // 16465
 	game::Ent vr_dct_other2; // 16466
 	game::Ent vr_dct_other3; // 16467
-	int _16468[1];
-	game::Fn VR_DropCapTest_Think; // 16469
 };
 
 #endif

@@ -11,11 +11,6 @@ struct qgv_honey_misc
 	float time; // 31
 	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4880];
-	game::Fn SUB_Null; // 5514
-	int _5515[16522];
-	game::Fn ambient_use; // 22037
-	game::Fn ambient_secret_think; // 22038
 };
 
 #endif

@@ -413,12 +413,12 @@ void rknight_run ()
 	if ((float)((int)E (G->self)->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// rknight_runb1();
-		game::playFrame (G->rknight_runb1);
+		game::playFrame (game::Fn (fnum::rknight_runb1));
 		// };
 		return;
 	}
 	// rknight_run1();
-	game::playFrame (G->rknight_run1);
+	game::playFrame (game::Fn (fnum::rknight_run1));
 	// };
 }
 
@@ -465,7 +465,7 @@ void rknight_pain (Ent self, Ent, float damage)
 	if ((G->time - self->pain_finished) > 5.0f)
 	{
 		// rknight_pain1(); // (always, when it has been a while)
-		game::playFrame (G->rknight_pain1, self);
+		game::playFrame (game::Fn (fnum::rknight_pain1), self);
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// return;
@@ -481,7 +481,7 @@ void rknight_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// rknight_pain1();
-	game::playFrame (G->rknight_pain1, self);
+	game::playFrame (game::Fn (fnum::rknight_pain1), self);
 	// };
 }
 
@@ -524,12 +524,12 @@ void rknight_die (Ent self)
 	if (QI (t0))
 	{
 		// rknight_die1();
-		game::playFrame (G->rknight_die1, self);
+		game::playFrame (game::Fn (fnum::rknight_die1), self);
 		// };
 		return;
 	}
 	// rknight_dieb1();
-	game::playFrame (G->rknight_dieb1);
+	game::playFrame (game::Fn (fnum::rknight_dieb1));
 	// };
 }
 
@@ -540,7 +540,7 @@ static void rknight_magica8_act (Ent)
 	// void() rknight_magica8 =[ $magica8, rknight_magica9 ] {
 	bool t0;
 	// if(VR_AimCone_Wait(rknight_magica8, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->rknight_magica8, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::rknight_magica8), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -567,7 +567,7 @@ static void rknight_magicb7_act (Ent)
 	// void() rknight_magicb7 =[ $magicb7, rknight_magicb8 ] {
 	bool t0;
 	// if(VR_AimCone_Wait(rknight_magicb7, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->rknight_magicb7, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::rknight_magicb7), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -592,7 +592,7 @@ static void rknight_magicb12_act (Ent self)
 	if (self->ammo_nails > 0.0f)
 	{
 		// self.think = rknight_magicb12;
-		self.set (&qfields::think, G->rknight_magicb12);
+		self.set (&qfields::think, game::Fn (fnum::rknight_magicb12));
 	}
 	// };
 }
@@ -604,7 +604,7 @@ static void rknight_magicc6_act (Ent)
 	// void() rknight_magicc6 =[ $magicc6, rknight_magicc7 ] {
 	bool t0;
 	// if(VR_AimCone_Wait(rknight_magicc6, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->rknight_magicc6, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::rknight_magicc6), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -640,7 +640,7 @@ void rknight_magic (Ent self)
 	if (t1)
 	{
 		// rknight_magicb1();
-		game::playFrame (G->rknight_magicb1, self);
+		game::playFrame (game::Fn (fnum::rknight_magicb1), self);
 		// return;
 		return;
 	}
@@ -659,12 +659,12 @@ void rknight_magic (Ent self)
 	if (t1)
 	{
 		// rknight_magica1();
-		game::playFrame (G->rknight_magica1, self);
+		game::playFrame (game::Fn (fnum::rknight_magica1), self);
 		// };
 		return;
 	}
 	// rknight_magicc1();
-	game::playFrame (G->rknight_magicc1, self);
+	game::playFrame (game::Fn (fnum::rknight_magicc1), self);
 	// };
 }
 
@@ -709,25 +709,25 @@ void monster_ranged_knight (Ent self)
 	// self.health = 250;
 	self.set (&qfields::health, 250.0f);
 	// self.th_stand = rknight_stand1;
-	self.set (&qfields::th_stand, G->rknight_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::rknight_stand1));
 	// self.th_walk = rknight_walk1;
-	self.set (&qfields::th_walk, G->rknight_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::rknight_walk1));
 	// self.th_run = (self.spawnflags & 2) ? rknight_runb1 : rknight_run1;
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
-		ternary = G->rknight_runb1.num ();
+		ternary = game::Fn (fnum::rknight_runb1).num ();
 	}
 	else
 	{
-		ternary = G->rknight_run1.num ();
+		ternary = game::Fn (fnum::rknight_run1).num ();
 	}
 	self.set (&qfields::th_run, game::Fn (ternary));
 	// self.th_missile = rknight_magic;
-	self.set (&qfields::th_missile, G->rknight_magic);
+	self.set (&qfields::th_missile, game::Fn (fnum::rknight_magic));
 	// self.th_pain = rknight_pain;
-	self.set (&qfields::th_pain, G->rknight_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::rknight_pain));
 	// self.th_die = rknight_die;
-	self.set (&qfields::th_die, G->rknight_die);
+	self.set (&qfields::th_die, game::Fn (fnum::rknight_die));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;

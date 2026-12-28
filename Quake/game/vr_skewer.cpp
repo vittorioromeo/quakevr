@@ -70,6 +70,7 @@ constexpr int VR_Skewer_Blow = 3817;
 constexpr int VR_Skewer_SwingHit = 3818;
 constexpr int VR_Skewer_CutOn = 3819;
 constexpr int VR_Skewer_AllOff = 3820;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -534,7 +535,7 @@ void VR_Skewer_Clear (Ent g_)
 	}
 	g_.set (&qfields::nextthink, ternary);
 	// if(g.think == SUB_Remove)
-	if (E (g_)->think == G->SUB_Remove)
+	if (E (g_)->think == game::Fn (fnum::SUB_Remove))
 	{
 		// VR_Gib_FadeAnew(g);
 		qc::VR_Gib_FadeAnew (g_);
@@ -2167,7 +2168,7 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 	}
 	g_.set (&qfields::vr_skewer_next, ternary_77515);
 	// g.think = VR_Skewer_Think;
-	g_.set (&qfields::think, G->VR_Skewer_Think);
+	g_.set (&qfields::think, game::Fn (fnum::VR_Skewer_Think));
 	// g.nextthink = time;
 	g_.set (&qfields::nextthink, G->time);
 	// g.movetype = MOVETYPE_NONE;
@@ -2545,7 +2546,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	}
 	g_.set (&qfields::vr_skewer_next, ternary);
 	// g.think = VR_Skewer_Think;
-	g_.set (&qfields::think, G->VR_Skewer_Think);
+	g_.set (&qfields::think, game::Fn (fnum::VR_Skewer_Think));
 	// g.nextthink = time;
 	g_.set (&qfields::nextthink, G->time);
 	// g.movetype = MOVETYPE_NONE;

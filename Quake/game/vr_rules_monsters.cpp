@@ -29,6 +29,7 @@ constexpr int VR_SF_MonsterActivate = 19480;
 constexpr int VR_Rules_MonsterThCheck = 19481;
 constexpr int VR_Rules_PathCornerTouch = 19482;
 constexpr int VR_SF_MonsterPrepare = 19483;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -112,7 +113,7 @@ void VR_SF_MonsterActivate (Ent self)
 		qc::spawn_tfog (self->origin);
 	}
 	// self.think = VR_SF_MonsterRunStart;
-	self.set (&qfields::think, G->VR_SF_MonsterRunStart);
+	self.set (&qfields::think, game::Fn (fnum::VR_SF_MonsterRunStart));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -229,11 +230,11 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 	// self.MG_deferred = TRUE;
 	self.set (&qfields::MG_deferred, 1.0f);
 	// self.use = VR_SF_MonsterActivate;
-	self.set (&qfields::use, G->VR_SF_MonsterActivate);
+	self.set (&qfields::use, game::Fn (fnum::VR_SF_MonsterActivate));
 	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.solid = SOLID_NOT;

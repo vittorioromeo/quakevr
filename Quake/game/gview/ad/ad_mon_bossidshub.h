@@ -27,15 +27,6 @@ struct qgv_ad_ad_mon_bossidshub
 	int ad_MODEL_PLAYER; // 24831
 	int _24832[2];
 	int ad_MODEL_PLAYER_DANCE; // 24834
-	int _24835[10264];
-	game::Fn ad_finale_2; // 35099
-	int _35100[2];
-	game::Fn ad_idshub_idle1; // 35102
-	int _35103[45];
-	game::Fn ad_idshub_pain1; // 35148
-	int _35149[19];
-	game::Fn ad_idshub_pain; // 35168
-	game::Fn ad_idshub_die; // 35169
 };
 
 #endif

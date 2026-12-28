@@ -38,6 +38,8 @@ constexpr int ad_find_minionspace = 10213;
 constexpr int ad_Explode_Egg = 10214;
 constexpr int ad_Hatch_Egg = 10215;
 constexpr int ad_Create_Egg = 10216;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -212,7 +214,7 @@ void ad_setup_minionspace (Ent self, glm::vec3 ad_org, glm::vec3 ad_minspace, gl
 	// setsize (self.ad_minion_test, ad_minspace, ad_maxspace);
 	bi::setsize (self->ad_minion_test, ad_minspace, ad_maxspace);
 	// self.ad_minion_test.touch = ad_touch_minionspace;
-	self->ad_minion_test.set (&qfields::touch, G->ad_touch_minionspace);
+	self->ad_minion_test.set (&qfields::touch, game::Fn (fnum::ad_touch_minionspace));
 	// self.ad_minion_test.aflag = ad_FALSE;
 	self->ad_minion_test.set (&qfields::aflag, 0.0f);
 	// };
@@ -244,7 +246,7 @@ float ad_test_minionspace (Ent self)
 		return 0.0f;
 	}
 	// self.ad_minion_test.touch = ad_SUB_Null;
-	self->ad_minion_test.set (&qfields::touch, G->ad_SUB_Null);
+	self->ad_minion_test.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// if (self.ad_minion_test.aflag == ad_TRUE) return ad_FALSE;
 	if (E (self->ad_minion_test)->aflag == 1.0f)
 	{
@@ -329,7 +331,7 @@ void ad_Explode_Egg (Ent self)
 	t0 = qbi::random () * 4.0f;
 	qc::ad_ThrowGib (self, 11.0f, qbi::rint (2.0f + t0));
 	// self.think = ad_SUB_Remove;
-	self.set (&qfields::think, G->ad_SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -367,14 +369,14 @@ void ad_Hatch_Egg ()
 		// self.state = ad_STATE_DISABLED;
 		self.set (&qfields::state, qk::ad_STATE_DISABLED);
 		// self.think = ad_Explode_Egg;
-		self.set (&qfields::think, G->ad_Explode_Egg);
+		self.set (&qfields::think, game::Fn (fnum::ad_Explode_Egg));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
 		return;
 	}
 	// self.touch = ad_SUB_Null;
-	self.set (&qfields::touch, G->ad_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;
@@ -405,7 +407,7 @@ void ad_Hatch_Egg ()
 		// self.origin = self.oldorigin;
 		self.set (&qfields::origin, self->oldorigin);
 		// self.think = ad_Hatch_Egg;
-		self.set (&qfields::think, G->ad_Hatch_Egg);
+		self.set (&qfields::think, game::Fn (fnum::ad_Hatch_Egg));
 		// self.nextthink = time + 1 + random();
 		t0 = G->time + 1.0f;
 		t0 = t0 + qbi::random ();
@@ -441,7 +443,7 @@ void ad_Hatch_Egg ()
 		qc::ad_minion_voreling (self->oldorigin, self->enemy);
 	}
 	// self.think = ad_Explode_Egg;
-	self.set (&qfields::think, G->ad_Explode_Egg);
+	self.set (&qfields::think, game::Fn (fnum::ad_Explode_Egg));
 	// self.nextthink = time + 0.4;
 	self.set (&qfields::nextthink, G->time + 0.400000006f);
 	// };

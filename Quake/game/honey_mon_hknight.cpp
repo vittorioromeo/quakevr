@@ -25,6 +25,13 @@ namespace qb
 namespace fnum
 {
 constexpr int hell_knight_start = 8388;
+constexpr int hknight_stand1 = 5329;
+constexpr int hknight_walk1 = 5338;
+constexpr int hknight_run1 = 5358;
+constexpr int hknight_die = 5392;
+constexpr int hknight_magicc1 = 5420;
+constexpr int hknight_pain = 5497;
+constexpr int hknight_melee = 5498;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -75,19 +82,19 @@ void hell_knight_start ()
 		// n.health = 250;
 		Ent (n).set (&qfields::health, 250.0f);
 		// n.th_stand = hknight_stand1;
-		Ent (n).set (&qfields::th_stand, G->hknight_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::hknight_stand1));
 		// n.th_walk = hknight_walk1;
-		Ent (n).set (&qfields::th_walk, G->hknight_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::hknight_walk1));
 		// n.th_run = hknight_run1;
-		Ent (n).set (&qfields::th_run, G->hknight_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::hknight_run1));
 		// n.th_melee = hknight_melee;
-		Ent (n).set (&qfields::th_melee, G->hknight_melee);
+		Ent (n).set (&qfields::th_melee, game::Fn (fnum::hknight_melee));
 		// n.th_missile = hknight_magicc1;
-		Ent (n).set (&qfields::th_missile, G->hknight_magicc1);
+		Ent (n).set (&qfields::th_missile, game::Fn (fnum::hknight_magicc1));
 		// n.th_pain = hknight_pain;
-		Ent (n).set (&qfields::th_pain, G->hknight_pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::hknight_pain));
 		// n.th_die = hknight_die;
-		Ent (n).set (&qfields::th_die, G->hknight_die);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::hknight_die));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

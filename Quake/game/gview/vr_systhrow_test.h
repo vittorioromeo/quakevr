@@ -12,9 +12,7 @@ struct qgv_vr_systhrow_test
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[6377];
-	game::Fn barrel_explode; // 6409
-	int _6410[2208];
+	int _32[8586];
 	float vr_splinters_sent; // 8618
 	float vr_blood_sent; // 8619
 };

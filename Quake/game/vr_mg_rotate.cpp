@@ -149,7 +149,7 @@ void MG_rotate_object_tween_tick (float DeltaTime)
 		// self.state = RotateStateOn;
 		game::self ().set (&qfields::state, 2.0f);
 		// self.MG_tick = MG_rotate_object_continuously_tick;
-		game::self ().set (&qfields::MG_tick, G->MG_rotate_object_continuously_tick);
+		game::self ().set (&qfields::MG_tick, game::Fn (fnum::MG_rotate_object_continuously_tick));
 		// self.MG_tick(DeltaTime);
 		QCALLD (E (G->self)->MG_tick, DeltaTime);
 		// return;
@@ -196,7 +196,7 @@ void MG_rotate_object_continuously_use (Ent self)
 		case 0:
 			self.set (&qfields::state, 1.0f);
         // self.MG_tick = MG_rotate_object_tween_tick;
-			self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+			self.set (&qfields::MG_tick, game::Fn (fnum::MG_rotate_object_tween_tick));
         // self.distance = fabs(self.distance);
 			self.set (&qfields::distance, qbi::fabs (self->distance));
         // MG_RegisterFrameTickEntity(self);
@@ -207,7 +207,7 @@ void MG_rotate_object_continuously_use (Ent self)
 		case 1:
 			self.set (&qfields::state, 3.0f);
         // self.MG_tick = MG_rotate_object_tween_tick;
-			self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+			self.set (&qfields::MG_tick, game::Fn (fnum::MG_rotate_object_tween_tick));
         // self.distance = -fabs(self.distance);
 			t0 = 0.0f - qbi::fabs (self->distance);
 			self.set (&qfields::distance, t0);
@@ -217,7 +217,7 @@ void MG_rotate_object_continuously_use (Ent self)
 		case 2:
 			self.set (&qfields::state, 3.0f);
         // self.MG_tick = MG_rotate_object_tween_tick;
-			self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+			self.set (&qfields::MG_tick, game::Fn (fnum::MG_rotate_object_tween_tick));
         // self.distance = -fabs(self.distance);
 			t0 = 0.0f - qbi::fabs (self->distance);
 			self.set (&qfields::distance, t0);
@@ -227,7 +227,7 @@ void MG_rotate_object_continuously_use (Ent self)
 		case 3:
 			self.set (&qfields::state, 1.0f);
         // self.MG_tick = MG_rotate_object_tween_tick;
-			self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+			self.set (&qfields::MG_tick, game::Fn (fnum::MG_rotate_object_tween_tick));
         // self.distance = fabs(self.distance);
 			self.set (&qfields::distance, qbi::fabs (self->distance));
         // return;
@@ -293,9 +293,9 @@ void rotate_object_continuously (Ent self)
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// self.use = MG_rotate_object_continuously_use;
-	self.set (&qfields::use, G->MG_rotate_object_continuously_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_rotate_object_continuously_use));
 	// self.MG_tick = MG_rotate_object_continuously_tick;
-	self.set (&qfields::MG_tick, G->MG_rotate_object_continuously_tick);
+	self.set (&qfields::MG_tick, game::Fn (fnum::MG_rotate_object_continuously_tick));
 	// if(self.spawnflags & START_OFF)
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{

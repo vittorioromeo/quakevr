@@ -176,6 +176,7 @@ constexpr int ad_fred_explode = 15544;
 constexpr int ad_fred_die = 15545;
 constexpr int ad_monster_freddie = 15546;
 constexpr int ad_monster_edie = 15547;
+constexpr int ad_FreddieCheckAttack = 10279;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -542,7 +543,7 @@ void ad_fred_runframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_fred_runframe;
-	game::self ().set (&qfields::think, G->ad_fred_runframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_fred_runframe));
 	// ad_ai_run(self.distance);
 	qc::ad_ai_run (E (G->self)->distance);
 	// };
@@ -681,7 +682,7 @@ static void ad_fred_fswing11_act (Ent self)
 		t0 = QI (qc::ad_ai_checkmelee (self, self->ad_meleerange, qk::ad_MONAI_MELEEZTALL) != 0.0f);
 		if (t0)
 		{
-			self.set (&qfields::think, G->ad_fred_bswing1);
+			self.set (&qfields::think, game::Fn (fnum::ad_fred_bswing1));
 		}
 		// };
 	}
@@ -718,7 +719,7 @@ void ad_fred_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			t0 = t0 + t1;
 			self.set (&qfields::ad_pain_finished, t0);
 			// ad_fred_painb1();
-			game::playFrame (G->ad_fred_painb1);
+			game::playFrame (game::Fn (fnum::ad_fred_painb1));
 			// };
 			return;
 		}
@@ -733,7 +734,7 @@ void ad_fred_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_fred_pain1();
-			game::playFrame (G->ad_fred_pain1);
+			game::playFrame (game::Fn (fnum::ad_fred_pain1));
 		}
 		// };
 	}
@@ -806,7 +807,7 @@ void ad_fred_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// ad_fred_death1 ();
-		game::playFrame (G->ad_fred_death1);
+		game::playFrame (game::Fn (fnum::ad_fred_death1));
 	}
 	// };
 }
@@ -956,25 +957,25 @@ void ad_monster_freddie ()
 	// self.ad_steptype = ad_FS_TYPECUSTOM;
 	self.set (&qfields::ad_steptype, qk::ad_FS_TYPECUSTOM);
 	// self.ad_th_checkattack = ad_FreddieCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_FreddieCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_FreddieCheckAttack));
 	// self.ad_th_stand = ad_fred_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_fred_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_fred_stand1));
 	// self.ad_th_walk = ad_fred_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_fred_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_fred_walk1));
 	// self.ad_th_run = ad_fred_run;
-	self.set (&qfields::ad_th_run, G->ad_fred_run);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_fred_run));
 	// self.ad_th_melee = ad_fred_fswing1;  // Blade arm
-	self.set (&qfields::ad_th_melee, G->ad_fred_fswing1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_fred_fswing1));
 	// self.ad_th_missile = ad_fred_sfire1;  // Spike/Laser bolts
-	self.set (&qfields::ad_th_missile, G->ad_fred_sfire1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_fred_sfire1));
 	// self.ad_th_charge = ad_fred_sfire24;  // End of barrel weapon
-	self.set (&qfields::ad_th_charge, G->ad_fred_sfire24);
+	self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_fred_sfire24));
 	// self.ad_th_pain = ad_fred_pain;
-	self.set (&qfields::ad_th_pain, G->ad_fred_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_fred_pain));
 	// self.ad_th_die = ad_fred_die;
-	self.set (&qfields::ad_th_die, G->ad_fred_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_fred_die));
 	// self.ad_th_gibdie = ad_fred_explode;
-	self.set (&qfields::ad_th_gibdie, G->ad_fred_explode);
+	self.set (&qfields::ad_th_gibdie, game::Fn (fnum::ad_fred_explode));
 	// self.ad_classtype = ad_CT_MONFREDDIE;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONFREDDIE);
 	// self.ad_classgroup = ad_CG_OGRE;

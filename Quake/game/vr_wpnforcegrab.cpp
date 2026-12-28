@@ -67,6 +67,9 @@ constexpr int VR_Forcegrab_Launch = 982;
 constexpr int VR_Forcegrab_PortalTest = 983;
 constexpr int VR_Forcegrab_HandFrame = 984;
 constexpr int W_Frame_Forcegrab = 985;
+constexpr int VR_PickupObj_Handtouch = 826;
+constexpr int weapon_touch = 835;
+constexpr int VR_Carry_Handtouch = 1073;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -560,13 +563,14 @@ float VR_Grab_CanTake (Ent player, Ent e, float how)
 		}
 		const bool solid = e->solid != solidNot;
 		// A carry thing (a prop, a pickup object) with Carry on: by its carry (force: by its "forcegrab" prop key).
-		const bool carryThing = e->handtouch == G->VR_Carry_Handtouch || e->handtouch == G->VR_PickupObj_Handtouch;
+		const bool carryThing = e->handtouch == game::Fn (fnum::VR_Carry_Handtouch) ||
+		                        e->handtouch == game::Fn (fnum::VR_PickupObj_Handtouch);
 		if (carryThing && solid && qc::VR_Carry_On (e) != 0.0f)
 		{
 			return 1.0f;
 		}
 		// A thrown weapon, or a floating weapon pickup (never taken passively by body touch).
-		const bool weaponPickup = e->handtouch == G->weapon_touch;
+		const bool weaponPickup = e->handtouch == game::Fn (fnum::weapon_touch);
 		if ((QCPP_SEQ (e->classname, qstr::thrown_weapon) || weaponPickup) && solid)
 		{
 			return 1.0f;
@@ -586,7 +590,7 @@ float VR_Grab_CanTake (Ent player, Ent e, float how)
 	}
 	// A dropped thing (a prop, a pickup object, a thrown weapon), or a floating weapon pickup.
 	const bool dropped = ((int)e->flags & (int)qk::FL_FORCEGRABBABLE) != 0 || QCPP_SEQ (e->classname, qstr::thrown_weapon);
-	const bool weaponPickup = e->handtouch == G->weapon_touch;
+	const bool weaponPickup = e->handtouch == game::Fn (fnum::weapon_touch);
 	if ((!dropped && !weaponPickup) || e->solid == solidNot)
 	{
 		return 0.0f;
@@ -618,11 +622,12 @@ float VR_Grab_TouchPickup (Ent e)
 	{
 		return 0.0f;
 	}
-	if ((e->handtouch == G->VR_Carry_Handtouch || e->handtouch == G->VR_PickupObj_Handtouch) && qc::VR_Carry_On (e) != 0.0f)
+	if ((e->handtouch == game::Fn (fnum::VR_Carry_Handtouch) || e->handtouch == game::Fn (fnum::VR_PickupObj_Handtouch)) &&
+	    qc::VR_Carry_On (e) != 0.0f)
 	{
 		return 0.0f; // (taken by its carry: the carry thing's own row)
 	}
-	if (e->handtouch == G->weapon_touch && (G->deathmatch != 0.0f || G->coop != 0.0f))
+	if (e->handtouch == game::Fn (fnum::weapon_touch) && (G->deathmatch != 0.0f || G->coop != 0.0f))
 	{
 		return 0.0f;
 	}
@@ -1661,7 +1666,7 @@ void VR_Forcegrab_Launch (Ent self, Ent e, float xHand)
 	t1 = qc::crandom () * 60.0f;
 	QSETF (e, fld::avelocity_z, 103940, t1);
 	// e.think = VR_Forcegrab_FlightThink;
-	e.set (&qfields::think, G->VR_Forcegrab_FlightThink);
+	e.set (&qfields::think, game::Fn (fnum::VR_Forcegrab_FlightThink));
 	// e.nextthink = time;
 	e.set (&qfields::nextthink, G->time);
 	// setorigin(e, e.origin);

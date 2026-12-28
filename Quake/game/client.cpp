@@ -155,6 +155,24 @@ constexpr int VR_Headbutt_TargetNow = 2372;
 constexpr int VR_Headbutt_Hit = 2373;
 constexpr int PlayerVRMeleeHeadbutt = 2374;
 constexpr int PlayerVRMelee = 2375;
+constexpr int PlaceItem = 803;
+constexpr int SUB_Null = 879;
+constexpr int player_pain = 2563;
+constexpr int PlayerDie = 2573;
+constexpr int player_touch = 2637;
+constexpr int HIP_FireMjolnir = 2814;
+constexpr int W_FireAxe = 2816;
+constexpr int W_GunMelee = 2817;
+constexpr int W_SwordMelee = 2818;
+constexpr int W_ChainsawMelee = 2819;
+constexpr int W_FistMelee = 2821;
+constexpr int VR_EnemyGuns_Frame = 3551;
+constexpr int W_CrowbarMelee = 3560;
+constexpr int W_SuperAxeMelee = 3637;
+constexpr int VR_Crackles_AfterLoad = 3907;
+constexpr int Honey_UpdateSecrets = 8302;
+constexpr int info_stuffcmd_do = 8349;
+constexpr int VR_PoleMelee = 24510;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -619,7 +637,7 @@ void OnLoadGame ()
 	// VR_AM_AfterLoad(); // the armed monsters' row cache: the map's spawn filled it for another kind than the save's
 	qc::VR_AM_AfterLoad ();
 	// SUB_DoLater(VR_Crackles_AfterLoad, 0.1); // the torches' and fires' crackles started again (sounds are not saved)
-	qc::SUB_DoLater (G->VR_Crackles_AfterLoad, 0.100000001f);
+	qc::SUB_DoLater (game::Fn (fnum::VR_Crackles_AfterLoad), 0.100000001f);
 	// VR_Tips_Reapply(); // (TRIGGERED tips used before the save: shown again)
 	qc::VR_Tips_Reapply ();
 	// AD_LoadedGame(); // AD support: the loaded game's Evil skill choice, an older save's upgrades (vr_ad_player.qc)
@@ -669,7 +687,7 @@ void SetNewParms ()
 	if (QI (t0))
 	{
 		// SUB_DoLater(Honey_UpdateSecrets, 0.2);
-		qc::SUB_DoLater (G->Honey_UpdateSecrets, 0.200000003f);
+		qc::SUB_DoLater (game::Fn (fnum::Honey_UpdateSecrets), 0.200000003f);
 	}
 	// if(VR_GameUtil_InTutorialMap())
 	t0 = qc::VR_GameUtil_InTutorialMap () != 0.0f;
@@ -1852,9 +1870,9 @@ void changelevel_touch ()
 		return;
 	}
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.think = execute_changelevel;
-	game::self ().set (&qfields::think, G->execute_changelevel);
+	game::self ().set (&qfields::think, game::Fn (fnum::execute_changelevel));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f + VR_LevelExitFade ()); // (the view covered first)
 	// };
@@ -1879,7 +1897,7 @@ void trigger_changelevel (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = changelevel_touch;
-	self.set (&qfields::touch, G->changelevel_touch);
+	self.set (&qfields::touch, game::Fn (fnum::changelevel_touch));
 	// };
 }
 
@@ -2852,7 +2870,7 @@ void PutClientInServer ()
 	if (G->time < 2.0f)
 	{
 		// SUB_DoLater(info_stuffcmd_do, 0.1);
-		qc::SUB_DoLater (G->info_stuffcmd_do, 0.100000001f);
+		qc::SUB_DoLater (game::Fn (fnum::info_stuffcmd_do), 0.100000001f);
 	}
 	// VR_ItemUtil_EntClearItems(self);
 	qc::VR_ItemUtil_EntClearItems (G->self);
@@ -2874,9 +2892,9 @@ void PutClientInServer ()
 	// self.offhand_melee_attack_finished = time;
 	game::self ().set (&qfields::offhand_melee_attack_finished, G->time);
 	// self.th_pain = player_pain;
-	game::self ().set (&qfields::th_pain, G->player_pain);
+	game::self ().set (&qfields::th_pain, game::Fn (fnum::player_pain));
 	// self.th_die = PlayerDie;
-	game::self ().set (&qfields::th_die, G->PlayerDie);
+	game::self ().set (&qfields::th_die, game::Fn (fnum::PlayerDie));
 	// self.deadflag = DEAD_NO;
 	game::self ().set (&qfields::deadflag, 0.0f);
 	// self.pausetime = 0;
@@ -2903,7 +2921,7 @@ void PutClientInServer ()
 	// self.fixangle = TRUE;        // turn this way immediately
 	game::self ().set (&qfields::fixangle, 1.0f);
 	// self.touch = player_touch;
-	game::self ().set (&qfields::touch, G->player_touch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::player_touch));
 	// setmodel(self, "progs/eyes.mdl");
 	bi::setmodel (G->self, qstr::progs_eyes_mdl);
 	// modelindex_eyes = self.modelindex;
@@ -3069,7 +3087,7 @@ void SpawnAllAmmoBoxWeapons (Ent p)
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (e)->think != G->PlaceItem;
+			t1 = E (e)->think != game::Fn (fnum::PlaceItem);
 		}
 		if (t0 && t1)
 		{
@@ -3234,7 +3252,7 @@ void NextLevel ()
 	if (E (o)->nextthink < G->time)
 	{
 		// o.think = execute_changelevel;
-		Ent (o).set (&qfields::think, G->execute_changelevel);
+		Ent (o).set (&qfields::think, game::Fn (fnum::execute_changelevel));
 		// o.nextthink = time + 0.1;
 		Ent (o).set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -4519,9 +4537,9 @@ void PlayerPostThink ()
 	// VR_Chainsaw_Frame(cVR_OffHand);
 	qc::VR_Chainsaw_Frame (qk::cVR_OffHand);
 	// VR_PropFire_With(cVR_MainHand, VR_EnemyGuns_Frame); // QVR: the grunts' burst rifles' bursts (vr_enemyguns.qc), on a gun
-	qc::VR_PropFire_With (qk::cVR_MainHand, G->VR_EnemyGuns_Frame);
+	qc::VR_PropFire_With (qk::cVR_MainHand, game::Fn (fnum::VR_EnemyGuns_Frame));
 	// VR_PropFire_With(cVR_OffHand, VR_EnemyGuns_Frame);  // stuck in a body that the hand drives too (vr_propfire.qc)
-	qc::VR_PropFire_With (qk::cVR_OffHand, G->VR_EnemyGuns_Frame);
+	qc::VR_PropFire_With (qk::cVR_OffHand, game::Fn (fnum::VR_EnemyGuns_Frame));
 	// VR_ShotImpacts(); // QVR: projectiles fired from inside what they hit meet it (weapons.qc)
 	qc::VR_ShotImpacts ();
 	// float crushCushion = FALSE;
@@ -5707,40 +5725,40 @@ void VR_Melee_Deal (float xHand)
 			if (QI (t4))
 			{
 				// DoXHandMeleeImpl(xHand, "", VR_PoleMelee);
-				qc::DoXHandMeleeImpl (xHand, qstr::empty, G->VR_PoleMelee);
+				qc::DoXHandMeleeImpl (xHand, qstr::empty, game::Fn (fnum::VR_PoleMelee));
 				// else if(!DoXHandMelee(xHand, WID_FIST, "", W_FistMelee))
 			}
 			else
 			{
-				t4 = qc::DoXHandMelee (xHand, 0.0f, qstr::empty, G->W_FistMelee);
+				t4 = qc::DoXHandMelee (xHand, 0.0f, qstr::empty, game::Fn (fnum::W_FistMelee));
 				if (!QI (t4))
 				{
 					// if(!DoXHandMelee(xHand, WID_AXE, "", W_FireAxe))
-					t4 = qc::DoXHandMelee (xHand, 2.0f, qstr::empty, G->W_FireAxe);
+					t4 = qc::DoXHandMelee (xHand, 2.0f, qstr::empty, game::Fn (fnum::W_FireAxe));
 					if (!QI (t4))
 					{
 						// if(!DoXHandMelee(xHand, WID_MJOLNIR, "", HIP_FireMjolnir))
-						t4 = qc::DoXHandMelee (xHand, 3.0f, qstr::empty, G->HIP_FireMjolnir);
+						t4 = qc::DoXHandMelee (xHand, 3.0f, qstr::empty, game::Fn (fnum::HIP_FireMjolnir));
 						if (!QI (t4))
 						{
 							// if(!DoXHandMelee(xHand, WID_SWORD, "", W_SwordMelee))
-							t4 = qc::DoXHandMelee (xHand, 13.0f, qstr::empty, G->W_SwordMelee);
+							t4 = qc::DoXHandMelee (xHand, 13.0f, qstr::empty, game::Fn (fnum::W_SwordMelee));
 							if (!QI (t4))
 							{
 								// if(!DoXHandMelee(xHand, WID_CHAINSAW, "", W_ChainsawMelee))
-								t4 = qc::DoXHandMelee (xHand, 14.0f, qstr::empty, G->W_ChainsawMelee);
+								t4 = qc::DoXHandMelee (xHand, 14.0f, qstr::empty, game::Fn (fnum::W_ChainsawMelee));
 								if (!QI (t4))
 								{
 									// if(!DoXHandMelee(xHand, WID_CROWBAR, "", W_CrowbarMelee))
-									t4 = qc::DoXHandMelee (xHand, 17.0f, qstr::empty, G->W_CrowbarMelee);
+									t4 = qc::DoXHandMelee (xHand, 17.0f, qstr::empty, game::Fn (fnum::W_CrowbarMelee));
 									if (!QI (t4))
 									{
 										// if(!DoXHandMelee(xHand, WID_SUPERAXE, "", W_SuperAxeMelee)) // vr_mg3_weapons.qc
-										t4 = qc::DoXHandMelee (xHand, 18.0f, qstr::empty, G->W_SuperAxeMelee);
+										t4 = qc::DoXHandMelee (xHand, 18.0f, qstr::empty, game::Fn (fnum::W_SuperAxeMelee));
 										if (!QI (t4))
 										{
 											// DoXHandMeleeImpl(xHand, "", W_GunMelee);
-											qc::DoXHandMeleeImpl (xHand, qstr::empty, G->W_GunMelee);
+											qc::DoXHandMeleeImpl (xHand, qstr::empty, game::Fn (fnum::W_GunMelee));
 										}
 										// vr_melee_blowhand = 0;
 									}

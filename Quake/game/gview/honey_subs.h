@@ -7,8 +7,6 @@
 
 struct qgv_honey_subs
 {
-	int _0[5520];
-	game::Fn SUB_CalcMoveDone; // 5520
 };
 
 #endif

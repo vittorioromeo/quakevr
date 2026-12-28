@@ -364,9 +364,9 @@ void scourge_think (Ent self)
 		// trig.lastvictim = self;
 		Ent (trig).set (&qfields::lastvictim, self);
 		// trig.think = ScourgeTriggerThink;
-		Ent (trig).set (&qfields::think, G->ScourgeTriggerThink);
+		Ent (trig).set (&qfields::think, game::Fn (fnum::ScourgeTriggerThink));
 		// trig.touch = ScourgeTriggerTouch;
-		Ent (trig).set (&qfields::touch, G->ScourgeTriggerTouch);
+		Ent (trig).set (&qfields::touch, game::Fn (fnum::ScourgeTriggerTouch));
 		// trig.nextthink = time + 0.1 + random();
 		t0 = G->time + 0.100000001f;
 		t0 = t0 + qbi::random ();
@@ -612,7 +612,7 @@ void scourge_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 2.0;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// scourge_pain1();
-	game::playFrame (G->scourge_pain1, self);
+	game::playFrame (game::Fn (fnum::scourge_pain1), self);
 	// };
 }
 
@@ -686,7 +686,7 @@ void scourge_die ()
 	// sound(self, CHAN_VOICE, "scourge/pain2.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::scourge_pain2_wav, 1.0f, qk::ATTN_NORM);
 	// scourge_die1();
-	game::playFrame (G->scourge_die1, self);
+	game::playFrame (game::Fn (fnum::scourge_die1), self);
 	// };
 }
 
@@ -696,7 +696,7 @@ void scourge_melee (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee);
 	// scourge_melee1();
-	game::playFrame (G->scourge_melee1, self);
+	game::playFrame (game::Fn (fnum::scourge_melee1), self);
 	// SUB_AttackFinished (2*random());
 	QCPP_BUILTIN (374593, 0, 7); // random
 	qc::SUB_AttackFinished (self, 2.0f * F (OFS_RETURN));
@@ -781,13 +781,13 @@ void ScourgeTriggerTouch ()
 			if (QI (t1))
 			{
 				// scourge_strafeleft1();
-				game::playFrame (G->scourge_strafeleft1);
+				game::playFrame (game::Fn (fnum::scourge_strafeleft1));
 				// else
 				// scourge_straferight1();
 			}
 			else
 			{
-				game::playFrame (G->scourge_straferight1);
+				game::playFrame (game::Fn (fnum::scourge_straferight1));
 				// self = tempent;
 			}
 		}
@@ -878,19 +878,19 @@ void monster_scourge (Ent self)
 	// self.health = 300;
 	self.set (&qfields::health, 300.0f);
 	// self.th_stand = scourge_stand1;
-	self.set (&qfields::th_stand, G->scourge_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::scourge_stand1));
 	// self.th_walk = scourge_walk1;
-	self.set (&qfields::th_walk, G->scourge_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::scourge_walk1));
 	// self.th_run = scourge_run1;
-	self.set (&qfields::th_run, G->scourge_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::scourge_run1));
 	// self.th_pain = scourge_pain;
-	self.set (&qfields::th_pain, G->scourge_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::scourge_pain));
 	// self.th_die = scourge_die;
-	self.set (&qfields::th_die, G->scourge_die);
+	self.set (&qfields::th_die, game::Fn (fnum::scourge_die));
 	// self.th_melee = scourge_melee;
-	self.set (&qfields::th_melee, G->scourge_melee);
+	self.set (&qfields::th_melee, game::Fn (fnum::scourge_melee));
 	// self.th_missile = scourge_atk1;
-	self.set (&qfields::th_missile, G->scourge_atk1);
+	self.set (&qfields::th_missile, game::Fn (fnum::scourge_atk1));
 	// self.yaw_speed = 60;
 	self.set (&qfields::yaw_speed, 60.0f);
 	// self.attack_state = AS_DODGING;
@@ -982,7 +982,7 @@ static constexpr game::Frame frames_hip_mon_scrge[] = {
 	{fnum::scourge_melee8, 27, fnum::scourge_melee9, [] (Ent self) { qc::ai_face (self); }}, // $sting8.asc
 	{fnum::scourge_melee9, 28, fnum::scourge_melee10, [] (Ent self) { qc::ai_face (self); }}, // $sting9.asc
 	{fnum::scourge_melee10, 29, fnum::scourge_melee11, [] (Ent self) { qc::ai_face (self); }}, // $sting10.asc
-	{fnum::scourge_melee11, 30, fnum::scourge_run1, [] (Ent self) { QCPP_VM (); qc::ai_face (self); qc::SUB_CheckRefire (self, G->scourge_melee1); }}, // $sting11.asc
+	{fnum::scourge_melee11, 30, fnum::scourge_run1, [] (Ent self) { QCPP_VM (); qc::ai_face (self); qc::SUB_CheckRefire (self, game::Fn (fnum::scourge_melee1)); }}, // $sting11.asc
 
 	// hip_mon_scrge.qc:291
 	{fnum::scourge_pain1, 31, fnum::scourge_pain2, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::scourge_think (self); }}, // $pain1.asc

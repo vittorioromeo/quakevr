@@ -26,24 +26,10 @@ struct qgv_ad_ad_lights
 	float ad_mapstyle_start; // 24086
 	int _24087[737];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[667];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[711];
+	int _24825[1379];
 	int ad_DPP_BURSTFLAME; // 26204
 	int _26205[1004];
 	int ad_light_style_str[64]; // 27209
-	game::Fn ad_play_light_sound; // 27273
-	int _27274[6];
-	game::Fn ad_light_on; // 27280
-	game::Fn ad_light_off; // 27281
-	game::Fn ad_light_customstyle_finish; // 27282
-	int _27283[1];
-	game::Fn ad_light_torch_on; // 27284
-	game::Fn ad_light_torch_off; // 27285
-	int _27286[1];
-	game::Fn ad_light_candle_on; // 27287
-	game::Fn ad_light_candle_off; // 27288
-	game::Fn ad_light_candle_setup; // 27289
 };
 
 #endif

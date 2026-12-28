@@ -18,64 +18,13 @@ struct qgv_ad_ad_mon_minotaur
 	glm::vec3 v_right; // 65
 	int _68[23830];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[819];
+	int _23899[947];
 	int ad_SOUND_PLASMA_HIT; // 24846
 	int _24847[94];
 	int ad_MODEL_PROJ_MBALL; // 24941
 	int ad_MODEL_PROJ_MPLASMA; // 24942
 	int ad_MODEL_PROJ_MPOISON; // 24943
 	int ad_MODEL_PROJ_MBLOOD; // 24944
-	int _24945[1694];
-	game::Fn ad_MinotaurCheckAttack; // 26639
-	int _26640[6500];
-	game::Fn ad_mino_stand1; // 33140
-	int _33141[11];
-	game::Fn ad_mino_walk1; // 33152
-	int _33153[11];
-	game::Fn ad_mino_run; // 33164
-	game::Fn ad_mino_rage1; // 33165
-	int _33166[5];
-	game::Fn ad_mino_run1; // 33171
-	int _33172[11];
-	game::Fn ad_mino_howl1; // 33183
-	int _33184[12];
-	game::Fn ad_mino_slapL1; // 33196
-	int _33197[5];
-	game::Fn ad_mino_slapR1; // 33202
-	int _33203[5];
-	game::Fn ad_mino_gore1; // 33208
-	int _33209[5];
-	game::Fn ad_mino_melee; // 33214
-	game::Fn ad_mino_JumpTouch; // 33215
-	game::Fn ad_mino_jump1; // 33216
-	int _33217[2];
-	game::Fn ad_mino_jump4; // 33219
-	int _33220[4];
-	game::Fn ad_mino_jump10; // 33224
-	int _33225[8];
-	game::Fn ad_mino_magic1; // 33233
-	int _33234[6];
-	game::Fn ad_mino_magic8; // 33240
-	int _33241[10];
-	game::Fn ad_mino_summon1; // 33251
-	int _33252[17];
-	game::Fn ad_mino_magic; // 33269
-	int _33270[1];
-	game::Fn ad_mino_charge1; // 33271
-	int _33272[5];
-	game::Fn ad_mino_charge; // 33277
-	game::Fn ad_mino_pain1; // 33278
-	int _33279[7];
-	game::Fn ad_mino_shake1; // 33286
-	int _33287[9];
-	game::Fn ad_mino_pain; // 33296
-	game::Fn ad_mino_death1; // 33297
-	int _33298[13];
-	game::Fn ad_mino_die; // 33311
 };
 
 #endif

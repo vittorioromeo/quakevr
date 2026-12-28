@@ -89,6 +89,8 @@ constexpr int VR_AgArmor_PelletsClear = 3488;
 constexpr int VR_AgArmor_PelletAdd = 3489;
 constexpr int VR_AgArmor_Guard = 3490;
 constexpr int VR_AgArmor_Damage = 3491;
+constexpr int SUB_Null = 879;
+constexpr int forcegrabbable_touch = 3016;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1627,7 +1629,7 @@ void VR_AgArmor_DebrisGrabbed (Ent h)
 	// h.alpha = 1;
 	h.set (&qfields::alpha, 1.0f);
 	// h.think = VR_AgArmor_DebrisFade;
-	h.set (&qfields::think, G->VR_AgArmor_DebrisFade);
+	h.set (&qfields::think, game::Fn (fnum::VR_AgArmor_DebrisFade));
 	// h.nextthink = time + VR_AgArmor_DebrisTime();
 	F (OFS_RETURN) = qc::VR_AgArmor_DebrisTime ();
 	h.set (&qfields::nextthink, G->time + F (OFS_RETURN));
@@ -1679,9 +1681,9 @@ Ent VR_AgArmor_DebrisOf (Str m, float type, float i, glm::vec3 at, glm::vec3 ang
 	// h.solid = SOLID_NOT_BUT_TOUCHABLE;
 	Ent (h).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// h.handtouch = SUB_Null;
-	Ent (h).set (&qfields::handtouch, G->SUB_Null);
+	Ent (h).set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// h.touch = forcegrabbable_touch;
-	Ent (h).set (&qfields::touch, G->forcegrabbable_touch);
+	Ent (h).set (&qfields::touch, game::Fn (fnum::forcegrabbable_touch));
 	// h.throwhit = QVR_THROWHIT_HIT;
 	Ent (h).set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// SetThrownWeaponDealDamage(h, FALSE);
@@ -1711,7 +1713,7 @@ Ent VR_AgArmor_DebrisOf (Str m, float type, float i, glm::vec3 at, glm::vec3 ang
 	v0.z = t2;
 	Ent (h).set (&qfields::vr_spin, v0);
 	// h.think = VR_AgArmor_DebrisFade;
-	Ent (h).set (&qfields::think, G->VR_AgArmor_DebrisFade);
+	Ent (h).set (&qfields::think, game::Fn (fnum::VR_AgArmor_DebrisFade));
 	// h.nextthink = time + VR_AgArmor_DebrisTime();
 	F (OFS_RETURN) = qc::VR_AgArmor_DebrisTime ();
 	Ent (h).set (&qfields::nextthink, G->time + F (OFS_RETURN));

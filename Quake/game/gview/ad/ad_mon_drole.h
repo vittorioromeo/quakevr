@@ -16,37 +16,6 @@ struct qgv_ad_ad_mon_drole
 	int _23899[1015];
 	int ad_MODEL_PROJ_DROLE; // 24914
 	int ad_MODEL_PROJ_DROLEGRN; // 24915
-	int _24916[1724];
-	game::Fn ad_DroleCheckAttack; // 26640
-	int _26641[4685];
-	game::Fn ad_drole_standA1; // 31326
-	int _31327[29];
-	game::Fn ad_drole_standB1; // 31356
-	int _31357[39];
-	game::Fn ad_drole_standC1; // 31396
-	int _31397[29];
-	game::Fn ad_drole_walk1; // 31426
-	int _31427[7];
-	game::Fn ad_drole_run; // 31434
-	game::Fn ad_drole_rage1; // 31435
-	int _31436[7];
-	game::Fn ad_drole_run1; // 31443
-	int _31444[9];
-	game::Fn ad_drole_clawL1; // 31453
-	game::Fn ad_drole_clawR1; // 31454
-	int _31455[30];
-	game::Fn ad_drole_melee; // 31485
-	game::Fn ad_drole_rocket1; // 31486
-	int _31487[3];
-	game::Fn ad_drole_fire; // 31490
-	game::Fn ad_drole_magic1; // 31491
-	int _31492[8];
-	game::Fn ad_drole_pain1; // 31500
-	int _31501[5];
-	game::Fn ad_drole_pain; // 31506
-	game::Fn ad_drole_death1; // 31507
-	int _31508[25];
-	game::Fn ad_drole_die; // 31533
 };
 
 #endif

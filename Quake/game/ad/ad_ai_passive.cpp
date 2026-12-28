@@ -32,6 +32,7 @@ constexpr int ad_check_passivestate_system = 10107;
 constexpr int ad_change_passivestate = 10108;
 constexpr int ad_trigger_monsterpassivestate_use = 10109;
 constexpr int ad_trigger_monsterpassivestate = 10110;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -402,10 +403,10 @@ void ad_trigger_monsterpassivestate (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_monsterpassivestate_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_monsterpassivestate_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_monsterpassivestate_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };

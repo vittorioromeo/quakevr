@@ -12,27 +12,10 @@ struct qgv_ad_ad_traps_pendulum
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[23992];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1467];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[2229];
+	int _32[27690];
 	glm::vec3 ad_pend_X[26]; // 27722
 	glm::vec3 ad_pend_Y[26]; // 27800
 	glm::vec3 ad_pend_short[26]; // 27878
-	int _27956[1];
-	game::Fn ad_pend_idle1; // 27957
-	game::Fn ad_pend_idle21; // 27958
-	game::Fn ad_pend_swing1; // 27959
-	int _27960[11];
-	game::Fn ad_pend_swing13; // 27971
-	int _27972[13];
-	game::Fn ad_trap_pendulum_touch; // 27985
-	int _27986[1];
-	game::Fn ad_trap_pendulum_use; // 27987
-	game::Fn ad_trap_pendulum_on; // 27988
-	game::Fn ad_trap_pendulum_off; // 27989
-	game::Fn ad_trap_pendulum_disable; // 27990
 };
 
 #endif

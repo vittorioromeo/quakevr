@@ -38,19 +38,11 @@ struct qgv_vr_pickup_test
 	float cvarh_vr_pickup_prop_models; // 3116
 	int _3117[1];
 	float cvarh_vr_pickup_test; // 3118
-	int _3119[2353];
-	game::Fn weapon_item_think; // 5472
-	int _5473[668];
+	int _3119[3022];
 	float forcegrabCatching; // 6141
-	int _6142[234];
-	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[9078];
+	int _6142[9313];
 	float vr_pickuptest_view; // 15455
-	int _15456[2];
-	game::Fn VR_PickupTest_Report; // 15458
-	int _15459[8];
-	game::Fn VR_PickupTest_Watch; // 15467
-	int _15468[7];
+	int _15456[19];
 	game::Ent vr_classtest_spawner; // 15475
 	int _15476[6];
 	float keytip_step; // 15482

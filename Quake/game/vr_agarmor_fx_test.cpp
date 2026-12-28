@@ -39,6 +39,8 @@ constexpr int VR_AFT_RightLegWear = 4420;
 constexpr int VR_AFT_Run = 4421;
 constexpr int VR_AgArmor_FxTestEnd = 4422;
 constexpr int VR_AgArmor_FxTestFrame = 4423;
+constexpr int SUB_Null = 879;
+constexpr int VR_Carry_Handtouch = 1073;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -594,12 +596,12 @@ void VR_AFT_Run (Ent p)
 	if (QI (t0))
 	{
 		// h.handtouch == VR_Carry_Handtouch && h.carry_use == SUB_Null && !VR_Carry_IsCollectable(h, TRUE) && h.size != '0 0 0',
-		t1 = E (h)->handtouch == G->VR_Carry_Handtouch;
+		t1 = E (h)->handtouch == game::Fn (fnum::VR_Carry_Handtouch);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = E (h)->carry_use == G->SUB_Null;
+		t1 = E (h)->carry_use == game::Fn (fnum::SUB_Null);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))

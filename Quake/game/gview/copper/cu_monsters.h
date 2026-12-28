@@ -35,31 +35,6 @@ struct qgv_copper_cu_monsters
 	int _47741[3];
 	game::Ent cu_sight_entity; // 47744
 	float cu_sight_entity_time; // 47745
-	int _47746[191];
-	game::Fn cu_SUB_Null; // 47937
-	game::Fn cu_SUB_Remove; // 47938
-	int _47939[29];
-	game::Fn cu_SUB_UseTargetsGo; // 47968
-	int _47969[25];
-	game::Fn cu_CheckAttack; // 47994
-	int _47995[2];
-	game::Fn cu_FoundTarget; // 47997
-	int _47998[370];
-	game::Fn cu_monster_spawnsetup_go; // 48368
-	int _48369[5];
-	game::Fn cu_mon_spawner_tryspawn; // 48374
-	int _48375[2];
-	game::Fn cu_monster_use; // 48377
-	int _48378[4];
-	game::Fn cu_walkmonster_start_go; // 48382
-	int _48383[1];
-	game::Fn cu_flymonster_start_go; // 48384
-	int _48385[1];
-	game::Fn cu_swimmonster_start_go; // 48386
-	int _48387[2];
-	game::Fn cu_nomonster_sleep; // 48389
-	game::Fn cu_nomonster_find; // 48390
-	game::Fn cu_nomonster_go; // 48391
 };
 
 #endif

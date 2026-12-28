@@ -54,6 +54,9 @@ constexpr int ad_tbaby_die1 = 12733;
 constexpr int ad_tbaby_finaldeath = 12734;
 constexpr int ad_tbaby_die = 12735;
 constexpr int ad_monster_tarbaby = 12736;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SpawnCheckAttack = 10305;
+constexpr int ad_monster_start = 10490;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -104,7 +107,7 @@ void ad_tbaby_standframe ()
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = ad_tbaby_standframe;
 	}
-	game::self ().set (&qfields::think, G->ad_tbaby_standframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_tbaby_standframe));
 	// if (self.ad_walkframe < 5) self.frame = $walk1 + self.ad_walkframe;
 	if (E (G->self)->ad_walkframe < 5.0f)
 	{
@@ -150,7 +153,7 @@ void ad_tbaby_walkframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_tbaby_walkframe;
-	game::self ().set (&qfields::think, G->ad_tbaby_walkframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_tbaby_walkframe));
 	// if (self.ad_walkframe == 0) ad_monster_idle_sound();
 	if (E (G->self)->ad_walkframe == 0.0f)
 	{
@@ -201,7 +204,7 @@ void ad_tbaby_runframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_tbaby_runframe;
-	game::self ().set (&qfields::think, G->ad_tbaby_runframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_tbaby_runframe));
 	// self.frame = $run1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, 25.0f + E (G->self)->ad_walkframe);
 	// self.ad_walkframe = self.ad_walkframe + 1;
@@ -305,7 +308,7 @@ void ad_Tar_JumpTouch ()
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = ad_SUB_Null;
-			game::self ().set (&qfields::touch, G->ad_SUB_Null);
+			game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 			// self.think = self.ad_th_run;
 			game::self ().set (&qfields::think, E (G->self)->ad_th_run);
 			// self.movetype = ad_MOVETYPE_STEP;
@@ -317,7 +320,7 @@ void ad_Tar_JumpTouch ()
 		return;
 	}
 	// self.touch = ad_SUB_Null;
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// if (self.spawnflags & ad_MON_TARBYLESSJUMP) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_TARBYLESSJUMP) != 0.0f)
 	{
@@ -367,7 +370,7 @@ static void ad_tbaby_jump5_act (Ent self)
 	// self.movetype = ad_MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.touch = ad_Tar_JumpTouch;
-	self.set (&qfields::touch, G->ad_Tar_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_Tar_JumpTouch));
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
@@ -477,7 +480,7 @@ void ad_tbaby_die1 (Ent self)
 	// self.frame = $exp;
 	self.set (&qfields::frame, 60.0f);
 	// self.think = ad_tbaby_explode;
-	self.set (&qfields::think, G->ad_tbaby_explode);
+	self.set (&qfields::think, game::Fn (fnum::ad_tbaby_explode));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -610,23 +613,23 @@ void ad_monster_tarbaby ()
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_SpawnCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_SpawnCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_SpawnCheckAttack));
 	// self.ad_th_stand = ad_tbaby_stand1;
-	game::self ().set (&qfields::ad_th_stand, G->ad_tbaby_stand1);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_tbaby_stand1));
 	// self.ad_th_walk = ad_tbaby_walk1;
-	game::self ().set (&qfields::ad_th_walk, G->ad_tbaby_walk1);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_tbaby_walk1));
 	// self.ad_th_run = ad_tbaby_run1;
-	game::self ().set (&qfields::ad_th_run, G->ad_tbaby_run1);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_tbaby_run1));
 	// self.ad_th_jump = ad_tbaby_jump1;
-	game::self ().set (&qfields::ad_th_jump, G->ad_tbaby_jump1);
+	game::self ().set (&qfields::ad_th_jump, game::Fn (fnum::ad_tbaby_jump1));
 	// self.ad_th_jumpexit = ad_tbaby_jump5;
-	game::self ().set (&qfields::ad_th_jumpexit, G->ad_tbaby_jump5);
+	game::self ().set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_tbaby_jump5));
 	// self.ad_th_melee = ad_tbaby_jump1;
-	game::self ().set (&qfields::ad_th_melee, G->ad_tbaby_jump1);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_tbaby_jump1));
 	// self.ad_th_pain = ad_tbaby_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_tbaby_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_tbaby_pain));
 	// self.ad_th_die = ad_tbaby_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_tbaby_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_tbaby_die));
 	// self.ad_classtype = ad_CT_MONSPAWN;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONSPAWN);
 	// self.ad_classgroup = ad_CG_SPAWN;
@@ -642,7 +645,7 @@ void ad_monster_tarbaby ()
 		t0 = t0 + QF (t1);
 		game::self ().set (&qfields::nextthink, t0);
 		// self.think = ad_monster_start;
-		game::self ().set (&qfields::think, G->ad_monster_start);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_monster_start));
 		// };
 		return;
 	}

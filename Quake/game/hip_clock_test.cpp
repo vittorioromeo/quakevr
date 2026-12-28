@@ -14,6 +14,14 @@
 
 #include "Zancle/Base/Strcmp.hpp"
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int light_use = 2404;
+constexpr int clock_think = 6493;
+constexpr int clock_firstthink = 6494;
+} // namespace fnum
+
 #ifdef QVR_TESTS
 
 namespace
@@ -72,14 +80,14 @@ void HipClock_Test ()
 	const Ent lamp = game::bi::spawn ();
 	lamp.set (&qfields::targetname, Str::engine ("hipclock_t"));
 	lamp.set (&qfields::style, 63.0f);
-	lamp.set (&qfields::use, Fn (g.light_use));
+	lamp.set (&qfields::use, Fn (Fn (fnum::light_use)));
 
 	g.self = clock;
 	qc::func_clock (game::self ());
 	g.self = self0;
 	unsigned fieldHash = hashFields (2166136261u, clock);
 	check (!ZA_STRCMP (clock.str (&qfields::classname).c_str (), "clock"), "its classname is clock");
-	check (clock.fn (&qfields::think) == Fn (g.clock_firstthink), "its first think is clock_firstthink");
+	check (clock.fn (&qfields::think) == Fn (Fn (fnum::clock_firstthink)), "its first think is clock_firstthink");
 	check (clock->nextthink == time0 + 0.1f && clock->ltime == time0, "it thinks in 0.1 s, its last angle the time");
 	check (clock->count == 60.0f && clock->cnt == startAt * 5.0f, "a turn a minute, started at cnt x count / 12");
 	const glm::vec3 dir = clock->movedir; // (yaw 90: SetMovedir's forward (0 1 0), turned to the hand's axis)
@@ -103,7 +111,7 @@ void HipClock_Test ()
 		if (QI (clock->ltime) != QI (ang) || QI (clock->angles.x) != QI (want.x) ||
 		    QI (clock->angles.y) != QI (want.y) || QI (clock->angles.z) != QI (want.z))
 			++badAngles;
-		if (clock->nextthink != t + 1.0f || clock.fn (&qfields::think) != Fn (g.clock_think))
+		if (clock->nextthink != t + 1.0f || clock.fn (&qfields::think) != Fn (Fn (fnum::clock_think)))
 			++badThinks;
 		passes += last > ang;
 		fires += lamp->spawnflags != lit;

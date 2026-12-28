@@ -17,15 +17,6 @@ struct qgv_copper_cu_item_backpack
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[47091];
 	game::Str cu_string_null; // 47725
-	int _47726[337];
-	game::Fn cu_ItemDespawnBlink; // 48063
-	int _48064[56];
-	game::Fn cu_BackpackTouch; // 48120
-	game::Fn cu_BackpackAutoTouch; // 48121
-	int _48122[25];
-	game::Fn cu_W_SelectBestWeapon; // 48147
-	int _48148[8];
-	game::Fn cu_W_SetCurrentAmmo; // 48156
 };
 
 #endif

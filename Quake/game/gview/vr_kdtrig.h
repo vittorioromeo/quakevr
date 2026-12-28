@@ -199,8 +199,6 @@ struct qgv_vr_kdtrig
 	float vr_kdt_trial_push; // 23355
 	float vr_kdt_trial_downs; // 23356
 	float vr_kdt_trial_staggers; // 23357
-	int _23358[9];
-	game::Fn VR_KdTrig_TrialThink; // 23367
 };
 
 #endif

@@ -71,6 +71,8 @@ constexpr int ad_trap_pendlong = 11418;
 constexpr int ad_trap_pendlongx = 11419;
 constexpr int ad_trap_pendshort = 11420;
 constexpr int ad_trap_pendshortx = 11421;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -273,14 +275,14 @@ static void ad_pend_swing1_act (Ent self)
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.think = ad_pend_idle1;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
-		self.set (&qfields::think, G->ad_pend_idle1);
+		self.set (&qfields::think, game::Fn (fnum::ad_pend_idle1));
 		// };
 		return;
 	}
 	// else if (self.state == ad_STATE_OFF) self.think = ad_pend_idle1;
 	if (self->state == qk::ad_STATE_OFF)
 	{
-		self.set (&qfields::think, G->ad_pend_idle1);
+		self.set (&qfields::think, game::Fn (fnum::ad_pend_idle1));
 		// };
 		return;
 	}
@@ -298,7 +300,7 @@ static void ad_pend_swing1_act (Ent self)
 		// self.state = ad_STATE_OFF;
 		self.set (&qfields::state, qk::ad_STATE_OFF);
 		// self.think = ad_pend_idle1;
-		self.set (&qfields::think, G->ad_pend_idle1);
+		self.set (&qfields::think, game::Fn (fnum::ad_pend_idle1));
 		// };
 		return;
 	}
@@ -334,14 +336,14 @@ static void ad_pend_swing21_act (Ent self)
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.think = ad_pend_idle21;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
-		self.set (&qfields::think, G->ad_pend_idle21);
+		self.set (&qfields::think, game::Fn (fnum::ad_pend_idle21));
 		// };
 		return;
 	}
 	// else if (self.state == ad_STATE_OFF) self.think = ad_pend_idle21;
 	if (self->state == qk::ad_STATE_OFF)
 	{
-		self.set (&qfields::think, G->ad_pend_idle21);
+		self.set (&qfields::think, game::Fn (fnum::ad_pend_idle21));
 		// };
 		return;
 	}
@@ -359,7 +361,7 @@ static void ad_pend_swing21_act (Ent self)
 		// self.state = ad_STATE_OFF;
 		self.set (&qfields::state, qk::ad_STATE_OFF);
 		// self.think = ad_pend_idle21;
-		self.set (&qfields::think, G->ad_pend_idle21);
+		self.set (&qfields::think, game::Fn (fnum::ad_pend_idle21));
 		// };
 		return;
 	}
@@ -478,12 +480,12 @@ void ad_trap_pendulum_fire (Ent self)
 	// if (self.frame == 0) self.think = ad_pend_swing1;
 	if (self->frame == 0.0f)
 	{
-		self.set (&qfields::think, G->ad_pend_swing1);
+		self.set (&qfields::think, game::Fn (fnum::ad_pend_swing1));
 		// else self.think = ad_pend_swing13;
 	}
 	else
 	{
-		self.set (&qfields::think, G->ad_pend_swing13);
+		self.set (&qfields::think, game::Fn (fnum::ad_pend_swing13));
 		// self.nextthink = time + 0.01 + self.wait;
 	}
 	t0 = QI ((G->time + 0.00999999978f) + self->wait);
@@ -564,7 +566,7 @@ void ad_trap_pendulum_off (Ent self)
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// };
 }
 
@@ -662,18 +664,18 @@ void ad_trap_pendlong ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_trap_pendulum_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_trap_pendulum_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_trap_pendulum_on));
 	// self.ad_estate_off = ad_trap_pendulum_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_trap_pendulum_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_trap_pendulum_off));
 	// self.ad_estate_use = ad_trap_pendulum_use;
-	game::self ().set (&qfields::ad_estate_use, G->ad_trap_pendulum_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_trap_pendulum_use));
 	// self.ad_estate_disable = ad_trap_pendulum_disable;
-	game::self ().set (&qfields::ad_estate_disable, G->ad_trap_pendulum_disable);
+	game::self ().set (&qfields::ad_estate_disable, game::Fn (fnum::ad_trap_pendulum_disable));
 	// self.touch = ad_trap_pendulum_touch;
-	game::self ().set (&qfields::touch, G->ad_trap_pendulum_touch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_trap_pendulum_touch));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{

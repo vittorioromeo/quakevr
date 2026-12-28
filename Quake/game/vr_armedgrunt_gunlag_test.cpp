@@ -130,7 +130,7 @@ void VR_AGL_Step (Ent self)
 	const FnFrame frame (fnum::VR_AGL_Step);
 	glm::vec3 v0, v1;
 	// VR_AM_Anim(VR_AM_A_RUN, vr_agl_i, VR_AGL_Step);
-	qc::VR_AM_Anim (self, qk::VR_AM_A_RUN, G->vr_agl_i, G->VR_AGL_Step);
+	qc::VR_AM_Anim (self, qk::VR_AM_A_RUN, G->vr_agl_i, game::Fn (fnum::VR_AGL_Step));
 	// vr_agl_i = (vr_agl_i + 1) % 8;
 	G->vr_agl_i = qc::mod (G->vr_agl_i + 1.0f, 8.0f);
 	// setorigin(self, self.origin + VR_AGL_Way(vr_agl_phase) * (VR_AGL_SPEED * 0.1));
@@ -241,7 +241,7 @@ void VR_AGL_Frame ()
 		// vr_agl_i = 0;
 		G->vr_agl_i = 0.0f;
 		// g.think = VR_AGL_Step;
-		QSETI (g_, fld::think, 743250, G->VR_AGL_Step);
+		QSETI (g_, fld::think, 743250, game::Fn (fnum::VR_AGL_Step));
 		// g.nextthink = time + 0.1;
 		QSETF (g_, fld::nextthink, 743253, G->time + 0.100000001f);
 		// vr_agl_phase = 0;

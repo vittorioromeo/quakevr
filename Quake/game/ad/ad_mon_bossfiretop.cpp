@@ -95,6 +95,7 @@ constexpr int ad_ftop_rise16 = 18981;
 constexpr int ad_ftop_rise17 = 18982;
 constexpr int ad_ftop_wakeup = 18983;
 constexpr int ad_monster_firetopboss = 18984;
+constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -453,7 +454,7 @@ static void ad_ftop_shocka10_act (Ent self)
 	// if (self.ad_attack_finished > time) self.think = ad_ftop_shocka1;};
 	if (self->ad_attack_finished > G->time)
 	{
-		self.set (&qfields::think, G->ad_ftop_shocka1);
+		self.set (&qfields::think, game::Fn (fnum::ad_ftop_shocka1));
 	}
 }
 
@@ -466,7 +467,7 @@ static void ad_ftop_shockb10_act (Ent self)
 	// if (self.ad_attack_finished > time) self.think = ad_ftop_shockb1;};
 	if (self->ad_attack_finished > G->time)
 	{
-		self.set (&qfields::think, G->ad_ftop_shockb1);
+		self.set (&qfields::think, game::Fn (fnum::ad_ftop_shockb1));
 	}
 }
 
@@ -479,7 +480,7 @@ static void ad_ftop_shockc10_act (Ent self)
 	// if (self.ad_attack_finished > time) self.think = ad_ftop_shockc1;};
 	if (self->ad_attack_finished > G->time)
 	{
-		self.set (&qfields::think, G->ad_ftop_shockc1);
+		self.set (&qfields::think, game::Fn (fnum::ad_ftop_shockc1));
 	}
 }
 
@@ -489,7 +490,7 @@ void ad_ftop_deathsequence (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ftop_deathsequence);
 	// self.use = ad_SUB_Null;
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.enemy = world;
 	self.set (&qfields::enemy, G->world);
 	// self.takedamage = ad_DAMAGE_NO;
@@ -519,19 +520,19 @@ void ad_ftop_deathsequence (Ent self)
 	// if (self.lip < 0.3) ad_ftop_shocka1();
 	if (self->lip < 0.300000012f)
 	{
-		game::playFrame (G->ad_ftop_shocka1, self);
+		game::playFrame (game::Fn (fnum::ad_ftop_shocka1), self);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.6) ad_ftop_shockb1();
 	if (self->lip < 0.600000024f)
 	{
-		game::playFrame (G->ad_ftop_shockb1, self);
+		game::playFrame (game::Fn (fnum::ad_ftop_shockb1), self);
 		// };
 		return;
 	}
 	// else ad_ftop_shockc1();
-	game::playFrame (G->ad_ftop_shockc1, self);
+	game::playFrame (game::Fn (fnum::ad_ftop_shockc1), self);
 	// };
 }
 
@@ -559,13 +560,13 @@ static void ad_ftop_rise17_act (Ent self)
 	// self.takedamage = ad_DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.ad_th_stand = ad_ftop_idleframe;
-	self.set (&qfields::ad_th_stand, G->ad_ftop_idleframe);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_ftop_idleframe));
 	// self.ad_th_run = ad_ftop_attackframe;
-	self.set (&qfields::ad_th_run, G->ad_ftop_attackframe);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_ftop_attackframe));
 	// self.ad_th_pain = ad_ftop_pain;
-	self.set (&qfields::ad_th_pain, G->ad_ftop_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_ftop_pain));
 	// self.ad_th_die = ad_ftop_deathsequence;
-	self.set (&qfields::ad_th_die, G->ad_ftop_deathsequence);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_ftop_deathsequence));
 	// };
 }
 
@@ -591,7 +592,7 @@ void ad_ftop_wakeup (Ent self)
 	// self.enemy = ad_activator;   // Setup trigger enemy
 	self.set (&qfields::enemy, G->ad_activator);
 	// self.use = ad_ftop_deathsequence; // Final death trigger event
-	self.set (&qfields::use, G->ad_ftop_deathsequence);
+	self.set (&qfields::use, game::Fn (fnum::ad_ftop_deathsequence));
 	// if (ad_ext_dppart) self.ad_traileffectnum = particleeffectnum("TR_BOSSCHTHON");
 	if (G->ad_ext_dppart != 0.0f)
 	{
@@ -608,7 +609,7 @@ void ad_ftop_wakeup (Ent self)
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// ad_ftop_rise1 ();
-	game::playFrame (G->ad_ftop_rise1, self);
+	game::playFrame (game::Fn (fnum::ad_ftop_rise1), self);
 	// };
 }
 
@@ -700,7 +701,7 @@ void ad_monster_firetopboss (Ent self)
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.use = ad_ftop_wakeup;
-	self.set (&qfields::use, G->ad_ftop_wakeup);
+	self.set (&qfields::use, game::Fn (fnum::ad_ftop_wakeup));
 	// };
 }
 

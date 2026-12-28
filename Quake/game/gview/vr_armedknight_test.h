@@ -71,7 +71,6 @@ struct qgv_vr_armedknight_test
 	game::Ent vr_kmt_h; // 41753
 	game::Ent vr_kmt_t; // 41754
 	game::Ent vr_kmt_keep; // 41755
-	game::Fn VR_KMT_TargetUse; // 41756
 };
 
 #endif

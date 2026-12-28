@@ -14,12 +14,8 @@ struct qgv_ad_ad_ai_enemytarget
 	glm::vec3 trace_endpos; // 71
 	int _74[23826];
 	float ad_developer; // 23900
-	int _23901[125];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[799];
+	int _23901[925];
 	int ad_MODEL_BROKEN; // 24826
-	int _24827[1601];
-	game::Fn ad_SUB_updateEnemyTarget; // 26428
 };
 
 #endif

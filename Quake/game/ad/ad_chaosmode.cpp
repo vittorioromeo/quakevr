@@ -85,6 +85,64 @@ constexpr int ad_simple_bitshift = 9898;
 constexpr int ad_magicshift = 9899;
 constexpr int ad_srandom = 9900;
 constexpr int ad_rnd_ResetRandomSeed = 9901;
+constexpr int ad_item_health = 10516;
+constexpr int ad_item_armor1 = 10522;
+constexpr int ad_item_armor2 = 10523;
+constexpr int ad_item_armorInv = 10524;
+constexpr int ad_item_artifact_invulnerability = 10568;
+constexpr int ad_item_artifact_super_damage = 10569;
+constexpr int ad_item_backpack_armour = 10582;
+constexpr int ad_monster_demon1 = 11533;
+constexpr int ad_monster_dog = 11678;
+constexpr int ad_monster_fish = 11703;
+constexpr int ad_monster_knight = 12050;
+constexpr int ad_monster_ogre = 12222;
+constexpr int ad_monster_enforcer = 12379;
+constexpr int ad_monster_defender = 12380;
+constexpr int ad_monster_eliminator = 12381;
+constexpr int ad_monster_shalrath = 12451;
+constexpr int ad_monster_shambler = 12561;
+constexpr int ad_monster_army = 12708;
+constexpr int ad_monster_army_rocket = 12709;
+constexpr int ad_monster_army_grenade = 12710;
+constexpr int ad_monster_army_plasma = 12711;
+constexpr int ad_monster_tarbaby = 12736;
+constexpr int ad_monster_wizard = 12803;
+constexpr int ad_monster_zombie = 13015;
+constexpr int ad_monster_mummy = 13016;
+constexpr int ad_monster_boil = 13098;
+constexpr int ad_monster_centurion = 13203;
+constexpr int ad_monster_dcrossbow = 13489;
+constexpr int ad_monster_deflector = 13620;
+constexpr int ad_monster_dfury = 13869;
+constexpr int ad_monster_dguard = 14120;
+constexpr int ad_monster_death_guard = 14223;
+constexpr int ad_monster_dknight = 14470;
+constexpr int ad_monster_death_lord = 14592;
+constexpr int ad_monster_dprince = 14823;
+constexpr int ad_monster_drole = 15032;
+constexpr int ad_monster_dsergeant = 15280;
+constexpr int ad_monster_eel = 15322;
+constexpr int ad_monster_gargoyle = 15639;
+constexpr int ad_monster_gaunt = 15784;
+constexpr int ad_monster_golem = 16065;
+constexpr int ad_monster_hogre = 16247;
+constexpr int ad_monster_hogreham = 16400;
+constexpr int ad_monster_hogremac = 16548;
+constexpr int ad_monster_jim = 16618;
+constexpr int ad_monster_minotaur = 16826;
+constexpr int ad_monster_pyro = 16912;
+constexpr int ad_monster_fumigator = 16913;
+constexpr int ad_monster_scorpion = 17013;
+constexpr int ad_monster_sentinel = 17063;
+constexpr int ad_monster_skullwiz = 17204;
+constexpr int ad_monster_spider = 17350;
+constexpr int ad_monster_voreling = 17682;
+constexpr int ad_monster_wraith = 17804;
+constexpr int ad_monster_zombiek = 18098;
+constexpr int ad_monster_boglord = 18873;
+constexpr int ad_monster_justice = 19245;
+constexpr int ad_monster_nour = 19371;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1329,7 +1387,7 @@ float ad_health_checkrandomizer ()
 				// self.classname = "monster_tarbaby";
 				game::self ().set (&qfields::classname, qstr::monster_tarbaby);
 				// self.ad_th_randfunc = ad_monster_tarbaby;
-				game::self ().set (&qfields::ad_th_randfunc, G->ad_monster_tarbaby);
+				game::self ().set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_tarbaby));
 				// if (self.ad_randomupg < ad_RND_LOW)
 				if (E (G->self)->ad_randomupg < qk::ad_RND_LOW)
 				{
@@ -1352,7 +1410,7 @@ float ad_health_checkrandomizer ()
 			{
 				game::self ().set (&qfields::classname, qstr::monster_boil);
 				// self.ad_th_randfunc = ad_monster_boil;
-				game::self ().set (&qfields::ad_th_randfunc, G->ad_monster_boil);
+				game::self ().set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_boil));
 				// ad_rnd_displaydebug();
 			}
 		}
@@ -1511,7 +1569,7 @@ float ad_armour_checkrandomizer ()
 			// self.classname = "item_backpack_armour";
 			game::self ().set (&qfields::classname, qstr::item_backpack_armour);
 			// self.ad_th_randfunc = ad_item_backpack_armour;
-			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_backpack_armour);
+			game::self ().set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_item_backpack_armour));
 			// if (random() < 0.5) self.spawnflags = self.spawnflags | ad_BACKPACK_YELTYPE;
 			t0 = qbi::random () < 0.5f;
 			if (QI (t0))
@@ -1532,7 +1590,7 @@ float ad_armour_checkrandomizer ()
 			// self.classname = "item_armor2";
 			game::self ().set (&qfields::classname, qstr::item_armor2);
 			// self.ad_th_randfunc = ad_item_armor2;
-			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_armor2);
+			game::self ().set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_item_armor2));
 		}
 		// ad_rnd_displaydebug();
 		qc::ad_rnd_displaydebug (game::self ());
@@ -1550,7 +1608,7 @@ float ad_armour_checkrandomizer ()
 			// self.classname = "item_armor1";
 			game::self ().set (&qfields::classname, qstr::item_armor1);
 			// self.ad_th_randfunc = ad_item_armor1;
-			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_armor1);
+			game::self ().set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_item_armor1));
 			// else if (self.ad_randomized > ad_RND_HIGH) {
 		}
 		else if (E (G->self)->ad_randomized > qk::ad_RND_HIGH)
@@ -1558,7 +1616,7 @@ float ad_armour_checkrandomizer ()
 			// self.classname = "item_armorInv";
 			game::self ().set (&qfields::classname, qstr::item_armorinv);
 			// self.ad_th_randfunc = ad_item_armorInv;
-			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_armorInv);
+			game::self ().set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_item_armorInv));
 		}
 		// ad_rnd_displaydebug();
 		qc::ad_rnd_displaydebug (game::self ());
@@ -1629,7 +1687,7 @@ float ad_artifact_checkrandomizer ()
 			// self.classname = "item_health";
 			game::self ().set (&qfields::classname, qstr::item_health);
 			// self.ad_th_randfunc = ad_item_health;
-			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_health);
+			game::self ().set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_item_health));
 			// self.spawnflags = ad_H_MEGA;
 			game::self ().set (&qfields::spawnflags, qk::H_MEGA);
 			// self.origin = self.origin + '0 0 24';
@@ -1648,7 +1706,7 @@ float ad_artifact_checkrandomizer ()
 			// self.classname = "item_artifact_super_damage";
 			game::self ().set (&qfields::classname, qstr::item_artifact_super_damage);
 			// self.ad_th_randfunc = ad_item_artifact_super_damage;
-			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_artifact_super_damage);
+			game::self ().set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_item_artifact_super_damage));
 		}
 		// ad_rnd_displaydebug();
 		qc::ad_rnd_displaydebug (game::self ());
@@ -1666,7 +1724,7 @@ float ad_artifact_checkrandomizer ()
 			// self.classname = "item_health";
 			game::self ().set (&qfields::classname, qstr::item_health);
 			// self.ad_th_randfunc = ad_item_health;
-			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_health);
+			game::self ().set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_item_health));
 			// self.spawnflags = ad_H_MEGA;
 			game::self ().set (&qfields::spawnflags, qk::H_MEGA);
 			// self.origin = self.origin + '0 0 24';
@@ -1685,7 +1743,7 @@ float ad_artifact_checkrandomizer ()
 			// self.classname = "item_artifact_invulnerability";
 			game::self ().set (&qfields::classname, qstr::item_artifact_invulnerability);
 			// self.ad_th_randfunc = ad_item_artifact_invulnerability;
-			game::self ().set (&qfields::ad_th_randfunc, G->ad_item_artifact_invulnerability);
+			game::self ().set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_item_artifact_invulnerability));
 			// else {
 			// precache_sound (ad_SOUND_ARTJUMPBOOTS1);
 		}
@@ -1754,7 +1812,7 @@ void ad_rnd_dogfamily (Ent self)
 		// self.classname = "monster_scorpion";
 		self.set (&qfields::classname, qstr::monster_scorpion);
 		// self.ad_th_randfunc = ad_monster_scorpion;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_scorpion);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_scorpion));
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
 		if (!(self->ad_randompoison < qk::ad_RND_MIDDLE))
 		{
@@ -1771,7 +1829,7 @@ void ad_rnd_dogfamily (Ent self)
 		// self.classname = "monster_voreling";
 		self.set (&qfields::classname, qstr::monster_voreling);
 		// self.ad_th_randfunc = ad_monster_voreling;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_voreling);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_voreling));
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
 		if (!(self->ad_randompoison < qk::ad_RND_MIDDLE))
 		{
@@ -1788,7 +1846,7 @@ void ad_rnd_dogfamily (Ent self)
 		// self.classname = "monster_spider";
 		self.set (&qfields::classname, qstr::monster_spider);
 		// self.ad_th_randfunc = ad_monster_spider;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_spider);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_spider));
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
 		if (!(self->ad_randompoison < qk::ad_RND_MIDDLE))
 		{
@@ -1802,7 +1860,7 @@ void ad_rnd_dogfamily (Ent self)
 	// self.classname = "monster_dog";
 	self.set (&qfields::classname, qstr::monster_dog);
 	// self.ad_th_randfunc = ad_monster_dog;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_dog);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_dog));
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison (self, 0.0f);
 	// };
@@ -1826,7 +1884,7 @@ void ad_rnd_fishfamily (Ent self)
 		// self.classname = "monster_tarbaby";
 		self.set (&qfields::classname, qstr::monster_tarbaby);
 		// self.ad_th_randfunc = ad_monster_tarbaby;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_tarbaby);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_tarbaby));
 		// self.spawnflags = self.spawnflags | ad_MON_TARBYLESSJUMP;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_TARBYLESSJUMP));
 		// };
@@ -1838,7 +1896,7 @@ void ad_rnd_fishfamily (Ent self)
 		// self.classname = "monster_zombie";
 		self.set (&qfields::classname, qstr::monster_zombie);
 		// self.ad_th_randfunc = ad_monster_zombie;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_zombie);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_zombie));
 		// ad_rnd_resetzombieflags();
 		qc::ad_rnd_resetzombieflags (self);
 		// };
@@ -1850,7 +1908,7 @@ void ad_rnd_fishfamily (Ent self)
 		// self.classname = "monster_eel";
 		self.set (&qfields::classname, qstr::monster_eel);
 		// self.ad_th_randfunc = ad_monster_eel;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_eel);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_eel));
 		// self.spawnflags = self.spawnflags | ad_MON_LIQUIDBLOCK;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_LIQUIDBLOCK));
 		// };
@@ -1859,7 +1917,7 @@ void ad_rnd_fishfamily (Ent self)
 	// self.classname = "monster_fish";
 	self.set (&qfields::classname, qstr::monster_fish);
 	// self.ad_th_randfunc = ad_monster_fish;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_fish);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_fish));
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison (self, 0.0f);
 	// };
@@ -1883,7 +1941,7 @@ void ad_rnd_armyfamily (Ent self)
 		// self.classname = "monster_army_plasma";
 		self.set (&qfields::classname, qstr::monster_army_plasma);
 		// self.ad_th_randfunc = ad_monster_army_plasma;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_army_plasma);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_army_plasma));
 		// };
 		return;
 	}
@@ -1896,14 +1954,14 @@ void ad_rnd_armyfamily (Ent self)
 			// self.classname = "monster_army_grenade";
 			self.set (&qfields::classname, qstr::monster_army_grenade);
 			// self.ad_th_randfunc = ad_monster_army_grenade;
-			self.set (&qfields::ad_th_randfunc, G->ad_monster_army_grenade);
+			self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_army_grenade));
 			// else {
 			return;
 		}
 		// self.classname = "monster_jim";
 		self.set (&qfields::classname, qstr::monster_jim);
 		// self.ad_th_randfunc = ad_monster_jim;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_jim);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_jim));
 		// };
 		return;
 	}
@@ -1916,14 +1974,14 @@ void ad_rnd_armyfamily (Ent self)
 			// self.classname = "monster_army_rocket";
 			self.set (&qfields::classname, qstr::monster_army_rocket);
 			// self.ad_th_randfunc = ad_monster_army_rocket;
-			self.set (&qfields::ad_th_randfunc, G->ad_monster_army_rocket);
+			self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_army_rocket));
 			// else {
 			return;
 		}
 		// self.classname = "monster_jim";
 		self.set (&qfields::classname, qstr::monster_jim);
 		// self.ad_th_randfunc = ad_monster_jim;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_jim);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_jim));
 		// self.spawnflags = self.spawnflags | ad_MON_JIM_ROCKET;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_JIM_ROCKET));
 		// };
@@ -1932,7 +1990,7 @@ void ad_rnd_armyfamily (Ent self)
 	// self.classname = "monster_army";
 	self.set (&qfields::classname, qstr::monster_army);
 	// self.ad_th_randfunc = ad_monster_army;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_army);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_army));
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison (self, 0.0f);
 	// };
@@ -1957,7 +2015,7 @@ void ad_rnd_zombiefamily (Ent self)
 		// self.classname = "monster_tarbaby";
 		self.set (&qfields::classname, qstr::monster_tarbaby);
 		// self.ad_th_randfunc = ad_monster_tarbaby;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_tarbaby);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_tarbaby));
 		// self.spawnflags = self.spawnflags | ad_MON_TARBYLESSJUMP;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_TARBYLESSJUMP));
 		// self.ad_poisonous = ad_TRUE;
@@ -1974,7 +2032,7 @@ void ad_rnd_zombiefamily (Ent self)
 		// self.classname = "monster_boil";
 		self.set (&qfields::classname, qstr::monster_boil);
 		// self.ad_th_randfunc = ad_monster_boil;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_boil);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_boil));
 		// };
 		return;
 	}
@@ -1984,7 +2042,7 @@ void ad_rnd_zombiefamily (Ent self)
 		// self.classname = "monster_zombiek";
 		self.set (&qfields::classname, qstr::monster_zombiek);
 		// self.ad_th_randfunc = ad_monster_zombiek;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_zombiek);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_zombiek));
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison (self, 0.0f);
 		// };
@@ -1996,7 +2054,7 @@ void ad_rnd_zombiefamily (Ent self)
 		// self.classname = "monster_zombie";
 		self.set (&qfields::classname, qstr::monster_zombie);
 		// self.ad_th_randfunc = ad_monster_zombie;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_zombie);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_zombie));
 		// ad_rnd_resetzombieflags();
 		qc::ad_rnd_resetzombieflags (self);
 		// };
@@ -2005,7 +2063,7 @@ void ad_rnd_zombiefamily (Ent self)
 	// self.classname = "monster_mummy";
 	self.set (&qfields::classname, qstr::monster_mummy);
 	// self.ad_th_randfunc = ad_monster_mummy;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_mummy);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_mummy));
 	// };
 }
 
@@ -2027,7 +2085,7 @@ void ad_rnd_knightfamily (Ent self)
 		// self.classname = "monster_death_guard";
 		self.set (&qfields::classname, qstr::monster_death_guard);
 		// self.ad_th_randfunc = ad_monster_death_guard;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_death_guard);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_death_guard));
 		// };
 		return;
 	}
@@ -2037,7 +2095,7 @@ void ad_rnd_knightfamily (Ent self)
 		// self.classname = "monster_dcrossbow";
 		self.set (&qfields::classname, qstr::monster_dcrossbow);
 		// self.ad_th_randfunc = ad_monster_dcrossbow;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_dcrossbow);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_dcrossbow));
 		// if (self.ad_randomupg < ad_RND_LOW)
 		if (self->ad_randomupg < qk::ad_RND_LOW)
 		{
@@ -2055,7 +2113,7 @@ void ad_rnd_knightfamily (Ent self)
 		// self.classname = "monster_dguard";
 		self.set (&qfields::classname, qstr::monster_dguard);
 		// self.ad_th_randfunc = ad_monster_dguard;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_dguard);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_dguard));
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison (self, 0.0f);
 		// };
@@ -2064,7 +2122,7 @@ void ad_rnd_knightfamily (Ent self)
 	// self.classname = "monster_knight";
 	self.set (&qfields::classname, qstr::monster_knight);
 	// self.ad_th_randfunc = ad_monster_knight;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_knight);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_knight));
 	// if (self.ad_randompoison < ad_RND_LOW) {
 	if (self->ad_randompoison < qk::ad_RND_LOW)
 	{
@@ -2104,7 +2162,7 @@ void ad_rnd_enforcerfamily (Ent self)
 		// self.classname = "monster_deflector";
 		self.set (&qfields::classname, qstr::monster_deflector);
 		// self.ad_th_randfunc = ad_monster_deflector;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_deflector);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_deflector));
 		// if (self.ad_randompoison < ad_RND_LOW)
 		if (!(self->ad_randompoison < qk::ad_RND_LOW))
 		{
@@ -2121,7 +2179,7 @@ void ad_rnd_enforcerfamily (Ent self)
 		// self.classname = "monster_eliminator";
 		self.set (&qfields::classname, qstr::monster_eliminator);
 		// self.ad_th_randfunc = ad_monster_eliminator;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_eliminator);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_eliminator));
 		// };
 		return;
 	}
@@ -2134,14 +2192,14 @@ void ad_rnd_enforcerfamily (Ent self)
 			// self.classname = "monster_centurion";
 			self.set (&qfields::classname, qstr::monster_centurion);
 			// self.ad_th_randfunc = ad_monster_centurion;
-			self.set (&qfields::ad_th_randfunc, G->ad_monster_centurion);
+			self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_centurion));
 			// else {
 			return;
 		}
 		// self.classname = "monster_defender";
 		self.set (&qfields::classname, qstr::monster_defender);
 		// self.ad_th_randfunc = ad_monster_defender;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_defender);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_defender));
 		// };
 		return;
 	}
@@ -2151,14 +2209,14 @@ void ad_rnd_enforcerfamily (Ent self)
 		// self.classname = "monster_pyro";
 		self.set (&qfields::classname, qstr::monster_pyro);
 		// self.ad_th_randfunc = ad_monster_pyro;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_pyro);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_pyro));
 		// };
 		return;
 	}
 	// self.classname = "monster_enforcer";
 	self.set (&qfields::classname, qstr::monster_enforcer);
 	// self.ad_th_randfunc = ad_monster_enforcer;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_enforcer);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_enforcer));
 	// ad_rnd_addpoison(ad_FALSE);
 	qc::ad_rnd_addpoison (self, 0.0f);
 	// };
@@ -2182,7 +2240,7 @@ void ad_rnd_wizardfamily (Ent self)
 		// self.classname = "monster_wraith";
 		self.set (&qfields::classname, qstr::monster_wraith);
 		// self.ad_th_randfunc = ad_monster_wraith;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_wraith);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_wraith));
 		// };
 		return;
 	}
@@ -2192,7 +2250,7 @@ void ad_rnd_wizardfamily (Ent self)
 		// self.classname = "monster_gargoyle";
 		self.set (&qfields::classname, qstr::monster_gargoyle);
 		// self.ad_th_randfunc = ad_monster_gargoyle;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_gargoyle);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_gargoyle));
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison (self, 0.0f);
 		// };
@@ -2204,7 +2262,7 @@ void ad_rnd_wizardfamily (Ent self)
 		// self.classname = "monster_gaunt";
 		self.set (&qfields::classname, qstr::monster_gaunt);
 		// self.ad_th_randfunc = ad_monster_gaunt;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_gaunt);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_gaunt));
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison (self, 0.0f);
 		// };
@@ -2213,7 +2271,7 @@ void ad_rnd_wizardfamily (Ent self)
 	// self.classname = "monster_wizard";
 	self.set (&qfields::classname, qstr::monster_wizard);
 	// self.ad_th_randfunc = ad_monster_wizard;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_wizard);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_wizard));
 	// if (self.ad_randomupg < ad_RND_LOW)
 	if (self->ad_randomupg < qk::ad_RND_LOW)
 	{
@@ -2244,7 +2302,7 @@ void ad_rnd_tarbabyfamily (Ent self)
 		// self.classname = "monster_fumigator";
 		self.set (&qfields::classname, qstr::monster_fumigator);
 		// self.ad_th_randfunc = ad_monster_fumigator;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_fumigator);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_fumigator));
 		// };
 		return;
 	}
@@ -2254,7 +2312,7 @@ void ad_rnd_tarbabyfamily (Ent self)
 		// self.classname = "monster_sentinel";
 		self.set (&qfields::classname, qstr::monster_sentinel);
 		// self.ad_th_randfunc = ad_monster_sentinel;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_sentinel);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_sentinel));
 		// ad_rnd_addpoison(ad_FALSE);
 		qc::ad_rnd_addpoison (self, 0.0f);
 		// };
@@ -2266,14 +2324,14 @@ void ad_rnd_tarbabyfamily (Ent self)
 		// self.classname = "monster_boil";
 		self.set (&qfields::classname, qstr::monster_boil);
 		// self.ad_th_randfunc = ad_monster_boil;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_boil);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_boil));
 		// };
 		return;
 	}
 	// self.classname = "monster_tarbaby";
 	self.set (&qfields::classname, qstr::monster_tarbaby);
 	// self.ad_th_randfunc = ad_monster_tarbaby;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_tarbaby);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_tarbaby));
 	// if (self.ad_randomupg < ad_RND_LOW)
 	if (self->ad_randomupg < qk::ad_RND_LOW)
 	{
@@ -2313,7 +2371,7 @@ void ad_rnd_ogrefamily (Ent self)
 		// self.classname = "monster_hogreham";
 		self.set (&qfields::classname, qstr::monster_hogreham);
 		// self.ad_th_randfunc = ad_monster_hogreham;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_hogreham);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_hogreham));
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
 		if (!(self->ad_randompoison < qk::ad_RND_MIDDLE))
 		{
@@ -2330,7 +2388,7 @@ void ad_rnd_ogrefamily (Ent self)
 		// self.classname = "monster_hogremac";
 		self.set (&qfields::classname, qstr::monster_hogremac);
 		// self.ad_th_randfunc = ad_monster_hogremac;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_hogremac);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_hogremac));
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
 		if (!(self->ad_randompoison < qk::ad_RND_MIDDLE))
 		{
@@ -2347,7 +2405,7 @@ void ad_rnd_ogrefamily (Ent self)
 		// self.classname = "monster_hogre";
 		self.set (&qfields::classname, qstr::monster_hogre);
 		// self.ad_th_randfunc = ad_monster_hogre;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_hogre);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_hogre));
 		// if (self.ad_randompoison < ad_RND_MIDDLE)
 		if (!(self->ad_randompoison < qk::ad_RND_MIDDLE))
 		{
@@ -2361,7 +2419,7 @@ void ad_rnd_ogrefamily (Ent self)
 	// self.classname = "monster_ogre";
 	self.set (&qfields::classname, qstr::monster_ogre);
 	// self.ad_th_randfunc = ad_monster_ogre;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_ogre);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_ogre));
 	// if (self.ad_randompoison < ad_RND_MIDDLE)
 	if (self->ad_randompoison < qk::ad_RND_MIDDLE)
 	{
@@ -2395,7 +2453,7 @@ void ad_rnd_hknightfamily (Ent self)
 		// self.classname = "monster_dprince";
 		self.set (&qfields::classname, qstr::monster_dprince);
 		// self.ad_th_randfunc = ad_monster_dprince;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_dprince);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_dprince));
 		// if (self.ad_randompoison > ad_RND_LOW)
 		if (!(self->ad_randompoison > qk::ad_RND_LOW))
 		{
@@ -2412,7 +2470,7 @@ void ad_rnd_hknightfamily (Ent self)
 		// self.classname = "monster_death_lord";
 		self.set (&qfields::classname, qstr::monster_death_lord);
 		// self.ad_th_randfunc = ad_monster_death_lord;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_death_lord);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_death_lord));
 		// };
 		return;
 	}
@@ -2422,7 +2480,7 @@ void ad_rnd_hknightfamily (Ent self)
 		// self.classname = "monster_dfury";
 		self.set (&qfields::classname, qstr::monster_dfury);
 		// self.ad_th_randfunc = ad_monster_dfury;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_dfury);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_dfury));
 		// if (self.ad_randomupg < ad_RND_LOW) self.jump_flag = -1;
 		if (self->ad_randomupg < qk::ad_RND_LOW)
 		{
@@ -2436,7 +2494,7 @@ void ad_rnd_hknightfamily (Ent self)
 	// self.classname = "monster_dknight";
 	self.set (&qfields::classname, qstr::monster_dknight);
 	// self.ad_th_randfunc = ad_monster_dknight;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_dknight);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_dknight));
 	// ad_rnd_addpoison(ad_RND_LOW);
 	qc::ad_rnd_addpoison (self, qk::ad_RND_LOW);
 	// if (!self.ad_poisonous && self.ad_randomupg > ad_RND_LOW)
@@ -2475,7 +2533,7 @@ void ad_rnd_demonfamily (Ent self)
 		// self.classname = "monster_golem";
 		self.set (&qfields::classname, qstr::monster_golem);
 		// self.ad_th_randfunc = ad_monster_golem;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_golem);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_golem));
 		// };
 		return;
 	}
@@ -2485,7 +2543,7 @@ void ad_rnd_demonfamily (Ent self)
 		// self.classname = "monster_minotaur";
 		self.set (&qfields::classname, qstr::monster_minotaur);
 		// self.ad_th_randfunc = ad_monster_minotaur;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_minotaur);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_minotaur));
 		// };
 		return;
 	}
@@ -2495,14 +2553,14 @@ void ad_rnd_demonfamily (Ent self)
 		// self.classname = "monster_drole";
 		self.set (&qfields::classname, qstr::monster_drole);
 		// self.ad_th_randfunc = ad_monster_drole;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_drole);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_drole));
 		// };
 		return;
 	}
 	// self.classname = "monster_demon1";
 	self.set (&qfields::classname, qstr::monster_demon1);
 	// self.ad_th_randfunc = ad_monster_demon1;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_demon1);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_demon1));
 	// ad_rnd_addpoison(ad_RND_LOW);
 	qc::ad_rnd_addpoison (self, qk::ad_RND_LOW);
 	// };
@@ -2526,7 +2584,7 @@ void ad_rnd_shalrathfamily (Ent self)
 		// self.classname = "monster_skullwiz";
 		self.set (&qfields::classname, qstr::monster_skullwiz);
 		// self.ad_th_randfunc = ad_monster_skullwiz;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_skullwiz);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_skullwiz));
 		// self.spawnflags = self.spawnflags | ad_MON_SKULLWIZ_GUARDIAN;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_SKULLWIZ_GUARDIAN));
 		// };
@@ -2538,7 +2596,7 @@ void ad_rnd_shalrathfamily (Ent self)
 		// self.classname = "monster_dsergeant";
 		self.set (&qfields::classname, qstr::monster_dsergeant);
 		// self.ad_th_randfunc = ad_monster_dsergeant;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_dsergeant);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_dsergeant));
 		// ad_rnd_addpoison(ad_RND_LOW);
 		qc::ad_rnd_addpoison (self, qk::ad_RND_LOW);
 		// };
@@ -2547,7 +2605,7 @@ void ad_rnd_shalrathfamily (Ent self)
 	// self.classname = "monster_shalrath";
 	self.set (&qfields::classname, qstr::monster_shalrath);
 	// self.ad_th_randfunc = ad_monster_shalrath;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_shalrath);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_shalrath));
 	// ad_rnd_addpoison(ad_RND_LOW);
 	qc::ad_rnd_addpoison (self, qk::ad_RND_LOW);
 	// };
@@ -2575,7 +2633,7 @@ void ad_rnd_shamblerfamily (Ent self)
 		// self.classname = "monster_boglord";
 		self.set (&qfields::classname, qstr::monster_boglord);
 		// self.ad_th_randfunc = ad_monster_boglord;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_boglord);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_boglord));
 		// if (self.health <= 1) self.health = 900;
 		if (!(self->health <= 1.0f))
 		{
@@ -2591,7 +2649,7 @@ void ad_rnd_shamblerfamily (Ent self)
 		// self.classname = "monster_justice";
 		self.set (&qfields::classname, qstr::monster_justice);
 		// self.ad_th_randfunc = ad_monster_justice;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_justice);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_justice));
 		// self.ad_exactskin = floor(random()*2);
 		self.set (&qfields::ad_exactskin, qbi::floor (qbi::random () * 2.0f));
 		// };
@@ -2603,7 +2661,7 @@ void ad_rnd_shamblerfamily (Ent self)
 		// self.classname = "monster_nour";
 		self.set (&qfields::classname, qstr::monster_nour);
 		// self.ad_th_randfunc = ad_monster_nour;
-		self.set (&qfields::ad_th_randfunc, G->ad_monster_nour);
+		self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_nour));
 		// if (self.health <= 1) self.health = 800;
 		if (self->health <= 1.0f)
 		{
@@ -2617,7 +2675,7 @@ void ad_rnd_shamblerfamily (Ent self)
 	// self.classname = "monster_shambler";
 	self.set (&qfields::classname, qstr::monster_shambler);
 	// self.ad_th_randfunc = ad_monster_shambler;
-	self.set (&qfields::ad_th_randfunc, G->ad_monster_shambler);
+	self.set (&qfields::ad_th_randfunc, game::Fn (fnum::ad_monster_shambler));
 	// if (self.ad_randompoison < ad_RND_LOW)
 	if (self->ad_randompoison < qk::ad_RND_LOW)
 	{

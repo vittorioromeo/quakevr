@@ -36,9 +36,7 @@ struct qgv_vr_ai_props
 	float cvarh_vr_shaft; // 3417
 	int _3418[132];
 	float cvarh_vr_stealth_debug; // 3550
-	int _3551[7812];
-	game::Fn dog_leap1; // 11363
-	int _11364[6];
+	int _3551[7819];
 	float vr_nav_trail_steps; // 11370
 };
 

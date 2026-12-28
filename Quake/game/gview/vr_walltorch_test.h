@@ -28,8 +28,6 @@ struct qgv_vr_walltorch_test
 	float vr_wt_test_until; // 10422
 	float vr_wt_test_blood; // 10423
 	float vr_wt_test_kind; // 10424
-	int _10425[3788];
-	game::Fn forcegrabbable_touch; // 14213
 };
 
 #endif

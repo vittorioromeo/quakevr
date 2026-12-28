@@ -28,51 +28,6 @@ struct qgv_rogue_dragon
 	float skill; // 685
 	int _686[759];
 	float cvarh_skill; // 1445
-	int _1446[4068];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[15298];
-	game::Fn dragon_melee1; // 20815
-	int _20816[3];
-	game::Fn dragon_atk_a1; // 20819
-	int _20820[2];
-	game::Fn dragon_atk_b1; // 20822
-	int _20823[2];
-	game::Fn dragon_atk_c1; // 20825
-	int _20826[2];
-	game::Fn dragon_atk_d1; // 20828
-	int _20829[2];
-	game::Fn dragon_atk_e1; // 20831
-	int _20832[2];
-	game::Fn dragon_atk_f1; // 20834
-	int _20835[3];
-	game::Fn dragon_walk1; // 20838
-	int _20839[12];
-	game::Fn FireballTouch; // 20851
-	int _20852[15];
-	game::Fn dragon_painA1; // 20867
-	int _20868[2];
-	game::Fn dragon_painB1; // 20870
-	int _20871[2];
-	game::Fn dragon_painC1; // 20873
-	int _20874[2];
-	game::Fn dragon_painD1; // 20876
-	int _20877[2];
-	game::Fn dragon_painE1; // 20879
-	int _20880[2];
-	game::Fn dragon_painF1; // 20882
-	int _20883[2];
-	game::Fn dragon_pain; // 20885
-	game::Fn dragon_boom2; // 20886
-	int _20887[2];
-	game::Fn dragon_squish; // 20889
-	game::Fn dragon_death1; // 20890
-	int _20891[20];
-	game::Fn dragon_use; // 20911
-	game::Fn dragon_activate; // 20912
-	int _20913[1];
-	game::Fn dragon_corner_touch; // 20914
 };
 
 #endif

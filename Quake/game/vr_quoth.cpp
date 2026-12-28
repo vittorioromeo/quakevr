@@ -63,6 +63,10 @@ constexpr int ad_info_rubble = 24721;
 constexpr int ad_info_command_spawn = 24722;
 constexpr int ad_trigger_command_contact = 24723;
 constexpr int ad_item_flashlight = 24724;
+constexpr int ad_trigger_once = 10855;
+constexpr int ad_trigger_secret = 10856;
+constexpr int ad_trigger_monsterjump = 10908;
+constexpr int ad_trigger_drolejump = 10909;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -138,7 +142,7 @@ void VR_Quoth_Alias (Ent e, Str name)
 	// a.owner = e;
 	Ent (a).set (&qfields::owner, e);
 	// a.use = VR_Quoth_AliasUse;
-	Ent (a).set (&qfields::use, G->VR_Quoth_AliasUse);
+	Ent (a).set (&qfields::use, game::Fn (fnum::VR_Quoth_AliasUse));
 	// };
 }
 
@@ -171,7 +175,7 @@ Str VR_Quoth_Relay (Str first, Str second)
 	// r.ad_target2 = second;
 	Ent (r).set (&qfields::ad_target2, second);
 	// r.use = VR_Quoth_RelayUse;
-	Ent (r).set (&qfields::use, G->VR_Quoth_RelayUse);
+	Ent (r).set (&qfields::use, game::Fn (fnum::VR_Quoth_RelayUse));
 	// return r.targetname;
 	return E (r)->targetname;
 }
@@ -418,7 +422,7 @@ void VR_Quoth_Frame ()
 		// e.classname = "vr_quoth_kellguard";
 		Ent (e).set (&qfields::classname, qstr::vr_quoth_kellguard);
 		// e.think = VR_Quoth_KellThink;
-		Ent (e).set (&qfields::think, G->VR_Quoth_KellThink);
+		Ent (e).set (&qfields::think, game::Fn (fnum::VR_Quoth_KellThink));
 		// e.nextthink = time + 1;
 		t1 = QCPP_ADDRESS (e, fld::nextthink, 837863);
 		QCPP_STOREP (t1, QI (G->time + 1.0f));
@@ -504,7 +508,7 @@ void ad_trigger_once_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_once_point);
 	// void() ad_trigger_once_point = { VR_Quoth_PointTrigger(ad_trigger_once); };
-	qc::VR_Quoth_PointTrigger (G->ad_trigger_once);
+	qc::VR_Quoth_PointTrigger (game::Fn (fnum::ad_trigger_once));
 }
 
 // vr_quoth.qc:171
@@ -513,7 +517,7 @@ void ad_trigger_secret_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_secret_point);
 	// void() ad_trigger_secret_point = { VR_Quoth_PointTrigger(ad_trigger_secret); };
-	qc::VR_Quoth_PointTrigger (G->ad_trigger_secret);
+	qc::VR_Quoth_PointTrigger (game::Fn (fnum::ad_trigger_secret));
 }
 
 // vr_quoth.qc:172
@@ -522,7 +526,7 @@ void ad_trigger_monsterjump_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterjump_point);
 	// void() ad_trigger_monsterjump_point = { VR_Quoth_PointTrigger(ad_trigger_monsterjump); };
-	qc::VR_Quoth_PointTrigger (G->ad_trigger_monsterjump);
+	qc::VR_Quoth_PointTrigger (game::Fn (fnum::ad_trigger_monsterjump));
 }
 
 // vr_quoth.qc:173
@@ -531,7 +535,7 @@ void ad_trigger_drolejump_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_drolejump_point);
 	// void() ad_trigger_drolejump_point = { VR_Quoth_PointTrigger(ad_trigger_drolejump); };
-	qc::VR_Quoth_PointTrigger (G->ad_trigger_drolejump);
+	qc::VR_Quoth_PointTrigger (game::Fn (fnum::ad_trigger_drolejump));
 }
 
 // vr_quoth.qc:180
@@ -593,7 +597,7 @@ void VR_Quoth_SpawnerThink ()
 	if (self->cnt > 0.0f)
 	{
 		// self.think = VR_Quoth_SpawnerThink;
-		self.set (&qfields::think, G->VR_Quoth_SpawnerThink);
+		self.set (&qfields::think, game::Fn (fnum::VR_Quoth_SpawnerThink));
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 	}
@@ -649,7 +653,7 @@ void info_multispawn (Ent self)
 		self.set (&qfields::spawnclassname, qstr::monster);
 	}
 	// self.use = VR_Quoth_SpawnerUse;
-	self.set (&qfields::use, G->VR_Quoth_SpawnerUse);
+	self.set (&qfields::use, game::Fn (fnum::VR_Quoth_SpawnerUse));
 	// };
 }
 

@@ -23,6 +23,16 @@
 #include "game_ent.h"
 #include "console.h"
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int VR_PickupObj_Handtouch = 826;
+constexpr int SUB_Null = 879;
+constexpr int VR_Carry_Handtouch = 1073;
+constexpr int itemTouch = 8334;
+constexpr int ad_item_touch = 10506;
+} // namespace fnum
+
 #ifdef QVR_TESTS
 
 namespace
@@ -69,7 +79,7 @@ Ent adItem (const glm::vec3& at, float group)
 	it.set (&qfields::classname, Str::engine ("item_sysitems2_ad"));
 	it.set (&qfields::flags, (float)flItem);
 	it.set (&qfields::ad_classgroup, group);
-	it.set (&qfields::ad_touch2, g.SUB_Null);
+	it.set (&qfields::ad_touch2, game::Fn (fnum::SUB_Null));
 	it.set (&qfields::solid, solidTrigger);
 	bi::setmodel (it, Str::engine ("progs/player.mdl"));
 	bi::setsize (it, glm::vec3 (-8.0f), glm::vec3 (8.0f));
@@ -181,17 +191,19 @@ void VR_SysItems2Test_Start ()
 		check (art->vr_pickup_obj == (objects ? 3.0f : 0.0f) && key->vr_pickup_obj == (objects ? 3.0f : 0.0f),
 		       "ad: an artifact and a custom key are holster pickups");
 		check (arm->vr_pickup_obj == (wear ? 1.0f : 0.0f), "ad: AD armour is armour worn by hand");
-		check (ammo->vr_pickup_obj == 0.0f && ammo->handtouch == g.ad_item_touch && qc::VR_Grab_TouchPickup (ammo) != 0.0f,
+		check (ammo->vr_pickup_obj == 0.0f && ammo->handtouch == game::Fn (fnum::ad_item_touch) &&
+		           qc::VR_Grab_TouchPickup (ammo) != 0.0f,
 		       "ad: AD ammo stays a touch pickup (the flat grab's too)");
 		const Ent self0 = game::self ();
 		qc::VR_PickupObj_Place (art);
 		qc::VR_PickupObj_Place (arm);
 		g.self = self0;
-		const bool artHeld = art->handtouch == g.VR_PickupObj_Handtouch && art->carry_use == g.ad_item_touch &&
+		const bool artHeld = art->handtouch == game::Fn (fnum::VR_PickupObj_Handtouch) &&
+		                     art->carry_use == game::Fn (fnum::ad_item_touch) &&
 		                     ((int)art->flags & (int)g.FL_FORCEGRABBABLE_) != 0;
 		Con_Printf ("sysitems2_test: ad: placed artifact handtouch pickup %d carry_use ad %d forcegrab %d; armour wearable %g\n",
-		            art->handtouch == g.VR_PickupObj_Handtouch,
-		            art->carry_use == g.ad_item_touch,
+		            art->handtouch == game::Fn (fnum::VR_PickupObj_Handtouch),
+		            art->carry_use == game::Fn (fnum::ad_item_touch),
 		            ((int)art->flags & (int)g.FL_FORCEGRABBABLE_) != 0,
 		            arm->vr_wearable);
 		check (!objects || artHeld, "ad: placed, an artifact is held by its carry, AD's touch its carry_use");
@@ -217,8 +229,9 @@ void VR_SysItems2Test_Start ()
 		qc::item_health (hp);
 		qc::AfterPlacementHealthBox (hp); // (the think2, early: its think now the force grab's)
 		qc::PlaceItem (); // (AD_ItemAppear's think; its VRBoxObjectNow runs the think2 again)
-		const bool ownTouch = hp->th_die && hp->th_die != g.VR_Carry_Handtouch && hp->th_die != g.itemTouch &&
-		                      hp->th_die != g.VR_PickupObj_Handtouch;
+		const bool ownTouch = hp->th_die && hp->th_die != game::Fn (fnum::VR_Carry_Handtouch) &&
+		                      hp->th_die != game::Fn (fnum::itemTouch) &&
+		                      hp->th_die != game::Fn (fnum::VR_PickupObj_Handtouch);
 		p.set (&qfields::health, 50.0f);
 		g.other = p;
 		g.self = hp;
@@ -232,8 +245,8 @@ void VR_SysItems2Test_Start ()
 		    "sysitems2_test: carry first: boxes %d, handtouch carry %d, carry_use itemTouch %d, th_die its own %d; "
 		    "touched: health 50 -> %g\n",
 		    boxes,
-		    hp->handtouch == g.VR_Carry_Handtouch,
-		    hp->carry_use == g.itemTouch,
+		    hp->handtouch == game::Fn (fnum::VR_Carry_Handtouch),
+		    hp->carry_use == game::Fn (fnum::itemTouch),
 		    ownTouch,
 		    healed);
 		check (ownTouch, "carry first: placed, the box's th_die is its own touch (not the carry's handtouch)");

@@ -18,19 +18,12 @@ struct qgv_vr_mg3_demodog
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[51];
 	float skill; // 685
-	int _686[4828];
-	game::Fn SUB_Null; // 5514
-	int _5515[6837];
-	game::Fn s_explode1; // 12352
-	int _12353[9905];
+	int _686[21572];
 	int MG3_DEMODOG_MDL_; // 22258
 	float vr_mg3_demo_grenades; // 22259
 	float vr_mg3_demo_blasts; // 22260
 	game::Ent vr_mg3_demo_watch; // 22261
 	float vr_mg3_demo_nearest; // 22262
-	int _22263[2];
-	game::Fn MG3_DemoGrenadeExplode; // 22265
-	game::Fn MG3_DemoGrenadeTouch; // 22266
 };
 
 #endif

@@ -57,40 +57,19 @@ struct qgv_vr_ad_test
 	float vr_ad_ammo; // 4281
 	int _4282[2];
 	float vr_ad_evil_on; // 4284
-	int _4285[1229];
-	game::Fn SUB_Null; // 5514
-	int _5515[626];
+	int _4285[1856];
 	float forcegrabCatching; // 6141
-	int _6142[13003];
-	game::Fn monster_hell_knight; // 19145
-	int _19146[591];
-	game::Fn monster_army; // 19737
-	int _19738[4160];
+	int _6142[17756];
 	float ad_skill; // 23898
 	int _23899[162];
 	game::Str ad_trig_skybox; // 24061
-	int _24062[1545];
-	game::Fn ad_monster_army; // 25607
-	game::Fn ad_monster_army_rocket; // 25608
-	int _25609[1368];
-	game::Fn ad_item_healthvial; // 26977
-	int _26978[27];
-	game::Fn ad_item_artifact_sharp_shooter; // 27005
-	game::Fn ad_item_artifact_nail_piercer; // 27006
-	game::Fn ad_item_artifact_airtank; // 27007
-	game::Fn ad_item_artifact_lavashield; // 27008
-	game::Fn ad_item_artifact_blastbelt; // 27009
-	game::Fn ad_item_artifact_jumpboots; // 27010
-	int _27011[8818];
+	int _24062[11767];
 	float vr_ad_skysent; // 35829
 	int _35830[127];
 	game::Ent vr_ad_test_a; // 35957
 	game::Ent vr_ad_test_b; // 35958
 	float vr_ad_test_health; // 35959
-	int _35960[13];
-	game::Fn AD_TestPelletPain; // 35973
-	game::Fn AD_TestPelletReport; // 35974
-	game::Fn AD_MenuAmmoReport; // 35975
+	int _35960[16];
 	float vr_ad_test_clip; // 35976
 	float vr_ad_test_z; // 35977
 	int _35978[1];

@@ -12,9 +12,7 @@ struct qgv_honey_fog
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[5482];
-	game::Fn SUB_Null; // 5514
-	int _5515[6177];
+	int _32[11660];
 	float foundHoneyFogSettings; // 11692
 	int _11693[10290];
 	glm::vec3 fog_global_color; // 21983
@@ -22,11 +20,6 @@ struct qgv_honey_fog
 	int _21987[35];
 	float foggroup_cnt; // 22022
 	float foggroup_current; // 22023
-	game::Fn fogcontroller_linkgroups; // 22024
-	int _22025[2];
-	game::Fn fogcontroller_think; // 22027
-	int _22028[1];
-	game::Fn fogcontroller_touch; // 22029
 };
 
 #endif

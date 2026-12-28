@@ -30,6 +30,7 @@ constexpr int MG_misc_model_think_loop = 1766;
 constexpr int MG_misc_model_use_loop = 1767;
 constexpr int MG_misc_model_think_once = 1768;
 constexpr int MG_misc_model_use_once = 1769;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -79,7 +80,7 @@ void MG_misc_model_use_loop (Ent self)
 		t0 = t0 - (float)((int)t0 & (int)qk::MISC_MODEL_ANIMATED_START_OFF);
 		self.set (&qfields::spawnflags, t0);
 		// self.think = MG_misc_model_think_loop;
-		self.set (&qfields::think, G->MG_misc_model_think_loop);
+		self.set (&qfields::think, game::Fn (fnum::MG_misc_model_think_loop));
 		// MG_misc_model_think_loop();
 		qc::MG_misc_model_think_loop (self);
 		// }
@@ -88,7 +89,7 @@ void MG_misc_model_use_loop (Ent self)
 	// self.spawnflags (+) MISC_MODEL_ANIMATED_START_OFF;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::MISC_MODEL_ANIMATED_START_OFF));
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
 	// }
@@ -118,7 +119,7 @@ void MG_misc_model_use_once (Ent self)
 	// self.frame = self.count;
 	self.set (&qfields::frame, self->count);
 	// self.think = MG_misc_model_think_once;
-	self.set (&qfields::think, G->MG_misc_model_think_once);
+	self.set (&qfields::think, game::Fn (fnum::MG_misc_model_think_once));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
@@ -174,7 +175,7 @@ void misc_model (Ent self)
 	if ((float)((int)E (self)->spawnflags & (int)qk::MISC_MODEL_ANIMATED_ONCE) != 0.0f)
 	{
 		// self.use = MG_misc_model_use_once;
-		QSETI (self, fld::use, 149895, G->MG_misc_model_use_once);
+		QSETI (self, fld::use, 149895, game::Fn (fnum::MG_misc_model_use_once));
 		// }
 		QCPP_LEAVE ();
 		return;
@@ -183,7 +184,7 @@ void misc_model (Ent self)
 	if ((float)((int)E (self)->spawnflags & (int)5.0f) != 0.0f)
 	{
 		// self.use = MG_misc_model_use_loop;
-		QSETI (self, fld::use, 149902, G->MG_misc_model_use_loop);
+		QSETI (self, fld::use, 149902, game::Fn (fnum::MG_misc_model_use_loop));
 		// self.spawnflags ^= MISC_MODEL_ANIMATED_START_OFF;
 		t0 = E (self)->spawnflags;
 		t1 = (float)((int)t0 & (int)-5.0f);

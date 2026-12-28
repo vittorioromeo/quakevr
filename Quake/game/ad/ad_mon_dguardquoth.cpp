@@ -131,6 +131,7 @@ constexpr int ad_dguardq_dieb9 = 14220;
 constexpr int ad_dguardq_die = 14221;
 constexpr int ad_dguardq_sword_sound = 14222;
 constexpr int ad_monster_death_guard = 14223;
+constexpr int ad_DGuardQCheckAttack = 10295;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -271,7 +272,7 @@ void ad_dguardq_fireball (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_dguardq_fireball, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_dguardq_fireball, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dguardq_fireball), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -352,7 +353,7 @@ void ad_dguardq_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_dguardq_pain1);
+			game::playFrame (game::Fn (fnum::ad_dguardq_pain1));
 			// };
 			return;
 		}
@@ -364,7 +365,7 @@ void ad_dguardq_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_dguardq_pain1 ();
-			game::playFrame (G->ad_dguardq_pain1);
+			game::playFrame (game::Fn (fnum::ad_dguardq_pain1));
 		}
 		// };
 	}
@@ -397,12 +398,12 @@ void ad_dguardq_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_dguardq_die1);
+			game::playFrame (game::Fn (fnum::ad_dguardq_die1));
 			// };
 			return;
 		}
 		// else ad_dguardq_dieb1 ();     // Backward - standard
-		game::playFrame (G->ad_dguardq_dieb1);
+		game::playFrame (game::Fn (fnum::ad_dguardq_dieb1));
 	}
 	// };
 }
@@ -588,23 +589,23 @@ void ad_monster_death_guard ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_DGuardQCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_DGuardQCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DGuardQCheckAttack));
 	// self.ad_th_stand = ad_dguardq_stand1;  // Idling on feet
-	self.set (&qfields::ad_th_stand, G->ad_dguardq_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_dguardq_stand1));
 	// self.ad_th_walk = ad_dguardq_walk1;  // Walking
-	self.set (&qfields::ad_th_walk, G->ad_dguardq_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_dguardq_walk1));
 	// self.ad_th_run = ad_dguardq_run1;   // Running
-	self.set (&qfields::ad_th_run, G->ad_dguardq_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_dguardq_run1));
 	// self.ad_th_melee = ad_dguardq_smash1;  // Sword attack
-	self.set (&qfields::ad_th_melee, G->ad_dguardq_smash1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_dguardq_smash1));
 	// self.ad_th_charge = ad_dguardq_char_b1; // Charge attack
-	self.set (&qfields::ad_th_charge, G->ad_dguardq_char_b1);
+	self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_dguardq_char_b1));
 	// self.ad_th_missile = ad_dguardq_magicb1; // Fireball
-	self.set (&qfields::ad_th_missile, G->ad_dguardq_magicb1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_dguardq_magicb1));
 	// self.ad_th_pain = ad_dguardq_pain;  // Stumble and pain
-	self.set (&qfields::ad_th_pain, G->ad_dguardq_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_dguardq_pain));
 	// self.ad_th_die = ad_dguardq_die;   // Face meets floor
-	self.set (&qfields::ad_th_die, G->ad_dguardq_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_dguardq_die));
 	// self.ad_classtype = ad_CT_MONDGUARDQ;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONDGUARDQ);
 	// self.ad_classgroup = ad_CG_DKNIGHT;  // Classic tincan!

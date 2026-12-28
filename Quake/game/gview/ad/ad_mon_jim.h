@@ -19,32 +19,13 @@ struct qgv_ad_ad_mon_jim
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[799];
+	int _23899[925];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[22];
 	int ad_SOUND_LASER_FIRE; // 24847
 	int ad_SOUND_LASER_HIT; // 24848
 	int _24849[67];
 	int ad_MODEL_PROJ_LASER; // 24916
-	int _24917[1712];
-	game::Fn ad_JimCheckAttack; // 26629
-	int _26630[6453];
-	game::Fn ad_jim_stand1; // 33083
-	game::Fn ad_jim_walk1; // 33084
-	game::Fn ad_jim_run1; // 33085
-	game::Fn ad_jim_laser; // 33086
-	game::Fn ad_jim_rocket; // 33087
-	int _33088[2];
-	game::Fn ad_jim_fire1; // 33090
-	int _33091[10];
-	game::Fn ad_jim_inpain; // 33101
-	game::Fn ad_jim_pain; // 33102
-	game::Fn ad_jim_dying2; // 33103
-	game::Fn ad_jim_is_dead; // 33104
-	game::Fn ad_jim_dying1; // 33105
-	game::Fn ad_jim_die; // 33106
 };
 
 #endif

@@ -71,6 +71,9 @@ constexpr int ad_eidolon_wakeup = 18914;
 constexpr int ad_eidolon_start = 18915;
 constexpr int ad_monster_eidolon = 18916;
 constexpr int ad_monster_eidolon_wavetrig = 18917;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_SUB_Null_pain = 9732;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -642,7 +645,7 @@ void ad_eidolon_remove_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -1180,7 +1183,7 @@ void ad_eidolon_attackE_turning (Ent self)
 	if (self->ad_walkframe > 23.0f)
 	{
 		// self.think = ad_eidolon_attackE2;
-		self.set (&qfields::think, G->ad_eidolon_attackE2);
+		self.set (&qfields::think, game::Fn (fnum::ad_eidolon_attackE2));
 		// self.ad_walkframe = 0;
 		self.set (&qfields::ad_walkframe, 0.0f);
 	}
@@ -1233,7 +1236,7 @@ static void ad_eidolon_attackE1_act (Ent self)
 	if (!t0)
 	{
 		// self.think = ad_eidolon_attackE2;
-		self.set (&qfields::think, G->ad_eidolon_attackE2);
+		self.set (&qfields::think, game::Fn (fnum::ad_eidolon_attackE2));
 	}
 	// };
 }
@@ -1258,7 +1261,7 @@ void ad_eidolon_painA2 (Ent self)
 		// self.frame = $painA8;
 		self.set (&qfields::frame, 226.0f);
 		// self.think = ad_eidolon_run1;
-		self.set (&qfields::think, G->ad_eidolon_run1);
+		self.set (&qfields::think, game::Fn (fnum::ad_eidolon_run1));
 		// };
 		return;
 	}
@@ -1287,7 +1290,7 @@ void ad_eidolon_painB2 (Ent self)
 		// self.frame = $painB20;
 		self.set (&qfields::frame, 247.0f);
 		// self.think = ad_eidolon_run1;
-		self.set (&qfields::think, G->ad_eidolon_run1);
+		self.set (&qfields::think, game::Fn (fnum::ad_eidolon_run1));
 		// };
 		return;
 	}
@@ -1330,12 +1333,12 @@ void ad_eidolon_pain (Ent, Ent ad_attacker, float ad_damage)
 			t0 = qbi::random () < 0.699999988f;
 			if (QI (t0))
 			{
-				game::playFrame (G->ad_eidolon_painA1);
+				game::playFrame (game::Fn (fnum::ad_eidolon_painA1));
 				// };
 				return;
 			}
 			// ad_eidolon_painB1 ();     // Long recoil
-			game::playFrame (G->ad_eidolon_painB1);
+			game::playFrame (game::Fn (fnum::ad_eidolon_painB1));
 			// self.ad_pain_finished = time + 2;  // long animation
 			game::self ().set (&qfields::ad_pain_finished, G->time + 2.0f);
 		}
@@ -1517,7 +1520,7 @@ void ad_eidolon_die (Ent self)
 	// sound (self, ad_CHAN_VOICE, "eidolon/death.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::eidolon_death_wav, 1.0f, qk::ATTN_NORM);
 	// ad_eidolon_die1 ();
-	game::playFrame (G->ad_eidolon_die1, self);
+	game::playFrame (game::Fn (fnum::ad_eidolon_die1), self);
 	// };
 }
 
@@ -1570,31 +1573,31 @@ void ad_eidolon_wakeup (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_wakeup);
 	// self.use = ad_SUB_Null;   // No more triggers
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.style = ad_EIDOLON_PHASE2; // Free to fight
 	self.set (&qfields::style, qk::ad_EIDOLON_PHASE2);
 	// self.ad_th_stand = ad_eidolon_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_eidolon_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_eidolon_stand1));
 	// self.ad_th_walk = ad_eidolon_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_eidolon_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_eidolon_walk1));
 	// self.ad_th_run = ad_eidolon_run1;
-	self.set (&qfields::ad_th_run, G->ad_eidolon_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_eidolon_run1));
 	// self.ad_th_melee = ad_eidolon_attackC1;
-	self.set (&qfields::ad_th_melee, G->ad_eidolon_attackC1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_eidolon_attackC1));
 	// self.ad_th_missile = ad_eidolon_attackA1;
-	self.set (&qfields::ad_th_missile, G->ad_eidolon_attackA1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_eidolon_attackA1));
 	// self.ad_th_summon = ad_eidolon_attackE1;
-	self.set (&qfields::ad_th_summon, G->ad_eidolon_attackE1);
+	self.set (&qfields::ad_th_summon, game::Fn (fnum::ad_eidolon_attackE1));
 	// self.ad_th_pain = ad_eidolon_pain;
-	self.set (&qfields::ad_th_pain, G->ad_eidolon_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_eidolon_pain));
 	// self.ad_th_die = ad_eidolon_die;
-	self.set (&qfields::ad_th_die, G->ad_eidolon_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_eidolon_die));
 	// self.ad_pain_finished = time + 3;  // Make pain go away
 	self.set (&qfields::ad_pain_finished, G->time + 3.0f);
 	// self.ad_attack_finished = time + 2; // Reset attack system
 	self.set (&qfields::ad_attack_finished, G->time + 2.0f);
 	// self.think = ad_eidolon_free1;
-	self.set (&qfields::think, G->ad_eidolon_free1);
+	self.set (&qfields::think, game::Fn (fnum::ad_eidolon_free1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1607,7 +1610,7 @@ void ad_eidolon_start (Ent self)
 	const FnFrame frame (fnum::ad_eidolon_start);
 	int t0;
 	// self.use = ad_SUB_Null;   // Suppress trigger events
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.style = ad_EIDOLON_PHASE1; // Trapped in cage
 	self.set (&qfields::style, qk::ad_EIDOLON_PHASE1);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
@@ -1669,16 +1672,16 @@ void ad_eidolon_start (Ent self)
 	// ad_eidolon_WaveSetupHP();
 	qc::ad_eidolon_WaveSetupHP (self);
 	// self.ad_th_checkattack = ad_EidolonCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_EidolonCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_EidolonCheckAttack));
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_SUB_Null;
-	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_stand, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_missile = self.ad_th_die = ad_SUB_Null;
-	self.set (&qfields::ad_th_die, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_missile, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_pain = ad_SUB_Null_pain;
-	self.set (&qfields::ad_th_pain, G->ad_SUB_Null_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_SUB_Null_pain));
 	// self.origin_z = self.origin_z + 1;
 	QSETF (self, fld::origin_z, 606636, self->origin.z + 1.0f);
 	// droptofloor();
@@ -1724,16 +1727,16 @@ void ad_eidolon_start (Ent self)
 	self.set (&qfields::ad_target2, qstr::empty);
 	self.set (&qfields::target, qstr::empty);
 	// self.ad_th_stand = ad_eidolon_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_eidolon_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_eidolon_stand1));
 	// self.ad_th_walk = self.ad_th_run = ad_eidolon_walk1;
-	self.set (&qfields::ad_th_run, G->ad_eidolon_walk1);
-	self.set (&qfields::ad_th_walk, G->ad_eidolon_walk1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_eidolon_walk1));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_eidolon_walk1));
 	// self.think = self.ad_th_stand;
 	self.set (&qfields::think, self->ad_th_stand);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.use = ad_eidolon_wakeup;
-	self.set (&qfields::use, G->ad_eidolon_wakeup);
+	self.set (&qfields::use, game::Fn (fnum::ad_eidolon_wakeup));
 	// };
 }
 
@@ -1893,7 +1896,7 @@ void ad_monster_eidolon (Ent self)
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.use = ad_eidolon_start;
-	self.set (&qfields::use, G->ad_eidolon_start);
+	self.set (&qfields::use, game::Fn (fnum::ad_eidolon_start));
 	// };
 }
 

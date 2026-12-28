@@ -166,7 +166,7 @@ void MiniGrenadeLaunch (Ent self, float offsetAngle)
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = MultiGrenadeTouch;
-	Ent (missile).set (&qfields::touch, G->MultiGrenadeTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::MultiGrenadeTouch));
 	// setmodel(missile, "progs/mervup.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_mervup_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -179,7 +179,7 @@ void MiniGrenadeLaunch (Ent self, float offsetAngle)
 	t1 = QI (QF (t1) + QF (t2));
 	Ent (missile).set (&qfields::nextthink, QF (t1));
 	// missile.think = MiniGrenadeExplode;
-	Ent (missile).set (&qfields::think, G->MiniGrenadeExplode);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::MiniGrenadeExplode));
 	// };
 }
 
@@ -331,11 +331,11 @@ void W_FireMultiGrenade (Ent self, float xHand)
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = MultiGrenadeTouch;
-	Ent (missile).set (&qfields::touch, G->MultiGrenadeTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::MultiGrenadeTouch));
 	// missile.nextthink = time + 1;
 	Ent (missile).set (&qfields::nextthink, G->time + 1.0f);
 	// missile.think = MultiGrenadeExplode;
-	Ent (missile).set (&qfields::think, G->MultiGrenadeExplode);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::MultiGrenadeExplode));
 	// setmodel(missile, "progs/mervup.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_mervup_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -463,7 +463,7 @@ void HomingMissileThink (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = HomingMissileThink;
-	self.set (&qfields::think, G->HomingMissileThink);
+	self.set (&qfields::think, game::Fn (fnum::HomingMissileThink));
 	// };
 }
 
@@ -516,7 +516,7 @@ void HomingMissileAcquire ()
 	// self.angles = self.v_angle;
 	game::self ().set (&qfields::angles, E (G->self)->v_angle);
 	// self.think = HomingMissileAcquire;
-	game::self ().set (&qfields::think, G->HomingMissileAcquire);
+	game::self ().set (&qfields::think, game::Fn (fnum::HomingMissileAcquire));
 	// self.nextthink = time + 0.2;
 	game::self ().set (&qfields::nextthink, G->time + 0.200000003f);
 	// };
@@ -544,7 +544,7 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 	// missile.frame = frameNum;
 	Ent (missile).set (&qfields::frame, frameNum);
 	// missile.touch = MultiRocketTouch;
-	Ent (missile).set (&qfields::touch, G->MultiRocketTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::MultiRocketTouch));
 	// missile.effects = missile.effects | EF_MINIROCKET;
 	Ent (missile).set (&qfields::effects, (float)((int)E (missile)->effects | (int)qk::EF_MINIROCKET));
 	// if(deathmatch || coop)
@@ -585,7 +585,7 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 		// missile.angles = vectoangles(missile.velocity);
 		Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 		// missile.think = MultiRocketExplode;
-		Ent (missile).set (&qfields::think, G->MultiRocketExplode);
+		Ent (missile).set (&qfields::think, game::Fn (fnum::MultiRocketExplode));
 		// missile.nextthink = time + 4;
 		Ent (missile).set (&qfields::nextthink, G->time + 4.0f);
 		// };
@@ -615,13 +615,13 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 			// missile.enemy = trace_ent;
 			Ent (missile).set (&qfields::enemy, G->trace_ent);
 			// missile.think = HomingMissileThink;
-			Ent (missile).set (&qfields::think, G->HomingMissileThink);
+			Ent (missile).set (&qfields::think, game::Fn (fnum::HomingMissileThink));
 			// return;
 			return;
 		}
 		// missile.think = HomingMissileAcquire;
 	}
-	Ent (missile).set (&qfields::think, G->HomingMissileAcquire);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::HomingMissileAcquire));
 	// missile.nextthink = time + 0.1;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -913,7 +913,7 @@ void PlasmaLaunch (Ent self)
 	// self.lip = time + 5; // deletion time
 	self.set (&qfields::lip, G->time + 5.0f);
 	// self.think = PlasmaThink;
-	self.set (&qfields::think, G->PlasmaThink);
+	self.set (&qfields::think, game::Fn (fnum::PlasmaThink));
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// };
@@ -942,7 +942,7 @@ Ent launch_plasma (Ent self, glm::vec3 org, glm::vec3 dir)
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = PlasmaTouch;
-	Ent (missile).set (&qfields::touch, G->PlasmaTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::PlasmaTouch));
 	// setmodel(missile, "progs/plasma.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_plasma_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -954,7 +954,7 @@ Ent launch_plasma (Ent self, glm::vec3 org, glm::vec3 dir)
 	// missile.effects = EF_BRIGHTLIGHT;
 	Ent (missile).set (&qfields::effects, qk::EF_BRIGHTLIGHT);
 	// missile.think = PlasmaLaunch;
-	Ent (missile).set (&qfields::think, G->PlasmaLaunch);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::PlasmaLaunch));
 	// missile.nextthink = time + 0.1;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.100000001f);
 	// particle2(missile.origin, '0 0 0', QVR_PARTICLE_PRESET_LIGHTNING, 25);

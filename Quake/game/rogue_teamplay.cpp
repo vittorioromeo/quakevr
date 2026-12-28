@@ -2023,9 +2023,9 @@ void place_flag (Ent self)
 	// self.origin_z = self.origin_z + 6;
 	QSETF (self, fld::origin_z, 392932, self->origin.z + 6.0f);
 	// self.think = TeamFlagThink;
-	self.set (&qfields::think, G->TeamFlagThink);
+	self.set (&qfields::think, game::Fn (fnum::TeamFlagThink));
 	// self.touch = TeamFlagTouch;
-	self.set (&qfields::touch, G->TeamFlagTouch);
+	self.set (&qfields::touch, game::Fn (fnum::TeamFlagTouch));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.cnt = FLAG_AT_BASE;
@@ -2094,7 +2094,7 @@ void place_flagbase (Ent flg, Str cname)
 		// self.solid = SOLID_TRIGGER;
 		game::self ().set (&qfields::solid, qk::SOLID_TRIGGER);
 		// self.touch = TeamFlagBaseTouch;
-		game::self ().set (&qfields::touch, G->TeamFlagBaseTouch);
+		game::self ().set (&qfields::touch, game::Fn (fnum::TeamFlagBaseTouch));
 		// } else
 		// self.solid = SOLID_NOT;
 	}
@@ -2204,7 +2204,7 @@ void item_flag_team1 ()
 		// self.nextthink = time + 0.2;    // items start after other solids
 		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// self.think = place_flag;
-		self.set (&qfields::think, G->place_flag);
+		self.set (&qfields::think, game::Fn (fnum::place_flag));
 		// place_flagbase(self, "item_flagbase_team1");
 		qc::place_flagbase (G->self, qstr::item_flagbase_team1);
 		// };
@@ -2297,7 +2297,7 @@ void item_flag_team2 ()
 		// self.nextthink = time + 0.2;    // items start after other solids
 		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// self.think = place_flag;
-		self.set (&qfields::think, G->place_flag);
+		self.set (&qfields::think, game::Fn (fnum::place_flag));
 		// place_flagbase(self, "item_flagbase_team2");
 		qc::place_flagbase (G->self, qstr::item_flagbase_team2);
 		// };
@@ -2367,7 +2367,7 @@ void item_flag ()
 	// self.nextthink = time + 0.2;    // items start after other solids
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = place_flag;
-	self.set (&qfields::think, G->place_flag);
+	self.set (&qfields::think, game::Fn (fnum::place_flag));
 	// place_flagbase(self, "item_flagbase");
 	qc::place_flagbase (G->self, qstr::item_flagbase);
 	// };

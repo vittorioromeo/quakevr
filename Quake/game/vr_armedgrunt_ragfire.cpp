@@ -34,6 +34,7 @@ namespace fnum
 constexpr int VR_AG_RagFireGun = 20312;
 constexpr int VR_AG_RagFireInterval = 20313;
 constexpr int VR_AG_RagFire = 20314;
+constexpr int VR_Knockdown_Think = 9355;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -227,13 +228,13 @@ void VR_AG_DownWatch (Ent g_)
 	{
 		return;
 	}
-	const bool lost = E (g_)->think.num () != G->VR_Knockdown_Think.num ();
+	const bool lost = E (g_)->think.num () != game::Fn (fnum::VR_Knockdown_Think).num ();
 	const bool due = E (g_)->vr_kd_rise != 0.0f || E (g_)->vr_kd_until <= G->time;
 	if (!lost && due && E (g_)->nextthink > 0.0f && E (g_)->nextthink <= G->time + 1.0f)
 	{
 		return; // (its get-up due and its think coming: the knockdown's own)
 	}
-	g_.set (&qfields::think, G->VR_Knockdown_Think);
+	g_.set (&qfields::think, game::Fn (fnum::VR_Knockdown_Think));
 	g_.set (&qfields::nextthink, G->time);
 	if (E (g_)->vr_kd_rise == 0.0f)
 	{

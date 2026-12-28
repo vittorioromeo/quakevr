@@ -18,31 +18,6 @@ struct qgv_orig_mon_shalrath
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[51];
 	float skill; // 685
-	int _686[4421];
-	game::Fn shalrath_die; // 5107
-	int _5108[406];
-	game::Fn SUB_Null; // 5514
-	int _5515[6837];
-	game::Fn s_explode1; // 12352
-	int _12353[7108];
-	game::Fn shal_stand; // 19461
-	game::Fn shal_walk1; // 19462
-	int _19463[11];
-	game::Fn shal_run1; // 19474
-	int _19475[11];
-	game::Fn shal_attack1; // 19486
-	int _19487[10];
-	game::Fn shal_shove1; // 19497
-	int _19498[6];
-	game::Fn shal_pain1; // 19504
-	int _19505[4];
-	game::Fn shal_death1; // 19509
-	int _19510[6];
-	game::Fn shalrath_pain; // 19516
-	game::Fn ShalMissileTouch; // 19517
-	game::Fn ShalHome; // 19518
-	int _19519[2560];
-	game::Fn shalrath_start; // 22079
 };
 
 #endif

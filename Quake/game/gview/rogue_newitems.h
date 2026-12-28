@@ -17,12 +17,6 @@ struct qgv_rogue_newitems
 	game::Str string_null; // 680
 	int _681[62];
 	float item_taken; // 743
-	int _744[4672];
-	game::Fn SUB_regen; // 5416
-	int _5417[16178];
-	game::Fn newitems_touch; // 21595
-	int _21596[60];
-	game::Fn random_regen; // 21656
 };
 
 #endif

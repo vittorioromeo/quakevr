@@ -17,18 +17,8 @@ struct qgv_copper_cu_subs_tgt
 	int _37[47688];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
-	int _47727[210];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[18];
-	game::Fn cu_DelayThink; // 47956
-	game::Fn cu_DelayThinkSilent; // 47957
-	game::Fn cu_DelayThinkRandom; // 47958
-	int _47959[5];
+	int _47727[237];
 	game::Str cu_curTgt; // 47964
-	int _47965[3];
-	game::Fn cu_SUB_UseTargetsGo; // 47968
-	int _47969[93];
-	game::Fn cu_SUB_regen; // 48062
 };
 
 #endif

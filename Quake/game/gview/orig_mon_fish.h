@@ -15,25 +15,6 @@ struct qgv_orig_mon_fish
 	float deathmatch; // 35
 	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4476];
-	game::Fn fish_die; // 5110
-	game::Fn f_death1; // 5111
-	int _5112[404];
-	game::Fn SUB_Remove; // 5516
-	int _5517[13356];
-	game::Fn f_stand1; // 18873
-	int _18874[17];
-	game::Fn f_walk1; // 18891
-	int _18892[17];
-	game::Fn f_run1; // 18909
-	int _18910[9];
-	game::Fn f_attack1; // 18919
-	int _18920[37];
-	game::Fn f_pain1; // 18957
-	int _18958[8];
-	game::Fn fish_pain; // 18966
-	int _18967[3100];
-	game::Fn fish_start; // 22067
 };
 
 #endif

@@ -23,11 +23,7 @@ struct qgv_ad_ad_mon_sweeper
 	float ad_skill; // 23898
 	int _23899[112];
 	float ad_enemy_vis; // 24011
-	int _24012[12];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[820];
+	int _24012[835];
 	int ad_SOUND_LASER_FIRE; // 24847
 	int ad_SOUND_LASER_HIT; // 24848
 	int _24849[49];
@@ -36,19 +32,6 @@ struct qgv_ad_ad_mon_sweeper
 	int ad_MODEL_PROJ_SWEEPER2R; // 24900
 	int _24901[15];
 	int ad_MODEL_PROJ_LASER; // 24916
-	int _24917[1713];
-	game::Fn ad_SweeperCheckAttack; // 26630
-	int _26631[8200];
-	game::Fn ad_sweeper_frame; // 34831
-	game::Fn ad_sweeper_stand; // 34832
-	game::Fn ad_sweeper_walk; // 34833
-	game::Fn ad_sweeper_run; // 34834
-	game::Fn ad_sweeper_fire; // 34835
-	game::Fn ad_sweeper_pain; // 34836
-	game::Fn ad_sweeper_die; // 34837
-	int _34838[2];
-	game::Fn ad_sweeper_shield; // 34840
-	game::Fn ad_sweeper_wakeup; // 34841
 };
 
 #endif

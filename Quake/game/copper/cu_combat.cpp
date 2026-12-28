@@ -41,6 +41,9 @@ constexpr int cu_T_Damage = 21951;
 constexpr int cu_T_DamageApply = 21952;
 constexpr int cu_T_RadiusDamage = 21953;
 constexpr int cu_T_Heal = 21954;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_SUB_Remove = 21829;
+constexpr int cu_multi_killed = 22417;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -140,7 +143,7 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 	// self.takedamage = cu_DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// self.touch = cu_SUB_Null;
-	game::self ().set (&qfields::touch, G->cu_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// if (coop && cu_attacker.classname == "player")
 	t0 = G->coop != 0.0f;
 	if (QI (t0))
@@ -177,7 +180,7 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 		// self.health = 0;
 		game::self ().set (&qfields::health, 0.0f);
 		// self.think = cu_SUB_Remove;
-		game::self ().set (&qfields::think, G->cu_SUB_Remove);
+		game::self ().set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 		// self.nextthink = time + 1;
 		game::self ().set (&qfields::nextthink, G->time + 1.0f);
 		// else
@@ -1039,7 +1042,7 @@ void cu_T_RadiusDamage (Ent cu_inflictor, Ent cu_attacker, float cu_damage, Ent 
 			t0 = E (cu_head)->movetype == qk::MOVETYPE_PUSH;
 			if (!QI (t0))
 			{
-				t1 = E (cu_head)->cu_th_die == G->cu_multi_killed;
+				t1 = E (cu_head)->cu_th_die == game::Fn (fnum::cu_multi_killed);
 			}
 			t0 = t0 || t1;
 			if (QI (t0))

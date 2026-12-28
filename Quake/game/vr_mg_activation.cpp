@@ -36,6 +36,8 @@ constexpr int MG_KillTarget = 1711;
 constexpr int MG_MonsterKillDeferred = 1712;
 constexpr int MG_CoopActivate = 1713;
 constexpr int trigger_activate_coop_spawns = 1714;
+constexpr int SUB_Null = 879;
+constexpr int monster_use = 2451;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -62,7 +64,7 @@ void MG_MonsterBeginWalking ()
 		return;
 	}
 	// self.use = monster_use;
-	game::self ().set (&qfields::use, G->monster_use);
+	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
 	// self.pausetime = 0;
 	game::self ().set (&qfields::pausetime, 0.0f);
 	// self.th_walk();
@@ -92,7 +94,7 @@ float MG_MonsterStartPaused ()
 	// self.th_stand();
 	QCALLD (E (G->self)->th_stand);
 	// self.use = MG_MonsterBeginWalking;
-	game::self ().set (&qfields::use, G->MG_MonsterBeginWalking);
+	game::self ().set (&qfields::use, game::Fn (fnum::MG_MonsterBeginWalking));
 	// return TRUE;
 	return 1.0f;
 }
@@ -164,7 +166,7 @@ void MG_MonsterActivate (Ent self)
 		qc::spawn_tfog (self->origin);
 	}
 	// self.think = MG_MonsterRunStart;
-	self.set (&qfields::think, G->MG_MonsterRunStart);
+	self.set (&qfields::think, game::Fn (fnum::MG_MonsterRunStart));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -202,11 +204,11 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 	// self.MG_deferred = TRUE;
 	self.set (&qfields::MG_deferred, 1.0f);
 	// self.use = MG_MonsterActivate;
-	self.set (&qfields::use, G->MG_MonsterActivate);
+	self.set (&qfields::use, game::Fn (fnum::MG_MonsterActivate));
 	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.solid = SOLID_NOT;
@@ -325,7 +327,7 @@ void trigger_activate_coop_spawns (Ent self)
 		return;
 	}
 	// self.use = MG_CoopActivate;
-	self.set (&qfields::use, G->MG_CoopActivate);
+	self.set (&qfields::use, game::Fn (fnum::MG_CoopActivate));
 	// };
 }
 } // namespace qc

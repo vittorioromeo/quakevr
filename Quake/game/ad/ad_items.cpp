@@ -142,6 +142,9 @@ constexpr int ad_weapon_plasmagun = 10586;
 constexpr int ad_weapon_bomb = 10587;
 constexpr int ad_item_artifact_trinity = 10588;
 constexpr int ad_item_artifact_cross = 10589;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_model_fade = 9780;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -427,7 +430,7 @@ void ad_item_thinkloop (Ent self)
 		self.set (&qfields::oldorigin, self->origin);
 	}
 	// self.think = ad_item_thinkloop;
-	self.set (&qfields::think, G->ad_item_thinkloop);
+	self.set (&qfields::think, game::Fn (fnum::ad_item_thinkloop));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -622,7 +625,7 @@ void ad_alphafade_item_respawn ()
 			Ent (QI (t0)).set (&qfields::ad_part_limit, F (OFS_RETURN));
 		}
 		// self.think = ad_alphafade_item_respawn;
-		game::self ().set (&qfields::think, G->ad_alphafade_item_respawn);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_alphafade_item_respawn));
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		// };
@@ -936,7 +939,7 @@ void ad_item_restore ()
 		t0 = qbi::random () * 0.5f;
 		self.set (&qfields::nextthink, G->time + t0);
 		// self.think = ad_item_thinkloop;
-		self.set (&qfields::think, G->ad_item_thinkloop);
+		self.set (&qfields::think, game::Fn (fnum::ad_item_thinkloop));
 	}
 	// };
 }
@@ -961,9 +964,9 @@ void ad_item_delay ()
 		return;
 	}
 	// self.ad_estate_use = ad_item_use;
-	game::self ().set (&qfields::ad_estate_use, G->ad_item_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_item_use));
 	// self.touch = ad_item_touch;
-	game::self ().set (&qfields::touch, G->ad_item_touch);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_item_touch));
 	// self.ad_attack_finished = 0;
 	game::self ().set (&qfields::ad_attack_finished, 0.0f);
 	// self.ad_estate = ad_ESTATE_ON;
@@ -1144,7 +1147,7 @@ void ad_item_on ()
 		qc::ad_misc_particle_on (self->ad_part_emitter);
 	}
 	// self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// ad_item_restore();
 	qc::ad_item_restore ();
 	// };
@@ -1189,23 +1192,23 @@ void ad_item_estate_setup (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_estate_setup);
 	// if (self.use == ad_SUB_regen) self.use = ad_SUB_regen;
-	if (self->use == G->ad_SUB_regen)
+	if (self->use == game::Fn (fnum::ad_SUB_regen))
 	{
-		self.set (&qfields::use, G->ad_SUB_regen);
+		self.set (&qfields::use, game::Fn (fnum::ad_SUB_regen));
 		// else if (self.targetname != "") self.use = ad_entity_state_use;
 	}
 	else if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_item_on;
-	self.set (&qfields::ad_estate_on, G->ad_item_on);
+	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_item_on));
 	// self.ad_estate_off = ad_item_off;
-	self.set (&qfields::ad_estate_off, G->ad_item_off);
+	self.set (&qfields::ad_estate_off, game::Fn (fnum::ad_item_off));
 	// self.ad_estate_use = ad_item_delay;
-	self.set (&qfields::ad_estate_use, G->ad_item_delay);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_item_delay));
 	// self.ad_estate_reset = ad_item_reset;
-	self.set (&qfields::ad_estate_reset, G->ad_item_reset);
+	self.set (&qfields::ad_estate_reset, game::Fn (fnum::ad_item_reset));
 	// };
 }
 
@@ -1588,7 +1591,7 @@ void ad_item_health ()
 		QSETF (G->self, fld::angles_y, 498828, F (OFS_RETURN));
 	}
 	// self.ad_touch2 = ad_health_touch;
-	game::self ().set (&qfields::ad_touch2, G->ad_health_touch);
+	game::self ().set (&qfields::ad_touch2, game::Fn (fnum::ad_health_touch));
 	// self.ad_classgroup = ad_CG_HEALTH;
 	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_HEALTH);
 	// self.ad_bbmins = ad_VEC_HEAL_MIN;
@@ -1637,7 +1640,7 @@ void ad_item_healthvial ()
 	// self.ad_respawn_style = ad_PARTICLE_BURST_RED + ad_PARTICLE_BURST_CENTER;
 	self.set (&qfields::ad_respawn_style, 516.0f);
 	// self.ad_touch2 = ad_health_touch;
-	self.set (&qfields::ad_touch2, G->ad_health_touch);
+	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_health_touch));
 	// self.ad_classgroup = ad_CG_HEALTH;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_HEALTH);
 	// self.ad_bbmins = '-8 -8 0';
@@ -1747,7 +1750,7 @@ void ad_item_armor_setup ()
 	// self.ad_part_active = ad_PARTICLE_STYLE_ARMOR;
 	self.set (&qfields::ad_part_active, qk::ad_PARTICLE_STYLE_ARMOR);
 	// self.ad_touch2 = ad_armor_touch;
-	self.set (&qfields::ad_touch2, G->ad_armor_touch);
+	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_armor_touch));
 	// self.ad_bbmins = '-16 -16 0';
 	self.set (&qfields::ad_bbmins, glm::vec3 (-16.0f, -16.0f, 0.0f));
 	// self.ad_bbmaxs = '16 16 56';
@@ -2603,7 +2606,7 @@ void ad_weapon_start ()
 	// self.ad_classgroup = ad_CG_WEAPON;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_WEAPON);
 	// self.ad_touch2 = ad_weapon_touch;
-	self.set (&qfields::ad_touch2, G->ad_weapon_touch);
+	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_weapon_touch));
 	// self.ad_bbmins = ad_VEC_WPNS_MIN;
 	self.set (&qfields::ad_bbmins, qk::ad_VEC_WPNS_MIN);
 	// self.ad_bbmaxs = ad_VEC_WPNS_MAX;
@@ -3290,7 +3293,7 @@ void ad_item_ammo_setup ()
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// self.ad_touch2 = ad_ammo_touch;
-	self.set (&qfields::ad_touch2, G->ad_ammo_touch);
+	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_ammo_touch));
 	// self.ad_classgroup = ad_CG_AMMOITEM;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_AMMOITEM);
 	// self.ad_bbmins = ad_VEC_AMMO_MIN;
@@ -3928,7 +3931,7 @@ void ad_key_touch ()
 		// other.ad_ckeyhint = ad_TRUE; // Only works once
 		G->other.set (&qfields::ad_ckeyhint, 1.0f);
 		// self.think = ad_key_touchbindmsg;
-		game::self ().set (&qfields::think, G->ad_key_touchbindmsg);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_key_touchbindmsg));
 		// self.nextthink = time + 3;
 		game::self ().set (&qfields::nextthink, G->time + 3.0f);
 	}
@@ -3963,7 +3966,7 @@ void ad_key_setup ()
 	}
 	bi::precache_sound (self->noise);
 	// self.ad_touch2 = ad_key_touch;
-	self.set (&qfields::ad_touch2, G->ad_key_touch);
+	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_key_touch));
 	// self.ad_classgroup = ad_CG_KEY;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_KEY);
 	// self.ad_bbmins = ad_VEC_KEYS_MIN;
@@ -4326,10 +4329,10 @@ void ad_item_custom_touch ()
 	if (E (G->self)->ad_bodyfadeaway == 1.0f)
 	{
 		// self.use = self.touch = ad_SUB_Null;
-		game::self ().set (&qfields::touch, G->ad_SUB_Null);
-		game::self ().set (&qfields::use, G->ad_SUB_Null);
+		game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 		// self.think = ad_model_fade;
-		game::self ().set (&qfields::think, G->ad_model_fade);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_model_fade));
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.ltime = self.nextthink;
@@ -4413,7 +4416,7 @@ void ad_item_custom ()
 		self.set (&qfields::skin, 0.0f);
 	}
 	// self.ad_touch2 = ad_item_custom_touch;
-	self.set (&qfields::ad_touch2, G->ad_item_custom_touch);
+	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_item_custom_touch));
 	// if (ad_CheckZeroVector(self.pos1)) self.ad_bbmins = ad_VEC_KEYS_MIN;
 	t0 = QI (qc::ad_CheckZeroVector (self->pos1) != 0.0f);
 	if (t0)
@@ -4575,7 +4578,7 @@ void ad_item_sigil ()
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.ad_touch2 = ad_sigil_touch;
-	self.set (&qfields::ad_touch2, G->ad_sigil_touch);
+	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_sigil_touch));
 	// self.ad_classtype = ad_CT_RUNEKEY;
 	self.set (&qfields::ad_classtype, qk::ad_CT_RUNEKEY);
 	// self.ad_classgroup = ad_CG_RUNE;
@@ -4675,7 +4678,7 @@ void ad_item_artifact_tomeofpower ()
 		self.set (&qfields::netname, qstr::tome_of_power);
 	}
 	// self.ad_touch2 = ad_tomeofpower_touch;
-	self.set (&qfields::ad_touch2, G->ad_tomeofpower_touch);
+	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_tomeofpower_touch));
 	// self.ad_bbmins = ad_VEC_POWR_MIN;
 	self.set (&qfields::ad_bbmins, qk::ad_VEC_POWR_MIN);
 	// self.ad_bbmaxs = ad_VEC_POWR_MAX;
@@ -5008,7 +5011,7 @@ void ad_artifact_setup ()
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.ad_touch2 = ad_artifact_touch;
-	self.set (&qfields::ad_touch2, G->ad_artifact_touch);
+	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_artifact_touch));
 	// self.ad_classgroup = ad_CG_ARTIFACT;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_ARTIFACT);
 	// self.ad_bbmins = ad_VEC_POWR_MIN;
@@ -6618,9 +6621,9 @@ void ad_DropBackpack ()
 	// setsize (ad_item, '-16 -16 0', '16 16 56');
 	bi::setsize (Ent (ad_item), glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 	// ad_item.touch = ad_item_touch;
-	Ent (ad_item).set (&qfields::touch, G->ad_item_touch);
+	Ent (ad_item).set (&qfields::touch, game::Fn (fnum::ad_item_touch));
 	// ad_item.ad_touch2 = ad_BackpackTouch;
-	Ent (ad_item).set (&qfields::ad_touch2, G->ad_BackpackTouch);
+	Ent (ad_item).set (&qfields::ad_touch2, game::Fn (fnum::ad_BackpackTouch));
 	// if (self.ad_classtype == ad_CT_MONDEFENDER) ad_item.skin = 1;
 	if (self->ad_classtype == qk::ad_CT_MONDEFENDER)
 	{
@@ -6680,7 +6683,7 @@ void ad_DropBackpack ()
 	t0 = qbi::fabs (E (ad_item)->mins.z) + 16.0f;
 	Ent (ad_item).set (&qfields::ad_item_flrcheck, t0);
 	// ad_item.think = ad_item_thinkloop;  // Check floor
-	Ent (ad_item).set (&qfields::think, G->ad_item_thinkloop);
+	Ent (ad_item).set (&qfields::think, game::Fn (fnum::ad_item_thinkloop));
 	// ad_item.nextthink = time + 0.3;  // Let backpack drop first
 	Ent (ad_item).set (&qfields::nextthink, G->time + 0.300000012f);
 	// VR_AD_BackpackSetup(ad_item);
@@ -6885,7 +6888,7 @@ void ad_item_backpack (Ent self)
 	// self.ad_respawn_ofs = '0 0 12';
 	self.set (&qfields::ad_respawn_ofs, glm::vec3 (0.0f, 0.0f, 12.0f));
 	// self.ad_touch2 = ad_BackpackTouch;
-	self.set (&qfields::ad_touch2, G->ad_BackpackTouch);
+	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_BackpackTouch));
 	// if (self.ad_exactskin == 1) self.ad_respawn_style = ad_PARTICLE_BURST_GREEN;
 	switch (qcpp_case (self->ad_exactskin))
 	{
@@ -6916,7 +6919,7 @@ void ad_item_backpack (Ent self)
 	}
 	self.set (&qfields::ad_respawn_style, (float)((int)self->ad_respawn_style | (int)qk::ad_PARTICLE_BURST_CENTER));
 	// self.think = ad_item_backpack_setup;
-	self.set (&qfields::think, G->ad_item_backpack_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_item_backpack_setup));
 	// self.nextthink = time + 0.1 + random();
 	t0 = QI (G->time + 0.100000001f);
 	t0 = QI (QF (t0) + qbi::random ());
@@ -7104,9 +7107,9 @@ void ad_DropHealthpack (Ent self)
 	// setsize(ad_item, ad_item.ad_bbmins, ad_item.ad_bbmaxs);
 	bi::setsize (Ent (ad_item), E (ad_item)->ad_bbmins, E (ad_item)->ad_bbmaxs);
 	// ad_item.touch = ad_item_touch;
-	Ent (ad_item).set (&qfields::touch, G->ad_item_touch);
+	Ent (ad_item).set (&qfields::touch, game::Fn (fnum::ad_item_touch));
 	// ad_item.ad_touch2 = ad_health_touch;
-	Ent (ad_item).set (&qfields::ad_touch2, G->ad_health_touch);
+	Ent (ad_item).set (&qfields::ad_touch2, game::Fn (fnum::ad_health_touch));
 	// ad_item.ad_respawn_time = 0;
 	Ent (ad_item).set (&qfields::ad_respawn_time, 0.0f);
 	// ad_item.angles_y = rint(random()*359);
@@ -7126,7 +7129,7 @@ void ad_DropHealthpack (Ent self)
 	t0 = qbi::fabs (E (ad_item)->mins.z) + 16.0f;
 	Ent (ad_item).set (&qfields::ad_item_flrcheck, t0);
 	// ad_item.think = ad_item_thinkloop;  // Check floor
-	Ent (ad_item).set (&qfields::think, G->ad_item_thinkloop);
+	Ent (ad_item).set (&qfields::think, game::Fn (fnum::ad_item_thinkloop));
 	// ad_item.nextthink = time + 0.3;  // Let item drop first
 	Ent (ad_item).set (&qfields::nextthink, G->time + 0.300000012f);
 	// };

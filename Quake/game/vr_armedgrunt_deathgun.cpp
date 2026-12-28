@@ -35,6 +35,12 @@
 
 #include <stdio.h>
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int HeadThink = 2570;
+} // namespace fnum
+
 namespace
 {
 using game::Ent;
@@ -433,7 +439,8 @@ bool VR_AG_DeathGunFrame (Ent g, Ent p)
 		Release (g, p, "its body gone", wasVel);
 		return true;
 	}
-	if (E (g)->think.num () == G->HeadThink.num () || E (g)->movetype == 10.0f) // (ThrowHead: its head now; MOVETYPE_BOUNCE)
+	if (E (g)->think.num () == game::Fn (fnum::HeadThink).num () ||
+	    E (g)->movetype == 10.0f) // (ThrowHead: its head now; MOVETYPE_BOUNCE)
 	{
 		Release (g, p, "gibbed", wasVel);
 		return true;

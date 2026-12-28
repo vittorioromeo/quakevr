@@ -22,21 +22,9 @@ struct qgv_vr_systems_test
 	float cvarh_vr_systems_test; // 3602
 	int _3603[159];
 	float cvarh_vr_wounds_wet_time; // 3762
-	int _3763[1730];
-	game::Fn item_rockets; // 5493
-	int _5494[20];
-	game::Fn SUB_Null; // 5514
-	int _5515[3140];
-	game::Fn vr_crate; // 8655
-	int _8656[678];
+	int _3763[5571];
 	game::Ent vr_mount_last_by; // 9334
-	int _9335[2292];
-	game::Fn button_touch_any; // 11627
-	int _11628[286];
-	game::Fn light_torch_small_walltorch; // 11914
-	int _11915[19];
-	game::Fn walkmonster_start_go; // 11934
-	int _11935[4065];
+	int _9335[6665];
 	float vr_burn_blasted; // 16000
 	game::Ent vr_burn_blast_last; // 16001
 	int _16002[71];

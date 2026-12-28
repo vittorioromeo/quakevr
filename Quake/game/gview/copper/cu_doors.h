@@ -23,41 +23,6 @@ struct qgv_copper_cu_doors
 	int _634[47091];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
-	int _47727[210];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[455];
-	game::Fn cu_door_blocked; // 48393
-	game::Fn cu_door_hit_top; // 48394
-	game::Fn cu_door_hit_bottom; // 48395
-	game::Fn cu_door_go_down; // 48396
-	int _48397[1];
-	game::Fn cu_door_fire; // 48398
-	game::Fn cu_door_use; // 48399
-	game::Fn cu_door_trigger_touch; // 48400
-	game::Fn cu_door_killed; // 48401
-	int _48402[1];
-	game::Fn cu_door_touch; // 48403
-	game::Fn cu_door_lock; // 48404
-	int _48405[6];
-	game::Fn cu_door_link; // 48411
-	int _48412[3];
-	game::Fn cu_func_door_spawn; // 48415
-	game::Fn cu_secretdoor_move1; // 48416
-	game::Fn cu_secretdoor_move2; // 48417
-	game::Fn cu_secretdoor_move3; // 48418
-	game::Fn cu_secretdoor_move4; // 48419
-	game::Fn cu_secretdoor_move5; // 48420
-	game::Fn cu_secretdoor_move6; // 48421
-	game::Fn cu_secretdoor_done; // 48422
-	game::Fn cu_secretdoor_use; // 48423
-	int _48424[1];
-	game::Fn cu_secretdoor_pain; // 48425
-	game::Fn cu_secret_shadowmonitor_go; // 48426
-	int _48427[1];
-	game::Fn cu_secret_blocked; // 48428
-	game::Fn cu_secret_touch; // 48429
-	int _48430[1];
-	game::Fn cu_secret_door_find; // 48431
 };
 
 #endif

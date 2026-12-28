@@ -14,15 +14,6 @@ struct qgv_ad_ad_items_progspn
 	float time; // 31
 	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[2993];
-	game::Fn ad_item_progspawn_animateskin; // 27018
-	int _27019[3];
-	game::Fn ad_item_progspawn_touch; // 27022
-	game::Fn ad_item_proglist_controller_setup; // 27023
-	int _27024[1];
-	game::Fn ad_item_progspawn_setup; // 27025
 };
 
 #endif

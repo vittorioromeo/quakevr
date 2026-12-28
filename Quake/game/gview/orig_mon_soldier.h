@@ -25,36 +25,6 @@ struct qgv_orig_mon_soldier
 	float cvarh_vr_knockdown_chance_army; // 2893
 	int _2894[1791];
 	float vr_agr_shots_grunt; // 4685
-	int _4686[413];
-	game::Fn army_die; // 5099
-	int _5100[14519];
-	game::Fn army_stand1; // 19619
-	int _19620[7];
-	game::Fn army_walk1; // 19627
-	int _19628[23];
-	game::Fn army_run1; // 19651
-	int _19652[7];
-	game::Fn army_atk1; // 19659
-	int _19660[3];
-	game::Fn army_atk5; // 19663
-	int _19664[4];
-	game::Fn army_shove1; // 19668
-	int _19669[5];
-	game::Fn army_pain1; // 19674
-	int _19675[5];
-	game::Fn army_painb1; // 19680
-	int _19681[5];
-	game::Fn army_painb7; // 19686
-	int _19687[7];
-	game::Fn army_painc1; // 19694
-	int _19695[12];
-	game::Fn army_pain; // 19707
-	int _19708[7];
-	game::Fn army_die1; // 19715
-	int _19716[9];
-	game::Fn army_cdie1; // 19725
-	int _19726[2355];
-	game::Fn army_start; // 22081
 };
 
 #endif

@@ -265,6 +265,7 @@ constexpr int W_TriggerFrame = 2937;
 constexpr int W_WeaponFrameImpl = 2938;
 constexpr int W_HandFireFrame = 2939;
 constexpr int SUB_Remove = 881;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -2047,9 +2048,9 @@ Ent HIP_LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, glm::vec3 extraVel,
 	// newmis.attack_finished = time + 5;
 	Ent (newmis).set (&qfields::attack_finished, G->time + 5.0f);
 	// newmis.think = HIP_LaserThink;
-	Ent (newmis).set (&qfields::think, G->HIP_LaserThink);
+	Ent (newmis).set (&qfields::think, game::Fn (fnum::HIP_LaserThink));
 	// newmis.touch = HIP_LaserTouch;
-	Ent (newmis).set (&qfields::touch, G->HIP_LaserTouch);
+	Ent (newmis).set (&qfields::touch, game::Fn (fnum::HIP_LaserTouch));
 	// newmis.count = 0;
 	Ent (newmis).set (&qfields::count, 0.0f);
 	// return newmis;
@@ -2529,7 +2530,7 @@ void HIP_SpawnMjolnirLightning (Ent self, Ent prev, Ent own, float dst)
 	// light.origin = own.origin;
 	Ent (light).set (&qfields::origin, E (own)->origin);
 	// light.think = HIP_LightningThink;
-	Ent (light).set (&qfields::think, G->HIP_LightningThink);
+	Ent (light).set (&qfields::think, game::Fn (fnum::HIP_LightningThink));
 	// light.nextthink = time;
 	Ent (light).set (&qfields::nextthink, G->time);
 	// };
@@ -2554,7 +2555,7 @@ void HIP_SpawnMjolnirBase (Ent self, float xHand)
 	// light.struck_by_mjolnir = 1;
 	Ent (light).set (&qfields::struck_by_mjolnir, 1.0f);
 	// light.think = SUB_Remove;
-	Ent (light).set (&qfields::think, G->SUB_Remove);
+	Ent (light).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// light.nextthink = time + 1;
 	Ent (light).set (&qfields::nextthink, G->time + 1.0f);
 	// sound(light, CHAN_AUTO, "hipweap/mjolslap.wav", 1, ATTN_NORM);
@@ -3703,7 +3704,7 @@ void SpawnMeatSpray (Ent self, glm::vec3 org, glm::vec3 vel)
 	// missile.nextthink = time + 1;
 	Ent (missile).set (&qfields::nextthink, G->time + 1.0f);
 	// missile.think = SUB_Remove;
-	Ent (missile).set (&qfields::think, G->SUB_Remove);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// setmodel(missile, "progs/zom_gib.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_zom_gib_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -4030,7 +4031,7 @@ void VR_ShotPush_Launch (Ent xShot, float xKind)
 	// xShot.vr_shot_from = xShot.origin;
 	xShot.set (&qfields::vr_shot_from, E (xShot)->origin);
 	// xShot.think2 = VR_ShotPush_Fly;
-	xShot.set (&qfields::think2, G->VR_ShotPush_Fly);
+	xShot.set (&qfields::think2, game::Fn (fnum::VR_ShotPush_Fly));
 	// xShot.nextthink2 = time;
 	xShot.set (&qfields::nextthink2, G->time);
 	// };
@@ -4967,13 +4968,13 @@ void BecomeExplosion (Ent self)
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
-	self.set (&qfields::touch, G->SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// s_explode1();
-	game::playFrame (G->s_explode1);
+	game::playFrame (game::Fn (fnum::s_explode1));
 	// };
 }
 
@@ -5063,11 +5064,11 @@ Ent VR_LaunchRocket (Ent shooter, glm::vec3 org, glm::vec3 dir)
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = T_MissileTouch;
-	Ent (missile).set (&qfields::touch, G->T_MissileTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
 	// missile.nextthink = time + 5;
 	Ent (missile).set (&qfields::nextthink, G->time + 5.0f);
 	// missile.think = SUB_Remove;
-	Ent (missile).set (&qfields::think, G->SUB_Remove);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// setmodel(missile, "progs/missile.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_missile_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -5102,14 +5103,14 @@ Ent VR_FireRocketMissile (float xHand)
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = T_MissileTouch;
-	Ent (missile).set (&qfields::touch, G->T_MissileTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
 	// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_ROCKET);
 	QSETV (OFS_RETURN, qc::vrProjectileVelocity (self, xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
 	Ent (missile).set (&qfields::velocity, E (missile)->velocity + QV (OFS_RETURN));
 	// missile.nextthink = time + 5;
 	Ent (missile).set (&qfields::nextthink, G->time + 5.0f);
 	// missile.think = SUB_Remove;
-	Ent (missile).set (&qfields::think, G->SUB_Remove);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// setmodel(missile, "progs/missile.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_missile_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -6065,12 +6066,12 @@ Ent VR_FireGrenadeMissile (float xHand)
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = GrenadeTouch;
-	Ent (missile).set (&qfields::touch, G->GrenadeTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::GrenadeTouch));
 	// missile.nextthink = time + VR_Grenade_Fuse(); // (every grenade's: the hand grenade's and the ogre's too)
 	F (OFS_RETURN) = qc::VR_Grenade_Fuse ();
 	Ent (missile).set (&qfields::nextthink, G->time + F (OFS_RETURN));
 	// missile.think = GrenadeExplode;
-	Ent (missile).set (&qfields::think, G->GrenadeExplode);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::GrenadeExplode));
 	// setmodel(missile, "progs/grenade.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_grenade_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -6084,7 +6085,7 @@ Ent VR_FireGrenadeMissile (float xHand)
 	// VR_Stealth_GrazeMissile(missile); // QVR: its line passing near a monster alerts it (vr_stealth.qc)
 	qc::VR_Stealth_GrazeMissile (Ent (missile));
 	// VR_Grenade_Make(missile, GrenadeExplode, missile.nextthink - time, TRUE); // QVR: catchable too with vr_grenade_catch 2
-	qc::VR_Grenade_Make (Ent (missile), G->GrenadeExplode, E (missile)->nextthink - G->time, 1.0f);
+	qc::VR_Grenade_Make (Ent (missile), game::Fn (fnum::GrenadeExplode), E (missile)->nextthink - G->time, 1.0f);
 	// return missile;
 	return Ent (missile);
 }
@@ -6162,7 +6163,7 @@ void ProximityGrenadeExplode (Ent self)
 	// self.owner = self.lastvictim;
 	self.set (&qfields::owner, self->lastvictim);
 	// self.think = ProximityExplode;
-	self.set (&qfields::think, G->ProximityExplode);
+	self.set (&qfields::think, game::Fn (fnum::ProximityExplode));
 	// };
 }
 
@@ -6415,7 +6416,7 @@ void W_FireProximityGrenade (float xHand)
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = ProximityGrenadeTouch;
-	Ent (missile).set (&qfields::touch, G->ProximityGrenadeTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::ProximityGrenadeTouch));
 	// missile.nextthink = time + 2;
 	Ent (missile).set (&qfields::nextthink, G->time + 2.0f);
 	// missile.delay = time + 15 + (10*random());
@@ -6424,9 +6425,9 @@ void W_FireProximityGrenade (float xHand)
 	t5 = t5 + QF (t6);
 	Ent (missile).set (&qfields::delay, t5);
 	// missile.think = ProximityBomb;
-	Ent (missile).set (&qfields::think, G->ProximityBomb);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::ProximityBomb));
 	// missile.th_die = ProximityGrenadeExplode;
-	Ent (missile).set (&qfields::th_die, G->ProximityGrenadeExplode);
+	Ent (missile).set (&qfields::th_die, game::Fn (fnum::ProximityGrenadeExplode));
 	// setmodel(missile, "progs/proxbomb.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_proxbomb_mdl);
 	// setorigin(missile, VRGetMuzzlePos(xHand));
@@ -6486,13 +6487,13 @@ Ent launch_spike (glm::vec3 org, glm::vec3 dir)
 	// newmis.angles = vectoangles(dir);
 	Ent (newmis).set (&qfields::angles, bi::vectoangles (dir));
 	// newmis.touch = spike_touch;
-	Ent (newmis).set (&qfields::touch, G->spike_touch);
+	Ent (newmis).set (&qfields::touch, game::Fn (fnum::spike_touch));
 	// newmis.vr_ags_kind = QVR_AGS_NAIL + 1; // VR: a nail, whatever touch it gets (vr_armedgrunt_shot.qc VR_AGS_ProjKind)
 	Ent (newmis).set (&qfields::vr_ags_kind, 2.0f);
 	// newmis.classname = "spike";
 	Ent (newmis).set (&qfields::classname, qstr::spike);
 	// newmis.think = SUB_Remove;
-	Ent (newmis).set (&qfields::think, G->SUB_Remove);
+	Ent (newmis).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// newmis.nextthink = time + 6;
 	Ent (newmis).set (&qfields::nextthink, G->time + 6.0f);
 	// setmodel(newmis, "progs/spike.mdl");
@@ -6542,7 +6543,7 @@ void W_FireSuperSpikes (float xHand)
 	// VR_ShotLaunched(newmis, xHand); // behind what the muzzle is inside (VR_ShotPlace)
 	qc::VR_ShotLaunched (self, Ent (newmis), xHand);
 	// newmis.touch = superspike_touch;
-	Ent (newmis).set (&qfields::touch, G->superspike_touch);
+	Ent (newmis).set (&qfields::touch, game::Fn (fnum::superspike_touch));
 	// newmis.vr_shot_push_kind = QVR_SHOTPUSH_SUPERNAIL;
 	Ent (newmis).set (&qfields::vr_shot_push_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel(newmis, "progs/s_spike.mdl");

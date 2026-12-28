@@ -25,9 +25,7 @@ struct qgv_vr_armedgrunt_ai_test
 	int _1768[2742];
 	float vr_fire_dev_sum; // 4510
 	float vr_fire_dev_n; // 4511
-	int _4512[1002];
-	game::Fn SUB_Null; // 5514
-	int _5515[31219];
+	int _4512[32222];
 	float vr_ag_player_dmg; // 36734
 	int _36735[20];
 	float vr_ag_range_backs; // 36755

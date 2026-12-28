@@ -29,42 +29,6 @@ struct qgv_ad_ad_mon_soldier
 	int _24870[50];
 	int ad_MODEL_PROJ_PLASMA; // 24920
 	int ad_MODEL_PROJ_PLASMAGRN; // 24921
-	int _24922[1687];
-	game::Fn ad_SoldierCheckAttack; // 26609
-	int _26610[2480];
-	game::Fn ad_army_fire; // 29090
-	game::Fn ad_army_stand1; // 29091
-	int _29092[7];
-	game::Fn ad_army_walk1; // 29099
-	int _29100[23];
-	game::Fn ad_army_run1; // 29123
-	int _29124[7];
-	game::Fn ad_army_runback1; // 29131
-	int _29132[7];
-	game::Fn ad_army_atk1; // 29139
-	int _29140[8];
-	game::Fn ad_army_fire_rocket; // 29148
-	game::Fn ad_army_rocket_atk1; // 29149
-	int _29150[11];
-	game::Fn ad_army_grenade_atk1; // 29161
-	int _29162[3];
-	game::Fn ad_army_grenade_atk5; // 29165
-	int _29166[4];
-	game::Fn ad_army_plasma_fire; // 29170
-	game::Fn ad_army_plasma_atk1; // 29171
-	int _29172[8];
-	game::Fn ad_army_pain1; // 29180
-	int _29181[5];
-	game::Fn ad_army_painb1; // 29186
-	int _29187[13];
-	game::Fn ad_army_painc1; // 29200
-	int _29201[12];
-	game::Fn ad_army_pain; // 29213
-	game::Fn ad_army_die1; // 29214
-	int _29215[9];
-	game::Fn ad_army_cdie1; // 29224
-	int _29225[10];
-	game::Fn ad_army_die; // 29235
 };
 
 #endif

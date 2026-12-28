@@ -30,11 +30,7 @@ struct qgv_vr_agarmor_fx_test
 	float cvarh_vr_limbs_chance_scale; // 2954
 	int _2955[1756];
 	int vr_ar_hp[15]; // 4711
-	int _4726[788];
-	game::Fn SUB_Null; // 5514
-	int _5515[861];
-	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[2242];
+	int _4726[3893];
 	float vr_blood_sent; // 8619
 	int _8620[6264];
 	int vr_limb_corpse_dmg[24]; // 14884

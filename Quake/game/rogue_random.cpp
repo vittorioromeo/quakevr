@@ -26,6 +26,9 @@ namespace fnum
 constexpr int random_pick_type = 7994;
 constexpr int item_random_powerup = 7995;
 constexpr int random_regen = 7996;
+constexpr int powerup_touch = 869;
+constexpr int newitems_touch = 7929;
+constexpr int itemTouch = 8334;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -95,21 +98,21 @@ void random_pick_type (Ent self)
 	// randItem = random();
 	randItem = qbi::random ();
 	// self.touch = powerup_touch;
-	self.set (&qfields::touch, G->powerup_touch);
+	self.set (&qfields::touch, game::Fn (fnum::powerup_touch));
 	// setsize(self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// void() pickup = randItem < 0.4 ? newitems_touch : powerup_touch;
 	if (randItem < 0.400000006f)
 	{
-		ternary = G->newitems_touch.num ();
+		ternary = game::Fn (fnum::newitems_touch).num ();
 	}
 	else
 	{
-		ternary = G->powerup_touch.num ();
+		ternary = game::Fn (fnum::powerup_touch).num ();
 	}
 	pickup = ternary;
 	// if(self.handtouch == itemTouch)
-	if (self->handtouch == G->itemTouch)
+	if (self->handtouch == game::Fn (fnum::itemTouch))
 	{
 		// self.th_die = pickup;
 		self.set (&qfields::th_die, game::Fn (pickup));

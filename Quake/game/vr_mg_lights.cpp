@@ -35,6 +35,7 @@ constexpr int MG_target_lightramp_init = 1754;
 constexpr int target_lightramp = 1755;
 constexpr int VR_MG_FlameModel = 1756;
 constexpr int light_flame_gas = 1757;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -246,7 +247,7 @@ void MG_target_lightramp_init (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_target_lightramp_init);
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// if(!self.target) objerror("\n\ntarget_lightramp with no target.\n\n");
 	if (QCPP_SNOT (self->target))
 	{
@@ -281,9 +282,9 @@ void MG_target_lightramp_init (Ent self)
 		self.set (&qfields::cnt, 1.0f);
 		// self.use = MG_target_lightramp_use;
 	}
-	self.set (&qfields::use, G->MG_target_lightramp_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_target_lightramp_use));
 	// self.MG_tick = MG_target_lightramp_tick;
-	self.set (&qfields::MG_tick, G->MG_target_lightramp_tick);
+	self.set (&qfields::MG_tick, game::Fn (fnum::MG_target_lightramp_tick));
 	// }
 }
 
@@ -307,7 +308,7 @@ void target_lightramp (Ent self)
 	// self.delay = 1 / self.delay;
 	self.set (&qfields::delay, 1.0f / self->delay);
 	// self.think = MG_target_lightramp_init;
-	self.set (&qfields::think, G->MG_target_lightramp_init);
+	self.set (&qfields::think, game::Fn (fnum::MG_target_lightramp_init));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }

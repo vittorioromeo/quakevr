@@ -18,42 +18,10 @@ struct qgv_ad_ad_mon_xmas_elf
 	glm::vec3 v_right; // 65
 	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[925];
+	int _634[24316];
 	int ad_MODEL_PROJ_ELF; // 24950
 	int _24951[1422];
 	int ad_GIB_SOUND_METALA; // 26373
-	int _26374[282];
-	game::Fn ad_ElfCheckAttack; // 26656
-	int _26657[7899];
-	game::Fn ad_elf_stand1; // 34556
-	int _34557[7];
-	game::Fn ad_elf_walk1; // 34564
-	int _34565[11];
-	game::Fn ad_elf_run1; // 34576
-	int _34577[9];
-	game::Fn ad_elf_slide1; // 34586
-	int _34587[7];
-	game::Fn ad_elf_magic1; // 34594
-	int _34595[12];
-	game::Fn ad_elf_cane1; // 34607
-	int _34608[4];
-	game::Fn ad_Elf_JumpTouch; // 34612
-	game::Fn ad_elf_leap1; // 34613
-	int _34614[1];
-	game::Fn ad_elf_leap3; // 34615
-	int _34616[3];
-	game::Fn ad_elf_leap7; // 34619
-	int _34620[1];
-	game::Fn ad_elf_pain1; // 34621
-	int _34622[4];
-	game::Fn ad_elf_pain; // 34626
-	game::Fn ad_elf_die1; // 34627
-	int _34628[8];
-	game::Fn ad_elf_dieb1; // 34636
-	int _34637[8];
-	game::Fn ad_elf_die; // 34645
 };
 
 #endif

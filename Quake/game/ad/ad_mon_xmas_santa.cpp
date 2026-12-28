@@ -108,6 +108,9 @@ constexpr int ad_santa_dieb8 = 18366;
 constexpr int ad_santa_dieb9 = 18367;
 constexpr int ad_santa_die = 18368;
 constexpr int ad_monster_xmas_santa = 18369;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_model_fade = 9780;
+constexpr int ad_SantaCheckAttack = 10268;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -158,13 +161,13 @@ void ad_santa_trigger ()
 	// self.waitmin = ad_LARGE_TIMER;
 	self.set (&qfields::waitmin, qk::ad_LARGE_TIMER);
 	// self.use = ad_SUB_Null;
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// sound(self, ad_CHAN_WEAPON, self.noise2, 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, self->noise2, 1.0f, qk::ATTN_NORM);
 	// ad_SUB_UseTargets();
 	qc::ad_SUB_UseTargets ();
 	// self.think = ad_model_fade;
-	self.set (&qfields::think, G->ad_model_fade);
+	self.set (&qfields::think, game::Fn (fnum::ad_model_fade));
 	// self.nextthink = time + 2 + random();
 	t0 = G->time + 2.0f;
 	t0 = t0 + qbi::random ();
@@ -183,17 +186,17 @@ void ad_santa_seated (Ent self)
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// self.use = ad_santa_trigger;
-	self.set (&qfields::use, G->ad_santa_trigger);
+	self.set (&qfields::use, game::Fn (fnum::ad_santa_trigger));
 	// if (random() < 0.5) ad_santa_seatA1();
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
 	{
-		game::playFrame (G->ad_santa_seatA1);
+		game::playFrame (game::Fn (fnum::ad_santa_seatA1));
 		// };
 		return;
 	}
 	// else ad_santa_seatB1();
-	game::playFrame (G->ad_santa_seatB1);
+	game::playFrame (game::Fn (fnum::ad_santa_seatB1));
 	// };
 }
 
@@ -286,7 +289,7 @@ static void ad_santa_sack10_act (Ent self)
 		// if (self.health > 0) self.think = ad_santa_sack3;
 		if (self->health > 0.0f)
 		{
-			self.set (&qfields::think, G->ad_santa_sack3);
+			self.set (&qfields::think, game::Fn (fnum::ad_santa_sack3));
 		}
 		// };
 	}
@@ -362,7 +365,7 @@ static void ad_santa_snow4_act (Ent self)
 		// if (self.ad_attack_timer > time) self.think = ad_santa_snow1;
 		if (self->ad_attack_timer > G->time)
 		{
-			self.set (&qfields::think, G->ad_santa_snow1);
+			self.set (&qfields::think, game::Fn (fnum::ad_santa_snow1));
 		}
 		// };
 	}
@@ -381,7 +384,7 @@ void ad_santa_snowstart (Ent self)
 	self.set (&qfields::ad_attack_timer, 0.0f);
 	self.set (&qfields::ad_attack_chance, 0.0f);
 	// ad_santa_snow1();
-	game::playFrame (G->ad_santa_snow1, self);
+	game::playFrame (game::Fn (fnum::ad_santa_snow1), self);
 	// };
 }
 
@@ -425,12 +428,12 @@ void ad_santa_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			t0 = qbi::random () < 0.800000012f;
 			if (QI (t0))
 			{
-				game::playFrame (G->ad_santa_painA1);
+				game::playFrame (game::Fn (fnum::ad_santa_painA1));
 				// };
 				return;
 			}
 			// ad_santa_painB1 ();
-			game::playFrame (G->ad_santa_painB1);
+			game::playFrame (game::Fn (fnum::ad_santa_painB1));
 			// self.ad_pain_finished = time + 2;
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 		}
@@ -460,12 +463,12 @@ void ad_santa_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_santa_die1);
+			game::playFrame (game::Fn (fnum::ad_santa_die1));
 			// };
 			return;
 		}
 		// else ad_santa_dieb1 ();
-		game::playFrame (G->ad_santa_dieb1);
+		game::playFrame (game::Fn (fnum::ad_santa_dieb1));
 	}
 	// };
 }
@@ -619,9 +622,9 @@ void ad_monster_xmas_santa ()
 	// self.ad_reflectplasma = ad_TRUE;  // Reflect plasma projectiles
 	self.set (&qfields::ad_reflectplasma, 1.0f);
 	// self.ad_th_pain = ad_santa_pain;
-	self.set (&qfields::ad_th_pain, G->ad_santa_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_santa_pain));
 	// self.ad_th_die = ad_santa_die;
-	self.set (&qfields::ad_th_die, G->ad_santa_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_santa_die));
 	// if (self.spawnflags & ad_MON_SANTA_GOOD) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SANTA_GOOD) != 0.0f)
 	{
@@ -659,11 +662,11 @@ void ad_monster_xmas_santa ()
 		// self.ad_exactskin = 1;
 		self.set (&qfields::ad_exactskin, 1.0f);
 		// self.ad_th_stand = ad_santa_seated;
-		self.set (&qfields::ad_th_stand, G->ad_santa_seated);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_santa_seated));
 		// self.ad_th_walk = ad_santa_seated;
-		self.set (&qfields::ad_th_walk, G->ad_santa_seated);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_santa_seated));
 		// self.ad_th_run = ad_santa_seated;
-		self.set (&qfields::ad_th_run, G->ad_santa_seated);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_santa_seated));
 		// self.waitmin = 0;
 		self.set (&qfields::waitmin, 0.0f);
 		// else {
@@ -671,17 +674,17 @@ void ad_monster_xmas_santa ()
 	}
 	else
 	{
-		self.set (&qfields::ad_th_checkattack, G->ad_SantaCheckAttack);
+		self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_SantaCheckAttack));
 		// self.ad_th_stand = ad_santa_stand1;
-		self.set (&qfields::ad_th_stand, G->ad_santa_stand1);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_santa_stand1));
 		// self.ad_th_walk = ad_santa_walk1;
-		self.set (&qfields::ad_th_walk, G->ad_santa_walk1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_santa_walk1));
 		// self.ad_th_run = ad_santa_run1;
-		self.set (&qfields::ad_th_run, G->ad_santa_run1);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_santa_run1));
 		// self.ad_th_melee = ad_santa_sack1;
-		self.set (&qfields::ad_th_melee, G->ad_santa_sack1);
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_santa_sack1));
 		// self.ad_th_missile = ad_santa_snowstart;
-		self.set (&qfields::ad_th_missile, G->ad_santa_snowstart);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_santa_snowstart));
 		// self.ad_classtype = ad_CT_MONSANTA;
 	}
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONSANTA);

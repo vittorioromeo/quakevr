@@ -29,6 +29,7 @@ constexpr int VR_DeathDoll_Has = 2303;
 constexpr int VR_DeathDoll_InUse = 2304;
 constexpr int VR_DeathDoll_Anim = 2305;
 constexpr int VR_DeathDoll_Make = 2306;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -193,7 +194,7 @@ void VR_DeathDoll_Anim (Ent self)
 	if (self->vr_deathdoll_next >= self->vr_deathdoll_last)
 	{
 		// self.think = SUB_Null;
-		self.set (&qfields::think, G->SUB_Null);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// return;
 		return;
 	}
@@ -328,7 +329,7 @@ float VR_DeathDoll_Make (Ent p)
 	// b.vr_deathdoll_last = last;
 	Ent (b).set (&qfields::vr_deathdoll_last, last);
 	// b.think = VR_DeathDoll_Anim;
-	Ent (b).set (&qfields::think, G->VR_DeathDoll_Anim);
+	Ent (b).set (&qfields::think, game::Fn (fnum::VR_DeathDoll_Anim));
 	// b.nextthink = time + 0.1;
 	Ent (b).set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(VR_DeathDoll_Avatar(b, p))
@@ -336,7 +337,7 @@ float VR_DeathDoll_Make (Ent p)
 	if (QI (t0))
 	{
 		// b.think = SUB_Null; // (one frame, no death animation: a client drawing no ragdoll draws it standing)
-		Ent (b).set (&qfields::think, G->SUB_Null);
+		Ent (b).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// b.nextthink = 0;
 		Ent (b).set (&qfields::nextthink, 0.0f);
 	}

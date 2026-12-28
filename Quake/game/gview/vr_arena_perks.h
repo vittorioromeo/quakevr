@@ -25,9 +25,7 @@ struct qgv_vr_arena_perks
 	float ar_wave; // 38319
 	int _38320[404];
 	float ar_rest_at; // 38724
-	int _38725[21];
-	game::Fn VR_ARK_HoldThink; // 38746
-	int _38747[523];
+	int _38725[545];
 	float ark_offer_bit[8]; // 39270
 	float ark_offer_n; // 39278
 	float ark_open; // 39279

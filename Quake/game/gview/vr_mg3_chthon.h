@@ -30,17 +30,7 @@ struct qgv_vr_mg3_chthon
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851
-	int _4852[662];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6415];
-	game::Fn monster_use; // 11932
-	int _11933[426];
-	game::Fn T_MissileTouch; // 12359
-	int _12360[10075];
-	game::Fn T_OrbTouch; // 22435
-	int _22436[249];
+	int _4852[17833];
 	float mg3_chthon_spheres; // 22685
 	float mg3_chthon_lavaballs; // 22686
 	float mg3_chthon_volleys; // 22687
@@ -48,34 +38,6 @@ struct qgv_vr_mg3_chthon
 	float mg3_chthon_gibs; // 22689
 	float mg3_chthon_fades; // 22690
 	float mg3_chthon_endings; // 22691
-	int _22692[1];
-	game::Fn boss_final_missile1; // 22693
-	int _22694[1];
-	game::Fn boss_final_death1; // 22695
-	game::Fn boss_final_pain; // 22696
-	int _22697[7];
-	game::Fn boss_final_rise1; // 22704
-	int _22705[16];
-	game::Fn boss_final_idle1; // 22721
-	int _22722[30];
-	game::Fn boss_final_mg1; // 22752
-	int _22753[6];
-	game::Fn boss_final_mg8; // 22759
-	int _22760[23];
-	game::Fn boss_final_shocka1; // 22783
-	int _22784[9];
-	game::Fn boss_final_shockb1; // 22793
-	int _22794[32];
-	game::Fn MG3_Chthon_SpiralStep; // 22826
-	game::Fn MG3_Chthon_Circle; // 22827
-	int _22828[1];
-	game::Fn boss_final_awake; // 22829
-	int _22830[1];
-	game::Fn trigger_boss_teleport_use; // 22831
-	int _22832[1];
-	game::Fn MG3_Chthon_End; // 22833
-	int _22834[2];
-	game::Fn MG3_Chthon_SpawnerWake; // 22836
 };
 
 #endif

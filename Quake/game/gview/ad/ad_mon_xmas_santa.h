@@ -15,46 +15,10 @@ struct qgv_ad_ad_mon_xmas_santa
 	glm::vec3 v_right; // 65
 	int _68[23830];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[799];
+	int _23899[925];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[126];
 	int ad_MODEL_PROJ_SNOWBALL; // 24951
-	int _24952[532];
-	game::Fn ad_model_fade; // 25484
-	int _25485[1129];
-	game::Fn ad_SantaCheckAttack; // 26614
-	int _26615[8127];
-	game::Fn ad_santa_seatA1; // 34742
-	int _34743[6];
-	game::Fn ad_santa_seatB1; // 34749
-	int _34750[5];
-	game::Fn ad_santa_trigger; // 34755
-	game::Fn ad_santa_seated; // 34756
-	game::Fn ad_santa_stand1; // 34757
-	int _34758[5];
-	game::Fn ad_santa_walk1; // 34763
-	int _34764[5];
-	game::Fn ad_santa_run1; // 34769
-	int _34770[6];
-	game::Fn ad_santa_sack1; // 34776
-	int _34777[1];
-	game::Fn ad_santa_sack3; // 34778
-	int _34779[8];
-	game::Fn ad_santa_snow1; // 34787
-	int _34788[3];
-	game::Fn ad_santa_snowstart; // 34791
-	game::Fn ad_santa_painA1; // 34792
-	int _34793[4];
-	game::Fn ad_santa_painB1; // 34797
-	int _34798[4];
-	game::Fn ad_santa_pain; // 34802
-	game::Fn ad_santa_die1; // 34803
-	int _34804[9];
-	game::Fn ad_santa_dieb1; // 34813
-	int _34814[8];
-	game::Fn ad_santa_die; // 34822
 };
 
 #endif

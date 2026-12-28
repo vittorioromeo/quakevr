@@ -364,7 +364,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 		// ad_newmis.speed = ad_spr_speed; // Frame speed
 		G->ad_newmis.set (&qfields::speed, ad_spr_speed);
 		// ad_newmis.think = ad_SpawnExplosion_think;
-		G->ad_newmis.set (&qfields::think, G->ad_SpawnExplosion_think);
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SpawnExplosion_think));
 		// ad_newmis.nextthink = time + ad_newmis.speed;
 		G->ad_newmis.set (&qfields::nextthink, G->time + E (G->ad_newmis)->speed);
 		// else {
@@ -374,7 +374,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	{
 		bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_newmis.think = ad_SUB_Remove;
-		G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// ad_newmis.nextthink = time + 4;
 		G->ad_newmis.set (&qfields::nextthink, G->time + 4.0f);
 		// if (ad_expl_sound != "") {
@@ -427,7 +427,7 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 	t0 = QI (QF (t0) + QF (t1));
 	G->ad_newmis.set (&qfields::nextthink, QF (t0));
 	// ad_newmis.think = ad_SUB_Remove;
-	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// };
 }
 
@@ -463,7 +463,7 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 	t0 = QI (QF (t0) + t1);
 	G->ad_newmis.set (&qfields::nextthink, QF (t0));
 	// ad_newmis.think = ad_SUB_Remove;
-	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// };
 }
 
@@ -545,7 +545,7 @@ void ad_SpawnProjectileMeat (Ent ad_source, glm::vec3 ad_org, float ad_velrnd, f
 	t0 = QI (QF (t0) + t1);
 	G->ad_newmis.set (&qfields::nextthink, QF (t0));
 	// ad_newmis.think = ad_SUB_Remove;
-	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// };
 }
 
@@ -733,7 +733,7 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 	t0 = t0 + t1;
 	G->ad_newmis.set (&qfields::nextthink, t0);
 	// ad_newmis.think = ad_SUB_Remove;
-	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// };
 }
 

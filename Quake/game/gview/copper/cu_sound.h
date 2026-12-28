@@ -17,11 +17,6 @@ struct qgv_copper_cu_sound
 	game::Ent cu_activator; // 47726
 	int _47727[28];
 	int cu_cdtrack; // 47755
-	int _47756[906];
-	game::Fn cu_target_sound_think; // 48662
-	game::Fn cu_target_sound_use; // 48663
-	game::Fn cu_target_music_use; // 48664
-	game::Fn cu_noise_think; // 48665
 };
 
 #endif

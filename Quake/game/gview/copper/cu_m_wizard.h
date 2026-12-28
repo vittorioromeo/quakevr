@@ -28,31 +28,6 @@ struct qgv_copper_cu_m_wizard
 	int _47735[7];
 	float cu_enemy_vis; // 47742
 	float cu_enemy_range; // 47743
-	int _47744[449];
-	game::Fn cu_spike_touch; // 48193
-	int _48194[1102];
-	game::Fn cu_WizardCheckAttack; // 49296
-	int _49297[2];
-	game::Fn cu_Wiz_FastFire; // 49299
-	int _49300[3];
-	game::Fn cu_wiz_stand1; // 49303
-	int _49304[14];
-	game::Fn cu_wiz_walk1; // 49318
-	int _49319[14];
-	game::Fn cu_wiz_side1; // 49333
-	int _49334[14];
-	game::Fn cu_wiz_run1; // 49348
-	int _49349[13];
-	game::Fn cu_wiz_fast1; // 49362
-	int _49363[9];
-	game::Fn cu_wiz_pain1; // 49372
-	int _49373[3];
-	game::Fn cu_wiz_death1; // 49376
-	int _49377[7];
-	game::Fn cu_wiz_die; // 49384
-	game::Fn cu_Wiz_Pain; // 49385
-	game::Fn cu_monster_wizard_spawn; // 49386
-	game::Fn cu_monster_wizard_spawner; // 49387
 };
 
 #endif

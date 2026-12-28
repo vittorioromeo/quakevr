@@ -93,6 +93,8 @@ constexpr int VR_AGT_SheetPoseName = 20812;
 constexpr int VR_AGT_SheetPose = 20813;
 constexpr int VR_AGTest_Sheet = 20814;
 constexpr int VR_AGTest_Frame = 20816;
+constexpr int walkmonster_start_go = 2453;
+constexpr int vr_ag_takestep = 20029;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -575,7 +577,7 @@ void VR_AGT_Hunt (Ent g_)
 	// self.enemy = vr_agt_player; // (first: an unarmed one's stand in that start looks for a weapon, and would not know you are near)
 	game::self ().set (&qfields::enemy, G->vr_agt_player);
 	// if(self.think == walkmonster_start_go)
-	if (E (G->self)->think == G->walkmonster_start_go)
+	if (E (G->self)->think == game::Fn (fnum::walkmonster_start_go))
 	{
 		// walkmonster_start_go();
 		qc::walkmonster_start_go ();
@@ -3730,7 +3732,7 @@ void VR_AGT_SheetPose (Ent g_, float pose)
 			// g.vr_ag_took_grab = g.vr_ag_took_at + tk;
 			g_.set (&qfields::vr_ag_took_grab, E (g_)->vr_ag_took_at + tk);
 			// g.think = vr_ag_takestep; // (taking: its reach not cut short, VR_AG_PlaceProp; held, its nextthink ahead)
-			g_.set (&qfields::think, G->vr_ag_takestep);
+			g_.set (&qfields::think, game::Fn (fnum::vr_ag_takestep));
 			// else if(takeSheet && vr_agt_sheet_take > 1)
 		}
 		else if (takeSheet && (G->vr_agt_sheet_take > 1.0f))

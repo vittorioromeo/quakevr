@@ -34,6 +34,13 @@ constexpr int monster_ogre_marksman = 8392;
 constexpr int ogre_crown_update = 8393;
 constexpr int ogre_spawncrown = 8394;
 constexpr int ogre_crown_die = 8395;
+constexpr int ogre_stand1 = 5610;
+constexpr int ogre_walk1 = 5619;
+constexpr int ogre_run1 = 5635;
+constexpr int ogre_nail1 = 5671;
+constexpr int ogre_pain = 5723;
+constexpr int ogre_die = 5749;
+constexpr int ogre_melee = 5750;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -88,19 +95,19 @@ void ogre_start ()
 		// n.health = 200;
 		Ent (n).set (&qfields::health, 200.0f);
 		// n.th_stand = ogre_stand1;
-		Ent (n).set (&qfields::th_stand, G->ogre_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::ogre_stand1));
 		// n.th_walk = ogre_walk1;
-		Ent (n).set (&qfields::th_walk, G->ogre_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::ogre_walk1));
 		// n.th_run = ogre_run1;
-		Ent (n).set (&qfields::th_run, G->ogre_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::ogre_run1));
 		// n.th_die = ogre_die;
-		Ent (n).set (&qfields::th_die, G->ogre_die);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::ogre_die));
 		// n.th_melee = ogre_melee;
-		Ent (n).set (&qfields::th_melee, G->ogre_melee);
+		Ent (n).set (&qfields::th_melee, game::Fn (fnum::ogre_melee));
 		// n.th_missile = ogre_nail1;
-		Ent (n).set (&qfields::th_missile, G->ogre_nail1);
+		Ent (n).set (&qfields::th_missile, game::Fn (fnum::ogre_nail1));
 		// n.th_pain = ogre_pain;
-		Ent (n).set (&qfields::th_pain, G->ogre_pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::ogre_pain));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{
@@ -255,7 +262,7 @@ void ogre_crown_update (Ent self)
 	t8 = QI (qbi::random () * offs.z);
 	ogr_org.z = ogr_org.z + QF (t8);
 	// SUB_CalcMoveSpline_norotate(ogr_org, ogr_ang, tm, overshoot, ogre_crown_update);
-	qc::SUB_CalcMoveSpline_norotate (self, ogr_org, ogr_ang, tm, overshoot, G->ogre_crown_update);
+	qc::SUB_CalcMoveSpline_norotate (self, ogr_org, ogr_ang, tm, overshoot, game::Fn (fnum::ogre_crown_update));
 	// };
 }
 
@@ -294,7 +301,7 @@ void ogre_spawncrown (Ent self)
 	// tf.nextthink = time + 0.2;
 	Ent (tf).set (&qfields::nextthink, G->time + 0.200000003f);
 	// tf.think = ogre_crown_update;
-	Ent (tf).set (&qfields::think, G->ogre_crown_update);
+	Ent (tf).set (&qfields::think, game::Fn (fnum::ogre_crown_update));
 	// self.trigger_field = tf;
 	self.set (&qfields::trigger_field, Ent (tf));
 	// }

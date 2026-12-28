@@ -21,27 +21,6 @@ struct qgv_copper_cu_items
 	float cu_ammo_total; // 47738
 	int _47739[1];
 	float cu_num_rockets; // 47740
-	int _47741[197];
-	game::Fn cu_SUB_Remove; // 47938
-	int _47939[119];
-	game::Fn cu_ItemFall; // 48058
-	game::Fn cu_ItemUse; // 48059
-	int _48060[1];
-	game::Fn cu_ItemSpawn; // 48061
-	game::Fn cu_SUB_regen; // 48062
-	int _48063[1];
-	game::Fn cu_ItemPrespawnFlicker; // 48064
-	game::Fn cu_ItemPrespawn; // 48065
-	int _48066[3];
-	game::Fn cu_ItemPlace; // 48069
-	int _48070[2];
-	game::Fn cu_target_drop_use; // 48072
-	int _48073[6];
-	game::Fn cu_target_items_use; // 48079
-	int _48080[77];
-	game::Fn cu_W_ResetWeaponState; // 48157
-	int _48158[308];
-	game::Fn cu_trigger_multiple; // 48466
 };
 
 #endif

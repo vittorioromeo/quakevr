@@ -40,8 +40,6 @@ struct qgv_vr_armedgrunt_gunlag_test
 	game::Ent vr_agl_prey; // 41892
 	float vr_agl_i; // 41893
 	float vr_agl_shot; // 41894
-	int _41895[2];
-	game::Fn VR_AGL_Step; // 41897
 };
 
 #endif

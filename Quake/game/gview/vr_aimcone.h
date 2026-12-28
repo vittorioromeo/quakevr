@@ -28,9 +28,7 @@ struct qgv_vr_aimcone
 	float vr_aimcone_last_wait; // 5340
 	float vr_aimcone_last_waited; // 5341
 	float vr_aimcone_waits; // 5342
-	int _5343[8];
-	game::Fn VR_AimCone_HoldThink; // 5351
-	int _5352[1];
+	int _5343[10];
 	float vr_aimcone_show_print; // 5353
 };
 

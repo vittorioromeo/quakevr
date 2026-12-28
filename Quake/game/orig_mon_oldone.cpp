@@ -154,7 +154,7 @@ static void old_thrash15_act (Ent self)
 	if (self->cnt != 3.0f)
 	{
 		// self.think = old_thrash1;
-		self.set (&qfields::think, G->old_thrash1);
+		self.set (&qfields::think, game::Fn (fnum::old_thrash1));
 	}
 	// };
 }
@@ -235,7 +235,7 @@ void finale_1 (Ent self)
 	// timer.nextthink = time + 1;
 	Ent (timer).set (&qfields::nextthink, G->time + 1.0f);
 	// timer.think = finale_2;
-	Ent (timer).set (&qfields::think, G->finale_2);
+	Ent (timer).set (&qfields::think, game::Fn (fnum::finale_2));
 	achieve::finale ("end", "ACH_DEFEAT_SHUB", "ACH_DEFEAT_SHUB_NIGHTMARE");
 	// };
 }
@@ -259,7 +259,7 @@ void finale_2 (Ent self)
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = finale_3;
-	self.set (&qfields::think, G->finale_3);
+	self.set (&qfields::think, game::Fn (fnum::finale_3));
 	// };
 }
 
@@ -269,7 +269,7 @@ void finale_3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_3);
 	// shub.think = old_thrash1;
-	G->shub.set (&qfields::think, G->old_thrash1);
+	G->shub.set (&qfields::think, game::Fn (fnum::old_thrash1));
 	// sound(shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
 	qc::sound (G->shub, qk::CHAN_VOICE, qstr::boss2_death_wav, 1.0f, qk::ATTN_NORM);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
@@ -432,15 +432,15 @@ void monster_oldone (Ent self)
 	// self.health = 40000;        // kill by telefrag
 	self.set (&qfields::health, 40000.0f);
 	// self.think = old_idle1;
-	self.set (&qfields::think, G->old_idle1);
+	self.set (&qfields::think, game::Fn (fnum::old_idle1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.th_pain = nopain;
-	self.set (&qfields::th_pain, G->nopain);
+	self.set (&qfields::th_pain, game::Fn (fnum::nopain));
 	// self.th_die = finale_1;
-	self.set (&qfields::th_die, G->finale_1);
+	self.set (&qfields::th_die, game::Fn (fnum::finale_1));
 	// shub = self;
 	G->shub = self;
 	// total_monsters = total_monsters + 1;

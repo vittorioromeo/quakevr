@@ -149,6 +149,7 @@ constexpr int monster_boss = 4934;
 constexpr int lightning_fire = 4935;
 constexpr int lightning_use = 4936;
 constexpr int event_lightning = 4937;
+constexpr int T_MissileTouch = 2856;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -352,14 +353,14 @@ void boss_missile (float r, glm::vec3 p)
 		QSETF (newmis, fld::velocity_z, 354526, t0);
 	}
 	// newmis.touch = T_MissileTouch; // rocket explosion
-	Ent (newmis).set (&qfields::touch, G->T_MissileTouch);
+	Ent (newmis).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
 	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::boss1_throw_wav, 1.0f, qk::ATTN_NORM);
 	// if(self.enemy.health <= 0)
 	if (E (self->enemy)->health <= 0.0f)
 	{
 		// boss_idle1();
-		game::playFrame (G->boss_idle1);
+		game::playFrame (game::Fn (fnum::boss_idle1));
 	}
 	// };
 }
@@ -402,7 +403,7 @@ void boss_awake (Ent self)
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// boss_rise1();
-	game::playFrame (G->boss_rise1, self);
+	game::playFrame (game::Fn (fnum::boss_rise1), self);
 	// };
 }
 
@@ -449,7 +450,7 @@ void monster_boss (Ent self)
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.use = boss_awake;
-	self.set (&qfields::use, G->boss_awake);
+	self.set (&qfields::use, game::Fn (fnum::boss_awake));
 	// };
 }
 
@@ -487,7 +488,7 @@ void lightning_fire ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = lightning_fire;
-	game::self ().set (&qfields::think, G->lightning_fire);
+	game::self ().set (&qfields::think, game::Fn (fnum::lightning_fire));
 	// WriteByte(MSG_ALL, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyone (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_ALL, TE_LIGHTNING3);
@@ -582,7 +583,7 @@ void lightning_use ()
 		if (E (G->self)->health >= 2.0f)
 		{
 			// boss_shocka1();
-			game::playFrame (G->boss_shocka1);
+			game::playFrame (game::Fn (fnum::boss_shocka1));
 			// };
 			return;
 		}
@@ -590,7 +591,7 @@ void lightning_use ()
 		if (E (G->self)->health == 1.0f)
 		{
 			// boss_shockb1();
-			game::playFrame (G->boss_shockb1);
+			game::playFrame (game::Fn (fnum::boss_shockb1));
 			// };
 			return;
 		}
@@ -598,7 +599,7 @@ void lightning_use ()
 		if (E (G->self)->health == 0.0f)
 		{
 			// boss_shockc1();
-			game::playFrame (G->boss_shockc1);
+			game::playFrame (game::Fn (fnum::boss_shockc1));
 		}
 		// };
 	}
@@ -613,7 +614,7 @@ void event_lightning (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::event_lightning);
 	// self.use = lightning_use;
-	self.set (&qfields::use, G->lightning_use);
+	self.set (&qfields::use, game::Fn (fnum::lightning_use));
 	// };
 }
 

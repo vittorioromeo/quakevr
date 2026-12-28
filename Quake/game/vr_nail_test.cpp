@@ -49,6 +49,7 @@ constexpr int VR_NLT_BagLeft = 21678;
 constexpr int VR_NLT_BagStep = 21679;
 constexpr int VR_NLT_WoundStep = 21680;
 constexpr int VR_NailTest_Frame = 21681;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -330,7 +331,7 @@ float VR_NLT_SweepLeft ()
 		frame.loop ();
 		if (!e)
 			break;
-		if (E (e)->touch == G->VR_NLT_NailTouch)
+		if (E (e)->touch == game::Fn (fnum::VR_NLT_NailTouch))
 		{
 			c = c + 1.0f;
 		}
@@ -372,7 +373,7 @@ void VR_NLT_SweepNail (float xOff)
 		// self = os;
 	}
 	// n.touch = VR_NLT_NailTouch;
-	Ent (n).set (&qfields::touch, G->VR_NLT_NailTouch);
+	Ent (n).set (&qfields::touch, game::Fn (fnum::VR_NLT_NailTouch));
 	// n.vr_nlt_off = xOff;
 	Ent (n).set (&qfields::vr_nlt_off, xOff);
 	// if(xOff == 0)
@@ -417,7 +418,7 @@ Ent VR_NLT_Hang (Str xModel, glm::vec3 xAt, glm::vec3 xDir, float xLife)
 	// n.velocity = '0 0 0';
 	Ent (n).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// n.touch = SUB_Null;
-	Ent (n).set (&qfields::touch, G->SUB_Null);
+	Ent (n).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// n.nextthink = time + xLife;
 	Ent (n).set (&qfields::nextthink, G->time + xLife);
 	// return n;
@@ -649,7 +650,7 @@ void VR_NLT_BagNail (float xOff, float xUp)
 		// self = os;
 	}
 	// n.touch = VR_NLT_BagTouch;
-	Ent (n).set (&qfields::touch, G->VR_NLT_BagTouch);
+	Ent (n).set (&qfields::touch, game::Fn (fnum::VR_NLT_BagTouch));
 	// n.vr_nlt_off = xOff;
 	Ent (n).set (&qfields::vr_nlt_off, xOff);
 	// n.vr_nlt_up = xUp;
@@ -684,7 +685,7 @@ float VR_NLT_BagLeft ()
 		frame.loop ();
 		if (!e)
 			break;
-		if (E (e)->touch == G->VR_NLT_BagTouch)
+		if (E (e)->touch == game::Fn (fnum::VR_NLT_BagTouch))
 		{
 			c = c + 1.0f;
 		}

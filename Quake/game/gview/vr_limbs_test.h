@@ -37,9 +37,7 @@ struct qgv_vr_limbs_test
 	float vr_decap_limb; // 5030
 	int _5031[254];
 	game::Ent vr_test_only; // 5285
-	int _5286[228];
-	game::Fn SUB_Null; // 5514
-	int _5515[1683];
+	int _5286[1912];
 	glm::vec3 vr_mline_grip; // 7198
 	glm::vec3 vr_mline_far; // 7201
 	int _7204[5048];

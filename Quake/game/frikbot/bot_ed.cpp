@@ -2355,7 +2355,7 @@ void DumpWaypoints (Ent self)
 		// fixer.nextthink = time + 0.01;
 		G->fixer.set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintWaypoint;
-		G->fixer.set (&qfields::think, G->PrintWaypoint);
+		G->fixer.set (&qfields::think, game::Fn (fnum::PrintWaypoint));
 		// fixer.enemy = world;
 		G->fixer.set (&qfields::enemy, G->world);
 	}
@@ -2471,7 +2471,7 @@ void QCDumpWaypoints (Ent self)
 		// fixer.nextthink = time + 0.01;
 		G->fixer.set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintQCWaypoint;
-		G->fixer.set (&qfields::think, G->PrintQCWaypoint);
+		G->fixer.set (&qfields::think, game::Fn (fnum::PrintQCWaypoint));
 		// fixer.enemy = world;
 		G->fixer.set (&qfields::enemy, G->world);
 	}
@@ -2609,7 +2609,7 @@ void BSPDumpWaypoints ()
 		// fixer.nextthink = time + 0.01;
 		G->fixer.set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintBSPWaypoint;
-		G->fixer.set (&qfields::think, G->PrintBSPWaypoint);
+		G->fixer.set (&qfields::think, game::Fn (fnum::PrintBSPWaypoint));
 		// fixer.enemy = world;
 		G->fixer.set (&qfields::enemy, G->world);
 	}

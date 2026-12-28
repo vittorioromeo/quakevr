@@ -20,30 +20,6 @@ struct qgv_rogue_s_wrath
 	glm::vec3 v_right; // 65
 	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[21051];
-	game::Fn overlord_stand1; // 21685
-	game::Fn overlord_walk01; // 21686
-	int _21687[14];
-	game::Fn overlord_run01; // 21701
-	int _21702[15];
-	game::Fn overlord_at_a01; // 21717
-	int _21718[9];
-	game::Fn overlord_at_b01; // 21727
-	int _21728[13];
-	game::Fn overlord_at_c01; // 21741
-	int _21742[13];
-	game::Fn overlord_melee; // 21755
-	int _21756[1];
-	game::Fn overlord_msl_a01; // 21757
-	int _21758[11];
-	game::Fn overlord_missile; // 21769
-	game::Fn overlord_pn_a01; // 21770
-	int _21771[6];
-	game::Fn overlord_pn_b01; // 21777
-	int _21778[6];
-	game::Fn overlord_pain; // 21784
-	int _21785[1];
-	game::Fn overlord_die02; // 21786
 };
 
 #endif

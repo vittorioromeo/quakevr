@@ -33,20 +33,6 @@ struct qgv_rogue_mult_wpn
 	float cvarh_vr_dmg_plasma; // 2266
 	int _2267[17930];
 	float discharged; // 20197
-	int _20198[1174];
-	game::Fn MiniGrenadeExplode; // 21372
-	int _21373[1];
-	game::Fn MultiGrenadeExplode; // 21374
-	game::Fn MultiGrenadeTouch; // 21375
-	int _21376[1];
-	game::Fn MultiRocketExplode; // 21377
-	game::Fn MultiRocketTouch; // 21378
-	game::Fn HomingMissileThink; // 21379
-	game::Fn HomingMissileAcquire; // 21380
-	int _21381[5];
-	game::Fn PlasmaTouch; // 21386
-	game::Fn PlasmaThink; // 21387
-	game::Fn PlasmaLaunch; // 21388
 };
 
 #endif

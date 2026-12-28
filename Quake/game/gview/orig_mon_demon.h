@@ -22,35 +22,8 @@ struct qgv_orig_mon_demon
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[2261];
 	float cvarh_vr_knockdown_chance_demon; // 2895
-	int _2896[2206];
-	game::Fn demon_die; // 5102
-	int _5103[188];
+	int _2896[2395];
 	float enemy_range; // 5291
-	int _5292[222];
-	game::Fn SUB_Null; // 5514
-	int _5515[13076];
-	game::Fn demon1_stand1; // 18591
-	int _18592[12];
-	game::Fn demon1_walk1; // 18604
-	int _18605[7];
-	game::Fn demon1_run1; // 18612
-	int _18613[5];
-	game::Fn demon1_jump1; // 18618
-	int _18619[9];
-	game::Fn demon1_jump11; // 18628
-	int _18629[1];
-	game::Fn demon1_atta1; // 18630
-	int _18631[14];
-	game::Fn demon1_pain1; // 18645
-	int _18646[5];
-	game::Fn demon1_pain; // 18651
-	game::Fn demon1_die1; // 18652
-	int _18653[8];
-	game::Fn Demon_MeleeAttack; // 18661
-	int _18662[4];
-	game::Fn Demon_JumpTouch; // 18666
-	int _18667[3397];
-	game::Fn demon1_start; // 22064
 };
 
 #endif

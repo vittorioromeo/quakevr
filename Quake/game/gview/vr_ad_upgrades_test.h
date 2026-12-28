@@ -31,11 +31,7 @@ struct qgv_vr_ad_upgrades_test
 	float vr_lg_trail_draws; // 12457
 	int _12458[11436];
 	game::Ent ad_newmis; // 23894
-	int _23895[1717];
-	game::Fn ad_monster_zombie; // 25612
-	int _25613[3];
-	game::Fn ad_monster_knight; // 25616
-	int _25617[10282];
+	int _23895[12004];
 	float vr_ad_wspin_test; // 35899
 	int _35900[5];
 	float ad_plasma_shots; // 35905
@@ -44,15 +40,13 @@ struct qgv_vr_ad_upgrades_test
 	game::Ent vr_adsa_z2; // 36371
 	game::Ent vr_adsa_z3; // 36372
 	game::Ent vr_adsa_k; // 36373
-	int _36374[5];
-	game::Fn AD_ShadowAxeTestRun; // 36379
+	int _36374[6];
 	float vr_adpb_phase; // 36380
 	float vr_adpb_frames; // 36381
 	float vr_adpb_draws; // 36382
 	float vr_adpb_shots; // 36383
 	float vr_adpb_waited; // 36384
-	game::Fn AD_PlasmaBoltTestRun; // 36385
-	game::Fn AD_PlasmaCellTestRun; // 36386
+	int _36385[2];
 	float vr_adwm_tube; // 36387
 	float vr_adwm_end; // 36388
 	float vr_adwm_reserve; // 36389
@@ -62,11 +56,9 @@ struct qgv_vr_ad_upgrades_test
 	float vr_adwm_phase; // 36393
 	float vr_adwm_clip; // 36394
 	float vr_adwm_rest; // 36395
-	game::Fn AD_WidowFireRun; // 36396
-	game::Fn AD_WidowTubeTestRun; // 36397
+	int _36396[2];
 	game::Ent vr_adph_ball; // 36398
 	float vr_adph_frames; // 36399
-	game::Fn AD_PlasmaHitRun; // 36400
 };
 
 #endif

@@ -78,6 +78,8 @@ constexpr int VR_PalmGrabTest_Start = 3693;
 constexpr int VR_PalmGrabTest_End = 3694;
 constexpr int VR_PalmGrabTest_Frame = 3695;
 constexpr int VR_PickupTest_Frame = 3696;
+constexpr int weapon_item_think = 837;
+constexpr int VR_Carry_Handtouch = 1073;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -521,7 +523,7 @@ void VR_PickupTest_Row ()
 	// entity r = spawn();
 	r = bi::spawn ().ofs ();
 	// r.think = VR_PickupTest_Report;
-	Ent (r).set (&qfields::think, G->VR_PickupTest_Report);
+	Ent (r).set (&qfields::think, game::Fn (fnum::VR_PickupTest_Report));
 	// r.nextthink = time + 1;
 	Ent (r).set (&qfields::nextthink, G->time + 1.0f);
 	// };
@@ -719,7 +721,7 @@ void VR_PickupTest_Take ()
 		t0 = QI (QCPP_SNE (E (e)->model, G->string_null));
 		if (t0)
 		{
-			t1 = QI (E (e)->think2 == G->weapon_item_think);
+			t1 = QI (E (e)->think2 == game::Fn (fnum::weapon_item_think));
 			if (!t1)
 			{
 				t2 = E (e)->vr_pickup_obj == qk::QVR_PICKUPOBJ_WEAPON;
@@ -1053,7 +1055,7 @@ void VR_PickupTest_Float ()
 	// w.ltime = time;
 	Ent (w).set (&qfields::ltime, G->time);
 	// w.think = VR_PickupTest_Watch;
-	Ent (w).set (&qfields::think, G->VR_PickupTest_Watch);
+	Ent (w).set (&qfields::think, game::Fn (fnum::VR_PickupTest_Watch));
 	// w.nextthink = time + 1; // (placed and floated 0.3 s after its spawn function)
 	Ent (w).set (&qfields::nextthink, G->time + 1.0f);
 	// bprint("pickuptest: 6 a super shotgun pickup 40 units ahead\n");
@@ -1982,7 +1984,7 @@ void VR_KeyTipTest_Frame ()
 		t0 = flat != 0.0f;
 		if (QI (t0))
 		{
-			t0 = E (G->keytip_key)->handtouch != G->VR_Carry_Handtouch;
+			t0 = E (G->keytip_key)->handtouch != game::Fn (fnum::VR_Carry_Handtouch);
 		}
 		if (flat && t0)
 		{

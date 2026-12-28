@@ -18,21 +18,10 @@ struct qgv_ad_ad_misc_model
 	glm::vec3 trace_plane_normal; // 74
 	int _77[23816];
 	game::Str ad_string_null; // 23893
-	int _23894[130];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[37];
+	int _23894[168];
 	float ad_engine; // 24062
 	int _24063[3];
 	float ad_ext_ftepart; // 24066
-	int _24067[1425];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[2089];
-	game::Fn ad_misc_model_loop; // 27582
-	game::Fn ad_misc_model_use; // 27583
-	game::Fn ad_misc_model_fade; // 27584
-	int _27585[1];
-	game::Fn ad_misc_model_on; // 27586
-	game::Fn ad_misc_model_off; // 27587
 };
 
 #endif

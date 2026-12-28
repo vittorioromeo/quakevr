@@ -19,21 +19,9 @@ struct qgv_hip_spawn
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[46];
 	game::Str string_null; // 680
-	int _681[15870];
-	game::Fn monster_shambler; // 16551
-	int _16552[213];
-	game::Fn monster_dog; // 16765
-	game::Fn monster_ogre; // 16766
-	int _16767[1];
-	game::Fn monster_demon1; // 16768
-	int _16769[3354];
-	game::Fn monster_zombie; // 20123
-	int _20124[52];
+	int _681[19495];
 	float horn_active; // 20176
 	game::Ent horn_charmer; // 20177
-	int _20178[562];
-	game::Fn spawn_think; // 20740
-	game::Fn spawn_use; // 20741
 };
 
 #endif

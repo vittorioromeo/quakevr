@@ -38,6 +38,7 @@ constexpr int cu_func_illusionary = 22658;
 constexpr int cu_gate_use = 22659;
 constexpr int cu_func_episodegate = 22660;
 constexpr int cu_func_bossgate = 22661;
+constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -109,7 +110,7 @@ void cu_bmodel_vanish (Ent self)
 	// self.cu_buddy.velocity = '0 0 2';
 	self->cu_buddy.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 2.0f));
 	// self.cu_buddy.think = cu_wall_tdrop_think;
-	self->cu_buddy.set (&qfields::think, G->cu_wall_tdrop_think);
+	self->cu_buddy.set (&qfields::think, game::Fn (fnum::cu_wall_tdrop_think));
 	// self.cu_buddy.nextthink = self.ltime + 0.1;
 	self->cu_buddy.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.solid = cu_SOLID_NOT;
@@ -119,7 +120,7 @@ void cu_bmodel_vanish (Ent self)
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = cu_bmodel_vanish_think;
-	self.set (&qfields::think, G->cu_bmodel_vanish_think);
+	self.set (&qfields::think, game::Fn (fnum::cu_bmodel_vanish_think));
 	// }
 }
 
@@ -132,7 +133,7 @@ void cu_wall_tdrop_think ()
 	// self.owner.cu_buddy = world;
 	self->owner.set (&qfields::cu_buddy, G->world);
 	// cu_SUB_CallAsSelf(cu_bmodel_vanish_do, self.owner);
-	qc::cu_SUB_CallAsSelf (G->cu_bmodel_vanish_do, self->owner);
+	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_bmodel_vanish_do), self->owner);
 	// remove(self);
 	bi::remove (G->self);
 	// }
@@ -180,7 +181,7 @@ void cu_func_wall_use (Ent self)
 		// cu_func_wall_flip();
 		qc::cu_func_wall_flip (self);
 		// self.use = cu_SUB_Null;
-		self.set (&qfields::use, G->cu_SUB_Null);
+		self.set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
 		// return;
 		return;
 	}
@@ -194,7 +195,7 @@ void cu_func_wall_use (Ent self)
 			qc::cu_func_wall_flip (self);
 		}
 		// self.think = cu_func_wall_flip;
-		self.set (&qfields::think, G->cu_func_wall_flip);
+		self.set (&qfields::think, game::Fn (fnum::cu_func_wall_flip));
 		// self.nextthink = self.ltime + self.wait;
 		t0 = self->ltime + self->wait;
 		self.set (&qfields::nextthink, t0);
@@ -316,7 +317,7 @@ void cu_func_wall (Ent self)
 	// self.angles = self.mangle;
 	self.set (&qfields::angles, self->mangle);
 	// self.use = cu_func_wall_use;
-	self.set (&qfields::use, G->cu_func_wall_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_func_wall_use));
 	// if (self.style < 0)
 	if (self->style < 0.0f)
 	{
@@ -344,7 +345,7 @@ void cu_func_wall (Ent self)
 	// if (!self.touch) self.touch = cu_wall_touch;
 	if (!self->touch)
 	{
-		self.set (&qfields::touch, G->cu_wall_touch);
+		self.set (&qfields::touch, game::Fn (fnum::cu_wall_touch));
 	}
 	// if (self.spawnflags & cu_SPAWN_WALL_STARTINVIS)
 	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_WALL_STARTINVIS) != 0.0f)
@@ -523,7 +524,7 @@ void cu_func_episodegate (Ent self)
 	// cu_func_wall();
 	qc::cu_func_wall (self);
 	// self.think = cu_gate_use;
-	self.set (&qfields::think, G->cu_gate_use);
+	self.set (&qfields::think, game::Fn (fnum::cu_gate_use));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// }
@@ -564,7 +565,7 @@ void cu_func_bossgate (Ent self)
 	// cu_func_wall();
 	qc::cu_func_wall (self);
 	// self.think = cu_gate_use;
-	self.set (&qfields::think, G->cu_gate_use);
+	self.set (&qfields::think, game::Fn (fnum::cu_gate_use));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// }

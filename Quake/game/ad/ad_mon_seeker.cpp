@@ -72,6 +72,8 @@ constexpr int ad_seek_wakeup = 17052;
 constexpr int ad_monster_seeker = 17053;
 constexpr int ad_monster_juggernaut = 17054;
 constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SeekerCheckAttack = 10267;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -251,7 +253,7 @@ void ad_seek_spark (Ent self)
 		t0 = t0 + QF (t1);
 		Ent (ad_spark).set (&qfields::nextthink, t0);
 		// ad_spark.think = ad_seek_sparks_fade1;
-		Ent (ad_spark).set (&qfields::think, G->ad_seek_sparks_fade1);
+		Ent (ad_spark).set (&qfields::think, game::Fn (fnum::ad_seek_sparks_fade1));
 		// if (ad_engine == ad_ENG_DPEXT) ad_spark.effects = ad_spark.effects + ad_EF_NOSHADOW;
 		if (G->ad_engine == qk::ad_ENG_DPEXT)
 		{
@@ -307,7 +309,7 @@ void ad_seek_remove_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -394,7 +396,7 @@ void ad_seek_standframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_seek_standframe;
-	game::self ().set (&qfields::think, G->ad_seek_standframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_seek_standframe));
 	// if (self.spawnflags & ad_MON_SEEK_SHIELD) ad_seek_update_attachment();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SEEK_SHIELD) != 0.0f)
 	{
@@ -486,7 +488,7 @@ void ad_seek_walkframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_seek_walkframe;
-	game::self ().set (&qfields::think, G->ad_seek_walkframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_seek_walkframe));
 	// if (self.ad_walkframe == 1) self.distance = 0;
 	switch (qcpp_case (E (G->self)->ad_walkframe))
 	{
@@ -883,12 +885,12 @@ void ad_seek_fireframe (Ent self)
 	// if (self.ad_walkframe > 10) self.think = ad_seek_run;
 	if (self->ad_walkframe > 10.0f)
 	{
-		self.set (&qfields::think, G->ad_seek_run);
+		self.set (&qfields::think, game::Fn (fnum::ad_seek_run));
 		// };
 		return;
 	}
 	// else self.think = ad_seek_fireframe;
-	self.set (&qfields::think, G->ad_seek_fireframe);
+	self.set (&qfields::think, game::Fn (fnum::ad_seek_fireframe));
 	// };
 }
 
@@ -930,12 +932,12 @@ void ad_seek_arm_explode (Ent self)
 	// if (self.ad_attack_timer == ad_SEEKER_WALK) self.think = ad_seek_walkframe;
 	if (self->ad_attack_timer == qk::ad_SEEKER_WALK)
 	{
-		self.set (&qfields::think, G->ad_seek_walkframe);
+		self.set (&qfields::think, game::Fn (fnum::ad_seek_walkframe));
 		// else if (self.ad_attack_timer == ad_SEEKER_FIRE) self.think = ad_seek_fireframe;
 	}
 	else if (self->ad_attack_timer == qk::ad_SEEKER_FIRE)
 	{
-		self.set (&qfields::think, G->ad_seek_fireframe);
+		self.set (&qfields::think, game::Fn (fnum::ad_seek_fireframe));
 		// else self.think = self.ad_th_run;
 	}
 	else
@@ -1152,7 +1154,7 @@ void ad_seek_dieframe (Ent self)
 		t1 = QCPP_ADDRESS (self, fld::nextthink, 581149);
 		QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 		// self.think = ad_seek_dieframe;
-		self.set (&qfields::think, G->ad_seek_dieframe);
+		self.set (&qfields::think, game::Fn (fnum::ad_seek_dieframe));
 		// else {
 		// self.nextthink = time + 3 + random()*2;
 	}
@@ -1164,7 +1166,7 @@ void ad_seek_dieframe (Ent self)
 		t1 = QCPP_ADDRESS (self, fld::nextthink, 581158);
 		QCPP_STOREP (t1, t0);
 		// self.think = ad_seek_explode;
-		self.set (&qfields::think, G->ad_seek_explode);
+		self.set (&qfields::think, game::Fn (fnum::ad_seek_explode));
 		// if (self.ad_walkframe > 1 && random() < 0.5) {
 	}
 	t0 = QI (self->ad_walkframe > 1.0f);
@@ -1303,7 +1305,7 @@ void ad_seek_wakeup ()
 		return;
 	}
 	// self.use = ad_SUB_Null;    // no re-trigger
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// ad_seek_finish_attachment();   // Remove shield + spawnflag
 	qc::ad_seek_finish_attachment (self);
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_SEEK_SHIELD);
@@ -1324,19 +1326,19 @@ void ad_seek_wakeup ()
 	// self.ad_target2 = "";
 	self.set (&qfields::ad_target2, qstr::empty);
 	// self.ad_th_stand = ad_seek_stand;
-	self.set (&qfields::ad_th_stand, G->ad_seek_stand);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_seek_stand));
 	// self.ad_th_walk = ad_seek_walk;
-	self.set (&qfields::ad_th_walk, G->ad_seek_walk);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_seek_walk));
 	// self.ad_th_run = ad_seek_run;
-	self.set (&qfields::ad_th_run, G->ad_seek_run);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_seek_run));
 	// self.ad_th_melee = ad_seek_melee1;  // Punch attack
-	self.set (&qfields::ad_th_melee, G->ad_seek_melee1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_seek_melee1));
 	// self.ad_th_missile = ad_seek_fire;  // Rockets incoming!
-	self.set (&qfields::ad_th_missile, G->ad_seek_fire);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_seek_fire));
 	// self.ad_th_pain = ad_seek_pain;
-	self.set (&qfields::ad_th_pain, G->ad_seek_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_seek_pain));
 	// self.ad_th_die = ad_seek_die;
-	self.set (&qfields::ad_th_die, G->ad_seek_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_seek_die));
 	// self.takedamage = ad_DAMAGE_AIM;  // Can receive damage
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.ad_reflectaxe = ad_FALSE;   // Allow axe damage
@@ -1540,30 +1542,30 @@ void ad_monster_seeker ()
 		// self.ad_reflectaxe = ad_TRUE;   // Prevent axe damage
 		self.set (&qfields::ad_reflectaxe, 1.0f);
 		// self.ad_th_stand = ad_seek_shield; // Setup Shield
-		self.set (&qfields::ad_th_stand, G->ad_seek_shield);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_seek_shield));
 		// self.ad_think1 = ad_seek_wakeup;  // Wakeup function when triggered
-		self.set (&qfields::ad_think1, G->ad_seek_wakeup);
+		self.set (&qfields::ad_think1, game::Fn (fnum::ad_seek_wakeup));
 		// else {
 		// self.ad_th_stand = ad_seek_stand;
 	}
 	else
 	{
-		self.set (&qfields::ad_th_stand, G->ad_seek_stand);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_seek_stand));
 		// self.ad_th_walk = ad_seek_walk;
-		self.set (&qfields::ad_th_walk, G->ad_seek_walk);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_seek_walk));
 		// self.ad_th_run = ad_seek_run;
-		self.set (&qfields::ad_th_run, G->ad_seek_run);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_seek_run));
 		// self.ad_th_melee = ad_seek_melee1; // Punch attack
-		self.set (&qfields::ad_th_melee, G->ad_seek_melee1);
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_seek_melee1));
 		// self.ad_th_missile = ad_seek_fire; // Rockets incoming!
-		self.set (&qfields::ad_th_missile, G->ad_seek_fire);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_seek_fire));
 		// self.ad_th_pain = ad_seek_pain;
-		self.set (&qfields::ad_th_pain, G->ad_seek_pain);
+		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_seek_pain));
 		// self.ad_th_die = ad_seek_die;
-		self.set (&qfields::ad_th_die, G->ad_seek_die);
+		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_seek_die));
 		// self.ad_th_checkattack = ad_SeekerCheckAttack;
 	}
-	self.set (&qfields::ad_th_checkattack, G->ad_SeekerCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_SeekerCheckAttack));
 	// self.ad_classtype = ad_CT_MONSEEKER;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONSEEKER);
 	// self.ad_classgroup = ad_CG_ROBOT;

@@ -19,6 +19,12 @@
 #include "../vr/vr_api_content.h"
 #include "vr/vr_host_status.h"
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int VR_ARENA_ManagerThink = 20670;
+} // namespace fnum
+
 #ifdef QVR_TESTS
 
 namespace bi = game::bi;
@@ -233,7 +239,7 @@ void key (const char* line)
 void frame (Ent a)
 {
 	QCPP_VM ();
-	const bool fight = G->ar_wave > 0.0f && G->ar_mgr->think == G->VR_ARENA_ManagerThink;
+	const bool fight = G->ar_wave > 0.0f && G->ar_mgr->think == game::Fn (fnum::VR_ARENA_ManagerThink);
 	const int step = static_cast<int> (G->vr_at_step);
 	if (step == allFell)
 	{
@@ -434,7 +440,7 @@ void VR_AT44_Frame ()
 		qc::VR_AT_End ();
 		return;
 	}
-	const bool fight = G->ar_wave > 0.0f && G->ar_mgr->think == G->VR_ARENA_ManagerThink;
+	const bool fight = G->ar_wave > 0.0f && G->ar_mgr->think == game::Fn (fnum::VR_ARENA_ManagerThink);
 	const int step = static_cast<int> (G->vr_at_step);
 	if (step != allDown)
 	{

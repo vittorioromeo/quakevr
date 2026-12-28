@@ -107,6 +107,8 @@ constexpr int CheckDemonJump = 5012;
 constexpr int DemonCheckAttack = 5013;
 constexpr int Demon_Melee = 5014;
 constexpr int Demon_JumpTouch = 5015;
+constexpr int SUB_Null = 879;
+constexpr int demon1_start = 8384;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -173,7 +175,7 @@ static void demon1_jump4_act (Ent self)
 	// ai_face();
 	qc::ai_face (self);
 	// self.touch = Demon_JumpTouch;
-	self.set (&qfields::touch, G->Demon_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::Demon_JumpTouch));
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
@@ -196,7 +198,7 @@ void demon1_pain (Ent self, Ent, float damage)
 	const FnFrame frame (fnum::demon1_pain);
 	int t0;
 	// if(self.touch == Demon_JumpTouch)
-	if (self->touch == G->Demon_JumpTouch)
+	if (self->touch == game::Fn (fnum::Demon_JumpTouch))
 	{
 		// return;
 		return;
@@ -219,7 +221,7 @@ void demon1_pain (Ent self, Ent, float damage)
 		return;
 	}
 	// demon1_pain1();
-	game::playFrame (G->demon1_pain1);
+	game::playFrame (game::Fn (fnum::demon1_pain1));
 	// };
 }
 
@@ -245,7 +247,7 @@ void demon_die (Ent self)
 		return;
 	}
 	// demon1_die1();
-	game::playFrame (G->demon1_die1, self);
+	game::playFrame (game::Fn (fnum::demon1_die1), self);
 	// };
 }
 
@@ -255,7 +257,7 @@ void Demon_MeleeAttack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Demon_MeleeAttack);
 	// demon1_atta1();
-	game::playFrame (G->demon1_atta1);
+	game::playFrame (game::Fn (fnum::demon1_atta1));
 	// };
 }
 
@@ -315,26 +317,26 @@ void monster_demon1 (Ent self)
 	// self.health = 300;
 	self.set (&qfields::health, 300.0f);
 	// self.th_stand = demon1_stand1;
-	self.set (&qfields::th_stand, G->demon1_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::demon1_stand1));
 	// self.th_walk = demon1_walk1;
-	self.set (&qfields::th_walk, G->demon1_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::demon1_walk1));
 	// self.th_run = demon1_run1;
-	self.set (&qfields::th_run, G->demon1_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::demon1_run1));
 	// self.th_die = demon_die;
-	self.set (&qfields::th_die, G->demon_die);
+	self.set (&qfields::th_die, game::Fn (fnum::demon_die));
 	// self.th_melee = Demon_MeleeAttack;        // one of two attacks
-	self.set (&qfields::th_melee, G->Demon_MeleeAttack);
+	self.set (&qfields::th_melee, game::Fn (fnum::Demon_MeleeAttack));
 	// self.th_missile = demon1_jump1;            // jump attack
-	self.set (&qfields::th_missile, G->demon1_jump1);
+	self.set (&qfields::th_missile, game::Fn (fnum::demon1_jump1));
 	// self.th_pain = demon1_pain;
-	self.set (&qfields::th_pain, G->demon1_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::demon1_pain));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = demon1_start;
-		self.set (&qfields::use, G->demon1_start);
+		self.set (&qfields::use, game::Fn (fnum::demon1_start));
 		// return;
 		return;
 	}
@@ -530,9 +532,9 @@ void Demon_JumpTouch ()
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = SUB_Null;
-			game::self ().set (&qfields::touch, G->SUB_Null);
+			game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 			// self.think = demon1_jump1;
-			game::self ().set (&qfields::think, G->demon1_jump1);
+			game::self ().set (&qfields::think, game::Fn (fnum::demon1_jump1));
 			// self.nextthink = time + 0.1;
 			game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		}
@@ -540,9 +542,9 @@ void Demon_JumpTouch ()
 		return;
 	}
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.think = demon1_jump11;
-	game::self ().set (&qfields::think, G->demon1_jump11);
+	game::self ().set (&qfields::think, game::Fn (fnum::demon1_jump11));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// };

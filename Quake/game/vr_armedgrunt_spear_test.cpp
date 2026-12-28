@@ -34,6 +34,7 @@ namespace fnum
 constexpr int VR_AGSP_Local = 20951;
 constexpr int VR_AGSP_KeyCase = 20952;
 constexpr int VR_AGSP_Frame = 20953;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -221,7 +222,7 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 		// cvar_set("vr_agrunt_poses", ""); // (the run starts with none: agspear_test.sh)
 		bi::cvar_set (qstr::vr_agrunt_poses, qstr::empty);
 		// s.think = SUB_Null; // (held still out of the hunt's way: case 1 counts the spear's blows' damage)
-		Ent (s).set (&qfields::think, G->SUB_Null);
+		Ent (s).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// s.nextthink = -1;
 		Ent (s).set (&qfields::nextthink, -1.0f);
 		// s.enemy = world;

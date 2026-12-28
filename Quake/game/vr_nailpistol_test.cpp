@@ -68,6 +68,7 @@ constexpr int VR_NPH_Wid = 21640;
 constexpr int VR_NPH_Count = 21641;
 constexpr int VR_NPH_End = 21642;
 constexpr int VR_NPH_Frame = 21643;
+constexpr int VR_NailPistol_SpikeTouch = 3582;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -546,7 +547,7 @@ void VR_NPT_NailAt (Ent g_, float xUp)
 	// entity n = launch_spike(from, dir);
 	n = qc::launch_spike (from, dir).ofs ();
 	// n.touch = VR_NailPistol_SpikeTouch;
-	Ent (n).set (&qfields::touch, G->VR_NailPistol_SpikeTouch);
+	Ent (n).set (&qfields::touch, game::Fn (fnum::VR_NailPistol_SpikeTouch));
 	// n.velocity = dir * cvar_hget(cvarh_vr_nailpistol_speed);
 	v0 = dir * qbi::cvar_hget (G->cvarh_vr_nailpistol_speed);
 	Ent (n).set (&qfields::velocity, v0);
@@ -576,7 +577,7 @@ float VR_NPT_Spikes (Ent g_)
 		t0 = QI (E (e)->owner == g_);
 		if (t0)
 		{
-			t1 = QI (E (e)->touch == G->VR_NailPistol_SpikeTouch);
+			t1 = QI (E (e)->touch == game::Fn (fnum::VR_NailPistol_SpikeTouch));
 		}
 		if (QF (t0) && QF (t1))
 		{

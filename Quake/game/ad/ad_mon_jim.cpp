@@ -64,6 +64,8 @@ constexpr int ad_jim_is_dead = 16616;
 constexpr int ad_jim_die = 16617;
 constexpr int ad_monster_jim = 16618;
 constexpr int ad_monster_bob = 16619;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_JimCheckAttack = 10283;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -483,7 +485,7 @@ void ad_jim_laser (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_jim_laser, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_jim_laser, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_jim_laser), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -533,7 +535,7 @@ void ad_jim_rocket (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_jim_rocket, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_jim_rocket, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_jim_rocket), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -798,7 +800,7 @@ void ad_jim_inpain (Ent self)
 	const FnFrame frame (fnum::ad_jim_inpain);
 	int t0;
 	// self.think = ad_jim_inpain;
-	self.set (&qfields::think, G->ad_jim_inpain);
+	self.set (&qfields::think, game::Fn (fnum::ad_jim_inpain));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (self.ad_inpain ==  0) {
@@ -914,14 +916,14 @@ void ad_jim_dying1 (Ent self)
 		qc::ad_SpawnProjectileSmoke (self->origin, 150.0f, 50.0f, 150.0f);
 	}
 	// self.think = ad_jim_dying1;
-	self.set (&qfields::think, G->ad_jim_dying1);
+	self.set (&qfields::think, game::Fn (fnum::ad_jim_dying1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (self.cnt > 3) {
 	if (self->cnt > 3.0f)
 	{
 		// self.think = ad_jim_dying2; // Next function
-		self.set (&qfields::think, G->ad_jim_dying2);
+		self.set (&qfields::think, game::Fn (fnum::ad_jim_dying2));
 		// self.waitmin = time + 1; // Setup timer for next part
 		self.set (&qfields::waitmin, G->time + 1.0f);
 		// self.cnt = 0;     // Reset death animation
@@ -987,12 +989,12 @@ void ad_jim_dying2 (Ent self)
 	// if (self.waitmin < time) self.think = ad_jim_is_dead;
 	if (self->waitmin < G->time)
 	{
-		self.set (&qfields::think, G->ad_jim_is_dead);
+		self.set (&qfields::think, game::Fn (fnum::ad_jim_is_dead));
 		// };
 		return;
 	}
 	// else self.think = ad_jim_dying2;
-	self.set (&qfields::think, G->ad_jim_dying2);
+	self.set (&qfields::think, game::Fn (fnum::ad_jim_dying2));
 	// };
 }
 
@@ -1003,8 +1005,8 @@ void ad_jim_is_dead (Ent self)
 	const FnFrame frame (fnum::ad_jim_is_dead);
 	int t0;
 	// self.think = self.touch = ad_SUB_Null;
-	self.set (&qfields::touch, G->ad_SUB_Null);
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 	t0 = QI (qbi::random () * 10.0f);
 	qc::ad_particle_dust (self, self->origin, 10.0f + QF (t0), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
@@ -1046,7 +1048,7 @@ void ad_jim_die ()
 	// self.movetype = ad_MOVETYPE_FLY; // Free velocity movement
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.touch = ad_jim_is_dead;  // still can touch stuff
-	game::self ().set (&qfields::touch, G->ad_jim_is_dead);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_jim_is_dead));
 	// self.cnt = 0;     // Death frame 0
 	game::self ().set (&qfields::cnt, 0.0f);
 	// self.ad_movespeed = 0;    // Make sure turret mode off
@@ -1182,19 +1184,19 @@ void ad_monster_jim ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_JimCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_JimCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_JimCheckAttack));
 	// self.ad_th_stand = ad_jim_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_jim_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_jim_stand1));
 	// self.ad_th_walk = ad_jim_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_jim_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_jim_walk1));
 	// self.ad_th_run = ad_jim_run1;
-	self.set (&qfields::ad_th_run, G->ad_jim_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_jim_run1));
 	// self.ad_th_pain = ad_jim_pain;
-	self.set (&qfields::ad_th_pain, G->ad_jim_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_jim_pain));
 	// self.ad_th_die = ad_jim_die;
-	self.set (&qfields::ad_th_die, G->ad_jim_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_jim_die));
 	// self.ad_th_missile = ad_jim_fire1;
-	self.set (&qfields::ad_th_missile, G->ad_jim_fire1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_jim_fire1));
 	// self.ad_classgroup = ad_CG_ROBOT;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_ROBOT);
 	// self.ad_classmove = ad_MON_MOVEFLY;

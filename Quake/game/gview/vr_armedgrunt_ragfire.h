@@ -34,9 +34,7 @@ struct qgv_vr_armedgrunt_ragfire
 	float cvarh_vr_agrunt_ragfire_wrist; // 1698
 	int _1699[2979];
 	glm::vec3 vr_ag_rf_dir; // 4678
-	int _4681[18506];
-	game::Fn VR_Knockdown_Think; // 23187
-	int _23188[13545];
+	int _4681[32052];
 	float vr_ag_shots_fired; // 36733
 	int _36734[766];
 	glm::vec3 vr_ag_df_fw; // 37500

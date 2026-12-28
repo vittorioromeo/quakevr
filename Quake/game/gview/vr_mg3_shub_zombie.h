@@ -16,33 +16,10 @@ struct qgv_vr_mg3_shub_zombie
 	float deathmatch; // 35
 	int _36[2868];
 	float cvarh_vr_knockdown_chance_zombie; // 2904
-	int _2905[2609];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6415];
-	game::Fn monster_use; // 11932
-	int _11933[7958];
-	game::Fn zombie_stand1; // 19891
-	int _19892[21];
-	game::Fn zombie_walk1; // 19913
-	int _19914[18];
-	game::Fn zombie_run1; // 19932
-	int _19933[58];
-	game::Fn zombie_missile; // 19991
-	int _19992[83];
-	game::Fn zombie_paine11; // 20075
-	int _20076[1];
+	int _2905[17172];
 	game::Fn zombie_paine13; // 20077
-	int _20078[17];
-	game::Fn zombie_die; // 20095
-	int _20096[1];
-	game::Fn zombie_pain; // 20097
-	int _20098[1865];
+	int _20078[1885];
 	int ZOMBIE_ONGROUND_; // 21963
-	int _21964[1089];
-	game::Fn breakable_stop; // 23053
-	game::Fn breakable_pain; // 23054
 };
 
 #endif

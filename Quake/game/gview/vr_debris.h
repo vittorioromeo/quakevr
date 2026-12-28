@@ -17,9 +17,6 @@ struct qgv_vr_debris
 	float cvarh_developer; // 1430
 	int _1431[7137];
 	float vr_debris_done; // 8568
-	int _8569[3];
-	game::Fn VR_Debris_Impact; // 8572
-	game::Fn VR_Debris_Touch; // 8573
 };
 
 #endif

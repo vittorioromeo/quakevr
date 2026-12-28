@@ -58,6 +58,22 @@ constexpr int VR_AGS_Projectiles = 20255;
 constexpr int VR_AGS_Show = 20256;
 constexpr int VR_AGS_ShotOut = 20257;
 constexpr int VR_AGS_Frame = 20258;
+constexpr int HIP_LaserTouch = 2794;
+constexpr int T_MissileTouch = 2856;
+constexpr int GrenadeTouch = 2873;
+constexpr int ProximityGrenadeTouch = 2878;
+constexpr int spike_touch = 2888;
+constexpr int superspike_touch = 2889;
+constexpr int VR_RifleLaser_Touch = 3545;
+constexpr int VR_NailPistol_SpikeTouch = 3582;
+constexpr int lavaspike_touch = 7397;
+constexpr int superlavaspike_touch = 7398;
+constexpr int MultiGrenadeTouch = 7708;
+constexpr int MultiRocketTouch = 7711;
+constexpr int PlasmaTouch = 7719;
+constexpr int ad_Touch_PlasmaProjectile = 10235;
+constexpr int VR_ADGun_PlasmaTouch = 19626;
+constexpr int VR_ADGun_BoltTouch = 19628;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1204,10 +1220,10 @@ float VR_AGS_ProjKind (Ent e)
 		return E (e)->vr_ags_kind - 1.0f;
 	}
 	// if(e.touch == spike_touch || e.touch == superspike_touch)
-	t0 = E (e)->touch == G->spike_touch;
+	t0 = E (e)->touch == game::Fn (fnum::spike_touch);
 	if (!QI (t0))
 	{
-		t1 = QI (E (e)->touch == G->superspike_touch);
+		t1 = QI (E (e)->touch == game::Fn (fnum::superspike_touch));
 	}
 	if (t0 || QF (t1))
 	{
@@ -1215,10 +1231,10 @@ float VR_AGS_ProjKind (Ent e)
 		return qk::QVR_AGS_NAIL;
 	}
 	// if(e.touch == T_MissileTouch || e.touch == GrenadeTouch)
-	t0 = E (e)->touch == G->T_MissileTouch;
+	t0 = E (e)->touch == game::Fn (fnum::T_MissileTouch);
 	if (!QI (t0))
 	{
-		t1 = QI (E (e)->touch == G->GrenadeTouch);
+		t1 = QI (E (e)->touch == game::Fn (fnum::GrenadeTouch));
 	}
 	if (t0 || QF (t1))
 	{
@@ -1237,25 +1253,25 @@ float VR_AGS_ProjDamage (Ent e, float kind)
 	int t1 = I (87264); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(e.touch == VR_NailPistol_SpikeTouch)
-	if (E (e)->touch == G->VR_NailPistol_SpikeTouch)
+	if (E (e)->touch == game::Fn (fnum::VR_NailPistol_SpikeTouch))
 	{
 		// return VR_WpnDmg(e.owner, cvarh_vr_dmg_nailpistol, 9);
 		return qc::VR_WpnDmg (E (e)->owner, G->cvarh_vr_dmg_nailpistol, 9.0f);
 	}
 	// (agbrain: the bolts' own damage, HeldProjKind)
-	if (E (e)->touch == G->VR_ADGun_BoltTouch || E (e)->touch == G->VR_ADGun_PlasmaTouch)
+	if (E (e)->touch == game::Fn (fnum::VR_ADGun_BoltTouch) || E (e)->touch == game::Fn (fnum::VR_ADGun_PlasmaTouch))
 		return E (e)->vr_adgun_dmg;
-	if (E (e)->touch == G->VR_RifleLaser_Touch)
+	if (E (e)->touch == game::Fn (fnum::VR_RifleLaser_Touch))
 		return E (e)->vr_laser_damage;
-	if (E (e)->touch == G->HIP_LaserTouch)
+	if (E (e)->touch == game::Fn (fnum::HIP_LaserTouch))
 		return E (e)->dmg;
-	if (E (e)->touch == G->ad_Touch_PlasmaProjectile)
+	if (E (e)->touch == game::Fn (fnum::ad_Touch_PlasmaProjectile))
 		return G->ad_map_plasmagundmg.x;
 	// if(e.touch == superspike_touch || e.touch == superlavaspike_touch)
-	t0 = QI (E (e)->touch == G->superspike_touch);
+	t0 = QI (E (e)->touch == game::Fn (fnum::superspike_touch));
 	if (!t0)
 	{
-		t1 = QI (E (e)->touch == G->superlavaspike_touch);
+		t1 = QI (E (e)->touch == game::Fn (fnum::superlavaspike_touch));
 	}
 	if (QF (t0) || QF (t1))
 	{
@@ -1284,12 +1300,13 @@ static float HeldProjKind (Ent e)
 	if (kind >= 0.0f)
 		return kind;
 	const game::Fn touch = E (e)->touch;
-	if (touch == G->lavaspike_touch || touch == G->superlavaspike_touch || touch == G->VR_ADGun_BoltTouch ||
-	    touch == G->VR_ADGun_PlasmaTouch || touch == G->ad_Touch_PlasmaProjectile || touch == G->VR_RifleLaser_Touch ||
-	    touch == G->HIP_LaserTouch)
+	if (touch == game::Fn (fnum::lavaspike_touch) || touch == game::Fn (fnum::superlavaspike_touch) ||
+	    touch == game::Fn (fnum::VR_ADGun_BoltTouch) || touch == game::Fn (fnum::VR_ADGun_PlasmaTouch) ||
+	    touch == game::Fn (fnum::ad_Touch_PlasmaProjectile) || touch == game::Fn (fnum::VR_RifleLaser_Touch) ||
+	    touch == game::Fn (fnum::HIP_LaserTouch))
 		return qk::QVR_AGS_NAIL;
-	if (touch == G->MultiGrenadeTouch || touch == G->MultiRocketTouch || touch == G->ProximityGrenadeTouch ||
-	    touch == G->PlasmaTouch)
+	if (touch == game::Fn (fnum::MultiGrenadeTouch) || touch == game::Fn (fnum::MultiRocketTouch) ||
+	    touch == game::Fn (fnum::ProximityGrenadeTouch) || touch == game::Fn (fnum::PlasmaTouch))
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_; // (QVR_AGS_BLAST)
 	return -1.0f;
 }

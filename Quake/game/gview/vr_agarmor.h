@@ -63,11 +63,7 @@ struct qgv_vr_agarmor
 	glm::vec3 vr_limb_wear_at; // 5144
 	game::Ent vr_limb_wear_ent; // 5147
 	float vr_limb_wear_time; // 5148
-	int _5149[365];
-	game::Fn SUB_Null; // 5514
-	int _5515[8698];
-	game::Fn forcegrabbable_touch; // 14213
-	int _14214[481];
+	int _5149[9546];
 	game::Ent vr_decap_ent; // 14695
 	int _14696[1];
 	float vr_decap_time; // 14697
@@ -90,9 +86,7 @@ struct qgv_vr_agarmor
 	float vr_ar_beast_armoured; // 14997
 	game::Str vr_ar_break_sound_last; // 14998
 	float vr_ar_debris_grabs; // 14999
-	int _15000[1];
-	game::Fn VR_AgArmor_DebrisFade; // 15001
-	int _15002[2];
+	int _15000[4];
 	float vr_ar_split_made; // 15004
 	float vr_ar_split_mass; // 15005
 	float vr_ar_split_whole; // 15006

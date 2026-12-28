@@ -82,6 +82,10 @@ constexpr int ad_misc_breakable_pot2b = 9999;
 constexpr int ad_misc_breakable_pot2c = 10000;
 constexpr int ad_misc_breakable_pot2d = 10001;
 constexpr int ad_misc_breakable_pot2aflr = 10002;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Null_pain = 9732;
+constexpr int ad_model_fade = 9780;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -135,7 +139,7 @@ void ad_breakable_remove (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_remove);
 	// self.think = ad_model_fade;
-	self.set (&qfields::think, G->ad_model_fade);
+	self.set (&qfields::think, game::Fn (fnum::ad_model_fade));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.ltime = self.nextthink;
@@ -154,7 +158,7 @@ void ad_breakable_checkfloor (Ent self)
 		// ad_ent_floorcheck(self, ad_FLOOR_TRACE_BREAK);
 		qc::ad_ent_floorcheck (self, qk::ad_FLOOR_TRACE_BREAK);
 		// self.think = ad_breakable_checkfloor;
-		self.set (&qfields::think, G->ad_breakable_checkfloor);
+		self.set (&qfields::think, game::Fn (fnum::ad_breakable_checkfloor));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// };
@@ -178,12 +182,12 @@ void ad_breakable_particle (Ent self)
 		if (self->ad_pain_finished > (G->time + 0.100000001f))
 		{
 			// self.think = ad_breakable_checkfloor;
-			self.set (&qfields::think, G->ad_breakable_checkfloor);
+			self.set (&qfields::think, game::Fn (fnum::ad_breakable_checkfloor));
 			// else self.think = ad_breakable_remove;
 		}
 		else
 		{
-			self.set (&qfields::think, G->ad_breakable_remove);
+			self.set (&qfields::think, game::Fn (fnum::ad_breakable_remove));
 			// self.nextthink = time + 0.1;
 		}
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -209,7 +213,7 @@ void ad_breakable_particle (Ent self)
 	// if (self.ad_pain_finished < time) self.think = ad_breakable_remove;
 	if (self->ad_pain_finished < G->time)
 	{
-		self.set (&qfields::think, G->ad_breakable_remove);
+		self.set (&qfields::think, game::Fn (fnum::ad_breakable_remove));
 	}
 	// };
 }
@@ -249,7 +253,7 @@ void ad_breakable_touch ()
 	if (E (G->self)->count < 1.0f)
 	{
 		// self.touch = ad_SUB_Null;    // no more touching
-		game::self ().set (&qfields::touch, G->ad_SUB_Null);
+		game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 		// self.solid = ad_SOLID_NOT;    // Turn off world interaction
 		game::self ().set (&qfields::solid, 0.0f);
 		// self.avelocity = '0 0 0';   // Stop any velocity rotation
@@ -361,7 +365,7 @@ void ad_funcbreakable_use ()
 		// self.waitmin = ad_TRUE;   // Only fire breakable ONCE
 		self.set (&qfields::waitmin, 1.0f);
 		// self.use = ad_SUB_Null;   // No more triggers
-		self.set (&qfields::use, G->ad_SUB_Null);
+		self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 		// self.takedamage = ad_DAMAGE_NO; // No more pain/damage
 		self.set (&qfields::takedamage, 0.0f);
 		// self.model = "";    // hide model
@@ -466,7 +470,7 @@ void ad_funcbreakable_use ()
 		}
 		self.set (&qfields::waitmin, 1.0f);
 		// self.use = ad_SUB_Null;   // No more triggers
-		self.set (&qfields::use, G->ad_SUB_Null);
+		self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 		// self.takedamage = ad_DAMAGE_NO; // No more pain/damage
 		self.set (&qfields::takedamage, 0.0f);
 		// self.modelindex = 0;   // Make sure no model
@@ -721,7 +725,7 @@ void ad_funcbreakable_use ()
 				G->ad_newmis.set (&qfields::count, 1.0f);
 				// ad_newmis.touch = ad_breakable_touch;
 			}
-			G->ad_newmis.set (&qfields::touch, G->ad_breakable_touch);
+			G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_breakable_touch));
 			// ad_newmis.ad_pain_finished = time + self.ad_brkfade + random()*self.ad_brkfade;
 			t0 = G->time + self->ad_brkfade;
 			F (OFS_RETURN) = qbi::random ();
@@ -730,7 +734,7 @@ void ad_funcbreakable_use ()
 			// ad_newmis.nextthink = time + 0.01;
 			G->ad_newmis.set (&qfields::nextthink, G->time + 0.00999999978f);
 			// ad_newmis.think = ad_breakable_particle;
-			G->ad_newmis.set (&qfields::think, G->ad_breakable_particle);
+			G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_breakable_particle));
 			// ad_newmis.pos1 = self.pos1;
 			G->ad_newmis.set (&qfields::pos1, self->pos1);
 			// ad_gvel = vectoangles(ad_newmis.velocity);
@@ -782,7 +786,7 @@ void ad_funcbreakable_use ()
 	if (self->dmg != 0.0f)
 	{
 		// self.think = ad_funcbreakable_delayexplode;
-		self.set (&qfields::think, G->ad_funcbreakable_delayexplode);
+		self.set (&qfields::think, game::Fn (fnum::ad_funcbreakable_delayexplode));
 		// self.nextthink = time + 0.05;
 		self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	}
@@ -810,7 +814,7 @@ void ad_funcbreakable_touch ()
 		return;
 	}
 	// self.touch = ad_SUB_Null;
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.use();
 	QCALLD (E (G->self)->use);
 	// };
@@ -2469,9 +2473,9 @@ void ad_funcbreakable_damageon (Ent self)
 	// self.takedamage = ad_DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.ad_th_pain = ad_funcbreakable_pain;
-	self.set (&qfields::ad_th_pain, G->ad_funcbreakable_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_funcbreakable_pain));
 	// self.ad_th_die = ad_funcbreakable_death;
-	self.set (&qfields::ad_th_die, G->ad_funcbreakable_death);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_funcbreakable_death));
 	// };
 }
 
@@ -2503,7 +2507,7 @@ void ad_breakable_trigger_field (Ent ad_targ)
 	// ad_targ.ad_trigger_field.owner = ad_targ;
 	E (ad_targ)->ad_trigger_field.set (&qfields::owner, ad_targ);
 	// ad_targ.ad_trigger_field.touch = ad_breakable_trigger_touch;
-	E (ad_targ)->ad_trigger_field.set (&qfields::touch, G->ad_breakable_trigger_touch);
+	E (ad_targ)->ad_trigger_field.set (&qfields::touch, game::Fn (fnum::ad_breakable_trigger_touch));
 	// setsize(ad_targ.ad_trigger_field, ad_targ.ad_bbmins, ad_targ.ad_bbmaxs);
 	bi::setsize (E (ad_targ)->ad_trigger_field, E (ad_targ)->ad_bbmins, E (ad_targ)->ad_bbmaxs);
 	// setorigin(ad_targ.ad_trigger_field, ad_targ.origin);
@@ -2518,7 +2522,7 @@ void ad_breakable_on (Ent self)
 	const FnFrame frame (fnum::ad_breakable_on);
 	int t0;
 	// self.use = ad_SUB_Null;
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// if (self.ad_bsporigin) {
 	if (self->ad_bsporigin != 0.0f)
 	{
@@ -2576,9 +2580,9 @@ void ad_breakable_on (Ent self)
 		// self.takedamage = ad_DAMAGE_NO;
 		self.set (&qfields::takedamage, 0.0f);
 		// self.ad_th_pain = ad_SUB_Null_pain;
-		self.set (&qfields::ad_th_pain, G->ad_SUB_Null_pain);
+		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_SUB_Null_pain));
 		// self.ad_th_die = ad_SUB_Null;
-		self.set (&qfields::ad_th_die, G->ad_SUB_Null);
+		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
 		// else {
 		// if (self.ad_brkdelaydamage > 0) {
 	}
@@ -2589,11 +2593,11 @@ void ad_breakable_on (Ent self)
 			// self.takedamage = ad_DAMAGE_NO;
 			self.set (&qfields::takedamage, 0.0f);
 			// self.ad_th_pain = ad_SUB_Null_pain;
-			self.set (&qfields::ad_th_pain, G->ad_SUB_Null_pain);
+			self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_SUB_Null_pain));
 			// self.ad_th_die = ad_SUB_Null;
-			self.set (&qfields::ad_th_die, G->ad_SUB_Null);
+			self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
 			// self.think = ad_funcbreakable_damageon;
-			self.set (&qfields::think, G->ad_funcbreakable_damageon);
+			self.set (&qfields::think, game::Fn (fnum::ad_funcbreakable_damageon));
 			// self.nextthink = self.ad_waitmin2 = time + self.ad_brkdelaydamage;
 			t0 = QI (G->time + self->ad_brkdelaydamage);
 			self.set (&qfields::ad_waitmin2, QF (t0));
@@ -2605,9 +2609,9 @@ void ad_breakable_on (Ent self)
 		{
 			self.set (&qfields::takedamage, qk::DAMAGE_YES);
 			// self.ad_th_pain = ad_funcbreakable_pain;
-			self.set (&qfields::ad_th_pain, G->ad_funcbreakable_pain);
+			self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_funcbreakable_pain));
 			// self.ad_th_die = ad_funcbreakable_death;
-			self.set (&qfields::ad_th_die, G->ad_funcbreakable_death);
+			self.set (&qfields::ad_th_die, game::Fn (fnum::ad_funcbreakable_death));
 			// self.ad_bleedcolour = self.pos1_x;
 		}
 		self.set (&qfields::ad_bleedcolour, self->pos1.x);
@@ -2623,11 +2627,11 @@ void ad_breakable_on (Ent self)
 			// self.use = ad_funcbreakable_use;
 		}
 	}
-	self.set (&qfields::use, G->ad_funcbreakable_use);
+	self.set (&qfields::use, game::Fn (fnum::ad_funcbreakable_use));
 	// if (self.ad_brktrigjump) self.touch = ad_funcbreakable_touch;
 	if (self->ad_brktrigjump != 0.0f)
 	{
-		self.set (&qfields::touch, G->ad_funcbreakable_touch);
+		self.set (&qfields::touch, game::Fn (fnum::ad_funcbreakable_touch));
 	}
 	// };
 }
@@ -2698,7 +2702,7 @@ void ad_func_breakable (Ent self)
 	// if (self.spawnflags & ad_BREAK_STARTOFF) self.use = ad_breakable_on;
 	if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_STARTOFF) != 0.0f)
 	{
-		self.set (&qfields::use, G->ad_breakable_on);
+		self.set (&qfields::use, game::Fn (fnum::ad_breakable_on));
 		// };
 		return;
 	}
@@ -2769,7 +2773,7 @@ void ad_func_breakable_spawner (Ent self)
 	// self.ad_attachment = self;
 	self.set (&qfields::ad_attachment, self);
 	// self.use = ad_funcbreakable_use;
-	self.set (&qfields::use, G->ad_funcbreakable_use);
+	self.set (&qfields::use, game::Fn (fnum::ad_funcbreakable_use));
 	// };
 }
 
@@ -2861,7 +2865,7 @@ void ad_breakable_wall_use (Ent self)
 		t0 = t0 + (F (OFS_RETURN) * self->waitmin);
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_breakable_remove;
-		self.set (&qfields::think, G->ad_breakable_remove);
+		self.set (&qfields::think, game::Fn (fnum::ad_breakable_remove));
 		// self.movetype = ad_MOVETYPE_NONE;
 		self.set (&qfields::movetype, 0.0f);
 		// self.solid = ad_SOLID_BBOX;
@@ -2917,10 +2921,10 @@ void ad_func_breakable_wall (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_breakable_wall_use;
-	self.set (&qfields::ad_estate_use, G->ad_breakable_wall_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_breakable_wall_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// if (self.spawnflags & ad_BREAKWALL_START_ON) self.state = ad_STATE_ENABLED;
@@ -3006,7 +3010,7 @@ void ad_trig_monbreak_use ()
 	// self.nextthink = time + self.wait;
 	game::self ().set (&qfields::nextthink, G->time + E (G->self)->wait);
 	// self.think = ad_trig_monbreak_delay;
-	game::self ().set (&qfields::think, G->ad_trig_monbreak_delay);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_trig_monbreak_delay));
 	// };
 }
 
@@ -3027,10 +3031,10 @@ void ad_trigger_monsterbreak (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trig_monbreak_use;
-	self.set (&qfields::ad_estate_use, G->ad_trig_monbreak_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trig_monbreak_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -3090,7 +3094,7 @@ void ad_func_breakable_ceramic_model (Ent self)
 	// if (self.spawnflags & ad_BREAK_STARTOFF) self.use = ad_breakable_on;
 	if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_STARTOFF) != 0.0f)
 	{
-		self.set (&qfields::use, G->ad_breakable_on);
+		self.set (&qfields::use, game::Fn (fnum::ad_breakable_on));
 		// };
 		return;
 	}

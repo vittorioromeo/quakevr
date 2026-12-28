@@ -21,35 +21,10 @@ struct qgv_orig_mon_wizard
 	game::Ent trace_ent; // 78
 	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4475];
-	game::Fn wiz_die; // 5109
-	int _5110[179];
+	int _634[4655];
 	float enemy_vis; // 5289
 	int _5290[1];
 	float enemy_range; // 5291
-	int _5292[11295];
-	game::Fn wiz_run1; // 16587
-	int _16588[3237];
-	game::Fn Wiz_FastFire; // 19825
-	int _19826[2];
-	game::Fn wiz_stand1; // 19828
-	int _19829[7];
-	game::Fn wiz_walk1; // 19836
-	int _19837[7];
-	game::Fn wiz_side1; // 19844
-	int _19845[20];
-	game::Fn wiz_fast1; // 19865
-	int _19866[9];
-	game::Fn wiz_pain1; // 19875
-	int _19876[3];
-	game::Fn wiz_death1; // 19879
-	int _19880[7];
-	game::Fn Wiz_Pain; // 19887
-	game::Fn Wiz_Missile; // 19888
-	int _19889[2194];
-	game::Fn scrag_start; // 22083
-	int _22084[4];
-	game::Fn monster_check_remove_corpse; // 22088
 };
 
 #endif

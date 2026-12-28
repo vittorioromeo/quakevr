@@ -70,6 +70,8 @@ constexpr int sword_die = 7390;
 constexpr int sword_pause = 7391;
 constexpr int sword_pain = 7392;
 constexpr int monster_sword = 7393;
+constexpr int SUB_NullPain = 880;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -109,7 +111,7 @@ void sword_die (Ent self)
 		// setmodel(self, "");
 		bi::setmodel (self, qstr::empty);
 		// self.think = SUB_Remove;
-		self.set (&qfields::think, G->SUB_Remove);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
@@ -120,12 +122,12 @@ void sword_die (Ent self)
 	if (t0)
 	{
 		// sword_die1();
-		game::playFrame (G->sword_die1);
+		game::playFrame (game::Fn (fnum::sword_die1));
 		// };
 		return;
 	}
 	// sword_dieb1();
-	game::playFrame (G->sword_dieb1);
+	game::playFrame (game::Fn (fnum::sword_dieb1));
 	// };
 }
 
@@ -135,9 +137,9 @@ void sword_pause (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_pause);
 	// self.th_run = sword_run1;
-	self.set (&qfields::th_run, G->sword_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::sword_run1));
 	// self.think = sword_run1;
-	self.set (&qfields::think, G->sword_run1);
+	self.set (&qfields::think, game::Fn (fnum::sword_run1));
 	// self.nextthink = time + self.delay;
 	self.set (&qfields::nextthink, G->time + self->delay);
 	// self.delay = 0;
@@ -151,15 +153,15 @@ void sword_pain (Ent self, Ent, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_pain);
 	// self.th_run = sword_run1;
-	self.set (&qfields::th_run, G->sword_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::sword_run1));
 	// self.think = sword_run1;
-	self.set (&qfields::think, G->sword_run1);
+	self.set (&qfields::think, game::Fn (fnum::sword_run1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.delay = 0;
 	self.set (&qfields::delay, 0.0f);
 	// self.th_pain = SUB_NullPain;
-	self.set (&qfields::th_pain, G->SUB_NullPain);
+	self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// };
 }
 
@@ -227,17 +229,17 @@ void monster_sword (Ent self)
 		self.set (&qfields::delay, 10.0f);
 	}
 	// self.th_stand = sword_stand1;
-	self.set (&qfields::th_stand, G->sword_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::sword_stand1));
 	// self.th_walk = sword_stand1;
-	self.set (&qfields::th_walk, G->sword_stand1);
+	self.set (&qfields::th_walk, game::Fn (fnum::sword_stand1));
 	// self.th_run = sword_pause;
-	self.set (&qfields::th_run, G->sword_pause);
+	self.set (&qfields::th_run, game::Fn (fnum::sword_pause));
 	// self.th_melee = sword_atk1;
-	self.set (&qfields::th_melee, G->sword_atk1);
+	self.set (&qfields::th_melee, game::Fn (fnum::sword_atk1));
 	// self.th_die = sword_die;
-	self.set (&qfields::th_die, G->sword_die);
+	self.set (&qfields::th_die, game::Fn (fnum::sword_die));
 	// self.th_pain = sword_pain;
-	self.set (&qfields::th_pain, G->sword_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::sword_pain));
 	// walkmonster_start();
 	qc::walkmonster_start (self);
 	// };

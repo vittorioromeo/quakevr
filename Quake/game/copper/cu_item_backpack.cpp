@@ -30,6 +30,9 @@ constexpr int cu_BackpackTouch = 22042;
 constexpr int cu_BackpackAutoTouch = 22043;
 constexpr int cu_item_backpack = 22044;
 constexpr int cu_DropBackpack = 22045;
+constexpr int cu_ItemDespawnBlink = 21960;
+constexpr int cu_W_SelectBestWeapon = 22070;
+constexpr int cu_W_SetCurrentAmmo = 22079;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -267,13 +270,13 @@ void cu_BackpackTouch ()
 	if (t0 || t1)
 	{
 		// cu_SUB_CallAsSelf(cu_W_SelectBestWeapon, other);
-		qc::cu_SUB_CallAsSelf (G->cu_W_SelectBestWeapon, G->other);
+		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_W_SelectBestWeapon), G->other);
 		// else
 		// cu_SUB_CallAsSelf(cu_W_SetCurrentAmmo, other);
 	}
 	else
 	{
-		qc::cu_SUB_CallAsSelf (G->cu_W_SetCurrentAmmo, G->other);
+		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_W_SetCurrentAmmo), G->other);
 		// cu_ItemTouched();
 	}
 	qc::cu_ItemTouched ();
@@ -435,7 +438,7 @@ void cu_item_backpack (Ent self)
 		self.set (&qfields::skin, 2.0f);
 	}
 	// self.touch = cu_BackpackAutoTouch;
-	self.set (&qfields::touch, G->cu_BackpackAutoTouch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_BackpackAutoTouch));
 	// cu_StartItem ();
 	qc::cu_StartItem (self);
 	// }
@@ -555,7 +558,7 @@ void cu_DropBackpack (Ent self)
 	// setsize (cu_item, '-16 -16 0', '16 16 56');
 	bi::setsize (Ent (cu_item), glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 	// cu_item.touch = cu_BackpackTouch;
-	Ent (cu_item).set (&qfields::touch, G->cu_BackpackTouch);
+	Ent (cu_item).set (&qfields::touch, game::Fn (fnum::cu_BackpackTouch));
 	// if (self.flags & cu_FL_CLIENT)
 	if ((float)((int)self->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -575,7 +578,7 @@ void cu_DropBackpack (Ent self)
 	}
 	Ent (cu_item).set (&qfields::nextthink, G->time + 116.0f);
 	// cu_item.think = cu_ItemDespawnBlink; // blink 4 times
-	Ent (cu_item).set (&qfields::think, G->cu_ItemDespawnBlink);
+	Ent (cu_item).set (&qfields::think, game::Fn (fnum::cu_ItemDespawnBlink));
 	// }
 }
 } // namespace qc

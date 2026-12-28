@@ -22,20 +22,13 @@ struct qgv_vr_adtankworn
 	float cvarh_vr_adgun_tank_health; // 1510
 	int _1511[3];
 	float cvarh_vr_adgun_tank_worn; // 1514
-	int _1515[3999];
-	game::Fn SUB_Null; // 5514
-	int _5515[30507];
-	game::Fn VR_FuelTank_Burst; // 36022
-	int _36023[6];
+	int _1515[34514];
 	float vr_fueltank_worn_made; // 36029
 	int _36030[81];
 	float vr_fueltank_worn_alerts; // 36111
 	int _36112[546];
 	glm::vec3 vr_am_back_lo; // 36658
 	glm::vec3 vr_am_back_hi; // 36661
-	int _36664[2709];
-	game::Fn VR_FuelTank_WornPain; // 39373
-	game::Fn VR_FuelTank_WornThink; // 39374
 };
 
 #endif

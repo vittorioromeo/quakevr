@@ -12,9 +12,7 @@ struct qgv_vr_armedgrunt_spear_test
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[5446];
-	game::Fn SUB_Null; // 5514
-	int _5515[31219];
+	int _68[36666];
 	float vr_ag_player_dmg; // 36734
 	int _36735[2658];
 	float vr_agt_step; // 39393

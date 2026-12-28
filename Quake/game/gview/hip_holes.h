@@ -19,8 +19,6 @@ struct qgv_hip_holes
 	game::Ent lastbullet; // 20142
 	float numbulletholes; // 20143
 	float lastbulletholeroll; // 20144
-	int _20145[70];
-	game::Fn remove_bullethole; // 20215
 };
 
 #endif

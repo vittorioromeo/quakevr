@@ -28,6 +28,7 @@ constexpr int earthquake_prethink = 7050;
 constexpr int earthquake_postthink = 7051;
 constexpr int hip_earthquake_use = 7052;
 constexpr int func_earthquake = 7053;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -146,9 +147,9 @@ void func_earthquake (Ent self)
 	// self.classname = "earthquake";
 	self.set (&qfields::classname, qstr::earthquake);
 	// self.use = hip_earthquake_use;
-	self.set (&qfields::use, G->hip_earthquake_use);
+	self.set (&qfields::use, game::Fn (fnum::hip_earthquake_use));
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// if(!self.dmg)
 	if (!QI (self->dmg))
 	{

@@ -23,12 +23,6 @@ struct qgv_ad_ad_ai_pathcorner
 	int _24063[765];
 	int ad_MODEL_CORNER1; // 24828
 	int ad_MODEL_CORNER2; // 24829
-	int _24830[1633];
-	game::Fn ad_path_corner_setuparrow; // 26463
-	game::Fn ad_path_corner_setuptargets; // 26464
-	game::Fn ad_path_corner_use; // 26465
-	int _26466[1];
-	game::Fn ad_path_corner_touch; // 26467
 };
 
 #endif

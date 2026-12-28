@@ -13,9 +13,7 @@ struct qgv_vr_crush_test
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[1499];
 	float cvarh_vr_crush_test; // 2133
-	int _2134[3380];
-	game::Fn SUB_Null; // 5514
-	int _5515[9451];
+	int _2134[12832];
 	float vr_crush_calls; // 14966
 	int _14967[2];
 	float vr_crush_gibs; // 14969

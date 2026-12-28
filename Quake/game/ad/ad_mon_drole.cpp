@@ -237,6 +237,7 @@ constexpr int ad_drole_death26 = 15030;
 constexpr int ad_drole_die = 15031;
 constexpr int ad_monster_drole = 15032;
 constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_DroleCheckAttack = 10294;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -286,17 +287,17 @@ static void ad_drole_standC30_act (Ent)
 		// if (self.lefty < 0.3) self.think = ad_drole_standA1;
 		if (E (G->self)->lefty < 0.300000012f)
 		{
-			game::self ().set (&qfields::think, G->ad_drole_standA1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_drole_standA1));
 			// else if (self.lefty < 0.6) self.think = ad_drole_standB1;
 		}
 		else if (E (G->self)->lefty < 0.600000024f)
 		{
-			game::self ().set (&qfields::think, G->ad_drole_standB1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_drole_standB1));
 			// else self.think = ad_drole_standC1;
 		}
 		else
 		{
-			game::self ().set (&qfields::think, G->ad_drole_standC1);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_drole_standC1));
 			// ad_ai_stand();
 		}
 	}
@@ -323,12 +324,12 @@ void ad_drole_run ()
 	// if (self.ad_attack_rage) ad_drole_rage1();
 	if (E (G->self)->ad_attack_rage != 0.0f)
 	{
-		game::playFrame (G->ad_drole_rage1);
+		game::playFrame (game::Fn (fnum::ad_drole_rage1));
 		// };
 		return;
 	}
 	// else ad_drole_run1();
-	game::playFrame (G->ad_drole_run1);
+	game::playFrame (game::Fn (fnum::ad_drole_run1));
 	// };
 }
 
@@ -461,7 +462,7 @@ static void ad_drole_clawR16_act (Ent self)
 	}
 	if ((t0 && QF (t1)) && qc::ad_visible (self, self->enemy))
 	{
-		game::playFrame (G->ad_drole_clawL1, self);
+		game::playFrame (game::Fn (fnum::ad_drole_clawL1), self);
 	}
 	// };
 }
@@ -514,7 +515,7 @@ static void ad_drole_clawL16_act (Ent self)
 	}
 	if ((t0 && QF (t1)) && qc::ad_visible (self, self->enemy))
 	{
-		game::playFrame (G->ad_drole_clawR1, self);
+		game::playFrame (game::Fn (fnum::ad_drole_clawR1), self);
 	}
 	// };
 }
@@ -529,12 +530,12 @@ void ad_drole_melee ()
 	t0 = qbi::random () < 0.5f;
 	if (t0)
 	{
-		game::playFrame (G->ad_drole_clawR1);
+		game::playFrame (game::Fn (fnum::ad_drole_clawR1));
 		// };
 		return;
 	}
 	// else ad_drole_clawL1();
-	game::playFrame (G->ad_drole_clawL1);
+	game::playFrame (game::Fn (fnum::ad_drole_clawL1));
 	// };
 }
 
@@ -565,7 +566,7 @@ void ad_drole_fire (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_avel, v0;
 	// if (VR_AimCone_Wait(ad_drole_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_drole_fire, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_drole_fire), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -635,7 +636,7 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_drole_pain1, self);
+			game::playFrame (game::Fn (fnum::ad_drole_pain1), self);
 			// };
 			return;
 		}
@@ -647,7 +648,7 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_drole_pain1 ();
-			game::playFrame (G->ad_drole_pain1, self);
+			game::playFrame (game::Fn (fnum::ad_drole_pain1), self);
 		}
 		// };
 	}
@@ -666,7 +667,7 @@ void ad_drole_die ()
 		// sound (self, ad_CHAN_VOICE, "drole/death.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::drole_death_wav, 1.0f, qk::ATTN_NORM);
 		// ad_drole_death1 ();
-		game::playFrame (G->ad_drole_death1);
+		game::playFrame (game::Fn (fnum::ad_drole_death1));
 	}
 	// };
 }
@@ -782,23 +783,23 @@ void ad_monster_drole ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_DroleCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_DroleCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DroleCheckAttack));
 	// self.ad_th_stand = ad_drole_standC1;
-	self.set (&qfields::ad_th_stand, G->ad_drole_standC1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_drole_standC1));
 	// self.ad_th_walk = ad_drole_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_drole_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_drole_walk1));
 	// self.ad_th_run = ad_drole_run;
-	self.set (&qfields::ad_th_run, G->ad_drole_run);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_drole_run));
 	// self.ad_th_melee = ad_drole_melee;  // Claw attack
-	self.set (&qfields::ad_th_melee, G->ad_drole_melee);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_drole_melee));
 	// self.ad_th_missile = ad_drole_magic1;  // Fireball incoming!
-	self.set (&qfields::ad_th_missile, G->ad_drole_magic1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_drole_magic1));
 	// self.ad_th_updmissile = ad_drole_rocket1; // Update flying rocket
-	self.set (&qfields::ad_th_updmissile, G->ad_drole_rocket1);
+	self.set (&qfields::ad_th_updmissile, game::Fn (fnum::ad_drole_rocket1));
 	// self.ad_th_pain = ad_drole_pain;
-	self.set (&qfields::ad_th_pain, G->ad_drole_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_drole_pain));
 	// self.ad_th_die = ad_drole_die;
-	self.set (&qfields::ad_th_die, G->ad_drole_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_drole_die));
 	// self.ad_classtype = ad_CT_MONDROLE;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONDROLE);
 	// self.ad_classgroup = ad_CG_DEMON;

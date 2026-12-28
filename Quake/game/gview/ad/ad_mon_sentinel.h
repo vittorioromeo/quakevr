@@ -22,17 +22,6 @@ struct qgv_ad_ad_mon_sentinel
 	int ad_MODEL_PROJ_NGRED; // 24862
 	int _24863[53];
 	int ad_MODEL_PROJ_LASER; // 24916
-	int _24917[1714];
-	game::Fn ad_SentinelCheckAttack; // 26631
-	int _26632[6901];
-	game::Fn ad_sent_update; // 33533
-	game::Fn ad_sent_stand; // 33534
-	game::Fn ad_sent_walk; // 33535
-	game::Fn ad_sent_run; // 33536
-	game::Fn ad_sent_attack; // 33537
-	game::Fn ad_sent_inpain; // 33538
-	game::Fn ad_sent_pain; // 33539
-	game::Fn ad_sent_die; // 33540
 };
 
 #endif

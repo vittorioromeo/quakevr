@@ -30,6 +30,9 @@ constexpr int VR_SpawnLive_Finish = 3565;
 constexpr int weapon_toolgun = 3566;
 constexpr int VR_Toolgun_SpawnInHolster = 3567;
 constexpr int VR_Toolgun_Remove = 3568;
+constexpr int VR_PickupObj_Place = 828;
+constexpr int SUB_Null = 879;
+constexpr int MG3_UpgradeStart = 1925;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -203,7 +206,7 @@ void VR_SpawnLive_Finish ()
 	const FnFrame frame (fnum::VR_SpawnLive_Finish);
 	int t0;
 	// if(self.think == MG3_UpgradeStart)
-	if (E (G->self)->think == G->MG3_UpgradeStart)
+	if (E (G->self)->think == game::Fn (fnum::MG3_UpgradeStart))
 	{
 		// MG3_UpgradeStart();
 		qc::MG3_UpgradeStart (game::self ());
@@ -224,15 +227,15 @@ void VR_SpawnLive_Finish ()
 		return;
 	}
 	// if(self.think2 == VR_PickupObj_Place)
-	if (E (G->self)->think2 == G->VR_PickupObj_Place)
+	if (E (G->self)->think2 == game::Fn (fnum::VR_PickupObj_Place))
 	{
 		// VR_PickupObj_Place();
 		qc::VR_PickupObj_Place (game::self ());
 		// if(self.think2 == VR_PickupObj_Place)
-		if (E (G->self)->think2 == G->VR_PickupObj_Place)
+		if (E (G->self)->think2 == game::Fn (fnum::VR_PickupObj_Place))
 		{
 			// self.think2 = SUB_Null;
-			game::self ().set (&qfields::think2, G->SUB_Null);
+			game::self ().set (&qfields::think2, game::Fn (fnum::SUB_Null));
 			// self.nextthink2 = 0;
 			game::self ().set (&qfields::nextthink2, 0.0f);
 		}

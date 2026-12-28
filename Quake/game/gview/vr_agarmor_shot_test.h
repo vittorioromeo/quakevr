@@ -39,9 +39,7 @@ struct qgv_vr_agarmor_shot_test
 	float cvarh_vr_shot_push_speed; // 3431
 	int _3432[1279];
 	int vr_ar_hp[15]; // 4711
-	int _4726[788];
-	game::Fn SUB_Null; // 5514
-	int _5515[6814];
+	int _4726[7603];
 	game::Ent vr_proj_target; // 12329
 	glm::vec3 vr_proj_at; // 12330
 	glm::vec3 vr_proj_dir; // 12333
@@ -93,8 +91,7 @@ struct qgv_vr_agarmor_shot_test
 	float vr_ars_push; // 17716
 	float vr_ars_pspeed; // 17717
 	glm::vec3 vr_ars_v1; // 17718
-	game::Fn VR_ARS_NoPain; // 17721
-	int _17722[4];
+	int _17721[5];
 	glm::vec3 vr_ars_lineat; // 17726
 };
 

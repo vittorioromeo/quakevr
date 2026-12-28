@@ -20,16 +20,6 @@ struct qgv_honey_endcam
 	game::Str nextmap; // 11688
 	int _11689[10276];
 	game::Ent endcam; // 21965
-	game::Fn execute_endcam; // 21966
-	int _21967[2];
-	game::Fn endcam_done; // 21969
-	game::Fn endcam_cutscene; // 21970
-	game::Fn endcam_muzak_start; // 21971
-	game::Fn func_slide_done; // 21972
-	game::Fn func_slide_think; // 21973
-	game::Fn func_slide_repeating_done; // 21974
-	game::Fn func_slide_repeating_think; // 21975
-	game::Fn func_slide_repeating_think_first; // 21976
 };
 
 #endif

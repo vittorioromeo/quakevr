@@ -57,6 +57,12 @@ constexpr int VR_DRPT_BName = 21087;
 constexpr int VR_DRPT_BStart = 21088;
 constexpr int VR_DRPT_BFrame = 21089;
 constexpr int VR_DRPT_Frame = 21090;
+constexpr int demon1_atta1 = 4977;
+constexpr int dog_atta1 = 5047;
+constexpr int knight_atk1 = 5545;
+constexpr int ogre_swing1 = 5643;
+constexpr int ogre_smash1 = 5657;
+constexpr int sham_smash1 = 5922;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1404,27 +1410,27 @@ void VR_DRPT_BStart (Ent g_, float k)
 	switch (qcpp_case (k))
 	{
 		case 0:
-			game::playFrame (G->knight_atk1);
+			game::playFrame (game::Fn (fnum::knight_atk1));
 			// else if(k == 1) { ogre_swing1(); }
 			break;
 		case 1:
-			game::playFrame (G->ogre_swing1);
+			game::playFrame (game::Fn (fnum::ogre_swing1));
 			// else if(k == 2) { ogre_smash1(); }
 			break;
 		case 2:
-			game::playFrame (G->ogre_smash1);
+			game::playFrame (game::Fn (fnum::ogre_smash1));
 			// else if(k == 3) { demon1_atta1(); }
 			break;
 		case 3:
-			game::playFrame (G->demon1_atta1);
+			game::playFrame (game::Fn (fnum::demon1_atta1));
 			// else if(k == 4) { sham_smash1(); }
 			break;
 		case 4:
-			game::playFrame (G->sham_smash1);
+			game::playFrame (game::Fn (fnum::sham_smash1));
 			// else if(k == 5) { dog_atta1(); }
 			break;
 		case 5:
-			game::playFrame (G->dog_atta1);
+			game::playFrame (game::Fn (fnum::dog_atta1));
 			// else if(k == 7)
 			break;
 		case 7:

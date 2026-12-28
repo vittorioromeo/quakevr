@@ -25,9 +25,7 @@ struct qgv_vr_grenfuse_test
 	int _2746[5450];
 	float vr_gren_rearms; // 8196
 	float vr_gren_ticks; // 8197
-	int _8198[43];
-	game::Fn VR_Grenade_Think; // 8241
-	int _8242[9669];
+	int _8198[9713];
 	float vr_gft_on; // 17911
 	float vr_gft_s; // 17912
 	float vr_gft_case; // 17913

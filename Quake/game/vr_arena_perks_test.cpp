@@ -70,6 +70,7 @@ constexpr int VR_APK5_Begin = 21581;
 constexpr int VR_APK5_Still = 21582;
 constexpr int VR_APK5_Frame = 21583;
 constexpr int VR_ARENA_PERKS_Test_Frame = 21584;
+constexpr int VR_ARK_HoldThink = 20714;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1498,7 +1499,7 @@ void VR_APK4_OfferChecks ()
 	// VR_APK_Check(VR_APK_BadCard() == 0, "every card shows a shipped item's model and offers its own perk");
 	qc::VR_APK_Check (float (qc::VR_APK_BadCard () == 0.0f), qstr::every_card_shows_a_shipped_item);
 	// VR_APK_Check(ar_mgr.think == VR_ARK_HoldThink && VR_ARENA_Between(), "the arena waits between the waves while the cards are up");
-	t0 = E (G->ar_mgr)->think == G->VR_ARK_HoldThink;
+	t0 = E (G->ar_mgr)->think == game::Fn (fnum::VR_ARK_HoldThink);
 	if (QI (t0))
 	{
 		F (OFS_RETURN) = qc::VR_ARENA_Between ();
@@ -1519,7 +1520,7 @@ void VR_APK4_OfferChecks ()
 	// VR_APK_Check(VR_ARK_CardCount() == 0, "and the cards are gone");
 	qc::VR_APK_Check (float (qc::VR_ARK_CardCount () == 0.0f), qstr::and_the_cards_are_gone);
 	// VR_APK_Check(ar_mgr.think != VR_ARK_HoldThink && VR_ARENA_Between(), "the arena goes on with its rest");
-	t0 = E (G->ar_mgr)->think != G->VR_ARK_HoldThink;
+	t0 = E (G->ar_mgr)->think != game::Fn (fnum::VR_ARK_HoldThink);
 	if (QI (t0))
 	{
 		F (OFS_RETURN) = qc::VR_ARENA_Between ();
@@ -1639,7 +1640,7 @@ float VR_APK5_Still ()
 		return 0.0f;
 	}
 	// if(ar_mgr.think != VR_ARK_HoldThink) { return FALSE; }
-	if (E (G->ar_mgr)->think != G->VR_ARK_HoldThink)
+	if (E (G->ar_mgr)->think != game::Fn (fnum::VR_ARK_HoldThink))
 	{
 		return 0.0f;
 	}
@@ -1794,7 +1795,7 @@ void VR_APK5_Frame ()
 		// VR_APK_Check(ar_mgr.ark_taken == ark_t5_bit, "and that perk alone");
 		qc::VR_APK_Check (float (E (G->ar_mgr)->ark_taken == G->ark_t5_bit), qstr::and_that_perk_alone);
 		// VR_APK_Check(ar_mgr.think != VR_ARK_HoldThink, "the arena is let go");
-		qc::VR_APK_Check (float (E (G->ar_mgr)->think != G->VR_ARK_HoldThink), qstr::the_arena_is_let_go);
+		qc::VR_APK_Check (float (E (G->ar_mgr)->think != game::Fn (fnum::VR_ARK_HoldThink)), qstr::the_arena_is_let_go);
 		// VR_APK_Check(fabs(ar_mgr.nextthink - time - ark_t5_left) < 0.05, "with the rest it had left when the cards came up");
 		qc::VR_APK_Check (float (qbi::fabs ((E (G->ar_mgr)->nextthink - G->time) - G->ark_t5_left) < 0.0500000007f),
 		                  qstr::with_the_rest_it_had_left);

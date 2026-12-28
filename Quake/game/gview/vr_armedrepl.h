@@ -116,9 +116,6 @@ struct qgv_vr_armedrepl
 	float vr_agr_cr; // 38182
 	int _38183[2];
 	float vr_akn_ngun; // 38185
-	int _38186[14];
-	game::Fn VR_AGR_NatStep; // 38200
-	game::Fn VR_AGR_NatRetry; // 38201
 };
 
 #endif

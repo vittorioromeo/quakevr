@@ -20,11 +20,7 @@ struct qgv_vr_meleeonly_test
 	float cvarh_vr_carry; // 2029
 	int _2030[1368];
 	float cvarh_vr_run_meleeonly; // 3398
-	int _3399[2030];
-	game::Fn PlaceItem; // 5429
-	int _5430[33];
-	game::Fn VR_PickupObj_Place; // 5463
-	int _5464[677];
+	int _3399[2742];
 	float forcegrabCatching; // 6141
 };
 

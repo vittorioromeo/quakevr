@@ -29,6 +29,7 @@ constexpr int HIP_train_wait = 7098;
 constexpr int HIP_train_next = 7099;
 constexpr int HIP_func_train_find = 7100;
 constexpr int func_train2 = 7101;
+constexpr int train_blocked = 2471;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -55,7 +56,7 @@ void HIP_train_use ()
 	const FnFrame frame (fnum::HIP_train_use);
 	const Ent self = game::self ();
 	// if(self.think != HIP_func_train_find)
-	if (self->think != G->HIP_func_train_find)
+	if (self->think != game::Fn (fnum::HIP_func_train_find))
 	{
 		// if(self.velocity != '0 0 0')
 		if (qvne (self->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -97,7 +98,7 @@ void HIP_train_wait (Ent self)
 		self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 		// self.think = HIP_train_next;
 	}
-	self.set (&qfields::think, G->HIP_train_next);
+	self.set (&qfields::think, game::Fn (fnum::HIP_train_next));
 	// };
 }
 
@@ -131,13 +132,13 @@ void HIP_train_next ()
 	if (E (targ)->wait != 0.0f)
 	{
 		// self.think = HIP_train_wait;
-		self.set (&qfields::think, G->HIP_train_wait);
+		self.set (&qfields::think, game::Fn (fnum::HIP_train_wait));
 		// else
 		// self.think = HIP_train_next;
 	}
 	else
 	{
-		self.set (&qfields::think, G->HIP_train_next);
+		self.set (&qfields::think, game::Fn (fnum::HIP_train_next));
 		// if(self.goalentity.event != NULLSTR)
 	}
 	if (QI (QCPP_SNE (E (self->goalentity)->event, I (616))))
@@ -200,7 +201,7 @@ void HIP_func_train_find (Ent self)
 		// self.nextthink = self.ltime + 0.1;
 		self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 		// self.think = HIP_train_next;
-		self.set (&qfields::think, G->HIP_train_next);
+		self.set (&qfields::think, game::Fn (fnum::HIP_train_next));
 	}
 	// };
 }
@@ -300,9 +301,9 @@ void func_train2 (Ent self)
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.blocked = train_blocked;
-	self.set (&qfields::blocked, G->train_blocked);
+	self.set (&qfields::blocked, game::Fn (fnum::train_blocked));
 	// self.use = HIP_train_use;
-	self.set (&qfields::use, G->HIP_train_use);
+	self.set (&qfields::use, game::Fn (fnum::HIP_train_use));
 	// self.classname = "train2";
 	self.set (&qfields::classname, qstr::train2);
 	// setmodel(self, self.model);
@@ -314,7 +315,7 @@ void func_train2 (Ent self)
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.think = HIP_func_train_find;
-	self.set (&qfields::think, G->HIP_func_train_find);
+	self.set (&qfields::think, game::Fn (fnum::HIP_func_train_find));
 	// };
 }
 } // namespace qc

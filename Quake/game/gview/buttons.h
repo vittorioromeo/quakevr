@@ -56,43 +56,22 @@ struct qgv_buttons
 	float cvarh_vr_quoth_status; // 3178
 	int _3179[491];
 	float cvarh_vr_test_spawn_flags; // 3670
-	int _3671[355];
-	game::Fn func_enemy_dispenser_use; // 4026
-	int _4027[200];
+	int _3671[556];
 	float vr_grab_adup; // 4227
 	int _4228[167];
 	float vr_grab_dwvar; // 4395
-	int _4396[1980];
-	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[818];
+	int _4396[2799];
 	glm::vec3 vr_mline_near; // 7195
 	int _7198[3];
 	glm::vec3 vr_mline_far; // 7201
-	int _7204[4408];
-	game::Fn button_wait; // 11612
-	game::Fn button_done; // 11613
-	game::Fn button_return; // 11614
-	game::Fn button_blocked; // 11615
+	int _7204[4412];
 	game::Str vr_button_how; // 11616
-	int _11617[3];
-	game::Fn button_use; // 11620
-	int _11621[1];
-	game::Fn button_handtouch; // 11622
-	game::Fn button_wpntouch; // 11623
-	int _11624[1];
+	int _11617[8];
 	game::Ent vr_buttons; // 11625
 	float vr_buttons_listed; // 11626
-	game::Fn button_touch_any; // 11627
-	int _11628[1];
+	int _11627[2];
 	float vr_seg_t0; // 11629
 	float vr_seg_t1; // 11630
-	int _11631[8];
-	game::Fn button_killed; // 11639
-	int _11640[1];
-	game::Fn func_particle_emitter_think; // 11641
-	game::Fn func_worldtext_banner_think; // 11642
-	int _11643[3];
-	game::Fn func_weapon_dispenser_use; // 11646
 };
 
 #endif

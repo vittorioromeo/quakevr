@@ -19,21 +19,7 @@ struct qgv_vr_armedmon
 	float cvarh_vr_agrunt_atk_stand; // 1569
 	int _1570[1830];
 	float cvarh_vr_run_rangedknights; // 3400
-	int _3401[2113];
-	game::Fn SUB_Null; // 5514
-	int _5515[11251];
-	game::Fn monster_ogre; // 16766
-	int _16767[2105];
-	game::Fn monster_enforcer; // 18872
-	int _18873[190];
-	game::Fn hknight_magicc1; // 19063
-	int _19064[81];
-	game::Fn monster_hell_knight; // 19145
-	int _19146[99];
-	game::Fn monster_knight; // 19245
-	int _19246[491];
-	game::Fn monster_army; // 19737
-	int _19738[16872];
+	int _3401[33209];
 	float vr_am_kind; // 36610
 	game::Str vr_am_name; // 36611
 	game::Str vr_am_spawnname; // 36612

@@ -42,6 +42,8 @@ constexpr int ad_func_button_on = 11073;
 constexpr int ad_func_button_off = 11074;
 constexpr int ad_func_button_disable = 11075;
 constexpr int ad_func_button = 11076;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -183,7 +185,7 @@ void ad_func_button_return (Ent self)
 		qc::sound (self, qk::CHAN_VOICE, self->noise1, self->volume, qk::ATTN_NORM);
 	}
 	// ad_SUB_CalcMove (self.pos1, self.yaw_speed, ad_func_button_done);
-	qc::ad_SUB_CalcMove (self, self->pos1, self->yaw_speed, G->ad_func_button_done);
+	qc::ad_SUB_CalcMove (self, self->pos1, self->yaw_speed, game::Fn (fnum::ad_func_button_done));
 	// };
 }
 
@@ -205,7 +207,7 @@ void ad_func_button_wait ()
 	t0 = QI (self->ltime + self->wait);
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_func_button_return;
-	self.set (&qfields::think, G->ad_func_button_return);
+	self.set (&qfields::think, game::Fn (fnum::ad_func_button_return));
 	// ad_activator = self.enemy;
 	G->ad_activator = self->enemy;
 	// ad_SUB_UseTargets();
@@ -258,7 +260,7 @@ void ad_func_button_fire (Ent self)
 	// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_button_wait);
-	qc::ad_SUB_CalcMove (self, self->pos2, self->speed, G->ad_func_button_wait);
+	qc::ad_SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::ad_func_button_wait));
 	// };
 }
 
@@ -353,7 +355,7 @@ void ad_func_button_on (Ent self)
 	// self.state = ad_STATE_BOTTOM;
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// if (self.max_health) {
@@ -362,7 +364,7 @@ void ad_func_button_on (Ent self)
 		// self.health = self.max_health;
 		self.set (&qfields::health, self->max_health);
 		// self.ad_th_die = ad_func_button_killed;
-		self.set (&qfields::ad_th_die, G->ad_func_button_killed);
+		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_func_button_killed));
 		// self.takedamage = ad_DAMAGE_YES;
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	}
@@ -396,7 +398,7 @@ void ad_func_button_off (Ent self)
 	// self.state = ad_STATE_BOTTOM;
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// };
@@ -414,7 +416,7 @@ void ad_func_button_disable (Ent self)
 	// self.frame = 1;
 	self.set (&qfields::frame, 1.0f);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_button_wait);
-	qc::ad_SUB_CalcMove (self, self->pos2, self->speed, G->ad_func_button_wait);
+	qc::ad_SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::ad_func_button_wait));
 	// };
 }
 
@@ -592,36 +594,36 @@ void ad_func_button ()
 		// self.max_health = self.health;
 		game::self ().set (&qfields::max_health, E (G->self)->health);
 		// self.ad_th_die = ad_func_button_killed;
-		game::self ().set (&qfields::ad_th_die, G->ad_func_button_killed);
+		game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_func_button_killed));
 		// self.takedamage = ad_DAMAGE_YES;
 		game::self ().set (&qfields::takedamage, qk::DAMAGE_YES);
 		// else { self.touch = ad_func_button_touch; VR_AD_ButtonSpawned(); }
 	}
 	else
 	{
-		game::self ().set (&qfields::touch, G->ad_func_button_touch);
+		game::self ().set (&qfields::touch, game::Fn (fnum::ad_func_button_touch));
 		qc::VR_AD_ButtonSpawned (game::self ());
 		// self.blocked = ad_func_button_blocked;
 	}
-	game::self ().set (&qfields::blocked, G->ad_func_button_blocked);
+	game::self ().set (&qfields::blocked, game::Fn (fnum::ad_func_button_blocked));
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_button_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_button_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_button_on));
 	// self.ad_estate_off = ad_func_button_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_button_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_button_off));
 	// self.ad_estate_use = ad_func_button_use;
-	game::self ().set (&qfields::ad_estate_use, G->ad_func_button_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_button_use));
 	// self.ad_estate_disable = ad_func_button_disable;
-	game::self ().set (&qfields::ad_estate_disable, G->ad_func_button_disable);
+	game::self ().set (&qfields::ad_estate_disable, game::Fn (fnum::ad_func_button_disable));
 	// if (self.ad_angletarget != "") {
 	if (QI (QCPP_SNE (E (G->self)->ad_angletarget, qstr::empty)))
 	{
 		// self.think = ad_func_button_final_setup;
-		game::self ().set (&qfields::think, G->ad_func_button_final_setup);
+		game::self ().set (&qfields::think, game::Fn (fnum::ad_func_button_final_setup));
 		// self.nextthink = self.ltime + 0.1;
 		game::self ().set (&qfields::nextthink, E (G->self)->ltime + 0.100000001f);
 		// };

@@ -16,9 +16,6 @@ struct qgv_copper_cu_w_rockets
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[48114];
-	game::Fn cu_GrenadeExplode; // 48182
-	game::Fn cu_GrenadeTouch; // 48183
 };
 
 #endif

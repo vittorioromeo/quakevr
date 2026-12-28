@@ -21,8 +21,6 @@ struct qgv_vr_armourstudio
 	int _14985[1776];
 	game::Ent vr_as_subject; // 16761
 	game::Ent vr_dzs_subject; // 16762
-	int _16763[6];
-	game::Fn VR_AS_BeastHold; // 16769
 };
 
 #endif

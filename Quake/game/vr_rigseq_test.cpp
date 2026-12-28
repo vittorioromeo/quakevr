@@ -27,6 +27,10 @@ namespace fnum
 {
 constexpr int VR_RST_HoldThink = 21589;
 constexpr int VR_RST_KeysFrame = 21590;
+constexpr int VR_AG_SeqEvent = 19991;
+constexpr int vr_ag_taunt_wait = 19992;
+constexpr int VR_RST_Event = 21585;
+constexpr int VR_RST_TauntEvent = 21587;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -165,7 +169,7 @@ void VR_RST_Frame ()
 			return;
 		}
 		// g.vr_rigseq_on = VR_RST_Event;
-		QSETI (g_, fld::vr_rigseq_on, 766494, G->VR_RST_Event);
+		QSETI (g_, fld::vr_rigseq_on, 766494, game::Fn (fnum::VR_RST_Event));
 		// VR_RigSeq_Play(g, "rstest");
 		qc::VR_RigSeq_Play (Ent (g_), qstr::rstest);
 		// vr_rst_t0 = time;
@@ -334,10 +338,10 @@ void VR_RST_TauntFrame ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// if(g.vr_rigseq_on == VR_AG_SeqEvent)
-		if (E (g_)->vr_rigseq_on == G->VR_AG_SeqEvent)
+		if (E (g_)->vr_rigseq_on == game::Fn (fnum::VR_AG_SeqEvent))
 		{
 			// g.vr_rigseq_on = VR_RST_TauntEvent; // (its events seen: its taunt started by its th_run)
-			QSETI (g_, fld::vr_rigseq_on, 766648, G->VR_RST_TauntEvent);
+			QSETI (g_, fld::vr_rigseq_on, 766648, game::Fn (fnum::VR_RST_TauntEvent));
 		}
 		// if(!vr_rst_len && g.vr_rigseq_len != 0)
 		if (!G->vr_rst_len && E (g_)->vr_rigseq_len != 0.0f)
@@ -348,7 +352,7 @@ void VR_RST_TauntFrame ()
 			qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::taunt_its_sequence_g_s_long, G->vr_rst_len).bits ())));
 		}
 		// if(g.think == vr_ag_taunt_wait)
-		if (E (g_)->think == G->vr_ag_taunt_wait)
+		if (E (g_)->think == game::Fn (fnum::vr_ag_taunt_wait))
 		{
 			// vr_rst_waiting = vr_rst_waiting + 1;
 			G->vr_rst_waiting = G->vr_rst_waiting + 1.0f;
@@ -443,7 +447,7 @@ void VR_RST_KeysFrame ()
 		// g.enemy = world;
 		Ent (g_).set (&qfields::enemy, G->world);
 		// g.think = VR_RST_HoldThink;
-		Ent (g_).set (&qfields::think, G->VR_RST_HoldThink);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::VR_RST_HoldThink));
 		// g.nextthink = time + 0.05;
 		Ent (g_).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// vr_rst_keysframe = 3;

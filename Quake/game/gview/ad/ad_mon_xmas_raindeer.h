@@ -20,26 +20,6 @@ struct qgv_ad_ad_mon_xmas_raindeer
 	float ad_skill; // 23898
 	int _23899[1050];
 	int ad_MODEL_PROJ_RAIND; // 24949
-	int _24950[1665];
-	game::Fn ad_RaindeerCheckAttack; // 26615
-	int _26616[8030];
-	game::Fn ad_raind_idlefeet1; // 34646
-	int _34647[6];
-	game::Fn ad_raind_stand1; // 34653
-	int _34654[7];
-	game::Fn ad_raind_walk1; // 34661
-	int _34662[7];
-	game::Fn ad_raind_run1; // 34669
-	int _34670[8];
-	game::Fn ad_raind_ram1; // 34678
-	int _34679[4];
-	game::Fn ad_raind_shoot1; // 34683
-	int _34684[7];
-	game::Fn ad_raind_pain1; // 34691
-	int _34692[3];
-	game::Fn ad_raind_pain; // 34695
-	int _34696[1];
-	game::Fn ad_raind_die; // 34697
 };
 
 #endif

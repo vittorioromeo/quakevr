@@ -934,7 +934,7 @@ void FixWaypoints ()
 	// fixer.nextthink = time;
 	G->fixer.set (&qfields::nextthink, G->time);
 	// fixer.think = FixThisWaypoint;
-	G->fixer.set (&qfields::think, G->FixThisWaypoint);
+	G->fixer.set (&qfields::think, game::Fn (fnum::FixThisWaypoint));
 	// fixer.enemy = way_head;
 	G->fixer.set (&qfields::enemy, G->way_head);
 	// };
@@ -1300,7 +1300,7 @@ void FollowLink (Ent self, Ent e2, float b_bit)
 		// e2.items = dist;
 		e2.set (&qfields::items, dist);
 		// e2.think = WaypointThink;
-		e2.set (&qfields::think, G->WaypointThink);
+		e2.set (&qfields::think, game::Fn (fnum::WaypointThink));
 		// e2.nextthink = time;
 		e2.set (&qfields::nextthink, G->time);
 		// e2.enemy = self;
@@ -1467,7 +1467,7 @@ float begin_route (Ent self)
 		// self.last_way.nextthink = time;
 		self->last_way.set (&qfields::nextthink, G->time);
 		// self.last_way.think = WaypointThink;
-		self->last_way.set (&qfields::think, G->WaypointThink);
+		self->last_way.set (&qfields::think, game::Fn (fnum::WaypointThink));
 		// self.last_way.keys = TRUE;
 		self->last_way.set (&qfields::keys, 1.0f);
 		// busy_waypoints = 1;
@@ -1572,7 +1572,7 @@ void waypoint (Ent self)
 		// localcmd("echo BSP waypoints detected\n");
 		bi::localcmd (qstr::echo_bsp_waypoints_detected_nl);
 		// self.think = FixWaypoints; // wait until all bsp loaded points are spawned
-		self.set (&qfields::think, G->FixWaypoints);
+		self.set (&qfields::think, game::Fn (fnum::FixWaypoints));
 		// self.nextthink = time;
 		self.set (&qfields::nextthink, G->time);
 	}
@@ -1605,7 +1605,7 @@ void make_way (glm::vec3 org, glm::vec3 bit1, float bit4, float flargs)
 		// localcmd("echo QuakeC waypoints detected\n");
 		bi::localcmd (qstr::echo_quakec_waypoints_detected_nl);
 		// y.think = FixWaypoints; // wait until all qc loaded points are spawned
-		Ent (y).set (&qfields::think, G->FixWaypoints);
+		Ent (y).set (&qfields::think, game::Fn (fnum::FixWaypoints));
 		// y.nextthink = time;
 		Ent (y).set (&qfields::nextthink, G->time);
 	}

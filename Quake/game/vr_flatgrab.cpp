@@ -71,6 +71,8 @@ constexpr int VR_FlatGrab_Toggle = 3298;
 constexpr int VR_FlatGrab_HoldStart = 3299;
 constexpr int VR_FlatGrab_HoldEnd = 3300;
 constexpr int VR_FlatGrab_Frame = 3301;
+constexpr int weapon_touch = 835;
+constexpr int VR_Carry_Handtouch = 1073;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -820,7 +822,7 @@ float VR_FlatGrab_Drags (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_Drags);
-	if (bi::isragdoll (e) || E (e)->handtouch != G->VR_Carry_Handtouch)
+	if (bi::isragdoll (e) || E (e)->handtouch != game::Fn (fnum::VR_Carry_Handtouch))
 		return 0.0f;
 
 	// A gib, a head, a torn limb: in the hand whatever it weighs, as a force grab's catch (flatgrab).
@@ -1313,7 +1315,7 @@ void VR_FlatGrab_ReachFrame (Ent self, float xHand)
 	}
 	const float main = off ? 0.0f : 1.0f;
 	if (QCPP_SEQ (e->classname, qstr::thrown_weapon) || qc::VR_AxeStick_IsStuck (e) != 0.0f ||
-	    e->handtouch == G->weapon_touch)
+	    e->handtouch == game::Fn (fnum::weapon_touch))
 	{
 		const Ent oldSelf = game::self ();
 		G->self = self;
@@ -1574,7 +1576,8 @@ float VR_FlatGrab_TryGrab ()
 	{
 		// A weapon, a stuck thing and a pickup taken by its touch are light enough for one hand; so is what isn't dragged.
 		const bool inOneHand = QCPP_SEQ (E (e)->classname, qstr::thrown_weapon) ||
-		                       qc::VR_AxeStick_IsStuck (Ent (e)) != 0.0f || E (e)->handtouch == G->weapon_touch ||
+		                       qc::VR_AxeStick_IsStuck (Ent (e)) != 0.0f ||
+		                       E (e)->handtouch == game::Fn (fnum::weapon_touch) ||
 		                       qc::VR_Grab_TouchPickup (Ent (e)) != 0.0f;
 		if (inOneHand || qc::VR_FlatGrab_Drags (Ent (e)) == 0.0f)
 		{

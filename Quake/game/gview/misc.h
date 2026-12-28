@@ -32,41 +32,6 @@ struct qgv_misc
 	float vr_have_fireball; // 3789
 	int _3790[76];
 	float vr_spawn_live; // 3866
-	int _3867[1649];
-	game::Fn SUB_Remove; // 5516
-	int _5517[892];
-	game::Fn barrel_explode; // 6409
-	int _6410[2961];
-	game::Fn VR_WallTorch_Handtouch; // 9371
-	int _9372[1042];
-	game::Fn VR_WallTorch_LiveCrackle; // 10414
-	int _10415[1497];
-	game::Fn light_use; // 11912
-	int _11913[2];
-	game::Fn fire_fly; // 11915
-	game::Fn fire_touch; // 11916
-	game::Fn VR_Explobox_Impact; // 11917
-	int _11918[3];
-	game::Fn spikeshooter_use; // 11921
-	game::Fn shooter_think; // 11922
-	int _11923[2];
-	game::Fn trap_shooter_use; // 11925
-	game::Fn make_bubbles; // 11926
-	int _11927[1];
-	game::Fn bubble_remove; // 11928
-	game::Fn bubble_bob; // 11929
-	game::Fn func_wall_use; // 11930
-	game::Fn noise_think; // 11931
-	int _11932[427];
-	game::Fn T_MissileTouch; // 12359
-	int _12360[28];
-	game::Fn superspike_touch; // 12388
-	int _12389[8677];
-	game::Fn superlavaspike_touch; // 21066
-	int _21067[967];
-	game::Fn light_fade_in; // 22034
-	game::Fn light_fade_out; // 22035
-	game::Fn air_bubbles_use; // 22036
 };
 
 #endif

@@ -15,12 +15,7 @@ struct qgv_copper_cu_fog
 	float cu_initCleanup; // 47731
 	int _47732[20];
 	float cu_icantsee; // 47752
-	int _47753[184];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[735];
-	game::Fn cu_fog_blendTouch; // 48673
-	game::Fn cu_target_fogblend_use; // 48674
-	game::Fn cu_fog_blendTimeThink; // 48675
+	int _47753[923];
 	float cu_noTint; // 48676
 };
 

@@ -9,12 +9,9 @@ struct qgv_hip_quake
 {
 	int _0[31];
 	float time; // 31
-	int _32[5482];
-	game::Fn SUB_Null; // 5514
-	int _5515[15201];
+	int _32[20684];
 	float hip_earthquake; // 20716
 	float quakeactive; // 20717
-	game::Fn hip_earthquake_use; // 20718
 };
 
 #endif

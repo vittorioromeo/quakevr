@@ -114,6 +114,9 @@ constexpr int ad_boil_pain = 13095;
 constexpr int ad_boil_explode = 13096;
 constexpr int ad_boil_die = 13097;
 constexpr int ad_monster_boil = 13098;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_BoilCheckAttack = 10304;
+constexpr int ad_monster_start = 10490;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -157,7 +160,7 @@ void ad_boil_suicide ()
 		return;
 	}
 	// self.use = ad_SUB_Null;
-	game::self ().set (&qfields::use, G->ad_SUB_Null);
+	game::self ().set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// ad_T_Damage (self, self, self.enemy, self.health+1, ad_NOARMOR);
 	qc::ad_T_Damage (G->self, G->self, Ent (QI (E (G->self)->enemy.bits ())), E (G->self)->health + 1.0f, qk::ad_NOARMOR);
 	// };
@@ -543,7 +546,7 @@ void ad_boil_die ()
 	// sound (self, ad_CHAN_AUTO, "zombie/boil_explode.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_AUTO, qstr::zombie_boil_explode_wav, 1.0f, qk::ATTN_NORM);
 	// self.think = ad_boil_explode;
-	game::self ().set (&qfields::think, G->ad_boil_explode);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_boil_explode));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -664,11 +667,11 @@ void ad_monster_boil ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_BoilCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_BoilCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_BoilCheckAttack));
 	// self.ad_th_pain = ad_boil_pain;
-	self.set (&qfields::ad_th_pain, G->ad_boil_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_boil_pain));
 	// self.ad_th_die = ad_boil_die;
-	self.set (&qfields::ad_th_die, G->ad_boil_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_boil_die));
 	// self.ad_classtype = ad_CT_MONBOIL;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONBOIL);
 	// self.ad_classgroup = ad_CG_SPAWN;
@@ -683,21 +686,21 @@ void ad_monster_boil ()
 		if (QI (t0))
 		{
 			// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_boil_hoba1;
-			self.set (&qfields::ad_th_run, G->ad_boil_hoba1);
-			self.set (&qfields::ad_th_walk, G->ad_boil_hoba1);
-			self.set (&qfields::ad_th_stand, G->ad_boil_hoba1);
+			self.set (&qfields::ad_th_run, game::Fn (fnum::ad_boil_hoba1));
+			self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_boil_hoba1));
+			self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_boil_hoba1));
 			// self.ad_th_melee = ad_boil_HexpA1;
-			self.set (&qfields::ad_th_melee, G->ad_boil_HexpA1);
+			self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_boil_HexpA1));
 			// else {
 			// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_boil_hobb1;
 		}
 		else
 		{
-			self.set (&qfields::ad_th_run, G->ad_boil_hobb1);
-			self.set (&qfields::ad_th_walk, G->ad_boil_hobb1);
-			self.set (&qfields::ad_th_stand, G->ad_boil_hobb1);
+			self.set (&qfields::ad_th_run, game::Fn (fnum::ad_boil_hobb1));
+			self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_boil_hobb1));
+			self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_boil_hobb1));
 			// self.ad_th_melee = ad_boil_HexpB1;
-			self.set (&qfields::ad_th_melee, G->ad_boil_HexpB1);
+			self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_boil_HexpB1));
 			// self.ad_movespeed = -1;
 		}
 		self.set (&qfields::ad_movespeed, -1.0f);
@@ -707,7 +710,7 @@ void ad_monster_boil ()
 		// self.ad_angrytarget = "";
 		self.set (&qfields::ad_angrytarget, qstr::empty);
 		// self.ad_think1 = ad_boil_suicide;
-		self.set (&qfields::ad_think1, G->ad_boil_suicide);
+		self.set (&qfields::ad_think1, game::Fn (fnum::ad_boil_suicide));
 		// self.ad_sight_sound = ad_SOUND_EMPTY;
 		self.set (&qfields::ad_sight_sound, game::Str (G->ad_SOUND_EMPTY));
 		// if (self.t_width < 1) self.t_width = ad_MONAI_HOBBLEBOIL;
@@ -765,13 +768,13 @@ void ad_monster_boil ()
 			self.set (&qfields::t_width, qk::ad_MONAI_MELEEBOIL);
 		}
 		// self.ad_th_stand = ad_boil_stand1;
-		self.set (&qfields::ad_th_stand, G->ad_boil_stand1);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_boil_stand1));
 		// self.ad_th_walk = ad_boil_walk1;
-		self.set (&qfields::ad_th_walk, G->ad_boil_walk1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_boil_walk1));
 		// self.ad_th_run = ad_boil_run1;
-		self.set (&qfields::ad_th_run, G->ad_boil_run1);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_boil_run1));
 		// self.ad_th_melee = ad_boil_expl1;
-		self.set (&qfields::ad_th_melee, G->ad_boil_expl1);
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_boil_expl1));
 		// if (self.ad_randomized > 0) {
 	}
 	if (self->ad_randomized > 0.0f)
@@ -782,7 +785,7 @@ void ad_monster_boil ()
 		t0 = t0 + t1;
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_monster_start;
-		self.set (&qfields::think, G->ad_monster_start);
+		self.set (&qfields::think, game::Fn (fnum::ad_monster_start));
 		// };
 		return;
 	}

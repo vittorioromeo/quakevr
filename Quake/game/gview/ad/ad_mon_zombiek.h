@@ -18,59 +18,8 @@ struct qgv_ad_ad_mon_zombiek
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[23259];
 	game::Str ad_string_null; // 23893
-	int _23894[130];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[703];
+	int _23894[834];
 	int ad_MON_ONFLR; // 24728
-	int _24729[1919];
-	game::Fn ad_ZombiekCheckAttack; // 26648
-	int _26649[285];
-	game::Fn ad_monster_use; // 26934
-	int _26935[7332];
-	game::Fn ad_zombiek_standB1; // 34267
-	int _34268[19];
-	game::Fn ad_zombiek_standC1; // 34287
-	int _34288[14];
-	game::Fn ad_zombiek_standD1; // 34302
-	int _34303[14];
-	game::Fn ad_zombiek_standE1; // 34317
-	int _34318[29];
-	game::Fn ad_zombiek_stand1; // 34347
-	int _34348[14];
-	game::Fn ad_zombiek_walk1; // 34362
-	int _34363[13];
-	game::Fn ad_zombiek_run1; // 34376
-	int _34377[10];
-	game::Fn ad_zombiek_attb1; // 34387
-	int _34388[11];
-	game::Fn ad_zombiek_attc1; // 34399
-	int _34400[11];
-	game::Fn ad_zombiek_melee; // 34411
-	game::Fn ad_zombiek_JumpTouch; // 34412
-	game::Fn ad_zombiek_jump1; // 34413
-	int _34414[1];
-	game::Fn ad_zombiek_jump3; // 34415
-	int _34416[4];
-	game::Fn ad_zombiek_jump15; // 34420
-	game::Fn ad_zombiek_jump9; // 34421
-	int _34422[7];
-	game::Fn ad_zombiek_paina1; // 34429
-	int _34430[11];
-	game::Fn ad_zombiek_painb1; // 34441
-	int _34442[24];
-	game::Fn ad_zombiek_painc1; // 34466
-	int _34467[20];
-	game::Fn ad_zombiek_paind1; // 34487
-	int _34488[11];
-	game::Fn ad_zombiek_paind13; // 34499
-	int _34500[22];
-	game::Fn ad_zombiek_paine1; // 34522
-	int _34523[11];
-	game::Fn ad_zombiek_paine13; // 34534
-	int _34535[18];
-	game::Fn ad_zombiek_pain; // 34553
-	game::Fn ad_zombiek_wakeup; // 34554
-	game::Fn ad_zombiek_die; // 34555
 };
 
 #endif

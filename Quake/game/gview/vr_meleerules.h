@@ -20,21 +20,7 @@ struct qgv_vr_meleerules
 	float cvarh_vr_enemy_melee_arc_show; // 2468
 	int _2469[7];
 	float cvarh_vr_enemy_shove; // 2476
-	int _2477[3037];
-	game::Fn SUB_Null; // 5514
-	int _5515[14298];
-	game::Fn tbaby_jump1; // 19813
-	int _19814[177];
-	game::Fn zombie_missile; // 19991
-	int _19992[230];
-	game::Fn spikemine_Home; // 20222
-	int _20223[130];
-	game::Fn armagon_stop1; // 20353
-	int _20354[588];
-	game::Fn eel_attack1; // 20942
-	int _20943[218];
-	game::Fn lavaman_fire1; // 21161
-	int _21162[15998];
+	int _2477[34683];
 	float vr_agp_tw; // 37160
 	float vr_agp_ts; // 37161
 	int _37162[248];

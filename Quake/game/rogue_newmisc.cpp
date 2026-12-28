@@ -34,6 +34,9 @@ constexpr int rogue_rubble_use = 7936;
 constexpr int rubble_generator = 7937;
 constexpr int trigEx_die = 7938;
 constexpr int trigger_explosion = 7939;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int MG_trigger_explosion_use = 1818;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -197,9 +200,9 @@ void rubble_throw (Ent self)
 	// setorigin(rubble, self.origin);
 	bi::setorigin (Ent (rubble), self->origin);
 	// rubble.touch = rubble_touch;
-	Ent (rubble).set (&qfields::touch, G->rubble_touch);
+	Ent (rubble).set (&qfields::touch, game::Fn (fnum::rubble_touch));
 	// rubble.think = SUB_Remove;
-	Ent (rubble).set (&qfields::think, G->SUB_Remove);
+	Ent (rubble).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// rubble.nextthink = time + 30;
 	Ent (rubble).set (&qfields::nextthink, G->time + 30.0f);
 	// if(self.spawnflags & 1)
@@ -215,7 +218,7 @@ void rubble_throw (Ent self)
 		Ent (rubble).set (&qfields::skin, 0.0f);
 		// self.think = rubble_throw;
 	}
-	self.set (&qfields::think, G->rubble_throw);
+	self.set (&qfields::think, game::Fn (fnum::rubble_throw));
 	// self.nextthink = time + self.delay;
 	self.set (&qfields::nextthink, G->time + self->delay);
 	// };
@@ -230,7 +233,7 @@ void rogue_rubble_use (Ent self)
 	if (self->wait == 0.0f)
 	{
 		// self.think = rubble_throw;
-		self.set (&qfields::think, G->rubble_throw);
+		self.set (&qfields::think, game::Fn (fnum::rubble_throw));
 		// self.nextthink = time + self.delay;
 		self.set (&qfields::nextthink, G->time + self->delay);
 		// self.wait = 1;
@@ -275,7 +278,7 @@ void rubble_generator (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.use = rogue_rubble_use;
-	self.set (&qfields::use, G->rogue_rubble_use);
+	self.set (&qfields::use, game::Fn (fnum::rogue_rubble_use));
 	// if(self.spawnflags & 2)
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
@@ -294,11 +297,11 @@ void trigEx_die ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// self.touch = SUB_Null;
-	self.set (&qfields::touch, G->SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = SUB_Remove;
-	self.set (&qfields::think, G->SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// };
 }
 
@@ -324,7 +327,7 @@ void trigger_explosion (Ent self)
 			return;
 		}
 		// self.use = MG_trigger_explosion_use;
-		self.set (&qfields::use, G->MG_trigger_explosion_use);
+		self.set (&qfields::use, game::Fn (fnum::MG_trigger_explosion_use));
 		// return;
 		return;
 	}
@@ -339,7 +342,7 @@ void trigger_explosion (Ent self)
 	// self.max_health = self.health;
 	self.set (&qfields::max_health, self->health);
 	// self.th_die = trigEx_die;
-	self.set (&qfields::th_die, G->trigEx_die);
+	self.set (&qfields::th_die, game::Fn (fnum::trigEx_die));
 	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.solid = SOLID_BBOX;

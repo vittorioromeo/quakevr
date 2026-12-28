@@ -20,18 +20,6 @@ struct qgv_vr_parry_test
 	float cvarh_vr_parry_stagger; // 3089
 	int _3090[1583];
 	float vr_agr_hold; // 4673
-	int _4674[566];
-	game::Fn VR_Parry_Recover; // 5240
-	int _5241[273];
-	game::Fn SUB_Null; // 5514
-	int _5515[13680];
-	game::Fn knight_atk7; // 19195
-	int _19196[1619];
-	game::Fn dragon_melee1; // 20815
-	int _20816[48];
-	game::Fn dragon_melee11; // 20864
-	int _20865[50];
-	game::Fn VR_Parry_DragonObserve; // 20915
 };
 
 #endif

@@ -41,6 +41,7 @@ constexpr int fogcontroller_think = 8330;
 constexpr int fogcontroller_enable = 8331;
 constexpr int fogcontroller_touch = 8332;
 constexpr int trigger_fogcontroller = 8333;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -388,7 +389,7 @@ void fogcontroller_linkgroups ()
 	const FnFrame frame (fnum::fogcontroller_linkgroups);
 	int t, starte;
 	// self.think = SUB_Null;
-	game::self ().set (&qfields::think, G->SUB_Null);
+	game::self ().set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// if(self.oldenemy)
 	if (E (G->self)->oldenemy)
 	{
@@ -584,7 +585,7 @@ void fogcontroller_enable (Ent self)
 	// fog_setLocal(self.enemy, self.view_ofs, self.ideal_yaw, self.attack_finished);
 	qc::fog_setLocal (self, self->enemy, self->view_ofs, self->ideal_yaw, self->attack_finished);
 	// self.think = fogcontroller_think;
-	self.set (&qfields::think, G->fogcontroller_think);
+	self.set (&qfields::think, game::Fn (fnum::fogcontroller_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -655,9 +656,9 @@ void trigger_fogcontroller (Ent self)
 		self.set (&qfields::attack_finished, 1.0f);
 	}
 	// self.touch = fogcontroller_touch;
-	self.set (&qfields::touch, G->fogcontroller_touch);
+	self.set (&qfields::touch, game::Fn (fnum::fogcontroller_touch));
 	// self.think = fogcontroller_linkgroups;
-	self.set (&qfields::think, G->fogcontroller_linkgroups);
+	self.set (&qfields::think, game::Fn (fnum::fogcontroller_linkgroups));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// InitTrigger();

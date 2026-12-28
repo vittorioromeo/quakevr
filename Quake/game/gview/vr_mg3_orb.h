@@ -34,28 +34,6 @@ struct qgv_vr_mg3_orb
 	int _5292[17136];
 	float mg3_orb_spheres; // 22428
 	float mg3_orb_blowups; // 22429
-	int _22430[1];
-	game::Fn orb_run1; // 22431
-	game::Fn orb_side1; // 22432
-	int _22433[1];
-	game::Fn orb_death_touch; // 22434
-	game::Fn T_OrbTouch; // 22435
-	int _22436[3];
-	game::Fn orb_stand1; // 22439
-	game::Fn orb_walk1; // 22440
-	game::Fn orb_fast1; // 22441
-	game::Fn orb_fast2; // 22442
-	int _22443[1];
-	game::Fn orb_fast4; // 22444
-	int _22445[1];
-	game::Fn orb_pain1; // 22446
-	game::Fn orb_pain2; // 22447
-	int _22448[2];
-	game::Fn orb_death1; // 22450
-	int _22451[3];
-	game::Fn orb_die; // 22454
-	game::Fn Orb_Pain; // 22455
-	game::Fn Orb_Missile; // 22456
 };
 
 #endif

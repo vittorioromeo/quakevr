@@ -28,23 +28,8 @@ struct qgv_ad_ad_subs
 	game::Ent ad_activator; // 23895
 	int _23896[2];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[814];
+	int _23899[942];
 	int ad_SOUND_TALK; // 24841
-	int _24842[602];
-	game::Fn ad_SUB_CalcMoveDone; // 25444
-	game::Fn ad_SUB_CalcAngleMoveDone; // 25445
-	int _25446[9];
-	game::Fn ad_SUB_FacingAngle_Tick; // 25455
-	int _25456[4];
-	game::Fn ad_DelayThink; // 25460
-	int _25461[2];
-	game::Fn ad_play_teleport; // 25463
-	int _25464[1];
-	game::Fn ad_tdeath_touch; // 25465
 };
 
 #endif

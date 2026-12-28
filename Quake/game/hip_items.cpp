@@ -63,6 +63,10 @@ constexpr int trap_gods_wrath = 6546;
 constexpr int trap_gravity_touch = 6547;
 constexpr int trap_gravity_think = 6548;
 constexpr int trap_gravity_well = 6549;
+constexpr int SUB_regen = 792;
+constexpr int SUB_Null = 879;
+constexpr int monster_use = 2451;
+constexpr int s_explode1 = 2849;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -162,7 +166,7 @@ void HIP_powerup_touch (Ent self)
 		// the powerup table's wait (VR_Powerup_Respawn, items.cpp)
 		self.set (&qfields::nextthink, G->time + qc::VR_Powerup_Respawn (self));
 		// self.think = SUB_regen;
-		self.set (&qfields::think, G->SUB_regen);
+		self.set (&qfields::think, game::Fn (fnum::SUB_regen));
 	}
 	// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound (G->other, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
@@ -197,7 +201,7 @@ void item_artifact_wetsuit (Ent self)
 		return;
 	}
 	// self.handtouch = HIP_powerup_touch;
-	self.set (&qfields::handtouch, G->HIP_powerup_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::HIP_powerup_touch));
 	// precache_model("progs/wetsuit.mdl");
 	bi::precache_model (qstr::progs_wetsuit_mdl);
 	// precache_sound("misc/wetsuit.wav");
@@ -243,7 +247,7 @@ void horn_touch ()
 		// self.nextthink = time + 60;
 		self.set (&qfields::nextthink, G->time + 60.0f);
 		// self.think = SUB_regen;
-		self.set (&qfields::think, G->SUB_regen);
+		self.set (&qfields::think, game::Fn (fnum::SUB_regen));
 	}
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
@@ -290,7 +294,7 @@ void item_hornofconjuring (Ent self)
 		return;
 	}
 	// self.handtouch = horn_touch;
-	self.set (&qfields::handtouch, G->horn_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::horn_touch));
 	// precache_model("progs/horn.mdl");
 	bi::precache_model (qstr::progs_horn_mdl);
 	// precache_sound("hipitems/horn.wav");
@@ -331,7 +335,7 @@ void item_artifact_empathy_shields (Ent self)
 		return;
 	}
 	// self.handtouch = HIP_powerup_touch;
-	self.set (&qfields::handtouch, G->HIP_powerup_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::HIP_powerup_touch));
 	// precache_model("progs/empathy.mdl");
 	bi::precache_model (qstr::progs_empathy_mdl);
 	// precache_sound("hipitems/empathy.wav");
@@ -420,7 +424,7 @@ void spikemine_Home (Ent self)
 	t1 = QCPP_ADDRESS (self, fld::nextthink, 367448);
 	QCPP_STOREP (t1, QI (G->time + 0.200000003f));
 	// self.think = spikemine_Home;
-	self.set (&qfields::think, G->spikemine_Home);
+	self.set (&qfields::think, game::Fn (fnum::spikemine_Home));
 	// if(self.search_time < time)
 	if (self->search_time < G->time)
 	{
@@ -567,13 +571,13 @@ void spikemine_Touch ()
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (G->self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
-	game::playFrame (G->s_explode1);
+	game::playFrame (game::Fn (fnum::s_explode1));
 	// };
 }
 
@@ -583,7 +587,7 @@ void spike_mine_first_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::spike_mine_first_think);
 	// self.think = spikemine_Home;
-	self.set (&qfields::think, G->spikemine_Home);
+	self.set (&qfields::think, game::Fn (fnum::spikemine_Home));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.search_time = 0;
@@ -591,7 +595,7 @@ void spike_mine_first_think (Ent self)
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.use = monster_use;
-	self.set (&qfields::use, G->monster_use);
+	self.set (&qfields::use, game::Fn (fnum::monster_use));
 	// };
 }
 
@@ -658,21 +662,21 @@ void trap_spike_mine (Ent self)
 	}
 	self.set (&qfields::frame, 0.0f);
 	// self.think = spike_mine_first_think;
-	self.set (&qfields::think, G->spike_mine_first_think);
+	self.set (&qfields::think, game::Fn (fnum::spike_mine_first_think));
 	// self.touch = spikemine_Touch;
-	self.set (&qfields::touch, G->spikemine_Touch);
+	self.set (&qfields::touch, game::Fn (fnum::spikemine_Touch));
 	// self.th_die = spikemine_Touch;
-	self.set (&qfields::th_die, G->spikemine_Touch);
+	self.set (&qfields::th_die, game::Fn (fnum::spikemine_Touch));
 	// self.th_stand = spikemine_Home;
-	self.set (&qfields::th_stand, G->spikemine_Home);
+	self.set (&qfields::th_stand, game::Fn (fnum::spikemine_Home));
 	// self.th_walk = spikemine_Home;
-	self.set (&qfields::th_walk, G->spikemine_Home);
+	self.set (&qfields::th_walk, game::Fn (fnum::spikemine_Home));
 	// self.th_run = spikemine_Home;
-	self.set (&qfields::th_run, G->spikemine_Home);
+	self.set (&qfields::th_run, game::Fn (fnum::spikemine_Home));
 	// self.th_melee = spikemine_Home;
-	self.set (&qfields::th_melee, G->spikemine_Home);
+	self.set (&qfields::th_melee, game::Fn (fnum::spikemine_Home));
 	// self.th_missile = spikemine_Home;
-	self.set (&qfields::th_missile, G->spikemine_Home);
+	self.set (&qfields::th_missile, game::Fn (fnum::spikemine_Home));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// total_monsters = total_monsters + 1;
@@ -699,7 +703,7 @@ void SpawnLightningThink ()
 		return;
 	}
 	// self.think = SpawnLightningThink;
-	game::self ().set (&qfields::think, G->SpawnLightningThink);
+	game::self ().set (&qfields::think, game::Fn (fnum::SpawnLightningThink));
 	// if(checkclient())
 	t0 = bi::checkclient ().bits ();
 	if (QI (t0))
@@ -930,7 +934,7 @@ void lightning_firstthink (Ent self)
 		self.set (&qfields::enemy, Ent (targ));
 	}
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
 	// if(self.classname != "trap_lightning_triggered")
@@ -941,7 +945,7 @@ void lightning_firstthink (Ent self)
 		t0 = QI (QF (t0) + self->ltime);
 		self.set (&qfields::nextthink, QF (t0));
 		// self.think = lightning_think;
-		self.set (&qfields::think, G->lightning_think);
+		self.set (&qfields::think, game::Fn (fnum::lightning_think));
 	}
 	// };
 }
@@ -988,7 +992,7 @@ void trap_lightning_triggered (Ent self)
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
 	// self.use = trap_lightning_use;
-	self.set (&qfields::use, G->trap_lightning_use);
+	self.set (&qfields::use, game::Fn (fnum::trap_lightning_use));
 	// precache_sound("weapons/lhit.wav");
 	bi::precache_sound (qstr::weapons_lhit_wav);
 	// precache_sound("weapons/lstart.wav");
@@ -996,7 +1000,7 @@ void trap_lightning_triggered (Ent self)
 	// self.huntingcharmer = self.nextthink;
 	self.set (&qfields::huntingcharmer, self->nextthink);
 	// self.think = lightning_firstthink;
-	self.set (&qfields::think, G->lightning_firstthink);
+	self.set (&qfields::think, game::Fn (fnum::lightning_firstthink));
 	// self.nextthink = time + 0.25;
 	self.set (&qfields::nextthink, G->time + 0.25f);
 	// self.deathtype = "is electrocuted";
@@ -1074,7 +1078,7 @@ void trap_lightning_switched (Ent self)
 	// trap_lightning_triggered();
 	qc::trap_lightning_triggered (self);
 	// self.use = trap_lightning_switched_use;
-	self.set (&qfields::use, G->trap_lightning_switched_use);
+	self.set (&qfields::use, game::Fn (fnum::trap_lightning_switched_use));
 	// };
 }
 
@@ -1252,7 +1256,7 @@ void SpawnTeslaLightning (Ent self, Ent targ)
 	// lgt.origin = self.origin;
 	Ent (lgt).set (&qfields::origin, self->origin);
 	// lgt.think = TeslaLightningThink;
-	Ent (lgt).set (&qfields::think, G->TeslaLightningThink);
+	Ent (lgt).set (&qfields::think, game::Fn (fnum::TeslaLightningThink));
 	// lgt.nextthink = time;
 	Ent (lgt).set (&qfields::nextthink, G->time);
 	// lgt.deathtype = self.deathtype;
@@ -1277,7 +1281,7 @@ void trap_tesla_think (Ent self)
 	if (self->attack_state == 0.0f)
 	{
 		// self.think = trap_tesla_think;
-		self.set (&qfields::think, G->trap_tesla_think);
+		self.set (&qfields::think, game::Fn (fnum::trap_tesla_think));
 		// trap_tesla_scan();
 		qc::trap_tesla_scan (self);
 		// if(tesla_numtargets > 0)
@@ -1425,7 +1429,7 @@ void trap_tesla_coil (Ent self)
 		self.set (&qfields::cnt, qk::FL_CLIENT);
 		// self.use = trap_lightning_switched_use;
 	}
-	self.set (&qfields::use, G->trap_lightning_switched_use);
+	self.set (&qfields::use, game::Fn (fnum::trap_lightning_switched_use));
 	// if(self.delay == 0)
 	if (self->delay == 0.0f)
 	{
@@ -1436,7 +1440,7 @@ void trap_tesla_coil (Ent self)
 	F (OFS_RETURN) = qbi::random ();
 	self.set (&qfields::nextthink, G->time + F (OFS_RETURN));
 	// self.think = trap_tesla_think;
-	self.set (&qfields::think, G->trap_tesla_think);
+	self.set (&qfields::think, game::Fn (fnum::trap_tesla_think));
 	// self.lastvictim = world;
 	self.set (&qfields::lastvictim, G->world);
 	// tesla_numtargets = 0;
@@ -1497,7 +1501,7 @@ void trap_gods_wrath (Ent self)
 	// self.deathtype = "suffers the wrath of God";
 	self.set (&qfields::deathtype, qstr::suffers_the_wrath_of_god);
 	// self.use = trap_gods_wrath_use;
-	self.set (&qfields::use, G->trap_gods_wrath_use);
+	self.set (&qfields::use, game::Fn (fnum::trap_gods_wrath_use));
 	// };
 }
 
@@ -1626,9 +1630,9 @@ void trap_gravity_well (Ent self)
 	}
 	self.set (&qfields::attack_finished, 0.0f);
 	// self.think = trap_gravity_think;
-	self.set (&qfields::think, G->trap_gravity_think);
+	self.set (&qfields::think, game::Fn (fnum::trap_gravity_think));
 	// self.touch = trap_gravity_touch;
-	self.set (&qfields::touch, G->trap_gravity_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trap_gravity_touch));
 	// self.lastvictim = world;
 	self.set (&qfields::lastvictim, G->world);
 	// tesla_numtargets = 0;

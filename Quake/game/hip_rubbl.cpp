@@ -38,6 +38,7 @@ constexpr int func_rubble = 7087;
 constexpr int func_rubble1 = 7088;
 constexpr int func_rubble2 = 7089;
 constexpr int func_rubble3 = 7090;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -132,9 +133,9 @@ void hipThrowRubble (Ent self, Str rubblename)
 	t0 = QI (qbi::random () * 600.0f);
 	QSETF (newent, fld::avelocity_z, 376833, QF (t0));
 	// newent.think = SUB_Remove;
-	Ent (newent).set (&qfields::think, G->SUB_Remove);
+	Ent (newent).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// newent.touch = hipRubbleTouch;
-	Ent (newent).set (&qfields::touch, G->hipRubbleTouch);
+	Ent (newent).set (&qfields::touch, game::Fn (fnum::hipRubbleTouch));
 	// newent.nextthink = time + 13 + random()*10;
 	t0 = QI (G->time + 13.0f);
 	t1 = QI (qbi::random () * 10.0f);
@@ -221,7 +222,7 @@ void func_rubble (Ent self)
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
 	// self.use = hip_rubble_use;
-	self.set (&qfields::use, G->hip_rubble_use);
+	self.set (&qfields::use, game::Fn (fnum::hip_rubble_use));
 	// if(!self.dmg) { self.dmg = 10; }
 	if (!QI (self->dmg))
 	{
@@ -249,7 +250,7 @@ void func_rubble1 (Ent self)
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.use = hip_rubble_use;
-	self.set (&qfields::use, G->hip_rubble_use);
+	self.set (&qfields::use, game::Fn (fnum::hip_rubble_use));
 	// if(!self.dmg) { self.dmg = 10; }
 	if (!QI (self->dmg))
 	{
@@ -277,7 +278,7 @@ void func_rubble2 (Ent self)
 	// self.cnt = 2;
 	self.set (&qfields::cnt, 2.0f);
 	// self.use = hip_rubble_use;
-	self.set (&qfields::use, G->hip_rubble_use);
+	self.set (&qfields::use, game::Fn (fnum::hip_rubble_use));
 	// if(!self.dmg) { self.dmg = 10; }
 	if (!QI (self->dmg))
 	{
@@ -305,7 +306,7 @@ void func_rubble3 (Ent self)
 	// self.cnt = 3;
 	self.set (&qfields::cnt, 3.0f);
 	// self.use = hip_rubble_use;
-	self.set (&qfields::use, G->hip_rubble_use);
+	self.set (&qfields::use, game::Fn (fnum::hip_rubble_use));
 	// if(!self.dmg) { self.dmg = 10; }
 	if (!QI (self->dmg))
 	{

@@ -136,6 +136,8 @@ constexpr int ad_monster_scorpion = 17013;
 constexpr int ad_monster_wraithminion2 = 17014;
 constexpr int ad_setup_scorpion = 17015;
 constexpr int ad_minion_scorpion = 17016;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_ScorpionCheckAttack = 10307;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -344,7 +346,7 @@ static void ad_pinch_tail7_act (Ent self)
 	// void() ad_pinch_tail7 =[ $attackA14,  ad_pinch_tail8 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_pinch_tail7, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_pinch_tail7, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_pinch_tail7), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -367,7 +369,7 @@ void ad_pinch_jumptouch ()
 	// ad_ai_jumpbreakable(20);   // Damage any breakables
 	qc::ad_ai_jumpbreakable (20.0f);
 	// self.touch = ad_SUB_Null;   // No more touching
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.count = self.count + 1; //Total amount of touch jumps
 	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
 	// self.think = self.ad_th_jumpexit; // Exit frame
@@ -458,7 +460,7 @@ static void ad_pinch_leap3_act (Ent self)
 	// self.jump_flag = time + ad_MONAI_JUMPSCORPTIME;
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPSCORPTIME);
 	// self.touch = ad_pinch_jumptouch;
-	self.set (&qfields::touch, G->ad_pinch_jumptouch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_pinch_jumptouch));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
@@ -486,7 +488,7 @@ static void ad_pinch_leap6_act (Ent self)
 		t0 = qbi::random () * 360.0f;
 		self.set (&qfields::ideal_yaw, t0);
 		// self.think = ad_pinch_leap3;
-		self.set (&qfields::think, G->ad_pinch_leap3);
+		self.set (&qfields::think, game::Fn (fnum::ad_pinch_leap3));
 	}
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
@@ -509,7 +511,7 @@ static void ad_pinch_leap13_act (Ent self)
 	if (t0 && t1)
 	{
 		// self.think = ad_pinch_claw2;
-		self.set (&qfields::think, G->ad_pinch_claw2);
+		self.set (&qfields::think, game::Fn (fnum::ad_pinch_claw2));
 	}
 	// };
 }
@@ -547,15 +549,15 @@ static void ad_pinch_grow10_act (Ent self)
 	// ad_FoundHuntTarget(ad_TRUE);
 	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_pinch_idle1;
-	self.set (&qfields::ad_th_stand, G->ad_pinch_idle1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_pinch_idle1));
 	// self.ad_th_walk = ad_pinch_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_pinch_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_pinch_walk1));
 	// self.ad_th_run = ad_pinch_run1;
-	self.set (&qfields::ad_th_run, G->ad_pinch_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_pinch_run1));
 	// self.ad_th_melee = ad_pinch_claw1;
-	self.set (&qfields::ad_th_melee, G->ad_pinch_claw1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_pinch_claw1));
 	// self.ad_th_missile = ad_pinch_tail1;
-	self.set (&qfields::ad_th_missile, G->ad_pinch_tail1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_pinch_tail1));
 	// };
 }
 
@@ -566,9 +568,9 @@ void ad_pinch_grow (Ent self)
 	const FnFrame frame (fnum::ad_pinch_grow);
 	int t0;
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run  = ad_SUB_Null;
-	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_stand, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
 	// if (random() < 0.5) self.lefty = 36;
 	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
@@ -583,7 +585,7 @@ void ad_pinch_grow (Ent self)
 	}
 	qc::ad_monster_sightsound (self);
 	// ad_pinch_grow1();
-	game::playFrame (G->ad_pinch_grow1);
+	game::playFrame (game::Fn (fnum::ad_pinch_grow1));
 	// };
 }
 
@@ -625,12 +627,12 @@ void ad_pinch_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			t0 = qbi::random () < 0.5f;
 			if (QI (t0))
 			{
-				game::playFrame (G->ad_pinch_painA1);
+				game::playFrame (game::Fn (fnum::ad_pinch_painA1));
 				// };
 				return;
 			}
 			// else ad_pinch_painB1();
-			game::playFrame (G->ad_pinch_painB1);
+			game::playFrame (game::Fn (fnum::ad_pinch_painB1));
 		}
 		// };
 	}
@@ -649,7 +651,7 @@ void ad_pinch_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// ad_pinch_die1();
-		game::playFrame (G->ad_pinch_die1);
+		game::playFrame (game::Fn (fnum::ad_pinch_die1));
 	}
 	// };
 }
@@ -864,45 +866,45 @@ void ad_setup_scorpion ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_ScorpionCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_ScorpionCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_ScorpionCheckAttack));
 	// self.ad_th_pain = ad_pinch_pain;
-	self.set (&qfields::ad_th_pain, G->ad_pinch_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_pinch_pain));
 	// self.ad_th_die = ad_pinch_die;
-	self.set (&qfields::ad_th_die, G->ad_pinch_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_pinch_die));
 	// if (self.ad_classtype == ad_CT_MINIONSCORPION) {
 	if (self->ad_classtype == qk::ad_CT_MINIONSCORPION)
 	{
 		// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_pinch_grow;
-		self.set (&qfields::ad_th_run, G->ad_pinch_grow);
-		self.set (&qfields::ad_th_walk, G->ad_pinch_grow);
-		self.set (&qfields::ad_th_stand, G->ad_pinch_grow);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_pinch_grow));
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_pinch_grow));
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_pinch_grow));
 		// self.ad_th_melee = self.ad_th_missile = ad_SUB_Null;
-		self.set (&qfields::ad_th_missile, G->ad_SUB_Null);
-		self.set (&qfields::ad_th_melee, G->ad_SUB_Null);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_SUB_Null));
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_SUB_Null));
 		// else {
 		// self.ad_th_stand = ad_pinch_idle1;
 	}
 	else
 	{
-		self.set (&qfields::ad_th_stand, G->ad_pinch_idle1);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_pinch_idle1));
 		// self.ad_th_walk = ad_pinch_walk1;
-		self.set (&qfields::ad_th_walk, G->ad_pinch_walk1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_pinch_walk1));
 		// self.ad_th_run = ad_pinch_run1;
-		self.set (&qfields::ad_th_run, G->ad_pinch_run1);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_pinch_run1));
 		// self.ad_th_melee = ad_pinch_claw1;
-		self.set (&qfields::ad_th_melee, G->ad_pinch_claw1);
+		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_pinch_claw1));
 		// if (self.spawnflags & ad_MON_SCORPION_STINGER) {
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_SCORPION_STINGER) != 0.0f)
 		{
 			// self.ad_th_jump = ad_pinch_leap1;
-			self.set (&qfields::ad_th_jump, G->ad_pinch_leap1);
+			self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_pinch_leap1));
 			// self.ad_th_jumpexit = ad_pinch_leap8;
-			self.set (&qfields::ad_th_jumpexit, G->ad_pinch_leap8);
+			self.set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_pinch_leap8));
 			// else self.ad_th_missile = ad_pinch_tail1;
 		}
 		else
 		{
-			self.set (&qfields::ad_th_missile, G->ad_pinch_tail1);
+			self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_pinch_tail1));
 			// self.ad_gib1skin = self.ad_gib2skin = self.ad_gib3skin = self.ad_exactskin;
 		}
 	}
@@ -995,7 +997,7 @@ void ad_minion_scorpion (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_minion.think = ad_setup_scorpion;
-	Ent (ad_minion).set (&qfields::think, G->ad_setup_scorpion);
+	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_scorpion));
 	// };
 }
 

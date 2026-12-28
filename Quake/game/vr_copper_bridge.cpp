@@ -35,6 +35,7 @@ constexpr int CU_SpawnTargets_Think = 24485;
 constexpr int CU_PlayerSpawnedAt = 24486;
 constexpr int VR_CU_Autosave = 24487;
 constexpr int VR_CU_ShaftBlocked = 24488;
+constexpr int cu_lock_targets = 22501;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -262,7 +263,7 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 		if (!QI (F (OFS_RETURN)))
 			break;
 		// if(l.think == cu_lock_targets && l.nextthink > time) { after = max(after, l.nextthink); }
-		t0 = E (l)->think == G->cu_lock_targets;
+		t0 = E (l)->think == game::Fn (fnum::cu_lock_targets);
 		if (QI (t0))
 		{
 			t1 = E (l)->nextthink > G->time;
@@ -281,7 +282,7 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 	// t.enemy = self;
 	Ent (t).set (&qfields::enemy, self);
 	// t.think = CU_SpawnTargets_Think;
-	Ent (t).set (&qfields::think, G->CU_SpawnTargets_Think);
+	Ent (t).set (&qfields::think, game::Fn (fnum::CU_SpawnTargets_Think));
 	// t.nextthink = after > 0 ? after + 0.05 : time;
 	if (after > 0.0f)
 	{

@@ -29,9 +29,7 @@ struct qgv_ad_ad_mon_bossicegolem
 	float ad_intermission_running; // 23996
 	int _23997[14];
 	float ad_enemy_vis; // 24011
-	int _24012[12];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[40];
+	int _24012[53];
 	float ad_ext_dppart; // 24065
 	int _24066[130];
 	float ad_cinematic_running; // 24196
@@ -45,9 +43,7 @@ struct qgv_ad_ad_mon_bossicegolem
 	int ad_MODEL_PROJ_GSHARD; // 24948
 	int _24949[14];
 	int ad_SEXP_ICE_BIG; // 24963
-	int _24964[479];
-	game::Fn ad_SUB_Null_pain; // 25443
-	int _25444[349];
+	int _24964[829];
 	int ad_SOUND_BRK_ROCK; // 25793
 	int _25794[5];
 	int ad_SOUND_IMP_ROCK1; // 25799
@@ -55,44 +51,8 @@ struct qgv_ad_ad_mon_bossicegolem
 	int _25801[22];
 	int ad_MODEL_BRK_ROCK1A; // 25823
 	int ad_MODEL_BRK_ROCK1B; // 25824
-	int _25825[144];
-	game::Fn ad_funcbreakable_use; // 25969
-	int _25970[169];
+	int _25825[314];
 	int ad_DPP_TRPLASMA; // 26139
-	int _26140[9291];
-	game::Fn ad_IcegCheckAttack; // 35431
-	game::Fn ad_iceg_idleframe; // 35432
-	game::Fn ad_iceg_stand1; // 35433
-	game::Fn ad_iceg_walkframe; // 35434
-	game::Fn ad_iceg_walk1; // 35435
-	game::Fn ad_iceg_runframe; // 35436
-	game::Fn ad_iceg_run1; // 35437
-	int _35438[1];
-	game::Fn ad_iceg_knock1; // 35439
-	int _35440[23];
-	game::Fn ad_iceg_shardanimate; // 35463
-	game::Fn ad_iceg_shardtrail; // 35464
-	int _35465[2];
-	game::Fn ad_iceg_magic1; // 35467
-	int _35468[5];
-	game::Fn ad_iceg_magic7; // 35473
-	int _35474[19];
-	game::Fn ad_iceg_stomp1; // 35493
-	int _35494[25];
-	game::Fn ad_iceg_waveb1; // 35519
-	int _35520[23];
-	game::Fn ad_iceg_turnframe; // 35543
-	game::Fn ad_iceg_waveboundary; // 35544
-	game::Fn ad_iceg_pain; // 35545
-	game::Fn ad_iceg_fadeout; // 35546
-	int _35547[2];
-	game::Fn ad_iceg_death1; // 35549
-	int _35550[21];
-	game::Fn ad_iceg_die; // 35571
-	int _35572[1];
-	game::Fn ad_iceg_wake1; // 35573
-	int _35574[28];
-	game::Fn ad_iceg_setup; // 35602
 };
 
 #endif

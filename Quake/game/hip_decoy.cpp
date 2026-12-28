@@ -31,6 +31,7 @@ constexpr int decoy_walk1 = 6505;
 constexpr int setup_decoy = 6506;
 constexpr int monster_decoy = 6507;
 constexpr int become_decoy = 6508;
+constexpr int monster_use = 2451;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -90,7 +91,7 @@ void decoy_stand1_pain (Ent, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::decoy_stand1_pain);
 	// decoy_stand1();
-	game::playFrame (G->decoy_stand1);
+	game::playFrame (game::Fn (fnum::decoy_stand1));
 	// }
 }
 
@@ -194,17 +195,17 @@ void setup_decoy (Ent decoy)
 	// decoy.health = 3000000;
 	decoy.set (&qfields::health, 3000000.0f);
 	// decoy.th_stand = decoy_stand1;
-	decoy.set (&qfields::th_stand, G->decoy_stand1);
+	decoy.set (&qfields::th_stand, game::Fn (fnum::decoy_stand1));
 	// decoy.th_walk = decoy_walk1;
-	decoy.set (&qfields::th_walk, G->decoy_walk1);
+	decoy.set (&qfields::th_walk, game::Fn (fnum::decoy_walk1));
 	// decoy.th_run = decoy_walk1;
-	decoy.set (&qfields::th_run, G->decoy_walk1);
+	decoy.set (&qfields::th_run, game::Fn (fnum::decoy_walk1));
 	// decoy.th_missile = decoy_stand1;
-	decoy.set (&qfields::th_missile, G->decoy_stand1);
+	decoy.set (&qfields::th_missile, game::Fn (fnum::decoy_stand1));
 	// decoy.th_pain = decoy_stand1_pain;
-	decoy.set (&qfields::th_pain, G->decoy_stand1_pain);
+	decoy.set (&qfields::th_pain, game::Fn (fnum::decoy_stand1_pain));
 	// decoy.th_die = decoy_stand1;
-	decoy.set (&qfields::th_die, G->decoy_stand1);
+	decoy.set (&qfields::th_die, game::Fn (fnum::decoy_stand1));
 	// pl = VR_Player();
 	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// decoy.colormap = pl.colormap;
@@ -267,7 +268,7 @@ void become_decoy (game::Str targ, glm::vec3 orig)
 		Ent (decoy).set (&qfields::yaw_speed, 20.0f);
 	}
 	// decoy.use = monster_use;
-	Ent (decoy).set (&qfields::use, G->monster_use);
+	Ent (decoy).set (&qfields::use, game::Fn (fnum::monster_use));
 	// decoy.flags = decoy.flags | FL_MONSTER;
 	Ent (decoy).set (&qfields::flags, (float)((int)E (decoy)->flags | (int)qk::FL_MONSTER));
 	// if(decoy.target != NULLSTR)

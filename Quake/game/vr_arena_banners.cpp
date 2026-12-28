@@ -27,6 +27,9 @@ constexpr int VR_ARENA_BannerValue = 20753;
 constexpr int VR_ARENA_BannerText = 20754;
 constexpr int VR_ARENA_BannerFrame = 20755;
 constexpr int info_arena_banner = 20756;
+constexpr int VR_ARENA_CountThink = 20667;
+constexpr int VR_ARENA_CountStart = 20669;
+constexpr int VR_ARK_HoldThink = 20714;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -84,7 +87,7 @@ float VR_ARENA_BannerShow ()
 		return 4.0f;
 	}
 	// if(ar_mgr.think == VR_ARK_HoldThink) { return AR_BANNER_SHOW_PERK; }
-	if (E (G->ar_mgr)->think == G->VR_ARK_HoldThink)
+	if (E (G->ar_mgr)->think == game::Fn (fnum::VR_ARK_HoldThink))
 	{
 		return 2.0f;
 	}
@@ -118,12 +121,12 @@ float VR_ARENA_BannerValue (float xShow)
 	// float t = max(ar_mgr.nextthink - time, 0);
 	t = qbi::max_ (E (G->ar_mgr)->nextthink - G->time, 0.0f);
 	// if(ar_mgr.think == VR_ARENA_CountStart) { t = t + VR_ARENA_Opt_Countdown(); }
-	if (E (G->ar_mgr)->think == G->VR_ARENA_CountStart)
+	if (E (G->ar_mgr)->think == game::Fn (fnum::VR_ARENA_CountStart))
 	{
 		t = t + qc::VR_ARENA_Opt_Countdown ();
 	}
 	// if(ar_mgr.think == VR_ARENA_CountThink) { t = t + ar_count; }
-	if (E (G->ar_mgr)->think == G->VR_ARENA_CountThink)
+	if (E (G->ar_mgr)->think == game::Fn (fnum::VR_ARENA_CountThink))
 	{
 		t = t + G->ar_count;
 	}

@@ -297,6 +297,14 @@ constexpr int Gremlin_Split = 6949;
 constexpr int Gremlin_Gorge = 6950;
 constexpr int Gremlin_JumpTouch = 6951;
 constexpr int Gremlin_FlipTouch = 6952;
+constexpr int BackpackTouch = 875;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int SUB_Remove = 881;
+constexpr int T_MissileTouch = 2856;
+constexpr int ProximityGrenadeExplode = 2877;
+constexpr int ProximityGrenadeTouch = 2878;
+constexpr int ProximityBomb = 2879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1170,7 +1178,7 @@ void gremlin_run (float dist)
 		if (t1 && t2)
 		{
 			// gremlin_glook1();
-			game::playFrame (G->gremlin_glook1);
+			game::playFrame (game::Fn (fnum::gremlin_glook1));
 			// return;
 			return;
 		}
@@ -1342,7 +1350,7 @@ static void gremlin_jump5_act (Ent)
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// self.touch = Gremlin_JumpTouch;
-		game::self ().set (&qfields::touch, G->Gremlin_JumpTouch);
+		game::self ().set (&qfields::touch, game::Fn (fnum::Gremlin_JumpTouch));
 		// makevectors(self.angles);
 		bi::makevectors (E (G->self)->angles);
 		// self.origin_z = self.origin_z + 1;
@@ -1355,7 +1363,7 @@ static void gremlin_jump5_act (Ent)
 		return;
 	}
 	// gremlin_run1();
-	game::playFrame (G->gremlin_run1);
+	game::playFrame (game::Fn (fnum::gremlin_run1));
 	// };
 }
 
@@ -1582,7 +1590,7 @@ void gremlin_pain (Ent self, Ent attacker, float)
 		qc::FoundTarget (self);
 	}
 	// if(self.touch == Gremlin_JumpTouch)
-	if (self->touch == G->Gremlin_JumpTouch)
+	if (self->touch == game::Fn (fnum::Gremlin_JumpTouch))
 	{
 		// return;
 		return;
@@ -1625,12 +1633,12 @@ void gremlin_pain (Ent self, Ent attacker, float)
 	if (t0 && QF (t1))
 	{
 		// gremlin_gunpain1();
-		game::playFrame (G->gremlin_gunpain1, self);
+		game::playFrame (game::Fn (fnum::gremlin_gunpain1), self);
 		// };
 		return;
 	}
 	// gremlin_pain1();
-	game::playFrame (G->gremlin_pain1, self);
+	game::playFrame (game::Fn (fnum::gremlin_pain1), self);
 	// };
 }
 
@@ -1641,7 +1649,7 @@ static void gremlin_spawn1_act (Ent self)
 	// void()   gremlin_spawn1 =[ $spawn1.asc,      gremlin_spawn2 ] {self.nextthink = time + 0.3;
 	self.set (&qfields::nextthink, G->time + 0.300000012f);
 	// self.th_pain = SUB_NullPain;
-	self.set (&qfields::th_pain, G->SUB_NullPain);
+	self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// };
 }
 
@@ -1698,7 +1706,7 @@ void gremlin_flip_stuck (Ent self)
 	if (t0)
 	{
 		// gremlin_flip8();
-		game::playFrame (G->gremlin_flip8, self);
+		game::playFrame (game::Fn (fnum::gremlin_flip8), self);
 		// return;
 		return;
 	}
@@ -1786,11 +1794,11 @@ void GremlinDropBackpack (Ent self)
 	// setsize(item, '-8 -8 0', '8 8 24');
 	bi::setsize (Ent (item), glm::vec3 (-8.0f, -8.0f, 0.0f), glm::vec3 (8.0f, 8.0f, 24.0f));
 	// item.touch = BackpackTouch;
-	Ent (item).set (&qfields::touch, G->BackpackTouch);
+	Ent (item).set (&qfields::touch, game::Fn (fnum::BackpackTouch));
 	// item.nextthink = time + 120;    // remove after 2 minutes
 	Ent (item).set (&qfields::nextthink, G->time + 120.0f);
 	// item.think = SUB_Remove;
-	Ent (item).set (&qfields::think, G->SUB_Remove);
+	Ent (item).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// };
 }
 
@@ -1844,12 +1852,12 @@ void gremlin_die ()
 	if ((t0 && t1) && (float)((int)self->flags & (int)qk::FL_ONGROUND))
 	{
 		// gremlin_flip1();
-		game::playFrame (G->gremlin_flip1, self);
+		game::playFrame (game::Fn (fnum::gremlin_flip1), self);
 		// return;
 		return;
 	}
 	// gremlin_die1();
-	game::playFrame (G->gremlin_die1, self);
+	game::playFrame (game::Fn (fnum::gremlin_die1), self);
 	// };
 }
 
@@ -1864,7 +1872,7 @@ void Gremlin_MeleeAttack (Ent self)
 	if (self->gorging != 0.0f)
 	{
 		// gremlin_gorge1();
-		game::playFrame (G->gremlin_gorge1, self);
+		game::playFrame (game::Fn (fnum::gremlin_gorge1), self);
 		// }
 		return;
 	}
@@ -1904,7 +1912,7 @@ void Gremlin_MeleeAttack (Ent self)
 	if (num < 0.300000012f)
 	{
 		// gremlin_claw1();
-		game::playFrame (G->gremlin_claw1, self);
+		game::playFrame (game::Fn (fnum::gremlin_claw1), self);
 		// }
 		return;
 	}
@@ -1912,12 +1920,12 @@ void Gremlin_MeleeAttack (Ent self)
 	if (num < 0.600000024f)
 	{
 		// gremlin_lunge1();
-		game::playFrame (G->gremlin_lunge1, self);
+		game::playFrame (game::Fn (fnum::gremlin_lunge1), self);
 		// }
 		return;
 	}
 	// gremlin_claw1();
-	game::playFrame (G->gremlin_claw1, self);
+	game::playFrame (game::Fn (fnum::gremlin_claw1), self);
 	// }
 }
 
@@ -2088,11 +2096,11 @@ void Gremlin_FireRocket (Ent self)
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = T_MissileTouch;
-	Ent (missile).set (&qfields::touch, G->T_MissileTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
 	// missile.nextthink = time + 5;
 	Ent (missile).set (&qfields::nextthink, G->time + 5.0f);
 	// missile.think = SUB_Remove;
-	Ent (missile).set (&qfields::think, G->SUB_Remove);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// setmodel(missile, "progs/missile.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_missile_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -2402,7 +2410,7 @@ void GremlinFireProximityGrenade (Ent self)
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = ProximityGrenadeTouch;
-	Ent (missile).set (&qfields::touch, G->ProximityGrenadeTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::ProximityGrenadeTouch));
 	// missile.nextthink = time + 2;
 	Ent (missile).set (&qfields::nextthink, G->time + 2.0f);
 	// missile.delay = time + 15 + (10*random());
@@ -2411,9 +2419,9 @@ void GremlinFireProximityGrenade (Ent self)
 	t0 = t0 + QF (t1);
 	Ent (missile).set (&qfields::delay, t0);
 	// missile.think = ProximityBomb;
-	Ent (missile).set (&qfields::think, G->ProximityBomb);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::ProximityBomb));
 	// missile.th_die = ProximityGrenadeExplode;
-	Ent (missile).set (&qfields::th_die, G->ProximityGrenadeExplode);
+	Ent (missile).set (&qfields::th_die, game::Fn (fnum::ProximityGrenadeExplode));
 	// setmodel(missile, "progs/proxbomb.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_proxbomb_mdl);
 	// setorigin(missile, self.origin);
@@ -2442,7 +2450,7 @@ float GremlinWeaponAttack ()
 	if (E (G->self)->weapon == 4.0f)
 	{
 		// gremlin_shot1();
-		game::playFrame (G->gremlin_shot1);
+		game::playFrame (game::Fn (fnum::gremlin_shot1));
 		// Gremlin_FireShotGun();
 		qc::Gremlin_FireShotGun ();
 		// SUB_AttackFinished(1);
@@ -2454,7 +2462,7 @@ float GremlinWeaponAttack ()
 	if (E (G->self)->weapon == 5.0f)
 	{
 		// gremlin_shot1();
-		game::playFrame (G->gremlin_shot1);
+		game::playFrame (game::Fn (fnum::gremlin_shot1));
 		// Gremlin_FireSuperShotGun();
 		qc::Gremlin_FireSuperShotGun ();
 		// SUB_AttackFinished(1);
@@ -2466,7 +2474,7 @@ float GremlinWeaponAttack ()
 	if (E (G->self)->weapon == 6.0f)
 	{
 		// gremlin_nail3();
-		game::playFrame (G->gremlin_nail3);
+		game::playFrame (game::Fn (fnum::gremlin_nail3));
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// return TRUE;
@@ -2476,7 +2484,7 @@ float GremlinWeaponAttack ()
 	if (E (G->self)->weapon == 7.0f)
 	{
 		// gremlin_nail3();
-		game::playFrame (G->gremlin_nail3);
+		game::playFrame (game::Fn (fnum::gremlin_nail3));
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// return TRUE;
@@ -2486,7 +2494,7 @@ float GremlinWeaponAttack ()
 	if (E (G->self)->weapon == 8.0f)
 	{
 		// gremlin_rocket1();
-		game::playFrame (G->gremlin_rocket1);
+		game::playFrame (game::Fn (fnum::gremlin_rocket1));
 		// OgreFireGrenade();
 		qc::OgreFireGrenade (game::self ());
 		// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
@@ -2502,7 +2510,7 @@ float GremlinWeaponAttack ()
 	if (E (G->self)->weapon == 10.0f)
 	{
 		// gremlin_rocket1();
-		game::playFrame (G->gremlin_rocket1);
+		game::playFrame (game::Fn (fnum::gremlin_rocket1));
 		// Gremlin_FireRocket();
 		qc::Gremlin_FireRocket (game::self ());
 		// SUB_AttackFinished(1);
@@ -2514,7 +2522,7 @@ float GremlinWeaponAttack ()
 	if (E (G->self)->weapon == 11.0f)
 	{
 		// gremlin_light1();
-		game::playFrame (G->gremlin_light1);
+		game::playFrame (game::Fn (fnum::gremlin_light1));
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// sound(self, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NORM);
@@ -2526,7 +2534,7 @@ float GremlinWeaponAttack ()
 	if (E (G->self)->weapon == 12.0f)
 	{
 		// gremlin_laser3();
-		game::playFrame (G->gremlin_laser3);
+		game::playFrame (game::Fn (fnum::gremlin_laser3));
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// return TRUE;
@@ -2536,7 +2544,7 @@ float GremlinWeaponAttack ()
 	if (E (G->self)->weapon == 9.0f)
 	{
 		// gremlin_rocket1();
-		game::playFrame (G->gremlin_rocket1);
+		game::playFrame (game::Fn (fnum::gremlin_rocket1));
 		// GremlinFireProximityGrenade();
 		qc::GremlinFireProximityGrenade (game::self ());
 		// SUB_AttackFinished(1);
@@ -2572,7 +2580,7 @@ void Gremlin_MissileAttack ()
 		if (qbi::random () < 0.100000001f && (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND))
 		{
 			// gremlin_jump1();
-			game::playFrame (G->gremlin_jump1);
+			game::playFrame (game::Fn (fnum::gremlin_jump1));
 			// return;
 			return;
 		}
@@ -2581,7 +2589,7 @@ void Gremlin_MissileAttack ()
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// gremlin_jump1();
-		game::playFrame (G->gremlin_jump1);
+		game::playFrame (game::Fn (fnum::gremlin_jump1));
 	}
 	// }
 }
@@ -2668,19 +2676,19 @@ void monster_gremlin (Ent self)
 	// self.yaw_speed = 40;
 	self.set (&qfields::yaw_speed, 40.0f);
 	// self.th_stand = gremlin_stand1;
-	self.set (&qfields::th_stand, G->gremlin_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::gremlin_stand1));
 	// self.th_walk = gremlin_walk1;
-	self.set (&qfields::th_walk, G->gremlin_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::gremlin_walk1));
 	// self.th_run = gremlin_run1;
-	self.set (&qfields::th_run, G->gremlin_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::gremlin_run1));
 	// self.th_die = gremlin_die;
-	self.set (&qfields::th_die, G->gremlin_die);
+	self.set (&qfields::th_die, game::Fn (fnum::gremlin_die));
 	// self.th_melee = Gremlin_MeleeAttack;     // one of two attacks
-	self.set (&qfields::th_melee, G->Gremlin_MeleeAttack);
+	self.set (&qfields::th_melee, game::Fn (fnum::Gremlin_MeleeAttack));
 	// self.th_missile = Gremlin_MissileAttack; // check for random jump or firing of weapon
-	self.set (&qfields::th_missile, G->Gremlin_MissileAttack);
+	self.set (&qfields::th_missile, game::Fn (fnum::Gremlin_MissileAttack));
 	// self.th_pain = gremlin_pain;
-	self.set (&qfields::th_pain, G->gremlin_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::gremlin_pain));
 	// walkmonster_start();
 	qc::walkmonster_start (self);
 	// };
@@ -3071,7 +3079,7 @@ s373661:
 	// self = grem;
 	const SelfScope selfScope {Ent (grem)};
 	// gremlin_spawn1();
-	game::playFrame (G->gremlin_spawn1);
+	game::playFrame (game::Fn (fnum::gremlin_spawn1));
 	// self.enemy = world;
 	game::self ().set (&qfields::enemy, G->world);
 	// self.gorging = FALSE;
@@ -3134,7 +3142,7 @@ void Gremlin_Gorge (float side)
 		// self.gorging = FALSE;
 		game::self ().set (&qfields::gorging, 0.0f);
 		// gremlin_look1();
-		game::playFrame (G->gremlin_look1);
+		game::playFrame (game::Fn (fnum::gremlin_look1));
 	}
 	// };
 }
@@ -3159,9 +3167,9 @@ void Gremlin_JumpTouch (Ent self)
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = SUB_Null;
-			self.set (&qfields::touch, G->SUB_Null);
+			self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 			// self.think = gremlin_jump1;
-			self.set (&qfields::think, G->gremlin_jump1);
+			self.set (&qfields::think, game::Fn (fnum::gremlin_jump1));
 			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
 		}
@@ -3169,9 +3177,9 @@ void Gremlin_JumpTouch (Ent self)
 		return;
 	}
 	// self.touch = SUB_Null;
-	self.set (&qfields::touch, G->SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.think = gremlin_jump12;
-	self.set (&qfields::think, G->gremlin_jump12);
+	self.set (&qfields::think, game::Fn (fnum::gremlin_jump12));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -3191,9 +3199,9 @@ void Gremlin_FlipTouch (Ent self)
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = SUB_Null;
-			self.set (&qfields::touch, G->SUB_Null);
+			self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 			// self.think = gremlin_flip1;
-			self.set (&qfields::think, G->gremlin_flip1);
+			self.set (&qfields::think, game::Fn (fnum::gremlin_flip1));
 			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
 		}
@@ -3201,9 +3209,9 @@ void Gremlin_FlipTouch (Ent self)
 		return;
 	}
 	// self.touch = SUB_Null;
-	self.set (&qfields::touch, G->SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.think = gremlin_flip8;
-	self.set (&qfields::think, G->gremlin_flip8);
+	self.set (&qfields::think, game::Fn (fnum::gremlin_flip8));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
@@ -3412,7 +3420,7 @@ static constexpr game::Frame frames_hip_mon_grem[] = {
 	{fnum::gremlin_spawn3, 86, fnum::gremlin_spawn4, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.300000012f); }}, // $spawn3.asc
 	{fnum::gremlin_spawn4, 87, fnum::gremlin_spawn5, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.300000012f); }}, // $spawn4.asc
 	{fnum::gremlin_spawn5, 88, fnum::gremlin_spawn6, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.300000012f); }}, // $spawn5.asc
-	{fnum::gremlin_spawn6, 89, fnum::gremlin_run1, [] (Ent self) { QCPP_VM (); self.set (&qfields::th_pain, G->gremlin_pain); }}, // $spawn6.asc
+	{fnum::gremlin_spawn6, 89, fnum::gremlin_run1, [] (Ent self) { QCPP_VM (); self.set (&qfields::th_pain, game::Fn (fnum::gremlin_pain)); }}, // $spawn6.asc
 
 	// hip_mon_grem.qc:913
 	{fnum::gremlin_die1, 104, fnum::gremlin_die2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::grem_death_wav, 1.0f, qk::ATTN_NORM); }}, // $death1.asc
@@ -3434,7 +3442,7 @@ static constexpr game::Frame frames_hip_mon_grem[] = {
 	{fnum::gremlin_flip3, 118, fnum::gremlin_flip4}, // $flip3.asc
 	{fnum::gremlin_flip4, 119, fnum::gremlin_flip5}, // $flip4.asc
 	{fnum::gremlin_flip5, 120, fnum::gremlin_flip6}, // $flip5.asc
-	{fnum::gremlin_flip6, 121, fnum::gremlin_flip7, [] (Ent self) { QCPP_VM (); self.set (&qfields::touch, G->Gremlin_FlipTouch); }}, // $flip6.asc
+	{fnum::gremlin_flip6, 121, fnum::gremlin_flip7, [] (Ent self) { QCPP_VM (); self.set (&qfields::touch, game::Fn (fnum::Gremlin_FlipTouch)); }}, // $flip6.asc
 	{fnum::gremlin_flip7, 122, fnum::gremlin_flip_stuck, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 3.0f); }}, // $flip7.asc
 	{fnum::gremlin_flip8, 123, fnum::gremlin_flip8, gremlin_flip8_act}, // $flip8.asc
 };

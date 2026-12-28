@@ -19,23 +19,8 @@ struct qgv_copper_cu_t_void
 	int _634[47091];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
-	int _47727[210];
-	game::Fn cu_SUB_Null; // 47937
-	game::Fn cu_SUB_Remove; // 47938
-	int _47939[218];
-	game::Fn cu_W_ResetWeaponState; // 48157
-	int _48158[518];
+	int _47727[949];
 	float cu_noTint; // 48676
-	int _48677[4];
-	game::Fn cu_void_func_touch; // 48681
-	game::Fn cu_void_fall_hitbottom; // 48682
-	int _48683[1];
-	game::Fn cu_void_fallthink; // 48684
-	game::Fn cu_player_void_monitor_think; // 48685
-	int _48686[1];
-	game::Fn cu_void_trigger_touch; // 48687
-	int _48688[1];
-	game::Fn cu_void_lock; // 48689
 };
 
 #endif

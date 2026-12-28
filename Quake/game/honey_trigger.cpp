@@ -35,6 +35,9 @@ constexpr int trigger_babyhop_touch = 8483;
 constexpr int trigger_babyhop = 8484;
 constexpr int trigger_babyboost_touch = 8485;
 constexpr int trigger_babyboost = 8486;
+constexpr int trigger_multiple = 2644;
+constexpr int trigger_once = 2645;
+constexpr int trigger_monsterjump = 2673;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -70,9 +73,9 @@ void trigger_once_spawn (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_once_spawn);
 	// self.think1 = trigger_once;
-	self.set (&qfields::think1, G->trigger_once);
+	self.set (&qfields::think1, game::Fn (fnum::trigger_once));
 	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
-	self.set (&qfields::use, G->SPAWNFLAG_TRIGGER_SPAWN_use);
+	self.set (&qfields::use, game::Fn (fnum::SPAWNFLAG_TRIGGER_SPAWN_use));
 	// }
 }
 
@@ -82,9 +85,9 @@ void trigger_multiple_spawn (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_multiple_spawn);
 	// self.think1 = trigger_multiple;
-	self.set (&qfields::think1, G->trigger_multiple);
+	self.set (&qfields::think1, game::Fn (fnum::trigger_multiple));
 	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
-	self.set (&qfields::use, G->SPAWNFLAG_TRIGGER_SPAWN_use);
+	self.set (&qfields::use, game::Fn (fnum::SPAWNFLAG_TRIGGER_SPAWN_use));
 	// }
 }
 
@@ -94,9 +97,9 @@ void trigger_monsterjump_spawn (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_monsterjump_spawn);
 	// self.think1 = trigger_monsterjump;
-	self.set (&qfields::think1, G->trigger_monsterjump);
+	self.set (&qfields::think1, game::Fn (fnum::trigger_monsterjump));
 	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
-	self.set (&qfields::use, G->SPAWNFLAG_TRIGGER_SPAWN_use);
+	self.set (&qfields::use, game::Fn (fnum::SPAWNFLAG_TRIGGER_SPAWN_use));
 	// }
 }
 
@@ -150,9 +153,9 @@ void trigger_relay_many (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_relay_many);
 	// self.use = relay_many_use;
-	self.set (&qfields::use, G->relay_many_use);
+	self.set (&qfields::use, game::Fn (fnum::relay_many_use));
 	// self.think = relay_many_think;
-	self.set (&qfields::think, G->relay_many_think);
+	self.set (&qfields::think, game::Fn (fnum::relay_many_think));
 	// if(!self.count) self.count = 3;
 	if (!QI (self->count))
 	{
@@ -184,7 +187,7 @@ void target_setskill (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_setskill);
 	// self.use = trigger_skill_use;
-	self.set (&qfields::use, G->trigger_skill_use);
+	self.set (&qfields::use, game::Fn (fnum::trigger_skill_use));
 	// };
 }
 
@@ -210,7 +213,7 @@ void trigger_babyhop (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_babyhop);
 	// self.touch = trigger_babyhop_touch;
-	self.set (&qfields::touch, G->trigger_babyhop_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trigger_babyhop_touch));
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// }
@@ -245,7 +248,7 @@ void trigger_babyboost (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = trigger_babyboost_touch;
-	self.set (&qfields::touch, G->trigger_babyboost_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trigger_babyboost_touch));
 	// }
 }
 } // namespace qc

@@ -13,19 +13,6 @@ struct qgv_honey_mon_shalrath
 	float total_monsters; // 40
 	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4473];
-	game::Fn shalrath_die; // 5107
-	int _5108[14353];
-	game::Fn shal_stand; // 19461
-	game::Fn shal_walk1; // 19462
-	int _19463[11];
-	game::Fn shal_run1; // 19474
-	int _19475[11];
-	game::Fn shal_attack1; // 19486
-	int _19487[10];
-	game::Fn shal_shove1; // 19497
-	int _19498[18];
-	game::Fn shalrath_pain; // 19516
 };
 
 #endif

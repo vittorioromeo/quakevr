@@ -25,11 +25,7 @@ struct qgv_ad_ad_targets
 	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	game::Ent ad_activator; // 23895
-	int _23896[128];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[25];
+	int _23896[156];
 	game::Ent ad_client_ent; // 24052
 	int _24053[7];
 	float ad_trig_cdtrack; // 24060
@@ -57,41 +53,8 @@ struct qgv_ad_ad_targets
 	int ad_SBURST_POISON; // 24966
 	int _24967[1];
 	int ad_SBURST_SMOKE; // 24968
-	int _24969[523];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1716];
+	int _24969[2240];
 	int ad_light_style_str[64]; // 27209
-	int _27273[85];
-	game::Fn ad_trigger_relay_fire; // 27358
-	game::Fn ad_trigger_relay_use; // 27359
-	game::Fn ad_trigger_relay_off; // 27360
-	game::Fn ad_trigger_relay_reset; // 27361
-	int _27362[1];
-	game::Fn ad_trigger_counter_reset; // 27363
-	game::Fn ad_trigger_counter_use; // 27364
-	game::Fn ad_trigger_counter_delay; // 27365
-	game::Fn ad_trigger_counter_setup; // 27366
-	game::Fn ad_trigger_timer_think; // 27367
-	game::Fn ad_trigger_timer_use; // 27368
-	game::Fn ad_trigger_timer_delay; // 27369
-	game::Fn ad_trigger_timer_off; // 27370
-	game::Fn ad_trigger_timer_on; // 27371
-	game::Fn ad_trigger_timer_setup; // 27372
-	game::Fn ad_trigger_engine_fire; // 27373
-	game::Fn ad_trigger_engine_use; // 27374
-	game::Fn ad_trigger_playerparticles_use; // 27375
-	game::Fn ad_trigger_playerparticles_off; // 27376
-	game::Fn ad_trigger_lightstyle_use; // 27377
-	game::Fn ad_trigger_lightstyle_setup; // 27378
-	game::Fn ad_trigger_clientmsg_use; // 27379
-	game::Fn ad_trigger_cdtrack_use; // 27380
-	game::Fn ad_trigger_skybox_use; // 27381
-	game::Fn ad_trigger_itemrespawnupd_use; // 27382
-	game::Fn ad_trigger_monstermovespeed_use; // 27383
-	game::Fn ad_trigger_monsterkill_use; // 27384
-	game::Fn ad_trigger_monsterattack_use; // 27385
-	game::Fn ad_trig_explode_fire; // 27386
-	game::Fn ad_trig_explode_use; // 27387
 };
 
 #endif

@@ -25,44 +25,6 @@ struct qgv_ad_ad_mon_enforcer
 	int _24918[2];
 	int ad_MODEL_PROJ_PLASMA; // 24920
 	int ad_MODEL_PROJ_PLASMAGRN; // 24921
-	int _24922[1697];
-	game::Fn ad_EliminatorCheckAttack; // 26619
-	int _26620[1];
-	game::Fn ad_DefenderCheckAttack; // 26621
-	int _26622[2146];
-	game::Fn ad_enf_stand1; // 28768
-	int _28769[6];
-	game::Fn ad_enf_walk1; // 28775
-	int _28776[15];
-	game::Fn ad_enf_run1; // 28791
-	int _28792[7];
-	game::Fn ad_enforcer_fire; // 28799
-	game::Fn ad_enf_atk1; // 28800
-	int _28801[13];
-	game::Fn ad_defender_ssg; // 28814
-	game::Fn ad_def_atkssg1; // 28815
-	int _28816[9];
-	game::Fn ad_def_atkgl1; // 28825
-	int _28826[4];
-	game::Fn ad_def_atkgl6; // 28830
-	int _28831[4];
-	game::Fn ad_eliminator_fire; // 28835
-	game::Fn ad_elim_atk1; // 28836
-	int _28837[13];
-	game::Fn ad_enf_paina1; // 28850
-	int _28851[3];
-	game::Fn ad_enf_painb1; // 28854
-	int _28855[4];
-	game::Fn ad_enf_painc1; // 28859
-	int _28860[7];
-	game::Fn ad_enf_paind1; // 28867
-	int _28868[18];
-	game::Fn ad_enf_pain; // 28886
-	game::Fn ad_enf_die1; // 28887
-	int _28888[13];
-	game::Fn ad_enf_fdie1; // 28901
-	int _28902[10];
-	game::Fn ad_enf_die; // 28912
 };
 
 #endif

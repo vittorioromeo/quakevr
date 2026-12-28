@@ -17,17 +17,6 @@ struct qgv_copper_cu_walls
 	int _39[47686];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
-	int _47727[210];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[708];
-	game::Fn cu_wall_tdrop_think; // 48646
-	game::Fn cu_bmodel_vanish_think; // 48647
-	game::Fn cu_bmodel_vanish_do; // 48648
-	game::Fn cu_func_wall_use; // 48649
-	game::Fn cu_func_wall_flip; // 48650
-	game::Fn cu_wall_touch; // 48651
-	int _48652[3];
-	game::Fn cu_gate_use; // 48655
 };
 
 #endif

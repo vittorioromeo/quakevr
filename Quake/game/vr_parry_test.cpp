@@ -33,6 +33,11 @@ constexpr int VR_Parry_DragonObserve = 7240;
 constexpr int VR_Parry_DragonTest = 7241;
 constexpr int VR_Parry_DragonSwing = 7242;
 constexpr int VR_Parry_SameCallbackTest = 7243;
+constexpr int VR_Parry_Recover = 717;
+constexpr int SUB_Null = 879;
+constexpr int knight_atk7 = 5551;
+constexpr int dragon_melee1 = 7177;
+constexpr int dragon_melee11 = 7187;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -77,7 +82,7 @@ void VR_Parry_DragonObserve (Ent self)
 	t3 = E (m)->nextthink > 0.0f;
 	if (QI (t3))
 	{
-		t4 = QI (E (m)->think != G->SUB_Null);
+		t4 = QI (E (m)->think != game::Fn (fnum::SUB_Null));
 	}
 	bi::dprint (
 	    bi::sprintf (qstr::dragon_parry_test_recovered_g_attacking, t0, E (m)->dragonAttacking, t1, t2, float (t3 && QF (t4))));
@@ -133,7 +138,7 @@ void VR_Parry_DragonTest ()
 	// route.owner = self;
 	Ent (route).set (&qfields::owner, G->self);
 	// route.think = VR_Parry_DragonObserve;
-	Ent (route).set (&qfields::think, G->VR_Parry_DragonObserve);
+	Ent (route).set (&qfields::think, game::Fn (fnum::VR_Parry_DragonObserve));
 	// route.nextthink = time + min(3, max(0.1, cvar_hget(cvarh_vr_parry_stagger))) + 0.2;
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_parry_stagger);
 	F (OFS_RETURN) = qbi::max_ (0.100000001f, F (OFS_RETURN));
@@ -144,7 +149,7 @@ void VR_Parry_DragonTest ()
 	// self.goalentity = route;
 	game::self ().set (&qfields::goalentity, Ent (route));
 	// self.think = dragon_melee11;
-	game::self ().set (&qfields::think, G->dragon_melee11);
+	game::self ().set (&qfields::think, game::Fn (fnum::dragon_melee11));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// p.health = 500;
@@ -166,7 +171,7 @@ void VR_Parry_DragonTest ()
 	                         E (p)->health,
 	                         float (E (G->self)->vr_parry_stagger_until > G->time),
 	                         E (G->self)->dragonAttacking,
-	                         float (E (G->self)->think == G->VR_Parry_Recover)));
+	                         float (E (G->self)->think == game::Fn (fnum::VR_Parry_Recover))));
 	// };
 }
 
@@ -210,7 +215,7 @@ void VR_Parry_DragonSwing (Ent self)
 	self.set (&qfields::goalentity, G->world);
 	self.set (&qfields::movetarget, G->world);
 	// self.think = dragon_melee1;
-	self.set (&qfields::think, G->dragon_melee1);
+	self.set (&qfields::think, game::Fn (fnum::dragon_melee1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// p.health = 500;
@@ -254,7 +259,7 @@ void VR_Parry_SameCallbackTest ()
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.think = knight_atk7;
-	game::self ().set (&qfields::think, G->knight_atk7);
+	game::self ().set (&qfields::think, game::Fn (fnum::knight_atk7));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// p.health = 500;
@@ -281,7 +286,7 @@ void VR_Parry_SameCallbackTest ()
 	// T_Damage(p, self, self, 10);
 	qc::T_Damage (Ent (p), G->self, G->self, 10.0f);
 	// first, p.health, restored, self.think == VR_Parry_Recover || self.vr_knockdown != 0));
-	t0 = E (G->self)->think == G->VR_Parry_Recover;
+	t0 = E (G->self)->think == game::Fn (fnum::VR_Parry_Recover);
 	if (!QI (t0))
 	{
 		t1 = QI (E (G->self)->vr_knockdown != 0.0f);

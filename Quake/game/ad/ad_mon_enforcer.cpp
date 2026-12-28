@@ -176,6 +176,8 @@ constexpr int ad_monster_base_enforcer = 12378;
 constexpr int ad_monster_enforcer = 12379;
 constexpr int ad_monster_defender = 12380;
 constexpr int ad_monster_eliminator = 12381;
+constexpr int ad_EliminatorCheckAttack = 10273;
+constexpr int ad_DefenderCheckAttack = 10275;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -222,7 +224,7 @@ void ad_enforcer_fire (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_enforcer_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_enforcer_fire, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_enforcer_fire), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -260,7 +262,7 @@ void ad_defender_ssg ()
 	const FnFrame frame (fnum::ad_defender_ssg);
 	float t0;
 	// if (VR_AimCone_Wait(ad_defender_ssg, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_defender_ssg, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_defender_ssg), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -337,7 +339,7 @@ static void ad_def_atkgl6_act (Ent self)
 	float t0;
 	glm::vec3 v0;
 	// if (VR_AimCone_Wait(ad_def_atkgl6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_def_atkgl6, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_def_atkgl6), qk::VR_AIM_WIDE) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -363,7 +365,7 @@ void ad_eliminator_fire (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_eliminator_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_eliminator_fire, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eliminator_fire), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -422,26 +424,26 @@ void ad_enf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.2) ad_enf_paina1 ();
 			if (self->lip < 0.200000003f)
 			{
-				game::playFrame (G->ad_enf_paina1);
+				game::playFrame (game::Fn (fnum::ad_enf_paina1));
 				// else if (self.lip < 0.4) ad_enf_painb1 ();
 				return;
 			}
 			if (self->lip < 0.400000006f)
 			{
-				game::playFrame (G->ad_enf_painb1);
+				game::playFrame (game::Fn (fnum::ad_enf_painb1));
 				// else if (self.lip < 0.7) ad_enf_painc1 ();
 				return;
 			}
 			if (self->lip < 0.699999988f)
 			{
-				game::playFrame (G->ad_enf_painc1);
+				game::playFrame (game::Fn (fnum::ad_enf_painc1));
 				// else {
 				return;
 			}
 			// self.ad_pain_finished = time + 2;
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 			// ad_enf_paind1 ();
-			game::playFrame (G->ad_enf_paind1);
+			game::playFrame (game::Fn (fnum::ad_enf_paind1));
 			// };
 			return;
 		}
@@ -453,7 +455,7 @@ void ad_enf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_enf_paind1 ();
-			game::playFrame (G->ad_enf_paind1);
+			game::playFrame (game::Fn (fnum::ad_enf_paind1));
 		}
 		// };
 	}
@@ -504,12 +506,12 @@ void ad_enf_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_enf_die1);
+			game::playFrame (game::Fn (fnum::ad_enf_die1));
 			// };
 			return;
 		}
 		// else ad_enf_fdie1 ();
-		game::playFrame (G->ad_enf_fdie1);
+		game::playFrame (game::Fn (fnum::ad_enf_fdie1));
 	}
 	// };
 }
@@ -588,15 +590,15 @@ void ad_monster_base_enforcer ()
 		self.set (&qfields::ad_resist_rockets, 0.5f);
 	}
 	// self.ad_th_stand = ad_enf_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_enf_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_enf_stand1));
 	// self.ad_th_walk = ad_enf_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_enf_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_enf_walk1));
 	// self.ad_th_run = ad_enf_run1;
-	self.set (&qfields::ad_th_run, G->ad_enf_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_enf_run1));
 	// self.ad_th_pain = ad_enf_pain;
-	self.set (&qfields::ad_th_pain, G->ad_enf_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_enf_pain));
 	// self.ad_th_die = ad_enf_die;
-	self.set (&qfields::ad_th_die, G->ad_enf_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_enf_die));
 	// self.ad_classgroup = ad_CG_ENFORCER;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_ENFORCER);
 	// self.ad_classmove = ad_MON_MOVEWALK;
@@ -685,7 +687,7 @@ void ad_monster_enforcer ()
 	// precache_sound (ad_SOUND_LASER_HIT);
 	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 	// self.ad_th_missile = ad_enf_atk1;
-	game::self ().set (&qfields::ad_th_missile, G->ad_enf_atk1);
+	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_enf_atk1));
 	// ad_monster_base_enforcer();
 	qc::ad_monster_base_enforcer ();
 	// }
@@ -761,11 +763,11 @@ void ad_monster_defender ()
 	// precache_sound ("enforcer/def_ssg_fire.wav");
 	bi::precache_sound (qstr::enforcer_def_ssg_fire_wav);
 	// self.ad_th_missile = ad_def_atkgl1;
-	game::self ().set (&qfields::ad_th_missile, G->ad_def_atkgl1);
+	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_def_atkgl1));
 	// self.ad_th_melee = ad_def_atkssg1;
-	game::self ().set (&qfields::ad_th_melee, G->ad_def_atkssg1);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_def_atkssg1));
 	// self.ad_th_checkattack = ad_DefenderCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_DefenderCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DefenderCheckAttack));
 	// self.ad_bouncegrenade = ad_TRUE;
 	game::self ().set (&qfields::ad_bouncegrenade, 1.0f);
 	// self.ad_deathstring = " was destroyed by a Defender\n";
@@ -847,9 +849,9 @@ void ad_monster_eliminator ()
 	// precache_sound (ad_SOUND_PLASMA_HIT);
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
 	// self.ad_th_missile = ad_elim_atk1;
-	game::self ().set (&qfields::ad_th_missile, G->ad_elim_atk1);
+	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_elim_atk1));
 	// self.ad_th_checkattack = ad_EliminatorCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_EliminatorCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_EliminatorCheckAttack));
 	// self.ad_deathstring = " was assasinated by a Eliminator\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_assasinated_by_a_eliminator_nl);
 	// ad_monster_base_enforcer();
@@ -911,7 +913,7 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 	{fnum::ad_enf_atk11, 37, fnum::ad_enf_atk12}, // $attack7
 	{fnum::ad_enf_atk12, 38, fnum::ad_enf_atk13}, // $attack8
 	{fnum::ad_enf_atk13, 39, fnum::ad_enf_atk14, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack9
-	{fnum::ad_enf_atk14, 40, fnum::ad_enf_run1, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_SUB_CheckRefire (self, G->ad_enf_atk1); }}, // $attack10
+	{fnum::ad_enf_atk14, 40, fnum::ad_enf_run1, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_SUB_CheckRefire (self, game::Fn (fnum::ad_enf_atk1)); }}, // $attack10
 
 	// ad/ad_mon_enforcer.qc:137
 	{fnum::ad_def_atkssg1, 31, fnum::ad_def_atkssg2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_def_ssg_load_wav, 1.0f, qk::ATTN_NORM); }}, // $attack1
@@ -923,7 +925,7 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 	{fnum::ad_def_atkssg7, 37, fnum::ad_def_atkssg8}, // $attack7
 	{fnum::ad_def_atkssg8, 38, fnum::ad_def_atkssg9}, // $attack8
 	{fnum::ad_def_atkssg9, 39, fnum::ad_def_atkssg10, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack9
-	{fnum::ad_def_atkssg10, 40, fnum::ad_enf_run1, [] (Ent self) { QCPP_VM (); qc::ad_SUB_CheckRefire (self, G->ad_def_atkssg1); }}, // $attack10
+	{fnum::ad_def_atkssg10, 40, fnum::ad_enf_run1, [] (Ent self) { QCPP_VM (); qc::ad_SUB_CheckRefire (self, game::Fn (fnum::ad_def_atkssg1)); }}, // $attack10
 
 	// ad/ad_mon_enforcer.qc:150
 	{fnum::ad_def_atkgl1, 31, fnum::ad_def_atkgl2, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack1
@@ -951,7 +953,7 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 	{fnum::ad_elim_atk11, 37, fnum::ad_elim_atk12}, // $attack7
 	{fnum::ad_elim_atk12, 38, fnum::ad_elim_atk13}, // $attack8
 	{fnum::ad_elim_atk13, 39, fnum::ad_elim_atk14, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack9
-	{fnum::ad_elim_atk14, 40, fnum::ad_enf_run1, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_SUB_CheckRefire (self, G->ad_elim_atk1); }}, // $attack10
+	{fnum::ad_elim_atk14, 40, fnum::ad_enf_run1, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_SUB_CheckRefire (self, game::Fn (fnum::ad_elim_atk1)); }}, // $attack10
 
 	// ad/ad_mon_enforcer.qc:212
 	{fnum::ad_enf_paina1, 66, fnum::ad_enf_paina2}, // $paina1

@@ -45,6 +45,10 @@ constexpr int mge2m2_rune_pickup_fixer_use = 1833;
 constexpr int mge2m2_rune_pickup_fixer = 1834;
 constexpr int misc_rune_indicator_use = 1835;
 constexpr int misc_rune_indicator = 1836;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int SUB_UseTargets = 893;
+constexpr int door_use = 2382;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -397,7 +401,7 @@ void MG1_item_sigil (Ent self)
 	}
 	self.set (&qfields::netname, game::Str (ternary_77507));
 	// self.handtouch = MG1_sigil_touch;
-	self.set (&qfields::handtouch, G->MG1_sigil_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::MG1_sigil_touch));
 	// setsize(self, '-16 -16 -24', '16 16 32'); StartItem();
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	qc::StartItem (self);
@@ -415,9 +419,9 @@ void MG1_ElectrodePressed (Ent self)
 	// self.MG1_electrode_pressed = TRUE;
 	self.set (&qfields::MG1_electrode_pressed, 1.0f);
 	// self.touch = SUB_Null; self.handtouch = SUB_Null; self.vr_wpntouch = SUB_Null;
-	self.set (&qfields::touch, G->SUB_Null);
-	self.set (&qfields::handtouch, G->SUB_Null);
-	self.set (&qfields::vr_wpntouch, G->SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
+	self.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
+	self.set (&qfields::vr_wpntouch, game::Fn (fnum::SUB_Null));
 	// entity t = find(world, classname, "mge2m2_electrode_target");
 	t = bi::find (G->world, fld::classname, qstr::mge2m2_electrode_target).ofs ();
 	// while(t) {
@@ -429,7 +433,7 @@ void MG1_ElectrodePressed (Ent self)
 		// if(t.cnt == self.cnt) { t.think = SUB_Remove; t.nextthink = time + 0.1; }
 		if (E (t)->cnt == self->cnt)
 		{
-			Ent (t).set (&qfields::think, G->SUB_Remove);
+			Ent (t).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 			Ent (t).set (&qfields::nextthink, G->time + 0.100000001f);
 		}
 		// t = find(t, classname, "mge2m2_electrode_target");
@@ -496,7 +500,7 @@ void mge2m2_rune_egg_opener_use ()
 		t0 = QI (QCPP_SEQ (E (t)->classname, qstr::door));
 		if (t0)
 		{
-			t1 = QI (E (t)->use == G->door_use);
+			t1 = QI (E (t)->use == game::Fn (fnum::door_use));
 		}
 		if (QF (t0) && QF (t1))
 		{
@@ -539,7 +543,7 @@ void mge2m2_rune_egg_opener (Ent self)
 		bi::remove (self);
 		return;
 	}
-	self.set (&qfields::use, G->mge2m2_rune_egg_opener_use);
+	self.set (&qfields::use, game::Fn (fnum::mge2m2_rune_egg_opener_use));
 }
 
 // vr_mg_hub.qc:109
@@ -564,7 +568,7 @@ void mge2m2_rune_pickup_fixer_use (Ent self)
 		// rune.MG1_rune_locked = locked;
 		Ent (rune).set (&qfields::MG1_rune_locked, locked);
 		// rune.carry_use = MG1_sigil_touch;
-		Ent (rune).set (&qfields::carry_use, G->MG1_sigil_touch);
+		Ent (rune).set (&qfields::carry_use, game::Fn (fnum::MG1_sigil_touch));
 		// rune = find(rune, classname, "item_sigil");
 		rune = bi::find (Ent (rune), fld::classname, qstr::item_sigil).ofs ();
 	}
@@ -589,8 +593,8 @@ void mge2m2_rune_pickup_fixer (Ent self)
 		return;
 	}
 	// self.use = mge2m2_rune_pickup_fixer_use; self.think = mge2m2_rune_pickup_fixer_use; self.nextthink = time + 0.8;
-	self.set (&qfields::use, G->mge2m2_rune_pickup_fixer_use);
-	self.set (&qfields::think, G->mge2m2_rune_pickup_fixer_use);
+	self.set (&qfields::use, game::Fn (fnum::mge2m2_rune_pickup_fixer_use));
+	self.set (&qfields::think, game::Fn (fnum::mge2m2_rune_pickup_fixer_use));
 	self.set (&qfields::nextthink, G->time + 0.800000012f);
 	// };
 }
@@ -697,12 +701,12 @@ void misc_rune_indicator (Ent self)
 	// setmodel (self, mdl);
 	bi::setmodel (self, Str (mdl));
 	// self.use = misc_rune_indicator_use;
-	self.set (&qfields::use, G->misc_rune_indicator_use);
+	self.set (&qfields::use, game::Fn (fnum::misc_rune_indicator_use));
 	// if(((self.spawnflags & serverflags) == self.spawnflags) || active )
 	if (((float)((int)self->spawnflags & (int)G->serverflags) == self->spawnflags) || active)
 	{
 		// self.think = SUB_UseTargets;
-		self.set (&qfields::think, G->SUB_UseTargets);
+		self.set (&qfields::think, game::Fn (fnum::SUB_UseTargets));
 		// self.nextthink = time + 0.2;
 		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// }

@@ -18,36 +18,10 @@ struct qgv_ad_ad_func_doors
 	game::Str ad_string_null; // 23893
 	int _23894[1];
 	game::Ent ad_activator; // 23895
-	int _23896[128];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[799];
+	int _23896[928];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[16];
 	int ad_SOUND_TALK; // 24841
-	int _24842[650];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1871];
-	game::Fn ad_trigger_counter_use; // 27364
-	int _27365[65];
-	game::Fn ad_func_door_trigger_touch; // 27430
-	int _27431[2];
-	game::Fn ad_func_door_final_setup; // 27433
-	game::Fn ad_func_door_link; // 27434
-	game::Fn ad_func_door_hit_bottom; // 27435
-	game::Fn ad_func_door_go_down; // 27436
-	game::Fn ad_func_door_hit_top; // 27437
-	int _27438[2];
-	game::Fn ad_func_door_use; // 27440
-	game::Fn ad_func_door_killed; // 27441
-	game::Fn ad_func_door_touch; // 27442
-	game::Fn ad_func_door_on; // 27443
-	game::Fn ad_func_door_off; // 27444
-	game::Fn ad_func_door_disable; // 27445
-	game::Fn ad_func_door_reset; // 27446
-	game::Fn ad_func_door_blocked; // 27447
-	game::Fn ad_trigger_doorstate_use; // 27448
-	game::Fn ad_trigger_doorstate_delay; // 27449
-	game::Fn ad_trigger_doorstate_setup; // 27450
 };
 
 #endif

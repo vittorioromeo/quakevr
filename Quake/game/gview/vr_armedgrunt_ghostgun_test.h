@@ -21,9 +21,7 @@ struct qgv_vr_armedgrunt_ghostgun_test
 	int _1690[1247];
 	float cvarh_vr_knockdown_time_max; // 2937
 	float cvarh_vr_knockdown_time_min; // 2938
-	int _2939[20248];
-	game::Fn VR_Knockdown_Think; // 23187
-	int _23188[14536];
+	int _2939[34785];
 	float vr_ag_rf_fired; // 37724
 	int _37725[1668];
 	float vr_agt_step; // 39393

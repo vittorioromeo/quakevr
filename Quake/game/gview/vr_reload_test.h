@@ -36,9 +36,7 @@ struct qgv_vr_reload_test
 	float cvarh_vr_reload_ssg_open_angle; // 3332
 	int _3333[4];
 	float cvarh_vr_reload_test; // 3337
-	int _3338[2178];
-	game::Fn SUB_Remove; // 5516
-	int _5517[773];
+	int _3338[2952];
 	float vr_carry_quiet; // 6290
 	int _6291[1954];
 	int VR_RELOAD_MULTI_; // 8245
@@ -59,8 +57,6 @@ struct qgv_vr_reload_test
 	float vr_rt_pc_from; // 8543
 	game::Ent vr_rt_pc_mag; // 8544
 	game::Ent vr_rt_pc_watch; // 8545
-	int _8546[1];
-	game::Fn VR_Reload_TestPouchCatchWatch; // 8547
 };
 
 #endif

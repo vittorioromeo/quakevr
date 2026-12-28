@@ -68,6 +68,11 @@ constexpr int ad_MonsterGrenadeSpeed = 10257;
 constexpr int ad_MonsterFireGrenade = 10258;
 constexpr int ad_Touch_ShellCasing = 10259;
 constexpr int ad_Launch_ShellCasing = 10260;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_model_fade = 9780;
+constexpr int ad_Custom_ParticleTrail = 10072;
+constexpr int ad_Hatch_Egg = 10215;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -169,7 +174,7 @@ void ad_Particle_Bullet (Ent self)
 		bi::particle (self->origin, self->oldorigin, self->lip, t0);
 	}
 	// self.think = ad_Particle_Bullet;
-	self.set (&qfields::think, G->ad_Particle_Bullet);
+	self.set (&qfields::think, game::Fn (fnum::ad_Particle_Bullet));
 	// self.nextthink = time + self.speed;
 	self.set (&qfields::nextthink, G->time + self->speed);
 	// };
@@ -374,7 +379,7 @@ void ad_Launch_Bullet (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	}
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_BBOX);
 	// ad_newmis.touch = ad_Touch_Bullet;     // touch function
-	G->ad_newmis.set (&qfields::touch, G->ad_Touch_Bullet);
+	G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_Bullet));
 	// ad_newmis.waitmin = 0;        // Touch function active
 	G->ad_newmis.set (&qfields::waitmin, 0.0f);
 	// if (ad_proj_type == ad_CT_PROJ_TRACE || ad_proj_type == ad_CT_PROJ_TRACEPART) {
@@ -396,7 +401,7 @@ void ad_Launch_Bullet (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 		}
 		G->ad_newmis.set (&qfields::speed, 0.0199999996f);
 		// ad_newmis.think = ad_Particle_Bullet;    // Particle trail
-		G->ad_newmis.set (&qfields::think, G->ad_Particle_Bullet);
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Particle_Bullet));
 		// ad_newmis.nextthink = time + ad_newmis.speed;
 		G->ad_newmis.set (&qfields::nextthink, G->time + E (G->ad_newmis)->speed);
 		// else {
@@ -404,7 +409,7 @@ void ad_Launch_Bullet (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	}
 	else
 	{
-		G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// ad_newmis.nextthink = time + ad_LIFE_SHELLS; // Stop projectile going forever
 		G->ad_newmis.set (&qfields::nextthink, G->time + qk::ad_LIFE_SHELLS);
 		// ad_newmis.mdl = ad_MODEL_PROJ_DIAM2;
@@ -591,7 +596,7 @@ void ad_Particle_Plasma (Ent self)
 			}
 		}
 	}
-	self.set (&qfields::think, G->ad_Particle_Plasma);
+	self.set (&qfields::think, game::Fn (fnum::ad_Particle_Plasma));
 	// self.nextthink = time + self.speed;
 	self.set (&qfields::nextthink, G->time + self->speed);
 	// };
@@ -926,7 +931,7 @@ void ad_launch_plasma (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_BBOX);
 	qc::VR_Proj_Mark (G->ad_newmis);
 	// ad_newmis.touch = ad_Touch_PlasmaProjectile;
-	G->ad_newmis.set (&qfields::touch, G->ad_Touch_PlasmaProjectile);
+	G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_PlasmaProjectile));
 	// ad_newmis.ad_attack_finished = time + ad_LIFE_PROJECTILE;
 	G->ad_newmis.set (&qfields::ad_attack_finished, G->time + qk::ad_LIFE_PROJECTILE);
 	// ad_newmis.ad_poisonous = ad_newmis.owner.ad_poisonous;
@@ -1113,7 +1118,7 @@ void ad_launch_plasma (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	// ad_newmis.speed = 0.02;     // Next function interval (very high tick)
 	G->ad_newmis.set (&qfields::speed, 0.0199999996f);
 	// ad_newmis.think = ad_Particle_Plasma;   // Particle trail
-	G->ad_newmis.set (&qfields::think, G->ad_Particle_Plasma);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Particle_Plasma));
 	// ad_newmis.nextthink = time + ad_newmis.speed;
 	G->ad_newmis.set (&qfields::nextthink, G->time + E (G->ad_newmis)->speed);
 	// ad_newmis.velocity = ad_dir * ad_newmis.ad_attack_speed;
@@ -1156,7 +1161,7 @@ void ad_Think_Projectile (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_Think_Projectile;
-	self.set (&qfields::think, G->ad_Think_Projectile);
+	self.set (&qfields::think, game::Fn (fnum::ad_Think_Projectile));
 	// };
 }
 
@@ -1207,7 +1212,7 @@ void ad_Touch_Projectile ()
 	}
 	qc::VR_Proj_Begin (game::self (), ternary, 0.0f);
 	// self.touch = ad_SUB_Null;
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.movetype = ad_MOVETYPE_NONE;
 	game::self ().set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -1602,11 +1607,11 @@ void ad_Touch_Projectile ()
 			// self.solid = ad_SOLID_BBOX;
 			game::self ().set (&qfields::solid, qk::SOLID_BBOX);
 			// self.touch = ad_Touch_Projectile;
-			game::self ().set (&qfields::touch, G->ad_Touch_Projectile);
+			game::self ().set (&qfields::touch, game::Fn (fnum::ad_Touch_Projectile));
 			// self.nextthink = time + 0.1;
 			game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 			// self.think = ad_Think_Projectile;
-			game::self ().set (&qfields::think, G->ad_Think_Projectile);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_Think_Projectile));
 			// return;
 			return;
 		}
@@ -1668,7 +1673,7 @@ void ad_Touch_Projectile ()
 			// self.ltime = self.nextthink;
 			game::self ().set (&qfields::ltime, E (G->self)->nextthink);
 			// self.think = ad_model_fade;
-			game::self ().set (&qfields::think, G->ad_model_fade);
+			game::self ().set (&qfields::think, game::Fn (fnum::ad_model_fade));
 			// return;
 			return;
 		}
@@ -1844,11 +1849,11 @@ void ad_launch_projectile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float a
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_BBOX);
 	qc::VR_Proj_Mark (G->ad_newmis);
 	// ad_newmis.touch = ad_Touch_Projectile;
-	G->ad_newmis.set (&qfields::touch, G->ad_Touch_Projectile);
+	G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_Projectile));
 	// ad_newmis.nextthink = time + ad_LIFE_PROJECTILE;
 	G->ad_newmis.set (&qfields::nextthink, G->time + qk::ad_LIFE_PROJECTILE);
 	// ad_newmis.think = ad_SUB_Remove;
-	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// ad_newmis.ad_poisonous = ad_newmis.owner.ad_poisonous;
 	G->ad_newmis.set (&qfields::ad_poisonous, E (E (G->ad_newmis)->owner)->ad_poisonous);
 	// if (ad_proj_type == ad_CT_PROJ_NG) setmodel (ad_newmis, ad_MODEL_PROJ_NG);
@@ -1931,7 +1936,7 @@ void ad_launch_projectile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float a
 			// ad_newmis.nextthink = time + 0.1;
 			G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 			// ad_newmis.think = ad_Think_Projectile;
-			G->ad_newmis.set (&qfields::think, G->ad_Think_Projectile);
+			G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Think_Projectile));
 		}
 		// if (ad_newmis.ad_poisonous) setmodel (ad_newmis, ad_MODEL_PROJ_LASERGRN);
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
@@ -2372,7 +2377,7 @@ void ad_Steer_HomingMissile (Ent self)
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = ad_Steer_HomingMissile;
-	self.set (&qfields::think, G->ad_Steer_HomingMissile);
+	self.set (&qfields::think, game::Fn (fnum::ad_Steer_HomingMissile));
 	// };
 }
 
@@ -2425,11 +2430,11 @@ void ad_Launch_HomingMissile (Ent self, glm::vec3 ad_orgofs, glm::vec3 ad_targof
 	// ad_newmis.solid = ad_SOLID_BBOX;
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_BBOX);
 	// ad_newmis.touch = ad_Touch_HomingMissile;
-	G->ad_newmis.set (&qfields::touch, G->ad_Touch_HomingMissile);
+	G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_HomingMissile));
 	// ad_newmis.nextthink = ad_flytime + time;
 	G->ad_newmis.set (&qfields::nextthink, ad_flytime + G->time);
 	// ad_newmis.think = ad_Steer_HomingMissile;
-	G->ad_newmis.set (&qfields::think, G->ad_Steer_HomingMissile);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Steer_HomingMissile));
 	// ad_newmis.ad_attack_speed = ad_proj_speed;
 	G->ad_newmis.set (&qfields::ad_attack_speed, ad_proj_speed);
 	// if (self.ad_no_trackondeath == ad_NEGATIVE) ad_newmis.ad_no_trackondeath = ad_FALSE;
@@ -2563,7 +2568,7 @@ void ad_Touch_Missile ()
 	t0 = E (G->self)->ad_classtype == qk::ad_CT_PROJ_SKULLW;
 	if (QI (t0))
 	{
-		t1 = QI (E (G->self)->ad_th_updmissile != G->ad_SUB_Null);
+		t1 = QI (E (G->self)->ad_th_updmissile != game::Fn (fnum::ad_SUB_Null));
 	}
 	if (t0 && QF (t1))
 	{
@@ -2997,7 +3002,7 @@ void ad_Steer_LimitedMissile (Ent self)
 		self.set (&qfields::ad_attack_disabled, 1.0f);
 	}
 	// self.think = ad_Steer_LimitedMissile;
-	self.set (&qfields::think, G->ad_Steer_LimitedMissile);
+	self.set (&qfields::think, game::Fn (fnum::ad_Steer_LimitedMissile));
 	// self.nextthink =  time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.count = self.count + 1;
@@ -3129,7 +3134,7 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_BBOX);
 	qc::VR_Proj_Mark (G->ad_newmis);
 	// ad_newmis.touch = ad_Touch_Missile;    // Default touch/impact
-	G->ad_newmis.set (&qfields::touch, G->ad_Touch_Missile);
+	G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_Missile));
 	// ad_newmis.height = ad_EXPLODE_SMALL;    // Default impact sound
 	G->ad_newmis.set (&qfields::height, qk::ad_EXPLODE_SMALL);
 	// ad_newmis.ad_attack_speed = ad_newmis.ad_attack_maxspeed = ad_proj_speed; // current/max speed
@@ -3142,7 +3147,7 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	// ad_newmis.nextthink = ad_newmis.ad_attack_finished; // End of projectile life
 	G->ad_newmis.set (&qfields::nextthink, E (G->ad_newmis)->ad_attack_finished);
 	// ad_newmis.think = ad_SUB_Remove;
-	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// if (ad_proj_type == ad_CT_PROJ_ROCKET) setmodel(ad_newmis, ad_MODEL_PROJ_ROCKET);
 	if (ad_proj_type == qk::ad_CT_PROJ_ROCKET)
 	{
@@ -3193,7 +3198,7 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 		{
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SWSKULL));
 			// ad_newmis.ad_th_updmissile = ad_SUB_Null;
-			G->ad_newmis.set (&qfields::ad_th_updmissile, G->ad_SUB_Null);
+			G->ad_newmis.set (&qfields::ad_th_updmissile, game::Fn (fnum::ad_SUB_Null));
 			// else if (ad_proj_type == ad_CT_PROJ_DGUARDQ) {
 		}
 	}
@@ -3478,7 +3483,7 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 		if (E (G->ad_newmis)->ad_part_qctrail == 1.0f)
 		{
 			// ad_newmis.ad_part_secfunc = ad_Steer_LimitedMissile;
-			G->ad_newmis.set (&qfields::ad_part_secfunc, G->ad_Steer_LimitedMissile);
+			G->ad_newmis.set (&qfields::ad_part_secfunc, game::Fn (fnum::ad_Steer_LimitedMissile));
 			// ad_newmis.ad_part_sectimer = time + 0.1;
 			G->ad_newmis.set (&qfields::ad_part_sectimer, G->time + 0.100000001f);
 			// else {
@@ -3486,7 +3491,7 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 		}
 		else
 		{
-			G->ad_newmis.set (&qfields::think, G->ad_Steer_LimitedMissile);
+			G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Steer_LimitedMissile));
 			// ad_newmis.nextthink = time + 0.1;
 			G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 			// ad_newmis.velocity = ad_dir * ad_newmis.ad_attack_maxspeed;
@@ -3526,7 +3531,7 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 		// ad_Default_ParticleTrail(ad_newmis);
 		qc::ad_Default_ParticleTrail (G->ad_newmis);
 		// ad_newmis.think = ad_Custom_ParticleTrail;
-		G->ad_newmis.set (&qfields::think, G->ad_Custom_ParticleTrail);
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Custom_ParticleTrail));
 		// ad_newmis.nextthink = time + 0.02;
 		G->ad_newmis.set (&qfields::nextthink, G->time + 0.0199999996f);
 	}
@@ -3548,7 +3553,7 @@ void ad_Explode_Grenade ()
 		return;
 	}
 	// self.touch = ad_SUB_Null;
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.state = ad_STATE_DISABLED;
 	game::self ().set (&qfields::state, qk::ad_STATE_DISABLED);
 	// if (self.ad_classtype == ad_CT_PROJ_GLMON) self.dmg = ad_DAMAGE_MONGRENADE;
@@ -3842,11 +3847,11 @@ void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_BBOX);
 	qc::VR_Proj_Mark (G->ad_newmis);
 	// ad_newmis.touch = ad_Touch_Grenade;
-	G->ad_newmis.set (&qfields::touch, G->ad_Touch_Grenade);
+	G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_Grenade));
 	// ad_newmis.nextthink = time + ad_LIFE_GRENADE;
 	G->ad_newmis.set (&qfields::nextthink, G->time + qk::ad_LIFE_GRENADE);
 	// ad_newmis.think = ad_Explode_Grenade;
-	G->ad_newmis.set (&qfields::think, G->ad_Explode_Grenade);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Explode_Grenade));
 	// ad_newmis.noise = "weapons/bounce.wav";
 	G->ad_newmis.set (&qfields::noise, qstr::weapons_bounce_wav);
 	// ad_newmis.ad_bbmins = ad_newmis.ad_bbmaxs = ad_VEC_ORIGIN;
@@ -3920,7 +3925,7 @@ void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 		// ad_newmis.frame = self.ad_attachment.frame; // Current ball size (frame)
 		G->ad_newmis.set (&qfields::frame, E (self->ad_attachment)->frame);
 		// ad_newmis.think = ad_Hatch_Egg;    // Eventually hatch
-		G->ad_newmis.set (&qfields::think, G->ad_Hatch_Egg);
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Hatch_Egg));
 		// ad_newmis.nextthink = time + ad_LIFE_EGG;  // Short timer
 		G->ad_newmis.set (&qfields::nextthink, G->time + qk::ad_LIFE_EGG);
 		// else if (ad_proj_type == ad_CT_PROJ_SPID) {
@@ -4007,9 +4012,9 @@ void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 		// setmodel(ad_newmis, ad_MODEL_PROJ_SHELLC);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHELLC));
 		// ad_newmis.touch = ad_Touch_ShellCasing;
-		G->ad_newmis.set (&qfields::touch, G->ad_Touch_ShellCasing);
+		G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_ShellCasing));
 		// ad_newmis.think = ad_model_fade;
-		G->ad_newmis.set (&qfields::think, G->ad_model_fade);
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_model_fade));
 		// ad_newmis.nextthink = time + random() + ad_LIFE_SHELLS;
 		F (OFS_RETURN) = qbi::random ();
 		G->ad_newmis.set (&qfields::nextthink, (G->time + F (OFS_RETURN)) + qk::ad_LIFE_SHELLS);
@@ -4025,11 +4030,11 @@ void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	if (t0 || (ad_proj_type == qk::ad_CT_PROJ_FLESH))
 	{
 		// ad_newmis.touch = ad_Touch_Projectile;
-		G->ad_newmis.set (&qfields::touch, G->ad_Touch_Projectile);
+		G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_Projectile));
 		// ad_newmis.nextthink = time + ad_LIFE_PROJECTILE;
 		G->ad_newmis.set (&qfields::nextthink, G->time + qk::ad_LIFE_PROJECTILE);
 		// ad_newmis.think = ad_SUB_Remove;
-		G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// ad_newmis.ad_bodyfadeaway = ad_TRUE;
 		G->ad_newmis.set (&qfields::ad_bodyfadeaway, 1.0f);
 	}
@@ -4148,7 +4153,7 @@ void ad_Touch_ShellCasing (Ent self)
 		return;
 	}
 	// self.touch = ad_SUB_Null;
-	self.set (&qfields::touch, G->ad_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// if (random() < 0.5)
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))

@@ -24,12 +24,6 @@ struct qgv_honey_items
 	game::Ent activator; // 682
 	int _683[60];
 	float item_taken; // 743
-	int _744[4672];
-	game::Fn SUB_regen; // 5416
-	int _5417[97];
-	game::Fn SUB_Null; // 5514
-	int _5515[16517];
-	game::Fn item_spawn; // 22032
 };
 
 #endif

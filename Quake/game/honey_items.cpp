@@ -31,6 +31,8 @@ namespace fnum
 constexpr int itemTouch = 8334;
 constexpr int item_spawn = 8335;
 constexpr int item_unspawn = 8336;
+constexpr int SUB_regen = 792;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -120,7 +122,7 @@ void itemTouch ()
 			}
 			else
 			{
-				game::self ().set (&qfields::think, G->SUB_Null);
+				game::self ().set (&qfields::think, game::Fn (fnum::SUB_Null));
 				// if(self.wait && self.solid == SOLID_NOT) {
 			}
 		}
@@ -136,7 +138,7 @@ void itemTouch ()
 		// self.nextthink2 = time + self.wait;
 		game::self ().set (&qfields::nextthink2, G->time + E (G->self)->wait);
 		// self.think2 = SUB_regen;
-		game::self ().set (&qfields::think2, G->SUB_regen);
+		game::self ().set (&qfields::think2, game::Fn (fnum::SUB_regen));
 	}
 	// if(item_taken == ITEM_TAKEN_FIRED)
 	if (G->item_taken == qk::ITEM_TAKEN_FIRED)
@@ -159,7 +161,7 @@ void item_spawn (Ent self)
 	float ternary;
 	glm::vec3 lo, hi;
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// self.model = self.mdl;
 	self.set (&qfields::model, self->mdl);
 	// self.solid = self.vr_unspawned_solid ? self.vr_unspawned_solid : SOLID_TRIGGER;
@@ -216,7 +218,7 @@ void item_unspawn (Ent self)
 	// setorigin(self, self.origin); // out of the server's lists until it comes
 	bi::setorigin (self, self->origin);
 	// self.use = item_spawn;
-	self.set (&qfields::use, G->item_spawn);
+	self.set (&qfields::use, game::Fn (fnum::item_spawn));
 	// }
 }
 } // namespace qc

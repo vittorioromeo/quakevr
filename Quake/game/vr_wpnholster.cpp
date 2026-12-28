@@ -536,7 +536,7 @@ void wpnthrow_think ()
 		// VR_AxeStick_Think(); // stuck in something by its blade (vr_axestick.qc)
 		qc::VR_AxeStick_Think ();
 		// if(self.think == wpnthrow_think)
-		if (E (G->self)->think == G->wpnthrow_think)
+		if (E (G->self)->think == game::Fn (fnum::wpnthrow_think))
 		{
 			// self.nextthink = (self.vr_stick_kind == 2 && VR_Embed_Held(self)) ? time : time + 0.02; // (2: AXESTICK_PROP)
 			if (E (G->self)->vr_stick_kind == 2.0f && qc::VR_Embed_Held (G->self))
@@ -1543,9 +1543,9 @@ void MakeThrown ()
 	// newmis.angles_x = newmis.angles_x * -1;
 	QSETF (newmis, fld::angles, 206863, E (newmis)->angles.x * -1.0f);
 	// newmis.touch = wpnthrow_touch;
-	Ent (newmis).set (&qfields::touch, G->wpnthrow_touch);
+	Ent (newmis).set (&qfields::touch, game::Fn (fnum::wpnthrow_touch));
 	// newmis.handtouch = wpnthrow_handtouch;
-	Ent (newmis).set (&qfields::handtouch, G->wpnthrow_handtouch);
+	Ent (newmis).set (&qfields::handtouch, game::Fn (fnum::wpnthrow_handtouch));
 	// newmis.classname = "thrown_weapon";
 	Ent (newmis).set (&qfields::classname, qstr::thrown_weapon);
 	// newmis.netname = WeaponNameOf(xWeapon, xWeaponFlags);
@@ -1557,7 +1557,7 @@ void MakeThrown ()
 	// newmis.ammocounter = 0; // water frame counter
 	Ent (newmis).set (&qfields::ammocounter, 0.0f);
 	// newmis.think = wpnthrow_think;
-	Ent (newmis).set (&qfields::think, G->wpnthrow_think);
+	Ent (newmis).set (&qfields::think, game::Fn (fnum::wpnthrow_think));
 	// newmis.nextthink = time + 0.02;
 	Ent (newmis).set (&qfields::nextthink, G->time + 0.0199999996f);
 	// SetThrownWeaponTimeout(newmis, time + VR_WPN_DM_LIFETIME); // removal time (timeout) in deathmatch

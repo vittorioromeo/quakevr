@@ -208,6 +208,9 @@ constexpr int hknight_melee = 5498;
 constexpr int hknight_pause = 5499;
 constexpr int hknight_pause1 = 5500;
 constexpr int monster_hell_knight = 5501;
+constexpr int FoundTarget = 629;
+constexpr int SUB_Null = 879;
+constexpr int hell_knight_start = 8388;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -368,7 +371,7 @@ void CheckForCharge (Ent self)
 	// SUB_AttackFinished (2);
 	qc::SUB_AttackFinished (self, 2.0f);
 	// hknight_char_a1();
-	game::playFrame (G->hknight_char_a1, self);
+	game::playFrame (game::Fn (fnum::hknight_char_a1), self);
 	// };
 }
 
@@ -384,7 +387,7 @@ void CheckContinueCharge ()
 		// SUB_AttackFinished (3);
 		qc::SUB_AttackFinished (game::self (), 3.0f);
 		// hknight_run1();
-		game::playFrame (G->hknight_run1);
+		game::playFrame (game::Fn (fnum::hknight_run1));
 		// return;        // done charging
 		return;
 	}
@@ -513,12 +516,12 @@ void hknight_die ()
 	if (QI (t0))
 	{
 		// hknight_die1();
-		game::playFrame (G->hknight_die1, self);
+		game::playFrame (game::Fn (fnum::hknight_die1), self);
 		// };
 		return;
 	}
 	// hknight_dieb1();
-	game::playFrame (G->hknight_dieb1);
+	game::playFrame (game::Fn (fnum::hknight_dieb1));
 	// };
 }
 
@@ -529,7 +532,7 @@ static void hknight_magicc6_act (Ent)
 	// void()    hknight_magicc6 =[    $magicc6,    hknight_magicc7    ] {
 	bool t0;
 	// if(VR_AimCone_Wait(hknight_magicc6, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->hknight_magicc6, qk::VR_AIM_WIDE) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::hknight_magicc6), qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -592,7 +595,7 @@ void hknight_pain (Ent self, Ent, float damage)
 	if ((G->time - self->pain_finished) > 5.0f)
 	{
 		// hknight_pain1();
-		game::playFrame (G->hknight_pain1, self);
+		game::playFrame (game::Fn (fnum::hknight_pain1), self);
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// return;
@@ -608,7 +611,7 @@ void hknight_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// hknight_pain1();
-	game::playFrame (G->hknight_pain1, self);
+	game::playFrame (game::Fn (fnum::hknight_pain1), self);
 	// };
 }
 
@@ -625,7 +628,7 @@ void hknight_melee (Ent self)
 	if (G->hknight_type == 1.0f)
 	{
 		// hknight_slice1();
-		game::playFrame (G->hknight_slice1, self);
+		game::playFrame (game::Fn (fnum::hknight_slice1), self);
 		// };
 		return;
 	}
@@ -633,7 +636,7 @@ void hknight_melee (Ent self)
 	if (G->hknight_type == 2.0f)
 	{
 		// hknight_smash1();
-		game::playFrame (G->hknight_smash1, self);
+		game::playFrame (game::Fn (fnum::hknight_smash1), self);
 		// };
 		return;
 	}
@@ -641,7 +644,7 @@ void hknight_melee (Ent self)
 	if (G->hknight_type == 3.0f)
 	{
 		// hknight_watk1();
-		game::playFrame (G->hknight_watk1, self);
+		game::playFrame (game::Fn (fnum::hknight_watk1), self);
 		// hknight_type = 0;
 		G->hknight_type = 0.0f;
 	}
@@ -659,27 +662,27 @@ void hknight_pause (Ent self)
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.th_stand = hknight_stand1;
-	self.set (&qfields::th_stand, G->hknight_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::hknight_stand1));
 	// self.th_walk = hknight_walk1;
-	self.set (&qfields::th_walk, G->hknight_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::hknight_walk1));
 	// self.th_run = hknight_run1;
-	self.set (&qfields::th_run, G->hknight_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::hknight_run1));
 	// self.th_melee = hknight_melee;
-	self.set (&qfields::th_melee, G->hknight_melee);
+	self.set (&qfields::th_melee, game::Fn (fnum::hknight_melee));
 	// self.th_missile = hknight_magicc1;
-	self.set (&qfields::th_missile, G->hknight_magicc1);
+	self.set (&qfields::th_missile, game::Fn (fnum::hknight_magicc1));
 	// self.th_pain = hknight_pain;
-	self.set (&qfields::th_pain, G->hknight_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::hknight_pain));
 	// self.th_die = hknight_die;
-	self.set (&qfields::th_die, G->hknight_die);
+	self.set (&qfields::th_die, game::Fn (fnum::hknight_die));
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = FoundTarget;
-	self.set (&qfields::think, G->FoundTarget);
+	self.set (&qfields::think, game::Fn (fnum::FoundTarget));
 	// self.delay = 0;
 	self.set (&qfields::delay, 0.0f);
 	// };
@@ -693,9 +696,9 @@ void hknight_pause1 (Ent self)
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.use = hknight_pause;
-	self.set (&qfields::use, G->hknight_pause);
+	self.set (&qfields::use, game::Fn (fnum::hknight_pause));
 	// self.think = hknight_pause1;
-	self.set (&qfields::think, G->hknight_pause1);
+	self.set (&qfields::think, game::Fn (fnum::hknight_pause1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -809,7 +812,7 @@ void monster_hell_knight ()
 	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = hell_knight_start;
-		game::self ().set (&qfields::use, G->hell_knight_start);
+		game::self ().set (&qfields::use, game::Fn (fnum::hell_knight_start));
 		// return;
 		return;
 	}
@@ -849,32 +852,32 @@ void monster_hell_knight ()
 			return;
 		}
 		// self.use = hknight_pause;
-		game::self ().set (&qfields::use, G->hknight_pause);
+		game::self ().set (&qfields::use, game::Fn (fnum::hknight_pause));
 		// self.th_stand = hknight_pause1;
-		game::self ().set (&qfields::th_stand, G->hknight_pause1);
+		game::self ().set (&qfields::th_stand, game::Fn (fnum::hknight_pause1));
 		// self.th_walk = hknight_pause1;
-		game::self ().set (&qfields::th_walk, G->hknight_pause1);
+		game::self ().set (&qfields::th_walk, game::Fn (fnum::hknight_pause1));
 		// self.th_run = hknight_pause1;
-		game::self ().set (&qfields::th_run, G->hknight_pause1);
+		game::self ().set (&qfields::th_run, game::Fn (fnum::hknight_pause1));
 		// walkmonster_start();
 		qc::walkmonster_start (game::self ());
 		// };
 		return;
 	}
 	// self.th_stand = hknight_stand1;
-	game::self ().set (&qfields::th_stand, G->hknight_stand1);
+	game::self ().set (&qfields::th_stand, game::Fn (fnum::hknight_stand1));
 	// self.th_walk = hknight_walk1;
-	game::self ().set (&qfields::th_walk, G->hknight_walk1);
+	game::self ().set (&qfields::th_walk, game::Fn (fnum::hknight_walk1));
 	// self.th_run = hknight_run1;
-	game::self ().set (&qfields::th_run, G->hknight_run1);
+	game::self ().set (&qfields::th_run, game::Fn (fnum::hknight_run1));
 	// self.th_melee = hknight_melee;
-	game::self ().set (&qfields::th_melee, G->hknight_melee);
+	game::self ().set (&qfields::th_melee, game::Fn (fnum::hknight_melee));
 	// self.th_missile = hknight_magicc1;
-	game::self ().set (&qfields::th_missile, G->hknight_magicc1);
+	game::self ().set (&qfields::th_missile, game::Fn (fnum::hknight_magicc1));
 	// self.th_pain = hknight_pain;
-	game::self ().set (&qfields::th_pain, G->hknight_pain);
+	game::self ().set (&qfields::th_pain, game::Fn (fnum::hknight_pain));
 	// self.th_die = hknight_die;
-	game::self ().set (&qfields::th_die, G->hknight_die);
+	game::self ().set (&qfields::th_die, game::Fn (fnum::hknight_die));
 	// walkmonster_start();
 	qc::walkmonster_start (game::self ());
 	// };

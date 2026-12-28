@@ -12,11 +12,6 @@ struct qgv_hip_clock_test
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[11880];
-	game::Fn light_use; // 11912
-	int _11913[8215];
-	game::Fn clock_think; // 20128
-	game::Fn clock_firstthink; // 20129
 };
 
 #endif

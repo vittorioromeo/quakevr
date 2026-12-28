@@ -27,45 +27,6 @@ struct qgv_ad_ad_mon_dprince
 	int _24886[1487];
 	int ad_GIB_SOUND_METALA; // 26373
 	int ad_GIB_SOUND_METALB; // 26374
-	int _26375[269];
-	game::Fn ad_DPrinceCheckAttack; // 26644
-	int _26645[4452];
-	game::Fn ad_dprince_standA1; // 31097
-	int _31098[11];
-	game::Fn ad_dprince_standB1; // 31109
-	int _31110[23];
-	game::Fn ad_dprince_standC1; // 31133
-	int _31134[23];
-	game::Fn ad_dprince_standD1; // 31157
-	int _31158[19];
-	game::Fn ad_dprince_stand1; // 31177
-	int _31178[11];
-	game::Fn ad_dprince_walk1; // 31189
-	int _31190[13];
-	game::Fn ad_dprince_run1; // 31203
-	int _31204[5];
-	game::Fn ad_dprince_char_a1; // 31209
-	int _31210[17];
-	game::Fn ad_dprince_slice1; // 31227
-	int _31228[10];
-	game::Fn ad_dprince_smash1; // 31238
-	int _31239[10];
-	game::Fn ad_dprince_watk1; // 31249
-	int _31250[21];
-	game::Fn ad_dprince_melee; // 31271
-	int _31272[2];
-	game::Fn ad_dprince_magicframe; // 31274
-	game::Fn ad_dprince_range; // 31275
-	game::Fn ad_dprince_painA1; // 31276
-	int _31277[4];
-	game::Fn ad_dprince_painD1; // 31281
-	int _31282[10];
-	game::Fn ad_dprince_pain; // 31292
-	game::Fn ad_dprince_die1; // 31293
-	int _31294[11];
-	game::Fn ad_dprince_dieb1; // 31305
-	int _31306[19];
-	game::Fn ad_dprince_die; // 31325
 };
 
 #endif

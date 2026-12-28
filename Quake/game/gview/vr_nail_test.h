@@ -32,9 +32,7 @@ struct qgv_vr_nail_test
 	float cvarh_vr_nailpistol_speed; // 3046
 	int _3047[732];
 	float vr_have_lava; // 3779
-	int _3780[1734];
-	game::Fn SUB_Null; // 5514
-	int _5515[3104];
+	int _3780[4839];
 	float vr_blood_sent; // 8619
 	int _8620[7270];
 	float vr_wound_sent; // 15890
@@ -58,9 +56,7 @@ struct qgv_vr_nail_test
 	float vr_nlt_hithi; // 46737
 	float vr_nlt_hit0; // 46738
 	float vr_nlt_k; // 46739
-	int _46740[7];
-	game::Fn VR_NLT_NailTouch; // 46747
-	int _46748[4];
+	int _46740[12];
 	game::Ent vr_nlt_bag; // 46752
 	float vr_nlt_settled; // 46753
 	float vr_nlt_axis; // 46754
@@ -79,8 +75,6 @@ struct qgv_vr_nail_test
 	float vr_nlt_baghits; // 46783
 	float vr_nlt_bagthru; // 46784
 	float vr_nlt_uphi; // 46785
-	int _46786[5];
-	game::Fn VR_NLT_BagTouch; // 46791
 };
 
 #endif

@@ -21,6 +21,12 @@
 #include "console.h"
 #include "cvar.h"
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int vr_ag_reload6 = 20021;
+} // namespace fnum
+
 #ifdef QVR_TESTS
 
 namespace
@@ -231,7 +237,7 @@ void trackReload (Reloader& r)
 		r.soundAt = -1.0f;
 		r.restarts++;
 	}
-	if (r.soundAt < 0.0f && E (g)->think == G->vr_ag_reload6) // (vr_ag_reload5 ran: its lock4.wav played)
+	if (r.soundAt < 0.0f && E (g)->think == game::Fn (fnum::vr_ag_reload6)) // (vr_ag_reload5 ran: its lock4.wav played)
 	{
 		r.soundAt = G->time - er.t0 - r.restartAt;
 	}

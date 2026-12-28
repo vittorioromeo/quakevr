@@ -42,69 +42,44 @@ struct qgv_dwell_dw_test
 	float dw_lc_starts; // 4406
 	float dw_lc_cancels; // 4407
 	float dw_lc_fires; // 4408
-	int _4409[1105];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	int _5516[9934];
-	game::Fn toolgun_bloody_sg; // 15450
-	game::Fn toolgun_bloody_ssg; // 15451
-	int _15452[20461];
-	game::Fn toolgun_upgrade_lg; // 35913
-	int _35914[872];
+	int _4409[32377];
 	float vr_ag_dec_wid; // 36786
 	int _36787[2612];
 	game::Ent vr_agt_player; // 39399
 	int _39400[11034];
 	float dw_boom_count; // 50434
-	int _50435[16];
-	game::Fn dw_weapon_quad_shotgun; // 50451
-	game::Fn dw_weapon_railgun; // 50452
-	int _50453[1];
-	game::Fn toolgun_dw_rotary; // 50454
-	game::Fn toolgun_dw_lance; // 50455
-	int _50456[8];
+	int _50435[29];
 	float dw_lance_aim_test; // 50464
 	glm::vec3 dw_lance_aim_src; // 50465
 	glm::vec3 dw_lance_aim_dir; // 50468
-	int _50471[78];
-	game::Fn dw_d2_think; // 50549
-	int _50550[317];
+	int _50471[396];
 	float dw_hell_shots; // 50867
 	float dw_hell_hits; // 50868
-	int _50869[33];
-	game::Fn DW_BossTest_Think; // 50902
+	int _50869[34];
 	game::Ent dw_wt_a; // 50903
 	game::Ent dw_wt_b; // 50904
 	float dw_wt_frames; // 50905
 	float dw_wt_step; // 50906
-	int _50907[6];
-	game::Fn DW_WeaponsTest_Think; // 50913
+	int _50907[7];
 	int dw_gt_g[2]; // 50914
 	int dw_gt_t[2]; // 50916
-	game::Fn DW_GruntTest_Think; // 50918
-	int _50919[1];
+	int _50918[2];
 	float dw_mt_frames; // 50920
-	game::Fn DW_ModelsTest_Think; // 50921
-	int _50922[4];
+	int _50921[5];
 	float dw_gt_until; // 50926
-	int _50927[1];
-	game::Fn DW_GateTest_Think; // 50928
-	int _50929[1];
+	int _50927[3];
 	game::Ent dw_kt_kami; // 50930
 	float dw_kt_born; // 50931
 	float dw_kt_booms; // 50932
 	float dw_kt_last; // 50933
 	float dw_kt_far; // 50934
-	game::Fn DW_KamiTest_Think; // 50935
-	int _50936[1];
+	int _50935[2];
 	float dw_st_until; // 50937
 	glm::vec3 dw_st_from; // 50938
-	game::Fn DW_StuckTest_Think; // 50941
-	int _50942[1];
+	int _50941[2];
 	float dw_lt_frames; // 50943
 	float dw_lt_was; // 50944
-	game::Fn DW_LanceTest_Think; // 50945
-	int _50946[1];
+	int _50945[2];
 	float dw_ct_step; // 50947
 	float dw_ct_frames; // 50948
 	float dw_ct_wait; // 50949
@@ -115,9 +90,7 @@ struct qgv_dwell_dw_test
 	float dw_ct_cancels; // 50954
 	float dw_ct_fires; // 50955
 	game::Ent dw_ct_a; // 50956
-	int _50957[2];
-	game::Fn DW_ChargeTest_Think; // 50959
-	int _50960[1];
+	int _50957[4];
 	float dw_pt_step; // 50961
 	float dw_pt_frames; // 50962
 	float dw_pt_trial; // 50963
@@ -130,24 +103,15 @@ struct qgv_dwell_dw_test
 	glm::vec3 dw_pt_was; // 50974
 	game::Ent dw_pt_crate; // 50977
 	game::Ent dw_pt_body; // 50978
-	int _50979[3];
-	game::Fn DW_PushTest_Think; // 50982
-	int _50983[1];
+	int _50979[5];
 	float dw_rt_frames; // 50984
 	float dw_rt_was; // 50985
-	game::Fn DW_RotaryTest_Think; // 50986
-	int _50987[1];
+	int _50986[2];
 	float dw_ot_frames; // 50988
 	float dw_ot_late0; // 50989
-	int _50990[3];
-	game::Fn DW_OwnedTest_Think; // 50993
-	int _50994[3];
-	game::Fn DW_OwnedMP_Think; // 50997
-	int _50998[1];
+	int _50990[9];
 	float dw_cx_phase; // 50999
 	float dw_cx_frames; // 51000
-	int _51001[3];
-	game::Fn DW_CoexistTest_Think; // 51004
 };
 
 #endif

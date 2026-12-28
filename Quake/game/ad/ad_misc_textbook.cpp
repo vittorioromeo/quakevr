@@ -134,6 +134,8 @@ constexpr int ad_misc_textbook = 11354;
 constexpr int ad_info_bookcont_setup = 11355;
 constexpr int ad_misc_textstoryctrl = 11356;
 constexpr int ad_misc_textstory = 11357;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -189,12 +191,12 @@ static void ad_book_closed1_act (Ent self)
 		// if (self.lefty > 0) ad_book_idleb1(); // Turn left and right
 		if (self->lefty > 0.0f)
 		{
-			game::playFrame (G->ad_book_idleb1);
+			game::playFrame (game::Fn (fnum::ad_book_idleb1));
 			// };
 			return;
 		}
 		// else ad_book_idlec1();     // spin around
-		game::playFrame (G->ad_book_idlec1);
+		game::playFrame (game::Fn (fnum::ad_book_idlec1));
 	}
 	// };
 }
@@ -234,12 +236,12 @@ void ad_book_finish (Ent self)
 	// if (self.ad_pain_finished > 0) ad_book_stayopen1();
 	if (self->ad_pain_finished > 0.0f)
 	{
-		game::playFrame (G->ad_book_stayopen1, self);
+		game::playFrame (game::Fn (fnum::ad_book_stayopen1), self);
 		// };
 		return;
 	}
 	// else ad_book_closing1();
-	game::playFrame (G->ad_book_closing1, self);
+	game::playFrame (game::Fn (fnum::ad_book_closing1), self);
 	// };
 }
 
@@ -393,7 +395,7 @@ void ad_info_book_fadesetup (Ent self, float ad_fadedir)
 		// self.ad_attachment.height = ad_fadedir;
 		self->ad_attachment.set (&qfields::height, ad_fadedir);
 		// self.ad_attachment.think = ad_info_book_fade;
-		self->ad_attachment.set (&qfields::think, G->ad_info_book_fade);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_info_book_fade));
 		// self.ad_attachment.nextthink = time + ad_MISCBOOK_LOOPADVANCE;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.00999999978f);
 		// self.ad_attachment.ltime = self.ad_attachment.nextthink;
@@ -567,7 +569,7 @@ void ad_info_book_touch ()
 			// self.wait = time + 1.3;
 			self.set (&qfields::wait, G->time + 1.29999995f);
 			// ad_book_opening1();
-			game::playFrame (G->ad_book_opening1, self);
+			game::playFrame (game::Fn (fnum::ad_book_opening1), self);
 			// };
 			return;
 		}
@@ -581,7 +583,7 @@ void ad_info_book_touch ()
 			// self.ad_attack_finished = time + 0.2;
 			self.set (&qfields::ad_attack_finished, G->time + 0.200000003f);
 			// ad_book_open1();
-			game::playFrame (G->ad_book_open1, self);
+			game::playFrame (game::Fn (fnum::ad_book_open1), self);
 			// };
 			return;
 		}
@@ -652,7 +654,7 @@ void ad_info_book_on (Ent self)
 		qc::ad_misc_particle_on (self->ad_part_emitter);
 	}
 	// self.touch = ad_info_book_touch;
-	self.set (&qfields::touch, G->ad_info_book_touch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_info_book_touch));
 	// setsize (self, self.pos1, self.pos2);
 	bi::setsize (self, self->pos1, self->pos2);
 	// if ( !(self.spawnflags & ad_MISCBOOK_NOMODEL) ) {
@@ -682,12 +684,12 @@ void ad_info_book_on (Ent self)
 		// if (self.state == ad_MISCBOOK_CLOSED) ad_book_closed1();
 		if (self->state == qk::ad_MISCBOOK_CLOSED)
 		{
-			game::playFrame (G->ad_book_closed1, self);
+			game::playFrame (game::Fn (fnum::ad_book_closed1), self);
 			// };
 			return;
 		}
 		// else ad_book_stayopen1();
-		game::playFrame (G->ad_book_stayopen1, self);
+		game::playFrame (game::Fn (fnum::ad_book_stayopen1), self);
 	}
 	// };
 }
@@ -705,8 +707,8 @@ void ad_info_book_off (Ent self)
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// self.touch = self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
-	self.set (&qfields::touch, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
 	{
@@ -928,12 +930,12 @@ s533294:
 	}
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_info_book_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_info_book_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_info_book_on));
 	// self.ad_estate_off = ad_info_book_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_info_book_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_info_book_off));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -1019,7 +1021,7 @@ void ad_misc_textbook (Ent self)
 	t0 = QI (QF (t0) + t1);
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_info_book_setup;
-	self.set (&qfields::think, G->ad_info_book_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_info_book_setup));
 	// };
 }
 
@@ -1123,7 +1125,7 @@ void ad_misc_textstoryctrl (Ent self)
 	t0 = QI (QF (t0) + qbi::random ());
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_info_bookcont_setup;
-	self.set (&qfields::think, G->ad_info_bookcont_setup);
+	self.set (&qfields::think, game::Fn (fnum::ad_info_bookcont_setup));
 	// };
 }
 

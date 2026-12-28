@@ -194,6 +194,9 @@ constexpr int armagon_repulse_attack = 6729;
 constexpr int armagon_stand_attack = 6730;
 constexpr int ArmagonCheckAttack = 6731;
 constexpr int monster_armagon = 6732;
+constexpr int SUB_Remove = 881;
+constexpr int s_explode1 = 2849;
+constexpr int T_MissileTouch = 2856;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -321,11 +324,11 @@ void armagon_launch_missile (Ent self, float ofs, float turn)
 	// missile.angles = vectoangles(vec);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (vec));
 	// missile.touch = T_MissileTouch;
-	Ent (missile).set (&qfields::touch, G->T_MissileTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
 	// missile.nextthink = time + 5;
 	Ent (missile).set (&qfields::nextthink, G->time + 5.0f);
 	// missile.think = SUB_Remove;
-	Ent (missile).set (&qfields::think, G->SUB_Remove);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// setmodel(missile, "progs/missile.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_missile_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -944,12 +947,12 @@ static void armagon_run12_act (Ent)
 		if (delta > 0.0f)
 		{
 			// self.think = armagon_overleft1;
-			game::self ().set (&qfields::think, G->armagon_overleft1);
+			game::self ().set (&qfields::think, game::Fn (fnum::armagon_overleft1));
 			// return;
 			return;
 		}
 		// self.think = armagon_overright1;
-		game::self ().set (&qfields::think, G->armagon_overright1);
+		game::self ().set (&qfields::think, game::Fn (fnum::armagon_overright1));
 		// return;
 		return;
 	}
@@ -1337,7 +1340,7 @@ static void armagon_die14_act (Ent self)
 	// body.solid = SOLID_NOT;
 	Ent (body).set (&qfields::solid, 0.0f);
 	// body.think = armagon_body_explode1;
-	Ent (body).set (&qfields::think, G->armagon_body_explode1);
+	Ent (body).set (&qfields::think, game::Fn (fnum::armagon_body_explode1));
 	// body.nextthink = time + 0.1;
 	Ent (body).set (&qfields::nextthink, G->time + 0.100000001f);
 	// body.gorging = TRUE;
@@ -1353,7 +1356,7 @@ void armagon_body_explode2 (Ent self)
 	// sound(self , CHAN_AUTO, "misc/longexpl.wav", 1, ATTN_ARMAGON);
 	qc::sound (self, qk::CHAN_AUTO, qstr::misc_longexpl_wav, 1.0f, qk::ATTN_ARMAGON);
 	// self.think = armagon_body_explode2;
-	self.set (&qfields::think, G->armagon_body_explode2);
+	self.set (&qfields::think, game::Fn (fnum::armagon_body_explode2));
 	// ThrowGib("progs/gib1.mdl", -200);
 	qc::ThrowGib (self, qstr::progs_gib1_mdl, -200.0f);
 	// ThrowGib("progs/gib2.mdl", -200);
@@ -1381,7 +1384,7 @@ void armagon_body_explode2 (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// s_explode1();
-	game::playFrame (G->s_explode1);
+	game::playFrame (game::Fn (fnum::s_explode1));
 	// };
 }
 
@@ -1391,7 +1394,7 @@ void armagon_body_explode1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_body_explode1);
 	// self.think = armagon_body_explode1;
-	self.set (&qfields::think, G->armagon_body_explode1);
+	self.set (&qfields::think, game::Fn (fnum::armagon_body_explode1));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(self.cnt == 0)
@@ -1423,7 +1426,7 @@ void armagon_body_explode1 (Ent self)
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
 	// self.think = armagon_body_explode2;
-	self.set (&qfields::think, G->armagon_body_explode2);
+	self.set (&qfields::think, game::Fn (fnum::armagon_body_explode2));
 	// };
 }
 
@@ -1468,12 +1471,12 @@ void armagon_missile_attack (Ent self)
 	if (t0)
 	{
 		// armagon_watk1();
-		game::playFrame (G->armagon_watk1, self);
+		game::playFrame (game::Fn (fnum::armagon_watk1), self);
 		// };
 		return;
 	}
 	// armagon_wlaseratk1();
-	game::playFrame (G->armagon_wlaseratk1, self);
+	game::playFrame (game::Fn (fnum::armagon_wlaseratk1), self);
 	// };
 }
 
@@ -1584,7 +1587,7 @@ void armagon_stand_attack ()
 	if (QF (t0) && t1)
 	{
 		// armagon_run1();
-		game::playFrame (G->armagon_run1);
+		game::playFrame (game::Fn (fnum::armagon_run1));
 		// return;
 		return;
 	}
@@ -1592,7 +1595,7 @@ void armagon_stand_attack ()
 	if (G->trace_inopen && G->trace_inwater)
 	{
 		// armagon_run1();
-		game::playFrame (G->armagon_run1);
+		game::playFrame (game::Fn (fnum::armagon_run1));
 		// return;
 		return;
 	}
@@ -1627,7 +1630,7 @@ void armagon_stand_attack ()
 	if (t0)
 	{
 		// armagon_run1();
-		game::playFrame (G->armagon_run1);
+		game::playFrame (game::Fn (fnum::armagon_run1));
 		// return;
 		return;
 	}
@@ -1636,19 +1639,19 @@ void armagon_stand_attack ()
 	if (t0)
 	{
 		// armagon_satk1();
-		game::playFrame (G->armagon_satk1);
+		game::playFrame (game::Fn (fnum::armagon_satk1));
 		// else
 		// armagon_slaser1();
 	}
 	else
 	{
-		game::playFrame (G->armagon_slaser1);
+		game::playFrame (game::Fn (fnum::armagon_slaser1));
 		// if(self.cnt == 1)
 	}
 	if (E (G->self)->cnt == 1.0f)
 	{
 		// armagon_run1();
-		game::playFrame (G->armagon_run1);
+		game::playFrame (game::Fn (fnum::armagon_run1));
 		// return;
 		return;
 	}
@@ -1902,19 +1905,19 @@ void monster_armagon (Ent self)
 	// self.endtime = 0;
 	self.set (&qfields::endtime, 0.0f);
 	// self.th_stand = armagon_stand1;
-	self.set (&qfields::th_stand, G->armagon_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::armagon_stand1));
 	// self.th_walk = armagon_walk1;
-	self.set (&qfields::th_walk, G->armagon_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::armagon_walk1));
 	// self.th_run = armagon_run1;
-	self.set (&qfields::th_run, G->armagon_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::armagon_run1));
 	// self.th_die = armagon_die1;
-	self.set (&qfields::th_die, G->armagon_die1);
+	self.set (&qfields::th_die, game::Fn (fnum::armagon_die1));
 	// self.th_missile = armagon_missile_attack;
-	self.set (&qfields::th_missile, G->armagon_missile_attack);
+	self.set (&qfields::th_missile, game::Fn (fnum::armagon_missile_attack));
 	// self.th_melee = armagon_stop1;
-	self.set (&qfields::th_melee, G->armagon_stop1);
+	self.set (&qfields::th_melee, game::Fn (fnum::armagon_stop1));
 	// self.th_pain = armagon_pain;
-	self.set (&qfields::th_pain, G->armagon_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::armagon_pain));
 	// walkmonster_start();
 	qc::walkmonster_start (self);
 	// };

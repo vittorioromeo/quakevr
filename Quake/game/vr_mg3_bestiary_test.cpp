@@ -64,6 +64,21 @@ constexpr int MG3_BT_Backpacks = 9310;
 constexpr int MG3_BT_Flinches = 9311;
 constexpr int MG3_BT_StockStep = 9312;
 constexpr int MG3_BestiaryTestFrame = 9313;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int zombie_missile = 6352;
+constexpr int mg3_zombie_hang1 = 6424;
+constexpr int lavaman_awake = 7539;
+constexpr int orb_pain2 = 8693;
+constexpr int orb_death4 = 8699;
+constexpr int orb_death_touch = 8700;
+constexpr int mg3_ghost_touch = 8775;
+constexpr int sacrifice_counter_use = 8785;
+constexpr int lavaman_force_death = 8797;
+constexpr int supsham_smash1 = 8845;
+constexpr int supsham_swingl1 = 8858;
+constexpr int supsham_magic_b1 = 8893;
+constexpr int supsham_die = 8922;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -289,7 +304,7 @@ Ent MG3_BT_Target ()
 	{
 		t = bi::spawn ().ofs ();
 		Ent (t).set (&qfields::targetname, qstr::mg3bt_target);
-		Ent (t).set (&qfields::use, G->MG3_BT_TargetUse);
+		Ent (t).set (&qfields::use, game::Fn (fnum::MG3_BT_TargetUse));
 	}
 	// return t;
 	return Ent (t);
@@ -546,7 +561,7 @@ void MG3_BT_OrbStep ()
 		t0 = E (G->mg3bt_a)->pain_finished > G->time;
 		if (QI (t0))
 		{
-			t1 = QI (E (G->mg3bt_a)->think == G->orb_pain2);
+			t1 = QI (E (G->mg3bt_a)->think == game::Fn (fnum::orb_pain2));
 		}
 		qc::VR_Test_Check (float (t0 && QF (t1)), qstr::a_hard_hit_its_pain_lightning);
 		// mg3bt_step = 4; mg3bt_next = time + 1.2;
@@ -616,7 +631,7 @@ void MG3_BT_OrbStep ()
 			                         E (G->mg3bt_a)->origin,
 			                         E (G->mg3bt_a)->velocity,
 			                         E (G->mg3bt_a)->flags,
-			                         float (E (G->mg3bt_a)->touch == G->orb_death_touch)));
+			                         float (E (G->mg3bt_a)->touch == game::Fn (fnum::orb_death_touch))));
 		}
 		// if(mg3_orb_blowups == mg3bt_n2)
 		if (G->mg3_orb_blowups == G->mg3bt_n2)
@@ -624,7 +639,7 @@ void MG3_BT_OrbStep ()
 			// dprint(sprintf("mg3btest: its think orb_death4 %g, next %g (now %g), frame %g, solid %g, movetype %g\n", mg3bt_a.think == orb_death4,
 			// mg3bt_a.nextthink, time, mg3bt_a.frame, mg3bt_a.solid, mg3bt_a.movetype));
 			bi::dprint (bi::sprintf (qstr::mg3btest_its_think_orb_death4_g,
-			                         float (E (G->mg3bt_a)->think == G->orb_death4),
+			                         float (E (G->mg3bt_a)->think == game::Fn (fnum::orb_death4)),
 			                         E (G->mg3bt_a)->nextthink,
 			                         G->time,
 			                         E (G->mg3bt_a)->frame,
@@ -712,7 +727,8 @@ void MG3_BT_GhostSlimeStep ()
 		// "not a monster, not counted, it flies");
 		qc::VR_Test_Check (float (t0 && QF (t1)), qstr::not_a_monster_not_counted_it);
 		// VR_Test_Check(mg3bt_a.handtouch == mg3_ghost_touch, "a hand's touch lays it to rest too");
-		qc::VR_Test_Check (float (E (G->mg3bt_a)->handtouch == G->mg3_ghost_touch), qstr::a_hand_s_touch_lays_it);
+		qc::VR_Test_Check (float (E (G->mg3bt_a)->handtouch == game::Fn (fnum::mg3_ghost_touch)),
+		                   qstr::a_hand_s_touch_lays_it);
 		// mg3bt_n = mg3_ghosts_gone;
 		G->mg3bt_n = G->mg3_ghosts_gone;
 		// self = mg3bt_a; other = p;
@@ -922,7 +938,7 @@ void MG3_BT_GhostSlimeStep ()
 		if (QI (t0))
 		{
 			// mg3bt_a.th_pain == SUB_NullPain && total_monsters == mg3bt_t + 1, "a slime ahead: a plain spawn, two generations to come, counted");
-			t1 = QI (E (G->mg3bt_a)->th_pain == G->SUB_NullPain);
+			t1 = QI (E (G->mg3bt_a)->th_pain == game::Fn (fnum::SUB_NullPain));
 		}
 		t0 = t0 && QF (t1);
 		if (QI (t0))
@@ -1113,7 +1129,7 @@ void MG3_BT_MapSacrifices ()
 	t0 = E (G->mg3bt_ctr)->count == 8.0f;
 	if (QI (t0))
 	{
-		t1 = QI (E (G->mg3bt_ctr)->use == G->sacrifice_counter_use);
+		t1 = QI (E (G->mg3bt_ctr)->use == game::Fn (fnum::sacrifice_counter_use));
 	}
 	t0 = t0 && QF (t1);
 	bi::sprintf (qstr::the_counter_s_needs_g, E (G->mg3bt_ctr)->targetname.bits (), E (G->mg3bt_ctr)->count);
@@ -1255,7 +1271,7 @@ void MG3_BT_LavaStep ()
 		bi::sprintf (qstr::it_flies_stays_at_the_lava, E (G->mg3bt_a)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(mg3bt_a.use == lavaman_force_death && PositionalHead(mg3bt_a) && xHeadUp == 70, "a use kills it; its head zone");
-		t0 = E (G->mg3bt_a)->use == G->lavaman_force_death;
+		t0 = E (G->mg3bt_a)->use == game::Fn (fnum::lavaman_force_death);
 		if (QI (t0))
 		{
 			F (OFS_RETURN) = qc::PositionalHead (G->mg3bt_a);
@@ -1298,7 +1314,7 @@ void MG3_BT_LavaStep ()
 			if (QI (t0))
 			{
 				// mg3bt_b.use != lavaman_force_death && !PositionalHead(mg3bt_b), "Rogue's lava man beside it: its own (walks, its model, no head zone)");
-				t1 = QI (E (G->mg3bt_b)->use != G->lavaman_force_death);
+				t1 = QI (E (G->mg3bt_b)->use != game::Fn (fnum::lavaman_force_death));
 			}
 			t0 = t0 && QF (t1);
 			if (QI (t0))
@@ -1549,7 +1565,7 @@ void MG3_BT_MapLavaStep ()
 			t1 = QI (t0 != 0.0f);
 			if (t1)
 			{
-				t1 = QI (E (e)->use == G->lavaman_awake);
+				t1 = QI (E (e)->use == game::Fn (fnum::lavaman_awake));
 			}
 			t0 = t0 && QF (t1);
 			if (QI (t0))
@@ -1632,7 +1648,7 @@ void MG3_BT_MapLavaStep ()
 			t0 = t0 && QF (t1);
 			if (QI (t0))
 			{
-				t1 = QI (E (e)->use == G->lavaman_force_death);
+				t1 = QI (E (e)->use == game::Fn (fnum::lavaman_force_death));
 			}
 			t0 = t0 && QF (t1);
 			if (QI (t0))
@@ -1815,7 +1831,7 @@ void MG3_BT_SuperShamblerStep ()
 		G->mg3bt_n = G->mg3_supsham_plasma;
 		// self = mg3bt_a; supsham_smash1(); self = oldself;
 		G->self = G->mg3bt_a;
-		game::playFrame (G->supsham_smash1);
+		game::playFrame (game::Fn (fnum::supsham_smash1));
 		G->self = Ent (oldself);
 		// mg3bt_step = 62; mg3bt_next = time + 1.5;
 		G->mg3bt_step = 62.0f;
@@ -1834,7 +1850,7 @@ void MG3_BT_SuperShamblerStep ()
 		G->mg3bt_n = G->mg3_supsham_plasma;
 		// self = mg3bt_a; supsham_swingl1(); self = oldself;
 		G->self = G->mg3bt_a;
-		game::playFrame (G->supsham_swingl1);
+		game::playFrame (game::Fn (fnum::supsham_swingl1));
 		G->self = Ent (oldself);
 		// mg3bt_step = 63; mg3bt_next = time + 1.2;
 		G->mg3bt_step = 63.0f;
@@ -1853,7 +1869,7 @@ void MG3_BT_SuperShamblerStep ()
 		G->mg3bt_n = G->mg3_supsham_bolts;
 		// self = mg3bt_a; supsham_magic_b1(); self = oldself;
 		G->self = G->mg3bt_a;
-		game::playFrame (G->supsham_magic_b1);
+		game::playFrame (game::Fn (fnum::supsham_magic_b1));
 		G->self = Ent (oldself);
 		// mg3bt_step = 64; mg3bt_next = time + 1.6;
 		G->mg3bt_step = 64.0f;
@@ -2028,7 +2044,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (s)->th_die == G->supsham_die;
+			t1 = E (s)->th_die == game::Fn (fnum::supsham_die);
 		}
 		t0 = t0 && t1;
 		// sprintf("after the load: %g health, its model and death", s.health));
@@ -2097,12 +2113,12 @@ float MG3_BT_Flinches (Ent m, float n, float xDamage)
 		// self.pain_finished = 0;
 		game::self ().set (&qfields::pain_finished, 0.0f);
 		// self.think = SUB_Null;
-		game::self ().set (&qfields::think, G->SUB_Null);
+		game::self ().set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// self.th_pain(VR_Player(), xDamage);
 		t0 = E (G->self)->th_pain.bits ();
 		QCALLD (QI (t0), bi::find (G->world, fld::classname, qstr::player).bits (), xDamage);
 		// if(self.think != SUB_Null) flinched++;
-		if (E (G->self)->think != G->SUB_Null)
+		if (E (G->self)->think != game::Fn (fnum::SUB_Null))
 		{
 			flinched = flinched + 1.0f;
 		}
@@ -2549,29 +2565,29 @@ void MG3_BT_StockStep ()
 			t0 = E (G->mg3bt_a)->movetype == qk::MOVETYPE_NONE;
 			if (QI (t0))
 			{
-				t1 = QI (E (G->mg3bt_a)->think == G->mg3_zombie_hang1);
+				t1 = QI (E (G->mg3bt_a)->think == game::Fn (fnum::mg3_zombie_hang1));
 			}
 			ternary_77536 = QI (t0 && QF (t1));
 		}
 		else
 		{
-			ternary_77536 = QI (E (G->mg3bt_a)->think != G->mg3_zombie_hang1);
+			ternary_77536 = QI (E (G->mg3bt_a)->think != game::Fn (fnum::mg3_zombie_hang1));
 			// "a zombie with spawnflag 8388608 hangs (campaign 5)");
 		}
 		qc::VR_Test_Check (QF (ternary_77536), qstr::a_zombie_with_spawnflag_8388608_hangs);
 		// VR_Test_Check(mg3 ? (mg3bt_b.th_melee == zombie_missile && mg3bt_b.th_missile == SUB_Null) : (mg3bt_b.th_missile == zombie_missile),
 		if (mg3 != 0.0f)
 		{
-			t0 = E (G->mg3bt_b)->th_melee == G->zombie_missile;
+			t0 = E (G->mg3bt_b)->th_melee == game::Fn (fnum::zombie_missile);
 			if (QI (t0))
 			{
-				t1 = QI (E (G->mg3bt_b)->th_missile == G->SUB_Null);
+				t1 = QI (E (G->mg3bt_b)->th_missile == game::Fn (fnum::SUB_Null));
 			}
 			ternary_77537 = QI (t0 && QF (t1));
 		}
 		else
 		{
-			ternary_77537 = QI (E (G->mg3bt_b)->th_missile == G->zombie_missile);
+			ternary_77537 = QI (E (G->mg3bt_b)->th_missile == game::Fn (fnum::zombie_missile));
 			// "spawnflag 128: its flesh thrown only up close (campaign 5)");
 		}
 		qc::VR_Test_Check (QF (ternary_77537), qstr::spawnflag_128_its_flesh_thrown_only);

@@ -1869,7 +1869,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 				// f.enemy = pl;
 				Ent (f).set (&qfields::enemy, pl);
 				// f.think = VR_DRP_HeldThink;
-				Ent (f).set (&qfields::think, G->VR_DRP_HeldThink);
+				Ent (f).set (&qfields::think, game::Fn (fnum::VR_DRP_HeldThink));
 				// f.nextthink = time + 0.001;
 				Ent (f).set (&qfields::nextthink, G->time + 0.00100000005f);
 			}

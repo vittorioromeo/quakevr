@@ -26,30 +26,12 @@ struct qgv_ad_ad_mon_bossfiretop
 	float ad_skill; // 23898
 	int _23899[97];
 	float ad_intermission_running; // 23996
-	int _23997[27];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[40];
+	int _23997[68];
 	float ad_ext_dppart; // 24065
 	int _24066[130];
 	float ad_cinematic_running; // 24196
 	int _24197[715];
 	int ad_MODEL_PROJ_LAVA; // 24912
-	int _24913[10449];
-	game::Fn ad_ftop_idleframe; // 35362
-	game::Fn ad_ftop_attackframe; // 35363
-	int _35364[1];
-	game::Fn ad_ftop_pain; // 35365
-	int _35366[11];
-	game::Fn ad_ftop_shocka1; // 35377
-	int _35378[9];
-	game::Fn ad_ftop_shockb1; // 35387
-	int _35388[9];
-	game::Fn ad_ftop_shockc1; // 35397
-	int _35398[9];
-	game::Fn ad_ftop_deathsequence; // 35407
-	game::Fn ad_ftop_rise1; // 35408
-	int _35409[16];
-	game::Fn ad_ftop_wakeup; // 35425
 };
 
 #endif

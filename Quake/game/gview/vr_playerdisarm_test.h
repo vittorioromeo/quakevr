@@ -31,15 +31,9 @@ struct qgv_vr_playerdisarm_test
 	int _3131[2090];
 	glm::vec3 vr_parry_butt; // 5221
 	glm::vec3 vr_parry_end; // 5224
-	int _5227[6707];
-	game::Fn walkmonster_start_go; // 11934
-	int _11935[2284];
-	game::Fn wpnthrow_handtouch; // 14219
-	int _14220[34];
+	int _5227[9027];
 	game::Ent vr_wpn_dropped; // 14254
-	int _14255[4500];
-	game::Fn Laser_Touch; // 18755
-	int _18756[19010];
+	int _14255[23511];
 	float vr_drp_parries; // 37766
 	int _37767[1];
 	float vr_drp_held_n; // 37768

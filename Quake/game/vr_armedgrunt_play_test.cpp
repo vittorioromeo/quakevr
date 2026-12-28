@@ -74,6 +74,7 @@ constexpr int VR_AGPT_PullCase = 20941;
 constexpr int VR_AGPT_Pull = 20942;
 constexpr int VR_AGPT_FallKeep = 20943;
 constexpr int VR_AGPT_Frame = 20944;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -3665,7 +3666,7 @@ void VR_AGPT_TugHand ()
 	if (G->vr_agt_step == 1.0f)
 	{
 		// g.think = SUB_Null; // (still: its frame, its weapon's pose kept)
-		Ent (g_).set (&qfields::think, G->SUB_Null);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// g.nextthink = -1;
 		Ent (g_).set (&qfields::nextthink, -1.0f);
 		// g.velocity = '0 0 0';
@@ -4422,7 +4423,7 @@ void VR_AGPT_Grab ()
 	if (G->vr_agt_step == 1.0f)
 	{
 		// g.think = SUB_Null; // (still: its frame, its weapon's pose kept)
-		Ent (g_).set (&qfields::think, G->SUB_Null);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// g.nextthink = -1;
 		Ent (g_).set (&qfields::nextthink, -1.0f);
 		// g.velocity = '0 0 0';

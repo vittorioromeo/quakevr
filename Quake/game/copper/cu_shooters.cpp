@@ -39,6 +39,8 @@ constexpr int cu_trap_lightning_fire = 22642;
 constexpr int cu_trap_lightning_proxy = 22643;
 constexpr int cu_trap_lightning_use = 22644;
 constexpr int cu_trap_lightning = 22645;
+constexpr int cu_OgreGrenadeExplode = 22775;
+constexpr int cu_OgreGrenadeTouch = 22776;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -145,9 +147,9 @@ void cu_spikeshooter_fire (Ent self)
 		// cu_e = cu_launch_grenade(self.origin, cu_dir * self.speed);
 		cu_e = qc::cu_launch_grenade (self->origin, cu_dir * self->speed).ofs ();
 		// cu_e.touch = cu_OgreGrenadeTouch;
-		Ent (cu_e).set (&qfields::touch, G->cu_OgreGrenadeTouch);
+		Ent (cu_e).set (&qfields::touch, game::Fn (fnum::cu_OgreGrenadeTouch));
 		// cu_e.cu_th_die = cu_OgreGrenadeExplode;
-		Ent (cu_e).set (&qfields::cu_th_die, G->cu_OgreGrenadeExplode);
+		Ent (cu_e).set (&qfields::cu_th_die, game::Fn (fnum::cu_OgreGrenadeExplode));
 		// }
 		return;
 	}
@@ -187,7 +189,7 @@ void cu_shooter_proxy_think ()
 	// self.cu_buddy.enemy = self.enemy;
 	self->cu_buddy.set (&qfields::enemy, self->enemy);
 	// cu_SUB_CallAsSelf(cu_spikeshooter_fire,self.cu_buddy);
-	qc::cu_SUB_CallAsSelf (G->cu_spikeshooter_fire, self->cu_buddy);
+	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_spikeshooter_fire), self->cu_buddy);
 	// remove(self);
 	bi::remove (G->self);
 	// }
@@ -209,7 +211,7 @@ void cu_shooter_once_think (Ent self)
 		// cu_shooty.enemy = cu_activator;
 		Ent (cu_shooty).set (&qfields::enemy, G->cu_activator);
 		// cu_shooty.think = cu_shooter_proxy_think;
-		Ent (cu_shooty).set (&qfields::think, G->cu_shooter_proxy_think);
+		Ent (cu_shooty).set (&qfields::think, game::Fn (fnum::cu_shooter_proxy_think));
 		// cu_shooty.nextthink = time + self.delay;
 		Ent (cu_shooty).set (&qfields::nextthink, G->time + self->delay);
 		// return;
@@ -218,7 +220,7 @@ void cu_shooter_once_think (Ent self)
 	// self.enemy = cu_activator;
 	self.set (&qfields::enemy, G->cu_activator);
 	// self.think = cu_spikeshooter_fire;
-	self.set (&qfields::think, G->cu_spikeshooter_fire);
+	self.set (&qfields::think, game::Fn (fnum::cu_spikeshooter_fire));
 	// self.nextthink = time + self.delay;
 	self.set (&qfields::nextthink, G->time + self->delay);
 	// }
@@ -296,7 +298,7 @@ void cu_trap_spikeshooter (Ent self)
 	F (OFS_RETURN) = qc::cu_zeroconvertdefault_saturate (self->volume, 1.0f);
 	self.set (&qfields::volume, F (OFS_RETURN));
 	// self.use = cu_shooter_once_think;
-	self.set (&qfields::use, G->cu_shooter_once_think);
+	self.set (&qfields::use, game::Fn (fnum::cu_shooter_once_think));
 	// if (self.spawnflags & (cu_SF_SHOOT_OGRENADE | cu_SF_SHOOT_ROCKET))
 	if ((float)((int)self->spawnflags & (int)12.0f) != 0.0f)
 	{
@@ -368,7 +370,7 @@ void cu_trap_shooter (Ent self)
 		self.set (&qfields::state, 1.0f);
 	}
 	// self.use = cu_shooter_use;
-	self.set (&qfields::use, G->cu_shooter_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_shooter_use));
 	// if (self.wait == 0)
 	if (self->wait == 0.0f)
 	{
@@ -381,7 +383,7 @@ void cu_trap_shooter (Ent self)
 	t0 = t0 + self->ltime;
 	self.set (&qfields::nextthink, t0);
 	// self.think = cu_shooter_think;
-	self.set (&qfields::think, G->cu_shooter_think);
+	self.set (&qfields::think, game::Fn (fnum::cu_shooter_think));
 	// }
 }
 
@@ -706,7 +708,7 @@ void cu_trap_lightning_fire ()
 		}
 		// self.think = cu_trap_lightning_fire;
 	}
-	game::self ().set (&qfields::think, G->cu_trap_lightning_fire);
+	game::self ().set (&qfields::think, game::Fn (fnum::cu_trap_lightning_fire));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
@@ -727,7 +729,7 @@ void cu_trap_lightning_proxy ()
 	// sound(self.cu_buddy, cu_CHAN_WEAPON, "weapons/lstart.wav", self.cu_buddy.volume, cu_ATTN_NORM);
 	qc::sound (self->cu_buddy, qk::CHAN_WEAPON, qstr::weapons_lstart_wav, E (self->cu_buddy)->volume, qk::ATTN_NORM);
 	// cu_SUB_CallAsSelf(cu_trap_lightning_fire, self.cu_buddy);
-	qc::cu_SUB_CallAsSelf (G->cu_trap_lightning_fire, self->cu_buddy);
+	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_trap_lightning_fire), self->cu_buddy);
 	// remove(self);
 	bi::remove (G->self);
 	// }
@@ -776,7 +778,7 @@ void cu_trap_lightning_use ()
 			// cu_proxy = spawn();
 			cu_proxy = bi::spawn ().ofs ();
 			// cu_proxy.think = cu_trap_lightning_proxy;
-			Ent (cu_proxy).set (&qfields::think, G->cu_trap_lightning_proxy);
+			Ent (cu_proxy).set (&qfields::think, game::Fn (fnum::cu_trap_lightning_proxy));
 			// cu_proxy.nextthink = time + self.delay;
 			Ent (cu_proxy).set (&qfields::nextthink, G->time + E (G->self)->delay);
 			// cu_proxy.cu_buddy = self;
@@ -870,7 +872,7 @@ void cu_trap_lightning (Ent self)
 	// self.count = 0;
 	self.set (&qfields::count, 0.0f);
 	// self.use = cu_trap_lightning_use;
-	self.set (&qfields::use, G->cu_trap_lightning_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_trap_lightning_use));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (self->deathtype, G->cu_string_null))
 	{

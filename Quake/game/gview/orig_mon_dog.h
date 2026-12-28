@@ -25,35 +25,8 @@ struct qgv_orig_mon_dog
 	float cvarh_vr_knockdown_chance_dog; // 2896
 	int _2897[152];
 	float cvarh_vr_nav; // 3049
-	int _3050[2051];
-	game::Fn dog_die; // 5101
-	int _5102[189];
+	int _3050[2241];
 	float enemy_range; // 5291
-	int _5292[222];
-	game::Fn SUB_Null; // 5514
-	int _5515[5848];
-	game::Fn dog_leap1; // 11363
-	int _11364[5221];
-	game::Fn dog_run1; // 16585
-	game::Fn dog_painb1; // 16586
-	int _16587[2081];
-	game::Fn Dog_JumpTouch; // 18668
-	game::Fn dog_stand1; // 18669
-	int _18670[8];
-	game::Fn dog_walk1; // 18678
-	int _18679[18];
-	game::Fn dog_atta1; // 18697
-	int _18698[15];
-	game::Fn dog_pain1; // 18713
-	int _18714[12];
-	game::Fn dog_painb9; // 18726
-	int _18727[7];
-	game::Fn dog_pain; // 18734
-	game::Fn dog_die1; // 18735
-	int _18736[8];
-	game::Fn dog_dieb1; // 18744
-	int _18745[3320];
-	game::Fn dog_start; // 22065
 };
 
 #endif

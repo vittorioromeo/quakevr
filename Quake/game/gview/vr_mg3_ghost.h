@@ -20,25 +20,8 @@ struct qgv_vr_mg3_ghost
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[2377];
 	float cvarh_vr_mg3_ghost_alpha; // 3011
-	int _3012[2502];
-	game::Fn SUB_Null; // 5514
-	int _5515[16944];
+	int _3012[19447];
 	float mg3_ghosts_gone; // 22459
-	int _22460[1];
-	game::Fn ghost_run1; // 22461
-	game::Fn mg3_ghost_touch; // 22462
-	int _22463[2];
-	game::Fn ghost_stand1; // 22465
-	int _22466[9];
-	game::Fn ghost_diea1; // 22475
-	int _22476[10];
-	game::Fn ghost_dieb1; // 22486
-	int _22487[8];
-	game::Fn ghost_diec1; // 22495
-	int _22496[14];
-	game::Fn ghost_died1; // 22510
-	int _22511[8];
-	game::Fn ghost_diee1; // 22519
 };
 
 #endif

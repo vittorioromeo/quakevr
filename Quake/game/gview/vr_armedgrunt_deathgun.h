@@ -30,9 +30,7 @@ struct qgv_vr_armedgrunt_deathgun
 	glm::vec3 vr_ag_rf_dir; // 4678
 	int _4681[1460];
 	float forcegrabCatching; // 6141
-	int _6142[5907];
-	game::Fn HeadThink; // 12049
-	int _12050[6227];
+	int _6142[12135];
 	float vr_hl_blast_depth; // 18277
 	int _18278[18455];
 	float vr_ag_shots_fired; // 36733

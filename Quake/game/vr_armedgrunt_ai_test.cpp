@@ -37,6 +37,7 @@ constexpr int VR_AGAIT_Table = 21290;
 constexpr int VR_AGAIT_Begin = 21291;
 constexpr int VR_AGAIT_Frame = 21292;
 constexpr int VR_AGLT_Frame = 21293;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1048,7 +1049,7 @@ void VR_AGLT_Frame ()
 			return;
 		}
 		// g.think = SUB_Null; // (it stands; its weapon's think still poses it)
-		Ent (g_).set (&qfields::think, G->SUB_Null);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// g.nextthink = 0;
 		Ent (g_).set (&qfields::nextthink, 0.0f);
 		// g.velocity = '0 0 0';

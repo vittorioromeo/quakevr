@@ -19,37 +19,6 @@ struct qgv_orig_mon_knight
 	game::Ent activator; // 682
 	int _683[2217];
 	float cvarh_vr_knockdown_chance_knight; // 2900
-	int _2901[1916];
-	game::Fn FoundTarget; // 4817
-	int _4818[286];
-	game::Fn knight_die; // 5104
-	int _5105[409];
-	game::Fn SUB_Null; // 5514
-	int _5515[13631];
-	game::Fn knight_stand1; // 19146
-	int _19147[9];
-	game::Fn knight_walk1; // 19156
-	int _19157[13];
-	game::Fn knight_run1; // 19170
-	int _19171[18];
-	game::Fn knight_atk1; // 19189
-	int _19190[9];
-	game::Fn knight_pain1; // 19199
-	int _19200[2];
-	game::Fn knight_painb1; // 19202
-	int _19203[7];
-	game::Fn knight_painb9; // 19210
-	int _19211[2];
-	game::Fn knight_pain; // 19213
-	int _19214[8];
-	game::Fn knight_die1; // 19222
-	int _19223[9];
-	game::Fn knight_dieb1; // 19232
-	int _19233[10];
-	game::Fn knight_pause; // 19243
-	game::Fn knight_pause1; // 19244
-	int _19245[2824];
-	game::Fn knight_start; // 22069
 };
 
 #endif

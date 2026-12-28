@@ -28,25 +28,10 @@ struct qgv_orig_mon_boss
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685
-	int _686[11673];
-	game::Fn T_MissileTouch; // 12359
-	int _12360[6113];
-	game::Fn boss_rise1; // 18473
-	int _18474[16];
-	game::Fn boss_idle1; // 18490
-	int _18491[53];
-	game::Fn boss_shocka1; // 18544
-	int _18545[9];
-	game::Fn boss_shockb1; // 18554
-	int _18555[9];
-	game::Fn boss_shockc1; // 18564
-	int _18565[20];
-	game::Fn boss_awake; // 18585
+	int _686[17900];
 	game::Ent le1; // 18586
 	game::Ent le2; // 18587
 	float lightning_end; // 18588
-	game::Fn lightning_fire; // 18589
-	game::Fn lightning_use; // 18590
 };
 
 #endif

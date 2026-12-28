@@ -68,6 +68,27 @@ constexpr int MG3_HKnight_Lie = 8514;
 constexpr int MG3_HKnight_RiseStep = 8515;
 constexpr int MG3_HKnight_Rise = 8516;
 constexpr int monster_hell_knight_infected = 8517;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int monster_use = 2451;
+constexpr int demon1_stand1 = 4938;
+constexpr int demon1_walk1 = 4951;
+constexpr int demon1_run1 = 4959;
+constexpr int demon1_jump1 = 4965;
+constexpr int demon1_pain1 = 4992;
+constexpr int demon1_pain = 4998;
+constexpr int demon_die = 5008;
+constexpr int Demon_MeleeAttack = 5009;
+constexpr int hknight_stand1 = 5329;
+constexpr int hknight_run1 = 5358;
+constexpr int hknight_pain = 5497;
+constexpr int zombie_stand1 = 6252;
+constexpr int zombie_walk1 = 6274;
+constexpr int zombie_run1 = 6293;
+constexpr int zombie_missile = 6352;
+constexpr int zombie_paina1 = 6353;
+constexpr int zombie_die = 6456;
+constexpr int zombie_pain = 6458;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -558,19 +579,19 @@ void MG3_Infected_BecomeFiend (Ent self)
 	// self.max_health = 300;
 	self.set (&qfields::max_health, 300.0f);
 	// self.th_stand = demon1_stand1;
-	self.set (&qfields::th_stand, G->demon1_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::demon1_stand1));
 	// self.th_walk = demon1_walk1;
-	self.set (&qfields::th_walk, G->demon1_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::demon1_walk1));
 	// self.th_run = demon1_run1;
-	self.set (&qfields::th_run, G->demon1_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::demon1_run1));
 	// self.th_die = demon_die;
-	self.set (&qfields::th_die, G->demon_die);
+	self.set (&qfields::th_die, game::Fn (fnum::demon_die));
 	// self.th_melee = Demon_MeleeAttack;
-	self.set (&qfields::th_melee, G->Demon_MeleeAttack);
+	self.set (&qfields::th_melee, game::Fn (fnum::Demon_MeleeAttack));
 	// self.th_missile = demon1_jump1;
-	self.set (&qfields::th_missile, G->demon1_jump1);
+	self.set (&qfields::th_missile, game::Fn (fnum::demon1_jump1));
 	// self.th_pain = demon1_pain;
-	self.set (&qfields::th_pain, G->demon1_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::demon1_pain));
 	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_demon, MG3_DEMON_DEATH9, MG3_DEMON_DEATH1, -1, -1);
 	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_demon, qk::MG3_DEMON_DEATH9, qk::MG3_DEMON_DEATH1, -1.0f, -1.0f);
 	// };
@@ -592,19 +613,19 @@ void MG3_Infected_BecomeZombie (Ent self)
 	// self.max_health = 60;
 	self.set (&qfields::max_health, 60.0f);
 	// self.th_stand = zombie_stand1;
-	self.set (&qfields::th_stand, G->zombie_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::zombie_stand1));
 	// self.th_walk = zombie_walk1;
-	self.set (&qfields::th_walk, G->zombie_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::zombie_walk1));
 	// self.th_run = zombie_run1;
-	self.set (&qfields::th_run, G->zombie_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::zombie_run1));
 	// self.th_die = zombie_die;
-	self.set (&qfields::th_die, G->zombie_die);
+	self.set (&qfields::th_die, game::Fn (fnum::zombie_die));
 	// self.th_missile = zombie_missile;
-	self.set (&qfields::th_missile, G->zombie_missile);
+	self.set (&qfields::th_missile, game::Fn (fnum::zombie_missile));
 	// self.th_melee = world.th_melee; // (none: the zombie's flesh is its missile)
 	self.set (&qfields::th_melee, E (G->world)->th_melee);
 	// self.th_pain = zombie_pain;
-	self.set (&qfields::th_pain, G->zombie_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::zombie_pain));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, MG3_ZOMBIE_PAINE12, zombie_paine13);
 	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
 	// };
@@ -740,7 +761,7 @@ void VR_Infect_Become (float xRow)
 	// total_monsters = monsters;
 	G->total_monsters = monsters;
 	// self.think = SUB_Null;
-	game::self ().set (&qfields::think, G->SUB_Null);
+	game::self ().set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self.nextthink = 0;
 	game::self ().set (&qfields::nextthink, 0.0f);
 	// self.max_health = self.health;
@@ -752,7 +773,7 @@ void VR_Infect_Become (float xRow)
 	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// self.use = monster_use;
-	game::self ().set (&qfields::use, G->monster_use);
+	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
 	// if(!self.yaw_speed) { self.yaw_speed = 20; }
 	if (!QI (E (G->self)->yaw_speed))
 	{
@@ -954,13 +975,13 @@ void MG3_Infected_Turn (Ent attacker)
 	if (row == qk::MG3_INFECTED_FIEND)
 	{
 		// demon1_pain1();
-		game::playFrame (G->demon1_pain1);
+		game::playFrame (game::Fn (fnum::demon1_pain1));
 		// else if(row == MG3_INFECTED_ZOMBIE)
 	}
 	else if (row == qk::MG3_INFECTED_ZOMBIE)
 	{
 		// zombie_paina1();
-		game::playFrame (G->zombie_paina1);
+		game::playFrame (game::Fn (fnum::zombie_paina1));
 		// else
 		// if(VR_INFECT_ROWS[row].rise != "") { sound(self, CHAN_VOICE, VR_INFECT_ROWS[row].rise, 1, ATTN_NORM); }
 	}
@@ -1056,11 +1077,11 @@ void MG3_HKnight_Resurrect ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_HKnight_Resurrect);
 	// self.th_pain = hknight_pain;
-	game::self ().set (&qfields::th_pain, G->hknight_pain);
+	game::self ().set (&qfields::th_pain, game::Fn (fnum::hknight_pain));
 	// self.th_run = hknight_run1;
-	game::self ().set (&qfields::th_run, G->hknight_run1);
+	game::self ().set (&qfields::th_run, game::Fn (fnum::hknight_run1));
 	// self.th_stand = hknight_stand1;
-	game::self ().set (&qfields::th_stand, G->hknight_stand1);
+	game::self ().set (&qfields::th_stand, game::Fn (fnum::hknight_stand1));
 	// ai_stand();
 	qc::ai_stand ();
 	// };
@@ -1109,7 +1130,7 @@ void MG3_HKnight_Lie (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.think = MG3_HKnight_Lie;
-	self.set (&qfields::think, G->MG3_HKnight_Lie);
+	self.set (&qfields::think, game::Fn (fnum::MG3_HKnight_Lie));
 	// self.nextthink = time + 9999;
 	self.set (&qfields::nextthink, G->time + 9999.0f);
 	// };
@@ -1134,7 +1155,7 @@ void MG3_HKnight_RiseStep ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = MG3_HKnight_RiseStep;
-	game::self ().set (&qfields::think, G->MG3_HKnight_RiseStep);
+	game::self ().set (&qfields::think, game::Fn (fnum::MG3_HKnight_RiseStep));
 	// if(self.frame > first)
 	if (E (G->self)->frame > first)
 	{
@@ -1195,7 +1216,7 @@ void MG3_HKnight_RiseStep ()
 	t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)8454144.0f);
 	game::self ().set (&qfields::spawnflags, t0);
 	// self.think = hknight_run1;
-	game::self ().set (&qfields::think, G->hknight_run1);
+	game::self ().set (&qfields::think, game::Fn (fnum::hknight_run1));
 	// MG3_HKnight_Resurrect();
 	qc::MG3_HKnight_Resurrect ();
 	// };
@@ -1212,16 +1233,16 @@ void MG3_HKnight_Rise ()
 	if (!QI (t0))
 	{
 		// self.think = MG3_HKnight_Rise;
-		game::self ().set (&qfields::think, G->MG3_HKnight_Rise);
+		game::self ().set (&qfields::think, game::Fn (fnum::MG3_HKnight_Rise));
 		// self.nextthink = time + 5;
 		game::self ().set (&qfields::nextthink, G->time + 5.0f);
 		// return;
 		return;
 	}
 	// self.th_run = MG3_HKnight_RiseStep; // (rising: woken again or hurt, it goes on rising: HuntTarget thinks th_run)
-	game::self ().set (&qfields::th_run, G->MG3_HKnight_RiseStep);
+	game::self ().set (&qfields::th_run, game::Fn (fnum::MG3_HKnight_RiseStep));
 	// self.th_stand = MG3_HKnight_RiseStep;
-	game::self ().set (&qfields::th_stand, G->MG3_HKnight_RiseStep);
+	game::self ().set (&qfields::th_stand, game::Fn (fnum::MG3_HKnight_RiseStep));
 	// self.pain_finished = time + 1.5;
 	game::self ().set (&qfields::pain_finished, G->time + 1.5f);
 	// MG3_HKnight_RiseStep();
@@ -1259,13 +1280,13 @@ void monster_hell_knight_infected ()
 	// precache_sound(MG3_Infected_RiseSound());
 	bi::precache_sound (Str (QI (qc::MG3_Infected_RiseSound ().bits ())));
 	// self.th_stand = MG3_HKnight_Lie;
-	game::self ().set (&qfields::th_stand, G->MG3_HKnight_Lie);
+	game::self ().set (&qfields::th_stand, game::Fn (fnum::MG3_HKnight_Lie));
 	// self.th_run = MG3_HKnight_Rise;
-	game::self ().set (&qfields::th_run, G->MG3_HKnight_Rise);
+	game::self ().set (&qfields::th_run, game::Fn (fnum::MG3_HKnight_Rise));
 	// self.th_walk = MG3_HKnight_Lie;
-	game::self ().set (&qfields::th_walk, G->MG3_HKnight_Lie);
+	game::self ().set (&qfields::th_walk, game::Fn (fnum::MG3_HKnight_Lie));
 	// self.th_pain = SUB_NullPain;
-	game::self ().set (&qfields::th_pain, G->SUB_NullPain);
+	game::self ().set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// };
 }
 } // namespace qc

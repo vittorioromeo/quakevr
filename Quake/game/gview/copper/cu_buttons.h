@@ -23,28 +23,8 @@ struct qgv_copper_cu_buttons
 	int _47732[2];
 	float cu_skill; // 47734
 	game::Str cu_skill_str; // 47735
-	int _47736[696];
-	game::Fn cu_button_wait; // 48432
-	game::Fn cu_button_done; // 48433
-	game::Fn cu_button_return; // 48434
-	game::Fn cu_button_blocked; // 48435
-	game::Fn cu_button_fire; // 48436
-	game::Fn cu_button_use; // 48437
-	game::Fn cu_button_touch; // 48438
-	game::Fn cu_button_done_unlock; // 48439
-	game::Fn cu_button_lock; // 48440
-	game::Fn cu_button_killed; // 48441
-	int _48442[2];
-	game::Fn cu_func_button_spawn; // 48444
+	int _47736[709];
 	game::Ent cu_skill_head; // 48445
-	int _48446[1];
-	game::Fn cu_skillbutton_hit_top; // 48447
-	int _48448[1];
-	game::Fn cu_skillbutton_hit_bottom; // 48449
-	game::Fn cu_skillbutton_activate; // 48450
-	game::Fn cu_skillbutton_touch; // 48451
-	game::Fn cu_skillbutton_use; // 48452
-	game::Fn cu_skillbutton_die; // 48453
 };
 
 #endif

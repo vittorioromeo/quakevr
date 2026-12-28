@@ -18,58 +18,10 @@ struct qgv_ad_ad_mon_voreling
 	glm::vec3 v_right; // 65
 	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23390];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[37];
+	int _634[23428];
 	float ad_engine; // 24062
 	int _24063[840];
 	int ad_MODEL_PROJ_VORE; // 24903
-	int _24904[1753];
-	game::Fn ad_VorelingCheckAttack; // 26657
-	int _26658[7379];
-	game::Fn ad_voreling_idle1; // 34037
-	int _34038[12];
-	game::Fn ad_voreling_walk1; // 34050
-	int _34051[5];
-	game::Fn ad_voreling_runp1; // 34056
-	int _34057[13];
-	game::Fn ad_voreling_run1; // 34070
-	int _34071[7];
-	game::Fn ad_voreling_slide1; // 34078
-	int _34079[5];
-	game::Fn ad_voreling_spit1; // 34084
-	int _34085[2];
-	game::Fn ad_voreling_spit4; // 34087
-	int _34088[6];
-	game::Fn ad_voreling_bite1; // 34094
-	game::Fn ad_voreling_bite2; // 34095
-	int _34096[5];
-	game::Fn ad_Voreling_JumpTouch; // 34101
-	game::Fn ad_voreling_leap1; // 34102
-	int _34103[1];
-	game::Fn ad_voreling_leap3; // 34104
-	int _34105[3];
-	game::Fn ad_voreling_leap7; // 34108
-	int _34109[2];
-	game::Fn ad_voreling_idleup1; // 34111
-	int _34112[5];
-	game::Fn ad_voreling_droptouch; // 34117
-	game::Fn ad_voreling_drop1; // 34118
-	int _34119[4];
-	game::Fn ad_voreling_wakeup; // 34123
-	int _34124[1];
-	game::Fn ad_voreling_grow1; // 34125
-	int _34126[9];
-	game::Fn ad_voreling_grow; // 34135
-	game::Fn ad_voreling_pain1; // 34136
-	int _34137[1];
-	game::Fn ad_voreling_pain; // 34138
-	game::Fn ad_voreling_die1; // 34139
-	int _34140[5];
-	game::Fn ad_voreling_dieB1; // 34145
-	int _34146[6];
-	game::Fn ad_voreling_die; // 34152
-	game::Fn ad_setup_voreling; // 34153
 };
 
 #endif

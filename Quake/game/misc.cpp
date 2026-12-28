@@ -85,6 +85,15 @@ constexpr int ambient_swamp1 = 2447;
 constexpr int ambient_swamp2 = 2448;
 constexpr int noise_think = 2449;
 constexpr int misc_noisemaker = 2450;
+constexpr int SUB_Remove = 881;
+constexpr int VR_WallTorch_Handtouch = 1672;
+constexpr int VR_WallTorch_LiveCrackle = 1691;
+constexpr int T_MissileTouch = 2856;
+constexpr int superspike_touch = 2889;
+constexpr int superlavaspike_touch = 7398;
+constexpr int light_fade_in = 8337;
+constexpr int light_fade_out = 8338;
+constexpr int air_bubbles_use = 8341;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -190,7 +199,7 @@ void light_use (Ent self)
 		if ((float)((int)self->spawnflags & (int)qk::SWITCH_TO_FADE) != 0.0f)
 		{
 			// self.think = light_fade_in;
-			self.set (&qfields::think, G->light_fade_in);
+			self.set (&qfields::think, game::Fn (fnum::light_fade_in));
 			// light_fade_in();
 			qc::light_fade_in (self);
 			// }else{
@@ -215,7 +224,7 @@ void light_use (Ent self)
 	else if ((float)((int)self->spawnflags & (int)qk::SWITCH_TO_FADE) != 0.0f)
 	{
 		// self.think = light_fade_out;
-		self.set (&qfields::think, G->light_fade_out);
+		self.set (&qfields::think, game::Fn (fnum::light_fade_out));
 		// light_fade_out();
 		qc::light_fade_out (self);
 		// }else{
@@ -280,7 +289,7 @@ void light (Ent self)
 			return;
 		}
 		// self.use = light_use;
-		self.set (&qfields::use, G->light_use);
+		self.set (&qfields::use, game::Fn (fnum::light_use));
 		// if(self.spawnflags & START_OFF){
 		if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 		{
@@ -313,7 +322,7 @@ void light_fluoro (Ent self)
 	if (self->style >= 32.0f)
 	{
 		// self.use = light_use;
-		self.set (&qfields::use, G->light_use);
+		self.set (&qfields::use, game::Fn (fnum::light_use));
 		// if(self.spawnflags & START_OFF)
 		if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 		{
@@ -423,7 +432,7 @@ void light_torch_small_walltorch (Ent self)
 			// precache_sound("ambience/fire1.wav");
 			bi::precache_sound (qstr::ambience_fire1_wav);
 			// self.think = VR_WallTorch_LiveCrackle; // (from its first think: vr_walltorch.qc; taken, it goes on)
-			self.set (&qfields::think, G->VR_WallTorch_LiveCrackle);
+			self.set (&qfields::think, game::Fn (fnum::VR_WallTorch_LiveCrackle));
 			// self.nextthink = time + 0.05;
 			self.set (&qfields::nextthink, G->time + 0.0500000007f);
 		}
@@ -431,8 +440,8 @@ void light_torch_small_walltorch (Ent self)
 		bi::dprint (bi::sprintf (qstr::walltorch_made_live_at_v_facing,
 		                         self->origin,
 		                         self->angles.y,
-		                         float (self->think == G->VR_WallTorch_LiveCrackle),
-		                         float (self->handtouch == G->VR_WallTorch_Handtouch)));
+		                         float (self->think == game::Fn (fnum::VR_WallTorch_LiveCrackle)),
+		                         float (self->handtouch == game::Fn (fnum::VR_WallTorch_Handtouch))));
 		// return;
 		return;
 	}
@@ -564,7 +573,7 @@ void misc_fireball (Ent self)
 	t0 = QI (qbi::random () * 5.0f);
 	self.set (&qfields::nextthink, G->time + QF (t0));
 	// self.think = fire_fly;
-	self.set (&qfields::think, G->fire_fly);
+	self.set (&qfields::think, game::Fn (fnum::fire_fly));
 	// if(!self.speed)
 	if (!QI (self->speed))
 	{
@@ -610,14 +619,14 @@ void fire_fly (Ent self)
 	// fireball.nextthink = time + 5;
 	Ent (fireball).set (&qfields::nextthink, G->time + 5.0f);
 	// fireball.think = SUB_Remove;
-	Ent (fireball).set (&qfields::think, G->SUB_Remove);
+	Ent (fireball).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// fireball.touch = fire_touch;
-	Ent (fireball).set (&qfields::touch, G->fire_touch);
+	Ent (fireball).set (&qfields::touch, game::Fn (fnum::fire_touch));
 	// self.nextthink = time + (random() * 5) + 3;
 	t0 = QI (qbi::random () * 5.0f);
 	self.set (&qfields::nextthink, (G->time + QF (t0)) + 3.0f);
 	// self.think = fire_fly;
-	self.set (&qfields::think, G->fire_fly);
+	self.set (&qfields::think, game::Fn (fnum::fire_fly));
 	// };
 }
 
@@ -719,7 +728,7 @@ void VR_Explobox_Setup (Ent self)
 	// props' one, vr_crates.cpp)
 	qc::VR_SolidProp_Setup (self);
 	// self.vr_impact = VR_Explobox_Impact;
-	self.set (&qfields::vr_impact, G->VR_Explobox_Impact);
+	self.set (&qfields::vr_impact, game::Fn (fnum::VR_Explobox_Impact));
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// };
@@ -747,7 +756,7 @@ void misc_explobox (Ent self)
 	// self.health = 20;
 	self.set (&qfields::health, 20.0f);
 	// self.th_die = barrel_explode;
-	self.set (&qfields::th_die, G->barrel_explode);
+	self.set (&qfields::th_die, game::Fn (fnum::barrel_explode));
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.vr_blocksight = 1; // VR: monsters don't see through it (vr_crate_sight, vr_crates.qc)
@@ -797,7 +806,7 @@ void misc_explobox2 (Ent self)
 	// self.health = 20;
 	self.set (&qfields::health, 20.0f);
 	// self.th_die = barrel_explode;
-	self.set (&qfields::th_die, G->barrel_explode);
+	self.set (&qfields::th_die, game::Fn (fnum::barrel_explode));
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.vr_blocksight = 1; // VR: monsters don't see through it (vr_crate_sight, vr_crates.qc)
@@ -864,7 +873,7 @@ void spikeshooter_use ()
 			return;
 		}
 		// newmis.touch = superspike_touch;
-		Ent (newmis).set (&qfields::touch, G->superspike_touch);
+		Ent (newmis).set (&qfields::touch, game::Fn (fnum::superspike_touch));
 		// };
 		return;
 	}
@@ -917,7 +926,7 @@ void spikeshooter_use ()
 		// lavaball.owner = self;
 		Ent (lavaball).set (&qfields::owner, G->self);
 		// lavaball.touch = T_MissileTouch;
-		Ent (lavaball).set (&qfields::touch, G->T_MissileTouch);
+		Ent (lavaball).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
 		// setmodel(lavaball, VR_ModelOr("progs/lavarock.mdl", "progs/lavaball.mdl"));
 		bi::setmodel (Ent (lavaball),
 		              Str (QI (qc::VR_ModelOr (qstr::progs_lavarock_mdl, qstr::progs_lavaball_mdl).bits ())));
@@ -930,7 +939,7 @@ void spikeshooter_use ()
 		// lavaball.nextthink = time + 5;
 		Ent (lavaball).set (&qfields::nextthink, G->time + 5.0f);
 		// lavaball.think = SUB_Remove;
-		Ent (lavaball).set (&qfields::think, G->SUB_Remove);
+		Ent (lavaball).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// };
 		return;
 	}
@@ -961,7 +970,7 @@ void spikeshooter_use ()
 		if ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SUPERLAVA) != 0.0f)
 		{
 			// newmis.touch = superlavaspike_touch;
-			Ent (newmis).set (&qfields::touch, G->superlavaspike_touch);
+			Ent (newmis).set (&qfields::touch, game::Fn (fnum::superlavaspike_touch));
 			// else if((self.spawnflags & SPAWNFLAG_LAVASKILL) && (skill > 1))
 			return;
 		}
@@ -971,7 +980,7 @@ void spikeshooter_use ()
 			return;
 		}
 		// newmis.touch = superlavaspike_touch;
-		Ent (newmis).set (&qfields::touch, G->superlavaspike_touch);
+		Ent (newmis).set (&qfields::touch, game::Fn (fnum::superlavaspike_touch));
 		// };
 		return;
 	}
@@ -989,7 +998,7 @@ void spikeshooter_use ()
 	if ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SUPERSPIKE) != 0.0f)
 	{
 		// newmis.touch = superspike_touch;
-		Ent (newmis).set (&qfields::touch, G->superspike_touch);
+		Ent (newmis).set (&qfields::touch, game::Fn (fnum::superspike_touch));
 	}
 	// };
 }
@@ -1085,7 +1094,7 @@ void trap_spikeshooter (Ent self)
 	// SetMovedir();
 	qc::SetMovedir (self);
 	// self.use = spikeshooter_use;
-	self.set (&qfields::use, G->spikeshooter_use);
+	self.set (&qfields::use, game::Fn (fnum::spikeshooter_use));
 	// if(kind == 1)
 	if (kind == 1.0f)
 	{
@@ -1171,7 +1180,7 @@ void trap_shooter (Ent self)
 	t0 = t0 + self->ltime;
 	self.set (&qfields::nextthink, t0);
 	// self.think = shooter_think;
-	self.set (&qfields::think, G->shooter_think);
+	self.set (&qfields::think, game::Fn (fnum::shooter_think));
 	// };
 }
 
@@ -1209,9 +1218,9 @@ void trap_switched_shooter (Ent self)
 	t0 = t0 + self->ltime;
 	self.set (&qfields::nextthink, t0);
 	// self.think = shooter_think;
-	self.set (&qfields::think, G->shooter_think);
+	self.set (&qfields::think, game::Fn (fnum::shooter_think));
 	// self.use = trap_shooter_use;
-	self.set (&qfields::use, G->trap_shooter_use);
+	self.set (&qfields::use, game::Fn (fnum::trap_shooter_use));
 	// };
 }
 
@@ -1247,9 +1256,9 @@ void air_bubbles (Ent self)
 	// self.count = ceil(self.count);
 	self.set (&qfields::count, qbi::ceil (self->count));
 	// self.use = air_bubbles_use;
-	self.set (&qfields::use, G->air_bubbles_use);
+	self.set (&qfields::use, game::Fn (fnum::air_bubbles_use));
 	// self.think = make_bubbles;
-	self.set (&qfields::think, G->make_bubbles);
+	self.set (&qfields::think, game::Fn (fnum::make_bubbles));
 	// self.state = self.state & 1;
 	self.set (&qfields::state, (float)((int)self->state & (int)1.0f));
 	// if(self.targetname == "" || self.state){
@@ -1289,9 +1298,9 @@ void make_bubbles (Ent self)
 	t0 = QI (0.5f * qbi::random ());
 	Ent (bubble).set (&qfields::nextthink, G->time + QF (t0));
 	// bubble.think = bubble_bob;
-	Ent (bubble).set (&qfields::think, G->bubble_bob);
+	Ent (bubble).set (&qfields::think, game::Fn (fnum::bubble_bob));
 	// bubble.touch = bubble_remove;
-	Ent (bubble).set (&qfields::touch, G->bubble_remove);
+	Ent (bubble).set (&qfields::touch, game::Fn (fnum::bubble_remove));
 	// bubble.classname = "bubble";
 	Ent (bubble).set (&qfields::classname, qstr::bubble);
 	// bubble.frame = 0;
@@ -1307,7 +1316,7 @@ void make_bubbles (Ent self)
 	t0 = QI (QF (t0) + qbi::random ());
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = make_bubbles;
-	self.set (&qfields::think, G->make_bubbles);
+	self.set (&qfields::think, game::Fn (fnum::make_bubbles));
 	// };
 }
 
@@ -1339,9 +1348,9 @@ void bubble_split (Ent self)
 	t0 = QI (0.5f * qbi::random ());
 	Ent (bubble).set (&qfields::nextthink, G->time + QF (t0));
 	// bubble.think = bubble_bob;
-	Ent (bubble).set (&qfields::think, G->bubble_bob);
+	Ent (bubble).set (&qfields::think, game::Fn (fnum::bubble_bob));
 	// bubble.touch = bubble_remove;
-	Ent (bubble).set (&qfields::touch, G->bubble_remove);
+	Ent (bubble).set (&qfields::touch, game::Fn (fnum::bubble_remove));
 	// bubble.classname = "bubble";
 	Ent (bubble).set (&qfields::classname, qstr::bubble);
 	// bubble.frame = 1;
@@ -1492,7 +1501,7 @@ void bubble_bob (Ent self)
 	t0 = 0.5f * qbi::random ();
 	self.set (&qfields::nextthink, G->time + t0);
 	// self.think = bubble_bob;
-	self.set (&qfields::think, G->bubble_bob);
+	self.set (&qfields::think, game::Fn (fnum::bubble_bob));
 	// };
 }
 
@@ -1540,7 +1549,7 @@ void func_wall (Ent self)
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.use = func_wall_use;
-	self.set (&qfields::use, G->func_wall_use);
+	self.set (&qfields::use, game::Fn (fnum::func_wall_use));
 	// VR_PrecacheOwnModel(); // VR: an external brush model (vrfiringrange's second row of monster buttons)
 	qc::VR_PrecacheOwnModel (self);
 	// setmodel(self, self.model);
@@ -1590,7 +1599,7 @@ void func_episodegate (Ent self)
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.use = func_wall_use;
-	self.set (&qfields::use, G->func_wall_use);
+	self.set (&qfields::use, game::Fn (fnum::func_wall_use));
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// };
@@ -1617,7 +1626,7 @@ void func_bossgate (Ent self)
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.use = func_wall_use;
-	self.set (&qfields::use, G->func_wall_use);
+	self.set (&qfields::use, game::Fn (fnum::func_wall_use));
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// };
@@ -1826,7 +1835,7 @@ void misc_noisemaker (Ent self)
 	t0 = t0 + qbi::random ();
 	self.set (&qfields::nextthink, t0);
 	// self.think = noise_think;
-	self.set (&qfields::think, G->noise_think);
+	self.set (&qfields::think, game::Fn (fnum::noise_think));
 	// };
 }
 } // namespace qc

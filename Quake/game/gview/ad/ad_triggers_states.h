@@ -21,9 +21,7 @@ struct qgv_ad_ad_triggers_states
 	game::Ent ad_damage_attacker; // 23896
 	int _23897[3];
 	float ad_developer; // 23900
-	int _23901[123];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[84];
+	int _23901[208];
 	float ad_mod_version; // 24109
 	float ad_mod_patch; // 24110
 	float ad_mod_beta; // 24111
@@ -33,21 +31,6 @@ struct qgv_ad_ad_triggers_states
 	int ad_MODEL_BROKEN; // 24826
 	int _24827[14];
 	int ad_SOUND_TALK; // 24841
-	int _24842[650];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1797];
-	game::Fn ad_trigger_bmodel_inview; // 27290
-	game::Fn ad_trigger_bmodel_fire; // 27291
-	game::Fn ad_trigger_bmodel_use; // 27292
-	game::Fn ad_trigger_bmodel_touch; // 27293
-	int _27294[1];
-	game::Fn ad_trigger_bmodel_killed; // 27295
-	int _27296[1];
-	game::Fn ad_trigger_bmodel_delay; // 27297
-	game::Fn ad_trigger_bmodel_on; // 27298
-	game::Fn ad_trigger_bmodel_off; // 27299
-	game::Fn ad_trigger_bmodel_disable; // 27300
-	game::Fn ad_trigger_bmodel_reset; // 27301
 };
 
 #endif

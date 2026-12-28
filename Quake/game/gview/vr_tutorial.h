@@ -31,35 +31,13 @@ struct qgv_vr_tutorial
 	float cvarh_vr_crate_break_volume; // 2115
 	int _2116[1592];
 	float cvarh_vr_tutorial_goto; // 3708
-	int _3709[1805];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	game::Fn SUB_Remove; // 5516
-	int _5517[6621];
+	int _3709[8429];
 	float vr_tut_precaching; // 12138
-	int _12139[3];
-	game::Fn trigger_vr_health_gate_touch; // 12142
-	int _12143[4];
-	game::Fn func_vr_spawner_think; // 12147
-	game::Fn func_vr_spawner_use; // 12148
-	game::Fn func_vr_target_die; // 12149
-	game::Fn OgreGrenadeTouch; // 12150
-	game::Fn OgreGrenadeExplode; // 12151
-	int _12152[1];
-	game::Fn trap_vr_shooter_use; // 12153
-	int _12154[2];
-	game::Fn func_vr_restock_think; // 12156
-	game::Fn func_vr_restock_use; // 12157
+	int _12139[19];
 	float vr_cp_loading; // 12158
-	int _12159[2];
-	game::Fn info_vr_checkpoint_think; // 12161
-	game::Fn info_vr_checkpoint_use; // 12162
-	int _12163[2];
+	int _12159[6];
 	float vr_music_track; // 12165
-	int _12166[1];
-	game::Fn target_vr_music_use; // 12167
-	game::Fn target_vr_message_think; // 12168
-	game::Fn target_vr_message_use; // 12169
+	int _12166[4];
 	float vr_tut_goto_seen; // 12170
 	float vr_tut_goto_ready; // 12171
 	int _12172[7975];

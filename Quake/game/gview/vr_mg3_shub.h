@@ -33,13 +33,7 @@ struct qgv_vr_mg3_shub
 	float skill; // 685
 	int _686[1569];
 	float cvarh_vr_dmg_grenade; // 2255
-	int _2256[3258];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[6415];
-	game::Fn monster_use; // 11932
-	int _11933[10923];
+	int _2256[20600];
 	float mg3_shub_spammers; // 22856
 	float mg3_shub_swipers; // 22857
 	float mg3_shub_blasters; // 22858
@@ -54,40 +48,6 @@ struct qgv_vr_mg3_shub
 	float mg3_shub_gibs; // 22867
 	float mg3_shub_waves; // 22868
 	float mg3_shub_spamhits; // 22869
-	int _22870[19];
-	game::Fn oldnew_idle1; // 22889
-	int _22890[45];
-	game::Fn oldnew_walk1; // 22935
-	int _22936[45];
-	game::Fn oldnew_thrash1; // 22981
-	int _22982[14];
-	game::Fn oldnew_death1; // 22996
-	int _22997[19];
-	game::Fn oldnew_finale_1; // 23016
-	int _23017[2];
-	game::Fn oldnew_cleanup_think; // 23019
-	game::Fn oldnew_cleanup_zombies; // 23020
-	int _23021[1];
-	game::Fn oldnew_pain; // 23022
-	int _23023[2];
-	game::Fn oldnew_spam_think2; // 23025
-	game::Fn oldnew_spam_think; // 23026
-	game::Fn oldnew_spam_touch; // 23027
-	int _23028[2];
-	game::Fn spammer_think; // 23030
-	game::Fn oldnew_swipe; // 23031
-	game::Fn blast_touch; // 23032
-	game::Fn blast; // 23033
-	game::Fn eye_die; // 23034
-	game::Fn tdeath_boss_touch; // 23035
-	int _23036[2];
-	game::Fn eye_chase; // 23038
-	game::Fn eye_pain; // 23039
-	game::Fn eye_touch; // 23040
-	int _23041[1];
-	game::Fn sphere_mis_touch; // 23042
-	game::Fn actual_sphere; // 23043
-	game::Fn sphere_chunk; // 23044
 };
 
 #endif

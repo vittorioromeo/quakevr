@@ -119,6 +119,7 @@ constexpr int ad_pyro_fdie11 = 16910;
 constexpr int ad_pyro_die = 16911;
 constexpr int ad_monster_pyro = 16912;
 constexpr int ad_monster_fumigator = 16913;
+constexpr int ad_PyroCheckAttack = 10263;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -423,9 +424,9 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 	// ad_newmis.nextthink = time + 0.1;
 	G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 	// ad_newmis.think = ad_pyroflame_think;
-	G->ad_newmis.set (&qfields::think, G->ad_pyroflame_think);
+	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_pyroflame_think));
 	// ad_newmis.touch = ad_pyroflame_touch;
-	G->ad_newmis.set (&qfields::touch, G->ad_pyroflame_touch);
+	G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_pyroflame_touch));
 	// VR_ADGun_StreamFx(ad_newmis, self.ad_classtype != ad_CT_MONPYRO);
 	qc::VR_ADGun_StreamFx (G->ad_newmis, float (self->ad_classtype != qk::ad_CT_MONPYRO));
 	// VR_ADGun_StreamMuzzle(ad_org, ad_dir, self.ad_classtype != ad_CT_MONPYRO, pointcontents(ad_org) <= ad_CONTENT_WATER);
@@ -510,7 +511,7 @@ static void ad_pyro_atk4_act (Ent self)
 	if (t0 || t1)
 	{
 		// self.think = ad_pyro_atk4;
-		self.set (&qfields::think, G->ad_pyro_atk4);
+		self.set (&qfields::think, game::Fn (fnum::ad_pyro_atk4));
 	}
 	// };
 }
@@ -529,7 +530,7 @@ static void ad_pyro_atk5_act (Ent self)
 	F (OFS_PARM4) = qk::ATTN_NORM;
 	QCPP_CALL (578517, 5, game::entry<qc::sound>);
 	// ad_SUB_CheckRefire (ad_pyro_atk1);
-	qc::ad_SUB_CheckRefire (self, G->ad_pyro_atk1);
+	qc::ad_SUB_CheckRefire (self, game::Fn (fnum::ad_pyro_atk1));
 	// };
 }
 
@@ -563,17 +564,17 @@ void ad_pyro_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.3) ad_pyro_paina1 ();
 			if (self->lip < 0.300000012f)
 			{
-				game::playFrame (G->ad_pyro_paina1);
+				game::playFrame (game::Fn (fnum::ad_pyro_paina1));
 				// else if (self.lip < 0.6) ad_pyro_painb1 ();
 				return;
 			}
 			if (self->lip < 0.600000024f)
 			{
-				game::playFrame (G->ad_pyro_painb1);
+				game::playFrame (game::Fn (fnum::ad_pyro_painb1));
 				// else ad_pyro_painc1 ();
 				return;
 			}
-			game::playFrame (G->ad_pyro_painc1);
+			game::playFrame (game::Fn (fnum::ad_pyro_painc1));
 			// };
 			return;
 		}
@@ -585,7 +586,7 @@ void ad_pyro_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_pyro_painc1 ();
-			game::playFrame (G->ad_pyro_painc1);
+			game::playFrame (game::Fn (fnum::ad_pyro_painc1));
 		}
 		// };
 	}
@@ -638,12 +639,12 @@ void ad_pyro_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_pyro_die1);
+			game::playFrame (game::Fn (fnum::ad_pyro_die1));
 			// };
 			return;
 		}
 		// else ad_pyro_fdie1 ();
-		game::playFrame (G->ad_pyro_fdie1);
+		game::playFrame (game::Fn (fnum::ad_pyro_fdie1));
 	}
 	// };
 }
@@ -772,21 +773,21 @@ void ad_monster_pyro ()
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_PyroCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_PyroCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_PyroCheckAttack));
 	// self.ad_th_stand = ad_pyro_stand1;
-	game::self ().set (&qfields::ad_th_stand, G->ad_pyro_stand1);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_pyro_stand1));
 	// self.ad_th_walk = ad_pyro_walk1;
-	game::self ().set (&qfields::ad_th_walk, G->ad_pyro_walk1);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_pyro_walk1));
 	// self.ad_th_run = ad_pyro_run1;
-	game::self ().set (&qfields::ad_th_run, G->ad_pyro_run1);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_pyro_run1));
 	// self.ad_th_pain = ad_pyro_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_pyro_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_pyro_pain));
 	// self.ad_th_die = ad_pyro_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_pyro_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_pyro_die));
 	// self.ad_th_melee = ad_pyro_atk1;
-	game::self ().set (&qfields::ad_th_melee, G->ad_pyro_atk1);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_pyro_atk1));
 	// self.ad_th_missile = ad_pyro_atk1;  // For monster_turret function
-	game::self ().set (&qfields::ad_th_missile, G->ad_pyro_atk1);
+	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_pyro_atk1));
 	// self.ad_classtype = ad_CT_MONPYRO;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONPYRO);
 	// self.ad_classgroup = ad_CG_ENFORCER;
@@ -922,21 +923,21 @@ void ad_monster_fumigator ()
 	// self.ad_reflectnails = ad_TRUE;  // Reflect nail projectiles
 	game::self ().set (&qfields::ad_reflectnails, 1.0f);
 	// self.ad_th_checkattack = ad_PyroCheckAttack;
-	game::self ().set (&qfields::ad_th_checkattack, G->ad_PyroCheckAttack);
+	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_PyroCheckAttack));
 	// self.ad_th_stand = ad_pyro_stand1;
-	game::self ().set (&qfields::ad_th_stand, G->ad_pyro_stand1);
+	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_pyro_stand1));
 	// self.ad_th_walk = ad_pyro_walk1;
-	game::self ().set (&qfields::ad_th_walk, G->ad_pyro_walk1);
+	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_pyro_walk1));
 	// self.ad_th_run = ad_pyro_run1;
-	game::self ().set (&qfields::ad_th_run, G->ad_pyro_run1);
+	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_pyro_run1));
 	// self.ad_th_pain = ad_pyro_pain;
-	game::self ().set (&qfields::ad_th_pain, G->ad_pyro_pain);
+	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_pyro_pain));
 	// self.ad_th_die = ad_pyro_die;
-	game::self ().set (&qfields::ad_th_die, G->ad_pyro_die);
+	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_pyro_die));
 	// self.ad_th_melee = ad_pyro_atk1;
-	game::self ().set (&qfields::ad_th_melee, G->ad_pyro_atk1);
+	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_pyro_atk1));
 	// self.ad_th_missile = ad_pyro_atk1;  // For monster_turret function
-	game::self ().set (&qfields::ad_th_missile, G->ad_pyro_atk1);
+	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_pyro_atk1));
 	// self.ad_classtype = ad_CT_MONFUMIGATOR;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONFUMIGATOR);
 	// self.ad_classgroup = ad_CG_ENFORCER;

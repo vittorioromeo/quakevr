@@ -22,35 +22,6 @@ struct qgv_doors
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682
-	int _683[4831];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	int _5516[6372];
-	game::Fn door_blocked; // 11888
-	game::Fn door_hit_top; // 11889
-	game::Fn door_hit_bottom; // 11890
-	game::Fn door_go_down; // 11891
-	int _11892[1];
-	game::Fn door_fire; // 11893
-	game::Fn door_use; // 11894
-	game::Fn door_trigger_touch; // 11895
-	game::Fn door_killed; // 11896
-	game::Fn door_touch; // 11897
-	int _11898[2];
-	game::Fn LinkDoors; // 11900
-	game::Fn fd_secret_move1; // 11901
-	game::Fn fd_secret_move2; // 11902
-	game::Fn fd_secret_move3; // 11903
-	game::Fn fd_secret_move4; // 11904
-	game::Fn fd_secret_move5; // 11905
-	game::Fn fd_secret_move6; // 11906
-	game::Fn fd_secret_done; // 11907
-	game::Fn fd_secret_use; // 11908
-	game::Fn fd_secret_use_pain; // 11909
-	game::Fn secret_blocked; // 11910
-	game::Fn secret_touch; // 11911
-	int _11912[10143];
-	game::Fn door_temp_trigger_touch; // 22055
 };
 
 #endif

@@ -123,6 +123,8 @@ constexpr int CheckDogMelee = 5106;
 constexpr int CheckDogJump = 5107;
 constexpr int DogCheckAttack = 5108;
 constexpr int monster_dog = 5109;
+constexpr int SUB_Null = 879;
+constexpr int dog_start = 8385;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -237,9 +239,9 @@ void Dog_JumpTouch ()
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = SUB_Null;
-			game::self ().set (&qfields::touch, G->SUB_Null);
+			game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 			// self.think = dog_leap1;
-			game::self ().set (&qfields::think, G->dog_leap1);
+			game::self ().set (&qfields::think, game::Fn (fnum::dog_leap1));
 			// self.nextthink = time + 0.1;
 			game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		}
@@ -247,9 +249,9 @@ void Dog_JumpTouch ()
 		return;
 	}
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.think = dog_run1;
-	game::self ().set (&qfields::think, G->dog_run1);
+	game::self ().set (&qfields::think, game::Fn (fnum::dog_run1));
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -297,7 +299,7 @@ static void dog_leap2_act (Ent self)
 	// ai_face();
 	qc::ai_face (self);
 	// self.touch = Dog_JumpTouch;
-	self.set (&qfields::touch, G->Dog_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::Dog_JumpTouch));
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
@@ -326,12 +328,12 @@ void dog_pain (Ent self, Ent, float)
 	if (t0)
 	{
 		// dog_pain1();
-		game::playFrame (G->dog_pain1);
+		game::playFrame (game::Fn (fnum::dog_pain1));
 		// };
 		return;
 	}
 	// dog_painb1();
-	game::playFrame (G->dog_painb1);
+	game::playFrame (game::Fn (fnum::dog_painb1));
 	// };
 }
 
@@ -374,12 +376,12 @@ void dog_die (Ent self)
 	if (QI (t0))
 	{
 		// dog_die1();
-		game::playFrame (G->dog_die1);
+		game::playFrame (game::Fn (fnum::dog_die1));
 		// };
 		return;
 	}
 	// dog_dieb1();
-	game::playFrame (G->dog_dieb1);
+	game::playFrame (game::Fn (fnum::dog_dieb1));
 	// };
 }
 
@@ -540,26 +542,26 @@ void monster_dog (Ent self)
 	// self.health = 25;
 	self.set (&qfields::health, 25.0f);
 	// self.th_stand = dog_stand1;
-	self.set (&qfields::th_stand, G->dog_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::dog_stand1));
 	// self.th_walk = dog_walk1;
-	self.set (&qfields::th_walk, G->dog_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::dog_walk1));
 	// self.th_run = dog_run1;
-	self.set (&qfields::th_run, G->dog_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::dog_run1));
 	// self.th_pain = dog_pain;
-	self.set (&qfields::th_pain, G->dog_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::dog_pain));
 	// self.th_die = dog_die;
-	self.set (&qfields::th_die, G->dog_die);
+	self.set (&qfields::th_die, game::Fn (fnum::dog_die));
 	// self.th_melee = dog_atta1;
-	self.set (&qfields::th_melee, G->dog_atta1);
+	self.set (&qfields::th_melee, game::Fn (fnum::dog_atta1));
 	// self.th_missile = dog_leap1;
-	self.set (&qfields::th_missile, G->dog_leap1);
+	self.set (&qfields::th_missile, game::Fn (fnum::dog_leap1));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = dog_start;
-		self.set (&qfields::use, G->dog_start);
+		self.set (&qfields::use, game::Fn (fnum::dog_start));
 		// return;
 		return;
 	}
@@ -572,7 +574,7 @@ void monster_dog (Ent self)
 	// setsize(self, '-12 -12 -24', '12 12 16');
 	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 16.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_dog, $painb9, dog_painb9); // VR: knocked down (vr_knockdown.qc): rolled over: painb9 on rises
-	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_dog, 40.0f, G->dog_painb9);
+	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_dog, 40.0f, game::Fn (fnum::dog_painb9));
 	// walkmonster_start();
 	qc::walkmonster_start (self);
 	// };

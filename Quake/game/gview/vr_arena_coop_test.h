@@ -32,9 +32,7 @@ struct qgv_vr_arena_coop_test
 	float ar_down; // 38712
 	int _38713[1];
 	float ar_pool; // 38714
-	int _38715[23];
-	game::Fn VR_ARENA_ManagerThink; // 38738
-	int _38739[539];
+	int _38715[563];
 	float ark_offer_n; // 39278
 	int _39279[6044];
 	float vr_at_step; // 45323

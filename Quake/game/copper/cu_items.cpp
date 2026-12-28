@@ -53,6 +53,9 @@ constexpr int cu_target_items_use = 21978;
 constexpr int cu_target_items = 21979;
 constexpr int cu_target_give = 21980;
 constexpr int cu_trigger_inventory = 21981;
+constexpr int cu_SUB_Remove = 21829;
+constexpr int cu_W_ResetWeaponState = 22080;
+constexpr int cu_trigger_multiple = 22421;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -118,7 +121,7 @@ void cu_ItemUse (Ent self)
 		// self.wait = 0;
 		self.set (&qfields::wait, 0.0f);
 		// self.think = cu_SUB_Remove; // if nextthink is in the future, don't respawn again
-		self.set (&qfields::think, G->cu_SUB_Remove);
+		self.set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 		// return;
 		return;
 	}
@@ -181,7 +184,7 @@ void cu_ItemSpawn (Ent self)
 	if (self->wait != 0.0f)
 	{
 		// self.use = cu_ItemUse;
-		self.set (&qfields::use, G->cu_ItemUse);
+		self.set (&qfields::use, game::Fn (fnum::cu_ItemUse));
 	}
 	// }
 }
@@ -261,7 +264,7 @@ void cu_ItemPrespawn (Ent self)
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// self.think = cu_ItemPrespawnFlicker;
-	self.set (&qfields::think, G->cu_ItemPrespawnFlicker);
+	self.set (&qfields::think, game::Fn (fnum::cu_ItemPrespawnFlicker));
 	// cu_ItemPrespawnFlicker();
 	qc::cu_ItemPrespawnFlicker (self);
 	// }
@@ -283,7 +286,7 @@ void cu_ItemTouched ()
 		// self.solid = cu_SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// self.think = cu_ItemPrespawn;
-		self.set (&qfields::think, G->cu_ItemPrespawn);
+		self.set (&qfields::think, game::Fn (fnum::cu_ItemPrespawn));
 		// self.cu_attack_finished = time + self.wait;
 		self.set (&qfields::cu_attack_finished, G->time + self->wait);
 		// self.nextthink = self.cu_attack_finished - 2.45;
@@ -295,12 +298,12 @@ void cu_ItemTouched ()
 		t0 = self->wait < 0.0f;
 		if (!QI (t0))
 		{
-			t1 = QI (self->use == G->cu_ItemSpawn);
+			t1 = QI (self->use == game::Fn (fnum::cu_ItemSpawn));
 		}
 		t0 = t0 || QF (t1);
 		if (!QI (t0))
 		{
-			t1 = QI (self->use == G->cu_SUB_regen);
+			t1 = QI (self->use == game::Fn (fnum::cu_SUB_regen));
 		}
 		if (t0 || QF (t1))
 		{
@@ -309,10 +312,10 @@ void cu_ItemTouched ()
 			// self.solid = cu_SOLID_NOT;
 			self.set (&qfields::solid, 0.0f);
 			// if (self.use != cu_SUB_regen)
-			if (self->use != G->cu_SUB_regen)
+			if (self->use != game::Fn (fnum::cu_SUB_regen))
 			{
 				// self.use = cu_ItemUse;
-				self.set (&qfields::use, G->cu_ItemUse);
+				self.set (&qfields::use, game::Fn (fnum::cu_ItemUse));
 			}
 			// else
 			// cu_SUB_RemoveSoon();
@@ -438,7 +441,7 @@ void cu_ItemPlace (Ent self)
 		// self.model = cu_string_null;
 		self.set (&qfields::model, G->cu_string_null);
 		// self.use = cu_ItemSpawn;
-		self.set (&qfields::use, G->cu_ItemSpawn);
+		self.set (&qfields::use, game::Fn (fnum::cu_ItemSpawn));
 		// else
 		// self.solid = cu_SOLID_TRIGGER;
 	}
@@ -448,10 +451,10 @@ void cu_ItemPlace (Ent self)
 		// cu_SUB_ChangeModel(self,self.wad);
 		qc::cu_SUB_ChangeModel (self, self->wad);
 		// if (self.use != cu_SUB_regen) // map hack back compat
-		if (self->use != G->cu_SUB_regen)
+		if (self->use != game::Fn (fnum::cu_SUB_regen))
 		{
 			// self.use = cu_ItemUse;
-			self.set (&qfields::use, G->cu_ItemUse);
+			self.set (&qfields::use, game::Fn (fnum::cu_ItemUse));
 		}
 		// if (self.spawnflags & cu_ITEM_SUSPENDED)
 	}
@@ -500,7 +503,7 @@ void cu_StartItem (Ent self)
 	t0 = t0 + QF (t1);
 	self.set (&qfields::nextthink, t0);
 	// self.think = cu_ItemPlace;
-	self.set (&qfields::think, G->cu_ItemPlace);
+	self.set (&qfields::think, game::Fn (fnum::cu_ItemPlace));
 	// cu_ammo_total += self.ammo_shells * cu_DEBUG_DMG_PER_SHELL +
 	// self.ammo_cells * cu_DEBUG_DMG_PER_CELL +
 	t0 = (self->ammo_shells * qk::cu_DEBUG_DMG_PER_SHELL) + (self->ammo_cells * qk::cu_DEBUG_DMG_PER_CELL);
@@ -543,7 +546,7 @@ void cu_target_drop_do (Str cu_tname)
 		}
 		else
 		{
-			qc::cu_SUB_CallAsSelf (G->cu_ItemFall, Ent (cu_t));
+			qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_ItemFall), Ent (cu_t));
 			// } while (cu_t);
 		}
 	} while (cu_t);
@@ -583,7 +586,7 @@ void cu_target_drop (Ent self)
 		return;
 	}
 	// self.use = cu_target_drop_use;
-	self.set (&qfields::use, G->cu_target_drop_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_drop_use));
 	// }
 }
 
@@ -786,7 +789,7 @@ void cu_target_items_giveinv (Ent cu_e)
 		qc::cu_target_items_setweapon (cu_e);
 	}
 	// cu_SUB_CallAsSelf(cu_W_ResetWeaponState, cu_e);
-	qc::cu_SUB_CallAsSelf (G->cu_W_ResetWeaponState, cu_e);
+	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_W_ResetWeaponState), cu_e);
 	// }
 }
 
@@ -1241,7 +1244,7 @@ void cu_target_items_setinv (Ent cu_e)
 		qc::cu_target_items_setweapon (cu_e);
 	}
 	// cu_SUB_CallAsSelf(cu_W_ResetWeaponState, cu_e);
-	qc::cu_SUB_CallAsSelf (G->cu_W_ResetWeaponState, cu_e);
+	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_W_ResetWeaponState), cu_e);
 	// if (self.health < 0)
 	if (E (G->self)->health < 0.0f)
 	{
@@ -1391,7 +1394,7 @@ void cu_target_items (Ent self)
 		return;
 	}
 	// self.use = cu_target_items_use;
-	self.set (&qfields::use, G->cu_target_items_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_items_use));
 	// if (self.cu_length <= 0)
 	if (self->cu_length <= 0.0f)
 	{
@@ -1483,7 +1486,7 @@ void cu_trigger_inventory ()
 	                   (float)((int)(float)((int)self->spawnflags & (int)qk::cu_SPAWNFLAG_TRIGGER_FIRST) |
 	                           (int)qk::cu_SPAWNFLAG_ALL_CLIENTS));
 	// cu_SUB_CallAsSelf(cu_trigger_multiple,cu_trig);
-	qc::cu_SUB_CallAsSelf (G->cu_trigger_multiple, Ent (cu_trig));
+	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_trigger_multiple), Ent (cu_trig));
 	// cu_trig.targetname = self.targetname;
 	Ent (cu_trig).set (&qfields::targetname, self->targetname);
 	// vector cu_bb = cu_BoundsCenter(cu_trig);

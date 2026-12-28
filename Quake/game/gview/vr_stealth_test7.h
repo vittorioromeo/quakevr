@@ -44,8 +44,6 @@ struct qgv_vr_stealth_test7
 	game::Ent stt7_plat; // 11564
 	game::Ent stt7_m; // 11565
 	glm::vec3 stt7_mid; // 11566
-	int _11569[375];
-	game::Fn plat_go_down; // 11944
 };
 
 #endif

@@ -16,10 +16,6 @@ struct qgv_ad_ad_ai_passive
 	float ad_enemy_vis; // 24011
 	int _24012[83];
 	float ad_map_passivestate; // 24095
-	int _24096[1396];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[952];
-	game::Fn ad_trigger_monsterpassivestate_use; // 26445
 };
 
 #endif

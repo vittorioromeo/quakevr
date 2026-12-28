@@ -33,6 +33,17 @@ constexpr int VR_RN_TestItem = 24757;
 constexpr int VR_RN_TestArmor = 24758;
 constexpr int VR_RN_TestRot = 24759;
 constexpr int VR_RN_Test = 24760;
+constexpr int health_touch = 809;
+constexpr int armor_touch = 812;
+constexpr int key_touch = 862;
+constexpr int SUB_Null = 879;
+constexpr int barrel_explode = 2417;
+constexpr int wiz_stand1 = 6187;
+constexpr int wiz_walk1 = 6195;
+constexpr int wiz_run1 = 6211;
+constexpr int wiz_die = 6247;
+constexpr int ad_path_corner_touch = 10121;
+constexpr int cu_path_corner_touch = 21896;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -121,18 +132,18 @@ float VR_Rules_PathCornerCase (game::Str name, game::Fn touchfn)
 	// m.health = 80;
 	Ent (m).set (&qfields::health, 80.0f);
 	// m.th_stand = wiz_stand1;
-	Ent (m).set (&qfields::th_stand, G->wiz_stand1);
+	Ent (m).set (&qfields::th_stand, game::Fn (fnum::wiz_stand1));
 	// m.th_walk = wiz_walk1;
-	Ent (m).set (&qfields::th_walk, G->wiz_walk1);
+	Ent (m).set (&qfields::th_walk, game::Fn (fnum::wiz_walk1));
 	// m.th_run = wiz_run1;
-	Ent (m).set (&qfields::th_run, G->wiz_run1);
+	Ent (m).set (&qfields::th_run, game::Fn (fnum::wiz_run1));
 	// m.th_die = wiz_die;
-	Ent (m).set (&qfields::th_die, G->wiz_die);
+	Ent (m).set (&qfields::th_die, game::Fn (fnum::wiz_die));
 	// m.goalentity = m.movetarget = a;
 	Ent (m).set (&qfields::movetarget, Ent (a));
 	Ent (m).set (&qfields::goalentity, Ent (a));
 	// m.think = SUB_Null;
-	Ent (m).set (&qfields::think, G->SUB_Null);
+	Ent (m).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// entity os = self, oo = other;
 	os = G->self.ofs ();
 	oo = G->other.ofs ();
@@ -197,21 +208,21 @@ void VR_Rules_PathCornerTest (Ent)
 	// VR_Test_BeginFlags("rulespc", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::rulespc, qk::VR_TEST_LOUD);
 	// VR_Rules_PathCornerCase("AD", ad_path_corner_touch);
-	qc::VR_Rules_PathCornerCase (qstr::ad, G->ad_path_corner_touch);
+	qc::VR_Rules_PathCornerCase (qstr::ad, game::Fn (fnum::ad_path_corner_touch));
 	// VR_Rules_PathCornerCase("Copper", cu_path_corner_touch);
-	qc::VR_Rules_PathCornerCase (qstr::copper, G->cu_path_corner_touch);
+	qc::VR_Rules_PathCornerCase (qstr::copper, game::Fn (fnum::cu_path_corner_touch));
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.classname = "vr_rules_test_monster";
 	Ent (g_).set (&qfields::classname, qstr::vr_rules_test_monster);
 	// g.th_stand = g.th_walk = g.th_run = SUB_Null;
-	Ent (g_).set (&qfields::th_run, G->SUB_Null);
-	Ent (g_).set (&qfields::th_walk, G->SUB_Null);
-	Ent (g_).set (&qfields::th_stand, G->SUB_Null);
+	Ent (g_).set (&qfields::th_run, game::Fn (fnum::SUB_Null));
+	Ent (g_).set (&qfields::th_walk, game::Fn (fnum::SUB_Null));
+	Ent (g_).set (&qfields::th_stand, game::Fn (fnum::SUB_Null));
 	// VR_Test_Check(!VR_Rules_MonsterThCheck(g), "the guard names a NULL th_die (its QC error line above: expected)");
 	qc::VR_Test_Check (float (!qc::VR_Rules_MonsterThCheck (Ent (g_))), qstr::the_guard_names_a_null_th);
 	// g.th_die = SUB_Null;
-	Ent (g_).set (&qfields::th_die, G->SUB_Null);
+	Ent (g_).set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// VR_Test_Check(VR_Rules_MonsterThCheck(g), "the guard is quiet with all four set");
 	qc::VR_Test_Check (qc::VR_Rules_MonsterThCheck (Ent (g_)), qstr::the_guard_is_quiet_with_all);
 	// remove(g);
@@ -409,7 +420,7 @@ void VR_RN_Test (Ent p)
 	// entity a = VR_RN_TestItem(ITEM_NAME_ARMORINV);
 	a = qc::VR_RN_TestItem (game::Str (G->ITEM_NAME_ARMORINV_)).ofs ();
 	// VR_RN_TestTouch(a, p, armor_touch);
-	qc::VR_RN_TestTouch (Ent (a), p, G->armor_touch);
+	qc::VR_RN_TestTouch (Ent (a), p, game::Fn (fnum::armor_touch));
 	// VR_Test_Check(p.armorvalue == 200 && p.armortype == (cu ? 0.7 : 0.8),
 	t0 = E (p)->armorvalue == 200.0f;
 	if (QI (t0))
@@ -447,9 +458,9 @@ void VR_RN_Test (Ent p)
 	Ent (k2).set (&qfields::vr_itemId, qk::IID_KEY1);
 	Ent (k1).set (&qfields::vr_itemId, qk::IID_KEY1);
 	// VR_RN_TestTouch(k1, p, key_touch);
-	qc::VR_RN_TestTouch (Ent (k1), p, G->key_touch);
+	qc::VR_RN_TestTouch (Ent (k1), p, game::Fn (fnum::key_touch));
 	// VR_RN_TestTouch(k2, p, key_touch);
-	qc::VR_RN_TestTouch (Ent (k2), p, G->key_touch);
+	qc::VR_RN_TestTouch (Ent (k2), p, game::Fn (fnum::key_touch));
 	// float keys = VR_RN_KeyCount(p, IID_KEY1, VR_ItemUtil_EntHasItem(p, IID_KEY1));
 	F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (p, qk::IID_KEY1);
 	keys = qc::VR_RN_KeyCount (p, qk::IID_KEY1, F (OFS_RETURN));
@@ -553,9 +564,9 @@ void VR_RN_Test (Ent p)
 	G->vr_rn_test_m2.set (&qfields::healamount, 100.0f);
 	G->vr_rn_test_m1.set (&qfields::healamount, 100.0f);
 	// VR_RN_TestTouch(vr_rn_test_m1, p, health_touch);
-	qc::VR_RN_TestTouch (G->vr_rn_test_m1, p, G->health_touch);
+	qc::VR_RN_TestTouch (G->vr_rn_test_m1, p, game::Fn (fnum::health_touch));
 	// VR_RN_TestTouch(vr_rn_test_m2, p, health_touch);
-	qc::VR_RN_TestTouch (G->vr_rn_test_m2, p, G->health_touch);
+	qc::VR_RN_TestTouch (G->vr_rn_test_m2, p, game::Fn (fnum::health_touch));
 	// VR_Test_Check(p.health == 250, sprintf("two megahealths from 100: %g (cap 250)", p.health));
 	t0 = E (p)->health == 250.0f;
 	bi::sprintf (qstr::two_megahealths_from_100_g_cap, E (p)->health);
@@ -565,7 +576,7 @@ void VR_RN_Test (Ent p)
 	// c.classname = "vr_rn_test";
 	Ent (c).set (&qfields::classname, qstr::vr_rn_test);
 	// c.think = VR_RN_TestRot;
-	Ent (c).set (&qfields::think, G->VR_RN_TestRot);
+	Ent (c).set (&qfields::think, game::Fn (fnum::VR_RN_TestRot));
 	// c.nextthink = time + 7.5;
 	Ent (c).set (&qfields::nextthink, G->time + 7.5f);
 	// };
@@ -592,7 +603,7 @@ void VR_Boil_ChainTest (int player)
 	VR_Test_Begin (Str::engine ("boilchain"));
 	const Ent before = make ("boil_victim", glm::vec3 (140.0f, 60.0f, 0.0f), victimHealth);
 	const Ent box = make ("explo_box", glm::vec3 (-150.0f, 0.0f, 0.0f), 1.0f);
-	box.set (&qfields::th_die, G->barrel_explode);
+	box.set (&qfields::th_die, game::Fn (fnum::barrel_explode));
 	const Ent after = make ("boil_victim", glm::vec3 (140.0f, -60.0f, 0.0f), victimHealth);
 	const Ent boil = make ("boil", glm::vec3 (0.0f), 1.0f);
 	boil.set (&qfields::takedamage, 0.0f); // (a stand-in, without the real one's death: the box may not kill it)

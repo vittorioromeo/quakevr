@@ -68,6 +68,7 @@ constexpr int ad_eel_die14 = 15319;
 constexpr int ad_eel_die15 = 15320;
 constexpr int ad_eel_die = 15321;
 constexpr int ad_monster_eel = 15322;
+constexpr int ad_EelCheckAttack = 10291;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -178,7 +179,7 @@ void ad_eel_plasma (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_eel_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_eel_plasma, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eel_plasma), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -262,7 +263,7 @@ void ad_eel_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		if (QF (t0) || t1)
 		{
-			game::playFrame (G->ad_eel_pain1);
+			game::playFrame (game::Fn (fnum::ad_eel_pain1));
 		}
 		// };
 	}
@@ -315,7 +316,7 @@ void ad_eel_die ()
 		// self.ad_gib_ofs = '0 0 32';
 		game::self ().set (&qfields::ad_gib_ofs, glm::vec3 (0.0f, 0.0f, 32.0f));
 		// ad_eel_die1 ();
-		game::playFrame (G->ad_eel_die1);
+		game::playFrame (game::Fn (fnum::ad_eel_die1));
 	}
 	// };
 }
@@ -408,19 +409,19 @@ void ad_monster_eel ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_EelCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_EelCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_EelCheckAttack));
 	// self.ad_th_stand = ad_eel_stand;
-	self.set (&qfields::ad_th_stand, G->ad_eel_stand);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_eel_stand));
 	// self.ad_th_walk = ad_eel_walk;
-	self.set (&qfields::ad_th_walk, G->ad_eel_walk);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_eel_walk));
 	// self.ad_th_run = ad_eel_run;
-	self.set (&qfields::ad_th_run, G->ad_eel_run);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_eel_run));
 	// self.ad_th_pain = ad_eel_pain;
-	self.set (&qfields::ad_th_pain, G->ad_eel_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_eel_pain));
 	// self.ad_th_die = ad_eel_die;
-	self.set (&qfields::ad_th_die, G->ad_eel_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_eel_die));
 	// self.ad_th_missile = ad_eel_attack1;
-	self.set (&qfields::ad_th_missile, G->ad_eel_attack1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_eel_attack1));
 	// self.ad_classtype = ad_CT_MONEEL;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONEEL);
 	// self.ad_classgroup = ad_CG_FISH;

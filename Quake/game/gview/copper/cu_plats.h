@@ -26,47 +26,6 @@ struct qgv_copper_cu_plats
 	game::Ent cu_damage_attacker; // 47727
 	int _47728[4];
 	float cu_clients; // 47732
-	int _47733[204];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[596];
-	game::Fn cu_plat_hit_top; // 48534
-	game::Fn cu_plat_hit_bottom; // 48535
-	game::Fn cu_plat_go_down; // 48536
-	game::Fn cu_plat_go_up; // 48537
-	int _48538[2];
-	game::Fn cu_plat_center_touch; // 48540
-	game::Fn cu_plat_trigger_use; // 48541
-	game::Fn cu_plat_crush; // 48542
-	int _48543[1];
-	game::Fn cu_plat_use; // 48544
-	game::Fn cu_plat_lock; // 48545
-	game::Fn cu_plat_finalize; // 48546
-	int _48547[1];
-	game::Fn cu_flytrain_ghost_die; // 48548
-	game::Fn cu_flytrain_ghost_resume; // 48549
-	game::Fn cu_flytrain_ghost_blocked; // 48550
-	game::Fn cu_flytrain_blocked; // 48551
-	game::Fn cu_flytrain_killed; // 48552
-	game::Fn cu_flytrain_think; // 48553
-	game::Fn cu_flytrain_init; // 48554
-	int _48555[1];
-	game::Fn cu_train_blocked; // 48556
-	game::Fn cu_train_killed; // 48557
-	game::Fn cu_train_lock; // 48558
-	int _48559[2];
-	game::Fn cu_train_use; // 48561
-	game::Fn cu_train_wait; // 48562
-	game::Fn cu_train_next; // 48563
-	game::Fn cu_func_train_find; // 48564
-	int _48565[1];
-	game::Fn cu_func_train_point; // 48566
-	game::Fn cu_func_bobbing_blocked; // 48567
-	game::Fn cu_func_bobbing_use; // 48568
-	int _48569[1];
-	game::Fn cu_func_bobbing_think; // 48570
-	int _48571[1];
-	game::Fn cu_func_bobbing_spawn; // 48572
-	game::Fn cu_teleball_init; // 48573
 };
 
 #endif

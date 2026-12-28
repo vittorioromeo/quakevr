@@ -254,7 +254,7 @@ void ad_SUB_FacingAngle_Tick ()
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->ad_faceangle_div);
 		// self.think = ad_SUB_FacingAngle_Tick;
 	}
-	game::self ().set (&qfields::think, G->ad_SUB_FacingAngle_Tick);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_SUB_FacingAngle_Tick));
 	// };
 }
 
@@ -297,7 +297,7 @@ void ad_SUB_FacingAngle_Setup (Ent self, float ad_movetime)
 	// self.nextthink = time + self.ad_faceangle_div;
 	self.set (&qfields::nextthink, G->time + self->ad_faceangle_div);
 	// self.think = ad_SUB_FacingAngle_Tick;
-	self.set (&qfields::think, G->ad_SUB_FacingAngle_Tick);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_FacingAngle_Tick));
 	// };
 }
 
@@ -320,7 +320,7 @@ void ad_SUB_CalcMove (Ent self, glm::vec3 ad_tdest, float ad_tspeed, game::Fn ad
 	// self.ad_finaldest = ad_tdest;    // Final origin (Overwrite existing values)
 	self.set (&qfields::ad_finaldest, ad_tdest);
 	// self.think = ad_SUB_CalcMoveDone;  // Tidy up function
-	self.set (&qfields::think, G->ad_SUB_CalcMoveDone);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_CalcMoveDone));
 	// ad_vdestdelta = ad_tdest - self.origin; // set destdelta to the vector needed to move
 	ad_vdestdelta = ad_tdest - self->origin;
 	// ad_len = vlen (ad_vdestdelta);   // calculate length of vector
@@ -444,7 +444,7 @@ void ad_SUB_CalcAngleMove (Ent self, glm::vec3 ad_destangle, float ad_tspeed, ga
 	// self.finalangle = ad_destangle;
 	self.set (&qfields::finalangle, ad_destangle);
 	// self.think = ad_SUB_CalcAngleMoveDone;
-	self.set (&qfields::think, G->ad_SUB_CalcAngleMoveDone);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_CalcAngleMoveDone));
 	// };
 }
 
@@ -550,7 +550,7 @@ void ad_SUB_UseTargets ()
 		// ad_t.nextthink = time + self.delay;
 		Ent (ad_t).set (&qfields::nextthink, G->time + E (G->self)->delay);
 		// ad_t.think = ad_DelayThink;
-		Ent (ad_t).set (&qfields::think, G->ad_DelayThink);
+		Ent (ad_t).set (&qfields::think, game::Fn (fnum::ad_DelayThink));
 		// ad_t.enemy = ad_activator;
 		Ent (ad_t).set (&qfields::enemy, G->ad_activator);
 		// ad_t.message = self.message;
@@ -686,7 +686,7 @@ void ad_SUB_UseTargets ()
 			if (!ad_t)
 				break;
 			// if (ad_t.use != ad_SUB_Null) {
-			if (E (ad_t)->use != G->ad_SUB_Null)
+			if (E (ad_t)->use != game::Fn (fnum::ad_SUB_Null))
 			{
 				// if (ad_t.use) {
 				if (E (ad_t)->use)
@@ -727,7 +727,7 @@ void ad_SUB_UseTargets ()
 			if (!ad_t)
 				break;
 			// if (ad_t.use != ad_SUB_Null) {
-			if (E (ad_t)->use != G->ad_SUB_Null)
+			if (E (ad_t)->use != game::Fn (fnum::ad_SUB_Null))
 			{
 				// if (ad_t.use) {
 				if (E (ad_t)->use)
@@ -863,7 +863,7 @@ void ad_play_teleport (Ent self)
 	// self.nextthink = time + 2; // Allow time for the sound to finish
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = ad_SUB_Remove; // tidy up function
-	self.set (&qfields::think, G->ad_SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// };
 }
 
@@ -880,7 +880,7 @@ void ad_spawn_tfog (glm::vec3 ad_org)
 	// ad_spawneffect.nextthink = time + 0.2;
 	Ent (ad_spawneffect).set (&qfields::nextthink, G->time + 0.200000003f);
 	// ad_spawneffect.think = ad_play_teleport;
-	Ent (ad_spawneffect).set (&qfields::think, G->ad_play_teleport);
+	Ent (ad_spawneffect).set (&qfields::think, game::Fn (fnum::ad_play_teleport));
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TELEPORT);
@@ -987,13 +987,13 @@ void ad_spawn_tdeath (glm::vec3 ad_org, Ent ad_death_owner)
 	// setorigin (ad_death, ad_org);
 	bi::setorigin (Ent (ad_death), ad_org);
 	// ad_death.touch = ad_tdeath_touch;
-	Ent (ad_death).set (&qfields::touch, G->ad_tdeath_touch);
+	Ent (ad_death).set (&qfields::touch, game::Fn (fnum::ad_tdeath_touch));
 	// ad_death.nextthink = time + 0.2;
 	Ent (ad_death).set (&qfields::nextthink, G->time + 0.200000003f);
 	// ad_death.ad_attack_finished = time + 0.3;
 	Ent (ad_death).set (&qfields::ad_attack_finished, G->time + 0.300000012f);
 	// ad_death.think = ad_SUB_Remove;
-	Ent (ad_death).set (&qfields::think, G->ad_SUB_Remove);
+	Ent (ad_death).set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// force_retouch = 2;
 	G->force_retouch = 2.0f;
 	// };

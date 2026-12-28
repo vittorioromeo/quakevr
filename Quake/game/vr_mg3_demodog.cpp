@@ -36,6 +36,8 @@ constexpr int MG3_DemoDog_Grenade = 8531;
 constexpr int MG3_DemoDog_Die = 8532;
 constexpr int MG3_DemoDog_LeapHit = 8533;
 constexpr int monster_demodog = 8534;
+constexpr int SUB_Null = 879;
+constexpr int s_explode1 = 2849;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -120,13 +122,13 @@ void MG3_DemoGrenadeExplode ()
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (G->self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
-	game::playFrame (G->s_explode1);
+	game::playFrame (game::Fn (fnum::s_explode1));
 	// };
 }
 
@@ -212,14 +214,14 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 	// g.angles = vectoangles(g.velocity);
 	Ent (g_).set (&qfields::angles, bi::vectoangles (E (g_)->velocity));
 	// g.touch = MG3_DemoGrenadeTouch;
-	Ent (g_).set (&qfields::touch, G->MG3_DemoGrenadeTouch);
+	Ent (g_).set (&qfields::touch, game::Fn (fnum::MG3_DemoGrenadeTouch));
 	// float fuse = 2.5 + 0.25 * crandom();
 	t3 = 0.25f * qc::crandom ();
 	fuse = 2.5f + t3;
 	// g.nextthink = time + fuse;
 	Ent (g_).set (&qfields::nextthink, G->time + fuse);
 	// g.think = MG3_DemoGrenadeExplode;
-	Ent (g_).set (&qfields::think, G->MG3_DemoGrenadeExplode);
+	Ent (g_).set (&qfields::think, game::Fn (fnum::MG3_DemoGrenadeExplode));
 	// setmodel(g, "progs/grenade.mdl");
 	bi::setmodel (Ent (g_), qstr::progs_grenade_mdl);
 	// setsize(g, '0 0 0', '0 0 0');
@@ -227,7 +229,7 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 	// setorigin(g, self.origin);
 	bi::setorigin (Ent (g_), self->origin);
 	// VR_Grenade_Make(g, MG3_DemoGrenadeExplode, fuse, FALSE); // (a physics object you can catch: vr_grenade_catch)
-	qc::VR_Grenade_Make (Ent (g_), G->MG3_DemoGrenadeExplode, fuse, 0.0f);
+	qc::VR_Grenade_Make (Ent (g_), game::Fn (fnum::MG3_DemoGrenadeExplode), fuse, 0.0f);
 	// vr_mg3_demo_grenades = vr_mg3_demo_grenades + 1;
 	G->vr_mg3_demo_grenades = G->vr_mg3_demo_grenades + 1.0f;
 	// };

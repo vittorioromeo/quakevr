@@ -907,7 +907,7 @@ void VR_AGP_CastVolley (Ent g_, glm::vec3 org, glm::vec3 grip, float by)
 	// c.view_ofs = org - g.origin;
 	Ent (c).set (&qfields::view_ofs, org - E (g_)->origin);
 	// c.think = VR_AGP_CastTick;
-	Ent (c).set (&qfields::think, G->VR_AGP_CastTick);
+	Ent (c).set (&qfields::think, game::Fn (fnum::VR_AGP_CastTick));
 	// c.nextthink = time + 0.1;
 	Ent (c).set (&qfields::nextthink, G->time + 0.100000001f);
 	// vr_am_casts = vr_am_casts + 1;
@@ -4831,9 +4831,9 @@ Ent VR_AGK_LiveTarget ()
 		// vr_agk_ltgt.takedamage = DAMAGE_AIM;
 		G->vr_agk_ltgt.set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// vr_agk_ltgt.th_pain = VR_AGK_TargetPain;
-		G->vr_agk_ltgt.set (&qfields::th_pain, G->VR_AGK_TargetPain);
+		G->vr_agk_ltgt.set (&qfields::th_pain, game::Fn (fnum::VR_AGK_TargetPain));
 		// vr_agk_ltgt.th_die = VR_AGK_TargetDie;
-		G->vr_agk_ltgt.set (&qfields::th_die, G->VR_AGK_TargetDie);
+		G->vr_agk_ltgt.set (&qfields::th_die, game::Fn (fnum::VR_AGK_TargetDie));
 		// vr_agk_ltgt.view_ofs = '0 0 22';
 		G->vr_agk_ltgt.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
 		// setsize(vr_agk_ltgt, '-8 -8 -24', '8 8 24');
@@ -6899,7 +6899,7 @@ void VR_AGP_Spawn (Ent g_)
 	// e.owner = g;
 	Ent (e).set (&qfields::owner, g_);
 	// e.think = VR_AGP_PoserThink;
-	Ent (e).set (&qfields::think, G->VR_AGP_PoserThink);
+	Ent (e).set (&qfields::think, game::Fn (fnum::VR_AGP_PoserThink));
 	// e.nextthink = time;
 	Ent (e).set (&qfields::nextthink, G->time);
 	// g.vr_ag_poser = e;
@@ -7133,7 +7133,7 @@ void VR_AGP_Begin (float act)
 		qc::VR_SoundVaried (G->self, qk::CHAN_WEAPON, game::Str (w), 1.0f, qk::ATTN_NORM);
 	}
 	// vr_agp_act();
-	game::playFrame (G->vr_agp_act);
+	game::playFrame (game::Fn (fnum::vr_agp_act));
 	// };
 }
 
@@ -7214,7 +7214,7 @@ void VR_AGP_Shove ()
 	}
 	qc::VR_AG_Log (game::Str (QI (bi::sprintf (qstr::agp_shove_starts_s, ternary).bits ())));
 	// vr_agp_act();
-	game::playFrame (G->vr_agp_act);
+	game::playFrame (game::Fn (fnum::vr_agp_act));
 	// };
 }
 
@@ -7262,7 +7262,7 @@ void VR_AGP_Cast ()
 	}
 	qc::VR_AG_Log (game::Str (QI (bi::sprintf (qstr::agp_casting_s, ternary).bits ())));
 	// vr_agp_act();
-	game::playFrame (G->vr_agp_act);
+	game::playFrame (game::Fn (fnum::vr_agp_act));
 	// };
 }
 

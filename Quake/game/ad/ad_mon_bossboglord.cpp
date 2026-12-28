@@ -118,6 +118,8 @@ constexpr int ad_bogl_wakeup5 = 18871;
 constexpr int ad_bogl_wakeup6 = 18872;
 constexpr int ad_monster_boglord = 18873;
 constexpr int ad_monster_gug = 18874;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_BogLordCheckAttack = 10266;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -239,7 +241,7 @@ void ad_bogl_remove_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -247,7 +249,7 @@ void ad_bogl_remove_attachment (Ent self)
 	if (self->ad_attachment2)
 	{
 		// self.ad_attachment2.think = ad_SUB_Remove;
-		self->ad_attachment2.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment2.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment2.nextthink = time + 0.1;
 		self->ad_attachment2.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -255,7 +257,7 @@ void ad_bogl_remove_attachment (Ent self)
 	if (self->ad_attachment3)
 	{
 		// self.ad_attachment3.think = ad_SUB_Remove;
-		self->ad_attachment3.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment3.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment3.nextthink = time + 0.1;
 		self->ad_attachment3.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -762,7 +764,7 @@ void ad_bogl_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
 		{
-			game::playFrame (G->ad_bogl_pain1);
+			game::playFrame (game::Fn (fnum::ad_bogl_pain1));
 		}
 		// };
 	}
@@ -785,7 +787,7 @@ void ad_bogl_die ()
 		// sound (self, ad_CHAN_VOICE, "boglord/death1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::boglord_death1_wav, 1.0f, qk::ATTN_NORM);
 		// ad_bogl_death1 ();
-		game::playFrame (G->ad_bogl_death1);
+		game::playFrame (game::Fn (fnum::ad_bogl_death1));
 		// };
 		return;
 	}
@@ -1024,25 +1026,25 @@ void ad_monster_boglord ()
 		self.set (&qfields::ad_reflectplasma, 1.0f);
 		// self.ad_th_checkattack = ad_BogLordCheckAttack;
 	}
-	self.set (&qfields::ad_th_checkattack, G->ad_BogLordCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_BogLordCheckAttack));
 	// self.ad_th_stand = ad_bogl_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_bogl_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_bogl_stand1));
 	// self.ad_th_walk = ad_bogl_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_bogl_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_bogl_walk1));
 	// self.ad_th_run = ad_bogl_run1;
-	self.set (&qfields::ad_th_run, G->ad_bogl_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_bogl_run1));
 	// self.ad_th_melee = ad_bogl_smash1;
-	self.set (&qfields::ad_th_melee, G->ad_bogl_smash1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_bogl_smash1));
 	// self.ad_th_missile = ad_bogl_magic1;
-	self.set (&qfields::ad_th_missile, G->ad_bogl_magic1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_bogl_magic1));
 	// self.ad_th_pain = ad_bogl_pain;
-	self.set (&qfields::ad_th_pain, G->ad_bogl_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_bogl_pain));
 	// self.ad_th_die = ad_bogl_die;
-	self.set (&qfields::ad_th_die, G->ad_bogl_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_bogl_die));
 	// self.ad_th_wakeup = ad_bogl_wakeup1;
-	self.set (&qfields::ad_th_wakeup, G->ad_bogl_wakeup1);
+	self.set (&qfields::ad_th_wakeup, game::Fn (fnum::ad_bogl_wakeup1));
 	// self.ad_th_tether = ad_bogl_tetherattack;
-	self.set (&qfields::ad_th_tether, G->ad_bogl_tetherattack);
+	self.set (&qfields::ad_th_tether, game::Fn (fnum::ad_bogl_tetherattack));
 	// self.ad_classtype = ad_CT_MONBOGLORD;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONBOGLORD);
 	// self.ad_classgroup = ad_CG_DEMON;

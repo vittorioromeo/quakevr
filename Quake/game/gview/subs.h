@@ -18,14 +18,6 @@ struct qgv_subs
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685
-	int _686[4828];
-	game::Fn SUB_Null; // 5514
-	int _5515[5];
-	game::Fn SUB_CalcMoveDone; // 5520
-	int _5521[1];
-	game::Fn SUB_CalcAngleMoveDone; // 5522
-	int _5523[1];
-	game::Fn DelayThink; // 5524
 };
 
 #endif

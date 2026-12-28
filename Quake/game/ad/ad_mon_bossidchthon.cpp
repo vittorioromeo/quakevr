@@ -404,7 +404,7 @@ void ad_idchthon_awake (Ent self)
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::chthon_lavasplash_wav, 1.0f, qk::ATTN_NORM);
 	// ad_idchthon_rise1 ();
-	game::playFrame (G->ad_idchthon_rise1);
+	game::playFrame (game::Fn (fnum::ad_idchthon_rise1));
 	// };
 }
 
@@ -442,7 +442,7 @@ void ad_lightning_fire ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_lightning_fire;
-	game::self ().set (&qfields::think, G->ad_lightning_fire);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_lightning_fire));
 	// WriteByte (ad_MSG_ALL, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyone (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_ALL, ad_TE_LIGHTNING3);
@@ -541,21 +541,21 @@ void ad_lightning_use ()
 		// if (self.health >= 2) ad_idchthon_shocka1();
 		if (E (G->self)->health >= 2.0f)
 		{
-			game::playFrame (G->ad_idchthon_shocka1);
+			game::playFrame (game::Fn (fnum::ad_idchthon_shocka1));
 			// };
 			return;
 		}
 		// else if (self.health == 1) ad_idchthon_shockb1();
 		if (E (G->self)->health == 1.0f)
 		{
-			game::playFrame (G->ad_idchthon_shockb1);
+			game::playFrame (game::Fn (fnum::ad_idchthon_shockb1));
 			// };
 			return;
 		}
 		// else if (self.health == 0) ad_idchthon_shockc1();
 		if (E (G->self)->health == 0.0f)
 		{
-			game::playFrame (G->ad_idchthon_shockc1);
+			game::playFrame (game::Fn (fnum::ad_idchthon_shockc1));
 		}
 		// };
 	}
@@ -687,13 +687,13 @@ void ad_monster_boss (Ent self)
 	self.set (&qfields::ad_resist_cells, 1.0f);
 	self.set (&qfields::ad_resist_rockets, 1.0f);
 	// self.ad_th_stand = ad_idchthon_idle1;
-	self.set (&qfields::ad_th_stand, G->ad_idchthon_idle1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_idchthon_idle1));
 	// self.ad_th_walk = ad_idchthon_idle1;
-	self.set (&qfields::ad_th_walk, G->ad_idchthon_idle1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_idchthon_idle1));
 	// self.ad_th_run = ad_idchthon_idle1;
-	self.set (&qfields::ad_th_run, G->ad_idchthon_idle1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_idchthon_idle1));
 	// self.ad_th_missile = ad_idchthon_missile1;
-	self.set (&qfields::ad_th_missile, G->ad_idchthon_missile1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_idchthon_missile1));
 	// self.ad_classtype = ad_CT_MONIDCHTHON;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONIDCHTHON);
 	// self.ad_classgroup = ad_CG_BOSS;
@@ -701,7 +701,7 @@ void ad_monster_boss (Ent self)
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.use = ad_idchthon_awake;
-	self.set (&qfields::use, G->ad_idchthon_awake);
+	self.set (&qfields::use, game::Fn (fnum::ad_idchthon_awake));
 	// };
 }
 
@@ -711,7 +711,7 @@ void ad_event_lightning (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_event_lightning);
 	// self.use = ad_lightning_use;
-	self.set (&qfields::use, G->ad_lightning_use);
+	self.set (&qfields::use, game::Fn (fnum::ad_lightning_use));
 	// };
 }
 
@@ -741,7 +741,7 @@ void ad_teleporttrain_target (Ent self)
 			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
 			// self.think = ad_teleporttrain_next;
-			self.set (&qfields::think, G->ad_teleporttrain_next);
+			self.set (&qfields::think, game::Fn (fnum::ad_teleporttrain_next));
 			// return;
 			return;
 		}
@@ -775,7 +775,7 @@ void ad_teleporttrain_next (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_teleporttrain_next;
-	self.set (&qfields::think, G->ad_teleporttrain_next);
+	self.set (&qfields::think, game::Fn (fnum::ad_teleporttrain_next));
 	// };
 }
 
@@ -793,7 +793,7 @@ void ad_misc_teleporttrain (Ent self)
 	// self.movetype = ad_MOVETYPE_FLY;
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.use = ad_teleporttrain_target;
-	self.set (&qfields::use, G->ad_teleporttrain_target);
+	self.set (&qfields::use, game::Fn (fnum::ad_teleporttrain_target));
 	// self.avelocity = ad_vecrand(50,250,ad_FALSE);
 	self.set (&qfields::avelocity, qc::ad_vecrand (50.0f, 250.0f, 0.0f));
 	// setmodel (self, self.mdl);

@@ -421,6 +421,11 @@ from the VM's slots, call `qc::f`, store the value) and its declaration. game_en
 `entrySelf<qc::f>` make them from the function's type; 11,781 wrappers whose text was exactly that are gone (17 that did
 something else stay in `namespace qct`). 81,800 lines fewer.
 
+gameslim (2026-12-28): **no globals that only repeat a number.** Each function had a global holding its own number (a
+member, a definition and a value: `G->ogre_run1`), each field one holding its offset. The code says `Fn (fnum::ogre_run1)`
+and `fld::`; 23,214 + 2,632 such globals and 223 constants nothing read are gone, padding in their place, so every other
+global keeps its offset. The three function *variables* (`vr_ad_kd_think`, `vr_am_spawn`, `vr_am_spell`) stay.
+
 ### Tools to update as files are rewritten
 
 (Since gamefmt the game files are clang-formatted: the tools that still run (game_frames, game_gview, game_types,

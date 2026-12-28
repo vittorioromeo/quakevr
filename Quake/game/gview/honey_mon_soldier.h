@@ -13,18 +13,6 @@ struct qgv_honey_mon_soldier
 	float total_monsters; // 40
 	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4465];
-	game::Fn army_die; // 5099
-	int _5100[14519];
-	game::Fn army_stand1; // 19619
-	int _19620[7];
-	game::Fn army_walk1; // 19627
-	int _19628[23];
-	game::Fn army_run1; // 19651
-	int _19652[7];
-	game::Fn army_atk1; // 19659
-	int _19660[47];
-	game::Fn army_pain; // 19707
 };
 
 #endif

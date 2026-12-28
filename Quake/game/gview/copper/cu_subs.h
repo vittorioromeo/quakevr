@@ -14,9 +14,6 @@ struct qgv_copper_cu_subs
 	float coop; // 36
 	int _37[47688];
 	game::Str cu_string_null; // 47725
-	int _47726[211];
-	game::Fn cu_SUB_Null; // 47937
-	game::Fn cu_SUB_Remove; // 47938
 };
 
 #endif

@@ -22,9 +22,7 @@ struct qgv_vr_deadleap_test
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851
-	int _4852[662];
-	game::Fn SUB_Null; // 5514
-	int _5515[30808];
+	int _4852[31471];
 	game::Ent dl_m; // 36323
 	game::Ent dl_prey; // 36324
 	float dl_ask; // 36325
@@ -36,8 +34,6 @@ struct qgv_vr_deadleap_test
 	float dl_far; // 36331
 	float dl_poked; // 36332
 	glm::vec3 dl_settled; // 36333
-	int _36336[1];
-	game::Fn VR_DL_PreyDie; // 36337
 };
 
 #endif

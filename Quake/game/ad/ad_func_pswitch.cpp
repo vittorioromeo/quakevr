@@ -33,6 +33,8 @@ constexpr int ad_func_pswitch_use = 11080;
 constexpr int ad_func_pswitch_on = 11081;
 constexpr int ad_func_pswitch_off = 11082;
 constexpr int ad_func_pressureswitch = 11083;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -96,7 +98,7 @@ void ad_func_pswitch_return (Ent self)
 		// self.state = ad_STATE_MOVING;
 		self.set (&qfields::state, qk::ad_STATE_MOVING);
 		// ad_SUB_CalcMove (self.pos1, self.speed, ad_func_pswitch_ready);
-		qc::ad_SUB_CalcMove (self, self->pos1, self->speed, G->ad_func_pswitch_ready);
+		qc::ad_SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::ad_func_pswitch_ready));
 	}
 	// };
 }
@@ -142,7 +144,7 @@ void ad_func_pswitch_finished ()
 		return;
 	}
 	// self.think = ad_func_pswitch_return;
-	self.set (&qfields::think, G->ad_func_pswitch_return);
+	self.set (&qfields::think, game::Fn (fnum::ad_func_pswitch_return));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// };
@@ -179,7 +181,7 @@ void ad_func_pswitch_use (Ent self)
 		// self.state = ad_STATE_MOVING;
 		self.set (&qfields::state, qk::ad_STATE_MOVING);
 		// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_pswitch_finished);
-		qc::ad_SUB_CalcMove (self, self->pos2, self->speed, G->ad_func_pswitch_finished);
+		qc::ad_SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::ad_func_pswitch_finished));
 		// };
 		return;
 	}
@@ -187,7 +189,7 @@ void ad_func_pswitch_use (Ent self)
 	if (self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// self.think = ad_func_pswitch_return;
-		self.set (&qfields::think, G->ad_func_pswitch_return);
+		self.set (&qfields::think, game::Fn (fnum::ad_func_pswitch_return));
 		// self.nextthink = time + 0.2;
 		self.set (&qfields::nextthink, G->time + 0.200000003f);
 	}
@@ -221,7 +223,7 @@ void ad_func_pswitch_on (Ent self)
 	// self.state = ad_STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
 	// self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// };
@@ -252,7 +254,7 @@ void ad_func_pswitch_off (Ent self)
 	// self.state = ad_STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
 	// self.think = ad_SUB_Null;
-	self.set (&qfields::think, G->ad_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// };
@@ -415,14 +417,14 @@ void ad_func_pressureswitch ()
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
-		game::self ().set (&qfields::use, G->ad_entity_state_use);
+		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_on = ad_func_pswitch_on;
-	game::self ().set (&qfields::ad_estate_on, G->ad_func_pswitch_on);
+	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_pswitch_on));
 	// self.ad_estate_off = ad_func_pswitch_off;
-	game::self ().set (&qfields::ad_estate_off, G->ad_func_pswitch_off);
+	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_pswitch_off));
 	// self.ad_estate_use = ad_func_pswitch_use;
-	game::self ().set (&qfields::ad_estate_use, G->ad_func_pswitch_use);
+	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_func_pswitch_use));
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{

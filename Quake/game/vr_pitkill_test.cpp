@@ -18,6 +18,12 @@
 #include "server.h"
 #include "Zancle/Base/Strcmp.hpp"
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int VR_Gib_Die = 1100;
+} // namespace fnum
+
 #ifdef QVR_TESTS
 
 namespace
@@ -89,7 +95,7 @@ int gibsIn (const edict_t* t)
 			continue;
 		}
 		const Ent g (EDICT_TO_PROG (e));
-		const bool gib = g->th_die == G->VR_Gib_Die || g->vr_sgib != 0.0f || g->vr_gib != 0.0f;
+		const bool gib = g->th_die == game::Fn (fnum::VR_Gib_Die) || g->vr_sgib != 0.0f || g->vr_gib != 0.0f;
 		bool in = gib;
 		for (int k = 0; k < 3 && in; k++)
 		{

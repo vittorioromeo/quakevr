@@ -203,6 +203,8 @@ constexpr int cu_monster_hell_knight_spawn = 24114;
 constexpr int cu_monster_hell_knight_spawner = 24115;
 constexpr int cu_monster_hell_knight = 24116;
 constexpr int cu_SUB_Null = 21828;
+constexpr int cu_CheckAttack = 21888;
+constexpr int cu_spike_touch = 22117;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -284,7 +286,7 @@ float cu_hkCheckCharge ()
 	// cu_ai_attack_finished (2);
 	qc::cu_ai_attack_finished (game::self (), 2.0f);
 	// cu_hknight_char_a1 ();
-	game::playFrame (G->cu_hknight_char_a1);
+	game::playFrame (game::Fn (fnum::cu_hknight_char_a1));
 	// return cu_TRUE;
 	return 1.0f;
 }
@@ -301,7 +303,7 @@ float cu_hkCheckContinueCharge ()
 		// cu_ai_attack_finished (3);
 		qc::cu_ai_attack_finished (game::self (), 3.0f);
 		// cu_hknight_run1 ();
-		game::playFrame (G->cu_hknight_run1);
+		game::playFrame (game::Fn (fnum::cu_hknight_run1));
 		// return cu_FALSE;  // done charging
 		return 0.0f;
 	}
@@ -359,12 +361,12 @@ void cu_hknight_die (Ent self)
 	if (QI (t0))
 	{
 		// cu_hknight_die1 ();
-		game::playFrame (G->cu_hknight_die1, self);
+		game::playFrame (game::Fn (fnum::cu_hknight_die1), self);
 		// }
 		return;
 	}
 	// cu_hknight_dieb1 ();
-	game::playFrame (G->cu_hknight_dieb1);
+	game::playFrame (game::Fn (fnum::cu_hknight_dieb1));
 	// }
 }
 
@@ -401,7 +403,7 @@ void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 		Ent (cu_spike).set (&qfields::dmg, 8.0f);
 		// cu_spike.touch = cu_spike_touch;
 	}
-	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
+	Ent (cu_spike).set (&qfields::touch, game::Fn (fnum::cu_spike_touch));
 	// sound (self, cu_CHAN_WEAPON, "hknight/attack1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// }
@@ -481,7 +483,7 @@ static void cu_hknight_magicc5_act (Ent self)
 	if (G->cu_skill == 3.0f)
 	{
 		// self.think = cu_hknight_magicc6nm;
-		self.set (&qfields::think, G->cu_hknight_magicc6nm);
+		self.set (&qfields::think, game::Fn (fnum::cu_hknight_magicc6nm));
 	}
 	// }
 }
@@ -571,7 +573,7 @@ void cu_hknight_pain_go (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_pain_go);
 	// cu_hknight_pain1 ();
-	game::playFrame (G->cu_hknight_pain1, self);
+	game::playFrame (game::Fn (fnum::cu_hknight_pain1), self);
 	// cu_PainFinished(1);
 	qc::cu_PainFinished (self, 1.0f);
 	// }
@@ -622,7 +624,7 @@ void cu_hknight_melee ()
 	if (G->cu_hknight_type == 1.0f)
 	{
 		// cu_hknight_slice1 ();
-		game::playFrame (G->cu_hknight_slice1);
+		game::playFrame (game::Fn (fnum::cu_hknight_slice1));
 		// }
 		return;
 	}
@@ -630,7 +632,7 @@ void cu_hknight_melee ()
 	if (G->cu_hknight_type == 2.0f)
 	{
 		// cu_hknight_smash1 ();
-		game::playFrame (G->cu_hknight_smash1);
+		game::playFrame (game::Fn (fnum::cu_hknight_smash1));
 		// }
 		return;
 	}
@@ -638,7 +640,7 @@ void cu_hknight_melee ()
 	if (G->cu_hknight_type == 3.0f)
 	{
 		// cu_hknight_watk1 ();
-		game::playFrame (G->cu_hknight_watk1);
+		game::playFrame (game::Fn (fnum::cu_hknight_watk1));
 		// cu_hknight_type = 0;
 		G->cu_hknight_type = 0.0f;
 	}
@@ -654,12 +656,12 @@ void cu_hknight_ranged ()
 	if (G->cu_skill == 3.0f && qbi::random () < 0.5f)
 	{
 		// cu_hknight_magicnm1();
-		game::playFrame (G->cu_hknight_magicnm1);
+		game::playFrame (game::Fn (fnum::cu_hknight_magicnm1));
 		// }
 		return;
 	}
 	// cu_hknight_magicc1();
-	game::playFrame (G->cu_hknight_magicc1);
+	game::playFrame (game::Fn (fnum::cu_hknight_magicc1));
 	// }
 }
 
@@ -677,21 +679,21 @@ void cu_monster_hell_knight_spawn ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// self.cu_th_stand = cu_hknight_stand1;
-	game::self ().set (&qfields::cu_th_stand, G->cu_hknight_stand1);
+	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_hknight_stand1));
 	// self.cu_th_walk = cu_hknight_walk1;
-	game::self ().set (&qfields::cu_th_walk, G->cu_hknight_walk1);
+	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_hknight_walk1));
 	// self.cu_th_run = cu_hknight_run1;
-	game::self ().set (&qfields::cu_th_run, G->cu_hknight_run1);
+	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_hknight_run1));
 	// self.cu_th_melee = cu_hknight_melee;
-	game::self ().set (&qfields::cu_th_melee, G->cu_hknight_melee);
+	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_hknight_melee));
 	// self.cu_th_missile = cu_hknight_ranged;
-	game::self ().set (&qfields::cu_th_missile, G->cu_hknight_ranged);
+	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_hknight_ranged));
 	// self.cu_th_pain = cu_hknight_pain;
-	game::self ().set (&qfields::cu_th_pain, G->cu_hknight_pain);
+	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_hknight_pain));
 	// self.cu_th_die = cu_hknight_die;
-	game::self ().set (&qfields::cu_th_die, G->cu_hknight_die);
+	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_hknight_die));
 	// self.cu_th_checkattack = cu_CheckAttack;
-	game::self ().set (&qfields::cu_th_checkattack, G->cu_CheckAttack);
+	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_CheckAttack));
 	// self.cu_type = "brigade"; // no infighting amongst the hell death brigade legion squad
 	game::self ().set (&qfields::cu_type, qstr::brigade);
 	// if (self.deathtype == cu_string_null)
@@ -711,7 +713,7 @@ void cu_monster_hell_knight_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_hell_knight_spawner);
 	// void() cu_monster_hell_knight_spawner = {cu_mon_spawner_use(cu_monster_hell_knight_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_hell_knight_spawn);
+	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_hell_knight_spawn));
 }
 
 /*cu:QUAKED monster_hell_knight (1 0 0) (-16 -16 -24) (16 16 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -788,7 +790,7 @@ void cu_monster_hell_knight ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_hell_knight_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_hell_knight_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_hell_knight_spawner)) != 0.0f;
 	if (QI (t0))
 	{
 		return;

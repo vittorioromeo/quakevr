@@ -34,78 +34,15 @@ struct qgv_hip_mon_grem
 	float vr_melee_begun_last; // 995
 	int _996[1902];
 	float cvarh_vr_knockdown_chance_gremlin; // 2898
-	int _2899[2213];
-	game::Fn gremlin_die; // 5112
-	int _5113[397];
-	game::Fn BackpackTouch; // 5510
-	int _5511[3];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	game::Fn SUB_Remove; // 5516
-	int _5517[2672];
-	game::Fn ProximityGrenadeTouch; // 8189
-	game::Fn ProximityBomb; // 8190
-	game::Fn ProximityGrenadeExplode; // 8191
+	int _2899[5293];
 	float NumProximityGrenades; // 8192
-	int _8193[4166];
-	game::Fn T_MissileTouch; // 12359
-	int _12360[7786];
+	int _8193[11953];
 	float visible_distance; // 20146
 	int _20147[50];
 	float discharged; // 20197
 	int _20198[212];
 	float NumGremlins; // 20410
 	float NumSpawnGremlins; // 20411
-	int _20412[6];
-	game::Fn gremlin_glook1; // 20418
-	int _20419[1];
-	game::Fn Gremlin_JumpTouch; // 20420
-	game::Fn Gremlin_FlipTouch; // 20421
-	int _20422[2];
-	game::Fn gremlin_stand1; // 20424
-	int _20425[16];
-	game::Fn gremlin_walk1; // 20441
-	int _20442[11];
-	game::Fn gremlin_run1; // 20453
-	int _20454[13];
-	game::Fn gremlin_jump1; // 20467
-	int _20468[10];
-	game::Fn gremlin_jump12; // 20478
-	int _20479[4];
-	game::Fn gremlin_shot1; // 20483
-	int _20484[7];
-	game::Fn gremlin_nail3; // 20491
-	int _20492[6];
-	game::Fn gremlin_laser3; // 20498
-	int _20499[5];
-	game::Fn gremlin_light1; // 20504
-	int _20505[4];
-	game::Fn gremlin_rocket1; // 20509
-	int _20510[5];
-	game::Fn gremlin_lunge1; // 20515
-	int _20516[10];
-	game::Fn gremlin_claw1; // 20526
-	int _20527[10];
-	game::Fn gremlin_gorge1; // 20537
-	int _20538[12];
-	game::Fn gremlin_look1; // 20550
-	int _20551[28];
-	game::Fn gremlin_pain1; // 20579
-	int _20580[3];
-	game::Fn gremlin_gunpain1; // 20583
-	int _20584[2];
-	game::Fn gremlin_pain; // 20586
-	game::Fn gremlin_spawn1; // 20587
-	int _20588[5];
-	game::Fn gremlin_die1; // 20593
-	int _20594[12];
-	game::Fn gremlin_flip1; // 20606
-	int _20607[5];
-	game::Fn gremlin_flip8; // 20612
-	int _20613[3];
-	game::Fn Gremlin_MeleeAttack; // 20616
-	int _20617[5];
-	game::Fn Gremlin_MissileAttack; // 20622
 };
 
 #endif

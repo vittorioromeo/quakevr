@@ -37,21 +37,10 @@ struct qgv_vr_mg3_weapons
 	float vr_spawn_live; // 3866
 	int _3867[981];
 	float hit_kind; // 4848
-	int _4849[620];
-	game::Fn weapon_touch; // 5469
-	int _5470[6146];
+	int _4849[6767];
 	game::Str vr_button_how; // 11616
-	int _11617[22];
-	game::Fn button_killed; // 11639
-	int _11640[3788];
+	int _11617[3811];
 	float vr_superaxe_bursts; // 15428
-	int _15429[6];
-	game::Fn MG3_SuperAxe_Touch; // 15435
-	int _15436[6];
-	game::Fn MG3_AxeButton_Touch; // 15442
-	int _15443[3];
-	game::Fn MG3_Bloody_Touch; // 15446
-	game::Fn MG3_Bloody_Check; // 15447
 };
 
 #endif

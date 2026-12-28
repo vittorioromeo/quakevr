@@ -580,7 +580,7 @@ void VR_ART_Run ()
 	bi::sprintf (qstr::the_broken_cuirass_falls_as_a, E (deb)->model.bits (), E (deb)->vr_rigid);
 	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_ART_SplitCheckBy(VR_ART_Check, "grunt", "progs/vrgrunt.mdl", 0);
-	qc::VR_ART_SplitCheckBy (G->VR_ART_Check, qstr::grunt, qstr::progs_vrgrunt_mdl, 0.0f);
+	qc::VR_ART_SplitCheckBy (game::Fn (fnum::VR_ART_Check), qstr::grunt, qstr::progs_vrgrunt_mdl, 0.0f);
 	// cvar_set("vr_agarmor_rule", "0");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 	// float split0 = cvar_hget(cvarh_vr_agarmor_split);
@@ -599,7 +599,7 @@ void VR_ART_Run ()
 		// VR_AgArmor_Break(a, sp);
 		qc::VR_AgArmor_Break (Ent (a), sp);
 		// VR_ART_SplitCheckBy(VR_ART_Check, "grunt", "progs/vrgrunt.mdl", sp);
-		qc::VR_ART_SplitCheckBy (G->VR_ART_Check, qstr::grunt, qstr::progs_vrgrunt_mdl, sp);
+		qc::VR_ART_SplitCheckBy (game::Fn (fnum::VR_ART_Check), qstr::grunt, qstr::progs_vrgrunt_mdl, sp);
 		// }
 		sp = sp + 1.0f;
 	}
@@ -610,7 +610,7 @@ void VR_ART_Run ()
 	// VR_AgArmor_Break(a, 4);
 	qc::VR_AgArmor_Break (Ent (a), 4.0f);
 	// VR_ART_SplitCheckBy(VR_ART_Check, "grunt, vr_agarmor_split 0", "progs/vrgrunt.mdl", 4);
-	qc::VR_ART_SplitCheckBy (G->VR_ART_Check, qstr::grunt_vr_agarmor_split_0, qstr::progs_vrgrunt_mdl, 4.0f);
+	qc::VR_ART_SplitCheckBy (game::Fn (fnum::VR_ART_Check), qstr::grunt_vr_agarmor_split_0, qstr::progs_vrgrunt_mdl, 4.0f);
 	// cvar_set("vr_agarmor_split", ftos(split0));
 	bi::cvar_set (qstr::vr_agarmor_split, Str (QI (bi::ftos (split0).bits ())));
 	// float m = cvar_hget(cvarh_vr_headshot_mult);
@@ -1090,7 +1090,7 @@ void VR_ART_RunEnforcer ()
 	bi::sprintf (qstr::enforcer_the_right_pauldron_broken_its, E (deb)->model.bits (), E (deb)->skin);
 	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_ART_SplitCheckBy(VR_ART_Check, "enforcer", "progs/vrenforcer.mdl", 3);
-	qc::VR_ART_SplitCheckBy (G->VR_ART_Check, qstr::enforcer, qstr::progs_vrenforcer_mdl, 3.0f);
+	qc::VR_ART_SplitCheckBy (game::Fn (fnum::VR_ART_Check), qstr::enforcer, qstr::progs_vrenforcer_mdl, 3.0f);
 	// cvar_set("vr_agarmor_rule", "0");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 	// string base = strcat("vr_agarmor_skill", ftos(max(0, min(3, floor(skill)))));
@@ -1223,7 +1223,7 @@ float VR_ART_RunKnight (Ent c, Str mdl, Str who)
 	bi::sprintf (qstr::s_the_right_pauldron_broken_its, who, E (deb)->model.bits (), E (deb)->skin);
 	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_ART_SplitCheckBy(VR_ART_Check, who, mdl, 3);
-	qc::VR_ART_SplitCheckBy (G->VR_ART_Check, who, mdl, 3.0f);
+	qc::VR_ART_SplitCheckBy (game::Fn (fnum::VR_ART_Check), who, mdl, 3.0f);
 	// VR_AgArmor_Give(c, 3, 1023);
 	qc::VR_AgArmor_Give (c, 3.0f, 1023.0f);
 	// makevectors(c.angles);

@@ -548,7 +548,7 @@ void VR_Stealth_Found (Ent self)
 bool VR_Stealth_Waking (Ent self)
 {
 	QCPP_VM ();
-	return self && self->think == G->VR_Stealth_Found;
+	return self && self->think == game::Fn (fnum::VR_Stealth_Found);
 }
 
 // vr_stealth.qc:159
@@ -1093,7 +1093,7 @@ Ent VR_Stealth_MarkerAt (Ent m, glm::vec3 at)
 		// m.stl_marker.owner = m;
 		E (m)->stl_marker.set (&qfields::owner, m);
 		// m.stl_marker.think = VR_Stealth_MarkerThink;
-		E (m)->stl_marker.set (&qfields::think, G->VR_Stealth_MarkerThink);
+		E (m)->stl_marker.set (&qfields::think, game::Fn (fnum::VR_Stealth_MarkerThink));
 		// m.stl_marker.nextthink = time + 5;
 		E (m)->stl_marker.set (&qfields::nextthink, G->time + 5.0f);
 	}
@@ -1425,7 +1425,7 @@ void VR_Stealth_ShareLater (Ent m, float xHostile, Ent foe)
 	// ev.view_ofs = m.view_ofs;
 	Ent (ev).set (&qfields::view_ofs, E (m)->view_ofs);
 	// ev.think = VR_Stealth_ShareThink;
-	Ent (ev).set (&qfields::think, G->VR_Stealth_ShareThink);
+	Ent (ev).set (&qfields::think, game::Fn (fnum::VR_Stealth_ShareThink));
 	// ev.nextthink = time;
 	Ent (ev).set (&qfields::nextthink, G->time);
 	// };
@@ -1641,7 +1641,7 @@ void VR_Stealth_Share (Ent ev)
 					Ent (e).set (&qfields::enemy, E (ev)->enemy);
 					Ent (e).set (&qfields::stl_relay, E (m)->stl_relay + 1.0f); // QVR hearing: told, one hand on
 					// e.think = VR_Stealth_Found;
-					Ent (e).set (&qfields::think, G->VR_Stealth_Found);
+					Ent (e).set (&qfields::think, game::Fn (fnum::VR_Stealth_Found));
 					// e.nextthink = time + 0.1 + random() * 0.2;
 					t0 = G->time + 0.100000001f;
 					t1 = qbi::random () * 0.200000003f;
@@ -2480,7 +2480,7 @@ bool seesFight (int m, glm::vec3 eye)
 		const game::Ent me (m);
 		me.set (&qfields::enemy, foe);
 		me.set (&qfields::stl_relay, a->stl_relay + 1.0f);
-		me.set (&qfields::think, G->VR_Stealth_Found);
+		me.set (&qfields::think, game::Fn (fnum::VR_Stealth_Found));
 		me.set (&qfields::nextthink, G->time + 0.1f + qbi::random () * 0.2f);
 		qc::VR_Stealth_Log (Ent (m), Str (game::Str::engine ("hostile (an ally seen fighting)")));
 		return true;
@@ -4412,7 +4412,7 @@ void VR_Stealth_Noise (glm::vec3 org, float range, Ent src, float kind)
 	// ev.cnt = kind;
 	Ent (ev).set (&qfields::cnt, kind);
 	// ev.think = VR_Stealth_NoiseThink;
-	Ent (ev).set (&qfields::think, G->VR_Stealth_NoiseThink);
+	Ent (ev).set (&qfields::think, game::Fn (fnum::VR_Stealth_NoiseThink));
 	// ev.nextthink = time;
 	Ent (ev).set (&qfields::nextthink, G->time);
 	// };

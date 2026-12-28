@@ -75,6 +75,11 @@ constexpr int target_vr_message_think = 2704;
 constexpr int target_vr_message_use = 2705;
 constexpr int target_vr_message = 2706;
 constexpr int VR_Tutorial_Frame = 2707;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
+constexpr int SUB_Remove = 881;
+constexpr int OgreGrenadeExplode = 5605;
+constexpr int OgreGrenadeTouch = 5606;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -429,11 +434,11 @@ void trigger_vr_health_gate_touch ()
 		// SUB_UseTargets();
 		qc::SUB_UseTargets ();
 		// self.touch = SUB_Null;
-		self.set (&qfields::touch, G->SUB_Null);
+		self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// self.think = SUB_Remove;
-		self.set (&qfields::think, G->SUB_Remove);
+		self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
@@ -467,7 +472,7 @@ void trigger_vr_health_gate (Ent self)
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = trigger_vr_health_gate_touch;
-	self.set (&qfields::touch, G->trigger_vr_health_gate_touch);
+	self.set (&qfields::touch, game::Fn (fnum::trigger_vr_health_gate_touch));
 	// };
 }
 
@@ -930,7 +935,7 @@ void func_vr_spawner_use (Ent self)
 	// self.vr_spawn_armed = 1;
 	self.set (&qfields::vr_spawn_armed, 1.0f);
 	// self.think = func_vr_spawner_think;
-	self.set (&qfields::think, G->func_vr_spawner_think);
+	self.set (&qfields::think, game::Fn (fnum::func_vr_spawner_think));
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -1002,7 +1007,7 @@ void func_vr_spawner (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.use = func_vr_spawner_use;
-	self.set (&qfields::use, G->func_vr_spawner_use);
+	self.set (&qfields::use, game::Fn (fnum::func_vr_spawner_use));
 	// };
 }
 
@@ -1058,7 +1063,7 @@ void func_vr_target_die ()
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.th_die = SUB_Null;
-	self.set (&qfields::th_die, G->SUB_Null);
+	self.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.vr_cratekind = 1; // (a small crate's splinters: VR_Crate_Pieces reads its kind, box and skin)
@@ -1074,7 +1079,7 @@ void func_vr_target_die ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.think = SUB_Remove;
-	self.set (&qfields::think, G->SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1108,9 +1113,9 @@ void func_vr_target (Ent self)
 	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.th_pain = SUB_NullPain;
-	self.set (&qfields::th_pain, G->SUB_NullPain);
+	self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// self.th_die = func_vr_target_die;
-	self.set (&qfields::th_die, G->func_vr_target_die);
+	self.set (&qfields::th_die, game::Fn (fnum::func_vr_target_die));
 	// };
 }
 
@@ -1178,12 +1183,12 @@ void trap_vr_shooter_use ()
 		// g.angles = vectoangles(g.velocity);
 		Ent (g_).set (&qfields::angles, bi::vectoangles (E (g_)->velocity));
 		// g.touch = OgreGrenadeTouch;
-		Ent (g_).set (&qfields::touch, G->OgreGrenadeTouch);
+		Ent (g_).set (&qfields::touch, game::Fn (fnum::OgreGrenadeTouch));
 		// g.nextthink = time + VR_Grenade_Fuse();
 		F (OFS_RETURN) = qc::VR_Grenade_Fuse ();
 		Ent (g_).set (&qfields::nextthink, G->time + F (OFS_RETURN));
 		// g.think = OgreGrenadeExplode;
-		Ent (g_).set (&qfields::think, G->OgreGrenadeExplode);
+		Ent (g_).set (&qfields::think, game::Fn (fnum::OgreGrenadeExplode));
 		// setmodel(g, "progs/grenade.mdl");
 		bi::setmodel (Ent (g_), qstr::progs_grenade_mdl);
 		// setsize(g, '0 0 0', '0 0 0');
@@ -1191,7 +1196,7 @@ void trap_vr_shooter_use ()
 		// setorigin(g, self.origin);
 		bi::setorigin (Ent (g_), self->origin);
 		// VR_Grenade_Make(g, OgreGrenadeExplode, g.nextthink - time, FALSE);
-		qc::VR_Grenade_Make (Ent (g_), G->OgreGrenadeExplode, E (g_)->nextthink - G->time, 0.0f);
+		qc::VR_Grenade_Make (Ent (g_), game::Fn (fnum::OgreGrenadeExplode), E (g_)->nextthink - G->time, 0.0f);
 		// };
 		return;
 	}
@@ -1229,7 +1234,7 @@ void trap_vr_shooter (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.use = trap_vr_shooter_use;
-	self.set (&qfields::use, G->trap_vr_shooter_use);
+	self.set (&qfields::use, game::Fn (fnum::trap_vr_shooter_use));
 	// };
 }
 
@@ -1483,12 +1488,12 @@ void func_vr_restock ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.use = func_vr_restock_use;
-	self.set (&qfields::use, G->func_vr_restock_use);
+	self.set (&qfields::use, game::Fn (fnum::func_vr_restock_use));
 	// if(self.wait > 0)
 	if (self->wait > 0.0f)
 	{
 		// self.think = func_vr_restock_think;
-		self.set (&qfields::think, G->func_vr_restock_think);
+		self.set (&qfields::think, game::Fn (fnum::func_vr_restock_think));
 		// self.nextthink = time + self.wait + random();
 		t0 = G->time + self->wait;
 		t0 = t0 + qbi::random ();
@@ -1619,9 +1624,9 @@ void info_vr_checkpoint (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.use = info_vr_checkpoint_use;
-	self.set (&qfields::use, G->info_vr_checkpoint_use);
+	self.set (&qfields::use, game::Fn (fnum::info_vr_checkpoint_use));
 	// self.think = info_vr_checkpoint_think;
-	self.set (&qfields::think, G->info_vr_checkpoint_think);
+	self.set (&qfields::think, game::Fn (fnum::info_vr_checkpoint_think));
 	// self.nextthink = time + 0.5 + random() * 0.25;
 	t0 = G->time + 0.5f;
 	t1 = qbi::random () * 0.25f;
@@ -1776,7 +1781,7 @@ void target_vr_music (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_vr_music);
 	// self.use = target_vr_music_use;
-	self.set (&qfields::use, G->target_vr_music_use);
+	self.set (&qfields::use, game::Fn (fnum::target_vr_music_use));
 	// };
 }
 
@@ -1830,7 +1835,7 @@ void target_vr_message_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_vr_message_use);
 	// self.think = target_vr_message_think;
-	self.set (&qfields::think, G->target_vr_message_think);
+	self.set (&qfields::think, game::Fn (fnum::target_vr_message_think));
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -1855,12 +1860,12 @@ void target_vr_message (Ent self)
 		self.set (&qfields::wait, 8.0f);
 	}
 	// self.use = target_vr_message_use;
-	self.set (&qfields::use, G->target_vr_message_use);
+	self.set (&qfields::use, game::Fn (fnum::target_vr_message_use));
 	// if(self.targetname == "")
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		// self.think = target_vr_message_think;
-		self.set (&qfields::think, G->target_vr_message_think);
+		self.set (&qfields::think, game::Fn (fnum::target_vr_message_think));
 		// self.nextthink = time + (self.delay > 0 ? self.delay : 1);
 		if (self->delay > 0.0f)
 		{

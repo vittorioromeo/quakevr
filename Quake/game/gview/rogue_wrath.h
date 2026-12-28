@@ -22,32 +22,6 @@ struct qgv_rogue_wrath
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[51];
 	float skill; // 685
-	int _686[4828];
-	game::Fn SUB_Null; // 5514
-	int _5515[6837];
-	game::Fn s_explode1; // 12352
-	int _12353[9502];
-	game::Fn wrath_stand1; // 21855
-	game::Fn wrath_walk01; // 21856
-	int _21857[11];
-	game::Fn wrath_run01; // 21868
-	int _21869[11];
-	game::Fn wrath_at_a01; // 21880
-	int _21881[13];
-	game::Fn wrath_at_b01; // 21894
-	int _21895[12];
-	game::Fn wrath_at_c01; // 21907
-	int _21908[14];
-	game::Fn wrath_attack; // 21922
-	game::Fn wrath_pn_a01; // 21923
-	int _21924[5];
-	game::Fn wrath_pn_b01; // 21929
-	int _21930[10];
-	game::Fn wrath_pain; // 21940
-	game::Fn wrath_die02; // 21941
-	int _21942[9];
-	game::Fn WrathHome; // 21951
-	game::Fn WrathMissileTouch; // 21952
 };
 
 #endif

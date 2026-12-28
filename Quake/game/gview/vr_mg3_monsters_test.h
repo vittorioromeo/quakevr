@@ -30,27 +30,13 @@ struct qgv_vr_mg3_monsters_test
 	float cvarh_vr_campaign; // 2028
 	int _2029[983];
 	float cvarh_vr_mg3_mtest; // 3012
-	int _3013[2089];
-	game::Fn demon_die; // 5102
-	int _5103[7149];
+	int _3013[9239];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
 	float xHeadRadius; // 12254
-	int _12255[1959];
-	game::Fn wpnthrow_touch; // 14214
-	int _14215[4789];
-	game::Fn hknight_run1; // 19004
-	int _19005[135];
-	game::Fn hknight_pain; // 19140
-	int _19141[167];
-	game::Fn ogre_nail1; // 19308
-	int _19309[786];
-	game::Fn zombie_die; // 20095
-	int _20096[2068];
+	int _12255[9909];
 	float vr_mg3_infected_turned; // 22164
-	int _22165[76];
-	game::Fn MG3_HKnight_Lie; // 22241
-	int _22242[3];
+	int _22165[80];
 	int MG3_OGRE_ROCKET_MDL_; // 22245
 	int _22246[2];
 	float vr_mg3_rockets; // 22248
@@ -64,9 +50,7 @@ struct qgv_vr_mg3_monsters_test
 	int MG3_RKNIGHT_MDL_; // 22271
 	int MG3_DIAMOND_MDL_; // 22272
 	float vr_mg3_diamonds; // 22273
-	int _22274[118];
-	game::Fn rknight_magicc1; // 22392
-	int _22393[12];
+	int _22274[131];
 	float mg3mt_step; // 22405
 	float mg3mt_next; // 22406
 	game::Ent mg3mt_m1; // 22407

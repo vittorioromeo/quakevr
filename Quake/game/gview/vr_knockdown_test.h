@@ -18,9 +18,7 @@ struct qgv_vr_knockdown_test
 	glm::vec3 v_right; // 65
 	int _68[3597];
 	float cvarh_vr_test_shove_run; // 3665
-	int _3666[1848];
-	game::Fn SUB_Null; // 5514
-	int _5515[1600];
+	int _3666[3449];
 	float vr_bash_exhaust_dmg; // 7115
 	float vr_bash_exhaust_push; // 7116
 	int _7117[1005];

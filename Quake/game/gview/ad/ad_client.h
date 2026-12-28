@@ -57,9 +57,7 @@ struct qgv_ad_ad_client
 	float ad_intermission_running; // 23996
 	int _23997[1];
 	game::Str ad_nextmap; // 23998
-	int _23999[25];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[20];
+	int _23999[46];
 	float ad_prethink; // 24045
 	float ad_postthink; // 24046
 	float ad_chaoscount; // 24047
@@ -136,11 +134,6 @@ struct qgv_ad_ad_client
 	game::Ent ad_lastspawn; // 26659
 	int _26660[46];
 	float ad_mapvar[6]; // 26706
-	int _26712[104];
-	game::Fn ad_player_pain; // 26816
-	game::Fn ad_player_death; // 26817
-	game::Fn ad_player_stand1; // 26818
-	game::Fn ad_trigger_changelevel_finish; // 26819
 };
 
 #endif

@@ -22,11 +22,6 @@ struct qgv_rogue_lava_wpn
 	float cvarh_vr_dmg_lava_nail; // 2258
 	int _2259[12];
 	float cvarh_vr_dmg_super_lava_nail; // 2271
-	int _2272[3244];
-	game::Fn SUB_Remove; // 5516
-	int _5517[15548];
-	game::Fn lavaspike_touch; // 21065
-	game::Fn superlavaspike_touch; // 21066
 };
 
 #endif

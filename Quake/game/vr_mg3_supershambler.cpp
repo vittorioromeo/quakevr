@@ -160,6 +160,7 @@ constexpr int supsham_death11 = 8921;
 constexpr int supsham_die = 8922;
 constexpr int monster_super_shambler_precache = 8923;
 constexpr int monster_super_shambler = 8924;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -628,7 +629,7 @@ static void supsham_smash12_act (Ent self)
 	if (QI (t0))
 	{
 		// self.think = supsham_magic1;
-		self.set (&qfields::think, G->supsham_magic1);
+		self.set (&qfields::think, game::Fn (fnum::supsham_magic1));
 	}
 	// };
 }
@@ -723,7 +724,7 @@ static void supsham_swingl9_act (Ent self)
 	if (QI (t0))
 	{
 		// self.think = supsham_magic1;
-		self.set (&qfields::think, G->supsham_magic1);
+		self.set (&qfields::think, game::Fn (fnum::supsham_magic1));
 		// };
 		return;
 	}
@@ -732,7 +733,7 @@ static void supsham_swingl9_act (Ent self)
 	if (QI (t0))
 	{
 		// self.think = supsham_swingr1;
-		self.set (&qfields::think, G->supsham_swingr1);
+		self.set (&qfields::think, game::Fn (fnum::supsham_swingr1));
 	}
 	// };
 }
@@ -782,7 +783,7 @@ static void supsham_swingr9_act (Ent self)
 	if (QI (t0))
 	{
 		// self.think = supsham_magic1;
-		self.set (&qfields::think, G->supsham_magic1);
+		self.set (&qfields::think, game::Fn (fnum::supsham_magic1));
 		// };
 		return;
 	}
@@ -791,7 +792,7 @@ static void supsham_swingr9_act (Ent self)
 	if (QI (t0))
 	{
 		// self.think = supsham_swingl1;
-		self.set (&qfields::think, G->supsham_swingl1);
+		self.set (&qfields::think, game::Fn (fnum::supsham_swingl1));
 	}
 	// };
 }
@@ -817,7 +818,7 @@ void supsham_melee (Ent self)
 		if (QI (t0))
 		{
 			// supsham_smash1();
-			game::playFrame (G->supsham_smash1, self);
+			game::playFrame (game::Fn (fnum::supsham_smash1), self);
 			// else if(random() < 0.5)
 			return;
 		}
@@ -825,12 +826,12 @@ void supsham_melee (Ent self)
 		if (QI (t0))
 		{
 			// supsham_swingl1();
-			game::playFrame (G->supsham_swingl1, self);
+			game::playFrame (game::Fn (fnum::supsham_swingl1), self);
 			// else
 			return;
 		}
 		// supsham_swingr1();
-		game::playFrame (G->supsham_swingr1, self);
+		game::playFrame (game::Fn (fnum::supsham_swingr1), self);
 		// };
 		return;
 	}
@@ -850,19 +851,19 @@ void supsham_melee (Ent self)
 		if (chance < 0.449999988f)
 		{
 			// supsham_swingr1();
-			game::playFrame (G->supsham_swingr1, self);
+			game::playFrame (game::Fn (fnum::supsham_swingr1), self);
 			// else if(chance < 0.9)
 			return;
 		}
 		if (chance < 0.899999976f)
 		{
 			// supsham_swingl1();
-			game::playFrame (G->supsham_swingl1, self);
+			game::playFrame (game::Fn (fnum::supsham_swingl1), self);
 			// else
 			return;
 		}
 		// supsham_smash1();
-		game::playFrame (G->supsham_smash1, self);
+		game::playFrame (game::Fn (fnum::supsham_smash1), self);
 		// };
 		return;
 	}
@@ -873,14 +874,14 @@ void supsham_melee (Ent self)
 	if (QI (t0))
 	{
 		// supsham_magic1();
-		game::playFrame (G->supsham_magic1, self);
+		game::playFrame (game::Fn (fnum::supsham_magic1), self);
 		// self.wait = time + 5;
 		self.set (&qfields::wait, G->time + 5.0f);
 		// };
 		return;
 	}
 	// supsham_magic_b1();
-	game::playFrame (G->supsham_magic_b1, self);
+	game::playFrame (game::Fn (fnum::supsham_magic_b1), self);
 	// self.wait = time + 3;
 	self.set (&qfields::wait, G->time + 3.0f);
 	// };
@@ -943,7 +944,7 @@ void supsham_makechild (Ent self, float xLife)
 	// o.nextthink = time + xLife;
 	Ent (o).set (&qfields::nextthink, G->time + xLife);
 	// o.think = SUB_Remove;
-	Ent (o).set (&qfields::think, G->SUB_Remove);
+	Ent (o).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// };
 }
 
@@ -1125,7 +1126,7 @@ void supsham_pain (Ent self, Ent, float damage)
 	// supsham_removechild();
 	qc::supsham_removechild (self);
 	// supsham_pain1();
-	game::playFrame (G->supsham_pain1);
+	game::playFrame (game::Fn (fnum::supsham_pain1));
 	// };
 }
 
@@ -1196,7 +1197,7 @@ void supsham_die (Ent self)
 	// sound(self, CHAN_VOICE, "shambler/sdeath.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_sdeath_wav, 1.0f, qk::ATTN_NORM);
 	// supsham_death1();
-	game::playFrame (G->supsham_death1);
+	game::playFrame (game::Fn (fnum::supsham_death1));
 	// };
 }
 
@@ -1284,19 +1285,19 @@ void monster_super_shambler (Ent self)
 	// self.frags = 0;
 	self.set (&qfields::frags, 0.0f);
 	// self.th_stand = supsham_stand1;
-	self.set (&qfields::th_stand, G->supsham_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::supsham_stand1));
 	// self.th_walk = supsham_walk1;
-	self.set (&qfields::th_walk, G->supsham_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::supsham_walk1));
 	// self.th_run = supsham_run1;
-	self.set (&qfields::th_run, G->supsham_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::supsham_run1));
 	// self.th_die = supsham_die;
-	self.set (&qfields::th_die, G->supsham_die);
+	self.set (&qfields::th_die, game::Fn (fnum::supsham_die));
 	// self.th_melee = supsham_melee;
-	self.set (&qfields::th_melee, G->supsham_melee);
+	self.set (&qfields::th_melee, game::Fn (fnum::supsham_melee));
 	// self.th_missile = supsham_melee;
-	self.set (&qfields::th_missile, G->supsham_melee);
+	self.set (&qfields::th_missile, game::Fn (fnum::supsham_melee));
 	// self.th_pain = supsham_pain;
-	self.set (&qfields::th_pain, G->supsham_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::supsham_pain));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;

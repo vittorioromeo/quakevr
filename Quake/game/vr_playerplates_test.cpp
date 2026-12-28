@@ -51,6 +51,7 @@ constexpr int VR_PPT_LookWearer = 4213;
 constexpr int VR_PPT_Look = 4214;
 constexpr int VR_PPT_Live = 4215;
 constexpr int VR_PP_TestFrame = 4216;
+constexpr int VR_Test_Check = 543;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -553,7 +554,7 @@ void VR_PPT_Hits (Ent p)
 			// VR_PP_Shed(p, sp, 2, FALSE);
 			qc::VR_PP_Shed (p, sp, 2.0f, 0.0f);
 			// VR_ART_SplitCheckBy(VR_Test_Check, "your plates", "progs/vrbody.mdl", sp);
-			qc::VR_ART_SplitCheckBy (G->VR_Test_Check, qstr::your_plates, qstr::progs_vrbody_mdl, sp);
+			qc::VR_ART_SplitCheckBy (game::Fn (fnum::VR_Test_Check), qstr::your_plates, qstr::progs_vrbody_mdl, sp);
 		}
 		// }
 		sp = sp + 1.0f;
@@ -567,7 +568,7 @@ void VR_PPT_Hits (Ent p)
 	// VR_PP_Shed(p, 0, 2, FALSE);
 	qc::VR_PP_Shed (p, 0.0f, 2.0f, 0.0f);
 	// VR_ART_SplitCheckBy(VR_Test_Check, "your plates, vr_agarmor_split 0", "progs/vrbody.mdl", 0);
-	qc::VR_ART_SplitCheckBy (G->VR_Test_Check, qstr::your_plates_vr_agarmor_split_0, qstr::progs_vrbody_mdl, 0.0f);
+	qc::VR_ART_SplitCheckBy (game::Fn (fnum::VR_Test_Check), qstr::your_plates_vr_agarmor_split_0, qstr::progs_vrbody_mdl, 0.0f);
 	// cvar_set("vr_agarmor_split", ftos(split0));
 	bi::cvar_set (qstr::vr_agarmor_split, Str (QI (bi::ftos (split0).bits ())));
 	// VR_PPT_Set(p, 1, 100);

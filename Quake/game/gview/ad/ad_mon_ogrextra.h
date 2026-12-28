@@ -9,23 +9,8 @@ struct qgv_ad_ad_mon_ogrextra
 {
 	int _0[31];
 	float time; // 31
-	int _32[23992];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[800];
+	int _32[24793];
 	int ad_MODEL_EMPTY; // 24825
-	int _24826[617];
-	game::Fn ad_SUB_Null_pain; // 25443
-	int _25444[1179];
-	game::Fn ad_OgreCheckAttack; // 26623
-	int _26624[2133];
-	game::Fn ad_ogre_fishwakeup; // 28757
-	int _28758[3];
-	game::Fn ad_ogre_flappyfish; // 28761
-	game::Fn ad_ogre_catchfish; // 28762
-	game::Fn ad_ogre_fishing; // 28763
-	game::Fn ad_ogre_fishpain; // 28764
-	game::Fn ad_ogre_fishdie; // 28765
-	game::Fn ad_ogre_fishsetup; // 28766
 };
 
 #endif

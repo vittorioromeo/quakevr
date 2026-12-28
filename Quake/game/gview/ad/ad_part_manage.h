@@ -26,9 +26,7 @@ struct qgv_ad_ad_part_manage
 	float ad_part_max; // 26038
 	int _26039[1];
 	game::Ent ad_part; // 26040
-	int _26041[78];
-	game::Fn ad_generate_particlechain; // 26119
-	int _26120[123];
+	int _26041[202];
 	int ad_PART_BUBBLE_BLUE; // 26243
 	int ad_PART_DOTMED_BLUE; // 26244
 	int ad_PART_DOTSML_BLUE; // 26245

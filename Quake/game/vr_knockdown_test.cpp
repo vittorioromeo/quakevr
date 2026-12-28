@@ -33,6 +33,7 @@ namespace qb
 namespace fnum
 {
 constexpr int VR_Knockdown_Test = 9366;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -246,7 +247,7 @@ void VR_Knockdown_Test (float xMode)
 			return;
 		}
 		// sh.think = SUB_Null;
-		Ent (sh).set (&qfields::think, G->SUB_Null);
+		Ent (sh).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// sh.nextthink = 0;
 		Ent (sh).set (&qfields::nextthink, 0.0f);
 		// sh.velocity = '0 0 0';

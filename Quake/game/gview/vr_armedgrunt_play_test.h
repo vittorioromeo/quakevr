@@ -72,9 +72,7 @@ struct qgv_vr_armedgrunt_play_test
 	float vr_parried; // 5239
 	int _5240[16];
 	float vr_parry_test_force; // 5256
-	int _5257[257];
-	game::Fn SUB_Null; // 5514
-	int _5515[31098];
+	int _5257[31356];
 	game::Str vr_am_classname; // 36613
 	int _36614[1];
 	game::Fn vr_am_spawn; // 36615

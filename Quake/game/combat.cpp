@@ -165,6 +165,29 @@ constexpr int VR_QuadSound = 730;
 constexpr int T_Damage_VRMelee = 731;
 constexpr int VR_ExplosionRumble = 732;
 constexpr int T_RadiusDamage = 733;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int VR_Gib_Die = 1100;
+constexpr int MG_func_explode_die = 1777;
+constexpr int VR_Decap_ZombieDie = 3376;
+constexpr int demon_die = 5008;
+constexpr int dog_die = 5105;
+constexpr int enf_die = 5227;
+constexpr int f_death1 = 5293;
+constexpr int fish_die = 5314;
+constexpr int hknight_die = 5392;
+constexpr int knight_die = 5601;
+constexpr int ogre_die = 5749;
+constexpr int shalrath_die = 5882;
+constexpr int sham_die = 5985;
+constexpr int army_die = 6102;
+constexpr int wiz_die = 6247;
+constexpr int gremlin_die = 6931;
+constexpr int scourge_die = 7032;
+constexpr int eel_death16 = 7300;
+constexpr int eel_death = 7301;
+constexpr int rknight_die = 8626;
+constexpr int supsham_die = 8922;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -956,7 +979,7 @@ void Killed (Ent targ, Ent attacker)
 		t1 = E (G->self)->movetype == qk::MOVETYPE_NONE;
 		// VR: or the rerelease's brush box as a loose prop (MOVETYPE_TOSS: vr_explobox_physics): its detonation fires its
 		// targets, not monster_death_use too (vr_mg_world_test 2's "fires its target once")
-		t1 = t1 || E (G->self)->th_die == G->MG_func_explode_die;
+		t1 = t1 || E (G->self)->th_die == game::Fn (fnum::MG_func_explode_die);
 	}
 	if (QF (t0) || t1)
 	{
@@ -1058,7 +1081,7 @@ void Killed (Ent targ, Ent attacker)
 	// VR_ARK_Kill(self, attacker); // QVR: Survival Arena's perks: a foe's fall, by whom (vr_arena_perks.qc)
 	qc::VR_ARK_Kill (G->self, attacker);
 	// self.touch = SUB_Null;
-	game::self ().set (&qfields::touch, G->SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// monster_death_use();
 	qc::monster_death_use ();
 	// VR_Corpse_DieWhole(self); // VR: never gibbed (vr_corpse_nogib 2: testing ragdolls with explosions)
@@ -1131,7 +1154,7 @@ float VR_Corpse_Parts (Ent e)
 		return qc::VR_AD_CorpseParts (e);
 	}
 	// if(e.th_die == army_die)
-	if (E (e)->th_die == G->army_die)
+	if (E (e)->th_die == game::Fn (fnum::army_die))
 	{
 		// vr_corpse_head = "progs/h_guard.mdl";
 		G->vr_corpse_head = qstr::progs_h_guard_mdl;
@@ -1139,7 +1162,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == enf_die)
-	if (E (e)->th_die == G->enf_die)
+	if (E (e)->th_die == game::Fn (fnum::enf_die))
 	{
 		// vr_corpse_head = "progs/h_mega.mdl";
 		G->vr_corpse_head = qstr::progs_h_mega_mdl;
@@ -1149,7 +1172,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == dog_die)
-	if (E (e)->th_die == G->dog_die)
+	if (E (e)->th_die == game::Fn (fnum::dog_die))
 	{
 		// vr_corpse_head = "progs/h_dog.mdl";
 		G->vr_corpse_head = qstr::progs_h_dog_mdl;
@@ -1163,7 +1186,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == demon_die)
-	if (E (e)->th_die == G->demon_die)
+	if (E (e)->th_die == game::Fn (fnum::demon_die))
 	{
 		// vr_corpse_head = "progs/h_demon.mdl";
 		G->vr_corpse_head = qstr::progs_h_demon_mdl;
@@ -1177,7 +1200,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == ogre_die)
-	if (E (e)->th_die == G->ogre_die)
+	if (E (e)->th_die == game::Fn (fnum::ogre_die))
 	{
 		// vr_corpse_head = "progs/h_ogre.mdl";
 		G->vr_corpse_head = qstr::progs_h_ogre_mdl;
@@ -1191,7 +1214,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == rknight_die) // (Dawn of the Machine's ranged knight: the death knight's head and corpse health)
-	if (E (e)->th_die == G->rknight_die)
+	if (E (e)->th_die == game::Fn (fnum::rknight_die))
 	{
 		// vr_corpse_head = "progs/h_hellkn.mdl";
 		G->vr_corpse_head = qstr::progs_h_hellkn_mdl;
@@ -1201,15 +1224,15 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == knight_die || e.th_die == hknight_die)
-	t0 = E (e)->th_die == G->knight_die;
+	t0 = E (e)->th_die == game::Fn (fnum::knight_die);
 	if (!QI (t0))
 	{
-		t1 = QI (E (e)->th_die == G->hknight_die);
+		t1 = QI (E (e)->th_die == game::Fn (fnum::hknight_die));
 	}
 	if (t0 || QF (t1))
 	{
 		// vr_corpse_head = e.th_die == knight_die ? "progs/h_knight.mdl" : "progs/h_hellkn.mdl";
-		if (E (e)->th_die == G->knight_die)
+		if (E (e)->th_die == game::Fn (fnum::knight_die))
 		{
 			ternary = qstr::progs_h_knight_mdl.id ();
 		}
@@ -1219,7 +1242,7 @@ float VR_Corpse_Parts (Ent e)
 		}
 		G->vr_corpse_head = qc::VR_AM_HeadOf (e, game::Str (ternary)); // (adhead: an armed AD knight's own head)
 		// vr_corpse_healthh = e.th_die == knight_die ? cvarh_vr_corpse_health_knight : cvarh_vr_corpse_health_hellknight;
-		if (E (e)->th_die == G->knight_die)
+		if (E (e)->th_die == game::Fn (fnum::knight_die))
 		{
 			ternary_77501 = G->cvarh_vr_corpse_health_knight;
 		}
@@ -1243,7 +1266,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == shalrath_die)
-	if (E (e)->th_die == G->shalrath_die)
+	if (E (e)->th_die == game::Fn (fnum::shalrath_die))
 	{
 		// vr_corpse_head = "progs/h_shal.mdl";
 		G->vr_corpse_head = qstr::progs_h_shal_mdl;
@@ -1253,7 +1276,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == sham_die)
-	if (E (e)->th_die == G->sham_die)
+	if (E (e)->th_die == game::Fn (fnum::sham_die))
 	{
 		// vr_corpse_head = "progs/h_shams.mdl";
 		G->vr_corpse_head = qstr::progs_h_shams_mdl;
@@ -1263,7 +1286,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == wiz_die)
-	if (E (e)->th_die == G->wiz_die)
+	if (E (e)->th_die == game::Fn (fnum::wiz_die))
 	{
 		// vr_corpse_head = "progs/h_wizard.mdl";
 		G->vr_corpse_head = qstr::progs_h_wizard_mdl;
@@ -1277,10 +1300,10 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == fish_die || e.th_die == f_death1)
-	t0 = E (e)->th_die == G->fish_die;
+	t0 = E (e)->th_die == game::Fn (fnum::fish_die);
 	if (!QI (t0))
 	{
-		t1 = QI (E (e)->th_die == G->f_death1);
+		t1 = QI (E (e)->th_die == game::Fn (fnum::f_death1));
 	}
 	if (t0 || QF (t1))
 	{
@@ -1292,7 +1315,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == gremlin_die)
-	if (E (e)->th_die == G->gremlin_die)
+	if (E (e)->th_die == game::Fn (fnum::gremlin_die))
 	{
 		// vr_corpse_head = "progs/h_grem.mdl";
 		G->vr_corpse_head = qstr::progs_h_grem_mdl;
@@ -1306,7 +1329,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == scourge_die)
-	if (E (e)->th_die == G->scourge_die)
+	if (E (e)->th_die == game::Fn (fnum::scourge_die))
 	{
 		// vr_corpse_head = "progs/h_scourg.mdl";
 		G->vr_corpse_head = qstr::progs_h_scourg_mdl;
@@ -1316,7 +1339,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == supsham_die)
-	if (E (e)->th_die == G->supsham_die)
+	if (E (e)->th_die == game::Fn (fnum::supsham_die))
 	{
 		// vr_corpse_head = "progs/h_shams.mdl"; // (Dawn of the Machine's super shambler: as the shambler)
 		G->vr_corpse_head = qstr::progs_h_shams_mdl;
@@ -1326,7 +1349,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == VR_Decap_ZombieDie)
-	if (E (e)->th_die == G->VR_Decap_ZombieDie)
+	if (E (e)->th_die == game::Fn (fnum::VR_Decap_ZombieDie))
 	{
 		// vr_corpse_head = "progs/h_zombie.mdl";
 		G->vr_corpse_head = qstr::progs_h_zombie_mdl;
@@ -1352,7 +1375,7 @@ float VR_Corpse_Parts (Ent e)
 		return 1.0f;
 	}
 	// else if(e.th_die == eel_death)
-	if (E (e)->th_die == G->eel_death)
+	if (E (e)->th_die == game::Fn (fnum::eel_death))
 	{
 		// vr_corpse_head = "progs/eelgib.mdl";
 		G->vr_corpse_head = qstr::progs_eelgib_mdl;
@@ -1457,7 +1480,7 @@ void VR_Corpse_Watch (Ent e)
 	// e.vr_corpse_model = e.modelindex;
 	e.set (&qfields::vr_corpse_model, E (e)->modelindex);
 	// e.think2 = VR_Corpse_Think2;
-	e.set (&qfields::think2, G->VR_Corpse_Think2);
+	e.set (&qfields::think2, game::Fn (fnum::VR_Corpse_Think2));
 	// e.nextthink2 = time + 0.3;
 	e.set (&qfields::nextthink2, G->time + 0.300000012f);
 	// };
@@ -1487,10 +1510,10 @@ void VR_Corpse_Unwatch (Ent e)
 	}
 	e.set (&qfields::vr_corpse, 0.0f);
 	// if(e.think2 == VR_Corpse_Think2)
-	if (E (e)->think2 == G->VR_Corpse_Think2)
+	if (E (e)->think2 == game::Fn (fnum::VR_Corpse_Think2))
 	{
 		// e.think2 = SUB_Null;
-		e.set (&qfields::think2, G->SUB_Null);
+		e.set (&qfields::think2, game::Fn (fnum::SUB_Null));
 		// e.nextthink2 = 0;
 		e.set (&qfields::nextthink2, 0.0f);
 	}
@@ -1705,10 +1728,10 @@ void VR_Corpse_Arm (Ent e)
 	// setsize(e, lo, hi);
 	bi::setsize (e, lo, hi);
 	// if(e.think == eel_death16)
-	if (E (e)->think == G->eel_death16)
+	if (E (e)->think == game::Fn (fnum::eel_death16))
 	{
 		// e.think = SUB_Null;
-		e.set (&qfields::think, G->SUB_Null);
+		e.set (&qfields::think, game::Fn (fnum::SUB_Null));
 		// e.nextthink = 0;
 		e.set (&qfields::nextthink, 0.0f);
 	}
@@ -1891,7 +1914,8 @@ float VR_Hit_TargetBleeds (Ent e)
 float VR_Hit_Statue (Ent e)
 {
 	QCPP_VM ();
-	return ((E (e)->th_die == G->knight_die || E (e)->th_die == G->hknight_die) && ((int)E (e)->spawnflags & 2) != 0)
+	return ((E (e)->th_die == game::Fn (fnum::knight_die) || E (e)->th_die == game::Fn (fnum::hknight_die)) &&
+	        ((int)E (e)->spawnflags & 2) != 0)
 	           ? 1.0f
 	           : 0.0f;
 }
@@ -2485,7 +2509,7 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 		// setorigin(self, self.origin);
 		bi::setorigin (G->self, E (G->self)->origin);
 		// self.think = SUB_Remove;
-		game::self ().set (&qfields::think, G->SUB_Remove);
+		game::self ().set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		// vr_sgib_corpsegib = FALSE;
@@ -2828,7 +2852,7 @@ void VR_Shove_Start (Ent e, glm::vec3 xDir, float xSpeed)
 	// s.ltime = time + 3;
 	Ent (s).set (&qfields::ltime, G->time + 3.0f);
 	// s.think = VR_Shove_Think;
-	Ent (s).set (&qfields::think, G->VR_Shove_Think);
+	Ent (s).set (&qfields::think, game::Fn (fnum::VR_Shove_Think));
 	// s.nextthink = time;
 	Ent (s).set (&qfields::nextthink, G->time);
 	// };
@@ -3647,7 +3671,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	}
 	G->IsExplosionDamage = 0.0f;
 	// if(targ.th_die == VR_Gib_Die || targ.vr_cratekind == 3 || targ.vr_corpse == 2 || targ.vr_corpse_dying)
-	t0 = E (targ)->th_die == G->VR_Gib_Die;
+	t0 = E (targ)->th_die == game::Fn (fnum::VR_Gib_Die);
 	if (!QI (t0))
 	{
 		t1 = E (targ)->vr_cratekind == 3.0f;
@@ -3664,7 +3688,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		qc::VR_DamageNumber (targ, inflictor, attacker, damage, 0.0f, isVRMelee);
 	}
 	// if(targ.th_die == VR_Gib_Die)
-	if (E (targ)->th_die == G->VR_Gib_Die)
+	if (E (targ)->th_die == game::Fn (fnum::VR_Gib_Die))
 	{
 		// return VR_Gib_Damage(targ, inflictor, attacker, damage);
 		return qc::VR_Gib_Damage (targ, inflictor, attacker, damage);
@@ -4690,7 +4714,7 @@ void VR_Parry_Hold (Ent m)
 	float rocking, ternary;
 	int t0;
 	// m.think = VR_Parry_Recover;
-	m.set (&qfields::think, G->VR_Parry_Recover);
+	m.set (&qfields::think, game::Fn (fnum::VR_Parry_Recover));
 	// float rocking = m.vr_parry_frames >= 2 && m.vr_parry_step >= m.vr_parry_frames - 1;
 	t0 = QI (E (m)->vr_parry_frames >= 2.0f);
 	if (t0)
@@ -5162,7 +5186,7 @@ void VR_Parry_InterruptFor (Ent m, Ent p, float xStagger)
 	if (t0 || t1)
 	{
 		// m.touch = SUB_Null;
-		m.set (&qfields::touch, G->SUB_Null);
+		m.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 		// m.movetype = MOVETYPE_STEP;
 		m.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	}

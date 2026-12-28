@@ -41,6 +41,7 @@ constexpr int VR_Buzzsaw_Frame = 7123;
 constexpr int buzzsaw_use = 7124;
 constexpr int buzzsaw = 7125;
 constexpr int VR_Buzzsaw_Test = 7126;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -364,7 +365,7 @@ void VR_Buzzsaw_Frame ()
 		if (!saw)
 			break;
 		// if(saw.touch == buzzsaw_touch)
-		if (E (saw)->touch == G->buzzsaw_touch)
+		if (E (saw)->touch == game::Fn (fnum::buzzsaw_touch))
 		{
 			// self = saw;
 			G->self = Ent (saw);
@@ -385,7 +386,7 @@ void buzzsaw_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_use);
 	// self.touch = buzzsaw_touch;
-	self.set (&qfields::touch, G->buzzsaw_touch);
+	self.set (&qfields::touch, game::Fn (fnum::buzzsaw_touch));
 	// if(self.target != NULLSTR)
 	if (QI (QCPP_SNE (self->target, I (616))))
 	{
@@ -394,13 +395,13 @@ void buzzsaw_use (Ent self)
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
 		// self.th_stand =  buzzsaw_fly1;
-		self.set (&qfields::th_stand, G->buzzsaw_fly1);
+		self.set (&qfields::th_stand, game::Fn (fnum::buzzsaw_fly1));
 		// self.th_walk = buzzsaw_fly1;
-		self.set (&qfields::th_walk, G->buzzsaw_fly1);
+		self.set (&qfields::th_walk, game::Fn (fnum::buzzsaw_fly1));
 		// self.th_run = buzzsaw_fly1;
-		self.set (&qfields::th_run, G->buzzsaw_fly1);
+		self.set (&qfields::th_run, game::Fn (fnum::buzzsaw_fly1));
 		// self.think = buzzsaw_fly1;
-		self.set (&qfields::think, G->buzzsaw_fly1);
+		self.set (&qfields::think, game::Fn (fnum::buzzsaw_fly1));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// else
@@ -410,10 +411,10 @@ void buzzsaw_use (Ent self)
 	{
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = buzzsaw_stand1;
-		self.set (&qfields::think, G->buzzsaw_stand1);
+		self.set (&qfields::think, game::Fn (fnum::buzzsaw_stand1));
 		// self.use = SUB_Null;
 	}
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// };
 }
 
@@ -519,14 +520,14 @@ void buzzsaw (Ent self)
 	if (QCPP_SNOT (self->targetname))
 	{
 		// self.think = buzzsaw_use;
-		self.set (&qfields::think, G->buzzsaw_use);
+		self.set (&qfields::think, game::Fn (fnum::buzzsaw_use));
 		// self.nextthink = time + 0.2;
 		self.set (&qfields::nextthink, G->time + 0.200000003f);
 		// };
 		return;
 	}
 	// self.use = buzzsaw_use;
-	self.set (&qfields::use, G->buzzsaw_use);
+	self.set (&qfields::use, game::Fn (fnum::buzzsaw_use));
 	// };
 }
 

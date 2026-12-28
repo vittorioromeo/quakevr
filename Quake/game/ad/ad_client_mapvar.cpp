@@ -40,6 +40,7 @@ constexpr int ad_trigger_mapvar_update = 10342;
 constexpr int ad_trigger_mapvar_toggle = 10343;
 constexpr int ad_trigger_mapvar_multiple_fire = 10344;
 constexpr int ad_trigger_mapvar_multiple = 10345;
+constexpr int ad_entity_state_use = 9790;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -439,10 +440,10 @@ void ad_trigger_mapvar_base (Ent self)
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->ad_entity_state_use);
+		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
 	// self.ad_estate_use = ad_trigger_mapvar_base_use;
-	self.set (&qfields::ad_estate_use, G->ad_trigger_mapvar_base_use);
+	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_mapvar_base_use));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
@@ -607,7 +608,7 @@ void ad_trigger_mapvar_multiple ()
 	game::self ().set (&qfields::message, qstr::empty);
 	game::self ().set (&qfields::ad_message2, qstr::empty);
 	// self.ad_estate_fire = ad_trigger_mapvar_multiple_fire;
-	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_mapvar_multiple_fire);
+	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_mapvar_multiple_fire));
 	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
 	// };

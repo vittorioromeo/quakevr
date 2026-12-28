@@ -28,24 +28,15 @@ struct qgv_vr_mg_activation_test
 	game::Ent activator; // 682
 	int _683[3990];
 	float vr_agr_hold; // 4673
-	int _4674[143];
-	game::Fn FoundTarget; // 4817
-	int _4818[5641];
-	game::Fn MG_MonsterBeginWalking; // 10459
-	int _10460[7];
+	int _4674[5793];
 	game::Str MG_intermissiontext; // 10467
 	game::Ent MG_telefrag_victim; // 10468
 	game::Ent MG_telefrag_monster; // 10469
-	game::Fn MG_ActivationTestFinish; // 10470
-	int _10471[1204];
+	int _10470[1205];
 	float intermission_running; // 11675
 	int _11676[12];
 	game::Str nextmap; // 11688
-	int _11689[243];
-	game::Fn monster_use; // 11932
-	int _11933[187];
-	game::Fn play_teleport; // 12120
-	int _12121[6021];
+	int _11689[6453];
 	game::Ent lastspawn; // 18142
 };
 

@@ -25,6 +25,12 @@ namespace qb
 namespace fnum
 {
 constexpr int enforcer_start = 8386;
+constexpr int enf_stand1 = 5113;
+constexpr int enf_walk1 = 5120;
+constexpr int enf_run1 = 5136;
+constexpr int enf_atk1 = 5144;
+constexpr int enf_pain = 5200;
+constexpr int enf_die = 5227;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -75,17 +81,17 @@ void enforcer_start ()
 		// n.health = 80;
 		Ent (n).set (&qfields::health, 80.0f);
 		// n.th_stand = enf_stand1;
-		Ent (n).set (&qfields::th_stand, G->enf_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::enf_stand1));
 		// n.th_walk = enf_walk1;
-		Ent (n).set (&qfields::th_walk, G->enf_walk1);
+		Ent (n).set (&qfields::th_walk, game::Fn (fnum::enf_walk1));
 		// n.th_run = enf_run1;
-		Ent (n).set (&qfields::th_run, G->enf_run1);
+		Ent (n).set (&qfields::th_run, game::Fn (fnum::enf_run1));
 		// n.th_pain = enf_pain;
-		Ent (n).set (&qfields::th_pain, G->enf_pain);
+		Ent (n).set (&qfields::th_pain, game::Fn (fnum::enf_pain));
 		// n.th_die = enf_die;
-		Ent (n).set (&qfields::th_die, G->enf_die);
+		Ent (n).set (&qfields::th_die, game::Fn (fnum::enf_die));
 		// n.th_missile = enf_atk1;
-		Ent (n).set (&qfields::th_missile, G->enf_atk1);
+		Ent (n).set (&qfields::th_missile, game::Fn (fnum::enf_atk1));
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

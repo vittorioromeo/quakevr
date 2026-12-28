@@ -14,17 +14,6 @@ struct qgv_rogue_newmisc
 	float time; // 31
 	int _32[3834];
 	float vr_spawn_live; // 3866
-	int _3867[1647];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
-	game::Fn SUB_Remove; // 5516
-	int _5517[5157];
-	game::Fn MG_trigger_explosion_use; // 10674
-	int _10675[10921];
-	game::Fn rubble_touch; // 21596
-	game::Fn rubble_throw; // 21597
-	game::Fn rogue_rubble_use; // 21598
-	game::Fn trigEx_die; // 21599
 };
 
 #endif

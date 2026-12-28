@@ -85,8 +85,8 @@ Keep the **type** (float / entity / string / vector / function): saves write by 
 ### 3.3 A function (spawn function, think, touch)
 Define `void name ()` in `namespace qc` in your file; declare it (`void name ();`) in the file's `decls/<group>.h`;
 add `{"name", &game::entry<qc::name>}` (`entrySelf` when its first parameter is self) at the end of `qcpp_functions` in game_table.cpp (its number is its index:
-append, never insert); and a `globaldefs` row `{"name", QG(name), ev_function}` plus a `G->name` member so `QSETI(self,
-fld::think, ..., G->name)` can store it. A function only C++ calls needs only the declaration. Test functions use
+append, never insert). To store it in a field, name its number: `constexpr int name = <index>;` in the file's `namespace
+fnum`, then `self.set (&qfields::think, Fn (fnum::name))`. A function only C++ calls needs only the declaration. Test functions use
 `QVR_TEST_FN` in the table (a release blanks the name).
 
 ### 3.4 An entity class

@@ -20,6 +20,13 @@
 #include "console.h"
 #include "../vr/cvars/vr_cvars_misc_c.hpp"
 
+// the functions' numbers (their game_table.cpp lines)
+namespace fnum
+{
+constexpr int monster_use = 2451;
+constexpr int zombie_pain = 6458;
+} // namespace fnum
+
 namespace
 {
 namespace qb
@@ -83,7 +90,7 @@ bool VR_Cruc_OnWall (int e)
 		return false;
 	const Ent z (e);
 	return ((int)z->spawnflags & spawnCrucified) && z->movetype == movetypeNone && !((int)z->flags & flMonster) &&
-	       game::truthy (z->takedamage) && z->health > 0.0f && z->th_pain == game::glob<QG_VIEW> ().zombie_pain;
+	       game::truthy (z->takedamage) && z->health > 0.0f && z->th_pain == Fn (fnum::zombie_pain);
 }
 
 // monster_zombie's crucified branch, after zombie_cruc1 (self the zombie): it takes damage (not aimed at: DAMAGE_YES),
@@ -117,7 +124,7 @@ void VR_Cruc_TearOff (int e, int xBy, bool xFall)
 	if (z->yaw_speed == 0.0f)
 		z.set (&qfields::yaw_speed, 20.0f);
 	z.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
-	z.set (&qfields::use, Fn (g.monster_use));
+	z.set (&qfields::use, Fn (Fn (fnum::monster_use)));
 	z.set (&qfields::pausetime, 100000000.0f);
 	z.set (&qfields::attack_finished, 0.0f);
 	// (Dawn of the Machine's campaign leaves crucified zombies out of the count, honey_monsters.cpp

@@ -129,6 +129,8 @@ constexpr int ad_monster_gargoyle = 15639;
 constexpr int ad_monster_minotaurminion = 15640;
 constexpr int ad_setup_gargoyle = 15641;
 constexpr int ad_minion_gargoyle = 15642;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_GargoyleCheckAttack = 10288;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -219,7 +221,7 @@ void ad_garg_fbthrow (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_garg_fbthrow, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_garg_fbthrow, qk::VR_AIM_NARROW) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_garg_fbthrow), qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -342,7 +344,7 @@ static void ad_garg_fire10_act (Ent self)
 	}
 	if (QF (t0) && t1)
 	{
-		self.set (&qfields::think, G->ad_garg_fire1);
+		self.set (&qfields::think, game::Fn (fnum::ad_garg_fire1));
 		// };
 		return;
 	}
@@ -373,15 +375,15 @@ void ad_gargoyle_wakeup (Ent self)
 	// self.takedamage = ad_DAMAGE_AIM;  // Can receive damage
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.use = ad_SUB_Null;    // no re-trigger
-	self.set (&qfields::use, G->ad_SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.ad_th_stand = ad_garg_idle1;
-	self.set (&qfields::ad_th_stand, G->ad_garg_idle1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_garg_idle1));
 	// self.ad_th_walk = ad_garg_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_garg_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_garg_walk1));
 	// self.ad_th_run = ad_garg_run1;
-	self.set (&qfields::ad_th_run, G->ad_garg_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_garg_run1));
 	// self.ad_th_missile = ad_garg_fire1;
-	self.set (&qfields::ad_th_missile, G->ad_garg_fire1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_garg_fire1));
 	// self.flags = self.flags | ad_FL_FLY;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FLY));
 	// self.movetype = ad_MOVETYPE_STEP;
@@ -392,7 +394,7 @@ void ad_gargoyle_wakeup (Ent self)
 	t0 = 1.5f + qbi::random ();
 	self.set (&qfields::ad_attack_finished, t0);
 	// ad_garg_wakeup1();
-	game::playFrame (G->ad_garg_wakeup1, self);
+	game::playFrame (game::Fn (fnum::ad_garg_wakeup1), self);
 	// };
 }
 
@@ -409,7 +411,7 @@ void ad_gargoyle_statue (Ent self)
 		qc::sound (self, qk::CHAN_VOICE, self->ad_idle_sound, 1.0f, qk::ATTN_NORM);
 	}
 	// self.think = ad_gargoyle_statue;
-	self.set (&qfields::think, G->ad_gargoyle_statue);
+	self.set (&qfields::think, game::Fn (fnum::ad_gargoyle_statue));
 	// self.nextthink = time + 5 + random()*5;
 	t0 = G->time + 5.0f;
 	t1 = qbi::random () * 5.0f;
@@ -451,13 +453,13 @@ static void ad_gargoyle_grow10_act (Ent self)
 	// ad_FoundHuntTarget(ad_TRUE);
 	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_garg_idle1;
-	self.set (&qfields::ad_th_stand, G->ad_garg_idle1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_garg_idle1));
 	// self.ad_th_walk = ad_garg_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_garg_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_garg_walk1));
 	// self.ad_th_run = ad_garg_run1;
-	self.set (&qfields::ad_th_run, G->ad_garg_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_garg_run1));
 	// self.ad_th_missile = ad_garg_fire1;
-	self.set (&qfields::ad_th_missile, G->ad_garg_fire1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_garg_fire1));
 	// };
 }
 
@@ -468,9 +470,9 @@ void ad_gargoyle_grow (Ent self)
 	const FnFrame frame (fnum::ad_gargoyle_grow);
 	int t0;
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run  = ad_SUB_Null;
-	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
-	self.set (&qfields::ad_th_stand, G->ad_SUB_Null);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
 	// if (random() < 0.5) self.lefty = 36;
 	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
@@ -485,7 +487,7 @@ void ad_gargoyle_grow (Ent self)
 	}
 	qc::ad_monster_sightsound (self);
 	// ad_gargoyle_grow1();
-	game::playFrame (G->ad_gargoyle_grow1);
+	game::playFrame (game::Fn (fnum::ad_gargoyle_grow1));
 	// };
 }
 
@@ -532,7 +534,7 @@ void ad_garg_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
 		{
 			// ad_garg_pain1 ();
-			game::playFrame (G->ad_garg_pain1);
+			game::playFrame (game::Fn (fnum::ad_garg_pain1));
 		}
 		// };
 	}
@@ -624,7 +626,7 @@ void ad_garg_die ()
 		t0 = 100.0f * qbi::random ();
 		QSETF (G->self, fld::velocity_z, 567852, 100.0f + t0);
 		// ad_garg_death1 ();
-		game::playFrame (G->ad_garg_death1);
+		game::playFrame (game::Fn (fnum::ad_garg_death1));
 	}
 	// };
 }
@@ -794,11 +796,11 @@ void ad_setup_gargoyle ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_GargoyleCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_GargoyleCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_GargoyleCheckAttack));
 	// self.ad_th_pain = ad_garg_pain;
-	self.set (&qfields::ad_th_pain, G->ad_garg_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_garg_pain));
 	// self.ad_th_die = ad_garg_die;
-	self.set (&qfields::ad_th_die, G->ad_garg_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_garg_die));
 	// if(!self.ad_classtype) self.ad_classtype = ad_CT_MONGARGOYLE;
 	if (!QI (self->ad_classtype))
 	{
@@ -829,11 +831,11 @@ void ad_setup_gargoyle ()
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GARGOYLE_PERCH) != 0.0f)
 	{
 		// self.ad_th_stand = self.ad_th_walk = ad_garg_perch1;
-		self.set (&qfields::ad_th_walk, G->ad_garg_perch1);
-		self.set (&qfields::ad_th_stand, G->ad_garg_perch1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_garg_perch1));
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_garg_perch1));
 		// self.ad_th_run = self.ad_th_missile = ad_gargoyle_wakeup;
-		self.set (&qfields::ad_th_missile, G->ad_gargoyle_wakeup);
-		self.set (&qfields::ad_th_run, G->ad_gargoyle_wakeup);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_gargoyle_wakeup));
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_gargoyle_wakeup));
 		// else if (self.spawnflags & ad_MON_STATUE) {
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
@@ -851,9 +853,9 @@ void ad_setup_gargoyle ()
 		// self.ad_poisonous = ad_FALSE;    // Cannot be status + poison
 		self.set (&qfields::ad_poisonous, 0.0f);
 		// self.ad_th_stand = ad_gargoyle_statue; // Stone idle pose
-		self.set (&qfields::ad_th_stand, G->ad_gargoyle_statue);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_gargoyle_statue));
 		// self.ad_think1 = ad_gargoyle_wakeup;  // Wakeup statue angry at player
-		self.set (&qfields::ad_think1, G->ad_gargoyle_wakeup);
+		self.set (&qfields::ad_think1, game::Fn (fnum::ad_gargoyle_wakeup));
 		// self.skin = 1;      // Stone like skin
 		self.set (&qfields::skin, 1.0f);
 		// self.ad_gib1skin = self.ad_gib2skin = 1;
@@ -876,23 +878,23 @@ void ad_setup_gargoyle ()
 	else if (self->ad_classtype == qk::ad_CT_MINIONGARGOYLE)
 	{
 		// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_gargoyle_grow;
-		self.set (&qfields::ad_th_run, G->ad_gargoyle_grow);
-		self.set (&qfields::ad_th_walk, G->ad_gargoyle_grow);
-		self.set (&qfields::ad_th_stand, G->ad_gargoyle_grow);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_gargoyle_grow));
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_gargoyle_grow));
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_gargoyle_grow));
 		// self.ad_th_missile = ad_SUB_Null;
-		self.set (&qfields::ad_th_missile, G->ad_SUB_Null);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_SUB_Null));
 		// else {
 		// self.ad_th_stand = ad_garg_idle1;
 	}
 	else
 	{
-		self.set (&qfields::ad_th_stand, G->ad_garg_idle1);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_garg_idle1));
 		// self.ad_th_walk = ad_garg_walk1;
-		self.set (&qfields::ad_th_walk, G->ad_garg_walk1);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_garg_walk1));
 		// self.ad_th_run = ad_garg_run1;
-		self.set (&qfields::ad_th_run, G->ad_garg_run1);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_garg_run1));
 		// self.ad_th_missile = ad_garg_fire1;
-		self.set (&qfields::ad_th_missile, G->ad_garg_fire1);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_garg_fire1));
 		// ad_monster_start();
 	}
 	qc::ad_monster_start ();
@@ -978,7 +980,7 @@ void ad_minion_gargoyle (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_minion.think = ad_setup_gargoyle;
-	Ent (ad_minion).set (&qfields::think, G->ad_setup_gargoyle);
+	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_gargoyle));
 	// };
 }
 

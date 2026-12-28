@@ -34,39 +34,6 @@ struct qgv_ad_ad_mon_deflector
 	int ad_MODEL_PROJ_LASERBLUE; // 24918
 	int _24919[1315];
 	int ad_DPP_TRAILPARTB; // 26234
-	int _26235[385];
-	game::Fn ad_DeflectorCheckAttack; // 26620
-	int _26621[3388];
-	game::Fn ad_deflect_stands7; // 30009
-	game::Fn ad_deflect_stand1; // 30010
-	int _30011[8];
-	game::Fn ad_deflect_walks5; // 30019
-	game::Fn ad_deflect_walk1; // 30020
-	int _30021[17];
-	game::Fn ad_deflect_slow1; // 30038
-	game::Fn ad_deflect_fast1; // 30039
-	int _30040[24];
-	game::Fn ad_deflect_flameframe; // 30064
-	int _30065[1];
-	game::Fn ad_deflect_plasmaframe; // 30066
-	game::Fn ad_deflect_melee; // 30067
-	int _30068[1];
-	game::Fn ad_deflect_rocketframe; // 30069
-	game::Fn ad_deflector_range; // 30070
-	game::Fn ad_deflect_paina1; // 30071
-	int _30072[3];
-	game::Fn ad_deflect_painb1; // 30075
-	int _30076[4];
-	game::Fn ad_deflect_painc1; // 30080
-	int _30081[7];
-	game::Fn ad_deflect_paind1; // 30088
-	int _30089[18];
-	game::Fn ad_deflect_pain; // 30107
-	game::Fn ad_deflect_die1; // 30108
-	int _30109[13];
-	game::Fn ad_deflect_fdie1; // 30122
-	int _30123[10];
-	game::Fn ad_deflect_die; // 30133
 };
 
 #endif

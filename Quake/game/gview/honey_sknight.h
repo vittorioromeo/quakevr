@@ -22,31 +22,8 @@ struct qgv_honey_sknight
 	glm::vec3 v_right; // 65
 	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4471];
-	game::Fn hknight_die; // 5105
-	int _5106[408];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	int _5516[6422];
-	game::Fn flymonster_start; // 11938
-	int _11939[7036];
-	game::Fn hknight_stand1; // 18975
-	int _18976[28];
-	game::Fn hknight_run1; // 19004
-	int _19005[58];
-	game::Fn hknight_magicc1; // 19063
-	int _19064[3025];
-	game::Fn sknight_spearpos_init; // 22089
+	int _634[21456];
 	float SKNIGHT_MOVETIME_; // 22090
-	int _22091[2];
-	game::Fn sknight_reset_spears_think2; // 22093
-	game::Fn sknight_reset_spears_think; // 22094
-	int _22095[1];
-	game::Fn sknight_move_spears_think; // 22096
-	int _22097[1];
-	game::Fn sknight_spears_orbit; // 22098
-	game::Fn sknight_star_attack_end_think; // 22099
-	game::Fn sknight_star_attack_begin_think; // 22100
 };
 
 #endif

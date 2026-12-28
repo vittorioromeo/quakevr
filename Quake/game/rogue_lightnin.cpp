@@ -33,6 +33,7 @@ constexpr int ltrail_start_fire = 7543;
 constexpr int ltrail_start = 7544;
 constexpr int ltrail_relay = 7545;
 constexpr int ltrail_end = 7546;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -62,7 +63,7 @@ void ltrail_chain ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// };
 }
 
@@ -98,14 +99,14 @@ void ltrail_fire ()
 	if (E (G->self)->items < G->time)
 	{
 		// self.think = ltrail_chain;
-		game::self ().set (&qfields::think, G->ltrail_chain);
+		game::self ().set (&qfields::think, game::Fn (fnum::ltrail_chain));
 		// self.nextthink = time + self.frags;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->frags);
 		// };
 		return;
 	}
 	// self.think = ltrail_fire;
-	game::self ().set (&qfields::think, G->ltrail_fire);
+	game::self ().set (&qfields::think, game::Fn (fnum::ltrail_fire));
 	// self.nextthink = time + 0.05;
 	game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
@@ -163,7 +164,7 @@ void ltrail_start_fire ()
 		return;
 	}
 	// self.think = ltrail_chain;
-	game::self ().set (&qfields::think, G->ltrail_chain);
+	game::self ().set (&qfields::think, game::Fn (fnum::ltrail_chain));
 	// self.nextthink = time + self.frags;
 	game::self ().set (&qfields::nextthink, G->time + E (G->self)->frags);
 	// };
@@ -205,7 +206,7 @@ void ltrail_start (Ent self)
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.use = ltrail_start_fire;
-	self.set (&qfields::use, G->ltrail_start_fire);
+	self.set (&qfields::use, game::Fn (fnum::ltrail_start_fire));
 	// if(self.currentammo == 0)
 	if (self->currentammo == 0.0f)
 	{
@@ -230,7 +231,7 @@ void ltrail_start (Ent self)
 		// self.items = time + 99999999;
 		self.set (&qfields::items, G->time + 100000000.0f);
 		// self.think = ltrail_fire;
-		self.set (&qfields::think, G->ltrail_fire);
+		self.set (&qfields::think, game::Fn (fnum::ltrail_fire));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -269,7 +270,7 @@ void ltrail_relay (Ent self)
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.use = ltrail_start_fire;
-	self.set (&qfields::use, G->ltrail_start_fire);
+	self.set (&qfields::use, game::Fn (fnum::ltrail_start_fire));
 	// if(self.currentammo == 0)
 	if (self->currentammo == 0.0f)
 	{
@@ -319,7 +320,7 @@ void ltrail_end (Ent self)
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.use = ltrail_start_fire;
-	self.set (&qfields::use, G->ltrail_start_fire);
+	self.set (&qfields::use, game::Fn (fnum::ltrail_start_fire));
 	// if(self.currentammo == 0)
 	if (self->currentammo == 0.0f)
 	{

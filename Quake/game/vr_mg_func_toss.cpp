@@ -34,6 +34,7 @@ constexpr int MG_func_toss_linkcascade = 1737;
 constexpr int func_toss = 1738;
 constexpr int MG_func_shatter_use = 1739;
 constexpr int func_shatter = 1740;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -130,7 +131,7 @@ void MG_func_toss_toss (Ent self)
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// self.think = MG_func_toss_think;
-	self.set (&qfields::think, G->MG_func_toss_think);
+	self.set (&qfields::think, game::Fn (fnum::MG_func_toss_think));
 	// self.nextthink = time + 0.25;
 	self.set (&qfields::nextthink, G->time + 0.25f);
 	// }
@@ -143,12 +144,12 @@ void MG_func_toss_use (Ent self)
 	const FnFrame frame (fnum::MG_func_toss_use);
 	int t0;
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// if(self.delay)
 	if (self->delay != 0.0f)
 	{
 		// self.think = MG_func_toss_toss;
-		self.set (&qfields::think, G->MG_func_toss_toss);
+		self.set (&qfields::think, game::Fn (fnum::MG_func_toss_toss));
 		// self.nextthink = self.ltime + self.delay;
 		t0 = QI (self->ltime + self->delay);
 		self.set (&qfields::nextthink, QF (t0));
@@ -229,7 +230,7 @@ void func_toss (Ent self)
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// self.use = MG_func_toss_use;
-	self.set (&qfields::use, G->MG_func_toss_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_func_toss_use));
 	// if(!self.movedir)
 	if (qvnot (self->movedir))
 	{
@@ -267,7 +268,7 @@ void func_toss (Ent self)
 	else if (!QI (self->delay))
 	{
 		// self.think = MG_func_toss_linkcascade;
-		self.set (&qfields::think, G->MG_func_toss_linkcascade);
+		self.set (&qfields::think, game::Fn (fnum::MG_func_toss_linkcascade));
 		// self.nextthink = self.ltime + 0.2;
 		self.set (&qfields::nextthink, self->ltime + 0.200000003f);
 	}
@@ -286,7 +287,7 @@ void MG_func_shatter_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_shatter_use);
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_TOSS;
@@ -364,7 +365,7 @@ void func_shatter (Ent self)
 	t0 = t0 + (F (OFS_RETURN) * self->wait);
 	QSETF (self, fld::movedir_z, 149099, t0);
 	// self.use = MG_func_shatter_use;
-	self.set (&qfields::use, G->MG_func_shatter_use);
+	self.set (&qfields::use, game::Fn (fnum::MG_func_shatter_use));
 	// }
 }
 } // namespace qc

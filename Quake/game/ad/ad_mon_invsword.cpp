@@ -131,7 +131,7 @@ void ad_invsword_stand ()
 	const FnFrame frame (fnum::ad_invsword_stand);
 	// void() ad_invsword_stand = { self.state = ad_SWORD_STAND; ad_invsword_stand1(); };
 	game::self ().set (&qfields::state, qk::ad_SWORD_STAND);
-	game::playFrame (G->ad_invsword_stand1);
+	game::playFrame (game::Fn (fnum::ad_invsword_stand1));
 }
 
 // ad/ad_mon_invsword.qc:51
@@ -154,7 +154,7 @@ void ad_invsword_runframe ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 573885);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_invsword_runframe;
-	game::self ().set (&qfields::think, G->ad_invsword_runframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_invsword_runframe));
 	// if (self.ad_walkframe == 0) ad_invsword_sword_sound();
 	if (E (G->self)->ad_walkframe == 0.0f)
 	{
@@ -221,7 +221,7 @@ void ad_invsword_run ()
 		return;
 	}
 	// self.think = ad_invsword_runframe;
-	game::self ().set (&qfields::think, G->ad_invsword_runframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_invsword_runframe));
 	// self.nextthink = time + self.delay;
 	game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
 	// };
@@ -248,7 +248,7 @@ void ad_invsword_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
 		{
 			// ad_invsword_pain1();
-			game::playFrame (G->ad_invsword_pain1, self);
+			game::playFrame (game::Fn (fnum::ad_invsword_pain1), self);
 		}
 		// };
 	}
@@ -268,12 +268,12 @@ void ad_invsword_die ()
 	t0 = qbi::random () > 0.5f;
 	if (t0)
 	{
-		game::playFrame (G->ad_invsword_die1);
+		game::playFrame (game::Fn (fnum::ad_invsword_die1));
 		// };
 		return;
 	}
 	// else ad_invsword_dieb1 ();     // Backward
-	game::playFrame (G->ad_invsword_dieb1);
+	game::playFrame (game::Fn (fnum::ad_invsword_dieb1));
 	// };
 }
 
@@ -378,17 +378,17 @@ void ad_monster_sword ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_stand = ad_invsword_stand;  // Standing upright
-	self.set (&qfields::ad_th_stand, G->ad_invsword_stand);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_invsword_stand));
 	// self.ad_th_walk = ad_invsword_walk;  // There is no walk
-	self.set (&qfields::ad_th_walk, G->ad_invsword_walk);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_invsword_walk));
 	// self.ad_th_run = ad_invsword_run;   // Running
-	self.set (&qfields::ad_th_run, G->ad_invsword_run);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_invsword_run));
 	// self.ad_th_melee = ad_invsword_atk1;  // Sword attack
-	self.set (&qfields::ad_th_melee, G->ad_invsword_atk1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_invsword_atk1));
 	// self.ad_th_pain = ad_invsword_pain;  // No pain, just sound
-	self.set (&qfields::ad_th_pain, G->ad_invsword_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_invsword_pain));
 	// self.ad_th_die = ad_invsword_die;   // fall to floor
-	self.set (&qfields::ad_th_die, G->ad_invsword_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_invsword_die));
 	// self.ad_classtype = ad_CT_MONINVSWORD;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONINVSWORD);
 	// self.ad_classtype = ad_CT_MONKNIGHT;

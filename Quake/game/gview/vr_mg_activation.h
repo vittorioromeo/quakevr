@@ -18,17 +18,6 @@ struct qgv_vr_mg_activation
 	float killed_monsters; // 42
 	int _43[639];
 	game::Ent activator; // 682
-	int _683[4831];
-	game::Fn SUB_Null; // 5514
-	int _5515[4944];
-	game::Fn MG_MonsterBeginWalking; // 10459
-	int _10460[1];
-	game::Fn MG_MonsterRunStart; // 10461
-	game::Fn MG_MonsterActivate; // 10462
-	int _10463[3];
-	game::Fn MG_CoopActivate; // 10466
-	int _10467[1465];
-	game::Fn monster_use; // 11932
 };
 
 #endif

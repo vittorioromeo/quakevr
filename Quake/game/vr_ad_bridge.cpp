@@ -169,6 +169,12 @@ constexpr int VR_AD_PelletSpeed = 19475;
 constexpr int AD_AmmoModel = 19476;
 constexpr int AD_AmmoBoxFit = 19477;
 constexpr int VR_AD_ShaftBlocked = 19478;
+constexpr int PlaceItem = 803;
+constexpr int VR_PickupObj_Regen = 820;
+constexpr int SUB_Null = 879;
+constexpr int VR_Gib_Die = 1100;
+constexpr int ad_Explode_Grenade = 10249;
+constexpr int ad_BackpackTouch = 10578;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -388,7 +394,7 @@ float AD_Run (Ent e)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = E (e)->th_die != G->VR_Gib_Die;
+		t1 = E (e)->th_die != game::Fn (fnum::VR_Gib_Die);
 	}
 	return t0 && t1;
 }
@@ -1111,11 +1117,11 @@ void AD_ItemAppear (Ent self)
 	// self.vr_ad_offmodel = "";
 	self.set (&qfields::vr_ad_offmodel, qstr::empty);
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = PlaceItem;
-	self.set (&qfields::think, G->PlaceItem);
+	self.set (&qfields::think, game::Fn (fnum::PlaceItem));
 	// };
 }
 
@@ -1153,7 +1159,7 @@ float AD_ItemStartOff (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.use = AD_ItemAppear;
-	self.set (&qfields::use, G->AD_ItemAppear);
+	self.set (&qfields::use, game::Fn (fnum::AD_ItemAppear));
 	// return TRUE;
 	return 1.0f;
 }
@@ -1170,7 +1176,7 @@ void AD_ItemRespawnUse (Ent self)
 		return;
 	}
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// VR_PickupObj_Regen();
 	qc::VR_PickupObj_Regen (self);
 	// };
@@ -1185,7 +1191,7 @@ void AD_ItemTaken (Ent xItem)
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(xItem.ad_touch2 == ad_BackpackTouch) return; // AD support: AD-owned bags keep their own respawn state
-	if (E (xItem)->ad_touch2 == G->ad_BackpackTouch)
+	if (E (xItem)->ad_touch2 == game::Fn (fnum::ad_BackpackTouch))
 	{
 		return;
 	}
@@ -1223,12 +1229,12 @@ void AD_ItemTaken (Ent xItem)
 	if (QF (t0) || QF (t1))
 	{
 		// xItem.use = AD_ItemRespawnUse;
-		xItem.set (&qfields::use, G->AD_ItemRespawnUse);
+		xItem.set (&qfields::use, game::Fn (fnum::AD_ItemRespawnUse));
 		// return;
 		return;
 	}
 	// xItem.think2 = VR_PickupObj_Regen;
-	xItem.set (&qfields::think2, G->VR_PickupObj_Regen);
+	xItem.set (&qfields::think2, game::Fn (fnum::VR_PickupObj_Regen));
 	// xItem.nextthink2 = time + (xItem.ad_respawn_time > 0 ? max(1, xItem.ad_respawn_time) : 30);
 	if (E (xItem)->ad_respawn_time > 0.0f)
 	{
@@ -1917,7 +1923,7 @@ void AD_ChangelevelSpawn (Ent self)
 	// if(self.targetname != "") self.use = AD_ChangelevelUse;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
-		self.set (&qfields::use, G->AD_ChangelevelUse);
+		self.set (&qfields::use, game::Fn (fnum::AD_ChangelevelUse));
 	}
 	// };
 }
@@ -4198,7 +4204,7 @@ void VR_AD_Ordnance (Ent missile)
 		// VR_Grenade_Make(missile, ad_Explode_Grenade, max(0, missile.nextthink - time),
 		// (missile.owner.flags & FL_CLIENT) != 0);
 		qc::VR_Grenade_Make (missile,
-		                     G->ad_Explode_Grenade,
+		                     game::Fn (fnum::ad_Explode_Grenade),
 		                     qbi::max_ (0.0f, E (missile)->nextthink - G->time),
 		                     float ((float)((int)E (E (missile)->owner)->flags & (int)qk::FL_CLIENT) != 0.0f));
 		// };
@@ -4208,7 +4214,7 @@ void VR_AD_Ordnance (Ent missile)
 	if (E (missile)->ad_classtype == qk::ad_CT_PROJ_ARMY || E (missile)->ad_classtype == qk::ad_CT_PROJ_ROCKET)
 	{
 		// missile.vr_ammo_boom = VR_AD_RocketBoom;
-		missile.set (&qfields::vr_ammo_boom, G->VR_AD_RocketBoom);
+		missile.set (&qfields::vr_ammo_boom, game::Fn (fnum::VR_AD_RocketBoom));
 		// VR_GrenShot_Make(missile);
 		qc::VR_GrenShot_Make (missile);
 	}

@@ -24,9 +24,7 @@ struct qgv_ad_ad_mon_skullwiz
 	game::Ent ad_newmis; // 23894
 	int _23895[3];
 	float ad_skill; // 23898
-	int _23899[127];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[35];
+	int _23899[163];
 	float ad_engine; // 24062
 	int _24063[780];
 	int ad_SOUND_REXP3; // 24843
@@ -36,54 +34,6 @@ struct qgv_ad_ad_mon_skullwiz
 	int ad_MODEL_PROJ_SWBALL; // 24929
 	int _24930[36];
 	int ad_SBURST_POISON; // 24966
-	int _24967[517];
-	game::Fn ad_model_fade; // 25484
-	int _25485[1142];
-	game::Fn ad_SkullWizCheckAttack; // 26627
-	int _26628[6913];
-	game::Fn ad_skullw_stand1; // 33541
-	int _33542[13];
-	game::Fn ad_skullw_walk1; // 33555
-	int _33556[15];
-	game::Fn ad_skullw_transA1; // 33571
-	int _33572[3];
-	game::Fn ad_skullw_transB1; // 33575
-	int _33576[2];
-	game::Fn ad_skullw_stand; // 33578
-	game::Fn ad_skullw_walk; // 33579
-	game::Fn ad_skullw_run1; // 33580
-	int _33581[13];
-	game::Fn ad_skullw_tfin1; // 33594
-	int _33595[4];
-	game::Fn ad_skullw_blink; // 33599
-	game::Fn ad_skullw_waitforlink; // 33600
-	int _33601[1];
-	game::Fn ad_skullw_tele1; // 33602
-	int _33603[11];
-	game::Fn ad_skullw_attack1; // 33614
-	int _33615[4];
-	game::Fn ad_skullw_attack6; // 33619
-	int _33620[2];
-	game::Fn ad_skullw_poison_touch; // 33622
-	game::Fn ad_skullw_poison_think; // 33623
-	game::Fn ad_skullw_guardian; // 33624
-	int _33625[4];
-	game::Fn ad_skullw_summon1; // 33629
-	int _33630[14];
-	game::Fn ad_skullw_magic; // 33644
-	game::Fn ad_skullw_phased; // 33645
-	game::Fn ad_skullw_wakeup; // 33646
-	game::Fn ad_skullw_painA1; // 33647
-	int _33648[5];
-	game::Fn ad_skullw_painB1; // 33653
-	int _33654[9];
-	game::Fn ad_skullw_pain; // 33663
-	game::Fn ad_skullw_fadeaway; // 33664
-	int _33665[1];
-	game::Fn ad_skullw_death1; // 33666
-	int _33667[13];
-	game::Fn ad_skullw_die; // 33680
-	game::Fn ad_info_skullwiz_link; // 33681
 };
 
 #endif

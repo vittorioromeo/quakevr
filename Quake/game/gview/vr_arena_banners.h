@@ -28,13 +28,7 @@ struct qgv_vr_arena_banners
 	float ar_count; // 38722
 	int _38723[7];
 	float ar_preset_over; // 38730
-	int _38731[3];
-	game::Fn VR_ARENA_CountStart; // 38734
-	int _38735[11];
-	game::Fn VR_ARK_HoldThink; // 38746
-	int _38747[420];
-	game::Fn VR_ARENA_CountThink; // 39167
-	int _39168[185];
+	int _38731[622];
 	float ar_banner_n; // 39353
 	float ar_bn_on; // 39354
 	float ar_bn_wave; // 39355

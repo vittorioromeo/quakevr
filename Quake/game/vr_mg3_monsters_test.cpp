@@ -47,6 +47,14 @@ constexpr int MG3_MT_AllDrops = 8673;
 constexpr int MG3_MT_CheckDrop = 8674;
 constexpr int MG3_MT_KillInfected = 8676;
 constexpr int MG3_MonstersTestFrame = 8677;
+constexpr int wpnthrow_touch = 3017;
+constexpr int demon_die = 5008;
+constexpr int hknight_run1 = 5358;
+constexpr int hknight_pain = 5497;
+constexpr int ogre_nail1 = 5671;
+constexpr int zombie_die = 6456;
+constexpr int MG3_HKnight_Lie = 8514;
+constexpr int rknight_magicc1 = 8654;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -194,7 +202,7 @@ void MG3_MT_Report ()
 		if (!e)
 			break;
 		// if(e.th_stand == MG3_HKnight_Lie && e.solid == SOLID_NOT) { n4 = n4 + 1; }
-		t0 = QI (E (e)->th_stand == G->MG3_HKnight_Lie);
+		t0 = QI (E (e)->th_stand == game::Fn (fnum::MG3_HKnight_Lie));
 		if (t0)
 		{
 			t1 = E (e)->solid == qk::SOLID_NOT;
@@ -422,7 +430,7 @@ void MG3_MT_CheckDrop (Ent m, Str xFrom, float xWid, float xFlags)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = E (w)->touch == G->wpnthrow_touch;
+		t1 = E (w)->touch == game::Fn (fnum::wpnthrow_touch);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -678,12 +686,12 @@ void MG3_MT_Step ()
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (G->mg3mt_m1)->th_die == G->zombie_die;
+			t1 = E (G->mg3mt_m1)->th_die == game::Fn (fnum::zombie_die);
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (G->mg3mt_m3)->th_die == G->demon_die;
+			t1 = E (G->mg3mt_m3)->th_die == game::Fn (fnum::demon_die);
 		}
 		t0 = t0 && t1;
 		// sprintf("alive a second later, a zombie's and a fiend's death (%g %g)", mg3mt_m1.health, mg3mt_m3.health));
@@ -795,7 +803,7 @@ void MG3_MT_Step ()
 		// ai_face();
 		qc::ai_face (game::self ());
 		// ogre_nail1();
-		game::playFrame (G->ogre_nail1);
+		game::playFrame (game::Fn (fnum::ogre_nail1));
 		// self = os2;
 		G->self = game::Ent (os2);
 		// mg3mt_step = 22; mg3mt_next = time + 0.45;
@@ -1254,7 +1262,7 @@ void MG3_MT_Step ()
 		// ai_face();
 		qc::ai_face (game::self ());
 		// rknight_magicc1();
-		game::playFrame (G->rknight_magicc1);
+		game::playFrame (game::Fn (fnum::rknight_magicc1));
 		// self = os4;
 		G->self = game::Ent (os4);
 		// mg3mt_step = 42; mg3mt_next = time + 0.8;
@@ -1411,12 +1419,12 @@ void MG3_MT_Step ()
 		t0 = E (G->mg3mt_m1)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		if (QI (t0))
 		{
-			t1 = E (G->mg3mt_m1)->th_pain == G->hknight_pain;
+			t1 = E (G->mg3mt_m1)->th_pain == game::Fn (fnum::hknight_pain);
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (G->mg3mt_m1)->th_run == G->hknight_run1;
+			t1 = E (G->mg3mt_m1)->th_run == game::Fn (fnum::hknight_run1);
 		}
 		t0 = t0 && t1;
 		if (QI (t0))

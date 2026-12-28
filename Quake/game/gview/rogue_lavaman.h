@@ -30,27 +30,6 @@ struct qgv_rogue_lavaman
 	game::Ent activator; // 682
 	int _683[762];
 	float cvarh_skill; // 1445
-	int _1446[4070];
-	game::Fn SUB_Remove; // 5516
-	int _5517[15552];
-	game::Fn lavaman_rise1; // 21069
-	int _21070[17];
-	game::Fn lavaman_idle1; // 21087
-	int _21088[9];
-	game::Fn lavaman_walk1; // 21097
-	int _21098[63];
-	game::Fn lavaman_fire1; // 21161
-	int _21162[22];
-	game::Fn lavaman_shocka1; // 21184
-	int _21185[9];
-	game::Fn lavaman_pain; // 21194
-	game::Fn lavaman_death1; // 21195
-	int _21196[9];
-	game::Fn lavaman_touch; // 21205
-	int _21206[1];
-	game::Fn lavaman_awake; // 21207
-	int _21208[1345];
-	game::Fn lavaman_force_death; // 22553
 };
 
 #endif

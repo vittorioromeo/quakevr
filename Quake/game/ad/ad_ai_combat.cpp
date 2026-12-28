@@ -42,6 +42,7 @@ constexpr int ad_CanDamage = 10202;
 constexpr int ad_Killed = 10203;
 constexpr int ad_T_Damage = 10204;
 constexpr int ad_T_RadiusDamage = 10205;
+constexpr int ad_SUB_Null = 9730;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -220,7 +221,7 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 			// ad_ClientObituary(self, ad_attacker);
 			qc::ad_ClientObituary (G->self, ad_attacker);
 			// self.touch = ad_SUB_Null;
-			game::self ().set (&qfields::touch, G->ad_SUB_Null);
+			game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 			// if (self.flags & ad_FL_MONSTER) ad_monster_death_use();
 			if ((float)((int)E (G->self)->flags & (int)qk::FL_MONSTER) != 0.0f)
 			{

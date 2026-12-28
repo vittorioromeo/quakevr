@@ -17,10 +17,7 @@ struct qgv_vr_rigseq_test
 	int _1779[1608];
 	float cvarh_vr_rig2anim_check_failed; // 3387
 	float cvarh_vr_rig2anim_check_passed; // 3388
-	int _3389[33539];
-	game::Fn vr_ag_taunt_wait; // 36928
-	game::Fn VR_AG_SeqEvent; // 36929
-	int _36930[2463];
+	int _3389[36004];
 	float vr_agt_step; // 39393
 	int _39394[1];
 	float vr_agt_until; // 39395
@@ -38,15 +35,14 @@ struct qgv_vr_rigseq_test
 	float vr_rst_len; // 46261
 	float vr_rst_lastframe; // 46262
 	float vr_rst_freeze; // 46263
-	game::Fn VR_RST_Event; // 46264
+	int _46264[1];
 	float vr_rst_taunt; // 46265
 	float vr_rst_waiting; // 46266
 	float vr_rst_shout; // 46267
 	float vr_rst_tend; // 46268
-	game::Fn VR_RST_TauntEvent; // 46269
+	int _46269[1];
 	float vr_rst_hold; // 46270
 	float vr_rst_keysframe; // 46271
-	game::Fn VR_RST_HoldThink; // 46272
 };
 
 #endif

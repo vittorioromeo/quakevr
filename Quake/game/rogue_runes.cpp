@@ -238,11 +238,11 @@ void SpawnRune (float r, Ent spot)
 	// setsize(item, '-16 -16 0', '16 16 56');
 	bi::setsize (Ent (item), glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 	// item.touch = RuneTouch;
-	Ent (item).set (&qfields::touch, G->RuneTouch);
+	Ent (item).set (&qfields::touch, game::Fn (fnum::RuneTouch));
 	// item.nextthink = time + 120;    // remove after 2 minutes
 	Ent (item).set (&qfields::nextthink, G->time + 120.0f);
 	// item.think = RuneRespawn;
-	Ent (item).set (&qfields::think, G->RuneRespawn);
+	Ent (item).set (&qfields::think, game::Fn (fnum::RuneRespawn));
 	// };
 }
 
@@ -322,7 +322,7 @@ void SpawnRunes ()
 	// spawner = spawn();
 	spawner = bi::spawn ().ofs ();
 	// spawner.think = DoSpawnRunes;
-	Ent (spawner).set (&qfields::think, G->DoSpawnRunes);
+	Ent (spawner).set (&qfields::think, game::Fn (fnum::DoSpawnRunes));
 	// spawner.nextthink = time + 0.1;
 	Ent (spawner).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };

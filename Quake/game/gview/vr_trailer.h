@@ -68,16 +68,7 @@ struct qgv_vr_trailer
 	float vr_decap_time; // 14697
 	int _14698[7];
 	float vr_decap_how; // 14705
-	int _14706[4913];
-	game::Fn army_stand1; // 19619
-	game::Fn army_stand2; // 19620
-	game::Fn army_stand3; // 19621
-	game::Fn army_stand4; // 19622
-	game::Fn army_stand5; // 19623
-	game::Fn army_stand6; // 19624
-	game::Fn army_stand7; // 19625
-	game::Fn army_stand8; // 19626
-	int _19627[111];
+	int _14706[5032];
 	game::Ent vr_trailer; // 19738
 	game::Ent vr_trailer_grunt; // 19739
 	game::Ent vr_trailer_axe; // 19740

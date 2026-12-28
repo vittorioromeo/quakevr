@@ -32,6 +32,16 @@ constexpr int monster_szombie = 9273;
 constexpr int breakable_stop = 9274;
 constexpr int breakable_pain = 9275;
 constexpr int func_breakable = 9276;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int monster_use = 2451;
+constexpr int zombie_stand1 = 6252;
+constexpr int zombie_walk1 = 6274;
+constexpr int zombie_run1 = 6293;
+constexpr int zombie_missile = 6352;
+constexpr int zombie_paine11 = 6436;
+constexpr int zombie_die = 6456;
+constexpr int zombie_pain = 6458;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -93,21 +103,21 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	// self.inpain = 2;
 	self.set (&qfields::inpain, 2.0f);
 	// self.th_stand = zombie_stand1;
-	self.set (&qfields::th_stand, G->zombie_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::zombie_stand1));
 	// self.th_walk = zombie_walk1;
-	self.set (&qfields::th_walk, G->zombie_walk1);
+	self.set (&qfields::th_walk, game::Fn (fnum::zombie_walk1));
 	// self.th_run = zombie_run1;
-	self.set (&qfields::th_run, G->zombie_run1);
+	self.set (&qfields::th_run, game::Fn (fnum::zombie_run1));
 	// self.th_pain = zombie_pain;
-	self.set (&qfields::th_pain, G->zombie_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::zombie_pain));
 	// self.th_die = zombie_die;
-	self.set (&qfields::th_die, G->zombie_die);
+	self.set (&qfields::th_die, game::Fn (fnum::zombie_die));
 	// self.th_missile = SUB_Null;
-	self.set (&qfields::th_missile, G->SUB_Null);
+	self.set (&qfields::th_missile, game::Fn (fnum::SUB_Null));
 	// self.th_melee = zombie_missile; // (upstream: "unlike normal zombie, get close range first!")
-	self.set (&qfields::th_melee, G->zombie_missile);
+	self.set (&qfields::th_melee, game::Fn (fnum::zombie_missile));
 	// self.use = monster_use;
-	self.set (&qfields::use, G->monster_use);
+	self.set (&qfields::use, game::Fn (fnum::monster_use));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_STEP;
@@ -139,7 +149,7 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	// self.frame = MG3_ZOMBIE_PAINE12 + 1; // ($paine13: lying)
 	self.set (&qfields::frame, 174.0f);
 	// self.think = zombie_paine11; // (5 s more, then up if there is room)
-	self.set (&qfields::think, G->zombie_paine11);
+	self.set (&qfields::think, game::Fn (fnum::zombie_paine11));
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// };
@@ -303,7 +313,7 @@ void breakable_pain (Ent self, Ent, float)
 	// self.velocity = '0 0 -20';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, -20.0f));
 	// self.think = breakable_stop;
-	self.set (&qfields::think, G->breakable_stop);
+	self.set (&qfields::think, game::Fn (fnum::breakable_stop));
 	// self.nextthink = self.ltime + 1;
 	self.set (&qfields::nextthink, self->ltime + 1.0f);
 	// };
@@ -328,9 +338,9 @@ void func_breakable (Ent self)
 	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.th_pain = breakable_pain;
-	self.set (&qfields::th_pain, G->breakable_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::breakable_pain));
 	// self.th_die = SUB_Remove;
-	self.set (&qfields::th_die, G->SUB_Remove);
+	self.set (&qfields::th_die, game::Fn (fnum::SUB_Remove));
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);

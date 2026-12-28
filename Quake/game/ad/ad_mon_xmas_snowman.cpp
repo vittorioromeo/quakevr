@@ -72,6 +72,7 @@ constexpr int ad_snowm_pain = 18284;
 constexpr int ad_snowm_explode = 18285;
 constexpr int ad_snowm_die = 18286;
 constexpr int ad_monster_xmas_snowman = 18287;
+constexpr int ad_SnowmanCheckAttack = 10270;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -171,7 +172,7 @@ static void ad_snowm_claw5_act (Ent self)
 		// if (self.health > 0) self.think = ad_snowm_claw1;
 		if (self->health > 0.0f)
 		{
-			self.set (&qfields::think, G->ad_snowm_claw1);
+			self.set (&qfields::think, game::Fn (fnum::ad_snowm_claw1));
 		}
 		// };
 	}
@@ -250,7 +251,7 @@ void ad_snowm_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_snowm_pain1);
+			game::playFrame (game::Fn (fnum::ad_snowm_pain1));
 			// };
 			return;
 		}
@@ -262,7 +263,7 @@ void ad_snowm_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_snowm_pain1 ();
-			game::playFrame (G->ad_snowm_pain1);
+			game::playFrame (game::Fn (fnum::ad_snowm_pain1));
 		}
 		// };
 	}
@@ -466,21 +467,21 @@ void ad_monster_xmas_snowman ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_SnowmanCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_SnowmanCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_SnowmanCheckAttack));
 	// self.ad_th_stand = ad_snowm_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_snowm_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_snowm_stand1));
 	// self.ad_th_walk = ad_snowm_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_snowm_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_snowm_walk1));
 	// self.ad_th_run = ad_snowm_run1;
-	self.set (&qfields::ad_th_run, G->ad_snowm_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_snowm_run1));
 	// self.ad_th_melee = ad_snowm_claw1;
-	self.set (&qfields::ad_th_melee, G->ad_snowm_claw1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_snowm_claw1));
 	// self.ad_th_missile = ad_snowm_nail1;
-	self.set (&qfields::ad_th_missile, G->ad_snowm_nail1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_snowm_nail1));
 	// self.ad_th_pain = ad_snowm_pain;
-	self.set (&qfields::ad_th_pain, G->ad_snowm_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_snowm_pain));
 	// self.ad_th_die = ad_snowm_die;
-	self.set (&qfields::ad_th_die, G->ad_snowm_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_snowm_die));
 	// self.ad_classtype = ad_CT_MONSNOWMAN;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONSNOWMAN);
 	// self.ad_classgroup = ad_CG_XMAS;

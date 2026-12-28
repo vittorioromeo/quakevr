@@ -47,6 +47,7 @@ constexpr int VR_AGTT_SpeedSet = 21304;
 constexpr int VR_AGTT_SwingBegin = 21305;
 constexpr int VR_AGTT_Off = 21306;
 constexpr int VR_AGTune_TestFrame = 21307;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -163,7 +164,7 @@ void VR_AGTT_Hold (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_Hold);
 	// g.think = SUB_Null;
-	g_.set (&qfields::think, G->SUB_Null);
+	g_.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// g.nextthink = -1;
 	g_.set (&qfields::nextthink, -1.0f);
 	// g.enemy = vr_agtt_pl;

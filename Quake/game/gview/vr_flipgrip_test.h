@@ -18,9 +18,7 @@ struct qgv_vr_flipgrip_test
 	glm::vec3 v_right; // 65
 	int _68[2315];
 	float cvarh_vr_embed_probe_hctl; // 2383
-	int _2384[3130];
-	game::Fn SUB_Null; // 5514
-	int _5515[11262];
+	int _2384[14393];
 	float vr_et_on; // 16777
 	float vr_et_case; // 16778
 	float vr_et_s; // 16779

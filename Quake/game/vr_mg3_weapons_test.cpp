@@ -54,6 +54,7 @@ constexpr int MG3_WT_TestBolt = 4816;
 constexpr int MG3_WT_LaserBlood = 4817;
 constexpr int MG3_WT_LaserBloodStep = 4818;
 constexpr int MG3_WeaponsTestFrame = 4819;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -571,7 +572,7 @@ void MG3_WT_Pickup ()
 	// t.targetname = "mg3wtest_target";
 	Ent (t).set (&qfields::targetname, qstr::mg3wtest_target);
 	// t.use = SUB_Null;
-	Ent (t).set (&qfields::use, G->SUB_Null);
+	Ent (t).set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// t.classname = "mg3wtest_target";
 	Ent (t).set (&qfields::classname, qstr::mg3wtest_target);
 	// it.target = "mg3wtest_target";

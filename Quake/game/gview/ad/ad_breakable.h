@@ -23,20 +23,12 @@ struct qgv_ad_ad_breakable
 	game::Ent ad_activator; // 23895
 	int _23896[4];
 	float ad_developer; // 23900
-	int _23901[123];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[799];
+	int _23901[923];
 	int ad_SOUND_EMPTY; // 24824
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[17];
 	int ad_SOUND_REXP3; // 24843
-	int _24844[599];
-	game::Fn ad_SUB_Null_pain; // 25443
-	int _25444[40];
-	game::Fn ad_model_fade; // 25484
-	int _25485[7];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[300];
+	int _24844[949];
 	int ad_SOUND_BRK_ROCK; // 25793
 	int ad_SOUND_BRK_WOOD; // 25794
 	int ad_SOUND_BRK_GLASS; // 25795
@@ -199,24 +191,6 @@ struct qgv_ad_ad_breakable
 	int ad_MODEL_BRK_FLESH3B; // 25952
 	int ad_MODEL_BRK_FLESH3C; // 25953
 	int ad_MODEL_BRK_FLESH3D; // 25954
-	int _25955[9];
-	game::Fn ad_breakable_remove; // 25964
-	game::Fn ad_breakable_checkfloor; // 25965
-	game::Fn ad_breakable_particle; // 25966
-	game::Fn ad_breakable_touch; // 25967
-	game::Fn ad_funcbreakable_delayexplode; // 25968
-	game::Fn ad_funcbreakable_use; // 25969
-	game::Fn ad_funcbreakable_touch; // 25970
-	game::Fn ad_funcbreakable_pain; // 25971
-	game::Fn ad_funcbreakable_death; // 25972
-	int _25973[2];
-	game::Fn ad_funcbreakable_damageon; // 25975
-	game::Fn ad_breakable_trigger_touch; // 25976
-	game::Fn ad_breakable_on; // 25977
-	int _25978[2];
-	game::Fn ad_breakable_wall_use; // 25980
-	game::Fn ad_trig_monbreak_delay; // 25981
-	game::Fn ad_trig_monbreak_use; // 25982
 };
 
 #endif

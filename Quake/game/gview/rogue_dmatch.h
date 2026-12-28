@@ -17,16 +17,8 @@ struct qgv_rogue_dmatch
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[818];
 	float cvarh_teamplay; // 1452
-	int _1453[4061];
-	game::Fn SUB_Null; // 5514
-	int _5515[15255];
+	int _1453[19317];
 	game::Ent tag_token_owner; // 20770
-	int _20771[37];
-	game::Fn tag_token_respawn; // 20808
-	game::Fn tag_token_fall; // 20809
-	int _20810[1];
-	game::Fn tag_token_think; // 20811
-	game::Fn tag_token_touch; // 20812
 };
 
 #endif

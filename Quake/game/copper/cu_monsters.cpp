@@ -61,6 +61,11 @@ constexpr int cu_nomonster_sleep = 22340;
 constexpr int cu_nomonster_find = 22341;
 constexpr int cu_nomonster_go = 22342;
 constexpr int cu_nomonster = 22343;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_SUB_Remove = 21829;
+constexpr int cu_SUB_UseTargetsGo = 21861;
+constexpr int cu_CheckAttack = 21888;
+constexpr int cu_FoundTarget = 21891;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -169,7 +174,7 @@ void cu_monster_spawnsetup_go (Ent self)
 	const FnFrame frame (fnum::cu_monster_spawnsetup_go);
 	int t0;
 	// self.think = cu_SUB_Null;  // just to tidy up after ourselves
-	self.set (&qfields::think, G->cu_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
 	// if (self.targetname == cu_string_null)
 	if (QCPP_SEQ (self->targetname, G->cu_string_null))
 	{
@@ -205,7 +210,7 @@ void cu_monster_spawnsetup_go (Ent self)
 	// self.use = self.cu_think1;
 	self.set (&qfields::use, self->cu_think1);
 	// self.cu_think1 = cu_SUB_Null;  // just to tidy up after ourselves
-	self.set (&qfields::cu_think1, G->cu_SUB_Null);
+	self.set (&qfields::cu_think1, game::Fn (fnum::cu_SUB_Null));
 	// if (!self.count)
 	if (!QI (self->count))
 	{
@@ -251,7 +256,7 @@ float cu_monster_spawnsetup (Ent self, game::Fn cu_spawnthink)
 	// self.cu_think1 = cu_spawnthink;
 	self.set (&qfields::cu_think1, cu_spawnthink);
 	// self.think = cu_monster_spawnsetup_go;
-	self.set (&qfields::think, G->cu_monster_spawnsetup_go);
+	self.set (&qfields::think, game::Fn (fnum::cu_monster_spawnsetup_go));
 	// self.nextthink = time + 0.1 + random() * 0.05; // spread thinks to not ram quake to death with sub_verifytriggerable checks
 	t0 = G->time + 0.100000001f;
 	t1 = qbi::random () * 0.0500000007f;
@@ -270,7 +275,7 @@ void cu_addmonster (Ent self, float cu_num)
 	if (!self->cu_th_checkattack)
 	{
 		// self.cu_th_checkattack = cu_CheckAttack;
-		self.set (&qfields::cu_th_checkattack, G->cu_CheckAttack);
+		self.set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_CheckAttack));
 	}
 	// if (!cu_num) return;
 	if (!QI (cu_num))
@@ -512,7 +517,7 @@ Ent cu_mon_spawner_use (game::Fn cu_spawnthink)
 		// setsize(cu_mon,self.mins,self.maxs);
 		bi::setsize (Ent (cu_mon), self->mins, self->maxs);
 		// cu_mon.think = cu_mon_spawner_tryspawn;
-		Ent (cu_mon).set (&qfields::think, G->cu_mon_spawner_tryspawn);
+		Ent (cu_mon).set (&qfields::think, game::Fn (fnum::cu_mon_spawner_tryspawn));
 		// cu_mon.cu_think1 = cu_spawnthink;
 		Ent (cu_mon).set (&qfields::cu_think1, cu_spawnthink);
 		// cu_mon.spawnflags |= cu_SPAWN_NO_TFRAG;
@@ -653,7 +658,7 @@ void cu_monster_use (Ent self)
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = cu_FoundTarget;
-	self.set (&qfields::think, G->cu_FoundTarget);
+	self.set (&qfields::think, game::Fn (fnum::cu_FoundTarget));
 	// }
 }
 
@@ -685,7 +690,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 			// cu_t.nextthink = time + self.delay;
 			Ent (cu_t).set (&qfields::nextthink, G->time + self->delay);
 			// cu_t.think = cu_SUB_UseTargetsGo;
-			Ent (cu_t).set (&qfields::think, G->cu_SUB_UseTargetsGo);
+			Ent (cu_t).set (&qfields::think, game::Fn (fnum::cu_SUB_UseTargetsGo));
 			// cu_t.enemy = self;
 			Ent (cu_t).set (&qfields::enemy, G->self);
 			// if (cu_wake)
@@ -723,7 +728,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 			// cu_t.nextthink = time + self.delay;
 			Ent (cu_t).set (&qfields::nextthink, G->time + self->delay);
 			// cu_t.think = cu_SUB_UseTargetsGo;
-			Ent (cu_t).set (&qfields::think, G->cu_SUB_UseTargetsGo);
+			Ent (cu_t).set (&qfields::think, game::Fn (fnum::cu_SUB_UseTargetsGo));
 			// cu_t.enemy = cu_activator;
 			Ent (cu_t).set (&qfields::enemy, G->cu_activator);
 			// cu_t.message = self.message;
@@ -920,7 +925,7 @@ void cu_monster_start_go ()
 	// self.ideal_yaw = self.angles * '0 1 0';
 	QSETF (G->self, fld::ideal_yaw, 799515, qdot (E (G->self)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	// self.use = cu_monster_use;
-	game::self ().set (&qfields::use, G->cu_monster_use);
+	game::self ().set (&qfields::use, game::Fn (fnum::cu_monster_use));
 	// self.flags = self.flags | cu_FL_MONSTER;
 	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
 	// if (!self.cu_walkframe)
@@ -968,7 +973,7 @@ void cu_monster_start_go ()
 		// self.cu_th_stand();
 		QCALLD (E (G->self)->cu_th_stand);
 		// self.think = cu_FoundTarget;
-		game::self ().set (&qfields::think, G->cu_FoundTarget);
+		game::self ().set (&qfields::think, game::Fn (fnum::cu_FoundTarget));
 		// else if (self.target)
 	}
 	else if (E (G->self)->target.id ())
@@ -1108,7 +1113,7 @@ void cu_walkmonster_start ()
 		return;
 	}
 	// self.think = cu_walkmonster_start_go;
-	game::self ().set (&qfields::think, G->cu_walkmonster_start_go);
+	game::self ().set (&qfields::think, game::Fn (fnum::cu_walkmonster_start_go));
 	// }
 }
 
@@ -1166,7 +1171,7 @@ void cu_flymonster_start ()
 		return;
 	}
 	// self.think = cu_flymonster_start_go;
-	game::self ().set (&qfields::think, G->cu_flymonster_start_go);
+	game::self ().set (&qfields::think, game::Fn (fnum::cu_flymonster_start_go));
 	// }
 }
 
@@ -1214,7 +1219,7 @@ void cu_swimmonster_start ()
 		return;
 	}
 	// self.think = cu_swimmonster_start_go;
-	game::self ().set (&qfields::think, G->cu_swimmonster_start_go);
+	game::self ().set (&qfields::think, game::Fn (fnum::cu_swimmonster_start_go));
 	// }
 }
 
@@ -1297,7 +1302,7 @@ void cu_nomonster_sleep ()
 		// cu_SUB_UseTargets();
 		qc::cu_SUB_UseTargets ();
 		// self.think = cu_SUB_Remove;
-		self.set (&qfields::think, G->cu_SUB_Remove);
+		self.set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 	}
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
@@ -1311,7 +1316,7 @@ void cu_nomonster_find (Ent self)
 	const FnFrame frame (fnum::cu_nomonster_find);
 	int cu_e;
 	// self.think = cu_nomonster_sleep;
-	self.set (&qfields::think, G->cu_nomonster_sleep);
+	self.set (&qfields::think, game::Fn (fnum::cu_nomonster_sleep));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// if (self.target != cu_string_null)
@@ -1420,7 +1425,7 @@ void cu_nomonster_go (Ent self)
 	// setsize(self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// self.think = cu_nomonster_find;
-	self.set (&qfields::think, G->cu_nomonster_find);
+	self.set (&qfields::think, game::Fn (fnum::cu_nomonster_find));
 	// self.view_ofs = '0 0 25';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// self.nextthink = time + 0.2 + random();
@@ -1490,7 +1495,7 @@ float cu_nomonster (Ent self)
 	if (t0 && QF (t1))
 	{
 		// self.use = cu_nomonster_go;
-		self.set (&qfields::use, G->cu_nomonster_go);
+		self.set (&qfields::use, game::Fn (fnum::cu_nomonster_go));
 		// return cu_TRUE;
 		return 1.0f;
 	}

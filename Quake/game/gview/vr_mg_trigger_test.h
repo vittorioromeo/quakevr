@@ -24,20 +24,8 @@ struct qgv_vr_mg_trigger_test
 	float cvarh_vr_button_throw; // 2025
 	int _2026[995];
 	float cvarh_vr_mg_trigger_test; // 3021
-	int _3022[2492];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	int _5516[11];
-	game::Fn SUB_UseTargets; // 5527
-	int _5528[12771];
+	int _3022[15277];
 	float MG_T_started; // 18299
-	int _18300[4];
-	game::Fn MG_T_Sink; // 18304
-	int _18305[3];
-	game::Fn MG_T_Finish; // 18308
-	int _18309[2];
-	game::Fn MG_T_MapFinish; // 18311
-	game::Fn MG_T_MapSecond; // 18312
 };
 
 #endif

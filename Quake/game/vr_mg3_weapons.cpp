@@ -56,6 +56,8 @@ constexpr int toolgun_bloody_ssg = 3654;
 constexpr int MG3_Bloody_PropTaken = 3655;
 constexpr int weapon_bloody_sg = 3656;
 constexpr int weapon_bloody_ssg = 3657;
+constexpr int weapon_touch = 835;
+constexpr int button_killed = 2266;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -528,10 +530,10 @@ void weapon_superaxe (Ent self)
 	// impl_weapon_item("owned/mg3/progs/g_hammer.mdl", WID_SUPERAXE);
 	qc::impl_weapon_item (self, qstr::owned_mg3_progs_g_hammer_mdl, 18.0f);
 	// if(self.handtouch == weapon_touch)
-	if (self->handtouch == G->weapon_touch)
+	if (self->handtouch == game::Fn (fnum::weapon_touch))
 	{
 		// self.handtouch = MG3_SuperAxe_Touch;
-		self.set (&qfields::handtouch, G->MG3_SuperAxe_Touch);
+		self.set (&qfields::handtouch, game::Fn (fnum::MG3_SuperAxe_Touch));
 	}
 	// };
 }
@@ -688,10 +690,10 @@ void func_axe_button (Ent self)
 	// func_button();
 	qc::func_button (self);
 	// if(self.th_die == button_killed)
-	if (self->th_die == G->button_killed)
+	if (self->th_die == game::Fn (fnum::button_killed))
 	{
 		// self.touch = MG3_AxeButton_Touch;
-		self.set (&qfields::touch, G->MG3_AxeButton_Touch);
+		self.set (&qfields::touch, game::Fn (fnum::MG3_AxeButton_Touch));
 	}
 	// };
 }
@@ -851,10 +853,10 @@ void MG3_Bloody_Spawn (Ent self, float xWid, float xBit, game::Str xName)
 	// self.vr_bloody_bit = xBit;
 	self.set (&qfields::vr_bloody_bit, xBit);
 	// if(self.handtouch == weapon_touch)
-	if (self->handtouch == G->weapon_touch)
+	if (self->handtouch == game::Fn (fnum::weapon_touch))
 	{
 		// self.handtouch = MG3_Bloody_Touch;
-		self.set (&qfields::handtouch, G->MG3_Bloody_Touch);
+		self.set (&qfields::handtouch, game::Fn (fnum::MG3_Bloody_Touch));
 	}
 	// if(MG3_Campaign() && !vr_spawn_live) // (one the toolgun makes stays: vr_spawn_live, vr_walltorch.qc)
 	t0 = qc::MG3_Campaign ();
@@ -865,7 +867,7 @@ void MG3_Bloody_Spawn (Ent self, float xWid, float xBit, game::Str xName)
 		// check.owner = self;
 		Ent (check).set (&qfields::owner, self);
 		// check.think = MG3_Bloody_Check;
-		Ent (check).set (&qfields::think, G->MG3_Bloody_Check);
+		Ent (check).set (&qfields::think, game::Fn (fnum::MG3_Bloody_Check));
 		// check.nextthink = time + 0.5;
 		Ent (check).set (&qfields::nextthink, G->time + 0.5f);
 	}

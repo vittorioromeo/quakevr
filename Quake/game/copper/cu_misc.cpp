@@ -55,6 +55,7 @@ constexpr int cu_target_multiprint_use = 22629;
 constexpr int cu_target_multiprint = 22630;
 constexpr int cu_viewthing = 22631;
 constexpr int cu_noclass = 22632;
+constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -189,7 +190,7 @@ void cu_misc_model_use (Ent self)
 			// self.nextthink = time + self.speed;
 			self.set (&qfields::nextthink, G->time + self->speed);
 			// self.think = cu_misc_model_animate;
-			self.set (&qfields::think, G->cu_misc_model_animate);
+			self.set (&qfields::think, game::Fn (fnum::cu_misc_model_animate));
 			// else
 			return;
 		}
@@ -217,7 +218,7 @@ void cu_misc_model_use (Ent self)
 	}
 	self.set (&qfields::nextthink, G->time + self->speed);
 	// self.think = cu_misc_model_animate;
-	self.set (&qfields::think, G->cu_misc_model_animate);
+	self.set (&qfields::think, game::Fn (fnum::cu_misc_model_animate));
 	// }
 }
 
@@ -334,7 +335,7 @@ void cu_misc_model (Ent self)
 	if (QI (QCPP_SNE (self->targetname, G->cu_string_null)))
 	{
 		// self.use = cu_misc_model_use;
-		self.set (&qfields::use, G->cu_misc_model_use);
+		self.set (&qfields::use, game::Fn (fnum::cu_misc_model_use));
 		// if (self.spawnflags & cu_SPAWN_MODEL_STARTINVIS)
 		if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_MODEL_STARTINVIS) != 0.0f)
 		{
@@ -358,7 +359,7 @@ void cu_misc_model (Ent self)
 		// self.frame = self.pos1_y;
 		self.set (&qfields::frame, self->pos1.y);
 		// self.think = cu_misc_model_animate;
-		self.set (&qfields::think, G->cu_misc_model_animate);
+		self.set (&qfields::think, game::Fn (fnum::cu_misc_model_animate));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -687,7 +688,7 @@ void cu_target_heal (Ent self)
 		}
 		// self.use = cu_target_heal_use;
 	}
-	self.set (&qfields::use, G->cu_target_heal_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_heal_use));
 	// }
 }
 
@@ -1031,7 +1032,7 @@ void cu_target_kill_use ()
 	// cu_SUB_CopyTargets(cu_killer);
 	qc::cu_SUB_CopyTargets (game::self (), Ent (cu_killer));
 	// cu_killer.think = cu_target_kill_go;
-	Ent (cu_killer).set (&qfields::think, G->cu_target_kill_go);
+	Ent (cu_killer).set (&qfields::think, game::Fn (fnum::cu_target_kill_go));
 	// cu_killer.nextthink = time + self.delay;
 	Ent (cu_killer).set (&qfields::nextthink, G->time + E (G->self)->delay);
 	// }
@@ -1058,7 +1059,7 @@ void cu_target_kill (Ent self)
 		return;
 	}
 	// self.use = cu_target_kill_use;
-	self.set (&qfields::use, G->cu_target_kill_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_kill_use));
 	// }
 }
 
@@ -1085,10 +1086,10 @@ void cu_toggle_autosave ()
 			return;
 		}
 		// if (cu_e.use == cu_target_autosave_use)
-		if (E (cu_e)->use == G->cu_target_autosave_use)
+		if (E (cu_e)->use == game::Fn (fnum::cu_target_autosave_use))
 		{
 			// cu_e.use = cu_SUB_Null;
-			Ent (cu_e).set (&qfields::use, G->cu_SUB_Null);
+			Ent (cu_e).set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
 			// if (!cu_printed)
 			if (!QI (cu_printed))
 			{
@@ -1102,7 +1103,7 @@ void cu_toggle_autosave ()
 		}
 		else
 		{
-			Ent (cu_e).set (&qfields::use, G->cu_target_autosave_use);
+			Ent (cu_e).set (&qfields::use, game::Fn (fnum::cu_target_autosave_use));
 			// if (!cu_printed)
 			if (!QI (cu_printed))
 			{
@@ -1157,7 +1158,7 @@ void cu_target_autosave_use (Ent self)
 		// self.enemy = cu_activator;
 		self.set (&qfields::enemy, G->cu_activator);
 		// self.think = cu_target_autosave_use;
-		self.set (&qfields::think, G->cu_target_autosave_use);
+		self.set (&qfields::think, game::Fn (fnum::cu_target_autosave_use));
 		// self.nextthink = 2;
 		self.set (&qfields::nextthink, 2.0f);
 		// return;
@@ -1209,7 +1210,7 @@ void cu_target_autosave (Ent self)
 	// precache_sound2("misc/sav.wav");
 	bi::precache_sound2 (qstr::misc_sav_wav);
 	// self.use = cu_target_autosave_use;
-	self.set (&qfields::use, G->cu_target_autosave_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_autosave_use));
 	// }
 }
 
@@ -1269,7 +1270,7 @@ void cu_lavaball_fly (Ent self)
 	if (!QI ((float)((int)self->spawnflags & (int)4.0f)))
 	{
 		// cu_fireball.touch = cu_lavaball_touch;
-		Ent (cu_fireball).set (&qfields::touch, G->cu_lavaball_touch);
+		Ent (cu_fireball).set (&qfields::touch, game::Fn (fnum::cu_lavaball_touch));
 	}
 	// cu_fireball.dmg = self.dmg;
 	Ent (cu_fireball).set (&qfields::dmg, self->dmg);
@@ -1293,7 +1294,7 @@ void cu_lavaball_toggle (Ent self)
 		return;
 	}
 	// self.think = cu_lavaball_idle;
-	self.set (&qfields::think, G->cu_lavaball_idle);
+	self.set (&qfields::think, game::Fn (fnum::cu_lavaball_idle));
 	// self.nextthink = time + self.delay + random() * self.cu_rand;
 	t0 = G->time + self->delay;
 	F (OFS_RETURN) = qbi::random ();
@@ -1314,7 +1315,7 @@ void cu_lavaball_use (Ent self)
 	t0 = t0 + (F (OFS_RETURN) * self->healamount);
 	self.set (&qfields::nextthink, t0);
 	// self.think = cu_lavaball_fly;
-	self.set (&qfields::think, G->cu_lavaball_fly);
+	self.set (&qfields::think, game::Fn (fnum::cu_lavaball_fly));
 	// }
 }
 
@@ -1376,7 +1377,7 @@ void cu_misc_fireball (Ent self)
 	if (QCPP_SEQ (self->targetname, G->cu_string_null))
 	{
 		// self.think = cu_lavaball_idle;
-		self.set (&qfields::think, G->cu_lavaball_idle);
+		self.set (&qfields::think, game::Fn (fnum::cu_lavaball_idle));
 		// self.nextthink = time + self.delay + (random() * self.cu_rand);
 		t0 = G->time + self->delay;
 		F (OFS_RETURN) = qbi::random ();
@@ -1388,7 +1389,7 @@ void cu_misc_fireball (Ent self)
 	else if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// self.use = cu_lavaball_use;
-		self.set (&qfields::use, G->cu_lavaball_use);
+		self.set (&qfields::use, game::Fn (fnum::cu_lavaball_use));
 		// else      // toggle on trigger
 		// self.state = (self.spawnflags & 1);
 	}
@@ -1396,7 +1397,7 @@ void cu_misc_fireball (Ent self)
 	{
 		self.set (&qfields::state, (float)((int)self->spawnflags & (int)1.0f));
 		// self.use = cu_lavaball_toggle;
-		self.set (&qfields::use, G->cu_lavaball_toggle);
+		self.set (&qfields::use, game::Fn (fnum::cu_lavaball_toggle));
 		// cu_lavaball_toggle();
 		qc::cu_lavaball_toggle (self);
 		// if (self.mangle == cu_VEC_ORIGIN)
@@ -1481,7 +1482,7 @@ void cu_target_multiprint (Ent self)
 		return;
 	}
 	// self.use = cu_target_multiprint_use;
-	self.set (&qfields::use, G->cu_target_multiprint_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_multiprint_use));
 	// }
 }
 

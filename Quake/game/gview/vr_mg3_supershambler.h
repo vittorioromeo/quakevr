@@ -22,33 +22,9 @@ struct qgv_vr_mg3_supershambler
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[2269];
 	float cvarh_vr_knockdown_chance_shambler; // 2903
-	int _2904[2612];
-	game::Fn SUB_Remove; // 5516
-	int _5517[17040];
+	int _2904[19653];
 	float mg3_supsham_plasma; // 22557
 	float mg3_supsham_bolts; // 22558
-	int _22559[2];
-	game::Fn supsham_run1; // 22561
-	game::Fn supsham_magic1; // 22562
-	game::Fn supsham_swingl1; // 22563
-	game::Fn supsham_swingr1; // 22564
-	int _22565[7];
-	game::Fn supsham_stand1; // 22572
-	int _22573[16];
-	game::Fn supsham_walk1; // 22589
-	int _22590[16];
-	game::Fn supsham_smash1; // 22606
-	int _22607[28];
-	game::Fn supsham_magic_b1; // 22635
-	game::Fn supsham_melee; // 22636
-	int _22637[24];
-	game::Fn supsham_pain1; // 22661
-	int _22662[5];
-	game::Fn supsham_pain; // 22667
-	int _22668[1];
-	game::Fn supsham_death1; // 22669
-	int _22670[10];
-	game::Fn supsham_die; // 22680
 };
 
 #endif

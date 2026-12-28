@@ -45,6 +45,7 @@ constexpr int VR_STT4_Corner = 2194;
 constexpr int VR_STT4_NoiseTrial = 2195;
 constexpr int VR_STT4_Noises = 2196;
 constexpr int VR_STT4_Frame = 2197;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -223,7 +224,7 @@ void VR_STT4_Crates ()
 			// e.solid = SOLID_NOT;
 			Ent (e).set (&qfields::solid, 0.0f);
 			// e.think = SUB_Remove;
-			Ent (e).set (&qfields::think, G->SUB_Remove);
+			Ent (e).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 			// e.nextthink = time;
 			Ent (e).set (&qfields::nextthink, G->time);
 		}
@@ -1070,7 +1071,7 @@ float VR_STT4_CornerScene (Str xName)
 				// e.health = 0;
 				Ent (e).set (&qfields::health, 0.0f);
 				// e.think = SUB_Remove;
-				Ent (e).set (&qfields::think, G->SUB_Remove);
+				Ent (e).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 				// e.nextthink = time;
 				Ent (e).set (&qfields::nextthink, G->time);
 			}

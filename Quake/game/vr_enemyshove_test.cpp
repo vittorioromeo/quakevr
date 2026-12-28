@@ -159,7 +159,7 @@ void VR_Climb_TestBlast (Ent self)
 	// b.owner = self;
 	Ent (b).set (&qfields::owner, self);
 	// b.think = VR_Climb_TestBlastGo;
-	Ent (b).set (&qfields::think, G->VR_Climb_TestBlastGo);
+	Ent (b).set (&qfields::think, game::Fn (fnum::VR_Climb_TestBlastGo));
 	// b.nextthink = time + 3;
 	Ent (b).set (&qfields::nextthink, G->time + 3.0f);
 	// dprint("climb test: a blast at your feet in 3 s\n");

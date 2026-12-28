@@ -28,6 +28,7 @@ namespace qb
 namespace fnum
 {
 constexpr int VR_WallTorch_TestShot = 1695;
+constexpr int forcegrabbable_touch = 3016;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -243,7 +244,7 @@ void VR_WallTorch_TestShot ()
 			if (!QI (t0))
 			{
 				// !(e.touch == forcegrabbable_touch || e.vr_impact))
-				t6 = QI (!((E (e_77510)->touch == G->forcegrabbable_touch) || E (e_77510)->vr_impact.bits ()));
+				t6 = QI (!((E (e_77510)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (e_77510)->vr_impact.bits ()));
 			}
 			if (t0 || QF (t6))
 			{

@@ -38,6 +38,7 @@ constexpr int MG3_OgreFireRocket = 8523;
 constexpr int MG3_RocketOgre_Shoot = 8524;
 constexpr int MG3_PositionalHead = 8525;
 constexpr int monster_ogre_rocket = 8526;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -307,13 +308,13 @@ void MG3_OgreFireRocket (Ent self)
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = MG3_OgreMissileTouch;
-	Ent (missile).set (&qfields::touch, G->MG3_OgreMissileTouch);
+	Ent (missile).set (&qfields::touch, game::Fn (fnum::MG3_OgreMissileTouch));
 	// missile.vr_mg3_close_until = time + 0.2;
 	Ent (missile).set (&qfields::vr_mg3_close_until, G->time + 0.200000003f);
 	// missile.nextthink = time + 5;
 	Ent (missile).set (&qfields::nextthink, G->time + 5.0f);
 	// missile.think = SUB_Remove;
-	Ent (missile).set (&qfields::think, G->SUB_Remove);
+	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// setmodel(missile, "progs/missile.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_missile_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');

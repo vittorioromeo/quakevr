@@ -33,15 +33,6 @@ struct qgv_copper_cu_t_level
 	int _47737[11];
 	float cu_intermission; // 47748
 	float cu_intermission_exittime; // 47749
-	int _47750[187];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[307];
-	game::Fn cu_player_run; // 48245
-	int _48246[267];
-	game::Fn cu_execute_changelevel; // 48513
-	int _48514[1];
-	game::Fn cu_changelevel_do; // 48515
-	game::Fn cu_changelevel_touch; // 48516
 };
 
 #endif

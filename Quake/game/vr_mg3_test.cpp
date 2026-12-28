@@ -73,6 +73,10 @@ constexpr int MG3_T_KillMonster = 4783;
 constexpr int MG3_T_RuneState = 4784;
 constexpr int MG3_T_Sacrifices = 4785;
 constexpr int MG3_TestFrame = 4786;
+constexpr int VR_PickupObj_Handtouch = 826;
+constexpr int trigger_multiple = 2644;
+constexpr int MG3_armor_shard_touch = 2747;
+constexpr int MG3_ItemSpawn = 2758;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1309,7 +1313,7 @@ void MG3_T_Triggers ()
 	}
 	// e = spawn(); e.think = MG3_T_TriggersLate; e.nextthink = time + 0.5;
 	e = bi::spawn ().ofs ();
-	Ent (e).set (&qfields::think, G->MG3_T_TriggersLate);
+	Ent (e).set (&qfields::think, game::Fn (fnum::MG3_T_TriggersLate));
 	Ent (e).set (&qfields::nextthink, G->time + 0.5f);
 	// };
 }
@@ -1421,7 +1425,7 @@ void MG3_T_Repeaters ()
 	bi::dprint (bi::sprintf (qstr::mg3test_used_g_explosion_repeaters_nl, G->MG3_T_reps));
 	// e = spawn(); e.think = MG3_T_RepeatersLate; e.nextthink = time + 20;
 	e = bi::spawn ().ofs ();
-	Ent (e).set (&qfields::think, G->MG3_T_RepeatersLate);
+	Ent (e).set (&qfields::think, game::Fn (fnum::MG3_T_RepeatersLate));
 	Ent (e).set (&qfields::nextthink, G->time + 20.0f);
 	// };
 }
@@ -1758,7 +1762,7 @@ void MG3_T_Keys ()
 	}
 	// entity e = spawn(); e.think = MG3_T_KeysLate; e.nextthink = time + MG3_LORE_DWELL + 0.5;
 	e = bi::spawn ().ofs ();
-	Ent (e).set (&qfields::think, G->MG3_T_KeysLate);
+	Ent (e).set (&qfields::think, game::Fn (fnum::MG3_T_KeysLate));
 	Ent (e).set (&qfields::nextthink, (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_) + 0.5f);
 	// };
 }
@@ -1873,7 +1877,7 @@ void MG3_T_Items ()
 			t0 = QI (QF (t0) && t2);
 			if (t0)
 			{
-				t2 = E (e)->handtouch == G->VR_PickupObj_Handtouch;
+				t2 = E (e)->handtouch == game::Fn (fnum::VR_PickupObj_Handtouch);
 			}
 			// "a shard is an armour object (force-grabbable, worn or put in a holster or pouch)");
 			qc::VR_Test_Check (float (QF (t0) && t2), qstr::a_shard_is_an_armour_object);
@@ -1935,7 +1939,7 @@ void MG3_T_Items ()
 		qc::item_armor_shard (game::self ());
 		G->self = Ent (p);
 		// if(e.handtouch == MG3_armor_shard_touch) { self = e; other = p; MG3_armor_shard_touch(); self = p; }
-		if (E (e)->handtouch == G->MG3_armor_shard_touch)
+		if (E (e)->handtouch == game::Fn (fnum::MG3_armor_shard_touch))
 		{
 			G->self = Ent (e);
 			G->other = Ent (p);
@@ -2189,7 +2193,7 @@ void MG3_T_Items ()
 		frame.loop ();
 		if (!e)
 			break;
-		t0 = QI (E (e)->use == G->MG3_ItemSpawn);
+		t0 = QI (E (e)->use == game::Fn (fnum::MG3_ItemSpawn));
 		if (t0)
 		{
 			t2 = QCPP_SEQ (E (e)->model, G->string_null);
@@ -2261,7 +2265,7 @@ void MG3_T_Runes ()
 		t0 = QI (QCPP_SEQ (E (e)->model, G->string_null));
 		if (t0)
 		{
-			t1 = QI (E (e)->use == G->MG3_ItemSpawn);
+			t1 = QI (E (e)->use == game::Fn (fnum::MG3_ItemSpawn));
 		}
 		if (QF (t0) && QF (t1))
 		{
@@ -2400,7 +2404,7 @@ void MG3_T_Hub ()
 	qc::MG_T_Fire (qstr::runecheck, Ent (p));
 	// entity e = spawn(); e.think = MG3_T_HubLate; e.nextthink = time + 6;
 	e = bi::spawn ().ofs ();
-	Ent (e).set (&qfields::think, G->MG3_T_HubLate);
+	Ent (e).set (&qfields::think, game::Fn (fnum::MG3_T_HubLate));
 	Ent (e).set (&qfields::nextthink, G->time + 6.0f);
 	// };
 }
@@ -3420,7 +3424,7 @@ void MG3_T_RuneState ()
 		if (QF (t0) && QF (t1))
 		{
 			// dprint(sprintf("mg3rune: trigger %s %s\n", e.targetname, e.use == trigger_multiple ? "waiting" : "armed"));
-			if (E (e)->use == G->trigger_multiple)
+			if (E (e)->use == game::Fn (fnum::trigger_multiple))
 			{
 				ternary_77501 = qstr::waiting.id ();
 			}

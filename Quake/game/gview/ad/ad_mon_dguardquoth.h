@@ -17,30 +17,6 @@ struct qgv_ad_ad_mon_dguardquoth
 	float ad_skill; // 23898
 	int _23899[977];
 	int ad_MODEL_PROJ_DGUARDQ; // 24876
-	int _24877[1764];
-	game::Fn ad_DGuardQCheckAttack; // 26641
-	int _26642[3990];
-	game::Fn ad_dguardq_stand1; // 30632
-	int _30633[8];
-	game::Fn ad_dguardq_walk1; // 30641
-	int _30642[19];
-	game::Fn ad_dguardq_run1; // 30661
-	int _30662[9];
-	game::Fn ad_dguardq_smash1; // 30671
-	int _30672[13];
-	game::Fn ad_dguardq_char_b1; // 30685
-	int _30686[5];
-	game::Fn ad_dguardq_fireball; // 30691
-	game::Fn ad_dguardq_magicb1; // 30692
-	int _30693[12];
-	game::Fn ad_dguardq_pain1; // 30705
-	int _30706[4];
-	game::Fn ad_dguardq_pain; // 30710
-	game::Fn ad_dguardq_die1; // 30711
-	int _30712[11];
-	game::Fn ad_dguardq_dieb1; // 30723
-	int _30724[8];
-	game::Fn ad_dguardq_die; // 30732
 };
 
 #endif

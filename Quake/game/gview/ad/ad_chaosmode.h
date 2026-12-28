@@ -47,66 +47,7 @@ struct qgv_ad_ad_chaosmode
 	float ad_randomcache; // 25583
 	float ad_savegamechaos; // 25584
 	float ad_savegameseed; // 25585
-	int _25586[15];
-	game::Fn ad_monster_fish; // 25601
-	game::Fn ad_monster_eel; // 25602
-	game::Fn ad_monster_dog; // 25603
-	game::Fn ad_monster_spider; // 25604
-	game::Fn ad_monster_voreling; // 25605
-	game::Fn ad_monster_scorpion; // 25606
-	game::Fn ad_monster_army; // 25607
-	game::Fn ad_monster_army_rocket; // 25608
-	game::Fn ad_monster_army_grenade; // 25609
-	game::Fn ad_monster_jim; // 25610
-	game::Fn ad_monster_army_plasma; // 25611
-	game::Fn ad_monster_zombie; // 25612
-	game::Fn ad_monster_zombiek; // 25613
-	game::Fn ad_monster_boil; // 25614
-	game::Fn ad_monster_mummy; // 25615
-	game::Fn ad_monster_knight; // 25616
-	game::Fn ad_monster_death_guard; // 25617
-	game::Fn ad_monster_dcrossbow; // 25618
-	game::Fn ad_monster_dguard; // 25619
-	game::Fn ad_monster_enforcer; // 25620
-	game::Fn ad_monster_defender; // 25621
-	game::Fn ad_monster_eliminator; // 25622
-	game::Fn ad_monster_centurion; // 25623
-	game::Fn ad_monster_deflector; // 25624
-	game::Fn ad_monster_wizard; // 25625
-	game::Fn ad_monster_gaunt; // 25626
-	game::Fn ad_monster_gargoyle; // 25627
-	game::Fn ad_monster_wraith; // 25628
-	game::Fn ad_monster_tarbaby; // 25629
-	game::Fn ad_monster_sentinel; // 25630
-	game::Fn ad_monster_fumigator; // 25631
-	game::Fn ad_monster_pyro; // 25632
-	game::Fn ad_monster_ogre; // 25633
-	game::Fn ad_monster_hogre; // 25634
-	game::Fn ad_monster_hogremac; // 25635
-	game::Fn ad_monster_hogreham; // 25636
-	game::Fn ad_monster_dknight; // 25637
-	game::Fn ad_monster_death_lord; // 25638
-	game::Fn ad_monster_dfury; // 25639
-	game::Fn ad_monster_dprince; // 25640
-	game::Fn ad_monster_demon1; // 25641
-	game::Fn ad_monster_drole; // 25642
-	game::Fn ad_monster_minotaur; // 25643
-	game::Fn ad_monster_golem; // 25644
-	game::Fn ad_monster_shalrath; // 25645
-	game::Fn ad_monster_skullwiz; // 25646
-	game::Fn ad_monster_dsergeant; // 25647
-	game::Fn ad_monster_shambler; // 25648
-	game::Fn ad_monster_boglord; // 25649
-	game::Fn ad_monster_nour; // 25650
-	game::Fn ad_monster_justice; // 25651
-	game::Fn ad_item_health; // 25652
-	game::Fn ad_item_armor1; // 25653
-	game::Fn ad_item_armor2; // 25654
-	game::Fn ad_item_armorInv; // 25655
-	game::Fn ad_item_backpack_armour; // 25656
-	game::Fn ad_item_artifact_super_damage; // 25657
-	game::Fn ad_item_artifact_invulnerability; // 25658
-	int _25659[12];
+	int _25586[85];
 	int ad_RND_SURPRISEPOS; // 25671
 	int ad_RND_SURPRISENEG; // 25672
 };

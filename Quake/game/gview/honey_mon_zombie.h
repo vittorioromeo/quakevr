@@ -13,18 +13,6 @@ struct qgv_honey_mon_zombie
 	float total_monsters; // 40
 	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[19257];
-	game::Fn zombie_stand1; // 19891
-	int _19892[21];
-	game::Fn zombie_walk1; // 19913
-	int _19914[18];
-	game::Fn zombie_run1; // 19932
-	int _19933[58];
-	game::Fn zombie_missile; // 19991
-	int _19992[103];
-	game::Fn zombie_die; // 20095
-	int _20096[1];
-	game::Fn zombie_pain; // 20097
 };
 
 #endif

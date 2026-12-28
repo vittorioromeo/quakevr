@@ -35,9 +35,7 @@ struct qgv_ad_ad_triggers
 	float ad_intermission_running; // 23996
 	float ad_intermission_exittime; // 23997
 	game::Str ad_nextmap; // 23998
-	int _23999[25];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[27];
+	int _23999[53];
 	game::Ent ad_client_ent; // 24052
 	int _24053[30];
 	float ad_liquid_alpha; // 24083
@@ -66,67 +64,6 @@ struct qgv_ad_ad_triggers
 	int ad_SOUND_HEAL25; // 24838
 	int ad_SOUND_HEAL100; // 24839
 	int ad_SOUND_RESPAWN; // 24840
-	int _24841[611];
-	game::Fn ad_TargetMovedirReturn; // 25452
-	int _25453[39];
-	game::Fn ad_entity_state_use; // 25492
-	int _25493[1107];
-	game::Fn ad_Explode_Grenade; // 26600
-	int _26601[218];
-	game::Fn ad_trigger_changelevel_finish; // 26819
-	int _26820[474];
-	game::Fn ad_trigger_bmodel_anytouch; // 27294
-	int _27295[4];
-	game::Fn ad_trigger_bmodel_off; // 27299
-	game::Fn ad_trigger_bmodel_disable; // 27300
-	int _27301[8];
-	game::Fn ad_trigger_remove_bubble; // 27309
-	game::Fn ad_trigger_update_bubble; // 27310
-	game::Fn ad_trigger_spawn_bubbles; // 27311
-	int _27312[2];
-	game::Fn ad_trigger_teleport_sound; // 27314
-	game::Fn ad_trigger_teleport_use; // 27315
-	game::Fn ad_trigger_teleport_on; // 27316
-	game::Fn ad_trigger_teleport_off; // 27317
-	int _27318[1];
-	game::Fn ad_trigger_teleport_touch; // 27319
-	game::Fn ad_trigger_teleport_setup; // 27320
-	game::Fn ad_trigger_changelevel_fire; // 27321
-	game::Fn ad_trigger_changelevel_setup; // 27322
-	game::Fn ad_trigger_setskill_fire; // 27323
-	game::Fn ad_trigger_rune_fire; // 27324
-	game::Fn ad_trigger_push_fire; // 27325
-	game::Fn ad_trigger_ladder_fire; // 27326
-	game::Fn ad_trigger_fallspeed_fire; // 27327
-	game::Fn ad_trigger_maxhp_fire; // 27328
-	int _27329[1];
-	game::Fn ad_trigger_gravity_fire; // 27330
-	game::Fn ad_trigger_velocity_fire; // 27331
-	game::Fn ad_trigger_velocity_setup; // 27332
-	game::Fn ad_trigger_takeartifact_fire; // 27333
-	game::Fn ad_trigger_giveitem_fire; // 27334
-	game::Fn ad_trigger_fog_fire; // 27335
-	game::Fn ad_trigger_fog_waitforcontrol; // 27336
-	game::Fn ad_trigger_skyfog_fire; // 27337
-	game::Fn ad_trigger_skyfog_waitforcontrol; // 27338
-	game::Fn ad_trigger_monsternojump_fire; // 27339
-	int _27340[1];
-	game::Fn ad_trigger_monsterdrop_use; // 27341
-	game::Fn ad_trigger_monsterjump_fire; // 27342
-	int _27343[2];
-	game::Fn ad_trigger_monsterturret_fire; // 27345
-	game::Fn ad_trigger_hurt_fire; // 27346
-	game::Fn ad_trigger_hurt_on; // 27347
-	game::Fn ad_trigger_heal_touch; // 27348
-	game::Fn ad_trigger_heal_on; // 27349
-	game::Fn ad_trigger_heal_reset; // 27350
-	game::Fn ad_trigger_tsound_touch; // 27351
-	game::Fn ad_trigger_tsound_on; // 27352
-	game::Fn ad_trigger_tsound_fade; // 27353
-	game::Fn ad_trigger_tsound_drain; // 27354
-	game::Fn ad_trigger_tsound_disable; // 27355
-	game::Fn ad_trigger_tsound_syncalpha; // 27356
-	game::Fn ad_trigger_void_touch; // 27357
 };
 
 #endif

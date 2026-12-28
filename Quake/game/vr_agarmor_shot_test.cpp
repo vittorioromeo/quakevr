@@ -44,6 +44,7 @@ constexpr int VR_ARS_Fire = 4432;
 constexpr int VR_ARS_End = 4433;
 constexpr int VR_ARS_PartsVel = 4434;
 constexpr int VR_ARS_Frame = 4435;
+constexpr int SUB_Null = 879;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -149,11 +150,11 @@ void VR_ARS_Still (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARS_Still);
 	// e.think = SUB_Null;
-	e.set (&qfields::think, G->SUB_Null);
+	e.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// e.nextthink = 0;
 	e.set (&qfields::nextthink, 0.0f);
 	// e.th_pain = VR_ARS_NoPain;
-	e.set (&qfields::th_pain, G->VR_ARS_NoPain);
+	e.set (&qfields::th_pain, game::Fn (fnum::VR_ARS_NoPain));
 	// e.health = 1000;
 	e.set (&qfields::health, 1000.0f);
 	// e.takedamage = DAMAGE_AIM;

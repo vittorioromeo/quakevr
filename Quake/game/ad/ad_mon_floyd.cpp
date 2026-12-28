@@ -104,6 +104,8 @@ constexpr int ad_test_moos_angle = 15396;
 constexpr int ad_get_floyd_mins = 15397;
 constexpr int ad_get_floyd_maxs = 15398;
 constexpr int ad_monster_floyd = 15399;
+constexpr int ad_FoundTarget = 10163;
+constexpr int ad_FloydCheckAttack = 10276;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -158,7 +160,7 @@ void ad_floyd_standframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_floyd_standframe;
-	game::self ().set (&qfields::think, G->ad_floyd_standframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_floyd_standframe));
 	// ad_ai_stand();
 	qc::ad_ai_stand ();
 	// };
@@ -201,7 +203,7 @@ void ad_floyd_walkframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_floyd_walkframe;
-	game::self ().set (&qfields::think, G->ad_floyd_walkframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_floyd_walkframe));
 	// ad_ai_walk(1.875);
 	qc::ad_ai_walk (1.875f);
 	// };
@@ -244,7 +246,7 @@ void ad_floyd_runframe ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_floyd_runframe;
-	game::self ().set (&qfields::think, G->ad_floyd_runframe);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_floyd_runframe));
 	// ad_ai_run(3.75);
 	qc::ad_ai_run (3.75f);
 	// };
@@ -311,7 +313,7 @@ static void ad_floyd_ready4_act (Ent self)
 	if (QI (t0))
 	{
 		// self.think = ad_floyd_run5;
-		self.set (&qfields::think, G->ad_floyd_run5);
+		self.set (&qfields::think, game::Fn (fnum::ad_floyd_run5));
 	}
 	// };
 }
@@ -365,7 +367,7 @@ void ad_floyd_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			if (t0 && QF (t1))
 			{
 				// ad_floyd_painc1 ();
-				game::playFrame (G->ad_floyd_painc1);
+				game::playFrame (game::Fn (fnum::ad_floyd_painc1));
 				// self.ad_pain_finished = time + 2;
 				self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 				// };
@@ -376,14 +378,14 @@ void ad_floyd_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			if (QI (t0))
 			{
 				// ad_floyd_paina1 ();
-				game::playFrame (G->ad_floyd_paina1);
+				game::playFrame (game::Fn (fnum::ad_floyd_paina1));
 				// self.ad_pain_finished = time + 1;
 				self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 				// };
 				return;
 			}
 			// ad_floyd_painb1 ();
-			game::playFrame (G->ad_floyd_painb1);
+			game::playFrame (game::Fn (fnum::ad_floyd_painb1));
 			// self.ad_pain_finished = time + 2;
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 		}
@@ -467,7 +469,7 @@ void ad_floyd_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// ad_floyd_death2 ();
-		game::playFrame (G->ad_floyd_death2);
+		game::playFrame (game::Fn (fnum::ad_floyd_death2));
 		// };
 		return;
 	}
@@ -486,15 +488,15 @@ void ad_floyd_default_state (Ent self)
 	// self.ad_pain_flinch = 150;
 	self.set (&qfields::ad_pain_flinch, 150.0f);
 	// self.ad_th_stand = ad_floyd_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_floyd_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_floyd_stand1));
 	// self.ad_th_walk = ad_floyd_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_floyd_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_floyd_walk1));
 	// self.ad_th_run = ad_floyd_run1;
-	self.set (&qfields::ad_th_run, G->ad_floyd_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_floyd_run1));
 	// self.ad_th_missile = ad_floyd_ready1;
-	self.set (&qfields::ad_th_missile, G->ad_floyd_ready1);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_floyd_ready1));
 	// self.ad_th_pain = ad_floyd_pain;
-	self.set (&qfields::ad_th_pain, G->ad_floyd_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_floyd_pain));
 	// };
 }
 
@@ -543,7 +545,7 @@ void ad_floyd_painawake (Ent self, Ent, Ent ad_attacker, float)
 	// self.enemy = ad_attacker; // Attack the inflictor of pain
 	self.set (&qfields::enemy, ad_attacker);
 	// self.think = ad_FoundTarget;  // Find the pain attacker
-	self.set (&qfields::think, G->ad_FoundTarget);
+	self.set (&qfields::think, game::Fn (fnum::ad_FoundTarget));
 	// self.nextthink = time + 0.1; // Next frame
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.ad_pain_finished = time + 2; // no more pain for a while
@@ -575,7 +577,7 @@ void ad_floyd_roll (Ent self)
 		qc::ad_monster_idle_sound (self);
 	}
 	// self.think = ad_floyd_roll;
-	self.set (&qfields::think, G->ad_floyd_roll);
+	self.set (&qfields::think, game::Fn (fnum::ad_floyd_roll));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -811,9 +813,9 @@ void ad_monster_floyd ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_FloydCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_FloydCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_FloydCheckAttack));
 	// self.ad_th_die = ad_floyd_die;
-	self.set (&qfields::ad_th_die, G->ad_floyd_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_floyd_die));
 	// self.ad_classtype = ad_CT_MONFLOYD;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONFLOYD);
 	// self.ad_classgroup = ad_CG_ROBOT;
@@ -841,31 +843,31 @@ void ad_monster_floyd ()
 		// self.ad_classmove = ad_MON_MOVEFLY; // No drop to floor
 		self.set (&qfields::ad_classmove, qk::ad_MON_MOVEFLY);
 		// self.ad_th_stand = ad_floyd_roll;
-		self.set (&qfields::ad_th_stand, G->ad_floyd_roll);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_floyd_roll));
 		// self.ad_th_walk = ad_floyd_roll;
-		self.set (&qfields::ad_th_walk, G->ad_floyd_roll);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_floyd_roll));
 		// self.ad_th_run = ad_floyd_roll;
-		self.set (&qfields::ad_th_run, G->ad_floyd_roll);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_floyd_roll));
 		// self.ad_th_pain = ad_floyd_pain;
-		self.set (&qfields::ad_th_pain, G->ad_floyd_pain);
+		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_floyd_pain));
 		// self.ad_think1 = ad_floyd_roll;
-		self.set (&qfields::ad_think1, G->ad_floyd_roll);
+		self.set (&qfields::ad_think1, game::Fn (fnum::ad_floyd_roll));
 		// else if (self.spawnflags & ad_MON_FLOYDASLEEP) {
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MON_FLOYDASLEEP) != 0.0f)
 	{
 		// self.ad_th_stand = ad_floyd_sleep;
-		self.set (&qfields::ad_th_stand, G->ad_floyd_sleep);
+		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_floyd_sleep));
 		// self.ad_th_walk = ad_floyd_sleep;
-		self.set (&qfields::ad_th_walk, G->ad_floyd_sleep);
+		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_floyd_sleep));
 		// self.ad_th_run = ad_floyd_sleep;
-		self.set (&qfields::ad_th_run, G->ad_floyd_sleep);
+		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_floyd_sleep));
 		// self.ad_th_missile = ad_floyd_sleep;
-		self.set (&qfields::ad_th_missile, G->ad_floyd_sleep);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_floyd_sleep));
 		// self.ad_th_pain = ad_floyd_painawake;
-		self.set (&qfields::ad_th_pain, G->ad_floyd_painawake);
+		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_floyd_painawake));
 		// self.ad_think1 = ad_floyd_awake;
-		self.set (&qfields::ad_think1, G->ad_floyd_awake);
+		self.set (&qfields::ad_think1, game::Fn (fnum::ad_floyd_awake));
 		// self.ad_pain_finished = 0;  // Always wakeup on any pain
 		self.set (&qfields::ad_pain_finished, 0.0f);
 		// self.ad_pain_timeout = -1;  // Pain finished is never set
@@ -916,7 +918,7 @@ static constexpr game::Frame frames_ad_mon_floyd[] = {
 	{fnum::ad_floyd_attack6, 31, fnum::ad_floyd_attack7, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack6
 	{fnum::ad_floyd_attack7, 32, fnum::ad_floyd_attack8, [] (Ent self) { qc::ad_floyd_fire (self, -6.0f); }}, // $attack7
 	{fnum::ad_floyd_attack8, 33, fnum::ad_floyd_attack9, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack8
-	{fnum::ad_floyd_attack9, 34, fnum::ad_floyd_run1, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_SUB_CheckRefire (self, G->ad_floyd_attack1); }}, // $attack9
+	{fnum::ad_floyd_attack9, 34, fnum::ad_floyd_run1, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_SUB_CheckRefire (self, game::Fn (fnum::ad_floyd_attack1)); }}, // $attack9
 
 	// ad/ad_mon_floyd.qc:178
 	{fnum::ad_floyd_paina1, 35, fnum::ad_floyd_paina2}, // $paina1

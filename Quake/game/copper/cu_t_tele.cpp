@@ -58,6 +58,8 @@ constexpr int cu_teleport_reactivate = 22470;
 constexpr int cu_trigger_teleport_setup = 22471;
 constexpr int cu_trigger_teleport = 22472;
 constexpr int cu_trigger_teleport_box = 22473;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_SUB_Remove = 21829;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -174,7 +176,7 @@ void cu_teleport_flash_delay (Ent self, float cu_d)
 		// setorigin(cu_flash, self.origin);
 		bi::setorigin (Ent (cu_flash), self->origin);
 		// cu_flash.think = cu_teleport_flasher;
-		Ent (cu_flash).set (&qfields::think, G->cu_teleport_flasher);
+		Ent (cu_flash).set (&qfields::think, game::Fn (fnum::cu_teleport_flasher));
 		// cu_flash.nextthink = time + cu_d;
 		Ent (cu_flash).set (&qfields::nextthink, G->time + cu_d);
 		// return;
@@ -482,7 +484,7 @@ s803660:
 		if ((float)((int)cu_flash & (int)1.0f) != 0.0f)
 		{
 			// cu_SUB_CallAsSelf(cu_teleport_flash, cu_traveler); // flash at departure point
-			qc::cu_SUB_CallAsSelf (G->cu_teleport_flash, cu_traveler);
+			qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_teleport_flash), cu_traveler);
 		}
 		// if (cu_flash & 2)
 		if ((float)((int)cu_flash & (int)2.0f) != 0.0f)
@@ -504,7 +506,7 @@ s803660:
 				bi::setorigin (Ent (cu_t), E (cu_dst)->origin);
 				// cu_t.think = cu_teleport_flasher;
 			}
-			Ent (cu_t).set (&qfields::think, G->cu_teleport_flasher);
+			Ent (cu_t).set (&qfields::think, game::Fn (fnum::cu_teleport_flasher));
 			// cu_t.nextthink = time + 0.05;
 			t2 = QF (QCPP_ADDRESS (cu_t, fld::nextthink, 803727));
 			QCPP_STOREP (QI (t2), QI (G->time + 0.0500000007f));
@@ -673,11 +675,11 @@ void cu_spawn_tpush (Ent cu_spot, Ent cu_pusher)
 	// cu_p.mangle = v_forward * 300 + '0 0 50';
 	Ent (cu_p).set (&qfields::mangle, (G->v_forward * 300.0f) + glm::vec3 (0.0f, 0.0f, 50.0f));
 	// cu_p.touch = cu_tpush_touch;
-	Ent (cu_p).set (&qfields::touch, G->cu_tpush_touch);
+	Ent (cu_p).set (&qfields::touch, game::Fn (fnum::cu_tpush_touch));
 	// cu_p.nextthink = time + 1;
 	Ent (cu_p).set (&qfields::nextthink, G->time + 1.0f);
 	// cu_p.think = cu_SUB_Remove;
-	Ent (cu_p).set (&qfields::think, G->cu_SUB_Remove);
+	Ent (cu_p).set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 	// cu_p.owner = cu_pusher;
 	Ent (cu_p).set (&qfields::owner, cu_pusher);
 	// force_retouch = 2;  // make sure even still objects get hit
@@ -763,11 +765,11 @@ Ent cu_spawn_tdeath (glm::vec3 cu_org, Ent cu_death_owner)
 	// cu_death.angles = '0 0 0';
 	Ent (cu_death).set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// cu_death.touch = cu_tdeath_touch;
-	Ent (cu_death).set (&qfields::touch, G->cu_tdeath_touch);
+	Ent (cu_death).set (&qfields::touch, game::Fn (fnum::cu_tdeath_touch));
 	// cu_death.nextthink = time + 0.2;
 	Ent (cu_death).set (&qfields::nextthink, G->time + 0.200000003f);
 	// cu_death.think = cu_SUB_Remove;
-	Ent (cu_death).set (&qfields::think, G->cu_SUB_Remove);
+	Ent (cu_death).set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 	// cu_death.owner = cu_death_owner;
 	Ent (cu_death).set (&qfields::owner, cu_death_owner);
 	// force_retouch = 2;  // make sure even still objects get hit
@@ -1196,7 +1198,7 @@ void cu_info_teleport_target (Ent self)
 	// self.count = cu_zeroconvertdefault(self.count, -1);
 	self.set (&qfields::count, qc::cu_zeroconvertdefault (self->count, -1.0f));
 	// self.use = cu_teleport_target_use;
-	self.set (&qfields::use, G->cu_teleport_target_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_teleport_target_use));
 	// cu_fog_fixKeys();
 	qc::cu_fog_fixKeys (self);
 	// }
@@ -1235,7 +1237,7 @@ void cu_teleport_use (Ent self)
 	// force_retouch = 2;  // make sure even still objects get hit
 	G->force_retouch = 2.0f;
 	// self.think = cu_SUB_Null;
-	self.set (&qfields::think, G->cu_SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
 	// }
 }
 
@@ -1260,7 +1262,7 @@ void cu_teleport_reactivate (Ent self)
 		qc::cu_teleport_hum (self);
 	}
 	// self.use = cu_teleport_use;
-	self.set (&qfields::use, G->cu_teleport_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_teleport_use));
 	// }
 }
 
@@ -1270,7 +1272,7 @@ void cu_trigger_teleport_setup (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_teleport_setup);
 	// self.touch = cu_teleport_touch;
-	self.set (&qfields::touch, G->cu_teleport_touch);
+	self.set (&qfields::touch, game::Fn (fnum::cu_teleport_touch));
 	// if (!self.target)
 	if (QCPP_SNOT (self->target))
 	{
@@ -1278,7 +1280,7 @@ void cu_trigger_teleport_setup (Ent self)
 		bi::objerror (qstr::no_target);
 	}
 	// self.use = cu_teleport_use;
-	self.set (&qfields::use, G->cu_teleport_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_teleport_use));
 	// self.count = cu_zeroconvertdefault(self.count, -1);
 	self.set (&qfields::count, qc::cu_zeroconvertdefault (self->count, -1.0f));
 	// if (!(self.spawnflags & cu_TELEPORT_SILENT))
@@ -1335,7 +1337,7 @@ void cu_trigger_teleport (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::cu_TELEPORT_TRIGGER_FIRST) != 0.0f)
 	{
 		// self.use = cu_teleport_reactivate;
-		self.set (&qfields::use, G->cu_teleport_reactivate);
+		self.set (&qfields::use, game::Fn (fnum::cu_teleport_reactivate));
 	}
 	// }
 }
@@ -1378,7 +1380,7 @@ void cu_trigger_teleport_box (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::cu_TELEPORT_TRIGGER_FIRST) != 0.0f)
 	{
 		// self.use = cu_teleport_reactivate;
-		self.set (&qfields::use, G->cu_teleport_reactivate);
+		self.set (&qfields::use, game::Fn (fnum::cu_teleport_reactivate));
 	}
 	// }
 }

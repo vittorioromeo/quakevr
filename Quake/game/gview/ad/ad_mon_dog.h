@@ -14,42 +14,6 @@ struct qgv_ad_ad_mon_dog
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[23962];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[2628];
-	game::Fn ad_DogCheckAttack; // 26653
-	int _26654[1427];
-	game::Fn ad_dog_walkb1; // 28081
-	game::Fn ad_dog_idlea1; // 28082
-	int _28083[17];
-	game::Fn ad_dog_idleb1; // 28100
-	int _28101[13];
-	game::Fn ad_dog_idlec1; // 28114
-	int _28115[13];
-	game::Fn ad_dog_stand1; // 28128
-	int _28129[8];
-	game::Fn ad_dog_walk1; // 28137
-	int _28138[14];
-	game::Fn ad_dog_run1; // 28152
-	int _28153[12];
-	game::Fn ad_dog_atta1; // 28165
-	int _28166[7];
-	game::Fn ad_Dog_JumpTouch; // 28173
-	game::Fn ad_dog_leap1; // 28174
-	game::Fn ad_dog_leap2; // 28175
-	int _28176[4];
-	game::Fn ad_dog_leap8; // 28180
-	int _28181[1];
-	game::Fn ad_dog_pain1; // 28182
-	int _28183[5];
-	game::Fn ad_dog_painb1; // 28188
-	int _28189[15];
-	game::Fn ad_dog_pain; // 28204
-	game::Fn ad_dog_die1; // 28205
-	int _28206[8];
-	game::Fn ad_dog_dieb1; // 28214
-	int _28215[8];
-	game::Fn ad_dog_die; // 28223
 };
 
 #endif

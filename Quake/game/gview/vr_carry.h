@@ -147,15 +147,7 @@ struct qgv_vr_carry
 	int _4892[293];
 	float vr_throw_bladein; // 5185
 	float vr_throw_bladestuck; // 5186
-	int _5187[250];
-	game::Fn health_touch; // 5437
-	int _5438[72];
-	game::Fn BackpackTouch; // 5510
-	int _5511[3];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	game::Fn SUB_Remove; // 5516
-	int _5517[624];
+	int _5187[954];
 	float forcegrabCatching; // 6141
 	int _6142[91];
 	game::Ent vr_skewer_head; // 6233
@@ -184,40 +176,24 @@ struct qgv_vr_carry
 	glm::vec3 vr_cfx_ang; // 6336
 	int _6339[6];
 	float vr_carry_take_into; // 6345
-	int _6346[30];
-	game::Fn VR_Carry_Handtouch; // 6376
-	game::Fn VR_Carry_Weapontouch; // 6377
-	int _6378[4];
+	int _6346[36];
 	float vr_sgib_live; // 6382
-	game::Fn VR_Gib_Touch; // 6383
-	int _6384[16];
+	int _6383[17];
 	float vr_gore_stick_thrown; // 6400
 	int _6401[7];
 	float vr_prop_held_hit; // 6408
-	game::Fn barrel_explode; // 6409
-	int _6410[13];
-	game::Fn VR_Gib_Think2; // 6423
-	int _6424[2];
-	game::Fn VR_Gib_Die; // 6426
-	int _6427[1];
-	game::Fn VR_Head_RemoveSilenced; // 6428
+	int _6409[20];
 	float vr_gib_burstsoundtime; // 6429
 	glm::vec3 vr_gib_burst_at; // 6430
 	int _6433[9];
 	float vr_gore_sent; // 6442
-	int _6443[6];
-	game::Fn VR_Gib_StuckThink2; // 6449
-	int _6450[1];
-	game::Fn VR_Gib_FlingThink2; // 6451
-	int _6452[5];
+	int _6443[14];
 	float vr_slab_t0; // 6457
 	float vr_slab_t1; // 6458
 	int _6459[4];
 	game::Ent vr_gib_knocked; // 6463
 	float vr_gib_knocktime; // 6464
-	int _6465[4263];
-	game::Fn MGH_horde_health_touch; // 10728
-	int _10729[9418];
+	int _6465[13682];
 	game::Ent damage_inflictor; // 20147
 };
 

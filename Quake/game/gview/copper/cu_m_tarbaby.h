@@ -24,25 +24,6 @@ struct qgv_copper_cu_m_tarbaby
 	float cu_skill; // 47734
 	int _47735[8];
 	float cu_enemy_range; // 47743
-	int _47744[193];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[1880];
-	game::Fn cu_tbaby_stand1; // 49818
-	int _49819[1];
-	game::Fn cu_tbaby_walk1; // 49820
-	int _49821[24];
-	game::Fn cu_tbaby_run1; // 49845
-	int _49846[28];
-	game::Fn cu_Tar_JumpTouch; // 49874
-	int _49875[4];
-	game::Fn cu_tbaby_jump1; // 49879
-	int _49880[5];
-	game::Fn cu_tbaby_pain; // 49885
-	game::Fn cu_tbaby_die1; // 49886
-	int _49887[1];
-	game::Fn cu_tbaby_check_attack; // 49888
-	game::Fn cu_monster_tarbaby_spawn; // 49889
-	game::Fn cu_monster_tarbaby_spawner; // 49890
 };
 
 #endif

@@ -26,7 +26,6 @@ struct qgv_vr_ogrevariants_test
 	game::Ent vr_agt_player; // 39399
 	int _39400[11657];
 	float vr_humt_used; // 51057
-	game::Fn VR_HUMT_Used; // 51058
 };
 
 #endif

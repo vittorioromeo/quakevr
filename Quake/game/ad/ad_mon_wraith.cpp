@@ -150,6 +150,9 @@ constexpr int ad_wraith_death13 = 17801;
 constexpr int ad_wraith_death15 = 17802;
 constexpr int ad_wraith_die = 17803;
 constexpr int ad_monster_wraith = 17804;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_SUB_Remove = 9731;
+constexpr int ad_WraithCheckAttack = 10292;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -304,7 +307,7 @@ void ad_wraith_remove_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment.nextthink = time + 0.1;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -312,7 +315,7 @@ void ad_wraith_remove_attachment (Ent self)
 	if (self->ad_attachment2)
 	{
 		// self.ad_attachment2.think = ad_SUB_Remove;
-		self->ad_attachment2.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment2.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment2.nextthink = time + 0.1;
 		self->ad_attachment2.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -320,7 +323,7 @@ void ad_wraith_remove_attachment (Ent self)
 	if (self->ad_attachment3)
 	{
 		// self.ad_attachment3.think = ad_SUB_Remove;
-		self->ad_attachment3.set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment3.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.ad_attachment3.nextthink = time + 0.1;
 		self->ad_attachment3.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
@@ -344,7 +347,7 @@ void ad_debuff_fade (Ent self)
 		// self.model = "";   // hide model
 		self.set (&qfields::model, qstr::empty);
 		// self.think = ad_SUB_Remove;
-		self.set (&qfields::think, G->ad_SUB_Remove);
+		self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// return;
@@ -361,7 +364,7 @@ void ad_wraith_debuff_chunk (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_debuff_chunk);
 	// self.think = ad_debuff_fade;
-	self.set (&qfields::think, G->ad_debuff_fade);
+	self.set (&qfields::think, game::Fn (fnum::ad_debuff_fade));
 	// self.nextthink = time + ad_FADEDEBUFF_TIME;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.ltime = self.nextthink;
@@ -386,7 +389,7 @@ void ad_wraith_debuff_shrink (Ent self)
 	// self.frame = self.lip;
 	self.set (&qfields::frame, self->lip);
 	// self.think = ad_wraith_debuff_shrink;
-	self.set (&qfields::think, G->ad_wraith_debuff_shrink);
+	self.set (&qfields::think, game::Fn (fnum::ad_wraith_debuff_shrink));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -424,7 +427,7 @@ void ad_wraith_fire_touch (Ent self)
 	// self.model = "";   // hide model
 	self.set (&qfields::model, qstr::empty);
 	// self.think = ad_SUB_Remove;
-	self.set (&qfields::think, G->ad_SUB_Remove);
+	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -515,9 +518,9 @@ void ad_wraith_debuff_explode (glm::vec3 ad_start_org)
 			G->ad_newmis.set (&qfields::effects, E (G->ad_newmis)->effects + qk::ad_EF_NOSHADOW);
 		}
 		// ad_newmis.think = ad_wraith_fire_think;
-		G->ad_newmis.set (&qfields::think, G->ad_wraith_fire_think);
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_wraith_fire_think));
 		// ad_newmis.touch = ad_wraith_fire_touch;
-		G->ad_newmis.set (&qfields::touch, G->ad_wraith_fire_touch);
+		G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_wraith_fire_touch));
 		// ad_newmis.nextthink = time + 0.1;
 		G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 		// ad_fire_loop = ad_fire_loop + rint(random()*15);
@@ -632,7 +635,7 @@ void ad_wraith_debuff_trail ()
 		// ad_tcount = ad_tcount + 1;  // Next segment
 		ad_tcount = ad_tcount + 1.0f;
 		// ad_tent.think = ad_wraith_debuff_chunk;
-		Ent (ad_tent).set (&qfields::think, G->ad_wraith_debuff_chunk);
+		Ent (ad_tent).set (&qfields::think, game::Fn (fnum::ad_wraith_debuff_chunk));
 		// ad_tent.nextthink = time + (ad_tcount *0.05);
 		Ent (ad_tent).set (&qfields::nextthink, G->time + (ad_tcount * 0.0500000007f));
 	}
@@ -664,7 +667,7 @@ void ad_wraith_debuff_trail ()
 	// ad_tent.skin = ad_BALL_DEBUFF_COL2;
 	Ent (ad_tent).set (&qfields::skin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_tent.think = ad_wraith_debuff_shrink; // Animate manually
-	Ent (ad_tent).set (&qfields::think, G->ad_wraith_debuff_shrink);
+	Ent (ad_tent).set (&qfields::think, game::Fn (fnum::ad_wraith_debuff_shrink));
 	// ad_tent.nextthink = time + 0.1;
 	Ent (ad_tent).set (&qfields::nextthink, G->time + 0.100000001f);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -1088,7 +1091,7 @@ void ad_wraith_magic (Ent self)
 			}
 			if (t0 && t1)
 			{
-				game::playFrame (G->ad_wraith_nails1, self);
+				game::playFrame (game::Fn (fnum::ad_wraith_nails1), self);
 				// else {
 				// if (ad_query_minionactive(self) == ad_TRUE) ad_wraith_minion1();
 			}
@@ -1097,24 +1100,24 @@ void ad_wraith_magic (Ent self)
 				F (OFS_RETURN) = qc::ad_query_minionactive (self);
 				if (F (OFS_RETURN) == 1.0f)
 				{
-					game::playFrame (G->ad_wraith_minion1, self);
+					game::playFrame (game::Fn (fnum::ad_wraith_minion1), self);
 					// else ad_wraith_nails1();
 				}
 				else
 				{
-					game::playFrame (G->ad_wraith_nails1, self);
+					game::playFrame (game::Fn (fnum::ad_wraith_nails1), self);
 					// else if (self.ad_attack_speed < time) ad_wraith_debuff1();
 				}
 			}
 		}
 		else if (self->ad_attack_speed < G->time)
 		{
-			game::playFrame (G->ad_wraith_debuff1, self);
+			game::playFrame (game::Fn (fnum::ad_wraith_debuff1), self);
 			// else if (ad_truetarg.ad_burning) ad_wraith_nails1();
 		}
 		else if (E (ad_truetarg)->ad_burning != 0.0f)
 		{
-			game::playFrame (G->ad_wraith_nails1, self);
+			game::playFrame (game::Fn (fnum::ad_wraith_nails1), self);
 			// else {
 			// if (random() < 0.7) ad_wraith_debuff1();
 		}
@@ -1123,12 +1126,12 @@ void ad_wraith_magic (Ent self)
 			t0 = qbi::random () < 0.699999988f;
 			if (QI (t0))
 			{
-				game::playFrame (G->ad_wraith_debuff1, self);
+				game::playFrame (game::Fn (fnum::ad_wraith_debuff1), self);
 				// else ad_wraith_nails1();
 			}
 			else
 			{
-				game::playFrame (G->ad_wraith_nails1, self);
+				game::playFrame (game::Fn (fnum::ad_wraith_nails1), self);
 				// self.ad_attack_speed = ad_LARGE_TIMER;
 			}
 		}
@@ -1137,7 +1140,7 @@ void ad_wraith_magic (Ent self)
 		return;
 	}
 	// else ad_wraith_nails1();
-	game::playFrame (G->ad_wraith_nails1, self);
+	game::playFrame (game::Fn (fnum::ad_wraith_nails1), self);
 	// };
 }
 
@@ -1167,14 +1170,14 @@ void ad_wraith_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			t0 = qbi::random () < 0.850000024f;
 			if (QI (t0))
 			{
-				game::playFrame (G->ad_wraith_painA1);
+				game::playFrame (game::Fn (fnum::ad_wraith_painA1));
 				// else {
 				return;
 			}
 			// self.ad_pain_finished = time + 2;
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 			// ad_wraith_painB1 ();
-			game::playFrame (G->ad_wraith_painB1);
+			game::playFrame (game::Fn (fnum::ad_wraith_painB1));
 			// };
 			return;
 		}
@@ -1186,7 +1189,7 @@ void ad_wraith_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_pain_finished = time + 2;
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 			// ad_wraith_painB1 ();
-			game::playFrame (G->ad_wraith_painB1);
+			game::playFrame (game::Fn (fnum::ad_wraith_painB1));
 		}
 		// };
 	}
@@ -1231,7 +1234,7 @@ static void ad_wraith_death15_act (Ent)
 	// self.nextthink = ad_LARGE_TIMER;
 	game::self ().set (&qfields::nextthink, qk::ad_LARGE_TIMER);
 	// self.think = ad_SUB_Null;
-	game::self ().set (&qfields::think, G->ad_SUB_Null);
+	game::self ().set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// ad_entity_hide(self);
 	qc::ad_entity_hide (G->self);
 	// };
@@ -1259,7 +1262,7 @@ void ad_wraith_die ()
 	// self.movetype = ad_MOVETYPE_FLY;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// ad_wraith_death2();
-	game::playFrame (G->ad_wraith_death2);
+	game::playFrame (game::Fn (fnum::ad_wraith_death2));
 	// };
 }
 
@@ -1388,19 +1391,19 @@ void ad_monster_wraith ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_WraithCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_WraithCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_WraithCheckAttack));
 	// self.ad_th_stand = ad_wraith_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_wraith_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_wraith_stand1));
 	// self.ad_th_walk = ad_wraith_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_wraith_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_wraith_walk1));
 	// self.ad_th_run = ad_wraith_run1;
-	self.set (&qfields::ad_th_run, G->ad_wraith_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_wraith_run1));
 	// self.ad_th_missile = ad_wraith_magic;
-	self.set (&qfields::ad_th_missile, G->ad_wraith_magic);
+	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_wraith_magic));
 	// self.ad_th_pain = ad_wraith_pain;
-	self.set (&qfields::ad_th_pain, G->ad_wraith_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_wraith_pain));
 	// self.ad_th_die = ad_wraith_die;
-	self.set (&qfields::ad_th_die, G->ad_wraith_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_wraith_die));
 	// if (self.spawnflags & ad_MON_WRAITH_SCORPIONS && self.spawnflags & ad_MON_WRAITH_SPIDERS)
 	t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_WRAITH_SCORPIONS);
 	t1 = t0 != 0.0f;

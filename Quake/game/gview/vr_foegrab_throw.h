@@ -24,15 +24,7 @@ struct qgv_vr_foegrab_throw
 	float cvarh_vr_foegrab_throw_mass_always; // 2638
 	float cvarh_vr_foegrab_throw_mass_hurt; // 2639
 	float cvarh_vr_foegrab_throw_push; // 2640
-	int _2641[1327];
-	game::Fn VR_Haptic_FoeHolds; // 3968
-	game::Fn VR_Haptic_FoeBreakFree; // 3969
-	game::Fn VR_Haptic_NeckSnap; // 3970
-	game::Fn VR_Haptic_NeckCrack; // 3971
-	game::Fn VR_Haptic_NeckBreak; // 3972
-	int _3973[1125];
-	game::Fn VR_Decap_ZombieDie; // 5098
-	int _5099[1192];
+	int _2641[3650];
 	float vr_carry_asheld; // 6291
 	int _6292[5960];
 	float xHeadForward; // 12252

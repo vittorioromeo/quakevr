@@ -31,31 +31,6 @@ struct qgv_copper_cu_m_boss
 	int _47727[6];
 	float cu_clientsAlive; // 47733
 	float cu_skill; // 47734
-	int _47735[661];
-	game::Fn cu_door_go_down; // 48396
-	int _48397[1301];
-	game::Fn cu_boss_rise1; // 49698
-	int _49699[16];
-	game::Fn cu_boss_idle1; // 49715
-	int _49716[30];
-	game::Fn cu_boss_missile1; // 49746
-	int _49747[22];
-	game::Fn cu_boss_shocka1; // 49769
-	int _49770[9];
-	game::Fn cu_boss_shockb1; // 49779
-	int _49780[9];
-	game::Fn cu_boss_shockc1; // 49789
-	int _49790[9];
-	game::Fn cu_boss_death1; // 49799
-	int _49800[9];
-	game::Fn cu_boss_missile_touch; // 49809
-	int _49810[1];
-	game::Fn cu_boss_missile_think; // 49811
-	int _49812[1];
-	game::Fn cu_boss_pain; // 49813
-	game::Fn cu_boss_awake; // 49814
-	game::Fn cu_lightning_fire; // 49815
-	game::Fn cu_lightning_use; // 49816
 };
 
 #endif

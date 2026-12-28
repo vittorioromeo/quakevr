@@ -138,6 +138,13 @@ constexpr int BackpackTouch = 875;
 constexpr int backpack_think = 876;
 constexpr int DropBackpack = 877;
 constexpr int Backpack_Setup = 878;
+constexpr int VR_Haptic_Pickup = 502;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int VR_Carry_Handtouch = 1073;
+constexpr int forcegrabbable_touch = 3016;
+constexpr int random_regen = 7996;
+constexpr int itemTouch = 8334;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -303,7 +310,7 @@ void VRItemPickupHaptic (Ent entPlayer)
 	if (QI (t0))
 	{
 		// VR_Haptic_Both(VR_Haptic_Pickup);
-		qc::VR_Haptic_Both (G->VR_Haptic_Pickup);
+		qc::VR_Haptic_Both (game::Fn (fnum::VR_Haptic_Pickup));
 		// return;
 		return;
 	}
@@ -640,7 +647,8 @@ void VRScalePickup (Ent self)
 		return;
 	}
 	// if(self.think2 == AfterPlacementAmmoBox || self.think2 == AfterPlacementHealthBox || self.vr_pickup_obj)
-	t0 = self->think2 == G->AfterPlacementAmmoBox || self->think2 == G->AfterPlacementHealthBox;
+	t0 = self->think2 == game::Fn (fnum::AfterPlacementAmmoBox) ||
+	     self->think2 == game::Fn (fnum::AfterPlacementHealthBox);
 	if (t0 || self->vr_pickup_obj)
 	{
 		// return;
@@ -707,9 +715,9 @@ void VRFloatPickup (Ent self)
 	if (!QI (t0))
 	{
 		// self.think2 == AfterPlacementAmmoBox || self.think2 == AfterPlacementHealthBox || self.vr_pickup_obj)
-		t1 = self->think2 == G->AfterPlacementAmmoBox;
+		t1 = self->think2 == game::Fn (fnum::AfterPlacementAmmoBox);
 	}
-	t0 = (t0 || t1) || self->think2 == G->AfterPlacementHealthBox;
+	t0 = (t0 || t1) || self->think2 == game::Fn (fnum::AfterPlacementHealthBox);
 	if (t0 || self->vr_pickup_obj)
 	{
 		// return;
@@ -834,16 +842,16 @@ void PlaceItem ()
 	// box's think2 ran while it waited hidden) keeps that in carry_use; saving the carry's handtouch instead made itemTouch
 	// and VR_Carry_Handtouch call each other once the carry setup ran again (a stack overflow at the flat player's touch).
 	// Placed again (handtouch already itemTouch), th_die already holds it.
-	if (self->handtouch == G->VR_Carry_Handtouch || self->handtouch == G->VR_PickupObj_Handtouch)
+	if (self->handtouch == game::Fn (fnum::VR_Carry_Handtouch) || self->handtouch == game::Fn (fnum::VR_PickupObj_Handtouch))
 	{
 		self.set (&qfields::th_die, self->carry_use);
 	}
-	else if (self->handtouch != G->itemTouch)
+	else if (self->handtouch != game::Fn (fnum::itemTouch))
 	{
 		self.set (&qfields::th_die, self->handtouch);
 	}
 	// self.handtouch = itemTouch;
-	self.set (&qfields::handtouch, G->itemTouch);
+	self.set (&qfields::handtouch, game::Fn (fnum::itemTouch));
 	// if(vr_spawn_live != 2) // (not the toolgun's ghost's probe: box3d::spawnClass)
 	if (G->vr_spawn_live != 2.0f)
 	{
@@ -858,7 +866,7 @@ void PlaceItem ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 98000);
 	QCPP_STOREP (t1, QI (G->time + 0.200000003f));
 	// self.think = PlacedItem;
-	self.set (&qfields::think, G->PlacedItem);
+	self.set (&qfields::think, game::Fn (fnum::PlacedItem));
 	// VRBoxObjectNow();
 	qc::VRBoxObjectNow (self);
 	// if(!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN))
@@ -908,10 +916,10 @@ void VRBoxObjectNow (Ent self)
 	int t1 = I (78200); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(self.think2 != AfterPlacementAmmoBox && self.think2 != AfterPlacementHealthBox)
-	t0 = QI (self->think2 != G->AfterPlacementAmmoBox);
+	t0 = QI (self->think2 != game::Fn (fnum::AfterPlacementAmmoBox));
 	if (t0)
 	{
-		t1 = QI (self->think2 != G->AfterPlacementHealthBox);
+		t1 = QI (self->think2 != game::Fn (fnum::AfterPlacementHealthBox));
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -919,7 +927,7 @@ void VRBoxObjectNow (Ent self)
 		return;
 	}
 	// if(self.think2 == AfterPlacementAmmoBox)
-	if (self->think2 == G->AfterPlacementAmmoBox)
+	if (self->think2 == game::Fn (fnum::AfterPlacementAmmoBox))
 	{
 		// AfterPlacementAmmoBox();
 		qc::AfterPlacementAmmoBox (self);
@@ -931,7 +939,7 @@ void VRBoxObjectNow (Ent self)
 		qc::AfterPlacementHealthBox (self);
 		// self.think2 = SUB_Null;
 	}
-	self.set (&qfields::think2, G->SUB_Null);
+	self.set (&qfields::think2, game::Fn (fnum::SUB_Null));
 	// self.nextthink2 = 0;
 	self.set (&qfields::nextthink2, 0.0f);
 	// };
@@ -944,7 +952,7 @@ float VRPlaceItemNow ()
 	const FnFrame frame (fnum::VRPlaceItemNow);
 	const Ent self = game::self ();
 	// if(self.think != PlaceItem)
-	if (self->think != G->PlaceItem)
+	if (self->think != game::Fn (fnum::PlaceItem))
 	{
 		// return TRUE;
 		return 1.0f;
@@ -978,7 +986,7 @@ void StartItem (Ent self)
 	// self.nextthink = time + 0.2;    // items start after other solids
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = PlaceItem;
-	self.set (&qfields::think, G->PlaceItem);
+	self.set (&qfields::think, game::Fn (fnum::PlaceItem));
 	// };
 }
 
@@ -1039,7 +1047,7 @@ void item_health (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_health);
 	// self.handtouch = health_touch;
-	self.set (&qfields::handtouch, G->health_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::health_touch));
 	// if(self.spawnflags & H_ROTTEN)
 	if ((float)((int)self->spawnflags & (int)qk::H_ROTTEN) != 0.0f)
 	{
@@ -1112,7 +1120,7 @@ void item_health (Ent self)
 	}
 	qc::StartItem (self);
 	// self.think2 = AfterPlacementHealthBox;
-	self.set (&qfields::think2, G->AfterPlacementHealthBox);
+	self.set (&qfields::think2, game::Fn (fnum::AfterPlacementHealthBox));
 	// self.nextthink2 = time + 0.75;
 	self.set (&qfields::nextthink2, G->time + 0.75f);
 	// };
@@ -1202,7 +1210,7 @@ s98225:
 		// self.nextthink = time + 5;
 		game::self ().set (&qfields::nextthink, G->time + 5.0f);
 		// self.think = item_megahealth_rot;
-		game::self ().set (&qfields::think, G->item_megahealth_rot);
+		game::self ().set (&qfields::think, game::Fn (fnum::item_megahealth_rot));
 		// self.owner = other;
 		game::self ().set (&qfields::owner, G->other);
 	}
@@ -1551,7 +1559,7 @@ void VR_PickupObj_Regen (Ent self)
 	// VR_PickupObj_Return(self);
 	qc::VR_PickupObj_Return (self);
 	// self.think = forcegrabbable_item_think;
-	self.set (&qfields::think, G->forcegrabbable_item_think);
+	self.set (&qfields::think, game::Fn (fnum::forcegrabbable_item_think));
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// };
@@ -1571,16 +1579,16 @@ void VR_PickupObj_Taken (Ent xItem)
 		return;
 	}
 	// if(xItem.think2 == SUB_regen)
-	if (E (xItem)->think2 == G->SUB_regen)
+	if (E (xItem)->think2 == game::Fn (fnum::SUB_regen))
 	{
 		// xItem.think2 = VR_PickupObj_Regen;
-		xItem.set (&qfields::think2, G->VR_PickupObj_Regen);
+		xItem.set (&qfields::think2, game::Fn (fnum::VR_PickupObj_Regen));
 	}
 	// if(xItem.think == SUB_regen) // (a powerup's own respawn: the biosuit's, the wetsuit's, the horn's)
-	if (E (xItem)->think == G->SUB_regen)
+	if (E (xItem)->think == game::Fn (fnum::SUB_regen))
 	{
 		// xItem.think = VR_PickupObj_Regen;
-		xItem.set (&qfields::think, G->VR_PickupObj_Regen);
+		xItem.set (&qfields::think, game::Fn (fnum::VR_PickupObj_Regen));
 	}
 	// };
 }
@@ -1932,7 +1940,7 @@ void VR_PickupObj_Mark (Ent self, float xKind)
 	// self.vr_pickup_obj = xKind;
 	self.set (&qfields::vr_pickup_obj, xKind);
 	// self.think2 = VR_PickupObj_Place;
-	self.set (&qfields::think2, G->VR_PickupObj_Place);
+	self.set (&qfields::think2, game::Fn (fnum::VR_PickupObj_Place));
 	// self.nextthink2 = time + 0.3; // just after PlaceItem
 	self.set (&qfields::nextthink2, G->time + 0.300000012f);
 	// };
@@ -1956,7 +1964,7 @@ void VR_PickupObj_Place (Ent self)
 		return;
 	}
 	// if(self.think == PlaceItem)
-	if (self->think == G->PlaceItem)
+	if (self->think == game::Fn (fnum::PlaceItem))
 	{
 		// self.nextthink2 = time + 0.05;
 		self.set (&qfields::nextthink2, G->time + 0.0500000007f);
@@ -2062,17 +2070,17 @@ void VR_PickupObj_Place (Ent self)
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
 	qc::SetThrownWeaponDisappearOnHit (self, 0.0f);
 	// self.think = forcegrabbable_item_think;
-	self.set (&qfields::think, G->forcegrabbable_item_think);
+	self.set (&qfields::think, game::Fn (fnum::forcegrabbable_item_think));
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// self.touch = forcegrabbable_touch;
-	self.set (&qfields::touch, G->forcegrabbable_touch);
+	self.set (&qfields::touch, game::Fn (fnum::forcegrabbable_touch));
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// VR_Carry_Setup(self);
 	qc::VR_Carry_Setup (self);
 	// self.handtouch = VR_PickupObj_Handtouch;
-	self.set (&qfields::handtouch, G->VR_PickupObj_Handtouch);
+	self.set (&qfields::handtouch, game::Fn (fnum::VR_PickupObj_Handtouch));
 	// self.vr_wearable = self.vr_pickup_obj == QVR_PICKUPOBJ_ARMOUR;
 	self.set (&qfields::vr_wearable, self->vr_pickup_obj == qk::QVR_PICKUPOBJ_ARMOUR);
 	// if(self.vr_wear_floats)
@@ -2105,7 +2113,7 @@ void impl_equipment_armor (Ent self, float xSkin)
 	// impl_equipment_item("progs/armor.mdl", 20);
 	qc::impl_equipment_item (self, qstr::progs_armor_mdl, 20.0f);
 	// self.handtouch = armor_touch;
-	self.set (&qfields::handtouch, G->armor_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::armor_touch));
 	// self.skin = xSkin;
 	self.set (&qfields::skin, xSkin);
 	// setsize(self, '-11 -11 0', '11 11 31');
@@ -2574,9 +2582,9 @@ void impl_weapon_item (Ent self, Str xModelName, float xWeaponId)
 	// self.netname = WeaponIdToWeaponName(self.weapon);
 	self.set (&qfields::netname, qc::WeaponIdToWeaponName (self->weapon));
 	// self.handtouch = weapon_touch;
-	self.set (&qfields::handtouch, G->weapon_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::weapon_touch));
 	// self.think2 = weapon_item_think;
-	self.set (&qfields::think2, G->weapon_item_think);
+	self.set (&qfields::think2, game::Fn (fnum::weapon_item_think));
 	// self.nextthink2 = time + 0.05;
 	self.set (&qfields::nextthink2, G->time + 0.0500000007f);
 	// setsize(self, '-8 -8 -4', '8 8 38');
@@ -3094,11 +3102,11 @@ void MakeItemGrabbable (Ent self)
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
 	qc::SetThrownWeaponDisappearOnHit (self, 0.0f);
 	// self.think = forcegrabbable_item_think;
-	self.set (&qfields::think, G->forcegrabbable_item_think);
+	self.set (&qfields::think, game::Fn (fnum::forcegrabbable_item_think));
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// self.touch = forcegrabbable_touch;
-	self.set (&qfields::touch, G->forcegrabbable_touch);
+	self.set (&qfields::touch, game::Fn (fnum::forcegrabbable_touch));
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// VR_Carry_Setup(self);
@@ -3169,7 +3177,7 @@ void impl_item_ammo_pickup (Ent self,
 		return;
 	}
 	// self.handtouch = ammo_touch;
-	self.set (&qfields::handtouch, G->ammo_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::ammo_touch));
 	// if(self.spawnflags & WEAPON_BIG2)
 	if ((float)((int)self->spawnflags & (int)qk::WEAPON_BIG2) != 0.0f)
 	{
@@ -3208,7 +3216,7 @@ void impl_item_ammo_pickup (Ent self,
 	// StartItem();
 	qc::StartItem (self);
 	// self.think2 = AfterPlacementAmmoBox;
-	self.set (&qfields::think2, G->AfterPlacementAmmoBox);
+	self.set (&qfields::think2, game::Fn (fnum::AfterPlacementAmmoBox));
 	// self.nextthink2 = time + 0.75;
 	self.set (&qfields::nextthink2, G->time + 0.75f);
 	// }
@@ -3520,7 +3528,7 @@ void item_key1 (Ent self)
 	}
 	qc::key_setsounds (self);
 	// self.handtouch = key_touch;
-	self.set (&qfields::handtouch, G->key_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::key_touch));
 	// self.vr_itemId = IID_KEY1;
 	self.set (&qfields::vr_itemId, qk::IID_KEY1);
 	// setsize(self, '-8 -8 -24', '8 8 32');
@@ -3590,7 +3598,7 @@ void item_key2 (Ent self)
 	}
 	qc::key_setsounds (self);
 	// self.handtouch = key_touch;
-	self.set (&qfields::handtouch, G->key_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::key_touch));
 	// self.vr_itemId = IID_KEY2;
 	self.set (&qfields::vr_itemId, qk::IID_KEY2);
 	// setsize(self, '-8 -8 -24', '8 8 32');
@@ -3692,7 +3700,7 @@ void item_sigil (Ent self)
 		bi::setmodel (self, qstr::progs_end4_mdl);
 	}
 	// self.handtouch = sigil_touch;
-	self.set (&qfields::handtouch, G->sigil_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::sigil_touch));
 	// self.netname = "rune";
 	self.set (&qfields::netname, qstr::rune);
 	// setsize(self, '-16 -16 -24', '16 16 32');
@@ -3789,7 +3797,7 @@ void powerup_touch ()
 			// self.nextthink = time + 30;
 			game::self ().set (&qfields::nextthink, G->time + 30.0f);
 			// self.think = random_regen;
-			game::self ().set (&qfields::think, G->random_regen);
+			game::self ().set (&qfields::think, game::Fn (fnum::random_regen));
 			// else
 			// if((self.classname == "item_artifact_invulnerability") ||
 		}
@@ -3798,7 +3806,7 @@ void powerup_touch ()
 			// the powerup table's wait (VR_Powerup_Respawn: 5 min for the pentagram and the ring, else 60 s)
 			game::self ().set (&qfields::nextthink, G->time + qc::VR_Powerup_Respawn (G->self));
 			// self.think = SUB_regen;
-			game::self ().set (&qfields::think, G->SUB_regen);
+			game::self ().set (&qfields::think, game::Fn (fnum::SUB_regen));
 			// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		}
 	}
@@ -3825,7 +3833,7 @@ void item_artifact_invulnerability (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_artifact_invulnerability);
 	// self.handtouch = powerup_touch;
-	self.set (&qfields::handtouch, G->powerup_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::powerup_touch));
 	// precache_model("progs/invulner.mdl");
 	bi::precache_model (qstr::progs_invulner_mdl);
 	// precache_sound("items/protect.wav");
@@ -3865,7 +3873,7 @@ void item_artifact_envirosuit (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_artifact_envirosuit);
 	// self.handtouch = powerup_touch;
-	self.set (&qfields::handtouch, G->powerup_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::powerup_touch));
 	// precache_model("progs/suit.mdl");
 	bi::precache_model (qstr::progs_suit_mdl);
 	// precache_sound("items/suit.wav");
@@ -3905,7 +3913,7 @@ void item_artifact_invisibility (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_artifact_invisibility);
 	// self.handtouch = powerup_touch;
-	self.set (&qfields::handtouch, G->powerup_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::powerup_touch));
 	// precache_model("progs/invisibl.mdl");
 	bi::precache_model (qstr::progs_invisibl_mdl);
 	// precache_sound("items/inv1.wav");
@@ -3945,7 +3953,7 @@ void item_artifact_super_damage (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_artifact_super_damage);
 	// self.handtouch = powerup_touch;
-	self.set (&qfields::handtouch, G->powerup_touch);
+	self.set (&qfields::handtouch, game::Fn (fnum::powerup_touch));
 	// precache_model("progs/quaddama.mdl");
 	bi::precache_model (qstr::progs_quaddama_mdl);
 	// precache_sound("items/damage.wav");
@@ -4368,7 +4376,7 @@ void Backpack_Setup (Ent item, float scaleFactor)
 	// item.model_offset = '0 120 0';
 	item.set (&qfields::model_offset, glm::vec3 (0.0f, 120.0f, 0.0f));
 	// item.handtouch = BackpackTouch;
-	item.set (&qfields::handtouch, G->BackpackTouch);
+	item.set (&qfields::handtouch, game::Fn (fnum::BackpackTouch));
 	// MakeGrabbable(item);
 	qc::MakeGrabbable (item);
 	// item.solid = SOLID_NOT_BUT_TOUCHABLE;
@@ -4380,11 +4388,11 @@ void Backpack_Setup (Ent item, float scaleFactor)
 	// SetThrownWeaponDisappearOnHit(item, FALSE);
 	qc::SetThrownWeaponDisappearOnHit (item, 0.0f);
 	// item.think = backpack_think; // no deathmatch return: it has no place of its own
-	item.set (&qfields::think, G->backpack_think);
+	item.set (&qfields::think, game::Fn (fnum::backpack_think));
 	// item.nextthink = time + 0.02;
 	item.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// item.touch = forcegrabbable_touch;
-	item.set (&qfields::touch, G->forcegrabbable_touch);
+	item.set (&qfields::touch, game::Fn (fnum::forcegrabbable_touch));
 	// item.owner = world;
 	item.set (&qfields::owner, G->world);
 	// item.throwhit = QVR_THROWHIT_HIT;
@@ -4403,7 +4411,7 @@ void Backpack_Setup (Ent item, float scaleFactor)
 	// item.nextthink2 = time + 120;    // remove after 2 minutes
 	item.set (&qfields::nextthink2, G->time + 120.0f);
 	// item.think2 = SUB_Remove;
-	item.set (&qfields::think2, G->SUB_Remove);
+	item.set (&qfields::think2, game::Fn (fnum::SUB_Remove));
 	// VR_Carry_Setup(item);
 	qc::VR_Carry_Setup (item);
 	// };

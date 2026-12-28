@@ -28,11 +28,6 @@ struct qgv_rogue_teamplay
 	float cvarh_teamplay; // 1452
 	int _1453[20369];
 	float nextteamupdtime; // 21822
-	int _21823[14];
-	game::Fn TeamFlagTouch; // 21837
-	game::Fn TeamFlagBaseTouch; // 21838
-	game::Fn TeamFlagThink; // 21839
-	game::Fn place_flag; // 21840
 };
 
 #endif

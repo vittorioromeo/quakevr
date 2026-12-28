@@ -192,7 +192,7 @@ void play_sound_triggered (Ent self)
 		}
 		// self.use = play_sound_use;
 	}
-	self.set (&qfields::use, G->play_sound_use);
+	self.set (&qfields::use, game::Fn (fnum::play_sound_use));
 	// };
 }
 
@@ -238,7 +238,7 @@ void play_sound (Ent self)
 		self.set (&qfields::delay, 2.0f);
 	}
 	// self.think = PlaySoundThink;
-	self.set (&qfields::think, G->PlaySoundThink);
+	self.set (&qfields::think, game::Fn (fnum::PlaySoundThink));
 	// t = self.wait * random();
 	t0 = self->wait;
 	t = t0 * qbi::random ();
@@ -554,7 +554,7 @@ void effect_teleport (Ent self)
 	// precache_sound("misc/r_tele1.wav");
 	bi::precache_sound (qstr::misc_r_tele1_wav);
 	// self.use = effect_teleport_use;
-	self.set (&qfields::use, G->effect_teleport_use);
+	self.set (&qfields::use, game::Fn (fnum::effect_teleport_use));
 	// };
 }
 
@@ -713,7 +713,7 @@ void effect_finale (Ent self)
 	// self.angles = self.mangle;
 	self.set (&qfields::angles, self->mangle);
 	// self.use = effect_finale_use;
-	self.set (&qfields::use, G->effect_finale_use);
+	self.set (&qfields::use, game::Fn (fnum::effect_finale_use));
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// };
@@ -740,7 +740,7 @@ void info_startendtext (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_startendtext);
 	// self.use = info_startendtext_use;
-	self.set (&qfields::use, G->info_startendtext_use);
+	self.set (&qfields::use, game::Fn (fnum::info_startendtext_use));
 	// };
 }
 } // namespace qc

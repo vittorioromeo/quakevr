@@ -31,11 +31,7 @@ struct qgv_ad_ad_mon_bossnour
 	float ad_enemy_vis; // 24011
 	int _24012[1];
 	float ad_enemy_range; // 24013
-	int _24014[10];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[859];
+	int _24014[872];
 	int ad_MODEL_PROJ_NOUR1; // 24886
 	int ad_MODEL_PROJ_NOUR2B; // 24887
 	int ad_MODEL_PROJ_NOUR2P; // 24888
@@ -44,37 +40,6 @@ struct qgv_ad_ad_mon_bossnour
 	int ad_MODEL_PROJ_WIZ; // 24901
 	int _24902[64];
 	int ad_SBURST_POISON; // 24966
-	int _24967[10723];
-	game::Fn ad_NourCheckAttack; // 35690
-	game::Fn ad_nour_stand1; // 35691
-	int _35692[10];
-	game::Fn ad_nour_walk1; // 35702
-	int _35703[10];
-	game::Fn ad_nour_slideframe; // 35713
-	game::Fn ad_nour_slide1; // 35714
-	game::Fn ad_nour_runframe; // 35715
-	game::Fn ad_nour_run1; // 35716
-	int _35717[4];
-	game::Fn ad_nour_atta1; // 35721
-	int _35722[12];
-	game::Fn ad_nour_attb1; // 35734
-	int _35735[16];
-	game::Fn ad_Spawn_NourFog; // 35751
-	int _35752[3];
-	game::Fn ad_nour_attc1; // 35755
-	int _35756[22];
-	game::Fn ad_nour_paina1; // 35778
-	int _35779[5];
-	game::Fn ad_nour_painb1; // 35784
-	int _35785[8];
-	game::Fn ad_nour_pain; // 35793
-	int _35794[1];
-	game::Fn ad_nour_die1; // 35795
-	int _35796[8];
-	game::Fn ad_nour_die; // 35804
-	int _35805[3];
-	game::Fn ad_nour_revealframe; // 35808
-	game::Fn ad_nour_awake; // 35809
 };
 
 #endif

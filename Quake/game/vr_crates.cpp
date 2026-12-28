@@ -94,6 +94,11 @@ constexpr int VR_Crate_Setup = 1603;
 constexpr int vr_crate = 1604;
 constexpr int vr_barrel = 1605;
 constexpr int VR_Crates_Frame = 1606;
+constexpr int SUB_Null = 879;
+constexpr int SUB_Remove = 881;
+constexpr int MG_func_explode_die = 1777;
+constexpr int barrel_explode = 2417;
+constexpr int forcegrabbable_touch = 3016;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -301,12 +306,12 @@ float VR_Prop_Metal (Ent e)
 	int t0;
 	// The expansions' explosive boxes: the rerelease's brush box (func_explode: Dimensions of the Past, Dimension of the
 	// Machine) and Arcane Dimensions' (ad_misc_explobox*: its explobox class).
-	if (E (e)->th_die == G->MG_func_explode_die || (6650.0f != 0.0f && E (e)->ad_classtype == 6650.0f))
+	if (E (e)->th_die == game::Fn (fnum::MG_func_explode_die) || (6650.0f != 0.0f && E (e)->ad_classtype == 6650.0f))
 	{
 		return 1.0f;
 	}
 	// return e.th_die == barrel_explode || e.classname == "explo_box" || e.classname == "misc_explobox" ||
-	t0 = QI (E (e)->th_die == G->barrel_explode);
+	t0 = QI (E (e)->th_die == game::Fn (fnum::barrel_explode));
 	if (!t0)
 	{
 		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::explo_box));
@@ -1057,7 +1062,7 @@ void VR_SolidProp_Setup (Ent e)
 	QCPP_VM ();
 	constexpr float movetypeToss = 6.0f; // MOVETYPE_TOSS
 	constexpr float solidBbox = 2.0f; // SOLID_BBOX
-	e.set (&qfields::handtouch, G->SUB_Null); // nothing to take (VR_Carry_Setup keeps it as carry_use)
+	e.set (&qfields::handtouch, game::Fn (fnum::SUB_Null)); // nothing to take (VR_Carry_Setup keeps it as carry_use)
 	qc::VR_Carry_Setup (e);
 	e.set (&qfields::movetype, movetypeToss);
 	e.set (&qfields::solid, solidBbox);
@@ -1080,7 +1085,7 @@ void VR_LightProp_Setup (Ent e)
 	// FL_FORCEGRABBABLE | FL_EASYHANDTOUCH
 	e.set (&qfields::flags,
 	       (float)((int)(float)((int)E (e)->flags | (int)qk::FL_FORCEGRABBABLE) | (int)qk::FL_EASYHANDTOUCH));
-	e.set (&qfields::handtouch, G->SUB_Null); // nothing to take (VR_Carry_Setup keeps it as carry_use)
+	e.set (&qfields::handtouch, game::Fn (fnum::SUB_Null)); // nothing to take (VR_Carry_Setup keeps it as carry_use)
 	e.set (&qfields::throwhit, throwhitHit);
 	e.set (&qfields::owner, G->world);
 	qc::SetThrownWeaponDealDamage (e, 0.0f);
@@ -1099,12 +1104,12 @@ void VR_DoorBit_Setup (Ent e, float xSolid)
 	if (xSolid != 0.0f)
 	{
 		qc::VR_SolidProp_Setup (e);
-		e.set (&qfields::vr_impact, G->VR_SolidProp_Impact);
+		e.set (&qfields::vr_impact, game::Fn (fnum::VR_SolidProp_Impact));
 	}
 	else
 	{
 		qc::VR_LightProp_Setup (e);
-		e.set (&qfields::touch, G->forcegrabbable_touch);
+		e.set (&qfields::touch, game::Fn (fnum::forcegrabbable_touch));
 	}
 	bi::setorigin (e, E (e)->origin); // (linked as it is now)
 }
@@ -1688,15 +1693,15 @@ void VR_CratePiece_Gone (Ent xPiece)
 	// xPiece.takedamage = DAMAGE_NO;
 	xPiece.set (&qfields::takedamage, 0.0f);
 	// xPiece.th_die = SUB_Null;
-	xPiece.set (&qfields::th_die, G->SUB_Null);
+	xPiece.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// xPiece.vr_cratekind = 0;
 	xPiece.set (&qfields::vr_cratekind, 0.0f);
 	// xPiece.touch = SUB_Null;
-	xPiece.set (&qfields::touch, G->SUB_Null);
+	xPiece.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// xPiece.handtouch = SUB_Null;
-	xPiece.set (&qfields::handtouch, G->SUB_Null);
+	xPiece.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// xPiece.vr_wpntouch = SUB_Null;
-	xPiece.set (&qfields::vr_wpntouch, G->SUB_Null);
+	xPiece.set (&qfields::vr_wpntouch, game::Fn (fnum::SUB_Null));
 	// xPiece.flags = xPiece.flags - (xPiece.flags & FL_FORCEGRABBABLE);
 	t0 = QI (E (xPiece)->flags - (float)((int)E (xPiece)->flags & (int)qk::FL_FORCEGRABBABLE));
 	xPiece.set (&qfields::flags, QF (t0));
@@ -1719,7 +1724,7 @@ void VR_CratePiece_Gone (Ent xPiece)
 	// setorigin(xPiece, xPiece.origin);
 	bi::setorigin (xPiece, E (xPiece)->origin);
 	// xPiece.think = SUB_Remove;
-	xPiece.set (&qfields::think, G->SUB_Remove);
+	xPiece.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// xPiece.nextthink = time + 0.1;
 	xPiece.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -2051,19 +2056,19 @@ void VR_CratePiece_Setup (Ent p)
 	// thing that deals no damage of its own and stays, VR_Carry_Setup: the light props' one)
 	qc::VR_LightProp_Setup (p);
 	// p.touch = VR_CratePiece_Touch;
-	p.set (&qfields::touch, G->VR_CratePiece_Touch);
+	p.set (&qfields::touch, game::Fn (fnum::VR_CratePiece_Touch));
 	// p.vr_impact = VR_CratePiece_Impact;
-	p.set (&qfields::vr_impact, G->VR_CratePiece_Impact);
+	p.set (&qfields::vr_impact, game::Fn (fnum::VR_CratePiece_Impact));
 	// p.health = 1;
 	p.set (&qfields::health, 1.0f);
 	// p.takedamage = DAMAGE_NO; // armed in a moment (VR_CratePiece_Think)
 	p.set (&qfields::takedamage, 0.0f);
 	// p.th_die = VR_CratePiece_Die;
-	p.set (&qfields::th_die, G->VR_CratePiece_Die);
+	p.set (&qfields::th_die, game::Fn (fnum::VR_CratePiece_Die));
 	// p.vr_crate_born = time;
 	p.set (&qfields::vr_crate_born, G->time);
 	// p.think = VR_CratePiece_Think;
-	p.set (&qfields::think, G->VR_CratePiece_Think);
+	p.set (&qfields::think, game::Fn (fnum::VR_CratePiece_Think));
 	// p.nextthink = time + 0.15;
 	p.set (&qfields::nextthink, G->time + 0.150000006f);
 	// };
@@ -2540,7 +2545,7 @@ void VR_Crate_Break ()
 	// crate.takedamage = DAMAGE_NO;
 	Ent (crate).set (&qfields::takedamage, 0.0f);
 	// crate.th_die = SUB_Null;
-	Ent (crate).set (&qfields::th_die, G->SUB_Null);
+	Ent (crate).set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// crate.vr_blocksight = 0;
 	Ent (crate).set (&qfields::vr_blocksight, 0.0f);
 	// crate.vr_rigid = 0;
@@ -2578,7 +2583,7 @@ void VR_Crate_Break ()
 	// crate.classname = "vr_crate_broken";
 	Ent (crate).set (&qfields::classname, qstr::vr_crate_broken);
 	// crate.think = SUB_Remove;
-	Ent (crate).set (&qfields::think, G->SUB_Remove);
+	Ent (crate).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// crate.nextthink = time + 0.1;
 	Ent (crate).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -2632,7 +2637,7 @@ void VR_Crate_Setup (Ent e, float kind)
 	// (handtouch, VR_Carry_Setup, MOVETYPE_TOSS, SOLID_BBOX, vr_rigid 2, carry_solid, carry_rigid: the solid props' one)
 	qc::VR_SolidProp_Setup (e);
 	// e.vr_impact = VR_Crate_Impact;
-	e.set (&qfields::vr_impact, G->VR_Crate_Impact);
+	e.set (&qfields::vr_impact, game::Fn (fnum::VR_Crate_Impact));
 	// e.velocity = '0 0 0';
 	e.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// float h = VR_Crate_FullHealth(e);
@@ -2652,9 +2657,9 @@ void VR_Crate_Setup (Ent e, float kind)
 	}
 	e.set (&qfields::takedamage, ternary);
 	// e.th_die = VR_Crate_Break;
-	e.set (&qfields::th_die, G->VR_Crate_Break);
+	e.set (&qfields::th_die, game::Fn (fnum::VR_Crate_Break));
 	// e.th_pain = VR_Crate_Pain;
-	e.set (&qfields::th_pain, G->VR_Crate_Pain);
+	e.set (&qfields::th_pain, game::Fn (fnum::VR_Crate_Pain));
 	// setorigin(e, e.origin); // (linked as solid)
 	bi::setorigin (e, E (e)->origin);
 	// };

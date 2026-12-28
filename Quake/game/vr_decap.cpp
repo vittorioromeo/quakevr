@@ -84,6 +84,8 @@ constexpr int VR_Decap_HeadQuadArm = 3386;
 constexpr int VR_Gore_Print = 3387;
 constexpr int VR_Decap_Sweep = 3388;
 constexpr int VR_Decap_DebugFrame = 3389;
+constexpr int SUB_Null = 879;
+constexpr int HeadThink = 2570;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1521,7 +1523,7 @@ void VR_Decap_After (Ent targ)
 		}
 		else
 		{
-			targ.set (&qfields::th_die, G->VR_Decap_ZombieDie);
+			targ.set (&qfields::th_die, game::Fn (fnum::VR_Decap_ZombieDie));
 			// Killed(targ, by); (sysdmg, A Damage 12: the kill tail too: T_Kill)
 			qc::T_Kill (targ, Ent (by), Ent (by), 1.0f);
 			// vr_decap_ent = world;
@@ -1585,7 +1587,7 @@ Ent VR_Decap_ThrowHead (Ent c, Str m, glm::vec3 xAt, glm::vec3 xAng, glm::vec3 x
 	// h.gorging = TRUE;
 	Ent (h).set (&qfields::gorging, 1.0f);
 	// h.think = HeadThink;
-	Ent (h).set (&qfields::think, G->HeadThink);
+	Ent (h).set (&qfields::think, game::Fn (fnum::HeadThink));
 	// h.nextthink = time + 1.5;
 	Ent (h).set (&qfields::nextthink, G->time + 1.5f);
 	// VR_MakeGibGrabbable(h);
@@ -1922,7 +1924,7 @@ void VR_Decap_Effects (Ent e, glm::vec3 xVel, float xHow)
 		// f.vr_limb_bone = -1; // (the neck)
 		Ent (f).set (&qfields::vr_limb_bone, -1.0f);
 		// f.think = VR_Decap_FountainThink;
-		Ent (f).set (&qfields::think, G->VR_Decap_FountainThink);
+		Ent (f).set (&qfields::think, game::Fn (fnum::VR_Decap_FountainThink));
 		// f.nextthink = time;
 		Ent (f).set (&qfields::nextthink, G->time);
 	}
@@ -2074,7 +2076,7 @@ void VR_Decap_Killed (Ent e)
 	if (QF (t0) || t1)
 	{
 		// e.th_die = VR_Decap_ZombieDie; // (a mummy's death always gibs it: mummy_die)
-		e.set (&qfields::th_die, G->VR_Decap_ZombieDie);
+		e.set (&qfields::th_die, game::Fn (fnum::VR_Decap_ZombieDie));
 	}
 	// };
 }
@@ -2085,7 +2087,7 @@ void VR_Decap_ZombieDie (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_ZombieDie);
 	// self.think = SUB_Null;
-	self.set (&qfields::think, G->SUB_Null);
+	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
 	// self.inpain = 0;

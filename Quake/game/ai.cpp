@@ -151,7 +151,7 @@ void movetarget_f (Ent self)
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = t_movetarget;
-	self.set (&qfields::touch, G->t_movetarget);
+	self.set (&qfields::touch, game::Fn (fnum::t_movetarget));
 	// setsize(self, '-8 -8 -8', '8 8 8');
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
 	// }
@@ -343,7 +343,7 @@ void followtarget_f (Ent self)
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = t_followtarget;
-	self.set (&qfields::touch, G->t_followtarget);
+	self.set (&qfields::touch, game::Fn (fnum::t_followtarget));
 	// setmodel(self, self.model);  // set size and link into world
 	bi::setmodel (self, self->model);
 	// self.movetype = MOVETYPE_NONE;
@@ -379,7 +379,7 @@ void path_follow2 (Ent self)
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = t_followtarget;
-	self.set (&qfields::touch, G->t_followtarget);
+	self.set (&qfields::touch, game::Fn (fnum::t_followtarget));
 	// setsize(self, '-8 -8 -8', '8 8 8');
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
 	// };

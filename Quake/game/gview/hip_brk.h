@@ -14,14 +14,6 @@ struct qgv_hip_brk
 	int _681[1];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
-	int _684[4830];
-	game::Fn SUB_Null; // 5514
-	game::Fn SUB_NullPain; // 5515
-	game::Fn SUB_Remove; // 5516
-	int _5517[14607];
-	game::Fn damagethreshold_killed; // 20124
-	game::Fn damagethreshold_pain; // 20125
-	game::Fn breakablewallwithrubble_killed; // 20126
 };
 
 #endif

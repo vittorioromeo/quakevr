@@ -20,50 +20,6 @@ struct qgv_dwell_dw_monsters
 	glm::vec3 v_right; // 65
 	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4880];
-	game::Fn SUB_Null; // 5514
-	int _5515[6635];
-	game::Fn OgreGrenadeTouch; // 12150
-	game::Fn OgreGrenadeExplode; // 12151
-	int _12152[38279];
-	game::Fn DW_Lie; // 50431
-	game::Fn DW_Run; // 50432
-	int _50433[8];
-	game::Fn DW_BruteCheckAttack; // 50441
-	game::Fn DW_ConstructCheckAttack; // 50442
-	int _50443[41];
-	game::Fn dw_kami_stand; // 50484
-	game::Fn dw_kami_explode; // 50485
-	game::Fn dw_kami_die; // 50486
-	int _50487[1];
-	game::Fn dw_kami_runev; // 50488
-	game::Fn dw_kami_run; // 50489
-	game::Fn dw_kami_pain; // 50490
-	game::Fn dw_kami_walk; // 50491
-	game::Fn dw_brute_standev; // 50492
-	game::Fn dw_brute_stand; // 50493
-	game::Fn dw_brute_walk; // 50494
-	game::Fn dw_brute_run; // 50495
-	int _50496[2];
-	game::Fn dw_brute_grenaev; // 50498
-	game::Fn dw_brute_grenbev; // 50499
-	game::Fn dw_brute_missile; // 50500
-	game::Fn dw_brute_meleeev; // 50501
-	game::Fn dw_brute_melee; // 50502
-	game::Fn dw_brute_pain; // 50503
-	game::Fn dw_brute_dieev; // 50504
-	game::Fn dw_brute_die; // 50505
-	game::Fn dw_exca_stand; // 50506
-	game::Fn dw_exca_walk; // 50507
-	game::Fn dw_exca_run; // 50508
-	game::Fn dw_exca_fireev; // 50509
-	game::Fn dw_exca_missile; // 50510
-	game::Fn dw_exca_die; // 50511
-	game::Fn dw_exca_divetouch; // 50512
-	game::Fn dw_exca_diveev; // 50513
-	game::Fn dw_exca_diveloop; // 50514
-	game::Fn dw_exca_dive; // 50515
-	game::Fn dw_exca_pain; // 50516
 };
 
 #endif

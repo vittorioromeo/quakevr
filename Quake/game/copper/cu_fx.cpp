@@ -105,6 +105,9 @@ constexpr int cu_target_fade_hold = 22772;
 constexpr int cu_target_fade_init = 22773;
 constexpr int cu_target_fade = 22774;
 constexpr int cu_SUB_Remove = 21829;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_SUB_RemoveSoon = 21830;
+constexpr int cu_teleport_flasher = 22451;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -226,11 +229,11 @@ void cu_BecomeBlast (Ent self, float cu_blasttype)
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = cu_SUB_Null;
-	self.set (&qfields::touch, G->cu_SUB_Null);
+	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// cu_s_explode1 ();
-	game::playFrame (G->cu_s_explode1);
+	game::playFrame (game::Fn (fnum::cu_s_explode1));
 	// }
 }
 
@@ -284,7 +287,7 @@ Ent cu_kaboom (glm::vec3 cu_org, float cu_damg, Ent cu_parent, float)
 	// cu_boom.nextthink = time;
 	Ent (cu_boom).set (&qfields::nextthink, G->time);
 	// cu_boom.think = cu_BecomeExplosion;
-	Ent (cu_boom).set (&qfields::think, G->cu_BecomeExplosion);
+	Ent (cu_boom).set (&qfields::think, game::Fn (fnum::cu_BecomeExplosion));
 	// if (cu_damg > 0) cu_T_RadiusDamage (cu_boom, cu_parent, cu_damg, cu_boom, cu_DMGTYPE_EXPLOSION);
 	if (cu_damg > 0.0f)
 	{
@@ -652,7 +655,7 @@ void cu_particlefield_use (Ent self)
 		// self.cu_cnt = 0;
 		self.set (&qfields::cu_cnt, 0.0f);
 		// self.think = cu_particlefield_think;
-		self.set (&qfields::think, G->cu_particlefield_think);
+		self.set (&qfields::think, game::Fn (fnum::cu_particlefield_think));
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// }
@@ -713,9 +716,9 @@ void cu_misc_particlefield_box (Ent self)
 		return;
 	}
 	// self.think = cu_particlefield_think;
-	self.set (&qfields::think, G->cu_particlefield_think);
+	self.set (&qfields::think, game::Fn (fnum::cu_particlefield_think));
 	// self.use = cu_particlefield_use;
-	self.set (&qfields::use, G->cu_particlefield_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_particlefield_use));
 	// if (!self.speed)
 	if (!QI (self->speed))
 	{
@@ -806,7 +809,7 @@ void cu_misc_particlefield_box (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::cu_PFIELD_START_ON) != 0.0f)
 	{
 		// self.think = cu_particlefield_use;
-		self.set (&qfields::think, G->cu_particlefield_use);
+		self.set (&qfields::think, game::Fn (fnum::cu_particlefield_use));
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 	}
@@ -1069,7 +1072,7 @@ void cu_screenshake_use (Ent self)
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// self.think = cu_screenshake_think;
-	self.set (&qfields::think, G->cu_screenshake_think);
+	self.set (&qfields::think, game::Fn (fnum::cu_screenshake_think));
 	// }
 }
 
@@ -1127,7 +1130,7 @@ void cu_target_screenshake (Ent self)
 		self.set (&qfields::cu_strength, 1.0f);
 	}
 	// self.use = cu_screenshake_use;
-	self.set (&qfields::use, G->cu_screenshake_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_screenshake_use));
 	// }
 }
 
@@ -1234,7 +1237,7 @@ void cu_target_explosion_use (Ent self)
 		// setorigin(cu_bewm, self.origin + cu_offset);
 		bi::setorigin (Ent (cu_bewm), self->origin + cu_offset);
 		// cu_bewm.think = cu_target_explosion_go;
-		Ent (cu_bewm).set (&qfields::think, G->cu_target_explosion_go);
+		Ent (cu_bewm).set (&qfields::think, game::Fn (fnum::cu_target_explosion_go));
 		// cu_bewm.enemy = self.enemy;
 		Ent (cu_bewm).set (&qfields::enemy, self->enemy);
 		// cu_bewm.spawnflags = self.spawnflags;
@@ -1277,7 +1280,7 @@ void cu_target_explosion_use (Ent self)
 		// setorigin(cu_bewm, self.origin + cu_offset);
 		bi::setorigin (Ent (cu_bewm), self->origin + cu_offset);
 		// cu_bewm.think = cu_target_explosion_go;
-		Ent (cu_bewm).set (&qfields::think, G->cu_target_explosion_go);
+		Ent (cu_bewm).set (&qfields::think, game::Fn (fnum::cu_target_explosion_go));
 		// cu_bewm.enemy = self.enemy;
 		Ent (cu_bewm).set (&qfields::enemy, self->enemy);
 		// cu_bewm.spawnflags = self.spawnflags;
@@ -1325,7 +1328,7 @@ void cu_target_explosion (Ent self)
 	// self.count = cu_zeroconvertdefault(self.count, 1);
 	self.set (&qfields::count, qc::cu_zeroconvertdefault (self->count, 1.0f));
 	// self.use = cu_target_explosion_use;
-	self.set (&qfields::use, G->cu_target_explosion_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_explosion_use));
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -1388,7 +1391,7 @@ void cu_target_telefog_use (Ent self)
 		// setorigin(cu_tfog, self.origin + cu_offset);
 		bi::setorigin (Ent (cu_tfog), self->origin + cu_offset);
 		// cu_tfog.think = cu_teleport_flasher;
-		Ent (cu_tfog).set (&qfields::think, G->cu_teleport_flasher);
+		Ent (cu_tfog).set (&qfields::think, game::Fn (fnum::cu_teleport_flasher));
 		// cu_tfog.nextthink = time;
 		Ent (cu_tfog).set (&qfields::nextthink, G->time);
 		// return;
@@ -1423,7 +1426,7 @@ void cu_target_telefog_use (Ent self)
 		// setorigin(cu_tfog, self.origin + cu_offset);
 		bi::setorigin (Ent (cu_tfog), self->origin + cu_offset);
 		// cu_tfog.think = cu_teleport_flasher;
-		Ent (cu_tfog).set (&qfields::think, G->cu_teleport_flasher);
+		Ent (cu_tfog).set (&qfields::think, game::Fn (fnum::cu_teleport_flasher));
 		// cu_tfog.nextthink = time + cu_tnext;
 		Ent (cu_tfog).set (&qfields::nextthink, G->time + cu_tnext);
 		// cu_tnext += self.wait + self.cu_rand * random();
@@ -1462,7 +1465,7 @@ void cu_target_telefog (Ent self)
 	// self.count = cu_zeroconvertdefault(self.count, 1);
 	self.set (&qfields::count, qc::cu_zeroconvertdefault (self->count, 1.0f));
 	// self.use = cu_target_telefog_use;
-	self.set (&qfields::use, G->cu_target_telefog_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_telefog_use));
 	// if (!self.wait)
 	if (!QI (self->wait))
 	{
@@ -1602,7 +1605,7 @@ void cu_bubble_bob (Ent self)
 	// self.nextthink = time + 0.25;
 	self.set (&qfields::nextthink, G->time + 0.25f);
 	// self.think = cu_bubble_bob;
-	self.set (&qfields::think, G->cu_bubble_bob);
+	self.set (&qfields::think, game::Fn (fnum::cu_bubble_bob));
 	// }
 }
 
@@ -1631,9 +1634,9 @@ Ent cu_bubble_spawn (glm::vec3 cu_org)
 	// cu_bubble.nextthink = time + 0.25;
 	Ent (cu_bubble).set (&qfields::nextthink, G->time + 0.25f);
 	// cu_bubble.think = cu_bubble_bob;
-	Ent (cu_bubble).set (&qfields::think, G->cu_bubble_bob);
+	Ent (cu_bubble).set (&qfields::think, game::Fn (fnum::cu_bubble_bob));
 	// cu_bubble.touch = cu_SUB_RemoveSoon;
-	Ent (cu_bubble).set (&qfields::touch, G->cu_SUB_RemoveSoon);
+	Ent (cu_bubble).set (&qfields::touch, game::Fn (fnum::cu_SUB_RemoveSoon));
 	// cu_bubble.classname = "bubble";
 	Ent (cu_bubble).set (&qfields::classname, qstr::bubble);
 	// if (random() < 0.2)
@@ -1666,7 +1669,7 @@ void cu_make_bubbles (Ent self)
 	F (OFS_RETURN) = qbi::random ();
 	self.set (&qfields::nextthink, (G->time + F (OFS_RETURN)) + 0.5f);
 	// self.think = cu_make_bubbles;
-	self.set (&qfields::think, G->cu_make_bubbles);
+	self.set (&qfields::think, game::Fn (fnum::cu_make_bubbles));
 	// };
 }
 
@@ -1729,7 +1732,7 @@ void cu_air_bubbles_think (Ent self)
 	t0 = (G->time + (F (OFS_RETURN) * self->healamount)) + self->wait;
 	self.set (&qfields::nextthink, t0);
 	// self.think = cu_air_bubbles_think;
-	self.set (&qfields::think, G->cu_air_bubbles_think);
+	self.set (&qfields::think, game::Fn (fnum::cu_air_bubbles_think));
 	// }
 }
 
@@ -1770,7 +1773,7 @@ void cu_air_bubbles_use (Ent self)
 	if (self->state != 0.0f)
 	{
 		// self.think = cu_air_bubbles_think;
-		self.set (&qfields::think, G->cu_air_bubbles_think);
+		self.set (&qfields::think, game::Fn (fnum::cu_air_bubbles_think));
 		// self.nextthink = time + random() * self.cu_rand + self.wait;
 		F (OFS_RETURN) = qbi::random ();
 		t0 = (G->time + (F (OFS_RETURN) * self->healamount)) + self->wait;
@@ -1817,7 +1820,7 @@ void cu_air_bubbles (Ent self)
 	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->healamount, 1.0f);
 	QSETF (self, fld::cu_rand, 814275, F (OFS_RETURN));
 	// self.think = cu_air_bubbles_think;
-	self.set (&qfields::think, G->cu_air_bubbles_think);
+	self.set (&qfields::think, game::Fn (fnum::cu_air_bubbles_think));
 	// if (self.targetname == cu_string_null && (self.spawnflags & 1))
 	t0 = QCPP_SEQ (self->targetname, G->cu_string_null);
 	if (QI (t0))
@@ -1835,7 +1838,7 @@ void cu_air_bubbles (Ent self)
 	if (QI (QCPP_SNE (self->targetname, G->cu_string_null)))
 	{
 		// self.use = cu_air_bubbles_use;
-		self.set (&qfields::use, G->cu_air_bubbles_use);
+		self.set (&qfields::use, game::Fn (fnum::cu_air_bubbles_use));
 		// self.state = !(self.spawnflags & 1);
 		self.set (&qfields::state, !(float)((int)self->spawnflags & (int)1.0f));
 		// if (!self.state)
@@ -2028,7 +2031,7 @@ void cu_target_debris (Ent self)
 	// self.count = cu_zeroconvertdefault(self.count, 3);
 	self.set (&qfields::count, qc::cu_zeroconvertdefault (self->count, 3.0f));
 	// self.use = cu_target_debris_use;
-	self.set (&qfields::use, G->cu_target_debris_use);
+	self.set (&qfields::use, game::Fn (fnum::cu_target_debris_use));
 	// self.volume = cu_zeroconvertdefault_saturate(self.volume, 1);
 	self.set (&qfields::volume, qc::cu_zeroconvertdefault_saturate (self->volume, 1.0f));
 	// if (!self.distance)
@@ -2399,7 +2402,7 @@ void cu_target_fade_to (Ent self, float cu_a, float cu_tlen, game::Fn cu_endfn)
 	// self.cu_TIME_END = time + cu_tlen;
 	self.set (&qfields::cu_pain_finished, G->time + cu_tlen);
 	// self.think = cu_target_fade_think;
-	self.set (&qfields::think, G->cu_target_fade_think);
+	self.set (&qfields::think, game::Fn (fnum::cu_target_fade_think));
 	// self.nextthink = time;
 	self.set (&qfields::nextthink, G->time);
 	// self.cu_think1 = cu_endfn;
@@ -2432,7 +2435,7 @@ void cu_target_fade_time_done (Ent self)
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// self.think = cu_target_fade_cleanup;
-	self.set (&qfields::think, G->cu_target_fade_cleanup);
+	self.set (&qfields::think, game::Fn (fnum::cu_target_fade_cleanup));
 	// }
 }
 
@@ -2473,7 +2476,7 @@ void cu_target_fade_time (Ent self)
 			qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 		}
 		// cu_target_fade_to(self.cu_alpha2, self.delay + self.speed, cu_target_fade_time_done);
-		qc::cu_target_fade_to (self, self->cu_alpha2, self->delay + self->speed, G->cu_target_fade_time_done);
+		qc::cu_target_fade_to (self, self->cu_alpha2, self->delay + self->speed, game::Fn (fnum::cu_target_fade_time_done));
 		// self.cu_attack_finished = time + self.delay + self.speed;
 		t0 = (G->time + self->delay) + self->speed;
 		self.set (&qfields::cu_attack_finished, t0);
@@ -2488,7 +2491,7 @@ void cu_target_fade_time (Ent self)
 			qc::sound (self, qk::CHAN_VOICE, self->noise3, self->volume, qk::ATTN_NORM);
 		}
 		// cu_target_fade_to(self.alpha, self.delay + self.speed2, cu_target_fade_time_done);
-		qc::cu_target_fade_to (self, self->alpha, self->delay + self->speed2, G->cu_target_fade_time_done);
+		qc::cu_target_fade_to (self, self->alpha, self->delay + self->speed2, game::Fn (fnum::cu_target_fade_time_done));
 		// self.cu_attack_finished = time + self.delay + self.speed2;
 		t0 = (G->time + self->delay) + self->speed2;
 		self.set (&qfields::cu_attack_finished, t0);
@@ -2512,7 +2515,7 @@ void cu_target_fade_dist_done (Ent self)
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// self.think = cu_target_fade_cleanup;
-	self.set (&qfields::think, G->cu_target_fade_cleanup);
+	self.set (&qfields::think, game::Fn (fnum::cu_target_fade_cleanup));
 	// }
 }
 
@@ -2636,7 +2639,7 @@ void cu_target_fade_dist ()
 	}
 	cu_f = qc::cu_lerp (self->alpha, self->cu_alpha2, 1.0f - cu_f);
 	// cu_target_fade_to(cu_f, self.speed, cu_target_fade_dist_done);
-	qc::cu_target_fade_to (self, cu_f, self->speed, G->cu_target_fade_dist_done);
+	qc::cu_target_fade_to (self, cu_f, self->speed, game::Fn (fnum::cu_target_fade_dist_done));
 	// }
 }
 
@@ -2656,7 +2659,7 @@ void cu_target_fade_hold_bottom ()
 	// cu_SUB_UseTargetsAlt(cu_target4);
 	qc::cu_SUB_UseTargetsAlt (fld::cu_target4);
 	// self.think = cu_target_fade_cleanup;
-	self.set (&qfields::think, G->cu_target_fade_cleanup);
+	self.set (&qfields::think, game::Fn (fnum::cu_target_fade_cleanup));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// }
@@ -2670,7 +2673,7 @@ void cu_target_fade_down (Ent self)
 	// self.state = cu_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_target_fade_to(self.alpha, self.speed2, cu_target_fade_hold_bottom);
-	qc::cu_target_fade_to (self, self->alpha, self->speed2, G->cu_target_fade_hold_bottom);
+	qc::cu_target_fade_to (self, self->alpha, self->speed2, game::Fn (fnum::cu_target_fade_hold_bottom));
 	// }
 }
 
@@ -2692,7 +2695,7 @@ void cu_target_fade_hold_top ()
 	// self.nextthink = time + self.wait;
 	self.set (&qfields::nextthink, G->time + self->wait);
 	// self.think = cu_target_fade_down;
-	self.set (&qfields::think, G->cu_target_fade_down);
+	self.set (&qfields::think, game::Fn (fnum::cu_target_fade_down));
 	// }
 }
 
@@ -2716,7 +2719,7 @@ void cu_target_fade_hold ()
 			qc::sound (G->self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 		}
 		// cu_target_fade_to(self.cu_alpha2, self.speed, cu_target_fade_hold_top);
-		qc::cu_target_fade_to (self, self->cu_alpha2, self->speed, G->cu_target_fade_hold_top);
+		qc::cu_target_fade_to (self, self->cu_alpha2, self->speed, game::Fn (fnum::cu_target_fade_hold_top));
 		// cu_SUB_UseTargetsAlt(cu_target2);
 		qc::cu_SUB_UseTargetsAlt (fld::cu_target2);
 		// }
@@ -2738,7 +2741,7 @@ void cu_target_fade_hold ()
 		// cu_t = (self.cu_TIME_END - time) / self.speed2;
 		cu_t = (self->cu_pain_finished - G->time) / self->speed2;
 		// cu_target_fade_to(self.cu_alpha2, cu_t * self.speed, cu_target_fade_hold_top);
-		qc::cu_target_fade_to (self, self->cu_alpha2, cu_t * self->speed, G->cu_target_fade_hold_top);
+		qc::cu_target_fade_to (self, self->cu_alpha2, cu_t * self->speed, game::Fn (fnum::cu_target_fade_hold_top));
 		// }
 		return;
 	}
@@ -2769,7 +2772,7 @@ void cu_target_fade_init (Ent self)
 	// cu_target_fade_set(self.alpha);
 	qc::cu_target_fade_set (self, self->alpha);
 	// self.think = cu_target_fade_cleanup;
-	self.set (&qfields::think, G->cu_target_fade_cleanup);
+	self.set (&qfields::think, game::Fn (fnum::cu_target_fade_cleanup));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// }
@@ -2874,7 +2877,7 @@ void cu_target_fade (Ent self)
 			self.set (&qfields::dest, glm::vec3 (1.0f, 1.0f, 1.0f));
 		}
 		// self.use = cu_target_fade_dist;
-		self.set (&qfields::use, G->cu_target_fade_dist);
+		self.set (&qfields::use, game::Fn (fnum::cu_target_fade_dist));
 		// self.distance -= self.lip;
 		t0 = self->distance - self->lip;
 		self.set (&qfields::distance, t0);
@@ -2896,7 +2899,7 @@ void cu_target_fade (Ent self)
 		if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 		{
 			// self.use = cu_target_fade_hold;
-			self.set (&qfields::use, G->cu_target_fade_hold);
+			self.set (&qfields::use, game::Fn (fnum::cu_target_fade_hold));
 			// self.state = cu_STATE_BOTTOM;
 			self.set (&qfields::state, qk::STATE_BOTTOM);
 			// self.wait = cu_zeroconvertdefault(self.wait, 3);
@@ -2906,11 +2909,11 @@ void cu_target_fade (Ent self)
 		}
 		else
 		{
-			self.set (&qfields::use, G->cu_target_fade_time);
+			self.set (&qfields::use, game::Fn (fnum::cu_target_fade_time));
 			// self.think = cu_target_fade_init;
 		}
 	}
-	self.set (&qfields::think, G->cu_target_fade_init);
+	self.set (&qfields::think, game::Fn (fnum::cu_target_fade_init));
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// }

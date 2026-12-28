@@ -14,18 +14,6 @@ struct qgv_honey_trigger
 	float time; // 31
 	int _32[650];
 	game::Ent activator; // 682
-	int _683[11433];
-	game::Fn trigger_multiple; // 12116
-	game::Fn trigger_once; // 12117
-	int _12118[19];
-	game::Fn trigger_monsterjump; // 12137
-	int _12138[10019];
-	game::Fn SPAWNFLAG_TRIGGER_SPAWN_use; // 22157
-	game::Fn relay_many_think; // 22158
-	game::Fn relay_many_use; // 22159
-	game::Fn trigger_skill_use; // 22160
-	game::Fn trigger_babyhop_touch; // 22161
-	game::Fn trigger_babyboost_touch; // 22162
 };
 
 #endif

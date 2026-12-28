@@ -32,6 +32,9 @@ constexpr int lavaman_force_death = 8797;
 constexpr int MG3_LavaManDamage = 8798;
 constexpr int MG3_LavaMan_Spawn = 8799;
 constexpr int monster_lava_man_mg3 = 8800;
+constexpr int SUB_Null = 879;
+constexpr int lavaman_death1 = 7527;
+constexpr int lavaman_awake = 7539;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -98,9 +101,9 @@ void lavaman_force_death ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// self.use = SUB_Null;
-	self.set (&qfields::use, G->SUB_Null);
+	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// lavaman_death1();
-	game::playFrame (G->lavaman_death1, self);
+	game::playFrame (game::Fn (fnum::lavaman_death1), self);
 	// };
 }
 
@@ -194,7 +197,7 @@ void MG3_LavaMan_Spawn (Ent self)
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
 		// self.use = lavaman_awake;
-		self.set (&qfields::use, G->lavaman_awake);
+		self.set (&qfields::use, game::Fn (fnum::lavaman_awake));
 		// return;
 		return;
 	}

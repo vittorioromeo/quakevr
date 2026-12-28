@@ -21,38 +21,10 @@ struct qgv_ad_ad_mon_boil
 	float ad_intermission_running; // 23996
 	int _23997[14];
 	float ad_enemy_vis; // 24011
-	int _24012[12];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[171];
+	int _24012[184];
 	float ad_cinematic_running; // 24196
 	int _24197[627];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[1824];
-	game::Fn ad_BoilCheckAttack; // 26649
-	int _26650[298];
-	game::Fn ad_monster_start; // 26948
-	int _26949[2586];
-	game::Fn ad_boil_stand1; // 29535
-	int _29536[15];
-	game::Fn ad_boil_walk1; // 29551
-	int _29552[15];
-	game::Fn ad_boil_run1; // 29567
-	int _29568[7];
-	game::Fn ad_boil_expl1; // 29575
-	int _29576[8];
-	game::Fn ad_boil_suicide; // 29584
-	int _29585[2];
-	game::Fn ad_boil_hoba1; // 29587
-	int _29588[3];
-	game::Fn ad_boil_HexpA1; // 29591
-	int _29592[8];
-	game::Fn ad_boil_hobb1; // 29600
-	int _29601[3];
-	game::Fn ad_boil_HexpB1; // 29604
-	int _29605[8];
-	game::Fn ad_boil_pain; // 29613
-	game::Fn ad_boil_explode; // 29614
-	game::Fn ad_boil_die; // 29615
 };
 
 #endif

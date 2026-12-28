@@ -21,24 +21,6 @@ struct qgv_ad_ad_mon_xmas_snowman
 	float ad_skill; // 23898
 	int _23899[963];
 	int ad_MODEL_PROJ_NGRED; // 24862
-	int _24863[1753];
-	game::Fn ad_SnowmanCheckAttack; // 26616
-	int _26617[8082];
-	game::Fn ad_snowm_stand1; // 34699
-	int _34700[7];
-	game::Fn ad_snowm_walk1; // 34707
-	int _34708[7];
-	game::Fn ad_snowm_run1; // 34715
-	int _34716[8];
-	game::Fn ad_snowm_claw1; // 34724
-	int _34725[5];
-	game::Fn ad_snowm_nail1; // 34730
-	int _34731[4];
-	game::Fn ad_snowm_pain1; // 34735
-	int _34736[3];
-	game::Fn ad_snowm_pain; // 34739
-	int _34740[1];
-	game::Fn ad_snowm_die; // 34741
 };
 
 #endif

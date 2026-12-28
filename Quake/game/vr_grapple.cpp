@@ -137,6 +137,8 @@ constexpr int VR_Grapple_PlayerFrame = 2024;
 constexpr int VR_Grapple_GunFrames = 2025;
 constexpr int VR_Grapple_WorldFrame = 2026;
 constexpr int VR_Grapple_Report = 2027;
+constexpr int SUB_Null = 879;
+constexpr int SUB_NullPain = 880;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -594,7 +596,7 @@ float VR_Grapple_IsPlainPickup (Ent e)
 		return 0.0f;
 	}
 	// if(!e.handtouch || e.handtouch == SUB_Null)
-	if (!(E (e)->handtouch) || E (e)->handtouch == G->SUB_Null)
+	if (!(E (e)->handtouch) || E (e)->handtouch == game::Fn (fnum::SUB_Null))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1781,7 +1783,7 @@ void VR_Grapple_SetShootable (Ent h, float xOn)
 		// h.health = 1000000;
 		h.set (&qfields::health, 1000000.0f);
 		// h.th_pain = VR_Grapple_Shot;
-		h.set (&qfields::th_pain, G->VR_Grapple_Shot);
+		h.set (&qfields::th_pain, game::Fn (fnum::VR_Grapple_Shot));
 		// setsize(h, '-2 -2 -2', '2 2 2');
 		bi::setsize (h, glm::vec3 (-2.0f, -2.0f, -2.0f), glm::vec3 (2.0f, 2.0f, 2.0f));
 		// setorigin(h, h.origin);
@@ -1790,12 +1792,12 @@ void VR_Grapple_SetShootable (Ent h, float xOn)
 		return;
 	}
 	// else if(h.th_pain == VR_Grapple_Shot)
-	if (E (h)->th_pain == G->VR_Grapple_Shot)
+	if (E (h)->th_pain == game::Fn (fnum::VR_Grapple_Shot))
 	{
 		// h.takedamage = DAMAGE_NO;
 		h.set (&qfields::takedamage, 0.0f);
 		// h.th_pain = SUB_NullPain;
-		h.set (&qfields::th_pain, G->SUB_NullPain);
+		h.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 		// h.solid = SOLID_NOT;
 		h.set (&qfields::solid, 0.0f);
 		// setsize(h, '0 0 0', '0 0 0');
@@ -2010,13 +2012,13 @@ void VR_Grapple_Loosen (Ent h, game::Str xWhy)
 	// h.solid = SOLID_NOT_BUT_TOUCHABLE;
 	h.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// h.touch = SUB_Null;
-	h.set (&qfields::touch, G->SUB_Null);
+	h.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// h.think = SUB_Null;
-	h.set (&qfields::think, G->SUB_Null);
+	h.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// h.nextthink = 0;
 	h.set (&qfields::nextthink, 0.0f);
 	// h.handtouch = SUB_Null; // nothing to take: carried only (VR_Carry_Setup keeps it as carry_use)
-	h.set (&qfields::handtouch, G->SUB_Null);
+	h.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// VR_Carry_Setup(h);      // a rigid body (Box3D) a hand can carry
 	qc::VR_Carry_Setup (h);
 	// h.vr_spin = '0 0 0';
@@ -2090,13 +2092,13 @@ void VR_Grapple_Retract (Ent h, game::Str xWhy)
 	// h.vr_rigid = 0;
 	h.set (&qfields::vr_rigid, 0.0f);
 	// h.touch = SUB_Null;
-	h.set (&qfields::touch, G->SUB_Null);
+	h.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// h.handtouch = SUB_Null;
-	h.set (&qfields::handtouch, G->SUB_Null);
+	h.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	// h.vr_wpntouch = SUB_Null;
-	h.set (&qfields::vr_wpntouch, G->SUB_Null);
+	h.set (&qfields::vr_wpntouch, game::Fn (fnum::SUB_Null));
 	// h.think = SUB_Null;
-	h.set (&qfields::think, G->SUB_Null);
+	h.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// h.nextthink = 0;
 	h.set (&qfields::nextthink, 0.0f);
 	// h.velocity = '0 0 0';
@@ -2296,7 +2298,7 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 	// VR_Grapple_SetState(h, GS_BITTEN, "bit");
 	qc::VR_Grapple_SetState (h, qk::GS_BITTEN, qstr::bit);
 	// h.think = SUB_Null;
-	h.set (&qfields::think, G->SUB_Null);
+	h.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// h.nextthink = 0;
 	h.set (&qfields::nextthink, 0.0f);
 	// h.velocity = '0 0 0';
@@ -2308,7 +2310,7 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 	// h.solid = SOLID_NOT;
 	h.set (&qfields::solid, 0.0f);
 	// h.touch = SUB_Null;
-	h.set (&qfields::touch, G->SUB_Null);
+	h.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// h.frame = 2; // anchored
 	h.set (&qfields::frame, 2.0f);
 	// h.enemy = t;
@@ -3007,9 +3009,9 @@ void W_FireGrapple (Ent self, float xHand)
 	// newmis.angles = vectoangles(v_forward);
 	Ent (newmis).set (&qfields::angles, bi::vectoangles (G->v_forward));
 	// newmis.touch = GrappleAnchor;
-	Ent (newmis).set (&qfields::touch, G->GrappleAnchor);
+	Ent (newmis).set (&qfields::touch, game::Fn (fnum::GrappleAnchor));
 	// newmis.think = VR_Grapple_FlightOver;
-	Ent (newmis).set (&qfields::think, G->VR_Grapple_FlightOver);
+	Ent (newmis).set (&qfields::think, game::Fn (fnum::VR_Grapple_FlightOver));
 	// newmis.nextthink = time + 1.8;
 	Ent (newmis).set (&qfields::nextthink, G->time + 1.79999995f);
 	// newmis.frame = 1; // hook spread

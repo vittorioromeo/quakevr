@@ -158,7 +158,7 @@ void func_pushable (Ent self)
 	// new.oldorigin = new.origin;
 	Ent (new_).set (&qfields::oldorigin, E (new_)->origin);
 	// new.touch = push_use;
-	Ent (new_).set (&qfields::touch, G->push_use);
+	Ent (new_).set (&qfields::touch, game::Fn (fnum::push_use));
 	// };
 }
 } // namespace qc

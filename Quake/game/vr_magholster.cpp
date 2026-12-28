@@ -51,6 +51,9 @@ constexpr int VR_MagHolster_Watch = 3844;
 constexpr int VR_MagHolster_Frame = 3845;
 constexpr int VR_MagHolster_EncodeParms = 3846;
 constexpr int VR_MagHolster_DecodeParms = 3847;
+constexpr int SUB_Null = 879;
+constexpr int wpnthrow_think = 3015;
+constexpr int wpnthrow_touch = 3017;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -476,11 +479,11 @@ void VR_MagHolster_Drop (Ent e)
 	// e.velocity = '0 0 0';
 	e.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// e.think = wpnthrow_think;
-	e.set (&qfields::think, G->wpnthrow_think);
+	e.set (&qfields::think, game::Fn (fnum::wpnthrow_think));
 	// e.nextthink = time + 0.02;
 	e.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// e.touch = wpnthrow_touch;
-	e.set (&qfields::touch, G->wpnthrow_touch);
+	e.set (&qfields::touch, game::Fn (fnum::wpnthrow_touch));
 	// };
 }
 
@@ -570,11 +573,11 @@ void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 	// e.vr_spin = '0 0 0';
 	e.set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// e.think = VR_MagHolster_FlyThink;
-	e.set (&qfields::think, G->VR_MagHolster_FlyThink);
+	e.set (&qfields::think, game::Fn (fnum::VR_MagHolster_FlyThink));
 	// e.nextthink = time + 0.02;
 	e.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// e.touch = SUB_Null; // (it hurts nothing on the way, you least of all; a hand still catches it: its handtouch)
-	e.set (&qfields::touch, G->SUB_Null);
+	e.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// e.throwhit = QVR_THROWHIT_HIT;
 	e.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// self.vr_mag_flying = self.vr_mag_flying | VR_MagHolster_Bit(s);

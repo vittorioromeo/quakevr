@@ -155,9 +155,7 @@ struct qgv_vr_armedgrunt_pose
 	glm::vec3 vr_am_cast_tip; // 37178
 	float vr_am_cast_by; // 37181
 	float vr_am_cast_shots; // 37182
-	int _37183[3];
-	game::Fn VR_AGP_CastTick; // 37186
-	int _37187[4];
+	int _37183[8];
 	float vr_agp_stabs; // 37191
 	float vr_agp_stab_dmg; // 37192
 	game::Ent vr_agp_stab_on; // 37193
@@ -213,14 +211,8 @@ struct qgv_vr_armedgrunt_pose
 	int _37332[21];
 	float vr_agk_live_cheats; // 37353
 	game::Ent vr_agk_ltgt; // 37354
-	game::Fn VR_AGK_TargetPain; // 37355
-	game::Fn VR_AGK_TargetDie; // 37356
-	int _37357[7];
+	int _37355[9];
 	float vr_agp_thrust_out; // 37364
-	int _37365[3];
-	game::Fn VR_AGP_PoserThink; // 37368
-	int _37369[1];
-	game::Fn vr_agp_act; // 37370
 };
 
 #endif

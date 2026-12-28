@@ -15,12 +15,6 @@ struct qgv_vr_toolgun
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[1526];
 	float cvarh_vr_debug_spawn_toolgun; // 2160
-	int _2161[3302];
-	game::Fn VR_PickupObj_Place; // 5463
-	int _5464[50];
-	game::Fn SUB_Null; // 5514
-	int _5515[5549];
-	game::Fn MG3_UpgradeStart; // 11064
 };
 
 #endif

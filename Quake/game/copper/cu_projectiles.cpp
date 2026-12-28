@@ -39,6 +39,10 @@ constexpr int cu_launch_grenade = 22060;
 constexpr int cu_GrenadeHandlePhysics = 22061;
 constexpr int cu_GrenadeForceBounceThink = 22062;
 constexpr int cu_GrenadeForceBounce = 22063;
+constexpr int cu_SUB_Null = 21828;
+constexpr int cu_SUB_Remove = 21829;
+constexpr int cu_T_MissileTouch = 22104;
+constexpr int cu_spike_touch = 22117;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -330,7 +334,7 @@ void cu_projectile_toss_think ()
 		// self.nextthink = self.cu_lifetime_finished;
 		game::self ().set (&qfields::nextthink, E (G->self)->cu_lifetime_finished);
 		// self.cu_th_die = cu_SUB_Null;
-		game::self ().set (&qfields::cu_th_die, G->cu_SUB_Null);
+		game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_SUB_Null));
 		// self.cu_lifetime_finished = 0;
 		game::self ().set (&qfields::cu_lifetime_finished, 0.0f);
 		// self.solid = cu_SOLID_NOT;
@@ -414,7 +418,7 @@ void cu_projectile_passthru (Ent self)
 	// self.cu_pain_finished = self.nextthink;
 	self.set (&qfields::cu_pain_finished, self->nextthink);
 	// self.think = cu_projectile_passthru_think;
-	self.set (&qfields::think, G->cu_projectile_passthru_think);
+	self.set (&qfields::think, game::Fn (fnum::cu_projectile_passthru_think));
 	// self.nextthink = time;
 	self.set (&qfields::nextthink, G->time);
 	// }
@@ -509,11 +513,11 @@ Ent cu_launch_projectile (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel, game::St
 	// cu_prj.cu_type = "spike";
 	Ent (cu_prj).set (&qfields::cu_type, qstr::spike);
 	// cu_prj.touch = cu_projectile_touch_null;
-	Ent (cu_prj).set (&qfields::touch, G->cu_projectile_touch_null);
+	Ent (cu_prj).set (&qfields::touch, game::Fn (fnum::cu_projectile_touch_null));
 	// cu_prj.cu_th_die = cu_SUB_Remove;
-	Ent (cu_prj).set (&qfields::cu_th_die, G->cu_SUB_Remove);
+	Ent (cu_prj).set (&qfields::cu_th_die, game::Fn (fnum::cu_SUB_Remove));
 	// cu_prj.think = cu_SUB_Remove;
-	Ent (cu_prj).set (&qfields::think, G->cu_SUB_Remove);
+	Ent (cu_prj).set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 	// cu_prj.nextthink = time + 6;
 	Ent (cu_prj).set (&qfields::nextthink, G->time + 6.0f);
 	// setsize (cu_prj, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
@@ -542,13 +546,13 @@ Ent cu_toss_projectile (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel, game::Str 
 	// cu_g.cu_type = "grenade";
 	Ent (cu_g).set (&qfields::cu_type, qstr::grenade);
 	// cu_g.think = cu_projectile_toss_think;
-	Ent (cu_g).set (&qfields::think, G->cu_projectile_toss_think);
+	Ent (cu_g).set (&qfields::think, game::Fn (fnum::cu_projectile_toss_think));
 	// cu_g.nextthink = time;
 	Ent (cu_g).set (&qfields::nextthink, G->time);
 	// cu_g.touch = cu_projectile_touch_null;
-	Ent (cu_g).set (&qfields::touch, G->cu_projectile_touch_null);
+	Ent (cu_g).set (&qfields::touch, game::Fn (fnum::cu_projectile_touch_null));
 	// cu_g.cu_th_die = cu_SUB_Remove;
-	Ent (cu_g).set (&qfields::cu_th_die, G->cu_SUB_Remove);
+	Ent (cu_g).set (&qfields::cu_th_die, game::Fn (fnum::cu_SUB_Remove));
 	// cu_g.cu_lifetime_finished = time + 6;
 	Ent (cu_g).set (&qfields::cu_lifetime_finished, G->time + 6.0f);
 	// return cu_g;
@@ -564,7 +568,7 @@ Ent cu_launch_nail (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_spike = cu_launch_projectile(cu_org, cu_vel, "spike");
 	cu_spike = qc::cu_launch_projectile (self, cu_org, cu_vel, qstr::spike).ofs ();
 	// cu_spike.touch = cu_spike_touch;
-	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
+	Ent (cu_spike).set (&qfields::touch, game::Fn (fnum::cu_spike_touch));
 	// cu_SUB_ChangeModel (cu_spike, "progs/spike.mdl");
 	qc::cu_SUB_ChangeModel (Ent (cu_spike), qstr::progs_spike_mdl);
 	// cu_spike.dmg = 9;
@@ -582,7 +586,7 @@ Ent cu_launch_laser (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_spike = cu_launch_projectile(cu_org, cu_vel, "laser");
 	cu_spike = qc::cu_launch_projectile (self, cu_org, cu_vel, qstr::laser).ofs ();
 	// cu_spike.touch = cu_spike_touch;
-	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
+	Ent (cu_spike).set (&qfields::touch, game::Fn (fnum::cu_spike_touch));
 	// cu_spike.effects = cu_EF_DIMLIGHT;
 	Ent (cu_spike).set (&qfields::effects, qk::EF_DIMLIGHT);
 	// cu_spike.movetype = cu_MOVETYPE_FLY; // enforcer lasers aren't FLYMISSILE in id106
@@ -606,7 +610,7 @@ Ent cu_launch_rocket (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_missile.dmg = 100;
 	Ent (cu_missile).set (&qfields::dmg, 100.0f);
 	// cu_missile.touch = cu_T_MissileTouch;
-	Ent (cu_missile).set (&qfields::touch, G->cu_T_MissileTouch);
+	Ent (cu_missile).set (&qfields::touch, game::Fn (fnum::cu_T_MissileTouch));
 	// cu_missile.cu_type = "missile";
 	Ent (cu_missile).set (&qfields::cu_type, qstr::missile);
 	// cu_SUB_ChangeModel (cu_missile, "progs/missile.mdl");
@@ -757,7 +761,7 @@ void cu_GrenadeForceBounce (Ent self, glm::vec3 cu_normal)
 	// self.pausetime = self.nextthink;
 	self.set (&qfields::pausetime, self->nextthink);
 	// self.think = cu_GrenadeForceBounceThink;
-	self.set (&qfields::think, G->cu_GrenadeForceBounceThink);
+	self.set (&qfields::think, game::Fn (fnum::cu_GrenadeForceBounceThink));
 	// self.nextthink = time;
 	self.set (&qfields::nextthink, G->time);
 	// };

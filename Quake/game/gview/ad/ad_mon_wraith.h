@@ -26,11 +26,7 @@ struct qgv_ad_ad_mon_wraith
 	game::Ent ad_newmis; // 23894
 	int _23895[3];
 	float ad_skill; // 23898
-	int _23899[125];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[35];
+	int _23899[163];
 	float ad_engine; // 24062
 	int _24063[2];
 	float ad_ext_dppart; // 24065
@@ -47,36 +43,6 @@ struct qgv_ad_ad_mon_wraith
 	int ad_SBURST_FLAME; // 24964
 	int _24965[1238];
 	int ad_DPP_WRAITHEXPLODE; // 26203
-	int _26204[434];
-	game::Fn ad_WraithCheckAttack; // 26638
-	int _26639[7515];
-	game::Fn ad_wraith_stand1; // 34154
-	int _34155[11];
-	game::Fn ad_wraith_walk1; // 34166
-	int _34167[9];
-	game::Fn ad_wraith_run1; // 34176
-	int _34177[5];
-	game::Fn ad_debuff_fade; // 34182
-	game::Fn ad_wraith_debuff_chunk; // 34183
-	game::Fn ad_wraith_debuff_shrink; // 34184
-	game::Fn ad_wraith_fire_touch; // 34185
-	game::Fn ad_wraith_fire_think; // 34186
-	int _34187[4];
-	game::Fn ad_wraith_debuff1; // 34191
-	int _34192[15];
-	game::Fn ad_wraith_nails1; // 34207
-	int _34208[15];
-	game::Fn ad_wraith_minion1; // 34223
-	int _34224[12];
-	game::Fn ad_wraith_magic; // 34236
-	game::Fn ad_wraith_painA1; // 34237
-	int _34238[5];
-	game::Fn ad_wraith_painB1; // 34243
-	int _34244[10];
-	game::Fn ad_wraith_pain; // 34254
-	game::Fn ad_wraith_death2; // 34255
-	int _34256[8];
-	game::Fn ad_wraith_die; // 34264
 };
 
 #endif

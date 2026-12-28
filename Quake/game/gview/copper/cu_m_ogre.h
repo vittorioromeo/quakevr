@@ -27,43 +27,6 @@ struct qgv_copper_cu_m_ogre
 	int _47735[7];
 	float cu_enemy_vis; // 47742
 	float cu_enemy_range; // 47743
-	int _47744[999];
-	game::Fn cu_OgreGrenadeExplode; // 48743
-	game::Fn cu_OgreGrenadeTouch; // 48744
-	int _48745[4];
-	game::Fn cu_ogre_stand1; // 48749
-	int _48750[8];
-	game::Fn cu_ogre_walk1; // 48758
-	int _48759[15];
-	game::Fn cu_ogre_run1; // 48774
-	int _48775[7];
-	game::Fn cu_ogre_swing1; // 48782
-	int _48783[13];
-	game::Fn cu_ogre_smash1; // 48796
-	int _48797[13];
-	game::Fn cu_ogre_nail1; // 48810
-	int _48811[6];
-	game::Fn cu_ogre_nail6l; // 48817
-	game::Fn cu_OgreCheckAttack; // 48818
-	game::Fn cu_ogre_pain1; // 48819
-	int _48820[4];
-	game::Fn cu_ogre_painb1; // 48824
-	int _48825[2];
-	game::Fn cu_ogre_painc1; // 48827
-	int _48828[5];
-	game::Fn cu_ogre_paind1; // 48833
-	int _48834[15];
-	game::Fn cu_ogre_paine1; // 48849
-	int _48850[14];
-	game::Fn cu_ogre_pain; // 48864
-	game::Fn cu_ogre_die1; // 48865
-	int _48866[13];
-	game::Fn cu_ogre_bdie1; // 48879
-	int _48880[9];
-	game::Fn cu_ogre_die; // 48889
-	game::Fn cu_ogre_melee; // 48890
-	game::Fn cu_monster_ogre_spawn; // 48891
-	game::Fn cu_monster_ogre_spawner; // 48892
 };
 
 #endif

@@ -18,14 +18,6 @@ struct qgv_hip_misc
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[11041];
 	float intermission_running; // 11675
-	int _11676[8565];
-	game::Fn play_sound_use; // 20241
-	game::Fn PlaySoundThink; // 20242
-	int _20243[2];
-	game::Fn effect_teleport_use; // 20245
-	int _20246[1];
-	game::Fn effect_finale_use; // 20247
-	game::Fn info_startendtext_use; // 20248
 };
 
 #endif

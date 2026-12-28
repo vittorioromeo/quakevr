@@ -120,6 +120,8 @@ constexpr int ad_elf_dieb8 = 18186;
 constexpr int ad_elf_dieb9 = 18187;
 constexpr int ad_elf_die = 18188;
 constexpr int ad_monster_xmas_elf = 18189;
+constexpr int ad_SUB_Null = 9730;
+constexpr int ad_ElfCheckAttack = 10311;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -332,7 +334,7 @@ static void ad_elf_cane5_act (Ent self)
 		// if (self.health > 0) self.think = ad_elf_cane1;
 		if (self->health > 0.0f)
 		{
-			self.set (&qfields::think, G->ad_elf_cane1);
+			self.set (&qfields::think, game::Fn (fnum::ad_elf_cane1));
 		}
 		// };
 	}
@@ -352,7 +354,7 @@ void ad_Elf_JumpTouch ()
 	// ad_ai_jumpbreakable(20);   // Damage any breakables
 	qc::ad_ai_jumpbreakable (20.0f);
 	// self.touch = ad_SUB_Null;   // No more touching
-	game::self ().set (&qfields::touch, G->ad_SUB_Null);
+	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.count = self.count + 1; // Total amount of touch jumps
 	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
 	// self.think = self.ad_th_jumpexit; // Exit frame
@@ -436,7 +438,7 @@ static void ad_elf_leap3_act (Ent self)
 	// self.jump_flag = time + ad_MONAI_JUMPTIMEOUT; // Stop jumping so much
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPTIMEOUT);
 	// self.touch = ad_Elf_JumpTouch;
-	self.set (&qfields::touch, G->ad_Elf_JumpTouch);
+	self.set (&qfields::touch, game::Fn (fnum::ad_Elf_JumpTouch));
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
@@ -472,7 +474,7 @@ static void ad_elf_leap6_act (Ent self)
 		t0 = qbi::random () * 360.0f;
 		self.set (&qfields::ideal_yaw, t0);
 		// self.think = ad_elf_leap3;
-		self.set (&qfields::think, G->ad_elf_leap3);
+		self.set (&qfields::think, game::Fn (fnum::ad_elf_leap3));
 	}
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
@@ -494,7 +496,7 @@ void ad_elf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_pain_check == 1) ad_elf_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
-			game::playFrame (G->ad_elf_pain1);
+			game::playFrame (game::Fn (fnum::ad_elf_pain1));
 			// };
 			return;
 		}
@@ -506,7 +508,7 @@ void ad_elf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_pain_finished = time + 1;
 			self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 			// ad_elf_pain1 ();
-			game::playFrame (G->ad_elf_pain1);
+			game::playFrame (game::Fn (fnum::ad_elf_pain1));
 		}
 		// };
 	}
@@ -542,12 +544,12 @@ void ad_elf_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			game::playFrame (G->ad_elf_die1);
+			game::playFrame (game::Fn (fnum::ad_elf_die1));
 			// };
 			return;
 		}
 		// else ad_elf_dieb1 ();
-		game::playFrame (G->ad_elf_dieb1);
+		game::playFrame (game::Fn (fnum::ad_elf_dieb1));
 	}
 	// };
 }
@@ -644,7 +646,7 @@ void ad_monster_xmas_elf ()
 		// self.ad_gibhealth = -25;
 		self.set (&qfields::ad_gibhealth, -25.0f);
 		// self.ad_th_missile = ad_elf_magic1;
-		self.set (&qfields::ad_th_missile, G->ad_elf_magic1);
+		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_elf_magic1));
 		// self.ad_exactskin = 2;
 		self.set (&qfields::ad_exactskin, 2.0f);
 		// else {
@@ -659,9 +661,9 @@ void ad_monster_xmas_elf ()
 		// self.ad_gibhealth = -20;
 		self.set (&qfields::ad_gibhealth, -20.0f);
 		// self.ad_th_jump = ad_elf_leap1;
-		self.set (&qfields::ad_th_jump, G->ad_elf_leap1);
+		self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_elf_leap1));
 		// self.ad_th_jumpexit = ad_elf_leap7;
-		self.set (&qfields::ad_th_jumpexit, G->ad_elf_leap7);
+		self.set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_elf_leap7));
 		// if (self.ad_exactskin < 0 || self.ad_exactskin > 1) self.ad_exactskin = 0;
 		if (self->ad_exactskin < 0.0f || self->ad_exactskin > 1.0f)
 		{
@@ -721,21 +723,21 @@ void ad_monster_xmas_elf ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_th_checkattack = ad_ElfCheckAttack;
-	self.set (&qfields::ad_th_checkattack, G->ad_ElfCheckAttack);
+	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_ElfCheckAttack));
 	// self.ad_th_stand = ad_elf_stand1;
-	self.set (&qfields::ad_th_stand, G->ad_elf_stand1);
+	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_elf_stand1));
 	// self.ad_th_walk = ad_elf_walk1;
-	self.set (&qfields::ad_th_walk, G->ad_elf_walk1);
+	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_elf_walk1));
 	// self.ad_th_run = ad_elf_run1;
-	self.set (&qfields::ad_th_run, G->ad_elf_run1);
+	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_elf_run1));
 	// self.ad_th_melee = ad_elf_cane1;
-	self.set (&qfields::ad_th_melee, G->ad_elf_cane1);
+	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_elf_cane1));
 	// self.ad_th_slide = ad_elf_slide1;
-	self.set (&qfields::ad_th_slide, G->ad_elf_slide1);
+	self.set (&qfields::ad_th_slide, game::Fn (fnum::ad_elf_slide1));
 	// self.ad_th_pain = ad_elf_pain;
-	self.set (&qfields::ad_th_pain, G->ad_elf_pain);
+	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_elf_pain));
 	// self.ad_th_die = ad_elf_die;
-	self.set (&qfields::ad_th_die, G->ad_elf_die);
+	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_elf_die));
 	// self.ad_classtype = ad_CT_MONELF;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONELF);
 	// self.ad_classgroup = ad_CG_XMAS;

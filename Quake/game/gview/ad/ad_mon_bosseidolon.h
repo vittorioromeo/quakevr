@@ -28,11 +28,7 @@ struct qgv_ad_ad_mon_bosseidolon
 	float ad_intermission_running; // 23996
 	int _23997[14];
 	float ad_enemy_vis; // 24011
-	int _24012[12];
-	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[169];
+	int _24012[184];
 	float ad_cinematic_running; // 24196
 	int _24197[628];
 	int ad_MODEL_EMPTY; // 24825
@@ -40,39 +36,11 @@ struct qgv_ad_ad_mon_bosseidolon
 	int ad_MODEL_PROJ_GROCK1; // 24945
 	int ad_MODEL_PROJ_GROCK2; // 24946
 	int ad_MODEL_PROJ_EIDO1; // 24947
-	int _24948[495];
-	game::Fn ad_SUB_Null_pain; // 25443
-	int _25444[355];
+	int _24948[851];
 	int ad_SOUND_IMP_ROCK1; // 25799
 	int ad_SOUND_IMP_ROCK2; // 25800
 	int ad_SOUND_IMP_ROCK3; // 25801
 	int ad_SOUND_IMP_ROCK4; // 25802
-	int _25803[9522];
-	game::Fn ad_EidolonCheckAttack; // 35325
-	int _35326[1];
-	game::Fn ad_eidolon_stand1; // 35327
-	int _35328[1];
-	game::Fn ad_eidolon_walk1; // 35329
-	game::Fn ad_eidolon_run1; // 35330
-	int _35331[7];
-	game::Fn ad_eidolon_attackA1; // 35338
-	int _35339[2];
-	game::Fn ad_eidolon_attackC1; // 35341
-	int _35342[2];
-	game::Fn ad_eidolon_attackE2; // 35344
-	int _35345[1];
-	game::Fn ad_eidolon_attackE1; // 35346
-	int _35347[2];
-	game::Fn ad_eidolon_painA1; // 35349
-	game::Fn ad_eidolon_painB1; // 35350
-	game::Fn ad_eidolon_pain; // 35351
-	int _35352[2];
-	game::Fn ad_eidolon_die1; // 35354
-	game::Fn ad_eidolon_die; // 35355
-	int _35356[1];
-	game::Fn ad_eidolon_free1; // 35357
-	game::Fn ad_eidolon_wakeup; // 35358
-	game::Fn ad_eidolon_start; // 35359
 };
 
 #endif

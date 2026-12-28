@@ -49,9 +49,7 @@ struct qgv_vr_ad_melee
 	float vr_melee_blunt; // 5165
 	int _5166[106];
 	float vr_melee_blowhand; // 5272
-	int _5273[241];
-	game::Fn SUB_Null; // 5514
-	int _5515[626];
+	int _5273[868];
 	float forcegrabCatching; // 6141
 	int _6142[975];
 	float vr_mpt_f[9]; // 7117
@@ -90,18 +88,13 @@ struct qgv_vr_ad_melee
 	float vr_flailhead_spared; // 36189
 	int _36190[1];
 	int VR_FLAILHEAD_MODEL_; // 36191
-	int _36192[3];
-	game::Fn VR_FlailHead_Think; // 36195
-	game::Fn VR_FlailHead_Impact; // 36196
+	int _36192[5];
 	float vr_admelee_step; // 36197
 	float vr_admelee_ok; // 36198
 	float vr_admelee_class; // 36199
 	float vr_admelee_flags; // 36200
 	float vr_admelee_count; // 36201
 	float vr_admelee_grip; // 36202
-	int _36203[5];
-	game::Fn VR_ADMelee_Finish; // 36208
-	game::Fn VR_ADMelee_Think; // 36209
 };
 
 #endif
