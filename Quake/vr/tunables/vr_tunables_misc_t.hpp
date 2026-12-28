@@ -43,7 +43,7 @@ inline constexpr Tunable vr_tracer_r{"vr_tracer_r", "1", tunableValue("1")};
 inline constexpr Tunable vr_tracer_g{"vr_tracer_g", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_tracer_b{"vr_tracer_b", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_tracer_brightness{"vr_tracer_brightness", "1", tunableValue("1")};
-inline constexpr Tunable vr_thunder_volume{"vr_thunder_volume", "1", tunableValue("1")};
+inline constexpr Tunable vr_thunder_volume{"vr_thunder_volume", "0.4", tunableValue("0.4")};
 inline constexpr Tunable vr_tree_touch{"vr_tree_touch", "1", tunableValue("1")};
 inline constexpr Tunable vr_tree_spring{"vr_tree_spring", "2.2", tunableValue("2.2")};
 inline constexpr Tunable vr_tree_damping{"vr_tree_damping", "0.2", tunableValue("0.2")};

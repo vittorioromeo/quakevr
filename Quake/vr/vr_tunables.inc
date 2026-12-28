@@ -4181,7 +4181,7 @@ QVR_TUNABLE(vr_wind_dust, "45") // units/s: how fast it carries dust, embers and
 QVR_TUNABLE(vr_wind_volume, "0.5") // how loud the wind is at a map's windsound 1
 QVR_TUNABLE(vr_storm_light, "1.8") // how much light a near strike throws on what lies open, at a map's lightning 1 (0.5: Quake's full light)
 QVR_TUNABLE(vr_storm_sky, "1.5") // ... and how much it lights up the sky
-QVR_TUNABLE(vr_thunder_volume, "1") // how loud the thunder is at a map's thunder 1
+QVR_TUNABLE(vr_thunder_volume, "0.4") // leave headroom for the crack and both rumble layers at close range
 QVR_TUNABLE(vr_moss_density, "1") // hanging moss (vr_amb_moss.cpp): strands, times the level's (Low 0.5, Medium 1, High 1.6)
 QVR_TUNABLE(vr_moss_length, "1") // its strands' length, times the level's (Low 0.75, Medium 1, High 1.25)
 QVR_TUNABLE(vr_moss_distance, "1") // its draw distance, times the level's (Low 500, Medium 800, High 1200 units)
