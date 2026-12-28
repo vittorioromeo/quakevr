@@ -12,6 +12,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_gview  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 # the lookups, and the functions that hand their first argument to one
 LOOKUP = re.compile(r"\b(?:findFunction|(?:VR_)?ED_FindFunction|qcCheck|qcOnEdict|callQc|gameFn|qcSubjectCall|"
@@ -27,7 +30,7 @@ def main():
         print("game_names: FAIL no functions read from game_table.cpp (its rows' form changed?)")
         return 1
     bad, names, built = [], 0, []
-    fields = set(re.findall(r'^\s*\{"([^"]+)", ', table[table.index("qcpp_fields["):], re.M))
+    fields = {d[0] for d in game_gview.definitions("game_fields.h")}
     inc = open(os.path.join(ROOT, "Quake", "vr", "vr_fields.inc"), encoding="utf-8").read()
     bound = re.findall(r"^\s*QVR_FIELD\((\w+)\)", inc, re.M)
     bad += ["Quake/vr/vr_fields.inc: no game field %s" % s for s in bound if s not in fields]

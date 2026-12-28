@@ -12,6 +12,9 @@ itself (outside its include guard: in a unity group each member's include re-poi
 A view also gives the numbers its file names: `fnum::name` (or QCPP_FN (name)), a function's in game_table.cpp;
 `fld::name`, a field's offset (game_fields.h; `name_x`, `_y`, `_z`: a vector's parts); `g::name`, a global's
 (game_globals.h; parm0-parm7: OFS_PARM0...). One the file defines itself in such a namespace is left to it.
+It also makes the engine's definitions of the globals and fields from the headers' members (definitions (), the .inc files
+game_defs.cpp and game_table.cpp include): name, offset, type and, for a global, whether saves keep it. A member's
+remark, after its offset (`float TRUE_; // 617, no definition`), says what its type doesn't: REMARK.
 The build makes the views (<build>/gameviews, on the include path) before the game compiles, one for every game file but
 those that keep the whole struct; a view whose text stays isn't written, so its file isn't compiled again.
 
@@ -36,7 +39,8 @@ VIEWS = os.path.join(GAME, "gview")  # (where they were kept: none may stay ther
 CHECK = os.path.join(GAME, "game_gview_check.cpp")
 
 # (any spacing: the game files are clang-formatted; an #include indented inside an #if is still one)
-MEMBER = re.compile(r"^[ \t]+(\S+)[ \t]+([A-Za-z_]\w*)[ \t]*((?:\[[ \t]*\d+[ \t]*\])*)[ \t]*;(?:[ \t]*//[ \t]*(\d+))?")
+MEMBER = re.compile(r"^[ \t]+(\S+)[ \t]+([A-Za-z_]\w*)[ \t]*((?:\[[ \t]*\d+[ \t]*\])*)[ \t]*;(?:[ \t]*//[ \t]*(\d+)?(.*))?")
+REMARK = re.compile(r"(?:,| )? ?(no definition|not saved|saved)\b(?:,? as (ev_\w+))?")  # (what follows the offset)
 PAD = re.compile(r"^_(\d+)$")  # padding (`int _28[3];`, a free slot `int _1696;`): named after its offset
 SIZE = {"glm::vec3": 3}
 GLOBALS_INC = re.compile(r'^([ \t]*#[ \t]*)include[ \t]*"game_globals\.h"[^\n]*$', re.M)
@@ -63,24 +67,32 @@ def count(arr):
     return n
 
 
-def layout():
-    """qglobals' members: {name: (type, offset, array or None)}, the offsets checked against their sizes."""
-    members, at = {}, 0
-    for n, line in enumerate(read(os.path.join(GAME, "game_globals.h")).split("\n"), 1):
+def walk(header):
+    """[(type, name, dimensions as written, offset, remark)] of a header's members, paddings too: the offsets are the
+    sums of the sizes, and each comment that has one must say the same."""
+    out, at = [], 0
+    for n, line in enumerate(read(os.path.join(GAME, header)).split("\n"), 1):
         m = MEMBER.match(line)
         if not m:
+            if re.match(r"\t[A-Za-z_]", line):
+                sys.exit("game_gview.py: %s:%d: not a member's line: %s" % (header, n, line.strip()[:100]))
             continue
-        t, name, arr = m.group(1), m.group(2), m.group(3)  # arr: the dimensions as written (`[4][12]`)
+        t, name, arr = m.group(1), m.group(2), m.group(3)
         pad = PAD.match(name)
         ofs = int(pad.group(1)) if pad else int(m.group(4)) if m.group(4) else at
         if ofs != at:
-            sys.exit("game_gview.py: game_globals.h:%d: %s at %d, its comment says %d" % (n, name, at, ofs))
-        if not pad:
-            members[name] = (t, ofs, arr)
-        TYPES.add(t)
+            sys.exit("game_gview.py: %s:%d: %s at %d, its comment says %d" % (header, n, name, at, ofs))
+        out.append((t, name, arr, at, m.group(5) or ""))
         at += SIZE.get(t, 1) * count(arr)
-    TOTAL[0] = at
-    return members
+    return out
+
+
+def layout():
+    """qglobals' members: {name: (type, offset, dimensions as written)}."""
+    all_ = walk("game_globals.h")
+    TYPES.update(m[0] for m in all_)
+    TOTAL[0] = all_[-1][3] + SIZE.get(all_[-1][0], 1) * count(all_[-1][2])
+    return {name: (t, at, arr) for t, name, arr, at, _ in all_ if not PAD.match(name)}
 
 
 TYPES, TOTAL = set(), [0]  # layout()'s member types and qglobals' size in ints, for game_gview_check.cpp
@@ -111,21 +123,100 @@ def names_used(text, members):
 
 
 FN_ROW = re.compile(r'\t(?:QVR_TEST_FN ?\(|\{)(?:"([^"]*)"|nullptr)\s*,')  # a function's row (its number: which one it is)
-NUMBER_USE = re.compile(r"\b(fnum|fld|g)::(\w+)|\bQCPP_FN \((\w+)\)")
+NUMBER_USE = re.compile(r"\b(fnum|fld|g)::(\w+)|\b(?:QCPP_)?FN \((\w+)\)")
 NUMBER_OWN = re.compile(r"^namespace (fnum|fld|g)\n\{\n(.*?)^\}", re.S | re.M)
 
 
 def offsets(header):
     """A struct's members' offsets by name, a vector's parts too."""
     out = {}
-    for line in read(os.path.join(GAME, header)).split("\n"):
-        m = MEMBER.match(line)
-        if m and m.group(4):
-            at = int(m.group(4))
-            out[m.group(2)] = at
-            if m.group(1) == "glm::vec3" and not m.group(3):
-                out.update((m.group(2) + "_" + c, at + k) for k, c in enumerate("xyz"))
+    for t, name, arr, at, _ in walk(header):
+        out[name] = at
+        if t == "glm::vec3" and not arr:
+            out.update((name + "_" + c, at + k) for k, c in enumerate("xyz"))
     return out
+
+
+EV = {"float": "ev_float", "game::PrefHandle": "ev_float", "glm::vec3": "ev_vector", "game::Str": "ev_string",
+      "game::Ent": "ev_entity", "game::Fn": "ev_function"}
+
+
+def elements(name, arr):
+    """A member's elements' names: `x`, or `x[0]`... (`x[0][0]`...)."""
+    out = [name]
+    for d in re.findall(r"\d+", arr):
+        out = ["%s[%d]" % (n, i) for n in out for i in range(int(d))]
+    return out
+
+
+def definitions(header):
+    """[(name, offset, ev_ type, saved)] of a header's members, as the engine sees them.
+
+    game_globals.h: a member is saved. Not so an int (a field's offset, a function's number) or a game::Fn: no
+    definition. REMARK: `no definition` (a constant), `not saved`, `saved` (a function), `saved as ev_entity` (an
+    int[] of entities).
+    game_fields.h: each member, and a vector's parts (`origin_x`); `name_2_` is the element `name[2]`."""
+    out, glob = [], header == "game_globals.h"
+    for t, name, arr, at, rest in walk(header):
+        if PAD.match(name):
+            continue
+        m = REMARK.match(rest)
+        remark, ev = (m.group(1), m.group(2) or EV.get(t)) if m else (None, EV.get(t))
+        if glob:
+            if remark == "no definition" or (not remark and t in ("int", "game::Fn")):
+                continue
+            if not ev:
+                sys.exit("game_gview.py: %s: %s: which type (`, saved as ev_entity`)?" % (header, name))
+            out += [(n, at + k * SIZE.get(t, 1), ev, remark != "not saved") for k, n in enumerate(elements(name, arr))]
+            continue
+        if not ev or arr or remark:
+            sys.exit("game_gview.py: %s: %s: a field is one float, vec3, Str, Ent or Fn, without a remark" % (header, name))
+        name = re.sub(r"_(\d+)_$", r"[\1]", name)
+        out.append((name, at, ev, False))
+        if t == "glm::vec3" and "[" not in name:
+            out += [(name + "_" + c, at + k, "ev_float", False) for k, c in enumerate("xyz")]
+    return out
+
+
+def field_offsets():
+    """[(global's offset, field's offset)]: an int member named as a field holds the field's offset (a vector's: three)."""
+    fields = {n: (at, ev) for n, at, ev, _ in definitions("game_fields.h")}
+    members, out = layout(), {}
+    taken = {at for _, at, _ in members.values()}
+    for name, (t, at, arr) in members.items():
+        names = elements(name, arr)
+        if t != "int" or names[0] not in fields:
+            continue
+        for k, n in enumerate(names):
+            f, ev = fields[n]
+            size = 3 if ev == "ev_vector" else 1
+            for i in range(size):
+                if not i or at + k * size + i not in taken:
+                    out[at + k * size + i] = f + i
+    return sorted(out.items())
+
+
+def initial_values():
+    """game_defs.cpp's rows: {"floats"/"ints"/"strings": {offset: the value as written}}."""
+    members, out = layout(), {}
+    for kind, body in re.findall(r"static const QCppInit\w init(\w+)\[\] = \{\n(.*?)\n\};", read(os.path.join(GAME, "game_defs.cpp")), re.S):
+        vals = out[kind] = {}
+        for line in body.split("\n"):
+            m = re.match(r"\t\{(?:QG \((\w+)\)(?: \+ (\d+))?|(\d+)), \{(.*)\}\},", line)
+            if m:
+                at = members[m.group(1)][1] + int(m.group(2) or 0) if m.group(1) else int(m.group(3))
+                for k, v in enumerate(re.findall(r'"(?:[^"\\]|\\.)*"|[^,\s][^,]*', m.group(4))):
+                    vals[at + k] = v
+    return out
+
+
+def table_texts():
+    """The build's tables: {file: text}."""
+    head = "// Generated by Misc/quakevr/game_gview.py before each build.\n"
+    rows = ['\t{"%s", %d, %s%s},\n' % (n, at, ev, " | QSAVE" if s else "") for n, at, ev, s in definitions("game_globals.h")]
+    return {"game_globaldefs.inc": head + "".join(rows),
+            "game_fielddefs.inc": head + "".join('\t{"%s", %d, %s},\n' % d[:3] for d in definitions("game_fields.h")),
+            "game_fieldofs.inc": head + "".join("\t{%d, {%d}},\n" % e for e in field_offsets())}
 
 
 def numbers():
@@ -225,9 +316,8 @@ def write_views(out):
     if os.path.isdir(VIEWS):
         sys.exit("game_gview.py: Quake/game/gview is an older branch's: the build makes the views now. Delete the folder.")
     members, known, idents, wrote, n = layout(), numbers(), {}, 0, 0
+    files = {os.path.join(out, f): t for f, t in table_texts().items()}
     for rel in game_files():
-        if rel in WHOLE:
-            continue
         name = ident(rel)
         if name in idents:
             sys.exit("game_gview.py: %s and %s have the same view name %s" % (idents[name], rel, name))
@@ -236,7 +326,10 @@ def write_views(out):
         used = names_used(text, members)
         n += len(used)
         want = view_text(rel, used, members, numbers_used(text, known))
-        vp = os.path.join(out, "gview", rel[:-4] + ".h")
+        if rel in WHOLE:  # (the numbers only: it names qglobals)
+            want = re.sub(r"struct \w+\n\{.*?\};\n", "", want, flags=re.S).split("#undef QG_VIEW")[0]
+        files[os.path.join(out, "gview", rel[:-4] + ".h")] = want
+    for vp, want in files.items():
         if not os.path.exists(vp) or read(vp) != want:
             os.makedirs(os.path.dirname(vp), exist_ok=True)
             with open(vp, "w", encoding="utf-8", newline="\n") as f:

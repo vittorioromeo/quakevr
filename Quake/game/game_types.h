@@ -1,13 +1,13 @@
 // game_types.h -- the VM's typed values: a string (Str), an entity (Ent) and a function reference (Fn), each the int
 // the VM stores (same size, alignment and layout: the static_asserts), so game_fields.h's and game_globals.h's members
-// carry their QuakeC type (Misc/quakevr/game_types.py writes those from the tables; GAME_CPP_IDIOMS.md step 3) while
+// carry their QuakeC type (GAME_CPP_IDIOMS.md step 3; the build makes the engine's definitions from it) while
 // saves, entvars_t and the engine see the same ints. game_ent.h adds the field access (Ent's reads and stores, its
 // typed readers), the globals as a reference and the frame.
 //
 // Strict (qcidiom7): no implicit conversion to or from int and no compare with an int. The named forms: id () / ofs ()
 // / num () for the int (an untyped qc:: parameter, an int local, arithmetic), the explicit constructors Str (i) /
 // Ent (i) / Fn (i) for an int stored typed, and bits () for a VM value passed or stored as a float's bits
-// (Misc/quakevr/game_types_explicit.py gives a file's errors these forms; game_types.py --check keeps this header strict).
+// (Misc/quakevr/game_types_explicit.py gives a file's errors these forms; game_types.py keeps this header strict).
 #pragma once
 
 #include "game_rt.h"

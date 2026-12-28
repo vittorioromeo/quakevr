@@ -20,7 +20,7 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
   setpos_walk                    no test script walks (+forward ...) after a setpos with its noclip still on
   fgd [args]                     Misc/trenchbroom/fgdgen.py (still Python), as a process
   game_frames                    Quake/game/game_frames.cpp current (Misc/quakevr/game_frames.py --check, Python)
-  game_types                     game_fields.h/game_globals.h's Str/Ent/Fn members as the tables type them (Misc/quakevr/game_types.py --check, Python)
+  game_types                     the game's Str/Ent/Fn values keep their types and are initialised (Misc/quakevr/game_types.py, Python)
   game_bi                        Quake/game/game_bi.h as game_bi.py --gen writes it from game_bi.txt (--check, Python)
   iw_markers                     every change to an original Ironwail file is marked QVR (iw_diff.py --check --strict, Python)
   format [--all|--fix|files]     the changed first-party files are clang-formatted (Misc/quakevr/clang_checks.py, Python;

@@ -728,6 +728,7 @@ FTE 32-bit layout, so PR_LoadProgs, saves, MP and the engine's name lookups are 
 | functions | game_table.cpp `qcpp_functions` | by number: name, C++ (`&qc::fn`), `first` (1 the C++, a builtin's -number, 0 a builtin bound by name), the VM frame (parm_start, locals, numparms, parm_size) only for the 15 functions entered by `QCCpp_EnterFn` |
 | fields | game_table.cpp `qcpp_fields` | name, offset in qfields, type; entityfields = `sizeof (qfields)` |
 | global definitions | game_defs.cpp `globaldefs` | 42,806 (name, `QG(member)` or a number for a vector's `_x` or an array's `[i]`, type, `QSAVE`); numglobals = `sizeof (qglobals)` |
+| (since gametables, 2026-12-28: the field and global definitions are made by the build from game_fields.h and game_globals.h, Misc/quakevr/game_gview.py) | | |
 | initial values | game_defs.cpp `initfloats`/`initints`/`initstrings` | 2,249 floats, 28,332 ints (function numbers, field offsets, raw bits), 19,707 strings (their full text: QSTR's text is shortened) |
 | frame table | game_frames.cpp (generated) | 12,452 frame functions' frame and next function; the models and frame functions each function names |
 

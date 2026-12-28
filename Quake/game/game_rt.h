@@ -91,20 +91,20 @@ struct QCppDef // a global's or field's definition (ddef_t)
 	unsigned ofs, type; // offset (in ints) in qglobals or qfields; ev_* type, DEF_SAVEGLOBAL for a global saves keep
 };
 using QCppField = QCppDef;
-struct QCppInitF // a global's initial value: a float (a vector is three)
+struct QCppInitF // globals' initial values, one slot after the other from ofs (0: none): floats (a vector is three)
 {
 	unsigned ofs;
-	float v;
+	float v[16];
 };
-struct QCppInitI // an entity, function number, field offset or raw bits
+struct QCppInitI // function numbers, field offsets or raw bits
 {
 	unsigned ofs;
-	int v;
+	int v[16];
 };
-struct QCppInitS // a string (its string_t is the built string table's)
+struct QCppInitS // strings (a string_t is the built string table's; nullptr: none)
 {
 	unsigned ofs;
-	const char* s;
+	const char* v[16];
 };
 struct QCppDefs // game_defs.cpp
 {

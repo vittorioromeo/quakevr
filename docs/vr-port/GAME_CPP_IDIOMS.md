@@ -176,7 +176,7 @@ ragrate's chained `G->vr_agt_grunt = g_ = Ent (...)`); the script now also place
 (`float (w != G->world)` in a QBUILTIN: clang's range is the expansion's, the operand is read from the operator).
 **Strict is the default since qcidiom7**: game_types.h's constructors from int are `explicit`, there is no conversion
 operator to int and no compare with an int (the transitional `QVR_GAME_TYPES_STRICT` switch is gone), so the compiler
-keeps every game file on the named forms; `qvr_checks game_types` (game_types.py --check) fails if game_types.h loses
+keeps every game file on the named forms; `qvr_checks game_types` (game_types.py) fails if game_types.h loses
 that. A new or merged file that still leans on the old forms fails the build: run `game_types_explicit.py <file>` on it
 (`game_types_strict.py` still lists the files that don't compile, syntax only, faster than a build).
 
@@ -447,7 +447,11 @@ gametables (2026-12-28): **no hand-kept copies of the tables.** A text stands wh
 in the progs' string table at its first use after a load, and equal texts share one (the `namespace qstr` blocks, their
 slots in the globals and their `initstrings` rows are gone; so is game_strs.py). A file's `fnum::`, `fld::` and `g::` numbers
 come with its view of the globals, which the build makes from game_table.cpp, game_fields.h and game_globals.h
-(Misc/quakevr/game_gview.py): name one and it is there, and it can't be wrong. About 120,000 lines fewer.
+(Misc/quakevr/game_gview.py): name one and it is there, and it can't be wrong. The
+engine's definitions of the globals and fields come from the two headers' members the same way (a member's remark says what its
+type doesn't: `// 617, no definition`), so do the field offsets that `int` globals hold; game_defs.cpp keeps the initial
+values, consecutive ones in one row, functions by name (`FN (name)`), and constants that no code names are padding.
+game_types.py only checks now (the types are the source, not the tables).
 
 ### Tools to update as files are rewritten
 

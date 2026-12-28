@@ -271,7 +271,8 @@ byte* buildProgs(int* size)
     for (int i = 0; i < D.numglobaldefs; i++)
         count(D.globaldefs[i].name);
     for (int i = 0; i < D.numstrings; i++)
-        count(D.strings[i].s);
+        for (const char* s : D.strings[i].v)
+            count(s);
     texts      = {};
     texts.next = static_cast<int>(strbytes);
     strbytes += textRoom;
@@ -354,12 +355,16 @@ byte* buildProgs(int* size)
             Sys_Error("game_defs.cpp: an initial value at %u, past qglobals (%u ints)", o, D.numglobals);
         return globals[o];
     };
-    for (int i = 0; i < D.numfloats; i++)
-        at(D.floats[i].ofs) = __builtin_bit_cast(int, D.floats[i].v);
-    for (int i = 0; i < D.numints; i++)
-        at(D.ints[i].ofs) = D.ints[i].v;
-    for (int i = 0; i < D.numstrings; i++)
-        at(D.strings[i].ofs) = *D.strings[i].s ? put(D.strings[i].s) : 1;
+    const auto fill = [&](const auto* rows, int n, const auto& value) // (a slot's 0 stands for none)
+    {
+        for (int i = 0; i < n; i++)
+            for (unsigned k = 0; k < 16; k++)
+                if (const int v = value(rows[i].v[k]))
+                    at(rows[i].ofs + k) = v;
+    };
+    fill(D.floats, D.numfloats, [](float v) { return __builtin_bit_cast(int, v); });
+    fill(D.ints, D.numints, [](int v) { return v; });
+    fill(D.strings, D.numstrings, [&](const char* s) { return !s ? 0 : *s ? put(s) : 1; });
     *size = ofs;
     return p;
 }

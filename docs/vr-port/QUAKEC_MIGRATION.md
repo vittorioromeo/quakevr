@@ -20,7 +20,7 @@ TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and 
 |---|---|---|
 | a `.qc` file | `Quake/game/<same path>.cpp`; its functions in `namespace qc`; `#include "game_rt.h"`, its `decls/<group>.h`, `gview/<path>.h` (its view of the globals), `game_fields.h` | one translation unit per file; no `progs.src`, no include order |
 | `entity` (`self`, `other`, `world`) | an `int` (the edict's byte offset: `PROG_TO_EDICT`); `G->self`, `G->other`; world is 0 | `!ent` is "is world". A free-and-reused edict keeps its slot: keep `.freetime` checks |
-| a global (`float x;`) | a member of `qglobals` (game_globals.h), read `G->x` through the file's view (`gview/<path>.h`: the globals it names; the build makes it); its definition in game_defs.cpp | saved by name only with `QSAVE` (section 3) |
+| a global (`float x;`) | a member of `qglobals` (game_globals.h), read `G->x` through the file's view (`gview/<path>.h`: the globals it names; the build makes it) | saved by name unless its remark says `not saved` (section 3) |
 | a field (`.float hp;`) | a member of `qfields` (game_fields.h), read `E(e)->hp`, written `QSETF(e, fld::hp, stmt, v)` / `QSETI` / `QSETV3` | the stores tell the world check and the edict index; never write `E(e)->x = ...` for a field the index watches (see 6) |
 | `vector` | `glm::vec3` (a field's `.x/.y/.z` are three floats) | `v * v` was a dot product: `glm::dot`, summed `(a0*b0 + a1*b1) + a2*b2` |
 | `string` | an `int` string offset; `QSTR(ofs, "text")`, or `PR_SetEngineString("text")` for a new static one; `PR_GetString` to read | strings compare by contents; tempstrings (`ftos`, `vtos`, `strcat`) rotate: copy before the next one is made |
@@ -46,7 +46,7 @@ TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and 
    `mem::Scratch` / `mem::Cache` (CODE_STYLE.md, "Scratch buffers and caches").
 2. **No function-local `static` or `thread_local`** (except `static constexpr`): `qvr_checks statics` fails the build for `Quake/vr`; in `Quake/game` it is a review rule.
    A QuakeC global becomes a saved global (3.1) when saves must keep it, otherwise a named file-scope variable. Anything
-   in a C++ static is **not saved**: game state that must survive a save/load belongs in an edict field or a `QSAVE` global.
+   in a C++ static is **not saved**: game state that must survive a save/load belongs in an edict field or a global (3.1).
 3. **Zancle over `std::`** (`za::Vector`, `za::String`, `za::StringView`, `za::min/max/abs/clamp`, `ZA_STRCMP`...), and
    include only the headers you use; ZANCLE.md has the table and `qvr_checks std_uses` enforces it. Zancle's math takes
    exactly `float` or `double`: watch overloads.
@@ -72,13 +72,12 @@ The engine looks names up in tables: a map's key, a save, a spawn. Each new name
 
 ### 3.1 A global
 A member at the **end** of `qglobals` (game_globals.h: earlier offsets are fixed because the converted code reads some by
-number), its row in game_defs.cpp `globaldefs` (`{"name", QG(name), ev_float | QSAVE}`; `QSAVE` = saves keep it, by
-name), an initial value in `initfloats` / `initints` / `initstrings` if it has one. A global only C++ reads needs
-neither (use a file-scope variable). The files that name it get it in their view (`gview/<path>.h`) at the next build.
+number): the build defines it from its name and type, and saves keep it, by name (`// <offset>, not saved` or `no definition`
+when they must not). An initial value goes in game_defs.cpp's `initfloats` / `initints` / `initstrings`
+(`{QG (name), {5.0f}}`). A global only one C++ file reads can be a file-scope variable. The files that name it get it in their view (`gview/<path>.h`) at the next build.
 
 ### 3.2 A field
-A member at the end of `qfields` (game_fields.h) and a row at the end of game_table.cpp `qcpp_fields`
-(`{"name", offsetof (qfields, name) / 4, ev_float}`). Map keys of that name then parse into it and saves keep it.
+A member at the end of `qfields` (game_fields.h). Map keys of that name then parse into it and saves keep it.
 Keep the **type** (float / entity / string / vector / function): saves write by type.
 
 ### 3.3 A function (spawn function, think, touch)
@@ -103,8 +102,8 @@ by map pack).
   table's `core`: a `PFC_name` in the engine that its PF_* and the wrapper both call; GAME_CPP_IDIOMS.md step 5), or a
   `qbi::` function when it is pure math.
 - **A cvar:** a `QVR_CVAR(name, "default", flags)` row in `Quake/vr/vr_cvars.inc`. For the game to read it by handle: a
-  `cvarh_<name>` member in `qglobals`, its definition in `globaldefs`, and a row in `cvarHandleMakes`, the table
-  `VR_CVars_InitGenerated` loops over (vr_cvars_gen.cpp: the name's string global, a statement, the handle; follow `cvarh_vr_rv_test`, which appears in all three). Settings the
+  `cvarh_<name>` member in `qglobals` (`// <offset>, no definition`) and a row in `cvarHandleMakes`, the table
+  `VR_CVars_InitGenerated` loops over (vr_cvars_gen.cpp: the name's string global, a statement, the handle; follow `cvarh_vr_rv_test`, which appears in both). Settings the
   player can change get their menu row and a calibration-board line (CODE_STYLE.md, "Settings and the config").
 
 ### 3.6 A new file
@@ -279,9 +278,8 @@ mechanical form (`QCPP_ENTERF`, `QSETF (e, fld::x, ...)`, `QBUILTIN (qb::x, ...)
 **that** tree's tables. Bring it across:
 
 1. **Names into the current tables, appended:** each new field, global and function the generated table lists becomes
-   a member at the end of `qfields` / `qglobals` and a row at the end of `qcpp_fields` / `globaldefs` /
-   `qcpp_functions` (3.1-3.3; append only, never renumber; prefixed names). Then `python Misc/quakevr/game_types.py`
-   (the new members typed Str / Ent / Fn from their rows).
+   a member at the end of `qfields` / `qglobals`, with its type (Str / Ent / Fn), or a row at the end of
+   `qcpp_functions` (3.1-3.3; append only, never renumber; prefixed names).
    `python Misc/quakevr/game_gview.py` gives new files their view.
 2. **The file-local numbers:** delete the generated `namespace fnum`, `fld` and `g` blocks (that tree's numbers): the
    file's view gives the current ones by name. `qb::` constants become the builtins' current numbers (game_bi.txt

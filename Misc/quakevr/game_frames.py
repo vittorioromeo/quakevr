@@ -49,58 +49,15 @@ def unescape(s):
     return out.decode('latin1')
 
 
-def members():
-    """qglobals' members by offset (in ints), counted from their sizes (a member added at the end has no // comment)."""
-    m = {}
-    text = open(os.path.join(GAME, 'game_globals.h'), encoding='latin1').read()
-    body = text[text.index('struct qglobals'):]
-    body = body[:body.index('\n};')]
-    at = 0
-    for g in re.finditer(r'^[ \t]+(float|int|glm::vec3|game::Str|game::Ent|game::Fn|game::PrefHandle)\s+(\w+)\s*((?:\[\s*\d+\s*\])*)\s*;(?:[ \t]*//[ \t]*(\d+))?',
-                         body, re.M):
-        if g.group(4) is not None and int(g.group(4)) != at:
-            raise SystemExit('game_globals.h: %s at %d, its comment says %s' % (g.group(2), at, g.group(4)))
-        m[g.group(2)] = at
-        n = 3 if g.group(1) == 'glm::vec3' else 1
-        for d in re.findall(r'\[(\d+)\]', g.group(3)):
-            n *= int(d)
-        at += n
-    return m
-
-
 def derive():
-    mem = members()
-
-    def ofs(expr):
-        expr = expr.strip()
-        g = re.fullmatch(r'QG\((\w+)\)(?: \+ (\d+))?', expr)
-        if g:
-            return mem[g.group(1)] + int(g.group(2) or 0)
-        return int(expr)
-
-    defs = open(os.path.join(GAME, 'game_defs.cpp'), encoding='latin1').read()
-    ints, strs, fdefs, alldefs = {}, {}, set(), set()
-    sect = None
-    for line in defs.split('\n'):
-        if line.startswith('static const QCppInitI'):
-            sect = 'i'
-        elif line.startswith('static const QCppInitS'):
-            sect = 's'
-        elif line.startswith('static const'):
-            sect = 'd' if 'QCppDef' in line else None
-        g = re.match(r'\t\{([^,]+(?: \+ \d+)?), (.*)\},$', line)
-        if not g or not sect:
-            continue
-        if sect == 'i':
-            ints[ofs(g.group(1))] = int(g.group(2).replace('(-2147483647 - 1)', '-2147483648'))
-        elif sect == 's':
-            strs[ofs(g.group(1))] = unescape(g.group(2)[1:-1])
-        elif sect == 'd':
-            d = re.match(r'"(\w*)", ([^,]+), (\w+)', line.strip()[1:])
-            if d:
-                alldefs.add(ofs(d.group(2)))
-            if d and d.group(3) == 'ev_function':
-                fdefs.add(ofs(d.group(2)))
+    known = game_gview.numbers()  # (what the build's views give the files: fnum::, g::)
+    fnum = known['fnum']
+    mem = {n: m[1] for n, m in game_gview.layout().items()}
+    # the globals' initial values: texts, and the functions that a global holds
+    init = game_gview.initial_values()
+    strs = {o: unescape(v[1:-1]) for o, v in init['strings'].items() if v != 'nullptr'}
+    ints = {o: fnum[v[4:-1]] for o, v in init['ints'].items() if v.startswith('FN (')}
+    alldefs = {d[1] for d in game_gview.definitions('game_globals.h')}  # (a text of one of these can change: no immediate)
     # the function table's names (game_table.cpp, by function number)
     table = open(os.path.join(GAME, 'game_table.cpp'), encoding='latin1').read()
     table = table[table.index('qcpp_functions['):]
@@ -114,8 +71,6 @@ def derive():
                 marked.add(k)
     # each function body: its number, its first QCPP_STATE, the texts (QS ("text")) and G->x it names
     bodies, gconst, states, order = [], {}, {}, {}
-    known = game_gview.numbers()  # (what the build's views give the files: fnum::, g::)
-    fnum = known['fnum']
     for p in sorted(glob.glob(os.path.join(GAME, '**', '*.cpp'), recursive=True)):
         if os.path.basename(p) in SKIP:
             continue
@@ -188,7 +143,7 @@ def derive():
                     s = strs[o]
                     if 5 <= len(s) < 64 and s.lower().endswith('.mdl') and s.lower() not in models:
                         models.append(s.lower())
-                if o in fdefs and ints.get(o, 0) in states and ints[o] not in refs:
+                if ints.get(o, 0) in states and ints[o] not in refs:
                     refs.append(ints[o])
             for g in re.finditer(r'\b(?:qct?|fnum)::(\w+)\b', l):  # a call (QuakeC's OP_CALL names the function's constant)
                 f = funcs.get(g.group(1))

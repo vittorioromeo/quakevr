@@ -361,15 +361,16 @@ the switch's commits). Rules while the code still has the converted shape:
   a field is read and written as float and int.
 - **Game code: globals, fields and functions.** The engine builds the server's progs from the game's C++ tables at
   each load (vr_qccpp.cpp `VR_QCCpp_BuiltinProgs`; no progs.dat, no fixed image: QC_TO_CPP.md section 12), so a new
-  name the engine, a map's entity keys or a save look up is a line in a table:
-  - a global: a member at the end of `qglobals` (game_globals.h, after the last one: the offsets above are fixed),
-    its definition in game_defs.cpp's `globaldefs` (`{"name", QG(name), ev_float | QSAVE}`: `QSAVE` for a global
-    saves keep, by name; `ev_string`/`ev_entity`/`ev_vector`/...), and its initial value if it has one
-    (`initfloats` `{QG(name), 5.0f}`, `initints`, `initstrings` `{QG(name), "text"}`). A global only C++ reads needs
-    no definition (or none at all: C++ state can be a file-scope variable).
-  - a field: a member at the end of `qfields` (game_fields.h) and its line at the end of game_table.cpp's
-    `qcpp_fields` (`{"name", <offset>, ev_float}`: the offset is the member's, `offsetof (qfields, name) / 4`). Map
-    keys of that name are then parsed into it, and saves keep it.
+  name the engine, a map's entity keys or a save look up is in one of them (the build makes the definitions from the two
+  headers' members: Misc/quakevr/game_gview.py):
+  - a global: a member at the end of `qglobals` (game_globals.h, after the last one: the offsets above are fixed);
+    a float, vec3, Str or Ent is defined and saved, by name. Its remark says otherwise: `// 88045, not saved`,
+    `// 88045, no definition` (nothing looks it up: a constant). Its initial value, if it has one, goes in
+    game_defs.cpp (`initfloats` `{QG (name), {5.0f}}`, `initints` `{QG (name), {FN (function)}}`, `initstrings`
+    `{QG (name), {"text"}}`; an array's follow each other in the braces). C++ state only one file reads can be a
+    file-scope variable.
+  - a field: a member at the end of `qfields` (game_fields.h). Map keys of that name are then parsed into it, and saves
+    keep it. (A second name of a field is a row in game_table.cpp's `qcpp_fields`.)
   - a function the engine or a save names (a spawn function, a think): a line at the end of game_table.cpp's
     `qcpp_functions` (`{"name", &game::entry<qc::name>}`, or `entrySelf` when its first parameter is self
     (game_entry.h); its number is its index there); a function only C++ calls needs none.

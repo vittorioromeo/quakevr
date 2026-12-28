@@ -1,5 +1,6 @@
 // game_fields.h -- an edict's fields as a struct at their offsets (E(e)->name): converted from QuakeC at the source switch (docs/vr-port/QC_TO_CPP.md); edit with the game code.
-// A table: one member a line, `\t<type> <name>; // <offset>` (Misc/quakevr/game_types.py and game_frames.py read it).
+// A table: one member a line, `\t<type> <name>; // <offset>` (Misc/quakevr/game_gview.py: the build
+// makes the engine's field definitions from the names and types; `name_2_` is the element `name[2]`).
 // clang-format off
 #pragma once
 
@@ -2222,7 +2223,7 @@ struct qfields
 	float dyn_flags; // 2983
 	float dyn_time; // 2984
 	float dyn_plat; // 2985
-	int _2986[1];
+	game::Ent temp_way; // 2986
 	game::Ent last_way; // 2987
 	game::Ent phys_obj; // 2988
 	game::Ent target1; // 2989
@@ -3431,5 +3432,4 @@ struct qfields
 	float vr_ach_hurt; // 4468: ... was hurt
 	float vr_ach_bolts; // 4469: a shambler's lightning casts
 };
-// (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
-// game_table.cpp's qcpp_fields.)
+// (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

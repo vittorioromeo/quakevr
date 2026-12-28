@@ -158,15 +158,15 @@ get_filename_component(QVR_GAME_DIR "${CMAKE_CURRENT_LIST_DIR}/../game" ABSOLUTE
 file(GLOB_RECURSE QVR_GAME_SRC CONFIGURE_DEPENDS "${QVR_GAME_DIR}/*.cpp")
 target_include_directories(ironwail PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../game")
 # Each game file's view of the globals (gview/<file>.h: the ones it names, and the functions' and fields' numbers;
-# docs/vr-port/BUILD_SPEED.md, "globsplit"), made by Misc/quakevr/game_gview.py before the game compiles. All are outputs of the step: a view rewritten during a build
+# and the engine's definitions of the globals and fields, *.inc; docs/vr-port/BUILD_SPEED.md, "globsplit"), made by Misc/quakevr/game_gview.py before the game compiles. All are outputs of the step: a view rewritten during a build
 # rebuilds its file in that build, one whose text stays rebuilds nothing.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(QVR_GAME_VIEWS "${CMAKE_BINARY_DIR}/gameviews")
 set(QVR_GV_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/game_gview.py")
-set(QVR_GV_OUT "")
+set(QVR_GV_OUT "${QVR_GAME_VIEWS}/game_globaldefs.inc" "${QVR_GAME_VIEWS}/game_fielddefs.inc" "${QVR_GAME_VIEWS}/game_fieldofs.inc")
 foreach(f ${QVR_GAME_SRC})
 	file(RELATIVE_PATH r "${QVR_GAME_DIR}" "${f}")
-	if (NOT r MATCHES "^game_(defs|gview_check)[.]cpp$")
+	if (NOT r STREQUAL "game_gview_check.cpp")
 		string(REGEX REPLACE "[.]cpp$" ".h" r "${r}")
 		list(APPEND QVR_GV_OUT "${QVR_GAME_VIEWS}/gview/${r}")
 	endif()

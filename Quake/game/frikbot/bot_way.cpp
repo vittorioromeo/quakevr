@@ -990,14 +990,14 @@ void SpawnTempWaypoint (Ent self, glm::vec3 org)
 {
 	QCPP_FN (SpawnTempWaypoint);
 	int tep;
-	if (!QCPP_LOAD (self, I (23527)))
+	if (!self->temp_way)
 	{
 		tep = bi::spawn ().ofs ();
-		QSETI (self, I (23527), 430327, I (OFS_RETURN));
+		self.set (&qfields::temp_way, Ent (tep));
 	}
 	else
 	{
-		tep = QCPP_LOAD (self, I (23527));
+		tep = self->temp_way.ofs ();
 	}
 	Ent (tep).set (&qfields::classname, QS ("temp_waypoint"));
 	Ent (tep).set (&qfields::solid, qk::SOLID_TRIGGER);

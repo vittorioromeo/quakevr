@@ -25,6 +25,8 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import game_gview  # noqa: E402
 DEFAULT_GAME = os.path.normpath(os.path.join(HERE, "..", "..", "Quake", "game"))
 STEAM_ROOTS = [
     r"C:/Program Files (x86)/Steam/steamapps/common/Quake/rerelease",
@@ -32,8 +34,8 @@ STEAM_ROOTS = [
     os.path.expanduser("~/.steam/steam/steamapps/common/Quake/rerelease"),
 ]
 
-# a table thunk's call, nothing passed but self: `qc::monster_ogre (game::self ());`; game_table.cpp's qcpp_fields:
-# `{"health", 84, 2},`, `{"arr[3]", 90, 2},`
+# a table thunk's call, nothing passed but self: `qc::monster_ogre (game::self ());`; game_table.cpp's qcpp_fields, the fields' second names:
+# `{"cu_model2", 456, ev_string},`
 ENTRY_RE = re.compile(r'&?game::entry(Self)?<qc::(\w+)>')
 DECL_RE = re.compile(r'^void (\w+) \((game::Ent)?\);', re.M)
 FIELD_RE = re.compile(r'^\s*\{"([A-Za-z_]\w*)(?:\[\d+\])?",', re.M)
@@ -75,7 +77,7 @@ def game_names(gamedir):
         for name, ent in DECL_RE.findall(open(p, encoding="utf-8").read()):
             if entries.get(name) == bool(ent):
                 funcs.add(name)
-    fields = set(FIELD_RE.findall(table[table.index("qcpp_fields[] = {"):]))
+    fields = {d[0].split("[")[0] for d in game_gview.definitions("game_fields.h")} | set(FIELD_RE.findall(table[table.index("qcpp_fields[] = {"):]))
     if not funcs or not fields:
         sys.exit("no functions or fields read from %s (its files' form changed?)" % gamedir)
     return funcs, fields
