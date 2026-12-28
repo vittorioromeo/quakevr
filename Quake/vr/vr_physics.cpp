@@ -646,10 +646,17 @@ int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all i
     const int       mi    = static_cast<int>(target->v.modelindex);
     const qmodel_t* model = mi > 0 && mi < MAX_MODELS ? sv.models[mi] : nullptr;
     const bool      round = model && modelmeta::isRound(model);
-    const float     slack = round ? za::max(vr_reload_grab_slack.value, 0.f) * 0.01f * units::metresToUnits() : 0.f;
+    float           slack = 0.f;
     if (round)
     {
         out.kind = grab::Kind::Round;
+        slack    = za::max(vr_reload_grab_slack.value, 0.f) * 0.01f * units::metresToUnits();
+    }
+    else if (fieldFloatOr(target, f().vr_pickup_obj, 0.f) == 2.f && fieldFloatOr(target, f().fg_state, 0.f) != 1.f)
+    {
+        // Map weapons use the prop path until picked up. Allow a fingertip's width at the drawn surface.
+        // Leave magnetic catches and the reach for other items alone.
+        slack = 0.025f * units::metresToUnits();
     }
     return answer(held::grabTouch(target, player, which == HAND_OFF ? 0 : 1, slack));
 }
