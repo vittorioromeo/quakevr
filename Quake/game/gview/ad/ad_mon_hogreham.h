@@ -59,158 +59,39 @@ struct qgv_ad_ad_mon_hogreham
 	int ad_GIB_SOUND_WOOD; // 26376
 	int _26377[247];
 	game::Fn ad_OgreHamCheckAttack; // 26624
-	int _26625[6116];
+	int _26625[6030];
+	game::Fn ad_hogre_painB1; // 32655
+	int _32656[12];
+	game::Fn ad_hogre_painC1; // 32668
+	int _32669[72];
 	game::Fn ad_hogreham_stand1; // 32741
-	game::Fn ad_hogreham_stand2; // 32742
-	game::Fn ad_hogreham_stand3; // 32743
-	game::Fn ad_hogreham_stand4; // 32744
-	game::Fn ad_hogreham_stand5; // 32745
-	game::Fn ad_hogreham_stand6; // 32746
-	game::Fn ad_hogreham_stand7; // 32747
-	game::Fn ad_hogreham_stand8; // 32748
+	int _32742[7];
 	game::Fn ad_hogreham_walk1; // 32749
-	game::Fn ad_hogreham_walk2; // 32750
-	game::Fn ad_hogreham_walk3; // 32751
-	game::Fn ad_hogreham_walk4; // 32752
-	game::Fn ad_hogreham_walk5; // 32753
-	game::Fn ad_hogreham_walk6; // 32754
-	game::Fn ad_hogreham_walk7; // 32755
-	game::Fn ad_hogreham_walk8; // 32756
-	game::Fn ad_hogreham_walk9; // 32757
-	game::Fn ad_hogreham_walk10; // 32758
-	game::Fn ad_hogreham_walk11; // 32759
-	game::Fn ad_hogreham_walk12; // 32760
+	int _32750[11];
 	game::Fn ad_hogreham_run1; // 32761
-	game::Fn ad_hogreham_run2; // 32762
-	game::Fn ad_hogreham_run3; // 32763
-	game::Fn ad_hogreham_run4; // 32764
-	game::Fn ad_hogreham_run5; // 32765
-	game::Fn ad_hogreham_run6; // 32766
-	game::Fn ad_hogreham_run7; // 32767
-	game::Fn ad_hogreham_run8; // 32768
-	int _32769[1];
-	game::Fn ad_hogreham_swing2; // 32770
-	game::Fn ad_hogreham_swing3; // 32771
-	game::Fn ad_hogreham_swing4; // 32772
-	game::Fn ad_hogreham_swing5; // 32773
-	game::Fn ad_hogreham_swing6; // 32774
-	game::Fn ad_hogreham_swing7; // 32775
-	game::Fn ad_hogreham_swing8; // 32776
-	game::Fn ad_hogreham_swing9; // 32777
-	game::Fn ad_hogreham_swing10; // 32778
-	game::Fn ad_hogreham_swing11; // 32779
-	game::Fn ad_hogreham_swing12; // 32780
-	game::Fn ad_hogreham_swing13; // 32781
-	game::Fn ad_hogreham_swing14; // 32782
-	int _32783[1];
-	game::Fn ad_hogreham_smash2; // 32784
-	game::Fn ad_hogreham_smash3; // 32785
-	game::Fn ad_hogreham_smash4; // 32786
-	game::Fn ad_hogreham_smash5; // 32787
-	game::Fn ad_hogreham_smash6; // 32788
-	game::Fn ad_hogreham_smash7; // 32789
-	game::Fn ad_hogreham_smash8; // 32790
-	game::Fn ad_hogreham_smash9; // 32791
-	game::Fn ad_hogreham_smash10; // 32792
-	game::Fn ad_hogreham_smash11; // 32793
-	game::Fn ad_hogreham_smash12; // 32794
-	game::Fn ad_hogreham_smash13; // 32795
-	game::Fn ad_hogreham_smash14; // 32796
-	int _32797[1];
-	game::Fn ad_hogreham_slam2; // 32798
-	game::Fn ad_hogreham_slam3; // 32799
-	game::Fn ad_hogreham_slam4; // 32800
-	game::Fn ad_hogreham_slam5; // 32801
-	game::Fn ad_hogreham_slam6; // 32802
-	game::Fn ad_hogreham_slam7; // 32803
-	game::Fn ad_hogreham_slam8; // 32804
-	game::Fn ad_hogreham_slam9; // 32805
-	game::Fn ad_hogreham_slam10; // 32806
-	game::Fn ad_hogreham_slam11; // 32807
-	game::Fn ad_hogreham_slam12; // 32808
-	game::Fn ad_hogreham_slam13; // 32809
-	game::Fn ad_hogreham_slam14; // 32810
-	game::Fn ad_hogreham_slam15; // 32811
-	game::Fn ad_hogreham_slam16; // 32812
-	game::Fn ad_hogreham_slam17; // 32813
+	int _32762[7];
+	game::Fn ad_hogreham_swing1; // 32769
+	int _32770[13];
+	game::Fn ad_hogreham_smash1; // 32783
+	int _32784[13];
+	game::Fn ad_hogreham_slam1; // 32797
+	int _32798[16];
 	game::Fn ad_hogreham_melee; // 32814
 	game::Fn ad_hogreham_shoot1; // 32815
-	game::Fn ad_hogreham_shoot2; // 32816
-	game::Fn ad_hogreham_shoot3; // 32817
-	game::Fn ad_hogreham_shoot4; // 32818
-	game::Fn ad_hogreham_shoot5; // 32819
-	game::Fn ad_hogreham_shoot6; // 32820
-	game::Fn ad_hogreham_shoot7; // 32821
-	int _32822[1];
-	game::Fn ad_hogreham_painA2; // 32823
-	game::Fn ad_hogreham_painA3; // 32824
-	game::Fn ad_hogreham_painA4; // 32825
-	game::Fn ad_hogreham_painA5; // 32826
-	int _32827[1];
-	game::Fn ad_hogreham_painB2; // 32828
-	game::Fn ad_hogreham_painB3; // 32829
-	game::Fn ad_hogreham_painB4; // 32830
-	game::Fn ad_hogreham_painB5; // 32831
-	game::Fn ad_hogreham_painB6; // 32832
-	game::Fn ad_hogreham_painB7; // 32833
-	game::Fn ad_hogreham_painB8; // 32834
-	game::Fn ad_hogreham_painB9; // 32835
-	game::Fn ad_hogreham_painB10; // 32836
-	game::Fn ad_hogreham_painB11; // 32837
-	game::Fn ad_hogreham_painB12; // 32838
-	game::Fn ad_hogreham_painB13; // 32839
-	int _32840[1];
-	game::Fn ad_hogreham_painC2; // 32841
-	game::Fn ad_hogreham_painC3; // 32842
-	game::Fn ad_hogreham_painC4; // 32843
-	game::Fn ad_hogreham_painC5; // 32844
-	game::Fn ad_hogreham_painC6; // 32845
-	game::Fn ad_hogreham_painC7; // 32846
-	game::Fn ad_hogreham_painC8; // 32847
-	game::Fn ad_hogreham_painC9; // 32848
-	game::Fn ad_hogreham_painC10; // 32849
-	game::Fn ad_hogreham_painC11; // 32850
-	game::Fn ad_hogreham_painC12; // 32851
-	game::Fn ad_hogreham_painC13; // 32852
-	game::Fn ad_hogreham_painC14; // 32853
-	game::Fn ad_hogreham_painC15; // 32854
-	game::Fn ad_hogreham_painC16; // 32855
-	game::Fn ad_hogreham_painC17; // 32856
+	int _32816[6];
+	game::Fn ad_hogreham_painA1; // 32822
+	int _32823[4];
+	game::Fn ad_hogreham_painB1; // 32827
+	int _32828[12];
+	game::Fn ad_hogreham_painC1; // 32840
+	int _32841[16];
 	game::Fn ad_hogreham_pain; // 32857
-	int _32858[1];
-	game::Fn ad_hogreham_dieA2; // 32859
-	game::Fn ad_hogreham_dieA3; // 32860
-	game::Fn ad_hogreham_dieA4; // 32861
-	game::Fn ad_hogreham_dieA5; // 32862
-	game::Fn ad_hogreham_dieA6; // 32863
-	game::Fn ad_hogreham_dieA7; // 32864
-	game::Fn ad_hogreham_dieA8; // 32865
-	game::Fn ad_hogreham_dieA9; // 32866
-	game::Fn ad_hogreham_dieA10; // 32867
-	int _32868[1];
-	game::Fn ad_hogreham_dieB2; // 32869
-	game::Fn ad_hogreham_dieB3; // 32870
-	game::Fn ad_hogreham_dieB4; // 32871
-	game::Fn ad_hogreham_dieB5; // 32872
-	game::Fn ad_hogreham_dieB6; // 32873
-	game::Fn ad_hogreham_dieB7; // 32874
-	game::Fn ad_hogreham_dieB8; // 32875
-	game::Fn ad_hogreham_dieB9; // 32876
-	game::Fn ad_hogreham_dieB10; // 32877
-	game::Fn ad_hogreham_dieB11; // 32878
-	game::Fn ad_hogreham_dieB12; // 32879
-	game::Fn ad_hogreham_dieB13; // 32880
-	game::Fn ad_hogreham_dieB14; // 32881
+	game::Fn ad_hogreham_dieA1; // 32858
+	int _32859[9];
+	game::Fn ad_hogreham_dieB1; // 32868
+	int _32869[13];
 	game::Fn ad_hogreham_die; // 32882
 	game::Fn ad_hogreham_wakeup1a; // 32883
-	game::Fn ad_hogreham_wakeup2a; // 32884
-	game::Fn ad_hogreham_wakeup3a; // 32885
-	game::Fn ad_hogreham_wakeup4a; // 32886
-	game::Fn ad_hogreham_wakeup5a; // 32887
-	game::Fn ad_hogreham_wakeup6a; // 32888
-	game::Fn ad_hogreham_wakeup7a; // 32889
-	game::Fn ad_hogreham_wakeup8a; // 32890
-	game::Fn ad_hogreham_wakeup9a; // 32891
 };
 
 #endif

@@ -182,180 +182,12 @@ void ad_centurionhover (Ent self)
 	// };
 }
 
-// ad/ad_mon_centurion.qc:43
-void ad_cent_stand1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand1);
-	// void() ad_cent_stand1 =[ $stand1, ad_cent_stand2 ] {
-	game::self ().state (0.0f, G->ad_cent_stand2);
-	// ad_centurionhover();ad_monster_idle_sound();ad_ai_stand();};
-	qc::ad_centurionhover (game::self ());
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_centurion.qc:45
-void ad_cent_stand2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand2);
-	// void() ad_cent_stand2 =[ $stand2, ad_cent_stand3 ] {ad_ai_stand();};
-	game::self ().state (1.0f, G->ad_cent_stand3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_centurion.qc:46
-void ad_cent_stand3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand3);
-	// void() ad_cent_stand3 =[ $stand3, ad_cent_stand4 ] {ad_ai_stand();};
-	game::self ().state (2.0f, G->ad_cent_stand4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_centurion.qc:47
-void ad_cent_stand4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand4);
-	// void() ad_cent_stand4 =[ $stand4, ad_cent_stand5 ] {ad_ai_stand();};
-	game::self ().state (3.0f, G->ad_cent_stand5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_centurion.qc:48
-void ad_cent_stand5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand5);
-	// void() ad_cent_stand5 =[ $stand5, ad_cent_stand6 ] {ad_ai_stand();};
-	game::self ().state (4.0f, G->ad_cent_stand6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_centurion.qc:49
-void ad_cent_stand6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand6);
-	// void() ad_cent_stand6 =[ $stand6, ad_cent_stand7 ] {ad_ai_stand();};
-	game::self ().state (5.0f, G->ad_cent_stand7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_centurion.qc:50
-void ad_cent_stand7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand7);
-	// void() ad_cent_stand7 =[ $stand7, ad_cent_stand8 ] {ad_ai_stand();};
-	game::self ().state (6.0f, G->ad_cent_stand8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_centurion.qc:51
-void ad_cent_stand8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand8);
-	// void() ad_cent_stand8 =[ $stand8, ad_cent_stand1 ] {ad_ai_stand();};
-	game::self ().state (7.0f, G->ad_cent_stand1);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_centurion.qc:54
-void ad_cent_walk1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk1);
-	// void() ad_cent_walk1 =[ $stand1, ad_cent_walk2 ] {
-	game::self ().state (0.0f, G->ad_cent_walk2);
-	// ad_centurionhover();ad_monster_idle_sound();ad_ai_walk(4);};
-	qc::ad_centurionhover (game::self ());
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_centurion.qc:56
-void ad_cent_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk2);
-	// void() ad_cent_walk2 =[ $stand2, ad_cent_walk3 ] {ad_ai_walk(4);};
-	game::self ().state (1.0f, G->ad_cent_walk3);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_centurion.qc:57
-void ad_cent_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk3);
-	// void() ad_cent_walk3 =[ $stand3, ad_cent_walk4 ] {ad_ai_walk(4);};
-	game::self ().state (2.0f, G->ad_cent_walk4);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_centurion.qc:58
-void ad_cent_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk4);
-	// void() ad_cent_walk4 =[ $stand4, ad_cent_walk5 ] {ad_ai_walk(4);};
-	game::self ().state (3.0f, G->ad_cent_walk5);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_centurion.qc:59
-void ad_cent_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk5);
-	// void() ad_cent_walk5 =[ $stand5, ad_cent_walk6 ] {ad_ai_walk(4);};
-	game::self ().state (4.0f, G->ad_cent_walk6);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_centurion.qc:60
-void ad_cent_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk6);
-	// void() ad_cent_walk6 =[ $stand6, ad_cent_walk7 ] {ad_ai_walk(4);};
-	game::self ().state (5.0f, G->ad_cent_walk7);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_centurion.qc:61
-void ad_cent_walk7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk7);
-	// void() ad_cent_walk7 =[ $stand7, ad_cent_walk8 ] {ad_ai_walk(4);};
-	game::self ().state (6.0f, G->ad_cent_walk8);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_centurion.qc:62
-void ad_cent_walk8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk8);
-	// void() ad_cent_walk8 =[ $stand8, ad_cent_walk1 ] {ad_ai_walk(4);};
-	game::self ().state (7.0f, G->ad_cent_walk1);
-	qc::ad_ai_walk (4.0f);
-}
-
 // ad/ad_mon_centurion.qc:65
-void ad_cent_run1 ()
+static void ad_cent_run1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run1);
-	float t0, t1;
 	// void() ad_cent_run1 =[ $stand1, ad_cent_run2 ] {
-	game::self ().state (0.0f, G->ad_cent_run2);
+	float t0, t1;
 	// ad_centurionhover();ad_monster_idle_sound();
 	qc::ad_centurionhover (game::self ());
 	qc::ad_monster_idle_sound (game::self ());
@@ -371,76 +203,6 @@ void ad_cent_run1 ()
 		game::self ().set (&qfields::lefty, qbi::rint (1.0f - E (G->self)->lefty));
 	}
 	// ad_ai_run(8);};
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_centurion.qc:72
-void ad_cent_run2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run2);
-	// void() ad_cent_run2 =[ $stand2, ad_cent_run3 ] {ad_ai_run(8);};
-	game::self ().state (1.0f, G->ad_cent_run3);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_centurion.qc:73
-void ad_cent_run3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run3);
-	// void() ad_cent_run3 =[ $stand3, ad_cent_run4 ] {ad_ai_run(8);};
-	game::self ().state (2.0f, G->ad_cent_run4);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_centurion.qc:74
-void ad_cent_run4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run4);
-	// void() ad_cent_run4 =[ $stand4,  ad_cent_run5 ] {ad_ai_run(8);};
-	game::self ().state (3.0f, G->ad_cent_run5);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_centurion.qc:75
-void ad_cent_run5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run5);
-	// void() ad_cent_run5 =[ $stand5, ad_cent_run6 ] {ad_ai_run(8);};
-	game::self ().state (4.0f, G->ad_cent_run6);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_centurion.qc:76
-void ad_cent_run6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run6);
-	// void() ad_cent_run6 =[ $stand6, ad_cent_run7 ] {ad_ai_run(8);};
-	game::self ().state (5.0f, G->ad_cent_run7);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_centurion.qc:77
-void ad_cent_run7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run7);
-	// void() ad_cent_run7 =[ $stand7, ad_cent_run8 ] {ad_ai_run(8);};
-	game::self ().state (6.0f, G->ad_cent_run8);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_centurion.qc:78
-void ad_cent_run8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run8);
-	// void() ad_cent_run8 =[ $stand8, ad_cent_run1 ] {ad_ai_run(8);};
-	game::self ().state (7.0f, G->ad_cent_run1);
 	qc::ad_ai_run (8.0f);
 }
 
@@ -475,483 +237,28 @@ void ad_cent_fire (Ent self)
 	// };
 }
 
-// ad/ad_mon_centurion.qc:100
-void ad_cent_atk1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk1);
-	// void() ad_cent_atk1 =[ $attack1, ad_cent_atk2 ] {
-	self.state (8.0f, G->ad_cent_atk2);
-	// sound (self, ad_CHAN_WEAPON, "enforcer/elim_pg_load.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, qstr::enforcer_elim_pg_load_wav, 1.0f, G->TRUE_);
-}
-
-// ad/ad_mon_centurion.qc:102
-void ad_cent_atk2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk2);
-	// void() ad_cent_atk2 =[ $attack2, ad_cent_atk3 ] {ad_ai_face();};
-	self.state (9.0f, G->ad_cent_atk3);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_centurion.qc:103
-void ad_cent_atk3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk3);
-	// void() ad_cent_atk3 =[ $attack3, ad_cent_atk4 ] {ad_ai_face();};
-	self.state (10.0f, G->ad_cent_atk4);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_centurion.qc:104
-void ad_cent_atk4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk4);
-	// void() ad_cent_atk4 =[ $attack4, ad_cent_atk5 ] {ad_ai_face();};
-	self.state (11.0f, G->ad_cent_atk5);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_centurion.qc:105
-void ad_cent_atk5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk5);
-	// void() ad_cent_atk5 =[ $attack5, ad_cent_atk6 ] {ad_ai_face();};
-	self.state (12.0f, G->ad_cent_atk6);
-	qc::ad_ai_face (self);
-}
-
 // ad/ad_mon_centurion.qc:106
-void ad_cent_atk6 (Ent self)
+static void ad_cent_atk6_act (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk6);
 	// void() ad_cent_atk6 =[ $attack6, ad_cent_atk7 ] {ad_ai_face();
-	self.state (13.0f, G->ad_cent_atk7);
 	qc::ad_ai_face (self);
 	// if (self.health > 1) ad_cent_fire();};
 	if (self->health > 1.0f)
 	{
 		qc::ad_cent_fire (self);
 	}
-}
-
-// ad/ad_mon_centurion.qc:108
-void ad_cent_atk7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk7);
-	// void() ad_cent_atk7 =[ $attack7, ad_cent_atk8 ] {};
-	game::self ().state (14.0f, G->ad_cent_atk8);
-}
-
-// ad/ad_mon_centurion.qc:109
-void ad_cent_atk8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk8);
-	// void() ad_cent_atk8 =[ $attack8, ad_cent_atk9 ] {};
-	game::self ().state (15.0f, G->ad_cent_atk9);
-}
-
-// ad/ad_mon_centurion.qc:110
-void ad_cent_atk9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk9);
-	// void() ad_cent_atk9 =[ $attack5, ad_cent_atk10 ] {ad_ai_face();};
-	self.state (12.0f, G->ad_cent_atk10);
-	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_centurion.qc:111
-void ad_cent_atk10 (Ent self)
+static void ad_cent_atk10_act (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk10);
 	// void() ad_cent_atk10 =[ $attack6, ad_cent_atk11 ] {ad_ai_face();
-	self.state (13.0f, G->ad_cent_atk11);
 	qc::ad_ai_face (self);
 	// if (self.health > 1) ad_cent_fire();};
 	if (self->health > 1.0f)
 	{
 		qc::ad_cent_fire (self);
 	}
-}
-
-// ad/ad_mon_centurion.qc:113
-void ad_cent_atk11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk11);
-	// void() ad_cent_atk11 =[ $attack7, ad_cent_atk12 ] {};
-	game::self ().state (14.0f, G->ad_cent_atk12);
-}
-
-// ad/ad_mon_centurion.qc:114
-void ad_cent_atk12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk12);
-	// void() ad_cent_atk12 =[ $attack8, ad_cent_atk13 ] {};
-	game::self ().state (15.0f, G->ad_cent_atk13);
-}
-
-// ad/ad_mon_centurion.qc:115
-void ad_cent_atk13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk13);
-	// void() ad_cent_atk13 =[ $attack9, ad_cent_atk14 ] {ad_ai_face();};
-	self.state (16.0f, G->ad_cent_atk14);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_centurion.qc:116
-void ad_cent_atk14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk14);
-	// void() ad_cent_atk14 =[ $attack10, ad_cent_run1 ] {ad_ai_face();ad_SUB_CheckRefire (ad_cent_atk1);};
-	self.state (17.0f, G->ad_cent_run1);
-	qc::ad_ai_face (self);
-	qc::ad_SUB_CheckRefire (self, G->ad_cent_atk1);
-}
-
-// ad/ad_mon_centurion.qc:119
-void ad_cent_paina1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paina1);
-	// void() ad_cent_paina1 =[ $paina1, ad_cent_paina2 ] {};
-	game::self ().state (43.0f, G->ad_cent_paina2);
-}
-
-// ad/ad_mon_centurion.qc:120
-void ad_cent_paina2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paina2);
-	// void() ad_cent_paina2 =[ $paina2, ad_cent_paina3 ] {};
-	game::self ().state (44.0f, G->ad_cent_paina3);
-}
-
-// ad/ad_mon_centurion.qc:121
-void ad_cent_paina3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paina3);
-	// void() ad_cent_paina3 =[ $paina3, ad_cent_paina4 ] {};
-	game::self ().state (45.0f, G->ad_cent_paina4);
-}
-
-// ad/ad_mon_centurion.qc:122
-void ad_cent_paina4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paina4);
-	// void() ad_cent_paina4 =[ $paina4, ad_cent_run1 ] {};
-	game::self ().state (46.0f, G->ad_cent_run1);
-}
-
-// ad/ad_mon_centurion.qc:125
-void ad_cent_painb1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painb1);
-	// void() ad_cent_painb1 =[ $painb1, ad_cent_painb2 ] {};
-	game::self ().state (47.0f, G->ad_cent_painb2);
-}
-
-// ad/ad_mon_centurion.qc:126
-void ad_cent_painb2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painb2);
-	// void() ad_cent_painb2 =[ $painb2, ad_cent_painb3 ] {};
-	game::self ().state (48.0f, G->ad_cent_painb3);
-}
-
-// ad/ad_mon_centurion.qc:127
-void ad_cent_painb3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painb3);
-	// void() ad_cent_painb3 =[ $painb3, ad_cent_painb4 ] {};
-	game::self ().state (49.0f, G->ad_cent_painb4);
-}
-
-// ad/ad_mon_centurion.qc:128
-void ad_cent_painb4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painb4);
-	// void() ad_cent_painb4 =[ $painb4, ad_cent_painb5 ] {};
-	game::self ().state (50.0f, G->ad_cent_painb5);
-}
-
-// ad/ad_mon_centurion.qc:129
-void ad_cent_painb5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painb5);
-	// void() ad_cent_painb5 =[ $painb5, ad_cent_run1 ] {};
-	game::self ().state (51.0f, G->ad_cent_run1);
-}
-
-// ad/ad_mon_centurion.qc:132
-void ad_cent_painc1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc1);
-	// void() ad_cent_painc1 =[ $painc1, ad_cent_painc2 ] {};
-	game::self ().state (52.0f, G->ad_cent_painc2);
-}
-
-// ad/ad_mon_centurion.qc:133
-void ad_cent_painc2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc2);
-	// void() ad_cent_painc2 =[ $painc2, ad_cent_painc3 ] {};
-	game::self ().state (53.0f, G->ad_cent_painc3);
-}
-
-// ad/ad_mon_centurion.qc:134
-void ad_cent_painc3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc3);
-	// void() ad_cent_painc3 =[ $painc3, ad_cent_painc4 ] {};
-	game::self ().state (54.0f, G->ad_cent_painc4);
-}
-
-// ad/ad_mon_centurion.qc:135
-void ad_cent_painc4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc4);
-	// void() ad_cent_painc4 =[ $painc4, ad_cent_painc5 ] {};
-	game::self ().state (55.0f, G->ad_cent_painc5);
-}
-
-// ad/ad_mon_centurion.qc:136
-void ad_cent_painc5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc5);
-	// void() ad_cent_painc5 =[ $painc5, ad_cent_painc6 ] {};
-	game::self ().state (56.0f, G->ad_cent_painc6);
-}
-
-// ad/ad_mon_centurion.qc:137
-void ad_cent_painc6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc6);
-	// void() ad_cent_painc6 =[ $painc6, ad_cent_painc7 ] {};
-	game::self ().state (57.0f, G->ad_cent_painc7);
-}
-
-// ad/ad_mon_centurion.qc:138
-void ad_cent_painc7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc7);
-	// void() ad_cent_painc7 =[ $painc7, ad_cent_painc8 ] {};
-	game::self ().state (58.0f, G->ad_cent_painc8);
-}
-
-// ad/ad_mon_centurion.qc:139
-void ad_cent_painc8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc8);
-	// void() ad_cent_painc8 =[ $painc8, ad_cent_run1 ] {};
-	game::self ().state (59.0f, G->ad_cent_run1);
-}
-
-// ad/ad_mon_centurion.qc:142
-void ad_cent_paind1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind1);
-	// void() ad_cent_paind1 =[ $paind1, ad_cent_paind2 ] {};
-	game::self ().state (60.0f, G->ad_cent_paind2);
-}
-
-// ad/ad_mon_centurion.qc:143
-void ad_cent_paind2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind2);
-	// void() ad_cent_paind2 =[ $paind2, ad_cent_paind3 ] {};
-	game::self ().state (61.0f, G->ad_cent_paind3);
-}
-
-// ad/ad_mon_centurion.qc:144
-void ad_cent_paind3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind3);
-	// void() ad_cent_paind3 =[ $paind3, ad_cent_paind4 ] {};
-	game::self ().state (62.0f, G->ad_cent_paind4);
-}
-
-// ad/ad_mon_centurion.qc:145
-void ad_cent_paind4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind4);
-	// void() ad_cent_paind4 =[ $paind4, ad_cent_paind5 ] {ad_ai_painforward(2);};
-	self.state (63.0f, G->ad_cent_paind5);
-	qc::ad_ai_painforward (self, 2.0f);
-}
-
-// ad/ad_mon_centurion.qc:146
-void ad_cent_paind5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind5);
-	// void() ad_cent_paind5 =[ $paind5, ad_cent_paind6 ] {ad_ai_painforward(1);};
-	self.state (64.0f, G->ad_cent_paind6);
-	qc::ad_ai_painforward (self, 1.0f);
-}
-
-// ad/ad_mon_centurion.qc:147
-void ad_cent_paind6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind6);
-	// void() ad_cent_paind6 =[ $paind6, ad_cent_paind7 ] {};
-	game::self ().state (65.0f, G->ad_cent_paind7);
-}
-
-// ad/ad_mon_centurion.qc:148
-void ad_cent_paind7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind7);
-	// void() ad_cent_paind7 =[ $paind7, ad_cent_paind8 ] {};
-	game::self ().state (66.0f, G->ad_cent_paind8);
-}
-
-// ad/ad_mon_centurion.qc:149
-void ad_cent_paind8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind8);
-	// void() ad_cent_paind8 =[ $paind8, ad_cent_paind9 ] {};
-	game::self ().state (67.0f, G->ad_cent_paind9);
-}
-
-// ad/ad_mon_centurion.qc:150
-void ad_cent_paind9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind9);
-	// void() ad_cent_paind9 =[ $paind9, ad_cent_paind10 ] {};
-	game::self ().state (68.0f, G->ad_cent_paind10);
-}
-
-// ad/ad_mon_centurion.qc:151
-void ad_cent_paind10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind10);
-	// void() ad_cent_paind10=[ $paind10, ad_cent_paind11 ] {};
-	game::self ().state (69.0f, G->ad_cent_paind11);
-}
-
-// ad/ad_mon_centurion.qc:152
-void ad_cent_paind11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind11);
-	// void() ad_cent_paind11=[ $paind11, ad_cent_paind12 ] {ad_ai_painforward(1);};
-	self.state (70.0f, G->ad_cent_paind12);
-	qc::ad_ai_painforward (self, 1.0f);
-}
-
-// ad/ad_mon_centurion.qc:153
-void ad_cent_paind12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind12);
-	// void() ad_cent_paind12=[ $paind12, ad_cent_paind13 ] {ad_ai_painforward(1);};
-	self.state (71.0f, G->ad_cent_paind13);
-	qc::ad_ai_painforward (self, 1.0f);
-}
-
-// ad/ad_mon_centurion.qc:154
-void ad_cent_paind13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind13);
-	// void() ad_cent_paind13=[ $paind13, ad_cent_paind14 ] {ad_ai_painforward(1);};
-	self.state (72.0f, G->ad_cent_paind14);
-	qc::ad_ai_painforward (self, 1.0f);
-}
-
-// ad/ad_mon_centurion.qc:155
-void ad_cent_paind14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind14);
-	// void() ad_cent_paind14=[ $paind14, ad_cent_paind15 ] {};
-	game::self ().state (73.0f, G->ad_cent_paind15);
-}
-
-// ad/ad_mon_centurion.qc:156
-void ad_cent_paind15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind15);
-	// void() ad_cent_paind15=[ $paind15, ad_cent_paind16 ] {};
-	game::self ().state (74.0f, G->ad_cent_paind16);
-}
-
-// ad/ad_mon_centurion.qc:157
-void ad_cent_paind16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind16);
-	// void() ad_cent_paind16=[ $paind16, ad_cent_paind17 ] {ad_ai_pain(1);};
-	game::self ().state (75.0f, G->ad_cent_paind17);
-	qc::ad_ai_pain (game::self (), 1.0f);
-}
-
-// ad/ad_mon_centurion.qc:158
-void ad_cent_paind17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind17);
-	// void() ad_cent_paind17=[ $paind17, ad_cent_paind18 ] {ad_ai_pain(1);};
-	game::self ().state (76.0f, G->ad_cent_paind18);
-	qc::ad_ai_pain (game::self (), 1.0f);
-}
-
-// ad/ad_mon_centurion.qc:159
-void ad_cent_paind18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind18);
-	// void() ad_cent_paind18=[ $paind18, ad_cent_paind19 ] {};
-	game::self ().state (77.0f, G->ad_cent_paind19);
-}
-
-// ad/ad_mon_centurion.qc:160
-void ad_cent_paind19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind19);
-	// void() ad_cent_paind19=[ $paind19, ad_cent_run1  ] {};
-	game::self ().state (78.0f, G->ad_cent_run1);
 }
 
 // ad/ad_mon_centurion.qc:164
@@ -982,19 +289,19 @@ void ad_cent_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.3) ad_cent_paina1 ();
 			if (self->lip < 0.300000012f)
 			{
-				qc::ad_cent_paina1 ();
+				game::playFrame (G->ad_cent_paina1);
 				// };
 				return;
 			}
 			// else if (self.lip < 0.6) ad_cent_painb1 ();
 			if (self->lip < 0.600000024f)
 			{
-				qc::ad_cent_painb1 ();
+				game::playFrame (G->ad_cent_painb1);
 				// };
 				return;
 			}
 			// else ad_cent_painc1 ();
-			qc::ad_cent_painc1 ();
+			game::playFrame (G->ad_cent_painc1);
 		}
 		// };
 	}
@@ -1038,34 +345,11 @@ void ad_cent_crash (Ent self)
 	}
 }
 
-// ad/ad_mon_centurion.qc:204
-void ad_cent_die1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die1);
-	// void() ad_cent_die1 =[ $death1, ad_cent_die2 ] {ad_cent_crash();};
-	self.state (18.0f, G->ad_cent_die2);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:205
-void ad_cent_die2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die2);
-	// void() ad_cent_die2 =[ $death2, ad_cent_die3 ] {ad_monster_check_gib();ad_cent_crash();};
-	game::self ().state (19.0f, G->ad_cent_die3);
-	qc::ad_monster_check_gib ();
-	qc::ad_cent_crash (game::self ());
-}
-
 // ad/ad_mon_centurion.qc:206
-void ad_cent_die3 ()
+static void ad_cent_die3_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die3);
 	// void() ad_cent_die3 =[ $death3, ad_cent_die4 ] {ad_monster_check_gib();
-	game::self ().state (20.0f, G->ad_cent_die4);
 	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();ad_cent_crash();};
 	game::self ().set (&qfields::solid, 0.0f);
@@ -1073,148 +357,14 @@ void ad_cent_die3 ()
 	{
 		qc::ad_DropBackpack ();
 	}
-	qc::ad_cent_crash (game::self ());
-}
-
-// ad/ad_mon_centurion.qc:208
-void ad_cent_die4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die4);
-	// void() ad_cent_die4 =[ $death4, ad_cent_die5 ] {ad_cent_crash();};
-	self.state (21.0f, G->ad_cent_die5);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:209
-void ad_cent_die5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die5);
-	// void() ad_cent_die5 =[ $death5, ad_cent_die6 ] {ad_cent_crash();};
-	self.state (22.0f, G->ad_cent_die6);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:210
-void ad_cent_die6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die6);
-	// void() ad_cent_die6 =[ $death6, ad_cent_die7 ] {ad_cent_crash();};
-	self.state (23.0f, G->ad_cent_die7);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:211
-void ad_cent_die7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die7);
-	// void() ad_cent_die7 =[ $death7, ad_cent_die8 ] {ad_cent_crash();};
-	self.state (24.0f, G->ad_cent_die8);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:212
-void ad_cent_die8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die8);
-	// void() ad_cent_die8 =[ $death8, ad_cent_die9 ] {ad_cent_crash();};
-	self.state (25.0f, G->ad_cent_die9);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:213
-void ad_cent_die9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die9);
-	// void() ad_cent_die9 =[ $death9, ad_cent_die10 ] {ad_cent_crash();};
-	self.state (26.0f, G->ad_cent_die10);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:214
-void ad_cent_die10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die10);
-	// void() ad_cent_die10 =[ $death10, ad_cent_die11 ] {ad_cent_crash();};
-	self.state (27.0f, G->ad_cent_die11);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:215
-void ad_cent_die11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die11);
-	// void() ad_cent_die11 =[ $death11, ad_cent_die12 ] {ad_cent_crash();};
-	self.state (28.0f, G->ad_cent_die12);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:216
-void ad_cent_die12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die12);
-	// void() ad_cent_die12 =[ $death12, ad_cent_die13 ] {ad_cent_crash();};
-	self.state (29.0f, G->ad_cent_die13);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:217
-void ad_cent_die13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die13);
-	// void() ad_cent_die13 =[ $death13, ad_cent_die14 ] {ad_monster_death_postcheck();ad_cent_crash();};
-	self.state (30.0f, G->ad_cent_die14);
-	qc::ad_monster_death_postcheck (self);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:218
-void ad_cent_die14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die14);
-	// void() ad_cent_die14 =[ $death14, ad_cent_die14 ] {ad_monster_deadbody_check();};
-	self.state (31.0f, G->ad_cent_die14);
-	qc::ad_monster_deadbody_check (self);
-}
-
-// ad/ad_mon_centurion.qc:221
-void ad_cent_fdie1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie1);
-	// void() ad_cent_fdie1 =[ $fdeath1, ad_cent_fdie2 ] {ad_cent_crash();};
-	self.state (32.0f, G->ad_cent_fdie2);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:222
-void ad_cent_fdie2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie2);
-	// void() ad_cent_fdie2 =[ $fdeath2, ad_cent_fdie3 ] {ad_monster_check_gib();ad_cent_crash();};
-	game::self ().state (33.0f, G->ad_cent_fdie3);
-	qc::ad_monster_check_gib ();
 	qc::ad_cent_crash (game::self ());
 }
 
 // ad/ad_mon_centurion.qc:223
-void ad_cent_fdie3 ()
+static void ad_cent_fdie3_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie3);
 	// void() ad_cent_fdie3 =[ $fdeath3, ad_cent_fdie4 ] {ad_monster_check_gib();
-	game::self ().state (34.0f, G->ad_cent_fdie4);
 	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();ad_cent_crash();};
 	game::self ().set (&qfields::solid, 0.0f);
@@ -1223,87 +373,6 @@ void ad_cent_fdie3 ()
 		qc::ad_DropBackpack ();
 	}
 	qc::ad_cent_crash (game::self ());
-}
-
-// ad/ad_mon_centurion.qc:225
-void ad_cent_fdie4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie4);
-	// void() ad_cent_fdie4 =[ $fdeath4, ad_cent_fdie5 ] {ad_cent_crash();};
-	self.state (35.0f, G->ad_cent_fdie5);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:226
-void ad_cent_fdie5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie5);
-	// void() ad_cent_fdie5 =[ $fdeath5, ad_cent_fdie6 ] {ad_cent_crash();};
-	self.state (36.0f, G->ad_cent_fdie6);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:227
-void ad_cent_fdie6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie6);
-	// void() ad_cent_fdie6 =[ $fdeath6, ad_cent_fdie7 ] {ad_cent_crash();};
-	self.state (37.0f, G->ad_cent_fdie7);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:228
-void ad_cent_fdie7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie7);
-	// void() ad_cent_fdie7 =[ $fdeath7, ad_cent_fdie8 ] {ad_cent_crash();};
-	self.state (38.0f, G->ad_cent_fdie8);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:229
-void ad_cent_fdie8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie8);
-	// void() ad_cent_fdie8 =[ $fdeath8, ad_cent_fdie9 ] {ad_cent_crash();};
-	self.state (39.0f, G->ad_cent_fdie9);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:230
-void ad_cent_fdie9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie9);
-	// void() ad_cent_fdie9 =[ $fdeath9, ad_cent_fdie10 ] {ad_cent_crash();};
-	self.state (40.0f, G->ad_cent_fdie10);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:231
-void ad_cent_fdie10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie10);
-	// void() ad_cent_fdie10 =[ $fdeath10, ad_cent_fdie11 ] {ad_monster_death_postcheck();ad_cent_crash();};
-	self.state (41.0f, G->ad_cent_fdie11);
-	qc::ad_monster_death_postcheck (self);
-	qc::ad_cent_crash (self);
-}
-
-// ad/ad_mon_centurion.qc:232
-void ad_cent_fdie11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie11);
-	// void() ad_cent_fdie11 =[ $fdeath11, ad_cent_fdie11 ] {ad_monster_deadbody_check();};
-	self.state (42.0f, G->ad_cent_fdie11);
-	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_centurion.qc:236
@@ -1341,12 +410,12 @@ void ad_cent_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			qc::ad_cent_die1 (game::self ());
+			game::playFrame (G->ad_cent_die1);
 			// };
 			return;
 		}
 		// else ad_cent_fdie1 ();
-		qc::ad_cent_fdie1 (game::self ());
+		game::playFrame (G->ad_cent_fdie1);
 	}
 	// };
 }
@@ -1497,6 +566,132 @@ void ad_monster_centurion ()
 	qc::ad_monster_start ();
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_centurion[] = {
+	// ad/ad_mon_centurion.qc:43
+	{fnum::ad_cent_stand1, 0, fnum::ad_cent_stand2, [] (Ent self) { qc::ad_centurionhover (self); qc::ad_monster_idle_sound (game::self ()); qc::ad_ai_stand (); }}, // $stand1
+	{fnum::ad_cent_stand2, 1, fnum::ad_cent_stand3, [] (Ent) { qc::ad_ai_stand (); }}, // $stand2
+	{fnum::ad_cent_stand3, 2, fnum::ad_cent_stand4, [] (Ent) { qc::ad_ai_stand (); }}, // $stand3
+	{fnum::ad_cent_stand4, 3, fnum::ad_cent_stand5, [] (Ent) { qc::ad_ai_stand (); }}, // $stand4
+	{fnum::ad_cent_stand5, 4, fnum::ad_cent_stand6, [] (Ent) { qc::ad_ai_stand (); }}, // $stand5
+	{fnum::ad_cent_stand6, 5, fnum::ad_cent_stand7, [] (Ent) { qc::ad_ai_stand (); }}, // $stand6
+	{fnum::ad_cent_stand7, 6, fnum::ad_cent_stand8, [] (Ent) { qc::ad_ai_stand (); }}, // $stand7
+	{fnum::ad_cent_stand8, 7, fnum::ad_cent_stand1, [] (Ent) { qc::ad_ai_stand (); }}, // $stand8
+
+	// ad/ad_mon_centurion.qc:54
+	{fnum::ad_cent_walk1, 0, fnum::ad_cent_walk2, [] (Ent self) { qc::ad_centurionhover (self); qc::ad_monster_idle_sound (game::self ()); qc::ad_ai_walk (4.0f); }}, // $stand1
+	{fnum::ad_cent_walk2, 1, fnum::ad_cent_walk3, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $stand2
+	{fnum::ad_cent_walk3, 2, fnum::ad_cent_walk4, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $stand3
+	{fnum::ad_cent_walk4, 3, fnum::ad_cent_walk5, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $stand4
+	{fnum::ad_cent_walk5, 4, fnum::ad_cent_walk6, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $stand5
+	{fnum::ad_cent_walk6, 5, fnum::ad_cent_walk7, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $stand6
+	{fnum::ad_cent_walk7, 6, fnum::ad_cent_walk8, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $stand7
+	{fnum::ad_cent_walk8, 7, fnum::ad_cent_walk1, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $stand8
+
+	// ad/ad_mon_centurion.qc:65
+	{fnum::ad_cent_run1, 0, fnum::ad_cent_run2, ad_cent_run1_act}, // $stand1
+	{fnum::ad_cent_run2, 1, fnum::ad_cent_run3, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $stand2
+	{fnum::ad_cent_run3, 2, fnum::ad_cent_run4, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $stand3
+	{fnum::ad_cent_run4, 3, fnum::ad_cent_run5, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $stand4
+	{fnum::ad_cent_run5, 4, fnum::ad_cent_run6, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $stand5
+	{fnum::ad_cent_run6, 5, fnum::ad_cent_run7, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $stand6
+	{fnum::ad_cent_run7, 6, fnum::ad_cent_run8, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $stand7
+	{fnum::ad_cent_run8, 7, fnum::ad_cent_run1, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $stand8
+
+	// ad/ad_mon_centurion.qc:100
+	{fnum::ad_cent_atk1, 8, fnum::ad_cent_atk2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->TRUE_, qstr::enforcer_elim_pg_load_wav, 1.0f, G->TRUE_); }}, // $attack1
+	{fnum::ad_cent_atk2, 9, fnum::ad_cent_atk3, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack2
+	{fnum::ad_cent_atk3, 10, fnum::ad_cent_atk4, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack3
+	{fnum::ad_cent_atk4, 11, fnum::ad_cent_atk5, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack4
+	{fnum::ad_cent_atk5, 12, fnum::ad_cent_atk6, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack5
+	{fnum::ad_cent_atk6, 13, fnum::ad_cent_atk7, ad_cent_atk6_act}, // $attack6
+	{fnum::ad_cent_atk7, 14, fnum::ad_cent_atk8}, // $attack7
+	{fnum::ad_cent_atk8, 15, fnum::ad_cent_atk9}, // $attack8
+	{fnum::ad_cent_atk9, 12, fnum::ad_cent_atk10, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack5
+	{fnum::ad_cent_atk10, 13, fnum::ad_cent_atk11, ad_cent_atk10_act}, // $attack6
+	{fnum::ad_cent_atk11, 14, fnum::ad_cent_atk12}, // $attack7
+	{fnum::ad_cent_atk12, 15, fnum::ad_cent_atk13}, // $attack8
+	{fnum::ad_cent_atk13, 16, fnum::ad_cent_atk14, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack9
+	{fnum::ad_cent_atk14, 17, fnum::ad_cent_run1, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_SUB_CheckRefire (self, G->ad_cent_atk1); }}, // $attack10
+
+	// ad/ad_mon_centurion.qc:119
+	{fnum::ad_cent_paina1, 43, fnum::ad_cent_paina2}, // $paina1
+	{fnum::ad_cent_paina2, 44, fnum::ad_cent_paina3}, // $paina2
+	{fnum::ad_cent_paina3, 45, fnum::ad_cent_paina4}, // $paina3
+	{fnum::ad_cent_paina4, 46, fnum::ad_cent_run1}, // $paina4
+
+	// ad/ad_mon_centurion.qc:125
+	{fnum::ad_cent_painb1, 47, fnum::ad_cent_painb2}, // $painb1
+	{fnum::ad_cent_painb2, 48, fnum::ad_cent_painb3}, // $painb2
+	{fnum::ad_cent_painb3, 49, fnum::ad_cent_painb4}, // $painb3
+	{fnum::ad_cent_painb4, 50, fnum::ad_cent_painb5}, // $painb4
+	{fnum::ad_cent_painb5, 51, fnum::ad_cent_run1}, // $painb5
+
+	// ad/ad_mon_centurion.qc:132
+	{fnum::ad_cent_painc1, 52, fnum::ad_cent_painc2}, // $painc1
+	{fnum::ad_cent_painc2, 53, fnum::ad_cent_painc3}, // $painc2
+	{fnum::ad_cent_painc3, 54, fnum::ad_cent_painc4}, // $painc3
+	{fnum::ad_cent_painc4, 55, fnum::ad_cent_painc5}, // $painc4
+	{fnum::ad_cent_painc5, 56, fnum::ad_cent_painc6}, // $painc5
+	{fnum::ad_cent_painc6, 57, fnum::ad_cent_painc7}, // $painc6
+	{fnum::ad_cent_painc7, 58, fnum::ad_cent_painc8}, // $painc7
+	{fnum::ad_cent_painc8, 59, fnum::ad_cent_run1}, // $painc8
+
+	// ad/ad_mon_centurion.qc:142
+	{fnum::ad_cent_paind1, 60, fnum::ad_cent_paind2}, // $paind1
+	{fnum::ad_cent_paind2, 61, fnum::ad_cent_paind3}, // $paind2
+	{fnum::ad_cent_paind3, 62, fnum::ad_cent_paind4}, // $paind3
+	{fnum::ad_cent_paind4, 63, fnum::ad_cent_paind5, [] (Ent self) { qc::ad_ai_painforward (self, 2.0f); }}, // $paind4
+	{fnum::ad_cent_paind5, 64, fnum::ad_cent_paind6, [] (Ent self) { qc::ad_ai_painforward (self, 1.0f); }}, // $paind5
+	{fnum::ad_cent_paind6, 65, fnum::ad_cent_paind7}, // $paind6
+	{fnum::ad_cent_paind7, 66, fnum::ad_cent_paind8}, // $paind7
+	{fnum::ad_cent_paind8, 67, fnum::ad_cent_paind9}, // $paind8
+	{fnum::ad_cent_paind9, 68, fnum::ad_cent_paind10}, // $paind9
+	{fnum::ad_cent_paind10, 69, fnum::ad_cent_paind11}, // $paind10
+	{fnum::ad_cent_paind11, 70, fnum::ad_cent_paind12, [] (Ent self) { qc::ad_ai_painforward (self, 1.0f); }}, // $paind11
+	{fnum::ad_cent_paind12, 71, fnum::ad_cent_paind13, [] (Ent self) { qc::ad_ai_painforward (self, 1.0f); }}, // $paind12
+	{fnum::ad_cent_paind13, 72, fnum::ad_cent_paind14, [] (Ent self) { qc::ad_ai_painforward (self, 1.0f); }}, // $paind13
+	{fnum::ad_cent_paind14, 73, fnum::ad_cent_paind15}, // $paind14
+	{fnum::ad_cent_paind15, 74, fnum::ad_cent_paind16}, // $paind15
+	{fnum::ad_cent_paind16, 75, fnum::ad_cent_paind17, [] (Ent self) { qc::ad_ai_pain (self, 1.0f); }}, // $paind16
+	{fnum::ad_cent_paind17, 76, fnum::ad_cent_paind18, [] (Ent self) { qc::ad_ai_pain (self, 1.0f); }}, // $paind17
+	{fnum::ad_cent_paind18, 77, fnum::ad_cent_paind19}, // $paind18
+	{fnum::ad_cent_paind19, 78, fnum::ad_cent_run1}, // $paind19
+
+	// ad/ad_mon_centurion.qc:204
+	{fnum::ad_cent_die1, 18, fnum::ad_cent_die2, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death1
+	{fnum::ad_cent_die2, 19, fnum::ad_cent_die3, [] (Ent) { qc::ad_monster_check_gib (); qc::ad_cent_crash (game::self ()); }}, // $death2
+	{fnum::ad_cent_die3, 20, fnum::ad_cent_die4, ad_cent_die3_act}, // $death3
+	{fnum::ad_cent_die4, 21, fnum::ad_cent_die5, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death4
+	{fnum::ad_cent_die5, 22, fnum::ad_cent_die6, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death5
+	{fnum::ad_cent_die6, 23, fnum::ad_cent_die7, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death6
+	{fnum::ad_cent_die7, 24, fnum::ad_cent_die8, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death7
+	{fnum::ad_cent_die8, 25, fnum::ad_cent_die9, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death8
+	{fnum::ad_cent_die9, 26, fnum::ad_cent_die10, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death9
+	{fnum::ad_cent_die10, 27, fnum::ad_cent_die11, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death10
+	{fnum::ad_cent_die11, 28, fnum::ad_cent_die12, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death11
+	{fnum::ad_cent_die12, 29, fnum::ad_cent_die13, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death12
+	{fnum::ad_cent_die13, 30, fnum::ad_cent_die14, [] (Ent self) { qc::ad_monster_death_postcheck (self); qc::ad_cent_crash (self); }}, // $death13
+	{fnum::ad_cent_die14, 31, fnum::ad_cent_die14, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $death14
+
+	// ad/ad_mon_centurion.qc:221
+	{fnum::ad_cent_fdie1, 32, fnum::ad_cent_fdie2, [] (Ent self) { qc::ad_cent_crash (self); }}, // $fdeath1
+	{fnum::ad_cent_fdie2, 33, fnum::ad_cent_fdie3, [] (Ent) { qc::ad_monster_check_gib (); qc::ad_cent_crash (game::self ()); }}, // $fdeath2
+	{fnum::ad_cent_fdie3, 34, fnum::ad_cent_fdie4, ad_cent_fdie3_act}, // $fdeath3
+	{fnum::ad_cent_fdie4, 35, fnum::ad_cent_fdie5, [] (Ent self) { qc::ad_cent_crash (self); }}, // $fdeath4
+	{fnum::ad_cent_fdie5, 36, fnum::ad_cent_fdie6, [] (Ent self) { qc::ad_cent_crash (self); }}, // $fdeath5
+	{fnum::ad_cent_fdie6, 37, fnum::ad_cent_fdie7, [] (Ent self) { qc::ad_cent_crash (self); }}, // $fdeath6
+	{fnum::ad_cent_fdie7, 38, fnum::ad_cent_fdie8, [] (Ent self) { qc::ad_cent_crash (self); }}, // $fdeath7
+	{fnum::ad_cent_fdie8, 39, fnum::ad_cent_fdie9, [] (Ent self) { qc::ad_cent_crash (self); }}, // $fdeath8
+	{fnum::ad_cent_fdie9, 40, fnum::ad_cent_fdie10, [] (Ent self) { qc::ad_cent_crash (self); }}, // $fdeath9
+	{fnum::ad_cent_fdie10, 41, fnum::ad_cent_fdie11, [] (Ent self) { qc::ad_monster_death_postcheck (self); qc::ad_cent_crash (self); }}, // $fdeath10
+	{fnum::ad_cent_fdie11, 42, fnum::ad_cent_fdie11, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $fdeath11
+};
+// clang-format on
+extern const game::FrameTable ad_mon_centurion_frames {frames_ad_mon_centurion, (int)Q_COUNTOF (frames_ad_mon_centurion)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -1508,454 +703,10 @@ void ad_centurionhover ()
 	qc::ad_centurionhover (game::self ());
 	QCPP_DONEG ();
 }
-void ad_cent_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_stand1 ();
-	QCPP_DONEG ();
-}
-void ad_cent_stand2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_stand2 ();
-	QCPP_DONEG ();
-}
-void ad_cent_stand3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_stand3 ();
-	QCPP_DONEG ();
-}
-void ad_cent_stand4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_stand4 ();
-	QCPP_DONEG ();
-}
-void ad_cent_stand5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_stand5 ();
-	QCPP_DONEG ();
-}
-void ad_cent_stand6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_stand6 ();
-	QCPP_DONEG ();
-}
-void ad_cent_stand7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_stand7 ();
-	QCPP_DONEG ();
-}
-void ad_cent_stand8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_stand8 ();
-	QCPP_DONEG ();
-}
-void ad_cent_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_walk1 ();
-	QCPP_DONEG ();
-}
-void ad_cent_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_walk2 ();
-	QCPP_DONEG ();
-}
-void ad_cent_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_walk3 ();
-	QCPP_DONEG ();
-}
-void ad_cent_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_walk4 ();
-	QCPP_DONEG ();
-}
-void ad_cent_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_walk5 ();
-	QCPP_DONEG ();
-}
-void ad_cent_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_walk6 ();
-	QCPP_DONEG ();
-}
-void ad_cent_walk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_walk7 ();
-	QCPP_DONEG ();
-}
-void ad_cent_walk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_walk8 ();
-	QCPP_DONEG ();
-}
-void ad_cent_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_run1 ();
-	QCPP_DONEG ();
-}
-void ad_cent_run2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_run2 ();
-	QCPP_DONEG ();
-}
-void ad_cent_run3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_run3 ();
-	QCPP_DONEG ();
-}
-void ad_cent_run4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_run4 ();
-	QCPP_DONEG ();
-}
-void ad_cent_run5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_run5 ();
-	QCPP_DONEG ();
-}
-void ad_cent_run6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_run6 ();
-	QCPP_DONEG ();
-}
-void ad_cent_run7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_run7 ();
-	QCPP_DONEG ();
-}
-void ad_cent_run8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_run8 ();
-	QCPP_DONEG ();
-}
 void ad_cent_fire ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_cent_fire (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_atk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_atk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_atk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_atk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_atk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_atk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_atk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk7 ();
-	QCPP_DONEG ();
-}
-void ad_cent_atk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk8 ();
-	QCPP_DONEG ();
-}
-void ad_cent_atk9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_atk10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_atk11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk11 ();
-	QCPP_DONEG ();
-}
-void ad_cent_atk12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk12 ();
-	QCPP_DONEG ();
-}
-void ad_cent_atk13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_atk14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_atk14 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_paina1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paina1 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paina2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paina2 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paina3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paina3 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paina4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paina4 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painb1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painb1 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painb2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painb2 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painb3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painb3 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painb4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painb4 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painb5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painb5 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painc1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painc1 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painc2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painc2 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painc3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painc3 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painc4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painc4 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painc5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painc5 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painc6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painc6 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painc7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painc7 ();
-	QCPP_DONEG ();
-}
-void ad_cent_painc8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_painc8 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind1 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind2 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind3 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_paind5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_paind6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind6 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind7 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind8 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind9 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind10 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_paind12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind12 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_paind13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_paind14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind14 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind15 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind16 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind17 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind18 ();
-	QCPP_DONEG ();
-}
-void ad_cent_paind19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_paind19 ();
 	QCPP_DONEG ();
 }
 void ad_cent_pain ()
@@ -1968,156 +719,6 @@ void ad_cent_crash ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_cent_crash (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die2 ();
-	QCPP_DONEG ();
-}
-void ad_cent_die3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die3 ();
-	QCPP_DONEG ();
-}
-void ad_cent_die4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die12 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_die14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_die14 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_fdie1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_fdie2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie2 ();
-	QCPP_DONEG ();
-}
-void ad_cent_fdie3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie3 ();
-	QCPP_DONEG ();
-}
-void ad_cent_fdie4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_fdie5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_fdie6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_fdie7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_fdie8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_fdie9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_fdie10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_cent_fdie11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_cent_fdie11 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_cent_die ()

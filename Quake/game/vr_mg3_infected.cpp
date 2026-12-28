@@ -954,13 +954,13 @@ void MG3_Infected_Turn (Ent attacker)
 	if (row == G->VR_ATT_DAGGER_)
 	{
 		// demon1_pain1();
-		qc::demon1_pain1 ();
+		game::playFrame (G->demon1_pain1);
 		// else if(row == MG3_INFECTED_ZOMBIE)
 	}
 	else if (row == G->TRUE_)
 	{
 		// zombie_paina1();
-		qc::zombie_paina1 (game::self ());
+		game::playFrame (G->zombie_paina1);
 		// else
 		// if(VR_INFECT_ROWS[row].rise != "") { sound(self, CHAN_VOICE, VR_INFECT_ROWS[row].rise, 1, ATTN_NORM); }
 	}

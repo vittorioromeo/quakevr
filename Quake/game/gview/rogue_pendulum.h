@@ -21,31 +21,7 @@ struct qgv_rogue_pendulum
 	int _621[21005];
 	float impactVelocity; // 21626
 	game::Fn pend_swing1; // 21627
-	game::Fn pend_swing2; // 21628
-	game::Fn pend_swing3; // 21629
-	game::Fn pend_swing4; // 21630
-	game::Fn pend_swing5; // 21631
-	game::Fn pend_swing6; // 21632
-	game::Fn pend_swing7; // 21633
-	game::Fn pend_swing8; // 21634
-	game::Fn pend_swing9; // 21635
-	game::Fn pend_swing10; // 21636
-	game::Fn pend_swing11; // 21637
-	game::Fn pend_swing12; // 21638
-	game::Fn pend_swing13; // 21639
-	game::Fn pend_swing14; // 21640
-	game::Fn pend_swing15; // 21641
-	game::Fn pend_swing16; // 21642
-	game::Fn pend_swing17; // 21643
-	game::Fn pend_swing18; // 21644
-	game::Fn pend_swing19; // 21645
-	game::Fn pend_swing20; // 21646
-	game::Fn pend_swing21; // 21647
-	game::Fn pend_swing22; // 21648
-	game::Fn pend_swing23; // 21649
-	game::Fn pend_swing24; // 21650
-	game::Fn pend_swing25; // 21651
-	game::Fn pend_swing26; // 21652
+	int _21628[25];
 	game::Fn pend_touch; // 21653
 	game::Fn pend_use; // 21654
 };

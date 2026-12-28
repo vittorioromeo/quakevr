@@ -45,70 +45,19 @@ struct qgv_orig_mon_tarbaby
 	game::Fn monster_use; // 11932
 	int _11933[7823];
 	game::Fn tbaby_stand1; // 19756
-	game::Fn tbaby_hang1; // 19757
+	int _19757[1];
 	game::Fn tbaby_walk1; // 19758
-	game::Fn tbaby_walk2; // 19759
-	game::Fn tbaby_walk3; // 19760
-	game::Fn tbaby_walk4; // 19761
-	game::Fn tbaby_walk5; // 19762
-	game::Fn tbaby_walk6; // 19763
-	game::Fn tbaby_walk7; // 19764
-	game::Fn tbaby_walk8; // 19765
-	game::Fn tbaby_walk9; // 19766
-	game::Fn tbaby_walk10; // 19767
-	game::Fn tbaby_walk11; // 19768
-	game::Fn tbaby_walk12; // 19769
-	game::Fn tbaby_walk13; // 19770
-	game::Fn tbaby_walk14; // 19771
-	game::Fn tbaby_walk15; // 19772
-	game::Fn tbaby_walk16; // 19773
-	game::Fn tbaby_walk17; // 19774
-	game::Fn tbaby_walk18; // 19775
-	game::Fn tbaby_walk19; // 19776
-	game::Fn tbaby_walk20; // 19777
-	game::Fn tbaby_walk21; // 19778
-	game::Fn tbaby_walk22; // 19779
-	game::Fn tbaby_walk23; // 19780
-	game::Fn tbaby_walk24; // 19781
-	game::Fn tbaby_walk25; // 19782
+	int _19759[24];
 	game::Fn tbaby_run1; // 19783
-	game::Fn tbaby_run2; // 19784
-	game::Fn tbaby_run3; // 19785
-	game::Fn tbaby_run4; // 19786
-	game::Fn tbaby_run5; // 19787
-	game::Fn tbaby_run6; // 19788
-	game::Fn tbaby_run7; // 19789
-	game::Fn tbaby_run8; // 19790
-	game::Fn tbaby_run9; // 19791
-	game::Fn tbaby_run10; // 19792
-	game::Fn tbaby_run11; // 19793
-	game::Fn tbaby_run12; // 19794
-	game::Fn tbaby_run13; // 19795
-	game::Fn tbaby_run14; // 19796
-	game::Fn tbaby_run15; // 19797
-	game::Fn tbaby_run16; // 19798
-	game::Fn tbaby_run17; // 19799
-	game::Fn tbaby_run18; // 19800
-	game::Fn tbaby_run19; // 19801
-	game::Fn tbaby_run20; // 19802
-	game::Fn tbaby_run21; // 19803
-	game::Fn tbaby_run22; // 19804
-	game::Fn tbaby_run23; // 19805
-	game::Fn tbaby_run24; // 19806
-	game::Fn tbaby_run25; // 19807
+	int _19784[24];
 	game::Fn Tar_JumpTouch; // 19808
-	game::Fn tbaby_fly1; // 19809
-	game::Fn tbaby_fly2; // 19810
-	game::Fn tbaby_fly3; // 19811
-	game::Fn tbaby_fly4; // 19812
+	int _19809[4];
 	game::Fn tbaby_jump1; // 19813
-	game::Fn tbaby_jump2; // 19814
-	game::Fn tbaby_jump3; // 19815
-	game::Fn tbaby_jump4; // 19816
+	int _19814[3];
 	game::Fn tbaby_jump5; // 19817
-	game::Fn tbaby_jump6; // 19818
+	int _19818[1];
 	game::Fn tbaby_die1; // 19819
-	game::Fn tbaby_die2; // 19820
+	int _19820[1];
 	game::Fn tbaby_checknew; // 19821
 	game::Fn tbaby_mitosis; // 19822
 	int _19823[2259];

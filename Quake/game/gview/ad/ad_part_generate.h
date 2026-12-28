@@ -103,12 +103,8 @@ struct qgv_ad_ad_part_generate
 	int _26270[1];
 	game::Fn ad_emitdpp_particle; // 26271
 	game::Fn ad_emitdpp_fcircle; // 26272
-	int _26273[1];
-	game::Fn ad_pe_splash2; // 26274
-	game::Fn ad_pe_splash3; // 26275
-	game::Fn ad_pe_splash4; // 26276
-	game::Fn ad_pe_splash5; // 26277
-	game::Fn ad_pe_splash6; // 26278
+	game::Fn ad_pe_splash1; // 26273
+	int _26274[5];
 	game::Fn ad_emitepp_weather; // 26279
 	game::Fn ad_emit_weather_think; // 26280
 	game::Fn ad_emit_weather; // 26281

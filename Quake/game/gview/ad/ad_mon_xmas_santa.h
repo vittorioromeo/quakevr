@@ -56,85 +56,33 @@ struct qgv_ad_ad_mon_xmas_santa
 	game::Fn ad_SantaCheckAttack; // 26614
 	int _26615[8127];
 	game::Fn ad_santa_seatA1; // 34742
-	game::Fn ad_santa_seatA2; // 34743
-	game::Fn ad_santa_seatA3; // 34744
-	game::Fn ad_santa_seatA4; // 34745
-	game::Fn ad_santa_seatA5; // 34746
-	game::Fn ad_santa_seatA6; // 34747
-	game::Fn ad_santa_seatA7; // 34748
+	int _34743[6];
 	game::Fn ad_santa_seatB1; // 34749
-	game::Fn ad_santa_seatB2; // 34750
-	game::Fn ad_santa_seatB3; // 34751
-	game::Fn ad_santa_seatB4; // 34752
-	game::Fn ad_santa_seatB5; // 34753
-	game::Fn ad_santa_seatB6; // 34754
+	int _34750[5];
 	game::Fn ad_santa_trigger; // 34755
 	game::Fn ad_santa_seated; // 34756
 	game::Fn ad_santa_stand1; // 34757
-	game::Fn ad_santa_stand2; // 34758
-	game::Fn ad_santa_stand3; // 34759
-	game::Fn ad_santa_stand4; // 34760
-	game::Fn ad_santa_stand5; // 34761
-	game::Fn ad_santa_stand6; // 34762
+	int _34758[5];
 	game::Fn ad_santa_walk1; // 34763
-	game::Fn ad_santa_walk2; // 34764
-	game::Fn ad_santa_walk3; // 34765
-	game::Fn ad_santa_walk4; // 34766
-	game::Fn ad_santa_walk5; // 34767
-	game::Fn ad_santa_walk6; // 34768
+	int _34764[5];
 	game::Fn ad_santa_run1; // 34769
-	game::Fn ad_santa_run2; // 34770
-	game::Fn ad_santa_run3; // 34771
-	game::Fn ad_santa_run4; // 34772
-	game::Fn ad_santa_run5; // 34773
-	game::Fn ad_santa_run6; // 34774
-	int _34775[1];
+	int _34770[6];
 	game::Fn ad_santa_sack1; // 34776
-	game::Fn ad_santa_sack2; // 34777
+	int _34777[1];
 	game::Fn ad_santa_sack3; // 34778
-	game::Fn ad_santa_sack4; // 34779
-	game::Fn ad_santa_sack5; // 34780
-	game::Fn ad_santa_sack6; // 34781
-	game::Fn ad_santa_sack7; // 34782
-	game::Fn ad_santa_sack8; // 34783
-	game::Fn ad_santa_sack9; // 34784
-	game::Fn ad_santa_sack10; // 34785
-	int _34786[1];
+	int _34779[8];
 	game::Fn ad_santa_snow1; // 34787
-	game::Fn ad_santa_snow2; // 34788
-	game::Fn ad_santa_snow3; // 34789
-	game::Fn ad_santa_snow4; // 34790
+	int _34788[3];
 	game::Fn ad_santa_snowstart; // 34791
-	int _34792[1];
-	game::Fn ad_santa_painA2; // 34793
-	game::Fn ad_santa_painA3; // 34794
-	game::Fn ad_santa_painA4; // 34795
-	game::Fn ad_santa_painA5; // 34796
-	int _34797[1];
-	game::Fn ad_santa_painB2; // 34798
-	game::Fn ad_santa_painB3; // 34799
-	game::Fn ad_santa_painB4; // 34800
-	game::Fn ad_santa_painB5; // 34801
+	game::Fn ad_santa_painA1; // 34792
+	int _34793[4];
+	game::Fn ad_santa_painB1; // 34797
+	int _34798[4];
 	game::Fn ad_santa_pain; // 34802
-	int _34803[1];
-	game::Fn ad_santa_die2; // 34804
-	game::Fn ad_santa_die3; // 34805
-	game::Fn ad_santa_die4; // 34806
-	game::Fn ad_santa_die5; // 34807
-	game::Fn ad_santa_die6; // 34808
-	game::Fn ad_santa_die7; // 34809
-	game::Fn ad_santa_die8; // 34810
-	game::Fn ad_santa_die9; // 34811
-	game::Fn ad_santa_die10; // 34812
-	int _34813[1];
-	game::Fn ad_santa_dieb2; // 34814
-	game::Fn ad_santa_dieb3; // 34815
-	game::Fn ad_santa_dieb4; // 34816
-	game::Fn ad_santa_dieb5; // 34817
-	game::Fn ad_santa_dieb6; // 34818
-	game::Fn ad_santa_dieb7; // 34819
-	game::Fn ad_santa_dieb8; // 34820
-	game::Fn ad_santa_dieb9; // 34821
+	game::Fn ad_santa_die1; // 34803
+	int _34804[9];
+	game::Fn ad_santa_dieb1; // 34813
+	int _34814[8];
 	game::Fn ad_santa_die; // 34822
 };
 

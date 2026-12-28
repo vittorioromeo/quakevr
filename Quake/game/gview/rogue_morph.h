@@ -40,152 +40,29 @@ struct qgv_rogue_morph
 	int _686[20526];
 	game::Fn morph_stand1; // 21212
 	game::Fn morph_walk1; // 21213
-	game::Fn morph_walk2; // 21214
-	game::Fn morph_walk3; // 21215
-	game::Fn morph_walk4; // 21216
-	game::Fn morph_walk5; // 21217
-	game::Fn morph_walk6; // 21218
-	game::Fn morph_walk7; // 21219
-	game::Fn morph_walk8; // 21220
-	game::Fn morph_walk9; // 21221
-	game::Fn morph_walk10; // 21222
-	game::Fn morph_walk11; // 21223
-	game::Fn morph_walk12; // 21224
-	game::Fn morph_walk13; // 21225
+	int _21214[12];
 	game::Fn morph_run1; // 21226
-	game::Fn morph_run2; // 21227
-	game::Fn morph_run3; // 21228
-	game::Fn morph_run4; // 21229
-	game::Fn morph_run5; // 21230
-	game::Fn morph_run6; // 21231
-	game::Fn morph_run7; // 21232
-	game::Fn morph_run8; // 21233
-	game::Fn morph_run9; // 21234
-	game::Fn morph_run10; // 21235
-	game::Fn morph_run11; // 21236
-	int _21237[3];
-	game::Fn morph_attack02; // 21240
-	game::Fn morph_attack03; // 21241
-	game::Fn morph_attack04; // 21242
-	game::Fn morph_attack05; // 21243
-	game::Fn morph_attack06; // 21244
-	game::Fn morph_attack07; // 21245
-	game::Fn morph_attack08; // 21246
-	game::Fn morph_attack09; // 21247
-	game::Fn morph_attack10; // 21248
-	game::Fn morph_attack11; // 21249
-	game::Fn morph_attack12; // 21250
-	int _21251[1];
-	game::Fn morph_bigattack02; // 21252
-	game::Fn morph_bigattack03; // 21253
-	game::Fn morph_bigattack04; // 21254
-	game::Fn morph_bigattack05; // 21255
-	game::Fn morph_bigattack06; // 21256
-	game::Fn morph_bigattack07; // 21257
-	game::Fn morph_bigattack08; // 21258
-	game::Fn morph_bigattack09; // 21259
-	game::Fn morph_bigattack10; // 21260
-	game::Fn morph_bigattack11; // 21261
-	game::Fn morph_bigattack12; // 21262
-	game::Fn morph_bigattack13; // 21263
-	game::Fn morph_bigattack14; // 21264
-	game::Fn morph_bigattack15; // 21265
-	game::Fn morph_bigattack16; // 21266
-	game::Fn morph_bigattack17; // 21267
-	int _21268[2];
-	game::Fn morph_knockback02; // 21270
-	game::Fn morph_knockback03; // 21271
-	game::Fn morph_knockback04; // 21272
-	game::Fn morph_knockback05; // 21273
-	game::Fn morph_knockback06; // 21274
-	game::Fn morph_knockback07; // 21275
-	game::Fn morph_knockback08; // 21276
-	game::Fn morph_knockback09; // 21277
-	game::Fn morph_knockback10; // 21278
-	game::Fn morph_knockback11; // 21279
-	game::Fn morph_knockback12; // 21280
+	int _21227[12];
+	game::Fn morph_attack01; // 21239
+	int _21240[11];
+	game::Fn morph_bigattack01; // 21251
+	int _21252[17];
+	game::Fn morph_knockback01; // 21269
+	int _21270[11];
 	game::Fn morph_attack; // 21281
 	game::Fn morph_fire; // 21282
 	game::Fn morph_fire1; // 21283
-	game::Fn morph_fire2; // 21284
-	game::Fn morph_fire3; // 21285
-	game::Fn morph_fire4; // 21286
-	game::Fn morph_fire5; // 21287
-	game::Fn morph_fire6; // 21288
-	game::Fn morph_fire7; // 21289
-	game::Fn morph_fire8; // 21290
-	game::Fn morph_fire9; // 21291
+	int _21284[8];
 	game::Fn morph_painA1; // 21292
-	game::Fn morph_painA2; // 21293
-	game::Fn morph_painA3; // 21294
-	game::Fn morph_painA4; // 21295
-	game::Fn morph_painA5; // 21296
-	game::Fn morph_painA6; // 21297
-	game::Fn morph_painA7; // 21298
-	game::Fn morph_painA8; // 21299
-	game::Fn morph_painA9; // 21300
-	game::Fn morph_painA10; // 21301
+	int _21293[9];
 	game::Fn morph_painB1; // 21302
-	game::Fn morph_painB2; // 21303
-	game::Fn morph_painB3; // 21304
-	game::Fn morph_painB4; // 21305
-	game::Fn morph_painB5; // 21306
-	game::Fn morph_painB6; // 21307
-	game::Fn morph_painB7; // 21308
+	int _21303[6];
 	game::Fn morph_pain; // 21309
 	game::Fn morph_die1; // 21310
-	game::Fn morph_die2; // 21311
-	game::Fn morph_die3; // 21312
-	game::Fn morph_die4; // 21313
-	game::Fn morph_die5; // 21314
-	game::Fn morph_die6; // 21315
-	game::Fn morph_die7; // 21316
-	game::Fn morph_die8; // 21317
-	game::Fn morph_die9; // 21318
-	game::Fn morph_die10; // 21319
-	game::Fn morph_die11; // 21320
-	game::Fn morph_die12; // 21321
-	game::Fn morph_die13; // 21322
-	game::Fn morph_die14; // 21323
-	game::Fn morph_die15; // 21324
-	game::Fn morph_die16; // 21325
-	game::Fn morph_die17; // 21326
-	game::Fn morph_die18; // 21327
-	game::Fn morph_die19; // 21328
-	game::Fn morph_die20; // 21329
-	game::Fn morph_die21; // 21330
+	int _21311[20];
 	game::Fn morph_die; // 21331
 	game::Fn morph_wake1; // 21332
-	game::Fn morph_wake2; // 21333
-	game::Fn morph_wake3; // 21334
-	game::Fn morph_wake4; // 21335
-	game::Fn morph_wake5; // 21336
-	game::Fn morph_wake6; // 21337
-	game::Fn morph_wake7; // 21338
-	game::Fn morph_wake8; // 21339
-	game::Fn morph_wake9; // 21340
-	game::Fn morph_wake10; // 21341
-	game::Fn morph_wake11; // 21342
-	game::Fn morph_wake12; // 21343
-	game::Fn morph_wake13; // 21344
-	game::Fn morph_wake14; // 21345
-	game::Fn morph_wake15; // 21346
-	game::Fn morph_wake16; // 21347
-	game::Fn morph_wake17; // 21348
-	game::Fn morph_wake18; // 21349
-	game::Fn morph_wake20; // 21350
-	game::Fn morph_wake21; // 21351
-	game::Fn morph_wake22; // 21352
-	game::Fn morph_wake23; // 21353
-	game::Fn morph_wake24; // 21354
-	game::Fn morph_wake25; // 21355
-	game::Fn morph_wake26; // 21356
-	game::Fn morph_wake27; // 21357
-	game::Fn morph_wake28; // 21358
-	game::Fn morph_wake29; // 21359
-	game::Fn morph_wake30; // 21360
-	game::Fn morph_wake31; // 21361
-	int _21362[1];
+	int _21333[30];
 	game::Fn morph_wake; // 21363
 	game::Fn morph_use; // 21364
 };

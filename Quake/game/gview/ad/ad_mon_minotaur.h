@@ -69,167 +69,48 @@ struct qgv_ad_ad_mon_minotaur
 	game::Fn ad_MinotaurCheckAttack; // 26639
 	int _26640[6500];
 	game::Fn ad_mino_stand1; // 33140
-	game::Fn ad_mino_stand2; // 33141
-	game::Fn ad_mino_stand3; // 33142
-	game::Fn ad_mino_stand4; // 33143
-	game::Fn ad_mino_stand5; // 33144
-	game::Fn ad_mino_stand6; // 33145
-	game::Fn ad_mino_stand7; // 33146
-	game::Fn ad_mino_stand8; // 33147
-	game::Fn ad_mino_stand9; // 33148
-	game::Fn ad_mino_stand10; // 33149
-	game::Fn ad_mino_stand11; // 33150
-	game::Fn ad_mino_stand12; // 33151
+	int _33141[11];
 	game::Fn ad_mino_walk1; // 33152
-	game::Fn ad_mino_walk2; // 33153
-	game::Fn ad_mino_walk3; // 33154
-	game::Fn ad_mino_walk4; // 33155
-	game::Fn ad_mino_walk5; // 33156
-	game::Fn ad_mino_walk6; // 33157
-	game::Fn ad_mino_walk7; // 33158
-	game::Fn ad_mino_walk8; // 33159
-	game::Fn ad_mino_walk9; // 33160
-	game::Fn ad_mino_walk10; // 33161
-	game::Fn ad_mino_walk11; // 33162
-	game::Fn ad_mino_walk12; // 33163
+	int _33153[11];
 	game::Fn ad_mino_run; // 33164
-	int _33165[1];
-	game::Fn ad_mino_rage2; // 33166
-	game::Fn ad_mino_rage3; // 33167
-	game::Fn ad_mino_rage4; // 33168
-	game::Fn ad_mino_rage5; // 33169
-	game::Fn ad_mino_rage6; // 33170
-	int _33171[1];
-	game::Fn ad_mino_run2; // 33172
-	game::Fn ad_mino_run3; // 33173
-	game::Fn ad_mino_run4; // 33174
-	game::Fn ad_mino_run5; // 33175
-	game::Fn ad_mino_run6; // 33176
-	game::Fn ad_mino_run7; // 33177
-	game::Fn ad_mino_run8; // 33178
-	game::Fn ad_mino_run9; // 33179
-	game::Fn ad_mino_run10; // 33180
-	game::Fn ad_mino_run11; // 33181
-	game::Fn ad_mino_run12; // 33182
+	game::Fn ad_mino_rage1; // 33165
+	int _33166[5];
+	game::Fn ad_mino_run1; // 33171
+	int _33172[11];
 	game::Fn ad_mino_howl1; // 33183
-	game::Fn ad_mino_howl2; // 33184
-	game::Fn ad_mino_howl3; // 33185
-	game::Fn ad_mino_howl4; // 33186
-	game::Fn ad_mino_howl5; // 33187
-	game::Fn ad_mino_howl6; // 33188
-	game::Fn ad_mino_howl7; // 33189
-	game::Fn ad_mino_howl8; // 33190
-	game::Fn ad_mino_howl9; // 33191
-	game::Fn ad_mino_howl10; // 33192
-	game::Fn ad_mino_howl11; // 33193
-	game::Fn ad_mino_howl12; // 33194
-	int _33195[1];
+	int _33184[12];
 	game::Fn ad_mino_slapL1; // 33196
-	game::Fn ad_mino_slapL2; // 33197
-	game::Fn ad_mino_slapL3; // 33198
-	game::Fn ad_mino_slapL4; // 33199
-	game::Fn ad_mino_slapL5; // 33200
-	game::Fn ad_mino_slapL6; // 33201
+	int _33197[5];
 	game::Fn ad_mino_slapR1; // 33202
-	game::Fn ad_mino_slapR2; // 33203
-	game::Fn ad_mino_slapR3; // 33204
-	game::Fn ad_mino_slapR4; // 33205
-	game::Fn ad_mino_slapR5; // 33206
-	game::Fn ad_mino_slapR6; // 33207
-	int _33208[1];
-	game::Fn ad_mino_gore2; // 33209
-	game::Fn ad_mino_gore3; // 33210
-	game::Fn ad_mino_gore4; // 33211
-	game::Fn ad_mino_gore5; // 33212
-	game::Fn ad_mino_gore6; // 33213
+	int _33203[5];
+	game::Fn ad_mino_gore1; // 33208
+	int _33209[5];
 	game::Fn ad_mino_melee; // 33214
 	game::Fn ad_mino_JumpTouch; // 33215
 	game::Fn ad_mino_jump1; // 33216
-	game::Fn ad_mino_jump2; // 33217
-	game::Fn ad_mino_jump3; // 33218
+	int _33217[2];
 	game::Fn ad_mino_jump4; // 33219
-	game::Fn ad_mino_jump5; // 33220
-	game::Fn ad_mino_jump6; // 33221
-	game::Fn ad_mino_jump7; // 33222
-	game::Fn ad_mino_jump8; // 33223
+	int _33220[4];
 	game::Fn ad_mino_jump10; // 33224
-	game::Fn ad_mino_jump12; // 33225
-	int _33226[8];
-	game::Fn ad_mino_magic2; // 33234
-	game::Fn ad_mino_magic3; // 33235
-	game::Fn ad_mino_magic4; // 33236
-	game::Fn ad_mino_magic5; // 33237
-	game::Fn ad_mino_magic6; // 33238
-	game::Fn ad_mino_magic7; // 33239
+	int _33225[8];
+	game::Fn ad_mino_magic1; // 33233
+	int _33234[6];
 	game::Fn ad_mino_magic8; // 33240
-	game::Fn ad_mino_magic9; // 33241
-	game::Fn ad_mino_magic10; // 33242
-	game::Fn ad_mino_magic11; // 33243
-	game::Fn ad_mino_magic12; // 33244
-	game::Fn ad_mino_magic13; // 33245
-	game::Fn ad_mino_magic14; // 33246
-	game::Fn ad_mino_magic15; // 33247
-	game::Fn ad_mino_magic16; // 33248
-	int _33249[3];
-	game::Fn ad_mino_summon2; // 33252
-	game::Fn ad_mino_summon3; // 33253
-	game::Fn ad_mino_summon4; // 33254
-	game::Fn ad_mino_summon5; // 33255
-	game::Fn ad_mino_summon6; // 33256
-	game::Fn ad_mino_summon7; // 33257
-	game::Fn ad_mino_summon8; // 33258
-	game::Fn ad_mino_summon9; // 33259
-	game::Fn ad_mino_summon10; // 33260
-	game::Fn ad_mino_summon11; // 33261
-	game::Fn ad_mino_summon12; // 33262
-	game::Fn ad_mino_summon13; // 33263
-	game::Fn ad_mino_summon14; // 33264
-	game::Fn ad_mino_summon15; // 33265
-	game::Fn ad_mino_summon16; // 33266
-	game::Fn ad_mino_summon17; // 33267
-	game::Fn ad_mino_summon18; // 33268
+	int _33241[10];
+	game::Fn ad_mino_summon1; // 33251
+	int _33252[17];
 	game::Fn ad_mino_magic; // 33269
 	int _33270[1];
 	game::Fn ad_mino_charge1; // 33271
-	game::Fn ad_mino_charge2; // 33272
-	game::Fn ad_mino_charge3; // 33273
-	game::Fn ad_mino_charge4; // 33274
-	game::Fn ad_mino_charge5; // 33275
-	game::Fn ad_mino_charge6; // 33276
+	int _33272[5];
 	game::Fn ad_mino_charge; // 33277
-	int _33278[1];
-	game::Fn ad_mino_pain2; // 33279
-	game::Fn ad_mino_pain3; // 33280
-	game::Fn ad_mino_pain4; // 33281
-	game::Fn ad_mino_pain5; // 33282
-	game::Fn ad_mino_pain6; // 33283
-	game::Fn ad_mino_pain7; // 33284
-	game::Fn ad_mino_pain8; // 33285
-	int _33286[1];
-	game::Fn ad_mino_shake2; // 33287
-	game::Fn ad_mino_shake3; // 33288
-	game::Fn ad_mino_shake4; // 33289
-	game::Fn ad_mino_shake5; // 33290
-	game::Fn ad_mino_shake6; // 33291
-	game::Fn ad_mino_shake7; // 33292
-	game::Fn ad_mino_shake8; // 33293
-	game::Fn ad_mino_shake9; // 33294
-	game::Fn ad_mino_shake10; // 33295
+	game::Fn ad_mino_pain1; // 33278
+	int _33279[7];
+	game::Fn ad_mino_shake1; // 33286
+	int _33287[9];
 	game::Fn ad_mino_pain; // 33296
-	int _33297[1];
-	game::Fn ad_mino_death2; // 33298
-	game::Fn ad_mino_death3; // 33299
-	game::Fn ad_mino_death4; // 33300
-	game::Fn ad_mino_death5; // 33301
-	game::Fn ad_mino_death6; // 33302
-	game::Fn ad_mino_death7; // 33303
-	game::Fn ad_mino_death8; // 33304
-	game::Fn ad_mino_death9; // 33305
-	game::Fn ad_mino_death10; // 33306
-	game::Fn ad_mino_death11; // 33307
-	game::Fn ad_mino_death12; // 33308
-	game::Fn ad_mino_death13; // 33309
-	game::Fn ad_mino_death14; // 33310
+	game::Fn ad_mino_death1; // 33297
+	int _33298[13];
 	game::Fn ad_mino_die; // 33311
 };
 

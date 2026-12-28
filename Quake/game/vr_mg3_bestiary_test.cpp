@@ -1817,7 +1817,7 @@ void MG3_BT_SuperShamblerStep ()
 		G->mg3bt_n = G->mg3_supsham_plasma;
 		// self = mg3bt_a; supsham_smash1(); self = oldself;
 		G->self = G->mg3bt_a;
-		qc::supsham_smash1 (game::self ());
+		game::playFrame (G->supsham_smash1);
 		G->self = Ent (oldself);
 		// mg3bt_step = 62; mg3bt_next = time + 1.5;
 		G->mg3bt_step = 62.0f;
@@ -1836,7 +1836,7 @@ void MG3_BT_SuperShamblerStep ()
 		G->mg3bt_n = G->mg3_supsham_plasma;
 		// self = mg3bt_a; supsham_swingl1(); self = oldself;
 		G->self = G->mg3bt_a;
-		qc::supsham_swingl1 (game::self ());
+		game::playFrame (G->supsham_swingl1);
 		G->self = Ent (oldself);
 		// mg3bt_step = 63; mg3bt_next = time + 1.2;
 		G->mg3bt_step = 63.0f;
@@ -1855,7 +1855,7 @@ void MG3_BT_SuperShamblerStep ()
 		G->mg3bt_n = G->mg3_supsham_bolts;
 		// self = mg3bt_a; supsham_magic_b1(); self = oldself;
 		G->self = G->mg3bt_a;
-		qc::supsham_magic_b1 (game::self ());
+		game::playFrame (G->supsham_magic_b1);
 		G->self = Ent (oldself);
 		// mg3bt_step = 64; mg3bt_next = time + 1.6;
 		G->mg3bt_step = 64.0f;

@@ -151,13 +151,10 @@ struct qgv_ad_ad_mon_bossjudicator
 	int _35633[1];
 	game::Fn ad_judge_flameline; // 35634
 	game::Fn ad_judge_JumpTouch; // 35635
-	int _35636[1];
-	game::Fn ad_judge_jump2; // 35637
-	game::Fn ad_judge_jump3; // 35638
-	game::Fn ad_judge_jump4; // 35639
-	game::Fn ad_judge_jump5; // 35640
+	game::Fn ad_judge_jump1; // 35636
+	int _35637[4];
 	game::Fn ad_judge_jump6; // 35641
-	game::Fn ad_judge_jump7; // 35642
+	int _35642[1];
 	game::Fn ad_judge_jump; // 35643
 	game::Fn ad_judge_stand; // 35644
 	game::Fn ad_judge_walk; // 35645
@@ -170,30 +167,13 @@ struct qgv_ad_ad_mon_bossjudicator
 	int _35652[3];
 	game::Fn ad_judge_summonframe; // 35655
 	game::Fn ad_judge_summon; // 35656
-	int _35657[1];
-	game::Fn ad_judge_painA2; // 35658
-	game::Fn ad_judge_painA3; // 35659
-	game::Fn ad_judge_painA4; // 35660
+	game::Fn ad_judge_painA1; // 35657
+	int _35658[3];
 	game::Fn ad_judge_pain; // 35661
-	int _35662[1];
-	game::Fn ad_judge_dieA2; // 35663
-	game::Fn ad_judge_dieA3; // 35664
-	game::Fn ad_judge_dieA4; // 35665
-	game::Fn ad_judge_dieA5; // 35666
-	game::Fn ad_judge_dieA6; // 35667
-	game::Fn ad_judge_dieA7; // 35668
-	game::Fn ad_judge_dieA8; // 35669
-	game::Fn ad_judge_dieA9; // 35670
-	game::Fn ad_judge_dieA10; // 35671
-	int _35672[1];
-	game::Fn ad_judge_dieB2; // 35673
-	game::Fn ad_judge_dieB3; // 35674
-	game::Fn ad_judge_dieB4; // 35675
-	game::Fn ad_judge_dieB5; // 35676
-	game::Fn ad_judge_dieB6; // 35677
-	game::Fn ad_judge_dieB7; // 35678
-	game::Fn ad_judge_dieB8; // 35679
-	game::Fn ad_judge_dieB9; // 35680
+	game::Fn ad_judge_dieA1; // 35662
+	int _35663[9];
+	game::Fn ad_judge_dieB1; // 35672
+	int _35673[8];
 	game::Fn ad_judge_die; // 35681
 	int _35682[3];
 	game::Fn ad_judge_awake; // 35685

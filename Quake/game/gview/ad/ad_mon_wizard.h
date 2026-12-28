@@ -58,70 +58,23 @@ struct qgv_ad_ad_mon_wizard
 	game::Fn ad_WizardCheckAttack; // 26626
 	int _26627[2633];
 	game::Fn ad_wiz_stand1; // 29260
-	game::Fn ad_wiz_stand2; // 29261
-	game::Fn ad_wiz_stand3; // 29262
-	game::Fn ad_wiz_stand4; // 29263
-	game::Fn ad_wiz_stand5; // 29264
-	game::Fn ad_wiz_stand6; // 29265
-	game::Fn ad_wiz_stand7; // 29266
-	game::Fn ad_wiz_stand8; // 29267
+	int _29261[7];
 	game::Fn ad_wiz_walk1; // 29268
-	game::Fn ad_wiz_walk2; // 29269
-	game::Fn ad_wiz_walk3; // 29270
-	game::Fn ad_wiz_walk4; // 29271
-	game::Fn ad_wiz_walk5; // 29272
-	game::Fn ad_wiz_walk6; // 29273
-	game::Fn ad_wiz_walk7; // 29274
-	game::Fn ad_wiz_walk8; // 29275
+	int _29269[7];
 	game::Fn ad_wiz_side1; // 29276
-	game::Fn ad_wiz_side2; // 29277
-	game::Fn ad_wiz_side3; // 29278
-	game::Fn ad_wiz_side4; // 29279
-	game::Fn ad_wiz_side5; // 29280
-	game::Fn ad_wiz_side6; // 29281
-	game::Fn ad_wiz_side7; // 29282
-	game::Fn ad_wiz_side8; // 29283
+	int _29277[7];
 	game::Fn ad_wiz_run1; // 29284
-	game::Fn ad_wiz_run2; // 29285
-	game::Fn ad_wiz_run3; // 29286
-	game::Fn ad_wiz_run4; // 29287
-	game::Fn ad_wiz_run5; // 29288
-	game::Fn ad_wiz_run6; // 29289
-	game::Fn ad_wiz_run7; // 29290
-	game::Fn ad_wiz_run8; // 29291
-	game::Fn ad_wiz_run9; // 29292
-	game::Fn ad_wiz_run10; // 29293
-	game::Fn ad_wiz_run11; // 29294
-	game::Fn ad_wiz_run12; // 29295
-	game::Fn ad_wiz_run13; // 29296
-	game::Fn ad_wiz_run14; // 29297
-	int _29298[1];
+	int _29285[14];
 	game::Fn ad_Wiz_FastFire; // 29299
 	int _29300[1];
 	game::Fn ad_wiz_fast1; // 29301
-	game::Fn ad_wiz_fast2; // 29302
-	game::Fn ad_wiz_fast3; // 29303
-	game::Fn ad_wiz_fast4; // 29304
-	game::Fn ad_wiz_fast5; // 29305
-	game::Fn ad_wiz_fast6; // 29306
-	game::Fn ad_wiz_fast7; // 29307
-	game::Fn ad_wiz_fast8; // 29308
-	game::Fn ad_wiz_fast9; // 29309
-	game::Fn ad_wiz_fast10; // 29310
+	int _29302[9];
 	game::Fn ad_wiz_wakeup; // 29311
-	int _29312[1];
-	game::Fn ad_wiz_pain2; // 29313
-	game::Fn ad_wiz_pain3; // 29314
-	game::Fn ad_wiz_pain4; // 29315
+	game::Fn ad_wiz_pain1; // 29312
+	int _29313[3];
 	game::Fn ad_wiz_pain; // 29316
-	int _29317[1];
-	game::Fn ad_wiz_death2; // 29318
-	game::Fn ad_wiz_death3; // 29319
-	game::Fn ad_wiz_death4; // 29320
-	game::Fn ad_wiz_death5; // 29321
-	game::Fn ad_wiz_death6; // 29322
-	game::Fn ad_wiz_death7; // 29323
-	game::Fn ad_wiz_death8; // 29324
+	game::Fn ad_wiz_death1; // 29317
+	int _29318[7];
 	game::Fn ad_wiz_die; // 29325
 	game::Fn ad_setup_wizard; // 29326
 };

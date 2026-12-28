@@ -157,86 +157,12 @@ void eel_pitch_change ()
 	// };
 }
 
-// rogue_eel.qc:33
-void eel_stand1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_stand1);
-	// void() eel_stand1  =[ $eelswim1, eel_stand2 ]
-	game::self ().state (0.0f, G->eel_stand2);
-	// { ai_stand(); eel_pitch_change();} ;
-	qc::ai_stand ();
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:35
-void eel_stand2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_stand2);
-	// void() eel_stand2  =[ $eelswim2, eel_stand3 ]
-	game::self ().state (1.0f, G->eel_stand3);
-	// { ai_stand(); eel_pitch_change();};
-	qc::ai_stand ();
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:37
-void eel_stand3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_stand3);
-	// void() eel_stand3  =[ $eelswim3, eel_stand4 ]
-	game::self ().state (2.0f, G->eel_stand4);
-	// { ai_stand(); eel_pitch_change();};
-	qc::ai_stand ();
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:39
-void eel_stand4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_stand4);
-	// void() eel_stand4  =[ $eelswim4, eel_stand5 ]
-	game::self ().state (3.0f, G->eel_stand5);
-	// { ai_stand(); eel_pitch_change();};
-	qc::ai_stand ();
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:41
-void eel_stand5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_stand5);
-	// void() eel_stand5  =[ $eelswim5, eel_stand6 ]
-	game::self ().state (4.0f, G->eel_stand6);
-	// { ai_stand(); eel_pitch_change();};
-	qc::ai_stand ();
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:43
-void eel_stand6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_stand6);
-	// void() eel_stand6  =[ $eelswim6, eel_stand1 ]
-	game::self ().state (5.0f, G->eel_stand1);
-	// { ai_stand(); eel_pitch_change();};
-	qc::ai_stand ();
-	qc::eel_pitch_change ();
-}
-
 // rogue_eel.qc:46
-void eel_walk1 ()
+static void eel_walk1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::eel_walk1);
-	bool t0;
 	// void() eel_walk1  =[ $eelswim1, eel_walk2 ]
-	game::self ().state (0.0f, G->eel_walk2);
+	bool t0;
 	// if(random() < 0.2)
 	t0 = qbi::random () < 0.200000003f;
 	if (t0)
@@ -251,69 +177,12 @@ void eel_walk1 ()
 	// };
 }
 
-// rogue_eel.qc:53
-void eel_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_walk2);
-	// void() eel_walk2  =[ $eelswim2, eel_walk3 ] {ai_walk(6);eel_pitch_change();};
-	game::self ().state (1.0f, G->eel_walk3);
-	qc::ai_walk (6.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:54
-void eel_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_walk3);
-	// void() eel_walk3  =[ $eelswim3, eel_walk4 ] {ai_walk(6);eel_pitch_change();};
-	game::self ().state (2.0f, G->eel_walk4);
-	qc::ai_walk (6.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:55
-void eel_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_walk4);
-	// void() eel_walk4  =[ $eelswim4, eel_walk5 ] {ai_walk(6);eel_pitch_change();};
-	game::self ().state (3.0f, G->eel_walk5);
-	qc::ai_walk (6.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:56
-void eel_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_walk5);
-	// void() eel_walk5  =[ $eelswim5, eel_walk6 ] {ai_walk(6);eel_pitch_change();};
-	game::self ().state (4.0f, G->eel_walk6);
-	qc::ai_walk (6.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:57
-void eel_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_walk6);
-	// void() eel_walk6  =[ $eelswim6, eel_walk1 ] {ai_walk(6);eel_pitch_change();};
-	game::self ().state (5.0f, G->eel_walk1);
-	qc::ai_walk (6.0f);
-	qc::eel_pitch_change ();
-}
-
 // rogue_eel.qc:59
-void eel_run1 ()
+static void eel_run1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::eel_run1);
-	bool t0;
 	// void() eel_run1  =[      $eelswim1, eel_run2 ]
-	game::self ().state (0.0f, G->eel_run2);
+	bool t0;
 	// if(random() < 0.4)
 	t0 = qbi::random () < 0.400000006f;
 	if (t0)
@@ -326,61 +195,6 @@ void eel_run1 ()
 	// eel_pitch_change();
 	qc::eel_pitch_change ();
 	// };
-}
-
-// rogue_eel.qc:66
-void eel_run2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_run2);
-	// void() eel_run2  =[ $eelswim2, eel_run3 ] {ai_run(10);eel_pitch_change();};
-	game::self ().state (1.0f, G->eel_run3);
-	qc::ai_run (10.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:67
-void eel_run3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_run3);
-	// void() eel_run3  =[ $eelswim3, eel_run4 ] {ai_run(10);eel_pitch_change();};
-	game::self ().state (2.0f, G->eel_run4);
-	qc::ai_run (10.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:68
-void eel_run4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_run4);
-	// void() eel_run4  =[ $eelswim4, eel_run5 ] {ai_run(10);eel_pitch_change();};
-	game::self ().state (3.0f, G->eel_run5);
-	qc::ai_run (10.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:69
-void eel_run5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_run5);
-	// void() eel_run5  =[ $eelswim5, eel_run6 ] {ai_run(10);eel_pitch_change();};
-	game::self ().state (4.0f, G->eel_run6);
-	qc::ai_run (10.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:70
-void eel_run6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_run6);
-	// void() eel_run6  =[ $eelswim6, eel_run1 ] {ai_run(10);eel_pitch_change();};
-	game::self ().state (5.0f, G->eel_run1);
-	qc::ai_run (10.0f);
-	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:73
@@ -418,97 +232,11 @@ void eel_melee ()
 	// };
 }
 
-// rogue_eel.qc:91
-void eel_attack1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack1);
-	// void() eel_attack1 =[ $eelswim1, eel_attack2 ]
-	game::self ().state (0.0f, G->eel_attack2);
-	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (game::self (), 8.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:93
-void eel_attack2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack2);
-	// void() eel_attack2 =[ $eelswim2, eel_attack3 ]
-	game::self ().state (1.0f, G->eel_attack3);
-	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (game::self (), 8.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:95
-void eel_attack3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack3);
-	// void() eel_attack3 =[ $eelswim3, eel_attack4 ]
-	game::self ().state (2.0f, G->eel_attack4);
-	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (game::self (), 8.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:97
-void eel_attack4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack4);
-	// void() eel_attack4 =[ $eelswim4, eel_attack5 ]
-	game::self ().state (3.0f, G->eel_attack5);
-	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (game::self (), 8.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:99
-void eel_attack5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack5);
-	// void() eel_attack5 =[ $eelswim5, eel_attack6 ]
-	game::self ().state (4.0f, G->eel_attack6);
-	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (game::self (), 8.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:101
-void eel_attack6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack6);
-	// void() eel_attack6 =[ $eelswim6, eel_attack7 ]
-	game::self ().state (5.0f, G->eel_attack7);
-	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (game::self (), 8.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:103
-void eel_attack7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack7);
-	// void() eel_attack7 =[ $eelswim1, eel_attack8 ]
-	game::self ().state (0.0f, G->eel_attack8);
-	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (game::self (), 8.0f);
-	qc::eel_pitch_change ();
-}
-
 // rogue_eel.qc:105
-void eel_attack8 ()
+static void eel_attack8_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack8);
 	// void() eel_attack8 =[ $eelswim2, eel_attack9 ]
-	game::self ().state (1.0f, G->eel_attack9);
 	// self.effects = EF_DIMLIGHT;
 	game::self ().set (&qfields::effects, G->FL_CLIENT_);
 	// self.skin=1;
@@ -522,39 +250,11 @@ void eel_attack8 ()
 	// };
 }
 
-// rogue_eel.qc:113
-void eel_attack9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack9);
-	// void() eel_attack9 =[ $eelswim3, eel_attack10 ]
-	game::self ().state (2.0f, G->eel_attack10);
-	// { self.skin=2;ai_charge(8);eel_pitch_change(); };
-	game::self ().set (&qfields::skin, 2.0f);
-	qc::ai_charge (game::self (), 8.0f);
-	qc::eel_pitch_change ();
-}
-
-// rogue_eel.qc:115
-void eel_attack10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack10);
-	// void() eel_attack10=[ $eelswim4, eel_attack11 ]
-	game::self ().state (3.0f, G->eel_attack11);
-	// { self.skin=3;ai_charge(8);eel_pitch_change(); };
-	game::self ().set (&qfields::skin, 3.0f);
-	qc::ai_charge (game::self (), 8.0f);
-	qc::eel_pitch_change ();
-}
-
 // rogue_eel.qc:117
-void eel_attack11 ()
+static void eel_attack11_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack11);
 	// void() eel_attack11=[ $eelswim5, eel_attack12 ]
-	game::self ().state (4.0f, G->eel_attack12);
 	// { self.effects = EF_BRIGHTLIGHT; self.skin=4;ai_charge(8);eel_pitch_change();};
 	game::self ().set (&qfields::effects, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	game::self ().set (&qfields::skin, 4.0f);
@@ -562,25 +262,11 @@ void eel_attack11 ()
 	qc::eel_pitch_change ();
 }
 
-// rogue_eel.qc:119
-void eel_attack12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_attack12);
-	// void() eel_attack12=[ $eelswim6, eel_run1 ]
-	game::self ().state (5.0f, G->eel_run1);
-	// { self.skin=5;eel_melee(); };
-	game::self ().set (&qfields::skin, 5.0f);
-	qc::eel_melee ();
-}
-
 // rogue_eel.qc:122
-void eel_death1 (Ent self)
+static void eel_death1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death1);
 	// void() eel_death1 =[    $eeldth1,    eel_death2    ]
-	self.state (6.0f, G->eel_death2);
 	// self.skin = 0;
 	self.set (&qfields::skin, 0.0f);
 	// self.effects = 0;
@@ -588,144 +274,6 @@ void eel_death1 (Ent self)
 	// sound(self, CHAN_VOICE, "eel/edie3r.wav", 1, ATTN_NORM);
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::eel_edie3r_wav, 1.0f, G->TRUE_);
 	// };
-}
-
-// rogue_eel.qc:128
-void eel_death2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death2);
-	// void() eel_death2 =[    $eeldth2,    eel_death3    ] {};
-	game::self ().state (7.0f, G->eel_death3);
-}
-
-// rogue_eel.qc:129
-void eel_death3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death3);
-	// void() eel_death3 =[    $eeldth3,    eel_death4    ] {};
-	game::self ().state (8.0f, G->eel_death4);
-}
-
-// rogue_eel.qc:130
-void eel_death4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death4);
-	// void() eel_death4 =[    $eeldth4,    eel_death5    ] {};
-	game::self ().state (9.0f, G->eel_death5);
-}
-
-// rogue_eel.qc:131
-void eel_death5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death5);
-	// void() eel_death5 =[    $eeldth3,    eel_death6    ] {};
-	game::self ().state (8.0f, G->eel_death6);
-}
-
-// rogue_eel.qc:132
-void eel_death6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death6);
-	// void() eel_death6 =[    $eeldth2,    eel_death7    ] {};
-	game::self ().state (7.0f, G->eel_death7);
-}
-
-// rogue_eel.qc:133
-void eel_death7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death7);
-	// void() eel_death7 =[    $eeldth1,    eel_death8    ] {};
-	game::self ().state (6.0f, G->eel_death8);
-}
-
-// rogue_eel.qc:134
-void eel_death8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death8);
-	// void() eel_death8 =[    $eeldth2,    eel_death9    ] {};
-	game::self ().state (7.0f, G->eel_death9);
-}
-
-// rogue_eel.qc:135
-void eel_death9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death9);
-	// void() eel_death9 =[    $eeldth3,    eel_death10    ] {};
-	game::self ().state (8.0f, G->eel_death10);
-}
-
-// rogue_eel.qc:136
-void eel_death10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death10);
-	// void() eel_death10 =[    $eeldth4,    eel_death11    ] {};
-	game::self ().state (9.0f, G->eel_death11);
-}
-
-// rogue_eel.qc:137
-void eel_death11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death11);
-	// void() eel_death11 =[    $eeldth5,    eel_death12    ] {    self.flags = self.flags - FL_SWIM; };
-	self.state (10.0f, G->eel_death12);
-	self.set (&qfields::flags, self->flags - G->VR_ATT_DAGGER_);
-}
-
-// rogue_eel.qc:138
-void eel_death12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death12);
-	// void() eel_death12 =[    $eeldth6,    eel_death13    ] {};
-	game::self ().state (11.0f, G->eel_death13);
-}
-
-// rogue_eel.qc:139
-void eel_death13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death13);
-	// void() eel_death13 =[    $eeldth7,    eel_death14    ] {};
-	game::self ().state (12.0f, G->eel_death14);
-}
-
-// rogue_eel.qc:140
-void eel_death14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death14);
-	// void() eel_death14 =[    $eeldth8,    eel_death15    ] {};
-	game::self ().state (13.0f, G->eel_death15);
-}
-
-// rogue_eel.qc:141
-void eel_death15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death15);
-	// void() eel_death15 =[    $eeldth9,    eel_death16    ] {droptofloor();};
-	game::self ().state (14.0f, G->eel_death16);
-	bi::droptofloor ();
-}
-
-// rogue_eel.qc:142
-void eel_death16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death16);
-	// void() eel_death16 =[    $eeldth10,    eel_death16    ] {self.solid = SOLID_NOT;};
-	self.state (15.0f, G->eel_death16);
-	self.set (&qfields::solid, 0.0f);
 }
 
 // rogue_eel.qc:145
@@ -756,26 +304,25 @@ void eel_death (Ent self)
 		return;
 	}
 	// eel_death1();
-	qc::eel_death1 (self);
+	game::playFrame (G->eel_death1, self);
 	// };
 }
 
 // rogue_eel.qc:167
 void eel_pain (Ent self, Ent, float)
 {
+	QCPP_VM ();
 	const FnFrame frame (fnum::eel_pain);
 	// eel_pain1();
-	qc::eel_pain1 (self);
+	game::playFrame (G->eel_pain1, self);
 	// }
 }
 
 // rogue_eel.qc:171
-void eel_pain1 (Ent self)
+static void eel_pain1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::eel_pain1);
 	// void() eel_pain1  =[    $eeldth1, eel_pain2 ]
-	self.state (6.0f, G->eel_pain2);
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
@@ -789,60 +336,6 @@ void eel_pain1 (Ent self)
 	// self.skin=0;
 	self.set (&qfields::skin, 0.0f);
 	// };
-}
-
-// rogue_eel.qc:180
-void eel_pain2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_pain2);
-	// void() eel_pain2  =[    $eeldth2, eel_pain3 ] {};
-	game::self ().state (7.0f, G->eel_pain3);
-}
-
-// rogue_eel.qc:181
-void eel_pain3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_pain3);
-	// void() eel_pain3  =[    $eeldth3, eel_pain4 ] {};
-	game::self ().state (8.0f, G->eel_pain4);
-}
-
-// rogue_eel.qc:182
-void eel_pain4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_pain4);
-	// void() eel_pain4  =[    $eeldth4, eel_pain5 ] {};
-	game::self ().state (9.0f, G->eel_pain5);
-}
-
-// rogue_eel.qc:183
-void eel_pain5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_pain5);
-	// void() eel_pain5  =[    $eeldth3, eel_pain6 ] {};
-	game::self ().state (8.0f, G->eel_pain6);
-}
-
-// rogue_eel.qc:184
-void eel_pain6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_pain6);
-	// void() eel_pain6  =[    $eeldth2, eel_pain7 ] {};
-	game::self ().state (7.0f, G->eel_pain7);
-}
-
-// rogue_eel.qc:185
-void eel_pain7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_pain7);
-	// void() eel_pain7  =[    $eeldth1, eel_run1 ] {};
-	game::self ().state (6.0f, G->eel_run1);
 }
 
 /*QUAKED monster_eel (1 0 0) (-16 -16 -24) (16 16 32) Ambush
@@ -924,6 +417,78 @@ void monster_eel (Ent self)
 	qc::swimmonster_start (self);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_rogue_eel[] = {
+	// rogue_eel.qc:33
+	{fnum::eel_stand1, 0, fnum::eel_stand2, [] (Ent) { qc::ai_stand (); qc::eel_pitch_change (); }}, // $eelswim1
+	{fnum::eel_stand2, 1, fnum::eel_stand3, [] (Ent) { qc::ai_stand (); qc::eel_pitch_change (); }}, // $eelswim2
+	{fnum::eel_stand3, 2, fnum::eel_stand4, [] (Ent) { qc::ai_stand (); qc::eel_pitch_change (); }}, // $eelswim3
+	{fnum::eel_stand4, 3, fnum::eel_stand5, [] (Ent) { qc::ai_stand (); qc::eel_pitch_change (); }}, // $eelswim4
+	{fnum::eel_stand5, 4, fnum::eel_stand6, [] (Ent) { qc::ai_stand (); qc::eel_pitch_change (); }}, // $eelswim5
+	{fnum::eel_stand6, 5, fnum::eel_stand1, [] (Ent) { qc::ai_stand (); qc::eel_pitch_change (); }}, // $eelswim6
+
+	// rogue_eel.qc:46
+	{fnum::eel_walk1, 0, fnum::eel_walk2, eel_walk1_act}, // $eelswim1
+	{fnum::eel_walk2, 1, fnum::eel_walk3, [] (Ent) { qc::ai_walk (6.0f); qc::eel_pitch_change (); }}, // $eelswim2
+	{fnum::eel_walk3, 2, fnum::eel_walk4, [] (Ent) { qc::ai_walk (6.0f); qc::eel_pitch_change (); }}, // $eelswim3
+	{fnum::eel_walk4, 3, fnum::eel_walk5, [] (Ent) { qc::ai_walk (6.0f); qc::eel_pitch_change (); }}, // $eelswim4
+	{fnum::eel_walk5, 4, fnum::eel_walk6, [] (Ent) { qc::ai_walk (6.0f); qc::eel_pitch_change (); }}, // $eelswim5
+	{fnum::eel_walk6, 5, fnum::eel_walk1, [] (Ent) { qc::ai_walk (6.0f); qc::eel_pitch_change (); }}, // $eelswim6
+
+	// rogue_eel.qc:59
+	{fnum::eel_run1, 0, fnum::eel_run2, eel_run1_act}, // $eelswim1
+	{fnum::eel_run2, 1, fnum::eel_run3, [] (Ent) { qc::ai_run (10.0f); qc::eel_pitch_change (); }}, // $eelswim2
+	{fnum::eel_run3, 2, fnum::eel_run4, [] (Ent) { qc::ai_run (10.0f); qc::eel_pitch_change (); }}, // $eelswim3
+	{fnum::eel_run4, 3, fnum::eel_run5, [] (Ent) { qc::ai_run (10.0f); qc::eel_pitch_change (); }}, // $eelswim4
+	{fnum::eel_run5, 4, fnum::eel_run6, [] (Ent) { qc::ai_run (10.0f); qc::eel_pitch_change (); }}, // $eelswim5
+	{fnum::eel_run6, 5, fnum::eel_run1, [] (Ent) { qc::ai_run (10.0f); qc::eel_pitch_change (); }}, // $eelswim6
+
+	// rogue_eel.qc:91
+	{fnum::eel_attack1, 0, fnum::eel_attack2, [] (Ent self) { qc::ai_charge (self, 8.0f); qc::eel_pitch_change (); }}, // $eelswim1
+	{fnum::eel_attack2, 1, fnum::eel_attack3, [] (Ent self) { qc::ai_charge (self, 8.0f); qc::eel_pitch_change (); }}, // $eelswim2
+	{fnum::eel_attack3, 2, fnum::eel_attack4, [] (Ent self) { qc::ai_charge (self, 8.0f); qc::eel_pitch_change (); }}, // $eelswim3
+	{fnum::eel_attack4, 3, fnum::eel_attack5, [] (Ent self) { qc::ai_charge (self, 8.0f); qc::eel_pitch_change (); }}, // $eelswim4
+	{fnum::eel_attack5, 4, fnum::eel_attack6, [] (Ent self) { qc::ai_charge (self, 8.0f); qc::eel_pitch_change (); }}, // $eelswim5
+	{fnum::eel_attack6, 5, fnum::eel_attack7, [] (Ent self) { qc::ai_charge (self, 8.0f); qc::eel_pitch_change (); }}, // $eelswim6
+	{fnum::eel_attack7, 0, fnum::eel_attack8, [] (Ent self) { qc::ai_charge (self, 8.0f); qc::eel_pitch_change (); }}, // $eelswim1
+	{fnum::eel_attack8, 1, fnum::eel_attack9, eel_attack8_act}, // $eelswim2
+	{fnum::eel_attack9, 2, fnum::eel_attack10, [] (Ent self) { self.set (&qfields::skin, 2.0f); qc::ai_charge (game::self (), 8.0f); qc::eel_pitch_change (); }}, // $eelswim3
+	{fnum::eel_attack10, 3, fnum::eel_attack11, [] (Ent self) { self.set (&qfields::skin, 3.0f); qc::ai_charge (game::self (), 8.0f); qc::eel_pitch_change (); }}, // $eelswim4
+	{fnum::eel_attack11, 4, fnum::eel_attack12, eel_attack11_act}, // $eelswim5
+	{fnum::eel_attack12, 5, fnum::eel_run1, [] (Ent self) { self.set (&qfields::skin, 5.0f); qc::eel_melee (); }}, // $eelswim6
+
+	// rogue_eel.qc:122
+	{fnum::eel_death1, 6, fnum::eel_death2, eel_death1_act}, // $eeldth1
+	{fnum::eel_death2, 7, fnum::eel_death3}, // $eeldth2
+	{fnum::eel_death3, 8, fnum::eel_death4}, // $eeldth3
+	{fnum::eel_death4, 9, fnum::eel_death5}, // $eeldth4
+	{fnum::eel_death5, 8, fnum::eel_death6}, // $eeldth3
+	{fnum::eel_death6, 7, fnum::eel_death7}, // $eeldth2
+	{fnum::eel_death7, 6, fnum::eel_death8}, // $eeldth1
+	{fnum::eel_death8, 7, fnum::eel_death9}, // $eeldth2
+	{fnum::eel_death9, 8, fnum::eel_death10}, // $eeldth3
+	{fnum::eel_death10, 9, fnum::eel_death11}, // $eeldth4
+	{fnum::eel_death11, 10, fnum::eel_death12, [] (Ent self) { QCPP_VM (); self.set (&qfields::flags, self->flags - G->VR_ATT_DAGGER_); }}, // $eeldth5
+	{fnum::eel_death12, 11, fnum::eel_death13}, // $eeldth6
+	{fnum::eel_death13, 12, fnum::eel_death14}, // $eeldth7
+	{fnum::eel_death14, 13, fnum::eel_death15}, // $eeldth8
+	{fnum::eel_death15, 14, fnum::eel_death16, [] (Ent) { bi::droptofloor (); }}, // $eeldth9
+	{fnum::eel_death16, 15, fnum::eel_death16, [] (Ent self) { self.set (&qfields::solid, 0.0f); }}, // $eeldth10
+
+	// rogue_eel.qc:171
+	{fnum::eel_pain1, 6, fnum::eel_pain2, eel_pain1_act}, // $eeldth1
+	{fnum::eel_pain2, 7, fnum::eel_pain3}, // $eeldth2
+	{fnum::eel_pain3, 8, fnum::eel_pain4}, // $eeldth3
+	{fnum::eel_pain4, 9, fnum::eel_pain5}, // $eeldth4
+	{fnum::eel_pain5, 8, fnum::eel_pain6}, // $eeldth3
+	{fnum::eel_pain6, 7, fnum::eel_pain7}, // $eeldth2
+	{fnum::eel_pain7, 6, fnum::eel_run1}, // $eeldth1
+};
+// clang-format on
+extern const game::FrameTable rogue_eel_frames {frames_rogue_eel, (int)Q_COUNTOF (frames_rogue_eel)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -935,286 +500,10 @@ void eel_pitch_change ()
 	qc::eel_pitch_change ();
 	QCPP_DONEG ();
 }
-void eel_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_stand1 ();
-	QCPP_DONEG ();
-}
-void eel_stand2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_stand2 ();
-	QCPP_DONEG ();
-}
-void eel_stand3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_stand3 ();
-	QCPP_DONEG ();
-}
-void eel_stand4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_stand4 ();
-	QCPP_DONEG ();
-}
-void eel_stand5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_stand5 ();
-	QCPP_DONEG ();
-}
-void eel_stand6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_stand6 ();
-	QCPP_DONEG ();
-}
-void eel_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_walk1 ();
-	QCPP_DONEG ();
-}
-void eel_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_walk2 ();
-	QCPP_DONEG ();
-}
-void eel_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_walk3 ();
-	QCPP_DONEG ();
-}
-void eel_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_walk4 ();
-	QCPP_DONEG ();
-}
-void eel_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_walk5 ();
-	QCPP_DONEG ();
-}
-void eel_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_walk6 ();
-	QCPP_DONEG ();
-}
-void eel_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_run1 ();
-	QCPP_DONEG ();
-}
-void eel_run2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_run2 ();
-	QCPP_DONEG ();
-}
-void eel_run3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_run3 ();
-	QCPP_DONEG ();
-}
-void eel_run4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_run4 ();
-	QCPP_DONEG ();
-}
-void eel_run5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_run5 ();
-	QCPP_DONEG ();
-}
-void eel_run6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_run6 ();
-	QCPP_DONEG ();
-}
 void eel_melee ()
 {
 	float* const qg = qcvm->globals;
 	qc::eel_melee ();
-	QCPP_DONEG ();
-}
-void eel_attack1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack1 ();
-	QCPP_DONEG ();
-}
-void eel_attack2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack2 ();
-	QCPP_DONEG ();
-}
-void eel_attack3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack3 ();
-	QCPP_DONEG ();
-}
-void eel_attack4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack4 ();
-	QCPP_DONEG ();
-}
-void eel_attack5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack5 ();
-	QCPP_DONEG ();
-}
-void eel_attack6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack6 ();
-	QCPP_DONEG ();
-}
-void eel_attack7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack7 ();
-	QCPP_DONEG ();
-}
-void eel_attack8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack8 ();
-	QCPP_DONEG ();
-}
-void eel_attack9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack9 ();
-	QCPP_DONEG ();
-}
-void eel_attack10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack10 ();
-	QCPP_DONEG ();
-}
-void eel_attack11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack11 ();
-	QCPP_DONEG ();
-}
-void eel_attack12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_attack12 ();
-	QCPP_DONEG ();
-}
-void eel_death1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death1 (game::self ());
-	QCPP_DONEG ();
-}
-void eel_death2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death2 ();
-	QCPP_DONEG ();
-}
-void eel_death3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death3 ();
-	QCPP_DONEG ();
-}
-void eel_death4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death4 ();
-	QCPP_DONEG ();
-}
-void eel_death5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death5 ();
-	QCPP_DONEG ();
-}
-void eel_death6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death6 ();
-	QCPP_DONEG ();
-}
-void eel_death7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death7 ();
-	QCPP_DONEG ();
-}
-void eel_death8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death8 ();
-	QCPP_DONEG ();
-}
-void eel_death9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death9 ();
-	QCPP_DONEG ();
-}
-void eel_death10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death10 ();
-	QCPP_DONEG ();
-}
-void eel_death11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death11 (game::self ());
-	QCPP_DONEG ();
-}
-void eel_death12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death12 ();
-	QCPP_DONEG ();
-}
-void eel_death13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death13 ();
-	QCPP_DONEG ();
-}
-void eel_death14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death14 ();
-	QCPP_DONEG ();
-}
-void eel_death15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death15 ();
-	QCPP_DONEG ();
-}
-void eel_death16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death16 (game::self ());
 	QCPP_DONEG ();
 }
 void eel_death ()
@@ -1227,48 +516,6 @@ void eel_pain ()
 {
 	float* const qg = qcvm->globals;
 	qc::eel_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void eel_pain1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_pain1 (game::self ());
-	QCPP_DONEG ();
-}
-void eel_pain2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_pain2 ();
-	QCPP_DONEG ();
-}
-void eel_pain3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_pain3 ();
-	QCPP_DONEG ();
-}
-void eel_pain4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_pain4 ();
-	QCPP_DONEG ();
-}
-void eel_pain5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_pain5 ();
-	QCPP_DONEG ();
-}
-void eel_pain6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_pain6 ();
-	QCPP_DONEG ();
-}
-void eel_pain7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_pain7 ();
 	QCPP_DONEG ();
 }
 void monster_eel ()

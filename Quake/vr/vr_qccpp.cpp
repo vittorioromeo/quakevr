@@ -90,6 +90,16 @@ const QCppProgs* boundProgs()
 
 } // namespace
 
+// The C++ of the table's function fnum; a frame function's row plays its frame (game_ent.h's Frame).
+static void runFunction(const QCppProgs& p, int fnum)
+{
+    const QCppFn fn = p.functions[fnum].fn;
+    if (fn == &qct::frameStep)
+        QCCpp_PlayFrame(fnum);
+    else
+        fn();
+}
+
 // A call through a function value (self.think (), a function variable): the VM's checks, then the builtin or the
 // game code's function.
 void QCCpp_CallDynamic(qcvm_t* vm, int fnum)
@@ -105,7 +115,7 @@ void QCCpp_CallDynamic(qcvm_t* vm, int fnum)
     const QCppProgs* const p = qccpp.progs;
     if (p && fnum < p->numfunctions && p->functions[fnum].fn)
     {
-        p->functions[fnum].fn();
+        runFunction(*p, fnum);
         return;
     }
     PR_RunError("%s: no C++ for it (a test function in a release build)", PR_GetString(f->s_name));
@@ -205,7 +215,7 @@ byte* buildProgs(int* size)
 {
     const QCppProgs& P        = qcpp_progs;
     const QCppDefs&  D        = qcpp_defs;
-    const auto       named    = [&](int i) { return P.functions[i].first <= 0 || P.functions[i].fn; };
+    const auto       named    = [&](int i) { return P.functions[i].first.n <= 0 || P.functions[i].fn; };
     size_t           strbytes = 2;
     const auto       count    = [&](const char* s)
     {
@@ -268,7 +278,7 @@ byte* buildProgs(int* size)
     for (int i = 0; i < P.numfunctions; i++)
     {
         const QCppFunction& f  = P.functions[i];
-        fns[i].first_statement = i ? f.first : 0;
+        fns[i].first_statement = i ? f.first.n : 0;
         fns[i].parm_start      = f.parm_start;
         fns[i].locals          = f.locals;
         fns[i].s_name          = named(i) ? put(f.name) : 0;
@@ -329,7 +339,7 @@ extern "C"
         VR_TracyQC(vm, vm->functions, fnum);
         {
             const SvProfScope prof(SVP_COUNT + fnum);
-            p->functions[fnum].fn();
+            runFunction(*p, fnum);
         }
         VR_TracyQCEnd();
         vm->qcpp_iters = iters;

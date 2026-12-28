@@ -58,149 +58,27 @@ struct qgv_ad_ad_mon_freddie
 	game::Fn ad_FreddieCheckAttack; // 26625
 	int _26626[5273];
 	game::Fn ad_fred_stand1; // 31899
-	game::Fn ad_fred_stand2; // 31900
-	game::Fn ad_fred_stand3; // 31901
-	game::Fn ad_fred_stand4; // 31902
-	game::Fn ad_fred_stand5; // 31903
-	game::Fn ad_fred_stand6; // 31904
-	game::Fn ad_fred_stand7; // 31905
-	game::Fn ad_fred_stand8; // 31906
+	int _31900[7];
 	game::Fn ad_fred_walk1; // 31907
-	game::Fn ad_fred_walk2; // 31908
-	game::Fn ad_fred_walk3; // 31909
-	game::Fn ad_fred_walk4; // 31910
-	game::Fn ad_fred_walk5; // 31911
-	game::Fn ad_fred_walk6; // 31912
-	game::Fn ad_fred_walk7; // 31913
-	game::Fn ad_fred_walk8; // 31914
-	game::Fn ad_fred_walk9; // 31915
-	game::Fn ad_fred_walk10; // 31916
-	game::Fn ad_fred_walk11; // 31917
-	game::Fn ad_fred_walk12; // 31918
-	game::Fn ad_fred_walk13; // 31919
-	game::Fn ad_fred_walk14; // 31920
-	game::Fn ad_fred_walk15; // 31921
-	game::Fn ad_fred_walk16; // 31922
-	int _31923[1];
+	int _31908[16];
 	game::Fn ad_fred_sfire1; // 31924
-	game::Fn ad_fred_sfire2; // 31925
-	game::Fn ad_fred_sfire3; // 31926
-	game::Fn ad_fred_sfire4; // 31927
-	game::Fn ad_fred_sfire5; // 31928
-	game::Fn ad_fred_sfire6; // 31929
-	game::Fn ad_fred_sfire7; // 31930
-	game::Fn ad_fred_sfire8; // 31931
-	int _31932[1];
-	game::Fn ad_fred_sfire9; // 31933
-	game::Fn ad_fred_sfire10; // 31934
-	game::Fn ad_fred_sfire11; // 31935
-	game::Fn ad_fred_sfire12; // 31936
-	game::Fn ad_fred_sfire13; // 31937
-	game::Fn ad_fred_sfire14; // 31938
-	game::Fn ad_fred_sfire15; // 31939
-	game::Fn ad_fred_sfire16; // 31940
-	game::Fn ad_fred_sfire17; // 31941
-	game::Fn ad_fred_sfire18; // 31942
-	game::Fn ad_fred_sfire19; // 31943
-	game::Fn ad_fred_sfire20; // 31944
-	game::Fn ad_fred_sfire21; // 31945
-	game::Fn ad_fred_sfire22; // 31946
-	game::Fn ad_fred_sfire23; // 31947
+	int _31925[23];
 	game::Fn ad_fred_sfire24; // 31948
-	game::Fn ad_fred_sfire25; // 31949
-	game::Fn ad_fred_sfire26; // 31950
-	game::Fn ad_fred_sfire27; // 31951
+	int _31949[3];
 	game::Fn ad_fred_runframe; // 31952
 	game::Fn ad_fred_run; // 31953
 	int _31954[1];
 	game::Fn ad_fred_bswing1; // 31955
-	game::Fn ad_fred_bswing2; // 31956
-	game::Fn ad_fred_bswing3; // 31957
-	game::Fn ad_fred_bswing4; // 31958
-	game::Fn ad_fred_bswing5; // 31959
-	game::Fn ad_fred_bswing6; // 31960
-	game::Fn ad_fred_bswing7; // 31961
-	game::Fn ad_fred_bswing8; // 31962
-	game::Fn ad_fred_bswing9; // 31963
-	game::Fn ad_fred_bswing10; // 31964
-	game::Fn ad_fred_bswing11; // 31965
-	game::Fn ad_fred_bswing12; // 31966
-	game::Fn ad_fred_bswing13; // 31967
-	game::Fn ad_fred_bswing14; // 31968
+	int _31956[13];
 	game::Fn ad_fred_fswing1; // 31969
-	game::Fn ad_fred_fswing2; // 31970
-	game::Fn ad_fred_fswing3; // 31971
-	game::Fn ad_fred_fswing4; // 31972
-	game::Fn ad_fred_fswing5; // 31973
-	game::Fn ad_fred_fswing6; // 31974
-	game::Fn ad_fred_fswing7; // 31975
-	game::Fn ad_fred_fswing8; // 31976
-	game::Fn ad_fred_fswing9; // 31977
-	game::Fn ad_fred_fswing10; // 31978
-	game::Fn ad_fred_fswing11; // 31979
-	game::Fn ad_fred_fswinge1; // 31980
-	game::Fn ad_fred_fswinge2; // 31981
-	game::Fn ad_fred_fswinge3; // 31982
-	game::Fn ad_fred_fswinge4; // 31983
-	game::Fn ad_fred_fswinge5; // 31984
-	game::Fn ad_fred_fswinge6; // 31985
-	game::Fn ad_fred_fswinge7; // 31986
-	game::Fn ad_fred_fswinge8; // 31987
-	game::Fn ad_fred_fswinge9; // 31988
-	game::Fn ad_fred_fswinge10; // 31989
-	int _31990[1];
-	game::Fn ad_fred_pain2; // 31991
-	game::Fn ad_fred_pain3; // 31992
-	game::Fn ad_fred_pain4; // 31993
-	game::Fn ad_fred_pain5; // 31994
-	game::Fn ad_fred_pain6; // 31995
-	game::Fn ad_fred_pain7; // 31996
-	game::Fn ad_fred_pain8; // 31997
-	game::Fn ad_fred_pain9; // 31998
-	game::Fn ad_fred_pain10; // 31999
-	game::Fn ad_fred_pain11; // 32000
-	game::Fn ad_fred_pain12; // 32001
-	int _32002[1];
-	game::Fn ad_fred_painb2; // 32003
-	game::Fn ad_fred_painb3; // 32004
-	game::Fn ad_fred_painb4; // 32005
-	game::Fn ad_fred_painb5; // 32006
+	int _31970[20];
+	game::Fn ad_fred_pain1; // 31990
+	int _31991[11];
+	game::Fn ad_fred_painb1; // 32002
+	int _32003[4];
 	game::Fn ad_fred_pain; // 32007
-	int _32008[1];
-	game::Fn ad_fred_death2; // 32009
-	game::Fn ad_fred_death3; // 32010
-	game::Fn ad_fred_death4; // 32011
-	game::Fn ad_fred_death5; // 32012
-	game::Fn ad_fred_death6; // 32013
-	game::Fn ad_fred_death7; // 32014
-	game::Fn ad_fred_death8; // 32015
-	game::Fn ad_fred_death9; // 32016
-	game::Fn ad_fred_death10; // 32017
-	game::Fn ad_fred_death11; // 32018
-	game::Fn ad_fred_death12; // 32019
-	game::Fn ad_fred_death13; // 32020
-	game::Fn ad_fred_death14; // 32021
-	game::Fn ad_fred_death15; // 32022
-	game::Fn ad_fred_death16; // 32023
-	game::Fn ad_fred_death17; // 32024
-	game::Fn ad_fred_death18; // 32025
-	game::Fn ad_fred_death19; // 32026
-	game::Fn ad_fred_death20; // 32027
-	game::Fn ad_fred_death21; // 32028
-	game::Fn ad_fred_death22; // 32029
-	game::Fn ad_fred_death23; // 32030
-	game::Fn ad_fred_death24; // 32031
-	game::Fn ad_fred_death25; // 32032
-	game::Fn ad_fred_death26; // 32033
-	game::Fn ad_fred_death27; // 32034
-	game::Fn ad_fred_death28; // 32035
-	game::Fn ad_fred_death29; // 32036
-	game::Fn ad_fred_death30; // 32037
-	game::Fn ad_fred_death31; // 32038
-	game::Fn ad_fred_death32; // 32039
-	game::Fn ad_fred_death33; // 32040
-	game::Fn ad_fred_death34; // 32041
-	game::Fn ad_fred_death35; // 32042
+	game::Fn ad_fred_death1; // 32008
+	int _32009[34];
 	game::Fn ad_fred_explode; // 32043
 	game::Fn ad_fred_die; // 32044
 };

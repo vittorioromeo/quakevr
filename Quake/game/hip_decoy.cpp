@@ -58,12 +58,10 @@ namespace qc
 {
 
 // hip_decoy.qc:30
-void decoy_stand1 ()
+static void decoy_stand1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::decoy_stand1);
 	// void()   decoy_stand1 =[  $axstnd1,   decoy_stand1  ]
-	game::self ().state (17.0f, G->decoy_stand1);
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// if(self.walkframe >= 5)
@@ -88,22 +86,21 @@ void decoy_stand1 ()
 // hip_decoy.qc:42
 void decoy_stand1_pain (Ent, float)
 {
+	QCPP_VM ();
 	const FnFrame frame (fnum::decoy_stand1_pain);
 	// decoy_stand1();
-	qc::decoy_stand1 ();
+	game::playFrame (G->decoy_stand1);
 	// }
 }
 
 // hip_decoy.qc:46
-void decoy_walk1 (Ent self)
+static void decoy_walk1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::decoy_walk1);
+	// void()   decoy_walk1 =[  $rockrun1,  decoy_walk1  ]
 	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	float r;
 	int t0;
-	// void()   decoy_walk1 =[  $rockrun1,  decoy_walk1  ]
-	game::self ().state (6.0f, G->decoy_walk1);
 	// movetogoal (12);
 	bi::movetogoal (12.0f);
 	// self.weaponframe=0;
@@ -321,27 +318,28 @@ void become_decoy (game::Str targ, glm::vec3 orig)
 	// self = temp;
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_hip_decoy[] = {
+	// hip_decoy.qc:30
+	{fnum::decoy_stand1, 17, fnum::decoy_stand1, decoy_stand1_act}, // $axstnd1
+
+	// hip_decoy.qc:46
+	{fnum::decoy_walk1, 6, fnum::decoy_walk1, decoy_walk1_act}, // $rockrun1
+};
+// clang-format on
+extern const game::FrameTable hip_decoy_frames {frames_hip_decoy, (int)Q_COUNTOF (frames_hip_decoy)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void decoy_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::decoy_stand1 ();
-	QCPP_DONEG ();
-}
 void decoy_stand1_pain ()
 {
 	float* const qg = qcvm->globals;
 	qc::decoy_stand1_pain (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void decoy_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::decoy_walk1 (game::self ());
 	QCPP_DONEG ();
 }
 void setup_decoy ()

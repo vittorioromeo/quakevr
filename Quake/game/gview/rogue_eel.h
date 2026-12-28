@@ -33,62 +33,19 @@ struct qgv_rogue_eel
 	glm::vec3 VEC_HULL_MAX_; // 660
 	int _663[4451];
 	game::Fn eel_death; // 5114
-	game::Fn eel_death16; // 5115
-	int _5116[15807];
+	int _5115[15808];
 	game::Fn eel_stand1; // 20923
-	game::Fn eel_stand2; // 20924
-	game::Fn eel_stand3; // 20925
-	game::Fn eel_stand4; // 20926
-	game::Fn eel_stand5; // 20927
-	game::Fn eel_stand6; // 20928
+	int _20924[5];
 	game::Fn eel_walk1; // 20929
-	game::Fn eel_walk2; // 20930
-	game::Fn eel_walk3; // 20931
-	game::Fn eel_walk4; // 20932
-	game::Fn eel_walk5; // 20933
-	game::Fn eel_walk6; // 20934
+	int _20930[5];
 	game::Fn eel_run1; // 20935
-	game::Fn eel_run2; // 20936
-	game::Fn eel_run3; // 20937
-	game::Fn eel_run4; // 20938
-	game::Fn eel_run5; // 20939
-	game::Fn eel_run6; // 20940
-	int _20941[1];
+	int _20936[6];
 	game::Fn eel_attack1; // 20942
-	game::Fn eel_attack2; // 20943
-	game::Fn eel_attack3; // 20944
-	game::Fn eel_attack4; // 20945
-	game::Fn eel_attack5; // 20946
-	game::Fn eel_attack6; // 20947
-	game::Fn eel_attack7; // 20948
-	game::Fn eel_attack8; // 20949
-	game::Fn eel_attack9; // 20950
-	game::Fn eel_attack10; // 20951
-	game::Fn eel_attack11; // 20952
-	game::Fn eel_attack12; // 20953
-	int _20954[1];
-	game::Fn eel_death2; // 20955
-	game::Fn eel_death3; // 20956
-	game::Fn eel_death4; // 20957
-	game::Fn eel_death5; // 20958
-	game::Fn eel_death6; // 20959
-	game::Fn eel_death7; // 20960
-	game::Fn eel_death8; // 20961
-	game::Fn eel_death9; // 20962
-	game::Fn eel_death10; // 20963
-	game::Fn eel_death11; // 20964
-	game::Fn eel_death12; // 20965
-	game::Fn eel_death13; // 20966
-	game::Fn eel_death14; // 20967
-	game::Fn eel_death15; // 20968
+	int _20943[11];
+	game::Fn eel_death1; // 20954
+	int _20955[14];
 	game::Fn eel_pain; // 20969
-	int _20970[1];
-	game::Fn eel_pain2; // 20971
-	game::Fn eel_pain3; // 20972
-	game::Fn eel_pain4; // 20973
-	game::Fn eel_pain5; // 20974
-	game::Fn eel_pain6; // 20975
-	game::Fn eel_pain7; // 20976
+	game::Fn eel_pain1; // 20970
 };
 
 #endif

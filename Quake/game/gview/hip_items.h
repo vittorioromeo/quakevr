@@ -58,7 +58,9 @@ struct qgv_hip_items
 	game::Fn SUB_Null; // 5514
 	int _5515[6417];
 	game::Fn monster_use; // 11932
-	int _11933[8243];
+	int _11933[419];
+	game::Fn s_explode1; // 12352
+	int _12353[7823];
 	float horn_active; // 20176
 	game::Ent horn_charmer; // 20177
 	int _20178[39];

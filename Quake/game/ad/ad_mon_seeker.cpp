@@ -69,6 +69,7 @@ constexpr int ad_seek_shield = 17051;
 constexpr int ad_seek_wakeup = 17052;
 constexpr int ad_monster_seeker = 17053;
 constexpr int ad_monster_juggernaut = 17054;
+constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -114,45 +115,37 @@ namespace qc
 {
 
 // ad/ad_mon_seeker.qc:94
-void ad_seek_sparks_fade1 (Ent self)
+static void ad_seek_sparks_fade1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_sparks_fade1);
 	// void() ad_seek_sparks_fade1 = [0, ad_seek_sparks_fade2] {self.alpha = 0.8; self.nextthink = time + 0.05;};
-	self.state (0.0f, G->ad_seek_sparks_fade2);
 	self.set (&qfields::alpha, 0.800000012f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_mon_seeker.qc:95
-void ad_seek_sparks_fade2 (Ent self)
+static void ad_seek_sparks_fade2_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_sparks_fade2);
 	// void() ad_seek_sparks_fade2 = [0, ad_seek_sparks_fade3] {self.alpha = 0.6; self.nextthink = time + 0.05;};
-	self.state (0.0f, G->ad_seek_sparks_fade3);
 	self.set (&qfields::alpha, 0.600000024f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_mon_seeker.qc:96
-void ad_seek_sparks_fade3 (Ent self)
+static void ad_seek_sparks_fade3_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_sparks_fade3);
 	// void() ad_seek_sparks_fade3 = [0, ad_seek_sparks_fade4] {self.alpha = 0.4; self.nextthink = time + 0.05;};
-	self.state (0.0f, G->ad_seek_sparks_fade4);
 	self.set (&qfields::alpha, 0.400000006f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_mon_seeker.qc:97
-void ad_seek_sparks_fade4 (Ent self)
+static void ad_seek_sparks_fade4_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_sparks_fade4);
 	// void() ad_seek_sparks_fade4 = [0, ad_SUB_Remove] {self.alpha = 0.2; self.nextthink = time + 0.05;};
-	self.state (0.0f, G->ad_SUB_Remove);
 	self.set (&qfields::alpha, 0.200000003f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -658,105 +651,15 @@ void ad_seek_punch ()
 }
 
 // ad/ad_mon_seeker.qc:314
-void ad_seek_melee1 (Ent self)
+static void ad_seek_melee1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee1);
 	// void() ad_seek_melee1 = [ $punch1, ad_seek_melee2 ] {ad_ai_face();
-	self.state (49.0f, G->ad_seek_melee2);
 	qc::ad_ai_face (self);
 	// self.ad_pain_finished = time + 1; // Block pain animation
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// sound (self, ad_CHAN_VOICE, "seeker/melee1.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::seeker_melee1_wav, 1.0f, G->TRUE_);
-}
-
-// ad/ad_mon_seeker.qc:317
-void ad_seek_melee2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee2);
-	// void() ad_seek_melee2 = [ $punch2, ad_seek_melee3 ] {ad_ai_charge(15);};
-	self.state (50.0f, G->ad_seek_melee3);
-	qc::ad_ai_charge (self, 15.0f);
-}
-
-// ad/ad_mon_seeker.qc:318
-void ad_seek_melee3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee3);
-	// void() ad_seek_melee3 = [ $punch3, ad_seek_melee4 ] {ad_ai_charge(20);};
-	self.state (51.0f, G->ad_seek_melee4);
-	qc::ad_ai_charge (self, 20.0f);
-}
-
-// ad/ad_mon_seeker.qc:319
-void ad_seek_melee4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee4);
-	// void() ad_seek_melee4 = [ $punch4, ad_seek_melee5 ] {ad_ai_charge(25);};
-	self.state (52.0f, G->ad_seek_melee5);
-	qc::ad_ai_charge (self, 25.0f);
-}
-
-// ad/ad_mon_seeker.qc:320
-void ad_seek_melee5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee5);
-	// void() ad_seek_melee5 = [ $punch5, ad_seek_melee6 ] {ad_ai_charge(30);};
-	self.state (53.0f, G->ad_seek_melee6);
-	qc::ad_ai_charge (self, 30.0f);
-}
-
-// ad/ad_mon_seeker.qc:321
-void ad_seek_melee6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee6);
-	// void() ad_seek_melee6 = [ $punch6, ad_seek_melee7 ] {ad_ai_charge(30);};
-	self.state (54.0f, G->ad_seek_melee7);
-	qc::ad_ai_charge (self, 30.0f);
-}
-
-// ad/ad_mon_seeker.qc:322
-void ad_seek_melee7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee7);
-	// void() ad_seek_melee7 = [ $punch7, ad_seek_melee8 ] {ad_ai_charge(30);ad_seek_punch();};
-	game::self ().state (55.0f, G->ad_seek_melee8);
-	qc::ad_ai_charge (game::self (), 30.0f);
-	qc::ad_seek_punch ();
-}
-
-// ad/ad_mon_seeker.qc:323
-void ad_seek_melee8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee8);
-	// void() ad_seek_melee8 = [ $punch8, ad_seek_melee9 ] {};
-	game::self ().state (56.0f, G->ad_seek_melee9);
-}
-
-// ad/ad_mon_seeker.qc:324
-void ad_seek_melee9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee9);
-	// void() ad_seek_melee9 = [ $punch9, ad_seek_melee10 ] {};
-	game::self ().state (57.0f, G->ad_seek_melee10);
-}
-
-// ad/ad_mon_seeker.qc:325
-void ad_seek_melee10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee10);
-	// void() ad_seek_melee10 = [ $punch10, ad_seek_run ] {};
-	game::self ().state (58.0f, G->ad_seek_run);
 }
 
 // ad/ad_mon_seeker.qc:331
@@ -1678,35 +1581,36 @@ void ad_monster_juggernaut ()
 	// void() ad_monster_juggernaut = { ad_monster_seeker(); };
 	qc::ad_monster_seeker ();
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_seeker[] = {
+	// ad/ad_mon_seeker.qc:94
+	{fnum::ad_seek_sparks_fade1, 0, fnum::ad_seek_sparks_fade2, ad_seek_sparks_fade1_act},
+	{fnum::ad_seek_sparks_fade2, 0, fnum::ad_seek_sparks_fade3, ad_seek_sparks_fade2_act},
+	{fnum::ad_seek_sparks_fade3, 0, fnum::ad_seek_sparks_fade4, ad_seek_sparks_fade3_act},
+	{fnum::ad_seek_sparks_fade4, 0, fnum::ad_SUB_Remove, ad_seek_sparks_fade4_act},
+
+	// ad/ad_mon_seeker.qc:314
+	{fnum::ad_seek_melee1, 49, fnum::ad_seek_melee2, ad_seek_melee1_act}, // $punch1
+	{fnum::ad_seek_melee2, 50, fnum::ad_seek_melee3, [] (Ent self) { qc::ad_ai_charge (self, 15.0f); }}, // $punch2
+	{fnum::ad_seek_melee3, 51, fnum::ad_seek_melee4, [] (Ent self) { qc::ad_ai_charge (self, 20.0f); }}, // $punch3
+	{fnum::ad_seek_melee4, 52, fnum::ad_seek_melee5, [] (Ent self) { qc::ad_ai_charge (self, 25.0f); }}, // $punch4
+	{fnum::ad_seek_melee5, 53, fnum::ad_seek_melee6, [] (Ent self) { qc::ad_ai_charge (self, 30.0f); }}, // $punch5
+	{fnum::ad_seek_melee6, 54, fnum::ad_seek_melee7, [] (Ent self) { qc::ad_ai_charge (self, 30.0f); }}, // $punch6
+	{fnum::ad_seek_melee7, 55, fnum::ad_seek_melee8, [] (Ent self) { qc::ad_ai_charge (self, 30.0f); qc::ad_seek_punch (); }}, // $punch7
+	{fnum::ad_seek_melee8, 56, fnum::ad_seek_melee9}, // $punch8
+	{fnum::ad_seek_melee9, 57, fnum::ad_seek_melee10}, // $punch9
+	{fnum::ad_seek_melee10, 58, fnum::ad_seek_run}, // $punch10
+};
+// clang-format on
+extern const game::FrameTable ad_mon_seeker_frames {frames_ad_mon_seeker, (int)Q_COUNTOF (frames_ad_mon_seeker)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ad_seek_sparks_fade1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_sparks_fade1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_sparks_fade2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_sparks_fade2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_sparks_fade3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_sparks_fade3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_sparks_fade4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_sparks_fade4 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_seek_spark ()
 {
 	float* const qg = qcvm->globals;
@@ -1777,66 +1681,6 @@ void ad_seek_punch ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_seek_punch ();
-	QCPP_DONEG ();
-}
-void ad_seek_melee1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_melee1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_melee2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_melee2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_melee3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_melee3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_melee4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_melee4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_melee5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_melee5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_melee6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_melee6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_melee7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_melee7 ();
-	QCPP_DONEG ();
-}
-void ad_seek_melee8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_melee8 ();
-	QCPP_DONEG ();
-}
-void ad_seek_melee9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_melee9 ();
-	QCPP_DONEG ();
-}
-void ad_seek_melee10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_melee10 ();
 	QCPP_DONEG ();
 }
 void ad_seek_attack ()

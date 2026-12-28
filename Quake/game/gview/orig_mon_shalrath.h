@@ -35,62 +35,22 @@ struct qgv_orig_mon_shalrath
 	game::Fn shalrath_die; // 5107
 	int _5108[406];
 	game::Fn SUB_Null; // 5514
-	int _5515[13946];
+	int _5515[6837];
+	game::Fn s_explode1; // 12352
+	int _12353[7108];
 	game::Fn shal_stand; // 19461
 	game::Fn shal_walk1; // 19462
-	game::Fn shal_walk2; // 19463
-	game::Fn shal_walk3; // 19464
-	game::Fn shal_walk4; // 19465
-	game::Fn shal_walk5; // 19466
-	game::Fn shal_walk6; // 19467
-	game::Fn shal_walk7; // 19468
-	game::Fn shal_walk8; // 19469
-	game::Fn shal_walk9; // 19470
-	game::Fn shal_walk10; // 19471
-	game::Fn shal_walk11; // 19472
-	game::Fn shal_walk12; // 19473
+	int _19463[11];
 	game::Fn shal_run1; // 19474
-	game::Fn shal_run2; // 19475
-	game::Fn shal_run3; // 19476
-	game::Fn shal_run4; // 19477
-	game::Fn shal_run5; // 19478
-	game::Fn shal_run6; // 19479
-	game::Fn shal_run7; // 19480
-	game::Fn shal_run8; // 19481
-	game::Fn shal_run9; // 19482
-	game::Fn shal_run10; // 19483
-	game::Fn shal_run11; // 19484
-	game::Fn shal_run12; // 19485
+	int _19475[11];
 	game::Fn shal_attack1; // 19486
-	game::Fn shal_attack2; // 19487
-	game::Fn shal_attack3; // 19488
-	game::Fn shal_attack4; // 19489
-	game::Fn shal_attack5; // 19490
-	game::Fn shal_attack6; // 19491
-	game::Fn shal_attack7; // 19492
-	game::Fn shal_attack8; // 19493
-	game::Fn shal_attack9; // 19494
-	game::Fn shal_attack10; // 19495
-	game::Fn shal_attack11; // 19496
+	int _19487[10];
 	game::Fn shal_shove1; // 19497
-	game::Fn shal_shove2; // 19498
-	game::Fn shal_shove3; // 19499
-	game::Fn shal_shove4; // 19500
-	game::Fn shal_shove5; // 19501
-	game::Fn shal_shove6; // 19502
-	game::Fn shal_shove7; // 19503
-	int _19504[1];
-	game::Fn shal_pain2; // 19505
-	game::Fn shal_pain3; // 19506
-	game::Fn shal_pain4; // 19507
-	game::Fn shal_pain5; // 19508
-	int _19509[1];
-	game::Fn shal_death2; // 19510
-	game::Fn shal_death3; // 19511
-	game::Fn shal_death4; // 19512
-	game::Fn shal_death5; // 19513
-	game::Fn shal_death6; // 19514
-	game::Fn shal_death7; // 19515
+	int _19498[6];
+	game::Fn shal_pain1; // 19504
+	int _19505[4];
+	game::Fn shal_death1; // 19509
+	int _19510[6];
 	game::Fn shalrath_pain; // 19516
 	game::Fn ShalMissileTouch; // 19517
 	game::Fn ShalHome; // 19518

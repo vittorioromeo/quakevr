@@ -61,7 +61,9 @@ struct qgv_vr_mg3_infected
 	game::Fn demon1_run1; // 18612
 	int _18613[5];
 	game::Fn demon1_jump1; // 18618
-	int _18619[32];
+	int _18619[26];
+	game::Fn demon1_pain1; // 18645
+	int _18646[5];
 	game::Fn demon1_pain; // 18651
 	int _18652[9];
 	game::Fn Demon_MeleeAttack; // 18661
@@ -79,7 +81,8 @@ struct qgv_vr_mg3_infected
 	game::Fn zombie_run1; // 19932
 	int _19933[58];
 	game::Fn zombie_missile; // 19991
-	int _19992[85];
+	game::Fn zombie_paina1; // 19992
+	int _19993[84];
 	game::Fn zombie_paine13; // 20077
 	int _20078[17];
 	game::Fn zombie_die; // 20095

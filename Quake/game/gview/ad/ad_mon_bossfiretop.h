@@ -69,65 +69,16 @@ struct qgv_ad_ad_mon_bossfiretop
 	game::Fn ad_ftop_attackframe; // 35363
 	int _35364[1];
 	game::Fn ad_ftop_pain; // 35365
-	game::Fn ad_ftop_death1; // 35366
-	game::Fn ad_ftop_death2; // 35367
-	game::Fn ad_ftop_death3; // 35368
-	game::Fn ad_ftop_death4; // 35369
-	game::Fn ad_ftop_death5; // 35370
-	game::Fn ad_ftop_death6; // 35371
-	game::Fn ad_ftop_death7; // 35372
-	game::Fn ad_ftop_death8; // 35373
-	game::Fn ad_ftop_death9; // 35374
-	game::Fn ad_ftop_death10; // 35375
-	game::Fn ad_ftop_death11; // 35376
+	int _35366[11];
 	game::Fn ad_ftop_shocka1; // 35377
-	game::Fn ad_ftop_shocka2; // 35378
-	game::Fn ad_ftop_shocka3; // 35379
-	game::Fn ad_ftop_shocka4; // 35380
-	game::Fn ad_ftop_shocka5; // 35381
-	game::Fn ad_ftop_shocka6; // 35382
-	game::Fn ad_ftop_shocka7; // 35383
-	game::Fn ad_ftop_shocka8; // 35384
-	game::Fn ad_ftop_shocka9; // 35385
-	game::Fn ad_ftop_shocka10; // 35386
+	int _35378[9];
 	game::Fn ad_ftop_shockb1; // 35387
-	game::Fn ad_ftop_shockb2; // 35388
-	game::Fn ad_ftop_shockb3; // 35389
-	game::Fn ad_ftop_shockb4; // 35390
-	game::Fn ad_ftop_shockb5; // 35391
-	game::Fn ad_ftop_shockb6; // 35392
-	game::Fn ad_ftop_shockb7; // 35393
-	game::Fn ad_ftop_shockb8; // 35394
-	game::Fn ad_ftop_shockb9; // 35395
-	game::Fn ad_ftop_shockb10; // 35396
+	int _35388[9];
 	game::Fn ad_ftop_shockc1; // 35397
-	game::Fn ad_ftop_shockc2; // 35398
-	game::Fn ad_ftop_shockc3; // 35399
-	game::Fn ad_ftop_shockc4; // 35400
-	game::Fn ad_ftop_shockc5; // 35401
-	game::Fn ad_ftop_shockc6; // 35402
-	game::Fn ad_ftop_shockc7; // 35403
-	game::Fn ad_ftop_shockc8; // 35404
-	game::Fn ad_ftop_shockc9; // 35405
-	game::Fn ad_ftop_shockc10; // 35406
+	int _35398[9];
 	game::Fn ad_ftop_deathsequence; // 35407
-	int _35408[1];
-	game::Fn ad_ftop_rise2; // 35409
-	game::Fn ad_ftop_rise3; // 35410
-	game::Fn ad_ftop_rise4; // 35411
-	game::Fn ad_ftop_rise5; // 35412
-	game::Fn ad_ftop_rise6; // 35413
-	game::Fn ad_ftop_rise7; // 35414
-	game::Fn ad_ftop_rise8; // 35415
-	game::Fn ad_ftop_rise9; // 35416
-	game::Fn ad_ftop_rise10; // 35417
-	game::Fn ad_ftop_rise11; // 35418
-	game::Fn ad_ftop_rise12; // 35419
-	game::Fn ad_ftop_rise13; // 35420
-	game::Fn ad_ftop_rise14; // 35421
-	game::Fn ad_ftop_rise15; // 35422
-	game::Fn ad_ftop_rise16; // 35423
-	game::Fn ad_ftop_rise17; // 35424
+	game::Fn ad_ftop_rise1; // 35408
+	int _35409[16];
 	game::Fn ad_ftop_wakeup; // 35425
 };
 

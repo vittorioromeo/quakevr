@@ -155,220 +155,6 @@ namespace bi = game::bi;
 namespace qc
 {
 
-// ad/ad_mon_steelclaw.qc:46
-void ad_steelc_idle1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle1);
-	// void() ad_steelc_idle1 =[ $idle1, ad_steelc_idle2] {ad_monster_idle_sound();ad_ai_stand();};
-	game::self ().state (0.0f, G->ad_steelc_idle2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:47
-void ad_steelc_idle2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle2);
-	// void() ad_steelc_idle2 =[ $idle2, ad_steelc_idle3] {ad_ai_stand();};
-	game::self ().state (1.0f, G->ad_steelc_idle3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:48
-void ad_steelc_idle3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle3);
-	// void() ad_steelc_idle3 =[ $idle3, ad_steelc_idle4] {ad_ai_stand();};
-	game::self ().state (2.0f, G->ad_steelc_idle4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:49
-void ad_steelc_idle4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle4);
-	// void() ad_steelc_idle4 =[ $idle4, ad_steelc_idle5] {ad_ai_stand();};
-	game::self ().state (3.0f, G->ad_steelc_idle5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:50
-void ad_steelc_idle5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle5);
-	// void() ad_steelc_idle5 =[ $idle5, ad_steelc_idle6] {ad_ai_stand();};
-	game::self ().state (4.0f, G->ad_steelc_idle6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:51
-void ad_steelc_idle6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle6);
-	// void() ad_steelc_idle6 =[ $idle6, ad_steelc_idle7] {ad_ai_stand();};
-	game::self ().state (5.0f, G->ad_steelc_idle7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:52
-void ad_steelc_idle7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle7);
-	// void() ad_steelc_idle7 =[ $idle7, ad_steelc_idle8] {ad_ai_stand();};
-	game::self ().state (6.0f, G->ad_steelc_idle8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:53
-void ad_steelc_idle8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle8);
-	// void() ad_steelc_idle8 =[ $idle8, ad_steelc_idle9] {ad_ai_stand();};
-	game::self ().state (7.0f, G->ad_steelc_idle9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:54
-void ad_steelc_idle9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle9);
-	// void() ad_steelc_idle9 =[ $idle9, ad_steelc_idle10] {ad_ai_stand();};
-	game::self ().state (8.0f, G->ad_steelc_idle10);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:55
-void ad_steelc_idle10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle10);
-	// void() ad_steelc_idle10 =[ $idle10, ad_steelc_idle11] {ad_ai_stand();};
-	game::self ().state (9.0f, G->ad_steelc_idle11);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:56
-void ad_steelc_idle11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle11);
-	// void() ad_steelc_idle11 =[ $idle11, ad_steelc_idle12] {ad_ai_stand();};
-	game::self ().state (10.0f, G->ad_steelc_idle12);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:57
-void ad_steelc_idle12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle12);
-	// void() ad_steelc_idle12 =[ $idle12, ad_steelc_idle13] {ad_ai_stand();};
-	game::self ().state (11.0f, G->ad_steelc_idle13);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:58
-void ad_steelc_idle13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_idle13);
-	// void() ad_steelc_idle13 =[ $idle13, ad_steelc_idle1] {ad_ai_stand();};
-	game::self ().state (12.0f, G->ad_steelc_idle1);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_steelclaw.qc:61
-void ad_steelc_walk1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_walk1);
-	// void() ad_steelc_walk1 =[ $walk1, ad_steelc_walk2] {ad_monster_idle_sound();ad_ai_walk(4);};
-	game::self ().state (42.0f, G->ad_steelc_walk2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:62
-void ad_steelc_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_walk2);
-	// void() ad_steelc_walk2 =[ $walk3, ad_steelc_walk3] {ad_monster_footstep(ad_FALSE); ad_ai_walk(3);};
-	game::self ().state (44.0f, G->ad_steelc_walk3);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:63
-void ad_steelc_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_walk3);
-	// void() ad_steelc_walk3 =[ $walk5, ad_steelc_walk4] {ad_ai_walk(4);};
-	game::self ().state (46.0f, G->ad_steelc_walk4);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:64
-void ad_steelc_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_walk4);
-	// void() ad_steelc_walk4 =[ $walk7, ad_steelc_walk5] {ad_ai_walk(5);};
-	game::self ().state (48.0f, G->ad_steelc_walk5);
-	qc::ad_ai_walk (5.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:65
-void ad_steelc_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_walk5);
-	// void() ad_steelc_walk5 =[ $walk9, ad_steelc_walk6] {ad_ai_walk(4);};
-	game::self ().state (50.0f, G->ad_steelc_walk6);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:66
-void ad_steelc_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_walk6);
-	// void() ad_steelc_walk6 =[ $walk11, ad_steelc_walk7] {ad_monster_footstep(ad_FALSE); ad_ai_walk(3);};
-	game::self ().state (52.0f, G->ad_steelc_walk7);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:67
-void ad_steelc_walk7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_walk7);
-	// void() ad_steelc_walk7 =[ $walk13, ad_steelc_walk8] {ad_ai_walk(4);};
-	game::self ().state (54.0f, G->ad_steelc_walk8);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:68
-void ad_steelc_walk8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_walk8);
-	// void() ad_steelc_walk8 =[ $walk15, ad_steelc_walk1] {ad_ai_walk(5);};
-	game::self ().state (56.0f, G->ad_steelc_walk1);
-	qc::ad_ai_walk (5.0f);
-}
-
 // ad/ad_mon_steelclaw.qc:72
 void ad_steelc_runpause ()
 {
@@ -398,136 +184,6 @@ void ad_steelc_runpause ()
 		QCALLD (E (G->self)->ad_th_run);
 	}
 	// };
-}
-
-// ad/ad_mon_steelclaw.qc:84
-void ad_steelc_runp1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp1);
-	// void() ad_steelc_runp1 =[ $idle1, ad_steelc_runp2 ] {ad_steelc_runpause();};
-	game::self ().state (0.0f, G->ad_steelc_runp2);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:85
-void ad_steelc_runp2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp2);
-	// void() ad_steelc_runp2 =[ $idle2, ad_steelc_runp3 ] {ad_steelc_runpause();};
-	game::self ().state (1.0f, G->ad_steelc_runp3);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:86
-void ad_steelc_runp3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp3);
-	// void() ad_steelc_runp3 =[ $idle3, ad_steelc_runp4 ] {ad_steelc_runpause();};
-	game::self ().state (2.0f, G->ad_steelc_runp4);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:87
-void ad_steelc_runp4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp4);
-	// void() ad_steelc_runp4 =[ $idle4, ad_steelc_runp5 ] {ad_steelc_runpause();};
-	game::self ().state (3.0f, G->ad_steelc_runp5);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:88
-void ad_steelc_runp5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp5);
-	// void() ad_steelc_runp5 =[ $idle5, ad_steelc_runp6 ] {ad_steelc_runpause();};
-	game::self ().state (4.0f, G->ad_steelc_runp6);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:89
-void ad_steelc_runp6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp6);
-	// void() ad_steelc_runp6 =[ $idle6, ad_steelc_runp7 ] {ad_steelc_runpause();};
-	game::self ().state (5.0f, G->ad_steelc_runp7);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:90
-void ad_steelc_runp7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp7);
-	// void() ad_steelc_runp7 =[ $idle7, ad_steelc_runp8 ] {ad_steelc_runpause();};
-	game::self ().state (6.0f, G->ad_steelc_runp8);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:91
-void ad_steelc_runp8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp8);
-	// void() ad_steelc_runp8 =[ $idle8, ad_steelc_runp9 ] {ad_steelc_runpause();};
-	game::self ().state (7.0f, G->ad_steelc_runp9);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:92
-void ad_steelc_runp9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp9);
-	// void() ad_steelc_runp9 =[ $idle9, ad_steelc_runp10 ] {ad_steelc_runpause();};
-	game::self ().state (8.0f, G->ad_steelc_runp10);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:93
-void ad_steelc_runp10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp10);
-	// void() ad_steelc_runp10 =[ $idle10,ad_steelc_runp11 ] {ad_steelc_runpause();};
-	game::self ().state (9.0f, G->ad_steelc_runp11);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:94
-void ad_steelc_runp11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp11);
-	// void() ad_steelc_runp11 =[ $idle11,ad_steelc_runp12 ] {ad_steelc_runpause();};
-	game::self ().state (10.0f, G->ad_steelc_runp12);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:95
-void ad_steelc_runp12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp12);
-	// void() ad_steelc_runp12 =[ $idle12,ad_steelc_runp13 ] {ad_steelc_runpause();};
-	game::self ().state (11.0f, G->ad_steelc_runp13);
-	qc::ad_steelc_runpause ();
-}
-
-// ad/ad_mon_steelclaw.qc:96
-void ad_steelc_runp13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runp13);
-	// void() ad_steelc_runp13 =[ $idle13,ad_steelc_runp1 ] {ad_steelc_runpause();};
-	game::self ().state (12.0f, G->ad_steelc_runp1);
-	qc::ad_steelc_runpause ();
 }
 
 // ad/ad_mon_steelclaw.qc:100
@@ -574,168 +230,12 @@ void ad_steelc_checkpause (float ad_dist)
 }
 
 // ad/ad_mon_steelclaw.qc:120
-void ad_steelc_run1 ()
+static void ad_steelc_run1_act (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_run1);
 	// void() ad_steelc_run1 =[ $walk1, ad_steelc_run2 ] {self.ad_movespeed = 0; ad_monster_idle_sound();ad_steelc_checkpause(8);};
-	game::self ().state (42.0f, G->ad_steelc_run2);
 	game::self ().set (&qfields::ad_movespeed, 0.0f);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_steelc_checkpause (8.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:121
-void ad_steelc_run2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_run2);
-	// void() ad_steelc_run2 =[ $walk3, ad_steelc_run3 ] {ad_monster_footstep(ad_FALSE); ad_steelc_checkpause(6);};
-	game::self ().state (44.0f, G->ad_steelc_run3);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_steelc_checkpause (6.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:122
-void ad_steelc_run3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_run3);
-	// void() ad_steelc_run3 =[ $walk5, ad_steelc_run4 ] {ad_steelc_checkpause(8);};
-	game::self ().state (46.0f, G->ad_steelc_run4);
-	qc::ad_steelc_checkpause (8.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:123
-void ad_steelc_run4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_run4);
-	// void() ad_steelc_run4 =[ $walk7, ad_steelc_run5 ] {ad_steelc_checkpause(10);};
-	game::self ().state (48.0f, G->ad_steelc_run5);
-	qc::ad_steelc_checkpause (10.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:124
-void ad_steelc_run5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_run5);
-	// void() ad_steelc_run5 =[ $walk9, ad_steelc_run6 ] {ad_steelc_checkpause(8);};
-	game::self ().state (50.0f, G->ad_steelc_run6);
-	qc::ad_steelc_checkpause (8.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:125
-void ad_steelc_run6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_run6);
-	// void() ad_steelc_run6 =[ $walk11, ad_steelc_run7 ] {ad_monster_footstep(ad_FALSE); ad_steelc_checkpause(6);};
-	game::self ().state (52.0f, G->ad_steelc_run7);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_steelc_checkpause (6.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:126
-void ad_steelc_run7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_run7);
-	// void() ad_steelc_run7 =[ $walk13, ad_steelc_run8 ] {ad_steelc_checkpause(8);};
-	game::self ().state (54.0f, G->ad_steelc_run8);
-	qc::ad_steelc_checkpause (8.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:127
-void ad_steelc_run8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_run8);
-	// void() ad_steelc_run8 =[ $walk15, ad_steelc_run1 ] {ad_steelc_checkpause(10);};
-	game::self ().state (56.0f, G->ad_steelc_run1);
-	qc::ad_steelc_checkpause (10.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:130
-void ad_steelc_slide1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_slide1);
-	// void() ad_steelc_slide1 =[ $walk1, ad_steelc_slide2 ] {ad_ai_run_slide(6); ad_monster_idle_sound();};
-	self.state (42.0f, G->ad_steelc_slide2);
-	qc::ad_ai_run_slide (self, 6.0f);
-	qc::ad_monster_idle_sound (self);
-}
-
-// ad/ad_mon_steelclaw.qc:131
-void ad_steelc_slide2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_slide2);
-	// void() ad_steelc_slide2 =[ $walk3, ad_steelc_slide3 ] {ad_ai_run_slide(4);};
-	self.state (44.0f, G->ad_steelc_slide3);
-	qc::ad_ai_run_slide (self, 4.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:132
-void ad_steelc_slide3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_slide3);
-	// void() ad_steelc_slide3 =[ $walk5, ad_steelc_slide4 ] {ad_ai_run_slide(6);};
-	self.state (46.0f, G->ad_steelc_slide4);
-	qc::ad_ai_run_slide (self, 6.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:133
-void ad_steelc_slide4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_slide4);
-	// void() ad_steelc_slide4 =[ $walk7, ad_steelc_slide5 ] {ad_ai_run_slide(4);};
-	self.state (48.0f, G->ad_steelc_slide5);
-	qc::ad_ai_run_slide (self, 4.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:134
-void ad_steelc_slide5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_slide5);
-	// void() ad_steelc_slide5 =[ $walk9, ad_steelc_slide6 ] {ad_ai_run_slide(6);};
-	self.state (50.0f, G->ad_steelc_slide6);
-	qc::ad_ai_run_slide (self, 6.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:135
-void ad_steelc_slide6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_slide6);
-	// void() ad_steelc_slide6 =[ $walk11, ad_steelc_slide7 ] {ad_ai_run_slide(4);};
-	self.state (52.0f, G->ad_steelc_slide7);
-	qc::ad_ai_run_slide (self, 4.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:136
-void ad_steelc_slide7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_slide7);
-	// void() ad_steelc_slide7 =[ $walk13, ad_steelc_slide8 ] {ad_ai_run_slide(6);};
-	self.state (54.0f, G->ad_steelc_slide8);
-	qc::ad_ai_run_slide (self, 6.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:137
-void ad_steelc_slide8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_slide8);
-	// void() ad_steelc_slide8 =[ $walk15, ad_steelc_run1 ] {ad_ai_run(4);};
-	game::self ().state (56.0f, G->ad_steelc_run1);
-	qc::ad_ai_run (4.0f);
 }
 
 // ad/ad_mon_steelclaw.qc:143
@@ -801,33 +301,11 @@ void ad_steelc_melee ()
 	// };
 }
 
-// ad/ad_mon_steelclaw.qc:170
-void ad_steelc_bite1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_bite1);
-	// void() ad_steelc_bite1 = [ $atkup1, ad_steelc_bite2 ] {ad_ai_face();};
-	self.state (58.0f, G->ad_steelc_bite2);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_steelclaw.qc:171
-void ad_steelc_bite2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_bite2);
-	// void() ad_steelc_bite2 = [ $atkup5, ad_steelc_bite3 ] {ad_ai_face();};
-	self.state (62.0f, G->ad_steelc_bite3);
-	qc::ad_ai_face (self);
-}
-
 // ad/ad_mon_steelclaw.qc:172
-void ad_steelc_bite3 (Ent self)
+static void ad_steelc_bite3_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_bite3);
 	// void() ad_steelc_bite3 = [ $atkup7, ad_steelc_bite4 ] {ad_ai_face();
-	self.state (64.0f, G->ad_steelc_bite4);
 	qc::ad_ai_face (self);
 	// if (!ad_ai_checkmelee(ad_MONAI_MELEESPIDER,ad_FALSE) && self.health > 0)
 	if (!qc::ad_ai_checkmelee (self, G->VR_MELEE_TIPJUMP_, G->cVR_OffHand) && self->health > 0.0f)
@@ -835,63 +313,6 @@ void ad_steelc_bite3 (Ent self)
 		// self.think = ad_steelc_bite9;};
 		self.set (&qfields::think, G->ad_steelc_bite9);
 	}
-}
-
-// ad/ad_mon_steelclaw.qc:175
-void ad_steelc_bite4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_bite4);
-	// void() ad_steelc_bite4 = [ $atkloop1, ad_steelc_bite5 ] {ad_ai_face();};
-	self.state (70.0f, G->ad_steelc_bite5);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_steelclaw.qc:176
-void ad_steelc_bite5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_bite5);
-	// void() ad_steelc_bite5 = [ $atkloop3, ad_steelc_bite6 ] {ad_ai_face();};
-	self.state (72.0f, G->ad_steelc_bite6);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_steelclaw.qc:177
-void ad_steelc_bite6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_bite6);
-	// void() ad_steelc_bite6 = [ $atkloop5, ad_steelc_bite7 ] {ad_steelc_melee();};
-	game::self ().state (74.0f, G->ad_steelc_bite7);
-	qc::ad_steelc_melee ();
-}
-
-// ad/ad_mon_steelclaw.qc:178
-void ad_steelc_bite7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_bite7);
-	// void() ad_steelc_bite7 = [ $atkloop7, ad_steelc_bite8 ] {};
-	game::self ().state (76.0f, G->ad_steelc_bite8);
-}
-
-// ad/ad_mon_steelclaw.qc:179
-void ad_steelc_bite8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_bite8);
-	// void() ad_steelc_bite8 = [ $atkup7, ad_steelc_bite9 ] {};
-	game::self ().state (64.0f, G->ad_steelc_bite9);
-}
-
-// ad/ad_mon_steelclaw.qc:180
-void ad_steelc_bite9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_bite9);
-	// void() ad_steelc_bite9 = [ $atkup3, ad_steelc_run1 ] {};
-	game::self ().state (60.0f, G->ad_steelc_run1);
 }
 
 // ad/ad_mon_steelclaw.qc:186
@@ -946,13 +367,11 @@ void ad_steelc_JumpTouch ()
 }
 
 // ad/ad_mon_steelclaw.qc:215
-void ad_steelc_leap1 (Ent self)
+static void ad_steelc_leap1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_leap1);
-	float t0;
 	// void() ad_steelc_leap1 =[ $jump1, ad_steelc_leap2 ] {ad_ai_face();
-	self.state (80.0f, G->ad_steelc_leap2);
+	float t0;
 	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPSTEELTIME; // Stop jumping so much
 	self.set (&qfields::jump_flag, G->time + G->TRUE_);
@@ -979,25 +398,13 @@ void ad_steelc_leap1 (Ent self)
 	// };
 }
 
-// ad/ad_mon_steelclaw.qc:224
-void ad_steelc_leap2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_leap2);
-	// void() ad_steelc_leap2 =[ $jump3, ad_steelc_leap3 ] {ad_ai_face();};
-	self.state (82.0f, G->ad_steelc_leap3);
-	qc::ad_ai_face (self);
-}
-
 // ad/ad_mon_steelclaw.qc:225
-void ad_steelc_leap3 (Ent self)
+static void ad_steelc_leap3_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_leap3);
+	// void() ad_steelc_leap3 =[ $jump5, ad_steelc_leap4 ] {ad_ai_face();
 	float t0;
 	glm::vec3 v0;
-	// void() ad_steelc_leap3 =[ $jump5, ad_steelc_leap4 ] {ad_ai_face();
-	self.state (84.0f, G->ad_steelc_leap4);
 	qc::ad_ai_face (self);
 	// self.ad_attack_speed = self.ad_jumpdist_x + (random()*self.ad_jumpdist_z);
 	t0 = self->ad_jumpdist.x;
@@ -1031,41 +438,12 @@ void ad_steelc_leap3 (Ent self)
 	// };
 }
 
-// ad/ad_mon_steelclaw.qc:241
-void ad_steelc_leap4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_leap4);
-	// void() ad_steelc_leap4 =[ $jump7, ad_steelc_leap5 ] {};
-	game::self ().state (86.0f, G->ad_steelc_leap5);
-}
-
-// ad/ad_mon_steelclaw.qc:242
-void ad_steelc_leap5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_leap5);
-	// void() ad_steelc_leap5 =[ $jump8, ad_steelc_leap6 ] {};
-	game::self ().state (87.0f, G->ad_steelc_leap6);
-}
-
-// ad/ad_mon_steelclaw.qc:243
-void ad_steelc_leap6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_leap6);
-	// void() ad_steelc_leap6 =[ $jump9, ad_steelc_leap7 ] {};
-	game::self ().state (88.0f, G->ad_steelc_leap7);
-}
-
 // ad/ad_mon_steelclaw.qc:244
-void ad_steelc_leap7 (Ent self)
+static void ad_steelc_leap7_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_leap7);
-	float t0, t1;
 	// void() ad_steelc_leap7 =[ $jump10, ad_steelc_leap8 ] {
-	self.state (89.0f, G->ad_steelc_leap8);
+	float t0, t1;
 	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
 	t0 = qc::ad_CheckZeroVector (self->velocity);
 	t1 = t0 != 0.0f;
@@ -1084,117 +462,6 @@ void ad_steelc_leap7 (Ent self)
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// };
-}
-
-// ad/ad_mon_steelclaw.qc:254
-void ad_steelc_leap8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_leap8);
-	// void() ad_steelc_leap8 =[ $jump11, ad_steelc_leap9] {ad_monster_footstep(ad_FALSE);};
-	self.state (90.0f, G->ad_steelc_leap9);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
-}
-
-// ad/ad_mon_steelclaw.qc:255
-void ad_steelc_leap9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_leap9);
-	// void() ad_steelc_leap9 =[ $jump13, ad_steelc_leap10] {ad_monster_footstep(ad_FALSE);};
-	self.state (92.0f, G->ad_steelc_leap10);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
-}
-
-// ad/ad_mon_steelclaw.qc:256
-void ad_steelc_leap10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_leap10);
-	// void() ad_steelc_leap10 =[ $jump15, ad_steelc_run1] {ad_ai_resetangles();};
-	self.state (94.0f, G->ad_steelc_run1);
-	qc::ad_ai_resetangles (self);
-}
-
-// ad/ad_mon_steelclaw.qc:259
-void ad_steelc_paind1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_paind1);
-	// void() ad_steelc_paind1 =[$paindown1, ad_steelc_paind2] {};
-	game::self ().state (96.0f, G->ad_steelc_paind2);
-}
-
-// ad/ad_mon_steelclaw.qc:260
-void ad_steelc_paind2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_paind2);
-	// void() ad_steelc_paind2 =[$paindown3, ad_steelc_paind3] {};
-	game::self ().state (98.0f, G->ad_steelc_paind3);
-}
-
-// ad/ad_mon_steelclaw.qc:261
-void ad_steelc_paind3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_paind3);
-	// void() ad_steelc_paind3 =[$paindown5, ad_steelc_paind4] {};
-	game::self ().state (100.0f, G->ad_steelc_paind4);
-}
-
-// ad/ad_mon_steelclaw.qc:262
-void ad_steelc_paind4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_paind4);
-	// void() ad_steelc_paind4 =[$paindown7, ad_steelc_paind5] {};
-	game::self ().state (102.0f, G->ad_steelc_paind5);
-}
-
-// ad/ad_mon_steelclaw.qc:263
-void ad_steelc_paind5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_paind5);
-	// void() ad_steelc_paind5 =[$paindown9, ad_steelc_run1] {};
-	game::self ().state (104.0f, G->ad_steelc_run1);
-}
-
-// ad/ad_mon_steelclaw.qc:267
-void ad_steelc_painu1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_painu1);
-	// void() ad_steelc_painu1 =[$painup1, ad_steelc_painu2] {};
-	game::self ().state (106.0f, G->ad_steelc_painu2);
-}
-
-// ad/ad_mon_steelclaw.qc:268
-void ad_steelc_painu2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_painu2);
-	// void() ad_steelc_painu2 =[$painup3, ad_steelc_painu3] {};
-	game::self ().state (108.0f, G->ad_steelc_painu3);
-}
-
-// ad/ad_mon_steelclaw.qc:269
-void ad_steelc_painu3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_painu3);
-	// void() ad_steelc_painu3 =[$painup5, ad_steelc_painu4] {};
-	game::self ().state (110.0f, G->ad_steelc_painu4);
-}
-
-// ad/ad_mon_steelclaw.qc:270
-void ad_steelc_painu4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_painu4);
-	// void() ad_steelc_painu4 =[$painup6, ad_steelc_run1] {};
-	game::self ().state (111.0f, G->ad_steelc_run1);
 }
 
 // ad/ad_mon_steelclaw.qc:274
@@ -1248,111 +515,15 @@ void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			}
 			if (t0 && QF (t1))
 			{
-				qc::ad_steelc_painu1 ();
+				game::playFrame (G->ad_steelc_painu1);
 				// };
 				return;
 			}
 			// else ad_steelc_paind1();
-			qc::ad_steelc_paind1 ();
+			game::playFrame (G->ad_steelc_paind1);
 		}
 		// };
 	}
-}
-
-// ad/ad_mon_steelclaw.qc:298
-void ad_steelc_die1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die1);
-	// void() ad_steelc_die1 =[$death1, ad_steelc_die2] {};
-	game::self ().state (114.0f, G->ad_steelc_die2);
-}
-
-// ad/ad_mon_steelclaw.qc:299
-void ad_steelc_die2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die2);
-	// void() ad_steelc_die2 =[$death3, ad_steelc_die3] {ad_monster_check_gib();};
-	game::self ().state (116.0f, G->ad_steelc_die3);
-	qc::ad_monster_check_gib ();
-}
-
-// ad/ad_mon_steelclaw.qc:300
-void ad_steelc_die3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die3);
-	// void() ad_steelc_die3 =[$death5, ad_steelc_die4] {ad_monster_check_gib();
-	game::self ().state (118.0f, G->ad_steelc_die4);
-	qc::ad_monster_check_gib ();
-	// self.solid = ad_SOLID_NOT;};
-	game::self ().set (&qfields::solid, 0.0f);
-}
-
-// ad/ad_mon_steelclaw.qc:302
-void ad_steelc_die4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die4);
-	// void() ad_steelc_die4 =[$death7, ad_steelc_die5] {};
-	game::self ().state (120.0f, G->ad_steelc_die5);
-}
-
-// ad/ad_mon_steelclaw.qc:303
-void ad_steelc_die5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die5);
-	// void() ad_steelc_die5 =[$death9, ad_steelc_die6] {};
-	game::self ().state (122.0f, G->ad_steelc_die6);
-}
-
-// ad/ad_mon_steelclaw.qc:304
-void ad_steelc_die6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die6);
-	// void() ad_steelc_die6 =[$death11, ad_steelc_die7] {};
-	game::self ().state (124.0f, G->ad_steelc_die7);
-}
-
-// ad/ad_mon_steelclaw.qc:305
-void ad_steelc_die7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die7);
-	// void() ad_steelc_die7 =[$death13, ad_steelc_die8] {};
-	game::self ().state (126.0f, G->ad_steelc_die8);
-}
-
-// ad/ad_mon_steelclaw.qc:306
-void ad_steelc_die8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die8);
-	// void() ad_steelc_die8 =[$death15, ad_steelc_die9] {};
-	game::self ().state (128.0f, G->ad_steelc_die9);
-}
-
-// ad/ad_mon_steelclaw.qc:307
-void ad_steelc_die9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die9);
-	// void() ad_steelc_die9 =[$death17, ad_steelc_die10] {ad_monster_death_postcheck();};
-	self.state (130.0f, G->ad_steelc_die10);
-	qc::ad_monster_death_postcheck (self);
-}
-
-// ad/ad_mon_steelclaw.qc:308
-void ad_steelc_die10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die10);
-	// void() ad_steelc_die10 =[$death19, ad_steelc_die10] {ad_monster_deadbody_check();};
-	self.state (132.0f, G->ad_steelc_die10);
-	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_steelclaw.qc:312
@@ -1370,7 +541,7 @@ void ad_steelc_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// ad_steelc_die1();
-		qc::ad_steelc_die1 ();
+		game::playFrame (G->ad_steelc_die1);
 	}
 	// };
 }
@@ -1530,219 +701,130 @@ void ad_monster_steelclaw ()
 	qc::ad_monster_start ();
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_steelclaw[] = {
+	// ad/ad_mon_steelclaw.qc:46
+	{fnum::ad_steelc_idle1, 0, fnum::ad_steelc_idle2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_stand (); }}, // $idle1
+	{fnum::ad_steelc_idle2, 1, fnum::ad_steelc_idle3, [] (Ent) { qc::ad_ai_stand (); }}, // $idle2
+	{fnum::ad_steelc_idle3, 2, fnum::ad_steelc_idle4, [] (Ent) { qc::ad_ai_stand (); }}, // $idle3
+	{fnum::ad_steelc_idle4, 3, fnum::ad_steelc_idle5, [] (Ent) { qc::ad_ai_stand (); }}, // $idle4
+	{fnum::ad_steelc_idle5, 4, fnum::ad_steelc_idle6, [] (Ent) { qc::ad_ai_stand (); }}, // $idle5
+	{fnum::ad_steelc_idle6, 5, fnum::ad_steelc_idle7, [] (Ent) { qc::ad_ai_stand (); }}, // $idle6
+	{fnum::ad_steelc_idle7, 6, fnum::ad_steelc_idle8, [] (Ent) { qc::ad_ai_stand (); }}, // $idle7
+	{fnum::ad_steelc_idle8, 7, fnum::ad_steelc_idle9, [] (Ent) { qc::ad_ai_stand (); }}, // $idle8
+	{fnum::ad_steelc_idle9, 8, fnum::ad_steelc_idle10, [] (Ent) { qc::ad_ai_stand (); }}, // $idle9
+	{fnum::ad_steelc_idle10, 9, fnum::ad_steelc_idle11, [] (Ent) { qc::ad_ai_stand (); }}, // $idle10
+	{fnum::ad_steelc_idle11, 10, fnum::ad_steelc_idle12, [] (Ent) { qc::ad_ai_stand (); }}, // $idle11
+	{fnum::ad_steelc_idle12, 11, fnum::ad_steelc_idle13, [] (Ent) { qc::ad_ai_stand (); }}, // $idle12
+	{fnum::ad_steelc_idle13, 12, fnum::ad_steelc_idle1, [] (Ent) { qc::ad_ai_stand (); }}, // $idle13
+
+	// ad/ad_mon_steelclaw.qc:61
+	{fnum::ad_steelc_walk1, 42, fnum::ad_steelc_walk2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (4.0f); }}, // $walk1
+	{fnum::ad_steelc_walk2, 44, fnum::ad_steelc_walk3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (3.0f); }}, // $walk3
+	{fnum::ad_steelc_walk3, 46, fnum::ad_steelc_walk4, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk5
+	{fnum::ad_steelc_walk4, 48, fnum::ad_steelc_walk5, [] (Ent) { qc::ad_ai_walk (5.0f); }}, // $walk7
+	{fnum::ad_steelc_walk5, 50, fnum::ad_steelc_walk6, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk9
+	{fnum::ad_steelc_walk6, 52, fnum::ad_steelc_walk7, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (3.0f); }}, // $walk11
+	{fnum::ad_steelc_walk7, 54, fnum::ad_steelc_walk8, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk13
+	{fnum::ad_steelc_walk8, 56, fnum::ad_steelc_walk1, [] (Ent) { qc::ad_ai_walk (5.0f); }}, // $walk15
+
+	// ad/ad_mon_steelclaw.qc:84
+	{fnum::ad_steelc_runp1, 0, fnum::ad_steelc_runp2, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle1
+	{fnum::ad_steelc_runp2, 1, fnum::ad_steelc_runp3, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle2
+	{fnum::ad_steelc_runp3, 2, fnum::ad_steelc_runp4, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle3
+	{fnum::ad_steelc_runp4, 3, fnum::ad_steelc_runp5, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle4
+	{fnum::ad_steelc_runp5, 4, fnum::ad_steelc_runp6, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle5
+	{fnum::ad_steelc_runp6, 5, fnum::ad_steelc_runp7, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle6
+	{fnum::ad_steelc_runp7, 6, fnum::ad_steelc_runp8, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle7
+	{fnum::ad_steelc_runp8, 7, fnum::ad_steelc_runp9, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle8
+	{fnum::ad_steelc_runp9, 8, fnum::ad_steelc_runp10, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle9
+	{fnum::ad_steelc_runp10, 9, fnum::ad_steelc_runp11, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle10
+	{fnum::ad_steelc_runp11, 10, fnum::ad_steelc_runp12, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle11
+	{fnum::ad_steelc_runp12, 11, fnum::ad_steelc_runp13, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle12
+	{fnum::ad_steelc_runp13, 12, fnum::ad_steelc_runp1, [] (Ent) { qc::ad_steelc_runpause (); }}, // $idle13
+
+	// ad/ad_mon_steelclaw.qc:120
+	{fnum::ad_steelc_run1, 42, fnum::ad_steelc_run2, ad_steelc_run1_act}, // $walk1
+	{fnum::ad_steelc_run2, 44, fnum::ad_steelc_run3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_steelc_checkpause (6.0f); }}, // $walk3
+	{fnum::ad_steelc_run3, 46, fnum::ad_steelc_run4, [] (Ent) { qc::ad_steelc_checkpause (8.0f); }}, // $walk5
+	{fnum::ad_steelc_run4, 48, fnum::ad_steelc_run5, [] (Ent) { qc::ad_steelc_checkpause (10.0f); }}, // $walk7
+	{fnum::ad_steelc_run5, 50, fnum::ad_steelc_run6, [] (Ent) { qc::ad_steelc_checkpause (8.0f); }}, // $walk9
+	{fnum::ad_steelc_run6, 52, fnum::ad_steelc_run7, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_steelc_checkpause (6.0f); }}, // $walk11
+	{fnum::ad_steelc_run7, 54, fnum::ad_steelc_run8, [] (Ent) { qc::ad_steelc_checkpause (8.0f); }}, // $walk13
+	{fnum::ad_steelc_run8, 56, fnum::ad_steelc_run1, [] (Ent) { qc::ad_steelc_checkpause (10.0f); }}, // $walk15
+
+	// ad/ad_mon_steelclaw.qc:130
+	{fnum::ad_steelc_slide1, 42, fnum::ad_steelc_slide2, [] (Ent self) { qc::ad_ai_run_slide (self, 6.0f); qc::ad_monster_idle_sound (self); }}, // $walk1
+	{fnum::ad_steelc_slide2, 44, fnum::ad_steelc_slide3, [] (Ent self) { qc::ad_ai_run_slide (self, 4.0f); }}, // $walk3
+	{fnum::ad_steelc_slide3, 46, fnum::ad_steelc_slide4, [] (Ent self) { qc::ad_ai_run_slide (self, 6.0f); }}, // $walk5
+	{fnum::ad_steelc_slide4, 48, fnum::ad_steelc_slide5, [] (Ent self) { qc::ad_ai_run_slide (self, 4.0f); }}, // $walk7
+	{fnum::ad_steelc_slide5, 50, fnum::ad_steelc_slide6, [] (Ent self) { qc::ad_ai_run_slide (self, 6.0f); }}, // $walk9
+	{fnum::ad_steelc_slide6, 52, fnum::ad_steelc_slide7, [] (Ent self) { qc::ad_ai_run_slide (self, 4.0f); }}, // $walk11
+	{fnum::ad_steelc_slide7, 54, fnum::ad_steelc_slide8, [] (Ent self) { qc::ad_ai_run_slide (self, 6.0f); }}, // $walk13
+	{fnum::ad_steelc_slide8, 56, fnum::ad_steelc_run1, [] (Ent) { qc::ad_ai_run (4.0f); }}, // $walk15
+
+	// ad/ad_mon_steelclaw.qc:170
+	{fnum::ad_steelc_bite1, 58, fnum::ad_steelc_bite2, [] (Ent self) { qc::ad_ai_face (self); }}, // $atkup1
+	{fnum::ad_steelc_bite2, 62, fnum::ad_steelc_bite3, [] (Ent self) { qc::ad_ai_face (self); }}, // $atkup5
+	{fnum::ad_steelc_bite3, 64, fnum::ad_steelc_bite4, ad_steelc_bite3_act}, // $atkup7
+	{fnum::ad_steelc_bite4, 70, fnum::ad_steelc_bite5, [] (Ent self) { qc::ad_ai_face (self); }}, // $atkloop1
+	{fnum::ad_steelc_bite5, 72, fnum::ad_steelc_bite6, [] (Ent self) { qc::ad_ai_face (self); }}, // $atkloop3
+	{fnum::ad_steelc_bite6, 74, fnum::ad_steelc_bite7, [] (Ent) { qc::ad_steelc_melee (); }}, // $atkloop5
+	{fnum::ad_steelc_bite7, 76, fnum::ad_steelc_bite8}, // $atkloop7
+	{fnum::ad_steelc_bite8, 64, fnum::ad_steelc_bite9}, // $atkup7
+	{fnum::ad_steelc_bite9, 60, fnum::ad_steelc_run1}, // $atkup3
+
+	// ad/ad_mon_steelclaw.qc:215
+	{fnum::ad_steelc_leap1, 80, fnum::ad_steelc_leap2, ad_steelc_leap1_act}, // $jump1
+	{fnum::ad_steelc_leap2, 82, fnum::ad_steelc_leap3, [] (Ent self) { qc::ad_ai_face (self); }}, // $jump3
+	{fnum::ad_steelc_leap3, 84, fnum::ad_steelc_leap4, ad_steelc_leap3_act}, // $jump5
+	{fnum::ad_steelc_leap4, 86, fnum::ad_steelc_leap5}, // $jump7
+	{fnum::ad_steelc_leap5, 87, fnum::ad_steelc_leap6}, // $jump8
+	{fnum::ad_steelc_leap6, 88, fnum::ad_steelc_leap7}, // $jump9
+	{fnum::ad_steelc_leap7, 89, fnum::ad_steelc_leap8, ad_steelc_leap7_act}, // $jump10
+	{fnum::ad_steelc_leap8, 90, fnum::ad_steelc_leap9, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $jump11
+	{fnum::ad_steelc_leap9, 92, fnum::ad_steelc_leap10, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $jump13
+	{fnum::ad_steelc_leap10, 94, fnum::ad_steelc_run1, [] (Ent self) { qc::ad_ai_resetangles (self); }}, // $jump15
+
+	// ad/ad_mon_steelclaw.qc:259
+	{fnum::ad_steelc_paind1, 96, fnum::ad_steelc_paind2}, // $paindown1
+	{fnum::ad_steelc_paind2, 98, fnum::ad_steelc_paind3}, // $paindown3
+	{fnum::ad_steelc_paind3, 100, fnum::ad_steelc_paind4}, // $paindown5
+	{fnum::ad_steelc_paind4, 102, fnum::ad_steelc_paind5}, // $paindown7
+	{fnum::ad_steelc_paind5, 104, fnum::ad_steelc_run1}, // $paindown9
+
+	// ad/ad_mon_steelclaw.qc:267
+	{fnum::ad_steelc_painu1, 106, fnum::ad_steelc_painu2}, // $painup1
+	{fnum::ad_steelc_painu2, 108, fnum::ad_steelc_painu3}, // $painup3
+	{fnum::ad_steelc_painu3, 110, fnum::ad_steelc_painu4}, // $painup5
+	{fnum::ad_steelc_painu4, 111, fnum::ad_steelc_run1}, // $painup6
+
+	// ad/ad_mon_steelclaw.qc:298
+	{fnum::ad_steelc_die1, 114, fnum::ad_steelc_die2}, // $death1
+	{fnum::ad_steelc_die2, 116, fnum::ad_steelc_die3, [] (Ent) { qc::ad_monster_check_gib (); }}, // $death3
+	{fnum::ad_steelc_die3, 118, fnum::ad_steelc_die4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); }}, // $death5
+	{fnum::ad_steelc_die4, 120, fnum::ad_steelc_die5}, // $death7
+	{fnum::ad_steelc_die5, 122, fnum::ad_steelc_die6}, // $death9
+	{fnum::ad_steelc_die6, 124, fnum::ad_steelc_die7}, // $death11
+	{fnum::ad_steelc_die7, 126, fnum::ad_steelc_die8}, // $death13
+	{fnum::ad_steelc_die8, 128, fnum::ad_steelc_die9}, // $death15
+	{fnum::ad_steelc_die9, 130, fnum::ad_steelc_die10, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $death17
+	{fnum::ad_steelc_die10, 132, fnum::ad_steelc_die10, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $death19
+};
+// clang-format on
+extern const game::FrameTable ad_mon_steelclaw_frames {frames_ad_mon_steelclaw, (int)Q_COUNTOF (frames_ad_mon_steelclaw)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ad_steelc_idle1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle1 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle2 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle3 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle4 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle5 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle6 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle7 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle8 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle9 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle10 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle11 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle12 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_idle13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_idle13 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_walk1 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_walk2 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_walk3 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_walk4 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_walk5 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_walk6 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_walk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_walk7 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_walk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_walk8 ();
-	QCPP_DONEG ();
-}
 void ad_steelc_runpause ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_steelc_runpause ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp1 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp2 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp3 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp4 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp5 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp6 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp7 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp8 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp9 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp10 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp11 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp12 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_runp13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runp13 ();
 	QCPP_DONEG ();
 }
 void ad_steelc_checkpause ()
@@ -1751,160 +833,10 @@ void ad_steelc_checkpause ()
 	qc::ad_steelc_checkpause (F (OFS_PARM0));
 	QCPP_DONEG ();
 }
-void ad_steelc_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_run1 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_run2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_run2 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_run3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_run3 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_run4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_run4 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_run5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_run5 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_run6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_run6 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_run7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_run7 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_run8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_run8 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_slide1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_slide1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_slide2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_slide2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_slide3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_slide3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_slide4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_slide4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_slide5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_slide5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_slide6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_slide6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_slide7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_slide7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_slide8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_slide8 ();
-	QCPP_DONEG ();
-}
 void ad_steelc_melee ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_steelc_melee ();
-	QCPP_DONEG ();
-}
-void ad_steelc_bite1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_bite1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_bite2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_bite2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_bite3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_bite3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_bite4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_bite4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_bite5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_bite5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_bite6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_bite6 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_bite7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_bite7 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_bite8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_bite8 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_bite9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_bite9 ();
 	QCPP_DONEG ();
 }
 void ad_steelc_JumpTouch ()
@@ -1913,184 +845,10 @@ void ad_steelc_JumpTouch ()
 	qc::ad_steelc_JumpTouch ();
 	QCPP_DONEG ();
 }
-void ad_steelc_leap1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_leap1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_leap2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_leap2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_leap3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_leap3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_leap4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_leap4 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_leap5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_leap5 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_leap6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_leap6 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_leap7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_leap7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_leap8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_leap8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_leap9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_leap9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_leap10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_leap10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_paind1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_paind1 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_paind2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_paind2 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_paind3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_paind3 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_paind4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_paind4 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_paind5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_paind5 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_painu1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_painu1 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_painu2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_painu2 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_painu3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_painu3 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_painu4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_painu4 ();
-	QCPP_DONEG ();
-}
 void ad_steelc_pain ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_steelc_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_steelc_die1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die1 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_die2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die2 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_die3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die3 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_die4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die4 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_die5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die5 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_die6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die6 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_die7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die7 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_die8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die8 ();
-	QCPP_DONEG ();
-}
-void ad_steelc_die9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_steelc_die10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die10 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_steelc_die ()

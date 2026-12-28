@@ -30,7 +30,9 @@ struct qgv_vr_mg3_demodog
 	float skill; // 685
 	int _686[4828];
 	game::Fn SUB_Null; // 5514
-	int _5515[16743];
+	int _5515[6837];
+	game::Fn s_explode1; // 12352
+	int _12353[9905];
 	int MG3_DEMODOG_MDL_; // 22258
 	float vr_mg3_demo_grenades; // 22259
 	float vr_mg3_demo_blasts; // 22260

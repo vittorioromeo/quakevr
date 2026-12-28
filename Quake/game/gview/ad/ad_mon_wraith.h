@@ -109,106 +109,31 @@ struct qgv_ad_ad_mon_wraith
 	game::Fn ad_WraithCheckAttack; // 26638
 	int _26639[7515];
 	game::Fn ad_wraith_stand1; // 34154
-	game::Fn ad_wraith_stand2; // 34155
-	game::Fn ad_wraith_stand3; // 34156
-	game::Fn ad_wraith_stand4; // 34157
-	game::Fn ad_wraith_stand5; // 34158
-	game::Fn ad_wraith_stand6; // 34159
-	game::Fn ad_wraith_stand7; // 34160
-	game::Fn ad_wraith_stand8; // 34161
-	game::Fn ad_wraith_stand9; // 34162
-	game::Fn ad_wraith_stand10; // 34163
-	game::Fn ad_wraith_stand11; // 34164
-	game::Fn ad_wraith_stand12; // 34165
+	int _34155[11];
 	game::Fn ad_wraith_walk1; // 34166
-	game::Fn ad_wraith_walk2; // 34167
-	game::Fn ad_wraith_walk3; // 34168
-	game::Fn ad_wraith_walk4; // 34169
-	game::Fn ad_wraith_walk5; // 34170
-	game::Fn ad_wraith_walk6; // 34171
-	game::Fn ad_wraith_walk7; // 34172
-	game::Fn ad_wraith_walk8; // 34173
-	game::Fn ad_wraith_walk9; // 34174
-	game::Fn ad_wraith_walk10; // 34175
+	int _34167[9];
 	game::Fn ad_wraith_run1; // 34176
-	game::Fn ad_wraith_run2; // 34177
-	game::Fn ad_wraith_run3; // 34178
-	int _34179[3];
+	int _34177[5];
 	game::Fn ad_debuff_fade; // 34182
 	game::Fn ad_wraith_debuff_chunk; // 34183
 	game::Fn ad_wraith_debuff_shrink; // 34184
 	game::Fn ad_wraith_fire_touch; // 34185
 	game::Fn ad_wraith_fire_think; // 34186
-	int _34187[5];
-	game::Fn ad_wraith_magicA2; // 34192
-	game::Fn ad_wraith_magicA3; // 34193
-	game::Fn ad_wraith_magicA4; // 34194
-	game::Fn ad_wraith_magicA5; // 34195
-	game::Fn ad_wraith_magicA6; // 34196
-	game::Fn ad_wraith_magicA7; // 34197
-	game::Fn ad_wraith_magicA8; // 34198
-	game::Fn ad_wraith_magicA9; // 34199
-	game::Fn ad_wraith_magicA10; // 34200
-	game::Fn ad_wraith_magicA11; // 34201
-	game::Fn ad_wraith_magicA12; // 34202
-	game::Fn ad_wraith_magicA13; // 34203
-	game::Fn ad_wraith_magicA14; // 34204
-	int _34205[3];
-	game::Fn ad_wraith_magicC2; // 34208
-	game::Fn ad_wraith_magicC3; // 34209
-	game::Fn ad_wraith_magicC4; // 34210
-	game::Fn ad_wraith_magicC5; // 34211
-	game::Fn ad_wraith_magicC6; // 34212
-	game::Fn ad_wraith_magicC7; // 34213
-	game::Fn ad_wraith_magicC8; // 34214
-	game::Fn ad_wraith_magicC9; // 34215
-	game::Fn ad_wraith_magicC10; // 34216
-	game::Fn ad_wraith_magicC11; // 34217
-	game::Fn ad_wraith_magicC12; // 34218
-	game::Fn ad_wraith_magicC13; // 34219
-	game::Fn ad_wraith_magicC14; // 34220
-	game::Fn ad_wraith_magicC15; // 34221
-	int _34222[2];
-	game::Fn ad_wraith_magicB2; // 34224
-	game::Fn ad_wraith_magicB3; // 34225
-	game::Fn ad_wraith_magicB4; // 34226
-	game::Fn ad_wraith_magicB5; // 34227
-	game::Fn ad_wraith_magicB6; // 34228
-	game::Fn ad_wraith_magicB7; // 34229
-	game::Fn ad_wraith_magicB8; // 34230
-	game::Fn ad_wraith_magicB9; // 34231
-	game::Fn ad_wraith_magicB10; // 34232
-	game::Fn ad_wraith_magicB11; // 34233
-	game::Fn ad_wraith_magicB12; // 34234
-	game::Fn ad_wraith_magicB13; // 34235
+	int _34187[4];
+	game::Fn ad_wraith_debuff1; // 34191
+	int _34192[15];
+	game::Fn ad_wraith_nails1; // 34207
+	int _34208[15];
+	game::Fn ad_wraith_minion1; // 34223
+	int _34224[12];
 	game::Fn ad_wraith_magic; // 34236
-	int _34237[1];
-	game::Fn ad_wraith_painA2; // 34238
-	game::Fn ad_wraith_painA3; // 34239
-	game::Fn ad_wraith_painA4; // 34240
-	game::Fn ad_wraith_painA5; // 34241
-	game::Fn ad_wraith_painA6; // 34242
-	int _34243[1];
-	game::Fn ad_wraith_painB2; // 34244
-	game::Fn ad_wraith_painB3; // 34245
-	game::Fn ad_wraith_painB4; // 34246
-	game::Fn ad_wraith_painB5; // 34247
-	game::Fn ad_wraith_painB6; // 34248
-	game::Fn ad_wraith_painB7; // 34249
-	game::Fn ad_wraith_painB8; // 34250
-	game::Fn ad_wraith_painB9; // 34251
-	game::Fn ad_wraith_painB10; // 34252
-	game::Fn ad_wraith_painB11; // 34253
+	game::Fn ad_wraith_painA1; // 34237
+	int _34238[5];
+	game::Fn ad_wraith_painB1; // 34243
+	int _34244[10];
 	game::Fn ad_wraith_pain; // 34254
-	int _34255[1];
-	game::Fn ad_wraith_death3; // 34256
-	game::Fn ad_wraith_death4; // 34257
-	game::Fn ad_wraith_death5; // 34258
-	game::Fn ad_wraith_death7; // 34259
-	game::Fn ad_wraith_death9; // 34260
-	game::Fn ad_wraith_death11; // 34261
-	game::Fn ad_wraith_death13; // 34262
-	game::Fn ad_wraith_death15; // 34263
+	game::Fn ad_wraith_death2; // 34255
+	int _34256[8];
 	game::Fn ad_wraith_die; // 34264
 };
 

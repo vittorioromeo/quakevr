@@ -49,206 +49,35 @@ struct qgv_copper_cu_m_zombie
 	game::Fn cu_CheckAttack; // 47994
 	int _47995[1490];
 	game::Fn cu_zombie_stand1; // 49485
-	game::Fn cu_zombie_stand2; // 49486
-	game::Fn cu_zombie_stand3; // 49487
-	game::Fn cu_zombie_stand4; // 49488
-	game::Fn cu_zombie_stand5; // 49489
-	game::Fn cu_zombie_stand6; // 49490
-	game::Fn cu_zombie_stand7; // 49491
-	game::Fn cu_zombie_stand8; // 49492
-	game::Fn cu_zombie_stand9; // 49493
-	game::Fn cu_zombie_stand10; // 49494
-	game::Fn cu_zombie_stand11; // 49495
-	game::Fn cu_zombie_stand12; // 49496
-	game::Fn cu_zombie_stand13; // 49497
-	game::Fn cu_zombie_stand14; // 49498
-	game::Fn cu_zombie_stand15; // 49499
+	int _49486[14];
 	game::Fn cu_zombie_cruc1; // 49500
-	game::Fn cu_zombie_cruc2; // 49501
-	game::Fn cu_zombie_cruc3; // 49502
-	game::Fn cu_zombie_cruc4; // 49503
-	game::Fn cu_zombie_cruc5; // 49504
-	game::Fn cu_zombie_cruc6; // 49505
+	int _49501[5];
 	game::Fn cu_zombie_walk1; // 49506
-	game::Fn cu_zombie_walk2; // 49507
-	game::Fn cu_zombie_walk3; // 49508
-	game::Fn cu_zombie_walk4; // 49509
-	game::Fn cu_zombie_walk5; // 49510
-	game::Fn cu_zombie_walk6; // 49511
-	game::Fn cu_zombie_walk7; // 49512
-	game::Fn cu_zombie_walk8; // 49513
-	game::Fn cu_zombie_walk9; // 49514
-	game::Fn cu_zombie_walk10; // 49515
-	game::Fn cu_zombie_walk11; // 49516
-	game::Fn cu_zombie_walk12; // 49517
-	game::Fn cu_zombie_walk13; // 49518
-	game::Fn cu_zombie_walk14; // 49519
-	game::Fn cu_zombie_walk15; // 49520
-	game::Fn cu_zombie_walk16; // 49521
-	game::Fn cu_zombie_walk17; // 49522
-	game::Fn cu_zombie_walk18; // 49523
-	game::Fn cu_zombie_walk19; // 49524
+	int _49507[18];
 	game::Fn cu_zombie_run1; // 49525
-	game::Fn cu_zombie_run2; // 49526
-	game::Fn cu_zombie_run3; // 49527
-	game::Fn cu_zombie_run4; // 49528
-	game::Fn cu_zombie_run5; // 49529
-	game::Fn cu_zombie_run6; // 49530
-	game::Fn cu_zombie_run7; // 49531
-	game::Fn cu_zombie_run8; // 49532
-	game::Fn cu_zombie_run9; // 49533
-	game::Fn cu_zombie_run10; // 49534
-	game::Fn cu_zombie_run11; // 49535
-	game::Fn cu_zombie_run12; // 49536
-	game::Fn cu_zombie_run13; // 49537
-	game::Fn cu_zombie_run14; // 49538
-	game::Fn cu_zombie_run15; // 49539
-	game::Fn cu_zombie_run16; // 49540
-	game::Fn cu_zombie_run17; // 49541
-	game::Fn cu_zombie_run18; // 49542
+	int _49526[17];
 	game::Fn cu_ZombieGrenadeTouch; // 49543
-	int _49544[2];
-	game::Fn cu_zombie_atta2; // 49546
-	game::Fn cu_zombie_atta3; // 49547
-	game::Fn cu_zombie_atta4; // 49548
-	game::Fn cu_zombie_atta5; // 49549
-	game::Fn cu_zombie_atta6; // 49550
-	game::Fn cu_zombie_atta7; // 49551
-	game::Fn cu_zombie_atta8; // 49552
-	game::Fn cu_zombie_atta9; // 49553
-	game::Fn cu_zombie_atta10; // 49554
-	game::Fn cu_zombie_atta11; // 49555
-	game::Fn cu_zombie_atta12; // 49556
-	game::Fn cu_zombie_atta13; // 49557
-	int _49558[1];
-	game::Fn cu_zombie_attb2; // 49559
-	game::Fn cu_zombie_attb3; // 49560
-	game::Fn cu_zombie_attb4; // 49561
-	game::Fn cu_zombie_attb5; // 49562
-	game::Fn cu_zombie_attb6; // 49563
-	game::Fn cu_zombie_attb7; // 49564
-	game::Fn cu_zombie_attb8; // 49565
-	game::Fn cu_zombie_attb9; // 49566
-	game::Fn cu_zombie_attb10; // 49567
-	game::Fn cu_zombie_attb11; // 49568
-	game::Fn cu_zombie_attb12; // 49569
-	game::Fn cu_zombie_attb13; // 49570
-	game::Fn cu_zombie_attb14; // 49571
-	int _49572[1];
-	game::Fn cu_zombie_attc2; // 49573
-	game::Fn cu_zombie_attc3; // 49574
-	game::Fn cu_zombie_attc4; // 49575
-	game::Fn cu_zombie_attc5; // 49576
-	game::Fn cu_zombie_attc6; // 49577
-	game::Fn cu_zombie_attc7; // 49578
-	game::Fn cu_zombie_attc8; // 49579
-	game::Fn cu_zombie_attc9; // 49580
-	game::Fn cu_zombie_attc10; // 49581
-	game::Fn cu_zombie_attc11; // 49582
-	game::Fn cu_zombie_attc12; // 49583
+	int _49544[1];
+	game::Fn cu_zombie_atta1; // 49545
+	int _49546[12];
+	game::Fn cu_zombie_attb1; // 49558
+	int _49559[13];
+	game::Fn cu_zombie_attc1; // 49572
+	int _49573[11];
 	game::Fn cu_zombie_missile; // 49584
-	int _49585[1];
-	game::Fn cu_zombie_paina2; // 49586
-	game::Fn cu_zombie_paina3; // 49587
-	game::Fn cu_zombie_paina4; // 49588
-	game::Fn cu_zombie_paina5; // 49589
-	game::Fn cu_zombie_paina6; // 49590
-	game::Fn cu_zombie_paina7; // 49591
-	game::Fn cu_zombie_paina8; // 49592
-	game::Fn cu_zombie_paina9; // 49593
-	game::Fn cu_zombie_paina10; // 49594
-	game::Fn cu_zombie_paina11; // 49595
-	game::Fn cu_zombie_paina12; // 49596
-	int _49597[1];
-	game::Fn cu_zombie_painb2; // 49598
-	game::Fn cu_zombie_painb3; // 49599
-	game::Fn cu_zombie_painb4; // 49600
-	game::Fn cu_zombie_painb5; // 49601
-	game::Fn cu_zombie_painb6; // 49602
-	game::Fn cu_zombie_painb7; // 49603
-	game::Fn cu_zombie_painb8; // 49604
-	game::Fn cu_zombie_painb9; // 49605
-	game::Fn cu_zombie_painb10; // 49606
-	game::Fn cu_zombie_painb11; // 49607
-	game::Fn cu_zombie_painb12; // 49608
-	game::Fn cu_zombie_painb13; // 49609
-	game::Fn cu_zombie_painb14; // 49610
-	game::Fn cu_zombie_painb15; // 49611
-	game::Fn cu_zombie_painb16; // 49612
-	game::Fn cu_zombie_painb17; // 49613
-	game::Fn cu_zombie_painb18; // 49614
-	game::Fn cu_zombie_painb19; // 49615
-	game::Fn cu_zombie_painb20; // 49616
-	game::Fn cu_zombie_painb21; // 49617
-	game::Fn cu_zombie_painb22; // 49618
-	game::Fn cu_zombie_painb23; // 49619
-	game::Fn cu_zombie_painb24; // 49620
-	game::Fn cu_zombie_painb25; // 49621
-	game::Fn cu_zombie_painb26; // 49622
-	game::Fn cu_zombie_painb27; // 49623
-	game::Fn cu_zombie_painb28; // 49624
-	int _49625[1];
-	game::Fn cu_zombie_painc2; // 49626
-	game::Fn cu_zombie_painc3; // 49627
-	game::Fn cu_zombie_painc4; // 49628
-	game::Fn cu_zombie_painc5; // 49629
-	game::Fn cu_zombie_painc6; // 49630
-	game::Fn cu_zombie_painc7; // 49631
-	game::Fn cu_zombie_painc8; // 49632
-	game::Fn cu_zombie_painc9; // 49633
-	game::Fn cu_zombie_painc10; // 49634
-	game::Fn cu_zombie_painc11; // 49635
-	game::Fn cu_zombie_painc12; // 49636
-	game::Fn cu_zombie_painc13; // 49637
-	game::Fn cu_zombie_painc14; // 49638
-	game::Fn cu_zombie_painc15; // 49639
-	game::Fn cu_zombie_painc16; // 49640
-	game::Fn cu_zombie_painc17; // 49641
-	game::Fn cu_zombie_painc18; // 49642
-	int _49643[1];
-	game::Fn cu_zombie_paind2; // 49644
-	game::Fn cu_zombie_paind3; // 49645
-	game::Fn cu_zombie_paind4; // 49646
-	game::Fn cu_zombie_paind5; // 49647
-	game::Fn cu_zombie_paind6; // 49648
-	game::Fn cu_zombie_paind7; // 49649
-	game::Fn cu_zombie_paind8; // 49650
-	game::Fn cu_zombie_paind9; // 49651
-	game::Fn cu_zombie_paind10; // 49652
-	game::Fn cu_zombie_paind11; // 49653
-	game::Fn cu_zombie_paind12; // 49654
-	game::Fn cu_zombie_paind13; // 49655
-	int _49656[2];
-	game::Fn cu_zombie_paine2; // 49658
-	game::Fn cu_zombie_paine3; // 49659
-	game::Fn cu_zombie_paine4; // 49660
-	game::Fn cu_zombie_paine5; // 49661
-	game::Fn cu_zombie_paine6; // 49662
-	game::Fn cu_zombie_paine7; // 49663
-	game::Fn cu_zombie_paine8; // 49664
-	game::Fn cu_zombie_paine9; // 49665
-	game::Fn cu_zombie_paine10; // 49666
-	game::Fn cu_zombie_paine11; // 49667
+	game::Fn cu_zombie_paina1; // 49585
+	int _49586[11];
+	game::Fn cu_zombie_painb1; // 49597
+	int _49598[27];
+	game::Fn cu_zombie_painc1; // 49625
+	int _49626[17];
+	game::Fn cu_zombie_paind1; // 49643
+	int _49644[13];
+	game::Fn cu_zombie_paine1; // 49657
+	int _49658[10];
 	game::Fn cu_zombie_paine12; // 49668
 	game::Fn cu_zombie_paine13; // 49669
-	game::Fn cu_zombie_paine14; // 49670
-	game::Fn cu_zombie_paine15; // 49671
-	game::Fn cu_zombie_paine16; // 49672
-	game::Fn cu_zombie_paine17; // 49673
-	game::Fn cu_zombie_paine18; // 49674
-	game::Fn cu_zombie_paine19; // 49675
-	game::Fn cu_zombie_paine20; // 49676
-	game::Fn cu_zombie_paine21; // 49677
-	game::Fn cu_zombie_paine22; // 49678
-	game::Fn cu_zombie_paine23; // 49679
-	game::Fn cu_zombie_paine24; // 49680
-	game::Fn cu_zombie_paine25; // 49681
-	game::Fn cu_zombie_paine26; // 49682
-	game::Fn cu_zombie_paine27; // 49683
-	game::Fn cu_zombie_paine28; // 49684
-	game::Fn cu_zombie_paine29; // 49685
-	game::Fn cu_zombie_paine30; // 49686
-	int _49687[1];
+	int _49670[18];
 	game::Fn cu_zombie_layidle; // 49688
 	game::Fn cu_zombie_getup; // 49689
 	game::Fn cu_zombie_getupw; // 49690

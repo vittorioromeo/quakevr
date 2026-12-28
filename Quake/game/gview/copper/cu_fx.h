@@ -41,17 +41,13 @@ struct qgv_copper_cu_fx
 	float cu_intermission; // 47748
 	int _47749[188];
 	game::Fn cu_SUB_Null; // 47937
-	game::Fn cu_SUB_Remove; // 47938
+	int _47938[1];
 	game::Fn cu_SUB_RemoveSoon; // 47939
 	int _47940[543];
 	game::Fn cu_teleport_flasher; // 48483
-	int _48484[208];
-	game::Fn cu_s_explode2; // 48692
-	game::Fn cu_s_explode3; // 48693
-	game::Fn cu_s_explode4; // 48694
-	game::Fn cu_s_explode5; // 48695
-	game::Fn cu_s_explode6; // 48696
-	int _48697[1];
+	int _48484[207];
+	game::Fn cu_s_explode1; // 48691
+	int _48692[6];
 	game::Fn cu_BecomeExplosion; // 48698
 	int _48699[8];
 	game::Fn cu_particlefield_think; // 48707

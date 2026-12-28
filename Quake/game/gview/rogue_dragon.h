@@ -60,94 +60,39 @@ struct qgv_rogue_dragon
 	game::Fn dragon_melee1; // 20815
 	int _20816[3];
 	game::Fn dragon_atk_a1; // 20819
-	game::Fn dragon_atk_a2; // 20820
-	game::Fn dragon_atk_a3; // 20821
+	int _20820[2];
 	game::Fn dragon_atk_b1; // 20822
-	game::Fn dragon_atk_b2; // 20823
-	game::Fn dragon_atk_b3; // 20824
+	int _20823[2];
 	game::Fn dragon_atk_c1; // 20825
-	game::Fn dragon_atk_c2; // 20826
-	game::Fn dragon_atk_c3; // 20827
+	int _20826[2];
 	game::Fn dragon_atk_d1; // 20828
-	game::Fn dragon_atk_d2; // 20829
-	game::Fn dragon_atk_d3; // 20830
+	int _20829[2];
 	game::Fn dragon_atk_e1; // 20831
-	game::Fn dragon_atk_e2; // 20832
-	game::Fn dragon_atk_e3; // 20833
+	int _20832[2];
 	game::Fn dragon_atk_f1; // 20834
-	game::Fn dragon_atk_f2; // 20835
-	game::Fn dragon_atk_f3; // 20836
-	game::Fn dragon_atk_f4; // 20837
+	int _20835[3];
 	game::Fn dragon_walk1; // 20838
-	game::Fn dragon_walk2; // 20839
-	game::Fn dragon_walk3; // 20840
-	game::Fn dragon_walk4; // 20841
-	game::Fn dragon_walk5; // 20842
-	game::Fn dragon_walk6; // 20843
-	game::Fn dragon_walk7; // 20844
-	game::Fn dragon_walk8; // 20845
-	game::Fn dragon_walk9; // 20846
-	game::Fn dragon_walk10; // 20847
-	game::Fn dragon_walk11; // 20848
-	game::Fn dragon_walk12; // 20849
-	game::Fn dragon_walk13; // 20850
+	int _20839[12];
 	game::Fn FireballTouch; // 20851
-	int _20852[3];
-	game::Fn dragon_melee2; // 20855
-	game::Fn dragon_melee3; // 20856
-	game::Fn dragon_melee4; // 20857
-	game::Fn dragon_melee5; // 20858
-	game::Fn dragon_melee6; // 20859
-	game::Fn dragon_melee7; // 20860
-	game::Fn dragon_melee8; // 20861
-	game::Fn dragon_melee9; // 20862
-	game::Fn dragon_melee10; // 20863
-	game::Fn dragon_melee11; // 20864
-	game::Fn dragon_melee12; // 20865
-	game::Fn dragon_melee13; // 20866
+	int _20852[15];
 	game::Fn dragon_painA1; // 20867
-	game::Fn dragon_painA2; // 20868
-	game::Fn dragon_painA3; // 20869
+	int _20868[2];
 	game::Fn dragon_painB1; // 20870
-	game::Fn dragon_painB2; // 20871
-	game::Fn dragon_painB3; // 20872
+	int _20871[2];
 	game::Fn dragon_painC1; // 20873
-	game::Fn dragon_painC2; // 20874
-	game::Fn dragon_painC3; // 20875
+	int _20874[2];
 	game::Fn dragon_painD1; // 20876
-	game::Fn dragon_painD2; // 20877
-	game::Fn dragon_painD3; // 20878
+	int _20877[2];
 	game::Fn dragon_painE1; // 20879
-	game::Fn dragon_painE2; // 20880
-	game::Fn dragon_painE3; // 20881
+	int _20880[2];
 	game::Fn dragon_painF1; // 20882
-	game::Fn dragon_painF2; // 20883
-	game::Fn dragon_painF3; // 20884
+	int _20883[2];
 	game::Fn dragon_pain; // 20885
 	game::Fn dragon_boom2; // 20886
 	int _20887[2];
 	game::Fn dragon_squish; // 20889
 	game::Fn dragon_death1; // 20890
-	game::Fn dragon_death2; // 20891
-	game::Fn dragon_death3; // 20892
-	game::Fn dragon_death4; // 20893
-	game::Fn dragon_death5; // 20894
-	game::Fn dragon_death6; // 20895
-	game::Fn dragon_death7; // 20896
-	game::Fn dragon_death8; // 20897
-	game::Fn dragon_death9; // 20898
-	game::Fn dragon_death10; // 20899
-	game::Fn dragon_death11; // 20900
-	game::Fn dragon_death12; // 20901
-	game::Fn dragon_death13; // 20902
-	game::Fn dragon_death14; // 20903
-	game::Fn dragon_death15; // 20904
-	game::Fn dragon_death16; // 20905
-	game::Fn dragon_death17; // 20906
-	game::Fn dragon_death18; // 20907
-	game::Fn dragon_death19; // 20908
-	game::Fn dragon_death20; // 20909
-	game::Fn dragon_death21; // 20910
+	int _20891[20];
 	game::Fn dragon_use; // 20911
 	game::Fn dragon_activate; // 20912
 	int _20913[1];

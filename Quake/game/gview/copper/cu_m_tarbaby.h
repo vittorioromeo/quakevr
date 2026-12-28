@@ -40,72 +40,18 @@ struct qgv_copper_cu_m_tarbaby
 	game::Fn cu_SUB_Null; // 47937
 	int _47938[1880];
 	game::Fn cu_tbaby_stand1; // 49818
-	game::Fn cu_tbaby_hang1; // 49819
+	int _49819[1];
 	game::Fn cu_tbaby_walk1; // 49820
-	game::Fn cu_tbaby_walk2; // 49821
-	game::Fn cu_tbaby_walk3; // 49822
-	game::Fn cu_tbaby_walk4; // 49823
-	game::Fn cu_tbaby_walk5; // 49824
-	game::Fn cu_tbaby_walk6; // 49825
-	game::Fn cu_tbaby_walk7; // 49826
-	game::Fn cu_tbaby_walk8; // 49827
-	game::Fn cu_tbaby_walk9; // 49828
-	game::Fn cu_tbaby_walk10; // 49829
-	game::Fn cu_tbaby_walk11; // 49830
-	game::Fn cu_tbaby_walk12; // 49831
-	game::Fn cu_tbaby_walk13; // 49832
-	game::Fn cu_tbaby_walk14; // 49833
-	game::Fn cu_tbaby_walk15; // 49834
-	game::Fn cu_tbaby_walk16; // 49835
-	game::Fn cu_tbaby_walk17; // 49836
-	game::Fn cu_tbaby_walk18; // 49837
-	game::Fn cu_tbaby_walk19; // 49838
-	game::Fn cu_tbaby_walk20; // 49839
-	game::Fn cu_tbaby_walk21; // 49840
-	game::Fn cu_tbaby_walk22; // 49841
-	game::Fn cu_tbaby_walk23; // 49842
-	game::Fn cu_tbaby_walk24; // 49843
-	game::Fn cu_tbaby_walk25; // 49844
+	int _49821[24];
 	game::Fn cu_tbaby_run1; // 49845
-	game::Fn cu_tbaby_run2; // 49846
-	game::Fn cu_tbaby_run3; // 49847
-	game::Fn cu_tbaby_run4; // 49848
-	game::Fn cu_tbaby_run5; // 49849
-	game::Fn cu_tbaby_run6; // 49850
-	game::Fn cu_tbaby_run7; // 49851
-	game::Fn cu_tbaby_run8; // 49852
-	game::Fn cu_tbaby_run9; // 49853
-	game::Fn cu_tbaby_run10; // 49854
-	game::Fn cu_tbaby_run11; // 49855
-	game::Fn cu_tbaby_run12; // 49856
-	game::Fn cu_tbaby_run13; // 49857
-	game::Fn cu_tbaby_run14; // 49858
-	game::Fn cu_tbaby_run15; // 49859
-	game::Fn cu_tbaby_run16; // 49860
-	game::Fn cu_tbaby_run17; // 49861
-	game::Fn cu_tbaby_run18; // 49862
-	game::Fn cu_tbaby_run19; // 49863
-	game::Fn cu_tbaby_run20; // 49864
-	game::Fn cu_tbaby_run21; // 49865
-	game::Fn cu_tbaby_run22; // 49866
-	game::Fn cu_tbaby_run23; // 49867
-	game::Fn cu_tbaby_run24; // 49868
-	game::Fn cu_tbaby_run25; // 49869
-	int _49870[4];
+	int _49846[28];
 	game::Fn cu_Tar_JumpTouch; // 49874
-	game::Fn cu_tbaby_fly1; // 49875
-	game::Fn cu_tbaby_fly2; // 49876
-	game::Fn cu_tbaby_fly3; // 49877
-	game::Fn cu_tbaby_fly4; // 49878
+	int _49875[4];
 	game::Fn cu_tbaby_jump1; // 49879
-	game::Fn cu_tbaby_jump2; // 49880
-	game::Fn cu_tbaby_jump3; // 49881
-	game::Fn cu_tbaby_jump4; // 49882
-	game::Fn cu_tbaby_jump5; // 49883
-	game::Fn cu_tbaby_jump6; // 49884
+	int _49880[5];
 	game::Fn cu_tbaby_pain; // 49885
 	game::Fn cu_tbaby_die1; // 49886
-	game::Fn cu_tbaby_die2; // 49887
+	int _49887[1];
 	game::Fn cu_tbaby_check_attack; // 49888
 	game::Fn cu_monster_tarbaby_spawn; // 49889
 	game::Fn cu_monster_tarbaby_spawner; // 49890

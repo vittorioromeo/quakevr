@@ -1210,7 +1210,7 @@ void cu_PutClientInServer ()
 	// self.view_ofs = '0 0 22';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
 	// cu_player_stand1();
-	qc::cu_player_stand1 (game::self ());
+	game::playFrame (G->cu_player_stand1);
 	// cu_activator = self;
 	G->cu_activator = G->self;
 	// cu_SUB_UseEntTargets(cu_spot);
@@ -1514,7 +1514,7 @@ void cu_PlayerDeathThink ()
 		// self.modelindex = cu_modelindex_player;
 		game::self ().set (&qfields::modelindex, G->cu_modelindex_player);
 		// cu_player_stand1();
-		qc::cu_player_stand1 (game::self ());
+		game::playFrame (G->cu_player_stand1);
 		// cu_W_ResetWeaponState();
 		qc::cu_W_ResetWeaponState (game::self ());
 		// return;

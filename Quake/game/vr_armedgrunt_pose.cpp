@@ -6909,16 +6909,6 @@ void VR_AGP_Spawn (Ent g_)
 	// };
 }
 
-// vr_armedgrunt_pose.qc:3045
-void vr_agp_act ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_agp_act);
-	// void() vr_agp_act = [0, vr_agp_act] { VR_AGP_Frame(); };
-	game::self ().state (0.0f, G->vr_agp_act);
-	qc::VR_AGP_Frame ();
-}
-
 // vr_armedgrunt_pose.qc:3048
 void VR_AGP_Begin (float act)
 {
@@ -7145,7 +7135,7 @@ void VR_AGP_Begin (float act)
 		qc::VR_SoundVaried (G->self, G->TRUE_, game::Str (w), 1.0f, G->TRUE_);
 	}
 	// vr_agp_act();
-	qc::vr_agp_act ();
+	game::playFrame (G->vr_agp_act);
 	// };
 }
 
@@ -7226,7 +7216,7 @@ void VR_AGP_Shove ()
 	}
 	qc::VR_AG_Log (game::Str (QI (bi::sprintf (qstr::agp_shove_starts_s, ternary).bits ())));
 	// vr_agp_act();
-	qc::vr_agp_act ();
+	game::playFrame (G->vr_agp_act);
 	// };
 }
 
@@ -7274,7 +7264,7 @@ void VR_AGP_Cast ()
 	}
 	qc::VR_AG_Log (game::Str (QI (bi::sprintf (qstr::agp_casting_s, ternary).bits ())));
 	// vr_agp_act();
-	qc::vr_agp_act ();
+	game::playFrame (G->vr_agp_act);
 	// };
 }
 
@@ -7752,6 +7742,17 @@ void VR_AGP_Demo (Ent g_, float c)
 	// self = oldself;
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_vr_armedgrunt_pose[] = {
+	// vr_armedgrunt_pose.qc:3045
+	{fnum::vr_agp_act, 0, fnum::vr_agp_act, [] (Ent) { qc::VR_AGP_Frame (); }},
+};
+// clang-format on
+extern const game::FrameTable vr_armedgrunt_pose_frames {frames_vr_armedgrunt_pose,
+                                                         (int)Q_COUNTOF (frames_vr_armedgrunt_pose)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -8212,12 +8213,6 @@ void VR_AGP_Spawn ()
 {
 	float* const qg = qcvm->globals;
 	qc::VR_AGP_Spawn (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void vr_agp_act ()
-{
-	float* const qg = qcvm->globals;
-	qc::vr_agp_act ();
 	QCPP_DONEG ();
 }
 void VR_AGP_Begin ()

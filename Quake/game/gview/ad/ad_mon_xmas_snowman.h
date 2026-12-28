@@ -54,45 +54,17 @@ struct qgv_ad_ad_mon_xmas_snowman
 	game::Fn ad_SnowmanCheckAttack; // 26616
 	int _26617[8082];
 	game::Fn ad_snowm_stand1; // 34699
-	game::Fn ad_snowm_stand2; // 34700
-	game::Fn ad_snowm_stand3; // 34701
-	game::Fn ad_snowm_stand4; // 34702
-	game::Fn ad_snowm_stand5; // 34703
-	game::Fn ad_snowm_stand6; // 34704
-	game::Fn ad_snowm_stand7; // 34705
-	game::Fn ad_snowm_stand8; // 34706
+	int _34700[7];
 	game::Fn ad_snowm_walk1; // 34707
-	game::Fn ad_snowm_walk2; // 34708
-	game::Fn ad_snowm_walk3; // 34709
-	game::Fn ad_snowm_walk4; // 34710
-	game::Fn ad_snowm_walk5; // 34711
-	game::Fn ad_snowm_walk6; // 34712
-	game::Fn ad_snowm_walk7; // 34713
-	game::Fn ad_snowm_walk8; // 34714
+	int _34708[7];
 	game::Fn ad_snowm_run1; // 34715
-	game::Fn ad_snowm_run2; // 34716
-	game::Fn ad_snowm_run3; // 34717
-	game::Fn ad_snowm_run4; // 34718
-	game::Fn ad_snowm_run5; // 34719
-	game::Fn ad_snowm_run6; // 34720
-	game::Fn ad_snowm_run7; // 34721
-	game::Fn ad_snowm_run8; // 34722
-	int _34723[1];
+	int _34716[8];
 	game::Fn ad_snowm_claw1; // 34724
-	game::Fn ad_snowm_claw2; // 34725
-	game::Fn ad_snowm_claw3; // 34726
-	game::Fn ad_snowm_claw4; // 34727
-	game::Fn ad_snowm_claw5; // 34728
-	int _34729[1];
+	int _34725[5];
 	game::Fn ad_snowm_nail1; // 34730
-	game::Fn ad_snowm_nail2; // 34731
-	game::Fn ad_snowm_nail3; // 34732
-	game::Fn ad_snowm_nail4; // 34733
-	game::Fn ad_snowm_nail5; // 34734
-	int _34735[1];
-	game::Fn ad_snowm_pain2; // 34736
-	game::Fn ad_snowm_pain3; // 34737
-	game::Fn ad_snowm_pain4; // 34738
+	int _34731[4];
+	game::Fn ad_snowm_pain1; // 34735
+	int _34736[3];
 	game::Fn ad_snowm_pain; // 34739
 	int _34740[1];
 	game::Fn ad_snowm_die; // 34741

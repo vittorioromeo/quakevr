@@ -76,245 +76,53 @@ struct qgv_ad_ad_mon_dfury
 	game::Fn ad_dfury_magic; // 30135
 	int _30136[2];
 	game::Fn ad_dfury_standB1; // 30138
-	game::Fn ad_dfury_standB2; // 30139
-	game::Fn ad_dfury_standB3; // 30140
-	game::Fn ad_dfury_standB4; // 30141
-	game::Fn ad_dfury_standB5; // 30142
-	game::Fn ad_dfury_standB6; // 30143
-	game::Fn ad_dfury_standB7; // 30144
-	game::Fn ad_dfury_standB8; // 30145
-	game::Fn ad_dfury_standB9; // 30146
-	game::Fn ad_dfury_standB10; // 30147
-	game::Fn ad_dfury_standB11; // 30148
-	game::Fn ad_dfury_standB12; // 30149
+	int _30139[11];
 	game::Fn ad_dfury_standC1; // 30150
-	game::Fn ad_dfury_standC2; // 30151
-	game::Fn ad_dfury_standC3; // 30152
-	game::Fn ad_dfury_standC4; // 30153
-	game::Fn ad_dfury_standC5; // 30154
-	game::Fn ad_dfury_standC6; // 30155
-	game::Fn ad_dfury_standC7; // 30156
-	game::Fn ad_dfury_standC8; // 30157
-	game::Fn ad_dfury_standC9; // 30158
-	game::Fn ad_dfury_standC10; // 30159
-	game::Fn ad_dfury_standC11; // 30160
-	game::Fn ad_dfury_standC12; // 30161
-	game::Fn ad_dfury_standC13; // 30162
-	game::Fn ad_dfury_standC14; // 30163
-	game::Fn ad_dfury_standC15; // 30164
-	game::Fn ad_dfury_standC16; // 30165
-	game::Fn ad_dfury_standC17; // 30166
-	game::Fn ad_dfury_standC18; // 30167
-	game::Fn ad_dfury_standC19; // 30168
-	game::Fn ad_dfury_standC20; // 30169
+	int _30151[19];
 	game::Fn ad_dfury_standRL1; // 30170
-	game::Fn ad_dfury_standRL2; // 30171
-	game::Fn ad_dfury_standRL3; // 30172
-	game::Fn ad_dfury_standRL4; // 30173
-	game::Fn ad_dfury_standRL5; // 30174
-	game::Fn ad_dfury_standRL6; // 30175
-	game::Fn ad_dfury_standRL7; // 30176
-	game::Fn ad_dfury_standR1; // 30177
-	game::Fn ad_dfury_standR2; // 30178
-	game::Fn ad_dfury_standR3; // 30179
-	game::Fn ad_dfury_standR4; // 30180
-	game::Fn ad_dfury_standR5; // 30181
-	game::Fn ad_dfury_standR6; // 30182
-	game::Fn ad_dfury_standR7; // 30183
-	game::Fn ad_dfury_standR8; // 30184
-	game::Fn ad_dfury_standR9; // 30185
-	game::Fn ad_dfury_standR10; // 30186
-	game::Fn ad_dfury_standR11; // 30187
-	game::Fn ad_dfury_standR12; // 30188
+	int _30171[18];
 	game::Fn ad_dfury_standLR1; // 30189
-	game::Fn ad_dfury_standLR2; // 30190
-	game::Fn ad_dfury_standLR3; // 30191
-	game::Fn ad_dfury_standLR4; // 30192
-	game::Fn ad_dfury_standLR5; // 30193
-	game::Fn ad_dfury_standLR6; // 30194
-	game::Fn ad_dfury_standLR7; // 30195
-	game::Fn ad_dfury_standL2; // 30196
-	game::Fn ad_dfury_standL3; // 30197
-	game::Fn ad_dfury_standL4; // 30198
-	game::Fn ad_dfury_standL5; // 30199
-	game::Fn ad_dfury_standL6; // 30200
-	game::Fn ad_dfury_standL7; // 30201
-	game::Fn ad_dfury_standL8; // 30202
-	game::Fn ad_dfury_standL9; // 30203
-	game::Fn ad_dfury_standL10; // 30204
-	game::Fn ad_dfury_standL11; // 30205
-	game::Fn ad_dfury_standL12; // 30206
+	int _30190[17];
 	game::Fn ad_dfury_walk1; // 30207
-	game::Fn ad_dfury_walk2; // 30208
-	game::Fn ad_dfury_walk3; // 30209
-	game::Fn ad_dfury_walk4; // 30210
-	game::Fn ad_dfury_walk5; // 30211
-	game::Fn ad_dfury_walk6; // 30212
-	game::Fn ad_dfury_walk7; // 30213
-	game::Fn ad_dfury_walk8; // 30214
-	game::Fn ad_dfury_walk9; // 30215
-	game::Fn ad_dfury_walk10; // 30216
-	game::Fn ad_dfury_walk11; // 30217
-	game::Fn ad_dfury_walk12; // 30218
-	game::Fn ad_dfury_walk13; // 30219
-	game::Fn ad_dfury_walk14; // 30220
+	int _30208[13];
 	game::Fn ad_dfury_run1; // 30221
-	game::Fn ad_dfury_run2; // 30222
-	game::Fn ad_dfury_run3; // 30223
-	game::Fn ad_dfury_run4; // 30224
-	game::Fn ad_dfury_run5; // 30225
-	game::Fn ad_dfury_run6; // 30226
+	int _30222[5];
 	game::Fn ad_dfury_slice1; // 30227
-	game::Fn ad_dfury_slice2; // 30228
-	game::Fn ad_dfury_slice3; // 30229
-	game::Fn ad_dfury_slice4; // 30230
-	game::Fn ad_dfury_slice5; // 30231
-	game::Fn ad_dfury_slice6; // 30232
-	game::Fn ad_dfury_slice7; // 30233
-	game::Fn ad_dfury_slice8; // 30234
-	game::Fn ad_dfury_slice9; // 30235
-	game::Fn ad_dfury_slice10; // 30236
-	game::Fn ad_dfury_slice11; // 30237
-	int _30238[1];
-	game::Fn ad_dfury_smash2; // 30239
-	game::Fn ad_dfury_smash3; // 30240
-	game::Fn ad_dfury_smash4; // 30241
-	game::Fn ad_dfury_smash5; // 30242
-	game::Fn ad_dfury_smash6; // 30243
-	game::Fn ad_dfury_smash7; // 30244
-	game::Fn ad_dfury_smash8; // 30245
-	game::Fn ad_dfury_smash9; // 30246
-	game::Fn ad_dfury_smash10; // 30247
-	game::Fn ad_dfury_smash11; // 30248
+	int _30228[10];
+	game::Fn ad_dfury_smash1; // 30238
+	int _30239[10];
 	game::Fn ad_dfury_lswing3; // 30249
-	int _30250[1];
+	game::Fn ad_dfury_rswing1; // 30250
 	game::Fn ad_dfury_rswing3; // 30251
-	game::Fn ad_dfury_rswing4; // 30252
-	game::Fn ad_dfury_rswing5; // 30253
-	game::Fn ad_dfury_rswing6; // 30254
-	game::Fn ad_dfury_rswing7; // 30255
-	game::Fn ad_dfury_rswing8; // 30256
-	int _30257[1];
-	game::Fn ad_dfury_lswing4; // 30258
-	game::Fn ad_dfury_lswing5; // 30259
-	game::Fn ad_dfury_lswing6; // 30260
-	game::Fn ad_dfury_lswing7; // 30261
-	game::Fn ad_dfury_lswing8; // 30262
+	int _30252[5];
+	game::Fn ad_dfury_lswing1; // 30257
+	int _30258[5];
 	game::Fn ad_dfury_JumpTouch; // 30263
 	game::Fn ad_dfury_lunge1; // 30264
-	game::Fn ad_dfury_lunge2; // 30265
-	game::Fn ad_dfury_lunge3; // 30266
+	int _30265[2];
 	game::Fn ad_dfury_lunge4; // 30267
-	game::Fn ad_dfury_lunge5; // 30268
-	game::Fn ad_dfury_lunge6; // 30269
-	game::Fn ad_dfury_lunge7; // 30270
-	game::Fn ad_dfury_lunge8; // 30271
+	int _30268[4];
 	game::Fn ad_dfury_lunge9; // 30272
-	game::Fn ad_dfury_lunge10; // 30273
-	game::Fn ad_dfury_lunge11; // 30274
-	game::Fn ad_dfury_lunge12; // 30275
-	game::Fn ad_dfury_lunge13; // 30276
-	game::Fn ad_dfury_lunge14; // 30277
-	game::Fn ad_dfury_lunge15; // 30278
+	int _30273[6];
 	game::Fn ad_dfury_watk1; // 30279
-	game::Fn ad_dfury_watk3; // 30280
-	game::Fn ad_dfury_watk4; // 30281
-	game::Fn ad_dfury_watk5; // 30282
-	game::Fn ad_dfury_watk6; // 30283
-	game::Fn ad_dfury_watk7; // 30284
-	game::Fn ad_dfury_watk8; // 30285
-	game::Fn ad_dfury_watk9; // 30286
-	game::Fn ad_dfury_watk10; // 30287
-	game::Fn ad_dfury_watk11; // 30288
-	game::Fn ad_dfury_watk12; // 30289
-	game::Fn ad_dfury_watk13; // 30290
-	game::Fn ad_dfury_watk14; // 30291
-	game::Fn ad_dfury_watk15; // 30292
-	game::Fn ad_dfury_watk16; // 30293
-	game::Fn ad_dfury_watk17; // 30294
-	game::Fn ad_dfury_watk18; // 30295
-	game::Fn ad_dfury_watk19; // 30296
-	game::Fn ad_dfury_watk20; // 30297
-	game::Fn ad_dfury_watk21; // 30298
-	game::Fn ad_dfury_watk22; // 30299
+	int _30280[20];
 	game::Fn ad_dfury_melee; // 30300
 	int _30301[2];
 	game::Fn ad_dfury_attachment_finish; // 30303
-	int _30304[3];
-	game::Fn ad_dfury_magica2; // 30307
-	game::Fn ad_dfury_magica3; // 30308
-	game::Fn ad_dfury_magica4; // 30309
-	game::Fn ad_dfury_magica5; // 30310
-	game::Fn ad_dfury_magica6; // 30311
-	game::Fn ad_dfury_magica7; // 30312
-	game::Fn ad_dfury_magica8; // 30313
-	game::Fn ad_dfury_magica9; // 30314
-	game::Fn ad_dfury_magica10; // 30315
-	game::Fn ad_dfury_magica11; // 30316
-	game::Fn ad_dfury_magica12; // 30317
-	game::Fn ad_dfury_magica13; // 30318
-	game::Fn ad_dfury_magica14; // 30319
-	game::Fn ad_dfury_magica15; // 30320
-	int _30321[1];
-	game::Fn ad_dfury_magicb2; // 30322
-	game::Fn ad_dfury_magicb3; // 30323
-	game::Fn ad_dfury_magicb4; // 30324
-	game::Fn ad_dfury_magicb5; // 30325
-	game::Fn ad_dfury_magicb6; // 30326
-	game::Fn ad_dfury_magicb7; // 30327
-	game::Fn ad_dfury_magicb8; // 30328
-	game::Fn ad_dfury_magicb9; // 30329
-	game::Fn ad_dfury_magicb10; // 30330
-	game::Fn ad_dfury_magicb11; // 30331
-	game::Fn ad_dfury_magicb12; // 30332
-	game::Fn ad_dfury_magicb13; // 30333
-	int _30334[1];
-	game::Fn ad_dfury_painA2; // 30335
-	game::Fn ad_dfury_painA3; // 30336
-	game::Fn ad_dfury_painA4; // 30337
-	game::Fn ad_dfury_painA5; // 30338
-	int _30339[1];
-	game::Fn ad_dfury_painD2; // 30340
-	game::Fn ad_dfury_painD3; // 30341
-	game::Fn ad_dfury_painD4; // 30342
-	game::Fn ad_dfury_painD5; // 30343
-	game::Fn ad_dfury_painD6; // 30344
-	game::Fn ad_dfury_painD7; // 30345
-	game::Fn ad_dfury_painD8; // 30346
-	game::Fn ad_dfury_painD9; // 30347
-	game::Fn ad_dfury_painD10; // 30348
-	game::Fn ad_dfury_painD11; // 30349
+	int _30304[2];
+	game::Fn ad_dfury_magica1; // 30306
+	int _30307[14];
+	game::Fn ad_dfury_magicb1; // 30321
+	int _30322[12];
+	game::Fn ad_dfury_painA1; // 30334
+	int _30335[4];
+	game::Fn ad_dfury_painD1; // 30339
+	int _30340[10];
 	game::Fn ad_dfury_pain; // 30350
-	int _30351[1];
-	game::Fn ad_dfury_die2; // 30352
-	game::Fn ad_dfury_die3; // 30353
-	game::Fn ad_dfury_die4; // 30354
-	game::Fn ad_dfury_die5; // 30355
-	game::Fn ad_dfury_die6; // 30356
-	game::Fn ad_dfury_die7; // 30357
-	game::Fn ad_dfury_die8; // 30358
-	game::Fn ad_dfury_die9; // 30359
-	game::Fn ad_dfury_die10; // 30360
-	game::Fn ad_dfury_die11; // 30361
-	game::Fn ad_dfury_die12; // 30362
-	game::Fn ad_dfury_die13; // 30363
-	game::Fn ad_dfury_die14; // 30364
-	game::Fn ad_dfury_die15; // 30365
-	game::Fn ad_dfury_die16; // 30366
-	int _30367[1];
-	game::Fn ad_dfury_dieb2; // 30368
-	game::Fn ad_dfury_dieb3; // 30369
-	game::Fn ad_dfury_dieb4; // 30370
-	game::Fn ad_dfury_dieb5; // 30371
-	game::Fn ad_dfury_dieb6; // 30372
-	game::Fn ad_dfury_dieb7; // 30373
-	game::Fn ad_dfury_dieb8; // 30374
-	game::Fn ad_dfury_dieb9; // 30375
-	game::Fn ad_dfury_dieb10; // 30376
-	game::Fn ad_dfury_dieb11; // 30377
-	game::Fn ad_dfury_dieb12; // 30378
-	game::Fn ad_dfury_dieb13; // 30379
-	game::Fn ad_dfury_dieb14; // 30380
+	game::Fn ad_dfury_die1; // 30351
+	int _30352[15];
+	game::Fn ad_dfury_dieb1; // 30367
+	int _30368[13];
 	game::Fn ad_dfury_die; // 30381
 };
 

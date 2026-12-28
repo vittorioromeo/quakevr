@@ -55,7 +55,9 @@ struct qgv_vr_mg3_monsters_test
 	game::Fn hknight_run1; // 19004
 	int _19005[135];
 	game::Fn hknight_pain; // 19140
-	int _19141[954];
+	int _19141[167];
+	game::Fn ogre_nail1; // 19308
+	int _19309[786];
 	game::Fn zombie_die; // 20095
 	int _20096[2068];
 	float vr_mg3_infected_turned; // 22164
@@ -75,7 +77,9 @@ struct qgv_vr_mg3_monsters_test
 	int MG3_RKNIGHT_MDL_; // 22271
 	int MG3_DIAMOND_MDL_; // 22272
 	float vr_mg3_diamonds; // 22273
-	int _22274[131];
+	int _22274[118];
+	game::Fn rknight_magicc1; // 22392
+	int _22393[12];
 	float mg3mt_step; // 22405
 	float mg3mt_next; // 22406
 	game::Ent mg3mt_m1; // 22407

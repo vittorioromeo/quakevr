@@ -363,390 +363,50 @@ glm::vec3 ad_turretb_ai_face (Ent self, float ad_halfspeed)
 }
 
 // ad/ad_mon_turretbal.qc:250
-void ad_turretb_idleA1 ()
+static void ad_turretb_idleA1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA1);
 	// void() ad_turretb_idleA1 =[ $wakeup2, ad_turretb_idleA2 ] {ad_ai_stand();
-	game::self ().state (12.0f, G->ad_turretb_idleA2);
 	qc::ad_ai_stand ();
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle1.wav", 1, ad_ATTN_NORM);};
 	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::turretb_barrel_idle1_wav, 1.0f, G->TRUE_);
-}
-
-// ad/ad_mon_turretbal.qc:253
-void ad_turretb_idleA2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA2);
-	// void() ad_turretb_idleA2 =[ $wakeup4, ad_turretb_idleA3 ] {ad_ai_stand(); };
-	game::self ().state (14.0f, G->ad_turretb_idleA3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:254
-void ad_turretb_idleA3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA3);
-	// void() ad_turretb_idleA3 =[ $wakeup6, ad_turretb_idleA4 ] {ad_ai_stand(); };
-	game::self ().state (16.0f, G->ad_turretb_idleA4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:255
-void ad_turretb_idleA4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA4);
-	// void() ad_turretb_idleA4 =[ $wakeup8, ad_turretb_idleA5 ] {ad_ai_stand(); };
-	game::self ().state (18.0f, G->ad_turretb_idleA5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:256
-void ad_turretb_idleA5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA5);
-	// void() ad_turretb_idleA5 =[ $wakeup7, ad_turretb_idleA6 ] {ad_ai_stand(); };
-	game::self ().state (17.0f, G->ad_turretb_idleA6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:257
-void ad_turretb_idleA6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA6);
-	// void() ad_turretb_idleA6 =[ $wakeup6, ad_turretb_idleA7 ] {ad_ai_stand(); };
-	game::self ().state (16.0f, G->ad_turretb_idleA7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:258
-void ad_turretb_idleA7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA7);
-	// void() ad_turretb_idleA7 =[ $wakeup5, ad_turretb_idleA8 ] {ad_ai_stand(); };
-	game::self ().state (15.0f, G->ad_turretb_idleA8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:259
-void ad_turretb_idleA8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA8);
-	// void() ad_turretb_idleA8 =[ $wakeup4, ad_turretb_idleA9 ] {ad_ai_stand(); };
-	game::self ().state (14.0f, G->ad_turretb_idleA9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:260
-void ad_turretb_idleA9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA9);
-	// void() ad_turretb_idleA9 =[ $wakeup3, ad_turretb_idleA10 ] {ad_ai_stand(); };
-	game::self ().state (13.0f, G->ad_turretb_idleA10);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:261
-void ad_turretb_idleA10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA10);
-	// void() ad_turretb_idleA10 =[ $wakeup2, ad_turretb_idle1 ] {ad_ai_stand(); };
-	game::self ().state (12.0f, G->ad_turretb_idle1);
-	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_turretbal.qc:265
-void ad_turretb_idleB1 ()
+static void ad_turretb_idleB1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB1);
 	// void() ad_turretb_idleB1 =[ $idleB1, ad_turretb_idleB2 ] {ad_ai_stand();
-	game::self ().state (59.0f, G->ad_turretb_idleB2);
 	qc::ad_ai_stand ();
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle1.wav", 1, ad_ATTN_NORM);};
 	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::turretb_barrel_idle1_wav, 1.0f, G->TRUE_);
 }
 
-// ad/ad_mon_turretbal.qc:268
-void ad_turretb_idleB2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB2);
-	// void() ad_turretb_idleB2 =[ $idleB2, ad_turretb_idleB3 ] {ad_ai_stand(); };
-	game::self ().state (60.0f, G->ad_turretb_idleB3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:269
-void ad_turretb_idleB3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB3);
-	// void() ad_turretb_idleB3 =[ $idleB3, ad_turretb_idleB4 ] {ad_ai_stand(); };
-	game::self ().state (61.0f, G->ad_turretb_idleB4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:270
-void ad_turretb_idleB4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB4);
-	// void() ad_turretb_idleB4 =[ $idleB4, ad_turretb_idleB5 ] {ad_ai_stand(); };
-	game::self ().state (62.0f, G->ad_turretb_idleB5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:271
-void ad_turretb_idleB5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB5);
-	// void() ad_turretb_idleB5 =[ $idleB5, ad_turretb_idleB6 ] {ad_ai_stand(); };
-	game::self ().state (63.0f, G->ad_turretb_idleB6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:272
-void ad_turretb_idleB6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB6);
-	// void() ad_turretb_idleB6 =[ $idleB6, ad_turretb_idleB7 ] {ad_ai_stand(); };
-	game::self ().state (64.0f, G->ad_turretb_idleB7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:273
-void ad_turretb_idleB7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB7);
-	// void() ad_turretb_idleB7 =[ $idleB7, ad_turretb_idleB8 ] {ad_ai_stand(); };
-	game::self ().state (65.0f, G->ad_turretb_idleB8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:274
-void ad_turretb_idleB8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB8);
-	// void() ad_turretb_idleB8 =[ $idleB8, ad_turretb_idleB9 ] {ad_ai_stand(); };
-	game::self ().state (66.0f, G->ad_turretb_idleB9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:275
-void ad_turretb_idleB9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB9);
-	// void() ad_turretb_idleB9 =[ $idleB9, ad_turretb_idleB10 ] {ad_ai_stand(); };
-	game::self ().state (67.0f, G->ad_turretb_idleB10);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:276
-void ad_turretb_idleB10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB10);
-	// void() ad_turretb_idleB10 =[ $idleB10, ad_turretb_idle1 ] {ad_ai_stand(); };
-	game::self ().state (68.0f, G->ad_turretb_idle1);
-	qc::ad_ai_stand ();
-}
-
 // ad/ad_mon_turretbal.qc:280
-void ad_turretb_idleC1 ()
+static void ad_turretb_idleC1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC1);
 	// void() ad_turretb_idleC1 =[ $idleC1, ad_turretb_idleC2 ] {ad_ai_stand();
-	game::self ().state (69.0f, G->ad_turretb_idleC2);
 	qc::ad_ai_stand ();
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle2.wav", 1, ad_ATTN_NORM);};
 	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::turretb_barrel_idle2_wav, 1.0f, G->TRUE_);
-}
-
-// ad/ad_mon_turretbal.qc:283
-void ad_turretb_idleC2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC2);
-	// void() ad_turretb_idleC2 =[ $idleC2, ad_turretb_idleC3 ] {ad_ai_stand(); };
-	game::self ().state (70.0f, G->ad_turretb_idleC3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:284
-void ad_turretb_idleC3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC3);
-	// void() ad_turretb_idleC3 =[ $idleC3, ad_turretb_idleC4 ] {ad_ai_stand(); };
-	game::self ().state (71.0f, G->ad_turretb_idleC4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:285
-void ad_turretb_idleC4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC4);
-	// void() ad_turretb_idleC4 =[ $idleC4, ad_turretb_idleC5 ] {ad_ai_stand(); };
-	game::self ().state (72.0f, G->ad_turretb_idleC5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:286
-void ad_turretb_idleC5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC5);
-	// void() ad_turretb_idleC5 =[ $idleC5, ad_turretb_idleC6 ] {ad_ai_stand(); };
-	game::self ().state (73.0f, G->ad_turretb_idleC6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:287
-void ad_turretb_idleC6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC6);
-	// void() ad_turretb_idleC6 =[ $idleC6, ad_turretb_idleC7 ] {ad_ai_stand(); };
-	game::self ().state (74.0f, G->ad_turretb_idleC7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:288
-void ad_turretb_idleC7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC7);
-	// void() ad_turretb_idleC7 =[ $idleC7, ad_turretb_idle1 ] {ad_ai_stand(); };
-	game::self ().state (75.0f, G->ad_turretb_idle1);
-	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_turretbal.qc:292
-void ad_turretb_idleD1 ()
+static void ad_turretb_idleD1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD1);
 	// void() ad_turretb_idleD1 =[ $idleD1, ad_turretb_idleD2 ] {ad_ai_stand();
-	game::self ().state (76.0f, G->ad_turretb_idleD2);
 	qc::ad_ai_stand ();
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle2.wav", 1, ad_ATTN_NORM);};
 	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::turretb_barrel_idle2_wav, 1.0f, G->TRUE_);
 }
 
-// ad/ad_mon_turretbal.qc:295
-void ad_turretb_idleD2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD2);
-	// void() ad_turretb_idleD2 =[ $idleD2, ad_turretb_idleD3 ] {ad_ai_stand(); };
-	game::self ().state (77.0f, G->ad_turretb_idleD3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:296
-void ad_turretb_idleD3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD3);
-	// void() ad_turretb_idleD3 =[ $idleD3, ad_turretb_idleD4 ] {ad_ai_stand(); };
-	game::self ().state (78.0f, G->ad_turretb_idleD4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:297
-void ad_turretb_idleD4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD4);
-	// void() ad_turretb_idleD4 =[ $idleD4, ad_turretb_idleD5 ] {ad_ai_stand(); };
-	game::self ().state (79.0f, G->ad_turretb_idleD5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:298
-void ad_turretb_idleD5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD5);
-	// void() ad_turretb_idleD5 =[ $idleD5, ad_turretb_idleD6 ] {ad_ai_stand(); };
-	game::self ().state (80.0f, G->ad_turretb_idleD6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:299
-void ad_turretb_idleD6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD6);
-	// void() ad_turretb_idleD6 =[ $idleD6, ad_turretb_idleD7 ] {ad_ai_stand(); };
-	game::self ().state (81.0f, G->ad_turretb_idleD7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:300
-void ad_turretb_idleD7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD7);
-	// void() ad_turretb_idleD7 =[ $idleD7, ad_turretb_idleD8 ] {ad_ai_stand(); };
-	game::self ().state (82.0f, G->ad_turretb_idleD8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:301
-void ad_turretb_idleD8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD8);
-	// void() ad_turretb_idleD8 =[ $idleD8, ad_turretb_idleD9 ] {ad_ai_stand(); };
-	game::self ().state (83.0f, G->ad_turretb_idleD9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:302
-void ad_turretb_idleD9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD9);
-	// void() ad_turretb_idleD9 =[ $idleD9, ad_turretb_idleD10 ] {ad_ai_stand(); };
-	game::self ().state (84.0f, G->ad_turretb_idleD10);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:303
-void ad_turretb_idleD10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD10);
-	// void() ad_turretb_idleD10 =[ $idleD10, ad_turretb_idle1 ] {ad_ai_stand(); };
-	game::self ().state (85.0f, G->ad_turretb_idle1);
-	qc::ad_ai_stand ();
-}
-
 // ad/ad_mon_turretbal.qc:307
-void ad_turretb_idle1 ()
+static void ad_turretb_idle1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle1);
 	// void() ad_turretb_idle1 =[ $wakeup1, ad_turretb_idle2 ] {
-	game::self ().state (11.0f, G->ad_turretb_idle2);
 	// self.state = ad_TURRETB_OPENED;
 	game::self ().set (&qfields::state, G->TRUE_);
 	// ad_turretb_resetorigin();
@@ -758,95 +418,13 @@ void ad_turretb_idle1 ()
 	// };
 }
 
-// ad/ad_mon_turretbal.qc:314
-void ad_turretb_idle2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle2);
-	// void() ad_turretb_idle2 =[ $wakeup1, ad_turretb_idle3 ] { ad_ai_stand(); };
-	game::self ().state (11.0f, G->ad_turretb_idle3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:315
-void ad_turretb_idle3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle3);
-	// void() ad_turretb_idle3 =[ $wakeup1, ad_turretb_idle4 ] { ad_ai_stand(); };
-	game::self ().state (11.0f, G->ad_turretb_idle4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:316
-void ad_turretb_idle4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle4);
-	// void() ad_turretb_idle4 =[ $wakeup1, ad_turretb_idle5 ] { ad_ai_stand(); };
-	game::self ().state (11.0f, G->ad_turretb_idle5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:317
-void ad_turretb_idle5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle5);
-	// void() ad_turretb_idle5 =[ $wakeup1, ad_turretb_idle6 ] { ad_ai_stand(); };
-	game::self ().state (11.0f, G->ad_turretb_idle6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:318
-void ad_turretb_idle6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle6);
-	// void() ad_turretb_idle6 =[ $wakeup1, ad_turretb_idle7 ] { ad_ai_stand(); };
-	game::self ().state (11.0f, G->ad_turretb_idle7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:319
-void ad_turretb_idle7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle7);
-	// void() ad_turretb_idle7 =[ $wakeup1, ad_turretb_idle8 ] { ad_ai_stand(); };
-	game::self ().state (11.0f, G->ad_turretb_idle8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:320
-void ad_turretb_idle8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle8);
-	// void() ad_turretb_idle8 =[ $wakeup1, ad_turretb_idle9 ] { ad_ai_stand(); };
-	game::self ().state (11.0f, G->ad_turretb_idle9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_turretbal.qc:321
-void ad_turretb_idle9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle9);
-	// void() ad_turretb_idle9 =[ $wakeup1, ad_turretb_idle10 ] { ad_ai_stand(); };
-	game::self ().state (11.0f, G->ad_turretb_idle10);
-	qc::ad_ai_stand ();
-}
-
 // ad/ad_mon_turretbal.qc:322
-void ad_turretb_idle10 (Ent self)
+static void ad_turretb_idle10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle10);
+	// void() ad_turretb_idle10 =[ $wakeup1, ad_turretb_idle1 ] {
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
-	// void() ad_turretb_idle10 =[ $wakeup1, ad_turretb_idle1 ] {
-	game::self ().state (11.0f, G->ad_turretb_idle1);
 	// self.ad_idlebusy = ad_FALSE;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION && !self.enemy) {
@@ -867,7 +445,7 @@ void ad_turretb_idle10 (Ent self)
 		// while (self.lefty == self.lip) { self.lefty = rint(random()*4);}
 		for (;;)
 		{
-			frame.loop ();
+			QCPP_LOOP ();
 			if (!(self->lefty == self->lip))
 				break;
 			self.set (&qfields::lefty, qbi::rint (qbi::random () * 4.0f));
@@ -902,13 +480,10 @@ void ad_turretb_idle10 (Ent self)
 }
 
 // ad/ad_mon_turretbal.qc:343
-void ad_turretb_opening1 ()
+static void ad_turretb_opening1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening1);
-	const Ent self = game::self ();
 	// void() ad_turretb_opening1 = [ $move1, ad_turretb_opening2 ] {
-	self.state (1.0f, G->ad_turretb_opening2);
 	// self.state = ad_TURRETB_OPENING;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle2.wav", 1, ad_ATTN_NORM);
@@ -921,67 +496,11 @@ void ad_turretb_opening1 ()
 	// };
 }
 
-// ad/ad_mon_turretbal.qc:350
-void ad_turretb_opening2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening2);
-	// void() ad_turretb_opening2 = [ $move2, ad_turretb_opening3 ] {};
-	game::self ().state (2.0f, G->ad_turretb_opening3);
-}
-
-// ad/ad_mon_turretbal.qc:351
-void ad_turretb_opening3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening3);
-	// void() ad_turretb_opening3 = [ $move3, ad_turretb_opening4 ] {};
-	game::self ().state (3.0f, G->ad_turretb_opening4);
-}
-
-// ad/ad_mon_turretbal.qc:352
-void ad_turretb_opening4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening4);
-	// void() ad_turretb_opening4 = [ $move4, ad_turretb_opening5 ] {};
-	game::self ().state (4.0f, G->ad_turretb_opening5);
-}
-
-// ad/ad_mon_turretbal.qc:353
-void ad_turretb_opening5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening5);
-	// void() ad_turretb_opening5 = [ $move5, ad_turretb_opening6 ] {};
-	game::self ().state (5.0f, G->ad_turretb_opening6);
-}
-
-// ad/ad_mon_turretbal.qc:354
-void ad_turretb_opening6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening6);
-	// void() ad_turretb_opening6 = [ $move6, ad_turretb_opening7 ] {};
-	game::self ().state (6.0f, G->ad_turretb_opening7);
-}
-
-// ad/ad_mon_turretbal.qc:355
-void ad_turretb_opening7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening7);
-	// void() ad_turretb_opening7 = [ $move7, ad_turretb_opening8 ] {};
-	game::self ().state (7.0f, G->ad_turretb_opening8);
-}
-
 // ad/ad_mon_turretbal.qc:356
-void ad_turretb_opening8 (Ent self)
+static void ad_turretb_opening8_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening8);
 	// void() ad_turretb_opening8 = [ $move9, ad_turretb_wakeup ] {
-	self.state (9.0f, G->ad_turretb_wakeup);
 	// self.state = ad_TURRETB_OPENED;
 	self.set (&qfields::state, G->TRUE_);
 	// self.takedamage = ad_DAMAGE_AIM;
@@ -999,12 +518,10 @@ void ad_turretb_opening8 (Ent self)
 }
 
 // ad/ad_mon_turretbal.qc:370
-void ad_turretb_wakeup (Ent self)
+static void ad_turretb_wakeup_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_wakeup);
 	// void() ad_turretb_wakeup =[ $wakeup4, ad_turretb_wakeup2 ] {
-	self.state (14.0f, G->ad_turretb_wakeup2);
 	// self.ad_attack_timer = time + self.waitmin;
 	self.set (&qfields::ad_attack_timer, G->time + self->waitmin);
 	// self.state = ad_TURRETB_BARREL;
@@ -1016,45 +533,12 @@ void ad_turretb_wakeup (Ent self)
 	// };
 }
 
-// ad/ad_mon_turretbal.qc:379
-void ad_turretb_wakeup2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_wakeup2);
-	// void() ad_turretb_wakeup2 =[ $wakeup6, ad_turretb_wakeup3 ] {self.angles = ad_turretb_ai_face(ad_TRUE);};
-	self.state (16.0f, G->ad_turretb_wakeup3);
-	self.set (&qfields::angles, qc::ad_turretb_ai_face (self, G->TRUE_));
-}
-
-// ad/ad_mon_turretbal.qc:380
-void ad_turretb_wakeup3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_wakeup3);
-	// void() ad_turretb_wakeup3 =[ $wakeup8, ad_turretb_wakeup4 ] {self.angles = ad_turretb_ai_face(ad_TRUE);};
-	self.state (18.0f, G->ad_turretb_wakeup4);
-	self.set (&qfields::angles, qc::ad_turretb_ai_face (self, G->TRUE_));
-}
-
-// ad/ad_mon_turretbal.qc:381
-void ad_turretb_wakeup4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_wakeup4);
-	// void() ad_turretb_wakeup4 =[ $wakeup10, ad_turretb_combat ] {self.angles = ad_turretb_ai_face(ad_FALSE);};
-	self.state (20.0f, G->ad_turretb_combat);
-	self.set (&qfields::angles, qc::ad_turretb_ai_face (self, G->cVR_OffHand));
-}
-
 // ad/ad_mon_turretbal.qc:386
-void ad_turretb_closed ()
+static void ad_turretb_closed_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closed);
-	const Ent self = game::self ();
-	int t0;
 	// void() ad_turretb_closed = [ $move1, ad_turretb_closed ] {
-	self.state (1.0f, G->ad_turretb_closed);
+	int t0;
 	// self.state = ad_TURRETB_CLOSED;
 	self.set (&qfields::state, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;
@@ -1124,12 +608,10 @@ void ad_turretb_closed ()
 }
 
 // ad/ad_mon_turretbal.qc:433
-void ad_turretb_return (Ent self)
+static void ad_turretb_return_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_return);
 	// void() ad_turretb_return =[ $wakeup8, ad_turretb_return2 ] {
-	self.state (18.0f, G->ad_turretb_return2);
 	// self.state = ad_TURRETB_BARREL;
 	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_turretb_ai_return();
@@ -1139,33 +621,11 @@ void ad_turretb_return (Ent self)
 	// };
 }
 
-// ad/ad_mon_turretbal.qc:439
-void ad_turretb_return2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_return2);
-	// void() ad_turretb_return2 =[ $wakeup6, ad_turretb_return3 ] {ad_turretb_ai_return();};
-	self.state (16.0f, G->ad_turretb_return3);
-	qc::ad_turretb_ai_return (self);
-}
-
-// ad/ad_mon_turretbal.qc:440
-void ad_turretb_return3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_return3);
-	// void() ad_turretb_return3 =[ $wakeup4, ad_turretb_return4 ] {ad_turretb_ai_return();};
-	self.state (14.0f, G->ad_turretb_return4);
-	qc::ad_turretb_ai_return (self);
-}
-
 // ad/ad_mon_turretbal.qc:441
-void ad_turretb_return4 (Ent self)
+static void ad_turretb_return4_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_return4);
 	// void() ad_turretb_return4 =[ $wakeup2, ad_turretb_closing1 ] {
-	self.state (12.0f, G->ad_turretb_closing1);
 	// self.angles = self.finalangle;
 	self.set (&qfields::angles, self->finalangle);
 	// self.fixangle = ad_TRUE;
@@ -1174,12 +634,10 @@ void ad_turretb_return4 (Ent self)
 }
 
 // ad/ad_mon_turretbal.qc:450
-void ad_turretb_closing1 (Ent self)
+static void ad_turretb_closing1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing1);
 	// void() ad_turretb_closing1 = [ $move8, ad_turretb_closing2 ] {
-	self.state (8.0f, G->ad_turretb_closing2);
 	// self.state = ad_TURRETB_CLOSING;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// self.takedamage = ad_DAMAGE_NO;
@@ -1191,50 +649,11 @@ void ad_turretb_closing1 (Ent self)
 	// };
 }
 
-// ad/ad_mon_turretbal.qc:458
-void ad_turretb_closing2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing2);
-	// void() ad_turretb_closing2 = [ $move7, ad_turretb_closing3 ] {};
-	game::self ().state (7.0f, G->ad_turretb_closing3);
-}
-
-// ad/ad_mon_turretbal.qc:459
-void ad_turretb_closing3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing3);
-	// void() ad_turretb_closing3 = [ $move6, ad_turretb_closing4 ] {};
-	game::self ().state (6.0f, G->ad_turretb_closing4);
-}
-
-// ad/ad_mon_turretbal.qc:460
-void ad_turretb_closing4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing4);
-	// void() ad_turretb_closing4 = [ $move5, ad_turretb_closing5 ] {};
-	game::self ().state (5.0f, G->ad_turretb_closing5);
-}
-
-// ad/ad_mon_turretbal.qc:461
-void ad_turretb_closing5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing5);
-	// void() ad_turretb_closing5 = [ $move4, ad_turretb_closing6 ] {};
-	game::self ().state (4.0f, G->ad_turretb_closing6);
-}
-
 // ad/ad_mon_turretbal.qc:462
-void ad_turretb_closing6 ()
+static void ad_turretb_closing6_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing6);
-	const Ent self = game::self ();
 	// void() ad_turretb_closing6 = [ $move3, ad_turretb_closing7 ] {
-	self.state (3.0f, G->ad_turretb_closing7);
 	// if (self.ad_turretclosing != "") ad_trigger_strs(self.ad_turretclosing, self.ad_oldenemy);
 	if (QI (QCPP_SNE (self->ad_turretclosing, qstr::empty)))
 	{
@@ -1245,23 +664,12 @@ void ad_turretb_closing6 ()
 	// };
 }
 
-// ad/ad_mon_turretbal.qc:466
-void ad_turretb_closing7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing7);
-	// void() ad_turretb_closing7 = [ $move2, ad_turretb_closing8 ] {};
-	game::self ().state (2.0f, G->ad_turretb_closing8);
-}
-
 // ad/ad_mon_turretbal.qc:467
-void ad_turretb_closing8 (Ent self)
+static void ad_turretb_closing8_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing8);
-	float t0;
 	// void() ad_turretb_closing8 = [ $move1, ad_turretb_closed ] {
-	self.state (1.0f, G->ad_turretb_closed);
+	float t0;
 	// self.ad_attack_timer = time + self.ad_waitmin2 + (random() * self.ad_waitmin2);
 	t0 = G->time + self->ad_waitmin2;
 	F (OFS_RETURN) = qbi::random ();
@@ -1290,27 +698,25 @@ void ad_turretb_stand ()
 	// if (self.state == ad_TURRETB_CLOSED) ad_turretb_closed();
 	if (E (G->self)->state == G->cVR_OffHand)
 	{
-		qc::ad_turretb_closed ();
+		game::playFrame (G->ad_turretb_closed);
 		// };
 		return;
 	}
 	// else if (self.state == ad_TURRETB_OPENED) ad_turretb_idle1();
 	if (E (G->self)->state == G->TRUE_)
 	{
-		qc::ad_turretb_idle1 ();
+		game::playFrame (G->ad_turretb_idle1);
 	}
 	// };
 }
 
 // ad/ad_mon_turretbal.qc:491
-void ad_turretb_combat ()
+static void ad_turretb_combat_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_combat);
+	// void() ad_turretb_combat =[ $run1, ad_turretb_combat ] {
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
-	// void() ad_turretb_combat =[ $run1, ad_turretb_combat ] {
-	game::self ().state (21.0f, G->ad_turretb_combat);
 	// self.state = ad_TURRETB_COMBAT;
 	game::self ().set (&qfields::state, G->AID_LAVA_NAILS_);
 	// ad_turretb_resetorigin();
@@ -1330,7 +736,7 @@ void ad_turretb_combat ()
 		game::self ().set (&qfields::goalentity, G->world);
 		game::self ().set (&qfields::enemy, G->world);
 		// ad_turretb_return();
-		qc::ad_turretb_return (game::self ());
+		game::playFrame (G->ad_turretb_return);
 		// };
 		return;
 	}
@@ -1358,21 +764,21 @@ void ad_turretb_run ()
 	// if (self.state == ad_TURRETB_CLOSED) ad_turretb_opening1();
 	if (E (G->self)->state == G->cVR_OffHand)
 	{
-		qc::ad_turretb_opening1 ();
+		game::playFrame (G->ad_turretb_opening1);
 		// };
 		return;
 	}
 	// else if (self.state == ad_TURRETB_OPENED) ad_turretb_wakeup();
 	if (E (G->self)->state == G->TRUE_)
 	{
-		qc::ad_turretb_wakeup (game::self ());
+		game::playFrame (G->ad_turretb_wakeup);
 		// };
 		return;
 	}
 	// else if (self.state == ad_TURRETB_COMBAT) ad_turretb_combat();
 	if (E (G->self)->state == G->AID_LAVA_NAILS_)
 	{
-		qc::ad_turretb_combat ();
+		game::playFrame (G->ad_turretb_combat);
 	}
 	// };
 }
@@ -2006,6 +1412,108 @@ void ad_monster_turretbal ()
 	qc::ad_monster_start ();
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_turretbal[] = {
+	// ad/ad_mon_turretbal.qc:250
+	{fnum::ad_turretb_idleA1, 12, fnum::ad_turretb_idleA2, ad_turretb_idleA1_act}, // $wakeup2
+	{fnum::ad_turretb_idleA2, 14, fnum::ad_turretb_idleA3, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup4
+	{fnum::ad_turretb_idleA3, 16, fnum::ad_turretb_idleA4, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup6
+	{fnum::ad_turretb_idleA4, 18, fnum::ad_turretb_idleA5, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup8
+	{fnum::ad_turretb_idleA5, 17, fnum::ad_turretb_idleA6, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup7
+	{fnum::ad_turretb_idleA6, 16, fnum::ad_turretb_idleA7, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup6
+	{fnum::ad_turretb_idleA7, 15, fnum::ad_turretb_idleA8, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup5
+	{fnum::ad_turretb_idleA8, 14, fnum::ad_turretb_idleA9, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup4
+	{fnum::ad_turretb_idleA9, 13, fnum::ad_turretb_idleA10, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup3
+	{fnum::ad_turretb_idleA10, 12, fnum::ad_turretb_idle1, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup2
+
+	// ad/ad_mon_turretbal.qc:265
+	{fnum::ad_turretb_idleB1, 59, fnum::ad_turretb_idleB2, ad_turretb_idleB1_act}, // $idleB1
+	{fnum::ad_turretb_idleB2, 60, fnum::ad_turretb_idleB3, [] (Ent) { qc::ad_ai_stand (); }}, // $idleB2
+	{fnum::ad_turretb_idleB3, 61, fnum::ad_turretb_idleB4, [] (Ent) { qc::ad_ai_stand (); }}, // $idleB3
+	{fnum::ad_turretb_idleB4, 62, fnum::ad_turretb_idleB5, [] (Ent) { qc::ad_ai_stand (); }}, // $idleB4
+	{fnum::ad_turretb_idleB5, 63, fnum::ad_turretb_idleB6, [] (Ent) { qc::ad_ai_stand (); }}, // $idleB5
+	{fnum::ad_turretb_idleB6, 64, fnum::ad_turretb_idleB7, [] (Ent) { qc::ad_ai_stand (); }}, // $idleB6
+	{fnum::ad_turretb_idleB7, 65, fnum::ad_turretb_idleB8, [] (Ent) { qc::ad_ai_stand (); }}, // $idleB7
+	{fnum::ad_turretb_idleB8, 66, fnum::ad_turretb_idleB9, [] (Ent) { qc::ad_ai_stand (); }}, // $idleB8
+	{fnum::ad_turretb_idleB9, 67, fnum::ad_turretb_idleB10, [] (Ent) { qc::ad_ai_stand (); }}, // $idleB9
+	{fnum::ad_turretb_idleB10, 68, fnum::ad_turretb_idle1, [] (Ent) { qc::ad_ai_stand (); }}, // $idleB10
+
+	// ad/ad_mon_turretbal.qc:280
+	{fnum::ad_turretb_idleC1, 69, fnum::ad_turretb_idleC2, ad_turretb_idleC1_act}, // $idleC1
+	{fnum::ad_turretb_idleC2, 70, fnum::ad_turretb_idleC3, [] (Ent) { qc::ad_ai_stand (); }}, // $idleC2
+	{fnum::ad_turretb_idleC3, 71, fnum::ad_turretb_idleC4, [] (Ent) { qc::ad_ai_stand (); }}, // $idleC3
+	{fnum::ad_turretb_idleC4, 72, fnum::ad_turretb_idleC5, [] (Ent) { qc::ad_ai_stand (); }}, // $idleC4
+	{fnum::ad_turretb_idleC5, 73, fnum::ad_turretb_idleC6, [] (Ent) { qc::ad_ai_stand (); }}, // $idleC5
+	{fnum::ad_turretb_idleC6, 74, fnum::ad_turretb_idleC7, [] (Ent) { qc::ad_ai_stand (); }}, // $idleC6
+	{fnum::ad_turretb_idleC7, 75, fnum::ad_turretb_idle1, [] (Ent) { qc::ad_ai_stand (); }}, // $idleC7
+
+	// ad/ad_mon_turretbal.qc:292
+	{fnum::ad_turretb_idleD1, 76, fnum::ad_turretb_idleD2, ad_turretb_idleD1_act}, // $idleD1
+	{fnum::ad_turretb_idleD2, 77, fnum::ad_turretb_idleD3, [] (Ent) { qc::ad_ai_stand (); }}, // $idleD2
+	{fnum::ad_turretb_idleD3, 78, fnum::ad_turretb_idleD4, [] (Ent) { qc::ad_ai_stand (); }}, // $idleD3
+	{fnum::ad_turretb_idleD4, 79, fnum::ad_turretb_idleD5, [] (Ent) { qc::ad_ai_stand (); }}, // $idleD4
+	{fnum::ad_turretb_idleD5, 80, fnum::ad_turretb_idleD6, [] (Ent) { qc::ad_ai_stand (); }}, // $idleD5
+	{fnum::ad_turretb_idleD6, 81, fnum::ad_turretb_idleD7, [] (Ent) { qc::ad_ai_stand (); }}, // $idleD6
+	{fnum::ad_turretb_idleD7, 82, fnum::ad_turretb_idleD8, [] (Ent) { qc::ad_ai_stand (); }}, // $idleD7
+	{fnum::ad_turretb_idleD8, 83, fnum::ad_turretb_idleD9, [] (Ent) { qc::ad_ai_stand (); }}, // $idleD8
+	{fnum::ad_turretb_idleD9, 84, fnum::ad_turretb_idleD10, [] (Ent) { qc::ad_ai_stand (); }}, // $idleD9
+	{fnum::ad_turretb_idleD10, 85, fnum::ad_turretb_idle1, [] (Ent) { qc::ad_ai_stand (); }}, // $idleD10
+
+	// ad/ad_mon_turretbal.qc:307
+	{fnum::ad_turretb_idle1, 11, fnum::ad_turretb_idle2, ad_turretb_idle1_act}, // $wakeup1
+	{fnum::ad_turretb_idle2, 11, fnum::ad_turretb_idle3, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup1
+	{fnum::ad_turretb_idle3, 11, fnum::ad_turretb_idle4, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup1
+	{fnum::ad_turretb_idle4, 11, fnum::ad_turretb_idle5, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup1
+	{fnum::ad_turretb_idle5, 11, fnum::ad_turretb_idle6, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup1
+	{fnum::ad_turretb_idle6, 11, fnum::ad_turretb_idle7, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup1
+	{fnum::ad_turretb_idle7, 11, fnum::ad_turretb_idle8, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup1
+	{fnum::ad_turretb_idle8, 11, fnum::ad_turretb_idle9, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup1
+	{fnum::ad_turretb_idle9, 11, fnum::ad_turretb_idle10, [] (Ent) { qc::ad_ai_stand (); }}, // $wakeup1
+	{fnum::ad_turretb_idle10, 11, fnum::ad_turretb_idle1, ad_turretb_idle10_act}, // $wakeup1
+
+	// ad/ad_mon_turretbal.qc:343
+	{fnum::ad_turretb_opening1, 1, fnum::ad_turretb_opening2, ad_turretb_opening1_act}, // $move1
+	{fnum::ad_turretb_opening2, 2, fnum::ad_turretb_opening3}, // $move2
+	{fnum::ad_turretb_opening3, 3, fnum::ad_turretb_opening4}, // $move3
+	{fnum::ad_turretb_opening4, 4, fnum::ad_turretb_opening5}, // $move4
+	{fnum::ad_turretb_opening5, 5, fnum::ad_turretb_opening6}, // $move5
+	{fnum::ad_turretb_opening6, 6, fnum::ad_turretb_opening7}, // $move6
+	{fnum::ad_turretb_opening7, 7, fnum::ad_turretb_opening8}, // $move7
+	{fnum::ad_turretb_opening8, 9, fnum::ad_turretb_wakeup, ad_turretb_opening8_act}, // $move9
+
+	// ad/ad_mon_turretbal.qc:370
+	{fnum::ad_turretb_wakeup, 14, fnum::ad_turretb_wakeup2, ad_turretb_wakeup_act}, // $wakeup4
+	{fnum::ad_turretb_wakeup2, 16, fnum::ad_turretb_wakeup3, [] (Ent self) { QCPP_VM (); self.set (&qfields::angles, qc::ad_turretb_ai_face (self, G->TRUE_)); }}, // $wakeup6
+	{fnum::ad_turretb_wakeup3, 18, fnum::ad_turretb_wakeup4, [] (Ent self) { QCPP_VM (); self.set (&qfields::angles, qc::ad_turretb_ai_face (self, G->TRUE_)); }}, // $wakeup8
+	{fnum::ad_turretb_wakeup4, 20, fnum::ad_turretb_combat, [] (Ent self) { QCPP_VM (); self.set (&qfields::angles, qc::ad_turretb_ai_face (self, G->cVR_OffHand)); }}, // $wakeup10
+
+	// ad/ad_mon_turretbal.qc:386
+	{fnum::ad_turretb_closed, 1, fnum::ad_turretb_closed, ad_turretb_closed_act}, // $move1
+
+	// ad/ad_mon_turretbal.qc:433
+	{fnum::ad_turretb_return, 18, fnum::ad_turretb_return2, ad_turretb_return_act}, // $wakeup8
+	{fnum::ad_turretb_return2, 16, fnum::ad_turretb_return3, [] (Ent self) { qc::ad_turretb_ai_return (self); }}, // $wakeup6
+	{fnum::ad_turretb_return3, 14, fnum::ad_turretb_return4, [] (Ent self) { qc::ad_turretb_ai_return (self); }}, // $wakeup4
+	{fnum::ad_turretb_return4, 12, fnum::ad_turretb_closing1, ad_turretb_return4_act}, // $wakeup2
+
+	// ad/ad_mon_turretbal.qc:450
+	{fnum::ad_turretb_closing1, 8, fnum::ad_turretb_closing2, ad_turretb_closing1_act}, // $move8
+	{fnum::ad_turretb_closing2, 7, fnum::ad_turretb_closing3}, // $move7
+	{fnum::ad_turretb_closing3, 6, fnum::ad_turretb_closing4}, // $move6
+	{fnum::ad_turretb_closing4, 5, fnum::ad_turretb_closing5}, // $move5
+	{fnum::ad_turretb_closing5, 4, fnum::ad_turretb_closing6}, // $move4
+	{fnum::ad_turretb_closing6, 3, fnum::ad_turretb_closing7, ad_turretb_closing6_act}, // $move3
+	{fnum::ad_turretb_closing7, 2, fnum::ad_turretb_closing8}, // $move2
+	{fnum::ad_turretb_closing8, 1, fnum::ad_turretb_closed, ad_turretb_closing8_act}, // $move1
+
+	// ad/ad_mon_turretbal.qc:491
+	{fnum::ad_turretb_combat, 21, fnum::ad_turretb_combat, ad_turretb_combat_act}, // $run1
+};
+// clang-format on
+extern const game::FrameTable ad_mon_turretbal_frames {frames_ad_mon_turretbal, (int)Q_COUNTOF (frames_ad_mon_turretbal)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -2047,448 +1555,10 @@ void ad_turretb_ai_face ()
 	const glm::vec3 r = qc::ad_turretb_ai_face (game::self (), F (OFS_PARM0));
 	QSETV (OFS_RETURN, r);
 }
-void ad_turretb_idleA1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleA1 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleA2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleA2 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleA3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleA3 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleA4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleA4 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleA5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleA5 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleA6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleA6 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleA7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleA7 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleA8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleA8 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleA9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleA9 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleA10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleA10 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleB1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleB1 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleB2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleB2 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleB3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleB3 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleB4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleB4 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleB5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleB5 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleB6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleB6 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleB7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleB7 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleB8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleB8 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleB9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleB9 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleB10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleB10 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleC1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleC1 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleC2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleC2 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleC3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleC3 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleC4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleC4 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleC5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleC5 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleC6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleC6 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleC7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleC7 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleD1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleD1 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleD2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleD2 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleD3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleD3 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleD4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleD4 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleD5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleD5 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleD6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleD6 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleD7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleD7 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleD8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleD8 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleD9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleD9 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idleD10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idleD10 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idle1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idle1 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idle2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idle2 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idle3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idle3 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idle4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idle4 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idle5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idle5 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idle6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idle6 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idle7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idle7 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idle8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idle8 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idle9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idle9 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_idle10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_idle10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_opening1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_opening1 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_opening2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_opening2 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_opening3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_opening3 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_opening4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_opening4 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_opening5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_opening5 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_opening6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_opening6 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_opening7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_opening7 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_opening8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_opening8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_wakeup ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_wakeup (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_wakeup2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_wakeup2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_wakeup3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_wakeup3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_wakeup4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_wakeup4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_closed ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_closed ();
-	QCPP_DONEG ();
-}
-void ad_turretb_return ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_return (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_return2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_return2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_return3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_return3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_return4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_return4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_closing1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_closing1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_turretb_closing2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_closing2 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_closing3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_closing3 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_closing4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_closing4 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_closing5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_closing5 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_closing6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_closing6 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_closing7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_closing7 ();
-	QCPP_DONEG ();
-}
-void ad_turretb_closing8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_closing8 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_turretb_stand ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_turretb_stand ();
-	QCPP_DONEG ();
-}
-void ad_turretb_combat ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_turretb_combat ();
 	QCPP_DONEG ();
 }
 void ad_turretb_run ()

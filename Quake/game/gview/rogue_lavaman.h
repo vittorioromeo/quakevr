@@ -55,142 +55,20 @@ struct qgv_rogue_lavaman
 	float cvarh_skill; // 1445
 	int _1446[4070];
 	game::Fn SUB_Remove; // 5516
-	int _5517[15553];
-	game::Fn lavaman_rise2; // 21070
-	game::Fn lavaman_rise3; // 21071
-	game::Fn lavaman_rise4; // 21072
-	game::Fn lavaman_rise5; // 21073
-	game::Fn lavaman_rise6; // 21074
-	game::Fn lavaman_rise7; // 21075
-	game::Fn lavaman_rise8; // 21076
-	game::Fn lavaman_rise9; // 21077
-	game::Fn lavaman_rise10; // 21078
-	game::Fn lavaman_rise11; // 21079
-	game::Fn lavaman_rise12; // 21080
-	game::Fn lavaman_rise13; // 21081
-	game::Fn lavaman_rise14; // 21082
-	game::Fn lavaman_rise15; // 21083
-	game::Fn lavaman_rise16; // 21084
-	game::Fn lavaman_rise17; // 21085
-	int _21086[1];
+	int _5517[15552];
+	game::Fn lavaman_rise1; // 21069
+	int _21070[17];
 	game::Fn lavaman_idle1; // 21087
-	game::Fn lavaman_idle2; // 21088
-	game::Fn lavaman_idle3; // 21089
-	game::Fn lavaman_idle4; // 21090
-	game::Fn lavaman_idle5; // 21091
-	game::Fn lavaman_idle6; // 21092
-	game::Fn lavaman_idle7; // 21093
-	game::Fn lavaman_idle8; // 21094
-	game::Fn lavaman_idle9; // 21095
-	int _21096[1];
+	int _21088[9];
 	game::Fn lavaman_walk1; // 21097
-	game::Fn lavaman_walk2; // 21098
-	game::Fn lavaman_walk3; // 21099
-	game::Fn lavaman_walk4; // 21100
-	game::Fn lavaman_walk5; // 21101
-	game::Fn lavaman_walk6; // 21102
-	game::Fn lavaman_walk7; // 21103
-	game::Fn lavaman_walk8; // 21104
-	game::Fn lavaman_walk9; // 21105
-	game::Fn lavaman_walk10; // 21106
-	game::Fn lavaman_walk11; // 21107
-	game::Fn lavaman_walk12; // 21108
-	game::Fn lavaman_walk13; // 21109
-	game::Fn lavaman_walk14; // 21110
-	game::Fn lavaman_walk15; // 21111
-	game::Fn lavaman_walk16; // 21112
-	game::Fn lavaman_walk17; // 21113
-	game::Fn lavaman_walk18; // 21114
-	game::Fn lavaman_walk19; // 21115
-	game::Fn lavaman_walk20; // 21116
-	game::Fn lavaman_walk21; // 21117
-	game::Fn lavaman_walk22; // 21118
-	game::Fn lavaman_walk23; // 21119
-	game::Fn lavaman_walk24; // 21120
-	game::Fn lavaman_walk25; // 21121
-	game::Fn lavaman_walk26; // 21122
-	game::Fn lavaman_walk27; // 21123
-	game::Fn lavaman_walk28; // 21124
-	game::Fn lavaman_walk29; // 21125
-	game::Fn lavaman_walk30; // 21126
-	game::Fn lavaman_walk31; // 21127
-	int _21128[1];
-	game::Fn lavaman_run1; // 21129
-	game::Fn lavaman_run2; // 21130
-	game::Fn lavaman_run3; // 21131
-	game::Fn lavaman_run4; // 21132
-	game::Fn lavaman_run5; // 21133
-	game::Fn lavaman_run6; // 21134
-	game::Fn lavaman_run7; // 21135
-	game::Fn lavaman_run8; // 21136
-	game::Fn lavaman_run9; // 21137
-	game::Fn lavaman_run10; // 21138
-	game::Fn lavaman_run11; // 21139
-	game::Fn lavaman_run12; // 21140
-	game::Fn lavaman_run13; // 21141
-	game::Fn lavaman_run14; // 21142
-	game::Fn lavaman_run15; // 21143
-	game::Fn lavaman_run16; // 21144
-	game::Fn lavaman_run17; // 21145
-	game::Fn lavaman_run18; // 21146
-	game::Fn lavaman_run19; // 21147
-	game::Fn lavaman_run20; // 21148
-	game::Fn lavaman_run21; // 21149
-	game::Fn lavaman_run22; // 21150
-	game::Fn lavaman_run23; // 21151
-	game::Fn lavaman_run24; // 21152
-	game::Fn lavaman_run25; // 21153
-	game::Fn lavaman_run26; // 21154
-	game::Fn lavaman_run27; // 21155
-	game::Fn lavaman_run28; // 21156
-	game::Fn lavaman_run29; // 21157
-	game::Fn lavaman_run30; // 21158
-	game::Fn lavaman_run31; // 21159
-	int _21160[1];
+	int _21098[63];
 	game::Fn lavaman_fire1; // 21161
-	game::Fn lavaman_fire2; // 21162
-	game::Fn lavaman_fire3; // 21163
-	game::Fn lavaman_fire4; // 21164
-	game::Fn lavaman_fire5; // 21165
-	game::Fn lavaman_fire6; // 21166
-	game::Fn lavaman_fire7; // 21167
-	game::Fn lavaman_fire8; // 21168
-	game::Fn lavaman_fire9; // 21169
-	game::Fn lavaman_fire10; // 21170
-	game::Fn lavaman_fire11; // 21171
-	game::Fn lavaman_fire12; // 21172
-	game::Fn lavaman_fire13; // 21173
-	game::Fn lavaman_fire14; // 21174
-	game::Fn lavaman_fire15; // 21175
-	game::Fn lavaman_fire16; // 21176
-	game::Fn lavaman_fire17; // 21177
-	game::Fn lavaman_fire18; // 21178
-	game::Fn lavaman_fire19; // 21179
-	game::Fn lavaman_fire20; // 21180
-	game::Fn lavaman_fire21; // 21181
-	game::Fn lavaman_fire22; // 21182
-	game::Fn lavaman_fire23; // 21183
-	int _21184[1];
-	game::Fn lavaman_shocka2; // 21185
-	game::Fn lavaman_shocka3; // 21186
-	game::Fn lavaman_shocka4; // 21187
-	game::Fn lavaman_shocka5; // 21188
-	game::Fn lavaman_shocka6; // 21189
-	game::Fn lavaman_shocka7; // 21190
-	game::Fn lavaman_shocka8; // 21191
-	game::Fn lavaman_shocka9; // 21192
-	game::Fn lavaman_shocka10; // 21193
+	int _21162[22];
+	game::Fn lavaman_shocka1; // 21184
+	int _21185[9];
 	game::Fn lavaman_pain; // 21194
 	game::Fn lavaman_death1; // 21195
-	game::Fn lavaman_death2; // 21196
-	game::Fn lavaman_death3; // 21197
-	game::Fn lavaman_death4; // 21198
-	game::Fn lavaman_death5; // 21199
-	game::Fn lavaman_death6; // 21200
-	game::Fn lavaman_death7; // 21201
-	game::Fn lavaman_death8; // 21202
-	game::Fn lavaman_death9; // 21203
-	game::Fn lavaman_death10; // 21204
+	int _21196[9];
 	game::Fn lavaman_touch; // 21205
 	int _21206[1];
 	game::Fn lavaman_awake; // 21207

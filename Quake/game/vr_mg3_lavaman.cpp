@@ -99,7 +99,7 @@ void lavaman_force_death ()
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
 	// lavaman_death1();
-	qc::lavaman_death1 (self);
+	game::playFrame (G->lavaman_death1, self);
 	// };
 }
 

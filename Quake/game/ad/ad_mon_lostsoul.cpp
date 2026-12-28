@@ -536,12 +536,10 @@ void ad_lost_stepmode (Ent self)
 }
 
 // ad/ad_mon_lostsoul.qc:251
-void ad_lost_stand1 ()
+static void ad_lost_stand1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_stand1);
 	// void() ad_lost_stand1 = [ $idle1, ad_lost_stand1 ] {
-	game::self ().state (0.0f, G->ad_lost_stand1);
 	// if (self.state != ad_LOST_STATE_GUARD) self.state = ad_LOST_STATE_STAND;
 	if (E (G->self)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
@@ -563,16 +561,14 @@ void ad_lost_guard1 ()
 	const FnFrame frame (fnum::ad_lost_guard1);
 	// void() ad_lost_guard1 = { self.state = ad_LOST_STATE_GUARD; ad_lost_stand1(); };
 	game::self ().set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	qc::ad_lost_stand1 ();
+	game::playFrame (G->ad_lost_stand1);
 }
 
 // ad/ad_mon_lostsoul.qc:259
-void ad_lost_walk1 ()
+static void ad_lost_walk1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_walk1);
 	// void() ad_lost_walk1 = [ $idle1, ad_lost_walk1 ] {
-	game::self ().state (0.0f, G->ad_lost_walk1);
 	// self.state = ad_LOST_STATE_WALK;
 	game::self ().set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_lost_stepmode();   // back to discreet step mode
@@ -585,12 +581,10 @@ void ad_lost_walk1 ()
 }
 
 // ad/ad_mon_lostsoul.qc:265
-void ad_lost_run1 ()
+static void ad_lost_run1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_run1);
 	// void() ad_lost_run1 = [ $idle1, ad_lost_run1 ] {
-	game::self ().state (0.0f, G->ad_lost_run1);
 	// self.state = ad_LOST_STATE_RUN;
 	game::self ().set (&qfields::state, G->AID_LAVA_NAILS_);
 	// ad_lost_stepmode();   // back to discreet step mode
@@ -838,104 +832,12 @@ void ad_lost_growangle (Ent self)
 	QSETF (self, fld::angles_y, 576005, t0);
 }
 
-// ad/ad_mon_lostsoul.qc:412
-void ad_lost_grow1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow1);
-	// void() ad_lost_grow1 = [ $grow1, ad_lost_grow2 ] {};
-	game::self ().state (66.0f, G->ad_lost_grow2);
-}
-
-// ad/ad_mon_lostsoul.qc:413
-void ad_lost_grow2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow2);
-	// void() ad_lost_grow2 = [ $grow2, ad_lost_grow3 ] {ad_lost_growangle();};
-	self.state (67.0f, G->ad_lost_grow3);
-	qc::ad_lost_growangle (self);
-}
-
-// ad/ad_mon_lostsoul.qc:414
-void ad_lost_grow3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow3);
-	// void() ad_lost_grow3 = [ $grow3, ad_lost_grow4 ] {ad_lost_growangle();};
-	self.state (68.0f, G->ad_lost_grow4);
-	qc::ad_lost_growangle (self);
-}
-
-// ad/ad_mon_lostsoul.qc:415
-void ad_lost_grow4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow4);
-	// void() ad_lost_grow4 = [ $grow4, ad_lost_grow5 ] {ad_lost_growangle();};
-	self.state (69.0f, G->ad_lost_grow5);
-	qc::ad_lost_growangle (self);
-}
-
-// ad/ad_mon_lostsoul.qc:416
-void ad_lost_grow5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow5);
-	// void() ad_lost_grow5 = [ $grow5, ad_lost_grow6 ] {ad_lost_growangle();};
-	self.state (70.0f, G->ad_lost_grow6);
-	qc::ad_lost_growangle (self);
-}
-
-// ad/ad_mon_lostsoul.qc:417
-void ad_lost_grow6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow6);
-	// void() ad_lost_grow6 = [ $grow6, ad_lost_grow7 ] {ad_lost_growangle();};
-	self.state (71.0f, G->ad_lost_grow7);
-	qc::ad_lost_growangle (self);
-}
-
-// ad/ad_mon_lostsoul.qc:418
-void ad_lost_grow7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow7);
-	// void() ad_lost_grow7 = [ $grow7, ad_lost_grow8 ] {ad_lost_growangle();};
-	self.state (72.0f, G->ad_lost_grow8);
-	qc::ad_lost_growangle (self);
-}
-
-// ad/ad_mon_lostsoul.qc:419
-void ad_lost_grow8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow8);
-	// void() ad_lost_grow8 = [ $grow8, ad_lost_grow9 ] {ad_lost_growangle();};
-	self.state (73.0f, G->ad_lost_grow9);
-	qc::ad_lost_growangle (self);
-}
-
-// ad/ad_mon_lostsoul.qc:420
-void ad_lost_grow9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow9);
-	// void() ad_lost_grow9 = [ $grow9, ad_lost_grow10] {ad_lost_growangle();};
-	self.state (74.0f, G->ad_lost_grow10);
-	qc::ad_lost_growangle (self);
-}
-
 // ad/ad_mon_lostsoul.qc:421
-void ad_lost_grow10 ()
+static void ad_lost_grow10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow10);
-	const Ent self = game::self ();
-	float t0;
 	// void() ad_lost_grow10= [ $grow10, ad_lost_run1 ] {
-	self.state (75.0f, G->ad_lost_run1);
+	float t0;
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
 	if (bi::pointcontents (self->origin) == G->CONTENT_SOLID_)
 	{
@@ -1008,7 +910,7 @@ void ad_lost_grow (Ent self)
 	// ad_lost_stepmode();
 	qc::ad_lost_stepmode (self);
 	// ad_lost_grow1();
-	qc::ad_lost_grow1 ();
+	game::playFrame (G->ad_lost_grow1);
 	// };
 }
 
@@ -1073,23 +975,12 @@ void ad_lost_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	// };
 }
 
-// ad/ad_mon_lostsoul.qc:506
-void ad_lost_die1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_die1);
-	// void() ad_lost_die1 = [ $pain1, ad_lost_die2 ] {};
-	game::self ().state (54.0f, G->ad_lost_die2);
-}
-
 // ad/ad_mon_lostsoul.qc:507
-void ad_lost_die2 ()
+static void ad_lost_die2_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_die2);
-	float t0;
 	// void() ad_lost_die2 = [ $pain2, ad_lost_die2 ] {
-	game::self ().state (55.0f, G->ad_lost_die2);
+	float t0;
 	// ad_T_RadiusDamage (self, self, ad_DAMAGE_LOSTSOUL, world, ad_DAMAGEALL);
 	qc::ad_T_RadiusDamage (G->self, G->self, G->IID_ANTIGRAV_, G->world, G->FL_CLIENT_);
 	// if (random() < 0.5) self.lip = ad_EXPLODE_SMALL;
@@ -1131,7 +1022,7 @@ void ad_lost_die ()
 	// self.takedamage = ad_DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// ad_lost_die1();
-	qc::ad_lost_die1 ();
+	game::playFrame (G->ad_lost_die1);
 	// };
 }
 
@@ -1359,6 +1250,38 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	Ent (ad_minion).set (&qfields::think, G->ad_setup_lostsoul);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_lostsoul[] = {
+	// ad/ad_mon_lostsoul.qc:251
+	{fnum::ad_lost_stand1, 0, fnum::ad_lost_stand1, ad_lost_stand1_act}, // $idle1
+
+	// ad/ad_mon_lostsoul.qc:259
+	{fnum::ad_lost_walk1, 0, fnum::ad_lost_walk1, ad_lost_walk1_act}, // $idle1
+
+	// ad/ad_mon_lostsoul.qc:265
+	{fnum::ad_lost_run1, 0, fnum::ad_lost_run1, ad_lost_run1_act}, // $idle1
+
+	// ad/ad_mon_lostsoul.qc:412
+	{fnum::ad_lost_grow1, 66, fnum::ad_lost_grow2}, // $grow1
+	{fnum::ad_lost_grow2, 67, fnum::ad_lost_grow3, [] (Ent self) { qc::ad_lost_growangle (self); }}, // $grow2
+	{fnum::ad_lost_grow3, 68, fnum::ad_lost_grow4, [] (Ent self) { qc::ad_lost_growangle (self); }}, // $grow3
+	{fnum::ad_lost_grow4, 69, fnum::ad_lost_grow5, [] (Ent self) { qc::ad_lost_growangle (self); }}, // $grow4
+	{fnum::ad_lost_grow5, 70, fnum::ad_lost_grow6, [] (Ent self) { qc::ad_lost_growangle (self); }}, // $grow5
+	{fnum::ad_lost_grow6, 71, fnum::ad_lost_grow7, [] (Ent self) { qc::ad_lost_growangle (self); }}, // $grow6
+	{fnum::ad_lost_grow7, 72, fnum::ad_lost_grow8, [] (Ent self) { qc::ad_lost_growangle (self); }}, // $grow7
+	{fnum::ad_lost_grow8, 73, fnum::ad_lost_grow9, [] (Ent self) { qc::ad_lost_growangle (self); }}, // $grow8
+	{fnum::ad_lost_grow9, 74, fnum::ad_lost_grow10, [] (Ent self) { qc::ad_lost_growangle (self); }}, // $grow9
+	{fnum::ad_lost_grow10, 75, fnum::ad_lost_run1, ad_lost_grow10_act}, // $grow10
+
+	// ad/ad_mon_lostsoul.qc:506
+	{fnum::ad_lost_die1, 54, fnum::ad_lost_die2}, // $pain1
+	{fnum::ad_lost_die2, 55, fnum::ad_lost_die2, ad_lost_die2_act}, // $pain2
+};
+// clang-format on
+extern const game::FrameTable ad_mon_lostsoul_frames {frames_ad_mon_lostsoul, (int)Q_COUNTOF (frames_ad_mon_lostsoul)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -1382,28 +1305,10 @@ void ad_lost_stepmode ()
 	qc::ad_lost_stepmode (game::self ());
 	QCPP_DONEG ();
 }
-void ad_lost_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_stand1 ();
-	QCPP_DONEG ();
-}
 void ad_lost_guard1 ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_lost_guard1 ();
-	QCPP_DONEG ();
-}
-void ad_lost_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_walk1 ();
-	QCPP_DONEG ();
-}
-void ad_lost_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_run1 ();
 	QCPP_DONEG ();
 }
 void ad_lost_charge_touch ()
@@ -1448,66 +1353,6 @@ void ad_lost_growangle ()
 	qc::ad_lost_growangle (game::self ());
 	QCPP_DONEG ();
 }
-void ad_lost_grow1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow1 ();
-	QCPP_DONEG ();
-}
-void ad_lost_grow2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_grow3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_grow4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_grow5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_grow6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_grow7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_grow8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_grow9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_grow10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow10 ();
-	QCPP_DONEG ();
-}
 void ad_lost_grow ()
 {
 	float* const qg = qcvm->globals;
@@ -1524,18 +1369,6 @@ void ad_lost_pain ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_lost_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_lost_die1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_die1 ();
-	QCPP_DONEG ();
-}
-void ad_lost_die2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_die2 ();
 	QCPP_DONEG ();
 }
 void ad_lost_die ()

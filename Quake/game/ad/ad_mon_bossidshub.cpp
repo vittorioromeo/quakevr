@@ -143,567 +143,11 @@ using game::Str;
 namespace qc
 {
 
-// ad/ad_mon_bossidshub.qc:25
-void ad_idshub_idle1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle1);
-	// void() ad_idshub_idle1 =[ $idle1, ad_idshub_idle2 ] {};
-	game::self ().state (0.0f, G->ad_idshub_idle2);
-}
-
-// ad/ad_mon_bossidshub.qc:26
-void ad_idshub_idle2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle2);
-	// void() ad_idshub_idle2 =[ $idle2, ad_idshub_idle3 ] {};
-	game::self ().state (1.0f, G->ad_idshub_idle3);
-}
-
-// ad/ad_mon_bossidshub.qc:27
-void ad_idshub_idle3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle3);
-	// void() ad_idshub_idle3 =[ $idle3, ad_idshub_idle4 ] {};
-	game::self ().state (2.0f, G->ad_idshub_idle4);
-}
-
-// ad/ad_mon_bossidshub.qc:28
-void ad_idshub_idle4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle4);
-	// void() ad_idshub_idle4 =[ $idle4, ad_idshub_idle5 ] {};
-	game::self ().state (3.0f, G->ad_idshub_idle5);
-}
-
-// ad/ad_mon_bossidshub.qc:29
-void ad_idshub_idle5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle5);
-	// void() ad_idshub_idle5 =[ $idle5, ad_idshub_idle6 ] {};
-	game::self ().state (4.0f, G->ad_idshub_idle6);
-}
-
-// ad/ad_mon_bossidshub.qc:30
-void ad_idshub_idle6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle6);
-	// void() ad_idshub_idle6 =[ $idle6, ad_idshub_idle7 ] {};
-	game::self ().state (5.0f, G->ad_idshub_idle7);
-}
-
-// ad/ad_mon_bossidshub.qc:31
-void ad_idshub_idle7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle7);
-	// void() ad_idshub_idle7 =[ $idle7, ad_idshub_idle8 ] {};
-	game::self ().state (6.0f, G->ad_idshub_idle8);
-}
-
-// ad/ad_mon_bossidshub.qc:32
-void ad_idshub_idle8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle8);
-	// void() ad_idshub_idle8 =[ $idle8, ad_idshub_idle9 ] {};
-	game::self ().state (7.0f, G->ad_idshub_idle9);
-}
-
-// ad/ad_mon_bossidshub.qc:33
-void ad_idshub_idle9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle9);
-	// void() ad_idshub_idle9 =[ $idle9, ad_idshub_idle10 ] {};
-	game::self ().state (8.0f, G->ad_idshub_idle10);
-}
-
-// ad/ad_mon_bossidshub.qc:34
-void ad_idshub_idle10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle10);
-	// void() ad_idshub_idle10 =[ $idle10, ad_idshub_idle11 ] {};
-	game::self ().state (9.0f, G->ad_idshub_idle11);
-}
-
-// ad/ad_mon_bossidshub.qc:35
-void ad_idshub_idle11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle11);
-	// void() ad_idshub_idle11 =[ $idle11, ad_idshub_idle12 ] {};
-	game::self ().state (10.0f, G->ad_idshub_idle12);
-}
-
-// ad/ad_mon_bossidshub.qc:36
-void ad_idshub_idle12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle12);
-	// void() ad_idshub_idle12 =[ $idle12, ad_idshub_idle13 ] {};
-	game::self ().state (11.0f, G->ad_idshub_idle13);
-}
-
-// ad/ad_mon_bossidshub.qc:37
-void ad_idshub_idle13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle13);
-	// void() ad_idshub_idle13 =[ $idle13, ad_idshub_idle14 ] {};
-	game::self ().state (12.0f, G->ad_idshub_idle14);
-}
-
-// ad/ad_mon_bossidshub.qc:38
-void ad_idshub_idle14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle14);
-	// void() ad_idshub_idle14 =[ $idle14, ad_idshub_idle15 ] {};
-	game::self ().state (13.0f, G->ad_idshub_idle15);
-}
-
-// ad/ad_mon_bossidshub.qc:39
-void ad_idshub_idle15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle15);
-	// void() ad_idshub_idle15 =[ $idle15, ad_idshub_idle16 ] {};
-	game::self ().state (14.0f, G->ad_idshub_idle16);
-}
-
-// ad/ad_mon_bossidshub.qc:40
-void ad_idshub_idle16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle16);
-	// void() ad_idshub_idle16 =[ $idle16, ad_idshub_idle17 ] {};
-	game::self ().state (15.0f, G->ad_idshub_idle17);
-}
-
-// ad/ad_mon_bossidshub.qc:41
-void ad_idshub_idle17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle17);
-	// void() ad_idshub_idle17 =[ $idle17, ad_idshub_idle18 ] {};
-	game::self ().state (16.0f, G->ad_idshub_idle18);
-}
-
-// ad/ad_mon_bossidshub.qc:42
-void ad_idshub_idle18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle18);
-	// void() ad_idshub_idle18 =[ $idle18, ad_idshub_idle19 ] {};
-	game::self ().state (17.0f, G->ad_idshub_idle19);
-}
-
-// ad/ad_mon_bossidshub.qc:43
-void ad_idshub_idle19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle19);
-	// void() ad_idshub_idle19 =[ $idle19, ad_idshub_idle20 ] {};
-	game::self ().state (18.0f, G->ad_idshub_idle20);
-}
-
-// ad/ad_mon_bossidshub.qc:44
-void ad_idshub_idle20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle20);
-	// void() ad_idshub_idle20 =[ $idle20, ad_idshub_idle21 ] {};
-	game::self ().state (19.0f, G->ad_idshub_idle21);
-}
-
-// ad/ad_mon_bossidshub.qc:45
-void ad_idshub_idle21 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle21);
-	// void() ad_idshub_idle21 =[ $idle21, ad_idshub_idle22 ] {};
-	game::self ().state (20.0f, G->ad_idshub_idle22);
-}
-
-// ad/ad_mon_bossidshub.qc:46
-void ad_idshub_idle22 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle22);
-	// void() ad_idshub_idle22 =[ $idle22, ad_idshub_idle23 ] {};
-	game::self ().state (21.0f, G->ad_idshub_idle23);
-}
-
-// ad/ad_mon_bossidshub.qc:47
-void ad_idshub_idle23 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle23);
-	// void() ad_idshub_idle23 =[ $idle23, ad_idshub_idle24 ] {};
-	game::self ().state (22.0f, G->ad_idshub_idle24);
-}
-
-// ad/ad_mon_bossidshub.qc:48
-void ad_idshub_idle24 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle24);
-	// void() ad_idshub_idle24 =[ $idle24, ad_idshub_idle25 ] {};
-	game::self ().state (23.0f, G->ad_idshub_idle25);
-}
-
-// ad/ad_mon_bossidshub.qc:49
-void ad_idshub_idle25 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle25);
-	// void() ad_idshub_idle25 =[ $idle25, ad_idshub_idle26 ] {};
-	game::self ().state (24.0f, G->ad_idshub_idle26);
-}
-
-// ad/ad_mon_bossidshub.qc:50
-void ad_idshub_idle26 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle26);
-	// void() ad_idshub_idle26 =[ $idle26, ad_idshub_idle27 ] {};
-	game::self ().state (25.0f, G->ad_idshub_idle27);
-}
-
-// ad/ad_mon_bossidshub.qc:51
-void ad_idshub_idle27 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle27);
-	// void() ad_idshub_idle27 =[ $idle27, ad_idshub_idle28 ] {};
-	game::self ().state (26.0f, G->ad_idshub_idle28);
-}
-
-// ad/ad_mon_bossidshub.qc:52
-void ad_idshub_idle28 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle28);
-	// void() ad_idshub_idle28 =[ $idle28, ad_idshub_idle29 ] {};
-	game::self ().state (27.0f, G->ad_idshub_idle29);
-}
-
-// ad/ad_mon_bossidshub.qc:53
-void ad_idshub_idle29 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle29);
-	// void() ad_idshub_idle29 =[ $idle29, ad_idshub_idle30 ] {};
-	game::self ().state (28.0f, G->ad_idshub_idle30);
-}
-
-// ad/ad_mon_bossidshub.qc:54
-void ad_idshub_idle30 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle30);
-	// void() ad_idshub_idle30 =[ $idle30, ad_idshub_idle31 ] {};
-	game::self ().state (29.0f, G->ad_idshub_idle31);
-}
-
-// ad/ad_mon_bossidshub.qc:55
-void ad_idshub_idle31 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle31);
-	// void() ad_idshub_idle31 =[ $idle31, ad_idshub_idle32 ] {};
-	game::self ().state (30.0f, G->ad_idshub_idle32);
-}
-
-// ad/ad_mon_bossidshub.qc:56
-void ad_idshub_idle32 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle32);
-	// void() ad_idshub_idle32 =[ $idle32, ad_idshub_idle33 ] {};
-	game::self ().state (31.0f, G->ad_idshub_idle33);
-}
-
-// ad/ad_mon_bossidshub.qc:57
-void ad_idshub_idle33 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle33);
-	// void() ad_idshub_idle33 =[ $idle33, ad_idshub_idle34 ] {};
-	game::self ().state (32.0f, G->ad_idshub_idle34);
-}
-
-// ad/ad_mon_bossidshub.qc:58
-void ad_idshub_idle34 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle34);
-	// void() ad_idshub_idle34 =[ $idle34, ad_idshub_idle35 ] {};
-	game::self ().state (33.0f, G->ad_idshub_idle35);
-}
-
-// ad/ad_mon_bossidshub.qc:59
-void ad_idshub_idle35 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle35);
-	// void() ad_idshub_idle35 =[ $idle35, ad_idshub_idle36 ] {};
-	game::self ().state (34.0f, G->ad_idshub_idle36);
-}
-
-// ad/ad_mon_bossidshub.qc:60
-void ad_idshub_idle36 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle36);
-	// void() ad_idshub_idle36 =[ $idle36, ad_idshub_idle37 ] {};
-	game::self ().state (35.0f, G->ad_idshub_idle37);
-}
-
-// ad/ad_mon_bossidshub.qc:61
-void ad_idshub_idle37 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle37);
-	// void() ad_idshub_idle37 =[ $idle37, ad_idshub_idle38 ] {};
-	game::self ().state (36.0f, G->ad_idshub_idle38);
-}
-
-// ad/ad_mon_bossidshub.qc:62
-void ad_idshub_idle38 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle38);
-	// void() ad_idshub_idle38 =[ $idle38, ad_idshub_idle39 ] {};
-	game::self ().state (37.0f, G->ad_idshub_idle39);
-}
-
-// ad/ad_mon_bossidshub.qc:63
-void ad_idshub_idle39 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle39);
-	// void() ad_idshub_idle39 =[ $idle39, ad_idshub_idle40 ] {};
-	game::self ().state (38.0f, G->ad_idshub_idle40);
-}
-
-// ad/ad_mon_bossidshub.qc:64
-void ad_idshub_idle40 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle40);
-	// void() ad_idshub_idle40 =[ $idle40, ad_idshub_idle41 ] {};
-	game::self ().state (39.0f, G->ad_idshub_idle41);
-}
-
-// ad/ad_mon_bossidshub.qc:65
-void ad_idshub_idle41 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle41);
-	// void() ad_idshub_idle41 =[ $idle41, ad_idshub_idle42 ] {};
-	game::self ().state (40.0f, G->ad_idshub_idle42);
-}
-
-// ad/ad_mon_bossidshub.qc:66
-void ad_idshub_idle42 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle42);
-	// void() ad_idshub_idle42 =[ $idle42, ad_idshub_idle43 ] {};
-	game::self ().state (41.0f, G->ad_idshub_idle43);
-}
-
-// ad/ad_mon_bossidshub.qc:67
-void ad_idshub_idle43 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle43);
-	// void() ad_idshub_idle43 =[ $idle43, ad_idshub_idle44 ] {};
-	game::self ().state (42.0f, G->ad_idshub_idle44);
-}
-
-// ad/ad_mon_bossidshub.qc:68
-void ad_idshub_idle44 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle44);
-	// void() ad_idshub_idle44 =[ $idle44, ad_idshub_idle45 ] {};
-	game::self ().state (43.0f, G->ad_idshub_idle45);
-}
-
-// ad/ad_mon_bossidshub.qc:69
-void ad_idshub_idle45 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle45);
-	// void() ad_idshub_idle45 =[ $idle45, ad_idshub_idle46 ] {};
-	game::self ().state (44.0f, G->ad_idshub_idle46);
-}
-
-// ad/ad_mon_bossidshub.qc:70
-void ad_idshub_idle46 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_idle46);
-	// void() ad_idshub_idle46 =[ $idle46, ad_idshub_idle1 ] {};
-	game::self ().state (45.0f, G->ad_idshub_idle1);
-}
-
-// ad/ad_mon_bossidshub.qc:73
-void ad_idshub_pain1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain1);
-	// void() ad_idshub_pain1 = [ $shake1,  ad_idshub_pain2 ] { lightstyle(0, "m");};
-	game::self ().state (46.0f, G->ad_idshub_pain2);
-	bi::lightstyle (0.0f, qstr::m);
-}
-
-// ad/ad_mon_bossidshub.qc:74
-void ad_idshub_pain2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain2);
-	// void() ad_idshub_pain2 = [ $shake2,  ad_idshub_pain3 ] { lightstyle(0, "k");};
-	game::self ().state (47.0f, G->ad_idshub_pain3);
-	bi::lightstyle (0.0f, qstr::k);
-}
-
-// ad/ad_mon_bossidshub.qc:75
-void ad_idshub_pain3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain3);
-	// void() ad_idshub_pain3 = [ $shake3,  ad_idshub_pain4 ] { lightstyle(0, "k");};
-	game::self ().state (48.0f, G->ad_idshub_pain4);
-	bi::lightstyle (0.0f, qstr::k);
-}
-
-// ad/ad_mon_bossidshub.qc:76
-void ad_idshub_pain4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain4);
-	// void() ad_idshub_pain4 = [ $shake4,  ad_idshub_pain5 ] { lightstyle(0, "i");};
-	game::self ().state (49.0f, G->ad_idshub_pain5);
-	bi::lightstyle (0.0f, qstr::i);
-}
-
-// ad/ad_mon_bossidshub.qc:77
-void ad_idshub_pain5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain5);
-	// void() ad_idshub_pain5 = [ $shake5,  ad_idshub_pain6 ] { lightstyle(0, "g");};
-	game::self ().state (50.0f, G->ad_idshub_pain6);
-	bi::lightstyle (0.0f, qstr::g);
-}
-
-// ad/ad_mon_bossidshub.qc:78
-void ad_idshub_pain6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain6);
-	// void() ad_idshub_pain6 = [ $shake6,  ad_idshub_pain7 ] { lightstyle(0, "e");};
-	game::self ().state (51.0f, G->ad_idshub_pain7);
-	bi::lightstyle (0.0f, qstr::e);
-}
-
-// ad/ad_mon_bossidshub.qc:79
-void ad_idshub_pain7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain7);
-	// void() ad_idshub_pain7 = [ $shake7,  ad_idshub_pain8 ] { lightstyle(0, "c");};
-	game::self ().state (52.0f, G->ad_idshub_pain8);
-	bi::lightstyle (0.0f, qstr::c);
-}
-
-// ad/ad_mon_bossidshub.qc:80
-void ad_idshub_pain8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain8);
-	// void() ad_idshub_pain8 = [ $shake8,  ad_idshub_pain9 ] { lightstyle(0, "a");};
-	game::self ().state (53.0f, G->ad_idshub_pain9);
-	bi::lightstyle (0.0f, qstr::a);
-}
-
-// ad/ad_mon_bossidshub.qc:81
-void ad_idshub_pain9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain9);
-	// void() ad_idshub_pain9 = [ $shake9,  ad_idshub_pain10 ] {lightstyle(0, "c");};
-	game::self ().state (54.0f, G->ad_idshub_pain10);
-	bi::lightstyle (0.0f, qstr::c);
-}
-
-// ad/ad_mon_bossidshub.qc:82
-void ad_idshub_pain10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain10);
-	// void() ad_idshub_pain10 =[ $shake10, ad_idshub_pain11 ] {lightstyle(0, "e");};
-	game::self ().state (55.0f, G->ad_idshub_pain11);
-	bi::lightstyle (0.0f, qstr::e);
-}
-
-// ad/ad_mon_bossidshub.qc:84
-void ad_idshub_pain11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain11);
-	// void() ad_idshub_pain11 =[ $shake11, ad_idshub_pain12 ] {lightstyle(0, "g");};
-	game::self ().state (56.0f, G->ad_idshub_pain12);
-	bi::lightstyle (0.0f, qstr::g);
-}
-
-// ad/ad_mon_bossidshub.qc:85
-void ad_idshub_pain12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain12);
-	// void() ad_idshub_pain12 =[ $shake12, ad_idshub_pain13 ] {lightstyle(0, "i");};
-	game::self ().state (57.0f, G->ad_idshub_pain13);
-	bi::lightstyle (0.0f, qstr::i);
-}
-
-// ad/ad_mon_bossidshub.qc:86
-void ad_idshub_pain13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain13);
-	// void() ad_idshub_pain13 =[ $shake13, ad_idshub_pain14 ] {lightstyle(0, "k");};
-	game::self ().state (58.0f, G->ad_idshub_pain14);
-	bi::lightstyle (0.0f, qstr::k);
-}
-
-// ad/ad_mon_bossidshub.qc:87
-void ad_idshub_pain14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain14);
-	// void() ad_idshub_pain14 =[ $shake14, ad_idshub_pain15 ] {lightstyle(0, "m");};
-	game::self ().state (59.0f, G->ad_idshub_pain15);
-	bi::lightstyle (0.0f, qstr::m);
-}
-
 // ad/ad_mon_bossidshub.qc:88
-void ad_idshub_pain15 (Ent self)
+static void ad_idshub_pain15_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain15);
 	// void() ad_idshub_pain15 =[ $shake15, ad_idshub_pain16 ] {lightstyle(0, "m");
-	self.state (60.0f, G->ad_idshub_pain16);
 	bi::lightstyle (0.0f, qstr::m);
 	// self.cnt = self.cnt + 1; if (self.cnt < 3) self.think = ad_idshub_pain1; };
 	self.set (&qfields::cnt, self->cnt + 1.0f);
@@ -711,56 +155,6 @@ void ad_idshub_pain15 (Ent self)
 	{
 		self.set (&qfields::think, G->ad_idshub_pain1);
 	}
-}
-
-// ad/ad_mon_bossidshub.qc:91
-void ad_idshub_pain16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain16);
-	// void() ad_idshub_pain16 =[ $shake16, ad_idshub_pain17 ] {lightstyle(0, "g");};
-	game::self ().state (61.0f, G->ad_idshub_pain17);
-	bi::lightstyle (0.0f, qstr::g);
-}
-
-// ad/ad_mon_bossidshub.qc:92
-void ad_idshub_pain17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain17);
-	// void() ad_idshub_pain17 =[ $shake17, ad_idshub_pain18 ] {lightstyle(0, "c");};
-	game::self ().state (62.0f, G->ad_idshub_pain18);
-	bi::lightstyle (0.0f, qstr::c);
-}
-
-// ad/ad_mon_bossidshub.qc:93
-void ad_idshub_pain18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain18);
-	// void() ad_idshub_pain18 =[ $shake18, ad_idshub_pain19 ] {lightstyle(0, "b");};
-	game::self ().state (63.0f, G->ad_idshub_pain19);
-	bi::lightstyle (0.0f, qstr::b);
-}
-
-// ad/ad_mon_bossidshub.qc:94
-void ad_idshub_pain19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain19);
-	// void() ad_idshub_pain19 =[ $shake19, ad_idshub_pain20 ] {lightstyle(0, "a");};
-	game::self ().state (64.0f, G->ad_idshub_pain20);
-	bi::lightstyle (0.0f, qstr::a);
-}
-
-// ad/ad_mon_bossidshub.qc:95
-void ad_idshub_pain20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_pain20);
-	// void() ad_idshub_pain20 =[ $shake20, ad_idshub_pain20 ] {ad_finale_4();};
-	game::self ().state (65.0f, G->ad_idshub_pain20);
-	qc::ad_finale_4 ();
 }
 
 // ad/ad_mon_bossidshub.qc:101
@@ -901,7 +295,7 @@ void ad_finale_3 (Ent self)
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
 	bi::lightstyle (0.0f, qstr::abcdefghijklmlkjihgfedcb);
 	// ad_idshub_pain1();
-	qc::ad_idshub_pain1 ();
+	game::playFrame (G->ad_idshub_pain1);
 	// };
 }
 
@@ -1211,407 +605,88 @@ void ad_monster_oldone (Ent self)
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_bossidshub[] = {
+	// ad/ad_mon_bossidshub.qc:25
+	{fnum::ad_idshub_idle1, 0, fnum::ad_idshub_idle2}, // $idle1
+	{fnum::ad_idshub_idle2, 1, fnum::ad_idshub_idle3}, // $idle2
+	{fnum::ad_idshub_idle3, 2, fnum::ad_idshub_idle4}, // $idle3
+	{fnum::ad_idshub_idle4, 3, fnum::ad_idshub_idle5}, // $idle4
+	{fnum::ad_idshub_idle5, 4, fnum::ad_idshub_idle6}, // $idle5
+	{fnum::ad_idshub_idle6, 5, fnum::ad_idshub_idle7}, // $idle6
+	{fnum::ad_idshub_idle7, 6, fnum::ad_idshub_idle8}, // $idle7
+	{fnum::ad_idshub_idle8, 7, fnum::ad_idshub_idle9}, // $idle8
+	{fnum::ad_idshub_idle9, 8, fnum::ad_idshub_idle10}, // $idle9
+	{fnum::ad_idshub_idle10, 9, fnum::ad_idshub_idle11}, // $idle10
+	{fnum::ad_idshub_idle11, 10, fnum::ad_idshub_idle12}, // $idle11
+	{fnum::ad_idshub_idle12, 11, fnum::ad_idshub_idle13}, // $idle12
+	{fnum::ad_idshub_idle13, 12, fnum::ad_idshub_idle14}, // $idle13
+	{fnum::ad_idshub_idle14, 13, fnum::ad_idshub_idle15}, // $idle14
+	{fnum::ad_idshub_idle15, 14, fnum::ad_idshub_idle16}, // $idle15
+	{fnum::ad_idshub_idle16, 15, fnum::ad_idshub_idle17}, // $idle16
+	{fnum::ad_idshub_idle17, 16, fnum::ad_idshub_idle18}, // $idle17
+	{fnum::ad_idshub_idle18, 17, fnum::ad_idshub_idle19}, // $idle18
+	{fnum::ad_idshub_idle19, 18, fnum::ad_idshub_idle20}, // $idle19
+	{fnum::ad_idshub_idle20, 19, fnum::ad_idshub_idle21}, // $idle20
+	{fnum::ad_idshub_idle21, 20, fnum::ad_idshub_idle22}, // $idle21
+	{fnum::ad_idshub_idle22, 21, fnum::ad_idshub_idle23}, // $idle22
+	{fnum::ad_idshub_idle23, 22, fnum::ad_idshub_idle24}, // $idle23
+	{fnum::ad_idshub_idle24, 23, fnum::ad_idshub_idle25}, // $idle24
+	{fnum::ad_idshub_idle25, 24, fnum::ad_idshub_idle26}, // $idle25
+	{fnum::ad_idshub_idle26, 25, fnum::ad_idshub_idle27}, // $idle26
+	{fnum::ad_idshub_idle27, 26, fnum::ad_idshub_idle28}, // $idle27
+	{fnum::ad_idshub_idle28, 27, fnum::ad_idshub_idle29}, // $idle28
+	{fnum::ad_idshub_idle29, 28, fnum::ad_idshub_idle30}, // $idle29
+	{fnum::ad_idshub_idle30, 29, fnum::ad_idshub_idle31}, // $idle30
+	{fnum::ad_idshub_idle31, 30, fnum::ad_idshub_idle32}, // $idle31
+	{fnum::ad_idshub_idle32, 31, fnum::ad_idshub_idle33}, // $idle32
+	{fnum::ad_idshub_idle33, 32, fnum::ad_idshub_idle34}, // $idle33
+	{fnum::ad_idshub_idle34, 33, fnum::ad_idshub_idle35}, // $idle34
+	{fnum::ad_idshub_idle35, 34, fnum::ad_idshub_idle36}, // $idle35
+	{fnum::ad_idshub_idle36, 35, fnum::ad_idshub_idle37}, // $idle36
+	{fnum::ad_idshub_idle37, 36, fnum::ad_idshub_idle38}, // $idle37
+	{fnum::ad_idshub_idle38, 37, fnum::ad_idshub_idle39}, // $idle38
+	{fnum::ad_idshub_idle39, 38, fnum::ad_idshub_idle40}, // $idle39
+	{fnum::ad_idshub_idle40, 39, fnum::ad_idshub_idle41}, // $idle40
+	{fnum::ad_idshub_idle41, 40, fnum::ad_idshub_idle42}, // $idle41
+	{fnum::ad_idshub_idle42, 41, fnum::ad_idshub_idle43}, // $idle42
+	{fnum::ad_idshub_idle43, 42, fnum::ad_idshub_idle44}, // $idle43
+	{fnum::ad_idshub_idle44, 43, fnum::ad_idshub_idle45}, // $idle44
+	{fnum::ad_idshub_idle45, 44, fnum::ad_idshub_idle46}, // $idle45
+	{fnum::ad_idshub_idle46, 45, fnum::ad_idshub_idle1}, // $idle46
+
+	// ad/ad_mon_bossidshub.qc:73
+	{fnum::ad_idshub_pain1, 46, fnum::ad_idshub_pain2, [] (Ent) { bi::lightstyle (0.0f, qstr::m); }}, // $shake1
+	{fnum::ad_idshub_pain2, 47, fnum::ad_idshub_pain3, [] (Ent) { bi::lightstyle (0.0f, qstr::k); }}, // $shake2
+	{fnum::ad_idshub_pain3, 48, fnum::ad_idshub_pain4, [] (Ent) { bi::lightstyle (0.0f, qstr::k); }}, // $shake3
+	{fnum::ad_idshub_pain4, 49, fnum::ad_idshub_pain5, [] (Ent) { bi::lightstyle (0.0f, qstr::i); }}, // $shake4
+	{fnum::ad_idshub_pain5, 50, fnum::ad_idshub_pain6, [] (Ent) { bi::lightstyle (0.0f, qstr::g); }}, // $shake5
+	{fnum::ad_idshub_pain6, 51, fnum::ad_idshub_pain7, [] (Ent) { bi::lightstyle (0.0f, qstr::e); }}, // $shake6
+	{fnum::ad_idshub_pain7, 52, fnum::ad_idshub_pain8, [] (Ent) { bi::lightstyle (0.0f, qstr::c); }}, // $shake7
+	{fnum::ad_idshub_pain8, 53, fnum::ad_idshub_pain9, [] (Ent) { bi::lightstyle (0.0f, qstr::a); }}, // $shake8
+	{fnum::ad_idshub_pain9, 54, fnum::ad_idshub_pain10, [] (Ent) { bi::lightstyle (0.0f, qstr::c); }}, // $shake9
+	{fnum::ad_idshub_pain10, 55, fnum::ad_idshub_pain11, [] (Ent) { bi::lightstyle (0.0f, qstr::e); }}, // $shake10
+	{fnum::ad_idshub_pain11, 56, fnum::ad_idshub_pain12, [] (Ent) { bi::lightstyle (0.0f, qstr::g); }}, // $shake11
+	{fnum::ad_idshub_pain12, 57, fnum::ad_idshub_pain13, [] (Ent) { bi::lightstyle (0.0f, qstr::i); }}, // $shake12
+	{fnum::ad_idshub_pain13, 58, fnum::ad_idshub_pain14, [] (Ent) { bi::lightstyle (0.0f, qstr::k); }}, // $shake13
+	{fnum::ad_idshub_pain14, 59, fnum::ad_idshub_pain15, [] (Ent) { bi::lightstyle (0.0f, qstr::m); }}, // $shake14
+	{fnum::ad_idshub_pain15, 60, fnum::ad_idshub_pain16, ad_idshub_pain15_act}, // $shake15
+	{fnum::ad_idshub_pain16, 61, fnum::ad_idshub_pain17, [] (Ent) { bi::lightstyle (0.0f, qstr::g); }}, // $shake16
+	{fnum::ad_idshub_pain17, 62, fnum::ad_idshub_pain18, [] (Ent) { bi::lightstyle (0.0f, qstr::c); }}, // $shake17
+	{fnum::ad_idshub_pain18, 63, fnum::ad_idshub_pain19, [] (Ent) { bi::lightstyle (0.0f, qstr::b); }}, // $shake18
+	{fnum::ad_idshub_pain19, 64, fnum::ad_idshub_pain20, [] (Ent) { bi::lightstyle (0.0f, qstr::a); }}, // $shake19
+	{fnum::ad_idshub_pain20, 65, fnum::ad_idshub_pain20, [] (Ent) { qc::ad_finale_4 (); }}, // $shake20
+};
+// clang-format on
+extern const game::FrameTable ad_mon_bossidshub_frames {frames_ad_mon_bossidshub, (int)Q_COUNTOF (frames_ad_mon_bossidshub)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ad_idshub_idle1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle1 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle2 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle3 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle4 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle5 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle6 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle7 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle8 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle9 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle10 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle11 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle12 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle13 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle14 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle15 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle16 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle17 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle18 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle19 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle20 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle21 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle22 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle23 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle24 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle24 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle25 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle25 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle26 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle26 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle27 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle27 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle28 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle28 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle29 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle29 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle30 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle30 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle31 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle31 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle32 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle32 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle33 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle33 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle34 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle34 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle35 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle35 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle36 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle36 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle37 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle37 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle38 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle38 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle39 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle39 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle40 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle40 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle41 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle41 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle42 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle42 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle43 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle43 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle44 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle44 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle45 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle45 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_idle46 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_idle46 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain1 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain2 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain3 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain4 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain5 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain6 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain7 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain8 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain9 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain10 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain11 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain12 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain13 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain14 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain15 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idshub_pain16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain16 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain17 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain18 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain19 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain20 ();
-	QCPP_DONEG ();
-}
 void ad_finale_1 ()
 {
 	float* const qg = qcvm->globals;

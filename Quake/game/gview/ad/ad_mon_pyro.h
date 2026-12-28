@@ -71,87 +71,29 @@ struct qgv_ad_ad_mon_pyro
 	game::Fn ad_PyroCheckAttack; // 26610
 	int _26611[6702];
 	game::Fn ad_pyro_stand1; // 33313
-	game::Fn ad_pyro_stand2; // 33314
-	game::Fn ad_pyro_stand3; // 33315
-	game::Fn ad_pyro_stand4; // 33316
-	game::Fn ad_pyro_stand5; // 33317
-	game::Fn ad_pyro_stand6; // 33318
-	game::Fn ad_pyro_stand7; // 33319
+	int _33314[6];
 	game::Fn ad_pyro_walk1; // 33320
-	game::Fn ad_pyro_walk2; // 33321
-	game::Fn ad_pyro_walk3; // 33322
-	game::Fn ad_pyro_walk4; // 33323
-	game::Fn ad_pyro_walk5; // 33324
-	game::Fn ad_pyro_walk6; // 33325
-	game::Fn ad_pyro_walk7; // 33326
-	game::Fn ad_pyro_walk8; // 33327
-	game::Fn ad_pyro_walk9; // 33328
-	game::Fn ad_pyro_walk10; // 33329
-	game::Fn ad_pyro_walk11; // 33330
-	game::Fn ad_pyro_walk12; // 33331
-	game::Fn ad_pyro_walk13; // 33332
-	game::Fn ad_pyro_walk14; // 33333
-	game::Fn ad_pyro_walk15; // 33334
-	game::Fn ad_pyro_walk16; // 33335
+	int _33321[15];
 	game::Fn ad_pyro_run1; // 33336
-	game::Fn ad_pyro_run2; // 33337
-	game::Fn ad_pyro_run3; // 33338
-	game::Fn ad_pyro_run4; // 33339
-	game::Fn ad_pyro_run5; // 33340
-	game::Fn ad_pyro_run6; // 33341
-	game::Fn ad_pyro_run7; // 33342
-	game::Fn ad_pyro_run8; // 33343
+	int _33337[7];
 	game::Fn ad_pyroflame_touch; // 33344
 	game::Fn ad_pyroflame_think; // 33345
 	int _33346[2];
 	game::Fn ad_pyro_atk1; // 33348
-	game::Fn ad_pyro_atk2; // 33349
-	game::Fn ad_pyro_atk3; // 33350
+	int _33349[2];
 	game::Fn ad_pyro_atk4; // 33351
-	game::Fn ad_pyro_atk5; // 33352
-	int _33353[1];
-	game::Fn ad_pyro_paina2; // 33354
-	game::Fn ad_pyro_paina3; // 33355
-	game::Fn ad_pyro_paina4; // 33356
-	int _33357[1];
-	game::Fn ad_pyro_painb2; // 33358
-	game::Fn ad_pyro_painb3; // 33359
-	game::Fn ad_pyro_painb4; // 33360
-	game::Fn ad_pyro_painb5; // 33361
-	int _33362[1];
-	game::Fn ad_pyro_painc2; // 33363
-	game::Fn ad_pyro_painc3; // 33364
-	game::Fn ad_pyro_painc4; // 33365
-	game::Fn ad_pyro_painc5; // 33366
-	game::Fn ad_pyro_painc6; // 33367
-	game::Fn ad_pyro_painc7; // 33368
-	game::Fn ad_pyro_painc8; // 33369
+	int _33352[1];
+	game::Fn ad_pyro_paina1; // 33353
+	int _33354[3];
+	game::Fn ad_pyro_painb1; // 33357
+	int _33358[4];
+	game::Fn ad_pyro_painc1; // 33362
+	int _33363[7];
 	game::Fn ad_pyro_pain; // 33370
-	int _33371[1];
-	game::Fn ad_pyro_die2; // 33372
-	game::Fn ad_pyro_die3; // 33373
-	game::Fn ad_pyro_die4; // 33374
-	game::Fn ad_pyro_die5; // 33375
-	game::Fn ad_pyro_die6; // 33376
-	game::Fn ad_pyro_die7; // 33377
-	game::Fn ad_pyro_die8; // 33378
-	game::Fn ad_pyro_die9; // 33379
-	game::Fn ad_pyro_die10; // 33380
-	game::Fn ad_pyro_die11; // 33381
-	game::Fn ad_pyro_die12; // 33382
-	game::Fn ad_pyro_die13; // 33383
-	game::Fn ad_pyro_die14; // 33384
-	int _33385[1];
-	game::Fn ad_pyro_fdie2; // 33386
-	game::Fn ad_pyro_fdie3; // 33387
-	game::Fn ad_pyro_fdie4; // 33388
-	game::Fn ad_pyro_fdie5; // 33389
-	game::Fn ad_pyro_fdie6; // 33390
-	game::Fn ad_pyro_fdie7; // 33391
-	game::Fn ad_pyro_fdie8; // 33392
-	game::Fn ad_pyro_fdie9; // 33393
-	game::Fn ad_pyro_fdie10; // 33394
-	game::Fn ad_pyro_fdie11; // 33395
+	game::Fn ad_pyro_die1; // 33371
+	int _33372[13];
+	game::Fn ad_pyro_fdie1; // 33385
+	int _33386[10];
 	game::Fn ad_pyro_die; // 33396
 };
 

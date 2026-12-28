@@ -381,13 +381,10 @@ void ad_ftop_pain (Ent self, Ent, Ent, float)
 }
 
 // ad/ad_mon_bossfiretop.qc:186
-void ad_ftop_death1 ()
+static void ad_ftop_death1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death1);
-	const Ent self = game::self ();
 	// void() ad_ftop_death1 = [$death1, ad_ftop_death2] {
-	self.state (48.0f, G->ad_ftop_death2);
 	// ad_ftop_lightning();
 	qc::ad_ftop_lightning (self);
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
@@ -400,78 +397,11 @@ void ad_ftop_death1 ()
 	// };
 }
 
-// ad/ad_mon_bossfiretop.qc:191
-void ad_ftop_death2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death2);
-	// void() ad_ftop_death2 = [$death2, ad_ftop_death3] {ad_ftop_lightning();};
-	self.state (49.0f, G->ad_ftop_death3);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:192
-void ad_ftop_death3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death3);
-	// void() ad_ftop_death3 = [$death3, ad_ftop_death4] {ad_ftop_lightning();};
-	self.state (50.0f, G->ad_ftop_death4);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:193
-void ad_ftop_death4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death4);
-	// void() ad_ftop_death4 = [$death4, ad_ftop_death5] {};
-	game::self ().state (51.0f, G->ad_ftop_death5);
-}
-
-// ad/ad_mon_bossfiretop.qc:194
-void ad_ftop_death5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death5);
-	// void() ad_ftop_death5 = [$death5, ad_ftop_death6] {};
-	game::self ().state (52.0f, G->ad_ftop_death6);
-}
-
-// ad/ad_mon_bossfiretop.qc:195
-void ad_ftop_death6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death6);
-	// void() ad_ftop_death6 = [$death6, ad_ftop_death7] {};
-	game::self ().state (53.0f, G->ad_ftop_death7);
-}
-
-// ad/ad_mon_bossfiretop.qc:196
-void ad_ftop_death7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death7);
-	// void() ad_ftop_death7 = [$death7, ad_ftop_death8] {};
-	game::self ().state (54.0f, G->ad_ftop_death8);
-}
-
-// ad/ad_mon_bossfiretop.qc:197
-void ad_ftop_death8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death8);
-	// void() ad_ftop_death8 = [$death8, ad_ftop_death9] {};
-	game::self ().state (55.0f, G->ad_ftop_death9);
-}
-
 // ad/ad_mon_bossfiretop.qc:198
-void ad_ftop_death9 (Ent self)
+static void ad_ftop_death9_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death9);
 	// void() ad_ftop_death9 = [$death9, ad_ftop_death10] {
-	self.state (56.0f, G->ad_ftop_death10);
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -488,12 +418,10 @@ void ad_ftop_death9 (Ent self)
 }
 
 // ad/ad_mon_bossfiretop.qc:206
-void ad_ftop_death10 (Ent self)
+static void ad_ftop_death10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death10);
 	// void() ad_ftop_death10 = [$death9, ad_ftop_death11] {
-	self.state (56.0f, G->ad_ftop_death11);
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
@@ -514,103 +442,11 @@ void ad_ftop_death11 (Ent self)
 	bi::remove (self);
 }
 
-// ad/ad_mon_bossfiretop.qc:215
-void ad_ftop_shocka1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka1);
-	// void() ad_ftop_shocka1 =[ $shocka1, ad_ftop_shocka2 ] {ad_ftop_lightning();};
-	self.state (80.0f, G->ad_ftop_shocka2);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:216
-void ad_ftop_shocka2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka2);
-	// void() ad_ftop_shocka2 =[ $shocka2, ad_ftop_shocka3 ] {ad_ftop_lightning();};
-	self.state (81.0f, G->ad_ftop_shocka3);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:217
-void ad_ftop_shocka3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka3);
-	// void() ad_ftop_shocka3 =[ $shocka3, ad_ftop_shocka4 ] {ad_ftop_lightning();};
-	self.state (82.0f, G->ad_ftop_shocka4);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:218
-void ad_ftop_shocka4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka4);
-	// void() ad_ftop_shocka4 =[ $shocka4, ad_ftop_shocka5 ] {ad_ftop_lightning();};
-	self.state (83.0f, G->ad_ftop_shocka5);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:219
-void ad_ftop_shocka5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka5);
-	// void() ad_ftop_shocka5 =[ $shocka5, ad_ftop_shocka6 ] {ad_ftop_lightning();};
-	self.state (84.0f, G->ad_ftop_shocka6);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:220
-void ad_ftop_shocka6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka6);
-	// void() ad_ftop_shocka6 =[ $shocka6, ad_ftop_shocka7 ] {ad_ftop_lightning();};
-	self.state (85.0f, G->ad_ftop_shocka7);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:221
-void ad_ftop_shocka7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka7);
-	// void() ad_ftop_shocka7 =[ $shocka7, ad_ftop_shocka8 ] {ad_ftop_lightning();};
-	self.state (86.0f, G->ad_ftop_shocka8);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:222
-void ad_ftop_shocka8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka8);
-	// void() ad_ftop_shocka8 =[ $shocka8, ad_ftop_shocka9 ] {ad_ftop_lightning();};
-	self.state (87.0f, G->ad_ftop_shocka9);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:223
-void ad_ftop_shocka9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka9);
-	// void() ad_ftop_shocka9 =[ $shocka9, ad_ftop_shocka10 ] {ad_ftop_lightning();};
-	self.state (88.0f, G->ad_ftop_shocka10);
-	qc::ad_ftop_lightning (self);
-}
-
 // ad/ad_mon_bossfiretop.qc:224
-void ad_ftop_shocka10 (Ent self)
+static void ad_ftop_shocka10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka10);
 	// void() ad_ftop_shocka10 =[ $shocka10, ad_ftop_death1 ] {ad_ftop_lightning();
-	self.state (89.0f, G->ad_ftop_death1);
 	qc::ad_ftop_lightning (self);
 	// if (self.ad_attack_finished > time) self.think = ad_ftop_shocka1;};
 	if (self->ad_attack_finished > G->time)
@@ -619,103 +455,11 @@ void ad_ftop_shocka10 (Ent self)
 	}
 }
 
-// ad/ad_mon_bossfiretop.qc:228
-void ad_ftop_shockb1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb1);
-	// void() ad_ftop_shockb1 =[ $shockb1, ad_ftop_shockb2 ] {ad_ftop_lightning();};
-	self.state (90.0f, G->ad_ftop_shockb2);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:229
-void ad_ftop_shockb2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb2);
-	// void() ad_ftop_shockb2 =[ $shockb2, ad_ftop_shockb3 ] {ad_ftop_lightning();};
-	self.state (91.0f, G->ad_ftop_shockb3);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:230
-void ad_ftop_shockb3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb3);
-	// void() ad_ftop_shockb3 =[ $shockb3, ad_ftop_shockb4 ] {ad_ftop_lightning();};
-	self.state (92.0f, G->ad_ftop_shockb4);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:231
-void ad_ftop_shockb4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb4);
-	// void() ad_ftop_shockb4 =[ $shockb4, ad_ftop_shockb5 ] {ad_ftop_lightning();};
-	self.state (93.0f, G->ad_ftop_shockb5);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:232
-void ad_ftop_shockb5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb5);
-	// void() ad_ftop_shockb5 =[ $shockb5, ad_ftop_shockb6 ] {ad_ftop_lightning();};
-	self.state (94.0f, G->ad_ftop_shockb6);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:233
-void ad_ftop_shockb6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb6);
-	// void() ad_ftop_shockb6 =[ $shockb6, ad_ftop_shockb7 ] {ad_ftop_lightning();};
-	self.state (95.0f, G->ad_ftop_shockb7);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:234
-void ad_ftop_shockb7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb7);
-	// void() ad_ftop_shockb7 =[ $shockb1, ad_ftop_shockb8 ] {ad_ftop_lightning();};
-	self.state (90.0f, G->ad_ftop_shockb8);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:235
-void ad_ftop_shockb8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb8);
-	// void() ad_ftop_shockb8 =[ $shockb2, ad_ftop_shockb9 ] {ad_ftop_lightning();};
-	self.state (91.0f, G->ad_ftop_shockb9);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:236
-void ad_ftop_shockb9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb9);
-	// void() ad_ftop_shockb9 =[ $shockb3, ad_ftop_shockb10 ] {ad_ftop_lightning();};
-	self.state (92.0f, G->ad_ftop_shockb10);
-	qc::ad_ftop_lightning (self);
-}
-
 // ad/ad_mon_bossfiretop.qc:237
-void ad_ftop_shockb10 (Ent self)
+static void ad_ftop_shockb10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb10);
 	// void() ad_ftop_shockb10 =[ $shockb4, ad_ftop_death1 ] {ad_ftop_lightning();
-	self.state (93.0f, G->ad_ftop_death1);
 	qc::ad_ftop_lightning (self);
 	// if (self.ad_attack_finished > time) self.think = ad_ftop_shockb1;};
 	if (self->ad_attack_finished > G->time)
@@ -724,103 +468,11 @@ void ad_ftop_shockb10 (Ent self)
 	}
 }
 
-// ad/ad_mon_bossfiretop.qc:241
-void ad_ftop_shockc1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc1);
-	// void() ad_ftop_shockc1 =[ $shockc1, ad_ftop_shockc2 ] {ad_ftop_lightning();};
-	self.state (96.0f, G->ad_ftop_shockc2);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:242
-void ad_ftop_shockc2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc2);
-	// void() ad_ftop_shockc2 =[ $shockc2, ad_ftop_shockc3 ] {ad_ftop_lightning();};
-	self.state (97.0f, G->ad_ftop_shockc3);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:243
-void ad_ftop_shockc3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc3);
-	// void() ad_ftop_shockc3 =[ $shockc3, ad_ftop_shockc4 ] {ad_ftop_lightning();};
-	self.state (98.0f, G->ad_ftop_shockc4);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:244
-void ad_ftop_shockc4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc4);
-	// void() ad_ftop_shockc4 =[ $shockc4, ad_ftop_shockc5 ] {ad_ftop_lightning();};
-	self.state (99.0f, G->ad_ftop_shockc5);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:245
-void ad_ftop_shockc5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc5);
-	// void() ad_ftop_shockc5 =[ $shockc5, ad_ftop_shockc6 ] {ad_ftop_lightning();};
-	self.state (100.0f, G->ad_ftop_shockc6);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:246
-void ad_ftop_shockc6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc6);
-	// void() ad_ftop_shockc6 =[ $shockc6, ad_ftop_shockc7 ] {ad_ftop_lightning();};
-	self.state (101.0f, G->ad_ftop_shockc7);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:247
-void ad_ftop_shockc7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc7);
-	// void() ad_ftop_shockc7 =[ $shockc7, ad_ftop_shockc8 ] {ad_ftop_lightning();};
-	self.state (102.0f, G->ad_ftop_shockc8);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:248
-void ad_ftop_shockc8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc8);
-	// void() ad_ftop_shockc8 =[ $shockc8, ad_ftop_shockc9 ] {ad_ftop_lightning();};
-	self.state (103.0f, G->ad_ftop_shockc9);
-	qc::ad_ftop_lightning (self);
-}
-
-// ad/ad_mon_bossfiretop.qc:249
-void ad_ftop_shockc9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc9);
-	// void() ad_ftop_shockc9 =[ $shockc9, ad_ftop_shockc10 ] {ad_ftop_lightning();};
-	self.state (104.0f, G->ad_ftop_shockc10);
-	qc::ad_ftop_lightning (self);
-}
-
 // ad/ad_mon_bossfiretop.qc:250
-void ad_ftop_shockc10 (Ent self)
+static void ad_ftop_shockc10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc10);
 	// void() ad_ftop_shockc10 =[ $shockc10, ad_ftop_death1 ] {ad_ftop_lightning();
-	self.state (105.0f, G->ad_ftop_death1);
 	qc::ad_ftop_lightning (self);
 	// if (self.ad_attack_finished > time) self.think = ad_ftop_shockc1;};
 	if (self->ad_attack_finished > G->time)
@@ -865,40 +517,27 @@ void ad_ftop_deathsequence (Ent self)
 	// if (self.lip < 0.3) ad_ftop_shocka1();
 	if (self->lip < 0.300000012f)
 	{
-		qc::ad_ftop_shocka1 (self);
+		game::playFrame (G->ad_ftop_shocka1, self);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.6) ad_ftop_shockb1();
 	if (self->lip < 0.600000024f)
 	{
-		qc::ad_ftop_shockb1 (self);
+		game::playFrame (G->ad_ftop_shockb1, self);
 		// };
 		return;
 	}
 	// else ad_ftop_shockc1();
-	qc::ad_ftop_shockc1 (self);
+	game::playFrame (G->ad_ftop_shockc1, self);
 	// };
 }
 
-// ad/ad_mon_bossfiretop.qc:278
-void ad_ftop_rise1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise1);
-	// void() ad_ftop_rise1 =[ $rise1, ad_ftop_rise2 ] {
-	self.state (0.0f, G->ad_ftop_rise2);
-	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
-}
-
 // ad/ad_mon_bossfiretop.qc:280
-void ad_ftop_rise2 (Ent self)
+static void ad_ftop_rise2_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise2);
 	// void() ad_ftop_rise2 =[ $rise2, ad_ftop_rise3 ] {
-	self.state (1.0f, G->ad_ftop_rise3);
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);};
 	F (OFS_PARM2) = self->ad_sight_sound.bits ();
 	I (OFS_PARM0) = self.ofs ();
@@ -908,139 +547,11 @@ void ad_ftop_rise2 (Ent self)
 	QCPP_CALL (607392, 5, qct::sound);
 }
 
-// ad/ad_mon_bossfiretop.qc:282
-void ad_ftop_rise3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise3);
-	// void() ad_ftop_rise3 =[ $rise3, ad_ftop_rise4 ] {};
-	game::self ().state (2.0f, G->ad_ftop_rise4);
-}
-
-// ad/ad_mon_bossfiretop.qc:283
-void ad_ftop_rise4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise4);
-	// void() ad_ftop_rise4 =[ $rise4, ad_ftop_rise5 ] {};
-	game::self ().state (3.0f, G->ad_ftop_rise5);
-}
-
-// ad/ad_mon_bossfiretop.qc:284
-void ad_ftop_rise5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise5);
-	// void() ad_ftop_rise5 =[ $rise5, ad_ftop_rise6 ] {};
-	game::self ().state (4.0f, G->ad_ftop_rise6);
-}
-
-// ad/ad_mon_bossfiretop.qc:285
-void ad_ftop_rise6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise6);
-	// void() ad_ftop_rise6 =[ $rise6, ad_ftop_rise7 ] {};
-	game::self ().state (5.0f, G->ad_ftop_rise7);
-}
-
-// ad/ad_mon_bossfiretop.qc:286
-void ad_ftop_rise7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise7);
-	// void() ad_ftop_rise7 =[ $rise7, ad_ftop_rise8 ] {};
-	game::self ().state (6.0f, G->ad_ftop_rise8);
-}
-
-// ad/ad_mon_bossfiretop.qc:287
-void ad_ftop_rise8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise8);
-	// void() ad_ftop_rise8 =[ $rise8, ad_ftop_rise9 ] {};
-	game::self ().state (7.0f, G->ad_ftop_rise9);
-}
-
-// ad/ad_mon_bossfiretop.qc:288
-void ad_ftop_rise9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise9);
-	// void() ad_ftop_rise9 =[ $rise9, ad_ftop_rise10 ] {};
-	game::self ().state (8.0f, G->ad_ftop_rise10);
-}
-
-// ad/ad_mon_bossfiretop.qc:289
-void ad_ftop_rise10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise10);
-	// void() ad_ftop_rise10 =[ $rise10, ad_ftop_rise11 ] {};
-	game::self ().state (9.0f, G->ad_ftop_rise11);
-}
-
-// ad/ad_mon_bossfiretop.qc:290
-void ad_ftop_rise11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise11);
-	// void() ad_ftop_rise11 =[ $rise11, ad_ftop_rise12 ] {};
-	game::self ().state (10.0f, G->ad_ftop_rise12);
-}
-
-// ad/ad_mon_bossfiretop.qc:291
-void ad_ftop_rise12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise12);
-	// void() ad_ftop_rise12 =[ $rise12, ad_ftop_rise13 ] {};
-	game::self ().state (11.0f, G->ad_ftop_rise13);
-}
-
-// ad/ad_mon_bossfiretop.qc:292
-void ad_ftop_rise13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise13);
-	// void() ad_ftop_rise13 =[ $rise13, ad_ftop_rise14 ] {};
-	game::self ().state (12.0f, G->ad_ftop_rise14);
-}
-
-// ad/ad_mon_bossfiretop.qc:293
-void ad_ftop_rise14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise14);
-	// void() ad_ftop_rise14 =[ $rise14, ad_ftop_rise15 ] {};
-	game::self ().state (13.0f, G->ad_ftop_rise15);
-}
-
-// ad/ad_mon_bossfiretop.qc:294
-void ad_ftop_rise15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise15);
-	// void() ad_ftop_rise15 =[ $rise15, ad_ftop_rise16 ] {};
-	game::self ().state (14.0f, G->ad_ftop_rise16);
-}
-
-// ad/ad_mon_bossfiretop.qc:295
-void ad_ftop_rise16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise16);
-	// void() ad_ftop_rise16 =[ $rise16, ad_ftop_rise17 ] {};
-	game::self ().state (15.0f, G->ad_ftop_rise17);
-}
-
 // ad/ad_mon_bossfiretop.qc:296
-void ad_ftop_rise17 (Ent self)
+static void ad_ftop_rise17_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise17);
 	// void() ad_ftop_rise17 =[ $rise17, ad_ftop_idleframe ] {
-	self.state (16.0f, G->ad_ftop_idleframe);
 	// self.state = ad_FTOP_IDLE;
 	self.set (&qfields::state, G->TRUE_);
 	// self.takedamage = ad_DAMAGE_YES;
@@ -1095,7 +606,7 @@ void ad_ftop_wakeup (Ent self)
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// ad_ftop_rise1 ();
-	qc::ad_ftop_rise1 (self);
+	game::playFrame (G->ad_ftop_rise1, self);
 	// };
 }
 
@@ -1190,6 +701,81 @@ void ad_monster_firetopboss (Ent self)
 	self.set (&qfields::use, G->ad_ftop_wakeup);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_bossfiretop[] = {
+	// ad/ad_mon_bossfiretop.qc:186
+	{fnum::ad_ftop_death1, 48, fnum::ad_ftop_death2, ad_ftop_death1_act}, // $death1
+	{fnum::ad_ftop_death2, 49, fnum::ad_ftop_death3, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $death2
+	{fnum::ad_ftop_death3, 50, fnum::ad_ftop_death4, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $death3
+	{fnum::ad_ftop_death4, 51, fnum::ad_ftop_death5}, // $death4
+	{fnum::ad_ftop_death5, 52, fnum::ad_ftop_death6}, // $death5
+	{fnum::ad_ftop_death6, 53, fnum::ad_ftop_death7}, // $death6
+	{fnum::ad_ftop_death7, 54, fnum::ad_ftop_death8}, // $death7
+	{fnum::ad_ftop_death8, 55, fnum::ad_ftop_death9}, // $death8
+	{fnum::ad_ftop_death9, 56, fnum::ad_ftop_death10, ad_ftop_death9_act}, // $death9
+	{fnum::ad_ftop_death10, 56, fnum::ad_ftop_death11, ad_ftop_death10_act}, // $death9
+
+	// ad/ad_mon_bossfiretop.qc:215
+	{fnum::ad_ftop_shocka1, 80, fnum::ad_ftop_shocka2, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shocka1
+	{fnum::ad_ftop_shocka2, 81, fnum::ad_ftop_shocka3, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shocka2
+	{fnum::ad_ftop_shocka3, 82, fnum::ad_ftop_shocka4, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shocka3
+	{fnum::ad_ftop_shocka4, 83, fnum::ad_ftop_shocka5, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shocka4
+	{fnum::ad_ftop_shocka5, 84, fnum::ad_ftop_shocka6, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shocka5
+	{fnum::ad_ftop_shocka6, 85, fnum::ad_ftop_shocka7, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shocka6
+	{fnum::ad_ftop_shocka7, 86, fnum::ad_ftop_shocka8, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shocka7
+	{fnum::ad_ftop_shocka8, 87, fnum::ad_ftop_shocka9, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shocka8
+	{fnum::ad_ftop_shocka9, 88, fnum::ad_ftop_shocka10, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shocka9
+	{fnum::ad_ftop_shocka10, 89, fnum::ad_ftop_death1, ad_ftop_shocka10_act}, // $shocka10
+
+	// ad/ad_mon_bossfiretop.qc:228
+	{fnum::ad_ftop_shockb1, 90, fnum::ad_ftop_shockb2, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockb1
+	{fnum::ad_ftop_shockb2, 91, fnum::ad_ftop_shockb3, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockb2
+	{fnum::ad_ftop_shockb3, 92, fnum::ad_ftop_shockb4, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockb3
+	{fnum::ad_ftop_shockb4, 93, fnum::ad_ftop_shockb5, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockb4
+	{fnum::ad_ftop_shockb5, 94, fnum::ad_ftop_shockb6, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockb5
+	{fnum::ad_ftop_shockb6, 95, fnum::ad_ftop_shockb7, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockb6
+	{fnum::ad_ftop_shockb7, 90, fnum::ad_ftop_shockb8, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockb1
+	{fnum::ad_ftop_shockb8, 91, fnum::ad_ftop_shockb9, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockb2
+	{fnum::ad_ftop_shockb9, 92, fnum::ad_ftop_shockb10, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockb3
+	{fnum::ad_ftop_shockb10, 93, fnum::ad_ftop_death1, ad_ftop_shockb10_act}, // $shockb4
+
+	// ad/ad_mon_bossfiretop.qc:241
+	{fnum::ad_ftop_shockc1, 96, fnum::ad_ftop_shockc2, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockc1
+	{fnum::ad_ftop_shockc2, 97, fnum::ad_ftop_shockc3, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockc2
+	{fnum::ad_ftop_shockc3, 98, fnum::ad_ftop_shockc4, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockc3
+	{fnum::ad_ftop_shockc4, 99, fnum::ad_ftop_shockc5, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockc4
+	{fnum::ad_ftop_shockc5, 100, fnum::ad_ftop_shockc6, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockc5
+	{fnum::ad_ftop_shockc6, 101, fnum::ad_ftop_shockc7, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockc6
+	{fnum::ad_ftop_shockc7, 102, fnum::ad_ftop_shockc8, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockc7
+	{fnum::ad_ftop_shockc8, 103, fnum::ad_ftop_shockc9, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockc8
+	{fnum::ad_ftop_shockc9, 104, fnum::ad_ftop_shockc10, [] (Ent self) { qc::ad_ftop_lightning (self); }}, // $shockc9
+	{fnum::ad_ftop_shockc10, 105, fnum::ad_ftop_death1, ad_ftop_shockc10_act}, // $shockc10
+
+	// ad/ad_mon_bossfiretop.qc:278
+	{fnum::ad_ftop_rise1, 0, fnum::ad_ftop_rise2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->TRUE_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_); }}, // $rise1
+	{fnum::ad_ftop_rise2, 1, fnum::ad_ftop_rise3, ad_ftop_rise2_act}, // $rise2
+	{fnum::ad_ftop_rise3, 2, fnum::ad_ftop_rise4}, // $rise3
+	{fnum::ad_ftop_rise4, 3, fnum::ad_ftop_rise5}, // $rise4
+	{fnum::ad_ftop_rise5, 4, fnum::ad_ftop_rise6}, // $rise5
+	{fnum::ad_ftop_rise6, 5, fnum::ad_ftop_rise7}, // $rise6
+	{fnum::ad_ftop_rise7, 6, fnum::ad_ftop_rise8}, // $rise7
+	{fnum::ad_ftop_rise8, 7, fnum::ad_ftop_rise9}, // $rise8
+	{fnum::ad_ftop_rise9, 8, fnum::ad_ftop_rise10}, // $rise9
+	{fnum::ad_ftop_rise10, 9, fnum::ad_ftop_rise11}, // $rise10
+	{fnum::ad_ftop_rise11, 10, fnum::ad_ftop_rise12}, // $rise11
+	{fnum::ad_ftop_rise12, 11, fnum::ad_ftop_rise13}, // $rise12
+	{fnum::ad_ftop_rise13, 12, fnum::ad_ftop_rise14}, // $rise13
+	{fnum::ad_ftop_rise14, 13, fnum::ad_ftop_rise15}, // $rise14
+	{fnum::ad_ftop_rise15, 14, fnum::ad_ftop_rise16}, // $rise15
+	{fnum::ad_ftop_rise16, 15, fnum::ad_ftop_rise17}, // $rise16
+	{fnum::ad_ftop_rise17, 16, fnum::ad_ftop_idleframe, ad_ftop_rise17_act}, // $rise17
+};
+// clang-format on
+extern const game::FrameTable ad_mon_bossfiretop_frames {frames_ad_mon_bossfiretop,
+                                                         (int)Q_COUNTOF (frames_ad_mon_bossfiretop)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -1231,358 +817,16 @@ void ad_ftop_pain ()
 	qc::ad_ftop_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
 	QCPP_DONEG ();
 }
-void ad_ftop_death1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death1 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_death2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_death3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_death4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death4 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_death5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death5 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_death6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death6 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_death7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death7 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_death8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death8 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_death9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_death10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death10 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_ftop_death11 ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_ftop_death11 (game::self ());
 	QCPP_DONEG ();
 }
-void ad_ftop_shocka1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shocka1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shocka2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shocka2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shocka3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shocka3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shocka4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shocka4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shocka5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shocka5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shocka6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shocka6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shocka7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shocka7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shocka8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shocka8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shocka9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shocka9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shocka10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shocka10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockb1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockb1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockb2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockb2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockb3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockb3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockb4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockb4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockb5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockb5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockb6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockb6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockb7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockb7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockb8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockb8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockb9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockb9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockb10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockb10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockc1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockc1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockc2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockc2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockc3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockc3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockc4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockc4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockc5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockc5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockc6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockc6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockc7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockc7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockc8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockc8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockc9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockc9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_shockc10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_shockc10 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_ftop_deathsequence ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_ftop_deathsequence (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_rise1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_rise2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_rise3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise3 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise4 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise5 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise6 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise7 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise8 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise9 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise10 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise11 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise12 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise13 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise14 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise15 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise16 ();
-	QCPP_DONEG ();
-}
-void ad_ftop_rise17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_rise17 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_ftop_wakeup ()

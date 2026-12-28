@@ -36,117 +36,32 @@ struct qgv_orig_mon_soldier
 	game::Fn army_die; // 5099
 	int _5100[14519];
 	game::Fn army_stand1; // 19619
-	game::Fn army_stand2; // 19620
-	game::Fn army_stand3; // 19621
-	game::Fn army_stand4; // 19622
-	game::Fn army_stand5; // 19623
-	game::Fn army_stand6; // 19624
-	game::Fn army_stand7; // 19625
-	game::Fn army_stand8; // 19626
+	int _19620[7];
 	game::Fn army_walk1; // 19627
-	game::Fn army_walk2; // 19628
-	game::Fn army_walk3; // 19629
-	game::Fn army_walk4; // 19630
-	game::Fn army_walk5; // 19631
-	game::Fn army_walk6; // 19632
-	game::Fn army_walk7; // 19633
-	game::Fn army_walk8; // 19634
-	game::Fn army_walk9; // 19635
-	game::Fn army_walk10; // 19636
-	game::Fn army_walk11; // 19637
-	game::Fn army_walk12; // 19638
-	game::Fn army_walk13; // 19639
-	game::Fn army_walk14; // 19640
-	game::Fn army_walk15; // 19641
-	game::Fn army_walk16; // 19642
-	game::Fn army_walk17; // 19643
-	game::Fn army_walk18; // 19644
-	game::Fn army_walk19; // 19645
-	game::Fn army_walk20; // 19646
-	game::Fn army_walk21; // 19647
-	game::Fn army_walk22; // 19648
-	game::Fn army_walk23; // 19649
-	game::Fn army_walk24; // 19650
+	int _19628[23];
 	game::Fn army_run1; // 19651
-	game::Fn army_run2; // 19652
-	game::Fn army_run3; // 19653
-	game::Fn army_run4; // 19654
-	game::Fn army_run5; // 19655
-	game::Fn army_run6; // 19656
-	game::Fn army_run7; // 19657
-	game::Fn army_run8; // 19658
+	int _19652[7];
 	game::Fn army_atk1; // 19659
-	game::Fn army_atk2; // 19660
-	game::Fn army_atk3; // 19661
-	game::Fn army_atk4; // 19662
+	int _19660[3];
 	game::Fn army_atk5; // 19663
-	game::Fn army_atk6; // 19664
-	game::Fn army_atk7; // 19665
-	game::Fn army_atk8; // 19666
-	game::Fn army_atk9; // 19667
+	int _19664[4];
 	game::Fn army_shove1; // 19668
-	game::Fn army_shove2; // 19669
-	game::Fn army_shove3; // 19670
-	game::Fn army_shove4; // 19671
-	game::Fn army_shove5; // 19672
-	game::Fn army_shove6; // 19673
-	int _19674[1];
-	game::Fn army_pain2; // 19675
-	game::Fn army_pain3; // 19676
-	game::Fn army_pain4; // 19677
-	game::Fn army_pain5; // 19678
-	game::Fn army_pain6; // 19679
-	int _19680[1];
-	game::Fn army_painb2; // 19681
-	game::Fn army_painb3; // 19682
-	game::Fn army_painb4; // 19683
-	game::Fn army_painb5; // 19684
-	game::Fn army_painb6; // 19685
+	int _19669[5];
+	game::Fn army_pain1; // 19674
+	int _19675[5];
+	game::Fn army_painb1; // 19680
+	int _19681[5];
 	game::Fn army_painb7; // 19686
-	game::Fn army_painb8; // 19687
-	game::Fn army_painb9; // 19688
-	game::Fn army_painb10; // 19689
-	game::Fn army_painb11; // 19690
-	game::Fn army_painb12; // 19691
-	game::Fn army_painb13; // 19692
-	game::Fn army_painb14; // 19693
-	int _19694[1];
-	game::Fn army_painc2; // 19695
-	game::Fn army_painc3; // 19696
-	game::Fn army_painc4; // 19697
-	game::Fn army_painc5; // 19698
-	game::Fn army_painc6; // 19699
-	game::Fn army_painc7; // 19700
-	game::Fn army_painc8; // 19701
-	game::Fn army_painc9; // 19702
-	game::Fn army_painc10; // 19703
-	game::Fn army_painc11; // 19704
-	game::Fn army_painc12; // 19705
-	game::Fn army_painc13; // 19706
+	int _19687[7];
+	game::Fn army_painc1; // 19694
+	int _19695[12];
 	game::Fn army_pain; // 19707
 	glm::vec3 VR_GRUNT_BURST_SPREAD_; // 19708
-	int _19711[5];
-	game::Fn army_die2; // 19716
-	game::Fn army_die3; // 19717
-	game::Fn army_die4; // 19718
-	game::Fn army_die5; // 19719
-	game::Fn army_die6; // 19720
-	game::Fn army_die7; // 19721
-	game::Fn army_die8; // 19722
-	game::Fn army_die9; // 19723
-	game::Fn army_die10; // 19724
-	int _19725[1];
-	game::Fn army_cdie2; // 19726
-	game::Fn army_cdie3; // 19727
-	game::Fn army_cdie4; // 19728
-	game::Fn army_cdie5; // 19729
-	game::Fn army_cdie6; // 19730
-	game::Fn army_cdie7; // 19731
-	game::Fn army_cdie8; // 19732
-	game::Fn army_cdie9; // 19733
-	game::Fn army_cdie10; // 19734
-	game::Fn army_cdie11; // 19735
-	int _19736[2345];
+	int _19711[4];
+	game::Fn army_die1; // 19715
+	int _19716[9];
+	game::Fn army_cdie1; // 19725
+	int _19726[2355];
 	game::Fn army_start; // 22081
 };
 

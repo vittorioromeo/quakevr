@@ -44,118 +44,17 @@ struct qgv_orig_mon_boss
 	float skill; // 685
 	int _686[11673];
 	game::Fn T_MissileTouch; // 12359
-	int _12360[6114];
-	game::Fn boss_rise2; // 18474
-	game::Fn boss_rise3; // 18475
-	game::Fn boss_rise4; // 18476
-	game::Fn boss_rise5; // 18477
-	game::Fn boss_rise6; // 18478
-	game::Fn boss_rise7; // 18479
-	game::Fn boss_rise8; // 18480
-	game::Fn boss_rise9; // 18481
-	game::Fn boss_rise10; // 18482
-	game::Fn boss_rise11; // 18483
-	game::Fn boss_rise12; // 18484
-	game::Fn boss_rise13; // 18485
-	game::Fn boss_rise14; // 18486
-	game::Fn boss_rise15; // 18487
-	game::Fn boss_rise16; // 18488
-	game::Fn boss_rise17; // 18489
+	int _12360[6113];
+	game::Fn boss_rise1; // 18473
+	int _18474[16];
 	game::Fn boss_idle1; // 18490
-	game::Fn boss_idle2; // 18491
-	game::Fn boss_idle3; // 18492
-	game::Fn boss_idle4; // 18493
-	game::Fn boss_idle5; // 18494
-	game::Fn boss_idle6; // 18495
-	game::Fn boss_idle7; // 18496
-	game::Fn boss_idle8; // 18497
-	game::Fn boss_idle9; // 18498
-	game::Fn boss_idle10; // 18499
-	game::Fn boss_idle11; // 18500
-	game::Fn boss_idle12; // 18501
-	game::Fn boss_idle13; // 18502
-	game::Fn boss_idle14; // 18503
-	game::Fn boss_idle15; // 18504
-	game::Fn boss_idle16; // 18505
-	game::Fn boss_idle17; // 18506
-	game::Fn boss_idle18; // 18507
-	game::Fn boss_idle19; // 18508
-	game::Fn boss_idle20; // 18509
-	game::Fn boss_idle21; // 18510
-	game::Fn boss_idle22; // 18511
-	game::Fn boss_idle23; // 18512
-	game::Fn boss_idle24; // 18513
-	game::Fn boss_idle25; // 18514
-	game::Fn boss_idle26; // 18515
-	game::Fn boss_idle27; // 18516
-	game::Fn boss_idle28; // 18517
-	game::Fn boss_idle29; // 18518
-	game::Fn boss_idle30; // 18519
-	game::Fn boss_idle31; // 18520
-	game::Fn boss_missile1; // 18521
-	game::Fn boss_missile2; // 18522
-	game::Fn boss_missile3; // 18523
-	game::Fn boss_missile4; // 18524
-	game::Fn boss_missile5; // 18525
-	game::Fn boss_missile6; // 18526
-	game::Fn boss_missile7; // 18527
-	game::Fn boss_missile8; // 18528
-	game::Fn boss_missile9; // 18529
-	game::Fn boss_missile10; // 18530
-	game::Fn boss_missile11; // 18531
-	game::Fn boss_missile12; // 18532
-	game::Fn boss_missile13; // 18533
-	game::Fn boss_missile14; // 18534
-	game::Fn boss_missile15; // 18535
-	game::Fn boss_missile16; // 18536
-	game::Fn boss_missile17; // 18537
-	game::Fn boss_missile18; // 18538
-	game::Fn boss_missile19; // 18539
-	game::Fn boss_missile20; // 18540
-	game::Fn boss_missile21; // 18541
-	game::Fn boss_missile22; // 18542
-	game::Fn boss_missile23; // 18543
-	int _18544[1];
-	game::Fn boss_shocka2; // 18545
-	game::Fn boss_shocka3; // 18546
-	game::Fn boss_shocka4; // 18547
-	game::Fn boss_shocka5; // 18548
-	game::Fn boss_shocka6; // 18549
-	game::Fn boss_shocka7; // 18550
-	game::Fn boss_shocka8; // 18551
-	game::Fn boss_shocka9; // 18552
-	game::Fn boss_shocka10; // 18553
-	int _18554[1];
-	game::Fn boss_shockb2; // 18555
-	game::Fn boss_shockb3; // 18556
-	game::Fn boss_shockb4; // 18557
-	game::Fn boss_shockb5; // 18558
-	game::Fn boss_shockb6; // 18559
-	game::Fn boss_shockb7; // 18560
-	game::Fn boss_shockb8; // 18561
-	game::Fn boss_shockb9; // 18562
-	game::Fn boss_shockb10; // 18563
-	int _18564[1];
-	game::Fn boss_shockc2; // 18565
-	game::Fn boss_shockc3; // 18566
-	game::Fn boss_shockc4; // 18567
-	game::Fn boss_shockc5; // 18568
-	game::Fn boss_shockc6; // 18569
-	game::Fn boss_shockc7; // 18570
-	game::Fn boss_shockc8; // 18571
-	game::Fn boss_shockc9; // 18572
-	game::Fn boss_shockc10; // 18573
-	game::Fn boss_death1; // 18574
-	game::Fn boss_death2; // 18575
-	game::Fn boss_death3; // 18576
-	game::Fn boss_death4; // 18577
-	game::Fn boss_death5; // 18578
-	game::Fn boss_death6; // 18579
-	game::Fn boss_death7; // 18580
-	game::Fn boss_death8; // 18581
-	game::Fn boss_death9; // 18582
-	game::Fn boss_death10; // 18583
-	int _18584[1];
+	int _18491[53];
+	game::Fn boss_shocka1; // 18544
+	int _18545[9];
+	game::Fn boss_shockb1; // 18554
+	int _18555[9];
+	game::Fn boss_shockc1; // 18564
+	int _18565[20];
 	game::Fn boss_awake; // 18585
 	game::Ent le1; // 18586
 	game::Ent le2; // 18587

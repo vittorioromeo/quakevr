@@ -59,6 +59,10 @@ struct qgv_fight
 	float vr_meleearc_shove; // 5307
 	int _5308[13];
 	float vr_meleearc_show_print; // 5321
+	int _5322[13856];
+	game::Fn knight_runatk1; // 19178
+	int _19179[10];
+	game::Fn knight_atk1; // 19189
 };
 
 #endif

@@ -58,207 +58,41 @@ struct qgv_orig_mon_zombie
 	float VR_BLADE_FROM_CLUB_; // 6480
 	int _6481[13410];
 	game::Fn zombie_stand1; // 19891
-	game::Fn zombie_stand2; // 19892
-	game::Fn zombie_stand3; // 19893
-	game::Fn zombie_stand4; // 19894
-	game::Fn zombie_stand5; // 19895
-	game::Fn zombie_stand6; // 19896
-	game::Fn zombie_stand7; // 19897
-	game::Fn zombie_stand8; // 19898
-	game::Fn zombie_stand9; // 19899
-	game::Fn zombie_stand10; // 19900
-	game::Fn zombie_stand11; // 19901
-	game::Fn zombie_stand12; // 19902
-	game::Fn zombie_stand13; // 19903
-	game::Fn zombie_stand14; // 19904
-	game::Fn zombie_stand15; // 19905
-	int _19906[1];
+	int _19892[15];
 	game::Fn zombie_cruc1; // 19907
-	game::Fn zombie_cruc2; // 19908
-	game::Fn zombie_cruc3; // 19909
-	game::Fn zombie_cruc4; // 19910
-	game::Fn zombie_cruc5; // 19911
-	game::Fn zombie_cruc6; // 19912
+	int _19908[5];
 	game::Fn zombie_walk1; // 19913
-	game::Fn zombie_walk2; // 19914
-	game::Fn zombie_walk3; // 19915
-	game::Fn zombie_walk4; // 19916
-	game::Fn zombie_walk5; // 19917
-	game::Fn zombie_walk6; // 19918
-	game::Fn zombie_walk7; // 19919
-	game::Fn zombie_walk8; // 19920
-	game::Fn zombie_walk9; // 19921
-	game::Fn zombie_walk10; // 19922
-	game::Fn zombie_walk11; // 19923
-	game::Fn zombie_walk12; // 19924
-	game::Fn zombie_walk13; // 19925
-	game::Fn zombie_walk14; // 19926
-	game::Fn zombie_walk15; // 19927
-	game::Fn zombie_walk16; // 19928
-	game::Fn zombie_walk17; // 19929
-	game::Fn zombie_walk18; // 19930
-	game::Fn zombie_walk19; // 19931
+	int _19914[18];
 	game::Fn zombie_run1; // 19932
-	game::Fn zombie_run2; // 19933
-	game::Fn zombie_run3; // 19934
-	game::Fn zombie_run4; // 19935
-	game::Fn zombie_run5; // 19936
-	game::Fn zombie_run6; // 19937
-	game::Fn zombie_run7; // 19938
-	game::Fn zombie_run8; // 19939
-	game::Fn zombie_run9; // 19940
-	game::Fn zombie_run10; // 19941
-	game::Fn zombie_run11; // 19942
-	game::Fn zombie_run12; // 19943
-	game::Fn zombie_run13; // 19944
-	game::Fn zombie_run14; // 19945
-	game::Fn zombie_run15; // 19946
-	game::Fn zombie_run16; // 19947
-	game::Fn zombie_run17; // 19948
-	game::Fn zombie_run18; // 19949
+	int _19933[17];
 	game::Fn ZombieGrenadeTouch; // 19950
-	int _19951[2];
-	game::Fn zombie_atta2; // 19953
-	game::Fn zombie_atta3; // 19954
-	game::Fn zombie_atta4; // 19955
-	game::Fn zombie_atta5; // 19956
-	game::Fn zombie_atta6; // 19957
-	game::Fn zombie_atta7; // 19958
-	game::Fn zombie_atta8; // 19959
-	game::Fn zombie_atta9; // 19960
-	game::Fn zombie_atta10; // 19961
-	game::Fn zombie_atta11; // 19962
-	game::Fn zombie_atta12; // 19963
+	int _19951[1];
+	game::Fn zombie_atta1; // 19952
+	int _19953[11];
 	game::Fn zombie_atta13; // 19964
-	int _19965[1];
-	game::Fn zombie_attb2; // 19966
-	game::Fn zombie_attb3; // 19967
-	game::Fn zombie_attb4; // 19968
-	game::Fn zombie_attb5; // 19969
-	game::Fn zombie_attb6; // 19970
-	game::Fn zombie_attb7; // 19971
-	game::Fn zombie_attb8; // 19972
-	game::Fn zombie_attb9; // 19973
-	game::Fn zombie_attb10; // 19974
-	game::Fn zombie_attb11; // 19975
-	game::Fn zombie_attb12; // 19976
-	game::Fn zombie_attb13; // 19977
+	game::Fn zombie_attb1; // 19965
+	int _19966[12];
 	game::Fn zombie_attb14; // 19978
-	int _19979[1];
-	game::Fn zombie_attc2; // 19980
-	game::Fn zombie_attc3; // 19981
-	game::Fn zombie_attc4; // 19982
-	game::Fn zombie_attc5; // 19983
-	game::Fn zombie_attc6; // 19984
-	game::Fn zombie_attc7; // 19985
-	game::Fn zombie_attc8; // 19986
-	game::Fn zombie_attc9; // 19987
-	game::Fn zombie_attc10; // 19988
-	game::Fn zombie_attc11; // 19989
+	game::Fn zombie_attc1; // 19979
+	int _19980[10];
 	game::Fn zombie_attc12; // 19990
 	game::Fn zombie_missile; // 19991
-	int _19992[1];
-	game::Fn zombie_paina2; // 19993
-	game::Fn zombie_paina3; // 19994
-	game::Fn zombie_paina4; // 19995
-	game::Fn zombie_paina5; // 19996
-	game::Fn zombie_paina6; // 19997
-	game::Fn zombie_paina7; // 19998
-	game::Fn zombie_paina8; // 19999
-	game::Fn zombie_paina9; // 20000
-	game::Fn zombie_paina10; // 20001
-	game::Fn zombie_paina11; // 20002
-	game::Fn zombie_paina12; // 20003
-	int _20004[1];
-	game::Fn zombie_painb2; // 20005
-	game::Fn zombie_painb3; // 20006
-	game::Fn zombie_painb4; // 20007
-	game::Fn zombie_painb5; // 20008
-	game::Fn zombie_painb6; // 20009
-	game::Fn zombie_painb7; // 20010
-	game::Fn zombie_painb8; // 20011
-	game::Fn zombie_painb9; // 20012
-	game::Fn zombie_painb10; // 20013
-	game::Fn zombie_painb11; // 20014
-	game::Fn zombie_painb12; // 20015
-	game::Fn zombie_painb13; // 20016
-	game::Fn zombie_painb14; // 20017
-	game::Fn zombie_painb15; // 20018
-	game::Fn zombie_painb16; // 20019
-	game::Fn zombie_painb17; // 20020
-	game::Fn zombie_painb18; // 20021
-	game::Fn zombie_painb19; // 20022
-	game::Fn zombie_painb20; // 20023
-	game::Fn zombie_painb21; // 20024
-	game::Fn zombie_painb22; // 20025
-	game::Fn zombie_painb23; // 20026
-	game::Fn zombie_painb24; // 20027
-	game::Fn zombie_painb25; // 20028
-	game::Fn zombie_painb26; // 20029
-	game::Fn zombie_painb27; // 20030
-	game::Fn zombie_painb28; // 20031
-	int _20032[1];
-	game::Fn zombie_painc2; // 20033
-	game::Fn zombie_painc3; // 20034
-	game::Fn zombie_painc4; // 20035
-	game::Fn zombie_painc5; // 20036
-	game::Fn zombie_painc6; // 20037
-	game::Fn zombie_painc7; // 20038
-	game::Fn zombie_painc8; // 20039
-	game::Fn zombie_painc9; // 20040
-	game::Fn zombie_painc10; // 20041
-	game::Fn zombie_painc11; // 20042
-	game::Fn zombie_painc12; // 20043
-	game::Fn zombie_painc13; // 20044
-	game::Fn zombie_painc14; // 20045
-	game::Fn zombie_painc15; // 20046
-	game::Fn zombie_painc16; // 20047
-	game::Fn zombie_painc17; // 20048
-	game::Fn zombie_painc18; // 20049
-	int _20050[1];
-	game::Fn zombie_paind2; // 20051
-	game::Fn zombie_paind3; // 20052
-	game::Fn zombie_paind4; // 20053
-	game::Fn zombie_paind5; // 20054
-	game::Fn zombie_paind6; // 20055
-	game::Fn zombie_paind7; // 20056
-	game::Fn zombie_paind8; // 20057
-	game::Fn zombie_paind9; // 20058
-	game::Fn zombie_paind10; // 20059
-	game::Fn zombie_paind11; // 20060
-	game::Fn zombie_paind12; // 20061
-	game::Fn zombie_paind13; // 20062
+	game::Fn zombie_paina1; // 19992
+	int _19993[11];
+	game::Fn zombie_painb1; // 20004
+	int _20005[27];
+	game::Fn zombie_painc1; // 20032
+	int _20033[17];
+	game::Fn zombie_paind1; // 20050
+	int _20051[12];
 	game::Fn mg3_zombie_hang1; // 20063
-	int _20064[2];
-	game::Fn zombie_paine2; // 20066
-	game::Fn zombie_paine3; // 20067
-	game::Fn zombie_paine4; // 20068
-	game::Fn zombie_paine5; // 20069
-	game::Fn zombie_paine6; // 20070
-	game::Fn zombie_paine7; // 20071
-	game::Fn zombie_paine8; // 20072
-	game::Fn zombie_paine9; // 20073
-	game::Fn zombie_paine10; // 20074
+	int _20064[1];
+	game::Fn zombie_paine1; // 20065
+	int _20066[9];
 	game::Fn zombie_paine11; // 20075
 	game::Fn zombie_paine12; // 20076
 	game::Fn zombie_paine13; // 20077
-	game::Fn zombie_paine14; // 20078
-	game::Fn zombie_paine15; // 20079
-	game::Fn zombie_paine16; // 20080
-	game::Fn zombie_paine17; // 20081
-	game::Fn zombie_paine18; // 20082
-	game::Fn zombie_paine19; // 20083
-	game::Fn zombie_paine20; // 20084
-	game::Fn zombie_paine21; // 20085
-	game::Fn zombie_paine22; // 20086
-	game::Fn zombie_paine23; // 20087
-	game::Fn zombie_paine24; // 20088
-	game::Fn zombie_paine25; // 20089
-	game::Fn zombie_paine26; // 20090
-	game::Fn zombie_paine27; // 20091
-	game::Fn zombie_paine28; // 20092
-	game::Fn zombie_paine29; // 20093
-	game::Fn zombie_paine30; // 20094
+	int _20078[17];
 	game::Fn zombie_die; // 20095
 	int _20096[1];
 	game::Fn zombie_pain; // 20097
@@ -266,23 +100,9 @@ struct qgv_orig_mon_zombie
 	game::Fn zombie_sleep; // 20100
 	game::Fn zombie_wake; // 20101
 	game::Fn zombie_escape1; // 20102
-	game::Fn zombie_escape2; // 20103
-	game::Fn zombie_escape3; // 20104
-	game::Fn zombie_escape4; // 20105
-	game::Fn zombie_escape5; // 20106
-	game::Fn zombie_escape6; // 20107
-	game::Fn zombie_escape7; // 20108
-	game::Fn zombie_escape8; // 20109
-	game::Fn zombie_escape9; // 20110
-	game::Fn zombie_escape10; // 20111
-	game::Fn zombie_escape11; // 20112
-	game::Fn zombie_escape12; // 20113
-	game::Fn zombie_escape13; // 20114
-	game::Fn zombie_escape14; // 20115
-	game::Fn zombie_escape15; // 20116
-	game::Fn zombie_escape16; // 20117
+	int _20103[15];
 	game::Fn zombie_escape; // 20118
-	int _20119[1];
+	game::Fn zombie_lay12; // 20119
 	game::Fn zombie_lay12_pain; // 20120
 	game::Fn zombie_lay; // 20121
 	int _20122[1841];

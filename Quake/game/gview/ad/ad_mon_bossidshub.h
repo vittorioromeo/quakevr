@@ -53,71 +53,9 @@ struct qgv_ad_ad_mon_bossidshub
 	game::Fn ad_finale_2; // 35099
 	int _35100[2];
 	game::Fn ad_idshub_idle1; // 35102
-	game::Fn ad_idshub_idle2; // 35103
-	game::Fn ad_idshub_idle3; // 35104
-	game::Fn ad_idshub_idle4; // 35105
-	game::Fn ad_idshub_idle5; // 35106
-	game::Fn ad_idshub_idle6; // 35107
-	game::Fn ad_idshub_idle7; // 35108
-	game::Fn ad_idshub_idle8; // 35109
-	game::Fn ad_idshub_idle9; // 35110
-	game::Fn ad_idshub_idle10; // 35111
-	game::Fn ad_idshub_idle11; // 35112
-	game::Fn ad_idshub_idle12; // 35113
-	game::Fn ad_idshub_idle13; // 35114
-	game::Fn ad_idshub_idle14; // 35115
-	game::Fn ad_idshub_idle15; // 35116
-	game::Fn ad_idshub_idle16; // 35117
-	game::Fn ad_idshub_idle17; // 35118
-	game::Fn ad_idshub_idle18; // 35119
-	game::Fn ad_idshub_idle19; // 35120
-	game::Fn ad_idshub_idle20; // 35121
-	game::Fn ad_idshub_idle21; // 35122
-	game::Fn ad_idshub_idle22; // 35123
-	game::Fn ad_idshub_idle23; // 35124
-	game::Fn ad_idshub_idle24; // 35125
-	game::Fn ad_idshub_idle25; // 35126
-	game::Fn ad_idshub_idle26; // 35127
-	game::Fn ad_idshub_idle27; // 35128
-	game::Fn ad_idshub_idle28; // 35129
-	game::Fn ad_idshub_idle29; // 35130
-	game::Fn ad_idshub_idle30; // 35131
-	game::Fn ad_idshub_idle31; // 35132
-	game::Fn ad_idshub_idle32; // 35133
-	game::Fn ad_idshub_idle33; // 35134
-	game::Fn ad_idshub_idle34; // 35135
-	game::Fn ad_idshub_idle35; // 35136
-	game::Fn ad_idshub_idle36; // 35137
-	game::Fn ad_idshub_idle37; // 35138
-	game::Fn ad_idshub_idle38; // 35139
-	game::Fn ad_idshub_idle39; // 35140
-	game::Fn ad_idshub_idle40; // 35141
-	game::Fn ad_idshub_idle41; // 35142
-	game::Fn ad_idshub_idle42; // 35143
-	game::Fn ad_idshub_idle43; // 35144
-	game::Fn ad_idshub_idle44; // 35145
-	game::Fn ad_idshub_idle45; // 35146
-	game::Fn ad_idshub_idle46; // 35147
+	int _35103[45];
 	game::Fn ad_idshub_pain1; // 35148
-	game::Fn ad_idshub_pain2; // 35149
-	game::Fn ad_idshub_pain3; // 35150
-	game::Fn ad_idshub_pain4; // 35151
-	game::Fn ad_idshub_pain5; // 35152
-	game::Fn ad_idshub_pain6; // 35153
-	game::Fn ad_idshub_pain7; // 35154
-	game::Fn ad_idshub_pain8; // 35155
-	game::Fn ad_idshub_pain9; // 35156
-	game::Fn ad_idshub_pain10; // 35157
-	game::Fn ad_idshub_pain11; // 35158
-	game::Fn ad_idshub_pain12; // 35159
-	game::Fn ad_idshub_pain13; // 35160
-	game::Fn ad_idshub_pain14; // 35161
-	game::Fn ad_idshub_pain15; // 35162
-	game::Fn ad_idshub_pain16; // 35163
-	game::Fn ad_idshub_pain17; // 35164
-	game::Fn ad_idshub_pain18; // 35165
-	game::Fn ad_idshub_pain19; // 35166
-	game::Fn ad_idshub_pain20; // 35167
+	int _35149[19];
 	game::Fn ad_idshub_pain; // 35168
 	game::Fn ad_idshub_die; // 35169
 };

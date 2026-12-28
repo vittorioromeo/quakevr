@@ -40,60 +40,21 @@ struct qgv_copper_cu_m_shalrath
 	float cu_skill; // 47734
 	int _47735[7];
 	float cu_enemy_vis; // 47742
-	int _47743[194];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[56];
+	int _47743[251];
 	game::Fn cu_CheckAttack; // 47994
 	int _47995[2184];
 	float cu_SHAL_BALL_TURN_RATE; // 50179
 	game::Fn cu_shal_stand; // 50180
 	game::Fn cu_shal_walk1; // 50181
-	game::Fn cu_shal_walk2; // 50182
-	game::Fn cu_shal_walk3; // 50183
-	game::Fn cu_shal_walk4; // 50184
-	game::Fn cu_shal_walk5; // 50185
-	game::Fn cu_shal_walk6; // 50186
-	game::Fn cu_shal_walk7; // 50187
-	game::Fn cu_shal_walk8; // 50188
-	game::Fn cu_shal_walk9; // 50189
-	game::Fn cu_shal_walk10; // 50190
-	game::Fn cu_shal_walk11; // 50191
-	game::Fn cu_shal_walk12; // 50192
+	int _50182[11];
 	game::Fn cu_shal_run1; // 50193
-	game::Fn cu_shal_run2; // 50194
-	game::Fn cu_shal_run3; // 50195
-	game::Fn cu_shal_run4; // 50196
-	game::Fn cu_shal_run5; // 50197
-	game::Fn cu_shal_run6; // 50198
-	game::Fn cu_shal_run7; // 50199
-	game::Fn cu_shal_run8; // 50200
-	game::Fn cu_shal_run9; // 50201
-	game::Fn cu_shal_run10; // 50202
-	game::Fn cu_shal_run11; // 50203
-	game::Fn cu_shal_run12; // 50204
+	int _50194[11];
 	game::Fn cu_shal_attack1; // 50205
-	game::Fn cu_shal_attack2; // 50206
-	game::Fn cu_shal_attack3; // 50207
-	game::Fn cu_shal_attack4; // 50208
-	game::Fn cu_shal_attack5; // 50209
-	game::Fn cu_shal_attack6; // 50210
-	game::Fn cu_shal_attack7; // 50211
-	game::Fn cu_shal_attack8; // 50212
-	game::Fn cu_shal_attack9; // 50213
-	game::Fn cu_shal_attack10; // 50214
-	game::Fn cu_shal_attack11; // 50215
-	int _50216[1];
-	game::Fn cu_shal_pain2; // 50217
-	game::Fn cu_shal_pain3; // 50218
-	game::Fn cu_shal_pain4; // 50219
-	game::Fn cu_shal_pain5; // 50220
-	int _50221[1];
-	game::Fn cu_shal_death2; // 50222
-	game::Fn cu_shal_death3; // 50223
-	game::Fn cu_shal_death4; // 50224
-	game::Fn cu_shal_death5; // 50225
-	game::Fn cu_shal_death6; // 50226
-	game::Fn cu_shal_death7; // 50227
+	int _50206[10];
+	game::Fn cu_shal_pain1; // 50216
+	int _50217[4];
+	game::Fn cu_shal_death1; // 50221
+	int _50222[6];
 	game::Fn cu_shalrath_pain; // 50228
 	game::Fn cu_shalrath_die; // 50229
 	game::Fn cu_ShalMissileExplode; // 50230

@@ -289,13 +289,9 @@ struct qgv_weapons
 	float vr_proj_factor; // 12336
 	float vr_proj_armed; // 12337
 	float vr_proj_hits; // 12338
-	int _12339[14];
-	game::Fn s_explode2; // 12353
-	game::Fn s_explode3; // 12354
-	game::Fn s_explode4; // 12355
-	game::Fn s_explode5; // 12356
-	game::Fn s_explode6; // 12357
-	int _12358[1];
+	int _12339[13];
+	game::Fn s_explode1; // 12352
+	int _12353[6];
 	game::Fn T_MissileTouch; // 12359
 	int _12360[5];
 	float vr_lightning_hitpass; // 12365

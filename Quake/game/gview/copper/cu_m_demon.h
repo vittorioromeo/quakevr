@@ -52,87 +52,27 @@ struct qgv_copper_cu_m_demon
 	game::Fn cu_SUB_Null; // 47937
 	int _47938[956];
 	game::Fn cu_demon1_stand1; // 48894
-	game::Fn cu_demon1_stand2; // 48895
-	game::Fn cu_demon1_stand3; // 48896
-	game::Fn cu_demon1_stand4; // 48897
-	game::Fn cu_demon1_stand5; // 48898
-	game::Fn cu_demon1_stand6; // 48899
-	game::Fn cu_demon1_stand7; // 48900
-	game::Fn cu_demon1_stand8; // 48901
-	game::Fn cu_demon1_stand9; // 48902
-	game::Fn cu_demon1_stand10; // 48903
-	game::Fn cu_demon1_stand11; // 48904
-	game::Fn cu_demon1_stand12; // 48905
-	game::Fn cu_demon1_stand13; // 48906
+	int _48895[12];
 	game::Fn cu_demon1_walk1; // 48907
-	game::Fn cu_demon1_walk2; // 48908
-	game::Fn cu_demon1_walk3; // 48909
-	game::Fn cu_demon1_walk4; // 48910
-	game::Fn cu_demon1_walk5; // 48911
-	game::Fn cu_demon1_walk6; // 48912
-	game::Fn cu_demon1_walk7; // 48913
-	game::Fn cu_demon1_walk8; // 48914
+	int _48908[7];
 	game::Fn cu_demon1_run1; // 48915
-	game::Fn cu_demon1_run2; // 48916
-	game::Fn cu_demon1_run3; // 48917
-	game::Fn cu_demon1_run4; // 48918
-	game::Fn cu_demon1_run5; // 48919
-	game::Fn cu_demon1_run6; // 48920
-	int _48921[1];
-	game::Fn cu_demon1_charge2; // 48922
-	game::Fn cu_demon1_charge3; // 48923
-	game::Fn cu_demon1_charge4; // 48924
-	game::Fn cu_demon1_charge5; // 48925
-	game::Fn cu_demon1_charge6; // 48926
-	int _48927[1];
-	game::Fn cu_demon1_pain2; // 48928
-	game::Fn cu_demon1_pain3; // 48929
-	game::Fn cu_demon1_pain4; // 48930
-	game::Fn cu_demon1_pain5; // 48931
-	game::Fn cu_demon1_pain6; // 48932
+	int _48916[11];
+	game::Fn cu_demon1_pain1; // 48927
+	int _48928[5];
 	game::Fn cu_demon1_pain; // 48933
-	int _48934[1];
-	game::Fn cu_demon1_die2; // 48935
-	game::Fn cu_demon1_die3; // 48936
-	game::Fn cu_demon1_die4; // 48937
-	game::Fn cu_demon1_die5; // 48938
-	game::Fn cu_demon1_die6; // 48939
-	game::Fn cu_demon1_die7; // 48940
-	game::Fn cu_demon1_die8; // 48941
-	game::Fn cu_demon1_die9; // 48942
+	game::Fn cu_demon1_die1; // 48934
+	int _48935[8];
 	game::Fn cu_demon_die; // 48943
 	game::Fn cu_demon1_jump1; // 48944
-	game::Fn cu_demon1_jump2; // 48945
-	game::Fn cu_demon1_jump3; // 48946
-	game::Fn cu_demon1_jump4; // 48947
-	game::Fn cu_demon1_jump5; // 48948
-	game::Fn cu_demon1_jump6; // 48949
-	game::Fn cu_demon1_jump7; // 48950
-	game::Fn cu_demon1_jump8; // 48951
-	game::Fn cu_demon1_jump9; // 48952
-	game::Fn cu_demon1_jump10; // 48953
+	int _48945[9];
 	game::Fn cu_demon1_jump11; // 48954
-	game::Fn cu_demon1_jump12; // 48955
+	int _48955[1];
 	game::Fn cu_demon1_airthink; // 48956
 	int _48957[1];
 	game::Fn cu_Demon_JumpTouch; // 48958
 	int _48959[4];
 	game::Fn cu_demon1_atta1; // 48963
-	game::Fn cu_demon1_atta2; // 48964
-	game::Fn cu_demon1_atta3; // 48965
-	game::Fn cu_demon1_atta4; // 48966
-	game::Fn cu_demon1_atta5; // 48967
-	game::Fn cu_demon1_atta6; // 48968
-	game::Fn cu_demon1_atta7; // 48969
-	game::Fn cu_demon1_atta8; // 48970
-	game::Fn cu_demon1_atta9; // 48971
-	game::Fn cu_demon1_atta10; // 48972
-	game::Fn cu_demon1_atta11; // 48973
-	game::Fn cu_demon1_atta12; // 48974
-	game::Fn cu_demon1_atta13; // 48975
-	game::Fn cu_demon1_atta14; // 48976
-	game::Fn cu_demon1_atta15; // 48977
-	int _48978[2];
+	int _48964[16];
 	game::Fn cu_DemonCheckAttack; // 48980
 	game::Fn cu_monster_demon_spawn; // 48981
 	game::Fn cu_monster_demon_spawner; // 48982

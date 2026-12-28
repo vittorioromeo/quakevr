@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""game_frames.py -- writes Quake/vr/vr_mdl_frames.inc, the game code's frame table, from the game code itself.
+"""game_frames.py -- writes Quake/vr/vr_mdl_frames.inc, the models' animation loops, from the game code itself.
 
-vr_mdldequant.cpp's progs loops need, for every frame function (QuakeC's `void() knight_stand1 = [$stand1,
-knight_stand2] {...}`, in C++ a function whose first statement is QCPP_STATE (frame, G->next)), its frame and next
-function, and for every function the models it names (QSTR immediates of a ".mdl") and the frame functions it names
-(G->x of a function constant whose function has a state). The interpreter's image kept the statements this was read
-from; the C++ is now the source (vmimage, docs/vr-port/QC_TO_CPP.md section 12).
+vr_mdldequant.cpp's progs loops need the runs of frames the game plays round on a model. A frame function (QuakeC's
+`void() knight_stand1 = [$stand1, knight_stand2] {...}`) is a row of its file's table (game_ent.h's Frame):
+`{fnum::knight_stand1, 0, fnum::knight_stand2, <action>},`; a loop is what the rows' next functions lead round, and it is
+the model's that the functions naming the loop's functions name too (string immediates of a ".mdl").
 
 Run it after adding or changing frame functions or the models a function names (the build's source checks run
-`--check`, which fails when vr_mdl_frames.inc is out of date):
+`--check`, which fails when vr_mdl_frames.inc is out of date, or when the tables' rows and game_table.cpp's
+`&qct::frameStep` rows are not the same functions):
     python Misc/quakevr/game_frames.py          (rewrites Quake/vr/vr_mdl_frames.inc)
     python Misc/quakevr/game_frames.py --check  (exit 1 if it would change)
 """
@@ -104,13 +104,15 @@ def derive():
     table = open(os.path.join(GAME, 'game_table.cpp'), encoding='latin1').read()
     table = table[table.index('qcpp_functions['):]
     table = table[table.index('\n') + 1:table.index('\n};')]
-    funcs = {}
+    funcs, marked = {}, set()
     for k, line in enumerate(table.split('\n')):
-        g = re.match(r'\t(?:QVR_TEST_FN\(|\{)"(\w+)", &?qct?::', line)
+        g = re.match(r'\t(?:QVR_TEST_FN\(|\{)"(\w+)", &?(qct?::\w+)', line)
         if g:
             funcs.setdefault(g.group(1), k)
+            if g.group(2) == 'qct::frameStep':
+                marked.add(k)
     # each function body: its number, its first QCPP_STATE, the QSTRs and G->x it names
-    bodies, gconst, qstrs = [], {}, {}
+    bodies, gconst, qstrs, states, order = [], {}, {}, {}, {}
     for p in sorted(glob.glob(os.path.join(GAME, '**', '*.cpp'), recursive=True)):
         if os.path.basename(p) in SKIP:
             continue
@@ -134,6 +136,7 @@ def derive():
             for g in re.finditer(r'constexpr\s+int\s+(\w+)\s*=\s*(\d+)\s*;', k):
                 fnum[g.group(1)] = int(g.group(2))
         i = 0
+        actions = {}  # (a row's own function, `static void army_run1_act (Ent)`: its code is the row's)
         while i < len(lines):
             # a function body: `{` alone at a line's start after its signature's `)` (a wrapped signature's last line)
             if lines[i].rstrip() != '{' or i == 0 or not re.search(r'\)\s*(?:const\s*)?$', game_src.code_part(lines[i - 1])) \
@@ -156,22 +159,26 @@ def derive():
                     break
             if num is not None:
                 bodies.append((num, code, where))
-            i = j + 1
-    states = {}
-    for num, code, where in bodies:
-        for l in code:
-            s = l.strip()
-            if not s or s.startswith('QCPP_ENTERF(') or s.startswith('QCCpp_EnterFn') or s == 'QCPP_VM();' or re.match(
-                    r'^const (?:game::)?(?:FnFrame frame\(fnum::\w+\)|Ent self=game::self\(\));$', s) or re.match(
-                    r'^(?:\[\[maybe_unused\]\])?[\w:]+ \w+(?:=[FIV]\(\d+\))?(?:,\w+(?:=[FIV]\(\d+\))?)*;(?://.*)?$', s) or re.match(
-                    r'^(?:\[\[maybe_unused\]\])?(?:float|int|glm::vec3) ret[FIV]=(?:F|I|QV)\(OFS_RETURN\);$', s):  # (game_rettemp.py)
-                continue
-            g = re.match(r'(?:QCPP_STATE\(|(?:self|game::self\(\))\.state\()([-\d.e]+)f?,G->(\w+)\);$', s)
+            g = re.match(r'static void (\w+_act) \(', lines[i - 1])
             if g:
-                f = float(g.group(1))
-                if 0 <= f < 65536 and float(int(f)) == f:
-                    states[num] = (int(f), ints.get(mem[g.group(2)], 0))
-            break
+                actions[g.group(1)] = code
+            i = j + 1
+        for g in re.finditer(r'^\t\{fnum::(\w+), (\d+), (?:fnum::(\w+)|0)(?:, (.*?))?\},(?: //.*)?$', text, re.M):  # the frames' rows
+            num, act = fnum[g.group(1)], g.group(4) or ''
+            if num in states:
+                raise SystemExit('game_frames: %s has two rows' % g.group(1))
+            states[num] = (int(g.group(2)), fnum[g.group(3)] if g.group(3) else 0)
+            order.setdefault(where, []).append(num)
+            # (the next function first, as the function's first line named it)
+            bodies.append((num, ['fnum::' + (g.group(3) or '')] + (actions[act] if act in actions else [game_src.tight(act)]), where))
+    for p, nums in order.items():
+        if nums != sorted(nums):
+            raise SystemExit('game_frames: the frame rows of %s are not in number order' % p)
+    if set(states) != marked:
+        odd = sorted(set(states) ^ marked)
+        names = {v: k for k, v in funcs.items()}
+        raise SystemExit('game_frames: rows of the frame tables and of game_table.cpp (&qct::frameStep) differ: '
+                         + ', '.join(names.get(n, str(n)) for n in odd[:10]))
     uses = []
     for num, code, where in sorted(bodies, key=lambda b: b[0]):
         models, refs = [], []
@@ -192,7 +199,7 @@ def derive():
                         models.append(s.lower())
                 if o in fdefs and ints.get(o, 0) in states and ints[o] not in refs:
                     refs.append(ints[o])
-            for g in re.finditer(r'\bqct?::(\w+)\b', l):  # a call (QuakeC's OP_CALL names the function's constant)
+            for g in re.finditer(r'\b(?:qct?|fnum)::(\w+)\b', l):  # a call (QuakeC's OP_CALL names the function's constant)
                 f = funcs.get(g.group(1))
                 if f in states and f not in refs:
                     refs.append(f)
@@ -244,10 +251,7 @@ def model_loops(states, uses):
 
 def render(states, uses):
     out = ['// Generated from game code by Misc/quakevr/game_frames.py. Do not edit.\n'
-           'constexpr FrameStep frameSteps[] = {\n']
-    for fn, (frame, successor) in sorted(states.items()):
-        out.append('    {%d, %d, %d},\n' % (fn, frame, successor))
-    out.append('};\nconstexpr QcLoop modelLoops[] = {\n')
+           'constexpr QcLoop modelLoops[] = {\n']
     for model, first, count, _ in model_loops(states, uses):
         name = model.replace('\\', '\\\\').replace('"', '\\"')
         out.append('    {"%s", %d, %d},\n' % (name, first, count))

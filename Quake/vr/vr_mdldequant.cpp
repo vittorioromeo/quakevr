@@ -62,6 +62,8 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api_render.h"
 
+bool QCCpp_FrameOf(int fnum, int* frame, int* next); // (Quake/game/game_table.cpp; game_rt.h)
+
 
 using namespace qvr;
 
@@ -185,10 +187,6 @@ void stemOf(const char* name, char out[17])
 }
 
 // The same immutable animation data is available before a server starts and on remote clients.
-struct FrameStep
-{
-    int fn, frame, next;
-};
 struct QcLoop
 {
     const char* model;
@@ -1213,25 +1211,10 @@ void prepare(const qmodel_s* model)
     }
 }
 
+// (the game's frame tables: there before a server starts and on remote clients too)
 bool frameFunction(int func, int& frame, int& next)
 {
-    int lo = 0, hi = Q_COUNTOF(frameSteps);
-    while (lo < hi)
-    {
-        const int        mid  = (lo + hi) / 2;
-        const FrameStep& step = frameSteps[mid];
-        if (step.fn == func)
-        {
-            frame = step.frame;
-            next  = step.next;
-            return true;
-        }
-        if (step.fn < func)
-            lo = mid + 1;
-        else
-            hi = mid;
-    }
-    return false;
+    return QCCpp_FrameOf(func, &frame, &next);
 }
 
 void poseSuccessors(const void* aliashdr, const char* model, short* next, unsigned char* progs)

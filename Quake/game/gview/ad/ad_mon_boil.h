@@ -62,82 +62,23 @@ struct qgv_ad_ad_mon_boil
 	game::Fn ad_monster_start; // 26948
 	int _26949[2586];
 	game::Fn ad_boil_stand1; // 29535
-	game::Fn ad_boil_stand2; // 29536
-	game::Fn ad_boil_stand3; // 29537
-	game::Fn ad_boil_stand4; // 29538
-	game::Fn ad_boil_stand5; // 29539
-	game::Fn ad_boil_stand6; // 29540
-	game::Fn ad_boil_stand7; // 29541
-	game::Fn ad_boil_stand8; // 29542
-	game::Fn ad_boil_stand9; // 29543
-	game::Fn ad_boil_stand10; // 29544
-	game::Fn ad_boil_stand11; // 29545
-	game::Fn ad_boil_stand12; // 29546
-	game::Fn ad_boil_stand13; // 29547
-	game::Fn ad_boil_stand14; // 29548
-	game::Fn ad_boil_stand15; // 29549
-	game::Fn ad_boil_stand16; // 29550
+	int _29536[15];
 	game::Fn ad_boil_walk1; // 29551
-	game::Fn ad_boil_walk2; // 29552
-	game::Fn ad_boil_walk3; // 29553
-	game::Fn ad_boil_walk4; // 29554
-	game::Fn ad_boil_walk5; // 29555
-	game::Fn ad_boil_walk6; // 29556
-	game::Fn ad_boil_walk7; // 29557
-	game::Fn ad_boil_walk8; // 29558
-	game::Fn ad_boil_walk9; // 29559
-	game::Fn ad_boil_walk10; // 29560
-	game::Fn ad_boil_walk11; // 29561
-	game::Fn ad_boil_walk12; // 29562
-	game::Fn ad_boil_walk13; // 29563
-	game::Fn ad_boil_walk14; // 29564
-	game::Fn ad_boil_walk15; // 29565
-	game::Fn ad_boil_walk16; // 29566
+	int _29552[15];
 	game::Fn ad_boil_run1; // 29567
-	game::Fn ad_boil_run2; // 29568
-	game::Fn ad_boil_run3; // 29569
-	game::Fn ad_boil_run4; // 29570
-	game::Fn ad_boil_run5; // 29571
-	game::Fn ad_boil_run6; // 29572
-	game::Fn ad_boil_run7; // 29573
-	game::Fn ad_boil_run8; // 29574
+	int _29568[7];
 	game::Fn ad_boil_expl1; // 29575
-	game::Fn ad_boil_expl2; // 29576
-	game::Fn ad_boil_expl3; // 29577
-	game::Fn ad_boil_expl4; // 29578
-	game::Fn ad_boil_expl5; // 29579
-	game::Fn ad_boil_expl6; // 29580
-	game::Fn ad_boil_expl7; // 29581
-	game::Fn ad_boil_expl8; // 29582
-	game::Fn ad_boil_expl9; // 29583
+	int _29576[8];
 	game::Fn ad_boil_suicide; // 29584
 	int _29585[2];
 	game::Fn ad_boil_hoba1; // 29587
-	game::Fn ad_boil_hoba2; // 29588
-	game::Fn ad_boil_hoba3; // 29589
-	game::Fn ad_boil_hoba4; // 29590
+	int _29588[3];
 	game::Fn ad_boil_HexpA1; // 29591
-	game::Fn ad_boil_HexpA2; // 29592
-	game::Fn ad_boil_HexpA3; // 29593
-	game::Fn ad_boil_HexpA4; // 29594
-	game::Fn ad_boil_HexpA5; // 29595
-	game::Fn ad_boil_HexpA6; // 29596
-	game::Fn ad_boil_HexpA7; // 29597
-	game::Fn ad_boil_HexpA8; // 29598
-	game::Fn ad_boil_HexpA9; // 29599
+	int _29592[8];
 	game::Fn ad_boil_hobb1; // 29600
-	game::Fn ad_boil_hobb2; // 29601
-	game::Fn ad_boil_hobb3; // 29602
-	game::Fn ad_boil_hobb4; // 29603
+	int _29601[3];
 	game::Fn ad_boil_HexpB1; // 29604
-	game::Fn ad_boil_HexpB2; // 29605
-	game::Fn ad_boil_HexpB3; // 29606
-	game::Fn ad_boil_HexpB4; // 29607
-	game::Fn ad_boil_HexpB5; // 29608
-	game::Fn ad_boil_HexpB6; // 29609
-	game::Fn ad_boil_HexpB7; // 29610
-	game::Fn ad_boil_HexpB8; // 29611
-	game::Fn ad_boil_HexpB9; // 29612
+	int _29605[8];
 	game::Fn ad_boil_pain; // 29613
 	game::Fn ad_boil_explode; // 29614
 	game::Fn ad_boil_die; // 29615

@@ -1585,116 +1585,6 @@ void PainSound (Ent self)
 	// return;
 }
 
-// player.qc:647
-void player_pain1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_pain1);
-	// void()    player_pain1 =    [    $pain1,    player_pain2    ] { PainSound(); };
-	self.state (35.0f, G->player_pain2);
-	qc::PainSound (self);
-}
-
-// player.qc:648
-void player_pain2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_pain2);
-	// void()    player_pain2 =    [    $pain2,    player_pain3    ] {};
-	game::self ().state (36.0f, G->player_pain3);
-}
-
-// player.qc:649
-void player_pain3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_pain3);
-	// void()    player_pain3 =    [    $pain3,    player_pain4    ] {};
-	game::self ().state (37.0f, G->player_pain4);
-}
-
-// player.qc:650
-void player_pain4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_pain4);
-	// void()    player_pain4 =    [    $pain4,    player_pain5    ] {};
-	game::self ().state (38.0f, G->player_pain5);
-}
-
-// player.qc:651
-void player_pain5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_pain5);
-	// void()    player_pain5 =    [    $pain5,    player_pain6    ] {};
-	game::self ().state (39.0f, G->player_pain6);
-}
-
-// player.qc:652
-void player_pain6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_pain6);
-	// void()    player_pain6 =    [    $pain6,    player_run_no_arg    ] {};
-	game::self ().state (40.0f, G->player_run_no_arg);
-}
-
-// player.qc:654
-void player_axpain1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axpain1);
-	// void()    player_axpain1 =    [    $axpain1,    player_axpain2    ] { PainSound(); };
-	self.state (29.0f, G->player_axpain2);
-	qc::PainSound (self);
-}
-
-// player.qc:655
-void player_axpain2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axpain2);
-	// void()    player_axpain2 =    [    $axpain2,    player_axpain3    ] {};
-	game::self ().state (30.0f, G->player_axpain3);
-}
-
-// player.qc:656
-void player_axpain3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axpain3);
-	// void()    player_axpain3 =    [    $axpain3,    player_axpain4    ] {};
-	game::self ().state (31.0f, G->player_axpain4);
-}
-
-// player.qc:657
-void player_axpain4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axpain4);
-	// void()    player_axpain4 =    [    $axpain4,    player_axpain5    ] {};
-	game::self ().state (32.0f, G->player_axpain5);
-}
-
-// player.qc:658
-void player_axpain5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axpain5);
-	// void()    player_axpain5 =    [    $axpain5,    player_axpain6    ] {};
-	game::self ().state (33.0f, G->player_axpain6);
-}
-
-// player.qc:659
-void player_axpain6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axpain6);
-	// void()    player_axpain6 =    [    $axpain6,    player_run_no_arg    ] {};
-	game::self ().state (34.0f, G->player_run_no_arg);
-}
-
 // player.qc:662
 void player_pain (Ent self, Ent, float)
 {
@@ -1724,12 +1614,12 @@ void player_pain (Ent self, Ent, float)
 	if (self->weapon == 2.0f)
 	{
 		// player_axpain1();
-		qc::player_axpain1 (self);
+		game::playFrame (G->player_axpain1, self);
 		// };
 		return;
 	}
 	// player_pain1();
-	qc::player_pain1 (self);
+	game::playFrame (G->player_pain1, self);
 	// };
 }
 
@@ -2384,7 +2274,7 @@ void PlayerDie ()
 	if (self->weapon == 2.0f)
 	{
 		// player_die_ax1();
-		qc::player_die_ax1 ();
+		game::playFrame (G->player_die_ax1);
 		// return;
 		return;
 	}
@@ -2400,7 +2290,7 @@ void PlayerDie ()
 	if (i == 1.0f)
 	{
 		// player_diea1();
-		qc::player_diea1 ();
+		game::playFrame (G->player_diea1);
 		// };
 		return;
 	}
@@ -2408,7 +2298,7 @@ void PlayerDie ()
 	if (i == 2.0f)
 	{
 		// player_dieb1();
-		qc::player_dieb1 ();
+		game::playFrame (G->player_dieb1);
 		// };
 		return;
 	}
@@ -2416,7 +2306,7 @@ void PlayerDie ()
 	if (i == 3.0f)
 	{
 		// player_diec1();
-		qc::player_diec1 ();
+		game::playFrame (G->player_diec1);
 		// };
 		return;
 	}
@@ -2424,12 +2314,12 @@ void PlayerDie ()
 	if (i == 4.0f)
 	{
 		// player_died1();
-		qc::player_died1 ();
+		game::playFrame (G->player_died1);
 		// };
 		return;
 	}
 	// player_diee1();
-	qc::player_diee1 ();
+	game::playFrame (G->player_diee1);
 	// };
 }
 
@@ -2455,570 +2345,6 @@ void set_suicide_frame (Ent self)
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
 	// };
-}
-
-// player.qc:1053
-void player_diea1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea1);
-	// void()    player_diea1    =    [    $deatha1,    player_diea2    ] {};
-	game::self ().state (50.0f, G->player_diea2);
-}
-
-// player.qc:1054
-void player_diea2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea2);
-	// void()    player_diea2    =    [    $deatha2,    player_diea3    ] {};
-	game::self ().state (51.0f, G->player_diea3);
-}
-
-// player.qc:1055
-void player_diea3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea3);
-	// void()    player_diea3    =    [    $deatha3,    player_diea4    ] {};
-	game::self ().state (52.0f, G->player_diea4);
-}
-
-// player.qc:1056
-void player_diea4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea4);
-	// void()    player_diea4    =    [    $deatha4,    player_diea5    ] {};
-	game::self ().state (53.0f, G->player_diea5);
-}
-
-// player.qc:1057
-void player_diea5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea5);
-	// void()    player_diea5    =    [    $deatha5,    player_diea6    ] {};
-	game::self ().state (54.0f, G->player_diea6);
-}
-
-// player.qc:1058
-void player_diea6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea6);
-	// void()    player_diea6    =    [    $deatha6,    player_diea7    ] {};
-	game::self ().state (55.0f, G->player_diea7);
-}
-
-// player.qc:1059
-void player_diea7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea7);
-	// void()    player_diea7    =    [    $deatha7,    player_diea8    ] {};
-	game::self ().state (56.0f, G->player_diea8);
-}
-
-// player.qc:1060
-void player_diea8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea8);
-	// void()    player_diea8    =    [    $deatha8,    player_diea9    ] {};
-	game::self ().state (57.0f, G->player_diea9);
-}
-
-// player.qc:1061
-void player_diea9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea9);
-	// void()    player_diea9    =    [    $deatha9,    player_diea10    ] {};
-	game::self ().state (58.0f, G->player_diea10);
-}
-
-// player.qc:1062
-void player_diea10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea10);
-	// void()    player_diea10    =    [    $deatha10,    player_diea11    ] {};
-	game::self ().state (59.0f, G->player_diea11);
-}
-
-// player.qc:1063
-void player_diea11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diea11);
-	// void()    player_diea11    =    [    $deatha11,    player_diea11 ] {PlayerDead(); };
-	self.state (60.0f, G->player_diea11);
-	qc::PlayerDead (self);
-}
-
-// player.qc:1065
-void player_dieb1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_dieb1);
-	// void()    player_dieb1    =    [    $deathb1,    player_dieb2    ] {};
-	game::self ().state (61.0f, G->player_dieb2);
-}
-
-// player.qc:1066
-void player_dieb2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_dieb2);
-	// void()    player_dieb2    =    [    $deathb2,    player_dieb3    ] {};
-	game::self ().state (62.0f, G->player_dieb3);
-}
-
-// player.qc:1067
-void player_dieb3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_dieb3);
-	// void()    player_dieb3    =    [    $deathb3,    player_dieb4    ] {};
-	game::self ().state (63.0f, G->player_dieb4);
-}
-
-// player.qc:1068
-void player_dieb4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_dieb4);
-	// void()    player_dieb4    =    [    $deathb4,    player_dieb5    ] {};
-	game::self ().state (64.0f, G->player_dieb5);
-}
-
-// player.qc:1069
-void player_dieb5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_dieb5);
-	// void()    player_dieb5    =    [    $deathb5,    player_dieb6    ] {};
-	game::self ().state (65.0f, G->player_dieb6);
-}
-
-// player.qc:1070
-void player_dieb6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_dieb6);
-	// void()    player_dieb6    =    [    $deathb6,    player_dieb7    ] {};
-	game::self ().state (66.0f, G->player_dieb7);
-}
-
-// player.qc:1071
-void player_dieb7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_dieb7);
-	// void()    player_dieb7    =    [    $deathb7,    player_dieb8    ] {};
-	game::self ().state (67.0f, G->player_dieb8);
-}
-
-// player.qc:1072
-void player_dieb8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_dieb8);
-	// void()    player_dieb8    =    [    $deathb8,    player_dieb9    ] {};
-	game::self ().state (68.0f, G->player_dieb9);
-}
-
-// player.qc:1073
-void player_dieb9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_dieb9);
-	// void()    player_dieb9    =    [    $deathb9,    player_dieb9    ] {PlayerDead(); };
-	self.state (69.0f, G->player_dieb9);
-	qc::PlayerDead (self);
-}
-
-// player.qc:1075
-void player_diec1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec1);
-	// void()    player_diec1    =    [    $deathc1,    player_diec2    ] {};
-	game::self ().state (70.0f, G->player_diec2);
-}
-
-// player.qc:1076
-void player_diec2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec2);
-	// void()    player_diec2    =    [    $deathc2,    player_diec3    ] {};
-	game::self ().state (71.0f, G->player_diec3);
-}
-
-// player.qc:1077
-void player_diec3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec3);
-	// void()    player_diec3    =    [    $deathc3,    player_diec4    ] {};
-	game::self ().state (72.0f, G->player_diec4);
-}
-
-// player.qc:1078
-void player_diec4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec4);
-	// void()    player_diec4    =    [    $deathc4,    player_diec5    ] {};
-	game::self ().state (73.0f, G->player_diec5);
-}
-
-// player.qc:1079
-void player_diec5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec5);
-	// void()    player_diec5    =    [    $deathc5,    player_diec6    ] {};
-	game::self ().state (74.0f, G->player_diec6);
-}
-
-// player.qc:1080
-void player_diec6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec6);
-	// void()    player_diec6    =    [    $deathc6,    player_diec7    ] {};
-	game::self ().state (75.0f, G->player_diec7);
-}
-
-// player.qc:1081
-void player_diec7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec7);
-	// void()    player_diec7    =    [    $deathc7,    player_diec8    ] {};
-	game::self ().state (76.0f, G->player_diec8);
-}
-
-// player.qc:1082
-void player_diec8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec8);
-	// void()    player_diec8    =    [    $deathc8,    player_diec9    ] {};
-	game::self ().state (77.0f, G->player_diec9);
-}
-
-// player.qc:1083
-void player_diec9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec9);
-	// void()    player_diec9    =    [    $deathc9,    player_diec10    ] {};
-	game::self ().state (78.0f, G->player_diec10);
-}
-
-// player.qc:1084
-void player_diec10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec10);
-	// void()    player_diec10    =    [    $deathc10,    player_diec11    ] {};
-	game::self ().state (79.0f, G->player_diec11);
-}
-
-// player.qc:1085
-void player_diec11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec11);
-	// void()    player_diec11    =    [    $deathc11,    player_diec12    ] {};
-	game::self ().state (80.0f, G->player_diec12);
-}
-
-// player.qc:1086
-void player_diec12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec12);
-	// void()    player_diec12    =    [    $deathc12,    player_diec13    ] {};
-	game::self ().state (81.0f, G->player_diec13);
-}
-
-// player.qc:1087
-void player_diec13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec13);
-	// void()    player_diec13    =    [    $deathc13,    player_diec14    ] {};
-	game::self ().state (82.0f, G->player_diec14);
-}
-
-// player.qc:1088
-void player_diec14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec14);
-	// void()    player_diec14    =    [    $deathc14,    player_diec15    ] {};
-	game::self ().state (83.0f, G->player_diec15);
-}
-
-// player.qc:1089
-void player_diec15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diec15);
-	// void()    player_diec15    =    [    $deathc15,    player_diec15 ] {PlayerDead(); };
-	self.state (84.0f, G->player_diec15);
-	qc::PlayerDead (self);
-}
-
-// player.qc:1091
-void player_died1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_died1);
-	// void()    player_died1    =    [    $deathd1,    player_died2    ] {};
-	game::self ().state (85.0f, G->player_died2);
-}
-
-// player.qc:1092
-void player_died2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_died2);
-	// void()    player_died2    =    [    $deathd2,    player_died3    ] {};
-	game::self ().state (86.0f, G->player_died3);
-}
-
-// player.qc:1093
-void player_died3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_died3);
-	// void()    player_died3    =    [    $deathd3,    player_died4    ] {};
-	game::self ().state (87.0f, G->player_died4);
-}
-
-// player.qc:1094
-void player_died4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_died4);
-	// void()    player_died4    =    [    $deathd4,    player_died5    ] {};
-	game::self ().state (88.0f, G->player_died5);
-}
-
-// player.qc:1095
-void player_died5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_died5);
-	// void()    player_died5    =    [    $deathd5,    player_died6    ] {};
-	game::self ().state (89.0f, G->player_died6);
-}
-
-// player.qc:1096
-void player_died6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_died6);
-	// void()    player_died6    =    [    $deathd6,    player_died7    ] {};
-	game::self ().state (90.0f, G->player_died7);
-}
-
-// player.qc:1097
-void player_died7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_died7);
-	// void()    player_died7    =    [    $deathd7,    player_died8    ] {};
-	game::self ().state (91.0f, G->player_died8);
-}
-
-// player.qc:1098
-void player_died8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_died8);
-	// void()    player_died8    =    [    $deathd8,    player_died9    ] {};
-	game::self ().state (92.0f, G->player_died9);
-}
-
-// player.qc:1099
-void player_died9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_died9);
-	// void()    player_died9    =    [    $deathd9,    player_died9    ] {PlayerDead(); };
-	self.state (93.0f, G->player_died9);
-	qc::PlayerDead (self);
-}
-
-// player.qc:1101
-void player_diee1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diee1);
-	// void()    player_diee1    =    [    $deathe1,    player_diee2    ] {};
-	game::self ().state (94.0f, G->player_diee2);
-}
-
-// player.qc:1102
-void player_diee2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diee2);
-	// void()    player_diee2    =    [    $deathe2,    player_diee3    ] {};
-	game::self ().state (95.0f, G->player_diee3);
-}
-
-// player.qc:1103
-void player_diee3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diee3);
-	// void()    player_diee3    =    [    $deathe3,    player_diee4    ] {};
-	game::self ().state (96.0f, G->player_diee4);
-}
-
-// player.qc:1104
-void player_diee4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diee4);
-	// void()    player_diee4    =    [    $deathe4,    player_diee5    ] {};
-	game::self ().state (97.0f, G->player_diee5);
-}
-
-// player.qc:1105
-void player_diee5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diee5);
-	// void()    player_diee5    =    [    $deathe5,    player_diee6    ] {};
-	game::self ().state (98.0f, G->player_diee6);
-}
-
-// player.qc:1106
-void player_diee6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diee6);
-	// void()    player_diee6    =    [    $deathe6,    player_diee7    ] {};
-	game::self ().state (99.0f, G->player_diee7);
-}
-
-// player.qc:1107
-void player_diee7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diee7);
-	// void()    player_diee7    =    [    $deathe7,    player_diee8    ] {};
-	game::self ().state (100.0f, G->player_diee8);
-}
-
-// player.qc:1108
-void player_diee8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diee8);
-	// void()    player_diee8    =    [    $deathe8,    player_diee9    ] {};
-	game::self ().state (101.0f, G->player_diee9);
-}
-
-// player.qc:1109
-void player_diee9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_diee9);
-	// void()    player_diee9    =    [    $deathe9,    player_diee9    ] {PlayerDead(); };
-	self.state (102.0f, G->player_diee9);
-	qc::PlayerDead (self);
-}
-
-// player.qc:1111
-void player_die_ax1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_die_ax1);
-	// void()    player_die_ax1    =    [    $axdeth1,    player_die_ax2    ] {};
-	game::self ().state (41.0f, G->player_die_ax2);
-}
-
-// player.qc:1112
-void player_die_ax2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_die_ax2);
-	// void()    player_die_ax2    =    [    $axdeth2,    player_die_ax3    ] {};
-	game::self ().state (42.0f, G->player_die_ax3);
-}
-
-// player.qc:1113
-void player_die_ax3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_die_ax3);
-	// void()    player_die_ax3    =    [    $axdeth3,    player_die_ax4    ] {};
-	game::self ().state (43.0f, G->player_die_ax4);
-}
-
-// player.qc:1114
-void player_die_ax4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_die_ax4);
-	// void()    player_die_ax4    =    [    $axdeth4,    player_die_ax5    ] {};
-	game::self ().state (44.0f, G->player_die_ax5);
-}
-
-// player.qc:1115
-void player_die_ax5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_die_ax5);
-	// void()    player_die_ax5    =    [    $axdeth5,    player_die_ax6    ] {};
-	game::self ().state (45.0f, G->player_die_ax6);
-}
-
-// player.qc:1116
-void player_die_ax6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_die_ax6);
-	// void()    player_die_ax6    =    [    $axdeth6,    player_die_ax7    ] {};
-	game::self ().state (46.0f, G->player_die_ax7);
-}
-
-// player.qc:1117
-void player_die_ax7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_die_ax7);
-	// void()    player_die_ax7    =    [    $axdeth7,    player_die_ax8    ] {};
-	game::self ().state (47.0f, G->player_die_ax8);
-}
-
-// player.qc:1118
-void player_die_ax8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_die_ax8);
-	// void()    player_die_ax8    =    [    $axdeth8,    player_die_ax9    ] {};
-	game::self ().state (48.0f, G->player_die_ax9);
-}
-
-// player.qc:1119
-void player_die_ax9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_die_ax9);
-	// void()    player_die_ax9    =    [    $axdeth9,    player_die_ax9    ] {PlayerDead(); };
-	self.state (49.0f, G->player_die_ax9);
-	qc::PlayerDead (self);
 }
 
 // player.qc:1122
@@ -3097,6 +2423,103 @@ void player_touch ()
 		}
 	}
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_player[] = {
+	// player.qc:647
+	{fnum::player_pain1, 35, fnum::player_pain2, [] (Ent self) { qc::PainSound (self); }}, // $pain1
+	{fnum::player_pain2, 36, fnum::player_pain3}, // $pain2
+	{fnum::player_pain3, 37, fnum::player_pain4}, // $pain3
+	{fnum::player_pain4, 38, fnum::player_pain5}, // $pain4
+	{fnum::player_pain5, 39, fnum::player_pain6}, // $pain5
+	{fnum::player_pain6, 40, fnum::player_run_no_arg}, // $pain6
+
+	// player.qc:654
+	{fnum::player_axpain1, 29, fnum::player_axpain2, [] (Ent self) { qc::PainSound (self); }}, // $axpain1
+	{fnum::player_axpain2, 30, fnum::player_axpain3}, // $axpain2
+	{fnum::player_axpain3, 31, fnum::player_axpain4}, // $axpain3
+	{fnum::player_axpain4, 32, fnum::player_axpain5}, // $axpain4
+	{fnum::player_axpain5, 33, fnum::player_axpain6}, // $axpain5
+	{fnum::player_axpain6, 34, fnum::player_run_no_arg}, // $axpain6
+
+	// player.qc:1053
+	{fnum::player_diea1, 50, fnum::player_diea2}, // $deatha1
+	{fnum::player_diea2, 51, fnum::player_diea3}, // $deatha2
+	{fnum::player_diea3, 52, fnum::player_diea4}, // $deatha3
+	{fnum::player_diea4, 53, fnum::player_diea5}, // $deatha4
+	{fnum::player_diea5, 54, fnum::player_diea6}, // $deatha5
+	{fnum::player_diea6, 55, fnum::player_diea7}, // $deatha6
+	{fnum::player_diea7, 56, fnum::player_diea8}, // $deatha7
+	{fnum::player_diea8, 57, fnum::player_diea9}, // $deatha8
+	{fnum::player_diea9, 58, fnum::player_diea10}, // $deatha9
+	{fnum::player_diea10, 59, fnum::player_diea11}, // $deatha10
+	{fnum::player_diea11, 60, fnum::player_diea11, [] (Ent self) { qc::PlayerDead (self); }}, // $deatha11
+
+	// player.qc:1065
+	{fnum::player_dieb1, 61, fnum::player_dieb2}, // $deathb1
+	{fnum::player_dieb2, 62, fnum::player_dieb3}, // $deathb2
+	{fnum::player_dieb3, 63, fnum::player_dieb4}, // $deathb3
+	{fnum::player_dieb4, 64, fnum::player_dieb5}, // $deathb4
+	{fnum::player_dieb5, 65, fnum::player_dieb6}, // $deathb5
+	{fnum::player_dieb6, 66, fnum::player_dieb7}, // $deathb6
+	{fnum::player_dieb7, 67, fnum::player_dieb8}, // $deathb7
+	{fnum::player_dieb8, 68, fnum::player_dieb9}, // $deathb8
+	{fnum::player_dieb9, 69, fnum::player_dieb9, [] (Ent self) { qc::PlayerDead (self); }}, // $deathb9
+
+	// player.qc:1075
+	{fnum::player_diec1, 70, fnum::player_diec2}, // $deathc1
+	{fnum::player_diec2, 71, fnum::player_diec3}, // $deathc2
+	{fnum::player_diec3, 72, fnum::player_diec4}, // $deathc3
+	{fnum::player_diec4, 73, fnum::player_diec5}, // $deathc4
+	{fnum::player_diec5, 74, fnum::player_diec6}, // $deathc5
+	{fnum::player_diec6, 75, fnum::player_diec7}, // $deathc6
+	{fnum::player_diec7, 76, fnum::player_diec8}, // $deathc7
+	{fnum::player_diec8, 77, fnum::player_diec9}, // $deathc8
+	{fnum::player_diec9, 78, fnum::player_diec10}, // $deathc9
+	{fnum::player_diec10, 79, fnum::player_diec11}, // $deathc10
+	{fnum::player_diec11, 80, fnum::player_diec12}, // $deathc11
+	{fnum::player_diec12, 81, fnum::player_diec13}, // $deathc12
+	{fnum::player_diec13, 82, fnum::player_diec14}, // $deathc13
+	{fnum::player_diec14, 83, fnum::player_diec15}, // $deathc14
+	{fnum::player_diec15, 84, fnum::player_diec15, [] (Ent self) { qc::PlayerDead (self); }}, // $deathc15
+
+	// player.qc:1091
+	{fnum::player_died1, 85, fnum::player_died2}, // $deathd1
+	{fnum::player_died2, 86, fnum::player_died3}, // $deathd2
+	{fnum::player_died3, 87, fnum::player_died4}, // $deathd3
+	{fnum::player_died4, 88, fnum::player_died5}, // $deathd4
+	{fnum::player_died5, 89, fnum::player_died6}, // $deathd5
+	{fnum::player_died6, 90, fnum::player_died7}, // $deathd6
+	{fnum::player_died7, 91, fnum::player_died8}, // $deathd7
+	{fnum::player_died8, 92, fnum::player_died9}, // $deathd8
+	{fnum::player_died9, 93, fnum::player_died9, [] (Ent self) { qc::PlayerDead (self); }}, // $deathd9
+
+	// player.qc:1101
+	{fnum::player_diee1, 94, fnum::player_diee2}, // $deathe1
+	{fnum::player_diee2, 95, fnum::player_diee3}, // $deathe2
+	{fnum::player_diee3, 96, fnum::player_diee4}, // $deathe3
+	{fnum::player_diee4, 97, fnum::player_diee5}, // $deathe4
+	{fnum::player_diee5, 98, fnum::player_diee6}, // $deathe5
+	{fnum::player_diee6, 99, fnum::player_diee7}, // $deathe6
+	{fnum::player_diee7, 100, fnum::player_diee8}, // $deathe7
+	{fnum::player_diee8, 101, fnum::player_diee9}, // $deathe8
+	{fnum::player_diee9, 102, fnum::player_diee9, [] (Ent self) { qc::PlayerDead (self); }}, // $deathe9
+
+	// player.qc:1111
+	{fnum::player_die_ax1, 41, fnum::player_die_ax2}, // $axdeth1
+	{fnum::player_die_ax2, 42, fnum::player_die_ax3}, // $axdeth2
+	{fnum::player_die_ax3, 43, fnum::player_die_ax4}, // $axdeth3
+	{fnum::player_die_ax4, 44, fnum::player_die_ax5}, // $axdeth4
+	{fnum::player_die_ax5, 45, fnum::player_die_ax6}, // $axdeth5
+	{fnum::player_die_ax6, 46, fnum::player_die_ax7}, // $axdeth6
+	{fnum::player_die_ax7, 47, fnum::player_die_ax8}, // $axdeth7
+	{fnum::player_die_ax8, 48, fnum::player_die_ax9}, // $axdeth8
+	{fnum::player_die_ax9, 49, fnum::player_die_ax9, [] (Ent self) { qc::PlayerDead (self); }}, // $axdeth9
+};
+// clang-format on
+extern const game::FrameTable player_frames {frames_player, (int)Q_COUNTOF (frames_player)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -3544,78 +2967,6 @@ void PainSound ()
 	qc::PainSound (game::self ());
 	QCPP_DONEG ();
 }
-void player_pain1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_pain1 (game::self ());
-	QCPP_DONEG ();
-}
-void player_pain2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_pain2 ();
-	QCPP_DONEG ();
-}
-void player_pain3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_pain3 ();
-	QCPP_DONEG ();
-}
-void player_pain4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_pain4 ();
-	QCPP_DONEG ();
-}
-void player_pain5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_pain5 ();
-	QCPP_DONEG ();
-}
-void player_pain6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_pain6 ();
-	QCPP_DONEG ();
-}
-void player_axpain1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_axpain1 (game::self ());
-	QCPP_DONEG ();
-}
-void player_axpain2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_axpain2 ();
-	QCPP_DONEG ();
-}
-void player_axpain3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_axpain3 ();
-	QCPP_DONEG ();
-}
-void player_axpain4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_axpain4 ();
-	QCPP_DONEG ();
-}
-void player_axpain5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_axpain5 ();
-	QCPP_DONEG ();
-}
-void player_axpain6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_axpain6 ();
-	QCPP_DONEG ();
-}
 void player_pain ()
 {
 	float* const qg = qcvm->globals;
@@ -3686,378 +3037,6 @@ void set_suicide_frame ()
 {
 	float* const qg = qcvm->globals;
 	qc::set_suicide_frame (game::self ());
-	QCPP_DONEG ();
-}
-void player_diea1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea1 ();
-	QCPP_DONEG ();
-}
-void player_diea2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea2 ();
-	QCPP_DONEG ();
-}
-void player_diea3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea3 ();
-	QCPP_DONEG ();
-}
-void player_diea4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea4 ();
-	QCPP_DONEG ();
-}
-void player_diea5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea5 ();
-	QCPP_DONEG ();
-}
-void player_diea6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea6 ();
-	QCPP_DONEG ();
-}
-void player_diea7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea7 ();
-	QCPP_DONEG ();
-}
-void player_diea8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea8 ();
-	QCPP_DONEG ();
-}
-void player_diea9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea9 ();
-	QCPP_DONEG ();
-}
-void player_diea10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea10 ();
-	QCPP_DONEG ();
-}
-void player_diea11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diea11 (game::self ());
-	QCPP_DONEG ();
-}
-void player_dieb1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_dieb1 ();
-	QCPP_DONEG ();
-}
-void player_dieb2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_dieb2 ();
-	QCPP_DONEG ();
-}
-void player_dieb3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_dieb3 ();
-	QCPP_DONEG ();
-}
-void player_dieb4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_dieb4 ();
-	QCPP_DONEG ();
-}
-void player_dieb5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_dieb5 ();
-	QCPP_DONEG ();
-}
-void player_dieb6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_dieb6 ();
-	QCPP_DONEG ();
-}
-void player_dieb7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_dieb7 ();
-	QCPP_DONEG ();
-}
-void player_dieb8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_dieb8 ();
-	QCPP_DONEG ();
-}
-void player_dieb9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_dieb9 (game::self ());
-	QCPP_DONEG ();
-}
-void player_diec1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec1 ();
-	QCPP_DONEG ();
-}
-void player_diec2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec2 ();
-	QCPP_DONEG ();
-}
-void player_diec3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec3 ();
-	QCPP_DONEG ();
-}
-void player_diec4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec4 ();
-	QCPP_DONEG ();
-}
-void player_diec5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec5 ();
-	QCPP_DONEG ();
-}
-void player_diec6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec6 ();
-	QCPP_DONEG ();
-}
-void player_diec7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec7 ();
-	QCPP_DONEG ();
-}
-void player_diec8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec8 ();
-	QCPP_DONEG ();
-}
-void player_diec9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec9 ();
-	QCPP_DONEG ();
-}
-void player_diec10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec10 ();
-	QCPP_DONEG ();
-}
-void player_diec11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec11 ();
-	QCPP_DONEG ();
-}
-void player_diec12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec12 ();
-	QCPP_DONEG ();
-}
-void player_diec13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec13 ();
-	QCPP_DONEG ();
-}
-void player_diec14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec14 ();
-	QCPP_DONEG ();
-}
-void player_diec15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diec15 (game::self ());
-	QCPP_DONEG ();
-}
-void player_died1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_died1 ();
-	QCPP_DONEG ();
-}
-void player_died2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_died2 ();
-	QCPP_DONEG ();
-}
-void player_died3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_died3 ();
-	QCPP_DONEG ();
-}
-void player_died4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_died4 ();
-	QCPP_DONEG ();
-}
-void player_died5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_died5 ();
-	QCPP_DONEG ();
-}
-void player_died6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_died6 ();
-	QCPP_DONEG ();
-}
-void player_died7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_died7 ();
-	QCPP_DONEG ();
-}
-void player_died8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_died8 ();
-	QCPP_DONEG ();
-}
-void player_died9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_died9 (game::self ());
-	QCPP_DONEG ();
-}
-void player_diee1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diee1 ();
-	QCPP_DONEG ();
-}
-void player_diee2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diee2 ();
-	QCPP_DONEG ();
-}
-void player_diee3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diee3 ();
-	QCPP_DONEG ();
-}
-void player_diee4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diee4 ();
-	QCPP_DONEG ();
-}
-void player_diee5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diee5 ();
-	QCPP_DONEG ();
-}
-void player_diee6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diee6 ();
-	QCPP_DONEG ();
-}
-void player_diee7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diee7 ();
-	QCPP_DONEG ();
-}
-void player_diee8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diee8 ();
-	QCPP_DONEG ();
-}
-void player_diee9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_diee9 (game::self ());
-	QCPP_DONEG ();
-}
-void player_die_ax1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_die_ax1 ();
-	QCPP_DONEG ();
-}
-void player_die_ax2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_die_ax2 ();
-	QCPP_DONEG ();
-}
-void player_die_ax3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_die_ax3 ();
-	QCPP_DONEG ();
-}
-void player_die_ax4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_die_ax4 ();
-	QCPP_DONEG ();
-}
-void player_die_ax5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_die_ax5 ();
-	QCPP_DONEG ();
-}
-void player_die_ax6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_die_ax6 ();
-	QCPP_DONEG ();
-}
-void player_die_ax7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_die_ax7 ();
-	QCPP_DONEG ();
-}
-void player_die_ax8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_die_ax8 ();
-	QCPP_DONEG ();
-}
-void player_die_ax9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::player_die_ax9 (game::self ());
 	QCPP_DONEG ();
 }
 void player_touch ()

@@ -341,12 +341,10 @@ void actor_run (Ent self)
 }
 
 // rogue_ending.qc:204
-void actor_fire1 (Ent self)
+static void actor_fire1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire1);
 	// void() actor_fire1 =[$rockatt1, actor_fire2 ]
-	self.state (107.0f, G->actor_fire2);
 	// self.goalentity = theMachine;
 	self.set (&qfields::goalentity, G->theMachine);
 	// theMachine.th_pain = time_crash_pain;
@@ -378,45 +376,21 @@ void actor_fire1 (Ent self)
 }
 
 // rogue_ending.qc:225
-void actor_fire2 (Ent self)
+static void actor_fire2_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire2);
 	// void() actor_fire2 =[$rockatt2, actor_fire3 ]
-	self.state (108.0f, G->actor_fire3);
 	// {self.v_angle_x = 0; self.angles_x = 0; self.nextthink=time+0.15;};
 	QSETF (self, fld::v_angle, 381995, 0.0f);
 	QSETF (self, fld::angles, 381997, 0.0f);
 	self.set (&qfields::nextthink, G->time + 0.150000006f);
 }
 
-// rogue_ending.qc:227
-void actor_fire3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire3);
-	// void() actor_fire3 =[$rockatt3, actor_fire4 ] {self.nextthink=time+0.15;};
-	self.state (109.0f, G->actor_fire4);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:228
-void actor_fire4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire4);
-	// void() actor_fire4 =[$rockatt4, actor_fire5 ] {self.nextthink=time+0.15;};
-	self.state (110.0f, G->actor_fire5);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
 // rogue_ending.qc:229
-void actor_fire5 (Ent self)
+static void actor_fire5_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire5);
 	// void() actor_fire5 =[$rockatt5, actor_fire6 ]
-	self.state (111.0f, G->actor_fire6);
 	// self.nextthink=time+0.15;
 	self.set (&qfields::nextthink, G->time + 0.150000006f);
 	// ending_remove_stuff();
@@ -432,165 +406,11 @@ void actor_fire5 (Ent self)
 	// };
 }
 
-// rogue_ending.qc:239
-void actor_fire6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire6);
-	// void() actor_fire6 =[$rockatt6, actor_fire7 ]
-	self.state (112.0f, G->actor_fire7);
-	// { self.effects=0;self.nextthink=time+0.15;};
-	self.set (&qfields::effects, 0.0f);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:241
-void actor_fire7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire7);
-	// void() actor_fire7 =[$stand1,  actor_fire8 ] {self.nextthink=time+0.15;};
-	self.state (12.0f, G->actor_fire8);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:242
-void actor_fire8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire8);
-	// void() actor_fire8 =[$stand2,  actor_fire9 ] {self.nextthink=time+0.15;};
-	self.state (13.0f, G->actor_fire9);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:243
-void actor_fire9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire9);
-	// void() actor_fire9 =[$stand3,  actor_fire10 ] {self.nextthink=time+0.15;};
-	self.state (14.0f, G->actor_fire10);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:244
-void actor_fire10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire10);
-	// void() actor_fire10 =[$stand4, actor_fire11 ] {self.nextthink=time+0.15;};
-	self.state (15.0f, G->actor_fire11);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:245
-void actor_fire11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire11);
-	// void() actor_fire11 =[$stand5, actor_fire12 ] {self.nextthink=time+0.15;};
-	self.state (16.0f, G->actor_fire12);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:246
-void actor_fire12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire12);
-	// void() actor_fire12 =[$stand1, actor_fire13 ] {self.nextthink=time+0.15;};
-	self.state (12.0f, G->actor_fire13);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:247
-void actor_fire13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire13);
-	// void() actor_fire13 =[$stand2, actor_fire14 ] {self.nextthink=time+0.15;};
-	self.state (13.0f, G->actor_fire14);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:248
-void actor_fire14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire14);
-	// void() actor_fire14 =[$stand3, actor_fire15 ] {self.nextthink=time+0.15;};
-	self.state (14.0f, G->actor_fire15);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:249
-void actor_fire15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire15);
-	// void() actor_fire15 =[$stand4, actor_fire16 ] {self.nextthink=time+0.15;};
-	self.state (15.0f, G->actor_fire16);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:250
-void actor_fire16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire16);
-	// void() actor_fire16 =[$stand5, actor_fire17 ] {self.nextthink=time+0.15;};
-	self.state (16.0f, G->actor_fire17);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:251
-void actor_fire17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire17);
-	// void() actor_fire17 =[$stand1, actor_fire18 ] {self.nextthink=time+0.15;};
-	self.state (12.0f, G->actor_fire18);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:252
-void actor_fire18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire18);
-	// void() actor_fire18 =[$stand2, actor_fire19 ] {self.nextthink=time+0.15;};
-	self.state (13.0f, G->actor_fire19);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:253
-void actor_fire19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire19);
-	// void() actor_fire19 =[$stand3, actor_fire20 ] {self.nextthink=time+0.15;};
-	self.state (14.0f, G->actor_fire20);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
-// rogue_ending.qc:254
-void actor_fire20 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire20);
-	// void() actor_fire20 =[$stand4, actor_fire21 ] {self.nextthink=time+0.15;};
-	self.state (15.0f, G->actor_fire21);
-	self.set (&qfields::nextthink, G->time + 0.150000006f);
-}
-
 // rogue_ending.qc:255
-void actor_fire21 (Ent self)
+static void actor_fire21_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::actor_fire21);
 	// void() actor_fire21 =[$stand5, actor_control ]
-	self.state (16.0f, G->actor_control);
 	// self.nextthink=time+0.15;
 	self.set (&qfields::nextthink, G->time + 0.150000006f);
 	// actorStage = STAGE_TO_POINT2;
@@ -773,6 +593,36 @@ void spawn_actor (Ent self, Ent)
 	G->theActor.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_rogue_ending[] = {
+	// rogue_ending.qc:204
+	{fnum::actor_fire1, 107, fnum::actor_fire2, actor_fire1_act}, // $rockatt1
+	{fnum::actor_fire2, 108, fnum::actor_fire3, actor_fire2_act}, // $rockatt2
+	{fnum::actor_fire3, 109, fnum::actor_fire4, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $rockatt3
+	{fnum::actor_fire4, 110, fnum::actor_fire5, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $rockatt4
+	{fnum::actor_fire5, 111, fnum::actor_fire6, actor_fire5_act}, // $rockatt5
+	{fnum::actor_fire6, 112, fnum::actor_fire7, [] (Ent self) { QCPP_VM (); self.set (&qfields::effects, 0.0f); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $rockatt6
+	{fnum::actor_fire7, 12, fnum::actor_fire8, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand1
+	{fnum::actor_fire8, 13, fnum::actor_fire9, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand2
+	{fnum::actor_fire9, 14, fnum::actor_fire10, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand3
+	{fnum::actor_fire10, 15, fnum::actor_fire11, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand4
+	{fnum::actor_fire11, 16, fnum::actor_fire12, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand5
+	{fnum::actor_fire12, 12, fnum::actor_fire13, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand1
+	{fnum::actor_fire13, 13, fnum::actor_fire14, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand2
+	{fnum::actor_fire14, 14, fnum::actor_fire15, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand3
+	{fnum::actor_fire15, 15, fnum::actor_fire16, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand4
+	{fnum::actor_fire16, 16, fnum::actor_fire17, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand5
+	{fnum::actor_fire17, 12, fnum::actor_fire18, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand1
+	{fnum::actor_fire18, 13, fnum::actor_fire19, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand2
+	{fnum::actor_fire19, 14, fnum::actor_fire20, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand3
+	{fnum::actor_fire20, 15, fnum::actor_fire21, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.150000006f); }}, // $stand4
+	{fnum::actor_fire21, 16, fnum::actor_control, actor_fire21_act}, // $stand5
+};
+// clang-format on
+extern const game::FrameTable rogue_ending_frames {frames_rogue_ending, (int)Q_COUNTOF (frames_rogue_ending)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -812,132 +662,6 @@ void actor_run ()
 {
 	float* const qg = qcvm->globals;
 	qc::actor_run (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire1 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire2 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire3 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire4 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire5 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire6 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire7 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire8 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire9 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire10 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire11 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire12 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire13 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire14 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire15 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire16 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire17 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire18 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire19 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire20 (game::self ());
-	QCPP_DONEG ();
-}
-void actor_fire21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::actor_fire21 (game::self ());
 	QCPP_DONEG ();
 }
 void actor_teleport ()

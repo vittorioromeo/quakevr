@@ -152,6 +152,7 @@ constexpr int ad_corpse_flayed1 = 11218;
 constexpr int ad_corpse_flayed2 = 11219;
 constexpr int ad_corpse_flayed3 = 11220;
 constexpr int ad_corpse_flayed4 = 11221;
+constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -218,13 +219,11 @@ namespace qc
 {
 
 // ad/ad_misc.qc:75
-void ad_misc_ebox_0 (Ent self)
+static void ad_misc_ebox_0_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_ebox_0);
-	float t0;
 	// void() ad_misc_ebox_0 = [0, ad_misc_ebox_0] {
-	self.state (0.0f, G->ad_misc_ebox_0);
+	float t0;
 	// if (self.ad_attack_finished < time) {
 	if (self->ad_attack_finished < G->time)
 	{
@@ -1552,66 +1551,6 @@ void ad_misc_drip_reset (Ent self)
 	// };
 }
 
-// ad/ad_misc.qc:801
-void ad_s_splash1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash1);
-	// void() ad_s_splash1 = [0, ad_s_splash2] {self.nextthink = time+0.05;};
-	self.state (0.0f, G->ad_s_splash2);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// ad/ad_misc.qc:802
-void ad_s_splash2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash2);
-	// void() ad_s_splash2 = [1, ad_s_splash3] {self.nextthink = time+0.05;};
-	self.state (1.0f, G->ad_s_splash3);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// ad/ad_misc.qc:803
-void ad_s_splash3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash3);
-	// void() ad_s_splash3 = [2, ad_s_splash4] {self.nextthink = time+0.05;};
-	self.state (2.0f, G->ad_s_splash4);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// ad/ad_misc.qc:804
-void ad_s_splash4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash4);
-	// void() ad_s_splash4 = [3, ad_s_splash5] {self.nextthink = time+0.05;};
-	self.state (3.0f, G->ad_s_splash5);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// ad/ad_misc.qc:805
-void ad_s_splash5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash5);
-	// void() ad_s_splash5 = [4, ad_s_splash6] {self.nextthink = time+0.05;};
-	self.state (4.0f, G->ad_s_splash6);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// ad/ad_misc.qc:806
-void ad_s_splash6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash6);
-	// void() ad_s_splash6 = [5, ad_misc_drip_reset] {self.nextthink = time+0.05;};
-	self.state (5.0f, G->ad_misc_drip_reset);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
 // ad/ad_misc.qc:810
 void ad_misc_drip_touch (Ent self)
 {
@@ -1664,7 +1603,7 @@ void ad_misc_drip_touch (Ent self)
 	// setmodel (self, self.ad_headmdl);
 	bi::setmodel (self, self->ad_headmdl);
 	// ad_s_splash1();
-	qc::ad_s_splash1 (self);
+	game::playFrame (G->ad_s_splash1, self);
 	// };
 }
 
@@ -2206,45 +2145,37 @@ void ad_misc_smoke (Ent self)
 }
 
 // ad/ad_misc.qc:1176
-void ad_misc_sparks_fade1 (Ent self)
+static void ad_misc_sparks_fade1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_sparks_fade1);
 	// void() ad_misc_sparks_fade1 = [0, ad_misc_sparks_fade2] {self.alpha = 0.8; self.nextthink = time + 0.05;};
-	self.state (0.0f, G->ad_misc_sparks_fade2);
 	self.set (&qfields::alpha, 0.800000012f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_misc.qc:1177
-void ad_misc_sparks_fade2 (Ent self)
+static void ad_misc_sparks_fade2_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_sparks_fade2);
 	// void() ad_misc_sparks_fade2 = [0, ad_misc_sparks_fade3] {self.alpha = 0.6; self.nextthink = time + 0.05;};
-	self.state (0.0f, G->ad_misc_sparks_fade3);
 	self.set (&qfields::alpha, 0.600000024f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_misc.qc:1178
-void ad_misc_sparks_fade3 (Ent self)
+static void ad_misc_sparks_fade3_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_sparks_fade3);
 	// void() ad_misc_sparks_fade3 = [0, ad_misc_sparks_fade4] {self.alpha = 0.4; self.nextthink = time + 0.05;};
-	self.state (0.0f, G->ad_misc_sparks_fade4);
 	self.set (&qfields::alpha, 0.400000006f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
 // ad/ad_misc.qc:1179
-void ad_misc_sparks_fade4 (Ent self)
+static void ad_misc_sparks_fade4_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_sparks_fade4);
 	// void() ad_misc_sparks_fade4 = [0, ad_SUB_Remove] {self.alpha = 0.2; self.nextthink = time + 0.05;};
-	self.state (0.0f, G->ad_SUB_Remove);
 	self.set (&qfields::alpha, 0.200000003f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -4688,17 +4619,35 @@ void ad_corpse_flayed4 ()
 	qc::ad_misc_corpse_setup ();
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_misc[] = {
+	// ad/ad_misc.qc:75
+	{fnum::ad_misc_ebox_0, 0, fnum::ad_misc_ebox_0, ad_misc_ebox_0_act},
+
+	// ad/ad_misc.qc:801
+	{fnum::ad_s_splash1, 0, fnum::ad_s_splash2, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+	{fnum::ad_s_splash2, 1, fnum::ad_s_splash3, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+	{fnum::ad_s_splash3, 2, fnum::ad_s_splash4, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+	{fnum::ad_s_splash4, 3, fnum::ad_s_splash5, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+	{fnum::ad_s_splash5, 4, fnum::ad_s_splash6, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+	{fnum::ad_s_splash6, 5, fnum::ad_misc_drip_reset, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+
+	// ad/ad_misc.qc:1176
+	{fnum::ad_misc_sparks_fade1, 0, fnum::ad_misc_sparks_fade2, ad_misc_sparks_fade1_act},
+	{fnum::ad_misc_sparks_fade2, 0, fnum::ad_misc_sparks_fade3, ad_misc_sparks_fade2_act},
+	{fnum::ad_misc_sparks_fade3, 0, fnum::ad_misc_sparks_fade4, ad_misc_sparks_fade3_act},
+	{fnum::ad_misc_sparks_fade4, 0, fnum::ad_SUB_Remove, ad_misc_sparks_fade4_act},
+};
+// clang-format on
+extern const game::FrameTable ad_misc_frames {frames_ad_misc, (int)Q_COUNTOF (frames_ad_misc)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ad_misc_ebox_0 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_misc_ebox_0 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_misc_explod_delay ()
 {
 	float* const qg = qcvm->globals;
@@ -4855,42 +4804,6 @@ void ad_misc_drip_reset ()
 	qc::ad_misc_drip_reset (game::self ());
 	QCPP_DONEG ();
 }
-void ad_s_splash1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_splash1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_s_splash2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_splash2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_s_splash3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_splash3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_s_splash4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_splash4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_s_splash5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_splash5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_s_splash6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_splash6 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_misc_drip_touch ()
 {
 	float* const qg = qcvm->globals;
@@ -4955,30 +4868,6 @@ void ad_misc_smoke ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_misc_smoke (game::self ());
-	QCPP_DONEG ();
-}
-void ad_misc_sparks_fade1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_misc_sparks_fade1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_misc_sparks_fade2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_misc_sparks_fade2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_misc_sparks_fade3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_misc_sparks_fade3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_misc_sparks_fade4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_misc_sparks_fade4 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_misc_spark_switchoff ()

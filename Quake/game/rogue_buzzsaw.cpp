@@ -73,12 +73,10 @@ namespace qc
 {
 
 // rogue_buzzsaw.qc:7
-void buzzsaw_stand1 (Ent self)
+static void buzzsaw_stand1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::buzzsaw_stand1);
 	// void() buzzsaw_stand1 = [ $buzzsaw, buzzsaw_stand1 ]
-	self.state (0.0f, G->buzzsaw_stand1);
 	// if(self.pain_finished < time)
 	if (self->pain_finished < G->time)
 	{
@@ -121,16 +119,6 @@ void buzzsaw_fly (Ent self)
 	// self.avelocity_x = 60;
 	QSETF (self, fld::avelocity_x, 378608, 60.0f);
 	// };
-}
-
-// rogue_buzzsaw.qc:46
-void buzzsaw_fly1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::buzzsaw_fly1);
-	// void() buzzsaw_fly1 = [ $bzzrot01, buzzsaw_fly1 ] { buzzsaw_fly(); };
-	self.state (1.0f, G->buzzsaw_fly1);
-	qc::buzzsaw_fly (self);
 }
 
 // rogue_buzzsaw.qc:49
@@ -623,27 +611,28 @@ void VR_Buzzsaw_Test ()
 	    bi::sprintf (qstr::buzzsaw_test_a_buzzsaw_at_s, E (best)->classname.bits (), E (best)->origin, ternary, E (best)->health));
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_rogue_buzzsaw[] = {
+	// rogue_buzzsaw.qc:7
+	{fnum::buzzsaw_stand1, 0, fnum::buzzsaw_stand1, buzzsaw_stand1_act}, // $buzzsaw
+
+	// rogue_buzzsaw.qc:46
+	{fnum::buzzsaw_fly1, 1, fnum::buzzsaw_fly1, [] (Ent self) { qc::buzzsaw_fly (self); }}, // $bzzrot01
+};
+// clang-format on
+extern const game::FrameTable rogue_buzzsaw_frames {frames_rogue_buzzsaw, (int)Q_COUNTOF (frames_rogue_buzzsaw)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void buzzsaw_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::buzzsaw_stand1 (game::self ());
-	QCPP_DONEG ();
-}
 void buzzsaw_fly ()
 {
 	float* const qg = qcvm->globals;
 	qc::buzzsaw_fly (game::self ());
-	QCPP_DONEG ();
-}
-void buzzsaw_fly1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::buzzsaw_fly1 (game::self ());
 	QCPP_DONEG ();
 }
 void buzzsaw_touch ()

@@ -101,7 +101,13 @@ struct qgv_vr_mg3_bestiary_test
 	int _22554[3];
 	float mg3_supsham_plasma; // 22557
 	float mg3_supsham_bolts; // 22558
-	int _22559[121];
+	int _22559[4];
+	game::Fn supsham_swingl1; // 22563
+	int _22564[42];
+	game::Fn supsham_smash1; // 22606
+	int _22607[28];
+	game::Fn supsham_magic_b1; // 22635
+	int _22636[44];
 	game::Fn supsham_die; // 22680
 	int _22681[157];
 	float mg3_bn_extra; // 22838

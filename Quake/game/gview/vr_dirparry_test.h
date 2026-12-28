@@ -74,7 +74,19 @@ struct qgv_vr_dirparry_test
 	float vr_parry_welltimed; // 5251
 	int _5252[2];
 	float vr_parry_last_stagger; // 5254
-	int _5255[31905];
+	int _5255[11334];
+	game::Fn ogre_swing1; // 16589
+	int _16590[2040];
+	game::Fn demon1_atta1; // 18630
+	int _18631[66];
+	game::Fn dog_atta1; // 18697
+	int _18698[491];
+	game::Fn knight_atk1; // 19189
+	int _19190[104];
+	game::Fn ogre_smash1; // 19294
+	int _19295[260];
+	game::Fn sham_smash1; // 19555
+	int _19556[17604];
 	float vr_agp_tw; // 37160
 	float vr_agp_ts; // 37161
 	int _37162[248];

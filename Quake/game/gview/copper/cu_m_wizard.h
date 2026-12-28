@@ -38,9 +38,7 @@ struct qgv_copper_cu_m_wizard
 	int _47735[7];
 	float cu_enemy_vis; // 47742
 	float cu_enemy_range; // 47743
-	int _47744[193];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[255];
+	int _47744[449];
 	game::Fn cu_spike_touch; // 48193
 	int _48194[1102];
 	game::Fn cu_WizardCheckAttack; // 49296
@@ -48,86 +46,19 @@ struct qgv_copper_cu_m_wizard
 	game::Fn cu_Wiz_FastFire; // 49299
 	int _49300[3];
 	game::Fn cu_wiz_stand1; // 49303
-	game::Fn cu_wiz_stand2; // 49304
-	game::Fn cu_wiz_stand3; // 49305
-	game::Fn cu_wiz_stand4; // 49306
-	game::Fn cu_wiz_stand5; // 49307
-	game::Fn cu_wiz_stand6; // 49308
-	game::Fn cu_wiz_stand7; // 49309
-	game::Fn cu_wiz_stand8; // 49310
-	game::Fn cu_wiz_stand9; // 49311
-	game::Fn cu_wiz_stand10; // 49312
-	game::Fn cu_wiz_stand11; // 49313
-	game::Fn cu_wiz_stand12; // 49314
-	game::Fn cu_wiz_stand13; // 49315
-	game::Fn cu_wiz_stand14; // 49316
-	game::Fn cu_wiz_stand15; // 49317
+	int _49304[14];
 	game::Fn cu_wiz_walk1; // 49318
-	game::Fn cu_wiz_walk2; // 49319
-	game::Fn cu_wiz_walk3; // 49320
-	game::Fn cu_wiz_walk4; // 49321
-	game::Fn cu_wiz_walk5; // 49322
-	game::Fn cu_wiz_walk6; // 49323
-	game::Fn cu_wiz_walk7; // 49324
-	game::Fn cu_wiz_walk8; // 49325
-	game::Fn cu_wiz_walk9; // 49326
-	game::Fn cu_wiz_walk10; // 49327
-	game::Fn cu_wiz_walk11; // 49328
-	game::Fn cu_wiz_walk12; // 49329
-	game::Fn cu_wiz_walk13; // 49330
-	game::Fn cu_wiz_walk14; // 49331
-	game::Fn cu_wiz_walk15; // 49332
+	int _49319[14];
 	game::Fn cu_wiz_side1; // 49333
-	game::Fn cu_wiz_side2; // 49334
-	game::Fn cu_wiz_side3; // 49335
-	game::Fn cu_wiz_side4; // 49336
-	game::Fn cu_wiz_side5; // 49337
-	game::Fn cu_wiz_side6; // 49338
-	game::Fn cu_wiz_side7; // 49339
-	game::Fn cu_wiz_side8; // 49340
-	game::Fn cu_wiz_side9; // 49341
-	game::Fn cu_wiz_side10; // 49342
-	game::Fn cu_wiz_side11; // 49343
-	game::Fn cu_wiz_side12; // 49344
-	game::Fn cu_wiz_side13; // 49345
-	game::Fn cu_wiz_side14; // 49346
-	game::Fn cu_wiz_side15; // 49347
+	int _49334[14];
 	game::Fn cu_wiz_run1; // 49348
-	game::Fn cu_wiz_run2; // 49349
-	game::Fn cu_wiz_run3; // 49350
-	game::Fn cu_wiz_run4; // 49351
-	game::Fn cu_wiz_run5; // 49352
-	game::Fn cu_wiz_run6; // 49353
-	game::Fn cu_wiz_run7; // 49354
-	game::Fn cu_wiz_run8; // 49355
-	game::Fn cu_wiz_run9; // 49356
-	game::Fn cu_wiz_run10; // 49357
-	game::Fn cu_wiz_run11; // 49358
-	game::Fn cu_wiz_run12; // 49359
-	game::Fn cu_wiz_run13; // 49360
-	game::Fn cu_wiz_run14; // 49361
+	int _49349[13];
 	game::Fn cu_wiz_fast1; // 49362
-	game::Fn cu_wiz_fast2; // 49363
-	game::Fn cu_wiz_fast3; // 49364
-	game::Fn cu_wiz_fast4; // 49365
-	game::Fn cu_wiz_fast5; // 49366
-	game::Fn cu_wiz_fast6; // 49367
-	game::Fn cu_wiz_fast7; // 49368
-	game::Fn cu_wiz_fast8; // 49369
-	game::Fn cu_wiz_fast9; // 49370
-	game::Fn cu_wiz_fast10; // 49371
-	int _49372[1];
-	game::Fn cu_wiz_pain2; // 49373
-	game::Fn cu_wiz_pain3; // 49374
-	game::Fn cu_wiz_pain4; // 49375
-	int _49376[1];
-	game::Fn cu_wiz_death2; // 49377
-	game::Fn cu_wiz_death3; // 49378
-	game::Fn cu_wiz_death4; // 49379
-	game::Fn cu_wiz_death5; // 49380
-	game::Fn cu_wiz_death6; // 49381
-	game::Fn cu_wiz_death7; // 49382
-	game::Fn cu_wiz_death8; // 49383
+	int _49363[9];
+	game::Fn cu_wiz_pain1; // 49372
+	int _49373[3];
+	game::Fn cu_wiz_death1; // 49376
+	int _49377[7];
 	game::Fn cu_wiz_die; // 49384
 	game::Fn cu_Wiz_Pain; // 49385
 	game::Fn cu_monster_wizard_spawn; // 49386

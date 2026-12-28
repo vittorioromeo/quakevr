@@ -39,71 +39,9 @@ struct qgv_orig_mon_oldone
 	int _11677[7712];
 	game::Ent shub; // 19389
 	game::Fn old_idle1; // 19390
-	game::Fn old_idle2; // 19391
-	game::Fn old_idle3; // 19392
-	game::Fn old_idle4; // 19393
-	game::Fn old_idle5; // 19394
-	game::Fn old_idle6; // 19395
-	game::Fn old_idle7; // 19396
-	game::Fn old_idle8; // 19397
-	game::Fn old_idle9; // 19398
-	game::Fn old_idle10; // 19399
-	game::Fn old_idle11; // 19400
-	game::Fn old_idle12; // 19401
-	game::Fn old_idle13; // 19402
-	game::Fn old_idle14; // 19403
-	game::Fn old_idle15; // 19404
-	game::Fn old_idle16; // 19405
-	game::Fn old_idle17; // 19406
-	game::Fn old_idle18; // 19407
-	game::Fn old_idle19; // 19408
-	game::Fn old_idle20; // 19409
-	game::Fn old_idle21; // 19410
-	game::Fn old_idle22; // 19411
-	game::Fn old_idle23; // 19412
-	game::Fn old_idle24; // 19413
-	game::Fn old_idle25; // 19414
-	game::Fn old_idle26; // 19415
-	game::Fn old_idle27; // 19416
-	game::Fn old_idle28; // 19417
-	game::Fn old_idle29; // 19418
-	game::Fn old_idle30; // 19419
-	game::Fn old_idle31; // 19420
-	game::Fn old_idle32; // 19421
-	game::Fn old_idle33; // 19422
-	game::Fn old_idle34; // 19423
-	game::Fn old_idle35; // 19424
-	game::Fn old_idle36; // 19425
-	game::Fn old_idle37; // 19426
-	game::Fn old_idle38; // 19427
-	game::Fn old_idle39; // 19428
-	game::Fn old_idle40; // 19429
-	game::Fn old_idle41; // 19430
-	game::Fn old_idle42; // 19431
-	game::Fn old_idle43; // 19432
-	game::Fn old_idle44; // 19433
-	game::Fn old_idle45; // 19434
-	game::Fn old_idle46; // 19435
+	int _19391[45];
 	game::Fn old_thrash1; // 19436
-	game::Fn old_thrash2; // 19437
-	game::Fn old_thrash3; // 19438
-	game::Fn old_thrash4; // 19439
-	game::Fn old_thrash5; // 19440
-	game::Fn old_thrash6; // 19441
-	game::Fn old_thrash7; // 19442
-	game::Fn old_thrash8; // 19443
-	game::Fn old_thrash9; // 19444
-	game::Fn old_thrash10; // 19445
-	game::Fn old_thrash11; // 19446
-	game::Fn old_thrash12; // 19447
-	game::Fn old_thrash13; // 19448
-	game::Fn old_thrash14; // 19449
-	game::Fn old_thrash15; // 19450
-	game::Fn old_thrash16; // 19451
-	game::Fn old_thrash17; // 19452
-	game::Fn old_thrash18; // 19453
-	game::Fn old_thrash19; // 19454
-	game::Fn old_thrash20; // 19455
+	int _19437[19];
 	game::Fn finale_1; // 19456
 	game::Fn finale_2; // 19457
 	game::Fn finale_3; // 19458

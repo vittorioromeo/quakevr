@@ -71,275 +71,36 @@ struct qgv_ad_ad_mon_golem
 	game::Fn ad_GolemCheckAttack; // 26617
 	int _26618[5665];
 	game::Fn ad_golem_stand1; // 32283
-	game::Fn ad_golem_stand2; // 32284
-	game::Fn ad_golem_stand3; // 32285
-	game::Fn ad_golem_stand4; // 32286
-	game::Fn ad_golem_stand5; // 32287
-	game::Fn ad_golem_stand6; // 32288
-	game::Fn ad_golem_stand7; // 32289
-	game::Fn ad_golem_stand8; // 32290
-	game::Fn ad_golem_stand9; // 32291
-	game::Fn ad_golem_stand10; // 32292
-	game::Fn ad_golem_stand11; // 32293
-	game::Fn ad_golem_stand12; // 32294
-	game::Fn ad_golem_stand13; // 32295
-	game::Fn ad_golem_stand14; // 32296
-	game::Fn ad_golem_stand15; // 32297
-	game::Fn ad_golem_stand16; // 32298
-	game::Fn ad_golem_stand17; // 32299
-	game::Fn ad_golem_stand18; // 32300
-	game::Fn ad_golem_stand19; // 32301
-	game::Fn ad_golem_stand20; // 32302
-	game::Fn ad_golem_stand21; // 32303
-	int _32304[1];
+	int _32284[21];
 	game::Fn ad_golem_walk1; // 32305
-	game::Fn ad_golem_walk2; // 32306
-	game::Fn ad_golem_walk3; // 32307
-	game::Fn ad_golem_walk4; // 32308
-	game::Fn ad_golem_walk5; // 32309
-	game::Fn ad_golem_walk6; // 32310
-	game::Fn ad_golem_walk7; // 32311
-	game::Fn ad_golem_walk8; // 32312
-	game::Fn ad_golem_walk9; // 32313
-	game::Fn ad_golem_walk10; // 32314
-	game::Fn ad_golem_walk11; // 32315
-	game::Fn ad_golem_walk12; // 32316
-	game::Fn ad_golem_walk13; // 32317
-	game::Fn ad_golem_walk14; // 32318
-	game::Fn ad_golem_walk15; // 32319
-	game::Fn ad_golem_walk16; // 32320
-	game::Fn ad_golem_walk17; // 32321
-	game::Fn ad_golem_walk18; // 32322
-	game::Fn ad_golem_walk19; // 32323
-	game::Fn ad_golem_walk20; // 32324
-	game::Fn ad_golem_walk21; // 32325
-	game::Fn ad_golem_walk22; // 32326
-	game::Fn ad_golem_walk23; // 32327
-	game::Fn ad_golem_walk24; // 32328
-	game::Fn ad_golem_walk25; // 32329
-	game::Fn ad_golem_walk26; // 32330
-	game::Fn ad_golem_walk27; // 32331
-	game::Fn ad_golem_walk28; // 32332
-	game::Fn ad_golem_walk29; // 32333
-	game::Fn ad_golem_walk30; // 32334
-	game::Fn ad_golem_walk31; // 32335
-	game::Fn ad_golem_walk32; // 32336
-	game::Fn ad_golem_walk33; // 32337
-	game::Fn ad_golem_walk34; // 32338
-	int _32339[1];
+	int _32306[34];
 	game::Fn ad_golem_run1; // 32340
-	game::Fn ad_golem_run2; // 32341
-	game::Fn ad_golem_run3; // 32342
-	game::Fn ad_golem_run4; // 32343
-	game::Fn ad_golem_run5; // 32344
-	game::Fn ad_golem_run6; // 32345
-	game::Fn ad_golem_run7; // 32346
-	game::Fn ad_golem_run8; // 32347
-	game::Fn ad_golem_run9; // 32348
-	game::Fn ad_golem_run10; // 32349
-	game::Fn ad_golem_run11; // 32350
-	game::Fn ad_golem_run12; // 32351
-	game::Fn ad_golem_run13; // 32352
-	game::Fn ad_golem_run14; // 32353
-	game::Fn ad_golem_run15; // 32354
-	game::Fn ad_golem_run16; // 32355
-	game::Fn ad_golem_run17; // 32356
-	game::Fn ad_golem_run18; // 32357
-	game::Fn ad_golem_run19; // 32358
-	game::Fn ad_golem_run20; // 32359
-	game::Fn ad_golem_run21; // 32360
-	game::Fn ad_golem_run22; // 32361
-	game::Fn ad_golem_run23; // 32362
-	int _32363[2];
-	game::Fn ad_golem_punch2; // 32365
-	game::Fn ad_golem_punch3; // 32366
-	game::Fn ad_golem_punch4; // 32367
-	game::Fn ad_golem_punch5; // 32368
-	game::Fn ad_golem_punch6; // 32369
-	game::Fn ad_golem_punch7; // 32370
-	game::Fn ad_golem_punch8; // 32371
-	game::Fn ad_golem_punch9; // 32372
-	game::Fn ad_golem_punch10; // 32373
-	game::Fn ad_golem_punch11; // 32374
-	game::Fn ad_golem_punch12; // 32375
-	game::Fn ad_golem_punch13; // 32376
-	game::Fn ad_golem_punch14; // 32377
-	game::Fn ad_golem_punch15; // 32378
-	game::Fn ad_golem_punch16; // 32379
-	game::Fn ad_golem_punch17; // 32380
-	game::Fn ad_golem_punch18; // 32381
-	game::Fn ad_golem_punch19; // 32382
-	game::Fn ad_golem_punch20; // 32383
-	game::Fn ad_golem_punch21; // 32384
-	game::Fn ad_golem_punch22; // 32385
-	game::Fn ad_golem_punch23; // 32386
-	game::Fn ad_golem_punch24; // 32387
-	int _32388[1];
-	game::Fn ad_golem_pound2; // 32389
-	game::Fn ad_golem_pound3; // 32390
-	game::Fn ad_golem_pound4; // 32391
-	game::Fn ad_golem_pound5; // 32392
-	game::Fn ad_golem_pound6; // 32393
-	game::Fn ad_golem_pound7; // 32394
-	game::Fn ad_golem_pound8; // 32395
-	game::Fn ad_golem_pound9; // 32396
-	game::Fn ad_golem_pound10; // 32397
-	game::Fn ad_golem_pound11; // 32398
-	game::Fn ad_golem_pound12; // 32399
-	game::Fn ad_golem_pound13; // 32400
-	game::Fn ad_golem_pound14; // 32401
-	game::Fn ad_golem_pound15; // 32402
-	game::Fn ad_golem_pound16; // 32403
-	game::Fn ad_golem_pound17; // 32404
-	game::Fn ad_golem_pound18; // 32405
-	game::Fn ad_golem_pound19; // 32406
-	game::Fn ad_golem_pound20; // 32407
-	game::Fn ad_golem_pound21; // 32408
-	game::Fn ad_golem_pound22; // 32409
-	game::Fn ad_golem_pound23; // 32410
-	game::Fn ad_golem_pound24; // 32411
-	int _32412[1];
-	game::Fn ad_golem_knock2; // 32413
-	game::Fn ad_golem_knock3; // 32414
-	game::Fn ad_golem_knock4; // 32415
-	game::Fn ad_golem_knock5; // 32416
-	game::Fn ad_golem_knock6; // 32417
-	game::Fn ad_golem_knock7; // 32418
-	game::Fn ad_golem_knock8; // 32419
-	game::Fn ad_golem_knock9; // 32420
-	game::Fn ad_golem_knock10; // 32421
-	game::Fn ad_golem_knock11; // 32422
-	game::Fn ad_golem_knock12; // 32423
-	game::Fn ad_golem_knock13; // 32424
-	game::Fn ad_golem_knock14; // 32425
-	game::Fn ad_golem_knock15; // 32426
-	game::Fn ad_golem_knock16; // 32427
-	game::Fn ad_golem_knock17; // 32428
-	game::Fn ad_golem_knock18; // 32429
-	game::Fn ad_golem_knock19; // 32430
-	game::Fn ad_golem_knock20; // 32431
-	game::Fn ad_golem_knock21; // 32432
-	game::Fn ad_golem_knock22; // 32433
-	game::Fn ad_golem_knock23; // 32434
-	game::Fn ad_golem_knock24; // 32435
-	int _32436[1];
+	int _32341[23];
+	game::Fn ad_golem_punch1; // 32364
+	int _32365[23];
+	game::Fn ad_golem_pound1; // 32388
+	int _32389[23];
+	game::Fn ad_golem_knock1; // 32412
+	int _32413[24];
 	game::Fn ad_golem_stomp1; // 32437
-	game::Fn ad_golem_stomp2; // 32438
-	game::Fn ad_golem_stomp3; // 32439
-	game::Fn ad_golem_stomp4; // 32440
-	game::Fn ad_golem_stomp5; // 32441
-	game::Fn ad_golem_stomp6; // 32442
-	game::Fn ad_golem_stomp7; // 32443
-	game::Fn ad_golem_stomp8; // 32444
-	game::Fn ad_golem_stomp9; // 32445
-	game::Fn ad_golem_stomp10; // 32446
-	game::Fn ad_golem_stomp11; // 32447
-	game::Fn ad_golem_stomp12; // 32448
-	game::Fn ad_golem_stomp13; // 32449
-	game::Fn ad_golem_stomp14; // 32450
-	game::Fn ad_golem_stomp15; // 32451
-	game::Fn ad_golem_stomp16; // 32452
-	game::Fn ad_golem_stomp17; // 32453
-	game::Fn ad_golem_stomp18; // 32454
-	game::Fn ad_golem_stomp19; // 32455
-	game::Fn ad_golem_stomp20; // 32456
-	game::Fn ad_golem_stomp21; // 32457
-	game::Fn ad_golem_stomp22; // 32458
-	game::Fn ad_golem_stomp23; // 32459
-	game::Fn ad_golem_stomp24; // 32460
+	int _32438[23];
 	game::Fn ad_golem_melee; // 32461
 	int _32462[2];
 	game::Fn ad_golem_magic1; // 32464
-	game::Fn ad_golem_magic2; // 32465
-	game::Fn ad_golem_magic3; // 32466
-	game::Fn ad_golem_magic4; // 32467
-	game::Fn ad_golem_magic5; // 32468
-	game::Fn ad_golem_magic6; // 32469
-	game::Fn ad_golem_magic7; // 32470
-	game::Fn ad_golem_magic8; // 32471
-	game::Fn ad_golem_magic9; // 32472
-	game::Fn ad_golem_magic10; // 32473
-	game::Fn ad_golem_magic11; // 32474
-	game::Fn ad_golem_magic12; // 32475
+	int _32465[11];
 	game::Fn ad_golem_magic13; // 32476
-	game::Fn ad_golem_magic14; // 32477
-	game::Fn ad_golem_magic15; // 32478
-	game::Fn ad_golem_magic16; // 32479
-	game::Fn ad_golem_magic17; // 32480
-	game::Fn ad_golem_magic18; // 32481
-	game::Fn ad_golem_magic19; // 32482
-	game::Fn ad_golem_magic20; // 32483
-	game::Fn ad_golem_magic21; // 32484
-	game::Fn ad_golem_magic22; // 32485
-	game::Fn ad_golem_magic23; // 32486
-	game::Fn ad_golem_magic24; // 32487
-	int _32488[1];
-	game::Fn ad_golem_painA2; // 32489
-	game::Fn ad_golem_painA3; // 32490
-	game::Fn ad_golem_painA4; // 32491
-	game::Fn ad_golem_painA5; // 32492
-	int _32493[1];
-	game::Fn ad_golem_painB2; // 32494
-	game::Fn ad_golem_painB3; // 32495
-	game::Fn ad_golem_painB4; // 32496
-	game::Fn ad_golem_painB5; // 32497
-	game::Fn ad_golem_painB6; // 32498
-	game::Fn ad_golem_painB7; // 32499
-	game::Fn ad_golem_painB8; // 32500
-	game::Fn ad_golem_painB9; // 32501
+	int _32477[11];
+	game::Fn ad_golem_painA1; // 32488
+	int _32489[4];
+	game::Fn ad_golem_painB1; // 32493
+	int _32494[8];
 	game::Fn ad_golem_pain; // 32502
-	int _32503[1];
-	game::Fn ad_golem_death2; // 32504
-	game::Fn ad_golem_death3; // 32505
-	game::Fn ad_golem_death4; // 32506
-	game::Fn ad_golem_death5; // 32507
-	game::Fn ad_golem_death6; // 32508
-	game::Fn ad_golem_death7; // 32509
-	game::Fn ad_golem_death8; // 32510
-	game::Fn ad_golem_death9; // 32511
-	game::Fn ad_golem_death10; // 32512
-	game::Fn ad_golem_death11; // 32513
-	game::Fn ad_golem_death12; // 32514
-	game::Fn ad_golem_death13; // 32515
-	game::Fn ad_golem_death14; // 32516
-	game::Fn ad_golem_death15; // 32517
-	game::Fn ad_golem_death16; // 32518
-	game::Fn ad_golem_death17; // 32519
-	game::Fn ad_golem_death18; // 32520
-	game::Fn ad_golem_death19; // 32521
-	game::Fn ad_golem_death20; // 32522
-	game::Fn ad_golem_death21; // 32523
-	game::Fn ad_golem_death22; // 32524
+	game::Fn ad_golem_death1; // 32503
+	int _32504[21];
 	game::Fn ad_golem_die; // 32525
-	int _32526[3];
-	game::Fn ad_golem_wake2; // 32529
-	game::Fn ad_golem_wake3; // 32530
-	game::Fn ad_golem_wake4; // 32531
-	game::Fn ad_golem_wake5; // 32532
-	game::Fn ad_golem_wake6; // 32533
-	game::Fn ad_golem_wake7; // 32534
-	game::Fn ad_golem_wake8; // 32535
-	game::Fn ad_golem_wake9; // 32536
-	game::Fn ad_golem_wake10; // 32537
-	game::Fn ad_golem_wake11; // 32538
-	game::Fn ad_golem_wake12; // 32539
-	game::Fn ad_golem_wake13; // 32540
-	game::Fn ad_golem_wake14; // 32541
-	game::Fn ad_golem_wake15; // 32542
-	game::Fn ad_golem_wake16; // 32543
-	game::Fn ad_golem_tranB1; // 32544
-	game::Fn ad_golem_tranB2; // 32545
-	game::Fn ad_golem_tranB3; // 32546
-	game::Fn ad_golem_tranB4; // 32547
-	game::Fn ad_golem_tranB5; // 32548
-	game::Fn ad_golem_tranB6; // 32549
-	game::Fn ad_golem_tranB7; // 32550
-	game::Fn ad_golem_tranB8; // 32551
-	game::Fn ad_golem_tranB9; // 32552
-	game::Fn ad_golem_tranB10; // 32553
-	game::Fn ad_golem_tranB11; // 32554
-	game::Fn ad_golem_tranB12; // 32555
-	game::Fn ad_golem_tranB13; // 32556
+	int _32526[2];
+	game::Fn ad_golem_wake1; // 32528
+	int _32529[28];
 	game::Fn ad_golem_wakeup; // 32557
 	game::Fn ad_golem_statue; // 32558
 };

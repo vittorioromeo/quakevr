@@ -89,7 +89,8 @@ struct qgv_copper_cu_client
 	int _48232[10];
 	game::Fn cu_coop_lock; // 48242
 	game::Fn cu_coop_enable; // 48243
-	int _48244[54];
+	game::Fn cu_player_stand1; // 48244
+	int _48245[53];
 	game::Fn cu_player_pain; // 48298
 	int _48299[5];
 	game::Fn cu_PlayerDie; // 48304

@@ -39,108 +39,33 @@ struct qgv_copper_cu_m_shambler
 	int _47735[7];
 	float cu_enemy_vis; // 47742
 	float cu_enemy_range; // 47743
-	int _47744[193];
-	game::Fn cu_SUB_Null; // 47937
+	int _47744[194];
 	game::Fn cu_SUB_Remove; // 47938
 	int _47939[1044];
 	game::Fn cu_sham_stand1; // 48983
-	game::Fn cu_sham_stand2; // 48984
-	game::Fn cu_sham_stand3; // 48985
-	game::Fn cu_sham_stand4; // 48986
-	game::Fn cu_sham_stand5; // 48987
-	game::Fn cu_sham_stand6; // 48988
-	game::Fn cu_sham_stand7; // 48989
-	game::Fn cu_sham_stand8; // 48990
-	game::Fn cu_sham_stand9; // 48991
-	game::Fn cu_sham_stand10; // 48992
-	game::Fn cu_sham_stand11; // 48993
-	game::Fn cu_sham_stand12; // 48994
-	game::Fn cu_sham_stand13; // 48995
-	game::Fn cu_sham_stand14; // 48996
-	game::Fn cu_sham_stand15; // 48997
-	game::Fn cu_sham_stand16; // 48998
-	game::Fn cu_sham_stand17; // 48999
+	int _48984[16];
 	game::Fn cu_sham_walk1; // 49000
-	game::Fn cu_sham_walk2; // 49001
-	game::Fn cu_sham_walk3; // 49002
-	game::Fn cu_sham_walk4; // 49003
-	game::Fn cu_sham_walk5; // 49004
-	game::Fn cu_sham_walk6; // 49005
-	game::Fn cu_sham_walk7; // 49006
-	game::Fn cu_sham_walk8; // 49007
-	game::Fn cu_sham_walk9; // 49008
-	game::Fn cu_sham_walk10; // 49009
-	game::Fn cu_sham_walk11; // 49010
-	game::Fn cu_sham_walk12; // 49011
+	int _49001[11];
 	game::Fn cu_sham_run1; // 49012
-	game::Fn cu_sham_run2; // 49013
-	game::Fn cu_sham_run3; // 49014
-	game::Fn cu_sham_run4; // 49015
-	game::Fn cu_sham_run5; // 49016
-	game::Fn cu_sham_run6; // 49017
-	int _49018[2];
-	game::Fn cu_sham_smash2; // 49020
-	game::Fn cu_sham_smash3; // 49021
-	game::Fn cu_sham_smash4; // 49022
-	game::Fn cu_sham_smash5; // 49023
-	game::Fn cu_sham_smash6; // 49024
-	game::Fn cu_sham_smash7; // 49025
-	game::Fn cu_sham_smash8; // 49026
-	game::Fn cu_sham_smash9; // 49027
-	game::Fn cu_sham_smash10; // 49028
-	game::Fn cu_sham_smash11; // 49029
-	game::Fn cu_sham_smash12; // 49030
-	int _49031[1];
+	int _49013[6];
+	game::Fn cu_sham_smash1; // 49019
+	int _49020[12];
 	game::Fn cu_sham_swingl1; // 49032
-	game::Fn cu_sham_swingl2; // 49033
-	game::Fn cu_sham_swingl3; // 49034
-	game::Fn cu_sham_swingl4; // 49035
-	game::Fn cu_sham_swingl5; // 49036
-	game::Fn cu_sham_swingl6; // 49037
-	game::Fn cu_sham_swingl7; // 49038
-	game::Fn cu_sham_swingl8; // 49039
-	game::Fn cu_sham_swingl9; // 49040
+	int _49033[8];
 	game::Fn cu_sham_swingr1; // 49041
-	game::Fn cu_sham_swingr2; // 49042
-	game::Fn cu_sham_swingr3; // 49043
-	game::Fn cu_sham_swingr4; // 49044
-	game::Fn cu_sham_swingr5; // 49045
-	game::Fn cu_sham_swingr6; // 49046
-	game::Fn cu_sham_swingr7; // 49047
-	game::Fn cu_sham_swingr8; // 49048
-	game::Fn cu_sham_swingr9; // 49049
+	int _49042[8];
 	game::Fn cu_sham_melee; // 49050
 	int _49051[2];
 	game::Fn cu_sham_magic1; // 49053
-	game::Fn cu_sham_magic2; // 49054
+	int _49054[1];
 	game::Fn cu_sham_magic2nm; // 49055
-	game::Fn cu_sham_magic3; // 49056
-	game::Fn cu_sham_magic4; // 49057
-	game::Fn cu_sham_magic5; // 49058
-	game::Fn cu_sham_magic6; // 49059
-	game::Fn cu_sham_magic9; // 49060
-	game::Fn cu_sham_magic10; // 49061
-	game::Fn cu_sham_magic11n; // 49062
-	game::Fn cu_sham_magic12; // 49063
-	int _49064[1];
-	game::Fn cu_sham_pain2; // 49065
-	game::Fn cu_sham_pain3; // 49066
-	game::Fn cu_sham_pain4; // 49067
-	game::Fn cu_sham_pain5; // 49068
-	game::Fn cu_sham_pain6; // 49069
+	int _49056[8];
+	game::Fn cu_sham_pain1; // 49064
+	int _49065[5];
 	game::Fn cu_sham_pain; // 49070
 	game::Fn cu_ShamCheckAttack; // 49071
-	int _49072[1];
-	game::Fn cu_sham_death2; // 49073
-	game::Fn cu_sham_death3; // 49074
-	game::Fn cu_sham_death4; // 49075
-	game::Fn cu_sham_death5; // 49076
-	game::Fn cu_sham_death6; // 49077
-	game::Fn cu_sham_death7; // 49078
-	game::Fn cu_sham_death8; // 49079
-	game::Fn cu_sham_death9; // 49080
-	game::Fn cu_sham_death10; // 49081
-	game::Fn cu_sham_death11; // 49082
+	game::Fn cu_sham_death1; // 49072
+	int _49073[10];
 	game::Fn cu_sham_die; // 49083
 	game::Fn cu_monster_shambler_spawn; // 49084
 	game::Fn cu_monster_shambler_spawner; // 49085

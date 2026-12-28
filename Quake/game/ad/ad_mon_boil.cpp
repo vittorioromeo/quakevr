@@ -135,506 +135,14 @@ namespace bi = game::bi;
 namespace qc
 {
 
-// ad/ad_mon_boil.qc:25
-void ad_boil_stand1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand1);
-	// void() ad_boil_stand1 = [ $stand1, ad_boil_stand2 ] {ad_monster_idle_sound(); ad_ai_stand();}
-	game::self ().state (0.0f, G->ad_boil_stand2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:26
-void ad_boil_stand2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand2);
-	// void() ad_boil_stand2 = [ $stand2, ad_boil_stand3 ] {ad_ai_stand();};
-	game::self ().state (1.0f, G->ad_boil_stand3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:27
-void ad_boil_stand3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand3);
-	// void() ad_boil_stand3 = [ $stand3, ad_boil_stand4 ] {ad_ai_stand();};
-	game::self ().state (2.0f, G->ad_boil_stand4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:28
-void ad_boil_stand4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand4);
-	// void() ad_boil_stand4 = [ $stand4, ad_boil_stand5 ] {ad_ai_stand();};
-	game::self ().state (3.0f, G->ad_boil_stand5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:29
-void ad_boil_stand5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand5);
-	// void() ad_boil_stand5 = [ $stand5, ad_boil_stand6 ] {ad_ai_stand();};
-	game::self ().state (4.0f, G->ad_boil_stand6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:30
-void ad_boil_stand6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand6);
-	// void() ad_boil_stand6 = [ $stand6, ad_boil_stand7 ] {ad_ai_stand();};
-	game::self ().state (5.0f, G->ad_boil_stand7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:31
-void ad_boil_stand7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand7);
-	// void() ad_boil_stand7 = [ $stand7, ad_boil_stand8 ] {ad_ai_stand();};
-	game::self ().state (6.0f, G->ad_boil_stand8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:32
-void ad_boil_stand8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand8);
-	// void() ad_boil_stand8 = [ $stand8, ad_boil_stand9 ] {ad_ai_stand();};
-	game::self ().state (7.0f, G->ad_boil_stand9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:33
-void ad_boil_stand9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand9);
-	// void() ad_boil_stand9 = [ $stand9, ad_boil_stand10 ] {ad_ai_stand();};
-	game::self ().state (8.0f, G->ad_boil_stand10);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:34
-void ad_boil_stand10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand10);
-	// void() ad_boil_stand10 = [ $stand10, ad_boil_stand11 ] {ad_ai_stand();};
-	game::self ().state (9.0f, G->ad_boil_stand11);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:35
-void ad_boil_stand11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand11);
-	// void() ad_boil_stand11 = [ $stand11, ad_boil_stand12 ] {ad_ai_stand();};
-	game::self ().state (10.0f, G->ad_boil_stand12);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:36
-void ad_boil_stand12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand12);
-	// void() ad_boil_stand12 = [ $stand12, ad_boil_stand13 ] {ad_ai_stand();};
-	game::self ().state (11.0f, G->ad_boil_stand13);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:37
-void ad_boil_stand13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand13);
-	// void() ad_boil_stand13 = [ $stand13, ad_boil_stand14 ] {ad_ai_stand();};
-	game::self ().state (12.0f, G->ad_boil_stand14);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:38
-void ad_boil_stand14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand14);
-	// void() ad_boil_stand14 = [ $stand14, ad_boil_stand15 ] {ad_ai_stand();};
-	game::self ().state (13.0f, G->ad_boil_stand15);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:39
-void ad_boil_stand15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand15);
-	// void() ad_boil_stand15 = [ $stand15, ad_boil_stand16 ] {ad_ai_stand();};
-	game::self ().state (14.0f, G->ad_boil_stand16);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:40
-void ad_boil_stand16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_stand16);
-	// void() ad_boil_stand16 = [ $stand16, ad_boil_stand1 ] {ad_ai_stand();};
-	game::self ().state (15.0f, G->ad_boil_stand1);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_boil.qc:43
-void ad_boil_walk1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk1);
-	// void() ad_boil_walk1 = [ $walk1, ad_boil_walk2 ] {
-	game::self ().state (16.0f, G->ad_boil_walk2);
-	// ad_monster_idle_sound(); ad_ai_walk(0);};
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_walk (0.0f);
-}
-
-// ad/ad_mon_boil.qc:45
-void ad_boil_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk2);
-	// void() ad_boil_walk2 = [ $walk2, ad_boil_walk3 ] {ad_monster_footstep(ad_TRUE);ad_ai_walk(3);};
-	game::self ().state (17.0f, G->ad_boil_walk3);
-	qc::ad_monster_footstep (game::self (), G->TRUE_);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_boil.qc:46
-void ad_boil_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk3);
-	// void() ad_boil_walk3 = [ $walk3, ad_boil_walk4 ] {ad_ai_walk(4);};
-	game::self ().state (18.0f, G->ad_boil_walk4);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_boil.qc:47
-void ad_boil_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk4);
-	// void() ad_boil_walk4 = [ $walk4, ad_boil_walk5 ] {ad_ai_walk(3);};
-	game::self ().state (19.0f, G->ad_boil_walk5);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_boil.qc:48
-void ad_boil_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk5);
-	// void() ad_boil_walk5 = [ $walk5, ad_boil_walk6 ] {ad_ai_walk(3);};
-	game::self ().state (20.0f, G->ad_boil_walk6);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_boil.qc:49
-void ad_boil_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk6);
-	// void() ad_boil_walk6 = [ $walk6, ad_boil_walk7 ] {ad_ai_walk(2);};
-	game::self ().state (21.0f, G->ad_boil_walk7);
-	qc::ad_ai_walk (2.0f);
-}
-
-// ad/ad_mon_boil.qc:50
-void ad_boil_walk7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk7);
-	// void() ad_boil_walk7 = [ $walk7, ad_boil_walk8 ] {ad_ai_walk(1);};
-	game::self ().state (22.0f, G->ad_boil_walk8);
-	qc::ad_ai_walk (1.0f);
-}
-
-// ad/ad_mon_boil.qc:51
-void ad_boil_walk8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk8);
-	// void() ad_boil_walk8 = [ $walk8, ad_boil_walk9 ] {ad_ai_walk(2);};
-	game::self ().state (23.0f, G->ad_boil_walk9);
-	qc::ad_ai_walk (2.0f);
-}
-
-// ad/ad_mon_boil.qc:53
-void ad_boil_walk9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk9);
-	// void() ad_boil_walk9 = [ $walk9, ad_boil_walk10 ] {ad_ai_walk(0);};
-	game::self ().state (24.0f, G->ad_boil_walk10);
-	qc::ad_ai_walk (0.0f);
-}
-
-// ad/ad_mon_boil.qc:54
-void ad_boil_walk10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk10);
-	// void() ad_boil_walk10 = [ $walk10, ad_boil_walk11 ] {ad_monster_footstep(ad_TRUE);ad_ai_walk(3);};
-	game::self ().state (25.0f, G->ad_boil_walk11);
-	qc::ad_monster_footstep (game::self (), G->TRUE_);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_boil.qc:55
-void ad_boil_walk11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk11);
-	// void() ad_boil_walk11 = [ $walk11, ad_boil_walk12 ] {ad_ai_walk(1);};
-	game::self ().state (26.0f, G->ad_boil_walk12);
-	qc::ad_ai_walk (1.0f);
-}
-
-// ad/ad_mon_boil.qc:56
-void ad_boil_walk12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk12);
-	// void() ad_boil_walk12 = [ $walk12, ad_boil_walk13 ] {ad_ai_walk(2);};
-	game::self ().state (27.0f, G->ad_boil_walk13);
-	qc::ad_ai_walk (2.0f);
-}
-
-// ad/ad_mon_boil.qc:57
-void ad_boil_walk13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk13);
-	// void() ad_boil_walk13 = [ $walk13, ad_boil_walk14 ] {ad_ai_walk(3);};
-	game::self ().state (28.0f, G->ad_boil_walk14);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_boil.qc:58
-void ad_boil_walk14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk14);
-	// void() ad_boil_walk14 = [ $walk14, ad_boil_walk15 ] {ad_ai_walk(3);};
-	game::self ().state (29.0f, G->ad_boil_walk15);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_boil.qc:59
-void ad_boil_walk15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk15);
-	// void() ad_boil_walk15 = [ $walk15, ad_boil_walk16 ] {ad_ai_walk(2);};
-	game::self ().state (30.0f, G->ad_boil_walk16);
-	qc::ad_ai_walk (2.0f);
-}
-
-// ad/ad_mon_boil.qc:60
-void ad_boil_walk16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_walk16);
-	// void() ad_boil_walk16 = [ $walk16, ad_boil_walk1 ] {ad_ai_walk(2);};
-	game::self ().state (31.0f, G->ad_boil_walk1);
-	qc::ad_ai_walk (2.0f);
-}
-
-// ad/ad_mon_boil.qc:75
-void ad_boil_run1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_run1);
-	// void() ad_boil_run1 = [ $run1, ad_boil_run2 ] {ad_monster_footstep(ad_TRUE);ad_ai_run(4);};
-	game::self ().state (32.0f, G->ad_boil_run2);
-	qc::ad_monster_footstep (game::self (), G->TRUE_);
-	qc::ad_ai_run (4.0f);
-}
-
-// ad/ad_mon_boil.qc:76
-void ad_boil_run2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_run2);
-	// void() ad_boil_run2 = [ $run2, ad_boil_run3 ] {ad_monster_idle_sound(); ad_ai_run(16);};
-	game::self ().state (33.0f, G->ad_boil_run3);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_run (16.0f);
-}
-
-// ad/ad_mon_boil.qc:77
-void ad_boil_run3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_run3);
-	// void() ad_boil_run3 = [ $run3, ad_boil_run4 ] {ad_ai_run(8);};
-	game::self ().state (34.0f, G->ad_boil_run4);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_boil.qc:78
-void ad_boil_run4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_run4);
-	// void() ad_boil_run4 = [ $run4, ad_boil_run5 ] {ad_ai_run(4);};
-	game::self ().state (35.0f, G->ad_boil_run5);
-	qc::ad_ai_run (4.0f);
-}
-
-// ad/ad_mon_boil.qc:79
-void ad_boil_run5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_run5);
-	// void() ad_boil_run5 = [ $run5, ad_boil_run6 ] {ad_monster_footstep(ad_TRUE);ad_ai_run(4);};
-	game::self ().state (36.0f, G->ad_boil_run6);
-	qc::ad_monster_footstep (game::self (), G->TRUE_);
-	qc::ad_ai_run (4.0f);
-}
-
-// ad/ad_mon_boil.qc:80
-void ad_boil_run6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_run6);
-	// void() ad_boil_run6 = [ $run6, ad_boil_run7 ] {ad_ai_run(16);};
-	game::self ().state (37.0f, G->ad_boil_run7);
-	qc::ad_ai_run (16.0f);
-}
-
-// ad/ad_mon_boil.qc:81
-void ad_boil_run7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_run7);
-	// void() ad_boil_run7 = [ $run7, ad_boil_run8 ] {ad_ai_run(8);};
-	game::self ().state (38.0f, G->ad_boil_run8);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_boil.qc:82
-void ad_boil_run8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_run8);
-	// void() ad_boil_run8 = [ $run8, ad_boil_run1 ] {ad_ai_run(4);};
-	game::self ().state (39.0f, G->ad_boil_run1);
-	qc::ad_ai_run (4.0f);
-}
-
 // ad/ad_mon_boil.qc:87
-void ad_boil_expl1 (Ent self)
+static void ad_boil_expl1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_expl1);
 	// void() ad_boil_expl1 = [ $explode1, ad_boil_expl2 ] {ad_ai_face();
-	self.state (40.0f, G->ad_boil_expl2);
 	qc::ad_ai_face (self);
 	// sound (self, ad_CHAN_VOICE, "zombie/boil_windup.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_boil_windup_wav, 1.0f, G->TRUE_);
-}
-
-// ad/ad_mon_boil.qc:89
-void ad_boil_expl2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_expl2);
-	// void() ad_boil_expl2 = [ $explode2, ad_boil_expl3 ] {ad_ai_face();};
-	self.state (41.0f, G->ad_boil_expl3);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_boil.qc:90
-void ad_boil_expl3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_expl3);
-	// void() ad_boil_expl3 = [ $explode3, ad_boil_expl4 ] {ad_ai_face();};
-	self.state (42.0f, G->ad_boil_expl4);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_boil.qc:91
-void ad_boil_expl4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_expl4);
-	// void() ad_boil_expl4 = [ $explode4, ad_boil_expl5 ] {ad_ai_face();};
-	self.state (43.0f, G->ad_boil_expl5);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_boil.qc:92
-void ad_boil_expl5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_expl5);
-	// void() ad_boil_expl5 = [ $explode5, ad_boil_expl6 ] {ad_ai_face();};
-	self.state (44.0f, G->ad_boil_expl6);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_boil.qc:93
-void ad_boil_expl6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_expl6);
-	// void() ad_boil_expl6 = [ $explode6, ad_boil_expl7 ] {ad_ai_face();};
-	self.state (45.0f, G->ad_boil_expl7);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_boil.qc:94
-void ad_boil_expl7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_expl7);
-	// void() ad_boil_expl7 = [ $explode7, ad_boil_expl8 ] {ad_ai_face();};
-	self.state (46.0f, G->ad_boil_expl8);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_boil.qc:95
-void ad_boil_expl8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_expl8);
-	// void() ad_boil_expl8 = [ $explode8, ad_boil_expl9 ] {ad_ai_face();};
-	self.state (47.0f, G->ad_boil_expl9);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_boil.qc:96
-void ad_boil_expl9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_expl9);
-	// void() ad_boil_expl9 = [ $explode9, ad_boil_expl9 ] {
-	game::self ().state (48.0f, G->ad_boil_expl9);
-	// ad_T_Damage (self, self, self, self.health+1, ad_NOARMOR);
-	qc::ad_T_Damage (G->self, G->self, G->self, E (G->self)->health + 1.0f, G->VR_ATT_DAGGER_);
-	// };
 }
 
 // ad/ad_mon_boil.qc:104
@@ -767,13 +275,11 @@ void ad_boil_squirtblood (Ent self)
 }
 
 // ad/ad_mon_boil.qc:159
-void ad_boil_hoba1 ()
+static void ad_boil_hoba1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_hoba1);
-	float t0, t1;
 	// void() ad_boil_hoba1 = [ $hobA1, ad_boil_hoba2 ] {
-	game::self ().state (49.0f, G->ad_boil_hoba2);
+	float t0, t1;
 	// self.nextthink = self.nextthink + random()*0.2;
 	t0 = E (G->self)->nextthink;
 	t1 = qbi::random () * 0.200000003f;
@@ -784,26 +290,14 @@ void ad_boil_hoba1 ()
 	qc::ad_boil_squirtblood (game::self ());
 	qc::ad_boil_checktarget ();
 	// };
-}
-
-// ad/ad_mon_boil.qc:163
-void ad_boil_hoba2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_hoba2);
-	// void() ad_boil_hoba2 = [ $hobA2, ad_boil_hoba3 ] {ad_boil_checktarget();};
-	game::self ().state (50.0f, G->ad_boil_hoba3);
-	QCPP_CALL (550549, 0, qct::ad_boil_checktarget);
 }
 
 // ad/ad_mon_boil.qc:164
-void ad_boil_hoba3 ()
+static void ad_boil_hoba3_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_hoba3);
-	float t0, t1;
 	// void() ad_boil_hoba3 = [ $hobA3, ad_boil_hoba4 ] {
-	game::self ().state (51.0f, G->ad_boil_hoba4);
+	float t0, t1;
 	// self.nextthink = self.nextthink + random()*0.2;
 	t0 = E (G->self)->nextthink;
 	t1 = qbi::random () * 0.200000003f;
@@ -813,108 +307,12 @@ void ad_boil_hoba3 ()
 	qc::ad_boil_checktarget ();
 }
 
-// ad/ad_mon_boil.qc:167
-void ad_boil_hoba4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_hoba4);
-	// void() ad_boil_hoba4 = [ $hobA2, ad_boil_hoba1 ] {ad_boil_checktarget();};
-	game::self ().state (50.0f, G->ad_boil_hoba1);
-	QCPP_CALL (550561, 0, qct::ad_boil_checktarget);
-}
-
-// ad/ad_mon_boil.qc:170
-void ad_boil_HexpA1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpA1);
-	// void() ad_boil_HexpA1 = [ $hobA2, ad_boil_HexpA2 ] {
-	self.state (50.0f, G->ad_boil_HexpA2);
-	// sound (self, ad_CHAN_VOICE, "zombie/boil_windup.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_boil_windup_wav, 1.0f, G->TRUE_);
-}
-
-// ad/ad_mon_boil.qc:172
-void ad_boil_HexpA2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpA2);
-	// void() ad_boil_HexpA2 = [ $hobA3, ad_boil_HexpA3 ] {};
-	game::self ().state (51.0f, G->ad_boil_HexpA3);
-}
-
-// ad/ad_mon_boil.qc:173
-void ad_boil_HexpA3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpA3);
-	// void() ad_boil_HexpA3 = [ $hobA4, ad_boil_HexpA4 ] {};
-	game::self ().state (52.0f, G->ad_boil_HexpA4);
-}
-
-// ad/ad_mon_boil.qc:174
-void ad_boil_HexpA4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpA4);
-	// void() ad_boil_HexpA4 = [ $hobA5, ad_boil_HexpA5 ] {};
-	game::self ().state (53.0f, G->ad_boil_HexpA5);
-}
-
-// ad/ad_mon_boil.qc:175
-void ad_boil_HexpA5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpA5);
-	// void() ad_boil_HexpA5 = [ $hobA6, ad_boil_HexpA6 ] {};
-	game::self ().state (54.0f, G->ad_boil_HexpA6);
-}
-
-// ad/ad_mon_boil.qc:176
-void ad_boil_HexpA6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpA6);
-	// void() ad_boil_HexpA6 = [ $hobA7, ad_boil_HexpA7 ] {};
-	game::self ().state (55.0f, G->ad_boil_HexpA7);
-}
-
-// ad/ad_mon_boil.qc:177
-void ad_boil_HexpA7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpA7);
-	// void() ad_boil_HexpA7 = [ $hobA8, ad_boil_HexpA8 ] {};
-	game::self ().state (56.0f, G->ad_boil_HexpA8);
-}
-
-// ad/ad_mon_boil.qc:178
-void ad_boil_HexpA8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpA8);
-	// void() ad_boil_HexpA8 = [ $hobA9, ad_boil_HexpA9 ] {};
-	game::self ().state (57.0f, G->ad_boil_HexpA9);
-}
-
-// ad/ad_mon_boil.qc:179
-void ad_boil_HexpA9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpA9);
-	// void() ad_boil_HexpA9 = [ $hobA10, ad_boil_HexpA9 ] {ad_boil_suicide();};
-	game::self ().state (58.0f, G->ad_boil_HexpA9);
-	qc::ad_boil_suicide ();
-}
-
 // ad/ad_mon_boil.qc:182
-void ad_boil_hobb1 ()
+static void ad_boil_hobb1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_hobb1);
-	float t0, t1;
 	// void() ad_boil_hobb1 = [ $hobB1, ad_boil_hobb2 ] {
-	game::self ().state (59.0f, G->ad_boil_hobb2);
+	float t0, t1;
 	// self.nextthink = self.nextthink + random()*0.2;
 	t0 = E (G->self)->nextthink;
 	t1 = qbi::random () * 0.200000003f;
@@ -927,24 +325,12 @@ void ad_boil_hobb1 ()
 	// };
 }
 
-// ad/ad_mon_boil.qc:186
-void ad_boil_hobb2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_hobb2);
-	// void() ad_boil_hobb2 = [ $hobB2, ad_boil_hobb3 ] {ad_boil_checktarget();};
-	game::self ().state (60.0f, G->ad_boil_hobb3);
-	QCPP_CALL (550600, 0, qct::ad_boil_checktarget);
-}
-
 // ad/ad_mon_boil.qc:187
-void ad_boil_hobb3 ()
+static void ad_boil_hobb3_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_hobb3);
-	float t0, t1;
 	// void() ad_boil_hobb3 = [ $hobB3, ad_boil_hobb4 ] {
-	game::self ().state (61.0f, G->ad_boil_hobb4);
+	float t0, t1;
 	// self.nextthink = self.nextthink + random()*0.2;
 	t0 = E (G->self)->nextthink;
 	t1 = qbi::random () * 0.200000003f;
@@ -952,100 +338,6 @@ void ad_boil_hobb3 ()
 	game::self ().set (&qfields::nextthink, t0);
 	// ad_boil_checktarget();};
 	qc::ad_boil_checktarget ();
-}
-
-// ad/ad_mon_boil.qc:190
-void ad_boil_hobb4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_hobb4);
-	// void() ad_boil_hobb4 = [ $hobB2, ad_boil_hobb1 ] {ad_boil_checktarget();};
-	game::self ().state (60.0f, G->ad_boil_hobb1);
-	QCPP_CALL (550612, 0, qct::ad_boil_checktarget);
-}
-
-// ad/ad_mon_boil.qc:193
-void ad_boil_HexpB1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpB1);
-	// void() ad_boil_HexpB1 = [ $hobB2, ad_boil_HexpB2 ] {
-	self.state (60.0f, G->ad_boil_HexpB2);
-	// sound (self, ad_CHAN_VOICE, "zombie/boil_windup.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_boil_windup_wav, 1.0f, G->TRUE_);
-}
-
-// ad/ad_mon_boil.qc:195
-void ad_boil_HexpB2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpB2);
-	// void() ad_boil_HexpB2 = [ $hobB3, ad_boil_HexpB3 ] {};
-	game::self ().state (61.0f, G->ad_boil_HexpB3);
-}
-
-// ad/ad_mon_boil.qc:196
-void ad_boil_HexpB3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpB3);
-	// void() ad_boil_HexpB3 = [ $hobB4, ad_boil_HexpB4 ] {};
-	game::self ().state (62.0f, G->ad_boil_HexpB4);
-}
-
-// ad/ad_mon_boil.qc:197
-void ad_boil_HexpB4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpB4);
-	// void() ad_boil_HexpB4 = [ $hobB5, ad_boil_HexpB5 ] {};
-	game::self ().state (63.0f, G->ad_boil_HexpB5);
-}
-
-// ad/ad_mon_boil.qc:198
-void ad_boil_HexpB5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpB5);
-	// void() ad_boil_HexpB5 = [ $hobB6, ad_boil_HexpB6 ] {};
-	game::self ().state (64.0f, G->ad_boil_HexpB6);
-}
-
-// ad/ad_mon_boil.qc:199
-void ad_boil_HexpB6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpB6);
-	// void() ad_boil_HexpB6 = [ $hobB7, ad_boil_HexpB7 ] {};
-	game::self ().state (65.0f, G->ad_boil_HexpB7);
-}
-
-// ad/ad_mon_boil.qc:200
-void ad_boil_HexpB7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpB7);
-	// void() ad_boil_HexpB7 = [ $hobB8, ad_boil_HexpB8 ] {};
-	game::self ().state (66.0f, G->ad_boil_HexpB8);
-}
-
-// ad/ad_mon_boil.qc:201
-void ad_boil_HexpB8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpB8);
-	// void() ad_boil_HexpB8 = [ $hobB9, ad_boil_HexpB9 ] {};
-	game::self ().state (67.0f, G->ad_boil_HexpB9);
-}
-
-// ad/ad_mon_boil.qc:202
-void ad_boil_HexpB9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_HexpB9);
-	// void() ad_boil_HexpB9 = [ $hobB10, ad_boil_HexpB9 ] {ad_boil_suicide();};
-	game::self ().state (68.0f, G->ad_boil_HexpB9);
-	qc::ad_boil_suicide ();
 }
 
 // ad/ad_mon_boil.qc:208
@@ -1497,305 +789,109 @@ void ad_monster_boil ()
 	qc::ad_monster_start ();
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_boil[] = {
+	// ad/ad_mon_boil.qc:25
+	{fnum::ad_boil_stand1, 0, fnum::ad_boil_stand2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_stand (); }}, // $stand1
+	{fnum::ad_boil_stand2, 1, fnum::ad_boil_stand3, [] (Ent) { qc::ad_ai_stand (); }}, // $stand2
+	{fnum::ad_boil_stand3, 2, fnum::ad_boil_stand4, [] (Ent) { qc::ad_ai_stand (); }}, // $stand3
+	{fnum::ad_boil_stand4, 3, fnum::ad_boil_stand5, [] (Ent) { qc::ad_ai_stand (); }}, // $stand4
+	{fnum::ad_boil_stand5, 4, fnum::ad_boil_stand6, [] (Ent) { qc::ad_ai_stand (); }}, // $stand5
+	{fnum::ad_boil_stand6, 5, fnum::ad_boil_stand7, [] (Ent) { qc::ad_ai_stand (); }}, // $stand6
+	{fnum::ad_boil_stand7, 6, fnum::ad_boil_stand8, [] (Ent) { qc::ad_ai_stand (); }}, // $stand7
+	{fnum::ad_boil_stand8, 7, fnum::ad_boil_stand9, [] (Ent) { qc::ad_ai_stand (); }}, // $stand8
+	{fnum::ad_boil_stand9, 8, fnum::ad_boil_stand10, [] (Ent) { qc::ad_ai_stand (); }}, // $stand9
+	{fnum::ad_boil_stand10, 9, fnum::ad_boil_stand11, [] (Ent) { qc::ad_ai_stand (); }}, // $stand10
+	{fnum::ad_boil_stand11, 10, fnum::ad_boil_stand12, [] (Ent) { qc::ad_ai_stand (); }}, // $stand11
+	{fnum::ad_boil_stand12, 11, fnum::ad_boil_stand13, [] (Ent) { qc::ad_ai_stand (); }}, // $stand12
+	{fnum::ad_boil_stand13, 12, fnum::ad_boil_stand14, [] (Ent) { qc::ad_ai_stand (); }}, // $stand13
+	{fnum::ad_boil_stand14, 13, fnum::ad_boil_stand15, [] (Ent) { qc::ad_ai_stand (); }}, // $stand14
+	{fnum::ad_boil_stand15, 14, fnum::ad_boil_stand16, [] (Ent) { qc::ad_ai_stand (); }}, // $stand15
+	{fnum::ad_boil_stand16, 15, fnum::ad_boil_stand1, [] (Ent) { qc::ad_ai_stand (); }}, // $stand16
+
+	// ad/ad_mon_boil.qc:43
+	{fnum::ad_boil_walk1, 16, fnum::ad_boil_walk2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (0.0f); }}, // $walk1
+	{fnum::ad_boil_walk2, 17, fnum::ad_boil_walk3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->TRUE_); qc::ad_ai_walk (3.0f); }}, // $walk2
+	{fnum::ad_boil_walk3, 18, fnum::ad_boil_walk4, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk3
+	{fnum::ad_boil_walk4, 19, fnum::ad_boil_walk5, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk4
+	{fnum::ad_boil_walk5, 20, fnum::ad_boil_walk6, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk5
+	{fnum::ad_boil_walk6, 21, fnum::ad_boil_walk7, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk6
+	{fnum::ad_boil_walk7, 22, fnum::ad_boil_walk8, [] (Ent) { qc::ad_ai_walk (1.0f); }}, // $walk7
+	{fnum::ad_boil_walk8, 23, fnum::ad_boil_walk9, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk8
+	{fnum::ad_boil_walk9, 24, fnum::ad_boil_walk10, [] (Ent) { qc::ad_ai_walk (0.0f); }}, // $walk9
+	{fnum::ad_boil_walk10, 25, fnum::ad_boil_walk11, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->TRUE_); qc::ad_ai_walk (3.0f); }}, // $walk10
+	{fnum::ad_boil_walk11, 26, fnum::ad_boil_walk12, [] (Ent) { qc::ad_ai_walk (1.0f); }}, // $walk11
+	{fnum::ad_boil_walk12, 27, fnum::ad_boil_walk13, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk12
+	{fnum::ad_boil_walk13, 28, fnum::ad_boil_walk14, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk13
+	{fnum::ad_boil_walk14, 29, fnum::ad_boil_walk15, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk14
+	{fnum::ad_boil_walk15, 30, fnum::ad_boil_walk16, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk15
+	{fnum::ad_boil_walk16, 31, fnum::ad_boil_walk1, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk16
+
+	// ad/ad_mon_boil.qc:75
+	{fnum::ad_boil_run1, 32, fnum::ad_boil_run2, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->TRUE_); qc::ad_ai_run (4.0f); }}, // $run1
+	{fnum::ad_boil_run2, 33, fnum::ad_boil_run3, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_run (16.0f); }}, // $run2
+	{fnum::ad_boil_run3, 34, fnum::ad_boil_run4, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $run3
+	{fnum::ad_boil_run4, 35, fnum::ad_boil_run5, [] (Ent) { qc::ad_ai_run (4.0f); }}, // $run4
+	{fnum::ad_boil_run5, 36, fnum::ad_boil_run6, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->TRUE_); qc::ad_ai_run (4.0f); }}, // $run5
+	{fnum::ad_boil_run6, 37, fnum::ad_boil_run7, [] (Ent) { qc::ad_ai_run (16.0f); }}, // $run6
+	{fnum::ad_boil_run7, 38, fnum::ad_boil_run8, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $run7
+	{fnum::ad_boil_run8, 39, fnum::ad_boil_run1, [] (Ent) { qc::ad_ai_run (4.0f); }}, // $run8
+
+	// ad/ad_mon_boil.qc:87
+	{fnum::ad_boil_expl1, 40, fnum::ad_boil_expl2, ad_boil_expl1_act}, // $explode1
+	{fnum::ad_boil_expl2, 41, fnum::ad_boil_expl3, [] (Ent self) { qc::ad_ai_face (self); }}, // $explode2
+	{fnum::ad_boil_expl3, 42, fnum::ad_boil_expl4, [] (Ent self) { qc::ad_ai_face (self); }}, // $explode3
+	{fnum::ad_boil_expl4, 43, fnum::ad_boil_expl5, [] (Ent self) { qc::ad_ai_face (self); }}, // $explode4
+	{fnum::ad_boil_expl5, 44, fnum::ad_boil_expl6, [] (Ent self) { qc::ad_ai_face (self); }}, // $explode5
+	{fnum::ad_boil_expl6, 45, fnum::ad_boil_expl7, [] (Ent self) { qc::ad_ai_face (self); }}, // $explode6
+	{fnum::ad_boil_expl7, 46, fnum::ad_boil_expl8, [] (Ent self) { qc::ad_ai_face (self); }}, // $explode7
+	{fnum::ad_boil_expl8, 47, fnum::ad_boil_expl9, [] (Ent self) { qc::ad_ai_face (self); }}, // $explode8
+	{fnum::ad_boil_expl9, 48, fnum::ad_boil_expl9, [] (Ent) { QCPP_VM (); qc::ad_T_Damage (G->self, G->self, G->self, E (G->self)->health + 1.0f, G->VR_ATT_DAGGER_); }}, // $explode9
+
+	// ad/ad_mon_boil.qc:159
+	{fnum::ad_boil_hoba1, 49, fnum::ad_boil_hoba2, ad_boil_hoba1_act}, // $hobA1
+	{fnum::ad_boil_hoba2, 50, fnum::ad_boil_hoba3, [] (Ent) { QCPP_VM (); QCPP_CALL (550549, 0, qct::ad_boil_checktarget); }}, // $hobA2
+	{fnum::ad_boil_hoba3, 51, fnum::ad_boil_hoba4, ad_boil_hoba3_act}, // $hobA3
+	{fnum::ad_boil_hoba4, 50, fnum::ad_boil_hoba1, [] (Ent) { QCPP_VM (); QCPP_CALL (550561, 0, qct::ad_boil_checktarget); }}, // $hobA2
+
+	// ad/ad_mon_boil.qc:170
+	{fnum::ad_boil_HexpA1, 50, fnum::ad_boil_HexpA2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_boil_windup_wav, 1.0f, G->TRUE_); }}, // $hobA2
+	{fnum::ad_boil_HexpA2, 51, fnum::ad_boil_HexpA3}, // $hobA3
+	{fnum::ad_boil_HexpA3, 52, fnum::ad_boil_HexpA4}, // $hobA4
+	{fnum::ad_boil_HexpA4, 53, fnum::ad_boil_HexpA5}, // $hobA5
+	{fnum::ad_boil_HexpA5, 54, fnum::ad_boil_HexpA6}, // $hobA6
+	{fnum::ad_boil_HexpA6, 55, fnum::ad_boil_HexpA7}, // $hobA7
+	{fnum::ad_boil_HexpA7, 56, fnum::ad_boil_HexpA8}, // $hobA8
+	{fnum::ad_boil_HexpA8, 57, fnum::ad_boil_HexpA9}, // $hobA9
+	{fnum::ad_boil_HexpA9, 58, fnum::ad_boil_HexpA9, [] (Ent) { qc::ad_boil_suicide (); }}, // $hobA10
+
+	// ad/ad_mon_boil.qc:182
+	{fnum::ad_boil_hobb1, 59, fnum::ad_boil_hobb2, ad_boil_hobb1_act}, // $hobB1
+	{fnum::ad_boil_hobb2, 60, fnum::ad_boil_hobb3, [] (Ent) { QCPP_VM (); QCPP_CALL (550600, 0, qct::ad_boil_checktarget); }}, // $hobB2
+	{fnum::ad_boil_hobb3, 61, fnum::ad_boil_hobb4, ad_boil_hobb3_act}, // $hobB3
+	{fnum::ad_boil_hobb4, 60, fnum::ad_boil_hobb1, [] (Ent) { QCPP_VM (); QCPP_CALL (550612, 0, qct::ad_boil_checktarget); }}, // $hobB2
+
+	// ad/ad_mon_boil.qc:193
+	{fnum::ad_boil_HexpB1, 60, fnum::ad_boil_HexpB2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_boil_windup_wav, 1.0f, G->TRUE_); }}, // $hobB2
+	{fnum::ad_boil_HexpB2, 61, fnum::ad_boil_HexpB3}, // $hobB3
+	{fnum::ad_boil_HexpB3, 62, fnum::ad_boil_HexpB4}, // $hobB4
+	{fnum::ad_boil_HexpB4, 63, fnum::ad_boil_HexpB5}, // $hobB5
+	{fnum::ad_boil_HexpB5, 64, fnum::ad_boil_HexpB6}, // $hobB6
+	{fnum::ad_boil_HexpB6, 65, fnum::ad_boil_HexpB7}, // $hobB7
+	{fnum::ad_boil_HexpB7, 66, fnum::ad_boil_HexpB8}, // $hobB8
+	{fnum::ad_boil_HexpB8, 67, fnum::ad_boil_HexpB9}, // $hobB9
+	{fnum::ad_boil_HexpB9, 68, fnum::ad_boil_HexpB9, [] (Ent) { qc::ad_boil_suicide (); }}, // $hobB10
+};
+// clang-format on
+extern const game::FrameTable ad_mon_boil_frames {frames_ad_mon_boil, (int)Q_COUNTOF (frames_ad_mon_boil)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ad_boil_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand1 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand2 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand3 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand4 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand5 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand6 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand7 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand8 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand9 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand10 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand11 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand12 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand13 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand14 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand15 ();
-	QCPP_DONEG ();
-}
-void ad_boil_stand16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_stand16 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk1 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk2 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk3 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk4 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk5 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk6 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk7 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk8 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk9 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk10 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk11 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk12 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk13 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk14 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk15 ();
-	QCPP_DONEG ();
-}
-void ad_boil_walk16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_walk16 ();
-	QCPP_DONEG ();
-}
-void ad_boil_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_run1 ();
-	QCPP_DONEG ();
-}
-void ad_boil_run2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_run2 ();
-	QCPP_DONEG ();
-}
-void ad_boil_run3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_run3 ();
-	QCPP_DONEG ();
-}
-void ad_boil_run4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_run4 ();
-	QCPP_DONEG ();
-}
-void ad_boil_run5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_run5 ();
-	QCPP_DONEG ();
-}
-void ad_boil_run6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_run6 ();
-	QCPP_DONEG ();
-}
-void ad_boil_run7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_run7 ();
-	QCPP_DONEG ();
-}
-void ad_boil_run8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_run8 ();
-	QCPP_DONEG ();
-}
-void ad_boil_expl1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_expl1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_expl2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_expl2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_expl3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_expl3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_expl4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_expl4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_expl5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_expl5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_expl6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_expl6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_expl7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_expl7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_expl8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_expl8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_expl9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_expl9 ();
-	QCPP_DONEG ();
-}
 void ad_boil_suicide ()
 {
 	float* const qg = qcvm->globals;
@@ -1810,162 +906,6 @@ void ad_boil_squirtblood ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_boil_squirtblood (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_hoba1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_hoba1 ();
-	QCPP_DONEG ();
-}
-void ad_boil_hoba2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_hoba2 ();
-	QCPP_DONEG ();
-}
-void ad_boil_hoba3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_hoba3 ();
-	QCPP_DONEG ();
-}
-void ad_boil_hoba4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_hoba4 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpA1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpA1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_HexpA2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpA2 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpA3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpA3 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpA4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpA4 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpA5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpA5 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpA6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpA6 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpA7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpA7 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpA8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpA8 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpA9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpA9 ();
-	QCPP_DONEG ();
-}
-void ad_boil_hobb1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_hobb1 ();
-	QCPP_DONEG ();
-}
-void ad_boil_hobb2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_hobb2 ();
-	QCPP_DONEG ();
-}
-void ad_boil_hobb3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_hobb3 ();
-	QCPP_DONEG ();
-}
-void ad_boil_hobb4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_hobb4 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpB1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpB1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_HexpB2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpB2 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpB3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpB3 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpB4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpB4 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpB5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpB5 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpB6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpB6 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpB7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpB7 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpB8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpB8 ();
-	QCPP_DONEG ();
-}
-void ad_boil_HexpB9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_HexpB9 ();
 	QCPP_DONEG ();
 }
 void ad_boil_pain ()

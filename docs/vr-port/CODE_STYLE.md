@@ -383,8 +383,12 @@ the switch's commits). Rules while the code still has the converted shape:
     file that needs the whole layout names `qglobals` (game_defs.cpp); `game::glob<QG_VIEW> ()` is the view as a
     reference.
   - a string the code makes: `PR_SetEngineString ("text")` (a static string), or an `initstrings` value of a global.
-  - frame functions (`QCPP_STATE`): run `python Misc/quakevr/game_frames.py` after adding or changing them (it
-    regenerates vr_mdl_frames.inc, the dequant's frame table, from the code; `--check` says whether it is current).
+  - a frame function (QuakeC's `void() army_run2 = [$run2, army_run3] {ai_run(15);};`) is no function of its own but a
+    row of its file's `frames_<file>[]` table: `{fnum::army_run2, 74, fnum::army_run3, [] (Ent) { qc::ai_run (15.0f); }},`
+    (a longer action: `static void army_run2_act (Ent self)` above the table, named in the row). Its game_table.cpp row is
+    `{"army_run2", &qct::frameStep, qc::<file>_frames}`; a table's rows are in the order of their numbers.
+    Called at once: `game::playFrame (G->army_run2)`. Then run `python Misc/quakevr/game_frames.py` (it regenerates
+    vr_mdl_frames.inc, the models' animation loops; `--check` says whether it is current and the rows agree).
   The build fails on a definition past `qglobals`/`qfields` (a Sys_Error at the load names it).
 - Test code stays out of releases: a test file (`*_test.cpp`, the stealth tests, `vr_testutil.cpp`) is wrapped whole
   in `#ifdef QVR_TESTS` ... `#endif` (game_rt.h defines it unless `QVR_NO_TESTS`: the preset

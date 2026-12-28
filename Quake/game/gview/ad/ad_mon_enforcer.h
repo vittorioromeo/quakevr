@@ -61,149 +61,37 @@ struct qgv_ad_ad_mon_enforcer
 	game::Fn ad_DefenderCheckAttack; // 26621
 	int _26622[2146];
 	game::Fn ad_enf_stand1; // 28768
-	game::Fn ad_enf_stand2; // 28769
-	game::Fn ad_enf_stand3; // 28770
-	game::Fn ad_enf_stand4; // 28771
-	game::Fn ad_enf_stand5; // 28772
-	game::Fn ad_enf_stand6; // 28773
-	game::Fn ad_enf_stand7; // 28774
+	int _28769[6];
 	game::Fn ad_enf_walk1; // 28775
-	game::Fn ad_enf_walk2; // 28776
-	game::Fn ad_enf_walk3; // 28777
-	game::Fn ad_enf_walk4; // 28778
-	game::Fn ad_enf_walk5; // 28779
-	game::Fn ad_enf_walk6; // 28780
-	game::Fn ad_enf_walk7; // 28781
-	game::Fn ad_enf_walk8; // 28782
-	game::Fn ad_enf_walk9; // 28783
-	game::Fn ad_enf_walk10; // 28784
-	game::Fn ad_enf_walk11; // 28785
-	game::Fn ad_enf_walk12; // 28786
-	game::Fn ad_enf_walk13; // 28787
-	game::Fn ad_enf_walk14; // 28788
-	game::Fn ad_enf_walk15; // 28789
-	game::Fn ad_enf_walk16; // 28790
+	int _28776[15];
 	game::Fn ad_enf_run1; // 28791
-	game::Fn ad_enf_run2; // 28792
-	game::Fn ad_enf_run3; // 28793
-	game::Fn ad_enf_run4; // 28794
-	game::Fn ad_enf_run5; // 28795
-	game::Fn ad_enf_run6; // 28796
-	game::Fn ad_enf_run7; // 28797
-	game::Fn ad_enf_run8; // 28798
+	int _28792[7];
 	game::Fn ad_enforcer_fire; // 28799
 	game::Fn ad_enf_atk1; // 28800
-	game::Fn ad_enf_atk2; // 28801
-	game::Fn ad_enf_atk3; // 28802
-	game::Fn ad_enf_atk4; // 28803
-	game::Fn ad_enf_atk5; // 28804
-	game::Fn ad_enf_atk6; // 28805
-	game::Fn ad_enf_atk7; // 28806
-	game::Fn ad_enf_atk8; // 28807
-	game::Fn ad_enf_atk9; // 28808
-	game::Fn ad_enf_atk10; // 28809
-	game::Fn ad_enf_atk11; // 28810
-	game::Fn ad_enf_atk12; // 28811
-	game::Fn ad_enf_atk13; // 28812
-	game::Fn ad_enf_atk14; // 28813
+	int _28801[13];
 	game::Fn ad_defender_ssg; // 28814
 	game::Fn ad_def_atkssg1; // 28815
-	game::Fn ad_def_atkssg2; // 28816
-	game::Fn ad_def_atkssg3; // 28817
-	game::Fn ad_def_atkssg4; // 28818
-	game::Fn ad_def_atkssg5; // 28819
-	game::Fn ad_def_atkssg6; // 28820
-	game::Fn ad_def_atkssg7; // 28821
-	game::Fn ad_def_atkssg8; // 28822
-	game::Fn ad_def_atkssg9; // 28823
-	game::Fn ad_def_atkssg10; // 28824
+	int _28816[9];
 	game::Fn ad_def_atkgl1; // 28825
-	game::Fn ad_def_atkgl2; // 28826
-	game::Fn ad_def_atkgl3; // 28827
-	game::Fn ad_def_atkgl4; // 28828
-	game::Fn ad_def_atkgl5; // 28829
+	int _28826[4];
 	game::Fn ad_def_atkgl6; // 28830
-	game::Fn ad_def_atkgl7; // 28831
-	game::Fn ad_def_atkgl8; // 28832
-	game::Fn ad_def_atkgl9; // 28833
-	game::Fn ad_def_atkgl10; // 28834
+	int _28831[4];
 	game::Fn ad_eliminator_fire; // 28835
 	game::Fn ad_elim_atk1; // 28836
-	game::Fn ad_elim_atk2; // 28837
-	game::Fn ad_elim_atk3; // 28838
-	game::Fn ad_elim_atk4; // 28839
-	game::Fn ad_elim_atk5; // 28840
-	game::Fn ad_elim_atk6; // 28841
-	game::Fn ad_elim_atk7; // 28842
-	game::Fn ad_elim_atk8; // 28843
-	game::Fn ad_elim_atk9; // 28844
-	game::Fn ad_elim_atk10; // 28845
-	game::Fn ad_elim_atk11; // 28846
-	game::Fn ad_elim_atk12; // 28847
-	game::Fn ad_elim_atk13; // 28848
-	game::Fn ad_elim_atk14; // 28849
-	int _28850[1];
-	game::Fn ad_enf_paina2; // 28851
-	game::Fn ad_enf_paina3; // 28852
-	game::Fn ad_enf_paina4; // 28853
-	int _28854[1];
-	game::Fn ad_enf_painb2; // 28855
-	game::Fn ad_enf_painb3; // 28856
-	game::Fn ad_enf_painb4; // 28857
-	game::Fn ad_enf_painb5; // 28858
-	int _28859[1];
-	game::Fn ad_enf_painc2; // 28860
-	game::Fn ad_enf_painc3; // 28861
-	game::Fn ad_enf_painc4; // 28862
-	game::Fn ad_enf_painc5; // 28863
-	game::Fn ad_enf_painc6; // 28864
-	game::Fn ad_enf_painc7; // 28865
-	game::Fn ad_enf_painc8; // 28866
-	int _28867[1];
-	game::Fn ad_enf_paind2; // 28868
-	game::Fn ad_enf_paind3; // 28869
-	game::Fn ad_enf_paind4; // 28870
-	game::Fn ad_enf_paind5; // 28871
-	game::Fn ad_enf_paind6; // 28872
-	game::Fn ad_enf_paind7; // 28873
-	game::Fn ad_enf_paind8; // 28874
-	game::Fn ad_enf_paind9; // 28875
-	game::Fn ad_enf_paind10; // 28876
-	game::Fn ad_enf_paind11; // 28877
-	game::Fn ad_enf_paind12; // 28878
-	game::Fn ad_enf_paind13; // 28879
-	game::Fn ad_enf_paind14; // 28880
-	game::Fn ad_enf_paind15; // 28881
-	game::Fn ad_enf_paind16; // 28882
-	game::Fn ad_enf_paind17; // 28883
-	game::Fn ad_enf_paind18; // 28884
-	game::Fn ad_enf_paind19; // 28885
+	int _28837[13];
+	game::Fn ad_enf_paina1; // 28850
+	int _28851[3];
+	game::Fn ad_enf_painb1; // 28854
+	int _28855[4];
+	game::Fn ad_enf_painc1; // 28859
+	int _28860[7];
+	game::Fn ad_enf_paind1; // 28867
+	int _28868[18];
 	game::Fn ad_enf_pain; // 28886
-	int _28887[1];
-	game::Fn ad_enf_die2; // 28888
-	game::Fn ad_enf_die3; // 28889
-	game::Fn ad_enf_die4; // 28890
-	game::Fn ad_enf_die5; // 28891
-	game::Fn ad_enf_die6; // 28892
-	game::Fn ad_enf_die7; // 28893
-	game::Fn ad_enf_die8; // 28894
-	game::Fn ad_enf_die9; // 28895
-	game::Fn ad_enf_die10; // 28896
-	game::Fn ad_enf_die11; // 28897
-	game::Fn ad_enf_die12; // 28898
-	game::Fn ad_enf_die13; // 28899
-	game::Fn ad_enf_die14; // 28900
-	int _28901[1];
-	game::Fn ad_enf_fdie2; // 28902
-	game::Fn ad_enf_fdie3; // 28903
-	game::Fn ad_enf_fdie4; // 28904
-	game::Fn ad_enf_fdie5; // 28905
-	game::Fn ad_enf_fdie6; // 28906
-	game::Fn ad_enf_fdie7; // 28907
-	game::Fn ad_enf_fdie8; // 28908
-	game::Fn ad_enf_fdie9; // 28909
-	game::Fn ad_enf_fdie10; // 28910
-	game::Fn ad_enf_fdie11; // 28911
+	game::Fn ad_enf_die1; // 28887
+	int _28888[13];
+	game::Fn ad_enf_fdie1; // 28901
+	int _28902[10];
 	game::Fn ad_enf_die; // 28912
 };
 

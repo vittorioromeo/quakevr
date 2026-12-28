@@ -336,217 +336,6 @@ using game::Str;
 namespace qc
 {
 
-// ad/ad_mon_golem.qc:65
-void ad_golem_stand1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand1);
-	// void() ad_golem_stand1 =[ $wait1, ad_golem_stand2 ] {ad_monster_idle_sound();ad_ai_stand();};
-	game::self ().state (0.0f, G->ad_golem_stand2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:66
-void ad_golem_stand2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand2);
-	// void() ad_golem_stand2 =[ $wait2, ad_golem_stand3 ] {ad_ai_stand();};
-	game::self ().state (1.0f, G->ad_golem_stand3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:67
-void ad_golem_stand3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand3);
-	// void() ad_golem_stand3 =[ $wait3, ad_golem_stand4 ] {ad_ai_stand();};
-	game::self ().state (2.0f, G->ad_golem_stand4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:68
-void ad_golem_stand4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand4);
-	// void() ad_golem_stand4 =[ $wait4, ad_golem_stand5 ] {ad_ai_stand();};
-	game::self ().state (3.0f, G->ad_golem_stand5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:69
-void ad_golem_stand5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand5);
-	// void() ad_golem_stand5 =[ $wait5, ad_golem_stand6 ] {ad_ai_stand();};
-	game::self ().state (4.0f, G->ad_golem_stand6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:70
-void ad_golem_stand6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand6);
-	// void() ad_golem_stand6 =[ $wait6, ad_golem_stand7 ] {ad_ai_stand();};
-	game::self ().state (5.0f, G->ad_golem_stand7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:71
-void ad_golem_stand7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand7);
-	// void() ad_golem_stand7 =[ $wait7, ad_golem_stand8 ] {ad_ai_stand();};
-	game::self ().state (6.0f, G->ad_golem_stand8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:72
-void ad_golem_stand8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand8);
-	// void() ad_golem_stand8 =[ $wait8, ad_golem_stand9 ] {ad_ai_stand();};
-	game::self ().state (7.0f, G->ad_golem_stand9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:73
-void ad_golem_stand9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand9);
-	// void() ad_golem_stand9 =[ $wait9, ad_golem_stand10 ] {ad_ai_stand();};
-	game::self ().state (8.0f, G->ad_golem_stand10);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:74
-void ad_golem_stand10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand10);
-	// void() ad_golem_stand10 =[ $wait10, ad_golem_stand11 ] {ad_ai_stand();};
-	game::self ().state (9.0f, G->ad_golem_stand11);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:75
-void ad_golem_stand11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand11);
-	// void() ad_golem_stand11 =[ $wait11, ad_golem_stand12 ] {ad_ai_stand();};
-	game::self ().state (10.0f, G->ad_golem_stand12);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:76
-void ad_golem_stand12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand12);
-	// void() ad_golem_stand12 =[ $wait12, ad_golem_stand13 ] {ad_ai_stand();};
-	game::self ().state (11.0f, G->ad_golem_stand13);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:77
-void ad_golem_stand13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand13);
-	// void() ad_golem_stand13 =[ $wait13, ad_golem_stand14 ] {ad_ai_stand();};
-	game::self ().state (12.0f, G->ad_golem_stand14);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:78
-void ad_golem_stand14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand14);
-	// void() ad_golem_stand14 =[ $wait14, ad_golem_stand15 ] {ad_ai_stand();};
-	game::self ().state (13.0f, G->ad_golem_stand15);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:79
-void ad_golem_stand15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand15);
-	// void() ad_golem_stand15 =[ $wait15, ad_golem_stand16 ] {ad_ai_stand();};
-	game::self ().state (14.0f, G->ad_golem_stand16);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:80
-void ad_golem_stand16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand16);
-	// void() ad_golem_stand16 =[ $wait16, ad_golem_stand17 ] {ad_ai_stand();};
-	game::self ().state (15.0f, G->ad_golem_stand17);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:81
-void ad_golem_stand17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand17);
-	// void() ad_golem_stand17 =[ $wait17, ad_golem_stand18 ] {ad_ai_stand();};
-	game::self ().state (16.0f, G->ad_golem_stand18);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:82
-void ad_golem_stand18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand18);
-	// void() ad_golem_stand18 =[ $wait18, ad_golem_stand19 ] {ad_ai_stand();};
-	game::self ().state (17.0f, G->ad_golem_stand19);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:83
-void ad_golem_stand19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand19);
-	// void() ad_golem_stand19 =[ $wait19, ad_golem_stand20 ] {ad_ai_stand();};
-	game::self ().state (18.0f, G->ad_golem_stand20);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:84
-void ad_golem_stand20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand20);
-	// void() ad_golem_stand20 =[ $wait20, ad_golem_stand21 ] {ad_ai_stand();};
-	game::self ().state (19.0f, G->ad_golem_stand21);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_golem.qc:85
-void ad_golem_stand21 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stand21);
-	// void() ad_golem_stand21 =[ $wait21, ad_golem_stand1 ] {ad_ai_stand();};
-	game::self ().state (20.0f, G->ad_golem_stand1);
-	qc::ad_ai_stand ();
-}
-
 // ad/ad_mon_golem.qc:88
 void ad_golem_ai_walk ()
 {
@@ -582,346 +371,6 @@ void ad_golem_ai_walk ()
 		qc::ad_monster_idle_sound (game::self ());
 	}
 	// };
-}
-
-// ad/ad_mon_golem.qc:97
-void ad_golem_walk1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk1);
-	// void() ad_golem_walk1 =[ $walk1, ad_golem_walk2 ] {ad_golem_ai_walk();};
-	game::self ().state (51.0f, G->ad_golem_walk2);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:98
-void ad_golem_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk2);
-	// void() ad_golem_walk2 =[ $walk2, ad_golem_walk3 ] {ad_golem_ai_walk();};
-	game::self ().state (52.0f, G->ad_golem_walk3);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:99
-void ad_golem_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk3);
-	// void() ad_golem_walk3 =[ $walk3, ad_golem_walk4 ] {ad_golem_ai_walk();};
-	game::self ().state (53.0f, G->ad_golem_walk4);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:100
-void ad_golem_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk4);
-	// void() ad_golem_walk4 =[ $walk4, ad_golem_walk5 ] {ad_golem_ai_walk();};
-	game::self ().state (54.0f, G->ad_golem_walk5);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:101
-void ad_golem_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk5);
-	// void() ad_golem_walk5 =[ $walk5, ad_golem_walk6 ] {ad_golem_ai_walk();};
-	game::self ().state (55.0f, G->ad_golem_walk6);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:102
-void ad_golem_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk6);
-	// void() ad_golem_walk6 =[ $walk6, ad_golem_walk7 ] {ad_golem_ai_walk();};
-	game::self ().state (56.0f, G->ad_golem_walk7);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:103
-void ad_golem_walk7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk7);
-	// void() ad_golem_walk7 =[ $walk7, ad_golem_walk8 ] {ad_golem_ai_walk();};
-	game::self ().state (57.0f, G->ad_golem_walk8);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:104
-void ad_golem_walk8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk8);
-	// void() ad_golem_walk8 =[ $walk8, ad_golem_walk9 ] {ad_golem_ai_walk();};
-	game::self ().state (58.0f, G->ad_golem_walk9);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:105
-void ad_golem_walk9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk9);
-	// void() ad_golem_walk9 =[ $walk9, ad_golem_walk10 ] {ad_golem_ai_walk();};
-	game::self ().state (59.0f, G->ad_golem_walk10);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:106
-void ad_golem_walk10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk10);
-	// void() ad_golem_walk10 =[ $walk10, ad_golem_walk11 ] {ad_golem_ai_walk();};
-	game::self ().state (60.0f, G->ad_golem_walk11);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:107
-void ad_golem_walk11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk11);
-	// void() ad_golem_walk11 =[ $walk11, ad_golem_walk12 ] {ad_golem_ai_walk();};
-	game::self ().state (61.0f, G->ad_golem_walk12);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:108
-void ad_golem_walk12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk12);
-	// void() ad_golem_walk12 =[ $walk12, ad_golem_walk13 ] {ad_golem_ai_walk();};
-	game::self ().state (62.0f, G->ad_golem_walk13);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:109
-void ad_golem_walk13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk13);
-	// void() ad_golem_walk13 =[ $walk13, ad_golem_walk14 ] {ad_golem_ai_walk();};
-	game::self ().state (63.0f, G->ad_golem_walk14);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:110
-void ad_golem_walk14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk14);
-	// void() ad_golem_walk14 =[ $walk14, ad_golem_walk15 ] {ad_golem_ai_walk();};
-	game::self ().state (64.0f, G->ad_golem_walk15);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:111
-void ad_golem_walk15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk15);
-	// void() ad_golem_walk15 =[ $walk15, ad_golem_walk16 ] {ad_golem_ai_walk();};
-	game::self ().state (65.0f, G->ad_golem_walk16);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:112
-void ad_golem_walk16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk16);
-	// void() ad_golem_walk16 =[ $walk16, ad_golem_walk17 ] {ad_golem_ai_walk();};
-	game::self ().state (66.0f, G->ad_golem_walk17);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:113
-void ad_golem_walk17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk17);
-	// void() ad_golem_walk17 =[ $walk17, ad_golem_walk18 ] {ad_golem_ai_walk();};
-	game::self ().state (67.0f, G->ad_golem_walk18);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:114
-void ad_golem_walk18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk18);
-	// void() ad_golem_walk18 =[ $walk18, ad_golem_walk19 ] {ad_golem_ai_walk();};
-	game::self ().state (68.0f, G->ad_golem_walk19);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:115
-void ad_golem_walk19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk19);
-	// void() ad_golem_walk19 =[ $walk19, ad_golem_walk20 ] {ad_golem_ai_walk();};
-	game::self ().state (69.0f, G->ad_golem_walk20);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:116
-void ad_golem_walk20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk20);
-	// void() ad_golem_walk20 =[ $walk20, ad_golem_walk21 ] {ad_golem_ai_walk();};
-	game::self ().state (70.0f, G->ad_golem_walk21);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:117
-void ad_golem_walk21 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk21);
-	// void() ad_golem_walk21 =[ $walk21, ad_golem_walk22 ] {ad_golem_ai_walk();};
-	game::self ().state (71.0f, G->ad_golem_walk22);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:118
-void ad_golem_walk22 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk22);
-	// void() ad_golem_walk22 =[ $walk22, ad_golem_walk23 ] {ad_golem_ai_walk();};
-	game::self ().state (72.0f, G->ad_golem_walk23);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:119
-void ad_golem_walk23 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk23);
-	// void() ad_golem_walk23 =[ $walk23, ad_golem_walk24 ] {ad_golem_ai_walk();};
-	game::self ().state (73.0f, G->ad_golem_walk24);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:120
-void ad_golem_walk24 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk24);
-	// void() ad_golem_walk24 =[ $walk24, ad_golem_walk25 ] {ad_golem_ai_walk();};
-	game::self ().state (74.0f, G->ad_golem_walk25);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:121
-void ad_golem_walk25 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk25);
-	// void() ad_golem_walk25 =[ $walk25, ad_golem_walk26 ] {ad_golem_ai_walk();};
-	game::self ().state (75.0f, G->ad_golem_walk26);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:122
-void ad_golem_walk26 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk26);
-	// void() ad_golem_walk26 =[ $walk26, ad_golem_walk27 ] {ad_golem_ai_walk();};
-	game::self ().state (76.0f, G->ad_golem_walk27);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:123
-void ad_golem_walk27 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk27);
-	// void() ad_golem_walk27 =[ $walk27, ad_golem_walk28 ] {ad_golem_ai_walk();};
-	game::self ().state (77.0f, G->ad_golem_walk28);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:124
-void ad_golem_walk28 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk28);
-	// void() ad_golem_walk28 =[ $walk28, ad_golem_walk29 ] {ad_golem_ai_walk();};
-	game::self ().state (78.0f, G->ad_golem_walk29);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:125
-void ad_golem_walk29 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk29);
-	// void() ad_golem_walk29 =[ $walk29, ad_golem_walk30 ] {ad_golem_ai_walk();};
-	game::self ().state (79.0f, G->ad_golem_walk30);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:126
-void ad_golem_walk30 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk30);
-	// void() ad_golem_walk30 =[ $walk30, ad_golem_walk31 ] {ad_golem_ai_walk();};
-	game::self ().state (80.0f, G->ad_golem_walk31);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:127
-void ad_golem_walk31 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk31);
-	// void() ad_golem_walk31 =[ $walk31, ad_golem_walk32 ] {ad_golem_ai_walk();};
-	game::self ().state (81.0f, G->ad_golem_walk32);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:128
-void ad_golem_walk32 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk32);
-	// void() ad_golem_walk32 =[ $walk32, ad_golem_walk33 ] {ad_golem_ai_walk();};
-	game::self ().state (82.0f, G->ad_golem_walk33);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:129
-void ad_golem_walk33 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk33);
-	// void() ad_golem_walk33 =[ $walk33, ad_golem_walk34 ] {ad_golem_ai_walk();};
-	game::self ().state (83.0f, G->ad_golem_walk34);
-	qc::ad_golem_ai_walk ();
-}
-
-// ad/ad_mon_golem.qc:130
-void ad_golem_walk34 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_walk34);
-	// void() ad_golem_walk34 =[ $walk34, ad_golem_walk1 ] {ad_golem_ai_walk();};
-	game::self ().state (84.0f, G->ad_golem_walk1);
-	qc::ad_golem_ai_walk ();
 }
 
 // ad/ad_mon_golem.qc:133
@@ -961,236 +410,6 @@ void ad_golem_ai_run ()
 	// };
 }
 
-// ad/ad_mon_golem.qc:142
-void ad_golem_run1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run1);
-	// void() ad_golem_run1 =[ $run1, ad_golem_run2 ] {ad_golem_ai_run();};
-	game::self ().state (85.0f, G->ad_golem_run2);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:143
-void ad_golem_run2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run2);
-	// void() ad_golem_run2 =[ $run2, ad_golem_run3 ] {ad_golem_ai_run();};
-	game::self ().state (86.0f, G->ad_golem_run3);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:144
-void ad_golem_run3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run3);
-	// void() ad_golem_run3 =[ $run3, ad_golem_run4 ] {ad_golem_ai_run();};
-	game::self ().state (87.0f, G->ad_golem_run4);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:145
-void ad_golem_run4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run4);
-	// void() ad_golem_run4 =[ $run4, ad_golem_run5 ] {ad_golem_ai_run();};
-	game::self ().state (88.0f, G->ad_golem_run5);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:146
-void ad_golem_run5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run5);
-	// void() ad_golem_run5 =[ $run5, ad_golem_run6 ] {ad_golem_ai_run();};
-	game::self ().state (89.0f, G->ad_golem_run6);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:147
-void ad_golem_run6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run6);
-	// void() ad_golem_run6 =[ $run6, ad_golem_run7 ] {ad_golem_ai_run();};
-	game::self ().state (90.0f, G->ad_golem_run7);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:148
-void ad_golem_run7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run7);
-	// void() ad_golem_run7 =[ $run7, ad_golem_run8 ] {ad_golem_ai_run();};
-	game::self ().state (91.0f, G->ad_golem_run8);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:149
-void ad_golem_run8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run8);
-	// void() ad_golem_run8 =[ $run8, ad_golem_run9 ] {ad_golem_ai_run();};
-	game::self ().state (92.0f, G->ad_golem_run9);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:150
-void ad_golem_run9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run9);
-	// void() ad_golem_run9 =[ $run9, ad_golem_run10 ] {ad_golem_ai_run();};
-	game::self ().state (93.0f, G->ad_golem_run10);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:151
-void ad_golem_run10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run10);
-	// void() ad_golem_run10 =[ $run10, ad_golem_run11 ] {ad_golem_ai_run();};
-	game::self ().state (94.0f, G->ad_golem_run11);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:152
-void ad_golem_run11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run11);
-	// void() ad_golem_run11 =[ $run11, ad_golem_run12 ] {ad_golem_ai_run();};
-	game::self ().state (95.0f, G->ad_golem_run12);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:153
-void ad_golem_run12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run12);
-	// void() ad_golem_run12 =[ $run12, ad_golem_run13 ] {ad_golem_ai_run();};
-	game::self ().state (96.0f, G->ad_golem_run13);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:154
-void ad_golem_run13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run13);
-	// void() ad_golem_run13 =[ $run13, ad_golem_run14 ] {ad_golem_ai_run();};
-	game::self ().state (97.0f, G->ad_golem_run14);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:155
-void ad_golem_run14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run14);
-	// void() ad_golem_run14 =[ $run14, ad_golem_run15 ] {ad_golem_ai_run();};
-	game::self ().state (98.0f, G->ad_golem_run15);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:156
-void ad_golem_run15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run15);
-	// void() ad_golem_run15 =[ $run15, ad_golem_run16 ] {ad_golem_ai_run();};
-	game::self ().state (99.0f, G->ad_golem_run16);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:157
-void ad_golem_run16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run16);
-	// void() ad_golem_run16 =[ $run16, ad_golem_run17 ] {ad_golem_ai_run();};
-	game::self ().state (100.0f, G->ad_golem_run17);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:158
-void ad_golem_run17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run17);
-	// void() ad_golem_run17 =[ $run17, ad_golem_run18 ] {ad_golem_ai_run();};
-	game::self ().state (101.0f, G->ad_golem_run18);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:159
-void ad_golem_run18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run18);
-	// void() ad_golem_run18 =[ $run18, ad_golem_run19 ] {ad_golem_ai_run();};
-	game::self ().state (102.0f, G->ad_golem_run19);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:160
-void ad_golem_run19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run19);
-	// void() ad_golem_run19 =[ $run19, ad_golem_run20 ] {ad_golem_ai_run();};
-	game::self ().state (103.0f, G->ad_golem_run20);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:161
-void ad_golem_run20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run20);
-	// void() ad_golem_run20 =[ $run20, ad_golem_run21 ] {ad_golem_ai_run();};
-	game::self ().state (104.0f, G->ad_golem_run21);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:162
-void ad_golem_run21 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run21);
-	// void() ad_golem_run21 =[ $run21, ad_golem_run22 ] {ad_golem_ai_run();};
-	game::self ().state (105.0f, G->ad_golem_run22);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:163
-void ad_golem_run22 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run22);
-	// void() ad_golem_run22 =[ $run22, ad_golem_run23 ] {ad_golem_ai_run();};
-	game::self ().state (106.0f, G->ad_golem_run23);
-	qc::ad_golem_ai_run ();
-}
-
-// ad/ad_mon_golem.qc:164
-void ad_golem_run23 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_run23);
-	// void() ad_golem_run23 =[ $run23, ad_golem_run1 ] {ad_golem_ai_run();};
-	game::self ().state (107.0f, G->ad_golem_run1);
-	qc::ad_golem_ai_run ();
-}
-
 // ad/ad_mon_golem.qc:169
 void ad_golem_mcharge (Ent self, float ad_dist)
 {
@@ -1201,126 +420,21 @@ void ad_golem_mcharge (Ent self, float ad_dist)
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
-// ad/ad_mon_golem.qc:172
-void ad_golem_punch1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch1);
-	// void() ad_golem_punch1 = [ $punch1, ad_golem_punch2 ] {ad_golem_mcharge(5);};
-	self.state (109.0f, G->ad_golem_punch2);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:173
-void ad_golem_punch2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch2);
-	// void() ad_golem_punch2 = [ $punch2, ad_golem_punch3 ] {ad_golem_mcharge(5);};
-	self.state (110.0f, G->ad_golem_punch3);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:174
-void ad_golem_punch3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch3);
-	// void() ad_golem_punch3 = [ $punch3, ad_golem_punch4 ] {ad_golem_mcharge(5);};
-	self.state (111.0f, G->ad_golem_punch4);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:175
-void ad_golem_punch4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch4);
-	// void() ad_golem_punch4 = [ $punch4, ad_golem_punch5 ] {ad_golem_mcharge(5);};
-	self.state (112.0f, G->ad_golem_punch5);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:176
-void ad_golem_punch5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch5);
-	// void() ad_golem_punch5 = [ $punch5, ad_golem_punch6 ] {ad_golem_mcharge(5);};
-	self.state (113.0f, G->ad_golem_punch6);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:177
-void ad_golem_punch6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch6);
-	// void() ad_golem_punch6 = [ $punch6, ad_golem_punch7 ] {ad_golem_mcharge(5);};
-	self.state (114.0f, G->ad_golem_punch7);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:178
-void ad_golem_punch7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch7);
-	// void() ad_golem_punch7 = [ $punch7, ad_golem_punch8 ] {ad_golem_mcharge(5);};
-	self.state (115.0f, G->ad_golem_punch8);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:179
-void ad_golem_punch8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch8);
-	// void() ad_golem_punch8 = [ $punch8, ad_golem_punch9 ] {ad_golem_mcharge(5);};
-	self.state (116.0f, G->ad_golem_punch9);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
 // ad/ad_mon_golem.qc:180
-void ad_golem_punch9 (Ent self)
+static void ad_golem_punch9_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch9);
 	// void() ad_golem_punch9 = [ $punch9, ad_golem_punch10 ] {ad_golem_mcharge(5);
-	self.state (117.0f, G->ad_golem_punch10);
 	qc::ad_golem_mcharge (self, 5.0f);
 	// sound (self, ad_CHAN_VOICE, "golem/melee_swipe.wav", 1, ad_ATTN_IDLE);};
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::golem_melee_swipe_wav, 1.0f, G->VR_ATT_DAGGER_);
 }
 
-// ad/ad_mon_golem.qc:182
-void ad_golem_punch10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch10);
-	// void() ad_golem_punch10 = [ $punch10, ad_golem_punch11 ] {ad_golem_mcharge(4);};
-	self.state (118.0f, G->ad_golem_punch11);
-	qc::ad_golem_mcharge (self, 4.0f);
-}
-
-// ad/ad_mon_golem.qc:183
-void ad_golem_punch11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch11);
-	// void() ad_golem_punch11 = [ $punch11, ad_golem_punch12 ] {ad_golem_mcharge(3);ad_monster_footstep(ad_FALSE);};
-	self.state (119.0f, G->ad_golem_punch12);
-	qc::ad_golem_mcharge (self, 3.0f);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
-}
-
 // ad/ad_mon_golem.qc:184
-void ad_golem_punch12 ()
+static void ad_golem_punch12_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch12);
 	// void() ad_golem_punch12 = [ $punch12, ad_golem_punch13 ] {ad_golem_mcharge(2);
-	game::self ().state (120.0f, G->ad_golem_punch13);
 	qc::ad_golem_mcharge (game::self (), 2.0f);
 	// self.ad_meleehitsound = "golem/melee_pound.wav";
 	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_melee_pound_wav);
@@ -1332,247 +446,21 @@ void ad_golem_punch12 ()
 	// };
 }
 
-// ad/ad_mon_golem.qc:189
-void ad_golem_punch13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch13);
-	// void() ad_golem_punch13 = [ $punch13, ad_golem_punch14 ] {ad_golem_mcharge(1);};
-	self.state (121.0f, G->ad_golem_punch14);
-	qc::ad_golem_mcharge (self, 1.0f);
-}
-
-// ad/ad_mon_golem.qc:190
-void ad_golem_punch14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch14);
-	// void() ad_golem_punch14 = [ $punch14, ad_golem_punch15 ] {ad_golem_mcharge(1);};
-	self.state (122.0f, G->ad_golem_punch15);
-	qc::ad_golem_mcharge (self, 1.0f);
-}
-
-// ad/ad_mon_golem.qc:191
-void ad_golem_punch15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch15);
-	// void() ad_golem_punch15 = [ $punch15, ad_golem_punch16 ] {ad_golem_mcharge(1);};
-	self.state (123.0f, G->ad_golem_punch16);
-	qc::ad_golem_mcharge (self, 1.0f);
-}
-
-// ad/ad_mon_golem.qc:192
-void ad_golem_punch16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch16);
-	// void() ad_golem_punch16 = [ $punch16, ad_golem_punch17 ] {ad_golem_mcharge(1);};
-	self.state (124.0f, G->ad_golem_punch17);
-	qc::ad_golem_mcharge (self, 1.0f);
-}
-
-// ad/ad_mon_golem.qc:193
-void ad_golem_punch17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch17);
-	// void() ad_golem_punch17 = [ $punch17, ad_golem_punch18 ] {ad_golem_mcharge(2);};
-	self.state (125.0f, G->ad_golem_punch18);
-	qc::ad_golem_mcharge (self, 2.0f);
-}
-
-// ad/ad_mon_golem.qc:194
-void ad_golem_punch18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch18);
-	// void() ad_golem_punch18 = [ $punch18, ad_golem_punch19 ] {ad_golem_mcharge(3);};
-	self.state (126.0f, G->ad_golem_punch19);
-	qc::ad_golem_mcharge (self, 3.0f);
-}
-
-// ad/ad_mon_golem.qc:195
-void ad_golem_punch19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch19);
-	// void() ad_golem_punch19 = [ $punch19, ad_golem_punch20 ] {ad_golem_mcharge(4);};
-	self.state (127.0f, G->ad_golem_punch20);
-	qc::ad_golem_mcharge (self, 4.0f);
-}
-
-// ad/ad_mon_golem.qc:196
-void ad_golem_punch20 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch20);
-	// void() ad_golem_punch20 = [ $punch20, ad_golem_punch21 ] {ad_golem_mcharge(5);};
-	self.state (128.0f, G->ad_golem_punch21);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:197
-void ad_golem_punch21 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch21);
-	// void() ad_golem_punch21 = [ $punch21, ad_golem_punch22 ] {ad_golem_mcharge(5);};
-	self.state (129.0f, G->ad_golem_punch22);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:198
-void ad_golem_punch22 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch22);
-	// void() ad_golem_punch22 = [ $punch22, ad_golem_punch23 ] {ad_golem_mcharge(5);};
-	self.state (130.0f, G->ad_golem_punch23);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:199
-void ad_golem_punch23 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch23);
-	// void() ad_golem_punch23 = [ $punch23, ad_golem_punch24 ] {ad_golem_mcharge(5);};
-	self.state (131.0f, G->ad_golem_punch24);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:200
-void ad_golem_punch24 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_punch24);
-	// void() ad_golem_punch24 = [ $punch24, ad_golem_run1 ] {ad_golem_mcharge(5);ad_monster_footstep(ad_FALSE);};
-	self.state (132.0f, G->ad_golem_run1);
-	qc::ad_golem_mcharge (self, 5.0f);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
-}
-
-// ad/ad_mon_golem.qc:203
-void ad_golem_pound1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound1);
-	// void() ad_golem_pound1 = [ $pound1, ad_golem_pound2 ] {ad_golem_mcharge(5);};
-	self.state (133.0f, G->ad_golem_pound2);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:204
-void ad_golem_pound2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound2);
-	// void() ad_golem_pound2 = [ $pound2, ad_golem_pound3 ] {ad_golem_mcharge(5);};
-	self.state (134.0f, G->ad_golem_pound3);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:205
-void ad_golem_pound3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound3);
-	// void() ad_golem_pound3 = [ $pound3, ad_golem_pound4 ] {ad_golem_mcharge(5);};
-	self.state (135.0f, G->ad_golem_pound4);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:206
-void ad_golem_pound4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound4);
-	// void() ad_golem_pound4 = [ $pound4, ad_golem_pound5 ] {ad_golem_mcharge(5);};
-	self.state (136.0f, G->ad_golem_pound5);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:207
-void ad_golem_pound5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound5);
-	// void() ad_golem_pound5 = [ $pound5, ad_golem_pound6 ] {ad_golem_mcharge(5);};
-	self.state (137.0f, G->ad_golem_pound6);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:208
-void ad_golem_pound6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound6);
-	// void() ad_golem_pound6 = [ $pound6, ad_golem_pound7 ] {ad_golem_mcharge(5);};
-	self.state (138.0f, G->ad_golem_pound7);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:209
-void ad_golem_pound7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound7);
-	// void() ad_golem_pound7 = [ $pound7, ad_golem_pound8 ] {ad_golem_mcharge(5);};
-	self.state (139.0f, G->ad_golem_pound8);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:210
-void ad_golem_pound8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound8);
-	// void() ad_golem_pound8 = [ $pound8, ad_golem_pound9 ] {ad_golem_mcharge(5);};
-	self.state (140.0f, G->ad_golem_pound9);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
 // ad/ad_mon_golem.qc:211
-void ad_golem_pound9 (Ent self)
+static void ad_golem_pound9_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound9);
 	// void() ad_golem_pound9 = [ $pound9, ad_golem_pound10 ] {ad_golem_mcharge(5);
-	self.state (141.0f, G->ad_golem_pound10);
 	qc::ad_golem_mcharge (self, 5.0f);
 	// sound (self, ad_CHAN_VOICE, "golem/melee_swipe.wav", 1, ad_ATTN_IDLE);};
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::golem_melee_swipe_wav, 1.0f, G->VR_ATT_DAGGER_);
 }
 
-// ad/ad_mon_golem.qc:213
-void ad_golem_pound10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound10);
-	// void() ad_golem_pound10 = [ $pound10, ad_golem_pound11 ] {ad_golem_mcharge(4);};
-	self.state (142.0f, G->ad_golem_pound11);
-	qc::ad_golem_mcharge (self, 4.0f);
-}
-
-// ad/ad_mon_golem.qc:214
-void ad_golem_pound11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound11);
-	// void() ad_golem_pound11 = [ $pound11, ad_golem_pound12 ] {ad_golem_mcharge(3);ad_monster_footstep(ad_FALSE);};
-	self.state (143.0f, G->ad_golem_pound12);
-	qc::ad_golem_mcharge (self, 3.0f);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
-}
-
 // ad/ad_mon_golem.qc:215
-void ad_golem_pound12 ()
+static void ad_golem_pound12_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound12);
 	// void() ad_golem_pound12 = [ $pound12, ad_golem_pound13 ] {ad_golem_mcharge(2);
-	game::self ().state (144.0f, G->ad_golem_pound13);
 	qc::ad_golem_mcharge (game::self (), 2.0f);
 	// self.ad_meleehitsound = "golem/melee_pound.wav";
 	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_melee_pound_wav);
@@ -1584,289 +472,23 @@ void ad_golem_pound12 ()
 	// };
 }
 
-// ad/ad_mon_golem.qc:220
-void ad_golem_pound13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound13);
-	// void() ad_golem_pound13 = [ $pound13, ad_golem_pound14 ] {ad_golem_mcharge(1);};
-	self.state (145.0f, G->ad_golem_pound14);
-	qc::ad_golem_mcharge (self, 1.0f);
-}
-
-// ad/ad_mon_golem.qc:221
-void ad_golem_pound14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound14);
-	// void() ad_golem_pound14 = [ $pound14, ad_golem_pound15 ] {ad_golem_mcharge(1);};
-	self.state (146.0f, G->ad_golem_pound15);
-	qc::ad_golem_mcharge (self, 1.0f);
-}
-
-// ad/ad_mon_golem.qc:222
-void ad_golem_pound15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound15);
-	// void() ad_golem_pound15 = [ $pound15, ad_golem_pound16 ] {ad_golem_mcharge(1);};
-	self.state (147.0f, G->ad_golem_pound16);
-	qc::ad_golem_mcharge (self, 1.0f);
-}
-
-// ad/ad_mon_golem.qc:223
-void ad_golem_pound16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound16);
-	// void() ad_golem_pound16 = [ $pound16, ad_golem_pound17 ] {ad_golem_mcharge(1);};
-	self.state (148.0f, G->ad_golem_pound17);
-	qc::ad_golem_mcharge (self, 1.0f);
-}
-
-// ad/ad_mon_golem.qc:224
-void ad_golem_pound17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound17);
-	// void() ad_golem_pound17 = [ $pound17, ad_golem_pound18 ] {ad_golem_mcharge(2);};
-	self.state (149.0f, G->ad_golem_pound18);
-	qc::ad_golem_mcharge (self, 2.0f);
-}
-
-// ad/ad_mon_golem.qc:225
-void ad_golem_pound18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound18);
-	// void() ad_golem_pound18 = [ $pound18, ad_golem_pound19 ] {ad_golem_mcharge(3);};
-	self.state (150.0f, G->ad_golem_pound19);
-	qc::ad_golem_mcharge (self, 3.0f);
-}
-
-// ad/ad_mon_golem.qc:226
-void ad_golem_pound19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound19);
-	// void() ad_golem_pound19 = [ $pound19, ad_golem_pound20 ] {ad_golem_mcharge(4);};
-	self.state (151.0f, G->ad_golem_pound20);
-	qc::ad_golem_mcharge (self, 4.0f);
-}
-
-// ad/ad_mon_golem.qc:227
-void ad_golem_pound20 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound20);
-	// void() ad_golem_pound20 = [ $pound20, ad_golem_pound21 ] {ad_golem_mcharge(5);};
-	self.state (152.0f, G->ad_golem_pound21);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:228
-void ad_golem_pound21 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound21);
-	// void() ad_golem_pound21 = [ $pound21, ad_golem_pound22 ] {ad_golem_mcharge(5);};
-	self.state (153.0f, G->ad_golem_pound22);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:229
-void ad_golem_pound22 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound22);
-	// void() ad_golem_pound22 = [ $pound22, ad_golem_pound23 ] {ad_golem_mcharge(5);};
-	self.state (154.0f, G->ad_golem_pound23);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:230
-void ad_golem_pound23 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound23);
-	// void() ad_golem_pound23 = [ $pound23, ad_golem_pound24 ] {ad_golem_mcharge(5);};
-	self.state (155.0f, G->ad_golem_pound24);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:231
-void ad_golem_pound24 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pound24);
-	// void() ad_golem_pound24 = [ $pound24, ad_golem_run1 ] {ad_golem_mcharge(5);ad_monster_footstep(ad_FALSE);};
-	self.state (156.0f, G->ad_golem_run1);
-	qc::ad_golem_mcharge (self, 5.0f);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
-}
-
-// ad/ad_mon_golem.qc:234
-void ad_golem_knock1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock1);
-	// void() ad_golem_knock1 = [ $knock1, ad_golem_knock2 ] {ad_golem_mcharge(5);};
-	self.state (227.0f, G->ad_golem_knock2);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:235
-void ad_golem_knock2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock2);
-	// void() ad_golem_knock2 = [ $knock2, ad_golem_knock3 ] {ad_golem_mcharge(6);};
-	self.state (228.0f, G->ad_golem_knock3);
-	qc::ad_golem_mcharge (self, 6.0f);
-}
-
-// ad/ad_mon_golem.qc:236
-void ad_golem_knock3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock3);
-	// void() ad_golem_knock3 = [ $knock3, ad_golem_knock4 ] {ad_golem_mcharge(7);};
-	self.state (229.0f, G->ad_golem_knock4);
-	qc::ad_golem_mcharge (self, 7.0f);
-}
-
-// ad/ad_mon_golem.qc:237
-void ad_golem_knock4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock4);
-	// void() ad_golem_knock4 = [ $knock4, ad_golem_knock5 ] {ad_golem_mcharge(8);};
-	self.state (230.0f, G->ad_golem_knock5);
-	qc::ad_golem_mcharge (self, 8.0f);
-}
-
-// ad/ad_mon_golem.qc:238
-void ad_golem_knock5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock5);
-	// void() ad_golem_knock5 = [ $knock5, ad_golem_knock6 ] {ad_golem_mcharge(9);};
-	self.state (231.0f, G->ad_golem_knock6);
-	qc::ad_golem_mcharge (self, 9.0f);
-}
-
-// ad/ad_mon_golem.qc:239
-void ad_golem_knock6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock6);
-	// void() ad_golem_knock6 = [ $knock7, ad_golem_knock7 ] {ad_golem_mcharge(10);};
-	self.state (233.0f, G->ad_golem_knock7);
-	qc::ad_golem_mcharge (self, 10.0f);
-}
-
-// ad/ad_mon_golem.qc:240
-void ad_golem_knock7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock7);
-	// void() ad_golem_knock7 = [ $knock6, ad_golem_knock8 ] {ad_golem_mcharge(9);};
-	self.state (232.0f, G->ad_golem_knock8);
-	qc::ad_golem_mcharge (self, 9.0f);
-}
-
-// ad/ad_mon_golem.qc:241
-void ad_golem_knock8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock8);
-	// void() ad_golem_knock8 = [ $knock8, ad_golem_knock9 ] {ad_golem_mcharge(8);};
-	self.state (234.0f, G->ad_golem_knock9);
-	qc::ad_golem_mcharge (self, 8.0f);
-}
-
-// ad/ad_mon_golem.qc:242
-void ad_golem_knock9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock9);
-	// void() ad_golem_knock9 = [ $knock9, ad_golem_knock10 ] {ad_golem_mcharge(7);};
-	self.state (235.0f, G->ad_golem_knock10);
-	qc::ad_golem_mcharge (self, 7.0f);
-}
-
-// ad/ad_mon_golem.qc:243
-void ad_golem_knock10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock10);
-	// void() ad_golem_knock10 = [ $knock10, ad_golem_knock11 ] {ad_golem_mcharge(6);};
-	self.state (236.0f, G->ad_golem_knock11);
-	qc::ad_golem_mcharge (self, 6.0f);
-}
-
-// ad/ad_mon_golem.qc:244
-void ad_golem_knock11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock11);
-	// void() ad_golem_knock11 = [ $knock11, ad_golem_knock12 ] {ad_golem_mcharge(5);ad_monster_footstep(ad_FALSE);};
-	self.state (237.0f, G->ad_golem_knock12);
-	qc::ad_golem_mcharge (self, 5.0f);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
-}
-
 // ad/ad_mon_golem.qc:245
-void ad_golem_knock12 (Ent self)
+static void ad_golem_knock12_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock12);
 	// void() ad_golem_knock12 = [ $knock12, ad_golem_knock13 ] {ad_golem_mcharge(5);
-	self.state (238.0f, G->ad_golem_knock13);
 	qc::ad_golem_mcharge (self, 5.0f);
 	// sound (self, ad_CHAN_VOICE, "golem/melee_swipe.wav", 1, ad_ATTN_IDLE);};
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::golem_melee_swipe_wav, 1.0f, G->VR_ATT_DAGGER_);
 }
 
-// ad/ad_mon_golem.qc:247
-void ad_golem_knock13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock13);
-	// void() ad_golem_knock13 = [ $knock13, ad_golem_knock14 ] {ad_golem_mcharge(4);};
-	self.state (239.0f, G->ad_golem_knock14);
-	qc::ad_golem_mcharge (self, 4.0f);
-}
-
-// ad/ad_mon_golem.qc:248
-void ad_golem_knock14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock14);
-	// void() ad_golem_knock14 = [ $knock14, ad_golem_knock15 ] {ad_golem_mcharge(3);};
-	self.state (240.0f, G->ad_golem_knock15);
-	qc::ad_golem_mcharge (self, 3.0f);
-}
-
-// ad/ad_mon_golem.qc:249
-void ad_golem_knock15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock15);
-	// void() ad_golem_knock15 = [ $knock15, ad_golem_knock16 ] {ad_golem_mcharge(2);};
-	self.state (241.0f, G->ad_golem_knock16);
-	qc::ad_golem_mcharge (self, 2.0f);
-}
-
 // ad/ad_mon_golem.qc:250
-void ad_golem_knock16 ()
+static void ad_golem_knock16_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock16);
+	// void() ad_golem_knock16 = [ $knock16, ad_golem_knock17 ] {ad_golem_mcharge(1);
 	int t1;
 	glm::vec3 v0;
-	// void() ad_golem_knock16 = [ $knock16, ad_golem_knock17 ] {ad_golem_mcharge(1);
-	game::self ().state (242.0f, G->ad_golem_knock17);
 	qc::ad_golem_mcharge (game::self (), 1.0f);
 	// self.ad_meleehitsound = "golem/melee_punch.wav";
 	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_melee_punch_wav);
@@ -1898,85 +520,13 @@ void ad_golem_knock16 ()
 	// };
 }
 
-// ad/ad_mon_golem.qc:264
-void ad_golem_knock17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock17);
-	// void() ad_golem_knock17 = [ $knock17, ad_golem_knock18 ] {ad_golem_mcharge(1);};
-	self.state (243.0f, G->ad_golem_knock18);
-	qc::ad_golem_mcharge (self, 1.0f);
-}
-
-// ad/ad_mon_golem.qc:265
-void ad_golem_knock18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock18);
-	// void() ad_golem_knock18 = [ $knock18, ad_golem_knock19 ] {ad_golem_mcharge(2);};
-	self.state (244.0f, G->ad_golem_knock19);
-	qc::ad_golem_mcharge (self, 2.0f);
-}
-
-// ad/ad_mon_golem.qc:266
-void ad_golem_knock19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock19);
-	// void() ad_golem_knock19 = [ $knock19, ad_golem_knock20 ] {ad_golem_mcharge(3);};
-	self.state (245.0f, G->ad_golem_knock20);
-	qc::ad_golem_mcharge (self, 3.0f);
-}
-
-// ad/ad_mon_golem.qc:267
-void ad_golem_knock20 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock20);
-	// void() ad_golem_knock20 = [ $knock20, ad_golem_knock21 ] {ad_golem_mcharge(4);};
-	self.state (246.0f, G->ad_golem_knock21);
-	qc::ad_golem_mcharge (self, 4.0f);
-}
-
-// ad/ad_mon_golem.qc:268
-void ad_golem_knock21 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock21);
-	// void() ad_golem_knock21 = [ $knock21, ad_golem_knock22 ] {ad_golem_mcharge(5);};
-	self.state (247.0f, G->ad_golem_knock22);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:269
-void ad_golem_knock22 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock22);
-	// void() ad_golem_knock22 = [ $knock22, ad_golem_knock23 ] {ad_golem_mcharge(5);};
-	self.state (248.0f, G->ad_golem_knock23);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:270
-void ad_golem_knock23 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock23);
-	// void() ad_golem_knock23 = [ $knock23, ad_golem_knock24 ] {ad_golem_mcharge(5);};
-	self.state (249.0f, G->ad_golem_knock24);
-	qc::ad_golem_mcharge (self, 5.0f);
-}
-
 // ad/ad_mon_golem.qc:271
-void ad_golem_knock24 (Ent self)
+static void ad_golem_knock24_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_knock24);
+	// void() ad_golem_knock24 = [ $knock24, ad_golem_run1 ] {
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
-	// void() ad_golem_knock24 = [ $knock24, ad_golem_run1 ] {
-	game::self ().state (250.0f, G->ad_golem_run1);
 	// ad_golem_mcharge(5);
 	qc::ad_golem_mcharge (self, 5.0f);
 	// if (self.enemy.health > 1 && !(self.spawnflags & ad_MON_GOLEM_MELEEONLY)) {
@@ -2011,24 +561,20 @@ void ad_golem_footstomp (Ent self)
 }
 
 // ad/ad_mon_golem.qc:286
-void ad_golem_stomp1 (Ent self)
+static void ad_golem_stomp1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp1);
 	// void() ad_golem_stomp1 = [ $stomp1, ad_golem_stomp2 ] {ad_golem_footstomp();
-	self.state (203.0f, G->ad_golem_stomp2);
 	qc::ad_golem_footstomp (self);
 	// self.ad_pain_finished = time + self.ad_pain_timeout;};
 	self.set (&qfields::ad_pain_finished, G->time + self->ad_pain_timeout);
 }
 
 // ad/ad_mon_golem.qc:288
-void ad_golem_stomp2 (Ent self)
+static void ad_golem_stomp2_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp2);
 	// void() ad_golem_stomp2 = [ $stomp2, ad_golem_stomp3 ] {ad_golem_footstomp();
-	self.state (204.0f, G->ad_golem_stomp3);
 	qc::ad_golem_footstomp (self);
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_IDLE);};
 	F (OFS_PARM2) = self->ad_sight_sound.bits ();
@@ -2039,114 +585,11 @@ void ad_golem_stomp2 (Ent self)
 	QCPP_CALL (569947, 5, qct::sound);
 }
 
-// ad/ad_mon_golem.qc:290
-void ad_golem_stomp3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp3);
-	// void() ad_golem_stomp3 = [ $stomp3, ad_golem_stomp4 ] {ad_golem_footstomp();};
-	self.state (205.0f, G->ad_golem_stomp4);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:291
-void ad_golem_stomp4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp4);
-	// void() ad_golem_stomp4 = [ $stomp4, ad_golem_stomp5 ] {ad_golem_footstomp();};
-	self.state (206.0f, G->ad_golem_stomp5);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:292
-void ad_golem_stomp5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp5);
-	// void() ad_golem_stomp5 = [ $stomp5, ad_golem_stomp6 ] {ad_golem_footstomp();ad_monster_idle_sound();};
-	self.state (207.0f, G->ad_golem_stomp6);
-	qc::ad_golem_footstomp (self);
-	qc::ad_monster_idle_sound (self);
-}
-
-// ad/ad_mon_golem.qc:293
-void ad_golem_stomp6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp6);
-	// void() ad_golem_stomp6 = [ $stomp6, ad_golem_stomp7 ] {ad_golem_footstomp();};
-	self.state (208.0f, G->ad_golem_stomp7);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:294
-void ad_golem_stomp7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp7);
-	// void() ad_golem_stomp7 = [ $stomp7, ad_golem_stomp8 ] {ad_golem_footstomp();};
-	self.state (209.0f, G->ad_golem_stomp8);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:295
-void ad_golem_stomp8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp8);
-	// void() ad_golem_stomp8 = [ $stomp8, ad_golem_stomp9 ] {ad_golem_footstomp();};
-	self.state (210.0f, G->ad_golem_stomp9);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:296
-void ad_golem_stomp9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp9);
-	// void() ad_golem_stomp9 = [ $stomp9, ad_golem_stomp10 ] {ad_golem_footstomp();};
-	self.state (211.0f, G->ad_golem_stomp10);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:297
-void ad_golem_stomp10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp10);
-	// void() ad_golem_stomp10 = [ $stomp10, ad_golem_stomp11 ] {ad_golem_footstomp();};
-	self.state (212.0f, G->ad_golem_stomp11);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:298
-void ad_golem_stomp11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp11);
-	// void() ad_golem_stomp11 = [ $stomp11, ad_golem_stomp12 ] {ad_golem_footstomp();};
-	self.state (213.0f, G->ad_golem_stomp12);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:299
-void ad_golem_stomp12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp12);
-	// void() ad_golem_stomp12 = [ $stomp12, ad_golem_stomp13 ] {ad_golem_footstomp();};
-	self.state (214.0f, G->ad_golem_stomp13);
-	qc::ad_golem_footstomp (self);
-}
-
 // ad/ad_mon_golem.qc:300
-void ad_golem_stomp13 ()
+static void ad_golem_stomp13_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp13);
 	// void() ad_golem_stomp13 = [ $stomp13, ad_golem_stomp14 ] {
-	game::self ().state (215.0f, G->ad_golem_stomp14);
 	// ad_golem_footstomp(); self.ad_meleehitsound = "golem/groundslam.wav";
 	qc::ad_golem_footstomp (game::self ());
 	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_groundslam_wav);
@@ -2159,116 +602,13 @@ void ad_golem_stomp13 ()
 	// };
 }
 
-// ad/ad_mon_golem.qc:304
-void ad_golem_stomp14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp14);
-	// void() ad_golem_stomp14 = [ $stomp14, ad_golem_stomp15 ] {ad_golem_footstomp();};
-	self.state (216.0f, G->ad_golem_stomp15);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:305
-void ad_golem_stomp15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp15);
-	// void() ad_golem_stomp15 = [ $stomp15, ad_golem_stomp16 ] {ad_golem_footstomp();};
-	self.state (217.0f, G->ad_golem_stomp16);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:306
-void ad_golem_stomp16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp16);
-	// void() ad_golem_stomp16 = [ $stomp16, ad_golem_stomp17 ] {ad_golem_footstomp();ad_monster_idle_sound();};
-	self.state (218.0f, G->ad_golem_stomp17);
-	qc::ad_golem_footstomp (self);
-	qc::ad_monster_idle_sound (self);
-}
-
-// ad/ad_mon_golem.qc:307
-void ad_golem_stomp17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp17);
-	// void() ad_golem_stomp17 = [ $stomp17, ad_golem_stomp18 ] {ad_golem_footstomp();};
-	self.state (219.0f, G->ad_golem_stomp18);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:308
-void ad_golem_stomp18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp18);
-	// void() ad_golem_stomp18 = [ $stomp18, ad_golem_stomp19 ] {ad_golem_footstomp();};
-	self.state (220.0f, G->ad_golem_stomp19);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:309
-void ad_golem_stomp19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp19);
-	// void() ad_golem_stomp19 = [ $stomp19, ad_golem_stomp20 ] {ad_golem_footstomp();};
-	self.state (221.0f, G->ad_golem_stomp20);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:310
-void ad_golem_stomp20 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp20);
-	// void() ad_golem_stomp20 = [ $stomp20, ad_golem_stomp21 ] {ad_golem_footstomp();};
-	self.state (222.0f, G->ad_golem_stomp21);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:311
-void ad_golem_stomp21 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp21);
-	// void() ad_golem_stomp21 = [ $stomp21, ad_golem_stomp22 ] {ad_golem_footstomp();};
-	self.state (223.0f, G->ad_golem_stomp22);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:312
-void ad_golem_stomp22 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp22);
-	// void() ad_golem_stomp22 = [ $stomp22, ad_golem_stomp23 ] {ad_golem_footstomp();};
-	self.state (224.0f, G->ad_golem_stomp23);
-	qc::ad_golem_footstomp (self);
-}
-
-// ad/ad_mon_golem.qc:313
-void ad_golem_stomp23 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp23);
-	// void() ad_golem_stomp23 = [ $stomp23, ad_golem_stomp24 ] {ad_golem_footstomp();};
-	self.state (225.0f, G->ad_golem_stomp24);
-	qc::ad_golem_footstomp (self);
-}
-
 // ad/ad_mon_golem.qc:314
-void ad_golem_stomp24 (Ent self)
+static void ad_golem_stomp24_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_stomp24);
+	// void() ad_golem_stomp24 = [ $stomp24, ad_golem_run1 ] {
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
-	// void() ad_golem_stomp24 = [ $stomp24, ad_golem_run1 ] {
-	game::self ().state (226.0f, G->ad_golem_run1);
 	// ad_golem_footstomp(); ad_monster_footstep(ad_FALSE);
 	qc::ad_golem_footstomp (self);
 	qc::ad_monster_footstep (self, G->cVR_OffHand);
@@ -2302,7 +642,7 @@ void ad_golem_melee (Ent self)
 	// if (self.enemy.flags & ad_FL_MONSTER) ad_golem_knock1();
 	if ((float)((int)E (self->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		qc::ad_golem_knock1 (self);
+		game::playFrame (G->ad_golem_knock1, self);
 		// }
 		return;
 	}
@@ -2311,19 +651,19 @@ void ad_golem_melee (Ent self)
 	// if (self.ad_meleeattack < 0.2) ad_golem_knock1();
 	if (self->ad_meleeattack < 0.200000003f)
 	{
-		qc::ad_golem_knock1 (self);
+		game::playFrame (G->ad_golem_knock1, self);
 		// }
 		return;
 	}
 	// else if (self.ad_meleeattack < 0.6) ad_golem_punch1();
 	if (self->ad_meleeattack < 0.600000024f)
 	{
-		qc::ad_golem_punch1 (self);
+		game::playFrame (G->ad_golem_punch1, self);
 		// }
 		return;
 	}
 	// else ad_golem_pound1();
-	qc::ad_golem_pound1 (self);
+	game::playFrame (G->ad_golem_pound1, self);
 	// }
 }
 
@@ -2412,12 +752,10 @@ void ad_golem_magtime (Ent self)
 }
 
 // ad/ad_mon_golem.qc:384
-void ad_golem_magic1 (Ent self)
+static void ad_golem_magic1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic1);
 	// void() ad_golem_magic1 = [ $magic1, ad_golem_magic2 ] {ad_golem_magtime();ad_ai_face();
-	self.state (179.0f, G->ad_golem_magic2);
 	qc::ad_golem_magtime (self);
 	qc::ad_ai_face (self);
 	// self.ad_pain_finished = time + 1.5;
@@ -2427,129 +765,12 @@ void ad_golem_magic1 (Ent self)
 	// };
 }
 
-// ad/ad_mon_golem.qc:388
-void ad_golem_magic2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic2);
-	// void() ad_golem_magic2 = [ $magic2, ad_golem_magic3 ] {ad_golem_magtime();};
-	self.state (180.0f, G->ad_golem_magic3);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:389
-void ad_golem_magic3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic3);
-	// void() ad_golem_magic3 = [ $magic3, ad_golem_magic4 ] {ad_golem_magtime();ad_ai_face();};
-	self.state (181.0f, G->ad_golem_magic4);
-	qc::ad_golem_magtime (self);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_golem.qc:390
-void ad_golem_magic4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic4);
-	// void() ad_golem_magic4 = [ $magic4, ad_golem_magic5 ] {ad_golem_magtime();};
-	self.state (182.0f, G->ad_golem_magic5);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:391
-void ad_golem_magic5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic5);
-	// void() ad_golem_magic5 = [ $magic5, ad_golem_magic6 ] {ad_golem_magtime();ad_ai_face();};
-	self.state (183.0f, G->ad_golem_magic6);
-	qc::ad_golem_magtime (self);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_golem.qc:392
-void ad_golem_magic6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic6);
-	// void() ad_golem_magic6 = [ $magic6, ad_golem_magic7 ] {ad_golem_magtime();};
-	self.state (184.0f, G->ad_golem_magic7);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:393
-void ad_golem_magic7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic7);
-	// void() ad_golem_magic7 = [ $magic7, ad_golem_magic8 ] {ad_golem_magtime();ad_ai_face();};
-	self.state (185.0f, G->ad_golem_magic8);
-	qc::ad_golem_magtime (self);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_golem.qc:394
-void ad_golem_magic8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic8);
-	// void() ad_golem_magic8 = [ $magic8, ad_golem_magic9 ] {ad_golem_magtime();};
-	self.state (186.0f, G->ad_golem_magic9);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:395
-void ad_golem_magic9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic9);
-	// void() ad_golem_magic9 = [ $magic9, ad_golem_magic10 ] {ad_golem_magtime();ad_ai_face();};
-	self.state (187.0f, G->ad_golem_magic10);
-	qc::ad_golem_magtime (self);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_golem.qc:396
-void ad_golem_magic10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic10);
-	// void() ad_golem_magic10 = [ $magic10, ad_golem_magic11 ] {ad_golem_magtime();};
-	self.state (188.0f, G->ad_golem_magic11);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:397
-void ad_golem_magic11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic11);
-	// void() ad_golem_magic11 = [ $magic11, ad_golem_magic12 ] {ad_golem_magtime();ad_ai_face();};
-	self.state (189.0f, G->ad_golem_magic12);
-	qc::ad_golem_magtime (self);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_golem.qc:398
-void ad_golem_magic12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic12);
-	// void() ad_golem_magic12 = [ $magic12, ad_golem_magic13 ] {ad_golem_magtime();};
-	self.state (190.0f, G->ad_golem_magic13);
-	qc::ad_golem_magtime (self);
-}
-
 // ad/ad_mon_golem.qc:399
-void ad_golem_magic13 (Ent self)
+static void ad_golem_magic13_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic13);
-	bool t0;
 	// void() ad_golem_magic13 = [ $magic13, ad_golem_magic14 ] {
-	self.state (191.0f, G->ad_golem_magic14);
+	bool t0;
 	// if (VR_AimCone_Wait(ad_golem_magic13, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	t0 = qc::VR_AimCone_Wait (self, G->ad_golem_magic13, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
@@ -2559,246 +780,6 @@ void ad_golem_magic13 (Ent self)
 	// ad_golem_magtime();ad_golem_rockstorm();};
 	qc::ad_golem_magtime (self);
 	qc::ad_golem_rockstorm (self);
-}
-
-// ad/ad_mon_golem.qc:402
-void ad_golem_magic14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic14);
-	// void() ad_golem_magic14 = [ $magic14, ad_golem_magic15 ] {ad_golem_magtime();};
-	self.state (192.0f, G->ad_golem_magic15);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:403
-void ad_golem_magic15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic15);
-	// void() ad_golem_magic15 = [ $magic15, ad_golem_magic16 ] {ad_golem_magtime();ad_golem_rockstorm();};
-	self.state (193.0f, G->ad_golem_magic16);
-	qc::ad_golem_magtime (self);
-	qc::ad_golem_rockstorm (self);
-}
-
-// ad/ad_mon_golem.qc:404
-void ad_golem_magic16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic16);
-	// void() ad_golem_magic16 = [ $magic16, ad_golem_magic17 ] {ad_golem_magtime();};
-	self.state (194.0f, G->ad_golem_magic17);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:405
-void ad_golem_magic17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic17);
-	// void() ad_golem_magic17 = [ $magic17, ad_golem_magic18 ] {ad_golem_magtime();ad_golem_rockstorm();};
-	self.state (195.0f, G->ad_golem_magic18);
-	qc::ad_golem_magtime (self);
-	qc::ad_golem_rockstorm (self);
-}
-
-// ad/ad_mon_golem.qc:406
-void ad_golem_magic18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic18);
-	// void() ad_golem_magic18 = [ $magic18, ad_golem_magic19 ] {ad_golem_magtime();};
-	self.state (196.0f, G->ad_golem_magic19);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:407
-void ad_golem_magic19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic19);
-	// void() ad_golem_magic19 = [ $magic19, ad_golem_magic20 ] {ad_golem_magtime();ad_golem_rockstorm();};
-	self.state (197.0f, G->ad_golem_magic20);
-	qc::ad_golem_magtime (self);
-	qc::ad_golem_rockstorm (self);
-}
-
-// ad/ad_mon_golem.qc:408
-void ad_golem_magic20 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic20);
-	// void() ad_golem_magic20 = [ $magic20, ad_golem_magic21 ] {ad_golem_magtime();};
-	self.state (198.0f, G->ad_golem_magic21);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:409
-void ad_golem_magic21 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic21);
-	// void() ad_golem_magic21 = [ $magic21, ad_golem_magic22 ] {ad_golem_magtime();ad_golem_rockstorm();};
-	self.state (199.0f, G->ad_golem_magic22);
-	qc::ad_golem_magtime (self);
-	qc::ad_golem_rockstorm (self);
-}
-
-// ad/ad_mon_golem.qc:410
-void ad_golem_magic22 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic22);
-	// void() ad_golem_magic22 = [ $magic22, ad_golem_magic23 ] {ad_golem_magtime();};
-	self.state (200.0f, G->ad_golem_magic23);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:411
-void ad_golem_magic23 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic23);
-	// void() ad_golem_magic23 = [ $magic23, ad_golem_magic24 ] {ad_golem_magtime();};
-	self.state (201.0f, G->ad_golem_magic24);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:412
-void ad_golem_magic24 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magic24);
-	// void() ad_golem_magic24 = [ $magic24, ad_golem_run1 ] {ad_golem_magtime();};
-	self.state (202.0f, G->ad_golem_run1);
-	qc::ad_golem_magtime (self);
-}
-
-// ad/ad_mon_golem.qc:418
-void ad_golem_painA1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painA1);
-	// void()  ad_golem_painA1 =[ $birth8, ad_golem_painA2 ] {};
-	game::self ().state (42.0f, G->ad_golem_painA2);
-}
-
-// ad/ad_mon_golem.qc:419
-void ad_golem_painA2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painA2);
-	// void()  ad_golem_painA2 =[ $birth10, ad_golem_painA3 ] {};
-	game::self ().state (44.0f, G->ad_golem_painA3);
-}
-
-// ad/ad_mon_golem.qc:420
-void ad_golem_painA3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painA3);
-	// void()  ad_golem_painA3 =[ $birth12, ad_golem_painA4 ] {};
-	game::self ().state (46.0f, G->ad_golem_painA4);
-}
-
-// ad/ad_mon_golem.qc:421
-void ad_golem_painA4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painA4);
-	// void()  ad_golem_painA4 =[ $birth14, ad_golem_painA5 ] {};
-	game::self ().state (48.0f, G->ad_golem_painA5);
-}
-
-// ad/ad_mon_golem.qc:422
-void ad_golem_painA5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painA5);
-	// void()  ad_golem_painA5 =[ $birth16, ad_golem_run1 ] {};
-	game::self ().state (50.0f, G->ad_golem_run1);
-}
-
-// ad/ad_mon_golem.qc:425
-void ad_golem_painB1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB1);
-	// void()  ad_golem_painB1 =[ $birth8, ad_golem_painB2 ] {};
-	game::self ().state (42.0f, G->ad_golem_painB2);
-}
-
-// ad/ad_mon_golem.qc:426
-void ad_golem_painB2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB2);
-	// void()  ad_golem_painB2 =[ $birth9, ad_golem_painB3 ] {};
-	game::self ().state (43.0f, G->ad_golem_painB3);
-}
-
-// ad/ad_mon_golem.qc:427
-void ad_golem_painB3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB3);
-	// void()  ad_golem_painB3 =[ $birth10, ad_golem_painB4 ] {};
-	game::self ().state (44.0f, G->ad_golem_painB4);
-}
-
-// ad/ad_mon_golem.qc:428
-void ad_golem_painB4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB4);
-	// void()  ad_golem_painB4 =[ $birth11, ad_golem_painB5 ] {};
-	game::self ().state (45.0f, G->ad_golem_painB5);
-}
-
-// ad/ad_mon_golem.qc:429
-void ad_golem_painB5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB5);
-	// void()  ad_golem_painB5 =[ $birth12, ad_golem_painB6 ] {};
-	game::self ().state (46.0f, G->ad_golem_painB6);
-}
-
-// ad/ad_mon_golem.qc:430
-void ad_golem_painB6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB6);
-	// void()  ad_golem_painB6 =[ $birth13, ad_golem_painB7 ] {};
-	game::self ().state (47.0f, G->ad_golem_painB7);
-}
-
-// ad/ad_mon_golem.qc:431
-void ad_golem_painB7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB7);
-	// void()  ad_golem_painB7 =[ $birth14, ad_golem_painB8 ] {};
-	game::self ().state (48.0f, G->ad_golem_painB8);
-}
-
-// ad/ad_mon_golem.qc:432
-void ad_golem_painB8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB8);
-	// void()  ad_golem_painB8 =[ $birth15, ad_golem_painB9 ] {};
-	game::self ().state (49.0f, G->ad_golem_painB9);
-}
-
-// ad/ad_mon_golem.qc:433
-void ad_golem_painB9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_painB9);
-	// void()  ad_golem_painB9 =[ $birth16, ad_golem_run1 ] {};
-	game::self ().state (50.0f, G->ad_golem_run1);
 }
 
 // ad/ad_mon_golem.qc:437
@@ -2829,11 +810,11 @@ void ad_golem_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.4) ad_golem_painB1(); // Long
 			if (self->lip < 0.400000006f)
 			{
-				qc::ad_golem_painB1 ();
+				game::playFrame (G->ad_golem_painB1);
 				// else ad_golem_painA1();    // Short
 				return;
 			}
-			qc::ad_golem_painA1 ();
+			game::playFrame (G->ad_golem_painA1);
 			// };
 			return;
 		}
@@ -2845,225 +826,10 @@ void ad_golem_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_pain_finished = time + 0.9;
 			self.set (&qfields::ad_pain_finished, G->time + 0.899999976f);
 			// ad_golem_painB1 ();
-			qc::ad_golem_painB1 ();
+			game::playFrame (G->ad_golem_painB1);
 		}
 		// };
 	}
-}
-
-// ad/ad_mon_golem.qc:459
-void ad_golem_death1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death1);
-	// void() ad_golem_death1 = [ $death1, ad_golem_death2 ] {};
-	game::self ().state (157.0f, G->ad_golem_death2);
-}
-
-// ad/ad_mon_golem.qc:460
-void ad_golem_death2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death2);
-	// void() ad_golem_death2 = [ $death2, ad_golem_death3 ] {};
-	game::self ().state (158.0f, G->ad_golem_death3);
-}
-
-// ad/ad_mon_golem.qc:461
-void ad_golem_death3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death3);
-	// void() ad_golem_death3 = [ $death3, ad_golem_death4 ] {ad_ai_forward(1);self.solid = ad_SOLID_NOT;};
-	self.state (159.0f, G->ad_golem_death4);
-	qc::ad_ai_forward (self, 1.0f);
-	self.set (&qfields::solid, 0.0f);
-}
-
-// ad/ad_mon_golem.qc:462
-void ad_golem_death4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death4);
-	// void() ad_golem_death4 = [ $death4, ad_golem_death5 ] {ad_ai_forward(3);};
-	self.state (160.0f, G->ad_golem_death5);
-	qc::ad_ai_forward (self, 3.0f);
-}
-
-// ad/ad_mon_golem.qc:463
-void ad_golem_death5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death5);
-	// void() ad_golem_death5 = [ $death5, ad_golem_death6 ] {ad_ai_forward(3);};
-	self.state (161.0f, G->ad_golem_death6);
-	qc::ad_ai_forward (self, 3.0f);
-}
-
-// ad/ad_mon_golem.qc:464
-void ad_golem_death6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death6);
-	// void() ad_golem_death6 = [ $death6, ad_golem_death7 ] {ad_ai_forward(6);};
-	self.state (162.0f, G->ad_golem_death7);
-	qc::ad_ai_forward (self, 6.0f);
-}
-
-// ad/ad_mon_golem.qc:465
-void ad_golem_death7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death7);
-	// void() ad_golem_death7 = [ $death7, ad_golem_death8 ] {ad_ai_forward(8);ad_monster_footstep(ad_FALSE);};
-	self.state (163.0f, G->ad_golem_death8);
-	qc::ad_ai_forward (self, 8.0f);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
-}
-
-// ad/ad_mon_golem.qc:466
-void ad_golem_death8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death8);
-	// void() ad_golem_death8 = [ $death8, ad_golem_death9 ] {ad_ai_forward(6);};
-	self.state (164.0f, G->ad_golem_death9);
-	qc::ad_ai_forward (self, 6.0f);
-}
-
-// ad/ad_mon_golem.qc:467
-void ad_golem_death9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death9);
-	// void() ad_golem_death9 = [ $death9, ad_golem_death10] {};
-	game::self ().state (165.0f, G->ad_golem_death10);
-}
-
-// ad/ad_mon_golem.qc:468
-void ad_golem_death10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death10);
-	// void() ad_golem_death10 = [ $death10, ad_golem_death11] {};
-	game::self ().state (166.0f, G->ad_golem_death11);
-}
-
-// ad/ad_mon_golem.qc:469
-void ad_golem_death11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death11);
-	// void() ad_golem_death11 = [ $death11, ad_golem_death12] {};
-	game::self ().state (167.0f, G->ad_golem_death12);
-}
-
-// ad/ad_mon_golem.qc:470
-void ad_golem_death12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death12);
-	// void() ad_golem_death12 = [ $death12, ad_golem_death13] {};
-	game::self ().state (168.0f, G->ad_golem_death13);
-}
-
-// ad/ad_mon_golem.qc:471
-void ad_golem_death13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death13);
-	// void() ad_golem_death13 = [ $death13, ad_golem_death14] {};
-	game::self ().state (169.0f, G->ad_golem_death14);
-}
-
-// ad/ad_mon_golem.qc:472
-void ad_golem_death14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death14);
-	// void() ad_golem_death14 = [ $death14, ad_golem_death15] {};
-	game::self ().state (170.0f, G->ad_golem_death15);
-}
-
-// ad/ad_mon_golem.qc:473
-void ad_golem_death15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death15);
-	// void() ad_golem_death15 = [ $death15, ad_golem_death16] {ad_ai_forward(2);};
-	self.state (171.0f, G->ad_golem_death16);
-	qc::ad_ai_forward (self, 2.0f);
-}
-
-// ad/ad_mon_golem.qc:474
-void ad_golem_death16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death16);
-	// void() ad_golem_death16 = [ $death16, ad_golem_death17] {ad_ai_forward(2);};
-	self.state (172.0f, G->ad_golem_death17);
-	qc::ad_ai_forward (self, 2.0f);
-}
-
-// ad/ad_mon_golem.qc:475
-void ad_golem_death17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death17);
-	// void() ad_golem_death17 = [ $death17, ad_golem_death18] {ad_ai_forward(2);};
-	self.state (173.0f, G->ad_golem_death18);
-	qc::ad_ai_forward (self, 2.0f);
-}
-
-// ad/ad_mon_golem.qc:476
-void ad_golem_death18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death18);
-	// void() ad_golem_death18 = [ $death18, ad_golem_death19] {ad_ai_forward(2);};
-	self.state (174.0f, G->ad_golem_death19);
-	qc::ad_ai_forward (self, 2.0f);
-}
-
-// ad/ad_mon_golem.qc:477
-void ad_golem_death19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death19);
-	// void() ad_golem_death19 = [ $death19, ad_golem_death20] {ad_ai_forward(2);};
-	self.state (175.0f, G->ad_golem_death20);
-	qc::ad_ai_forward (self, 2.0f);
-}
-
-// ad/ad_mon_golem.qc:478
-void ad_golem_death20 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death20);
-	// void() ad_golem_death20 = [ $death20, ad_golem_death21] {ad_ai_forward(2);};
-	self.state (176.0f, G->ad_golem_death21);
-	qc::ad_ai_forward (self, 2.0f);
-}
-
-// ad/ad_mon_golem.qc:479
-void ad_golem_death21 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death21);
-	// void() ad_golem_death21 = [ $death21, ad_golem_death22] {ad_ai_forward(2);ad_monster_death_postcheck();};
-	self.state (177.0f, G->ad_golem_death22);
-	qc::ad_ai_forward (self, 2.0f);
-	qc::ad_monster_death_postcheck (self);
-}
-
-// ad/ad_mon_golem.qc:480
-void ad_golem_death22 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_death22);
-	// void() ad_golem_death22 = [ $death22, ad_golem_death22] {ad_monster_deadbody_check();};
-	self.state (178.0f, G->ad_golem_death22);
-	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_golem.qc:484
@@ -3085,7 +851,7 @@ void ad_golem_die ()
 		// sound (self, ad_CHAN_VOICE, "golem/death.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::golem_death_wav, 1.0f, G->TRUE_);
 		// ad_golem_death1 ();
-		qc::ad_golem_death1 ();
+		game::playFrame (G->ad_golem_death1);
 	}
 	// };
 }
@@ -3150,318 +916,13 @@ void ad_golem_wakefinished (Ent self)
 }
 
 // ad/ad_mon_golem.qc:532
-void ad_golem_wake1 (Ent self)
+static void ad_golem_wake1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake1);
 	// void() ad_golem_wake1 =[ $birth1, ad_golem_wake2 ] {ad_golem_birth();
-	self.state (35.0f, G->ad_golem_wake2);
 	qc::ad_golem_birth (self);
 	// sound (self, ad_CHAN_BODY, "golem/wakestatue.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::golem_wakestatue_wav, 1.0f, G->TRUE_);
-}
-
-// ad/ad_mon_golem.qc:534
-void ad_golem_wake2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake2);
-	// void() ad_golem_wake2 =[ $birth2, ad_golem_wake3 ] {ad_golem_birth();ad_ai_forward(2);};
-	self.state (36.0f, G->ad_golem_wake3);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 2.0f);
-}
-
-// ad/ad_mon_golem.qc:535
-void ad_golem_wake3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake3);
-	// void() ad_golem_wake3 =[ $birth3, ad_golem_wake4 ] {ad_golem_birth();ad_ai_forward(3);};
-	self.state (37.0f, G->ad_golem_wake4);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 3.0f);
-}
-
-// ad/ad_mon_golem.qc:536
-void ad_golem_wake4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake4);
-	// void() ad_golem_wake4 =[ $birth4, ad_golem_wake5 ] {ad_golem_birth();ad_ai_forward(4);};
-	self.state (38.0f, G->ad_golem_wake5);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 4.0f);
-}
-
-// ad/ad_mon_golem.qc:537
-void ad_golem_wake5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake5);
-	// void() ad_golem_wake5 =[ $birth5, ad_golem_wake6 ] {ad_golem_birth();ad_ai_forward(3);};
-	self.state (39.0f, G->ad_golem_wake6);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 3.0f);
-}
-
-// ad/ad_mon_golem.qc:538
-void ad_golem_wake6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake6);
-	// void() ad_golem_wake6 =[ $birth6, ad_golem_wake7 ] {ad_golem_birth();ad_ai_forward(3);};
-	self.state (40.0f, G->ad_golem_wake7);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 3.0f);
-}
-
-// ad/ad_mon_golem.qc:539
-void ad_golem_wake7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake7);
-	// void() ad_golem_wake7 =[ $birth7, ad_golem_wake8 ] {ad_golem_birth();ad_ai_forward(1);};
-	self.state (41.0f, G->ad_golem_wake8);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 1.0f);
-}
-
-// ad/ad_mon_golem.qc:540
-void ad_golem_wake8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake8);
-	// void() ad_golem_wake8 =[ $birth8, ad_golem_wake9 ] {ad_golem_birth();ad_monster_footstep(ad_FALSE);};
-	self.state (42.0f, G->ad_golem_wake9);
-	qc::ad_golem_birth (self);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
-}
-
-// ad/ad_mon_golem.qc:541
-void ad_golem_wake9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake9);
-	// void() ad_golem_wake9 =[ $birth9, ad_golem_wake10 ] {ad_golem_birth();};
-	self.state (43.0f, G->ad_golem_wake10);
-	qc::ad_golem_birth (self);
-}
-
-// ad/ad_mon_golem.qc:542
-void ad_golem_wake10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake10);
-	// void() ad_golem_wake10 =[ $birth10, ad_golem_wake11 ] {ad_golem_birth();};
-	self.state (44.0f, G->ad_golem_wake11);
-	qc::ad_golem_birth (self);
-}
-
-// ad/ad_mon_golem.qc:543
-void ad_golem_wake11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake11);
-	// void() ad_golem_wake11 =[ $birth11, ad_golem_wake12 ] {ad_golem_birth();ad_monster_idle_sound();};
-	self.state (45.0f, G->ad_golem_wake12);
-	qc::ad_golem_birth (self);
-	qc::ad_monster_idle_sound (self);
-}
-
-// ad/ad_mon_golem.qc:544
-void ad_golem_wake12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake12);
-	// void() ad_golem_wake12 =[ $birth12, ad_golem_wake13 ] {ad_golem_birth();};
-	self.state (46.0f, G->ad_golem_wake13);
-	qc::ad_golem_birth (self);
-}
-
-// ad/ad_mon_golem.qc:545
-void ad_golem_wake13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake13);
-	// void() ad_golem_wake13 =[ $birth13, ad_golem_wake14 ] {ad_golem_birth();};
-	self.state (47.0f, G->ad_golem_wake14);
-	qc::ad_golem_birth (self);
-}
-
-// ad/ad_mon_golem.qc:546
-void ad_golem_wake14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake14);
-	// void() ad_golem_wake14 =[ $birth14, ad_golem_wake15 ] {ad_golem_birth();};
-	self.state (48.0f, G->ad_golem_wake15);
-	qc::ad_golem_birth (self);
-}
-
-// ad/ad_mon_golem.qc:547
-void ad_golem_wake15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake15);
-	// void() ad_golem_wake15 =[ $birth15, ad_golem_wake16 ] {ad_golem_birth();};
-	self.state (49.0f, G->ad_golem_wake16);
-	qc::ad_golem_birth (self);
-}
-
-// ad/ad_mon_golem.qc:548
-void ad_golem_wake16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wake16);
-	// void() ad_golem_wake16 =[ $birth16, ad_golem_tranB1 ] {ad_golem_birth();};
-	self.state (50.0f, G->ad_golem_tranB1);
-	qc::ad_golem_birth (self);
-}
-
-// ad/ad_mon_golem.qc:550
-void ad_golem_tranB1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB1);
-	// void() ad_golem_tranB1 = [ $tranB1, ad_golem_tranB2 ] {ad_golem_birth();ad_ai_forward(5);};
-	self.state (22.0f, G->ad_golem_tranB2);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:551
-void ad_golem_tranB2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB2);
-	// void() ad_golem_tranB2 = [ $tranB2, ad_golem_tranB3 ] {ad_golem_birth();ad_ai_forward(5);};
-	self.state (23.0f, G->ad_golem_tranB3);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:552
-void ad_golem_tranB3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB3);
-	// void() ad_golem_tranB3 = [ $tranB3, ad_golem_tranB4 ] {ad_golem_birth();ad_ai_forward(5);ad_monster_idle_sound();};
-	self.state (24.0f, G->ad_golem_tranB4);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-	qc::ad_monster_idle_sound (self);
-}
-
-// ad/ad_mon_golem.qc:553
-void ad_golem_tranB4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB4);
-	// void() ad_golem_tranB4 = [ $tranB4, ad_golem_tranB5 ] {ad_golem_birth();ad_ai_forward(5);};
-	self.state (25.0f, G->ad_golem_tranB5);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:554
-void ad_golem_tranB5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB5);
-	// void() ad_golem_tranB5 = [ $tranB5, ad_golem_tranB6 ] {ad_golem_birth();ad_ai_forward(5);};
-	self.state (26.0f, G->ad_golem_tranB6);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:555
-void ad_golem_tranB6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB6);
-	// void() ad_golem_tranB6 = [ $tranB6, ad_golem_tranB7 ] {ad_golem_birth();ad_ai_forward(5);};
-	self.state (27.0f, G->ad_golem_tranB7);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:556
-void ad_golem_tranB7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB7);
-	// void() ad_golem_tranB7 = [ $tranB7, ad_golem_tranB8 ] {ad_golem_birth();ad_ai_forward(5);ad_monster_idle_sound();};
-	self.state (28.0f, G->ad_golem_tranB8);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-	qc::ad_monster_idle_sound (self);
-}
-
-// ad/ad_mon_golem.qc:557
-void ad_golem_tranB8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB8);
-	// void() ad_golem_tranB8 = [ $tranB8, ad_golem_tranB9 ] {ad_golem_birth();ad_ai_forward(5);};
-	self.state (29.0f, G->ad_golem_tranB9);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:558
-void ad_golem_tranB9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB9);
-	// void() ad_golem_tranB9 = [ $tranB9, ad_golem_tranB10 ] {ad_golem_birth();ad_ai_forward(5);};
-	self.state (30.0f, G->ad_golem_tranB10);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:559
-void ad_golem_tranB10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB10);
-	// void() ad_golem_tranB10 = [ $tranB10, ad_golem_tranB11 ] {ad_golem_birth();ad_ai_forward(5);};
-	self.state (31.0f, G->ad_golem_tranB11);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:560
-void ad_golem_tranB11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB11);
-	// void() ad_golem_tranB11 = [ $tranB11, ad_golem_tranB12 ] {ad_golem_birth();ad_ai_forward(5);};
-	self.state (32.0f, G->ad_golem_tranB12);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:561
-void ad_golem_tranB12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB12);
-	// void() ad_golem_tranB12 = [ $tranB12, ad_golem_tranB13 ] {ad_golem_birth();ad_ai_forward(5);};
-	self.state (33.0f, G->ad_golem_tranB13);
-	qc::ad_golem_birth (self);
-	qc::ad_ai_forward (self, 5.0f);
-}
-
-// ad/ad_mon_golem.qc:562
-void ad_golem_tranB13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_tranB13);
-	// void() ad_golem_tranB13 = [ $tranB13, ad_golem_run14 ] {ad_golem_wakefinished(); ad_monster_footstep(ad_FALSE);};
-	self.state (34.0f, G->ad_golem_run14);
-	qc::ad_golem_wakefinished (self);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_golem.qc:566
@@ -3483,7 +944,7 @@ void ad_golem_wakeup (Ent self)
 	// self.skin = 0; // Glowing eyes!
 	self.set (&qfields::skin, 0.0f);
 	// ad_golem_wake1();
-	qc::ad_golem_wake1 (self);
+	game::playFrame (G->ad_golem_wake1, self);
 	// };
 }
 
@@ -3752,345 +1213,311 @@ void ad_monster_golem ()
 	qc::ad_monster_start ();
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_golem[] = {
+	// ad/ad_mon_golem.qc:65
+	{fnum::ad_golem_stand1, 0, fnum::ad_golem_stand2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_stand (); }}, // $wait1
+	{fnum::ad_golem_stand2, 1, fnum::ad_golem_stand3, [] (Ent) { qc::ad_ai_stand (); }}, // $wait2
+	{fnum::ad_golem_stand3, 2, fnum::ad_golem_stand4, [] (Ent) { qc::ad_ai_stand (); }}, // $wait3
+	{fnum::ad_golem_stand4, 3, fnum::ad_golem_stand5, [] (Ent) { qc::ad_ai_stand (); }}, // $wait4
+	{fnum::ad_golem_stand5, 4, fnum::ad_golem_stand6, [] (Ent) { qc::ad_ai_stand (); }}, // $wait5
+	{fnum::ad_golem_stand6, 5, fnum::ad_golem_stand7, [] (Ent) { qc::ad_ai_stand (); }}, // $wait6
+	{fnum::ad_golem_stand7, 6, fnum::ad_golem_stand8, [] (Ent) { qc::ad_ai_stand (); }}, // $wait7
+	{fnum::ad_golem_stand8, 7, fnum::ad_golem_stand9, [] (Ent) { qc::ad_ai_stand (); }}, // $wait8
+	{fnum::ad_golem_stand9, 8, fnum::ad_golem_stand10, [] (Ent) { qc::ad_ai_stand (); }}, // $wait9
+	{fnum::ad_golem_stand10, 9, fnum::ad_golem_stand11, [] (Ent) { qc::ad_ai_stand (); }}, // $wait10
+	{fnum::ad_golem_stand11, 10, fnum::ad_golem_stand12, [] (Ent) { qc::ad_ai_stand (); }}, // $wait11
+	{fnum::ad_golem_stand12, 11, fnum::ad_golem_stand13, [] (Ent) { qc::ad_ai_stand (); }}, // $wait12
+	{fnum::ad_golem_stand13, 12, fnum::ad_golem_stand14, [] (Ent) { qc::ad_ai_stand (); }}, // $wait13
+	{fnum::ad_golem_stand14, 13, fnum::ad_golem_stand15, [] (Ent) { qc::ad_ai_stand (); }}, // $wait14
+	{fnum::ad_golem_stand15, 14, fnum::ad_golem_stand16, [] (Ent) { qc::ad_ai_stand (); }}, // $wait15
+	{fnum::ad_golem_stand16, 15, fnum::ad_golem_stand17, [] (Ent) { qc::ad_ai_stand (); }}, // $wait16
+	{fnum::ad_golem_stand17, 16, fnum::ad_golem_stand18, [] (Ent) { qc::ad_ai_stand (); }}, // $wait17
+	{fnum::ad_golem_stand18, 17, fnum::ad_golem_stand19, [] (Ent) { qc::ad_ai_stand (); }}, // $wait18
+	{fnum::ad_golem_stand19, 18, fnum::ad_golem_stand20, [] (Ent) { qc::ad_ai_stand (); }}, // $wait19
+	{fnum::ad_golem_stand20, 19, fnum::ad_golem_stand21, [] (Ent) { qc::ad_ai_stand (); }}, // $wait20
+	{fnum::ad_golem_stand21, 20, fnum::ad_golem_stand1, [] (Ent) { qc::ad_ai_stand (); }}, // $wait21
+
+	// ad/ad_mon_golem.qc:97
+	{fnum::ad_golem_walk1, 51, fnum::ad_golem_walk2, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk1
+	{fnum::ad_golem_walk2, 52, fnum::ad_golem_walk3, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk2
+	{fnum::ad_golem_walk3, 53, fnum::ad_golem_walk4, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk3
+	{fnum::ad_golem_walk4, 54, fnum::ad_golem_walk5, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk4
+	{fnum::ad_golem_walk5, 55, fnum::ad_golem_walk6, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk5
+	{fnum::ad_golem_walk6, 56, fnum::ad_golem_walk7, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk6
+	{fnum::ad_golem_walk7, 57, fnum::ad_golem_walk8, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk7
+	{fnum::ad_golem_walk8, 58, fnum::ad_golem_walk9, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk8
+	{fnum::ad_golem_walk9, 59, fnum::ad_golem_walk10, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk9
+	{fnum::ad_golem_walk10, 60, fnum::ad_golem_walk11, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk10
+	{fnum::ad_golem_walk11, 61, fnum::ad_golem_walk12, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk11
+	{fnum::ad_golem_walk12, 62, fnum::ad_golem_walk13, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk12
+	{fnum::ad_golem_walk13, 63, fnum::ad_golem_walk14, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk13
+	{fnum::ad_golem_walk14, 64, fnum::ad_golem_walk15, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk14
+	{fnum::ad_golem_walk15, 65, fnum::ad_golem_walk16, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk15
+	{fnum::ad_golem_walk16, 66, fnum::ad_golem_walk17, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk16
+	{fnum::ad_golem_walk17, 67, fnum::ad_golem_walk18, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk17
+	{fnum::ad_golem_walk18, 68, fnum::ad_golem_walk19, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk18
+	{fnum::ad_golem_walk19, 69, fnum::ad_golem_walk20, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk19
+	{fnum::ad_golem_walk20, 70, fnum::ad_golem_walk21, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk20
+	{fnum::ad_golem_walk21, 71, fnum::ad_golem_walk22, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk21
+	{fnum::ad_golem_walk22, 72, fnum::ad_golem_walk23, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk22
+	{fnum::ad_golem_walk23, 73, fnum::ad_golem_walk24, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk23
+	{fnum::ad_golem_walk24, 74, fnum::ad_golem_walk25, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk24
+	{fnum::ad_golem_walk25, 75, fnum::ad_golem_walk26, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk25
+	{fnum::ad_golem_walk26, 76, fnum::ad_golem_walk27, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk26
+	{fnum::ad_golem_walk27, 77, fnum::ad_golem_walk28, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk27
+	{fnum::ad_golem_walk28, 78, fnum::ad_golem_walk29, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk28
+	{fnum::ad_golem_walk29, 79, fnum::ad_golem_walk30, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk29
+	{fnum::ad_golem_walk30, 80, fnum::ad_golem_walk31, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk30
+	{fnum::ad_golem_walk31, 81, fnum::ad_golem_walk32, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk31
+	{fnum::ad_golem_walk32, 82, fnum::ad_golem_walk33, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk32
+	{fnum::ad_golem_walk33, 83, fnum::ad_golem_walk34, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk33
+	{fnum::ad_golem_walk34, 84, fnum::ad_golem_walk1, [] (Ent) { qc::ad_golem_ai_walk (); }}, // $walk34
+
+	// ad/ad_mon_golem.qc:142
+	{fnum::ad_golem_run1, 85, fnum::ad_golem_run2, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run1
+	{fnum::ad_golem_run2, 86, fnum::ad_golem_run3, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run2
+	{fnum::ad_golem_run3, 87, fnum::ad_golem_run4, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run3
+	{fnum::ad_golem_run4, 88, fnum::ad_golem_run5, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run4
+	{fnum::ad_golem_run5, 89, fnum::ad_golem_run6, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run5
+	{fnum::ad_golem_run6, 90, fnum::ad_golem_run7, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run6
+	{fnum::ad_golem_run7, 91, fnum::ad_golem_run8, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run7
+	{fnum::ad_golem_run8, 92, fnum::ad_golem_run9, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run8
+	{fnum::ad_golem_run9, 93, fnum::ad_golem_run10, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run9
+	{fnum::ad_golem_run10, 94, fnum::ad_golem_run11, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run10
+	{fnum::ad_golem_run11, 95, fnum::ad_golem_run12, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run11
+	{fnum::ad_golem_run12, 96, fnum::ad_golem_run13, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run12
+	{fnum::ad_golem_run13, 97, fnum::ad_golem_run14, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run13
+	{fnum::ad_golem_run14, 98, fnum::ad_golem_run15, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run14
+	{fnum::ad_golem_run15, 99, fnum::ad_golem_run16, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run15
+	{fnum::ad_golem_run16, 100, fnum::ad_golem_run17, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run16
+	{fnum::ad_golem_run17, 101, fnum::ad_golem_run18, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run17
+	{fnum::ad_golem_run18, 102, fnum::ad_golem_run19, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run18
+	{fnum::ad_golem_run19, 103, fnum::ad_golem_run20, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run19
+	{fnum::ad_golem_run20, 104, fnum::ad_golem_run21, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run20
+	{fnum::ad_golem_run21, 105, fnum::ad_golem_run22, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run21
+	{fnum::ad_golem_run22, 106, fnum::ad_golem_run23, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run22
+	{fnum::ad_golem_run23, 107, fnum::ad_golem_run1, [] (Ent) { qc::ad_golem_ai_run (); }}, // $run23
+
+	// ad/ad_mon_golem.qc:172
+	{fnum::ad_golem_punch1, 109, fnum::ad_golem_punch2, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch1
+	{fnum::ad_golem_punch2, 110, fnum::ad_golem_punch3, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch2
+	{fnum::ad_golem_punch3, 111, fnum::ad_golem_punch4, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch3
+	{fnum::ad_golem_punch4, 112, fnum::ad_golem_punch5, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch4
+	{fnum::ad_golem_punch5, 113, fnum::ad_golem_punch6, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch5
+	{fnum::ad_golem_punch6, 114, fnum::ad_golem_punch7, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch6
+	{fnum::ad_golem_punch7, 115, fnum::ad_golem_punch8, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch7
+	{fnum::ad_golem_punch8, 116, fnum::ad_golem_punch9, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch8
+	{fnum::ad_golem_punch9, 117, fnum::ad_golem_punch10, ad_golem_punch9_act}, // $punch9
+	{fnum::ad_golem_punch10, 118, fnum::ad_golem_punch11, [] (Ent self) { qc::ad_golem_mcharge (self, 4.0f); }}, // $punch10
+	{fnum::ad_golem_punch11, 119, fnum::ad_golem_punch12, [] (Ent self) { QCPP_VM (); qc::ad_golem_mcharge (self, 3.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $punch11
+	{fnum::ad_golem_punch12, 120, fnum::ad_golem_punch13, ad_golem_punch12_act}, // $punch12
+	{fnum::ad_golem_punch13, 121, fnum::ad_golem_punch14, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $punch13
+	{fnum::ad_golem_punch14, 122, fnum::ad_golem_punch15, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $punch14
+	{fnum::ad_golem_punch15, 123, fnum::ad_golem_punch16, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $punch15
+	{fnum::ad_golem_punch16, 124, fnum::ad_golem_punch17, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $punch16
+	{fnum::ad_golem_punch17, 125, fnum::ad_golem_punch18, [] (Ent self) { qc::ad_golem_mcharge (self, 2.0f); }}, // $punch17
+	{fnum::ad_golem_punch18, 126, fnum::ad_golem_punch19, [] (Ent self) { qc::ad_golem_mcharge (self, 3.0f); }}, // $punch18
+	{fnum::ad_golem_punch19, 127, fnum::ad_golem_punch20, [] (Ent self) { qc::ad_golem_mcharge (self, 4.0f); }}, // $punch19
+	{fnum::ad_golem_punch20, 128, fnum::ad_golem_punch21, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch20
+	{fnum::ad_golem_punch21, 129, fnum::ad_golem_punch22, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch21
+	{fnum::ad_golem_punch22, 130, fnum::ad_golem_punch23, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch22
+	{fnum::ad_golem_punch23, 131, fnum::ad_golem_punch24, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch23
+	{fnum::ad_golem_punch24, 132, fnum::ad_golem_run1, [] (Ent self) { QCPP_VM (); qc::ad_golem_mcharge (self, 5.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $punch24
+
+	// ad/ad_mon_golem.qc:203
+	{fnum::ad_golem_pound1, 133, fnum::ad_golem_pound2, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound1
+	{fnum::ad_golem_pound2, 134, fnum::ad_golem_pound3, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound2
+	{fnum::ad_golem_pound3, 135, fnum::ad_golem_pound4, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound3
+	{fnum::ad_golem_pound4, 136, fnum::ad_golem_pound5, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound4
+	{fnum::ad_golem_pound5, 137, fnum::ad_golem_pound6, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound5
+	{fnum::ad_golem_pound6, 138, fnum::ad_golem_pound7, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound6
+	{fnum::ad_golem_pound7, 139, fnum::ad_golem_pound8, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound7
+	{fnum::ad_golem_pound8, 140, fnum::ad_golem_pound9, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound8
+	{fnum::ad_golem_pound9, 141, fnum::ad_golem_pound10, ad_golem_pound9_act}, // $pound9
+	{fnum::ad_golem_pound10, 142, fnum::ad_golem_pound11, [] (Ent self) { qc::ad_golem_mcharge (self, 4.0f); }}, // $pound10
+	{fnum::ad_golem_pound11, 143, fnum::ad_golem_pound12, [] (Ent self) { QCPP_VM (); qc::ad_golem_mcharge (self, 3.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $pound11
+	{fnum::ad_golem_pound12, 144, fnum::ad_golem_pound13, ad_golem_pound12_act}, // $pound12
+	{fnum::ad_golem_pound13, 145, fnum::ad_golem_pound14, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $pound13
+	{fnum::ad_golem_pound14, 146, fnum::ad_golem_pound15, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $pound14
+	{fnum::ad_golem_pound15, 147, fnum::ad_golem_pound16, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $pound15
+	{fnum::ad_golem_pound16, 148, fnum::ad_golem_pound17, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $pound16
+	{fnum::ad_golem_pound17, 149, fnum::ad_golem_pound18, [] (Ent self) { qc::ad_golem_mcharge (self, 2.0f); }}, // $pound17
+	{fnum::ad_golem_pound18, 150, fnum::ad_golem_pound19, [] (Ent self) { qc::ad_golem_mcharge (self, 3.0f); }}, // $pound18
+	{fnum::ad_golem_pound19, 151, fnum::ad_golem_pound20, [] (Ent self) { qc::ad_golem_mcharge (self, 4.0f); }}, // $pound19
+	{fnum::ad_golem_pound20, 152, fnum::ad_golem_pound21, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound20
+	{fnum::ad_golem_pound21, 153, fnum::ad_golem_pound22, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound21
+	{fnum::ad_golem_pound22, 154, fnum::ad_golem_pound23, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound22
+	{fnum::ad_golem_pound23, 155, fnum::ad_golem_pound24, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound23
+	{fnum::ad_golem_pound24, 156, fnum::ad_golem_run1, [] (Ent self) { QCPP_VM (); qc::ad_golem_mcharge (self, 5.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $pound24
+
+	// ad/ad_mon_golem.qc:234
+	{fnum::ad_golem_knock1, 227, fnum::ad_golem_knock2, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $knock1
+	{fnum::ad_golem_knock2, 228, fnum::ad_golem_knock3, [] (Ent self) { qc::ad_golem_mcharge (self, 6.0f); }}, // $knock2
+	{fnum::ad_golem_knock3, 229, fnum::ad_golem_knock4, [] (Ent self) { qc::ad_golem_mcharge (self, 7.0f); }}, // $knock3
+	{fnum::ad_golem_knock4, 230, fnum::ad_golem_knock5, [] (Ent self) { qc::ad_golem_mcharge (self, 8.0f); }}, // $knock4
+	{fnum::ad_golem_knock5, 231, fnum::ad_golem_knock6, [] (Ent self) { qc::ad_golem_mcharge (self, 9.0f); }}, // $knock5
+	{fnum::ad_golem_knock6, 233, fnum::ad_golem_knock7, [] (Ent self) { qc::ad_golem_mcharge (self, 10.0f); }}, // $knock7
+	{fnum::ad_golem_knock7, 232, fnum::ad_golem_knock8, [] (Ent self) { qc::ad_golem_mcharge (self, 9.0f); }}, // $knock6
+	{fnum::ad_golem_knock8, 234, fnum::ad_golem_knock9, [] (Ent self) { qc::ad_golem_mcharge (self, 8.0f); }}, // $knock8
+	{fnum::ad_golem_knock9, 235, fnum::ad_golem_knock10, [] (Ent self) { qc::ad_golem_mcharge (self, 7.0f); }}, // $knock9
+	{fnum::ad_golem_knock10, 236, fnum::ad_golem_knock11, [] (Ent self) { qc::ad_golem_mcharge (self, 6.0f); }}, // $knock10
+	{fnum::ad_golem_knock11, 237, fnum::ad_golem_knock12, [] (Ent self) { QCPP_VM (); qc::ad_golem_mcharge (self, 5.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $knock11
+	{fnum::ad_golem_knock12, 238, fnum::ad_golem_knock13, ad_golem_knock12_act}, // $knock12
+	{fnum::ad_golem_knock13, 239, fnum::ad_golem_knock14, [] (Ent self) { qc::ad_golem_mcharge (self, 4.0f); }}, // $knock13
+	{fnum::ad_golem_knock14, 240, fnum::ad_golem_knock15, [] (Ent self) { qc::ad_golem_mcharge (self, 3.0f); }}, // $knock14
+	{fnum::ad_golem_knock15, 241, fnum::ad_golem_knock16, [] (Ent self) { qc::ad_golem_mcharge (self, 2.0f); }}, // $knock15
+	{fnum::ad_golem_knock16, 242, fnum::ad_golem_knock17, ad_golem_knock16_act}, // $knock16
+	{fnum::ad_golem_knock17, 243, fnum::ad_golem_knock18, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $knock17
+	{fnum::ad_golem_knock18, 244, fnum::ad_golem_knock19, [] (Ent self) { qc::ad_golem_mcharge (self, 2.0f); }}, // $knock18
+	{fnum::ad_golem_knock19, 245, fnum::ad_golem_knock20, [] (Ent self) { qc::ad_golem_mcharge (self, 3.0f); }}, // $knock19
+	{fnum::ad_golem_knock20, 246, fnum::ad_golem_knock21, [] (Ent self) { qc::ad_golem_mcharge (self, 4.0f); }}, // $knock20
+	{fnum::ad_golem_knock21, 247, fnum::ad_golem_knock22, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $knock21
+	{fnum::ad_golem_knock22, 248, fnum::ad_golem_knock23, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $knock22
+	{fnum::ad_golem_knock23, 249, fnum::ad_golem_knock24, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $knock23
+	{fnum::ad_golem_knock24, 250, fnum::ad_golem_run1, ad_golem_knock24_act}, // $knock24
+
+	// ad/ad_mon_golem.qc:286
+	{fnum::ad_golem_stomp1, 203, fnum::ad_golem_stomp2, ad_golem_stomp1_act}, // $stomp1
+	{fnum::ad_golem_stomp2, 204, fnum::ad_golem_stomp3, ad_golem_stomp2_act}, // $stomp2
+	{fnum::ad_golem_stomp3, 205, fnum::ad_golem_stomp4, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp3
+	{fnum::ad_golem_stomp4, 206, fnum::ad_golem_stomp5, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp4
+	{fnum::ad_golem_stomp5, 207, fnum::ad_golem_stomp6, [] (Ent self) { qc::ad_golem_footstomp (self); qc::ad_monster_idle_sound (self); }}, // $stomp5
+	{fnum::ad_golem_stomp6, 208, fnum::ad_golem_stomp7, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp6
+	{fnum::ad_golem_stomp7, 209, fnum::ad_golem_stomp8, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp7
+	{fnum::ad_golem_stomp8, 210, fnum::ad_golem_stomp9, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp8
+	{fnum::ad_golem_stomp9, 211, fnum::ad_golem_stomp10, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp9
+	{fnum::ad_golem_stomp10, 212, fnum::ad_golem_stomp11, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp10
+	{fnum::ad_golem_stomp11, 213, fnum::ad_golem_stomp12, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp11
+	{fnum::ad_golem_stomp12, 214, fnum::ad_golem_stomp13, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp12
+	{fnum::ad_golem_stomp13, 215, fnum::ad_golem_stomp14, ad_golem_stomp13_act}, // $stomp13
+	{fnum::ad_golem_stomp14, 216, fnum::ad_golem_stomp15, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp14
+	{fnum::ad_golem_stomp15, 217, fnum::ad_golem_stomp16, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp15
+	{fnum::ad_golem_stomp16, 218, fnum::ad_golem_stomp17, [] (Ent self) { qc::ad_golem_footstomp (self); qc::ad_monster_idle_sound (self); }}, // $stomp16
+	{fnum::ad_golem_stomp17, 219, fnum::ad_golem_stomp18, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp17
+	{fnum::ad_golem_stomp18, 220, fnum::ad_golem_stomp19, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp18
+	{fnum::ad_golem_stomp19, 221, fnum::ad_golem_stomp20, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp19
+	{fnum::ad_golem_stomp20, 222, fnum::ad_golem_stomp21, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp20
+	{fnum::ad_golem_stomp21, 223, fnum::ad_golem_stomp22, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp21
+	{fnum::ad_golem_stomp22, 224, fnum::ad_golem_stomp23, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp22
+	{fnum::ad_golem_stomp23, 225, fnum::ad_golem_stomp24, [] (Ent self) { qc::ad_golem_footstomp (self); }}, // $stomp23
+	{fnum::ad_golem_stomp24, 226, fnum::ad_golem_run1, ad_golem_stomp24_act}, // $stomp24
+
+	// ad/ad_mon_golem.qc:384
+	{fnum::ad_golem_magic1, 179, fnum::ad_golem_magic2, ad_golem_magic1_act}, // $magic1
+	{fnum::ad_golem_magic2, 180, fnum::ad_golem_magic3, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic2
+	{fnum::ad_golem_magic3, 181, fnum::ad_golem_magic4, [] (Ent self) { qc::ad_golem_magtime (self); qc::ad_ai_face (self); }}, // $magic3
+	{fnum::ad_golem_magic4, 182, fnum::ad_golem_magic5, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic4
+	{fnum::ad_golem_magic5, 183, fnum::ad_golem_magic6, [] (Ent self) { qc::ad_golem_magtime (self); qc::ad_ai_face (self); }}, // $magic5
+	{fnum::ad_golem_magic6, 184, fnum::ad_golem_magic7, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic6
+	{fnum::ad_golem_magic7, 185, fnum::ad_golem_magic8, [] (Ent self) { qc::ad_golem_magtime (self); qc::ad_ai_face (self); }}, // $magic7
+	{fnum::ad_golem_magic8, 186, fnum::ad_golem_magic9, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic8
+	{fnum::ad_golem_magic9, 187, fnum::ad_golem_magic10, [] (Ent self) { qc::ad_golem_magtime (self); qc::ad_ai_face (self); }}, // $magic9
+	{fnum::ad_golem_magic10, 188, fnum::ad_golem_magic11, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic10
+	{fnum::ad_golem_magic11, 189, fnum::ad_golem_magic12, [] (Ent self) { qc::ad_golem_magtime (self); qc::ad_ai_face (self); }}, // $magic11
+	{fnum::ad_golem_magic12, 190, fnum::ad_golem_magic13, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic12
+	{fnum::ad_golem_magic13, 191, fnum::ad_golem_magic14, ad_golem_magic13_act}, // $magic13
+	{fnum::ad_golem_magic14, 192, fnum::ad_golem_magic15, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic14
+	{fnum::ad_golem_magic15, 193, fnum::ad_golem_magic16, [] (Ent self) { qc::ad_golem_magtime (self); qc::ad_golem_rockstorm (self); }}, // $magic15
+	{fnum::ad_golem_magic16, 194, fnum::ad_golem_magic17, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic16
+	{fnum::ad_golem_magic17, 195, fnum::ad_golem_magic18, [] (Ent self) { qc::ad_golem_magtime (self); qc::ad_golem_rockstorm (self); }}, // $magic17
+	{fnum::ad_golem_magic18, 196, fnum::ad_golem_magic19, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic18
+	{fnum::ad_golem_magic19, 197, fnum::ad_golem_magic20, [] (Ent self) { qc::ad_golem_magtime (self); qc::ad_golem_rockstorm (self); }}, // $magic19
+	{fnum::ad_golem_magic20, 198, fnum::ad_golem_magic21, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic20
+	{fnum::ad_golem_magic21, 199, fnum::ad_golem_magic22, [] (Ent self) { qc::ad_golem_magtime (self); qc::ad_golem_rockstorm (self); }}, // $magic21
+	{fnum::ad_golem_magic22, 200, fnum::ad_golem_magic23, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic22
+	{fnum::ad_golem_magic23, 201, fnum::ad_golem_magic24, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic23
+	{fnum::ad_golem_magic24, 202, fnum::ad_golem_run1, [] (Ent self) { qc::ad_golem_magtime (self); }}, // $magic24
+
+	// ad/ad_mon_golem.qc:418
+	{fnum::ad_golem_painA1, 42, fnum::ad_golem_painA2}, // $birth8
+	{fnum::ad_golem_painA2, 44, fnum::ad_golem_painA3}, // $birth10
+	{fnum::ad_golem_painA3, 46, fnum::ad_golem_painA4}, // $birth12
+	{fnum::ad_golem_painA4, 48, fnum::ad_golem_painA5}, // $birth14
+	{fnum::ad_golem_painA5, 50, fnum::ad_golem_run1}, // $birth16
+
+	// ad/ad_mon_golem.qc:425
+	{fnum::ad_golem_painB1, 42, fnum::ad_golem_painB2}, // $birth8
+	{fnum::ad_golem_painB2, 43, fnum::ad_golem_painB3}, // $birth9
+	{fnum::ad_golem_painB3, 44, fnum::ad_golem_painB4}, // $birth10
+	{fnum::ad_golem_painB4, 45, fnum::ad_golem_painB5}, // $birth11
+	{fnum::ad_golem_painB5, 46, fnum::ad_golem_painB6}, // $birth12
+	{fnum::ad_golem_painB6, 47, fnum::ad_golem_painB7}, // $birth13
+	{fnum::ad_golem_painB7, 48, fnum::ad_golem_painB8}, // $birth14
+	{fnum::ad_golem_painB8, 49, fnum::ad_golem_painB9}, // $birth15
+	{fnum::ad_golem_painB9, 50, fnum::ad_golem_run1}, // $birth16
+
+	// ad/ad_mon_golem.qc:459
+	{fnum::ad_golem_death1, 157, fnum::ad_golem_death2}, // $death1
+	{fnum::ad_golem_death2, 158, fnum::ad_golem_death3}, // $death2
+	{fnum::ad_golem_death3, 159, fnum::ad_golem_death4, [] (Ent self) { qc::ad_ai_forward (self, 1.0f); self.set (&qfields::solid, 0.0f); }}, // $death3
+	{fnum::ad_golem_death4, 160, fnum::ad_golem_death5, [] (Ent self) { qc::ad_ai_forward (self, 3.0f); }}, // $death4
+	{fnum::ad_golem_death5, 161, fnum::ad_golem_death6, [] (Ent self) { qc::ad_ai_forward (self, 3.0f); }}, // $death5
+	{fnum::ad_golem_death6, 162, fnum::ad_golem_death7, [] (Ent self) { qc::ad_ai_forward (self, 6.0f); }}, // $death6
+	{fnum::ad_golem_death7, 163, fnum::ad_golem_death8, [] (Ent self) { QCPP_VM (); qc::ad_ai_forward (self, 8.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $death7
+	{fnum::ad_golem_death8, 164, fnum::ad_golem_death9, [] (Ent self) { qc::ad_ai_forward (self, 6.0f); }}, // $death8
+	{fnum::ad_golem_death9, 165, fnum::ad_golem_death10}, // $death9
+	{fnum::ad_golem_death10, 166, fnum::ad_golem_death11}, // $death10
+	{fnum::ad_golem_death11, 167, fnum::ad_golem_death12}, // $death11
+	{fnum::ad_golem_death12, 168, fnum::ad_golem_death13}, // $death12
+	{fnum::ad_golem_death13, 169, fnum::ad_golem_death14}, // $death13
+	{fnum::ad_golem_death14, 170, fnum::ad_golem_death15}, // $death14
+	{fnum::ad_golem_death15, 171, fnum::ad_golem_death16, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $death15
+	{fnum::ad_golem_death16, 172, fnum::ad_golem_death17, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $death16
+	{fnum::ad_golem_death17, 173, fnum::ad_golem_death18, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $death17
+	{fnum::ad_golem_death18, 174, fnum::ad_golem_death19, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $death18
+	{fnum::ad_golem_death19, 175, fnum::ad_golem_death20, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $death19
+	{fnum::ad_golem_death20, 176, fnum::ad_golem_death21, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $death20
+	{fnum::ad_golem_death21, 177, fnum::ad_golem_death22, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); qc::ad_monster_death_postcheck (self); }}, // $death21
+	{fnum::ad_golem_death22, 178, fnum::ad_golem_death22, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $death22
+
+	// ad/ad_mon_golem.qc:532
+	{fnum::ad_golem_wake1, 35, fnum::ad_golem_wake2, ad_golem_wake1_act}, // $birth1
+	{fnum::ad_golem_wake2, 36, fnum::ad_golem_wake3, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 2.0f); }}, // $birth2
+	{fnum::ad_golem_wake3, 37, fnum::ad_golem_wake4, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 3.0f); }}, // $birth3
+	{fnum::ad_golem_wake4, 38, fnum::ad_golem_wake5, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 4.0f); }}, // $birth4
+	{fnum::ad_golem_wake5, 39, fnum::ad_golem_wake6, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 3.0f); }}, // $birth5
+	{fnum::ad_golem_wake6, 40, fnum::ad_golem_wake7, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 3.0f); }}, // $birth6
+	{fnum::ad_golem_wake7, 41, fnum::ad_golem_wake8, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 1.0f); }}, // $birth7
+	{fnum::ad_golem_wake8, 42, fnum::ad_golem_wake9, [] (Ent self) { QCPP_VM (); qc::ad_golem_birth (self); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $birth8
+	{fnum::ad_golem_wake9, 43, fnum::ad_golem_wake10, [] (Ent self) { qc::ad_golem_birth (self); }}, // $birth9
+	{fnum::ad_golem_wake10, 44, fnum::ad_golem_wake11, [] (Ent self) { qc::ad_golem_birth (self); }}, // $birth10
+	{fnum::ad_golem_wake11, 45, fnum::ad_golem_wake12, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_monster_idle_sound (self); }}, // $birth11
+	{fnum::ad_golem_wake12, 46, fnum::ad_golem_wake13, [] (Ent self) { qc::ad_golem_birth (self); }}, // $birth12
+	{fnum::ad_golem_wake13, 47, fnum::ad_golem_wake14, [] (Ent self) { qc::ad_golem_birth (self); }}, // $birth13
+	{fnum::ad_golem_wake14, 48, fnum::ad_golem_wake15, [] (Ent self) { qc::ad_golem_birth (self); }}, // $birth14
+	{fnum::ad_golem_wake15, 49, fnum::ad_golem_wake16, [] (Ent self) { qc::ad_golem_birth (self); }}, // $birth15
+	{fnum::ad_golem_wake16, 50, fnum::ad_golem_tranB1, [] (Ent self) { qc::ad_golem_birth (self); }}, // $birth16
+
+	// ad/ad_mon_golem.qc:550
+	{fnum::ad_golem_tranB1, 22, fnum::ad_golem_tranB2, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB1
+	{fnum::ad_golem_tranB2, 23, fnum::ad_golem_tranB3, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB2
+	{fnum::ad_golem_tranB3, 24, fnum::ad_golem_tranB4, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); qc::ad_monster_idle_sound (self); }}, // $tranB3
+	{fnum::ad_golem_tranB4, 25, fnum::ad_golem_tranB5, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB4
+	{fnum::ad_golem_tranB5, 26, fnum::ad_golem_tranB6, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB5
+	{fnum::ad_golem_tranB6, 27, fnum::ad_golem_tranB7, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB6
+	{fnum::ad_golem_tranB7, 28, fnum::ad_golem_tranB8, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); qc::ad_monster_idle_sound (self); }}, // $tranB7
+	{fnum::ad_golem_tranB8, 29, fnum::ad_golem_tranB9, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB8
+	{fnum::ad_golem_tranB9, 30, fnum::ad_golem_tranB10, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB9
+	{fnum::ad_golem_tranB10, 31, fnum::ad_golem_tranB11, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB10
+	{fnum::ad_golem_tranB11, 32, fnum::ad_golem_tranB12, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB11
+	{fnum::ad_golem_tranB12, 33, fnum::ad_golem_tranB13, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB12
+	{fnum::ad_golem_tranB13, 34, fnum::ad_golem_run14, [] (Ent self) { QCPP_VM (); qc::ad_golem_wakefinished (self); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $tranB13
+};
+// clang-format on
+extern const game::FrameTable ad_mon_golem_frames {frames_ad_mon_golem, (int)Q_COUNTOF (frames_ad_mon_golem)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ad_golem_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand1 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand2 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand3 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand4 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand5 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand6 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand7 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand8 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand9 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand10 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand11 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand12 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand13 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand14 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand15 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand16 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand17 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand18 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand19 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand20 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stand21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stand21 ();
-	QCPP_DONEG ();
-}
 void ad_golem_ai_walk ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_golem_ai_walk ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk1 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk2 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk3 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk4 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk5 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk6 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk7 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk8 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk9 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk10 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk11 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk12 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk13 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk14 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk15 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk16 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk17 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk18 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk19 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk20 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk21 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk22 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk23 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk24 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk24 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk25 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk25 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk26 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk26 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk27 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk27 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk28 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk28 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk29 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk29 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk30 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk30 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk31 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk31 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk32 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk32 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk33 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk33 ();
-	QCPP_DONEG ();
-}
-void ad_golem_walk34 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_walk34 ();
 	QCPP_DONEG ();
 }
 void ad_golem_ai_run ()
@@ -4099,730 +1526,16 @@ void ad_golem_ai_run ()
 	qc::ad_golem_ai_run ();
 	QCPP_DONEG ();
 }
-void ad_golem_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run1 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run2 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run3 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run4 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run5 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run6 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run7 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run8 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run9 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run10 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run11 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run12 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run13 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run14 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run15 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run16 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run17 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run18 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run19 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run20 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run21 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run22 ();
-	QCPP_DONEG ();
-}
-void ad_golem_run23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_run23 ();
-	QCPP_DONEG ();
-}
 void ad_golem_mcharge ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_golem_mcharge (game::self (), F (OFS_PARM0));
 	QCPP_DONEG ();
 }
-void ad_golem_punch1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch12 ();
-	QCPP_DONEG ();
-}
-void ad_golem_punch13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch14 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch15 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch16 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch17 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch18 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch19 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch20 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch21 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch22 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch23 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_punch24 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_punch24 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound12 ();
-	QCPP_DONEG ();
-}
-void ad_golem_pound13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound14 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound15 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound16 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound17 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound18 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound19 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound20 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound21 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound22 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound23 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pound24 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pound24 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock12 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock14 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock15 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock16 ();
-	QCPP_DONEG ();
-}
-void ad_golem_knock17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock17 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock18 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock19 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock20 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock21 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock22 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock23 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_knock24 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_knock24 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_golem_footstomp ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_golem_footstomp (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp12 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp13 ();
-	QCPP_DONEG ();
-}
-void ad_golem_stomp14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp14 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp15 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp16 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp17 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp18 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp19 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp20 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp21 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp22 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp23 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_stomp24 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_stomp24 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_golem_melee ()
@@ -4843,370 +1556,10 @@ void ad_golem_magtime ()
 	qc::ad_golem_magtime (game::self ());
 	QCPP_DONEG ();
 }
-void ad_golem_magic1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic12 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic14 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic15 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic16 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic17 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic18 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic19 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic20 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic21 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic22 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic23 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magic24 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magic24 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_painA1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painA1 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painA2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painA2 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painA3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painA3 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painA4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painA4 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painA5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painA5 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painB1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painB1 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painB2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painB2 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painB3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painB3 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painB4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painB4 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painB5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painB5 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painB6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painB6 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painB7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painB7 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painB8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painB8 ();
-	QCPP_DONEG ();
-}
-void ad_golem_painB9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_painB9 ();
-	QCPP_DONEG ();
-}
 void ad_golem_pain ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_golem_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_golem_death1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death1 ();
-	QCPP_DONEG ();
-}
-void ad_golem_death2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death2 ();
-	QCPP_DONEG ();
-}
-void ad_golem_death3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death9 ();
-	QCPP_DONEG ();
-}
-void ad_golem_death10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death10 ();
-	QCPP_DONEG ();
-}
-void ad_golem_death11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death11 ();
-	QCPP_DONEG ();
-}
-void ad_golem_death12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death12 ();
-	QCPP_DONEG ();
-}
-void ad_golem_death13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death13 ();
-	QCPP_DONEG ();
-}
-void ad_golem_death14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death14 ();
-	QCPP_DONEG ();
-}
-void ad_golem_death15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death15 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death16 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death17 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death18 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death19 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death20 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death21 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_death22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_death22 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_golem_die ()
@@ -5225,180 +1578,6 @@ void ad_golem_wakefinished ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_golem_wakefinished (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake12 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake14 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake15 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wake16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wake16 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB12 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_tranB13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_tranB13 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_golem_wakeup ()

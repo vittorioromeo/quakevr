@@ -63,119 +63,46 @@ struct qgv_ad_ad_mon_voreling
 	game::Fn ad_VorelingCheckAttack; // 26657
 	int _26658[7379];
 	game::Fn ad_voreling_idle1; // 34037
-	game::Fn ad_voreling_idle2; // 34038
-	game::Fn ad_voreling_idle3; // 34039
-	game::Fn ad_voreling_idle4; // 34040
-	game::Fn ad_voreling_idle5; // 34041
-	game::Fn ad_voreling_idle6; // 34042
-	game::Fn ad_voreling_idle7; // 34043
-	game::Fn ad_voreling_idle8; // 34044
-	game::Fn ad_voreling_idle9; // 34045
-	game::Fn ad_voreling_idle10; // 34046
-	game::Fn ad_voreling_idle11; // 34047
-	game::Fn ad_voreling_idle12; // 34048
-	game::Fn ad_voreling_idle13; // 34049
+	int _34038[12];
 	game::Fn ad_voreling_walk1; // 34050
-	game::Fn ad_voreling_walk2; // 34051
-	game::Fn ad_voreling_walk3; // 34052
-	game::Fn ad_voreling_walk4; // 34053
-	game::Fn ad_voreling_walk5; // 34054
-	int _34055[1];
+	int _34051[5];
 	game::Fn ad_voreling_runp1; // 34056
-	game::Fn ad_voreling_runp2; // 34057
-	game::Fn ad_voreling_runp3; // 34058
-	game::Fn ad_voreling_runp4; // 34059
-	game::Fn ad_voreling_runp5; // 34060
-	game::Fn ad_voreling_runp6; // 34061
-	game::Fn ad_voreling_runp7; // 34062
-	game::Fn ad_voreling_runp8; // 34063
-	game::Fn ad_voreling_runp9; // 34064
-	game::Fn ad_voreling_runp10; // 34065
-	game::Fn ad_voreling_runp11; // 34066
-	game::Fn ad_voreling_runp12; // 34067
-	game::Fn ad_voreling_runp13; // 34068
-	int _34069[1];
+	int _34057[13];
 	game::Fn ad_voreling_run1; // 34070
-	game::Fn ad_voreling_run2; // 34071
-	game::Fn ad_voreling_run3; // 34072
-	game::Fn ad_voreling_run4; // 34073
-	game::Fn ad_voreling_run5; // 34074
-	game::Fn ad_voreling_run6; // 34075
-	game::Fn ad_voreling_run7; // 34076
-	game::Fn ad_voreling_run8; // 34077
+	int _34071[7];
 	game::Fn ad_voreling_slide1; // 34078
-	game::Fn ad_voreling_slide2; // 34079
-	game::Fn ad_voreling_slide3; // 34080
-	game::Fn ad_voreling_slide4; // 34081
-	game::Fn ad_voreling_slide5; // 34082
-	int _34083[1];
+	int _34079[5];
 	game::Fn ad_voreling_spit1; // 34084
-	game::Fn ad_voreling_spit2; // 34085
-	game::Fn ad_voreling_spit3; // 34086
+	int _34085[2];
 	game::Fn ad_voreling_spit4; // 34087
-	game::Fn ad_voreling_spit5; // 34088
-	game::Fn ad_voreling_spit6; // 34089
-	game::Fn ad_voreling_spit7; // 34090
-	game::Fn ad_voreling_spit8; // 34091
-	game::Fn ad_voreling_spit9; // 34092
-	int _34093[1];
+	int _34088[6];
 	game::Fn ad_voreling_bite1; // 34094
 	game::Fn ad_voreling_bite2; // 34095
-	game::Fn ad_voreling_bite3; // 34096
-	game::Fn ad_voreling_bite4; // 34097
-	game::Fn ad_voreling_bite5; // 34098
-	game::Fn ad_voreling_bite6; // 34099
-	game::Fn ad_voreling_bite7; // 34100
+	int _34096[5];
 	game::Fn ad_Voreling_JumpTouch; // 34101
 	game::Fn ad_voreling_leap1; // 34102
-	game::Fn ad_voreling_leap2; // 34103
+	int _34103[1];
 	game::Fn ad_voreling_leap3; // 34104
-	game::Fn ad_voreling_leap4; // 34105
-	game::Fn ad_voreling_leap5; // 34106
-	game::Fn ad_voreling_leap6; // 34107
+	int _34105[3];
 	game::Fn ad_voreling_leap7; // 34108
-	game::Fn ad_voreling_leap8; // 34109
-	game::Fn ad_voreling_leap9; // 34110
+	int _34109[2];
 	game::Fn ad_voreling_idleup1; // 34111
-	game::Fn ad_voreling_idleup2; // 34112
-	game::Fn ad_voreling_idleup3; // 34113
-	game::Fn ad_voreling_idleup4; // 34114
-	game::Fn ad_voreling_idleup5; // 34115
-	game::Fn ad_voreling_idleup6; // 34116
+	int _34112[5];
 	game::Fn ad_voreling_droptouch; // 34117
-	int _34118[1];
-	game::Fn ad_voreling_drop2; // 34119
-	game::Fn ad_voreling_drop3; // 34120
-	game::Fn ad_voreling_drop4; // 34121
-	game::Fn ad_voreling_drop5; // 34122
+	game::Fn ad_voreling_drop1; // 34118
+	int _34119[4];
 	game::Fn ad_voreling_wakeup; // 34123
-	int _34124[2];
-	game::Fn ad_voreling_grow2; // 34126
-	game::Fn ad_voreling_grow3; // 34127
-	game::Fn ad_voreling_grow4; // 34128
-	game::Fn ad_voreling_grow5; // 34129
-	game::Fn ad_voreling_grow6; // 34130
-	game::Fn ad_voreling_grow7; // 34131
-	game::Fn ad_voreling_grow8; // 34132
-	game::Fn ad_voreling_grow9; // 34133
-	game::Fn ad_voreling_grow10; // 34134
+	int _34124[1];
+	game::Fn ad_voreling_grow1; // 34125
+	int _34126[9];
 	game::Fn ad_voreling_grow; // 34135
-	int _34136[1];
-	game::Fn ad_voreling_pain2; // 34137
+	game::Fn ad_voreling_pain1; // 34136
+	int _34137[1];
 	game::Fn ad_voreling_pain; // 34138
-	int _34139[1];
-	game::Fn ad_voreling_die2; // 34140
-	game::Fn ad_voreling_die3; // 34141
-	game::Fn ad_voreling_die4; // 34142
-	game::Fn ad_voreling_die5; // 34143
-	game::Fn ad_voreling_die6; // 34144
-	int _34145[1];
-	game::Fn ad_voreling_dieB2; // 34146
-	game::Fn ad_voreling_dieB3; // 34147
-	game::Fn ad_voreling_dieB4; // 34148
-	game::Fn ad_voreling_dieB5; // 34149
-	game::Fn ad_voreling_dieB6; // 34150
-	game::Fn ad_voreling_dieB7; // 34151
+	game::Fn ad_voreling_die1; // 34139
+	int _34140[5];
+	game::Fn ad_voreling_dieB1; // 34145
+	int _34146[6];
 	game::Fn ad_voreling_die; // 34152
 	game::Fn ad_setup_voreling; // 34153
 };

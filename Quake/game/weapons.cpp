@@ -261,6 +261,7 @@ constexpr int FrameDrawLightningTrail = 2936;
 constexpr int W_TriggerFrame = 2937;
 constexpr int W_WeaponFrameImpl = 2938;
 constexpr int W_HandFireFrame = 2939;
+constexpr int SUB_Remove = 881;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -4962,60 +4963,6 @@ void W_FireSuperShotgun (float xHand)
 	// };
 }
 
-// weapons.qc:2652
-void s_explode1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode1);
-	// void() s_explode1 = [0, s_explode2] { }
-	game::self ().state (0.0f, G->s_explode2);
-}
-
-// weapons.qc:2653
-void s_explode2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode2);
-	// void() s_explode2 = [1, s_explode3] { }
-	game::self ().state (1.0f, G->s_explode3);
-}
-
-// weapons.qc:2654
-void s_explode3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode3);
-	// void() s_explode3 = [2, s_explode4] { }
-	game::self ().state (2.0f, G->s_explode4);
-}
-
-// weapons.qc:2655
-void s_explode4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode4);
-	// void() s_explode4 = [3, s_explode5] { }
-	game::self ().state (3.0f, G->s_explode5);
-}
-
-// weapons.qc:2656
-void s_explode5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode5);
-	// void() s_explode5 = [4, s_explode6] { }
-	game::self ().state (4.0f, G->s_explode6);
-}
-
-// weapons.qc:2657
-void s_explode6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode6);
-	// void() s_explode6 = [5, SUB_Remove] { }
-	game::self ().state (5.0f, G->SUB_Remove);
-}
-
 // weapons.qc:2660
 void BecomeExplosion (Ent self)
 {
@@ -5032,7 +4979,7 @@ void BecomeExplosion (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// s_explode1();
-	qc::s_explode1 ();
+	game::playFrame (G->s_explode1);
 	// };
 }
 
@@ -10126,6 +10073,21 @@ void W_HandFireFrame (float xHand, float xProp)
 	qc::W_TriggerFrame (xHand, pressed);
 	// }
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_weapons[] = {
+	// weapons.qc:2652
+	{fnum::s_explode1, 0, fnum::s_explode2},
+	{fnum::s_explode2, 1, fnum::s_explode3},
+	{fnum::s_explode3, 2, fnum::s_explode4},
+	{fnum::s_explode4, 3, fnum::s_explode5},
+	{fnum::s_explode5, 4, fnum::s_explode6},
+	{fnum::s_explode6, 5, fnum::SUB_Remove},
+};
+// clang-format on
+extern const game::FrameTable weapons_frames {frames_weapons, (int)Q_COUNTOF (frames_weapons)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -10623,42 +10585,6 @@ void W_FireSuperShotgun ()
 {
 	float* const qg = qcvm->globals;
 	qc::W_FireSuperShotgun (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void s_explode1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::s_explode1 ();
-	QCPP_DONEG ();
-}
-void s_explode2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::s_explode2 ();
-	QCPP_DONEG ();
-}
-void s_explode3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::s_explode3 ();
-	QCPP_DONEG ();
-}
-void s_explode4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::s_explode4 ();
-	QCPP_DONEG ();
-}
-void s_explode5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::s_explode5 ();
-	QCPP_DONEG ();
-}
-void s_explode6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::s_explode6 ();
 	QCPP_DONEG ();
 }
 void BecomeExplosion ()

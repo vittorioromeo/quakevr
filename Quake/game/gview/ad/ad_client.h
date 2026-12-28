@@ -210,7 +210,7 @@ struct qgv_ad_ad_client
 	int _26813[3];
 	game::Fn ad_player_pain; // 26816
 	game::Fn ad_player_death; // 26817
-	int _26818[1];
+	game::Fn ad_player_stand1; // 26818
 	game::Fn ad_trigger_changelevel_finish; // 26819
 };
 

@@ -46,64 +46,17 @@ struct qgv_orig_mon_wizard
 	game::Fn Wiz_FastFire; // 19825
 	int _19826[2];
 	game::Fn wiz_stand1; // 19828
-	game::Fn wiz_stand2; // 19829
-	game::Fn wiz_stand3; // 19830
-	game::Fn wiz_stand4; // 19831
-	game::Fn wiz_stand5; // 19832
-	game::Fn wiz_stand6; // 19833
-	game::Fn wiz_stand7; // 19834
-	game::Fn wiz_stand8; // 19835
+	int _19829[7];
 	game::Fn wiz_walk1; // 19836
-	game::Fn wiz_walk2; // 19837
-	game::Fn wiz_walk3; // 19838
-	game::Fn wiz_walk4; // 19839
-	game::Fn wiz_walk5; // 19840
-	game::Fn wiz_walk6; // 19841
-	game::Fn wiz_walk7; // 19842
-	game::Fn wiz_walk8; // 19843
+	int _19837[7];
 	game::Fn wiz_side1; // 19844
-	game::Fn wiz_side2; // 19845
-	game::Fn wiz_side3; // 19846
-	game::Fn wiz_side4; // 19847
-	game::Fn wiz_side5; // 19848
-	game::Fn wiz_side6; // 19849
-	game::Fn wiz_side7; // 19850
-	game::Fn wiz_side8; // 19851
-	game::Fn wiz_run2; // 19852
-	game::Fn wiz_run3; // 19853
-	game::Fn wiz_run4; // 19854
-	game::Fn wiz_run5; // 19855
-	game::Fn wiz_run6; // 19856
-	game::Fn wiz_run7; // 19857
-	game::Fn wiz_run8; // 19858
-	game::Fn wiz_run9; // 19859
-	game::Fn wiz_run10; // 19860
-	game::Fn wiz_run11; // 19861
-	game::Fn wiz_run12; // 19862
-	game::Fn wiz_run13; // 19863
-	game::Fn wiz_run14; // 19864
-	int _19865[1];
-	game::Fn wiz_fast2; // 19866
-	game::Fn wiz_fast3; // 19867
-	game::Fn wiz_fast4; // 19868
-	game::Fn wiz_fast5; // 19869
-	game::Fn wiz_fast6; // 19870
-	game::Fn wiz_fast7; // 19871
-	game::Fn wiz_fast8; // 19872
-	game::Fn wiz_fast9; // 19873
-	game::Fn wiz_fast10; // 19874
-	int _19875[1];
-	game::Fn wiz_pain2; // 19876
-	game::Fn wiz_pain3; // 19877
-	game::Fn wiz_pain4; // 19878
-	int _19879[1];
-	game::Fn wiz_death2; // 19880
-	game::Fn wiz_death3; // 19881
-	game::Fn wiz_death4; // 19882
-	game::Fn wiz_death5; // 19883
-	game::Fn wiz_death6; // 19884
-	game::Fn wiz_death7; // 19885
-	game::Fn wiz_death8; // 19886
+	int _19845[20];
+	game::Fn wiz_fast1; // 19865
+	int _19866[9];
+	game::Fn wiz_pain1; // 19875
+	int _19876[3];
+	game::Fn wiz_death1; // 19879
+	int _19880[7];
 	game::Fn Wiz_Pain; // 19887
 	game::Fn Wiz_Missile; // 19888
 	int _19889[2194];

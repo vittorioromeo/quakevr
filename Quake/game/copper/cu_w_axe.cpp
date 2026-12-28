@@ -97,7 +97,7 @@ void cu_W_AxeCycle (float cu_foff)
 		// cu_W_SetIdleWeaponFrame();
 		qc::cu_W_SetIdleWeaponFrame (game::self ());
 		// cu_player_run();
-		qc::cu_player_run (game::self ());
+		game::playFrame (G->cu_player_run);
 		// return;
 		return;
 	}

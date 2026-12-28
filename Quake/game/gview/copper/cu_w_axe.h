@@ -34,7 +34,9 @@ struct qgv_copper_cu_w_axe
 	int _636[47528];
 	game::Fn cu_W_AxeThink; // 48164
 	game::Fn cu_W_AxeThinkReverse; // 48165
-	int _48166[109];
+	int _48166[79];
+	game::Fn cu_player_run; // 48245
+	int _48246[29];
 	game::Fn cu_player_axe; // 48275
 };
 

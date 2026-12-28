@@ -34,117 +34,34 @@ struct qgv_copper_cu_m_enforcer
 	float cu_skill; // 47734
 	int _47735[8];
 	float cu_enemy_range; // 47743
-	int _47744[193];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[2301];
+	int _47744[2495];
 	game::Fn cu_enforcer_check_attack; // 50239
 	int _50240[1];
 	game::Fn cu_enf_stand1; // 50241
-	game::Fn cu_enf_stand2; // 50242
-	game::Fn cu_enf_stand3; // 50243
-	game::Fn cu_enf_stand4; // 50244
-	game::Fn cu_enf_stand5; // 50245
-	game::Fn cu_enf_stand6; // 50246
-	game::Fn cu_enf_stand7; // 50247
+	int _50242[6];
 	game::Fn cu_enf_walk1; // 50248
-	game::Fn cu_enf_walk2; // 50249
-	game::Fn cu_enf_walk3; // 50250
-	game::Fn cu_enf_walk4; // 50251
-	game::Fn cu_enf_walk5; // 50252
-	game::Fn cu_enf_walk6; // 50253
-	game::Fn cu_enf_walk7; // 50254
-	game::Fn cu_enf_walk8; // 50255
-	game::Fn cu_enf_walk9; // 50256
-	game::Fn cu_enf_walk10; // 50257
-	game::Fn cu_enf_walk11; // 50258
-	game::Fn cu_enf_walk12; // 50259
-	game::Fn cu_enf_walk13; // 50260
-	game::Fn cu_enf_walk14; // 50261
-	game::Fn cu_enf_walk15; // 50262
-	game::Fn cu_enf_walk16; // 50263
+	int _50249[15];
 	game::Fn cu_enf_run1; // 50264
-	game::Fn cu_enf_run2; // 50265
-	game::Fn cu_enf_run3; // 50266
-	game::Fn cu_enf_run4; // 50267
-	game::Fn cu_enf_run5; // 50268
-	game::Fn cu_enf_run6; // 50269
-	game::Fn cu_enf_run7; // 50270
-	game::Fn cu_enf_run8; // 50271
-	int _50272[1];
+	int _50265[8];
 	game::Fn cu_enf_atk1; // 50273
-	game::Fn cu_enf_atk2; // 50274
-	game::Fn cu_enf_atk3; // 50275
-	game::Fn cu_enf_atk4; // 50276
-	game::Fn cu_enf_atk5; // 50277
+	int _50274[4];
 	game::Fn cu_enf_atk6; // 50278
-	game::Fn cu_enf_atk7; // 50279
-	game::Fn cu_enf_atk8; // 50280
-	game::Fn cu_enf_atk9; // 50281
-	game::Fn cu_enf_atk10; // 50282
+	int _50279[4];
 	game::Fn cu_enf_atk7nm; // 50283
-	game::Fn cu_enf_atk8nm; // 50284
-	int _50285[1];
-	game::Fn cu_enf_paina2; // 50286
-	game::Fn cu_enf_paina3; // 50287
-	game::Fn cu_enf_paina4; // 50288
-	int _50289[1];
-	game::Fn cu_enf_painb2; // 50290
-	game::Fn cu_enf_painb3; // 50291
-	game::Fn cu_enf_painb4; // 50292
-	game::Fn cu_enf_painb5; // 50293
-	int _50294[1];
-	game::Fn cu_enf_painc2; // 50295
-	game::Fn cu_enf_painc3; // 50296
-	game::Fn cu_enf_painc4; // 50297
-	game::Fn cu_enf_painc5; // 50298
-	game::Fn cu_enf_painc6; // 50299
-	game::Fn cu_enf_painc7; // 50300
-	game::Fn cu_enf_painc8; // 50301
-	int _50302[1];
-	game::Fn cu_enf_paind2; // 50303
-	game::Fn cu_enf_paind3; // 50304
-	game::Fn cu_enf_paind4; // 50305
-	game::Fn cu_enf_paind5; // 50306
-	game::Fn cu_enf_paind6; // 50307
-	game::Fn cu_enf_paind7; // 50308
-	game::Fn cu_enf_paind8; // 50309
-	game::Fn cu_enf_paind9; // 50310
-	game::Fn cu_enf_paind10; // 50311
-	game::Fn cu_enf_paind11; // 50312
-	game::Fn cu_enf_paind12; // 50313
-	game::Fn cu_enf_paind13; // 50314
-	game::Fn cu_enf_paind14; // 50315
-	game::Fn cu_enf_paind15; // 50316
-	game::Fn cu_enf_paind16; // 50317
-	game::Fn cu_enf_paind17; // 50318
-	game::Fn cu_enf_paind18; // 50319
-	game::Fn cu_enf_paind19; // 50320
+	int _50284[1];
+	game::Fn cu_enf_paina1; // 50285
+	int _50286[3];
+	game::Fn cu_enf_painb1; // 50289
+	int _50290[4];
+	game::Fn cu_enf_painc1; // 50294
+	int _50295[7];
+	game::Fn cu_enf_paind1; // 50302
+	int _50303[18];
 	game::Fn cu_enf_pain; // 50321
-	int _50322[1];
-	game::Fn cu_enf_die2; // 50323
-	game::Fn cu_enf_die3; // 50324
-	game::Fn cu_enf_die4; // 50325
-	game::Fn cu_enf_die5; // 50326
-	game::Fn cu_enf_die6; // 50327
-	game::Fn cu_enf_die7; // 50328
-	game::Fn cu_enf_die8; // 50329
-	game::Fn cu_enf_die9; // 50330
-	game::Fn cu_enf_die10; // 50331
-	game::Fn cu_enf_die11; // 50332
-	game::Fn cu_enf_die12; // 50333
-	game::Fn cu_enf_die13; // 50334
-	game::Fn cu_enf_die14; // 50335
-	int _50336[1];
-	game::Fn cu_enf_fdie2; // 50337
-	game::Fn cu_enf_fdie3; // 50338
-	game::Fn cu_enf_fdie4; // 50339
-	game::Fn cu_enf_fdie5; // 50340
-	game::Fn cu_enf_fdie6; // 50341
-	game::Fn cu_enf_fdie7; // 50342
-	game::Fn cu_enf_fdie8; // 50343
-	game::Fn cu_enf_fdie9; // 50344
-	game::Fn cu_enf_fdie10; // 50345
-	game::Fn cu_enf_fdie11; // 50346
+	game::Fn cu_enf_die1; // 50322
+	int _50323[13];
+	game::Fn cu_enf_fdie1; // 50336
+	int _50337[10];
 	game::Fn cu_enf_die; // 50347
 	game::Fn cu_monster_enforcer_spawn; // 50348
 	game::Fn cu_monster_enforcer_spawner; // 50349

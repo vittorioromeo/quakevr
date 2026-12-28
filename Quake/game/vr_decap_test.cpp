@@ -1813,7 +1813,7 @@ void VR_Decap_Test (float xTest)
 			// self.solid = SOLID_NOT;
 			game::self ().set (&qfields::solid, 0.0f);
 			// gremlin_flip8();
-			qc::gremlin_flip8 (game::self ());
+			game::playFrame (G->gremlin_flip8);
 			// VR_Corpse_Watch(g);
 			qc::VR_Corpse_Watch (Ent (g_));
 			// self = player;

@@ -63,64 +63,19 @@ struct qgv_ad_ad_mon_floyd
 	game::Fn ad_floyd_run5; // 31829
 	int _31830[1];
 	game::Fn ad_floyd_ready1; // 31831
-	game::Fn ad_floyd_ready2; // 31832
-	game::Fn ad_floyd_ready3; // 31833
-	game::Fn ad_floyd_ready4; // 31834
+	int _31832[3];
 	game::Fn ad_floyd_attack1; // 31835
-	game::Fn ad_floyd_attack2; // 31836
-	game::Fn ad_floyd_attack3; // 31837
-	game::Fn ad_floyd_attack4; // 31838
-	game::Fn ad_floyd_attack5; // 31839
-	game::Fn ad_floyd_attack6; // 31840
-	game::Fn ad_floyd_attack7; // 31841
-	game::Fn ad_floyd_attack8; // 31842
-	game::Fn ad_floyd_attack9; // 31843
-	int _31844[1];
-	game::Fn ad_floyd_paina2; // 31845
-	game::Fn ad_floyd_paina3; // 31846
-	game::Fn ad_floyd_paina4; // 31847
-	game::Fn ad_floyd_paina5; // 31848
-	game::Fn ad_floyd_paina6; // 31849
-	int _31850[1];
-	game::Fn ad_floyd_painb2; // 31851
-	game::Fn ad_floyd_painb3; // 31852
-	game::Fn ad_floyd_painb4; // 31853
-	game::Fn ad_floyd_painb5; // 31854
-	game::Fn ad_floyd_painb6; // 31855
-	game::Fn ad_floyd_painb7; // 31856
-	game::Fn ad_floyd_painb8; // 31857
-	game::Fn ad_floyd_painb9; // 31858
-	game::Fn ad_floyd_painb10; // 31859
-	int _31860[1];
-	game::Fn ad_floyd_painc2; // 31861
-	game::Fn ad_floyd_painc3; // 31862
-	game::Fn ad_floyd_painc4; // 31863
-	game::Fn ad_floyd_painc5; // 31864
-	game::Fn ad_floyd_painc6; // 31865
-	game::Fn ad_floyd_painc7; // 31866
-	game::Fn ad_floyd_painc8; // 31867
-	game::Fn ad_floyd_painc9; // 31868
-	game::Fn ad_floyd_painc10; // 31869
-	game::Fn ad_floyd_painc11; // 31870
-	game::Fn ad_floyd_painc12; // 31871
-	game::Fn ad_floyd_painc13; // 31872
-	game::Fn ad_floyd_painc14; // 31873
+	int _31836[8];
+	game::Fn ad_floyd_paina1; // 31844
+	int _31845[5];
+	game::Fn ad_floyd_painb1; // 31850
+	int _31851[9];
+	game::Fn ad_floyd_painc1; // 31860
+	int _31861[13];
 	game::Fn ad_floyd_pain; // 31874
-	game::Fn ad_floyd_explode; // 31875
-	int _31876[1];
-	game::Fn ad_floyd_death3; // 31877
-	game::Fn ad_floyd_death4; // 31878
-	game::Fn ad_floyd_death5; // 31879
-	game::Fn ad_floyd_death6; // 31880
-	game::Fn ad_floyd_death7; // 31881
-	game::Fn ad_floyd_death8; // 31882
-	game::Fn ad_floyd_death9; // 31883
-	game::Fn ad_floyd_death10; // 31884
-	game::Fn ad_floyd_death11; // 31885
-	game::Fn ad_floyd_death12; // 31886
-	game::Fn ad_floyd_death13; // 31887
-	game::Fn ad_floyd_death14; // 31888
-	game::Fn ad_floyd_death15; // 31889
+	int _31875[1];
+	game::Fn ad_floyd_death2; // 31876
+	int _31877[13];
 	game::Fn ad_floyd_die; // 31890
 	int _31891[1];
 	game::Fn ad_floyd_awake; // 31892

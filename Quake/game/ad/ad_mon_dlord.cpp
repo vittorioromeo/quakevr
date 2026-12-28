@@ -228,300 +228,6 @@ void ad_dlord_shieldoff (Ent self)
 	// };
 }
 
-// ad/ad_mon_dlord.qc:109
-void ad_dlord_stand1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_stand1);
-	// void() ad_dlord_stand1=[ $stand1, ad_dlord_stand2] {ad_monster_idle_sound(); ad_ai_stand();};
-	game::self ().state (0.0f, G->ad_dlord_stand2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_dlord.qc:110
-void ad_dlord_stand2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_stand2);
-	// void() ad_dlord_stand2=[ $stand2, ad_dlord_stand3] {ad_ai_stand();};
-	game::self ().state (1.0f, G->ad_dlord_stand3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_dlord.qc:111
-void ad_dlord_stand3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_stand3);
-	// void() ad_dlord_stand3=[ $stand3, ad_dlord_stand4] {ad_ai_stand();};
-	game::self ().state (2.0f, G->ad_dlord_stand4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_dlord.qc:112
-void ad_dlord_stand4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_stand4);
-	// void() ad_dlord_stand4=[ $stand4, ad_dlord_stand5] {ad_ai_stand();};
-	game::self ().state (3.0f, G->ad_dlord_stand5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_dlord.qc:113
-void ad_dlord_stand5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_stand5);
-	// void() ad_dlord_stand5=[ $stand5, ad_dlord_stand6] {ad_ai_stand();};
-	game::self ().state (4.0f, G->ad_dlord_stand6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_dlord.qc:114
-void ad_dlord_stand6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_stand6);
-	// void() ad_dlord_stand6=[ $stand6, ad_dlord_stand7] {ad_ai_stand();};
-	game::self ().state (5.0f, G->ad_dlord_stand7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_dlord.qc:115
-void ad_dlord_stand7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_stand7);
-	// void() ad_dlord_stand7=[ $stand7, ad_dlord_stand8] {ad_ai_stand();};
-	game::self ().state (6.0f, G->ad_dlord_stand8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_dlord.qc:116
-void ad_dlord_stand8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_stand8);
-	// void() ad_dlord_stand8=[ $stand8, ad_dlord_stand9] {ad_ai_stand();};
-	game::self ().state (7.0f, G->ad_dlord_stand9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_dlord.qc:117
-void ad_dlord_stand9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_stand9);
-	// void() ad_dlord_stand9=[ $stand9, ad_dlord_stand1] {ad_ai_stand();};
-	game::self ().state (8.0f, G->ad_dlord_stand1);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_dlord.qc:120
-void ad_dlord_walk1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk1);
-	// void() ad_dlord_walk1 =[ $walk1, ad_dlord_walk2 ] {ad_monster_idle_sound(); ad_ai_walk(2);};
-	game::self ().state (9.0f, G->ad_dlord_walk2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_walk (2.0f);
-}
-
-// ad/ad_mon_dlord.qc:121
-void ad_dlord_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk2);
-	// void() ad_dlord_walk2 =[ $walk2, ad_dlord_walk3 ] {ad_monster_footstep(ad_FALSE);ad_ai_walk(5);};
-	game::self ().state (10.0f, G->ad_dlord_walk3);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_walk (5.0f);
-}
-
-// ad/ad_mon_dlord.qc:122
-void ad_dlord_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk3);
-	// void() ad_dlord_walk3 =[ $walk3, ad_dlord_walk4 ] {ad_ai_walk(5);};
-	game::self ().state (11.0f, G->ad_dlord_walk4);
-	qc::ad_ai_walk (5.0f);
-}
-
-// ad/ad_mon_dlord.qc:123
-void ad_dlord_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk4);
-	// void() ad_dlord_walk4 =[ $walk4, ad_dlord_walk5 ] {ad_ai_walk(4);};
-	game::self ().state (12.0f, G->ad_dlord_walk5);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_dlord.qc:124
-void ad_dlord_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk5);
-	// void() ad_dlord_walk5 =[ $walk5, ad_dlord_walk6 ] {ad_ai_walk(4);};
-	game::self ().state (13.0f, G->ad_dlord_walk6);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_dlord.qc:125
-void ad_dlord_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk6);
-	// void() ad_dlord_walk6 =[ $walk6, ad_dlord_walk7 ] {ad_ai_walk(2);};
-	game::self ().state (14.0f, G->ad_dlord_walk7);
-	qc::ad_ai_walk (2.0f);
-}
-
-// ad/ad_mon_dlord.qc:126
-void ad_dlord_walk7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk7);
-	// void() ad_dlord_walk7 =[ $walk7, ad_dlord_walk8 ] {ad_ai_walk(2);};
-	game::self ().state (15.0f, G->ad_dlord_walk8);
-	qc::ad_ai_walk (2.0f);
-}
-
-// ad/ad_mon_dlord.qc:127
-void ad_dlord_walk8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk8);
-	// void() ad_dlord_walk8 =[ $walk8, ad_dlord_walk9 ] {ad_ai_walk(3);};
-	game::self ().state (16.0f, G->ad_dlord_walk9);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:128
-void ad_dlord_walk9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk9);
-	// void() ad_dlord_walk9 =[ $walk9, ad_dlord_walk10] {ad_ai_walk(3);};
-	game::self ().state (17.0f, G->ad_dlord_walk10);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:129
-void ad_dlord_walk10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk10);
-	// void() ad_dlord_walk10=[ $walk10, ad_dlord_walk11] {ad_ai_walk(4);};
-	game::self ().state (18.0f, G->ad_dlord_walk11);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_dlord.qc:130
-void ad_dlord_walk11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk11);
-	// void() ad_dlord_walk11=[ $walk11, ad_dlord_walk12] {ad_monster_footstep(ad_FALSE); ad_ai_walk(3);};
-	game::self ().state (19.0f, G->ad_dlord_walk12);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:131
-void ad_dlord_walk12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk12);
-	// void() ad_dlord_walk12=[ $walk12, ad_dlord_walk13] {ad_ai_walk(4);};
-	game::self ().state (20.0f, G->ad_dlord_walk13);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_dlord.qc:132
-void ad_dlord_walk13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk13);
-	// void() ad_dlord_walk13=[ $walk13, ad_dlord_walk14] {ad_ai_walk(6);};
-	game::self ().state (21.0f, G->ad_dlord_walk14);
-	qc::ad_ai_walk (6.0f);
-}
-
-// ad/ad_mon_dlord.qc:133
-void ad_dlord_walk14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk14);
-	// void() ad_dlord_walk14=[ $walk14, ad_dlord_walk15] {ad_ai_walk(2);};
-	game::self ().state (22.0f, G->ad_dlord_walk15);
-	qc::ad_ai_walk (2.0f);
-}
-
-// ad/ad_mon_dlord.qc:134
-void ad_dlord_walk15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk15);
-	// void() ad_dlord_walk15=[ $walk15, ad_dlord_walk16] {ad_ai_walk(2);};
-	game::self ().state (23.0f, G->ad_dlord_walk16);
-	qc::ad_ai_walk (2.0f);
-}
-
-// ad/ad_mon_dlord.qc:135
-void ad_dlord_walk16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk16);
-	// void() ad_dlord_walk16=[ $walk16, ad_dlord_walk17] {ad_ai_walk(4);};
-	game::self ().state (24.0f, G->ad_dlord_walk17);
-	qc::ad_ai_walk (4.0f);
-}
-
-// ad/ad_mon_dlord.qc:136
-void ad_dlord_walk17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk17);
-	// void() ad_dlord_walk17=[ $walk17, ad_dlord_walk18] {ad_ai_walk(3);};
-	game::self ().state (25.0f, G->ad_dlord_walk18);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:137
-void ad_dlord_walk18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk18);
-	// void() ad_dlord_walk18=[ $walk18, ad_dlord_walk19] {ad_ai_walk(3);};
-	game::self ().state (26.0f, G->ad_dlord_walk19);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:138
-void ad_dlord_walk19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk19);
-	// void() ad_dlord_walk19=[ $walk19, ad_dlord_walk20] {ad_ai_walk(3);};
-	game::self ().state (27.0f, G->ad_dlord_walk20);
-	qc::ad_ai_walk (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:139
-void ad_dlord_walk20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_walk20);
-	// void() ad_dlord_walk20=[ $walk20, ad_dlord_walk1 ] {ad_ai_walk(2);};
-	game::self ().state (28.0f, G->ad_dlord_walk1);
-	qc::ad_ai_walk (2.0f);
-}
-
 // ad/ad_mon_dlord.qc:149
 void ad_dlord_run (float ad_movespd)
 {
@@ -578,292 +284,6 @@ void ad_dlord_run (float ad_movespd)
 	// self.ad_walkframe = self.ad_walkframe + 1;
 	game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
 	// };
-}
-
-// ad/ad_mon_dlord.qc:177
-void ad_dlord_slow1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow1);
-	// void() ad_dlord_slow1 =[ $walk1, ad_dlord_slow2 ] {self.ad_walkframe=0;ad_dlord_run(3);};
-	game::self ().state (9.0f, G->ad_dlord_slow2);
-	game::self ().set (&qfields::ad_walkframe, 0.0f);
-	qc::ad_dlord_run (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:178
-void ad_dlord_slow2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow2);
-	// void() ad_dlord_slow2 =[ $walk2, ad_dlord_slow3 ] {ad_monster_footstep(ad_FALSE);ad_dlord_run(7.5);};
-	game::self ().state (10.0f, G->ad_dlord_slow3);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_dlord_run (7.5f);
-}
-
-// ad/ad_mon_dlord.qc:179
-void ad_dlord_slow3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow3);
-	// void() ad_dlord_slow3 =[ $walk3, ad_dlord_slow4 ] {ad_dlord_run(7.5);};
-	game::self ().state (11.0f, G->ad_dlord_slow4);
-	qc::ad_dlord_run (7.5f);
-}
-
-// ad/ad_mon_dlord.qc:180
-void ad_dlord_slow4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow4);
-	// void() ad_dlord_slow4 =[ $walk4, ad_dlord_slow5 ] {ad_dlord_run(6);};
-	game::self ().state (12.0f, G->ad_dlord_slow5);
-	qc::ad_dlord_run (6.0f);
-}
-
-// ad/ad_mon_dlord.qc:181
-void ad_dlord_slow5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow5);
-	// void() ad_dlord_slow5 =[ $walk5, ad_dlord_slow6 ] {ad_dlord_run(6);};
-	game::self ().state (13.0f, G->ad_dlord_slow6);
-	qc::ad_dlord_run (6.0f);
-}
-
-// ad/ad_mon_dlord.qc:182
-void ad_dlord_slow6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow6);
-	// void() ad_dlord_slow6 =[ $walk6, ad_dlord_slow7 ] {ad_dlord_run(3);};
-	game::self ().state (14.0f, G->ad_dlord_slow7);
-	qc::ad_dlord_run (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:183
-void ad_dlord_slow7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow7);
-	// void() ad_dlord_slow7 =[ $walk7, ad_dlord_slow8 ] {ad_dlord_run(3);};
-	game::self ().state (15.0f, G->ad_dlord_slow8);
-	qc::ad_dlord_run (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:184
-void ad_dlord_slow8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow8);
-	// void() ad_dlord_slow8 =[ $walk8, ad_dlord_slow9 ] {ad_dlord_run(4.6);};
-	game::self ().state (16.0f, G->ad_dlord_slow9);
-	qc::ad_dlord_run (4.5999999f);
-}
-
-// ad/ad_mon_dlord.qc:185
-void ad_dlord_slow9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow9);
-	// void() ad_dlord_slow9 =[ $walk9, ad_dlord_slow10] {ad_dlord_run(4.5);};
-	game::self ().state (17.0f, G->ad_dlord_slow10);
-	qc::ad_dlord_run (4.5f);
-}
-
-// ad/ad_mon_dlord.qc:186
-void ad_dlord_slow10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow10);
-	// void() ad_dlord_slow10=[ $walk10, ad_dlord_slow11] {ad_dlord_run(6);};
-	game::self ().state (18.0f, G->ad_dlord_slow11);
-	qc::ad_dlord_run (6.0f);
-}
-
-// ad/ad_mon_dlord.qc:187
-void ad_dlord_slow11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow11);
-	// void() ad_dlord_slow11=[ $walk11, ad_dlord_slow12] {ad_monster_footstep(ad_FALSE); ad_dlord_run(4.5);};
-	game::self ().state (19.0f, G->ad_dlord_slow12);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_dlord_run (4.5f);
-}
-
-// ad/ad_mon_dlord.qc:188
-void ad_dlord_slow12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow12);
-	// void() ad_dlord_slow12=[ $walk12, ad_dlord_slow13] {ad_dlord_run(6);};
-	game::self ().state (20.0f, G->ad_dlord_slow13);
-	qc::ad_dlord_run (6.0f);
-}
-
-// ad/ad_mon_dlord.qc:189
-void ad_dlord_slow13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow13);
-	// void() ad_dlord_slow13=[ $walk13, ad_dlord_slow14] {ad_dlord_run(9);};
-	game::self ().state (21.0f, G->ad_dlord_slow14);
-	qc::ad_dlord_run (9.0f);
-}
-
-// ad/ad_mon_dlord.qc:190
-void ad_dlord_slow14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow14);
-	// void() ad_dlord_slow14=[ $walk14, ad_dlord_slow15] {ad_dlord_run(3);};
-	game::self ().state (22.0f, G->ad_dlord_slow15);
-	qc::ad_dlord_run (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:191
-void ad_dlord_slow15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow15);
-	// void() ad_dlord_slow15=[ $walk15, ad_dlord_slow16] {ad_dlord_run(3);};
-	game::self ().state (23.0f, G->ad_dlord_slow16);
-	qc::ad_dlord_run (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:192
-void ad_dlord_slow16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow16);
-	// void() ad_dlord_slow16=[ $walk16, ad_dlord_slow17] {ad_dlord_run(6);};
-	game::self ().state (24.0f, G->ad_dlord_slow17);
-	qc::ad_dlord_run (6.0f);
-}
-
-// ad/ad_mon_dlord.qc:193
-void ad_dlord_slow17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow17);
-	// void() ad_dlord_slow17=[ $walk17, ad_dlord_slow18] {ad_dlord_run(4.5);};
-	game::self ().state (25.0f, G->ad_dlord_slow18);
-	qc::ad_dlord_run (4.5f);
-}
-
-// ad/ad_mon_dlord.qc:194
-void ad_dlord_slow18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow18);
-	// void() ad_dlord_slow18=[ $walk18, ad_dlord_slow19] {ad_dlord_run(4.5);};
-	game::self ().state (26.0f, G->ad_dlord_slow19);
-	qc::ad_dlord_run (4.5f);
-}
-
-// ad/ad_mon_dlord.qc:195
-void ad_dlord_slow19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow19);
-	// void() ad_dlord_slow19=[ $walk19, ad_dlord_slow20] {ad_dlord_run(4.5);};
-	game::self ().state (27.0f, G->ad_dlord_slow20);
-	qc::ad_dlord_run (4.5f);
-}
-
-// ad/ad_mon_dlord.qc:196
-void ad_dlord_slow20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_slow20);
-	// void() ad_dlord_slow20=[ $walk20, ad_dlord_slow1 ] {ad_dlord_run(3);};
-	game::self ().state (28.0f, G->ad_dlord_slow1);
-	qc::ad_dlord_run (3.0f);
-}
-
-// ad/ad_mon_dlord.qc:200
-void ad_dlord_fast1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_fast1);
-	// void() ad_dlord_fast1 =[ $run1, ad_dlord_fast2 ] {self.ad_walkframe=0;ad_dlord_run(20);};
-	game::self ().state (29.0f, G->ad_dlord_fast2);
-	game::self ().set (&qfields::ad_walkframe, 0.0f);
-	qc::ad_dlord_run (20.0f);
-}
-
-// ad/ad_mon_dlord.qc:201
-void ad_dlord_fast2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_fast2);
-	// void() ad_dlord_fast2 =[ $run2, ad_dlord_fast3 ] {ad_monster_footstep(ad_FALSE); ad_dlord_run(25);};
-	game::self ().state (30.0f, G->ad_dlord_fast3);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_dlord_run (25.0f);
-}
-
-// ad/ad_mon_dlord.qc:202
-void ad_dlord_fast3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_fast3);
-	// void() ad_dlord_fast3 =[ $run3, ad_dlord_fast4 ] {ad_dlord_run(18);};
-	game::self ().state (31.0f, G->ad_dlord_fast4);
-	qc::ad_dlord_run (18.0f);
-}
-
-// ad/ad_mon_dlord.qc:203
-void ad_dlord_fast4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_fast4);
-	// void() ad_dlord_fast4 =[ $run4, ad_dlord_fast5 ] {ad_dlord_run(16);};
-	game::self ().state (32.0f, G->ad_dlord_fast5);
-	qc::ad_dlord_run (16.0f);
-}
-
-// ad/ad_mon_dlord.qc:204
-void ad_dlord_fast5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_fast5);
-	// void() ad_dlord_fast5 =[ $run5, ad_dlord_fast6 ] {ad_dlord_run(14);};
-	game::self ().state (33.0f, G->ad_dlord_fast6);
-	qc::ad_dlord_run (14.0f);
-}
-
-// ad/ad_mon_dlord.qc:205
-void ad_dlord_fast6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_fast6);
-	// void() ad_dlord_fast6 =[ $run6, ad_dlord_fast7 ] {ad_monster_footstep(ad_FALSE); ad_dlord_run(25);};
-	game::self ().state (34.0f, G->ad_dlord_fast7);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_dlord_run (25.0f);
-}
-
-// ad/ad_mon_dlord.qc:206
-void ad_dlord_fast7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_fast7);
-	// void() ad_dlord_fast7 =[ $run7, ad_dlord_fast8 ] {ad_dlord_run(21);};
-	game::self ().state (35.0f, G->ad_dlord_fast8);
-	qc::ad_dlord_run (21.0f);
-}
-
-// ad/ad_mon_dlord.qc:207
-void ad_dlord_fast8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_fast8);
-	// void() ad_dlord_fast8 =[ $run8, ad_dlord_fast1 ] {ad_dlord_run(13);};
-	game::self ().state (36.0f, G->ad_dlord_fast1);
-	qc::ad_dlord_run (13.0f);
 }
 
 // ad/ad_mon_dlord.qc:213
@@ -939,75 +359,12 @@ void ad_dlord_lightning (float ad_zoffset)
 	// };
 }
 
-// ad/ad_mon_dlord.qc:253
-void ad_dlord_magica1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica1);
-	// void() ad_dlord_magica1 =[ $magica1, ad_dlord_magica2 ] {ad_ai_face();ad_dlord_shieldoff();};
-	self.state (79.0f, G->ad_dlord_magica2);
-	qc::ad_ai_face (self);
-	qc::ad_dlord_shieldoff (self);
-}
-
-// ad/ad_mon_dlord.qc:254
-void ad_dlord_magica2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica2);
-	// void() ad_dlord_magica2 =[ $magica2, ad_dlord_magica3 ] {ad_ai_face();};
-	self.state (80.0f, G->ad_dlord_magica3);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_dlord.qc:255
-void ad_dlord_magica3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica3);
-	// void() ad_dlord_magica3 =[ $magica3, ad_dlord_magica4 ] {ad_ai_face();};
-	self.state (81.0f, G->ad_dlord_magica4);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_dlord.qc:256
-void ad_dlord_magica4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica4);
-	// void() ad_dlord_magica4 =[ $magica4, ad_dlord_magica5 ] {ad_ai_face();};
-	self.state (82.0f, G->ad_dlord_magica5);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_dlord.qc:257
-void ad_dlord_magica5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica5);
-	// void() ad_dlord_magica5 =[ $magica5, ad_dlord_magica6 ] {ad_ai_face();};
-	self.state (83.0f, G->ad_dlord_magica6);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_dlord.qc:258
-void ad_dlord_magica6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica6);
-	// void() ad_dlord_magica6 =[ $magica6, ad_dlord_magica7 ] {ad_ai_face();};
-	self.state (84.0f, G->ad_dlord_magica7);
-	qc::ad_ai_face (self);
-}
-
 // ad/ad_mon_dlord.qc:259
-void ad_dlord_magica7 ()
+static void ad_dlord_magica7_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica7);
-	bool t0;
 	// void() ad_dlord_magica7 =[ $magica7, ad_dlord_magica8 ] {
-	game::self ().state (85.0f, G->ad_dlord_magica8);
+	bool t0;
 	// if (VR_AimCone_Wait(ad_dlord_magica7, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_dlord_magica7, G->TRUE_) != 0.0f;
 	if (t0)
@@ -1020,77 +377,15 @@ void ad_dlord_magica7 ()
 	qc::ad_dlord_lightning (40.0f);
 }
 
-// ad/ad_mon_dlord.qc:264
-void ad_dlord_magica8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica8);
-	// void() ad_dlord_magica8 =[ $magica8, ad_dlord_magica9 ] {ad_dlord_lightning(25);};
-	game::self ().state (86.0f, G->ad_dlord_magica9);
-	qc::ad_dlord_lightning (25.0f);
-}
-
-// ad/ad_mon_dlord.qc:265
-void ad_dlord_magica9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica9);
-	// void() ad_dlord_magica9 =[ $magica9, ad_dlord_magica10 ] {ad_dlord_lightning(0);};
-	game::self ().state (87.0f, G->ad_dlord_magica10);
-	qc::ad_dlord_lightning (0.0f);
-}
-
-// ad/ad_mon_dlord.qc:266
-void ad_dlord_magica10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica10);
-	// void() ad_dlord_magica10 =[ $magica10, ad_dlord_magica11 ] {ad_dlord_lightning(-20);};
-	game::self ().state (88.0f, G->ad_dlord_magica11);
-	qc::ad_dlord_lightning (-20.0f);
-}
-
-// ad/ad_mon_dlord.qc:267
-void ad_dlord_magica11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica11);
-	// void() ad_dlord_magica11 =[ $magica11, ad_dlord_magica12 ] {ad_dlord_lightning(-24);};
-	game::self ().state (89.0f, G->ad_dlord_magica12);
-	qc::ad_dlord_lightning (-24.0f);
-}
-
 // ad/ad_mon_dlord.qc:268
-void ad_dlord_magica12 ()
+static void ad_dlord_magica12_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica12);
 	// void() ad_dlord_magica12 =[ $magica12, ad_dlord_magica13 ] {if (ad_skill == ad_SKILL_NIGHTMARE) ad_dlord_lightning(-14);};
-	game::self ().state (90.0f, G->ad_dlord_magica13);
 	if (G->ad_skill == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		qc::ad_dlord_lightning (-14.0f);
 	}
-}
-
-// ad/ad_mon_dlord.qc:269
-void ad_dlord_magica13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica13);
-	// void() ad_dlord_magica13 =[ $magica13, ad_dlord_magica14 ] {ad_ai_face();};
-	self.state (91.0f, G->ad_dlord_magica14);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_dlord.qc:270
-void ad_dlord_magica14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magica14);
-	// void() ad_dlord_magica14 =[ $magica14, ad_dlord_slow1 ] {ad_ai_face();};
-	self.state (92.0f, G->ad_dlord_slow1);
-	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dlord.qc:276
@@ -1191,13 +486,10 @@ void ad_dlord_attackb (Ent self)
 }
 
 // ad/ad_mon_dlord.qc:342
-void ad_dlord_magicb1 (Ent self)
+static void ad_dlord_magicb1_act (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb1);
-	glm::vec3 v0;
 	// void() ad_dlord_magicb1 = [ $magicb1, ad_dlord_magicb2 ] {
-	self.state (93.0f, G->ad_dlord_magicb2);
+	glm::vec3 v0;
 	// self.ad_attack_track = self.enemy.origin;
 	v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
@@ -1209,85 +501,13 @@ void ad_dlord_magicb1 (Ent self)
 	// };
 }
 
-// ad/ad_mon_dlord.qc:347
-void ad_dlord_magicb2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb2);
-	// void() ad_dlord_magicb2 = [ $magicb2, ad_dlord_magicb3 ] {ad_ai_trackenemy();};
-	self.state (94.0f, G->ad_dlord_magicb3);
-	qc::ad_ai_trackenemy (self);
-}
-
-// ad/ad_mon_dlord.qc:348
-void ad_dlord_magicb3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb3);
-	// void() ad_dlord_magicb3 = [ $magicb3, ad_dlord_magicb4 ] {ad_ai_trackenemy();};
-	self.state (95.0f, G->ad_dlord_magicb4);
-	qc::ad_ai_trackenemy (self);
-}
-
-// ad/ad_mon_dlord.qc:349
-void ad_dlord_magicb4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb4);
-	// void() ad_dlord_magicb4 = [ $magicb4, ad_dlord_magicb5 ] {ad_ai_trackenemy();};
-	self.state (96.0f, G->ad_dlord_magicb5);
-	qc::ad_ai_trackenemy (self);
-}
-
-// ad/ad_mon_dlord.qc:350
-void ad_dlord_magicb5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb5);
-	// void() ad_dlord_magicb5 = [ $magicb5, ad_dlord_magicb6 ] {ad_ai_trackenemy();};
-	self.state (97.0f, G->ad_dlord_magicb6);
-	qc::ad_ai_trackenemy (self);
-}
-
-// ad/ad_mon_dlord.qc:351
-void ad_dlord_magicb6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb6);
-	// void() ad_dlord_magicb6 = [ $magicb6, ad_dlord_magicb7 ] {ad_ai_trackenemy();};
-	self.state (98.0f, G->ad_dlord_magicb7);
-	qc::ad_ai_trackenemy (self);
-}
-
-// ad/ad_mon_dlord.qc:352
-void ad_dlord_magicb7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb7);
-	// void() ad_dlord_magicb7 = [ $magicb7, ad_dlord_magicb8 ] {ad_ai_trackenemy();};
-	self.state (99.0f, G->ad_dlord_magicb8);
-	qc::ad_ai_trackenemy (self);
-}
-
-// ad/ad_mon_dlord.qc:353
-void ad_dlord_magicb8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb8);
-	// void() ad_dlord_magicb8 = [ $magicb8, ad_dlord_magicb9 ] {ad_ai_trackenemy();};
-	self.state (100.0f, G->ad_dlord_magicb9);
-	qc::ad_ai_trackenemy (self);
-}
-
 // ad/ad_mon_dlord.qc:354
-void ad_dlord_magicb9 (Ent self)
+static void ad_dlord_magicb9_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb9);
+	// void() ad_dlord_magicb9 = [ $magicb9, ad_dlord_magicb10] {
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
-	// void() ad_dlord_magicb9 = [ $magicb9, ad_dlord_magicb10] {
-	game::self ().state (101.0f, G->ad_dlord_magicb10);
 	// if (VR_AimCone_Wait(ad_dlord_magicb9, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	t0 = qc::VR_AimCone_Wait (self, G->ad_dlord_magicb9, G->TRUE_) != 0.0f;
 	if (QI (t0))
@@ -1325,88 +545,6 @@ void ad_dlord_magicb9 (Ent self)
 	}
 }
 
-// ad/ad_mon_dlord.qc:372
-void ad_dlord_magicb10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb10);
-	// void() ad_dlord_magicb10 = [ $magicb10, ad_dlord_magicb11 ] {};
-	game::self ().state (102.0f, G->ad_dlord_magicb11);
-}
-
-// ad/ad_mon_dlord.qc:373
-void ad_dlord_magicb11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb11);
-	// void() ad_dlord_magicb11 = [ $magicb11, ad_dlord_magicb12 ] {};
-	game::self ().state (103.0f, G->ad_dlord_magicb12);
-}
-
-// ad/ad_mon_dlord.qc:374
-void ad_dlord_magicb12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb12);
-	// void() ad_dlord_magicb12 = [ $magicb12, ad_dlord_magicb13 ] {};
-	game::self ().state (104.0f, G->ad_dlord_magicb13);
-}
-
-// ad/ad_mon_dlord.qc:375
-void ad_dlord_magicb13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_magicb13);
-	// void() ad_dlord_magicb13 = [ $magicb13, ad_dlord_slow1 ] {ad_ai_face();};
-	self.state (105.0f, G->ad_dlord_slow1);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_dlord.qc:378
-void ad_dlord_pain1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_pain1);
-	// void() ad_dlord_pain1 =[ $pain1, ad_dlord_pain2 ] {};
-	game::self ().state (37.0f, G->ad_dlord_pain2);
-}
-
-// ad/ad_mon_dlord.qc:379
-void ad_dlord_pain2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_pain2);
-	// void() ad_dlord_pain2 =[ $pain2, ad_dlord_pain3 ] {};
-	game::self ().state (38.0f, G->ad_dlord_pain3);
-}
-
-// ad/ad_mon_dlord.qc:380
-void ad_dlord_pain3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_pain3);
-	// void() ad_dlord_pain3 =[ $pain3, ad_dlord_pain4 ] {};
-	game::self ().state (39.0f, G->ad_dlord_pain4);
-}
-
-// ad/ad_mon_dlord.qc:381
-void ad_dlord_pain4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_pain4);
-	// void() ad_dlord_pain4 =[ $pain4, ad_dlord_pain5 ] {};
-	game::self ().state (40.0f, G->ad_dlord_pain5);
-}
-
-// ad/ad_mon_dlord.qc:382
-void ad_dlord_pain5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_pain5);
-	// void() ad_dlord_pain5 =[ $pain5, ad_dlord_slow1 ] {};
-	game::self ().state (41.0f, G->ad_dlord_slow1);
-}
-
 // ad/ad_mon_dlord.qc:386
 void ad_dlord_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
@@ -1422,7 +560,7 @@ void ad_dlord_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_pain_check == 1) ad_dlord_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
-			qc::ad_dlord_pain1 ();
+			game::playFrame (G->ad_dlord_pain1);
 			// };
 			return;
 		}
@@ -1434,216 +572,10 @@ void ad_dlord_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_dlord_pain1 ();
-			qc::ad_dlord_pain1 ();
+			game::playFrame (G->ad_dlord_pain1);
 		}
 		// };
 	}
-}
-
-// ad/ad_mon_dlord.qc:404
-void ad_dlord_die1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die1);
-	// void() ad_dlord_die1 =[ $death1, ad_dlord_die2 ] {ad_ai_forward(10);};
-	self.state (42.0f, G->ad_dlord_die2);
-	qc::ad_ai_forward (self, 10.0f);
-}
-
-// ad/ad_mon_dlord.qc:405
-void ad_dlord_die2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die2);
-	// void() ad_dlord_die2 =[ $death2, ad_dlord_die3 ] {ad_monster_check_gib();ad_ai_forward(8);};
-	game::self ().state (43.0f, G->ad_dlord_die3);
-	qc::ad_monster_check_gib ();
-	qc::ad_ai_forward (game::self (), 8.0f);
-}
-
-// ad/ad_mon_dlord.qc:406
-void ad_dlord_die3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die3);
-	// void() ad_dlord_die3 =[ $death3, ad_dlord_die4 ] {ad_monster_check_gib();
-	game::self ().state (44.0f, G->ad_dlord_die4);
-	qc::ad_monster_check_gib ();
-	// self.solid = ad_SOLID_NOT; ad_ai_forward(7);};
-	game::self ().set (&qfields::solid, 0.0f);
-	qc::ad_ai_forward (game::self (), 7.0f);
-}
-
-// ad/ad_mon_dlord.qc:408
-void ad_dlord_die4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die4);
-	// void() ad_dlord_die4 =[ $death4, ad_dlord_die5 ] {};
-	game::self ().state (45.0f, G->ad_dlord_die5);
-}
-
-// ad/ad_mon_dlord.qc:409
-void ad_dlord_die5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die5);
-	// void() ad_dlord_die5 =[ $death5, ad_dlord_die6 ] {};
-	game::self ().state (46.0f, G->ad_dlord_die6);
-}
-
-// ad/ad_mon_dlord.qc:410
-void ad_dlord_die6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die6);
-	// void() ad_dlord_die6 =[ $death6, ad_dlord_die7 ] {};
-	game::self ().state (47.0f, G->ad_dlord_die7);
-}
-
-// ad/ad_mon_dlord.qc:411
-void ad_dlord_die7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die7);
-	// void() ad_dlord_die7 =[ $death7, ad_dlord_die8 ] {};
-	game::self ().state (48.0f, G->ad_dlord_die8);
-}
-
-// ad/ad_mon_dlord.qc:412
-void ad_dlord_die8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die8);
-	// void() ad_dlord_die8 =[ $death8, ad_dlord_die9 ] {ad_ai_forward(10);};
-	self.state (49.0f, G->ad_dlord_die9);
-	qc::ad_ai_forward (self, 10.0f);
-}
-
-// ad/ad_mon_dlord.qc:413
-void ad_dlord_die9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die9);
-	// void() ad_dlord_die9 =[ $death9, ad_dlord_die10 ] {ad_ai_forward(11);};
-	self.state (50.0f, G->ad_dlord_die10);
-	qc::ad_ai_forward (self, 11.0f);
-}
-
-// ad/ad_mon_dlord.qc:414
-void ad_dlord_die10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die10);
-	// void() ad_dlord_die10 =[ $death10, ad_dlord_die11 ] {};
-	game::self ().state (51.0f, G->ad_dlord_die11);
-}
-
-// ad/ad_mon_dlord.qc:415
-void ad_dlord_die11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die11);
-	// void() ad_dlord_die11 =[ $death11, ad_dlord_die12 ] {ad_monster_death_postcheck();};
-	self.state (52.0f, G->ad_dlord_die12);
-	qc::ad_monster_death_postcheck (self);
-}
-
-// ad/ad_mon_dlord.qc:416
-void ad_dlord_die12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die12);
-	// void() ad_dlord_die12 =[ $death12, ad_dlord_die12 ] {ad_monster_deadbody_check();};
-	self.state (53.0f, G->ad_dlord_die12);
-	qc::ad_monster_deadbody_check (self);
-}
-
-// ad/ad_mon_dlord.qc:419
-void ad_dlord_dieb1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_dieb1);
-	// void() ad_dlord_dieb1 =[ $deathb1, ad_dlord_dieb2 ] {};
-	game::self ().state (54.0f, G->ad_dlord_dieb2);
-}
-
-// ad/ad_mon_dlord.qc:420
-void ad_dlord_dieb2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_dieb2);
-	// void() ad_dlord_dieb2 =[ $deathb2, ad_dlord_dieb3 ] {ad_monster_check_gib();};
-	game::self ().state (55.0f, G->ad_dlord_dieb3);
-	qc::ad_monster_check_gib ();
-}
-
-// ad/ad_mon_dlord.qc:421
-void ad_dlord_dieb3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_dieb3);
-	// void() ad_dlord_dieb3 =[ $deathb3, ad_dlord_dieb4 ] {ad_monster_check_gib();
-	game::self ().state (56.0f, G->ad_dlord_dieb4);
-	qc::ad_monster_check_gib ();
-	// self.solid = ad_SOLID_NOT;};
-	game::self ().set (&qfields::solid, 0.0f);
-}
-
-// ad/ad_mon_dlord.qc:423
-void ad_dlord_dieb4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_dieb4);
-	// void() ad_dlord_dieb4 =[ $deathb4, ad_dlord_dieb5 ] {};
-	game::self ().state (57.0f, G->ad_dlord_dieb5);
-}
-
-// ad/ad_mon_dlord.qc:424
-void ad_dlord_dieb5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_dieb5);
-	// void() ad_dlord_dieb5 =[ $deathb5, ad_dlord_dieb6 ] {};
-	game::self ().state (58.0f, G->ad_dlord_dieb6);
-}
-
-// ad/ad_mon_dlord.qc:425
-void ad_dlord_dieb6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_dieb6);
-	// void() ad_dlord_dieb6 =[ $deathb6, ad_dlord_dieb7 ] {};
-	game::self ().state (59.0f, G->ad_dlord_dieb7);
-}
-
-// ad/ad_mon_dlord.qc:426
-void ad_dlord_dieb7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_dieb7);
-	// void() ad_dlord_dieb7 =[ $deathb7, ad_dlord_dieb8 ] {};
-	game::self ().state (60.0f, G->ad_dlord_dieb8);
-}
-
-// ad/ad_mon_dlord.qc:427
-void ad_dlord_dieb8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_dieb8);
-	// void() ad_dlord_dieb8 =[ $deathb8, ad_dlord_dieb9 ] {ad_monster_death_postcheck();};
-	self.state (61.0f, G->ad_dlord_dieb9);
-	qc::ad_monster_death_postcheck (self);
-}
-
-// ad/ad_mon_dlord.qc:428
-void ad_dlord_dieb9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_dieb9);
-	// void() ad_dlord_dieb9 =[ $deathb9, ad_dlord_dieb9 ] {ad_monster_deadbody_check();};
-	self.state (62.0f, G->ad_dlord_dieb9);
-	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_dlord.qc:432
@@ -1663,12 +595,12 @@ void ad_dlord_die ()
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
 		{
-			qc::ad_dlord_die1 (game::self ());
+			game::playFrame (G->ad_dlord_die1);
 			// };
 			return;
 		}
 		// else ad_dlord_dieb1 ();    // Backward - standard
-		qc::ad_dlord_dieb1 ();
+		game::playFrame (G->ad_dlord_dieb1);
 	}
 	// };
 }
@@ -1847,6 +779,141 @@ void ad_monster_death_lord ()
 	qc::ad_monster_start ();
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_dlord[] = {
+	// ad/ad_mon_dlord.qc:109
+	{fnum::ad_dlord_stand1, 0, fnum::ad_dlord_stand2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_stand (); }}, // $stand1
+	{fnum::ad_dlord_stand2, 1, fnum::ad_dlord_stand3, [] (Ent) { qc::ad_ai_stand (); }}, // $stand2
+	{fnum::ad_dlord_stand3, 2, fnum::ad_dlord_stand4, [] (Ent) { qc::ad_ai_stand (); }}, // $stand3
+	{fnum::ad_dlord_stand4, 3, fnum::ad_dlord_stand5, [] (Ent) { qc::ad_ai_stand (); }}, // $stand4
+	{fnum::ad_dlord_stand5, 4, fnum::ad_dlord_stand6, [] (Ent) { qc::ad_ai_stand (); }}, // $stand5
+	{fnum::ad_dlord_stand6, 5, fnum::ad_dlord_stand7, [] (Ent) { qc::ad_ai_stand (); }}, // $stand6
+	{fnum::ad_dlord_stand7, 6, fnum::ad_dlord_stand8, [] (Ent) { qc::ad_ai_stand (); }}, // $stand7
+	{fnum::ad_dlord_stand8, 7, fnum::ad_dlord_stand9, [] (Ent) { qc::ad_ai_stand (); }}, // $stand8
+	{fnum::ad_dlord_stand9, 8, fnum::ad_dlord_stand1, [] (Ent) { qc::ad_ai_stand (); }}, // $stand9
+
+	// ad/ad_mon_dlord.qc:120
+	{fnum::ad_dlord_walk1, 9, fnum::ad_dlord_walk2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (2.0f); }}, // $walk1
+	{fnum::ad_dlord_walk2, 10, fnum::ad_dlord_walk3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (5.0f); }}, // $walk2
+	{fnum::ad_dlord_walk3, 11, fnum::ad_dlord_walk4, [] (Ent) { qc::ad_ai_walk (5.0f); }}, // $walk3
+	{fnum::ad_dlord_walk4, 12, fnum::ad_dlord_walk5, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk4
+	{fnum::ad_dlord_walk5, 13, fnum::ad_dlord_walk6, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk5
+	{fnum::ad_dlord_walk6, 14, fnum::ad_dlord_walk7, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk6
+	{fnum::ad_dlord_walk7, 15, fnum::ad_dlord_walk8, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk7
+	{fnum::ad_dlord_walk8, 16, fnum::ad_dlord_walk9, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk8
+	{fnum::ad_dlord_walk9, 17, fnum::ad_dlord_walk10, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk9
+	{fnum::ad_dlord_walk10, 18, fnum::ad_dlord_walk11, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk10
+	{fnum::ad_dlord_walk11, 19, fnum::ad_dlord_walk12, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (3.0f); }}, // $walk11
+	{fnum::ad_dlord_walk12, 20, fnum::ad_dlord_walk13, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk12
+	{fnum::ad_dlord_walk13, 21, fnum::ad_dlord_walk14, [] (Ent) { qc::ad_ai_walk (6.0f); }}, // $walk13
+	{fnum::ad_dlord_walk14, 22, fnum::ad_dlord_walk15, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk14
+	{fnum::ad_dlord_walk15, 23, fnum::ad_dlord_walk16, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk15
+	{fnum::ad_dlord_walk16, 24, fnum::ad_dlord_walk17, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk16
+	{fnum::ad_dlord_walk17, 25, fnum::ad_dlord_walk18, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk17
+	{fnum::ad_dlord_walk18, 26, fnum::ad_dlord_walk19, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk18
+	{fnum::ad_dlord_walk19, 27, fnum::ad_dlord_walk20, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk19
+	{fnum::ad_dlord_walk20, 28, fnum::ad_dlord_walk1, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk20
+
+	// ad/ad_mon_dlord.qc:177
+	{fnum::ad_dlord_slow1, 9, fnum::ad_dlord_slow2, [] (Ent self) { self.set (&qfields::ad_walkframe, 0.0f); qc::ad_dlord_run (3.0f); }}, // $walk1
+	{fnum::ad_dlord_slow2, 10, fnum::ad_dlord_slow3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_dlord_run (7.5f); }}, // $walk2
+	{fnum::ad_dlord_slow3, 11, fnum::ad_dlord_slow4, [] (Ent) { qc::ad_dlord_run (7.5f); }}, // $walk3
+	{fnum::ad_dlord_slow4, 12, fnum::ad_dlord_slow5, [] (Ent) { qc::ad_dlord_run (6.0f); }}, // $walk4
+	{fnum::ad_dlord_slow5, 13, fnum::ad_dlord_slow6, [] (Ent) { qc::ad_dlord_run (6.0f); }}, // $walk5
+	{fnum::ad_dlord_slow6, 14, fnum::ad_dlord_slow7, [] (Ent) { qc::ad_dlord_run (3.0f); }}, // $walk6
+	{fnum::ad_dlord_slow7, 15, fnum::ad_dlord_slow8, [] (Ent) { qc::ad_dlord_run (3.0f); }}, // $walk7
+	{fnum::ad_dlord_slow8, 16, fnum::ad_dlord_slow9, [] (Ent) { qc::ad_dlord_run (4.5999999f); }}, // $walk8
+	{fnum::ad_dlord_slow9, 17, fnum::ad_dlord_slow10, [] (Ent) { qc::ad_dlord_run (4.5f); }}, // $walk9
+	{fnum::ad_dlord_slow10, 18, fnum::ad_dlord_slow11, [] (Ent) { qc::ad_dlord_run (6.0f); }}, // $walk10
+	{fnum::ad_dlord_slow11, 19, fnum::ad_dlord_slow12, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_dlord_run (4.5f); }}, // $walk11
+	{fnum::ad_dlord_slow12, 20, fnum::ad_dlord_slow13, [] (Ent) { qc::ad_dlord_run (6.0f); }}, // $walk12
+	{fnum::ad_dlord_slow13, 21, fnum::ad_dlord_slow14, [] (Ent) { qc::ad_dlord_run (9.0f); }}, // $walk13
+	{fnum::ad_dlord_slow14, 22, fnum::ad_dlord_slow15, [] (Ent) { qc::ad_dlord_run (3.0f); }}, // $walk14
+	{fnum::ad_dlord_slow15, 23, fnum::ad_dlord_slow16, [] (Ent) { qc::ad_dlord_run (3.0f); }}, // $walk15
+	{fnum::ad_dlord_slow16, 24, fnum::ad_dlord_slow17, [] (Ent) { qc::ad_dlord_run (6.0f); }}, // $walk16
+	{fnum::ad_dlord_slow17, 25, fnum::ad_dlord_slow18, [] (Ent) { qc::ad_dlord_run (4.5f); }}, // $walk17
+	{fnum::ad_dlord_slow18, 26, fnum::ad_dlord_slow19, [] (Ent) { qc::ad_dlord_run (4.5f); }}, // $walk18
+	{fnum::ad_dlord_slow19, 27, fnum::ad_dlord_slow20, [] (Ent) { qc::ad_dlord_run (4.5f); }}, // $walk19
+	{fnum::ad_dlord_slow20, 28, fnum::ad_dlord_slow1, [] (Ent) { qc::ad_dlord_run (3.0f); }}, // $walk20
+
+	// ad/ad_mon_dlord.qc:200
+	{fnum::ad_dlord_fast1, 29, fnum::ad_dlord_fast2, [] (Ent self) { self.set (&qfields::ad_walkframe, 0.0f); qc::ad_dlord_run (20.0f); }}, // $run1
+	{fnum::ad_dlord_fast2, 30, fnum::ad_dlord_fast3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_dlord_run (25.0f); }}, // $run2
+	{fnum::ad_dlord_fast3, 31, fnum::ad_dlord_fast4, [] (Ent) { qc::ad_dlord_run (18.0f); }}, // $run3
+	{fnum::ad_dlord_fast4, 32, fnum::ad_dlord_fast5, [] (Ent) { qc::ad_dlord_run (16.0f); }}, // $run4
+	{fnum::ad_dlord_fast5, 33, fnum::ad_dlord_fast6, [] (Ent) { qc::ad_dlord_run (14.0f); }}, // $run5
+	{fnum::ad_dlord_fast6, 34, fnum::ad_dlord_fast7, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_dlord_run (25.0f); }}, // $run6
+	{fnum::ad_dlord_fast7, 35, fnum::ad_dlord_fast8, [] (Ent) { qc::ad_dlord_run (21.0f); }}, // $run7
+	{fnum::ad_dlord_fast8, 36, fnum::ad_dlord_fast1, [] (Ent) { qc::ad_dlord_run (13.0f); }}, // $run8
+
+	// ad/ad_mon_dlord.qc:253
+	{fnum::ad_dlord_magica1, 79, fnum::ad_dlord_magica2, [] (Ent self) { qc::ad_ai_face (self); qc::ad_dlord_shieldoff (self); }}, // $magica1
+	{fnum::ad_dlord_magica2, 80, fnum::ad_dlord_magica3, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica2
+	{fnum::ad_dlord_magica3, 81, fnum::ad_dlord_magica4, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica3
+	{fnum::ad_dlord_magica4, 82, fnum::ad_dlord_magica5, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica4
+	{fnum::ad_dlord_magica5, 83, fnum::ad_dlord_magica6, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica5
+	{fnum::ad_dlord_magica6, 84, fnum::ad_dlord_magica7, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica6
+	{fnum::ad_dlord_magica7, 85, fnum::ad_dlord_magica8, ad_dlord_magica7_act}, // $magica7
+	{fnum::ad_dlord_magica8, 86, fnum::ad_dlord_magica9, [] (Ent) { qc::ad_dlord_lightning (25.0f); }}, // $magica8
+	{fnum::ad_dlord_magica9, 87, fnum::ad_dlord_magica10, [] (Ent) { qc::ad_dlord_lightning (0.0f); }}, // $magica9
+	{fnum::ad_dlord_magica10, 88, fnum::ad_dlord_magica11, [] (Ent) { qc::ad_dlord_lightning (-20.0f); }}, // $magica10
+	{fnum::ad_dlord_magica11, 89, fnum::ad_dlord_magica12, [] (Ent) { qc::ad_dlord_lightning (-24.0f); }}, // $magica11
+	{fnum::ad_dlord_magica12, 90, fnum::ad_dlord_magica13, ad_dlord_magica12_act}, // $magica12
+	{fnum::ad_dlord_magica13, 91, fnum::ad_dlord_magica14, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica13
+	{fnum::ad_dlord_magica14, 92, fnum::ad_dlord_slow1, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica14
+
+	// ad/ad_mon_dlord.qc:342
+	{fnum::ad_dlord_magicb1, 93, fnum::ad_dlord_magicb2, ad_dlord_magicb1_act}, // $magicb1
+	{fnum::ad_dlord_magicb2, 94, fnum::ad_dlord_magicb3, [] (Ent self) { qc::ad_ai_trackenemy (self); }}, // $magicb2
+	{fnum::ad_dlord_magicb3, 95, fnum::ad_dlord_magicb4, [] (Ent self) { qc::ad_ai_trackenemy (self); }}, // $magicb3
+	{fnum::ad_dlord_magicb4, 96, fnum::ad_dlord_magicb5, [] (Ent self) { qc::ad_ai_trackenemy (self); }}, // $magicb4
+	{fnum::ad_dlord_magicb5, 97, fnum::ad_dlord_magicb6, [] (Ent self) { qc::ad_ai_trackenemy (self); }}, // $magicb5
+	{fnum::ad_dlord_magicb6, 98, fnum::ad_dlord_magicb7, [] (Ent self) { qc::ad_ai_trackenemy (self); }}, // $magicb6
+	{fnum::ad_dlord_magicb7, 99, fnum::ad_dlord_magicb8, [] (Ent self) { qc::ad_ai_trackenemy (self); }}, // $magicb7
+	{fnum::ad_dlord_magicb8, 100, fnum::ad_dlord_magicb9, [] (Ent self) { qc::ad_ai_trackenemy (self); }}, // $magicb8
+	{fnum::ad_dlord_magicb9, 101, fnum::ad_dlord_magicb10, ad_dlord_magicb9_act}, // $magicb9
+	{fnum::ad_dlord_magicb10, 102, fnum::ad_dlord_magicb11}, // $magicb10
+	{fnum::ad_dlord_magicb11, 103, fnum::ad_dlord_magicb12}, // $magicb11
+	{fnum::ad_dlord_magicb12, 104, fnum::ad_dlord_magicb13}, // $magicb12
+	{fnum::ad_dlord_magicb13, 105, fnum::ad_dlord_slow1, [] (Ent self) { qc::ad_ai_face (self); }}, // $magicb13
+
+	// ad/ad_mon_dlord.qc:378
+	{fnum::ad_dlord_pain1, 37, fnum::ad_dlord_pain2}, // $pain1
+	{fnum::ad_dlord_pain2, 38, fnum::ad_dlord_pain3}, // $pain2
+	{fnum::ad_dlord_pain3, 39, fnum::ad_dlord_pain4}, // $pain3
+	{fnum::ad_dlord_pain4, 40, fnum::ad_dlord_pain5}, // $pain4
+	{fnum::ad_dlord_pain5, 41, fnum::ad_dlord_slow1}, // $pain5
+
+	// ad/ad_mon_dlord.qc:404
+	{fnum::ad_dlord_die1, 42, fnum::ad_dlord_die2, [] (Ent self) { qc::ad_ai_forward (self, 10.0f); }}, // $death1
+	{fnum::ad_dlord_die2, 43, fnum::ad_dlord_die3, [] (Ent) { qc::ad_monster_check_gib (); qc::ad_ai_forward (game::self (), 8.0f); }}, // $death2
+	{fnum::ad_dlord_die3, 44, fnum::ad_dlord_die4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); qc::ad_ai_forward (game::self (), 7.0f); }}, // $death3
+	{fnum::ad_dlord_die4, 45, fnum::ad_dlord_die5}, // $death4
+	{fnum::ad_dlord_die5, 46, fnum::ad_dlord_die6}, // $death5
+	{fnum::ad_dlord_die6, 47, fnum::ad_dlord_die7}, // $death6
+	{fnum::ad_dlord_die7, 48, fnum::ad_dlord_die8}, // $death7
+	{fnum::ad_dlord_die8, 49, fnum::ad_dlord_die9, [] (Ent self) { qc::ad_ai_forward (self, 10.0f); }}, // $death8
+	{fnum::ad_dlord_die9, 50, fnum::ad_dlord_die10, [] (Ent self) { qc::ad_ai_forward (self, 11.0f); }}, // $death9
+	{fnum::ad_dlord_die10, 51, fnum::ad_dlord_die11}, // $death10
+	{fnum::ad_dlord_die11, 52, fnum::ad_dlord_die12, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $death11
+	{fnum::ad_dlord_die12, 53, fnum::ad_dlord_die12, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $death12
+
+	// ad/ad_mon_dlord.qc:419
+	{fnum::ad_dlord_dieb1, 54, fnum::ad_dlord_dieb2}, // $deathb1
+	{fnum::ad_dlord_dieb2, 55, fnum::ad_dlord_dieb3, [] (Ent) { qc::ad_monster_check_gib (); }}, // $deathb2
+	{fnum::ad_dlord_dieb3, 56, fnum::ad_dlord_dieb4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); }}, // $deathb3
+	{fnum::ad_dlord_dieb4, 57, fnum::ad_dlord_dieb5}, // $deathb4
+	{fnum::ad_dlord_dieb5, 58, fnum::ad_dlord_dieb6}, // $deathb5
+	{fnum::ad_dlord_dieb6, 59, fnum::ad_dlord_dieb7}, // $deathb6
+	{fnum::ad_dlord_dieb7, 60, fnum::ad_dlord_dieb8}, // $deathb7
+	{fnum::ad_dlord_dieb8, 61, fnum::ad_dlord_dieb9, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $deathb8
+	{fnum::ad_dlord_dieb9, 62, fnum::ad_dlord_dieb9, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $deathb9
+};
+// clang-format on
+extern const game::FrameTable ad_mon_dlord_frames {frames_ad_mon_dlord, (int)Q_COUNTOF (frames_ad_mon_dlord)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -1864,442 +931,16 @@ void ad_dlord_shieldoff ()
 	qc::ad_dlord_shieldoff (game::self ());
 	QCPP_DONEG ();
 }
-void ad_dlord_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_stand1 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_stand2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_stand2 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_stand3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_stand3 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_stand4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_stand4 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_stand5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_stand5 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_stand6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_stand6 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_stand7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_stand7 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_stand8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_stand8 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_stand9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_stand9 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk1 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk2 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk3 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk4 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk5 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk6 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk7 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk8 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk9 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk10 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk11 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk12 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk13 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk14 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk15 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk16 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk17 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk18 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk19 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_walk20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_walk20 ();
-	QCPP_DONEG ();
-}
 void ad_dlord_run ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_dlord_run (F (OFS_PARM0));
 	QCPP_DONEG ();
 }
-void ad_dlord_slow1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow1 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow2 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow3 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow4 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow5 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow6 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow7 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow8 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow9 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow10 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow11 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow12 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow13 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow14 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow15 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow16 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow17 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow18 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow19 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_slow20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_slow20 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_fast1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_fast1 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_fast2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_fast2 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_fast3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_fast3 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_fast4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_fast4 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_fast5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_fast5 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_fast6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_fast6 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_fast7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_fast7 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_fast8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_fast8 ();
-	QCPP_DONEG ();
-}
 void ad_dlord_lightning ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_dlord_lightning (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_dlord_magica1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magica2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magica3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magica4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magica5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magica6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magica7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica7 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_magica8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica8 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_magica9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica9 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_magica10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica10 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_magica11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica11 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_magica12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica12 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_magica13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magica14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magica14 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_dlord_spike_think ()
@@ -2314,244 +955,10 @@ void ad_dlord_attackb ()
 	qc::ad_dlord_attackb (game::self ());
 	QCPP_DONEG ();
 }
-void ad_dlord_magicb1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb10 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb11 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb12 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_magicb13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_magicb13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_pain1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_pain1 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_pain2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_pain2 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_pain3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_pain3 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_pain4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_pain4 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_pain5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_pain5 ();
-	QCPP_DONEG ();
-}
 void ad_dlord_pain ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_dlord_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_dlord_die1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_die2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die2 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_die3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die3 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_die4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die4 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_die5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die5 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_die6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die6 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_die7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die7 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_die8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_die9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_die10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die10 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_die11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_die12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_die12 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_dieb1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_dieb1 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_dieb2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_dieb2 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_dieb3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_dieb3 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_dieb4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_dieb4 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_dieb5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_dieb5 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_dieb6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_dieb6 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_dieb7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_dieb7 ();
-	QCPP_DONEG ();
-}
-void ad_dlord_dieb8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_dieb8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dlord_dieb9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dlord_dieb9 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_dlord_die ()

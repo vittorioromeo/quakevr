@@ -42,170 +42,29 @@ struct qgv_orig_mon_hknight
 	glm::vec3 vr_hk_shot_org; // 18969
 	int _18972[3];
 	game::Fn hknight_stand1; // 18975
-	game::Fn hknight_stand2; // 18976
-	game::Fn hknight_stand3; // 18977
-	game::Fn hknight_stand4; // 18978
-	game::Fn hknight_stand5; // 18979
-	game::Fn hknight_stand6; // 18980
-	game::Fn hknight_stand7; // 18981
-	game::Fn hknight_stand8; // 18982
-	game::Fn hknight_stand9; // 18983
+	int _18976[8];
 	game::Fn hknight_walk1; // 18984
-	game::Fn hknight_walk2; // 18985
-	game::Fn hknight_walk3; // 18986
-	game::Fn hknight_walk4; // 18987
-	game::Fn hknight_walk5; // 18988
-	game::Fn hknight_walk6; // 18989
-	game::Fn hknight_walk7; // 18990
-	game::Fn hknight_walk8; // 18991
-	game::Fn hknight_walk9; // 18992
-	game::Fn hknight_walk10; // 18993
-	game::Fn hknight_walk11; // 18994
-	game::Fn hknight_walk12; // 18995
-	game::Fn hknight_walk13; // 18996
-	game::Fn hknight_walk14; // 18997
-	game::Fn hknight_walk15; // 18998
-	game::Fn hknight_walk16; // 18999
-	game::Fn hknight_walk17; // 19000
-	game::Fn hknight_walk18; // 19001
-	game::Fn hknight_walk19; // 19002
-	game::Fn hknight_walk20; // 19003
+	int _18985[19];
 	game::Fn hknight_run1; // 19004
-	game::Fn hknight_run2; // 19005
-	game::Fn hknight_run3; // 19006
-	game::Fn hknight_run4; // 19007
-	game::Fn hknight_run5; // 19008
-	game::Fn hknight_run6; // 19009
-	game::Fn hknight_run7; // 19010
-	game::Fn hknight_run8; // 19011
-	int _19012[1];
-	game::Fn hknight_pain2; // 19013
-	game::Fn hknight_pain3; // 19014
-	game::Fn hknight_pain4; // 19015
-	game::Fn hknight_pain5; // 19016
-	int _19017[1];
-	game::Fn hknight_die2; // 19018
-	game::Fn hknight_die3; // 19019
-	game::Fn hknight_die4; // 19020
-	game::Fn hknight_die5; // 19021
-	game::Fn hknight_die6; // 19022
-	game::Fn hknight_die7; // 19023
-	game::Fn hknight_die8; // 19024
-	game::Fn hknight_die9; // 19025
-	game::Fn hknight_die10; // 19026
-	game::Fn hknight_die11; // 19027
-	game::Fn hknight_die12; // 19028
-	int _19029[1];
-	game::Fn hknight_dieb2; // 19030
-	game::Fn hknight_dieb3; // 19031
-	game::Fn hknight_dieb4; // 19032
-	game::Fn hknight_dieb5; // 19033
-	game::Fn hknight_dieb6; // 19034
-	game::Fn hknight_dieb7; // 19035
-	game::Fn hknight_dieb8; // 19036
-	game::Fn hknight_dieb9; // 19037
-	game::Fn hknight_magica2; // 19038
-	game::Fn hknight_magica3; // 19039
-	game::Fn hknight_magica4; // 19040
-	game::Fn hknight_magica5; // 19041
-	game::Fn hknight_magica6; // 19042
-	game::Fn hknight_magica7; // 19043
-	game::Fn hknight_magica8; // 19044
-	game::Fn hknight_magica9; // 19045
-	game::Fn hknight_magica10; // 19046
-	game::Fn hknight_magica11; // 19047
-	game::Fn hknight_magica12; // 19048
-	game::Fn hknight_magica13; // 19049
-	game::Fn hknight_magica14; // 19050
-	game::Fn hknight_magicb2; // 19051
-	game::Fn hknight_magicb3; // 19052
-	game::Fn hknight_magicb4; // 19053
-	game::Fn hknight_magicb5; // 19054
-	game::Fn hknight_magicb6; // 19055
-	game::Fn hknight_magicb7; // 19056
-	game::Fn hknight_magicb8; // 19057
-	game::Fn hknight_magicb9; // 19058
-	game::Fn hknight_magicb10; // 19059
-	game::Fn hknight_magicb11; // 19060
-	game::Fn hknight_magicb12; // 19061
-	game::Fn hknight_magicb13; // 19062
+	int _19005[7];
+	game::Fn hknight_pain1; // 19012
+	int _19013[4];
+	game::Fn hknight_die1; // 19017
+	int _19018[11];
+	game::Fn hknight_dieb1; // 19029
+	int _19030[33];
 	game::Fn hknight_magicc1; // 19063
-	game::Fn hknight_magicc2; // 19064
-	game::Fn hknight_magicc3; // 19065
-	game::Fn hknight_magicc4; // 19066
-	game::Fn hknight_magicc5; // 19067
+	int _19064[4];
 	game::Fn hknight_magicc6; // 19068
-	game::Fn hknight_magicc7; // 19069
-	game::Fn hknight_magicc8; // 19070
-	game::Fn hknight_magicc9; // 19071
-	game::Fn hknight_magicc10; // 19072
-	game::Fn hknight_magicc11; // 19073
-	int _19074[1];
-	game::Fn hknight_char_a2; // 19075
-	game::Fn hknight_char_a3; // 19076
-	game::Fn hknight_char_a4; // 19077
-	game::Fn hknight_char_a5; // 19078
-	game::Fn hknight_char_a6; // 19079
-	game::Fn hknight_char_a7; // 19080
-	game::Fn hknight_char_a8; // 19081
-	game::Fn hknight_char_a9; // 19082
-	game::Fn hknight_char_a10; // 19083
-	game::Fn hknight_char_a11; // 19084
-	game::Fn hknight_char_a12; // 19085
-	game::Fn hknight_char_a13; // 19086
-	game::Fn hknight_char_a14; // 19087
-	game::Fn hknight_char_a15; // 19088
-	game::Fn hknight_char_a16; // 19089
-	game::Fn hknight_char_b1; // 19090
-	game::Fn hknight_char_b2; // 19091
-	game::Fn hknight_char_b3; // 19092
-	game::Fn hknight_char_b4; // 19093
-	game::Fn hknight_char_b5; // 19094
-	game::Fn hknight_char_b6; // 19095
-	int _19096[1];
-	game::Fn hknight_slice2; // 19097
-	game::Fn hknight_slice3; // 19098
-	game::Fn hknight_slice4; // 19099
-	game::Fn hknight_slice5; // 19100
-	game::Fn hknight_slice6; // 19101
-	game::Fn hknight_slice7; // 19102
-	game::Fn hknight_slice8; // 19103
-	game::Fn hknight_slice9; // 19104
-	game::Fn hknight_slice10; // 19105
-	int _19106[1];
-	game::Fn hknight_smash2; // 19107
-	game::Fn hknight_smash3; // 19108
-	game::Fn hknight_smash4; // 19109
-	game::Fn hknight_smash5; // 19110
-	game::Fn hknight_smash6; // 19111
-	game::Fn hknight_smash7; // 19112
-	game::Fn hknight_smash8; // 19113
-	game::Fn hknight_smash9; // 19114
-	game::Fn hknight_smash10; // 19115
-	game::Fn hknight_smash11; // 19116
-	int _19117[1];
-	game::Fn hknight_watk2; // 19118
-	game::Fn hknight_watk3; // 19119
-	game::Fn hknight_watk4; // 19120
-	game::Fn hknight_watk5; // 19121
-	game::Fn hknight_watk6; // 19122
-	game::Fn hknight_watk7; // 19123
-	game::Fn hknight_watk8; // 19124
-	game::Fn hknight_watk9; // 19125
-	game::Fn hknight_watk10; // 19126
-	game::Fn hknight_watk11; // 19127
-	game::Fn hknight_watk12; // 19128
-	game::Fn hknight_watk13; // 19129
-	game::Fn hknight_watk14; // 19130
-	game::Fn hknight_watk15; // 19131
-	game::Fn hknight_watk16; // 19132
-	game::Fn hknight_watk17; // 19133
-	game::Fn hknight_watk18; // 19134
-	game::Fn hknight_watk19; // 19135
-	game::Fn hknight_watk20; // 19136
-	game::Fn hknight_watk21; // 19137
-	game::Fn hknight_watk22; // 19138
-	int _19139[1];
+	int _19069[5];
+	game::Fn hknight_char_a1; // 19074
+	int _19075[21];
+	game::Fn hknight_slice1; // 19096
+	int _19097[9];
+	game::Fn hknight_smash1; // 19106
+	int _19107[10];
+	game::Fn hknight_watk1; // 19117
+	int _19118[22];
 	game::Fn hknight_pain; // 19140
 	float hknight_type; // 19141
 	game::Fn hknight_melee; // 19142

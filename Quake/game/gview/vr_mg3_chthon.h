@@ -72,124 +72,17 @@ struct qgv_vr_mg3_chthon
 	game::Fn boss_final_pain; // 22696
 	int _22697[7];
 	game::Fn boss_final_rise1; // 22704
-	game::Fn boss_final_rise2; // 22705
-	game::Fn boss_final_rise3; // 22706
-	game::Fn boss_final_rise4; // 22707
-	game::Fn boss_final_rise5; // 22708
-	game::Fn boss_final_rise6; // 22709
-	game::Fn boss_final_rise7; // 22710
-	game::Fn boss_final_rise8; // 22711
-	game::Fn boss_final_rise9; // 22712
-	game::Fn boss_final_rise10; // 22713
-	game::Fn boss_final_rise11; // 22714
-	game::Fn boss_final_rise12; // 22715
-	game::Fn boss_final_rise13; // 22716
-	game::Fn boss_final_rise14; // 22717
-	game::Fn boss_final_rise15; // 22718
-	game::Fn boss_final_rise16; // 22719
-	game::Fn boss_final_rise17; // 22720
+	int _22705[16];
 	game::Fn boss_final_idle1; // 22721
-	game::Fn boss_final_idle2; // 22722
-	game::Fn boss_final_idle3; // 22723
-	game::Fn boss_final_idle4; // 22724
-	game::Fn boss_final_idle5; // 22725
-	game::Fn boss_final_idle6; // 22726
-	game::Fn boss_final_idle7; // 22727
-	game::Fn boss_final_idle8; // 22728
-	game::Fn boss_final_idle9; // 22729
-	game::Fn boss_final_idle10; // 22730
-	game::Fn boss_final_idle11; // 22731
-	game::Fn boss_final_idle12; // 22732
-	game::Fn boss_final_idle13; // 22733
-	game::Fn boss_final_idle14; // 22734
-	game::Fn boss_final_idle15; // 22735
-	game::Fn boss_final_idle16; // 22736
-	game::Fn boss_final_idle17; // 22737
-	game::Fn boss_final_idle18; // 22738
-	game::Fn boss_final_idle19; // 22739
-	game::Fn boss_final_idle20; // 22740
-	game::Fn boss_final_idle21; // 22741
-	game::Fn boss_final_idle22; // 22742
-	game::Fn boss_final_idle23; // 22743
-	game::Fn boss_final_idle24; // 22744
-	game::Fn boss_final_idle25; // 22745
-	game::Fn boss_final_idle26; // 22746
-	game::Fn boss_final_idle27; // 22747
-	game::Fn boss_final_idle28; // 22748
-	game::Fn boss_final_idle29; // 22749
-	game::Fn boss_final_idle30; // 22750
-	game::Fn boss_final_idle31; // 22751
-	int _22752[1];
-	game::Fn boss_final_mg2; // 22753
-	game::Fn boss_final_mg3; // 22754
-	game::Fn boss_final_mg4; // 22755
-	game::Fn boss_final_mg5; // 22756
-	game::Fn boss_final_mg6; // 22757
-	game::Fn boss_final_mg7; // 22758
+	int _22722[30];
+	game::Fn boss_final_mg1; // 22752
+	int _22753[6];
 	game::Fn boss_final_mg8; // 22759
-	game::Fn boss_final_missile2; // 22760
-	game::Fn boss_final_missile3; // 22761
-	game::Fn boss_final_missile4; // 22762
-	game::Fn boss_final_missile5; // 22763
-	game::Fn boss_final_missile6; // 22764
-	game::Fn boss_final_missile7; // 22765
-	game::Fn boss_final_missile8; // 22766
-	game::Fn boss_final_missile9; // 22767
-	game::Fn boss_final_missile10; // 22768
-	game::Fn boss_final_missile11; // 22769
-	game::Fn boss_final_missile12; // 22770
-	game::Fn boss_final_missile13; // 22771
-	game::Fn boss_final_missile14; // 22772
-	game::Fn boss_final_missile15; // 22773
-	game::Fn boss_final_missile16; // 22774
-	game::Fn boss_final_missile17; // 22775
-	game::Fn boss_final_missile18; // 22776
-	game::Fn boss_final_missile19; // 22777
-	game::Fn boss_final_missile20; // 22778
-	game::Fn boss_final_missile21; // 22779
-	game::Fn boss_final_missile22; // 22780
-	game::Fn boss_final_decide; // 22781
-	game::Fn boss_final_missile23; // 22782
-	int _22783[1];
-	game::Fn boss_final_shocka2; // 22784
-	game::Fn boss_final_shocka3; // 22785
-	game::Fn boss_final_shocka4; // 22786
-	game::Fn boss_final_shocka5; // 22787
-	game::Fn boss_final_shocka6; // 22788
-	game::Fn boss_final_shocka7; // 22789
-	game::Fn boss_final_shocka8; // 22790
-	game::Fn boss_final_shocka9; // 22791
-	game::Fn boss_final_shocka10; // 22792
-	int _22793[1];
-	game::Fn boss_final_shockb2; // 22794
-	game::Fn boss_final_shockb3; // 22795
-	game::Fn boss_final_shockb4; // 22796
-	game::Fn boss_final_shockb5; // 22797
-	game::Fn boss_final_shockb6; // 22798
-	game::Fn boss_final_shockb7; // 22799
-	game::Fn boss_final_shockb8; // 22800
-	game::Fn boss_final_shockb9; // 22801
-	game::Fn boss_final_shockb10; // 22802
-	int _22803[2];
-	game::Fn boss_final_shockc2; // 22805
-	game::Fn boss_final_shockc3; // 22806
-	game::Fn boss_final_shockc4; // 22807
-	game::Fn boss_final_shockc5; // 22808
-	game::Fn boss_final_shockc6; // 22809
-	game::Fn boss_final_shockc7; // 22810
-	game::Fn boss_final_shockc8; // 22811
-	game::Fn boss_final_shockc9; // 22812
-	game::Fn boss_final_shockc10; // 22813
-	game::Fn boss_final_death2; // 22814
-	game::Fn boss_final_death3; // 22815
-	game::Fn boss_final_death4; // 22816
-	game::Fn boss_final_death5; // 22817
-	game::Fn boss_final_death6; // 22818
-	game::Fn boss_final_death7; // 22819
-	game::Fn boss_final_death8; // 22820
-	game::Fn boss_final_death9; // 22821
-	game::Fn boss_final_death10; // 22822
-	int _22823[3];
+	int _22760[23];
+	game::Fn boss_final_shocka1; // 22783
+	int _22784[9];
+	game::Fn boss_final_shockb1; // 22793
+	int _22794[32];
 	game::Fn MG3_Chthon_SpiralStep; // 22826
 	game::Fn MG3_Chthon_Circle; // 22827
 	int _22828[1];

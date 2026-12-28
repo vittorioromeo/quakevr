@@ -290,551 +290,33 @@ void boss_final_face (Ent self)
 	// };
 }
 
-// vr_mg3_chthon.qc:92
-void boss_final_rise1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise1);
-	// void() boss_final_rise1  = [$rise1,  boss_final_rise2 ] { sound(self, CHAN_WEAPON, "boss1/out1.wav", 1, ATTN_NORM); };
-	self.state (0.0f, G->boss_final_rise2);
-	qc::sound (self, G->TRUE_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
-}
-
-// vr_mg3_chthon.qc:93
-void boss_final_rise2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise2);
-	// void() boss_final_rise2  = [$rise2,  boss_final_rise3 ] { sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM); };
-	self.state (1.0f, G->boss_final_rise3);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_sight1_wav, 1.0f, G->TRUE_);
-}
-
-// vr_mg3_chthon.qc:94
-void boss_final_rise3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise3);
-	// void() boss_final_rise3  = [$rise3,  boss_final_rise4 ] {};
-	game::self ().state (2.0f, G->boss_final_rise4);
-}
-
-// vr_mg3_chthon.qc:95
-void boss_final_rise4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise4);
-	// void() boss_final_rise4  = [$rise4,  boss_final_rise5 ] {};
-	game::self ().state (3.0f, G->boss_final_rise5);
-}
-
-// vr_mg3_chthon.qc:96
-void boss_final_rise5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise5);
-	// void() boss_final_rise5  = [$rise5,  boss_final_rise6 ] {};
-	game::self ().state (4.0f, G->boss_final_rise6);
-}
-
-// vr_mg3_chthon.qc:97
-void boss_final_rise6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise6);
-	// void() boss_final_rise6  = [$rise6,  boss_final_rise7 ] {};
-	game::self ().state (5.0f, G->boss_final_rise7);
-}
-
-// vr_mg3_chthon.qc:98
-void boss_final_rise7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise7);
-	// void() boss_final_rise7  = [$rise7,  boss_final_rise8 ] {};
-	game::self ().state (6.0f, G->boss_final_rise8);
-}
-
-// vr_mg3_chthon.qc:99
-void boss_final_rise8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise8);
-	// void() boss_final_rise8  = [$rise8,  boss_final_rise9 ] {};
-	game::self ().state (7.0f, G->boss_final_rise9);
-}
-
-// vr_mg3_chthon.qc:100
-void boss_final_rise9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise9);
-	// void() boss_final_rise9  = [$rise9,  boss_final_rise10] {};
-	game::self ().state (8.0f, G->boss_final_rise10);
-}
-
-// vr_mg3_chthon.qc:101
-void boss_final_rise10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise10);
-	// void() boss_final_rise10 = [$rise10, boss_final_rise11] {};
-	game::self ().state (9.0f, G->boss_final_rise11);
-}
-
-// vr_mg3_chthon.qc:102
-void boss_final_rise11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise11);
-	// void() boss_final_rise11 = [$rise11, boss_final_rise12] {};
-	game::self ().state (10.0f, G->boss_final_rise12);
-}
-
-// vr_mg3_chthon.qc:103
-void boss_final_rise12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise12);
-	// void() boss_final_rise12 = [$rise12, boss_final_rise13] {};
-	game::self ().state (11.0f, G->boss_final_rise13);
-}
-
-// vr_mg3_chthon.qc:104
-void boss_final_rise13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise13);
-	// void() boss_final_rise13 = [$rise13, boss_final_rise14] {};
-	game::self ().state (12.0f, G->boss_final_rise14);
-}
-
-// vr_mg3_chthon.qc:105
-void boss_final_rise14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise14);
-	// void() boss_final_rise14 = [$rise14, boss_final_rise15] {};
-	game::self ().state (13.0f, G->boss_final_rise15);
-}
-
-// vr_mg3_chthon.qc:106
-void boss_final_rise15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise15);
-	// void() boss_final_rise15 = [$rise15, boss_final_rise16] {};
-	game::self ().state (14.0f, G->boss_final_rise16);
-}
-
-// vr_mg3_chthon.qc:107
-void boss_final_rise16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise16);
-	// void() boss_final_rise16 = [$rise16, boss_final_rise17] {};
-	game::self ().state (15.0f, G->boss_final_rise17);
-}
-
-// vr_mg3_chthon.qc:108
-void boss_final_rise17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_rise17);
-	// void() boss_final_rise17 = [$rise17, boss_final_missile1] {};
-	game::self ().state (16.0f, G->boss_final_missile1);
-}
-
-// vr_mg3_chthon.qc:110
-void boss_final_idle1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle1);
-	// void() boss_final_idle1  = [$walk1,  boss_final_idle2 ] {};
-	game::self ().state (17.0f, G->boss_final_idle2);
-}
-
-// vr_mg3_chthon.qc:111
-void boss_final_idle2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle2);
-	// void() boss_final_idle2  = [$walk2,  boss_final_idle3 ] { boss_final_face(); };
-	self.state (18.0f, G->boss_final_idle3);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:112
-void boss_final_idle3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle3);
-	// void() boss_final_idle3  = [$walk3,  boss_final_idle4 ] { boss_final_face(); };
-	self.state (19.0f, G->boss_final_idle4);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:113
-void boss_final_idle4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle4);
-	// void() boss_final_idle4  = [$walk4,  boss_final_idle5 ] { boss_final_face(); };
-	self.state (20.0f, G->boss_final_idle5);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:114
-void boss_final_idle5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle5);
-	// void() boss_final_idle5  = [$walk5,  boss_final_idle6 ] { boss_final_face(); };
-	self.state (21.0f, G->boss_final_idle6);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:115
-void boss_final_idle6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle6);
-	// void() boss_final_idle6  = [$walk6,  boss_final_idle7 ] { boss_final_face(); };
-	self.state (22.0f, G->boss_final_idle7);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:116
-void boss_final_idle7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle7);
-	// void() boss_final_idle7  = [$walk7,  boss_final_idle8 ] { boss_final_face(); };
-	self.state (23.0f, G->boss_final_idle8);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:117
-void boss_final_idle8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle8);
-	// void() boss_final_idle8  = [$walk8,  boss_final_idle9 ] { boss_final_face(); };
-	self.state (24.0f, G->boss_final_idle9);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:118
-void boss_final_idle9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle9);
-	// void() boss_final_idle9  = [$walk9,  boss_final_idle10] { boss_final_face(); };
-	self.state (25.0f, G->boss_final_idle10);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:119
-void boss_final_idle10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle10);
-	// void() boss_final_idle10 = [$walk10, boss_final_idle11] { boss_final_face(); };
-	self.state (26.0f, G->boss_final_idle11);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:120
-void boss_final_idle11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle11);
-	// void() boss_final_idle11 = [$walk11, boss_final_idle12] { boss_final_face(); };
-	self.state (27.0f, G->boss_final_idle12);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:121
-void boss_final_idle12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle12);
-	// void() boss_final_idle12 = [$walk12, boss_final_idle13] { boss_final_face(); };
-	self.state (28.0f, G->boss_final_idle13);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:122
-void boss_final_idle13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle13);
-	// void() boss_final_idle13 = [$walk13, boss_final_idle14] { boss_final_face(); };
-	self.state (29.0f, G->boss_final_idle14);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:123
-void boss_final_idle14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle14);
-	// void() boss_final_idle14 = [$walk14, boss_final_idle15] { boss_final_face(); };
-	self.state (30.0f, G->boss_final_idle15);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:124
-void boss_final_idle15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle15);
-	// void() boss_final_idle15 = [$walk15, boss_final_idle16] { boss_final_face(); };
-	self.state (31.0f, G->boss_final_idle16);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:125
-void boss_final_idle16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle16);
-	// void() boss_final_idle16 = [$walk16, boss_final_idle17] { boss_final_face(); };
-	self.state (32.0f, G->boss_final_idle17);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:126
-void boss_final_idle17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle17);
-	// void() boss_final_idle17 = [$walk17, boss_final_idle18] { boss_final_face(); };
-	self.state (33.0f, G->boss_final_idle18);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:127
-void boss_final_idle18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle18);
-	// void() boss_final_idle18 = [$walk18, boss_final_idle19] { boss_final_face(); };
-	self.state (34.0f, G->boss_final_idle19);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:128
-void boss_final_idle19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle19);
-	// void() boss_final_idle19 = [$walk19, boss_final_idle20] { boss_final_face(); };
-	self.state (35.0f, G->boss_final_idle20);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:129
-void boss_final_idle20 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle20);
-	// void() boss_final_idle20 = [$walk20, boss_final_idle21] { boss_final_face(); };
-	self.state (36.0f, G->boss_final_idle21);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:130
-void boss_final_idle21 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle21);
-	// void() boss_final_idle21 = [$walk21, boss_final_idle22] { boss_final_face(); };
-	self.state (37.0f, G->boss_final_idle22);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:131
-void boss_final_idle22 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle22);
-	// void() boss_final_idle22 = [$walk22, boss_final_idle23] { boss_final_face(); };
-	self.state (38.0f, G->boss_final_idle23);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:132
-void boss_final_idle23 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle23);
-	// void() boss_final_idle23 = [$walk23, boss_final_idle24] { boss_final_face(); };
-	self.state (39.0f, G->boss_final_idle24);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:133
-void boss_final_idle24 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle24);
-	// void() boss_final_idle24 = [$walk24, boss_final_idle25] { boss_final_face(); };
-	self.state (40.0f, G->boss_final_idle25);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:134
-void boss_final_idle25 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle25);
-	// void() boss_final_idle25 = [$walk25, boss_final_idle26] { boss_final_face(); };
-	self.state (41.0f, G->boss_final_idle26);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:135
-void boss_final_idle26 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle26);
-	// void() boss_final_idle26 = [$walk26, boss_final_idle27] { boss_final_face(); };
-	self.state (42.0f, G->boss_final_idle27);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:136
-void boss_final_idle27 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle27);
-	// void() boss_final_idle27 = [$walk27, boss_final_idle28] { boss_final_face(); };
-	self.state (43.0f, G->boss_final_idle28);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:137
-void boss_final_idle28 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle28);
-	// void() boss_final_idle28 = [$walk28, boss_final_idle29] { boss_final_face(); };
-	self.state (44.0f, G->boss_final_idle29);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:138
-void boss_final_idle29 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle29);
-	// void() boss_final_idle29 = [$walk29, boss_final_idle30] { boss_final_face(); };
-	self.state (45.0f, G->boss_final_idle30);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:139
-void boss_final_idle30 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle30);
-	// void() boss_final_idle30 = [$walk30, boss_final_idle31] { boss_final_face(); };
-	self.state (46.0f, G->boss_final_idle31);
-	qc::boss_final_face (self);
-}
-
 // vr_mg3_chthon.qc:141
-void boss_final_idle31 (Ent self)
+static void boss_final_idle31_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_idle31);
 	// void() boss_final_idle31 = [$walk31, boss_final_idle1 ]
-	self.state (47.0f, G->boss_final_idle1);
 	// boss_final_face();
 	qc::boss_final_face (self);
 	// if(self.enemy)
 	if (self->enemy)
 	{
 		// boss_final_missile1();
-		qc::boss_final_missile1 (self);
+		game::playFrame (G->boss_final_missile1, self);
 		// };
 		return;
 	}
 	// boss_final_idle1();
-	qc::boss_final_idle1 ();
+	game::playFrame (G->boss_final_idle1);
 	// };
 }
 
-// vr_mg3_chthon.qc:152
-void boss_final_mg1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_mg1);
-	// void() boss_final_mg1 = [$attack1, boss_final_mg2] { boss_final_face(); };
-	self.state (57.0f, G->boss_final_mg2);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:153
-void boss_final_mg2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_mg2);
-	// void() boss_final_mg2 = [$attack2, boss_final_mg3] { boss_final_face(); };
-	self.state (58.0f, G->boss_final_mg3);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:154
-void boss_final_mg3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_mg3);
-	// void() boss_final_mg3 = [$attack3, boss_final_mg4] { boss_final_face(); };
-	self.state (59.0f, G->boss_final_mg4);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:155
-void boss_final_mg4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_mg4);
-	// void() boss_final_mg4 = [$attack4, boss_final_mg5] { boss_final_face(); };
-	self.state (60.0f, G->boss_final_mg5);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:156
-void boss_final_mg5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_mg5);
-	// void() boss_final_mg5 = [$attack5, boss_final_mg6] { boss_final_face(); };
-	self.state (61.0f, G->boss_final_mg6);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:157
-void boss_final_mg6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_mg6);
-	// void() boss_final_mg6 = [$attack6, boss_final_mg7] { boss_final_face(); };
-	self.state (62.0f, G->boss_final_mg7);
-	qc::boss_final_face (self);
-}
-
 // vr_mg3_chthon.qc:158
-void boss_final_mg7 (Ent self)
+static void boss_final_mg7_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_mg7);
+	// void() boss_final_mg7 = [$attack7, boss_final_mg8]
 	float t0;
 	int t1;
-	// void() boss_final_mg7 = [$attack7, boss_final_mg8]
-	self.state (63.0f, G->boss_final_mg8);
 	// self.mg3_ch_volley = ((skill + 3) / 6) * 30;
 	self.set (&qfields::mg3_ch_volley, ((G->skill + 3.0f) / 6.0f) * 30.0f);
 	// self.mg3_ch_volley = self.mg3_ch_volley + floor(crandom() * 10 + 0.5);
@@ -858,14 +340,11 @@ void boss_final_mg7 (Ent self)
 }
 
 // vr_mg3_chthon.qc:168
-void boss_final_mg8 ()
+static void boss_final_mg8_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_mg8);
-	const Ent self = game::self ();
-	float spread, fx, t0;
 	// void() boss_final_mg8 = [$attack8, boss_final_missile1]
-	self.state (64.0f, G->boss_final_missile1);
+	float spread, fx, t0;
 	// float spread = 1 - (self.mg3_ch_left / max(1, self.mg3_ch_volley)); // 0 at first, 1 at the end
 	t0 = self->mg3_ch_left;
 	t0 = t0 / qbi::max_ (1.0f, self->mg3_ch_volley);
@@ -902,440 +381,22 @@ void boss_final_mg8 ()
 	// };
 }
 
-// vr_mg3_chthon.qc:184
-void boss_final_missile1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile1);
-	// void() boss_final_missile1  = [$attack1,  boss_final_missile2 ] { self.mg3_chthon_immune = 0; boss_final_face(); };
-	self.state (57.0f, G->boss_final_missile2);
-	self.set (&qfields::mg3_chthon_immune, 0.0f);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:185
-void boss_final_missile2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile2);
-	// void() boss_final_missile2  = [$attack2,  boss_final_missile3 ] { boss_final_face(); };
-	self.state (58.0f, G->boss_final_missile3);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:186
-void boss_final_missile3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile3);
-	// void() boss_final_missile3  = [$attack3,  boss_final_missile4 ] { boss_final_face(); };
-	self.state (59.0f, G->boss_final_missile4);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:187
-void boss_final_missile4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile4);
-	// void() boss_final_missile4  = [$attack4,  boss_final_missile5 ] { boss_final_face(); };
-	self.state (60.0f, G->boss_final_missile5);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:188
-void boss_final_missile5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile5);
-	// void() boss_final_missile5  = [$attack5,  boss_final_missile6 ] { boss_final_face(); };
-	self.state (61.0f, G->boss_final_missile6);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:189
-void boss_final_missile6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile6);
-	// void() boss_final_missile6  = [$attack6,  boss_final_missile7 ] { boss_final_face(); };
-	self.state (62.0f, G->boss_final_missile7);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:190
-void boss_final_missile7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile7);
-	// void() boss_final_missile7  = [$attack7,  boss_final_missile8 ] { boss_final_face(); };
-	self.state (63.0f, G->boss_final_missile8);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:191
-void boss_final_missile8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile8);
-	// void() boss_final_missile8  = [$attack8,  boss_final_missile9 ] { boss_final_face(); };
-	self.state (64.0f, G->boss_final_missile9);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:192
-void boss_final_missile9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile9);
-	// void() boss_final_missile9  = [$attack9,  boss_final_missile10] { boss_final_face(); };
-	self.state (65.0f, G->boss_final_missile10);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:193
-void boss_final_missile10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile10);
-	// void() boss_final_missile10 = [$attack10, boss_final_missile11] { boss_final_missile('200 100 60'); };
-	game::self ().state (66.0f, G->boss_final_missile11);
-	qc::boss_final_missile (glm::vec3 (200.0f, 100.0f, 60.0f));
-}
-
-// vr_mg3_chthon.qc:194
-void boss_final_missile11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile11);
-	// void() boss_final_missile11 = [$attack11, boss_final_missile12] { boss_final_face(); };
-	self.state (67.0f, G->boss_final_missile12);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:195
-void boss_final_missile12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile12);
-	// void() boss_final_missile12 = [$attack12, boss_final_missile13] { boss_final_face(); };
-	self.state (68.0f, G->boss_final_missile13);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:196
-void boss_final_missile13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile13);
-	// void() boss_final_missile13 = [$attack13, boss_final_missile14] { boss_final_face(); };
-	self.state (69.0f, G->boss_final_missile14);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:197
-void boss_final_missile14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile14);
-	// void() boss_final_missile14 = [$attack14, boss_final_missile15] { boss_final_face(); };
-	self.state (70.0f, G->boss_final_missile15);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:198
-void boss_final_missile15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile15);
-	// void() boss_final_missile15 = [$attack15, boss_final_missile16] { boss_final_face(); };
-	self.state (71.0f, G->boss_final_missile16);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:199
-void boss_final_missile16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile16);
-	// void() boss_final_missile16 = [$attack16, boss_final_missile17] { boss_final_face(); };
-	self.state (72.0f, G->boss_final_missile17);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:200
-void boss_final_missile17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile17);
-	// void() boss_final_missile17 = [$attack17, boss_final_missile18] { boss_final_face(); };
-	self.state (73.0f, G->boss_final_missile18);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:201
-void boss_final_missile18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile18);
-	// void() boss_final_missile18 = [$attack18, boss_final_missile19] { boss_final_face(); };
-	self.state (74.0f, G->boss_final_missile19);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:202
-void boss_final_missile19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile19);
-	// void() boss_final_missile19 = [$attack19, boss_final_missile20] { boss_final_face(); };
-	self.state (75.0f, G->boss_final_missile20);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:203
-void boss_final_missile20 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile20);
-	// void() boss_final_missile20 = [$attack20, boss_final_missile21] { boss_final_face(); };
-	self.state (76.0f, G->boss_final_missile21);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:204
-void boss_final_missile21 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile21);
-	// void() boss_final_missile21 = [$attack21, boss_final_missile22] { boss_final_missile('200 -100 60'); };
-	game::self ().state (77.0f, G->boss_final_missile22);
-	qc::boss_final_missile (glm::vec3 (200.0f, -100.0f, 60.0f));
-}
-
-// vr_mg3_chthon.qc:205
-void boss_final_missile22 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile22);
-	// void() boss_final_missile22 = [$attack22, boss_final_missile23] { boss_final_face(); };
-	self.state (78.0f, G->boss_final_missile23);
-	qc::boss_final_face (self);
-}
-
-// vr_mg3_chthon.qc:207
-void boss_final_missile23 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile23);
-	// void() boss_final_missile23 = [$attack23, boss_final_decide  ] { boss_final_face(); };
-	self.state (79.0f, G->boss_final_decide);
-	qc::boss_final_face (self);
-}
-
 // vr_mg3_chthon.qc:210
 void boss_final_decide (Ent self)
 {
+	QCPP_VM ();
 	const FnFrame frame (fnum::boss_final_decide);
 	// if(self.wait > 0 && random() < 0.3)
 	if (self->wait > 0.0f && qbi::random () < 0.300000012f)
 	{
 		// boss_final_mg1();
-		qc::boss_final_mg1 (self);
+		game::playFrame (G->boss_final_mg1, self);
 		// };
 		return;
 	}
 	// boss_final_missile1();
-	qc::boss_final_missile1 (self);
+	game::playFrame (G->boss_final_missile1, self);
 	// };
-}
-
-// vr_mg3_chthon.qc:218
-void boss_final_shocka1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shocka1);
-	// void() boss_final_shocka1  = [$shocka1,  boss_final_shocka2 ] {};
-	game::self ().state (80.0f, G->boss_final_shocka2);
-}
-
-// vr_mg3_chthon.qc:219
-void boss_final_shocka2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shocka2);
-	// void() boss_final_shocka2  = [$shocka2,  boss_final_shocka3 ] { MG3_PainLightning('0 0 100'); };
-	self.state (81.0f, G->boss_final_shocka3);
-	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
-}
-
-// vr_mg3_chthon.qc:220
-void boss_final_shocka3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shocka3);
-	// void() boss_final_shocka3  = [$shocka3,  boss_final_shocka4 ] {};
-	game::self ().state (82.0f, G->boss_final_shocka4);
-}
-
-// vr_mg3_chthon.qc:221
-void boss_final_shocka4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shocka4);
-	// void() boss_final_shocka4  = [$shocka4,  boss_final_shocka5 ] {};
-	game::self ().state (83.0f, G->boss_final_shocka5);
-}
-
-// vr_mg3_chthon.qc:222
-void boss_final_shocka5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shocka5);
-	// void() boss_final_shocka5  = [$shocka5,  boss_final_shocka6 ] { MG3_PainLightning('0 0 100'); };
-	self.state (84.0f, G->boss_final_shocka6);
-	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
-}
-
-// vr_mg3_chthon.qc:223
-void boss_final_shocka6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shocka6);
-	// void() boss_final_shocka6  = [$shocka6,  boss_final_shocka7 ] {};
-	game::self ().state (85.0f, G->boss_final_shocka7);
-}
-
-// vr_mg3_chthon.qc:224
-void boss_final_shocka7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shocka7);
-	// void() boss_final_shocka7  = [$shocka7,  boss_final_shocka8 ] {};
-	game::self ().state (86.0f, G->boss_final_shocka8);
-}
-
-// vr_mg3_chthon.qc:225
-void boss_final_shocka8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shocka8);
-	// void() boss_final_shocka8  = [$shocka8,  boss_final_shocka9 ] { MG3_PainLightning('0 0 100'); };
-	self.state (87.0f, G->boss_final_shocka9);
-	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
-}
-
-// vr_mg3_chthon.qc:226
-void boss_final_shocka9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shocka9);
-	// void() boss_final_shocka9  = [$shocka9,  boss_final_shocka10] {};
-	game::self ().state (88.0f, G->boss_final_shocka10);
-}
-
-// vr_mg3_chthon.qc:227
-void boss_final_shocka10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shocka10);
-	// void() boss_final_shocka10 = [$shocka10, boss_final_missile1] { boss_final_upgrade(); };
-	game::self ().state (89.0f, G->boss_final_missile1);
-	qc::boss_final_upgrade ();
-}
-
-// vr_mg3_chthon.qc:229
-void boss_final_shockb1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockb1);
-	// void() boss_final_shockb1  = [$shockb1, boss_final_shockb2 ] {};
-	game::self ().state (90.0f, G->boss_final_shockb2);
-}
-
-// vr_mg3_chthon.qc:230
-void boss_final_shockb2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockb2);
-	// void() boss_final_shockb2  = [$shockb2, boss_final_shockb3 ] { MG3_PainLightning('0 0 100'); };
-	self.state (91.0f, G->boss_final_shockb3);
-	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
-}
-
-// vr_mg3_chthon.qc:231
-void boss_final_shockb3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockb3);
-	// void() boss_final_shockb3  = [$shockb3, boss_final_shockb4 ] {};
-	game::self ().state (92.0f, G->boss_final_shockb4);
-}
-
-// vr_mg3_chthon.qc:232
-void boss_final_shockb4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockb4);
-	// void() boss_final_shockb4  = [$shockb4, boss_final_shockb5 ] {};
-	game::self ().state (93.0f, G->boss_final_shockb5);
-}
-
-// vr_mg3_chthon.qc:233
-void boss_final_shockb5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockb5);
-	// void() boss_final_shockb5  = [$shockb5, boss_final_shockb6 ] { MG3_PainLightning('0 0 100'); };
-	self.state (94.0f, G->boss_final_shockb6);
-	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
-}
-
-// vr_mg3_chthon.qc:234
-void boss_final_shockb6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockb6);
-	// void() boss_final_shockb6  = [$shockb6, boss_final_shockb7 ] {};
-	game::self ().state (95.0f, G->boss_final_shockb7);
-}
-
-// vr_mg3_chthon.qc:235
-void boss_final_shockb7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockb7);
-	// void() boss_final_shockb7  = [$shockb1, boss_final_shockb8 ] {};
-	game::self ().state (90.0f, G->boss_final_shockb8);
-}
-
-// vr_mg3_chthon.qc:236
-void boss_final_shockb8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockb8);
-	// void() boss_final_shockb8  = [$shockb2, boss_final_shockb9 ] { MG3_PainLightning('0 0 100'); };
-	self.state (91.0f, G->boss_final_shockb9);
-	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
-}
-
-// vr_mg3_chthon.qc:237
-void boss_final_shockb9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockb9);
-	// void() boss_final_shockb9  = [$shockb3, boss_final_shockb10] {};
-	game::self ().state (92.0f, G->boss_final_shockb10);
-}
-
-// vr_mg3_chthon.qc:238
-void boss_final_shockb10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockb10);
-	// void() boss_final_shockb10 = [$shockb4, boss_final_missile1] { boss_final_upgrade(); };
-	game::self ().state (93.0f, G->boss_final_missile1);
-	qc::boss_final_upgrade ();
 }
 
 // vr_mg3_chthon.qc:242
@@ -1431,106 +492,11 @@ void boss_final_upgrade ()
 	// };
 }
 
-// vr_mg3_chthon.qc:289
-void boss_final_shockc1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockc1);
-	// void() boss_final_shockc1  = [$shockc1,  boss_final_shockc2 ] {};
-	game::self ().state (96.0f, G->boss_final_shockc2);
-}
-
-// vr_mg3_chthon.qc:290
-void boss_final_shockc2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockc2);
-	// void() boss_final_shockc2  = [$shockc2,  boss_final_shockc3 ] { MG3_PainLightning('0 0 100'); };
-	self.state (97.0f, G->boss_final_shockc3);
-	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
-}
-
-// vr_mg3_chthon.qc:291
-void boss_final_shockc3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockc3);
-	// void() boss_final_shockc3  = [$shockc3,  boss_final_shockc4 ] {};
-	game::self ().state (98.0f, G->boss_final_shockc4);
-}
-
-// vr_mg3_chthon.qc:292
-void boss_final_shockc4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockc4);
-	// void() boss_final_shockc4  = [$shockc4,  boss_final_shockc5 ] {};
-	game::self ().state (99.0f, G->boss_final_shockc5);
-}
-
-// vr_mg3_chthon.qc:293
-void boss_final_shockc5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockc5);
-	// void() boss_final_shockc5  = [$shockc5,  boss_final_shockc6 ] { MG3_PainLightning('0 0 100'); };
-	self.state (100.0f, G->boss_final_shockc6);
-	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
-}
-
-// vr_mg3_chthon.qc:294
-void boss_final_shockc6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockc6);
-	// void() boss_final_shockc6  = [$shockc6,  boss_final_shockc7 ] {};
-	game::self ().state (101.0f, G->boss_final_shockc7);
-}
-
-// vr_mg3_chthon.qc:295
-void boss_final_shockc7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockc7);
-	// void() boss_final_shockc7  = [$shockc7,  boss_final_shockc8 ] {};
-	game::self ().state (102.0f, G->boss_final_shockc8);
-}
-
-// vr_mg3_chthon.qc:296
-void boss_final_shockc8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockc8);
-	// void() boss_final_shockc8  = [$shockc8,  boss_final_shockc9 ] { MG3_PainLightning('0 0 100'); };
-	self.state (103.0f, G->boss_final_shockc9);
-	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
-}
-
-// vr_mg3_chthon.qc:297
-void boss_final_shockc9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockc9);
-	// void() boss_final_shockc9  = [$shockc9,  boss_final_shockc10] {};
-	game::self ().state (104.0f, G->boss_final_shockc10);
-}
-
-// vr_mg3_chthon.qc:298
-void boss_final_shockc10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_shockc10);
-	// void() boss_final_shockc10 = [$shockc10, boss_final_death1  ] {};
-	game::self ().state (105.0f, G->boss_final_death1);
-}
-
 // vr_mg3_chthon.qc:302
-void boss_final_death1 (Ent self)
+static void boss_final_death1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_death1);
 	// void() boss_final_death1 = [$death1, boss_final_death2]
-	self.state (48.0f, G->boss_final_death2);
 	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_death_wav, 1.0f, G->TRUE_);
 	// MG3_Chthon_CircleLater(1);
@@ -1542,76 +508,11 @@ void boss_final_death1 (Ent self)
 	// };
 }
 
-// vr_mg3_chthon.qc:309
-void boss_final_death2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_death2);
-	// void() boss_final_death2 = [$death2, boss_final_death3] {};
-	game::self ().state (49.0f, G->boss_final_death3);
-}
-
-// vr_mg3_chthon.qc:310
-void boss_final_death3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_death3);
-	// void() boss_final_death3 = [$death3, boss_final_death4] {};
-	game::self ().state (50.0f, G->boss_final_death4);
-}
-
-// vr_mg3_chthon.qc:311
-void boss_final_death4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_death4);
-	// void() boss_final_death4 = [$death4, boss_final_death5] {};
-	game::self ().state (51.0f, G->boss_final_death5);
-}
-
-// vr_mg3_chthon.qc:312
-void boss_final_death5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_death5);
-	// void() boss_final_death5 = [$death5, boss_final_death6] {};
-	game::self ().state (52.0f, G->boss_final_death6);
-}
-
-// vr_mg3_chthon.qc:313
-void boss_final_death6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_death6);
-	// void() boss_final_death6 = [$death6, boss_final_death7] {};
-	game::self ().state (53.0f, G->boss_final_death7);
-}
-
-// vr_mg3_chthon.qc:314
-void boss_final_death7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_death7);
-	// void() boss_final_death7 = [$death7, boss_final_death8] {};
-	game::self ().state (54.0f, G->boss_final_death8);
-}
-
-// vr_mg3_chthon.qc:315
-void boss_final_death8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_death8);
-	// void() boss_final_death8 = [$death8, boss_final_death9] {};
-	game::self ().state (55.0f, G->boss_final_death9);
-}
-
 // vr_mg3_chthon.qc:316
-void boss_final_death9 (Ent self)
+static void boss_final_death9_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_death9);
 	// void() boss_final_death9 = [$death9, boss_final_death10]
-	self.state (56.0f, G->boss_final_death10);
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -1624,13 +525,10 @@ void boss_final_death9 (Ent self)
 }
 
 // vr_mg3_chthon.qc:324
-void boss_final_death10 ()
+static void boss_final_death10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_death10);
-	const Ent self = game::self ();
 	// void() boss_final_death10 = [$death9, boss_final_death10]
-	self.state (56.0f, G->boss_final_death10);
 	// self.frags = self.frags + 1; // (the death already used his targets once: monster_death_use)
 	self.set (&qfields::frags, self->frags + 1.0f);
 	// activator = self.enemy;
@@ -1638,7 +536,7 @@ void boss_final_death10 ()
 	// while(self.frags < 5)
 	for (;;)
 	{
-		frame.loop ();
+		QCPP_LOOP ();
 		if (!(self->frags < 5.0f))
 			break;
 		// SUB_UseTargets();
@@ -1992,7 +890,7 @@ void boss_final_missile (glm::vec3 p)
 	if (E (E (G->self)->enemy)->health <= 0.0f)
 	{
 		// boss_final_idle1();
-		qc::boss_final_idle1 ();
+		game::playFrame (G->boss_final_idle1);
 	}
 	// };
 }
@@ -2222,7 +1120,7 @@ void boss_final_awake (Ent self)
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// boss_final_rise1();
-	qc::boss_final_rise1 (self);
+	game::playFrame (G->boss_final_rise1, self);
 	// };
 }
 
@@ -2301,12 +1199,12 @@ void boss_final_pain (Ent self, Ent, float)
 	if (fit == 2.0f)
 	{
 		// boss_final_shockb1();
-		qc::boss_final_shockb1 ();
+		game::playFrame (G->boss_final_shockb1);
 		// };
 		return;
 	}
 	// boss_final_shocka1();
-	qc::boss_final_shocka1 ();
+	game::playFrame (G->boss_final_shocka1);
 	// };
 }
 
@@ -2874,6 +1772,148 @@ void MG3_Chthon_FromSpawner (Ent self, Ent user)
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_vr_mg3_chthon[] = {
+	// vr_mg3_chthon.qc:92
+	{fnum::boss_final_rise1, 0, fnum::boss_final_rise2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->TRUE_, qstr::boss1_out1_wav, 1.0f, G->TRUE_); }}, // $rise1
+	{fnum::boss_final_rise2, 1, fnum::boss_final_rise3, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_sight1_wav, 1.0f, G->TRUE_); }}, // $rise2
+	{fnum::boss_final_rise3, 2, fnum::boss_final_rise4}, // $rise3
+	{fnum::boss_final_rise4, 3, fnum::boss_final_rise5}, // $rise4
+	{fnum::boss_final_rise5, 4, fnum::boss_final_rise6}, // $rise5
+	{fnum::boss_final_rise6, 5, fnum::boss_final_rise7}, // $rise6
+	{fnum::boss_final_rise7, 6, fnum::boss_final_rise8}, // $rise7
+	{fnum::boss_final_rise8, 7, fnum::boss_final_rise9}, // $rise8
+	{fnum::boss_final_rise9, 8, fnum::boss_final_rise10}, // $rise9
+	{fnum::boss_final_rise10, 9, fnum::boss_final_rise11}, // $rise10
+	{fnum::boss_final_rise11, 10, fnum::boss_final_rise12}, // $rise11
+	{fnum::boss_final_rise12, 11, fnum::boss_final_rise13}, // $rise12
+	{fnum::boss_final_rise13, 12, fnum::boss_final_rise14}, // $rise13
+	{fnum::boss_final_rise14, 13, fnum::boss_final_rise15}, // $rise14
+	{fnum::boss_final_rise15, 14, fnum::boss_final_rise16}, // $rise15
+	{fnum::boss_final_rise16, 15, fnum::boss_final_rise17}, // $rise16
+	{fnum::boss_final_rise17, 16, fnum::boss_final_missile1}, // $rise17
+
+	// vr_mg3_chthon.qc:110
+	{fnum::boss_final_idle1, 17, fnum::boss_final_idle2}, // $walk1
+	{fnum::boss_final_idle2, 18, fnum::boss_final_idle3, [] (Ent self) { qc::boss_final_face (self); }}, // $walk2
+	{fnum::boss_final_idle3, 19, fnum::boss_final_idle4, [] (Ent self) { qc::boss_final_face (self); }}, // $walk3
+	{fnum::boss_final_idle4, 20, fnum::boss_final_idle5, [] (Ent self) { qc::boss_final_face (self); }}, // $walk4
+	{fnum::boss_final_idle5, 21, fnum::boss_final_idle6, [] (Ent self) { qc::boss_final_face (self); }}, // $walk5
+	{fnum::boss_final_idle6, 22, fnum::boss_final_idle7, [] (Ent self) { qc::boss_final_face (self); }}, // $walk6
+	{fnum::boss_final_idle7, 23, fnum::boss_final_idle8, [] (Ent self) { qc::boss_final_face (self); }}, // $walk7
+	{fnum::boss_final_idle8, 24, fnum::boss_final_idle9, [] (Ent self) { qc::boss_final_face (self); }}, // $walk8
+	{fnum::boss_final_idle9, 25, fnum::boss_final_idle10, [] (Ent self) { qc::boss_final_face (self); }}, // $walk9
+	{fnum::boss_final_idle10, 26, fnum::boss_final_idle11, [] (Ent self) { qc::boss_final_face (self); }}, // $walk10
+	{fnum::boss_final_idle11, 27, fnum::boss_final_idle12, [] (Ent self) { qc::boss_final_face (self); }}, // $walk11
+	{fnum::boss_final_idle12, 28, fnum::boss_final_idle13, [] (Ent self) { qc::boss_final_face (self); }}, // $walk12
+	{fnum::boss_final_idle13, 29, fnum::boss_final_idle14, [] (Ent self) { qc::boss_final_face (self); }}, // $walk13
+	{fnum::boss_final_idle14, 30, fnum::boss_final_idle15, [] (Ent self) { qc::boss_final_face (self); }}, // $walk14
+	{fnum::boss_final_idle15, 31, fnum::boss_final_idle16, [] (Ent self) { qc::boss_final_face (self); }}, // $walk15
+	{fnum::boss_final_idle16, 32, fnum::boss_final_idle17, [] (Ent self) { qc::boss_final_face (self); }}, // $walk16
+	{fnum::boss_final_idle17, 33, fnum::boss_final_idle18, [] (Ent self) { qc::boss_final_face (self); }}, // $walk17
+	{fnum::boss_final_idle18, 34, fnum::boss_final_idle19, [] (Ent self) { qc::boss_final_face (self); }}, // $walk18
+	{fnum::boss_final_idle19, 35, fnum::boss_final_idle20, [] (Ent self) { qc::boss_final_face (self); }}, // $walk19
+	{fnum::boss_final_idle20, 36, fnum::boss_final_idle21, [] (Ent self) { qc::boss_final_face (self); }}, // $walk20
+	{fnum::boss_final_idle21, 37, fnum::boss_final_idle22, [] (Ent self) { qc::boss_final_face (self); }}, // $walk21
+	{fnum::boss_final_idle22, 38, fnum::boss_final_idle23, [] (Ent self) { qc::boss_final_face (self); }}, // $walk22
+	{fnum::boss_final_idle23, 39, fnum::boss_final_idle24, [] (Ent self) { qc::boss_final_face (self); }}, // $walk23
+	{fnum::boss_final_idle24, 40, fnum::boss_final_idle25, [] (Ent self) { qc::boss_final_face (self); }}, // $walk24
+	{fnum::boss_final_idle25, 41, fnum::boss_final_idle26, [] (Ent self) { qc::boss_final_face (self); }}, // $walk25
+	{fnum::boss_final_idle26, 42, fnum::boss_final_idle27, [] (Ent self) { qc::boss_final_face (self); }}, // $walk26
+	{fnum::boss_final_idle27, 43, fnum::boss_final_idle28, [] (Ent self) { qc::boss_final_face (self); }}, // $walk27
+	{fnum::boss_final_idle28, 44, fnum::boss_final_idle29, [] (Ent self) { qc::boss_final_face (self); }}, // $walk28
+	{fnum::boss_final_idle29, 45, fnum::boss_final_idle30, [] (Ent self) { qc::boss_final_face (self); }}, // $walk29
+	{fnum::boss_final_idle30, 46, fnum::boss_final_idle31, [] (Ent self) { qc::boss_final_face (self); }}, // $walk30
+	{fnum::boss_final_idle31, 47, fnum::boss_final_idle1, boss_final_idle31_act}, // $walk31
+
+	// vr_mg3_chthon.qc:152
+	{fnum::boss_final_mg1, 57, fnum::boss_final_mg2, [] (Ent self) { qc::boss_final_face (self); }}, // $attack1
+	{fnum::boss_final_mg2, 58, fnum::boss_final_mg3, [] (Ent self) { qc::boss_final_face (self); }}, // $attack2
+	{fnum::boss_final_mg3, 59, fnum::boss_final_mg4, [] (Ent self) { qc::boss_final_face (self); }}, // $attack3
+	{fnum::boss_final_mg4, 60, fnum::boss_final_mg5, [] (Ent self) { qc::boss_final_face (self); }}, // $attack4
+	{fnum::boss_final_mg5, 61, fnum::boss_final_mg6, [] (Ent self) { qc::boss_final_face (self); }}, // $attack5
+	{fnum::boss_final_mg6, 62, fnum::boss_final_mg7, [] (Ent self) { qc::boss_final_face (self); }}, // $attack6
+	{fnum::boss_final_mg7, 63, fnum::boss_final_mg8, boss_final_mg7_act}, // $attack7
+	{fnum::boss_final_mg8, 64, fnum::boss_final_missile1, boss_final_mg8_act}, // $attack8
+
+	// vr_mg3_chthon.qc:184
+	{fnum::boss_final_missile1, 57, fnum::boss_final_missile2, [] (Ent self) { self.set (&qfields::mg3_chthon_immune, 0.0f); qc::boss_final_face (self); }}, // $attack1
+	{fnum::boss_final_missile2, 58, fnum::boss_final_missile3, [] (Ent self) { qc::boss_final_face (self); }}, // $attack2
+	{fnum::boss_final_missile3, 59, fnum::boss_final_missile4, [] (Ent self) { qc::boss_final_face (self); }}, // $attack3
+	{fnum::boss_final_missile4, 60, fnum::boss_final_missile5, [] (Ent self) { qc::boss_final_face (self); }}, // $attack4
+	{fnum::boss_final_missile5, 61, fnum::boss_final_missile6, [] (Ent self) { qc::boss_final_face (self); }}, // $attack5
+	{fnum::boss_final_missile6, 62, fnum::boss_final_missile7, [] (Ent self) { qc::boss_final_face (self); }}, // $attack6
+	{fnum::boss_final_missile7, 63, fnum::boss_final_missile8, [] (Ent self) { qc::boss_final_face (self); }}, // $attack7
+	{fnum::boss_final_missile8, 64, fnum::boss_final_missile9, [] (Ent self) { qc::boss_final_face (self); }}, // $attack8
+	{fnum::boss_final_missile9, 65, fnum::boss_final_missile10, [] (Ent self) { qc::boss_final_face (self); }}, // $attack9
+	{fnum::boss_final_missile10, 66, fnum::boss_final_missile11, [] (Ent) { qc::boss_final_missile (glm::vec3 (200.0f, 100.0f, 60.0f)); }}, // $attack10
+	{fnum::boss_final_missile11, 67, fnum::boss_final_missile12, [] (Ent self) { qc::boss_final_face (self); }}, // $attack11
+	{fnum::boss_final_missile12, 68, fnum::boss_final_missile13, [] (Ent self) { qc::boss_final_face (self); }}, // $attack12
+	{fnum::boss_final_missile13, 69, fnum::boss_final_missile14, [] (Ent self) { qc::boss_final_face (self); }}, // $attack13
+	{fnum::boss_final_missile14, 70, fnum::boss_final_missile15, [] (Ent self) { qc::boss_final_face (self); }}, // $attack14
+	{fnum::boss_final_missile15, 71, fnum::boss_final_missile16, [] (Ent self) { qc::boss_final_face (self); }}, // $attack15
+	{fnum::boss_final_missile16, 72, fnum::boss_final_missile17, [] (Ent self) { qc::boss_final_face (self); }}, // $attack16
+	{fnum::boss_final_missile17, 73, fnum::boss_final_missile18, [] (Ent self) { qc::boss_final_face (self); }}, // $attack17
+	{fnum::boss_final_missile18, 74, fnum::boss_final_missile19, [] (Ent self) { qc::boss_final_face (self); }}, // $attack18
+	{fnum::boss_final_missile19, 75, fnum::boss_final_missile20, [] (Ent self) { qc::boss_final_face (self); }}, // $attack19
+	{fnum::boss_final_missile20, 76, fnum::boss_final_missile21, [] (Ent self) { qc::boss_final_face (self); }}, // $attack20
+	{fnum::boss_final_missile21, 77, fnum::boss_final_missile22, [] (Ent) { qc::boss_final_missile (glm::vec3 (200.0f, -100.0f, 60.0f)); }}, // $attack21
+	{fnum::boss_final_missile22, 78, fnum::boss_final_missile23, [] (Ent self) { qc::boss_final_face (self); }}, // $attack22
+	{fnum::boss_final_missile23, 79, fnum::boss_final_decide, [] (Ent self) { qc::boss_final_face (self); }}, // $attack23
+
+	// vr_mg3_chthon.qc:218
+	{fnum::boss_final_shocka1, 80, fnum::boss_final_shocka2}, // $shocka1
+	{fnum::boss_final_shocka2, 81, fnum::boss_final_shocka3, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shocka2
+	{fnum::boss_final_shocka3, 82, fnum::boss_final_shocka4}, // $shocka3
+	{fnum::boss_final_shocka4, 83, fnum::boss_final_shocka5}, // $shocka4
+	{fnum::boss_final_shocka5, 84, fnum::boss_final_shocka6, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shocka5
+	{fnum::boss_final_shocka6, 85, fnum::boss_final_shocka7}, // $shocka6
+	{fnum::boss_final_shocka7, 86, fnum::boss_final_shocka8}, // $shocka7
+	{fnum::boss_final_shocka8, 87, fnum::boss_final_shocka9, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shocka8
+	{fnum::boss_final_shocka9, 88, fnum::boss_final_shocka10}, // $shocka9
+	{fnum::boss_final_shocka10, 89, fnum::boss_final_missile1, [] (Ent) { qc::boss_final_upgrade (); }}, // $shocka10
+
+	// vr_mg3_chthon.qc:229
+	{fnum::boss_final_shockb1, 90, fnum::boss_final_shockb2}, // $shockb1
+	{fnum::boss_final_shockb2, 91, fnum::boss_final_shockb3, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shockb2
+	{fnum::boss_final_shockb3, 92, fnum::boss_final_shockb4}, // $shockb3
+	{fnum::boss_final_shockb4, 93, fnum::boss_final_shockb5}, // $shockb4
+	{fnum::boss_final_shockb5, 94, fnum::boss_final_shockb6, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shockb5
+	{fnum::boss_final_shockb6, 95, fnum::boss_final_shockb7}, // $shockb6
+	{fnum::boss_final_shockb7, 90, fnum::boss_final_shockb8}, // $shockb1
+	{fnum::boss_final_shockb8, 91, fnum::boss_final_shockb9, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shockb2
+	{fnum::boss_final_shockb9, 92, fnum::boss_final_shockb10}, // $shockb3
+	{fnum::boss_final_shockb10, 93, fnum::boss_final_missile1, [] (Ent) { qc::boss_final_upgrade (); }}, // $shockb4
+
+	// vr_mg3_chthon.qc:289
+	{fnum::boss_final_shockc1, 96, fnum::boss_final_shockc2}, // $shockc1
+	{fnum::boss_final_shockc2, 97, fnum::boss_final_shockc3, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shockc2
+	{fnum::boss_final_shockc3, 98, fnum::boss_final_shockc4}, // $shockc3
+	{fnum::boss_final_shockc4, 99, fnum::boss_final_shockc5}, // $shockc4
+	{fnum::boss_final_shockc5, 100, fnum::boss_final_shockc6, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shockc5
+	{fnum::boss_final_shockc6, 101, fnum::boss_final_shockc7}, // $shockc6
+	{fnum::boss_final_shockc7, 102, fnum::boss_final_shockc8}, // $shockc7
+	{fnum::boss_final_shockc8, 103, fnum::boss_final_shockc9, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shockc8
+	{fnum::boss_final_shockc9, 104, fnum::boss_final_shockc10}, // $shockc9
+	{fnum::boss_final_shockc10, 105, fnum::boss_final_death1}, // $shockc10
+
+	// vr_mg3_chthon.qc:302
+	{fnum::boss_final_death1, 48, fnum::boss_final_death2, boss_final_death1_act}, // $death1
+	{fnum::boss_final_death2, 49, fnum::boss_final_death3}, // $death2
+	{fnum::boss_final_death3, 50, fnum::boss_final_death4}, // $death3
+	{fnum::boss_final_death4, 51, fnum::boss_final_death5}, // $death4
+	{fnum::boss_final_death5, 52, fnum::boss_final_death6}, // $death5
+	{fnum::boss_final_death6, 53, fnum::boss_final_death7}, // $death6
+	{fnum::boss_final_death7, 54, fnum::boss_final_death8}, // $death7
+	{fnum::boss_final_death8, 55, fnum::boss_final_death9}, // $death8
+	{fnum::boss_final_death9, 56, fnum::boss_final_death10, boss_final_death9_act}, // $death9
+	{fnum::boss_final_death10, 56, fnum::boss_final_death10, boss_final_death10_act}, // $death9
+};
+// clang-format on
+extern const game::FrameTable vr_mg3_chthon_frames {frames_vr_mg3_chthon, (int)Q_COUNTOF (frames_vr_mg3_chthon)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -2890,604 +1930,10 @@ void boss_final_face ()
 	qc::boss_final_face (game::self ());
 	QCPP_DONEG ();
 }
-void boss_final_rise1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise1 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_rise2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise2 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_rise3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise3 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise4 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise5 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise6 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise7 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise8 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise9 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise10 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise11 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise12 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise13 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise14 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise15 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise16 ();
-	QCPP_DONEG ();
-}
-void boss_final_rise17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_rise17 ();
-	QCPP_DONEG ();
-}
-void boss_final_idle1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle1 ();
-	QCPP_DONEG ();
-}
-void boss_final_idle2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle2 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle3 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle4 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle5 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle6 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle7 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle8 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle9 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle10 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle11 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle12 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle13 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle14 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle15 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle16 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle17 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle18 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle19 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle20 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle21 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle22 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle23 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle24 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle24 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle25 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle25 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle26 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle26 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle27 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle27 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle28 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle28 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle29 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle29 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle30 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle30 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_idle31 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_idle31 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_mg1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_mg1 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_mg2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_mg2 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_mg3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_mg3 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_mg4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_mg4 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_mg5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_mg5 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_mg6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_mg6 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_mg7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_mg7 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_mg8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_mg8 ();
-	QCPP_DONEG ();
-}
-void boss_final_missile1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile1 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile2 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile3 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile4 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile5 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile6 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile7 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile8 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile9 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile10 ();
-	QCPP_DONEG ();
-}
-void boss_final_missile11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile11 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile12 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile13 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile14 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile15 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile16 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile17 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile18 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile19 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile20 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile21 ();
-	QCPP_DONEG ();
-}
-void boss_final_missile22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile22 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_missile23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_missile23 (game::self ());
-	QCPP_DONEG ();
-}
 void boss_final_decide ()
 {
 	float* const qg = qcvm->globals;
 	qc::boss_final_decide (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_shocka1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shocka1 ();
-	QCPP_DONEG ();
-}
-void boss_final_shocka2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shocka2 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_shocka3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shocka3 ();
-	QCPP_DONEG ();
-}
-void boss_final_shocka4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shocka4 ();
-	QCPP_DONEG ();
-}
-void boss_final_shocka5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shocka5 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_shocka6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shocka6 ();
-	QCPP_DONEG ();
-}
-void boss_final_shocka7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shocka7 ();
-	QCPP_DONEG ();
-}
-void boss_final_shocka8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shocka8 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_shocka9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shocka9 ();
-	QCPP_DONEG ();
-}
-void boss_final_shocka10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shocka10 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockb1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockb1 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockb2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockb2 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_shockb3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockb3 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockb4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockb4 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockb5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockb5 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_shockb6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockb6 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockb7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockb7 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockb8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockb8 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_shockb9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockb9 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockb10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockb10 ();
 	QCPP_DONEG ();
 }
 void MG3_Chthon_HasArena ()
@@ -3505,126 +1951,6 @@ void boss_final_upgrade ()
 {
 	float* const qg = qcvm->globals;
 	qc::boss_final_upgrade ();
-	QCPP_DONEG ();
-}
-void boss_final_shockc1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockc1 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockc2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockc2 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_shockc3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockc3 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockc4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockc4 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockc5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockc5 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_shockc6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockc6 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockc7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockc7 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockc8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockc8 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_shockc9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockc9 ();
-	QCPP_DONEG ();
-}
-void boss_final_shockc10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_shockc10 ();
-	QCPP_DONEG ();
-}
-void boss_final_death1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_death1 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_death2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_death2 ();
-	QCPP_DONEG ();
-}
-void boss_final_death3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_death3 ();
-	QCPP_DONEG ();
-}
-void boss_final_death4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_death4 ();
-	QCPP_DONEG ();
-}
-void boss_final_death5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_death5 ();
-	QCPP_DONEG ();
-}
-void boss_final_death6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_death6 ();
-	QCPP_DONEG ();
-}
-void boss_final_death7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_death7 ();
-	QCPP_DONEG ();
-}
-void boss_final_death8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_death8 ();
-	QCPP_DONEG ();
-}
-void boss_final_death9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_death9 (game::self ());
-	QCPP_DONEG ();
-}
-void boss_final_death10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::boss_final_death10 ();
 	QCPP_DONEG ();
 }
 void MG3_Chthon_Rock ()

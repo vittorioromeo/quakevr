@@ -53,54 +53,19 @@ struct qgv_ad_ad_mon_xmas_raindeer
 	game::Fn ad_RaindeerCheckAttack; // 26615
 	int _26616[8030];
 	game::Fn ad_raind_idlefeet1; // 34646
-	game::Fn ad_raind_idlefeet2; // 34647
-	game::Fn ad_raind_idlefeet3; // 34648
-	game::Fn ad_raind_idlefeet4; // 34649
-	game::Fn ad_raind_idlefeet5; // 34650
-	game::Fn ad_raind_idlefeet6; // 34651
-	game::Fn ad_raind_idlefeet7; // 34652
+	int _34647[6];
 	game::Fn ad_raind_stand1; // 34653
-	game::Fn ad_raind_stand2; // 34654
-	game::Fn ad_raind_stand3; // 34655
-	game::Fn ad_raind_stand4; // 34656
-	game::Fn ad_raind_stand5; // 34657
-	game::Fn ad_raind_stand6; // 34658
-	game::Fn ad_raind_stand7; // 34659
-	game::Fn ad_raind_stand8; // 34660
+	int _34654[7];
 	game::Fn ad_raind_walk1; // 34661
-	game::Fn ad_raind_walk2; // 34662
-	game::Fn ad_raind_walk3; // 34663
-	game::Fn ad_raind_walk4; // 34664
-	game::Fn ad_raind_walk5; // 34665
-	game::Fn ad_raind_walk6; // 34666
-	game::Fn ad_raind_walk7; // 34667
-	game::Fn ad_raind_walk8; // 34668
+	int _34662[7];
 	game::Fn ad_raind_run1; // 34669
-	game::Fn ad_raind_run2; // 34670
-	game::Fn ad_raind_run3; // 34671
-	game::Fn ad_raind_run4; // 34672
-	game::Fn ad_raind_run5; // 34673
-	game::Fn ad_raind_run6; // 34674
-	game::Fn ad_raind_run7; // 34675
-	game::Fn ad_raind_run8; // 34676
-	int _34677[1];
+	int _34670[8];
 	game::Fn ad_raind_ram1; // 34678
-	game::Fn ad_raind_ram2; // 34679
-	game::Fn ad_raind_ram3; // 34680
-	game::Fn ad_raind_ram4; // 34681
-	int _34682[1];
+	int _34679[4];
 	game::Fn ad_raind_shoot1; // 34683
-	game::Fn ad_raind_shoot2; // 34684
-	game::Fn ad_raind_shoot3; // 34685
-	game::Fn ad_raind_shoot4; // 34686
-	game::Fn ad_raind_shoot5; // 34687
-	game::Fn ad_raind_shoot6; // 34688
-	game::Fn ad_raind_shoot7; // 34689
-	game::Fn ad_raind_shoot8; // 34690
-	int _34691[1];
-	game::Fn ad_raind_pain2; // 34692
-	game::Fn ad_raind_pain3; // 34693
-	game::Fn ad_raind_pain4; // 34694
+	int _34684[7];
+	game::Fn ad_raind_pain1; // 34691
+	int _34692[3];
 	game::Fn ad_raind_pain; // 34695
 	int _34696[1];
 	game::Fn ad_raind_die; // 34697

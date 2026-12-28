@@ -104,12 +104,7 @@ struct qgv_ad_ad_ai_explosion
 	int ad_DPP_TEBPOISON; // 26147
 	int _26148[222];
 	float ad_MON_BCOLOR_RED; // 26370
-	int _26371[97];
-	game::Fn ad_s_explode2; // 26468
-	game::Fn ad_s_explode3; // 26469
-	game::Fn ad_s_explode4; // 26470
-	game::Fn ad_s_explode5; // 26471
-	game::Fn ad_s_explode6; // 26472
+	int _26371[102];
 	game::Fn ad_SpawnExplosion_think; // 26473
 };
 

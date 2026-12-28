@@ -449,16 +449,6 @@ void ad_eidolon_idle (Ent self)
 	}
 }
 
-// ad/ad_mon_bosseidolon.qc:267
-void ad_eidolon_stand1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_stand1);
-	// void() ad_eidolon_stand1 = [ $stand1, ad_eidolon_idle ] {self.ad_walkframe = 0;};
-	self.state (0.0f, G->ad_eidolon_idle);
-	self.set (&qfields::ad_walkframe, 0.0f);
-}
-
 // ad/ad_mon_bosseidolon.qc:279
 void ad_eidolon_move (float ad_fstate)
 {
@@ -569,26 +559,6 @@ void ad_eidolon_move (float ad_fstate)
 		qc::ad_ai_run (6.0f);
 	}
 	// };
-}
-
-// ad/ad_mon_bosseidolon.qc:330
-void ad_eidolon_walk1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_walk1);
-	// void() ad_eidolon_walk1 = [ $walk1, ad_eidolon_walk1 ] {ad_eidolon_move(ad_EIDOLON_WALK);};
-	game::self ().state (15.0f, G->ad_eidolon_walk1);
-	qc::ad_eidolon_move (G->VR_ATT_DAGGER_);
-}
-
-// ad/ad_mon_bosseidolon.qc:331
-void ad_eidolon_run1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_run1);
-	// void() ad_eidolon_run1 = [ $walk1, ad_eidolon_run1 ] {ad_eidolon_move(ad_EIDOLON_RUN);};
-	game::self ().state (15.0f, G->ad_eidolon_run1);
-	qc::ad_eidolon_move (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 }
 
 // ad/ad_mon_bosseidolon.qc:337
@@ -906,12 +876,10 @@ void ad_eidolon_attackA2 (Ent self)
 }
 
 // ad/ad_mon_bosseidolon.qc:492
-void ad_eidolon_attackA1 (Ent self)
+static void ad_eidolon_attackA1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackA1);
 	// void() ad_eidolon_attackA1 = [ $spell1, ad_eidolon_attackA2 ] {ad_ai_face();
-	self.state (39.0f, G->ad_eidolon_attackA2);
 	qc::ad_ai_face (self);
 	// self.ad_pain_finished = time + 1.5;
 	self.set (&qfields::ad_pain_finished, G->time + 1.5f);
@@ -1007,12 +975,10 @@ void ad_eidolon_attackC2 (Ent self)
 }
 
 // ad/ad_mon_bosseidolon.qc:553
-void ad_eidolon_attackC1 (Ent self)
+static void ad_eidolon_attackC1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackC1);
 	// void() ad_eidolon_attackC1 = [ $breath1, ad_eidolon_attackC2 ] {ad_ai_face();
-	self.state (156.0f, G->ad_eidolon_attackC2);
 	qc::ad_ai_face (self);
 	// self.ad_pain_finished = time + 2;
 	self.set (&qfields::ad_pain_finished, G->time + 2.0f);
@@ -1192,18 +1158,6 @@ void ad_eidolon_attackE_firing ()
 	// }
 }
 
-// ad/ad_mon_bosseidolon.qc:652
-void ad_eidolon_attackE2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackE2);
-	// void() ad_eidolon_attackE2 = [ $power1, ad_eidolon_attackE_firing ] {
-	self.state (199.0f, G->ad_eidolon_attackE_firing);
-	// self.ad_walkframe = 0;
-	self.set (&qfields::ad_walkframe, 0.0f);
-	// };
-}
-
 // ad/ad_mon_bosseidolon.qc:657
 void ad_eidolon_attackE_turning (Ent self)
 {
@@ -1258,13 +1212,11 @@ void ad_eidolon_attackE_turning (Ent self)
 }
 
 // ad/ad_mon_bosseidolon.qc:682
-void ad_eidolon_attackE1 (Ent self)
+static void ad_eidolon_attackE1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_attackE1);
-	int t0;
 	// void() ad_eidolon_attackE1 = [ $walk1, ad_eidolon_attackE_turning ] {
-	self.state (15.0f, G->ad_eidolon_attackE_turning);
+	int t0;
 	// ad_Resist_ChangeType(self, ad_TRUE);
 	qc::ad_Resist_ChangeType (self, G->TRUE_);
 	// self.takedamage = ad_DAMAGE_NO;
@@ -1343,26 +1295,6 @@ void ad_eidolon_painB2 (Ent self)
 	// };
 }
 
-// ad/ad_mon_bosseidolon.qc:730
-void ad_eidolon_painA1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_painA1);
-	// void() ad_eidolon_painA1 = [ $painA1, ad_eidolon_painA2 ] {self.ad_walkframe = 0;};
-	self.state (219.0f, G->ad_eidolon_painA2);
-	self.set (&qfields::ad_walkframe, 0.0f);
-}
-
-// ad/ad_mon_bosseidolon.qc:731
-void ad_eidolon_painB1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_painB1);
-	// void() ad_eidolon_painB1 = [ $painB1, ad_eidolon_painB2 ] {self.ad_walkframe = 0;};
-	self.state (228.0f, G->ad_eidolon_painB2);
-	self.set (&qfields::ad_walkframe, 0.0f);
-}
-
 // ad/ad_mon_bosseidolon.qc:735
 void ad_eidolon_pain (Ent, Ent ad_attacker, float ad_damage)
 {
@@ -1397,12 +1329,12 @@ void ad_eidolon_pain (Ent, Ent ad_attacker, float ad_damage)
 			t0 = qbi::random () < 0.699999988f;
 			if (QI (t0))
 			{
-				qc::ad_eidolon_painA1 (game::self ());
+				game::playFrame (G->ad_eidolon_painA1);
 				// };
 				return;
 			}
 			// ad_eidolon_painB1 ();     // Long recoil
-			qc::ad_eidolon_painB1 (game::self ());
+			game::playFrame (G->ad_eidolon_painB1);
 			// self.ad_pain_finished = time + 2;  // long animation
 			game::self ().set (&qfields::ad_pain_finished, G->time + 2.0f);
 		}
@@ -1568,19 +1500,6 @@ void ad_eidolon_die2 ()
 	// };
 }
 
-// ad/ad_mon_bosseidolon.qc:849
-void ad_eidolon_die1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_die1);
-	// void() ad_eidolon_die1 = [ $crouch1, ad_eidolon_die2 ] {
-	self.state (87.0f, G->ad_eidolon_die2);
-	// self.ad_walkframe = self.lip = 0;
-	self.set (&qfields::lip, 0.0f);
-	self.set (&qfields::ad_walkframe, 0.0f);
-	// };
-}
-
 // ad/ad_mon_bosseidolon.qc:855
 void ad_eidolon_die (Ent self)
 {
@@ -1597,7 +1516,7 @@ void ad_eidolon_die (Ent self)
 	// sound (self, ad_CHAN_VOICE, "eidolon/death.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::eidolon_death_wav, 1.0f, G->TRUE_);
 	// ad_eidolon_die1 ();
-	qc::ad_eidolon_die1 (self);
+	game::playFrame (G->ad_eidolon_die1, self);
 	// };
 }
 
@@ -1631,12 +1550,10 @@ void ad_eidolon_free2 (Ent self)
 }
 
 // ad/ad_mon_bosseidolon.qc:886
-void ad_eidolon_free1 (Ent self)
+static void ad_eidolon_free1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eidolon_free1);
 	// void() ad_eidolon_free1 = [ $howl1, ad_eidolon_free2 ] {
-	self.state (59.0f, G->ad_eidolon_free2);
 	// self.takedamage = ad_DAMAGE_YES;  // Enable resistance effects
 	self.set (&qfields::takedamage, G->TRUE_);
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);
@@ -1996,6 +1913,45 @@ void ad_monster_eidolon_wavetrig (Ent self)
 	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_bosseidolon[] = {
+	// ad/ad_mon_bosseidolon.qc:267
+	{fnum::ad_eidolon_stand1, 0, fnum::ad_eidolon_idle, [] (Ent self) { self.set (&qfields::ad_walkframe, 0.0f); }}, // $stand1
+
+	// ad/ad_mon_bosseidolon.qc:330
+	{fnum::ad_eidolon_walk1, 15, fnum::ad_eidolon_walk1, [] (Ent) { QCPP_VM (); qc::ad_eidolon_move (G->VR_ATT_DAGGER_); }}, // $walk1
+
+	// ad/ad_mon_bosseidolon.qc:331
+	{fnum::ad_eidolon_run1, 15, fnum::ad_eidolon_run1, [] (Ent) { QCPP_VM (); qc::ad_eidolon_move (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_); }}, // $walk1
+
+	// ad/ad_mon_bosseidolon.qc:492
+	{fnum::ad_eidolon_attackA1, 39, fnum::ad_eidolon_attackA2, ad_eidolon_attackA1_act}, // $spell1
+
+	// ad/ad_mon_bosseidolon.qc:553
+	{fnum::ad_eidolon_attackC1, 156, fnum::ad_eidolon_attackC2, ad_eidolon_attackC1_act}, // $breath1
+
+	// ad/ad_mon_bosseidolon.qc:652
+	{fnum::ad_eidolon_attackE2, 199, fnum::ad_eidolon_attackE_firing, [] (Ent self) { self.set (&qfields::ad_walkframe, 0.0f); }}, // $power1
+	{fnum::ad_eidolon_attackE1, 15, fnum::ad_eidolon_attackE_turning, ad_eidolon_attackE1_act}, // $walk1
+
+	// ad/ad_mon_bosseidolon.qc:730
+	{fnum::ad_eidolon_painA1, 219, fnum::ad_eidolon_painA2, [] (Ent self) { self.set (&qfields::ad_walkframe, 0.0f); }}, // $painA1
+
+	// ad/ad_mon_bosseidolon.qc:731
+	{fnum::ad_eidolon_painB1, 228, fnum::ad_eidolon_painB2, [] (Ent self) { self.set (&qfields::ad_walkframe, 0.0f); }}, // $painB1
+
+	// ad/ad_mon_bosseidolon.qc:849
+	{fnum::ad_eidolon_die1, 87, fnum::ad_eidolon_die2, [] (Ent self) { self.set (&qfields::lip, 0.0f); self.set (&qfields::ad_walkframe, 0.0f); }}, // $crouch1
+
+	// ad/ad_mon_bosseidolon.qc:886
+	{fnum::ad_eidolon_free1, 59, fnum::ad_eidolon_free2, ad_eidolon_free1_act}, // $howl1
+};
+// clang-format on
+extern const game::FrameTable ad_mon_bosseidolon_frames {frames_ad_mon_bosseidolon,
+                                                         (int)Q_COUNTOF (frames_ad_mon_bosseidolon)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -2034,28 +1990,10 @@ void ad_eidolon_idle ()
 	qc::ad_eidolon_idle (game::self ());
 	QCPP_DONEG ();
 }
-void ad_eidolon_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_stand1 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_eidolon_move ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_eidolon_move (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_eidolon_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_walk1 ();
-	QCPP_DONEG ();
-}
-void ad_eidolon_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_run1 ();
 	QCPP_DONEG ();
 }
 void ad_eidolon_create_attachment ()
@@ -2100,12 +2038,6 @@ void ad_eidolon_attackA2 ()
 	qc::ad_eidolon_attackA2 (game::self ());
 	QCPP_DONEG ();
 }
-void ad_eidolon_attackA1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_attackA1 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_Fire_attackC ()
 {
 	float* const qg = qcvm->globals;
@@ -2116,12 +2048,6 @@ void ad_eidolon_attackC2 ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_eidolon_attackC2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_eidolon_attackC1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_attackC1 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_Setup_attackE ()
@@ -2136,22 +2062,10 @@ void ad_eidolon_attackE_firing ()
 	qc::ad_eidolon_attackE_firing ();
 	QCPP_DONEG ();
 }
-void ad_eidolon_attackE2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_attackE2 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_eidolon_attackE_turning ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_eidolon_attackE_turning (game::self ());
-	QCPP_DONEG ();
-}
-void ad_eidolon_attackE1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_attackE1 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_eidolon_painA2 ()
@@ -2164,18 +2078,6 @@ void ad_eidolon_painB2 ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_eidolon_painB2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_eidolon_painA1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_painA1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_eidolon_painB1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_painB1 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_eidolon_pain ()
@@ -2196,12 +2098,6 @@ void ad_eidolon_die2 ()
 	qc::ad_eidolon_die2 ();
 	QCPP_DONEG ();
 }
-void ad_eidolon_die1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_die1 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_eidolon_die ()
 {
 	float* const qg = qcvm->globals;
@@ -2212,12 +2108,6 @@ void ad_eidolon_free2 ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_eidolon_free2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_eidolon_free1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eidolon_free1 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_eidolon_wakeup ()

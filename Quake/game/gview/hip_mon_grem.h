@@ -78,201 +78,53 @@ struct qgv_hip_mon_grem
 	int _20198[212];
 	float NumGremlins; // 20410
 	float NumSpawnGremlins; // 20411
-	int _20412[8];
+	int _20412[6];
+	game::Fn gremlin_glook1; // 20418
+	int _20419[1];
 	game::Fn Gremlin_JumpTouch; // 20420
 	game::Fn Gremlin_FlipTouch; // 20421
 	int _20422[2];
 	game::Fn gremlin_stand1; // 20424
-	game::Fn gremlin_stand2; // 20425
-	game::Fn gremlin_stand3; // 20426
-	game::Fn gremlin_stand4; // 20427
-	game::Fn gremlin_stand5; // 20428
-	game::Fn gremlin_stand6; // 20429
-	game::Fn gremlin_stand7; // 20430
-	game::Fn gremlin_stand8; // 20431
-	game::Fn gremlin_stand9; // 20432
-	game::Fn gremlin_stand10; // 20433
-	game::Fn gremlin_stand11; // 20434
-	game::Fn gremlin_stand12; // 20435
-	game::Fn gremlin_stand13; // 20436
-	game::Fn gremlin_stand14; // 20437
-	game::Fn gremlin_stand15; // 20438
-	game::Fn gremlin_stand16; // 20439
-	game::Fn gremlin_stand17; // 20440
+	int _20425[16];
 	game::Fn gremlin_walk1; // 20441
-	game::Fn gremlin_walk2; // 20442
-	game::Fn gremlin_walk3; // 20443
-	game::Fn gremlin_walk4; // 20444
-	game::Fn gremlin_walk5; // 20445
-	game::Fn gremlin_walk6; // 20446
-	game::Fn gremlin_walk7; // 20447
-	game::Fn gremlin_walk8; // 20448
-	game::Fn gremlin_walk9; // 20449
-	game::Fn gremlin_walk10; // 20450
-	game::Fn gremlin_walk11; // 20451
-	game::Fn gremlin_walk12; // 20452
+	int _20442[11];
 	game::Fn gremlin_run1; // 20453
-	game::Fn gremlin_run2; // 20454
-	game::Fn gremlin_run3; // 20455
-	game::Fn gremlin_run4; // 20456
-	game::Fn gremlin_run5; // 20457
-	game::Fn gremlin_run6; // 20458
-	game::Fn gremlin_run7; // 20459
-	game::Fn gremlin_run8; // 20460
-	game::Fn gremlin_run9; // 20461
-	game::Fn gremlin_run10; // 20462
-	game::Fn gremlin_run11; // 20463
-	game::Fn gremlin_run12; // 20464
-	game::Fn gremlin_run14; // 20465
-	game::Fn gremlin_run15; // 20466
+	int _20454[13];
 	game::Fn gremlin_jump1; // 20467
-	game::Fn gremlin_jump2; // 20468
-	game::Fn gremlin_jump3; // 20469
-	game::Fn gremlin_jump4; // 20470
-	game::Fn gremlin_jump5; // 20471
-	game::Fn gremlin_jump6; // 20472
-	game::Fn gremlin_jump7; // 20473
-	game::Fn gremlin_jump8; // 20474
-	game::Fn gremlin_jump9; // 20475
-	game::Fn gremlin_jump10; // 20476
-	game::Fn gremlin_jump11; // 20477
+	int _20468[10];
 	game::Fn gremlin_jump12; // 20478
-	game::Fn gremlin_jump13; // 20479
-	game::Fn gremlin_jump14; // 20480
-	game::Fn gremlin_jump15; // 20481
-	game::Fn gremlin_jump16; // 20482
-	int _20483[1];
-	game::Fn gremlin_shot2; // 20484
-	game::Fn gremlin_shot3; // 20485
-	game::Fn gremlin_shot4; // 20486
-	game::Fn gremlin_shot5; // 20487
-	game::Fn gremlin_shot6; // 20488
-	int _20489[1];
-	game::Fn gremlin_nail2; // 20490
+	int _20479[4];
+	game::Fn gremlin_shot1; // 20483
+	int _20484[7];
 	game::Fn gremlin_nail3; // 20491
-	game::Fn gremlin_nail4; // 20492
-	game::Fn gremlin_nail5; // 20493
-	game::Fn gremlin_nail6; // 20494
-	game::Fn gremlin_nail7; // 20495
-	int _20496[1];
-	game::Fn gremlin_laser2; // 20497
+	int _20492[6];
 	game::Fn gremlin_laser3; // 20498
-	game::Fn gremlin_laser4; // 20499
-	game::Fn gremlin_laser5; // 20500
-	game::Fn gremlin_laser6; // 20501
-	game::Fn gremlin_laser7; // 20502
-	int _20503[2];
-	game::Fn gremlin_light2; // 20505
-	game::Fn gremlin_light3; // 20506
-	game::Fn gremlin_light4; // 20507
-	game::Fn gremlin_light5; // 20508
-	int _20509[1];
-	game::Fn gremlin_rocket2; // 20510
-	game::Fn gremlin_rocket3; // 20511
-	game::Fn gremlin_rocket4; // 20512
-	game::Fn gremlin_rocket5; // 20513
-	game::Fn gremlin_rocket6; // 20514
-	int _20515[1];
-	game::Fn gremlin_lunge2; // 20516
-	game::Fn gremlin_lunge3; // 20517
-	game::Fn gremlin_lunge4; // 20518
-	game::Fn gremlin_lunge5; // 20519
-	game::Fn gremlin_lunge6; // 20520
-	game::Fn gremlin_lunge7; // 20521
-	game::Fn gremlin_lunge8; // 20522
-	game::Fn gremlin_lunge9; // 20523
-	game::Fn gremlin_lunge10; // 20524
-	game::Fn gremlin_lunge11; // 20525
-	int _20526[1];
-	game::Fn gremlin_claw2; // 20527
-	game::Fn gremlin_claw3; // 20528
-	game::Fn gremlin_claw4; // 20529
-	game::Fn gremlin_claw5; // 20530
-	game::Fn gremlin_claw6; // 20531
-	game::Fn gremlin_claw7; // 20532
-	game::Fn gremlin_claw8; // 20533
-	game::Fn gremlin_claw9; // 20534
-	game::Fn gremlin_claw10; // 20535
-	game::Fn gremlin_claw11; // 20536
+	int _20499[5];
+	game::Fn gremlin_light1; // 20504
+	int _20505[4];
+	game::Fn gremlin_rocket1; // 20509
+	int _20510[5];
+	game::Fn gremlin_lunge1; // 20515
+	int _20516[10];
+	game::Fn gremlin_claw1; // 20526
+	int _20527[10];
 	game::Fn gremlin_gorge1; // 20537
-	game::Fn gremlin_gorge2; // 20538
-	game::Fn gremlin_gorge3; // 20539
-	game::Fn gremlin_gorge4; // 20540
-	game::Fn gremlin_gorge5; // 20541
-	game::Fn gremlin_gorge6; // 20542
-	game::Fn gremlin_gorge7; // 20543
-	game::Fn gremlin_gorge8; // 20544
-	game::Fn gremlin_gorge9; // 20545
-	game::Fn gremlin_gorge10; // 20546
-	game::Fn gremlin_gorge11; // 20547
-	game::Fn gremlin_gorge12; // 20548
-	game::Fn gremlin_gorge13; // 20549
-	int _20550[1];
-	game::Fn gremlin_look2; // 20551
-	game::Fn gremlin_look3; // 20552
-	game::Fn gremlin_look4; // 20553
-	game::Fn gremlin_look5; // 20554
-	game::Fn gremlin_look6; // 20555
-	game::Fn gremlin_look7; // 20556
-	game::Fn gremlin_look8; // 20557
-	game::Fn gremlin_look9; // 20558
-	int _20559[1];
-	game::Fn gremlin_glook2; // 20560
-	game::Fn gremlin_glook3; // 20561
-	game::Fn gremlin_glook4; // 20562
-	game::Fn gremlin_glook5; // 20563
-	game::Fn gremlin_glook6; // 20564
-	game::Fn gremlin_glook7; // 20565
-	game::Fn gremlin_glook8; // 20566
-	game::Fn gremlin_glook9; // 20567
-	game::Fn gremlin_glook10; // 20568
-	game::Fn gremlin_glook11; // 20569
-	game::Fn gremlin_glook12; // 20570
-	game::Fn gremlin_glook13; // 20571
-	game::Fn gremlin_glook14; // 20572
-	game::Fn gremlin_glook15; // 20573
-	game::Fn gremlin_glook16; // 20574
-	game::Fn gremlin_glook17; // 20575
-	game::Fn gremlin_glook18; // 20576
-	game::Fn gremlin_glook19; // 20577
-	game::Fn gremlin_glook20; // 20578
-	int _20579[1];
-	game::Fn gremlin_pain2; // 20580
-	game::Fn gremlin_pain3; // 20581
-	game::Fn gremlin_pain4; // 20582
-	int _20583[1];
-	game::Fn gremlin_gunpain2; // 20584
-	game::Fn gremlin_gunpain3; // 20585
+	int _20538[12];
+	game::Fn gremlin_look1; // 20550
+	int _20551[28];
+	game::Fn gremlin_pain1; // 20579
+	int _20580[3];
+	game::Fn gremlin_gunpain1; // 20583
+	int _20584[2];
 	game::Fn gremlin_pain; // 20586
-	int _20587[1];
-	game::Fn gremlin_spawn2; // 20588
-	game::Fn gremlin_spawn3; // 20589
-	game::Fn gremlin_spawn4; // 20590
-	game::Fn gremlin_spawn5; // 20591
-	game::Fn gremlin_spawn6; // 20592
-	int _20593[1];
-	game::Fn gremlin_die2; // 20594
-	game::Fn gremlin_die3; // 20595
-	game::Fn gremlin_die4; // 20596
-	game::Fn gremlin_die5; // 20597
-	game::Fn gremlin_die6; // 20598
-	game::Fn gremlin_die7; // 20599
-	game::Fn gremlin_die8; // 20600
-	game::Fn gremlin_die9; // 20601
-	game::Fn gremlin_die10; // 20602
-	game::Fn gremlin_die11; // 20603
-	game::Fn gremlin_die12; // 20604
-	int _20605[1];
+	game::Fn gremlin_spawn1; // 20587
+	int _20588[5];
+	game::Fn gremlin_die1; // 20593
+	int _20594[12];
 	game::Fn gremlin_flip1; // 20606
-	game::Fn gremlin_flip2; // 20607
-	game::Fn gremlin_flip3; // 20608
-	game::Fn gremlin_flip4; // 20609
-	game::Fn gremlin_flip5; // 20610
-	game::Fn gremlin_flip6; // 20611
+	int _20607[5];
 	game::Fn gremlin_flip8; // 20612
-	game::Fn gremlin_flip_stuck; // 20613
-	game::Fn gremlin_flip7; // 20614
-	int _20615[1];
+	int _20613[3];
 	game::Fn Gremlin_MeleeAttack; // 20616
 	int _20617[5];
 	game::Fn Gremlin_MissileAttack; // 20622

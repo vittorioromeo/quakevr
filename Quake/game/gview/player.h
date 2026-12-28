@@ -72,8 +72,7 @@ struct qgv_player
 	int _11930[25];
 	game::Fn player_stand1; // 11955
 	game::Fn player_run; // 11956
-	game::Fn player_run_no_arg; // 11957
-	int _11958[1];
+	int _11957[2];
 	game::Fn doThinkArgFn; // 11959
 	game::Fn doThink2ArgFn; // 11960
 	int _11961[7];
@@ -132,80 +131,21 @@ struct qgv_player
 	game::Fn player_rocket4; // 12022
 	game::Fn player_rocket5; // 12023
 	game::Fn player_rocket6; // 12024
-	int _12025[2];
-	game::Fn player_pain2; // 12027
-	game::Fn player_pain3; // 12028
-	game::Fn player_pain4; // 12029
-	game::Fn player_pain5; // 12030
-	game::Fn player_pain6; // 12031
-	int _12032[1];
-	game::Fn player_axpain2; // 12033
-	game::Fn player_axpain3; // 12034
-	game::Fn player_axpain4; // 12035
-	game::Fn player_axpain5; // 12036
-	game::Fn player_axpain6; // 12037
-	int _12038[7];
+	int _12025[1];
+	game::Fn player_pain1; // 12026
+	int _12027[5];
+	game::Fn player_axpain1; // 12032
+	int _12033[6];
+	game::Fn player_diea1; // 12039
+	game::Fn player_dieb1; // 12040
+	game::Fn player_diec1; // 12041
+	game::Fn player_died1; // 12042
+	game::Fn player_diee1; // 12043
+	game::Fn player_die_ax1; // 12044
 	game::Fn DeathBubblesSpawn; // 12045
 	int _12046[3];
 	game::Fn HeadThink; // 12049
-	int _12050[4];
-	game::Fn player_diea2; // 12054
-	game::Fn player_diea3; // 12055
-	game::Fn player_diea4; // 12056
-	game::Fn player_diea5; // 12057
-	game::Fn player_diea6; // 12058
-	game::Fn player_diea7; // 12059
-	game::Fn player_diea8; // 12060
-	game::Fn player_diea9; // 12061
-	game::Fn player_diea10; // 12062
-	game::Fn player_diea11; // 12063
-	game::Fn player_dieb2; // 12064
-	game::Fn player_dieb3; // 12065
-	game::Fn player_dieb4; // 12066
-	game::Fn player_dieb5; // 12067
-	game::Fn player_dieb6; // 12068
-	game::Fn player_dieb7; // 12069
-	game::Fn player_dieb8; // 12070
-	game::Fn player_dieb9; // 12071
-	game::Fn player_diec2; // 12072
-	game::Fn player_diec3; // 12073
-	game::Fn player_diec4; // 12074
-	game::Fn player_diec5; // 12075
-	game::Fn player_diec6; // 12076
-	game::Fn player_diec7; // 12077
-	game::Fn player_diec8; // 12078
-	game::Fn player_diec9; // 12079
-	game::Fn player_diec10; // 12080
-	game::Fn player_diec11; // 12081
-	game::Fn player_diec12; // 12082
-	game::Fn player_diec13; // 12083
-	game::Fn player_diec14; // 12084
-	game::Fn player_diec15; // 12085
-	game::Fn player_died2; // 12086
-	game::Fn player_died3; // 12087
-	game::Fn player_died4; // 12088
-	game::Fn player_died5; // 12089
-	game::Fn player_died6; // 12090
-	game::Fn player_died7; // 12091
-	game::Fn player_died8; // 12092
-	game::Fn player_died9; // 12093
-	game::Fn player_diee2; // 12094
-	game::Fn player_diee3; // 12095
-	game::Fn player_diee4; // 12096
-	game::Fn player_diee5; // 12097
-	game::Fn player_diee6; // 12098
-	game::Fn player_diee7; // 12099
-	game::Fn player_diee8; // 12100
-	game::Fn player_diee9; // 12101
-	game::Fn player_die_ax2; // 12102
-	game::Fn player_die_ax3; // 12103
-	game::Fn player_die_ax4; // 12104
-	game::Fn player_die_ax5; // 12105
-	game::Fn player_die_ax6; // 12106
-	game::Fn player_die_ax7; // 12107
-	game::Fn player_die_ax8; // 12108
-	game::Fn player_die_ax9; // 12109
-	int _12110[273];
+	int _12050[333];
 	game::Fn W_FireSpikes; // 12383
 	int _12384[7763];
 	game::Ent damage_inflictor; // 20147

@@ -69,120 +69,21 @@ struct qgv_ad_ad_mon_bossidchthon
 	float ad_lightning_end; // 34978
 	int _34979[1];
 	game::Fn ad_idchthon_idle1; // 34980
-	game::Fn ad_idchthon_idle2; // 34981
-	game::Fn ad_idchthon_idle3; // 34982
-	game::Fn ad_idchthon_idle4; // 34983
-	game::Fn ad_idchthon_idle5; // 34984
-	game::Fn ad_idchthon_idle6; // 34985
-	game::Fn ad_idchthon_idle7; // 34986
-	game::Fn ad_idchthon_idle8; // 34987
-	game::Fn ad_idchthon_idle9; // 34988
-	game::Fn ad_idchthon_idle10; // 34989
-	game::Fn ad_idchthon_idle11; // 34990
-	game::Fn ad_idchthon_idle12; // 34991
-	game::Fn ad_idchthon_idle13; // 34992
-	game::Fn ad_idchthon_idle14; // 34993
-	game::Fn ad_idchthon_idle15; // 34994
-	game::Fn ad_idchthon_idle16; // 34995
-	game::Fn ad_idchthon_idle17; // 34996
-	game::Fn ad_idchthon_idle18; // 34997
-	game::Fn ad_idchthon_idle19; // 34998
-	game::Fn ad_idchthon_idle20; // 34999
-	game::Fn ad_idchthon_idle21; // 35000
-	game::Fn ad_idchthon_idle22; // 35001
-	game::Fn ad_idchthon_idle23; // 35002
-	game::Fn ad_idchthon_idle24; // 35003
-	game::Fn ad_idchthon_idle25; // 35004
-	game::Fn ad_idchthon_idle26; // 35005
-	game::Fn ad_idchthon_idle27; // 35006
-	game::Fn ad_idchthon_idle28; // 35007
-	game::Fn ad_idchthon_idle29; // 35008
-	game::Fn ad_idchthon_idle30; // 35009
-	game::Fn ad_idchthon_idle31; // 35010
-	int _35011[2];
+	int _34981[32];
 	game::Fn ad_idchthon_missile1; // 35013
-	game::Fn ad_idchthon_missile2; // 35014
-	game::Fn ad_idchthon_missile3; // 35015
-	game::Fn ad_idchthon_missile4; // 35016
-	game::Fn ad_idchthon_missile5; // 35017
-	game::Fn ad_idchthon_missile6; // 35018
-	game::Fn ad_idchthon_missile7; // 35019
-	game::Fn ad_idchthon_missile8; // 35020
-	game::Fn ad_idchthon_missile9; // 35021
-	game::Fn ad_idchthon_missile10; // 35022
-	game::Fn ad_idchthon_missile11; // 35023
-	game::Fn ad_idchthon_missile12; // 35024
-	game::Fn ad_idchthon_missile13; // 35025
-	game::Fn ad_idchthon_missile14; // 35026
-	game::Fn ad_idchthon_missile15; // 35027
-	game::Fn ad_idchthon_missile16; // 35028
-	game::Fn ad_idchthon_missile17; // 35029
-	game::Fn ad_idchthon_missile18; // 35030
-	game::Fn ad_idchthon_missile19; // 35031
-	game::Fn ad_idchthon_missile20; // 35032
-	game::Fn ad_idchthon_missile21; // 35033
-	game::Fn ad_idchthon_missile22; // 35034
-	game::Fn ad_idchthon_missile23; // 35035
-	int _35036[1];
-	game::Fn ad_idchthon_rise2; // 35037
-	game::Fn ad_idchthon_rise3; // 35038
-	game::Fn ad_idchthon_rise4; // 35039
-	game::Fn ad_idchthon_rise5; // 35040
-	game::Fn ad_idchthon_rise6; // 35041
-	game::Fn ad_idchthon_rise7; // 35042
-	game::Fn ad_idchthon_rise8; // 35043
-	game::Fn ad_idchthon_rise9; // 35044
-	game::Fn ad_idchthon_rise10; // 35045
-	game::Fn ad_idchthon_rise11; // 35046
-	game::Fn ad_idchthon_rise12; // 35047
-	game::Fn ad_idchthon_rise13; // 35048
-	game::Fn ad_idchthon_rise14; // 35049
-	game::Fn ad_idchthon_rise15; // 35050
-	game::Fn ad_idchthon_rise16; // 35051
-	game::Fn ad_idchthon_rise17; // 35052
+	int _35014[22];
+	game::Fn ad_idchthon_rise1; // 35036
+	int _35037[16];
 	game::Fn ad_idchthon_awake; // 35053
-	int _35054[1];
-	game::Fn ad_idchthon_shocka2; // 35055
-	game::Fn ad_idchthon_shocka3; // 35056
-	game::Fn ad_idchthon_shocka4; // 35057
-	game::Fn ad_idchthon_shocka5; // 35058
-	game::Fn ad_idchthon_shocka6; // 35059
-	game::Fn ad_idchthon_shocka7; // 35060
-	game::Fn ad_idchthon_shocka8; // 35061
-	game::Fn ad_idchthon_shocka9; // 35062
-	game::Fn ad_idchthon_shocka10; // 35063
-	int _35064[1];
-	game::Fn ad_idchthon_shockb2; // 35065
-	game::Fn ad_idchthon_shockb3; // 35066
-	game::Fn ad_idchthon_shockb4; // 35067
-	game::Fn ad_idchthon_shockb5; // 35068
-	game::Fn ad_idchthon_shockb6; // 35069
-	game::Fn ad_idchthon_shockb7; // 35070
-	game::Fn ad_idchthon_shockb8; // 35071
-	game::Fn ad_idchthon_shockb9; // 35072
-	game::Fn ad_idchthon_shockb10; // 35073
-	int _35074[1];
-	game::Fn ad_idchthon_shockc2; // 35075
-	game::Fn ad_idchthon_shockc3; // 35076
-	game::Fn ad_idchthon_shockc4; // 35077
-	game::Fn ad_idchthon_shockc5; // 35078
-	game::Fn ad_idchthon_shockc6; // 35079
-	game::Fn ad_idchthon_shockc7; // 35080
-	game::Fn ad_idchthon_shockc8; // 35081
-	game::Fn ad_idchthon_shockc9; // 35082
-	game::Fn ad_idchthon_shockc10; // 35083
+	game::Fn ad_idchthon_shocka1; // 35054
+	int _35055[9];
+	game::Fn ad_idchthon_shockb1; // 35064
+	int _35065[9];
+	game::Fn ad_idchthon_shockc1; // 35074
+	int _35075[9];
 	game::Fn ad_lightning_fire; // 35084
 	game::Fn ad_lightning_use; // 35085
-	game::Fn ad_idchthon_death1; // 35086
-	game::Fn ad_idchthon_death2; // 35087
-	game::Fn ad_idchthon_death3; // 35088
-	game::Fn ad_idchthon_death4; // 35089
-	game::Fn ad_idchthon_death5; // 35090
-	game::Fn ad_idchthon_death6; // 35091
-	game::Fn ad_idchthon_death7; // 35092
-	game::Fn ad_idchthon_death8; // 35093
-	game::Fn ad_idchthon_death9; // 35094
-	game::Fn ad_idchthon_death10; // 35095
+	int _35086[10];
 	game::Fn ad_teleporttrain_next; // 35096
 	game::Fn ad_teleporttrain_target; // 35097
 };

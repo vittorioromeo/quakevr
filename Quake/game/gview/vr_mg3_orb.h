@@ -63,19 +63,16 @@ struct qgv_vr_mg3_orb
 	int _22436[3];
 	game::Fn orb_stand1; // 22439
 	game::Fn orb_walk1; // 22440
-	int _22441[1];
+	game::Fn orb_fast1; // 22441
 	game::Fn orb_fast2; // 22442
-	game::Fn orb_fast3; // 22443
+	int _22443[1];
 	game::Fn orb_fast4; // 22444
-	game::Fn orb_fast5; // 22445
-	int _22446[1];
+	int _22445[1];
+	game::Fn orb_pain1; // 22446
 	game::Fn orb_pain2; // 22447
-	game::Fn orb_pain3; // 22448
-	game::Fn orb_pain4; // 22449
-	int _22450[1];
-	game::Fn orb_death2; // 22451
-	game::Fn orb_death3; // 22452
-	game::Fn orb_death4; // 22453
+	int _22448[2];
+	game::Fn orb_death1; // 22450
+	int _22451[3];
 	game::Fn orb_die; // 22454
 	game::Fn Orb_Pain; // 22455
 	game::Fn Orb_Missile; // 22456

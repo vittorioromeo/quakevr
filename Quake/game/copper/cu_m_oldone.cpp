@@ -154,427 +154,11 @@ namespace bi = game::bi;
 namespace qc
 {
 
-// copper/cu_m_oldone.qc:28
-void cu_old_idle1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle1);
-	// void() cu_old_idle1 =[ $old1,  cu_old_idle2 ] {}
-	game::self ().state (0.0f, G->cu_old_idle2);
-}
-
-// copper/cu_m_oldone.qc:29
-void cu_old_idle2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle2);
-	// void() cu_old_idle2 =[ $old2,  cu_old_idle3 ] {}
-	game::self ().state (1.0f, G->cu_old_idle3);
-}
-
-// copper/cu_m_oldone.qc:30
-void cu_old_idle3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle3);
-	// void() cu_old_idle3 =[ $old3,  cu_old_idle4 ] {}
-	game::self ().state (2.0f, G->cu_old_idle4);
-}
-
-// copper/cu_m_oldone.qc:31
-void cu_old_idle4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle4);
-	// void() cu_old_idle4 =[ $old4,  cu_old_idle5 ] {}
-	game::self ().state (3.0f, G->cu_old_idle5);
-}
-
-// copper/cu_m_oldone.qc:32
-void cu_old_idle5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle5);
-	// void() cu_old_idle5 =[ $old5,  cu_old_idle6 ] {}
-	game::self ().state (4.0f, G->cu_old_idle6);
-}
-
-// copper/cu_m_oldone.qc:33
-void cu_old_idle6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle6);
-	// void() cu_old_idle6 =[ $old6,  cu_old_idle7 ] {}
-	game::self ().state (5.0f, G->cu_old_idle7);
-}
-
-// copper/cu_m_oldone.qc:34
-void cu_old_idle7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle7);
-	// void() cu_old_idle7 =[ $old7,  cu_old_idle8 ] {}
-	game::self ().state (6.0f, G->cu_old_idle8);
-}
-
-// copper/cu_m_oldone.qc:35
-void cu_old_idle8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle8);
-	// void() cu_old_idle8 =[ $old8,  cu_old_idle9 ] {}
-	game::self ().state (7.0f, G->cu_old_idle9);
-}
-
-// copper/cu_m_oldone.qc:36
-void cu_old_idle9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle9);
-	// void() cu_old_idle9 =[ $old9,  cu_old_idle10 ] {}
-	game::self ().state (8.0f, G->cu_old_idle10);
-}
-
-// copper/cu_m_oldone.qc:37
-void cu_old_idle10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle10);
-	// void() cu_old_idle10 =[ $old10, cu_old_idle11 ] {}
-	game::self ().state (9.0f, G->cu_old_idle11);
-}
-
-// copper/cu_m_oldone.qc:38
-void cu_old_idle11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle11);
-	// void() cu_old_idle11 =[ $old11, cu_old_idle12 ] {}
-	game::self ().state (10.0f, G->cu_old_idle12);
-}
-
-// copper/cu_m_oldone.qc:39
-void cu_old_idle12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle12);
-	// void() cu_old_idle12 =[ $old12, cu_old_idle13 ] {}
-	game::self ().state (11.0f, G->cu_old_idle13);
-}
-
-// copper/cu_m_oldone.qc:40
-void cu_old_idle13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle13);
-	// void() cu_old_idle13 =[ $old13, cu_old_idle14 ] {}
-	game::self ().state (12.0f, G->cu_old_idle14);
-}
-
-// copper/cu_m_oldone.qc:41
-void cu_old_idle14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle14);
-	// void() cu_old_idle14 =[ $old14, cu_old_idle15 ] {}
-	game::self ().state (13.0f, G->cu_old_idle15);
-}
-
-// copper/cu_m_oldone.qc:42
-void cu_old_idle15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle15);
-	// void() cu_old_idle15 =[ $old15, cu_old_idle16 ] {}
-	game::self ().state (14.0f, G->cu_old_idle16);
-}
-
-// copper/cu_m_oldone.qc:43
-void cu_old_idle16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle16);
-	// void() cu_old_idle16 =[ $old16, cu_old_idle17 ] {}
-	game::self ().state (15.0f, G->cu_old_idle17);
-}
-
-// copper/cu_m_oldone.qc:44
-void cu_old_idle17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle17);
-	// void() cu_old_idle17 =[ $old17, cu_old_idle18 ] {}
-	game::self ().state (16.0f, G->cu_old_idle18);
-}
-
-// copper/cu_m_oldone.qc:45
-void cu_old_idle18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle18);
-	// void() cu_old_idle18 =[ $old18, cu_old_idle19 ] {}
-	game::self ().state (17.0f, G->cu_old_idle19);
-}
-
-// copper/cu_m_oldone.qc:46
-void cu_old_idle19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle19);
-	// void() cu_old_idle19 =[ $old19, cu_old_idle20 ] {}
-	game::self ().state (18.0f, G->cu_old_idle20);
-}
-
-// copper/cu_m_oldone.qc:47
-void cu_old_idle20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle20);
-	// void() cu_old_idle20 =[ $old20, cu_old_idle21 ] {}
-	game::self ().state (19.0f, G->cu_old_idle21);
-}
-
-// copper/cu_m_oldone.qc:48
-void cu_old_idle21 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle21);
-	// void() cu_old_idle21 =[ $old21, cu_old_idle22 ] {}
-	game::self ().state (20.0f, G->cu_old_idle22);
-}
-
-// copper/cu_m_oldone.qc:49
-void cu_old_idle22 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle22);
-	// void() cu_old_idle22 =[ $old22, cu_old_idle23 ] {}
-	game::self ().state (21.0f, G->cu_old_idle23);
-}
-
-// copper/cu_m_oldone.qc:50
-void cu_old_idle23 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle23);
-	// void() cu_old_idle23 =[ $old23, cu_old_idle24 ] {}
-	game::self ().state (22.0f, G->cu_old_idle24);
-}
-
-// copper/cu_m_oldone.qc:51
-void cu_old_idle24 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle24);
-	// void() cu_old_idle24 =[ $old24, cu_old_idle25 ] {}
-	game::self ().state (23.0f, G->cu_old_idle25);
-}
-
-// copper/cu_m_oldone.qc:52
-void cu_old_idle25 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle25);
-	// void() cu_old_idle25 =[ $old25, cu_old_idle26 ] {}
-	game::self ().state (24.0f, G->cu_old_idle26);
-}
-
-// copper/cu_m_oldone.qc:53
-void cu_old_idle26 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle26);
-	// void() cu_old_idle26 =[ $old26, cu_old_idle27 ] {}
-	game::self ().state (25.0f, G->cu_old_idle27);
-}
-
-// copper/cu_m_oldone.qc:54
-void cu_old_idle27 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle27);
-	// void() cu_old_idle27 =[ $old27, cu_old_idle28 ] {}
-	game::self ().state (26.0f, G->cu_old_idle28);
-}
-
-// copper/cu_m_oldone.qc:55
-void cu_old_idle28 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle28);
-	// void() cu_old_idle28 =[ $old28, cu_old_idle29 ] {}
-	game::self ().state (27.0f, G->cu_old_idle29);
-}
-
-// copper/cu_m_oldone.qc:56
-void cu_old_idle29 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle29);
-	// void() cu_old_idle29 =[ $old29, cu_old_idle30 ] {}
-	game::self ().state (28.0f, G->cu_old_idle30);
-}
-
-// copper/cu_m_oldone.qc:57
-void cu_old_idle30 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle30);
-	// void() cu_old_idle30 =[ $old30, cu_old_idle31 ] {}
-	game::self ().state (29.0f, G->cu_old_idle31);
-}
-
-// copper/cu_m_oldone.qc:58
-void cu_old_idle31 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle31);
-	// void() cu_old_idle31 =[ $old31, cu_old_idle32 ] {}
-	game::self ().state (30.0f, G->cu_old_idle32);
-}
-
-// copper/cu_m_oldone.qc:59
-void cu_old_idle32 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle32);
-	// void() cu_old_idle32 =[ $old32, cu_old_idle33 ] {}
-	game::self ().state (31.0f, G->cu_old_idle33);
-}
-
-// copper/cu_m_oldone.qc:60
-void cu_old_idle33 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle33);
-	// void() cu_old_idle33 =[ $old33, cu_old_idle34 ] {}
-	game::self ().state (32.0f, G->cu_old_idle34);
-}
-
-// copper/cu_m_oldone.qc:61
-void cu_old_idle34 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle34);
-	// void() cu_old_idle34 =[ $old34, cu_old_idle35 ] {}
-	game::self ().state (33.0f, G->cu_old_idle35);
-}
-
-// copper/cu_m_oldone.qc:62
-void cu_old_idle35 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle35);
-	// void() cu_old_idle35 =[ $old35, cu_old_idle36 ] {}
-	game::self ().state (34.0f, G->cu_old_idle36);
-}
-
-// copper/cu_m_oldone.qc:63
-void cu_old_idle36 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle36);
-	// void() cu_old_idle36 =[ $old36, cu_old_idle37 ] {}
-	game::self ().state (35.0f, G->cu_old_idle37);
-}
-
-// copper/cu_m_oldone.qc:64
-void cu_old_idle37 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle37);
-	// void() cu_old_idle37 =[ $old37, cu_old_idle38 ] {}
-	game::self ().state (36.0f, G->cu_old_idle38);
-}
-
-// copper/cu_m_oldone.qc:65
-void cu_old_idle38 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle38);
-	// void() cu_old_idle38 =[ $old38, cu_old_idle39 ] {}
-	game::self ().state (37.0f, G->cu_old_idle39);
-}
-
-// copper/cu_m_oldone.qc:66
-void cu_old_idle39 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle39);
-	// void() cu_old_idle39 =[ $old39, cu_old_idle40 ] {}
-	game::self ().state (38.0f, G->cu_old_idle40);
-}
-
-// copper/cu_m_oldone.qc:67
-void cu_old_idle40 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle40);
-	// void() cu_old_idle40 =[ $old40, cu_old_idle41 ] {}
-	game::self ().state (39.0f, G->cu_old_idle41);
-}
-
-// copper/cu_m_oldone.qc:68
-void cu_old_idle41 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle41);
-	// void() cu_old_idle41 =[ $old41, cu_old_idle42 ] {}
-	game::self ().state (40.0f, G->cu_old_idle42);
-}
-
-// copper/cu_m_oldone.qc:69
-void cu_old_idle42 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle42);
-	// void() cu_old_idle42 =[ $old42, cu_old_idle43 ] {}
-	game::self ().state (41.0f, G->cu_old_idle43);
-}
-
-// copper/cu_m_oldone.qc:70
-void cu_old_idle43 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle43);
-	// void() cu_old_idle43 =[ $old43, cu_old_idle44 ] {}
-	game::self ().state (42.0f, G->cu_old_idle44);
-}
-
-// copper/cu_m_oldone.qc:71
-void cu_old_idle44 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle44);
-	// void() cu_old_idle44 =[ $old44, cu_old_idle45 ] {}
-	game::self ().state (43.0f, G->cu_old_idle45);
-}
-
-// copper/cu_m_oldone.qc:72
-void cu_old_idle45 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle45);
-	// void() cu_old_idle45 =[ $old45, cu_old_idle46 ] {}
-	game::self ().state (44.0f, G->cu_old_idle46);
-}
-
-// copper/cu_m_oldone.qc:73
-void cu_old_idle46 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_idle46);
-	// void() cu_old_idle46 =[ $old46, cu_old_idle1 ] {}
-	game::self ().state (45.0f, G->cu_old_idle1);
-}
-
 // copper/cu_m_oldone.qc:75
-void cu_old_thrash1 ()
+static void cu_old_thrash1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash1);
 	// void() cu_old_thrash1 =[ $shake1,  cu_old_thrash2 ] {lightstyle(0, "m");
-	game::self ().state (46.0f, G->cu_old_thrash2);
 	bi::lightstyle (0.0f, qstr::m);
 	// sound (self, cu_CHAN_VOICE, "boss2/death.wav", 1, cu_ATTN_NONE);
 	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::boss2_death_wav, 1.0f, G->cVR_OffHand);
@@ -583,175 +167,13 @@ void cu_old_thrash1 ()
 	// }
 }
 
-// copper/cu_m_oldone.qc:80
-void cu_old_thrash2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash2);
-	// void() cu_old_thrash2 =[ $shake2,  cu_old_thrash3 ] {lightstyle(0, "k");}
-	game::self ().state (47.0f, G->cu_old_thrash3);
-	bi::lightstyle (0.0f, qstr::k);
-}
-
-// copper/cu_m_oldone.qc:81
-void cu_old_thrash3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash3);
-	// void() cu_old_thrash3 =[ $shake3,  cu_old_thrash4 ] {lightstyle(0, "j");}
-	game::self ().state (48.0f, G->cu_old_thrash4);
-	bi::lightstyle (0.0f, qstr::j);
-}
-
-// copper/cu_m_oldone.qc:82
-void cu_old_thrash4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash4);
-	// void() cu_old_thrash4 =[ $shake4,  cu_old_thrash5 ] {lightstyle(0, "h");}
-	game::self ().state (49.0f, G->cu_old_thrash5);
-	bi::lightstyle (0.0f, qstr::h);
-}
-
-// copper/cu_m_oldone.qc:83
-void cu_old_thrash5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash5);
-	// void() cu_old_thrash5 =[ $shake5,  cu_old_thrash6 ] {lightstyle(0, "g");}
-	game::self ().state (50.0f, G->cu_old_thrash6);
-	bi::lightstyle (0.0f, qstr::g);
-}
-
-// copper/cu_m_oldone.qc:84
-void cu_old_thrash6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash6);
-	// void() cu_old_thrash6 =[ $shake6,  cu_old_thrash7 ] {lightstyle(0, "e");}
-	game::self ().state (51.0f, G->cu_old_thrash7);
-	bi::lightstyle (0.0f, qstr::e);
-}
-
-// copper/cu_m_oldone.qc:85
-void cu_old_thrash7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash7);
-	// void() cu_old_thrash7 =[ $shake7,  cu_old_thrash8 ] {lightstyle(0, "c");}
-	game::self ().state (52.0f, G->cu_old_thrash8);
-	bi::lightstyle (0.0f, qstr::c);
-}
-
-// copper/cu_m_oldone.qc:86
-void cu_old_thrash8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash8);
-	// void() cu_old_thrash8 =[ $shake8,  cu_old_thrash9 ] {lightstyle(0, "a");}
-	game::self ().state (53.0f, G->cu_old_thrash9);
-	bi::lightstyle (0.0f, qstr::a);
-}
-
-// copper/cu_m_oldone.qc:87
-void cu_old_thrash9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash9);
-	// void() cu_old_thrash9 =[ $shake9,  cu_old_thrash10 ] {lightstyle(0, "b");}
-	game::self ().state (54.0f, G->cu_old_thrash10);
-	bi::lightstyle (0.0f, qstr::b);
-}
-
-// copper/cu_m_oldone.qc:88
-void cu_old_thrash10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash10);
-	// void() cu_old_thrash10 =[ $shake10, cu_old_thrash11 ] {lightstyle(0, "e");}
-	game::self ().state (55.0f, G->cu_old_thrash11);
-	bi::lightstyle (0.0f, qstr::e);
-}
-
-// copper/cu_m_oldone.qc:89
-void cu_old_thrash11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash11);
-	// void() cu_old_thrash11 =[ $shake11, cu_old_thrash12 ] {lightstyle(0, "f");}
-	game::self ().state (56.0f, G->cu_old_thrash12);
-	bi::lightstyle (0.0f, qstr::f);
-}
-
-// copper/cu_m_oldone.qc:90
-void cu_old_thrash12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash12);
-	// void() cu_old_thrash12 =[ $shake12, cu_old_thrash13 ] {lightstyle(0, "g");}
-	game::self ().state (57.0f, G->cu_old_thrash13);
-	bi::lightstyle (0.0f, qstr::g);
-}
-
-// copper/cu_m_oldone.qc:91
-void cu_old_thrash13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash13);
-	// void() cu_old_thrash13 =[ $shake13, cu_old_thrash14 ] {lightstyle(0, "i");}
-	game::self ().state (58.0f, G->cu_old_thrash14);
-	bi::lightstyle (0.0f, qstr::i);
-}
-
-// copper/cu_m_oldone.qc:92
-void cu_old_thrash14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash14);
-	// void() cu_old_thrash14 =[ $shake14, cu_old_thrash15 ] {lightstyle(0, "j");}
-	game::self ().state (59.0f, G->cu_old_thrash15);
-	bi::lightstyle (0.0f, qstr::j);
-}
-
-// copper/cu_m_oldone.qc:93
-void cu_old_thrash15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash15);
-	// void() cu_old_thrash15 =[ $shake15, cu_old_thrash16 ] {lightstyle(0, "h");}
-	game::self ().state (60.0f, G->cu_old_thrash16);
-	bi::lightstyle (0.0f, qstr::h);
-}
-
-// copper/cu_m_oldone.qc:94
-void cu_old_thrash16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash16);
-	// void() cu_old_thrash16 =[ $shake16, cu_old_thrash17 ] {lightstyle(0, "e");}
-	game::self ().state (61.0f, G->cu_old_thrash17);
-	bi::lightstyle (0.0f, qstr::e);
-}
-
-// copper/cu_m_oldone.qc:95
-void cu_old_thrash17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash17);
-	// void() cu_old_thrash17 =[ $shake17, cu_old_thrash18 ] {lightstyle(0, "g");}
-	game::self ().state (62.0f, G->cu_old_thrash18);
-	bi::lightstyle (0.0f, qstr::g);
-}
-
 // copper/cu_m_oldone.qc:96
-void cu_old_thrash18 (Ent self)
+static void cu_old_thrash18_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash18);
+	// void() cu_old_thrash18 =[ $shake18, cu_old_thrash19 ] {lightstyle(0, "j");
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
-	// void() cu_old_thrash18 =[ $shake18, cu_old_thrash19 ] {lightstyle(0, "j");
-	game::self ().state (63.0f, G->cu_old_thrash19);
 	bi::lightstyle (0.0f, qstr::j);
 	// sound (self, cu_CHAN_VOICE, "misc/null.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_null_wav, 1.0f, G->TRUE_);
@@ -785,26 +207,6 @@ void cu_old_thrash18 (Ent self)
 		return;
 	}
 	// }
-}
-
-// copper/cu_m_oldone.qc:118
-void cu_old_thrash19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash19);
-	// void() cu_old_thrash19 =[ $shake19, cu_old_thrash20 ] {lightstyle(0, "k");}
-	game::self ().state (64.0f, G->cu_old_thrash20);
-	bi::lightstyle (0.0f, qstr::k);
-}
-
-// copper/cu_m_oldone.qc:119
-void cu_old_thrash20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_old_thrash20);
-	// void() cu_old_thrash20 =[ $shake20, cu_shub_finale_4 ] {lightstyle(0, "m");}
-	game::self ().state (65.0f, G->cu_shub_finale_4);
-	bi::lightstyle (0.0f, qstr::m);
 }
 
 // copper/cu_m_oldone.qc:126
@@ -1173,7 +575,7 @@ void cu_shub_use ()
 	// self.enemy = cu_activator;
 	self.set (&qfields::enemy, G->cu_activator);
 	// cu_old_thrash1();
-	qc::cu_old_thrash1 ();
+	game::playFrame (G->cu_old_thrash1);
 	// }
 }
 
@@ -1307,407 +709,88 @@ void cu_monster_oldone (Ent self)
 	G->total_monsters = G->total_monsters + 1.0f;
 	// }
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_cu_m_oldone[] = {
+	// copper/cu_m_oldone.qc:28
+	{fnum::cu_old_idle1, 0, fnum::cu_old_idle2}, // $old1
+	{fnum::cu_old_idle2, 1, fnum::cu_old_idle3}, // $old2
+	{fnum::cu_old_idle3, 2, fnum::cu_old_idle4}, // $old3
+	{fnum::cu_old_idle4, 3, fnum::cu_old_idle5}, // $old4
+	{fnum::cu_old_idle5, 4, fnum::cu_old_idle6}, // $old5
+	{fnum::cu_old_idle6, 5, fnum::cu_old_idle7}, // $old6
+	{fnum::cu_old_idle7, 6, fnum::cu_old_idle8}, // $old7
+	{fnum::cu_old_idle8, 7, fnum::cu_old_idle9}, // $old8
+	{fnum::cu_old_idle9, 8, fnum::cu_old_idle10}, // $old9
+	{fnum::cu_old_idle10, 9, fnum::cu_old_idle11}, // $old10
+	{fnum::cu_old_idle11, 10, fnum::cu_old_idle12}, // $old11
+	{fnum::cu_old_idle12, 11, fnum::cu_old_idle13}, // $old12
+	{fnum::cu_old_idle13, 12, fnum::cu_old_idle14}, // $old13
+	{fnum::cu_old_idle14, 13, fnum::cu_old_idle15}, // $old14
+	{fnum::cu_old_idle15, 14, fnum::cu_old_idle16}, // $old15
+	{fnum::cu_old_idle16, 15, fnum::cu_old_idle17}, // $old16
+	{fnum::cu_old_idle17, 16, fnum::cu_old_idle18}, // $old17
+	{fnum::cu_old_idle18, 17, fnum::cu_old_idle19}, // $old18
+	{fnum::cu_old_idle19, 18, fnum::cu_old_idle20}, // $old19
+	{fnum::cu_old_idle20, 19, fnum::cu_old_idle21}, // $old20
+	{fnum::cu_old_idle21, 20, fnum::cu_old_idle22}, // $old21
+	{fnum::cu_old_idle22, 21, fnum::cu_old_idle23}, // $old22
+	{fnum::cu_old_idle23, 22, fnum::cu_old_idle24}, // $old23
+	{fnum::cu_old_idle24, 23, fnum::cu_old_idle25}, // $old24
+	{fnum::cu_old_idle25, 24, fnum::cu_old_idle26}, // $old25
+	{fnum::cu_old_idle26, 25, fnum::cu_old_idle27}, // $old26
+	{fnum::cu_old_idle27, 26, fnum::cu_old_idle28}, // $old27
+	{fnum::cu_old_idle28, 27, fnum::cu_old_idle29}, // $old28
+	{fnum::cu_old_idle29, 28, fnum::cu_old_idle30}, // $old29
+	{fnum::cu_old_idle30, 29, fnum::cu_old_idle31}, // $old30
+	{fnum::cu_old_idle31, 30, fnum::cu_old_idle32}, // $old31
+	{fnum::cu_old_idle32, 31, fnum::cu_old_idle33}, // $old32
+	{fnum::cu_old_idle33, 32, fnum::cu_old_idle34}, // $old33
+	{fnum::cu_old_idle34, 33, fnum::cu_old_idle35}, // $old34
+	{fnum::cu_old_idle35, 34, fnum::cu_old_idle36}, // $old35
+	{fnum::cu_old_idle36, 35, fnum::cu_old_idle37}, // $old36
+	{fnum::cu_old_idle37, 36, fnum::cu_old_idle38}, // $old37
+	{fnum::cu_old_idle38, 37, fnum::cu_old_idle39}, // $old38
+	{fnum::cu_old_idle39, 38, fnum::cu_old_idle40}, // $old39
+	{fnum::cu_old_idle40, 39, fnum::cu_old_idle41}, // $old40
+	{fnum::cu_old_idle41, 40, fnum::cu_old_idle42}, // $old41
+	{fnum::cu_old_idle42, 41, fnum::cu_old_idle43}, // $old42
+	{fnum::cu_old_idle43, 42, fnum::cu_old_idle44}, // $old43
+	{fnum::cu_old_idle44, 43, fnum::cu_old_idle45}, // $old44
+	{fnum::cu_old_idle45, 44, fnum::cu_old_idle46}, // $old45
+	{fnum::cu_old_idle46, 45, fnum::cu_old_idle1}, // $old46
+
+	// copper/cu_m_oldone.qc:75
+	{fnum::cu_old_thrash1, 46, fnum::cu_old_thrash2, cu_old_thrash1_act}, // $shake1
+	{fnum::cu_old_thrash2, 47, fnum::cu_old_thrash3, [] (Ent) { bi::lightstyle (0.0f, qstr::k); }}, // $shake2
+	{fnum::cu_old_thrash3, 48, fnum::cu_old_thrash4, [] (Ent) { bi::lightstyle (0.0f, qstr::j); }}, // $shake3
+	{fnum::cu_old_thrash4, 49, fnum::cu_old_thrash5, [] (Ent) { bi::lightstyle (0.0f, qstr::h); }}, // $shake4
+	{fnum::cu_old_thrash5, 50, fnum::cu_old_thrash6, [] (Ent) { bi::lightstyle (0.0f, qstr::g); }}, // $shake5
+	{fnum::cu_old_thrash6, 51, fnum::cu_old_thrash7, [] (Ent) { bi::lightstyle (0.0f, qstr::e); }}, // $shake6
+	{fnum::cu_old_thrash7, 52, fnum::cu_old_thrash8, [] (Ent) { bi::lightstyle (0.0f, qstr::c); }}, // $shake7
+	{fnum::cu_old_thrash8, 53, fnum::cu_old_thrash9, [] (Ent) { bi::lightstyle (0.0f, qstr::a); }}, // $shake8
+	{fnum::cu_old_thrash9, 54, fnum::cu_old_thrash10, [] (Ent) { bi::lightstyle (0.0f, qstr::b); }}, // $shake9
+	{fnum::cu_old_thrash10, 55, fnum::cu_old_thrash11, [] (Ent) { bi::lightstyle (0.0f, qstr::e); }}, // $shake10
+	{fnum::cu_old_thrash11, 56, fnum::cu_old_thrash12, [] (Ent) { bi::lightstyle (0.0f, qstr::f); }}, // $shake11
+	{fnum::cu_old_thrash12, 57, fnum::cu_old_thrash13, [] (Ent) { bi::lightstyle (0.0f, qstr::g); }}, // $shake12
+	{fnum::cu_old_thrash13, 58, fnum::cu_old_thrash14, [] (Ent) { bi::lightstyle (0.0f, qstr::i); }}, // $shake13
+	{fnum::cu_old_thrash14, 59, fnum::cu_old_thrash15, [] (Ent) { bi::lightstyle (0.0f, qstr::j); }}, // $shake14
+	{fnum::cu_old_thrash15, 60, fnum::cu_old_thrash16, [] (Ent) { bi::lightstyle (0.0f, qstr::h); }}, // $shake15
+	{fnum::cu_old_thrash16, 61, fnum::cu_old_thrash17, [] (Ent) { bi::lightstyle (0.0f, qstr::e); }}, // $shake16
+	{fnum::cu_old_thrash17, 62, fnum::cu_old_thrash18, [] (Ent) { bi::lightstyle (0.0f, qstr::g); }}, // $shake17
+	{fnum::cu_old_thrash18, 63, fnum::cu_old_thrash19, cu_old_thrash18_act}, // $shake18
+	{fnum::cu_old_thrash19, 64, fnum::cu_old_thrash20, [] (Ent) { bi::lightstyle (0.0f, qstr::k); }}, // $shake19
+	{fnum::cu_old_thrash20, 65, fnum::cu_shub_finale_4, [] (Ent) { bi::lightstyle (0.0f, qstr::m); }}, // $shake20
+};
+// clang-format on
+extern const game::FrameTable cu_m_oldone_frames {frames_cu_m_oldone, (int)Q_COUNTOF (frames_cu_m_oldone)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void cu_old_idle1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle1 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle2 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle3 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle4 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle5 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle6 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle7 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle8 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle9 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle10 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle11 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle12 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle13 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle14 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle15 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle16 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle17 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle18 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle19 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle20 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle21 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle22 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle23 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle24 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle24 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle25 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle25 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle26 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle26 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle27 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle27 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle28 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle28 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle29 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle29 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle30 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle30 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle31 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle31 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle32 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle32 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle33 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle33 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle34 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle34 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle35 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle35 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle36 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle36 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle37 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle37 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle38 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle38 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle39 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle39 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle40 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle40 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle41 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle41 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle42 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle42 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle43 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle43 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle44 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle44 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle45 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle45 ();
-	QCPP_DONEG ();
-}
-void cu_old_idle46 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_idle46 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash1 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash2 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash3 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash4 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash5 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash6 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash7 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash8 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash9 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash10 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash11 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash12 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash13 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash14 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash15 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash16 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash17 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash18 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_old_thrash19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash19 ();
-	QCPP_DONEG ();
-}
-void cu_old_thrash20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_old_thrash20 ();
-	QCPP_DONEG ();
-}
 void cu_shub_set_viewpoints ()
 {
 	float* const qg = qcvm->globals;

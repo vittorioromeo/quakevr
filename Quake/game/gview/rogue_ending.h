@@ -53,26 +53,7 @@ struct qgv_rogue_ending
 	int _20992[2];
 	game::Fn actor_run; // 20994
 	game::Fn actor_fire1; // 20995
-	game::Fn actor_fire2; // 20996
-	game::Fn actor_fire3; // 20997
-	game::Fn actor_fire4; // 20998
-	game::Fn actor_fire5; // 20999
-	game::Fn actor_fire6; // 21000
-	game::Fn actor_fire7; // 21001
-	game::Fn actor_fire8; // 21002
-	game::Fn actor_fire9; // 21003
-	game::Fn actor_fire10; // 21004
-	game::Fn actor_fire11; // 21005
-	game::Fn actor_fire12; // 21006
-	game::Fn actor_fire13; // 21007
-	game::Fn actor_fire14; // 21008
-	game::Fn actor_fire15; // 21009
-	game::Fn actor_fire16; // 21010
-	game::Fn actor_fire17; // 21011
-	game::Fn actor_fire18; // 21012
-	game::Fn actor_fire19; // 21013
-	game::Fn actor_fire20; // 21014
-	game::Fn actor_fire21; // 21015
+	int _20996[20];
 	game::Fn actor_teleport; // 21016
 	game::Fn actor_control; // 21017
 	int _21018[831];

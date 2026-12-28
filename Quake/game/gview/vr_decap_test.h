@@ -93,6 +93,8 @@ struct qgv_vr_decap_test
 	float vr_poptest_bpop[15]; // 14803
 	float vr_poptest_bsum[15]; // 14818
 	float VR_DECAP_TEST_SPEED_[3]; // 14833
+	int _14836[5776];
+	game::Fn gremlin_flip8; // 20612
 };
 
 #endif

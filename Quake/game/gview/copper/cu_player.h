@@ -44,121 +44,28 @@ struct qgv_copper_cu_player
 	int _47752[492];
 	game::Fn cu_player_stand1; // 48244
 	game::Fn cu_player_run; // 48245
-	int _48246[1];
-	game::Fn cu_player_shot2; // 48247
-	game::Fn cu_player_shot3; // 48248
-	game::Fn cu_player_shot4; // 48249
-	game::Fn cu_player_shot5; // 48250
-	game::Fn cu_player_shot6; // 48251
+	int _48246[6];
 	game::Fn cu_player_axecyc; // 48252
-	game::Fn cu_player_axe2; // 48253
-	game::Fn cu_player_axe3; // 48254
-	game::Fn cu_player_axe4; // 48255
-	game::Fn cu_player_axe5; // 48256
-	game::Fn cu_player_axeb2; // 48257
-	game::Fn cu_player_axeb3; // 48258
-	game::Fn cu_player_axeb4; // 48259
-	game::Fn cu_player_axeb5; // 48260
-	game::Fn cu_player_axec2; // 48261
-	game::Fn cu_player_axec3; // 48262
-	game::Fn cu_player_axec4; // 48263
-	game::Fn cu_player_axec5; // 48264
-	game::Fn cu_player_axed2; // 48265
-	game::Fn cu_player_axed3; // 48266
-	game::Fn cu_player_axed4; // 48267
-	game::Fn cu_player_axed5; // 48268
-	game::Fn cu_player_axee2; // 48269
-	game::Fn cu_player_axee3; // 48270
-	game::Fn cu_player_axee4; // 48271
-	game::Fn cu_player_axee5; // 48272
-	game::Fn cu_player_axee6; // 48273
-	game::Fn cu_player_axee7; // 48274
-	int _48275[1];
+	int _48253[23];
 	game::Fn cu_player_nail; // 48276
-	game::Fn cu_player_light1; // 48277
-	game::Fn cu_player_light2; // 48278
-	int _48279[1];
-	game::Fn cu_player_rocket2; // 48280
-	game::Fn cu_player_rocket3; // 48281
-	game::Fn cu_player_rocket4; // 48282
-	game::Fn cu_player_rocket5; // 48283
-	game::Fn cu_player_rocket6; // 48284
-	int _48285[2];
-	game::Fn cu_player_pain2; // 48287
-	game::Fn cu_player_pain3; // 48288
-	game::Fn cu_player_pain4; // 48289
-	game::Fn cu_player_pain5; // 48290
-	game::Fn cu_player_pain6; // 48291
-	int _48292[1];
-	game::Fn cu_player_axpain2; // 48293
-	game::Fn cu_player_axpain3; // 48294
-	game::Fn cu_player_axpain4; // 48295
-	game::Fn cu_player_axpain5; // 48296
-	game::Fn cu_player_axpain6; // 48297
-	int _48298[1];
+	int _48277[9];
+	game::Fn cu_player_pain1; // 48286
+	int _48287[5];
+	game::Fn cu_player_axpain1; // 48292
+	int _48293[6];
 	game::Fn cu_DeathBubblesSpawn; // 48299
-	int _48300[6];
-	game::Fn cu_player_diea2; // 48306
-	game::Fn cu_player_diea3; // 48307
-	game::Fn cu_player_diea4; // 48308
-	game::Fn cu_player_diea5; // 48309
-	game::Fn cu_player_diea6; // 48310
-	game::Fn cu_player_diea7; // 48311
-	game::Fn cu_player_diea8; // 48312
-	game::Fn cu_player_diea9; // 48313
-	game::Fn cu_player_diea10; // 48314
-	game::Fn cu_player_diea11; // 48315
-	int _48316[1];
-	game::Fn cu_player_dieb2; // 48317
-	game::Fn cu_player_dieb3; // 48318
-	game::Fn cu_player_dieb4; // 48319
-	game::Fn cu_player_dieb5; // 48320
-	game::Fn cu_player_dieb6; // 48321
-	game::Fn cu_player_dieb7; // 48322
-	game::Fn cu_player_dieb8; // 48323
-	game::Fn cu_player_dieb9; // 48324
-	int _48325[1];
-	game::Fn cu_player_diec2; // 48326
-	game::Fn cu_player_diec3; // 48327
-	game::Fn cu_player_diec4; // 48328
-	game::Fn cu_player_diec5; // 48329
-	game::Fn cu_player_diec6; // 48330
-	game::Fn cu_player_diec7; // 48331
-	game::Fn cu_player_diec8; // 48332
-	game::Fn cu_player_diec9; // 48333
-	game::Fn cu_player_diec10; // 48334
-	game::Fn cu_player_diec11; // 48335
-	game::Fn cu_player_diec12; // 48336
-	game::Fn cu_player_diec13; // 48337
-	game::Fn cu_player_diec14; // 48338
-	game::Fn cu_player_diec15; // 48339
-	int _48340[1];
-	game::Fn cu_player_died2; // 48341
-	game::Fn cu_player_died3; // 48342
-	game::Fn cu_player_died4; // 48343
-	game::Fn cu_player_died5; // 48344
-	game::Fn cu_player_died6; // 48345
-	game::Fn cu_player_died7; // 48346
-	game::Fn cu_player_died8; // 48347
-	game::Fn cu_player_died9; // 48348
-	int _48349[1];
-	game::Fn cu_player_diee2; // 48350
-	game::Fn cu_player_diee3; // 48351
-	game::Fn cu_player_diee4; // 48352
-	game::Fn cu_player_diee5; // 48353
-	game::Fn cu_player_diee6; // 48354
-	game::Fn cu_player_diee7; // 48355
-	game::Fn cu_player_diee8; // 48356
-	game::Fn cu_player_diee9; // 48357
-	int _48358[1];
-	game::Fn cu_player_die_ax2; // 48359
-	game::Fn cu_player_die_ax3; // 48360
-	game::Fn cu_player_die_ax4; // 48361
-	game::Fn cu_player_die_ax5; // 48362
-	game::Fn cu_player_die_ax6; // 48363
-	game::Fn cu_player_die_ax7; // 48364
-	game::Fn cu_player_die_ax8; // 48365
-	game::Fn cu_player_die_ax9; // 48366
+	int _48300[5];
+	game::Fn cu_player_diea1; // 48305
+	int _48306[10];
+	game::Fn cu_player_dieb1; // 48316
+	int _48317[8];
+	game::Fn cu_player_diec1; // 48325
+	int _48326[14];
+	game::Fn cu_player_died1; // 48340
+	int _48341[8];
+	game::Fn cu_player_diee1; // 48349
+	int _48350[8];
+	game::Fn cu_player_die_ax1; // 48358
 };
 
 #endif

@@ -229,289 +229,6 @@ void ad_idchthon_tracking ()
 	// };
 }
 
-// ad/ad_mon_bossidchthon.qc:54
-void ad_idchthon_idle1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle1);
-	// void() ad_idchthon_idle1 =[ $walk1, ad_idchthon_idle2 ] {ad_idchthon_tracking();};
-	game::self ().state (17.0f, G->ad_idchthon_idle2);
-	qc::ad_idchthon_tracking ();
-}
-
-// ad/ad_mon_bossidchthon.qc:55
-void ad_idchthon_idle2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle2);
-	// void() ad_idchthon_idle2 =[ $walk2, ad_idchthon_idle3 ] {};
-	game::self ().state (18.0f, G->ad_idchthon_idle3);
-}
-
-// ad/ad_mon_bossidchthon.qc:56
-void ad_idchthon_idle3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle3);
-	// void() ad_idchthon_idle3 =[ $walk3, ad_idchthon_idle4 ] {};
-	game::self ().state (19.0f, G->ad_idchthon_idle4);
-}
-
-// ad/ad_mon_bossidchthon.qc:57
-void ad_idchthon_idle4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle4);
-	// void() ad_idchthon_idle4 =[ $walk4, ad_idchthon_idle5 ] {};
-	game::self ().state (20.0f, G->ad_idchthon_idle5);
-}
-
-// ad/ad_mon_bossidchthon.qc:58
-void ad_idchthon_idle5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle5);
-	// void() ad_idchthon_idle5 =[ $walk5, ad_idchthon_idle6 ] {};
-	game::self ().state (21.0f, G->ad_idchthon_idle6);
-}
-
-// ad/ad_mon_bossidchthon.qc:59
-void ad_idchthon_idle6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle6);
-	// void() ad_idchthon_idle6 =[ $walk6, ad_idchthon_idle7 ] {};
-	game::self ().state (22.0f, G->ad_idchthon_idle7);
-}
-
-// ad/ad_mon_bossidchthon.qc:60
-void ad_idchthon_idle7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle7);
-	// void() ad_idchthon_idle7 =[ $walk7, ad_idchthon_idle8 ] {};
-	game::self ().state (23.0f, G->ad_idchthon_idle8);
-}
-
-// ad/ad_mon_bossidchthon.qc:61
-void ad_idchthon_idle8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle8);
-	// void() ad_idchthon_idle8 =[ $walk8, ad_idchthon_idle9 ] {};
-	game::self ().state (24.0f, G->ad_idchthon_idle9);
-}
-
-// ad/ad_mon_bossidchthon.qc:62
-void ad_idchthon_idle9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle9);
-	// void() ad_idchthon_idle9 =[ $walk9, ad_idchthon_idle10 ] {};
-	game::self ().state (25.0f, G->ad_idchthon_idle10);
-}
-
-// ad/ad_mon_bossidchthon.qc:63
-void ad_idchthon_idle10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle10);
-	// void() ad_idchthon_idle10 =[ $walk10, ad_idchthon_idle11 ] {ad_idchthon_tracking();};
-	game::self ().state (26.0f, G->ad_idchthon_idle11);
-	qc::ad_idchthon_tracking ();
-}
-
-// ad/ad_mon_bossidchthon.qc:64
-void ad_idchthon_idle11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle11);
-	// void() ad_idchthon_idle11 =[ $walk11, ad_idchthon_idle12 ] {};
-	game::self ().state (27.0f, G->ad_idchthon_idle12);
-}
-
-// ad/ad_mon_bossidchthon.qc:65
-void ad_idchthon_idle12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle12);
-	// void() ad_idchthon_idle12 =[ $walk12, ad_idchthon_idle13 ] {};
-	game::self ().state (28.0f, G->ad_idchthon_idle13);
-}
-
-// ad/ad_mon_bossidchthon.qc:66
-void ad_idchthon_idle13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle13);
-	// void() ad_idchthon_idle13 =[ $walk13, ad_idchthon_idle14 ] {};
-	game::self ().state (29.0f, G->ad_idchthon_idle14);
-}
-
-// ad/ad_mon_bossidchthon.qc:67
-void ad_idchthon_idle14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle14);
-	// void() ad_idchthon_idle14 =[ $walk14, ad_idchthon_idle15 ] {};
-	game::self ().state (30.0f, G->ad_idchthon_idle15);
-}
-
-// ad/ad_mon_bossidchthon.qc:68
-void ad_idchthon_idle15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle15);
-	// void() ad_idchthon_idle15 =[ $walk15, ad_idchthon_idle16 ] {};
-	game::self ().state (31.0f, G->ad_idchthon_idle16);
-}
-
-// ad/ad_mon_bossidchthon.qc:69
-void ad_idchthon_idle16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle16);
-	// void() ad_idchthon_idle16 =[ $walk16, ad_idchthon_idle17 ] {};
-	game::self ().state (32.0f, G->ad_idchthon_idle17);
-}
-
-// ad/ad_mon_bossidchthon.qc:70
-void ad_idchthon_idle17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle17);
-	// void() ad_idchthon_idle17 =[ $walk17, ad_idchthon_idle18 ] {};
-	game::self ().state (33.0f, G->ad_idchthon_idle18);
-}
-
-// ad/ad_mon_bossidchthon.qc:71
-void ad_idchthon_idle18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle18);
-	// void() ad_idchthon_idle18 =[ $walk18, ad_idchthon_idle19 ] {};
-	game::self ().state (34.0f, G->ad_idchthon_idle19);
-}
-
-// ad/ad_mon_bossidchthon.qc:72
-void ad_idchthon_idle19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle19);
-	// void() ad_idchthon_idle19 =[ $walk19, ad_idchthon_idle20 ] {};
-	game::self ().state (35.0f, G->ad_idchthon_idle20);
-}
-
-// ad/ad_mon_bossidchthon.qc:73
-void ad_idchthon_idle20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle20);
-	// void() ad_idchthon_idle20 =[ $walk20, ad_idchthon_idle21 ] {};
-	game::self ().state (36.0f, G->ad_idchthon_idle21);
-}
-
-// ad/ad_mon_bossidchthon.qc:74
-void ad_idchthon_idle21 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle21);
-	// void() ad_idchthon_idle21 =[ $walk21, ad_idchthon_idle22 ] {ad_idchthon_tracking();};
-	game::self ().state (37.0f, G->ad_idchthon_idle22);
-	qc::ad_idchthon_tracking ();
-}
-
-// ad/ad_mon_bossidchthon.qc:75
-void ad_idchthon_idle22 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle22);
-	// void() ad_idchthon_idle22 =[ $walk22, ad_idchthon_idle23 ] {};
-	game::self ().state (38.0f, G->ad_idchthon_idle23);
-}
-
-// ad/ad_mon_bossidchthon.qc:76
-void ad_idchthon_idle23 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle23);
-	// void() ad_idchthon_idle23 =[ $walk23, ad_idchthon_idle24 ] {};
-	game::self ().state (39.0f, G->ad_idchthon_idle24);
-}
-
-// ad/ad_mon_bossidchthon.qc:77
-void ad_idchthon_idle24 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle24);
-	// void() ad_idchthon_idle24 =[ $walk24, ad_idchthon_idle25 ] {};
-	game::self ().state (40.0f, G->ad_idchthon_idle25);
-}
-
-// ad/ad_mon_bossidchthon.qc:78
-void ad_idchthon_idle25 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle25);
-	// void() ad_idchthon_idle25 =[ $walk25, ad_idchthon_idle26 ] {};
-	game::self ().state (41.0f, G->ad_idchthon_idle26);
-}
-
-// ad/ad_mon_bossidchthon.qc:79
-void ad_idchthon_idle26 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle26);
-	// void() ad_idchthon_idle26 =[ $walk26, ad_idchthon_idle27 ] {};
-	game::self ().state (42.0f, G->ad_idchthon_idle27);
-}
-
-// ad/ad_mon_bossidchthon.qc:80
-void ad_idchthon_idle27 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle27);
-	// void() ad_idchthon_idle27 =[ $walk27, ad_idchthon_idle28 ] {};
-	game::self ().state (43.0f, G->ad_idchthon_idle28);
-}
-
-// ad/ad_mon_bossidchthon.qc:81
-void ad_idchthon_idle28 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle28);
-	// void() ad_idchthon_idle28 =[ $walk28, ad_idchthon_idle29 ] {};
-	game::self ().state (44.0f, G->ad_idchthon_idle29);
-}
-
-// ad/ad_mon_bossidchthon.qc:82
-void ad_idchthon_idle29 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle29);
-	// void() ad_idchthon_idle29 =[ $walk29, ad_idchthon_idle30 ] {};
-	game::self ().state (45.0f, G->ad_idchthon_idle30);
-}
-
-// ad/ad_mon_bossidchthon.qc:83
-void ad_idchthon_idle30 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle30);
-	// void() ad_idchthon_idle30 =[ $walk30, ad_idchthon_idle31 ] {};
-	game::self ().state (46.0f, G->ad_idchthon_idle31);
-}
-
-// ad/ad_mon_bossidchthon.qc:84
-void ad_idchthon_idle31 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_idle31);
-	// void() ad_idchthon_idle31 =[ $walk31, ad_idchthon_idle1 ] {ad_idchthon_tracking();};
-	game::self ().state (47.0f, G->ad_idchthon_idle1);
-	qc::ad_idchthon_tracking ();
-}
-
 // ad/ad_mon_bossidchthon.qc:88
 void ad_idchthon_missile (glm::vec3 ad_orgofs)
 {
@@ -624,252 +341,11 @@ void ad_idchthon_face (Ent self)
 	// };
 }
 
-// ad/ad_mon_bossidchthon.qc:147
-void ad_idchthon_missile1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile1);
-	// void() ad_idchthon_missile1 =[ $attack1, ad_idchthon_missile2 ] {ad_idchthon_face();};
-	self.state (57.0f, G->ad_idchthon_missile2);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:148
-void ad_idchthon_missile2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile2);
-	// void() ad_idchthon_missile2 =[ $attack2, ad_idchthon_missile3 ] {ad_idchthon_face();};
-	self.state (58.0f, G->ad_idchthon_missile3);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:149
-void ad_idchthon_missile3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile3);
-	// void() ad_idchthon_missile3 =[ $attack3, ad_idchthon_missile4 ] {ad_idchthon_face();};
-	self.state (59.0f, G->ad_idchthon_missile4);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:150
-void ad_idchthon_missile4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile4);
-	// void() ad_idchthon_missile4 =[ $attack4, ad_idchthon_missile5 ] {ad_idchthon_face();};
-	self.state (60.0f, G->ad_idchthon_missile5);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:151
-void ad_idchthon_missile5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile5);
-	// void() ad_idchthon_missile5 =[ $attack5, ad_idchthon_missile6 ] {ad_idchthon_face();};
-	self.state (61.0f, G->ad_idchthon_missile6);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:152
-void ad_idchthon_missile6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile6);
-	// void() ad_idchthon_missile6 =[ $attack6, ad_idchthon_missile7 ] {ad_idchthon_face();};
-	self.state (62.0f, G->ad_idchthon_missile7);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:153
-void ad_idchthon_missile7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile7);
-	// void() ad_idchthon_missile7 =[ $attack7, ad_idchthon_missile8 ] {ad_idchthon_face();};
-	self.state (63.0f, G->ad_idchthon_missile8);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:154
-void ad_idchthon_missile8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile8);
-	// void() ad_idchthon_missile8 =[ $attack8, ad_idchthon_missile9 ] {ad_idchthon_face();};
-	self.state (64.0f, G->ad_idchthon_missile9);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:155
-void ad_idchthon_missile9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile9);
-	// void() ad_idchthon_missile9 =[ $attack9, ad_idchthon_missile10 ] {ad_idchthon_missile('100 100 200');};
-	game::self ().state (65.0f, G->ad_idchthon_missile10);
-	qc::ad_idchthon_missile (glm::vec3 (100.0f, 100.0f, 200.0f));
-}
-
-// ad/ad_mon_bossidchthon.qc:156
-void ad_idchthon_missile10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile10);
-	// void() ad_idchthon_missile10 =[ $attack10, ad_idchthon_missile11 ] {ad_idchthon_face();};
-	self.state (66.0f, G->ad_idchthon_missile11);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:157
-void ad_idchthon_missile11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile11);
-	// void() ad_idchthon_missile11 =[ $attack11, ad_idchthon_missile12 ] {ad_idchthon_face();};
-	self.state (67.0f, G->ad_idchthon_missile12);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:158
-void ad_idchthon_missile12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile12);
-	// void() ad_idchthon_missile12 =[ $attack12, ad_idchthon_missile13 ] {ad_idchthon_face();};
-	self.state (68.0f, G->ad_idchthon_missile13);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:159
-void ad_idchthon_missile13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile13);
-	// void() ad_idchthon_missile13 =[ $attack13, ad_idchthon_missile14 ] {ad_idchthon_face();};
-	self.state (69.0f, G->ad_idchthon_missile14);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:160
-void ad_idchthon_missile14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile14);
-	// void() ad_idchthon_missile14 =[ $attack14, ad_idchthon_missile15 ] {ad_idchthon_face();};
-	self.state (70.0f, G->ad_idchthon_missile15);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:161
-void ad_idchthon_missile15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile15);
-	// void() ad_idchthon_missile15 =[ $attack15, ad_idchthon_missile16 ] {ad_idchthon_face();};
-	self.state (71.0f, G->ad_idchthon_missile16);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:162
-void ad_idchthon_missile16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile16);
-	// void() ad_idchthon_missile16 =[ $attack16, ad_idchthon_missile17 ] {ad_idchthon_face();};
-	self.state (72.0f, G->ad_idchthon_missile17);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:163
-void ad_idchthon_missile17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile17);
-	// void() ad_idchthon_missile17 =[ $attack17, ad_idchthon_missile18 ] {ad_idchthon_face();};
-	self.state (73.0f, G->ad_idchthon_missile18);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:164
-void ad_idchthon_missile18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile18);
-	// void() ad_idchthon_missile18 =[ $attack18, ad_idchthon_missile19 ] {ad_idchthon_face();};
-	self.state (74.0f, G->ad_idchthon_missile19);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:165
-void ad_idchthon_missile19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile19);
-	// void() ad_idchthon_missile19 =[ $attack19, ad_idchthon_missile20 ] {ad_idchthon_face();};
-	self.state (75.0f, G->ad_idchthon_missile20);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:166
-void ad_idchthon_missile20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile20);
-	// void() ad_idchthon_missile20 =[ $attack20, ad_idchthon_missile21 ] {ad_idchthon_missile('100 -100 200');};
-	game::self ().state (76.0f, G->ad_idchthon_missile21);
-	qc::ad_idchthon_missile (glm::vec3 (100.0f, -100.0f, 200.0f));
-}
-
-// ad/ad_mon_bossidchthon.qc:167
-void ad_idchthon_missile21 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile21);
-	// void() ad_idchthon_missile21 =[ $attack21, ad_idchthon_missile22 ] {ad_idchthon_face();};
-	self.state (77.0f, G->ad_idchthon_missile22);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:168
-void ad_idchthon_missile22 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile22);
-	// void() ad_idchthon_missile22 =[ $attack22, ad_idchthon_missile23 ] {ad_idchthon_face();};
-	self.state (78.0f, G->ad_idchthon_missile23);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:169
-void ad_idchthon_missile23 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile23);
-	// void() ad_idchthon_missile23 =[ $attack23, ad_idchthon_missile1 ] {ad_idchthon_face();};
-	self.state (79.0f, G->ad_idchthon_missile1);
-	qc::ad_idchthon_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:172
-void ad_idchthon_rise1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise1);
-	// void() ad_idchthon_rise1 =[ $rise1, ad_idchthon_rise2 ] {};
-	game::self ().state (0.0f, G->ad_idchthon_rise2);
-}
-
 // ad/ad_mon_bossidchthon.qc:173
-void ad_idchthon_rise2 (Ent self)
+static void ad_idchthon_rise2_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise2);
 	// void() ad_idchthon_rise2 =[ $rise2, ad_idchthon_rise3 ] {
-	self.state (1.0f, G->ad_idchthon_rise3);
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);};
 	F (OFS_PARM2) = self->ad_sight_sound.bits ();
 	I (OFS_PARM0) = self.ofs ();
@@ -877,148 +353,6 @@ void ad_idchthon_rise2 (Ent self)
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = G->TRUE_;
 	QCPP_CALL (600736, 5, qct::sound);
-}
-
-// ad/ad_mon_bossidchthon.qc:175
-void ad_idchthon_rise3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise3);
-	// void() ad_idchthon_rise3 =[ $rise3, ad_idchthon_rise4 ] {};
-	game::self ().state (2.0f, G->ad_idchthon_rise4);
-}
-
-// ad/ad_mon_bossidchthon.qc:176
-void ad_idchthon_rise4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise4);
-	// void() ad_idchthon_rise4 =[ $rise4, ad_idchthon_rise5 ] {ad_ai_face();};
-	self.state (3.0f, G->ad_idchthon_rise5);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:177
-void ad_idchthon_rise5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise5);
-	// void() ad_idchthon_rise5 =[ $rise5, ad_idchthon_rise6 ] {};
-	game::self ().state (4.0f, G->ad_idchthon_rise6);
-}
-
-// ad/ad_mon_bossidchthon.qc:178
-void ad_idchthon_rise6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise6);
-	// void() ad_idchthon_rise6 =[ $rise6, ad_idchthon_rise7 ] {ad_ai_face();};
-	self.state (5.0f, G->ad_idchthon_rise7);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:179
-void ad_idchthon_rise7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise7);
-	// void() ad_idchthon_rise7 =[ $rise7, ad_idchthon_rise8 ] {};
-	game::self ().state (6.0f, G->ad_idchthon_rise8);
-}
-
-// ad/ad_mon_bossidchthon.qc:180
-void ad_idchthon_rise8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise8);
-	// void() ad_idchthon_rise8 =[ $rise8, ad_idchthon_rise9 ] {ad_ai_face();};
-	self.state (7.0f, G->ad_idchthon_rise9);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:181
-void ad_idchthon_rise9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise9);
-	// void() ad_idchthon_rise9 =[ $rise9, ad_idchthon_rise10 ] {};
-	game::self ().state (8.0f, G->ad_idchthon_rise10);
-}
-
-// ad/ad_mon_bossidchthon.qc:182
-void ad_idchthon_rise10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise10);
-	// void() ad_idchthon_rise10 =[ $rise10, ad_idchthon_rise11 ] {ad_ai_face();};
-	self.state (9.0f, G->ad_idchthon_rise11);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:183
-void ad_idchthon_rise11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise11);
-	// void() ad_idchthon_rise11 =[ $rise11, ad_idchthon_rise12 ] {};
-	game::self ().state (10.0f, G->ad_idchthon_rise12);
-}
-
-// ad/ad_mon_bossidchthon.qc:184
-void ad_idchthon_rise12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise12);
-	// void() ad_idchthon_rise12 =[ $rise12, ad_idchthon_rise13 ] {ad_ai_face();};
-	self.state (11.0f, G->ad_idchthon_rise13);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:185
-void ad_idchthon_rise13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise13);
-	// void() ad_idchthon_rise13 =[ $rise13, ad_idchthon_rise14 ] {};
-	game::self ().state (12.0f, G->ad_idchthon_rise14);
-}
-
-// ad/ad_mon_bossidchthon.qc:186
-void ad_idchthon_rise14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise14);
-	// void() ad_idchthon_rise14 =[ $rise14, ad_idchthon_rise15 ] {ad_ai_face();};
-	self.state (13.0f, G->ad_idchthon_rise15);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:187
-void ad_idchthon_rise15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise15);
-	// void() ad_idchthon_rise15 =[ $rise15, ad_idchthon_rise16 ] {};
-	game::self ().state (14.0f, G->ad_idchthon_rise16);
-}
-
-// ad/ad_mon_bossidchthon.qc:188
-void ad_idchthon_rise16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise16);
-	// void() ad_idchthon_rise16 =[ $rise16, ad_idchthon_rise17 ] {ad_ai_face();};
-	self.state (15.0f, G->ad_idchthon_rise17);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_bossidchthon.qc:189
-void ad_idchthon_rise17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_rise17);
-	// void() ad_idchthon_rise17 =[ $rise17, ad_idchthon_missile1 ] {};
-	game::self ().state (16.0f, G->ad_idchthon_missile1);
 }
 
 // ad/ad_mon_bossidchthon.qc:193
@@ -1068,278 +402,8 @@ void ad_idchthon_awake (Ent self)
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, G->TRUE_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
 	// ad_idchthon_rise1 ();
-	qc::ad_idchthon_rise1 ();
+	game::playFrame (G->ad_idchthon_rise1);
 	// };
-}
-
-// ad/ad_mon_bossidchthon.qc:221
-void ad_idchthon_shocka1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka1);
-	// void() ad_idchthon_shocka1 =[ $shocka1, ad_idchthon_shocka2 ] {};
-	game::self ().state (80.0f, G->ad_idchthon_shocka2);
-}
-
-// ad/ad_mon_bossidchthon.qc:222
-void ad_idchthon_shocka2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka2);
-	// void() ad_idchthon_shocka2 =[ $shocka2, ad_idchthon_shocka3 ] {};
-	game::self ().state (81.0f, G->ad_idchthon_shocka3);
-}
-
-// ad/ad_mon_bossidchthon.qc:223
-void ad_idchthon_shocka3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka3);
-	// void() ad_idchthon_shocka3 =[ $shocka3, ad_idchthon_shocka4 ] {};
-	game::self ().state (82.0f, G->ad_idchthon_shocka4);
-}
-
-// ad/ad_mon_bossidchthon.qc:224
-void ad_idchthon_shocka4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka4);
-	// void() ad_idchthon_shocka4 =[ $shocka4, ad_idchthon_shocka5 ] {};
-	game::self ().state (83.0f, G->ad_idchthon_shocka5);
-}
-
-// ad/ad_mon_bossidchthon.qc:225
-void ad_idchthon_shocka5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka5);
-	// void() ad_idchthon_shocka5 =[ $shocka5, ad_idchthon_shocka6 ] {};
-	game::self ().state (84.0f, G->ad_idchthon_shocka6);
-}
-
-// ad/ad_mon_bossidchthon.qc:226
-void ad_idchthon_shocka6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka6);
-	// void() ad_idchthon_shocka6 =[ $shocka6, ad_idchthon_shocka7 ] {};
-	game::self ().state (85.0f, G->ad_idchthon_shocka7);
-}
-
-// ad/ad_mon_bossidchthon.qc:227
-void ad_idchthon_shocka7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka7);
-	// void() ad_idchthon_shocka7 =[ $shocka7, ad_idchthon_shocka8 ] {};
-	game::self ().state (86.0f, G->ad_idchthon_shocka8);
-}
-
-// ad/ad_mon_bossidchthon.qc:228
-void ad_idchthon_shocka8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka8);
-	// void() ad_idchthon_shocka8 =[ $shocka8, ad_idchthon_shocka9 ] {};
-	game::self ().state (87.0f, G->ad_idchthon_shocka9);
-}
-
-// ad/ad_mon_bossidchthon.qc:229
-void ad_idchthon_shocka9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka9);
-	// void() ad_idchthon_shocka9 =[ $shocka9, ad_idchthon_shocka10 ] {};
-	game::self ().state (88.0f, G->ad_idchthon_shocka10);
-}
-
-// ad/ad_mon_bossidchthon.qc:230
-void ad_idchthon_shocka10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shocka10);
-	// void() ad_idchthon_shocka10 =[ $shocka10, ad_idchthon_missile1 ] {};
-	game::self ().state (89.0f, G->ad_idchthon_missile1);
-}
-
-// ad/ad_mon_bossidchthon.qc:233
-void ad_idchthon_shockb1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb1);
-	// void() ad_idchthon_shockb1 =[ $shockb1, ad_idchthon_shockb2 ] {};
-	game::self ().state (90.0f, G->ad_idchthon_shockb2);
-}
-
-// ad/ad_mon_bossidchthon.qc:234
-void ad_idchthon_shockb2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb2);
-	// void() ad_idchthon_shockb2 =[ $shockb2, ad_idchthon_shockb3 ] {};
-	game::self ().state (91.0f, G->ad_idchthon_shockb3);
-}
-
-// ad/ad_mon_bossidchthon.qc:235
-void ad_idchthon_shockb3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb3);
-	// void() ad_idchthon_shockb3 =[ $shockb3, ad_idchthon_shockb4 ] {};
-	game::self ().state (92.0f, G->ad_idchthon_shockb4);
-}
-
-// ad/ad_mon_bossidchthon.qc:236
-void ad_idchthon_shockb4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb4);
-	// void() ad_idchthon_shockb4 =[ $shockb4, ad_idchthon_shockb5 ] {};
-	game::self ().state (93.0f, G->ad_idchthon_shockb5);
-}
-
-// ad/ad_mon_bossidchthon.qc:237
-void ad_idchthon_shockb5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb5);
-	// void() ad_idchthon_shockb5 =[ $shockb5, ad_idchthon_shockb6 ] {};
-	game::self ().state (94.0f, G->ad_idchthon_shockb6);
-}
-
-// ad/ad_mon_bossidchthon.qc:238
-void ad_idchthon_shockb6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb6);
-	// void() ad_idchthon_shockb6 =[ $shockb6, ad_idchthon_shockb7 ] {};
-	game::self ().state (95.0f, G->ad_idchthon_shockb7);
-}
-
-// ad/ad_mon_bossidchthon.qc:239
-void ad_idchthon_shockb7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb7);
-	// void() ad_idchthon_shockb7 =[ $shockb1, ad_idchthon_shockb8 ] {};
-	game::self ().state (90.0f, G->ad_idchthon_shockb8);
-}
-
-// ad/ad_mon_bossidchthon.qc:240
-void ad_idchthon_shockb8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb8);
-	// void() ad_idchthon_shockb8 =[ $shockb2, ad_idchthon_shockb9 ] {};
-	game::self ().state (91.0f, G->ad_idchthon_shockb9);
-}
-
-// ad/ad_mon_bossidchthon.qc:241
-void ad_idchthon_shockb9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb9);
-	// void() ad_idchthon_shockb9 =[ $shockb3, ad_idchthon_shockb10 ] {};
-	game::self ().state (92.0f, G->ad_idchthon_shockb10);
-}
-
-// ad/ad_mon_bossidchthon.qc:242
-void ad_idchthon_shockb10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockb10);
-	// void() ad_idchthon_shockb10 =[ $shockb4, ad_idchthon_missile1 ] {};
-	game::self ().state (93.0f, G->ad_idchthon_missile1);
-}
-
-// ad/ad_mon_bossidchthon.qc:245
-void ad_idchthon_shockc1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc1);
-	// void() ad_idchthon_shockc1 =[ $shockc1, ad_idchthon_shockc2 ] {};
-	game::self ().state (96.0f, G->ad_idchthon_shockc2);
-}
-
-// ad/ad_mon_bossidchthon.qc:246
-void ad_idchthon_shockc2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc2);
-	// void() ad_idchthon_shockc2 =[ $shockc2, ad_idchthon_shockc3 ] {};
-	game::self ().state (97.0f, G->ad_idchthon_shockc3);
-}
-
-// ad/ad_mon_bossidchthon.qc:247
-void ad_idchthon_shockc3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc3);
-	// void() ad_idchthon_shockc3 =[ $shockc3, ad_idchthon_shockc4 ] {};
-	game::self ().state (98.0f, G->ad_idchthon_shockc4);
-}
-
-// ad/ad_mon_bossidchthon.qc:248
-void ad_idchthon_shockc4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc4);
-	// void() ad_idchthon_shockc4 =[ $shockc4, ad_idchthon_shockc5 ] {};
-	game::self ().state (99.0f, G->ad_idchthon_shockc5);
-}
-
-// ad/ad_mon_bossidchthon.qc:249
-void ad_idchthon_shockc5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc5);
-	// void() ad_idchthon_shockc5 =[ $shockc5, ad_idchthon_shockc6 ] {};
-	game::self ().state (100.0f, G->ad_idchthon_shockc6);
-}
-
-// ad/ad_mon_bossidchthon.qc:250
-void ad_idchthon_shockc6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc6);
-	// void() ad_idchthon_shockc6 =[ $shockc6, ad_idchthon_shockc7 ] {};
-	game::self ().state (101.0f, G->ad_idchthon_shockc7);
-}
-
-// ad/ad_mon_bossidchthon.qc:251
-void ad_idchthon_shockc7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc7);
-	// void() ad_idchthon_shockc7 =[ $shockc7, ad_idchthon_shockc8 ] {};
-	game::self ().state (102.0f, G->ad_idchthon_shockc8);
-}
-
-// ad/ad_mon_bossidchthon.qc:252
-void ad_idchthon_shockc8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc8);
-	// void() ad_idchthon_shockc8 =[ $shockc8, ad_idchthon_shockc9 ] {};
-	game::self ().state (103.0f, G->ad_idchthon_shockc9);
-}
-
-// ad/ad_mon_bossidchthon.qc:253
-void ad_idchthon_shockc9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc9);
-	// void() ad_idchthon_shockc9 =[ $shockc9, ad_idchthon_shockc10 ] {};
-	game::self ().state (104.0f, G->ad_idchthon_shockc10);
-}
-
-// ad/ad_mon_bossidchthon.qc:254
-void ad_idchthon_shockc10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_shockc10);
-	// void() ad_idchthon_shockc10 =[ $shockc10, ad_idchthon_death1 ] {};
-	game::self ().state (105.0f, G->ad_idchthon_death1);
 }
 
 // ad/ad_mon_bossidchthon.qc:258
@@ -1475,33 +539,31 @@ void ad_lightning_use ()
 		// if (self.health >= 2) ad_idchthon_shocka1();
 		if (E (G->self)->health >= 2.0f)
 		{
-			qc::ad_idchthon_shocka1 ();
+			game::playFrame (G->ad_idchthon_shocka1);
 			// };
 			return;
 		}
 		// else if (self.health == 1) ad_idchthon_shockb1();
 		if (E (G->self)->health == 1.0f)
 		{
-			qc::ad_idchthon_shockb1 ();
+			game::playFrame (G->ad_idchthon_shockb1);
 			// };
 			return;
 		}
 		// else if (self.health == 0) ad_idchthon_shockc1();
 		if (E (G->self)->health == 0.0f)
 		{
-			qc::ad_idchthon_shockc1 ();
+			game::playFrame (G->ad_idchthon_shockc1);
 		}
 		// };
 	}
 }
 
 // ad/ad_mon_bossidchthon.qc:334
-void ad_idchthon_death1 (Ent self)
+static void ad_idchthon_death1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death1);
 	// void() ad_idchthon_death1 = [$death1, ad_idchthon_death2] {
-	self.state (48.0f, G->ad_idchthon_death2);
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);};
 	F (OFS_PARM2) = self->ad_death_sound.bits ();
 	I (OFS_PARM0) = self.ofs ();
@@ -1511,76 +573,11 @@ void ad_idchthon_death1 (Ent self)
 	QCPP_CALL (601048, 5, qct::sound);
 }
 
-// ad/ad_mon_bossidchthon.qc:336
-void ad_idchthon_death2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death2);
-	// void() ad_idchthon_death2 = [$death2, ad_idchthon_death3] {};
-	game::self ().state (49.0f, G->ad_idchthon_death3);
-}
-
-// ad/ad_mon_bossidchthon.qc:337
-void ad_idchthon_death3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death3);
-	// void() ad_idchthon_death3 = [$death3, ad_idchthon_death4] {};
-	game::self ().state (50.0f, G->ad_idchthon_death4);
-}
-
-// ad/ad_mon_bossidchthon.qc:338
-void ad_idchthon_death4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death4);
-	// void() ad_idchthon_death4 = [$death4, ad_idchthon_death5] {};
-	game::self ().state (51.0f, G->ad_idchthon_death5);
-}
-
-// ad/ad_mon_bossidchthon.qc:339
-void ad_idchthon_death5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death5);
-	// void() ad_idchthon_death5 = [$death5, ad_idchthon_death6] {};
-	game::self ().state (52.0f, G->ad_idchthon_death6);
-}
-
-// ad/ad_mon_bossidchthon.qc:340
-void ad_idchthon_death6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death6);
-	// void() ad_idchthon_death6 = [$death6, ad_idchthon_death7] {};
-	game::self ().state (53.0f, G->ad_idchthon_death7);
-}
-
-// ad/ad_mon_bossidchthon.qc:341
-void ad_idchthon_death7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death7);
-	// void() ad_idchthon_death7 = [$death7, ad_idchthon_death8] {};
-	game::self ().state (54.0f, G->ad_idchthon_death8);
-}
-
-// ad/ad_mon_bossidchthon.qc:342
-void ad_idchthon_death8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death8);
-	// void() ad_idchthon_death8 = [$death8, ad_idchthon_death9] {};
-	game::self ().state (55.0f, G->ad_idchthon_death9);
-}
-
 // ad/ad_mon_bossidchthon.qc:343
-void ad_idchthon_death9 (Ent self)
+static void ad_idchthon_death9_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death9);
 	// void() ad_idchthon_death9 = [$death9, ad_idchthon_death10] {
-	self.state (56.0f, G->ad_idchthon_death10);
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -1597,12 +594,10 @@ void ad_idchthon_death9 (Ent self)
 }
 
 // ad/ad_mon_bossidchthon.qc:352
-void ad_idchthon_death10 ()
+static void ad_idchthon_death10_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_death10);
 	// void() ad_idchthon_death10 = [$death9, ad_idchthon_death10] {
-	game::self ().state (56.0f, G->ad_idchthon_death10);
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
@@ -1818,6 +813,139 @@ void ad_misc_teleporttrain (Ent self)
 	}
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_bossidchthon[] = {
+	// ad/ad_mon_bossidchthon.qc:54
+	{fnum::ad_idchthon_idle1, 17, fnum::ad_idchthon_idle2, [] (Ent) { qc::ad_idchthon_tracking (); }}, // $walk1
+	{fnum::ad_idchthon_idle2, 18, fnum::ad_idchthon_idle3}, // $walk2
+	{fnum::ad_idchthon_idle3, 19, fnum::ad_idchthon_idle4}, // $walk3
+	{fnum::ad_idchthon_idle4, 20, fnum::ad_idchthon_idle5}, // $walk4
+	{fnum::ad_idchthon_idle5, 21, fnum::ad_idchthon_idle6}, // $walk5
+	{fnum::ad_idchthon_idle6, 22, fnum::ad_idchthon_idle7}, // $walk6
+	{fnum::ad_idchthon_idle7, 23, fnum::ad_idchthon_idle8}, // $walk7
+	{fnum::ad_idchthon_idle8, 24, fnum::ad_idchthon_idle9}, // $walk8
+	{fnum::ad_idchthon_idle9, 25, fnum::ad_idchthon_idle10}, // $walk9
+	{fnum::ad_idchthon_idle10, 26, fnum::ad_idchthon_idle11, [] (Ent) { qc::ad_idchthon_tracking (); }}, // $walk10
+	{fnum::ad_idchthon_idle11, 27, fnum::ad_idchthon_idle12}, // $walk11
+	{fnum::ad_idchthon_idle12, 28, fnum::ad_idchthon_idle13}, // $walk12
+	{fnum::ad_idchthon_idle13, 29, fnum::ad_idchthon_idle14}, // $walk13
+	{fnum::ad_idchthon_idle14, 30, fnum::ad_idchthon_idle15}, // $walk14
+	{fnum::ad_idchthon_idle15, 31, fnum::ad_idchthon_idle16}, // $walk15
+	{fnum::ad_idchthon_idle16, 32, fnum::ad_idchthon_idle17}, // $walk16
+	{fnum::ad_idchthon_idle17, 33, fnum::ad_idchthon_idle18}, // $walk17
+	{fnum::ad_idchthon_idle18, 34, fnum::ad_idchthon_idle19}, // $walk18
+	{fnum::ad_idchthon_idle19, 35, fnum::ad_idchthon_idle20}, // $walk19
+	{fnum::ad_idchthon_idle20, 36, fnum::ad_idchthon_idle21}, // $walk20
+	{fnum::ad_idchthon_idle21, 37, fnum::ad_idchthon_idle22, [] (Ent) { qc::ad_idchthon_tracking (); }}, // $walk21
+	{fnum::ad_idchthon_idle22, 38, fnum::ad_idchthon_idle23}, // $walk22
+	{fnum::ad_idchthon_idle23, 39, fnum::ad_idchthon_idle24}, // $walk23
+	{fnum::ad_idchthon_idle24, 40, fnum::ad_idchthon_idle25}, // $walk24
+	{fnum::ad_idchthon_idle25, 41, fnum::ad_idchthon_idle26}, // $walk25
+	{fnum::ad_idchthon_idle26, 42, fnum::ad_idchthon_idle27}, // $walk26
+	{fnum::ad_idchthon_idle27, 43, fnum::ad_idchthon_idle28}, // $walk27
+	{fnum::ad_idchthon_idle28, 44, fnum::ad_idchthon_idle29}, // $walk28
+	{fnum::ad_idchthon_idle29, 45, fnum::ad_idchthon_idle30}, // $walk29
+	{fnum::ad_idchthon_idle30, 46, fnum::ad_idchthon_idle31}, // $walk30
+	{fnum::ad_idchthon_idle31, 47, fnum::ad_idchthon_idle1, [] (Ent) { qc::ad_idchthon_tracking (); }}, // $walk31
+
+	// ad/ad_mon_bossidchthon.qc:147
+	{fnum::ad_idchthon_missile1, 57, fnum::ad_idchthon_missile2, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack1
+	{fnum::ad_idchthon_missile2, 58, fnum::ad_idchthon_missile3, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack2
+	{fnum::ad_idchthon_missile3, 59, fnum::ad_idchthon_missile4, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack3
+	{fnum::ad_idchthon_missile4, 60, fnum::ad_idchthon_missile5, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack4
+	{fnum::ad_idchthon_missile5, 61, fnum::ad_idchthon_missile6, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack5
+	{fnum::ad_idchthon_missile6, 62, fnum::ad_idchthon_missile7, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack6
+	{fnum::ad_idchthon_missile7, 63, fnum::ad_idchthon_missile8, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack7
+	{fnum::ad_idchthon_missile8, 64, fnum::ad_idchthon_missile9, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack8
+	{fnum::ad_idchthon_missile9, 65, fnum::ad_idchthon_missile10, [] (Ent) { qc::ad_idchthon_missile (glm::vec3 (100.0f, 100.0f, 200.0f)); }}, // $attack9
+	{fnum::ad_idchthon_missile10, 66, fnum::ad_idchthon_missile11, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack10
+	{fnum::ad_idchthon_missile11, 67, fnum::ad_idchthon_missile12, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack11
+	{fnum::ad_idchthon_missile12, 68, fnum::ad_idchthon_missile13, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack12
+	{fnum::ad_idchthon_missile13, 69, fnum::ad_idchthon_missile14, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack13
+	{fnum::ad_idchthon_missile14, 70, fnum::ad_idchthon_missile15, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack14
+	{fnum::ad_idchthon_missile15, 71, fnum::ad_idchthon_missile16, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack15
+	{fnum::ad_idchthon_missile16, 72, fnum::ad_idchthon_missile17, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack16
+	{fnum::ad_idchthon_missile17, 73, fnum::ad_idchthon_missile18, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack17
+	{fnum::ad_idchthon_missile18, 74, fnum::ad_idchthon_missile19, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack18
+	{fnum::ad_idchthon_missile19, 75, fnum::ad_idchthon_missile20, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack19
+	{fnum::ad_idchthon_missile20, 76, fnum::ad_idchthon_missile21, [] (Ent) { qc::ad_idchthon_missile (glm::vec3 (100.0f, -100.0f, 200.0f)); }}, // $attack20
+	{fnum::ad_idchthon_missile21, 77, fnum::ad_idchthon_missile22, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack21
+	{fnum::ad_idchthon_missile22, 78, fnum::ad_idchthon_missile23, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack22
+	{fnum::ad_idchthon_missile23, 79, fnum::ad_idchthon_missile1, [] (Ent self) { qc::ad_idchthon_face (self); }}, // $attack23
+
+	// ad/ad_mon_bossidchthon.qc:172
+	{fnum::ad_idchthon_rise1, 0, fnum::ad_idchthon_rise2}, // $rise1
+	{fnum::ad_idchthon_rise2, 1, fnum::ad_idchthon_rise3, ad_idchthon_rise2_act}, // $rise2
+	{fnum::ad_idchthon_rise3, 2, fnum::ad_idchthon_rise4}, // $rise3
+	{fnum::ad_idchthon_rise4, 3, fnum::ad_idchthon_rise5, [] (Ent self) { qc::ad_ai_face (self); }}, // $rise4
+	{fnum::ad_idchthon_rise5, 4, fnum::ad_idchthon_rise6}, // $rise5
+	{fnum::ad_idchthon_rise6, 5, fnum::ad_idchthon_rise7, [] (Ent self) { qc::ad_ai_face (self); }}, // $rise6
+	{fnum::ad_idchthon_rise7, 6, fnum::ad_idchthon_rise8}, // $rise7
+	{fnum::ad_idchthon_rise8, 7, fnum::ad_idchthon_rise9, [] (Ent self) { qc::ad_ai_face (self); }}, // $rise8
+	{fnum::ad_idchthon_rise9, 8, fnum::ad_idchthon_rise10}, // $rise9
+	{fnum::ad_idchthon_rise10, 9, fnum::ad_idchthon_rise11, [] (Ent self) { qc::ad_ai_face (self); }}, // $rise10
+	{fnum::ad_idchthon_rise11, 10, fnum::ad_idchthon_rise12}, // $rise11
+	{fnum::ad_idchthon_rise12, 11, fnum::ad_idchthon_rise13, [] (Ent self) { qc::ad_ai_face (self); }}, // $rise12
+	{fnum::ad_idchthon_rise13, 12, fnum::ad_idchthon_rise14}, // $rise13
+	{fnum::ad_idchthon_rise14, 13, fnum::ad_idchthon_rise15, [] (Ent self) { qc::ad_ai_face (self); }}, // $rise14
+	{fnum::ad_idchthon_rise15, 14, fnum::ad_idchthon_rise16}, // $rise15
+	{fnum::ad_idchthon_rise16, 15, fnum::ad_idchthon_rise17, [] (Ent self) { qc::ad_ai_face (self); }}, // $rise16
+	{fnum::ad_idchthon_rise17, 16, fnum::ad_idchthon_missile1}, // $rise17
+
+	// ad/ad_mon_bossidchthon.qc:221
+	{fnum::ad_idchthon_shocka1, 80, fnum::ad_idchthon_shocka2}, // $shocka1
+	{fnum::ad_idchthon_shocka2, 81, fnum::ad_idchthon_shocka3}, // $shocka2
+	{fnum::ad_idchthon_shocka3, 82, fnum::ad_idchthon_shocka4}, // $shocka3
+	{fnum::ad_idchthon_shocka4, 83, fnum::ad_idchthon_shocka5}, // $shocka4
+	{fnum::ad_idchthon_shocka5, 84, fnum::ad_idchthon_shocka6}, // $shocka5
+	{fnum::ad_idchthon_shocka6, 85, fnum::ad_idchthon_shocka7}, // $shocka6
+	{fnum::ad_idchthon_shocka7, 86, fnum::ad_idchthon_shocka8}, // $shocka7
+	{fnum::ad_idchthon_shocka8, 87, fnum::ad_idchthon_shocka9}, // $shocka8
+	{fnum::ad_idchthon_shocka9, 88, fnum::ad_idchthon_shocka10}, // $shocka9
+	{fnum::ad_idchthon_shocka10, 89, fnum::ad_idchthon_missile1}, // $shocka10
+
+	// ad/ad_mon_bossidchthon.qc:233
+	{fnum::ad_idchthon_shockb1, 90, fnum::ad_idchthon_shockb2}, // $shockb1
+	{fnum::ad_idchthon_shockb2, 91, fnum::ad_idchthon_shockb3}, // $shockb2
+	{fnum::ad_idchthon_shockb3, 92, fnum::ad_idchthon_shockb4}, // $shockb3
+	{fnum::ad_idchthon_shockb4, 93, fnum::ad_idchthon_shockb5}, // $shockb4
+	{fnum::ad_idchthon_shockb5, 94, fnum::ad_idchthon_shockb6}, // $shockb5
+	{fnum::ad_idchthon_shockb6, 95, fnum::ad_idchthon_shockb7}, // $shockb6
+	{fnum::ad_idchthon_shockb7, 90, fnum::ad_idchthon_shockb8}, // $shockb1
+	{fnum::ad_idchthon_shockb8, 91, fnum::ad_idchthon_shockb9}, // $shockb2
+	{fnum::ad_idchthon_shockb9, 92, fnum::ad_idchthon_shockb10}, // $shockb3
+	{fnum::ad_idchthon_shockb10, 93, fnum::ad_idchthon_missile1}, // $shockb4
+
+	// ad/ad_mon_bossidchthon.qc:245
+	{fnum::ad_idchthon_shockc1, 96, fnum::ad_idchthon_shockc2}, // $shockc1
+	{fnum::ad_idchthon_shockc2, 97, fnum::ad_idchthon_shockc3}, // $shockc2
+	{fnum::ad_idchthon_shockc3, 98, fnum::ad_idchthon_shockc4}, // $shockc3
+	{fnum::ad_idchthon_shockc4, 99, fnum::ad_idchthon_shockc5}, // $shockc4
+	{fnum::ad_idchthon_shockc5, 100, fnum::ad_idchthon_shockc6}, // $shockc5
+	{fnum::ad_idchthon_shockc6, 101, fnum::ad_idchthon_shockc7}, // $shockc6
+	{fnum::ad_idchthon_shockc7, 102, fnum::ad_idchthon_shockc8}, // $shockc7
+	{fnum::ad_idchthon_shockc8, 103, fnum::ad_idchthon_shockc9}, // $shockc8
+	{fnum::ad_idchthon_shockc9, 104, fnum::ad_idchthon_shockc10}, // $shockc9
+	{fnum::ad_idchthon_shockc10, 105, fnum::ad_idchthon_death1}, // $shockc10
+
+	// ad/ad_mon_bossidchthon.qc:334
+	{fnum::ad_idchthon_death1, 48, fnum::ad_idchthon_death2, ad_idchthon_death1_act}, // $death1
+	{fnum::ad_idchthon_death2, 49, fnum::ad_idchthon_death3}, // $death2
+	{fnum::ad_idchthon_death3, 50, fnum::ad_idchthon_death4}, // $death3
+	{fnum::ad_idchthon_death4, 51, fnum::ad_idchthon_death5}, // $death4
+	{fnum::ad_idchthon_death5, 52, fnum::ad_idchthon_death6}, // $death5
+	{fnum::ad_idchthon_death6, 53, fnum::ad_idchthon_death7}, // $death6
+	{fnum::ad_idchthon_death7, 54, fnum::ad_idchthon_death8}, // $death7
+	{fnum::ad_idchthon_death8, 55, fnum::ad_idchthon_death9}, // $death8
+	{fnum::ad_idchthon_death9, 56, fnum::ad_idchthon_death10, ad_idchthon_death9_act}, // $death9
+	{fnum::ad_idchthon_death10, 56, fnum::ad_idchthon_death10, ad_idchthon_death10_act}, // $death9
+};
+// clang-format on
+extern const game::FrameTable ad_mon_bossidchthon_frames {frames_ad_mon_bossidchthon,
+                                                          (int)Q_COUNTOF (frames_ad_mon_bossidchthon)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -1827,192 +955,6 @@ void ad_idchthon_tracking ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_idchthon_tracking ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle1 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle2 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle3 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle4 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle5 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle6 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle7 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle8 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle9 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle10 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle11 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle12 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle13 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle14 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle15 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle16 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle17 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle18 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle19 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle20 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle21 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle22 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle23 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle24 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle24 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle25 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle25 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle26 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle26 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle27 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle27 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle28 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle28 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle29 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle29 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle30 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle30 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_idle31 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_idle31 ();
 	QCPP_DONEG ();
 }
 void ad_idchthon_missile ()
@@ -2027,430 +969,10 @@ void ad_idchthon_face ()
 	qc::ad_idchthon_face (game::self ());
 	QCPP_DONEG ();
 }
-void ad_idchthon_missile1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile9 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile12 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile13 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile14 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile15 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile16 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile17 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile18 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile19 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile20 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile21 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile22 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile22 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile23 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile23 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise1 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise3 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise5 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise7 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise9 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise11 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise12 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise13 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise14 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise15 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise16 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_rise17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_rise17 ();
-	QCPP_DONEG ();
-}
 void ad_idchthon_awake ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_idchthon_awake (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_shocka1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shocka1 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shocka2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shocka2 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shocka3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shocka3 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shocka4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shocka4 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shocka5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shocka5 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shocka6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shocka6 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shocka7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shocka7 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shocka8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shocka8 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shocka9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shocka9 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shocka10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shocka10 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockb1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockb1 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockb2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockb2 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockb3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockb3 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockb4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockb4 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockb5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockb5 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockb6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockb6 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockb7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockb7 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockb8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockb8 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockb9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockb9 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockb10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockb10 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockc1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockc1 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockc2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockc2 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockc3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockc3 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockc4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockc4 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockc5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockc5 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockc6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockc6 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockc7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockc7 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockc8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockc8 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockc9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockc9 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_shockc10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_shockc10 ();
 	QCPP_DONEG ();
 }
 void ad_lightning_fire ()
@@ -2463,66 +985,6 @@ void ad_lightning_use ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_lightning_use ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_death1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_death1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_death2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_death2 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_death3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_death3 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_death4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_death4 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_death5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_death5 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_death6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_death6 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_death7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_death7 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_death8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_death8 ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_death9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_death9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_death10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_death10 ();
 	QCPP_DONEG ();
 }
 void ad_monster_boss ()

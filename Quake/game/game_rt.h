@@ -50,12 +50,34 @@ extern builtin_t qcpp_builtins[QCPP_MAXFUNCS]; // each builtin's engine function
 // functions and fields, game_defs.cpp's global definitions and initial values.
 // Adding a function, global or field is a line in these tables (CODE_STYLE.md, "Game
 // code: globals, fields and functions").
+namespace game
+{
+struct FrameTable; // (game_ent.h)
+}
 using QCppFn = void (*) ();
+namespace qct
+{
+void frameStep (); // the C++ of every frame function's row: a mark, never called (game_ent.h's Frame)
+}
+// its caller plays the row by its number; a frame function's model frame and next function (false: not one)
+void QCCpp_PlayFrame (int fnum);
+bool QCCpp_FrameOf (int fnum, int* frame, int* next);
+struct QCppFirst // a function's third column
+{
+	int n = 1; // dfunction_t's first_statement: 1 for the C++, a builtin's -number, 0 a builtin bound by name (#0)
+	const game::FrameTable* frames = nullptr; // a frame function's: the table that has its row
+	constexpr QCppFirst (int first) : n (first)
+	{
+	}
+	constexpr QCppFirst (const game::FrameTable& table) : frames (&table)
+	{
+	}
+};
 struct QCppFunction // a progs function (dfunction_t), by its number
 {
 	const char* name; // the progs function's name (saves, spawn functions, think/touch pointers resolve by it)
 	QCppFn fn; // its C++; nullptr: a builtin, or a release's test function (QVR_TEST_FN: its name blanked)
-	int first = 1; // dfunction_t's first_statement: 1 for the C++, a builtin's -number, 0 a builtin bound by name (#0)
+	QCppFirst first = 1;
 	// the VM frame of a function entered by QCCpp_EnterFn (its locals saved, its parameters copied there); 0 otherwise
 	int parm_start = 0, locals = 0, numparms = 0;
 	unsigned char parm_size[8] = {};

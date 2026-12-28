@@ -66,9 +66,7 @@ struct qgv_ad_ad_misc
 	game::Str ad_string_null; // 23893
 	int _23894[130];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[1];
-	game::Fn ad_SUB_Remove; // 24026
-	int _24027[35];
+	int _24025[37];
 	float ad_engine; // 24062
 	int _24063[2];
 	float ad_ext_dppart; // 24065
@@ -141,12 +139,8 @@ struct qgv_ad_ad_misc
 	game::Fn ad_misc_bubble_on; // 27535
 	game::Fn ad_misc_drip_spawn; // 27536
 	game::Fn ad_misc_drip_reset; // 27537
-	int _27538[1];
-	game::Fn ad_s_splash2; // 27539
-	game::Fn ad_s_splash3; // 27540
-	game::Fn ad_s_splash4; // 27541
-	game::Fn ad_s_splash5; // 27542
-	game::Fn ad_s_splash6; // 27543
+	game::Fn ad_s_splash1; // 27538
+	int _27539[5];
 	game::Fn ad_misc_drip_touch; // 27544
 	game::Fn ad_misc_drip_water; // 27545
 	game::Fn ad_misc_drip_on; // 27546
@@ -156,9 +150,7 @@ struct qgv_ad_ad_misc
 	game::Fn ad_misc_smoke_off; // 27550
 	game::Fn ad_misc_smoke_setup; // 27551
 	game::Fn ad_misc_sparks_fade1; // 27552
-	game::Fn ad_misc_sparks_fade2; // 27553
-	game::Fn ad_misc_sparks_fade3; // 27554
-	game::Fn ad_misc_sparks_fade4; // 27555
+	int _27553[3];
 	game::Fn ad_misc_spark_spawn; // 27556
 	game::Fn ad_misc_spark_switchoff; // 27557
 	game::Fn ad_misc_spark_on; // 27558

@@ -41,31 +41,9 @@ struct qgv_ad_ad_traps_pendulum
 	game::Fn ad_pend_idle1; // 27957
 	game::Fn ad_pend_idle21; // 27958
 	game::Fn ad_pend_swing1; // 27959
-	game::Fn ad_pend_swing2; // 27960
-	game::Fn ad_pend_swing3; // 27961
-	game::Fn ad_pend_swing4; // 27962
-	game::Fn ad_pend_swing5; // 27963
-	game::Fn ad_pend_swing6; // 27964
-	game::Fn ad_pend_swing7; // 27965
-	game::Fn ad_pend_swing8; // 27966
-	game::Fn ad_pend_swing9; // 27967
-	game::Fn ad_pend_swing10; // 27968
-	game::Fn ad_pend_swing11; // 27969
-	game::Fn ad_pend_swing12; // 27970
+	int _27960[11];
 	game::Fn ad_pend_swing13; // 27971
-	game::Fn ad_pend_swing21; // 27972
-	game::Fn ad_pend_swing22; // 27973
-	game::Fn ad_pend_swing23; // 27974
-	game::Fn ad_pend_swing24; // 27975
-	game::Fn ad_pend_swing25; // 27976
-	game::Fn ad_pend_swing26; // 27977
-	game::Fn ad_pend_swing27; // 27978
-	game::Fn ad_pend_swing28; // 27979
-	game::Fn ad_pend_swing29; // 27980
-	game::Fn ad_pend_swing30; // 27981
-	game::Fn ad_pend_swing31; // 27982
-	game::Fn ad_pend_swing32; // 27983
-	game::Fn ad_pend_swing33; // 27984
+	int _27972[13];
 	game::Fn ad_trap_pendulum_touch; // 27985
 	int _27986[1];
 	game::Fn ad_trap_pendulum_use; // 27987

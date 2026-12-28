@@ -103,6 +103,7 @@ constexpr int cu_target_fade_hold_top = 22771;
 constexpr int cu_target_fade_hold = 22772;
 constexpr int cu_target_fade_init = 22773;
 constexpr int cu_target_fade = 22774;
+constexpr int cu_SUB_Remove = 21829;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -181,60 +182,6 @@ void cu_fx_beam (glm::vec3 cu_a, glm::vec3 cu_b, Ent cu_who)
 	// }
 }
 
-// copper/cu_fx.qc:36
-void cu_s_explode1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode1);
-	// void() cu_s_explode1 = [0,  cu_s_explode2] {}
-	game::self ().state (0.0f, G->cu_s_explode2);
-}
-
-// copper/cu_fx.qc:37
-void cu_s_explode2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode2);
-	// void() cu_s_explode2 = [1,  cu_s_explode3] {}
-	game::self ().state (1.0f, G->cu_s_explode3);
-}
-
-// copper/cu_fx.qc:38
-void cu_s_explode3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode3);
-	// void() cu_s_explode3 = [2,  cu_s_explode4] {}
-	game::self ().state (2.0f, G->cu_s_explode4);
-}
-
-// copper/cu_fx.qc:39
-void cu_s_explode4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode4);
-	// void() cu_s_explode4 = [3,  cu_s_explode5] {}
-	game::self ().state (3.0f, G->cu_s_explode5);
-}
-
-// copper/cu_fx.qc:40
-void cu_s_explode5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode5);
-	// void() cu_s_explode5 = [4,  cu_s_explode6] {}
-	game::self ().state (4.0f, G->cu_s_explode6);
-}
-
-// copper/cu_fx.qc:41
-void cu_s_explode6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_s_explode6);
-	// void() cu_s_explode6 = [5,  cu_SUB_Remove] {}
-	game::self ().state (5.0f, G->cu_SUB_Remove);
-}
-
 // copper/cu_fx.qc:47
 void cu_BecomeBlast (Ent self, float cu_blasttype)
 {
@@ -282,7 +229,7 @@ void cu_BecomeBlast (Ent self, float cu_blasttype)
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// cu_s_explode1 ();
-	qc::cu_s_explode1 ();
+	game::playFrame (G->cu_s_explode1);
 	// }
 }
 
@@ -2967,6 +2914,21 @@ void cu_target_fade (Ent self)
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// }
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_cu_fx[] = {
+	// copper/cu_fx.qc:36
+	{fnum::cu_s_explode1, 0, fnum::cu_s_explode2},
+	{fnum::cu_s_explode2, 1, fnum::cu_s_explode3},
+	{fnum::cu_s_explode3, 2, fnum::cu_s_explode4},
+	{fnum::cu_s_explode4, 3, fnum::cu_s_explode5},
+	{fnum::cu_s_explode5, 4, fnum::cu_s_explode6},
+	{fnum::cu_s_explode6, 5, fnum::cu_SUB_Remove},
+};
+// clang-format on
+extern const game::FrameTable cu_fx_frames {frames_cu_fx, (int)Q_COUNTOF (frames_cu_fx)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -2982,42 +2944,6 @@ void cu_fx_beam ()
 {
 	float* const qg = qcvm->globals;
 	qc::cu_fx_beam (QV (OFS_PARM0), QV (OFS_PARM1), Ent (I (OFS_PARM2)));
-	QCPP_DONEG ();
-}
-void cu_s_explode1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_s_explode1 ();
-	QCPP_DONEG ();
-}
-void cu_s_explode2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_s_explode2 ();
-	QCPP_DONEG ();
-}
-void cu_s_explode3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_s_explode3 ();
-	QCPP_DONEG ();
-}
-void cu_s_explode4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_s_explode4 ();
-	QCPP_DONEG ();
-}
-void cu_s_explode5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_s_explode5 ();
-	QCPP_DONEG ();
-}
-void cu_s_explode6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_s_explode6 ();
 	QCPP_DONEG ();
 }
 void cu_BecomeBlast ()

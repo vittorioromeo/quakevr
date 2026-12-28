@@ -66,65 +66,19 @@ struct qgv_ad_ad_mon_shalrath
 	int _26619[2295];
 	game::Fn ad_shal_stand; // 28914
 	game::Fn ad_shal_walk1; // 28915
-	game::Fn ad_shal_walk2; // 28916
-	game::Fn ad_shal_walk3; // 28917
-	game::Fn ad_shal_walk4; // 28918
-	game::Fn ad_shal_walk5; // 28919
-	game::Fn ad_shal_walk6; // 28920
-	game::Fn ad_shal_walk7; // 28921
-	game::Fn ad_shal_walk8; // 28922
-	game::Fn ad_shal_walk9; // 28923
-	game::Fn ad_shal_walk10; // 28924
-	game::Fn ad_shal_walk11; // 28925
-	game::Fn ad_shal_walk12; // 28926
+	int _28916[11];
 	game::Fn ad_shal_run1; // 28927
-	game::Fn ad_shal_run2; // 28928
-	game::Fn ad_shal_run3; // 28929
-	game::Fn ad_shal_run4; // 28930
-	game::Fn ad_shal_run5; // 28931
-	game::Fn ad_shal_run6; // 28932
-	game::Fn ad_shal_run7; // 28933
-	game::Fn ad_shal_run8; // 28934
-	game::Fn ad_shal_run9; // 28935
-	game::Fn ad_shal_run10; // 28936
-	game::Fn ad_shal_run11; // 28937
-	game::Fn ad_shal_run12; // 28938
-	int _28939[6];
-	game::Fn ad_shal_attack2; // 28945
-	game::Fn ad_shal_attack3; // 28946
-	game::Fn ad_shal_attack4; // 28947
-	game::Fn ad_shal_attack5; // 28948
-	game::Fn ad_shal_attack6; // 28949
-	game::Fn ad_shal_attack7; // 28950
-	game::Fn ad_shal_attack8; // 28951
-	game::Fn ad_shal_attack9; // 28952
-	game::Fn ad_shal_attack10; // 28953
-	game::Fn ad_shal_attack11; // 28954
-	int _28955[2];
-	game::Fn ad_shal_minion2; // 28957
-	game::Fn ad_shal_minion3; // 28958
-	game::Fn ad_shal_minion4; // 28959
-	game::Fn ad_shal_minion5; // 28960
-	game::Fn ad_shal_minion6; // 28961
-	game::Fn ad_shal_minion7; // 28962
-	game::Fn ad_shal_minion8; // 28963
-	game::Fn ad_shal_minion9; // 28964
-	game::Fn ad_shal_minion10; // 28965
-	game::Fn ad_shal_minion11; // 28966
+	int _28928[16];
+	game::Fn ad_shal_attack1; // 28944
+	int _28945[11];
+	game::Fn ad_shal_minion1; // 28956
+	int _28957[10];
 	game::Fn ad_shal_magic; // 28967
-	int _28968[1];
-	game::Fn ad_shal_pain2; // 28969
-	game::Fn ad_shal_pain3; // 28970
-	game::Fn ad_shal_pain4; // 28971
-	game::Fn ad_shal_pain5; // 28972
+	game::Fn ad_shal_pain1; // 28968
+	int _28969[4];
 	game::Fn ad_shal_pain; // 28973
-	int _28974[1];
-	game::Fn ad_shal_death2; // 28975
-	game::Fn ad_shal_death3; // 28976
-	game::Fn ad_shal_death4; // 28977
-	game::Fn ad_shal_death5; // 28978
-	game::Fn ad_shal_death6; // 28979
-	game::Fn ad_shal_death7; // 28980
+	game::Fn ad_shal_death1; // 28974
+	int _28975[6];
 	game::Fn ad_shal_die; // 28981
 };
 

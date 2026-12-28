@@ -40,77 +40,25 @@ struct qgv_hip_mon_scrge
 	float enemy_vis; // 5289
 	int _5290[15342];
 	game::Fn scourge_stand1; // 20632
-	game::Fn scourge_stand2; // 20633
-	game::Fn scourge_stand3; // 20634
-	game::Fn scourge_stand4; // 20635
-	game::Fn scourge_stand5; // 20636
-	game::Fn scourge_stand6; // 20637
-	game::Fn scourge_stand7; // 20638
-	game::Fn scourge_stand8; // 20639
-	game::Fn scourge_stand9; // 20640
-	game::Fn scourge_stand10; // 20641
-	game::Fn scourge_stand11; // 20642
-	game::Fn scourge_stand12; // 20643
+	int _20633[11];
 	game::Fn scourge_walk1; // 20644
-	game::Fn scourge_walk2; // 20645
-	game::Fn scourge_walk3; // 20646
-	game::Fn scourge_walk4; // 20647
-	game::Fn scourge_walk5; // 20648
-	game::Fn scourge_walk6; // 20649
+	int _20645[5];
 	game::Fn scourge_run1; // 20650
-	game::Fn scourge_run2; // 20651
-	game::Fn scourge_run3; // 20652
-	game::Fn scourge_run4; // 20653
-	game::Fn scourge_run5; // 20654
-	game::Fn scourge_run6; // 20655
-	int _20656[1];
-	game::Fn scourge_strafeleft2; // 20657
-	game::Fn scourge_strafeleft3; // 20658
-	game::Fn scourge_strafeleft4; // 20659
-	game::Fn scourge_strafeleft5; // 20660
-	game::Fn scourge_strafeleft6; // 20661
-	int _20662[1];
-	game::Fn scourge_straferight2; // 20663
-	game::Fn scourge_straferight3; // 20664
-	game::Fn scourge_straferight4; // 20665
-	game::Fn scourge_straferight5; // 20666
-	game::Fn scourge_straferight6; // 20667
-	game::Fn scourge_turn1; // 20668
-	game::Fn scourge_turn2; // 20669
-	game::Fn scourge_turn3; // 20670
-	game::Fn scourge_turn4; // 20671
-	game::Fn scourge_turn5; // 20672
-	game::Fn scourge_turn6; // 20673
+	int _20651[5];
+	game::Fn scourge_strafeleft1; // 20656
+	int _20657[5];
+	game::Fn scourge_straferight1; // 20662
+	int _20663[11];
 	game::Fn scourge_atk1; // 20674
-	game::Fn scourge_atk2; // 20675
-	game::Fn scourge_atk3; // 20676
-	game::Fn scourge_atk4; // 20677
-	game::Fn scourge_atk5; // 20678
-	game::Fn scourge_atk6; // 20679
-	game::Fn scourge_atk7; // 20680
-	game::Fn scourge_atk8; // 20681
+	int _20675[7];
 	game::Fn scourge_melee1; // 20682
-	game::Fn scourge_melee2; // 20683
-	game::Fn scourge_melee3; // 20684
-	game::Fn scourge_melee4; // 20685
-	game::Fn scourge_melee5; // 20686
-	game::Fn scourge_melee6; // 20687
-	game::Fn scourge_melee7; // 20688
-	game::Fn scourge_melee8; // 20689
-	game::Fn scourge_melee9; // 20690
-	game::Fn scourge_melee10; // 20691
-	game::Fn scourge_melee11; // 20692
-	int _20693[1];
-	game::Fn scourge_pain2; // 20694
-	game::Fn scourge_pain3; // 20695
-	game::Fn scourge_pain4; // 20696
-	game::Fn scourge_pain5; // 20697
+	int _20683[10];
+	game::Fn scourge_pain1; // 20693
+	int _20694[4];
 	game::Fn scourge_pain; // 20698
-	int _20699[2];
-	game::Fn scourge_die2; // 20701
-	game::Fn scourge_die3; // 20702
-	game::Fn scourge_die4; // 20703
-	game::Fn scourge_die5; // 20704
+	int _20699[1];
+	game::Fn scourge_die1; // 20700
+	int _20701[4];
 	game::Fn scourge_melee; // 20705
 	game::Fn ScourgeTriggerThink; // 20706
 	game::Fn ScourgeTriggerTouch; // 20707

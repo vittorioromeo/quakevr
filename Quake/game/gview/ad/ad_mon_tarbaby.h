@@ -56,22 +56,17 @@ struct qgv_ad_ad_mon_tarbaby
 	int _26949[2288];
 	game::Fn ad_tbaby_standframe; // 29237
 	game::Fn ad_tbaby_stand1; // 29238
-	game::Fn ad_tbaby_hang1; // 29239
+	int _29239[1];
 	game::Fn ad_tbaby_walkframe; // 29240
 	game::Fn ad_tbaby_walk1; // 29241
 	game::Fn ad_tbaby_runframe; // 29242
 	game::Fn ad_tbaby_run1; // 29243
 	game::Fn ad_Tar_JumpTouch; // 29244
-	game::Fn ad_tbaby_fly1; // 29245
-	game::Fn ad_tbaby_fly2; // 29246
-	game::Fn ad_tbaby_fly3; // 29247
-	game::Fn ad_tbaby_fly4; // 29248
+	int _29245[4];
 	game::Fn ad_tbaby_jump1; // 29249
-	game::Fn ad_tbaby_jump2; // 29250
-	game::Fn ad_tbaby_jump3; // 29251
-	game::Fn ad_tbaby_jump4; // 29252
+	int _29250[3];
 	game::Fn ad_tbaby_jump5; // 29253
-	game::Fn ad_tbaby_jump6; // 29254
+	int _29254[1];
 	game::Fn ad_tbaby_pain; // 29255
 	int _29256[1];
 	game::Fn ad_tbaby_explode; // 29257

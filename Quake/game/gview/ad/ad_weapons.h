@@ -147,6 +147,25 @@ struct qgv_ad_ad_weapons
 	int _25964[407];
 	int ad_GIB_SOUND_HEAVY; // 26371
 	int ad_GIB_SOUND_HEAVY2; // 26372
+	int _26373[655];
+	game::Fn ad_player_axe1; // 27028
+	game::Fn ad_player_axeb1; // 27029
+	game::Fn ad_player_axec1; // 27030
+	game::Fn ad_player_axed1; // 27031
+	game::Fn ad_player_axee1; // 27032
+	game::Fn ad_player_grapple1; // 27033
+	game::Fn ad_player_sg1; // 27034
+	game::Fn ad_player_supersg1; // 27035
+	game::Fn ad_player_nail1; // 27036
+	game::Fn ad_player_snail1; // 27037
+	game::Fn ad_player_rocket1; // 27038
+	game::Fn ad_player_grenade1; // 27039
+	game::Fn ad_player_light1; // 27040
+	game::Fn ad_player_plasma1; // 27041
+	game::Fn ad_player_sgreset; // 27042
+	game::Fn ad_player_ssgreset; // 27043
+	game::Fn ad_player_grenreset; // 27044
+	game::Fn ad_player_rockreset; // 27045
 };
 
 #endif

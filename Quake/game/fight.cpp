@@ -84,6 +84,7 @@ namespace qc
 // fight.qc:17
 void knight_attack (Ent self)
 {
+	QCPP_VM ();
 	const FnFrame frame (fnum::knight_attack);
 	float len;
 	glm::vec3 v0;
@@ -95,12 +96,12 @@ void knight_attack (Ent self)
 	if (len < 80.0f)
 	{
 		// knight_atk1();
-		qc::knight_atk1 (self);
+		game::playFrame (G->knight_atk1, self);
 		// };
 		return;
 	}
 	// knight_runatk1();
-	qc::knight_runatk1 (self);
+	game::playFrame (G->knight_runatk1, self);
 	// };
 }
 

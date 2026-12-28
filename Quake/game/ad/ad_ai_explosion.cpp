@@ -41,6 +41,7 @@ constexpr int ad_SpawnProjectileMeat = 10135;
 constexpr int ad_SpawnBlood = 10136;
 constexpr int ad_spawn_touchblood = 10137;
 constexpr int ad_SpawnMeatSpray = 10138;
+constexpr int ad_SUB_Remove = 9731;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -56,60 +57,6 @@ using game::Str;
 
 namespace qc
 {
-
-// ad/ad_ai_explosion.qc:11
-void ad_s_explode1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode1);
-	// void() ad_s_explode1 = [0, ad_s_explode2] {};
-	game::self ().state (0.0f, G->ad_s_explode2);
-}
-
-// ad/ad_ai_explosion.qc:12
-void ad_s_explode2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode2);
-	// void() ad_s_explode2 = [1, ad_s_explode3] {};
-	game::self ().state (1.0f, G->ad_s_explode3);
-}
-
-// ad/ad_ai_explosion.qc:13
-void ad_s_explode3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode3);
-	// void() ad_s_explode3 = [2, ad_s_explode4] {};
-	game::self ().state (2.0f, G->ad_s_explode4);
-}
-
-// ad/ad_ai_explosion.qc:14
-void ad_s_explode4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode4);
-	// void() ad_s_explode4 = [3, ad_s_explode5] {};
-	game::self ().state (3.0f, G->ad_s_explode5);
-}
-
-// ad/ad_ai_explosion.qc:15
-void ad_s_explode5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode5);
-	// void() ad_s_explode5 = [4, ad_s_explode6] {};
-	game::self ().state (4.0f, G->ad_s_explode6);
-}
-
-// ad/ad_ai_explosion.qc:16
-void ad_s_explode6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_explode6);
-	// void() ad_s_explode6 = [5, ad_SUB_Remove] {};
-	game::self ().state (5.0f, G->ad_SUB_Remove);
-}
 
 // ad/ad_ai_explosion.qc:23
 void ad_SpawnExplosion_think (Ent self)
@@ -788,47 +735,26 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_ai_explosion[] = {
+	// ad/ad_ai_explosion.qc:11
+	{fnum::ad_s_explode1, 0, fnum::ad_s_explode2},
+	{fnum::ad_s_explode2, 1, fnum::ad_s_explode3},
+	{fnum::ad_s_explode3, 2, fnum::ad_s_explode4},
+	{fnum::ad_s_explode4, 3, fnum::ad_s_explode5},
+	{fnum::ad_s_explode5, 4, fnum::ad_s_explode6},
+	{fnum::ad_s_explode6, 5, fnum::ad_SUB_Remove},
+};
+// clang-format on
+extern const game::FrameTable ad_ai_explosion_frames {frames_ad_ai_explosion, (int)Q_COUNTOF (frames_ad_ai_explosion)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ad_s_explode1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_explode1 ();
-	QCPP_DONEG ();
-}
-void ad_s_explode2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_explode2 ();
-	QCPP_DONEG ();
-}
-void ad_s_explode3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_explode3 ();
-	QCPP_DONEG ();
-}
-void ad_s_explode4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_explode4 ();
-	QCPP_DONEG ();
-}
-void ad_s_explode5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_explode5 ();
-	QCPP_DONEG ();
-}
-void ad_s_explode6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_s_explode6 ();
-	QCPP_DONEG ();
-}
 void ad_SpawnExplosion_think ()
 {
 	float* const qg = qcvm->globals;

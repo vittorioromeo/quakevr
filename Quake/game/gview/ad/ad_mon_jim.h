@@ -68,16 +68,7 @@ struct qgv_ad_ad_mon_jim
 	game::Fn ad_jim_rocket; // 33087
 	int _33088[2];
 	game::Fn ad_jim_fire1; // 33090
-	game::Fn ad_jim_fire2; // 33091
-	game::Fn ad_jim_fire3; // 33092
-	game::Fn ad_jim_fire4; // 33093
-	game::Fn ad_jim_fire5; // 33094
-	game::Fn ad_jim_fire6; // 33095
-	game::Fn ad_jim_fire7; // 33096
-	game::Fn ad_jim_fire8; // 33097
-	game::Fn ad_jim_fire9; // 33098
-	game::Fn ad_jim_fire10; // 33099
-	game::Fn ad_jim_fire11; // 33100
+	int _33091[10];
 	game::Fn ad_jim_inpain; // 33101
 	game::Fn ad_jim_pain; // 33102
 	game::Fn ad_jim_dying2; // 33103

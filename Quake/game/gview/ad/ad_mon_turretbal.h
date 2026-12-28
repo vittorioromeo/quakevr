@@ -59,77 +59,22 @@ struct qgv_ad_ad_mon_turretbal
 	game::Fn ad_TurretbCheckAttack; // 26632
 	int _26633[8215];
 	game::Fn ad_turretb_idleA1; // 34848
-	game::Fn ad_turretb_idleA2; // 34849
-	game::Fn ad_turretb_idleA3; // 34850
-	game::Fn ad_turretb_idleA4; // 34851
-	game::Fn ad_turretb_idleA5; // 34852
-	game::Fn ad_turretb_idleA6; // 34853
-	game::Fn ad_turretb_idleA7; // 34854
-	game::Fn ad_turretb_idleA8; // 34855
-	game::Fn ad_turretb_idleA9; // 34856
-	game::Fn ad_turretb_idleA10; // 34857
+	int _34849[9];
 	game::Fn ad_turretb_idleB1; // 34858
-	game::Fn ad_turretb_idleB2; // 34859
-	game::Fn ad_turretb_idleB3; // 34860
-	game::Fn ad_turretb_idleB4; // 34861
-	game::Fn ad_turretb_idleB5; // 34862
-	game::Fn ad_turretb_idleB6; // 34863
-	game::Fn ad_turretb_idleB7; // 34864
-	game::Fn ad_turretb_idleB8; // 34865
-	game::Fn ad_turretb_idleB9; // 34866
-	game::Fn ad_turretb_idleB10; // 34867
+	int _34859[9];
 	game::Fn ad_turretb_idleC1; // 34868
-	game::Fn ad_turretb_idleC2; // 34869
-	game::Fn ad_turretb_idleC3; // 34870
-	game::Fn ad_turretb_idleC4; // 34871
-	game::Fn ad_turretb_idleC5; // 34872
-	game::Fn ad_turretb_idleC6; // 34873
-	game::Fn ad_turretb_idleC7; // 34874
+	int _34869[6];
 	game::Fn ad_turretb_idleD1; // 34875
-	game::Fn ad_turretb_idleD2; // 34876
-	game::Fn ad_turretb_idleD3; // 34877
-	game::Fn ad_turretb_idleD4; // 34878
-	game::Fn ad_turretb_idleD5; // 34879
-	game::Fn ad_turretb_idleD6; // 34880
-	game::Fn ad_turretb_idleD7; // 34881
-	game::Fn ad_turretb_idleD8; // 34882
-	game::Fn ad_turretb_idleD9; // 34883
-	game::Fn ad_turretb_idleD10; // 34884
+	int _34876[9];
 	game::Fn ad_turretb_idle1; // 34885
-	game::Fn ad_turretb_idle2; // 34886
-	game::Fn ad_turretb_idle3; // 34887
-	game::Fn ad_turretb_idle4; // 34888
-	game::Fn ad_turretb_idle5; // 34889
-	game::Fn ad_turretb_idle6; // 34890
-	game::Fn ad_turretb_idle7; // 34891
-	game::Fn ad_turretb_idle8; // 34892
-	game::Fn ad_turretb_idle9; // 34893
-	game::Fn ad_turretb_idle10; // 34894
+	int _34886[9];
 	game::Fn ad_turretb_opening1; // 34895
-	game::Fn ad_turretb_opening2; // 34896
-	game::Fn ad_turretb_opening3; // 34897
-	game::Fn ad_turretb_opening4; // 34898
-	game::Fn ad_turretb_opening5; // 34899
-	game::Fn ad_turretb_opening6; // 34900
-	game::Fn ad_turretb_opening7; // 34901
-	game::Fn ad_turretb_opening8; // 34902
+	int _34896[7];
 	game::Fn ad_turretb_wakeup; // 34903
-	game::Fn ad_turretb_wakeup2; // 34904
-	game::Fn ad_turretb_wakeup3; // 34905
-	game::Fn ad_turretb_wakeup4; // 34906
+	int _34904[3];
 	game::Fn ad_turretb_closed; // 34907
-	int _34908[1];
-	game::Fn ad_turretb_return2; // 34909
-	game::Fn ad_turretb_return3; // 34910
-	game::Fn ad_turretb_return4; // 34911
-	game::Fn ad_turretb_closing1; // 34912
-	game::Fn ad_turretb_closing2; // 34913
-	game::Fn ad_turretb_closing3; // 34914
-	game::Fn ad_turretb_closing4; // 34915
-	game::Fn ad_turretb_closing5; // 34916
-	game::Fn ad_turretb_closing6; // 34917
-	game::Fn ad_turretb_closing7; // 34918
-	game::Fn ad_turretb_closing8; // 34919
+	game::Fn ad_turretb_return; // 34908
+	int _34909[11];
 	game::Fn ad_turretb_stand; // 34920
 	game::Fn ad_turretb_combat; // 34921
 	game::Fn ad_turretb_run; // 34922

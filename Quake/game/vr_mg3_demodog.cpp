@@ -125,7 +125,7 @@ void MG3_DemoGrenadeExplode ()
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
-	qc::s_explode1 ();
+	game::playFrame (G->s_explode1);
 	// };
 }
 

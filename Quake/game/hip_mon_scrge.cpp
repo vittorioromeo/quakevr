@@ -427,158 +427,12 @@ void ai_left (Ent self, float dist)
 	// };
 }
 
-// hip_mon_scrge.qc:168
-void scourge_stand1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand1);
-	// void()   scourge_stand1  =[ $stand1.asc, scourge_stand2  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (0.0f, G->scourge_stand2);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:169
-void scourge_stand2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand2);
-	// void()   scourge_stand2  =[ $stand2.asc, scourge_stand3  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (1.0f, G->scourge_stand3);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:170
-void scourge_stand3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand3);
-	// void()   scourge_stand3  =[ $stand3.asc, scourge_stand4  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (2.0f, G->scourge_stand4);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:171
-void scourge_stand4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand4);
-	// void()   scourge_stand4  =[ $stand4.asc, scourge_stand5  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (3.0f, G->scourge_stand5);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:172
-void scourge_stand5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand5);
-	// void()   scourge_stand5  =[ $stand5.asc, scourge_stand6  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (4.0f, G->scourge_stand6);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:173
-void scourge_stand6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand6);
-	// void()   scourge_stand6  =[ $stand6.asc, scourge_stand7  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (5.0f, G->scourge_stand7);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:174
-void scourge_stand7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand7);
-	// void()   scourge_stand7  =[ $stand7.asc, scourge_stand8  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (6.0f, G->scourge_stand8);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:175
-void scourge_stand8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand8);
-	// void()   scourge_stand8  =[ $stand8.asc, scourge_stand9  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (7.0f, G->scourge_stand9);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:176
-void scourge_stand9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand9);
-	// void()   scourge_stand9  =[ $stand9.asc, scourge_stand10  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (8.0f, G->scourge_stand10);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:177
-void scourge_stand10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand10);
-	// void()   scourge_stand10  =[ $stand10.asc, scourge_stand11  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (9.0f, G->scourge_stand11);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:178
-void scourge_stand11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand11);
-	// void()   scourge_stand11  =[ $stand11.asc, scourge_stand12  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (10.0f, G->scourge_stand12);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
-// hip_mon_scrge.qc:179
-void scourge_stand12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_stand12);
-	// void()   scourge_stand12  =[ $stand12.asc, scourge_stand1  ] {self.spawnsilent = 0;ai_stand();scourge_think();};
-	game::self ().state (11.0f, G->scourge_stand1);
-	game::self ().set (&qfields::spawnsilent, 0.0f);
-	qc::ai_stand ();
-	qc::scourge_think (game::self ());
-}
-
 // hip_mon_scrge.qc:181
-void scourge_walk1 ()
+static void scourge_walk1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_walk1);
-	float t0;
 	// void()   scourge_walk1   =[ $walk1.asc , scourge_walk2   ] {
-	game::self ().state (12.0f, G->scourge_walk2);
+	float t0;
 	// if(random() < 0.1)
 	t0 = qbi::random () < 0.100000001f;
 	if (QI (t0))
@@ -594,64 +448,12 @@ void scourge_walk1 ()
 	qc::ai_walk (8.0f);
 }
 
-// hip_mon_scrge.qc:187
-void scourge_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_walk2);
-	// void()   scourge_walk2   =[ $walk2.asc , scourge_walk3   ] {ai_walk(8);};
-	game::self ().state (13.0f, G->scourge_walk3);
-	qc::ai_walk (8.0f);
-}
-
-// hip_mon_scrge.qc:188
-void scourge_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_walk3);
-	// void()   scourge_walk3   =[ $walk3.asc , scourge_walk4   ] {ai_walk(8);};
-	game::self ().state (14.0f, G->scourge_walk4);
-	qc::ai_walk (8.0f);
-}
-
-// hip_mon_scrge.qc:189
-void scourge_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_walk4);
-	// void()   scourge_walk4   =[ $walk4.asc , scourge_walk5   ] {ai_walk(8);};
-	game::self ().state (15.0f, G->scourge_walk5);
-	qc::ai_walk (8.0f);
-}
-
-// hip_mon_scrge.qc:190
-void scourge_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_walk5);
-	// void()   scourge_walk5   =[ $walk5.asc , scourge_walk6   ] {ai_walk(8);};
-	game::self ().state (16.0f, G->scourge_walk6);
-	qc::ai_walk (8.0f);
-}
-
-// hip_mon_scrge.qc:191
-void scourge_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_walk6);
-	// void()   scourge_walk6   =[ $walk6.asc , scourge_walk1   ] {ai_walk(8);};
-	game::self ().state (17.0f, G->scourge_walk1);
-	qc::ai_walk (8.0f);
-}
-
 // hip_mon_scrge.qc:193
-void scourge_run1 ()
+static void scourge_run1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_run1);
-	float t0;
 	// void()   scourge_run1 =[ $walk1.asc  , scourge_run2 ] {
-	game::self ().state (12.0f, G->scourge_run2);
+	float t0;
 	// if(random() < 0.1)
 	t0 = qbi::random () < 0.100000001f;
 	if (QI (t0))
@@ -667,251 +469,11 @@ void scourge_run1 ()
 	qc::ai_run (18.0f);
 }
 
-// hip_mon_scrge.qc:199
-void scourge_run2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_run2);
-	// void()   scourge_run2 =[ $walk2.asc  , scourge_run3 ] {scourge_think();ai_run(14);};
-	game::self ().state (13.0f, G->scourge_run3);
-	qc::scourge_think (game::self ());
-	qc::ai_run (14.0f);
-}
-
-// hip_mon_scrge.qc:200
-void scourge_run3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_run3);
-	// void()   scourge_run3 =[ $walk3.asc  , scourge_run4 ] {ai_run(14);};
-	game::self ().state (14.0f, G->scourge_run4);
-	qc::ai_run (14.0f);
-}
-
-// hip_mon_scrge.qc:201
-void scourge_run4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_run4);
-	// void()   scourge_run4 =[ $walk4.asc  , scourge_run5 ] {ai_run(14);};
-	game::self ().state (15.0f, G->scourge_run5);
-	qc::ai_run (14.0f);
-}
-
-// hip_mon_scrge.qc:202
-void scourge_run5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_run5);
-	// void()   scourge_run5 =[ $walk5.asc  , scourge_run6 ] {ai_run(14);};
-	game::self ().state (16.0f, G->scourge_run6);
-	qc::ai_run (14.0f);
-}
-
-// hip_mon_scrge.qc:203
-void scourge_run6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_run6);
-	// void()   scourge_run6 =[ $walk6.asc  , scourge_run1 ] {ai_run(14);};
-	game::self ().state (17.0f, G->scourge_run1);
-	qc::ai_run (14.0f);
-}
-
-// hip_mon_scrge.qc:205
-void scourge_strafeleft1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_strafeleft1);
-	// void()   scourge_strafeleft1   =[ $walk1.asc , scourge_strafeleft2   ] {self.spawnsilent = 1;scourge_think();ai_left(20);};
-	self.state (12.0f, G->scourge_strafeleft2);
-	self.set (&qfields::spawnsilent, 1.0f);
-	qc::scourge_think (self);
-	qc::ai_left (self, 20.0f);
-}
-
-// hip_mon_scrge.qc:206
-void scourge_strafeleft2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_strafeleft2);
-	// void()   scourge_strafeleft2   =[ $walk2.asc , scourge_strafeleft3   ] {ai_left(20);};
-	self.state (13.0f, G->scourge_strafeleft3);
-	qc::ai_left (self, 20.0f);
-}
-
-// hip_mon_scrge.qc:207
-void scourge_strafeleft3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_strafeleft3);
-	// void()   scourge_strafeleft3   =[ $walk3.asc , scourge_strafeleft4   ] {ai_left(20);};
-	self.state (14.0f, G->scourge_strafeleft4);
-	qc::ai_left (self, 20.0f);
-}
-
-// hip_mon_scrge.qc:208
-void scourge_strafeleft4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_strafeleft4);
-	// void()   scourge_strafeleft4   =[ $walk4.asc , scourge_strafeleft5   ] {ai_left(14);};
-	self.state (15.0f, G->scourge_strafeleft5);
-	qc::ai_left (self, 14.0f);
-}
-
-// hip_mon_scrge.qc:209
-void scourge_strafeleft5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_strafeleft5);
-	// void()   scourge_strafeleft5   =[ $walk5.asc , scourge_strafeleft6   ] {ai_left(14);};
-	self.state (16.0f, G->scourge_strafeleft6);
-	qc::ai_left (self, 14.0f);
-}
-
-// hip_mon_scrge.qc:210
-void scourge_strafeleft6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_strafeleft6);
-	// void()   scourge_strafeleft6   =[ $walk6.asc , scourge_run1   ] {ai_left(14);};
-	self.state (17.0f, G->scourge_run1);
-	qc::ai_left (self, 14.0f);
-}
-
-// hip_mon_scrge.qc:212
-void scourge_straferight1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_straferight1);
-	// void()   scourge_straferight1   =[ $walk1.asc , scourge_straferight2   ] {self.spawnsilent = 1;scourge_think();ai_right(20);};
-	self.state (12.0f, G->scourge_straferight2);
-	self.set (&qfields::spawnsilent, 1.0f);
-	qc::scourge_think (self);
-	qc::ai_right (self, 20.0f);
-}
-
-// hip_mon_scrge.qc:213
-void scourge_straferight2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_straferight2);
-	// void()   scourge_straferight2   =[ $walk2.asc , scourge_straferight3   ] {ai_right(20);};
-	self.state (13.0f, G->scourge_straferight3);
-	qc::ai_right (self, 20.0f);
-}
-
-// hip_mon_scrge.qc:214
-void scourge_straferight3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_straferight3);
-	// void()   scourge_straferight3   =[ $walk3.asc , scourge_straferight4   ] {ai_right(20);};
-	self.state (14.0f, G->scourge_straferight4);
-	qc::ai_right (self, 20.0f);
-}
-
-// hip_mon_scrge.qc:215
-void scourge_straferight4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_straferight4);
-	// void()   scourge_straferight4   =[ $walk4.asc , scourge_straferight5   ] {ai_right(14);};
-	self.state (15.0f, G->scourge_straferight5);
-	qc::ai_right (self, 14.0f);
-}
-
-// hip_mon_scrge.qc:216
-void scourge_straferight5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_straferight5);
-	// void()   scourge_straferight5   =[ $walk5.asc , scourge_straferight6   ] {ai_right(14);};
-	self.state (16.0f, G->scourge_straferight6);
-	qc::ai_right (self, 14.0f);
-}
-
-// hip_mon_scrge.qc:217
-void scourge_straferight6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_straferight6);
-	// void()   scourge_straferight6   =[ $walk6.asc , scourge_run1   ] {ai_right(14);};
-	self.state (17.0f, G->scourge_run1);
-	qc::ai_right (self, 14.0f);
-}
-
-// hip_mon_scrge.qc:219
-void scourge_turn1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_turn1);
-	// void()   scourge_turn1  =[ $walk1.asc, scourge_turn2  ] {self.spawnsilent = 1;scourge_think();ai_turn_in_place();};
-	self.state (12.0f, G->scourge_turn2);
-	self.set (&qfields::spawnsilent, 1.0f);
-	qc::scourge_think (self);
-	qc::ai_turn_in_place (self);
-}
-
-// hip_mon_scrge.qc:220
-void scourge_turn2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_turn2);
-	// void()   scourge_turn2  =[ $walk2.asc, scourge_turn3  ] {ai_turn_in_place();};
-	self.state (13.0f, G->scourge_turn3);
-	qc::ai_turn_in_place (self);
-}
-
-// hip_mon_scrge.qc:221
-void scourge_turn3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_turn3);
-	// void()   scourge_turn3  =[ $walk3.asc, scourge_turn4  ] {ai_turn_in_place();};
-	self.state (14.0f, G->scourge_turn4);
-	qc::ai_turn_in_place (self);
-}
-
-// hip_mon_scrge.qc:222
-void scourge_turn4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_turn4);
-	// void()   scourge_turn4  =[ $walk4.asc, scourge_turn5  ] {ai_turn_in_place();};
-	self.state (15.0f, G->scourge_turn5);
-	qc::ai_turn_in_place (self);
-}
-
-// hip_mon_scrge.qc:223
-void scourge_turn5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_turn5);
-	// void()   scourge_turn5  =[ $walk5.asc, scourge_turn6  ] {ai_turn_in_place();};
-	self.state (16.0f, G->scourge_turn6);
-	qc::ai_turn_in_place (self);
-}
-
-// hip_mon_scrge.qc:224
-void scourge_turn6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_turn6);
-	// void()   scourge_turn6  =[ $walk6.asc, scourge_turn1  ] {ai_turn_in_place();};
-	self.state (17.0f, G->scourge_turn1);
-	qc::ai_turn_in_place (self);
-}
-
 // hip_mon_scrge.qc:226
-void scourge_atk1 ()
+static void scourge_atk1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_atk1);
-	const Ent self = game::self ();
 	// void()   scourge_atk1 =[ $shoot1.asc,   scourge_atk2 ]
-	self.state (18.0f, G->scourge_atk2);
 	// self.spawnsilent = 0;
 	self.set (&qfields::spawnsilent, 0.0f);
 	// scourge_think();
@@ -924,13 +486,10 @@ void scourge_atk1 ()
 }
 
 // hip_mon_scrge.qc:233
-void scourge_atk2 ()
+static void scourge_atk2_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_atk2);
-	const Ent self = game::self ();
 	// void()   scourge_atk2 =[ $shoot2.asc,   scourge_atk3 ]
-	self.state (19.0f, G->scourge_atk3);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// SCOURGE_FireSpikes(-56);
@@ -939,13 +498,10 @@ void scourge_atk2 ()
 }
 
 // hip_mon_scrge.qc:238
-void scourge_atk3 ()
+static void scourge_atk3_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_atk3);
-	const Ent self = game::self ();
 	// void()   scourge_atk3 =[ $shoot1.asc,   scourge_atk4 ]
-	self.state (18.0f, G->scourge_atk4);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// SCOURGE_FireSpikes(-40);
@@ -954,13 +510,10 @@ void scourge_atk3 ()
 }
 
 // hip_mon_scrge.qc:243
-void scourge_atk4 ()
+static void scourge_atk4_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_atk4);
-	const Ent self = game::self ();
 	// void()   scourge_atk4 =[ $shoot2.asc,   scourge_atk5 ]
-	self.state (19.0f, G->scourge_atk5);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// SCOURGE_FireSpikes(56);
@@ -969,13 +522,10 @@ void scourge_atk4 ()
 }
 
 // hip_mon_scrge.qc:248
-void scourge_atk5 ()
+static void scourge_atk5_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_atk5);
-	const Ent self = game::self ();
 	// void()   scourge_atk5 =[ $shoot1.asc,   scourge_atk6 ]
-	self.state (18.0f, G->scourge_atk6);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// SCOURGE_FireSpikes(40);
@@ -984,13 +534,10 @@ void scourge_atk5 ()
 }
 
 // hip_mon_scrge.qc:253
-void scourge_atk6 ()
+static void scourge_atk6_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_atk6);
-	const Ent self = game::self ();
 	// void()   scourge_atk6 =[ $shoot2.asc,   scourge_atk7 ]
-	self.state (19.0f, G->scourge_atk7);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// SCOURGE_FireSpikes(-56);
@@ -999,13 +546,10 @@ void scourge_atk6 ()
 }
 
 // hip_mon_scrge.qc:258
-void scourge_atk7 ()
+static void scourge_atk7_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_atk7);
-	const Ent self = game::self ();
 	// void()   scourge_atk7 =[ $shoot1.asc,   scourge_atk8 ]
-	self.state (18.0f, G->scourge_atk8);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// SCOURGE_FireSpikes(-40);
@@ -1014,13 +558,10 @@ void scourge_atk7 ()
 }
 
 // hip_mon_scrge.qc:263
-void scourge_atk8 ()
+static void scourge_atk8_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_atk8);
-	const Ent self = game::self ();
 	// void()   scourge_atk8 =[ $shoot2.asc,   scourge_run1 ]
-	self.state (19.0f, G->scourge_run1);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// SCOURGE_FireSpikes(56);
@@ -1030,172 +571,16 @@ void scourge_atk8 ()
 	// };
 }
 
-// hip_mon_scrge.qc:270
-void scourge_melee1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee1);
-	// void()   scourge_melee1 =[ $sting1.asc,   scourge_melee2 ] {self.spawnsilent = 0;scourge_think();ai_charge(3);};
-	self.state (20.0f, G->scourge_melee2);
-	self.set (&qfields::spawnsilent, 0.0f);
-	qc::scourge_think (self);
-	qc::ai_charge (self, 3.0f);
-}
-
-// hip_mon_scrge.qc:271
-void scourge_melee2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee2);
-	// void()   scourge_melee2 =[ $sting2.asc,   scourge_melee3 ] {ai_charge(3);};
-	self.state (21.0f, G->scourge_melee3);
-	qc::ai_charge (self, 3.0f);
-}
-
-// hip_mon_scrge.qc:272
-void scourge_melee3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee3);
-	// void()   scourge_melee3 =[ $sting3.asc,   scourge_melee4 ] {ai_charge(2);};
-	self.state (22.0f, G->scourge_melee4);
-	qc::ai_charge (self, 2.0f);
-}
-
-// hip_mon_scrge.qc:273
-void scourge_melee4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee4);
-	// void()   scourge_melee4 =[ $sting4.asc,   scourge_melee5 ] {ai_charge(2);};
-	self.state (23.0f, G->scourge_melee5);
-	qc::ai_charge (self, 2.0f);
-}
-
 // hip_mon_scrge.qc:274
-void scourge_melee5 (Ent self)
+static void scourge_melee5_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee5);
 	// void()   scourge_melee5 =[ $sting5.asc,   scourge_melee6 ]
-	self.state (24.0f, G->scourge_melee6);
 	// sound(self, CHAN_WEAPON, "scourge/tailswng.wav", 1, ATTN_NORM);
 	qc::sound (self, G->TRUE_, qstr::scourge_tailswng_wav, 1.0f, G->TRUE_);
 	// ai_charge(3);
 	qc::ai_charge (self, 3.0f);
 	// };
-}
-
-// hip_mon_scrge.qc:279
-void scourge_melee6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee6);
-	// void()   scourge_melee6 =[ $sting6.asc,   scourge_melee7 ] {ai_charge(1);};
-	self.state (25.0f, G->scourge_melee7);
-	qc::ai_charge (self, 1.0f);
-}
-
-// hip_mon_scrge.qc:280
-void scourge_melee7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee7);
-	// void()   scourge_melee7   =[ $sting7.asc,   scourge_melee8   ]
-	game::self ().state (26.0f, G->scourge_melee8);
-	// Attack_With_Tail();
-	qc::Attack_With_Tail ();
-	// };
-}
-
-// hip_mon_scrge.qc:284
-void scourge_melee8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee8);
-	// void()   scourge_melee8   =[ $sting8.asc,   scourge_melee9   ] {ai_face();};
-	self.state (27.0f, G->scourge_melee9);
-	qc::ai_face (self);
-}
-
-// hip_mon_scrge.qc:285
-void scourge_melee9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee9);
-	// void()   scourge_melee9   =[ $sting9.asc,   scourge_melee10   ] {ai_face();};
-	self.state (28.0f, G->scourge_melee10);
-	qc::ai_face (self);
-}
-
-// hip_mon_scrge.qc:286
-void scourge_melee10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee10);
-	// void()   scourge_melee10   =[ $sting10.asc,   scourge_melee11   ] {ai_face();};
-	self.state (29.0f, G->scourge_melee11);
-	qc::ai_face (self);
-}
-
-// hip_mon_scrge.qc:287
-void scourge_melee11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee11);
-	// void()   scourge_melee11   =[ $sting11.asc,  scourge_run1 ] {ai_face();
-	self.state (30.0f, G->scourge_run1);
-	qc::ai_face (self);
-	// SUB_CheckRefire (scourge_melee1);
-	qc::SUB_CheckRefire (self, G->scourge_melee1);
-	// };
-}
-
-// hip_mon_scrge.qc:291
-void scourge_pain1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_pain1);
-	// void()   scourge_pain1  =[ $pain1.asc, scourge_pain2  ] {self.spawnsilent = 0;scourge_think();};
-	self.state (31.0f, G->scourge_pain2);
-	self.set (&qfields::spawnsilent, 0.0f);
-	qc::scourge_think (self);
-}
-
-// hip_mon_scrge.qc:292
-void scourge_pain2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_pain2);
-	// void()   scourge_pain2  =[ $pain2.asc, scourge_pain3  ] {};
-	game::self ().state (32.0f, G->scourge_pain3);
-}
-
-// hip_mon_scrge.qc:293
-void scourge_pain3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_pain3);
-	// void()   scourge_pain3  =[ $pain3.asc, scourge_pain4  ] {};
-	game::self ().state (33.0f, G->scourge_pain4);
-}
-
-// hip_mon_scrge.qc:294
-void scourge_pain4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_pain4);
-	// void()   scourge_pain4  =[ $pain4.asc, scourge_pain5  ] {};
-	game::self ().state (34.0f, G->scourge_pain5);
-}
-
-// hip_mon_scrge.qc:295
-void scourge_pain5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_pain5);
-	// void()   scourge_pain5  =[ $pain5.asc, scourge_run1 ] {};
-	game::self ().state (35.0f, G->scourge_run1);
 }
 
 // hip_mon_scrge.qc:298
@@ -1225,7 +610,7 @@ void scourge_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 2.0;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// scourge_pain1();
-	qc::scourge_pain1 (self);
+	game::playFrame (G->scourge_pain1, self);
 	// };
 }
 
@@ -1260,54 +645,6 @@ void ScourgeDrop ()
 			// }
 		}
 	}
-}
-
-// hip_mon_scrge.qc:328
-void scourge_die1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_die1);
-	// void()   scourge_die1 =[ $death1.asc, scourge_die2 ] {self.spawnsilent = 0;scourge_think();};
-	self.state (36.0f, G->scourge_die2);
-	self.set (&qfields::spawnsilent, 0.0f);
-	qc::scourge_think (self);
-}
-
-// hip_mon_scrge.qc:329
-void scourge_die2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_die2);
-	// void()   scourge_die2 =[ $death2.asc, scourge_die3 ] {};
-	game::self ().state (37.0f, G->scourge_die3);
-}
-
-// hip_mon_scrge.qc:330
-void scourge_die3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_die3);
-	// void()   scourge_die3 =[ $death3.asc, scourge_die4 ] {ScourgeDrop();};
-	game::self ().state (38.0f, G->scourge_die4);
-	qc::ScourgeDrop ();
-}
-
-// hip_mon_scrge.qc:331
-void scourge_die4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_die4);
-	// void()   scourge_die4 =[ $death4.asc, scourge_die5 ] {};
-	game::self ().state (39.0f, G->scourge_die5);
-}
-
-// hip_mon_scrge.qc:332
-void scourge_die5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_die5);
-	// void()   scourge_die5 =[ $death5.asc, scourge_die5 ] {};
-	game::self ().state (40.0f, G->scourge_die5);
 }
 
 // hip_mon_scrge.qc:335
@@ -1347,7 +684,7 @@ void scourge_die ()
 	// sound(self, CHAN_VOICE, "scourge/pain2.wav", 1, ATTN_NORM);
 	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::scourge_pain2_wav, 1.0f, G->TRUE_);
 	// scourge_die1();
-	qc::scourge_die1 (self);
+	game::playFrame (G->scourge_die1, self);
 	// };
 }
 
@@ -1357,7 +694,7 @@ void scourge_melee (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee);
 	// scourge_melee1();
-	qc::scourge_melee1 (self);
+	game::playFrame (G->scourge_melee1, self);
 	// SUB_AttackFinished (2*random());
 	QCPP_BUILTIN (374593, 0, 7); // random
 	qc::SUB_AttackFinished (self, 2.0f * F (OFS_RETURN));
@@ -1442,13 +779,13 @@ void ScourgeTriggerTouch ()
 			if (QI (t1))
 			{
 				// scourge_strafeleft1();
-				qc::scourge_strafeleft1 (game::self ());
+				game::playFrame (G->scourge_strafeleft1);
 				// else
 				// scourge_straferight1();
 			}
 			else
 			{
-				qc::scourge_straferight1 (game::self ());
+				game::playFrame (G->scourge_straferight1);
 				// self = tempent;
 			}
 		}
@@ -1564,6 +901,104 @@ void monster_scourge (Ent self)
 	qc::walkmonster_start (self);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_hip_mon_scrge[] = {
+	// hip_mon_scrge.qc:168
+	{fnum::scourge_stand1, 0, fnum::scourge_stand2, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand1.asc
+	{fnum::scourge_stand2, 1, fnum::scourge_stand3, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand2.asc
+	{fnum::scourge_stand3, 2, fnum::scourge_stand4, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand3.asc
+	{fnum::scourge_stand4, 3, fnum::scourge_stand5, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand4.asc
+	{fnum::scourge_stand5, 4, fnum::scourge_stand6, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand5.asc
+	{fnum::scourge_stand6, 5, fnum::scourge_stand7, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand6.asc
+	{fnum::scourge_stand7, 6, fnum::scourge_stand8, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand7.asc
+	{fnum::scourge_stand8, 7, fnum::scourge_stand9, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand8.asc
+	{fnum::scourge_stand9, 8, fnum::scourge_stand10, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand9.asc
+	{fnum::scourge_stand10, 9, fnum::scourge_stand11, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand10.asc
+	{fnum::scourge_stand11, 10, fnum::scourge_stand12, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand11.asc
+	{fnum::scourge_stand12, 11, fnum::scourge_stand1, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::ai_stand (); qc::scourge_think (game::self ()); }}, // $stand12.asc
+
+	// hip_mon_scrge.qc:181
+	{fnum::scourge_walk1, 12, fnum::scourge_walk2, scourge_walk1_act}, // $walk1.asc
+	{fnum::scourge_walk2, 13, fnum::scourge_walk3, [] (Ent) { qc::ai_walk (8.0f); }}, // $walk2.asc
+	{fnum::scourge_walk3, 14, fnum::scourge_walk4, [] (Ent) { qc::ai_walk (8.0f); }}, // $walk3.asc
+	{fnum::scourge_walk4, 15, fnum::scourge_walk5, [] (Ent) { qc::ai_walk (8.0f); }}, // $walk4.asc
+	{fnum::scourge_walk5, 16, fnum::scourge_walk6, [] (Ent) { qc::ai_walk (8.0f); }}, // $walk5.asc
+	{fnum::scourge_walk6, 17, fnum::scourge_walk1, [] (Ent) { qc::ai_walk (8.0f); }}, // $walk6.asc
+
+	// hip_mon_scrge.qc:193
+	{fnum::scourge_run1, 12, fnum::scourge_run2, scourge_run1_act}, // $walk1.asc
+	{fnum::scourge_run2, 13, fnum::scourge_run3, [] (Ent self) { qc::scourge_think (self); qc::ai_run (14.0f); }}, // $walk2.asc
+	{fnum::scourge_run3, 14, fnum::scourge_run4, [] (Ent) { qc::ai_run (14.0f); }}, // $walk3.asc
+	{fnum::scourge_run4, 15, fnum::scourge_run5, [] (Ent) { qc::ai_run (14.0f); }}, // $walk4.asc
+	{fnum::scourge_run5, 16, fnum::scourge_run6, [] (Ent) { qc::ai_run (14.0f); }}, // $walk5.asc
+	{fnum::scourge_run6, 17, fnum::scourge_run1, [] (Ent) { qc::ai_run (14.0f); }}, // $walk6.asc
+
+	// hip_mon_scrge.qc:205
+	{fnum::scourge_strafeleft1, 12, fnum::scourge_strafeleft2, [] (Ent self) { self.set (&qfields::spawnsilent, 1.0f); qc::scourge_think (self); qc::ai_left (self, 20.0f); }}, // $walk1.asc
+	{fnum::scourge_strafeleft2, 13, fnum::scourge_strafeleft3, [] (Ent self) { qc::ai_left (self, 20.0f); }}, // $walk2.asc
+	{fnum::scourge_strafeleft3, 14, fnum::scourge_strafeleft4, [] (Ent self) { qc::ai_left (self, 20.0f); }}, // $walk3.asc
+	{fnum::scourge_strafeleft4, 15, fnum::scourge_strafeleft5, [] (Ent self) { qc::ai_left (self, 14.0f); }}, // $walk4.asc
+	{fnum::scourge_strafeleft5, 16, fnum::scourge_strafeleft6, [] (Ent self) { qc::ai_left (self, 14.0f); }}, // $walk5.asc
+	{fnum::scourge_strafeleft6, 17, fnum::scourge_run1, [] (Ent self) { qc::ai_left (self, 14.0f); }}, // $walk6.asc
+
+	// hip_mon_scrge.qc:212
+	{fnum::scourge_straferight1, 12, fnum::scourge_straferight2, [] (Ent self) { self.set (&qfields::spawnsilent, 1.0f); qc::scourge_think (self); qc::ai_right (self, 20.0f); }}, // $walk1.asc
+	{fnum::scourge_straferight2, 13, fnum::scourge_straferight3, [] (Ent self) { qc::ai_right (self, 20.0f); }}, // $walk2.asc
+	{fnum::scourge_straferight3, 14, fnum::scourge_straferight4, [] (Ent self) { qc::ai_right (self, 20.0f); }}, // $walk3.asc
+	{fnum::scourge_straferight4, 15, fnum::scourge_straferight5, [] (Ent self) { qc::ai_right (self, 14.0f); }}, // $walk4.asc
+	{fnum::scourge_straferight5, 16, fnum::scourge_straferight6, [] (Ent self) { qc::ai_right (self, 14.0f); }}, // $walk5.asc
+	{fnum::scourge_straferight6, 17, fnum::scourge_run1, [] (Ent self) { qc::ai_right (self, 14.0f); }}, // $walk6.asc
+
+	// hip_mon_scrge.qc:219
+	{fnum::scourge_turn1, 12, fnum::scourge_turn2, [] (Ent self) { self.set (&qfields::spawnsilent, 1.0f); qc::scourge_think (self); qc::ai_turn_in_place (self); }}, // $walk1.asc
+	{fnum::scourge_turn2, 13, fnum::scourge_turn3, [] (Ent self) { qc::ai_turn_in_place (self); }}, // $walk2.asc
+	{fnum::scourge_turn3, 14, fnum::scourge_turn4, [] (Ent self) { qc::ai_turn_in_place (self); }}, // $walk3.asc
+	{fnum::scourge_turn4, 15, fnum::scourge_turn5, [] (Ent self) { qc::ai_turn_in_place (self); }}, // $walk4.asc
+	{fnum::scourge_turn5, 16, fnum::scourge_turn6, [] (Ent self) { qc::ai_turn_in_place (self); }}, // $walk5.asc
+	{fnum::scourge_turn6, 17, fnum::scourge_turn1, [] (Ent self) { qc::ai_turn_in_place (self); }}, // $walk6.asc
+
+	// hip_mon_scrge.qc:226
+	{fnum::scourge_atk1, 18, fnum::scourge_atk2, scourge_atk1_act}, // $shoot1.asc
+	{fnum::scourge_atk2, 19, fnum::scourge_atk3, scourge_atk2_act}, // $shoot2.asc
+	{fnum::scourge_atk3, 18, fnum::scourge_atk4, scourge_atk3_act}, // $shoot1.asc
+	{fnum::scourge_atk4, 19, fnum::scourge_atk5, scourge_atk4_act}, // $shoot2.asc
+	{fnum::scourge_atk5, 18, fnum::scourge_atk6, scourge_atk5_act}, // $shoot1.asc
+	{fnum::scourge_atk6, 19, fnum::scourge_atk7, scourge_atk6_act}, // $shoot2.asc
+	{fnum::scourge_atk7, 18, fnum::scourge_atk8, scourge_atk7_act}, // $shoot1.asc
+	{fnum::scourge_atk8, 19, fnum::scourge_run1, scourge_atk8_act}, // $shoot2.asc
+
+	// hip_mon_scrge.qc:270
+	{fnum::scourge_melee1, 20, fnum::scourge_melee2, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::scourge_think (self); qc::ai_charge (self, 3.0f); }}, // $sting1.asc
+	{fnum::scourge_melee2, 21, fnum::scourge_melee3, [] (Ent self) { qc::ai_charge (self, 3.0f); }}, // $sting2.asc
+	{fnum::scourge_melee3, 22, fnum::scourge_melee4, [] (Ent self) { qc::ai_charge (self, 2.0f); }}, // $sting3.asc
+	{fnum::scourge_melee4, 23, fnum::scourge_melee5, [] (Ent self) { qc::ai_charge (self, 2.0f); }}, // $sting4.asc
+	{fnum::scourge_melee5, 24, fnum::scourge_melee6, scourge_melee5_act}, // $sting5.asc
+	{fnum::scourge_melee6, 25, fnum::scourge_melee7, [] (Ent self) { qc::ai_charge (self, 1.0f); }}, // $sting6.asc
+	{fnum::scourge_melee7, 26, fnum::scourge_melee8, [] (Ent) { qc::Attack_With_Tail (); }}, // $sting7.asc
+	{fnum::scourge_melee8, 27, fnum::scourge_melee9, [] (Ent self) { qc::ai_face (self); }}, // $sting8.asc
+	{fnum::scourge_melee9, 28, fnum::scourge_melee10, [] (Ent self) { qc::ai_face (self); }}, // $sting9.asc
+	{fnum::scourge_melee10, 29, fnum::scourge_melee11, [] (Ent self) { qc::ai_face (self); }}, // $sting10.asc
+	{fnum::scourge_melee11, 30, fnum::scourge_run1, [] (Ent self) { QCPP_VM (); qc::ai_face (self); qc::SUB_CheckRefire (self, G->scourge_melee1); }}, // $sting11.asc
+
+	// hip_mon_scrge.qc:291
+	{fnum::scourge_pain1, 31, fnum::scourge_pain2, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::scourge_think (self); }}, // $pain1.asc
+	{fnum::scourge_pain2, 32, fnum::scourge_pain3}, // $pain2.asc
+	{fnum::scourge_pain3, 33, fnum::scourge_pain4}, // $pain3.asc
+	{fnum::scourge_pain4, 34, fnum::scourge_pain5}, // $pain4.asc
+	{fnum::scourge_pain5, 35, fnum::scourge_run1}, // $pain5.asc
+
+	// hip_mon_scrge.qc:328
+	{fnum::scourge_die1, 36, fnum::scourge_die2, [] (Ent self) { self.set (&qfields::spawnsilent, 0.0f); qc::scourge_think (self); }}, // $death1.asc
+	{fnum::scourge_die2, 37, fnum::scourge_die3}, // $death2.asc
+	{fnum::scourge_die3, 38, fnum::scourge_die4, [] (Ent) { qc::ScourgeDrop (); }}, // $death3.asc
+	{fnum::scourge_die4, 39, fnum::scourge_die5}, // $death4.asc
+	{fnum::scourge_die5, 40, fnum::scourge_die5}, // $death5.asc
+};
+// clang-format on
+extern const game::FrameTable hip_mon_scrge_frames {frames_hip_mon_scrge, (int)Q_COUNTOF (frames_hip_mon_scrge)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -1604,402 +1039,6 @@ void ai_left ()
 	qc::ai_left (game::self (), F (OFS_PARM0));
 	QCPP_DONEG ();
 }
-void scourge_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand1 ();
-	QCPP_DONEG ();
-}
-void scourge_stand2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand2 ();
-	QCPP_DONEG ();
-}
-void scourge_stand3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand3 ();
-	QCPP_DONEG ();
-}
-void scourge_stand4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand4 ();
-	QCPP_DONEG ();
-}
-void scourge_stand5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand5 ();
-	QCPP_DONEG ();
-}
-void scourge_stand6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand6 ();
-	QCPP_DONEG ();
-}
-void scourge_stand7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand7 ();
-	QCPP_DONEG ();
-}
-void scourge_stand8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand8 ();
-	QCPP_DONEG ();
-}
-void scourge_stand9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand9 ();
-	QCPP_DONEG ();
-}
-void scourge_stand10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand10 ();
-	QCPP_DONEG ();
-}
-void scourge_stand11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand11 ();
-	QCPP_DONEG ();
-}
-void scourge_stand12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_stand12 ();
-	QCPP_DONEG ();
-}
-void scourge_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_walk1 ();
-	QCPP_DONEG ();
-}
-void scourge_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_walk2 ();
-	QCPP_DONEG ();
-}
-void scourge_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_walk3 ();
-	QCPP_DONEG ();
-}
-void scourge_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_walk4 ();
-	QCPP_DONEG ();
-}
-void scourge_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_walk5 ();
-	QCPP_DONEG ();
-}
-void scourge_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_walk6 ();
-	QCPP_DONEG ();
-}
-void scourge_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_run1 ();
-	QCPP_DONEG ();
-}
-void scourge_run2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_run2 ();
-	QCPP_DONEG ();
-}
-void scourge_run3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_run3 ();
-	QCPP_DONEG ();
-}
-void scourge_run4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_run4 ();
-	QCPP_DONEG ();
-}
-void scourge_run5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_run5 ();
-	QCPP_DONEG ();
-}
-void scourge_run6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_run6 ();
-	QCPP_DONEG ();
-}
-void scourge_strafeleft1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_strafeleft1 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_strafeleft2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_strafeleft2 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_strafeleft3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_strafeleft3 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_strafeleft4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_strafeleft4 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_strafeleft5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_strafeleft5 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_strafeleft6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_strafeleft6 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_straferight1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_straferight1 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_straferight2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_straferight2 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_straferight3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_straferight3 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_straferight4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_straferight4 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_straferight5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_straferight5 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_straferight6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_straferight6 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_turn1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_turn1 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_turn2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_turn2 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_turn3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_turn3 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_turn4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_turn4 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_turn5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_turn5 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_turn6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_turn6 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_atk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_atk1 ();
-	QCPP_DONEG ();
-}
-void scourge_atk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_atk2 ();
-	QCPP_DONEG ();
-}
-void scourge_atk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_atk3 ();
-	QCPP_DONEG ();
-}
-void scourge_atk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_atk4 ();
-	QCPP_DONEG ();
-}
-void scourge_atk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_atk5 ();
-	QCPP_DONEG ();
-}
-void scourge_atk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_atk6 ();
-	QCPP_DONEG ();
-}
-void scourge_atk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_atk7 ();
-	QCPP_DONEG ();
-}
-void scourge_atk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_atk8 ();
-	QCPP_DONEG ();
-}
-void scourge_melee1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee1 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_melee2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee2 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_melee3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee3 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_melee4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee4 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_melee5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee5 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_melee6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee6 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_melee7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee7 ();
-	QCPP_DONEG ();
-}
-void scourge_melee8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee8 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_melee9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee9 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_melee10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee10 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_melee11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_melee11 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_pain1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_pain1 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_pain2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_pain2 ();
-	QCPP_DONEG ();
-}
-void scourge_pain3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_pain3 ();
-	QCPP_DONEG ();
-}
-void scourge_pain4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_pain4 ();
-	QCPP_DONEG ();
-}
-void scourge_pain5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_pain5 ();
-	QCPP_DONEG ();
-}
 void scourge_pain ()
 {
 	float* const qg = qcvm->globals;
@@ -2010,36 +1049,6 @@ void ScourgeDrop ()
 {
 	float* const qg = qcvm->globals;
 	qc::ScourgeDrop ();
-	QCPP_DONEG ();
-}
-void scourge_die1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_die1 (game::self ());
-	QCPP_DONEG ();
-}
-void scourge_die2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_die2 ();
-	QCPP_DONEG ();
-}
-void scourge_die3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_die3 ();
-	QCPP_DONEG ();
-}
-void scourge_die4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_die4 ();
-	QCPP_DONEG ();
-}
-void scourge_die5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::scourge_die5 ();
 	QCPP_DONEG ();
 }
 void scourge_die ()

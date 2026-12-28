@@ -3507,15 +3507,6 @@ void ad_mammoth_wakeup (Ent self)
 	// };
 }
 
-// ad/ad_mon_bossmammoth.qc:1982
-void ad_mammoth_locked1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mammoth_locked1);
-	// void() ad_mammoth_locked1 = [ $wake1, ad_mammoth_locked1 ] {};
-	game::self ().state (1.0f, G->ad_mammoth_locked1);
-}
-
 // ad/ad_mon_bossmammoth.qc:1986
 void ad_mammoth_start (Ent self)
 {
@@ -3899,6 +3890,17 @@ void ad_monster_mammoth (Ent self)
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_bossmammoth[] = {
+	// ad/ad_mon_bossmammoth.qc:1982
+	{fnum::ad_mammoth_locked1, 1, fnum::ad_mammoth_locked1}, // $wake1
+};
+// clang-format on
+extern const game::FrameTable ad_mon_bossmammoth_frames {frames_ad_mon_bossmammoth,
+                                                         (int)Q_COUNTOF (frames_ad_mon_bossmammoth)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -4168,12 +4170,6 @@ void ad_mammoth_wakeup ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_mammoth_wakeup (game::self ());
-	QCPP_DONEG ();
-}
-void ad_mammoth_locked1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_mammoth_locked1 ();
 	QCPP_DONEG ();
 }
 void ad_mammoth_start ()

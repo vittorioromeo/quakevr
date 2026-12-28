@@ -50,145 +50,41 @@ struct qgv_orig_mon_ogre
 	int _5515[6635];
 	game::Fn OgreGrenadeTouch; // 12150
 	game::Fn OgreGrenadeExplode; // 12151
-	int _12152[4436];
+	int _12152[200];
+	game::Fn s_explode1; // 12352
+	int _12353[4235];
 	game::Fn ogre_run1; // 16588
-	int _16589[2660];
+	game::Fn ogre_swing1; // 16589
+	int _16590[2659];
 	game::Fn ogre_stand1; // 19249
-	game::Fn ogre_stand2; // 19250
-	game::Fn ogre_stand3; // 19251
-	game::Fn ogre_stand4; // 19252
-	game::Fn ogre_stand5; // 19253
-	game::Fn ogre_stand6; // 19254
-	game::Fn ogre_stand7; // 19255
-	game::Fn ogre_stand8; // 19256
-	game::Fn ogre_stand9; // 19257
+	int _19250[8];
 	game::Fn ogre_walk1; // 19258
-	game::Fn ogre_walk2; // 19259
-	game::Fn ogre_walk3; // 19260
-	game::Fn ogre_walk4; // 19261
-	game::Fn ogre_walk5; // 19262
-	game::Fn ogre_walk6; // 19263
-	game::Fn ogre_walk7; // 19264
-	game::Fn ogre_walk8; // 19265
-	game::Fn ogre_walk9; // 19266
-	game::Fn ogre_walk10; // 19267
-	game::Fn ogre_walk11; // 19268
-	game::Fn ogre_walk12; // 19269
-	game::Fn ogre_walk13; // 19270
-	game::Fn ogre_walk14; // 19271
-	game::Fn ogre_walk15; // 19272
-	game::Fn ogre_walk16; // 19273
-	game::Fn ogre_run2; // 19274
-	game::Fn ogre_run3; // 19275
-	game::Fn ogre_run4; // 19276
-	game::Fn ogre_run5; // 19277
-	game::Fn ogre_run6; // 19278
-	game::Fn ogre_run7; // 19279
-	game::Fn ogre_run8; // 19280
-	game::Fn ogre_swing2; // 19281
-	game::Fn ogre_swing3; // 19282
-	game::Fn ogre_swing4; // 19283
-	game::Fn ogre_swing5; // 19284
-	game::Fn ogre_swing6; // 19285
-	game::Fn ogre_swing7; // 19286
-	game::Fn ogre_swing8; // 19287
-	game::Fn ogre_swing9; // 19288
-	game::Fn ogre_swing10; // 19289
-	game::Fn ogre_swing11; // 19290
-	game::Fn ogre_swing12; // 19291
-	game::Fn ogre_swing13; // 19292
-	game::Fn ogre_swing14; // 19293
-	int _19294[1];
-	game::Fn ogre_smash2; // 19295
-	game::Fn ogre_smash3; // 19296
-	game::Fn ogre_smash4; // 19297
-	game::Fn ogre_smash5; // 19298
-	game::Fn ogre_smash6; // 19299
-	game::Fn ogre_smash7; // 19300
-	game::Fn ogre_smash8; // 19301
-	game::Fn ogre_smash9; // 19302
-	game::Fn ogre_smash10; // 19303
-	game::Fn ogre_smash11; // 19304
-	game::Fn ogre_smash12; // 19305
-	game::Fn ogre_smash13; // 19306
-	game::Fn ogre_smash14; // 19307
+	int _19259[35];
+	game::Fn ogre_smash1; // 19294
+	int _19295[13];
 	game::Fn ogre_nail1; // 19308
 	game::Fn ogre_nail2; // 19309
-	game::Fn ogre_nail3; // 19310
+	int _19310[1];
 	game::Fn ogre_nail4; // 19311
-	game::Fn ogre_nail5; // 19312
-	game::Fn ogre_nail6; // 19313
-	game::Fn ogre_nail7; // 19314
-	int _19315[1];
-	game::Fn ogre_pain2; // 19316
-	game::Fn ogre_pain3; // 19317
-	game::Fn ogre_pain4; // 19318
-	game::Fn ogre_pain5; // 19319
-	int _19320[1];
-	game::Fn ogre_painb2; // 19321
-	game::Fn ogre_painb3; // 19322
-	int _19323[1];
-	game::Fn ogre_painc2; // 19324
-	game::Fn ogre_painc3; // 19325
-	game::Fn ogre_painc4; // 19326
-	game::Fn ogre_painc5; // 19327
-	game::Fn ogre_painc6; // 19328
-	int _19329[1];
-	game::Fn ogre_paind2; // 19330
-	game::Fn ogre_paind3; // 19331
-	game::Fn ogre_paind4; // 19332
+	int _19312[3];
+	game::Fn ogre_pain1; // 19315
+	int _19316[4];
+	game::Fn ogre_painb1; // 19320
+	int _19321[2];
+	game::Fn ogre_painc1; // 19323
+	int _19324[5];
+	game::Fn ogre_paind1; // 19329
+	int _19330[3];
 	game::Fn ogre_paind5; // 19333
-	game::Fn ogre_paind6; // 19334
-	game::Fn ogre_paind7; // 19335
-	game::Fn ogre_paind8; // 19336
-	game::Fn ogre_paind9; // 19337
-	game::Fn ogre_paind10; // 19338
-	game::Fn ogre_paind11; // 19339
-	game::Fn ogre_paind12; // 19340
-	game::Fn ogre_paind13; // 19341
-	game::Fn ogre_paind14; // 19342
-	game::Fn ogre_paind15; // 19343
-	game::Fn ogre_paind16; // 19344
-	int _19345[1];
-	game::Fn ogre_paine2; // 19346
-	game::Fn ogre_paine3; // 19347
-	game::Fn ogre_paine4; // 19348
-	game::Fn ogre_paine5; // 19349
-	game::Fn ogre_paine6; // 19350
-	game::Fn ogre_paine7; // 19351
-	game::Fn ogre_paine8; // 19352
-	game::Fn ogre_paine9; // 19353
-	game::Fn ogre_paine10; // 19354
-	game::Fn ogre_paine11; // 19355
-	game::Fn ogre_paine12; // 19356
-	game::Fn ogre_paine13; // 19357
-	game::Fn ogre_paine14; // 19358
-	game::Fn ogre_paine15; // 19359
+	int _19334[11];
+	game::Fn ogre_paine1; // 19345
+	int _19346[14];
 	game::Fn ogre_pain; // 19360
-	int _19361[2];
-	game::Fn ogre_die2; // 19363
-	game::Fn ogre_die3; // 19364
-	game::Fn ogre_die4; // 19365
-	game::Fn ogre_die5; // 19366
-	game::Fn ogre_die6; // 19367
-	game::Fn ogre_die7; // 19368
-	game::Fn ogre_die8; // 19369
-	game::Fn ogre_die9; // 19370
-	game::Fn ogre_die10; // 19371
-	game::Fn ogre_die11; // 19372
-	game::Fn ogre_die12; // 19373
-	game::Fn ogre_die13; // 19374
-	game::Fn ogre_die14; // 19375
-	int _19376[1];
-	game::Fn ogre_bdie2; // 19377
-	game::Fn ogre_bdie3; // 19378
-	game::Fn ogre_bdie4; // 19379
-	game::Fn ogre_bdie5; // 19380
-	game::Fn ogre_bdie6; // 19381
-	game::Fn ogre_bdie7; // 19382
-	game::Fn ogre_bdie8; // 19383
-	game::Fn ogre_bdie9; // 19384
-	game::Fn ogre_bdie10; // 19385
+	int _19361[1];
+	game::Fn ogre_die1; // 19362
+	int _19363[13];
+	game::Fn ogre_bdie1; // 19376
+	int _19377[9];
 	game::Fn ogre_melee; // 19386
 	int _19387[1987];
 	game::Fn MultiGrenadeExplode; // 21374

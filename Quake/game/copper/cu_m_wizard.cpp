@@ -119,6 +119,7 @@ constexpr int cu_Wiz_Pain = 23427;
 constexpr int cu_monster_wizard_spawn = 23428;
 constexpr int cu_monster_wizard_spawner = 23429;
 constexpr int cu_monster_wizard = 23430;
+constexpr int cu_SUB_Null = 21828;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -406,320 +407,16 @@ void cu_Wiz_idlesound (Ent self)
 	}
 }
 
-// copper/cu_m_wizard.qc:200
-void cu_wiz_stand1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand1);
-	// void() cu_wiz_stand1 =[ $hover1, cu_wiz_stand2 ] {cu_ai_stand();}
-	game::self ().state (0.0f, G->cu_wiz_stand2);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:201
-void cu_wiz_stand2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand2);
-	// void() cu_wiz_stand2 =[ $hover2, cu_wiz_stand3 ] {cu_ai_stand();}
-	game::self ().state (1.0f, G->cu_wiz_stand3);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:202
-void cu_wiz_stand3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand3);
-	// void() cu_wiz_stand3 =[ $hover3, cu_wiz_stand4 ] {cu_ai_stand();}
-	game::self ().state (2.0f, G->cu_wiz_stand4);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:203
-void cu_wiz_stand4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand4);
-	// void() cu_wiz_stand4 =[ $hover4, cu_wiz_stand5 ] {cu_ai_stand();}
-	game::self ().state (3.0f, G->cu_wiz_stand5);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:204
-void cu_wiz_stand5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand5);
-	// void() cu_wiz_stand5 =[ $hover5, cu_wiz_stand6 ] {cu_ai_stand();}
-	game::self ().state (4.0f, G->cu_wiz_stand6);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:205
-void cu_wiz_stand6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand6);
-	// void() cu_wiz_stand6 =[ $hover6, cu_wiz_stand7 ] {cu_ai_stand();}
-	game::self ().state (5.0f, G->cu_wiz_stand7);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:206
-void cu_wiz_stand7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand7);
-	// void() cu_wiz_stand7 =[ $hover7, cu_wiz_stand8 ] {cu_ai_stand();}
-	game::self ().state (6.0f, G->cu_wiz_stand8);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:207
-void cu_wiz_stand8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand8);
-	// void() cu_wiz_stand8 =[ $hover8, cu_wiz_stand9 ] {cu_ai_stand();}
-	game::self ().state (7.0f, G->cu_wiz_stand9);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:208
-void cu_wiz_stand9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand9);
-	// void() cu_wiz_stand9 =[ $hover9, cu_wiz_stand10 ] {cu_ai_stand();}
-	game::self ().state (8.0f, G->cu_wiz_stand10);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:209
-void cu_wiz_stand10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand10);
-	// void() cu_wiz_stand10 =[ $hover10, cu_wiz_stand11 ] {cu_ai_stand();}
-	game::self ().state (9.0f, G->cu_wiz_stand11);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:210
-void cu_wiz_stand11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand11);
-	// void() cu_wiz_stand11 =[ $hover11, cu_wiz_stand12 ] {cu_ai_stand();}
-	game::self ().state (10.0f, G->cu_wiz_stand12);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:211
-void cu_wiz_stand12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand12);
-	// void() cu_wiz_stand12 =[ $hover12, cu_wiz_stand13 ] {cu_ai_stand();}
-	game::self ().state (11.0f, G->cu_wiz_stand13);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:212
-void cu_wiz_stand13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand13);
-	// void() cu_wiz_stand13 =[ $hover13, cu_wiz_stand14 ] {cu_ai_stand();}
-	game::self ().state (12.0f, G->cu_wiz_stand14);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:213
-void cu_wiz_stand14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand14);
-	// void() cu_wiz_stand14 =[ $hover14, cu_wiz_stand15 ] {cu_ai_stand();}
-	game::self ().state (13.0f, G->cu_wiz_stand15);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:214
-void cu_wiz_stand15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_stand15);
-	// void() cu_wiz_stand15 =[ $hover15, cu_wiz_stand1 ] {cu_ai_stand();}
-	game::self ().state (14.0f, G->cu_wiz_stand1);
-	qc::cu_ai_stand ();
-}
-
-// copper/cu_m_wizard.qc:216
-void cu_wiz_walk1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk1);
-	// void() cu_wiz_walk1 =[ $hover1, cu_wiz_walk2 ] {cu_ai_walk(8);cu_Wiz_idlesound();}
-	game::self ().state (0.0f, G->cu_wiz_walk2);
-	qc::cu_ai_walk (8.0f);
-	qc::cu_Wiz_idlesound (game::self ());
-}
-
-// copper/cu_m_wizard.qc:217
-void cu_wiz_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk2);
-	// void() cu_wiz_walk2 =[ $hover2, cu_wiz_walk3 ] {cu_ai_walk(8);}
-	game::self ().state (1.0f, G->cu_wiz_walk3);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:218
-void cu_wiz_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk3);
-	// void() cu_wiz_walk3 =[ $hover3, cu_wiz_walk4 ] {cu_ai_walk(8);}
-	game::self ().state (2.0f, G->cu_wiz_walk4);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:219
-void cu_wiz_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk4);
-	// void() cu_wiz_walk4 =[ $hover4, cu_wiz_walk5 ] {cu_ai_walk(8);}
-	game::self ().state (3.0f, G->cu_wiz_walk5);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:220
-void cu_wiz_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk5);
-	// void() cu_wiz_walk5 =[ $hover5, cu_wiz_walk6 ] {cu_ai_walk(8);}
-	game::self ().state (4.0f, G->cu_wiz_walk6);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:221
-void cu_wiz_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk6);
-	// void() cu_wiz_walk6 =[ $hover6, cu_wiz_walk7 ] {cu_ai_walk(8);}
-	game::self ().state (5.0f, G->cu_wiz_walk7);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:222
-void cu_wiz_walk7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk7);
-	// void() cu_wiz_walk7 =[ $hover7, cu_wiz_walk8 ] {cu_ai_walk(8);}
-	game::self ().state (6.0f, G->cu_wiz_walk8);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:223
-void cu_wiz_walk8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk8);
-	// void() cu_wiz_walk8 =[ $hover8, cu_wiz_walk9 ] {cu_ai_walk(8);}
-	game::self ().state (7.0f, G->cu_wiz_walk9);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:224
-void cu_wiz_walk9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk9);
-	// void() cu_wiz_walk9 =[ $hover9, cu_wiz_walk10 ] {cu_ai_walk(8);cu_Wiz_idlesound();}
-	game::self ().state (8.0f, G->cu_wiz_walk10);
-	qc::cu_ai_walk (8.0f);
-	qc::cu_Wiz_idlesound (game::self ());
-}
-
-// copper/cu_m_wizard.qc:225
-void cu_wiz_walk10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk10);
-	// void() cu_wiz_walk10 =[ $hover10, cu_wiz_walk11 ] {cu_ai_walk(8);}
-	game::self ().state (9.0f, G->cu_wiz_walk11);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:226
-void cu_wiz_walk11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk11);
-	// void() cu_wiz_walk11 =[ $hover11, cu_wiz_walk12 ] {cu_ai_walk(8);}
-	game::self ().state (10.0f, G->cu_wiz_walk12);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:227
-void cu_wiz_walk12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk12);
-	// void() cu_wiz_walk12 =[ $hover12, cu_wiz_walk13 ] {cu_ai_walk(8);}
-	game::self ().state (11.0f, G->cu_wiz_walk13);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:228
-void cu_wiz_walk13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk13);
-	// void() cu_wiz_walk13 =[ $hover13, cu_wiz_walk14 ] {cu_ai_walk(8);}
-	game::self ().state (12.0f, G->cu_wiz_walk14);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:229
-void cu_wiz_walk14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk14);
-	// void() cu_wiz_walk14 =[ $hover14, cu_wiz_walk15 ] {cu_ai_walk(8);}
-	game::self ().state (13.0f, G->cu_wiz_walk15);
-	qc::cu_ai_walk (8.0f);
-}
-
-// copper/cu_m_wizard.qc:230
-void cu_wiz_walk15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_walk15);
-	// void() cu_wiz_walk15 =[ $hover15, cu_wiz_walk1 ] {cu_ai_walk(8);}
-	game::self ().state (14.0f, G->cu_wiz_walk1);
-	qc::cu_ai_walk (8.0f);
-}
-
 // copper/cu_m_wizard.qc:232
-void cu_wiz_side1 ()
+static void cu_wiz_side1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side1);
 	// void() cu_wiz_side1 =[ $hover1, cu_wiz_side2 ] {
-	game::self ().state (0.0f, G->cu_wiz_side2);
 	// if (self.cu_attack_state == cu_AS_STRAIGHT)
 	if (E (G->self)->cu_attack_state == G->TRUE_)
 	{
 		// cu_wiz_run1();
-		qc::cu_wiz_run1 ();
+		game::playFrame (G->cu_wiz_run1);
 		// return;
 		return;
 	}
@@ -730,144 +427,11 @@ void cu_wiz_side1 ()
 	// }
 }
 
-// copper/cu_m_wizard.qc:241
-void cu_wiz_side2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side2);
-	// void() cu_wiz_side2 =[ $hover2, cu_wiz_side3 ] {cu_ai_run(8);}
-	game::self ().state (1.0f, G->cu_wiz_side3);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:242
-void cu_wiz_side3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side3);
-	// void() cu_wiz_side3 =[ $hover3, cu_wiz_side4 ] {cu_ai_run(8);}
-	game::self ().state (2.0f, G->cu_wiz_side4);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:243
-void cu_wiz_side4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side4);
-	// void() cu_wiz_side4 =[ $hover4, cu_wiz_side5 ] {cu_ai_run(8);}
-	game::self ().state (3.0f, G->cu_wiz_side5);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:244
-void cu_wiz_side5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side5);
-	// void() cu_wiz_side5 =[ $hover5, cu_wiz_side6 ] {cu_ai_run(8);}
-	game::self ().state (4.0f, G->cu_wiz_side6);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:245
-void cu_wiz_side6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side6);
-	// void() cu_wiz_side6 =[ $hover6, cu_wiz_side7 ] {cu_ai_run(8);}
-	game::self ().state (5.0f, G->cu_wiz_side7);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:246
-void cu_wiz_side7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side7);
-	// void() cu_wiz_side7 =[ $hover7, cu_wiz_side8 ] {cu_ai_run(8);}
-	game::self ().state (6.0f, G->cu_wiz_side8);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:247
-void cu_wiz_side8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side8);
-	// void() cu_wiz_side8 =[ $hover8, cu_wiz_side9 ] {cu_ai_run(8);}
-	game::self ().state (7.0f, G->cu_wiz_side9);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:248
-void cu_wiz_side9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side9);
-	// void() cu_wiz_side9 =[ $hover9, cu_wiz_side10 ] {cu_ai_run(8);cu_Wiz_idlesound();}
-	game::self ().state (8.0f, G->cu_wiz_side10);
-	qc::cu_ai_run (8.0f);
-	qc::cu_Wiz_idlesound (game::self ());
-}
-
-// copper/cu_m_wizard.qc:249
-void cu_wiz_side10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side10);
-	// void() cu_wiz_side10 =[ $hover10, cu_wiz_side11 ] {cu_ai_run(8);}
-	game::self ().state (9.0f, G->cu_wiz_side11);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:250
-void cu_wiz_side11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side11);
-	// void() cu_wiz_side11 =[ $hover11, cu_wiz_side12 ] {cu_ai_run(8);}
-	game::self ().state (10.0f, G->cu_wiz_side12);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:251
-void cu_wiz_side12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side12);
-	// void() cu_wiz_side12 =[ $hover12, cu_wiz_side13 ] {cu_ai_run(8);}
-	game::self ().state (11.0f, G->cu_wiz_side13);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:252
-void cu_wiz_side13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side13);
-	// void() cu_wiz_side13 =[ $hover13, cu_wiz_side14 ] {cu_ai_run(8);}
-	game::self ().state (12.0f, G->cu_wiz_side14);
-	qc::cu_ai_run (8.0f);
-}
-
-// copper/cu_m_wizard.qc:253
-void cu_wiz_side14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side14);
-	// void() cu_wiz_side14 =[ $hover14, cu_wiz_side15 ] {cu_ai_run(8);}
-	game::self ().state (13.0f, G->cu_wiz_side15);
-	qc::cu_ai_run (8.0f);
-}
-
 // copper/cu_m_wizard.qc:254
-void cu_wiz_side15 ()
+static void cu_wiz_side15_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_side15);
 	// void() cu_wiz_side15 =[ $hover15, cu_wiz_side1 ] {cu_ai_run(8);
-	game::self ().state (14.0f, G->cu_wiz_side1);
 	qc::cu_ai_run (8.0f);
 	// if (!cu_enemy_vis)
 	if (!QI (G->cu_enemy_vis))
@@ -881,17 +445,15 @@ void cu_wiz_side15 ()
 }
 
 // copper/cu_m_wizard.qc:262
-void cu_wiz_run1 ()
+static void cu_wiz_run1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run1);
 	// void() cu_wiz_run1 =[ $fly1,  cu_wiz_run2 ] {
-	game::self ().state (15.0f, G->cu_wiz_run2);
 	// if (self.cu_attack_state == cu_AS_SLIDING)
 	if (E (G->self)->cu_attack_state == G->VR_ATT_DAGGER_)
 	{
 		// cu_wiz_side1();
-		qc::cu_wiz_side1 ();
+		game::playFrame (G->cu_wiz_side1);
 		// return;
 		return;
 	}
@@ -902,234 +464,11 @@ void cu_wiz_run1 ()
 	// }
 }
 
-// copper/cu_m_wizard.qc:271
-void cu_wiz_run2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run2);
-	// void() cu_wiz_run2 =[ $fly2,  cu_wiz_run3 ] {cu_ai_run(16);}
-	game::self ().state (16.0f, G->cu_wiz_run3);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:272
-void cu_wiz_run3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run3);
-	// void() cu_wiz_run3 =[ $fly3,  cu_wiz_run4 ] {cu_ai_run(16);}
-	game::self ().state (17.0f, G->cu_wiz_run4);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:273
-void cu_wiz_run4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run4);
-	// void() cu_wiz_run4 =[ $fly4,  cu_wiz_run5 ] {cu_ai_run(16);}
-	game::self ().state (18.0f, G->cu_wiz_run5);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:274
-void cu_wiz_run5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run5);
-	// void() cu_wiz_run5 =[ $fly5,  cu_wiz_run6 ] {cu_ai_run(16);}
-	game::self ().state (19.0f, G->cu_wiz_run6);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:275
-void cu_wiz_run6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run6);
-	// void() cu_wiz_run6 =[ $fly6,  cu_wiz_run7 ] {cu_ai_run(16);}
-	game::self ().state (20.0f, G->cu_wiz_run7);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:276
-void cu_wiz_run7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run7);
-	// void() cu_wiz_run7 =[ $fly7,  cu_wiz_run8 ] {cu_ai_run(16);}
-	game::self ().state (21.0f, G->cu_wiz_run8);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:277
-void cu_wiz_run8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run8);
-	// void() cu_wiz_run8 =[ $fly8,  cu_wiz_run9 ] {cu_ai_run(16);}
-	game::self ().state (22.0f, G->cu_wiz_run9);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:278
-void cu_wiz_run9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run9);
-	// void() cu_wiz_run9 =[ $fly9,  cu_wiz_run10 ] {cu_ai_run(16);}
-	game::self ().state (23.0f, G->cu_wiz_run10);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:279
-void cu_wiz_run10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run10);
-	// void() cu_wiz_run10 =[ $fly10,  cu_wiz_run11 ] {cu_ai_run(16);}
-	game::self ().state (24.0f, G->cu_wiz_run11);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:280
-void cu_wiz_run11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run11);
-	// void() cu_wiz_run11 =[ $fly11,  cu_wiz_run12 ] {cu_ai_run(16);}
-	game::self ().state (25.0f, G->cu_wiz_run12);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:281
-void cu_wiz_run12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run12);
-	// void() cu_wiz_run12 =[ $fly12,  cu_wiz_run13 ] {cu_ai_run(16);}
-	game::self ().state (26.0f, G->cu_wiz_run13);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:282
-void cu_wiz_run13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run13);
-	// void() cu_wiz_run13 =[ $fly13,  cu_wiz_run14 ] {cu_ai_run(16);}
-	game::self ().state (27.0f, G->cu_wiz_run14);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:283
-void cu_wiz_run14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_run14);
-	// void() cu_wiz_run14 =[ $fly14,  cu_wiz_run1 ] {cu_ai_run(16);}
-	game::self ().state (28.0f, G->cu_wiz_run1);
-	qc::cu_ai_run (16.0f);
-}
-
-// copper/cu_m_wizard.qc:285
-void cu_wiz_fast1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_fast1);
-	// void() cu_wiz_fast1 =[ $magatt1,  cu_wiz_fast2 ] {cu_ai_face();cu_Wiz_StartFast();}
-	self.state (29.0f, G->cu_wiz_fast2);
-	qc::cu_ai_face (self);
-	qc::cu_Wiz_StartFast (self);
-}
-
-// copper/cu_m_wizard.qc:286
-void cu_wiz_fast2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_fast2);
-	// void() cu_wiz_fast2 =[ $magatt2,  cu_wiz_fast3 ] {cu_ai_face();}
-	self.state (30.0f, G->cu_wiz_fast3);
-	qc::cu_ai_face (self);
-}
-
-// copper/cu_m_wizard.qc:287
-void cu_wiz_fast3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_fast3);
-	// void() cu_wiz_fast3 =[ $magatt3,  cu_wiz_fast4 ] {cu_ai_face();}
-	self.state (31.0f, G->cu_wiz_fast4);
-	qc::cu_ai_face (self);
-}
-
-// copper/cu_m_wizard.qc:288
-void cu_wiz_fast4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_fast4);
-	// void() cu_wiz_fast4 =[ $magatt4,  cu_wiz_fast5 ] {cu_ai_face();}
-	self.state (32.0f, G->cu_wiz_fast5);
-	qc::cu_ai_face (self);
-}
-
-// copper/cu_m_wizard.qc:289
-void cu_wiz_fast5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_fast5);
-	// void() cu_wiz_fast5 =[ $magatt5,  cu_wiz_fast6 ] {cu_ai_face();}
-	self.state (33.0f, G->cu_wiz_fast6);
-	qc::cu_ai_face (self);
-}
-
-// copper/cu_m_wizard.qc:290
-void cu_wiz_fast6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_fast6);
-	// void() cu_wiz_fast6 =[ $magatt6,  cu_wiz_fast7 ] {cu_ai_face();}
-	self.state (34.0f, G->cu_wiz_fast7);
-	qc::cu_ai_face (self);
-}
-
-// copper/cu_m_wizard.qc:291
-void cu_wiz_fast7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_fast7);
-	// void() cu_wiz_fast7 =[ $magatt7,  cu_wiz_fast8 ] {cu_ai_face();}
-	self.state (35.0f, G->cu_wiz_fast8);
-	qc::cu_ai_face (self);
-}
-
-// copper/cu_m_wizard.qc:292
-void cu_wiz_fast8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_fast8);
-	// void() cu_wiz_fast8 =[ $magatt8,  cu_wiz_fast9 ] {cu_ai_face();}
-	self.state (36.0f, G->cu_wiz_fast9);
-	qc::cu_ai_face (self);
-}
-
-// copper/cu_m_wizard.qc:293
-void cu_wiz_fast9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_fast9);
-	// void() cu_wiz_fast9 =[ $magatt10,  cu_wiz_fast10 ] {cu_ai_face();}
-	self.state (38.0f, G->cu_wiz_fast10);
-	qc::cu_ai_face (self);
-}
-
 // copper/cu_m_wizard.qc:294
-void cu_wiz_fast10 (Ent self)
+static void cu_wiz_fast10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_fast10);
 	// void() cu_wiz_fast10 =[ $magatt12,  cu_wiz_run1 ] {cu_ai_face();
-	self.state (40.0f, G->cu_wiz_run1);
 	qc::cu_ai_face (self);
 	// if (cu_skill == 3)
 	if (G->cu_skill == 3.0f)
@@ -1148,55 +487,12 @@ void cu_wiz_fast10 (Ent self)
 	// }
 }
 
-// copper/cu_m_wizard.qc:302
-void cu_wiz_pain1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_pain1);
-	// void() cu_wiz_pain1 =[ $pain1,  cu_wiz_pain2 ] {cu_ai_nop();cu_PainFinished(0.2);}
-	self.state (42.0f, G->cu_wiz_pain2);
-	qc::cu_ai_nop (self);
-	qc::cu_PainFinished (self, 0.200000003f);
-}
-
-// copper/cu_m_wizard.qc:303
-void cu_wiz_pain2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_pain2);
-	// void() cu_wiz_pain2 =[ $pain2,  cu_wiz_pain3 ] {cu_ai_nop();}
-	self.state (43.0f, G->cu_wiz_pain3);
-	qc::cu_ai_nop (self);
-}
-
-// copper/cu_m_wizard.qc:304
-void cu_wiz_pain3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_pain3);
-	// void() cu_wiz_pain3 =[ $pain3,  cu_wiz_pain4 ] {cu_ai_nop();}
-	self.state (44.0f, G->cu_wiz_pain4);
-	qc::cu_ai_nop (self);
-}
-
-// copper/cu_m_wizard.qc:305
-void cu_wiz_pain4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_pain4);
-	// void() cu_wiz_pain4 =[ $pain4,  cu_wiz_run1 ] {cu_ai_nop();}
-	self.state (45.0f, G->cu_wiz_run1);
-	qc::cu_ai_nop (self);
-}
-
 // copper/cu_m_wizard.qc:307
-void cu_wiz_death1 (Ent self)
+static void cu_wiz_death1_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_death1);
-	float t0;
 	// void() cu_wiz_death1 =[ $death1,  cu_wiz_death2 ] {
-	self.state (46.0f, G->cu_wiz_death2);
+	float t0;
 	// self.velocity_x = -200 + 400*random();
 	t0 = 400.0f * qbi::random ();
 	QSETF (self, fld::velocity_x, 819619, -200.0f + t0);
@@ -1213,69 +509,13 @@ void cu_wiz_death1 (Ent self)
 	// }
 }
 
-// copper/cu_m_wizard.qc:314
-void cu_wiz_death2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_death2);
-	// void() cu_wiz_death2 =[ $death2,  cu_wiz_death3 ] {}
-	game::self ().state (47.0f, G->cu_wiz_death3);
-}
-
 // copper/cu_m_wizard.qc:315
-void cu_wiz_death3 (Ent self)
+static void cu_wiz_death3_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_death3);
 	// void() cu_wiz_death3 =[ $death3,  cu_wiz_death4 ] {self.solid = cu_SOLID_NOT; self.flags = cu_not(self.flags, cu_FL_ONGROUND);}
-	self.state (48.0f, G->cu_wiz_death4);
 	self.set (&qfields::solid, 0.0f);
 	self.set (&qfields::flags, qc::cu_not (self->flags, G->FL_ONGROUND_));
-}
-
-// copper/cu_m_wizard.qc:316
-void cu_wiz_death4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_death4);
-	// void() cu_wiz_death4 =[ $death4,  cu_wiz_death5 ] {}
-	game::self ().state (49.0f, G->cu_wiz_death5);
-}
-
-// copper/cu_m_wizard.qc:317
-void cu_wiz_death5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_death5);
-	// void() cu_wiz_death5 =[ $death5,  cu_wiz_death6 ] {}
-	game::self ().state (50.0f, G->cu_wiz_death6);
-}
-
-// copper/cu_m_wizard.qc:320
-void cu_wiz_death6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_death6);
-	// void() cu_wiz_death6 =[ $death6,  cu_wiz_death7 ] {}
-	game::self ().state (51.0f, G->cu_wiz_death7);
-}
-
-// copper/cu_m_wizard.qc:321
-void cu_wiz_death7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_death7);
-	// void() cu_wiz_death7 =[ $death7,  cu_wiz_death8 ] {}
-	game::self ().state (52.0f, G->cu_wiz_death8);
-}
-
-// copper/cu_m_wizard.qc:322
-void cu_wiz_death8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_death8);
-	// void() cu_wiz_death8 =[ $death8,  cu_SUB_Null ] {}// deathvoidcheck(); }
-	game::self ().state (53.0f, G->cu_SUB_Null);
 }
 
 // copper/cu_m_wizard.qc:325
@@ -1292,7 +532,7 @@ void cu_wiz_die (Ent self)
 		return;
 	}
 	// cu_wiz_death1 ();
-	qc::cu_wiz_death1 (self);
+	game::playFrame (G->cu_wiz_death1, self);
 	// }
 }
 
@@ -1312,7 +552,7 @@ void cu_Wiz_Pain (Ent self, Ent, float cu_damage)
 		return;
 	}
 	// cu_wiz_pain1 ();
-	qc::cu_wiz_pain1 (self);
+	game::playFrame (G->cu_wiz_pain1, self);
 	// }
 }
 
@@ -1449,6 +689,108 @@ void cu_monster_wizard ()
 	qc::cu_monster_wizard_spawn ();
 	// }
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_cu_m_wizard[] = {
+	// copper/cu_m_wizard.qc:200
+	{fnum::cu_wiz_stand1, 0, fnum::cu_wiz_stand2, [] (Ent) { qc::cu_ai_stand (); }}, // $hover1
+	{fnum::cu_wiz_stand2, 1, fnum::cu_wiz_stand3, [] (Ent) { qc::cu_ai_stand (); }}, // $hover2
+	{fnum::cu_wiz_stand3, 2, fnum::cu_wiz_stand4, [] (Ent) { qc::cu_ai_stand (); }}, // $hover3
+	{fnum::cu_wiz_stand4, 3, fnum::cu_wiz_stand5, [] (Ent) { qc::cu_ai_stand (); }}, // $hover4
+	{fnum::cu_wiz_stand5, 4, fnum::cu_wiz_stand6, [] (Ent) { qc::cu_ai_stand (); }}, // $hover5
+	{fnum::cu_wiz_stand6, 5, fnum::cu_wiz_stand7, [] (Ent) { qc::cu_ai_stand (); }}, // $hover6
+	{fnum::cu_wiz_stand7, 6, fnum::cu_wiz_stand8, [] (Ent) { qc::cu_ai_stand (); }}, // $hover7
+	{fnum::cu_wiz_stand8, 7, fnum::cu_wiz_stand9, [] (Ent) { qc::cu_ai_stand (); }}, // $hover8
+	{fnum::cu_wiz_stand9, 8, fnum::cu_wiz_stand10, [] (Ent) { qc::cu_ai_stand (); }}, // $hover9
+	{fnum::cu_wiz_stand10, 9, fnum::cu_wiz_stand11, [] (Ent) { qc::cu_ai_stand (); }}, // $hover10
+	{fnum::cu_wiz_stand11, 10, fnum::cu_wiz_stand12, [] (Ent) { qc::cu_ai_stand (); }}, // $hover11
+	{fnum::cu_wiz_stand12, 11, fnum::cu_wiz_stand13, [] (Ent) { qc::cu_ai_stand (); }}, // $hover12
+	{fnum::cu_wiz_stand13, 12, fnum::cu_wiz_stand14, [] (Ent) { qc::cu_ai_stand (); }}, // $hover13
+	{fnum::cu_wiz_stand14, 13, fnum::cu_wiz_stand15, [] (Ent) { qc::cu_ai_stand (); }}, // $hover14
+	{fnum::cu_wiz_stand15, 14, fnum::cu_wiz_stand1, [] (Ent) { qc::cu_ai_stand (); }}, // $hover15
+
+	// copper/cu_m_wizard.qc:216
+	{fnum::cu_wiz_walk1, 0, fnum::cu_wiz_walk2, [] (Ent) { qc::cu_ai_walk (8.0f); qc::cu_Wiz_idlesound (game::self ()); }}, // $hover1
+	{fnum::cu_wiz_walk2, 1, fnum::cu_wiz_walk3, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover2
+	{fnum::cu_wiz_walk3, 2, fnum::cu_wiz_walk4, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover3
+	{fnum::cu_wiz_walk4, 3, fnum::cu_wiz_walk5, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover4
+	{fnum::cu_wiz_walk5, 4, fnum::cu_wiz_walk6, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover5
+	{fnum::cu_wiz_walk6, 5, fnum::cu_wiz_walk7, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover6
+	{fnum::cu_wiz_walk7, 6, fnum::cu_wiz_walk8, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover7
+	{fnum::cu_wiz_walk8, 7, fnum::cu_wiz_walk9, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover8
+	{fnum::cu_wiz_walk9, 8, fnum::cu_wiz_walk10, [] (Ent) { qc::cu_ai_walk (8.0f); qc::cu_Wiz_idlesound (game::self ()); }}, // $hover9
+	{fnum::cu_wiz_walk10, 9, fnum::cu_wiz_walk11, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover10
+	{fnum::cu_wiz_walk11, 10, fnum::cu_wiz_walk12, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover11
+	{fnum::cu_wiz_walk12, 11, fnum::cu_wiz_walk13, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover12
+	{fnum::cu_wiz_walk13, 12, fnum::cu_wiz_walk14, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover13
+	{fnum::cu_wiz_walk14, 13, fnum::cu_wiz_walk15, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover14
+	{fnum::cu_wiz_walk15, 14, fnum::cu_wiz_walk1, [] (Ent) { qc::cu_ai_walk (8.0f); }}, // $hover15
+
+	// copper/cu_m_wizard.qc:232
+	{fnum::cu_wiz_side1, 0, fnum::cu_wiz_side2, cu_wiz_side1_act}, // $hover1
+	{fnum::cu_wiz_side2, 1, fnum::cu_wiz_side3, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover2
+	{fnum::cu_wiz_side3, 2, fnum::cu_wiz_side4, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover3
+	{fnum::cu_wiz_side4, 3, fnum::cu_wiz_side5, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover4
+	{fnum::cu_wiz_side5, 4, fnum::cu_wiz_side6, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover5
+	{fnum::cu_wiz_side6, 5, fnum::cu_wiz_side7, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover6
+	{fnum::cu_wiz_side7, 6, fnum::cu_wiz_side8, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover7
+	{fnum::cu_wiz_side8, 7, fnum::cu_wiz_side9, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover8
+	{fnum::cu_wiz_side9, 8, fnum::cu_wiz_side10, [] (Ent) { qc::cu_ai_run (8.0f); qc::cu_Wiz_idlesound (game::self ()); }}, // $hover9
+	{fnum::cu_wiz_side10, 9, fnum::cu_wiz_side11, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover10
+	{fnum::cu_wiz_side11, 10, fnum::cu_wiz_side12, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover11
+	{fnum::cu_wiz_side12, 11, fnum::cu_wiz_side13, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover12
+	{fnum::cu_wiz_side13, 12, fnum::cu_wiz_side14, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover13
+	{fnum::cu_wiz_side14, 13, fnum::cu_wiz_side15, [] (Ent) { qc::cu_ai_run (8.0f); }}, // $hover14
+	{fnum::cu_wiz_side15, 14, fnum::cu_wiz_side1, cu_wiz_side15_act}, // $hover15
+
+	// copper/cu_m_wizard.qc:262
+	{fnum::cu_wiz_run1, 15, fnum::cu_wiz_run2, cu_wiz_run1_act}, // $fly1
+	{fnum::cu_wiz_run2, 16, fnum::cu_wiz_run3, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly2
+	{fnum::cu_wiz_run3, 17, fnum::cu_wiz_run4, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly3
+	{fnum::cu_wiz_run4, 18, fnum::cu_wiz_run5, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly4
+	{fnum::cu_wiz_run5, 19, fnum::cu_wiz_run6, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly5
+	{fnum::cu_wiz_run6, 20, fnum::cu_wiz_run7, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly6
+	{fnum::cu_wiz_run7, 21, fnum::cu_wiz_run8, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly7
+	{fnum::cu_wiz_run8, 22, fnum::cu_wiz_run9, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly8
+	{fnum::cu_wiz_run9, 23, fnum::cu_wiz_run10, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly9
+	{fnum::cu_wiz_run10, 24, fnum::cu_wiz_run11, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly10
+	{fnum::cu_wiz_run11, 25, fnum::cu_wiz_run12, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly11
+	{fnum::cu_wiz_run12, 26, fnum::cu_wiz_run13, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly12
+	{fnum::cu_wiz_run13, 27, fnum::cu_wiz_run14, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly13
+	{fnum::cu_wiz_run14, 28, fnum::cu_wiz_run1, [] (Ent) { qc::cu_ai_run (16.0f); }}, // $fly14
+
+	// copper/cu_m_wizard.qc:285
+	{fnum::cu_wiz_fast1, 29, fnum::cu_wiz_fast2, [] (Ent self) { qc::cu_ai_face (self); qc::cu_Wiz_StartFast (self); }}, // $magatt1
+	{fnum::cu_wiz_fast2, 30, fnum::cu_wiz_fast3, [] (Ent self) { qc::cu_ai_face (self); }}, // $magatt2
+	{fnum::cu_wiz_fast3, 31, fnum::cu_wiz_fast4, [] (Ent self) { qc::cu_ai_face (self); }}, // $magatt3
+	{fnum::cu_wiz_fast4, 32, fnum::cu_wiz_fast5, [] (Ent self) { qc::cu_ai_face (self); }}, // $magatt4
+	{fnum::cu_wiz_fast5, 33, fnum::cu_wiz_fast6, [] (Ent self) { qc::cu_ai_face (self); }}, // $magatt5
+	{fnum::cu_wiz_fast6, 34, fnum::cu_wiz_fast7, [] (Ent self) { qc::cu_ai_face (self); }}, // $magatt6
+	{fnum::cu_wiz_fast7, 35, fnum::cu_wiz_fast8, [] (Ent self) { qc::cu_ai_face (self); }}, // $magatt7
+	{fnum::cu_wiz_fast8, 36, fnum::cu_wiz_fast9, [] (Ent self) { qc::cu_ai_face (self); }}, // $magatt8
+	{fnum::cu_wiz_fast9, 38, fnum::cu_wiz_fast10, [] (Ent self) { qc::cu_ai_face (self); }}, // $magatt10
+	{fnum::cu_wiz_fast10, 40, fnum::cu_wiz_run1, cu_wiz_fast10_act}, // $magatt12
+
+	// copper/cu_m_wizard.qc:302
+	{fnum::cu_wiz_pain1, 42, fnum::cu_wiz_pain2, [] (Ent self) { qc::cu_ai_nop (self); qc::cu_PainFinished (self, 0.200000003f); }}, // $pain1
+	{fnum::cu_wiz_pain2, 43, fnum::cu_wiz_pain3, [] (Ent self) { qc::cu_ai_nop (self); }}, // $pain2
+	{fnum::cu_wiz_pain3, 44, fnum::cu_wiz_pain4, [] (Ent self) { qc::cu_ai_nop (self); }}, // $pain3
+	{fnum::cu_wiz_pain4, 45, fnum::cu_wiz_run1, [] (Ent self) { qc::cu_ai_nop (self); }}, // $pain4
+
+	// copper/cu_m_wizard.qc:307
+	{fnum::cu_wiz_death1, 46, fnum::cu_wiz_death2, cu_wiz_death1_act}, // $death1
+	{fnum::cu_wiz_death2, 47, fnum::cu_wiz_death3}, // $death2
+	{fnum::cu_wiz_death3, 48, fnum::cu_wiz_death4, cu_wiz_death3_act}, // $death3
+	{fnum::cu_wiz_death4, 49, fnum::cu_wiz_death5}, // $death4
+	{fnum::cu_wiz_death5, 50, fnum::cu_wiz_death6}, // $death5
+	{fnum::cu_wiz_death6, 51, fnum::cu_wiz_death7}, // $death6
+	{fnum::cu_wiz_death7, 52, fnum::cu_wiz_death8}, // $death7
+	{fnum::cu_wiz_death8, 53, fnum::cu_SUB_Null}, // $death8; deathvoidcheck(); }
+};
+// clang-format on
+extern const game::FrameTable cu_m_wizard_frames {frames_cu_m_wizard, (int)Q_COUNTOF (frames_cu_m_wizard)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -1492,492 +834,6 @@ void cu_Wiz_idlesound ()
 {
 	float* const qg = qcvm->globals;
 	qc::cu_Wiz_idlesound (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand1 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand2 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand3 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand4 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand5 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand6 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand7 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand8 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand9 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand10 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand11 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand12 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand13 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand14 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_stand15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_stand15 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk1 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk2 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk3 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk4 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk5 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk6 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk7 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk8 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk9 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk10 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk11 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk12 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk13 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk14 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_walk15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_walk15 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side1 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side2 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side3 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side4 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side5 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side6 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side7 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side8 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side9 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side10 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side11 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side12 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side13 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side14 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_side15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_side15 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run1 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run2 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run3 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run4 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run5 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run6 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run7 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run8 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run9 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run10 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run11 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run12 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run13 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_run14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_run14 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_fast1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_fast1 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_fast2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_fast2 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_fast3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_fast3 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_fast4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_fast4 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_fast5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_fast5 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_fast6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_fast6 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_fast7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_fast7 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_fast8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_fast8 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_fast9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_fast9 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_fast10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_fast10 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_pain1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_pain1 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_pain2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_pain2 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_pain3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_pain3 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_pain4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_pain4 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_death1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_death1 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_death2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_death2 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_death3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_death3 (game::self ());
-	QCPP_DONEG ();
-}
-void cu_wiz_death4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_death4 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_death5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_death5 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_death6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_death6 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_death7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_death7 ();
-	QCPP_DONEG ();
-}
-void cu_wiz_death8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_wiz_death8 ();
 	QCPP_DONEG ();
 }
 void cu_wiz_die ()

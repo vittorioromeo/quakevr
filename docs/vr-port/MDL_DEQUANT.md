@@ -20,7 +20,7 @@ header comment is the design) and, for the rigged monsters, `vr_animsmooth.cpp`.
   +/- half a byte step of every stored value (projected accelerated gradient, FISTA with adaptive restart; stops when no
   value moves 0.001 step). Still vertices are skipped.
 - Some models have no usable frame names. Misc/quakevr/game_frames.py derives their candidate
-  animation loops from QCPP_STATE chains. Each function naming a model and a loop counts once.
+  animation loops from the game's frame tables. Each function naming a model and a loop counts once.
   A candidate needs more than half the votes of that loop's most frequently named model and
   at least three consecutive frames in cyclic order. The loader checks the actual single poses
   and frame names, then accepts non-overlapping matches in descending vote order. This works

@@ -24,102 +24,20 @@ struct qgv_orig_mon_fish
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[4476];
 	game::Fn fish_die; // 5110
-	int _5111[405];
+	game::Fn f_death1; // 5111
+	int _5112[404];
 	game::Fn SUB_Remove; // 5516
 	int _5517[13356];
 	game::Fn f_stand1; // 18873
-	game::Fn f_stand2; // 18874
-	game::Fn f_stand3; // 18875
-	game::Fn f_stand4; // 18876
-	game::Fn f_stand5; // 18877
-	game::Fn f_stand6; // 18878
-	game::Fn f_stand7; // 18879
-	game::Fn f_stand8; // 18880
-	game::Fn f_stand9; // 18881
-	game::Fn f_stand10; // 18882
-	game::Fn f_stand11; // 18883
-	game::Fn f_stand12; // 18884
-	game::Fn f_stand13; // 18885
-	game::Fn f_stand14; // 18886
-	game::Fn f_stand15; // 18887
-	game::Fn f_stand16; // 18888
-	game::Fn f_stand17; // 18889
-	game::Fn f_stand18; // 18890
+	int _18874[17];
 	game::Fn f_walk1; // 18891
-	game::Fn f_walk2; // 18892
-	game::Fn f_walk3; // 18893
-	game::Fn f_walk4; // 18894
-	game::Fn f_walk5; // 18895
-	game::Fn f_walk6; // 18896
-	game::Fn f_walk7; // 18897
-	game::Fn f_walk8; // 18898
-	game::Fn f_walk9; // 18899
-	game::Fn f_walk10; // 18900
-	game::Fn f_walk11; // 18901
-	game::Fn f_walk12; // 18902
-	game::Fn f_walk13; // 18903
-	game::Fn f_walk14; // 18904
-	game::Fn f_walk15; // 18905
-	game::Fn f_walk16; // 18906
-	game::Fn f_walk17; // 18907
-	game::Fn f_walk18; // 18908
+	int _18892[17];
 	game::Fn f_run1; // 18909
-	game::Fn f_run2; // 18910
-	game::Fn f_run3; // 18911
-	game::Fn f_run4; // 18912
-	game::Fn f_run5; // 18913
-	game::Fn f_run6; // 18914
-	game::Fn f_run7; // 18915
-	game::Fn f_run8; // 18916
-	game::Fn f_run9; // 18917
-	int _18918[1];
+	int _18910[9];
 	game::Fn f_attack1; // 18919
-	game::Fn f_attack2; // 18920
-	game::Fn f_attack3; // 18921
-	game::Fn f_attack4; // 18922
-	game::Fn f_attack5; // 18923
-	game::Fn f_attack6; // 18924
-	game::Fn f_attack7; // 18925
-	game::Fn f_attack8; // 18926
-	game::Fn f_attack9; // 18927
-	game::Fn f_attack10; // 18928
-	game::Fn f_attack11; // 18929
-	game::Fn f_attack12; // 18930
-	game::Fn f_attack13; // 18931
-	game::Fn f_attack14; // 18932
-	game::Fn f_attack15; // 18933
-	game::Fn f_attack16; // 18934
-	game::Fn f_attack17; // 18935
-	game::Fn f_attack18; // 18936
-	game::Fn f_death2; // 18937
-	game::Fn f_death3; // 18938
-	game::Fn f_death4; // 18939
-	game::Fn f_death5; // 18940
-	game::Fn f_death6; // 18941
-	game::Fn f_death7; // 18942
-	game::Fn f_death8; // 18943
-	game::Fn f_death9; // 18944
-	game::Fn f_death10; // 18945
-	game::Fn f_death11; // 18946
-	game::Fn f_death12; // 18947
-	game::Fn f_death13; // 18948
-	game::Fn f_death14; // 18949
-	game::Fn f_death15; // 18950
-	game::Fn f_death16; // 18951
-	game::Fn f_death17; // 18952
-	game::Fn f_death18; // 18953
-	game::Fn f_death19; // 18954
-	game::Fn f_death20; // 18955
-	game::Fn f_death21; // 18956
-	int _18957[1];
-	game::Fn f_pain2; // 18958
-	game::Fn f_pain3; // 18959
-	game::Fn f_pain4; // 18960
-	game::Fn f_pain5; // 18961
-	game::Fn f_pain6; // 18962
-	game::Fn f_pain7; // 18963
-	game::Fn f_pain8; // 18964
-	game::Fn f_pain9; // 18965
+	int _18920[37];
+	game::Fn f_pain1; // 18957
+	int _18958[8];
 	game::Fn fish_pain; // 18966
 	int _18967[3100];
 	game::Fn fish_start; // 22067

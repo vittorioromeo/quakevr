@@ -832,7 +832,7 @@ void cu_W_ResetWeaponState (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_ResetWeaponState);
 	// cu_player_run ();  // get out of any weapon firing states
-	qc::cu_player_run (self);
+	game::playFrame (G->cu_player_run, self);
 	// self.lip = 0; // reset nailgun barrel cycle
 	self.set (&qfields::lip, 0.0f);
 	// self.weaponframe = 0;
@@ -996,7 +996,7 @@ void cu_W_Attack ()
 	if (E (G->self)->weapon == G->TRUE_)
 	{
 		// cu_player_shot1 ();
-		qc::cu_player_shot1 (game::self ());
+		game::playFrame (G->cu_player_shot1);
 		// cu_W_FireShotgun ();
 		qc::cu_W_FireShotgun ();
 		// }
@@ -1006,7 +1006,7 @@ void cu_W_Attack ()
 	if (E (G->self)->weapon == G->VR_ATT_DAGGER_)
 	{
 		// cu_player_shot1 ();
-		qc::cu_player_shot1 (game::self ());
+		game::playFrame (G->cu_player_shot1);
 		// cu_W_FireSuperShotgun ();
 		qc::cu_W_FireSuperShotgun ();
 		// }
@@ -1026,7 +1026,7 @@ void cu_W_Attack ()
 	if (E (G->self)->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// cu_player_rocket1();
-		qc::cu_player_rocket1 (game::self ());
+		game::playFrame (G->cu_player_rocket1);
 		// cu_W_FireGrenade();
 		qc::cu_W_FireGrenade (game::self ());
 		// }
@@ -1036,7 +1036,7 @@ void cu_W_Attack ()
 	if (E (G->self)->weapon == G->FL_MONSTER_)
 	{
 		// cu_player_rocket1();
-		qc::cu_player_rocket1 (game::self ());
+		game::playFrame (G->cu_player_rocket1);
 		// cu_W_FireRocket();
 		qc::cu_W_FireRocket (game::self ());
 		// }
@@ -1046,7 +1046,7 @@ void cu_W_Attack ()
 	if (E (G->self)->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
 	{
 		// cu_player_light1();
-		qc::cu_player_light1 ();
+		game::playFrame (G->cu_player_light1);
 		// self.cu_attack_finished = time + 0.1;
 		game::self ().set (&qfields::cu_attack_finished, G->time + 0.100000001f);
 		// sound (self, cu_CHAN_AUTO, "weapons/lstart.wav", 1, cu_ATTN_NORM);

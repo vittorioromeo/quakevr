@@ -78,92 +78,30 @@ struct qgv_ad_ad_mon_gargoyle
 	game::Fn ad_GargoyleCheckAttack; // 26634
 	int _26635[5413];
 	game::Fn ad_garg_idle1; // 32048
-	game::Fn ad_garg_idle2; // 32049
-	game::Fn ad_garg_idle3; // 32050
-	game::Fn ad_garg_idle4; // 32051
-	game::Fn ad_garg_idle5; // 32052
-	game::Fn ad_garg_idle6; // 32053
-	game::Fn ad_garg_idle7; // 32054
-	game::Fn ad_garg_idle8; // 32055
-	game::Fn ad_garg_idle9; // 32056
-	game::Fn ad_garg_idle10; // 32057
+	int _32049[9];
 	game::Fn ad_garg_walk1; // 32058
-	game::Fn ad_garg_walk2; // 32059
-	game::Fn ad_garg_walk3; // 32060
-	game::Fn ad_garg_walk4; // 32061
-	game::Fn ad_garg_walk5; // 32062
-	game::Fn ad_garg_walk6; // 32063
-	game::Fn ad_garg_walk7; // 32064
-	game::Fn ad_garg_walk8; // 32065
-	game::Fn ad_garg_walk9; // 32066
-	game::Fn ad_garg_walk10; // 32067
+	int _32059[9];
 	game::Fn ad_garg_run1; // 32068
-	game::Fn ad_garg_run2; // 32069
-	game::Fn ad_garg_run3; // 32070
-	game::Fn ad_garg_run4; // 32071
-	game::Fn ad_garg_run5; // 32072
-	game::Fn ad_garg_run6; // 32073
-	game::Fn ad_garg_run7; // 32074
-	game::Fn ad_garg_run8; // 32075
-	game::Fn ad_garg_run9; // 32076
-	game::Fn ad_garg_run10; // 32077
+	int _32069[9];
 	game::Fn ad_garg_fbthrow; // 32078
 	int _32079[1];
 	game::Fn ad_garg_fire1; // 32080
-	game::Fn ad_garg_fire2; // 32081
-	game::Fn ad_garg_fire3; // 32082
-	game::Fn ad_garg_fire4; // 32083
-	game::Fn ad_garg_fire5; // 32084
-	game::Fn ad_garg_fire6; // 32085
-	game::Fn ad_garg_fire7; // 32086
-	game::Fn ad_garg_fire8; // 32087
-	game::Fn ad_garg_fire9; // 32088
-	game::Fn ad_garg_fire10; // 32089
+	int _32081[9];
 	game::Fn ad_garg_perch1; // 32090
-	game::Fn ad_garg_perch2; // 32091
-	game::Fn ad_garg_perch3; // 32092
-	game::Fn ad_garg_perch4; // 32093
-	game::Fn ad_garg_perch5; // 32094
-	game::Fn ad_garg_perch6; // 32095
-	game::Fn ad_garg_perch7; // 32096
-	game::Fn ad_garg_perch8; // 32097
-	game::Fn ad_garg_perch9; // 32098
-	game::Fn ad_garg_perch10; // 32099
-	game::Fn ad_garg_perch11; // 32100
-	game::Fn ad_garg_perch12; // 32101
-	int _32102[1];
-	game::Fn ad_garg_wakeup2; // 32103
-	game::Fn ad_garg_wakeup3; // 32104
-	game::Fn ad_garg_wakeup4; // 32105
-	game::Fn ad_garg_wakeup5; // 32106
-	game::Fn ad_garg_wakeup6; // 32107
+	int _32091[11];
+	game::Fn ad_garg_wakeup1; // 32102
+	int _32103[5];
 	game::Fn ad_gargoyle_wakeup; // 32108
 	game::Fn ad_gargoyle_statue; // 32109
-	int _32110[2];
-	game::Fn ad_gargoyle_grow2; // 32112
-	game::Fn ad_gargoyle_grow3; // 32113
-	game::Fn ad_gargoyle_grow4; // 32114
-	game::Fn ad_gargoyle_grow5; // 32115
-	game::Fn ad_gargoyle_grow6; // 32116
-	game::Fn ad_gargoyle_grow7; // 32117
-	game::Fn ad_gargoyle_grow8; // 32118
-	game::Fn ad_gargoyle_grow9; // 32119
-	game::Fn ad_gargoyle_grow10; // 32120
+	int _32110[1];
+	game::Fn ad_gargoyle_grow1; // 32111
+	int _32112[9];
 	game::Fn ad_gargoyle_grow; // 32121
-	int _32122[1];
-	game::Fn ad_garg_pain2; // 32123
-	game::Fn ad_garg_pain3; // 32124
-	game::Fn ad_garg_pain4; // 32125
-	game::Fn ad_garg_pain5; // 32126
+	game::Fn ad_garg_pain1; // 32122
+	int _32123[4];
 	game::Fn ad_garg_pain; // 32127
-	int _32128[1];
-	game::Fn ad_garg_death2; // 32129
-	game::Fn ad_garg_death3; // 32130
-	game::Fn ad_garg_death4; // 32131
-	game::Fn ad_garg_death5; // 32132
-	game::Fn ad_garg_death6; // 32133
-	game::Fn ad_garg_death7; // 32134
-	game::Fn ad_garg_death8; // 32135
+	game::Fn ad_garg_death1; // 32128
+	int _32129[7];
 	game::Fn ad_garg_die; // 32136
 	game::Fn ad_setup_gargoyle; // 32137
 };

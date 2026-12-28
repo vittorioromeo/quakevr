@@ -81,35 +81,12 @@ struct qgv_ad_ad_mon_bossxxchthon
 	game::Fn ad_xxchthon_shakeframe; // 35180
 	game::Fn ad_xxchthon_shake; // 35181
 	game::Fn ad_xxchthon_pain; // 35182
-	int _35183[1];
-	game::Fn ad_xxchthon_explode; // 35184
-	int _35185[2];
-	game::Fn ad_xxchthon_death2; // 35187
-	game::Fn ad_xxchthon_death3; // 35188
-	game::Fn ad_xxchthon_death4; // 35189
-	game::Fn ad_xxchthon_death5; // 35190
-	game::Fn ad_xxchthon_death6; // 35191
-	game::Fn ad_xxchthon_death7; // 35192
-	game::Fn ad_xxchthon_death8; // 35193
-	game::Fn ad_xxchthon_death9; // 35194
+	int _35183[3];
+	game::Fn ad_xxchthon_death1; // 35186
+	int _35187[8];
 	game::Fn ad_xxchthon_die; // 35195
-	int _35196[1];
-	game::Fn ad_xxchthon_rise2; // 35197
-	game::Fn ad_xxchthon_rise3; // 35198
-	game::Fn ad_xxchthon_rise4; // 35199
-	game::Fn ad_xxchthon_rise5; // 35200
-	game::Fn ad_xxchthon_rise6; // 35201
-	game::Fn ad_xxchthon_rise7; // 35202
-	game::Fn ad_xxchthon_rise8; // 35203
-	game::Fn ad_xxchthon_rise9; // 35204
-	game::Fn ad_xxchthon_rise10; // 35205
-	game::Fn ad_xxchthon_rise11; // 35206
-	game::Fn ad_xxchthon_rise12; // 35207
-	game::Fn ad_xxchthon_rise13; // 35208
-	game::Fn ad_xxchthon_rise14; // 35209
-	game::Fn ad_xxchthon_rise15; // 35210
-	game::Fn ad_xxchthon_rise16; // 35211
-	game::Fn ad_xxchthon_rise17; // 35212
+	game::Fn ad_xxchthon_rise1; // 35196
+	int _35197[16];
 	game::Fn ad_xxchthon_awake; // 35213
 };
 

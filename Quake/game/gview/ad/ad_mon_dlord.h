@@ -55,120 +55,30 @@ struct qgv_ad_ad_mon_dlord
 	game::Fn ad_DLordCheckAttack; // 26643
 	int _26644[4336];
 	game::Fn ad_dlord_stand1; // 30980
-	game::Fn ad_dlord_stand2; // 30981
-	game::Fn ad_dlord_stand3; // 30982
-	game::Fn ad_dlord_stand4; // 30983
-	game::Fn ad_dlord_stand5; // 30984
-	game::Fn ad_dlord_stand6; // 30985
-	game::Fn ad_dlord_stand7; // 30986
-	game::Fn ad_dlord_stand8; // 30987
-	game::Fn ad_dlord_stand9; // 30988
+	int _30981[8];
 	game::Fn ad_dlord_walk1; // 30989
-	game::Fn ad_dlord_walk2; // 30990
-	game::Fn ad_dlord_walk3; // 30991
-	game::Fn ad_dlord_walk4; // 30992
-	game::Fn ad_dlord_walk5; // 30993
-	game::Fn ad_dlord_walk6; // 30994
-	game::Fn ad_dlord_walk7; // 30995
-	game::Fn ad_dlord_walk8; // 30996
-	game::Fn ad_dlord_walk9; // 30997
-	game::Fn ad_dlord_walk10; // 30998
-	game::Fn ad_dlord_walk11; // 30999
-	game::Fn ad_dlord_walk12; // 31000
-	game::Fn ad_dlord_walk13; // 31001
-	game::Fn ad_dlord_walk14; // 31002
-	game::Fn ad_dlord_walk15; // 31003
-	game::Fn ad_dlord_walk16; // 31004
-	game::Fn ad_dlord_walk17; // 31005
-	game::Fn ad_dlord_walk18; // 31006
-	game::Fn ad_dlord_walk19; // 31007
-	game::Fn ad_dlord_walk20; // 31008
+	int _30990[19];
 	game::Fn ad_dlord_slow1; // 31009
 	game::Fn ad_dlord_fast1; // 31010
-	int _31011[1];
-	game::Fn ad_dlord_slow2; // 31012
-	game::Fn ad_dlord_slow3; // 31013
-	game::Fn ad_dlord_slow4; // 31014
-	game::Fn ad_dlord_slow5; // 31015
-	game::Fn ad_dlord_slow6; // 31016
-	game::Fn ad_dlord_slow7; // 31017
-	game::Fn ad_dlord_slow8; // 31018
-	game::Fn ad_dlord_slow9; // 31019
-	game::Fn ad_dlord_slow10; // 31020
-	game::Fn ad_dlord_slow11; // 31021
-	game::Fn ad_dlord_slow12; // 31022
-	game::Fn ad_dlord_slow13; // 31023
-	game::Fn ad_dlord_slow14; // 31024
-	game::Fn ad_dlord_slow15; // 31025
-	game::Fn ad_dlord_slow16; // 31026
-	game::Fn ad_dlord_slow17; // 31027
-	game::Fn ad_dlord_slow18; // 31028
-	game::Fn ad_dlord_slow19; // 31029
-	game::Fn ad_dlord_slow20; // 31030
-	game::Fn ad_dlord_fast2; // 31031
-	game::Fn ad_dlord_fast3; // 31032
-	game::Fn ad_dlord_fast4; // 31033
-	game::Fn ad_dlord_fast5; // 31034
-	game::Fn ad_dlord_fast6; // 31035
-	game::Fn ad_dlord_fast7; // 31036
-	game::Fn ad_dlord_fast8; // 31037
-	int _31038[1];
+	int _31011[28];
 	game::Fn ad_dlord_magica1; // 31039
-	game::Fn ad_dlord_magica2; // 31040
-	game::Fn ad_dlord_magica3; // 31041
-	game::Fn ad_dlord_magica4; // 31042
-	game::Fn ad_dlord_magica5; // 31043
-	game::Fn ad_dlord_magica6; // 31044
+	int _31040[5];
 	game::Fn ad_dlord_magica7; // 31045
-	game::Fn ad_dlord_magica8; // 31046
-	game::Fn ad_dlord_magica9; // 31047
-	game::Fn ad_dlord_magica10; // 31048
-	game::Fn ad_dlord_magica11; // 31049
-	game::Fn ad_dlord_magica12; // 31050
-	game::Fn ad_dlord_magica13; // 31051
-	game::Fn ad_dlord_magica14; // 31052
+	int _31046[7];
 	game::Fn ad_dlord_spike_think; // 31053
 	int _31054[1];
 	game::Fn ad_dlord_magicb1; // 31055
-	game::Fn ad_dlord_magicb2; // 31056
-	game::Fn ad_dlord_magicb3; // 31057
-	game::Fn ad_dlord_magicb4; // 31058
-	game::Fn ad_dlord_magicb5; // 31059
-	game::Fn ad_dlord_magicb6; // 31060
-	game::Fn ad_dlord_magicb7; // 31061
+	int _31056[6];
 	game::Fn ad_dlord_magicb8; // 31062
 	game::Fn ad_dlord_magicb9; // 31063
-	game::Fn ad_dlord_magicb10; // 31064
-	game::Fn ad_dlord_magicb11; // 31065
-	game::Fn ad_dlord_magicb12; // 31066
-	game::Fn ad_dlord_magicb13; // 31067
-	int _31068[1];
-	game::Fn ad_dlord_pain2; // 31069
-	game::Fn ad_dlord_pain3; // 31070
-	game::Fn ad_dlord_pain4; // 31071
-	game::Fn ad_dlord_pain5; // 31072
+	int _31064[4];
+	game::Fn ad_dlord_pain1; // 31068
+	int _31069[4];
 	game::Fn ad_dlord_pain; // 31073
-	int _31074[1];
-	game::Fn ad_dlord_die2; // 31075
-	game::Fn ad_dlord_die3; // 31076
-	game::Fn ad_dlord_die4; // 31077
-	game::Fn ad_dlord_die5; // 31078
-	game::Fn ad_dlord_die6; // 31079
-	game::Fn ad_dlord_die7; // 31080
-	game::Fn ad_dlord_die8; // 31081
-	game::Fn ad_dlord_die9; // 31082
-	game::Fn ad_dlord_die10; // 31083
-	game::Fn ad_dlord_die11; // 31084
-	game::Fn ad_dlord_die12; // 31085
-	int _31086[1];
-	game::Fn ad_dlord_dieb2; // 31087
-	game::Fn ad_dlord_dieb3; // 31088
-	game::Fn ad_dlord_dieb4; // 31089
-	game::Fn ad_dlord_dieb5; // 31090
-	game::Fn ad_dlord_dieb6; // 31091
-	game::Fn ad_dlord_dieb7; // 31092
-	game::Fn ad_dlord_dieb8; // 31093
-	game::Fn ad_dlord_dieb9; // 31094
+	game::Fn ad_dlord_die1; // 31074
+	int _31075[11];
+	game::Fn ad_dlord_dieb1; // 31086
+	int _31087[8];
 	game::Fn ad_dlord_die; // 31095
 };
 

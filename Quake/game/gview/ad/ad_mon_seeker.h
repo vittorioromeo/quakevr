@@ -90,10 +90,7 @@ struct qgv_ad_ad_mon_seeker
 	game::Fn ad_SeekerCheckAttack; // 26613
 	int _26614[6883];
 	game::Fn ad_seek_sparks_fade1; // 33497
-	game::Fn ad_seek_sparks_fade2; // 33498
-	game::Fn ad_seek_sparks_fade3; // 33499
-	game::Fn ad_seek_sparks_fade4; // 33500
-	int _33501[5];
+	int _33498[8];
 	game::Fn ad_seek_standframe; // 33506
 	game::Fn ad_seek_stand; // 33507
 	game::Fn ad_seek_walkframe; // 33508
@@ -101,16 +98,7 @@ struct qgv_ad_ad_mon_seeker
 	game::Fn ad_seek_run; // 33510
 	int _33511[1];
 	game::Fn ad_seek_melee1; // 33512
-	game::Fn ad_seek_melee2; // 33513
-	game::Fn ad_seek_melee3; // 33514
-	game::Fn ad_seek_melee4; // 33515
-	game::Fn ad_seek_melee5; // 33516
-	game::Fn ad_seek_melee6; // 33517
-	game::Fn ad_seek_melee7; // 33518
-	game::Fn ad_seek_melee8; // 33519
-	game::Fn ad_seek_melee9; // 33520
-	game::Fn ad_seek_melee10; // 33521
-	int _33522[1];
+	int _33513[10];
 	game::Fn ad_seek_fireframe; // 33523
 	game::Fn ad_seek_fire; // 33524
 	int _33525[1];

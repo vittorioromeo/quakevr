@@ -186,6 +186,25 @@ private:
 	const int depth_;
 };
 
+// A frame function (QuakeC's `void() army_run2 = [$run2, army_run3] {ai_run(15);};`) is a row of its file's table, `static
+// constexpr game::Frame frames_<file>[]`: playing it shows `frame`, thinks `next` 0.1 s later and does `action` (nullptr:
+// nothing). Its game_table.cpp row names the table: `{"army_run2", &qct::frameStep, qc::<file>_frames}`. A think is set to it as to any function
+// (`self.set (&qfields::think, G->army_run2)`); called at once it is `game::playFrame (G->army_run2)`.
+struct Frame
+{
+	int fn; // its number (fnum::)
+	float frame; // the model's
+	int next; // the next one's number
+	void (*action) (Ent self) = nullptr;
+};
+struct FrameTable // a file's
+{
+	const Frame* frames;
+	int count;
+};
+const Frame* findFrame (int fn); // nullptr: not a frame function (game_table.cpp)
+void playFrame (Fn fn, Ent self = game::self ());
+
 // The element of a QuakeC array (a member of the globals: `float ad_mapvar[6]`) that a float index names: cut to a whole
 // number; outside [0, size) the game stops with an error, as QuakeC's arrays did. A table of mixed types is read by its
 // offset: `F (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 767))`.

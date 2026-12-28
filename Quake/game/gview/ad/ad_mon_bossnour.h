@@ -110,111 +110,30 @@ struct qgv_ad_ad_mon_bossnour
 	int _25231[10459];
 	game::Fn ad_NourCheckAttack; // 35690
 	game::Fn ad_nour_stand1; // 35691
-	game::Fn ad_nour_stand2; // 35692
-	game::Fn ad_nour_stand3; // 35693
-	game::Fn ad_nour_stand4; // 35694
-	game::Fn ad_nour_stand5; // 35695
-	game::Fn ad_nour_stand6; // 35696
-	game::Fn ad_nour_stand7; // 35697
-	game::Fn ad_nour_stand8; // 35698
-	game::Fn ad_nour_stand9; // 35699
-	game::Fn ad_nour_stand10; // 35700
-	game::Fn ad_nour_stand11; // 35701
+	int _35692[10];
 	game::Fn ad_nour_walk1; // 35702
-	game::Fn ad_nour_walk2; // 35703
-	game::Fn ad_nour_walk3; // 35704
-	game::Fn ad_nour_walk4; // 35705
-	game::Fn ad_nour_walk5; // 35706
-	game::Fn ad_nour_walk6; // 35707
-	game::Fn ad_nour_walk7; // 35708
-	game::Fn ad_nour_walk8; // 35709
-	game::Fn ad_nour_walk9; // 35710
-	game::Fn ad_nour_walk10; // 35711
-	game::Fn ad_nour_walk11; // 35712
+	int _35703[10];
 	game::Fn ad_nour_slideframe; // 35713
 	game::Fn ad_nour_slide1; // 35714
 	game::Fn ad_nour_runframe; // 35715
 	game::Fn ad_nour_run1; // 35716
 	int _35717[4];
 	game::Fn ad_nour_atta1; // 35721
-	game::Fn ad_nour_atta2; // 35722
-	game::Fn ad_nour_atta3; // 35723
-	game::Fn ad_nour_atta4; // 35724
-	game::Fn ad_nour_atta5; // 35725
-	game::Fn ad_nour_atta6; // 35726
-	game::Fn ad_nour_atta7; // 35727
-	game::Fn ad_nour_atta8; // 35728
-	game::Fn ad_nour_atta9; // 35729
-	game::Fn ad_nour_atta10; // 35730
-	game::Fn ad_nour_atta11; // 35731
-	int _35732[2];
+	int _35722[12];
 	game::Fn ad_nour_attb1; // 35734
-	game::Fn ad_nour_attb2; // 35735
-	game::Fn ad_nour_attb3; // 35736
-	game::Fn ad_nour_attb4; // 35737
-	game::Fn ad_nour_attb5; // 35738
-	game::Fn ad_nour_attb6; // 35739
-	game::Fn ad_nour_attb7; // 35740
-	game::Fn ad_nour_attb8; // 35741
-	game::Fn ad_nour_attb9; // 35742
-	game::Fn ad_nour_attb10; // 35743
-	game::Fn ad_nour_attb11; // 35744
-	game::Fn ad_nour_attb12; // 35745
-	game::Fn ad_nour_attb13; // 35746
-	game::Fn ad_nour_attb14; // 35747
-	game::Fn ad_nour_attb15; // 35748
-	game::Fn ad_nour_attb16; // 35749
-	game::Fn ad_nour_attb17; // 35750
+	int _35735[16];
 	game::Fn ad_Spawn_NourFog; // 35751
 	int _35752[3];
 	game::Fn ad_nour_attc1; // 35755
-	game::Fn ad_nour_attc2; // 35756
-	game::Fn ad_nour_attc3; // 35757
-	game::Fn ad_nour_attc4; // 35758
-	game::Fn ad_nour_attc5; // 35759
-	game::Fn ad_nour_attc6; // 35760
-	game::Fn ad_nour_attc7; // 35761
-	game::Fn ad_nour_attc8; // 35762
-	game::Fn ad_nour_attc9; // 35763
-	game::Fn ad_nour_attc10; // 35764
-	game::Fn ad_nour_attc11; // 35765
-	game::Fn ad_nour_attc12; // 35766
-	game::Fn ad_nour_attc13; // 35767
-	game::Fn ad_nour_attc14; // 35768
-	game::Fn ad_nour_attc15; // 35769
-	game::Fn ad_nour_attc16; // 35770
-	game::Fn ad_nour_attc17; // 35771
-	game::Fn ad_nour_attc18; // 35772
-	game::Fn ad_nour_attc19; // 35773
-	game::Fn ad_nour_attc20; // 35774
-	game::Fn ad_nour_attc21; // 35775
-	game::Fn ad_nour_attc22; // 35776
-	game::Fn ad_nour_attc23; // 35777
-	int _35778[1];
-	game::Fn ad_nour_paina2; // 35779
-	game::Fn ad_nour_paina3; // 35780
-	game::Fn ad_nour_paina4; // 35781
-	game::Fn ad_nour_paina5; // 35782
-	game::Fn ad_nour_paina6; // 35783
-	int _35784[1];
-	game::Fn ad_nour_painb2; // 35785
-	game::Fn ad_nour_painb3; // 35786
-	game::Fn ad_nour_painb4; // 35787
-	game::Fn ad_nour_painb5; // 35788
-	game::Fn ad_nour_painb6; // 35789
-	game::Fn ad_nour_painb7; // 35790
-	game::Fn ad_nour_painb8; // 35791
-	game::Fn ad_nour_painb9; // 35792
+	int _35756[22];
+	game::Fn ad_nour_paina1; // 35778
+	int _35779[5];
+	game::Fn ad_nour_painb1; // 35784
+	int _35785[8];
 	game::Fn ad_nour_pain; // 35793
-	int _35794[2];
-	game::Fn ad_nour_die2; // 35796
-	game::Fn ad_nour_die3; // 35797
-	game::Fn ad_nour_die4; // 35798
-	game::Fn ad_nour_die5; // 35799
-	game::Fn ad_nour_die6; // 35800
-	game::Fn ad_nour_die7; // 35801
-	game::Fn ad_nour_die8; // 35802
-	game::Fn ad_nour_die9; // 35803
+	int _35794[1];
+	game::Fn ad_nour_die1; // 35795
+	int _35796[8];
 	game::Fn ad_nour_die; // 35804
 	int _35805[3];
 	game::Fn ad_nour_revealframe; // 35808

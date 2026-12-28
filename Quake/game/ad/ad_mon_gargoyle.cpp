@@ -172,220 +172,14 @@ void ad_gargoylewings (Ent self)
 	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::gargoyle_wings1_wav, 1.0f, G->VR_ATT_DAGGER_);
 }
 
-// ad/ad_mon_gargoyle.qc:57
-void ad_garg_idle1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_idle1);
-	// void() ad_garg_idle1 =[ $fly2, ad_garg_idle2 ] {ad_monster_idle_sound();ad_ai_stand();};
-	game::self ().state (36.0f, G->ad_garg_idle2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:58
-void ad_garg_idle2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_idle2);
-	// void() ad_garg_idle2 =[ $fly4, ad_garg_idle3 ] {ad_ai_stand();};
-	game::self ().state (38.0f, G->ad_garg_idle3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:59
-void ad_garg_idle3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_idle3);
-	// void() ad_garg_idle3 =[ $fly6, ad_garg_idle4 ] {ad_gargoylewings();ad_ai_stand();};
-	game::self ().state (40.0f, G->ad_garg_idle4);
-	qc::ad_gargoylewings (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:60
-void ad_garg_idle4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_idle4);
-	// void() ad_garg_idle4 =[ $fly8, ad_garg_idle5 ] {ad_ai_stand();};
-	game::self ().state (42.0f, G->ad_garg_idle5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:61
-void ad_garg_idle5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_idle5);
-	// void() ad_garg_idle5 =[ $fly10, ad_garg_idle6 ] {ad_ai_stand();};
-	game::self ().state (44.0f, G->ad_garg_idle6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:62
-void ad_garg_idle6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_idle6);
-	// void() ad_garg_idle6 =[ $fly12, ad_garg_idle7 ] {ad_ai_stand();};
-	game::self ().state (46.0f, G->ad_garg_idle7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:63
-void ad_garg_idle7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_idle7);
-	// void() ad_garg_idle7 =[ $fly14, ad_garg_idle8 ] {ad_ai_stand();};
-	game::self ().state (48.0f, G->ad_garg_idle8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:64
-void ad_garg_idle8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_idle8);
-	// void() ad_garg_idle8 =[ $fly16, ad_garg_idle9 ] {ad_ai_stand();};
-	game::self ().state (50.0f, G->ad_garg_idle9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:65
-void ad_garg_idle9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_idle9);
-	// void() ad_garg_idle9 =[ $fly18, ad_garg_idle10 ] {ad_ai_stand();};
-	game::self ().state (52.0f, G->ad_garg_idle10);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:66
-void ad_garg_idle10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_idle10);
-	// void() ad_garg_idle10 =[ $fly20, ad_garg_idle1 ] {ad_ai_stand();};
-	game::self ().state (54.0f, G->ad_garg_idle1);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:69
-void ad_garg_walk1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_walk1);
-	// void() ad_garg_walk1 =[ $fly1, ad_garg_walk2 ] {ad_monster_idle_sound();ad_ai_walk(8);};
-	game::self ().state (35.0f, G->ad_garg_walk2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:70
-void ad_garg_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_walk2);
-	// void() ad_garg_walk2 =[ $fly3, ad_garg_walk3 ] {ad_ai_walk(8);};
-	game::self ().state (37.0f, G->ad_garg_walk3);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:71
-void ad_garg_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_walk3);
-	// void() ad_garg_walk3 =[ $fly5, ad_garg_walk4 ] {ad_gargoylewings();ad_ai_walk(8);};
-	game::self ().state (39.0f, G->ad_garg_walk4);
-	qc::ad_gargoylewings (game::self ());
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:72
-void ad_garg_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_walk4);
-	// void() ad_garg_walk4 =[ $fly7, ad_garg_walk5 ] {ad_ai_walk(8);};
-	game::self ().state (41.0f, G->ad_garg_walk5);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:73
-void ad_garg_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_walk5);
-	// void() ad_garg_walk5 =[ $fly9, ad_garg_walk6 ] {ad_ai_walk(8);};
-	game::self ().state (43.0f, G->ad_garg_walk6);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:74
-void ad_garg_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_walk6);
-	// void() ad_garg_walk6 =[ $fly11, ad_garg_walk7 ] {ad_ai_walk(8);};
-	game::self ().state (45.0f, G->ad_garg_walk7);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:75
-void ad_garg_walk7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_walk7);
-	// void() ad_garg_walk7 =[ $fly13, ad_garg_walk8 ] {ad_ai_walk(8);};
-	game::self ().state (47.0f, G->ad_garg_walk8);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:76
-void ad_garg_walk8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_walk8);
-	// void() ad_garg_walk8 =[ $fly15, ad_garg_walk9 ] {ad_ai_walk(8);};
-	game::self ().state (49.0f, G->ad_garg_walk9);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:77
-void ad_garg_walk9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_walk9);
-	// void() ad_garg_walk9 =[ $fly17, ad_garg_walk10 ] {ad_ai_walk(8);};
-	game::self ().state (51.0f, G->ad_garg_walk10);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:78
-void ad_garg_walk10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_walk10);
-	// void() ad_garg_walk10 =[ $fly19, ad_garg_walk1 ] {ad_ai_walk(8);};
-	game::self ().state (53.0f, G->ad_garg_walk1);
-	qc::ad_ai_walk (8.0f);
-}
-
 // ad/ad_mon_gargoyle.qc:81
-void ad_garg_run1 ()
+static void ad_garg_run1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_run1);
+	// void() ad_garg_run1 =[ $fly1, ad_garg_run2 ] {ad_monster_idle_sound();
 	float t2;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
-	// void() ad_garg_run1 =[ $fly1, ad_garg_run2 ] {ad_monster_idle_sound();
-	game::self ().state (35.0f, G->ad_garg_run2);
 	qc::ad_monster_idle_sound (game::self ());
 	// if (self.ad_attachment && self.ad_attachment.state == ad_STATE_ON) ad_garg_fbfinish();
 	t0 = E (G->self)->ad_attachment.ofs ();
@@ -413,97 +207,6 @@ void ad_garg_run1 ()
 	// ad_ai_run(4);
 	qc::ad_ai_run (4.0f);
 	// };
-}
-
-// ad/ad_mon_gargoyle.qc:90
-void ad_garg_run2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_run2);
-	// void() ad_garg_run2 =[ $fly3, ad_garg_run3 ] {ad_ai_run(5);};
-	game::self ().state (37.0f, G->ad_garg_run3);
-	qc::ad_ai_run (5.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:91
-void ad_garg_run3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_run3);
-	// void() ad_garg_run3 =[ $fly5, ad_garg_run4 ] {ad_gargoylewings(); ad_ai_run(6);};
-	game::self ().state (39.0f, G->ad_garg_run4);
-	qc::ad_gargoylewings (game::self ());
-	qc::ad_ai_run (6.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:92
-void ad_garg_run4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_run4);
-	// void() ad_garg_run4 =[ $fly7, ad_garg_run5 ] {ad_ai_run(7);};
-	game::self ().state (41.0f, G->ad_garg_run5);
-	qc::ad_ai_run (7.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:93
-void ad_garg_run5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_run5);
-	// void() ad_garg_run5 =[ $fly9, ad_garg_run6 ] {ad_ai_run(8);};
-	game::self ().state (43.0f, G->ad_garg_run6);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:94
-void ad_garg_run6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_run6);
-	// void() ad_garg_run6 =[ $fly11, ad_garg_run7 ] {ad_ai_run(4);};
-	game::self ().state (45.0f, G->ad_garg_run7);
-	qc::ad_ai_run (4.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:95
-void ad_garg_run7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_run7);
-	// void() ad_garg_run7 =[ $fly13, ad_garg_run8 ] {ad_ai_run(5);};
-	game::self ().state (47.0f, G->ad_garg_run8);
-	qc::ad_ai_run (5.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:96
-void ad_garg_run8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_run8);
-	// void() ad_garg_run8 =[ $fly15, ad_garg_run9 ] {ad_ai_run(6);};
-	game::self ().state (49.0f, G->ad_garg_run9);
-	qc::ad_ai_run (6.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:97
-void ad_garg_run9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_run9);
-	// void() ad_garg_run9 =[ $fly17, ad_garg_run10 ] {ad_ai_run(7);};
-	game::self ().state (51.0f, G->ad_garg_run10);
-	qc::ad_ai_run (7.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:98
-void ad_garg_run10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_run10);
-	// void() ad_garg_run10 =[ $fly19, ad_garg_run1 ] {ad_ai_run(8);};
-	game::self ().state (53.0f, G->ad_garg_run1);
-	qc::ad_ai_run (8.0f);
 }
 
 // ad/ad_mon_gargoyle.qc:104
@@ -616,108 +319,13 @@ void ad_garg_fbupdate (Ent self, float ad_fbframe, glm::vec3 ad_fbofs)
 	// };
 }
 
-// ad/ad_mon_gargoyle.qc:163
-void ad_garg_fire1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fire1);
-	// void() ad_garg_fire1 =[ $attack2, ad_garg_fire2 ] {ad_garg_fbupdate(0,'10 16 -2');};
-	self.state (15.0f, G->ad_garg_fire2);
-	qc::ad_garg_fbupdate (self, 0.0f, glm::vec3 (10.0f, 16.0f, -2.0f));
-}
-
-// ad/ad_mon_gargoyle.qc:164
-void ad_garg_fire2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fire2);
-	// void() ad_garg_fire2 =[ $attack4, ad_garg_fire3 ] {ad_garg_fbupdate(2,'0 20 -2');};
-	self.state (17.0f, G->ad_garg_fire3);
-	qc::ad_garg_fbupdate (self, 2.0f, glm::vec3 (0.0f, 20.0f, -2.0f));
-}
-
-// ad/ad_mon_gargoyle.qc:165
-void ad_garg_fire3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fire3);
-	// void() ad_garg_fire3 =[ $attack6, ad_garg_fire4 ] {ad_garg_fbupdate(3,'-6 23 6');ad_gargoylewings();};
-	self.state (19.0f, G->ad_garg_fire4);
-	qc::ad_garg_fbupdate (self, 3.0f, glm::vec3 (-6.0f, 23.0f, 6.0f));
-	qc::ad_gargoylewings (self);
-}
-
-// ad/ad_mon_gargoyle.qc:166
-void ad_garg_fire4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fire4);
-	// void() ad_garg_fire4 =[ $attack8, ad_garg_fire5 ] {ad_garg_fbupdate(4,'-16 26 18');};
-	self.state (21.0f, G->ad_garg_fire5);
-	qc::ad_garg_fbupdate (self, 4.0f, glm::vec3 (-16.0f, 26.0f, 18.0f));
-}
-
-// ad/ad_mon_gargoyle.qc:167
-void ad_garg_fire5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fire5);
-	// void() ad_garg_fire5 =[ $attack10, ad_garg_fire6 ] {ad_garg_fbupdate(5,'-29 18 38');};
-	self.state (23.0f, G->ad_garg_fire6);
-	qc::ad_garg_fbupdate (self, 5.0f, glm::vec3 (-29.0f, 18.0f, 38.0f));
-}
-
-// ad/ad_mon_gargoyle.qc:168
-void ad_garg_fire6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fire6);
-	// void() ad_garg_fire6 =[ $attack12, ad_garg_fire7 ] {ad_garg_fbupdate(4,'-34 9 45');};
-	self.state (25.0f, G->ad_garg_fire7);
-	qc::ad_garg_fbupdate (self, 4.0f, glm::vec3 (-34.0f, 9.0f, 45.0f));
-}
-
-// ad/ad_mon_gargoyle.qc:169
-void ad_garg_fire7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fire7);
-	// void() ad_garg_fire7 =[ $attack14, ad_garg_fire8 ] {ad_garg_fbupdate(3,'-32 22 38');};
-	self.state (27.0f, G->ad_garg_fire8);
-	qc::ad_garg_fbupdate (self, 3.0f, glm::vec3 (-32.0f, 22.0f, 38.0f));
-}
-
-// ad/ad_mon_gargoyle.qc:170
-void ad_garg_fire8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fire8);
-	// void() ad_garg_fire8 =[ $attack16, ad_garg_fire9 ] {ad_garg_fbfinish();ad_garg_fbthrow();};
-	self.state (29.0f, G->ad_garg_fire9);
-	qc::ad_garg_fbfinish (self);
-	qc::ad_garg_fbthrow (self);
-}
-
-// ad/ad_mon_gargoyle.qc:171
-void ad_garg_fire9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fire9);
-	// void() ad_garg_fire9 =[ $attack18, ad_garg_fire10 ] {ad_ai_face();ad_monster_idle_sound();};
-	self.state (31.0f, G->ad_garg_fire10);
-	qc::ad_ai_face (self);
-	qc::ad_monster_idle_sound (self);
-}
-
 // ad/ad_mon_gargoyle.qc:172
-void ad_garg_fire10 (Ent self)
+static void ad_garg_fire10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fire10);
+	// void() ad_garg_fire10 =[ $attack20, ad_garg_run1 ] {ad_ai_face();
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
-	// void() ad_garg_fire10 =[ $attack20, ad_garg_run1 ] {ad_ai_face();
-	game::self ().state (33.0f, G->ad_garg_run1);
 	qc::ad_ai_face (self);
 	// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
 	F (OFS_PARM0) = qc::ad_SUB_entEnemyTarget (self).bits ();
@@ -738,192 +346,6 @@ void ad_garg_fire10 (Ent self)
 	}
 	// else self.ad_attack_state = ad_AS_STRAIGHT;
 	self.set (&qfields::ad_attack_state, G->TRUE_);
-	// };
-}
-
-// ad/ad_mon_gargoyle.qc:182
-void ad_garg_perch1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch1);
-	// void() ad_garg_perch1 =[ $perch2, ad_garg_perch2 ] {ad_monster_idle_sound();ad_ai_stand();};
-	game::self ().state (89.0f, G->ad_garg_perch2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:183
-void ad_garg_perch2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch2);
-	// void() ad_garg_perch2 =[ $perch4, ad_garg_perch3 ] {ad_ai_stand();};
-	game::self ().state (91.0f, G->ad_garg_perch3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:184
-void ad_garg_perch3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch3);
-	// void() ad_garg_perch3 =[ $perch6, ad_garg_perch4 ] {ad_ai_stand();};
-	game::self ().state (93.0f, G->ad_garg_perch4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:185
-void ad_garg_perch4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch4);
-	// void() ad_garg_perch4 =[ $perch8, ad_garg_perch5 ] {ad_ai_stand();};
-	game::self ().state (95.0f, G->ad_garg_perch5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:186
-void ad_garg_perch5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch5);
-	// void() ad_garg_perch5 =[ $perch10, ad_garg_perch6 ] {ad_ai_stand();};
-	game::self ().state (97.0f, G->ad_garg_perch6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:187
-void ad_garg_perch6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch6);
-	// void() ad_garg_perch6 =[ $perch12, ad_garg_perch7 ] {ad_ai_stand();};
-	game::self ().state (99.0f, G->ad_garg_perch7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:188
-void ad_garg_perch7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch7);
-	// void() ad_garg_perch7 =[ $perch14, ad_garg_perch8 ] {ad_ai_stand();};
-	game::self ().state (101.0f, G->ad_garg_perch8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:189
-void ad_garg_perch8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch8);
-	// void() ad_garg_perch8 =[ $perch16, ad_garg_perch9 ] {ad_ai_stand();};
-	game::self ().state (103.0f, G->ad_garg_perch9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:190
-void ad_garg_perch9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch9);
-	// void() ad_garg_perch9 =[ $perch18, ad_garg_perch10 ] {ad_ai_stand();};
-	game::self ().state (105.0f, G->ad_garg_perch10);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:191
-void ad_garg_perch10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch10);
-	// void() ad_garg_perch10=[ $perch20, ad_garg_perch11 ] {ad_ai_stand();};
-	game::self ().state (107.0f, G->ad_garg_perch11);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:192
-void ad_garg_perch11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch11);
-	// void() ad_garg_perch11=[ $perch22, ad_garg_perch12 ] {ad_ai_stand();};
-	game::self ().state (109.0f, G->ad_garg_perch12);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:193
-void ad_garg_perch12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_perch12);
-	// void() ad_garg_perch12=[ $perch24, ad_garg_perch1 ] {ad_ai_stand();};
-	game::self ().state (111.0f, G->ad_garg_perch1);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gargoyle.qc:197
-void ad_garg_wakeup1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_wakeup1);
-	// void() ad_garg_wakeup1 =[ $flyup2, ad_garg_wakeup2 ] {ad_ai_forward(1);};
-	self.state (66.0f, G->ad_garg_wakeup2);
-	qc::ad_ai_forward (self, 1.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:198
-void ad_garg_wakeup2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_wakeup2);
-	// void() ad_garg_wakeup2 =[ $flyup4, ad_garg_wakeup3 ] {ad_ai_forward(4);};
-	self.state (68.0f, G->ad_garg_wakeup3);
-	qc::ad_ai_forward (self, 4.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:199
-void ad_garg_wakeup3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_wakeup3);
-	// void() ad_garg_wakeup3 =[ $flyup6, ad_garg_wakeup4 ] {ad_ai_forward(8);};
-	self.state (70.0f, G->ad_garg_wakeup4);
-	qc::ad_ai_forward (self, 8.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:200
-void ad_garg_wakeup4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_wakeup4);
-	// void() ad_garg_wakeup4 =[ $flyup14, ad_garg_wakeup5 ] {ad_ai_forward(8);ad_gargoylewings();};
-	self.state (78.0f, G->ad_garg_wakeup5);
-	qc::ad_ai_forward (self, 8.0f);
-	qc::ad_gargoylewings (self);
-}
-
-// ad/ad_mon_gargoyle.qc:201
-void ad_garg_wakeup5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_wakeup5);
-	// void() ad_garg_wakeup5 =[ $flyup16, ad_garg_wakeup6 ] {ad_ai_forward(4);};
-	self.state (80.0f, G->ad_garg_wakeup6);
-	qc::ad_ai_forward (self, 4.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:202
-void ad_garg_wakeup6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_wakeup6);
-	// void() ad_garg_wakeup6 =[ $flyup20, ad_garg_run1 ] {
-	self.state (84.0f, G->ad_garg_run1);
-	// ad_monster_targets();   // Find target (angry/path_corner)
-	qc::ad_monster_targets (self);
-	// self.nextthink = time + 0.1;// Next frame
-	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
 
@@ -968,7 +390,7 @@ void ad_gargoyle_wakeup (Ent self)
 	t0 = 1.5f + qbi::random ();
 	self.set (&qfields::ad_attack_finished, t0);
 	// ad_garg_wakeup1();
-	qc::ad_garg_wakeup1 (self);
+	game::playFrame (G->ad_garg_wakeup1, self);
 	// };
 }
 
@@ -1005,104 +427,12 @@ void ad_gargoyle_growangle (Ent self)
 	QSETF (self, fld::angles_y, 567601, t0);
 }
 
-// ad/ad_mon_gargoyle.qc:248
-void ad_gargoyle_grow1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow1);
-	// void() ad_gargoyle_grow1 = [ $grow1, ad_gargoyle_grow2 ] {};
-	game::self ().state (55.0f, G->ad_gargoyle_grow2);
-}
-
-// ad/ad_mon_gargoyle.qc:249
-void ad_gargoyle_grow2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow2);
-	// void() ad_gargoyle_grow2 = [ $grow2, ad_gargoyle_grow3 ] {ad_gargoyle_growangle();};
-	self.state (56.0f, G->ad_gargoyle_grow3);
-	qc::ad_gargoyle_growangle (self);
-}
-
-// ad/ad_mon_gargoyle.qc:250
-void ad_gargoyle_grow3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow3);
-	// void() ad_gargoyle_grow3 = [ $grow3, ad_gargoyle_grow4 ] {ad_gargoyle_growangle();};
-	self.state (57.0f, G->ad_gargoyle_grow4);
-	qc::ad_gargoyle_growangle (self);
-}
-
-// ad/ad_mon_gargoyle.qc:251
-void ad_gargoyle_grow4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow4);
-	// void() ad_gargoyle_grow4 = [ $grow4, ad_gargoyle_grow5 ] {ad_gargoyle_growangle();};
-	self.state (58.0f, G->ad_gargoyle_grow5);
-	qc::ad_gargoyle_growangle (self);
-}
-
-// ad/ad_mon_gargoyle.qc:252
-void ad_gargoyle_grow5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow5);
-	// void() ad_gargoyle_grow5 = [ $grow5, ad_gargoyle_grow6 ] {ad_gargoyle_growangle();};
-	self.state (59.0f, G->ad_gargoyle_grow6);
-	qc::ad_gargoyle_growangle (self);
-}
-
-// ad/ad_mon_gargoyle.qc:253
-void ad_gargoyle_grow6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow6);
-	// void() ad_gargoyle_grow6 = [ $grow6, ad_gargoyle_grow7 ] {ad_gargoyle_growangle();};
-	self.state (60.0f, G->ad_gargoyle_grow7);
-	qc::ad_gargoyle_growangle (self);
-}
-
-// ad/ad_mon_gargoyle.qc:254
-void ad_gargoyle_grow7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow7);
-	// void() ad_gargoyle_grow7 = [ $grow7, ad_gargoyle_grow8 ] {ad_gargoyle_growangle();};
-	self.state (61.0f, G->ad_gargoyle_grow8);
-	qc::ad_gargoyle_growangle (self);
-}
-
-// ad/ad_mon_gargoyle.qc:255
-void ad_gargoyle_grow8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow8);
-	// void() ad_gargoyle_grow8 = [ $grow8, ad_gargoyle_grow9 ] {ad_gargoyle_growangle();};
-	self.state (62.0f, G->ad_gargoyle_grow9);
-	qc::ad_gargoyle_growangle (self);
-}
-
-// ad/ad_mon_gargoyle.qc:256
-void ad_gargoyle_grow9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow9);
-	// void() ad_gargoyle_grow9 = [ $grow9, ad_gargoyle_grow10] {ad_gargoyle_growangle();};
-	self.state (63.0f, G->ad_gargoyle_grow10);
-	qc::ad_gargoyle_growangle (self);
-}
-
 // ad/ad_mon_gargoyle.qc:257
-void ad_gargoyle_grow10 ()
+static void ad_gargoyle_grow10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow10);
-	const Ent self = game::self ();
-	float t0;
 	// void() ad_gargoyle_grow10= [ $grow10, ad_garg_run1 ] {
-	self.state (64.0f, G->ad_garg_run1);
+	float t0;
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
 	if (bi::pointcontents (self->origin) == G->CONTENT_SOLID_)
 	{
@@ -1153,53 +483,8 @@ void ad_gargoyle_grow (Ent self)
 	}
 	qc::ad_monster_sightsound (self);
 	// ad_gargoyle_grow1();
-	qc::ad_gargoyle_grow1 ();
+	game::playFrame (G->ad_gargoyle_grow1);
 	// };
-}
-
-// ad/ad_mon_gargoyle.qc:291
-void ad_garg_pain1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_pain1);
-	// void() ad_garg_pain1 =[ $death3, ad_garg_pain2 ] {};
-	game::self ().state (2.0f, G->ad_garg_pain2);
-}
-
-// ad/ad_mon_gargoyle.qc:292
-void ad_garg_pain2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_pain2);
-	// void() ad_garg_pain2 =[ $death4, ad_garg_pain3 ] {};
-	game::self ().state (3.0f, G->ad_garg_pain3);
-}
-
-// ad/ad_mon_gargoyle.qc:293
-void ad_garg_pain3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_pain3);
-	// void() ad_garg_pain3 =[ $death3, ad_garg_pain4 ] {};
-	game::self ().state (2.0f, G->ad_garg_pain4);
-}
-
-// ad/ad_mon_gargoyle.qc:294
-void ad_garg_pain4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_pain4);
-	// void() ad_garg_pain4 =[ $death2, ad_garg_pain5 ] {};
-	game::self ().state (1.0f, G->ad_garg_pain5);
-}
-
-// ad/ad_mon_gargoyle.qc:295
-void ad_garg_pain5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_pain5);
-	// void() ad_garg_pain5 =[ $death1, ad_garg_run1 ] {};
-	game::self ().state (0.0f, G->ad_garg_run1);
 }
 
 // ad/ad_mon_gargoyle.qc:299
@@ -1245,88 +530,10 @@ void ad_garg_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
 		{
 			// ad_garg_pain1 ();
-			qc::ad_garg_pain1 ();
+			game::playFrame (G->ad_garg_pain1);
 		}
 		// };
 	}
-}
-
-// ad/ad_mon_gargoyle.qc:323
-void ad_garg_death1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_death1);
-	// void() ad_garg_death1 =[ $death1, ad_garg_death2 ] {};
-	game::self ().state (0.0f, G->ad_garg_death2);
-}
-
-// ad/ad_mon_gargoyle.qc:324
-void ad_garg_death2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_death2);
-	// void() ad_garg_death2 =[ $death3, ad_garg_death3 ] {ad_monster_check_gib();};
-	game::self ().state (2.0f, G->ad_garg_death3);
-	qc::ad_monster_check_gib ();
-}
-
-// ad/ad_mon_gargoyle.qc:325
-void ad_garg_death3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_death3);
-	// void() ad_garg_death3 =[ $death5, ad_garg_death4 ] {ad_monster_check_gib();
-	game::self ().state (4.0f, G->ad_garg_death4);
-	qc::ad_monster_check_gib ();
-	// self.solid = ad_SOLID_NOT;};
-	game::self ().set (&qfields::solid, 0.0f);
-}
-
-// ad/ad_mon_gargoyle.qc:327
-void ad_garg_death4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_death4);
-	// void() ad_garg_death4 =[ $death7, ad_garg_death5 ] {};
-	game::self ().state (6.0f, G->ad_garg_death5);
-}
-
-// ad/ad_mon_gargoyle.qc:328
-void ad_garg_death5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_death5);
-	// void() ad_garg_death5 =[ $death9, ad_garg_death6 ] {};
-	game::self ().state (8.0f, G->ad_garg_death6);
-}
-
-// ad/ad_mon_gargoyle.qc:329
-void ad_garg_death6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_death6);
-	// void() ad_garg_death6 =[ $death11, ad_garg_death7 ] {};
-	game::self ().state (10.0f, G->ad_garg_death7);
-}
-
-// ad/ad_mon_gargoyle.qc:330
-void ad_garg_death7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_death7);
-	// void() ad_garg_death7 =[ $death13, ad_garg_death8 ] {ad_monster_death_postcheck();};
-	self.state (12.0f, G->ad_garg_death8);
-	qc::ad_monster_death_postcheck (self);
-}
-
-// ad/ad_mon_gargoyle.qc:331
-void ad_garg_death8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_death8);
-	// void() ad_garg_death8 =[ $death14, ad_garg_death8 ] {ad_monster_deadbody_check();};
-	self.state (13.0f, G->ad_garg_death8);
-	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_gargoyle.qc:335
@@ -1415,7 +622,7 @@ void ad_garg_die ()
 		t0 = 100.0f * qbi::random ();
 		QSETF (G->self, fld::velocity_z, 567852, 100.0f + t0);
 		// ad_garg_death1 ();
-		qc::ad_garg_death1 ();
+		game::playFrame (G->ad_garg_death1);
 	}
 	// };
 }
@@ -1772,6 +979,113 @@ void ad_minion_gargoyle (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	Ent (ad_minion).set (&qfields::think, G->ad_setup_gargoyle);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_gargoyle[] = {
+	// ad/ad_mon_gargoyle.qc:57
+	{fnum::ad_garg_idle1, 36, fnum::ad_garg_idle2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_stand (); }}, // $fly2
+	{fnum::ad_garg_idle2, 38, fnum::ad_garg_idle3, [] (Ent) { qc::ad_ai_stand (); }}, // $fly4
+	{fnum::ad_garg_idle3, 40, fnum::ad_garg_idle4, [] (Ent self) { qc::ad_gargoylewings (self); qc::ad_ai_stand (); }}, // $fly6
+	{fnum::ad_garg_idle4, 42, fnum::ad_garg_idle5, [] (Ent) { qc::ad_ai_stand (); }}, // $fly8
+	{fnum::ad_garg_idle5, 44, fnum::ad_garg_idle6, [] (Ent) { qc::ad_ai_stand (); }}, // $fly10
+	{fnum::ad_garg_idle6, 46, fnum::ad_garg_idle7, [] (Ent) { qc::ad_ai_stand (); }}, // $fly12
+	{fnum::ad_garg_idle7, 48, fnum::ad_garg_idle8, [] (Ent) { qc::ad_ai_stand (); }}, // $fly14
+	{fnum::ad_garg_idle8, 50, fnum::ad_garg_idle9, [] (Ent) { qc::ad_ai_stand (); }}, // $fly16
+	{fnum::ad_garg_idle9, 52, fnum::ad_garg_idle10, [] (Ent) { qc::ad_ai_stand (); }}, // $fly18
+	{fnum::ad_garg_idle10, 54, fnum::ad_garg_idle1, [] (Ent) { qc::ad_ai_stand (); }}, // $fly20
+
+	// ad/ad_mon_gargoyle.qc:69
+	{fnum::ad_garg_walk1, 35, fnum::ad_garg_walk2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (8.0f); }}, // $fly1
+	{fnum::ad_garg_walk2, 37, fnum::ad_garg_walk3, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $fly3
+	{fnum::ad_garg_walk3, 39, fnum::ad_garg_walk4, [] (Ent self) { qc::ad_gargoylewings (self); qc::ad_ai_walk (8.0f); }}, // $fly5
+	{fnum::ad_garg_walk4, 41, fnum::ad_garg_walk5, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $fly7
+	{fnum::ad_garg_walk5, 43, fnum::ad_garg_walk6, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $fly9
+	{fnum::ad_garg_walk6, 45, fnum::ad_garg_walk7, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $fly11
+	{fnum::ad_garg_walk7, 47, fnum::ad_garg_walk8, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $fly13
+	{fnum::ad_garg_walk8, 49, fnum::ad_garg_walk9, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $fly15
+	{fnum::ad_garg_walk9, 51, fnum::ad_garg_walk10, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $fly17
+	{fnum::ad_garg_walk10, 53, fnum::ad_garg_walk1, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $fly19
+
+	// ad/ad_mon_gargoyle.qc:81
+	{fnum::ad_garg_run1, 35, fnum::ad_garg_run2, ad_garg_run1_act}, // $fly1
+	{fnum::ad_garg_run2, 37, fnum::ad_garg_run3, [] (Ent) { qc::ad_ai_run (5.0f); }}, // $fly3
+	{fnum::ad_garg_run3, 39, fnum::ad_garg_run4, [] (Ent self) { qc::ad_gargoylewings (self); qc::ad_ai_run (6.0f); }}, // $fly5
+	{fnum::ad_garg_run4, 41, fnum::ad_garg_run5, [] (Ent) { qc::ad_ai_run (7.0f); }}, // $fly7
+	{fnum::ad_garg_run5, 43, fnum::ad_garg_run6, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $fly9
+	{fnum::ad_garg_run6, 45, fnum::ad_garg_run7, [] (Ent) { qc::ad_ai_run (4.0f); }}, // $fly11
+	{fnum::ad_garg_run7, 47, fnum::ad_garg_run8, [] (Ent) { qc::ad_ai_run (5.0f); }}, // $fly13
+	{fnum::ad_garg_run8, 49, fnum::ad_garg_run9, [] (Ent) { qc::ad_ai_run (6.0f); }}, // $fly15
+	{fnum::ad_garg_run9, 51, fnum::ad_garg_run10, [] (Ent) { qc::ad_ai_run (7.0f); }}, // $fly17
+	{fnum::ad_garg_run10, 53, fnum::ad_garg_run1, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $fly19
+
+	// ad/ad_mon_gargoyle.qc:163
+	{fnum::ad_garg_fire1, 15, fnum::ad_garg_fire2, [] (Ent self) { qc::ad_garg_fbupdate (self, 0.0f, glm::vec3 (10.0f, 16.0f, -2.0f)); }}, // $attack2
+	{fnum::ad_garg_fire2, 17, fnum::ad_garg_fire3, [] (Ent self) { qc::ad_garg_fbupdate (self, 2.0f, glm::vec3 (0.0f, 20.0f, -2.0f)); }}, // $attack4
+	{fnum::ad_garg_fire3, 19, fnum::ad_garg_fire4, [] (Ent self) { qc::ad_garg_fbupdate (self, 3.0f, glm::vec3 (-6.0f, 23.0f, 6.0f)); qc::ad_gargoylewings (self); }}, // $attack6
+	{fnum::ad_garg_fire4, 21, fnum::ad_garg_fire5, [] (Ent self) { qc::ad_garg_fbupdate (self, 4.0f, glm::vec3 (-16.0f, 26.0f, 18.0f)); }}, // $attack8
+	{fnum::ad_garg_fire5, 23, fnum::ad_garg_fire6, [] (Ent self) { qc::ad_garg_fbupdate (self, 5.0f, glm::vec3 (-29.0f, 18.0f, 38.0f)); }}, // $attack10
+	{fnum::ad_garg_fire6, 25, fnum::ad_garg_fire7, [] (Ent self) { qc::ad_garg_fbupdate (self, 4.0f, glm::vec3 (-34.0f, 9.0f, 45.0f)); }}, // $attack12
+	{fnum::ad_garg_fire7, 27, fnum::ad_garg_fire8, [] (Ent self) { qc::ad_garg_fbupdate (self, 3.0f, glm::vec3 (-32.0f, 22.0f, 38.0f)); }}, // $attack14
+	{fnum::ad_garg_fire8, 29, fnum::ad_garg_fire9, [] (Ent self) { qc::ad_garg_fbfinish (self); qc::ad_garg_fbthrow (self); }}, // $attack16
+	{fnum::ad_garg_fire9, 31, fnum::ad_garg_fire10, [] (Ent self) { qc::ad_ai_face (self); qc::ad_monster_idle_sound (self); }}, // $attack18
+	{fnum::ad_garg_fire10, 33, fnum::ad_garg_run1, ad_garg_fire10_act}, // $attack20
+
+	// ad/ad_mon_gargoyle.qc:182
+	{fnum::ad_garg_perch1, 89, fnum::ad_garg_perch2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_stand (); }}, // $perch2
+	{fnum::ad_garg_perch2, 91, fnum::ad_garg_perch3, [] (Ent) { qc::ad_ai_stand (); }}, // $perch4
+	{fnum::ad_garg_perch3, 93, fnum::ad_garg_perch4, [] (Ent) { qc::ad_ai_stand (); }}, // $perch6
+	{fnum::ad_garg_perch4, 95, fnum::ad_garg_perch5, [] (Ent) { qc::ad_ai_stand (); }}, // $perch8
+	{fnum::ad_garg_perch5, 97, fnum::ad_garg_perch6, [] (Ent) { qc::ad_ai_stand (); }}, // $perch10
+	{fnum::ad_garg_perch6, 99, fnum::ad_garg_perch7, [] (Ent) { qc::ad_ai_stand (); }}, // $perch12
+	{fnum::ad_garg_perch7, 101, fnum::ad_garg_perch8, [] (Ent) { qc::ad_ai_stand (); }}, // $perch14
+	{fnum::ad_garg_perch8, 103, fnum::ad_garg_perch9, [] (Ent) { qc::ad_ai_stand (); }}, // $perch16
+	{fnum::ad_garg_perch9, 105, fnum::ad_garg_perch10, [] (Ent) { qc::ad_ai_stand (); }}, // $perch18
+	{fnum::ad_garg_perch10, 107, fnum::ad_garg_perch11, [] (Ent) { qc::ad_ai_stand (); }}, // $perch20
+	{fnum::ad_garg_perch11, 109, fnum::ad_garg_perch12, [] (Ent) { qc::ad_ai_stand (); }}, // $perch22
+	{fnum::ad_garg_perch12, 111, fnum::ad_garg_perch1, [] (Ent) { qc::ad_ai_stand (); }}, // $perch24
+
+	// ad/ad_mon_gargoyle.qc:197
+	{fnum::ad_garg_wakeup1, 66, fnum::ad_garg_wakeup2, [] (Ent self) { qc::ad_ai_forward (self, 1.0f); }}, // $flyup2
+	{fnum::ad_garg_wakeup2, 68, fnum::ad_garg_wakeup3, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $flyup4
+	{fnum::ad_garg_wakeup3, 70, fnum::ad_garg_wakeup4, [] (Ent self) { qc::ad_ai_forward (self, 8.0f); }}, // $flyup6
+	{fnum::ad_garg_wakeup4, 78, fnum::ad_garg_wakeup5, [] (Ent self) { qc::ad_ai_forward (self, 8.0f); qc::ad_gargoylewings (self); }}, // $flyup14
+	{fnum::ad_garg_wakeup5, 80, fnum::ad_garg_wakeup6, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $flyup16
+	// Find target (angry/path_corner); Next frame
+	{fnum::ad_garg_wakeup6, 84, fnum::ad_garg_run1, [] (Ent self) { QCPP_VM (); qc::ad_monster_targets (self); self.set (&qfields::nextthink, G->time + 0.100000001f); }}, // $flyup20
+
+	// ad/ad_mon_gargoyle.qc:248
+	{fnum::ad_gargoyle_grow1, 55, fnum::ad_gargoyle_grow2}, // $grow1
+	{fnum::ad_gargoyle_grow2, 56, fnum::ad_gargoyle_grow3, [] (Ent self) { qc::ad_gargoyle_growangle (self); }}, // $grow2
+	{fnum::ad_gargoyle_grow3, 57, fnum::ad_gargoyle_grow4, [] (Ent self) { qc::ad_gargoyle_growangle (self); }}, // $grow3
+	{fnum::ad_gargoyle_grow4, 58, fnum::ad_gargoyle_grow5, [] (Ent self) { qc::ad_gargoyle_growangle (self); }}, // $grow4
+	{fnum::ad_gargoyle_grow5, 59, fnum::ad_gargoyle_grow6, [] (Ent self) { qc::ad_gargoyle_growangle (self); }}, // $grow5
+	{fnum::ad_gargoyle_grow6, 60, fnum::ad_gargoyle_grow7, [] (Ent self) { qc::ad_gargoyle_growangle (self); }}, // $grow6
+	{fnum::ad_gargoyle_grow7, 61, fnum::ad_gargoyle_grow8, [] (Ent self) { qc::ad_gargoyle_growangle (self); }}, // $grow7
+	{fnum::ad_gargoyle_grow8, 62, fnum::ad_gargoyle_grow9, [] (Ent self) { qc::ad_gargoyle_growangle (self); }}, // $grow8
+	{fnum::ad_gargoyle_grow9, 63, fnum::ad_gargoyle_grow10, [] (Ent self) { qc::ad_gargoyle_growangle (self); }}, // $grow9
+	{fnum::ad_gargoyle_grow10, 64, fnum::ad_garg_run1, ad_gargoyle_grow10_act}, // $grow10
+
+	// ad/ad_mon_gargoyle.qc:291
+	{fnum::ad_garg_pain1, 2, fnum::ad_garg_pain2}, // $death3
+	{fnum::ad_garg_pain2, 3, fnum::ad_garg_pain3}, // $death4
+	{fnum::ad_garg_pain3, 2, fnum::ad_garg_pain4}, // $death3
+	{fnum::ad_garg_pain4, 1, fnum::ad_garg_pain5}, // $death2
+	{fnum::ad_garg_pain5, 0, fnum::ad_garg_run1}, // $death1
+
+	// ad/ad_mon_gargoyle.qc:323
+	{fnum::ad_garg_death1, 0, fnum::ad_garg_death2}, // $death1
+	{fnum::ad_garg_death2, 2, fnum::ad_garg_death3, [] (Ent) { qc::ad_monster_check_gib (); }}, // $death3
+	{fnum::ad_garg_death3, 4, fnum::ad_garg_death4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); }}, // $death5
+	{fnum::ad_garg_death4, 6, fnum::ad_garg_death5}, // $death7
+	{fnum::ad_garg_death5, 8, fnum::ad_garg_death6}, // $death9
+	{fnum::ad_garg_death6, 10, fnum::ad_garg_death7}, // $death11
+	{fnum::ad_garg_death7, 12, fnum::ad_garg_death8, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $death13
+	{fnum::ad_garg_death8, 13, fnum::ad_garg_death8, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $death14
+};
+// clang-format on
+extern const game::FrameTable ad_mon_gargoyle_frames {frames_ad_mon_gargoyle, (int)Q_COUNTOF (frames_ad_mon_gargoyle)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -1781,186 +1095,6 @@ void ad_gargoylewings ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_gargoylewings (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_idle1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_idle1 ();
-	QCPP_DONEG ();
-}
-void ad_garg_idle2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_idle2 ();
-	QCPP_DONEG ();
-}
-void ad_garg_idle3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_idle3 ();
-	QCPP_DONEG ();
-}
-void ad_garg_idle4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_idle4 ();
-	QCPP_DONEG ();
-}
-void ad_garg_idle5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_idle5 ();
-	QCPP_DONEG ();
-}
-void ad_garg_idle6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_idle6 ();
-	QCPP_DONEG ();
-}
-void ad_garg_idle7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_idle7 ();
-	QCPP_DONEG ();
-}
-void ad_garg_idle8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_idle8 ();
-	QCPP_DONEG ();
-}
-void ad_garg_idle9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_idle9 ();
-	QCPP_DONEG ();
-}
-void ad_garg_idle10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_idle10 ();
-	QCPP_DONEG ();
-}
-void ad_garg_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_walk1 ();
-	QCPP_DONEG ();
-}
-void ad_garg_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_walk2 ();
-	QCPP_DONEG ();
-}
-void ad_garg_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_walk3 ();
-	QCPP_DONEG ();
-}
-void ad_garg_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_walk4 ();
-	QCPP_DONEG ();
-}
-void ad_garg_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_walk5 ();
-	QCPP_DONEG ();
-}
-void ad_garg_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_walk6 ();
-	QCPP_DONEG ();
-}
-void ad_garg_walk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_walk7 ();
-	QCPP_DONEG ();
-}
-void ad_garg_walk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_walk8 ();
-	QCPP_DONEG ();
-}
-void ad_garg_walk9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_walk9 ();
-	QCPP_DONEG ();
-}
-void ad_garg_walk10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_walk10 ();
-	QCPP_DONEG ();
-}
-void ad_garg_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_run1 ();
-	QCPP_DONEG ();
-}
-void ad_garg_run2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_run2 ();
-	QCPP_DONEG ();
-}
-void ad_garg_run3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_run3 ();
-	QCPP_DONEG ();
-}
-void ad_garg_run4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_run4 ();
-	QCPP_DONEG ();
-}
-void ad_garg_run5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_run5 ();
-	QCPP_DONEG ();
-}
-void ad_garg_run6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_run6 ();
-	QCPP_DONEG ();
-}
-void ad_garg_run7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_run7 ();
-	QCPP_DONEG ();
-}
-void ad_garg_run8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_run8 ();
-	QCPP_DONEG ();
-}
-void ad_garg_run9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_run9 ();
-	QCPP_DONEG ();
-}
-void ad_garg_run10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_run10 ();
 	QCPP_DONEG ();
 }
 void ad_garg_fbthrow ()
@@ -1981,174 +1115,6 @@ void ad_garg_fbupdate ()
 	qc::ad_garg_fbupdate (game::self (), F (OFS_PARM0), QV (OFS_PARM1));
 	QCPP_DONEG ();
 }
-void ad_garg_fire1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fire1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fire2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fire2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fire3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fire3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fire4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fire4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fire5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fire5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fire6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fire6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fire7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fire7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fire8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fire8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fire9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fire9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fire10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fire10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_perch1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch1 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch2 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch3 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch4 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch5 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch6 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch7 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch8 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch9 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch10 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch11 ();
-	QCPP_DONEG ();
-}
-void ad_garg_perch12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_perch12 ();
-	QCPP_DONEG ();
-}
-void ad_garg_wakeup1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_wakeup1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_wakeup2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_wakeup2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_wakeup3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_wakeup3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_wakeup4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_wakeup4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_wakeup5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_wakeup5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_wakeup6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_wakeup6 (game::self ());
-	QCPP_DONEG ();
-}
 void ad_gargoyle_wakeup ()
 {
 	float* const qg = qcvm->globals;
@@ -2167,154 +1133,16 @@ void ad_gargoyle_growangle ()
 	qc::ad_gargoyle_growangle (game::self ());
 	QCPP_DONEG ();
 }
-void ad_gargoyle_grow1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow1 ();
-	QCPP_DONEG ();
-}
-void ad_gargoyle_grow2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_grow3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_grow4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_grow5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_grow6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_grow7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_grow8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_grow9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_grow10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow10 ();
-	QCPP_DONEG ();
-}
 void ad_gargoyle_grow ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow (game::self ());
 	QCPP_DONEG ();
 }
-void ad_garg_pain1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_pain1 ();
-	QCPP_DONEG ();
-}
-void ad_garg_pain2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_pain2 ();
-	QCPP_DONEG ();
-}
-void ad_garg_pain3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_pain3 ();
-	QCPP_DONEG ();
-}
-void ad_garg_pain4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_pain4 ();
-	QCPP_DONEG ();
-}
-void ad_garg_pain5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_pain5 ();
-	QCPP_DONEG ();
-}
 void ad_garg_pain ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_garg_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_garg_death1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_death1 ();
-	QCPP_DONEG ();
-}
-void ad_garg_death2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_death2 ();
-	QCPP_DONEG ();
-}
-void ad_garg_death3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_death3 ();
-	QCPP_DONEG ();
-}
-void ad_garg_death4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_death4 ();
-	QCPP_DONEG ();
-}
-void ad_garg_death5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_death5 ();
-	QCPP_DONEG ();
-}
-void ad_garg_death6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_death6 ();
-	QCPP_DONEG ();
-}
-void ad_garg_death7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_death7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_death8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_death8 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_garg_die ()

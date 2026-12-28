@@ -43,101 +43,27 @@ struct qgv_orig_mon_shambler
 	game::Fn sham_run1; // 16590
 	int _16591[2930];
 	game::Fn sham_stand1; // 19521
-	game::Fn sham_stand2; // 19522
-	game::Fn sham_stand3; // 19523
-	game::Fn sham_stand4; // 19524
-	game::Fn sham_stand5; // 19525
-	game::Fn sham_stand6; // 19526
-	game::Fn sham_stand7; // 19527
-	game::Fn sham_stand8; // 19528
-	game::Fn sham_stand9; // 19529
-	game::Fn sham_stand10; // 19530
-	game::Fn sham_stand11; // 19531
-	game::Fn sham_stand12; // 19532
-	game::Fn sham_stand13; // 19533
-	game::Fn sham_stand14; // 19534
-	game::Fn sham_stand15; // 19535
-	game::Fn sham_stand16; // 19536
-	game::Fn sham_stand17; // 19537
+	int _19522[16];
 	game::Fn sham_walk1; // 19538
-	game::Fn sham_walk2; // 19539
-	game::Fn sham_walk3; // 19540
-	game::Fn sham_walk4; // 19541
-	game::Fn sham_walk5; // 19542
-	game::Fn sham_walk6; // 19543
-	game::Fn sham_walk7; // 19544
-	game::Fn sham_walk8; // 19545
-	game::Fn sham_walk9; // 19546
-	game::Fn sham_walk10; // 19547
-	game::Fn sham_walk11; // 19548
-	game::Fn sham_walk12; // 19549
-	game::Fn sham_run2; // 19550
-	game::Fn sham_run3; // 19551
-	game::Fn sham_run4; // 19552
-	game::Fn sham_run5; // 19553
-	game::Fn sham_run6; // 19554
-	int _19555[1];
-	game::Fn sham_smash2; // 19556
-	game::Fn sham_smash3; // 19557
-	game::Fn sham_smash4; // 19558
-	game::Fn sham_smash5; // 19559
-	game::Fn sham_smash6; // 19560
-	game::Fn sham_smash7; // 19561
-	game::Fn sham_smash8; // 19562
-	game::Fn sham_smash9; // 19563
-	game::Fn sham_smash10; // 19564
-	game::Fn sham_smash11; // 19565
-	game::Fn sham_smash12; // 19566
+	int _19539[16];
+	game::Fn sham_smash1; // 19555
+	int _19556[11];
 	game::Fn sham_swingr1; // 19567
 	int _19568[1];
 	game::Fn sham_swingl1; // 19569
-	game::Fn sham_swingl2; // 19570
-	game::Fn sham_swingl3; // 19571
-	game::Fn sham_swingl4; // 19572
-	game::Fn sham_swingl5; // 19573
-	game::Fn sham_swingl6; // 19574
-	game::Fn sham_swingl7; // 19575
-	game::Fn sham_swingl8; // 19576
-	game::Fn sham_swingl9; // 19577
-	game::Fn sham_swingr2; // 19578
-	game::Fn sham_swingr3; // 19579
-	game::Fn sham_swingr4; // 19580
-	game::Fn sham_swingr5; // 19581
-	game::Fn sham_swingr6; // 19582
-	game::Fn sham_swingr7; // 19583
-	game::Fn sham_swingr8; // 19584
-	game::Fn sham_swingr9; // 19585
+	int _19570[16];
 	game::Fn sham_melee; // 19586
 	int _19587[1];
 	game::Fn sham_magic1; // 19588
-	game::Fn sham_magic2; // 19589
-	game::Fn sham_magic3; // 19590
-	game::Fn sham_magic4; // 19591
+	int _19589[3];
 	game::Fn sham_magic5; // 19592
-	game::Fn sham_magic6; // 19593
-	game::Fn sham_magic9; // 19594
-	game::Fn sham_magic10; // 19595
-	game::Fn sham_magic11; // 19596
-	game::Fn sham_magic12; // 19597
-	int _19598[1];
-	game::Fn sham_pain2; // 19599
-	game::Fn sham_pain3; // 19600
-	game::Fn sham_pain4; // 19601
-	game::Fn sham_pain5; // 19602
-	game::Fn sham_pain6; // 19603
+	int _19593[5];
+	game::Fn sham_pain1; // 19598
+	int _19599[5];
 	game::Fn sham_pain; // 19604
-	int _19605[3];
-	game::Fn sham_death2; // 19608
-	game::Fn sham_death3; // 19609
-	game::Fn sham_death4; // 19610
-	game::Fn sham_death5; // 19611
-	game::Fn sham_death6; // 19612
-	game::Fn sham_death7; // 19613
-	game::Fn sham_death8; // 19614
-	game::Fn sham_death9; // 19615
-	game::Fn sham_death10; // 19616
-	game::Fn sham_death11; // 19617
-	int _19618[2462];
+	int _19605[2];
+	game::Fn sham_death1; // 19607
+	int _19608[2472];
 	game::Fn shambler_start; // 22080
 };
 

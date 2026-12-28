@@ -40,47 +40,18 @@ struct qgv_ad_ad_mon_eel
 	float ad_CT_MONEEL; // 25174
 	int _25175[1462];
 	game::Fn ad_EelCheckAttack; // 26637
-	int _26638[5143];
-	game::Fn ad_eel_swim; // 31781
+	int _26638[5144];
 	game::Fn ad_eel_stand; // 31782
 	game::Fn ad_eel_walk; // 31783
 	game::Fn ad_eel_run; // 31784
 	game::Fn ad_eel_plasma; // 31785
 	game::Fn ad_eel_attack1; // 31786
-	game::Fn ad_eel_attack2; // 31787
-	game::Fn ad_eel_attack3; // 31788
-	game::Fn ad_eel_attack4; // 31789
-	game::Fn ad_eel_attack5; // 31790
-	game::Fn ad_eel_attack6; // 31791
-	game::Fn ad_eel_attack7; // 31792
-	game::Fn ad_eel_attack8; // 31793
-	game::Fn ad_eel_attack9; // 31794
-	game::Fn ad_eel_attack10; // 31795
-	game::Fn ad_eel_attack11; // 31796
-	game::Fn ad_eel_attack12; // 31797
-	int _31798[1];
-	game::Fn ad_eel_pain2; // 31799
-	game::Fn ad_eel_pain3; // 31800
-	game::Fn ad_eel_pain4; // 31801
-	game::Fn ad_eel_pain5; // 31802
-	game::Fn ad_eel_pain6; // 31803
-	game::Fn ad_eel_pain7; // 31804
+	int _31787[11];
+	game::Fn ad_eel_pain1; // 31798
+	int _31799[6];
 	game::Fn ad_eel_pain; // 31805
-	int _31806[1];
-	game::Fn ad_eel_die2; // 31807
-	game::Fn ad_eel_die3; // 31808
-	game::Fn ad_eel_die4; // 31809
-	game::Fn ad_eel_die5; // 31810
-	game::Fn ad_eel_die6; // 31811
-	game::Fn ad_eel_die7; // 31812
-	game::Fn ad_eel_die8; // 31813
-	game::Fn ad_eel_die9; // 31814
-	game::Fn ad_eel_die10; // 31815
-	game::Fn ad_eel_die11; // 31816
-	game::Fn ad_eel_die12; // 31817
-	game::Fn ad_eel_die13; // 31818
-	game::Fn ad_eel_die14; // 31819
-	game::Fn ad_eel_die15; // 31820
+	game::Fn ad_eel_die1; // 31806
+	int _31807[14];
 	game::Fn ad_eel_die; // 31821
 };
 

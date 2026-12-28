@@ -46,111 +46,20 @@ struct qgv_vr_mg3_supershambler
 	game::Fn supsham_swingr1; // 22564
 	int _22565[7];
 	game::Fn supsham_stand1; // 22572
-	game::Fn supsham_stand2; // 22573
-	game::Fn supsham_stand3; // 22574
-	game::Fn supsham_stand4; // 22575
-	game::Fn supsham_stand5; // 22576
-	game::Fn supsham_stand6; // 22577
-	game::Fn supsham_stand7; // 22578
-	game::Fn supsham_stand8; // 22579
-	game::Fn supsham_stand9; // 22580
-	game::Fn supsham_stand10; // 22581
-	game::Fn supsham_stand11; // 22582
-	game::Fn supsham_stand12; // 22583
-	game::Fn supsham_stand13; // 22584
-	game::Fn supsham_stand14; // 22585
-	game::Fn supsham_stand15; // 22586
-	game::Fn supsham_stand16; // 22587
-	game::Fn supsham_stand17; // 22588
+	int _22573[16];
 	game::Fn supsham_walk1; // 22589
-	game::Fn supsham_walk2; // 22590
-	game::Fn supsham_walk3; // 22591
-	game::Fn supsham_walk4; // 22592
-	game::Fn supsham_walk5; // 22593
-	game::Fn supsham_walk6; // 22594
-	game::Fn supsham_walk7; // 22595
-	game::Fn supsham_walk8; // 22596
-	game::Fn supsham_walk9; // 22597
-	game::Fn supsham_walk10; // 22598
-	game::Fn supsham_walk11; // 22599
-	game::Fn supsham_walk12; // 22600
-	game::Fn supsham_run2; // 22601
-	game::Fn supsham_run3; // 22602
-	game::Fn supsham_run4; // 22603
-	game::Fn supsham_run5; // 22604
-	game::Fn supsham_run6; // 22605
-	int _22606[1];
-	game::Fn supsham_smash2; // 22607
-	game::Fn supsham_smash3; // 22608
-	game::Fn supsham_smash4; // 22609
-	game::Fn supsham_smash5; // 22610
-	game::Fn supsham_smash6; // 22611
-	game::Fn supsham_smash7; // 22612
-	game::Fn supsham_smash8; // 22613
-	game::Fn supsham_smash9; // 22614
-	game::Fn supsham_smash10; // 22615
-	game::Fn supsham_smash11; // 22616
-	game::Fn supsham_smash12; // 22617
-	int _22618[1];
-	game::Fn supsham_swingl2; // 22619
-	game::Fn supsham_swingl3; // 22620
-	game::Fn supsham_swingl4; // 22621
-	game::Fn supsham_swingl5; // 22622
-	game::Fn supsham_swingl6; // 22623
-	game::Fn supsham_swingl7; // 22624
-	game::Fn supsham_swingl8; // 22625
-	game::Fn supsham_swingl9; // 22626
-	game::Fn supsham_swingr2; // 22627
-	game::Fn supsham_swingr3; // 22628
-	game::Fn supsham_swingr4; // 22629
-	game::Fn supsham_swingr5; // 22630
-	game::Fn supsham_swingr6; // 22631
-	game::Fn supsham_swingr7; // 22632
-	game::Fn supsham_swingr8; // 22633
-	game::Fn supsham_swingr9; // 22634
-	int _22635[1];
+	int _22590[16];
+	game::Fn supsham_smash1; // 22606
+	int _22607[28];
+	game::Fn supsham_magic_b1; // 22635
 	game::Fn supsham_melee; // 22636
-	int _22637[2];
-	game::Fn supsham_magic2; // 22639
-	game::Fn supsham_magic3; // 22640
-	game::Fn supsham_magic4; // 22641
-	game::Fn supsham_magic5; // 22642
-	game::Fn supsham_magic4b; // 22643
-	game::Fn supsham_magic5b; // 22644
-	game::Fn supsham_magic4c; // 22645
-	game::Fn supsham_magic5c; // 22646
-	game::Fn supsham_magic6; // 22647
-	game::Fn supsham_magic9; // 22648
-	game::Fn supsham_magic10; // 22649
-	game::Fn supsham_magic11; // 22650
-	game::Fn supsham_magic12; // 22651
-	game::Fn supsham_magic_b2; // 22652
-	game::Fn supsham_magic_b3; // 22653
-	game::Fn supsham_magic_b4; // 22654
-	game::Fn supsham_magic_b5; // 22655
-	game::Fn supsham_magic_b6; // 22656
-	game::Fn supsham_magic_b9; // 22657
-	game::Fn supsham_magic_b10; // 22658
-	game::Fn supsham_magic_b11; // 22659
-	game::Fn supsham_magic_b12; // 22660
-	int _22661[1];
-	game::Fn supsham_pain2; // 22662
-	game::Fn supsham_pain3; // 22663
-	game::Fn supsham_pain4; // 22664
-	game::Fn supsham_pain5; // 22665
-	game::Fn supsham_pain6; // 22666
+	int _22637[24];
+	game::Fn supsham_pain1; // 22661
+	int _22662[5];
 	game::Fn supsham_pain; // 22667
-	int _22668[2];
-	game::Fn supsham_death2; // 22670
-	game::Fn supsham_death3; // 22671
-	game::Fn supsham_death4; // 22672
-	game::Fn supsham_death5; // 22673
-	game::Fn supsham_death6; // 22674
-	game::Fn supsham_death7; // 22675
-	game::Fn supsham_death8; // 22676
-	game::Fn supsham_death9; // 22677
-	game::Fn supsham_death10; // 22678
-	game::Fn supsham_death11; // 22679
+	int _22668[1];
+	game::Fn supsham_death1; // 22669
+	int _22670[10];
 	game::Fn supsham_die; // 22680
 };
 

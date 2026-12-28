@@ -1948,12 +1948,12 @@ void VR_DLT_Move (Ent p, float c)
 	{
 		case 0:
 			// dog_leap1();
-			qc::dog_leap1 (game::self ());
+			game::playFrame (G->dog_leap1);
 			// else if(k == 1)
 			break;
 		case 1:
 			// dog_run1();
-			qc::dog_run1 ();
+			game::playFrame (G->dog_run1);
 			// else if(k == 2)
 			break;
 		case 2:
@@ -1962,27 +1962,27 @@ void VR_DLT_Move (Ent p, float c)
 			// VR_Push(self, -v_forward, 300, 120);
 			qc::VR_Push (G->self, glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_forward, 300.0f, 120.0f);
 			// dog_painb1();
-			qc::dog_painb1 ();
+			game::playFrame (G->dog_painb1);
 			// else if(k == 3)
 			break;
 		case 3:
 			// wiz_run1();
-			qc::wiz_run1 ();
+			game::playFrame (G->wiz_run1);
 			// else if(k == 4)
 			break;
 		case 4:
 			// ogre_run1();
-			qc::ogre_run1 ();
+			game::playFrame (G->ogre_run1);
 			// else if(k == 5)
 			break;
 		case 5:
 			// ogre_swing1(); // (its chainsaw's frames: the player out of its reach)
-			qc::ogre_swing1 (game::self ());
+			game::playFrame (G->ogre_swing1);
 			// else
 			// sham_run1();
 			break;
 		default:
-			qc::sham_run1 ();
+			game::playFrame (G->sham_run1);
 			// self = oself;
 			break;
 	}
@@ -2372,7 +2372,7 @@ void VR_ARC_Frame (float req)
 				// self.attack_finished = time + 100;
 				game::self ().set (&qfields::attack_finished, G->time + 100.0f);
 				// ogre_run1();
-				qc::ogre_run1 ();
+				game::playFrame (G->ogre_run1);
 				// self = oself;
 			}
 			// i = i + 1;

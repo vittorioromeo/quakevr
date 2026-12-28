@@ -33,129 +33,34 @@ struct qgv_vr_mg3_rknight
 	float vr_mg3_diamonds; // 22273
 	int _22274[2];
 	game::Fn rknight_run1; // 22276
-	game::Fn rknight_run; // 22277
-	int _22278[3];
+	int _22277[4];
 	game::Fn rknight_stand1; // 22281
-	game::Fn rknight_stand2; // 22282
-	game::Fn rknight_stand3; // 22283
-	game::Fn rknight_stand4; // 22284
-	game::Fn rknight_stand5; // 22285
-	game::Fn rknight_stand6; // 22286
-	game::Fn rknight_stand7; // 22287
-	game::Fn rknight_stand8; // 22288
-	game::Fn rknight_stand9; // 22289
+	int _22282[8];
 	game::Fn rknight_walk1; // 22290
-	game::Fn rknight_walk2; // 22291
-	game::Fn rknight_walk3; // 22292
-	game::Fn rknight_walk4; // 22293
-	game::Fn rknight_walk5; // 22294
-	game::Fn rknight_walk6; // 22295
-	game::Fn rknight_walk7; // 22296
-	game::Fn rknight_walk8; // 22297
-	game::Fn rknight_walk9; // 22298
-	game::Fn rknight_walk10; // 22299
-	game::Fn rknight_walk11; // 22300
-	game::Fn rknight_walk12; // 22301
-	game::Fn rknight_walk13; // 22302
-	game::Fn rknight_walk14; // 22303
-	game::Fn rknight_walk15; // 22304
-	game::Fn rknight_walk16; // 22305
-	game::Fn rknight_walk17; // 22306
-	game::Fn rknight_walk18; // 22307
-	game::Fn rknight_walk19; // 22308
-	game::Fn rknight_walk20; // 22309
+	int _22291[19];
 	game::Fn rknight_runb1; // 22310
-	game::Fn rknight_runb2; // 22311
-	game::Fn rknight_runb3; // 22312
-	game::Fn rknight_runb4; // 22313
-	game::Fn rknight_runb5; // 22314
-	game::Fn rknight_runb6; // 22315
-	game::Fn rknight_runb7; // 22316
-	game::Fn rknight_runb8; // 22317
-	game::Fn rknight_runb9; // 22318
-	game::Fn rknight_runb10; // 22319
-	game::Fn rknight_runb11; // 22320
-	game::Fn rknight_runb12; // 22321
-	game::Fn rknight_runb13; // 22322
-	game::Fn rknight_runb14; // 22323
-	game::Fn rknight_runb15; // 22324
-	game::Fn rknight_runb16; // 22325
-	game::Fn rknight_runb17; // 22326
-	game::Fn rknight_runb18; // 22327
-	game::Fn rknight_runb19; // 22328
-	game::Fn rknight_runb20; // 22329
-	game::Fn rknight_run2; // 22330
-	game::Fn rknight_run3; // 22331
-	game::Fn rknight_run4; // 22332
-	game::Fn rknight_run5; // 22333
-	game::Fn rknight_run6; // 22334
-	game::Fn rknight_run7; // 22335
-	game::Fn rknight_run8; // 22336
-	int _22337[2];
-	game::Fn rknight_pain2; // 22339
-	game::Fn rknight_pain3; // 22340
-	game::Fn rknight_pain4; // 22341
-	game::Fn rknight_pain5; // 22342
+	int _22311[27];
+	game::Fn rknight_pain1; // 22338
+	int _22339[4];
 	game::Fn rknight_pain; // 22343
-	int _22344[1];
-	game::Fn rknight_die2; // 22345
-	game::Fn rknight_die3; // 22346
-	game::Fn rknight_die4; // 22347
-	game::Fn rknight_die5; // 22348
-	game::Fn rknight_die6; // 22349
-	game::Fn rknight_die7; // 22350
-	game::Fn rknight_die8; // 22351
-	game::Fn rknight_die9; // 22352
-	game::Fn rknight_die10; // 22353
-	game::Fn rknight_die11; // 22354
-	game::Fn rknight_die12; // 22355
-	int _22356[1];
-	game::Fn rknight_dieb2; // 22357
-	game::Fn rknight_dieb3; // 22358
-	game::Fn rknight_dieb4; // 22359
-	game::Fn rknight_dieb5; // 22360
-	game::Fn rknight_dieb6; // 22361
-	game::Fn rknight_dieb7; // 22362
-	game::Fn rknight_dieb8; // 22363
-	game::Fn rknight_dieb9; // 22364
-	int _22365[1];
-	game::Fn rknight_magica2; // 22366
-	game::Fn rknight_magica3; // 22367
-	game::Fn rknight_magica4; // 22368
-	game::Fn rknight_magica5; // 22369
-	game::Fn rknight_magica6; // 22370
-	game::Fn rknight_magica7; // 22371
+	game::Fn rknight_die1; // 22344
+	int _22345[11];
+	game::Fn rknight_dieb1; // 22356
+	int _22357[8];
+	game::Fn rknight_magica1; // 22365
+	int _22366[6];
 	game::Fn rknight_magica8; // 22372
-	game::Fn rknight_magica9; // 22373
-	game::Fn rknight_magica10; // 22374
-	game::Fn rknight_magica11; // 22375
-	game::Fn rknight_magica12; // 22376
-	game::Fn rknight_magica13; // 22377
-	game::Fn rknight_magica14; // 22378
-	int _22379[1];
-	game::Fn rknight_magicb2; // 22380
-	game::Fn rknight_magicb3; // 22381
-	game::Fn rknight_magicb4; // 22382
-	game::Fn rknight_magicb5; // 22383
-	game::Fn rknight_magicb6; // 22384
+	int _22373[6];
+	game::Fn rknight_magicb1; // 22379
+	int _22380[5];
 	game::Fn rknight_magicb7; // 22385
-	game::Fn rknight_magicb8; // 22386
-	game::Fn rknight_magicb9; // 22387
-	game::Fn rknight_magicb10; // 22388
-	game::Fn rknight_magicb11; // 22389
+	int _22386[4];
 	game::Fn rknight_magicb12; // 22390
-	game::Fn rknight_magicb13; // 22391
-	int _22392[1];
-	game::Fn rknight_magicc2; // 22393
-	game::Fn rknight_magicc3; // 22394
-	game::Fn rknight_magicc4; // 22395
-	game::Fn rknight_magicc5; // 22396
+	int _22391[1];
+	game::Fn rknight_magicc1; // 22392
+	int _22393[4];
 	game::Fn rknight_magicc6; // 22397
-	game::Fn rknight_magicc7; // 22398
-	game::Fn rknight_magicc8; // 22399
-	game::Fn rknight_magicc9; // 22400
-	game::Fn rknight_magicc10; // 22401
-	game::Fn rknight_magicc11; // 22402
+	int _22398[5];
 	game::Fn rknight_magic; // 22403
 };
 

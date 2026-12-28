@@ -31,111 +31,28 @@ struct qgv_copper_cu_m_fish
 	float cu_skill; // 47734
 	int _47735[8];
 	float cu_enemy_range; // 47743
-	int _47744[193];
-	game::Fn cu_SUB_Null; // 47937
-	int _47938[2131];
+	int _47744[2325];
 	game::Fn cu_f_stand1; // 50069
-	game::Fn cu_f_stand2; // 50070
-	game::Fn cu_f_stand3; // 50071
-	game::Fn cu_f_stand4; // 50072
-	game::Fn cu_f_stand5; // 50073
-	game::Fn cu_f_stand6; // 50074
-	game::Fn cu_f_stand7; // 50075
-	game::Fn cu_f_stand8; // 50076
-	game::Fn cu_f_stand9; // 50077
-	game::Fn cu_f_stand10; // 50078
-	game::Fn cu_f_stand11; // 50079
-	game::Fn cu_f_stand12; // 50080
-	game::Fn cu_f_stand13; // 50081
-	game::Fn cu_f_stand14; // 50082
-	game::Fn cu_f_stand15; // 50083
-	game::Fn cu_f_stand16; // 50084
-	game::Fn cu_f_stand17; // 50085
-	game::Fn cu_f_stand18; // 50086
+	int _50070[17];
 	game::Fn cu_f_walk1; // 50087
-	game::Fn cu_f_walk2; // 50088
-	game::Fn cu_f_walk3; // 50089
-	game::Fn cu_f_walk4; // 50090
-	game::Fn cu_f_walk5; // 50091
-	game::Fn cu_f_walk6; // 50092
-	game::Fn cu_f_walk7; // 50093
-	game::Fn cu_f_walk8; // 50094
-	game::Fn cu_f_walk9; // 50095
-	game::Fn cu_f_walk10; // 50096
-	game::Fn cu_f_walk11; // 50097
-	game::Fn cu_f_walk12; // 50098
-	game::Fn cu_f_walk13; // 50099
-	game::Fn cu_f_walk14; // 50100
-	game::Fn cu_f_walk15; // 50101
-	game::Fn cu_f_walk16; // 50102
-	game::Fn cu_f_walk17; // 50103
-	game::Fn cu_f_walk18; // 50104
+	int _50088[17];
 	game::Fn cu_f_run1; // 50105
-	game::Fn cu_f_run2; // 50106
-	game::Fn cu_f_run3; // 50107
-	game::Fn cu_f_run4; // 50108
-	game::Fn cu_f_run5; // 50109
-	game::Fn cu_f_run6; // 50110
-	game::Fn cu_f_run7; // 50111
-	game::Fn cu_f_run8; // 50112
-	game::Fn cu_f_run9; // 50113
-	int _50114[2];
+	int _50106[10];
 	game::Fn cu_f_dash1; // 50116
-	game::Fn cu_f_dash2; // 50117
-	game::Fn cu_f_dash3; // 50118
-	game::Fn cu_f_dash4; // 50119
-	game::Fn cu_f_dash5; // 50120
-	game::Fn cu_f_dash6; // 50121
-	game::Fn cu_f_dash7; // 50122
+	int _50117[6];
 	game::Fn cu_f_attack; // 50123
 	game::Fn cu_f_attack1; // 50124
-	game::Fn cu_f_attack2; // 50125
+	int _50125[1];
 	game::Fn cu_f_attack3; // 50126
-	game::Fn cu_f_attack4; // 50127
-	game::Fn cu_f_attack5; // 50128
-	game::Fn cu_f_attack6; // 50129
+	int _50127[3];
 	game::Fn cu_f_attack7; // 50130
-	game::Fn cu_f_attack8; // 50131
-	game::Fn cu_f_attack9; // 50132
-	game::Fn cu_f_attack10; // 50133
-	game::Fn cu_f_attack11; // 50134
-	game::Fn cu_f_attack12; // 50135
+	int _50131[5];
 	game::Fn cu_f_attack13; // 50136
-	game::Fn cu_f_attack14; // 50137
-	game::Fn cu_f_attack15; // 50138
-	game::Fn cu_f_attack16; // 50139
-	game::Fn cu_f_attack17; // 50140
-	game::Fn cu_f_attack18; // 50141
-	int _50142[1];
-	game::Fn cu_f_death2; // 50143
-	game::Fn cu_f_death3; // 50144
-	game::Fn cu_f_death4; // 50145
-	game::Fn cu_f_death5; // 50146
-	game::Fn cu_f_death6; // 50147
-	game::Fn cu_f_death7; // 50148
-	game::Fn cu_f_death8; // 50149
-	game::Fn cu_f_death9; // 50150
-	game::Fn cu_f_death10; // 50151
-	game::Fn cu_f_death11; // 50152
-	game::Fn cu_f_death12; // 50153
-	game::Fn cu_f_death13; // 50154
-	game::Fn cu_f_death14; // 50155
-	game::Fn cu_f_death15; // 50156
-	game::Fn cu_f_death16; // 50157
-	game::Fn cu_f_death17; // 50158
-	game::Fn cu_f_death18; // 50159
-	game::Fn cu_f_death19; // 50160
-	game::Fn cu_f_death20; // 50161
-	game::Fn cu_f_death21; // 50162
-	int _50163[1];
-	game::Fn cu_f_pain2; // 50164
-	game::Fn cu_f_pain3; // 50165
-	game::Fn cu_f_pain4; // 50166
-	game::Fn cu_f_pain5; // 50167
-	game::Fn cu_f_pain6; // 50168
-	game::Fn cu_f_pain7; // 50169
-	game::Fn cu_f_pain8; // 50170
-	game::Fn cu_f_pain9; // 50171
+	int _50137[5];
+	game::Fn cu_f_death1; // 50142
+	int _50143[20];
+	game::Fn cu_f_pain1; // 50163
+	int _50164[8];
 	game::Fn cu_fish_pain; // 50172
 	int _50173[1];
 	game::Fn cu_fish_gib; // 50174

@@ -36,103 +36,28 @@ struct qgv_rogue_wrath
 	float skill; // 685
 	int _686[4828];
 	game::Fn SUB_Null; // 5514
-	int _5515[16340];
+	int _5515[6837];
+	game::Fn s_explode1; // 12352
+	int _12353[9502];
 	game::Fn wrath_stand1; // 21855
 	game::Fn wrath_walk01; // 21856
-	game::Fn wrath_walk02; // 21857
-	game::Fn wrath_walk03; // 21858
-	game::Fn wrath_walk04; // 21859
-	game::Fn wrath_walk05; // 21860
-	game::Fn wrath_walk06; // 21861
-	game::Fn wrath_walk07; // 21862
-	game::Fn wrath_walk08; // 21863
-	game::Fn wrath_walk09; // 21864
-	game::Fn wrath_walk10; // 21865
-	game::Fn wrath_walk11; // 21866
-	game::Fn wrath_walk12; // 21867
+	int _21857[11];
 	game::Fn wrath_run01; // 21868
-	game::Fn wrath_run02; // 21869
-	game::Fn wrath_run03; // 21870
-	game::Fn wrath_run04; // 21871
-	game::Fn wrath_run05; // 21872
-	game::Fn wrath_run06; // 21873
-	game::Fn wrath_run07; // 21874
-	game::Fn wrath_run08; // 21875
-	game::Fn wrath_run09; // 21876
-	game::Fn wrath_run10; // 21877
-	game::Fn wrath_run11; // 21878
-	game::Fn wrath_run12; // 21879
-	int _21880[1];
-	game::Fn wrath_at_a02; // 21881
-	game::Fn wrath_at_a03; // 21882
-	game::Fn wrath_at_a04; // 21883
-	game::Fn wrath_at_a05; // 21884
-	game::Fn wrath_at_a06; // 21885
-	game::Fn wrath_at_a07; // 21886
-	game::Fn wrath_at_a08; // 21887
-	game::Fn wrath_at_a09; // 21888
-	game::Fn wrath_at_a10; // 21889
-	game::Fn wrath_at_a11; // 21890
-	game::Fn wrath_at_a12; // 21891
-	game::Fn wrath_at_a13; // 21892
-	game::Fn wrath_at_a14; // 21893
-	int _21894[1];
-	game::Fn wrath_at_b02; // 21895
-	game::Fn wrath_at_b03; // 21896
-	game::Fn wrath_at_b04; // 21897
-	game::Fn wrath_at_b05; // 21898
-	game::Fn wrath_at_b06; // 21899
-	game::Fn wrath_at_b07; // 21900
-	game::Fn wrath_at_b08; // 21901
-	game::Fn wrath_at_b09; // 21902
-	game::Fn wrath_at_b10; // 21903
-	game::Fn wrath_at_b11; // 21904
-	game::Fn wrath_at_b12; // 21905
-	game::Fn wrath_at_b13; // 21906
-	int _21907[1];
-	game::Fn wrath_at_c02; // 21908
-	game::Fn wrath_at_c03; // 21909
-	game::Fn wrath_at_c04; // 21910
-	game::Fn wrath_at_c05; // 21911
-	game::Fn wrath_at_c06; // 21912
-	game::Fn wrath_at_c07; // 21913
-	game::Fn wrath_at_c08; // 21914
-	game::Fn wrath_at_c09; // 21915
-	game::Fn wrath_at_c10; // 21916
-	game::Fn wrath_at_c11; // 21917
-	game::Fn wrath_at_c12; // 21918
-	game::Fn wrath_at_c13; // 21919
-	game::Fn wrath_at_c14; // 21920
-	game::Fn wrath_at_c15; // 21921
+	int _21869[11];
+	game::Fn wrath_at_a01; // 21880
+	int _21881[13];
+	game::Fn wrath_at_b01; // 21894
+	int _21895[12];
+	game::Fn wrath_at_c01; // 21907
+	int _21908[14];
 	game::Fn wrath_attack; // 21922
-	int _21923[1];
-	game::Fn wrath_pn_a02; // 21924
-	game::Fn wrath_pn_a03; // 21925
-	game::Fn wrath_pn_a04; // 21926
-	game::Fn wrath_pn_a05; // 21927
-	game::Fn wrath_pn_a06; // 21928
-	int _21929[1];
-	game::Fn wrath_pn_b02; // 21930
-	game::Fn wrath_pn_b03; // 21931
-	game::Fn wrath_pn_b04; // 21932
-	game::Fn wrath_pn_b05; // 21933
-	game::Fn wrath_pn_b06; // 21934
-	game::Fn wrath_pn_b07; // 21935
-	game::Fn wrath_pn_b08; // 21936
-	game::Fn wrath_pn_b09; // 21937
-	game::Fn wrath_pn_b10; // 21938
-	game::Fn wrath_pn_b11; // 21939
+	game::Fn wrath_pn_a01; // 21923
+	int _21924[5];
+	game::Fn wrath_pn_b01; // 21929
+	int _21930[10];
 	game::Fn wrath_pain; // 21940
 	game::Fn wrath_die02; // 21941
-	game::Fn wrath_die03; // 21942
-	game::Fn wrath_die04; // 21943
-	game::Fn wrath_die05; // 21944
-	game::Fn wrath_die07; // 21945
-	game::Fn wrath_die09; // 21946
-	game::Fn wrath_die11; // 21947
-	game::Fn wrath_die13; // 21948
-	game::Fn wrath_die15; // 21949
-	int _21950[1];
+	int _21942[9];
 	game::Fn WrathHome; // 21951
 	game::Fn WrathMissileTouch; // 21952
 };

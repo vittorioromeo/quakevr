@@ -57,101 +57,35 @@ struct qgv_ad_ad_mon_scorpion
 	game::Fn ad_ScorpionCheckAttack; // 26652
 	int _26653[6744];
 	game::Fn ad_pinch_idle1; // 33397
-	game::Fn ad_pinch_idle2; // 33398
-	game::Fn ad_pinch_idle3; // 33399
-	game::Fn ad_pinch_idle4; // 33400
-	game::Fn ad_pinch_idle5; // 33401
-	game::Fn ad_pinch_idle6; // 33402
-	game::Fn ad_pinch_idle7; // 33403
-	game::Fn ad_pinch_idle8; // 33404
-	game::Fn ad_pinch_idle9; // 33405
-	game::Fn ad_pinch_idle10; // 33406
+	int _33398[9];
 	game::Fn ad_pinch_walk1; // 33407
-	game::Fn ad_pinch_walk2; // 33408
-	game::Fn ad_pinch_walk3; // 33409
-	game::Fn ad_pinch_walk4; // 33410
-	game::Fn ad_pinch_walk5; // 33411
-	game::Fn ad_pinch_walk6; // 33412
-	game::Fn ad_pinch_walk7; // 33413
-	game::Fn ad_pinch_walk8; // 33414
+	int _33408[7];
 	game::Fn ad_pinch_run1; // 33415
-	game::Fn ad_pinch_run2; // 33416
-	game::Fn ad_pinch_run3; // 33417
-	game::Fn ad_pinch_run4; // 33418
-	game::Fn ad_pinch_run5; // 33419
-	game::Fn ad_pinch_run6; // 33420
-	game::Fn ad_pinch_run7; // 33421
-	game::Fn ad_pinch_run8; // 33422
-	int _33423[1];
+	int _33416[8];
 	game::Fn ad_pinch_claw1; // 33424
 	game::Fn ad_pinch_claw2; // 33425
-	game::Fn ad_pinch_claw3; // 33426
-	game::Fn ad_pinch_claw4; // 33427
-	game::Fn ad_pinch_claw5; // 33428
-	game::Fn ad_pinch_claw6; // 33429
-	game::Fn ad_pinch_claw7; // 33430
-	game::Fn ad_pinch_claw8; // 33431
-	game::Fn ad_pinch_claw9; // 33432
-	game::Fn ad_pinch_claw10; // 33433
-	int _33434[2];
+	int _33426[10];
 	game::Fn ad_pinch_tail1; // 33436
-	game::Fn ad_pinch_tail2; // 33437
-	game::Fn ad_pinch_tail3; // 33438
-	game::Fn ad_pinch_tail4; // 33439
-	game::Fn ad_pinch_tail5; // 33440
-	game::Fn ad_pinch_tail6; // 33441
+	int _33437[5];
 	game::Fn ad_pinch_tail7; // 33442
-	game::Fn ad_pinch_tail8; // 33443
-	game::Fn ad_pinch_tail9; // 33444
-	game::Fn ad_pinch_tail10; // 33445
-	game::Fn ad_pinch_tail11; // 33446
+	int _33443[4];
 	game::Fn ad_pinch_jumptouch; // 33447
 	game::Fn ad_pinch_leap1; // 33448
-	game::Fn ad_pinch_leap2; // 33449
+	int _33449[1];
 	game::Fn ad_pinch_leap3; // 33450
-	game::Fn ad_pinch_leap4; // 33451
-	game::Fn ad_pinch_leap5; // 33452
-	game::Fn ad_pinch_leap6; // 33453
+	int _33451[3];
 	game::Fn ad_pinch_leap8; // 33454
-	game::Fn ad_pinch_leap9; // 33455
-	game::Fn ad_pinch_leap10; // 33456
-	game::Fn ad_pinch_leap11; // 33457
-	game::Fn ad_pinch_leap12; // 33458
-	game::Fn ad_pinch_leap13; // 33459
-	game::Fn ad_pinch_leap14; // 33460
-	int _33461[2];
-	game::Fn ad_pinch_grow2; // 33463
-	game::Fn ad_pinch_grow3; // 33464
-	game::Fn ad_pinch_grow4; // 33465
-	game::Fn ad_pinch_grow5; // 33466
-	game::Fn ad_pinch_grow6; // 33467
-	game::Fn ad_pinch_grow7; // 33468
-	game::Fn ad_pinch_grow8; // 33469
-	game::Fn ad_pinch_grow9; // 33470
-	game::Fn ad_pinch_grow10; // 33471
+	int _33455[7];
+	game::Fn ad_pinch_grow1; // 33462
+	int _33463[9];
 	game::Fn ad_pinch_grow; // 33472
-	int _33473[1];
-	game::Fn ad_pinch_painA2; // 33474
-	game::Fn ad_pinch_painA3; // 33475
-	game::Fn ad_pinch_painA4; // 33476
-	game::Fn ad_pinch_painA5; // 33477
-	int _33478[1];
-	game::Fn ad_pinch_painB2; // 33479
-	game::Fn ad_pinch_painB3; // 33480
-	game::Fn ad_pinch_painB4; // 33481
-	game::Fn ad_pinch_painB5; // 33482
+	game::Fn ad_pinch_painA1; // 33473
+	int _33474[4];
+	game::Fn ad_pinch_painB1; // 33478
+	int _33479[4];
 	game::Fn ad_pinch_pain; // 33483
-	int _33484[1];
-	game::Fn ad_pinch_die2; // 33485
-	game::Fn ad_pinch_die3; // 33486
-	game::Fn ad_pinch_die4; // 33487
-	game::Fn ad_pinch_die5; // 33488
-	game::Fn ad_pinch_die6; // 33489
-	game::Fn ad_pinch_die7; // 33490
-	game::Fn ad_pinch_die8; // 33491
-	game::Fn ad_pinch_die9; // 33492
-	game::Fn ad_pinch_die10; // 33493
-	game::Fn ad_pinch_die11; // 33494
+	game::Fn ad_pinch_die1; // 33484
+	int _33485[10];
 	game::Fn ad_pinch_die; // 33495
 	game::Fn ad_setup_scorpion; // 33496
 };

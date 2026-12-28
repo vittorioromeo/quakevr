@@ -316,420 +316,12 @@ void ad_gaunt_update_attachment (Ent self, float ad_elecframe)
 	// };
 }
 
-// ad/ad_mon_gaunt.qc:110
-void ad_gaunt_idle1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle1);
-	// void() ad_gaunt_idle1 = [ $hover1, ad_gaunt_idle2 ] {ad_monster_idle_sound();ad_ai_stand();};
-	game::self ().state (24.0f, G->ad_gaunt_idle2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:111
-void ad_gaunt_idle2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle2);
-	// void() ad_gaunt_idle2 = [ $hover2, ad_gaunt_idle3 ] {ad_ai_stand();};
-	game::self ().state (25.0f, G->ad_gaunt_idle3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:112
-void ad_gaunt_idle3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle3);
-	// void() ad_gaunt_idle3 = [ $hover3, ad_gaunt_idle4 ] {ad_ai_stand();};
-	game::self ().state (26.0f, G->ad_gaunt_idle4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:113
-void ad_gaunt_idle4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle4);
-	// void() ad_gaunt_idle4 = [ $hover4, ad_gaunt_idle5 ] {ad_ai_stand();};
-	game::self ().state (27.0f, G->ad_gaunt_idle5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:114
-void ad_gaunt_idle5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle5);
-	// void() ad_gaunt_idle5 = [ $hover5, ad_gaunt_idle6 ] {ad_gauntwings();ad_ai_stand();};
-	game::self ().state (28.0f, G->ad_gaunt_idle6);
-	qc::ad_gauntwings (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:115
-void ad_gaunt_idle6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle6);
-	// void() ad_gaunt_idle6 = [ $hover6, ad_gaunt_idle7 ] {ad_ai_stand();};
-	game::self ().state (29.0f, G->ad_gaunt_idle7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:116
-void ad_gaunt_idle7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle7);
-	// void() ad_gaunt_idle7 = [ $hover7, ad_gaunt_idle8 ] {ad_ai_stand();};
-	game::self ().state (30.0f, G->ad_gaunt_idle8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:117
-void ad_gaunt_idle8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle8);
-	// void() ad_gaunt_idle8 = [ $hover8, ad_gaunt_idle9 ] {ad_ai_stand();};
-	game::self ().state (31.0f, G->ad_gaunt_idle9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:118
-void ad_gaunt_idle9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle9);
-	// void() ad_gaunt_idle9 = [ $hover9, ad_gaunt_idle10 ] {ad_ai_stand();};
-	game::self ().state (32.0f, G->ad_gaunt_idle10);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:119
-void ad_gaunt_idle10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle10);
-	// void() ad_gaunt_idle10 = [ $hover10, ad_gaunt_idle11 ] {ad_ai_stand();};
-	game::self ().state (33.0f, G->ad_gaunt_idle11);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:120
-void ad_gaunt_idle11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle11);
-	// void() ad_gaunt_idle11 = [ $hover11, ad_gaunt_idle12 ] {ad_ai_stand();};
-	game::self ().state (34.0f, G->ad_gaunt_idle12);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:121
-void ad_gaunt_idle12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle12);
-	// void() ad_gaunt_idle12 = [ $hover12, ad_gaunt_idle13 ] {ad_ai_stand();};
-	game::self ().state (35.0f, G->ad_gaunt_idle13);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:122
-void ad_gaunt_idle13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle13);
-	// void() ad_gaunt_idle13 = [ $hover13, ad_gaunt_idle14 ] {ad_ai_stand();};
-	game::self ().state (36.0f, G->ad_gaunt_idle14);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:123
-void ad_gaunt_idle14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle14);
-	// void() ad_gaunt_idle14 = [ $hover14, ad_gaunt_idle15 ] {ad_ai_stand();};
-	game::self ().state (37.0f, G->ad_gaunt_idle15);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:124
-void ad_gaunt_idle15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle15);
-	// void() ad_gaunt_idle15 = [ $hover15, ad_gaunt_idle16 ] {ad_gauntwings();ad_ai_stand();};
-	game::self ().state (38.0f, G->ad_gaunt_idle16);
-	qc::ad_gauntwings (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:125
-void ad_gaunt_idle16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle16);
-	// void() ad_gaunt_idle16 = [ $hover16, ad_gaunt_idle17 ] {ad_ai_stand();};
-	game::self ().state (39.0f, G->ad_gaunt_idle17);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:126
-void ad_gaunt_idle17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle17);
-	// void() ad_gaunt_idle17 = [ $hover17, ad_gaunt_idle18 ] {ad_ai_stand();};
-	game::self ().state (40.0f, G->ad_gaunt_idle18);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:127
-void ad_gaunt_idle18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle18);
-	// void() ad_gaunt_idle18 = [ $hover18, ad_gaunt_idle19 ] {ad_ai_stand();};
-	game::self ().state (41.0f, G->ad_gaunt_idle19);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:128
-void ad_gaunt_idle19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle19);
-	// void() ad_gaunt_idle19 = [ $hover19, ad_gaunt_idle20 ] {ad_ai_stand();};
-	game::self ().state (42.0f, G->ad_gaunt_idle20);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:129
-void ad_gaunt_idle20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle20);
-	// void() ad_gaunt_idle20 = [ $hover20, ad_gaunt_idle1 ] {ad_ai_stand();};
-	game::self ().state (43.0f, G->ad_gaunt_idle1);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:132
-void ad_gaunt_walk1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk1);
-	// void() ad_gaunt_walk1 = [ $hover1, ad_gaunt_walk2 ] {ad_monster_idle_sound();ad_ai_walk(8);};
-	game::self ().state (24.0f, G->ad_gaunt_walk2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:133
-void ad_gaunt_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk2);
-	// void() ad_gaunt_walk2 = [ $hover2, ad_gaunt_walk3 ] {ad_ai_walk(8);};
-	game::self ().state (25.0f, G->ad_gaunt_walk3);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:134
-void ad_gaunt_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk3);
-	// void() ad_gaunt_walk3 = [ $hover3, ad_gaunt_walk4 ] {ad_gauntwings();ad_ai_walk(8);};
-	game::self ().state (26.0f, G->ad_gaunt_walk4);
-	qc::ad_gauntwings (game::self ());
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:135
-void ad_gaunt_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk4);
-	// void() ad_gaunt_walk4 = [ $hover4, ad_gaunt_walk5 ] {ad_ai_walk(8);};
-	game::self ().state (27.0f, G->ad_gaunt_walk5);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:136
-void ad_gaunt_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk5);
-	// void() ad_gaunt_walk5 = [ $hover5, ad_gaunt_walk6 ] {ad_ai_walk(8);};
-	game::self ().state (28.0f, G->ad_gaunt_walk6);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:137
-void ad_gaunt_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk6);
-	// void() ad_gaunt_walk6 = [ $hover6, ad_gaunt_walk7 ] {ad_ai_walk(8);};
-	game::self ().state (29.0f, G->ad_gaunt_walk7);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:138
-void ad_gaunt_walk7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk7);
-	// void() ad_gaunt_walk7 = [ $hover7, ad_gaunt_walk8 ] {ad_ai_walk(8);};
-	game::self ().state (30.0f, G->ad_gaunt_walk8);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:139
-void ad_gaunt_walk8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk8);
-	// void() ad_gaunt_walk8 = [ $hover8, ad_gaunt_walk9 ] {ad_ai_walk(8);};
-	game::self ().state (31.0f, G->ad_gaunt_walk9);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:140
-void ad_gaunt_walk9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk9);
-	// void() ad_gaunt_walk9 = [ $hover9, ad_gaunt_walk10 ] {ad_ai_walk(8);};
-	game::self ().state (32.0f, G->ad_gaunt_walk10);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:141
-void ad_gaunt_walk10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk10);
-	// void() ad_gaunt_walk10 = [ $hover10, ad_gaunt_walk11 ] {ad_ai_walk(8);};
-	game::self ().state (33.0f, G->ad_gaunt_walk11);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:142
-void ad_gaunt_walk11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk11);
-	// void() ad_gaunt_walk11 = [ $hover11, ad_gaunt_walk12 ] {ad_ai_walk(8);};
-	game::self ().state (34.0f, G->ad_gaunt_walk12);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:143
-void ad_gaunt_walk12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk12);
-	// void() ad_gaunt_walk12 = [ $hover12, ad_gaunt_walk13 ] {ad_ai_walk(8);};
-	game::self ().state (35.0f, G->ad_gaunt_walk13);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:144
-void ad_gaunt_walk13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk13);
-	// void() ad_gaunt_walk13 = [ $hover13, ad_gaunt_walk14 ] {ad_ai_walk(8);};
-	game::self ().state (36.0f, G->ad_gaunt_walk14);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:145
-void ad_gaunt_walk14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk14);
-	// void() ad_gaunt_walk14 = [ $hover14, ad_gaunt_walk15 ] {ad_ai_walk(8);};
-	game::self ().state (37.0f, G->ad_gaunt_walk15);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:146
-void ad_gaunt_walk15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk15);
-	// void() ad_gaunt_walk15 = [ $hover15, ad_gaunt_walk16 ] {ad_gauntwings();ad_ai_walk(8);};
-	game::self ().state (38.0f, G->ad_gaunt_walk16);
-	qc::ad_gauntwings (game::self ());
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:147
-void ad_gaunt_walk16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk16);
-	// void() ad_gaunt_walk16 = [ $hover16, ad_gaunt_walk17 ] {ad_ai_walk(8);};
-	game::self ().state (39.0f, G->ad_gaunt_walk17);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:148
-void ad_gaunt_walk17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk17);
-	// void() ad_gaunt_walk17 = [ $hover17, ad_gaunt_walk18 ] {ad_ai_walk(8);};
-	game::self ().state (40.0f, G->ad_gaunt_walk18);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:149
-void ad_gaunt_walk18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk18);
-	// void() ad_gaunt_walk18 = [ $hover18, ad_gaunt_walk19 ] {ad_ai_walk(8);};
-	game::self ().state (41.0f, G->ad_gaunt_walk19);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:150
-void ad_gaunt_walk19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk19);
-	// void() ad_gaunt_walk19 = [ $hover19, ad_gaunt_walk20 ] {ad_ai_walk(8);};
-	game::self ().state (42.0f, G->ad_gaunt_walk20);
-	qc::ad_ai_walk (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:151
-void ad_gaunt_walk20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk20);
-	// void() ad_gaunt_walk20 = [ $hover20, ad_gaunt_walk1 ] {ad_ai_walk(8);};
-	game::self ().state (43.0f, G->ad_gaunt_walk1);
-	qc::ad_ai_walk (8.0f);
-}
-
 // ad/ad_mon_gaunt.qc:154
-void ad_gaunt_run1 ()
+static void ad_gaunt_run1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run1);
-	float t0, t1, t2;
 	// void() ad_gaunt_run1 = [ $hover1, ad_gaunt_run2 ] {ad_monster_idle_sound();
-	game::self ().state (24.0f, G->ad_gaunt_run2);
+	float t0, t1, t2;
 	qc::ad_monster_idle_sound (game::self ());
 	// ad_gaunt_finish_attachment();
 	qc::ad_gaunt_finish_attachment (game::self ());
@@ -749,198 +341,6 @@ void ad_gaunt_run1 ()
 	// ad_ai_run(8);
 	qc::ad_ai_run (8.0f);
 	// };
-}
-
-// ad/ad_mon_gaunt.qc:163
-void ad_gaunt_run2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run2);
-	// void() ad_gaunt_run2 = [ $hover2, ad_gaunt_run3 ] {ad_ai_run(8);};
-	game::self ().state (25.0f, G->ad_gaunt_run3);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:164
-void ad_gaunt_run3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run3);
-	// void() ad_gaunt_run3 = [ $hover3, ad_gaunt_run4 ] {ad_ai_run(8);};
-	game::self ().state (26.0f, G->ad_gaunt_run4);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:165
-void ad_gaunt_run4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run4);
-	// void() ad_gaunt_run4 = [ $hover4, ad_gaunt_run5 ] {ad_ai_run(8);};
-	game::self ().state (27.0f, G->ad_gaunt_run5);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:166
-void ad_gaunt_run5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run5);
-	// void() ad_gaunt_run5 = [ $hover5, ad_gaunt_run6 ] {ad_gauntwings();ad_ai_run(8);};
-	game::self ().state (28.0f, G->ad_gaunt_run6);
-	qc::ad_gauntwings (game::self ());
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:167
-void ad_gaunt_run6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run6);
-	// void() ad_gaunt_run6 = [ $hover6, ad_gaunt_run7 ] {ad_ai_run(8);};
-	game::self ().state (29.0f, G->ad_gaunt_run7);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:168
-void ad_gaunt_run7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run7);
-	// void() ad_gaunt_run7 = [ $hover7, ad_gaunt_run8 ] {ad_ai_run(8);};
-	game::self ().state (30.0f, G->ad_gaunt_run8);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:169
-void ad_gaunt_run8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run8);
-	// void() ad_gaunt_run8 = [ $hover8, ad_gaunt_run9 ] {ad_ai_run(8);};
-	game::self ().state (31.0f, G->ad_gaunt_run9);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:170
-void ad_gaunt_run9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run9);
-	// void() ad_gaunt_run9 = [ $hover9, ad_gaunt_run10 ] {ad_ai_run(8);};
-	game::self ().state (32.0f, G->ad_gaunt_run10);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:171
-void ad_gaunt_run10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run10);
-	// void() ad_gaunt_run10 = [ $hover10, ad_gaunt_run11 ] {ad_ai_run(8);};
-	game::self ().state (33.0f, G->ad_gaunt_run11);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:172
-void ad_gaunt_run11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run11);
-	// void() ad_gaunt_run11 = [ $hover11, ad_gaunt_run12 ] {ad_ai_run(8);};
-	game::self ().state (34.0f, G->ad_gaunt_run12);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:173
-void ad_gaunt_run12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run12);
-	// void() ad_gaunt_run12 = [ $hover12, ad_gaunt_run13 ] {ad_ai_run(8);};
-	game::self ().state (35.0f, G->ad_gaunt_run13);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:174
-void ad_gaunt_run13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run13);
-	// void() ad_gaunt_run13 = [ $hover13, ad_gaunt_run14 ] {ad_ai_run(8);};
-	game::self ().state (36.0f, G->ad_gaunt_run14);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:175
-void ad_gaunt_run14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run14);
-	// void() ad_gaunt_run14 = [ $hover14, ad_gaunt_run15 ] {ad_ai_run(8);};
-	game::self ().state (37.0f, G->ad_gaunt_run15);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:176
-void ad_gaunt_run15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run15);
-	// void() ad_gaunt_run15 = [ $hover15, ad_gaunt_run16 ] {ad_gauntwings();ad_ai_run(8);};
-	game::self ().state (38.0f, G->ad_gaunt_run16);
-	qc::ad_gauntwings (game::self ());
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:177
-void ad_gaunt_run16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run16);
-	// void() ad_gaunt_run16 = [ $hover16, ad_gaunt_run17 ] {ad_ai_run(8);};
-	game::self ().state (39.0f, G->ad_gaunt_run17);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:178
-void ad_gaunt_run17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run17);
-	// void() ad_gaunt_run17 = [ $hover17, ad_gaunt_run18 ] {ad_ai_run(8);};
-	game::self ().state (40.0f, G->ad_gaunt_run18);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:179
-void ad_gaunt_run18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run18);
-	// void() ad_gaunt_run18 = [ $hover18, ad_gaunt_run19 ] {ad_ai_run(8);};
-	game::self ().state (41.0f, G->ad_gaunt_run19);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:180
-void ad_gaunt_run19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run19);
-	// void() ad_gaunt_run19 = [ $hover19, ad_gaunt_run20 ] {ad_ai_run(8);};
-	game::self ().state (42.0f, G->ad_gaunt_run20);
-	qc::ad_ai_run (8.0f);
-}
-
-// ad/ad_mon_gaunt.qc:181
-void ad_gaunt_run20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run20);
-	// void() ad_gaunt_run20 = [ $hover20, ad_gaunt_run1 ] {ad_ai_run(8);};
-	game::self ().state (43.0f, G->ad_gaunt_run1);
-	qc::ad_ai_run (8.0f);
 }
 
 // ad/ad_mon_gaunt.qc:188
@@ -975,106 +375,11 @@ void ad_gaunt_plasma (Ent self)
 	// };
 }
 
-// ad/ad_mon_gaunt.qc:205
-void ad_gaunt_fire1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire1);
-	// void() ad_gaunt_fire1 = [ $attack1, ad_gaunt_fire2 ] {ad_gaunt_update_attachment(0);};
-	self.state (44.0f, G->ad_gaunt_fire2);
-	qc::ad_gaunt_update_attachment (self, 0.0f);
-}
-
-// ad/ad_mon_gaunt.qc:206
-void ad_gaunt_fire2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire2);
-	// void() ad_gaunt_fire2 = [ $attack2, ad_gaunt_fire3 ] {ad_gaunt_update_attachment(1);};
-	self.state (45.0f, G->ad_gaunt_fire3);
-	qc::ad_gaunt_update_attachment (self, 1.0f);
-}
-
-// ad/ad_mon_gaunt.qc:207
-void ad_gaunt_fire3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire3);
-	// void() ad_gaunt_fire3 = [ $attack3, ad_gaunt_fire4 ] {ad_gaunt_update_attachment(2);};
-	self.state (46.0f, G->ad_gaunt_fire4);
-	qc::ad_gaunt_update_attachment (self, 2.0f);
-}
-
-// ad/ad_mon_gaunt.qc:208
-void ad_gaunt_fire4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire4);
-	// void() ad_gaunt_fire4 = [ $attack4, ad_gaunt_fire5 ] {ad_gaunt_update_attachment(3);};
-	self.state (47.0f, G->ad_gaunt_fire5);
-	qc::ad_gaunt_update_attachment (self, 3.0f);
-}
-
-// ad/ad_mon_gaunt.qc:209
-void ad_gaunt_fire5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire5);
-	// void() ad_gaunt_fire5 = [ $attack5, ad_gaunt_fire6 ] {ad_gaunt_update_attachment(4);ad_gauntwings();};
-	self.state (48.0f, G->ad_gaunt_fire6);
-	qc::ad_gaunt_update_attachment (self, 4.0f);
-	qc::ad_gauntwings (self);
-}
-
-// ad/ad_mon_gaunt.qc:210
-void ad_gaunt_fire6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire6);
-	// void() ad_gaunt_fire6 = [ $attack6, ad_gaunt_fire7 ] {ad_gaunt_update_attachment(5);ad_gaunt_plasma();};
-	self.state (49.0f, G->ad_gaunt_fire7);
-	qc::ad_gaunt_update_attachment (self, 5.0f);
-	qc::ad_gaunt_plasma (self);
-}
-
-// ad/ad_mon_gaunt.qc:211
-void ad_gaunt_fire7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire7);
-	// void() ad_gaunt_fire7 = [ $attack7, ad_gaunt_fire8 ] {ad_gaunt_update_attachment(6);};
-	self.state (50.0f, G->ad_gaunt_fire8);
-	qc::ad_gaunt_update_attachment (self, 6.0f);
-}
-
-// ad/ad_mon_gaunt.qc:212
-void ad_gaunt_fire8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire8);
-	// void() ad_gaunt_fire8 = [ $attack8, ad_gaunt_fire9 ] {ad_gaunt_update_attachment(7);ad_gaunt_plasma();};
-	self.state (51.0f, G->ad_gaunt_fire9);
-	qc::ad_gaunt_update_attachment (self, 7.0f);
-	qc::ad_gaunt_plasma (self);
-}
-
-// ad/ad_mon_gaunt.qc:213
-void ad_gaunt_fire9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire9);
-	// void() ad_gaunt_fire9 = [ $attack9, ad_gaunt_fire10 ] {ad_gaunt_update_attachment(8);};
-	self.state (52.0f, G->ad_gaunt_fire10);
-	qc::ad_gaunt_update_attachment (self, 8.0f);
-}
-
 // ad/ad_mon_gaunt.qc:214
-void ad_gaunt_fire10 (Ent self)
+static void ad_gaunt_fire10_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire10);
 	// void() ad_gaunt_fire10 = [ $attack10, ad_gaunt_fire11 ] {ad_ai_face();
-	self.state (53.0f, G->ad_gaunt_fire11);
 	qc::ad_ai_face (self);
 	// if (ad_skill > ad_SKILL_NORMAL) ad_gaunt_plasma();
 	if (G->ad_skill > G->TRUE_)
@@ -1083,343 +388,6 @@ void ad_gaunt_fire10 (Ent self)
 	}
 	// ad_gaunt_finish_attachment();};
 	qc::ad_gaunt_finish_attachment (self);
-}
-
-// ad/ad_mon_gaunt.qc:217
-void ad_gaunt_fire11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire11);
-	// void() ad_gaunt_fire11 = [ $attack11, ad_gaunt_fire12 ] {};
-	game::self ().state (54.0f, G->ad_gaunt_fire12);
-}
-
-// ad/ad_mon_gaunt.qc:218
-void ad_gaunt_fire12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire12);
-	// void() ad_gaunt_fire12 = [ $attack12, ad_gaunt_fire13 ] {};
-	game::self ().state (55.0f, G->ad_gaunt_fire13);
-}
-
-// ad/ad_mon_gaunt.qc:219
-void ad_gaunt_fire13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire13);
-	// void() ad_gaunt_fire13 = [ $attack13, ad_gaunt_fire14 ] {};
-	game::self ().state (56.0f, G->ad_gaunt_fire14);
-}
-
-// ad/ad_mon_gaunt.qc:220
-void ad_gaunt_fire14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire14);
-	// void() ad_gaunt_fire14 = [ $attack14, ad_gaunt_fire15 ] {};
-	game::self ().state (57.0f, G->ad_gaunt_fire15);
-}
-
-// ad/ad_mon_gaunt.qc:221
-void ad_gaunt_fire15 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire15);
-	// void() ad_gaunt_fire15 = [ $attack15, ad_gaunt_fire16 ] {ad_gauntwings();};
-	self.state (58.0f, G->ad_gaunt_fire16);
-	qc::ad_gauntwings (self);
-}
-
-// ad/ad_mon_gaunt.qc:222
-void ad_gaunt_fire16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire16);
-	// void() ad_gaunt_fire16 = [ $attack16, ad_gaunt_fire17 ] {};
-	game::self ().state (59.0f, G->ad_gaunt_fire17);
-}
-
-// ad/ad_mon_gaunt.qc:223
-void ad_gaunt_fire17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire17);
-	// void() ad_gaunt_fire17 = [ $attack17, ad_gaunt_fire18 ] {};
-	game::self ().state (60.0f, G->ad_gaunt_fire18);
-}
-
-// ad/ad_mon_gaunt.qc:224
-void ad_gaunt_fire18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire18);
-	// void() ad_gaunt_fire18 = [ $attack18, ad_gaunt_fire19 ] {ad_ai_face();};
-	self.state (61.0f, G->ad_gaunt_fire19);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_gaunt.qc:225
-void ad_gaunt_fire19 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire19);
-	// void() ad_gaunt_fire19 = [ $attack19, ad_gaunt_fire20 ] {ad_ai_face();};
-	self.state (62.0f, G->ad_gaunt_fire20);
-	qc::ad_ai_face (self);
-}
-
-// ad/ad_mon_gaunt.qc:226
-void ad_gaunt_fire20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire20);
-	// void() ad_gaunt_fire20 = [ $attack20, ad_gaunt_run1 ] {};
-	game::self ().state (63.0f, G->ad_gaunt_run1);
-}
-
-// ad/ad_mon_gaunt.qc:231
-void ad_gaunt_perch1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch1);
-	// void() ad_gaunt_perch1 = [ $perch1, ad_gaunt_perch2 ] {ad_monster_idle_sound();ad_ai_stand();};
-	game::self ().state (0.0f, G->ad_gaunt_perch2);
-	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:232
-void ad_gaunt_perch2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch2);
-	// void() ad_gaunt_perch2 = [ $perch2, ad_gaunt_perch3 ] {ad_ai_stand();};
-	game::self ().state (1.0f, G->ad_gaunt_perch3);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:233
-void ad_gaunt_perch3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch3);
-	// void() ad_gaunt_perch3 = [ $perch3, ad_gaunt_perch4 ] {ad_ai_stand();};
-	game::self ().state (2.0f, G->ad_gaunt_perch4);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:234
-void ad_gaunt_perch4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch4);
-	// void() ad_gaunt_perch4 = [ $perch4, ad_gaunt_perch5 ] {ad_ai_stand();};
-	game::self ().state (3.0f, G->ad_gaunt_perch5);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:235
-void ad_gaunt_perch5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch5);
-	// void() ad_gaunt_perch5 = [ $perch5, ad_gaunt_perch6 ] {ad_ai_stand();};
-	game::self ().state (4.0f, G->ad_gaunt_perch6);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:236
-void ad_gaunt_perch6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch6);
-	// void() ad_gaunt_perch6 = [ $perch6, ad_gaunt_perch7 ] {ad_ai_stand();};
-	game::self ().state (5.0f, G->ad_gaunt_perch7);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:237
-void ad_gaunt_perch7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch7);
-	// void() ad_gaunt_perch7 = [ $perch7, ad_gaunt_perch8 ] {ad_ai_stand();};
-	game::self ().state (6.0f, G->ad_gaunt_perch8);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:238
-void ad_gaunt_perch8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch8);
-	// void() ad_gaunt_perch8 = [ $perch8, ad_gaunt_perch9 ] {ad_ai_stand();};
-	game::self ().state (7.0f, G->ad_gaunt_perch9);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:239
-void ad_gaunt_perch9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch9);
-	// void() ad_gaunt_perch9 = [ $perch9, ad_gaunt_perch10 ] {ad_ai_stand();};
-	game::self ().state (8.0f, G->ad_gaunt_perch10);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:240
-void ad_gaunt_perch10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch10);
-	// void() ad_gaunt_perch10 = [ $perch10, ad_gaunt_perch11 ] {ad_ai_stand();};
-	game::self ().state (9.0f, G->ad_gaunt_perch11);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:241
-void ad_gaunt_perch11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch11);
-	// void() ad_gaunt_perch11 = [ $perch11, ad_gaunt_perch12 ] {ad_ai_stand();};
-	game::self ().state (10.0f, G->ad_gaunt_perch12);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:242
-void ad_gaunt_perch12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch12);
-	// void() ad_gaunt_perch12 = [ $perch12, ad_gaunt_perch13 ] {ad_ai_stand();};
-	game::self ().state (11.0f, G->ad_gaunt_perch13);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:243
-void ad_gaunt_perch13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch13);
-	// void() ad_gaunt_perch13 = [ $perch13, ad_gaunt_perch14 ] {ad_ai_stand();};
-	game::self ().state (12.0f, G->ad_gaunt_perch14);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:244
-void ad_gaunt_perch14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch14);
-	// void() ad_gaunt_perch14 = [ $perch14, ad_gaunt_perch15 ] {ad_ai_stand();};
-	game::self ().state (13.0f, G->ad_gaunt_perch15);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:245
-void ad_gaunt_perch15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch15);
-	// void() ad_gaunt_perch15 = [ $perch15, ad_gaunt_perch16 ] {ad_ai_stand();};
-	game::self ().state (14.0f, G->ad_gaunt_perch16);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:246
-void ad_gaunt_perch16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch16);
-	// void() ad_gaunt_perch16 = [ $perch16, ad_gaunt_perch1 ] {ad_ai_stand();};
-	game::self ().state (15.0f, G->ad_gaunt_perch1);
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_gaunt.qc:250
-void ad_gaunt_wakeup1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup1);
-	// void() ad_gaunt_wakeup1 = [ $launch1, ad_gaunt_wakeup2 ] {ad_monster_sightsound();};
-	self.state (16.0f, G->ad_gaunt_wakeup2);
-	qc::ad_monster_sightsound (self);
-}
-
-// ad/ad_mon_gaunt.qc:251
-void ad_gaunt_wakeup2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup2);
-	// void() ad_gaunt_wakeup2 = [ $launch2, ad_gaunt_wakeup3 ] {ad_ai_forward(4);};
-	self.state (17.0f, G->ad_gaunt_wakeup3);
-	qc::ad_ai_forward (self, 4.0f);
-}
-
-// ad/ad_mon_gaunt.qc:252
-void ad_gaunt_wakeup3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup3);
-	// void() ad_gaunt_wakeup3 = [ $launch3, ad_gaunt_wakeup4 ] {ad_ai_forward(4);};
-	self.state (18.0f, G->ad_gaunt_wakeup4);
-	qc::ad_ai_forward (self, 4.0f);
-}
-
-// ad/ad_mon_gaunt.qc:253
-void ad_gaunt_wakeup4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup4);
-	// void() ad_gaunt_wakeup4 = [ $launch4, ad_gaunt_wakeup5 ] {ad_ai_forward(4);};
-	self.state (19.0f, G->ad_gaunt_wakeup5);
-	qc::ad_ai_forward (self, 4.0f);
-}
-
-// ad/ad_mon_gaunt.qc:254
-void ad_gaunt_wakeup5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup5);
-	// void() ad_gaunt_wakeup5 = [ $launch5, ad_gaunt_wakeup6 ] {ad_ai_forward(4);};
-	self.state (20.0f, G->ad_gaunt_wakeup6);
-	qc::ad_ai_forward (self, 4.0f);
-}
-
-// ad/ad_mon_gaunt.qc:255
-void ad_gaunt_wakeup6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup6);
-	// void() ad_gaunt_wakeup6 = [ $launch6, ad_gaunt_wakeup7 ] {ad_gauntwings();ad_ai_forward(4);};
-	self.state (21.0f, G->ad_gaunt_wakeup7);
-	qc::ad_gauntwings (self);
-	qc::ad_ai_forward (self, 4.0f);
-}
-
-// ad/ad_mon_gaunt.qc:256
-void ad_gaunt_wakeup7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup7);
-	// void() ad_gaunt_wakeup7 = [ $launch7, ad_gaunt_wakeup8 ] {ad_ai_forward(4);};
-	self.state (22.0f, G->ad_gaunt_wakeup8);
-	qc::ad_ai_forward (self, 4.0f);
-}
-
-// ad/ad_mon_gaunt.qc:257
-void ad_gaunt_wakeup8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup8);
-	// void() ad_gaunt_wakeup8 = [ $launch8, ad_gaunt_run1 ] {
-	self.state (23.0f, G->ad_gaunt_run1);
-	// ad_FoundHuntTarget(ad_TRUE);   // Setup goals and warn other monsters
-	qc::ad_FoundHuntTarget (self, G->TRUE_);
-	// };
 }
 
 // ad/ad_mon_gaunt.qc:263
@@ -1460,18 +428,15 @@ void ad_gaunt_wakeup (Ent self)
 	t0 = 1.5f + qbi::random ();
 	self.set (&qfields::ad_attack_finished, t0);
 	// ad_gaunt_wakeup1();
-	qc::ad_gaunt_wakeup1 (self);
+	game::playFrame (G->ad_gaunt_wakeup1, self);
 	// };
 }
 
 // ad/ad_mon_gaunt.qc:291
-void ad_gaunt_minwake ()
+static void ad_gaunt_minwake_act (Ent self)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_minwake);
-	const Ent self = game::self ();
 	// void() ad_gaunt_minwake =[ $hover1, ad_gaunt_run1 ] {
-	self.state (24.0f, G->ad_gaunt_run1);
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
 	if (bi::pointcontents (self->origin) == G->CONTENT_SOLID_)
 	{
@@ -1495,105 +460,6 @@ void ad_gaunt_minwake ()
 	// self.ad_th_missile = ad_gaunt_fire1;
 	self.set (&qfields::ad_th_missile, G->ad_gaunt_fire1);
 	// };
-}
-
-// ad/ad_mon_gaunt.qc:314
-void ad_gaunt_painA1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA1);
-	// void()  ad_gaunt_painA1 =[ $painA1, ad_gaunt_painA2 ] {};
-	game::self ().state (82.0f, G->ad_gaunt_painA2);
-}
-
-// ad/ad_mon_gaunt.qc:315
-void ad_gaunt_painA2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA2);
-	// void()  ad_gaunt_painA2 =[ $painA2, ad_gaunt_painA3 ] {};
-	game::self ().state (83.0f, G->ad_gaunt_painA3);
-}
-
-// ad/ad_mon_gaunt.qc:316
-void ad_gaunt_painA3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA3);
-	// void()  ad_gaunt_painA3 =[ $painA3, ad_gaunt_painA4 ] {};
-	game::self ().state (84.0f, G->ad_gaunt_painA4);
-}
-
-// ad/ad_mon_gaunt.qc:317
-void ad_gaunt_painA4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA4);
-	// void()  ad_gaunt_painA4 =[ $painA4, ad_gaunt_painA5 ] {};
-	game::self ().state (85.0f, G->ad_gaunt_painA5);
-}
-
-// ad/ad_mon_gaunt.qc:318
-void ad_gaunt_painA5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA5);
-	// void()  ad_gaunt_painA5 =[ $painA5, ad_gaunt_painA6 ] {};
-	game::self ().state (86.0f, G->ad_gaunt_painA6);
-}
-
-// ad/ad_mon_gaunt.qc:319
-void ad_gaunt_painA6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA6);
-	// void()  ad_gaunt_painA6 =[ $painA6, ad_gaunt_run1 ] {};
-	game::self ().state (87.0f, G->ad_gaunt_run1);
-}
-
-// ad/ad_mon_gaunt.qc:322
-void ad_gaunt_painB1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painB1);
-	// void()  ad_gaunt_painB1 =[ $painB1, ad_gaunt_painB2 ] {};
-	game::self ().state (88.0f, G->ad_gaunt_painB2);
-}
-
-// ad/ad_mon_gaunt.qc:323
-void ad_gaunt_painB2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painB2);
-	// void()  ad_gaunt_painB2 =[ $painB2, ad_gaunt_painB3 ] {};
-	game::self ().state (89.0f, G->ad_gaunt_painB3);
-}
-
-// ad/ad_mon_gaunt.qc:324
-void ad_gaunt_painB3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painB3);
-	// void()  ad_gaunt_painB3 =[ $painB3, ad_gaunt_painB4 ] {};
-	game::self ().state (90.0f, G->ad_gaunt_painB4);
-}
-
-// ad/ad_mon_gaunt.qc:325
-void ad_gaunt_painB4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painB4);
-	// void()  ad_gaunt_painB4 =[ $painB4, ad_gaunt_painB5 ] {};
-	game::self ().state (91.0f, G->ad_gaunt_painB5);
-}
-
-// ad/ad_mon_gaunt.qc:326
-void ad_gaunt_painB5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painB5);
-	// void()  ad_gaunt_painB5 =[ $painB5, ad_gaunt_run1 ] {};
-	game::self ().state (92.0f, G->ad_gaunt_run1);
 }
 
 // ad/ad_mon_gaunt.qc:330
@@ -1626,171 +492,15 @@ void ad_gaunt_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// if (self.lip < 0.4) ad_gaunt_painB1(); // Long
 			if (self->lip < 0.400000006f)
 			{
-				qc::ad_gaunt_painB1 ();
+				game::playFrame (G->ad_gaunt_painB1);
 				// };
 				return;
 			}
 			// else ad_gaunt_painA1();    // Short
-			qc::ad_gaunt_painA1 ();
+			game::playFrame (G->ad_gaunt_painA1);
 		}
 		// };
 	}
-}
-
-// ad/ad_mon_gaunt.qc:352
-void ad_gaunt_deathA1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA1);
-	// void() ad_gaunt_deathA1 = [ $deathA1, ad_gaunt_deathA2 ] {};
-	game::self ().state (93.0f, G->ad_gaunt_deathA2);
-}
-
-// ad/ad_mon_gaunt.qc:353
-void ad_gaunt_deathA2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA2);
-	// void() ad_gaunt_deathA2 = [ $deathA2, ad_gaunt_deathA3 ] {ad_monster_check_gib();};
-	game::self ().state (94.0f, G->ad_gaunt_deathA3);
-	qc::ad_monster_check_gib ();
-}
-
-// ad/ad_mon_gaunt.qc:354
-void ad_gaunt_deathA3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA3);
-	// void() ad_gaunt_deathA3 = [ $deathA3, ad_gaunt_deathA4 ] {ad_monster_check_gib();
-	game::self ().state (95.0f, G->ad_gaunt_deathA4);
-	qc::ad_monster_check_gib ();
-	// self.solid = ad_SOLID_NOT;};
-	game::self ().set (&qfields::solid, 0.0f);
-}
-
-// ad/ad_mon_gaunt.qc:356
-void ad_gaunt_deathA4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA4);
-	// void() ad_gaunt_deathA4 = [ $deathA4, ad_gaunt_deathA5 ] {};
-	game::self ().state (96.0f, G->ad_gaunt_deathA5);
-}
-
-// ad/ad_mon_gaunt.qc:357
-void ad_gaunt_deathA5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA5);
-	// void() ad_gaunt_deathA5 = [ $deathA5, ad_gaunt_deathA6 ] {};
-	game::self ().state (97.0f, G->ad_gaunt_deathA6);
-}
-
-// ad/ad_mon_gaunt.qc:358
-void ad_gaunt_deathA6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA6);
-	// void() ad_gaunt_deathA6 = [ $deathA6, ad_gaunt_deathA7 ] {};
-	game::self ().state (98.0f, G->ad_gaunt_deathA7);
-}
-
-// ad/ad_mon_gaunt.qc:359
-void ad_gaunt_deathA7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA7);
-	// void() ad_gaunt_deathA7 = [ $deathA7, ad_gaunt_deathA8 ] {ad_monster_death_postcheck();};
-	self.state (99.0f, G->ad_gaunt_deathA8);
-	qc::ad_monster_death_postcheck (self);
-}
-
-// ad/ad_mon_gaunt.qc:360
-void ad_gaunt_deathA8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA8);
-	// void() ad_gaunt_deathA8 = [ $deathA8, ad_gaunt_deathA8 ] {ad_monster_deadbody_check();};
-	self.state (100.0f, G->ad_gaunt_deathA8);
-	qc::ad_monster_deadbody_check (self);
-}
-
-// ad/ad_mon_gaunt.qc:363
-void ad_gaunt_deathB1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB1);
-	// void() ad_gaunt_deathB1 = [ $deathB1, ad_gaunt_deathB2 ] {};
-	game::self ().state (101.0f, G->ad_gaunt_deathB2);
-}
-
-// ad/ad_mon_gaunt.qc:364
-void ad_gaunt_deathB2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB2);
-	// void() ad_gaunt_deathB2 = [ $deathB2, ad_gaunt_deathB3 ] {ad_monster_check_gib();};
-	game::self ().state (102.0f, G->ad_gaunt_deathB3);
-	qc::ad_monster_check_gib ();
-}
-
-// ad/ad_mon_gaunt.qc:365
-void ad_gaunt_deathB3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB3);
-	// void() ad_gaunt_deathB3 = [ $deathB3, ad_gaunt_deathB4 ] {ad_monster_check_gib();
-	game::self ().state (103.0f, G->ad_gaunt_deathB4);
-	qc::ad_monster_check_gib ();
-	// self.solid = ad_SOLID_NOT;};
-	game::self ().set (&qfields::solid, 0.0f);
-}
-
-// ad/ad_mon_gaunt.qc:367
-void ad_gaunt_deathB4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB4);
-	// void() ad_gaunt_deathB4 = [ $deathB4, ad_gaunt_deathB5 ] {};
-	game::self ().state (104.0f, G->ad_gaunt_deathB5);
-}
-
-// ad/ad_mon_gaunt.qc:368
-void ad_gaunt_deathB5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB5);
-	// void() ad_gaunt_deathB5 = [ $deathB5, ad_gaunt_deathB6 ] {};
-	game::self ().state (105.0f, G->ad_gaunt_deathB6);
-}
-
-// ad/ad_mon_gaunt.qc:369
-void ad_gaunt_deathB6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB6);
-	// void() ad_gaunt_deathB6 = [ $deathB6, ad_gaunt_deathB7 ] {};
-	game::self ().state (106.0f, G->ad_gaunt_deathB7);
-}
-
-// ad/ad_mon_gaunt.qc:370
-void ad_gaunt_deathB7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB7);
-	// void() ad_gaunt_deathB7 = [ $deathB7, ad_gaunt_deathB8 ] {ad_monster_death_postcheck();};
-	self.state (107.0f, G->ad_gaunt_deathB8);
-	qc::ad_monster_death_postcheck (self);
-}
-
-// ad/ad_mon_gaunt.qc:371
-void ad_gaunt_deathB8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB8);
-	// void() ad_gaunt_deathB8 = [ $deathB8, ad_gaunt_deathB8 ] {ad_monster_deadbody_check();};
-	self.state (108.0f, G->ad_gaunt_deathB8);
-	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_gaunt.qc:375
@@ -1877,12 +587,12 @@ void ad_gaunt_die ()
 		t0 = qbi::random () < 0.5f;
 		if (QI (t0))
 		{
-			qc::ad_gaunt_deathA1 ();
+			game::playFrame (G->ad_gaunt_deathA1);
 			// };
 			return;
 		}
 		// else ad_gaunt_deathB1();
-		qc::ad_gaunt_deathB1 ();
+		game::playFrame (G->ad_gaunt_deathB1);
 	}
 	// };
 }
@@ -2172,6 +882,168 @@ void ad_monster_polyp ()
 	qc::ad_monster_gaunt ();
 	// }
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_mon_gaunt[] = {
+	// ad/ad_mon_gaunt.qc:110
+	{fnum::ad_gaunt_idle1, 24, fnum::ad_gaunt_idle2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_stand (); }}, // $hover1
+	{fnum::ad_gaunt_idle2, 25, fnum::ad_gaunt_idle3, [] (Ent) { qc::ad_ai_stand (); }}, // $hover2
+	{fnum::ad_gaunt_idle3, 26, fnum::ad_gaunt_idle4, [] (Ent) { qc::ad_ai_stand (); }}, // $hover3
+	{fnum::ad_gaunt_idle4, 27, fnum::ad_gaunt_idle5, [] (Ent) { qc::ad_ai_stand (); }}, // $hover4
+	{fnum::ad_gaunt_idle5, 28, fnum::ad_gaunt_idle6, [] (Ent self) { qc::ad_gauntwings (self); qc::ad_ai_stand (); }}, // $hover5
+	{fnum::ad_gaunt_idle6, 29, fnum::ad_gaunt_idle7, [] (Ent) { qc::ad_ai_stand (); }}, // $hover6
+	{fnum::ad_gaunt_idle7, 30, fnum::ad_gaunt_idle8, [] (Ent) { qc::ad_ai_stand (); }}, // $hover7
+	{fnum::ad_gaunt_idle8, 31, fnum::ad_gaunt_idle9, [] (Ent) { qc::ad_ai_stand (); }}, // $hover8
+	{fnum::ad_gaunt_idle9, 32, fnum::ad_gaunt_idle10, [] (Ent) { qc::ad_ai_stand (); }}, // $hover9
+	{fnum::ad_gaunt_idle10, 33, fnum::ad_gaunt_idle11, [] (Ent) { qc::ad_ai_stand (); }}, // $hover10
+	{fnum::ad_gaunt_idle11, 34, fnum::ad_gaunt_idle12, [] (Ent) { qc::ad_ai_stand (); }}, // $hover11
+	{fnum::ad_gaunt_idle12, 35, fnum::ad_gaunt_idle13, [] (Ent) { qc::ad_ai_stand (); }}, // $hover12
+	{fnum::ad_gaunt_idle13, 36, fnum::ad_gaunt_idle14, [] (Ent) { qc::ad_ai_stand (); }}, // $hover13
+	{fnum::ad_gaunt_idle14, 37, fnum::ad_gaunt_idle15, [] (Ent) { qc::ad_ai_stand (); }}, // $hover14
+	{fnum::ad_gaunt_idle15, 38, fnum::ad_gaunt_idle16, [] (Ent self) { qc::ad_gauntwings (self); qc::ad_ai_stand (); }}, // $hover15
+	{fnum::ad_gaunt_idle16, 39, fnum::ad_gaunt_idle17, [] (Ent) { qc::ad_ai_stand (); }}, // $hover16
+	{fnum::ad_gaunt_idle17, 40, fnum::ad_gaunt_idle18, [] (Ent) { qc::ad_ai_stand (); }}, // $hover17
+	{fnum::ad_gaunt_idle18, 41, fnum::ad_gaunt_idle19, [] (Ent) { qc::ad_ai_stand (); }}, // $hover18
+	{fnum::ad_gaunt_idle19, 42, fnum::ad_gaunt_idle20, [] (Ent) { qc::ad_ai_stand (); }}, // $hover19
+	{fnum::ad_gaunt_idle20, 43, fnum::ad_gaunt_idle1, [] (Ent) { qc::ad_ai_stand (); }}, // $hover20
+
+	// ad/ad_mon_gaunt.qc:132
+	{fnum::ad_gaunt_walk1, 24, fnum::ad_gaunt_walk2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (8.0f); }}, // $hover1
+	{fnum::ad_gaunt_walk2, 25, fnum::ad_gaunt_walk3, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover2
+	{fnum::ad_gaunt_walk3, 26, fnum::ad_gaunt_walk4, [] (Ent self) { qc::ad_gauntwings (self); qc::ad_ai_walk (8.0f); }}, // $hover3
+	{fnum::ad_gaunt_walk4, 27, fnum::ad_gaunt_walk5, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover4
+	{fnum::ad_gaunt_walk5, 28, fnum::ad_gaunt_walk6, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover5
+	{fnum::ad_gaunt_walk6, 29, fnum::ad_gaunt_walk7, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover6
+	{fnum::ad_gaunt_walk7, 30, fnum::ad_gaunt_walk8, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover7
+	{fnum::ad_gaunt_walk8, 31, fnum::ad_gaunt_walk9, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover8
+	{fnum::ad_gaunt_walk9, 32, fnum::ad_gaunt_walk10, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover9
+	{fnum::ad_gaunt_walk10, 33, fnum::ad_gaunt_walk11, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover10
+	{fnum::ad_gaunt_walk11, 34, fnum::ad_gaunt_walk12, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover11
+	{fnum::ad_gaunt_walk12, 35, fnum::ad_gaunt_walk13, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover12
+	{fnum::ad_gaunt_walk13, 36, fnum::ad_gaunt_walk14, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover13
+	{fnum::ad_gaunt_walk14, 37, fnum::ad_gaunt_walk15, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover14
+	{fnum::ad_gaunt_walk15, 38, fnum::ad_gaunt_walk16, [] (Ent self) { qc::ad_gauntwings (self); qc::ad_ai_walk (8.0f); }}, // $hover15
+	{fnum::ad_gaunt_walk16, 39, fnum::ad_gaunt_walk17, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover16
+	{fnum::ad_gaunt_walk17, 40, fnum::ad_gaunt_walk18, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover17
+	{fnum::ad_gaunt_walk18, 41, fnum::ad_gaunt_walk19, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover18
+	{fnum::ad_gaunt_walk19, 42, fnum::ad_gaunt_walk20, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover19
+	{fnum::ad_gaunt_walk20, 43, fnum::ad_gaunt_walk1, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $hover20
+
+	// ad/ad_mon_gaunt.qc:154
+	{fnum::ad_gaunt_run1, 24, fnum::ad_gaunt_run2, ad_gaunt_run1_act}, // $hover1
+	{fnum::ad_gaunt_run2, 25, fnum::ad_gaunt_run3, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover2
+	{fnum::ad_gaunt_run3, 26, fnum::ad_gaunt_run4, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover3
+	{fnum::ad_gaunt_run4, 27, fnum::ad_gaunt_run5, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover4
+	{fnum::ad_gaunt_run5, 28, fnum::ad_gaunt_run6, [] (Ent self) { qc::ad_gauntwings (self); qc::ad_ai_run (8.0f); }}, // $hover5
+	{fnum::ad_gaunt_run6, 29, fnum::ad_gaunt_run7, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover6
+	{fnum::ad_gaunt_run7, 30, fnum::ad_gaunt_run8, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover7
+	{fnum::ad_gaunt_run8, 31, fnum::ad_gaunt_run9, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover8
+	{fnum::ad_gaunt_run9, 32, fnum::ad_gaunt_run10, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover9
+	{fnum::ad_gaunt_run10, 33, fnum::ad_gaunt_run11, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover10
+	{fnum::ad_gaunt_run11, 34, fnum::ad_gaunt_run12, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover11
+	{fnum::ad_gaunt_run12, 35, fnum::ad_gaunt_run13, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover12
+	{fnum::ad_gaunt_run13, 36, fnum::ad_gaunt_run14, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover13
+	{fnum::ad_gaunt_run14, 37, fnum::ad_gaunt_run15, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover14
+	{fnum::ad_gaunt_run15, 38, fnum::ad_gaunt_run16, [] (Ent self) { qc::ad_gauntwings (self); qc::ad_ai_run (8.0f); }}, // $hover15
+	{fnum::ad_gaunt_run16, 39, fnum::ad_gaunt_run17, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover16
+	{fnum::ad_gaunt_run17, 40, fnum::ad_gaunt_run18, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover17
+	{fnum::ad_gaunt_run18, 41, fnum::ad_gaunt_run19, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover18
+	{fnum::ad_gaunt_run19, 42, fnum::ad_gaunt_run20, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover19
+	{fnum::ad_gaunt_run20, 43, fnum::ad_gaunt_run1, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $hover20
+
+	// ad/ad_mon_gaunt.qc:205
+	{fnum::ad_gaunt_fire1, 44, fnum::ad_gaunt_fire2, [] (Ent self) { qc::ad_gaunt_update_attachment (self, 0.0f); }}, // $attack1
+	{fnum::ad_gaunt_fire2, 45, fnum::ad_gaunt_fire3, [] (Ent self) { qc::ad_gaunt_update_attachment (self, 1.0f); }}, // $attack2
+	{fnum::ad_gaunt_fire3, 46, fnum::ad_gaunt_fire4, [] (Ent self) { qc::ad_gaunt_update_attachment (self, 2.0f); }}, // $attack3
+	{fnum::ad_gaunt_fire4, 47, fnum::ad_gaunt_fire5, [] (Ent self) { qc::ad_gaunt_update_attachment (self, 3.0f); }}, // $attack4
+	{fnum::ad_gaunt_fire5, 48, fnum::ad_gaunt_fire6, [] (Ent self) { qc::ad_gaunt_update_attachment (self, 4.0f); qc::ad_gauntwings (self); }}, // $attack5
+	{fnum::ad_gaunt_fire6, 49, fnum::ad_gaunt_fire7, [] (Ent self) { qc::ad_gaunt_update_attachment (self, 5.0f); qc::ad_gaunt_plasma (self); }}, // $attack6
+	{fnum::ad_gaunt_fire7, 50, fnum::ad_gaunt_fire8, [] (Ent self) { qc::ad_gaunt_update_attachment (self, 6.0f); }}, // $attack7
+	{fnum::ad_gaunt_fire8, 51, fnum::ad_gaunt_fire9, [] (Ent self) { qc::ad_gaunt_update_attachment (self, 7.0f); qc::ad_gaunt_plasma (self); }}, // $attack8
+	{fnum::ad_gaunt_fire9, 52, fnum::ad_gaunt_fire10, [] (Ent self) { qc::ad_gaunt_update_attachment (self, 8.0f); }}, // $attack9
+	{fnum::ad_gaunt_fire10, 53, fnum::ad_gaunt_fire11, ad_gaunt_fire10_act}, // $attack10
+	{fnum::ad_gaunt_fire11, 54, fnum::ad_gaunt_fire12}, // $attack11
+	{fnum::ad_gaunt_fire12, 55, fnum::ad_gaunt_fire13}, // $attack12
+	{fnum::ad_gaunt_fire13, 56, fnum::ad_gaunt_fire14}, // $attack13
+	{fnum::ad_gaunt_fire14, 57, fnum::ad_gaunt_fire15}, // $attack14
+	{fnum::ad_gaunt_fire15, 58, fnum::ad_gaunt_fire16, [] (Ent self) { qc::ad_gauntwings (self); }}, // $attack15
+	{fnum::ad_gaunt_fire16, 59, fnum::ad_gaunt_fire17}, // $attack16
+	{fnum::ad_gaunt_fire17, 60, fnum::ad_gaunt_fire18}, // $attack17
+	{fnum::ad_gaunt_fire18, 61, fnum::ad_gaunt_fire19, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack18
+	{fnum::ad_gaunt_fire19, 62, fnum::ad_gaunt_fire20, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack19
+	{fnum::ad_gaunt_fire20, 63, fnum::ad_gaunt_run1}, // $attack20
+
+	// ad/ad_mon_gaunt.qc:231
+	{fnum::ad_gaunt_perch1, 0, fnum::ad_gaunt_perch2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_stand (); }}, // $perch1
+	{fnum::ad_gaunt_perch2, 1, fnum::ad_gaunt_perch3, [] (Ent) { qc::ad_ai_stand (); }}, // $perch2
+	{fnum::ad_gaunt_perch3, 2, fnum::ad_gaunt_perch4, [] (Ent) { qc::ad_ai_stand (); }}, // $perch3
+	{fnum::ad_gaunt_perch4, 3, fnum::ad_gaunt_perch5, [] (Ent) { qc::ad_ai_stand (); }}, // $perch4
+	{fnum::ad_gaunt_perch5, 4, fnum::ad_gaunt_perch6, [] (Ent) { qc::ad_ai_stand (); }}, // $perch5
+	{fnum::ad_gaunt_perch6, 5, fnum::ad_gaunt_perch7, [] (Ent) { qc::ad_ai_stand (); }}, // $perch6
+	{fnum::ad_gaunt_perch7, 6, fnum::ad_gaunt_perch8, [] (Ent) { qc::ad_ai_stand (); }}, // $perch7
+	{fnum::ad_gaunt_perch8, 7, fnum::ad_gaunt_perch9, [] (Ent) { qc::ad_ai_stand (); }}, // $perch8
+	{fnum::ad_gaunt_perch9, 8, fnum::ad_gaunt_perch10, [] (Ent) { qc::ad_ai_stand (); }}, // $perch9
+	{fnum::ad_gaunt_perch10, 9, fnum::ad_gaunt_perch11, [] (Ent) { qc::ad_ai_stand (); }}, // $perch10
+	{fnum::ad_gaunt_perch11, 10, fnum::ad_gaunt_perch12, [] (Ent) { qc::ad_ai_stand (); }}, // $perch11
+	{fnum::ad_gaunt_perch12, 11, fnum::ad_gaunt_perch13, [] (Ent) { qc::ad_ai_stand (); }}, // $perch12
+	{fnum::ad_gaunt_perch13, 12, fnum::ad_gaunt_perch14, [] (Ent) { qc::ad_ai_stand (); }}, // $perch13
+	{fnum::ad_gaunt_perch14, 13, fnum::ad_gaunt_perch15, [] (Ent) { qc::ad_ai_stand (); }}, // $perch14
+	{fnum::ad_gaunt_perch15, 14, fnum::ad_gaunt_perch16, [] (Ent) { qc::ad_ai_stand (); }}, // $perch15
+	{fnum::ad_gaunt_perch16, 15, fnum::ad_gaunt_perch1, [] (Ent) { qc::ad_ai_stand (); }}, // $perch16
+
+	// ad/ad_mon_gaunt.qc:250
+	{fnum::ad_gaunt_wakeup1, 16, fnum::ad_gaunt_wakeup2, [] (Ent self) { qc::ad_monster_sightsound (self); }}, // $launch1
+	{fnum::ad_gaunt_wakeup2, 17, fnum::ad_gaunt_wakeup3, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $launch2
+	{fnum::ad_gaunt_wakeup3, 18, fnum::ad_gaunt_wakeup4, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $launch3
+	{fnum::ad_gaunt_wakeup4, 19, fnum::ad_gaunt_wakeup5, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $launch4
+	{fnum::ad_gaunt_wakeup5, 20, fnum::ad_gaunt_wakeup6, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $launch5
+	{fnum::ad_gaunt_wakeup6, 21, fnum::ad_gaunt_wakeup7, [] (Ent self) { qc::ad_gauntwings (self); qc::ad_ai_forward (self, 4.0f); }}, // $launch6
+	{fnum::ad_gaunt_wakeup7, 22, fnum::ad_gaunt_wakeup8, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $launch7
+	// Setup goals and warn other monsters
+	{fnum::ad_gaunt_wakeup8, 23, fnum::ad_gaunt_run1, [] (Ent self) { QCPP_VM (); qc::ad_FoundHuntTarget (self, G->TRUE_); }}, // $launch8
+
+	// ad/ad_mon_gaunt.qc:291
+	{fnum::ad_gaunt_minwake, 24, fnum::ad_gaunt_run1, ad_gaunt_minwake_act}, // $hover1
+
+	// ad/ad_mon_gaunt.qc:314
+	{fnum::ad_gaunt_painA1, 82, fnum::ad_gaunt_painA2}, // $painA1
+	{fnum::ad_gaunt_painA2, 83, fnum::ad_gaunt_painA3}, // $painA2
+	{fnum::ad_gaunt_painA3, 84, fnum::ad_gaunt_painA4}, // $painA3
+	{fnum::ad_gaunt_painA4, 85, fnum::ad_gaunt_painA5}, // $painA4
+	{fnum::ad_gaunt_painA5, 86, fnum::ad_gaunt_painA6}, // $painA5
+	{fnum::ad_gaunt_painA6, 87, fnum::ad_gaunt_run1}, // $painA6
+
+	// ad/ad_mon_gaunt.qc:322
+	{fnum::ad_gaunt_painB1, 88, fnum::ad_gaunt_painB2}, // $painB1
+	{fnum::ad_gaunt_painB2, 89, fnum::ad_gaunt_painB3}, // $painB2
+	{fnum::ad_gaunt_painB3, 90, fnum::ad_gaunt_painB4}, // $painB3
+	{fnum::ad_gaunt_painB4, 91, fnum::ad_gaunt_painB5}, // $painB4
+	{fnum::ad_gaunt_painB5, 92, fnum::ad_gaunt_run1}, // $painB5
+
+	// ad/ad_mon_gaunt.qc:352
+	{fnum::ad_gaunt_deathA1, 93, fnum::ad_gaunt_deathA2}, // $deathA1
+	{fnum::ad_gaunt_deathA2, 94, fnum::ad_gaunt_deathA3, [] (Ent) { qc::ad_monster_check_gib (); }}, // $deathA2
+	{fnum::ad_gaunt_deathA3, 95, fnum::ad_gaunt_deathA4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); }}, // $deathA3
+	{fnum::ad_gaunt_deathA4, 96, fnum::ad_gaunt_deathA5}, // $deathA4
+	{fnum::ad_gaunt_deathA5, 97, fnum::ad_gaunt_deathA6}, // $deathA5
+	{fnum::ad_gaunt_deathA6, 98, fnum::ad_gaunt_deathA7}, // $deathA6
+	{fnum::ad_gaunt_deathA7, 99, fnum::ad_gaunt_deathA8, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $deathA7
+	{fnum::ad_gaunt_deathA8, 100, fnum::ad_gaunt_deathA8, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $deathA8
+
+	// ad/ad_mon_gaunt.qc:363
+	{fnum::ad_gaunt_deathB1, 101, fnum::ad_gaunt_deathB2}, // $deathB1
+	{fnum::ad_gaunt_deathB2, 102, fnum::ad_gaunt_deathB3, [] (Ent) { qc::ad_monster_check_gib (); }}, // $deathB2
+	{fnum::ad_gaunt_deathB3, 103, fnum::ad_gaunt_deathB4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); }}, // $deathB3
+	{fnum::ad_gaunt_deathB4, 104, fnum::ad_gaunt_deathB5}, // $deathB4
+	{fnum::ad_gaunt_deathB5, 105, fnum::ad_gaunt_deathB6}, // $deathB5
+	{fnum::ad_gaunt_deathB6, 106, fnum::ad_gaunt_deathB7}, // $deathB6
+	{fnum::ad_gaunt_deathB7, 107, fnum::ad_gaunt_deathB8, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $deathB7
+	{fnum::ad_gaunt_deathB8, 108, fnum::ad_gaunt_deathB8, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $deathB8
+};
+// clang-format on
+extern const game::FrameTable ad_mon_gaunt_frames {frames_ad_mon_gaunt, (int)Q_COUNTOF (frames_ad_mon_gaunt)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -2207,634 +1079,10 @@ void ad_gaunt_update_attachment ()
 	qc::ad_gaunt_update_attachment (game::self (), F (OFS_PARM0));
 	QCPP_DONEG ();
 }
-void ad_gaunt_idle1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle1 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle2 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle3 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle4 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle5 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle6 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle7 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle8 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle9 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle10 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle11 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle12 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle13 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle14 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle15 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle16 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle17 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle18 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle19 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_idle20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_idle20 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk1 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk2 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk3 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk4 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk5 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk6 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk7 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk8 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk9 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk10 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk11 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk12 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk13 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk14 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk15 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk16 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk17 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk18 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk19 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_walk20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_walk20 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run1 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run2 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run3 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run4 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run5 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run6 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run7 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run8 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run9 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run10 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run11 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run12 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run13 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run14 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run15 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run16 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run17 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run18 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run19 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_run20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_run20 ();
-	QCPP_DONEG ();
-}
 void ad_gaunt_plasma ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_gaunt_plasma (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire9 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire10 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire11 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire12 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire13 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire14 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire15 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire16 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire17 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire18 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire19 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_fire20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_fire20 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch1 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch2 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch3 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch4 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch5 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch6 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch7 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch8 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch9 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch10 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch11 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch12 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch13 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch14 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch15 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_perch16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_perch16 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_wakeup1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_wakeup1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_wakeup2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_wakeup2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_wakeup3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_wakeup3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_wakeup4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_wakeup4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_wakeup5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_wakeup5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_wakeup6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_wakeup6 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_wakeup7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_wakeup7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_wakeup8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_wakeup8 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_gaunt_wakeup ()
@@ -2843,178 +1091,10 @@ void ad_gaunt_wakeup ()
 	qc::ad_gaunt_wakeup (game::self ());
 	QCPP_DONEG ();
 }
-void ad_gaunt_minwake ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_minwake ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painA1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painA1 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painA2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painA2 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painA3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painA3 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painA4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painA4 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painA5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painA5 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painA6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painA6 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painB1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painB1 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painB2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painB2 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painB3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painB3 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painB4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painB4 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_painB5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_painB5 ();
-	QCPP_DONEG ();
-}
 void ad_gaunt_pain ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_gaunt_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathA1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathA1 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathA2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathA2 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathA3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathA3 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathA4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathA4 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathA5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathA5 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathA6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathA6 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathA7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathA7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathA8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathA8 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathB1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathB1 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathB2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathB2 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathB3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathB3 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathB4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathB4 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathB5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathB5 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathB6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathB6 ();
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathB7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathB7 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gaunt_deathB8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gaunt_deathB8 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_gaunt_die ()

@@ -44,93 +44,24 @@ struct qgv_orig_mon_dog
 	game::Fn dog_leap1; // 11363
 	int _11364[5221];
 	game::Fn dog_run1; // 16585
-	int _16586[2082];
+	game::Fn dog_painb1; // 16586
+	int _16587[2081];
 	game::Fn Dog_JumpTouch; // 18668
 	game::Fn dog_stand1; // 18669
-	game::Fn dog_stand2; // 18670
-	game::Fn dog_stand3; // 18671
-	game::Fn dog_stand4; // 18672
-	game::Fn dog_stand5; // 18673
-	game::Fn dog_stand6; // 18674
-	game::Fn dog_stand7; // 18675
-	game::Fn dog_stand8; // 18676
-	game::Fn dog_stand9; // 18677
+	int _18670[8];
 	game::Fn dog_walk1; // 18678
-	game::Fn dog_walk2; // 18679
-	game::Fn dog_walk3; // 18680
-	game::Fn dog_walk4; // 18681
-	game::Fn dog_walk5; // 18682
-	game::Fn dog_walk6; // 18683
-	game::Fn dog_walk7; // 18684
-	game::Fn dog_walk8; // 18685
-	game::Fn dog_run2; // 18686
-	game::Fn dog_run3; // 18687
-	game::Fn dog_run4; // 18688
-	game::Fn dog_run5; // 18689
-	game::Fn dog_run6; // 18690
-	game::Fn dog_run7; // 18691
-	game::Fn dog_run8; // 18692
-	game::Fn dog_run9; // 18693
-	game::Fn dog_run10; // 18694
-	game::Fn dog_run11; // 18695
-	game::Fn dog_run12; // 18696
+	int _18679[18];
 	game::Fn dog_atta1; // 18697
-	game::Fn dog_atta2; // 18698
-	game::Fn dog_atta3; // 18699
-	game::Fn dog_atta4; // 18700
-	game::Fn dog_atta5; // 18701
-	game::Fn dog_atta6; // 18702
-	game::Fn dog_atta7; // 18703
-	game::Fn dog_atta8; // 18704
-	game::Fn dog_leap2; // 18705
-	game::Fn dog_leap3; // 18706
-	game::Fn dog_leap4; // 18707
-	game::Fn dog_leap5; // 18708
-	game::Fn dog_leap6; // 18709
-	game::Fn dog_leap7; // 18710
-	game::Fn dog_leap8; // 18711
-	game::Fn dog_leap9; // 18712
-	int _18713[1];
-	game::Fn dog_pain2; // 18714
-	game::Fn dog_pain3; // 18715
-	game::Fn dog_pain4; // 18716
-	game::Fn dog_pain5; // 18717
-	game::Fn dog_pain6; // 18718
-	game::Fn dog_painb2; // 18719
-	game::Fn dog_painb3; // 18720
-	game::Fn dog_painb4; // 18721
-	game::Fn dog_painb5; // 18722
-	game::Fn dog_painb6; // 18723
-	game::Fn dog_painb7; // 18724
-	game::Fn dog_painb8; // 18725
+	int _18698[15];
+	game::Fn dog_pain1; // 18713
+	int _18714[12];
 	game::Fn dog_painb9; // 18726
-	game::Fn dog_painb10; // 18727
-	game::Fn dog_painb11; // 18728
-	game::Fn dog_painb12; // 18729
-	game::Fn dog_painb13; // 18730
-	game::Fn dog_painb14; // 18731
-	game::Fn dog_painb15; // 18732
-	game::Fn dog_painb16; // 18733
+	int _18727[7];
 	game::Fn dog_pain; // 18734
-	int _18735[1];
-	game::Fn dog_die2; // 18736
-	game::Fn dog_die3; // 18737
-	game::Fn dog_die4; // 18738
-	game::Fn dog_die5; // 18739
-	game::Fn dog_die6; // 18740
-	game::Fn dog_die7; // 18741
-	game::Fn dog_die8; // 18742
-	game::Fn dog_die9; // 18743
-	int _18744[1];
-	game::Fn dog_dieb2; // 18745
-	game::Fn dog_dieb3; // 18746
-	game::Fn dog_dieb4; // 18747
-	game::Fn dog_dieb5; // 18748
-	game::Fn dog_dieb6; // 18749
-	game::Fn dog_dieb7; // 18750
-	game::Fn dog_dieb8; // 18751
-	game::Fn dog_dieb9; // 18752
-	int _18753[3312];
+	game::Fn dog_die1; // 18735
+	int _18736[8];
+	game::Fn dog_dieb1; // 18744
+	int _18745[3320];
 	game::Fn dog_start; // 22065
 };
 

@@ -400,6 +400,15 @@ Proof: `vr_bench_statetrace` in the 5 scenes, the same at every tick. (Not `vr_b
 their number, which differs when a build's string constants do. And not a new tree's first run of a map: it differs from
 the later ones with any build.)
 
+gameframes (2026-12-28): **the 12,452 frame functions are rows.** Each was a function, a thunk and two declarations
+around `self.state (frame, G->next)` and, for most, one or two calls. Now each file has one table (`game::Frame`,
+game_ent.h): number, model frame, next function, action (a lambda in the row, 8,293; `<name>_act` above the table where it
+has branches, locals or remarks, 964; nothing, 3,195). `game::playFrame` does what every one of them did: the VM frame,
+`state`, the action. The caller of a table row (vr_qccpp.cpp `runFunction`) plays it by its number, so numbers, names,
+saves and `G->army_run1` as a think are as before. vr_mdldequant.cpp reads the frames from the tables
+(`QCCpp_FrameOf`) instead of a generated copy. About 222,000 lines fewer. Proof: every frame, next function and action's
+statements compared with the old functions', the 625 model loops the same, vr_bench_statetrace the same in 5 scenes.
+
 ### Tools to update as files are rewritten
 
 (Since gamefmt the game files are clang-formatted: the tools that still run (game_frames, game_gview, game_types,

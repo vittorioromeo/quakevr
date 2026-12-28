@@ -60,6 +60,7 @@ constexpr int ad_particle_DPsmoke = 10048;
 constexpr int ad_particle_stream = 10049;
 constexpr int ad_particle_debuff = 10050;
 constexpr int ad_particle_dust = 10051;
+constexpr int ad_finish_particle = 10024;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -264,66 +265,6 @@ void ad_emitdpp_fcircle (Ent self)
 	// };
 }
 
-// ad/ad_part_generate.qc:140
-void ad_pe_splash1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash1);
-	// void() ad_pe_splash1 = [0, ad_pe_splash2] {self.nextthink = time+0.05;};
-	self.state (0.0f, G->ad_pe_splash2);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// ad/ad_part_generate.qc:141
-void ad_pe_splash2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash2);
-	// void() ad_pe_splash2 = [1, ad_pe_splash3] {self.nextthink = time+0.05;};
-	self.state (1.0f, G->ad_pe_splash3);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// ad/ad_part_generate.qc:142
-void ad_pe_splash3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash3);
-	// void() ad_pe_splash3 = [2, ad_pe_splash4] {self.nextthink = time+0.05;};
-	self.state (2.0f, G->ad_pe_splash4);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// ad/ad_part_generate.qc:143
-void ad_pe_splash4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash4);
-	// void() ad_pe_splash4 = [3, ad_pe_splash5] {self.nextthink = time+0.05;};
-	self.state (3.0f, G->ad_pe_splash5);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// ad/ad_part_generate.qc:144
-void ad_pe_splash5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash5);
-	// void() ad_pe_splash5 = [4, ad_pe_splash6] {self.nextthink = time+0.05;};
-	self.state (4.0f, G->ad_pe_splash6);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// ad/ad_part_generate.qc:145
-void ad_pe_splash6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pe_splash6);
-	// void() ad_pe_splash6 = [5, ad_finish_particle] {self.nextthink = time+0.05;};
-	self.state (5.0f, G->ad_finish_particle);
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
 // ad/ad_part_generate.qc:149
 void ad_emitepp_weather (Ent self)
 {
@@ -412,7 +353,7 @@ void ad_emit_weather_think (Ent self)
 		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_pe_splash1();
-		qc::ad_pe_splash1 (self);
+		game::playFrame (G->ad_pe_splash1, self);
 		// };
 		return;
 	}
@@ -2201,6 +2142,21 @@ void ad_particle_dust (Ent self, glm::vec3 ad_dust_center, float ad_dust_qty, fl
 	// }
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_ad_part_generate[] = {
+	// ad/ad_part_generate.qc:140
+	{fnum::ad_pe_splash1, 0, fnum::ad_pe_splash2, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+	{fnum::ad_pe_splash2, 1, fnum::ad_pe_splash3, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+	{fnum::ad_pe_splash3, 2, fnum::ad_pe_splash4, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+	{fnum::ad_pe_splash4, 3, fnum::ad_pe_splash5, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+	{fnum::ad_pe_splash5, 4, fnum::ad_pe_splash6, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+	{fnum::ad_pe_splash6, 5, fnum::ad_finish_particle, [] (Ent self) { QCPP_VM (); self.set (&qfields::nextthink, G->time + 0.0500000007f); }},
+};
+// clang-format on
+extern const game::FrameTable ad_part_generate_frames {frames_ad_part_generate, (int)Q_COUNTOF (frames_ad_part_generate)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -2221,42 +2177,6 @@ void ad_emitdpp_fcircle ()
 {
 	float* const qg = qcvm->globals;
 	qc::ad_emitdpp_fcircle (game::self ());
-	QCPP_DONEG ();
-}
-void ad_pe_splash1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pe_splash1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_pe_splash2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pe_splash2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_pe_splash3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pe_splash3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_pe_splash4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pe_splash4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_pe_splash5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pe_splash5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_pe_splash6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pe_splash6 (game::self ());
 	QCPP_DONEG ();
 }
 void ad_emitepp_weather ()

@@ -485,7 +485,7 @@ void VR_DeadAnim_Test (float xMode)
 			if (E (m)->ad_classtype == G->ad_CT_MONZOMBIE || E (m)->ad_classtype == G->ad_CT_MONMUMMY)
 			{
 				// ad_zombie_paine1();
-				qc::ad_zombie_paine1 (game::self ());
+				game::playFrame (G->ad_zombie_paine1);
 				// r = 1;
 				r = 1.0f;
 				// else if(m.classname == "monster_zombie")
@@ -493,7 +493,7 @@ void VR_DeadAnim_Test (float xMode)
 			else if (QCPP_SEQ (E (m)->classname, qstr::monster_zombie))
 			{
 				// zombie_paine1();
-				qc::zombie_paine1 (game::self ());
+				game::playFrame (G->zombie_paine1);
 				// r = 1;
 				r = 1.0f;
 			}

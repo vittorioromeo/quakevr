@@ -35,68 +35,16 @@ struct qgv_vr_mg3_ghost
 	game::Fn mg3_ghost_touch; // 22462
 	int _22463[2];
 	game::Fn ghost_stand1; // 22465
-	game::Fn ghost_stand2; // 22466
-	game::Fn ghost_stand3; // 22467
-	game::Fn ghost_stand4; // 22468
-	game::Fn ghost_stand5; // 22469
-	game::Fn ghost_run2; // 22470
-	game::Fn ghost_run3; // 22471
-	game::Fn ghost_run4; // 22472
-	game::Fn ghost_run5; // 22473
-	game::Fn ghost_run6; // 22474
+	int _22466[9];
 	game::Fn ghost_diea1; // 22475
-	game::Fn ghost_diea2; // 22476
-	game::Fn ghost_diea3; // 22477
-	game::Fn ghost_diea4; // 22478
-	game::Fn ghost_diea5; // 22479
-	game::Fn ghost_diea6; // 22480
-	game::Fn ghost_diea7; // 22481
-	game::Fn ghost_diea8; // 22482
-	game::Fn ghost_diea9; // 22483
-	game::Fn ghost_diea10; // 22484
-	game::Fn ghost_diea11; // 22485
+	int _22476[10];
 	game::Fn ghost_dieb1; // 22486
-	game::Fn ghost_dieb2; // 22487
-	game::Fn ghost_dieb3; // 22488
-	game::Fn ghost_dieb4; // 22489
-	game::Fn ghost_dieb5; // 22490
-	game::Fn ghost_dieb6; // 22491
-	game::Fn ghost_dieb7; // 22492
-	game::Fn ghost_dieb8; // 22493
-	game::Fn ghost_dieb9; // 22494
+	int _22487[8];
 	game::Fn ghost_diec1; // 22495
-	game::Fn ghost_diec2; // 22496
-	game::Fn ghost_diec3; // 22497
-	game::Fn ghost_diec4; // 22498
-	game::Fn ghost_diec5; // 22499
-	game::Fn ghost_diec6; // 22500
-	game::Fn ghost_diec7; // 22501
-	game::Fn ghost_diec8; // 22502
-	game::Fn ghost_diec9; // 22503
-	game::Fn ghost_diec10; // 22504
-	game::Fn ghost_diec11; // 22505
-	game::Fn ghost_diec12; // 22506
-	game::Fn ghost_diec13; // 22507
-	game::Fn ghost_diec14; // 22508
-	game::Fn ghost_diec15; // 22509
+	int _22496[14];
 	game::Fn ghost_died1; // 22510
-	game::Fn ghost_died2; // 22511
-	game::Fn ghost_died3; // 22512
-	game::Fn ghost_died4; // 22513
-	game::Fn ghost_died5; // 22514
-	game::Fn ghost_died6; // 22515
-	game::Fn ghost_died7; // 22516
-	game::Fn ghost_died8; // 22517
-	game::Fn ghost_died9; // 22518
+	int _22511[8];
 	game::Fn ghost_diee1; // 22519
-	game::Fn ghost_diee2; // 22520
-	game::Fn ghost_diee3; // 22521
-	game::Fn ghost_diee4; // 22522
-	game::Fn ghost_diee5; // 22523
-	game::Fn ghost_diee6; // 22524
-	game::Fn ghost_diee7; // 22525
-	game::Fn ghost_diee8; // 22526
-	game::Fn ghost_diee9; // 22527
 };
 
 #endif

@@ -42,41 +42,14 @@ struct qgv_ad_ad_mon_invsword
 	game::Fn ad_invsword_walk; // 33043
 	game::Fn ad_invsword_run; // 33044
 	game::Fn ad_invsword_atk1; // 33045
-	game::Fn ad_invsword_atk2; // 33046
-	game::Fn ad_invsword_atk3; // 33047
-	game::Fn ad_invsword_atk4; // 33048
-	game::Fn ad_invsword_atk5; // 33049
-	game::Fn ad_invsword_atk6; // 33050
-	game::Fn ad_invsword_atk7; // 33051
-	game::Fn ad_invsword_atk8; // 33052
-	game::Fn ad_invsword_atk9; // 33053
-	game::Fn ad_invsword_atk10; // 33054
-	int _33055[1];
-	game::Fn ad_invsword_pain2; // 33056
-	game::Fn ad_invsword_pain3; // 33057
-	game::Fn ad_invsword_pain4; // 33058
+	int _33046[9];
+	game::Fn ad_invsword_pain1; // 33055
+	int _33056[3];
 	game::Fn ad_invsword_pain; // 33059
-	int _33060[1];
-	game::Fn ad_invsword_die2; // 33061
-	game::Fn ad_invsword_die3; // 33062
-	game::Fn ad_invsword_die4; // 33063
-	game::Fn ad_invsword_die5; // 33064
-	game::Fn ad_invsword_die6; // 33065
-	game::Fn ad_invsword_die7; // 33066
-	game::Fn ad_invsword_die8; // 33067
-	game::Fn ad_invsword_die9; // 33068
-	game::Fn ad_invsword_die10; // 33069
-	int _33070[1];
-	game::Fn ad_invsword_dieb2; // 33071
-	game::Fn ad_invsword_dieb3; // 33072
-	game::Fn ad_invsword_dieb4; // 33073
-	game::Fn ad_invsword_dieb5; // 33074
-	game::Fn ad_invsword_dieb6; // 33075
-	game::Fn ad_invsword_dieb7; // 33076
-	game::Fn ad_invsword_dieb8; // 33077
-	game::Fn ad_invsword_dieb9; // 33078
-	game::Fn ad_invsword_dieb10; // 33079
-	game::Fn ad_invsword_dieb11; // 33080
+	game::Fn ad_invsword_die1; // 33060
+	int _33061[9];
+	game::Fn ad_invsword_dieb1; // 33070
+	int _33071[10];
 	game::Fn ad_invsword_die; // 33081
 };
 

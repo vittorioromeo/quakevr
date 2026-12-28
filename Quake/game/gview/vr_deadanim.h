@@ -29,7 +29,9 @@ struct qgv_vr_deadanim
 	float cvarh_vr_debug_deadanim; // 2147
 	int _2148[3366];
 	game::Fn SUB_Null; // 5514
-	int _5515[18380];
+	int _5515[14550];
+	game::Fn zombie_paine1; // 20065
+	int _20066[3829];
 	game::Ent ad_activator; // 23895
 	int _23896[1228];
 	float ad_CT_MONZOMBIE; // 25124
@@ -37,7 +39,9 @@ struct qgv_vr_deadanim
 	float ad_CT_MONZOMBIEK; // 25140
 	int _25141[32];
 	float ad_CT_MONMUMMY; // 25173
-	int _25174[11140];
+	int _25174[4319];
+	game::Fn ad_zombie_paine1; // 29493
+	int _29494[6820];
 	float vr_deadanim_count; // 36314
 };
 

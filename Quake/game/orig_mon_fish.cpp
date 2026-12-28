@@ -144,374 +144,12 @@ namespace bi = game::bi;
 namespace qc
 {
 
-// orig_mon_fish.qc:21
-void f_stand1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand1);
-	// void() f_stand1  =[      $swim1, f_stand2 ] {ai_stand();};
-	game::self ().state (39.0f, G->f_stand2);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:22
-void f_stand2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand2);
-	// void() f_stand2  =[      $swim2, f_stand3 ] {ai_stand();};
-	game::self ().state (40.0f, G->f_stand3);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:23
-void f_stand3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand3);
-	// void() f_stand3  =[      $swim3, f_stand4 ] {ai_stand();};
-	game::self ().state (41.0f, G->f_stand4);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:24
-void f_stand4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand4);
-	// void() f_stand4  =[      $swim4, f_stand5 ] {ai_stand();};
-	game::self ().state (42.0f, G->f_stand5);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:25
-void f_stand5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand5);
-	// void() f_stand5  =[      $swim5, f_stand6 ] {ai_stand();};
-	game::self ().state (43.0f, G->f_stand6);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:26
-void f_stand6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand6);
-	// void() f_stand6  =[      $swim6, f_stand7 ] {ai_stand();};
-	game::self ().state (44.0f, G->f_stand7);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:27
-void f_stand7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand7);
-	// void() f_stand7  =[      $swim7, f_stand8 ] {ai_stand();};
-	game::self ().state (45.0f, G->f_stand8);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:28
-void f_stand8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand8);
-	// void() f_stand8  =[      $swim8, f_stand9 ] {ai_stand();};
-	game::self ().state (46.0f, G->f_stand9);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:29
-void f_stand9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand9);
-	// void() f_stand9  =[      $swim9, f_stand10  ] {ai_stand();};
-	game::self ().state (47.0f, G->f_stand10);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:30
-void f_stand10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand10);
-	// void() f_stand10 =[      $swim10, f_stand11 ] {ai_stand();};
-	game::self ().state (48.0f, G->f_stand11);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:31
-void f_stand11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand11);
-	// void() f_stand11 =[      $swim11, f_stand12 ] {ai_stand();};
-	game::self ().state (49.0f, G->f_stand12);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:32
-void f_stand12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand12);
-	// void() f_stand12 =[      $swim12, f_stand13 ] {ai_stand();};
-	game::self ().state (50.0f, G->f_stand13);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:33
-void f_stand13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand13);
-	// void() f_stand13 =[      $swim13, f_stand14 ] {ai_stand();};
-	game::self ().state (51.0f, G->f_stand14);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:34
-void f_stand14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand14);
-	// void() f_stand14 =[      $swim14, f_stand15 ] {ai_stand();};
-	game::self ().state (52.0f, G->f_stand15);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:35
-void f_stand15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand15);
-	// void() f_stand15 =[      $swim15, f_stand16 ] {ai_stand();};
-	game::self ().state (53.0f, G->f_stand16);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:36
-void f_stand16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand16);
-	// void() f_stand16 =[      $swim16, f_stand17 ] {ai_stand();};
-	game::self ().state (54.0f, G->f_stand17);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:37
-void f_stand17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand17);
-	// void() f_stand17 =[      $swim17, f_stand18 ] {ai_stand();};
-	game::self ().state (55.0f, G->f_stand18);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:38
-void f_stand18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_stand18);
-	// void() f_stand18 =[      $swim18, f_stand1 ] {ai_stand();};
-	game::self ().state (56.0f, G->f_stand1);
-	qc::ai_stand ();
-}
-
-// orig_mon_fish.qc:40
-void f_walk1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk1);
-	// void() f_walk1  =[      $swim1, f_walk2 ] {ai_walk(8);};
-	game::self ().state (39.0f, G->f_walk2);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:41
-void f_walk2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk2);
-	// void() f_walk2  =[      $swim2, f_walk3 ] {ai_walk(8);};
-	game::self ().state (40.0f, G->f_walk3);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:42
-void f_walk3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk3);
-	// void() f_walk3  =[      $swim3, f_walk4 ] {ai_walk(8);};
-	game::self ().state (41.0f, G->f_walk4);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:43
-void f_walk4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk4);
-	// void() f_walk4  =[      $swim4, f_walk5 ] {ai_walk(8);};
-	game::self ().state (42.0f, G->f_walk5);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:44
-void f_walk5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk5);
-	// void() f_walk5  =[      $swim5, f_walk6 ] {ai_walk(8);};
-	game::self ().state (43.0f, G->f_walk6);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:45
-void f_walk6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk6);
-	// void() f_walk6  =[      $swim6, f_walk7 ] {ai_walk(8);};
-	game::self ().state (44.0f, G->f_walk7);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:46
-void f_walk7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk7);
-	// void() f_walk7  =[      $swim7, f_walk8 ] {ai_walk(8);};
-	game::self ().state (45.0f, G->f_walk8);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:47
-void f_walk8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk8);
-	// void() f_walk8  =[      $swim8, f_walk9 ] {ai_walk(8);};
-	game::self ().state (46.0f, G->f_walk9);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:48
-void f_walk9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk9);
-	// void() f_walk9  =[      $swim9, f_walk10  ] {ai_walk(8);};
-	game::self ().state (47.0f, G->f_walk10);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:49
-void f_walk10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk10);
-	// void() f_walk10 =[      $swim10, f_walk11 ] {ai_walk(8);};
-	game::self ().state (48.0f, G->f_walk11);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:50
-void f_walk11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk11);
-	// void() f_walk11 =[      $swim11, f_walk12 ] {ai_walk(8);};
-	game::self ().state (49.0f, G->f_walk12);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:51
-void f_walk12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk12);
-	// void() f_walk12 =[      $swim12, f_walk13 ] {ai_walk(8);};
-	game::self ().state (50.0f, G->f_walk13);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:52
-void f_walk13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk13);
-	// void() f_walk13 =[      $swim13, f_walk14 ] {ai_walk(8);};
-	game::self ().state (51.0f, G->f_walk14);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:53
-void f_walk14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk14);
-	// void() f_walk14 =[      $swim14, f_walk15 ] {ai_walk(8);};
-	game::self ().state (52.0f, G->f_walk15);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:54
-void f_walk15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk15);
-	// void() f_walk15 =[      $swim15, f_walk16 ] {ai_walk(8);};
-	game::self ().state (53.0f, G->f_walk16);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:55
-void f_walk16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk16);
-	// void() f_walk16 =[      $swim16, f_walk17 ] {ai_walk(8);};
-	game::self ().state (54.0f, G->f_walk17);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:56
-void f_walk17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk17);
-	// void() f_walk17 =[      $swim17, f_walk18 ] {ai_walk(8);};
-	game::self ().state (55.0f, G->f_walk18);
-	qc::ai_walk (8.0f);
-}
-
-// orig_mon_fish.qc:57
-void f_walk18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_walk18);
-	// void() f_walk18 =[      $swim18, f_walk1 ] {ai_walk(8);};
-	game::self ().state (56.0f, G->f_walk1);
-	qc::ai_walk (8.0f);
-}
-
 // orig_mon_fish.qc:59
-void f_run1 ()
+static void f_run1_act (Ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::f_run1);
-	bool t0;
 	// void() f_run1  =[      $swim1, f_run2 ] {ai_run(12);
-	game::self ().state (39.0f, G->f_run2);
+	bool t0;
 	qc::ai_run (12.0f);
 	// if(random() < 0.5)
 	t0 = qbi::random () < 0.5f;
@@ -521,86 +159,6 @@ void f_run1 ()
 		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::fish_idle_wav, 1.0f, G->TRUE_);
 	}
 	// };
-}
-
-// orig_mon_fish.qc:63
-void f_run2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_run2);
-	// void() f_run2  =[      $swim3, f_run3 ] {ai_run(12);};
-	game::self ().state (41.0f, G->f_run3);
-	qc::ai_run (12.0f);
-}
-
-// orig_mon_fish.qc:64
-void f_run3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_run3);
-	// void() f_run3  =[      $swim5, f_run4 ] {ai_run(12);};
-	game::self ().state (43.0f, G->f_run4);
-	qc::ai_run (12.0f);
-}
-
-// orig_mon_fish.qc:65
-void f_run4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_run4);
-	// void() f_run4  =[      $swim7, f_run5 ] {ai_run(12);};
-	game::self ().state (45.0f, G->f_run5);
-	qc::ai_run (12.0f);
-}
-
-// orig_mon_fish.qc:66
-void f_run5 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_run5);
-	// void() f_run5  =[      $swim9, f_run6 ] {ai_run(12);};
-	game::self ().state (47.0f, G->f_run6);
-	qc::ai_run (12.0f);
-}
-
-// orig_mon_fish.qc:67
-void f_run6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_run6);
-	// void() f_run6  =[      $swim11, f_run7 ] {ai_run(12);};
-	game::self ().state (49.0f, G->f_run7);
-	qc::ai_run (12.0f);
-}
-
-// orig_mon_fish.qc:68
-void f_run7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_run7);
-	// void() f_run7  =[      $swim13, f_run8 ] {ai_run(12);};
-	game::self ().state (51.0f, G->f_run8);
-	qc::ai_run (12.0f);
-}
-
-// orig_mon_fish.qc:69
-void f_run8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_run8);
-	// void() f_run8  =[      $swim15, f_run9 ] {ai_run(12);};
-	game::self ().state (53.0f, G->f_run9);
-	qc::ai_run (12.0f);
-}
-
-// orig_mon_fish.qc:70
-void f_run9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_run9);
-	// void() f_run9  =[      $swim17, f_run1 ] {ai_run(12);};
-	game::self ().state (55.0f, G->f_run1);
-	qc::ai_run (12.0f);
 }
 
 // orig_mon_fish.qc:73
@@ -637,380 +195,6 @@ void fish_melee ()
 	// };
 }
 
-// orig_mon_fish.qc:90
-void f_attack1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack1);
-	// void() f_attack1        =[      $attack1,       f_attack2 ] {ai_charge(10);};
-	self.state (0.0f, G->f_attack2);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:91
-void f_attack2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack2);
-	// void() f_attack2        =[      $attack2,       f_attack3 ] {ai_charge(10);};
-	self.state (1.0f, G->f_attack3);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:92
-void f_attack3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack3);
-	// void() f_attack3        =[      $attack3,       f_attack4 ] {fish_melee();};
-	game::self ().state (2.0f, G->f_attack4);
-	qc::fish_melee ();
-}
-
-// orig_mon_fish.qc:93
-void f_attack4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack4);
-	// void() f_attack4        =[      $attack4,       f_attack5 ] {ai_charge(10);};
-	self.state (3.0f, G->f_attack5);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:94
-void f_attack5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack5);
-	// void() f_attack5        =[      $attack5,       f_attack6 ] {ai_charge(10);};
-	self.state (4.0f, G->f_attack6);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:95
-void f_attack6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack6);
-	// void() f_attack6        =[      $attack6,       f_attack7 ] {ai_charge(10);};
-	self.state (5.0f, G->f_attack7);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:96
-void f_attack7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack7);
-	// void() f_attack7        =[      $attack7,       f_attack8 ] {ai_charge(10);};
-	self.state (6.0f, G->f_attack8);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:97
-void f_attack8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack8);
-	// void() f_attack8        =[      $attack8,       f_attack9 ] {ai_charge(10);};
-	self.state (7.0f, G->f_attack9);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:98
-void f_attack9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack9);
-	// void() f_attack9        =[      $attack9,       f_attack10] {fish_melee();};
-	game::self ().state (8.0f, G->f_attack10);
-	qc::fish_melee ();
-}
-
-// orig_mon_fish.qc:99
-void f_attack10 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack10);
-	// void() f_attack10       =[      $attack10,      f_attack11] {ai_charge(10);};
-	self.state (9.0f, G->f_attack11);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:100
-void f_attack11 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack11);
-	// void() f_attack11       =[      $attack11,      f_attack12] {ai_charge(10);};
-	self.state (10.0f, G->f_attack12);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:101
-void f_attack12 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack12);
-	// void() f_attack12       =[      $attack12,      f_attack13] {ai_charge(10);};
-	self.state (11.0f, G->f_attack13);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:102
-void f_attack13 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack13);
-	// void() f_attack13       =[      $attack13,      f_attack14] {ai_charge(10);};
-	self.state (12.0f, G->f_attack14);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:103
-void f_attack14 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack14);
-	// void() f_attack14       =[      $attack14,      f_attack15] {ai_charge(10);};
-	self.state (13.0f, G->f_attack15);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:104
-void f_attack15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack15);
-	// void() f_attack15       =[      $attack15,      f_attack16] {fish_melee();};
-	game::self ().state (14.0f, G->f_attack16);
-	qc::fish_melee ();
-}
-
-// orig_mon_fish.qc:105
-void f_attack16 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack16);
-	// void() f_attack16       =[      $attack16,      f_attack17] {ai_charge(10);};
-	self.state (15.0f, G->f_attack17);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:106
-void f_attack17 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack17);
-	// void() f_attack17       =[      $attack17,      f_attack18] {ai_charge(10);};
-	self.state (16.0f, G->f_attack18);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:107
-void f_attack18 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_attack18);
-	// void() f_attack18       =[      $attack18,      f_run1    ] {ai_charge(10);};
-	self.state (17.0f, G->f_run1);
-	qc::ai_charge (self, 10.0f);
-}
-
-// orig_mon_fish.qc:109
-void f_death1 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death1);
-	// void() f_death1 =[      $death1,        f_death2        ] {
-	self.state (18.0f, G->f_death2);
-	// sound(self, CHAN_VOICE, "fish/death.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::fish_death_wav, 1.0f, G->TRUE_);
-	// };
-}
-
-// orig_mon_fish.qc:112
-void f_death2 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death2);
-	// void() f_death2 =[      $death2,        f_death3        ] {};
-	game::self ().state (19.0f, G->f_death3);
-}
-
-// orig_mon_fish.qc:113
-void f_death3 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death3);
-	// void() f_death3 =[      $death3,        f_death4        ] {};
-	game::self ().state (20.0f, G->f_death4);
-}
-
-// orig_mon_fish.qc:114
-void f_death4 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death4);
-	// void() f_death4 =[      $death4,        f_death5        ] {};
-	game::self ().state (21.0f, G->f_death5);
-}
-
-// orig_mon_fish.qc:116
-void f_death5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death5);
-	// void() f_death5 =[      $death5,        f_death6        ] {self.solid = SOLID_NOT;};
-	self.state (22.0f, G->f_death6);
-	self.set (&qfields::solid, 0.0f);
-}
-
-// orig_mon_fish.qc:117
-void f_death6 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death6);
-	// void() f_death6 =[      $death6,        f_death7        ] {};
-	game::self ().state (23.0f, G->f_death7);
-}
-
-// orig_mon_fish.qc:118
-void f_death7 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death7);
-	// void() f_death7 =[      $death7,        f_death8        ] {};
-	game::self ().state (24.0f, G->f_death8);
-}
-
-// orig_mon_fish.qc:119
-void f_death8 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death8);
-	// void() f_death8 =[      $death8,        f_death9        ] {};
-	game::self ().state (25.0f, G->f_death9);
-}
-
-// orig_mon_fish.qc:120
-void f_death9 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death9);
-	// void() f_death9 =[      $death9,        f_death10       ] {};
-	game::self ().state (26.0f, G->f_death10);
-}
-
-// orig_mon_fish.qc:121
-void f_death10 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death10);
-	// void() f_death10 =[      $death10,       f_death11       ] {};
-	game::self ().state (27.0f, G->f_death11);
-}
-
-// orig_mon_fish.qc:122
-void f_death11 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death11);
-	// void() f_death11 =[      $death11,       f_death12       ] {};
-	game::self ().state (28.0f, G->f_death12);
-}
-
-// orig_mon_fish.qc:123
-void f_death12 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death12);
-	// void() f_death12 =[      $death12,       f_death13       ] {};
-	game::self ().state (29.0f, G->f_death13);
-}
-
-// orig_mon_fish.qc:124
-void f_death13 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death13);
-	// void() f_death13 =[      $death13,       f_death14       ] {};
-	game::self ().state (30.0f, G->f_death14);
-}
-
-// orig_mon_fish.qc:125
-void f_death14 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death14);
-	// void() f_death14 =[      $death14,       f_death15       ] {};
-	game::self ().state (31.0f, G->f_death15);
-}
-
-// orig_mon_fish.qc:126
-void f_death15 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death15);
-	// void() f_death15 =[      $death15,       f_death16       ] {};
-	game::self ().state (32.0f, G->f_death16);
-}
-
-// orig_mon_fish.qc:127
-void f_death16 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death16);
-	// void() f_death16 =[      $death16,       f_death17       ] {};
-	game::self ().state (33.0f, G->f_death17);
-}
-
-// orig_mon_fish.qc:128
-void f_death17 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death17);
-	// void() f_death17 =[      $death17,       f_death18       ] {};
-	game::self ().state (34.0f, G->f_death18);
-}
-
-// orig_mon_fish.qc:129
-void f_death18 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death18);
-	// void() f_death18 =[      $death18,       f_death19       ] {};
-	game::self ().state (35.0f, G->f_death19);
-}
-
-// orig_mon_fish.qc:130
-void f_death19 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death19);
-	// void() f_death19 =[      $death19,       f_death20       ] {};
-	game::self ().state (36.0f, G->f_death20);
-}
-
-// orig_mon_fish.qc:131
-void f_death20 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death20);
-	// void() f_death20 =[      $death20,       f_death21       ] {};
-	game::self ().state (37.0f, G->f_death21);
-}
-
-// orig_mon_fish.qc:134
-void f_death21 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_death21);
-	// void() f_death21 =[      $death21,       f_death21       ] {monster_check_remove_corpse();};
-	game::self ().state (38.0f, G->f_death21);
-	qc::monster_check_remove_corpse ();
-}
-
 // orig_mon_fish.qc:138
 void fish_die (Ent self)
 {
@@ -1035,105 +219,17 @@ void fish_die (Ent self)
 		return;
 	}
 	// f_death1();
-	qc::f_death1 (self);
+	game::playFrame (G->f_death1, self);
 	// };
-}
-
-// orig_mon_fish.qc:155
-void f_pain1 ()
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_pain1);
-	// void() f_pain1  =[      $pain1, f_pain2 ] {};
-	game::self ().state (57.0f, G->f_pain2);
-}
-
-// orig_mon_fish.qc:156
-void f_pain2 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_pain2);
-	// void() f_pain2  =[      $pain2, f_pain3 ] {ai_pain(6);};
-	self.state (58.0f, G->f_pain3);
-	qc::ai_pain (self, 6.0f);
-}
-
-// orig_mon_fish.qc:157
-void f_pain3 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_pain3);
-	// void() f_pain3  =[      $pain3, f_pain4 ] {ai_pain(6);};
-	self.state (59.0f, G->f_pain4);
-	qc::ai_pain (self, 6.0f);
-}
-
-// orig_mon_fish.qc:158
-void f_pain4 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_pain4);
-	// void() f_pain4  =[      $pain4, f_pain5 ] {ai_pain(6);};
-	self.state (60.0f, G->f_pain5);
-	qc::ai_pain (self, 6.0f);
-}
-
-// orig_mon_fish.qc:159
-void f_pain5 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_pain5);
-	// void() f_pain5  =[      $pain5, f_pain6 ] {ai_pain(6);};
-	self.state (61.0f, G->f_pain6);
-	qc::ai_pain (self, 6.0f);
-}
-
-// orig_mon_fish.qc:160
-void f_pain6 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_pain6);
-	// void() f_pain6  =[      $pain6, f_pain7 ] {ai_pain(6);};
-	self.state (62.0f, G->f_pain7);
-	qc::ai_pain (self, 6.0f);
-}
-
-// orig_mon_fish.qc:161
-void f_pain7 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_pain7);
-	// void() f_pain7  =[      $pain7, f_pain8 ] {ai_pain(6);};
-	self.state (63.0f, G->f_pain8);
-	qc::ai_pain (self, 6.0f);
-}
-
-// orig_mon_fish.qc:162
-void f_pain8 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_pain8);
-	// void() f_pain8  =[      $pain8, f_pain9 ] {ai_pain(6);};
-	self.state (64.0f, G->f_pain9);
-	qc::ai_pain (self, 6.0f);
-}
-
-// orig_mon_fish.qc:163
-void f_pain9 (Ent self)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::f_pain9);
-	// void() f_pain9  =[      $pain9, f_run1 ] {ai_pain(6);};
-	self.state (65.0f, G->f_run1);
-	qc::ai_pain (self, 6.0f);
 }
 
 // orig_mon_fish.qc:166
 void fish_pain (Ent, float)
 {
+	QCPP_VM ();
 	const FnFrame frame (fnum::fish_pain);
 	// f_pain1();
-	qc::f_pain1 ();
+	game::playFrame (G->f_pain1);
 	// };
 }
 
@@ -1215,579 +311,133 @@ void monster_fish (Ent self)
 	qc::swimmonster_start (self);
 	// };
 }
+
+// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
+// clang-format off
+static constexpr game::Frame frames_orig_mon_fish[] = {
+	// orig_mon_fish.qc:21
+	{fnum::f_stand1, 39, fnum::f_stand2, [] (Ent) { qc::ai_stand (); }}, // $swim1
+	{fnum::f_stand2, 40, fnum::f_stand3, [] (Ent) { qc::ai_stand (); }}, // $swim2
+	{fnum::f_stand3, 41, fnum::f_stand4, [] (Ent) { qc::ai_stand (); }}, // $swim3
+	{fnum::f_stand4, 42, fnum::f_stand5, [] (Ent) { qc::ai_stand (); }}, // $swim4
+	{fnum::f_stand5, 43, fnum::f_stand6, [] (Ent) { qc::ai_stand (); }}, // $swim5
+	{fnum::f_stand6, 44, fnum::f_stand7, [] (Ent) { qc::ai_stand (); }}, // $swim6
+	{fnum::f_stand7, 45, fnum::f_stand8, [] (Ent) { qc::ai_stand (); }}, // $swim7
+	{fnum::f_stand8, 46, fnum::f_stand9, [] (Ent) { qc::ai_stand (); }}, // $swim8
+	{fnum::f_stand9, 47, fnum::f_stand10, [] (Ent) { qc::ai_stand (); }}, // $swim9
+	{fnum::f_stand10, 48, fnum::f_stand11, [] (Ent) { qc::ai_stand (); }}, // $swim10
+	{fnum::f_stand11, 49, fnum::f_stand12, [] (Ent) { qc::ai_stand (); }}, // $swim11
+	{fnum::f_stand12, 50, fnum::f_stand13, [] (Ent) { qc::ai_stand (); }}, // $swim12
+	{fnum::f_stand13, 51, fnum::f_stand14, [] (Ent) { qc::ai_stand (); }}, // $swim13
+	{fnum::f_stand14, 52, fnum::f_stand15, [] (Ent) { qc::ai_stand (); }}, // $swim14
+	{fnum::f_stand15, 53, fnum::f_stand16, [] (Ent) { qc::ai_stand (); }}, // $swim15
+	{fnum::f_stand16, 54, fnum::f_stand17, [] (Ent) { qc::ai_stand (); }}, // $swim16
+	{fnum::f_stand17, 55, fnum::f_stand18, [] (Ent) { qc::ai_stand (); }}, // $swim17
+	{fnum::f_stand18, 56, fnum::f_stand1, [] (Ent) { qc::ai_stand (); }}, // $swim18
+
+	// orig_mon_fish.qc:40
+	{fnum::f_walk1, 39, fnum::f_walk2, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim1
+	{fnum::f_walk2, 40, fnum::f_walk3, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim2
+	{fnum::f_walk3, 41, fnum::f_walk4, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim3
+	{fnum::f_walk4, 42, fnum::f_walk5, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim4
+	{fnum::f_walk5, 43, fnum::f_walk6, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim5
+	{fnum::f_walk6, 44, fnum::f_walk7, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim6
+	{fnum::f_walk7, 45, fnum::f_walk8, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim7
+	{fnum::f_walk8, 46, fnum::f_walk9, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim8
+	{fnum::f_walk9, 47, fnum::f_walk10, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim9
+	{fnum::f_walk10, 48, fnum::f_walk11, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim10
+	{fnum::f_walk11, 49, fnum::f_walk12, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim11
+	{fnum::f_walk12, 50, fnum::f_walk13, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim12
+	{fnum::f_walk13, 51, fnum::f_walk14, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim13
+	{fnum::f_walk14, 52, fnum::f_walk15, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim14
+	{fnum::f_walk15, 53, fnum::f_walk16, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim15
+	{fnum::f_walk16, 54, fnum::f_walk17, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim16
+	{fnum::f_walk17, 55, fnum::f_walk18, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim17
+	{fnum::f_walk18, 56, fnum::f_walk1, [] (Ent) { qc::ai_walk (8.0f); }}, // $swim18
+
+	// orig_mon_fish.qc:59
+	{fnum::f_run1, 39, fnum::f_run2, f_run1_act}, // $swim1
+	{fnum::f_run2, 41, fnum::f_run3, [] (Ent) { qc::ai_run (12.0f); }}, // $swim3
+	{fnum::f_run3, 43, fnum::f_run4, [] (Ent) { qc::ai_run (12.0f); }}, // $swim5
+	{fnum::f_run4, 45, fnum::f_run5, [] (Ent) { qc::ai_run (12.0f); }}, // $swim7
+	{fnum::f_run5, 47, fnum::f_run6, [] (Ent) { qc::ai_run (12.0f); }}, // $swim9
+	{fnum::f_run6, 49, fnum::f_run7, [] (Ent) { qc::ai_run (12.0f); }}, // $swim11
+	{fnum::f_run7, 51, fnum::f_run8, [] (Ent) { qc::ai_run (12.0f); }}, // $swim13
+	{fnum::f_run8, 53, fnum::f_run9, [] (Ent) { qc::ai_run (12.0f); }}, // $swim15
+	{fnum::f_run9, 55, fnum::f_run1, [] (Ent) { qc::ai_run (12.0f); }}, // $swim17
+
+	// orig_mon_fish.qc:90
+	{fnum::f_attack1, 0, fnum::f_attack2, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack1
+	{fnum::f_attack2, 1, fnum::f_attack3, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack2
+	{fnum::f_attack3, 2, fnum::f_attack4, [] (Ent) { qc::fish_melee (); }}, // $attack3
+	{fnum::f_attack4, 3, fnum::f_attack5, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack4
+	{fnum::f_attack5, 4, fnum::f_attack6, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack5
+	{fnum::f_attack6, 5, fnum::f_attack7, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack6
+	{fnum::f_attack7, 6, fnum::f_attack8, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack7
+	{fnum::f_attack8, 7, fnum::f_attack9, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack8
+	{fnum::f_attack9, 8, fnum::f_attack10, [] (Ent) { qc::fish_melee (); }}, // $attack9
+	{fnum::f_attack10, 9, fnum::f_attack11, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack10
+	{fnum::f_attack11, 10, fnum::f_attack12, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack11
+	{fnum::f_attack12, 11, fnum::f_attack13, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack12
+	{fnum::f_attack13, 12, fnum::f_attack14, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack13
+	{fnum::f_attack14, 13, fnum::f_attack15, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack14
+	{fnum::f_attack15, 14, fnum::f_attack16, [] (Ent) { qc::fish_melee (); }}, // $attack15
+	{fnum::f_attack16, 15, fnum::f_attack17, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack16
+	{fnum::f_attack17, 16, fnum::f_attack18, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack17
+	{fnum::f_attack18, 17, fnum::f_run1, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack18
+
+	// orig_mon_fish.qc:109
+	{fnum::f_death1, 18, fnum::f_death2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::fish_death_wav, 1.0f, G->TRUE_); }}, // $death1
+	{fnum::f_death2, 19, fnum::f_death3}, // $death2
+	{fnum::f_death3, 20, fnum::f_death4}, // $death3
+	{fnum::f_death4, 21, fnum::f_death5}, // $death4
+	{fnum::f_death5, 22, fnum::f_death6, [] (Ent self) { self.set (&qfields::solid, 0.0f); }}, // $death5
+	{fnum::f_death6, 23, fnum::f_death7}, // $death6
+	{fnum::f_death7, 24, fnum::f_death8}, // $death7
+	{fnum::f_death8, 25, fnum::f_death9}, // $death8
+	{fnum::f_death9, 26, fnum::f_death10}, // $death9
+	{fnum::f_death10, 27, fnum::f_death11}, // $death10
+	{fnum::f_death11, 28, fnum::f_death12}, // $death11
+	{fnum::f_death12, 29, fnum::f_death13}, // $death12
+	{fnum::f_death13, 30, fnum::f_death14}, // $death13
+	{fnum::f_death14, 31, fnum::f_death15}, // $death14
+	{fnum::f_death15, 32, fnum::f_death16}, // $death15
+	{fnum::f_death16, 33, fnum::f_death17}, // $death16
+	{fnum::f_death17, 34, fnum::f_death18}, // $death17
+	{fnum::f_death18, 35, fnum::f_death19}, // $death18
+	{fnum::f_death19, 36, fnum::f_death20}, // $death19
+	{fnum::f_death20, 37, fnum::f_death21}, // $death20
+	{fnum::f_death21, 38, fnum::f_death21, [] (Ent) { qc::monster_check_remove_corpse (); }}, // $death21
+
+	// orig_mon_fish.qc:155
+	{fnum::f_pain1, 57, fnum::f_pain2}, // $pain1
+	{fnum::f_pain2, 58, fnum::f_pain3, [] (Ent self) { qc::ai_pain (self, 6.0f); }}, // $pain2
+	{fnum::f_pain3, 59, fnum::f_pain4, [] (Ent self) { qc::ai_pain (self, 6.0f); }}, // $pain3
+	{fnum::f_pain4, 60, fnum::f_pain5, [] (Ent self) { qc::ai_pain (self, 6.0f); }}, // $pain4
+	{fnum::f_pain5, 61, fnum::f_pain6, [] (Ent self) { qc::ai_pain (self, 6.0f); }}, // $pain5
+	{fnum::f_pain6, 62, fnum::f_pain7, [] (Ent self) { qc::ai_pain (self, 6.0f); }}, // $pain6
+	{fnum::f_pain7, 63, fnum::f_pain8, [] (Ent self) { qc::ai_pain (self, 6.0f); }}, // $pain7
+	{fnum::f_pain8, 64, fnum::f_pain9, [] (Ent self) { qc::ai_pain (self, 6.0f); }}, // $pain8
+	{fnum::f_pain9, 65, fnum::f_run1, [] (Ent self) { qc::ai_pain (self, 6.0f); }}, // $pain9
+};
+// clang-format on
+extern const game::FrameTable orig_mon_fish_frames {frames_orig_mon_fish, (int)Q_COUNTOF (frames_orig_mon_fish)};
+
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void f_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand1 ();
-	QCPP_DONEG ();
-}
-void f_stand2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand2 ();
-	QCPP_DONEG ();
-}
-void f_stand3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand3 ();
-	QCPP_DONEG ();
-}
-void f_stand4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand4 ();
-	QCPP_DONEG ();
-}
-void f_stand5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand5 ();
-	QCPP_DONEG ();
-}
-void f_stand6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand6 ();
-	QCPP_DONEG ();
-}
-void f_stand7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand7 ();
-	QCPP_DONEG ();
-}
-void f_stand8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand8 ();
-	QCPP_DONEG ();
-}
-void f_stand9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand9 ();
-	QCPP_DONEG ();
-}
-void f_stand10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand10 ();
-	QCPP_DONEG ();
-}
-void f_stand11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand11 ();
-	QCPP_DONEG ();
-}
-void f_stand12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand12 ();
-	QCPP_DONEG ();
-}
-void f_stand13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand13 ();
-	QCPP_DONEG ();
-}
-void f_stand14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand14 ();
-	QCPP_DONEG ();
-}
-void f_stand15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand15 ();
-	QCPP_DONEG ();
-}
-void f_stand16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand16 ();
-	QCPP_DONEG ();
-}
-void f_stand17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand17 ();
-	QCPP_DONEG ();
-}
-void f_stand18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_stand18 ();
-	QCPP_DONEG ();
-}
-void f_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk1 ();
-	QCPP_DONEG ();
-}
-void f_walk2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk2 ();
-	QCPP_DONEG ();
-}
-void f_walk3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk3 ();
-	QCPP_DONEG ();
-}
-void f_walk4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk4 ();
-	QCPP_DONEG ();
-}
-void f_walk5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk5 ();
-	QCPP_DONEG ();
-}
-void f_walk6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk6 ();
-	QCPP_DONEG ();
-}
-void f_walk7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk7 ();
-	QCPP_DONEG ();
-}
-void f_walk8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk8 ();
-	QCPP_DONEG ();
-}
-void f_walk9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk9 ();
-	QCPP_DONEG ();
-}
-void f_walk10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk10 ();
-	QCPP_DONEG ();
-}
-void f_walk11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk11 ();
-	QCPP_DONEG ();
-}
-void f_walk12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk12 ();
-	QCPP_DONEG ();
-}
-void f_walk13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk13 ();
-	QCPP_DONEG ();
-}
-void f_walk14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk14 ();
-	QCPP_DONEG ();
-}
-void f_walk15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk15 ();
-	QCPP_DONEG ();
-}
-void f_walk16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk16 ();
-	QCPP_DONEG ();
-}
-void f_walk17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk17 ();
-	QCPP_DONEG ();
-}
-void f_walk18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_walk18 ();
-	QCPP_DONEG ();
-}
-void f_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_run1 ();
-	QCPP_DONEG ();
-}
-void f_run2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_run2 ();
-	QCPP_DONEG ();
-}
-void f_run3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_run3 ();
-	QCPP_DONEG ();
-}
-void f_run4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_run4 ();
-	QCPP_DONEG ();
-}
-void f_run5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_run5 ();
-	QCPP_DONEG ();
-}
-void f_run6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_run6 ();
-	QCPP_DONEG ();
-}
-void f_run7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_run7 ();
-	QCPP_DONEG ();
-}
-void f_run8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_run8 ();
-	QCPP_DONEG ();
-}
-void f_run9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_run9 ();
-	QCPP_DONEG ();
-}
 void fish_melee ()
 {
 	float* const qg = qcvm->globals;
 	qc::fish_melee ();
 	QCPP_DONEG ();
 }
-void f_attack1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack1 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack2 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack3 ();
-	QCPP_DONEG ();
-}
-void f_attack4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack4 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack5 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack6 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack7 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack8 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack9 ();
-	QCPP_DONEG ();
-}
-void f_attack10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack10 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack11 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack12 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack13 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack14 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack15 ();
-	QCPP_DONEG ();
-}
-void f_attack16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack16 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack17 (game::self ());
-	QCPP_DONEG ();
-}
-void f_attack18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_attack18 (game::self ());
-	QCPP_DONEG ();
-}
-void f_death1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death1 (game::self ());
-	QCPP_DONEG ();
-}
-void f_death2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death2 ();
-	QCPP_DONEG ();
-}
-void f_death3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death3 ();
-	QCPP_DONEG ();
-}
-void f_death4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death4 ();
-	QCPP_DONEG ();
-}
-void f_death5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death5 (game::self ());
-	QCPP_DONEG ();
-}
-void f_death6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death6 ();
-	QCPP_DONEG ();
-}
-void f_death7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death7 ();
-	QCPP_DONEG ();
-}
-void f_death8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death8 ();
-	QCPP_DONEG ();
-}
-void f_death9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death9 ();
-	QCPP_DONEG ();
-}
-void f_death10 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death10 ();
-	QCPP_DONEG ();
-}
-void f_death11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death11 ();
-	QCPP_DONEG ();
-}
-void f_death12 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death12 ();
-	QCPP_DONEG ();
-}
-void f_death13 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death13 ();
-	QCPP_DONEG ();
-}
-void f_death14 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death14 ();
-	QCPP_DONEG ();
-}
-void f_death15 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death15 ();
-	QCPP_DONEG ();
-}
-void f_death16 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death16 ();
-	QCPP_DONEG ();
-}
-void f_death17 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death17 ();
-	QCPP_DONEG ();
-}
-void f_death18 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death18 ();
-	QCPP_DONEG ();
-}
-void f_death19 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death19 ();
-	QCPP_DONEG ();
-}
-void f_death20 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death20 ();
-	QCPP_DONEG ();
-}
-void f_death21 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_death21 ();
-	QCPP_DONEG ();
-}
 void fish_die ()
 {
 	float* const qg = qcvm->globals;
 	qc::fish_die (game::self ());
-	QCPP_DONEG ();
-}
-void f_pain1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_pain1 ();
-	QCPP_DONEG ();
-}
-void f_pain2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_pain2 (game::self ());
-	QCPP_DONEG ();
-}
-void f_pain3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_pain3 (game::self ());
-	QCPP_DONEG ();
-}
-void f_pain4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_pain4 (game::self ());
-	QCPP_DONEG ();
-}
-void f_pain5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_pain5 (game::self ());
-	QCPP_DONEG ();
-}
-void f_pain6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_pain6 (game::self ());
-	QCPP_DONEG ();
-}
-void f_pain7 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_pain7 (game::self ());
-	QCPP_DONEG ();
-}
-void f_pain8 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_pain8 (game::self ());
-	QCPP_DONEG ();
-}
-void f_pain9 ()
-{
-	float* const qg = qcvm->globals;
-	qc::f_pain9 (game::self ());
 	QCPP_DONEG ();
 }
 void fish_pain ()

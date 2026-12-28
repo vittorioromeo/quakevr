@@ -127,164 +127,29 @@ struct qgv_ad_ad_mon_bossicegolem
 	game::Fn ad_iceg_run1; // 35437
 	int _35438[1];
 	game::Fn ad_iceg_knock1; // 35439
-	game::Fn ad_iceg_knock2; // 35440
-	game::Fn ad_iceg_knock3; // 35441
-	game::Fn ad_iceg_knock4; // 35442
-	game::Fn ad_iceg_knock5; // 35443
-	game::Fn ad_iceg_knock6; // 35444
-	game::Fn ad_iceg_knock7; // 35445
-	game::Fn ad_iceg_knock8; // 35446
-	game::Fn ad_iceg_knock9; // 35447
-	game::Fn ad_iceg_knock10; // 35448
-	game::Fn ad_iceg_knock11; // 35449
-	game::Fn ad_iceg_knock12; // 35450
-	game::Fn ad_iceg_knock13; // 35451
-	game::Fn ad_iceg_knock14; // 35452
-	game::Fn ad_iceg_knock15; // 35453
-	game::Fn ad_iceg_knock16; // 35454
-	game::Fn ad_iceg_knock17; // 35455
-	game::Fn ad_iceg_knock18; // 35456
-	game::Fn ad_iceg_knock19; // 35457
-	game::Fn ad_iceg_knock20; // 35458
-	game::Fn ad_iceg_knock21; // 35459
-	game::Fn ad_iceg_knock22; // 35460
-	game::Fn ad_iceg_knock23; // 35461
-	game::Fn ad_iceg_knock24; // 35462
+	int _35440[23];
 	game::Fn ad_iceg_shardanimate; // 35463
 	game::Fn ad_iceg_shardtrail; // 35464
 	int _35465[2];
 	game::Fn ad_iceg_magic1; // 35467
-	game::Fn ad_iceg_magic2; // 35468
-	game::Fn ad_iceg_magic3; // 35469
-	game::Fn ad_iceg_magic4; // 35470
-	game::Fn ad_iceg_magic5; // 35471
-	game::Fn ad_iceg_magic6; // 35472
+	int _35468[5];
 	game::Fn ad_iceg_magic7; // 35473
-	game::Fn ad_iceg_magic8; // 35474
-	game::Fn ad_iceg_magic9; // 35475
-	game::Fn ad_iceg_magic10; // 35476
-	game::Fn ad_iceg_magic11; // 35477
-	game::Fn ad_iceg_magic12; // 35478
-	game::Fn ad_iceg_magic13; // 35479
-	game::Fn ad_iceg_magic14; // 35480
-	game::Fn ad_iceg_magic15; // 35481
-	game::Fn ad_iceg_magic16; // 35482
-	game::Fn ad_iceg_magic17; // 35483
-	game::Fn ad_iceg_magic18; // 35484
-	game::Fn ad_iceg_magic19; // 35485
-	game::Fn ad_iceg_magic20; // 35486
-	game::Fn ad_iceg_magic21; // 35487
-	game::Fn ad_iceg_magic22; // 35488
-	game::Fn ad_iceg_magic23; // 35489
-	game::Fn ad_iceg_magic24; // 35490
-	int _35491[2];
+	int _35474[19];
 	game::Fn ad_iceg_stomp1; // 35493
-	game::Fn ad_iceg_stomp2; // 35494
-	game::Fn ad_iceg_stomp3; // 35495
-	game::Fn ad_iceg_stomp4; // 35496
-	game::Fn ad_iceg_stomp5; // 35497
-	game::Fn ad_iceg_stomp6; // 35498
-	game::Fn ad_iceg_stomp7; // 35499
-	game::Fn ad_iceg_stomp8; // 35500
-	game::Fn ad_iceg_stomp9; // 35501
-	game::Fn ad_iceg_stomp10; // 35502
-	game::Fn ad_iceg_stomp11; // 35503
-	game::Fn ad_iceg_stomp12; // 35504
-	game::Fn ad_iceg_stomp13; // 35505
-	game::Fn ad_iceg_stomp14; // 35506
-	game::Fn ad_iceg_stomp15; // 35507
-	game::Fn ad_iceg_stomp16; // 35508
-	game::Fn ad_iceg_stomp17; // 35509
-	game::Fn ad_iceg_stomp18; // 35510
-	game::Fn ad_iceg_stomp19; // 35511
-	game::Fn ad_iceg_stomp20; // 35512
-	game::Fn ad_iceg_stomp21; // 35513
-	game::Fn ad_iceg_stomp22; // 35514
-	game::Fn ad_iceg_stomp23; // 35515
-	game::Fn ad_iceg_stomp24; // 35516
-	int _35517[2];
+	int _35494[25];
 	game::Fn ad_iceg_waveb1; // 35519
-	game::Fn ad_iceg_waveb2; // 35520
-	game::Fn ad_iceg_waveb3; // 35521
-	game::Fn ad_iceg_waveb4; // 35522
-	game::Fn ad_iceg_waveb5; // 35523
-	game::Fn ad_iceg_waveb6; // 35524
-	game::Fn ad_iceg_waveb7; // 35525
-	game::Fn ad_iceg_waveb8; // 35526
-	game::Fn ad_iceg_waveb9; // 35527
-	game::Fn ad_iceg_waveb10; // 35528
-	game::Fn ad_iceg_waveb11; // 35529
-	game::Fn ad_iceg_waveb12; // 35530
-	game::Fn ad_iceg_waveb13; // 35531
-	game::Fn ad_iceg_waveb14; // 35532
-	game::Fn ad_iceg_waveb15; // 35533
-	game::Fn ad_iceg_waveb16; // 35534
-	game::Fn ad_iceg_waveb17; // 35535
-	game::Fn ad_iceg_waveb18; // 35536
-	game::Fn ad_iceg_waveb19; // 35537
-	game::Fn ad_iceg_waveb20; // 35538
-	game::Fn ad_iceg_waveb21; // 35539
-	game::Fn ad_iceg_waveb22; // 35540
-	game::Fn ad_iceg_waveb23; // 35541
-	game::Fn ad_iceg_waveb24; // 35542
+	int _35520[23];
 	game::Fn ad_iceg_turnframe; // 35543
 	game::Fn ad_iceg_waveboundary; // 35544
 	game::Fn ad_iceg_pain; // 35545
 	game::Fn ad_iceg_fadeout; // 35546
-	game::Fn ad_iceg_startfade; // 35547
-	int _35548[2];
-	game::Fn ad_iceg_death2; // 35550
-	game::Fn ad_iceg_death3; // 35551
-	game::Fn ad_iceg_death4; // 35552
-	game::Fn ad_iceg_death5; // 35553
-	game::Fn ad_iceg_death6; // 35554
-	game::Fn ad_iceg_death7; // 35555
-	game::Fn ad_iceg_death8; // 35556
-	game::Fn ad_iceg_death9; // 35557
-	game::Fn ad_iceg_death10; // 35558
-	game::Fn ad_iceg_death11; // 35559
-	game::Fn ad_iceg_death12; // 35560
-	game::Fn ad_iceg_death13; // 35561
-	game::Fn ad_iceg_death14; // 35562
-	game::Fn ad_iceg_death15; // 35563
-	game::Fn ad_iceg_death16; // 35564
-	game::Fn ad_iceg_death17; // 35565
-	game::Fn ad_iceg_death18; // 35566
-	game::Fn ad_iceg_death19; // 35567
-	game::Fn ad_iceg_death20; // 35568
-	game::Fn ad_iceg_death21; // 35569
-	game::Fn ad_iceg_death22; // 35570
+	int _35547[2];
+	game::Fn ad_iceg_death1; // 35549
+	int _35550[21];
 	game::Fn ad_iceg_die; // 35571
 	int _35572[1];
 	game::Fn ad_iceg_wake1; // 35573
-	game::Fn ad_iceg_wake2; // 35574
-	game::Fn ad_iceg_wake3; // 35575
-	game::Fn ad_iceg_wake4; // 35576
-	game::Fn ad_iceg_wake5; // 35577
-	game::Fn ad_iceg_wake6; // 35578
-	game::Fn ad_iceg_wake7; // 35579
-	game::Fn ad_iceg_wake8; // 35580
-	game::Fn ad_iceg_wake9; // 35581
-	game::Fn ad_iceg_wake10; // 35582
-	game::Fn ad_iceg_wake11; // 35583
-	game::Fn ad_iceg_wake12; // 35584
-	game::Fn ad_iceg_wake13; // 35585
-	game::Fn ad_iceg_wake14; // 35586
-	game::Fn ad_iceg_wake15; // 35587
-	game::Fn ad_iceg_wake16; // 35588
-	game::Fn ad_iceg_tranB1; // 35589
-	game::Fn ad_iceg_tranB2; // 35590
-	game::Fn ad_iceg_tranB3; // 35591
-	game::Fn ad_iceg_tranB4; // 35592
-	game::Fn ad_iceg_tranB5; // 35593
-	game::Fn ad_iceg_tranB6; // 35594
-	game::Fn ad_iceg_tranB7; // 35595
-	game::Fn ad_iceg_tranB8; // 35596
-	game::Fn ad_iceg_tranB9; // 35597
-	game::Fn ad_iceg_tranB10; // 35598
-	game::Fn ad_iceg_tranB11; // 35599
-	game::Fn ad_iceg_tranB12; // 35600
-	game::Fn ad_iceg_tranB13; // 35601
+	int _35574[28];
 	game::Fn ad_iceg_setup; // 35602
 };
 

@@ -1667,7 +1667,7 @@ void ad_PutClientInServer ()
 	// self.view_ofs = '0 0 22';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
 	// ad_player_stand1 ();
-	qc::ad_player_stand1 (self);
+	game::playFrame (G->ad_player_stand1, self);
 	// if (self.ad_cameratarget != "" && coop == 0) {
 	if (QCPP_SNE (self->ad_cameratarget, qstr::empty) && (G->coop == 0.0f))
 	{

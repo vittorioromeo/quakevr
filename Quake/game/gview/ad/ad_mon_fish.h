@@ -34,24 +34,27 @@ struct qgv_ad_ad_mon_fish
 	float ad_CT_MONFISH; // 25114
 	int _25115[1521];
 	game::Fn ad_FishCheckAttack; // 26636
-	int _26637[1587];
-	game::Fn ad_f_swim; // 28224
-	int _28225[2];
+	int _26637[1588];
+	game::Fn ad_f_stand1; // 28225
+	game::Fn ad_f_standS1; // 28226
 	game::Fn ad_f_stand; // 28227
-	int _28228[2];
+	game::Fn ad_f_walk1; // 28228
+	game::Fn ad_f_walkS1; // 28229
 	game::Fn ad_f_walk; // 28230
-	int _28231[2];
+	game::Fn ad_f_run1; // 28231
+	game::Fn ad_f_runS1; // 28232
 	game::Fn ad_f_run; // 28233
-	int _28234[1];
-	game::Fn ad_f_attack2; // 28235
-	int _28236[2];
+	int _28234[2];
+	game::Fn ad_f_attack1; // 28236
+	game::Fn ad_f_attackS1; // 28237
 	game::Fn ad_f_attack; // 28238
-	game::Fn ad_f_pain2; // 28239
-	int _28240[2];
+	int _28239[1];
+	game::Fn ad_f_pain1; // 28240
+	game::Fn ad_f_painS1; // 28241
 	game::Fn ad_fish_pain; // 28242
-	int _28243[1];
-	game::Fn ad_f_death2; // 28244
-	int _28245[2];
+	int _28243[2];
+	game::Fn ad_f_death1; // 28245
+	game::Fn ad_f_deathS1; // 28246
 	game::Fn ad_fish_die; // 28247
 };
 

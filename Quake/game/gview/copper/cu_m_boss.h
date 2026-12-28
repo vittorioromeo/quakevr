@@ -47,117 +47,21 @@ struct qgv_copper_cu_m_boss
 	float cu_skill; // 47734
 	int _47735[661];
 	game::Fn cu_door_go_down; // 48396
-	int _48397[1302];
-	game::Fn cu_boss_rise2; // 49699
-	game::Fn cu_boss_rise3; // 49700
-	game::Fn cu_boss_rise4; // 49701
-	game::Fn cu_boss_rise5; // 49702
-	game::Fn cu_boss_rise6; // 49703
-	game::Fn cu_boss_rise7; // 49704
-	game::Fn cu_boss_rise8; // 49705
-	game::Fn cu_boss_rise9; // 49706
-	game::Fn cu_boss_rise10; // 49707
-	game::Fn cu_boss_rise11; // 49708
-	game::Fn cu_boss_rise12; // 49709
-	game::Fn cu_boss_rise13; // 49710
-	game::Fn cu_boss_rise14; // 49711
-	game::Fn cu_boss_rise15; // 49712
-	game::Fn cu_boss_rise16; // 49713
-	game::Fn cu_boss_rise17; // 49714
+	int _48397[1301];
+	game::Fn cu_boss_rise1; // 49698
+	int _49699[16];
 	game::Fn cu_boss_idle1; // 49715
-	game::Fn cu_boss_idle2; // 49716
-	game::Fn cu_boss_idle3; // 49717
-	game::Fn cu_boss_idle4; // 49718
-	game::Fn cu_boss_idle5; // 49719
-	game::Fn cu_boss_idle6; // 49720
-	game::Fn cu_boss_idle7; // 49721
-	game::Fn cu_boss_idle8; // 49722
-	game::Fn cu_boss_idle9; // 49723
-	game::Fn cu_boss_idle10; // 49724
-	game::Fn cu_boss_idle11; // 49725
-	game::Fn cu_boss_idle12; // 49726
-	game::Fn cu_boss_idle13; // 49727
-	game::Fn cu_boss_idle14; // 49728
-	game::Fn cu_boss_idle15; // 49729
-	game::Fn cu_boss_idle16; // 49730
-	game::Fn cu_boss_idle17; // 49731
-	game::Fn cu_boss_idle18; // 49732
-	game::Fn cu_boss_idle19; // 49733
-	game::Fn cu_boss_idle20; // 49734
-	game::Fn cu_boss_idle21; // 49735
-	game::Fn cu_boss_idle22; // 49736
-	game::Fn cu_boss_idle23; // 49737
-	game::Fn cu_boss_idle24; // 49738
-	game::Fn cu_boss_idle25; // 49739
-	game::Fn cu_boss_idle26; // 49740
-	game::Fn cu_boss_idle27; // 49741
-	game::Fn cu_boss_idle28; // 49742
-	game::Fn cu_boss_idle29; // 49743
-	game::Fn cu_boss_idle30; // 49744
-	game::Fn cu_boss_idle31; // 49745
+	int _49716[30];
 	game::Fn cu_boss_missile1; // 49746
-	game::Fn cu_boss_missile2; // 49747
-	game::Fn cu_boss_missile3; // 49748
-	game::Fn cu_boss_missile4; // 49749
-	game::Fn cu_boss_missile5; // 49750
-	game::Fn cu_boss_missile6; // 49751
-	game::Fn cu_boss_missile7; // 49752
-	game::Fn cu_boss_missile8; // 49753
-	game::Fn cu_boss_missile9; // 49754
-	game::Fn cu_boss_missile10; // 49755
-	game::Fn cu_boss_missile11; // 49756
-	game::Fn cu_boss_missile12; // 49757
-	game::Fn cu_boss_missile13; // 49758
-	game::Fn cu_boss_missile14; // 49759
-	game::Fn cu_boss_missile15; // 49760
-	game::Fn cu_boss_missile16; // 49761
-	game::Fn cu_boss_missile17; // 49762
-	game::Fn cu_boss_missile18; // 49763
-	game::Fn cu_boss_missile19; // 49764
-	game::Fn cu_boss_missile20; // 49765
-	game::Fn cu_boss_missile21; // 49766
-	game::Fn cu_boss_missile22; // 49767
-	game::Fn cu_boss_missile23; // 49768
-	int _49769[1];
-	game::Fn cu_boss_shocka2; // 49770
-	game::Fn cu_boss_shocka3; // 49771
-	game::Fn cu_boss_shocka4; // 49772
-	game::Fn cu_boss_shocka5; // 49773
-	game::Fn cu_boss_shocka6; // 49774
-	game::Fn cu_boss_shocka7; // 49775
-	game::Fn cu_boss_shocka8; // 49776
-	game::Fn cu_boss_shocka9; // 49777
-	game::Fn cu_boss_shocka10; // 49778
-	int _49779[1];
-	game::Fn cu_boss_shockb2; // 49780
-	game::Fn cu_boss_shockb3; // 49781
-	game::Fn cu_boss_shockb4; // 49782
-	game::Fn cu_boss_shockb5; // 49783
-	game::Fn cu_boss_shockb6; // 49784
-	game::Fn cu_boss_shockb7; // 49785
-	game::Fn cu_boss_shockb8; // 49786
-	game::Fn cu_boss_shockb9; // 49787
-	game::Fn cu_boss_shockb10; // 49788
-	int _49789[1];
-	game::Fn cu_boss_shockc2; // 49790
-	game::Fn cu_boss_shockc3; // 49791
-	game::Fn cu_boss_shockc4; // 49792
-	game::Fn cu_boss_shockc5; // 49793
-	game::Fn cu_boss_shockc6; // 49794
-	game::Fn cu_boss_shockc7; // 49795
-	game::Fn cu_boss_shockc8; // 49796
-	game::Fn cu_boss_shockc9; // 49797
-	game::Fn cu_boss_shockc10; // 49798
+	int _49747[22];
+	game::Fn cu_boss_shocka1; // 49769
+	int _49770[9];
+	game::Fn cu_boss_shockb1; // 49779
+	int _49780[9];
+	game::Fn cu_boss_shockc1; // 49789
+	int _49790[9];
 	game::Fn cu_boss_death1; // 49799
-	game::Fn cu_boss_death2; // 49800
-	game::Fn cu_boss_death3; // 49801
-	game::Fn cu_boss_death4; // 49802
-	game::Fn cu_boss_death5; // 49803
-	game::Fn cu_boss_death6; // 49804
-	game::Fn cu_boss_death7; // 49805
-	game::Fn cu_boss_death8; // 49806
-	game::Fn cu_boss_death9; // 49807
-	game::Fn cu_boss_death10; // 49808
+	int _49800[9];
 	game::Fn cu_boss_missile_touch; // 49809
 	int _49810[1];
 	game::Fn cu_boss_missile_think; // 49811

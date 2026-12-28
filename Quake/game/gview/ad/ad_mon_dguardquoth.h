@@ -40,104 +40,25 @@ struct qgv_ad_ad_mon_dguardquoth
 	game::Fn ad_DGuardQCheckAttack; // 26641
 	int _26642[3990];
 	game::Fn ad_dguardq_stand1; // 30632
-	game::Fn ad_dguardq_stand2; // 30633
-	game::Fn ad_dguardq_stand3; // 30634
-	game::Fn ad_dguardq_stand4; // 30635
-	game::Fn ad_dguardq_stand5; // 30636
-	game::Fn ad_dguardq_stand6; // 30637
-	game::Fn ad_dguardq_stand7; // 30638
-	game::Fn ad_dguardq_stand8; // 30639
-	game::Fn ad_dguardq_stand9; // 30640
+	int _30633[8];
 	game::Fn ad_dguardq_walk1; // 30641
-	game::Fn ad_dguardq_walk2; // 30642
-	game::Fn ad_dguardq_walk3; // 30643
-	game::Fn ad_dguardq_walk4; // 30644
-	game::Fn ad_dguardq_walk5; // 30645
-	game::Fn ad_dguardq_walk6; // 30646
-	game::Fn ad_dguardq_walk7; // 30647
-	game::Fn ad_dguardq_walk8; // 30648
-	game::Fn ad_dguardq_walk9; // 30649
-	game::Fn ad_dguardq_walk10; // 30650
-	game::Fn ad_dguardq_walk11; // 30651
-	game::Fn ad_dguardq_walk12; // 30652
-	game::Fn ad_dguardq_walk13; // 30653
-	game::Fn ad_dguardq_walk14; // 30654
-	game::Fn ad_dguardq_walk15; // 30655
-	game::Fn ad_dguardq_walk16; // 30656
-	game::Fn ad_dguardq_walk17; // 30657
-	game::Fn ad_dguardq_walk18; // 30658
-	game::Fn ad_dguardq_walk19; // 30659
-	game::Fn ad_dguardq_walk20; // 30660
+	int _30642[19];
 	game::Fn ad_dguardq_run1; // 30661
-	game::Fn ad_dguardq_run2; // 30662
-	game::Fn ad_dguardq_run3; // 30663
-	game::Fn ad_dguardq_run4; // 30664
-	game::Fn ad_dguardq_run5; // 30665
-	game::Fn ad_dguardq_run6; // 30666
-	game::Fn ad_dguardq_run7; // 30667
-	game::Fn ad_dguardq_run8; // 30668
-	int _30669[2];
+	int _30662[9];
 	game::Fn ad_dguardq_smash1; // 30671
-	game::Fn ad_dguardq_smash2; // 30672
-	game::Fn ad_dguardq_smash3; // 30673
-	game::Fn ad_dguardq_smash4; // 30674
-	game::Fn ad_dguardq_smash5; // 30675
-	game::Fn ad_dguardq_smash6; // 30676
-	game::Fn ad_dguardq_smash7; // 30677
-	game::Fn ad_dguardq_smash8; // 30678
-	game::Fn ad_dguardq_smash9; // 30679
-	game::Fn ad_dguardq_smash10; // 30680
-	game::Fn ad_dguardq_smash11; // 30681
-	game::Fn ad_dguardq_smash12; // 30682
-	game::Fn ad_dguardq_smash13; // 30683
-	game::Fn ad_dguardq_smash14; // 30684
+	int _30672[13];
 	game::Fn ad_dguardq_char_b1; // 30685
-	game::Fn ad_dguardq_char_b2; // 30686
-	game::Fn ad_dguardq_char_b3; // 30687
-	game::Fn ad_dguardq_char_b4; // 30688
-	game::Fn ad_dguardq_char_b5; // 30689
-	game::Fn ad_dguardq_char_b6; // 30690
+	int _30686[5];
 	game::Fn ad_dguardq_fireball; // 30691
 	game::Fn ad_dguardq_magicb1; // 30692
-	game::Fn ad_dguardq_magicb2; // 30693
-	game::Fn ad_dguardq_magicb3; // 30694
-	game::Fn ad_dguardq_magicb4; // 30695
-	game::Fn ad_dguardq_magicb5; // 30696
-	game::Fn ad_dguardq_magicb6; // 30697
-	game::Fn ad_dguardq_magicb7; // 30698
-	game::Fn ad_dguardq_magicb8; // 30699
-	game::Fn ad_dguardq_magicb9; // 30700
-	game::Fn ad_dguardq_magicb10; // 30701
-	game::Fn ad_dguardq_magicb11; // 30702
-	game::Fn ad_dguardq_magicb12; // 30703
-	game::Fn ad_dguardq_magicb13; // 30704
-	int _30705[1];
-	game::Fn ad_dguardq_pain2; // 30706
-	game::Fn ad_dguardq_pain3; // 30707
-	game::Fn ad_dguardq_pain4; // 30708
-	game::Fn ad_dguardq_pain5; // 30709
+	int _30693[12];
+	game::Fn ad_dguardq_pain1; // 30705
+	int _30706[4];
 	game::Fn ad_dguardq_pain; // 30710
-	int _30711[1];
-	game::Fn ad_dguardq_die2; // 30712
-	game::Fn ad_dguardq_die3; // 30713
-	game::Fn ad_dguardq_die4; // 30714
-	game::Fn ad_dguardq_die5; // 30715
-	game::Fn ad_dguardq_die6; // 30716
-	game::Fn ad_dguardq_die7; // 30717
-	game::Fn ad_dguardq_die8; // 30718
-	game::Fn ad_dguardq_die9; // 30719
-	game::Fn ad_dguardq_die10; // 30720
-	game::Fn ad_dguardq_die11; // 30721
-	game::Fn ad_dguardq_die12; // 30722
-	int _30723[1];
-	game::Fn ad_dguardq_dieb2; // 30724
-	game::Fn ad_dguardq_dieb3; // 30725
-	game::Fn ad_dguardq_dieb4; // 30726
-	game::Fn ad_dguardq_dieb5; // 30727
-	game::Fn ad_dguardq_dieb6; // 30728
-	game::Fn ad_dguardq_dieb7; // 30729
-	game::Fn ad_dguardq_dieb8; // 30730
-	game::Fn ad_dguardq_dieb9; // 30731
+	game::Fn ad_dguardq_die1; // 30711
+	int _30712[11];
+	game::Fn ad_dguardq_dieb1; // 30723
+	int _30724[8];
 	game::Fn ad_dguardq_die; // 30732
 };
 

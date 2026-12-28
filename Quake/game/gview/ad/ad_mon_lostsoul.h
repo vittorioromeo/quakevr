@@ -72,21 +72,14 @@ struct qgv_ad_ad_mon_lostsoul
 	int _33117[1];
 	game::Fn ad_lost_melee2; // 33118
 	game::Fn ad_lost_melee1; // 33119
-	int _33120[2];
-	game::Fn ad_lost_grow2; // 33122
-	game::Fn ad_lost_grow3; // 33123
-	game::Fn ad_lost_grow4; // 33124
-	game::Fn ad_lost_grow5; // 33125
-	game::Fn ad_lost_grow6; // 33126
-	game::Fn ad_lost_grow7; // 33127
-	game::Fn ad_lost_grow8; // 33128
-	game::Fn ad_lost_grow9; // 33129
-	game::Fn ad_lost_grow10; // 33130
+	int _33120[1];
+	game::Fn ad_lost_grow1; // 33121
+	int _33122[9];
 	game::Fn ad_lost_grow; // 33131
 	game::Fn ad_lost_inpain; // 33132
 	game::Fn ad_lost_pain; // 33133
-	int _33134[1];
-	game::Fn ad_lost_die2; // 33135
+	game::Fn ad_lost_die1; // 33134
+	int _33135[1];
 	game::Fn ad_lost_die; // 33136
 	game::Fn ad_setup_lostsoul; // 33137
 };
