@@ -60,7 +60,6 @@ constexpr game::StrImm progs_mon_fish_mdl {68708}; // "progs/mon_fish.mdl"
 constexpr game::StrImm was_fed_to_the_rotfish_nl {56599}; // " was fed to the Rotfish\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -70,8 +69,7 @@ namespace qc
 // ad/ad_mon_fish.qc:43
 void ad_f_swim ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_f_swim);
+	QCPP_FN (ad_f_swim);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -119,8 +117,7 @@ void ad_f_swim ()
 // ad/ad_mon_fish.qc:69
 void ad_f_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_f_stand);
+	QCPP_FN (ad_f_stand);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, qk::ad_FISH_STAND);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_FISH_SMALL) != 0.0f)
@@ -134,8 +131,7 @@ void ad_f_stand ()
 // ad/ad_mon_fish.qc:79
 void ad_f_walk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_f_walk);
+	QCPP_FN (ad_f_walk);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, qk::ad_FISH_WALK);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_FISH_SMALL) != 0.0f)
@@ -149,8 +145,7 @@ void ad_f_walk ()
 // ad/ad_mon_fish.qc:89
 void ad_f_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_f_run);
+	QCPP_FN (ad_f_run);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, qk::ad_FISH_RUN);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_FISH_SMALL) != 0.0f)
@@ -164,8 +159,7 @@ void ad_f_run ()
 // ad/ad_mon_fish.qc:97
 void ad_fish_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fish_melee);
+	QCPP_FN (ad_fish_melee);
 	// removed before stroke
 	if (!E (G->self)->enemy)
 	{
@@ -201,8 +195,7 @@ void ad_fish_melee ()
 // ad/ad_mon_fish.qc:118
 void ad_f_attack2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_f_attack2);
+	QCPP_FN (ad_f_attack2);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -235,8 +228,7 @@ void ad_f_attack2 ()
 // ad/ad_mon_fish.qc:140
 void ad_f_attack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_f_attack);
+	QCPP_FN (ad_f_attack);
 	self.set (&qfields::ad_walkframe, 0.0f);
 	qc::ad_ai_charge (self, self->ad_move_state.y);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_FISH_SMALL) != 0.0f)
@@ -250,8 +242,7 @@ void ad_f_attack (Ent self)
 // ad/ad_mon_fish.qc:148
 void ad_f_pain2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_f_pain2);
+	QCPP_FN (ad_f_pain2);
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_FISH_SMALL) != 0.0f)
@@ -277,8 +268,7 @@ void ad_f_pain2 (Ent self)
 // ad/ad_mon_fish.qc:166
 void ad_fish_pain (Ent self, Ent, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fish_pain);
+	QCPP_FN (ad_fish_pain);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -295,16 +285,14 @@ void ad_fish_pain (Ent self, Ent, Ent, float)
 // ad/ad_mon_fish.qc:174
 void ad_f_deathend (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_f_deathend);
+	QCPP_FN (ad_f_deathend);
 	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_fish.qc:177
 void ad_f_death2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_f_death2);
+	QCPP_FN (ad_f_death2);
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_FISH_SMALL) != 0.0f)
@@ -338,8 +326,7 @@ void ad_f_death2 ()
 // ad/ad_mon_fish.qc:198
 void ad_fish_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fish_die);
+	QCPP_FN (ad_fish_die);
 	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_WATER)
 	{
 		game::self ().set (&qfields::gravity, 0.25f);
@@ -361,8 +348,7 @@ void ad_fish_die ()
 // ad/ad_mon_fish.qc:218
 void ad_monster_fish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_fish);
+	QCPP_FN (ad_monster_fish);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;

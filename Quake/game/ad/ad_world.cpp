@@ -236,8 +236,7 @@ namespace qc
 // ad/ad_world.qc:21
 void ad_main ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_main);
+	QCPP_FN (ad_main);
 	bi::dprint (qstr::function_started_nl);
 	I (OFS_PARM0) = qstr::progs_dat.id ();
 	QCPP_BUILTIN (482803, 1, 46); // precache_file
@@ -379,8 +378,7 @@ void ad_main ()
 // ad/ad_world.qc:292
 void ad_worldspawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_worldspawn);
+	QCPP_FN (ad_worldspawn);
 	bi::dprint (qstr::function_started_nl_2);
 	G->ad_lastspawn = G->world;
 	qc::ad_InitBodyQue ();
@@ -964,8 +962,7 @@ void ad_worldspawn (Ent self)
 // ad/ad_world.qc:806
 void ad_StartFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_StartFrame);
+	QCPP_FN (ad_StartFrame);
 	G->ad_skill = bi::cvar (qstr::skill);
 	G->ad_developer = bi::cvar (qstr::developer);
 	G->teamplay = bi::cvar (qstr::teamplay);
@@ -982,8 +979,7 @@ void ad_bodyque ()
 // ad/ad_world.qc:829
 void ad_InitBodyQue ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_InitBodyQue);
+	QCPP_FN (ad_InitBodyQue);
 	float ad_num = 0.0f;
 	float ad_numBodies = 10.0f;
 	int ad_prev = G->world.ofs ();
@@ -1009,8 +1005,7 @@ void ad_InitBodyQue ()
 // ad/ad_world.qc:864
 void ad_CopyToBodyQue (Ent ad_ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CopyToBodyQue);
+	QCPP_FN (ad_CopyToBodyQue);
 	G->ad_bodyque_head.set (&qfields::angles, E (ad_ent)->angles);
 	G->ad_bodyque_head.set (&qfields::model, E (ad_ent)->model);
 	G->ad_bodyque_head.set (&qfields::modelindex, E (ad_ent)->modelindex);
@@ -1027,80 +1022,70 @@ void ad_CopyToBodyQue (Ent ad_ent)
 // ad/ad_world.qc:892
 void ad_item_weapon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_weapon);
+	QCPP_FN (ad_item_weapon);
 	bi::remove (self);
 }
 
 // ad/ad_world.qc:893
 void ad_misc_noisemaker (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_noisemaker);
+	QCPP_FN (ad_misc_noisemaker);
 	bi::remove (self);
 }
 
 // ad/ad_world.qc:894
 void ad_noclass (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_noclass);
+	QCPP_FN (ad_noclass);
 	bi::remove (self);
 }
 
 // ad/ad_world.qc:896
 void ad_test_fodder (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_test_fodder);
+	QCPP_FN (ad_test_fodder);
 	bi::remove (self);
 }
 
 // ad/ad_world.qc:897
 void ad_test_goaway (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_test_goaway);
+	QCPP_FN (ad_test_goaway);
 	bi::remove (self);
 }
 
 // ad/ad_world.qc:898
 void ad_test_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_test_spawn);
+	QCPP_FN (ad_test_spawn);
 	bi::remove (self);
 }
 
 // ad/ad_world.qc:899
 void ad_test_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_test_teleport);
+	QCPP_FN (ad_test_teleport);
 	bi::remove (self);
 }
 
 // ad/ad_world.qc:901
 void ad_testplayerstart (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_testplayerstart);
+	QCPP_FN (ad_testplayerstart);
 	bi::remove (self);
 }
 
 // ad/ad_world.qc:902
 void ad_viewthing (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_viewthing);
+	QCPP_FN (ad_viewthing);
 	bi::remove (self);
 }
 
 // ad/ad_world.qc:909
 void ad_trigger_onlyregistered_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_onlyregistered_touch);
+	QCPP_FN (ad_trigger_onlyregistered_touch);
 	const Ent self = game::self ();
 	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
@@ -1128,8 +1113,7 @@ void ad_trigger_onlyregistered_touch ()
 // ad/ad_world.qc:929
 void ad_trigger_onlyregistered (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_onlyregistered);
+	QCPP_FN (ad_trigger_onlyregistered);
 	qc::ad_InitTrigger (self);
 	self.set (&qfields::touch, game::Fn (fnum::ad_trigger_onlyregistered_touch));
 }
@@ -1137,8 +1121,7 @@ void ad_trigger_onlyregistered (Ent self)
 // ad/ad_world.qc:938
 void ad_dpcompiler_errors ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dpcompiler_errors);
+	QCPP_FN (ad_dpcompiler_errors);
 	G->ad_worldstatus = qstr::empty;
 	G->ad_gettaginfo_parent = 0.0f;
 	G->ad_gettaginfo_name = qstr::empty;

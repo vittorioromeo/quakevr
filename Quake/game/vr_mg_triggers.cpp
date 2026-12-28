@@ -107,8 +107,7 @@ namespace qc
 // vr_mg_triggers.qc:22
 float MG_TriggerGuard (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TriggerGuard);
+	QCPP_FN (MG_TriggerGuard);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return 0.0f;
@@ -119,8 +118,7 @@ float MG_TriggerGuard (Ent self)
 // vr_mg_triggers.qc:26
 float MG_MessageAll (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_MessageAll);
+	QCPP_FN (MG_MessageAll);
 	float ternary;
 	if (!QI (qc::MG_WorldCampaign ()))
 	{
@@ -138,8 +136,7 @@ float MG_MessageAll (Ent e)
 // vr_mg_triggers.qc:30
 void MG_PrintAll (Str text)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_PrintAll);
+	QCPP_FN (MG_PrintAll);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && p)
 	{
@@ -151,8 +148,7 @@ void MG_PrintAll (Str text)
 // vr_mg_triggers.qc:34
 float MG_CountTargets (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_CountTargets);
+	QCPP_FN (MG_CountTargets);
 	float count = 0.0f;
 	int t = bi::find (G->world, fld::targetname, E (e)->target).ofs ();
 	while (frame.turn () && t)
@@ -169,8 +165,7 @@ float MG_CountTargets (Ent e)
 // vr_mg_triggers.qc:40
 void MG_CounterMessage (Ent self, float count)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_CounterMessage);
+	QCPP_FN (MG_CounterMessage);
 	if ((QCPP_SNE (E (G->activator)->classname, qstr::player) && !qc::MG_MessageAll (self)) ||
 	    (float)((int)self->spawnflags & (int)1.0f))
 	{
@@ -202,8 +197,7 @@ void MG_CounterMessage (Ent self, float count)
 // vr_mg_triggers.qc:48
 void MG_counter_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_counter_use);
+	QCPP_FN (MG_counter_use);
 	const Ent self = game::self ();
 	self.set (&qfields::count, self->count + -1.0f);
 	if (self->count < 0.0f)
@@ -233,8 +227,7 @@ void MG_counter_timed_think (Ent self)
 // vr_mg_triggers.qc:58
 void MG_counter_timed_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_counter_timed_use);
+	QCPP_FN (MG_counter_timed_use);
 	const Ent self = game::self ();
 	self.set (&qfields::count, self->count + -1.0f);
 	if (self->count < 0.0f)
@@ -261,8 +254,7 @@ Authored timed sequence. Count defaults to 2, delay is the inactivity timeout (d
 // vr_mg_triggers.qc:74
 void trigger_counter_timed (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_counter_timed);
+	QCPP_FN (trigger_counter_timed);
 	if (!QI (qc::MG_TriggerGuard (self)))
 	{
 		return;
@@ -284,8 +276,7 @@ void trigger_counter_timed (Ent self)
 // vr_mg_triggers.qc:83
 void MG_repeater_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_repeater_think);
+	QCPP_FN (MG_repeater_think);
 	const Ent self = game::self ();
 	G->activator = self->enemy;
 	qc::SUB_UseTargets ();
@@ -295,8 +286,7 @@ void MG_repeater_think ()
 // vr_mg_triggers.qc:88
 void MG_repeater_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_repeater_use);
+	QCPP_FN (MG_repeater_use);
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		self.set (&qfields::spawnflags, self->spawnflags - 1.0f);
@@ -316,8 +306,7 @@ Toggle target repeater. Wait defaults to 1 second; pausetime adds random interva
 // vr_mg_triggers.qc:102
 void trigger_repeater (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_repeater);
+	QCPP_FN (trigger_repeater);
 	if (!QI (qc::MG_TriggerGuard (self)))
 	{
 		return;
@@ -340,8 +329,7 @@ void trigger_repeater (Ent self)
 // vr_mg_triggers.qc:111
 void MG_changetarget_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_changetarget_use);
+	QCPP_FN (MG_changetarget_use);
 	int e = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && e)
 	{
@@ -356,8 +344,7 @@ Rewrite the target field of all entities named target to killtarget. Does not de
 // vr_mg_triggers.qc:118
 void trigger_changetarget (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_changetarget);
+	QCPP_FN (trigger_changetarget);
 	if (!QI (qc::MG_TriggerGuard (self)))
 	{
 		return;
@@ -376,8 +363,7 @@ void trigger_changetarget (Ent self)
 // vr_mg_triggers.qc:124
 void MG_cleanup_corpses_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_cleanup_corpses_use);
+	QCPP_FN (MG_cleanup_corpses_use);
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
@@ -397,8 +383,7 @@ Cooperative-only one-shot cleanup of dead monsters, including native ragdoll bod
 // vr_mg_triggers.qc:136
 void trigger_cleanup_corpses (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_cleanup_corpses);
+	QCPP_FN (trigger_cleanup_corpses);
 	if (!QI (qc::MG_TriggerGuard (self)))
 	{
 		return;
@@ -414,8 +399,7 @@ void trigger_cleanup_corpses (Ent self)
 // vr_mg_triggers.qc:151
 void MG_T_Shake ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Shake);
+	QCPP_FN (MG_T_Shake);
 	float hit;
 	float starttime = E (G->self)->MG_storednextthink - E (G->self)->wait;
 	if (G->intermission_running != 0.0f)
@@ -457,8 +441,7 @@ void MG_T_Shake ()
 // vr_mg_triggers.qc:206
 void MG_screenshake_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_screenshake_use);
+	QCPP_FN (MG_screenshake_use);
 	// when to end
 	self.set (&qfields::MG_storednextthink, G->time + self->wait);
 	// how long to ramp up
@@ -479,8 +462,7 @@ dmg is the intensity of the shake
 // vr_mg_triggers.qc:223
 void trigger_screenshake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_screenshake);
+	QCPP_FN (trigger_screenshake);
 	if (!QI (qc::MG_TriggerGuard (self)))
 	{
 		return;
@@ -508,8 +490,7 @@ void trigger_screenshake (Ent self)
 // vr_mg_triggers.qc:250
 void MG_trigger_sound_play (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_trigger_sound_play);
+	QCPP_FN (MG_trigger_sound_play);
 	if (QCPP_SNOT (self->noise))
 	{
 		return;
@@ -522,8 +503,7 @@ void MG_trigger_sound_play (Ent self)
 // vr_mg_triggers.qc:259
 void trigger_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_sound);
+	QCPP_FN (trigger_sound);
 	if (!QI (qc::MG_TriggerGuard (self)))
 	{
 		return;
@@ -540,8 +520,7 @@ void trigger_sound (Ent self)
 // vr_mg_triggers.qc:279
 Ent MG_NextLightningTarget (Ent start, Str name)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_NextLightningTarget);
+	QCPP_FN (MG_NextLightningTarget);
 	int t0 = I (80525); // (read before written on a path: the VM's slot)
 	int e = bi::find (start, fld::targetname, name).ofs ();
 	while (frame.turn ())
@@ -561,8 +540,7 @@ Ent MG_NextLightningTarget (Ent start, Str name)
 // vr_mg_triggers.qc:285
 void MG_play_lightning ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_play_lightning);
+	QCPP_FN (MG_play_lightning);
 	float t7 = F (80529); // (read before written on a path: the VM's slot)
 	glm::vec3 endpos, startpos;
 	if (QCPP_SNOT (E (G->self)->target))
@@ -669,8 +647,7 @@ void MG_play_lightning ()
 // vr_mg_triggers.qc:377
 void trigger_lightning (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_lightning);
+	QCPP_FN (trigger_lightning);
 	float t0, t1;
 	t0 = qc::MG_TriggerGuard (self);
 	if (!QI (t0))
@@ -725,8 +702,7 @@ void trigger_lightning (Ent self)
 // vr_mg_triggers.qc:411
 void MG_SUB_FadeTargets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_SUB_FadeTargets);
+	QCPP_FN (MG_SUB_FadeTargets);
 	int t;
 	float count = 0.0f;
 	if (QI (QCPP_SNE (self->target, I (616))))
@@ -781,8 +757,7 @@ void MG_SUB_FadeTargets (Ent self)
 // vr_mg_triggers.qc:469
 void MG_spawn_fade_manager (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_spawn_fade_manager);
+	QCPP_FN (MG_spawn_fade_manager);
 	int fademanager = bi::spawn ().ofs ();
 	bi::dprint (qstr::spawn_fade_manager_nl);
 	Ent (fademanager).set (&qfields::think, game::Fn (fnum::MG_SUB_FadeTargets));
@@ -795,8 +770,7 @@ void MG_spawn_fade_manager (Ent self)
 // vr_mg_triggers.qc:480
 void trigger_fade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_fade);
+	QCPP_FN (trigger_fade);
 	if (!QI (qc::MG_TriggerGuard (self)))
 	{
 		return;
@@ -812,8 +786,7 @@ void trigger_fade (Ent self)
 // vr_mg_triggers.qc:513
 void MG_SUB_FreezeTargets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_SUB_FreezeTargets);
+	QCPP_FN (MG_SUB_FreezeTargets);
 	if (QI (QCPP_SNE (self->target, I (616))))
 	{
 		int t = G->world.ofs ();
@@ -845,8 +818,7 @@ void MG_SUB_FreezeTargets (Ent self)
 // vr_mg_triggers.qc:551
 void trigger_freeze (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_freeze);
+	QCPP_FN (trigger_freeze);
 	if (!QI (qc::MG_TriggerGuard (self)))
 	{
 		return;
@@ -857,8 +829,7 @@ void trigger_freeze (Ent self)
 // vr_mg_triggers.qc:559
 float MG_ButtonCanTouch (Ent self, Ent player)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_ButtonCanTouch);
+	QCPP_FN (MG_ButtonCanTouch);
 	float t1 = F (80529); // (read before written on a path: the VM's slot)
 	float t0 = !qc::MG_WorldCampaign ();
 	if (!QI (t0))
@@ -909,8 +880,7 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 // vr_mg_triggers.qc:577
 void MG_ButtonInit (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_ButtonInit);
+	QCPP_FN (MG_ButtonInit);
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{
 		self.set (&qfields::items, qk::IT_KEY1);
@@ -942,8 +912,7 @@ void MG_ButtonInit (Ent self)
 // vr_mg_triggers.qc:590
 void MG_trigger_explosion_activate ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_trigger_explosion_activate);
+	QCPP_FN (MG_trigger_explosion_activate);
 	G->activator = E (G->self)->enemy;
 	game::self ().set (&qfields::delay, 0.0f);
 	qc::SUB_UseTargets ();
@@ -960,8 +929,7 @@ void MG_trigger_explosion_activate ()
 // vr_mg_triggers.qc:602
 void MG_trigger_explosion_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_trigger_explosion_use);
+	QCPP_FN (MG_trigger_explosion_use);
 	game::self ().set (&qfields::enemy, G->activator);
 	if (E (G->self)->delay > 0.0f)
 	{

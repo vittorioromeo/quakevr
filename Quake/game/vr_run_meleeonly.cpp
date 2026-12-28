@@ -31,7 +31,6 @@ namespace qstr
 constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
 constexpr game::StrImm vr_ag_weapon {54163}; // "vr_ag_weapon"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -41,8 +40,7 @@ namespace qc
 // vr_run_meleeonly.qc:24
 float VR_RunMeleeOnly_IsGun (float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunMeleeOnly_IsGun);
+	QCPP_FN (VR_RunMeleeOnly_IsGun);
 	if ((wid == WID_MJOLNIR) || (wid == WID_CHAINSAW))
 	{
 		return 0.0f;
@@ -54,8 +52,7 @@ float VR_RunMeleeOnly_IsGun (float wid)
 // vr_run_meleeonly.qc:31
 float VR_RunMeleeOnly_Refuses (float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunMeleeOnly_Refuses);
+	QCPP_FN (VR_RunMeleeOnly_Refuses);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
 	if (t0 != 0.0f)
 	{
@@ -67,8 +64,7 @@ float VR_RunMeleeOnly_Refuses (float wid)
 // vr_run_meleeonly.qc:37
 float VR_RunMeleeOnly_RefusesEnt (game::Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunMeleeOnly_RefusesEnt);
+	QCPP_FN (VR_RunMeleeOnly_RefusesEnt);
 	if (!qbi::cvar_hget (G->cvarh_vr_run_meleeonly) || (e == G->world))
 	{
 		return 0.0f;

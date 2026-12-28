@@ -52,8 +52,7 @@ namespace qc
 // hip_brk.qc:12
 void damagethreshold_killed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::damagethreshold_killed);
+	QCPP_FN (damagethreshold_killed);
 	const Ent self = game::self ();
 	self.set (&qfields::health, self->max_health);
 	G->activator = G->damage_attacker;
@@ -90,8 +89,7 @@ Default is 60.
 // hip_brk.qc:49
 void trigger_damagethreshold (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_damagethreshold);
+	QCPP_FN (trigger_damagethreshold);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::classname, qstr::damagethreshold);
@@ -121,8 +119,7 @@ Special walltype that removes itself when triggered.
 // hip_brk.qc:85
 void func_breakawaywall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_breakawaywall);
+	QCPP_FN (func_breakawaywall);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::classname, qstr::breakaway);
@@ -137,8 +134,7 @@ void func_breakawaywall (Ent self)
 // hip_brk.qc:101
 void breakablewallwithrubble_killed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::breakablewallwithrubble_killed);
+	QCPP_FN (breakablewallwithrubble_killed);
 	const Ent self = game::self ();
 	G->activator = G->damage_attacker;
 	qc::SUB_UseTargets ();
@@ -156,8 +152,7 @@ void func_breakablewallwithrubble_think ()
 // hip_brk.qc:128
 void func_breakablewallwithrubble (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_breakablewallwithrubble);
+	QCPP_FN (func_breakablewallwithrubble);
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));

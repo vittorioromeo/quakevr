@@ -48,7 +48,6 @@ constexpr game::StrImm sound_runes_end1_wav {62327}; // "sound/runes/end1.wav"
 constexpr game::StrImm you_got_the_quad_damage_nl {62328}; // "You got the Quad Damage\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -58,8 +57,7 @@ namespace qc
 // rogue_dmatch.qc:6
 void tag_token_respawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::tag_token_respawn);
+	QCPP_FN (tag_token_respawn);
 	int tagToken = bi::find (G->world, fld::classname, qstr::dmatch_tag_token).ofs ();
 	if (tagToken == G->world.ofs ())
 	{
@@ -79,8 +77,7 @@ void tag_token_respawn (Ent self)
 // rogue_dmatch.qc:28
 void tag_token_fall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::tag_token_fall);
+	QCPP_FN (tag_token_fall);
 	self.set (&qfields::tag_frags, 0.0f);
 	self.set (&qfields::think, game::Fn (fnum::tag_token_respawn));
 	self.set (&qfields::nextthink, G->time + 30.0f);
@@ -90,8 +87,7 @@ void tag_token_fall (Ent self)
 // rogue_dmatch.qc:38
 void tag_token_drop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::tag_token_drop);
+	QCPP_FN (tag_token_drop);
 	int tagToken = bi::find (G->world, fld::classname, qstr::dmatch_tag_token).ofs ();
 	if (tagToken == G->world.ofs ())
 	{
@@ -109,8 +105,7 @@ void tag_token_drop ()
 // rogue_dmatch.qc:58
 void tag_token_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::tag_token_think);
+	QCPP_FN (tag_token_think);
 	if (E (self->owner)->health > 0.0f)
 	{
 		if (self->tag_message_time < G->time)
@@ -129,8 +124,7 @@ void tag_token_think (Ent self)
 // rogue_dmatch.qc:81
 void tag_token_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::tag_token_touch);
+	QCPP_FN (tag_token_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -153,8 +147,7 @@ The deathmatch tag token.
 // rogue_dmatch.qc:105
 void dmatch_tag_token (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dmatch_tag_token);
+	QCPP_FN (dmatch_tag_token);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_sphere_mdl, qstr::sound_runes_end1_wav, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
@@ -179,8 +172,7 @@ void dmatch_tag_token (Ent self)
 // rogue_dmatch.qc:127
 void dmatch_score (Ent self, Ent targ, Ent attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dmatch_score);
+	QCPP_FN (dmatch_score);
 	if (G->teamplay == qk::TEAM_DMATCH_TAG)
 	{
 		int tagToken = bi::find (G->world, fld::classname, qstr::dmatch_tag_token).ofs ();

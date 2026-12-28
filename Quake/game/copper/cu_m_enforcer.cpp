@@ -151,7 +151,6 @@ constexpr game::StrImm progs_laser_mdl {55587}; // "progs/laser.mdl"
 constexpr game::StrImm was_blasted_by_an_enforcer {76135}; // "was blasted by an Enforcer"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -161,8 +160,7 @@ namespace qc
 // copper/cu_m_enforcer.qc:45
 glm::vec3 cu_enforcer_muzzle_org (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_enforcer_muzzle_org);
+	QCPP_FN (cu_enforcer_muzzle_org);
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
 	glm::vec3 cu_vec = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	glm::vec3 cu_right = qc::cu_CrossProduct (cu_vec, glm::vec3 (0.0f, 0.0f, 1.0f));
@@ -173,8 +171,7 @@ glm::vec3 cu_enforcer_muzzle_org (Ent self)
 // copper/cu_m_enforcer.qc:54
 float cu_enforcer_clear_attack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_enforcer_clear_attack);
+	QCPP_FN (cu_enforcer_clear_attack);
 	// blast away
 	if (qc::cu_has_invis (self->enemy) != 0.0f)
 	{
@@ -200,8 +197,7 @@ float cu_enforcer_clear_attack (Ent self)
 // copper/cu_m_enforcer.qc:70
 float cu_enforcer_check_attack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_enforcer_check_attack);
+	QCPP_FN (cu_enforcer_check_attack);
 	float cu_chance;
 	if (G->time < self->cu_attack_finished)
 	{
@@ -244,8 +240,7 @@ float cu_enforcer_check_attack (Ent self)
 // copper/cu_m_enforcer.qc:100
 void cu_enforcer_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_enforcer_fire);
+	QCPP_FN (cu_enforcer_fire);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
 	glm::vec3 cu_org = qc::cu_enforcer_muzzle_org (self);
@@ -290,8 +285,7 @@ static void cu_enf_run1_act (Ent)
 // copper/cu_m_enforcer.qc:165
 float cu_enf_shouldbreak (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_enf_shouldbreak);
+	QCPP_FN (cu_enf_shouldbreak);
 	if (!qc::cu_alive (self->enemy) || (float)((int)E (self->enemy)->cu_customflags & (int)qk::cu_CFL_LIMBO))
 	{
 		return 1.0f;
@@ -348,8 +342,7 @@ static void cu_enf_atk9_act (Ent self)
 // copper/cu_m_enforcer.qc:246
 void cu_enf_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_enf_pain);
+	QCPP_FN (cu_enf_pain);
 	if (self->cu_pain_finished > G->time)
 	{
 		return;
@@ -390,8 +383,7 @@ void cu_enf_pain (Ent self, Ent, float)
 // copper/cu_m_enforcer.qc:313
 void cu_enf_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_enf_die);
+	QCPP_FN (cu_enf_die);
 	if (self->health < -35.0f)
 	{
 		qc::cu_Gib (self, qstr::progs_h_mega_mdl, self->health);
@@ -409,8 +401,7 @@ void cu_enf_die (Ent self)
 // copper/cu_m_enforcer.qc:331
 void cu_monster_enforcer_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_enforcer_spawn);
+	QCPP_FN (cu_monster_enforcer_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_enforcer);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_enforcer_mdl);
@@ -433,8 +424,7 @@ void cu_monster_enforcer_spawn ()
 // copper/cu_m_enforcer.qc:356
 void cu_monster_enforcer_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_enforcer_spawner);
+	QCPP_FN (cu_monster_enforcer_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_enforcer_spawn));
 }
 
@@ -456,8 +446,7 @@ Keys:
 // copper/cu_m_enforcer.qc:378
 void cu_monster_enforcer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_enforcer);
+	QCPP_FN (cu_monster_enforcer);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

@@ -43,7 +43,6 @@ constexpr game::StrImm weapons_spike2_wav {56731}; // "weapons/spike2.wav"
 constexpr game::StrImm wizspike {55223}; // "wizspike"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -53,8 +52,7 @@ namespace qc
 // rogue_lava_wpn.qc:11
 Ent launch_lava_spike (Ent self, glm::vec3 org, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::launch_lava_spike);
+	QCPP_FN (launch_lava_spike);
 	int newmis = bi::spawn ().ofs ();
 	Ent (newmis).set (&qfields::owner, self);
 	Ent (newmis).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
@@ -80,8 +78,7 @@ Ent launch_lava_spike (Ent self, glm::vec3 org, glm::vec3 dir)
 // rogue_lava_wpn.qc:41
 void W_FireSuperLavaSpikes (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireSuperLavaSpikes);
+	QCPP_FN (W_FireSuperLavaSpikes);
 	qc::sound (self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
 	           qstr::weapons_spike2_wav,
@@ -118,8 +115,7 @@ void W_FireSuperLavaSpikes (Ent self, float xHand)
 // rogue_lava_wpn.qc:69
 void W_FireLavaSpikes (Ent self, float xHand, float ox)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireLavaSpikes);
+	QCPP_FN (W_FireLavaSpikes);
 	bi::makevectors (qc::VRGetWeaponFireRot (self, xHand));
 	if (qc::getCurrentAmmoOrClip (self, xHand) >= 2.0f &&
 	    ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SUPER_NAILGUN)
@@ -158,8 +154,7 @@ void W_FireLavaSpikes (Ent self, float xHand, float ox)
 // rogue_lava_wpn.qc:105
 void lavaspike_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaspike_touch);
+	QCPP_FN (lavaspike_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -220,8 +215,7 @@ void lavaspike_touch ()
 // rogue_lava_wpn.qc:177
 void superlavaspike_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::superlavaspike_touch);
+	QCPP_FN (superlavaspike_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;

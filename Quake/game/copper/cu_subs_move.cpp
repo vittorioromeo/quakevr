@@ -33,7 +33,6 @@ constexpr game::StrImm no_speed_is_defined {54046}; // "No speed is defined!"
 constexpr game::StrImm shadowmonitor {75665}; // "shadowmonitor"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -43,8 +42,7 @@ namespace qc
 // copper/cu_subs_move.qc:19
 void cu_SetMovedir (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SetMovedir);
+	QCPP_FN (cu_SetMovedir);
 	// we already did
 	if (qvne (self->movedir, qk::VEC_ORIGIN))
 	{
@@ -83,8 +81,7 @@ void cu_SetMovedir (Ent self)
 // copper/cu_subs_move.qc:59
 void cu_SUB_CalcMoveDone ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcMoveDone);
+	QCPP_FN (cu_SUB_CalcMoveDone);
 	bi::setorigin (G->self, E (G->self)->cu_finaldest);
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	game::self ().set (&qfields::nextthink, -1.0f);
@@ -97,8 +94,7 @@ void cu_SUB_CalcMoveDone ()
 // copper/cu_subs_move.qc:77
 void cu_SUB_CalcMove (Ent self, glm::vec3 cu_tdest, float cu_tspeed, game::Fn cu_func)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcMove);
+	QCPP_FN (cu_SUB_CalcMove);
 	float cu_chron = qc::cu_localtime (self);
 	if (!QI (cu_tspeed))
 	{
@@ -131,8 +127,7 @@ void cu_SUB_CalcMove (Ent self, glm::vec3 cu_tdest, float cu_tspeed, game::Fn cu
 // copper/cu_subs_move.qc:138
 void cu_shadowmonitor_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shadowmonitor_think);
+	QCPP_FN (cu_shadowmonitor_think);
 	int cu_o = self->owner.ofs ();
 	float cu_frac = qbi::vlen (E (cu_o)->origin - self->pos2) / qbi::vlen (self->pos2 - self->pos1);
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_INVLIGHT) != 0.0f)
@@ -160,8 +155,7 @@ void cu_shadowmonitor_think (Ent self)
 // copper/cu_subs_move.qc:161
 void cu_SUB_CalcMoveLight (Ent self, glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tspeed, game::Fn cu_endfn, float cu_invert)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcMoveLight);
+	QCPP_FN (cu_SUB_CalcMoveLight);
 	if (self->style || self->cu_switchshadstyle)
 	{
 		int cu_mon = bi::spawn ().ofs ();
@@ -186,8 +180,7 @@ void cu_SUB_CalcMoveLight (Ent self, glm::vec3 cu_tstart, glm::vec3 cu_tdest, fl
 // copper/cu_subs_move.qc:191
 void cu_SUB_CalcMoveCurveSeg ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcMoveCurveSeg);
+	QCPP_FN (cu_SUB_CalcMoveCurveSeg);
 	float cu_chron = qc::cu_localtime (G->self);
 	if (E (G->self)->cu_cnt == E (G->self)->count)
 	{
@@ -217,8 +210,7 @@ void cu_SUB_CalcMoveCurveSeg ()
 // copper/cu_subs_move.qc:222
 void cu_SUB_CalcMoveCurve (glm::vec3 cu_end, glm::vec3 cu_ctrl, float cu_segs, float cu_speedStart, float cu_speedEnd, game::Fn cu_fnDone)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcMoveCurve);
+	QCPP_FN (cu_SUB_CalcMoveCurve);
 	game::self ().set (&qfields::pos1, E (G->self)->origin);
 	game::self ().set (&qfields::pos2, cu_ctrl);
 	game::self ().set (&qfields::cu_finaldest, cu_end);
@@ -233,8 +225,7 @@ void cu_SUB_CalcMoveCurve (glm::vec3 cu_end, glm::vec3 cu_ctrl, float cu_segs, f
 // copper/cu_subs_move.qc:247
 void cu_SUB_CalcAngleMoveDone ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcAngleMoveDone);
+	QCPP_FN (cu_SUB_CalcAngleMoveDone);
 	game::self ().set (&qfields::angles, E (G->self)->cu_dest2);
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	game::self ().set (&qfields::nextthink, -1.0f);
@@ -247,8 +238,7 @@ void cu_SUB_CalcAngleMoveDone ()
 // copper/cu_subs_move.qc:267
 void cu_SUB_CalcAngleMove (Ent self, glm::vec3 cu_destangle, float cu_tspeed, game::Fn cu_func)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcAngleMove);
+	QCPP_FN (cu_SUB_CalcAngleMove);
 	if (!QI (cu_tspeed))
 	{
 		bi::objerror (qstr::no_speed_is_defined);

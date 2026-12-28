@@ -146,7 +146,6 @@ constexpr game::StrImm vr_stealth_test_fence {56125}; // "vr_stealth_test_fence"
 constexpr game::StrImm within_0f_of_him_0f_on {56147}; // "within %.0f of him (%.0f on, unseen); goal him %g frames;..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -157,8 +156,7 @@ namespace qc
 // vr_stealth_test4.qc:43
 glm::vec3 VR_STT4_Hide (Ent p, float xMin)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Hide);
+	QCPP_FN (VR_STT4_Hide);
 	float t1 = F (80712); // (read before written on a path: the VM's slot)
 	float down = qbi::max_ (256.0f, xMin);
 	while (frame.turn () && (down <= 4096.0f))
@@ -184,8 +182,7 @@ glm::vec3 VR_STT4_Hide (Ent p, float xMin)
 // vr_stealth_test4.qc:60
 void VR_STT4_Crates ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Crates);
+	QCPP_FN (VR_STT4_Crates);
 	int e = bi::find (G->world, fld::classname, qstr::vr_crate).ofs ();
 	while (frame.turn () && e)
 	{
@@ -204,8 +201,7 @@ void VR_STT4_Crates ()
 // vr_stealth_test4.qc:74
 void VR_STT4_Unhide (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Unhide);
+	QCPP_FN (VR_STT4_Unhide);
 	p.set (&qfields::movetype, qk::MOVETYPE_WALK);
 	p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (p, G->stt2_phome);
@@ -214,8 +210,7 @@ void VR_STT4_Unhide (Ent p)
 // vr_stealth_test4.qc:82
 glm::vec3 VR_STT4_ClearAxis (glm::vec3 org, float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_ClearAxis);
+	QCPP_FN (VR_STT4_ClearAxis);
 	glm::vec3 ternary, ternary_77510, ternary_77513;
 	float i = 0.0f;
 	while (frame.turn () && (i < 4.0f))
@@ -258,8 +253,7 @@ glm::vec3 VR_STT4_ClearAxis (glm::vec3 org, float xDist)
 // vr_stealth_test4.qc:97
 void VR_STT4_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_End);
+	QCPP_FN (VR_STT4_End);
 	if (G->stt4_wall)
 	{
 		bi::remove (G->stt4_wall);
@@ -289,8 +283,7 @@ void VR_STT4_End ()
 // vr_stealth_test4.qc:125
 float VR_STT4_Saw (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Saw);
+	QCPP_FN (VR_STT4_Saw);
 	return (E (m)->stl_meter >= qbi::cvar_hget (G->cvarh_vr_stealth_glimpse)) || (E (m)->stl_state == qk::STL_ALERT) ||
 	       (E (m)->enemy != G->world);
 }
@@ -298,8 +291,7 @@ float VR_STT4_Saw (Ent m)
 // vr_stealth_test4.qc:132
 float VR_STT4_Hidden (glm::vec3 c, glm::vec3 p1, Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Hidden);
+	QCPP_FN (VR_STT4_Hidden);
 	glm::vec3 head = c + glm::vec3 (0.0f, 0.0f, 22.0f);
 	bi::traceline (E (m)->origin + E (m)->view_ofs, head, 1.0f, m);
 	if (G->trace_fraction >= 1.0f)
@@ -334,8 +326,7 @@ float VR_STT4_Hidden (glm::vec3 c, glm::vec3 p1, Ent m)
 // vr_stealth_test4.qc:156
 glm::vec3 VR_STT4_Beyond (Ent m, glm::vec3 p1)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Beyond);
+	QCPP_FN (VR_STT4_Beyond);
 	float t1 = F (80712); // (read before written on a path: the VM's slot)
 	if (!G->stt4_probe)
 	{
@@ -392,8 +383,7 @@ glm::vec3 VR_STT4_Beyond (Ent m, glm::vec3 p1)
 // vr_stealth_test4.qc:188
 void VR_STT4_TrailNav (Ent p, Ent m, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_TrailNav);
+	QCPP_FN (VR_STT4_TrailNav);
 	float on = qbi::cvar_hget (G->cvarh_vr_nav_trail);
 	if (G->stt2_stage == 0.0f)
 	{
@@ -518,8 +508,7 @@ void VR_STT4_TrailNav (Ent p, Ent m, float t)
 // vr_stealth_test4.qc:320
 float VR_STT4_Floor (glm::vec3 a, float h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Floor);
+	QCPP_FN (VR_STT4_Floor);
 	bi::traceline (a, a - (glm::vec3 (0.0f, 0.0f, 1.0f) * h), 1.0f, G->world);
 	return (G->trace_fraction < 1.0f) && (!G->trace_startsolid);
 }
@@ -527,8 +516,7 @@ float VR_STT4_Floor (glm::vec3 a, float h)
 // vr_stealth_test4.qc:332
 glm::vec3 VR_STT4_Seed (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Seed);
+	QCPP_FN (VR_STT4_Seed);
 	if (i == 0.0f)
 	{
 		return G->stt2_phome;
@@ -558,8 +546,7 @@ glm::vec3 VR_STT4_Seed (float i)
 // vr_stealth_test4.qc:342
 float VR_STT4_CornerFind ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_CornerFind);
+	QCPP_FN (VR_STT4_CornerFind);
 	G->stt4_rej = glm::vec3 (0.0f, 0.0f, 0.0f);
 	G->stt4_n = 0.0f;
 	while (frame.turn ())
@@ -676,8 +663,7 @@ float VR_STT4_CornerFind ()
 // vr_stealth_test4.qc:405
 float VR_STT4_CornerScene (Str xName)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_CornerScene);
+	QCPP_FN (VR_STT4_CornerScene);
 	bi::cvar_set (qstr::vr_stealth_share_near, qstr::n0);
 	bi::cvar_set (qstr::vr_stealth_share_view, qstr::n0);
 	bi::cvar_set (qstr::vr_stealth_light_force, qstr::n128);
@@ -733,8 +719,7 @@ float VR_STT4_CornerScene (Str xName)
 // vr_stealth_test4.qc:451
 float VR_STT4_CornerReady (Str xName, Ent m, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_CornerReady);
+	QCPP_FN (VR_STT4_CornerReady);
 	// (its start first: a monster put down before it never takes damage, nor the rules)
 	if (t < 0.5f)
 	{
@@ -765,8 +750,7 @@ float VR_STT4_CornerReady (Str xName, Ent m, float t)
 // vr_stealth_test4.qc:478
 void VR_STT4_Corner (Ent p, Ent m, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Corner);
+	QCPP_FN (VR_STT4_Corner);
 	float carry = qbi::cvar_hget (G->cvarh_vr_nav_trail_carry);
 	if (G->stt2_stage == 0.0f)
 	{
@@ -873,8 +857,7 @@ void VR_STT4_Corner (Ent p, Ent m, float t)
 // vr_stealth_test4.qc:565
 void VR_STT4_NoiseTrial (Ent, float xTrial)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_NoiseTrial);
+	QCPP_FN (VR_STT4_NoiseTrial);
 	G->stt4_trial = xTrial;
 	bi::setorigin (G->stt2_m1, G->stt4_mpos);
 	qc::VR_STT2_Calm (G->stt2_m1, bi::vectoyaw (G->stt2_dir));
@@ -891,8 +874,7 @@ void VR_STT4_NoiseTrial (Ent, float xTrial)
 // vr_stealth_test4.qc:585
 void VR_STT4_Noises (Ent p, Ent m, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Noises);
+	QCPP_FN (VR_STT4_Noises);
 	float t0;
 	if (G->stt2_stage == 0.0f)
 	{
@@ -1087,8 +1069,7 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 // vr_stealth_test4.qc:717
 void VR_STT4_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT4_Frame);
+	QCPP_FN (VR_STT4_Frame);
 	float t0;
 	int ternary_77513;
 	glm::vec3 v0;

@@ -104,8 +104,7 @@ namespace qc
 // vr_selfshot_test.qc:33
 void VR_SST_To (float s, float frames)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_To);
+	QCPP_FN (VR_SST_To);
 	G->vr_sst_s = s;
 	G->vr_sst_wait = frames;
 	G->vr_sst_t0 = G->time;
@@ -114,8 +113,7 @@ void VR_SST_To (float s, float frames)
 // vr_selfshot_test.qc:40
 void VR_SST_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_End);
+	QCPP_FN (VR_SST_End);
 	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 3.0f)
 	{
 		bi::localcmd (qstr::vr_mock_look_55_0_gl);
@@ -137,8 +135,7 @@ float VR_SST_Hp (Ent p)
 // vr_selfshot_test.qc:55
 void VR_SST_Mark (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Mark);
+	QCPP_FN (VR_SST_Mark);
 	G->vr_sst_hits0 = G->vr_ss_hits;
 	G->vr_sst_hp0 = qc::VR_SST_Hp (p);
 	G->vr_sst_felt0 = G->vr_ss_felt;
@@ -148,8 +145,7 @@ void VR_SST_Mark (Ent p)
 // vr_selfshot_test.qc:64
 float VR_SST_Part (float xCase)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Part);
+	QCPP_FN (VR_SST_Part);
 	if (xCase == 0.0f)
 	{
 		return qk::QVR_SS_PART_OFF_HAND;
@@ -180,8 +176,7 @@ float VR_SST_Along (float xCase)
 // vr_selfshot_test.qc:76
 Str VR_SST_Name (float xCase)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Name);
+	QCPP_FN (VR_SST_Name);
 	if (xCase == 0.0f)
 	{
 		return qstr::off_hand_s_palm;
@@ -208,8 +203,7 @@ Str VR_SST_Name (float xCase)
 // vr_selfshot_test.qc:88
 Ent VR_SST_Flare (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Flare);
+	QCPP_FN (VR_SST_Flare);
 	int f;
 	{
 		const SelfScope selfScope (p);
@@ -228,8 +222,7 @@ Ent VR_SST_Flare (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 // vr_selfshot_test.qc:100
 Ent VR_SST_Nail (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Nail);
+	QCPP_FN (VR_SST_Nail);
 	int n;
 	{
 		const SelfScope selfScope (p);
@@ -244,8 +237,7 @@ Ent VR_SST_Nail (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 // vr_selfshot_test.qc:111
 void VR_SST_Shoot (Ent p, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Shoot);
+	QCPP_FN (VR_SST_Shoot);
 	const SelfScope selfScope (p);
 	qc::FireBullets (qk::cVR_MainHand, 1.0f, xDir, glm::vec3 (0.0f, 0.0f, 0.0f));
 }
@@ -253,8 +245,7 @@ void VR_SST_Shoot (Ent p, glm::vec3 xDir)
 // vr_selfshot_test.qc:121
 void VR_SST_Aimed (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Aimed);
+	QCPP_FN (VR_SST_Aimed);
 	float t1 = F (77533); // (read before written on a path: the VM's slot)
 	float t0;
 	if (G->vr_sst_s == 0.0f)
@@ -475,8 +466,7 @@ void VR_SST_Aimed (Ent p)
 // vr_selfshot_test.qc:276
 Str VR_SST_Pose (float xCase)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Pose);
+	QCPP_FN (VR_SST_Pose);
 	// one hand forward
 	if (xCase == 0.0f)
 	{
@@ -533,8 +523,7 @@ Str VR_SST_Pose (float xCase)
 // vr_selfshot_test.qc:293
 void VR_SST_FireHand (Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_FireHand);
+	QCPP_FN (VR_SST_FireHand);
 	const SelfScope selfScope (p);
 	glm::vec3 fwd = qc::VRGetWeaponFireRotFwd (game::self (), xHand);
 	glm::vec3 muzzle = (E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
@@ -549,8 +538,7 @@ void VR_SST_FireHand (Ent p, float xHand)
 // vr_selfshot_test.qc:308
 void VR_SST_Ordinary (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SST_Ordinary);
+	QCPP_FN (VR_SST_Ordinary);
 	if (G->vr_sst_s == 0.0f)
 	{
 		p.set (&qfields::health, 100.0f);
@@ -609,8 +597,7 @@ void VR_SST_Ordinary (Ent p)
 // vr_selfshot_test.qc:363
 void VR_SelfShotTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShotTest_Frame);
+	QCPP_FN (VR_SelfShotTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_selfshot_test);
 	if (!QI (ask))
 	{

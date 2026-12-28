@@ -175,8 +175,7 @@ void MG1_H_Sink (Ent self)
 // vr_mg_hub_test.qc:6
 void MG1_H_Report ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_Report);
+	QCPP_FN (MG1_H_Report);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	float count = 0.0f;
 	float ghosts = 0.0f;
@@ -246,8 +245,7 @@ void MG1_H_Report ()
 // vr_mg_hub_test.qc:21
 void MG1_H_Unit ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_Unit);
+	QCPP_FN (MG1_H_Unit);
 	if (QI (QCPP_SNE (G->mapname, qstr::hub)))
 	{
 		bi::dprint (qstr::mghubtest_unit_needs_machine_hub_nl);
@@ -302,8 +300,7 @@ void MG1_H_Unit ()
 // vr_mg_hub_test.qc:43
 void MG1_H_PuzzleDone ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_PuzzleDone);
+	QCPP_FN (MG1_H_PuzzleDone);
 	int t1 = I (86274); // (read before written on a path: the VM's slot)
 	int manager = G->self.ofs ();
 	int p = E (G->self)->MG1_H_player.ofs ();
@@ -346,8 +343,7 @@ void MG1_H_PuzzleDone ()
 // vr_mg_hub_test.qc:60
 void MG1_H_PuzzleOpen ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_PuzzleOpen);
+	QCPP_FN (MG1_H_PuzzleOpen);
 	float t1;
 	int manager = G->self.ofs ();
 	int p = E (G->self)->MG1_H_player.ofs ();
@@ -411,8 +407,7 @@ void MG1_H_PuzzleOpen ()
 // vr_mg_hub_test.qc:82
 void MG1_H_Puzzle ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_Puzzle);
+	QCPP_FN (MG1_H_Puzzle);
 	float t1;
 	if (QI (QCPP_SNE (G->mapname, qstr::mge2m2)))
 	{
@@ -486,8 +481,7 @@ void MG1_H_Puzzle ()
 // vr_mg_hub_test.qc:108
 Ent MG1_H_NextExit (float alt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_NextExit);
+	QCPP_FN (MG1_H_NextExit);
 	int e = G->world.ofs ();
 	int first = G->world.ofs ();
 	float i = 1.0f;
@@ -543,8 +537,7 @@ Ent MG1_H_NextExit (float alt)
 // vr_mg_hub_test.qc:133
 void MG1_H_RouteAutorun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_RouteAutorun);
+	QCPP_FN (MG1_H_RouteAutorun);
 	float stage = qbi::cvar_hget (G->cvarh_vr_mg_route_stage);
 	bool t1 = G->time < 1.0f;
 	if ((((!stage) || G->MG1_H_autoran) || t1) || QCPP_ENOT (bi::find (G->world, fld::classname, qstr::player).ofs ()))
@@ -560,8 +553,7 @@ void MG1_H_RouteAutorun ()
 // vr_mg_hub_test.qc:145
 void MG1_H_PresserThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_PresserThink);
+	QCPP_FN (MG1_H_PresserThink);
 	float t1;
 	int t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -616,8 +608,7 @@ void MG1_H_PresserThink (Ent self)
 // vr_mg_hub_test.qc:163
 void MG1_H_Presser ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_Presser);
+	QCPP_FN (MG1_H_Presser);
 	if (QI (bi::find (G->world, fld::classname, qstr::mghub_presser).bits ()))
 	{
 		return;
@@ -669,8 +660,7 @@ float MG1_H_GridFrac (float i)
 // vr_mg_hub_test.qc:171
 glm::vec3 MG1_H_SpotIn (Ent t, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_SpotIn);
+	QCPP_FN (MG1_H_SpotIn);
 	glm::vec3 at;
 	glm::vec3 lo = (E (t)->absmin - E (p)->maxs) + glm::vec3 (2.0f, 2.0f, 2.0f);
 	glm::vec3 hi = (E (t)->absmax - E (p)->mins) - glm::vec3 (2.0f, 2.0f, 2.0f);
@@ -708,8 +698,7 @@ glm::vec3 MG1_H_SpotIn (Ent t, Ent p)
 // vr_mg_hub_test.qc:193
 void MG1_H_After ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_After);
+	QCPP_FN (MG1_H_After);
 	F (OFS_PARM0) = G->cvarh_vr_mg_hub_stage;
 	QCPP_BUILTIN (346313, 1, 241); // cvar_hget
 	bi::sprintf (qstr::exec_mghub_after_g_cfg_nl, F (OFS_RETURN));
@@ -1041,8 +1030,7 @@ s346715:
 // vr_mg_hub_test.qc:282
 void MG1_H_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG1_H_TestFrame);
+	QCPP_FN (MG1_H_TestFrame);
 	qc::MG1_H_RouteAutorun ();
 	float request = qbi::cvar_hget (G->cvarh_vr_mg_hub_test);
 	if (!QI (request))

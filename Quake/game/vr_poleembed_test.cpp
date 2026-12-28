@@ -106,7 +106,6 @@ constexpr game::StrImm vr_pole_grip_fixed_g_nl {60000}; // "vr_pole_grip_fixed %
 constexpr game::StrImm vrspear {59995}; // "vrspear"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -117,8 +116,7 @@ namespace qc
 // vr_poleembed_test.qc:34
 void VR_PE_Finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_Finish);
+	QCPP_FN (VR_PE_Finish);
 	bi::localcmd (qstr::offhandattack_nl);
 	bi::cvar_set (qstr::vr_knockdown, Str (QI (bi::ftos (G->vr_pe_saved_kd).bits ())));
 	bi::cvar_set (qstr::vr_hit_stagger, Str (QI (bi::ftos (G->vr_pe_saved_stag).bits ())));
@@ -132,8 +130,7 @@ void VR_PE_Finish ()
 // vr_poleembed_test.qc:46
 void VR_PE_Begin (float xTest)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_Begin);
+	QCPP_FN (VR_PE_Begin);
 	int ternary;
 	if (xTest == 71.0f)
 	{
@@ -161,8 +158,7 @@ void VR_PE_Begin (float xTest)
 // vr_poleembed_test.qc:62
 void VR_PE_Next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_Next);
+	QCPP_FN (VR_PE_Next);
 	bi::localcmd (qstr::offhandattack_nl);
 	qc::VRSetHandEmpty (self, qk::cVR_OffHand);
 	qc::VR_EH_NextCase (self);
@@ -171,8 +167,7 @@ void VR_PE_Next (Ent self)
 // vr_poleembed_test.qc:70
 void VR_PE_PoleCheck (Str xState)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_PoleCheck);
+	QCPP_FN (VR_PE_PoleCheck);
 	float d = qbi::cvar_hget (G->cvarh_vr_embed_probe_pdist);
 	float r = qbi::cvar_hget (G->cvarh_vr_embed_probe_pturn);
 	float n = qbi::cvar_hget (G->cvarh_vr_embed_probe_pon);
@@ -191,8 +186,7 @@ void VR_PE_PoleCheck (Str xState)
 // vr_poleembed_test.qc:86
 void VR_PE_HoldStill ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_HoldStill);
+	QCPP_FN (VR_PE_HoldStill);
 	if (((G->vr_et_m != G->world) && (float)((int)E (G->vr_et_m)->flags & (int)qk::FL_MONSTER)) &&
 	    E (G->vr_et_m)->health > 0.0f && E (G->vr_et_m)->takedamage)
 	{
@@ -204,8 +198,7 @@ void VR_PE_HoldStill ()
 // vr_poleembed_test.qc:97
 void VR_PE_Grunt (float xAhead)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_Grunt);
+	QCPP_FN (VR_PE_Grunt);
 	int p = G->self.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 	G->vr_et_m = qc::VR_ET_Grunt (xAhead);
@@ -215,8 +208,7 @@ void VR_PE_Grunt (float xAhead)
 // vr_poleembed_test.qc:105
 void VR_PE_PoleFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_PoleFrame);
+	QCPP_FN (VR_PE_PoleFrame);
 	float t8;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -351,8 +343,7 @@ void VR_PE_PoleFrame ()
 // vr_poleembed_test.qc:210
 void VR_PE_JitterFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PE_JitterFrame);
+	QCPP_FN (VR_PE_JitterFrame);
 	float t0;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -465,8 +456,7 @@ void VR_PE_JitterFrame ()
 // vr_poleembed_test.qc:313
 void VR_VS_To (float xS)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_VS_To);
+	QCPP_FN (VR_VS_To);
 	G->vr_vs_s = xS;
 	G->vr_vs_t0 = G->time;
 }
@@ -474,8 +464,7 @@ void VR_VS_To (float xS)
 // vr_poleembed_test.qc:319
 void VR_VS_Begin (float xAsk)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_VS_Begin);
+	QCPP_FN (VR_VS_Begin);
 	float ternary, ternary_77501;
 	qc::VR_Test_BeginFlags (qstr::vrspear, qk::VR_TEST_LOUD);
 	G->vr_pe_saved_kd = qbi::cvar_hget (G->cvarh_vr_knockdown);
@@ -513,8 +502,7 @@ void VR_VS_Begin (float xAsk)
 // vr_poleembed_test.qc:337
 void VR_VS_Next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_VS_Next);
+	QCPP_FN (VR_VS_Next);
 	bi::localcmd (qstr::grableft_nl_vr_mock_button_off);
 	qc::VRSetHandEmpty (self, qk::cVR_OffHand);
 	qc::VR_VS_To (0.0f);
@@ -524,8 +512,7 @@ void VR_VS_Next (Ent self)
 // vr_poleembed_test.qc:345
 void VR_VS_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_VS_Frame);
+	QCPP_FN (VR_VS_Frame);
 	float t0;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;

@@ -68,7 +68,6 @@ constexpr game::StrImm sound_misc_null_wav {62123}; // "sound/misc/null.wav"
 constexpr game::StrImm sound_misc_r_tele1_wav {62149}; // "sound/misc/r_tele1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -78,8 +77,7 @@ namespace qc
 // hip_misc.qc:8
 void play_sound_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::play_sound_use);
+	QCPP_FN (play_sound_use);
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		if (self->state == 0.0f)
@@ -98,8 +96,7 @@ void play_sound_use (Ent self)
 // hip_misc.qc:29
 void PlaySoundThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlaySoundThink);
+	QCPP_FN (PlaySoundThink);
 	float t = self->wait * qbi::random ();
 	if (t < self->delay)
 	{
@@ -124,8 +121,7 @@ play a sound when it is used
 // hip_misc.qc:51
 void play_sound_triggered (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::play_sound_triggered);
+	QCPP_FN (play_sound_triggered);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -172,8 +168,7 @@ play a sound on a periodic basis
 // hip_misc.qc:82
 void play_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::play_sound);
+	QCPP_FN (play_sound);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -211,8 +206,7 @@ void play_sound (Ent self)
 // hip_misc.qc:110
 void random_thunder (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::random_thunder);
+	QCPP_FN (random_thunder);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -236,8 +230,7 @@ void random_thunder (Ent self)
 // hip_misc.qc:128
 void random_thunder_triggered (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::random_thunder_triggered);
+	QCPP_FN (random_thunder_triggered);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -255,8 +248,7 @@ void random_thunder_triggered (Ent self)
 // hip_misc.qc:140
 void ambient_humming (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_humming);
+	QCPP_FN (ambient_humming);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_humming_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -277,8 +269,7 @@ void ambient_humming (Ent self)
 // hip_misc.qc:153
 void ambient_rushing (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_rushing);
+	QCPP_FN (ambient_rushing);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_rushing_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -299,8 +290,7 @@ void ambient_rushing (Ent self)
 // hip_misc.qc:166
 void ambient_running_water (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_running_water);
+	QCPP_FN (ambient_running_water);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_runwater_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -321,8 +311,7 @@ void ambient_running_water (Ent self)
 // hip_misc.qc:179
 void ambient_fan_blowing (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_fan_blowing);
+	QCPP_FN (ambient_fan_blowing);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_fanblow_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -343,8 +332,7 @@ void ambient_fan_blowing (Ent self)
 // hip_misc.qc:192
 void ambient_waterfall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_waterfall);
+	QCPP_FN (ambient_waterfall);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_waterfal_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -365,8 +353,7 @@ void ambient_waterfall (Ent self)
 // hip_misc.qc:205
 void ambient_riftpower (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_riftpower);
+	QCPP_FN (ambient_riftpower);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_riftpowr_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -390,8 +377,7 @@ void ambient_riftpower (Ent self)
 // hip_misc.qc:223
 void info_command (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_command);
+	QCPP_FN (info_command);
 	if (QI (QCPP_SNE (self->message, I (616))))
 	{
 		bi::localcmd (self->message);
@@ -401,8 +387,7 @@ void info_command (Ent self)
 // hip_misc.qc:230
 void effect_teleport_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::effect_teleport_use);
+	QCPP_FN (effect_teleport_use);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
@@ -415,8 +400,7 @@ void effect_teleport_use (Ent self)
 // hip_misc.qc:243
 void effect_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::effect_teleport);
+	QCPP_FN (effect_teleport);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_r_tele1_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
@@ -430,8 +414,7 @@ void effect_teleport (Ent self)
 // hip_misc.qc:432
 void UpdateCamera (Ent me, Ent camera)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::UpdateCamera);
+	QCPP_FN (UpdateCamera);
 	// target of message
 	const to::Whom them = to::one (me);
 	// WriteByte(MSG_ONE, SVC_UPDATEENTITY|15); // 0x80|1|2|4|8
@@ -445,8 +428,7 @@ void UpdateCamera (Ent me, Ent camera)
 // hip_misc.qc:456
 void effect_finale_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::effect_finale_use);
+	QCPP_FN (effect_finale_use);
 	const Ent self = game::self ();
 	int pl, targ;
 	if (self->state == 1.0f)
@@ -522,8 +504,7 @@ void effect_finale_use ()
 // hip_misc.qc:546
 void effect_finale (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::effect_finale);
+	QCPP_FN (effect_finale);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);
@@ -538,8 +519,7 @@ void effect_finale (Ent self)
 // hip_misc.qc:563
 void info_startendtext_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_startendtext_use);
+	QCPP_FN (info_startendtext_use);
 	G->intermission_running = 1.0f;
 	qc::ExitIntermission ();
 }
@@ -550,8 +530,7 @@ void info_startendtext_use ()
 // hip_misc.qc:573
 void info_startendtext (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_startendtext);
+	QCPP_FN (info_startendtext);
 	self.set (&qfields::use, game::Fn (fnum::info_startendtext_use));
 }
 } // namespace qc

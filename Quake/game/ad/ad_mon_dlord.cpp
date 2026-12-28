@@ -162,7 +162,6 @@ constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
 constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -173,8 +172,7 @@ namespace qc
 // ad/ad_mon_dlord.qc:84
 void ad_dlord_shieldon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_shieldon);
+	QCPP_FN (ad_dlord_shieldon);
 	// Glowing yellow particle effect
 	self.set (&qfields::effects, qk::EF_BRIGHTFIELD);
 	// Grenades bounce off
@@ -196,8 +194,7 @@ void ad_dlord_shieldon (Ent self)
 // ad/ad_mon_dlord.qc:97
 void ad_dlord_shieldoff (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_shieldoff);
+	QCPP_FN (ad_dlord_shieldoff);
 	// No engine particle effects active
 	self.set (&qfields::effects, 0.0f);
 	// Grenades make contact
@@ -219,8 +216,7 @@ void ad_dlord_shieldoff (Ent self)
 // ad/ad_mon_dlord.qc:149
 void ad_dlord_run (float ad_movespd)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_run);
+	QCPP_FN (ad_dlord_run);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -256,8 +252,7 @@ void ad_dlord_run (float ad_movespd)
 // ad/ad_mon_dlord.qc:213
 void ad_dlord_lightning (float ad_zoffset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_lightning);
+	QCPP_FN (ad_dlord_lightning);
 	// Alive?
 	if (E (G->self)->health < 1.0f)
 	{
@@ -328,8 +323,7 @@ static void ad_dlord_magica12_act (Ent)
 // ad/ad_mon_dlord.qc:276
 void ad_dlord_spike_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_spike_think);
+	QCPP_FN (ad_dlord_spike_think);
 	if (E (self->enemy)->health < 1.0f)
 	{
 		return;
@@ -353,8 +347,7 @@ void ad_dlord_spike_think (Ent self)
 // ad/ad_mon_dlord.qc:306
 void ad_dlord_attackb (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_attackb);
+	QCPP_FN (ad_dlord_attackb);
 	self.set (&qfields::ad_attack_chance, self->ad_attack_chance + 1.0f);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	qc::sound (self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
@@ -433,8 +426,7 @@ static void ad_dlord_magicb9_act (Ent self)
 // ad/ad_mon_dlord.qc:386
 void ad_dlord_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_pain);
+	QCPP_FN (ad_dlord_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -456,8 +448,7 @@ void ad_dlord_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_dlord.qc:432
 void ad_dlord_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_die);
+	QCPP_FN (ad_dlord_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -476,8 +467,7 @@ void ad_dlord_die ()
 // ad/ad_mon_dlord.qc:446
 void ad_dlord_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dlord_sword_sound);
+	QCPP_FN (ad_dlord_sword_sound);
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
@@ -500,8 +490,7 @@ void ad_dlord_sword_sound (Ent self)
 // ad/ad_mon_dlord.qc:458
 void ad_monster_death_lord ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_death_lord);
+	QCPP_FN (ad_monster_death_lord);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

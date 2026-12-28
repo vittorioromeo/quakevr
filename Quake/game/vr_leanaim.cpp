@@ -59,8 +59,7 @@ float VR_Lean_Weight (float i)
 // vr_leanaim.qc:41
 float VR_Lean_Scan (Ent m, Ent t, glm::vec3 eye)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lean_Scan);
+	QCPP_FN (VR_Lean_Scan);
 	float ternary_77518, ternary_77520;
 	float seen = 0.0f;
 	float total = 0.0f;
@@ -109,8 +108,7 @@ float VR_Lean_Scan (Ent m, Ent t, glm::vec3 eye)
 // vr_leanaim.qc:79
 float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lean_Sight);
+	QCPP_FN (VR_Lean_Sight);
 	if ((!qbi::cvar_hget (G->cvarh_vr_monster_lean) || !(float)((int)self->flags & (int)qk::FL_MONSTER) ||
 	     QCPP_SNE (E (client)->classname, qstr::player) || (E (client)->health <= 0.0f)) ||
 	    qbi::vlen (E (client)->origin - self->origin) > qk::VR_LEAN_RANGE)
@@ -135,8 +133,7 @@ float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 // vr_leanaim.qc:101
 float VR_Lean_Clear (Ent self, Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lean_Clear);
+	QCPP_FN (VR_Lean_Clear);
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
 	int t0 = QI (targ == self->enemy);
 	if (t0)
@@ -155,8 +152,7 @@ float VR_Lean_Clear (Ent self, Ent targ)
 // vr_leanaim.qc:107
 float VR_Lean_Spread (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lean_Spread);
+	QCPP_FN (VR_Lean_Spread);
 	if (!qbi::cvar_hget (G->cvarh_vr_monster_lean) || (G->time - E (m)->vr_lean_seen) > qk::VR_LEAN_GAP)
 	{
 		return 0.0f;
@@ -167,8 +163,7 @@ float VR_Lean_Spread (Ent m)
 // vr_leanaim.qc:120
 glm::vec3 VR_Lean_Aim (Ent m, glm::vec3 dir, float lobbed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lean_Aim);
+	QCPP_FN (VR_Lean_Aim);
 	glm::vec3 right, up;
 	int t = E (m)->enemy.ofs ();
 	if (!qbi::cvar_hget (G->cvarh_vr_monster_lean) || QCPP_ENOT (t) || QCPP_SNE (E (t)->classname, qstr::player) ||

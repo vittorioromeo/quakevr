@@ -82,7 +82,6 @@ constexpr game::StrImm teleporter_couldn_t_find_target {75948}; // "teleporter c
 constexpr game::StrImm telepush {75947}; // "telepush"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -93,8 +92,7 @@ namespace qc
 // copper/cu_t_tele.qc:28
 void cu_teleport_flash (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_flash);
+	QCPP_FN (cu_teleport_flash);
 	int cu_snd;
 	float cu_v = qbi::random () * 5.0f;
 	if (cu_v < 1.0f)
@@ -128,8 +126,7 @@ void cu_teleport_flash (Ent self)
 // copper/cu_t_tele.qc:58
 void cu_teleport_flasher (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_flasher);
+	QCPP_FN (cu_teleport_flasher);
 	qc::cu_teleport_flash (self);
 	bi::remove (self);
 }
@@ -137,8 +134,7 @@ void cu_teleport_flasher (Ent self)
 // copper/cu_t_tele.qc:64
 void cu_teleport_flash_delay (Ent self, float cu_d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_flash_delay);
+	QCPP_FN (cu_teleport_flash_delay);
 	if (cu_d != 0.0f)
 	{
 		int cu_flash = bi::spawn ().ofs ();
@@ -153,8 +149,7 @@ void cu_teleport_flash_delay (Ent self, float cu_d)
 // copper/cu_t_tele.qc:95
 void cu_teleport_enter_limbo (Ent cu_client, Ent cu_dst, float cu_tfog, float cu_nofwd)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_enter_limbo);
+	QCPP_FN (cu_teleport_enter_limbo);
 	// remove powerups to clear glows/tints
 	qc::cu_ClearItemEffects (cu_client);
 	qc::cu_TintScreen (cu_client, 255.0f);
@@ -178,8 +173,7 @@ void cu_teleport_enter_limbo (Ent cu_client, Ent cu_dst, float cu_tfog, float cu
 // copper/cu_t_tele.qc:117
 void cu_teleport_exit_limbo (Ent self, Ent cu_client)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_exit_limbo);
+	QCPP_FN (cu_teleport_exit_limbo);
 	qc::cu_TintScreen (cu_client, 0.0f);
 	qc::cu_RestoreItemEffects (cu_client);
 	cu_client.set (&qfields::flags, qc::cu_not (E (cu_client)->flags, qk::FL_NOTARGET));
@@ -203,8 +197,7 @@ void cu_teleport_exit_limbo (Ent self, Ent cu_client)
 // copper/cu_t_tele.qc:143
 void cu_teleport_limbo_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_limbo_think);
+	QCPP_FN (cu_teleport_limbo_think);
 	if (G->time >= E (G->self)->cu_attack_finished)
 	{
 		// autoforce after 5 seconds
@@ -224,8 +217,7 @@ void cu_teleport_limbo_think ()
 // copper/cu_t_tele.qc:165
 float cu_teleport_check_for_client (Ent self, Ent cu_spot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_check_for_client);
+	QCPP_FN (cu_teleport_check_for_client);
 	float cu_cl, t0;
 	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	int cu_pl;
@@ -286,8 +278,7 @@ float cu_teleport_check_for_client (Ent self, Ent cu_spot)
 // copper/cu_t_tele.qc:204
 void cu_teleport (Ent cu_traveler, Ent cu_dst, float cu_tfog, float cu_nofwd)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport);
+	QCPP_FN (cu_teleport);
 	float t2 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_flash, t1;
 	int cu_t;
@@ -443,8 +434,7 @@ s803660:
 // copper/cu_t_tele.qc:333
 void cu_tpush_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tpush_touch);
+	QCPP_FN (cu_tpush_touch);
 	// don't telepush monsters
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -470,8 +460,7 @@ void cu_tpush_touch (Ent self)
 // copper/cu_t_tele.qc:355
 void cu_spawn_tpush (Ent cu_spot, Ent cu_pusher)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spawn_tpush);
+	QCPP_FN (cu_spawn_tpush);
 	glm::vec3 cu_dir;
 	int cu_p = bi::spawn ().ofs ();
 	Ent (cu_p).set (&qfields::classname, qstr::telepush);
@@ -502,8 +491,7 @@ void cu_spawn_tpush (Ent cu_spot, Ent cu_pusher)
 // copper/cu_t_tele.qc:383
 void cu_tdeath_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tdeath_touch);
+	QCPP_FN (cu_tdeath_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -540,8 +528,7 @@ void cu_tdeath_touch ()
 // copper/cu_t_tele.qc:413
 Ent cu_spawn_tdeath (glm::vec3 cu_org, Ent cu_death_owner)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spawn_tdeath);
+	QCPP_FN (cu_spawn_tdeath);
 	int cu_death = bi::spawn ().ofs ();
 	Ent (cu_death).set (&qfields::classname, qstr::teledeath);
 	Ent (cu_death).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -563,8 +550,7 @@ Ent cu_spawn_tdeath (glm::vec3 cu_org, Ent cu_death_owner)
 // copper/cu_t_tele.qc:436
 void cu_teleport_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_touch);
+	QCPP_FN (cu_teleport_touch);
 	if ((float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		return;
@@ -647,8 +633,7 @@ Keys:
 // copper/cu_t_tele.qc:492
 void cu_info_teleport_destination (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_teleport_destination);
+	QCPP_FN (cu_info_teleport_destination);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -668,8 +653,7 @@ void cu_info_teleport_destination (Ent self)
 // copper/cu_t_tele.qc:513
 float cu_teleport_target_acton (int cu_fld)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_target_acton);
+	QCPP_FN (cu_teleport_target_acton);
 	if (QCPP_SEQ (QCPP_LOAD (G->self, cu_fld), G->cu_string_null))
 	{
 		return 0.0f;
@@ -695,8 +679,7 @@ float cu_teleport_target_acton (int cu_fld)
 // copper/cu_t_tele.qc:534
 float cu_teleport_target_check (Ent self, Ent cu_e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_target_check);
+	QCPP_FN (cu_teleport_target_check);
 	if ((float)((int)self->spawnflags & (int)qk::cu_TELEPORT_PLAYER_ONLY) != 0.0f)
 	{
 		if (QI (QCPP_SNE (E (cu_e)->classname, qstr::player)))
@@ -728,8 +711,7 @@ float cu_teleport_target_check (Ent self, Ent cu_e)
 // copper/cu_t_tele.qc:552
 void cu_teleport_target_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_target_use);
+	QCPP_FN (cu_teleport_target_use);
 	if ((float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		bi::dprint (qstr::teleport_target_is_locked_not);
@@ -802,8 +784,7 @@ Keys:
 // copper/cu_t_tele.qc:642
 void cu_info_teleport_target (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_teleport_target);
+	QCPP_FN (cu_info_teleport_target);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -830,8 +811,7 @@ void cu_info_teleport_target (Ent self)
 // copper/cu_t_tele.qc:666
 void cu_teleport_hum (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_hum);
+	QCPP_FN (cu_teleport_hum);
 	glm::vec3 cu_o;
 	if (qvne (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -847,8 +827,7 @@ void cu_teleport_hum (Ent self)
 // copper/cu_t_tele.qc:676
 void cu_teleport_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_use);
+	QCPP_FN (cu_teleport_use);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// make sure even still objects get hit
 	G->force_retouch = 2.0f;
@@ -858,8 +837,7 @@ void cu_teleport_use (Ent self)
 // copper/cu_t_tele.qc:683
 void cu_teleport_reactivate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleport_reactivate);
+	QCPP_FN (cu_teleport_reactivate);
 	qc::cu_trigger_reactivate (self);
 	if ((float)((int)self->spawnflags & (int)qk::cu_TELEPORT_TRIGGER_FIRST) &&
 	    !(float)((int)self->spawnflags & (int)qk::cu_TELEPORT_SILENT))
@@ -872,8 +850,7 @@ void cu_teleport_reactivate (Ent self)
 // copper/cu_t_tele.qc:693
 void cu_trigger_teleport_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_teleport_setup);
+	QCPP_FN (cu_trigger_teleport_setup);
 	self.set (&qfields::touch, game::Fn (fnum::cu_teleport_touch));
 	if (QCPP_SNOT (self->target))
 	{
@@ -913,8 +890,7 @@ Keys:
 // copper/cu_t_tele.qc:747
 void cu_trigger_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_teleport);
+	QCPP_FN (cu_trigger_teleport);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -949,8 +925,7 @@ Keys:
 // copper/cu_t_tele.qc:782
 void cu_trigger_teleport_box (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_teleport_box);
+	QCPP_FN (cu_trigger_teleport_box);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

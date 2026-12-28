@@ -84,7 +84,6 @@ constexpr game::StrImm vr_burn_test_shooter {58560}; // "vr_burn_test_shooter"
 constexpr game::StrImm vr_crate_piece {55119}; // "vr_crate_piece"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -96,8 +95,7 @@ namespace qc
 // vr_burning_test.qc:7
 void VR_Burn_TestPieces ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Burn_TestPieces);
+	QCPP_FN (VR_Burn_TestPieces);
 	float t1 = F (83922); // (read before written on a path: the VM's slot)
 	float n = 0.0f;
 	float charred = 0.0f;
@@ -163,8 +161,7 @@ void VR_Burn_TestPieces ()
 // vr_burning_test.qc:42
 void VR_Burn_TestCrate (Ent p, float xAsk)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Burn_TestCrate);
+	QCPP_FN (VR_Burn_TestCrate);
 	int best = G->world.ofs ();
 	float bestd = 100000.0f;
 	RadiusList inRange (E (p)->origin, 1024.0f);
@@ -213,8 +210,7 @@ void VR_Burn_TestCrate (Ent p, float xAsk)
 // vr_burning_test.qc:87
 void VR_Burn_TestFlamesOff (Ent v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Burn_TestFlamesOff);
+	QCPP_FN (VR_Burn_TestFlamesOff);
 	float ternary;
 	int f = E (v)->burn_fire.ofs ();
 	if (f == G->world.ofs ())
@@ -259,8 +255,7 @@ void VR_Burn_TestFlamesOff (Ent v)
 // vr_burning_test.qc:120
 void VR_Burn_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Burn_TestFrame);
+	QCPP_FN (VR_Burn_TestFrame);
 	float t4;
 	int nl;
 	float ask = qbi::cvar_hget (G->cvarh_vr_burn_test);

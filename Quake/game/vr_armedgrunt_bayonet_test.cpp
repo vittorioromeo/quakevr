@@ -173,8 +173,7 @@ float VR_AGBY_ShotAt (float i)
 // vr_armedgrunt_bayonet_test.qc:41
 void VR_AGBY_Chances (Str xVal)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_Chances);
+	QCPP_FN (VR_AGBY_Chances);
 	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_easy, xVal);
 	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_normal, xVal);
 	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_hard, xVal);
@@ -184,8 +183,7 @@ void VR_AGBY_Chances (Str xVal)
 // vr_armedgrunt_bayonet_test.qc:49
 void VR_AGBY_ChancesBack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_ChancesBack);
+	QCPP_FN (VR_AGBY_ChancesBack);
 	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_easy, Str (QI (bi::ftos (G->vr_agby_keep1).bits ())));
 	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_normal, Str (QI (bi::ftos (G->vr_agby_keep2).bits ())));
 	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_hard, Str (QI (bi::ftos (G->vr_agby_keep3).bits ())));
@@ -195,8 +193,7 @@ void VR_AGBY_ChancesBack ()
 // vr_armedgrunt_bayonet_test.qc:58
 Ent VR_AGBY_Spawn (float wid, float dist, Str xChance)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_Spawn);
+	QCPP_FN (VR_AGBY_Spawn);
 	G->vr_agby_keep1 = qbi::cvar_hget (G->cvarh_vr_agrunt_bayonet_chance_easy);
 	G->vr_agby_keep2 = qbi::cvar_hget (G->cvarh_vr_agrunt_bayonet_chance_normal);
 	G->vr_agby_keep3 = qbi::cvar_hget (G->cvarh_vr_agrunt_bayonet_chance_hard);
@@ -210,8 +207,7 @@ Ent VR_AGBY_Spawn (float wid, float dist, Str xChance)
 // vr_armedgrunt_bayonet_test.qc:69
 float VR_AGBY_Has (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_Has);
+	QCPP_FN (VR_AGBY_Has);
 	int t1 = I (87690); // (read before written on a path: the VM's slot)
 	// float(entity g) VR_AGBY_Has = { return g && g.vr_ag_prop && VR_Attach_Of(g.vr_ag_prop.weaponinst) == VR_ATT_BAYONET; };
 	int t0 = QI (g_.bits () && E (g_)->vr_ag_prop.bits ());
@@ -226,8 +222,7 @@ float VR_AGBY_Has (Ent g_)
 // vr_armedgrunt_bayonet_test.qc:72
 void VR_AGBY_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_End);
+	QCPP_FN (VR_AGBY_End);
 	bi::localcmd (qstr::grabmain_nl_graboff_nl_vr_test);
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 }
@@ -235,8 +230,7 @@ void VR_AGBY_End ()
 // vr_armedgrunt_bayonet_test.qc:78
 void VR_AGBY_To (float xCase)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_To);
+	QCPP_FN (VR_AGBY_To);
 	G->vr_agby_case = xCase;
 	G->vr_agby_n = 0.0f;
 	G->vr_agt_until = G->time + 12.0f;
@@ -245,8 +239,7 @@ void VR_AGBY_To (float xCase)
 // vr_armedgrunt_bayonet_test.qc:85
 void VR_AGBY_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_Frame);
+	QCPP_FN (VR_AGBY_Frame);
 	float t1 = F (77513); // (read before written on a path: the VM's slot)
 	float t2 = F (77514); // (read before written on a path: the VM's slot)
 	float t4;
@@ -553,8 +546,7 @@ void VR_AGBY_Frame ()
 // vr_armedgrunt_bayonet_test.qc:280
 void VR_AGBY_SpawnOne ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_SpawnOne);
+	QCPP_FN (VR_AGBY_SpawnOne);
 	qc::VR_AGPT_Clear ();
 	G->vr_agt_grunt = qc::VR_AGBY_Spawn (WID_SHOTGUN, 160.0f, qstr::n1);
 	qc::VR_AGT_Hunt (G->vr_agt_grunt);
@@ -571,8 +563,7 @@ void VR_AGBY_SpawnOne ()
 // vr_armedgrunt_bayonet_test.qc:291
 void VR_AGBY_StripFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_StripFrame);
+	QCPP_FN (VR_AGBY_StripFrame);
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
 	float side = qbi::cvar_hget (G->cvarh_scratch1) == 0.0f;
@@ -643,8 +634,7 @@ void VR_AGBY_StripFrame ()
 // vr_armedgrunt_bayonet_test.qc:365
 void VR_AGBY_LoopStop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_LoopStop);
+	QCPP_FN (VR_AGBY_LoopStop);
 	if (G->vr_agt_grunt.bits () && (G->vr_agt_grunt == G->vr_agby_lg))
 	{
 		// (the loop's grunt only: the map's own kept)
@@ -663,8 +653,7 @@ void VR_AGBY_LoopStop ()
 // vr_armedgrunt_bayonet_test.qc:381
 void VR_AGBY_LoopFrame (float atYou)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBY_LoopFrame);
+	QCPP_FN (VR_AGBY_LoopFrame);
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
 	float t0 = (G->vr_agt_step == 0.0f) || QCPP_ENOT (g_) || (E (g_)->health <= 0.0f) || (g_ != G->vr_agby_lg.ofs ());

@@ -34,7 +34,6 @@ constexpr game::StrImm grip_s_s_off_hand_s {53515}; // "grip: %s's off hand %s a
 constexpr game::StrImm let_go {53514}; // "let go"
 constexpr game::StrImm pressed {53513}; // "pressed"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 
 // pouchtrigger (GitHub #85 item 2): the hands' bits the trigger take reads (QVR_VRBITS0_*: vr_client.cpp VrBits0) and
@@ -65,8 +64,7 @@ namespace qc
 // vr_handgrabutil.qc:11
 void VR_HandGrabUtil_Impl_UpdateStateForHand (float xCurrBit, float xPrevBit, int xOutLastGrabTime, int xOutLastReleaseTime)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HandGrabUtil_Impl_UpdateStateForHand);
+	QCPP_FN (VR_HandGrabUtil_Impl_UpdateStateForHand);
 	// Rising edge (grab)
 	if ((!xPrevBit) && xCurrBit)
 	{
@@ -82,8 +80,7 @@ void VR_HandGrabUtil_Impl_UpdateStateForHand (float xCurrBit, float xPrevBit, in
 // vr_handgrabutil.qc:42
 void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HandGrabUtil_UpdateState);
+	QCPP_FN (VR_HandGrabUtil_UpdateState);
 	int t8 = QCPP_ADDRESS (xEntPlayer, fld::offhand_lastgrabtime, 85480);
 	int t9 = QCPP_ADDRESS (xEntPlayer, fld::offhand_lastreleasetime, 85481);
 	qc::VR_HandGrabUtil_Impl_UpdateStateForHand (float (!(!(float)((int)E (xEntPlayer)->vrbits0 &
@@ -122,8 +119,7 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 // vr_handgrabutil.qc:79
 float VR_HandGrabUtil_StartedHandGrabbing (game::Ent xEntPlayer, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HandGrabUtil_StartedHandGrabbing);
+	QCPP_FN (VR_HandGrabUtil_StartedHandGrabbing);
 	float lastGrabTime = (E (xEntPlayer)->mainhand_lastgrabtime * (xHand != qk::cVR_OffHand)) +
 	                     (E (xEntPlayer)->offhand_lastgrabtime * (xHand == qk::cVR_OffHand));
 	float lastReleaseTime = (E (xEntPlayer)->mainhand_lastreleasetime * (xHand != qk::cVR_OffHand)) +
@@ -241,8 +237,7 @@ float VR_PouchTrig_Pressing (game::Ent p, float hand)
 // vr_handgrabutil.qc:107
 float VR_FoeGrab_HandHolds (game::Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_HandHolds);
+	QCPP_FN (VR_FoeGrab_HandHolds);
 	float ternary;
 	if (xHand == qk::cVR_OffHand)
 	{

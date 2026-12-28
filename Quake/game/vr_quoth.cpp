@@ -98,8 +98,7 @@ namespace qc
 // vr_quoth.qc:19
 void VR_Quoth_AliasUse ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_AliasUse);
+	QCPP_FN (VR_Quoth_AliasUse);
 	if (!E (E (G->self)->owner)->use)
 	{
 		return;
@@ -111,8 +110,7 @@ void VR_Quoth_AliasUse ()
 // vr_quoth.qc:30
 void VR_Quoth_Alias (Ent e, Str name)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_Alias);
+	QCPP_FN (VR_Quoth_Alias);
 	if (QCPP_SEQ (name, qstr::empty))
 	{
 		return;
@@ -127,8 +125,7 @@ void VR_Quoth_Alias (Ent e, Str name)
 // vr_quoth.qc:48
 void VR_Quoth_RelayUse ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_RelayUse);
+	QCPP_FN (VR_Quoth_RelayUse);
 	// void() VR_Quoth_RelayUse = { ad_SUB_UseTargets(); };
 	qc::ad_SUB_UseTargets ();
 }
@@ -136,8 +133,7 @@ void VR_Quoth_RelayUse ()
 // vr_quoth.qc:51
 Str VR_Quoth_Relay (Str first, Str second)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_Relay);
+	QCPP_FN (VR_Quoth_Relay);
 	G->vr_quoth_relays = G->vr_quoth_relays + 1.0f;
 	int r = bi::spawn ().ofs ();
 	Ent (r).set (&qfields::classname, qstr::vr_quoth_relay);
@@ -152,8 +148,7 @@ Str VR_Quoth_Relay (Str first, Str second)
 // vr_quoth.qc:64
 void VR_Quoth_MoreTargets (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_MoreTargets);
+	QCPP_FN (VR_Quoth_MoreTargets);
 	int last = E (e)->ad_target3.id ();
 	if (QI (QCPP_SNE (E (e)->ad_target4, qstr::empty)))
 	{
@@ -170,8 +165,7 @@ void VR_Quoth_MoreTargets (Ent e)
 // vr_quoth.qc:82
 float VR_Quoth_KellInCorridor (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_KellInCorridor);
+	QCPP_FN (VR_Quoth_KellInCorridor);
 	return (E (e)->origin.x > -159.0f) && (E (e)->origin.x < 223.0f) && (E (e)->origin.y > -1169.0f) &&
 	       (E (e)->origin.y < -745.0f) && (E (e)->origin.z > 600.0f) && (E (e)->origin.z < 800.0f);
 }
@@ -179,8 +173,7 @@ float VR_Quoth_KellInCorridor (Ent e)
 // vr_quoth.qc:88
 float VR_Quoth_KellDoorsShut (Str name, float southOnly)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_KellDoorsShut);
+	QCPP_FN (VR_Quoth_KellDoorsShut);
 	float t1 = F (88024); // (read before written on a path: the VM's slot)
 	int d = bi::find (G->world, fld::targetname, name).ofs ();
 	while (frame.turn () && d)
@@ -207,8 +200,7 @@ float VR_Quoth_KellDoorsShut (Str name, float southOnly)
 // vr_quoth.qc:97
 void VR_Quoth_KellThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_KellThink);
+	QCPP_FN (VR_Quoth_KellThink);
 	float t90, t91;
 	const Ent self = game::self ();
 	float t0;
@@ -264,8 +256,7 @@ void VR_Quoth_KellThink ()
 // vr_quoth.qc:125
 void VR_Quoth_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_Frame);
+	QCPP_FN (VR_Quoth_Frame);
 	int t1 = I (88024); // (read before written on a path: the VM's slot)
 	int e;
 	if (G->vr_quoth_aliased != 0.0f)
@@ -325,8 +316,7 @@ void VR_Quoth_Frame ()
 // vr_quoth.qc:151
 void VR_Quoth_PointTrigger (game::Fn spawnfn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_PointTrigger);
+	QCPP_FN (VR_Quoth_PointTrigger);
 	glm::vec3 sz = E (G->self)->size;
 	if (qveq (sz, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -347,40 +337,35 @@ void VR_Quoth_PointTrigger (game::Fn spawnfn)
 // vr_quoth.qc:170
 void ad_trigger_once_point ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_once_point);
+	QCPP_FN (ad_trigger_once_point);
 	qc::VR_Quoth_PointTrigger (game::Fn (fnum::ad_trigger_once));
 }
 
 // vr_quoth.qc:171
 void ad_trigger_secret_point ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_secret_point);
+	QCPP_FN (ad_trigger_secret_point);
 	qc::VR_Quoth_PointTrigger (game::Fn (fnum::ad_trigger_secret));
 }
 
 // vr_quoth.qc:172
 void ad_trigger_monsterjump_point ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterjump_point);
+	QCPP_FN (ad_trigger_monsterjump_point);
 	qc::VR_Quoth_PointTrigger (game::Fn (fnum::ad_trigger_monsterjump));
 }
 
 // vr_quoth.qc:173
 void ad_trigger_drolejump_point ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_drolejump_point);
+	QCPP_FN (ad_trigger_drolejump_point);
 	qc::VR_Quoth_PointTrigger (game::Fn (fnum::ad_trigger_drolejump));
 }
 
 // vr_quoth.qc:180
 void VR_Quoth_SpawnOne ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_SpawnOne);
+	QCPP_FN (VR_Quoth_SpawnOne);
 	int m = bi::spawn ().ofs ();
 	Ent (m).set (&qfields::classname, E (G->self)->spawnclassname);
 	Ent (m).set (&qfields::angles, E (G->self)->angles);
@@ -406,8 +391,7 @@ void VR_Quoth_SpawnOne ()
 // vr_quoth.qc:204
 void VR_Quoth_SpawnerThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_SpawnerThink);
+	QCPP_FN (VR_Quoth_SpawnerThink);
 	const Ent self = game::self ();
 	qc::VR_Quoth_SpawnOne ();
 	self.set (&qfields::cnt, self->cnt - 1.0f);
@@ -435,8 +419,7 @@ it dies), angles and spawnflags.
 // vr_quoth.qc:226
 void info_multispawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_multispawn);
+	QCPP_FN (info_multispawn);
 	if (!self->spawnfunction)
 	{
 		// (its monster unknown: the engine said which)
@@ -466,16 +449,14 @@ Quoth's horde spawner: the same as info_multispawn (Quoth maps, under Arcane Dim
 // vr_quoth.qc:245
 void func_hordespawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_hordespawn);
+	QCPP_FN (func_hordespawn);
 	qc::info_multispawn (self);
 }
 
 // vr_quoth.qc:250
 void ad_monster_deathguard ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_deathguard);
+	QCPP_FN (ad_monster_deathguard);
 	const Ent self = game::self ();
 	self.set (&qfields::classname, qstr::monster_death_guard);
 	qc::ad_monster_death_guard ();
@@ -484,8 +465,7 @@ void ad_monster_deathguard ()
 // vr_quoth.qc:253
 void ad_mapobject_grill64 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mapobject_grill64);
+	QCPP_FN (ad_mapobject_grill64);
 	game::self ().set (&qfields::model, qstr::progs_grill64_spr);
 	qc::ad_mapobject_custom ();
 }
@@ -493,8 +473,7 @@ void ad_mapobject_grill64 ()
 // vr_quoth.qc:254
 void ad_mapobject_grill128 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mapobject_grill128);
+	QCPP_FN (ad_mapobject_grill128);
 	game::self ().set (&qfields::model, qstr::progs_grill128_spr);
 	qc::ad_mapobject_custom ();
 }
@@ -502,8 +481,7 @@ void ad_mapobject_grill128 ()
 // vr_quoth.qc:257
 void ad_ambient_driveshaft (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_driveshaft);
+	QCPP_FN (ad_ambient_driveshaft);
 	self.set (&qfields::noise, qstr::necros_drivshft_wav);
 	qc::ad_ambient_custom_loop (self);
 }
@@ -511,8 +489,7 @@ void ad_ambient_driveshaft (Ent self)
 // vr_quoth.qc:258
 void ad_ambient_thrum (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_thrum);
+	QCPP_FN (ad_ambient_thrum);
 	self.set (&qfields::noise, qstr::ambience_thrum_wav);
 	qc::ad_ambient_custom_loop (self);
 }
@@ -520,40 +497,35 @@ void ad_ambient_thrum (Ent self)
 // vr_quoth.qc:261
 void ad_misc_biobox_l ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_biobox_l);
+	QCPP_FN (ad_misc_biobox_l);
 	qc::ad_misc_explobox ();
 }
 
 // vr_quoth.qc:262
 void ad_misc_biobox_s ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_biobox_s);
+	QCPP_FN (ad_misc_biobox_s);
 	qc::ad_misc_explobox2 ();
 }
 
 // vr_quoth.qc:263
 void ad_misc_plasmabox_l ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_plasmabox_l);
+	QCPP_FN (ad_misc_plasmabox_l);
 	qc::ad_misc_explobox ();
 }
 
 // vr_quoth.qc:264
 void ad_misc_plasmabox_s ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_plasmabox_s);
+	QCPP_FN (ad_misc_plasmabox_s);
 	qc::ad_misc_explobox2 ();
 }
 
 // vr_quoth.qc:268
 void ad_info_rubble (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_rubble);
+	QCPP_FN (ad_info_rubble);
 	float ternary, ternary_77500;
 	if (!QI (self->style))
 	{
@@ -581,24 +553,21 @@ void ad_info_rubble (Ent self)
 // vr_quoth.qc:276
 void ad_info_command_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_command_spawn);
+	QCPP_FN (ad_info_command_spawn);
 	qc::ad_info_command (self);
 }
 
 // vr_quoth.qc:277
 void ad_trigger_command_contact (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_command_contact);
+	QCPP_FN (ad_trigger_command_contact);
 	bi::remove (self);
 }
 
 // vr_quoth.qc:280
 void ad_item_flashlight (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_flashlight);
+	QCPP_FN (ad_item_flashlight);
 	bi::remove (self);
 }
 } // namespace qc

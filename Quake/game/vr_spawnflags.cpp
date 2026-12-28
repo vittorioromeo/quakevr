@@ -21,7 +21,6 @@ constexpr int VR_SF_Has = 599;
 constexpr int VR_OtherFlags = 600;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -31,8 +30,7 @@ namespace qc
 // vr_spawnflags.qc:36
 float VR_SF_Ruleset (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_Ruleset);
+	QCPP_FN (VR_SF_Ruleset);
 	if (qc::AD_Run (e) != 0.0f)
 	{
 		return qk::VR_RULES_AD;
@@ -43,8 +41,7 @@ float VR_SF_Ruleset (Ent e)
 // vr_spawnflags.qc:46
 float VR_SF_Bit (float r, float m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_Bit);
+	QCPP_FN (VR_SF_Bit);
 	// (QC/ad/ad_defscustom.qc: MON_SPAWN_*, ENT_STARTOFF, ITEM_RESPAWN; ad_triggers.qc TRIG_CMAPRESETINV)
 	if (r == qk::VR_RULES_AD)
 	{
@@ -121,8 +118,7 @@ float VR_SF_Bit (float r, float m)
 // vr_spawnflags.qc:77
 float VR_SF_SpawnInhibited (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_SpawnInhibited);
+	QCPP_FN (VR_SF_SpawnInhibited);
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
 	// (MG3's campaign only)
 	if (qc::MG3_RuneRemoved (self) != 0.0f)
@@ -158,8 +154,7 @@ float VR_SF_SpawnInhibited (Ent self)
 // vr_spawnflags.qc:90
 float VR_SF_Has (Ent e, float m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_Has);
+	QCPP_FN (VR_SF_Has);
 	float b = qc::VR_SF_Bit (qc::VR_SF_Ruleset (e), m);
 	return (b != 0.0f) && ((float)((int)E (e)->spawnflags & (int)b) != 0.0f);
 }
@@ -167,8 +162,7 @@ float VR_SF_Has (Ent e, float m)
 // vr_spawnflags.qc:103
 float VR_OtherFlags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OtherFlags);
+	QCPP_FN (VR_OtherFlags);
 	return qc::VR_Ruleset () != qk::VR_RULES_ID;
 }
 } // namespace qc

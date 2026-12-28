@@ -113,7 +113,6 @@ constexpr game::StrImm wizard_wpain_wav {55614}; // "wizard/wpain.wav"
 constexpr game::StrImm wizard_wsight_wav {53634}; // "wizard/wsight.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -124,8 +123,7 @@ namespace qc
 // ad/ad_mon_wizard.qc:77
 void ad_WizardAttackFinished (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_WizardAttackFinished);
+	QCPP_FN (ad_WizardAttackFinished);
 	qc::ad_SUB_AttackFinished (self, 2.0f);
 	if ((G->ad_enemy_range >= qk::RANGE_MID) || (!G->ad_enemy_vis))
 	{
@@ -140,8 +138,7 @@ void ad_WizardAttackFinished (Ent self)
 // ad/ad_mon_wizard.qc:94
 void ad_Wiz_FastFire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Wiz_FastFire);
+	QCPP_FN (ad_Wiz_FastFire);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_Wiz_FastFire), qk::VR_AIM_WIDE) != 0.0f)
 	{
@@ -168,8 +165,7 @@ void ad_Wiz_FastFire ()
 // ad/ad_mon_wizard.qc:134
 void ad_Wiz_StartFast (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Wiz_StartFast);
+	QCPP_FN (ad_Wiz_StartFast);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::v_angle, self->angles);
 	bi::makevectors (self->angles);
@@ -220,8 +216,7 @@ static void ad_wiz_wakeup_act (Ent self)
 // ad/ad_mon_wizard.qc:203
 void ad_wiz_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_wiz_pain);
+	QCPP_FN (ad_wiz_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -243,8 +238,7 @@ void ad_wiz_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_wizard.qc:233
 void ad_wiz_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_wiz_die);
+	QCPP_FN (ad_wiz_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -260,8 +254,7 @@ void ad_wiz_die ()
 // ad/ad_mon_wizard.qc:252
 void ad_monster_wizard ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_wizard);
+	QCPP_FN (ad_monster_wizard);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -319,8 +312,7 @@ void ad_monster_wizard ()
 // ad/ad_mon_wizard.qc:301
 void ad_monster_nourminion ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_nourminion);
+	QCPP_FN (ad_monster_nourminion);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_CACHEWIZARD);
 	// Cache poison stuff (just in case)
 	game::self ().set (&qfields::ad_poisonous, 1.0f);
@@ -330,8 +322,7 @@ void ad_monster_nourminion ()
 // ad/ad_mon_wizard.qc:309
 void ad_setup_wizard ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_wizard);
+	QCPP_FN (ad_setup_wizard);
 	const Ent self = game::self ();
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -404,8 +395,7 @@ void ad_setup_wizard ()
 // ad/ad_mon_wizard.qc:359
 void ad_minion_wizard (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_minion_sflag)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minion_wizard);
+	QCPP_FN (ad_minion_wizard);
 	const Ent self = game::self ();
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{

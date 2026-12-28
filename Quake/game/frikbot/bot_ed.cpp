@@ -164,7 +164,6 @@ constexpr game::StrImm waypoints_saved_nl {64252}; // "waypoints saved.\n"
 constexpr game::StrImm ways_by {64228}; // "// Ways by "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -175,8 +174,7 @@ namespace qc
 // frikbot/bot_ed.qc:182
 void bot_menu_display ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_menu_display);
+	QCPP_FN (bot_menu_display);
 	int h, t, t2;
 	float t0 = E (G->self)->impulse > 0.0f && E (G->self)->impulse < 11.0f;
 	float t1 = E (G->self)->b_menu;
@@ -1301,8 +1299,7 @@ void bot_menu_display ()
 // frikbot/bot_ed.qc:1039
 void bot_way_edit ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_way_edit);
+	QCPP_FN (bot_way_edit);
 	int t;
 	if (E (G->self)->b_menu_value != 0.0f)
 	{
@@ -1375,8 +1372,7 @@ void bot_way_edit ()
 // frikbot/bot_ed.qc:1119
 void PrintWaypoint (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PrintWaypoint);
+	QCPP_FN (PrintWaypoint);
 	int t, h;
 	if (self->enemy == G->world)
 	{
@@ -1545,8 +1541,7 @@ void PrintWaypoint (Ent self)
 // frikbot/bot_ed.qc:1272
 void DumpWaypoints (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DumpWaypoints);
+	QCPP_FN (DumpWaypoints);
 	G->bytecounter = 50.0f;
 	G->filecount = 1.0f;
 	// 2001-09-10 FrikBot support by FrikaC/Maddes
@@ -1570,8 +1565,7 @@ void DumpWaypoints (Ent self)
 // frikbot/bot_ed.qc:1294
 void PrintQCWaypoint (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PrintQCWaypoint);
+	QCPP_FN (PrintQCWaypoint);
 	int t;
 	if (self->enemy == G->world)
 	{
@@ -1612,8 +1606,7 @@ void PrintQCWaypoint (Ent self)
 // frikbot/bot_ed.qc:1340
 void QCDumpWaypoints (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::QCDumpWaypoints);
+	QCPP_FN (QCDumpWaypoints);
 	// bprint(".qc\nFor instructions please read the\nreadme.html that comes with FrikBot ./\n\nvoid(vector org, vector bit1, float bit4, float flargs) make_way;\n");
 	game::bprint (qstr::qc_waypoint_dump_src_frikbot_map,
 	              G->mapname,
@@ -1636,8 +1629,7 @@ void QCDumpWaypoints (Ent self)
 // frikbot/bot_ed.qc:1363
 void PrintBSPWaypoint (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PrintBSPWaypoint);
+	QCPP_FN (PrintBSPWaypoint);
 	int t;
 	if (self->enemy == G->world)
 	{
@@ -1703,8 +1695,7 @@ void PrintBSPWaypoint (Ent self)
 // frikbot/bot_ed.qc:1430
 void BSPDumpWaypoints ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BSPDumpWaypoints);
+	QCPP_FN (BSPDumpWaypoints);
 	// bprint(".ent\nFor instructions please read the\nreadme.html that comes with FrikBot ./\n\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
 	game::bprint (qstr::bsp_entities_dump_maps, G->mapname, qstr::ent_nl_for_instructions_please_read);
 	if (!G->fixer)
@@ -1719,8 +1710,7 @@ void BSPDumpWaypoints ()
 // frikbot/bot_ed.qc:1456
 void SaveWaypoint (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SaveWaypoint);
+	QCPP_FN (SaveWaypoint);
 	int t, h;
 	if (self->enemy == G->world)
 	{

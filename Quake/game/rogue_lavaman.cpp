@@ -200,7 +200,6 @@ constexpr game::StrImm sound_weapons_rocket1i_wav {62242}; // "sound/weapons/roc
 constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -211,8 +210,7 @@ namespace qc
 // rogue_lavaman.qc:43
 float LavaManCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LavaManCheckAttack);
+	QCPP_FN (LavaManCheckAttack);
 	float ternary;
 	qc::ai_face (game::self ());
 	int targ = E (G->self)->enemy.ofs ();
@@ -250,8 +248,7 @@ float LavaManCheckAttack ()
 // rogue_lavaman.qc:74
 void lavaman_hunt (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaman_hunt);
+	QCPP_FN (lavaman_hunt);
 	if (E (self->enemy)->health <= 0.0f)
 	{
 		glm::vec3 viewPoint = self->origin + glm::vec3 (0.0f, 0.0f, 96.0f);
@@ -273,8 +270,7 @@ void lavaman_hunt (Ent self)
 // rogue_lavaman.qc:127
 void lavaman_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaman_stand);
+	QCPP_FN (lavaman_stand);
 	if (E (G->self)->enemy)
 	{
 		qc::LavaManCheckAttack ();
@@ -300,8 +296,7 @@ static void lavaman_idle1_act (Ent self)
 // rogue_lavaman.qc:154
 void lavaman_walk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaman_walk);
+	QCPP_FN (lavaman_walk);
 	if (E (G->self)->enemy)
 	{
 		qc::LavaManCheckAttack ();
@@ -316,8 +311,7 @@ void lavaman_walk ()
 // rogue_lavaman.qc:195
 void lavaman_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaman_run);
+	QCPP_FN (lavaman_run);
 	if (E (G->self)->enemy)
 	{
 		qc::LavaManCheckAttack ();
@@ -332,8 +326,7 @@ void lavaman_run ()
 // rogue_lavaman.qc:235
 void lavaman_charge (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaman_charge);
+	QCPP_FN (lavaman_charge);
 	// (MG3's stands still as it throws)
 	if (!QI (self->mg3_lavaman))
 	{
@@ -355,8 +348,7 @@ static void lavaman_shocka1_act (Ent self)
 // rogue_lavaman.qc:273
 void lavaman_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaman_pain);
+	QCPP_FN (lavaman_pain);
 	if (self->mg3_lavaman && (self->count == 0.0f))
 	{
 		self.set (&qfields::count, self->count + 1.0f);
@@ -412,8 +404,7 @@ static void lavaman_death10_act (Ent self)
 // rogue_lavaman.qc:322
 void lavaman_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaman_touch);
+	QCPP_FN (lavaman_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		// don't explode on owner
@@ -449,8 +440,7 @@ void lavaman_touch ()
 // rogue_lavaman.qc:359
 void lavaman_missile (Ent self, float AttackNumber)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaman_missile);
+	QCPP_FN (lavaman_missile);
 	glm::vec3 org;
 	bi::makevectors (self->angles);
 	if (self->mg3_lavaman != 0.0f)
@@ -513,8 +503,7 @@ void lavaman_missile (Ent self, float AttackNumber)
 // rogue_lavaman.qc:422
 void lavaman_awake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaman_awake);
+	QCPP_FN (lavaman_awake);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// (MG3's stays at the lava's surface)
 	self.set (&qfields::movetype, self->mg3_lavaman != 0.0f ? qk::MOVETYPE_FLY : qk::MOVETYPE_STEP);
@@ -568,8 +557,7 @@ void lavaman_awake (Ent self)
 // rogue_lavaman.qc:473
 void monster_lava_man (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_lava_man);
+	QCPP_FN (monster_lava_man);
 	float t90;
 	if (qc::MG3_Campaign () != 0.0f)
 	{

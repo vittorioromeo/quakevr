@@ -35,7 +35,6 @@ constexpr game::StrImm misc_model_with_no_model_specified {55455}; // "misc_mode
 constexpr game::StrImm misc_model_with_no_targetname {55457}; // "misc_model with no targetname"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -45,8 +44,7 @@ namespace qc
 // vr_mg_model.qc:29
 void MG_misc_model_think_loop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_model_think_loop);
+	QCPP_FN (MG_misc_model_think_loop);
 	self.set (&qfields::frame, self->frame + 1.0f);
 	if (self->frame == self->cnt)
 	{
@@ -59,8 +57,7 @@ void MG_misc_model_think_loop (Ent self)
 // vr_mg_model.qc:38
 void MG_misc_model_use_loop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_model_use_loop);
+	QCPP_FN (MG_misc_model_use_loop);
 	if ((float)((int)self->spawnflags & (int)qk::MISC_MODEL_ANIMATED_START_OFF) != 0.0f)
 	{
 		float t0 = self->spawnflags;
@@ -77,8 +74,7 @@ void MG_misc_model_use_loop (Ent self)
 // vr_mg_model.qc:58
 void MG_misc_model_think_once (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_model_think_once);
+	QCPP_FN (MG_misc_model_think_once);
 	self.set (&qfields::frame, self->frame + 1.0f);
 	if (self->frame < self->cnt)
 	{
@@ -89,8 +85,7 @@ void MG_misc_model_think_once (Ent self)
 // vr_mg_model.qc:66
 void MG_misc_model_use_once (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_model_use_once);
+	QCPP_FN (MG_misc_model_use_once);
 	self.set (&qfields::frame, self->count);
 	self.set (&qfields::think, game::Fn (fnum::MG_misc_model_think_once));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);

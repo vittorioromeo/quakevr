@@ -73,8 +73,7 @@ namespace qc
 // ad/ad_func_doorsecret.qc:57
 void ad_func_door_secret_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_touch);
+	QCPP_FN (ad_func_door_secret_touch);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -98,8 +97,7 @@ void ad_func_door_secret_touch (Ent self)
 // ad/ad_func_doorsecret.qc:74
 void ad_func_door_secret_done (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_done);
+	QCPP_FN (ad_func_door_secret_done);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
@@ -115,8 +113,7 @@ void ad_func_door_secret_done (Ent self)
 // ad/ad_func_doorsecret.qc:84
 void ad_func_door_secret_move6 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move6);
+	QCPP_FN (ad_func_door_secret_move6);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -128,8 +125,7 @@ void ad_func_door_secret_move6 (Ent self)
 // ad/ad_func_doorsecret.qc:93
 void ad_func_door_secret_move5 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move5);
+	QCPP_FN (ad_func_door_secret_move5);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -142,8 +138,7 @@ void ad_func_door_secret_move5 (Ent self)
 // ad/ad_func_doorsecret.qc:103
 void ad_func_door_secret_move4 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move4);
+	QCPP_FN (ad_func_door_secret_move4);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -155,8 +150,7 @@ void ad_func_door_secret_move4 (Ent self)
 // ad/ad_func_doorsecret.qc:112
 void ad_func_door_secret_move3 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move3);
+	QCPP_FN (ad_func_door_secret_move3);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -172,8 +166,7 @@ void ad_func_door_secret_move3 (Ent self)
 // ad/ad_func_doorsecret.qc:124
 void ad_func_door_secret_move2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move2);
+	QCPP_FN (ad_func_door_secret_move2);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -185,8 +178,7 @@ void ad_func_door_secret_move2 (Ent self)
 // ad/ad_func_doorsecret.qc:133
 void ad_func_door_secret_move1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_move1);
+	QCPP_FN (ad_func_door_secret_move1);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -199,8 +191,7 @@ void ad_func_door_secret_move1 (Ent self)
 // ad/ad_func_doorsecret.qc:142
 void ad_func_door_secret_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_use);
+	QCPP_FN (ad_func_door_secret_use);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_on);
@@ -228,8 +219,7 @@ void ad_func_door_secret_use ()
 // ad/ad_func_doorsecret.qc:170
 void ad_func_door_secret_killed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_killed);
+	QCPP_FN (ad_func_door_secret_killed);
 	game::self ().set (&qfields::health, E (G->self)->max_health);
 	qc::ad_func_door_secret_use ();
 }
@@ -237,8 +227,7 @@ void ad_func_door_secret_killed ()
 // ad/ad_func_doorsecret.qc:177
 void ad_func_door_secret_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_on);
+	QCPP_FN (ad_func_door_secret_on);
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -272,8 +261,7 @@ void ad_func_door_secret_on (Ent self)
 // ad/ad_func_doorsecret.qc:211
 void ad_func_door_secret_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_off);
+	QCPP_FN (ad_func_door_secret_off);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -309,8 +297,7 @@ void ad_func_door_secret_disable (Ent self)
 // ad/ad_func_doorsecret.qc:247
 void ad_func_door_secret_reset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_reset);
+	QCPP_FN (ad_func_door_secret_reset);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		return;
@@ -326,8 +313,7 @@ void ad_func_door_secret_reset ()
 // ad/ad_func_doorsecret.qc:265
 void ad_func_door_secret_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret_blocked);
+	QCPP_FN (ad_func_door_secret_blocked);
 	if (E (G->self)->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -343,8 +329,7 @@ void ad_func_door_secret_blocked ()
 // ad/ad_func_doorsecret.qc:274
 void ad_func_door_secret ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_secret);
+	QCPP_FN (ad_func_door_secret);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{

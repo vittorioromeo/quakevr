@@ -105,7 +105,6 @@ constexpr game::StrImm vr_stealth_lose_time {53224}; // "vr_stealth_lose_time"
 constexpr game::StrImm vr_stealth_test {53252}; // "vr_stealth_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -116,8 +115,7 @@ namespace qc
 // vr_stealth_test.qc:25
 void VR_STT_Report (game::Str xName, float xPass, game::Str xInfo)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT_Report);
+	QCPP_FN (VR_STT_Report);
 	int ternary;
 	if (!QI (xPass))
 	{
@@ -137,8 +135,7 @@ void VR_STT_Report (game::Str xName, float xPass, game::Str xInfo)
 // vr_stealth_test.qc:35
 void VR_STT_Reset (float xAway)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT_Reset);
+	QCPP_FN (VR_STT_Reset);
 	float ternary;
 	int m = G->stt_m.ofs ();
 	Ent (m).set (&qfields::movetarget, G->world);
@@ -187,8 +184,7 @@ void VR_STT_Reset (float xAway)
 // vr_stealth_test.qc:67
 void VR_STT_Stage (float xStage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT_Stage);
+	QCPP_FN (VR_STT_Stage);
 	G->stt_stage = xStage;
 	G->stt_t0 = G->time;
 }
@@ -196,8 +192,7 @@ void VR_STT_Stage (float xStage)
 // vr_stealth_test.qc:73
 void VR_STT_Next (float xStep)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT_Next);
+	QCPP_FN (VR_STT_Next);
 	G->stt_step = xStep;
 	qc::VR_STT_Stage (0.0f);
 }
@@ -205,8 +200,7 @@ void VR_STT_Next (float xStep)
 // vr_stealth_test.qc:81
 float VR_STT_FindWalled ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT_FindWalled);
+	QCPP_FN (VR_STT_FindWalled);
 	glm::vec3 eye = E (G->stt_m)->origin + E (G->stt_m)->view_ofs;
 	float a = 0.0f;
 	while (frame.turn () && (a < 360.0f))
@@ -236,8 +230,7 @@ float VR_STT_FindWalled ()
 // vr_stealth_test.qc:103
 void VR_Stealth_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_TestFrame);
+	QCPP_FN (VR_Stealth_TestFrame);
 	float t1 = F (77560); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;

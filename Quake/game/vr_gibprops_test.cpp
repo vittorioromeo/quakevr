@@ -59,7 +59,6 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm vr_gibprops_test {52347}; // "vr_gibprops_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -69,8 +68,7 @@ namespace qc
 // vr_gibprops_test.qc:23
 Ent VR_GPT_Nearest (float xLive)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GPT_Nearest);
+	QCPP_FN (VR_GPT_Nearest);
 	int ternary, ternary_77505;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int best = G->world.ofs ();
@@ -119,8 +117,7 @@ Ent VR_GPT_Nearest (float xLive)
 // vr_gibprops_test.qc:48
 void VR_GPT_Count (game::Str xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GPT_Count);
+	QCPP_FN (VR_GPT_Count);
 	float t1;
 	float t2;
 	float t0;
@@ -203,8 +200,7 @@ void VR_GPT_Count (game::Str xHow)
 // vr_gibprops_test.qc:90
 void VR_GibProps_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GibProps_TestFrame);
+	QCPP_FN (VR_GibProps_TestFrame);
 	float t0, t1;
 	int m;
 	float request = qbi::cvar_hget (G->cvarh_vr_gibprops_test);

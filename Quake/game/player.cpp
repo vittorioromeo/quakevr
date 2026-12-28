@@ -255,7 +255,6 @@ constexpr game::StrImm teledeath {56628}; // "teledeath"
 constexpr game::StrImm teledeath2 {56630}; // "teledeath2"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -266,8 +265,7 @@ namespace qc
 // player.qc:88
 void player_stand1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_stand1);
+	QCPP_FN (player_stand1);
 	// setHandThinkWithArg(xHand, $axstnd1, player_stand1);
 	qc::setHandThinkWithArg (self, xHand, 17.0f, game::Fn (fnum::player_stand1));
 	if (self->velocity.x || self->velocity.y)
@@ -300,8 +298,7 @@ void player_stand1 (Ent self, float xHand)
 // player.qc:113
 void player_run (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_run);
+	QCPP_FN (player_run);
 	float w = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 	if ((w != WID_NAILPISTOL) && (w != WID_REVOLVER) && (w != WID_CHAINSAW))
 	{
@@ -401,32 +398,28 @@ void player_run (Ent self, float xHand)
 // player.qc:200
 void player_run_no_arg (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_run_no_arg);
+	QCPP_FN (player_run_no_arg);
 	qc::player_run (self, qk::cVR_MainHand);
 }
 
 // player.qc:210
 void doThinkArgFn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::doThinkArgFn);
+	QCPP_FN (doThinkArgFn);
 	qc::VR_PropFire_Think (E (G->self)->thinkArg, game::Fn (QI (E (G->self)->thinkArgFn.bits ())));
 }
 
 // player.qc:215
 void doThink2ArgFn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::doThink2ArgFn);
+	QCPP_FN (doThink2ArgFn);
 	qc::VR_PropFire_Think (E (G->self)->think2Arg, game::Fn (QI (E (G->self)->think2ArgFn.bits ())));
 }
 
 // player.qc:221
 void setThink (Ent self, float xFrame, game::Fn xFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setThink);
+	QCPP_FN (setThink);
 	self.set (&qfields::frame, xFrame);
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	self.set (&qfields::think, xFn);
@@ -435,8 +428,7 @@ void setThink (Ent self, float xFrame, game::Fn xFn)
 // player.qc:228
 void setThinkWithArg (Ent self, float xArg, float xFrame, game::Fn xFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setThinkWithArg);
+	QCPP_FN (setThinkWithArg);
 	self.set (&qfields::thinkArg, xArg);
 	self.set (&qfields::thinkArgFn, xFn);
 	qc::setThink (self, xFrame, game::Fn (fnum::doThinkArgFn));
@@ -445,8 +437,7 @@ void setThinkWithArg (Ent self, float xArg, float xFrame, game::Fn xFn)
 // player.qc:236
 void setThink2 (Ent self, float xFrame, game::Fn xFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setThink2);
+	QCPP_FN (setThink2);
 	self.set (&qfields::frame, xFrame);
 	self.set (&qfields::nextthink2, G->time + 0.100000001f);
 	self.set (&qfields::think2, xFn);
@@ -455,8 +446,7 @@ void setThink2 (Ent self, float xFrame, game::Fn xFn)
 // player.qc:243
 void setThink2WithArg (Ent self, float xArg, float xFrame, game::Fn xFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setThink2WithArg);
+	QCPP_FN (setThink2WithArg);
 	self.set (&qfields::think2Arg, xArg);
 	self.set (&qfields::think2ArgFn, xFn);
 	qc::setThink2 (self, xFrame, game::Fn (fnum::doThink2ArgFn));
@@ -465,8 +455,7 @@ void setThink2WithArg (Ent self, float xArg, float xFrame, game::Fn xFn)
 // player.qc:250
 void setHandThinkWithArg (Ent self, float xHand, float xFrame, game::Fn xFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setHandThinkWithArg);
+	QCPP_FN (setHandThinkWithArg);
 	if (xHand == qk::cVR_OffHand)
 	{
 		qc::setThink2WithArg (self, xHand, xFrame, xFn);
@@ -478,8 +467,7 @@ void setHandThinkWithArg (Ent self, float xHand, float xFrame, game::Fn xFn)
 // player.qc:256
 void setHandThink (Ent self, float xHand, float xFrame, game::Fn xFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setHandThink);
+	QCPP_FN (setHandThink);
 	if (xHand == qk::cVR_OffHand)
 	{
 		qc::setThink2 (self, xFrame, xFn);
@@ -491,8 +479,7 @@ void setHandThink (Ent self, float xHand, float xFrame, game::Fn xFn)
 // player.qc:265
 void player_shot_pace (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_shot_pace);
+	QCPP_FN (player_shot_pace);
 	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != WID_SUPER_SHOTGUN)
 	{
 		return;
@@ -509,8 +496,7 @@ void player_shot_pace (Ent self, float xHand)
 // player.qc:281
 void player_shot1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_shot1);
+	QCPP_FN (player_shot1);
 	// void(float xHand) player_shot1 = { setHandThinkWithArg(xHand, $shotatt1, player_shot2); player_shot_pace(xHand); VRSetWeaponFrame(xHand, 1); self.effects = self
 	qc::setHandThinkWithArg (self, xHand, 113.0f, game::Fn (fnum::player_shot2));
 	qc::player_shot_pace (self, xHand);
@@ -521,8 +507,7 @@ void player_shot1 (Ent self, float xHand)
 // player.qc:282
 void player_shot2 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_shot2);
+	QCPP_FN (player_shot2);
 	// void(float xHand) player_shot2 = { setHandThinkWithArg(xHand, $shotatt2, player_shot3); player_shot_pace(xHand); VRSetWeaponFrame(xHand, 2); };
 	qc::setHandThinkWithArg (self, xHand, 114.0f, game::Fn (fnum::player_shot3));
 	qc::player_shot_pace (self, xHand);
@@ -532,8 +517,7 @@ void player_shot2 (Ent self, float xHand)
 // player.qc:283
 void player_shot3 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_shot3);
+	QCPP_FN (player_shot3);
 	// void(float xHand) player_shot3 = { setHandThinkWithArg(xHand, $shotatt3, player_shot4); player_shot_pace(xHand); VRSetWeaponFrame(xHand, 3); };
 	qc::setHandThinkWithArg (self, xHand, 115.0f, game::Fn (fnum::player_shot4));
 	qc::player_shot_pace (self, xHand);
@@ -543,8 +527,7 @@ void player_shot3 (Ent self, float xHand)
 // player.qc:284
 void player_shot4 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_shot4);
+	QCPP_FN (player_shot4);
 	// void(float xHand) player_shot4 = { setHandThinkWithArg(xHand, $shotatt4, player_shot5); player_shot_pace(xHand); VRSetWeaponFrame(xHand, 4); };
 	qc::setHandThinkWithArg (self, xHand, 116.0f, game::Fn (fnum::player_shot5));
 	qc::player_shot_pace (self, xHand);
@@ -554,8 +537,7 @@ void player_shot4 (Ent self, float xHand)
 // player.qc:285
 void player_shot5 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_shot5);
+	QCPP_FN (player_shot5);
 	// void(float xHand) player_shot5 = { setHandThinkWithArg(xHand, $shotatt5, player_shot6); player_shot_pace(xHand); VRSetWeaponFrame(xHand, 5); };
 	qc::setHandThinkWithArg (self, xHand, 117.0f, game::Fn (fnum::player_shot6));
 	qc::player_shot_pace (self, xHand);
@@ -565,8 +547,7 @@ void player_shot5 (Ent self, float xHand)
 // player.qc:286
 void player_shot6 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_shot6);
+	QCPP_FN (player_shot6);
 	// void(float xHand) player_shot6 = { setHandThinkWithArg(xHand, $shotatt6, player_run); player_shot_pace(xHand); VRSetWeaponFrame(xHand, 6); };
 	qc::setHandThinkWithArg (self, xHand, 118.0f, game::Fn (fnum::player_run));
 	qc::player_shot_pace (self, xHand);
@@ -576,8 +557,7 @@ void player_shot6 (Ent self, float xHand)
 // player.qc:288
 void player_axe1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axe1);
+	QCPP_FN (player_axe1);
 	// void(float xHand) player_axe1 = { setHandThinkWithArg(xHand, $axatt1, player_axe2); VRSetWeaponFrame(xHand, 1); };
 	qc::setHandThinkWithArg (self, xHand, 119.0f, game::Fn (fnum::player_axe2));
 	qc::VRSetWeaponFrame (self, xHand, 1.0f);
@@ -586,8 +566,7 @@ void player_axe1 (Ent self, float xHand)
 // player.qc:289
 void player_axe2 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axe2);
+	QCPP_FN (player_axe2);
 	// void(float xHand) player_axe2 = { setHandThinkWithArg(xHand, $axatt2, player_axe3); VRSetWeaponFrame(xHand, 2); };
 	qc::setHandThinkWithArg (self, xHand, 120.0f, game::Fn (fnum::player_axe3));
 	qc::VRSetWeaponFrame (self, xHand, 2.0f);
@@ -596,8 +575,7 @@ void player_axe2 (Ent self, float xHand)
 // player.qc:290
 void player_axe3 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axe3);
+	QCPP_FN (player_axe3);
 	// void(float xHand) player_axe3 = { setHandThinkWithArg(xHand, $axatt3, player_axe4); VRSetWeaponFrame(xHand, 3); W_FireAxe(xHand); };
 	qc::setHandThinkWithArg (game::self (), xHand, 121.0f, game::Fn (fnum::player_axe4));
 	qc::VRSetWeaponFrame (game::self (), xHand, 3.0f);
@@ -607,8 +585,7 @@ void player_axe3 (float xHand)
 // player.qc:291
 void player_axe4 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axe4);
+	QCPP_FN (player_axe4);
 	// void(float xHand) player_axe4 = { setHandThinkWithArg(xHand, $axatt4, player_run); VRSetWeaponFrame(xHand, 4); };
 	qc::setHandThinkWithArg (self, xHand, 122.0f, game::Fn (fnum::player_run));
 	qc::VRSetWeaponFrame (self, xHand, 4.0f);
@@ -617,8 +594,7 @@ void player_axe4 (Ent self, float xHand)
 // player.qc:293
 void player_axeb1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axeb1);
+	QCPP_FN (player_axeb1);
 	// void(float xHand) player_axeb1 = { setHandThinkWithArg(xHand, $axattb1, player_axeb2); VRSetWeaponFrame(xHand, 5); };
 	qc::setHandThinkWithArg (self, xHand, 125.0f, game::Fn (fnum::player_axeb2));
 	qc::VRSetWeaponFrame (self, xHand, 5.0f);
@@ -627,8 +603,7 @@ void player_axeb1 (Ent self, float xHand)
 // player.qc:294
 void player_axeb2 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axeb2);
+	QCPP_FN (player_axeb2);
 	// void(float xHand) player_axeb2 = { setHandThinkWithArg(xHand, $axattb2, player_axeb3); VRSetWeaponFrame(xHand, 6); };
 	qc::setHandThinkWithArg (self, xHand, 126.0f, game::Fn (fnum::player_axeb3));
 	qc::VRSetWeaponFrame (self, xHand, 6.0f);
@@ -637,8 +612,7 @@ void player_axeb2 (Ent self, float xHand)
 // player.qc:295
 void player_axeb3 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axeb3);
+	QCPP_FN (player_axeb3);
 	// void(float xHand) player_axeb3 = { setHandThinkWithArg(xHand, $axattb3, player_axeb4); VRSetWeaponFrame(xHand, 7); W_FireAxe(xHand); };
 	qc::setHandThinkWithArg (game::self (), xHand, 127.0f, game::Fn (fnum::player_axeb4));
 	qc::VRSetWeaponFrame (game::self (), xHand, 7.0f);
@@ -648,8 +622,7 @@ void player_axeb3 (float xHand)
 // player.qc:296
 void player_axeb4 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axeb4);
+	QCPP_FN (player_axeb4);
 	// void(float xHand) player_axeb4 = { setHandThinkWithArg(xHand, $axattb4, player_run); VRSetWeaponFrame(xHand, 8); };
 	qc::setHandThinkWithArg (self, xHand, 128.0f, game::Fn (fnum::player_run));
 	qc::VRSetWeaponFrame (self, xHand, 8.0f);
@@ -658,8 +631,7 @@ void player_axeb4 (Ent self, float xHand)
 // player.qc:298
 void player_axec1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axec1);
+	QCPP_FN (player_axec1);
 	// void(float xHand) player_axec1 = { setHandThinkWithArg(xHand, $axattc1, player_axec2); VRSetWeaponFrame(xHand, 1); };
 	qc::setHandThinkWithArg (self, xHand, 131.0f, game::Fn (fnum::player_axec2));
 	qc::VRSetWeaponFrame (self, xHand, 1.0f);
@@ -668,8 +640,7 @@ void player_axec1 (Ent self, float xHand)
 // player.qc:299
 void player_axec2 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axec2);
+	QCPP_FN (player_axec2);
 	// void(float xHand) player_axec2 = { setHandThinkWithArg(xHand, $axattc2, player_axec3); VRSetWeaponFrame(xHand, 2); };
 	qc::setHandThinkWithArg (self, xHand, 132.0f, game::Fn (fnum::player_axec3));
 	qc::VRSetWeaponFrame (self, xHand, 2.0f);
@@ -678,8 +649,7 @@ void player_axec2 (Ent self, float xHand)
 // player.qc:300
 void player_axec3 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axec3);
+	QCPP_FN (player_axec3);
 	// void(float xHand) player_axec3 = { setHandThinkWithArg(xHand, $axattc3, player_axec4); VRSetWeaponFrame(xHand, 3); W_FireAxe(xHand); };
 	qc::setHandThinkWithArg (game::self (), xHand, 133.0f, game::Fn (fnum::player_axec4));
 	qc::VRSetWeaponFrame (game::self (), xHand, 3.0f);
@@ -689,8 +659,7 @@ void player_axec3 (float xHand)
 // player.qc:301
 void player_axec4 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axec4);
+	QCPP_FN (player_axec4);
 	// void(float xHand) player_axec4 = { setHandThinkWithArg(xHand, $axattc4, player_run); VRSetWeaponFrame(xHand, 4); };
 	qc::setHandThinkWithArg (self, xHand, 134.0f, game::Fn (fnum::player_run));
 	qc::VRSetWeaponFrame (self, xHand, 4.0f);
@@ -699,8 +668,7 @@ void player_axec4 (Ent self, float xHand)
 // player.qc:303
 void player_axed1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axed1);
+	QCPP_FN (player_axed1);
 	// void(float xHand) player_axed1 = { setHandThinkWithArg(xHand, $axattd1, player_axed2); VRSetWeaponFrame(xHand, 5); };
 	qc::setHandThinkWithArg (self, xHand, 137.0f, game::Fn (fnum::player_axed2));
 	qc::VRSetWeaponFrame (self, xHand, 5.0f);
@@ -709,8 +677,7 @@ void player_axed1 (Ent self, float xHand)
 // player.qc:304
 void player_axed2 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axed2);
+	QCPP_FN (player_axed2);
 	// void(float xHand) player_axed2 = { setHandThinkWithArg(xHand, $axattd2, player_axed3); VRSetWeaponFrame(xHand, 6); };
 	qc::setHandThinkWithArg (self, xHand, 138.0f, game::Fn (fnum::player_axed3));
 	qc::VRSetWeaponFrame (self, xHand, 6.0f);
@@ -719,8 +686,7 @@ void player_axed2 (Ent self, float xHand)
 // player.qc:305
 void player_axed3 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axed3);
+	QCPP_FN (player_axed3);
 	// void(float xHand) player_axed3 = { setHandThinkWithArg(xHand, $axattd3, player_axed4); VRSetWeaponFrame(xHand, 7); W_FireAxe(xHand); };
 	qc::setHandThinkWithArg (game::self (), xHand, 139.0f, game::Fn (fnum::player_axed4));
 	qc::VRSetWeaponFrame (game::self (), xHand, 7.0f);
@@ -730,8 +696,7 @@ void player_axed3 (float xHand)
 // player.qc:306
 void player_axed4 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_axed4);
+	QCPP_FN (player_axed4);
 	// void(float xHand) player_axed4 = { setHandThinkWithArg(xHand, $axattd4, player_run); VRSetWeaponFrame(xHand, 8); };
 	qc::setHandThinkWithArg (self, xHand, 140.0f, game::Fn (fnum::player_run));
 	qc::VRSetWeaponFrame (self, xHand, 8.0f);
@@ -740,8 +705,7 @@ void player_axed4 (Ent self, float xHand)
 // player.qc:312
 void player_grapple1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_grapple1);
+	QCPP_FN (player_grapple1);
 	// setHandThinkWithArg(xHand, $axattd1, player_grapple2);
 	qc::setHandThinkWithArg (self, xHand, 137.0f, game::Fn (fnum::player_grapple2));
 	qc::VRSetWeaponFrame (self, xHand, 1.0f);
@@ -751,8 +715,7 @@ void player_grapple1 (Ent self, float xHand)
 // player.qc:319
 void player_grapple2 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_grapple2);
+	QCPP_FN (player_grapple2);
 	// setHandThinkWithArg(xHand, $axattd2, player_grapple3);
 	qc::setHandThinkWithArg (self, xHand, 138.0f, game::Fn (fnum::player_grapple3));
 	qc::VRSetWeaponFrame (self, xHand, 2.0f);
@@ -761,8 +724,7 @@ void player_grapple2 (Ent self, float xHand)
 // player.qc:325
 void player_grapple3 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_grapple3);
+	QCPP_FN (player_grapple3);
 	if (!QI (qc::getHookOut (self, xHand)))
 	{
 		// (QVR: the hook back in, drawn so at once: not empty for another tenth of a second)
@@ -786,8 +748,7 @@ void player_grapple3 (Ent self, float xHand)
 // player.qc:345
 void player_grapple4 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_grapple4);
+	QCPP_FN (player_grapple4);
 	if (!QI (qc::getHookOut (self, xHand)))
 	{
 		qc::player_grapple5 (self, xHand);
@@ -807,8 +768,7 @@ void player_grapple4 (Ent self, float xHand)
 // player.qc:362
 void player_grapple5 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_grapple5);
+	QCPP_FN (player_grapple5);
 	// setHandThinkWithArg(xHand, $axattd4, player_run);
 	qc::setHandThinkWithArg (self, xHand, 140.0f, game::Fn (fnum::player_run));
 	// (QVR: the hook in the gun)
@@ -818,8 +778,7 @@ void player_grapple5 (Ent self, float xHand)
 // player.qc:372
 void player_nail_BaseImpl (float xHand, float xOffset, float xNailAtt, game::Fn xNailFn, float xAmmoCount, game::Fn xFireFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_nail_BaseImpl);
+	QCPP_FN (player_nail_BaseImpl);
 	if (xAmmoCount < 1.0f ||
 	    !((E (G->self)->button0 * (xHand != qk::cVR_OffHand)) + (E (G->self)->button3 * (xHand == qk::cVR_OffHand))))
 	{
@@ -861,8 +820,7 @@ void player_nail_BaseImpl (float xHand, float xOffset, float xNailAtt, game::Fn 
 // player.qc:405
 void player_nail_Impl (float xHand, float xOffset, float xNailAtt, game::Fn xNailFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_nail_Impl);
+	QCPP_FN (player_nail_Impl);
 	qc::player_nail_BaseImpl (xHand,
 	                          xOffset,
 	                          xNailAtt,
@@ -874,8 +832,7 @@ void player_nail_Impl (float xHand, float xOffset, float xNailAtt, game::Fn xNai
 // player.qc:411
 void player_nail1 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_nail1);
+	QCPP_FN (player_nail1);
 	// player_nail_Impl(xHand, 2.35, $nailatt1, player_nail2);
 	qc::player_nail_Impl (xHand, 2.3499999f, 103.0f, game::Fn (fnum::player_nail2));
 }
@@ -883,8 +840,7 @@ void player_nail1 (float xHand)
 // player.qc:416
 void player_nail2 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_nail2);
+	QCPP_FN (player_nail2);
 	// player_nail_Impl(xHand, -2.35, $nailatt2, player_nail1);
 	qc::player_nail_Impl (xHand, -2.3499999f, 104.0f, game::Fn (fnum::player_nail1));
 }
@@ -892,8 +848,7 @@ void player_nail2 (float xHand)
 // player.qc:421
 void player_lava_nail_Impl (float xHand, float xOffset, float xNailAtt, game::Fn xNailFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_lava_nail_Impl);
+	QCPP_FN (player_lava_nail_Impl);
 	qc::player_nail_BaseImpl (xHand,
 	                          xOffset,
 	                          xNailAtt,
@@ -905,8 +860,7 @@ void player_lava_nail_Impl (float xHand, float xOffset, float xNailAtt, game::Fn
 // player.qc:427
 void player_lava_nail1 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_lava_nail1);
+	QCPP_FN (player_lava_nail1);
 	// player_lava_nail_Impl(xHand, 2.35, $nailatt1, player_lava_nail2);
 	qc::player_lava_nail_Impl (xHand, 2.3499999f, 103.0f, game::Fn (fnum::player_lava_nail2));
 }
@@ -914,8 +868,7 @@ void player_lava_nail1 (float xHand)
 // player.qc:432
 void player_lava_nail2 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_lava_nail2);
+	QCPP_FN (player_lava_nail2);
 	// player_lava_nail_Impl(xHand, -2.35, $nailatt2, player_lava_nail1);
 	qc::player_lava_nail_Impl (xHand, -2.3499999f, 104.0f, game::Fn (fnum::player_lava_nail1));
 }
@@ -923,8 +876,7 @@ void player_lava_nail2 (float xHand)
 // player.qc:441
 float player_light_Impl (Ent self, float xHand, float xLightAtt, game::Fn xLightFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_light_Impl);
+	QCPP_FN (player_light_Impl);
 	if (qc::getCurrentAmmoOrClip (self, xHand) < 1.0f)
 	{
 		qc::player_run (self, xHand);
@@ -954,8 +906,7 @@ float player_light_Impl (Ent self, float xHand, float xLightAtt, game::Fn xLight
 // player.qc:468
 void player_light1 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_light1);
+	QCPP_FN (player_light1);
 	// if(!player_light_Impl(xHand, $light1, player_light2))
 	if (!QI (qc::player_light_Impl (game::self (), xHand, 105.0f, game::Fn (fnum::player_light2))))
 	{
@@ -977,8 +928,7 @@ void player_light1 (float xHand)
 // player.qc:488
 void player_light2 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_light2);
+	QCPP_FN (player_light2);
 	// if(!player_light_Impl(xHand, $light2, player_light1))
 	if (!QI (qc::player_light_Impl (game::self (), xHand, 106.0f, game::Fn (fnum::player_light1))))
 	{
@@ -998,8 +948,7 @@ void player_light2 (float xHand)
 // player.qc:510
 void player_hammer1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_hammer1);
+	QCPP_FN (player_hammer1);
 	// void(float xHand) player_hammer1 = { setHandThinkWithArg(xHand, $axatt1, player_hammer2); VRSetWeaponFrame(xHand, 1); };
 	qc::setHandThinkWithArg (self, xHand, 119.0f, game::Fn (fnum::player_hammer2));
 	qc::VRSetWeaponFrame (self, xHand, 1.0f);
@@ -1008,8 +957,7 @@ void player_hammer1 (Ent self, float xHand)
 // player.qc:511
 void player_hammer2 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_hammer2);
+	QCPP_FN (player_hammer2);
 	// void(float xHand) player_hammer2 = { setHandThinkWithArg(xHand, $axatt2, player_hammer3); VRSetWeaponFrame(xHand, 2); };
 	qc::setHandThinkWithArg (self, xHand, 120.0f, game::Fn (fnum::player_hammer3));
 	qc::VRSetWeaponFrame (self, xHand, 2.0f);
@@ -1018,8 +966,7 @@ void player_hammer2 (Ent self, float xHand)
 // player.qc:512
 void player_hammer3 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_hammer3);
+	QCPP_FN (player_hammer3);
 	// void(float xHand) player_hammer3 = { setHandThinkWithArg(xHand, $axatt3, player_hammer4); VRSetWeaponFrame(xHand, 3); };
 	qc::setHandThinkWithArg (self, xHand, 121.0f, game::Fn (fnum::player_hammer4));
 	qc::VRSetWeaponFrame (self, xHand, 3.0f);
@@ -1028,8 +975,7 @@ void player_hammer3 (Ent self, float xHand)
 // player.qc:513
 void player_hammer4 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_hammer4);
+	QCPP_FN (player_hammer4);
 	// void(float xHand) player_hammer4 = { setHandThinkWithArg(xHand, $axatt4, player_hammer5); VRSetWeaponFrame(xHand, 4); HIP_FireMjolnir(xHand); };
 	qc::setHandThinkWithArg (game::self (), xHand, 122.0f, game::Fn (fnum::player_hammer5));
 	qc::VRSetWeaponFrame (game::self (), xHand, 4.0f);
@@ -1039,8 +985,7 @@ void player_hammer4 (float xHand)
 // player.qc:514
 void player_hammer5 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_hammer5);
+	QCPP_FN (player_hammer5);
 	// void(float xHand) player_hammer5 = { setHandThinkWithArg(xHand, $axatt5, player_hammer6); VRSetWeaponFrame(xHand, 4); };
 	qc::setHandThinkWithArg (self, xHand, 123.0f, game::Fn (fnum::player_hammer6));
 	qc::VRSetWeaponFrame (self, xHand, 4.0f);
@@ -1049,8 +994,7 @@ void player_hammer5 (Ent self, float xHand)
 // player.qc:515
 void player_hammer6 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_hammer6);
+	QCPP_FN (player_hammer6);
 	// void(float xHand) player_hammer6 = { setHandThinkWithArg(xHand, $axatt6, player_run); VRSetWeaponFrame(xHand, 4); };
 	qc::setHandThinkWithArg (self, xHand, 124.0f, game::Fn (fnum::player_run));
 	qc::VRSetWeaponFrame (self, xHand, 4.0f);
@@ -1059,8 +1003,7 @@ void player_hammer6 (Ent self, float xHand)
 // player.qc:516
 void player_mjolnir1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_mjolnir1);
+	QCPP_FN (player_mjolnir1);
 	// void(float xHand) player_mjolnir1 = { setHandThinkWithArg(xHand, $axattc1, player_mjolnir2); VRSetWeaponFrame(xHand, 1); };
 	qc::setHandThinkWithArg (self, xHand, 131.0f, game::Fn (fnum::player_mjolnir2));
 	qc::VRSetWeaponFrame (self, xHand, 1.0f);
@@ -1069,8 +1012,7 @@ void player_mjolnir1 (Ent self, float xHand)
 // player.qc:517
 void player_mjolnir2 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_mjolnir2);
+	QCPP_FN (player_mjolnir2);
 	// void(float xHand) player_mjolnir2 = { setHandThinkWithArg(xHand, $axattc2, player_mjolnir3); VRSetWeaponFrame(xHand, 2); };
 	qc::setHandThinkWithArg (self, xHand, 132.0f, game::Fn (fnum::player_mjolnir3));
 	qc::VRSetWeaponFrame (self, xHand, 2.0f);
@@ -1079,8 +1021,7 @@ void player_mjolnir2 (Ent self, float xHand)
 // player.qc:518
 void player_mjolnir3 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_mjolnir3);
+	QCPP_FN (player_mjolnir3);
 	// void(float xHand) player_mjolnir3 = { setHandThinkWithArg(xHand, $axattc3, player_mjolnir4); VRSetWeaponFrame(xHand, 3); };
 	qc::setHandThinkWithArg (self, xHand, 133.0f, game::Fn (fnum::player_mjolnir4));
 	qc::VRSetWeaponFrame (self, xHand, 3.0f);
@@ -1089,8 +1030,7 @@ void player_mjolnir3 (Ent self, float xHand)
 // player.qc:519
 void player_mjolnir4 (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_mjolnir4);
+	QCPP_FN (player_mjolnir4);
 	// void(float xHand) player_mjolnir4 = { setHandThinkWithArg(xHand, $axattc4, player_mjolnir5); VRSetWeaponFrame(xHand, 4); HIP_FireMjolnir(xHand); };
 	qc::setHandThinkWithArg (game::self (), xHand, 134.0f, game::Fn (fnum::player_mjolnir5));
 	qc::VRSetWeaponFrame (game::self (), xHand, 4.0f);
@@ -1100,8 +1040,7 @@ void player_mjolnir4 (float xHand)
 // player.qc:520
 void player_mjolnir5 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_mjolnir5);
+	QCPP_FN (player_mjolnir5);
 	// void(float xHand) player_mjolnir5 = { setHandThinkWithArg(xHand, $axattc5, player_mjolnir6); VRSetWeaponFrame(xHand, 4); };
 	qc::setHandThinkWithArg (self, xHand, 135.0f, game::Fn (fnum::player_mjolnir6));
 	qc::VRSetWeaponFrame (self, xHand, 4.0f);
@@ -1110,8 +1049,7 @@ void player_mjolnir5 (Ent self, float xHand)
 // player.qc:521
 void player_mjolnir6 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_mjolnir6);
+	QCPP_FN (player_mjolnir6);
 	// void(float xHand) player_mjolnir6 = { setHandThinkWithArg(xHand, $axattc6, player_run); VRSetWeaponFrame(xHand, 4); };
 	qc::setHandThinkWithArg (self, xHand, 136.0f, game::Fn (fnum::player_run));
 	qc::VRSetWeaponFrame (self, xHand, 4.0f);
@@ -1120,8 +1058,7 @@ void player_mjolnir6 (Ent self, float xHand)
 // player.qc:530
 void player_laser_Impl (Ent self, float xHand, float xLaserAtt, game::Fn xLaserFn, float xFrame, float xStat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_laser_Impl);
+	QCPP_FN (player_laser_Impl);
 	if (qc::getCurrentAmmoOrClip (self, xHand) < 1.0f)
 	{
 		qc::player_run (self, xHand);
@@ -1142,8 +1079,7 @@ void player_laser_Impl (Ent self, float xHand, float xLaserAtt, game::Fn xLaserF
 // player.qc:549
 void player_laser1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_laser1);
+	QCPP_FN (player_laser1);
 	// void(float xHand) player_laser1 = { player_laser_Impl(xHand, $nailatt1, player_laser3, 1, 0); }
 	qc::player_laser_Impl (self, xHand, 103.0f, game::Fn (fnum::player_laser3), 1.0f, 0.0f);
 }
@@ -1151,8 +1087,7 @@ void player_laser1 (Ent self, float xHand)
 // player.qc:550
 void player_laser2 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_laser2);
+	QCPP_FN (player_laser2);
 	// void(float xHand) player_laser2 = { player_laser_Impl(xHand, $nailatt2, player_laser3, 2, -1); }
 	qc::player_laser_Impl (self, xHand, 104.0f, game::Fn (fnum::player_laser3), 2.0f, -1.0f);
 }
@@ -1160,8 +1095,7 @@ void player_laser2 (Ent self, float xHand)
 // player.qc:551
 void player_laser3 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_laser3);
+	QCPP_FN (player_laser3);
 	// void(float xHand) player_laser3 = { player_laser_Impl(xHand, $nailatt2, player_laser1, 4, 1); }
 	qc::player_laser_Impl (self, xHand, 104.0f, game::Fn (fnum::player_laser1), 4.0f, 1.0f);
 }
@@ -1169,8 +1103,7 @@ void player_laser3 (Ent self, float xHand)
 // player.qc:552
 void player_laser4 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_laser4);
+	QCPP_FN (player_laser4);
 	// void(float xHand) player_laser4 = { player_laser_Impl(xHand, $nailatt1, player_laser1, 5, -1); }
 	qc::player_laser_Impl (self, xHand, 103.0f, game::Fn (fnum::player_laser1), 5.0f, -1.0f);
 }
@@ -1178,8 +1111,7 @@ void player_laser4 (Ent self, float xHand)
 // player.qc:555
 void player_rocket1 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_rocket1);
+	QCPP_FN (player_rocket1);
 	// void(float xHand) player_rocket1 = { setHandThinkWithArg(xHand, $rockatt1, player_rocket2); VRSetWeaponFrame(xHand, 1); self.effects = self.effects | EF_MUZZLEF
 	qc::setHandThinkWithArg (self, xHand, 107.0f, game::Fn (fnum::player_rocket2));
 	qc::VRSetWeaponFrame (self, xHand, 1.0f);
@@ -1189,8 +1121,7 @@ void player_rocket1 (Ent self, float xHand)
 // player.qc:556
 void player_rocket2 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_rocket2);
+	QCPP_FN (player_rocket2);
 	// void(float xHand) player_rocket2 = { setHandThinkWithArg(xHand, $rockatt2, player_rocket3); VRSetWeaponFrame(xHand, 2); };
 	qc::setHandThinkWithArg (self, xHand, 108.0f, game::Fn (fnum::player_rocket3));
 	qc::VRSetWeaponFrame (self, xHand, 2.0f);
@@ -1199,8 +1130,7 @@ void player_rocket2 (Ent self, float xHand)
 // player.qc:557
 void player_rocket3 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_rocket3);
+	QCPP_FN (player_rocket3);
 	// void(float xHand) player_rocket3 = { setHandThinkWithArg(xHand, $rockatt3, player_rocket4); VRSetWeaponFrame(xHand, 3); };
 	qc::setHandThinkWithArg (self, xHand, 109.0f, game::Fn (fnum::player_rocket4));
 	qc::VRSetWeaponFrame (self, xHand, 3.0f);
@@ -1209,8 +1139,7 @@ void player_rocket3 (Ent self, float xHand)
 // player.qc:558
 void player_rocket4 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_rocket4);
+	QCPP_FN (player_rocket4);
 	// void(float xHand) player_rocket4 = { setHandThinkWithArg(xHand, $rockatt4, player_rocket5); VRSetWeaponFrame(xHand, 4); };
 	qc::setHandThinkWithArg (self, xHand, 110.0f, game::Fn (fnum::player_rocket5));
 	qc::VRSetWeaponFrame (self, xHand, 4.0f);
@@ -1219,8 +1148,7 @@ void player_rocket4 (Ent self, float xHand)
 // player.qc:559
 void player_rocket5 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_rocket5);
+	QCPP_FN (player_rocket5);
 	// void(float xHand) player_rocket5 = { setHandThinkWithArg(xHand, $rockatt5, player_rocket6); VRSetWeaponFrame(xHand, 5); };
 	qc::setHandThinkWithArg (self, xHand, 111.0f, game::Fn (fnum::player_rocket6));
 	qc::VRSetWeaponFrame (self, xHand, 5.0f);
@@ -1229,8 +1157,7 @@ void player_rocket5 (Ent self, float xHand)
 // player.qc:560
 void player_rocket6 (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_rocket6);
+	QCPP_FN (player_rocket6);
 	// void(float xHand) player_rocket6 = { setHandThinkWithArg(xHand, $rockatt6, player_run); VRSetWeaponFrame(xHand, 6); };
 	qc::setHandThinkWithArg (self, xHand, 112.0f, game::Fn (fnum::player_run));
 	qc::VRSetWeaponFrame (self, xHand, 6.0f);
@@ -1239,8 +1166,7 @@ void player_rocket6 (Ent self, float xHand)
 // player.qc:564
 void PainSound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PainSound);
+	QCPP_FN (PainSound);
 	if (self->health < 0.0f)
 	{
 		return;
@@ -1327,8 +1253,7 @@ void PainSound (Ent self)
 // player.qc:662
 void player_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_pain);
+	QCPP_FN (player_pain);
 	if (self->weaponframe || self->weaponframe2)
 	{
 		qc::PainSound (self);
@@ -1352,8 +1277,7 @@ void player_pain (Ent self, Ent, float)
 // player.qc:693
 void DeathBubblesSpawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DeathBubblesSpawn);
+	QCPP_FN (DeathBubblesSpawn);
 	if ((E (self->owner)->waterlevel != 3.0f) && (E (self->owner)->health > 0.0f))
 	{
 		// remove bubble spawner
@@ -1385,8 +1309,7 @@ void DeathBubblesSpawn (Ent self)
 // player.qc:725
 void DeathBubbles (Ent self, float num_bubbles)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DeathBubbles);
+	QCPP_FN (DeathBubbles);
 	int bubble_spawner = bi::spawn ().ofs ();
 	bi::setorigin (Ent (bubble_spawner), self->origin);
 	Ent (bubble_spawner).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -1401,8 +1324,7 @@ void DeathBubbles (Ent self, float num_bubbles)
 // player.qc:741
 void DeathSound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DeathSound);
+	QCPP_FN (DeathSound);
 	if (self->waterlevel == 3.0f)
 	{
 		qc::DeathBubbles (self, 20.0f);
@@ -1436,8 +1358,7 @@ void DeathSound (Ent self)
 // player.qc:770
 void PlayerDead (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerDead);
+	QCPP_FN (PlayerDead);
 	self.set (&qfields::nextthink, -1.0f);
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 }
@@ -1519,8 +1440,7 @@ namespace qc
 // player.qc:777
 glm::vec3 VelocityForDamage (Ent self, float dm)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VelocityForDamage);
+	QCPP_FN (VelocityForDamage);
 	glm::vec3 v;
 	// (gibblast: thrown by a blast, away from its centre: an explosive box stands still, and its gibs only went up)
 	const bool blast = gibblast::velocity (self, v);
@@ -1564,8 +1484,7 @@ glm::vec3 VelocityForDamage (Ent self, float dm)
 // player.qc:819
 void ThrowGib (Ent self, Str gibname, float dm)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ThrowGib);
+	QCPP_FN (ThrowGib);
 	if (!QI (qc::VR_Limb_GibsWanted (self)))
 	{
 		// VR: its own limbs thrown instead (vr_gib_limbs 2; vr_limbs.qc)
@@ -1601,8 +1520,7 @@ void ThrowGib (Ent self, Str gibname, float dm)
 // player.qc:853
 void HeadThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::HeadThink);
+	QCPP_FN (HeadThink);
 	self.set (&qfields::nextthink, G->time + 10.0f);
 	self.set (&qfields::think, game::Fn (fnum::monster_check_remove_corpse));
 	if ((E (G->world)->worldtype != 2.0f) && qbi::cvar_hget (G->cvarh_vr_head_flies))
@@ -1620,8 +1538,7 @@ void HeadThink (Ent self)
 // player.qc:871
 void ThrowHead (Ent self, Str gibname, float dm)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ThrowHead);
+	QCPP_FN (ThrowHead);
 	bi::dprint (bi::sprintf (qstr::gibbed_s_gib_speed_x_2f,
 	                         self->classname.bits (),
 	                         G->vr_gib_speed > 0.0f ? G->vr_gib_speed : 1.0f));
@@ -1667,8 +1584,7 @@ void ThrowHead (Ent self, Str gibname, float dm)
 // player.qc:909
 void GibPlayer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GibPlayer);
+	QCPP_FN (GibPlayer);
 	qc::ThrowHead (self, qstr::progs_h_player_mdl, self->health);
 	qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
 	qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
@@ -1695,8 +1611,7 @@ void GibPlayer (Ent self)
 // player.qc:939
 void PlayerDie ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerDie);
+	QCPP_FN (PlayerDie);
 	const Ent self = game::self ();
 	if (qc::MGH_Active () != 0.0f)
 	{
@@ -1802,8 +1717,7 @@ void PlayerDie ()
 // player.qc:1042
 void set_suicide_frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::set_suicide_frame);
+	QCPP_FN (set_suicide_frame);
 	if (QI (QCPP_SNE (self->model, qstr::progs_player_mdl)))
 	{
 		// allready gibbed
@@ -1820,8 +1734,7 @@ void set_suicide_frame (Ent self)
 // player.qc:1122
 void player_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::player_touch);
+	QCPP_FN (player_touch);
 	if (qc::VR_ItemUtil_EntHasItem (G->self, qk::IID_SHIELD) != 0.0f)
 	{
 		if (QCPP_SEQ (E (G->other)->classname, qstr::player))

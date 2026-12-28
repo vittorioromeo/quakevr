@@ -326,8 +326,7 @@ namespace qc
 // vr_mg3_test.qc:4
 void MG3_T_Report ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Report);
+	QCPP_FN (MG3_T_Report);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	bi::dprint (
 	    bi::sprintf (qstr::mg3test_report_map_s_worldtype_g, G->mapname, E (G->world)->worldtype, G->skill, G->serverflags));
@@ -362,8 +361,7 @@ void MG3_T_Report ()
 // vr_mg3_test.qc:17
 void MG3_T_Caps ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Caps);
+	QCPP_FN (MG3_T_Caps);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
 	{
@@ -422,8 +420,7 @@ void MG3_T_Caps ()
 // vr_mg3_test.qc:40
 float MG3_T_IsUpgrade (Str c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_IsUpgrade);
+	QCPP_FN (MG3_T_IsUpgrade);
 	return QCPP_SEQ (c, qstr::item_upgrade_health) || QCPP_SEQ (c, qstr::item_upgrade_shells) ||
 	       QCPP_SEQ (c, qstr::item_upgrade_nails) || QCPP_SEQ (c, qstr::item_upgrade_rockets) ||
 	       QCPP_SEQ (c, qstr::item_upgrade_cells);
@@ -432,8 +429,7 @@ float MG3_T_IsUpgrade (Str c)
 // vr_mg3_test.qc:46
 void MG3_T_Collect ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Collect);
+	QCPP_FN (MG3_T_Collect);
 	float t1;
 	int t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -589,8 +585,7 @@ Ent MG3_T_Sink (Str tname)
 // vr_mg3_test.qc:97
 float MG3_T_SinkCount (Str tname)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_SinkCount);
+	QCPP_FN (MG3_T_SinkCount);
 	float ternary;
 	int e = bi::find (G->world, fld::targetname, tname).ofs ();
 	if (e)
@@ -605,8 +600,7 @@ float MG3_T_SinkCount (Str tname)
 // vr_mg3_test.qc:98
 Ent MG3_T_Spawn (Str cls_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Spawn);
+	QCPP_FN (MG3_T_Spawn);
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, cls_);
 	// far below the map: nothing touches it by itself
@@ -617,8 +611,7 @@ Ent MG3_T_Spawn (Str cls_)
 // vr_mg3_test.qc:103
 void MG3_T_Touch (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Touch);
+	QCPP_FN (MG3_T_Touch);
 	int os = G->self.ofs ();
 	int oo = G->other.ofs ();
 	G->self = e;
@@ -632,8 +625,7 @@ void MG3_T_Touch (Ent e)
 // vr_mg3_test.qc:104
 void MG3_T_Use (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Use);
+	QCPP_FN (MG3_T_Use);
 	const SelfScope selfScope (e);
 	G->activator = G->MG3_T_player;
 	QCALLD (E (e)->use);
@@ -642,8 +634,7 @@ void MG3_T_Use (Ent e)
 // vr_mg3_test.qc:105
 void MG3_T_TriggersLate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_TriggersLate);
+	QCPP_FN (MG3_T_TriggersLate);
 	int p = G->MG3_T_player.ofs ();
 	qc::VR_Test_Check (float (qc::MG3_T_SinkCount (qstr::mg3tt_always) == 1.0f), qstr::trigger_always_fired_its_target_once);
 	qc::VR_Test_Check (float (qc::MG3_T_SinkCount (qstr::mg3tt_multi) == 2.0f), qstr::multitouch_first_touch_then_emptied);
@@ -664,8 +655,7 @@ void MG3_T_TriggersLate (Ent self)
 // vr_mg3_test.qc:117
 void MG3_T_Triggers ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Triggers);
+	QCPP_FN (MG3_T_Triggers);
 	float t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
@@ -979,8 +969,7 @@ void MG3_T_Triggers ()
 // vr_mg3_test.qc:213
 void MG3_T_RepeatersLate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RepeatersLate);
+	QCPP_FN (MG3_T_RepeatersLate);
 	float left = 0.0f;
 	float fired = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::trigger_explosion_repeater).ofs ();
@@ -1015,8 +1004,7 @@ void MG3_T_RepeatersLate (Ent self)
 // vr_mg3_test.qc:227
 void MG3_T_Repeaters ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Repeaters);
+	QCPP_FN (MG3_T_Repeaters);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
 	{
@@ -1048,8 +1036,7 @@ void MG3_T_Repeaters ()
 // vr_mg3_test.qc:251
 void MG3_T_KeysLate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_KeysLate);
+	QCPP_FN (MG3_T_KeysLate);
 	int p = G->MG3_T_player.ofs ();
 	if (G->MG3_T_aggro_m)
 	{
@@ -1089,8 +1076,7 @@ void MG3_T_KeysLate (Ent self)
 // vr_mg3_test.qc:267
 void MG3_T_Keys ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Keys);
+	QCPP_FN (MG3_T_Keys);
 	int r, t1;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
@@ -1258,8 +1244,7 @@ void MG3_T_Keys ()
 // vr_mg3_test.qc:329
 Ent MG3_T_Take (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Take);
+	QCPP_FN (MG3_T_Take);
 	int os = G->self.ofs ();
 	int oo = G->other.ofs ();
 	G->self = e;
@@ -1280,8 +1265,7 @@ Ent MG3_T_Take (Ent e)
 // vr_mg3_test.qc:336
 float MG3_T_LavaHurts (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_LavaHurts);
+	QCPP_FN (MG3_T_LavaHurts);
 	int os = G->self.ofs ();
 	p.set (&qfields::health, 100.0f);
 	p.set (&qfields::dmgtime, 0.0f);
@@ -1305,8 +1289,7 @@ float MG3_T_LavaHurts (Ent p)
 // vr_mg3_test.qc:344
 void MG3_T_Items ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Items);
+	QCPP_FN (MG3_T_Items);
 	float t2 = F (86274); // (read before written on a path: the VM's slot)
 	float good;
 	int t0;
@@ -1575,8 +1558,7 @@ void MG3_T_Items ()
 // vr_mg3_test.qc:441
 void MG3_T_Runes ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Runes);
+	QCPP_FN (MG3_T_Runes);
 	int t1 = I (86274); // (read before written on a path: the VM's slot)
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
@@ -1618,8 +1600,7 @@ void MG3_T_Runes ()
 // vr_mg3_test.qc:458
 float MG3_T_DoorOpen (Str door)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_DoorOpen);
+	QCPP_FN (MG3_T_DoorOpen);
 	float t1 = F (86274); // (read before written on a path: the VM's slot)
 	float open = 0.0f;
 	float all = 0.0f;
@@ -1651,8 +1632,7 @@ float MG3_T_DoorOpen (Str door)
 // vr_mg3_test.qc:465
 void MG3_T_HubLate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_HubLate);
+	QCPP_FN (MG3_T_HubLate);
 	qc::VR_Test_Begin (qstr::mg3test);
 	float r1 = qc::MG3_T_DoorOpen (qstr::rune_1);
 	float r2 = qc::MG3_T_DoorOpen (qstr::rune_2);
@@ -1675,8 +1655,7 @@ void MG3_T_HubLate (Ent self)
 // vr_mg3_test.qc:475
 void MG3_T_Hub ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Hub);
+	QCPP_FN (MG3_T_Hub);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
 	{
@@ -1692,8 +1671,7 @@ void MG3_T_Hub ()
 // vr_mg3_test.qc:481
 void MG3_T_RuneReport ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RuneReport);
+	QCPP_FN (MG3_T_RuneReport);
 	float mon = 0.0f;
 	float items = 0.0f;
 	float inter = 0.0f;
@@ -1729,16 +1707,14 @@ void MG3_T_RuneReport ()
 // vr_mg3_test.qc:499
 float MG3_T_Named (Str tname)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Named);
+	QCPP_FN (MG3_T_Named);
 	return !QCPP_ENOT (bi::find (G->world, fld::targetname, tname).ofs ());
 }
 
 // vr_mg3_test.qc:500
 void MG3_T_Skill (Str msg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Skill);
+	QCPP_FN (MG3_T_Skill);
 	int t0 = I (86271); // (read before written on a path: the VM's slot)
 	int b = bi::find (G->world, fld::classname, qstr::trigger_relay_setskill).ofs ();
 	while (frame.turn ())
@@ -1761,8 +1737,7 @@ void MG3_T_Skill (Str msg)
 // vr_mg3_test.qc:505
 void MG3_T_SkillButtons ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_SkillButtons);
+	QCPP_FN (MG3_T_SkillButtons);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
 	{
@@ -1853,8 +1828,7 @@ void MG3_T_Holster (Ent p, float slot, float wid)
 // vr_mg3_test.qc:530
 void MG3_T_SeedLoadout ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_SeedLoadout);
+	QCPP_FN (MG3_T_SeedLoadout);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
 	{
@@ -1881,8 +1855,7 @@ void MG3_T_SeedLoadout ()
 // vr_mg3_test.qc:538
 void MG3_T_CheckLoadout ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_CheckLoadout);
+	QCPP_FN (MG3_T_CheckLoadout);
 	float ternary;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
@@ -1938,8 +1911,7 @@ void MG3_T_CheckLoadout ()
 // vr_mg3_test.qc:551
 void MG3_T_BNDamage ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_BNDamage);
+	QCPP_FN (MG3_T_BNDamage);
 	float t0 = F (86271); // (read before written on a path: the VM's slot)
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
@@ -1984,8 +1956,7 @@ void MG3_T_BNDamage ()
 // vr_mg3_test.qc:574
 void MG3_T_RouteReport ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RouteReport);
+	QCPP_FN (MG3_T_RouteReport);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
 	{
@@ -2049,8 +2020,7 @@ void MG3_T_RouteReport ()
 // vr_mg3_test.qc:591
 Str MG3_T_RouteMap (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RouteMap);
+	QCPP_FN (MG3_T_RouteMap);
 	if (i == 1.0f)
 	{
 		return qstr::start;
@@ -2133,8 +2103,7 @@ Str MG3_T_RouteMap (float i)
 // vr_mg3_test.qc:599
 void MG3_T_RouteWalk (float m, float nth)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RouteWalk);
+	QCPP_FN (MG3_T_RouteWalk);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
 	{
@@ -2191,8 +2160,7 @@ void MG3_T_RouteWalk (float m, float nth)
 // vr_mg3_test.qc:616
 void MG3_T_RouteFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RouteFrame);
+	QCPP_FN (MG3_T_RouteFrame);
 	float request = qbi::cvar_hget (G->cvarh_vr_mg3_test);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if ((request >= 100.0f) && (request < 140.0f))
@@ -2280,8 +2248,7 @@ void MG3_T_RouteFrame ()
 // vr_mg3_test.qc:648
 void MG3_T_PressButton (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_PressButton);
+	QCPP_FN (MG3_T_PressButton);
 	int t1 = I (86274); // (read before written on a path: the VM's slot)
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int b = bi::nextent (G->world).ofs ();
@@ -2327,8 +2294,7 @@ void MG3_T_PressButton (float k)
 // vr_mg3_test.qc:668
 void MG3_T_KillMonster (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_KillMonster);
+	QCPP_FN (MG3_T_KillMonster);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int m = bi::nextent (G->world).ofs ();
 	float n = 0.0f;
@@ -2369,8 +2335,7 @@ void MG3_T_KillMonster (float k)
 // vr_mg3_test.qc:692
 void MG3_T_RuneState ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_RuneState);
+	QCPP_FN (MG3_T_RuneState);
 	int t1 = I (86274); // (read before written on a path: the VM's slot)
 	int e = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (e)
@@ -2414,8 +2379,7 @@ void MG3_T_RuneState ()
 // vr_mg3_test.qc:708
 void MG3_T_Sacrifices ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_T_Sacrifices);
+	QCPP_FN (MG3_T_Sacrifices);
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::misc_sacrifice).ofs ();
 	while (frame.turn () && e)
@@ -2440,8 +2404,7 @@ void MG3_T_Sacrifices ()
 // vr_mg3_test.qc:723
 void MG3_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_TestFrame);
+	QCPP_FN (MG3_TestFrame);
 	int ip;
 	float request = qbi::cvar_hget (G->cvarh_vr_mg3_test);
 	if (!QI (request))

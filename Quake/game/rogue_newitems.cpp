@@ -51,7 +51,6 @@ constexpr game::StrImm sound_shield_pickup_wav {53442}; // "sound/shield/pickup.
 constexpr game::StrImm you_got_the {53930}; // "You got the "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -61,8 +60,7 @@ namespace qc
 // rogue_newitems.qc:6
 void newitems_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::newitems_touch);
+	QCPP_FN (newitems_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -137,8 +135,7 @@ The shield upgrade
 // rogue_newitems.qc:83
 void item_powerup_shield (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_powerup_shield);
+	QCPP_FN (item_powerup_shield);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/p_shield.mdl", "progs/shield.mdl", "sound/shield/fadeout.wav", "sound/shield/hit.wav") && VR_Has4("sound/shield/pickup.w
 	float t0 = qc::VR_Has4 (qstr::progs_p_shield_mdl,
 	                        qstr::progs_shield_mdl,
@@ -172,8 +169,7 @@ The anti-grav belt
 // rogue_newitems.qc:105
 void item_powerup_belt (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_powerup_belt);
+	QCPP_FN (item_powerup_belt);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_beltup_mdl,
 	                                                qstr::sound_belt_fadeout_wav,

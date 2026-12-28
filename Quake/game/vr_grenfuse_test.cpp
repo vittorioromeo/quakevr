@@ -70,7 +70,6 @@ constexpr game::StrImm vr_grenade_countdown {52396}; // "vr_grenade_countdown"
 constexpr game::StrImm vr_grenfuse_test {52407}; // "vr_grenfuse_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -82,8 +81,7 @@ namespace qc
 // vr_grenfuse_test.qc:40
 void VR_GFT_To (float s, float frames)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_To);
+	QCPP_FN (VR_GFT_To);
 	G->vr_gft_s = s;
 	G->vr_gft_wait = frames;
 	G->vr_gft_t0 = G->time;
@@ -92,8 +90,7 @@ void VR_GFT_To (float s, float frames)
 // vr_grenfuse_test.qc:47
 void VR_GFT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_End);
+	QCPP_FN (VR_GFT_End);
 	// (cvars set at once: a localcmd waits behind the run's script)
 	bi::cvar_set (qstr::vr_grenade_catch, Str (QI (bi::ftos (G->vr_gft_catch).bits ())));
 	bi::cvar_set (qstr::vr_grenade_countdown, Str (QI (bi::ftos (G->vr_gft_count).bits ())));
@@ -120,8 +117,7 @@ void VR_GFT_End ()
 // vr_grenfuse_test.qc:72
 Str VR_GFT_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_Name);
+	QCPP_FN (VR_GFT_Name);
 	if (c == 0.0f)
 	{
 		return qstr::hand_grenade;
@@ -144,8 +140,7 @@ Str VR_GFT_Name (float c)
 // vr_grenfuse_test.qc:82
 glm::vec3 VR_GFT_Ahead (Ent p, float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_Ahead);
+	QCPP_FN (VR_GFT_Ahead);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 	glm::vec3 from = E (p)->origin + glm::vec3 (0.0f, 0.0f, 8.0f);
 	bi::traceline (from, from + (G->v_forward * xDist), 1.0f, p);
@@ -157,8 +152,7 @@ glm::vec3 VR_GFT_Ahead (Ent p, float xDist)
 // vr_grenfuse_test.qc:93
 Ent VR_GFT_Launch (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_Launch);
+	QCPP_FN (VR_GFT_Launch);
 	int g_ = G->world.ofs ();
 	if (G->vr_gft_case == 0.0f)
 	{
@@ -206,8 +200,7 @@ Ent VR_GFT_Launch (Ent p)
 // vr_grenfuse_test.qc:137
 float VR_GFT_Gone (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GFT_Gone);
+	QCPP_FN (VR_GFT_Gone);
 	return !E (g_)->vr_grenade || (E (g_)->think != game::Fn (fnum::VR_Grenade_Think));
 }
 
@@ -359,8 +352,7 @@ void VR_GFT_Run (Ent p)
 // vr_grenfuse_test.qc:242
 void VR_GrenFuseTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GrenFuseTest_Frame);
+	QCPP_FN (VR_GrenFuseTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_grenfuse_test);
 	if (!QI (ask))
 	{

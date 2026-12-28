@@ -35,7 +35,6 @@ constexpr game::StrImm monster_fish {53523}; // "monster_fish"
 constexpr game::StrImm monster_knight {53524}; // "monster_knight"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -46,8 +45,7 @@ namespace qc
 // vr_rules_numbers.qc:32
 float VR_RN_Row ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_Row);
+	QCPP_FN (VR_RN_Row);
 	float ternary;
 	float r = qc::VR_Ruleset ();
 	if ((r >= 0.0f) && (r <= qk::VR_RULES_COPPER))
@@ -62,8 +60,7 @@ float VR_RN_Row ()
 // vr_rules_numbers.qc:42
 float VR_RN_ArmorType (float xTier)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_ArmorType);
+	QCPP_FN (VR_RN_ArmorType);
 	[[maybe_unused]] glm::vec3 v5;
 	[[maybe_unused]] glm::vec3 v6;
 	[[maybe_unused]] glm::vec3 v7;
@@ -93,8 +90,7 @@ float VR_RN_ArmorType (float xTier)
 // vr_rules_numbers.qc:50
 float VR_RN_ArmorTake (Ent xPlayer, float xType, float xValue)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_ArmorTake);
+	QCPP_FN (VR_RN_ArmorTake);
 	float have, type, ternary, ternary_77517, ternary_77518, ternary_77519, t0;
 	[[maybe_unused]] glm::vec3 v6;
 	[[maybe_unused]] glm::vec3 v7;
@@ -185,8 +181,7 @@ s97338:
 // vr_rules_numbers.qc:87
 float VR_RN_MegaRot (Ent xPlayer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_MegaRot);
+	QCPP_FN (VR_RN_MegaRot);
 	// if(!VR_RN[VR_RN_Row()].rotOne)
 	float t0 = qc::VR_RN_Row () * 12.0f;
 	if (!QI (F (g::VR_RN_ + game::arrayIndex (t0 + 5.0f, 48))))
@@ -201,8 +196,7 @@ float VR_RN_MegaRot (Ent xPlayer)
 // vr_rules_numbers.qc:99
 void VR_RN_PlayerFrame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_PlayerFrame);
+	QCPP_FN (VR_RN_PlayerFrame);
 	if (!self->vr_rn_rot || G->time < self->vr_rn_rot)
 	{
 		return;
@@ -220,8 +214,7 @@ void VR_RN_PlayerFrame (Ent self)
 // vr_rules_numbers.qc:121
 float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_KeyTake);
+	QCPP_FN (VR_RN_KeyTake);
 	if ((xIid != qk::IID_KEY1) && (xIid != qk::IID_KEY2))
 	{
 		return !xHad;
@@ -248,8 +241,7 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 // vr_rules_numbers.qc:143
 float VR_RN_KeyCount (Ent xPlayer, float xIid, float xHas)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_KeyCount);
+	QCPP_FN (VR_RN_KeyCount);
 	if (!QI (xHas))
 	{
 		return 0.0f;
@@ -260,8 +252,7 @@ float VR_RN_KeyCount (Ent xPlayer, float xIid, float xHas)
 // vr_rules_numbers.qc:157
 void VR_RN_MonsterNumbers (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_MonsterNumbers);
+	QCPP_FN (VR_RN_MonsterNumbers);
 	[[maybe_unused]] glm::vec3 v8;
 	[[maybe_unused]] glm::vec3 v9;
 	glm::vec3 v10, v11;
@@ -312,8 +303,7 @@ void VR_RN_MonsterNumbers (Ent e)
 // vr_rules_numbers.qc:172
 float VR_RN_LaserDamage ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_LaserDamage);
+	QCPP_FN (VR_RN_LaserDamage);
 	// return VR_RN[VR_RN_Row()].laserDmg;
 	float t0 = qc::VR_RN_Row () * 12.0f;
 	return F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));

@@ -131,7 +131,6 @@ constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
 constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -153,8 +152,7 @@ static void f_run1_act (Ent)
 // orig_mon_fish.qc:73
 void fish_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fish_melee);
+	QCPP_FN (fish_melee);
 	[[maybe_unused]] glm::vec3 delta;
 	if (!E (G->self)->enemy)
 	{
@@ -176,8 +174,7 @@ void fish_melee ()
 // orig_mon_fish.qc:138
 void fish_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fish_die);
+	QCPP_FN (fish_die);
 	if (self->health < -20.0f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
@@ -194,8 +191,7 @@ void fish_die (Ent self)
 // orig_mon_fish.qc:166
 void fish_pain (Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fish_pain);
+	QCPP_FN (fish_pain);
 	game::playFrame (game::Fn (fnum::f_pain1));
 }
 
@@ -204,8 +200,7 @@ void fish_pain (Ent, float)
 // orig_mon_fish.qc:177
 void monster_fish (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_fish);
+	QCPP_FN (monster_fish);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;

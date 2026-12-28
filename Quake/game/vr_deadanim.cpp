@@ -59,7 +59,6 @@ constexpr game::StrImm wake_up {70906}; // "wake-up"
 constexpr game::StrImm walk {70902}; // "walk"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -70,16 +69,14 @@ namespace qc
 // vr_deadanim.qc:27
 float VR_DeadAnim_IsDead (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadAnim_IsDead);
+	QCPP_FN (VR_DeadAnim_IsDead);
 	return (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health <= 0.0f || E (e)->deadflag != qk::DEAD_NO);
 }
 
 // vr_deadanim.qc:33
 float VR_DeadAnim_AiThink (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadAnim_AiThink);
+	QCPP_FN (VR_DeadAnim_AiThink);
 	int f = E (e)->think.num ();
 	if ((!(f)) || (f == game::Fn (fnum::SUB_Null).num ()))
 	{
@@ -115,8 +112,7 @@ float VR_DeadAnim_AiThink (Ent e)
 // vr_deadanim.qc:49
 game::Str VR_DeadAnim_Name (float xWhich)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadAnim_Name);
+	QCPP_FN (VR_DeadAnim_Name);
 	if (xWhich == 1.0f)
 	{
 		return qstr::stand;
@@ -231,8 +227,7 @@ void VR_DeadAnim_Frame ()
 // vr_deadanim.qc:122
 Ent VR_DeadAnim_Nearest (Ent self, float xLive)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadAnim_Nearest);
+	QCPP_FN (VR_DeadAnim_Nearest);
 	int ternary;
 	int best = G->world.ofs ();
 	float bestDist = 100000.0f;
@@ -418,8 +413,7 @@ void VR_DeadAnim_Test (float xMode)
 // vr_deadanim.qc:254
 void VR_DeadAnim_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadAnim_TestFrame);
+	QCPP_FN (VR_DeadAnim_TestFrame);
 	qc::VR_DeadLeap_Frame ();
 	float ask = qbi::cvar_hget (G->cvarh_vr_deadanim_test);
 	if (!QI (ask))

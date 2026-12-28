@@ -31,7 +31,6 @@ constexpr game::StrImm monster_dog {53519}; // "monster_dog"
 constexpr game::StrImm progs_dog_mdl {55469}; // "progs/dog.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -41,8 +40,7 @@ namespace qc
 // honey_mon_dog.qc:2
 void dog_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dog_start);
+	QCPP_FN (dog_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

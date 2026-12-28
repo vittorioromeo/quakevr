@@ -188,7 +188,6 @@ constexpr game::StrImm shambler_ssight_wav {53631}; // "shambler/ssight.wav"
 constexpr game::StrImm zombie_z_shot1_wav {55618}; // "zombie/z_shot1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -198,16 +197,14 @@ namespace qc
 // vr_mg3_supershambler.qc:52
 float VR_IsShambler (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_IsShambler);
+	QCPP_FN (VR_IsShambler);
 	return QCPP_SEQ (E (e)->classname, qstr::monster_shambler) || QCPP_SEQ (E (e)->classname, qstr::monster_super_shambler);
 }
 
 // vr_mg3_supershambler.qc:57
 float MG3_SuperShambler_Available ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_SuperShambler_Available);
+	QCPP_FN (MG3_SuperShambler_Available);
 	float t0 = bi::fileexists (qstr::owned_mg3_progs_shambler_blood_mdl);
 	if (t0 != 0.0f)
 	{
@@ -219,8 +216,7 @@ float MG3_SuperShambler_Available ()
 // vr_mg3_supershambler.qc:67
 void supsham_setchildframe (Ent self, float f)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_setchildframe);
+	QCPP_FN (supsham_setchildframe);
 	int t1 = I (86383); // (read before written on a path: the VM's slot)
 	int t0 = self->supsham_child.ofs ();
 	if (t0)
@@ -236,8 +232,7 @@ void supsham_setchildframe (Ent self, float f)
 // vr_mg3_supershambler.qc:73
 void supsham_removechild (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_removechild);
+	QCPP_FN (supsham_removechild);
 	int t1 = I (86383); // (read before written on a path: the VM's slot)
 	int t0 = self->supsham_child.ofs ();
 	if (t0)
@@ -254,8 +249,7 @@ void supsham_removechild (Ent self)
 // vr_mg3_supershambler.qc:81
 float supsham_z_offset (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_z_offset);
+	QCPP_FN (supsham_z_offset);
 	glm::vec3 at = qc::VR_AI_Origin (self, self->enemy);
 	float z = at.z - self->origin.z;
 	if (z > 30.0f)
@@ -281,8 +275,7 @@ float supsham_z_offset (Ent self)
 // vr_mg3_supershambler.qc:98
 void supsham_plasma (glm::vec3 org, glm::vec3 vec, float speed, float up)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_plasma);
+	QCPP_FN (supsham_plasma);
 	int m = qc::launch_spike (org, vec).ofs ();
 	Ent (m).set (&qfields::classname, qstr::knightspike);
 	bi::setmodel (Ent (m), qstr::owned_mg3_progs_rogue_plasma_mdl);
@@ -301,8 +294,7 @@ void supsham_plasma (glm::vec3 org, glm::vec3 vec, float speed, float up)
 // vr_mg3_supershambler.qc:115
 void supsham_blast1 (glm::vec3 posOffset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_blast1);
+	QCPP_FN (supsham_blast1);
 	const Ent self = game::self ();
 	if (QCPP_ENOT (self->enemy) || !qc::VR_AI_ShotReady (self, self->origin))
 	{
@@ -328,8 +320,7 @@ void supsham_blast1 (glm::vec3 posOffset)
 // vr_mg3_supershambler.qc:134
 void supsham_blast2 (glm::vec3 posOffset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_blast2);
+	QCPP_FN (supsham_blast2);
 	const Ent self = game::self ();
 	if (QCPP_ENOT (self->enemy) || !qc::VR_AI_ShotReady (self, self->origin))
 	{
@@ -359,8 +350,7 @@ void supsham_blast2 (glm::vec3 posOffset)
 // vr_mg3_supershambler.qc:156
 float supsham_attack_check (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_attack_check);
+	QCPP_FN (supsham_attack_check);
 	float cap = 3.0f + qbi::floor ((qbi::random () * 2.0f) + 0.5f);
 	if (qc::MG3_BloodyNightmare () != 0.0f)
 	{
@@ -445,8 +435,7 @@ static void supsham_smash12_act (Ent self)
 // vr_mg3_supershambler.qc:249
 void SupShamClaw (float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SupShamClaw);
+	QCPP_FN (SupShamClaw);
 	[[maybe_unused]] glm::vec3 delta;
 	if (!E (G->self)->enemy)
 	{
@@ -551,8 +540,7 @@ static void supsham_swingr9_act (Ent self)
 // vr_mg3_supershambler.qc:328
 void supsham_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_melee);
+	QCPP_FN (supsham_melee);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 vec = v0 - qc::VR_AI_Origin (self, self->enemy);
 	float dist = qbi::vlen (vec);
@@ -602,8 +590,7 @@ void supsham_melee (Ent self)
 // vr_mg3_supershambler.qc:369
 void SupCastLightning ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SupCastLightning);
+	QCPP_FN (SupCastLightning);
 	achieve::bolt (game::self ());
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	qc::ai_face (game::self ());
@@ -620,8 +607,7 @@ void SupCastLightning ()
 // vr_mg3_supershambler.qc:382
 void supsham_makechild (Ent self, float xLife)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_makechild);
+	QCPP_FN (supsham_makechild);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	qc::ai_face (self);
 	qc::supsham_removechild (self);
@@ -769,8 +755,7 @@ static void supsham_magic_b6_act (Ent)
 // vr_mg3_supershambler.qc:451
 void supsham_pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_pain);
+	QCPP_FN (supsham_pain);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_shurt2_wav, 1.0f, qk::ATTN_NORM);
 	if (self->health <= 0.0f)
 	{
@@ -794,8 +779,7 @@ void supsham_pain (Ent self, Ent, float damage)
 // vr_mg3_supershambler.qc:466
 void supsham_cleanup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_cleanup);
+	QCPP_FN (supsham_cleanup);
 	int t1 = I (86383); // (read before written on a path: the VM's slot)
 	int f = bi::find (G->world, fld::classname, qstr::monster_super_shambler).ofs ();
 	while (frame.turn () && f)
@@ -823,8 +807,7 @@ void supsham_cleanup (Ent self)
 // vr_mg3_supershambler.qc:492
 void supsham_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::supsham_die);
+	QCPP_FN (supsham_die);
 	qc::supsham_removechild (self);
 	if (self->health < -60.0f)
 	{
@@ -842,8 +825,7 @@ void supsham_die (Ent self)
 // vr_mg3_supershambler.qc:508
 void monster_super_shambler_precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_super_shambler_precache);
+	QCPP_FN (monster_super_shambler_precache);
 	bi::precache_model (qstr::owned_mg3_progs_shambler_blood_mdl);
 	bi::precache_model (qstr::owned_mg3_progs_rogue_plasma_mdl);
 	bi::precache_model (qstr::progs_s_light_mdl);
@@ -870,8 +852,7 @@ Dawn of the Machine's blood shambler (needs the owned Dawn of the Machine data, 
 // vr_mg3_supershambler.qc:533
 void monster_super_shambler (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_super_shambler);
+	QCPP_FN (monster_super_shambler);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;

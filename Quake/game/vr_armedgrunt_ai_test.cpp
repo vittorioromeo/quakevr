@@ -98,7 +98,6 @@ constexpr game::StrImm weapon_search_384_punches_within_200 {73988}; // "weapon 
 constexpr game::StrImm went_for_the_weapon {74004}; // "went for the weapon"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -110,8 +109,7 @@ namespace qc
 // vr_armedgrunt_ai_test.qc:50
 void VR_AGAIT_Setup (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIT_Setup);
+	QCPP_FN (VR_AGAIT_Setup);
 	int ternary;
 	float sk = 1.0f;
 	float agg = 1.0f;
@@ -299,8 +297,7 @@ void VR_AGAIT_Setup (float c)
 // vr_armedgrunt_ai_test.qc:116
 void VR_AGAIT_Defaults ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIT_Defaults);
+	QCPP_FN (VR_AGAIT_Defaults);
 	bi::cvar_set (game::Str::engine ("vr_elite_spawn"), qstr::n1);
 	bi::cvar_set (qstr::vr_agrunt_ai_aggression, qstr::n1);
 	bi::cvar_set (qstr::vr_agrunt_ai_accuracy, qstr::n1);
@@ -316,8 +313,7 @@ void VR_AGAIT_Defaults ()
 // vr_armedgrunt_ai_test.qc:131
 void VR_AGAIT_Table (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIT_Table);
+	QCPP_FN (VR_AGAIT_Table);
 	float ok = 1.0f;
 	float imp = 1.0f;
 	while (frame.turn () && (imp >= 0.0f))
@@ -357,8 +353,7 @@ void VR_AGAIT_Table (Ent self)
 // vr_armedgrunt_ai_test.qc:157
 void VR_AGAIT_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIT_Begin);
+	QCPP_FN (VR_AGAIT_Begin);
 	float ternary, ternary_77502, ternary_77503, ternary_77504;
 	int p = G->vr_agt_player.ofs ();
 	if (G->vr_agt_step != 3.0f)
@@ -441,8 +436,7 @@ void VR_AGAIT_Begin ()
 // vr_armedgrunt_ai_test.qc:206
 void VR_AGAIT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIT_Frame);
+	QCPP_FN (VR_AGAIT_Frame);
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
 	if (G->vr_agt_step == 0.0f)
@@ -652,8 +646,7 @@ void VR_AGAIT_Frame ()
 // vr_armedgrunt_ai_test.qc:357
 void VR_AGLT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLT_Frame);
+	QCPP_FN (VR_AGLT_Frame);
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
 	if (G->vr_agt_step == 0.0f)

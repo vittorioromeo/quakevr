@@ -292,8 +292,7 @@ namespace qc
 // vr_attach_test.qc:44
 void VR_AT_To (float xS)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_To);
+	QCPP_FN (VR_AT_To);
 	G->vr_at_s = xS;
 	G->vr_at_t0 = G->time;
 	G->vr_at_n = 0.0f;
@@ -302,8 +301,7 @@ void VR_AT_To (float xS)
 // vr_attach_test.qc:52
 Ent VR_AT_Bayonet (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_Bayonet);
+	QCPP_FN (VR_AT_Bayonet);
 	int e = bi::spawn ().ofs ();
 	bi::setorigin (Ent (e),
 	               (E (G->self)->handpos * float (xHand != qk::cVR_OffHand)) +
@@ -322,8 +320,7 @@ Ent VR_AT_Bayonet (float xHand)
 // vr_attach_test.qc:71
 Str VR_AT_Name ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_Name);
+	QCPP_FN (VR_AT_Name);
 	int ternary, ternary_77500, ternary_77501, ternary_77502, ternary_77503;
 	if (G->vr_at_guns != 0.0f)
 	{
@@ -375,8 +372,7 @@ Str VR_AT_Name ()
 // vr_attach_test.qc:89
 void VR_AT_Attachment (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_Attachment);
+	QCPP_FN (VR_AT_Attachment);
 	if (G->vr_at_kind == qk::VR_ATT_DAGGER)
 	{
 		float t90 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
@@ -391,8 +387,7 @@ void VR_AT_Attachment (float xHand)
 // vr_attach_test.qc:102
 float VR_AT_OffHolds (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_OffHolds);
+	QCPP_FN (VR_AT_OffHolds);
 	int t7 = I (85408); // (read before written on a path: the VM's slot)
 	if (G->vr_at_kind == qk::VR_ATT_DAGGER)
 	{
@@ -419,8 +414,7 @@ float VR_AT_OffHolds (Ent p)
 // vr_attach_test.qc:112
 float VR_AT_OffEmpty (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_OffEmpty);
+	QCPP_FN (VR_AT_OffEmpty);
 	I (OFS_RETURN) = qc::VR_Carry_Held (p, qk::cVR_OffHand).ofs ();
 	return (I (OFS_RETURN) == G->world.ofs ()) &&
 	       (G->vr_at_kind != qk::VR_ATT_DAGGER || qc::VRIsHandEmpty (p, qk::cVR_OffHand));
@@ -429,8 +423,7 @@ float VR_AT_OffEmpty (Ent p)
 // vr_attach_test.qc:119
 float VR_AT_SnapGap (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_SnapGap);
+	QCPP_FN (VR_AT_SnapGap);
 	glm::vec3 v0;
 	if (G->vr_at_kind == qk::VR_ATT_DAGGER)
 	{
@@ -453,8 +446,7 @@ float VR_AT_SnapGap (Ent p)
 // vr_attach_test.qc:130
 void VR_AT_Give (Ent self, float xWid, float xOn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_Give);
+	QCPP_FN (VR_AT_Give);
 	qc::VR_EH_Give (self, xWid, 0.0f);
 	G->vr_at_rec = qc::VRGetEntWeaponInst (self, qk::cVR_MainHand);
 	G->vr_at_rec.set (&qfields::wi_attach, xOn != 0.0f ? G->vr_at_kind : 0.0f);
@@ -468,8 +460,7 @@ void VR_AT_Give (Ent self, float xWid, float xOn)
 // vr_attach_test.qc:141
 void VR_AT_Finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_Finish);
+	QCPP_FN (VR_AT_Finish);
 	bi::localcmd (qstr::grabmain_nl_graboff_nl_attack_nl);
 	if (!QI (G->vr_at_flat))
 	{
@@ -482,8 +473,7 @@ void VR_AT_Finish ()
 // vr_attach_test.qc:154
 float VR_AT_Snap (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_Snap);
+	QCPP_FN (VR_AT_Snap);
 	int p = self.ofs ();
 	if (E (G->vr_at_rec)->wi_attach == G->vr_at_kind)
 	{
@@ -543,8 +533,7 @@ float VR_AT_Snap (Ent self)
 // vr_attach_test.qc:204
 void VR_AT_TipCheck (Ent self, Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_TipCheck);
+	QCPP_FN (VR_AT_TipCheck);
 	glm::vec3 v6;
 	float on = qbi::cvar_hget (G->cvarh_vr_attach_probe_drawn);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_attach_probe_x);
@@ -576,8 +565,7 @@ void VR_AT_TipCheck (Ent self, Str xWhat)
 // vr_attach_test.qc:220
 Ent VR_AT_Lying (Ent r)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_Lying);
+	QCPP_FN (VR_AT_Lying);
 	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && e)
 	{
@@ -593,8 +581,7 @@ Ent VR_AT_Lying (Ent r)
 // vr_attach_test.qc:232
 void VR_AT_Begin (float xAsk)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_Begin);
+	QCPP_FN (VR_AT_Begin);
 	float ternary, ternary_77501, ternary_77503;
 	// (97 embedfire2's embedrate: the guns of 96 and the shotguns fired stuck)
 	if ((xAsk == 97.0f) || (xAsk == 89.0f))
@@ -664,8 +651,7 @@ void VR_AT_Begin (float xAsk)
 // vr_attach_test.qc:274
 void VR_AT_ShotCheck (Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_ShotCheck);
+	QCPP_FN (VR_AT_ShotCheck);
 	float shots = G->vr_pfire_shots - G->vr_at_count;
 	float hurt = G->vr_et_m != G->world ? G->vr_at_health - E (G->vr_et_m)->health : 0.0f;
 	float t0 = (shots >= 1.0f) && (hurt > 0.0f);
@@ -676,8 +662,7 @@ void VR_AT_ShotCheck (Str xWhat)
 // vr_attach_test.qc:284
 void VR_AT_HudCheck (Ent self, Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_HudCheck);
+	QCPP_FN (VR_AT_HudCheck);
 	float t1 = F (77504); // (read before written on a path: the VM's slot)
 	int p = self.ofs ();
 	float aid = qc::WeaponIdToAmmoId (G->vr_at_wid, 0.0f);
@@ -722,8 +707,7 @@ void VR_AT_HudCheck (Ent self, Str xWhat)
 // vr_attach_test.qc:298
 void VR_AT_HeldProbe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_HeldProbe);
+	QCPP_FN (VR_AT_HeldProbe);
 	int c = qc::VR_Carry_Held (self, qk::cVR_OffHand).ofs ();
 	float t1 = qc::VR_AT_Name ().bits ();
 	bi::bprint (bi::sprintf (qstr::s_held_probe_the_off_hand,
@@ -735,8 +719,7 @@ void VR_AT_HeldProbe (Ent self)
 // vr_attach_test.qc:305
 void VR_AT_Trigger (float xOn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_Trigger);
+	QCPP_FN (VR_AT_Trigger);
 	int ternary;
 	if (G->vr_at_flat != 0.0f)
 	{
@@ -757,8 +740,7 @@ void VR_AT_Trigger (float xOn)
 // vr_attach_test.qc:317
 void VR_AT_HoldGrunt ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_HoldGrunt);
+	QCPP_FN (VR_AT_HoldGrunt);
 	glm::vec3 v0;
 	if (((G->vr_at_s == 22.0f) || (G->vr_at_s == 23.0f)) && (G->vr_et_m != G->world))
 	{
@@ -779,8 +761,7 @@ void VR_AT_HoldGrunt ()
 // vr_attach_test.qc:332
 void VR_AT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_Frame);
+	QCPP_FN (VR_AT_Frame);
 	float t10 = F (77566); // (read before written on a path: the VM's slot)
 	float t13 = F (77569); // (read before written on a path: the VM's slot)
 	float t18 = F (77589); // (read before written on a path: the VM's slot)
@@ -1319,8 +1300,7 @@ void VR_AT_Frame ()
 // vr_attach_test.qc:690
 void VR_AT_FlatFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_FlatFrame);
+	QCPP_FN (VR_AT_FlatFrame);
 	float t0, t1;
 	int p = G->self.ofs ();
 	float u = G->time - G->vr_at_t0;
@@ -1546,8 +1526,7 @@ void VR_AT_FlatFrame ()
 // vr_attach_test.qc:885
 float VR_AT_MountGap (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_MountGap);
+	QCPP_FN (VR_AT_MountGap);
 	// return vlen(VRGetEntHandPos(p, cVR_OffHand) - VR_Attach_HandPoint(p, cVR_MainHand, vr_at_kind, 1));
 	glm::vec3 v3 = (E (p)->handpos * 0.0f) + (E (p)->offhandpos * 1.0f);
 	return qbi::vlen (v3 - qc::VR_Attach_HandPoint (p, qk::cVR_MainHand, G->vr_at_kind, 1.0f));
@@ -1556,8 +1535,7 @@ float VR_AT_MountGap (Ent p)
 // vr_attach_test.qc:890
 void VR_AT_PressJ (Ent self, float xNext)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_PressJ);
+	QCPP_FN (VR_AT_PressJ);
 	bi::localcmd (qstr::vr_mock_key_j_down_nl);
 	G->vr_at_press = G->time;
 	G->vr_at_gap0 = qc::VR_AT_MountGap (self);
@@ -1567,8 +1545,7 @@ void VR_AT_PressJ (Ent self, float xNext)
 // vr_attach_test.qc:899
 void VR_AT_ArrivalCheck (Ent self, Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_ArrivalCheck);
+	QCPP_FN (VR_AT_ArrivalCheck);
 	float reach = qbi::cvar_hget (G->cvarh_vr_flat_attach_reach_time);
 	float delay = G->time - G->vr_at_press;
 	float gap = qc::VR_AT_MountGap (self);
@@ -1581,8 +1558,7 @@ void VR_AT_ArrivalCheck (Ent self, Str xWhat)
 // vr_attach_test.qc:909
 void VR_AT_AnimFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_AnimFrame);
+	QCPP_FN (VR_AT_AnimFrame);
 	int p = G->self.ofs ();
 	float u = G->time - G->vr_at_t0;
 	float reach = qbi::cvar_hget (G->cvarh_vr_flat_attach_reach_time);
@@ -1711,8 +1687,7 @@ void VR_AT_AnimFrame ()
 // vr_attach_test.qc:1013
 void VR_AT_PersistSet ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_PersistSet);
+	QCPP_FN (VR_AT_PersistSet);
 	// (StartFrame runs the tests: self is whatever ran last, after a level change not the player)
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	const SelfScope selfScope {Ent (p)};
@@ -1751,8 +1726,7 @@ void VR_AT_PersistSet ()
 // vr_attach_test.qc:1046
 void VR_AT_PersistCheck ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_PersistCheck);
+	QCPP_FN (VR_AT_PersistCheck);
 	float t15 = F (77527); // (read before written on a path: the VM's slot)
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// (getHolsterWeapon reads self)
@@ -1810,8 +1784,7 @@ void VR_AT_PersistCheck ()
 // vr_attach_test.qc:1088
 float VR_AREC_Uid (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AREC_Uid);
+	QCPP_FN (VR_AREC_Uid);
 	float ternary, ternary_77501, ternary_77502, ternary_77503;
 	// float(float i) VR_AREC_Uid = { return i == 0 ? vr_arec_u0 : i == 1 ? vr_arec_u1 : i == 2 ? vr_arec_u2 : i == 3 ? vr_arec_u3 : vr_arec_u4; };
 	if (i == 0.0f)
@@ -1850,8 +1823,7 @@ float VR_AREC_Uid (float i)
 // vr_attach_test.qc:1089
 float VR_AREC_Dg (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AREC_Dg);
+	QCPP_FN (VR_AREC_Dg);
 	float ternary, ternary_77501, ternary_77502, ternary_77503;
 	// float(float i) VR_AREC_Dg = { return i == 0 ? vr_arec_d0 : i == 1 ? vr_arec_d1 : i == 2 ? vr_arec_d2 : i == 3 ? vr_arec_d3 : vr_arec_d4; };
 	if (i == 0.0f)
@@ -1890,8 +1862,7 @@ float VR_AREC_Dg (float i)
 // vr_attach_test.qc:1091
 void VR_AREC_Note (float i, float u, float d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AREC_Note);
+	QCPP_FN (VR_AREC_Note);
 	if (i == 0.0f)
 	{
 		G->vr_arec_u0 = u;
@@ -1923,8 +1894,7 @@ void VR_AREC_Note (float i, float u, float d)
 // vr_attach_test.qc:1104
 Ent VR_AREC_DaggerGun (Ent p, float xHand, float xSlot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AREC_DaggerGun);
+	QCPP_FN (VR_AREC_DaggerGun);
 	qc::VRGiveEntWeapon (p, xHand, WID_SWORD, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER), 0.0f);
 	int dg = qc::VRGetEntWeaponInst (p, xHand).ofs ();
 	qc::VRGiveEntWeapon (p, xHand, WID_NAILGUN, 0.0f, 24.0f);
@@ -1938,8 +1908,7 @@ Ent VR_AREC_DaggerGun (Ent p, float xHand, float xSlot)
 // vr_attach_test.qc:1116
 void VR_AREC_Set ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AREC_Set);
+	QCPP_FN (VR_AREC_Set);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	const SelfScope selfScope {Ent (p)};
 	bi::cvar_set (qstr::vr_attach_daggers, qstr::n1);
@@ -2010,8 +1979,7 @@ void VR_AREC_Set ()
 // vr_attach_test.qc:1176
 void VR_AREC_CheckGun (Ent r, float xSlot, Str xWhere)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AREC_CheckGun);
+	QCPP_FN (VR_AREC_CheckGun);
 	int t1 = I (77504); // (read before written on a path: the VM's slot)
 	int d = E (r)->wi_attach_inst.ofs ();
 	float t0 = r != G->world;
@@ -2058,8 +2026,7 @@ void VR_AREC_CheckGun (Ent r, float xSlot, Str xWhere)
 // vr_attach_test.qc:1185
 void VR_AREC_Check ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AREC_Check);
+	QCPP_FN (VR_AREC_Check);
 	float t1 = F (77505); // (read before written on a path: the VM's slot)
 	float t4 = F (77508); // (read before written on a path: the VM's slot)
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -2150,8 +2117,7 @@ void VR_AREC_Check ()
 // vr_attach_test.qc:1219
 void VR_AT_HolsterOne (Ent self, float xHs, float xWid, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_HolsterOne);
+	QCPP_FN (VR_AT_HolsterOne);
 	int p = self.ofs ();
 	qc::setHolsterWeapon (self, xHs, xWid);
 	qc::setHolsterWeaponModel (self, xHs, Str (QI (qc::WeaponIdToModel (xWid, 0.0f).bits ())));
@@ -2164,8 +2130,7 @@ void VR_AT_HolsterOne (Ent self, float xHs, float xWid, float xFlags)
 // vr_attach_test.qc:1230
 void VR_AT_HolsterSet ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_HolsterSet);
+	QCPP_FN (VR_AT_HolsterSet);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// (setHolsterWeapon reads self)
 	const SelfScope selfScope {Ent (p)};
@@ -2181,8 +2146,7 @@ void VR_AT_HolsterSet ()
 // vr_attach_test.qc:1256
 float VR_AT_EntNum (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AT_EntNum);
+	QCPP_FN (VR_AT_EntNum);
 	float n = 0.0f;
 	int f = G->world.ofs ();
 	while (frame.turn () && (f != e.ofs ()) && (n < 8192.0f))
@@ -2196,8 +2160,7 @@ float VR_AT_EntNum (Ent e)
 // vr_attach_test.qc:1266
 void VR_AttachMPTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AttachMPTest_Frame);
+	QCPP_FN (VR_AttachMPTest_Frame);
 	float t1 = F (77525); // (read before written on a path: the VM's slot)
 	float t2 = F (77526); // (read before written on a path: the VM's slot)
 	float t0;
@@ -2451,8 +2414,7 @@ float VR_ATG_Wid (float i)
 // vr_attach_test.qc:1403
 void VR_ATG_Give (Ent self, float i, float xOn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATG_Give);
+	QCPP_FN (VR_ATG_Give);
 	int p = self.ofs ();
 	qc::VR_EH_Give (self, qc::VR_ATG_Wid (i), 0.0f);
 	G->vr_at_rec = qc::VRGetEntWeaponInst (Ent (p), qk::cVR_MainHand);
@@ -2472,8 +2434,7 @@ void VR_ATG_Give (Ent self, float i, float xOn)
 // vr_attach_test.qc:1417
 void VR_ATG_Report (Ent self, Str xWhere)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATG_Report);
+	QCPP_FN (VR_ATG_Report);
 	bi::localcmd (
 	    bi::sprintf (qstr::echo_attachguns_mark_s_s_nl, xWhere, qc::VR_Attach_HandModel (self, qk::cVR_MainHand).bits ()));
 }
@@ -2481,8 +2442,7 @@ void VR_ATG_Report (Ent self, Str xWhere)
 // vr_attach_test.qc:1422
 void VR_ATG_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATG_Frame);
+	QCPP_FN (VR_ATG_Frame);
 	float t5;
 	float t0, t3;
 	int p = G->self.ofs ();
@@ -2782,8 +2742,7 @@ float VR_AER_Wid (float i)
 // vr_attach_test.qc:1654
 float VR_AER_Heavy ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AER_Heavy);
+	QCPP_FN (VR_AER_Heavy);
 	float wid = qc::VR_AER_Wid (G->vr_atg_i);
 	return (wid == WID_GRENADE_LAUNCHER) || (wid == WID_PROXIMITY_GUN) || (wid == WID_ROCKET_LAUNCHER);
 }
@@ -2791,8 +2750,7 @@ float VR_AER_Heavy ()
 // vr_attach_test.qc:1661
 void VR_AER_Fire (Ent self, float u, Ent r)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AER_Fire);
+	QCPP_FN (VR_AER_Fire);
 	int p = self.ofs ();
 	float want = u < qk::VR_AER_FOR;
 	if (want && (qc::VR_AER_Wid (G->vr_atg_i) == WID_REVOLVER))
@@ -2817,8 +2775,7 @@ void VR_AER_Fire (Ent self, float u, Ent r)
 // vr_attach_test.qc:1681
 void VR_AER_PhaseStart (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AER_PhaseStart);
+	QCPP_FN (VR_AER_PhaseStart);
 	G->vr_aer_n0 = G->vr_wfired_shots;
 	G->vr_aer_p0 = G->vr_wfired_propshots;
 	G->vr_aer_s0 = G->vr_lg_starts;
@@ -2831,8 +2788,7 @@ void VR_AER_PhaseStart (Ent self)
 // vr_attach_test.qc:1692
 void VR_AER_FrameSeen (float xFrame)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AER_FrameSeen);
+	QCPP_FN (VR_AER_FrameSeen);
 	if ((G->vr_aer_flast >= 0.0f) && (xFrame != G->vr_aer_flast))
 	{
 		G->vr_aer_fc = G->vr_aer_fc + 1.0f;

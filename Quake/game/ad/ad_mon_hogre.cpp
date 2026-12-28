@@ -231,7 +231,6 @@ constexpr game::StrImm progs_w_ogregl_mdl {68744}; // "progs/w_ogregl.mdl"
 constexpr game::StrImm was_blown_up_by_an_ogre {69223}; // " was blown up by an Ogre Hunter\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -433,8 +432,7 @@ static void ad_hogre_smash11_act (Ent)
 // ad/ad_mon_hogre.qc:186
 void ad_hogre_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogre_melee);
+	QCPP_FN (ad_hogre_melee);
 	self.set (&qfields::lip, qbi::random ());
 	if ((self->lip < 0.200000003f) && (G->ad_skill > qk::ad_SKILL_NORMAL))
 	{
@@ -482,8 +480,7 @@ static void ad_hogre_shoot3_act (Ent self)
 // ad/ad_mon_hogre.qc:258
 void ad_hogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogre_pain);
+	QCPP_FN (ad_hogre_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -568,8 +565,7 @@ static void ad_hogre_dieB3_act (Ent)
 // ad/ad_mon_hogre.qc:347
 void ad_hogre_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogre_die);
+	QCPP_FN (ad_hogre_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -592,8 +588,7 @@ void ad_hogre_die ()
 // ad/ad_mon_hogre.qc:362
 void ad_hogre_sound (Ent self, float ad_soundtype)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogre_sound);
+	QCPP_FN (ad_hogre_sound);
 	if (ad_soundtype == 1.0f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
@@ -618,8 +613,7 @@ void ad_hogre_sound (Ent self, float ad_soundtype)
 // ad/ad_mon_hogre.qc:394
 void ad_hogre_wakeup1 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogre_wakeup1);
+	QCPP_FN (ad_hogre_wakeup1);
 	// More over head swing than thrust
 	if (qbi::random () < 0.699999988f)
 	{
@@ -632,8 +626,7 @@ void ad_hogre_wakeup1 ()
 // ad/ad_mon_hogre.qc:410
 void ad_monster_hogre ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_hogre);
+	QCPP_FN (ad_monster_hogre);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

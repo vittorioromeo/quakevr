@@ -53,8 +53,7 @@ namespace qc
 // rogue_earthq.qc:9
 void earthquake_rumble (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::earthquake_rumble);
+	QCPP_FN (earthquake_rumble);
 	if (self->attack_finished < G->time)
 	{
 		qc::stop_earthquake (self);
@@ -72,8 +71,7 @@ void earthquake_rumble (Ent self)
 // rogue_earthq.qc:21
 void start_earthquake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::start_earthquake);
+	QCPP_FN (start_earthquake);
 	G->earthquake_active = 1.0f;
 	if ((float)((int)self->spawnflags & (int)qk::EQ_RANDOM) != 0.0f)
 	{
@@ -89,8 +87,7 @@ void start_earthquake (Ent self)
 // rogue_earthq.qc:31
 void stop_earthquake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::stop_earthquake);
+	QCPP_FN (stop_earthquake);
 	G->earthquake_active = 0.0f;
 	self.set (&qfields::think, game::Fn (fnum::start_earthquake));
 	if ((float)((int)self->spawnflags & (int)qk::EQ_RANDOM) != 0.0f)
@@ -117,8 +114,7 @@ can vary between -20 and +20, a range of 40.
 // rogue_earthq.qc:54
 void earthquake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::earthquake);
+	QCPP_FN (earthquake);
 	if (!QI (self->delay))
 	{
 		self.set (&qfields::delay, 20.0f);
@@ -143,8 +139,7 @@ void earthquake (Ent self)
 // rogue_earthq.qc:76
 void earthquake_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::earthquake_touch);
+	QCPP_FN (earthquake_touch);
 	if (self->delay != 0.0f)
 	{
 		if (self->attack_finished < G->time)
@@ -197,8 +192,7 @@ can vary between -20 and +20, a range of 40.
 // rogue_earthq.qc:119
 void trigger_earthquake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_earthquake);
+	QCPP_FN (trigger_earthquake);
 	bi::precache_sound (
 	    Str (QI (qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).bits ())));
 	if (!QI (self->weapon))
@@ -219,8 +213,7 @@ void trigger_earthquake (Ent self)
 // rogue_earthq.qc:140
 void kill_earthquake ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::kill_earthquake);
+	QCPP_FN (kill_earthquake);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -239,8 +232,7 @@ Trigger to kill the level-wide earthquake.
 // rogue_earthq.qc:158
 void trigger_earthquake_kill (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_earthquake_kill);
+	QCPP_FN (trigger_earthquake_kill);
 	self.set (&qfields::touch, G->kill_earthquake);
 	qc::InitTrigger (self);
 }

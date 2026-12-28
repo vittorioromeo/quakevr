@@ -106,8 +106,7 @@ float VR_AGSN_Combat (float c)
 // vr_armedgrunt_second_test.qc:24
 void VR_AGSN_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSN_Frame);
+	QCPP_FN (VR_AGSN_Frame);
 	float t2 = F (77521); // (read before written on a path: the VM's slot)
 	float t0;
 	int t1;

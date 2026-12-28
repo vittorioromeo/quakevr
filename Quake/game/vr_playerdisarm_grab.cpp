@@ -43,7 +43,6 @@ constexpr game::StrImm s_s_s_hand_g_taken {72010}; // "%s's %s (hand %g) taken b
 constexpr game::StrImm slipped_off_1f_units_from_it {72013}; // "slipped off, %.1f units from it"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -54,8 +53,7 @@ namespace qc
 // vr_playerdisarm_grab.qc:17
 void VR_PDG_Log (game::Str s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_Log);
+	QCPP_FN (VR_PDG_Log);
 	// void(string s) VR_PDG_Log = { dprint(sprintf("pdisarm: %s\n", s)); };
 	bi::dprint (bi::sprintf (qstr::pdisarm_s_nl, s));
 }
@@ -63,8 +61,7 @@ void VR_PDG_Log (game::Str s)
 // vr_playerdisarm_grab.qc:22
 float VR_PDG_Gap (Ent v, float vh, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_Gap);
+	QCPP_FN (VR_PDG_Gap);
 	float ok;
 	// (VR_Melee_Line's helpers read self)
 	{
@@ -92,8 +89,7 @@ float VR_PDG_Gap (Ent v, float vh, glm::vec3 at)
 // vr_playerdisarm_grab.qc:44
 void VR_PDG_End (Ent pl, game::Str why)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_End);
+	QCPP_FN (VR_PDG_End);
 	if (QI (QCPP_SNE (why, qstr::empty)))
 	{
 		float t0 = E (pl)->vr_pdg_of.bits ();
@@ -109,8 +105,7 @@ void VR_PDG_End (Ent pl, game::Str why)
 // vr_playerdisarm_grab.qc:57
 float VR_PDG_Try (Ent pl, float h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_Try);
+	QCPP_FN (VR_PDG_Try);
 	float t2 = F (87451); // (read before written on a path: the VM's slot)
 	float m2u = qc::VRMetersToUnits ();
 	float reach = (qbi::cvar_hget (G->cvarh_vr_player_disarm_reach) * 0.00999999978f) * m2u;
@@ -198,8 +193,7 @@ float VR_PDG_Try (Ent pl, float h)
 // vr_playerdisarm_grab.qc:120
 void VR_PDG_Hold (Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_Hold);
+	QCPP_FN (VR_PDG_Hold);
 	float t5 = F (77534); // (read before written on a path: the VM's slot)
 	int v = E (pl)->vr_pdg_of.ofs ();
 	float h = E (pl)->vr_pdg_hand;
@@ -268,8 +262,7 @@ void VR_PDG_Hold (Ent pl)
 // vr_playerdisarm_grab.qc:166
 void VR_PDG_Frame (Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDG_Frame);
+	QCPP_FN (VR_PDG_Frame);
 	if (!qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp) || !qbi::cvar_hget (G->cvarh_vr_player_disarm_grab) ||
 	    !(float)((int)E (pl)->flags & (int)qk::FL_CLIENT))
 	{

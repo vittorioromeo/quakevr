@@ -30,7 +30,6 @@ constexpr game::StrImm monster_fish {53523}; // "monster_fish"
 constexpr game::StrImm progs_fish_mdl {55471}; // "progs/fish.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -40,8 +39,7 @@ namespace qc
 // honey_mon_fish.qc:2
 void fish_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fish_start);
+	QCPP_FN (fish_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

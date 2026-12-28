@@ -206,8 +206,7 @@ namespace qc
 // vr_ad_test.qc:22
 Ent AD_TestSpawn (Str xClass, game::Fn xSpawn, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TestSpawn);
+	QCPP_FN (AD_TestSpawn);
 	int os = G->self.ofs ();
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, xClass);
@@ -221,8 +220,7 @@ Ent AD_TestSpawn (Str xClass, game::Fn xSpawn, glm::vec3 xAt)
 // vr_ad_test.qc:35
 void AD_TestTouch (Ent e, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TestTouch);
+	QCPP_FN (AD_TestTouch);
 	int os = G->self.ofs ();
 	int oo = G->other.ofs ();
 	G->self = e;
@@ -241,8 +239,7 @@ void AD_TestPelletPain (Ent, Ent, float)
 // vr_ad_test.qc:48
 void AD_TestPelletReport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TestPelletReport);
+	QCPP_FN (AD_TestPelletReport);
 	bi::bprint (bi::sprintf (qstr::adhits_wid_g_distance_g_damage,
 	                         self->weapon,
 	                         self->speed,
@@ -255,8 +252,7 @@ void AD_TestPelletReport (Ent self)
 // vr_ad_test.qc:57
 void AD_MenuAmmoReport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_MenuAmmoReport);
+	QCPP_FN (AD_MenuAmmoReport);
 	int box = self->enemy.ofs ();
 	bi::bprint (bi::sprintf (qstr::admenu_ammo_kind_g_big_g,
 	                         self->weapon,
@@ -272,8 +268,7 @@ void AD_MenuAmmoReport (Ent self)
 // vr_ad_test.qc:74
 void AD_HealthItemsTest (float request, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HealthItemsTest);
+	QCPP_FN (AD_HealthItemsTest);
 	int os = G->self.ofs ();
 	int oo = G->other.ofs ();
 	if (request == 142.0f)
@@ -375,8 +370,7 @@ void AD_HealthItemsTest (float request, Ent p)
 // vr_ad_test.qc:148
 void AD_BuiltinsCheck (Str xWhat, float xOk, Str xDetail)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BuiltinsCheck);
+	QCPP_FN (AD_BuiltinsCheck);
 	int ternary;
 	if (xOk != 0.0f)
 	{
@@ -400,8 +394,7 @@ void AD_BuiltinsCheck (Str xWhat, float xOk, Str xDetail)
 // vr_ad_test.qc:154
 void AD_BuiltinsCheckF (Str xWhat, float xGot, float xWant)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BuiltinsCheckF);
+	QCPP_FN (AD_BuiltinsCheckF);
 	float t0 = xGot == xWant;
 	bi::sprintf (qstr::g_want_g, xGot, xWant);
 	qc::AD_BuiltinsCheck (xWhat, t0, Str (QI (F (OFS_RETURN))));
@@ -410,8 +403,7 @@ void AD_BuiltinsCheckF (Str xWhat, float xGot, float xWant)
 // vr_ad_test.qc:160
 Str AD_BuiltinsSurface (Str xWhat, glm::vec3 xFrom, glm::vec3 xDir, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BuiltinsSurface);
+	QCPP_FN (AD_BuiltinsSurface);
 	bi::traceline (xFrom, xFrom + (xDir * 4096.0f), 1.0f, p);
 	float s = bi::getsurfacenearpoint (G->world, G->trace_endpos);
 	int tex = bi::getsurfacetexture (G->world, s).id ();
@@ -433,16 +425,14 @@ Str AD_BuiltinsSurface (Str xWhat, glm::vec3 xFrom, glm::vec3 xDir, Ent p)
 // vr_ad_test.qc:173
 float AD_BuiltinsShift (float xNumber, float xQuantity)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BuiltinsShift);
+	QCPP_FN (AD_BuiltinsShift);
 	return bi::bitshift (xNumber, xQuantity);
 }
 
 // vr_ad_test.qc:178
 void AD_BuiltinsTest (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BuiltinsTest);
+	QCPP_FN (AD_BuiltinsTest);
 	float t0;
 	G->vr_adb_fail = 0.0f;
 	G->vr_adb_pass = 0.0f;
@@ -520,8 +510,7 @@ void AD_BuiltinsTest (Ent p)
 // vr_ad_test.qc:237
 void AD_RulesTest (float request, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_RulesTest);
+	QCPP_FN (AD_RulesTest);
 	float t0, t1, t3, t4;
 	// AD's health vials and gems
 	if ((request >= 142.0f) && (request <= 144.0f))

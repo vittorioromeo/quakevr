@@ -103,7 +103,6 @@ constexpr game::StrImm weapons_ssg1_wav {67737}; // "weapons/ssg1.wav"
 constexpr game::StrImm weapons_ssg2_wav {67738}; // "weapons/ssg2.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -114,8 +113,7 @@ namespace qc
 // ad/ad_weapons.qc:53
 void ad_forceweaponswitch (float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_forceweaponswitch);
+	QCPP_FN (ad_forceweaponswitch);
 	const Ent self = game::self ();
 	float ad_nextweap = qc::ad_W_BestWeapon (G->self);
 	if (self->weapon != ad_nextweap)
@@ -128,8 +126,7 @@ void ad_forceweaponswitch (float)
 // ad/ad_weapons.qc:69
 void ad_W_FireAxe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_FireAxe);
+	QCPP_FN (ad_W_FireAxe);
 	float ad_axedmg = F (77240); // (read before written on a path: the VM's slot)
 	glm::vec3 ad_org;
 	// Player forward angle
@@ -277,8 +274,7 @@ void ad_W_FireAxe ()
 // ad/ad_weapons.qc:178
 void ad_ClearMultiDamage ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClearMultiDamage);
+	QCPP_FN (ad_ClearMultiDamage);
 	G->ad_multi_ent = G->world;
 	G->ad_multi_damage = 0.0f;
 }
@@ -286,8 +282,7 @@ void ad_ClearMultiDamage ()
 // ad/ad_weapons.qc:185
 void ad_ApplyMultiDamage ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ApplyMultiDamage);
+	QCPP_FN (ad_ApplyMultiDamage);
 	if (!G->ad_multi_ent)
 	{
 		return;
@@ -305,8 +300,7 @@ void ad_ApplyMultiDamage ()
 // ad/ad_weapons.qc:204
 void ad_AddMultiDamage (Ent ad_hit, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_AddMultiDamage);
+	QCPP_FN (ad_AddMultiDamage);
 	if (!ad_hit)
 	{
 		return;
@@ -324,8 +318,7 @@ void ad_AddMultiDamage (Ent ad_hit, float ad_damage)
 // ad/ad_weapons.qc:217
 void ad_MarkAttack (glm::vec3 ad_org, float ad_marker_time)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_MarkAttack);
+	QCPP_FN (ad_MarkAttack);
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -341,8 +334,7 @@ void ad_MarkAttack (glm::vec3 ad_org, float ad_marker_time)
 // ad/ad_weapons.qc:232
 void ad_TraceAttack (float ad_damage, glm::vec3 ad_dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_TraceAttack);
+	QCPP_FN (ad_TraceAttack);
 	float t90 = qc::ad_crandom ();
 	glm::vec3 v0 = ad_dir + (G->v_up * t90);
 	float t91 = qc::ad_crandom ();
@@ -388,8 +380,7 @@ void ad_TraceAttack (float ad_damage, glm::vec3 ad_dir)
 // ad/ad_weapons.qc:272
 void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FireBullets);
+	QCPP_FN (ad_FireBullets);
 	glm::vec3 ad_src, ad_dir, v0;
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -442,8 +433,7 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 // ad/ad_weapons.qc:313
 void ad_W_FireShotgun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_FireShotgun);
+	QCPP_FN (ad_W_FireShotgun);
 	glm::vec3 ad_spread_pat;
 	if (E (G->self)->ad_attack_finished > G->time)
 	{
@@ -493,8 +483,7 @@ void ad_W_FireShotgun ()
 // ad/ad_weapons.qc:352
 void ad_W_FireSuperShotgun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_FireSuperShotgun);
+	QCPP_FN (ad_W_FireSuperShotgun);
 	float ad_ssg_qty;
 	glm::vec3 ad_spread_pat;
 	if (E (G->self)->ad_attack_finished > G->time)
@@ -570,8 +559,7 @@ void ad_W_FireSuperShotgun ()
 // ad/ad_weapons.qc:418
 void ad_W_FireSpikes (float, float ad_ox)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_FireSpikes);
+	QCPP_FN (ad_W_FireSpikes);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, ad_dir;
@@ -618,8 +606,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 // ad/ad_weapons.qc:469
 void ad_W_FireGrenade ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_FireGrenade);
+	QCPP_FN (ad_W_FireGrenade);
 	const Ent self = game::self ();
 	glm::vec3 ad_dir;
 	if (self->ad_attack_finished > G->time)
@@ -669,8 +656,7 @@ void ad_W_FireGrenade ()
 // ad/ad_weapons.qc:504
 void ad_W_FireRocket ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_FireRocket);
+	QCPP_FN (ad_W_FireRocket);
 	const Ent self = game::self ();
 	glm::vec3 ad_dir;
 	if (self->ad_attack_finished > G->time)
@@ -707,8 +693,7 @@ void ad_W_FireRocket ()
 // ad/ad_weapons.qc:533
 void ad_W_FirePlasma ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_FirePlasma);
+	QCPP_FN (ad_W_FirePlasma);
 	glm::vec3 ad_dir;
 	if (E (G->self)->ad_attack_finished > G->time)
 	{
@@ -758,8 +743,7 @@ void ad_W_FirePlasma ()
 // ad/ad_weapons.qc:592
 void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, Ent ad_lsource, float ad_ldamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_LightningDamage);
+	QCPP_FN (ad_LightningDamage);
 	float ad_lighthit = 0.0f;
 	float ad_loffset = 8.0f;
 	// QVR: a bolt into water electrifies its surface (weapons.qc)
@@ -851,8 +835,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, Ent ad_lsour
 // ad/ad_weapons.qc:675
 void ad_LightningReflection (glm::vec3 ad_lstart, Ent ad_lsource, float ad_ldamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_LightningReflection);
+	QCPP_FN (ad_LightningReflection);
 	glm::vec3 ad_lfinish = ad_lstart + qc::ad_vecrand (0.0f, 1000.0f, 1.0f);
 	bi::traceline (ad_lstart, ad_lfinish, 0.0f, ad_lsource);
 	if (qbi::random () < 0.5f)
@@ -877,8 +860,7 @@ void ad_LightningReflection (glm::vec3 ad_lstart, Ent ad_lsource, float ad_ldama
 // ad/ad_weapons.qc:711
 void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, Ent ad_from, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayerLightningDamage);
+	QCPP_FN (ad_PlayerLightningDamage);
 	glm::vec3 ad_f = ad_p2 - ad_p1;
 	qbi::normalize (ad_f);
 	ad_f.x = 0.0f - ad_f.y;
@@ -947,8 +929,7 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, Ent ad_from, fl
 // ad/ad_weapons.qc:800
 void ad_W_FireLightning ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_FireLightning);
+	QCPP_FN (ad_W_FireLightning);
 	if (E (G->self)->ammo_cells < 1.0f)
 	{
 		qc::ad_forceweaponswitch (0.200000003f);
@@ -998,8 +979,7 @@ void ad_W_FireLightning ()
 // ad/ad_weapons.qc:872
 void ad_W_SetCurrentAmmo (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_SetCurrentAmmo);
+	QCPP_FN (ad_W_SetCurrentAmmo);
 	if (qc::VR_AD_SetCurrentAmmo (ad_targ) != 0.0f)
 	{
 		return;
@@ -1124,8 +1104,7 @@ void ad_W_SetCurrentAmmo (Ent ad_targ)
 // ad/ad_weapons.qc:950
 float ad_W_BestWeapon (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_BestWeapon);
+	QCPP_FN (ad_W_BestWeapon);
 	if (((E (ad_targ)->waterlevel < 2.0f) && (E (ad_targ)->ammo_cells > 0.0f)) &&
 	    (float)((int)E (ad_targ)->items & (int)qk::IT_LIGHTNING))
 	{
@@ -1157,8 +1136,7 @@ float ad_W_BestWeapon (Ent ad_targ)
 // ad/ad_weapons.qc:969
 float ad_W_CheckNoAmmo (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_CheckNoAmmo);
+	QCPP_FN (ad_W_CheckNoAmmo);
 	if (E (ad_targ)->currentammo > 0.0f)
 	{
 		return 1.0f;
@@ -1175,8 +1153,7 @@ float ad_W_CheckNoAmmo (Ent ad_targ)
 // ad/ad_weapons.qc:984
 void ad_W_Attack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_Attack);
+	QCPP_FN (ad_W_Attack);
 	// intermission or finale
 	if (G->ad_intermission_running > 0.0f)
 	{
@@ -1288,8 +1265,7 @@ void ad_W_Attack ()
 // ad/ad_weapons.qc:1038
 void ad_W_ChangeWeapon (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_ChangeWeapon);
+	QCPP_FN (ad_W_ChangeWeapon);
 	[[maybe_unused]] float ad_it;
 	float ad_fl = F (77245); // (read before written on a path: the VM's slot)
 	// intermission or finale
@@ -1418,8 +1394,7 @@ void ad_W_ChangeWeapon (Ent ad_targ)
 // ad/ad_weapons.qc:1103
 void ad_CycleWeaponCommand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CycleWeaponCommand);
+	QCPP_FN (ad_CycleWeaponCommand);
 	const Ent self = game::self ();
 	float ad_am, t1;
 	int t0;
@@ -1541,8 +1516,7 @@ void ad_CycleWeaponCommand ()
 // ad/ad_weapons.qc:1172
 void ad_CycleWeaponReverseCommand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CycleWeaponReverseCommand);
+	QCPP_FN (ad_CycleWeaponReverseCommand);
 	const Ent self = game::self ();
 	float ad_am, t1;
 	int t0;
@@ -1664,8 +1638,7 @@ void ad_CycleWeaponReverseCommand ()
 // ad/ad_weapons.qc:1241
 void ad_W_WeaponFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_WeaponFrame);
+	QCPP_FN (ad_W_WeaponFrame);
 	qc::ad_ImpulseCommands ();
 	if (G->time < E (G->self)->ad_attack_finished)
 	{

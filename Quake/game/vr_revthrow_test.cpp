@@ -60,7 +60,6 @@ constexpr game::StrImm tune_vr_throw_point_rev_pole {60353}; // "tune vr_throw_p
 constexpr game::StrImm upright_every_throw_as_a_reversed {60366}; // "upright, every throw as a reversed one with both lenienci..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -71,8 +70,7 @@ namespace qc
 // vr_revthrow_test.qc:33
 float VR_RT_PoleFor (float xPass)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_PoleFor);
+	QCPP_FN (VR_RT_PoleFor);
 	float ternary;
 	if (xPass == 1.0f)
 	{
@@ -86,8 +84,7 @@ float VR_RT_PoleFor (float xPass)
 // vr_revthrow_test.qc:40
 void VR_RT_Tune (float xPass)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Tune);
+	QCPP_FN (VR_RT_Tune);
 	float t1 = qc::VR_RT_PoleFor (xPass);
 	bi::localcmd (bi::sprintf (qstr::tune_vr_throw_point_rev_pole, t1, xPass == 1.0f ? 0.0f : G->vr_rt_keepb));
 }
@@ -95,8 +92,7 @@ void VR_RT_Tune (float xPass)
 // vr_revthrow_test.qc:46
 void VR_RT_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Begin);
+	QCPP_FN (VR_RT_Begin);
 	qc::VR_Test_BeginFlags (qstr::revthrow, qk::VR_TEST_LOUD);
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	F (OFS_PARM0) = G->cvarh_vr_throw_point_rev_pole;
@@ -116,8 +112,7 @@ void VR_RT_Begin ()
 // vr_revthrow_test.qc:61
 float VR_RT_Angle (glm::vec3 a, glm::vec3 b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Angle);
+	QCPP_FN (VR_RT_Angle);
 	glm::vec3 c;
 	c.x = (a.y * b.z) - (a.z * b.y);
 	c.y = (a.z * b.x) - (a.x * b.z);
@@ -128,8 +123,7 @@ float VR_RT_Angle (glm::vec3 a, glm::vec3 b)
 // vr_revthrow_test.qc:71
 glm::vec3 VR_RT_Line (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Line);
+	QCPP_FN (VR_RT_Line);
 	QSETV (OFS_RETURN, qc::weaponmuzzle (w));
 	return qbi::normalize (QV (OFS_RETURN) - E (w)->origin);
 }
@@ -137,8 +131,7 @@ glm::vec3 VR_RT_Line (Ent w)
 // vr_revthrow_test.qc:77
 float VR_RT_Kind (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Kind);
+	QCPP_FN (VR_RT_Kind);
 	float ternary;
 	if (i < qk::VR_RT_SPEARS)
 	{
@@ -157,8 +150,7 @@ float VR_RT_Kind (float i)
 // vr_revthrow_test.qc:86
 void VR_RT_Throw (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Throw);
+	QCPP_FN (VR_RT_Throw);
 	float rate, speed, ternary_77516, ternary_77517;
 	int t0;
 	int p = self.ofs ();
@@ -222,8 +214,7 @@ void VR_RT_Throw (Ent self)
 // vr_revthrow_test.qc:128
 void VR_RT_Sum (float xPass, float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Sum);
+	QCPP_FN (VR_RT_Sum);
 	float t1 = F (85777); // (read before written on a path: the VM's slot)
 	float ternary;
 	G->vr_rt_sumstuck = 0.0f;
@@ -267,8 +258,7 @@ void VR_RT_Sum (float xPass, float xKind)
 // vr_revthrow_test.qc:145
 void VR_RT_Report ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Report);
+	QCPP_FN (VR_RT_Report);
 	qc::VR_RT_Sum (0.0f, 0.0f);
 	float spOk = G->vr_rt_sumok;
 	float spAng = G->vr_rt_sumang;
@@ -324,8 +314,7 @@ void VR_RT_Report ()
 // vr_revthrow_test.qc:179
 void VR_RT_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Frame);
+	QCPP_FN (VR_RT_Frame);
 	float t1 = F (77511); // (read before written on a path: the VM's slot)
 	float t0;
 	float t = G->time - G->vr_et_t0;

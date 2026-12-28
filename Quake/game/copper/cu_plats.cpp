@@ -128,8 +128,7 @@ namespace qc
 // copper/cu_plats.qc:16
 float cu_plat_try_find_trigger (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_try_find_trigger);
+	QCPP_FN (cu_plat_try_find_trigger);
 	int cu_t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	if (!cu_t)
 	{
@@ -156,8 +155,7 @@ float cu_plat_try_find_trigger (Ent self)
 // copper/cu_plats.qc:44
 void cu_plat_spawn_inside_trigger (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_spawn_inside_trigger);
+	QCPP_FN (cu_plat_spawn_inside_trigger);
 	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
 	{
 		bi::dprint (qstr::overriding_plat_trigger_nl);
@@ -204,8 +202,7 @@ void cu_plat_spawn_inside_trigger (Ent self)
 // copper/cu_plats.qc:95
 void cu_plat_hit_top ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_hit_top);
+	QCPP_FN (cu_plat_hit_top);
 	const Ent self = game::self ();
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_TOP);
@@ -217,8 +214,7 @@ void cu_plat_hit_top ()
 // copper/cu_plats.qc:104
 void cu_plat_hit_bottom ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_hit_bottom);
+	QCPP_FN (cu_plat_hit_bottom);
 	const Ent self = game::self ();
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
@@ -228,8 +224,7 @@ void cu_plat_hit_bottom ()
 // copper/cu_plats.qc:111
 void cu_plat_go_down ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_go_down);
+	QCPP_FN (cu_plat_go_down);
 	const Ent self = game::self ();
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_DOWN);
@@ -240,8 +235,7 @@ void cu_plat_go_down ()
 // copper/cu_plats.qc:119
 void cu_plat_go_up ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_go_up);
+	QCPP_FN (cu_plat_go_up);
 	const Ent self = game::self ();
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_UP);
@@ -252,8 +246,7 @@ void cu_plat_go_up ()
 // copper/cu_plats.qc:137
 float cu_plat_can_go ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_can_go);
+	QCPP_FN (cu_plat_can_go);
 	const Ent self = game::self ();
 	if (!QI (G->coop))
 	{
@@ -280,8 +273,7 @@ float cu_plat_can_go ()
 // copper/cu_plats.qc:162
 float cu_plat_check_other_clients ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_check_other_clients);
+	QCPP_FN (cu_plat_check_other_clients);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_cl = 0.0f;
 	int cu_pl = G->world.ofs ();
@@ -331,8 +323,7 @@ float cu_plat_check_other_clients ()
 // copper/cu_plats.qc:192
 void cu_plat_center_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_center_touch);
+	QCPP_FN (cu_plat_center_touch);
 	const Ent self = game::self ();
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -372,8 +363,7 @@ void cu_plat_trigger_use ()
 // copper/cu_plats.qc:223
 void cu_plat_crush ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_crush);
+	QCPP_FN (cu_plat_crush);
 	// QVR: lift shafts kept clear (vr_copper_bridge.qc)
 	qc::VR_CU_ShaftBlocked (G->other);
 	if (E (G->self)->dmg != 0.0f)
@@ -396,8 +386,7 @@ void cu_plat_crush ()
 // copper/cu_plats.qc:238
 void cu_plat_force (Ent cu_p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_force);
+	QCPP_FN (cu_plat_force);
 	if ((float)((int)E (cu_p)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		return;
@@ -413,8 +402,7 @@ void cu_plat_force (Ent cu_p)
 // copper/cu_plats.qc:247
 void cu_plat_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_use);
+	QCPP_FN (cu_plat_use);
 	const Ent self = game::self ();
 	self.set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
 	if (self->state != qk::STATE_UP)
@@ -427,8 +415,7 @@ void cu_plat_use ()
 // copper/cu_plats.qc:255
 void cu_plat_lock (Ent self, float cu_unlock)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_lock);
+	QCPP_FN (cu_plat_lock);
 	if (cu_unlock != 0.0f)
 	{
 		self->cu_trigger_field.set (&qfields::touch, game::Fn (fnum::cu_plat_center_touch));
@@ -447,8 +434,7 @@ void cu_plat_lock (Ent self, float cu_unlock)
 // copper/cu_plats.qc:272
 void cu_plat_finalize (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_plat_finalize);
+	QCPP_FN (cu_plat_finalize);
 	// the "start moving" trigger
 	qc::cu_plat_spawn_inside_trigger (self);
 	if (QCPP_SNE (self->targetname, G->cu_string_null) && !qc::cu_door_getslocked (self))
@@ -484,8 +470,7 @@ Alt Target Pattern: 'target' upon rising, 'target2' upon reaching top, 'target3'
 // copper/cu_plats.qc:342
 void cu_func_plat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_plat);
+	QCPP_FN (cu_func_plat);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -577,8 +562,7 @@ void cu_func_plat (Ent self)
 // copper/cu_plats.qc:432
 void cu_train_sounds (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_train_sounds);
+	QCPP_FN (cu_train_sounds);
 	if (self->sounds == 0.0f)
 	{
 		if (QCPP_SNOT (self->noise))
@@ -611,8 +595,7 @@ void cu_train_sounds (Ent self)
 // copper/cu_plats.qc:480
 void cu_flytrain_ghost_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_flytrain_ghost_die);
+	QCPP_FN (cu_flytrain_ghost_die);
 	const Ent self = game::self ();
 	if (E (self->owner)->cu_th_melee)
 	{
@@ -628,8 +611,7 @@ void cu_flytrain_ghost_die ()
 // copper/cu_plats.qc:489
 void cu_flytrain_ghost_resume ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_flytrain_ghost_resume);
+	QCPP_FN (cu_flytrain_ghost_resume);
 	// already deactivated
 	if (E (G->self)->state == qk::cu_STATE_OFF)
 	{
@@ -649,8 +631,7 @@ void cu_flytrain_ghost_resume ()
 // copper/cu_plats.qc:500
 void cu_flytrain_ghost_blocked (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_flytrain_ghost_blocked);
+	QCPP_FN (cu_flytrain_ghost_blocked);
 	// already deactivated
 	if (self->state == qk::cu_STATE_OFF)
 	{
@@ -664,8 +645,7 @@ void cu_flytrain_ghost_blocked (Ent self)
 // copper/cu_plats.qc:510
 void cu_flytrain_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_flytrain_blocked);
+	QCPP_FN (cu_flytrain_blocked);
 	if (E (E (G->self)->cu_buddy)->state == qk::cu_STATE_ON)
 	{
 		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_flytrain_ghost_blocked), Ent (QI (E (G->self)->cu_buddy.bits ())));
@@ -681,8 +661,7 @@ void cu_flytrain_blocked ()
 // copper/cu_plats.qc:521
 void cu_flytrain_killed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_flytrain_killed);
+	QCPP_FN (cu_flytrain_killed);
 	const Ent self = game::self ();
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
@@ -696,8 +675,7 @@ void cu_flytrain_killed ()
 // copper/cu_plats.qc:529
 void cu_flytrain_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_flytrain_think);
+	QCPP_FN (cu_flytrain_think);
 	int t0;
 	glm::vec3 cu_ang = QV (77400); // (read before written on a path: the VM's slot)
 	self.set (&qfields::takedamage, E (self->cu_buddy)->takedamage);
@@ -732,8 +710,7 @@ void cu_flytrain_think (Ent self)
 // copper/cu_plats.qc:563
 void cu_flytrain_init (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_flytrain_init);
+	QCPP_FN (cu_flytrain_init);
 	bi::setorigin (self, E (self->cu_buddy)->origin - self->movedir);
 	self.set (&qfields::think, game::Fn (fnum::cu_flytrain_think));
 	qc::cu_flytrain_think (self);
@@ -742,8 +719,7 @@ void cu_flytrain_init (Ent self)
 // copper/cu_plats.qc:570
 void cu_flytrain_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_flytrain_setup);
+	QCPP_FN (cu_flytrain_setup);
 	const Ent self = game::self ();
 	int t0;
 	self.set (&qfields::cu_buddy, bi::spawn ());
@@ -830,8 +806,7 @@ Alt Target Pattern: 'target' selects path start, 'target2' on each pathcorner ar
 // copper/cu_plats.qc:662
 void cu_func_flytrain ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_flytrain);
+	QCPP_FN (cu_func_flytrain);
 	const Ent self = game::self ();
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -862,8 +837,7 @@ Alt Target Pattern: 'target' selects path start, 'target2' on each pathcorner ar
 // copper/cu_plats.qc:696
 void cu_func_flytrain_point ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_flytrain_point);
+	QCPP_FN (cu_func_flytrain_point);
 	const Ent self = game::self ();
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -880,8 +854,7 @@ void cu_func_flytrain_point ()
 // copper/cu_plats.qc:711
 void cu_train_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_train_blocked);
+	QCPP_FN (cu_train_blocked);
 	// QVR: lift shafts kept clear (vr_copper_bridge.qc)
 	qc::VR_CU_ShaftBlocked (G->other);
 	if (G->time < E (G->self)->cu_attack_finished)
@@ -895,8 +868,7 @@ void cu_train_blocked ()
 // copper/cu_plats.qc:720
 void cu_train_killed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_train_killed);
+	QCPP_FN (cu_train_killed);
 	if ((float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		return;
@@ -909,8 +881,7 @@ void cu_train_killed ()
 // copper/cu_plats.qc:728
 void cu_train_lock (Ent self, float cu_unlock)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_train_lock);
+	QCPP_FN (cu_train_lock);
 	if (cu_unlock != 0.0f)
 	{
 		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, qk::cu_CFL_LOCKED));
@@ -929,8 +900,7 @@ void cu_train_lock (Ent self, float cu_unlock)
 // copper/cu_plats.qc:746
 void cu_train_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_train_off);
+	QCPP_FN (cu_train_off);
 	self.set (&qfields::state, qk::cu_STATE_OFF);
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
@@ -946,8 +916,7 @@ void cu_train_off (Ent self)
 // copper/cu_plats.qc:756
 void cu_train_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_train_on);
+	QCPP_FN (cu_train_on);
 	self.set (&qfields::state, qk::cu_STATE_ON);
 	if (self->max_health && !(float)((int)self->spawnflags & (int)qk::cu_TRAIN_TOGGLE))
 	{
@@ -958,8 +927,7 @@ void cu_train_on (Ent self)
 // copper/cu_plats.qc:763
 void cu_train_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_train_use);
+	QCPP_FN (cu_train_use);
 	// .enemy is used so we store activating player here
 	game::self ().set (&qfields::aiment, G->cu_activator);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_TRAIN_TOGGLE) &&
@@ -997,8 +965,7 @@ void cu_train_use ()
 // copper/cu_plats.qc:793
 void cu_train_wait ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_train_wait);
+	QCPP_FN (cu_train_wait);
 	int cu_corner = E (G->self)->enemy.ofs ();
 	if (E (cu_corner)->wait != 0.0f)
 	{
@@ -1044,8 +1011,7 @@ void cu_train_wait ()
 // copper/cu_plats.qc:835
 void cu_train_next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_train_next);
+	QCPP_FN (cu_train_next);
 	float cu_dspeed, cu_segs;
 	int cu_ctrl = I (77413); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1166,8 +1132,7 @@ void cu_train_next ()
 // copper/cu_plats.qc:913
 void cu_func_train_find ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_train_find);
+	QCPP_FN (cu_func_train_find);
 	if (!E (G->self)->enemy)
 	{
 		int t90 = qc::cu_findunlockedtarget (G->self, G->world).ofs ();
@@ -1188,8 +1153,7 @@ void cu_func_train_find ()
 // copper/cu_plats.qc:928
 void cu_func_train_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_train_setup);
+	QCPP_FN (cu_func_train_setup);
 	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 100.0f);
@@ -1258,8 +1222,7 @@ Alt Target Pattern: 'target' selects path start, 'target2' on each pathcorner ar
 // copper/cu_plats.qc:1014
 void cu_func_train (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_train);
+	QCPP_FN (cu_func_train);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -1296,8 +1259,7 @@ Alt Target Pattern: 'target' selects path start, 'target2' on each pathcorner ar
 // copper/cu_plats.qc:1067
 void cu_func_train_point (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_train_point);
+	QCPP_FN (cu_func_train_point);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -1314,8 +1276,7 @@ void cu_func_train_point (Ent self)
 // copper/cu_plats.qc:1114
 void cu_func_bobbing_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_bobbing_blocked);
+	QCPP_FN (cu_func_bobbing_blocked);
 	qc::cu_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, qk::cu_DMGTYPE_CRUSH);
 	// don't reverse
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SFLAG_BOB_CRUSHER) != 0.0f)
@@ -1332,8 +1293,7 @@ void cu_func_bobbing_blocked ()
 // copper/cu_plats.qc:1135
 void cu_func_bobbing_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_bobbing_use);
+	QCPP_FN (cu_func_bobbing_use);
 	game::self ().set (&qfields::think, game::Fn (fnum::cu_func_bobbing_think));
 	// a future stop was requested but we never reached it
 	if (E (G->self)->state == 2.0f)
@@ -1378,8 +1338,7 @@ glm::vec3 cu_func_bobbing_pos (Ent self, float cu_phase)
 // copper/cu_plats.qc:1173
 void cu_func_bobbing_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_bobbing_think);
+	QCPP_FN (cu_func_bobbing_think);
 	float cu_stop = F (77425); // (read before written on a path: the VM's slot)
 	if (!QI (self->state))
 	{
@@ -1480,8 +1439,7 @@ STOP_*		when triggered off, keep oscillating until reaching the low/high/midpoin
 // copper/cu_plats.qc:1288
 void cu_func_bobbing (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_bobbing);
+	QCPP_FN (cu_func_bobbing);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -1517,8 +1475,7 @@ void cu_func_bobbing (Ent self)
 // copper/cu_plats.qc:1316
 void cu_func_bobbing_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_bobbing_spawn);
+	QCPP_FN (cu_func_bobbing_spawn);
 	if (!QI ((float)((int)self->spawnflags & (int)qk::START_OFF)))
 	{
 		self.set (&qfields::think, game::Fn (fnum::cu_func_bobbing_use));
@@ -1564,16 +1521,14 @@ STOP_*		when triggered off, keep oscillating until reaching the low/high/midpoin
 // copper/cu_plats.qc:1365
 void cu_func_bobbing_point (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_bobbing_point);
+	QCPP_FN (cu_func_bobbing_point);
 	qc::cu_func_bobbing (self);
 }
 
 // copper/cu_plats.qc:1370
 void cu_teleball_init (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_teleball_init);
+	QCPP_FN (cu_teleball_init);
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		self.set (&qfields::spawnflags, self->spawnflags - 1.0f);
@@ -1598,8 +1553,7 @@ START_INVIS	Invisible until triggered
 // copper/cu_plats.qc:1403
 void cu_misc_teleporttrain ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_teleporttrain);
+	QCPP_FN (cu_misc_teleporttrain);
 	const Ent self = game::self ();
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{

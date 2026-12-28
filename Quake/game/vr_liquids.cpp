@@ -57,7 +57,6 @@ constexpr game::StrImm player_slimbrn2_wav {56567}; // "player/slimbrn2.wav"
 constexpr game::StrImm slime {58489}; // "slime"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -67,8 +66,7 @@ namespace qc
 // vr_liquids.qc:50
 float VR_Liquid_Is (float xContents)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_Is);
+	QCPP_FN (VR_Liquid_Is);
 	// float(float xContents) VR_Liquid_Is = { return xContents <= CONTENT_WATER && xContents >= CONTENT_LAVA; };
 	return (xContents <= qk::CONTENT_WATER) && (xContents >= qk::CONTENT_LAVA);
 }
@@ -76,8 +74,7 @@ float VR_Liquid_Is (float xContents)
 // vr_liquids.qc:53
 float VR_Liquid_IsWet (float xContents)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_IsWet);
+	QCPP_FN (VR_Liquid_IsWet);
 	// float(float xContents) VR_Liquid_IsWet = { return xContents == CONTENT_WATER || xContents == CONTENT_SLIME; };
 	return (xContents == qk::CONTENT_WATER) || (xContents == qk::CONTENT_SLIME);
 }
@@ -85,8 +82,7 @@ float VR_Liquid_IsWet (float xContents)
 // vr_liquids.qc:56
 float VR_Liquid_WetAt (glm::vec3 p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_WetAt);
+	QCPP_FN (VR_Liquid_WetAt);
 	// float(vector p) VR_Liquid_WetAt = { return VR_Liquid_IsWet(pointcontents(p)); };
 	return qc::VR_Liquid_IsWet (bi::pointcontents (p));
 }
@@ -94,8 +90,7 @@ float VR_Liquid_WetAt (glm::vec3 p)
 // vr_liquids.qc:61
 float VR_Liquid_Touches (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_Touches);
+	QCPP_FN (VR_Liquid_Touches);
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		return (E (e)->waterlevel >= 1.0f) && qc::VR_Liquid_Is (E (e)->watertype);
@@ -112,8 +107,7 @@ float VR_Liquid_Touches (Ent e)
 // vr_liquids.qc:76
 float VR_Liquid_AtFeet (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_AtFeet);
+	QCPP_FN (VR_Liquid_AtFeet);
 	// float(entity e) VR_Liquid_AtFeet = { return pointcontents(e.origin + '0 0 1' * (e.mins_z + 1)); };
 	return bi::pointcontents (E (e)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (e)->mins.z + 1.0f)));
 }
@@ -121,8 +115,7 @@ float VR_Liquid_AtFeet (Ent e)
 // vr_liquids.qc:81
 float VR_Liquid_BurnDamage (float xKind, float xLevel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_BurnDamage);
+	QCPP_FN (VR_Liquid_BurnDamage);
 	if (xKind == qk::CONTENT_LAVA)
 	{
 		return 10.0f * xLevel;
@@ -137,8 +130,7 @@ float VR_Liquid_BurnDamage (float xKind, float xLevel)
 // vr_liquids.qc:86
 float VR_Liquid_BurnEvery (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_BurnEvery);
+	QCPP_FN (VR_Liquid_BurnEvery);
 	float ternary;
 	// float(float xKind) VR_Liquid_BurnEvery = { return xKind == CONTENT_LAVA ? 0.2 : 1; };
 	if (xKind == qk::CONTENT_LAVA)
@@ -153,8 +145,7 @@ float VR_Liquid_BurnEvery (float xKind)
 // vr_liquids.qc:90
 float VR_Liquid_LandDamage (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_LandDamage);
+	QCPP_FN (VR_Liquid_LandDamage);
 	if (xKind == qk::CONTENT_LAVA)
 	{
 		return 100.0f;
@@ -169,8 +160,7 @@ float VR_Liquid_LandDamage (float xKind)
 // vr_liquids.qc:101
 float VR_Liquid_Level (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_Level);
+	QCPP_FN (VR_Liquid_Level);
 	if (bi::isragdoll (e) != 0.0f)
 	{
 		glm::vec3 head = bi::ragdollcut (e, 6.0f);
@@ -219,8 +209,7 @@ float VR_Liquid_Level (Ent e)
 // vr_liquids.qc:153
 float VR_Liquid_Immune (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_Immune);
+	QCPP_FN (VR_Liquid_Immune);
 	if ((float)((int)E (e)->flags & (int)qk::FL_SWIM) != 0.0f)
 	{
 		return 1.0f;
@@ -248,8 +237,7 @@ float VR_Liquid_Immune (Ent e)
 // vr_liquids.qc:174
 void VR_Liquid_BurnEffect (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_BurnEffect);
+	QCPP_FN (VR_Liquid_BurnEffect);
 	glm::vec3 top = E (e)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (e)->maxs.z + 8.0f));
 	glm::vec3 at = bi::liquidentry (top, E (e)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * E (e)->mins.z));
 	if (qveq (at, top))
@@ -268,8 +256,7 @@ void VR_Liquid_BurnEffect (Ent e)
 // vr_liquids.qc:188
 void VR_Liquid_Monster (Ent e, float hurt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquid_Monster);
+	QCPP_FN (VR_Liquid_Monster);
 	float dmg;
 	e.set (&qfields::vr_liquid_next, G->time + qk::VR_LIQUID_LOOK);
 	if (E (e)->health <= 0.0f)
@@ -376,8 +363,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 // vr_liquids.qc:290
 void VR_Liquids_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Liquids_Frame);
+	QCPP_FN (VR_Liquids_Frame);
 	float hurt = qbi::cvar_hget (G->cvarh_vr_enemy_liquid_damage);
 	if (!hurt && !qbi::cvar_hget (G->cvarh_vr_debug_shots))
 	{
@@ -395,8 +381,7 @@ void VR_Liquids_Frame ()
 // vr_liquids.qc:311
 float VR_AirSupply ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AirSupply);
+	QCPP_FN (VR_AirSupply);
 	float scale = qbi::cvar_hget (G->cvarh_vr_air_supply);
 	if (scale < 1.0f)
 	{

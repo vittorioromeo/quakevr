@@ -78,7 +78,6 @@ constexpr game::StrImm wizard_hit_wav {55610}; // "wizard/hit.wav"
 constexpr game::StrImm wizard_wattack_wav {53532}; // "wizard/wattack.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -88,8 +87,7 @@ namespace qc
 // vr_mg3_orb.qc:39
 float MG3_Orb_Available ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Orb_Available);
+	QCPP_FN (MG3_Orb_Available);
 	float t0 = bi::fileexists (qstr::owned_mg3_progs_teleporter_eye_blink);
 	if (t0 != 0.0f)
 	{
@@ -101,8 +99,7 @@ float MG3_Orb_Available ()
 // vr_mg3_orb.qc:52
 void MG3_PainLightning (Ent self, glm::vec3 p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_PainLightning);
+	QCPP_FN (MG3_PainLightning);
 	glm::vec3 tang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// (a positive pitch: above the horizon)
 	tang.x = (qbi::random () * 180.0f) + 180.0f;
@@ -123,8 +120,7 @@ void MG3_PainLightning (Ent self, glm::vec3 p)
 // vr_mg3_orb.qc:72
 float OrbCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::OrbCheckAttack);
+	QCPP_FN (OrbCheckAttack);
 	float ternary, chance;
 	if (G->time < E (G->self)->attack_finished)
 	{
@@ -209,8 +205,7 @@ float OrbCheckAttack ()
 // vr_mg3_orb.qc:141
 void OrbAttackFinished (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::OrbAttackFinished);
+	QCPP_FN (OrbAttackFinished);
 	if ((G->enemy_range >= qk::RANGE_MID) || (!G->enemy_vis))
 	{
 		self.set (&qfields::attack_state, qk::AS_STRAIGHT);
@@ -224,8 +219,7 @@ void OrbAttackFinished (Ent self)
 // vr_mg3_orb.qc:155
 void Orb_idlesound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Orb_idlesound);
+	QCPP_FN (Orb_idlesound);
 	if (self->waitmin < G->time)
 	{
 		self.set (&qfields::waitmin, (G->time + 15.0f) + (qbi::random () * 10.0f));
@@ -308,8 +302,7 @@ static void orb_death4_act (Ent)
 // vr_mg3_orb.qc:227
 void orb_death_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::orb_death_touch);
+	QCPP_FN (orb_death_touch);
 	if (E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
 		// trigger field, do nothing
@@ -336,16 +329,14 @@ void orb_death_touch ()
 // vr_mg3_orb.qc:248
 void orb_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::orb_die);
+	QCPP_FN (orb_die);
 	game::playFrame (game::Fn (fnum::orb_death1), self);
 }
 
 // vr_mg3_orb.qc:254
 void Orb_Pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Orb_Pain);
+	QCPP_FN (Orb_Pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -363,16 +354,14 @@ void Orb_Pain (Ent self, Ent, float damage)
 // vr_mg3_orb.qc:266
 void Orb_Missile (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Orb_Missile);
+	QCPP_FN (Orb_Missile);
 	game::playFrame (game::Fn (fnum::orb_fast1), self);
 }
 
 // vr_mg3_orb.qc:273
 void orb_blast ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::orb_blast);
+	QCPP_FN (orb_blast);
 	const Ent self = game::self ();
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin)))
 	{
@@ -432,8 +421,7 @@ void orb_blast ()
 // vr_mg3_orb.qc:323
 void T_OrbTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::T_OrbTouch);
+	QCPP_FN (T_OrbTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -480,8 +468,7 @@ void T_OrbTouch ()
 // vr_mg3_orb.qc:361
 void monster_orb_precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_orb_precache);
+	QCPP_FN (monster_orb_precache);
 	bi::precache_model (qstr::owned_mg3_progs_teleporter_eye_blink);
 	bi::precache_model (qstr::owned_mg3_progs_rogue_sphere_mdl);
 	// (the engine's)
@@ -499,8 +486,7 @@ Dawn of the Machine's orb (needs the owned Dawn of the Machine data, else nothin
 // vr_mg3_orb.qc:376
 void monster_orb (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_orb);
+	QCPP_FN (monster_orb);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;

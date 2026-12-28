@@ -70,8 +70,7 @@ namespace qc
 // vr_armedgrunt_guard.qc:56
 float VR_AGG_Cat (Ent pl, float h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Cat);
+	QCPP_FN (VR_AGG_Cat);
 	float ternary;
 	float t = qc::VR_Melee_Thing (pl, h);
 	if (t == qk::VR_MTHING_NONE)
@@ -127,8 +126,7 @@ float VR_AGG_ThreatHand (Ent pl)
 // vr_armedgrunt_guard.qc:101
 float VR_AGG_Mult (float cat, float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Mult);
+	QCPP_FN (VR_AGG_Mult);
 	float v;
 	if (cat == qk::VR_AGG_CAT_MELEE)
 	{
@@ -241,8 +239,7 @@ float VR_AGG_Mult (float cat, float k)
 // vr_armedgrunt_guard.qc:144
 float VR_AGG_Odds (float c, float m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Odds);
+	QCPP_FN (VR_AGG_Odds);
 	c = qbi::min_ (1.0f, qbi::max_ (0.0f, c));
 	if ((c >= 1.0f) || (c <= 0.0f))
 	{
@@ -254,8 +251,7 @@ float VR_AGG_Odds (float c, float m)
 // vr_armedgrunt_guard.qc:154
 float VR_AGG_Rand (float lo, float hi)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Rand);
+	QCPP_FN (VR_AGG_Rand);
 	// float(float lo, float hi) VR_AGG_Rand = { return max(0, lo) + random() * max(0, hi - lo); };
 	float t0 = qbi::max_ (0.0f, lo);
 	F (OFS_RETURN) = qbi::random ();
@@ -269,8 +265,7 @@ float VR_AGG_Rand (float lo, float hi)
 // vr_armedgrunt_guard.qc:158
 float VR_AGG_RaisedHand (Ent g_, Ent pl, float h, float m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_RaisedHand);
+	QCPP_FN (VR_AGG_RaisedHand);
 	float mu = qc::VRMetersToUnits ();
 	glm::vec3 head = qc::VRGetHeadPos (pl);
 	glm::vec3 hp = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
@@ -314,8 +309,7 @@ float VR_AGG_RaisedHand (Ent g_, Ent pl, float h, float m)
 // vr_armedgrunt_guard.qc:188
 float VR_AGG_Roll (Ent g_, Ent pl, float h, float kind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Roll);
+	QCPP_FN (VR_AGG_Roll);
 	float ternary_77515;
 	float cat = h >= 0.0f ? qc::VR_AGG_Cat (pl, h) : -1.0f;
 	if (h < 0.0f)
@@ -368,8 +362,7 @@ float VR_AGG_Roll (Ent g_, Ent pl, float h, float kind)
 // vr_armedgrunt_guard.qc:225
 void VR_AGG_Drop (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Drop);
+	QCPP_FN (VR_AGG_Drop);
 	[[maybe_unused]] float cat;
 	float ternary_77507;
 	int pl = E (g_)->vr_agg_pl.ofs ();
@@ -398,8 +391,7 @@ void VR_AGG_Drop (Ent g_)
 // vr_armedgrunt_guard.qc:244
 float VR_AGG_ReadReach ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_ReadReach);
+	QCPP_FN (VR_AGG_ReadReach);
 	if (G->vr_agg_reach_at != G->time)
 	{
 		G->vr_agg_reach_at = G->time;
@@ -482,8 +474,7 @@ static int VR_AGG_Threat (Ent g_, float wup, float* dist)
 // vr_armedgrunt_guard.qc:258
 float VR_AGG_Frame (Ent self, Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Frame);
+	QCPP_FN (VR_AGG_Frame);
 	float t91;
 	float t1;
 	float bestD, ternary_77515, t0;
@@ -691,8 +682,7 @@ float VR_AGG_Frame (Ent self, Ent g_)
 // vr_armedgrunt_guard.qc:392
 float VR_AGG_HoldFire (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_HoldFire);
+	QCPP_FN (VR_AGG_HoldFire);
 	return (E (g_)->vr_agg_state == qk::VR_AGG_RAISED || E (g_)->vr_agg_state == qk::VR_AGG_REACTING) &&
 	       qbi::cvar_hget (G->cvarh_vr_agrunt_guard_holdfire);
 }
@@ -700,8 +690,7 @@ float VR_AGG_HoldFire (Ent g_)
 // vr_armedgrunt_guard.qc:399
 game::Str VR_AGG_Label (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Label);
+	QCPP_FN (VR_AGG_Label);
 	int ternary;
 	if (E (g_)->vr_agg_kind == qk::VR_AGG_KIND_PRE)
 	{
@@ -730,8 +719,7 @@ game::Str VR_AGG_Label (Ent g_)
 // vr_armedgrunt_guard.qc:444
 float VR_AG_ThinkLod (Ent g_, float still)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_ThinkLod);
+	QCPP_FN (VR_AG_ThinkLod);
 	if (E (g_)->vr_aglod_t == G->time)
 	{
 		return E (g_)->vr_aglod_on;
@@ -782,8 +770,7 @@ float VR_AG_ThinkLod (Ent g_, float still)
 // vr_armedgrunt_guard.qc:491
 float VR_AG_ThinkLodKeep (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_ThinkLodKeep);
+	QCPP_FN (VR_AG_ThinkLodKeep);
 	if ((!E (g_)->vr_agpar_w && !E (g_)->vr_agpar_since) && E (g_)->vr_agg_state == qk::VR_AGG_IDLE)
 	{
 		return 1.0f;

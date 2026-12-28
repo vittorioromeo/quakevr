@@ -46,7 +46,6 @@ constexpr game::StrImm vr_eyeshot {72741}; // "vr_eyeshot"
 constexpr game::StrImm vr_mock_hand_to_main_agweaponpalm {73873}; // "vr_mock_hand_to main agweaponpalm 0.5 0 either\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -57,8 +56,7 @@ namespace qc
 // vr_disarmviz_test.qc:17
 void VR_DVT_Shot (Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DVT_Shot);
+	QCPP_FN (VR_DVT_Shot);
 	// (with the UI pass: the debug lines are drawn in it)
 	bi::cvar_set (qstr::vr_eyeshot, qstr::n3);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_enabled)))
@@ -72,8 +70,7 @@ void VR_DVT_Shot (Str what)
 // vr_disarmviz_test.qc:27
 void VR_DVT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DVT_Frame);
+	QCPP_FN (VR_DVT_Frame);
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
 	float t = G->time - G->vr_dvt_t0;

@@ -43,7 +43,6 @@ constexpr game::StrImm vr_am_ghost {72405}; // "vr_am_ghost"
 constexpr game::StrImm widowmaker {70372}; // "Widowmaker"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -54,8 +53,7 @@ namespace qc
 // vr_armedmon_ui.qc:15
 float VR_AM_UiCount ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiCount);
+	QCPP_FN (VR_AM_UiCount);
 	// (every row, whichever are offered: the engine's catalogue says which, vr_toolgun.cpp kindOffered)
 	return armed::rows;
 }
@@ -63,8 +61,7 @@ float VR_AM_UiCount ()
 // vr_armedmon_ui.qc:22
 Str VR_AM_UiKindName (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiKindName);
+	QCPP_FN (VR_AM_UiKindName);
 	// string(float k) VR_AM_UiKindName = { VR_AM_Row(k); return vr_am_name; };
 	qc::VR_AM_Row (k);
 	if (G->vr_am_kind != k)
@@ -77,8 +74,7 @@ Str VR_AM_UiKindName (float k)
 // vr_armedmon_ui.qc:23
 Str VR_AM_UiKindSpawn (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiKindSpawn);
+	QCPP_FN (VR_AM_UiKindSpawn);
 	// string(float k) VR_AM_UiKindSpawn = { VR_AM_Row(k); return vr_am_spawnname; };
 	qc::VR_AM_Row (k);
 	return G->vr_am_spawnname;
@@ -87,8 +83,7 @@ Str VR_AM_UiKindSpawn (float k)
 // vr_armedmon_ui.qc:24
 Str VR_AM_UiKindModel (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiKindModel);
+	QCPP_FN (VR_AM_UiKindModel);
 	// string(float k) VR_AM_UiKindModel = { VR_AM_Row(k); return vr_am_model; };
 	qc::VR_AM_Row (k);
 	return G->vr_am_model;
@@ -97,8 +92,7 @@ Str VR_AM_UiKindModel (float k)
 // vr_armedmon_ui.qc:25
 float VR_AM_UiKindFrame (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiKindFrame);
+	QCPP_FN (VR_AM_UiKindFrame);
 	// float(float k) VR_AM_UiKindFrame = { VR_AM_Row(k); return vr_am_f_stand; };
 	qc::VR_AM_Row (k);
 	return G->vr_am_f_stand;
@@ -107,8 +101,7 @@ float VR_AM_UiKindFrame (float k)
 // vr_armedmon_ui.qc:33
 float VR_AM_UiPairs (float w1, float w2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiPairs);
+	QCPP_FN (VR_AM_UiPairs);
 	float m1 = qbi::floor (w1 / 4.0f) == VR_AG_CLASS_MELEE;
 	float m2 = qbi::floor (w2 / 4.0f) == VR_AG_CLASS_MELEE;
 	// (a gun and a blade: vr_ag_gunaxe, VR_AM_ArmAll)
@@ -118,8 +111,7 @@ float VR_AM_UiPairs (float w1, float w2)
 // vr_armedmon_ui.qc:40
 float VR_AM_UiWeapon (float k, float code)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiWeapon);
+	QCPP_FN (VR_AM_UiWeapon);
 	float t1 = code == WID_FIST;
 	float t0 = (code <= 0.0f) || t1;
 	if (!QI (t0))
@@ -149,8 +141,7 @@ float VR_AM_UiWeapon (float k, float code)
 // vr_armedmon_ui.qc:56
 Str VR_AM_UiWeaponName (float code)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiWeaponName);
+	QCPP_FN (VR_AM_UiWeaponName);
 	qc::VR_AG_Decode (code);
 	if (code == qk::VR_AG_CODE_SHADOWAXE)
 	{
@@ -174,8 +165,7 @@ Str VR_AM_UiWeaponName (float code)
 // vr_armedmon_ui.qc:76
 Ent VR_AM_UiProp (Ent g_, float code)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiProp);
+	QCPP_FN (VR_AM_UiProp);
 	qc::VR_AG_Decode (code);
 	int p = bi::spawn ().ofs ();
 	Ent (p).set (&qfields::classname, qstr::vr_am_ghost);
@@ -204,8 +194,7 @@ Ent VR_AM_UiProp (Ent g_, float code)
 // vr_armedmon_ui.qc:100
 float VR_AM_UiGhost (float k, float code, float code2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiGhost);
+	QCPP_FN (VR_AM_UiGhost);
 	G->vr_am_ui_model1 = qstr::empty;
 	G->vr_am_ui_model2 = qstr::empty;
 	float w1 = code > 0.0f ? qc::VR_AM_UiWeapon (k, code) : 0.0f;
@@ -272,8 +261,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 // vr_armedmon_ui.qc:153
 Str VR_AM_UiGhostModel (float hand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiGhostModel);
+	QCPP_FN (VR_AM_UiGhostModel);
 	int ternary;
 	// string(float hand) VR_AM_UiGhostModel = { return hand ? vr_am_ui_model2 : vr_am_ui_model1; };
 	if (hand != 0.0f)
@@ -288,8 +276,7 @@ Str VR_AM_UiGhostModel (float hand)
 // vr_armedmon_ui.qc:154
 glm::vec3 VR_AM_UiGhostOrigin (float hand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiGhostOrigin);
+	QCPP_FN (VR_AM_UiGhostOrigin);
 	glm::vec3 ternary;
 	// vector(float hand) VR_AM_UiGhostOrigin = { return hand ? vr_am_ui_org2 : vr_am_ui_org1; };
 	if (hand != 0.0f)
@@ -304,8 +291,7 @@ glm::vec3 VR_AM_UiGhostOrigin (float hand)
 // vr_armedmon_ui.qc:155
 glm::vec3 VR_AM_UiGhostAngles (float hand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AM_UiGhostAngles);
+	QCPP_FN (VR_AM_UiGhostAngles);
 	glm::vec3 ternary;
 	// vector(float hand) VR_AM_UiGhostAngles = { return hand ? vr_am_ui_ang2 : vr_am_ui_ang1; };
 	if (hand != 0.0f)

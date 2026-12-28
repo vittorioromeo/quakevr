@@ -143,7 +143,6 @@ constexpr game::StrImm was_smashed_by_a_shambler {76054}; // "was smashed by a S
 constexpr game::StrImm zombie {55627}; // "zombie"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -177,8 +176,7 @@ static void cu_sham_run6_act (Ent)
 // copper/cu_m_shambler.qc:89
 void cu_ShamSmash ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ShamSmash);
+	QCPP_FN (cu_ShamSmash);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -218,8 +216,7 @@ static void cu_sham_smash1_act (Ent)
 // copper/cu_m_shambler.qc:129
 void cu_ShamClaw (float cu_side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ShamClaw);
+	QCPP_FN (cu_ShamClaw);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -288,8 +285,7 @@ static void cu_sham_swingr9_act (Ent)
 // copper/cu_m_shambler.qc:188
 void cu_sham_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sham_melee);
+	QCPP_FN (cu_sham_melee);
 	if (QCPP_SEQ (E (E (G->self)->enemy)->cu_type, qstr::zombie))
 	{
 		// just fuck up a zombie and get on with life
@@ -336,8 +332,7 @@ void cu_sham_melee ()
 // copper/cu_m_shambler.qc:233
 void cu_CastLightning ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CastLightning);
+	QCPP_FN (cu_CastLightning);
 	glm::vec3 cu_dir;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	glm::vec3 cu_org = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 40.0f);
@@ -369,8 +364,7 @@ void cu_CastLightning ()
 // copper/cu_m_shambler.qc:267
 void cu_sham_spawn_effect (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sham_spawn_effect);
+	QCPP_FN (cu_sham_spawn_effect);
 	self.set (&qfields::cu_buddy, bi::spawn ());
 	int cu_o = self->cu_buddy.ofs ();
 	bi::setmodel (Ent (cu_o), qstr::progs_s_light_mdl);
@@ -473,8 +467,7 @@ static void cu_sham_magic11_act (Ent)
 // copper/cu_m_shambler.qc:340
 void cu_sham_pain (Ent self, Ent, float cu_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sham_pain);
+	QCPP_FN (cu_sham_pain);
 	if (self->health <= 0.0f)
 	{
 		return;
@@ -496,8 +489,7 @@ void cu_sham_pain (Ent self, Ent, float cu_damage)
 // copper/cu_m_shambler.qc:362
 float cu_ShamCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ShamCheckAttack);
+	QCPP_FN (cu_ShamCheckAttack);
 	float t0;
 	glm::vec3 v0;
 	t0 = G->cu_enemy_range == qk::RANGE_MELEE && qc::cu_CheckClearAttack (game::self ());
@@ -556,8 +548,7 @@ s817796:
 // copper/cu_m_shambler.qc:427
 void cu_sham_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sham_die);
+	QCPP_FN (cu_sham_die);
 	if (self->health < -60.0f)
 	{
 		qc::cu_Gib (self, qstr::progs_h_shams_mdl, self->health);
@@ -570,8 +561,7 @@ void cu_sham_die (Ent self)
 // copper/cu_m_shambler.qc:444
 void cu_monster_shambler_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_shambler_spawn);
+	QCPP_FN (cu_monster_shambler_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_shambler);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_shambler_mdl);
@@ -595,8 +585,7 @@ void cu_monster_shambler_spawn ()
 // copper/cu_m_shambler.qc:470
 void cu_monster_shambler_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_shambler_spawner);
+	QCPP_FN (cu_monster_shambler_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_shambler_spawn));
 }
 
@@ -619,8 +608,7 @@ Keys:
 // copper/cu_m_shambler.qc:492
 void cu_monster_shambler ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_shambler);
+	QCPP_FN (cu_monster_shambler);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

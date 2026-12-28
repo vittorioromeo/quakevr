@@ -45,7 +45,6 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -75,8 +74,7 @@ static void decoy_stand1_act (Ent)
 // hip_decoy.qc:42
 void decoy_stand1_pain (Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::decoy_stand1_pain);
+	QCPP_FN (decoy_stand1_pain);
 	game::playFrame (game::Fn (fnum::decoy_stand1));
 }
 
@@ -130,8 +128,7 @@ static void decoy_walk1_act (Ent self)
 // hip_decoy.qc:81
 void setup_decoy (Ent decoy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setup_decoy);
+	QCPP_FN (setup_decoy);
 	decoy.set (&qfields::classname, qstr::monster_decoy);
 	bi::setmodel (decoy, qstr::progs_player_mdl);
 	bi::setsize (decoy, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
@@ -154,8 +151,7 @@ void setup_decoy (Ent decoy)
 // hip_decoy.qc:108
 void monster_decoy (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_decoy);
+	QCPP_FN (monster_decoy);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);
@@ -169,8 +165,7 @@ void monster_decoy (Ent self)
 // hip_decoy.qc:122
 void become_decoy (game::Str targ, glm::vec3 orig)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::become_decoy);
+	QCPP_FN (become_decoy);
 	G->hipdecoy = bi::spawn ();
 	int decoy = I (OFS_RETURN);
 	const SelfScope selfScope {Ent (decoy)};

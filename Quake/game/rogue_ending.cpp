@@ -86,7 +86,6 @@ constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
 constexpr game::StrImm you_have_destroyed_quake_s_nl {62378}; // "You have destroyed Quake's\nTemporal Teleporter. His assa..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -96,8 +95,7 @@ namespace qc
 // rogue_ending.qc:45
 void ending_for_coop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ending_for_coop);
+	QCPP_FN (ending_for_coop);
 	// never allow exit
 	G->intermission_exittime = G->time + 10000000.0f;
 	G->intermission_running = 1.0f;
@@ -119,8 +117,7 @@ void ending_for_coop (Ent self)
 // rogue_ending.qc:72
 void xpackEnding (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::xpackEnding);
+	QCPP_FN (xpackEnding);
 	if (G->coop != 0.0f)
 	{
 		qc::ending_for_coop (self);
@@ -146,8 +143,7 @@ void xpackEnding (Ent self)
 // rogue_ending.qc:101
 void track_camera (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::track_camera);
+	QCPP_FN (track_camera);
 	glm::vec3 cameraAngle = E (G->theActor)->origin - self->origin;
 	cameraAngle.z = 0.0f - cameraAngle.z;
 	self.set (&qfields::angles, bi::vectoangles (cameraAngle));
@@ -159,8 +155,7 @@ void track_camera (Ent self)
 // rogue_ending.qc:114
 void move_camera (Ent self, Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::move_camera);
+	QCPP_FN (move_camera);
 	int cameraPoint = bi::find (G->world, fld::targetname, qstr::cameraview).ofs ();
 	if (cameraPoint == G->world.ofs ())
 	{
@@ -184,8 +179,7 @@ void move_camera (Ent self, Ent)
 // rogue_ending.qc:140
 void ending_remove_stuff ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ending_remove_stuff);
+	QCPP_FN (ending_remove_stuff);
 	int curEnt = bi::find (G->world, fld::classname, qstr::ltrail_start).ofs ();
 	while (frame.turn () && curEnt)
 	{
@@ -205,8 +199,7 @@ void ending_remove_stuff ()
 // rogue_ending.qc:165
 void actor_run (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_run);
+	QCPP_FN (actor_run);
 	[[maybe_unused]] glm::vec3 dist;
 	if (bi::pointcontents (self->origin) == qk::CONTENT_LAVA)
 	{
@@ -299,8 +292,7 @@ static void actor_fire21_act (Ent self)
 // rogue_ending.qc:262
 void actor_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_teleport);
+	QCPP_FN (actor_teleport);
 	qc::spawn_tfog (self->origin);
 	self.set (&qfields::model, G->string_null);
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
@@ -310,8 +302,7 @@ void actor_teleport (Ent self)
 // rogue_ending.qc:270
 void actor_control ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::actor_control);
+	QCPP_FN (actor_control);
 	const Ent self = game::self ();
 	if (G->actorStage == qk::STAGE_START)
 	{
@@ -370,8 +361,7 @@ void actor_control ()
 // rogue_ending.qc:320
 void spawn_actor (Ent self, Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_actor);
+	QCPP_FN (spawn_actor);
 	G->theActor = Ent (bi::spawn ().ofs ());
 	G->theActor.set (&qfields::owner, self);
 	G->theActor.set (&qfields::classname, qstr::actor);

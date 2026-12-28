@@ -118,8 +118,7 @@ namespace qc
 // frikbot/bot_misc.qc:54
 Str BotName (Ent self, float r)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotName);
+	QCPP_FN (BotName);
 	self.set (&qfields::b_num, r);
 	if (r == 1.0f)
 	{
@@ -219,8 +218,7 @@ Str BotName (Ent self, float r)
 // frikbot/bot_misc.qc:154
 Str PickARandomName (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PickARandomName);
+	QCPP_FN (PickARandomName);
 	if (G->bot_count > 16.0f)
 	{
 		return qstr::player;
@@ -242,8 +240,7 @@ Str PickARandomName (Ent self)
 // frikbot/bot_misc.qc:200
 void bot_start_topic (Ent self, float tpic)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_start_topic);
+	QCPP_FN (bot_start_topic);
 	if (qbi::random () < 0.200000003f)
 	{
 		G->b_topic = tpic;
@@ -256,8 +253,7 @@ void bot_start_topic (Ent self, float tpic)
 // frikbot/bot_misc.qc:211
 void bot_chat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_chat);
+	QCPP_FN (bot_chat);
 	if ((float)((int)G->b_options & (int)qk::OPT_NOCHAT) != 0.0f)
 	{
 		return;
@@ -601,8 +597,7 @@ void bot_chat (Ent self)
 // frikbot/bot_misc.qc:535
 void KickABot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::KickABot);
+	QCPP_FN (KickABot);
 	int ty = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && (ty != G->world.ofs ()))
 	{
@@ -627,8 +622,7 @@ glm::vec3 realorigin (Ent ent)
 // frikbot/bot_misc.qc:582
 float fisible (Ent self, Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fisible);
+	QCPP_FN (fisible);
 	float thruwater, pc1, pc2;
 	glm::vec3 org, spot1;
 	org = qc::realorigin (targ);
@@ -743,8 +737,7 @@ s434759:
 // frikbot/bot_misc.qc:677
 float wisible (Ent self, Ent targ1, Ent targ2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wisible);
+	QCPP_FN (wisible);
 	int ignore;
 	glm::vec3 spot1, spot2;
 	spot1 = E (targ1)->origin;
@@ -767,8 +760,7 @@ float wisible (Ent self, Ent targ1, Ent targ2)
 // frikbot/bot_misc.qc:710
 float sisible (Ent self, Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sisible);
+	QCPP_FN (sisible);
 	bi::traceline (self->origin, E (targ)->origin, 1.0f, self);
 	if (G->trace_ent == targ)
 	{
@@ -784,8 +776,7 @@ float sisible (Ent self, Ent targ)
 // frikbot/bot_misc.qc:731
 float angcomp (float y1, float y2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::angcomp);
+	QCPP_FN (angcomp);
 	y1 = bi::anglemod (y1);
 	y2 = bi::anglemod (y2);
 	float answer = y1 - y2;
@@ -804,8 +795,7 @@ float angcomp (float y1, float y2)
 // frikbot/bot_misc.qc:754
 float fov (Ent self, Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fov);
+	QCPP_FN (fov);
 	glm::vec3 yawn = qc::realorigin (targ);
 	yawn = (yawn + E (targ)->view_ofs) - (self->origin + self->view_ofs);
 	yawn = qbi::normalize (yawn);

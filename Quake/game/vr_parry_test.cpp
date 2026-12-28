@@ -51,7 +51,6 @@ constexpr game::StrImm progs_dragon_mdl {56457}; // "progs/dragon.mdl"
 constexpr game::StrImm vr_parry_dragon_route {62349}; // "vr_parry_dragon_route"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -61,8 +60,7 @@ namespace qc
 // vr_parry_test.qc:5
 void VR_Parry_DragonObserve (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_DragonObserve);
+	QCPP_FN (VR_Parry_DragonObserve);
 	int t4;
 	int m = self->owner.ofs ();
 	float t0 = E (m)->vr_parry_stagger_until == 0.0f;
@@ -81,8 +79,7 @@ void VR_Parry_DragonObserve (Ent self)
 // vr_parry_test.qc:16
 void VR_Parry_DragonTest ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_DragonTest);
+	QCPP_FN (VR_Parry_DragonTest);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (QCPP_ENOT (p) || !bi::fileexists (qstr::progs_dragon_mdl))
 	{
@@ -130,8 +127,7 @@ void VR_Parry_DragonTest ()
 // vr_parry_test.qc:59
 void VR_Parry_DragonSwing (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_DragonSwing);
+	QCPP_FN (VR_Parry_DragonSwing);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (QCPP_ENOT (p) || !bi::fileexists (qstr::progs_dragon_mdl))
 	{
@@ -160,8 +156,7 @@ void VR_Parry_DragonSwing (Ent self)
 // vr_parry_test.qc:84
 void VR_Parry_SameCallbackTest ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_SameCallbackTest);
+	QCPP_FN (VR_Parry_SameCallbackTest);
 	int t1;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)

@@ -126,8 +126,7 @@ glm::vec3 ad_SUB_NormalizeAngles (glm::vec3 ad_ang)
 // ad/ad_hiprot.qc:106
 void ad_hurt_setdamage (Ent ad_ent, float ad_amount)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hurt_setdamage);
+	QCPP_FN (ad_hurt_setdamage);
 	ad_ent.set (&qfields::dmg, ad_amount);
 	if (!QI (ad_amount))
 	{
@@ -149,8 +148,7 @@ void ad_info_rotate ()
 // ad/ad_hiprot.qc:178
 void ad_RotateTargets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_RotateTargets);
+	QCPP_FN (ad_RotateTargets);
 	glm::vec3 ad_vx, ad_vy, ad_vz, ad_org;
 	bi::makevectors (self->angles);
 	int ad_ent = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -196,8 +194,7 @@ void ad_RotateTargets (Ent self)
 // ad/ad_hiprot.qc:224
 void ad_RotateTargetsFinal (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_RotateTargetsFinal);
+	QCPP_FN (ad_RotateTargetsFinal);
 	int ad_ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && ad_ent)
 	{
@@ -213,8 +210,7 @@ void ad_RotateTargetsFinal (Ent self)
 // ad/ad_hiprot.qc:237
 void ad_SetTargetOrigin (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetTargetOrigin);
+	QCPP_FN (ad_SetTargetOrigin);
 	int ad_ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && ad_ent)
 	{
@@ -234,8 +230,7 @@ void ad_SetTargetOrigin (Ent self)
 // ad/ad_hiprot.qc:255
 void ad_LinkRotateTargets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_LinkRotateTargets);
+	QCPP_FN (ad_LinkRotateTargets);
 	self.set (&qfields::oldorigin, self->origin);
 	int ad_ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && ad_ent)
@@ -268,8 +263,7 @@ void ad_LinkRotateTargets (Ent self)
 // ad/ad_hiprot.qc:286
 void ad_SetDamageOnTargets (Ent self, float ad_amount)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetDamageOnTargets);
+	QCPP_FN (ad_SetDamageOnTargets);
 	int ad_ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && ad_ent)
 	{
@@ -288,8 +282,7 @@ void ad_SetDamageOnTargets (Ent self, float ad_amount)
 // ad/ad_hiprot.qc:302
 void ad_rotate_entity_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_entity_think);
+	QCPP_FN (ad_rotate_entity_think);
 	float ad_t = G->time - self->ltime;
 	self.set (&qfields::ltime, G->time);
 	if (self->state == qk::ad_RSTATE_SPEEDINGUP)
@@ -322,8 +315,7 @@ void ad_rotate_entity_think (Ent self)
 // ad/ad_hiprot.qc:336
 void ad_rotate_entity_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_entity_use);
+	QCPP_FN (ad_rotate_entity_use);
 	self.set (&qfields::frame, 1.0f - self->frame);
 	if (self->state == qk::ad_RSTATE_ACTIVE)
 	{
@@ -370,8 +362,7 @@ void ad_rotate_entity_use (Ent self)
 // ad/ad_hiprot.qc:376
 void ad_rotate_entity_firstthink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_entity_firstthink);
+	QCPP_FN (ad_rotate_entity_firstthink);
 	qc::ad_LinkRotateTargets (self);
 	if ((float)((int)self->spawnflags & (int)qk::ad_ROTENTITY_START_ON) != 0.0f)
 	{
@@ -391,8 +382,7 @@ void ad_rotate_entity_firstthink (Ent self)
 // ad/ad_hiprot.qc:407
 void ad_func_rotate_entity (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_rotate_entity);
+	QCPP_FN (ad_func_rotate_entity);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	bi::setmodel (self, self->model);
@@ -409,8 +399,7 @@ void ad_func_rotate_entity (Ent self)
 // ad/ad_hiprot.qc:454
 void ad_path_rotate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_rotate);
+	QCPP_FN (ad_path_rotate);
 	if (self->noise.id ())
 	{
 		bi::precache_sound (self->noise);
@@ -424,8 +413,7 @@ void ad_path_rotate (Ent self)
 // ad/ad_hiprot.qc:461
 void ad_rotate_train_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_think);
+	QCPP_FN (ad_rotate_train_think);
 	float ad_t = G->time - E (G->self)->ltime;
 	game::self ().set (&qfields::ltime, G->time);
 	if (E (G->self)->ad_endtime && (G->time >= E (G->self)->ad_endtime))
@@ -460,8 +448,7 @@ void ad_rotate_train_think ()
 // ad/ad_hiprot.qc:492
 void ad_rotate_train_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_use);
+	QCPP_FN (ad_rotate_train_use);
 	if (E (G->self)->ad_think1 != game::Fn (fnum::ad_rotate_train_find))
 	{
 		// already activated
@@ -479,8 +466,7 @@ void ad_rotate_train_use ()
 // ad/ad_hiprot.qc:501
 void ad_rotate_train_wait (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_wait);
+	QCPP_FN (ad_rotate_train_wait);
 	// self.state = ad_RSTATE_WAIT;
 	self.set (&qfields::state, 0.0f);
 	if (E (self->goalentity)->noise.id ())
@@ -507,8 +493,7 @@ void ad_rotate_train_wait (Ent self)
 // ad/ad_hiprot.qc:522
 void ad_rotate_train_stop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_stop);
+	QCPP_FN (ad_rotate_train_stop);
 	self.set (&qfields::state, qk::ad_RSTATE_STOP);
 	if (E (self->goalentity)->noise.id ())
 	{
@@ -534,8 +519,7 @@ void ad_rotate_train_stop (Ent self)
 // ad/ad_hiprot.qc:542
 void ad_rotate_train_next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_next);
+	QCPP_FN (ad_rotate_train_next);
 	const Ent self = game::self ();
 	float ad_traveltime;
 	self.set (&qfields::state, qk::ad_RSTATE_NEXT);
@@ -680,8 +664,7 @@ void ad_rotate_train_next ()
 // ad/ad_hiprot.qc:661
 void ad_rotate_train_find (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_find);
+	QCPP_FN (ad_rotate_train_find);
 	self.set (&qfields::state, qk::ad_RSTATE_FIND);
 	qc::ad_LinkRotateTargets (self);
 	int ad_targ = bi::find (G->world, fld::targetname, self->path).ofs ();
@@ -721,16 +704,14 @@ void ad_rotate_train_find (Ent self)
 // ad/ad_hiprot.qc:718
 void ad_rotate_train ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train);
+	QCPP_FN (ad_rotate_train);
 	bi::dprint (qstr::rotate_train_not_supported_anymore_nl);
 }
 
 // ad/ad_hiprot.qc:724
 void ad_func_rotate_train (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_rotate_train);
+	QCPP_FN (ad_func_rotate_train);
 	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 100.0f);
@@ -790,8 +771,7 @@ void ad_func_rotate_train (Ent self)
 // ad/ad_hiprot.qc:773
 void ad_movewall_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_movewall_touch);
+	QCPP_FN (ad_movewall_touch);
 	if (G->time < E (E (G->self)->owner)->ad_attack_finished)
 	{
 		return;
@@ -812,8 +792,7 @@ void ad_movewall_touch ()
 // ad/ad_hiprot.qc:788
 void ad_movewall_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_movewall_blocked);
+	QCPP_FN (ad_movewall_blocked);
 	if (G->time < E (E (G->self)->owner)->ad_attack_finished)
 	{
 		return;
@@ -840,8 +819,7 @@ void ad_movewall_blocked ()
 // ad/ad_hiprot.qc:814
 void ad_movewall_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_movewall_think);
+	QCPP_FN (ad_movewall_think);
 	self.set (&qfields::ltime, G->time);
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 }
@@ -849,8 +827,7 @@ void ad_movewall_think (Ent self)
 // ad/ad_hiprot.qc:838
 void ad_func_movewall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_movewall);
+	QCPP_FN (ad_func_movewall);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (self) != 0.0f)
 	{
@@ -884,8 +861,7 @@ void ad_func_movewall (Ent self)
 // ad/ad_hiprot.qc:880
 void ad_rotate_object_move (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_object_move);
+	QCPP_FN (ad_rotate_object_move);
 	int ad_ent = bi::find (G->world, fld::targetname, self->ad_target2).ofs ();
 	if (QCPP_SEQ (E (ad_ent)->classname, qstr::info_rotate))
 	{
@@ -897,8 +873,7 @@ void ad_rotate_object_move (Ent self)
 // ad/ad_hiprot.qc:893
 void ad_rotate_object (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_object);
+	QCPP_FN (ad_rotate_object);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (self) != 0.0f)
 	{
@@ -923,8 +898,7 @@ void ad_rotate_object (Ent self)
 // ad/ad_hiprot.qc:913
 void ad_rotate_door_think2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_door_think2);
+	QCPP_FN (ad_rotate_door_think2);
 	[[maybe_unused]] float ad_t;
 	ad_t = G->time - E (G->self)->ltime;
 	game::self ().set (&qfields::ltime, G->time);
@@ -951,8 +925,7 @@ void ad_rotate_door_think2 ()
 // ad/ad_hiprot.qc:940
 void ad_rotate_door_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_door_think);
+	QCPP_FN (ad_rotate_door_think);
 	float ad_t = G->time - self->ltime;
 	self.set (&qfields::ltime, G->time);
 	if (G->time < self->ad_endtime)
@@ -972,8 +945,7 @@ void ad_rotate_door_think (Ent self)
 // ad/ad_hiprot.qc:961
 void ad_rotate_door_reversedirection (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_door_reversedirection);
+	QCPP_FN (ad_rotate_door_reversedirection);
 	glm::vec3 ad_start;
 	self.set (&qfields::frame, 1.0f - self->frame);
 	if (self->state == qk::ad_RSTATE_CLOSING)
@@ -999,8 +971,7 @@ void ad_rotate_door_reversedirection (Ent self)
 // ad/ad_hiprot.qc:989
 void ad_rotate_door_group_reversedirection ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_door_group_reversedirection);
+	QCPP_FN (ad_rotate_door_group_reversedirection);
 	if (E (G->self)->ad_group.id ())
 	{
 		int ad_name = E (G->self)->ad_group.id ();
@@ -1021,8 +992,7 @@ void ad_rotate_door_group_reversedirection ()
 // ad/ad_hiprot.qc:1006
 void ad_rotate_door_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_door_use);
+	QCPP_FN (ad_rotate_door_use);
 	glm::vec3 ad_start;
 	if (self->state != qk::ad_RSTATE_OPEN && self->state != qk::ad_RSTATE_CLOSED)
 	{
@@ -1058,8 +1028,7 @@ void ad_rotate_door_use (Ent self)
 // ad/ad_hiprot.qc:1056
 void ad_func_rotate_door (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_rotate_door);
+	QCPP_FN (ad_func_rotate_door);
 	if (QCPP_SNOT (self->target))
 	{
 		bi::dprint (qstr::missing_target_nl_2);

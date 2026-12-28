@@ -173,7 +173,6 @@ constexpr game::StrImm weapons_lavabal4_wav {76078}; // "weapons/lavabal4.wav"
 constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -293,8 +292,7 @@ static void cu_boss_death10_act (Ent self)
 // copper/cu_m_boss.qc:220
 void cu_boss_missile_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_boss_missile_touch);
+	QCPP_FN (cu_boss_missile_touch);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_null_wav, 0.5f, qk::ATTN_STATIC);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::misc_null_wav, 0.5f, qk::ATTN_STATIC);
 	qc::sound (G->self, qk::CHAN_BODY, qstr::misc_null_wav, 0.5f, qk::ATTN_STATIC);
@@ -304,8 +302,7 @@ void cu_boss_missile_touch ()
 // copper/cu_m_boss.qc:228
 void cu_boss_lavahiss (Ent self, float cu_chan)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_boss_lavahiss);
+	QCPP_FN (cu_boss_lavahiss);
 	float cu_r = qbi::random ();
 	if (cu_r < 0.25f)
 	{
@@ -328,8 +325,7 @@ void cu_boss_lavahiss (Ent self, float cu_chan)
 // copper/cu_m_boss.qc:241
 void cu_boss_missile_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_boss_missile_think);
+	QCPP_FN (cu_boss_missile_think);
 	self.set (&qfields::state, qc::cu_cycle (self->state, 3.0f));
 	qc::cu_boss_lavahiss (self, self->state);
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -338,8 +334,7 @@ void cu_boss_missile_think (Ent self)
 // copper/cu_m_boss.qc:248
 void cu_boss_missile (Ent self, glm::vec3 cu_p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_boss_missile);
+	QCPP_FN (cu_boss_missile);
 	glm::vec3 cu_dir;
 	glm::vec3 cu_org = ((self->origin + (cu_p.x * G->v_forward)) + (cu_p.y * G->v_right)) +
 	                   (cu_p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
@@ -384,8 +379,7 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 // copper/cu_m_boss.qc:293
 void cu_boss_pain (Ent self, Ent, float cu_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_boss_pain);
+	QCPP_FN (cu_boss_pain);
 	float cu_d;
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -437,8 +431,7 @@ void cu_boss_pain (Ent self, Ent, float cu_damage)
 // copper/cu_m_boss.qc:331
 void cu_boss_awake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_boss_awake);
+	QCPP_FN (cu_boss_awake);
 	// so nobody gets mad at us
 	self.set (&qfields::cu_type, qstr::boss);
 	// map hack back compat
@@ -492,8 +485,7 @@ If 'SHOOTABLE' is set, he'll bleed when shot, and die the old-fashioned way when
 // copper/cu_m_boss.qc:395
 void cu_monster_boss (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_boss);
+	QCPP_FN (cu_monster_boss);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -538,8 +530,7 @@ void cu_monster_boss (Ent self)
 // copper/cu_m_boss.qc:438
 void cu_lightning_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_lightning_fire);
+	QCPP_FN (cu_lightning_fire);
 	const Ent self = game::self ();
 	int cu_le1 = self->cu_buddy.ofs ();
 	int cu_le2 = E (cu_le1)->cu_buddy.ofs ();
@@ -573,8 +564,7 @@ void cu_lightning_fire ()
 // copper/cu_m_boss.qc:477
 void cu_lightning_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_lightning_use);
+	QCPP_FN (cu_lightning_use);
 	if (E (G->self)->cu_attack_finished >= (G->time + 1.0f))
 	{
 		return;
@@ -622,8 +612,7 @@ Just for boss level. Fires targets on a successful zap.
 // copper/cu_m_boss.qc:535
 void cu_event_lightning (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_event_lightning);
+	QCPP_FN (cu_event_lightning);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

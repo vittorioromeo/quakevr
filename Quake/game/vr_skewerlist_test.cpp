@@ -64,7 +64,6 @@ constexpr game::StrImm vr_mock_hand_to_absolute_1 {59510}; // "vr_mock_hand_to_a
 constexpr game::StrImm vr_skl_filler {59759}; // "vr_skl_filler"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -75,8 +74,7 @@ namespace qc
 // vr_skewerlist_test.qc:24
 void VR_SKL_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_Begin);
+	QCPP_FN (VR_SKL_Begin);
 	qc::VR_Test_BeginFlags (qstr::skewerlist, qk::VR_TEST_LOUD);
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	bi::localcmd (qstr::vr_mock_hand_to_absolute_1);
@@ -88,8 +86,7 @@ void VR_SKL_Begin ()
 // vr_skewerlist_test.qc:35
 Ent VR_SKL_StabInto (Ent p, Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_StabInto);
+	QCPP_FN (VR_SKL_StabInto);
 	if (g_ == G->world)
 	{
 		g_ = qc::VR_ETS_Gib (p, qc::VR_ETS_OnLine (game::self (), 0.0f));
@@ -116,8 +113,7 @@ Ent VR_SKL_StabInto (Ent p, Ent g_)
 // vr_skewerlist_test.qc:59
 Ent VR_SKL_Stab (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_Stab);
+	QCPP_FN (VR_SKL_Stab);
 	// entity(entity p) VR_SKL_Stab = { return VR_SKL_StabInto(p, world); };
 	return qc::VR_SKL_StabInto (p, G->world);
 }
@@ -125,8 +121,7 @@ Ent VR_SKL_Stab (Ent p)
 // vr_skewerlist_test.qc:63
 Ent VR_SKL_Shot (Ent p, Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_Shot);
+	QCPP_FN (VR_SKL_Shot);
 	glm::vec3 ternary;
 	bi::makevectors (E (p)->angles);
 	if (g_ != G->world)
@@ -151,8 +146,7 @@ Ent VR_SKL_Shot (Ent p, Ent g_)
 // vr_skewerlist_test.qc:77
 void VR_SKL_Gone (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_Gone);
+	QCPP_FN (VR_SKL_Gone);
 	if ((g_ != G->world) && E (g_)->modelindex)
 	{
 		bi::remove (g_);
@@ -162,8 +156,7 @@ void VR_SKL_Gone (Ent g_)
 // vr_skewerlist_test.qc:85
 void VR_SKL_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_End);
+	QCPP_FN (VR_SKL_End);
 	bi::localcmd (qstr::grabmain_nl);
 	qc::VR_SKL_Gone (G->vr_skl_g1);
 	qc::VR_SKL_Gone (G->vr_skl_g2);
@@ -183,8 +176,7 @@ void VR_SKL_End ()
 // vr_skewerlist_test.qc:101
 void VR_SKL_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_Step);
+	QCPP_FN (VR_SKL_Step);
 	float t10 = F (85100); // (read before written on a path: the VM's slot)
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -438,8 +430,7 @@ void VR_SKL_Step ()
 // vr_skewerlist_test.qc:294
 void VR_SKL_AfterLoad ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_AfterLoad);
+	QCPP_FN (VR_SKL_AfterLoad);
 	G->vr_skl_phase = 0.0f;
 	qc::VR_Test_BeginFlags (qstr::skewerlist, qk::VR_TEST_LOUD);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();

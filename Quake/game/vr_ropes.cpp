@@ -19,7 +19,6 @@ constexpr int vr_pole = 3572;
 constexpr int vr_pole_solid = 3573;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -29,8 +28,7 @@ namespace qc
 // vr_ropes.qc:6
 void VR_Rope_Setup (Ent self, float chain)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rope_Setup);
+	QCPP_FN (VR_Rope_Setup);
 	if (chain != 0.0f)
 	{
 		self.set (&qfields::rope_style, 1.0f);
@@ -65,8 +63,7 @@ it is traversed hanging under it, hand over hand (a monkey traverse).
 // vr_ropes.qc:38
 void vr_rope (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_rope);
+	QCPP_FN (vr_rope);
 	qc::VR_Rope_Setup (self, 0.0f);
 }
 
@@ -77,8 +74,7 @@ with the same keys and the same behaviour.
 // vr_ropes.qc:47
 void vr_chain (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_chain);
+	QCPP_FN (vr_chain);
 	qc::VR_Rope_Setup (self, 1.0f);
 }
 
@@ -91,8 +87,7 @@ round it. "rope_thickness": units across (3); "rope_style": 1 metal (else wood: 
 // vr_ropes.qc:58
 void vr_pole (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_pole);
+	QCPP_FN (vr_pole);
 	// (sysprefs2, A Loco 9) a pole's capability (3 kept: a mod's rope's pole, drawn by its model)
 	if (self->vr_climbable != 3.0f)
 	{
@@ -104,8 +99,7 @@ void vr_pole (Ent self)
 // vr_ropes.qc:68
 void vr_pole_solid (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_pole_solid);
+	QCPP_FN (vr_pole_solid);
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// (not DAMAGE_AIM: nothing aims at it)

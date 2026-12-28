@@ -83,8 +83,7 @@ void ad_SUB_Null ()
 // ad/ad_subs.qc:9
 void ad_SUB_Remove (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_Remove);
+	QCPP_FN (ad_SUB_Remove);
 	bi::remove (self);
 }
 
@@ -97,8 +96,7 @@ void ad_SUB_Null_pain (Ent, Ent, float)
 // ad/ad_subs.qc:28
 void ad_TargetMovedir (Ent self, Ent ad_targ, float ad_return_target)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_TargetMovedir);
+	QCPP_FN (ad_TargetMovedir);
 	glm::vec3 ad_targ_origin, ad_angle_dest_origin;
 	if (QCPP_SEQ (E (ad_targ)->ad_angletarget, qstr::empty))
 	{
@@ -137,16 +135,14 @@ void ad_TargetMovedir (Ent self, Ent ad_targ, float ad_return_target)
 // ad/ad_subs.qc:56
 void ad_TargetMovedirReturn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_TargetMovedirReturn);
+	QCPP_FN (ad_TargetMovedirReturn);
 	qc::ad_TargetMovedir (self, self, 1.0f);
 }
 
 // ad/ad_subs.qc:63
 void ad_SetMovedir (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetMovedir);
+	QCPP_FN (ad_SetMovedir);
 	if (qveq (self->angles, glm::vec3 (0.0f, -1.0f, 0.0f)))
 	{
 		self.set (&qfields::movedir, glm::vec3 (0.0f, 0.0f, 1.0f));
@@ -166,8 +162,7 @@ void ad_SetMovedir (Ent self)
 // ad/ad_subs.qc:78
 void ad_InitTrigger (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_InitTrigger);
+	QCPP_FN (ad_InitTrigger);
 	if (!QI (qc::ad_CheckZeroVector (self->angles)))
 	{
 		qc::ad_SetMovedir (self);
@@ -191,8 +186,7 @@ void ad_InitTrigger (Ent self)
 // ad/ad_subs.qc:100
 void ad_SUB_FacingAngle_Tick ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_FacingAngle_Tick);
+	QCPP_FN (ad_SUB_FacingAngle_Tick);
 	game::self ().set (&qfields::ad_faceangle_time, E (G->self)->ad_faceangle_time - E (G->self)->ad_faceangle_div);
 	if (E (G->self)->ad_faceangle_time <= 0.0f)
 	{
@@ -214,8 +208,7 @@ void ad_SUB_FacingAngle_Tick ()
 // ad/ad_subs.qc:120
 void ad_SUB_FacingAngle_Setup (Ent self, float ad_movetime)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_FacingAngle_Setup);
+	QCPP_FN (ad_SUB_FacingAngle_Setup);
 	glm::vec3 ad_facediff = qc::ad_vectormod (self->finalangle - self->angles);
 	if (ad_facediff.x > 180.0f)
 	{
@@ -244,8 +237,7 @@ void ad_SUB_FacingAngle_Setup (Ent self, float ad_movetime)
 // ad/ad_subs.qc:144
 void ad_SUB_CalcMove (Ent self, glm::vec3 ad_tdest, float ad_tspeed, game::Fn ad_func)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_CalcMove);
+	QCPP_FN (ad_SUB_CalcMove);
 	// Create default speed if none specified
 	if (!QI (ad_tspeed))
 	{
@@ -302,8 +294,7 @@ void ad_SUB_CalcMove (Ent self, glm::vec3 ad_tdest, float ad_tspeed, game::Fn ad
 // ad/ad_subs.qc:182
 void ad_SUB_CalcMoveDone ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_CalcMoveDone);
+	QCPP_FN (ad_SUB_CalcMoveDone);
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (G->self, E (G->self)->ad_finaldest);
 	game::self ().set (&qfields::nextthink, -1.0f);
@@ -316,8 +307,7 @@ void ad_SUB_CalcMoveDone ()
 // ad/ad_subs.qc:209
 void ad_SUB_MoveEntityDone ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_MoveEntityDone);
+	QCPP_FN (ad_SUB_MoveEntityDone);
 	game::self ().set (&qfields::movetype, E (G->self)->ad_classmove);
 	qc::ad_SUB_CalcMoveDone ();
 }
@@ -325,8 +315,7 @@ void ad_SUB_MoveEntityDone ()
 // ad/ad_subs.qc:243
 void ad_SUB_CalcAngleMove (Ent self, glm::vec3 ad_destangle, float ad_tspeed, game::Fn ad_func)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_CalcAngleMove);
+	QCPP_FN (ad_SUB_CalcAngleMove);
 	if (!QI (ad_tspeed))
 	{
 		bi::dprint (qstr::sub_calc_angle_no_speed_is);
@@ -345,8 +334,7 @@ void ad_SUB_CalcAngleMove (Ent self, glm::vec3 ad_destangle, float ad_tspeed, ga
 // ad/ad_subs.qc:273
 void ad_SUB_CalcAngleMoveDone ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_CalcAngleMoveDone);
+	QCPP_FN (ad_SUB_CalcAngleMoveDone);
 	game::self ().set (&qfields::angles, E (G->self)->finalangle);
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	game::self ().set (&qfields::nextthink, -1.0f);
@@ -359,8 +347,7 @@ void ad_SUB_CalcAngleMoveDone ()
 // ad/ad_subs.qc:295
 void ad_DelayThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DelayThink);
+	QCPP_FN (ad_DelayThink);
 	const Ent self = game::self ();
 	G->ad_activator = self->enemy;
 	qc::ad_SUB_UseTargets ();
@@ -370,8 +357,7 @@ void ad_DelayThink ()
 // ad/ad_subs.qc:319
 void ad_SUB_UseTargets ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_UseTargets);
+	QCPP_FN (ad_SUB_UseTargets);
 	int ad_t, ad_stemp, ad_otemp, ad_act;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
@@ -553,8 +539,7 @@ void ad_SUB_UseTargets ()
 // ad/ad_subs.qc:471
 void ad_SUB_AttackFinished (Ent self, float ad_normal)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_AttackFinished);
+	QCPP_FN (ad_SUB_AttackFinished);
 	// reset checkfire counter
 	self.set (&qfields::cnt, 0.0f);
 	if ((G->ad_skill == qk::ad_SKILL_NIGHTMARE) && (E (self->enemy)->ad_bossflag == 0.0f))
@@ -577,8 +562,7 @@ void ad_SUB_AttackFinished (Ent self, float ad_normal)
 // ad/ad_subs.qc:509
 void ad_SUB_CheckRefire (Ent self, game::Fn ad_thinkst)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_CheckRefire);
+	QCPP_FN (ad_SUB_CheckRefire);
 	if (G->ad_skill != qk::ad_SKILL_NIGHTMARE)
 	{
 		return;
@@ -598,8 +582,7 @@ void ad_SUB_CheckRefire (Ent self, game::Fn ad_thinkst)
 // ad/ad_subs.qc:573
 void ad_play_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_play_teleport);
+	QCPP_FN (ad_play_teleport);
 	self.set (&qfields::lip, qbi::random () * 5.0f);
 	if (self->lip < 1.0f)
 	{
@@ -631,8 +614,7 @@ void ad_play_teleport (Ent self)
 // ad/ad_subs.qc:588
 void ad_spawn_tfog (glm::vec3 ad_org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_tfog);
+	QCPP_FN (ad_spawn_tfog);
 	int ad_spawneffect = bi::spawn ().ofs ();
 	Ent (ad_spawneffect).set (&qfields::origin, ad_org);
 	Ent (ad_spawneffect).set (&qfields::nextthink, G->time + 0.200000003f);
@@ -647,8 +629,7 @@ void ad_spawn_tfog (glm::vec3 ad_org)
 // ad/ad_subs.qc:605
 void ad_tdeath_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tdeath_touch);
+	QCPP_FN (ad_tdeath_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -694,8 +675,7 @@ void ad_tdeath_touch ()
 // ad/ad_subs.qc:652
 void ad_spawn_tdeath (glm::vec3 ad_org, Ent ad_death_owner)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_tdeath);
+	QCPP_FN (ad_spawn_tdeath);
 	int ad_death = bi::spawn ().ofs ();
 	Ent (ad_death).set (&qfields::classname, qstr::teledeath);
 	Ent (ad_death).set (&qfields::owner, ad_death_owner);

@@ -40,7 +40,6 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm vr_test_meleearc {53323}; // "vr_test_meleearc"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -51,8 +50,7 @@ namespace qc
 // vr_meleearc_test.qc:25
 float VR_MeleeArcTest_Off (Ent m, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArcTest_Off);
+	QCPP_FN (VR_MeleeArcTest_Off);
 	int oself = G->self.ofs ();
 	int oenemy = E (m)->enemy.ofs ();
 	G->self = m;
@@ -66,8 +64,7 @@ float VR_MeleeArcTest_Off (Ent m, Ent p)
 // vr_meleearc_test.qc:36
 void VR_MeleeArcTest_Start (Ent p, float request)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArcTest_Start);
+	QCPP_FN (VR_MeleeArcTest_Start);
 	float t0;
 	float mode = request - (qbi::floor (request / 10.0f) * 10.0f);
 	float dist = request >= 10.0f ? qbi::floor (request / 10.0f) : 56.0f;
@@ -142,8 +139,7 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 // vr_meleearc_test.qc:91
 void VR_MeleeArcTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArcTest_Frame);
+	QCPP_FN (VR_MeleeArcTest_Frame);
 	float request = qbi::cvar_hget (G->cvarh_vr_test_meleearc);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (request != 0.0f)

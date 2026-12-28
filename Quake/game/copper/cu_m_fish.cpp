@@ -147,7 +147,6 @@ constexpr game::StrImm progs_zom_gib_mdl {55616}; // "progs/zom_gib.mdl"
 constexpr game::StrImm was_fed_to_the_rotfish {76131}; // "was fed to the Rotfish"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -178,8 +177,7 @@ static void cu_f_run1_act (Ent)
 // copper/cu_m_fish.qc:92
 void cu_fish_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fish_melee);
+	QCPP_FN (cu_fish_melee);
 	if (QCPP_ENOT (E (G->self)->enemy) || !qc::cu_alive (Ent (QI (E (G->self)->enemy.bits ()))))
 	{
 		// removed before stroke
@@ -199,8 +197,7 @@ void cu_fish_melee ()
 // copper/cu_m_fish.qc:116
 float cu_fish_checkdash (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fish_checkdash);
+	QCPP_FN (cu_fish_checkdash);
 	if (G->cu_skill != 3.0f)
 	{
 		return 0.0f;
@@ -219,8 +216,7 @@ float cu_fish_checkdash (Ent self)
 // copper/cu_m_fish.qc:127
 void cu_fish_checkcontinuedash ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fish_checkcontinuedash);
+	QCPP_FN (cu_fish_checkcontinuedash);
 	if (qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin) < 60.0f)
 	{
 		if (qc::cu_infront (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
@@ -241,8 +237,7 @@ void cu_fish_checkcontinuedash ()
 // copper/cu_m_fish.qc:144
 void cu_f_dash (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_f_dash);
+	QCPP_FN (cu_f_dash);
 	qc::cu_ai_face (self);
 	qc::cu_ai_face (self);
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
@@ -266,8 +261,7 @@ static void cu_f_dash1_act (Ent self)
 // copper/cu_m_fish.qc:166
 void cu_f_attack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_f_attack);
+	QCPP_FN (cu_f_attack);
 	float cu_r = qbi::random ();
 	if (cu_r < 0.330000013f)
 	{
@@ -285,8 +279,7 @@ void cu_f_attack ()
 // copper/cu_m_fish.qc:229
 void cu_fish_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fish_pain);
+	QCPP_FN (cu_fish_pain);
 	if (G->time < self->cu_pain_finished)
 	{
 		return;
@@ -298,8 +291,7 @@ void cu_fish_pain (Ent self, Ent, float)
 // copper/cu_m_fish.qc:236
 void cu_fish_throwgib (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fish_throwgib);
+	QCPP_FN (cu_fish_throwgib);
 	glm::vec3 cu_mvel;
 	cu_mvel.x = (qbi::random () * 256.0f) - 128.0f;
 	cu_mvel.y = (qbi::random () * 256.0f) - 128.0f;
@@ -311,8 +303,7 @@ void cu_fish_throwgib (Ent self)
 // copper/cu_m_fish.qc:249
 void cu_fish_gib (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fish_gib);
+	QCPP_FN (cu_fish_gib);
 	glm::vec3 cu_org = self->origin - glm::vec3 (0.0f, 0.0f, 8.0f);
 	bi::particle (cu_org + glm::vec3 (-12.0f, 12.0f, 12.0f), glm::vec3 (-24.0f, 24.0f, 24.0f), 73.0f, 24.0f);
 	bi::particle (cu_org + glm::vec3 (12.0f, 12.0f, 12.0f), glm::vec3 (24.0f, 24.0f, 24.0f), 73.0f, 24.0f);
@@ -332,8 +323,7 @@ void cu_fish_gib (Ent self)
 // copper/cu_m_fish.qc:272
 void cu_fish_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fish_die);
+	QCPP_FN (cu_fish_die);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	if (self->health < -30.0f)
 	{
@@ -348,8 +338,7 @@ void cu_fish_die (Ent self)
 // copper/cu_m_fish.qc:291
 float cu_fish_check_attack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fish_check_attack);
+	QCPP_FN (cu_fish_check_attack);
 	float t2;
 	int t1;
 	glm::vec3 cu_tgt;
@@ -397,8 +386,7 @@ s825080:
 // copper/cu_m_fish.qc:322
 void cu_monster_fish_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_fish_spawn);
+	QCPP_FN (cu_monster_fish_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_fish);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_fish_mdl);
@@ -431,8 +419,7 @@ void cu_monster_fish_spawn ()
 // copper/cu_m_fish.qc:357
 void cu_monster_fish_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_fish_spawner);
+	QCPP_FN (cu_monster_fish_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_fish_spawn));
 }
 
@@ -453,8 +440,7 @@ Keys:
 // copper/cu_m_fish.qc:378
 void cu_monster_fish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_fish);
+	QCPP_FN (cu_monster_fish);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

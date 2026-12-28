@@ -279,8 +279,7 @@ namespace qc
 // world.qc:2
 void main_ ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::main);
+	QCPP_FN (main);
 	bi::dprint (qstr::main_function_nl);
 	bi::precache_sound (qstr::misc_menu1_wav);
 	bi::precache_sound (qstr::misc_menu2_wav);
@@ -293,8 +292,7 @@ void main_ ()
 // world.qc:178
 void VR_World_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_World_Precache);
+	QCPP_FN (VR_World_Precache);
 	bi::precache_sound (qstr::vr_splash_small1_wav);
 	bi::precache_sound (qstr::vr_splash_small2_wav);
 	bi::precache_sound (qstr::vr_splash_small3_wav);
@@ -427,8 +425,7 @@ World Types:
 // world.qc:290
 void worldspawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::worldspawn);
+	QCPP_FN (worldspawn);
 	// elitereload (2026-12-05): the skill global as StartFrame sets it, now before the map's entities spawn. StartFrame
 	// runs only after them, so every spawn function read 0 (Easy): no Hard/Nightmare elite roll, no skill alternative ammo,
 	// Easy's bayonet chance, whatever the skill (ROUND26 "elitereload").
@@ -698,8 +695,7 @@ void worldspawn ()
 void StartFrame ()
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: StartFrame");
-	QCPP_VM ();
-	const FnFrame frame (fnum::StartFrame);
+	QCPP_FN (StartFrame);
 	qc::BotFrame ();
 	F (OFS_PARM0) = G->cvarh_teamplay;
 	QCPP_BUILTIN (339919, 1, 241); // cvar_hget
@@ -796,8 +792,7 @@ void bodyque ()
 // world.qc:668
 void InitBodyQue ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::InitBodyQue);
+	QCPP_FN (InitBodyQue);
 	G->bodyque_head = Ent (bi::spawn ().ofs ());
 	G->bodyque_head.set (&qfields::classname, qstr::bodyque);
 	bi::spawn ();
@@ -815,8 +810,7 @@ void InitBodyQue ()
 // world.qc:684
 void CopyToBodyQue (Ent ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CopyToBodyQue);
+	QCPP_FN (CopyToBodyQue);
 	G->bodyque_head.set (&qfields::skin, E (ent)->skin);
 	G->bodyque_head.set (&qfields::angles, E (ent)->angles);
 	G->bodyque_head.set (&qfields::model, E (ent)->model);

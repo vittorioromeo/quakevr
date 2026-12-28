@@ -39,7 +39,6 @@ constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
 constexpr game::StrImm zombie {55627}; // "zombie"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -49,8 +48,7 @@ namespace qc
 // copper/cu_w_rockets.qc:14
 void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_GibDownedZombies);
+	QCPP_FN (cu_T_GibDownedZombies);
 	// not a big enough blast
 	if (cu_rad < 72.0f)
 	{
@@ -88,8 +86,7 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 // copper/cu_w_rockets.qc:40
 void cu_T_ExplosiveTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_ExplosiveTouch);
+	QCPP_FN (cu_T_ExplosiveTouch);
 	if (QCPP_SEQ (E (G->other)->classname, qstr::monster_shambler))
 	{
 		qc::cu_BecomeWeakExplosion (game::self ());
@@ -101,8 +98,7 @@ void cu_T_ExplosiveTouch ()
 // copper/cu_w_rockets.qc:48
 void cu_T_MissileExplode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_MissileExplode);
+	QCPP_FN (cu_T_MissileExplode);
 	float cu_damg = 100.0f + (qbi::random () * 20.0f);
 	if (E (G->other)->health != 0.0f)
 	{
@@ -115,8 +111,7 @@ void cu_T_MissileExplode ()
 // copper/cu_w_rockets.qc:62
 void cu_T_MissileTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_MissileTouch);
+	QCPP_FN (cu_T_MissileTouch);
 	// don't explode on owner
 	if (G->other == E (G->self)->owner)
 	{
@@ -141,8 +136,7 @@ void cu_T_MissileTouch ()
 // copper/cu_w_rockets.qc:85
 void cu_W_FireRocket (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireRocket);
+	QCPP_FN (cu_W_FireRocket);
 	[[maybe_unused]] int cu_missile;
 	float t0 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t0);
@@ -158,8 +152,7 @@ void cu_W_FireRocket (Ent self)
 // copper/cu_w_rockets.qc:113
 void cu_GrenadeExplode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GrenadeExplode);
+	QCPP_FN (cu_GrenadeExplode);
 	F (OFS_PARM1) = E (G->self)->cu_trueowner.bits ();
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM2) = 120.0f;
@@ -172,8 +165,7 @@ void cu_GrenadeExplode ()
 // copper/cu_w_rockets.qc:123
 void cu_GrenadeTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GrenadeTouch);
+	QCPP_FN (cu_GrenadeTouch);
 	// don't explode on owner
 	if (G->other == E (G->self)->owner)
 	{
@@ -202,8 +194,7 @@ void cu_GrenadeTouch ()
 // copper/cu_w_rockets.qc:147
 void cu_W_FireGrenade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireGrenade);
+	QCPP_FN (cu_W_FireGrenade);
 	glm::vec3 cu_gvel;
 	float t1 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t1);

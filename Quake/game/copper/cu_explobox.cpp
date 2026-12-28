@@ -60,8 +60,7 @@ namespace qc
 // copper/cu_explobox.qc:22
 void cu_explobox_respawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_respawn);
+	QCPP_FN (cu_explobox_respawn);
 	int cu_who = qc::cu_find_touching (self, 0.0f).ofs ();
 	// solid, can't respawn if blocked
 	if (cu_who)
@@ -101,8 +100,7 @@ void cu_explobox_flicker (Ent self)
 // copper/cu_explobox.qc:58
 void cu_explobox_prespawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_prespawn);
+	QCPP_FN (cu_explobox_prespawn);
 	// restore original model
 	self.set (&qfields::model, self->wad);
 	bi::setorigin (self, self->origin);
@@ -114,8 +112,7 @@ void cu_explobox_prespawn (Ent self)
 // copper/cu_explobox.qc:68
 void cu_explobox_explode_go ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_explode_go);
+	QCPP_FN (cu_explobox_explode_go);
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	game::self ().set (&qfields::classname, qstr::explo_box);
 	game::self ().set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
@@ -185,8 +182,7 @@ void cu_explobox_explode_go ()
 // copper/cu_explobox.qc:128
 void cu_explobox_explode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_explode);
+	QCPP_FN (cu_explobox_explode);
 	if (self->think == game::Fn (fnum::cu_explobox_explode_go))
 	{
 		// already exploding
@@ -201,8 +197,7 @@ void cu_explobox_explode (Ent self)
 // copper/cu_explobox.qc:137
 void cu_explobox_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_use);
+	QCPP_FN (cu_explobox_use);
 	game::self ().set (&qfields::enemy, G->cu_activator);
 	qc::cu_explobox_explode_go ();
 }
@@ -210,16 +205,14 @@ void cu_explobox_use ()
 // copper/cu_explobox.qc:144
 void cu_barrel_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_barrel_explode);
+	QCPP_FN (cu_barrel_explode);
 	qc::cu_kaboom (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 32.0f), 160.0f, G->world, 1.0f);
 }
 
 // copper/cu_explobox.qc:151
 void cu_explobox_appear (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_appear);
+	QCPP_FN (cu_explobox_appear);
 	if (self->solid != -1.0f)
 	{
 		self.set (&qfields::solid, qk::SOLID_BSP);
@@ -234,8 +227,7 @@ void cu_explobox_appear (Ent self)
 // copper/cu_explobox.qc:165
 void cu_explobox_start_invis (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_start_invis);
+	QCPP_FN (cu_explobox_start_invis);
 	self.set (&qfields::use, game::Fn (fnum::cu_explobox_appear));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -246,8 +238,7 @@ void cu_explobox_start_invis (Ent self)
 // copper/cu_explobox.qc:175
 void cu_explobox_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_setup);
+	QCPP_FN (cu_explobox_setup);
 	qc::cu_precache_sound_safe (qstr::weapons_r_exp3_wav);
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -291,8 +282,7 @@ void cu_explobox_setup (Ent self)
 // copper/cu_explobox.qc:214
 void cu_explobox_drop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_explobox_drop);
+	QCPP_FN (cu_explobox_drop);
 	glm::vec3 cu_bottom = self->origin + ((self->mins + self->maxs) * 0.5f);
 	cu_bottom.z = self->origin.z;
 	bi::traceline (cu_bottom, cu_bottom + glm::vec3 (0.0f, 0.0f, -512.0f), 1.0f, self);
@@ -319,8 +309,7 @@ will do enough damage to set off other barrels at up to ~172u distance (center t
 // copper/cu_explobox.qc:258
 void cu_misc_explobox (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_explobox);
+	QCPP_FN (cu_misc_explobox);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -345,8 +334,7 @@ will do enough damage to set off other barrels at up to ~128u distance (center t
 // copper/cu_explobox.qc:286
 void cu_misc_explobox2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_explobox2);
+	QCPP_FN (cu_misc_explobox2);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -372,8 +360,7 @@ Keyvalues:
 // copper/cu_explobox.qc:316
 void cu_func_explobox (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_explobox);
+	QCPP_FN (cu_func_explobox);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

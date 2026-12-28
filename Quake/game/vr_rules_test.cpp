@@ -93,8 +93,7 @@ namespace qc
 // vr_rules_test.qc:9
 float VR_Rules_PathCornerCase (game::Str name, game::Fn touchfn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rules_PathCornerCase);
+	QCPP_FN (VR_Rules_PathCornerCase);
 	int t1 = I (88024); // (read before written on a path: the VM's slot)
 	int a = bi::spawn ().ofs ();
 	int b = bi::spawn ().ofs ();
@@ -144,8 +143,7 @@ float VR_Rules_PathCornerCase (game::Str name, game::Fn touchfn)
 // vr_rules_test.qc:44
 void VR_Rules_PathCornerTest (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rules_PathCornerTest);
+	QCPP_FN (VR_Rules_PathCornerTest);
 	qc::VR_Test_BeginFlags (qstr::rulespc, qk::VR_TEST_LOUD);
 	qc::VR_Rules_PathCornerCase (qstr::ad, game::Fn (fnum::ad_path_corner_touch));
 	qc::VR_Rules_PathCornerCase (qstr::copper, game::Fn (fnum::cu_path_corner_touch));
@@ -164,8 +162,7 @@ void VR_Rules_PathCornerTest (Ent)
 // vr_rules_test.qc:69
 void VR_RN_TestTouch (Ent item, Ent p, game::Fn fn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_TestTouch);
+	QCPP_FN (VR_RN_TestTouch);
 	int os = G->self.ofs ();
 	int oo = G->other.ofs ();
 	G->self = item;
@@ -178,8 +175,7 @@ void VR_RN_TestTouch (Ent item, Ent p, game::Fn fn)
 // vr_rules_test.qc:80
 Ent VR_RN_TestItem (game::Str cls_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_TestItem);
+	QCPP_FN (VR_RN_TestItem);
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, cls_);
 	Ent (e).set (&qfields::noise, qstr::items_armor1_wav);
@@ -199,8 +195,7 @@ float VR_RN_TestArmor (Ent p, float type, float have, float xType, float xValue)
 // vr_rules_test.qc:96
 void VR_RN_TestRot (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_TestRot);
+	QCPP_FN (VR_RN_TestRot);
 	int p = G->vr_rn_test_p.ofs ();
 	float cu = qc::CU_Rules ();
 	float want = cu != 0.0f ? 247.0f : 244.0f;
@@ -222,8 +217,7 @@ void VR_RN_TestRot (Ent self)
 // vr_rules_test.qc:113
 void VR_RN_Test (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_Test);
+	QCPP_FN (VR_RN_Test);
 	qc::VR_Test_BeginFlags (qstr::rulesnum, qk::VR_TEST_LOUD);
 	float cu = qc::CU_Rules ();
 	float t1 = qc::VR_Ruleset ();

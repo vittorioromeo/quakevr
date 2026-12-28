@@ -69,7 +69,6 @@ constexpr game::StrImm vr_proj_inherit_rocket_across {52807}; // "vr_proj_inheri
 constexpr game::StrImm vr_projinherit_test {52813}; // "vr_projinherit_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -81,8 +80,7 @@ namespace qc
 // vr_projinherit_test.qc:31
 void VR_PIT_To (float s, float frames)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_To);
+	QCPP_FN (VR_PIT_To);
 	G->vr_pit_s = s;
 	G->vr_pit_wait = frames;
 	G->vr_pit_t0 = G->time;
@@ -91,8 +89,7 @@ void VR_PIT_To (float s, float frames)
 // vr_projinherit_test.qc:38
 void VR_PIT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_End);
+	QCPP_FN (VR_PIT_End);
 	// (cvars set at once: a localcmd waits behind the rest of a run's script)
 	bi::cvar_set (qstr::vr_mock_swing, qstr::n0);
 	bi::cvar_set (qstr::vr_handsource_gate, qstr::n1);
@@ -109,8 +106,7 @@ void VR_PIT_End ()
 // vr_projinherit_test.qc:50
 void VR_PIT_Arm (Ent self, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Arm);
+	QCPP_FN (VR_PIT_Arm);
 	p.set (&qfields::ammo_cells, 100.0f);
 	p.set (&qfields::ammo_rockets, 100.0f);
 	p.set (&qfields::ammo_nails, 100.0f);
@@ -126,8 +122,7 @@ void VR_PIT_Arm (Ent self, Ent p)
 // vr_projinherit_test.qc:61
 Ent VR_PIT_Nail ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Nail);
+	QCPP_FN (VR_PIT_Nail);
 	int t1 = I (85969); // (read before written on a path: the VM's slot)
 	int e = bi::find (G->world, fld::classname, qstr::spike).ofs ();
 	while (frame.turn () && (e != G->world.ofs ()))
@@ -159,8 +154,7 @@ Ent VR_PIT_Nail ()
 // vr_projinherit_test.qc:77
 glm::vec3 VR_PIT_Kept (Ent self, Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Kept);
+	QCPP_FN (VR_PIT_Kept);
 	bi::makevectors (qc::VRGetWeaponFireRot (self, qk::cVR_MainHand));
 	glm::vec3 base = G->v_forward * 600.0f;
 	if (!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED))
@@ -173,8 +167,7 @@ glm::vec3 VR_PIT_Kept (Ent self, Ent g_)
 // vr_projinherit_test.qc:86
 glm::vec3 VR_PIT_LobbedWant (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_LobbedWant);
+	QCPP_FN (VR_PIT_LobbedWant);
 	if (!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED))
 	{
 		return qk::VEC_ORIGIN;
@@ -193,8 +186,7 @@ glm::vec3 VR_PIT_LobbedWant (Ent self)
 // vr_projinherit_test.qc:97
 void VR_PIT_Strafe (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Strafe);
+	QCPP_FN (VR_PIT_Strafe);
 	const Ent self = game::self ();
 	qc::VR_PIT_Arm (self, p);
 	bi::makevectors (qc::VRGetWeaponFireRot (self, qk::cVR_MainHand));
@@ -262,8 +254,7 @@ void VR_PIT_Strafe (Ent p)
 // vr_projinherit_test.qc:147
 void VR_PIT_Forward (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Forward);
+	QCPP_FN (VR_PIT_Forward);
 	int t0;
 	qc::VR_PIT_Arm (game::self (), p);
 	glm::vec3 fwd = qc::VRGetWeaponFireRotFwd (game::self (), qk::cVR_MainHand);
@@ -306,8 +297,7 @@ void VR_PIT_Forward (Ent p)
 // vr_projinherit_test.qc:183
 void VR_PIT_Flick (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Flick);
+	QCPP_FN (VR_PIT_Flick);
 	const Ent self = game::self ();
 	qc::VR_PIT_Arm (self, p);
 	glm::vec3 vel0 = E (p)->velocity;
@@ -347,8 +337,7 @@ void VR_PIT_Flick (Ent p)
 // vr_projinherit_test.qc:206
 void VR_PIT_Mock (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Mock);
+	QCPP_FN (VR_PIT_Mock);
 	const Ent self = game::self ();
 	if (G->vr_pit_s == 0.0f)
 	{
@@ -372,8 +361,7 @@ void VR_PIT_Mock (Ent p)
 // vr_projinherit_test.qc:227
 void VR_PIT_Flat (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Flat);
+	QCPP_FN (VR_PIT_Flat);
 	const Ent self = game::self ();
 	// vector rel = VRGetHandPos(cVR_MainHand) - p.origin;
 	glm::vec3 rel = ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) - E (p)->origin;
@@ -432,8 +420,7 @@ void VR_PIT_Flat (Ent p)
 // vr_projinherit_test.qc:264
 void VR_ProjInheritTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ProjInheritTest_Frame);
+	QCPP_FN (VR_ProjInheritTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_projinherit_test);
 	if (!QI (ask))
 	{

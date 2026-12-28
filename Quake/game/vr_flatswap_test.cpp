@@ -161,8 +161,7 @@ namespace qc
 // vr_flatswap_test.qc:38
 void VR_FSW_To (float s, float frames)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_To);
+	QCPP_FN (VR_FSW_To);
 	G->vr_fsw_s = s;
 	G->vr_fsw_wait = frames;
 	G->vr_fsw_t0 = G->time;
@@ -218,8 +217,7 @@ float VR_FSW_Weapon (float c)
 // vr_flatswap_test.qc:64
 float VR_FSW_Holds (float c, float h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_Holds);
+	QCPP_FN (VR_FSW_Holds);
 	float ternary, ternary_77502, ternary_77503, ternary_77504;
 	if (c == 0.0f)
 	{
@@ -275,8 +273,7 @@ float VR_FSW_Holds (float c, float h)
 // vr_flatswap_test.qc:75
 Str VR_FSW_HoldName (float x)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_HoldName);
+	QCPP_FN (VR_FSW_HoldName);
 	int ternary, ternary_77501, ternary_77502;
 	if (x == 0.0f)
 	{
@@ -337,8 +334,7 @@ float VR_FSW_StripWeapon (float ask)
 // vr_flatswap_test.qc:93
 Ent VR_FSW_Brick (Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_Brick);
+	QCPP_FN (VR_FSW_Brick);
 	int oldself = G->self.ofs ();
 	int b = bi::spawn ().ofs ();
 	bi::setorigin (Ent (b),
@@ -356,8 +352,7 @@ Ent VR_FSW_Brick (Ent p, float xHand)
 // vr_flatswap_test.qc:107
 void VR_FSW_Give (Ent p, float xHand, float xWid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_Give);
+	QCPP_FN (VR_FSW_Give);
 	float ternary;
 	const SelfScope selfScope (p);
 	if (xWid == WID_FIST)
@@ -375,8 +370,7 @@ void VR_FSW_Give (Ent p, float xHand, float xWid)
 // vr_flatswap_test.qc:117
 void VR_FSW_SetHands (Ent p, float m, float o)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_SetHands);
+	QCPP_FN (VR_FSW_SetHands);
 	float ternary, ternary_77503;
 	// VR_FSW_Give(p, cVR_MainHand, m == 1 ? WID_SHOTGUN : WID_FIST);
 	if (m == 1.0f)
@@ -420,8 +414,7 @@ void VR_FSW_SetHands (Ent p, float m, float o)
 // vr_flatswap_test.qc:141
 void VR_FSW_DropAll (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_DropAll);
+	QCPP_FN (VR_FSW_DropAll);
 	int ternary;
 	float i = 0.0f;
 	while (frame.turn () && (i < 2.0f))
@@ -463,8 +456,7 @@ void VR_FSW_DropAll (Ent p)
 // vr_flatswap_test.qc:170
 void VR_FSW_Press ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_Press);
+	QCPP_FN (VR_FSW_Press);
 	bi::cvar_set (qstr::vr_flat_swap_seen, qstr::n1);
 	bi::localcmd (qstr::vr_mock_key_3_down_nl);
 }
@@ -472,8 +464,7 @@ void VR_FSW_Press ()
 // vr_flatswap_test.qc:176
 void VR_FSW_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_End);
+	QCPP_FN (VR_FSW_End);
 	qc::VR_Test_Verdict ();
 	G->vr_fsw_on = 0.0f;
 	bi::cvar_set (qstr::vr_flatswap_test, qstr::n0);
@@ -482,8 +473,7 @@ void VR_FSW_End ()
 // vr_flatswap_test.qc:184
 void VR_FSW_Weapons (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_Weapons);
+	QCPP_FN (VR_FSW_Weapons);
 	float w = qc::VR_FSW_Weapon (G->vr_fsw_case);
 	if (G->vr_fsw_s == 0.0f)
 	{
@@ -567,8 +557,7 @@ float VR_FSW_MeleeWeapon (float c)
 // vr_flatswap_test.qc:244
 float VR_FSW_MeleeKind (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_MeleeKind);
+	QCPP_FN (VR_FSW_MeleeKind);
 	if (c == 6.0f)
 	{
 		return qk::VR_ADMELEE_FURY;
@@ -599,8 +588,7 @@ float VR_FSW_MeleeKind (float c)
 // vr_flatswap_test.qc:257
 void VR_FSW_PressWatched ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_PressWatched);
+	QCPP_FN (VR_FSW_PressWatched);
 	bi::cvar_set (qstr::vr_flat_swap_vis_faults, qstr::n1);
 	qc::VR_FSW_Press ();
 }
@@ -608,8 +596,7 @@ void VR_FSW_PressWatched ()
 // vr_flatswap_test.qc:264
 float VR_FSW_Watched (float w, Str way)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_Watched);
+	QCPP_FN (VR_FSW_Watched);
 	float faults = qbi::cvar_hget (G->cvarh_vr_flat_swap_vis_faults);
 	if (faults < 0.0f)
 	{
@@ -629,8 +616,7 @@ float VR_FSW_Watched (float w, Str way)
 // vr_flatswap_test.qc:280
 void VR_FSW_Melee (Ent p, float first)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_Melee);
+	QCPP_FN (VR_FSW_Melee);
 	G->vr_fsw_case = qbi::max_ (G->vr_fsw_case, first);
 	float w = qc::VR_FSW_MeleeWeapon (G->vr_fsw_case);
 	float kind = qc::VR_FSW_MeleeKind (G->vr_fsw_case);
@@ -707,8 +693,7 @@ void VR_FSW_Melee (Ent p, float first)
 // vr_flatswap_test.qc:350
 void VR_FSW_Things (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_Things);
+	QCPP_FN (VR_FSW_Things);
 	int t5;
 	float m = qc::VR_FSW_Holds (G->vr_fsw_case, qk::cVR_MainHand);
 	float o = qc::VR_FSW_Holds (G->vr_fsw_case, qk::cVR_OffHand);
@@ -803,8 +788,7 @@ void VR_FSW_Things (Ent p)
 // vr_flatswap_test.qc:420
 void VR_FSW_Strip (Ent p, float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_Strip);
+	QCPP_FN (VR_FSW_Strip);
 	if (G->vr_fsw_s == 0.0f)
 	{
 		qc::VR_FSW_Give (p, qk::cVR_MainHand, qc::VR_FSW_StripWeapon (ask));
@@ -857,8 +841,7 @@ void VR_FSW_Strip (Ent p, float ask)
 // vr_flatswap_test.qc:480
 Str VR_FSW_ClipCaseName (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_ClipCaseName);
+	QCPP_FN (VR_FSW_ClipCaseName);
 	if (c == 0.0f)
 	{
 		return qstr::swap;
@@ -909,8 +892,7 @@ Str VR_FSW_ClipCaseName (float c)
 // vr_flatswap_test.qc:496
 float VR_FSW_ReloadBusy (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_ReloadBusy);
+	QCPP_FN (VR_FSW_ReloadBusy);
 	float t0 = qc::VR_FlatReload_Busy (p, qk::cVR_MainHand);
 	if (!(t0 != 0.0f))
 	{
@@ -922,8 +904,7 @@ float VR_FSW_ReloadBusy (Ent p)
 // vr_flatswap_test.qc:502
 float VR_FSW_ClipStep (Ent p, float c, float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_ClipStep);
+	QCPP_FN (VR_FSW_ClipStep);
 	if ((c == 0.0f) || (c == 1.0f))
 	{
 		if ((k == 1.0f) || ((c == 1.0f) && (k == 2.0f)))
@@ -1047,8 +1028,7 @@ float VR_FSW_ClipStep (Ent p, float c, float k)
 // vr_flatswap_test.qc:533
 void VR_FSW_Clip (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_Clip);
+	QCPP_FN (VR_FSW_Clip);
 	float t8;
 	float c = G->vr_fsw_case;
 	if (G->vr_fsw_s == 0.0f)
@@ -1184,8 +1164,7 @@ void VR_FSW_Clip (Ent p)
 // vr_flatswap_test.qc:634
 float VR_FNK_Hol (Ent p, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FNK_Hol);
+	QCPP_FN (VR_FNK_Hol);
 	const SelfScope selfScope (p);
 	float w = qc::getHolsterWeapon (game::self (), qc::VR_FlatHolster_Hotspot (i));
 	return w;
@@ -1194,8 +1173,7 @@ float VR_FNK_Hol (Ent p, float i)
 // vr_flatswap_test.qc:643
 void VR_FNK_SetOne (Ent p, float i, float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FNK_SetOne);
+	QCPP_FN (VR_FNK_SetOne);
 	const SelfScope selfScope (p);
 	int inst = G->world.ofs ();
 	if (wid != WID_FIST)
@@ -1221,8 +1199,7 @@ void VR_FNK_SetHolsters (Ent p, float a, float b, float c, float d, float e, flo
 // vr_flatswap_test.qc:668
 void VR_FNK_Expect ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FNK_Expect);
+	QCPP_FN (VR_FNK_Expect);
 	float l = F (OFS_PARM0);
 	float r = F (OFS_PARM1);
 	float a = F (OFS_PARM2);
@@ -1249,8 +1226,7 @@ void VR_FNK_Expect ()
 // vr_flatswap_test.qc:681
 void VR_FNK_Press (Str key)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FNK_Press);
+	QCPP_FN (VR_FNK_Press);
 	G->vr_fnk_base = G->vr_flatholster_keys + G->vr_flatholster_drops;
 	bi::localcmd (bi::sprintf (qstr::vr_mock_key_s_down_nl, key, key));
 }
@@ -1258,8 +1234,7 @@ void VR_FNK_Press (Str key)
 // vr_flatswap_test.qc:687
 float VR_FNK_Matches (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FNK_Matches);
+	QCPP_FN (VR_FNK_Matches);
 	float t6 = F (86121); // (read before written on a path: the VM's slot)
 	// return VRGetEntWeapon(p, cVR_OffHand) == vr_fnk_wl && VRGetEntWeapon(p, cVR_MainHand) == vr_fnk_wr &&
 	int t3 = QI (((E (p)->weapon * 0.0f) + E (p)->weapon2) == G->vr_fnk_wl);
@@ -1309,8 +1284,7 @@ float VR_FNK_Matches (Ent p)
 // vr_flatswap_test.qc:695
 void VR_FNK_Step (Ent p, float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FNK_Step);
+	QCPP_FN (VR_FNK_Step);
 	float S_ = WID_SHOTGUN;
 	float N_ = WID_NAILGUN;
 	float X_ = WID_SUPER_SHOTGUN;
@@ -1430,8 +1404,7 @@ void VR_FNK_Step (Ent p, float k)
 // vr_flatswap_test.qc:757
 void VR_FSW_NumKeys (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FSW_NumKeys);
+	QCPP_FN (VR_FSW_NumKeys);
 	if (G->vr_fsw_s == 0.0f)
 	{
 		if (G->vr_fsw_case >= qk::VR_FNK_STEPS)
@@ -1549,8 +1522,7 @@ void VR_FSW_NumKeys (Ent p)
 // vr_flatswap_test.qc:849
 void VR_FlatSwapTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatSwapTest_Frame);
+	QCPP_FN (VR_FlatSwapTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_flatswap_test);
 	if (!QI (ask))
 	{

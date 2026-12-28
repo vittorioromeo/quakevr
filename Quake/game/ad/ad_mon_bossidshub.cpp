@@ -155,8 +155,7 @@ static void ad_idshub_pain15_act (Ent self)
 // ad/ad_mon_bossidshub.qc:101
 void ad_finale_1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_finale_1);
+	QCPP_FN (ad_finale_1);
 	// End of the game!
 	G->ad_intermission_running = qk::ad_INTERMISSION_ENDGAME;
 	// never allow exit
@@ -204,8 +203,7 @@ void ad_finale_1 (Ent self)
 // ad/ad_mon_bossidshub.qc:142
 void ad_finale_2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_finale_2);
+	QCPP_FN (ad_finale_2);
 	if (self->count < 0.0f)
 	{
 		qc::ad_finale_3 (self);
@@ -229,8 +227,7 @@ void ad_finale_2 (Ent self)
 // ad/ad_mon_bossidshub.qc:166
 void ad_finale_3 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_finale_3);
+	QCPP_FN (ad_finale_3);
 	F (OFS_PARM2) = self->ad_death_sound.bits ();
 	I (OFS_PARM0) = self.ofs ();
 	F (OFS_PARM1) = qk::CHAN_VOICE;
@@ -244,8 +241,7 @@ void ad_finale_3 (Ent self)
 // ad/ad_mon_bossidshub.qc:177
 void ad_finale_4 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_finale_4);
+	QCPP_FN (ad_finale_4);
 	qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound2.bits ())), 1.0f, qk::ATTN_NORM);
 	game::self ().set (&qfields::oldorigin, E (G->self)->origin);
 	int ad_entlist = bi::nextent (G->world).ofs ();
@@ -343,8 +339,7 @@ void ad_idshub_pain (Ent self, Ent, Ent, float)
 // ad/ad_mon_bossidshub.qc:275
 void ad_idshub_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idshub_die);
+	QCPP_FN (ad_idshub_die);
 	// Nour bites the dust
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// Remove effects on death
@@ -356,8 +351,7 @@ void ad_idshub_die (Ent self)
 // ad/ad_mon_bossidshub.qc:286
 void ad_monster_oldone (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_oldone);
+	QCPP_FN (ad_monster_oldone);
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;

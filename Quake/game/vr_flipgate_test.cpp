@@ -66,7 +66,6 @@ constexpr game::StrImm vr_mock_hand_to_off_v_2 {60230}; // "vr_mock_hand_to off 
 constexpr game::StrImm vr_revgrip_2h_gate_0 {60276}; // ", vr_revgrip_2h_gate 0"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -77,8 +76,7 @@ namespace qc
 // vr_flipgate_test.qc:22
 float VR_FGT_Spot (Ent self, float xType)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_Spot);
+	QCPP_FN (VR_FGT_Spot);
 	float i = 0.0f;
 	while (frame.turn () && (i < 4.0f))
 	{
@@ -94,8 +92,7 @@ float VR_FGT_Spot (Ent self, float xType)
 // vr_flipgate_test.qc:34
 void VR_FGT_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_Begin);
+	QCPP_FN (VR_FGT_Begin);
 	qc::VR_Test_BeginFlags (qstr::flipgate, qk::VR_TEST_LOUD);
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	bi::cvar_set (qstr::vr_hit_stagger, qstr::n0);
@@ -111,8 +108,7 @@ void VR_FGT_Begin ()
 // vr_flipgate_test.qc:48
 void VR_FGT_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_Frame);
+	QCPP_FN (VR_FGT_Frame);
 	float t3, t7;
 	int p = self.ofs ();
 	float t = G->time - G->vr_et_t0;

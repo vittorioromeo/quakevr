@@ -90,7 +90,6 @@ constexpr game::StrImm weak {63936}; // "weak"
 constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -101,16 +100,14 @@ namespace qc
 // vr_ragimpact.qc:46
 void VR_Manhandle_Shaken (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Manhandle_Shaken);
+	QCPP_FN (VR_Manhandle_Shaken);
 	e.set (&qfields::vr_kd_shaken, G->time);
 }
 
 // vr_ragimpact.qc:55
 float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Manhandle);
+	QCPP_FN (VR_FoeGrab_Manhandle);
 	// if(m.health <= 0 || m.vr_knockdown || !m.vr_kd_chance_h || (m.flags & (FL_FLY | FL_SWIM)) || !(m.flags & FL_MONSTER) ||
 	float t0 = (E (m)->health <= 0.0f) || E (m)->vr_knockdown || !E (m)->vr_kd_chance_h ||
 	           (float)((int)E (m)->flags & (int)3.0f) || !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
@@ -210,8 +207,7 @@ float VR_FoeGrab_RagGrab (Ent m, float xHand, float xBalance)
 // vr_ragimpact.qc:97
 Ent VR_RagImpact_By (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_By);
+	QCPP_FN (VR_RagImpact_By);
 	float t1 = F (77502); // (read before written on a path: the VM's slot)
 	float t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -244,8 +240,7 @@ Ent VR_RagImpact_By (Ent m)
 // vr_ragimpact.qc:114
 float VR_RagImpact_Piece (Ent m, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_Piece);
+	QCPP_FN (VR_RagImpact_Piece);
 	float t1 = F (77505); // (read before written on a path: the VM's slot)
 	float t0;
 	if (E (m)->health <= 0.0f)
@@ -274,8 +269,7 @@ float VR_RagImpact_Piece (Ent m, glm::vec3 xAt)
 // vr_ragimpact.qc:131
 float VR_RagImpact_Amount (float xMass, float xExcess)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_Amount);
+	QCPP_FN (VR_RagImpact_Amount);
 	if (xExcess <= 0.0f)
 	{
 		return 0.0f;
@@ -293,8 +287,7 @@ float VR_RagImpact_Amount (float xMass, float xExcess)
 // vr_ragimpact.qc:148
 float VR_RagImpact_Scale (float xDamage, float xPiece)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_Scale);
+	QCPP_FN (VR_RagImpact_Scale);
 	if (xPiece == 0.0f)
 	{
 		xDamage = xDamage * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_head));
@@ -314,8 +307,7 @@ float VR_RagImpact_Scale (float xDamage, float xPiece)
 // vr_ragimpact.qc:165
 void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDamage, float xShare, game::Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_Deal);
+	QCPP_FN (VR_RagImpact_Deal);
 	float t0, t1;
 	int ternary, ternary_77517;
 	qc::VR_Corpse_Parts (m);
@@ -424,8 +416,7 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 // vr_ragimpact.qc:248
 void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 xInto)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagSmash);
+	QCPP_FN (VR_RagSmash);
 	if (!qbi::cvar_hget (G->cvarh_vr_ragsmash) || (G->time < E (m)->vr_rsmash_next) ||
 	    (xSpeed < qbi::cvar_hget (G->cvarh_vr_ragsmash_min_speed)))
 	{
@@ -497,8 +488,7 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 // vr_ragimpact.qc:290
 void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xRaw, float xHeld, glm::vec3 xInto)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_Hit);
+	QCPP_FN (VR_RagImpact_Hit);
 	// (an armed humanoid's body met the level: its impact rule, whatever the damage)
 	qc::VR_AG_FallTouch (m, xSpeed, xInto);
 	if (qbi::cvar_hget (G->cvarh_vr_ragimpact) != 0.0f)
@@ -565,8 +555,7 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 // vr_ragimpact.qc:346
 glm::vec3 VR_RagImpact_StandingAt (Ent m, glm::vec3 xFeet)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_StandingAt);
+	QCPP_FN (VR_RagImpact_StandingAt);
 	glm::vec3 top = xFeet;
 	top.x = qbi::min_ (E (m)->absmax.x, qbi::max_ (E (m)->absmin.x, top.x));
 	top.y = qbi::min_ (E (m)->absmax.y, qbi::max_ (E (m)->absmin.y, top.y));
@@ -613,8 +602,7 @@ glm::vec3 VR_RagImpact_StandingAt (Ent m, glm::vec3 xFeet)
 // vr_ragimpact.qc:385
 float VR_RagImpact_Underfoot (Ent m, glm::vec3 xFeet)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_Underfoot);
+	QCPP_FN (VR_RagImpact_Underfoot);
 	int ternary_77518;
 	float rank = 1000000.0f;
 	float loud = G->vr_rimp_test;
@@ -667,8 +655,7 @@ float VR_RagImpact_Underfoot (Ent m, glm::vec3 xFeet)
 // vr_ragimpact.qc:423
 float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_Stomp);
+	QCPP_FN (VR_RagImpact_Stomp);
 	float t0 = (!qbi::cvar_hget (G->cvarh_vr_ragimpact_stomp) || !qbi::cvar_hget (G->cvarh_vr_knockdown)) ||
 	           E (m)->health <= 0.0f;
 	float t1 = E (m)->vr_knockdown;
@@ -802,8 +789,7 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 // vr_ragimpact.qc:507
 void VR_RagImpact_CrushPush (Ent m, Ent p, glm::vec3 xAt, float xSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_CrushPush);
+	QCPP_FN (VR_RagImpact_CrushPush);
 	float v = qbi::min_ (qk::VR_RIMP_PUSH_MOST,
 	                     xSpeed * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_push)));
 	if (v < 1.0f || !bi::isragdoll (m))
@@ -867,8 +853,7 @@ void VR_RagImpact_CrushPush (Ent m, Ent p, glm::vec3 xAt, float xSpeed)
 // vr_ragimpact.qc:556
 void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage, float xShare)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_CrushSound);
+	QCPP_FN (VR_RagImpact_CrushSound);
 	float vol;
 	if (xPopped != 0.0f)
 	{
@@ -902,8 +887,7 @@ void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage,
 // vr_ragimpact.qc:585
 float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_Crush);
+	QCPP_FN (VR_RagImpact_Crush);
 	float t0, t1;
 	float k = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_crush));
 	float least = qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_speed);

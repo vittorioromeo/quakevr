@@ -130,8 +130,7 @@ namespace qc
 // honey_misc2.qc:36
 void misc_tree (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::misc_tree);
+	QCPP_FN (misc_tree);
 	if (!QI (bi::fileexists (qstr::progs_tree1_mdl)))
 	{
 		bi::remove (self);
@@ -150,8 +149,7 @@ void misc_tree (Ent self)
 // honey_misc2.qc:50
 void info_stuffcmd_do (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_stuffcmd_do);
+	QCPP_FN (info_stuffcmd_do);
 	int isc = bi::find (G->world, fld::classname, qstr::info_stuffcmd).ofs ();
 	while (frame.turn () && isc)
 	{
@@ -168,8 +166,7 @@ void info_stuffcmd_do (Ent self)
 // honey_misc2.qc:65
 void info_stuffcmd (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_stuffcmd);
+	QCPP_FN (info_stuffcmd);
 	if (QCPP_SEQ (self->message, qstr::empty))
 	{
 		qc::SUB_Remove (self);
@@ -179,8 +176,7 @@ void info_stuffcmd (Ent self)
 // honey_misc2.qc:74
 void trigger_settarget_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_settarget_use);
+	QCPP_FN (trigger_settarget_use);
 	int t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && t)
 	{
@@ -198,8 +194,7 @@ void trigger_settarget_use (Ent self)
 // honey_misc2.qc:90
 void trigger_settarget (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_settarget);
+	QCPP_FN (trigger_settarget);
 	if (QCPP_SNOT (self->target))
 	{
 		bi::objerror (qstr::settarget_with_no_target_nl);
@@ -218,8 +213,7 @@ void trigger_settarget (Ent self)
 // honey_misc2.qc:113
 void trigger_setmessage_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_setmessage_use);
+	QCPP_FN (trigger_setmessage_use);
 	int t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && t)
 	{
@@ -237,8 +231,7 @@ void trigger_setmessage_use (Ent self)
 // honey_misc2.qc:129
 void trigger_setmessage (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_setmessage);
+	QCPP_FN (trigger_setmessage);
 	if (QCPP_SNOT (self->target))
 	{
 		bi::objerror (qstr::setmessage_with_no_target_nl);
@@ -264,8 +257,7 @@ Fuck this dumb shit forever!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 // honey_misc2.qc:161
 void func_refwall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_refwall);
+	QCPP_FN (func_refwall);
 	int myModel;
 	glm::vec3 refOrigin;
 	if (QI (QCPP_SNE (self->target, I (616))))
@@ -313,8 +305,7 @@ void func_refwall (Ent self)
 // honey_misc2.qc:213
 glm::vec3 missile_check_aimhelp (Ent client, glm::vec3 morg, glm::vec3 defaultvec)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::missile_check_aimhelp);
+	QCPP_FN (missile_check_aimhelp);
 	float t1 = F (86367); // (read before written on a path: the VM's slot)
 	if (qbi::cvar_hget (G->cvarh_sv_aim) >= 3.0f)
 	{
@@ -354,8 +345,7 @@ Used as a helpful aim target for rockets.
 // honey_misc2.qc:263
 void info_aimhelp_rocket (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_aimhelp_rocket);
+	QCPP_FN (info_aimhelp_rocket);
 	if (!QI (self->distance))
 	{
 		// Max distance
@@ -376,16 +366,14 @@ void info_aimhelp_rocket (Ent self)
 // honey_misc2.qc:286
 void PlayerLingerInPit (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerLingerInPit);
+	QCPP_FN (PlayerLingerInPit);
 	qc::fog_setOverride (self, self, glm::vec3 (0.0f, 0.0f, 0.0f), 16.0f, 0.0f, 10.0f);
 }
 
 // honey_misc2.qc:292
 void PlayerHitPitBottom (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerHitPitBottom);
+	QCPP_FN (PlayerHitPitBottom);
 	qc::sound (self, qk::CHAN_VOICE, qstr::player_land2_wav, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::items, self->items - (float)((int)self->items & (int)qk::IT_INVISIBILITY));
 	// don't die as eyes
@@ -412,8 +400,7 @@ void PlayerHitPitBottom (Ent self)
 // honey_misc2.qc:325
 void PlayerStartFallInPit (Ent client)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerStartFallInPit);
+	QCPP_FN (PlayerStartFallInPit);
 	if (E (client)->state == qk::STATE_FALLING)
 	{
 		return;
@@ -456,8 +443,7 @@ float deathpit_getDepthFraction (Ent pit, glm::vec3 point)
 // honey_misc2.qc:368
 void deathpit_checkplayer_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_checkplayer_think);
+	QCPP_FN (deathpit_checkplayer_think);
 	const Ent self = game::self ();
 	float depth = qc::deathpit_getDepthFraction (self->owner, E (self->enemy)->origin);
 	// FUCK YOU FUUUUUUCK
@@ -501,8 +487,7 @@ void deathpit_checkplayer_think ()
 // honey_misc2.qc:412
 void deathpit_checkmonster_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_checkmonster_think);
+	QCPP_FN (deathpit_checkmonster_think);
 	const Ent self = game::self ();
 	float depth = qc::deathpit_getDepthFraction (self->owner, E (self->enemy)->origin);
 	if (depth <= 0.100000001f)
@@ -518,8 +503,7 @@ void deathpit_checkmonster_think ()
 // honey_misc2.qc:428
 void deathpit_MissileTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_MissileTouch);
+	QCPP_FN (deathpit_MissileTouch);
 	float depth = qc::deathpit_getDepthFraction (Ent (QI (E (G->self)->groundentity.bits ())), E (G->self)->origin);
 	// Pretty deep, so we won't explode
 	if (depth < 0.100000001f)
@@ -533,8 +517,7 @@ void deathpit_MissileTouch ()
 // honey_misc2.qc:442
 void deathpit_GrenadeTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_GrenadeTouch);
+	QCPP_FN (deathpit_GrenadeTouch);
 	float depth = qc::deathpit_getDepthFraction (Ent (QI (E (G->self)->groundentity.bits ())), E (G->self)->origin);
 	// Pretty deep, so we won't explode
 	if (depth < 0.100000001f)
@@ -548,8 +531,7 @@ void deathpit_GrenadeTouch ()
 // honey_misc2.qc:458
 void deathpit_ZombieGrenadeTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_ZombieGrenadeTouch);
+	QCPP_FN (deathpit_ZombieGrenadeTouch);
 	float depth = qc::deathpit_getDepthFraction (Ent (QI (E (G->self)->groundentity.bits ())), E (G->self)->origin);
 	// Pretty deep, so we won't explode
 	if (depth < 0.100000001f)
@@ -563,8 +545,7 @@ void deathpit_ZombieGrenadeTouch ()
 // honey_misc2.qc:474
 void deathpit_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::deathpit_touch);
+	QCPP_FN (deathpit_touch);
 	int t0;
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
@@ -640,8 +621,7 @@ Also causes rockets and grenades inside it to not explode.
 // honey_misc2.qc:542
 void trigger_deathpit (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_deathpit);
+	QCPP_FN (trigger_deathpit);
 	bi::precache_sound (qstr::ambience_windfly_wav);
 	qc::InitTrigger (self);
 	if (!QI (self->height))
@@ -658,8 +638,7 @@ void trigger_deathpit (Ent self)
 // honey_misc2.qc:572
 void door_do (game::Fn action)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_do);
+	QCPP_FN (door_do);
 	int starte;
 	starte = G->self.ofs ();
 	do
@@ -673,8 +652,7 @@ void door_do (game::Fn action)
 // honey_misc2.qc:589
 void door_temp_trigger_check ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_temp_trigger_check);
+	QCPP_FN (door_temp_trigger_check);
 	float player_inside;
 	int oself;
 	oself = G->self.ofs ();
@@ -753,8 +731,7 @@ s396791:
 // honey_misc2.qc:655
 void door_temp_trigger_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_temp_trigger_touch);
+	QCPP_FN (door_temp_trigger_touch);
 	// Already started opening it
 	if (E (G->self)->state != qk::DTT_STATE_CLOSED)
 	{
@@ -790,8 +767,7 @@ void door_temp_trigger_touch ()
 // honey_misc2.qc:691
 void func_door_temp (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_door_temp);
+	QCPP_FN (func_door_temp);
 	if (self->sounds == 0.0f)
 	{
 		bi::precache_sound (qstr::misc_null_wav);
@@ -885,8 +861,7 @@ void func_door_temp (Ent self)
 // honey_misc2.qc:787
 void hublevel_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hublevel_touch);
+	QCPP_FN (hublevel_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -934,8 +909,7 @@ When the player touches this, he gets sent back to the hub.
 // honey_misc2.qc:837
 void trigger_backtohub (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_backtohub);
+	QCPP_FN (trigger_backtohub);
 	// Don't ask
 	bi::precache_sound (qstr::misc_null_wav);
 	// Don't ask
@@ -968,8 +942,7 @@ float ghost_func (float t, float d)
 // honey_misc2.qc:877
 void ghost_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ghost_think);
+	QCPP_FN (ghost_think);
 	float value, value2;
 	int starte, e;
 	e = self->owner.ofs ();
@@ -989,8 +962,7 @@ void ghost_think (Ent self)
 // honey_misc2.qc:899
 void ghost_think_OLD (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ghost_think_OLD);
+	QCPP_FN (ghost_think_OLD);
 	float value, value2, dist, caunt, t0;
 	int starte, e;
 	e = self->owner.ofs ();
@@ -1022,8 +994,7 @@ void ghost_think_OLD (Ent self)
 // honey_misc2.qc:930
 void ghost_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ghost_touch);
+	QCPP_FN (ghost_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -1052,8 +1023,7 @@ void ghost_touch ()
 // honey_misc2.qc:956
 void ghost (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ghost);
+	QCPP_FN (ghost);
 	if (!E (G->ghost_boss)->think)
 	{
 		G->ghost_boss = Ent (bi::spawn ().ofs ());
@@ -1097,8 +1067,7 @@ void ghost (Ent self)
 // honey_misc2.qc:1006
 void func_pump_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_pump_use);
+	QCPP_FN (func_pump_use);
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::nextthink, -1.0f);
@@ -1109,8 +1078,7 @@ void func_pump_use (Ent self)
 // honey_misc2.qc:1015
 void func_pump_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_pump_blocked);
+	QCPP_FN (func_pump_blocked);
 	if (G->time < E (G->self)->attack_finished)
 	{
 		return;
@@ -1122,8 +1090,7 @@ void func_pump_blocked ()
 // honey_misc2.qc:1023
 void func_pump_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_pump_think);
+	QCPP_FN (func_pump_think);
 	if (!QI (self->search_time))
 	{
 		self.set (&qfields::search_time, self->ltime);
@@ -1151,8 +1118,7 @@ void func_pump_think (Ent self)
 // honey_misc2.qc:1053
 void func_pump (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_pump);
+	QCPP_FN (func_pump);
 	QSETV3 (self, fld::angles_x, 397335, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// so it doesn't get pushed by anything
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);

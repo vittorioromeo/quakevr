@@ -436,6 +436,13 @@ CreateThrownWeapon, VR_Clash_Lines and VR_AG_StrikeBroad return through it. Proo
 form of each changed function over the same random outcomes and compared their calls, stores and results;
 vr_bench_statetrace the same.
 
+gameslim (2026-12-28): **loops, locals, openings, comments.** A loop says its condition: `while (frame.turn () && i < n)`
+(`turn` is `loop`, the runaway check, as a condition; a loop only a return leaves stays `for (;;)` with `frame.loop ()`).
+A local is declared where it is first set. A function opens with `QCPP_FN (name);` (the VM locals and its frame). The
+QuakeC line above each statement is gone where it only repeated the C++; what stood behind it as a remark stays, and so does
+a line naming a constant the C++ has only as a number (put the name in when you touch it: `qk::X`, `WID_X`). The
+`// file.qc:N` line above each function stays (fgdgen, tests_for). About 215,000 lines fewer.
+
 ### Tools to update as files are rewritten
 
 (Since gamefmt the game files are clang-formatted: the tools that still run (game_frames, game_gview, game_types,

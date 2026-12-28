@@ -29,8 +29,7 @@ namespace qc
 // honey_ai.qc:10
 float point_visible (Ent self, glm::vec3 spot1, glm::vec3 spot2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::point_visible);
+	QCPP_FN (point_visible);
 	// QVR: and grates, fences, glass under the stealth rules (vr_stealth.qc)
 	qc::VR_Stealth_Line (spot1, spot2, 1.0f, self);
 	if (G->trace_inopen && G->trace_inwater)
@@ -90,8 +89,7 @@ float bbox_visible (Ent self, Ent client, glm::vec3 spot2)
 // honey_ai.qc:82
 float infront_v (Ent self, glm::vec3 targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::infront_v);
+	QCPP_FN (infront_v);
 	bi::makevectors (self->angles);
 	glm::vec3 vec = qbi::normalize (targ - self->origin);
 	float dot = qdot (vec, G->v_forward);
@@ -105,8 +103,7 @@ float infront_v (Ent self, glm::vec3 targ)
 // honey_ai.qc:106
 float canSee (Ent src, Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::canSee);
+	QCPP_FN (canSee);
 	int oself = G->self.ofs ();
 	float res = 0.0f;
 	G->self = src;

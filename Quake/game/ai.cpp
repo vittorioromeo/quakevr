@@ -134,8 +134,7 @@ namespace qc
 // ai.qc:57
 void movetarget_f (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::movetarget_f);
+	QCPP_FN (movetarget_f);
 	if (QCPP_SNOT (self->targetname))
 	{
 		bi::objerror (qstr::monster_movetarget_no_targetname);
@@ -152,16 +151,14 @@ Monsters will continue walking towards the next target corner.
 // ai.qc:72
 void path_corner (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::path_corner);
+	QCPP_FN (path_corner);
 	qc::movetarget_f (self);
 }
 
 // ai.qc:86
 void t_movetarget ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::t_movetarget);
+	QCPP_FN (t_movetarget);
 	if (E (G->other)->movetarget != G->self)
 	{
 		return;
@@ -206,8 +203,7 @@ void t_movetarget ()
 // ai.qc:141
 void t_followtarget ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::t_followtarget);
+	QCPP_FN (t_followtarget);
 	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER)))
 	{
 		return;
@@ -264,8 +260,7 @@ void t_followtarget ()
 // ai.qc:214
 void followtarget_f (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::followtarget_f);
+	QCPP_FN (followtarget_f);
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	self.set (&qfields::touch, game::Fn (fnum::t_followtarget));
 	// set size and link into world
@@ -281,8 +276,7 @@ Monsters will stop what they are doing and follow to the path
 // ai.qc:233
 void path_follow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::path_follow);
+	QCPP_FN (path_follow);
 	qc::followtarget_f (self);
 }
 
@@ -292,8 +286,7 @@ Monsters will stop what they are doing and follow to the path
 // ai.qc:242
 void path_follow2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::path_follow2);
+	QCPP_FN (path_follow2);
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	self.set (&qfields::touch, game::Fn (fnum::t_followtarget));
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
@@ -302,8 +295,7 @@ void path_follow2 (Ent self)
 // ai.qc:263
 float range (Ent self, Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::range);
+	QCPP_FN (range);
 	float scale;
 	glm::vec3 spot1 = self->origin + self->view_ofs;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, targ));
@@ -335,8 +327,7 @@ float range (Ent self, Ent targ)
 // ai.qc:301
 glm::vec3 VR_SightOfs (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SightOfs);
+	QCPP_FN (VR_SightOfs);
 	// if(e.headpos == '0 0 0' || !VRHasBit(e.vrbits0, QVR_VRBITS0_CROUCHED) || e.classname != "player" ||
 	if (qveq (E (e)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)) || !(!(!(float)((int)E (e)->vrbits0 & (int)8388608.0f))) ||
 	    QCPP_SNE (E (e)->classname, qstr::player) || !qbi::cvar_hget (G->cvarh_vr_crouch_sight))
@@ -351,8 +342,7 @@ glm::vec3 VR_SightOfs (Ent e)
 // ai.qc:313
 float visible (Ent self, Ent client)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::visible);
+	QCPP_FN (visible);
 	float res;
 	glm::vec3 spot1 = self->origin + self->view_ofs;
 	// QVR: a crouched player's real eyes (vr_crouch_sight)
@@ -431,8 +421,7 @@ float visible (Ent self, Ent client)
 // ai.qc:355
 float infront (Ent self, Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::infront);
+	QCPP_FN (infront);
 	bi::makevectors (self->angles);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, targ));
 	glm::vec3 vec = qbi::normalize (QV (OFS_RETURN) - self->origin);
@@ -451,8 +440,7 @@ float infront (Ent self, Ent targ)
 // ai.qc:383
 void UpdateCharmerGoal (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::UpdateCharmerGoal);
+	QCPP_FN (UpdateCharmerGoal);
 	int targ;
 	glm::vec3 d = qbi::normalize (self->origin - E (self->charmer)->origin);
 	if (self->huntingcharmer == 1.0f)
@@ -481,8 +469,7 @@ void UpdateCharmerGoal (Ent self)
 // ai.qc:418
 void HuntCharmer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::HuntCharmer);
+	QCPP_FN (HuntCharmer);
 	self.set (&qfields::huntingcharmer, 1.0f);
 	qc::UpdateCharmerGoal (self);
 	self.set (&qfields::think, self->th_walk);
@@ -493,8 +480,7 @@ void HuntCharmer (Ent self)
 // ai.qc:429
 void FleeCharmer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FleeCharmer);
+	QCPP_FN (FleeCharmer);
 	self.set (&qfields::huntingcharmer, 1.0f);
 	qc::UpdateCharmerGoal (self);
 	self.set (&qfields::huntingcharmer, 3.0f);
@@ -505,8 +491,7 @@ void FleeCharmer (Ent self)
 // ai.qc:441
 void StopHuntingCharmer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::StopHuntingCharmer);
+	QCPP_FN (StopHuntingCharmer);
 	self.set (&qfields::goalentity, G->world);
 	if (self->huntingcharmer > 1.0f)
 	{
@@ -520,8 +505,7 @@ void StopHuntingCharmer (Ent self)
 // ai.qc:453
 void HuntTarget (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::HuntTarget);
+	QCPP_FN (HuntTarget);
 	// ghostgun (2026-12-03): one knocked down (a ragdoll, or its get-up's frames: .vr_knockdown) keeps its knockdown's
 	// think: told of a target then (a tug's FoundTarget on a downed armed humanoid, vr_armedgrunt_play), it hunts once
 	// up. Its th_run on a ragdoll lost its get-up for good, its prop still firing as it lay ("a knocked-down grunt could
@@ -560,8 +544,7 @@ void HuntTarget (Ent self)
 // ai.qc:478
 void SightSound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SightSound);
+	QCPP_FN (SightSound);
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SF_SILENT_WAKEUP))
 	{
 		return;
@@ -709,8 +692,7 @@ void SightSound (Ent self)
 // ai.qc:565
 void FoundTarget (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FoundTarget);
+	QCPP_FN (FoundTarget);
 	if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
 	{
 		if (self->charmed != 0.0f)
@@ -753,8 +735,7 @@ void FoundTarget (Ent self)
 float FindTarget ()
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: FindTarget");
-	QCPP_VM ();
-	const FnFrame frame (fnum::FindTarget);
+	QCPP_FN (FindTarget);
 	const Ent self = game::self ();
 	float r, dist, t0;
 	int t1 = I (77505); // (read before written on a path: the VM's slot)
@@ -989,16 +970,14 @@ s88066:
 // ai.qc:788
 void ai_forward (Ent self, float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_forward);
+	QCPP_FN (ai_forward);
 	bi::walkmove (self->angles.y, dist);
 }
 
 // ai.qc:793
 void ai_back (Ent self, float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_back);
+	QCPP_FN (ai_back);
 	bi::walkmove (self->angles.y + 180.0f, dist);
 }
 
@@ -1012,8 +991,7 @@ void ai_pain (Ent self, float dist)
 // ai.qc:826
 void ai_painforward (Ent self, float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_painforward);
+	QCPP_FN (ai_painforward);
 	bi::walkmove (self->ideal_yaw, dist);
 }
 
@@ -1021,8 +999,7 @@ void ai_painforward (Ent self, float dist)
 void ai_walk (float dist)
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: ai_walk");
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_walk);
+	QCPP_FN (ai_walk);
 	dist = qc::VR_HitReact_Dist (game::self (), dist);
 	G->movedist = dist;
 	if (qc::VR_EnemyShove_Check () != 0.0f)
@@ -1094,8 +1071,7 @@ void ai_walk (float dist)
 void ai_stand ()
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: ai_stand");
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_stand);
+	QCPP_FN (ai_stand);
 	if (qc::VR_EnemyShove_Check () != 0.0f)
 	{
 		return;
@@ -1137,8 +1113,7 @@ void ai_stand ()
 // ai.qc:931
 void ai_turn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_turn);
+	QCPP_FN (ai_turn);
 	if (qc::FindTarget () != 0.0f)
 	{
 		return;
@@ -1149,8 +1124,7 @@ void ai_turn ()
 // ai.qc:947
 void ai_turn_in_place (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_turn_in_place);
+	QCPP_FN (ai_turn_in_place);
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	G->enemy_yaw = bi::vectoyaw (QV (OFS_RETURN) - self->origin);
@@ -1167,8 +1141,7 @@ void ai_turn_in_place (Ent self)
 // ai.qc:1003
 float FacingIdeal (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FacingIdeal);
+	QCPP_FN (FacingIdeal);
 	float delta = bi::anglemod (self->angles.y - self->ideal_yaw);
 	if ((delta > 45.0f) && (delta < 315.0f))
 	{
@@ -1180,8 +1153,7 @@ float FacingIdeal (Ent self)
 // ai.qc:1024
 float CheckAnyAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CheckAnyAttack);
+	QCPP_FN (CheckAnyAttack);
 	if (!QI (G->enemy_vis))
 	{
 		return 0.0f;
@@ -1252,8 +1224,7 @@ float CheckAnyAttack ()
 // ai.qc:1081
 void ai_run_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_run_melee);
+	QCPP_FN (ai_run_melee);
 	game::self ().set (&qfields::ideal_yaw, G->enemy_yaw);
 	bi::ChangeYaw ();
 	if (qc::FacingIdeal (game::self ()) != 0.0f)
@@ -1278,8 +1249,7 @@ void ai_run_melee ()
 // ai.qc:1106
 void ai_run_missile ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_run_missile);
+	QCPP_FN (ai_run_missile);
 	game::self ().set (&qfields::ideal_yaw, G->enemy_yaw);
 	bi::ChangeYaw ();
 	if (qc::FacingIdeal (game::self ()) != 0.0f)
@@ -1292,8 +1262,7 @@ void ai_run_missile ()
 // ai.qc:1125
 void ai_run_slide (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_run_slide);
+	QCPP_FN (ai_run_slide);
 	float ofs, ternary;
 	self.set (&qfields::ideal_yaw, G->enemy_yaw);
 	bi::ChangeYaw ();
@@ -1333,8 +1302,7 @@ void ai_run_slide (Ent self)
 // ai.qc:1164
 void ai_run_dodge (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_run_dodge);
+	QCPP_FN (ai_run_dodge);
 	float ofs;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	if (self->lefty != 0.0f)
@@ -1369,8 +1337,7 @@ void ai_run_dodge (Ent self)
 void ai_run (float dist)
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: ai_run");
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_run);
+	QCPP_FN (ai_run);
 	if (E (G->self)->vr_parry_stagger_until > G->time)
 	{
 		qc::VR_Parry_Hold (G->self);

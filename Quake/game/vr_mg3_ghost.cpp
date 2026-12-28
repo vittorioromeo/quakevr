@@ -93,7 +93,6 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -103,8 +102,7 @@ namespace qc
 // vr_mg3_ghost.qc:52
 void mg3_ghost_alpha (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::mg3_ghost_alpha);
+	QCPP_FN (mg3_ghost_alpha);
 	float ternary;
 	float a = qbi::cvar_hget (G->cvarh_vr_mg3_ghost_alpha);
 	// (0: Quake's default, opaque, with its shadow)
@@ -122,8 +120,7 @@ void mg3_ghost_alpha (Ent self)
 // vr_mg3_ghost.qc:61
 void ghost_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ghost_die);
+	QCPP_FN (ghost_die);
 	qc::spawn_tfog (self->origin);
 	G->mg3_ghosts_gone = G->mg3_ghosts_gone + 1.0f;
 	bi::remove (self);
@@ -132,8 +129,7 @@ void ghost_die (Ent self)
 // vr_mg3_ghost.qc:68
 void ghost_step (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ghost_step);
+	QCPP_FN (ghost_step);
 	glm::vec3 vec = self->dest2 - self->origin;
 	vec.z = 0.0f;
 	vec = qbi::normalize (vec);
@@ -165,8 +161,7 @@ static void ghost_run6_act (Ent self)
 // vr_mg3_ghost.qc:159
 void mg3_ghost_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::mg3_ghost_touch);
+	QCPP_FN (mg3_ghost_touch);
 	if ((QCPP_ENOT (G->other) || !E (G->other)->health) || E (G->self)->health <= 0.0f)
 	{
 		// (dying already: a blow, or a touch before)
@@ -192,8 +187,7 @@ Dawn of the Machine's ghost: a player's ghost drifting about where it stands ('w
 // vr_mg3_ghost.qc:178
 void monster_ghost ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_ghost);
+	QCPP_FN (monster_ghost);
 	if (qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f)
 	{
 		return;

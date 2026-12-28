@@ -455,8 +455,7 @@ static void ad_dprince_watk17_act (Ent)
 // ad/ad_mon_dprince.qc:328
 void ad_dprince_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dprince_melee);
+	QCPP_FN (ad_dprince_melee);
 	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_dprince_smash1), self);
@@ -480,8 +479,7 @@ void ad_dprince_melee (Ent self)
 // ad/ad_mon_dprince.qc:349
 void ad_dprince_rocket (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dprince_rocket);
+	QCPP_FN (ad_dprince_rocket);
 	if (!self->enemy)
 	{
 		return;
@@ -510,8 +508,7 @@ void ad_dprince_rocket (Ent self)
 // ad/ad_mon_dprince.qc:374
 void ad_dprince_hazard (Ent self, float ad_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dprince_hazard);
+	QCPP_FN (ad_dprince_hazard);
 	float ad_haz_loop;
 	if (!self->enemy)
 	{
@@ -562,8 +559,7 @@ void ad_dprince_hazard (Ent self, float ad_offset)
 // ad/ad_mon_dprince.qc:415
 void ad_dprince_magicframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dprince_magicframe);
+	QCPP_FN (ad_dprince_magicframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -666,8 +662,7 @@ void ad_dprince_range ()
 // ad/ad_mon_dprince.qc:485
 void ad_dprince_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dprince_pain);
+	QCPP_FN (ad_dprince_pain);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
 		return;
@@ -711,8 +706,7 @@ static void ad_dprince_die3_act (Ent)
 // ad/ad_mon_dprince.qc:553
 void ad_dprince_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dprince_die);
+	QCPP_FN (ad_dprince_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -729,8 +723,7 @@ void ad_dprince_die ()
 // ad/ad_mon_dprince.qc:567
 void ad_dprince_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dprince_sword_sound);
+	QCPP_FN (ad_dprince_sword_sound);
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
@@ -753,8 +746,7 @@ void ad_dprince_sword_sound (Ent self)
 // ad/ad_mon_dprince.qc:579
 void ad_monster_dprince ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_dprince);
+	QCPP_FN (ad_monster_dprince);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

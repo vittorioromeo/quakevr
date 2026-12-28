@@ -300,7 +300,6 @@ constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
 constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -465,8 +464,7 @@ static void ad_dfury_lswing8_act (Ent self)
 // ad/ad_mon_dfury.qc:288
 void ad_dfury_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_JumpTouch);
+	QCPP_FN (ad_dfury_JumpTouch);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -615,8 +613,7 @@ static void ad_dfury_watk22_act (Ent self)
 // ad/ad_mon_dfury.qc:398
 void ad_dfury_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_melee);
+	QCPP_FN (ad_dfury_melee);
 	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_dfury_smash1), self);
@@ -647,8 +644,7 @@ void ad_dfury_melee (Ent self)
 // ad/ad_mon_dfury.qc:418
 void ad_dfury_magica_shot (Ent self, float ad_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_magica_shot);
+	QCPP_FN (ad_dfury_magica_shot);
 	float ad_shotcount;
 	if (!self->enemy)
 	{
@@ -692,8 +688,7 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 // ad/ad_mon_dfury.qc:460
 void ad_dfury_magicb_shot (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_magicb_shot);
+	QCPP_FN (ad_dfury_magicb_shot);
 	if (!self->enemy)
 	{
 		return;
@@ -731,8 +726,7 @@ void ad_dfury_magicb_shot (Ent self)
 // ad/ad_mon_dfury.qc:500
 void ad_dfury_attachment_finish (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_attachment_finish);
+	QCPP_FN (ad_dfury_attachment_finish);
 	if (self->state != 0.0f)
 	{
 		self.set (&qfields::state, 0.0f);
@@ -744,8 +738,7 @@ void ad_dfury_attachment_finish (Ent self)
 // ad/ad_mon_dfury.qc:510
 void ad_dfury_attachment_setup (Ent self, float ad_skincolor)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_attachment_setup);
+	QCPP_FN (ad_dfury_attachment_setup);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0 = self->ad_attachment.ofs ();
 	if (t0)
@@ -768,8 +761,7 @@ void ad_dfury_attachment_setup (Ent self, float ad_skincolor)
 // ad/ad_mon_dfury.qc:525
 void ad_dfury_attachment_update (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_attachment_update);
+	QCPP_FN (ad_dfury_attachment_update);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0 = self->ad_attachment.ofs ();
 	if (t0)
@@ -791,8 +783,7 @@ void ad_dfury_attachment_update (Ent self)
 // ad/ad_mon_dfury.qc:577
 void ad_dfury_magic (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_magic);
+	QCPP_FN (ad_dfury_magic);
 	qc::ad_SUB_AttackFinished (self, 2.0f + qbi::random ());
 	self.set (&qfields::ad_enemydist, qc::ad_range_distance (self, self->enemy, 0.0f));
 	if (self->ad_enemydist < qk::ad_MONAI_JUMPFURYNEAR)
@@ -811,8 +802,7 @@ void ad_dfury_magic (Ent self)
 // ad/ad_mon_dfury.qc:609
 void ad_dfury_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_pain);
+	QCPP_FN (ad_dfury_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -843,8 +833,7 @@ void ad_dfury_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_dfury.qc:674
 void ad_dfury_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_die);
+	QCPP_FN (ad_dfury_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -861,8 +850,7 @@ void ad_dfury_die ()
 // ad/ad_mon_dfury.qc:688
 void ad_dfury_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_sword_sound);
+	QCPP_FN (ad_dfury_sword_sound);
 	self.set (&qfields::ad_weaponstate, qbi::random ());
 	if (self->ad_weaponstate < 0.25f)
 	{
@@ -885,8 +873,7 @@ void ad_dfury_sword_sound (Ent self)
 // ad/ad_mon_dfury.qc:698
 void ad_dfury_grunt_sound (Ent self, float ad_soundtype)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dfury_grunt_sound);
+	QCPP_FN (ad_dfury_grunt_sound);
 	if (ad_soundtype == qk::ad_DFURY_SOUND_PULLAPART)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::dknight_dfury_grunt3_wav, 1.0f, qk::ATTN_NORM);
@@ -929,8 +916,7 @@ void ad_dfury_grunt_sound (Ent self, float ad_soundtype)
 // ad/ad_mon_dfury.qc:720
 void ad_monster_dfury ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_dfury);
+	QCPP_FN (ad_monster_dfury);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

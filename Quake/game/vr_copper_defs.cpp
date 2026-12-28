@@ -14,7 +14,6 @@ namespace fnum
 {
 constexpr int CU_Rules = 601;
 } // namespace fnum
-using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -23,8 +22,7 @@ namespace qc
 // vr_copper_defs.qc:7
 float CU_Rules ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CU_Rules);
+	QCPP_FN (CU_Rules);
 	return qc::VR_Ruleset () == qk::VR_RULES_COPPER;
 }
 } // namespace qc

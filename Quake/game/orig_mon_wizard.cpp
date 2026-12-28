@@ -118,7 +118,6 @@ constexpr game::StrImm wizard_wsight_wav {53634}; // "wizard/wsight.wav"
 constexpr game::StrImm wizspike {55223}; // "wizspike"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -128,8 +127,7 @@ namespace qc
 // orig_mon_wizard.qc:88
 float WizardCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::WizardCheckAttack);
+	QCPP_FN (WizardCheckAttack);
 	float chance, ternary;
 	if (G->time < E (G->self)->attack_finished)
 	{
@@ -213,8 +211,7 @@ float WizardCheckAttack ()
 // orig_mon_wizard.qc:167
 void WizardAttackFinished (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::WizardAttackFinished);
+	QCPP_FN (WizardAttackFinished);
 	if ((G->enemy_range >= qk::RANGE_MID) || (!G->enemy_vis))
 	{
 		self.set (&qfields::attack_state, qk::AS_STRAIGHT);
@@ -228,8 +225,7 @@ void WizardAttackFinished (Ent self)
 // orig_mon_wizard.qc:189
 void Wiz_FastFire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Wiz_FastFire);
+	QCPP_FN (Wiz_FastFire);
 	const Ent self = game::self ();
 	// QVR: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::Wiz_FastFire), qk::VR_AIM_WIDE) != 0.0f)
@@ -267,8 +263,7 @@ void Wiz_FastFire ()
 // orig_mon_wizard.qc:219
 void Wiz_StartFast (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Wiz_StartFast);
+	QCPP_FN (Wiz_StartFast);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::v_angle, self->angles);
 	bi::makevectors (self->angles);
@@ -301,8 +296,7 @@ void Wiz_StartFast (Ent self)
 // orig_mon_wizard.qc:254
 void Wiz_idlesound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Wiz_idlesound);
+	QCPP_FN (Wiz_idlesound);
 	float wr = qbi::random () * 5.0f;
 	if (self->waitmin < G->time)
 	{
@@ -333,8 +327,7 @@ static void wiz_death1_act (Ent self)
 // orig_mon_wizard.qc:348
 void wiz_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wiz_die);
+	QCPP_FN (wiz_die);
 	if (self->health < -40.0f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
@@ -350,8 +343,7 @@ void wiz_die (Ent self)
 // orig_mon_wizard.qc:365
 void Wiz_Pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Wiz_Pain);
+	QCPP_FN (Wiz_Pain);
 	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wpain_wav, 1.0f, qk::ATTN_NORM);
 	if ((qbi::random () * 70.0f) > damage)
 	{
@@ -364,16 +356,14 @@ void Wiz_Pain (Ent self, Ent, float damage)
 // orig_mon_wizard.qc:375
 void Wiz_Missile ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Wiz_Missile);
+	QCPP_FN (Wiz_Missile);
 	game::playFrame (game::Fn (fnum::wiz_fast1));
 }
 
 // orig_mon_wizard.qc:380
 void monster_wizard_precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_wizard_precache);
+	QCPP_FN (monster_wizard_precache);
 	bi::precache_model (qstr::progs_wizard_mdl);
 	bi::precache_model (qstr::progs_h_wizard_mdl);
 	bi::precache_model (qstr::progs_w_spike_mdl);
@@ -393,8 +383,7 @@ void monster_wizard_precache ()
 // orig_mon_wizard.qc:398
 void monster_wizard (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_wizard);
+	QCPP_FN (monster_wizard);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;

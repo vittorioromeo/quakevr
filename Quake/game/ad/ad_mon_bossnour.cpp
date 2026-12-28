@@ -214,8 +214,7 @@ namespace qc
 // ad/ad_mon_bossnour.qc:97
 void ad_nour_WaveSetupHP (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_WaveSetupHP);
+	QCPP_FN (ad_nour_WaveSetupHP);
 	if (self->ad_bosswave >= self->ad_bosswavetotal)
 	{
 		self.set (&qfields::health, self->ad_bosswaveqty);
@@ -240,8 +239,7 @@ void ad_nour_WaveSetupHP (Ent self)
 // ad/ad_mon_bossnour.qc:123
 float ad_nour_WaveCheck ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_WaveCheck);
+	QCPP_FN (ad_nour_WaveCheck);
 	const Ent self = game::self ();
 	if (self->health > 1.0f && self->health < self->ad_bosswavetrig)
 	{
@@ -277,8 +275,7 @@ float ad_nour_WaveCheck ()
 // ad/ad_mon_bossnour.qc:149
 float ad_nour_CheckTether (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_CheckTether);
+	QCPP_FN (ad_nour_CheckTether);
 	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_MON_NOUR_BOSS)))
 	{
 		return 0.0f;
@@ -303,8 +300,7 @@ float ad_nour_CheckTether (Ent self)
 // ad/ad_mon_bossnour.qc:171
 void ad_NourCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_NourCheckAttack);
+	QCPP_FN (ad_NourCheckAttack);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	if (E (self->enemy)->ad_classtype != qk::ad_CT_ENEMYTARGET)
 	{
@@ -354,8 +350,7 @@ void ad_NourCheckAttack (Ent self)
 // ad/ad_mon_bossnour.qc:252
 void ad_nour_slideframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_slideframe);
+	QCPP_FN (ad_nour_slideframe);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 	{
 		if (E (G->self)->style != qk::ad_NOUR_PHASE2)
@@ -406,8 +401,7 @@ void ad_nour_slide1 ()
 // ad/ad_mon_bossnour.qc:287
 void ad_nour_runframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_runframe);
+	QCPP_FN (ad_nour_runframe);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 	{
 		if (E (G->self)->style != qk::ad_NOUR_PHASE2)
@@ -458,8 +452,7 @@ void ad_nour_run1 ()
 // ad/ad_mon_bossnour.qc:321
 void ad_nour_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_create_attachment);
+	QCPP_FN (ad_nour_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -473,8 +466,7 @@ void ad_nour_create_attachment (Ent self)
 // ad/ad_mon_bossnour.qc:334
 void ad_nour_finish_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_finish_attachment);
+	QCPP_FN (ad_nour_finish_attachment);
 	if (self->ad_attachment)
 	{
 		bi::setmodel (self->ad_attachment, qstr::empty);
@@ -485,8 +477,7 @@ void ad_nour_finish_attachment (Ent self)
 // ad/ad_mon_bossnour.qc:343
 void ad_nour_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_remove_attachment);
+	QCPP_FN (ad_nour_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
@@ -497,8 +488,7 @@ void ad_nour_remove_attachment (Ent self)
 // ad/ad_mon_bossnour.qc:355
 void ad_nour_spike (Ent self, glm::vec3 ad_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_spike);
+	QCPP_FN (ad_nour_spike);
 	if (!self->enemy)
 	{
 		return;
@@ -540,8 +530,7 @@ static void ad_nour_atta1_act (Ent self)
 // ad/ad_mon_bossnour.qc:406
 void ad_Fire_NourBomb (Ent self, glm::vec3 ad_bombofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Fire_NourBomb);
+	QCPP_FN (ad_Fire_NourBomb);
 	qc::ad_nour_finish_attachment (self);
 	if (!self->enemy)
 	{
@@ -572,8 +561,7 @@ void ad_Fire_NourBomb (Ent self, glm::vec3 ad_bombofs)
 // ad/ad_mon_bossnour.qc:436
 void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Setup_NourBomb);
+	QCPP_FN (ad_Setup_NourBomb);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -609,8 +597,7 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 // ad/ad_mon_bossnour.qc:495
 void ad_Spawn_NourFog (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Spawn_NourFog);
+	QCPP_FN (ad_Spawn_NourFog);
 	self.set (&qfields::lip, qbi::random () * 5.0f);
 	if (self->lip < 1.0f)
 	{
@@ -643,8 +630,7 @@ void ad_Spawn_NourFog (Ent self)
 // ad/ad_mon_bossnour.qc:517
 void ad_Fire_NourPlasma (Ent self, glm::vec3 ad_minofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Fire_NourPlasma);
+	QCPP_FN (ad_Fire_NourPlasma);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_minofs);
@@ -656,8 +642,7 @@ void ad_Fire_NourPlasma (Ent self, glm::vec3 ad_minofs)
 // ad/ad_mon_bossnour.qc:529
 void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Spawn_NourMin);
+	QCPP_FN (ad_Spawn_NourMin);
 	const Ent self = game::self ();
 	qc::ad_nour_finish_attachment (self);
 	qc::ad_Fire_NourPlasma (self, ad_minofs);
@@ -688,8 +673,7 @@ void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 // ad/ad_mon_bossnour.qc:558
 void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Setup_NourMin);
+	QCPP_FN (ad_Setup_NourMin);
 	if (!self->ad_attachment)
 	{
 		qc::ad_nour_create_attachment (self);
@@ -812,8 +796,7 @@ static void ad_nour_attc23_act (Ent self)
 // ad/ad_mon_bossnour.qc:707
 void ad_nour_pain (Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_pain);
+	QCPP_FN (ad_nour_pain);
 	qc::ad_nour_finish_attachment (game::self ());
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 	{
@@ -846,8 +829,7 @@ void ad_nour_pain (Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_bossnour.qc:737
 void ad_nour_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_explode);
+	QCPP_FN (ad_nour_explode);
 	if (QI (QCPP_SNE (E (G->self)->ad_message2, qstr::empty)))
 	{
 		qc::ad_trigger_strs (Str (QI (E (G->self)->ad_message2.bits ())), G->self);
@@ -945,8 +927,7 @@ static void ad_nour_die9_act (Ent)
 // ad/ad_mon_bossnour.qc:823
 void ad_nour_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_die);
+	QCPP_FN (ad_nour_die);
 	game::dprint (qstr::nour_dying_state, self->style, qstr::hp, self->health, qstr::nl);
 	// Nour bites the dust
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
@@ -966,8 +947,7 @@ void ad_nour_die (Ent self)
 // ad/ad_mon_bossnour.qc:846
 float ad_nour_minionsetup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_minionsetup);
+	QCPP_FN (ad_nour_minionsetup);
 	self.set (&qfields::lip, self->ad_attack_summon);
 	int ad_min_first = G->world.ofs ();
 	int ad_min_prev = G->world.ofs ();
@@ -1003,8 +983,7 @@ float ad_nour_minionsetup (Ent self)
 // ad/ad_mon_bossnour.qc:881
 void ad_nour_spawntether (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_spawntether);
+	QCPP_FN (ad_nour_spawntether);
 	self.set (&qfields::ad_movelast, bi::spawn ());
 	self->ad_movelast.set (&qfields::owner, self);
 	self->ad_movelast.set (&qfields::ad_classtype, qk::ad_CT_TETHERENT);
@@ -1017,8 +996,7 @@ void ad_nour_spawntether (Ent self)
 // ad/ad_mon_bossnour.qc:896
 void ad_nour_readyframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_readyframe);
+	QCPP_FN (ad_nour_readyframe);
 	// Reset just in case
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// Enemytarget distance above
@@ -1044,8 +1022,7 @@ void ad_nour_readyframe ()
 // ad/ad_mon_bossnour.qc:909
 void ad_nour_revealframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_revealframe);
+	QCPP_FN (ad_nour_revealframe);
 	if (E (G->self)->ad_walkframe == 3.0f)
 	{
 		qc::sound (G->self, qk::CHAN_BODY, qstr::nour_reveal_wav, 1.0f, qk::ATTN_NORM);
@@ -1088,8 +1065,7 @@ void ad_nour_revealframe ()
 // ad/ad_mon_bossnour.qc:951
 void ad_nour_awake ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nour_awake);
+	QCPP_FN (ad_nour_awake);
 	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS)))
 	{
 		return;
@@ -1252,8 +1228,7 @@ void ad_nour_awake ()
 // ad/ad_mon_bossnour.qc:1090
 void ad_monster_nour ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_nour);
+	QCPP_FN (ad_monster_nour);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -1437,8 +1412,7 @@ void ad_monster_nour ()
 // ad/ad_mon_bossnour.qc:1237
 void ad_monster_vermis ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_vermis);
+	QCPP_FN (ad_monster_vermis);
 	const Ent self = game::self ();
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_NOUR_BOSS));
 	self.set (&qfields::message, qstr::empty);

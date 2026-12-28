@@ -51,16 +51,14 @@ void cu_SUB_Null ()
 // copper/cu_subs.qc:22
 void cu_SUB_Remove (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_Remove);
+	QCPP_FN (cu_SUB_Remove);
 	bi::remove (self);
 }
 
 // copper/cu_subs.qc:24
 void cu_SUB_RemoveSoon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_RemoveSoon);
+	QCPP_FN (cu_SUB_RemoveSoon);
 	self.set (&qfields::model, G->cu_string_null);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
@@ -72,8 +70,7 @@ void cu_SUB_RemoveSoon (Ent self)
 // copper/cu_subs.qc:44
 void cu_RemoveTarget (Ent self, Ent cu_victim)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_RemoveTarget);
+	QCPP_FN (cu_RemoveTarget);
 	// iw -- don't change kill count when removing a dead monster
 	if ((float)((int)E (cu_victim)->flags & (int)qk::FL_MONSTER) && (E (cu_victim)->deadflag == qk::DEAD_NO))
 	{
@@ -97,8 +94,7 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 // copper/cu_subs.qc:75
 void cu_SUB_CallAsSelf (game::Fn cu_fun, Ent cu_newself)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CallAsSelf);
+	QCPP_FN (cu_SUB_CallAsSelf);
 	const SelfScope selfScope (cu_newself);
 	QCALLD (cu_fun);
 }
@@ -106,8 +102,7 @@ void cu_SUB_CallAsSelf (game::Fn cu_fun, Ent cu_newself)
 // copper/cu_subs.qc:92
 void cu_SUB_ChangeModel (Ent cu_ent, Str cu_mdl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_ChangeModel);
+	QCPP_FN (cu_SUB_ChangeModel);
 	glm::vec3 cu_sz = E (cu_ent)->size;
 	glm::vec3 cu_smin = E (cu_ent)->mins;
 	glm::vec3 cu_smax = E (cu_ent)->maxs;
@@ -123,8 +118,7 @@ void cu_SUB_ChangeModel (Ent cu_ent, Str cu_mdl)
 // copper/cu_subs.qc:122
 float cu_SUB_ShouldSpawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_ShouldSpawn);
+	QCPP_FN (cu_SUB_ShouldSpawn);
 	if (self->worldtype && (self->worldtype <= 1.29999995f))
 	{
 		bi::remove (self);

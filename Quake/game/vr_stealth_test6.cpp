@@ -133,8 +133,7 @@ glm::vec3 VR_STT6_Beside (float i)
 // vr_stealth_test6.qc:23
 game::Str VR_STT6_Name (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Name);
+	QCPP_FN (VR_STT6_Name);
 	int ternary;
 	// string(float i) VR_STT6_Name = { return i == 0 ? "plat7" : "plat22"; };
 	if (i == 0.0f)
@@ -149,8 +148,7 @@ game::Str VR_STT6_Name (float i)
 // vr_stealth_test6.qc:26
 void VR_STT6_Stage (float xStage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Stage);
+	QCPP_FN (VR_STT6_Stage);
 	G->stt6_stage = xStage;
 	G->stt6_t0 = G->time;
 	G->stt6_wait = 0.0f;
@@ -159,8 +157,7 @@ void VR_STT6_Stage (float xStage)
 // vr_stealth_test6.qc:34
 Ent VR_STT6_FindPlat (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_FindPlat);
+	QCPP_FN (VR_STT6_FindPlat);
 	glm::vec3 mid = qc::VR_STT6_Mid (i);
 	int e = bi::find (G->world, fld::classname, qstr::plat).ofs ();
 	while (frame.turn () && e)
@@ -193,8 +190,7 @@ glm::vec3 VR_STT6_On (float xOff, float xFeet)
 // vr_stealth_test6.qc:55
 void VR_STT6_Put (Ent p, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Put);
+	QCPP_FN (VR_STT6_Put);
 	p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	p.set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND));
 	bi::setorigin (p, at);
@@ -203,8 +199,7 @@ void VR_STT6_Put (Ent p, glm::vec3 at)
 // vr_stealth_test6.qc:62
 void VR_STT6_Read (game::Str xWay)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Read);
+	QCPP_FN (VR_STT6_Read);
 	float t1;
 	int ternary_77506, ternary_77507, ternary_77508;
 	float ps = qbi::cvar_hget (G->cvarh_vr_debug_lift_player);
@@ -256,8 +251,7 @@ void VR_STT6_Read (game::Str xWay)
 // vr_stealth_test6.qc:78
 void VR_STT6_Fail (game::Str xWhy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Fail);
+	QCPP_FN (VR_STT6_Fail);
 	I (OFS_RETURN) = qc::VR_STT6_Name (G->stt6_lift).id ();
 	bi::sprintf (qstr::s_s, F (OFS_RETURN), xWhy);
 	qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
@@ -266,8 +260,7 @@ void VR_STT6_Fail (game::Str xWhy)
 // vr_stealth_test6.qc:84
 void VR_STT6_NextLift ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_NextLift);
+	QCPP_FN (VR_STT6_NextLift);
 	qc::VR_STT2_Remove (G->stt6_m);
 	G->stt6_m = G->world;
 	QSETV (OFS_RETURN, qc::VR_STT6_Beside (G->stt6_lift));
@@ -286,8 +279,7 @@ void VR_STT6_NextLift ()
 // vr_stealth_test6.qc:100
 void VR_STT6_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Frame);
+	QCPP_FN (VR_STT6_Frame);
 	int p = G->stt2_p.ofs ();
 	float t = G->time - G->stt6_t0;
 	if (G->stt6_stage == 0.0f)
@@ -405,8 +397,7 @@ void VR_STT6_Frame ()
 // vr_stealth_test6.qc:201
 void VR_STT6_Start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Start);
+	QCPP_FN (VR_STT6_Start);
 	G->stt6_lift = 0.0f;
 	qc::VR_Test_BeginFlags (qstr::lifttest, qk::VR_TEST_LOUD);
 	G->stt6_plat = G->world;

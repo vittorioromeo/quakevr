@@ -60,7 +60,6 @@ constexpr game::StrImm weapons_pkup_wav {53931}; // "weapons/pkup.wav"
 constexpr game::StrImm you_already_have_a_rune_nl {62644}; // "You already have a rune\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -70,8 +69,7 @@ namespace qc
 // rogue_runes.qc:22
 void RuneTouch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RuneTouch);
+	QCPP_FN (RuneTouch);
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f))
 	{
 		return;
@@ -109,8 +107,7 @@ void RuneTouch (Ent self)
 // rogue_runes.qc:49
 Ent RuneSpawnPoint ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RuneSpawnPoint);
+	QCPP_FN (RuneSpawnPoint);
 	do
 	{
 		frame.loop ();
@@ -122,8 +119,7 @@ Ent RuneSpawnPoint ()
 // rogue_runes.qc:60
 void RuneRespawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RuneRespawn);
+	QCPP_FN (RuneRespawn);
 	int spot = qc::RuneSpawnPoint ().ofs ();
 	bi::setorigin (self, E (spot)->origin);
 	QSETF (self, fld::velocity_z, 389344, 300.0f);
@@ -135,8 +131,7 @@ void RuneRespawn (Ent self)
 // rogue_runes.qc:74
 void SpawnRune (float r, Ent spot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnRune);
+	QCPP_FN (SpawnRune);
 	if (spot == G->world)
 	{
 		spot = qc::RuneSpawnPoint ();
@@ -176,8 +171,7 @@ void SpawnRune (float r, Ent spot)
 // rogue_runes.qc:110
 void DropRune (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DropRune);
+	QCPP_FN (DropRune);
 	if ((float)((int)self->rune & (int)qk::ITEM_RUNE1) != 0.0f)
 	{
 		qc::SpawnRune (qk::ITEM_RUNE1, self);
@@ -200,8 +194,7 @@ void DropRune (Ent self)
 // rogue_runes.qc:123
 void DoSpawnRunes (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DoSpawnRunes);
+	QCPP_FN (DoSpawnRunes);
 	bi::remove (self);
 	qc::SpawnRune (qk::ITEM_RUNE1, G->world);
 	qc::SpawnRune (qk::ITEM_RUNE2, G->world);
@@ -212,8 +205,7 @@ void DoSpawnRunes (Ent self)
 // rogue_runes.qc:133
 void SpawnRunes ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnRunes);
+	QCPP_FN (SpawnRunes);
 	if ((!G->deathmatch || !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ENABLE_RUNES)) || G->runespawn)
 	{
 		return;
@@ -227,8 +219,7 @@ void SpawnRunes ()
 // rogue_runes.qc:146
 float RuneApplyEarth (float damage, Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RuneApplyEarth);
+	QCPP_FN (RuneApplyEarth);
 	if ((float)((int)E (who)->rune & (int)qk::ITEM_RUNE1) != 0.0f)
 	{
 		if (E (who)->rune1_last_noise_time < G->time)
@@ -244,8 +235,7 @@ float RuneApplyEarth (float damage, Ent who)
 // rogue_runes.qc:159
 void RuneApplyBlackNoise (Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RuneApplyBlackNoise);
+	QCPP_FN (RuneApplyBlackNoise);
 	if ((float)((int)E (who)->rune & (int)qk::ITEM_RUNE2) != 0.0f)
 	{
 		if (E (who)->rune2_last_noise_time < G->time)
@@ -259,8 +249,7 @@ void RuneApplyBlackNoise (Ent who)
 // rogue_runes.qc:169
 float RuneApplyBlack (float damage, Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RuneApplyBlack);
+	QCPP_FN (RuneApplyBlack);
 	if ((float)((int)E (who)->rune & (int)qk::ITEM_RUNE2) != 0.0f)
 	{
 		return damage * 2.0f;
@@ -271,8 +260,7 @@ float RuneApplyBlack (float damage, Ent who)
 // rogue_runes.qc:176
 float RuneApplyHell (float tvalue, Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RuneApplyHell);
+	QCPP_FN (RuneApplyHell);
 	// Dwell's Haste (dw_items.qc)
 	if (E (who)->dw_haste_finished > G->time)
 	{
@@ -293,16 +281,14 @@ float RuneApplyHell (float tvalue, Ent who)
 // rogue_runes.qc:191
 float VR_HasteActive (Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HasteActive);
+	QCPP_FN (VR_HasteActive);
 	return (E (who)->dw_haste_finished > G->time) || (float)((int)E (who)->rune & (int)qk::ITEM_RUNE3);
 }
 
 // rogue_runes.qc:199
 float VR_Haste_FullAuto (Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haste_FullAuto);
+	QCPP_FN (VR_Haste_FullAuto);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_haste_full_auto);
 	if (t0 != 0.0f)
 	{
@@ -314,8 +300,7 @@ float VR_Haste_FullAuto (Ent who)
 // rogue_runes.qc:207
 void VR_Haste_FramePace (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haste_FramePace);
+	QCPP_FN (VR_Haste_FramePace);
 	if (!QI (qc::VR_HasteActive (self)))
 	{
 		return;
@@ -332,8 +317,7 @@ void VR_Haste_FramePace (Ent self, float xHand)
 // rogue_runes.qc:224
 void RuneApplyElder (Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RuneApplyElder);
+	QCPP_FN (RuneApplyElder);
 	if ((float)((int)E (who)->rune & (int)qk::ITEM_RUNE4) != 0.0f)
 	{
 		if (E (who)->rune4_last_regen_time < G->time && E (who)->health < 100.0f)
@@ -352,8 +336,7 @@ void RuneApplyElder (Ent who)
 // rogue_runes.qc:237
 float RuneHasElder (Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RuneHasElder);
+	QCPP_FN (RuneHasElder);
 	if ((float)((int)E (who)->rune & (int)qk::ITEM_RUNE4) != 0.0f)
 	{
 		return 1.0f;
@@ -364,8 +347,7 @@ float RuneHasElder (Ent who)
 // rogue_runes.qc:244
 void RunePrecache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RunePrecache);
+	QCPP_FN (RunePrecache);
 	if (qbi::cvar_hget (G->cvarh_deathmatch) != 0.0f)
 	{
 		if ((float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ENABLE_RUNES) != 0.0f)

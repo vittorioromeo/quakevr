@@ -32,7 +32,6 @@ constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
 constexpr game::StrImm player {53483}; // "player"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -42,8 +41,7 @@ namespace qc
 // honey_monsters.qc:2
 void teleport_glitter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::teleport_glitter);
+	QCPP_FN (teleport_glitter);
 	qc::spawn_tdeath (self->origin, self);
 	if ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_TFOG) != 0.0f)
 	{
@@ -54,8 +52,7 @@ void teleport_glitter (Ent self)
 // honey_monsters.qc:11
 void monster_add_to_counter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_add_to_counter);
+	QCPP_FN (monster_add_to_counter);
 	float t0 = qc::MG_WorldCampaign ();
 	if (t0 && (t0 != 0.0f) && QCPP_SEQ (self->classname, qstr::monster_zombie) && (float)((int)self->spawnflags & (int)1.0f))
 	{
@@ -76,8 +73,7 @@ void monster_add_to_counter (Ent self)
 // honey_monsters.qc:33
 void monster_SPAWNFLAG_REMOVE_CORPSE (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_SPAWNFLAG_REMOVE_CORPSE);
+	QCPP_FN (monster_SPAWNFLAG_REMOVE_CORPSE);
 	// QVR: a head's flies would loop on where it lay
 	qc::VR_Head_StopFlies (self);
 	qc::SUB_Remove (self);
@@ -86,8 +82,7 @@ void monster_SPAWNFLAG_REMOVE_CORPSE (Ent self)
 // honey_monsters.qc:52
 void monster_check_remove_corpse ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_check_remove_corpse);
+	QCPP_FN (monster_check_remove_corpse);
 	const Ent self = game::self ();
 	if (qc::VR_OtherFlags () || !(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_REMOVE_CORPSE))
 	{

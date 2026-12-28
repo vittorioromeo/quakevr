@@ -112,8 +112,7 @@ float VR_DHT_Wid (float w)
 // vr_disarmhull_test.qc:50
 Str VR_DHT_WName (float w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHT_WName);
+	QCPP_FN (VR_DHT_WName);
 	if (w == 0.0f)
 	{
 		return qstr::axe;
@@ -144,8 +143,7 @@ Str VR_DHT_WName (float w)
 // vr_disarmhull_test.qc:63
 float VR_DHT_Shot (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHT_Shot);
+	QCPP_FN (VR_DHT_Shot);
 	G->vr_ags_mp = G->world;
 	G->vr_ags_ms = 2.0f;
 	// (the hulls themselves: no grow, no near misses)
@@ -158,8 +156,7 @@ float VR_DHT_Shot (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 // vr_disarmhull_test.qc:75
 float VR_DHT_Blow (Ent g_, Ent p, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHT_Blow);
+	QCPP_FN (VR_DHT_Blow);
 	int pl = G->vr_agt_player.ofs ();
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	G->hit_blast = 0.0f;
@@ -183,8 +180,7 @@ float VR_DHT_Gap (Ent p, glm::vec3 c, glm::vec3 u, glm::vec3 w, float s)
 // vr_disarmhull_test.qc:94
 void VR_DHT_Measure (Ent g_, Ent p, float side, Str wn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHT_Measure);
+	QCPP_FN (VR_DHT_Measure);
 	glm::vec3 m = bi::disarmhull (p, 10.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f);
 	bi::sprintf (qstr::s_its_weapon_s_hull_holds, wn, m.x, m.y, m.z);
 	float t0 = (m.z >= 0.0f) && (m.x <= 0.0500000007f) && (m.y >= 0.970000029f);
@@ -280,8 +276,7 @@ void VR_DHT_Measure (Ent g_, Ent p, float side, Str wn)
 // vr_disarmhull_test.qc:173
 void VR_DHT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHT_Frame);
+	QCPP_FN (VR_DHT_Frame);
 	float t0;
 	int ternary_77510, t6;
 	int pl = G->vr_agt_player.ofs ();

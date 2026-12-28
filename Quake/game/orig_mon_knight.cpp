@@ -157,7 +157,6 @@ constexpr game::StrImm statue_pain_wav {61968}; // "statue/pain.wav"
 constexpr game::StrImm statue_see_wav {61985}; // "statue/see.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -168,8 +167,7 @@ namespace qc
 // orig_mon_knight.qc:61
 void kn_idle_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::kn_idle_sound);
+	QCPP_FN (kn_idle_sound);
 	if (qbi::random () < 0.200000003f)
 	{
 		// statue
@@ -210,8 +208,7 @@ static void knight_atk1_act (Ent self)
 // orig_mon_knight.qc:156
 void knight_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::knight_pain);
+	QCPP_FN (knight_pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -239,8 +236,7 @@ void knight_pain (Ent self, Ent, float)
 // orig_mon_knight.qc:227
 void knight_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::knight_die);
+	QCPP_FN (knight_die);
 	const Ent self = game::self ();
 	if (!qc::VR_AG_Dying () && !(!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f)))
 	{
@@ -288,8 +284,7 @@ void knight_die ()
 // orig_mon_knight.qc:269
 void knight_pause (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::knight_pause);
+	QCPP_FN (knight_pause);
 	qc::sound (self, qk::CHAN_VOICE, qc::VR_StatueFile (qstr::statue_see_wav, qstr::knight_ksight_wav), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	self.set (&qfields::th_stand, game::Fn (fnum::knight_stand1));
@@ -309,8 +304,7 @@ void knight_pause (Ent self)
 // orig_mon_knight.qc:291
 void knight_pause1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::knight_pause1);
+	QCPP_FN (knight_pause1);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::use, game::Fn (fnum::knight_pause));
 	self.set (&qfields::think, game::Fn (fnum::knight_pause1));
@@ -327,8 +321,7 @@ frame: frame to be frozen in. (default 44)
 // orig_mon_knight.qc:306
 void monster_knight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_knight);
+	QCPP_FN (monster_knight);
 	// VR: its armed version, a sword in its hand (vr_agknight: vr_armedrepl.qc)
 	if (qc::VR_AKN_Replace () != 0.0f)
 	{

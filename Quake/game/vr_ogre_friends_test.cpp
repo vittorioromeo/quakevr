@@ -63,7 +63,6 @@ constexpr game::StrImm tune_vr_ogre_friendly_care_g {73708}; // "tune vr_ogre_fr
 constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -74,8 +73,7 @@ namespace qc
 // vr_ogre_friends_test.qc:38
 game::Str VR_OGFT_KindName ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OGFT_KindName);
+	QCPP_FN (VR_OGFT_KindName);
 	int ternary;
 	// string() VR_OGFT_KindName = { return vr_ogft_kind ? "rocket ogre" : "ogre"; };
 	if (G->vr_ogft_kind != 0.0f)
@@ -90,8 +88,7 @@ game::Str VR_OGFT_KindName ()
 // vr_ogre_friends_test.qc:42
 Ent VR_OGFT_Spawn (glm::vec3 at, float rocket)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OGFT_Spawn);
+	QCPP_FN (VR_OGFT_Spawn);
 	int was = G->self.ofs ();
 	G->self = Ent (bi::spawn ().ofs ());
 	bi::setorigin (G->self, at);
@@ -113,8 +110,7 @@ Ent VR_OGFT_Spawn (glm::vec3 at, float rocket)
 // vr_ogre_friends_test.qc:61
 void VR_OGFT_Remove ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OGFT_Remove);
+	QCPP_FN (VR_OGFT_Remove);
 	int t1 = I (87717); // (read before written on a path: the VM's slot)
 	float k = 0.0f;
 	while (frame.turn () && (k < 3.0f))
@@ -151,8 +147,7 @@ void VR_OGFT_Remove ()
 // vr_ogre_friends_test.qc:83
 void VR_OGFT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OGFT_End);
+	QCPP_FN (VR_OGFT_End);
 	bi::localcmd (bi::sprintf (qstr::tune_vr_ogre_friendly_care_g, G->vr_ogft_care));
 	int p = G->vr_agt_player.ofs ();
 	Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE));
@@ -163,8 +158,7 @@ void VR_OGFT_End ()
 // vr_ogre_friends_test.qc:92
 void VR_OGFT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OGFT_Frame);
+	QCPP_FN (VR_OGFT_Frame);
 	float k, t0;
 	int t3 = I (87718); // (read before written on a path: the VM's slot)
 	int t2;

@@ -37,7 +37,6 @@ constexpr game::StrImm particlefield {62250}; // "particlefield"
 constexpr game::StrImm togglewall {62257}; // "togglewall"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -47,8 +46,7 @@ namespace qc
 // hip_part.qc:12
 void particlefield_XZ (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::particlefield_XZ);
+	QCPP_FN (particlefield_XZ);
 	glm::vec3 pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	float t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
 	float t9 = t0 != 0.0f;
@@ -89,8 +87,7 @@ void particlefield_XZ (Ent self)
 // hip_part.qc:52
 void particlefield_YZ (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::particlefield_YZ);
+	QCPP_FN (particlefield_YZ);
 	glm::vec3 pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	float t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
 	float t9 = t0 != 0.0f;
@@ -131,8 +128,7 @@ void particlefield_YZ (Ent self)
 // hip_part.qc:96
 void particlefield_XY (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::particlefield_XY);
+	QCPP_FN (particlefield_XY);
 	glm::vec3 pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	float t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
 	float t9 = t0 != 0.0f;
@@ -173,8 +169,7 @@ void particlefield_XY (Ent self)
 // hip_part.qc:137
 void particlefield_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::particlefield_touch);
+	QCPP_FN (particlefield_touch);
 	if (!QI (E (G->self)->dmg))
 	{
 		return;
@@ -208,8 +203,7 @@ USE_COUNT when the activator is a func_counter, the field will only
 // hip_part.qc:166
 void func_particlefield (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_particlefield);
+	QCPP_FN (func_particlefield);
 	if (!QI (self->color))
 	{
 		self.set (&qfields::color, 192.0f);
@@ -263,8 +257,7 @@ void func_particlefield (Ent self)
 // hip_part.qc:238
 void blocker_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::blocker_touch);
+	QCPP_FN (blocker_touch);
 	if (!QI (E (G->self)->dmg))
 	{
 		return;
@@ -280,8 +273,7 @@ void blocker_touch ()
 // hip_part.qc:249
 void blocker_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::blocker_use);
+	QCPP_FN (blocker_use);
 	if (!QI (self->state))
 	{
 		self.set (&qfields::state, 1.0f);
@@ -306,8 +298,7 @@ START_OFF wall doesn't block until triggered.
 // hip_part.qc:275
 void func_togglewall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_togglewall);
+	QCPP_FN (func_togglewall);
 	self.set (&qfields::classname, qstr::togglewall);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	self.set (&qfields::mdl, self->model);

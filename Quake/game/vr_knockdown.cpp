@@ -138,8 +138,7 @@ namespace qc
 // vr_knockdown.qc:48
 float VR_KD_Scale (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KD_Scale);
+	QCPP_FN (VR_KD_Scale);
 	float t0 = qbi::max_ (0.0f, bi::monstergroupget (m, qk::MGP_KDSCALE));
 	return t0 / qc::VR_Attr_Mult (m, qk::VR_ATTR_ST_STEADY);
 }
@@ -147,8 +146,7 @@ float VR_KD_Scale (Ent m)
 // vr_knockdown.qc:52
 float VR_KD_DownScale (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KD_DownScale);
+	QCPP_FN (VR_KD_DownScale);
 	float t0 = qbi::max_ (0.0500000007f, bi::monstergroupget (m, qk::MGP_DOWNTIME));
 	t0 = t0 / qc::VR_Attr_Mult (m, qk::VR_ATTR_ST_GETUP);
 	return t0 * qc::VR_AG_RagFireTime (m); // (groundshots: a pistol's owner a little longer)
@@ -157,8 +155,7 @@ float VR_KD_DownScale (Ent m)
 // vr_knockdown.qc:57
 float VR_KD_SureRoll (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KD_SureRoll);
+	QCPP_FN (VR_KD_SureRoll);
 	float k = qc::VR_KD_Scale (m);
 	return (k >= 1.0f) || (qbi::random () < k);
 }
@@ -166,8 +163,7 @@ float VR_KD_SureRoll (Ent m)
 // vr_knockdown.qc:63
 void VR_Knockdown_Keep (Ent m, float xFor, game::Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Keep);
+	QCPP_FN (VR_Knockdown_Keep);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_knockdown_keep_max);
 	float most = t0 * qc::VR_KD_DownScale (m);
 	xFor = xFor * qc::VR_KD_DownScale (m);
@@ -198,8 +194,7 @@ void VR_Knockdown_Keep (Ent m, float xFor, game::Str xWhat)
 // vr_knockdown.qc:87
 float VR_Knockdown_Held (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Held);
+	QCPP_FN (VR_Knockdown_Held);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && (p != G->world.ofs ()))
 	{
@@ -236,8 +231,7 @@ void VR_Knockdown_SetupReverse (Ent self, float xChanceH, float xLastA, float xF
 // vr_knockdown.qc:122
 float VR_Knockdown_Interval (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Interval);
+	QCPP_FN (VR_Knockdown_Interval);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_knockdown_getup_speed);
 	t0 = t0 * qbi::max_ (0.100000001f, bi::monstergroupget (self, qk::MGP_GETUP));
 	return 0.100000001f / qbi::min_ (10.0f, qbi::max_ (0.100000001f, t0 * qc::VR_Attr_Mult (self, qk::VR_ATTR_ST_GETUP)));
@@ -246,8 +240,7 @@ float VR_Knockdown_Interval (Ent self)
 // vr_knockdown.qc:130
 void VR_Knockdown_RemoveBody (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_RemoveBody);
+	QCPP_FN (VR_Knockdown_RemoveBody);
 	qc::VR_Head_StopFlies (e);
 	// (its worn pack and weapons with it)
 	qc::VR_AG_RemoveWith (e);
@@ -257,8 +250,7 @@ void VR_Knockdown_RemoveBody (Ent e)
 // vr_knockdown.qc:139
 float VR_PlacedCorpse_Near (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PlacedCorpse_Near);
+	QCPP_FN (VR_PlacedCorpse_Near);
 	float reach = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_corpse_placed_wake)) * 1.5f;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && p)
@@ -275,8 +267,7 @@ float VR_PlacedCorpse_Near (Ent e)
 // vr_knockdown.qc:155
 float VR_Knockdown_MakeRoom (Ent xFor)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_MakeRoom);
+	QCPP_FN (VR_Knockdown_MakeRoom);
 	float t1 = F (77508); // (read before written on a path: the VM's slot)
 	float most = qbi::cvar_hget (G->cvarh_vr_ragdoll_max);
 	if (most < 1.0f)
@@ -403,8 +394,7 @@ float VR_Knockdown_MakeRoom (Ent xFor)
 // vr_knockdown.qc:240
 void VR_Knockdown_FastForwardDeath ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_FastForwardDeath);
+	QCPP_FN (VR_Knockdown_FastForwardDeath);
 	float t1 = F (86387); // (read before written on a path: the VM's slot)
 	float i = 0.0f;
 	while (frame.turn () && (i < 40.0f))
@@ -446,8 +436,7 @@ void VR_Knockdown_FastForwardDeath ()
 // vr_knockdown.qc:259
 void VR_Knockdown_EaseDummy (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_EaseDummy);
+	QCPP_FN (VR_Knockdown_EaseDummy);
 	self.set (&qfields::think, game::Fn (fnum::vr_dummy_think));
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::vr_dummy_painframe, 0.0f);
@@ -460,8 +449,7 @@ void VR_Knockdown_EaseDummy (Ent self)
 // vr_knockdown.qc:272
 void VR_Knockdown_Reverse (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Reverse);
+	QCPP_FN (VR_Knockdown_Reverse);
 	if ((self->health <= 0.0f) || (self->vr_knockdown != 2.0f))
 	{
 		return;
@@ -493,8 +481,7 @@ void VR_Knockdown_Reverse (Ent self)
 // vr_knockdown.qc:301
 void VR_Knockdown_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Step);
+	QCPP_FN (VR_Knockdown_Step);
 	if (E (G->self)->health <= 0.0f || E (G->self)->vr_knockdown != 2.0f)
 	{
 		return;
@@ -529,8 +516,7 @@ void VR_Knockdown_Step ()
 // vr_knockdown.qc:331
 void VR_Knockdown_Upright (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Upright);
+	QCPP_FN (VR_Knockdown_Upright);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, self->vr_kd_movetype);
 	bi::setsize (self, self->vr_kd_mins, self->vr_kd_maxs);
@@ -547,8 +533,7 @@ void VR_Knockdown_Upright (Ent self)
 // vr_knockdown.qc:349
 void VR_Knockdown_Afoot (Ent self, game::Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Afoot);
+	QCPP_FN (VR_Knockdown_Afoot);
 	qc::VR_Knockdown_Upright (self);
 	self.set (&qfields::vr_knockdown, 0.0f);
 	self.set (&qfields::vr_kd_stagger, 0.0f);
@@ -588,8 +573,7 @@ void VR_Knockdown_Afoot (Ent self, game::Str xWhat)
 // vr_knockdown.qc:384
 void VR_Knockdown_Stand (float xWhich)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Stand);
+	QCPP_FN (VR_Knockdown_Stand);
 	game::self ().set (&qfields::vr_knockdown, 2.0f);
 	qc::VR_Knockdown_Upright (game::self ());
 	if (qc::VR_IsDummy (G->self) && E (G->self)->vr_kd_getup.bits () && !(E (G->self)->vr_dummy_th_run))
@@ -619,8 +603,7 @@ void VR_Knockdown_Stand (float xWhich)
 // vr_knockdown.qc:417
 void VR_Knockdown_Think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Think);
+	QCPP_FN (VR_Knockdown_Think);
 	if ((E (G->self)->health <= 0.0f) || (E (G->self)->vr_knockdown != 1.0f))
 	{
 		return;
@@ -819,8 +802,7 @@ void VR_Knockdown_Think ()
 // vr_knockdown.qc:583
 float VR_Knockdown_Start (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Start);
+	QCPP_FN (VR_Knockdown_Start);
 	if ((E (e)->vr_shove != G->world) && QCPP_SEQ (E (E (e)->vr_shove)->classname, qstr::vr_shove) &&
 	    (E (E (e)->vr_shove)->owner == e))
 	{
@@ -867,8 +849,7 @@ float VR_Knockdown_Start (Ent e)
 // vr_knockdown.qc:632
 float VR_Knockdown_ZombieFall (Ent e, Ent xBy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_ZombieFall);
+	QCPP_FN (VR_Knockdown_ZombieFall);
 	float t0 = (E (e)->health <= 0.0f) || E (e)->vr_knockdown;
 	float t2 = E (e)->vr_corpse;
 	if ((t0 || t2 || !E (e)->vr_kd_chance_h) || !bi::canragdoll (e))
@@ -901,8 +882,7 @@ float VR_Knockdown_ZombieFall (Ent e, Ent xBy)
 // vr_knockdown.qc:665
 float VR_Knockdown_Drown (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Drown);
+	QCPP_FN (VR_Knockdown_Drown);
 	float t0 = !qbi::cvar_hget (G->cvarh_vr_knockdown) || E (e)->health <= 0.0f;
 	float t1 = E (e)->vr_knockdown;
 	t0 = t0 || t1;
@@ -947,8 +927,7 @@ float VR_Knockdown_Drown (Ent e)
 // vr_knockdown.qc:694
 float VR_Shove_Reach (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shove_Reach);
+	QCPP_FN (VR_Shove_Reach);
 	glm::vec3 dir = E (e)->velocity;
 	dir.z = 0.0f;
 	float speed = qbi::vlen (dir);
@@ -965,8 +944,7 @@ float VR_Shove_Reach (Ent e)
 // vr_knockdown.qc:719
 float VR_Knockdown_Ledge (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Ledge);
+	QCPP_FN (VR_Knockdown_Ledge);
 	float height, speed, travel, reach, clear, ground, half, d, t0;
 	glm::vec3 dir, start, p, q;
 	height = qbi::cvar_hget (G->cvarh_vr_knockdown_ledge_drop);
@@ -1049,8 +1027,7 @@ s418804:
 // vr_knockdown.qc:792
 float VR_Knockdown_Stagger (Ent e, glm::vec3 xForward, float xPush, float xBalance)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Stagger);
+	QCPP_FN (VR_Knockdown_Stagger);
 	if (!QI (qc::VR_Knockdown_MakeRoom (e)))
 	{
 		return 0.0f;
@@ -1083,8 +1060,7 @@ float VR_Knockdown_Stagger (Ent e, glm::vec3 xForward, float xPush, float xBalan
 // vr_knockdown.qc:826
 float VR_Knockdown_LedgeBackpedal (Ent e, glm::vec3 xForward, float xPush)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_LedgeBackpedal);
+	QCPP_FN (VR_Knockdown_LedgeBackpedal);
 	if (!QI (qc::VR_Knockdown_MakeRoom (e)))
 	{
 		return 0.0f;
@@ -1190,8 +1166,7 @@ float VR_Knockdown_Restagger (Ent e, glm::vec3 xForward, float xPush, float chan
 // vr_knockdown.qc:874
 float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, float xPush)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Try);
+	QCPP_FN (VR_Knockdown_Try);
 	const Ent self = game::self ();
 	float t0 = (!qbi::cvar_hget (G->cvarh_vr_knockdown) || !(float)((int)self->flags & (int)qk::FL_CLIENT)) ||
 	           E (e)->health <= 0.0f;
@@ -1524,8 +1499,7 @@ float VR_Knockdown_Tackle (Ent e, glm::vec3 xForward, float xPush, float xLaunch
 // vr_knockdown.qc:998
 float VR_Knockdown_GetUpShove (Ent e, glm::vec3 xForward, float xPush)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_GetUpShove);
+	QCPP_FN (VR_Knockdown_GetUpShove);
 	const Ent self = game::self ();
 	float t1 = F (77511); // (read before written on a path: the VM's slot)
 	float t0 = !qbi::cvar_hget (G->cvarh_vr_knockdown_getup_shove);
@@ -1630,8 +1604,7 @@ float VR_Knockdown_GetUpShove (Ent e, glm::vec3 xForward, float xPush)
 // vr_knockdown.qc:1064
 void VR_Knockdown_WhyNot (Ent self, Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_WhyNot);
+	QCPP_FN (VR_Knockdown_WhyNot);
 	int why;
 	float most = qbi::cvar_hget (G->cvarh_vr_ragdoll_max);
 	// m.vr_knockdown, m.vr_kd_chance_h, m.flags & (FL_FLY | FL_SWIM))); // (sprintf: 8 arguments at most)

@@ -116,16 +116,14 @@ namespace qc
 // triggers.qc:2
 void trigger_reactivate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_reactivate);
+	QCPP_FN (trigger_reactivate);
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 }
 
 // triggers.qc:14
 void multi_wait (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::multi_wait);
+	QCPP_FN (multi_wait);
 	if (self->max_health != 0.0f)
 	{
 		self.set (&qfields::health, self->max_health);
@@ -137,8 +135,7 @@ void multi_wait (Ent self)
 // triggers.qc:28
 void multi_trigger ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::multi_trigger);
+	QCPP_FN (multi_trigger);
 	const Ent self = game::self ();
 	if (self->nextthink > G->time)
 	{
@@ -194,8 +191,7 @@ void multi_trigger ()
 // triggers.qc:87
 void multi_killed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::multi_killed);
+	QCPP_FN (multi_killed);
 	const Ent self = game::self ();
 	self.set (&qfields::enemy, G->damage_attacker);
 	qc::multi_trigger ();
@@ -204,8 +200,7 @@ void multi_killed ()
 // triggers.qc:93
 void multi_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::multi_use);
+	QCPP_FN (multi_use);
 	const Ent self = game::self ();
 	self.set (&qfields::enemy, G->activator);
 	qc::multi_trigger ();
@@ -214,8 +209,7 @@ void multi_use ()
 // triggers.qc:99
 void multi_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::multi_touch);
+	QCPP_FN (multi_touch);
 	const Ent self = game::self ();
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -251,8 +245,7 @@ set "message" to text string
 // triggers.qc:131
 void trigger_multiple (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_multiple);
+	QCPP_FN (trigger_multiple);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -348,8 +341,7 @@ This fixed size trigger cannot be touched, it can only be fired by other events.
 // triggers.qc:228
 void trigger_relay (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_relay);
+	QCPP_FN (trigger_relay);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -369,8 +361,7 @@ set "message" to text string
 // triggers.qc:246
 void trigger_secret ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_secret);
+	QCPP_FN (trigger_secret);
 	const Ent self = game::self ();
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
@@ -410,8 +401,7 @@ void trigger_secret ()
 // triggers.qc:290
 void counter_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::counter_use);
+	QCPP_FN (counter_use);
 	const Ent self = game::self ();
 	QSETF (G->self, fld::count, 189968, self->count - 1.0f);
 	if (self->count < 0.0f)
@@ -461,8 +451,7 @@ After the counter has been triggered "count" times (default 2), it will fire all
 // triggers.qc:327
 void trigger_counter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_counter);
+	QCPP_FN (trigger_counter);
 	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
@@ -491,8 +480,7 @@ void trigger_counter (Ent self)
 // triggers.qc:357
 void play_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::play_teleport);
+	QCPP_FN (play_teleport);
 	float v = qbi::random () * 5.0f;
 	int t0 = v < 1.0f
 	             ? qstr::misc_r_tele1_wav.id ()
@@ -506,8 +494,7 @@ void play_teleport (Ent self)
 // triggers.qc:378
 void spawn_tfog (glm::vec3 org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_tfog);
+	QCPP_FN (spawn_tfog);
 	int s = bi::spawn ().ofs ();
 	Ent (s).set (&qfields::origin, org);
 	Ent (s).set (&qfields::nextthink, G->time + 0.200000003f);
@@ -520,8 +507,7 @@ void spawn_tfog (glm::vec3 org)
 // triggers.qc:392
 void tdeath_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::tdeath_touch);
+	QCPP_FN (tdeath_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -552,8 +538,7 @@ void tdeath_touch ()
 // triggers.qc:421
 Ent spawn_tdeath (glm::vec3 org, Ent death_owner) // (spawnspread: returns it, for VR_SpawnPlace_Tdeath)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_tdeath);
+	QCPP_FN (spawn_tdeath);
 	int death = bi::spawn ().ofs ();
 	Ent (death).set (&qfields::classname, qstr::teledeath);
 	Ent (death).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -575,8 +560,7 @@ Ent spawn_tdeath (glm::vec3 org, Ent death_owner) // (spawnspread: returns it, f
 // triggers.qc:442
 float VR_TeleportTakes (Ent t, Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TeleportTakes);
+	QCPP_FN (VR_TeleportTakes);
 	float ternary;
 	if (QI (QCPP_SNE (E (t)->targetname, I (616))))
 	{
@@ -601,8 +585,7 @@ float VR_TeleportTakes (Ent t, Ent who)
 // triggers.qc:455
 void teleport_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::teleport_touch);
+	QCPP_FN (teleport_touch);
 	const Ent self = game::self ();
 	if (!QI (qc::VR_TeleportTakes (G->self, G->other)))
 	{
@@ -664,8 +647,7 @@ void teleport_touch ()
 // triggers.qc:524
 void VR_Portal_Crossed (glm::vec3 xFrom, float xReturning, float xYaw, float xFace, float xBack)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Portal_Crossed);
+	QCPP_FN (VR_Portal_Crossed);
 	int who = G->other.ofs ();
 	G->activator = G->other;
 	if (!QI (xReturning))
@@ -686,8 +668,7 @@ This is the destination marker for a teleporter.  It should have a "targetname" 
 // triggers.qc:540
 void info_teleport_destination (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_teleport_destination);
+	QCPP_FN (info_teleport_destination);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::model, qstr::empty);
@@ -701,8 +682,7 @@ void info_teleport_destination (Ent self)
 // triggers.qc:551
 void teleport_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::teleport_use);
+	QCPP_FN (teleport_use);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// make sure even still objects get hit
 	G->force_retouch = 2.0f;
@@ -712,8 +692,7 @@ void teleport_use (Ent self)
 // triggers.qc:559
 void MG3_teleport_activate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_teleport_activate);
+	QCPP_FN (MG3_teleport_activate);
 	self.set (&qfields::use, game::Fn (fnum::teleport_use));
 	self.set (&qfields::touch, game::Fn (fnum::teleport_touch));
 }
@@ -726,8 +705,7 @@ If the trigger_teleport has a targetname, it will only teleport entities when it
 // triggers.qc:570
 void trigger_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_teleport);
+	QCPP_FN (trigger_teleport);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -777,8 +755,7 @@ void trigger_teleport (Ent self)
 // triggers.qc:622
 void trigger_skill_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_skill_touch);
+	QCPP_FN (trigger_skill_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -793,8 +770,7 @@ Only used on start map.
 // triggers.qc:634
 void trigger_setskill (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_setskill);
+	QCPP_FN (trigger_setskill);
 	qc::InitTrigger (self);
 	self.set (&qfields::touch, game::Fn (fnum::trigger_skill_touch));
 }
@@ -802,8 +778,7 @@ void trigger_setskill (Ent self)
 // triggers.qc:649
 void trigger_onlyregistered_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_onlyregistered_touch);
+	QCPP_FN (trigger_onlyregistered_touch);
 	const Ent self = game::self ();
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -834,8 +809,7 @@ Only fires if playing the registered version, otherwise prints the message
 // triggers.qc:676
 void trigger_onlyregistered (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_onlyregistered);
+	QCPP_FN (trigger_onlyregistered);
 	bi::precache_sound (qstr::misc_talk_wav);
 	qc::InitTrigger (self);
 	self.set (&qfields::touch, game::Fn (fnum::trigger_onlyregistered_touch));
@@ -844,8 +818,7 @@ void trigger_onlyregistered (Ent self)
 // triggers.qc:687
 void hurt_setdamage (Ent ent, float amount)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hurt_setdamage);
+	QCPP_FN (hurt_setdamage);
 	ent.set (&qfields::dmg, amount);
 	if (!QI (amount))
 	{
@@ -861,8 +834,7 @@ void hurt_setdamage (Ent ent, float amount)
 // triggers.qc:701
 void hurt_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hurt_on);
+	QCPP_FN (hurt_on);
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	self.set (&qfields::nextthink, -1.0f);
 	G->force_retouch = 2.0f;
@@ -871,8 +843,7 @@ void hurt_on (Ent self)
 // triggers.qc:710
 void hurt_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hurt_touch);
+	QCPP_FN (hurt_touch);
 	if (E (G->other)->takedamage != 0.0f)
 	{
 		// A gib, a head, a small gib (vr_gib_destroy): gone quietly, the trigger left armed (fixes1206: a deadly pit's
@@ -907,8 +878,7 @@ defalt dmg = 5
 // triggers.qc:743
 void trigger_hurt (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_hurt);
+	QCPP_FN (trigger_hurt);
 	qc::InitTrigger (self);
 	self.set (&qfields::touch, game::Fn (fnum::hurt_touch));
 	if (!QI (self->dmg))
@@ -924,8 +894,7 @@ void trigger_hurt (Ent self)
 // triggers.qc:762
 void trigger_push_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_push_touch);
+	QCPP_FN (trigger_push_touch);
 	glm::vec3 v0;
 	if (!QI ((float)((int)self->spawnflags & (int)qk::PUSH_ACTIVE)))
 	{
@@ -968,8 +937,7 @@ void trigger_push_touch (Ent self)
 // triggers.qc:790
 void trigger_push_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_push_use);
+	QCPP_FN (trigger_push_use);
 	if ((float)((int)self->spawnflags & (int)qk::PUSH_ACTIVE) != 0.0f)
 	{
 		self.set (&qfields::spawnflags, self->spawnflags - qk::PUSH_ACTIVE);
@@ -986,8 +954,7 @@ speed: velocity of push. (default 1000)
 // triggers.qc:804
 void trigger_push (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_push);
+	QCPP_FN (trigger_push);
 	if ((float)((int)self->spawnflags & (int)qk::PUSH_TOGL) != 0.0f)
 	{
 		self.set (&qfields::use, game::Fn (fnum::trigger_push_use));
@@ -1008,8 +975,7 @@ void trigger_push (Ent self)
 // triggers.qc:825
 void trigger_monsterjump_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_monsterjump_touch);
+	QCPP_FN (trigger_monsterjump_touch);
 	// if((other.flags & (FL_MONSTER | FL_FLY | FL_SWIM)) != FL_MONSTER)
 	if ((float)((int)E (G->other)->flags & (int)35.0f) != qk::FL_MONSTER)
 	{
@@ -1059,8 +1025,7 @@ Walking monsters that touch this will jump in the direction of the trigger's ang
 // triggers.qc:876
 void trigger_monsterjump (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_monsterjump);
+	QCPP_FN (trigger_monsterjump);
 	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 200.0f);

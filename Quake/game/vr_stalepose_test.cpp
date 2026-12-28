@@ -64,7 +64,6 @@ constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 constexpr game::StrImm vr_agrunt_test_kind {51443}; // "vr_agrunt_test_kind"
 constexpr game::StrImm want_g_an_arm_hit_1f {73900}; // " (want %g: an arm hit), %.1f from its standing forearm (w..."
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 using game::Str;
@@ -76,8 +75,7 @@ namespace qc
 // vr_stalepose_test.qc:33
 Str VR_SPT_Name (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SPT_Name);
+	QCPP_FN (VR_SPT_Name);
 	qc::VR_AM_Row (k);
 	return G->vr_am_name;
 }
@@ -85,8 +83,7 @@ Str VR_SPT_Name (float k)
 // vr_stalepose_test.qc:40
 float VR_SPT_Blow (Ent g_, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SPT_Blow);
+	QCPP_FN (VR_SPT_Blow);
 	int pl = G->vr_agt_player.ofs ();
 	int p = E (g_)->vr_ag_prop.ofs ();
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -100,8 +97,7 @@ float VR_SPT_Blow (Ent g_, glm::vec3 at)
 // vr_stalepose_test.qc:56
 void VR_SPT_Zone (Ent g_, Str wn, Str what, glm::vec3 p, glm::vec3 from, float want, float near_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SPT_Zone);
+	QCPP_FN (VR_SPT_Zone);
 	float t2 = F (87718); // (read before written on a path: the VM's slot)
 	glm::vec3 a = p + (from * 40.0f);
 	glm::vec3 b = p - (from * 8.0f);

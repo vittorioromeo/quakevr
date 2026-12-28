@@ -123,8 +123,7 @@ float ad_misc_model_turning (float ad_curr_ang, float ad_ideal_ang, float ad_tur
 // ad/ad_misc_model.qc:111
 void ad_misc_model_findtarget (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_findtarget);
+	QCPP_FN (ad_misc_model_findtarget);
 	if (QI (QCPP_SNE (self->target, qstr::empty)))
 	{
 		self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->target));
@@ -152,8 +151,7 @@ void ad_misc_model_findtarget (Ent self)
 // ad/ad_misc_model.qc:142
 void ad_misc_model_movetarget ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_movetarget);
+	QCPP_FN (ad_misc_model_movetarget);
 	const Ent self = game::self ();
 	if (self->count >= self->t_length)
 	{
@@ -191,8 +189,7 @@ void ad_misc_model_movetarget ()
 // ad/ad_misc_model.qc:182
 void ad_misc_model_loop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_loop);
+	QCPP_FN (ad_misc_model_loop);
 	const Ent self = game::self ();
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -285,8 +282,7 @@ void ad_misc_model_loop ()
 // ad/ad_misc_model.qc:250
 void ad_misc_model_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_use);
+	QCPP_FN (ad_misc_model_use);
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) {
 	if ((float)((int)E (G->self)->spawnflags & (int)65.0f) != 0.0f)
 	{
@@ -501,8 +497,7 @@ void ad_misc_model_use ()
 // ad/ad_misc_model.qc:404
 void ad_misc_model_fade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_fade);
+	QCPP_FN (ad_misc_model_fade);
 	self->owner.set (&qfields::alpha, (G->time - E (self->owner)->ltime) / self->ad_alphastart);
 	if (E (self->owner)->alpha > 1.0f)
 	{
@@ -525,8 +520,7 @@ void ad_misc_model_loopreset (Ent self)
 // ad/ad_misc_model.qc:422
 void ad_misc_model_on ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_on);
+	QCPP_FN (ad_misc_model_on);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MISC_MOVEMENT) != 0.0f)
 	{
 		qc::ad_spawn_marker (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f), 3.0f);
@@ -641,8 +635,7 @@ void ad_misc_model_on ()
 // ad/ad_misc_model.qc:525
 void ad_misc_model_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_off);
+	QCPP_FN (ad_misc_model_off);
 	// Switch off entity
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// Switch off animations
@@ -715,8 +708,7 @@ float ad_misc_model_RandomRange (float ad_minrange, float ad_maxrange)
 // ad/ad_misc_model.qc:577
 void ad_misc_model ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model);
+	QCPP_FN (ad_misc_model);
 	if (QCPP_SNOT (E (G->self)->mdl))
 	{
 		bi::dprint (qstr::missing_model_to_load_nl);
@@ -1058,16 +1050,14 @@ void ad_misc_model ()
 // ad/ad_misc_model.qc:854
 void ad_misc_gtkmodel ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_gtkmodel);
+	QCPP_FN (ad_misc_gtkmodel);
 	qc::ad_misc_model ();
 }
 
 // ad/ad_misc_model.qc:856
 void ad_mapobject_custom ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mapobject_custom);
+	QCPP_FN (ad_mapobject_custom);
 	game::self ().set (&qfields::mdl, E (G->self)->model);
 	qc::ad_misc_model ();
 }

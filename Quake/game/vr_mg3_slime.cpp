@@ -48,7 +48,6 @@ constexpr game::StrImm progs_v_spike_mdl {55604}; // "progs/v_spike.mdl"
 constexpr game::StrImm slime_blob {63096}; // "slime_blob"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -58,8 +57,7 @@ namespace qc
 // vr_mg3_slime.qc:35
 void MG3_Slime_Explode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Slime_Explode);
+	QCPP_FN (MG3_Slime_Explode);
 	qc::sound (self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 v1 = 8.0f * qbi::normalize (self->velocity);
@@ -73,8 +71,7 @@ void MG3_Slime_Explode (Ent self)
 // vr_mg3_slime.qc:46
 void MG3_Slime_StartCheck (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Slime_StartCheck);
+	QCPP_FN (MG3_Slime_StartCheck);
 	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
 		G->mg3_slime_stuck = G->mg3_slime_stuck + 1.0f;
@@ -94,8 +91,7 @@ void MG3_Slime_StartCheck (Ent self)
 // vr_mg3_slime.qc:64
 void MG3_Slime_BlobTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Slime_BlobTouch);
+	QCPP_FN (MG3_Slime_BlobTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -142,8 +138,7 @@ void MG3_Slime_BlobTouch ()
 // vr_mg3_slime.qc:107
 void MG3_Slime_Blob (Ent self, float xOffset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Slime_Blob);
+	QCPP_FN (MG3_Slime_Blob);
 	int m = bi::spawn ().ofs ();
 	Ent (m).set (&qfields::classname, qstr::slime_blob);
 	Ent (m).set (&qfields::owner, self);
@@ -167,8 +162,7 @@ void MG3_Slime_Blob (Ent self, float xOffset)
 // vr_mg3_slime.qc:130
 void MG3_Slime_Split (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Slime_Split);
+	QCPP_FN (MG3_Slime_Split);
 	if (self->mg3_slime <= 0.0f)
 	{
 		return;
@@ -190,8 +184,7 @@ Dawn of the Machine's slime: a spawn that, blowing up, throws two or three blobs
 // vr_mg3_slime.qc:148
 void monster_slime (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_slime);
+	QCPP_FN (monster_slime);
 	bi::precache_model (qstr::progs_v_spike_mdl);
 	self.set (&qfields::mg3_slime, 2.0f);
 	self.set (&qfields::mg3_slimekin, 1.0f);

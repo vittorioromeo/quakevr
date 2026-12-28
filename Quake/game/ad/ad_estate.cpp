@@ -41,7 +41,6 @@ constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm missing_target_nl {66939}; // ".......... Missing target!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -52,8 +51,7 @@ namespace qc
 // ad/ad_estate.qc:44
 void ad_entity_state_on ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_on);
+	QCPP_FN (ad_entity_state_on);
 	if (E (G->self)->ad_estate_on)
 	{
 		QCALLD (E (G->self)->ad_estate_on);
@@ -65,8 +63,7 @@ void ad_entity_state_on ()
 // ad/ad_estate.qc:48
 void ad_entity_state_off ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_off);
+	QCPP_FN (ad_entity_state_off);
 	const Ent self = game::self ();
 	if (self->ad_estate_off)
 	{
@@ -79,8 +76,7 @@ void ad_entity_state_off ()
 // ad/ad_estate.qc:52
 void ad_entity_state_disable ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_disable);
+	QCPP_FN (ad_entity_state_disable);
 	const Ent self = game::self ();
 	if (self->ad_estate_disable)
 	{
@@ -92,8 +88,7 @@ void ad_entity_state_disable ()
 // ad/ad_estate.qc:56
 void ad_entity_state_reset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_reset);
+	QCPP_FN (ad_entity_state_reset);
 	if (E (G->self)->ad_estate_reset)
 	{
 		QCALLD (E (G->self)->ad_estate_reset);
@@ -103,8 +98,7 @@ void ad_entity_state_reset ()
 // ad/ad_estate.qc:59
 void ad_entity_state_aframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_aframe);
+	QCPP_FN (ad_entity_state_aframe);
 	if (self->ad_estate_aframe)
 	{
 		if (E (G->other)->state == 0.0f)
@@ -119,8 +113,7 @@ void ad_entity_state_aframe (Ent self)
 // ad/ad_estate.qc:70
 void ad_entity_state_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_use);
+	QCPP_FN (ad_entity_state_use);
 	if (E (G->other)->ad_estate_trigger != 0.0f)
 	{
 		if ((float)((int)E (G->other)->ad_estate_trigger & (int)qk::ad_ESTATE_ON) != 0.0f)
@@ -170,8 +163,7 @@ void ad_entity_state_use ()
 // ad/ad_estate.qc:108
 void ad_trigger_entitystate_target (Str ad_targstr)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_target);
+	QCPP_FN (ad_trigger_entitystate_target);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int ad_t = bi::find (G->world, fld::targetname, ad_targstr).ofs ();
 	// Store self/other
@@ -208,8 +200,7 @@ void ad_trigger_entitystate_target (Str ad_targstr)
 // ad/ad_estate.qc:133
 void ad_trigger_entitystate_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_fire);
+	QCPP_FN (ad_trigger_entitystate_fire);
 	const Ent self = game::self ();
 	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
@@ -232,8 +223,7 @@ void ad_trigger_entitystate_fire ()
 // ad/ad_estate.qc:147
 void ad_trigger_entitystate_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_use);
+	QCPP_FN (ad_trigger_entitystate_use);
 	const Ent self = game::self ();
 	if (self->ad_attack_finished > G->time)
 	{
@@ -255,8 +245,7 @@ void ad_trigger_entitystate_use ()
 // ad/ad_estate.qc:163
 void ad_trigger_entitystate_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_off);
+	QCPP_FN (ad_trigger_entitystate_off);
 	self.set (&qfields::ad_classtype, qk::ad_CT_ESTATE);
 	// Precache any sounds
 	qc::ad_trigger_bmodel_sounds (self);
@@ -274,8 +263,7 @@ void ad_trigger_entitystate_off (Ent self)
 // ad/ad_estate.qc:173
 void ad_trigger_entitystate_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_on);
+	QCPP_FN (ad_trigger_entitystate_on);
 	self.set (&qfields::ad_classtype, qk::ad_CT_ESTATE);
 	// Precache any sounds
 	qc::ad_trigger_bmodel_sounds (self);
@@ -293,8 +281,7 @@ void ad_trigger_entitystate_on (Ent self)
 // ad/ad_estate.qc:183
 void ad_trigger_entitystate_disable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_disable);
+	QCPP_FN (ad_trigger_entitystate_disable);
 	self.set (&qfields::ad_classtype, qk::ad_CT_ESTATE);
 	// Precache any sounds
 	qc::ad_trigger_bmodel_sounds (self);
@@ -312,8 +299,7 @@ void ad_trigger_entitystate_disable (Ent self)
 // ad/ad_estate.qc:193
 void ad_trigger_entitystate_reset (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_reset);
+	QCPP_FN (ad_trigger_entitystate_reset);
 	self.set (&qfields::ad_classtype, qk::ad_CT_ESTATE);
 	// Precache any sounds
 	qc::ad_trigger_bmodel_sounds (self);
@@ -331,8 +317,7 @@ void ad_trigger_entitystate_reset (Ent self)
 // ad/ad_estate.qc:203
 void ad_trigger_entitystate_aframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_aframe);
+	QCPP_FN (ad_trigger_entitystate_aframe);
 	self.set (&qfields::ad_classtype, qk::ad_CT_ESTATE);
 	// Precache any sounds
 	qc::ad_trigger_bmodel_sounds (self);

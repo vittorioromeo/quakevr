@@ -52,7 +52,6 @@ constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 constexpr game::StrImm vr_agrunt_test_kind {51443}; // "vr_agrunt_test_kind"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -64,8 +63,7 @@ namespace qc
 // vr_armedgrunt_muzzle_test.qc:27
 float VR_AGMZ_Case (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMZ_Case);
+	QCPP_FN (VR_AGMZ_Case);
 	float ternary, ternary_77501, ternary_77502;
 	if (c >= 19.0f)
 	{
@@ -143,8 +141,7 @@ float VR_AGMZ_Case (float c)
 // vr_armedgrunt_muzzle_test.qc:45
 glm::vec3 VR_AGMZ_Fire (Ent g_, Ent pr)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMZ_Fire);
+	QCPP_FN (VR_AGMZ_Fire);
 	float before, t0;
 	glm::vec3 none;
 	float t1 = QCPP_ENOT (g_);
@@ -217,8 +214,7 @@ glm::vec3 VR_AGMZ_Fire (Ent g_, Ent pr)
 // vr_armedgrunt_muzzle_test.qc:99
 float VR_AGMZ_Barrel (Ent pr, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMZ_Barrel);
+	QCPP_FN (VR_AGMZ_Barrel);
 	glm::vec3 v0;
 	// (a model's pitch is up)
 	v0.x = 0.0f - E (pr)->angles.x;
@@ -241,8 +237,7 @@ float VR_AGMZ_Barrel (Ent pr, glm::vec3 at)
 // vr_armedgrunt_muzzle_test.qc:118
 void VR_AGMZ_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMZ_Frame);
+	QCPP_FN (VR_AGMZ_Frame);
 	int ternary;
 	int pl = G->vr_agt_player.ofs ();
 	Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)qk::FL_GODMODE));

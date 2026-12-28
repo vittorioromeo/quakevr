@@ -265,7 +265,6 @@ constexpr game::StrImm zombie_z_shot1_wav {55618}; // "zombie/z_shot1.wav"
 constexpr game::StrImm zreturn_in_wall_at {76073}; // "zreturn in wall at: "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -381,8 +380,7 @@ static void cu_zombie_run18_act (Ent)
 // copper/cu_m_zombie.qc:148
 void cu_ZombieGrenadeTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ZombieGrenadeTouch);
+	QCPP_FN (cu_ZombieGrenadeTouch);
 	if (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f)
 	{
 		return;
@@ -404,8 +402,7 @@ void cu_ZombieGrenadeTouch ()
 // copper/cu_m_zombie.qc:170
 void cu_ZombieFireGrenade (Ent self, glm::vec3 cu_st)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ZombieFireGrenade);
+	QCPP_FN (cu_ZombieFireGrenade);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::zombie_z_shot1_wav, 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 cu_org = ((self->origin + (cu_st.x * G->v_forward)) + (cu_st.y * G->v_right)) + (cu_st.z * G->v_up);
@@ -426,8 +423,7 @@ void cu_ZombieFireGrenade (Ent self, glm::vec3 cu_st)
 // copper/cu_m_zombie.qc:241
 void cu_zombie_missile ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_missile);
+	QCPP_FN (cu_zombie_missile);
 	float cu_r = qbi::random ();
 	if (cu_r < 0.300000012f)
 	{
@@ -453,8 +449,7 @@ static void cu_zombie_painb9_act (Ent self)
 // copper/cu_m_zombie.qc:350
 float cu_zombie_forget (game::Fn cu_lay, game::Fn cu_getup)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_forget);
+	QCPP_FN (cu_zombie_forget);
 	if (QI (QCPP_SNE (E (E (G->self)->enemy)->classname, qstr::player)))
 	{
 		if (QCPP_SEQ (E (E (G->self)->cu_oldenemy)->classname, qstr::player))
@@ -538,8 +533,7 @@ static void cu_zombie_paine27_act (Ent self)
 // copper/cu_m_zombie.qc:430
 void cu_zombie_try_stand (Ent self, game::Fn cu_giveup)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_try_stand);
+	QCPP_FN (cu_zombie_try_stand);
 	if (G->time > self->cu_show_hostile)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_NORM);
@@ -593,8 +587,7 @@ static void cu_zombie_getupw_act (Ent self)
 // copper/cu_m_zombie.qc:468
 void cu_zombie_knockdown (Ent cu_zom)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_knockdown);
+	QCPP_FN (cu_zombie_knockdown);
 	int cu_oself = G->self.ofs ();
 	G->self = cu_zom;
 	if (E (G->self)->cu_pain_finished < G->time)
@@ -610,8 +603,7 @@ void cu_zombie_knockdown (Ent cu_zom)
 // copper/cu_m_zombie.qc:501
 void cu_zombie_pain (Ent self, Ent, float cu_take)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_pain);
+	QCPP_FN (cu_zombie_pain);
 	self.set (&qfields::health, 60.0f);
 	if (cu_take < 9.0f)
 	{
@@ -655,8 +647,7 @@ void cu_zombie_pain (Ent self, Ent, float cu_take)
 // copper/cu_m_zombie.qc:541
 void cu_zombie_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_die);
+	QCPP_FN (cu_zombie_die);
 	qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_gib_wav, 1.0f, qk::ATTN_NORM);
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_RETURNED) != 0.0f)
 	{
@@ -698,8 +689,7 @@ void cu_zombie_die (Ent self)
 // copper/cu_m_zombie.qc:569
 void cu_zombie_return ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_return);
+	QCPP_FN (cu_zombie_return);
 	float cu_pc = bi::pointcontents (E (G->self)->origin);
 	if ((cu_pc == qk::CONTENT_SOLID) || (cu_pc == qk::CONTENT_LAVA) || (cu_pc == qk::CONTENT_SKY))
 	{
@@ -758,8 +748,7 @@ void cu_zombie_return ()
 // copper/cu_m_zombie.qc:635
 float cu_zombie_crucifix (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_zombie_crucifix);
+	QCPP_FN (cu_zombie_crucifix);
 	float cu_lowflags = (float)((int)self->spawnflags & (int)15.0f);
 	float cu_hiflags = self->spawnflags - cu_lowflags;
 	if ((float)((int)cu_lowflags & (int)qk::cu_SPAWN_CRUCIFIEDX) != 0.0f)
@@ -774,8 +763,7 @@ float cu_zombie_crucifix (Ent self)
 // copper/cu_m_zombie.qc:652
 void cu_monster_zombie_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_zombie_spawn);
+	QCPP_FN (cu_monster_zombie_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_zombie);
 	game::self ().set (&qfields::cu_type, qstr::zombie);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
@@ -819,8 +807,7 @@ void cu_monster_zombie_spawn ()
 // copper/cu_m_zombie.qc:698
 void cu_monster_zombie_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_zombie_spawner);
+	QCPP_FN (cu_monster_zombie_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_zombie_spawn));
 }
 
@@ -845,8 +832,7 @@ Keys:
 // copper/cu_m_zombie.qc:730
 void cu_monster_zombie ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_zombie);
+	QCPP_FN (cu_monster_zombie);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

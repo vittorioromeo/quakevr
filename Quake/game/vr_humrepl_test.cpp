@@ -144,7 +144,6 @@ constexpr game::StrImm vr_humt_relay {76544}; // "vr_humt_relay"
 constexpr game::StrImm vr_humt_wait {76554}; // "vr_humt_wait"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -156,8 +155,7 @@ namespace qc
 // vr_humrepl_test.qc:13
 void VR_HUMT_Used ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUMT_Used);
+	QCPP_FN (VR_HUMT_Used);
 	// void() VR_HUMT_Used = { vr_humt_used = vr_humt_used + 1; };
 	G->vr_humt_used = G->vr_humt_used + 1.0f;
 }
@@ -165,8 +163,7 @@ void VR_HUMT_Used ()
 // vr_humrepl_test.qc:17
 Ent VR_HUMT_Spawn (float v, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUMT_Spawn);
+	QCPP_FN (VR_HUMT_Spawn);
 	int os = G->self.ofs ();
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, qc::VR_HUM_ClassName (v));
@@ -215,8 +212,7 @@ Ent VR_HUMT_Spawn (float v, glm::vec3 at)
 // vr_humrepl_test.qc:38
 float VR_HUMT_Cat (float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUMT_Cat);
+	QCPP_FN (VR_HUMT_Cat);
 	// if(v == VR_HUM_V_DGUARD) { return VR_HUM_CAT_MELEE; } // (the Death Guard's Sword; its look counts since texstudio)
 	if (v == qk::VR_HUM_V_DGUARD)
 	{
@@ -245,8 +241,7 @@ float VR_HUMT_Cat (float v)
 // vr_humrepl_test.qc:48
 float VR_HUMT_Looks ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUMT_Looks);
+	QCPP_FN (VR_HUMT_Looks);
 	float ternary;
 	float n = 0.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -269,8 +264,7 @@ float VR_HUMT_Looks ()
 // vr_humrepl_test.qc:60
 void VR_HUMT_ClientThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUMT_ClientThink);
+	QCPP_FN (VR_HUMT_ClientThink);
 	float t0;
 	float timedOut = G->time > E (G->self)->ltime;
 	int r = E (G->self)->enemy.ofs ();
@@ -407,8 +401,7 @@ void VR_HUM_HeadPairCut (Ent p)
 // vr_humrepl_test.qc:92
 void VR_HUM_Test (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Test);
+	QCPP_FN (VR_HUM_Test);
 	qc::VR_Test_BeginFlags (qstr::humrepl, qk::VR_TEST_LOUD);
 	if (!QI (qc::AD_Rules ()))
 	{
@@ -602,8 +595,7 @@ void VR_HUM_Test (Ent p)
 // vr_humrepl_test.qc:229
 void VR_HUM_LineupTurn (Ent, float, float, float turn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_LineupTurn);
+	QCPP_FN (VR_HUM_LineupTurn);
 	int e = bi::findflags (G->world, fld::vr_humt_row, 1.0f).ofs ();
 	while (frame.turn () && e)
 	{
@@ -901,16 +893,14 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 // vr_humrepl_test.qc:320
 void VR_HUM_Lineup (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Lineup);
+	QCPP_FN (VR_HUM_Lineup);
 	qc::VR_HUM_LineupKind (p, qbi::rint (qbi::cvar_hget (G->cvarh_scratch1)), 0.0f, 0.0f);
 }
 
 // vr_humrepl_test.qc:325
 void VR_HUM_CensusNow ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_CensusNow);
+	QCPP_FN (VR_HUM_CensusNow);
 	float armed = 0.0f;
 	float left = 0.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -940,8 +930,7 @@ void VR_HUM_CensusNow ()
 // vr_humrepl_test.qc:346
 void VR_HUM_CensusThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_CensusThink);
+	QCPP_FN (VR_HUM_CensusThink);
 	if (QCPP_ENOT (bi::find (G->world, fld::classname, qstr::player).ofs ()) && G->time < self->ltime)
 	{
 		self.set (&qfields::nextthink, G->time);
@@ -961,8 +950,7 @@ void VR_HUM_CensusThink (Ent self)
 // vr_humrepl_test.qc:363
 void VR_HUM_Census ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Census);
+	QCPP_FN (VR_HUM_Census);
 	int w = bi::spawn ().ofs ();
 	Ent (w).set (&qfields::classname, qstr::vr_humt_census);
 	Ent (w).set (&qfields::ltime, G->time + 10.0f);
@@ -973,8 +961,7 @@ void VR_HUM_Census ()
 // vr_humrepl_test.qc:379
 Str VR_HUMO_Ours (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUMO_Ours);
+	QCPP_FN (VR_HUMO_Ours);
 	if ((k == 1.0f) || (k == 7.0f))
 	{
 		return qstr::progs_vrknight_mdl;
@@ -993,8 +980,7 @@ Str VR_HUMO_Ours (float k)
 // vr_humrepl_test.qc:387
 Str VR_HUMO_Theirs (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUMO_Theirs);
+	QCPP_FN (VR_HUMO_Theirs);
 	if (k == 0.0f)
 	{
 		return qstr::progs_mon_dknight_mdl;
@@ -1045,8 +1031,7 @@ Str VR_HUMO_Theirs (float k)
 // vr_humrepl_test.qc:403
 Ent VR_HUMO_Prop (Str m, glm::vec3 at, float yaw, float a)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUMO_Prop);
+	QCPP_FN (VR_HUMO_Prop);
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, qstr::vr_humo_prop);
 	Ent (e).set (&qfields::vr_humo_prop, 1.0f);
@@ -1064,8 +1049,7 @@ Ent VR_HUMO_Prop (Str m, glm::vec3 at, float yaw, float a)
 // vr_humrepl_test.qc:419
 void VR_HUM_Overlay (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Overlay);
+	QCPP_FN (VR_HUM_Overlay);
 	float ternary, ternary_77514;
 	int e = bi::findflags (G->world, fld::vr_humo_prop, 1.0f).ofs ();
 	while (frame.turn () && e)

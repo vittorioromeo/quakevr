@@ -35,7 +35,6 @@ constexpr game::StrImm vr_phys_grab_metal2_wav {54226}; // "vr/phys/grab_metal2.
 constexpr game::StrImm vr_phys_grab_metal3_wav {54227}; // "vr/phys/grab_metal3.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -45,8 +44,7 @@ namespace qc
 // vr_revgrip.qc:32
 float VR_RevGrip_OnTake (Ent ent, Ent p, float xHand, float xFlags, float xUpright)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RevGrip_OnTake);
+	QCPP_FN (VR_RevGrip_OnTake);
 	float ternary_77510;
 	int ternary;
 	float own = (float)((int)xFlags & (int)qk::QVR_WPNFLAG_REVGRIP);
@@ -86,8 +84,7 @@ float VR_RevGrip_OnTake (Ent ent, Ent p, float xHand, float xFlags, float xUprig
 // vr_revgrip.qc:54
 void VR_RevGrip_Embed (Ent e, Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RevGrip_Embed);
+	QCPP_FN (VR_RevGrip_Embed);
 	if (E (e)->vr_hold_hands != 0.0f)
 	{
 		return;
@@ -98,8 +95,7 @@ void VR_RevGrip_Embed (Ent e, Ent p, float xHand)
 // vr_revgrip.qc:66
 float VR_RevGrip_TakeCarried (Ent p, float xHand, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RevGrip_TakeCarried);
+	QCPP_FN (VR_RevGrip_TakeCarried);
 	float ternary_77507;
 	int ternary;
 	glm::vec3 c = bi::weapondrawnpose (p, xHand, 47.0f);
@@ -132,8 +128,7 @@ float VR_RevGrip_TakeCarried (Ent p, float xHand, float xFlags)
 // vr_revgrip.qc:85
 void VR_RevGrip_HandFrame (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RevGrip_HandFrame);
+	QCPP_FN (VR_RevGrip_HandFrame);
 	float bit = xHand == qk::cVR_MainHand ? 2.0f : 1.0f;
 	float sec = !(!(float)((int)self->vrbits0 &
 	                       (int)((1048576.0f * (xHand != qk::cVR_OffHand)) + (524288.0f * (xHand == qk::cVR_OffHand)))));
@@ -153,8 +148,7 @@ void VR_RevGrip_HandFrame (Ent self, float xHand)
 // vr_revgrip.qc:107
 void VR_RevGrip_Flip (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RevGrip_Flip);
+	QCPP_FN (VR_RevGrip_Flip);
 	float t5 = F (77516); // (read before written on a path: the VM's slot)
 	float t0 = self->health <= 0.0f || !self->ishuman;
 	if (!QI (t0))

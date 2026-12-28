@@ -36,7 +36,6 @@ constexpr game::StrImm plats_train2_wav {56767}; // "plats/train2.wav"
 constexpr game::StrImm train2 {62289}; // "train2"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -46,8 +45,7 @@ namespace qc
 // hip_train.qc:9
 void HIP_train_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_train_use);
+	QCPP_FN (HIP_train_use);
 	const Ent self = game::self ();
 	if (self->think != game::Fn (fnum::HIP_func_train_find))
 	{
@@ -63,8 +61,7 @@ void HIP_train_use ()
 // hip_train.qc:19
 void HIP_train_wait (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_train_wait);
+	QCPP_FN (HIP_train_wait);
 	if (self->wait != 0.0f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
@@ -84,8 +81,7 @@ void HIP_train_wait (Ent self)
 // hip_train.qc:37
 void HIP_train_next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_train_next);
+	QCPP_FN (HIP_train_next);
 	const Ent self = game::self ();
 	float current = self->cnt;
 	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -131,8 +127,7 @@ void HIP_train_next ()
 // hip_train.qc:100
 void HIP_func_train_find (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_func_train_find);
+	QCPP_FN (HIP_func_train_find);
 	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	self.set (&qfields::goalentity, Ent (targ));
 	self.set (&qfields::cnt, E (targ)->speed);
@@ -177,8 +172,7 @@ sounds
 // hip_train.qc:150
 void func_train2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_train2);
+	QCPP_FN (func_train2);
 	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 100.0f);

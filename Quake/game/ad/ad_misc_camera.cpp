@@ -121,8 +121,7 @@ namespace qc
 // ad/ad_misc_camera.qc:65
 void ad_camera_controller_cshift (Ent ad_targ, glm::vec3 ad_cs_col, float ad_cs_den)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_camera_controller_cshift);
+	QCPP_FN (ad_camera_controller_cshift);
 	if (qc::VR_AD_Tint (ad_targ, ad_cs_col, ad_cs_den, 1.0f) != 0.0f)
 	{
 		return;
@@ -149,8 +148,7 @@ void ad_camera_tracking_finish (Ent self)
 // ad/ad_misc_camera.qc:83
 void ad_camera_reset_buttons (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_camera_reset_buttons);
+	QCPP_FN (ad_camera_reset_buttons);
 	if ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		ad_targ.set (&qfields::button2, 0.0f);
@@ -162,8 +160,7 @@ void ad_camera_reset_buttons (Ent ad_targ)
 // ad/ad_misc_camera.qc:91
 float ad_camera_check_buttons (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_camera_check_buttons);
+	QCPP_FN (ad_camera_check_buttons);
 	if ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		if (E (ad_targ)->button0 || E (ad_targ)->button1 || E (ad_targ)->button2)
@@ -177,8 +174,7 @@ float ad_camera_check_buttons (Ent ad_targ)
 // ad/ad_misc_camera.qc:102
 void ad_camera_check_skip (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_camera_check_skip);
+	QCPP_FN (ad_camera_check_skip);
 	if (G->ad_cam_exit == qk::ad_CINECAM_SKIP_ACTIVE)
 	{
 		if (qc::ad_camera_check_buttons (ad_targ) != 0.0f)
@@ -192,8 +188,7 @@ void ad_camera_check_skip (Ent ad_targ)
 // ad/ad_misc_camera.qc:117
 float ad_camera_check_anglezero (float ad_cam_angle1, float ad_cam_angle2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_camera_check_anglezero);
+	QCPP_FN (ad_camera_check_anglezero);
 	float ad_cam_anglelarge = qc::ad_mathlib_max (ad_cam_angle1, ad_cam_angle2);
 	float ad_cam_anglesmall = qc::ad_mathlib_min (ad_cam_angle1, ad_cam_angle2);
 	float ad_cam_angledist = ad_cam_anglelarge - ad_cam_anglesmall;
@@ -239,8 +234,7 @@ glm::vec3 ad_bezier_curve (glm::vec3 ad_bez_start, glm::vec3 ad_bez_control, glm
 // ad/ad_misc_camera.qc:177
 void ad_misc_camera_bezier_debug (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_camera_bezier_debug);
+	QCPP_FN (ad_misc_camera_bezier_debug);
 	if (self->ad_nodebuginfo == 1.0f)
 	{
 		return;
@@ -267,8 +261,7 @@ void ad_misc_camera_bezier_debug (Ent self)
 // ad/ad_misc_camera.qc:206
 void ad_camera_controller_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_camera_controller_think);
+	QCPP_FN (ad_camera_controller_think);
 	const Ent self = game::self ();
 	int t1;
 	self.set (&qfields::think, game::Fn (fnum::ad_camera_controller_think));
@@ -799,8 +792,7 @@ void ad_camera_controller_think ()
 // ad/ad_misc_camera.qc:774
 void ad_camera_player_animate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_camera_player_animate);
+	QCPP_FN (ad_camera_player_animate);
 	if (!QI (self->state))
 	{
 		return;
@@ -818,8 +810,7 @@ void ad_camera_player_animate (Ent self)
 // ad/ad_misc_camera.qc:788
 void ad_camera_controller_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_camera_controller_setup);
+	QCPP_FN (ad_camera_controller_setup);
 	if (!G->ad_cam_control)
 	{
 		G->ad_cam_active = qk::ad_CINECAM_OFF;
@@ -863,8 +854,7 @@ void ad_camera_controller_setup (Ent self)
 // ad/ad_misc_camera.qc:890
 void ad_misc_camera_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_camera_use);
+	QCPP_FN (ad_misc_camera_use);
 	if (G->ad_intermission_running > 0.0f)
 	{
 		return;
@@ -904,8 +894,7 @@ void ad_misc_camera_use (Ent self)
 // ad/ad_misc_camera.qc:923
 float ad_misc_camera_colrange (float ad_cc_value)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_camera_colrange);
+	QCPP_FN (ad_misc_camera_colrange);
 	if (ad_cc_value < 0.0f)
 	{
 		return 0.0f;
@@ -929,8 +918,7 @@ void ad_misc_camera_colcheck (glm::vec3 ad_cc_check)
 // ad/ad_misc_camera.qc:941
 void ad_misc_camera (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_camera);
+	QCPP_FN (ad_misc_camera);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);
@@ -996,8 +984,7 @@ void ad_misc_camera (Ent self)
 // ad/ad_misc_camera.qc:1014
 void ad_misc_camera_str (float ad_filehandle, Str ad_entkey, Str ad_entval)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_camera_str);
+	QCPP_FN (ad_misc_camera_str);
 	if (QCPP_SEQ (ad_entval, qstr::empty))
 	{
 		return;
@@ -1009,8 +996,7 @@ void ad_misc_camera_str (float ad_filehandle, Str ad_entkey, Str ad_entval)
 // ad/ad_misc_camera.qc:1023
 void ad_misc_camera_float (float ad_filehandle, Str ad_entkey, float ad_entval)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_camera_float);
+	QCPP_FN (ad_misc_camera_float);
 	if (ad_entval == 0.0f)
 	{
 		return;
@@ -1021,8 +1007,7 @@ void ad_misc_camera_float (float ad_filehandle, Str ad_entkey, float ad_entval)
 // ad/ad_misc_camera.qc:1030
 void ad_misc_camera_vec (float ad_filehandle, Str ad_entkey, glm::vec3 ad_entval)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_camera_vec);
+	QCPP_FN (ad_misc_camera_vec);
 	F (OFS_RETURN) = qc::ad_CheckZeroVector (ad_entval);
 	if (F (OFS_RETURN) == 1.0f)
 	{
@@ -1038,8 +1023,7 @@ void ad_misc_camera_vec (float ad_filehandle, Str ad_entkey, glm::vec3 ad_entval
 // ad/ad_misc_camera.qc:1039
 void ad_misc_camera_filewrite ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_camera_filewrite);
+	QCPP_FN (ad_misc_camera_filewrite);
 	// Check for advanced engines
 	if (!QI (G->ad_ext_active))
 	{

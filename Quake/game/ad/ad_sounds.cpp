@@ -89,7 +89,6 @@ constexpr game::StrImm missing_sound_file_nl {68672}; // "................. Miss
 constexpr game::StrImm nl {53510}; // "\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -99,8 +98,7 @@ namespace qc
 // ad/ad_sounds.qc:13
 void ad_ambient_sound_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_sound_setup);
+	QCPP_FN (ad_ambient_sound_setup);
 	if (self->volume > 1.0f)
 	{
 		self.set (&qfields::volume, 1.0f);
@@ -123,8 +121,7 @@ void ad_ambient_sound_setup (Ent self)
 // ad/ad_sounds.qc:33
 void ad_ambient_custom_loop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_loop);
+	QCPP_FN (ad_ambient_custom_loop);
 	if (QCPP_SEQ (self->noise, qstr::empty))
 	{
 		bi::dprint (qstr::missing_sound_file_nl);
@@ -147,8 +144,7 @@ void ad_ambient_custom_loop (Ent self)
 // ad/ad_sounds.qc:52
 void ad_ambient_comp_hum (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_comp_hum);
+	QCPP_FN (ad_ambient_comp_hum);
 	self.set (&qfields::noise, qstr::ambience_comp1_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 1.0f);
@@ -159,8 +155,7 @@ void ad_ambient_comp_hum (Ent self)
 // ad/ad_sounds.qc:61
 void ad_ambient_drip (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_drip);
+	QCPP_FN (ad_ambient_drip);
 	self.set (&qfields::noise, qstr::ambience_drip1_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 0.5f);
@@ -171,8 +166,7 @@ void ad_ambient_drip (Ent self)
 // ad/ad_sounds.qc:70
 void ad_ambient_drone (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_drone);
+	QCPP_FN (ad_ambient_drone);
 	self.set (&qfields::noise, qstr::ambience_drone6_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 0.5f);
@@ -183,8 +177,7 @@ void ad_ambient_drone (Ent self)
 // ad/ad_sounds.qc:79
 void ad_ambient_flouro_buzz (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_flouro_buzz);
+	QCPP_FN (ad_ambient_flouro_buzz);
 	self.set (&qfields::noise, qstr::ambience_buzz1_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 1.0f);
@@ -195,8 +188,7 @@ void ad_ambient_flouro_buzz (Ent self)
 // ad/ad_sounds.qc:88
 void ad_ambient_light_buzz (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_light_buzz);
+	QCPP_FN (ad_ambient_light_buzz);
 	self.set (&qfields::noise, qstr::ambience_fl_hum1_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 0.5f);
@@ -207,8 +199,7 @@ void ad_ambient_light_buzz (Ent self)
 // ad/ad_sounds.qc:97
 void ad_ambient_hum1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_hum1);
+	QCPP_FN (ad_ambient_hum1);
 	self.set (&qfields::noise, qstr::ambience_hum1_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 0.5f);
@@ -219,8 +210,7 @@ void ad_ambient_hum1 (Ent self)
 // ad/ad_sounds.qc:106
 void ad_ambient_suck_wind (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_suck_wind);
+	QCPP_FN (ad_ambient_suck_wind);
 	self.set (&qfields::noise, qstr::ambience_suck1_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 1.0f);
@@ -231,8 +221,7 @@ void ad_ambient_suck_wind (Ent self)
 // ad/ad_sounds.qc:115
 void ad_ambient_swamp1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_swamp1);
+	QCPP_FN (ad_ambient_swamp1);
 	self.set (&qfields::noise, qstr::ambience_swamp1_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 0.5f);
@@ -243,8 +232,7 @@ void ad_ambient_swamp1 (Ent self)
 // ad/ad_sounds.qc:124
 void ad_ambient_swamp2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_swamp2);
+	QCPP_FN (ad_ambient_swamp2);
 	self.set (&qfields::noise, qstr::ambience_swamp2_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 0.5f);
@@ -255,8 +243,7 @@ void ad_ambient_swamp2 (Ent self)
 // ad/ad_sounds.qc:133
 void ad_ambient_thunder (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_thunder);
+	QCPP_FN (ad_ambient_thunder);
 	self.set (&qfields::noise, qstr::ambience_thunder1_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 0.5f);
@@ -267,8 +254,7 @@ void ad_ambient_thunder (Ent self)
 // ad/ad_sounds.qc:145
 void ad_ambient_generalpurpose (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_generalpurpose);
+	QCPP_FN (ad_ambient_generalpurpose);
 	if (QCPP_SEQ (self->noise, qstr::empty))
 	{
 		game::dprint (qstr::missing_sound_file_at, self->origin, qstr::nl);
@@ -283,8 +269,7 @@ void ad_ambient_generalpurpose (Ent self)
 // ad/ad_sounds.qc:162
 void ad_ambient_lavagurg (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_lavagurg);
+	QCPP_FN (ad_ambient_lavagurg);
 	self.set (&qfields::noise, qstr::ambience_lavagurg_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 0.5f);
@@ -294,8 +279,7 @@ void ad_ambient_lavagurg (Ent self)
 // ad/ad_sounds.qc:169
 void ad_ambient_hevifals (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_hevifals);
+	QCPP_FN (ad_ambient_hevifals);
 	self.set (&qfields::noise, qstr::ambience_hevifals_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 0.5f);
@@ -305,8 +289,7 @@ void ad_ambient_hevifals (Ent self)
 // ad/ad_sounds.qc:176
 void ad_ambient_bublfals (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_bublfals);
+	QCPP_FN (ad_ambient_bublfals);
 	self.set (&qfields::noise, qstr::ambience_bublfals_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::volume, 0.5f);
@@ -316,8 +299,7 @@ void ad_ambient_bublfals (Ent self)
 // ad/ad_sounds.qc:208
 void ad_ambient_custom_stop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_stop);
+	QCPP_FN (ad_ambient_custom_stop);
 	if (self->state == qk::ad_STATE_OFF)
 	{
 		return;
@@ -343,8 +325,7 @@ void ad_ambient_custom_stop (Ent self)
 // ad/ad_sounds.qc:232
 void ad_ambient_custom_play ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_play);
+	QCPP_FN (ad_ambient_custom_play);
 	const Ent self = game::self ();
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -405,8 +386,7 @@ void ad_ambient_custom_play ()
 // ad/ad_sounds.qc:278
 void ad_ambient_custom_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_use);
+	QCPP_FN (ad_ambient_custom_use);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - qk::ad_ENT_STARTOFF);
@@ -433,8 +413,7 @@ void ad_ambient_custom_use ()
 // ad/ad_sounds.qc:301
 void ad_ambient_custom_on ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_on);
+	QCPP_FN (ad_ambient_custom_on);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	qc::ad_ambient_custom_play ();
@@ -443,8 +422,7 @@ void ad_ambient_custom_on ()
 // ad/ad_sounds.qc:308
 void ad_ambient_custom_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_off);
+	QCPP_FN (ad_ambient_custom_off);
 	qc::ad_ambient_custom_stop (self);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 }
@@ -452,8 +430,7 @@ void ad_ambient_custom_off (Ent self)
 // ad/ad_sounds.qc:315
 void ad_ambient_custom_disable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_disable);
+	QCPP_FN (ad_ambient_custom_disable);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 	qc::sound (self, self->impulse, game::Str (G->ad_SOUND_EMPTY), self->volume, self->speed);
 }
@@ -461,8 +438,7 @@ void ad_ambient_custom_disable (Ent self)
 // ad/ad_sounds.qc:322
 void ad_ambient_custom_sound ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_sound);
+	QCPP_FN (ad_ambient_custom_sound);
 	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
 	{
 		bi::dprint (qstr::missing_sound_file_at);
@@ -559,8 +535,7 @@ void ad_ambient_custom_sound ()
 // ad/ad_sounds.qc:379
 void ad_play_sound_triggered ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_play_sound_triggered);
+	QCPP_FN (ad_play_sound_triggered);
 	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_ENT_STARTOFF));
 	qc::ad_ambient_custom_sound ();
 }
@@ -568,8 +543,7 @@ void ad_play_sound_triggered ()
 // ad/ad_sounds.qc:386
 void ad_ambient_custom_water (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_water);
+	QCPP_FN (ad_ambient_custom_water);
 	if (QCPP_SEQ (self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, qstr::ambience_water1_wav);
@@ -584,8 +558,7 @@ void ad_ambient_custom_water (Ent self)
 // ad/ad_sounds.qc:394
 void ad_ambient_custom_rain ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_rain);
+	QCPP_FN (ad_ambient_custom_rain);
 	if (E (G->self)->count == 1.0f)
 	{
 		game::self ().set (&qfields::noise, qstr::ambience_rain1_nl_wav);
@@ -625,8 +598,7 @@ void ad_ambient_custom_rain ()
 // ad/ad_sounds.qc:425
 void ad_ambient_custom_rumble ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_rumble);
+	QCPP_FN (ad_ambient_custom_rumble);
 	bi::precache_sound (qstr::ambience_rumble1_wav);
 	bi::precache_sound (qstr::ambience_rumble2_wav);
 	bi::precache_sound (qstr::ambience_rumble3_wav);
@@ -706,8 +678,7 @@ void ad_ambient_custom_rumble ()
 // ad/ad_sounds.qc:473
 void ad_ambient_custom_wind ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_wind);
+	QCPP_FN (ad_ambient_custom_wind);
 	bi::precache_sound (qstr::ambience_windgust1_wav);
 	bi::precache_sound (qstr::ambience_windgust2_wav);
 	bi::precache_sound (qstr::ambience_windgust3_wav);
@@ -834,8 +805,7 @@ void ad_ambient_custom_wind ()
 // ad/ad_sounds.qc:545
 void ad_ambient_custom_wood ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_wood);
+	QCPP_FN (ad_ambient_custom_wood);
 	bi::precache_sound (qstr::ambience_woodcreak2a_wav);
 	bi::precache_sound (qstr::ambience_woodcreak2b_wav);
 	bi::precache_sound (qstr::ambience_woodcreak2c_wav);
@@ -930,8 +900,7 @@ void ad_ambient_custom_wood ()
 // ad/ad_sounds.qc:600
 void ad_ambient_custom_chime ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ambient_custom_chime);
+	QCPP_FN (ad_ambient_custom_chime);
 	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
 	{
 		game::self ().set (&qfields::noise, qstr::ambience_chimes_wav);

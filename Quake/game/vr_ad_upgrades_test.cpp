@@ -164,7 +164,6 @@ constexpr game::StrImm weapon_supershotgun {54096}; // "weapon_supershotgun"
 constexpr game::StrImm widowmaker {70372}; // "Widowmaker"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -176,8 +175,7 @@ namespace qc
 // vr_ad_upgrades_test.qc:17
 void AD_ShadowAxeCheck (game::Str xWhat, float xOk, game::Str xGot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShadowAxeCheck);
+	QCPP_FN (AD_ShadowAxeCheck);
 	int ternary;
 	if (xOk != 0.0f)
 	{
@@ -194,8 +192,7 @@ void AD_ShadowAxeCheck (game::Str xWhat, float xOk, game::Str xGot)
 // vr_ad_upgrades_test.qc:23
 void AD_PlasmaCheck (game::Str xWhat, float xOk, game::Str xGot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PlasmaCheck);
+	QCPP_FN (AD_PlasmaCheck);
 	int ternary;
 	if (xOk != 0.0f)
 	{
@@ -212,8 +209,7 @@ void AD_PlasmaCheck (game::Str xWhat, float xOk, game::Str xGot)
 // vr_ad_upgrades_test.qc:30
 void AD_ShadowAxeGive (Ent p, float xShadow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShadowAxeGive);
+	QCPP_FN (AD_ShadowAxeGive);
 	if (E (p)->weapon != WID_AXE)
 	{
 		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_AXE, 0.0f, qc::WeaponIdToBaseClipSize (WID_AXE));
@@ -225,8 +221,7 @@ void AD_ShadowAxeGive (Ent p, float xShadow)
 // vr_ad_upgrades_test.qc:40
 void AD_ShadowAxeBlow (Ent p, Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShadowAxeBlow);
+	QCPP_FN (AD_ShadowAxeBlow);
 	int os = G->self.ofs ();
 	G->self = p;
 	// (p's)
@@ -262,8 +257,7 @@ void AD_ShadowAxeBlow (Ent p, Ent e)
 // vr_ad_upgrades_test.qc:70
 float AD_ShadowAxeGone (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShadowAxeGone);
+	QCPP_FN (AD_ShadowAxeGone);
 	return (E (e)->health <= 0.0f) || (E (e)->deadflag > 0.0f) || QCPP_SEQ (E (e)->model, qstr::empty) ||
 	       (E (e)->modelindex == 0.0f);
 }
@@ -588,8 +582,7 @@ void AD_ShadowAxeTestRun ()
 // vr_ad_upgrades_test.qc:181
 void AD_PlasmaBoltTestRun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PlasmaBoltTestRun);
+	QCPP_FN (AD_PlasmaBoltTestRun);
 	float held, t2;
 	int p = E (G->self)->owner.ofs ();
 	{
@@ -649,8 +642,7 @@ void AD_PlasmaBoltTestRun ()
 // vr_ad_upgrades_test.qc:230
 void AD_PlasmaCellTestRun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PlasmaCellTestRun);
+	QCPP_FN (AD_PlasmaCellTestRun);
 	int p = E (G->self)->owner.ofs ();
 	{
 		const SelfScope selfScope {Ent (p)};
@@ -721,8 +713,7 @@ void AD_PlasmaCellTestRun ()
 // vr_ad_upgrades_test.qc:286
 void AD_WidowCheck (game::Str xWhat, float xOk, game::Str xGot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_WidowCheck);
+	QCPP_FN (AD_WidowCheck);
 	int ternary;
 	if (xOk != 0.0f)
 	{
@@ -739,8 +730,7 @@ void AD_WidowCheck (game::Str xWhat, float xOk, game::Str xGot)
 // vr_ad_upgrades_test.qc:294
 void AD_WidowFireRun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_WidowFireRun);
+	QCPP_FN (AD_WidowFireRun);
 	float t1 = F (86955); // (read before written on a path: the VM's slot)
 	float spinup, d, shots, rate, expect, touching, tube, got, ternary, t0;
 	int p, os, pk;
@@ -869,8 +859,7 @@ s642417:
 // vr_ad_upgrades_test.qc:393
 void AD_WidowTubeTestRun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_WidowTubeTestRun);
+	QCPP_FN (AD_WidowTubeTestRun);
 	int p = E (G->self)->owner.ofs ();
 	int os = G->self.ofs ();
 	G->self = Ent (p);
@@ -954,8 +943,7 @@ void AD_WidowTubeTestRun ()
 // vr_ad_upgrades_test.qc:455
 void AD_PlasmaHitRun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PlasmaHitRun);
+	QCPP_FN (AD_PlasmaHitRun);
 	int p = E (G->self)->owner.ofs ();
 	if (!QI (G->vr_adph_frames))
 	{
@@ -987,8 +975,7 @@ void AD_PlasmaHitRun ()
 // vr_ad_upgrades_test.qc:482
 void AD_PlasmaHitStart (Ent p, float xDelay)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PlasmaHitStart);
+	QCPP_FN (AD_PlasmaHitStart);
 	G->vr_adph_frames = 0.0f;
 	int t = bi::spawn ().ofs ();
 	Ent (t).set (&qfields::classname, qstr::vr_adsa_timer);
@@ -1000,8 +987,7 @@ void AD_PlasmaHitStart (Ent p, float xDelay)
 // vr_ad_upgrades_test.qc:492
 void AD_UpgradesTest (float request, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_UpgradesTest);
+	QCPP_FN (AD_UpgradesTest);
 	float t5 = F (86965); // (read before written on a path: the VM's slot)
 	float t2_77533;
 	if (request == 104.0f)

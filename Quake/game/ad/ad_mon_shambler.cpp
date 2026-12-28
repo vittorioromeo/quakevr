@@ -159,7 +159,6 @@ constexpr game::StrImm shambler_ssight_wav {53631}; // "shambler/ssight.wav"
 constexpr game::StrImm was_smashed_by_a_shambler_nl {56601}; // " was smashed by a Shambler\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -170,8 +169,7 @@ namespace qc
 // ad/ad_mon_shambler.qc:99
 void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sham_meleeattack);
+	QCPP_FN (ad_sham_meleeattack);
 	float ad_ldmg;
 	int t0;
 	// Something to fight?
@@ -333,8 +331,7 @@ static void ad_sham_swingr9_act (Ent self)
 // ad/ad_mon_shambler.qc:204
 void ad_sham_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sham_melee);
+	QCPP_FN (ad_sham_melee);
 	qc::ad_sham_reset_attachment (self);
 	int t0 = QI ((float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER));
 	if (QF (t0) && (QF (t0) != 0.0f) && (E (self->enemy)->health < 40.0f))
@@ -359,8 +356,7 @@ void ad_sham_melee (Ent self)
 // ad/ad_mon_shambler.qc:222
 void ad_sham_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sham_create_attachment);
+	QCPP_FN (ad_sham_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -373,8 +369,7 @@ void ad_sham_create_attachment (Ent self)
 // ad/ad_mon_shambler.qc:235
 void ad_sham_reset_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sham_reset_attachment);
+	QCPP_FN (ad_sham_reset_attachment);
 	if (self->ad_attachment)
 	{
 		if (E (self->ad_attachment)->state != 0.0f)
@@ -395,8 +390,7 @@ void ad_sham_reset_attachment (Ent self)
 // ad/ad_mon_shambler.qc:255
 void ad_sham_setup_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sham_setup_attachment);
+	QCPP_FN (ad_sham_setup_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -410,8 +404,7 @@ void ad_sham_setup_attachment (Ent self)
 // ad/ad_mon_shambler.qc:267
 void ad_sham_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sham_remove_attachment);
+	QCPP_FN (ad_sham_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::state, 0.0f);
@@ -423,8 +416,7 @@ void ad_sham_remove_attachment (Ent self)
 // ad/ad_mon_shambler.qc:279
 void ad_sham_lightning ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sham_lightning);
+	QCPP_FN (ad_sham_lightning);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_sham_lightning), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -473,8 +465,7 @@ void ad_sham_lightning ()
 // ad/ad_mon_shambler.qc:325
 void ad_sham_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_litframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sham_casting);
+	QCPP_FN (ad_sham_casting);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -558,8 +549,7 @@ static void ad_sham_magic11_act (Ent)
 // ad/ad_mon_shambler.qc:389
 void ad_sham_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sham_pain);
+	QCPP_FN (ad_sham_pain);
 	qc::ad_sham_reset_attachment (self);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
@@ -582,8 +572,7 @@ void ad_sham_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_shambler.qc:425
 void ad_sham_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sham_die);
+	QCPP_FN (ad_sham_die);
 	qc::ad_sham_reset_attachment (game::self ());
 	qc::ad_sham_remove_attachment (game::self ());
 	qc::ad_monster_death_precheck ();
@@ -597,8 +586,7 @@ void ad_sham_die ()
 // ad/ad_mon_shambler.qc:472
 void ad_monster_shambler ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_shambler);
+	QCPP_FN (ad_monster_shambler);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;

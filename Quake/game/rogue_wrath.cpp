@@ -150,7 +150,6 @@ constexpr game::StrImm wrath_wpain_wav {62654}; // "wrath/wpain.wav"
 constexpr game::StrImm wrath_wsee_wav {53645}; // "wrath/wsee.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -160,8 +159,7 @@ namespace qc
 // rogue_wrath.qc:103
 void wrath_attack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wrath_attack);
+	QCPP_FN (wrath_attack);
 	float r = qbi::random ();
 	if (r < 0.25f)
 	{
@@ -181,8 +179,7 @@ void wrath_attack (Ent self)
 // rogue_wrath.qc:144
 void wrath_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wrath_pain);
+	QCPP_FN (wrath_pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -228,8 +225,7 @@ static void wrath_die15_act (Ent)
 // rogue_wrath.qc:197
 void monster_wrath (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_wrath);
+	QCPP_FN (monster_wrath);
 	float t90;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/w_ball.mdl", "progs/wrath.mdl", "progs/wrthgib1.mdl", "progs/wrthgib2.mdl") && VR_Has4("progs/wrthgib3.mdl", "sound/wrat
 	float t0 = qc::VR_Has4 (qstr::progs_w_ball_mdl, qstr::progs_wrath_mdl, qstr::progs_wrthgib1_mdl, qstr::progs_wrthgib2_mdl);
@@ -282,8 +278,7 @@ void monster_wrath (Ent self)
 // rogue_wrath.qc:245
 void WrathMissile (Ent self, float AttackNumber)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::WrathMissile);
+	QCPP_FN (WrathMissile);
 	glm::vec3 org;
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + self->view_ofs)))
 	{
@@ -351,8 +346,7 @@ void WrathMissile (Ent self, float AttackNumber)
 // rogue_wrath.qc:302
 void WrathHome (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::WrathHome);
+	QCPP_FN (WrathHome);
 	float ternary;
 	if (E (self->enemy)->health < 1.0f)
 	{
@@ -388,8 +382,7 @@ void WrathHome (Ent self)
 // rogue_wrath.qc:322
 void WrathMissileTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::WrathMissileTouch);
+	QCPP_FN (WrathMissileTouch);
 	if ((G->other == E (G->self)->owner) || QCPP_SEQ (E (G->other)->classname, qstr::monster_wrath) ||
 	    QCPP_SEQ (E (G->other)->classname, qstr::monster_super_wrath))
 	{

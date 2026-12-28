@@ -61,8 +61,7 @@ namespace qc
 // ad/ad_client_info.qc:9
 void ad_info_null (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_null);
+	QCPP_FN (ad_info_null);
 	bi::remove (self);
 }
 
@@ -75,8 +74,7 @@ void ad_info_target ()
 // ad/ad_client_info.qc:13
 void ad_info_skyroom (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_skyroom);
+	QCPP_FN (ad_info_skyroom);
 	bi::remove (self);
 }
 
@@ -89,8 +87,7 @@ void ad_info_notnull ()
 // ad/ad_client_info.qc:31
 void ad_info_player_start (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_player_start);
+	QCPP_FN (ad_info_player_start);
 	self.set (&qfields::ad_classtype, qk::ad_CT_SPAWNSP);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 }
@@ -98,8 +95,7 @@ void ad_info_player_start (Ent self)
 // ad/ad_client_info.qc:48
 void ad_info_player_startdev (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_player_startdev);
+	QCPP_FN (ad_info_player_startdev);
 	self.set (&qfields::ad_classtype, qk::ad_CT_SPAWNSP);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 }
@@ -107,8 +103,7 @@ void ad_info_player_startdev (Ent self)
 // ad/ad_client_info.qc:67
 void ad_info_player_start2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_player_start2);
+	QCPP_FN (ad_info_player_start2);
 	self.set (&qfields::ad_classtype, qk::ad_CT_SPAWNSP);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 }
@@ -116,8 +111,7 @@ void ad_info_player_start2 (Ent self)
 // ad/ad_client_info.qc:85
 void ad_info_player_coop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_player_coop);
+	QCPP_FN (ad_info_player_coop);
 	self.set (&qfields::ad_classtype, qk::ad_CT_SPAWNCOOP);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{
@@ -136,8 +130,7 @@ void ad_info_player_coop (Ent self)
 // ad/ad_client_info.qc:106
 void ad_info_player_deathmatch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_player_deathmatch);
+	QCPP_FN (ad_info_player_deathmatch);
 	self.set (&qfields::ad_classtype, qk::ad_CT_SPAWNDM);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{
@@ -156,8 +149,7 @@ void ad_info_player_deathmatch (Ent self)
 // ad/ad_client_info.qc:129
 void ad_info_teleport_angle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_teleport_angle);
+	QCPP_FN (ad_info_teleport_angle);
 	self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_angletarget));
 	if (self->ad_movetarget)
 	{
@@ -216,8 +208,7 @@ void ad_info_teleport_convert_updown (Ent self)
 // ad/ad_client_info.qc:173
 void ad_info_teleport_destination (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_teleport_destination);
+	QCPP_FN (ad_info_teleport_destination);
 	self.set (&qfields::ad_classtype, qk::ad_CT_MISCTELEPORT);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// Save for later
@@ -250,8 +241,7 @@ void ad_info_teleport_destination (Ent self)
 // ad/ad_client_info.qc:217
 void ad_info_teleportinstant_dest (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_teleportinstant_dest);
+	QCPP_FN (ad_info_teleportinstant_dest);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (self) != 0.0f)
 	{
@@ -301,8 +291,7 @@ void ad_info_teleportinstant_dest (Ent self)
 // ad/ad_client_info.qc:275
 void ad_info_camera_destination (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_camera_destination);
+	QCPP_FN (ad_info_camera_destination);
 	self.set (&qfields::ad_classtype, qk::ad_CT_MISCTELCAMERA);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 }
@@ -310,8 +299,7 @@ void ad_info_camera_destination (Ent self)
 // ad/ad_client_info.qc:298
 void ad_info_intermission (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_intermission);
+	QCPP_FN (ad_info_intermission);
 	self.set (&qfields::ad_classtype, qk::ad_CT_CAMERA);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
@@ -343,8 +331,7 @@ void ad_info_intermission (Ent self)
 // ad/ad_client_info.qc:332
 void ad_info_command_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_command_use);
+	QCPP_FN (ad_info_command_use);
 	if (self->ad_attack_finished > G->time)
 	{
 		return;
@@ -364,8 +351,7 @@ void ad_info_command_use (Ent self)
 // ad/ad_client_info.qc:343
 void ad_info_command (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_command);
+	QCPP_FN (ad_info_command);
 	if (QCPP_SEQ (self->message, qstr::empty))
 	{
 		bi::dprint (qstr::message_cmd_missing_nl);
@@ -380,16 +366,14 @@ void ad_info_command (Ent self)
 // ad/ad_client_info.qc:369
 void ad_info_multispawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_multispawn);
+	QCPP_FN (ad_info_multispawn);
 	bi::remove (self);
 }
 
 // ad/ad_client_info.qc:370
 void ad_func_hordespawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_hordespawn);
+	QCPP_FN (ad_func_hordespawn);
 	qc::ad_info_multispawn (self);
 }
 } // namespace qc

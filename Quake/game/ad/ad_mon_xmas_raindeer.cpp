@@ -91,7 +91,6 @@ constexpr game::StrImm xmas_raindeer_idle_wav {69734}; // "xmas/raindeer/idle.wa
 constexpr game::StrImm xmas_raindeer_sight_wav {69735}; // "xmas/raindeer/sight.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -114,8 +113,7 @@ static void ad_raind_stand8_act (Ent self)
 // ad/ad_mon_xmas_raindeer.qc:73
 void ad_raind_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_raind_melee);
+	QCPP_FN (ad_raind_melee);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -168,8 +166,7 @@ static void ad_raind_ram4_act (Ent self)
 // ad/ad_mon_xmas_raindeer.qc:112
 void ad_raind_attack (Ent self, glm::vec3 ad_sideofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_raind_attack);
+	QCPP_FN (ad_raind_attack);
 	if (!self->enemy)
 	{
 		return;
@@ -220,8 +217,7 @@ static void ad_raind_shoot4_act (Ent self)
 // ad/ad_mon_xmas_raindeer.qc:170
 void ad_raind_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_raind_pain);
+	QCPP_FN (ad_raind_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -243,8 +239,7 @@ void ad_raind_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_xmas_raindeer.qc:191
 void ad_raind_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_raind_explode);
+	QCPP_FN (ad_raind_explode);
 	qc::ad_entity_hide (G->self);
 	game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
 	game::self ().set (&qfields::health, -100.0f);
@@ -271,8 +266,7 @@ void ad_raind_explode ()
 // ad/ad_mon_xmas_raindeer.qc:224
 void ad_raind_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_raind_die);
+	QCPP_FN (ad_raind_die);
 	qc::ad_monster_death_precheck ();
 	F (OFS_PARM2) = E (G->self)->ad_death_sound.bits ();
 	I (OFS_PARM0) = G->self.ofs ();
@@ -286,8 +280,7 @@ void ad_raind_die ()
 // ad/ad_mon_xmas_raindeer.qc:235
 void ad_raind_deadbody ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_raind_deadbody);
+	QCPP_FN (ad_raind_deadbody);
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
 		game::self ().set (&qfields::ad_bboxtype, qk::ad_BBOX_TALL);
@@ -312,8 +305,7 @@ void ad_raind_deadbody ()
 // ad/ad_mon_xmas_raindeer.qc:253
 void ad_monster_xmas_raindeer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_xmas_raindeer);
+	QCPP_FN (ad_monster_xmas_raindeer);
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;

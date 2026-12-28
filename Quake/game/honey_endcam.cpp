@@ -52,7 +52,6 @@ constexpr game::StrImm v_iyaw_level {62810}; // "v_iyaw_level "
 constexpr game::StrImm v_iyaw_level_0_nl_v {62809}; // "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -62,8 +61,7 @@ namespace qc
 // honey_endcam.qc:14
 void info_endcam (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_endcam);
+	QCPP_FN (info_endcam);
 	G->endcam = self;
 	if (!QI (self->wait))
 	{
@@ -76,8 +74,7 @@ void info_endcam (Ent self)
 // honey_endcam.qc:23
 void clear_idlescale ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::clear_idlescale);
+	QCPP_FN (clear_idlescale);
 	QSETF (G->endcam, fld::pos1_x, 394830, qbi::cvar_hget (G->cvarh_v_iyaw_level));
 	QSETF (G->endcam, fld::pos1_y, 394834, qbi::cvar_hget (G->cvarh_v_iroll_level));
 	QSETF (G->endcam, fld::pos1_z, 394838, qbi::cvar_hget (G->cvarh_v_ipitch_level));
@@ -92,8 +89,7 @@ void clear_idlescale ()
 // honey_endcam.qc:38
 void reset_idlescale ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::reset_idlescale);
+	QCPP_FN (reset_idlescale);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && (p != G->world.ofs ()))
 	{
@@ -111,8 +107,7 @@ void reset_idlescale ()
 // honey_endcam.qc:56
 void endcam_done ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::endcam_done);
+	QCPP_FN (endcam_done);
 	qc::reset_idlescale ();
 	if (QCPP_SNOT (G->nextmap))
 	{
@@ -131,8 +126,7 @@ void endcam_done ()
 // honey_endcam.qc:71
 void endcam_cutscene ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::endcam_cutscene);
+	QCPP_FN (endcam_cutscene);
 	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	while (frame.turn () && (G->other != G->world))
 	{
@@ -158,8 +152,7 @@ void endcam_cutscene ()
 // honey_endcam.qc:96
 void execute_endcam ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::execute_endcam);
+	QCPP_FN (execute_endcam);
 	qc::clear_idlescale ();
 	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	qc::WriteByte (to::everyone (), 0.0f);
@@ -179,8 +172,7 @@ void execute_endcam ()
 // honey_endcam.qc:128
 void endcam_muzak_start (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::endcam_muzak_start);
+	QCPP_FN (endcam_muzak_start);
 	qc::sound (self, qk::CHAN_VOICE, qstr::honey_muzak4_wav, 1.0f, qk::ATTN_NONE);
 }
 
@@ -189,8 +181,7 @@ void endcam_muzak_start (Ent self)
 // honey_endcam.qc:135
 void endcam_muzak (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::endcam_muzak);
+	QCPP_FN (endcam_muzak);
 	bi::precache_sound (qstr::honey_muzak4_wav);
 	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
@@ -203,8 +194,7 @@ void endcam_muzak (Ent self)
 // honey_endcam.qc:152
 void func_slide_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_think);
+	QCPP_FN (func_slide_think);
 	glm::vec3 tdest = self->origin + self->movedir;
 	qc::SUB_CalcMove (self, tdest, self->speed, game::Fn (fnum::func_slide_done));
 }
@@ -212,8 +202,7 @@ void func_slide_think (Ent self)
 // honey_endcam.qc:159
 void func_slide_done ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_done);
+	QCPP_FN (func_slide_done);
 	const Ent self = game::self ();
 	if (self->cnt != 0.0f)
 	{
@@ -243,8 +232,7 @@ void func_slide_done ()
 // honey_endcam.qc:178
 void func_slide (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide);
+	QCPP_FN (func_slide);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	bi::setorigin (self, self->origin);
@@ -271,8 +259,7 @@ void func_slide (Ent self)
 // honey_endcam.qc:202
 void func_slide_repeating_think_first (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_repeating_think_first);
+	QCPP_FN (func_slide_repeating_think_first);
 	QSETV3 (self, fld::pos1_x, 395074, self->origin);
 	self.set (&qfields::pos2, self->pos1 + self->movedir);
 	QSETV3 (self->enemy, fld::pos1_x, 395083, self->pos1);
@@ -289,8 +276,7 @@ void func_slide_repeating_think_first (Ent self)
 // honey_endcam.qc:219
 void func_slide_repeating_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_repeating_think);
+	QCPP_FN (func_slide_repeating_think);
 	QSETV (OFS_PARM1, self->pos1);
 	I (OFS_PARM0) = self.ofs ();
 	QCPP_BUILTIN (395104, 2, 3); // setorigin
@@ -300,8 +286,7 @@ void func_slide_repeating_think (Ent self)
 // honey_endcam.qc:225
 void func_slide_repeating_done ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_repeating_done);
+	QCPP_FN (func_slide_repeating_done);
 	int oself = G->self.ofs ();
 	if (E (G->self)->enemy)
 	{
@@ -320,8 +305,7 @@ void func_slide_repeating_done ()
 // honey_endcam.qc:245
 void func_slide_repeating (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_slide_repeating);
+	QCPP_FN (func_slide_repeating);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	glm::vec3 org = self->origin + self->pos1;

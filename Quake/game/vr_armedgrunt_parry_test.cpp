@@ -86,8 +86,7 @@ namespace qc
 // vr_armedgrunt_parry_test.qc:24
 void VR_AGPT2_Print (Str s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_Print);
+	QCPP_FN (VR_AGPT2_Print);
 	// void(string s) VR_AGPT2_Print = { bprint(sprintf("agparry: %s\n", s)); };
 	bi::bprint (bi::sprintf (qstr::agparry_s_nl, s));
 }
@@ -95,8 +94,7 @@ void VR_AGPT2_Print (Str s)
 // vr_armedgrunt_parry_test.qc:27
 void VR_AGPT2_Check (Str what, float ok)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_Check);
+	QCPP_FN (VR_AGPT2_Check);
 	int tag = G->vr_test_tag.id ();
 	G->vr_test_tag = qstr::agparry;
 	qc::VR_Test_Check (ok, what);
@@ -106,8 +104,7 @@ void VR_AGPT2_Check (Str what, float ok)
 // vr_armedgrunt_parry_test.qc:36
 void VR_AGPT2_Hold (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_Hold);
+	QCPP_FN (VR_AGPT2_Hold);
 	g_.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	g_.set (&qfields::nextthink, -1.0f);
 	g_.set (&qfields::enemy, G->vr_agt_player);
@@ -121,8 +118,7 @@ void VR_AGPT2_Hold (Ent g_)
 // vr_armedgrunt_parry_test.qc:52
 float VR_AGPT2_Miss (Ent g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_Miss);
+	QCPP_FN (VR_AGPT2_Miss);
 	qc::VR_AG_WeaponLine (E (g_)->vr_ag_prop);
 	float best = 100000.0f;
 	float k = 0.0f;
@@ -138,8 +134,7 @@ float VR_AGPT2_Miss (Ent g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along)
 // vr_armedgrunt_parry_test.qc:68
 float VR_AGPT2_Blow (Ent g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_Blow);
+	QCPP_FN (VR_AGPT2_Blow);
 	float h0;
 	int p = G->vr_agt_player.ofs ();
 	{
@@ -177,8 +172,7 @@ glm::vec3 VR_AGPT2_At (Ent g_, glm::vec3 l)
 // vr_armedgrunt_parry_test.qc:96
 float VR_AGPT2_WeaponBlow (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_WeaponBlow);
+	QCPP_FN (VR_AGPT2_WeaponBlow);
 	qc::VR_AG_WeaponLine (E (g_)->vr_ag_prop);
 	glm::vec3 mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 	glm::vec3 along = E (g_)->origin - E (G->vr_agt_player)->origin;
@@ -200,8 +194,7 @@ float VR_AGPT2_WeaponBlow (Ent g_)
 // vr_armedgrunt_parry_test.qc:118
 void VR_AGPT2_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPT2_End);
+	QCPP_FN (VR_AGPT2_End);
 	int p = G->vr_agt_player.ofs ();
 	bi::cvar_set (qstr::vr_agrunt_parry_chance, Str (QI (bi::ftos (G->vr_agpt2_chance).bits ())));
 	bi::cvar_set (qstr::vr_agrunt_parry, Str (QI (bi::ftos (G->vr_agpt2_parry).bits ())));
@@ -223,8 +216,7 @@ void VR_AGPT2_End ()
 // vr_armedgrunt_parry_test.qc:139
 void VR_AGPar_Test ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPar_Test);
+	QCPP_FN (VR_AGPar_Test);
 	float t6 = F (87702); // (read before written on a path: the VM's slot)
 	float t0;
 	int what, t1;

@@ -168,7 +168,6 @@ constexpr game::StrImm was_blown_apart_by_chthon_nl {69999}; // " was blown apar
 constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -179,8 +178,7 @@ namespace qc
 // ad/ad_mon_bossidchthon.qc:36
 void ad_idchthon_tracking ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_tracking);
+	QCPP_FN (ad_idchthon_tracking);
 	if (!E (G->self)->enemy)
 	{
 		game::self ().set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
@@ -218,8 +216,7 @@ void ad_idchthon_tracking ()
 // ad/ad_mon_bossidchthon.qc:88
 void ad_idchthon_missile (glm::vec3 ad_orgofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_missile);
+	QCPP_FN (ad_idchthon_missile);
 	glm::vec3 ad_mdest;
 	if (QCPP_ENOT (E (G->self)->enemy) || (E (E (G->self)->enemy)->health < 1.0f) ||
 	    (G->ad_intermission_running > 0.0f) || (G->ad_cinematic_running > 0.0f))
@@ -253,8 +250,7 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 // ad/ad_mon_bossidchthon.qc:129
 void ad_idchthon_face (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_face);
+	QCPP_FN (ad_idchthon_face);
 	if (!self->enemy)
 	{
 		self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
@@ -305,8 +301,7 @@ static void ad_idchthon_rise2_act (Ent self)
 // ad/ad_mon_bossidchthon.qc:193
 void ad_idchthon_awake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_idchthon_awake);
+	QCPP_FN (ad_idchthon_awake);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -340,8 +335,7 @@ void ad_idchthon_awake (Ent self)
 // ad/ad_mon_bossidchthon.qc:258
 void ad_lightning_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lightning_fire);
+	QCPP_FN (ad_lightning_fire);
 	if (G->time >= G->ad_lightning_end)
 	{
 		G->self = G->ad_le1;
@@ -373,8 +367,7 @@ void ad_lightning_fire ()
 // ad/ad_mon_bossidchthon.qc:295
 void ad_lightning_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lightning_use);
+	QCPP_FN (ad_lightning_use);
 	if (G->ad_lightning_end >= (G->time + 1.0f))
 	{
 		return;
@@ -464,8 +457,7 @@ static void ad_idchthon_death10_act (Ent)
 // ad/ad_mon_bossidchthon.qc:363
 void ad_monster_boss (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_boss);
+	QCPP_FN (ad_monster_boss);
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
@@ -527,16 +519,14 @@ void ad_monster_boss (Ent self)
 // ad/ad_mon_bossidchthon.qc:433
 void ad_event_lightning (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_event_lightning);
+	QCPP_FN (ad_event_lightning);
 	self.set (&qfields::use, game::Fn (fnum::ad_lightning_use));
 }
 
 // ad/ad_mon_bossidchthon.qc:452
 void ad_teleporttrain_target (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_teleporttrain_target);
+	QCPP_FN (ad_teleporttrain_target);
 	if (QI (QCPP_SNE (self->target, qstr::empty)))
 	{
 		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
@@ -559,8 +549,7 @@ void ad_teleporttrain_target (Ent self)
 // ad/ad_mon_bossidchthon.qc:478
 void ad_teleporttrain_next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_teleporttrain_next);
+	QCPP_FN (ad_teleporttrain_next);
 	if (!self->enemy)
 	{
 		return;
@@ -578,8 +567,7 @@ void ad_teleporttrain_next (Ent self)
 // ad/ad_mon_bossidchthon.qc:493
 void ad_misc_teleporttrain (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_teleporttrain);
+	QCPP_FN (ad_misc_teleporttrain);
 	self.set (&qfields::mdl, qstr::progs_teleport_mdl);
 	bi::precache_model (self->mdl);
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);

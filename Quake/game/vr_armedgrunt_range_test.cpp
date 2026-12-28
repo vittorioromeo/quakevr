@@ -135,8 +135,7 @@ float VR_AGRG_Wid (float i)
 // vr_armedgrunt_range_test.qc:54
 Str VR_AGRG_CaseName (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRG_CaseName);
+	QCPP_FN (VR_AGRG_CaseName);
 	int ternary, ternary_77501, ternary_77502;
 	if (c == 0.0f)
 	{
@@ -166,8 +165,7 @@ Str VR_AGRG_CaseName (float c)
 // vr_armedgrunt_range_test.qc:59
 void VR_AGRG_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRG_Frame);
+	QCPP_FN (VR_AGRG_Frame);
 	float t0, t1;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
@@ -450,8 +448,7 @@ float VR_AGAIM_Wid (float i)
 // vr_armedgrunt_range_test.qc:263
 void VR_AGAIM_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAIM_Frame);
+	QCPP_FN (VR_AGAIM_Frame);
 	float i, ternary;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();

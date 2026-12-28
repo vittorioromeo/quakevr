@@ -37,7 +37,6 @@ namespace qstr
 {
 constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -48,8 +47,7 @@ namespace qc
 // vr_meleerules.qc:8
 float VR_MeleeRule_Of (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeRule_Of);
+	QCPP_FN (VR_MeleeRule_Of);
 	if (QCPP_SEQ (E (m)->classname, qstr::monster_dragon))
 	{
 		// (its tail all round it: rogue_dragon.qc dragon_tail, dragon_tail_touch)
@@ -96,8 +94,7 @@ float VR_MeleeRule_Of (Ent m)
 // vr_meleerules.qc:40
 float VR_MeleeRule_Reach (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeRule_Reach);
+	QCPP_FN (VR_MeleeRule_Reach);
 	float ternary;
 	int t1 = I (87638); // (read before written on a path: the VM's slot)
 	if (QCPP_SEQ (E (m)->classname, qstr::monster_dragon))
@@ -141,8 +138,7 @@ float VR_MeleeRule_Reach (Ent m)
 // vr_meleerules.qc:74
 float VR_MeleeArc_Shown ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_Shown);
+	QCPP_FN (VR_MeleeArc_Shown);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_show);
 	if (!(t0 != 0.0f))
 	{
@@ -154,8 +150,7 @@ float VR_MeleeArc_Shown ()
 // vr_meleerules.qc:80
 void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_ShowSwing);
+	QCPP_FN (VR_MeleeArc_ShowSwing);
 	if (QCPP_ENOT (w) || qc::VR_AG_Class (E (w)->weapon) != VR_AG_CLASS_MELEE)
 	{
 		return;
@@ -186,8 +181,7 @@ void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 // vr_meleerules.qc:104
 void VR_MeleeArc_ShowSwings (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_ShowSwings);
+	QCPP_FN (VR_MeleeArc_ShowSwings);
 	if ((((E (g_)->vr_ag_act != qk::VR_AGP_SWING) && (E (g_)->vr_ag_act != qk::VR_AGP_SAW)) || (E (g_)->health <= 0.0f)) ||
 	    !(float)((int)E (E (g_)->enemy)->flags & (int)qk::FL_CLIENT))
 	{
@@ -200,8 +194,7 @@ void VR_MeleeArc_ShowSwings (Ent g_)
 // vr_meleerules.qc:113
 void VR_MeleeArc_ShowLanded (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeArc_ShowLanded);
+	QCPP_FN (VR_MeleeArc_ShowLanded);
 	qc::VR_AG_WeaponLine (p);
 	bi::meleeshowfoe (p, 6.0f, G->vr_ag_wb, glm::vec3 (0.0f, 0.0f, 0.0f), -1.0f);
 }

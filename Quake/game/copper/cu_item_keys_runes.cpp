@@ -78,8 +78,7 @@ namespace qc
 // copper/cu_item_keys_runes.qc:19
 float cu_key_count_silver (Ent cu_cl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_count_silver);
+	QCPP_FN (cu_key_count_silver);
 	if (!QI ((float)((int)E (cu_cl)->items & (int)qk::IT_KEY1)))
 	{
 		return 0.0f;
@@ -90,8 +89,7 @@ float cu_key_count_silver (Ent cu_cl)
 // copper/cu_item_keys_runes.qc:26
 float cu_key_count_gold (Ent cu_cl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_count_gold);
+	QCPP_FN (cu_key_count_gold);
 	if (!QI ((float)((int)E (cu_cl)->items & (int)qk::IT_KEY2)))
 	{
 		return 0.0f;
@@ -102,8 +100,7 @@ float cu_key_count_gold (Ent cu_cl)
 // copper/cu_item_keys_runes.qc:33
 void cu_key_sprint_name (Ent cu_cl, float cu_gold)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_sprint_name);
+	QCPP_FN (cu_key_sprint_name);
 	if (cu_gold != 0.0f)
 	{
 		qc::sprint (cu_cl, qstr::gold);
@@ -118,8 +115,7 @@ void cu_key_sprint_name (Ent cu_cl, float cu_gold)
 // copper/cu_item_keys_runes.qc:40
 float cu_key_give_silver (Ent cu_cl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_give_silver);
+	QCPP_FN (cu_key_give_silver);
 	if (!QI ((float)((int)E (cu_cl)->items & (int)qk::IT_KEY1)))
 	{
 		qc::sprint (cu_cl, qstr::you_got_the);
@@ -144,8 +140,7 @@ float cu_key_give_silver (Ent cu_cl)
 // copper/cu_item_keys_runes.qc:64
 float cu_key_take_silver (Ent cu_cl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_take_silver);
+	QCPP_FN (cu_key_take_silver);
 	if (!QI ((float)((int)E (cu_cl)->items & (int)qk::IT_KEY1)))
 	{
 		// we're dry
@@ -173,8 +168,7 @@ float cu_key_take_silver (Ent cu_cl)
 // copper/cu_item_keys_runes.qc:91
 float cu_key_take_silvers (Ent cu_cl, float cu_num)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_take_silvers);
+	QCPP_FN (cu_key_take_silvers);
 	float cu_keys = qc::cu_key_count_silver (cu_cl);
 	if (cu_keys < cu_num)
 	{
@@ -204,8 +198,7 @@ float cu_key_take_silvers (Ent cu_cl, float cu_num)
 // copper/cu_item_keys_runes.qc:118
 float cu_key_give_gold (Ent cu_cl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_give_gold);
+	QCPP_FN (cu_key_give_gold);
 	if (!QI ((float)((int)E (cu_cl)->items & (int)qk::IT_KEY2)))
 	{
 		qc::sprint (cu_cl, qstr::you_got_the);
@@ -230,8 +223,7 @@ float cu_key_give_gold (Ent cu_cl)
 // copper/cu_item_keys_runes.qc:142
 float cu_key_take_gold (Ent cu_cl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_take_gold);
+	QCPP_FN (cu_key_take_gold);
 	if (!QI ((float)((int)E (cu_cl)->items & (int)qk::IT_KEY2)))
 	{
 		// we're dry
@@ -259,8 +251,7 @@ float cu_key_take_gold (Ent cu_cl)
 // copper/cu_item_keys_runes.qc:168
 float cu_key_take_golds (Ent cu_cl, float cu_num)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_take_golds);
+	QCPP_FN (cu_key_take_golds);
 	float cu_keys = qc::cu_key_count_gold (cu_cl);
 	if (cu_keys < cu_num)
 	{
@@ -290,8 +281,7 @@ float cu_key_take_golds (Ent cu_cl, float cu_num)
 // copper/cu_item_keys_runes.qc:195
 void cu_key_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_touch);
+	QCPP_FN (cu_key_touch);
 	const Ent self = game::self ();
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -322,8 +312,7 @@ void cu_key_touch ()
 // copper/cu_item_keys_runes.qc:227
 game::Str cu_key_sound ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_sound);
+	QCPP_FN (cu_key_sound);
 	if (E (G->world)->worldtype == 1.0f)
 	{
 		return qstr::misc_runekey_wav;
@@ -353,8 +342,7 @@ Keys:
 // copper/cu_item_keys_runes.qc:261
 void cu_item_key1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_key1);
+	QCPP_FN (cu_item_key1);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -395,8 +383,7 @@ Keys:
 // copper/cu_item_keys_runes.qc:307
 void cu_item_key2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_key2);
+	QCPP_FN (cu_item_key2);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -431,8 +418,7 @@ void cu_item_key2 (Ent self)
 // copper/cu_item_keys_runes.qc:346
 void cu_sigil_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sigil_touch);
+	QCPP_FN (cu_sigil_touch);
 	const Ent self = game::self ();
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -469,8 +455,7 @@ Keys:
 // copper/cu_item_keys_runes.qc:423
 void cu_item_sigil (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_sigil);
+	QCPP_FN (cu_item_sigil);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

@@ -49,7 +49,6 @@ constexpr game::StrImm path_corner {55363}; // "path_corner"
 constexpr game::StrImm player {53483}; // "player"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -59,8 +58,7 @@ namespace qc
 // monsters.qc:22
 void monster_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_use);
+	QCPP_FN (monster_use);
 	// AD support: used by AD's triggers, whose activator is AD's (vr_ad_bridge.qc)
 	qc::AD_SyncActivator ();
 	if (self->enemy)
@@ -91,8 +89,7 @@ void monster_use (Ent self)
 // monsters.qc:55
 void monster_death_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_death_use);
+	QCPP_FN (monster_death_use);
 	const Ent self = game::self ();
 	if ((float)((int)self->flags & (int)qk::FL_FLY) != 0.0f)
 	{
@@ -114,8 +111,7 @@ void monster_death_use ()
 // monsters.qc:73
 void walkmonster_start_go ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::walkmonster_start_go);
+	QCPP_FN (walkmonster_start_go);
 	if (!QI (E (G->self)->max_health))
 	{
 		// VR: its full health (vr_knockdown.qc: the damage it has taken)
@@ -194,8 +190,7 @@ void walkmonster_start_go ()
 // monsters.qc:149
 void walkmonster_start (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::walkmonster_start);
+	QCPP_FN (walkmonster_start);
 	if (qc::MG_MonsterPrepare (self, game::Fn (fnum::walkmonster_start_go)) != 0.0f)
 	{
 		return;
@@ -222,8 +217,7 @@ void walkmonster_start (Ent self)
 // monsters.qc:173
 void flymonster_start_go ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::flymonster_start_go);
+	QCPP_FN (flymonster_start_go);
 	if (!QI (E (G->self)->max_health))
 	{
 		// VR: its full health (vr_knockdown.qc: the damage it has taken)
@@ -299,8 +293,7 @@ void flymonster_start_go ()
 // monsters.qc:239
 void flymonster_start (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::flymonster_start);
+	QCPP_FN (flymonster_start);
 	if (qc::MG_MonsterPrepare (self, game::Fn (fnum::flymonster_start_go)) != 0.0f)
 	{
 		return;
@@ -328,8 +321,7 @@ void flymonster_start (Ent self)
 // monsters.qc:263
 void swimmonster_start_go ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::swimmonster_start_go);
+	QCPP_FN (swimmonster_start_go);
 	if (!QI (E (G->self)->max_health))
 	{
 		// VR: its full health (vr_knockdown.qc: the damage it has taken)
@@ -395,8 +387,7 @@ void swimmonster_start_go ()
 // monsters.qc:325
 void swimmonster_start (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::swimmonster_start);
+	QCPP_FN (swimmonster_start);
 	if (qc::MG_MonsterPrepare (self, game::Fn (fnum::swimmonster_start_go)) != 0.0f)
 	{
 		return;

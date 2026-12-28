@@ -45,7 +45,6 @@ constexpr game::StrImm adshots_blood_on_s_s_nl {67595}; // "adshots: blood on %s
 constexpr game::StrImm empty {53425}; // ""
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -56,8 +55,7 @@ namespace qc
 // ad/ad_ai_explosion.qc:23
 void ad_SpawnExplosion_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnExplosion_think);
+	QCPP_FN (ad_SpawnExplosion_think);
 	self.set (&qfields::frame, self->frame + 1.0f);
 	if (self->frame > self->count)
 	{
@@ -70,8 +68,7 @@ void ad_SpawnExplosion_think (Ent self)
 // ad/ad_ai_explosion.qc:31
 void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_sound)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnExplosion);
+	QCPP_FN (ad_SpawnExplosion);
 	float ad_spr_speed = F (77215); // (read before written on a path: the VM's slot)
 	int ad_spr_name = I (77213); // (read before written on a path: the VM's slot)
 	float ad_spr_count = -1.0f;
@@ -276,8 +273,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 // ad/ad_ai_explosion.qc:201
 void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase, float ad_uprnd)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnProjectileSmoke);
+	QCPP_FN (ad_SpawnProjectileSmoke);
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
@@ -302,8 +298,7 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 // ad/ad_ai_explosion.qc:218
 void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velbase, float ad_velrnd)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnVelocitySmoke);
+	QCPP_FN (ad_SpawnVelocitySmoke);
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
@@ -319,8 +314,7 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 // ad/ad_ai_explosion.qc:233
 void ad_ProjectileType (Ent ad_source, Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ProjectileType);
+	QCPP_FN (ad_ProjectileType);
 	if (E (ad_source)->ad_poisonous != 0.0f)
 	{
 		bi::setmodel (ad_targ, Str (G->ad_MODEL_PROJ_FLESHP));
@@ -348,8 +342,7 @@ void ad_ProjectileType (Ent ad_source, Ent ad_targ)
 // ad/ad_ai_explosion.qc:256
 void ad_SpawnProjectileMeat (Ent ad_source, glm::vec3 ad_org, float ad_velrnd, float ad_upbase, float ad_uprnd)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnProjectileMeat);
+	QCPP_FN (ad_SpawnProjectileMeat);
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_TEMPGIB);
 	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
@@ -371,8 +364,7 @@ void ad_SpawnProjectileMeat (Ent ad_source, glm::vec3 ad_org, float ad_velrnd, f
 // ad/ad_ai_explosion.qc:277
 void ad_SpawnBlood (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_part_qty)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnBlood);
+	QCPP_FN (ad_SpawnBlood);
 	float ad_part_col;
 	float ad_loop_count = 0.0f;
 	ad_vel = ad_vel * 0.100000001f;
@@ -410,8 +402,7 @@ void ad_SpawnBlood (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_pa
 // ad/ad_ai_explosion.qc:313
 void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_touchblood);
+	QCPP_FN (ad_spawn_touchblood);
 	glm::vec3 ad_org;
 	if ((E (ad_targ)->ad_classgroup != qk::ad_CG_BREAKABLE) &&
 	    qc::VR_HitNonFlesh (ad_targ, E (ad_source)->origin, E (ad_source)->velocity, qbi::max_ (ad_damage, 1.0f)))
@@ -448,8 +439,7 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 // ad/ad_ai_explosion.qc:346
 void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnMeatSpray);
+	QCPP_FN (ad_SpawnMeatSpray);
 	glm::vec3 ad_org;
 	bi::makevectors (E (ad_source)->angles);
 	if (qc::ad_CheckZeroVector (E (ad_source)->ad_meleeoffset) != 0.0f)

@@ -25,7 +25,6 @@ constexpr game::StrImm x_move_nl_nl_nl_nl {62258}; // " x move\n\n\n\n"
 constexpr game::StrImm y_move_nl_nl_nl_nl {62259}; // " y move\n\n\n\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -35,8 +34,7 @@ namespace qc
 // hip_push.qc:9
 void push_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::push_use);
+	QCPP_FN (push_use);
 	bi::makevectors (E (G->other)->angles);
 	float x = qbi::fabs (E (G->other)->velocity.x);
 	float y = qbi::fabs (E (G->other)->velocity.y);
@@ -75,8 +73,7 @@ Pushable walls.
 // hip_push.qc:80
 void func_pushable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_pushable);
+	QCPP_FN (func_pushable);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::classname, qstr::pushablewall);

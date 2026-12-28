@@ -61,7 +61,6 @@ constexpr game::StrImm sound_buzz_buzz1_wav {62304}; // "sound/buzz/buzz1.wav"
 constexpr game::StrImm sound_buzz_buzz_wav {62303}; // "sound/buzz/buzz.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -85,8 +84,7 @@ static void buzzsaw_stand1_act (Ent self)
 // rogue_buzzsaw.qc:20
 void buzzsaw_fly (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::buzzsaw_fly);
+	QCPP_FN (buzzsaw_fly);
 	if (self->pain_finished < G->time)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::buzz_buzz1_wav, 0.200000003f, qk::ATTN_NORM);
@@ -103,8 +101,7 @@ void buzzsaw_fly (Ent self)
 // rogue_buzzsaw.qc:49
 void buzzsaw_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::buzzsaw_touch);
+	QCPP_FN (buzzsaw_touch);
 	if (bi::isragdoll (G->other) != 0.0f)
 	{
 		// QVR: a ragdoll's parts are cut where they are in the blade (VR_Buzzsaw_Ragdolls below)
@@ -129,8 +126,7 @@ void buzzsaw_touch ()
 // rogue_buzzsaw.qc:91
 float VR_Buzzsaw_Hit (Ent e, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Buzzsaw_Hit);
+	QCPP_FN (VR_Buzzsaw_Hit);
 	int ternary, ternary_77510, ternary_77511;
 	float alive = E (e)->health > 0.0f;
 	glm::vec3 vel = qbi::normalize (xAt - E (G->self)->origin) * qk::VR_BUZZ_FLING;
@@ -183,8 +179,7 @@ float VR_Buzzsaw_Hit (Ent e, glm::vec3 xAt)
 // rogue_buzzsaw.qc:113
 void VR_Buzzsaw_Ragdolls ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Buzzsaw_Ragdolls);
+	QCPP_FN (VR_Buzzsaw_Ragdolls);
 	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	// vector lo = self.absmin - VR_BUZZ_GROW * '1 1 1';
 	glm::vec3 lo = E (G->self)->absmin - glm::vec3 (2.0f, 2.0f, 2.0f);
@@ -257,8 +252,7 @@ void VR_Buzzsaw_Ragdolls ()
 // rogue_buzzsaw.qc:155
 void VR_Buzzsaw_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Buzzsaw_Frame);
+	QCPP_FN (VR_Buzzsaw_Frame);
 	if (!QI (G->vr_buzzsaws))
 	{
 		return;
@@ -280,8 +274,7 @@ void VR_Buzzsaw_Frame ()
 // rogue_buzzsaw.qc:173
 void buzzsaw_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::buzzsaw_use);
+	QCPP_FN (buzzsaw_use);
 	self.set (&qfields::touch, game::Fn (fnum::buzzsaw_touch));
 	if (QI (QCPP_SNE (self->target, I (616))))
 	{
@@ -319,8 +312,7 @@ It will not damage players until activated.
 // rogue_buzzsaw.qc:209
 void buzzsaw (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::buzzsaw);
+	QCPP_FN (buzzsaw);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_buzzsaw_mdl,
 	                                                qstr::sound_buzz_buzz_wav,
@@ -385,8 +377,7 @@ void buzzsaw (Ent self)
 // rogue_buzzsaw.qc:261
 void VR_Buzzsaw_Test ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Buzzsaw_Test);
+	QCPP_FN (VR_Buzzsaw_Test);
 	int ternary;
 	int best = G->world.ofs ();
 	float bestDist = 999999.0f;

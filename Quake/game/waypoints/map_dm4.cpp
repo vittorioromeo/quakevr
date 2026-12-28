@@ -13,7 +13,6 @@ namespace fnum
 {
 constexpr int map_dm4 = 9651;
 } // namespace fnum
-using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -22,8 +21,7 @@ namespace qc
 // waypoints/map_dm4.qc:9
 void map_dm4 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::map_dm4);
+	QCPP_FN (map_dm4);
 	qc::make_way (glm::vec3 (776.0f, -808.0f, -210.0f), glm::vec3 (33.0f, 34.0f, 47.0f), 0.0f, 2.0f);
 	qc::make_way (glm::vec3 (272.0f, -952.0f, 46.0f), glm::vec3 (18.0f, 17.0f, 0.0f), 0.0f, 0.0f);
 	qc::make_way (glm::vec3 (112.0f, -1136.0f, -82.0f), glm::vec3 (57.0f, 16.0f, 8.0f), 0.0f, 0.0f);

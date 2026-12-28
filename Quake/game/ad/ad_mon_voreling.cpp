@@ -170,7 +170,6 @@ constexpr game::StrImm voreling_sight_wav {69614}; // "voreling/sight.wav"
 constexpr game::StrImm was_nibbled_by_a_voreling_nl {69615}; // " was nibbled by a Voreling\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -181,8 +180,7 @@ namespace qc
 // ad/ad_mon_voreling.qc:63
 void ad_voreling_runpause ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_voreling_runpause);
+	QCPP_FN (ad_voreling_runpause);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -206,8 +204,7 @@ void ad_voreling_runpause ()
 // ad/ad_mon_voreling.qc:91
 void ad_voreling_checkpause (float ad_dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_voreling_checkpause);
+	QCPP_FN (ad_voreling_checkpause);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -243,8 +240,7 @@ static void ad_voreling_run1_act (Ent)
 // ad/ad_mon_voreling.qc:136
 void ad_voreling_spitacid (Ent self, float ad_sideang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_voreling_spitacid);
+	QCPP_FN (ad_voreling_spitacid);
 	if (!self->enemy)
 	{
 		return;
@@ -316,8 +312,7 @@ static void ad_voreling_spit4_act (Ent self)
 // ad/ad_mon_voreling.qc:180
 void ad_voreling_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_voreling_melee);
+	QCPP_FN (ad_voreling_melee);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -376,8 +371,7 @@ static void ad_voreling_bite6_act (Ent self)
 // ad/ad_mon_voreling.qc:221
 void ad_Voreling_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Voreling_JumpTouch);
+	QCPP_FN (ad_Voreling_JumpTouch);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;
@@ -464,8 +458,7 @@ static void ad_voreling_leap6_act (Ent self)
 // ad/ad_mon_voreling.qc:301
 void ad_voreling_droptouch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_voreling_droptouch);
+	QCPP_FN (ad_voreling_droptouch);
 	if (!QI (bi::checkbottom (self)))
 	{
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -532,8 +525,7 @@ static void ad_voreling_drop5_act (Ent self)
 // ad/ad_mon_voreling.qc:358
 void ad_voreling_wakeup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_voreling_wakeup);
+	QCPP_FN (ad_voreling_wakeup);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -584,8 +576,7 @@ void ad_voreling_wakeup (Ent self)
 // ad/ad_mon_voreling.qc:394
 void ad_voreling_growangle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_voreling_growangle);
+	QCPP_FN (ad_voreling_growangle);
 	QSETF (self, fld::angles_y, 587534, self->angles.y + self->lefty);
 }
 
@@ -619,8 +610,7 @@ static void ad_voreling_grow10_act (Ent self)
 // ad/ad_mon_voreling.qc:433
 void ad_voreling_grow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_voreling_grow);
+	QCPP_FN (ad_voreling_grow);
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
@@ -639,8 +629,7 @@ void ad_voreling_grow (Ent self)
 // ad/ad_mon_voreling.qc:448
 void ad_voreling_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_voreling_pain);
+	QCPP_FN (ad_voreling_pain);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_VORELING_CEILING) != 0.0f)
 	{
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
@@ -669,8 +658,7 @@ void ad_voreling_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_voreling.qc:495
 void ad_voreling_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_voreling_die);
+	QCPP_FN (ad_voreling_die);
 	game::self ().set (&qfields::max_health, qk::ad_MON_NOGIBVELOCITY);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_VORELING_CEILING) != 0.0f)
 	{
@@ -692,8 +680,7 @@ void ad_voreling_die ()
 // ad/ad_mon_voreling.qc:519
 void ad_monster_voreling ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_voreling);
+	QCPP_FN (ad_monster_voreling);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -740,8 +727,7 @@ void ad_monster_voreling ()
 // ad/ad_mon_voreling.qc:563
 void ad_monster_shalrathminion ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_shalrathminion);
+	QCPP_FN (ad_monster_shalrathminion);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_classtype, qk::ad_CT_CACHEVORELING);
 	// Precache both vorelings
@@ -752,8 +738,7 @@ void ad_monster_shalrathminion ()
 // ad/ad_mon_voreling.qc:571
 void ad_setup_voreling ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_voreling);
+	QCPP_FN (ad_setup_voreling);
 	const Ent self = game::self ();
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -862,8 +847,7 @@ void ad_setup_voreling ()
 // ad/ad_mon_voreling.qc:655
 void ad_minion_voreling (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minion_voreling);
+	QCPP_FN (ad_minion_voreling);
 	const Ent self = game::self ();
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{

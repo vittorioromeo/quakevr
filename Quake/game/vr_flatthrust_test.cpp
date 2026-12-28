@@ -98,7 +98,6 @@ constexpr game::StrImm vr_mock_key_b_down_nl {59893}; // "vr_mock_key b down\n"
 constexpr game::StrImm vr_mock_key_b_up_nl {59894}; // "vr_mock_key b up\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -108,8 +107,7 @@ namespace qc
 // vr_flatthrust_test.qc:26
 float VR_FT_DropCase ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_DropCase);
+	QCPP_FN (VR_FT_DropCase);
 	// float() VR_FT_DropCase = { return vr_et_on == 59 && vr_et_case == 1; };
 	return (G->vr_et_on == 59.0f) && (G->vr_et_case == 1.0f);
 }
@@ -117,8 +115,7 @@ float VR_FT_DropCase ()
 // vr_flatthrust_test.qc:30
 void VR_FT_Next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Next);
+	QCPP_FN (VR_FT_Next);
 	if ((G->vr_et_on == 59.0f) && (G->vr_et_case == 0.0f))
 	{
 		qc::VR_ET_NextCase ();
@@ -130,8 +127,7 @@ void VR_FT_Next (Ent self)
 // vr_flatthrust_test.qc:40
 void VR_FT_Case ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Case);
+	QCPP_FN (VR_FT_Case);
 	float c = G->vr_et_case;
 	G->vr_ft_wid = WID_SWORD;
 	G->vr_ft_flags = 0.0f;
@@ -177,8 +173,7 @@ void VR_FT_Case ()
 // vr_flatthrust_test.qc:61
 float VR_FT_Shots ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Shots);
+	QCPP_FN (VR_FT_Shots);
 	// float() VR_FT_Shots = { return (cvar_hget(cvarh_scratch1) == 1) && (vr_et_on == 58) && (vr_et_case != 2) && (vr_et_case != 4); };
 	return (qbi::cvar_hget (G->cvarh_scratch1) == 1.0f) && (G->vr_et_on == 58.0f) && (G->vr_et_case != 2.0f) &&
 	       (G->vr_et_case != 4.0f);
@@ -187,8 +182,7 @@ float VR_FT_Shots ()
 // vr_flatthrust_test.qc:63
 float VR_FT_Last ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Last);
+	QCPP_FN (VR_FT_Last);
 	float ternary;
 	// float() VR_FT_Last = { return vr_et_on == 59 ? 1 : 4; };
 	if (G->vr_et_on == 59.0f)
@@ -203,8 +197,7 @@ float VR_FT_Last ()
 // vr_flatthrust_test.qc:66
 void VR_FT_Begin (float xOn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Begin);
+	QCPP_FN (VR_FT_Begin);
 	qc::VR_Test_BeginFlags (qstr::flatthrust, qk::VR_TEST_LOUD);
 	// (a blow's chance of one takes the body from the blade)
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
@@ -219,8 +212,7 @@ void VR_FT_Begin (float xOn)
 // vr_flatthrust_test.qc:77
 void VR_FT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Frame);
+	QCPP_FN (VR_FT_Frame);
 	float t7;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -398,8 +390,7 @@ void VR_FT_Frame ()
 // vr_flatthrust_test.qc:216
 void VR_FM5_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FM5_Begin);
+	QCPP_FN (VR_FM5_Begin);
 	qc::VR_Test_BeginFlags (qstr::flatmelee5, qk::VR_TEST_LOUD);
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	bi::cvar_set (qstr::vr_hit_stagger, qstr::n0);
@@ -412,8 +403,7 @@ void VR_FM5_Begin ()
 // vr_flatthrust_test.qc:227
 void VR_FM5_Case ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FM5_Case);
+	QCPP_FN (VR_FM5_Case);
 	float c = G->vr_et_case;
 	G->vr_ft_wid = WID_SWORD;
 	G->vr_ft_flags = 0.0f;
@@ -524,8 +514,7 @@ void VR_FM5_Case ()
 // vr_flatthrust_test.qc:253
 void VR_FM5_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FM5_Frame);
+	QCPP_FN (VR_FM5_Frame);
 	float t3;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;

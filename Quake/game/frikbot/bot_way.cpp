@@ -54,7 +54,6 @@ constexpr game::StrImm temp_waypoint {64009}; // "temp_waypoint"
 constexpr game::StrImm waypoint {64006}; // "waypoint"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -66,8 +65,7 @@ namespace qc
 // frikbot/bot_way.qc:57
 float CheckLinked (Ent e1, Ent e2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CheckLinked);
+	QCPP_FN (CheckLinked);
 	if ((e1 == e2) || (e2 == G->world) || (e1 == G->world))
 	{
 		return 0.0f;
@@ -110,8 +108,7 @@ float CheckLinked (Ent e1, Ent e2)
 // frikbot/bot_way.qc:90
 float LinkWays (Ent e1, Ent e2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LinkWays);
+	QCPP_FN (LinkWays);
 	if ((e1 == e2) || (e2 == G->world) || (e1 == G->world))
 	{
 		return 0.0f;
@@ -147,8 +144,7 @@ float LinkWays (Ent e1, Ent e2)
 // frikbot/bot_way.qc:129
 float TeleLinkWays (Ent e1, Ent e2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeleLinkWays);
+	QCPP_FN (TeleLinkWays);
 	if ((e1 == e2) || (e2 == G->world) || (e1 == G->world))
 	{
 		return 0.0f;
@@ -188,8 +184,7 @@ float TeleLinkWays (Ent e1, Ent e2)
 // frikbot/bot_way.qc:165
 void UnlinkWays (Ent e1, Ent e2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::UnlinkWays);
+	QCPP_FN (UnlinkWays);
 	if ((e1 == e2) || (e2 == G->world) || (e1 == G->world))
 	{
 		return;
@@ -223,8 +218,7 @@ void UnlinkWays (Ent e1, Ent e2)
 // frikbot/bot_way.qc:209
 Ent FindWayPoint (Ent self, Ent start)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FindWayPoint);
+	QCPP_FN (FindWayPoint);
 	[[maybe_unused]] float iterations;
 	float dst;
 	int best;
@@ -267,8 +261,7 @@ Ent FindWayPoint (Ent self, Ent start)
 // frikbot/bot_way.qc:263
 Ent make_waypoint (glm::vec3 org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::make_waypoint);
+	QCPP_FN (make_waypoint);
 	int point = bi::spawn ().ofs ();
 	Ent (point).set (&qfields::classname, qstr::waypoint);
 	Ent (point).set (&qfields::solid, qk::SOLID_TRIGGER);
@@ -300,8 +293,7 @@ Ent make_waypoint (glm::vec3 org)
 // frikbot/bot_way.qc:302
 void DynamicWaypoint (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DynamicWaypoint);
+	QCPP_FN (DynamicWaypoint);
 	float dist = 0.0f;
 	float dynlink = 0.0f;
 	float dynpoint = 0.0f;
@@ -558,8 +550,7 @@ void DynamicWaypoint (Ent self)
 // frikbot/bot_way.qc:509
 void ClearAllWays ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ClearAllWays);
+	QCPP_FN (ClearAllWays);
 	int t = G->way_head.ofs ();
 	while (frame.turn () && t)
 	{
@@ -575,8 +566,7 @@ void ClearAllWays ()
 // frikbot/bot_way.qc:525
 Ent WaypointForNum (float num)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::WaypointForNum);
+	QCPP_FN (WaypointForNum);
 	if (!QI (num))
 	{
 		return G->world;
@@ -596,8 +586,7 @@ Ent WaypointForNum (float num)
 // frikbot/bot_way.qc:541
 void FixThisWaypoint (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FixThisWaypoint);
+	QCPP_FN (FixThisWaypoint);
 	int t0 = self->enemy.ofs ();
 	Ent (t0).set (&qfields::target1, qc::WaypointForNum (E (self->enemy)->b_pants));
 	t0 = self->enemy.ofs ();
@@ -618,8 +607,7 @@ void FixThisWaypoint (Ent self)
 // frikbot/bot_way.qc:556
 void FixWaypoints ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FixWaypoints);
+	QCPP_FN (FixWaypoints);
 	if (!G->fixer)
 	{
 		G->fixer = Ent (bi::spawn ().ofs ());
@@ -632,8 +620,7 @@ void FixWaypoints ()
 // frikbot/bot_way.qc:567
 void delete_waypoint (Ent self, Ent what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::delete_waypoint);
+	QCPP_FN (delete_waypoint);
 	if (G->way_head == what)
 	{
 		G->way_head = E (what)->_next;
@@ -672,8 +659,7 @@ void delete_waypoint (Ent self, Ent what)
 // frikbot/bot_way.qc:603
 Ent FindThing (Ent self, Str s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FindThing);
+	QCPP_FN (FindThing);
 	float dst = 100000.0f;
 	int best = G->world.ofs ();
 	int t = bi::find (G->world, fld::classname, s).ofs ();
@@ -694,8 +680,7 @@ Ent FindThing (Ent self, Str s)
 // frikbot/bot_way.qc:637
 Ent FindRoute (Ent self, Ent lastone)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FindRoute);
+	QCPP_FN (FindRoute);
 	float t1 = F (86398); // (read before written on a path: the VM's slot)
 	float flag = qc::ClientBitFlag (self->b_clientno);
 	if (lastone)
@@ -741,8 +726,7 @@ Ent FindRoute (Ent self, Ent lastone)
 // frikbot/bot_way.qc:679
 void ClearRouteTable ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ClearRouteTable);
+	QCPP_FN (ClearRouteTable);
 	int t = G->way_head.ofs ();
 	while (frame.turn () && t)
 	{
@@ -757,8 +741,7 @@ void ClearRouteTable ()
 // frikbot/bot_way.qc:694
 void ClearMyRoute (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ClearMyRoute);
+	QCPP_FN (ClearMyRoute);
 	float flag = qc::ClientBitFlag (self->b_clientno);
 	int t = G->way_head.ofs ();
 	while (frame.turn () && t)
@@ -771,8 +754,7 @@ void ClearMyRoute (Ent self)
 // frikbot/bot_way.qc:723
 void mark_path (Ent this_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::mark_path);
+	QCPP_FN (mark_path);
 	int t;
 	qc::ClearMyRoute (game::self ());
 	{
@@ -819,8 +801,7 @@ void mark_path (Ent this_)
 // frikbot/bot_way.qc:776
 void FollowLink (Ent self, Ent e2, float b_bit)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FollowLink);
+	QCPP_FN (FollowLink);
 	float dist;
 	if ((float)((int)self->b_aiflags & (int)b_bit) != 0.0f)
 	{
@@ -858,8 +839,7 @@ void FollowLink (Ent self, Ent e2, float b_bit)
 // frikbot/bot_way.qc:806
 void WaypointThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::WaypointThink);
+	QCPP_FN (WaypointThink);
 	if (E (G->self)->items == -1.0f)
 	{
 		return;
@@ -936,8 +916,7 @@ void WaypointThink ()
 // frikbot/bot_way.qc:885
 float begin_route (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::begin_route);
+	QCPP_FN (begin_route);
 	if (G->busy_waypoints > 0.0f)
 	{
 		return 0.0f;
@@ -973,8 +952,7 @@ float begin_route (Ent self)
 // frikbot/bot_way.qc:920
 void bot_get_path (Ent this_, float direct)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_get_path);
+	QCPP_FN (bot_get_path);
 	if (this_ == G->world)
 	{
 		return;
@@ -1003,8 +981,7 @@ void bot_get_path (Ent this_, float direct)
 // frikbot/bot_way.qc:952
 void waypoint (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::waypoint);
+	QCPP_FN (waypoint);
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	bi::setorigin (self, self->origin);
@@ -1035,8 +1012,7 @@ void waypoint (Ent self)
 // frikbot/bot_way.qc:982
 void make_way (glm::vec3 org, glm::vec3 bit1, float bit4, float flargs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::make_way);
+	QCPP_FN (make_way);
 	G->waypoint_mode = qk::WM_LOADED;
 	int y = qc::make_waypoint (org).ofs ();
 	Ent (y).set (&qfields::b_aiflags, flargs);
@@ -1056,8 +1032,7 @@ void make_way (glm::vec3 org, glm::vec3 bit1, float bit4, float flargs)
 // frikbot/bot_way.qc:1009
 void SpawnTempWaypoint (Ent self, glm::vec3 org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnTempWaypoint);
+	QCPP_FN (SpawnTempWaypoint);
 	int tep;
 	if (!QCPP_LOAD (self, I (23527)))
 	{

@@ -65,7 +65,6 @@ constexpr game::StrImm vrtrailer {62034}; // "vrtrailer"
 constexpr game::StrImm vrtrailer2 {62035}; // "vrtrailer2"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -76,8 +75,7 @@ namespace qc
 // vr_trailer.qc:35
 float VR_Trailer_Take (Ent targ, Ent attacker, float take)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_Take);
+	QCPP_FN (VR_Trailer_Take);
 	if ((!E (targ)->vr_oblivious || !(float)((int)E (attacker)->flags & (int)qk::FL_CLIENT) ||
 	     (G->vr_decap_ent != targ) || (G->vr_decap_time != G->time) || (G->vr_decap_limb >= 0.0f) ||
 	     ((G->vr_decap_how != qk::QVR_DECAP_SWING) && (G->vr_decap_how != qk::QVR_DECAP_SAW))) ||
@@ -93,8 +91,7 @@ float VR_Trailer_Take (Ent targ, Ent attacker, float take)
 // vr_trailer.qc:48
 void VR_Trailer_StripParms ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_StripParms);
+	QCPP_FN (VR_Trailer_StripParms);
 	// (vrtrailer2: the shorter variant, vrtrailer_gen.py)
 	if (QCPP_SNE (G->mapname, qstr::vrtrailer) && QCPP_SNE (G->mapname, qstr::vrtrailer2))
 	{
@@ -154,8 +151,7 @@ puts them back as they were for each retake. Recording mode on (no map tips, no 
 // vr_trailer.qc:72
 void info_vr_trailer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_vr_trailer);
+	QCPP_FN (info_vr_trailer);
 	int ternary;
 	G->vr_trailer = self;
 	G->vr_trailer_ready = 0.0f;
@@ -173,8 +169,7 @@ void info_vr_trailer (Ent self)
 // vr_trailer.qc:79
 void VR_Trailer_Setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_Setup);
+	QCPP_FN (VR_Trailer_Setup);
 	G->vr_trailer_ready = 1.0f;
 	G->vr_trailer_grunt = G->world;
 	G->vr_trailer_axe = G->world;
@@ -210,8 +205,7 @@ void VR_Trailer_Setup ()
 // vr_trailer.qc:109
 void VR_Trailer_TakeWeapon (Ent p, float xWid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_TakeWeapon);
+	QCPP_FN (VR_Trailer_TakeWeapon);
 	// if(VRGetEntWeapon(p, cVR_MainHand) == xWid) { VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0); }
 	if ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == xWid)
 	{
@@ -278,8 +272,7 @@ void VR_Trailer_TakeWeapon (Ent p, float xWid)
 // vr_trailer.qc:124
 void VR_Trailer_Reset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_Reset);
+	QCPP_FN (VR_Trailer_Reset);
 	float t2 = F (77508); // (read before written on a path: the VM's slot)
 	int t3 = I (86281); // (read before written on a path: the VM's slot)
 	if (G->vr_trailer == G->world)
@@ -401,8 +394,7 @@ void VR_Trailer_Reset ()
 // vr_trailer.qc:209
 void VR_Trailer_Log ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_Log);
+	QCPP_FN (VR_Trailer_Log);
 	float t1 = F (77506); // (read before written on a path: the VM's slot)
 	float t0;
 	int ternary;
@@ -462,8 +454,7 @@ void VR_Trailer_Log ()
 // vr_trailer.qc:233
 void VR_Trailer_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Trailer_Frame);
+	QCPP_FN (VR_Trailer_Frame);
 	if (G->vr_trailer == G->world)
 	{
 		if (qbi::cvar_hget (G->cvarh_vr_trailer_reset) != 0.0f)

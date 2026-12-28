@@ -53,16 +53,14 @@ namespace qc
 // vr_copper_bridge.qc:18
 float CU_Run (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CU_Run);
+	QCPP_FN (CU_Run);
 	return !(float)((int)E (e)->flags & (int)qk::FL_CLIENT) && (E (e)->cu_th_die.bits () || E (e)->cu_th_pain.bits ());
 }
 
 // vr_copper_bridge.qc:23
 float VR_CU_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CU_DamageOurs);
+	QCPP_FN (VR_CU_DamageOurs);
 	if (qc::CU_Run (targ) != 0.0f)
 	{
 		return 0.0f;
@@ -77,8 +75,7 @@ float VR_CU_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage)
 // vr_copper_bridge.qc:36
 float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CU_Damage);
+	QCPP_FN (CU_Damage);
 	if (!QI (E (targ)->takedamage))
 	{
 		return 0.0f;
@@ -114,8 +111,7 @@ int VR_CU_PostHits ()
 // vr_copper_bridge.qc:46
 void CU_WorldSpawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CU_WorldSpawn);
+	QCPP_FN (CU_WorldSpawn);
 	if (!QI (qc::CU_Rules ()))
 	{
 		return;
@@ -127,8 +123,7 @@ void CU_WorldSpawn (Ent self)
 // vr_copper_bridge.qc:55
 void CU_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CU_Frame);
+	QCPP_FN (CU_Frame);
 	if (!QI (qc::CU_Rules ()))
 	{
 		return;
@@ -157,8 +152,7 @@ void CU_Frame ()
 // vr_copper_bridge.qc:87
 void CU_SpawnTargets_Think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CU_SpawnTargets_Think);
+	QCPP_FN (CU_SpawnTargets_Think);
 	const Ent self = game::self ();
 	if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
 	{
@@ -171,8 +165,7 @@ void CU_SpawnTargets_Think ()
 // vr_copper_bridge.qc:97
 void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CU_PlayerSpawnedAt);
+	QCPP_FN (CU_PlayerSpawnedAt);
 	float t0 = !qc::CU_Rules ();
 	float t1 = xSpot == G->world;
 	t0 = t0 || t1;
@@ -216,8 +209,7 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 // vr_copper_bridge.qc:118
 void VR_CU_Autosave ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CU_Autosave);
+	QCPP_FN (VR_CU_Autosave);
 	if ((!G->deathmatch) && (!G->coop))
 	{
 		bi::localcmd (qstr::vr_autosave_now_nl);

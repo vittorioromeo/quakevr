@@ -32,7 +32,6 @@ constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 constexpr game::StrImm vr_gunmodelscale {52413}; // "vr_gunmodelscale"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -43,8 +42,7 @@ namespace qc
 // vr_armedgrunt_extent_test.qc:16
 float VR_AGXT_Front (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGXT_Front);
+	QCPP_FN (VR_AGXT_Front);
 	float ternary;
 	glm::vec3 size = bi::agweaponextent (w);
 	if (size.y > 1.0f)
@@ -59,8 +57,7 @@ float VR_AGXT_Front (Ent w)
 // vr_armedgrunt_extent_test.qc:22
 void VR_AGXT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGXT_Frame);
+	QCPP_FN (VR_AGXT_Frame);
 	float t0;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();

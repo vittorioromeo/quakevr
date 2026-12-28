@@ -13,7 +13,6 @@ namespace fnum
 {
 constexpr int VR_RunAllElites_Forces = 3492;
 } // namespace fnum
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -23,8 +22,7 @@ namespace qc
 // vr_run_allelites.qc:13
 float VR_RunAllElites_Forces (game::Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunAllElites_Forces);
+	QCPP_FN (VR_RunAllElites_Forces);
 	if ((!qbi::cvar_hget (G->cvarh_vr_run_allelites) || !E (e)->vr_ag) || G->deathmatch)
 	{
 		return 0.0f;

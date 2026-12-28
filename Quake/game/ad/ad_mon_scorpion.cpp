@@ -165,7 +165,6 @@ constexpr game::StrImm spider_pain2_wav {69418}; // "spider/pain2.wav"
 constexpr game::StrImm was_stung_by_a_scorpion_nl {69413}; // " was stung by a Scorpion\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -176,8 +175,7 @@ namespace qc
 // ad/ad_mon_scorpion.qc:83
 void ad_pinch_melee (float ad_side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pinch_melee);
+	QCPP_FN (ad_pinch_melee);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -226,8 +224,7 @@ void ad_pinch_melee (float ad_side)
 // ad/ad_mon_scorpion.qc:126
 void ad_pinch_tailsound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pinch_tailsound);
+	QCPP_FN (ad_pinch_tailsound);
 	// if (self.ad_meleeattack < 1) sound(self, ad_CHAN_WEAPON, "scorpion/tailfire1.wav", ad_TRUE, ad_TRUE);
 	if (self->ad_meleeattack < 1.0f)
 	{
@@ -243,8 +240,7 @@ void ad_pinch_tailsound (Ent self)
 // ad/ad_mon_scorpion.qc:134
 void ad_pinch_tailspike (Ent self, glm::vec3 ad_tailofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pinch_tailspike);
+	QCPP_FN (ad_pinch_tailspike);
 	if (!self->enemy)
 	{
 		return;
@@ -306,8 +302,7 @@ static void ad_pinch_tail7_act (Ent self)
 // ad/ad_mon_scorpion.qc:183
 void ad_pinch_jumptouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pinch_jumptouch);
+	QCPP_FN (ad_pinch_jumptouch);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;
@@ -408,8 +403,7 @@ static void ad_pinch_leap13_act (Ent self)
 // ad/ad_mon_scorpion.qc:265
 void ad_pinch_growangle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pinch_growangle);
+	QCPP_FN (ad_pinch_growangle);
 	QSETF (self, fld::angles_y, 579530, self->angles.y + self->lefty);
 }
 
@@ -436,8 +430,7 @@ static void ad_pinch_grow10_act (Ent self)
 // ad/ad_mon_scorpion.qc:299
 void ad_pinch_grow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pinch_grow);
+	QCPP_FN (ad_pinch_grow);
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
@@ -456,8 +449,7 @@ void ad_pinch_grow (Ent self)
 // ad/ad_mon_scorpion.qc:323
 void ad_pinch_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pinch_pain);
+	QCPP_FN (ad_pinch_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -485,8 +477,7 @@ void ad_pinch_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_scorpion.qc:357
 void ad_pinch_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pinch_die);
+	QCPP_FN (ad_pinch_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -498,8 +489,7 @@ void ad_pinch_die ()
 // ad/ad_mon_scorpion.qc:373
 void ad_monster_scorpion ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_scorpion);
+	QCPP_FN (ad_monster_scorpion);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -589,8 +579,7 @@ void ad_monster_scorpion ()
 // ad/ad_mon_scorpion.qc:441
 void ad_monster_wraithminion2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_wraithminion2);
+	QCPP_FN (ad_monster_wraithminion2);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_classtype, qk::ad_CT_CACHESCORPION);
 	qc::ad_monster_scorpion ();
@@ -599,8 +588,7 @@ void ad_monster_wraithminion2 ()
 // ad/ad_mon_scorpion.qc:448
 void ad_setup_scorpion ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_scorpion);
+	QCPP_FN (ad_setup_scorpion);
 	const Ent self = game::self ();
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -686,8 +674,7 @@ void ad_setup_scorpion ()
 // ad/ad_mon_scorpion.qc:507
 void ad_minion_scorpion (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minion_scorpion);
+	QCPP_FN (ad_minion_scorpion);
 	const Ent self = game::self ();
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{

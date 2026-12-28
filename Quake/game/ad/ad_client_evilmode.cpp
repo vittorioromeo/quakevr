@@ -55,7 +55,6 @@ constexpr game::StrImm what_is_your_bidding_acolyte {67834}; // " - What is your
 constexpr game::StrImm you_feel_your_power_fading_nl {67830}; // "You feel your power fading!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -65,24 +64,21 @@ namespace qc
 // ad/ad_client_evilmode.qc:9
 void ad_Client_SetEvilFlag ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_SetEvilFlag);
+	QCPP_FN (ad_Client_SetEvilFlag);
 	bi::cvar_set (qstr::scratch4, qstr::n1);
 }
 
 // ad/ad_client_evilmode.qc:10
 void ad_Client_ClearEvilFlag ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_ClearEvilFlag);
+	QCPP_FN (ad_Client_ClearEvilFlag);
 	bi::cvar_set (qstr::scratch4, qstr::n0);
 }
 
 // ad/ad_client_evilmode.qc:11
 void ad_Client_SetEvilSkill ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_SetEvilSkill);
+	QCPP_FN (ad_Client_SetEvilSkill);
 	qc::VR_AD_SetSkill (qk::ad_SKILL_EVIL);
 	G->ad_skill = qk::ad_SKILL_EVIL;
 }
@@ -90,8 +86,7 @@ void ad_Client_SetEvilSkill ()
 // ad/ad_client_evilmode.qc:18
 void ad_Client_SyncEvilmode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_SyncEvilmode);
+	QCPP_FN (ad_Client_SyncEvilmode);
 	if (bi::cvar (qstr::scratch4) > 0.0f)
 	{
 		bi::dprint (qstr::re_sync_skill_to_scratch4_cvar);
@@ -103,8 +98,7 @@ void ad_Client_SyncEvilmode ()
 // ad/ad_client_evilmode.qc:33
 void ad_Client_SyncPrevEvilmode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_SyncPrevEvilmode);
+	QCPP_FN (ad_Client_SyncPrevEvilmode);
 	if (G->ad_oskill >= qk::ad_SKILL_EVIL)
 	{
 		bi::dprint (qstr::detecting_quickload_functions_nl);
@@ -117,8 +111,7 @@ void ad_Client_SyncPrevEvilmode ()
 // ad/ad_client_evilmode.qc:49
 float ad_Client_QueryEvilmode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_QueryEvilmode);
+	QCPP_FN (ad_Client_QueryEvilmode);
 	if ((bi::cvar (qstr::scratch4) > 0.0f) || (G->ad_skill >= qk::ad_SKILL_EVIL))
 	{
 		return 1.0f;
@@ -129,8 +122,7 @@ float ad_Client_QueryEvilmode ()
 // ad/ad_client_evilmode.qc:56
 float ad_Client_QueryEvilskill ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_QueryEvilskill);
+	QCPP_FN (ad_Client_QueryEvilskill);
 	if (G->ad_skill >= qk::ad_SKILL_EVIL)
 	{
 		return 1.0f;
@@ -141,8 +133,7 @@ float ad_Client_QueryEvilskill ()
 // ad/ad_client_evilmode.qc:65
 void ad_Client_CheckMaxHP (Ent ad_targ, float ad_hpminimum)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_CheckMaxHP);
+	QCPP_FN (ad_Client_CheckMaxHP);
 	if (E (ad_targ)->health > E (ad_targ)->max_health)
 	{
 		ad_targ.set (&qfields::health, E (ad_targ)->max_health);
@@ -156,8 +147,7 @@ void ad_Client_CheckMaxHP (Ent ad_targ, float ad_hpminimum)
 // ad/ad_client_evilmode.qc:76
 void ad_Client_CheckEvilInv (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_CheckEvilInv);
+	QCPP_FN (ad_Client_CheckEvilInv);
 	if (qc::ad_Client_QueryEvilmode () != 0.0f)
 	{
 		if (!QI ((float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE)))
@@ -175,8 +165,7 @@ void ad_Client_CheckEvilInv (Ent ad_targ)
 // ad/ad_client_evilmode.qc:97
 void ad_Client_SetupEvilmode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_SetupEvilmode);
+	QCPP_FN (ad_Client_SetupEvilmode);
 	const Ent self = game::self ();
 	bi::dprint (qstr::evilmode_enabled_nl);
 	qc::ad_Client_SetEvilFlag ();
@@ -189,8 +178,7 @@ void ad_Client_SetupEvilmode ()
 // ad/ad_client_evilmode.qc:113
 void ad_Client_ResetEvilmode (float ad_prevskill)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_ResetEvilmode);
+	QCPP_FN (ad_Client_ResetEvilmode);
 	const Ent self = game::self ();
 	bi::dprint (qstr::evilmode_disabled_nl);
 	qc::ad_Client_ClearEvilFlag ();
@@ -246,8 +234,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 // ad/ad_client_evilmode.qc:157
 void ad_Client_DispEvilmsg (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_DispEvilmsg);
+	QCPP_FN (ad_Client_DispEvilmsg);
 	float ad_rndmsg = qbi::floor (qbi::random () * 10.0f);
 	qc::sprint (self, qstr::nl);
 	if (ad_rndmsg < 1.0f)

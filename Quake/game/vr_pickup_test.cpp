@@ -261,8 +261,7 @@ float VR_PickupTest_Weapon (float i)
 // vr_pickup_test.qc:37
 void VR_PickupTest_SpawnFunc (Ent self, float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_SpawnFunc);
+	QCPP_FN (VR_PickupTest_SpawnFunc);
 	if (wid == WID_SHOTGUN)
 	{
 		self.set (&qfields::classname, qstr::weapon_shotgun);
@@ -324,8 +323,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 // vr_pickup_test.qc:51
 void VR_PickupTest_Print (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Print);
+	QCPP_FN (VR_PickupTest_Print);
 	bi::bprint (bi::sprintf (qstr::pickuptest_s_s_spin_g_rigid,
 	                         E (e)->classname.bits (),
 	                         E (e)->model.bits (),
@@ -342,8 +340,7 @@ void VR_PickupTest_Print (Ent e)
 // vr_pickup_test.qc:59
 void VR_PickupTest_Report (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Report);
+	QCPP_FN (VR_PickupTest_Report);
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
@@ -359,8 +356,7 @@ void VR_PickupTest_Report (Ent self)
 // vr_pickup_test.qc:73
 void VR_PickupTest_Row ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Row);
+	QCPP_FN (VR_PickupTest_Row);
 	bi::makevectors (E (G->self)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	glm::vec3 fwd = G->v_forward;
 	glm::vec3 right = G->v_right;
@@ -499,8 +495,7 @@ float VR_PickupTest_EnemyGun (float i)
 // vr_pickup_test.qc:151
 void VR_PickupTest_EnemyGuns (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_EnemyGuns);
+	QCPP_FN (VR_PickupTest_EnemyGuns);
 	bi::makevectors (self->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	glm::vec3 fwd = G->v_forward;
 	glm::vec3 right = G->v_right;
@@ -554,8 +549,7 @@ void VR_PickupTest_EnemyGuns (Ent self)
 // vr_pickup_test.qc:186
 void VR_PickupTest_Take ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Take);
+	QCPP_FN (VR_PickupTest_Take);
 	int t1 = I (77512); // (read before written on a path: the VM's slot)
 	int best = G->world.ofs ();
 	float bestDist = 100000.0f;
@@ -624,8 +618,7 @@ void VR_PickupTest_Take ()
 // vr_pickup_test.qc:231
 void VR_PickupTest_View (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_View);
+	QCPP_FN (VR_PickupTest_View);
 	int t2 = I (83252); // (read before written on a path: the VM's slot)
 	G->vr_pickuptest_view = G->vr_pickuptest_view + 1.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -659,8 +652,7 @@ void VR_PickupTest_View (Ent self)
 // vr_pickup_test.qc:257
 void VR_PickupTest_Lying (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Lying);
+	QCPP_FN (VR_PickupTest_Lying);
 	float n = 0.0f;
 	RadiusList inRange (E (p)->origin, 400.0f);
 	int e = inRange.next ();
@@ -693,8 +685,7 @@ void VR_PickupTest_Lying (Ent p)
 // vr_pickup_test.qc:280
 void VR_PickupTest_Watch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Watch);
+	QCPP_FN (VR_PickupTest_Watch);
 	float ternary;
 	int ternary_77502, ternary_77503;
 	int e = self->vr_pickuptest_watched.ofs ();
@@ -744,8 +735,7 @@ void VR_PickupTest_Watch (Ent self)
 // vr_pickup_test.qc:302
 void VR_PickupTest_Float ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Float);
+	QCPP_FN (VR_PickupTest_Float);
 	bi::makevectors (E (G->self)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	int player = G->self.ofs ();
 	int pickup = bi::spawn ().ofs ();
@@ -768,8 +758,7 @@ void VR_PickupTest_Float ()
 // vr_pickup_test.qc:328
 void VR_FgBusyTest_Busy (Ent self, Ent xThing, float xKind, Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FgBusyTest_Busy);
+	QCPP_FN (VR_FgBusyTest_Busy);
 	float h = qk::cVR_OffHand;
 	qc::VR_Forcegrab_Set (self, h, G->world, 0.0f);
 	qc::VR_Hand_Busy (self, h, xKind, G->world, qstr::test);
@@ -783,8 +772,7 @@ void VR_FgBusyTest_Busy (Ent self, Ent xThing, float xKind, Str xWhat)
 // vr_pickup_test.qc:342
 float VR_FgBusyTest_Offer (float xHow, float xBusy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FgBusyTest_Offer);
+	QCPP_FN (VR_FgBusyTest_Offer);
 	float t1 = F (77514); // (read before written on a path: the VM's slot)
 	float t0;
 	float h = qk::cVR_OffHand;
@@ -914,8 +902,7 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 // vr_pickup_test.qc:438
 void VR_FgBusyTest_Weapons ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FgBusyTest_Weapons);
+	QCPP_FN (VR_FgBusyTest_Weapons);
 	float speed = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_speed);
 	// (any speed: the mock hand's and the grunt's own drift aside)
 	bi::cvar_set (qstr::vr_agrunt_grab_speed, qstr::n0);
@@ -939,8 +926,7 @@ void VR_FgBusyTest_Weapons ()
 // vr_pickup_test.qc:451
 void VR_FgBusyTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FgBusyTest_Run);
+	QCPP_FN (VR_FgBusyTest_Run);
 	float t1 = F (77515); // (read before written on a path: the VM's slot)
 	float h = qk::cVR_OffHand;
 	qc::VR_Test_BeginFlags (qstr::fgbusy_test, qk::VR_TEST_LOUD);
@@ -1025,8 +1011,7 @@ void VR_FgBusyTest_Run ()
 // vr_pickup_test.qc:511
 Str VR_ClassTest_Name (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_Name);
+	QCPP_FN (VR_ClassTest_Name);
 	if (i == 0.0f)
 	{
 		return qstr::weapon_axe;
@@ -1076,8 +1061,7 @@ float VR_ClassTest_Wid (float i)
 // vr_pickup_test.qc:533
 Ent VR_ClassTest_Spawn (Str c, glm::vec3 at, float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_Spawn);
+	QCPP_FN (VR_ClassTest_Spawn);
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, c);
 	bi::setorigin (Ent (e), at);
@@ -1125,8 +1109,7 @@ Ent VR_ClassTest_Spawn (Str c, glm::vec3 at, float wid)
 // vr_pickup_test.qc:561
 void VR_ClassTest_Take (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_Take);
+	QCPP_FN (VR_ClassTest_Take);
 	qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, WID_FIST);
 	int oldSelf = G->self.ofs ();
 	int oldOther = G->other.ofs ();
@@ -1146,8 +1129,7 @@ void VR_ClassTest_Take (Ent w)
 // vr_pickup_test.qc:581
 float VR_ClassTest_Fire (Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_Fire);
+	QCPP_FN (VR_ClassTest_Fire);
 	float clip = qc::VRGetEntWeaponClip (G->self, qk::cVR_MainHand);
 	game::self ().set (&qfields::attack_finished, 0.0f);
 	qc::W_Attack ();
@@ -1162,8 +1144,7 @@ float VR_ClassTest_Fire (Str what)
 // vr_pickup_test.qc:596
 void VR_ClassTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_Run);
+	QCPP_FN (VR_ClassTest_Run);
 	qc::VR_Test_BeginFlags (qstr::classtest, qk::VR_TEST_LOUD);
 	bi::makevectors (E (G->self)->v_angle);
 	float i = 0.0f;
@@ -1215,8 +1196,7 @@ void VR_ClassTest_Run ()
 // vr_pickup_test.qc:632
 void VR_ClassTest_SaveSpawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_SaveSpawn);
+	QCPP_FN (VR_ClassTest_SaveSpawn);
 	const Ent self = game::self ();
 	int ternary;
 	bi::makevectors (self->v_angle);
@@ -1238,8 +1218,7 @@ void VR_ClassTest_SaveSpawn ()
 // vr_pickup_test.qc:639
 void VR_ClassTest_SaveTake ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ClassTest_SaveTake);
+	QCPP_FN (VR_ClassTest_SaveTake);
 	float t2 = F (77503); // (read before written on a path: the VM's slot)
 	qc::VR_Test_BeginFlags (qstr::classsave, qk::VR_TEST_LOUD);
 	int best = G->world.ofs ();
@@ -1280,8 +1259,7 @@ void VR_ClassTest_SaveTake ()
 // vr_pickup_test.qc:674
 void VR_KeyTipTest_Start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KeyTipTest_Start);
+	QCPP_FN (VR_KeyTipTest_Start);
 	qc::VR_Test_BeginFlags (qstr::keytip_test, qk::VR_TEST_LOUD);
 	G->keytip_tip = Ent (bi::find (G->world, fld::tipname, qstr::t2_key_held).ofs ());
 	int crate = bi::find (G->world, fld::contents_name, qstr::r6_key).ofs ();
@@ -1309,8 +1287,7 @@ void VR_KeyTipTest_Start ()
 // vr_pickup_test.qc:699
 void VR_KeyTipTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KeyTipTest_Frame);
+	QCPP_FN (VR_KeyTipTest_Frame);
 	if (!QI (G->keytip_step))
 	{
 		return;
@@ -1417,8 +1394,7 @@ void VR_KeyTipTest_Frame ()
 // vr_pickup_test.qc:810
 void VR_TutPitTest_Start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TutPitTest_Start);
+	QCPP_FN (VR_TutPitTest_Start);
 	qc::VR_Test_BeginFlags (qstr::tutpit_test, qk::VR_TEST_LOUD);
 	float t0 = ((!G->deathmatch) && !G->coop) && !qbi::cvar_hget (G->cvarh_teamplay);
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_teamplay);
@@ -1488,8 +1464,7 @@ void VR_TutPitTest_Start ()
 // vr_pickup_test.qc:865
 void VR_TutPitTest_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TutPitTest_Frame);
+	QCPP_FN (VR_TutPitTest_Frame);
 	G->tutpit_frames = G->tutpit_frames + 1.0f;
 	if ((self->health <= 0.0f) || (self->deadflag != qk::DEAD_NO))
 	{
@@ -1512,8 +1487,7 @@ void VR_TutPitTest_Frame (Ent self)
 // vr_pickup_test.qc:893
 void VR_PalmRestTest_Start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmRestTest_Start);
+	QCPP_FN (VR_PalmRestTest_Start);
 	qc::VR_Test_BeginFlags (qstr::palmrest_test, qk::VR_TEST_LOUD);
 	bi::localcmd (qstr::vr_mock_hand_main_0_1);
 	G->palmrest_step = 1.0f;
@@ -1524,8 +1498,7 @@ void VR_PalmRestTest_Start ()
 // vr_pickup_test.qc:902
 void VR_PalmRestTest_To (float to)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmRestTest_To);
+	QCPP_FN (VR_PalmRestTest_To);
 	G->palmrest_step = to;
 	G->palmrest_frames = 0.0f;
 }
@@ -1533,8 +1506,7 @@ void VR_PalmRestTest_To (float to)
 // vr_pickup_test.qc:909
 void VR_PalmRestTest_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmRestTest_Frame);
+	QCPP_FN (VR_PalmRestTest_Frame);
 	if (!QI (G->palmrest_step))
 	{
 		return;
@@ -1607,8 +1579,7 @@ void VR_PalmRestTest_Frame (Ent self)
 // vr_pickup_test.qc:993
 void VR_PalmGrabTest_To (float to)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_To);
+	QCPP_FN (VR_PalmGrabTest_To);
 	G->palmgrab_step = to;
 	G->palmgrab_frames = 0.0f;
 }
@@ -1616,16 +1587,14 @@ void VR_PalmGrabTest_To (float to)
 // vr_pickup_test.qc:1000
 void VR_PalmGrabTest_Off (float grip)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_Off);
+	QCPP_FN (VR_PalmGrabTest_Off);
 	bi::localcmd (bi::sprintf (qstr::vr_mock_hand_off_g_g, G->palmgrab_trk.x, G->palmgrab_trk.y, G->palmgrab_trk.z, grip));
 }
 
 // vr_pickup_test.qc:1007
 void VR_PalmGrabTest_Steer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_Steer);
+	QCPP_FN (VR_PalmGrabTest_Steer);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * self->angles.y);
 	glm::vec3 v0 = G->palmgrab_mark - self->offhandpos;
 	glm::vec3 e = v0 * (1.0f / qc::VRMetersToUnits ());
@@ -1637,8 +1606,7 @@ void VR_PalmGrabTest_Steer (Ent self)
 // vr_pickup_test.qc:1017
 Ent VR_PalmGrabTest_Gun (glm::vec3 p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_Gun);
+	QCPP_FN (VR_PalmGrabTest_Gun);
 	float least = 999999.0f;
 	int best = G->world.ofs ();
 	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
@@ -1657,8 +1625,7 @@ Ent VR_PalmGrabTest_Gun (glm::vec3 p)
 // vr_pickup_test.qc:1034
 void VR_PalmGrabTest_Start (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_Start);
+	QCPP_FN (VR_PalmGrabTest_Start);
 	qc::VR_Test_BeginFlags (qstr::palmgrab_test, qk::VR_TEST_LOUD);
 	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	// (none other lying about: the one let go of is the one taken)
@@ -1681,8 +1648,7 @@ void VR_PalmGrabTest_Start (Ent self)
 // vr_pickup_test.qc:1054
 void VR_PalmGrabTest_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_End);
+	QCPP_FN (VR_PalmGrabTest_End);
 	bi::localcmd (qstr::vr_test_handcontact_0_0_vr_2);
 	G->palmgrab_step = 0.0f;
 	qc::VR_Test_Verdict ();
@@ -1691,8 +1657,7 @@ void VR_PalmGrabTest_End ()
 // vr_pickup_test.qc:1062
 void VR_PalmGrabTest_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PalmGrabTest_Frame);
+	QCPP_FN (VR_PalmGrabTest_Frame);
 	float t16 = F (83310); // (read before written on a path: the VM's slot)
 	int t6;
 	G->palmgrab_frames = G->palmgrab_frames + 1.0f;
@@ -1843,8 +1808,7 @@ void VR_PalmGrabTest_Frame (Ent self)
 // vr_pickup_test.qc:1197
 void VR_PickupTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PickupTest_Frame);
+	QCPP_FN (VR_PickupTest_Frame);
 	// (its next step, once a load's first frames ran)
 	qc::VR_LMTest_Frame ();
 	qc::VR_FgAimTest_Frame (); // (27's next step: vr_fgaim_test.cpp)

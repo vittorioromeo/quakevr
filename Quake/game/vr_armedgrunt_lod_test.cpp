@@ -77,7 +77,6 @@ constexpr game::StrImm vr_agrunt_pose_lod_near {51338}; // "vr_agrunt_pose_lod_n
 constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -90,8 +89,7 @@ namespace qc
 // vr_armedgrunt_lod_test.qc:25
 Str VR_AGLOD_Name (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_Name);
+	QCPP_FN (VR_AGLOD_Name);
 	if (s == 0.0f)
 	{
 		return qstr::idle_unseen;
@@ -114,8 +112,7 @@ Str VR_AGLOD_Name (float s)
 // vr_armedgrunt_lod_test.qc:35
 Ent VR_AGLOD_Grunt (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_Grunt);
+	QCPP_FN (VR_AGLOD_Grunt);
 	float t0 = E (e)->vr_ag;
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -137,8 +134,7 @@ Ent VR_AGLOD_Grunt (Ent e)
 // vr_armedgrunt_lod_test.qc:49
 float VR_AGLOD_State (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_State);
+	QCPP_FN (VR_AGLOD_State);
 	float sees;
 	if (E (g_)->health <= 0.0f)
 	{
@@ -166,8 +162,7 @@ float VR_AGLOD_State (Ent g_)
 // vr_armedgrunt_lod_test.qc:67
 void VR_AGLOD_Tally ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_Tally);
+	QCPP_FN (VR_AGLOD_Tally);
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
@@ -531,8 +526,7 @@ void VR_AGLOD_WakeFrame ()
 // vr_armedgrunt_lod_test.qc:346
 void VR_AGLOD_PackEnd ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_PackEnd);
+	QCPP_FN (VR_AGLOD_PackEnd);
 	G->vr_agt_player.set (&qfields::flags,
 	                      E (G->vr_agt_player)->flags - (float)((int)E (G->vr_agt_player)->flags & (int)qk::FL_NOTARGET));
 	qc::VR_AGPT_Clear ();
@@ -543,8 +537,7 @@ void VR_AGLOD_PackEnd ()
 // vr_armedgrunt_lod_test.qc:355
 glm::vec3 VR_AGLOD_PackAt (float ang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_PackAt);
+	QCPP_FN (VR_AGLOD_PackAt);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (bi::vectoyaw (G->aglod_fw) - ang));
 	glm::vec3 at = E (G->vr_agt_player)->origin + (G->v_forward * qk::AGLOD_PK_DIST);
 	at.z = E (G->vr_agt_grunt)->origin.z;
@@ -678,8 +671,7 @@ void VR_AGLOD_PackFrame ()
 // vr_armedgrunt_lod_test.qc:466
 void VR_AGLOD_CensusFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_CensusFrame);
+	QCPP_FN (VR_AGLOD_CensusFrame);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!QI (G->aglodc_start))
 	{

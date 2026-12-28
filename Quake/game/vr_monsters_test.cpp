@@ -40,7 +40,6 @@ constexpr game::StrImm n0 {53525}; // "0"
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm vr_test_monsters {53324}; // "vr_test_monsters"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -51,8 +50,7 @@ namespace qc
 // vr_monsters_test.qc:9
 void VR_MonstersTest_Run (float xRequest)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonstersTest_Run);
+	QCPP_FN (VR_MonstersTest_Run);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	float live = 0.0f;
 	float dead = 0.0f;
@@ -160,8 +158,7 @@ void VR_MonstersTest_Run (float xRequest)
 // vr_monsters_test.qc:87
 void VR_MonstersTest_HitProbe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonstersTest_HitProbe);
+	QCPP_FN (VR_MonstersTest_HitProbe);
 	float t2 = F (86274); // (read before written on a path: the VM's slot)
 	float t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -243,8 +240,7 @@ void VR_MonstersTest_HitProbe ()
 // vr_monsters_test.qc:143
 void VR_MonstersTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonstersTest_Frame);
+	QCPP_FN (VR_MonstersTest_Frame);
 	float request = qbi::cvar_hget (G->cvarh_vr_test_monsters);
 	if (!QI (request))
 	{

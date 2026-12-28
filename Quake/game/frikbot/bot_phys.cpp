@@ -83,8 +83,7 @@ float CL_KeyState (Ent self, float key)
 // frikbot/bot_phys.qc:63
 void CL_KeyMove (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CL_KeyMove);
+	QCPP_FN (CL_KeyMove);
 	float t0;
 	glm::vec3 view = glm::vec3 (0.0f, 0.0f, 0.0f);
 	if (self->keys != self->oldkeys)
@@ -164,8 +163,7 @@ void CL_KeyMove (Ent self)
 // frikbot/bot_phys.qc:137
 void SV_UserFriction (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_UserFriction);
+	QCPP_FN (SV_UserFriction);
 	float friction, newspeed;
 	glm::vec3 start, stop;
 	glm::vec3 vel = self->velocity;
@@ -212,8 +210,7 @@ void SV_UserFriction (Ent self)
 // frikbot/bot_phys.qc:175
 void SV_WaterJump (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_WaterJump);
+	QCPP_FN (SV_WaterJump);
 	if ((G->time > self->teleport_time) || !self->waterlevel)
 	{
 		self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_WATERJUMP));
@@ -226,8 +223,7 @@ void SV_WaterJump (Ent self)
 // frikbot/bot_phys.qc:186
 void DropPunchAngle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DropPunchAngle);
+	QCPP_FN (DropPunchAngle);
 	float len = qbi::vlen (self->punchangle);
 	self.set (&qfields::punchangle, qbi::normalize (self->punchangle));
 	len = len - (10.0f * G->real_frametime);
@@ -241,8 +237,7 @@ void DropPunchAngle (Ent self)
 // frikbot/bot_phys.qc:198
 void SV_AirAccelerate (Ent self, glm::vec3 wishvel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_AirAccelerate);
+	QCPP_FN (SV_AirAccelerate);
 	float wishspd = qbi::vlen (wishvel);
 	wishvel = qbi::normalize (wishvel);
 	if (wishspd > 30.0f)
@@ -266,8 +261,7 @@ void SV_AirAccelerate (Ent self, glm::vec3 wishvel)
 // frikbot/bot_phys.qc:217
 void SV_Accelerate (Ent self, glm::vec3 wishvel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_Accelerate);
+	QCPP_FN (SV_Accelerate);
 	float wishspd = qbi::vlen (wishvel);
 	wishvel = qbi::normalize (wishvel);
 	float currentspeed = qdot (self->velocity, wishvel);
@@ -287,8 +281,7 @@ void SV_Accelerate (Ent self, glm::vec3 wishvel)
 // frikbot/bot_phys.qc:234
 void SV_WaterMove (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_WaterMove);
+	QCPP_FN (SV_WaterMove);
 	float newspeed;
 	float max_speed = G->sv_maxspeed;
 	bi::makevectors (self->v_angle);
@@ -345,8 +338,7 @@ void SV_WaterMove (Ent self)
 // frikbot/bot_phys.qc:280
 void SV_AirMove (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_AirMove);
+	QCPP_FN (SV_AirMove);
 	float max_speed = G->sv_maxspeed;
 	glm::vec3 vangle = self->v_angle;
 	vangle.z = 0.0f;
@@ -387,8 +379,7 @@ void SV_AirMove (Ent self)
 // frikbot/bot_phys.qc:312
 void SV_ClientThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_ClientThink);
+	QCPP_FN (SV_ClientThink);
 	if (self->movetype == qk::MOVETYPE_NONE)
 	{
 		return;
@@ -433,8 +424,7 @@ void SV_ClientThink (Ent self)
 // frikbot/bot_phys.qc:358
 float SV_RunThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_RunThink);
+	QCPP_FN (SV_RunThink);
 	// Like sv_phys.c SV_RunThink, run the off hand first, even when the main timer is idle.
 	// Otherwise a bot's left shotgun stays on the muzzle flash until its next weapon change.
 	const Ent bot = game::self ();
@@ -461,16 +451,14 @@ float SV_RunThink ()
 // frikbot/bot_phys.qc:376
 void SV_AddGravity (Ent self, float scale)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_AddGravity);
+	QCPP_FN (SV_AddGravity);
 	QSETF (self, fld::velocity_z, 435377, self->velocity.z - ((scale * G->sv_gravity) * G->real_frametime));
 }
 
 // frikbot/bot_phys.qc:381
 float SV_CheckWater (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_CheckWater);
+	QCPP_FN (SV_CheckWater);
 	glm::vec3 point;
 	point.x = self->origin.x;
 	point.y = self->origin.y;
@@ -501,8 +489,7 @@ float SV_CheckWater (Ent self)
 // frikbot/bot_phys.qc:410
 void RemoveThud ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RemoveThud);
+	QCPP_FN (RemoveThud);
 	if (G->other == G->world)
 	{
 		if (!((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f))
@@ -539,8 +526,7 @@ void RemoveThud ()
 // frikbot/bot_phys.qc:441
 void SV_CheckOnGround (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_CheckOnGround);
+	QCPP_FN (SV_CheckOnGround);
 	glm::vec3 org = self->origin;
 	float currentflags = self->flags;
 	self.set (&qfields::flags, (float)((int)(float)((int)self->flags | (int)qk::FL_ONGROUND) | (int)qk::FL_PARTIALGROUND));
@@ -588,8 +574,7 @@ void SV_CheckOnGround (Ent self)
 // frikbot/bot_phys.qc:472
 float botCheckForStep (Ent self, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::botCheckForStep);
+	QCPP_FN (botCheckForStep);
 	glm::vec3 v;
 	glm::vec3 currentorigin = self->origin;
 	float currentflags = self->flags;
@@ -626,8 +611,7 @@ float botCheckForStep (Ent self, glm::vec3 dir)
 // frikbot/bot_phys.qc:507
 void BruteForceStep (Ent self, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BruteForceStep);
+	QCPP_FN (BruteForceStep);
 	float t2 = F (86474); // (read before written on a path: the VM's slot)
 	float i = 0.0f;
 	glm::vec3 currentorigin = self->origin;
@@ -661,8 +645,7 @@ void BruteForceStep (Ent self, glm::vec3 dir)
 // frikbot/bot_phys.qc:533
 void PostPhysics ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PostPhysics);
+	QCPP_FN (PostPhysics);
 	[[maybe_unused]] glm::vec3 org;
 	G->self = E (G->self)->owner;
 	QSETV3 (G->self,
@@ -737,8 +720,7 @@ void PostPhysics ()
 // frikbot/bot_phys.qc:605
 void SV_FlyMove (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_FlyMove);
+	QCPP_FN (SV_FlyMove);
 	if (self->phys_obj == G->world)
 	{
 		self.set (&qfields::phys_obj, bi::find (G->world, fld::classname, qstr::phys_obj));
@@ -774,8 +756,7 @@ void SV_FlyMove (Ent self)
 // frikbot/bot_phys.qc:640
 void bot_find_physobj (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_find_physobj);
+	QCPP_FN (bot_find_physobj);
 	if (self->phys_obj == G->world)
 	{
 		self.set (&qfields::phys_obj, bi::find (G->world, fld::classname, qstr::phys_obj));
@@ -792,8 +773,7 @@ void bot_find_physobj (Ent self)
 // frikbot/bot_phys.qc:658
 void PostPmoveWalk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PostPmoveWalk);
+	QCPP_FN (PostPmoveWalk);
 	G->self = E (G->self)->owner;
 	if (qbi::vlen (E (E (G->self)->phys_obj)->dest1) > 1.0f)
 	{
@@ -808,8 +788,7 @@ void PostPmoveWalk ()
 // frikbot/bot_phys.qc:672
 void SV_PmoveWalk (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_PmoveWalk);
+	QCPP_FN (SV_PmoveWalk);
 	glm::vec3 obstr = bi::botmovewalk ();
 	qc::bot_find_physobj (self);
 	bi::setmodel (self->phys_obj, G->string_null);
@@ -826,8 +805,7 @@ void SV_PmoveWalk (Ent self)
 // frikbot/bot_phys.qc:687
 void SV_Physics_Toss ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_Physics_Toss);
+	QCPP_FN (SV_Physics_Toss);
 	if (!QI (qc::SV_RunThink ()))
 	{
 		return;
@@ -849,8 +827,7 @@ void SV_Physics_Toss ()
 // frikbot/bot_phys.qc:703
 void SV_Physics_Client ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SV_Physics_Client);
+	QCPP_FN (SV_Physics_Client);
 	qc::PlayerPreThink ();
 	if (E (G->self)->movetype == qk::MOVETYPE_NONE)
 	{

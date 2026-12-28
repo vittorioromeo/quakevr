@@ -77,7 +77,6 @@ constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
 constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -88,8 +87,7 @@ namespace qc
 // ad/ad_mon_invsword.qc:35
 void ad_invsword_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_sword_sound);
+	QCPP_FN (ad_invsword_sword_sound);
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
@@ -112,8 +110,7 @@ void ad_invsword_sword_sound (Ent self)
 // ad/ad_mon_invsword.qc:45
 void ad_invsword_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_stand);
+	QCPP_FN (ad_invsword_stand);
 	game::self ().set (&qfields::state, qk::ad_SWORD_STAND);
 	game::playFrame (game::Fn (fnum::ad_invsword_stand1));
 }
@@ -121,8 +118,7 @@ void ad_invsword_stand ()
 // ad/ad_mon_invsword.qc:51
 void ad_invsword_runframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_runframe);
+	QCPP_FN (ad_invsword_runframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -157,8 +153,7 @@ void ad_invsword_runframe ()
 // ad/ad_mon_invsword.qc:81
 void ad_invsword_walk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_walk);
+	QCPP_FN (ad_invsword_walk);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, qk::ad_SWORD_WALK);
 	qc::ad_invsword_runframe ();
@@ -167,8 +162,7 @@ void ad_invsword_walk ()
 // ad/ad_mon_invsword.qc:87
 void ad_invsword_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_run);
+	QCPP_FN (ad_invsword_run);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, qk::ad_SWORD_RUN);
 	if (E (G->self)->delay == 0.0f)
@@ -183,8 +177,7 @@ void ad_invsword_run ()
 // ad/ad_mon_invsword.qc:122
 void ad_invsword_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_pain);
+	QCPP_FN (ad_invsword_pain);
 	if (self->ad_attack_timer == 1.0f)
 	{
 		return;
@@ -203,8 +196,7 @@ void ad_invsword_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_invsword.qc:168
 void ad_invsword_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_invsword_die);
+	QCPP_FN (ad_invsword_die);
 	qc::ad_monster_death_precheck ();
 	qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 	// Forward
@@ -220,8 +212,7 @@ void ad_invsword_die ()
 // ad/ad_mon_invsword.qc:181
 void ad_monster_sword ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_sword);
+	QCPP_FN (ad_monster_sword);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

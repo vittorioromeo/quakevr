@@ -151,7 +151,6 @@ constexpr game::StrImm vr_slowmo_0_3_nl {59670}; // "vr_slowmo 0.3\n"
 constexpr game::StrImm vr_slowmo_1_nl {59675}; // "vr_slowmo 1\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -162,8 +161,7 @@ namespace qc
 // vr_embed_edge_test.qc:19
 float VR_EE_Blades ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Blades);
+	QCPP_FN (VR_EE_Blades);
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && e)
@@ -177,8 +175,7 @@ float VR_EE_Blades ()
 // vr_embed_edge_test.qc:29
 void VR_EE_Verdict ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Verdict);
+	QCPP_FN (VR_EE_Verdict);
 	bi::localcmd (qstr::vr_mock_hand_to_absolute_0);
 	bi::cvar_set (qstr::vr_embed, qstr::n1);
 	G->vr_et_on = 0.0f;
@@ -188,8 +185,7 @@ void VR_EE_Verdict ()
 // vr_embed_edge_test.qc:37
 void VR_EE_NextCase (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_NextCase);
+	QCPP_FN (VR_EE_NextCase);
 	// localcmd(sprintf("-grabmain\n-graboff\nvr_mock_hand_aim main off\nvr_mock_hand_glide 0\nvr_slowmo 1\nvr_mock_hand_to off %v\nvr_mock_walk_to off\nvr_mock_stick
 	bi::localcmd (bi::sprintf (qstr::grabmain_nl_graboff_nl_vr_mock, G->vr_ee_offhome));
 	int w = qc::VR_EH_Blade (self).ofs ();
@@ -222,8 +218,7 @@ constexpr float mostStabs = 4.0f; // stabs a case may take
 // vr_embed_edge_test.qc:63
 void VR_EE_Stab (float xSpeed, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Stab);
+	QCPP_FN (VR_EE_Stab);
 	// (its grunt in front of the headset: in VR .angles is the main hand's aim, wherever the last case left it, and a stab
 	// to the side or behind misses more often)
 	if (G->vr_et_s == 0.0f)
@@ -271,8 +266,7 @@ void VR_EE_Stab (float xSpeed, float t)
 // vr_embed_edge_test.qc:79
 void VR_EE_Teleport (Ent xWho, glm::vec3 xBy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Teleport);
+	QCPP_FN (VR_EE_Teleport);
 	int d = bi::spawn ().ofs ();
 	Ent (d).set (&qfields::classname, qstr::info_teleport_destination);
 	Ent (d).set (&qfields::targetname, qstr::vr_ee_dest);
@@ -294,8 +288,7 @@ void VR_EE_Teleport (Ent xWho, glm::vec3 xBy)
 // vr_embed_edge_test.qc:100
 void VR_EE_InHand (Ent self, Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_InHand);
+	QCPP_FN (VR_EE_InHand);
 	int p = self.ofs ();
 	float h = qk::cVR_MainHand;
 	// VR_Test_Check(VR_EH_Blade() == world && VRGetEntWeapon(p, h) == WID_SWORD && !VR_Hand_HeldOff(p, h), sprintf("%s: in the hand (holds %g, kind %g)", xWhat, VRGet
@@ -319,8 +312,7 @@ void VR_EE_InHand (Ent self, Str xWhat)
 // vr_embed_edge_test.qc:112
 void VR_EE_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Step);
+	QCPP_FN (VR_EE_Step);
 	float t2 = F (77551); // (read before written on a path: the VM's slot)
 	float t19;
 	float t0, t18;
@@ -807,8 +799,7 @@ void VR_EE_Step ()
 // vr_embed_edge_test.qc:439
 void VR_EE_Rest ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Rest);
+	QCPP_FN (VR_EE_Rest);
 	float t9;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -943,8 +934,7 @@ void VR_EE_Rest ()
 // vr_embed_edge_test.qc:530
 void VR_EE_Scene ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Scene);
+	QCPP_FN (VR_EE_Scene);
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
 	if (G->vr_et_s < 10.0f)
@@ -981,8 +971,7 @@ void VR_EE_Scene ()
 // vr_embed_edge_test.qc:555
 void VR_EE_After (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_After);
+	QCPP_FN (VR_EE_After);
 	float t6;
 	int p = self.ofs ();
 	float h = qk::cVR_MainHand;
@@ -1092,8 +1081,7 @@ void VR_EE_After (Ent self)
 // vr_embed_edge_test.qc:630
 void VR_EE_Heavy ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Heavy);
+	QCPP_FN (VR_EE_Heavy);
 	float t0;
 	int p = G->self.ofs ();
 	float h = qk::cVR_MainHand;
@@ -1215,8 +1203,7 @@ void VR_EE_Heavy ()
 // vr_embed_edge_test.qc:699
 float VR_EE_Frame (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Frame);
+	QCPP_FN (VR_EE_Frame);
 	if (G->vr_et_on == 13.0f)
 	{
 		if ((G->time - G->vr_et_t0) > qk::VR_ET_GIVEUP)
@@ -1257,8 +1244,7 @@ float VR_EE_Frame (Ent)
 // vr_embed_edge_test.qc:737
 void VR_EE_Ask (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Ask);
+	QCPP_FN (VR_EE_Ask);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	G->vr_eh_home = E (p)->origin;
 	// vr_ee_offhome = VRGetEntHandPos(p, cVR_OffHand);

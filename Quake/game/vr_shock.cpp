@@ -27,7 +27,6 @@ constexpr game::StrImm nl {53510}; // "\n"
 constexpr game::StrImm shock {58686}; // "shock: "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -37,8 +36,7 @@ namespace qc
 // vr_shock.qc:20
 void VR_Shock_Burns (Ent t, float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shock_Burns);
+	QCPP_FN (VR_Shock_Burns);
 	if ((n <= 0.0f) || !qc::VR_Wound_Takes (t))
 	{
 		return;
@@ -76,8 +74,7 @@ void VR_Shock_Burns (Ent t, float n)
 // vr_shock.qc:62
 void VR_Shock_Crackle (Ent t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shock_Crackle);
+	QCPP_FN (VR_Shock_Crackle);
 	float vol = qbi::cvar_hget (G->cvarh_vr_shock_sound);
 	if (vol <= 0.0f || (G->time - E (t)->vr_shock_crackle) < 1.79999995f)
 	{
@@ -91,8 +88,7 @@ void VR_Shock_Crackle (Ent t)
 // vr_shock.qc:74
 void VR_Shock_Hit (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shock_Hit);
+	QCPP_FN (VR_Shock_Hit);
 	if (((!(float)((int)E (t)->flags & (int)qk::FL_MONSTER)) || E (t)->vr_gib || !qbi::cvar_hget (G->cvarh_vr_shock_death)) ||
 	    (E (t)->health > 0.0f && !qbi::cvar_hget (G->cvarh_vr_shock_living)))
 	{
@@ -138,8 +134,7 @@ void VR_Shock_Hit (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 // vr_shock.qc:120
 void VR_Shock_Killed (Ent t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shock_Killed);
+	QCPP_FN (VR_Shock_Killed);
 	if (((E (t)->vr_shock_until <= G->time) || !(float)((int)E (t)->flags & (int)qk::FL_MONSTER)) ||
 	    !qbi::cvar_hget (G->cvarh_vr_shock_death))
 	{

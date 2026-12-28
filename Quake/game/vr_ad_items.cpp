@@ -95,7 +95,6 @@ constexpr game::StrImm sound_items_health0_wav {70412}; // "sound/items/health0.
 constexpr game::StrImm vr_arcane_dimensions_entities_in_this {70410}; // "VR: Arcane Dimensions' entities in this map: AD's reduced..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -107,8 +106,7 @@ namespace qc
 // vr_ad_items.qc:31
 void AD_WorldDefaults ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_WorldDefaults);
+	QCPP_FN (AD_WorldDefaults);
 	G->ad_skill = G->skill;
 	F (OFS_PARM0) = G->cvarh_developer;
 	QCPP_BUILTIN (619591, 1, 241); // cvar_hget
@@ -130,8 +128,7 @@ void AD_WorldDefaults ()
 // vr_ad_items.qc:47
 void VR_AD_WorldOnDemand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_WorldOnDemand);
+	QCPP_FN (VR_AD_WorldOnDemand);
 	qc::AD_WorldDefaults ();
 	bi::precache_sound (Str (G->ad_SOUND_HEARTBEAT));
 	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3A));
@@ -146,8 +143,7 @@ void VR_AD_WorldOnDemand ()
 // vr_ad_items.qc:68
 void item_healthvial (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_healthvial);
+	QCPP_FN (item_healthvial);
 	if (!qc::AD_Rules () && qbi::cvar_hget (G->cvarh_vr_ad_everywhere) == 0.0f)
 	{
 		bi::remove (self);
@@ -186,16 +182,14 @@ The health vial's old name (Arcane Dimensions).
 // vr_ad_items.qc:94
 void item_healthgem (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_healthgem);
+	QCPP_FN (item_healthgem);
 	qc::item_healthvial (self);
 }
 
 // vr_ad_items.qc:102
 float VR_AD_ArtifactItems (Ent xItem)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ArtifactItems);
+	QCPP_FN (VR_AD_ArtifactItems);
 	if (E (xItem)->ad_classtype == qk::ad_CT_ARTSHARP || E (xItem)->ad_classtype == qk::ad_CT_ARTPIERCE)
 	{
 		return E (xItem)->items - (float)((int)E (xItem)->items & (int)qk::IT_QUAD);
@@ -206,8 +200,7 @@ float VR_AD_ArtifactItems (Ent xItem)
 // vr_ad_items.qc:113
 glm::vec3 AD_SharpSpread (Ent self, glm::vec3 spread)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_SharpSpread);
+	QCPP_FN (AD_SharpSpread);
 	if (!QI ((float)((int)self->ad_moditems & (int)qk::ad_IT_ARTSHARP)))
 	{
 		return spread;
@@ -224,8 +217,7 @@ glm::vec3 AD_SharpSpread (Ent self, glm::vec3 spread)
 // vr_ad_items.qc:133
 void AD_NailPierce (Ent xBody)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_NailPierce);
+	QCPP_FN (AD_NailPierce);
 	int p = E (G->self)->owner.ofs ();
 	// if(!(p.flags & FL_CLIENT) || !(p.ad_moditems & ad_IT_ARTPIERCE) || !(xBody.flags & (FL_MONSTER | FL_CLIENT)) ||
 	float t0 = (!(float)((int)E (p)->flags & (int)qk::FL_CLIENT) ||
@@ -300,8 +292,7 @@ void AD_NailPierce (Ent xBody)
 // vr_ad_items.qc:189
 float AD_ArtifactDamage (Ent targ, Ent inflictor, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ArtifactDamage);
+	QCPP_FN (AD_ArtifactDamage);
 	if (!(float)((int)E (targ)->flags & (int)qk::FL_CLIENT) ||
 	    !(float)((int)E (targ)->ad_moditems & (int)qk::ad_IT_ARTBLASTBELT))
 	{
@@ -327,16 +318,14 @@ float AD_ArtifactDamage (Ent targ, Ent inflictor, float damage)
 // vr_ad_items.qc:213
 float AD_LavaShieldOn (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_LavaShieldOn);
+	QCPP_FN (AD_LavaShieldOn);
 	return (float)((int)E (p)->ad_moditems & (int)qk::ad_IT_ARTLAVASHIELD) != 0.0f;
 }
 
 // vr_ad_items.qc:219
 float AD_LavaShield (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_LavaShield);
+	QCPP_FN (AD_LavaShield);
 	if (!QI (qc::AD_LavaShieldOn (p)))
 	{
 		return 0.0f;
@@ -348,8 +337,7 @@ float AD_LavaShield (Ent p)
 // vr_ad_items.qc:233
 float AD_JumpBoots (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_JumpBoots);
+	QCPP_FN (AD_JumpBoots);
 	if (!QI ((float)((int)self->ad_moditems & (int)qk::ad_IT_ARTJUMPBOOTS)))
 	{
 		return 0.0f;
@@ -417,8 +405,7 @@ float AD_JumpBoots (Ent self)
 // vr_ad_items.qc:296
 float AD_ArtifactFade (Ent p, int xFinished, int xTime, Str xFade, Str xMessage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ArtifactFade);
+	QCPP_FN (AD_ArtifactFade);
 	if (QCPP_LOADF (p, xFinished) <= 0.0f)
 	{
 		return 0.0f;
@@ -444,8 +431,7 @@ float AD_ArtifactFade (Ent p, int xFinished, int xTime, Str xFade, Str xMessage)
 // vr_ad_items.qc:332
 float AD_HudSeconds (float xFinished)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HudSeconds);
+	QCPP_FN (AD_HudSeconds);
 	if (xFinished == -1.0f)
 	{
 		return 255.0f;
@@ -460,8 +446,7 @@ float AD_HudSeconds (float xFinished)
 // vr_ad_items.qc:342
 float AD_Burning (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_Burning);
+	QCPP_FN (AD_Burning);
 	return (E (p)->burn_fire != G->world) && (E (E (p)->burn_fire)->enemy == p) &&
 	       (E (E (p)->burn_fire)->burn_end > G->time);
 }
@@ -469,8 +454,7 @@ float AD_Burning (Ent p)
 // vr_ad_items.qc:350
 void AD_HudSoonest (float xFinished)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HudSoonest);
+	QCPP_FN (AD_HudSoonest);
 	if (xFinished > G->time && ((G->vr_ad_soonest == 0.0f) || (xFinished < G->vr_ad_soonest)))
 	{
 		G->vr_ad_soonest = xFinished;
@@ -480,8 +464,7 @@ void AD_HudSoonest (float xFinished)
 // vr_ad_items.qc:359
 void AD_HudUpdate (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HudUpdate);
+	QCPP_FN (AD_HudUpdate);
 	float m = E (p)->ad_moditems;
 	float bits = 0.0f;
 	if ((float)((int)m & (int)qk::ad_IT_ARTLAVASHIELD) != 0.0f)
@@ -572,8 +555,7 @@ void AD_HudUpdate (Ent p)
 // vr_ad_items.qc:396
 void AD_ArtifactsTick (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ArtifactsTick);
+	QCPP_FN (AD_ArtifactsTick);
 	G->vr_ad_soonest = 0.0f;
 	if ((self->health > 0.0f) && (!G->intermission_running) && (G->ad_cinematic_running <= 0.0f))
 	{
@@ -688,16 +670,14 @@ void AD_ArtifactsTick (Ent self)
 // vr_ad_items.qc:456
 float VR_AD_ButtonEnabled (Ent b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ButtonEnabled);
+	QCPP_FN (VR_AD_ButtonEnabled);
 	return (E (b)->ad_classtype != qk::ad_CT_FUNCBUTTON) || !(float)((int)E (b)->ad_estate & (int)qk::ad_ESTATE_BLOCK);
 }
 
 // vr_ad_items.qc:460
 float VR_AD_ButtonFire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ButtonFire);
+	QCPP_FN (VR_AD_ButtonFire);
 	if (self->ad_classtype != qk::ad_CT_FUNCBUTTON)
 	{
 		return 0.0f;
@@ -710,8 +690,7 @@ float VR_AD_ButtonFire (Ent self)
 // vr_ad_items.qc:467
 float VR_AD_ButtonTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ButtonTouch);
+	QCPP_FN (VR_AD_ButtonTouch);
 	const Ent self = game::self ();
 	if (self->ad_classtype != qk::ad_CT_FUNCBUTTON)
 	{
@@ -732,8 +711,7 @@ float VR_AD_ButtonTouch ()
 // vr_ad_items.qc:476
 void VR_AD_ButtonSpawned (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ButtonSpawned);
+	QCPP_FN (VR_AD_ButtonSpawned);
 	self.set (&qfields::handtouch, game::Fn (fnum::button_handtouch));
 	self.set (&qfields::vr_wpntouch, game::Fn (fnum::button_wpntouch));
 	self.set (&qfields::touch, game::Fn (fnum::button_touch_any));
@@ -742,8 +720,7 @@ void VR_AD_ButtonSpawned (Ent self)
 // vr_ad_items.qc:484
 void VR_AD_BackpackSetup (Ent bag)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_BackpackSetup);
+	QCPP_FN (VR_AD_BackpackSetup);
 	glm::vec3 scale;
 	const SelfScope selfScope (bag);
 	glm::vec3 lo = bi::modelbounds (bag, 0.0f);
@@ -787,8 +764,7 @@ void VR_AD_BackpackSetup (Ent bag)
 // vr_ad_items.qc:527
 float VR_AD_BackpackRestore ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_BackpackRestore);
+	QCPP_FN (VR_AD_BackpackRestore);
 	const Ent self = game::self ();
 	if (self->ad_touch2 != game::Fn (fnum::ad_BackpackTouch))
 	{
@@ -821,8 +797,7 @@ float VR_AD_BackpackRestore ()
 // vr_ad_items.qc:544
 void AD_SpawnLive_Finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_SpawnLive_Finish);
+	QCPP_FN (AD_SpawnLive_Finish);
 	// (a scripted boss, the judicator's or the ice golem's: named and woken, vr_ad_monsters.qc)
 	qc::VR_AD_LiveBossStart ();
 	float n = 0.0f;

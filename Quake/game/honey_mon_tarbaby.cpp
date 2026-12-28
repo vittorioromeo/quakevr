@@ -28,7 +28,6 @@ constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
 constexpr game::StrImm progs_tarbaby_mdl {56450}; // "progs/tarbaby.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -38,8 +37,7 @@ namespace qc
 // honey_mon_tarbaby.qc:2
 void tarbaby_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::tarbaby_start);
+	QCPP_FN (tarbaby_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

@@ -70,7 +70,6 @@ constexpr game::StrImm toggled_hazard_off_stops_damage {61371}; // "toggled haza
 constexpr game::StrImm vr_mg_world_test {52684}; // "vr_mg_world_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -80,8 +79,7 @@ namespace qc
 // vr_mg_world_test.qc:8
 void MG_TestCheck (float ok, game::Str label)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TestCheck);
+	QCPP_FN (MG_TestCheck);
 	int ternary;
 	qc::VR_Test_Count (ok);
 	if (ok != 0.0f)
@@ -98,8 +96,7 @@ void MG_TestCheck (float ok, game::Str label)
 // vr_mg_world_test.qc:12
 void MG_TestTarget ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TestTarget);
+	QCPP_FN (MG_TestTarget);
 	G->MG_test_targets = G->MG_test_targets + 1.0f;
 	G->MG_test_actor = G->activator;
 }
@@ -107,8 +104,7 @@ void MG_TestTarget ()
 // vr_mg_world_test.qc:13
 void MG_TestFinish (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TestFinish);
+	QCPP_FN (MG_TestFinish);
 	qc::MG_TestCheck (float (G->MG_test_targets == 1.0f), qstr::barrel_fires_its_target_once);
 	qc::MG_TestCheck (float (!E (G->MG_test_barrel)->MG_test_tag || (E (G->MG_test_barrel)->solid == qk::SOLID_NOT)),
 	                  qstr::barrel_ceases_blocking_after_its_delayed);
@@ -121,8 +117,7 @@ void MG_TestFinish (Ent self)
 // vr_mg_world_test.qc:21
 void MG_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TestFrame);
+	QCPP_FN (MG_TestFrame);
 	float request = qbi::cvar_hget (G->cvarh_vr_mg_world_test);
 	if (!QI (request))
 	{

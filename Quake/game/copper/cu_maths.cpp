@@ -90,8 +90,7 @@ float cu_vlensqr (glm::vec3 cu_v)
 // copper/cu_maths.qc:39
 glm::vec3 cu_SinCos (float cu_num)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SinCos);
+	QCPP_FN (cu_SinCos);
 	glm::vec3 cu_vf = G->v_forward;
 	glm::vec3 cu_vu = G->v_up;
 	glm::vec3 cu_vr = G->v_right;
@@ -127,8 +126,7 @@ float cu_cos (float cu_num)
 // copper/cu_maths.qc:72
 float cu_tan (float cu_num)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tan);
+	QCPP_FN (cu_tan);
 	glm::vec3 cu_temp = qc::cu_SinCos (cu_num);
 	// to infinity and beyond
 	if (cu_temp.y == 0.0f)
@@ -141,8 +139,7 @@ float cu_tan (float cu_num)
 // copper/cu_maths.qc:80
 float cu_atan2 (float y, float x)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_atan2);
+	QCPP_FN (cu_atan2);
 	glm::vec3 cu_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	cu_ang.x = x;
 	cu_ang.y = y;
@@ -265,8 +262,7 @@ float cu_crandom ()
 // copper/cu_maths.qc:210
 glm::vec3 cu_vabs (glm::vec3 cu_v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_vabs);
+	QCPP_FN (cu_vabs);
 	return qc::cu_Vector (qbi::fabs (cu_v.x), qbi::fabs (cu_v.y), qbi::fabs (cu_v.z));
 }
 
@@ -280,8 +276,7 @@ glm::vec3 cu_vec_scale (glm::vec3 cu_a, glm::vec3 cu_b)
 // copper/cu_maths.qc:220
 float cu_is_angular (glm::vec3 cu_ang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_is_angular);
+	QCPP_FN (cu_is_angular);
 	return (qbi::fabs (cu_ang.x) > 1.0f) || (qbi::fabs (cu_ang.y) > 1.0f) || (qbi::fabs (cu_ang.z) > 1.0f);
 }
 
@@ -358,8 +353,7 @@ float cu_cycle (float cu_a, float cu_limit)
 // copper/cu_maths.qc:245
 float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BallisticTheta);
+	QCPP_FN (cu_BallisticTheta);
 	float cu_oldtheta = F (77321); // (read before written on a path: the VM's slot)
 	float cu_theta = cu_th;
 	float z = dest.z;
@@ -438,8 +432,7 @@ float cu_angledif (float cu_anga, float cu_angb)
 // copper/cu_maths.qc:330
 float cu_sqrt (float cu_num)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sqrt);
+	QCPP_FN (cu_sqrt);
 	float cu_apr;
 	if (G->cu_mathlib_accuracy <= 0.0f)
 	{

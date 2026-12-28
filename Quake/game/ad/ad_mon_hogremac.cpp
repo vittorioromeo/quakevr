@@ -191,7 +191,6 @@ constexpr game::StrImm progs_w_ogremac_mdl {69232}; // "progs/w_ogremac.mdl"
 constexpr game::StrImm was_smashed_by_a_mace_ogre {69233}; // " was smashed by a Mace Ogre\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -265,8 +264,7 @@ static void ad_hogremac_smash10_act (Ent)
 // ad/ad_mon_hogremac.qc:171
 void ad_hogremac_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogremac_melee);
+	QCPP_FN (ad_hogremac_melee);
 	self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.5f)
@@ -310,8 +308,7 @@ static void ad_hogremac_shoot3_act (Ent self)
 // ad/ad_mon_hogremac.qc:297
 void ad_hogremac_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogremac_pain);
+	QCPP_FN (ad_hogremac_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -382,8 +379,7 @@ static void ad_hogremac_dieB3_act (Ent)
 // ad/ad_mon_hogremac.qc:371
 void ad_hogremac_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogremac_die);
+	QCPP_FN (ad_hogremac_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -400,8 +396,7 @@ void ad_hogremac_die ()
 // ad/ad_mon_hogremac.qc:384
 void ad_hogremac_sound (Ent self, float ad_soundtype)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogremac_sound);
+	QCPP_FN (ad_hogremac_sound);
 	if (ad_soundtype == 1.0f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
@@ -426,8 +421,7 @@ void ad_hogremac_sound (Ent self, float ad_soundtype)
 // ad/ad_mon_hogremac.qc:417
 void ad_monster_hogremac ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_hogremac);
+	QCPP_FN (ad_monster_hogremac);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

@@ -37,7 +37,6 @@ constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm no_pos2_provided_for_func_shatter {55400}; // "No pos2 provided for func_shatter\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -48,8 +47,7 @@ namespace qc
 // vr_mg_func_toss.qc:26
 void MG_func_toss_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_toss_think);
+	QCPP_FN (MG_func_toss_think);
 	float t0;
 	t0 = qbi::vlen (self->velocity) < 0.00999999978f;
 	if (QI (t0))
@@ -79,8 +77,7 @@ void MG_func_toss_think (Ent self)
 // vr_mg_func_toss.qc:53
 void MG_func_toss_toss (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_toss_toss);
+	QCPP_FN (MG_func_toss_toss);
 	glm::vec3 min_ = self->mins + glm::vec3 (4.0f, 4.0f, 0.0f);
 	glm::vec3 max_ = (self->maxs - glm::vec3 (4.0f, 4.0f, 0.0f)) - self->dest2;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
@@ -105,8 +102,7 @@ void MG_func_toss_toss (Ent self)
 // vr_mg_func_toss.qc:77
 void MG_func_toss_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_toss_use);
+	QCPP_FN (MG_func_toss_use);
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	if (self->delay != 0.0f)
 	{
@@ -120,8 +116,7 @@ void MG_func_toss_use (Ent self)
 // vr_mg_func_toss.qc:90
 void MG_func_toss_linkcascade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_toss_linkcascade);
+	QCPP_FN (MG_func_toss_linkcascade);
 	// entity o = find(world, netname, TOSS_WAVE_NETNAME);
 	int o = bi::find (G->world, fld::netname, Str (G->TOSS_WAVE_NETNAME_)).ofs ();
 	float mindist = 16384.0f;
@@ -149,8 +144,7 @@ void MG_func_toss_linkcascade (Ent self)
 // vr_mg_func_toss.qc:108
 void func_toss (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_toss);
+	QCPP_FN (func_toss);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
@@ -194,8 +188,7 @@ void func_toss (Ent self)
 // vr_mg_func_toss.qc:148
 void MG_func_shatter_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_shatter_use);
+	QCPP_FN (MG_func_shatter_use);
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
@@ -205,8 +198,7 @@ void MG_func_shatter_use (Ent self)
 // vr_mg_func_toss.qc:154
 void func_shatter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_shatter);
+	QCPP_FN (func_shatter);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;

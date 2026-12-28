@@ -38,7 +38,6 @@ constexpr game::StrImm vr_test_hurt {53311}; // "vr_test_hurt"
 constexpr game::StrImm vr_test_kill {53312}; // "vr_test_kill"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -48,24 +47,21 @@ namespace qc
 // combat_test.qc:6
 void VR_TestOnly (Ent xTarget)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestOnly);
+	QCPP_FN (VR_TestOnly);
 	G->vr_test_only = xTarget;
 }
 
 // combat_test.qc:12
 float VR_TestSkips (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestSkips);
+	QCPP_FN (VR_TestSkips);
 	return (G->vr_test_only != G->world) && (e != G->vr_test_only);
 }
 
 // combat_test.qc:20
 void VR_TestKill_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestKill_Frame);
+	QCPP_FN (VR_TestKill_Frame);
 	float want = qbi::cvar_hget (G->cvarh_vr_test_kill);
 	if (want < 1.0f)
 	{
@@ -137,8 +133,7 @@ void VR_TestKill_Frame ()
 // combat_test.qc:94
 void VR_TestHurt_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestHurt_Frame);
+	QCPP_FN (VR_TestHurt_Frame);
 	float dmg = qbi::cvar_hget (G->cvarh_vr_test_hurt);
 	if (dmg == 0.0f)
 	{

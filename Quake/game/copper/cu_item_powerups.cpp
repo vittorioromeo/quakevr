@@ -60,7 +60,6 @@ constexpr game::StrImm ring_of_shadows {54014}; // "Ring of Shadows"
 constexpr game::StrImm you_begin_to_channel_unstoppable_power {75747}; // "You begin to channel unstoppable power ...\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -70,8 +69,7 @@ namespace qc
 // copper/cu_item_powerups.qc:19
 void cu_powerup_envirosuit (Ent cu_h, float cu_t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_powerup_envirosuit);
+	QCPP_FN (cu_powerup_envirosuit);
 	qc::sprint (cu_h, qstr::it_s_stuffy_in_this_thing);
 	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_SUIT));
 	cu_h.set (&qfields::cu_rad_time, 1.0f);
@@ -81,8 +79,7 @@ void cu_powerup_envirosuit (Ent cu_h, float cu_t)
 // copper/cu_item_powerups.qc:32
 void cu_powerup_invulnerability (Ent cu_h, float cu_t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_powerup_invulnerability);
+	QCPP_FN (cu_powerup_invulnerability);
 	qc::sprint (cu_h, qstr::an_unholy_ward_surrounds_you_nl);
 	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_INVULNERABILITY));
 	cu_h.set (&qfields::cu_invincible_time, 1.0f);
@@ -92,8 +89,7 @@ void cu_powerup_invulnerability (Ent cu_h, float cu_t)
 // copper/cu_item_powerups.qc:45
 void cu_powerup_invisibility (Ent cu_h, float cu_t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_powerup_invisibility);
+	QCPP_FN (cu_powerup_invisibility);
 	qc::sprint (cu_h, qstr::others_eyes_deceive_them_but_yours);
 	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_INVISIBILITY));
 	cu_h.set (&qfields::cu_invisible_time, 1.0f);
@@ -104,8 +100,7 @@ void cu_powerup_invisibility (Ent cu_h, float cu_t)
 // copper/cu_item_powerups.qc:60
 void cu_powerup_super_damage (Ent cu_h, float cu_t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_powerup_super_damage);
+	QCPP_FN (cu_powerup_super_damage);
 	qc::sprint (cu_h, qstr::you_begin_to_channel_unstoppable_power);
 	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_QUAD));
 	cu_h.set (&qfields::cu_super_damage_finished, G->time + cu_t);
@@ -115,8 +110,7 @@ void cu_powerup_super_damage (Ent cu_h, float cu_t)
 // copper/cu_item_powerups.qc:73
 void cu_powerup_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_powerup_touch);
+	QCPP_FN (cu_powerup_touch);
 	const Ent self = game::self ();
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -147,8 +141,7 @@ void cu_powerup_touch ()
 // copper/cu_item_powerups.qc:104
 void cu_precache_invulnerability (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_invulnerability);
+	QCPP_FN (cu_precache_invulnerability);
 	qc::cu_precache_model_safe (self, qstr::progs_invul_mdl);
 	qc::cu_precache_sound_safe (qstr::items_protect_wav);
 	qc::cu_precache_sound_safe (qstr::items_protect2_wav);
@@ -167,8 +160,7 @@ Keys:
 // copper/cu_item_powerups.qc:124
 void cu_item_artifact_invulnerability (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_artifact_invulnerability);
+	QCPP_FN (cu_item_artifact_invulnerability);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -190,8 +182,7 @@ void cu_item_artifact_invulnerability (Ent self)
 // copper/cu_item_powerups.qc:148
 void cu_precache_envirosuit (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_envirosuit);
+	QCPP_FN (cu_precache_envirosuit);
 	qc::cu_precache_model_safe (self, qstr::progs_suit_mdl);
 	qc::cu_precache_sound_safe (qstr::items_suit_wav);
 	qc::cu_precache_sound_safe (qstr::items_suit2_wav);
@@ -209,8 +200,7 @@ Keys:
 // copper/cu_item_powerups.qc:167
 void cu_item_artifact_envirosuit (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_artifact_envirosuit);
+	QCPP_FN (cu_item_artifact_envirosuit);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -232,8 +222,7 @@ void cu_item_artifact_envirosuit (Ent self)
 // copper/cu_item_powerups.qc:191
 void cu_precache_invisibility (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_invisibility);
+	QCPP_FN (cu_precache_invisibility);
 	qc::cu_precache_model_safe (self, qstr::progs_invis_mdl);
 	qc::cu_precache_sound_safe (qstr::items_inv1_wav);
 	qc::cu_precache_sound_safe (qstr::items_inv2_wav);
@@ -253,8 +242,7 @@ Keys:
 // copper/cu_item_powerups.qc:214
 void cu_item_artifact_invisibility (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_artifact_invisibility);
+	QCPP_FN (cu_item_artifact_invisibility);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -276,8 +264,7 @@ void cu_item_artifact_invisibility (Ent self)
 // copper/cu_item_powerups.qc:237
 void cu_precache_super_damage (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_super_damage);
+	QCPP_FN (cu_precache_super_damage);
 	qc::cu_precache_model_safe (self, qstr::progs_quaddama_mdl);
 	qc::cu_precache_sound_safe (qstr::items_damage_wav);
 	qc::cu_precache_sound_safe (qstr::items_damage2_wav);
@@ -296,8 +283,7 @@ Keys:
 // copper/cu_item_powerups.qc:258
 void cu_item_artifact_super_damage (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_artifact_super_damage);
+	QCPP_FN (cu_item_artifact_super_damage);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

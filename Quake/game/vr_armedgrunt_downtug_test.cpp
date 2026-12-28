@@ -150,8 +150,7 @@ namespace qc
 // vr_armedgrunt_downtug_test.qc:44
 Str VR_AGDT_MName (float m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDT_MName);
+	QCPP_FN (VR_AGDT_MName);
 	int ternary, ternary_77501, ternary_77502;
 	// string(float m) VR_AGDT_MName = { return m == 0 ? "shove" : m == 1 ? "charge" : m == 2 ? "lift" : "judo"; };
 	if (m == 0.0f)
@@ -205,8 +204,7 @@ float VR_AGDT_Point (float t)
 // vr_armedgrunt_downtug_test.qc:46
 Str VR_AGDT_PullName (float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDT_PullName);
+	QCPP_FN (VR_AGDT_PullName);
 	int ternary, ternary_77501;
 	// string(float t) VR_AGDT_PullName = { return t == 0 ? "slow 0.6 m/s" : t == 1 ? "fast 3 m/s" : "step back 0.5 m/s"; };
 	if (t == 0.0f)
@@ -229,8 +227,7 @@ Str VR_AGDT_PullName (float t)
 // vr_armedgrunt_downtug_test.qc:50
 float VR_AGDT_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDT_Next);
+	QCPP_FN (VR_AGDT_Next);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
 	float a, b;
 	bool t0;
@@ -271,8 +268,7 @@ float VR_AGDT_Next ()
 // vr_armedgrunt_downtug_test.qc:78
 void VR_AGDT_TryEnd (Ent p, Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDT_TryEnd);
+	QCPP_FN (VR_AGDT_TryEnd);
 	float ternary;
 	if (E (g_)->vr_ag_tug_pl)
 	{
@@ -296,8 +292,7 @@ void VR_AGDT_TryEnd (Ent p, Ent g_)
 // vr_armedgrunt_downtug_test.qc:93
 void VR_AGDT_Down ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDT_Down);
+	QCPP_FN (VR_AGDT_Down);
 	[[maybe_unused]] float r;
 	float speed, t1, t5;
 	int p = G->vr_agt_player.ofs ();
@@ -762,8 +757,7 @@ float VR_AGWS_Wid (float c)
 // vr_armedgrunt_downtug_test.qc:397
 Str VR_AGWS_SName (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGWS_SName);
+	QCPP_FN (VR_AGWS_SName);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	if (s == 0.0f)
 	{
@@ -809,8 +803,7 @@ Str VR_AGWS_SName (float s)
 // vr_armedgrunt_downtug_test.qc:404
 void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGWS_Fire);
+	QCPP_FN (VR_AGWS_Fire);
 	float ternary, ternary_77515;
 	glm::vec3 ternary_77512;
 	int pl = G->vr_agt_player.ofs ();
@@ -878,8 +871,7 @@ void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 // vr_armedgrunt_downtug_test.qc:439
 void VR_AGWS_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGWS_Frame);
+	QCPP_FN (VR_AGWS_Frame);
 	float t1;
 	float t2 = F (77534); // (read before written on a path: the VM's slot)
 	float t0;

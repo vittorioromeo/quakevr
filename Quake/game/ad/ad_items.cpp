@@ -317,8 +317,7 @@ namespace qc
 // ad/ad_items.qc:79
 void ad_item_coopcheck (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_coopcheck);
+	QCPP_FN (ad_item_coopcheck);
 	if (G->coop <= 0.0f)
 	{
 		return;
@@ -338,8 +337,7 @@ void ad_item_coopcheck (Ent self)
 // ad/ad_items.qc:106
 float ad_item_skintype (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_skintype);
+	QCPP_FN (ad_item_skintype);
 	if (E (G->world)->worldtype == 0.0f && !E (ad_targ)->ad_skin_override)
 	{
 		return qk::ad_SKIN_MEDIEVAL;
@@ -359,8 +357,7 @@ float ad_item_skintype (Ent ad_targ)
 // ad/ad_items.qc:118
 void ad_item_thinkloop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_thinkloop);
+	QCPP_FN (ad_item_thinkloop);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -399,8 +396,7 @@ void ad_item_thinkloop (Ent self)
 // ad/ad_items.qc:154
 void ad_item_reset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_reset);
+	QCPP_FN (ad_item_reset);
 	game::self ().set (&qfields::ad_attack_finished, 0.0f);
 	if (!E (G->self)->ad_estate_on)
 	{
@@ -412,8 +408,7 @@ void ad_item_reset ()
 // ad/ad_items.qc:163
 void ad_item_debugcustomdl (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_debugcustomdl);
+	QCPP_FN (ad_item_debugcustomdl);
 	if (QI (QCPP_SNE (self->mdl, qstr::empty)))
 	{
 		game::dprint (qstr::dot_dot_dot_dot_dot_dot_2, self->classname, qstr::with_custom_mdl, self->mdl, qstr::nl);
@@ -424,8 +419,7 @@ void ad_item_debugcustomdl (Ent self)
 // ad/ad_items.qc:174
 void ad_item_finished ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_finished);
+	QCPP_FN (ad_item_finished);
 	const Ent self = game::self ();
 	if (G->coop > 0.0f)
 	{
@@ -473,8 +467,7 @@ void ad_item_finished ()
 // ad/ad_items.qc:210
 void ad_item_respawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_respawn);
+	QCPP_FN (ad_item_respawn);
 	qc::sound (G->self, qk::CHAN_VOICE, Str (G->ad_SOUND_RESPAWN), 1.0f, qk::ATTN_NORM);
 	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) != 0.0f)
 	{
@@ -511,8 +504,7 @@ void ad_item_respawn ()
 // ad/ad_items.qc:233
 void ad_SUB_regen ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_regen);
+	QCPP_FN (ad_SUB_regen);
 	qc::sound (G->self, qk::CHAN_VOICE, Str (G->ad_SOUND_RESPAWN), 1.0f, qk::ATTN_NORM);
 	qc::ad_item_reset ();
 }
@@ -520,8 +512,7 @@ void ad_SUB_regen ()
 // ad/ad_items.qc:243
 void ad_alphafade_item_respawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_alphafade_item_respawn);
+	QCPP_FN (ad_alphafade_item_respawn);
 	if (E (G->self)->waitmin > G->time)
 	{
 		game::self ().set (&qfields::speed, 1.0f - ((E (G->self)->waitmin - G->time) / E (G->self)->ad_respawn_time));
@@ -541,8 +532,7 @@ void ad_alphafade_item_respawn ()
 // ad/ad_items.qc:260
 void ad_start_item_respawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_start_item_respawn);
+	QCPP_FN (ad_start_item_respawn);
 	if (E (G->self)->waitmin > G->time)
 	{
 		return;
@@ -605,8 +595,7 @@ void ad_start_item_respawn ()
 // ad/ad_items.qc:309
 void ad_check_item_respawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_item_respawn);
+	QCPP_FN (ad_check_item_respawn);
 	if (!QI (E (G->self)->ad_respawn_trig))
 	{
 		qc::ad_start_item_respawn ();
@@ -616,8 +605,7 @@ void ad_check_item_respawn ()
 // ad/ad_items.qc:316
 void ad_item_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_use);
+	QCPP_FN (ad_item_use);
 	if (((float)((int)E (G->self)->spawnflags & (int)qk::ad_ITEM_RESPAWN)) && E (G->self)->ad_respawn_trig &&
 	    (E (G->self)->ad_estate == qk::ad_ESTATE_OFF))
 	{
@@ -643,8 +631,7 @@ void ad_item_use ()
 // ad/ad_items.qc:341
 void ad_item_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_touch);
+	QCPP_FN (ad_item_touch);
 	if (E (G->self)->ad_touchedvoid != 0.0f)
 	{
 		qc::ad_entity_hide (G->self);
@@ -677,8 +664,7 @@ void ad_item_touch ()
 // ad/ad_items.qc:355
 void ad_item_restore ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_restore);
+	QCPP_FN (ad_item_restore);
 	const Ent self = game::self ();
 	if (qc::VR_AD_BackpackRestore () != 0.0f)
 	{
@@ -745,8 +731,7 @@ void ad_item_restore ()
 // ad/ad_items.qc:404
 void ad_item_delay ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_delay);
+	QCPP_FN (ad_item_delay);
 	if (E (G->self)->ad_touchedvoid != 0.0f)
 	{
 		qc::ad_entity_hide (G->self);
@@ -832,8 +817,7 @@ void ad_item_delay ()
 // ad/ad_items.qc:494
 void ad_item_on ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_on);
+	QCPP_FN (ad_item_on);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -869,8 +853,7 @@ void ad_item_on ()
 // ad/ad_items.qc:522
 void ad_item_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_off);
+	QCPP_FN (ad_item_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -891,8 +874,7 @@ void ad_item_off (Ent self)
 // ad/ad_items.qc:541
 void ad_item_estate_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_estate_setup);
+	QCPP_FN (ad_item_estate_setup);
 	if (self->use == game::Fn (fnum::ad_SUB_regen))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_SUB_regen));
@@ -910,8 +892,7 @@ void ad_item_estate_setup (Ent self)
 // ad/ad_items.qc:554
 void ad_item_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_start);
+	QCPP_FN (ad_item_start);
 	const Ent self = game::self ();
 	// Save origin
 	self.set (&qfields::oldorigin, self->origin);
@@ -966,8 +947,7 @@ void ad_item_start ()
 // ad/ad_items.qc:606
 float ad_health_pickupcondition (Ent ad_hpplayer, Ent ad_hpitem)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_health_pickupcondition);
+	QCPP_FN (ad_health_pickupcondition);
 	if (E (ad_hpplayer)->health <= 0.0f)
 	{
 		return 1.0f;
@@ -990,8 +970,7 @@ float ad_health_pickupcondition (Ent ad_hpplayer, Ent ad_hpitem)
 // ad/ad_items.qc:629
 float ad_T_Heal (Ent ad_targ, float ad_t_healamount, float ad_ignore)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_T_Heal);
+	QCPP_FN (ad_T_Heal);
 	if (E (ad_targ)->health <= 0.0f)
 	{
 		return 0.0f;
@@ -1016,8 +995,7 @@ float ad_T_Heal (Ent ad_targ, float ad_t_healamount, float ad_ignore)
 // ad/ad_items.qc:644
 void ad_health_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_health_touch);
+	QCPP_FN (ad_health_touch);
 	float t0;
 	int ad_s;
 	if (E (G->self)->ad_classtype == qk::ad_CT_HEALMEGA)
@@ -1066,8 +1044,7 @@ s498652:
 // ad/ad_items.qc:711
 void ad_item_health ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_health);
+	QCPP_FN (ad_item_health);
 	if (qc::ad_health_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -1176,8 +1153,7 @@ void ad_item_health ()
 // ad/ad_items.qc:827
 void ad_item_healthvial ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_healthvial);
+	QCPP_FN (ad_item_healthvial);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_classtype, qk::ad_CT_HEALVIAL);
 	self.set (&qfields::ad_respawn_effect, 1.0f);
@@ -1207,16 +1183,14 @@ void ad_item_healthvial ()
 // ad/ad_items.qc:853
 void ad_item_healthgem ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_healthgem);
+	QCPP_FN (ad_item_healthgem);
 	qc::ad_item_healthvial ();
 }
 
 // ad/ad_items.qc:859
 float ad_armor_pickupcondition (Ent ad_armplayer, Ent ad_armitem)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_armor_pickupcondition);
+	QCPP_FN (ad_armor_pickupcondition);
 	float ad_arm1 = E (ad_armplayer)->armortype * E (ad_armplayer)->armorvalue;
 	float ad_arm2 = E (ad_armitem)->armortype * E (ad_armitem)->armorvalue;
 	if (ad_arm1 >= ad_arm2)
@@ -1229,8 +1203,7 @@ float ad_armor_pickupcondition (Ent ad_armplayer, Ent ad_armitem)
 // ad/ad_items.qc:871
 void ad_armor_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_armor_touch);
+	QCPP_FN (ad_armor_touch);
 	if (qc::ad_armor_pickupcondition (G->other, G->self) != 0.0f)
 	{
 		return;
@@ -1262,8 +1235,7 @@ void ad_armor_touch ()
 // ad/ad_items.qc:901
 void ad_item_armor_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_armor_setup);
+	QCPP_FN (ad_item_armor_setup);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_classgroup, qk::ad_CG_ARMOR);
 	self.set (&qfields::ad_part_active, qk::ad_PARTICLE_STYLE_ARMOR);
@@ -1282,8 +1254,7 @@ void ad_item_armor_setup ()
 // ad/ad_items.qc:937
 void ad_item_armor1 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_armor1);
+	QCPP_FN (ad_item_armor1);
 	if (qc::ad_armour_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -1319,8 +1290,7 @@ void ad_item_armor1 ()
 // ad/ad_items.qc:981
 void ad_item_armor2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_armor2);
+	QCPP_FN (ad_item_armor2);
 	if (qc::ad_armour_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -1369,8 +1339,7 @@ void ad_item_armor2 ()
 // ad/ad_items.qc:1035
 void ad_item_armorInv ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_armorInv);
+	QCPP_FN (ad_item_armorInv);
 	if (qc::ad_armour_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -1406,8 +1375,7 @@ void ad_item_armorInv ()
 // ad/ad_items.qc:1060
 float ad_DM_RankForWeapon (float ad_w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DM_RankForWeapon);
+	QCPP_FN (ad_DM_RankForWeapon);
 	if (ad_w == qk::IT_LIGHTNING)
 	{
 		return 1.0f;
@@ -1451,8 +1419,7 @@ void ad_DM_Weapon (Ent self, float, float ad_new)
 // ad/ad_items.qc:1083
 void ad_bound_other_ammo (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bound_other_ammo);
+	QCPP_FN (ad_bound_other_ammo);
 	if (E (ad_targ)->ammo_shells > qk::ad_AMMO_MAXSHELLS)
 	{
 		ad_targ.set (&qfields::ammo_shells, qk::ad_AMMO_MAXSHELLS);
@@ -1474,8 +1441,7 @@ void ad_bound_other_ammo (Ent ad_targ)
 // ad/ad_items.qc:1092
 void ad_weapon_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_touch);
+	QCPP_FN (ad_weapon_touch);
 	float ad_pickupammo;
 	if (qc::VR_AD_WeaponTouch (game::self ()) != 0.0f)
 	{
@@ -1898,8 +1864,7 @@ void ad_weapon_touch ()
 // ad/ad_items.qc:1344
 void ad_weapon_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_start);
+	QCPP_FN (ad_weapon_start);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_classgroup, qk::ad_CG_WEAPON);
 	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_weapon_touch));
@@ -1917,8 +1882,7 @@ void ad_weapon_start ()
 // ad/ad_items.qc:1376
 void ad_weapon_upgrade_axe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_upgrade_axe);
+	QCPP_FN (ad_weapon_upgrade_axe);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -1944,8 +1908,7 @@ void ad_weapon_upgrade_axe ()
 // ad/ad_items.qc:1410
 void ad_weapon_upgrade_ghook ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_upgrade_ghook);
+	QCPP_FN (ad_weapon_upgrade_ghook);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -1974,8 +1937,7 @@ void ad_weapon_upgrade_ghook ()
 // ad/ad_items.qc:1448
 void ad_weapon_upgrade_ssg ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_upgrade_ssg);
+	QCPP_FN (ad_weapon_upgrade_ssg);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -2007,8 +1969,7 @@ void ad_weapon_upgrade_ssg ()
 // ad/ad_items.qc:1486
 void ad_weapon_upgrade_lg ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_upgrade_lg);
+	QCPP_FN (ad_weapon_upgrade_lg);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -2040,8 +2001,7 @@ void ad_weapon_upgrade_lg ()
 // ad/ad_items.qc:1524
 void ad_weapon_axe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_axe);
+	QCPP_FN (ad_weapon_axe);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -2062,8 +2022,7 @@ void ad_weapon_axe ()
 // ad/ad_items.qc:1559
 void ad_weapon_shotgun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_shotgun);
+	QCPP_FN (ad_weapon_shotgun);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -2091,8 +2050,7 @@ void ad_weapon_shotgun ()
 // ad/ad_items.qc:1596
 void ad_weapon_supershotgun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_supershotgun);
+	QCPP_FN (ad_weapon_supershotgun);
 	const Ent self = game::self ();
 	if (QCPP_SEQ (E (G->world)->model, qstr::maps_end_bsp))
 	{
@@ -2133,8 +2091,7 @@ void ad_weapon_supershotgun ()
 // ad/ad_items.qc:1646
 void ad_weapon_nailgun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_nailgun);
+	QCPP_FN (ad_weapon_nailgun);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -2162,8 +2119,7 @@ void ad_weapon_nailgun ()
 // ad/ad_items.qc:1683
 void ad_weapon_supernailgun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_supernailgun);
+	QCPP_FN (ad_weapon_supernailgun);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -2191,8 +2147,7 @@ void ad_weapon_supernailgun ()
 // ad/ad_items.qc:1720
 void ad_weapon_grenadelauncher ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_grenadelauncher);
+	QCPP_FN (ad_weapon_grenadelauncher);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -2220,8 +2175,7 @@ void ad_weapon_grenadelauncher ()
 // ad/ad_items.qc:1757
 void ad_weapon_rocketlauncher ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_rocketlauncher);
+	QCPP_FN (ad_weapon_rocketlauncher);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -2249,8 +2203,7 @@ void ad_weapon_rocketlauncher ()
 // ad/ad_items.qc:1794
 void ad_weapon_lightning ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_lightning);
+	QCPP_FN (ad_weapon_lightning);
 	const Ent self = game::self ();
 	if (QCPP_SEQ (E (G->world)->model, qstr::maps_end_bsp))
 	{
@@ -2289,8 +2242,7 @@ void ad_weapon_lightning ()
 // ad/ad_items.qc:1824
 float ad_ammo_pickupcondition (Ent ad_ammoplayer, Ent ad_ammoitem)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammo_pickupcondition);
+	QCPP_FN (ad_ammo_pickupcondition);
 	if (E (ad_ammoitem)->ad_classtype == qk::ad_CT_AMMOSHELLS)
 	{
 		if (E (ad_ammoplayer)->ammo_shells >= qk::ad_AMMO_MAXSHELLS)
@@ -2329,8 +2281,7 @@ float ad_ammo_pickupcondition (Ent ad_ammoplayer, Ent ad_ammoitem)
 // ad/ad_items.qc:1847
 void ad_ammo_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammo_touch);
+	QCPP_FN (ad_ammo_touch);
 	// QVR: Melee Only, no rounds (vr_run_meleeonly.qc)
 	if (qc::VR_Run_RefusesEnt (G->self) != 0.0f)
 	{
@@ -2388,8 +2339,7 @@ void ad_ammo_touch ()
 // ad/ad_items.qc:1908
 void ad_item_ammo_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_ammo_setup);
+	QCPP_FN (ad_item_ammo_setup);
 	const Ent self = game::self ();
 	self.set (&qfields::frame, 0.0f);
 	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_ammo_touch));
@@ -2435,8 +2385,7 @@ void ad_item_ammo_setup ()
 // ad/ad_items.qc:1985
 void ad_item_shells ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_shells);
+	QCPP_FN (ad_item_shells);
 	const Ent self = game::self ();
 	if (qc::ad_ammo_checkrandomizer (self) == 1.0f)
 	{
@@ -2503,8 +2452,7 @@ void ad_item_shells ()
 // ad/ad_items.qc:2052
 void ad_item_spikes ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_spikes);
+	QCPP_FN (ad_item_spikes);
 	const Ent self = game::self ();
 	if (qc::ad_ammo_checkrandomizer (self) == 1.0f)
 	{
@@ -2571,8 +2519,7 @@ void ad_item_spikes ()
 // ad/ad_items.qc:2118
 void ad_item_rockets ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_rockets);
+	QCPP_FN (ad_item_rockets);
 	const Ent self = game::self ();
 	if (qc::ad_ammo_checkrandomizer (self) == 1.0f)
 	{
@@ -2619,8 +2566,7 @@ void ad_item_rockets ()
 // ad/ad_items.qc:2170
 void ad_item_cells ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_cells);
+	QCPP_FN (ad_item_cells);
 	const Ent self = game::self ();
 	if (qc::ad_ammo_checkrandomizer (self) == 1.0f)
 	{
@@ -2667,8 +2613,7 @@ void ad_item_cells ()
 // ad/ad_items.qc:2220
 void ad_item_plasma ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_plasma);
+	QCPP_FN (ad_item_plasma);
 	const Ent self = game::self ();
 	if (qc::ad_ammo_checkrandomizer (self) == 1.0f)
 	{
@@ -2723,8 +2668,7 @@ void ad_item_plasma ()
 // ad/ad_items.qc:2254
 void ad_key_touchbindmsg (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_key_touchbindmsg);
+	QCPP_FN (ad_key_touchbindmsg);
 	qc::sound (Ent (QI (self->enemy.bits ())), qk::CHAN_VOICE, Str (G->ad_SOUND_TALK), 1.0f, qk::ATTN_NORM);
 	qc::ad_centerprint (Ent (QI (self->enemy.bits ())), qstr::press_i_key_to_open_inventory);
 }
@@ -2732,8 +2676,7 @@ void ad_key_touchbindmsg (Ent self)
 // ad/ad_items.qc:2261
 float ad_key_pickupcondition (Ent ad_keyplayer, Ent ad_keyitem)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_key_pickupcondition);
+	QCPP_FN (ad_key_pickupcondition);
 	if (E (ad_keyitem)->ad_classtype == qk::ad_CT_CUSTOMKEY)
 	{
 		if ((float)((int)E (ad_keyplayer)->ad_moditems & (int)E (ad_keyitem)->ad_moditems) != 0.0f)
@@ -2752,8 +2695,7 @@ float ad_key_pickupcondition (Ent ad_keyplayer, Ent ad_keyitem)
 // ad/ad_items.qc:2275
 void ad_key_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_key_touch);
+	QCPP_FN (ad_key_touch);
 	if (qc::ad_key_pickupcondition (G->other, G->self) != 0.0f)
 	{
 		return;
@@ -2830,8 +2772,7 @@ void ad_key_touch ()
 // ad/ad_items.qc:2346
 void ad_key_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_key_setup);
+	QCPP_FN (ad_key_setup);
 	const Ent self = game::self ();
 	if (QCPP_SEQ (self->noise, qstr::empty))
 	{
@@ -2864,8 +2805,7 @@ void ad_key_setup ()
 // ad/ad_items.qc:2387
 void ad_item_key1 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_key1);
+	QCPP_FN (ad_item_key1);
 	const Ent self = game::self ();
 	if (!QI (self->worldtype))
 	{
@@ -2922,8 +2862,7 @@ void ad_item_key1 ()
 // ad/ad_items.qc:2438
 void ad_item_key2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_key2);
+	QCPP_FN (ad_item_key2);
 	const Ent self = game::self ();
 	if (!QI (self->worldtype))
 	{
@@ -2980,8 +2919,7 @@ void ad_item_key2 ()
 // ad/ad_items.qc:2495
 void ad_item_keyx ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_keyx);
+	QCPP_FN (ad_item_keyx);
 	const Ent self = game::self ();
 	if (!QI (self->worldtype))
 	{
@@ -3091,8 +3029,7 @@ void ad_item_keyx ()
 // ad/ad_items.qc:2589
 void ad_item_custom_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_custom_touch);
+	QCPP_FN (ad_item_custom_touch);
 	qc::sprint (G->other, qstr::you_got_the);
 	qc::sprint (G->other, Str (QI (E (G->self)->netname.bits ())));
 	qc::sprint (G->other, qstr::nl_3);
@@ -3129,8 +3066,7 @@ void ad_item_custom_touch ()
 // ad/ad_items.qc:2628
 void ad_item_custom ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_custom);
+	QCPP_FN (ad_item_custom);
 	const Ent self = game::self ();
 	if (QCPP_SEQ (self->mdl, qstr::empty))
 	{
@@ -3198,8 +3134,7 @@ void ad_item_custom ()
 // ad/ad_items.qc:2691
 float ad_sigil_pickupcondition (Ent ad_sigilitem)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sigil_pickupcondition);
+	QCPP_FN (ad_sigil_pickupcondition);
 	if (qc::ad_query_configflag (E (ad_sigilitem)->ad_customkey) != 0.0f)
 	{
 		return 1.0f;
@@ -3210,8 +3145,7 @@ float ad_sigil_pickupcondition (Ent ad_sigilitem)
 // ad/ad_items.qc:2698
 void ad_sigil_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sigil_touch);
+	QCPP_FN (ad_sigil_touch);
 	if (qc::ad_sigil_pickupcondition (G->self) != 0.0f)
 	{
 		return;
@@ -3241,8 +3175,7 @@ void ad_sigil_touch ()
 // ad/ad_items.qc:2730
 void ad_item_sigil ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_sigil);
+	QCPP_FN (ad_item_sigil);
 	const Ent self = game::self ();
 	if (!QI (self->spawnflags))
 	{
@@ -3313,8 +3246,7 @@ void ad_item_sigil ()
 // ad/ad_items.qc:2799
 void ad_tomeofpower_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tomeofpower_touch);
+	QCPP_FN (ad_tomeofpower_touch);
 	const Ent self = game::self ();
 	qc::sprint (G->other, qstr::you_got_the);
 	qc::sprint (G->other, self->netname);
@@ -3336,8 +3268,7 @@ void ad_tomeofpower_touch ()
 // ad/ad_items.qc:2819
 void ad_item_artifact_tomeofpower ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_tomeofpower);
+	QCPP_FN (ad_item_artifact_tomeofpower);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -3367,8 +3298,7 @@ void ad_item_artifact_tomeofpower ()
 // ad/ad_items.qc:2847
 void ad_artifact_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_artifact_touch);
+	QCPP_FN (ad_artifact_touch);
 	if (E (G->self)->ad_classtype == qk::ad_CT_ARTINVS)
 	{
 		G->other.set (&qfields::ad_invisible_time, 1.0f);
@@ -3594,8 +3524,7 @@ void ad_artifact_touch ()
 // ad/ad_items.qc:2999
 void ad_artifact_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_artifact_setup);
+	QCPP_FN (ad_artifact_setup);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_artifact_touch));
 	self.set (&qfields::ad_classgroup, qk::ad_CG_ARTIFACT);
@@ -3631,8 +3560,7 @@ void ad_artifact_setup ()
 // ad/ad_items.qc:3050
 void ad_item_artifact_envirosuit ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_envirosuit);
+	QCPP_FN (ad_item_artifact_envirosuit);
 	if (qc::ad_artifact_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -3669,8 +3597,7 @@ void ad_item_artifact_envirosuit ()
 // ad/ad_items.qc:3098
 void ad_item_artifact_invisibility ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_invisibility);
+	QCPP_FN (ad_item_artifact_invisibility);
 	if (qc::ad_artifact_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -3706,8 +3633,7 @@ void ad_item_artifact_invisibility ()
 // ad/ad_items.qc:3146
 void ad_item_artifact_invulnerability ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_invulnerability);
+	QCPP_FN (ad_item_artifact_invulnerability);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -3740,8 +3666,7 @@ void ad_item_artifact_invulnerability ()
 // ad/ad_items.qc:3190
 void ad_item_artifact_super_damage ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_super_damage);
+	QCPP_FN (ad_item_artifact_super_damage);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -3774,8 +3699,7 @@ void ad_item_artifact_super_damage ()
 // ad/ad_items.qc:3234
 void ad_item_artifact_sharp_shooter ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_sharp_shooter);
+	QCPP_FN (ad_item_artifact_sharp_shooter);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -3809,8 +3733,7 @@ void ad_item_artifact_sharp_shooter ()
 // ad/ad_items.qc:3277
 void ad_item_artifact_nail_piercer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_nail_piercer);
+	QCPP_FN (ad_item_artifact_nail_piercer);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -3844,8 +3767,7 @@ void ad_item_artifact_nail_piercer ()
 // ad/ad_items.qc:3325
 void ad_item_artifact_airtank ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_airtank);
+	QCPP_FN (ad_item_artifact_airtank);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -3911,8 +3833,7 @@ void ad_item_artifact_wetsuit ()
 // ad/ad_items.qc:3390
 void ad_item_artifact_lavashield ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_lavashield);
+	QCPP_FN (ad_item_artifact_lavashield);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -3958,8 +3879,7 @@ void ad_item_artifact_lavashield ()
 // ad/ad_items.qc:3442
 void ad_item_artifact_blastbelt ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_blastbelt);
+	QCPP_FN (ad_item_artifact_blastbelt);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -4005,8 +3925,7 @@ void ad_item_artifact_blastbelt ()
 // ad/ad_items.qc:3498
 void ad_item_artifact_jumpboots ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_jumpboots);
+	QCPP_FN (ad_item_artifact_jumpboots);
 	const Ent self = game::self ();
 	qc::ad_item_debugcustomdl (self);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -4074,8 +3993,7 @@ void ad_item_artifact_jumpboots ()
 // ad/ad_items.qc:3544
 float ad_BackpackText (Ent ad_backent, Str ad_backtext1, Str ad_backtext2, float ad_backcomma)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BackpackText);
+	QCPP_FN (ad_BackpackText);
 	if (ad_backcomma > 0.0f)
 	{
 		qc::sprint (ad_backent, qstr::comma_space);
@@ -4094,8 +4012,7 @@ float ad_BackpackText (Ent ad_backent, Str ad_backtext1, Str ad_backtext2, float
 // ad/ad_items.qc:3553
 void ad_BackpackTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BackpackTouch);
+	QCPP_FN (ad_BackpackTouch);
 	float ad_pickupweapon;
 	int ad_s;
 	// QVR: Melee Only, its rounds left in it (vr_run_meleeonly.qc)
@@ -4495,8 +4412,7 @@ void ad_BackpackTouch ()
 // ad/ad_items.qc:3860
 void ad_DropBackpack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DropBackpack);
+	QCPP_FN (ad_DropBackpack);
 	const Ent self = game::self ();
 	if (self->ad_classtype != qk::ad_CT_PLAYER)
 	{
@@ -4685,8 +4601,7 @@ void ad_DropBackpack ()
 // ad/ad_items.qc:4041
 void ad_item_backpack_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_backpack_setup);
+	QCPP_FN (ad_item_backpack_setup);
 	const Ent self = game::self ();
 	self.set (&qfields::netname, qstr::empty);
 	self.set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 12.0f));
@@ -4766,8 +4681,7 @@ void ad_item_backpack_setup ()
 // ad/ad_items.qc:4092
 void ad_item_backpack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_backpack);
+	QCPP_FN (ad_item_backpack);
 	self.set (&qfields::mdl, game::Str (G->ad_MODEL_BACKPACK));
 	bi::precache_model (self->mdl);
 	if (QCPP_SEQ (self->noise, qstr::empty))
@@ -4819,8 +4733,7 @@ void ad_item_backpack (Ent self)
 // ad/ad_items.qc:4126
 void ad_item_backpack_armour (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_backpack_armour);
+	QCPP_FN (ad_item_backpack_armour);
 	if (QCPP_SEQ (self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, qstr::items_backpack_armour_wav);
@@ -4885,8 +4798,7 @@ void ad_item_backpack_armour (Ent self)
 // ad/ad_items.qc:4163
 void ad_DropHealthpack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DropHealthpack);
+	QCPP_FN (ad_DropHealthpack);
 	if (G->ad_healthcache <= 0.0f)
 	{
 		return;
@@ -4956,8 +4868,7 @@ void ad_DropHealthpack (Ent self)
 // ad/ad_items.qc:4239
 void ad_CacheHealthpacks ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CacheHealthpacks);
+	QCPP_FN (ad_CacheHealthpacks);
 	if (G->ad_healthcache != 0.0f)
 	{
 		return;
@@ -4974,40 +4885,35 @@ void ad_CacheHealthpacks ()
 // ad/ad_items.qc:4262
 void ad_weapon_hammer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_hammer);
+	QCPP_FN (ad_weapon_hammer);
 	qc::ad_weapon_upgrade_axe ();
 }
 
 // ad/ad_items.qc:4265
 void ad_weapon_plasmagun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_plasmagun);
+	QCPP_FN (ad_weapon_plasmagun);
 	qc::ad_weapon_upgrade_lg ();
 }
 
 // ad/ad_items.qc:4268
 void ad_weapon_bomb (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_weapon_bomb);
+	QCPP_FN (ad_weapon_bomb);
 	bi::remove (self);
 }
 
 // ad/ad_items.qc:4271
 void ad_item_artifact_trinity ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_trinity);
+	QCPP_FN (ad_item_artifact_trinity);
 	qc::ad_item_artifact_nail_piercer ();
 }
 
 // ad/ad_items.qc:4274
 void ad_item_artifact_cross ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_artifact_cross);
+	QCPP_FN (ad_item_artifact_cross);
 	qc::ad_item_artifact_blastbelt ();
 }
 } // namespace qc

@@ -85,7 +85,6 @@ constexpr game::StrImm trying_to_place_on_ceiling_no {68036}; // "......... Tryi
 constexpr game::StrImm using_armor_on_monsters_use_health {68091}; // ".......... Using armor on monsters, use health key instea..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -95,8 +94,7 @@ namespace qc
 // ad/ad_monsters.qc:51
 void ad_monster_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_use);
+	QCPP_FN (ad_monster_use);
 	if (E (G->self)->enemy)
 	{
 		return;
@@ -157,8 +155,7 @@ void ad_monster_use ()
 // ad/ad_monsters.qc:104
 void ad_monster_liquid_check ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_liquid_check);
+	QCPP_FN (ad_monster_liquid_check);
 	float ad_monster_dmg;
 	if (E (G->self)->ad_no_liquiddmg != 0.0f)
 	{
@@ -229,8 +226,7 @@ void ad_monster_liquid_check ()
 // ad/ad_monsters.qc:162
 void ad_monster_idle_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_idle_sound);
+	QCPP_FN (ad_monster_idle_sound);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_MONSTER)))
 	{
 		return;
@@ -296,8 +292,7 @@ void ad_monster_idle_sound (Ent self)
 // ad/ad_monsters.qc:196
 void ad_monster_sightsound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_sightsound);
+	QCPP_FN (ad_monster_sightsound);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_MONSTER)))
 	{
 		return;
@@ -379,8 +374,7 @@ void ad_monster_sightsound (Ent self)
 // ad/ad_monsters.qc:241
 void ad_monster_footstep (Ent self, float ad_altfoot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_footstep);
+	QCPP_FN (ad_monster_footstep);
 	float ad_footstep, ad_footstepnext, ad_footvol;
 	int ad_footstepwav;
 	// Default(0) = ON
@@ -654,8 +648,7 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 // ad/ad_monsters.qc:376
 void ad_monster_death_precheck ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_death_precheck);
+	QCPP_FN (ad_monster_death_precheck);
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		if (E (E (G->self)->owner)->ad_minion_active != 0.0f)
@@ -678,8 +671,7 @@ void ad_monster_death_precheck ()
 // ad/ad_monsters.qc:392
 void ad_monster_fade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_fade);
+	QCPP_FN (ad_monster_fade);
 	self.set (&qfields::height, 0.0f);
 	self.set (&qfields::think, game::Fn (fnum::ad_model_fade));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -689,8 +681,7 @@ void ad_monster_fade (Ent self)
 // ad/ad_monsters.qc:402
 void ad_monster_death_postcheck (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_death_postcheck);
+	QCPP_FN (ad_monster_death_postcheck);
 	float ad_bodytimer;
 	// Body is dead, no human death noise
 	self.set (&qfields::ad_blockudeath, 1.0f);
@@ -725,8 +716,7 @@ void ad_monster_death_postcheck (Ent self)
 // ad/ad_monsters.qc:429
 void ad_monster_deadbody_check (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_deadbody_check);
+	QCPP_FN (ad_monster_deadbody_check);
 	if (self->ad_pain_finished < G->time)
 	{
 		qc::ad_monster_fade (self);
@@ -765,8 +755,7 @@ void ad_monster_deadbody_check (Ent self)
 // ad/ad_monsters.qc:469
 void ad_monster_death_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_death_use);
+	QCPP_FN (ad_monster_death_use);
 	const Ent self = game::self ();
 	if ((float)((int)self->flags & (int)qk::FL_FLY) != 0.0f)
 	{
@@ -795,8 +784,7 @@ void ad_monster_death_use ()
 // ad/ad_monsters.qc:496
 void ad_monster_remove_kill (Ent ad_targ, float ad_deathfunc, float ad_gibdeath)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_remove_kill);
+	QCPP_FN (ad_monster_remove_kill);
 	game::dprint (qstr::dot_dot_dot_dot_dot_dot_2, E (ad_targ)->classname, qstr::dropped_dead_nl);
 	if ((float)((int)E (ad_targ)->spawnflags & (int)qk::ad_MON_POINT_KNIGHT) && (E (ad_targ)->health > 0.0f))
 	{
@@ -859,8 +847,7 @@ void ad_monster_remove_kill (Ent ad_targ, float ad_deathfunc, float ad_gibdeath)
 // ad/ad_monsters.qc:564
 void ad_monster_pain_check (Ent self, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_pain_check);
+	QCPP_FN (ad_monster_pain_check);
 	// Reset pain check
 	self.set (&qfields::ad_pain_check, 0.0f);
 	if (self->health < 1.0f)
@@ -904,8 +891,7 @@ void ad_monster_pain_check (Ent self, Ent ad_attacker, float ad_damage)
 // ad/ad_monsters.qc:589
 void ad_monster_targets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_targets);
+	QCPP_FN (ad_monster_targets);
 	float t1;
 	int t0;
 	self.set (&qfields::ad_movetarget, G->world);
@@ -1002,8 +988,7 @@ s496677:
 // ad/ad_monsters.qc:656
 void ad_monster_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_spawn);
+	QCPP_FN (ad_monster_spawn);
 	if (E (G->self)->ad_spawnnotelefrag > 0.0f)
 	{
 		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
@@ -1406,8 +1391,7 @@ void ad_monster_spawn ()
 // ad/ad_monsters.qc:1037
 void ad_monster_spawndelay (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_spawndelay);
+	QCPP_FN (ad_monster_spawndelay);
 	self.set (&qfields::think, game::Fn (fnum::ad_monster_spawn));
 	self.set (&qfields::nextthink, G->time + self->ad_spawndelay);
 }
@@ -1415,8 +1399,7 @@ void ad_monster_spawndelay (Ent self)
 // ad/ad_monsters.qc:1046
 void ad_monster_bbox (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_bbox);
+	QCPP_FN (ad_monster_bbox);
 	if (self->ad_bboxtype == qk::ad_BBOX_CUSTOM)
 	{
 		return;
@@ -1536,8 +1519,7 @@ void ad_monster_bbox (Ent self)
 // ad/ad_monsters.qc:1109
 float ad_monster_checkspawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_checkspawn);
+	QCPP_FN (ad_monster_checkspawn);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);
@@ -1562,8 +1544,7 @@ float ad_monster_checkspawn (Ent self)
 // ad/ad_monsters.qc:1128
 void ad_monster_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_start);
+	QCPP_FN (ad_monster_start);
 	const Ent self = game::self ();
 	qc::VR_AD_MonsterSetup ();
 	// Always reset this flag
@@ -1659,24 +1640,21 @@ void ad_monster_start ()
 // ad/ad_monsters.qc:1218
 void ad_walkmonster_start_go (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_walkmonster_start_go);
+	QCPP_FN (ad_walkmonster_start_go);
 	bi::remove (self);
 }
 
 // ad/ad_monsters.qc:1219
 void ad_flymonster_start_go (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_flymonster_start_go);
+	QCPP_FN (ad_flymonster_start_go);
 	bi::remove (self);
 }
 
 // ad/ad_monsters.qc:1220
 void ad_swimmonster_start_go (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swimmonster_start_go);
+	QCPP_FN (ad_swimmonster_start_go);
 	bi::remove (self);
 }
 } // namespace qc

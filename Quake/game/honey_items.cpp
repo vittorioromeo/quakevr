@@ -37,7 +37,6 @@ constexpr game::StrImm misc_secret_wav {56845}; // "misc/secret.wav"
 constexpr game::StrImm player {53483}; // "player"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -47,8 +46,7 @@ namespace qc
 // honey_items.qc:5
 void itemTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::itemTouch);
+	QCPP_FN (itemTouch);
 	if (qc::MG1_Campaign () && QCPP_SEQ (E (G->self)->classname, qstr::item_sigil))
 	{
 		qc::MG1_sigil_touch ();
@@ -111,8 +109,7 @@ void itemTouch ()
 // honey_items.qc:61
 void item_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_spawn);
+	QCPP_FN (item_spawn);
 	float ternary;
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::model, self->mdl);
@@ -143,8 +140,7 @@ void item_spawn (Ent self)
 // honey_items.qc:82
 void item_unspawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_unspawn);
+	QCPP_FN (item_unspawn);
 	// so it can be restored on respawn
 	self.set (&qfields::mdl, self->model);
 	self.set (&qfields::th_pain, game::Fn (qc::asPainFn (QI (self->handtouch.bits ()))));

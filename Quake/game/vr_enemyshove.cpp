@@ -60,7 +60,6 @@ constexpr game::StrImm staggered {55917}; // "staggered"
 constexpr game::StrImm vr_shove_wav {54567}; // "vr/shove.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 // syshands2 (2026-12-04; part A Armed 10): a shover's kind, its .vr_eshove_kind (set where its th_vrshove is: the
@@ -76,8 +75,7 @@ namespace qc
 // vr_enemyshove.qc:44
 float VR_EnemyShove_Ready (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Ready);
+	QCPP_FN (VR_EnemyShove_Ready);
 	// (time >= m.pain_finished || m.vr_eshove_kind == VR_ESHOVE_VORE) && !m.charmed;
 	return (E (m)->health > 0.0f) && (E (m)->movetype == qk::MOVETYPE_STEP) &&
 	       (float)((int)E (m)->flags & (int)qk::FL_ONGROUND) && (E (m)->vr_shove == G->world) &&
@@ -87,8 +85,7 @@ float VR_EnemyShove_Ready (Ent m)
 // vr_enemyshove.qc:52
 float VR_EnemyShove_Reach (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Reach);
+	QCPP_FN (VR_EnemyShove_Reach);
 	float radius = qbi::max_ (qbi::fabs (E (m)->mins.x), qbi::fabs (E (m)->maxs.x));
 	radius = qbi::max_ (radius, qbi::max_ (qbi::fabs (E (m)->mins.y), qbi::fabs (E (m)->maxs.y)));
 	// if(m.vr_eshove_kind == VR_ESHOVE_VORE)
@@ -111,8 +108,7 @@ float VR_EnemyShove_Reach (Ent m)
 // vr_enemyshove.qc:67
 Ent VR_EnemyShove_Target (Ent self, Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Target);
+	QCPP_FN (VR_EnemyShove_Target);
 	float t90;
 	float reach = qc::VR_EnemyShove_Reach (m);
 	int best = G->world.ofs ();
@@ -142,8 +138,7 @@ Ent VR_EnemyShove_Target (Ent self, Ent m)
 // vr_enemyshove.qc:95
 void VR_EnemyShove_Play ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Play);
+	QCPP_FN (VR_EnemyShove_Play);
 	if (E (G->self)->vr_ag != 0.0f)
 	{
 		qc::VR_AGP_Shove ();
@@ -162,8 +157,7 @@ bool VR_EnemyShove_Can (Ent m)
 // vr_enemyshove.qc:105
 float VR_EnemyShove_Check ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Check);
+	QCPP_FN (VR_EnemyShove_Check);
 	int ternary;
 	G->vr_eshove_holdfire = 0.0f;
 	float t0 = E (G->self)->vr_ag;
@@ -293,8 +287,7 @@ void VR_EnemyShove_Blow ()
 // vr_enemyshove.qc:192
 void VR_EnemyShove_Push (Ent p, glm::vec3 xDir, float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Push);
+	QCPP_FN (VR_EnemyShove_Push);
 	xDir.z = 0.0f;
 	xDir = qbi::normalize (xDir);
 	if ((xDist <= 0.0f) || qveq (xDir, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -311,8 +304,7 @@ void VR_EnemyShove_Push (Ent p, glm::vec3 xDir, float xDist)
 // vr_enemyshove.qc:209
 void VR_EnemyShove_PlayerFrame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_PlayerFrame);
+	QCPP_FN (VR_EnemyShove_PlayerFrame);
 	if (self->vr_eshove_speed <= 0.0f)
 	{
 		return;
@@ -337,8 +329,7 @@ void VR_EnemyShove_PlayerFrame (Ent self)
 // vr_enemyshove.qc:233
 void VR_EnemyShove_Hit ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Hit);
+	QCPP_FN (VR_EnemyShove_Hit);
 	int p = E (G->self)->vr_eshove_target.ofs ();
 	game::self ().set (&qfields::vr_eshove_target, G->world);
 	if ((p == G->world.ofs ()) || (E (p)->health <= 0.0f) || !E (p)->takedamage)

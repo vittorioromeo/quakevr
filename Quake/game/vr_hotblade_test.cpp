@@ -69,7 +69,6 @@ constexpr game::StrImm vr_mock_hand_to_off_by {58677}; // "vr_mock_hand_to off b
 constexpr game::StrImm water {58674}; // "water"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -79,8 +78,7 @@ namespace qc
 // vr_hotblade_test.qc:7
 glm::vec3 VR_HotBlade_TestTip (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_TestTip);
+	QCPP_FN (VR_HotBlade_TestTip);
 	glm::vec3 v0;
 	int b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	if (E (b)->mh_n <= 0.0f || self->weapon == WID_FIST)
@@ -97,8 +95,7 @@ glm::vec3 VR_HotBlade_TestTip (Ent self)
 // vr_hotblade_test.qc:19
 void VR_HotBlade_TestPut (Ent self, glm::vec3 xTo, game::Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_TestPut);
+	QCPP_FN (VR_HotBlade_TestPut);
 	glm::vec3 tip = qc::VR_HotBlade_TestTip (self);
 	if (qveq (tip, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -114,8 +111,7 @@ void VR_HotBlade_TestPut (Ent self, glm::vec3 xTo, game::Str xWhat)
 // vr_hotblade_test.qc:34
 glm::vec3 VR_HotBlade_TestFlame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_TestFlame);
+	QCPP_FN (VR_HotBlade_TestFlame);
 	float t1 = F (83977); // (read before written on a path: the VM's slot)
 	glm::vec3 tip = qc::VR_HotBlade_TestTip (self);
 	glm::vec3 best = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -162,8 +158,7 @@ glm::vec3 VR_HotBlade_TestFlame (Ent self)
 // vr_hotblade_test.qc:68
 glm::vec3 VR_HotBlade_TestFind (Ent self, float xContents)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_TestFind);
+	QCPP_FN (VR_HotBlade_TestFind);
 	float t1 = F (83977); // (read before written on a path: the VM's slot)
 	glm::vec3 v1;
 	glm::vec3 best = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -208,8 +203,7 @@ glm::vec3 VR_HotBlade_TestFind (Ent self, float xContents)
 // vr_hotblade_test.qc:93
 void VR_HotBlade_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_TestFrame);
+	QCPP_FN (VR_HotBlade_TestFrame);
 	float t5 = F (77561); // (read before written on a path: the VM's slot)
 	float ask, h, nearD, dmg, ternary, bestD, n, wid, m2u, aimD, ternary_77545, t0, t8, t9, t10, t11, t12;
 	int oldSelf, r, m, near_, ternary_77517, t, best, c, w, mon, aim, thrown, ternary_77546;

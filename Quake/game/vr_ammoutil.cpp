@@ -56,8 +56,7 @@ namespace qc
 // vr_ammoutil.qc:9
 float VR_AmmoUtil_AmmoIdToItemId (float xAid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToItemId);
+	QCPP_FN (VR_AmmoUtil_AmmoIdToItemId);
 	if (xAid == qk::AID_SHELLS)
 	{
 		return qk::IID_SHELLS;
@@ -93,8 +92,7 @@ float VR_AmmoUtil_AmmoIdToItemId (float xAid)
 // vr_ammoutil.qc:23
 float VR_AmmoUtil_GetAmmoCountByAmmoId (Ent xEnt, float xAid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_GetAmmoCountByAmmoId);
+	QCPP_FN (VR_AmmoUtil_GetAmmoCountByAmmoId);
 	if (!QI (qc::VR_Pack_AmmoAvailable (xAid)))
 	{
 		return 0.0f;
@@ -134,8 +132,7 @@ float VR_AmmoUtil_GetAmmoCountByAmmoId (Ent xEnt, float xAid)
 // vr_ammoutil.qc:39
 void VR_AmmoUtil_SetAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_SetAmmoCountByAmmoId);
+	QCPP_FN (VR_AmmoUtil_SetAmmoCountByAmmoId);
 	if (!QI (qc::VR_Pack_AmmoAvailable (xAid)))
 	{
 		return;
@@ -181,8 +178,7 @@ void VR_AmmoUtil_SetAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 // vr_ammoutil.qc:54
 void VR_AmmoUtil_AddAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_AddAmmoCountByAmmoId);
+	QCPP_FN (VR_AmmoUtil_AddAmmoCountByAmmoId);
 	if (!QI (qc::VR_Pack_AmmoAvailable (xAid)))
 	{
 		return;
@@ -228,8 +224,7 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 // vr_ammoutil.qc:69
 game::Str VR_AmmoUtil_AmmoIdToItemName (float xAid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToItemName);
+	QCPP_FN (VR_AmmoUtil_AmmoIdToItemName);
 	// if(xAid == AID_SHELLS)        { return ITEM_NAME_SHELLS; }
 	if (xAid == qk::AID_SHELLS)
 	{
@@ -272,8 +267,7 @@ game::Str VR_AmmoUtil_AmmoIdToItemName (float xAid)
 // vr_ammoutil.qc:83
 game::Str VR_AmmoUtil_AmmoIdToNetname (float xAid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToNetname);
+	QCPP_FN (VR_AmmoUtil_AmmoIdToNetname);
 	if (xAid == qk::AID_SHELLS)
 	{
 		return qstr::shells;
@@ -309,8 +303,7 @@ game::Str VR_AmmoUtil_AmmoIdToNetname (float xAid)
 // vr_ammoutil.qc:97
 void VR_AmmoUtil_DelAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoUtil_DelAmmoCountByAmmoId);
+	QCPP_FN (VR_AmmoUtil_DelAmmoCountByAmmoId);
 	qc::VR_AmmoUtil_AddAmmoCountByAmmoId (xEnt, xAid, 0.0f - xValue);
 	if (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (xEnt, xAid) < 0.0f)
 	{
@@ -321,8 +314,7 @@ void VR_AmmoUtil_DelAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 // vr_ammoutil.qc:113
 float VR_MaxAmmo (Ent, float xAid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MaxAmmo);
+	QCPP_FN (VR_MaxAmmo);
 	if (((xAid >= qk::AID_SHELLS) && (xAid <= qk::AID_CELLS)) && qc::MG3_Campaign ())
 	{
 		return qc::MG3_Capacity (xAid);
@@ -337,8 +329,7 @@ float VR_MaxAmmo (Ent, float xAid)
 // vr_ammoutil.qc:122
 float VR_BaseHealth ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BaseHealth);
+	QCPP_FN (VR_BaseHealth);
 	if (G->deathmatch != 0.0f)
 	{
 		return 100.0f;
@@ -367,8 +358,7 @@ float VR_BaseHealth ()
 // vr_ammoutil.qc:131
 float VR_MaxHealth (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MaxHealth);
+	QCPP_FN (VR_MaxHealth);
 	// AD support: AD's Evil skill (vr_ad_player.qc)
 	if (qc::AD_Evil () != 0.0f)
 	{

@@ -93,8 +93,7 @@ namespace qc
 // frikbot/bot.qc:106
 void bot_map_load ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_map_load);
+	QCPP_FN (bot_map_load);
 	if (QCPP_SEQ (G->mapname, qstr::dm1))
 	{
 		qc::map_dm1 ();
@@ -129,8 +128,7 @@ void bot_map_load ()
 // frikbot/bot.qc:344
 void stuffcmd (Ent client, Str s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::stuffcmd);
+	QCPP_FN (stuffcmd);
 	if (E (client)->ishuman == 1.0f)
 	{
 		bi::frik_stuffcmd (client, s.id ());
@@ -152,8 +150,7 @@ void stuffcmd (Ent client, Str s)
 // frikbot/bot.qc:361
 void setspawnparms (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setspawnparms);
+	QCPP_FN (setspawnparms);
 	if (E (e)->ishuman == 1.0f)
 	{
 		bi::frik_setspawnparms (e);
@@ -175,8 +172,7 @@ void setspawnparms (Ent e)
 // frikbot/bot.qc:380
 void sprint (Ent client, Str s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sprint);
+	QCPP_FN (sprint);
 	if (E (client)->ishuman == 1.0f)
 	{
 		bi::frik_sprint (client, s.id ());
@@ -198,8 +194,7 @@ void sprint (Ent client, Str s)
 // frikbot/bot.qc:397
 void centerprint (Ent client, Str s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::centerprint);
+	QCPP_FN (centerprint);
 	if (E (client)->ishuman == 1.0f)
 	{
 		bi::frik_centerprint (client, s.id ());
@@ -221,8 +216,7 @@ void centerprint (Ent client, Str s)
 // frikbot/bot.qc:414
 glm::vec3 aim (Ent e, float sped)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::aim);
+	QCPP_FN (aim);
 	e.set (&qfields::missile_speed, sped);
 	return bi::frik_aim (e.ofs (), sped);
 }
@@ -230,8 +224,7 @@ glm::vec3 aim (Ent e, float sped)
 // frikbot/bot.qc:421
 void bot_heard (Ent e, Str samp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_heard);
+	QCPP_FN (bot_heard);
 	if (QCPP_SEQ (samp, qstr::items_inv3_wav))
 	{
 		return;
@@ -250,8 +243,7 @@ void bot_heard (Ent e, Str samp)
 // frikbot/bot.qc:431
 void sound (Ent e, float chan, Str samp, float vol, float atten)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sound);
+	QCPP_FN (sound);
 	bi::frik_sound (e.ofs (), chan, samp.id (), vol, atten);
 	qc::bot_heard (e, samp);
 }
@@ -259,8 +251,7 @@ void sound (Ent e, float chan, Str samp, float vol, float atten)
 // frikbot/bot.qc:439
 void sound_pitch (Ent e, float chan, Str samp, float vol, float atten, float xPitch)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sound_pitch);
+	QCPP_FN (sound_pitch);
 	bi::frik_sound_pitch (e.ofs (), chan, samp.id (), vol, atten, xPitch);
 	qc::bot_heard (e, samp);
 }
@@ -268,8 +259,7 @@ void sound_pitch (Ent e, float chan, Str samp, float vol, float atten, float xPi
 // frikbot/bot.qc:500
 float botcam (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::botcam);
+	QCPP_FN (botcam);
 	if (QI (QCPP_SNE (self->classname, qstr::botcam)))
 	{
 		return 0.0f;
@@ -309,8 +299,7 @@ float botcam (Ent self)
 // frikbot/bot.qc:535
 void botcam_u ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::botcam_u);
+	QCPP_FN (botcam_u);
 	if (QI (QCPP_SNE (E (G->self)->classname, qstr::botcam)))
 	{
 		game::self ().set (&qfields::enemy, G->player_head);
@@ -357,8 +346,7 @@ void botcam_u ()
 // frikbot/bot.qc:589
 void ClientFixRankings (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ClientFixRankings);
+	QCPP_FN (ClientFixRankings);
 	float t1 = F (86398); // (read before written on a path: the VM's slot)
 	if (self->switch_wallhug > G->time)
 	{
@@ -387,8 +375,7 @@ void ClientFixRankings (Ent self)
 // frikbot/bot.qc:609
 void ClientInRankings ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ClientInRankings);
+	QCPP_FN (ClientInRankings);
 	const Ent self = game::self ();
 	int t1 = I (86398); // (read before written on a path: the VM's slot)
 	float cno = self->colormap - 1.0f;
@@ -431,8 +418,7 @@ void ClientInRankings ()
 // frikbot/bot.qc:644
 void ClientDisconnected (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ClientDisconnected);
+	QCPP_FN (ClientDisconnected);
 	if (G->player_head == self)
 	{
 		G->player_head = self->_next;
@@ -452,8 +438,7 @@ void ClientDisconnected (Ent self)
 // frikbot/bot.qc:663
 float BotPreFrame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotPreFrame);
+	QCPP_FN (BotPreFrame);
 	if (self->b_clientno == -1.0f)
 	{
 		return 1.0f;
@@ -495,8 +480,7 @@ float BotPreFrame (Ent self)
 // frikbot/bot.qc:693
 float BotPostFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotPostFrame);
+	QCPP_FN (BotPostFrame);
 	if (E (G->self)->b_clientno == -1.0f)
 	{
 		return 1.0f;
@@ -520,8 +504,7 @@ float BotPostFrame ()
 // frikbot/bot.qc:722
 void BotSay (Ent self, Str h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotSay);
+	QCPP_FN (BotSay);
 	qc::WriteByte (to::everyone (), 8.0f);
 	qc::WriteByte (to::everyone (), 1.0f);
 	qc::WriteString (to::everyone (), self->netname);
@@ -533,8 +516,7 @@ void BotSay (Ent self, Str h)
 // frikbot/bot.qc:731
 void BotSayInit (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotSayInit);
+	QCPP_FN (BotSayInit);
 	qc::WriteByte (to::everyone (), 8.0f);
 	qc::WriteByte (to::everyone (), 1.0f);
 	qc::WriteString (to::everyone (), self->netname);
@@ -543,8 +525,7 @@ void BotSayInit (Ent self)
 // frikbot/bot.qc:737
 void BotSay2 (Str h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotSay2);
+	QCPP_FN (BotSay2);
 	qc::WriteByte (to::everyone (), 8.0f);
 	qc::WriteByte (to::everyone (), 2.0f);
 	qc::WriteString (to::everyone (), h);
@@ -553,8 +534,7 @@ void BotSay2 (Str h)
 // frikbot/bot.qc:743
 void BotSayTeam (Ent self, Str h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotSayTeam);
+	QCPP_FN (BotSayTeam);
 	if (!QI (G->teamplay))
 	{
 		return;
@@ -581,8 +561,7 @@ void BotSayTeam (Ent self, Str h)
 // frikbot/bot.qc:775
 void BotInit ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotInit);
+	QCPP_FN (BotInit);
 	int ent = bi::nextent (G->world).ofs ();
 	G->max_clients = 0.0f;
 	while (frame.turn () && (ent != G->world.ofs ()))
@@ -619,8 +598,7 @@ void BotInit ()
 // frikbot/bot.qc:834
 void UpdateClient (Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::UpdateClient);
+	QCPP_FN (UpdateClient);
 	qc::WriteByte (to::everyone (), qk::SVC_UPDATENAME);
 	qc::WriteByte (to::everyone (), E (who)->b_clientno);
 	qc::WriteString (to::everyone (), E (who)->netname);
@@ -706,8 +684,7 @@ float ClientBitFlag (float clientno)
 // frikbot/bot.qc:885
 float ClientNextAvailable ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ClientNextAvailable);
+	QCPP_FN (ClientNextAvailable);
 	float clientno;
 	clientno = G->max_clients;
 s428544:
@@ -726,8 +703,7 @@ s428544:
 // frikbot/bot.qc:902
 void DeveloperLightning (Ent e1, Ent e2, float flag)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DeveloperLightning);
+	QCPP_FN (DeveloperLightning);
 	qc::WriteByte (to::everyoneLossy (), 23.0f);
 	if (flag != 0.0f)
 	{
@@ -745,8 +721,7 @@ void DeveloperLightning (Ent e1, Ent e2, float flag)
 // frikbot/bot.qc:925
 float FindAnotherColor (float tcolor)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FindAnotherColor);
+	QCPP_FN (FindAnotherColor);
 	float scolor = 0.0f;
 	float bestbet = -1.0f;
 	float bestp = 16.0f;
@@ -786,8 +761,7 @@ float FindAnotherColor (float tcolor)
 // frikbot/bot.qc:969
 Ent GetClientEntity (float num)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GetClientEntity);
+	QCPP_FN (GetClientEntity);
 	int upsy = G->world.ofs ();
 	num = num + 1.0f;
 	while (frame.turn () && (num > 0.0f))
@@ -801,8 +775,7 @@ Ent GetClientEntity (float num)
 // frikbot/bot.qc:982
 void BotConnect (float whichteam, float whatbot, float whatskill)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotConnect);
+	QCPP_FN (BotConnect);
 	float f = qc::ClientNextAvailable ();
 	int uself = G->self.ofs ();
 	if (f == -1.0f)
@@ -886,8 +859,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 // frikbot/bot.qc:1059
 void BotDisconnect (Ent bot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotDisconnect);
+	QCPP_FN (BotDisconnect);
 	const SelfScope selfScope (bot);
 	G->bot_count = G->bot_count - 1.0f;
 	float t90 = qc::ClientBitFlag (E (G->self)->b_num - 1.0f);
@@ -921,8 +893,7 @@ void BotDisconnect (Ent bot)
 // frikbot/bot.qc:1104
 void BotInvalidClientNo (float clientno)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotInvalidClientNo);
+	QCPP_FN (BotInvalidClientNo);
 	const Ent self = game::self ();
 	int bot = qc::GetClientEntity (clientno).ofs ();
 	if (E (bot)->b_clientno > 0.0f)
@@ -943,8 +914,7 @@ void BotInvalidClientNo (float clientno)
 // frikbot/bot.qc:1129
 void LoadWaypoint ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LoadWaypoint);
+	QCPP_FN (LoadWaypoint);
 	glm::vec3 org;
 	org.x = qbi::cvar_hget (G->cvarh_saved1);
 	org.y = qbi::cvar_hget (G->cvarh_saved2);
@@ -961,8 +931,7 @@ void LoadWaypoint ()
 // frikbot/bot.qc:1149
 void bot_return ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_return);
+	QCPP_FN (bot_return);
 	if (G->time > 2.0f)
 	{
 		if ((G->waypoint_mode == qk::WM_DYNAMIC) || (G->waypoint_mode == qk::WM_LOADED))
@@ -1039,8 +1008,7 @@ void bot_return ()
 // frikbot/bot.qc:1179
 void WaypointWatch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::WaypointWatch);
+	QCPP_FN (WaypointWatch);
 	if (G->framecount < 4.0f)
 	{
 		return;
@@ -1098,8 +1066,7 @@ void WaypointWatch ()
 // frikbot/bot.qc:1233
 void BotFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotFrame);
+	QCPP_FN (BotFrame);
 	G->sv_maxspeed = qbi::cvar_hget (G->cvarh_sv_maxspeed);
 	G->sv_gravity = qbi::cvar_hget (G->cvarh_sv_gravity);
 	G->sv_friction = qbi::cvar_hget (G->cvarh_sv_friction);
@@ -1143,8 +1110,7 @@ void BotFrame ()
 // frikbot/bot.qc:1285
 void BotImpulses ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotImpulses);
+	QCPP_FN (BotImpulses);
 	float f;
 	switch (qcpp_case (E (G->self)->impulse))
 	{

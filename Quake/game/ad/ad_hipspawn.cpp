@@ -23,7 +23,6 @@ constexpr game::StrImm missing_targetname_nl {66948}; // ") - Missing targetname
 constexpr game::StrImm random_monster_not_supported_nl {66949}; // ") - Random monster not supported!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -33,8 +32,7 @@ namespace qc
 // ad/ad_hipspawn.qc:54
 void ad_func_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_spawn);
+	QCPP_FN (ad_func_spawn);
 	const Ent self = game::self ();
 	if (G->deathmatch != 0.0f)
 	{

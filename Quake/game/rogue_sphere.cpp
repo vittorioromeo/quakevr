@@ -47,7 +47,6 @@ constexpr game::StrImm vengeance_sphere_lost_nl {62673}; // "Vengeance Sphere Lo
 constexpr game::StrImm you_are_denied_vengeance {62671}; // "You are denied Vengeance"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -57,8 +56,7 @@ namespace qc
 // rogue_sphere.qc:7
 void sphere_impact ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_impact);
+	QCPP_FN (sphere_impact);
 	if (E (G->other)->health != 0.0f)
 	{
 		// VR: every projectile's hit (weapons.qc VR_Proj_Begin)
@@ -78,8 +76,7 @@ void sphere_impact ()
 // rogue_sphere.qc:29
 void sphere_remove (Ent self, Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_remove);
+	QCPP_FN (sphere_remove);
 	int theSphere = bi::find (G->world, fld::classname, qstr::vengeance).ofs ();
 	while (frame.turn () && (theSphere != G->world.ofs ()))
 	{
@@ -97,8 +94,7 @@ void sphere_remove (Ent self, Ent)
 // rogue_sphere.qc:51
 void sphere_attack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_attack);
+	QCPP_FN (sphere_attack);
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	self.set (&qfields::touch, game::Fn (fnum::sphere_impact));
 	if (E (self->enemy)->health < 1.0f)
@@ -115,8 +111,7 @@ void sphere_attack (Ent self)
 // rogue_sphere.qc:71
 void sphere_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_think);
+	QCPP_FN (sphere_think);
 	if (self->shieldSoundTime < G->time)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::sphere_sphere_wav, 1.0f, qk::ATTN_NORM);
@@ -155,8 +150,7 @@ void sphere_think (Ent self)
 // rogue_sphere.qc:117
 void sphere_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_spawn);
+	QCPP_FN (sphere_spawn);
 	int missile = bi::spawn ().ofs ();
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	Ent (missile).set (&qfields::solid, qk::SOLID_NOT);
@@ -178,8 +172,7 @@ The Vengeance Sphere. DEATHMATCH ONLY.
 // rogue_sphere.qc:140
 void item_sphere (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_sphere);
+	QCPP_FN (item_sphere);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_sphere_mdl, qstr::sound_sphere_sphere_wav, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))

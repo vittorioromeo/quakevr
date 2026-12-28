@@ -224,8 +224,7 @@ namespace qc
 // vr_decap.qc:66
 Str VR_Decap_HowName (float xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HowName);
+	QCPP_FN (VR_Decap_HowName);
 	if (xHow == qk::QVR_DECAP_THROWN)
 	{
 		return qstr::a_thrown_axe;
@@ -291,8 +290,7 @@ float VR_Decap_IsZombie (Ent e)
 // vr_decap.qc:91
 Str VR_Decap_HeadModel (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HeadModel);
+	QCPP_FN (VR_Decap_HeadModel);
 	int c = E (e)->classname.id ();
 	if (E (e)->vr_ad_mon != 0.0f)
 	{
@@ -380,8 +378,7 @@ Str VR_Decap_HeadModel (Ent e)
 // vr_decap.qc:122
 float VR_Decap_Allowed (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Allowed);
+	QCPP_FN (VR_Decap_Allowed);
 	float t0 = !qbi::cvar_hget (G->cvarh_vr_decap) || E (e)->vr_headless;
 	float t1 = E (e)->vr_gib;
 	if ((t0 || t1 || !(float)((int)E (e)->flags & (int)qk::FL_MONSTER)) ||
@@ -399,8 +396,7 @@ float VR_Decap_Allowed (Ent e)
 // vr_decap.qc:137
 float VR_Decap_HowOn (float xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HowOn);
+	QCPP_FN (VR_Decap_HowOn);
 	if (xHow == qk::QVR_DECAP_THROWN)
 	{
 		return qbi::cvar_hget (G->cvarh_vr_decap_thrown);
@@ -439,8 +435,7 @@ float VR_Decap_HowOn (float xHow)
 // vr_decap.qc:151
 float VR_Decap_IsPop (float xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_IsPop);
+	QCPP_FN (VR_Decap_IsPop);
 	return (xHow == qk::QVR_DECAP_SHOTGUN) || (xHow == qk::QVR_DECAP_SSG) || (xHow == qk::QVR_DECAP_LIGHTNING) ||
 	       (xHow == qk::QVR_DECAP_BLUNT) || (xHow == qk::QVR_DECAP_REVOLVER) || (xHow == qk::QVR_DECAP_THROWN_BLUNT) ||
 	       (xHow == qk::QVR_DECAP_QUAD) || (xHow == qk::QVR_DECAP_BLAST) || (xHow == qk::QVR_DECAP_LASER);
@@ -456,8 +451,7 @@ float VR_Decap_HeadZone (Ent e)
 // vr_decap.qc:167
 float VR_Decap_OnHead (Ent e, glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_OnHead);
+	QCPP_FN (VR_Decap_OnHead);
 	if (!QI (qc::VR_Decap_HeadZone (e)))
 	{
 		return 0.0f;
@@ -472,8 +466,7 @@ float VR_Decap_OnHead (Ent e, glm::vec3 xAt, glm::vec3 xDir)
 // vr_decap.qc:186
 float VR_Decap_MeleeZone (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_MeleeZone);
+	QCPP_FN (VR_Decap_MeleeZone);
 	if (!QI (qc::VR_Decap_HeadZone (e)))
 	{
 		return 0.0f;
@@ -489,8 +482,7 @@ float VR_Decap_MeleeZone (Ent e)
 // vr_decap.qc:209
 glm::vec3 VR_Decap_ZonePoint (Ent e, glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_ZonePoint);
+	QCPP_FN (VR_Decap_ZonePoint);
 	glm::vec3 d = qbi::normalize (xDir);
 	if (qvne (d, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -508,8 +500,7 @@ glm::vec3 VR_Decap_ZonePoint (Ent e, glm::vec3 xAt, glm::vec3 xDir)
 // vr_decap.qc:229
 float VR_Decap_OnMeleeHead (Ent e, glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_OnMeleeHead);
+	QCPP_FN (VR_Decap_OnMeleeHead);
 	if (!QI (qc::VR_Decap_MeleeZone (e)))
 	{
 		return 0.0f;
@@ -546,8 +537,7 @@ float VR_Decap_OnMeleeHead (Ent e, glm::vec3 xAt, glm::vec3 xDir)
 // vr_decap.qc:270
 float VR_Decap_Slash (Ent self, float xHand, glm::vec3 xAt, float xLive)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Slash);
+	QCPP_FN (VR_Decap_Slash);
 	int b = qc::VR_Blow (self, xHand).ofs ();
 	float thing = E (b)->mh_thing;
 	G->vr_decap_no = qstr::not_a_blade_held_by_its;
@@ -627,8 +617,7 @@ float VR_Decap_Slash (Ent self, float xHand, glm::vec3 xAt, float xLive)
 // vr_decap.qc:357
 Str VR_Decap_BluntName (float xClass)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_BluntName);
+	QCPP_FN (VR_Decap_BluntName);
 	if (xClass == qk::VR_DECAP_BCLASS_FIST)
 	{
 		return qstr::fist;
@@ -655,8 +644,7 @@ Str VR_Decap_BluntName (float xClass)
 // vr_decap.qc:368
 float VR_Decap_BluntClass (Ent b, float xThing)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_BluntClass);
+	QCPP_FN (VR_Decap_BluntClass);
 	if (xThing == qk::VR_MTHING_FIST)
 	{
 		return qk::VR_DECAP_BCLASS_FIST;
@@ -683,8 +671,7 @@ float VR_Decap_BluntClass (Ent b, float xThing)
 // vr_decap.qc:379
 float VR_Decap_BluntHardness (float xSpeed, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_BluntHardness);
+	QCPP_FN (VR_Decap_BluntHardness);
 	float s0 = qbi::cvar_hget (G->cvarh_vr_decap_pop_melee_soft_speed);
 	float s1 = qbi::max_ (s0 + 0.00999999978f, qbi::cvar_hget (G->cvarh_vr_decap_pop_melee_hard_speed));
 	float d0 = qbi::cvar_hget (G->cvarh_vr_decap_pop_melee_soft_damage);
@@ -698,8 +685,7 @@ float VR_Decap_BluntHardness (float xSpeed, float xDamage)
 // vr_decap.qc:392
 float VR_Decap_BluntChance (float xClass, float xSpeed, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_BluntChance);
+	QCPP_FN (VR_Decap_BluntChance);
 	float h = qc::VR_Decap_BluntHardness (xSpeed, xDamage);
 	float scale = qbi::cvar_hget (G->cvarh_vr_decap_pop_pommel_scale);
 	if (xClass == qk::VR_DECAP_BCLASS_FIST)
@@ -729,8 +715,7 @@ float VR_Decap_BluntChance (float xClass, float xSpeed, float xDamage)
 // vr_decap.qc:406
 float VR_Decap_QuadPops (Ent by)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_QuadPops);
+	QCPP_FN (VR_Decap_QuadPops);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_decap_pop_quad);
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -743,8 +728,7 @@ float VR_Decap_QuadPops (Ent by)
 // vr_decap.qc:412
 float VR_Decap_Arm (Ent targ, Ent attacker, glm::vec3 xAt, glm::vec3 xVel, float xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Arm);
+	QCPP_FN (VR_Decap_Arm);
 	if (!qc::VR_Decap_Allowed (targ) || !qc::VR_Decap_HowOn (xHow) ||
 	    (E (targ)->health <= 0.0f && (!qc::VR_Decap_IsPop (xHow) || !qbi::cvar_hget (G->cvarh_vr_decap_corpses))))
 	{
@@ -764,8 +748,7 @@ float VR_Decap_Arm (Ent targ, Ent attacker, glm::vec3 xAt, glm::vec3 xVel, float
 // vr_decap.qc:432
 float VR_Decap_HeadBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HeadBlow);
+	QCPP_FN (VR_Decap_HeadBlow);
 	// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self || !(self.flags & FL_CLIENT) ||
 	float t0 = (G->hit_kind != qk::QVR_HITKIND_MELEE) ||
 	           (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the foot too)
@@ -858,8 +841,7 @@ float VR_Decap_Judged (Ent e)
 // vr_decap.qc:513
 float VR_Decap_Judge (Ent self, Ent targ, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Judge);
+	QCPP_FN (VR_Decap_Judge);
 	G->vr_decap_judge_why = qstr::empty;
 	G->vr_decap_judge_zone = 0.0f;
 	if ((xHand < 0.0f) || !(float)((int)self->flags & (int)qk::FL_CLIENT) || !qc::VR_Decap_Judged (targ))
@@ -958,8 +940,7 @@ float VR_Decap_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, floa
 // vr_decap.qc:599
 void VR_Decap_After (Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_After);
+	QCPP_FN (VR_Decap_After);
 	if (G->vr_decap_ent != targ)
 	{
 		return;
@@ -1018,8 +999,7 @@ Str VR_Decap_OwnHead (Ent e, Str m)
 // vr_decap.qc:641
 Ent VR_Decap_ThrowHead (Ent c, Str m, glm::vec3 xAt, glm::vec3 xAng, glm::vec3 xVel, glm::vec3 xSpin)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_ThrowHead);
+	QCPP_FN (VR_Decap_ThrowHead);
 	int h = bi::spawn ().ofs ();
 	// (as the head a gibbing throws: the monster itself)
 	Ent (h).set (&qfields::classname, E (c)->classname);
@@ -1060,8 +1040,7 @@ Ent VR_Decap_ThrowHead (Ent c, Str m, glm::vec3 xAt, glm::vec3 xAng, glm::vec3 x
 // vr_decap.qc:680
 float VR_GoreSnd_Mouthed (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GoreSnd_Mouthed);
+	QCPP_FN (VR_GoreSnd_Mouthed);
 	int h = qc::VR_Decap_HeadModel (e).id ();
 	// (adhead: AD's helmeted knights' heads as the knight's: the Death Guard's, the Crossbow Knight's)
 	return QCPP_SEQ (h, qstr::progs_h_guard_mdl) || QCPP_SEQ (h, qstr::progs_h_mega_mdl) ||
@@ -1073,8 +1052,7 @@ float VR_GoreSnd_Mouthed (Ent e)
 // vr_decap.qc:688
 void VR_GoreSnd_Choke (Ent e, glm::vec3 xAt, float xStrength)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GoreSnd_Choke);
+	QCPP_FN (VR_GoreSnd_Choke);
 	float t0 = qc::VR_GoreSnd_Mouthed (e);
 	if (t0 != 0.0f)
 	{
@@ -1089,16 +1067,14 @@ void VR_GoreSnd_Choke (Ent e, glm::vec3 xAt, float xStrength)
 // vr_decap.qc:697
 void VR_GoreSnd_Tear (Ent e, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GoreSnd_Tear);
+	QCPP_FN (VR_GoreSnd_Tear);
 	bi::goresound (qk::QVR_GORESND_TEAR, e, xAt, 1.0f);
 }
 
 // vr_decap.qc:704
 void VR_Decap_FountainThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_FountainThink);
+	QCPP_FN (VR_Decap_FountainThink);
 	float ternary, t0;
 	glm::vec3 jitter;
 	int c = self->owner.ofs ();
@@ -1161,8 +1137,7 @@ void VR_Decap_FountainThink (Ent self)
 // vr_decap.qc:751
 void VR_Decap_PopEffects (Ent e, glm::vec3 xAt, glm::vec3 xVel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_PopEffects);
+	QCPP_FN (VR_Decap_PopEffects);
 	qc::VR_BloodMist (xAt, xVel, qk::VR_DECAP_POP_SIZE);
 	qc::VR_Gore_Burst (xAt, xVel, qk::VR_DECAP_POP_SIZE);
 	// its small gibs (vr_smallgibs.qc)
@@ -1177,8 +1152,7 @@ void VR_Decap_PopEffects (Ent e, glm::vec3 xAt, glm::vec3 xVel)
 // vr_decap.qc:764
 void VR_Decap_Effects (Ent e, glm::vec3 xVel, float xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Effects);
+	QCPP_FN (VR_Decap_Effects);
 	glm::vec3 side, side2, v0;
 	float pop = qc::VR_Decap_IsPop (xHow);
 	int m = qc::VR_Decap_HeadModel (e).id ();
@@ -1256,8 +1230,7 @@ void VR_Decap_Effects (Ent e, glm::vec3 xVel, float xHow)
 // vr_decap.qc:841
 float VR_Decap_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Cut);
+	QCPP_FN (VR_Decap_Cut);
 	float oldSolid = E (e)->solid;
 	if (E (e)->solid != qk::SOLID_NOT && E (e)->solid != qk::SOLID_NOT_BUT_TOUCHABLE)
 	{
@@ -1310,8 +1283,7 @@ float VR_Decap_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow)
 // vr_decap.qc:878
 void VR_Decap_Killed (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Killed);
+	QCPP_FN (VR_Decap_Killed);
 	e.set (&qfields::vr_decap_died, G->time);
 	if ((G->vr_decap_ent != e) || (G->vr_decap_time != G->time))
 	{
@@ -1344,8 +1316,7 @@ void VR_Decap_Killed (Ent e)
 // vr_decap.qc:908
 void VR_Decap_ZombieDie (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_ZombieDie);
+	QCPP_FN (VR_Decap_ZombieDie);
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::nextthink, 0.0f);
 	self.set (&qfields::inpain, 0.0f);
@@ -1356,8 +1327,7 @@ void VR_Decap_ZombieDie (Ent self)
 // vr_decap.qc:919
 float VR_Decap_HeadCorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HeadCorpseBlow);
+	QCPP_FN (VR_Decap_HeadCorpseBlow);
 	if (!qbi::cvar_hget (G->cvarh_vr_decap) || !qbi::cvar_hget (G->cvarh_vr_decap_corpses) || !qc::VR_Decap_Allowed (c))
 	{
 		return 0.0f;
@@ -1437,8 +1407,7 @@ float VR_Decap_HeadCorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 // vr_decap.qc:974
 float VR_Decap_HeadSaw (Ent e, float xHand, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HeadSaw);
+	QCPP_FN (VR_Decap_HeadSaw);
 	if ((!qbi::cvar_hget (G->cvarh_vr_decap) || !qbi::cvar_hget (G->cvarh_vr_decap_chainsaw)) || !qc::VR_Decap_Allowed (e))
 	{
 		return 0.0f;
@@ -1492,8 +1461,7 @@ float VR_Decap_HeadSaw (Ent e, float xHand, glm::vec3 xAt)
 // vr_decap.qc:1005
 float VR_Decap_HeadThrown (Ent m, Ent xAxe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HeadThrown);
+	QCPP_FN (VR_Decap_HeadThrown);
 	if ((!qbi::cvar_hget (G->cvarh_vr_decap) || !qbi::cvar_hget (G->cvarh_vr_decap_thrown)) || !qc::VR_Decap_Allowed (m))
 	{
 		return 0.0f;
@@ -1526,8 +1494,7 @@ float VR_Decap_HeadThrown (Ent m, Ent xAxe)
 // vr_decap.qc:1059
 void VR_Decap_HeadPellet (Ent e, float xDamage, glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HeadPellet);
+	QCPP_FN (VR_Decap_HeadPellet);
 	float t1 = !G->vr_sgib_blast;
 	if (((!G->vr_decap_weapon) || t1) || !qc::VR_Decap_Allowed (e))
 	{
@@ -1555,8 +1522,7 @@ void VR_Decap_HeadPellet (Ent e, float xDamage, glm::vec3 xAt, glm::vec3 xDir)
 // vr_decap.qc:1086
 float VR_Decap_HeadBlastArm (Ent self, Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HeadBlastArm);
+	QCPP_FN (VR_Decap_HeadBlastArm);
 	if ((!G->vr_decap_weapon) || !G->vr_sgib_blast || !(float)((int)self->flags & (int)qk::FL_CLIENT) ||
 	    (E (targ)->vr_decap_bserial != G->vr_sgib_blastserial) || (E (targ)->vr_decap_bn <= 0.0f))
 	{
@@ -1589,8 +1555,7 @@ float VR_Decap_HeadBlastArm (Ent self, Ent targ)
 // vr_decap.qc:1118
 float VR_Decap_HeadBoltArm (Ent self, Ent targ, glm::vec3 xAt, glm::vec3 xDir, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HeadBoltArm);
+	QCPP_FN (VR_Decap_HeadBoltArm);
 	if (((G->vr_decap_weapon != qk::QVR_DECAP_LIGHTNING) || !(float)((int)self->flags & (int)qk::FL_CLIENT) ||
 	     !E (targ)->takedamage || !qc::VR_Decap_Allowed (targ)) ||
 	    !qc::VR_Decap_OnHead (targ, xAt, xDir))
@@ -1615,8 +1580,7 @@ float VR_Decap_HeadBoltArm (Ent self, Ent targ, glm::vec3 xAt, glm::vec3 xDir, f
 // vr_decap.qc:1154
 float VR_Decap_PopChance (float xHow, float xDist, float xShare)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_PopChance);
+	QCPP_FN (VR_Decap_PopChance);
 	if ((xHow != qk::QVR_DECAP_SHOTGUN) && (xHow != qk::QVR_DECAP_SSG) && (xHow != qk::QVR_DECAP_LIGHTNING) &&
 	    (xHow != qk::QVR_DECAP_REVOLVER))
 	{
@@ -1656,8 +1620,7 @@ float VR_Decap_PopChance (float xHow, float xDist, float xShare)
 // vr_decap.qc:1191
 float VR_Decap_Roll (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Roll);
+	QCPP_FN (VR_Decap_Roll);
 	float c = G->vr_decap_chance *
 	          qbi::max_ (0.0f,
 	                     qbi::cvar_hget (
@@ -1698,8 +1661,7 @@ float VR_Decap_Roll (Ent e)
 // vr_decap.qc:1225
 float VR_Decap_HeadThrownArm (Ent targ, Ent xThing, Ent by, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HeadThrownArm);
+	QCPP_FN (VR_Decap_HeadThrownArm);
 	if (!(float)((int)E (by)->flags & (int)qk::FL_CLIENT) || (E (targ)->health <= 0.0f) ||
 	    !(float)((int)E (targ)->flags & (int)qk::FL_MONSTER) || !qc::VR_Decap_Allowed (targ) ||
 	    ((G->vr_decap_ent == targ) && (G->vr_decap_time == G->time)))
@@ -1749,8 +1711,7 @@ float VR_Decap_HeadThrownArm (Ent targ, Ent xThing, Ent by, float xDamage)
 // vr_decap.qc:1268
 float VR_Decap_HeadQuadArm (Ent targ, Ent inflictor, Ent attacker, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_HeadQuadArm);
+	QCPP_FN (VR_Decap_HeadQuadArm);
 	float t4 = F (82770); // (read before written on a path: the VM's slot)
 	float m, t0, t5;
 	glm::vec3 at, dir;
@@ -1862,8 +1823,7 @@ s230213:
 // vr_decap.qc:1334
 void VR_Gore_Print (Str xText)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Gore_Print);
+	QCPP_FN (VR_Gore_Print);
 	if (!QI (G->vr_gore_test_quiet))
 	{
 		bi::bprint (xText);
@@ -1873,8 +1833,7 @@ void VR_Gore_Print (Str xText)
 // vr_decap.qc:1353
 void VR_Decap_Sweep (Ent m, float xTilt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Sweep);
+	QCPP_FN (VR_Decap_Sweep);
 	qc::VR_Decap_HeadZone (m);
 	float up = G->xHeadUp;
 	float yaw = E (m)->angles.y * 0.0174532924f;
@@ -1934,8 +1893,7 @@ void VR_Decap_Sweep (Ent m, float xTilt)
 // vr_decap.qc:1427
 void VR_Decap_DebugFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_DebugFrame);
+	QCPP_FN (VR_Decap_DebugFrame);
 	float t90;
 	float mode = qbi::cvar_hget (G->cvarh_vr_debug_hitzones);
 	if (!QI (mode))

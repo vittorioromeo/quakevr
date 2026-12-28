@@ -148,7 +148,6 @@ constexpr game::StrImm shambler_smack_wav {55603}; // "shambler/smack.wav"
 constexpr game::StrImm shambler_ssight_wav {53631}; // "shambler/ssight.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -229,8 +228,7 @@ static void sham_smash12_act (Ent self)
 // orig_mon_shambler.qc:119
 void ShamClaw (float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ShamClaw);
+	QCPP_FN (ShamClaw);
 	[[maybe_unused]] glm::vec3 delta;
 	if (!E (G->self)->enemy)
 	{
@@ -313,8 +311,7 @@ static void sham_swingr9_act (Ent self)
 // orig_mon_shambler.qc:180
 void sham_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sham_melee);
+	QCPP_FN (sham_melee);
 	float chance = qbi::random ();
 	if (chance > 0.600000024f || self->health == 600.0f)
 	{
@@ -332,8 +329,7 @@ void sham_melee (Ent self)
 // orig_mon_shambler.qc:196
 void CastLightning ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CastLightning);
+	QCPP_FN (CastLightning);
 	achieve::bolt (game::self ());
 	glm::vec3 ternary;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
@@ -425,8 +421,7 @@ static void sham_magic11_act (Ent)
 // orig_mon_shambler.qc:268
 void sham_pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sham_pain);
+	QCPP_FN (sham_pain);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_shurt2_wav, 1.0f, qk::ATTN_NORM);
 	if (self->health <= 0.0f)
 	{
@@ -449,8 +444,7 @@ void sham_pain (Ent self, Ent, float damage)
 // orig_mon_shambler.qc:288
 void ShamblerDropImpl (Ent entPlayer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ShamblerDropImpl);
+	QCPP_FN (ShamblerDropImpl);
 	// if(!TryEnemyDrop(self, entPlayer, WID_LIGHTNING, 0.5))
 	if (!QI (qc::TryEnemyDrop (G->self, entPlayer, 11.0f, 0.5f)))
 	{
@@ -492,8 +486,7 @@ void ShamblerDropImpl (Ent entPlayer)
 // orig_mon_shambler.qc:302
 void ShamblerDrop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ShamblerDrop);
+	QCPP_FN (ShamblerDrop);
 	const Ent self = game::self ();
 	int entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -513,8 +506,7 @@ void ShamblerDrop ()
 // orig_mon_shambler.qc:329
 void sham_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sham_die);
+	QCPP_FN (sham_die);
 	const Ent self = game::self ();
 	if (self->health < -60.0f)
 	{
@@ -533,8 +525,7 @@ void sham_die ()
 // orig_mon_shambler.qc:350
 void monster_shambler_precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_shambler_precache);
+	QCPP_FN (monster_shambler_precache);
 	bi::precache_model (qstr::progs_shambler_mdl);
 	bi::precache_model (qstr::progs_s_light_mdl);
 	bi::precache_model (qstr::progs_h_shams_mdl);
@@ -555,8 +546,7 @@ void monster_shambler_precache ()
 // orig_mon_shambler.qc:370
 void monster_shambler (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_shambler);
+	QCPP_FN (monster_shambler);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;

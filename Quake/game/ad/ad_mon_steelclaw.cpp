@@ -146,7 +146,6 @@ constexpr game::StrImm steelclaw_sight1_wav {69580}; // "steelclaw/sight1.wav"
 constexpr game::StrImm was_bled_out_by_a_steelclaw {69581}; // " was bled out by a Steelclaw\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -156,8 +155,7 @@ namespace qc
 // ad/ad_mon_steelclaw.qc:72
 void ad_steelc_runpause ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_runpause);
+	QCPP_FN (ad_steelc_runpause);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -181,8 +179,7 @@ void ad_steelc_runpause ()
 // ad/ad_mon_steelclaw.qc:100
 void ad_steelc_checkpause (float ad_dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_checkpause);
+	QCPP_FN (ad_steelc_checkpause);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -216,8 +213,7 @@ static void ad_steelc_run1_act (Ent)
 // ad/ad_mon_steelclaw.qc:143
 void ad_steelc_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_melee);
+	QCPP_FN (ad_steelc_melee);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -277,8 +273,7 @@ static void ad_steelc_bite3_act (Ent self)
 // ad/ad_mon_steelclaw.qc:186
 void ad_steelc_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_JumpTouch);
+	QCPP_FN (ad_steelc_JumpTouch);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;
@@ -373,8 +368,7 @@ static void ad_steelc_leap7_act (Ent self)
 // ad/ad_mon_steelclaw.qc:274
 void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_pain);
+	QCPP_FN (ad_steelc_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -408,8 +402,7 @@ void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_steelclaw.qc:312
 void ad_steelc_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_steelc_die);
+	QCPP_FN (ad_steelc_die);
 	game::self ().set (&qfields::max_health, qk::ad_MON_NOGIBVELOCITY);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
@@ -422,8 +415,7 @@ void ad_steelc_die ()
 // ad/ad_mon_steelclaw.qc:328
 void ad_monster_steelclaw ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_steelclaw);
+	QCPP_FN (ad_monster_steelclaw);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

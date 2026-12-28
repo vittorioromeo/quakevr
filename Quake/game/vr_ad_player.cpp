@@ -86,16 +86,14 @@ namespace qc
 // vr_ad_player.qc:22
 void AD_DebuffsTick ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_DebuffsTick);
+	QCPP_FN (AD_DebuffsTick);
 	qc::ad_ClientDeBuff ();
 }
 
 // vr_ad_player.qc:39
 float VR_AD_Tint (Ent targ, glm::vec3 colour, float density, float fade)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_Tint);
+	QCPP_FN (VR_AD_Tint);
 	if (!QI ((float)((int)E (targ)->flags & (int)qk::FL_CLIENT)))
 	{
 		return 1.0f;
@@ -112,8 +110,7 @@ float VR_AD_Tint (Ent targ, glm::vec3 colour, float density, float fade)
 // vr_ad_player.qc:55
 float VR_AD_BurnDebuff (Ent self, Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_BurnDebuff);
+	QCPP_FN (VR_AD_BurnDebuff);
 	if (!QI ((float)((int)E (targ)->flags & (int)qk::FL_CLIENT)))
 	{
 		return 0.0f;
@@ -159,8 +156,7 @@ float VR_AD_BurnDebuff (Ent self, Ent targ)
 // vr_ad_player.qc:99
 float AD_BurnHurt (Ent xFire, Ent xVictim)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_BurnHurt);
+	QCPP_FN (AD_BurnHurt);
 	if (!QI (E (xFire)->vr_ad_burn))
 	{
 		return 0.0f;
@@ -185,8 +181,7 @@ float AD_BurnHurt (Ent xFire, Ent xVictim)
 // vr_ad_player.qc:132
 float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_AmmoOf);
+	QCPP_FN (AD_AmmoOf);
 	if (G->vr_ad_ammo != 0.0f)
 	{
 		return G->vr_ad_ammo;
@@ -233,8 +228,7 @@ float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 // vr_ad_player.qc:173
 float AD_Resists (Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_Resists);
+	QCPP_FN (AD_Resists);
 	if (!QI (qc::VR_AD_FeatureScope (qbi::cvar_hget (G->cvarh_vr_ad_resistance))))
 	{
 		return 0.0f;
@@ -255,8 +249,7 @@ float AD_Resists (Ent targ)
 // vr_ad_player.qc:186
 void AD_ResistTellsPrecache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ResistTellsPrecache);
+	QCPP_FN (AD_ResistTellsPrecache);
 	bi::precache_model (Str (G->ad_SBURST_SMOKE));
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
 	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
@@ -267,8 +260,7 @@ void AD_ResistTellsPrecache ()
 // vr_ad_player.qc:198
 float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVRMelee)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_Resist);
+	QCPP_FN (AD_Resist);
 	float ternary;
 	float t0 = (G->vr_ad_ourdamage != 0.0f) || !qc::AD_Resists (targ);
 	if (G->vr_ad_ourdamage || t0)
@@ -345,16 +337,14 @@ glm::vec3 VR_AD_ViewOfs (Ent e)
 // vr_ad_player.qc:273
 float AD_Evil ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_Evil);
+	QCPP_FN (AD_Evil);
 	return (G->vr_ad_evil_on && G->vr_ad_data) && (G->skill >= 3.0f) && (!G->deathmatch);
 }
 
 // vr_ad_player.qc:279
 void AD_EvilStart ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_EvilStart);
+	QCPP_FN (AD_EvilStart);
 	int ternary;
 	G->vr_ad_evil_on = qbi::cvar_hget (G->cvarh_vr_ad_evil) != 0.0f;
 	if (G->vr_ad_evil_on != 0.0f)
@@ -371,8 +361,7 @@ void AD_EvilStart ()
 // vr_ad_player.qc:286
 void AD_EvilHealth ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_EvilHealth);
+	QCPP_FN (AD_EvilHealth);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && p)
 	{
@@ -388,8 +377,7 @@ void AD_EvilHealth ()
 // vr_ad_player.qc:300
 void AD_LoadedGame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_LoadedGame);
+	QCPP_FN (AD_LoadedGame);
 	int ternary, ternary_77500;
 	if (G->vr_ad_evil_on != 0.0f)
 	{
@@ -420,8 +408,7 @@ void AD_LoadedGame ()
 // vr_ad_player.qc:311
 void AD_EvilFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_EvilFrame);
+	QCPP_FN (AD_EvilFrame);
 	int ternary, ternary_77501;
 	float chosen = qbi::cvar_hget (G->cvarh_vr_ad_evil) != 0.0f;
 	if (chosen != G->vr_ad_evil_on)
@@ -456,8 +443,7 @@ void AD_EvilFrame ()
 // vr_ad_player.qc:329
 void VR_AD_SetSkill (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_SetSkill);
+	QCPP_FN (VR_AD_SetSkill);
 	s = qbi::rint (s);
 	bi::cvar_set (qstr::skill, Str (QI (bi::ftos (qbi::max_ (0.0f, qbi::min_ (s, 3.0f))).bits ())));
 	bi::cvar_set (qstr::vr_ad_evil, Str (s >= qk::ad_SKILL_EVIL ? qstr::n1.id () : qstr::n0.id ()));
@@ -467,8 +453,7 @@ void VR_AD_SetSkill (float s)
 // vr_ad_player.qc:340
 float VR_AD_LadderManual (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_LadderManual);
+	QCPP_FN (VR_AD_LadderManual);
 	if (qc::VR_FlatPlay (p) != 0.0f)
 	{
 		// return cvar_hget(cvarh_vr_climb_ladders) && cvar_hget(cvarh_vr_flat_ladder); (climbing always on: tutpanels)

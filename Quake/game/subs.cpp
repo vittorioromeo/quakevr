@@ -72,16 +72,14 @@ void SUB_NullPain (Ent, float)
 // subs.qc:6
 void SUB_Remove (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_Remove);
+	QCPP_FN (SUB_Remove);
 	bi::remove (self);
 }
 
 // subs.qc:14
 void SetMovedir (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SetMovedir);
+	QCPP_FN (SetMovedir);
 	if (qc::MG_ExplicitMoveDir (self) != 0.0f)
 	{
 		self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -106,8 +104,7 @@ void SetMovedir (Ent self)
 // subs.qc:35
 void InitTrigger (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::InitTrigger);
+	QCPP_FN (InitTrigger);
 	if (qvne (self->angles, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		qc::SetMovedir (self);
@@ -123,8 +120,7 @@ void InitTrigger (Ent self)
 // subs.qc:66
 void SUB_CalcMove (Ent self, glm::vec3 tdest, float tspeed, game::Fn func)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMove);
+	QCPP_FN (SUB_CalcMove);
 	if (!QI (tspeed))
 	{
 		bi::objerror (qstr::no_speed_is_defined);
@@ -154,8 +150,7 @@ void SUB_CalcMove (Ent self, glm::vec3 tdest, float tspeed, game::Fn func)
 // subs.qc:114
 void SUB_CalcMoveDone ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveDone);
+	QCPP_FN (SUB_CalcMoveDone);
 	bi::setorigin (G->self, E (G->self)->finaldest);
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	game::self ().set (&qfields::nextthink, -1.0f);
@@ -168,8 +163,7 @@ void SUB_CalcMoveDone ()
 // subs.qc:143
 void SUB_CalcAngleMove (Ent self, glm::vec3 destangle, float tspeed, game::Fn func)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcAngleMove);
+	QCPP_FN (SUB_CalcAngleMove);
 	if (!QI (tspeed))
 	{
 		bi::objerror (qstr::no_speed_is_defined);
@@ -188,8 +182,7 @@ void SUB_CalcAngleMove (Ent self, glm::vec3 destangle, float tspeed, game::Fn fu
 // subs.qc:176
 void SUB_CalcAngleMoveDone ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcAngleMoveDone);
+	QCPP_FN (SUB_CalcAngleMoveDone);
 	game::self ().set (&qfields::angles, E (G->self)->finalangle);
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	game::self ().set (&qfields::nextthink, -1.0f);
@@ -202,8 +195,7 @@ void SUB_CalcAngleMoveDone ()
 // subs.qc:191
 void DelayThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DelayThink);
+	QCPP_FN (DelayThink);
 	const Ent self = game::self ();
 	G->activator = self->enemy;
 	qc::SUB_UseTargets ();
@@ -217,8 +209,7 @@ void DelayThink ()
 // subs.qc:204
 void Honey_KillTarget (Ent t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Honey_KillTarget);
+	QCPP_FN (Honey_KillTarget);
 	if (E (t)->delayedThink)
 	{
 		bi::remove (E (t)->delayedThink);
@@ -267,8 +258,7 @@ void SUB_KillTarget (Ent t)
 void SUB_UseTargets ()
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: SUB_UseTargets");
-	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_UseTargets);
+	QCPP_FN (SUB_UseTargets);
 	int t;
 	// AD support: AD's entities it fires read AD's activator (vr_ad_bridge.qc)
 	qc::AD_ShareActivator ();
@@ -350,8 +340,7 @@ void SUB_UseTargets ()
 // subs.qc:350
 void SUB_AttackFinished (Ent self, float normal)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_AttackFinished);
+	QCPP_FN (SUB_AttackFinished);
 	// refire count for nightmare
 	self.set (&qfields::cnt, 0.0f);
 	if (G->skill != 3.0f)
@@ -363,8 +352,7 @@ void SUB_AttackFinished (Ent self, float normal)
 // subs.qc:359
 void SUB_CheckRefire (Ent self, game::Fn thinkst)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CheckRefire);
+	QCPP_FN (SUB_CheckRefire);
 	if (G->skill != 3.0f)
 	{
 		return;

@@ -200,8 +200,7 @@ namespace qc
 // vr_beastarmour_test.qc:37
 Ent VR_BAT_Ent (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_Ent);
+	QCPP_FN (VR_BAT_Ent);
 	if (i == 0.0f)
 	{
 		return G->vr_bat_e0;
@@ -220,8 +219,7 @@ Ent VR_BAT_Ent (float i)
 // vr_beastarmour_test.qc:48
 Ent VR_BAT_Spawn (Ent p, float kind, float side, float ahead, float turn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_Spawn);
+	QCPP_FN (VR_BAT_Spawn);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	int oself = G->self.ofs ();
 	G->self = Ent (bi::spawn ().ofs ());
@@ -264,8 +262,7 @@ Ent VR_BAT_Spawn (Ent p, float kind, float side, float ahead, float turn)
 // vr_beastarmour_test.qc:68
 Ent VR_BAT_SpawnOwn (Ent p, float kind, float side, float ahead, float turn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_SpawnOwn);
+	QCPP_FN (VR_BAT_SpawnOwn);
 	int g_ = qc::VR_BAT_Spawn (p, kind, side, ahead, turn).ofs ();
 	Ent (g_).set (&qfields::health, G->vr_bat_spawn_health);
 	return Ent (g_);
@@ -274,8 +271,7 @@ Ent VR_BAT_SpawnOwn (Ent p, float kind, float side, float ahead, float turn)
 // vr_beastarmour_test.qc:76
 float VR_BAT_Hit (Ent g_, glm::vec3 at, float d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_Hit);
+	QCPP_FN (VR_BAT_Hit);
 	float h0 = E (g_)->health;
 	qc::VR_Hit_SetZone (g_, 0.0f, at);
 	qc::T_Damage (g_, G->world, G->world, d);
@@ -392,8 +388,7 @@ float VR_BAT_Frames (float kind)
 // vr_beastarmour_test.qc:96
 float VR_BAT_SizeSpread (float i, float first)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_SizeSpread);
+	QCPP_FN (VR_BAT_SizeSpread);
 	float ternary;
 	int e = qc::VR_BAT_Ent (i).ofs ();
 	float worst = 0.0f;
@@ -476,8 +471,7 @@ float VR_BAT_FrameB (float kind)
 // vr_beastarmour_test.qc:117
 float VR_BAT_Count (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_Count);
+	QCPP_FN (VR_BAT_Count);
 	float n = 0.0f;
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_AR_PIECES))
@@ -492,8 +486,7 @@ float VR_BAT_Count (Ent e)
 // vr_beastarmour_test.qc:129
 glm::vec3 VR_BAT_LimbAt (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_LimbAt);
+	QCPP_FN (VR_BAT_LimbAt);
 	float i = 2.0f;
 	while (frame.turn () && (i < 8.0f))
 	{
@@ -510,8 +503,7 @@ glm::vec3 VR_BAT_LimbAt (Ent e)
 // vr_beastarmour_test.qc:139
 void VR_BAT_RecordA (float i, Ent e, float kind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_RecordA);
+	QCPP_FN (VR_BAT_RecordA);
 	glm::vec3 at = qc::VR_BAT_LimbAt (e);
 	glm::vec3 v0 = bi::limbpiece (e, 0.0f, 10.0f);
 	float gap = qbi::vlen (v0 - bi::limbpiece (e, qc::VR_BAT_PairB (kind), 10.0f));
@@ -540,8 +532,7 @@ void VR_BAT_RecordA (float i, Ent e, float kind)
 // vr_beastarmour_test.qc:155
 float VR_BAT_BreakPart (Ent e, float b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_BreakPart);
+	QCPP_FN (VR_BAT_BreakPart);
 	glm::vec3 ternary, ternary_77512, ternary_77515;
 	glm::vec3 at = bi::limbpiece (e, b, 10.0f);
 	glm::vec3 out = qbi::normalize (at - ((E (e)->absmin + E (e)->absmax) * 0.5f));
@@ -589,8 +580,7 @@ float VR_BAT_BreakPart (Ent e, float b)
 // vr_beastarmour_test.qc:175
 void VR_BAT_PartsAlone (Ent e, float kind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_PartsAlone);
+	QCPP_FN (VR_BAT_PartsAlone);
 	float t1 = F (77519); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;
@@ -693,8 +683,7 @@ void VR_BAT_PartsAlone (Ent e, float kind)
 // vr_beastarmour_test.qc:228
 void VR_BAT_TailCutPrepare ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_TailCutPrepare);
+	QCPP_FN (VR_BAT_TailCutPrepare);
 	int e = G->vr_bat_cut.ofs ();
 	qc::VR_AgArmor_Give (Ent (e), 2.0f, 1023.0f);
 	Ent (e).set (&qfields::health, 2.0f);
@@ -709,8 +698,7 @@ void VR_BAT_TailCutPrepare ()
 // vr_beastarmour_test.qc:239
 void VR_BAT_TailCut (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BAT_TailCut);
+	QCPP_FN (VR_BAT_TailCut);
 	float b, t0;
 	int e = G->vr_bat_cut.ofs ();
 	G->vr_bat_cut = G->world;
@@ -1357,8 +1345,7 @@ void VR_BAT_Frame (float req)
 // vr_beastarmour_test.qc:573
 Str VR_DLT_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DLT_Name);
+	QCPP_FN (VR_DLT_Name);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	c = c - (qbi::floor (c / qk::VR_DLT_CASES) * qk::VR_DLT_CASES);
 	// return c == 0 ? "rottweiler leap" : c == 1 ? "rottweiler run" : c == 2 ? "rottweiler roll (shoved)" : c == 3 ? "scrag flying" : c == 4 ? "ogre running" : c == 5
@@ -1414,8 +1401,7 @@ Str VR_DLT_Name (float c)
 // vr_beastarmour_test.qc:580
 void VR_DLT_Spawn (Ent p, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DLT_Spawn);
+	QCPP_FN (VR_DLT_Spawn);
 	float ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507;
 	int ternary_77508;
 	float k = c - (qbi::floor (c / qk::VR_DLT_CASES) * qk::VR_DLT_CASES);
@@ -1484,8 +1470,7 @@ void VR_DLT_Spawn (Ent p, float c)
 // vr_beastarmour_test.qc:597
 void VR_DLT_Move (Ent p, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DLT_Move);
+	QCPP_FN (VR_DLT_Move);
 	float ternary, ternary_77504;
 	float k = c - (qbi::floor (c / qk::VR_DLT_CASES) * qk::VR_DLT_CASES);
 	int oself = G->self.ofs ();
@@ -1548,8 +1533,7 @@ void VR_DLT_Move (Ent p, float c)
 // vr_beastarmour_test.qc:641
 void VR_DLT_Frame (float req)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DLT_Frame);
+	QCPP_FN (VR_DLT_Frame);
 	float t0;
 	int ternary;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -1689,8 +1673,7 @@ void VR_DLT_Frame (float req)
 // vr_beastarmour_test.qc:745
 float VR_ARC_Alive ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARC_Alive);
+	QCPP_FN (VR_ARC_Alive);
 	float ternary;
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::monster_ogre).ofs ();
@@ -1713,8 +1696,7 @@ float VR_ARC_Alive ()
 // vr_beastarmour_test.qc:758
 void VR_ARC_Shots (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARC_Shots);
+	QCPP_FN (VR_ARC_Shots);
 	int e = bi::find (G->world, fld::classname, qstr::monster_ogre).ofs ();
 	while (frame.turn () && e)
 	{
@@ -1727,8 +1709,7 @@ void VR_ARC_Shots (Ent p)
 // vr_beastarmour_test.qc:768
 void VR_ARC_Frame (float req)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARC_Frame);
+	QCPP_FN (VR_ARC_Frame);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (req == 23.0f)
 	{
@@ -1803,8 +1784,7 @@ void VR_ARC_Frame (float req)
 // vr_beastarmour_test.qc:864
 Str VR_TTK_Name (float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Name);
+	QCPP_FN (VR_TTK_Name);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	if (t == 0.0f)
 	{
@@ -1850,8 +1830,7 @@ Str VR_TTK_Name (float t)
 // vr_beastarmour_test.qc:867
 Str VR_TTK_Weapon (float w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Weapon);
+	QCPP_FN (VR_TTK_Weapon);
 	int ternary, ternary_77501;
 	// string(float w) VR_TTK_Weapon = { return w == 0 ? "shotgun" : w == 1 ? "super shotgun" : "nailgun"; };
 	if (w == 0.0f)
@@ -1897,8 +1876,7 @@ float VR_TTK_Refire (float w)
 // vr_beastarmour_test.qc:869
 Str VR_TTK_State (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_State);
+	QCPP_FN (VR_TTK_State);
 	int ternary, ternary_77501, ternary_77502;
 	// string(float s) VR_TTK_State = { return s == 0 ? "bare" : s == 1 ? "Normal" : s == 2 ? "Hard" : "Nightmare"; };
 	if (s == 0.0f)
@@ -1929,8 +1907,7 @@ Str VR_TTK_State (float s)
 // vr_beastarmour_test.qc:872
 float VR_TTK_Type (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Type);
+	QCPP_FN (VR_TTK_Type);
 	float ternary;
 	// float(float s) VR_TTK_Type = { return s <= 0 ? 0 : max(1, min(3, floor(VR_AgArmor_SkillValue(s, 1)))); };
 	if (s <= 0.0f)
@@ -1945,8 +1922,7 @@ float VR_TTK_Type (float s)
 // vr_beastarmour_test.qc:874
 float VR_TTK_Mask (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Mask);
+	QCPP_FN (VR_TTK_Mask);
 	float n = qbi::max_ (1.0f, qbi::min_ (qk::VR_AR_PIECES, qbi::floor (qc::VR_AgArmor_SkillValue (s, 2.0f))));
 	return qc::VR_AgArmor_Bit (n) - 1.0f;
 }
@@ -1954,8 +1930,7 @@ float VR_TTK_Mask (float s)
 // vr_beastarmour_test.qc:880
 Ent VR_TTK_Spawn (Ent p, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Spawn);
+	QCPP_FN (VR_TTK_Spawn);
 	float ternary;
 	int g_;
 	if (t < 4.0f)
@@ -1992,8 +1967,7 @@ Ent VR_TTK_Spawn (Ent p, float t)
 // vr_beastarmour_test.qc:904
 void VR_TTK_Hold (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Hold);
+	QCPP_FN (VR_TTK_Hold);
 	e.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	e.set (&qfields::nextthink, G->time + 60.0f);
 	e.set (&qfields::enemy, G->world);
@@ -2007,8 +1981,7 @@ void VR_TTK_Hold (Ent e)
 // vr_beastarmour_test.qc:916
 void VR_TTK_Fire (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Fire);
+	QCPP_FN (VR_TTK_Fire);
 	int e = G->vr_ttk_e.ofs ();
 	float w = G->vr_ttk_run - (qbi::floor (G->vr_ttk_run / 3.0f) * 3.0f);
 	glm::vec3 mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
@@ -2055,8 +2028,7 @@ void VR_TTK_Fire (Ent p)
 // vr_beastarmour_test.qc:953
 void VR_TTK_Report ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Report);
+	QCPP_FN (VR_TTK_Report);
 	float t1;
 	float s, w, t0;
 	float t = 0.0f;
@@ -2140,8 +2112,7 @@ void VR_TTK_Report ()
 // vr_beastarmour_test.qc:999
 void VR_TTK_Frame (float req)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TTK_Frame);
+	QCPP_FN (VR_TTK_Frame);
 	int t1;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (req == 22.0f)
@@ -2277,8 +2248,7 @@ void VR_TTK_Frame (float req)
 // vr_beastarmour_test.qc:1114
 float VR_BMP_Pieces (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BMP_Pieces);
+	QCPP_FN (VR_BMP_Pieces);
 	float ternary;
 	glm::vec3 v0;
 	float n = 0.0f;
@@ -2305,8 +2275,7 @@ float VR_BMP_Pieces (Ent e)
 // vr_beastarmour_test.qc:1124
 void VR_BMP_Say (Ent e, Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BMP_Say);
+	QCPP_FN (VR_BMP_Say);
 	float t90 = qc::VR_BMP_Pieces (e);
 	bi::bprint (bi::sprintf (qstr::beastmp_s_mask_g_pieces_g,
 	                         what,
@@ -2321,8 +2290,7 @@ void VR_BMP_Say (Ent e, Str what)
 // vr_beastarmour_test.qc:1130
 void VR_BMP_Kill (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BMP_Kill);
+	QCPP_FN (VR_BMP_Kill);
 	e.set (&qfields::health, 2.0f);
 	float type = E (e)->vr_ar_type;
 	// (the killing blow past its plates)
@@ -2334,8 +2302,7 @@ void VR_BMP_Kill (Ent e)
 // vr_beastarmour_test.qc:1139
 void VR_BMP_Frame (float req)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BMP_Frame);
+	QCPP_FN (VR_BMP_Frame);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (req == 25.0f)
 	{

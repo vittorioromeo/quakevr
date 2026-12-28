@@ -106,7 +106,6 @@ constexpr game::StrImm you_walking_into_it_at_10 {73473}; // "you walking into i
 constexpr game::StrImm you_walking_into_it_at_5 {73472}; // "you walking into it at 5 m/s, lying"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -118,8 +117,7 @@ namespace qc
 // vr_armedgrunt_impact_test.qc:45
 Str VR_AGIT_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Name);
+	QCPP_FN (VR_AGIT_Name);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506,
 	    ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511;
 	// return c == VR_AGIT_PUSH ? "small push, lying" : c == VR_AGIT_WALK ? "you walking into it at 5 m/s, lying" :
@@ -225,8 +223,7 @@ Str VR_AGIT_Name (float c)
 // vr_armedgrunt_impact_test.qc:56
 glm::vec3 VR_AGIT_Side ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Side);
+	QCPP_FN (VR_AGIT_Side);
 	// vector() VR_AGIT_Side = { return '1 0 0' * vr_agit_fw_y - '0 1 0' * vr_agit_fw_x; };
 	return (glm::vec3 (1.0f, 0.0f, 0.0f) * G->vr_agit_fw.y) - (glm::vec3 (0.0f, 1.0f, 0.0f) * G->vr_agit_fw.x);
 }
@@ -234,16 +231,14 @@ glm::vec3 VR_AGIT_Side ()
 // vr_armedgrunt_impact_test.qc:60
 void VR_AGIT_HandTo (glm::vec3 xAt, float xFor)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_HandTo);
+	QCPP_FN (VR_AGIT_HandTo);
 	bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_g_nl, xFor, qc::VR_AGTP_Xyz (xAt).bits ()));
 }
 
 // vr_armedgrunt_impact_test.qc:67
 float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Swing);
+	QCPP_FN (VR_AGIT_Swing);
 	float t0;
 	glm::vec3 v0 = E (p)->origin;
 	QSETV (OFS_RETURN, qc::VR_AGIT_Side ());
@@ -335,8 +330,7 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 // vr_armedgrunt_impact_test.qc:128
 float VR_AGIT_Press (Ent p, Ent g_, float t, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Press);
+	QCPP_FN (VR_AGIT_Press);
 	// float part = c == VR_AGIT_PRESS + 1 ? 1 : c == VR_AGIT_PRESS + 2 ? 8 : 0;
 	float part = c == 10.0f ? 1.0f : (c == 11.0f ? 8.0f : 0.0f);
 	// (scratch2 n: part n - 1)
@@ -406,8 +400,7 @@ float VR_AGIT_Press (Ent p, Ent g_, float t, float c)
 // vr_armedgrunt_impact_test.qc:181
 void VR_AGIT_HeadCheck (Ent p, Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_HeadCheck);
+	QCPP_FN (VR_AGIT_HeadCheck);
 	int far_, near_;
 	{
 		const SelfScope selfScope (p);
@@ -424,8 +417,7 @@ void VR_AGIT_HeadCheck (Ent p, Ent g_)
 // vr_armedgrunt_impact_test.qc:196
 void VR_AGIT_FindWall (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_FindWall);
+	QCPP_FN (VR_AGIT_FindWall);
 	float k = 0.0f;
 	while (frame.turn () && (k < 8.0f))
 	{
@@ -461,8 +453,7 @@ void VR_AGIT_FindWall (Ent p)
 // vr_armedgrunt_impact_test.qc:236
 Str VR_AGIT_LedgeName (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_LedgeName);
+	QCPP_FN (VR_AGIT_LedgeName);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	if (c == 0.0f)
 	{
@@ -508,8 +499,7 @@ Str VR_AGIT_LedgeName (float c)
 // vr_armedgrunt_impact_test.qc:242
 void VR_AGIT_Ledge ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Ledge);
+	QCPP_FN (VR_AGIT_Ledge);
 	int ternary_77527, ternary_77528;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
@@ -665,8 +655,7 @@ void VR_AGIT_Ledge ()
 // vr_armedgrunt_impact_test.qc:344
 void VR_AGIT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGIT_Frame);
+	QCPP_FN (VR_AGIT_Frame);
 	float t1;
 	float t0, t6;
 	int ternary_77531;

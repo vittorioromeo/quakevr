@@ -317,8 +317,7 @@ namespace qc
 // ad/ad_chaosmode.qc:222
 void ad_rnd_cachesounds ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_cachesounds);
+	QCPP_FN (ad_rnd_cachesounds);
 	if (G->ad_randomcache != 0.0f)
 	{
 		return;
@@ -331,8 +330,7 @@ void ad_rnd_cachesounds ()
 // ad/ad_chaosmode.qc:230
 void ad_rnd_playsurprise (Ent ad_targ, Str ad_soundtype)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_playsurprise);
+	QCPP_FN (ad_rnd_playsurprise);
 	if (G->ad_randomcache <= 0.0f)
 	{
 		return;
@@ -343,8 +341,7 @@ void ad_rnd_playsurprise (Ent ad_targ, Str ad_soundtype)
 // ad/ad_chaosmode.qc:236
 float ad_rnd_checkseedrange (float ad_rseed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_checkseedrange);
+	QCPP_FN (ad_rnd_checkseedrange);
 	float ad_ret_val;
 	if (ad_rseed <= 0.0f)
 	{
@@ -364,16 +361,14 @@ float ad_rnd_checkseedrange (float ad_rseed)
 // ad/ad_chaosmode.qc:253
 void ad_set_randflags (float ad_newval)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_set_randflags);
+	QCPP_FN (ad_set_randflags);
 	bi::cvar_set (qstr::scratch3, Str (QI (bi::ftos (ad_newval).bits ())));
 }
 
 // ad/ad_chaosmode.qc:261
 void ad_disable_randflags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_disable_randflags);
+	QCPP_FN (ad_disable_randflags);
 	G->ad_randomflags = bi::cvar (qstr::scratch3);
 	G->ad_randomflags = G->ad_randomflags - (float)((int)G->ad_randomflags & (int)qk::ad_RND_DISABLE);
 	bi::cvar_set (qstr::scratch3, Str (QI (bi::ftos (G->ad_randomflags).bits ())));
@@ -382,8 +377,7 @@ void ad_disable_randflags ()
 // ad/ad_chaosmode.qc:272
 float ad_check_randflags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_randflags);
+	QCPP_FN (ad_check_randflags);
 	G->ad_randomflags = bi::cvar (qstr::scratch3);
 	if ((float)((int)G->ad_randomflags & (int)qk::ad_RND_FAMILYSPAWN) != 0.0f)
 	{
@@ -399,8 +393,7 @@ float ad_check_randflags ()
 // ad/ad_chaosmode.qc:279
 float ad_check_customflags (float ad_customflags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_customflags);
+	QCPP_FN (ad_check_customflags);
 	if ((float)((int)ad_customflags & (int)qk::ad_RND_FAMILYSPAWN) != 0.0f)
 	{
 		return 1.0f;
@@ -415,8 +408,7 @@ float ad_check_customflags (float ad_customflags)
 // ad/ad_chaosmode.qc:289
 float ad_clean_randflags (float ad_cleanflags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_clean_randflags);
+	QCPP_FN (ad_clean_randflags);
 	float ad_ret_val = ad_cleanflags;
 	ad_ret_val = ad_ret_val - (float)((int)ad_ret_val & (int)qk::ad_RND_ACTIVERESET);
 	ad_ret_val = ad_ret_val - (float)((int)ad_ret_val & (int)qk::ad_RND_ACTIVECHLVL);
@@ -428,8 +420,7 @@ float ad_clean_randflags (float ad_cleanflags)
 // ad/ad_chaosmode.qc:304
 float ad_read_randflags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_read_randflags);
+	QCPP_FN (ad_read_randflags);
 	float ad_ret_val = qc::ad_clean_randflags (bi::cvar (qstr::scratch3));
 	return ad_ret_val;
 }
@@ -437,8 +428,7 @@ float ad_read_randflags ()
 // ad/ad_chaosmode.qc:314
 void ad_displaycenter_randomseed (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_displaycenter_randomseed);
+	QCPP_FN (ad_displaycenter_randomseed);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -461,8 +451,7 @@ void ad_displaycenter_randomseed (Ent self)
 // ad/ad_chaosmode.qc:325
 void ad_warning_chaosmode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_warning_chaosmode);
+	QCPP_FN (ad_warning_chaosmode);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -481,8 +470,7 @@ void ad_warning_chaosmode (Ent self)
 // ad/ad_chaosmode.qc:341
 void ad_displaydebug_randflags (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_displaydebug_randflags);
+	QCPP_FN (ad_displaydebug_randflags);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -663,8 +651,7 @@ void ad_displaydebug_randflags (Ent self)
 // ad/ad_chaosmode.qc:423
 void ad_displaydebug_weaponupgrades (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_displaydebug_weaponupgrades);
+	QCPP_FN (ad_displaydebug_weaponupgrades);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -866,8 +853,7 @@ void ad_displaydebug_weaponupgrades (Ent self)
 // ad/ad_chaosmode.qc:587
 float ad_generate_randomseed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_generate_randomseed);
+	QCPP_FN (ad_generate_randomseed);
 	float ad_rndcount = qbi::floor (1.0f + (qbi::random () * 3.0f));
 	float ad_rndloop = ad_rndcount;
 	float ad_ret_val = 0.0f;
@@ -893,8 +879,7 @@ float ad_generate_randomseed ()
 // ad/ad_chaosmode.qc:610
 void ad_setup_randomseed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_randomseed);
+	QCPP_FN (ad_setup_randomseed);
 	qc::ad_rnd_cachesounds ();
 	G->ad_randomflags = bi::cvar (qstr::scratch3);
 	if (G->ad_randomorg <= 0.0f)
@@ -937,8 +922,7 @@ void ad_setup_randomseed ()
 // ad/ad_chaosmode.qc:668
 float ad_fetch_randomnumber (float ad_seedno)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fetch_randomnumber);
+	QCPP_FN (ad_fetch_randomnumber);
 	float ad_ret_val = qc::ad_srandom (game::at (G->ad_randomseed, ad_seedno));
 	F (OFS_RETURN) = game::at (G->ad_randomseed, ad_seedno);
 	game::ref (G->ad_randomseed, ad_seedno) = F (OFS_RETURN) + qk::ad_RND_OFFSET;
@@ -950,8 +934,7 @@ float ad_fetch_randomnumber (float ad_seedno)
 // ad/ad_chaosmode.qc:682
 void ad_rnd_generateseeds (Ent self, float ad_seedno)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_generateseeds);
+	QCPP_FN (ad_rnd_generateseeds);
 	self.set (&qfields::ad_randomclass, self->classname);
 	self.set (&qfields::ad_randomized, qc::ad_fetch_randomnumber (ad_seedno));
 	self.set (&qfields::ad_randomupg, qc::ad_fetch_randomnumber (ad_seedno));
@@ -961,8 +944,7 @@ void ad_rnd_generateseeds (Ent self, float ad_seedno)
 // ad/ad_chaosmode.qc:697
 float ad_monster_checkrandomizer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_checkrandomizer);
+	QCPP_FN (ad_monster_checkrandomizer);
 	if (qc::ad_check_randflags () == 0.0f)
 	{
 		return 0.0f;
@@ -1005,8 +987,7 @@ float ad_monster_checkrandomizer ()
 // ad/ad_chaosmode.qc:735
 float ad_health_checkrandomizer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_health_checkrandomizer);
+	QCPP_FN (ad_health_checkrandomizer);
 	if (qc::ad_check_randflags () == 0.0f)
 	{
 		return 0.0f;
@@ -1083,8 +1064,7 @@ float ad_health_checkrandomizer ()
 // ad/ad_chaosmode.qc:808
 float ad_ammo_checkrandomizer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammo_checkrandomizer);
+	QCPP_FN (ad_ammo_checkrandomizer);
 	if (qc::ad_check_randflags () == 0.0f)
 	{
 		return 0.0f;
@@ -1144,8 +1124,7 @@ float ad_ammo_checkrandomizer (Ent self)
 // ad/ad_chaosmode.qc:866
 float ad_armour_checkrandomizer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_armour_checkrandomizer);
+	QCPP_FN (ad_armour_checkrandomizer);
 	if (qc::ad_check_randflags () == 0.0f)
 	{
 		return 0.0f;
@@ -1225,8 +1204,7 @@ float ad_armour_checkrandomizer ()
 // ad/ad_chaosmode.qc:935
 float ad_artifact_checkrandomizer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_artifact_checkrandomizer);
+	QCPP_FN (ad_artifact_checkrandomizer);
 	if (qc::ad_check_randflags () == 0.0f)
 	{
 		return 0.0f;
@@ -1322,8 +1300,7 @@ float ad_artifact_checkrandomizer ()
 // ad/ad_chaosmode.qc:1034
 void ad_rnd_dogfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_dogfamily);
+	QCPP_FN (ad_rnd_dogfamily);
 	self.set (&qfields::ad_randomindex, 0.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (10.0f, 30.0f, 70.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1368,8 +1345,7 @@ void ad_rnd_dogfamily (Ent self)
 // ad/ad_chaosmode.qc:1068
 void ad_rnd_fishfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_fishfamily);
+	QCPP_FN (ad_rnd_fishfamily);
 	self.set (&qfields::ad_randomindex, 1.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (10.0f, 20.0f, 60.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1402,8 +1378,7 @@ void ad_rnd_fishfamily (Ent self)
 // ad/ad_chaosmode.qc:1100
 void ad_rnd_armyfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_armyfamily);
+	QCPP_FN (ad_rnd_armyfamily);
 	self.set (&qfields::ad_randomindex, 2.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (10.0f, 50.0f, 70.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1446,8 +1421,7 @@ void ad_rnd_armyfamily (Ent self)
 // ad/ad_chaosmode.qc:1141
 void ad_rnd_zombiefamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_zombiefamily);
+	QCPP_FN (ad_rnd_zombiefamily);
 	self.set (&qfields::ad_randomindex, 3.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (10.0f, 40.0f, 70.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1487,8 +1461,7 @@ void ad_rnd_zombiefamily (Ent self)
 // ad/ad_chaosmode.qc:1179
 void ad_rnd_knightfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_knightfamily);
+	QCPP_FN (ad_rnd_knightfamily);
 	self.set (&qfields::ad_randomindex, 4.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (10.0f, 40.0f, 70.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1535,8 +1508,7 @@ void ad_rnd_knightfamily (Ent self)
 // ad/ad_chaosmode.qc:1222
 void ad_rnd_enforcerfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_enforcerfamily);
+	QCPP_FN (ad_rnd_enforcerfamily);
 	self.set (&qfields::ad_randomindex, 5.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (5.0f, 40.0f, 60.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1583,8 +1555,7 @@ void ad_rnd_enforcerfamily (Ent self)
 // ad/ad_chaosmode.qc:1264
 void ad_rnd_wizardfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_wizardfamily);
+	QCPP_FN (ad_rnd_wizardfamily);
 	self.set (&qfields::ad_randomindex, 6.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (5.0f, 40.0f, 70.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1620,8 +1591,7 @@ void ad_rnd_wizardfamily (Ent self)
 // ad/ad_chaosmode.qc:1296
 void ad_rnd_tarbabyfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_tarbabyfamily);
+	QCPP_FN (ad_rnd_tarbabyfamily);
 	self.set (&qfields::ad_randomindex, 7.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (10.0f, 30.0f, 50.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1660,8 +1630,7 @@ void ad_rnd_tarbabyfamily (Ent self)
 // ad/ad_chaosmode.qc:1328
 void ad_rnd_ogrefamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_ogrefamily);
+	QCPP_FN (ad_rnd_ogrefamily);
 	self.set (&qfields::ad_randomindex, 8.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (30.0f, 60.0f, 80.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1713,8 +1682,7 @@ void ad_rnd_ogrefamily (Ent self)
 // ad/ad_chaosmode.qc:1369
 void ad_rnd_hknightfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_hknightfamily);
+	QCPP_FN (ad_rnd_hknightfamily);
 	self.set (&qfields::ad_randomindex, 9.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (10.0f, 30.0f, 70.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1759,8 +1727,7 @@ void ad_rnd_hknightfamily (Ent self)
 // ad/ad_chaosmode.qc:1404
 void ad_rnd_demonfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_demonfamily);
+	QCPP_FN (ad_rnd_demonfamily);
 	self.set (&qfields::ad_randomindex, 10.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (10.0f, 30.0f, 60.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1792,8 +1759,7 @@ void ad_rnd_demonfamily (Ent self)
 // ad/ad_chaosmode.qc:1435
 void ad_rnd_shalrathfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_shalrathfamily);
+	QCPP_FN (ad_rnd_shalrathfamily);
 	self.set (&qfields::ad_randomindex, 11.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (30.0f, 70.0f, 100.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1819,8 +1785,7 @@ void ad_rnd_shalrathfamily (Ent self)
 // ad/ad_chaosmode.qc:1461
 void ad_rnd_shamblerfamily (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_shamblerfamily);
+	QCPP_FN (ad_rnd_shamblerfamily);
 	self.set (&qfields::ad_randomindex, 12.0f);
 	glm::vec3 ad_randomrange = glm::vec3 (30.0f, 60.0f, 70.0f);
 	qc::ad_rnd_prevnumber (self, ad_randomrange, self->ad_randomindex);
@@ -1866,8 +1831,7 @@ void ad_rnd_shamblerfamily (Ent self)
 // ad/ad_chaosmode.qc:1502
 void ad_rnd_bboxspawns (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_bboxspawns);
+	QCPP_FN (ad_rnd_bboxspawns);
 	if (QCPP_SEQ (self->classname, qstr::monster_enforcer))
 	{
 		self.set (&qfields::ad_randombbox, qk::ad_RND_BBOX1);
@@ -2025,8 +1989,7 @@ void ad_rnd_bboxspawns (Ent self)
 // ad/ad_chaosmode.qc:1655
 void ad_rnd_familyspawns (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_familyspawns);
+	QCPP_FN (ad_rnd_familyspawns);
 	if (QCPP_SEQ (self->classname, qstr::monster_dog))
 	{
 		qc::ad_rnd_resethealth (self, qk::ad_HP_MONDOG);
@@ -2142,8 +2105,7 @@ void ad_rnd_familyspawns (Ent self)
 // ad/ad_chaosmode.qc:1777
 void ad_monster_gibrandomizer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_gibrandomizer);
+	QCPP_FN (ad_monster_gibrandomizer);
 	const Ent self = game::self ();
 	if (qc::ad_check_randflags () == 0.0f)
 	{
@@ -2180,8 +2142,7 @@ void ad_monster_gibrandomizer ()
 // ad/ad_chaosmode.qc:1811
 void ad_ammo_touchrandomizer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammo_touchrandomizer);
+	QCPP_FN (ad_ammo_touchrandomizer);
 	const Ent self = game::self ();
 	float ad_wpnupg;
 	if (qc::ad_check_randflags () == 0.0f)
@@ -2251,8 +2212,7 @@ void ad_ammo_touchrandomizer ()
 // ad/ad_chaosmode.qc:1871
 void ad_health_touchrandomizer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_health_touchrandomizer);
+	QCPP_FN (ad_health_touchrandomizer);
 	if (qc::ad_check_randflags () == 0.0f)
 	{
 		return;
@@ -2287,8 +2247,7 @@ void ad_health_touchrandomizer (Ent self)
 // ad/ad_chaosmode.qc:1904
 void ad_armour_touchrandomizer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_armour_touchrandomizer);
+	QCPP_FN (ad_armour_touchrandomizer);
 	if (qc::ad_check_randflags () == 0.0f)
 	{
 		return;
@@ -2324,8 +2283,7 @@ void ad_armour_touchrandomizer (Ent self)
 // ad/ad_chaosmode.qc:1938
 void ad_artifact_touchrandomizer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_artifact_touchrandomizer);
+	QCPP_FN (ad_artifact_touchrandomizer);
 	if (qc::ad_check_randflags () == 0.0f)
 	{
 		return;
@@ -2391,8 +2349,7 @@ void ad_artifact_touchrandomizer (Ent self)
 // ad/ad_chaosmode.qc:1998
 float ad_rnd_upgwpnmax_shadowaxe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_upgwpnmax_shadowaxe);
+	QCPP_FN (ad_rnd_upgwpnmax_shadowaxe);
 	float ad_ret_val;
 	if (G->ad_skill == qk::ad_SKILL_EASY)
 	{
@@ -2418,8 +2375,7 @@ float ad_rnd_upgwpnmax_shadowaxe ()
 // ad/ad_chaosmode.qc:2011
 float ad_rnd_upgwpnmax_widowmaker ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_upgwpnmax_widowmaker);
+	QCPP_FN (ad_rnd_upgwpnmax_widowmaker);
 	float ad_ret_val;
 	if (G->ad_skill == qk::ad_SKILL_EASY)
 	{
@@ -2445,8 +2401,7 @@ float ad_rnd_upgwpnmax_widowmaker ()
 // ad/ad_chaosmode.qc:2024
 float ad_rnd_upgwpnmax_plasmagun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_upgwpnmax_plasmagun);
+	QCPP_FN (ad_rnd_upgwpnmax_plasmagun);
 	float ad_ret_val;
 	if (G->ad_skill == qk::ad_SKILL_EASY)
 	{
@@ -2472,8 +2427,7 @@ float ad_rnd_upgwpnmax_plasmagun ()
 // ad/ad_chaosmode.qc:2037
 void ad_rnd_displaydebug (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_displaydebug);
+	QCPP_FN (ad_rnd_displaydebug);
 	bi::dprint (qstr::dot_dot_dot_space);
 	qc::ad_lftos (self, self->ad_randomized, 2.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space_dot_space);
@@ -2535,8 +2489,7 @@ float ad_rnd_fetchrange (glm::vec3 ad_rndvec, float ad_rndno)
 // ad/ad_chaosmode.qc:2077
 float ad_rnd_validaterange (float ad_rndno)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_validaterange);
+	QCPP_FN (ad_rnd_validaterange);
 	float ad_ret_val = qbi::floor (ad_rndno);
 	while (frame.turn () && (ad_ret_val >= qk::ad_RND_RETMAX))
 	{
@@ -2552,8 +2505,7 @@ float ad_rnd_validaterange (float ad_rndno)
 // ad/ad_chaosmode.qc:2089
 void ad_rnd_prevnumber (Ent self, glm::vec3 ad_rndvec, float ad_prevind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_prevnumber);
+	QCPP_FN (ad_rnd_prevnumber);
 	float ad_rndgroup = qc::ad_rnd_fetchrange (ad_rndvec, self->ad_randomized);
 	float t90 = game::at (G->ad_randomprev, ad_prevind);
 	if (t90 > qk::ad_RND_DUPOFFSET)
@@ -2573,8 +2525,7 @@ void ad_rnd_prevnumber (Ent self, glm::vec3 ad_rndvec, float ad_prevind)
 // ad/ad_chaosmode.qc:2112
 void ad_rnd_resethealth (Ent self, float ad_hpvalue)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_resethealth);
+	QCPP_FN (ad_rnd_resethealth);
 	if ((float)((int)G->ad_randomflags & (int)qk::ad_RND_NORESETHP) != 0.0f)
 	{
 		return;
@@ -2602,8 +2553,7 @@ void ad_rnd_resetzombieflags (Ent self)
 // ad/ad_chaosmode.qc:2133
 void ad_rnd_addpoison (Ent self, float ad_rndperc)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_addpoison);
+	QCPP_FN (ad_rnd_addpoison);
 	if ((float)((int)G->ad_randomflags & (int)qk::ad_RND_NOPOISON) != 0.0f)
 	{
 		return;
@@ -2621,8 +2571,7 @@ void ad_rnd_addpoison (Ent self, float ad_rndperc)
 // ad/ad_chaosmode.qc:2146
 float ad_rnd_CheckNoQuickLoad ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_CheckNoQuickLoad);
+	QCPP_FN (ad_rnd_CheckNoQuickLoad);
 	bi::dprint (qstr::checking_load_exceptions_nl);
 	if (qc::ad_check_customflags (G->ad_savegamechaos) == 0.0f)
 	{
@@ -2642,8 +2591,7 @@ float ad_rnd_CheckNoQuickLoad ()
 // ad/ad_chaosmode.qc:2163
 float ad_rnd_CheckSaveGameReboot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_CheckSaveGameReboot);
+	QCPP_FN (ad_rnd_CheckSaveGameReboot);
 	if (G->deathmatch > 0.0f)
 	{
 		return 0.0f;
@@ -2754,8 +2702,7 @@ glm::vec3 ad_magicshift (glm::vec3 ad_seedvec, float bitshift)
 // ad/ad_chaosmode.qc:2285
 float ad_srandom (float ad_seedstart)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_srandom);
+	QCPP_FN (ad_srandom);
 	glm::vec3 ad_seedval = QV (77501); // (read before written on a path: the VM's slot)
 	glm::vec3 v2, v5, v8;
 	if (ad_seedstart <= 0.0f)
@@ -2820,8 +2767,7 @@ float ad_srandom (float ad_seedstart)
 // ad/ad_chaosmode.qc:2325
 void ad_rnd_ResetRandomSeed (Ent self, float ad_entrypoint)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rnd_ResetRandomSeed);
+	QCPP_FN (ad_rnd_ResetRandomSeed);
 	if (G->deathmatch > 0.0f)
 	{
 		return;

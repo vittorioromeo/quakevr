@@ -158,7 +158,6 @@ constexpr game::StrImm soldier_sattck1_wav {55586}; // "soldier/sattck1.wav"
 constexpr game::StrImm soldier_sight1_wav {53652}; // "soldier/sight1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -207,8 +206,7 @@ static void army_atk5_act (Ent)
 // orig_mon_soldier.qc:157
 void army_pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::army_pain);
+	QCPP_FN (army_pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -241,8 +239,7 @@ void army_pain (Ent self, Ent, float damage)
 // orig_mon_soldier.qc:195
 void army_burst_round ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::army_burst_round);
+	QCPP_FN (army_burst_round);
 	qc::ai_face (game::self ());
 	if (E (G->self)->enemy == G->world)
 	{
@@ -266,8 +263,7 @@ void army_burst_round ()
 // orig_mon_soldier.qc:215
 void army_burst ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::army_burst);
+	QCPP_FN (army_burst);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_grunt_burst)))
 	{
 		return;
@@ -279,8 +275,7 @@ void army_burst ()
 // orig_mon_soldier.qc:225
 void army_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::army_fire);
+	QCPP_FN (army_fire);
 	if (qbi::cvar_hget (G->cvarh_vr_grunt_burst) != 0.0f)
 	{
 		qc::army_burst_round ();
@@ -300,8 +295,7 @@ void army_fire ()
 // orig_mon_soldier.qc:256
 void SoldierDrop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SoldierDrop);
+	QCPP_FN (SoldierDrop);
 	const Ent self = game::self ();
 	int entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -337,8 +331,7 @@ void SoldierDrop ()
 // orig_mon_soldier.qc:313
 void army_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::army_die);
+	QCPP_FN (army_die);
 	const Ent self = game::self ();
 	if (!QI (qc::VR_AG_Dying ()))
 	{
@@ -366,8 +359,7 @@ void army_die ()
 // orig_mon_soldier.qc:343
 void monster_army_precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_army_precache);
+	QCPP_FN (monster_army_precache);
 	bi::precache_model (qstr::progs_soldier_mdl);
 	bi::precache_model (qstr::progs_h_guard_mdl);
 	bi::precache_model (qstr::progs_gib1_mdl);
@@ -388,8 +380,7 @@ void monster_army_precache ()
 // orig_mon_soldier.qc:364
 void monster_army ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_army);
+	QCPP_FN (monster_army);
 	if (qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f)
 	{
 		return;

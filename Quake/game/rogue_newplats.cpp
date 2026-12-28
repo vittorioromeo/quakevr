@@ -67,7 +67,6 @@ constexpr game::StrImm sound_plats_plat1_wav {62448}; // "sound/plats/plat1.wav"
 constexpr game::StrImm sound_plats_plat2_wav {62449}; // "sound/plats/plat2.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -77,8 +76,7 @@ namespace qc
 // rogue_newplats.qc:21
 void dn_and_wait_hit_top (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_hit_top);
+	QCPP_FN (dn_and_wait_hit_top);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_TOP);
 }
@@ -86,8 +84,7 @@ void dn_and_wait_hit_top (Ent self)
 // rogue_newplats.qc:27
 void dn_and_wait_hit_bottom (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_hit_bottom);
+	QCPP_FN (dn_and_wait_hit_bottom);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 	self.set (&qfields::think, game::Fn (fnum::dn_and_wait_go_up));
@@ -97,8 +94,7 @@ void dn_and_wait_hit_bottom (Ent self)
 // rogue_newplats.qc:35
 void dn_and_wait_go_down (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_go_down);
+	QCPP_FN (dn_and_wait_go_down);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_DOWN);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, G->dn_and_wait_hit_bottom);
@@ -107,8 +103,7 @@ void dn_and_wait_go_down (Ent self)
 // rogue_newplats.qc:42
 void dn_and_wait_go_up (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_go_up);
+	QCPP_FN (dn_and_wait_go_up);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_UP);
 	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::dn_and_wait_hit_top));
@@ -117,8 +112,7 @@ void dn_and_wait_go_up (Ent self)
 // rogue_newplats.qc:49
 void dn_and_wait_crush ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_crush);
+	QCPP_FN (dn_and_wait_crush);
 	// QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
 	qc::VR_Shaft_Blocked (G->other);
 	qc::T_Damage (G->other, G->self, G->self, 1.0f);
@@ -138,8 +132,7 @@ void dn_and_wait_crush ()
 // rogue_newplats.qc:62
 void dn_and_wait_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dn_and_wait_use);
+	QCPP_FN (dn_and_wait_use);
 	if (self->state != qk::STATE_TOP)
 	{
 		return;
@@ -150,8 +143,7 @@ void dn_and_wait_use (Ent self)
 // rogue_newplats.qc:78
 void toggle_hit_top (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_hit_top);
+	QCPP_FN (toggle_hit_top);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_TOP);
 }
@@ -159,8 +151,7 @@ void toggle_hit_top (Ent self)
 // rogue_newplats.qc:84
 void toggle_hit_bottom (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_hit_bottom);
+	QCPP_FN (toggle_hit_bottom);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 }
@@ -168,8 +159,7 @@ void toggle_hit_bottom (Ent self)
 // rogue_newplats.qc:90
 void toggle_go_down (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_go_down);
+	QCPP_FN (toggle_go_down);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_DOWN);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::toggle_hit_bottom));
@@ -178,8 +168,7 @@ void toggle_go_down (Ent self)
 // rogue_newplats.qc:97
 void toggle_go_up (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_go_up);
+	QCPP_FN (toggle_go_up);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_UP);
 	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::toggle_hit_top));
@@ -188,8 +177,7 @@ void toggle_go_up (Ent self)
 // rogue_newplats.qc:104
 void toggle_crush ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_crush);
+	QCPP_FN (toggle_crush);
 	// QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
 	qc::VR_Shaft_Blocked (G->other);
 	qc::T_Damage (G->other, G->self, G->self, 1.0f);
@@ -209,8 +197,7 @@ void toggle_crush ()
 // rogue_newplats.qc:117
 void toggle_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::toggle_use);
+	QCPP_FN (toggle_use);
 	if (self->state == qk::STATE_TOP)
 	{
 		qc::toggle_go_down (self);
@@ -225,8 +212,7 @@ void toggle_use (Ent self)
 // rogue_newplats.qc:131
 void elvtr_stop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_stop);
+	QCPP_FN (elvtr_stop);
 	self.set (&qfields::elevatorOnFloor, self->elevatorToFloor);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
@@ -236,8 +222,7 @@ void elvtr_stop (Ent self)
 // rogue_newplats.qc:139
 void elvtr_go (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_go);
+	QCPP_FN (elvtr_go);
 	self.set (&qfields::elevatorDestination, self->pos2);
 	QSETF (self, fld::elevatorDestination_z, 387777, self->pos2.z + (self->height * self->elevatorToFloor));
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
@@ -249,8 +234,7 @@ void elvtr_go (Ent self)
 // rogue_newplats.qc:150
 void elvtr_crush (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_crush);
+	QCPP_FN (elvtr_crush);
 	// QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
 	qc::VR_Shaft_Blocked (G->other);
 	self.set (&qfields::elevatorToFloor, self->elevatorOnFloor);
@@ -260,8 +244,7 @@ void elvtr_crush (Ent self)
 // rogue_newplats.qc:163
 void elvtr_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_use);
+	QCPP_FN (elvtr_use);
 	if ((self->elevatorLastUse + 2.0f) > G->time)
 	{
 		return;
@@ -312,8 +295,7 @@ void elvtr_use (Ent self)
 // rogue_newplats.qc:226
 void plat2_spawn_inside_trigger (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_spawn_inside_trigger);
+	QCPP_FN (plat2_spawn_inside_trigger);
 	int trigger = bi::spawn ().ofs ();
 	Ent (trigger).set (&qfields::touch, game::Fn (fnum::plat2_center_touch));
 	Ent (trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -342,8 +324,7 @@ void plat2_spawn_inside_trigger (Ent self)
 // rogue_newplats.qc:261
 void plat2_hit_top (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_hit_top);
+	QCPP_FN (plat2_hit_top);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_TOP);
 	self.set (&qfields::plat2LastMove, G->time);
@@ -367,8 +348,7 @@ void plat2_hit_top (Ent self)
 // rogue_newplats.qc:282
 void plat2_hit_bottom (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_hit_bottom);
+	QCPP_FN (plat2_hit_bottom);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 	self.set (&qfields::plat2LastMove, G->time);
@@ -392,8 +372,7 @@ void plat2_hit_bottom (Ent self)
 // rogue_newplats.qc:303
 void plat2_go_down (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_go_down);
+	QCPP_FN (plat2_go_down);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_DOWN);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::plat2_hit_bottom));
@@ -402,8 +381,7 @@ void plat2_go_down (Ent self)
 // rogue_newplats.qc:310
 void plat2_go_up (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_go_up);
+	QCPP_FN (plat2_go_up);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_UP);
 	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::plat2_hit_top));
@@ -412,8 +390,7 @@ void plat2_go_up (Ent self)
 // rogue_newplats.qc:317
 void plat2_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_use);
+	QCPP_FN (plat2_use);
 	if (self->state > 4.0f)
 	{
 		self.set (&qfields::state, self->state - 10.0f);
@@ -424,8 +401,7 @@ void plat2_use (Ent self)
 // rogue_newplats.qc:325
 void plat2_center_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_center_touch);
+	QCPP_FN (plat2_center_touch);
 	float otherState;
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -507,8 +483,7 @@ void plat2_center_touch ()
 // rogue_newplats.qc:395
 void plat2_crush ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat2_crush);
+	QCPP_FN (plat2_crush);
 	// QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
 	qc::VR_Shaft_Blocked (G->other);
 	qc::T_Damage (G->other, G->self, G->self, 1.0f);
@@ -565,8 +540,7 @@ Set "sounds" to one of the following:
 // rogue_newplats.qc:450
 void func_new_plat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_new_plat);
+	QCPP_FN (func_new_plat);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/plats/medplat1.wav", "sound/plats/medplat2.wav", "sound/plats/plat1.wav", "sound/plats/plat2.wav"), "Rogue")) { return;
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_plats_medplat1_wav,

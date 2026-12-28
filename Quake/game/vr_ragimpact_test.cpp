@@ -49,7 +49,6 @@ constexpr game::StrImm ragimpact_you_health_g_nl {63972}; // "ragimpact you: hea
 constexpr game::StrImm strikes_g_1f_damage_decaps_g {63970}; // "; strikes %g, %.1f damage; decaps %g, limb pops %g"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -60,8 +59,7 @@ namespace qc
 // vr_ragimpact_test.qc:18
 void VR_RagImpact_Test (float xMode)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagImpact_Test);
+	QCPP_FN (VR_RagImpact_Test);
 	float t0;
 	int ternary_77505;
 	float t4 = xMode == 57.0f;

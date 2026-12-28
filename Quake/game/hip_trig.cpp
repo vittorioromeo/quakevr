@@ -65,7 +65,6 @@ constexpr game::StrImm you_need_the_silver_keycard {56691}; // "You need the sil
 constexpr game::StrImm you_need_the_silver_runekey {56692}; // "You need the silver runekey"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -75,8 +74,7 @@ namespace qc
 // hip_trig.qc:11
 void keytrigger_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::keytrigger_use);
+	QCPP_FN (keytrigger_use);
 	const Ent self = game::self ();
 	if (QI (QCPP_SNE (E (G->activator)->classname, qstr::player)))
 	{
@@ -139,8 +137,7 @@ void keytrigger_use ()
 // hip_trig.qc:80
 void keytrigger_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::keytrigger_touch);
+	QCPP_FN (keytrigger_touch);
 	G->activator = G->other;
 	qc::keytrigger_use ();
 }
@@ -153,8 +150,7 @@ Variable sized single use trigger that requires a key to trigger targets.  Must 
 // hip_trig.qc:92
 void trigger_usekey (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_usekey);
+	QCPP_FN (trigger_usekey);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/basetry.wav", "sound/doors/baseuse.wav", "sound/doors/medtry.wav", "sound/doors/meduse.wav") && VR_Has4("sound/doo
 	float t0 = qc::VR_Has4 (qstr::sound_doors_basetry_wav,
 	                        qstr::sound_doors_baseuse_wav,
@@ -208,8 +204,7 @@ void trigger_usekey (Ent self)
 // hip_trig.qc:137
 void remove_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::remove_touch);
+	QCPP_FN (remove_touch);
 	if ((float)((int)E (G->other)->flags & (int)self->cnt) != 0.0f)
 	{
 		return;
@@ -227,8 +222,7 @@ players.
 // hip_trig.qc:153
 void trigger_remove (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_remove);
+	QCPP_FN (trigger_remove);
 	// self.cnt = FL_CLIENT|FL_MONSTER;
 	self.set (&qfields::cnt, 40.0f);
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
@@ -246,8 +240,7 @@ void trigger_remove (Ent self)
 // hip_trig.qc:172
 void trigger_gravity_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_gravity_touch);
+	QCPP_FN (trigger_gravity_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -275,8 +268,7 @@ set the gravity of a player
 // hip_trig.qc:194
 void trigger_setgravity (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_setgravity);
+	QCPP_FN (trigger_setgravity);
 	qc::InitTrigger (self);
 	self.set (&qfields::touch, game::Fn (fnum::trigger_gravity_touch));
 	if (!QI (self->gravity))
@@ -290,8 +282,7 @@ void trigger_setgravity (Ent self)
 // hip_trig.qc:209
 void trigger_command_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_command_use);
+	QCPP_FN (trigger_command_use);
 	if (QI (QCPP_SNE (self->message, I (616))))
 	{
 		bi::localcmd (self->message);
@@ -307,8 +298,7 @@ void trigger_command_use (Ent self)
 // hip_trig.qc:222
 void trigger_command (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_command);
+	QCPP_FN (trigger_command);
 	self.set (&qfields::use, game::Fn (fnum::oncount_use));
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 }
@@ -316,8 +306,7 @@ void trigger_command (Ent self)
 // hip_trig.qc:229
 void trigger_decoy_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_decoy_touch);
+	QCPP_FN (trigger_decoy_touch);
 	const Ent self = game::self ();
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_decoy)))
 	{
@@ -336,8 +325,7 @@ void trigger_decoy_touch ()
 // hip_trig.qc:244
 void trigger_decoy_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_decoy_use);
+	QCPP_FN (trigger_decoy_use);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);
@@ -350,8 +338,7 @@ void trigger_decoy_use (Ent self)
 // hip_trig.qc:256
 void trigger_waterfall_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_waterfall_touch);
+	QCPP_FN (trigger_waterfall_touch);
 	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -370,8 +357,7 @@ void trigger_waterfall_touch (Ent self)
 // hip_trig.qc:276
 void trigger_waterfall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_waterfall);
+	QCPP_FN (trigger_waterfall);
 	qc::InitTrigger (self);
 	self.set (&qfields::touch, game::Fn (fnum::trigger_waterfall_touch));
 	if (self->count == 0.0f)

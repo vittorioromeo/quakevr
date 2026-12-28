@@ -42,7 +42,6 @@ constexpr game::StrImm the_grunt_at_v_no_spell {72491}; // "the grunt at %v: no 
 constexpr game::StrImm timed_out_the_waterdrips_scene_not {72494}; // "timed out: the waterdrips scene not placed (run vr_scenar..."
 constexpr game::StrImm vr_drips_soak_nl {72496}; // "vr_drips_soak\n"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -53,8 +52,7 @@ namespace qc
 // vr_saveload_test.qc:24
 void VR_SLTest_Start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SLTest_Start);
+	QCPP_FN (VR_SLTest_Start);
 	// VR_Test_BeginFlags("sltest", VR_TEST_LOUD | VR_TEST_ECHO);
 	qc::VR_Test_BeginFlags (qstr::sltest, 5.0f);
 	G->vr_slt_phase = 1.0f;
@@ -66,8 +64,7 @@ void VR_SLTest_Start ()
 // vr_saveload_test.qc:34
 float VR_SLTest_Grunts ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SLTest_Grunts);
+	QCPP_FN (VR_SLTest_Grunts);
 	float ternary;
 	float n = 0.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -105,8 +102,7 @@ float VR_SLTest_Grunts ()
 // vr_saveload_test.qc:57
 void VR_SLTest_Hands (Ent p, game::Str when)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SLTest_Hands);
+	QCPP_FN (VR_SLTest_Hands);
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_SHOTGUN, sprintf("%s: the main hand holds the shotgun (%g)", when,
 	float t2 = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SHOTGUN;
 	// VRGetEntWeapon(p, cVR_MainHand)));
@@ -122,8 +118,7 @@ void VR_SLTest_Hands (Ent p, game::Str when)
 // vr_saveload_test.qc:66
 void VR_SLTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SLTest_Frame);
+	QCPP_FN (VR_SLTest_Frame);
 	if ((!G->vr_slt_phase) || G->vr_slt_asked)
 	{
 		return;

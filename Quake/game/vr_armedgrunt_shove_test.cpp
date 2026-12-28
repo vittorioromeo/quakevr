@@ -123,8 +123,7 @@ float VR_AGSH_Wid (float c)
 // vr_armedgrunt_shove_test.qc:43
 Str VR_AGSH_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSH_Name);
+	QCPP_FN (VR_AGSH_Name);
 	if (c == 0.0f)
 	{
 		return qstr::grunt_shotgun;
@@ -167,8 +166,7 @@ Str VR_AGSH_Name (float c)
 // vr_armedgrunt_shove_test.qc:58
 void VR_AGSH_CheckKeys (Ent g_, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSH_CheckKeys);
+	QCPP_FN (VR_AGSH_CheckKeys);
 	float ok;
 	int p = E (g_)->vr_ag_prop.ofs ();
 	qc::VR_AGK_Keys (g_, Ent (p));
@@ -214,8 +212,7 @@ void VR_AGSH_CheckKeys (Ent g_, float c)
 // vr_armedgrunt_shove_test.qc:96
 void VR_AGSH_Hold (Ent g_, float yaw)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSH_Hold);
+	QCPP_FN (VR_AGSH_Hold);
 	int pl = G->vr_agt_player.ofs ();
 	g_.set (&qfields::nextthink, G->time + 1.0f);
 	g_.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));

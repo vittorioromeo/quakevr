@@ -65,8 +65,7 @@ namespace qc
 // vr_mg3_bn.qc:40
 float MG3_NoBackpack (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_NoBackpack);
+	QCPP_FN (MG3_NoBackpack);
 	float t0 = qc::MG3_Campaign ();
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -79,8 +78,7 @@ float MG3_NoBackpack (Ent e)
 // vr_mg3_bn.qc:43
 float MG3_ShrugsOff (float xRange, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ShrugsOff);
+	QCPP_FN (MG3_ShrugsOff);
 	float t0 = qc::MG3_Campaign ();
 	float t1 = G->skill > 2.0f;
 	t0 = t0 && t1;
@@ -95,8 +93,7 @@ float MG3_ShrugsOff (float xRange, float damage)
 // vr_mg3_bn.qc:46
 float MG3_NightmarePainRest (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_NightmarePainRest);
+	QCPP_FN (MG3_NightmarePainRest);
 	// (Dawn of the Machine's Chthon, in any campaign: his fits are his phases)
 	if (E (e)->mg3_chthon != 0.0f)
 	{
@@ -109,8 +106,7 @@ float MG3_NightmarePainRest (Ent e)
 // vr_mg3_bn.qc:54
 float MG3_ShamblerCasts (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ShamblerCasts);
+	QCPP_FN (MG3_ShamblerCasts);
 	if (!qc::MG3_Campaign () || (G->skill <= 2.0f))
 	{
 		return 0.0f;
@@ -127,8 +123,7 @@ float MG3_ShamblerCasts (Ent self)
 // vr_mg3_bn.qc:69
 float MG3_ShalSteer (Ent self, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ShalSteer);
+	QCPP_FN (MG3_ShalSteer);
 	float ternary;
 	if (!QI (qc::MG3_Campaign ()))
 	{
@@ -176,8 +171,7 @@ float MG3_ShalSteer (Ent self, glm::vec3 dir)
 // vr_mg3_bn.qc:98
 void MG3_LaserAltTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_LaserAltTouch);
+	QCPP_FN (MG3_LaserAltTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -210,8 +204,7 @@ void MG3_LaserAltTouch ()
 // vr_mg3_bn.qc:125
 void MG3_EnforcerAltLaser (Ent self, glm::vec3 org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_EnforcerAltLaser);
+	QCPP_FN (MG3_EnforcerAltLaser);
 	float ternary;
 	if (!QI (qc::MG3_BloodyNightmare ()))
 	{
@@ -266,8 +259,7 @@ float MG3_HknightSpikeSpeed ()
 // vr_mg3_bn.qc:156
 void MG3_WizardExtraSpikes (glm::vec3 vec)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WizardExtraSpikes);
+	QCPP_FN (MG3_WizardExtraSpikes);
 	const Ent self = game::self ();
 	if (!QI (qc::MG3_BloodyNightmare ()))
 	{
@@ -304,8 +296,7 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 // vr_mg3_bn.qc:180
 void MG3_WizardPrecache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WizardPrecache);
+	QCPP_FN (MG3_WizardPrecache);
 	float t0 = qc::MG3_Campaign ();
 	if (t0 != 0.0f)
 	{
@@ -320,8 +311,7 @@ void MG3_WizardPrecache ()
 // vr_mg3_bn.qc:189
 void MG3_OgreBurstThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_OgreBurstThink);
+	QCPP_FN (MG3_OgreBurstThink);
 	int ogre = E (G->self)->owner.ofs ();
 	if ((E (ogre)->health <= 0.0f) || QCPP_ENOT (E (ogre)->enemy) || (E (ogre)->mg3_burst <= 0.0f))
 	{
@@ -347,8 +337,7 @@ void MG3_OgreBurstThink ()
 // vr_mg3_bn.qc:211
 void MG3_OgreBurst (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_OgreBurst);
+	QCPP_FN (MG3_OgreBurst);
 	if ((!qc::MG3_BloodyNightmare () || self->mg3_bursting || self->aflag) || qbi::random () <= 0.300000012f)
 	{
 		return;
@@ -364,8 +353,7 @@ void MG3_OgreBurst (Ent self)
 // vr_mg3_bn.qc:224
 glm::vec3 MG3_OgreBurstVelocity (Ent self, glm::vec3 vel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_OgreBurstVelocity);
+	QCPP_FN (MG3_OgreBurstVelocity);
 	if (!QI (self->mg3_bursting))
 	{
 		return vel;

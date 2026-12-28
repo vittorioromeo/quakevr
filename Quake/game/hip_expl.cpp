@@ -40,7 +40,6 @@ constexpr game::StrImm misc_longexpl_wav {61175}; // "misc/longexpl.wav"
 constexpr game::StrImm misc_shortexp_wav {61174}; // "misc/shortexp.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -50,8 +49,7 @@ namespace qc
 // hip_expl.qc:11
 void exploder_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::exploder_fire);
+	QCPP_FN (exploder_fire);
 	int t0 = G->self.ofs ();
 	G->activator = G->other;
 	qc::SUB_UseTargets ();
@@ -78,8 +76,7 @@ void exploder_fire ()
 // hip_expl.qc:38
 void exploder_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::exploder_use);
+	QCPP_FN (exploder_use);
 	if (E (G->self)->delay != 0.0f)
 	{
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
@@ -101,8 +98,7 @@ void exploder_use ()
 // hip_expl.qc:60
 void func_exploder (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_exploder);
+	QCPP_FN (func_exploder);
 	bi::precache_sound (qstr::misc_shortexp_wav);
 	bi::precache_sound (qstr::misc_longexpl_wav);
 	self.set (&qfields::classname, qstr::exploder);
@@ -128,8 +124,7 @@ void func_exploder (Ent self)
 // hip_expl.qc:85
 void multi_exploder_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::multi_exploder_fire);
+	QCPP_FN (multi_exploder_fire);
 	int t0;
 	game::self ().set (&qfields::nextthink, G->time + E (G->self)->wait);
 	if (E (G->self)->state == 0.0f)
@@ -179,8 +174,7 @@ void multi_exploder_fire ()
 // hip_expl.qc:126
 void multi_explosion (glm::vec3 loc, float rad, float damage, float dur, float pause, float vol)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::multi_explosion);
+	QCPP_FN (multi_explosion);
 	int t0 = G->self.ofs ();
 	G->self = Ent (bi::spawn ().ofs ());
 	QSETV3 (G->self, fld::origin_x, 367002, loc);
@@ -199,8 +193,7 @@ void multi_explosion (glm::vec3 loc, float rad, float damage, float dur, float p
 // hip_expl.qc:145
 void multi_exploder_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::multi_exploder_use);
+	QCPP_FN (multi_exploder_use);
 	if (E (G->self)->delay != 0.0f)
 	{
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
@@ -228,8 +221,7 @@ void multi_exploder_use ()
 // hip_expl.qc:173
 void func_multi_exploder (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_multi_exploder);
+	QCPP_FN (func_multi_exploder);
 	bi::precache_sound (qstr::misc_shortexp_wav);
 	bi::precache_sound (qstr::misc_longexpl_wav);
 	self.set (&qfields::classname, qstr::exploder);

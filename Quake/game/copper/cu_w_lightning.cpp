@@ -33,7 +33,6 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -43,8 +42,7 @@ namespace qc
 // copper/cu_w_lightning.qc:26
 void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_ChainLightning);
+	QCPP_FN (cu_W_ChainLightning);
 	// self still attacker (player)
 	glm::vec3 cu_dir = qbi::normalize (cu_start - self->origin);
 	RadiusList inRange (cu_start + (cu_dir * 120.0f), 100.0f);
@@ -87,8 +85,7 @@ void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 // copper/cu_w_lightning.qc:85
 void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_from, float cu_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_LightningBeam);
+	QCPP_FN (cu_LightningBeam);
 	int cu_targ = I (77361); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_left = cu_limit - cu_start;
 	cu_left = qc::cu_Vector (0.0f - cu_left.y, cu_left.x, 0.0f);
@@ -171,8 +168,7 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 // copper/cu_w_lightning.qc:301
 void cu_W_FireLightning ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireLightning);
+	QCPP_FN (cu_W_FireLightning);
 	if (E (G->self)->ammo_cells < 1.0f)
 	{
 		qc::cu_W_SelectBestWeapon (game::self ());

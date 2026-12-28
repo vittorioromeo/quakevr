@@ -266,8 +266,7 @@ namespace qc
 // buttons.qc:8
 void VR_PrecacheOwnModel (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PrecacheOwnModel);
+	QCPP_FN (VR_PrecacheOwnModel);
 	if (bi::strlen (self->model) > 0.0f && QCPP_SNE (bi::substring (self->model, 0.0f, 1.0f).id (), qstr::star))
 	{
 		bi::precache_model (self->model);
@@ -277,8 +276,7 @@ void VR_PrecacheOwnModel (Ent self)
 // buttons.qc:16
 void VRButtonPressHaptic (Ent entPlayer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRButtonPressHaptic);
+	QCPP_FN (VRButtonPressHaptic);
 	if (!QI (E (entPlayer)->ishuman))
 	{
 		return;
@@ -320,16 +318,14 @@ void button_wait ()
 // buttons.qc:52
 void button_done (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_done);
+	QCPP_FN (button_done);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 }
 
 // buttons.qc:57
 void button_return (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_return);
+	QCPP_FN (button_return);
 	glm::vec3 porg;
 	porg.x = self->absmin.x + ((self->absmax.x - self->absmin.x) / 2.0f);
 	porg.y = self->absmin.y + ((self->absmax.y - self->absmin.y) / 2.0f);
@@ -355,8 +351,7 @@ void button_blocked ()
 // buttons.qc:87
 float button_campaign_unavailable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_campaign_unavailable);
+	QCPP_FN (button_campaign_unavailable);
 	if (self->buttonEffect != 3.0f)
 	{
 		return 0.0f;
@@ -400,8 +395,7 @@ float button_campaign_unavailable (Ent self)
 // buttons.qc:103
 Str button_campaign_unavailable_text (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_campaign_unavailable_text);
+	QCPP_FN (button_campaign_unavailable_text);
 	int prefix = bi::substring (self->targetname, 0.0f, 28.0f).id ();
 	if (QCPP_SEQ (prefix, qstr::vr_activestartpaknameidx_6))
 	{
@@ -428,8 +422,7 @@ static bool buttonRefuses (Ent self, Ent player)
 // buttons.qc:112
 void button_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_fire);
+	QCPP_FN (button_fire);
 	if ((self->buttonEffect == 3.0f) && !(float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT))
 	{
 		return;
@@ -530,8 +523,7 @@ void button_fire (Ent self)
 // buttons.qc:185
 void button_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_use);
+	QCPP_FN (button_use);
 	self.set (&qfields::enemy, G->activator);
 	qc::button_fire (self);
 }
@@ -539,8 +531,7 @@ void button_use (Ent self)
 // buttons.qc:191
 void button_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_touch);
+	QCPP_FN (button_touch);
 	const Ent self = game::self ();
 	// AD support
 	if (qc::VR_AD_ButtonTouch () != 0.0f)
@@ -568,8 +559,7 @@ void button_touch ()
 // buttons.qc:219
 void button_handtouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_handtouch);
+	QCPP_FN (button_handtouch);
 	int ternary;
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
@@ -590,8 +580,7 @@ void button_handtouch ()
 // buttons.qc:229
 void button_wpntouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_wpntouch);
+	QCPP_FN (button_wpntouch);
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
 		float t90 = qc::VRGetTouchingHand (G->other);
@@ -603,8 +592,7 @@ void button_wpntouch ()
 // buttons.qc:246
 void VR_Buttons_List ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Buttons_List);
+	QCPP_FN (VR_Buttons_List);
 	float t1 = F (80712); // (read before written on a path: the VM's slot)
 	G->vr_buttons = G->world;
 	int b = bi::nextent (G->world).ofs ();
@@ -633,8 +621,7 @@ void VR_Buttons_List ()
 // buttons.qc:266
 float VR_Seg_Slab (float xA, float xD, float xLo, float xHi)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Seg_Slab);
+	QCPP_FN (VR_Seg_Slab);
 	if (qbi::fabs (xD) < 0.00100000005f)
 	{
 		return (xA >= xLo) && (xA <= xHi);
@@ -649,8 +636,7 @@ float VR_Seg_Slab (float xA, float xD, float xLo, float xHi)
 // buttons.qc:279
 float VR_SegmentMeetsBox (glm::vec3 xA, glm::vec3 xB, float xR, glm::vec3 xLo, glm::vec3 xHi)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SegmentMeetsBox);
+	QCPP_FN (VR_SegmentMeetsBox);
 	glm::vec3 d = xB - xA;
 	glm::vec3 r = glm::vec3 (1.0f, 1.0f, 1.0f) * xR;
 	xLo = xLo - r;
@@ -671,8 +657,7 @@ float VR_SegmentMeetsBox (glm::vec3 xA, glm::vec3 xB, float xR, glm::vec3 xLo, g
 // buttons.qc:299
 float VR_Button_Pressable (Ent xButton)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Button_Pressable);
+	QCPP_FN (VR_Button_Pressable);
 	// AD support: an AD button its map has disabled (vr_ad_bridge.qc)
 	if (!QI (qc::VR_AD_ButtonEnabled (xButton)))
 	{
@@ -686,8 +671,7 @@ float VR_Button_Pressable (Ent xButton)
 // buttons.qc:307. Hand -1: a foot (no buzz in a hand).
 void VR_Button_PressBy (Ent xPlayer, float xHand, Ent xButton)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Button_PressBy);
+	QCPP_FN (VR_Button_PressBy);
 	const bool foot = xHand < 0.0f;
 	// (flathandpress2: a weapon or a prop never presses a wall button a flat hand reaches for: the hand's touch does. A kick
 	// at it is meant.)
@@ -721,8 +705,7 @@ void VR_Button_PressBy (Ent xPlayer, float xHand, Ent xButton)
 // buttons.qc:322
 void VR_Buttons_PropFrame (Ent xPlayer, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Buttons_PropFrame);
+	QCPP_FN (VR_Buttons_PropFrame);
 	int held = qc::VR_Carry_Held (xPlayer, xHand).ofs ();
 	// (held in both: once)
 	if ((held == G->world.ofs ()) || ((xHand == qk::cVR_OffHand) && (held == E (xPlayer)->mainhand_held.ofs ())))
@@ -775,8 +758,7 @@ void VR_Buttons_PropFrame (Ent xPlayer, float xHand)
 void VR_Buttons_WeaponFrame ()
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: VR_Buttons_WeaponFrame");
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Buttons_WeaponFrame);
+	QCPP_FN (VR_Buttons_WeaponFrame);
 	const Ent self = game::self ();
 	float t4 = F (80717); // (read before written on a path: the VM's slot)
 	if (!QI (G->vr_buttons_listed))
@@ -941,8 +923,7 @@ void VR_Buttons_FootSweep (Ent player)
 // buttons.qc:415
 float VR_Button_Thrown (Ent xThing)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Button_Thrown);
+	QCPP_FN (VR_Button_Thrown);
 	if (E (xThing)->vr_sgib || QCPP_SEQ (E (xThing)->classname, qstr::vr_smallgib))
 	{
 		return 0.0f;
@@ -961,8 +942,7 @@ float VR_Button_Thrown (Ent xThing)
 // buttons.qc:433
 float VR_Button_PressedBy (Ent self, Ent xThing)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Button_PressedBy);
+	QCPP_FN (VR_Button_PressedBy);
 	float t2 = F (77506); // (read before written on a path: the VM's slot)
 	if ((!qbi::cvar_hget (G->cvarh_vr_monsters_press_buttons) || (float)((int)E (xThing)->flags & (int)qk::FL_CLIENT) ||
 	     (self->state == qk::STATE_UP) || (self->state == qk::STATE_TOP)) ||
@@ -1007,8 +987,7 @@ float VR_Button_PressedBy (Ent self, Ent xThing)
 // buttons.qc:459
 void button_touch_any ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_touch_any);
+	QCPP_FN (button_touch_any);
 	const Ent self = game::self ();
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
@@ -1055,8 +1034,7 @@ void button_touch_any ()
 // buttons.qc:504
 void button_killed (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_killed);
+	QCPP_FN (button_killed);
 	self.set (&qfields::enemy, G->damage_attacker);
 	self.set (&qfields::health, self->max_health);
 	// wil be reset upon return
@@ -1085,8 +1063,7 @@ N) code button
 // buttons.qc:531
 void func_button (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_button);
+	QCPP_FN (func_button);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -1302,8 +1279,7 @@ void VR_Buttons_ChoiceFrame ()
 // buttons.qc:652
 void func_particle_emitter_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_particle_emitter_think);
+	QCPP_FN (func_particle_emitter_think);
 	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_BIGSMOKE, 1.0f);
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 }
@@ -1311,8 +1287,7 @@ void func_particle_emitter_think (Ent self)
 // buttons.qc:658
 void func_particle_emitter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_particle_emitter);
+	QCPP_FN (func_particle_emitter);
 	self.set (&qfields::think, game::Fn (fnum::func_particle_emitter_think));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 }
@@ -1320,8 +1295,7 @@ void func_particle_emitter (Ent self)
 // buttons.qc:664
 void func_worldtext_banner_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_worldtext_banner_think);
+	QCPP_FN (func_worldtext_banner_think);
 	float startIdx, endIdx;
 	float wth = self->weapon;
 	float len = self->t_length;
@@ -1356,8 +1330,7 @@ void func_worldtext_banner_think (Ent self)
 // buttons.qc:702
 float VR_WorldTextUtil_GetPageStringCharStartIdx (Ent xEntWorldText, float xPageIdx)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WorldTextUtil_GetPageStringCharStartIdx);
+	QCPP_FN (VR_WorldTextUtil_GetPageStringCharStartIdx);
 	if (!(xPageIdx >= 0.0f))
 	{
 		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil);
@@ -1377,8 +1350,7 @@ float VR_WorldTextUtil_GetPageStringCharStartIdx (Ent xEntWorldText, float xPage
 // buttons.qc:712
 void VR_WorldTextUtil_SetPageStringCharStartIdx (Ent xEntWorldText, float xPageIdx, float xCharStartIdx)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WorldTextUtil_SetPageStringCharStartIdx);
+	QCPP_FN (VR_WorldTextUtil_SetPageStringCharStartIdx);
 	if (!(xPageIdx >= 0.0f))
 	{
 		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil_4);
@@ -1398,8 +1370,7 @@ void VR_WorldTextUtil_SetPageStringCharStartIdx (Ent xEntWorldText, float xPageI
 // buttons.qc:722
 float VR_WorldTextUtil_InitializePages (Ent xEntWorldText)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WorldTextUtil_InitializePages);
+	QCPP_FN (VR_WorldTextUtil_InitializePages);
 	int s = E (xEntWorldText)->worldtext.id ();
 	// // button and multiple button
 	if (!QI (QCPP_SNE (s, I (616))))
@@ -1424,8 +1395,7 @@ float VR_WorldTextUtil_InitializePages (Ent xEntWorldText)
 // buttons.qc:747
 void func_worldtext_banner (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_worldtext_banner);
+	QCPP_FN (func_worldtext_banner);
 
 	//
 	// self.movetype = MOVETYPE_NONE;
@@ -1470,8 +1440,7 @@ void func_worldtext_banner (Ent self)
 // buttons.qc:793
 void func_weapon_dispenser_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_weapon_dispenser_use);
+	QCPP_FN (func_weapon_dispenser_use);
 	const Ent self = game::self ();
 	// WeaponInst_New(WeaponIdToBaseClipSize(self.weapon)) /* a new one, loaded ./,
 	float t0 = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (self->weapon)).bits ();
@@ -1489,8 +1458,7 @@ void func_weapon_dispenser_use ()
 // buttons.qc:805
 void func_weapon_dispenser (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_weapon_dispenser);
+	QCPP_FN (func_weapon_dispenser);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	bi::setmodel (self, self->model);
@@ -1500,8 +1468,7 @@ void func_weapon_dispenser (Ent self)
 // buttons.qc:827
 float VR_WeaponGrabbable_Lowest (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WeaponGrabbable_Lowest);
+	QCPP_FN (VR_WeaponGrabbable_Lowest);
 	glm::vec3 dlo = bi::drawnbounds (w, 0.0f);
 	glm::vec3 dhi = bi::drawnbounds (w, 1.0f);
 	glm::vec3 v0 = glm::vec3 (-1.0f, 0.0f, 0.0f) * E (w)->angles.x;
@@ -1523,8 +1490,7 @@ float VR_WeaponGrabbable_Lowest (Ent w)
 // buttons.qc:844
 void VR_WeaponGrabbable_Clear (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WeaponGrabbable_Clear);
+	QCPP_FN (VR_WeaponGrabbable_Clear);
 	float lo = qc::VR_WeaponGrabbable_Lowest (w);
 	bi::traceline (E (w)->origin, E (w)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (lo - 8.0f)), 1.0f, w);
 	if ((G->trace_fraction >= 1.0f) || G->trace_startsolid)
@@ -1541,8 +1507,7 @@ void VR_WeaponGrabbable_Clear (Ent w)
 // buttons.qc:859
 Ent VR_WeaponGrabbable_Make (Ent xSpawner)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WeaponGrabbable_Make);
+	QCPP_FN (VR_WeaponGrabbable_Make);
 	glm::vec3 rot = (float)((int)E (xSpawner)->spawnflags & (int)qk::WEAPON_GRABBABLE_AS_PLACED) != 0.0f
 	                    ? E (xSpawner)->angles
 	                    : qc::randomVec (180.0f);
@@ -1593,8 +1558,7 @@ handle, ready to use (never carried by one of its hotspots).
 // buttons.qc:892
 void func_weapon_grabbable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_weapon_grabbable);
+	QCPP_FN (func_weapon_grabbable);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	if (QI (QCPP_SNE (self->model, I (616))))
@@ -1609,8 +1573,7 @@ void func_weapon_grabbable (Ent self)
 // buttons.qc:909
 void VR_WeaponClass_Spawn (Ent self, float xWid, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WeaponClass_Spawn);
+	QCPP_FN (VR_WeaponClass_Spawn);
 	if (!QI (qc::VR_Pack_WeaponAvailable (xWid)))
 	{
 		bi::remove (self);
@@ -1631,8 +1594,7 @@ own axe pickup spawns instead. AS_PLACED: it lies as "angles" turn it (none: any
 // buttons.qc:922
 void weapon_axe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_axe);
+	QCPP_FN (weapon_axe);
 	qc::VR_WeaponClass_Spawn (self, WID_AXE, 0.0f);
 }
 
@@ -1643,8 +1605,7 @@ settles on the floor (func_weapon_grabbable with weapon 13). AS_PLACED: it lies 
 // buttons.qc:927
 void weapon_knight_sword (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_knight_sword);
+	QCPP_FN (weapon_knight_sword);
 	qc::VR_WeaponClass_Spawn (self, WID_SWORD, 0.0f);
 }
 
@@ -1656,8 +1617,7 @@ turn it (none: any way).
 // buttons.qc:933
 void weapon_hknight_sword (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_hknight_sword);
+	QCPP_FN (weapon_hknight_sword);
 	qc::VR_WeaponClass_Spawn (self, WID_SWORD, qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
 }
 
@@ -1669,8 +1629,7 @@ weapon 13, weaponflags 3072). AS_PLACED: it lies as "angles" turn it (none: any 
 // buttons.qc:939
 void weapon_dagger (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_dagger);
+	QCPP_FN (weapon_dagger);
 	// (tutfix3: the flags as the call returns them; the conversion read a stale OFS_RETURN, 0, so a dagger spawned as a
 	// knight's sword and vrtutorial's dagger restock, seeing no dagger, made one every 6 seconds)
 	qc::VR_WeaponClass_Spawn (self, WID_SWORD, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER));
@@ -1685,8 +1644,7 @@ from its origin and settles on the floor (func_weapon_grabbable with weapon 13, 
 // buttons.qc:946
 void weapon_spear (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_spear);
+	QCPP_FN (weapon_spear);
 	qc::VR_WeaponClass_Spawn (self, WID_SWORD, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR)); // (tutfix3: as weapon_dagger's)
 }
 
@@ -1698,8 +1656,7 @@ any way).
 // buttons.qc:952
 void weapon_chainsaw (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_chainsaw);
+	QCPP_FN (weapon_chainsaw);
 	qc::VR_WeaponClass_Spawn (self, WID_CHAINSAW, 0.0f);
 }
 
@@ -1724,8 +1681,7 @@ as "angles" turn it (none: any way).
 // buttons.qc:958
 void weapon_gruntgun (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_gruntgun);
+	QCPP_FN (weapon_gruntgun);
 	qc::VR_WeaponClass_Spawn (self, WID_GRUNTGUN, 0.0f);
 }
 
@@ -1737,16 +1693,14 @@ turn it (none: any way).
 // buttons.qc:964
 void weapon_enfrifle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_enfrifle);
+	QCPP_FN (weapon_enfrifle);
 	qc::VR_WeaponClass_Spawn (self, WID_ENFRIFLE, 0.0f);
 }
 
 // buttons.qc:986
 Str VR_EnemyDispenser_Model (float choice)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyDispenser_Model);
+	QCPP_FN (VR_EnemyDispenser_Model);
 	if (choice == 5.0f)
 	{
 		return qstr::progs_knight_mdl;
@@ -1915,8 +1869,7 @@ Str VR_EnemyDispenser_Model (float choice)
 // buttons.qc:1034
 void VR_EnemyDispenser_Spawn (float choice)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyDispenser_Spawn);
+	QCPP_FN (VR_EnemyDispenser_Spawn);
 	if (qc::VR_AD_DispenserSpawn (choice) != 0.0f)
 	{
 		// AD support: AD's monsters, from 100 (vr_ad_monsters.qc)
@@ -2183,8 +2136,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 // buttons.qc:1087
 void func_enemy_dispenser_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_enemy_dispenser_use);
+	QCPP_FN (func_enemy_dispenser_use);
 	glm::vec3 org = E (G->self)->origin;
 	// (its "angle": the monster faces it, as a map's monster does)
 	float yaw = E (G->self)->angles.y;
@@ -2251,8 +2203,7 @@ void func_enemy_dispenser_use ()
 // buttons.qc:1150
 void func_enemy_dispenser (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_enemy_dispenser);
+	QCPP_FN (func_enemy_dispenser);
 	if (self->weapon < 5.0f)
 	{
 		qc::monster_army_precache ();

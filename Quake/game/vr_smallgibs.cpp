@@ -163,7 +163,6 @@ constexpr game::StrImm vr_squish_s4_wav {55192}; // "vr/squish_s4.wav"
 constexpr game::StrImm zombie_z_miss_wav {55197}; // "zombie/z_miss.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -175,8 +174,7 @@ namespace qc
 // vr_smallgibs.qc:104
 void VR_SmallGib_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Precache);
+	QCPP_FN (VR_SmallGib_Precache);
 	// a gib landing or sticking (make_sounds.py)
 	bi::precache_sound (qstr::vr_squish1_wav);
 	bi::precache_sound (qstr::vr_squish2_wav);
@@ -198,8 +196,7 @@ void VR_SmallGib_Precache ()
 // vr_smallgibs.qc:120
 Str VR_Gib_SquishSound (float xSmall)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Gib_SquishSound);
+	QCPP_FN (VR_Gib_SquishSound);
 	int ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	float k = qbi::floor (qbi::random () * 4.0f);
 	if (xSmall != 0.0f)
@@ -256,8 +253,7 @@ Str VR_Gib_SquishSound (float xSmall)
 // vr_smallgibs.qc:132
 void VR_Gib_Squish (Ent g_, float xVolume)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Gib_Squish);
+	QCPP_FN (VR_Gib_Squish);
 	if (E (g_)->vr_sgib != 0.0f)
 	{
 		qc::VR_SoundVaried (g_, qk::CHAN_AUTO, qc::VR_Gib_SquishSound (1.0f), xVolume * 0.600000024f, qk::ATTN_NORM);
@@ -274,8 +270,7 @@ void VR_Gib_Squish (Ent g_, float xVolume)
 // vr_smallgibs.qc:143
 float VR_SmallGib_RockSize ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_RockSize);
+	QCPP_FN (VR_SmallGib_RockSize);
 	int ternary;
 	if (G->vr_sgib_rocksize <= 0.0f)
 	{
@@ -311,8 +306,7 @@ float VR_SmallGib_RockSize ()
 // vr_smallgibs.qc:172
 float VR_SmallGib_SlotLive (float xSlot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_SlotLive);
+	QCPP_FN (VR_SmallGib_SlotLive);
 	float id = game::at (G->vr_sgib_ringid, xSlot);
 	if (id <= 0.0f)
 	{
@@ -325,8 +319,7 @@ float VR_SmallGib_SlotLive (float xSlot)
 // vr_smallgibs.qc:183
 float VR_SmallGib_Count ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Count);
+	QCPP_FN (VR_SmallGib_Count);
 	float n = 0.0f;
 	float k = 0.0f;
 	while (frame.turn () && (k < G->vr_sgib_used))
@@ -343,8 +336,7 @@ float VR_SmallGib_Count ()
 // vr_smallgibs.qc:197
 void VR_SmallGib_TrimOld ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_TrimOld);
+	QCPP_FN (VR_SmallGib_TrimOld);
 	float t1 = F (80424); // (read before written on a path: the VM's slot)
 	while (frame.turn ())
 	{
@@ -364,8 +356,7 @@ void VR_SmallGib_TrimOld ()
 // vr_smallgibs.qc:208
 void VR_SmallGib_Compact ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Compact);
+	QCPP_FN (VR_SmallGib_Compact);
 	float n = 0.0f;
 	float k = 0.0f;
 	while (frame.turn () && (k < G->vr_sgib_used))
@@ -396,8 +387,7 @@ void VR_SmallGib_Compact ()
 // vr_smallgibs.qc:234
 void VR_SmallGib_Remove (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Remove);
+	QCPP_FN (VR_SmallGib_Remove);
 	qc::VR_Carry_Forget (g_);
 	if (E (g_)->vr_sgib_id != 0.0f)
 	{
@@ -412,8 +402,7 @@ void VR_SmallGib_Remove (Ent g_)
 // vr_smallgibs.qc:249
 float VR_SmallGib_MakeRoom ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_MakeRoom);
+	QCPP_FN (VR_SmallGib_MakeRoom);
 	float most = qbi::min_ (256.0f, qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_max)));
 	qc::VR_SmallGib_TrimOld ();
 	float live = G->vr_sgib_live;
@@ -477,8 +466,7 @@ float VR_SmallGib_MakeRoom ()
 // vr_smallgibs.qc:306
 void VR_SmallGib_Touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Touch);
+	QCPP_FN (VR_SmallGib_Touch);
 	if (E (G->other)->vr_gib && (E (G->self)->throwhit != qk::QVR_THROWHIT_NEVER_HIT))
 	{
 		// another gib in its box (VR_Gib_Touch: a pile's n x n touches a frame)
@@ -510,8 +498,7 @@ void VR_SmallGib_Touch ()
 // vr_smallgibs.qc:333
 void VR_SmallGib_Rigid (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Rigid);
+	QCPP_FN (VR_SmallGib_Rigid);
 	g_.set (&qfields::vr_sgib_rigidlater, 0.0f);
 	int t0 = QI (E (g_)->vr_gib);
 	if (QF (t0) && (QF (t0) != 0.0f) && !E (g_)->vr_rigid && (E (g_)->carry_player == G->world) &&
@@ -527,8 +514,7 @@ void VR_SmallGib_Rigid (Ent g_)
 // vr_smallgibs.qc:346
 Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_SpawnAs);
+	QCPP_FN (VR_SmallGib_SpawnAs);
 	float slot = qc::VR_SmallGib_MakeRoom ();
 	if (slot < 0.0f)
 	{
@@ -630,16 +616,14 @@ Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 // vr_smallgibs.qc:433
 Ent VR_SmallGib_Spawn (glm::vec3 org, glm::vec3 vel, Ent from)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Spawn);
+	QCPP_FN (VR_SmallGib_Spawn);
 	return qc::VR_SmallGib_SpawnAs (org, vel, from, 0.0f);
 }
 
 // vr_smallgibs.qc:439
 void VR_SmallGib_Tag (Ent g_, float xSit)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Tag);
+	QCPP_FN (VR_SmallGib_Tag);
 	if (g_ == G->world)
 	{
 		return;
@@ -671,8 +655,7 @@ void VR_SmallGib_Tag (Ent g_, float xSit)
 // vr_smallgibs.qc:460
 void VR_SmallGib_Think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Think);
+	QCPP_FN (VR_SmallGib_Think);
 	if (self->vr_sgib_grace && (G->time >= self->vr_sgib_grace))
 	{
 		self.set (&qfields::vr_sgib_grace, 0.0f);
@@ -722,8 +705,7 @@ void VR_SmallGib_Think (Ent self)
 // vr_smallgibs.qc:515
 float VR_SmallGib_Bleeds (Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Bleeds);
+	QCPP_FN (VR_SmallGib_Bleeds);
 	if (!QI (qc::VR_Hit_TargetBleeds (targ)))
 	{
 		// (the one target rule: a gib, no model, a statue, the clean dummy, not a monster nor a player)
@@ -770,8 +752,7 @@ static constexpr VR_SmallGibRow vr_smallgib_mummy =
 // vr_smallgibs.qc:528
 float VR_SmallGib_Mult (Ent e, float xBrains)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Mult);
+	QCPP_FN (VR_SmallGib_Mult);
 	// if(e == world) return 1;
 	if (e == G->world)
 		return 1.0f;
@@ -794,8 +775,7 @@ float VR_SmallGib_Mult (Ent e, float xBrains)
 // vr_smallgibs.qc:576
 float VR_SmallGib_Times (float n, float mult)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Times);
+	QCPP_FN (VR_SmallGib_Times);
 	if ((n <= 0.0f) || (mult <= 0.0f))
 	{
 		return 0.0f;
@@ -819,8 +799,7 @@ float VR_SmallGib_Times (float n, float mult)
 // vr_smallgibs.qc:592
 void VR_SmallGib_CarryMults (Ent xFrom, Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_CarryMults);
+	QCPP_FN (VR_SmallGib_CarryMults);
 	if ((xFrom == G->world) || (xFrom == g_) || E (g_)->vr_sgib_multset)
 	{
 		return;
@@ -833,8 +812,7 @@ void VR_SmallGib_CarryMults (Ent xFrom, Ent g_)
 // vr_smallgibs.qc:618
 float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Kind);
+	QCPP_FN (VR_SmallGib_Kind);
 	float t10 = F (80487); // (read before written on a path: the VM's slot)
 	float t4, t9;
 	float k = G->hit_kind;
@@ -962,8 +940,7 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 // vr_smallgibs.qc:699
 Str VR_SmallGib_KindName (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_KindName);
+	QCPP_FN (VR_SmallGib_KindName);
 	if ((xKind < qk::QVR_SGIB_SHOTS) || (xKind > qk::QVR_SGIB_SAW))
 	{
 		return qstr::other;
@@ -975,8 +952,7 @@ Str VR_SmallGib_KindName (float xKind)
 // vr_smallgibs.qc:705
 float VR_SmallGib_KindMult (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_KindMult);
+	QCPP_FN (VR_SmallGib_KindMult);
 	float h = G->cvarh_vr_smallgibs_other;
 	if (xKind == qk::QVR_SGIB_SHOTS)
 	{
@@ -1008,8 +984,7 @@ float VR_SmallGib_KindMult (float xKind)
 // vr_smallgibs.qc:722
 float VR_Corpse_DamageKind (Ent inflictor, Ent attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_DamageKind);
+	QCPP_FN (VR_Corpse_DamageKind);
 	float t5 = F (80490); // (read before written on a path: the VM's slot)
 	float t0;
 	float k = G->hit_kind;
@@ -1076,8 +1051,7 @@ float VR_Corpse_DamageKind (Ent inflictor, Ent attacker)
 // vr_smallgibs.qc:760
 Str VR_Corpse_DamageKindName (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_DamageKindName);
+	QCPP_FN (VR_Corpse_DamageKindName);
 	if (xKind == qk::QVR_CDMG_SHOTS)
 	{
 		return qstr::shots;
@@ -1128,8 +1102,7 @@ Str VR_Corpse_DamageKindName (float xKind)
 // vr_smallgibs.qc:777
 float VR_Corpse_DamageKindMult (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_DamageKindMult);
+	QCPP_FN (VR_Corpse_DamageKindMult);
 	float h = G->cvarh_vr_corpse_dmg_other;
 	if (xKind == qk::QVR_CDMG_SHOTS)
 	{
@@ -1181,8 +1154,7 @@ float VR_Corpse_DamageKindMult (float xKind)
 // vr_smallgibs.qc:797
 float VR_SmallGib_Situation (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Situation);
+	QCPP_FN (VR_SmallGib_Situation);
 	float k = G->hit_kind;
 	if (xKind == qk::QVR_SGIB_SAW)
 	{
@@ -1211,8 +1183,7 @@ float VR_SmallGib_Situation (float xKind)
 // vr_smallgibs.qc:823
 Str VR_SmallGib_SitName (float xSit)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_SitName);
+	QCPP_FN (VR_SmallGib_SitName);
 	if (xSit == qk::QVR_SGIB_SIT_MELEE)
 	{
 		return qstr::melee;
@@ -1251,8 +1222,7 @@ Str VR_SmallGib_SitName (float xSit)
 // vr_smallgibs.qc:837
 float VR_SmallGib_SitMult (float xSit, float xUp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_SitMult);
+	QCPP_FN (VR_SmallGib_SitMult);
 	float h, ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508,
 	    ternary_77509, ternary_77510;
 	if (xSit == qk::QVR_SGIB_SIT_MELEE)
@@ -1369,8 +1339,7 @@ float VR_SmallGib_SitMult (float xSit, float xUp)
 // vr_smallgibs.qc:852
 float VR_SmallGib_Chance (float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Chance);
+	QCPP_FN (VR_SmallGib_Chance);
 	float lo = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_min_damage));
 	float hi = qbi::max_ (lo + 1.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_full_damage));
 	if (xDamage < lo)
@@ -1384,8 +1353,7 @@ float VR_SmallGib_Chance (float xDamage)
 // vr_smallgibs.qc:865
 glm::vec3 VR_SmallGib_Where (Ent targ, Ent inflictor, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Where);
+	QCPP_FN (VR_SmallGib_Where);
 	glm::vec3 lo = E (targ)->absmin - glm::vec3 (16.0f, 16.0f, 16.0f);
 	glm::vec3 hi = E (targ)->absmax + glm::vec3 (16.0f, 16.0f, 16.0f);
 	if (qvne (xAt, glm::vec3 (0.0f, 0.0f, 0.0f)) && (xAt.x >= lo.x) && (xAt.x <= hi.x) && (xAt.y >= lo.y) &&
@@ -1411,8 +1379,7 @@ glm::vec3 VR_SmallGib_Where (Ent targ, Ent inflictor, glm::vec3 xAt)
 // vr_smallgibs.qc:890
 glm::vec3 VR_SmallGib_Fling (Ent targ, glm::vec3 xAt, glm::vec3 xBlow, float xSit)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Fling);
+	QCPP_FN (VR_SmallGib_Fling);
 	glm::vec3 v0;
 	glm::vec3 mid = (E (targ)->absmin + E (targ)->absmax) * 0.5f;
 	glm::vec3 out = xAt - mid;
@@ -1448,8 +1415,7 @@ glm::vec3 VR_SmallGib_Fling (Ent targ, glm::vec3 xAt, glm::vec3 xBlow, float xSi
 // vr_smallgibs.qc:916
 void VR_SmallGib_Tear (Ent targ, glm::vec3 xAt, glm::vec3 xBlow, float n, float xSit)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Tear);
+	QCPP_FN (VR_SmallGib_Tear);
 	glm::vec3 v0;
 	glm::vec3 mid = (E (targ)->absmin + E (targ)->absmax) * 0.5f;
 	bi::traceline (mid, xAt, 1.0f, targ);
@@ -1477,8 +1443,7 @@ void VR_SmallGib_Tear (Ent targ, glm::vec3 xAt, glm::vec3 xBlow, float n, float 
 // vr_smallgibs.qc:933
 void VR_SmallGib_Roll (Ent targ, Ent inflictor, Ent attacker, float xDamage, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Roll);
+	QCPP_FN (VR_SmallGib_Roll);
 	G->vr_sgib_rolls = G->vr_sgib_rolls + 1.0f;
 	G->vr_sgib_rolldmg = G->vr_sgib_rolldmg + xDamage;
 	float kind = qc::VR_SmallGib_Kind (inflictor, attacker);
@@ -1541,8 +1506,7 @@ void VR_SmallGib_Roll (Ent targ, Ent inflictor, Ent attacker, float xDamage, glm
 // vr_smallgibs.qc:978
 void VR_SmallGib_Hit (Ent targ, Ent inflictor, Ent attacker, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Hit);
+	QCPP_FN (VR_SmallGib_Hit);
 	float t0 = !qbi::cvar_hget (G->cvarh_vr_smallgibs);
 	float t1 = xDamage <= 0.0f;
 	if ((t0 || t1) || !qc::VR_SmallGib_Bleeds (targ))
@@ -1581,8 +1545,7 @@ void VR_SmallGib_Hit (Ent targ, Ent inflictor, Ent attacker, float xDamage)
 // vr_smallgibs.qc:1014
 void VR_SmallGib_BlastBegin (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_BlastBegin);
+	QCPP_FN (VR_SmallGib_BlastBegin);
 	G->vr_sgib_blast = 1.0f;
 	G->vr_sgib_blastself = self;
 	G->vr_sgib_blastserial = G->vr_sgib_blastserial + 1.0f;
@@ -1592,8 +1555,7 @@ void VR_SmallGib_BlastBegin (Ent self)
 // vr_smallgibs.qc:1023
 void VR_SmallGib_Pellet (Ent e, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Pellet);
+	QCPP_FN (VR_SmallGib_Pellet);
 	if (!G->vr_sgib_blast || !E (e)->takedamage || (e == G->world))
 	{
 		return;
@@ -1614,8 +1576,7 @@ void VR_SmallGib_Pellet (Ent e, glm::vec3 xAt)
 // vr_smallgibs.qc:1042
 void VR_SmallGib_BlastEnd ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_BlastEnd);
+	QCPP_FN (VR_SmallGib_BlastEnd);
 	glm::vec3 ternary;
 	G->vr_sgib_blast = 0.0f;
 	G->vr_sgib_flushing = 1.0f;
@@ -1647,8 +1608,7 @@ void VR_SmallGib_BlastEnd ()
 // vr_smallgibs.qc:1068
 void VR_SmallGib_Gibbed (Ent self, float dm)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Gibbed);
+	QCPP_FN (VR_SmallGib_Gibbed);
 	if (!qbi::cvar_hget (G->cvarh_vr_smallgibs) ||
 	    ((float)((int)self->flags & (int)qk::FL_CLIENT) && !qbi::cvar_hget (G->cvarh_vr_smallgibs_player)) ||
 	    (((self->th_die == game::Fn (fnum::knight_die)) || (self->th_die == game::Fn (fnum::hknight_die))) &&
@@ -1703,8 +1663,7 @@ void VR_SmallGib_Gibbed (Ent self, float dm)
 // vr_smallgibs.qc:1108
 void VR_SmallGib_Burst (glm::vec3 org, glm::vec3 xDir, float xSize, Ent xFrom)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Burst);
+	QCPP_FN (VR_SmallGib_Burst);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_smallgibs)))
 	{
 		return;
@@ -1717,8 +1676,7 @@ void VR_SmallGib_Burst (glm::vec3 org, glm::vec3 xDir, float xSize, Ent xFrom)
 // vr_smallgibs.qc:1122
 void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, Ent xFrom)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_BurstOf);
+	QCPP_FN (VR_SmallGib_BurstOf);
 	float mult = qc::VR_SmallGib_Mult (xFrom, xBrain);
 	n = qc::VR_SmallGib_Times (n, mult);
 	if (mult != 1.0f)
@@ -1762,8 +1720,7 @@ void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, 
 // vr_smallgibs.qc:1148
 void VR_SmallGib_Brains (glm::vec3 org, glm::vec3 xDir, float xPop, Ent xFrom)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Brains);
+	QCPP_FN (VR_SmallGib_Brains);
 	float ternary;
 	int ternary_77509;
 	if (!qbi::cvar_hget (G->cvarh_vr_smallgibs) || !qbi::cvar_hget (G->cvarh_vr_smallgibs_brains))
@@ -1794,8 +1751,7 @@ void VR_SmallGib_Brains (glm::vec3 org, glm::vec3 xDir, float xPop, Ent xFrom)
 // vr_smallgibs.qc:1170
 void VR_SmallGib_Stomp (Ent p, float xSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SmallGib_Stomp);
+	QCPP_FN (VR_SmallGib_Stomp);
 	if (!qbi::cvar_hget (G->cvarh_vr_smallgibs_stomp) || (xSpeed < qbi::cvar_hget (G->cvarh_vr_smallgibs_stomp_speed)))
 	{
 		return;

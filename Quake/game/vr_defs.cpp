@@ -14,7 +14,6 @@ namespace fnum
 {
 constexpr int VR_PelletHeavy = 1;
 } // namespace fnum
-using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -23,8 +22,7 @@ namespace qc
 // vr_defs.qc:150
 float VR_PelletHeavy (game::Ent targ, float xDamage, float xMult, float xHealth)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PelletHeavy);
+	QCPP_FN (VR_PelletHeavy);
 	if (((xMult > 0.0f) && (float)((int)E (targ)->flags & (int)qk::FL_MONSTER)) && E (targ)->max_health >= xHealth)
 	{
 		return xDamage * xMult;

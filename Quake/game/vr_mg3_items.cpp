@@ -86,7 +86,6 @@ constexpr game::StrImm the_hell_knight_s_head {56946}; // "the Hell Knight's hea
 constexpr game::StrImm vr_mg3_bn_discovered {52669}; // "vr_mg3_bn_discovered"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -97,8 +96,7 @@ namespace qc
 // vr_mg3_items.qc:29
 void MG3_armor_shard_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_armor_shard_touch);
+	QCPP_FN (MG3_armor_shard_touch);
 	if ((E (G->other)->health <= 0.0f) || QCPP_SNE (E (G->other)->classname, qstr::player) ||
 	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
@@ -137,8 +135,7 @@ void MG3_armor_shard_touch ()
 // vr_mg3_items.qc:47
 void item_armor_shard (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_armor_shard);
+	QCPP_FN (item_armor_shard);
 	float t0 = qc::VR_Has (qstr::progs_armorshard_mdl);
 	if (!(t0 != 0.0f))
 	{
@@ -169,8 +166,7 @@ void item_armor_shard (Ent self)
 // vr_mg3_items.qc:74
 void MG3_ring_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ring_touch);
+	QCPP_FN (MG3_ring_touch);
 	const Ent self = game::self ();
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
 	    QCPP_SEQ (self->model, G->string_null))
@@ -204,8 +200,7 @@ void MG3_ring_touch ()
 // vr_mg3_items.qc:87
 void MG3_draught_fx ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_draught_fx);
+	QCPP_FN (MG3_draught_fx);
 	bi::ambientsound (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), qstr::ambience_hum1_wav, 0.699999988f, qk::ATTN_STATIC);
 	int oself = G->self.ofs ();
 	G->self = Ent (bi::spawn ().ofs ());
@@ -219,8 +214,7 @@ void MG3_draught_fx ()
 // vr_mg3_items.qc:97
 void MG3_DraughtSpawn (Str mdl, Str name, float defheight)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DraughtSpawn);
+	QCPP_FN (MG3_DraughtSpawn);
 	const Ent self = game::self ();
 	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::VR_Has (mdl), qstr::dawn_of_the_machine)))
 	{
@@ -251,8 +245,7 @@ teleport destination (Dawn of the Machine; needs its model).
 // vr_mg3_items.qc:115
 void item_draught_insight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_draught_insight);
+	QCPP_FN (item_draught_insight);
 	qc::MG3_DraughtSpawn (Str (QI (qc::VR_ModelOr (qstr::progs_gold_ring_mdl, qstr::owned_mg3_progs_gold_ring_mdl).bits ())),
 	                      qstr::mg3_qc_ring_of_insight,
 	                      -2048.0f);
@@ -265,8 +258,7 @@ teleport destination (Dawn of the Machine; needs its model).
 // vr_mg3_items.qc:120
 void item_draught_stupor ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_draught_stupor);
+	QCPP_FN (item_draught_stupor);
 	qc::MG3_DraughtSpawn (Str (QI (qc::VR_ModelOr (qstr::progs_onyx_ring_mdl, qstr::owned_mg3_progs_onyx_ring_mdl).bits ())),
 	                      qstr::mg3_qc_ring_of_oblivion,
 	                      2048.0f);
@@ -279,8 +271,7 @@ data).
 // vr_mg3_items.qc:129
 void item_artifact_lavasuit (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_artifact_lavasuit);
+	QCPP_FN (item_artifact_lavasuit);
 	int mdl = qc::VR_ModelOr (qstr::progs_lavasuit_mdl,
 	                          Str (QI (qc::VR_ModelOr (qstr::owned_mg3_progs_lavasuit_mdl, qstr::progs_suit_mdl).bits ())))
 	              .id ();
@@ -300,8 +291,7 @@ void item_artifact_lavasuit (Ent self)
 // vr_mg3_items.qc:149
 void MG3_hellknight_head_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_hellknight_head_touch);
+	QCPP_FN (MG3_hellknight_head_touch);
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
 	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
@@ -325,8 +315,7 @@ void MG3_hellknight_head_touch ()
 // vr_mg3_items.qc:163
 void MG3_tette_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_tette_touch);
+	QCPP_FN (MG3_tette_touch);
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
 	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
@@ -353,8 +342,7 @@ The hell knight's head: taking it starts Bloody Nightmare (skill 3, harder monst
 // vr_mg3_items.qc:178
 void item_head_hellknight (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_head_hellknight);
+	QCPP_FN (item_head_hellknight);
 	float t0, t1;
 	int mdl;
 	glm::vec3 v0;
@@ -403,8 +391,7 @@ s193410:
 // vr_mg3_items.qc:211
 void MG3_ItemSpawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ItemSpawn);
+	QCPP_FN (MG3_ItemSpawn);
 	qc::item_spawn (self);
 	qc::sound (self, qk::CHAN_VOICE, qstr::items_itembk2_wav, 1.0f, qk::ATTN_NORM);
 }
@@ -412,8 +399,7 @@ void MG3_ItemSpawn (Ent self)
 // vr_mg3_items.qc:215
 void MG3_ItemUnspawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ItemUnspawn);
+	QCPP_FN (MG3_ItemUnspawn);
 	bi::precache_sound (qstr::items_itembk2_wav);
 	qc::item_unspawn (self);
 	self.set (&qfields::use, game::Fn (fnum::MG3_ItemSpawn));
@@ -422,8 +408,7 @@ void MG3_ItemUnspawn (Ent self)
 // vr_mg3_items.qc:225
 void MG3_sigil_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_sigil_touch);
+	QCPP_FN (MG3_sigil_touch);
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
 	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
@@ -443,8 +428,7 @@ void MG3_sigil_touch ()
 // vr_mg3_items.qc:236
 void MG3_item_sigil (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_item_sigil);
+	QCPP_FN (MG3_item_sigil);
 	int mdl;
 	float hidden = (float)((int)self->spawnflags & (int)128.0f);
 	if (!QI ((float)((int)self->spawnflags & (int)15.0f)))

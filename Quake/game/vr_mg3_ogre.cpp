@@ -50,7 +50,6 @@ constexpr game::StrImm progs_missile_mdl {56739}; // "progs/missile.mdl"
 constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -60,8 +59,7 @@ namespace qc
 // vr_mg3_ogre.qc:52
 float MG3_RocketOgre_Available ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RocketOgre_Available);
+	QCPP_FN (MG3_RocketOgre_Available);
 	// float() MG3_RocketOgre_Available = { return fileexists(MG3_OGRE_ROCKET_MDL); };
 	return bi::fileexists (game::Str (G->MG3_OGRE_ROCKET_MDL_));
 }
@@ -69,8 +67,7 @@ float MG3_RocketOgre_Available ()
 // vr_mg3_ogre.qc:55
 void MG3_RocketOgre_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RocketOgre_Precache);
+	QCPP_FN (MG3_RocketOgre_Precache);
 	// precache_model(MG3_OGRE_ROCKET_MDL);
 	bi::precache_model (game::Str (G->MG3_OGRE_ROCKET_MDL_));
 	bi::precache_model (qstr::progs_missile_mdl);
@@ -87,8 +84,7 @@ void MG3_RocketOgre_Precache ()
 // vr_mg3_ogre.qc:70
 game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RocketOgre_Sound);
+	QCPP_FN (MG3_RocketOgre_Sound);
 	int ternary, ternary_77503;
 	if (self->vr_mg3_mon != qk::MG3_MON_ROCKET_OGRE)
 	{
@@ -133,8 +129,7 @@ game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 // vr_mg3_ogre.qc:92
 float MG3_RocketOgre_Flinches (Ent self, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RocketOgre_Flinches);
+	QCPP_FN (MG3_RocketOgre_Flinches);
 	float t1 = F (86367); // (read before written on a path: the VM's slot)
 	float t0 = self->vr_mg3_mon != qk::MG3_MON_ROCKET_OGRE;
 	if (!QI (t0))
@@ -148,8 +143,7 @@ float MG3_RocketOgre_Flinches (Ent self, float xDamage)
 // vr_mg3_ogre.qc:97
 void MG3_OgreMissileTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_OgreMissileTouch);
+	QCPP_FN (MG3_OgreMissileTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		// don't explode on owner
@@ -201,8 +195,7 @@ void MG3_OgreMissileTouch ()
 // vr_mg3_ogre.qc:147
 void MG3_OgreFireRocket (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_OgreFireRocket);
+	QCPP_FN (MG3_OgreFireRocket);
 	bi::makevectors (self->angles);
 	float offset = self->vr_mg3_volley * 64.0f;
 	if (qbi::random () > 0.5f)
@@ -237,8 +230,7 @@ void MG3_OgreFireRocket (Ent self)
 // vr_mg3_ogre.qc:181
 float MG3_RocketOgre_Shoot (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RocketOgre_Shoot);
+	QCPP_FN (MG3_RocketOgre_Shoot);
 	if (self->vr_mg3_mon != qk::MG3_MON_ROCKET_OGRE)
 	{
 		return 0.0f;
@@ -256,8 +248,7 @@ float MG3_RocketOgre_Shoot (Ent self)
 // vr_mg3_ogre.qc:199
 float MG3_PositionalHead (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_PositionalHead);
+	QCPP_FN (MG3_PositionalHead);
 	if (E (e)->vr_mg3_mon == qk::MG3_MON_ROCKET_OGRE && E (e)->vr_ag == 0.0f) // (an armed one's model is id's ogre's)
 	{
 		// (headfit.py ogre_rocket 28 2 9: 9.4 0 33.5, 9.7)
@@ -284,8 +275,7 @@ of the Machine data (its model is read from it in place), else it is not there.
 // vr_mg3_ogre.qc:218
 void monster_ogre_rocket (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_ogre_rocket);
+	QCPP_FN (monster_ogre_rocket);
 	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_RocketOgre_Available (), qstr::dawn_of_the_machine)))
 	{
 		return;

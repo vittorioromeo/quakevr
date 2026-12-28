@@ -169,7 +169,6 @@ constexpr game::StrImm swampling_spit4_wav {69585}; // "swampling/spit4.wav"
 constexpr game::StrImm was_bitten_by_a_swampling_nl {69599}; // " was bitten by a Swampling\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -180,8 +179,7 @@ namespace qc
 // ad/ad_mon_swampling.qc:63
 void ad_swampling_runpause ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_runpause);
+	QCPP_FN (ad_swampling_runpause);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -205,8 +203,7 @@ void ad_swampling_runpause ()
 // ad/ad_mon_swampling.qc:91
 void ad_swampling_checkpause (float ad_dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_checkpause);
+	QCPP_FN (ad_swampling_checkpause);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -242,8 +239,7 @@ static void ad_swampling_run1_act (Ent)
 // ad/ad_mon_swampling.qc:136
 void ad_swampling_spitacid (Ent self, float ad_sideang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_spitacid);
+	QCPP_FN (ad_swampling_spitacid);
 	if (!self->enemy)
 	{
 		return;
@@ -315,8 +311,7 @@ static void ad_swampling_spit4_act (Ent self)
 // ad/ad_mon_swampling.qc:180
 void ad_swampling_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_melee);
+	QCPP_FN (ad_swampling_melee);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -379,8 +374,7 @@ static void ad_swampling_bite6_act (Ent self)
 // ad/ad_mon_swampling.qc:224
 void ad_swampling_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_JumpTouch);
+	QCPP_FN (ad_swampling_JumpTouch);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;
@@ -467,8 +461,7 @@ static void ad_swampling_leap6_act (Ent self)
 // ad/ad_mon_swampling.qc:304
 void ad_swampling_droptouch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_droptouch);
+	QCPP_FN (ad_swampling_droptouch);
 	if (!QI (bi::checkbottom (self)))
 	{
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -535,8 +528,7 @@ static void ad_swampling_drop5_act (Ent self)
 // ad/ad_mon_swampling.qc:361
 void ad_swampling_wakeup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_wakeup);
+	QCPP_FN (ad_swampling_wakeup);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -587,8 +579,7 @@ void ad_swampling_wakeup (Ent self)
 // ad/ad_mon_swampling.qc:397
 void ad_swampling_growangle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_growangle);
+	QCPP_FN (ad_swampling_growangle);
 	QSETF (self, fld::angles_y, 586413, self->angles.y + self->lefty);
 }
 
@@ -622,8 +613,7 @@ static void ad_swampling_grow10_act (Ent self)
 // ad/ad_mon_swampling.qc:436
 void ad_swampling_grow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_grow);
+	QCPP_FN (ad_swampling_grow);
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
@@ -642,8 +632,7 @@ void ad_swampling_grow (Ent self)
 // ad/ad_mon_swampling.qc:451
 void ad_swampling_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_pain);
+	QCPP_FN (ad_swampling_pain);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SWAMPLING_CEILING) != 0.0f)
 	{
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
@@ -672,8 +661,7 @@ void ad_swampling_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_swampling.qc:498
 void ad_swampling_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_swampling_die);
+	QCPP_FN (ad_swampling_die);
 	game::self ().set (&qfields::max_health, qk::ad_MON_NOGIBVELOCITY);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SWAMPLING_CEILING) != 0.0f)
 	{
@@ -695,8 +683,7 @@ void ad_swampling_die ()
 // ad/ad_mon_swampling.qc:521
 void ad_monster_swampling ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_swampling);
+	QCPP_FN (ad_monster_swampling);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

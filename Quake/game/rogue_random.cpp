@@ -72,7 +72,6 @@ constexpr game::StrImm sound_shield_hit_wav {53441}; // "sound/shield/hit.wav"
 constexpr game::StrImm sound_shield_pickup_wav {53442}; // "sound/shield/pickup.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -82,8 +81,7 @@ namespace qc
 // rogue_random.qc:13
 void random_pick_type (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::random_pick_type);
+	QCPP_FN (random_pick_type);
 	int ternary;
 	float randItem = qbi::random ();
 	self.set (&qfields::touch, game::Fn (fnum::powerup_touch));
@@ -154,8 +152,7 @@ Contains a random powerup.
 // rogue_random.qc:80
 void item_random_powerup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_random_powerup);
+	QCPP_FN (item_random_powerup);
 	float t90;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "progs/p_shield.mdl", "progs/shield.mdl", "sound/belt/fadeout.wav") && VR_Has4("sound/belt/pickup.wav", "so
 	float t0 = qc::VR_Has4 (qstr::progs_beltup_mdl, qstr::progs_p_shield_mdl, qstr::progs_shield_mdl, qstr::sound_belt_fadeout_wav);
@@ -217,8 +214,7 @@ void item_random_powerup (Ent self)
 // rogue_random.qc:120
 void random_regen (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::random_regen);
+	QCPP_FN (random_regen);
 	qc::random_pick_type (self);
 	qc::SUB_regen (self);
 }

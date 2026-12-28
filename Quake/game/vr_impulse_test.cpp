@@ -91,7 +91,6 @@ constexpr game::StrImm wizspike {55223}; // "wizspike"
 constexpr game::StrImm yaw {57619}; // " yaw "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -102,8 +101,7 @@ namespace qc
 // vr_impulse_test.qc:9
 float VR_TestImpulse ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestImpulse);
+	QCPP_FN (VR_TestImpulse);
 	float t1 = F (77600); // (read before written on a path: the VM's slot)
 	float t5 = F (77613); // (read before written on a path: the VM's slot)
 	float t10 = F (82555); // (read before written on a path: the VM's slot)

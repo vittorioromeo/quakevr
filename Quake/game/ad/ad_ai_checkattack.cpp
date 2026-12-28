@@ -73,7 +73,6 @@ constexpr int ad_VorelingCheckAttack = 10312;
 constexpr int ad_SwamplingCheckAttack = 10313;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -83,8 +82,7 @@ namespace qc
 // ad/ad_ai_checkattack.qc:16
 void ad_CheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckAttack);
+	QCPP_FN (ad_CheckAttack);
 	if (qc::ad_visblocked (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		return;
@@ -162,8 +160,7 @@ void ad_CheckAttack ()
 // ad/ad_ai_checkattack.qc:76
 void ad_SoldierCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SoldierCheckAttack);
+	QCPP_FN (ad_SoldierCheckAttack);
 	if (E (G->self)->ad_movespeed < 0.0f)
 	{
 		if (G->time < E (G->self)->ad_attack_finished)
@@ -262,8 +259,7 @@ void ad_SoldierCheckAttack ()
 // ad/ad_ai_checkattack.qc:138
 void ad_PyroCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PyroCheckAttack);
+	QCPP_FN (ad_PyroCheckAttack);
 	if (qc::ad_visblocked (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		return;
@@ -283,8 +279,7 @@ void ad_PyroCheckAttack ()
 // ad/ad_ai_checkattack.qc:154
 void ad_ShamCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ShamCheckAttack);
+	QCPP_FN (ad_ShamCheckAttack);
 	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -318,8 +313,7 @@ void ad_ShamCheckAttack ()
 // ad/ad_ai_checkattack.qc:206
 void ad_BogLordCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BogLordCheckAttack);
+	QCPP_FN (ad_BogLordCheckAttack);
 	if (E (G->self)->ad_attack_rage > 0.0f)
 	{
 		if ((G->time > E (G->self)->ad_attack_finished) && G->ad_enemy_vis)
@@ -403,8 +397,7 @@ void ad_BogLordCheckAttack ()
 // ad/ad_ai_checkattack.qc:270
 void ad_SeekerCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SeekerCheckAttack);
+	QCPP_FN (ad_SeekerCheckAttack);
 	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELRAGESEEKER, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 	{
 		if (E (G->self)->state == 0.0f)
@@ -441,8 +434,7 @@ void ad_SeekerCheckAttack ()
 // ad/ad_ai_checkattack.qc:307
 void ad_SantaCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SantaCheckAttack);
+	QCPP_FN (ad_SantaCheckAttack);
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESANTA, 0.0f) != 0.0f)
 	{
 		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -490,8 +482,7 @@ void ad_SantaCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:353
 void ad_RaindeerCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_RaindeerCheckAttack);
+	QCPP_FN (ad_RaindeerCheckAttack);
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEERAINDEER, 0.0f) != 0.0f)
 	{
 		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -530,8 +521,7 @@ void ad_RaindeerCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:388
 void ad_SnowmanCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SnowmanCheckAttack);
+	QCPP_FN (ad_SnowmanCheckAttack);
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESNOWMAN, 0.0f) != 0.0f)
 	{
 		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -557,8 +547,7 @@ void ad_SnowmanCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:415
 void ad_GolemCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GolemCheckAttack);
+	QCPP_FN (ad_GolemCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		return;
@@ -595,8 +584,7 @@ void ad_GolemCheckAttack ()
 // ad/ad_ai_checkattack.qc:450
 void ad_ShalCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ShalCheckAttack);
+	QCPP_FN (ad_ShalCheckAttack);
 	if (self->ad_movespeed < 0.0f)
 	{
 		if (G->time < self->ad_attack_finished)
@@ -692,8 +680,7 @@ void ad_ShalCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:521
 void ad_EliminatorCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_EliminatorCheckAttack);
+	QCPP_FN (ad_EliminatorCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		return;
@@ -717,8 +704,7 @@ void ad_EliminatorCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:543
 void ad_DeflectorCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DeflectorCheckAttack);
+	QCPP_FN (ad_DeflectorCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		return;
@@ -775,8 +761,7 @@ void ad_DeflectorCheckAttack ()
 // ad/ad_ai_checkattack.qc:590
 void ad_DefenderCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DefenderCheckAttack);
+	QCPP_FN (ad_DefenderCheckAttack);
 	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_RANGEDEFSSG, 0.0f) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -821,8 +806,7 @@ void ad_DefenderCheckAttack ()
 // ad/ad_ai_checkattack.qc:628
 void ad_FloydCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FloydCheckAttack);
+	QCPP_FN (ad_FloydCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		return;
@@ -846,8 +830,7 @@ void ad_FloydCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:651
 void ad_OgreCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_OgreCheckAttack);
+	QCPP_FN (ad_OgreCheckAttack);
 	if (self->ad_enemydist < self->ad_meleerange)
 	{
 		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -894,8 +877,7 @@ void ad_OgreCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:694
 void ad_OgreHamCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_OgreHamCheckAttack);
+	QCPP_FN (ad_OgreHamCheckAttack);
 	float t0;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_HOGRE_METAL) != 0.0f)
 	{
@@ -946,8 +928,7 @@ s479765:
 // ad/ad_ai_checkattack.qc:739
 void ad_FreddieCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FreddieCheckAttack);
+	QCPP_FN (ad_FreddieCheckAttack);
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFREDDIE, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 	{
 		if ((G->ad_skill < qk::ad_SKILL_HARD) || (G->ad_skill > qk::ad_SKILL_NORMAL && qbi::random () < 0.699999988f))
@@ -1011,8 +992,7 @@ void ad_FreddieCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:802
 void ad_WizardCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_WizardCheckAttack);
+	QCPP_FN (ad_WizardCheckAttack);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_WIZARD_ABOVE) != 0.0f)
 	{
 		if (!QI (G->ad_enemy_vis))
@@ -1100,8 +1080,7 @@ void ad_WizardCheckAttack ()
 // ad/ad_ai_checkattack.qc:870
 void ad_SkullWizCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SkullWizCheckAttack);
+	QCPP_FN (ad_SkullWizCheckAttack);
 	if (self->ad_enemydist < qk::ad_MONAI_MELEESKULLW && !self->ad_bodystatic)
 	{
 		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -1127,8 +1106,7 @@ void ad_SkullWizCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:898
 void ad_LostCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_LostCheckAttack);
+	QCPP_FN (ad_LostCheckAttack);
 	if ((E (E (G->self)->enemy)->ad_classtype != qk::ad_CT_ENEMYTARGET) && (E (G->self)->height > 0.0f))
 	{
 		if (qc::ad_SUB_setupEnemyTarget (game::self (),
@@ -1186,8 +1164,7 @@ void ad_LostCheckAttack ()
 // ad/ad_ai_checkattack.qc:964
 void ad_JimCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_JimCheckAttack);
+	QCPP_FN (ad_JimCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		qc::ad_SUB_switchEnemyTarget (self);
@@ -1264,8 +1241,7 @@ void ad_JimCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:1020
 void ad_SweeperCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SweeperCheckAttack);
+	QCPP_FN (ad_SweeperCheckAttack);
 	if (!G->ad_enemy_vis && (self->ad_enemylastseen < (G->time - 20.0f)))
 	{
 		self.set (&qfields::ad_enemyexit, 1.0f);
@@ -1331,8 +1307,7 @@ void ad_SweeperCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:1085
 void ad_SentinelCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SentinelCheckAttack);
+	QCPP_FN (ad_SentinelCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		qc::ad_SUB_switchEnemyTarget (self);
@@ -1360,8 +1335,7 @@ void ad_SentinelCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:1116
 void ad_TurretbCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_TurretbCheckAttack);
+	QCPP_FN (ad_TurretbCheckAttack);
 	self.set (&qfields::ad_finaldest, self->angles);
 	QSETF (self, fld::ad_finaldest, 480345, 0.0f - self->ad_finaldest.x);
 	if (!QI (qc::ad_visang (self, self->enemy, glm::vec3 (0.0f, 0.0f, 0.0f), self->ad_finaldest, 0.0f)))
@@ -1384,8 +1358,7 @@ void ad_TurretbCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:1151
 void ad_CenturionCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CenturionCheckAttack);
+	QCPP_FN (ad_CenturionCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		qc::ad_SUB_switchEnemyTarget (self);
@@ -1462,8 +1435,7 @@ void ad_CenturionCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:1206
 void ad_GargoyleCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GargoyleCheckAttack);
+	QCPP_FN (ad_GargoyleCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		qc::ad_SUB_switchEnemyTarget (self);
@@ -1540,8 +1512,7 @@ void ad_GargoyleCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:1262
 void ad_GauntCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GauntCheckAttack);
+	QCPP_FN (ad_GauntCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		qc::ad_SUB_switchEnemyTarget (self);
@@ -1618,8 +1589,7 @@ void ad_GauntCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:1318
 void ad_FishCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FishCheckAttack);
+	QCPP_FN (ad_FishCheckAttack);
 	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEKNIGHT, 0.0f) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -1635,8 +1605,7 @@ void ad_FishCheckAttack ()
 // ad/ad_ai_checkattack.qc:1334
 void ad_EelCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_EelCheckAttack);
+	QCPP_FN (ad_EelCheckAttack);
 	if (G->time > self->ad_attack_finished)
 	{
 		if (!QI (qc::ad_visblocked_wide (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f))))
@@ -1664,8 +1633,7 @@ void ad_EelCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:1360
 void ad_WraithCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_WraithCheckAttack);
+	QCPP_FN (ad_WraithCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		qc::ad_SUB_switchEnemyTarget (self);
@@ -1728,8 +1696,7 @@ void ad_WraithCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:1421
 void ad_MinotaurCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_MinotaurCheckAttack);
+	QCPP_FN (ad_MinotaurCheckAttack);
 	if (!(float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_MINOTAUR_MINIONS) && (E (G->self)->ad_movespeed >= 0.0f))
 	{
 		if ((E (G->self)->health < (E (G->self)->max_health * 0.5f)) && !E (G->self)->ad_attack_rage)
@@ -1849,8 +1816,7 @@ void ad_MinotaurCheckAttack ()
 // ad/ad_ai_checkattack.qc:1535
 void ad_DroleCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DroleCheckAttack);
+	QCPP_FN (ad_DroleCheckAttack);
 	if (self->ad_movespeed >= 0.0f)
 	{
 		if ((self->health < (self->max_health * 0.699999988f)) && !self->ad_attack_rage)
@@ -1940,8 +1906,7 @@ void ad_DroleCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:1628
 void ad_DGuardQCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DGuardQCheckAttack);
+	QCPP_FN (ad_DGuardQCheckAttack);
 	if (qc::ad_visblocked (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		return;
@@ -1998,8 +1963,7 @@ void ad_DGuardQCheckAttack ()
 // ad/ad_ai_checkattack.qc:1684
 void ad_DSergeantCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DSergeantCheckAttack);
+	QCPP_FN (ad_DSergeantCheckAttack);
 	if (qc::ad_visblocked (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		return;
@@ -2062,8 +2026,7 @@ void ad_DSergeantCheckAttack ()
 // ad/ad_ai_checkattack.qc:1740
 void ad_DLordCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DLordCheckAttack);
+	QCPP_FN (ad_DLordCheckAttack);
 	if (qc::ad_visblocked (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		return;
@@ -2124,8 +2087,7 @@ void ad_DLordCheckAttack ()
 // ad/ad_ai_checkattack.qc:1793
 void ad_DPrinceCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DPrinceCheckAttack);
+	QCPP_FN (ad_DPrinceCheckAttack);
 	if (qc::ad_visblocked (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		return;
@@ -2193,8 +2155,7 @@ void ad_DPrinceCheckAttack ()
 // ad/ad_ai_checkattack.qc:1849
 void ad_DFuryCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DFuryCheckAttack);
+	QCPP_FN (ad_DFuryCheckAttack);
 	if (qc::ad_visblocked (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		return;
@@ -2302,8 +2263,7 @@ void ad_DFuryCheckAttack ()
 // ad/ad_ai_checkattack.qc:1923
 void ad_JusticeCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_JusticeCheckAttack);
+	QCPP_FN (ad_JusticeCheckAttack);
 	if ((float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		if (E (G->self)->ad_enemydist > E (G->self)->ad_meleerange)
@@ -2388,8 +2348,7 @@ void ad_JusticeCheckAttack ()
 // ad/ad_ai_checkattack.qc:2076
 void ad_DCrossCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DCrossCheckAttack);
+	QCPP_FN (ad_DCrossCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		return;
@@ -2436,8 +2395,7 @@ void ad_DCrossCheckAttack ()
 // ad/ad_ai_checkattack.qc:2121
 void ad_ZombiekCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ZombiekCheckAttack);
+	QCPP_FN (ad_ZombiekCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		return;
@@ -2479,8 +2437,7 @@ void ad_ZombiekCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:2159
 void ad_BoilCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BoilCheckAttack);
+	QCPP_FN (ad_BoilCheckAttack);
 	if (!QI (G->ad_enemy_vis))
 	{
 		return;
@@ -2494,8 +2451,7 @@ void ad_BoilCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:2170
 void ad_SpawnCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpawnCheckAttack);
+	QCPP_FN (ad_SpawnCheckAttack);
 	if (qc::ad_visblocked (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		return;
@@ -2555,8 +2511,7 @@ void ad_SpawnCheckAttack ()
 // ad/ad_ai_checkattack.qc:2224
 void ad_DemonCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DemonCheckAttack);
+	QCPP_FN (ad_DemonCheckAttack);
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEDEMON, 0.0f) != 0.0f)
 	{
 		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -2615,8 +2570,7 @@ void ad_DemonCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:2283
 void ad_ScorpionCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ScorpionCheckAttack);
+	QCPP_FN (ad_ScorpionCheckAttack);
 	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESCORPION, 0.0f) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -2702,8 +2656,7 @@ void ad_ScorpionCheckAttack ()
 // ad/ad_ai_checkattack.qc:2339
 void ad_DogCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DogCheckAttack);
+	QCPP_FN (ad_DogCheckAttack);
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEDOG, 0.0f) != 0.0f)
 	{
 		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -2754,8 +2707,7 @@ void ad_DogCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:2383
 void ad_SpiderCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpiderCheckAttack);
+	QCPP_FN (ad_SpiderCheckAttack);
 	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESPIDER, 0.0f) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -2863,8 +2815,7 @@ void ad_SpiderCheckAttack ()
 // ad/ad_ai_checkattack.qc:2460
 void ad_SteelclawCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SteelclawCheckAttack);
+	QCPP_FN (ad_SteelclawCheckAttack);
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESTEELCLAW, 0.0f) && (qbi::random () < 0.5f))
 	{
 		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -2897,8 +2848,7 @@ void ad_SteelclawCheckAttack (Ent self)
 // ad/ad_ai_checkattack.qc:2491
 void ad_ElfCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ElfCheckAttack);
+	QCPP_FN (ad_ElfCheckAttack);
 	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEELF, 0.0f) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -3006,8 +2956,7 @@ void ad_ElfCheckAttack ()
 // ad/ad_ai_checkattack.qc:2568
 void ad_VorelingCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_VorelingCheckAttack);
+	QCPP_FN (ad_VorelingCheckAttack);
 	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEVORELING, 0.0f) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -3115,8 +3064,7 @@ void ad_VorelingCheckAttack ()
 // ad/ad_ai_checkattack.qc:2646
 void ad_SwamplingCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SwamplingCheckAttack);
+	QCPP_FN (ad_SwamplingCheckAttack);
 	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESWAMPLING, 0.0f) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);

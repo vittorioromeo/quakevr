@@ -240,8 +240,7 @@ namespace qc
 // vr_mg3_chthon.qc:63
 float MG3_Chthon_Available ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_Available);
+	QCPP_FN (MG3_Chthon_Available);
 	float t0 = bi::fileexists (qstr::progs_boss_mdl);
 	if (t0 != 0.0f)
 	{
@@ -258,8 +257,7 @@ float MG3_Chthon_Available ()
 // vr_mg3_chthon.qc:81
 void boss_final_face (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_face);
+	QCPP_FN (boss_final_face);
 	if ((E (self->enemy)->health <= 0.0f) || (qbi::random () < 0.0199999996f))
 	{
 		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
@@ -336,8 +334,7 @@ static void boss_final_mg8_act (Ent self)
 // vr_mg3_chthon.qc:210
 void boss_final_decide (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_decide);
+	QCPP_FN (boss_final_decide);
 	if (self->wait > 0.0f && qbi::random () < 0.300000012f)
 	{
 		game::playFrame (game::Fn (fnum::boss_final_mg1), self);
@@ -349,16 +346,14 @@ void boss_final_decide (Ent self)
 // vr_mg3_chthon.qc:242
 float MG3_Chthon_HasArena ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_HasArena);
+	QCPP_FN (MG3_Chthon_HasArena);
 	return bi::find (G->world, fld::classname, qstr::info_boss_teleport_first).ofs () != G->world.ofs ();
 }
 
 // vr_mg3_chthon.qc:246
 void MG3_Chthon_UseField (Str xTargets)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_UseField);
+	QCPP_FN (MG3_Chthon_UseField);
 	const Ent self = game::self ();
 	int oldtarget = self->target.id ();
 	self.set (&qfields::target, xTargets);
@@ -370,8 +365,7 @@ void MG3_Chthon_UseField (Str xTargets)
 // vr_mg3_chthon.qc:257
 void boss_final_upgrade ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_upgrade);
+	QCPP_FN (boss_final_upgrade);
 	const Ent self = game::self ();
 	self.set (&qfields::wait, self->wait + 1.0f);
 	self.set (&qfields::mg3_chthon_immune, 0.0f);
@@ -452,8 +446,7 @@ static void boss_final_death10_act (Ent self)
 // vr_mg3_chthon.qc:344
 Ent MG3_Chthon_Rock (glm::vec3 org, glm::vec3 dir, float speed, Str mdl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_Rock);
+	QCPP_FN (MG3_Chthon_Rock);
 	int m = qc::launch_spike (org, dir).ofs ();
 	Ent (m).set (&qfields::classname, qstr::rock);
 	bi::setmodel (Ent (m), mdl);
@@ -471,8 +464,7 @@ Ent MG3_Chthon_Rock (glm::vec3 org, glm::vec3 dir, float speed, Str mdl)
 // vr_mg3_chthon.qc:362
 void MG3_Chthon_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_RadiusDamage);
+	QCPP_FN (MG3_Chthon_RadiusDamage);
 	float t90;
 	RadiusList victims (E (inflictor)->origin, damage + 40.0f); // (listed first: a victim's own blast links .chain anew)
 	int head = victims.next ();
@@ -503,8 +495,7 @@ void MG3_Chthon_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ign
 // vr_mg3_chthon.qc:382
 void boss_final_missile_line_b (glm::vec3 p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile_line_b);
+	QCPP_FN (boss_final_missile_line_b);
 	float offset, spread;
 	float count = 11.0f;
 	switch (qcpp_case (G->skill))
@@ -569,8 +560,7 @@ void boss_final_missile_line_b (glm::vec3 p)
 // vr_mg3_chthon.qc:435
 void boss_final_missile_blast (glm::vec3 p, float spread, float fx)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile_blast);
+	QCPP_FN (boss_final_missile_blast);
 	const Ent self = game::self ();
 	float baseSpeed = 400.0f;
 	if (G->skill > 2.0f)
@@ -613,8 +603,7 @@ void boss_final_missile_blast (glm::vec3 p, float spread, float fx)
 // vr_mg3_chthon.qc:471
 void boss_final_missile (glm::vec3 p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_missile);
+	QCPP_FN (boss_final_missile);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::MG3_CHTHON_KILLABLE) != 0.0f)
 	{
 		qc::boss_final_missile_line_b (p);
@@ -649,8 +638,7 @@ void boss_final_missile (glm::vec3 p)
 // vr_mg3_chthon.qc:499
 void MG3_Chthon_SpiralStep ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_SpiralStep);
+	QCPP_FN (MG3_Chthon_SpiralStep);
 	const Ent self = game::self ();
 	if (QCPP_ENOT (self->owner) || (E (self->owner)->health <= 0.0f) ||
 	    QCPP_SNE (E (self->owner)->classname, qstr::monster_boss))
@@ -680,8 +668,7 @@ void MG3_Chthon_SpiralStep ()
 // vr_mg3_chthon.qc:521
 void MG3_Chthon_Spiral (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_Spiral);
+	QCPP_FN (MG3_Chthon_Spiral);
 	float ternary;
 	int s = bi::spawn ().ofs ();
 	Ent (s).set (&qfields::classname, qstr::chthon_spiral);
@@ -708,8 +695,7 @@ void MG3_Chthon_Spiral (Ent self)
 // vr_mg3_chthon.qc:539
 void MG3_Chthon_Circle ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_Circle);
+	QCPP_FN (MG3_Chthon_Circle);
 	const Ent self = game::self ();
 	glm::vec3 tang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	float steps = 72.0f;
@@ -733,8 +719,7 @@ void MG3_Chthon_Circle ()
 // vr_mg3_chthon.qc:556
 void MG3_Chthon_CircleLater (Ent self, float wait)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_CircleLater);
+	QCPP_FN (MG3_Chthon_CircleLater);
 	int t = bi::spawn ().ofs ();
 	Ent (t).set (&qfields::classname, qstr::chthon_circle);
 	Ent (t).set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 60.0f));
@@ -745,8 +730,7 @@ void MG3_Chthon_CircleLater (Ent self, float wait)
 // vr_mg3_chthon.qc:569
 void MG3_Chthon_Body (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_Body);
+	QCPP_FN (MG3_Chthon_Body);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	bi::setmodel (self, qstr::progs_boss_mdl);
@@ -756,8 +740,7 @@ void MG3_Chthon_Body (Ent self)
 // vr_mg3_chthon.qc:578
 void boss_final_awake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_awake);
+	QCPP_FN (boss_final_awake);
 	qc::MG3_Chthon_Body (self);
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	self.set (&qfields::attack_finished, G->time + 3.0f);
@@ -778,8 +761,7 @@ void boss_final_awake (Ent self)
 // vr_mg3_chthon.qc:600
 void boss_final_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_final_pain);
+	QCPP_FN (boss_final_pain);
 	if (self->attack_finished > G->time || self->pain_finished > G->time || self->mg3_chthon_immune)
 	{
 		return;
@@ -834,8 +816,7 @@ void boss_final_pain (Ent self, Ent, float)
 // vr_mg3_chthon.qc:644
 float MG3_ChthonDamage (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ChthonDamage);
+	QCPP_FN (MG3_ChthonDamage);
 	if (!QI ((float)((int)E (targ)->spawnflags & (int)qk::MG3_CHTHON_KILLABLE)))
 	{
 		return damage;
@@ -863,8 +844,7 @@ float MG3_ChthonDamage (Ent targ, Ent inflictor, Ent attacker, float damage)
 // vr_mg3_chthon.qc:665
 void VR_ComfortFade (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ComfortFade);
+	QCPP_FN (VR_ComfortFade);
 	if (!QI (E (p)->ishuman))
 	{
 		return;
@@ -876,8 +856,7 @@ void VR_ComfortFade (Ent p)
 // vr_mg3_chthon.qc:677
 void MG3_Chthon_Teleport (float variant)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_Teleport);
+	QCPP_FN (MG3_Chthon_Teleport);
 	int pt;
 	int pointClass = qstr::info_boss_teleport_first.id ();
 	float t0 = variant != 0.0f;
@@ -964,8 +943,7 @@ Where Dawn of the Machine's Chthon sends the players at his third phase (one poi
 // vr_mg3_chthon.qc:737
 void info_boss_teleport_first (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_boss_teleport_first);
+	QCPP_FN (info_boss_teleport_first);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::model, qstr::empty);
@@ -978,8 +956,7 @@ Where trigger_boss_teleport (spawnflag 1) sends the players (one point each).
 // vr_mg3_chthon.qc:748
 void info_boss_teleport_second (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_boss_teleport_second);
+	QCPP_FN (info_boss_teleport_second);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::model, qstr::empty);
@@ -992,8 +969,7 @@ Where trigger_boss_teleport (spawnflag 1) sends Dawn of the Machine's Chthon; he
 // vr_mg3_chthon.qc:759
 void info_boss_teleport_boss (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_boss_teleport_boss);
+	QCPP_FN (info_boss_teleport_boss);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::model, qstr::empty);
@@ -1013,16 +989,14 @@ Chthon to info_boss_teleport_boss, rising (Dawn of the Machine).
 // vr_mg3_chthon.qc:775
 void trigger_boss_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_boss_teleport);
+	QCPP_FN (trigger_boss_teleport);
 	self.set (&qfields::use, game::Fn (fnum::trigger_boss_teleport_use));
 }
 
 // vr_mg3_chthon.qc:785
 void MG3_Chthon_Gib (glm::vec3 org, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_Gib);
+	QCPP_FN (MG3_Chthon_Gib);
 	int g_ = bi::spawn ().ofs ();
 	Ent (g_).set (&qfields::origin, org);
 	float r = qbi::random ();
@@ -1060,8 +1034,7 @@ void MG3_Chthon_Gib (glm::vec3 org, glm::vec3 dir)
 // vr_mg3_chthon.qc:817
 void MG3_Chthon_End (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_End);
+	QCPP_FN (MG3_Chthon_End);
 	G->mg3_chthon_endings = G->mg3_chthon_endings + 1.0f;
 	qc::MG3_BossEnding ();
 	bi::remove (self);
@@ -1070,8 +1043,7 @@ void MG3_Chthon_End (Ent self)
 // vr_mg3_chthon.qc:827
 void MG3_Chthon_Finale (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_Finale);
+	QCPP_FN (MG3_Chthon_Finale);
 	qc::sound (self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NORM);
 	float i = 1.0f;
 	while (frame.turn () && (i < 51.0f))
@@ -1101,8 +1073,7 @@ void MG3_Chthon_Finale (Ent self)
 // vr_mg3_chthon.qc:857
 void MG3_Chthon_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_Precache);
+	QCPP_FN (MG3_Chthon_Precache);
 	bi::precache_model (qstr::progs_boss_mdl);
 	bi::precache_model (qstr::progs_lavaball_mdl);
 	bi::precache_model (qstr::owned_mg3_progs_rogue_sphere_mdl);
@@ -1129,8 +1100,7 @@ has them). KILLABLE: fans of spheres, 0.8 damage but from lightning and lasers, 
 // vr_mg3_chthon.qc:882
 void monster_boss_final (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_boss_final);
+	QCPP_FN (monster_boss_final);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -1159,8 +1129,7 @@ void monster_boss_final (Ent self)
 // vr_mg3_chthon.qc:904
 void MG3_Chthon_SpawnerWake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_SpawnerWake);
+	QCPP_FN (MG3_Chthon_SpawnerWake);
 	G->activator = self->enemy;
 	if (!G->activator)
 	{
@@ -1172,8 +1141,7 @@ void MG3_Chthon_SpawnerWake (Ent self)
 // vr_mg3_chthon.qc:911
 void MG3_Chthon_FromSpawner (Ent self, Ent user)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Chthon_FromSpawner);
+	QCPP_FN (MG3_Chthon_FromSpawner);
 	self.set (&qfields::classname, qstr::monster_boss_final);
 	qc::monster_boss_final (self);
 	if (QI (QCPP_SNE (self->classname, qstr::monster_boss)))

@@ -40,7 +40,6 @@ constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm info_player_coop {55342}; // "info_player_coop"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -50,8 +49,7 @@ namespace qc
 // vr_mg_activation.qc:29
 void MG_MonsterBeginWalking ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_MonsterBeginWalking);
+	QCPP_FN (MG_MonsterBeginWalking);
 	// QVR: killed while it stood paused: its trigger never raises the body
 	if ((E (G->self)->health <= 0.0f) || E (G->self)->deadflag)
 	{
@@ -65,8 +63,7 @@ void MG_MonsterBeginWalking ()
 // vr_mg_activation.qc:37
 float MG_MonsterStartPaused ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_MonsterStartPaused);
+	QCPP_FN (MG_MonsterStartPaused);
 	float t0 = qc::MG_WorldCampaign ();
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -86,8 +83,7 @@ float MG_MonsterStartPaused ()
 // vr_mg_activation.qc:44
 void MG_MonsterRunStart ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_MonsterRunStart);
+	QCPP_FN (MG_MonsterRunStart);
 	int oldact = G->activator.ofs ();
 	G->activator = E (G->self)->MG_monster_activator;
 	QCALLD (E (G->self)->MG_monster_start);
@@ -111,8 +107,7 @@ void MG_MonsterRunStart ()
 // vr_mg_activation.qc:52
 void MG_MonsterActivate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_MonsterActivate);
+	QCPP_FN (MG_MonsterActivate);
 	if (!QI (self->MG_deferred))
 	{
 		return;
@@ -136,8 +131,7 @@ void MG_MonsterActivate (Ent self)
 // vr_mg_activation.qc:67
 float MG_MonsterPrepare (Ent self, game::Fn start)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_MonsterPrepare);
+	QCPP_FN (MG_MonsterPrepare);
 	// Dawn of the Machine: not with this many runes (every monster's start)
 	if (qc::MG3_RuneRemoved (self) != 0.0f)
 	{
@@ -169,8 +163,7 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 // vr_mg_activation.qc:89
 void MG_KillTarget (Ent t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_KillTarget);
+	QCPP_FN (MG_KillTarget);
 	if (E (t)->MG_deferred != 0.0f)
 	{
 		qc::MG_MonsterKillDeferred (t, G->activator);
@@ -187,8 +180,7 @@ void MG_KillTarget (Ent t)
 // vr_mg_activation.qc:94
 void MG_MonsterKillDeferred (Ent m, Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_MonsterKillDeferred);
+	QCPP_FN (MG_MonsterKillDeferred);
 	if (!QI (E (m)->MG_deferred))
 	{
 		return;
@@ -202,8 +194,7 @@ void MG_MonsterKillDeferred (Ent m, Ent)
 // vr_mg_activation.qc:102
 void MG_CoopActivate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_CoopActivate);
+	QCPP_FN (MG_CoopActivate);
 	float ternary;
 	int s = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
 	while (frame.turn () && s)
@@ -227,8 +218,7 @@ Activates the named cooperative checkpoint spawnpoints and disables the previous
 // vr_mg_activation.qc:109
 void trigger_activate_coop_spawns (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_activate_coop_spawns);
+	QCPP_FN (trigger_activate_coop_spawns);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;

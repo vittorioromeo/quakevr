@@ -72,7 +72,6 @@ constexpr game::StrImm vr_flashlight_1_wait20_vr_flashlight {73160}; // "vr_flas
 constexpr game::StrImm vr_flashlight_toggle_nl {56039}; // "vr_flashlight_toggle\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -231,8 +230,7 @@ namespace qc
 // vr_armedgrunt_dazzle_test.qc:32
 float VR_AGDZ_Dist ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Dist);
+	QCPP_FN (VR_AGDZ_Dist);
 	float ternary;
 	// float() VR_AGDZ_Dist = { return cvar_hget(cvarh_scratch1) == 232 ? 64 : 120; };
 	if (qbi::cvar_hget (G->cvarh_scratch1) == 232.0f)
@@ -247,8 +245,7 @@ float VR_AGDZ_Dist ()
 // vr_armedgrunt_dazzle_test.qc:37
 float VR_AGDZ_Forearm (Ent g_, float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Forearm);
+	QCPP_FN (VR_AGDZ_Forearm);
 	glm::vec3 el = bi::weapondrawnpose (g_, side, 58.0f);
 	glm::vec3 hd = bi::weapondrawnpose (g_, side, 59.0f);
 	G->vr_agdz_fa_off = -1.0f;
@@ -288,8 +285,7 @@ float VR_AGDZ_Forearm (Ent g_, float side)
 // vr_armedgrunt_dazzle_test.qc:71
 void VR_AGDZ_CheckForearm (Ent g_, Str who, float most)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_CheckForearm);
+	QCPP_FN (VR_AGDZ_CheckForearm);
 	float drawn = qc::VR_AGDZ_Forearm (g_, 1.0f);
 	float t0 = bi::sprintf (qstr::dazzle_s_its_forearm_before_its, who, G->vr_agdz_fa_off, G->vr_agdz_fa_ang, G->vr_agdz_fa_tilt)
 	               .bits ();
@@ -300,8 +296,7 @@ void VR_AGDZ_CheckForearm (Ent g_, Str who, float most)
 // vr_armedgrunt_dazzle_test.qc:80
 float VR_AGDZ_Acc (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Acc);
+	QCPP_FN (VR_AGDZ_Acc);
 	const SelfScope selfScope (g_);
 	float a = qc::VR_AGAI_Accuracy (game::self ());
 	return a;
@@ -310,8 +305,7 @@ float VR_AGDZ_Acc (Ent g_)
 // vr_armedgrunt_dazzle_test.qc:91
 void VR_AGDZ_Hold (Ent g_, float ang, float dist, float away)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Hold);
+	QCPP_FN (VR_AGDZ_Hold);
 	glm::vec3 lens = bi::flashlightbeam (G->vr_agt_player, 0.0f);
 	glm::vec3 dir = bi::flashlightbeam (G->vr_agt_player, 1.0f);
 	if (qveq (dir, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -335,8 +329,7 @@ void VR_AGDZ_Hold (Ent g_, float ang, float dist, float away)
 // vr_armedgrunt_dazzle_test.qc:111
 float VR_AGDZ_LampOn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_LampOn);
+	QCPP_FN (VR_AGDZ_LampOn);
 	// float() VR_AGDZ_LampOn = { vector b = flashlightbeam(vr_agt_player, 2); return b_x >= 1; };
 	glm::vec3 b = bi::flashlightbeam (G->vr_agt_player, 2.0f);
 	return b.x >= 1.0f;
@@ -345,8 +338,7 @@ float VR_AGDZ_LampOn ()
 // vr_armedgrunt_dazzle_test.qc:115
 float VR_AGDZ_Ready (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Ready);
+	QCPP_FN (VR_AGDZ_Ready);
 	float t0 = E (g_)->takedamage;
 	float t1 = E (g_)->vr_ag_prop.bits ();
 	return (t0 && t1 && (E (E (g_)->vr_ag_prop)->vr_ag_was_n >= 1.0f)) &&
@@ -357,8 +349,7 @@ float VR_AGDZ_Ready (Ent g_)
 // vr_armedgrunt_dazzle_test.qc:122
 float VR_AGDZ_HandUp (Ent g_, float most)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_HandUp);
+	QCPP_FN (VR_AGDZ_HandUp);
 	glm::vec3 eye = qc::VR_AG_DazzleEye (g_);
 	glm::vec3 toLens = qbi::normalize (bi::flashlightbeam (G->vr_agt_player, 0.0f) - eye);
 	return (qbi::vlen (E (g_)->vr_ag_shield_at - eye) < most) && (qdot (E (g_)->vr_ag_shield_at - eye, toLens) > 1.0f);
@@ -367,8 +358,7 @@ float VR_AGDZ_HandUp (Ent g_, float most)
 // vr_armedgrunt_dazzle_test.qc:128
 void VR_AGDZ_Step (float step)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Step);
+	QCPP_FN (VR_AGDZ_Step);
 	// void(float step) VR_AGDZ_Step = { vr_agt_step = step; vr_agdz_t0 = time; vr_agdz_until = time + 6; };
 	G->vr_agt_step = step;
 	G->vr_agdz_t0 = G->time;
@@ -378,8 +368,7 @@ void VR_AGDZ_Step (float step)
 // vr_armedgrunt_dazzle_test.qc:132
 float VR_AGDZ_KindWid (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_KindWid);
+	QCPP_FN (VR_AGDZ_KindWid);
 	if (k == qk::VR_AM_ENFORCER)
 	{
 		return WID_NAILGUN;
@@ -398,8 +387,7 @@ float VR_AGDZ_KindWid (float k)
 // vr_armedgrunt_dazzle_test.qc:140
 void VR_AGDZ_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDZ_Frame);
+	QCPP_FN (VR_AGDZ_Frame);
 	float t3 = F (87718); // (read before written on a path: the VM's slot)
 	float t, acc, spread, want, ternary, off, ternary_77507, last, ternary_77512, t0;
 	int t1 = I (77520); // (read before written on a path: the VM's slot)

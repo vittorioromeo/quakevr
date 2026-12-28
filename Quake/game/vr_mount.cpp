@@ -50,8 +50,7 @@ void VR_Mount_Attach (Ent e, game::Fn xDetach)
 // vr_mount.qc:28
 void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Mount_Detach);
+	QCPP_FN (VR_Mount_Detach);
 	if (!QI (E (e)->vr_mount))
 	{
 		return;
@@ -72,8 +71,7 @@ void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 // vr_mount.qc:46
 float VR_Mount_Strong (float xMass, float xSpeed, float xNeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Mount_Strong);
+	QCPP_FN (VR_Mount_Strong);
 	if (xNeed <= 0.0f)
 	{
 		xNeed = bi::throwweight (1.0f, xMass, 1.0f);
@@ -84,8 +82,7 @@ float VR_Mount_Strong (float xMass, float xSpeed, float xNeed)
 // vr_mount.qc:58
 float VR_Mount_Touch (Ent m, Ent xThing)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Mount_Touch);
+	QCPP_FN (VR_Mount_Touch);
 	int ternary;
 	if ((!E (m)->vr_mount) || (xThing == G->world) || (float)((int)E (xThing)->flags & (int)qk::FL_CLIENT) ||
 	    ((float)((int)E (xThing)->flags & (int)qk::FL_MONSTER) && (E (xThing)->health > 0.0f)))
@@ -130,8 +127,7 @@ float VR_Mount_Touch (Ent m, Ent xThing)
 // vr_mount.qc:82
 float VR_Mount_BodyHit (Ent m, Ent xBody, float xMass, glm::vec3 xVel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Mount_BodyHit);
+	QCPP_FN (VR_Mount_BodyHit);
 	glm::vec3 mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
 	glm::vec3 to = qbi::normalize (mid - ((E (xBody)->absmin + E (xBody)->absmax) * 0.5f));
 	float near_ = qbi::max_ (0.0f, qdot (xVel, to));

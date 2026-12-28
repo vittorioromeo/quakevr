@@ -58,7 +58,6 @@ constexpr game::StrImm vr_knockdown_chance {52554}; // "vr_knockdown_chance"
 constexpr game::StrImm vrclimb {73521}; // "vrclimb"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -71,8 +70,7 @@ namespace qc
 // vr_ragthud_test.qc:27
 void VR_RTH_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RTH_Frame);
+	QCPP_FN (VR_RTH_Frame);
 	float t0, t4;
 	int ternary_77523, ternary_77524, ternary_77525;
 	int p = G->vr_agt_player.ofs ();

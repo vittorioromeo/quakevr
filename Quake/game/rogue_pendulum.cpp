@@ -63,7 +63,6 @@ constexpr game::StrImm progs_pendulum_mdl {62621}; // "progs/pendulum.mdl"
 constexpr game::StrImm rogue {62305}; // "Rogue"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -477,8 +476,7 @@ static void pend_swing26_act (Ent self)
 // rogue_pendulum.qc:284
 void pend_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::pend_touch);
+	QCPP_FN (pend_touch);
 	if (E (G->other)->health < 1.0f || E (G->other)->takedamage == qk::DAMAGE_NO)
 	{
 		return;
@@ -504,8 +502,7 @@ void pend_touch ()
 // rogue_pendulum.qc:316
 void pend_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::pend_use);
+	QCPP_FN (pend_use);
 	self.set (&qfields::nextthink, G->time + self->delay);
 	self.set (&qfields::think, game::Fn (fnum::pend_swing1));
 }
@@ -531,8 +528,7 @@ PEND_TRG - the pendulum must be triggered to start swinging. The delay value sti
 // rogue_pendulum.qc:341
 void pendulum (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::pendulum);
+	QCPP_FN (pendulum);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_pendulum_mdl, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))

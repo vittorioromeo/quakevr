@@ -69,16 +69,14 @@ void info_szombie_spawn (Ent self)
 // vr_mg3_shub_zombie.qc:47
 void MG3_SZombie_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_SZombie_Precache);
+	QCPP_FN (MG3_SZombie_Precache);
 	qc::monster_zombie_precache ();
 }
 
 // vr_mg3_shub_zombie.qc:53
 void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_SZombie_Setup);
+	QCPP_FN (MG3_SZombie_Setup);
 	self.set (&qfields::classname, qstr::monster_zombie);
 	self.set (&qfields::mg3_szombie, 1.0f);
 	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
@@ -120,8 +118,7 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 // vr_mg3_shub_zombie.qc:89
 void MG3_SZombie_Raise ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_SZombie_Raise);
+	QCPP_FN (MG3_SZombie_Raise);
 	float count = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::monster_zombie).ofs ();
 	while (frame.turn () && e)
@@ -181,8 +178,7 @@ Dawn of the Machine's shub zombie: Quake's zombie lying here, getting up 7 s lat
 // vr_mg3_shub_zombie.qc:138
 void monster_szombie (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_szombie);
+	QCPP_FN (monster_szombie);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -206,8 +202,7 @@ void breakable_stop (Ent self)
 // vr_mg3_shub_zombie.qc:158
 void breakable_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::breakable_pain);
+	QCPP_FN (breakable_pain);
 	self.set (&qfields::health, 10000.0f);
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, -20.0f));
 	self.set (&qfields::think, game::Fn (fnum::breakable_stop));
@@ -220,8 +215,7 @@ Dawn of the Machine's sinking pillar (boss2): any damage sinks it 20 units (20 a
 // vr_mg3_shub_zombie.qc:169
 void func_breakable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_breakable);
+	QCPP_FN (func_breakable);
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	self.set (&qfields::health, 10000.0f);

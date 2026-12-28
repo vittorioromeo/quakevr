@@ -119,7 +119,6 @@ constexpr game::StrImm with_shells_at_the_cap {60978}; // "with shells at the ca
 constexpr game::StrImm with_the_key_held {60979}; // "with the key held"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -131,16 +130,14 @@ namespace qc
 // vr_itemrules_test.qc:14
 void VR_ITT_Use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ITT_Use);
+	QCPP_FN (VR_ITT_Use);
 	G->vr_itt_fired = G->vr_itt_fired + 1.0f;
 }
 
 // vr_itemrules_test.qc:20
 Ent VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ITT_Spawn);
+	QCPP_FN (VR_ITT_Spawn);
 	int oldself = G->self.ofs ();
 	int it = bi::spawn ().ofs ();
 	bi::setorigin (Ent (it), xAt);
@@ -177,8 +174,7 @@ Ent VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
 // vr_itemrules_test.qc:40
 void VR_ITT_Touch (Ent p, Ent xItem)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ITT_Touch);
+	QCPP_FN (VR_ITT_Touch);
 	int oldself = G->self.ofs ();
 	int oldother = G->other.ofs ();
 	p.set (&qfields::touchinghand, qk::cVR_MainHand);
@@ -194,8 +190,7 @@ void VR_ITT_Touch (Ent p, Ent xItem)
 // vr_itemrules_test.qc:55
 void VR_ITT_Set (Ent p, float xStep)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ITT_Set);
+	QCPP_FN (VR_ITT_Set);
 	float ternary, ternary_77503, ternary_77504, ternary_77505;
 	float k = G->vr_itt_case;
 	if (k == 0.0f)
@@ -262,8 +257,7 @@ void VR_ITT_Set (Ent p, float xStep)
 // vr_itemrules_test.qc:65
 void VR_ITT_Case (Ent p, Str xClass, Str xWhat, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ITT_Case);
+	QCPP_FN (VR_ITT_Case);
 	bi::makevectors (E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	int it = qc::VR_ITT_Spawn (xClass, E (p)->origin + (G->v_forward * 64.0f), xFlags).ofs ();
 	float t0 = (E (it)->handtouch == game::Fn (fnum::itemTouch)) || (E (it)->carry_use == game::Fn (fnum::itemTouch));
@@ -306,8 +300,7 @@ void VR_ITT_Case (Ent p, Str xClass, Str xWhat, float xFlags)
 // vr_itemrules_test.qc:96
 void VR_ItemTargetsTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ItemTargetsTest_Run);
+	QCPP_FN (VR_ItemTargetsTest_Run);
 	qc::VR_Test_BeginFlags (qstr::itemtargets, qk::VR_TEST_LOUD);
 	int p = G->self.ofs ();
 	int counter = bi::spawn ().ofs ();
@@ -559,8 +552,7 @@ void VR_AmmoRollTest_Run ()
 // vr_itemrules_test.qc:202
 void VR_CtfParmsTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CtfParmsTest_Run);
+	QCPP_FN (VR_CtfParmsTest_Run);
 	qc::VR_Test_BeginFlags (qstr::ctfparms, qk::VR_TEST_LOUD);
 	int p = G->self.ofs ();
 	float oldTeamplay = qbi::cvar_hget (G->cvarh_teamplay);
@@ -608,8 +600,7 @@ void VR_CtfParmsTest_Run ()
 // vr_itemrules_test.qc:235
 float VR_RDT_Clip ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RDT_Clip);
+	QCPP_FN (VR_RDT_Clip);
 	// float() VR_RDT_Clip = { return VRGetEntWeaponClip(VR_Player(), cVR_MainHand); };
 	return qc::VRGetEntWeaponClip (Ent (QI (bi::find (G->world, fld::classname, qstr::player).bits ())), qk::cVR_MainHand);
 }
@@ -617,8 +608,7 @@ float VR_RDT_Clip ()
 // vr_itemrules_test.qc:238
 void VR_ReadyTest_Start (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ReadyTest_Start);
+	QCPP_FN (VR_ReadyTest_Start);
 	qc::VR_Test_BeginFlags (qstr::readytime, qk::VR_TEST_LOUD);
 	int p = self.ofs ();
 	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_SHOTGUN, 0.0f, qc::WeaponIdToBaseClipSize (WID_SHOTGUN));
@@ -640,8 +630,7 @@ void VR_ReadyTest_Start (Ent self)
 // vr_itemrules_test.qc:255
 void VR_ReadyTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ReadyTest_Frame);
+	QCPP_FN (VR_ReadyTest_Frame);
 	float t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	G->vr_rdt_frames = G->vr_rdt_frames + 1.0f;
@@ -691,8 +680,7 @@ void VR_ReadyTest_Frame ()
 // vr_itemrules_test.qc:293
 void VR_MjolnirModelTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MjolnirModelTest_Run);
+	QCPP_FN (VR_MjolnirModelTest_Run);
 	qc::VR_Test_BeginFlags (qstr::mjolnirmodel, qk::VR_TEST_LOUD);
 	int p = G->self.ofs ();
 	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_MJOLNIR, 0.0f, 0.0f);
@@ -717,8 +705,7 @@ void VR_MjolnirModelTest_Run ()
 // vr_itemrules_test.qc:320
 void VR_CLTest_Wait (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CLTest_Wait);
+	QCPP_FN (VR_CLTest_Wait);
 	int lift = self->enemy.ofs ();
 	if (E (lift)->state != qk::STATE_BOTTOM && G->time < self->ltime)
 	{
@@ -739,8 +726,7 @@ void VR_CLTest_Wait (Ent self)
 // vr_itemrules_test.qc:334
 void VR_CrucialLiftTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CrucialLiftTest_Run);
+	QCPP_FN (VR_CrucialLiftTest_Run);
 	int t0 = I (77503); // (read before written on a path: the VM's slot)
 	qc::VR_Test_BeginFlags (qstr::crucial_lift, qk::VR_TEST_LOUD);
 	int p = G->self.ofs ();

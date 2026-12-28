@@ -46,7 +46,6 @@ constexpr game::StrImm owned_mg3_progs_flame3_mdl {55440}; // "owned/mg3/progs/f
 constexpr game::StrImm progs_flame3_mdl {55438}; // "progs/flame3.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -61,8 +60,7 @@ KEX rendering marker: authored shadow metadata, no gameplay callback.
 // vr_mg_lights.qc:31
 void dynamiclight (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dynamiclight);
+	QCPP_FN (dynamiclight);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
@@ -81,8 +79,7 @@ void dynamiclight (Ent self)
 // vr_mg_lights.qc:92
 Str MG_LightFractionToStyle (float frac)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_LightFractionToStyle);
+	QCPP_FN (MG_LightFractionToStyle);
 	if (frac <= 0.0f)
 	{
 		QCPP_RETURNG (g::LightStyles);
@@ -101,8 +98,7 @@ Str MG_LightFractionToStyle (float frac)
 // vr_mg_lights.qc:100
 Str MG_LightFractionToStyleHalf (float frac)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_LightFractionToStyleHalf);
+	QCPP_FN (MG_LightFractionToStyleHalf);
 	if (frac <= 0.0f)
 	{
 		QCPP_RETURNG (g::LightStylesHalf);
@@ -121,8 +117,7 @@ Str MG_LightFractionToStyleHalf (float frac)
 // vr_mg_lights.qc:118
 void MG_target_lightramp_setlight (Ent self, float style, float frac)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_target_lightramp_setlight);
+	QCPP_FN (MG_target_lightramp_setlight);
 	if ((float)((int)self->spawnflags & (int)qk::LIGHTRAMP_FULLRANGE) != 0.0f)
 	{
 		bi::lightstyle (style, Str (QI (qc::MG_LightFractionToStyle (frac).bits ())));
@@ -134,8 +129,7 @@ void MG_target_lightramp_setlight (Ent self, float style, float frac)
 // vr_mg_lights.qc:125
 void MG_target_lightramp_tick (Ent self, float dt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_target_lightramp_tick);
+	QCPP_FN (MG_target_lightramp_tick);
 	float diff = dt * self->delay;
 	float t0 = self->state;
 	switch (qcpp_case (t0))
@@ -165,8 +159,7 @@ void MG_target_lightramp_tick (Ent self, float dt)
 // vr_mg_lights.qc:153
 void MG_target_lightramp_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_target_lightramp_use);
+	QCPP_FN (MG_target_lightramp_use);
 	float t0 = self->state;
 	switch (qcpp_case (t0))
 	{
@@ -190,8 +183,7 @@ void MG_target_lightramp_use (Ent self)
 // vr_mg_lights.qc:175
 void MG_target_lightramp_init (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_target_lightramp_init);
+	QCPP_FN (MG_target_lightramp_init);
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	if (QCPP_SNOT (self->target))
 	{
@@ -223,8 +215,7 @@ void MG_target_lightramp_init (Ent self)
 // vr_mg_lights.qc:198
 void target_lightramp (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::target_lightramp);
+	QCPP_FN (target_lightramp);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
@@ -241,8 +232,7 @@ void target_lightramp (Ent self)
 // vr_mg_lights.qc:214
 Str VR_MG_FlameModel ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MG_FlameModel);
+	QCPP_FN (VR_MG_FlameModel);
 	if (bi::fileexists (qstr::progs_flame3_mdl) != 0.0f)
 	{
 		return qstr::progs_flame3_mdl;
@@ -264,8 +254,7 @@ Gas flare (spawns two entites)
 // vr_mg_lights.qc:222
 void light_flame_gas (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_flame_gas);
+	QCPP_FN (light_flame_gas);
 	int m = qc::VR_MG_FlameModel ().id ();
 	if (QCPP_SEQ (m, qstr::empty))
 	{

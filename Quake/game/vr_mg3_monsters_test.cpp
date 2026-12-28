@@ -139,8 +139,7 @@ namespace qc
 // vr_mg3_monsters_test.qc:30
 void MG3_MT_Total ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_MT_Total);
+	QCPP_FN (MG3_MT_Total);
 	qc::VR_Test_VerdictPart (qstr::total);
 	qc::VR_Test_Begin (qstr::mg3mtest);
 }
@@ -148,8 +147,7 @@ void MG3_MT_Total ()
 // vr_mg3_monsters_test.qc:37
 Ent MG3_MT_Spawn (Ent p, float xChoice, float xDist, float xSide)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_MT_Spawn);
+	QCPP_FN (MG3_MT_Spawn);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
 	glm::vec3 v0 = E (p)->origin + (G->v_forward * xDist);
 	int m = qc::VR_Test_Spawn (p, xChoice, v0 + (G->v_right * xSide), -1.0f).ofs ();
@@ -164,8 +162,7 @@ Ent MG3_MT_Spawn (Ent p, float xChoice, float xDist, float xSide)
 // vr_mg3_monsters_test.qc:49
 void MG3_MT_Report ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_MT_Report);
+	QCPP_FN (MG3_MT_Report);
 	float n1 = 0.0f;
 	float n2 = 0.0f;
 	float n3 = 0.0f;
@@ -229,8 +226,7 @@ void MG3_MT_Hurt (Ent p, Ent m, float xDamage)
 // vr_mg3_monsters_test.qc:77
 void MG3_MT_CheckTurned (Ent m, Str xFrom, Str xClass, Str xModel, float xHealth)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_MT_CheckTurned);
+	QCPP_FN (MG3_MT_CheckTurned);
 	int t0 = QI (QCPP_SEQ (E (m)->classname, xClass) && QCPP_SEQ (E (m)->model, xModel) && (E (m)->health == xHealth) &&
 	             !E (m)->vr_mg3_infected && (E (m)->solid == qk::SOLID_SLIDEBOX) &&
 	             (E (m)->takedamage == qk::DAMAGE_AIM) && !E (m)->vr_headless);
@@ -247,8 +243,7 @@ void MG3_MT_CheckTurned (Ent m, Str xFrom, Str xClass, Str xModel, float xHealth
 // vr_mg3_monsters_test.qc:86
 float MG3_MT_Drops (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_MT_Drops);
+	QCPP_FN (MG3_MT_Drops);
 	float n = 0.0f;
 	G->mg3mt_drop = G->world;
 	int t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
@@ -267,8 +262,7 @@ float MG3_MT_Drops (Ent m)
 // vr_mg3_monsters_test.qc:101
 float MG3_MT_AllDrops ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_MT_AllDrops);
+	QCPP_FN (MG3_MT_AllDrops);
 	float n = 0.0f;
 	int t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && t)
@@ -282,8 +276,7 @@ float MG3_MT_AllDrops ()
 // vr_mg3_monsters_test.qc:113
 void MG3_MT_CheckDrop (Ent m, Str xFrom, float xWid, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_MT_CheckDrop);
+	QCPP_FN (MG3_MT_CheckDrop);
 	float t1 = F (77508); // (read before written on a path: the VM's slot)
 	float n = qc::MG3_MT_Drops (m);
 	int w = G->mg3mt_drop.ofs ();
@@ -844,8 +837,7 @@ void MG3_MT_Step ()
 // vr_mg3_monsters_test.qc:473
 void MG3_MT_KillInfected ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_MT_KillInfected);
+	QCPP_FN (MG3_MT_KillInfected);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	float killed = G->killed_monsters;
 	float n = 0.0f;
@@ -870,8 +862,7 @@ void MG3_MT_KillInfected ()
 // vr_mg3_monsters_test.qc:493
 void MG3_MonstersTestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_MonstersTestFrame);
+	QCPP_FN (MG3_MonstersTestFrame);
 	if (G->mg3mt_step && (G->time >= G->mg3mt_next))
 	{
 		int os = G->self.ofs ();

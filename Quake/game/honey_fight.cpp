@@ -18,7 +18,6 @@ namespace fnum
 constexpr int OgreMarksmanCheckAttack = 8318;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -28,8 +27,7 @@ namespace qc
 // honey_fight.qc:10
 float OgreMarksmanCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::OgreMarksmanCheckAttack);
+	QCPP_FN (OgreMarksmanCheckAttack);
 	if (G->enemy_range == qk::RANGE_MELEE)
 	{
 		if (qc::CanDamage (self, self->enemy, self) != 0.0f)

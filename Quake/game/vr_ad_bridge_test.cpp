@@ -78,8 +78,7 @@ namespace qc
 // vr_ad_bridge_test.qc:8
 void AD_Test (float request)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_Test);
+	QCPP_FN (AD_Test);
 	float t2, t3;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (request >= 10.0f)
@@ -274,8 +273,7 @@ void AD_Test (float request)
 // vr_ad_bridge_test.qc:119
 float AD_TestWaiting (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TestWaiting);
+	QCPP_FN (AD_TestWaiting);
 	// ad_monster_start sets FL_MONSTER before installing the trigger. Its use function
 	// identifies a waiting monster even with that flag set. Only ad_monster_spawn
 	// replaces the empty model (or developer marker) with the animated monster.
@@ -287,16 +285,14 @@ float AD_TestWaiting (Ent e)
 // vr_ad_bridge_test.qc:127
 float AD_HasMelee (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HasMelee);
+	QCPP_FN (AD_HasMelee);
 	return qc::AD_Run (e) && E (e)->ad_th_melee.bits ();
 }
 
 // vr_ad_bridge_test.qc:133
 float AD_HasMissile (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HasMissile);
+	QCPP_FN (AD_HasMissile);
 	return qc::AD_Run (e) && E (e)->ad_th_missile.bits ();
 }
 
@@ -311,8 +307,7 @@ float AD_IsBoss (Ent e)
 // vr_ad_bridge_test.qc:146
 float AD_TestWake (Ent self, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TestWake);
+	QCPP_FN (AD_TestWake);
 	if (!qc::AD_Run (self) || !(self->ad_th_run))
 	{
 		return 0.0f;

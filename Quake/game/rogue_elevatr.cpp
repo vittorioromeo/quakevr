@@ -50,8 +50,7 @@ namespace qc
 // rogue_elevatr.qc:8
 void elvtr_button_wait ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_wait);
+	QCPP_FN (elvtr_button_wait);
 	const Ent self = game::self ();
 	// ELV_BUTN_DIR = 0;
 	G->ELV_BUTN_DIR_ = 0.0f;
@@ -77,16 +76,14 @@ void elvtr_button_wait ()
 // rogue_elevatr.qc:24
 void elvtr_button_done (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_done);
+	QCPP_FN (elvtr_button_done);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 }
 
 // rogue_elevatr.qc:29
 void elvtr_button_return (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_return);
+	QCPP_FN (elvtr_button_return);
 	self.set (&qfields::state, qk::STATE_DOWN);
 	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::elvtr_button_done));
 	// use normal textures
@@ -107,8 +104,7 @@ void elvtr_button_blocked ()
 // rogue_elevatr.qc:44
 void elvtr_button_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_fire);
+	QCPP_FN (elvtr_button_fire);
 	if (self->state == qk::STATE_UP || self->state == qk::STATE_TOP)
 	{
 		return;
@@ -121,8 +117,7 @@ void elvtr_button_fire (Ent self)
 // rogue_elevatr.qc:56
 void elvtr_button_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_use);
+	QCPP_FN (elvtr_button_use);
 	self.set (&qfields::enemy, G->activator);
 	qc::elvtr_button_fire (self);
 }
@@ -130,8 +125,7 @@ void elvtr_button_use (Ent self)
 // rogue_elevatr.qc:62
 void elvtr_button_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_touch);
+	QCPP_FN (elvtr_button_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -143,8 +137,7 @@ void elvtr_button_touch (Ent self)
 // rogue_elevatr.qc:70
 void elvtr_button_killed (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::elvtr_button_killed);
+	QCPP_FN (elvtr_button_killed);
 	self.set (&qfields::enemy, G->damage_attacker);
 	self.set (&qfields::health, self->max_health);
 	// wil be reset upon return
@@ -175,8 +168,7 @@ When a button is touched, it moves some distance in the direction of it's angle,
 // rogue_elevatr.qc:99
 void func_elvtr_button (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_elvtr_button);
+	QCPP_FN (func_elvtr_button);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/buttons/airbut1.wav", "sound/buttons/switch02.wav", "sound/buttons/switch04.wav", "sound/buttons/switch21.wav"), "Rogue"
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_buttons_airbut1_wav,

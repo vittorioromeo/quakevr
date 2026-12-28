@@ -204,8 +204,7 @@ namespace qc
 // ad/ad_mon_freddie.qc:86
 void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fred_fireweapon);
+	QCPP_FN (ad_fred_fireweapon);
 	glm::vec3 ad_dir;
 	if (self->health < 1.0f)
 	{
@@ -272,8 +271,7 @@ static void ad_fred_sfire8_act (Ent self)
 // ad/ad_mon_freddie.qc:146
 void ad_fred_standfire (Ent self, glm::vec3 ad_weapofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fred_standfire);
+	QCPP_FN (ad_fred_standfire);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -329,8 +327,7 @@ static void ad_fred_sfire19_act (Ent self)
 // ad/ad_mon_freddie.qc:200
 void ad_fred_runframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fred_runframe);
+	QCPP_FN (ad_fred_runframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -462,8 +459,7 @@ void ad_fred_run ()
 // ad/ad_mon_freddie.qc:257
 void ad_fred_blade (float ad_side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fred_blade);
+	QCPP_FN (ad_fred_blade);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -562,8 +558,7 @@ static void ad_fred_fswing11_act (Ent self)
 // ad/ad_mon_freddie.qc:363
 void ad_fred_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fred_pain);
+	QCPP_FN (ad_fred_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -593,8 +588,7 @@ void ad_fred_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_freddie.qc:426
 void ad_fred_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fred_explode);
+	QCPP_FN (ad_fred_explode);
 	qc::ad_entity_hide (G->self);
 	game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
 	game::self ().set (&qfields::health, -100.0f);
@@ -619,8 +613,7 @@ void ad_fred_explode ()
 // ad/ad_mon_freddie.qc:459
 void ad_fred_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fred_die);
+	QCPP_FN (ad_fred_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -632,8 +625,7 @@ void ad_fred_die ()
 // ad/ad_mon_freddie.qc:474
 void ad_monster_freddie ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_freddie);
+	QCPP_FN (ad_monster_freddie);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -756,8 +748,7 @@ void ad_monster_freddie ()
 // ad/ad_mon_freddie.qc:573
 void ad_monster_edie ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_edie);
+	QCPP_FN (ad_monster_edie);
 	qc::ad_monster_freddie ();
 }
 

@@ -239,7 +239,6 @@ constexpr game::StrImm statue_pain_wav {61968}; // "statue/pain.wav"
 constexpr game::StrImm statue_see_wav {61985}; // "statue/see.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -250,8 +249,7 @@ namespace qc
 // orig_mon_hknight.qc:61
 void hknight_shot (float offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hknight_shot);
+	QCPP_FN (hknight_shot);
 	const Ent self = game::self ();
 	glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy);
 	glm::vec3 offang = bi::vectoangles (v0 - (G->vr_hk_shot_from != 0.0f ? G->vr_hk_shot_org : self->origin));
@@ -283,8 +281,7 @@ void hknight_shot (float offset)
 // orig_mon_hknight.qc:88
 void CheckForCharge (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CheckForCharge);
+	QCPP_FN (CheckForCharge);
 	if (!QI (G->enemy_vis))
 	{
 		return;
@@ -320,8 +317,7 @@ void CheckForCharge (Ent self)
 // orig_mon_hknight.qc:110
 void CheckContinueCharge ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CheckContinueCharge);
+	QCPP_FN (CheckContinueCharge);
 	if (G->time > E (G->self)->attack_finished)
 	{
 		qc::SUB_AttackFinished (game::self (), 3.0f);
@@ -370,8 +366,7 @@ static void hknight_pain1_act (Ent self)
 // orig_mon_hknight.qc:216
 void hknight_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hknight_die);
+	QCPP_FN (hknight_die);
 	const Ent self = game::self ();
 	if (!qc::VR_AG_Dying () && !(!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f)))
 	{
@@ -431,8 +426,7 @@ static void hknight_magicc6_act (Ent)
 // orig_mon_hknight.qc:392
 void hk_idle_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hk_idle_sound);
+	QCPP_FN (hk_idle_sound);
 	if (qbi::random () < 0.200000003f)
 	{
 		// statue
@@ -448,8 +442,7 @@ void hk_idle_sound (Ent self)
 // orig_mon_hknight.qc:403
 void hknight_pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hknight_pain);
+	QCPP_FN (hknight_pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -481,8 +474,7 @@ void hknight_pain (Ent self, Ent, float damage)
 // orig_mon_hknight.qc:429
 void hknight_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hknight_melee);
+	QCPP_FN (hknight_melee);
 	G->hknight_type = G->hknight_type + 1.0f;
 	qc::sound (self, qk::CHAN_WEAPON, qstr::hknight_slash1_wav, 1.0f, qk::ATTN_NORM);
 	if (G->hknight_type == 1.0f)
@@ -505,8 +497,7 @@ void hknight_melee (Ent self)
 // orig_mon_hknight.qc:445
 void hknight_pause (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hknight_pause);
+	QCPP_FN (hknight_pause);
 	qc::sound (self, qk::CHAN_VOICE, qc::VR_StatueFile (qstr::statue_see_wav, qstr::hknight_sight1_wav), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	self.set (&qfields::th_stand, game::Fn (fnum::hknight_stand1));
@@ -526,8 +517,7 @@ void hknight_pause (Ent self)
 // orig_mon_hknight.qc:466
 void hknight_pause1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hknight_pause1);
+	QCPP_FN (hknight_pause1);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::use, game::Fn (fnum::hknight_pause));
 	self.set (&qfields::think, game::Fn (fnum::hknight_pause1));
@@ -544,8 +534,7 @@ frame: frame to be frozen in. (default 73)
 // orig_mon_hknight.qc:481
 void monster_hell_knight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_hell_knight);
+	QCPP_FN (monster_hell_knight);
 	// VR: its armed version, his sword in his hand (vr_agdknight: vr_armedrepl.qc)
 	if (qc::VR_AKN_Replace () != 0.0f)
 	{

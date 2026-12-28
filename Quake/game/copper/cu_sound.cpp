@@ -69,7 +69,6 @@ constexpr game::StrImm enforcer_sight4_wav {53650}; // "enforcer/sight4.wav"
 constexpr game::StrImm player {53483}; // "player"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -79,8 +78,7 @@ namespace qc
 // copper/cu_sound.qc:19
 void cu_sound_setup (Ent self, float cu_vol)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sound_setup);
+	QCPP_FN (cu_sound_setup);
 	if (!QI (self->volume))
 	{
 		self.set (&qfields::volume, cu_vol);
@@ -139,8 +137,7 @@ void cu_sound_setup (Ent self, float cu_vol)
 // copper/cu_sound.qc:52
 void cu_ambient_setup (Ent self, float cu_vol)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_setup);
+	QCPP_FN (cu_ambient_setup);
 	qc::cu_sound_setup (self, cu_vol);
 	bi::ambientsound (self->origin, self->noise, self->volume, self->distance);
 }
@@ -172,8 +169,7 @@ ambience/
 // copper/cu_sound.qc:89
 void cu_ambient_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_sound);
+	QCPP_FN (cu_ambient_sound);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -197,8 +193,7 @@ good old suck wind
 // copper/cu_sound.qc:115
 void cu_ambient_suck_wind (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_suck_wind);
+	QCPP_FN (cu_ambient_suck_wind);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -219,8 +214,7 @@ more of a throb, really
 // copper/cu_sound.qc:136
 void cu_ambient_drone (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_drone);
+	QCPP_FN (cu_ambient_drone);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -241,8 +235,7 @@ zaps and sparks
 // copper/cu_sound.qc:157
 void cu_ambient_flouro_buzz (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_flouro_buzz);
+	QCPP_FN (cu_ambient_flouro_buzz);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -263,8 +256,7 @@ drip drip
 // copper/cu_sound.qc:177
 void cu_ambient_drip (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_drip);
+	QCPP_FN (cu_ambient_drip);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -285,8 +277,7 @@ bleeps and bloops
 // copper/cu_sound.qc:197
 void cu_ambient_comp_hum (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_comp_hum);
+	QCPP_FN (cu_ambient_comp_hum);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -307,8 +298,7 @@ what
 // copper/cu_sound.qc:217
 void cu_ambient_thunder (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_thunder);
+	QCPP_FN (cu_ambient_thunder);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -329,8 +319,7 @@ gentle lamp hum
 // copper/cu_sound.qc:237
 void cu_ambient_light_buzz (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_light_buzz);
+	QCPP_FN (cu_ambient_light_buzz);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -351,8 +340,7 @@ swamp
 // copper/cu_sound.qc:257
 void cu_ambient_swamp1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_swamp1);
+	QCPP_FN (cu_ambient_swamp1);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -373,8 +361,7 @@ same as swamp1
 // copper/cu_sound.qc:277
 void cu_ambient_swamp2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ambient_swamp2);
+	QCPP_FN (cu_ambient_swamp2);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -386,8 +373,7 @@ void cu_ambient_swamp2 (Ent self)
 // copper/cu_sound.qc:286
 void cu_sound_delayed (Ent cu_on, float cu__chan, game::Str cu__noise, float cu__volume, float cu__distance, float cu__delay)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sound_delayed);
+	QCPP_FN (cu_sound_delayed);
 	if (!QI (cu__delay))
 	{
 		qc::sound (cu_on, cu__chan, cu__noise, cu__volume, cu__distance);
@@ -409,8 +395,7 @@ void cu_sound_delayed (Ent cu_on, float cu__chan, game::Str cu__noise, float cu_
 // copper/cu_sound.qc:304
 game::Str cu_target_sound_next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_sound_next);
+	QCPP_FN (cu_target_sound_next);
 	float cu_r, t0;
 	if (self->cu_width == 0.0f)
 	{
@@ -453,8 +438,7 @@ s811209:
 // copper/cu_sound.qc:338
 void cu_target_sound_find (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_sound_find);
+	QCPP_FN (cu_target_sound_find);
 	if (self->cu_buddy != G->world)
 	{
 		return;
@@ -480,8 +464,7 @@ void cu_target_sound_find (Ent self)
 // copper/cu_sound.qc:356
 void cu_target_sound_go (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_sound_go);
+	QCPP_FN (cu_target_sound_go);
 	int cu_snd = qc::cu_target_sound_next (self).id ();
 	if (self->delay > 0.0f)
 	{
@@ -494,8 +477,7 @@ void cu_target_sound_go (Ent self)
 // copper/cu_sound.qc:368
 void cu_target_sound_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_sound_think);
+	QCPP_FN (cu_target_sound_think);
 	qc::cu_target_sound_go (self);
 	if (self->count > 0.0f)
 	{
@@ -513,8 +495,7 @@ void cu_target_sound_think (Ent self)
 // copper/cu_sound.qc:384
 void cu_target_sound_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_sound_use);
+	QCPP_FN (cu_target_sound_use);
 	qc::cu_playercount_convert (self, fld::count);
 	// toggle
 	if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
@@ -568,8 +549,7 @@ Spawnflags:
 // copper/cu_sound.qc:460
 void cu_target_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_sound);
+	QCPP_FN (cu_target_sound);
 	qc::cu_sound_setup (self, 1.0f);
 	self.set (&qfields::use, game::Fn (fnum::cu_target_sound_use));
 	if ((self->style < 0.0f) || (self->style > 7.0f))
@@ -581,8 +561,7 @@ void cu_target_sound (Ent self)
 // copper/cu_sound.qc:469
 void cu_target_music_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_music_use);
+	QCPP_FN (cu_target_music_use);
 	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	qc::WriteByte (to::everyone (), self->sounds);
 	qc::WriteByte (to::everyone (), self->sounds);
@@ -598,8 +577,7 @@ play a cd track when triggered.
 // copper/cu_sound.qc:491
 void cu_target_music (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_music);
+	QCPP_FN (cu_target_music);
 	self.set (&qfields::sounds, qc::cu_zeroconvertdefault (self->sounds, 2.0f));
 	self.set (&qfields::use, game::Fn (fnum::cu_target_music_use));
 }
@@ -607,8 +585,7 @@ void cu_target_music (Ent self)
 // copper/cu_sound.qc:499
 void cu_noise_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_noise_think);
+	QCPP_FN (cu_noise_think);
 	self.set (&qfields::nextthink, G->time + 0.5f);
 	qc::sound (self, 1.0f, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
 	qc::sound (self, 2.0f, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_NORM);
@@ -622,8 +599,7 @@ void cu_noise_think (Ent self)
 // copper/cu_sound.qc:511
 void cu_misc_noisemaker (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_noisemaker);
+	QCPP_FN (cu_misc_noisemaker);
 	bi::precache_sound2 (qstr::enforcer_enfire_wav);
 	bi::precache_sound2 (qstr::enforcer_enfstop_wav);
 	bi::precache_sound2 (qstr::enforcer_sight1_wav);

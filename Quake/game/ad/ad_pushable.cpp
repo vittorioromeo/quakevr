@@ -52,7 +52,6 @@ namespace qstr
 constexpr game::StrImm empty {53425}; // ""
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -62,8 +61,7 @@ namespace qc
 // ad/ad_pushable.qc:93
 void ad_func_pushable_push (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_push);
+	QCPP_FN (ad_func_pushable_push);
 	// Default monster move type
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// Discrete movement stepping
@@ -75,8 +73,7 @@ void ad_func_pushable_push (Ent self)
 // ad/ad_pushable.qc:101
 void ad_func_pushable_solid (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_solid);
+	QCPP_FN (ad_func_pushable_solid);
 	// Blocks projectiles
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// Square bounding box
@@ -90,8 +87,7 @@ void ad_func_pushable_solid (Ent self)
 // ad/ad_pushable.qc:110
 void ad_func_pushable_movement (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_movement);
+	QCPP_FN (ad_func_pushable_movement);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -151,8 +147,7 @@ void ad_func_pushable_movement (Ent self)
 // ad/ad_pushable.qc:180
 void ad_func_pushable_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_touch);
+	QCPP_FN (ad_func_pushable_touch);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -207,8 +202,7 @@ void ad_func_pushable_touch (Ent self)
 // ad/ad_pushable.qc:249
 void ad_func_pushable_pain (Ent self, Ent ad_inflictor, Ent, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_pain);
+	QCPP_FN (ad_func_pushable_pain);
 	float ad_loop_count = F (77147); // (read before written on a path: the VM's slot)
 	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_PUSH_DAMAGE)))
 	{
@@ -234,8 +228,7 @@ void ad_func_pushable_pain (Ent self, Ent ad_inflictor, Ent, float ad_damage)
 // ad/ad_pushable.qc:270
 void ad_func_pushable_death ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_death);
+	QCPP_FN (ad_func_pushable_death);
 	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PUSH_DAMAGE)))
 	{
 		game::self ().set (&qfields::health, qk::ad_MEGADEATH);
@@ -306,8 +299,7 @@ void ad_func_pushable_death ()
 // ad/ad_pushable.qc:338
 void ad_pushable_controller_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pushable_controller_think);
+	QCPP_FN (ad_pushable_controller_think);
 	self.set (&qfields::think, game::Fn (fnum::ad_pushable_controller_think));
 	QSETF (self, fld::nextthink, 458867, G->time + 0.100000001f);
 	if ((float)((int)E (self->owner)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
@@ -336,8 +328,7 @@ void ad_pushable_controller_think (Ent self)
 // ad/ad_pushable.qc:365
 void ad_func_pushable_controller_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_controller_setup);
+	QCPP_FN (ad_func_pushable_controller_setup);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -357,8 +348,7 @@ void ad_func_pushable_controller_setup (Ent self)
 // ad/ad_pushable.qc:388
 void ad_func_pushable_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_use);
+	QCPP_FN (ad_func_pushable_use);
 	if (E (G->self)->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		qc::ad_entity_state_on ();
@@ -372,8 +362,7 @@ void ad_func_pushable_use ()
 // ad/ad_pushable.qc:402
 void ad_func_pushable_reset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_reset);
+	QCPP_FN (ad_func_pushable_reset);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		return;
@@ -387,8 +376,7 @@ void ad_func_pushable_reset ()
 // ad/ad_pushable.qc:415
 void ad_func_pushable_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_off);
+	QCPP_FN (ad_func_pushable_off);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -403,8 +391,7 @@ void ad_func_pushable_off (Ent self)
 // ad/ad_pushable.qc:429
 void ad_func_pushable_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable_on);
+	QCPP_FN (ad_func_pushable_on);
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -431,8 +418,7 @@ void ad_func_pushable_on (Ent self)
 // ad/ad_pushable.qc:460
 void ad_func_pushable ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pushable);
+	QCPP_FN (ad_func_pushable);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{

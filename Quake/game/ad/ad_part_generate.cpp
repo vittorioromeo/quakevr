@@ -63,7 +63,6 @@ namespace qstr
 constexpr game::StrImm player {53483}; // "player"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -74,8 +73,7 @@ namespace qc
 // ad/ad_part_generate.qc:19
 float ad_emit_checksource (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emit_checksource);
+	QCPP_FN (ad_emit_checksource);
 	if (self->ad_entno_unique != E (self->ad_pemit_source)->ad_entno_unique)
 	{
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_EMPTY);
@@ -102,8 +100,7 @@ float ad_emit_checksource (Ent self)
 // ad/ad_part_generate.qc:50
 void ad_emitdpp_particle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emitdpp_particle);
+	QCPP_FN (ad_emitdpp_particle);
 	if (qc::ad_emit_checksource (self) != 0.0f)
 	{
 		return;
@@ -157,8 +154,7 @@ void ad_emitdpp_particle (Ent self)
 // ad/ad_part_generate.qc:99
 void ad_emitdpp_fcircle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emitdpp_fcircle);
+	QCPP_FN (ad_emitdpp_fcircle);
 	if (qc::ad_emit_checksource (self) != 0.0f)
 	{
 		return;
@@ -192,8 +188,7 @@ void ad_emitdpp_fcircle (Ent self)
 // ad/ad_part_generate.qc:149
 void ad_emitepp_weather (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emitepp_weather);
+	QCPP_FN (ad_emitepp_weather);
 	if ((self->ad_attack_speed < G->time) && (self->speed > 0.0f))
 	{
 		self.set (&qfields::ad_attack_speed, (G->time + self->speed) + (qbi::random () * self->speed));
@@ -226,8 +221,7 @@ void ad_emitepp_weather (Ent self)
 // ad/ad_part_generate.qc:189
 void ad_emit_weather_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emit_weather_think);
+	QCPP_FN (ad_emit_weather_think);
 	if (self->origin.z < (self->pos2.z + -4.0f))
 	{
 		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -244,8 +238,7 @@ void ad_emit_weather_think (Ent self)
 // ad/ad_part_generate.qc:205
 void ad_emit_weather (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emit_weather);
+	QCPP_FN (ad_emit_weather);
 	if (qc::ad_emit_checksource (self) != 0.0f)
 	{
 		return;
@@ -335,8 +328,7 @@ void ad_emit_weather (Ent self)
 // ad/ad_part_generate.qc:289
 void ad_emit_particle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_emit_particle);
+	QCPP_FN (ad_emit_particle);
 	glm::vec3 ad_angle_vec, v0;
 	if (qc::ad_emit_checksource (self) != 0.0f)
 	{
@@ -558,8 +550,7 @@ void ad_emit_particle (Ent self)
 // ad/ad_part_generate.qc:481
 void ad_particle_style (Ent ad_part_ent, float ad_part_style)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_style);
+	QCPP_FN (ad_particle_style);
 	float ad_ring_rand = qbi::random ();
 	if (ad_ring_rand < 0.400000006f)
 	{
@@ -664,8 +655,7 @@ void ad_particle_ring (Ent self,
                        float ad_ring_time,
                        float ad_ring_style)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_ring);
+	QCPP_FN (ad_particle_ring);
 	float t2 = F (86474); // (read before written on a path: the VM's slot)
 	int ad_dpp_string = I (77177); // (read before written on a path: the VM's slot)
 	glm::vec3 ad_circle_vec;
@@ -768,8 +758,7 @@ void ad_particle_ring (Ent self,
 // ad/ad_part_generate.qc:604
 void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float ad_expl_style)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_explosion_style);
+	QCPP_FN (ad_explosion_style);
 	glm::vec3 ad_expl_vel;
 	if ((float)((int)ad_expl_style & (int)qk::ad_PARTICLE_BURST_SHOCKWAVE) != 0.0f)
 	{
@@ -875,8 +864,7 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 // ad/ad_part_generate.qc:710
 void ad_particle_implode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad_e_speed, float ad_e_dist, float ad_p_style)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_implode);
+	QCPP_FN (ad_particle_implode);
 	[[maybe_unused]] int ad_dpp_string;
 	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) != qk::ad_SVR_PARTICLES)
 	{
@@ -941,8 +929,7 @@ void ad_particle_implode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 // ad/ad_part_generate.qc:774
 void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad_e_time, float ad_p_style, float ad_e_style)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_explode);
+	QCPP_FN (ad_particle_explode);
 	int ad_dpp_string;
 	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) != qk::ad_SVR_PARTICLES)
 	{
@@ -1019,8 +1006,7 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 // ad/ad_part_generate.qc:834
 void ad_particle_DPsmoke (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qty, float ad_e_volume, float ad_e_speedqty, float ad_e_colour)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_DPsmoke);
+	QCPP_FN (ad_particle_DPsmoke);
 	int ad_dpp_string;
 	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) != qk::ad_SVR_PARTICLES)
 	{
@@ -1076,8 +1062,7 @@ void ad_particle_stream (Ent self,
                          float ad_e_speedqty,
                          float ad_p_style)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_stream);
+	QCPP_FN (ad_particle_stream);
 	float ad_e_speed;
 	int ad_dpp_string;
 	glm::vec3 ad_rnd_vec;
@@ -1153,8 +1138,7 @@ void ad_particle_stream (Ent self,
 // ad/ad_part_generate.qc:943
 void ad_particle_debuff (Ent self, glm::vec3 ad_debuff_center, float ad_debuff_volsize, float ad_debuff_qty, float ad_debuff_style)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_debuff);
+	QCPP_FN (ad_particle_debuff);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int ad_dpp_string = I (77192); // (read before written on a path: the VM's slot)
 	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) != qk::ad_SVR_PARTICLES)
@@ -1244,8 +1228,7 @@ void ad_particle_debuff (Ent self, glm::vec3 ad_debuff_center, float ad_debuff_v
 // ad/ad_part_generate.qc:1007
 void ad_particle_dust (Ent self, glm::vec3 ad_dust_center, float ad_dust_qty, float ad_dust_volsize, float ad_dust_style)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_particle_dust);
+	QCPP_FN (ad_particle_dust);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int ad_dpp_string = I (77207); // (read before written on a path: the VM's slot)
 	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) != qk::ad_SVR_PARTICLES)

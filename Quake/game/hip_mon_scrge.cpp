@@ -144,7 +144,6 @@ constexpr game::StrImm sound_weapons_rocket1i_wav {62242}; // "sound/weapons/roc
 constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -155,8 +154,7 @@ namespace qc
 // hip_mon_scrge.qc:38
 float ScourgeCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ScourgeCheckAttack);
+	QCPP_FN (ScourgeCheckAttack);
 	float ternary;
 	int targ = self->enemy.ofs ();
 	glm::vec3 spot1 = self->origin + self->view_ofs;
@@ -223,8 +221,7 @@ float ScourgeCheckAttack (Ent self)
 // hip_mon_scrge.qc:91
 void SCOURGE_FireSpikes (float ox)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SCOURGE_FireSpikes);
+	QCPP_FN (SCOURGE_FireSpikes);
 	const Ent self = game::self ();
 	qc::ai_face (self);
 	bi::makevectors (self->angles);
@@ -246,8 +243,7 @@ void SCOURGE_FireSpikes (float ox)
 // hip_mon_scrge.qc:107
 void Attack_With_Tail ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Attack_With_Tail);
+	QCPP_FN (Attack_With_Tail);
 	[[maybe_unused]] glm::vec3 delta;
 	// QVR: (melee arc: fight.qc)
 	qc::VR_MeleeArc_Face (game::self ());
@@ -268,8 +264,7 @@ void Attack_With_Tail ()
 // hip_mon_scrge.qc:124
 void scourge_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_think);
+	QCPP_FN (scourge_think);
 	if (!QI (self->state))
 	{
 		int trig = bi::spawn ().ofs ();
@@ -305,16 +300,14 @@ void scourge_think (Ent self)
 // hip_mon_scrge.qc:157
 void ai_right (Ent self, float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_right);
+	QCPP_FN (ai_right);
 	bi::walkmove (self->angles.y + 90.0f, dist);
 }
 
 // hip_mon_scrge.qc:162
 void ai_left (Ent self, float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_left);
+	QCPP_FN (ai_left);
 	bi::walkmove (self->angles.y + 270.0f, dist);
 }
 
@@ -433,8 +426,7 @@ static void scourge_melee5_act (Ent self)
 // hip_mon_scrge.qc:298
 void scourge_pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_pain);
+	QCPP_FN (scourge_pain);
 	[[maybe_unused]] float r;
 	if ((qbi::random () * 50.0f) > damage)
 	{
@@ -454,8 +446,7 @@ void scourge_pain (Ent self, Ent, float damage)
 // hip_mon_scrge.qc:315
 void ScourgeDrop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ScourgeDrop);
+	QCPP_FN (ScourgeDrop);
 	const Ent self = game::self ();
 	int entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -475,8 +466,7 @@ void ScourgeDrop ()
 // hip_mon_scrge.qc:335
 void scourge_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_die);
+	QCPP_FN (scourge_die);
 	const Ent self = game::self ();
 	if (self->lastvictim != G->world)
 	{
@@ -501,8 +491,7 @@ void scourge_die ()
 // hip_mon_scrge.qc:364
 void scourge_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::scourge_melee);
+	QCPP_FN (scourge_melee);
 	game::playFrame (game::Fn (fnum::scourge_melee1), self);
 	QCPP_BUILTIN (374593, 0, 7); // random
 	qc::SUB_AttackFinished (self, 2.0f * F (OFS_RETURN));
@@ -511,8 +500,7 @@ void scourge_melee (Ent self)
 // hip_mon_scrge.qc:370
 void ScourgeTriggerThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ScourgeTriggerThink);
+	QCPP_FN (ScourgeTriggerThink);
 	if (E (self->lastvictim)->health <= 0.0f)
 	{
 		bi::remove (self);
@@ -527,8 +515,7 @@ void ScourgeTriggerThink (Ent self)
 // hip_mon_scrge.qc:384
 void ScourgeTriggerTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ScourgeTriggerTouch);
+	QCPP_FN (ScourgeTriggerTouch);
 	// if(other.flags & (FL_MONSTER | FL_CLIENT))
 	if ((float)((int)E (G->other)->flags & (int)40.0f) != 0.0f)
 	{
@@ -574,8 +561,7 @@ void ScourgeTriggerTouch ()
 // hip_mon_scrge.qc:425
 void monster_scourge (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_scourge);
+	QCPP_FN (monster_scourge);
 	float t90;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/h_scourg.mdl", "progs/laser.mdl", "progs/s_light.mdl", "progs/scor.mdl") && VR_Has4("sound/misc/null.wav", "sound/scourg
 	float t0 = qc::VR_Has4 (qstr::progs_h_scourg_mdl, qstr::progs_laser_mdl, qstr::progs_s_light_mdl, qstr::progs_scor_mdl);

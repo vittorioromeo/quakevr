@@ -31,7 +31,6 @@ constexpr game::StrImm welcome_to_nl_the_dissolution_of_6 {62424}; // "Welcome t
 constexpr game::StrImm welcome_to_nl_the_dissolution_of_7 {62425}; // "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entert..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -41,8 +40,7 @@ namespace qc
 // rogue_motd.qc:9
 void MOTD_ (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MOTD);
+	QCPP_FN (MOTD);
 	if (self->motd_count < 5.0f)
 	{
 		if ((G->teamplay > 3.0f) && (G->teamplay < 7.0f))
@@ -108,8 +106,7 @@ void MOTD_ (Ent self)
 // rogue_motd.qc:53
 void CheckMOTD (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CheckMOTD);
+	QCPP_FN (CheckMOTD);
 	if (self->motd_time != 0.0f)
 	{
 		if (self->motd_time < G->time)
@@ -122,8 +119,7 @@ void CheckMOTD (Ent self)
 // rogue_motd.qc:63
 void SetMOTD (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SetMOTD);
+	QCPP_FN (SetMOTD);
 	self.set (&qfields::motd_time, G->time + 3.0f);
 	if (G->teamplay == 3.0f)
 	{

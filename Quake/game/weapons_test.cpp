@@ -125,7 +125,6 @@ constexpr game::StrImm vr_brick {55070}; // "vr_brick"
 constexpr game::StrImm vr_rock {55071}; // "vr_rock"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -136,8 +135,7 @@ namespace qc
 // weapons_test.qc:14
 float VR_Test_HitRay (Ent self, Ent xTarget, glm::vec3 xFrom, glm::vec3 xTo, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_HitRay);
+	QCPP_FN (VR_Test_HitRay);
 	bi::traceline (xFrom, xTo, xFlags, self);
 	return G->trace_ent == xTarget;
 }
@@ -145,8 +143,7 @@ float VR_Test_HitRay (Ent self, Ent xTarget, glm::vec3 xFrom, glm::vec3 xTo, flo
 // weapons_test.qc:20
 void VR_Test_HitsMode (Ent self, Ent t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_HitsMode);
+	QCPP_FN (VR_Test_HitsMode);
 	float mt, mb;
 	glm::vec3 side, r;
 	glm::vec3 lo = E (t)->origin + E (t)->mins;
@@ -363,8 +360,7 @@ void VR_Test_HitsMode (Ent self, Ent t)
 // weapons_test.qc:117
 void VR_Test_Hits (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Hits);
+	QCPP_FN (VR_Test_Hits);
 	int t = G->world.ofs ();
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
@@ -398,8 +394,7 @@ void VR_Test_Hits (Ent self)
 // weapons_test.qc:149
 void VR_Test_MissileTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_MissileTouch);
+	QCPP_FN (VR_Test_MissileTouch);
 	if (G->other == G->vr_test_target)
 	{
 		G->vr_test_on = G->vr_test_on + 1.0f;
@@ -423,8 +418,7 @@ void VR_Test_MissileTouch ()
 // weapons_test.qc:158
 void VR_Test_Missiles (float xRockets)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Missiles);
+	QCPP_FN (VR_Test_Missiles);
 	const Ent self = game::self ();
 	glm::vec3 side;
 	int t = G->world.ofs ();
@@ -518,8 +512,7 @@ void VR_Test_Missiles (float xRockets)
 // weapons_test.qc:215
 void VR_Test_MissilesReport ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_MissilesReport);
+	QCPP_FN (VR_Test_MissilesReport);
 	int what = qstr::nothing.id ();
 	if (G->vr_test_on != 0.0f)
 	{
@@ -539,8 +532,7 @@ void VR_Test_MissilesReport ()
 // weapons_test.qc:229
 Ent VR_Test_Fire (float xKind, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Fire);
+	QCPP_FN (VR_Test_Fire);
 	glm::vec3 from = E (G->self)->origin + E (G->self)->view_ofs;
 	glm::vec3 dir = qbi::normalize (xAt - from);
 	// (ahead of your hands)
@@ -550,8 +542,7 @@ Ent VR_Test_Fire (float xKind, glm::vec3 xAt)
 // weapons_test.qc:237
 Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_FireFrom);
+	QCPP_FN (VR_Test_FireFrom);
 	float t0;
 	int what, m;
 	glm::vec3 v0, v1;
@@ -641,8 +632,7 @@ s224802:
 // weapons_test.qc:310
 void VR_GrenShot_TestShoot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GrenShot_TestShoot);
+	QCPP_FN (VR_GrenShot_TestShoot);
 	int best = G->world.ofs ();
 	float bestDist = 4000.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -679,8 +669,7 @@ void VR_GrenShot_TestShoot ()
 // weapons_test.qc:337
 void VR_Test_HeldProp (float xPick, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_HeldProp);
+	QCPP_FN (VR_Test_HeldProp);
 	const Ent self = game::self ();
 	float t1 = F (82555); // (read before written on a path: the VM's slot)
 	if (xPick == 10.0f)
@@ -765,8 +754,7 @@ void VR_Test_HeldProp (float xPick, float xHand)
 // weapons_test.qc:395
 void VR_GrenShot_TestDud ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GrenShot_TestDud);
+	QCPP_FN (VR_GrenShot_TestDud);
 	const Ent self = game::self ();
 	float t1 = F (82583); // (read before written on a path: the VM's slot)
 	float t0 = !qc::VRIsHandEmpty (G->self, qk::cVR_OffHand);
@@ -818,8 +806,7 @@ void VR_GrenShot_TestDud ()
 // weapons_test.qc:431
 void VR_Test_CrateCover ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_CrateCover);
+	QCPP_FN (VR_Test_CrateCover);
 	int player = G->self.ofs ();
 	float yaw = E (player)->v_viewangle.y;
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
@@ -853,8 +840,7 @@ void VR_Test_CrateCover ()
 // weapons_test.qc:465
 void VR_Test_CrateCoverReport ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_CrateCoverReport);
+	QCPP_FN (VR_Test_CrateCoverReport);
 	int player = G->self.ofs ();
 	int grunt = G->vr_test_cover_grunt.ofs ();
 	if ((grunt == G->world.ofs ()) || QCPP_SNE (E (grunt)->classname, qstr::monster_army) || (E (grunt)->health <= 0.0f))
@@ -880,8 +866,7 @@ void VR_Test_CrateCoverReport ()
 // weapons_test.qc:487
 float VR_TestSpawn_FacingYaw (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestSpawn_FacingYaw);
+	QCPP_FN (VR_TestSpawn_FacingYaw);
 	float f = qbi::cvar_hget (G->cvarh_vr_test_spawn_facing);
 	if (f == 1.0f)
 	{
@@ -901,8 +886,7 @@ float VR_TestSpawn_FacingYaw (Ent p)
 // weapons_test.qc:509
 void VR_Test_Fling (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Fling);
+	QCPP_FN (VR_Test_Fling);
 	float best, t0, t1;
 	int e;
 	glm::vec3 dir;
@@ -991,8 +975,7 @@ void VR_Test_Fling (Ent self)
 // weapons_test.qc:582
 void VR_Throw_Test2H_Print ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Throw_Test2H_Print);
+	QCPP_FN (VR_Throw_Test2H_Print);
 	int g_ = G->self.ofs ();
 	int p = E (g_)->vr_2h_thrower.ofs ();
 	G->self = Ent (p);
@@ -1014,8 +997,7 @@ void VR_Throw_Test2H_Print ()
 // weapons_test.qc:600
 void VR_Throw_Test2H (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Throw_Test2H);
+	QCPP_FN (VR_Throw_Test2H);
 	bi::makevectors (self->v_angle);
 	int g_ = bi::spawn ().ofs ();
 	Ent (g_).set (&qfields::classname, qstr::test_gib);
@@ -1043,8 +1025,7 @@ void VR_Throw_Test2H (Ent self)
 // weapons_test.qc:628
 void VR_Throw_TestUp (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Throw_TestUp);
+	QCPP_FN (VR_Throw_TestUp);
 	int prop = G->world.ofs ();
 	float best = 512.0f;
 	int e = bi::nextent (G->world).ofs ();

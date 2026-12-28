@@ -222,7 +222,6 @@ constexpr game::StrImm teledeath {56628}; // "teledeath"
 constexpr game::StrImm teledeath2 {56630}; // "teledeath2"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -234,8 +233,7 @@ namespace qc
 // ad/ad_player.qc:67
 float ad_frame_pause ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_frame_pause);
+	QCPP_FN (ad_frame_pause);
 	if ((G->ad_intermission_running > 0.0f) || (G->ad_cinematic_running > 0.0f))
 	{
 		return 1.0f;
@@ -571,8 +569,7 @@ static void ad_player_run_nofeet_act (Ent self)
 // ad/ad_player.qc:194
 void ad_remoteplayer_run (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_remoteplayer_run);
+	QCPP_FN (ad_remoteplayer_run);
 	const SelfScope selfScope (ad_targ);
 	game::playFrame (game::Fn (fnum::ad_player_run_nofeet));
 }
@@ -827,8 +824,7 @@ static void ad_player_supersg6_act (Ent self)
 // ad/ad_player.qc:286
 void ad_nail_upd (float ad_oframe, float ad_ox)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_nail_upd);
+	QCPP_FN (ad_nail_upd);
 	const Ent self = game::self ();
 	if (qc::ad_frame_pause () != 0.0f)
 	{
@@ -846,8 +842,7 @@ void ad_nail_upd (float ad_oframe, float ad_ox)
 // ad/ad_player.qc:310
 void ad_snail_upd (float ad_oframe, float ad_oz, float ad_ox)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snail_upd);
+	QCPP_FN (ad_snail_upd);
 	const Ent self = game::self ();
 	if (qc::ad_frame_pause () != 0.0f)
 	{
@@ -1113,8 +1108,7 @@ static void ad_player_grenade6_act (Ent self)
 // ad/ad_player.qc:397
 void ad_death_bubble_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_death_bubble_spawn);
+	QCPP_FN (ad_death_bubble_spawn);
 	if (E (self->owner)->waterlevel != 3.0f)
 	{
 		return;
@@ -1143,8 +1137,7 @@ void ad_death_bubble_spawn (Ent self)
 // ad/ad_player.qc:422
 void ad_death_bubbles (Ent self, float ad_num_bubbles)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_death_bubbles);
+	QCPP_FN (ad_death_bubbles);
 	int ad_bubble_spawner = bi::spawn ().ofs ();
 	Ent (ad_bubble_spawner).set (&qfields::owner, self);
 	Ent (ad_bubble_spawner).set (&qfields::ad_air_finished, 0.0f);
@@ -1157,8 +1150,7 @@ void ad_death_bubbles (Ent self, float ad_num_bubbles)
 // ad/ad_player.qc:436
 void ad_PainSound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PainSound);
+	QCPP_FN (ad_PainSound);
 	if (self->health < 0.0f)
 	{
 		return;
@@ -1239,8 +1231,7 @@ void ad_PainSound (Ent self)
 // ad/ad_player.qc:506
 void ad_player_pain (Ent self, Ent, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_player_pain);
+	QCPP_FN (ad_player_pain);
 	if (self->weaponframe != 0.0f)
 	{
 		return;
@@ -1261,8 +1252,7 @@ void ad_player_pain (Ent self, Ent, Ent, float)
 // ad/ad_player.qc:515
 void ad_player_dead (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_player_dead);
+	QCPP_FN (ad_player_dead);
 	self.set (&qfields::nextthink, -1.0f);
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 }
@@ -1270,8 +1260,7 @@ void ad_player_dead (Ent self)
 // ad/ad_player.qc:592
 void ad_player_death_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_player_death_sound);
+	QCPP_FN (ad_player_death_sound);
 	if (self->waterlevel == 3.0f)
 	{
 		qc::ad_death_bubbles (self, 20.0f);
@@ -1303,8 +1292,7 @@ void ad_player_death_sound (Ent self)
 // ad/ad_player.qc:612
 void ad_player_gib (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_player_gib);
+	QCPP_FN (ad_player_gib);
 	self.set (&qfields::ad_gibbed, 1.0f);
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -1353,8 +1341,7 @@ void ad_player_gib (Ent self)
 // ad/ad_player.qc:657
 void ad_player_death ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_player_death);
+	QCPP_FN (ad_player_death);
 	const Ent self = game::self ();
 	if (self->health < -99.0f)
 	{
@@ -1417,8 +1404,7 @@ void ad_player_death ()
 // ad/ad_player.qc:698
 void ad_set_suicide_frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_set_suicide_frame);
+	QCPP_FN (ad_set_suicide_frame);
 	// already gibbed
 	if (self->ad_gibbed == 1.0f)
 	{

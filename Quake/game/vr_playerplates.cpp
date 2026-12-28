@@ -129,8 +129,7 @@ float VR_PP_Order (float k)
 // vr_playerplates.qc:52
 float VR_PP_CountOf (float mask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_CountOf);
+	QCPP_FN (VR_PP_CountOf);
 	float ternary;
 	float n = 0.0f;
 	float i = 0.0f;
@@ -153,8 +152,7 @@ float VR_PP_CountOf (float mask)
 // vr_playerplates.qc:63
 glm::vec3 VR_PP_Where (Ent p, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_Where);
+	QCPP_FN (VR_PP_Where);
 	glm::vec3 ternary, ternary_77510, ternary_77513, ternary_77516, ternary_77519, ternary_77522, ternary_77525,
 	    ternary_77528, ternary_77531;
 	glm::vec3 at = bi::limbpiece (p, i, 10.0f);
@@ -244,8 +242,7 @@ glm::vec3 VR_PP_Where (Ent p, float i)
 // vr_playerplates.qc:77
 float VR_PP_NextOff (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_NextOff);
+	QCPP_FN (VR_PP_NextOff);
 	float best = -1.0f;
 	float bestDist = 999999.0f;
 	float hit = ((G->time - E (p)->vr_pp_hit_time) < 0.25f) && (E (p)->vr_pp_hit_time > 0.0f);
@@ -281,8 +278,7 @@ float VR_PP_NextOff (Ent p)
 // vr_playerplates.qc:102
 void VR_PP_Pulse (float hand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_Pulse);
+	QCPP_FN (VR_PP_Pulse);
 	bi::haptic (hand, 0.0f, 0.119999997f, 110.0f, 0.600000024f);
 	G->vr_pp_pulses = G->vr_pp_pulses + 1.0f;
 }
@@ -290,8 +286,7 @@ void VR_PP_Pulse (float hand)
 // vr_playerplates.qc:110
 void VR_PP_Shed (Ent p, float i, float tier, float crack)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_Shed);
+	QCPP_FN (VR_PP_Shed);
 	float t0 = E (p)->vr_pp_mask;
 	float t1 = E (p)->vr_pp_mask;
 	p.set (&qfields::vr_pp_mask, t0 - ((float)((int)t1 & (int)qc::VR_AgArmor_Bit (i))));
@@ -332,8 +327,7 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 // vr_playerplates.qc:138
 void VR_PP_Frame (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_Frame);
+	QCPP_FN (VR_PP_Frame);
 	float t1;
 	if (!QI (bi::clientpref (p, G->cvarh_vr_player_plates)))
 	{
@@ -379,8 +373,7 @@ void VR_PP_Frame (Ent p)
 // vr_playerplates.qc:177
 void VR_PP_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_Precache);
+	QCPP_FN (VR_PP_Precache);
 	// Any joining player may opt into plates, even when the host does not.
 	// Only non-deathmatch games shed debris.
 	if (!G->deathmatch || bi::hostpref (G->cvarh_vr_player_plates))

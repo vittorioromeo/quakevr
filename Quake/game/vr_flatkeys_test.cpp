@@ -45,7 +45,6 @@ constexpr game::StrImm vr_flatkeys_test {52281}; // "vr_flatkeys_test"
 constexpr game::StrImm vr_test_gib {60501}; // "vr_test_gib"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -55,8 +54,7 @@ namespace qc
 // vr_flatkeys_test.qc:16
 void VR_FlatKeysTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatKeysTest_Frame);
+	QCPP_FN (VR_FlatKeysTest_Frame);
 	float mode = qbi::cvar_hget (G->cvarh_vr_flatkeys_test);
 	if (!QI (mode))
 	{

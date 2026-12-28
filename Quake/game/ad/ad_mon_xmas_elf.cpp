@@ -143,7 +143,6 @@ constexpr game::StrImm xmas_elf_sight3_wav {69713}; // "xmas/elf/sight3.wav"
 constexpr game::StrImm xmas_elf_sight4_wav {69714}; // "xmas/elf/sight4.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -154,8 +153,7 @@ namespace qc
 // ad/ad_mon_xmas_elf.qc:102
 void ad_elf_shot (Ent self, float ad_sideang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_elf_shot);
+	QCPP_FN (ad_elf_shot);
 	if (!self->enemy)
 	{
 		return;
@@ -214,8 +212,7 @@ static void ad_elf_magic7_act (Ent self)
 // ad/ad_mon_xmas_elf.qc:148
 void ad_elf_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_elf_melee);
+	QCPP_FN (ad_elf_melee);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -289,8 +286,7 @@ static void ad_elf_cane5_act (Ent self)
 // ad/ad_mon_xmas_elf.qc:191
 void ad_Elf_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Elf_JumpTouch);
+	QCPP_FN (ad_Elf_JumpTouch);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;
@@ -384,8 +380,7 @@ static void ad_elf_leap6_act (Ent self)
 // ad/ad_mon_xmas_elf.qc:269
 void ad_elf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_elf_pain);
+	QCPP_FN (ad_elf_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -407,8 +402,7 @@ void ad_elf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_xmas_elf.qc:317
 void ad_elf_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_elf_die);
+	QCPP_FN (ad_elf_die);
 	game::self ().set (&qfields::ad_gib1skin, E (G->self)->ad_exactskin);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
@@ -433,8 +427,7 @@ void ad_elf_die ()
 // ad/ad_mon_xmas_elf.qc:342
 void ad_monster_xmas_elf ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_xmas_elf);
+	QCPP_FN (ad_monster_xmas_elf);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

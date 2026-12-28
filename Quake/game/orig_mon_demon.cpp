@@ -119,7 +119,6 @@ constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
 constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -169,8 +168,7 @@ static void demon1_jump4_act (Ent self)
 // orig_mon_demon.qc:123
 void demon1_pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::demon1_pain);
+	QCPP_FN (demon1_pain);
 	if (self->touch == game::Fn (fnum::Demon_JumpTouch))
 	{
 		return;
@@ -192,8 +190,7 @@ void demon1_pain (Ent self, Ent, float damage)
 // orig_mon_demon.qc:152
 void demon_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::demon_die);
+	QCPP_FN (demon_die);
 	if (self->health < -80.0f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
@@ -209,8 +206,7 @@ void demon_die (Ent self)
 // orig_mon_demon.qc:170
 void Demon_MeleeAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Demon_MeleeAttack);
+	QCPP_FN (Demon_MeleeAttack);
 	game::playFrame (game::Fn (fnum::demon1_atta1));
 }
 
@@ -220,8 +216,7 @@ void Demon_MeleeAttack ()
 // orig_mon_demon.qc:179
 void monster_demon1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_demon1);
+	QCPP_FN (monster_demon1);
 	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_demon, $death9, $death1, -1, -1); // VR: knocked down (vr_knockdown.qc): its death backwards
 	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_demon, 53.0f, 45.0f, -1.0f, -1.0f);
 	if (G->deathmatch != 0.0f)
@@ -272,8 +267,7 @@ void monster_demon1 (Ent self)
 // orig_mon_demon.qc:247
 float CheckDemonMelee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CheckDemonMelee);
+	QCPP_FN (CheckDemonMelee);
 	// QVR: not at a foe on another level it can walk to
 	if (G->enemy_range == qk::RANGE_MELEE && !qc::VR_NAV_MeleeOff (self))
 	{
@@ -286,8 +280,7 @@ float CheckDemonMelee (Ent self)
 // orig_mon_demon.qc:263
 float CheckDemonJump (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CheckDemonJump);
+	QCPP_FN (CheckDemonJump);
 	if ((self->origin.z + self->mins.z) >
 	    ((E (self->enemy)->origin.z + E (self->enemy)->mins.z) + (0.75f * E (self->enemy)->size.z)))
 	{
@@ -318,8 +311,7 @@ float CheckDemonJump (Ent self)
 // orig_mon_demon.qc:293
 float DemonCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DemonCheckAttack);
+	QCPP_FN (DemonCheckAttack);
 	if (qc::CheckDemonMelee (self) != 0.0f)
 	{
 		self.set (&qfields::attack_state, qk::AS_MELEE);
@@ -337,8 +329,7 @@ float DemonCheckAttack (Ent self)
 // orig_mon_demon.qc:315
 void Demon_Melee (float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Demon_Melee);
+	QCPP_FN (Demon_Melee);
 	[[maybe_unused]] glm::vec3 delta;
 	// QVR: (melee arc: fight.qc)
 	qc::VR_MeleeArc_Face (game::self ());
@@ -360,8 +351,7 @@ void Demon_Melee (float side)
 // orig_mon_demon.qc:337
 void Demon_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Demon_JumpTouch);
+	QCPP_FN (Demon_JumpTouch);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;

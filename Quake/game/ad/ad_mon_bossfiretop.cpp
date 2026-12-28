@@ -108,7 +108,6 @@ constexpr game::StrImm was_destroyed_by_the_firetop_guardian {70224}; // " was d
 constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -119,8 +118,7 @@ namespace qc
 // ad/ad_mon_bossfiretop.qc:37
 void ad_ftop_track (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_track);
+	QCPP_FN (ad_ftop_track);
 	if (self->enemy == G->world)
 	{
 		self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
@@ -171,8 +169,7 @@ void ad_ftop_track (Ent self)
 // ad/ad_mon_bossfiretop.qc:72
 void ad_ftop_idleframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_idleframe);
+	QCPP_FN (ad_ftop_idleframe);
 	if (self->deadflag > qk::DEAD_NO)
 	{
 		return;
@@ -193,8 +190,7 @@ void ad_ftop_idleframe (Ent self)
 // ad/ad_mon_bossfiretop.qc:94
 void ad_ftop_attackframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_attackframe);
+	QCPP_FN (ad_ftop_attackframe);
 	if (self->deadflag > qk::DEAD_NO)
 	{
 		return;
@@ -230,8 +226,7 @@ void ad_ftop_attackframe (Ent self)
 // ad/ad_mon_bossfiretop.qc:122
 void ad_ftop_fire (Ent self, glm::vec3 ad_orgofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_fire);
+	QCPP_FN (ad_ftop_fire);
 	glm::vec3 ad_mdest;
 	if (!self->enemy)
 	{
@@ -266,8 +261,7 @@ void ad_ftop_fire (Ent self, glm::vec3 ad_orgofs)
 // ad/ad_mon_bossfiretop.qc:156
 void ad_ftop_lightning (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_lightning);
+	QCPP_FN (ad_ftop_lightning);
 	if (!self->ad_movetarget2)
 	{
 		return;
@@ -298,8 +292,7 @@ void ad_ftop_lightning (Ent self)
 // ad/ad_mon_bossfiretop.qc:179
 void ad_ftop_pain (Ent self, Ent, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_pain);
+	QCPP_FN (ad_ftop_pain);
 	self.set (&qfields::ad_pain_finished, G->time + 3.0f);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 }
@@ -344,8 +337,7 @@ static void ad_ftop_death10_act (Ent self)
 // ad/ad_mon_bossfiretop.qc:212
 void ad_ftop_death11 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death11);
+	QCPP_FN (ad_ftop_death11);
 	bi::remove (self);
 }
 
@@ -388,8 +380,7 @@ static void ad_ftop_shockc10_act (Ent self)
 // ad/ad_mon_bossfiretop.qc:255
 void ad_ftop_deathsequence (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_deathsequence);
+	QCPP_FN (ad_ftop_deathsequence);
 	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::enemy, G->world);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -448,8 +439,7 @@ static void ad_ftop_rise17_act (Ent self)
 // ad/ad_mon_bossfiretop.qc:307
 void ad_ftop_wakeup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_wakeup);
+	QCPP_FN (ad_ftop_wakeup);
 	// Dark lava skin
 	self.set (&qfields::skin, 1.0f);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
@@ -480,8 +470,7 @@ void ad_ftop_wakeup (Ent self)
 // ad/ad_mon_bossfiretop.qc:335
 void ad_monster_firetopboss (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_firetopboss);
+	QCPP_FN (ad_monster_firetopboss);
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;

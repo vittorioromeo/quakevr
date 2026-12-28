@@ -171,8 +171,7 @@ namespace qc
 // vr_wornpack_test.qc:26
 float VR_WPT_FitNow (float grunt, float knight, float dknight)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_FitNow);
+	QCPP_FN (VR_WPT_FitNow);
 	float ternary, ternary_77503;
 	if (G->vr_wpt_kind == qk::VR_AM_KNIGHT)
 	{
@@ -196,8 +195,7 @@ float VR_WPT_FitNow (float grunt, float knight, float dknight)
 // vr_wornpack_test.qc:32
 Str VR_WPT_FitCvar (Str which)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_FitCvar);
+	QCPP_FN (VR_WPT_FitCvar);
 	int ternary, ternary_77501;
 	if (G->vr_wpt_kind == qk::VR_AM_KNIGHT)
 	{
@@ -221,8 +219,7 @@ Str VR_WPT_FitCvar (Str which)
 // vr_wornpack_test.qc:49
 Ent VR_WPT_SpawnKind (Ent p, float kind, float wid, float side, float ahead, float away)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_SpawnKind);
+	QCPP_FN (VR_WPT_SpawnKind);
 	bi::makevectors (E (p)->angles);
 	glm::vec3 fw = G->v_forward;
 	fw.z = 0.0f;
@@ -245,16 +242,14 @@ Ent VR_WPT_SpawnKind (Ent p, float kind, float wid, float side, float ahead, flo
 // vr_wornpack_test.qc:70
 Ent VR_WPT_Spawn (Ent p, float wid, float side, float ahead, float away)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_Spawn);
+	QCPP_FN (VR_WPT_Spawn);
 	return qc::VR_WPT_SpawnKind (p, G->vr_wpt_kind, wid, side, ahead, away);
 }
 
 // vr_wornpack_test.qc:76
 float VR_WPT_Loose ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_Loose);
+	QCPP_FN (VR_WPT_Loose);
 	int t1;
 	float n = 0.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -282,8 +277,7 @@ void VR_WPT_Hit (Ent g_, Ent p, glm::vec3 at, float d)
 // vr_wornpack_test.qc:95
 void VR_WPT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_End);
+	QCPP_FN (VR_WPT_End);
 	bi::cvar_set (qstr::vr_worn_backpack_pool, Str (QI (bi::ftos (G->vr_wpt_old_pool).bits ())));
 	bi::cvar_set (qstr::vr_worn_backpack_hit_roll, Str (QI (bi::ftos (G->vr_wpt_old_roll).bits ())));
 	bi::localcmd (qstr::graboff_nl);
@@ -299,8 +293,7 @@ void VR_WPT_End ()
 // vr_wornpack_test.qc:109
 void VR_WPT_KnockDown (Ent g_, Ent p, float speed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_KnockDown);
+	QCPP_FN (VR_WPT_KnockDown);
 	if (!bi::canragdoll (g_) || !qc::VR_Knockdown_MakeRoom (g_))
 	{
 		bi::sprintf (qstr::s_can_be_knocked_down, E (g_)->netname.bits ());
@@ -317,8 +310,7 @@ void VR_WPT_KnockDown (Ent g_, Ent p, float speed)
 // vr_wornpack_test.qc:122
 void VR_WPT_Begin (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_Begin);
+	QCPP_FN (VR_WPT_Begin);
 	qc::VR_Test_Begin (qstr::wornpack);
 	G->vr_wpt_old_chance = qbi::cvar_hget (G->cvarh_vr_worn_backpack_hit_roll);
 	G->vr_wpt_old_pool = qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool);
@@ -355,8 +347,7 @@ void VR_WPT_Begin (Ent p)
 // vr_wornpack_test.qc:157
 void VR_WPT_Shot (Ent g_, Ent p, float d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_Shot);
+	QCPP_FN (VR_WPT_Shot);
 	float t1 = F (87690); // (read before written on a path: the VM's slot)
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 	glm::vec3 mid = bi::limbpiece (g_, 0.0f, 22.0f);
@@ -380,8 +371,7 @@ void VR_WPT_Shot (Ent g_, Ent p, float d)
 // vr_wornpack_test.qc:172
 void VR_WPT_Standing (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_Standing);
+	QCPP_FN (VR_WPT_Standing);
 	float t0 = F (77562); // (read before written on a path: the VM's slot)
 	glm::vec3 v0;
 	int a = G->vr_wpt_a.ofs ();
@@ -586,8 +576,7 @@ void VR_WPT_Standing (Ent p)
 // vr_wornpack_test.qc:319
 void VR_WPT_Down (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_Down);
+	QCPP_FN (VR_WPT_Down);
 	float t1;
 	float t0;
 	int b = G->vr_wpt_b.ofs ();
@@ -640,8 +629,7 @@ void VR_WPT_Down (Ent p)
 // vr_wornpack_test.qc:359
 void VR_WPT_Deaths (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_Deaths);
+	QCPP_FN (VR_WPT_Deaths);
 	int d = G->vr_wpt_d.ofs ();
 	int pk = E (d)->vr_wp_pack.ofs ();
 	float loose = qc::VR_WPT_Loose ();
@@ -681,8 +669,7 @@ void VR_WPT_Deaths (Ent p)
 // vr_wornpack_test.qc:384
 void VR_WPT_Gibbed (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_Gibbed);
+	QCPP_FN (VR_WPT_Gibbed);
 	int t0 = QI ((E (E (G->vr_wpt_f)->vr_wp_pack)->vr_wp_state == qk::VR_WP_OFF) && (E (G->vr_wpt_f)->vr_wp_worn == 0.0f));
 	bi::sprintf (qstr::gibbed_its_pack_comes_off_s,
 	             E (E (G->vr_wpt_f)->vr_wp_pack)->vr_wp_state == qk::VR_WP_OFF ? G->vr_wp_rip_why.id () : qstr::on.id ());
@@ -693,8 +680,7 @@ void VR_WPT_Gibbed (Ent)
 // vr_wornpack_test.qc:392
 void VR_WPT_HandsOnPack (Ent, Ent g_, float two)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_HandsOnPack);
+	QCPP_FN (VR_WPT_HandsOnPack);
 	glm::vec3 ternary;
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 	// (by its outer face: the fist closing on the pack from behind)
@@ -723,8 +709,7 @@ void VR_WPT_HandsOnPack (Ent, Ent g_, float two)
 // vr_wornpack_test.qc:405
 void VR_WPT_HandsBack (float step, float two)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_HandsBack);
+	QCPP_FN (VR_WPT_HandsBack);
 	glm::vec3 ternary;
 	G->vr_wpt_hand = G->vr_wpt_hand + (G->vr_wpt_pull * step);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * bi::vectoyaw (G->vr_wpt_pull));
@@ -751,8 +736,7 @@ void VR_WPT_HandsBack (float step, float two)
 // vr_wornpack_test.qc:427
 void VR_WPL_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPL_End);
+	QCPP_FN (VR_WPL_End);
 	bi::localcmd (qstr::grabmain_nl);
 	qc::VR_WPT_End ();
 }
@@ -760,8 +744,7 @@ void VR_WPL_End ()
 // vr_wornpack_test.qc:433
 void VR_WPL_Begin (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPL_Begin);
+	QCPP_FN (VR_WPL_Begin);
 	qc::VR_Test_Begin (qstr::wornpull);
 	G->vr_wpt_old_chance = qbi::cvar_hget (G->cvarh_vr_worn_backpack_hit_roll);
 	G->vr_wpt_old_pool = qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool);
@@ -780,8 +763,7 @@ void VR_WPL_Begin (Ent)
 // vr_wornpack_test.qc:452
 void VR_WPL_Track (Ent g_, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPL_Track);
+	QCPP_FN (VR_WPL_Track);
 	float ternary;
 	float d = bi::ragdollbone (g_, glm::vec3 (9.0f, 0.0f, 0.0f), qk::QVR_WORNPACK);
 	if (d < 0.0f)
@@ -803,8 +785,7 @@ void VR_WPL_Track (Ent g_, Ent p)
 // vr_wornpack_test.qc:463
 void VR_WPL_Standing (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPL_Standing);
+	QCPP_FN (VR_WPL_Standing);
 	float t1;
 	float t0;
 	G->vr_wpt_frames = G->vr_wpt_frames + 1.0f;
@@ -970,8 +951,7 @@ void VR_WPL_Standing (Ent p)
 // vr_wornpack_test.qc:602
 void VR_WPL_Down (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPL_Down);
+	QCPP_FN (VR_WPL_Down);
 	float t0;
 	G->vr_wpt_frames = G->vr_wpt_frames + 1.0f;
 	int b = G->vr_wpt_b.ofs ();
@@ -1090,8 +1070,7 @@ void VR_WPL_Down (Ent p)
 // vr_wornpack_test.qc:709
 void VR_WPL_Others (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPL_Others);
+	QCPP_FN (VR_WPL_Others);
 	float t0;
 	G->vr_wpt_frames = G->vr_wpt_frames + 1.0f;
 	if (G->vr_wpt_frames == 1.0f)
@@ -1157,8 +1136,7 @@ void VR_WPL_Others (Ent p)
 // vr_wornpack_test.qc:766
 void VR_WPB_Begin (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPB_Begin);
+	QCPP_FN (VR_WPB_Begin);
 	qc::VR_Test_Begin (qstr::wornpack);
 	G->vr_wpt_old_chance = qbi::cvar_hget (G->cvarh_vr_worn_backpack_hit_roll);
 	G->vr_wpt_old_pool = qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool);
@@ -1182,8 +1160,7 @@ void VR_WPB_Begin (Ent p)
 // vr_wornpack_test.qc:785 (rewritten for enfpack: the enforcer's own pack, cut out of its model, worn as a real one)
 void VR_WPB_Frame (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPB_Frame);
+	QCPP_FN (VR_WPB_Frame);
 	G->vr_wpt_frames = G->vr_wpt_frames + 1.0f;
 	const int a = G->vr_wpt_a.ofs ();
 	const int s = G->vr_wpt_s.ofs ();
@@ -1282,8 +1259,7 @@ void VR_WPB_Frame (Ent p)
 // vr_wornpack_test.qc:852
 void VR_WPR_Run (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPR_Run);
+	QCPP_FN (VR_WPR_Run);
 	float t1 = F (87690); // (read before written on a path: the VM's slot)
 	qc::VR_Test_Begin (qstr::wornpack);
 	G->vr_wpt_old_chance = qbi::cvar_hget (G->cvarh_vr_worn_backpack_hit_roll);
@@ -1349,8 +1325,7 @@ void VR_WPR_Run (Ent p)
 // vr_wornpack_test.qc:895
 void VR_WPT_Eyeshot (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPT_Eyeshot);
+	QCPP_FN (VR_WPT_Eyeshot);
 	float ternary;
 	// (he stands taller)
 	if (G->vr_wpt_kind == qk::VR_AM_DKNIGHT)
@@ -1375,8 +1350,7 @@ void VR_WPT_Eyeshot (Ent p)
 // vr_wornpack_test.qc:916
 void VR_WPP_Begin (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPP_Begin);
+	QCPP_FN (VR_WPP_Begin);
 	qc::VR_Test_Begin (qstr::wornpack);
 	G->vr_wpt_old_chance = qbi::cvar_hget (G->cvarh_vr_worn_backpack_hit_roll);
 	G->vr_wpt_old_pool = qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool);
@@ -1400,8 +1374,7 @@ void VR_WPP_Begin (Ent p)
 // vr_wornpack_test.qc:938
 void VR_WPP_Frame (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WPP_Frame);
+	QCPP_FN (VR_WPP_Frame);
 	float t0;
 	float behind = G->vr_wpt_state == 41.0f;
 	G->vr_wpt_frames = G->vr_wpt_frames + 1.0f;
@@ -1494,8 +1467,7 @@ void VR_WPP_Frame (Ent p)
 // vr_wornpack_test.qc:1021
 void VR_WornPack_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WornPack_TestFrame);
+	QCPP_FN (VR_WornPack_TestFrame);
 	float ternary, ternary_77503, ternary_77504;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (G->vr_wpt_state == 0.0f)

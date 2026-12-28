@@ -31,7 +31,6 @@ constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
 constexpr game::StrImm progs_shambler_mdl {55478}; // "progs/shambler.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -41,8 +40,7 @@ namespace qc
 // honey_mon_shambler.qc:3
 void shambler_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::shambler_start);
+	QCPP_FN (shambler_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

@@ -64,7 +64,6 @@ constexpr game::StrImm vr_knockdown_chance {52554}; // "vr_knockdown_chance"
 constexpr game::StrImm vrragtriggers {73600}; // "vrragtriggers"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -77,8 +76,7 @@ namespace qc
 // vr_ragknock_test.qc:31
 Str VR_RK_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RK_Name);
+	QCPP_FN (VR_RK_Name);
 	if (c == 0.0f)
 	{
 		return qstr::a_light_drop;
@@ -105,8 +103,7 @@ Str VR_RK_Name (float c)
 // vr_ragknock_test.qc:42
 glm::vec3 VR_RK_Spot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RK_Spot);
+	QCPP_FN (VR_RK_Spot);
 	float s = (G->rk_case * qk::RK_TRIALS) + G->rk_trial;
 	float col = s - (8.0f * qbi::floor (s / 8.0f));
 	glm::vec3 v0 = glm::vec3 (1.0f, 0.0f, 0.0f) * (-1100.0f + (200.0f * col));
@@ -117,8 +114,7 @@ glm::vec3 VR_RK_Spot ()
 // vr_ragknock_test.qc:49
 void VR_RK_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RK_Frame);
+	QCPP_FN (VR_RK_Frame);
 	int p = G->vr_agt_player.ofs ();
 	if (QI (QCPP_SNE (G->mapname, qstr::vrragtriggers)))
 	{

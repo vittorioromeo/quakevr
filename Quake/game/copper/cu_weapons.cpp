@@ -94,8 +94,7 @@ namespace qc
 // copper/cu_weapons.qc:18
 void cu_W_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_Precache);
+	QCPP_FN (cu_W_Precache);
 	bi::precache_sound (qstr::weapons_r_exp3_wav);
 	// nailgun
 	bi::precache_sound (qstr::weapons_rocket1i_wav);
@@ -148,8 +147,7 @@ void cu_W_Precache ()
 // copper/cu_weapons.qc:67
 void cu_SuperDamageSound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SuperDamageSound);
+	QCPP_FN (cu_SuperDamageSound);
 	if (!QI (qc::cu_has_quad (self)))
 	{
 		return;
@@ -168,8 +166,7 @@ void cu_SuperDamageSound (Ent self)
 // copper/cu_weapons.qc:80
 float cu_W_RankForWeapon (float cu_w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_RankForWeapon);
+	QCPP_FN (cu_W_RankForWeapon);
 	if (!QI (cu_w))
 	{
 		return 666.0f;
@@ -204,8 +201,7 @@ float cu_W_RankForWeapon (float cu_w)
 // copper/cu_weapons.qc:106
 void cu_W_BetterWeapon (Ent cu_e, float cu_new)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_BetterWeapon);
+	QCPP_FN (cu_W_BetterWeapon);
 	float t1 = F (77503); // (read before written on a path: the VM's slot)
 	float t0;
 	int cu_oself = G->self.ofs ();
@@ -243,8 +239,7 @@ void cu_W_BetterWeapon (Ent cu_e, float cu_new)
 // copper/cu_weapons.qc:126
 float cu_W_HasAmmo (Ent self, float cu_weap)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_HasAmmo);
+	QCPP_FN (cu_W_HasAmmo);
 	if ((!cu_weap) || (cu_weap == qk::IT_AXE))
 	{
 		return 1.0f;
@@ -279,8 +274,7 @@ float cu_W_HasAmmo (Ent self, float cu_weap)
 // copper/cu_weapons.qc:141
 float cu_W_BestWeapon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_BestWeapon);
+	QCPP_FN (cu_W_BestWeapon);
 	float t0 = (float)((int)self->items & (int)qk::IT_SUPER_NAILGUN);
 	if (t0 != 0.0f)
 	{
@@ -350,16 +344,14 @@ float cu_W_BestWeapon (Ent self)
 // copper/cu_weapons.qc:165
 void cu_W_SelectBestWeapon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_SelectBestWeapon);
+	QCPP_FN (cu_W_SelectBestWeapon);
 	qc::cu_W_Select (self, qc::cu_W_BestWeapon (self));
 }
 
 // copper/cu_weapons.qc:170
 void cu_W_SelectBestShotgun (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_SelectBestShotgun);
+	QCPP_FN (cu_W_SelectBestShotgun);
 	// if (self.items & (cu_IT_SHOTGUN|cu_IT_SUPER_SHOTGUN))
 	if ((float)((int)self->items & (int)3.0f) != 0.0f)
 	{
@@ -376,8 +368,7 @@ void cu_W_SelectBestShotgun (Ent self)
 // copper/cu_weapons.qc:183
 void cu_W_SelectBestNailgun (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_SelectBestNailgun);
+	QCPP_FN (cu_W_SelectBestNailgun);
 	// if (self.items & (cu_IT_NAILGUN|cu_IT_SUPER_NAILGUN))
 	if ((float)((int)self->items & (int)12.0f) != 0.0f)
 	{
@@ -394,8 +385,7 @@ void cu_W_SelectBestNailgun (Ent self)
 // copper/cu_weapons.qc:202
 void cu_W_ChangeWeapon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_ChangeWeapon);
+	QCPP_FN (cu_W_ChangeWeapon);
 	[[maybe_unused]] float cu_it;
 	float cu_fl = F (77346); // (read before written on a path: the VM's slot)
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_PLUNGE) != 0.0f)
@@ -476,8 +466,7 @@ void cu_W_ChangeWeapon (Ent self)
 // copper/cu_weapons.qc:283
 float cu_W_Next (float cu_w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_Next);
+	QCPP_FN (cu_W_Next);
 	if (cu_w == qk::IT_AXE)
 	{
 		return qk::IT_SHOTGUN;
@@ -492,8 +481,7 @@ float cu_W_Next (float cu_w)
 // copper/cu_weapons.qc:290
 float cu_W_Prev (float cu_w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_Prev);
+	QCPP_FN (cu_W_Prev);
 	if (cu_w == qk::IT_SHOTGUN)
 	{
 		return qk::IT_AXE;
@@ -508,8 +496,7 @@ float cu_W_Prev (float cu_w)
 // copper/cu_weapons.qc:298
 void cu_CycleWeaponCommand (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CycleWeaponCommand);
+	QCPP_FN (cu_CycleWeaponCommand);
 	float cu_weap;
 	int t0;
 	cu_weap = self->weapon;
@@ -543,8 +530,7 @@ void cu_CycleWeaponCommand (Ent self)
 // copper/cu_weapons.qc:313
 void cu_CycleWeaponReverseCommand (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CycleWeaponReverseCommand);
+	QCPP_FN (cu_CycleWeaponReverseCommand);
 	float cu_weap;
 	int t0;
 	cu_weap = self->weapon;
@@ -585,8 +571,7 @@ void cu_W_SetIdleWeaponFrame (Ent self)
 // copper/cu_weapons.qc:334
 void cu_W_SetCurrentAmmo (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_SetCurrentAmmo);
+	QCPP_FN (cu_W_SetCurrentAmmo);
 	// self.items = self.items - ( self.items & (cu_IT_SHELLS | cu_IT_NAILS | cu_IT_ROCKETS | cu_IT_CELLS) );
 	QSETF (self, fld::items, 792664, self->items - (float)((int)self->items & (int)3840.0f));
 	if (self->weapon == qk::IT_SHOTGUN || self->weapon == qk::IT_SUPER_SHOTGUN)
@@ -619,8 +604,7 @@ void cu_W_SetCurrentAmmo (Ent self)
 // copper/cu_weapons.qc:364
 void cu_W_ResetWeaponState (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_ResetWeaponState);
+	QCPP_FN (cu_W_ResetWeaponState);
 	// get out of any weapon firing states
 	game::playFrame (game::Fn (fnum::cu_player_run), self);
 	// reset nailgun barrel cycle
@@ -678,8 +662,7 @@ void cu_W_SelectLastWeapon (Ent self)
 // copper/cu_weapons.qc:406
 float cu_W_Select (Ent self, float cu_weap)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_Select);
+	QCPP_FN (cu_W_Select);
 	if (cu_weap != 0.0f)
 	{
 		if (self->weapon == cu_weap)
@@ -704,8 +687,7 @@ float cu_W_Select (Ent self, float cu_weap)
 // copper/cu_weapons.qc:431
 void cu_W_Attack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_Attack);
+	QCPP_FN (cu_W_Attack);
 	if (E (G->self)->weapon && !qc::cu_W_HasAmmo (game::self (), E (G->self)->weapon))
 	{
 		qc::cu_W_SelectBestWeapon (game::self ());

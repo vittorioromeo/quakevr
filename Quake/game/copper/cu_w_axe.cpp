@@ -42,7 +42,6 @@ constexpr game::StrImm zombie {55627}; // "zombie"
 constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -52,16 +51,14 @@ namespace qc
 // copper/cu_w_axe.qc:16
 void cu_W_AxeWhiffSound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeWhiffSound);
+	QCPP_FN (cu_W_AxeWhiffSound);
 	qc::sound (self, qk::CHAN_OTHER, qstr::weapons_ax1_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // copper/cu_w_axe.qc:21
 void cu_W_AxeHitSound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeHitSound);
+	QCPP_FN (cu_W_AxeHitSound);
 	if (qbi::random () < 0.5f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_axhit1_wav, 1.0f, qk::ATTN_NORM);
@@ -73,8 +70,7 @@ void cu_W_AxeHitSound (Ent self)
 // copper/cu_w_axe.qc:30
 void cu_W_AxeCycle (float cu_foff)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeCycle);
+	QCPP_FN (cu_W_AxeCycle);
 	float t90 = qc::cu_min (57.0f, E (G->self)->weaponframe + cu_foff);
 	game::self ().set (&qfields::weaponframe, t90);
 	if (E (G->self)->cu_attack_finished <= G->time)
@@ -100,8 +96,7 @@ void cu_W_AxeCycle (float cu_foff)
 // copper/cu_w_axe.qc:59
 void cu_W_AxeThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeThink);
+	QCPP_FN (cu_W_AxeThink);
 	game::self ().set (&qfields::think, game::Fn (fnum::cu_W_AxeThink));
 	qc::cu_W_AxeCycle (1.0f);
 }
@@ -109,8 +104,7 @@ void cu_W_AxeThink ()
 // copper/cu_w_axe.qc:60
 void cu_W_AxeThinkReverse ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeThinkReverse);
+	QCPP_FN (cu_W_AxeThinkReverse);
 	game::self ().set (&qfields::think, game::Fn (fnum::cu_W_AxeThinkReverse));
 	qc::cu_W_AxeCycle (-1.0f);
 }
@@ -118,8 +112,7 @@ void cu_W_AxeThinkReverse ()
 // copper/cu_w_axe.qc:63
 void cu_W_AxeSwing ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeSwing);
+	QCPP_FN (cu_W_AxeSwing);
 	qc::cu_W_AxeWhiffSound (game::self ());
 	game::self ().set (&qfields::weaponframe, 10.0f * qbi::floor (4.98999977f * qbi::random ()));
 	game::self ().set (&qfields::cu_touch_time, G->time + 0.100000001f);
@@ -131,8 +124,7 @@ void cu_W_AxeSwing ()
 // copper/cu_w_axe.qc:79
 void cu_W_FireAxe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireAxe);
+	QCPP_FN (cu_W_FireAxe);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;

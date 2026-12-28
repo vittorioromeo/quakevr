@@ -232,7 +232,6 @@ constexpr game::StrImm progs_mon_minotaur_mdl {69353}; // "progs/mon_minotaur.md
 constexpr game::StrImm was_gored_by_a_minotaur_nl {69366}; // " was gored by a Minotaur\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -243,8 +242,7 @@ namespace qc
 // ad/ad_mon_minotaur.qc:133
 void ad_mino_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_run);
+	QCPP_FN (ad_mino_run);
 	if (E (G->self)->ad_attack_rage != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_mino_rage1));
@@ -256,8 +254,7 @@ void ad_mino_run ()
 // ad/ad_mon_minotaur.qc:159
 void ad_mino_claw (float ad_side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_claw);
+	QCPP_FN (ad_mino_claw);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -314,8 +311,7 @@ static void ad_mino_slapR6_act (Ent self)
 // ad/ad_mon_minotaur.qc:216
 void ad_mino_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_melee);
+	QCPP_FN (ad_mino_melee);
 	if (self->ad_attack_rage != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_mino_gore1), self);
@@ -332,8 +328,7 @@ void ad_mino_melee (Ent self)
 // ad/ad_mon_minotaur.qc:230
 void ad_mino_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_JumpTouch);
+	QCPP_FN (ad_mino_JumpTouch);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -439,8 +434,7 @@ static void ad_mino_jump12_act (Ent self)
 // ad/ad_mon_minotaur.qc:308
 float ad_minotaur_skin_type (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minotaur_skin_type);
+	QCPP_FN (ad_minotaur_skin_type);
 	if ((float)((int)E (ad_targ)->spawnflags & (int)qk::ad_MON_MINOTAUR_MINIONS) != 0.0f)
 	{
 		if (E (ad_targ)->ad_poisonous != 0.0f)
@@ -456,8 +450,7 @@ float ad_minotaur_skin_type (Ent ad_targ)
 // ad/ad_mon_minotaur.qc:320
 void ad_minotaur_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minotaur_create_attachment);
+	QCPP_FN (ad_minotaur_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -477,8 +470,7 @@ void ad_minotaur_create_attachment (Ent self)
 // ad/ad_mon_minotaur.qc:338
 void ad_minotaur_finish_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minotaur_finish_attachment);
+	QCPP_FN (ad_minotaur_finish_attachment);
 	if (self->ad_attachment)
 	{
 		bi::setmodel (self->ad_attachment, qstr::empty);
@@ -494,8 +486,7 @@ void ad_minotaur_finish_attachment (Ent self)
 // ad/ad_mon_minotaur.qc:351
 void ad_minotaur_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minotaur_remove_attachment);
+	QCPP_FN (ad_minotaur_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
@@ -511,8 +502,7 @@ void ad_minotaur_remove_attachment (Ent self)
 // ad/ad_mon_minotaur.qc:364
 void ad_minotaur_handball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, float ad_dbframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minotaur_handball);
+	QCPP_FN (ad_minotaur_handball);
 	if (ad_dbframe == 0.0f)
 	{
 		ad_handent.set (&qfields::state, qk::ad_STATE_ON);
@@ -534,8 +524,7 @@ void ad_minotaur_handball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, float 
 // ad/ad_mon_minotaur.qc:392
 void ad_minotaur_hands (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_dbframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minotaur_hands);
+	QCPP_FN (ad_minotaur_hands);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -549,8 +538,7 @@ void ad_minotaur_hands (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 // ad/ad_mon_minotaur.qc:408
 void ad_minotaur_fire (Ent self, glm::vec3 ad_orgofs, float ad_angofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minotaur_fire);
+	QCPP_FN (ad_minotaur_fire);
 	if (!self->enemy)
 	{
 		return;
@@ -665,8 +653,7 @@ static void ad_mino_magic13_act (Ent self)
 // ad/ad_mon_minotaur.qc:480
 void ad_mino_sumeffect (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_sumeffect);
+	QCPP_FN (ad_mino_sumeffect);
 	qc::ad_particle_debuff (self,
 	                        self->origin + glm::vec3 (0.0f, 0.0f, 64.0f),
 	                        16.0f,
@@ -677,8 +664,7 @@ void ad_mino_sumeffect (Ent self)
 // ad/ad_mon_minotaur.qc:486
 void ad_mino_sumball (Ent self, float ad_dbframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_sumball);
+	QCPP_FN (ad_mino_sumball);
 	if (self->aflag == 0.0f)
 	{
 		return;
@@ -755,8 +741,7 @@ static void ad_mino_summon18_act (Ent self)
 // ad/ad_mon_minotaur.qc:552
 void ad_mino_magic ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_magic);
+	QCPP_FN (ad_mino_magic);
 	qc::ad_minotaur_create_attachment (game::self ());
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_MINOTAUR_MINIONS) && !E (G->self)->ad_minion_active)
 	{
@@ -798,8 +783,7 @@ void ad_mino_magic ()
 // ad/ad_mon_minotaur.qc:592
 void ad_mino_chargecheck (float ad_dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_chargecheck);
+	QCPP_FN (ad_mino_chargecheck);
 	qc::ad_ai_charge (game::self (), ad_dist);
 	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 	{
@@ -824,8 +808,7 @@ void ad_mino_chargecheck (float ad_dist)
 // ad/ad_mon_minotaur.qc:613
 void ad_mino_charge ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_charge);
+	QCPP_FN (ad_mino_charge);
 	game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E (E (G->self)->enemy)->origin - E (G->self)->origin));
 	game::self ().set (&qfields::ad_attack_finished, (G->time + 2.0f) + qbi::random ());
 	game::playFrame (game::Fn (fnum::ad_mino_charge1));
@@ -845,8 +828,7 @@ static void ad_mino_shake10_act (Ent self)
 // ad/ad_mon_minotaur.qc:649
 void ad_mino_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_pain);
+	QCPP_FN (ad_mino_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	qc::ad_minotaur_finish_attachment (self);
 	if (self->ad_pain_check > 0.0f)
@@ -887,8 +869,7 @@ void ad_mino_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_minotaur.qc:696
 void ad_mino_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mino_die);
+	QCPP_FN (ad_mino_die);
 	qc::ad_monster_death_precheck ();
 	qc::ad_minotaur_remove_attachment (game::self ());
 	if (!QI (E (G->self)->ad_gibbed))
@@ -901,8 +882,7 @@ void ad_mino_die ()
 // ad/ad_mon_minotaur.qc:713
 void ad_monster_minotaur ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_minotaur);
+	QCPP_FN (ad_monster_minotaur);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

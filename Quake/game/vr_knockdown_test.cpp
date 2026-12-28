@@ -57,7 +57,6 @@ constexpr game::StrImm vr_shove {53750}; // "vr_shove"
 constexpr game::StrImm whynot_no_living_monster_nl {63783}; // "whynot: no living monster\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -68,8 +67,7 @@ namespace qc
 // vr_knockdown_test.qc:6
 void VR_Knockdown_Test (float xMode)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Knockdown_Test);
+	QCPP_FN (VR_Knockdown_Test);
 	float t5 = F (86388); // (read before written on a path: the VM's slot)
 	float t0;
 	int ternary = I (77527); // (read before written on a path: the VM's slot)

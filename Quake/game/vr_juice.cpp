@@ -60,7 +60,6 @@ constexpr game::StrImm waved_back_and_forth {54596}; // "waved back and forth"
 constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -70,8 +69,7 @@ namespace qc
 // vr_juice.qc:18
 float VR_Deflect_IsProjectile (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_IsProjectile);
+	QCPP_FN (VR_Deflect_IsProjectile);
 	float t0 = E (e)->vr_gib;
 	float t1 = (t0 != 0.0f) || !((float)((int)E (E (e)->owner)->flags & (int)qk::FL_MONSTER) || E (e)->vr_foeshot);
 	if (t0 || t1 || (E (e)->solid == qk::SOLID_NOT) || !(E (e)->touch) || (E (e)->takedamage && !E (e)->vr_shootnade))
@@ -85,8 +83,7 @@ float VR_Deflect_IsProjectile (Ent e)
 // vr_juice.qc:74
 float VR_Deflect_Need (Ent b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Need);
+	QCPP_FN (VR_Deflect_Need);
 	float share = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_speed));
 	if (E (b)->mh_thing == qk::VR_MTHING_FIST)
 	{
@@ -98,8 +95,7 @@ float VR_Deflect_Need (Ent b)
 // vr_juice.qc:85
 float VR_Deflect_SwingWhy (Ent b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_SwingWhy);
+	QCPP_FN (VR_Deflect_SwingWhy);
 	float v = qbi::vlen (E (b)->mh_vfar);
 	float need = qc::VR_Deflect_Need (b);
 	float why = 0.0f;
@@ -158,8 +154,7 @@ float VR_Deflect_SwingWhy (Ent b)
 // vr_juice.qc:131
 game::Str VR_Deflect_WhyName (Ent b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_WhyName);
+	QCPP_FN (VR_Deflect_WhyName);
 	float w = E (b)->bat_why;
 	if (w == qk::VR_BAT_WHY_SPEED)
 	{
@@ -191,8 +186,7 @@ game::Str VR_Deflect_WhyName (Ent b)
 // vr_juice.qc:144
 float VR_Deflect_Gravity (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Gravity);
+	QCPP_FN (VR_Deflect_Gravity);
 	if (E (e)->movetype != qk::MOVETYPE_BOUNCE && E (e)->movetype != qk::MOVETYPE_TOSS)
 	{
 		return 0.0f;
@@ -208,8 +202,7 @@ float VR_Deflect_Gravity (Ent e)
 // vr_juice.qc:161
 glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Assist);
+	QCPP_FN (VR_Deflect_Assist);
 	float t2 = F (79345); // (read before written on a path: the VM's slot)
 	float t0;
 	float share = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_aim_assist)));
@@ -301,8 +294,7 @@ glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 // vr_juice.qc:223
 void VR_Deflect_Send (Ent self, Ent e, glm::vec3 xVel, float xHand, game::Str xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Send);
+	QCPP_FN (VR_Deflect_Send);
 	int oldOwner = E (e)->owner.ofs ();
 	glm::vec3 vin = E (e)->velocity;
 	float speed = qbi::vlen (xVel);
@@ -351,8 +343,7 @@ void VR_Deflect_Send (Ent self, Ent e, glm::vec3 xVel, float xHand, game::Str xH
 // vr_juice.qc:264
 float VR_Deflect_Pay (Ent self, float xHand, Ent b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Pay);
+	QCPP_FN (VR_Deflect_Pay);
 	if (E (b)->mh_stam_paid && (self->melee_hit_sound_played * (xHand != qk::cVR_OffHand)) +
 	                               (self->offhand_melee_hit_sound_played * (xHand == qk::cVR_OffHand)))
 	{
@@ -379,8 +370,7 @@ float VR_Deflect_Pay (Ent self, float xHand, Ent b)
 // vr_juice.qc:291
 void VR_Deflect_Bat ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect_Bat);
+	QCPP_FN (VR_Deflect_Bat);
 	float xS = F (OFS_PARM7);
 	int e = I (OFS_PARM0);
 	glm::vec3 xA = QV (OFS_PARM1);
@@ -445,8 +435,7 @@ void VR_Deflect_Bat ()
 // vr_juice.qc:336
 void VR_Deflect (float xHand, Ent b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Deflect);
+	QCPP_FN (VR_Deflect);
 	const Ent self = game::self ();
 	int ternary;
 	glm::vec3 v0;
@@ -690,8 +679,7 @@ void VR_Deflect (float xHand, Ent b)
 // vr_juice.qc:456
 void VR_Heartbeat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Heartbeat);
+	QCPP_FN (VR_Heartbeat);
 	if (!qbi::cvar_hget (G->cvarh_vr_heartbeat) || !self->ishuman || (self->health <= 0.0f) ||
 	    (self->health >= 30.0f) || (G->time < self->vr_heartbeat_time))
 	{

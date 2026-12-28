@@ -20,7 +20,6 @@ constexpr int VR_RunStartGun_Choice = 2955;
 constexpr int VR_RunStartMelee_Choice = 2956;
 constexpr int VR_RunStartWeapon_NewParms = 2957;
 } // namespace fnum
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -30,8 +29,7 @@ namespace qc
 // vr_run_startgun.qc:25
 float VR_RunStartGun_Choice ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunStartGun_Choice);
+	QCPP_FN (VR_RunStartGun_Choice);
 	if (qbi::cvar_hget (G->cvarh_vr_run_meleeonly) != 0.0f)
 	{
 		return qk::RUN_SG_NOTHING;
@@ -42,8 +40,7 @@ float VR_RunStartGun_Choice ()
 // vr_run_startgun.qc:31
 float VR_RunStartMelee_Choice ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunStartMelee_Choice);
+	QCPP_FN (VR_RunStartMelee_Choice);
 	F (OFS_PARM0) = G->cvarh_vr_run_startmelee;
 	QCPP_BUILTIN (203246, 1, 241); // cvar_hget
 	return F (OFS_RETURN);
@@ -52,8 +49,7 @@ float VR_RunStartMelee_Choice ()
 // vr_run_startgun.qc:36
 void VR_RunStartWeapon_NewParms (game::Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunStartWeapon_NewParms);
+	QCPP_FN (VR_RunStartWeapon_NewParms);
 	float g_ = qc::VR_RunStartGun_Choice ();
 	float m = qc::VR_RunStartMelee_Choice ();
 	if ((g_ == qk::RUN_SG_SHOTGUN) && (m == qk::RUN_SM_AXE))

@@ -51,7 +51,6 @@ constexpr game::StrImm target {67609}; // "Target ("
 constexpr game::StrImm trig {67612}; // ") Trig ("
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -62,8 +61,7 @@ namespace qc
 // ad/ad_ai_combat.qc:15
 float ad_CanDamage (Ent ad_targ, Ent ad_inflictor)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CanDamage);
+	QCPP_FN (ad_CanDamage);
 	if (E (ad_targ)->takedamage == qk::DAMAGE_NO)
 	{
 		return 0.0f;
@@ -112,8 +110,7 @@ float ad_CanDamage (Ent ad_targ, Ent ad_inflictor)
 // ad/ad_ai_combat.qc:46
 void ad_Killed (Ent ad_targ, Ent ad_attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Killed);
+	QCPP_FN (ad_Killed);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	const SelfScope selfScope (ad_targ);
 	// Always keep track of what did damage
@@ -200,8 +197,7 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damage, float ad_checkarmor)
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: ad_T_Damage");
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_T_Damage);
+	QCPP_FN (ad_T_Damage);
 	float ad_take, ad_flinch, ad_noarmordmg;
 	if (qc::VR_AD_DamageOurs (ad_targ, ad_inflictor, ad_attacker, ad_damage, ad_checkarmor) != 0.0f)
 	{
@@ -646,8 +642,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 // ad/ad_ai_combat.qc:494
 void ad_T_RadiusDamage (Ent ad_inflictor, Ent ad_attacker, float ad_damage, Ent ad_ignore, float ad_checkclass)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_T_RadiusDamage);
+	QCPP_FN (ad_T_RadiusDamage);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	glm::vec3 ad_imporg;
 	if (E (ad_attacker)->ad_noradiusdmg != 0.0f)

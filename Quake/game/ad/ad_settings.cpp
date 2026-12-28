@@ -338,7 +338,6 @@ constexpr game::StrImm z_aware_monsters {67264}; // "......... Z Aware Monsters 
 constexpr game::StrImm z_aware_monsters_nl {67145}; // "Z aware monsters\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -349,8 +348,7 @@ namespace qc
 // ad/ad_settings.qc:83
 void ad_display_version (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_version);
+	QCPP_FN (ad_display_version);
 	// Player only
 	if (qc::ad_impulse_playeronly (self) != 0.0f)
 	{
@@ -376,8 +374,7 @@ void ad_display_version (Ent self)
 // ad/ad_settings.qc:107
 void ad_display_playinfo (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_playinfo);
+	QCPP_FN (ad_display_playinfo);
 	// Player only
 	if (qc::ad_impulse_playeronly (self) != 0.0f)
 	{
@@ -394,8 +391,7 @@ void ad_display_playinfo (Ent self)
 // ad/ad_settings.qc:121
 void ad_display_customkeys (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_customkeys);
+	QCPP_FN (ad_display_customkeys);
 	int ad_ckey_str1 = I (77112); // (read before written on a path: the VM's slot)
 	int ad_ckey_str2 = I (77113); // (read before written on a path: the VM's slot)
 	int ad_ckey_str3 = I (77114); // (read before written on a path: the VM's slot)
@@ -489,8 +485,7 @@ void ad_display_customkeys (Ent self)
 // ad/ad_settings.qc:174
 void ad_CycleThroughHuds (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CycleThroughHuds);
+	QCPP_FN (ad_CycleThroughHuds);
 	// Player only
 	if (qc::ad_impulse_playeronly (self) != 0.0f)
 	{
@@ -565,8 +560,7 @@ void ad_CycleThroughHuds (Ent self)
 // ad/ad_settings.qc:214
 float ad_impulse_playeronly (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_impulse_playeronly);
+	QCPP_FN (ad_impulse_playeronly);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		game::dprint (qstr::impulse, self->impulse, qstr::only_works_for_nl);
@@ -578,8 +572,7 @@ float ad_impulse_playeronly (Ent self)
 // ad/ad_settings.qc:227
 float ad_impulse_devonlymode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_impulse_devonlymode);
+	QCPP_FN (ad_impulse_devonlymode);
 	if (G->ad_developer == 0.0f)
 	{
 		qc::sprint (self, qstr::impulse);
@@ -593,8 +586,7 @@ float ad_impulse_devonlymode (Ent self)
 // ad/ad_settings.qc:239
 void ad_impulse_notvalid (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_impulse_notvalid);
+	QCPP_FN (ad_impulse_notvalid);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -611,8 +603,7 @@ void ad_impulse_notvalid (Ent self)
 // ad/ad_settings.qc:251
 float ad_impulse_activecameras (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_impulse_activecameras);
+	QCPP_FN (ad_impulse_activecameras);
 	if (G->ad_intermission_running > 0.0f)
 	{
 		qc::sprint (self, qstr::impulse);
@@ -633,8 +624,7 @@ float ad_impulse_activecameras (Ent self)
 // ad/ad_settings.qc:270
 float ad_impulse_dmcoopmode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_impulse_dmcoopmode);
+	QCPP_FN (ad_impulse_dmcoopmode);
 	if ((G->deathmatch > 0.0f) || (G->coop > 0.0f))
 	{
 		qc::sprint (self, qstr::impulse);
@@ -648,8 +638,7 @@ float ad_impulse_dmcoopmode (Ent self)
 // ad/ad_settings.qc:282
 float ad_impulse_cooponlymode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_impulse_cooponlymode);
+	QCPP_FN (ad_impulse_cooponlymode);
 	if (G->coop == 0.0f)
 	{
 		qc::sprint (self, qstr::impulse);
@@ -663,8 +652,7 @@ float ad_impulse_cooponlymode (Ent self)
 // ad/ad_settings.qc:294
 float ad_impulse_skill03only (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_impulse_skill03only);
+	QCPP_FN (ad_impulse_skill03only);
 	if ((G->ad_skill < 0.0f) || (G->ad_skill > qk::ad_SKILL_NIGHTMARE))
 	{
 		qc::sprint (self, qstr::impulse);
@@ -678,8 +666,7 @@ float ad_impulse_skill03only (Ent self)
 // ad/ad_settings.qc:308
 void ad_ImpulseCommands ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ImpulseCommands);
+	QCPP_FN (ad_ImpulseCommands);
 	if (E (G->self)->impulse >= 1.0f && E (G->self)->impulse <= 8.0f)
 	{
 		qc::ad_W_ChangeWeapon (G->self);
@@ -929,8 +916,7 @@ void ad_ImpulseCommands ()
 // ad/ad_settings.qc:409
 void ad_update_worldspawn (float ad_regbitflag, float ad_worldvalue)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_update_worldspawn);
+	QCPP_FN (ad_update_worldspawn);
 	if (ad_worldvalue > 0.0f)
 	{
 		G->ad_configflag = (float)((int)G->ad_configflag | (int)ad_regbitflag);
@@ -948,8 +934,7 @@ void ad_update_worldspawn (float ad_regbitflag, float ad_worldvalue)
 // ad/ad_settings.qc:423
 void ad_sycn_worldspawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sycn_worldspawn);
+	QCPP_FN (ad_sycn_worldspawn);
 	if (bi::cvar (qstr::saved1) > 0.0f)
 	{
 		qc::ad_update_worldspawn (qk::ad_SVR_SPRPARTON, 1.0f);
@@ -982,8 +967,7 @@ void ad_sycn_worldspawn (Ent self)
 // ad/ad_settings.qc:446
 void ad_sync_serverflags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sync_serverflags);
+	QCPP_FN (ad_sync_serverflags);
 	if ((float)((int)G->serverflags & (int)qk::ad_SVR_LIVE) != 0.0f)
 	{
 		bi::dprint (qstr::map_load_reset_sync_nl);
@@ -998,8 +982,7 @@ void ad_sync_serverflags ()
 // ad/ad_settings.qc:461
 void ad_update_configflag (float ad_regbitflag, float ad_regbitvalue)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_update_configflag);
+	QCPP_FN (ad_update_configflag);
 	if (ad_regbitvalue == 1.0f)
 	{
 		G->ad_configflag = (float)((int)G->ad_configflag | (int)ad_regbitflag);
@@ -1035,24 +1018,21 @@ void ad_update_configflag (float ad_regbitflag, float ad_regbitvalue)
 // ad/ad_settings.qc:491
 float ad_query_configflag (float ad_regbitflag)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_query_configflag);
+	QCPP_FN (ad_query_configflag);
 	return (float)((int)G->ad_configflag & (int)ad_regbitflag);
 }
 
 // ad/ad_settings.qc:498
 float ad_query_temp1flag (float ad_regbitflag)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_query_temp1flag);
+	QCPP_FN (ad_query_temp1flag);
 	return (float)((int)G->ad_temp1flag & (int)ad_regbitflag);
 }
 
 // ad/ad_settings.qc:505
 void ad_showbits_configflag (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_showbits_configflag);
+	QCPP_FN (ad_showbits_configflag);
 	float ad_bitcnt;
 	game::dprint (qstr::nl_configflag, G->ad_configflag, qstr::nl_2, qstr::nl_4, qstr::nl_5);
 	float ad_loopcnt = 0.0f;
@@ -1158,8 +1138,7 @@ void ad_showbits_configflag (Ent self)
 // ad/ad_settings.qc:554
 void ad_sync_configflag ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sync_configflag);
+	QCPP_FN (ad_sync_configflag);
 	if ((float)((int)G->serverflags & (int)qk::ad_SVR_LIVE) != 0.0f)
 	{
 		bi::dprint (qstr::live_data_detected_nl);
@@ -1176,8 +1155,7 @@ void ad_sync_configflag ()
 // ad/ad_settings.qc:577
 void ad_display_configflag (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_configflag);
+	QCPP_FN (ad_display_configflag);
 	if (G->ad_developer == 0.0f)
 	{
 		return;
@@ -1658,8 +1636,7 @@ void ad_display_configflag (Ent self)
 // ad/ad_settings.qc:816
 void ad_givesigil (Ent self, float ad_sigil_bit)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_givesigil);
+	QCPP_FN (ad_givesigil);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -1697,8 +1674,7 @@ void ad_givesigil (Ent self, float ad_sigil_bit)
 // ad/ad_settings.qc:831
 void ad_givekey (Ent self, float ad_key_bit)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_givekey);
+	QCPP_FN (ad_givekey);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -1728,8 +1704,7 @@ void ad_givekey (Ent self, float ad_key_bit)
 // ad/ad_settings.qc:846
 void ad_toggleautoaim (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggleautoaim);
+	QCPP_FN (ad_toggleautoaim);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -1762,8 +1737,7 @@ void ad_toggleautoaim (Ent self)
 // ad/ad_settings.qc:863
 void ad_toggleprojsize (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggleprojsize);
+	QCPP_FN (ad_toggleprojsize);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -1795,8 +1769,7 @@ void ad_toggleprojsize (Ent self)
 // ad/ad_settings.qc:879
 void ad_togglezaware (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglezaware);
+	QCPP_FN (ad_togglezaware);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -1828,8 +1801,7 @@ void ad_togglezaware (Ent self)
 // ad/ad_settings.qc:895
 void ad_togglepixels (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglepixels);
+	QCPP_FN (ad_togglepixels);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -1857,8 +1829,7 @@ void ad_togglepixels (Ent self)
 // ad/ad_settings.qc:915
 void ad_togglefootstep (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglefootstep);
+	QCPP_FN (ad_togglefootstep);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -1890,8 +1861,7 @@ void ad_togglefootstep (Ent self)
 // ad/ad_settings.qc:931
 void ad_toggleliquiddmg (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggleliquiddmg);
+	QCPP_FN (ad_toggleliquiddmg);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -1923,8 +1893,7 @@ void ad_toggleliquiddmg (Ent self)
 // ad/ad_settings.qc:947
 void ad_toggleshotgunproj (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggleshotgunproj);
+	QCPP_FN (ad_toggleshotgunproj);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -1956,8 +1925,7 @@ void ad_toggleshotgunproj (Ent self)
 // ad/ad_settings.qc:963
 void ad_toggleshotguncase (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggleshotguncase);
+	QCPP_FN (ad_toggleshotguncase);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -1989,8 +1957,7 @@ void ad_toggleshotguncase (Ent self)
 // ad/ad_settings.qc:979
 void ad_togglenomwheelskip (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglenomwheelskip);
+	QCPP_FN (ad_togglenomwheelskip);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2022,8 +1989,7 @@ void ad_togglenomwheelskip (Ent self)
 // ad/ad_settings.qc:995
 void ad_toggletrackmissile (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggletrackmissile);
+	QCPP_FN (ad_toggletrackmissile);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2055,8 +2021,7 @@ void ad_toggletrackmissile (Ent self)
 // ad/ad_settings.qc:1011
 void ad_togglecoopartifacts (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglecoopartifacts);
+	QCPP_FN (ad_togglecoopartifacts);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2087,8 +2052,7 @@ void ad_togglecoopartifacts (Ent self)
 // ad/ad_settings.qc:1030
 void ad_togglecoopweapons (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglecoopweapons);
+	QCPP_FN (ad_togglecoopweapons);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2119,8 +2083,7 @@ void ad_togglecoopweapons (Ent self)
 // ad/ad_settings.qc:1049
 void ad_togglecoopammoboxes (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglecoopammoboxes);
+	QCPP_FN (ad_togglecoopammoboxes);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2151,8 +2114,7 @@ void ad_togglecoopammoboxes (Ent self)
 // ad/ad_settings.qc:1068
 void ad_togglecoophealth (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglecoophealth);
+	QCPP_FN (ad_togglecoophealth);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2183,8 +2145,7 @@ void ad_togglecoophealth (Ent self)
 // ad/ad_settings.qc:1087
 void ad_togglecooppowerups (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglecooppowerups);
+	QCPP_FN (ad_togglecooppowerups);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2215,8 +2176,7 @@ void ad_togglecooppowerups (Ent self)
 // ad/ad_settings.qc:1106
 float ad_query_weathersystem ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_query_weathersystem);
+	QCPP_FN (ad_query_weathersystem);
 	if (!QI (G->ad_ext_active))
 	{
 		return 0.0f;
@@ -2231,8 +2191,7 @@ float ad_query_weathersystem ()
 // ad/ad_settings.qc:1117
 void ad_toggleweather (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggleweather);
+	QCPP_FN (ad_toggleweather);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2294,8 +2253,7 @@ void ad_toggleweather (Ent self)
 // ad/ad_settings.qc:1166
 void ad_togglebodyremoval (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglebodyremoval);
+	QCPP_FN (ad_togglebodyremoval);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2327,8 +2285,7 @@ void ad_togglebodyremoval (Ent self)
 // ad/ad_settings.qc:1183
 void ad_togglenotargetblock (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglenotargetblock);
+	QCPP_FN (ad_togglenotargetblock);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2353,8 +2310,7 @@ void ad_togglenotargetblock (Ent self)
 // ad/ad_settings.qc:1198
 void ad_display_randomizer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_randomizer);
+	QCPP_FN (ad_display_randomizer);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2372,8 +2328,7 @@ void ad_display_randomizer (Ent self)
 // ad/ad_settings.qc:1209
 void ad_display_randflags (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_randflags);
+	QCPP_FN (ad_display_randflags);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2391,8 +2346,7 @@ void ad_display_randflags (Ent self)
 // ad/ad_settings.qc:1220
 void ad_display_randupgrade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_randupgrade);
+	QCPP_FN (ad_display_randupgrade);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2410,8 +2364,7 @@ void ad_display_randupgrade (Ent self)
 // ad/ad_settings.qc:1231
 void ad_reset_randomizer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_reset_randomizer);
+	QCPP_FN (ad_reset_randomizer);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2429,8 +2382,7 @@ void ad_reset_randomizer (Ent self)
 // ad/ad_settings.qc:1245
 void ad_togglehpmax (float ad_hpshift)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_togglehpmax);
+	QCPP_FN (ad_togglehpmax);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (game::self ()) != 0.0f)
 	{
@@ -2492,8 +2444,7 @@ void ad_togglehpmax (float ad_hpshift)
 // ad/ad_settings.qc:1292
 void ad_toggleupgradeaxe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggleupgradeaxe);
+	QCPP_FN (ad_toggleupgradeaxe);
 	const Ent self = game::self ();
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
@@ -2545,8 +2496,7 @@ void ad_toggleupgradeaxe ()
 // ad/ad_settings.qc:1326
 void ad_toggleupgradehook ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggleupgradehook);
+	QCPP_FN (ad_toggleupgradehook);
 	const Ent self = game::self ();
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
@@ -2609,8 +2559,7 @@ void ad_toggleupgradehook ()
 // ad/ad_settings.qc:1375
 void ad_toggleupgradessg ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggleupgradessg);
+	QCPP_FN (ad_toggleupgradessg);
 	const Ent self = game::self ();
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
@@ -2650,8 +2599,7 @@ void ad_toggleupgradessg ()
 // ad/ad_settings.qc:1399
 void ad_toggleupgradelg ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggleupgradelg);
+	QCPP_FN (ad_toggleupgradelg);
 	const Ent self = game::self ();
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
@@ -2691,8 +2639,7 @@ void ad_toggleupgradelg ()
 // ad/ad_settings.qc:1423
 void ad_toggledevhelpers (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_toggledevhelpers);
+	QCPP_FN (ad_toggledevhelpers);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2729,8 +2676,7 @@ void ad_toggledevhelpers (Ent self)
 // ad/ad_settings.qc:1441
 void ad_CycleParticleDebug (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CycleParticleDebug);
+	QCPP_FN (ad_CycleParticleDebug);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2760,8 +2706,7 @@ void ad_CycleParticleDebug (Ent self)
 // ad/ad_settings.qc:1462
 void ad_CheatCommand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheatCommand);
+	QCPP_FN (ad_CheatCommand);
 	const Ent self = game::self ();
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
@@ -2808,8 +2753,7 @@ void ad_CheatCommand ()
 // ad/ad_settings.qc:1487
 void ad_AirTankCheat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_AirTankCheat);
+	QCPP_FN (ad_AirTankCheat);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2846,8 +2790,7 @@ void ad_AirTankCheat (Ent self)
 // ad/ad_settings.qc:1503
 void ad_LavaShieldCheat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_LavaShieldCheat);
+	QCPP_FN (ad_LavaShieldCheat);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2884,8 +2827,7 @@ void ad_LavaShieldCheat (Ent self)
 // ad/ad_settings.qc:1519
 void ad_BlastBeltCheat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BlastBeltCheat);
+	QCPP_FN (ad_BlastBeltCheat);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2922,8 +2864,7 @@ void ad_BlastBeltCheat (Ent self)
 // ad/ad_settings.qc:1535
 void ad_JumpBootsCheat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_JumpBootsCheat);
+	QCPP_FN (ad_JumpBootsCheat);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2964,8 +2905,7 @@ void ad_JumpBootsCheat (Ent self)
 // ad/ad_settings.qc:1554
 void ad_SharpshooterCheat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SharpshooterCheat);
+	QCPP_FN (ad_SharpshooterCheat);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -3002,8 +2942,7 @@ void ad_SharpshooterCheat (Ent self)
 // ad/ad_settings.qc:1571
 void ad_NailPiercerCheat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_NailPiercerCheat);
+	QCPP_FN (ad_NailPiercerCheat);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -3040,8 +2979,7 @@ void ad_NailPiercerCheat (Ent self)
 // ad/ad_settings.qc:1588
 void ad_EnvSuitCheat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_EnvSuitCheat);
+	QCPP_FN (ad_EnvSuitCheat);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -3077,8 +3015,7 @@ void ad_EnvSuitCheat (Ent self)
 // ad/ad_settings.qc:1604
 void ad_PentagramCheat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PentagramCheat);
+	QCPP_FN (ad_PentagramCheat);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -3114,8 +3051,7 @@ void ad_PentagramCheat (Ent self)
 // ad/ad_settings.qc:1620
 void ad_InvisibleCheat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_InvisibleCheat);
+	QCPP_FN (ad_InvisibleCheat);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -3151,8 +3087,7 @@ void ad_InvisibleCheat (Ent self)
 // ad/ad_settings.qc:1636
 void ad_QuadDamageCheat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_QuadDamageCheat);
+	QCPP_FN (ad_QuadDamageCheat);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{

@@ -42,7 +42,6 @@ constexpr game::StrImm starting_disabled_with_no_targetname_nl {68419}; // "....
 constexpr game::StrImm starting_off_with_no_targetname_nl {68420}; // "......... Starting OFF with no targetname!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -52,8 +51,7 @@ namespace qc
 // ad/ad_func_pswitch.qc:47
 void ad_func_pswitch_ready (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_ready);
+	QCPP_FN (ad_func_pswitch_ready);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -65,8 +63,7 @@ void ad_func_pswitch_ready (Ent self)
 // ad/ad_func_pswitch.qc:57
 void ad_func_pswitch_return (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_return);
+	QCPP_FN (ad_func_pswitch_return);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -87,8 +84,7 @@ void ad_func_pswitch_return (Ent self)
 // ad/ad_func_pswitch.qc:76
 void ad_func_pswitch_finished ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_finished);
+	QCPP_FN (ad_func_pswitch_finished);
 	const Ent self = game::self ();
 	if (QI (QCPP_SNE (self->message, qstr::empty)))
 	{
@@ -121,8 +117,7 @@ void ad_func_pswitch_finished ()
 // ad/ad_func_pswitch.qc:104
 void ad_func_pswitch_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_use);
+	QCPP_FN (ad_func_pswitch_use);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -153,8 +148,7 @@ void ad_func_pswitch_use (Ent self)
 // ad/ad_func_pswitch.qc:132
 void ad_func_pswitch_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_on);
+	QCPP_FN (ad_func_pswitch_on);
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -173,8 +167,7 @@ void ad_func_pswitch_on (Ent self)
 // ad/ad_func_pswitch.qc:154
 void ad_func_pswitch_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pswitch_off);
+	QCPP_FN (ad_func_pswitch_off);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -193,8 +186,7 @@ void ad_func_pswitch_off (Ent self)
 // ad/ad_func_pswitch.qc:173
 void ad_func_pressureswitch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_pressureswitch);
+	QCPP_FN (ad_func_pressureswitch);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{

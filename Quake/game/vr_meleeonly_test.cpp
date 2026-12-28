@@ -60,7 +60,6 @@ constexpr game::StrImm vr_carry {51691}; // "vr_carry"
 constexpr game::StrImm vr_run_meleeonly {53060}; // "vr_run_meleeonly"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -71,8 +70,7 @@ namespace qc
 // vr_meleeonly_test.qc:13
 Str VR_MOT_Name (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MOT_Name);
+	QCPP_FN (VR_MOT_Name);
 	if (k == 0.0f)
 	{
 		return qstr::a_grunt_s_dropped_burst_rifle;
@@ -99,8 +97,7 @@ Str VR_MOT_Name (float k)
 // vr_meleeonly_test.qc:24
 Ent VR_MOT_Make (Ent pl, float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MOT_Make);
+	QCPP_FN (VR_MOT_Make);
 	bi::makevectors (E (pl)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	glm::vec3 at = E (pl)->origin + (G->v_forward * 32.0f);
 	int w = G->world.ofs ();
@@ -161,8 +158,7 @@ Ent VR_MOT_Make (Ent pl, float k)
 // vr_meleeonly_test.qc:67
 float VR_MOT_Offer (Ent pl, float k, float how)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MOT_Offer);
+	QCPP_FN (VR_MOT_Offer);
 	float h = qk::cVR_OffHand;
 	int oldOther = G->other.ofs ();
 	int oself = G->self.ofs ();
@@ -248,8 +244,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 // vr_meleeonly_test.qc:146
 float VR_MOT_Eligible (Ent pl, float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MOT_Eligible);
+	QCPP_FN (VR_MOT_Eligible);
 	int w = qc::VR_MOT_Make (pl, k).ofs ();
 	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
 	{
@@ -263,8 +258,7 @@ float VR_MOT_Eligible (Ent pl, float k)
 // vr_meleeonly_test.qc:158
 void VR_MeleeOnlyTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeOnlyTest_Run);
+	QCPP_FN (VR_MeleeOnlyTest_Run);
 	int t6;
 	int pl = G->self.ofs ();
 	qc::VR_Test_BeginFlags (qstr::meleeonly, qk::VR_TEST_LOUD);

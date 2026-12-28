@@ -49,7 +49,6 @@ constexpr game::StrImm ogre_ogdrag_wav {53625}; // "ogre/ogdrag.wav"
 constexpr game::StrImm route {67593}; // ") Route ("
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -60,8 +59,7 @@ namespace qc
 // ad/ad_ai_pathcorner.qc:61
 Ent ad_path_corner_spawnarrow (Str ad_arrowmdl, glm::vec3 ad_arroworg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_spawnarrow);
+	QCPP_FN (ad_path_corner_spawnarrow);
 	int ad_arrow = bi::spawn ().ofs ();
 	Ent (ad_arrow).set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
 	Ent (ad_arrow).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -79,8 +77,7 @@ Ent ad_path_corner_spawnarrow (Str ad_arrowmdl, glm::vec3 ad_arroworg)
 // ad/ad_ai_pathcorner.qc:86
 void ad_path_corner_updatearrow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_updatearrow);
+	QCPP_FN (ad_path_corner_updatearrow);
 	if ((float)((int)self->spawnflags & (int)qk::ad_PATHC_TARGET2) && (self->state == qk::ad_STATE_ROUTE2))
 	{
 		if (self->ad_attachment)
@@ -161,8 +158,7 @@ void ad_path_corner_updatearrow (Ent self)
 // ad/ad_ai_pathcorner.qc:117
 void ad_path_corner_setuparrow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_setuparrow);
+	QCPP_FN (ad_path_corner_setuparrow);
 	float t0;
 	glm::vec3 v0;
 	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
@@ -247,8 +243,7 @@ void ad_path_corner_setuparrow (Ent self)
 // ad/ad_ai_pathcorner.qc:176
 void ad_path_corner_setuptargets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_setuptargets);
+	QCPP_FN (ad_path_corner_setuptargets);
 	int ad_fdest, t0;
 	self.set (&qfields::ad_movetarget3, G->world);
 	self.set (&qfields::ad_movetarget2, G->world);
@@ -372,8 +367,7 @@ s468378:
 // ad/ad_ai_pathcorner.qc:288
 void ad_path_corner_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_use);
+	QCPP_FN (ad_path_corner_use);
 	if (E (G->other)->ad_corner_pause != 0.0f)
 	{
 		QSETF (self, fld::ad_corner_pause, 468439, E (G->other)->ad_corner_pause);
@@ -505,8 +499,7 @@ void ad_path_corner_use (Ent self)
 // ad/ad_ai_pathcorner.qc:374
 void ad_path_corner_stop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_stop);
+	QCPP_FN (ad_path_corner_stop);
 	G->other.set (&qfields::ad_movetarget, G->world);
 	G->other.set (&qfields::goalentity, G->world);
 	G->other.set (&qfields::ad_pausetime, G->time + qk::ad_LARGE_TIMER);
@@ -517,8 +510,7 @@ void ad_path_corner_stop ()
 // ad/ad_ai_pathcorner.qc:383
 void ad_path_corner_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_touch);
+	QCPP_FN (ad_path_corner_touch);
 	if (qc::VR_Rules_PathCornerTouch () != 0.0f)
 	{
 		return;
@@ -621,8 +613,7 @@ void ad_path_corner_touch ()
 // ad/ad_ai_pathcorner.qc:451
 void ad_path_corner (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner);
+	QCPP_FN (ad_path_corner);
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		bi::dprint (qstr::missing_targetname_nl);

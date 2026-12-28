@@ -192,6 +192,11 @@ private:
 	const int depth_;
 };
 
+// a function's opening: the translation's locals (vm, qg, G) and its frame, under its file's number for it
+#define QCPP_FN(name) \
+	QCPP_VM ();       \
+	const game::FnFrame frame (fnum::name)
+
 // A frame function (QuakeC's `void() army_run2 = [$run2, army_run3] {ai_run(15);};`) is a row of its file's table, `static
 // constexpr game::Frame frames_<file>[]`: playing it shows `frame`, thinks `next` 0.1 s later and does `action` (nullptr:
 // nothing). Its game_table.cpp row names the table: `{"army_run2", &qct::frameStep, qc::<file>_frames}`. A think is set to it as to any function

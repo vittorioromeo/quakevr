@@ -188,7 +188,6 @@ constexpr game::StrImm y {67943}; // " Y"
 constexpr game::StrImm y_2 {67944}; // " Y "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -200,8 +199,7 @@ namespace qc
 // ad/ad_client_advinfo.qc:65
 void ad_zerofill_number (Ent ad_targ, float ad_ammoqty, Str ad_zero10, Str ad_zero100, Str ad_zero1000, Str ad_zero10000, Str ad_zero100000)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zerofill_number);
+	QCPP_FN (ad_zerofill_number);
 	if ((ad_ammoqty > 99999.0f) && QCPP_SEQ (ad_zero100000, qstr::empty))
 	{
 		ad_ammoqty = 99999.0f;
@@ -244,8 +242,7 @@ void ad_zerofill_number (Ent ad_targ, float ad_ammoqty, Str ad_zero10, Str ad_ze
 // ad/ad_client_advinfo.qc:82
 void ad_display_ammostats (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_ammostats);
+	QCPP_FN (ad_display_ammostats);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -322,8 +319,7 @@ void ad_display_ammostats (Ent self)
 // ad/ad_client_advinfo.qc:126
 void ad_ammostats_phase1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_phase1);
+	QCPP_FN (ad_ammostats_phase1);
 	float ad_as_windowmaker = 0.0f;
 	float ad_as_plasmagun = 0.0f;
 	float ad_as_shadaxe = 0.0f;
@@ -542,8 +538,7 @@ void ad_ammostats_phase1 (Ent self)
 // ad/ad_client_advinfo.qc:259
 void ad_ammostats_phase2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_phase2);
+	QCPP_FN (ad_ammostats_phase2);
 	G->ad_as_backammo = 0.0f;
 	G->ad_as_wpnqty = 0.0f;
 	qc::sprint (self->owner, qstr::nl_2);
@@ -899,8 +894,7 @@ void ad_ammostats_phase2 (Ent self)
 // ad/ad_client_advinfo.qc:452
 void ad_ammostats_monsummary (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_monsummary);
+	QCPP_FN (ad_ammostats_monsummary);
 	qc::sprint (ad_targ, qstr::nl_6);
 	qc::sprint (ad_targ, qstr::nl_7);
 	qc::sprint (ad_targ, qstr::total);
@@ -923,8 +917,7 @@ void ad_ammostats_monsummary (Ent ad_targ)
 // ad/ad_client_advinfo.qc:479
 void ad_ammostats_artsummary (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_artsummary);
+	QCPP_FN (ad_ammostats_artsummary);
 	qc::sprint (ad_targ, qstr::nl_2);
 	qc::sprint (ad_targ, qstr::nl_8);
 	float ad_artqty = ((G->ad_as_artsuit + G->ad_as_artpent) + G->ad_as_artinv) + G->ad_as_artquad;
@@ -944,8 +937,7 @@ void ad_ammostats_artsummary (Ent ad_targ)
 // ad/ad_client_advinfo.qc:504
 void ad_ammostats_phase3 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_phase3);
+	QCPP_FN (ad_ammostats_phase3);
 	G->ad_as_zombiehp = 0.0f;
 	G->ad_as_finalmonhp = 0.0f;
 	G->ad_as_monlist = 0.0f;
@@ -1037,8 +1029,7 @@ void ad_ammostats_phase3 (Ent self)
 // ad/ad_client_advinfo.qc:597
 void ad_ammostats_phase4 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_phase4);
+	QCPP_FN (ad_ammostats_phase4);
 	G->ad_as_armhpqty = 0.0f;
 	G->ad_as_armredqty = 0.0f;
 	G->ad_as_armyelqty = 0.0f;
@@ -1167,8 +1158,7 @@ void ad_ammostats_phase4 (Ent self)
 // ad/ad_client_advinfo.qc:703
 void ad_ammostats_phase5 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_phase5);
+	QCPP_FN (ad_ammostats_phase5);
 	qc::sprint (self->owner, qstr::nl_2);
 	qc::sprint (self->owner, qstr::nl_10);
 	if (E (self->owner)->ammo_shells != 25.0f)
@@ -1543,8 +1533,7 @@ void ad_ammostats_phase5 (Ent self)
 // ad/ad_client_advinfo.qc:963
 void ad_display_monsleft (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_monsleft);
+	QCPP_FN (ad_display_monsleft);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2058,8 +2047,7 @@ void ad_display_monsqty ()
 // ad/ad_client_advinfo.qc:1227
 void ad_display_secrets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_secrets);
+	QCPP_FN (ad_display_secrets);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2129,8 +2117,7 @@ void ad_display_secrets (Ent self)
 // ad/ad_client_advinfo.qc:1280
 void ad_FinishSecretCamera (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FinishSecretCamera);
+	QCPP_FN (ad_FinishSecretCamera);
 	bi::setmodel (self, Str (G->ad_MODEL_PLAYER));
 	G->ad_modelindex_player = self->modelindex;
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
@@ -2166,8 +2153,7 @@ void ad_FinishSecretCamera (Ent self)
 // ad/ad_client_advinfo.qc:1323
 void ad_SaveSecretCamera (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SaveSecretCamera);
+	QCPP_FN (ad_SaveSecretCamera);
 	G->ad_secloc_running = 1.0f;
 	G->ad_secloc_cam.set (&qfields::flags, self->flags);
 	G->ad_secloc_cam.set (&qfields::origin, self->origin);
@@ -2183,8 +2169,7 @@ void ad_SaveSecretCamera (Ent self)
 // ad/ad_client_advinfo.qc:1341
 void ad_NextSecretCamera (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_NextSecretCamera);
+	QCPP_FN (ad_NextSecretCamera);
 	if (!E (G->ad_secloc_cam)->enemy)
 	{
 		qc::ad_FinishSecretCamera (self);
@@ -2210,8 +2195,7 @@ void ad_NextSecretCamera (Ent self)
 // ad/ad_client_advinfo.qc:1360
 void ad_CheckSecretCamera (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckSecretCamera);
+	QCPP_FN (ad_CheckSecretCamera);
 	// Player only
 	if (qc::ad_impulse_playeronly (self) != 0.0f)
 	{
@@ -2244,8 +2228,7 @@ void ad_CheckSecretCamera (Ent self)
 // ad/ad_client_advinfo.qc:1381
 void ad_display_secretlocs (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_secretlocs);
+	QCPP_FN (ad_display_secretlocs);
 	// Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{

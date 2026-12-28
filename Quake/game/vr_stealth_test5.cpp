@@ -113,8 +113,7 @@ float VR_STT5_Yaw (float i)
 // vr_stealth_test5.qc:41
 Ent VR_STT5_Get (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_Get);
+	QCPP_FN (VR_STT5_Get);
 	if (i == 0.0f)
 	{
 		return G->stt5_v;
@@ -141,8 +140,7 @@ Ent VR_STT5_Get (float i)
 // vr_stealth_test5.qc:52
 Ent VR_STT5_Find (glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_Find);
+	QCPP_FN (VR_STT5_Find);
 	int best = G->world.ofs ();
 	float bd = 64.0f;
 	int e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
@@ -162,8 +160,7 @@ Ent VR_STT5_Find (glm::vec3 at)
 // vr_stealth_test5.qc:69
 void VR_STT5_Reset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_Reset);
+	QCPP_FN (VR_STT5_Reset);
 	// (aihear: every grunt's foe cleared first: a Calm runs its stand, whose look about would see a grunt not yet
 	// calmed still fighting him and join it: vr_stealth_share_fight)
 	for (float j = 0.0f; j < 6.0f; j++)
@@ -193,8 +190,7 @@ void VR_STT5_Reset ()
 // vr_stealth_test5.qc:86
 float VR_STT5_State (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_State);
+	QCPP_FN (VR_STT5_State);
 	if (E (m)->enemy == G->stt2_p)
 	{
 		return 2.0f;
@@ -214,8 +210,7 @@ float VR_STT5_State (Ent m)
 // vr_stealth_test5.qc:95
 void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_Check);
+	QCPP_FN (VR_STT5_Check);
 	float s = qc::VR_STT5_State (m);
 	glm::vec3 cry = qc::VR_STT5_Home (0.0f) + glm::vec3 (0.0f, 0.0f, 25.0f);
 	float t0 = E (m)->stl_heard > 0.0f;
@@ -243,8 +238,7 @@ void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 // vr_stealth_test5.qc:117
 void VR_STT5_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_Frame);
+	QCPP_FN (VR_STT5_Frame);
 	int ternary, ternary_77503;
 	int p = G->stt2_p.ofs ();
 	float t = G->time - G->stt2_t0;

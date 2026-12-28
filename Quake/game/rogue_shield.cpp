@@ -26,7 +26,6 @@ constexpr game::StrImm progs_p_shield_mdl {53440}; // "progs/p_shield.mdl"
 constexpr game::StrImm shield_hit_wav {61182}; // "shield/hit.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -36,8 +35,7 @@ namespace qc
 // rogue_shield.qc:8
 void shield_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::shield_think);
+	QCPP_FN (shield_think);
 	if (E (self->owner)->shield_death_time < G->time)
 	{
 		self->owner.set (&qfields::shield_entity, G->world);
@@ -63,8 +61,7 @@ void shield_think (Ent self)
 // rogue_shield.qc:35
 void shield_spawn (Ent shieldOwner, glm::vec3)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::shield_spawn);
+	QCPP_FN (shield_spawn);
 	if (E (shieldOwner)->shield_death_time > G->time)
 	{
 		return;
@@ -89,8 +86,7 @@ void shield_spawn (Ent shieldOwner, glm::vec3)
 // rogue_shield.qc:70
 float shield_hit (Ent targ, Ent inflictor, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::shield_hit);
+	QCPP_FN (shield_hit);
 	glm::vec3 dir = E (inflictor)->origin - E (targ)->origin;
 	float save = bi::vectoyaw (dir);
 	bi::makevectors (E (targ)->angles);

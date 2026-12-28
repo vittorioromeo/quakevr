@@ -95,7 +95,6 @@ constexpr game::StrImm your_hand {71983}; // "your hand"
 constexpr game::StrImm your_weapon_is_knocked_out_of {71986}; // "Your weapon is knocked out of your hand!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -106,8 +105,7 @@ namespace qc
 // vr_playerdisarm.qc:70
 void VR_PD_Log (game::Str s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Log);
+	QCPP_FN (VR_PD_Log);
 	if (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_debug) != 0.0f)
 	{
 		bi::bprint (bi::sprintf (qstr::playerdisarm_s_nl, s));
@@ -117,8 +115,7 @@ void VR_PD_Log (game::Str s)
 // vr_playerdisarm.qc:81
 float VR_PD_ByOn (Ent by)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_ByOn);
+	QCPP_FN (VR_PD_ByOn);
 	if ((float)((int)E (by)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		return qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
@@ -129,8 +126,7 @@ float VR_PD_ByOn (Ent by)
 // vr_playerdisarm.qc:87
 float VR_PD_Can (Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Can);
+	QCPP_FN (VR_PD_Can);
 	return (qbi::cvar_hget (G->cvarh_vr_player_disarm) ||
 	        ((G->coop || G->deathmatch) && qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp))) &&
 	       (float)((int)E (pl)->flags & (int)qk::FL_CLIENT) && (E (pl)->health > 0.0f) &&
@@ -140,8 +136,7 @@ float VR_PD_Can (Ent pl)
 // vr_playerdisarm.qc:96
 float VR_PD_On (Ent pl, Ent by)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_On);
+	QCPP_FN (VR_PD_On);
 	float t0 = qc::VR_PD_ByOn (by);
 	if (t0 != 0.0f)
 	{
@@ -153,8 +148,7 @@ float VR_PD_On (Ent pl, Ent by)
 // vr_playerdisarm.qc:102
 Ent VR_PD_Holder (Ent pl, float h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Holder);
+	QCPP_FN (VR_PD_Holder);
 	int ternary;
 	if (h == qk::cVR_MainHand)
 	{
@@ -185,8 +179,7 @@ Ent VR_PD_Holder (Ent pl, float h)
 // vr_playerdisarm.qc:118
 void VR_PD_Meet (Ent pl, glm::vec3 a, glm::vec3 b, float near_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Meet);
+	QCPP_FN (VR_PD_Meet);
 	float d;
 	G->vr_pd_hand = -1.0f;
 	G->vr_pd_s = 2.0f;
@@ -236,8 +229,7 @@ void VR_PD_Meet (Ent pl, glm::vec3 a, glm::vec3 b, float near_)
 // vr_playerdisarm.qc:159
 void VR_PD_Struck (glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Struck);
+	QCPP_FN (VR_PD_Struck);
 	if (G->vr_pd_part == 1.0f)
 	{
 		bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 20.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 2.0f);
@@ -270,8 +262,7 @@ float VR_PD_HoldFactor (Ent pl, float h)
 
 void VR_PD_Add (Ent pl, float h, float amount, glm::vec3 dir, Ent by, glm::vec3 at, game::Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Add);
+	QCPP_FN (VR_PD_Add);
 	amount = amount * qc::VR_PD_HoldFactor (pl, h); // (sysweap: two hands and heft hold it firmer)
 	if (amount <= 0.0f)
 	{
@@ -294,8 +285,7 @@ void VR_PD_Add (Ent pl, float h, float amount, glm::vec3 dir, Ent by, glm::vec3 
 // vr_playerdisarm.qc:191
 void VR_PD_DisarmSound (Ent pl, float h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_DisarmSound);
+	QCPP_FN (VR_PD_DisarmSound);
 	float ternary_77504;
 	int ternary, ternary_77505;
 	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
@@ -339,8 +329,7 @@ void VR_PD_DisarmSound (Ent pl, float h)
 // vr_playerdisarm.qc:213
 float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, float speed, game::Str why)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Player_Disarm);
+	QCPP_FN (VR_Player_Disarm);
 	if (!(float)((int)E (v)->flags & (int)qk::FL_CLIENT) ||
 	    (((E (v)->weapon * (vh != 0.0f)) + (E (v)->weapon2 * (vh == 0.0f))) == 0.0f))
 	{
@@ -421,8 +410,7 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 // vr_playerdisarm.qc:257
 void VR_PD_Disarm (Ent pl, float h, glm::vec3 dir, float speed, game::Str why)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Disarm);
+	QCPP_FN (VR_PD_Disarm);
 	if ((((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f) != 0.0f)
 	{
 		return;
@@ -447,16 +435,14 @@ void VR_PD_Disarm (Ent pl, float h, glm::vec3 dir, float speed, game::Str why)
 // vr_playerdisarm.qc:275
 float VR_PD_PvP (Ent by)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_PvP);
+	QCPP_FN (VR_PD_PvP);
 	return (float)((int)E (by)->flags & (int)qk::FL_CLIENT) != 0.0f;
 }
 
 // vr_playerdisarm.qc:281
 void VR_PD_Jolt (Ent pl, float h, float n, glm::vec3 dir, game::Str why)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Jolt);
+	QCPP_FN (VR_PD_Jolt);
 	float t5 = F (77513); // (read before written on a path: the VM's slot)
 	float t8 = F (87401); // (read before written on a path: the VM's slot)
 	if (h >= 0.0f)
@@ -500,8 +486,7 @@ void VR_PD_Jolt (Ent pl, float h, float n, glm::vec3 dir, game::Str why)
 // vr_playerdisarm.qc:304
 void VR_PD_ShotAdd (Ent pl, float h, float amount, glm::vec3 dir, glm::vec3 at, game::Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_ShotAdd);
+	QCPP_FN (VR_PD_ShotAdd);
 	float t1 = F (77514); // (read before written on a path: the VM's slot)
 	if (amount <= 0.0f)
 	{
@@ -532,8 +517,7 @@ void VR_PD_ShotAdd (Ent pl, float h, float amount, glm::vec3 dir, glm::vec3 at, 
 // vr_playerdisarm.qc:327
 void VR_PD_Warn (Ent pl, float h, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Warn);
+	QCPP_FN (VR_PD_Warn);
 	// (the hand's knock and buzz read self)
 	{
 		const SelfScope selfScope (pl);
@@ -553,8 +537,7 @@ void VR_PD_Warn (Ent pl, float h, glm::vec3 dir)
 // vr_playerdisarm.qc:347
 float VR_PD_NearHand (Ent pl, glm::vec3 from)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_NearHand);
+	QCPP_FN (VR_PD_NearHand);
 	float best = -1.0f;
 	float bestD = 0.0f;
 	float h = 0.0f;
@@ -582,8 +565,7 @@ float VR_PD_NearHand (Ent pl, glm::vec3 from)
 // vr_playerdisarm.qc:367
 void VR_PD_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float xDamage, float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Shot);
+	QCPP_FN (VR_PD_Shot);
 	float t1 = F (87399); // (read before written on a path: the VM's slot)
 	if (!QI (qc::VR_PD_ByOn (xFrom)))
 	{
@@ -646,8 +628,7 @@ void VR_PD_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float xD
 // vr_playerdisarm.qc:417
 float VR_PD_ProjKind (Ent e, Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_ProjKind);
+	QCPP_FN (VR_PD_ProjKind);
 	// (e.flags & (FL_MONSTER | FL_CLIENT)) || (e.vr_ags_by.classname == "vr_pd_hand" && e.vr_ags_by.owner == pl))
 	if ((E (e)->owner == pl) || (E (e)->owner == G->world) || !E (E (e)->owner)->takedamage ||
 	    qveq (E (e)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)) || (float)((int)E (e)->flags & (int)40.0f) ||
@@ -675,8 +656,7 @@ float VR_PD_ProjKind (Ent e, Ent pl)
 // vr_playerdisarm.qc:440
 float VR_PD_ProjDamage (Ent e, float kind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_ProjDamage);
+	QCPP_FN (VR_PD_ProjDamage);
 	if ((float)((int)E (E (e)->owner)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		return qc::VR_AGS_ProjDamage (e, kind);
@@ -704,8 +684,7 @@ float VR_PD_ProjDamage (Ent e, float kind)
 // vr_playerdisarm.qc:454
 void VR_PD_Projectiles (Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Projectiles);
+	QCPP_FN (VR_PD_Projectiles);
 	float t90;
 	float rolls = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj);
 	float near_ = qbi::max_ (0.0f,
@@ -785,8 +764,7 @@ void VR_PD_Projectiles (Ent pl)
 // vr_playerdisarm.qc:508
 void VR_PD_Frame (Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Frame);
+	QCPP_FN (VR_PD_Frame);
 	float c, h, need, jc, jr, won, t0, t9;
 	int st, ternary, ternary_77504, ternary_77509;
 	t0 = qc::VR_PD_Can (pl);
@@ -916,8 +894,7 @@ void VR_PD_Frame (Ent pl)
 // vr_playerdisarm.qc:595
 void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line, float bodyBlow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PD_Blow);
+	QCPP_FN (VR_PD_Blow);
 	if (!qc::VR_PD_On (pl, by) || (damage <= 0.0f))
 	{
 		return;

@@ -48,7 +48,6 @@ constexpr game::StrImm projhit_knocked_down_g_nl {70986}; // "projhit: knocked d
 constexpr game::StrImm vr_corpse_nogib {51768}; // "vr_corpse_nogib"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -59,8 +58,7 @@ namespace qc
 // vr_projhit_test.qc:24
 Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ProjTest_Launch);
+	QCPP_FN (VR_ProjTest_Launch);
 	float ternary, ternary_77510;
 	int m = G->world.ofs ();
 	float speed = 800.0f;
@@ -135,8 +133,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 // vr_projhit_test.qc:77
 float VR_ProjTest_Way (Ent g_, glm::vec3 xAt, float xPart, float xDist, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ProjTest_Way);
+	QCPP_FN (VR_ProjTest_Way);
 	float t1 = F (86936); // (read before written on a path: the VM's slot)
 	float elevation = 0.0f;
 	while (frame.turn () && (elevation < 3.0f))
@@ -184,8 +181,7 @@ float VR_ProjTest_Way (Ent g_, glm::vec3 xAt, float xPart, float xDist, Ent p)
 // vr_projhit_test.qc:104
 void VR_ProjTest_Report (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ProjTest_Report);
+	QCPP_FN (VR_ProjTest_Report);
 	int g_ = G->vr_projtest_g.ofs ();
 	bi::limbplace (Ent (g_), 1.0f, 3.0f);
 	float moved = qbi::vlen (QV (OFS_RETURN) - G->vr_projtest_mark);
@@ -204,8 +200,7 @@ void VR_ProjTest_Report (Ent self)
 // vr_projhit_test.qc:115
 void VR_ProjTest_Fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ProjTest_Fire);
+	QCPP_FN (VR_ProjTest_Fire);
 	float ternary, ternary_77504, ternary_77508;
 	glm::vec3 at;
 	int report = G->self.ofs ();
@@ -268,8 +263,7 @@ void VR_ProjTest_Fire ()
 // vr_projhit_test.qc:147
 void AD_ProjHitTest (float, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ProjHitTest);
+	QCPP_FN (AD_ProjHitTest);
 	float kind = qbi::cvar_hget (G->cvarh_scratch1);
 	float scenario = qbi::cvar_hget (G->cvarh_scratch2);
 	int os = G->self.ofs ();

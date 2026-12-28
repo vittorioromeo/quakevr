@@ -93,7 +93,6 @@ constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
 constexpr game::StrImm vr_test_axe_host {53278}; // "vr_test_axe_host"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -103,8 +102,7 @@ namespace qc
 // vr_axestick_test.qc:13
 Ent VR_AxeStick_TestTarget (Ent self, float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TestTarget);
+	QCPP_FN (VR_AxeStick_TestTarget);
 	int best = G->world.ofs ();
 	float bestDist = 100000.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -144,8 +142,7 @@ Ent VR_AxeStick_TestTarget (Ent self, float xKind)
 // vr_axestick_test.qc:46
 void VR_AxeStick_TestThrow ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TestThrow);
+	QCPP_FN (VR_AxeStick_TestThrow);
 	float ternary_77538;
 	glm::vec3 L_;
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
@@ -406,8 +403,7 @@ void VR_AxeStick_TestThrow ()
 // vr_axestick_test.qc:284
 void VR_AxeStick_TestReach (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TestReach);
+	QCPP_FN (VR_AxeStick_TestReach);
 	int e = qc::VR_AxeStick_Nearest (self->origin).ofs ();
 	if (e == G->world.ofs ())
 	{
@@ -436,8 +432,7 @@ void VR_AxeStick_TestReach (Ent self)
 // vr_axestick_test.qc:309
 void VR_AxeStick_TestHost ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TestHost);
+	QCPP_FN (VR_AxeStick_TestHost);
 	float what = qbi::cvar_hget (G->cvarh_vr_test_axe_host);
 	bi::cvar_set (qstr::vr_test_axe_host, qstr::n0);
 	int p = G->self.ofs ();
@@ -481,8 +476,7 @@ void VR_AxeStick_TestHost ()
 // vr_axestick_test.qc:348
 void VR_AxeStick_TestReport ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AxeStick_TestReport);
+	QCPP_FN (VR_AxeStick_TestReport);
 	int ternary;
 	if (qbi::cvar_hget (G->cvarh_vr_test_axe_host) != 0.0f)
 	{

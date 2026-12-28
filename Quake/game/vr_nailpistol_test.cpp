@@ -167,16 +167,14 @@ namespace qc
 // vr_nailpistol_test.qc:48
 float VR_NPT_ScreenRides ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_ScreenRides);
+	QCPP_FN (VR_NPT_ScreenRides);
 	return float (qbi::cvar_hget (G->cvarh_vr_nailpistol_screen_ride) != 0.0f);
 }
 
 // vr_nailpistol_test.qc:55
 void VR_NPT_Freeze (float xOn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Freeze);
+	QCPP_FN (VR_NPT_Freeze);
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
@@ -201,8 +199,7 @@ void VR_NPT_Freeze (float xOn)
 // vr_nailpistol_test.qc:77
 void VR_NPT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_End);
+	QCPP_FN (VR_NPT_End);
 	qc::VR_NPT_Freeze (0.0f);
 	if (G->vr_np_target)
 	{
@@ -226,8 +223,7 @@ void VR_NPT_End ()
 // vr_nailpistol_test.qc:90
 void VR_NPT_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Next);
+	QCPP_FN (VR_NPT_Next);
 	// void() VR_NPT_Next = { vr_npt_step++; vr_npt_frames = 0; };
 	G->vr_npt_step = G->vr_npt_step + 1.0f;
 	G->vr_npt_frames = 0.0f;
@@ -236,8 +232,7 @@ void VR_NPT_Next ()
 // vr_nailpistol_test.qc:97
 void VR_NPT_EmptyShow (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_EmptyShow);
+	QCPP_FN (VR_NPT_EmptyShow);
 	float ternary, ternary_77503;
 	int t0;
 	qc::VR_WeaponUtil_EntAddWeapon (p, WID_NAILPISTOL);
@@ -307,8 +302,7 @@ void VR_NPT_EmptyShow (Ent p)
 // vr_nailpistol_test.qc:124
 void VR_NPT_Trigger (float xOn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Trigger);
+	QCPP_FN (VR_NPT_Trigger);
 	float ternary;
 	int ternary_77501;
 	if (xOn != 0.0f)
@@ -338,8 +332,7 @@ void VR_NPT_Trigger (float xOn)
 // vr_nailpistol_test.qc:135
 void VR_NPT_Target (float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Target);
+	QCPP_FN (VR_NPT_Target);
 	glm::vec3 at;
 	{
 		const SelfScope selfScope (G->vr_npt_player);
@@ -363,8 +356,7 @@ void VR_NPT_Target (float xDist)
 // vr_nailpistol_test.qc:155
 Ent VR_NPT_Grunt (float xDist, float xWeapon, float xWeapon2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Grunt);
+	QCPP_FN (VR_NPT_Grunt);
 	float ternary;
 	int p = G->vr_npt_player.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
@@ -398,8 +390,7 @@ Ent VR_NPT_Grunt (float xDist, float xWeapon, float xWeapon2)
 // vr_nailpistol_test.qc:177
 void VR_NPT_NailAt (Ent g_, float xUp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_NailAt);
+	QCPP_FN (VR_NPT_NailAt);
 	const SelfScope selfScope (G->vr_npt_player);
 	glm::vec3 to = E (g_)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * xUp);
 	glm::vec3 v0 = qbi::normalize (E (G->vr_npt_player)->origin - E (g_)->origin) * 24.0f;
@@ -415,8 +406,7 @@ void VR_NPT_NailAt (Ent g_, float xUp)
 // vr_nailpistol_test.qc:191
 float VR_NPT_Spikes (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPT_Spikes);
+	QCPP_FN (VR_NPT_Spikes);
 	int t1 = I (87732); // (read before written on a path: the VM's slot)
 	float c = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::spike).ofs ();
@@ -439,8 +429,7 @@ float VR_NPT_Spikes (Ent g_)
 // vr_nailpistol_test.qc:217
 Str VR_NPA_Pose (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPA_Pose);
+	QCPP_FN (VR_NPA_Pose);
 	if (c <= 2.0f)
 	{
 		return qstr::vr_mock_hand_main_0_03;
@@ -463,8 +452,7 @@ Str VR_NPA_Pose (float c)
 // vr_nailpistol_test.qc:226
 void VR_NPA_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPA_End);
+	QCPP_FN (VR_NPA_End);
 	qc::VR_NPT_Trigger (0.0f);
 	bi::localcmd (qstr::offhandattack_nl);
 	if (G->vr_np_target)
@@ -482,8 +470,7 @@ void VR_NPA_End ()
 // vr_nailpistol_test.qc:238
 void VR_NPA_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPA_Frame);
+	QCPP_FN (VR_NPA_Frame);
 	float t1;
 	int p = G->vr_npt_player.ofs ();
 	G->vr_npa_frames = G->vr_npa_frames + 1.0f;
@@ -621,8 +608,7 @@ float VR_NPH_Wid (float g_)
 // vr_nailpistol_test.qc:330
 float VR_NPH_Count (Ent p, float g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPH_Count);
+	QCPP_FN (VR_NPH_Count);
 	if (g_ == 4.0f)
 	{
 		return G->vr_rv_shots;
@@ -639,8 +625,7 @@ float VR_NPH_Count (Ent p, float g_)
 // vr_nailpistol_test.qc:337
 void VR_NPH_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPH_End);
+	QCPP_FN (VR_NPH_End);
 	qc::VR_NPT_Trigger (0.0f);
 	G->vr_npt_player.set (&qfields::dw_haste_finished, 0.0f);
 	bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_nph_grip).bits ())));
@@ -652,8 +637,7 @@ void VR_NPH_End ()
 // vr_nailpistol_test.qc:347
 void VR_NPH_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPH_Frame);
+	QCPP_FN (VR_NPH_Frame);
 	float t0;
 	int p = G->vr_npt_player.ofs ();
 	float g_ = qbi::floor (G->vr_nph_case / 2.0f);

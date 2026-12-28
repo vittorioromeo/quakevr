@@ -117,8 +117,7 @@ float VR_TD_Way (float c)
 // vr_throwdmg_test.qc:38
 game::Str VR_TD_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TD_Name);
+	QCPP_FN (VR_TD_Name);
 	int ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	float k = qc::VR_TD_Kind (c);
 	float w = qc::VR_TD_Way (c);
@@ -168,8 +167,7 @@ game::Str VR_TD_Name (float c)
 // vr_throwdmg_test.qc:46
 void VR_TD_Start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TD_Start);
+	QCPP_FN (VR_TD_Start);
 	G->vr_td_case = 0.0f;
 	F (OFS_PARM0) = G->cvarh_vr_throw_max_speed;
 	QCPP_BUILTIN (319945, 1, 241); // cvar_hget
@@ -191,16 +189,14 @@ void VR_TD_Start ()
 // vr_throwdmg_test.qc:63
 float VR_TD_Gibbed (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TD_Gibbed);
+	QCPP_FN (VR_TD_Gibbed);
 	return QCPP_SNE (E (m)->model, G->vr_td_model) || E (m)->vr_gib;
 }
 
 // vr_throwdmg_test.qc:69
 float VR_TD_Off (Ent w, Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TD_Off);
+	QCPP_FN (VR_TD_Off);
 	float ternary;
 	glm::vec3 an = bi::modelanchor (m, qc::weaponmuzzle (w));
 	if (an.x < 0.0f)
@@ -215,8 +211,7 @@ float VR_TD_Off (Ent w, Ent m)
 // vr_throwdmg_test.qc:75
 void VR_TD_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TD_Frame);
+	QCPP_FN (VR_TD_Frame);
 	float t0;
 	int ternary_77525;
 	int p = G->self.ofs ();

@@ -20,7 +20,6 @@ constexpr game::StrImm nl {62959}; // ".\n"
 constexpr game::StrImm warning_unaccounted_for_spear {62958}; // "WARNING: Unaccounted for spear: #"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -30,8 +29,7 @@ namespace qc
 // honey_sknight_tbl.qc:8
 void sknight_spearpos_init (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_spearpos_init);
+	QCPP_FN (sknight_spearpos_init);
 	if (self->cnt == 0.0f)
 	{
 		self.set (&qfields::pos1, glm::vec3 (-19.8999996f, -17.2999992f, 34.2999992f));

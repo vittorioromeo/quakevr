@@ -30,7 +30,6 @@ constexpr game::StrImm monster_soldier {62849}; // "monster_soldier"
 constexpr game::StrImm progs_soldier_mdl {55480}; // "progs/soldier.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -40,8 +39,7 @@ namespace qc
 // honey_mon_soldier.qc:2
 void army_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::army_start);
+	QCPP_FN (army_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

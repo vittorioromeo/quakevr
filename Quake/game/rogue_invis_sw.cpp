@@ -78,7 +78,6 @@ constexpr game::StrImm sound_knight_sword1_wav {62394}; // "sound/knight/sword1.
 constexpr game::StrImm sound_player_axhit2_wav {62395}; // "sound/player/axhit2.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -88,8 +87,7 @@ namespace qc
 // rogue_invis_sw.qc:119
 void sword_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sword_die);
+	QCPP_FN (sword_die);
 	self.set (&qfields::effects, 0.0f);
 	if (qc::VR_ADMelee_PhantomDrop (self) != 0.0f)
 	{
@@ -110,8 +108,7 @@ void sword_die (Ent self)
 // rogue_invis_sw.qc:138
 void sword_pause (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sword_pause);
+	QCPP_FN (sword_pause);
 	self.set (&qfields::th_run, game::Fn (fnum::sword_run1));
 	self.set (&qfields::think, game::Fn (fnum::sword_run1));
 	self.set (&qfields::nextthink, G->time + self->delay);
@@ -121,8 +118,7 @@ void sword_pause (Ent self)
 // rogue_invis_sw.qc:146
 void sword_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sword_pain);
+	QCPP_FN (sword_pain);
 	self.set (&qfields::th_run, game::Fn (fnum::sword_run1));
 	self.set (&qfields::think, game::Fn (fnum::sword_run1));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -138,8 +134,7 @@ delay - seconds after first sighting before it attacks (default 10)
 // rogue_invis_sw.qc:160
 void monster_sword (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_sword);
+	QCPP_FN (monster_sword);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_sword_mdl,
 	                                                qstr::sound_knight_ksight_wav,

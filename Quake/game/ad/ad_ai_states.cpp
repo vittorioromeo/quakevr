@@ -31,7 +31,6 @@ namespace qstr
 {
 constexpr game::StrImm empty {53425}; // ""
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -41,8 +40,7 @@ namespace qc
 // ad/ad_ai_states.qc:13
 void ad_ai_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ai_stand);
+	QCPP_FN (ad_ai_stand);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	// Save for cinematic interpolation
 	game::self ().set (&qfields::ad_lastorigin, E (G->self)->origin);
@@ -86,8 +84,7 @@ void ad_ai_stand ()
 void ad_ai_walk (float ad_dist)
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: ad_ai_walk");
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ai_walk);
+	QCPP_FN (ad_ai_walk);
 	// Health < 0, no more walking
 	if (E (G->self)->health < 1.0f)
 	{
@@ -144,8 +141,7 @@ void ad_ai_walk (float ad_dist)
 void ad_ai_run (float ad_dist)
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: ad_ai_run");
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ai_run);
+	QCPP_FN (ad_ai_run);
 	// Health < 0, no more running
 	if (E (G->self)->health < 1.0f)
 	{

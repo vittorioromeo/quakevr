@@ -189,7 +189,6 @@ constexpr game::StrImm teledeath2 {56630}; // "teledeath2"
 constexpr game::StrImm trigger_void {75903}; // "trigger_void"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -273,8 +272,7 @@ static void cu_player_shot1_act (Ent self)
 // copper/cu_player.qc:132
 void cu_player_axecyc (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_player_axecyc);
+	QCPP_FN (cu_player_axecyc);
 	self.set (&qfields::frame, self->frame + 1.0f);
 	// if (cu_mod(cu_max(0,self.frame - $axatt1), 6) == 0) // conveniently all the same length
 	if (qc::cu_mod (qc::cu_max (0.0f, self->frame - 119.0f), 6.0f) == 0.0f)
@@ -287,8 +285,7 @@ void cu_player_axecyc (Ent self)
 // copper/cu_player.qc:182
 void cu_player_axe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_player_axe);
+	QCPP_FN (cu_player_axe);
 	float cu_r = qbi::random ();
 	if (cu_r < 0.25f)
 	{
@@ -316,8 +313,7 @@ void cu_player_axe (Ent self)
 // copper/cu_player.qc:204
 void cu_player_nail (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_player_nail);
+	QCPP_FN (cu_player_nail);
 	if (!QI (self->button0))
 	{
 		game::playFrame (game::Fn (fnum::cu_player_run), self);
@@ -393,8 +389,7 @@ static void cu_player_rocket1_act (Ent self)
 // copper/cu_player.qc:268
 void cu_PainSound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_PainSound);
+	QCPP_FN (cu_PainSound);
 	if (self->health < 0.0f)
 	{
 		return;
@@ -468,8 +463,7 @@ void cu_PainSound (Ent self)
 // copper/cu_player.qc:354
 void cu_player_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_player_pain);
+	QCPP_FN (cu_player_pain);
 	if (self->weaponframe != 0.0f)
 	{
 		return;
@@ -490,8 +484,7 @@ void cu_player_pain (Ent self, Ent, float)
 // copper/cu_player.qc:368
 void cu_DeathBubblesSpawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DeathBubblesSpawn);
+	QCPP_FN (cu_DeathBubblesSpawn);
 	[[maybe_unused]] int cu_bubble;
 	if (E (self->owner)->waterlevel < 3.0f)
 	{
@@ -512,8 +505,7 @@ void cu_DeathBubblesSpawn (Ent self)
 // copper/cu_player.qc:385
 void cu_DeathBubbles (Ent self, float cu_num_bubbles)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DeathBubbles);
+	QCPP_FN (cu_DeathBubbles);
 	int cu_bubble_spawner = bi::spawn ().ofs ();
 	bi::setorigin (Ent (cu_bubble_spawner), self->origin);
 	Ent (cu_bubble_spawner).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -528,8 +520,7 @@ void cu_DeathBubbles (Ent self, float cu_num_bubbles)
 // copper/cu_player.qc:402
 void cu_DeathSound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DeathSound);
+	QCPP_FN (cu_DeathSound);
 	if (self->waterlevel >= 3.0f && !qc::cu_has_biosuit (self))
 	{
 		if (self->watertype == qk::CONTENT_WATER || self->watertype == qk::CONTENT_SLIME)
@@ -566,8 +557,7 @@ void cu_DeathSound (Ent self)
 // copper/cu_player.qc:434
 void cu_PlayerDead (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_PlayerDead);
+	QCPP_FN (cu_PlayerDead);
 	self.set (&qfields::nextthink, -1.0f);
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 }
@@ -575,8 +565,7 @@ void cu_PlayerDead (Ent self)
 // copper/cu_player.qc:441
 void cu_GibPlayer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GibPlayer);
+	QCPP_FN (cu_GibPlayer);
 	qc::cu_PlayerDead (self);
 	if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::trigger_void) ||
 	    QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::func_void))
@@ -610,8 +599,7 @@ void cu_GibPlayer (Ent self)
 // copper/cu_player.qc:472
 void cu_PlayerDie (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_PlayerDie);
+	QCPP_FN (cu_PlayerDie);
 	self.set (&qfields::items, self->items - (float)((int)self->items & (int)qk::IT_INVISIBILITY));
 	// don't die as eyes
 	self.set (&qfields::cu_invisible_finished, 0.0f);
@@ -685,8 +673,7 @@ void cu_PlayerDie (Ent self)
 // copper/cu_player.qc:539
 void cu_set_suicide_frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_set_suicide_frame);
+	QCPP_FN (cu_set_suicide_frame);
 	if (QI (QCPP_SNE (self->model, qstr::progs_player_mdl)))
 	{
 		// already gibbed

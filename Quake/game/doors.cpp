@@ -107,8 +107,7 @@ namespace qc
 // doors.qc:32
 void door_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_blocked);
+	QCPP_FN (door_blocked);
 	// QVR: a monster in the way walks out of a lift door's shaft (vr_ai_props.qc); the bounce is Quake's
 	qc::VR_Shaft_Blocked (G->other);
 	qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
@@ -137,8 +136,7 @@ void door_blocked ()
 // doors.qc:50
 void door_hit_top ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_hit_top);
+	QCPP_FN (door_hit_top);
 	const Ent self = game::self ();
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_TOP);
@@ -158,8 +156,7 @@ void door_hit_top ()
 // doors.qc:66
 void door_hit_bottom (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_hit_bottom);
+	QCPP_FN (door_hit_bottom);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 }
@@ -167,8 +164,7 @@ void door_hit_bottom (Ent self)
 // doors.qc:72
 void door_go_down (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_go_down);
+	QCPP_FN (door_go_down);
 	float returnSpeed, ternary;
 	qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	if (self->max_health != 0.0f)
@@ -203,8 +199,7 @@ void door_go_down (Ent self)
 // doors.qc:92
 void door_go_up ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_go_up);
+	QCPP_FN (door_go_up);
 	const Ent self = game::self ();
 	if (self->state == qk::STATE_UP)
 	{
@@ -229,8 +224,7 @@ void door_go_up ()
 // doors.qc:121
 void door_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_fire);
+	QCPP_FN (door_fire);
 	float t1 = F (80749); // (read before written on a path: the VM's slot)
 	int oself, starte, t0;
 	if (E (G->self)->owner != G->self)
@@ -293,8 +287,7 @@ void door_fire ()
 // doors.qc:183
 void door_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_use);
+	QCPP_FN (door_use);
 	// door message are for touch only
 	game::self ().set (&qfields::message, qstr::empty);
 	Ent (E (G->self)->owner).set (&qfields::message, qstr::empty);
@@ -306,8 +299,7 @@ void door_use ()
 // doors.qc:197
 void door_trigger_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_trigger_touch);
+	QCPP_FN (door_trigger_touch);
 	if (E (G->other)->health <= 0.0f)
 	{
 		return;
@@ -325,8 +317,7 @@ void door_trigger_touch ()
 // doors.qc:214
 void door_killed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_killed);
+	QCPP_FN (door_killed);
 	const SelfScope selfScope (E (G->self)->owner);
 	game::self ().set (&qfields::health, E (G->self)->max_health);
 	// wil be reset upon return
@@ -337,8 +328,7 @@ void door_killed ()
 // doors.qc:234
 void door_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::door_touch);
+	QCPP_FN (door_touch);
 	const Ent self = game::self ();
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -422,8 +412,7 @@ void door_touch ()
 // doors.qc:320
 Ent spawn_field (Ent self, glm::vec3 fmins, glm::vec3 fmaxs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_field);
+	QCPP_FN (spawn_field);
 	int trigger = bi::spawn ().ofs ();
 	Ent (trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	Ent (trigger).set (&qfields::solid, qk::SOLID_TRIGGER);
@@ -444,8 +433,7 @@ Ent spawn_field (Ent self, glm::vec3 fmins, glm::vec3 fmaxs)
 // doors.qc:347
 float EntitiesTouching (Ent e1, Ent e2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::EntitiesTouching);
+	QCPP_FN (EntitiesTouching);
 	if (E (e1)->mins.x > E (e2)->maxs.x)
 	{
 		return 0.0f;
@@ -476,8 +464,7 @@ float EntitiesTouching (Ent e1, Ent e2)
 // doors.qc:373
 void LinkDoors ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LinkDoors);
+	QCPP_FN (LinkDoors);
 	int t7;
 	int t0;
 	if (E (G->self)->enemy)
@@ -607,8 +594,7 @@ Key doors are allways wait -1.
 // doors.qc:489
 void func_door (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_door);
+	QCPP_FN (func_door);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -763,8 +749,7 @@ void func_door (Ent self)
 // doors.qc:671
 void fd_secret_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_use);
+	QCPP_FN (fd_secret_use);
 	const Ent self = game::self ();
 	self.set (&qfields::health, 10000.0f);
 	if (qvne (self->origin, self->oldorigin))
@@ -832,8 +817,7 @@ void fd_secret_use_pain (Ent, float)
 // doors.qc:734
 void fd_secret_move1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move1);
+	QCPP_FN (fd_secret_move1);
 	self.set (&qfields::nextthink, self->ltime + 1.0f);
 	self.set (&qfields::think, game::Fn (fnum::fd_secret_move2));
 	qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
@@ -842,8 +826,7 @@ void fd_secret_move1 (Ent self)
 // doors.qc:742
 void fd_secret_move2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move2);
+	QCPP_FN (fd_secret_move2);
 	F (OFS_PARM2) = self->noise2.bits ();
 	I (OFS_PARM0) = self.ofs ();
 	F (OFS_PARM1) = qk::CHAN_VOICE;
@@ -856,8 +839,7 @@ void fd_secret_move2 (Ent self)
 // doors.qc:749
 void fd_secret_move3 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move3);
+	QCPP_FN (fd_secret_move3);
 	qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 	if (!QI ((float)((int)self->spawnflags & (int)qk::SECRET_OPEN_ONCE)))
 	{
@@ -869,8 +851,7 @@ void fd_secret_move3 (Ent self)
 // doors.qc:760
 void fd_secret_move4 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move4);
+	QCPP_FN (fd_secret_move4);
 	F (OFS_PARM2) = self->noise2.bits ();
 	I (OFS_PARM0) = self.ofs ();
 	F (OFS_PARM1) = qk::CHAN_VOICE;
@@ -883,8 +864,7 @@ void fd_secret_move4 (Ent self)
 // doors.qc:767
 void fd_secret_move5 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move5);
+	QCPP_FN (fd_secret_move5);
 	self.set (&qfields::nextthink, self->ltime + 1.0f);
 	self.set (&qfields::think, game::Fn (fnum::fd_secret_move6));
 	qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
@@ -893,8 +873,7 @@ void fd_secret_move5 (Ent self)
 // doors.qc:774
 void fd_secret_move6 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_move6);
+	QCPP_FN (fd_secret_move6);
 	F (OFS_PARM2) = self->noise2.bits ();
 	I (OFS_PARM0) = self.ofs ();
 	F (OFS_PARM1) = qk::CHAN_VOICE;
@@ -907,8 +886,7 @@ void fd_secret_move6 (Ent self)
 // doors.qc:780
 void fd_secret_done (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fd_secret_done);
+	QCPP_FN (fd_secret_done);
 	if (QCPP_SNOT (self->targetname) || (float)((int)self->spawnflags & (int)qk::SECRET_YES_SHOOT))
 	{
 		self.set (&qfields::health, 10000.0f);
@@ -921,8 +899,7 @@ void fd_secret_done (Ent self)
 // doors.qc:791
 void secret_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::secret_blocked);
+	QCPP_FN (secret_blocked);
 	if (G->time < E (G->self)->attack_finished)
 	{
 		return;
@@ -934,8 +911,7 @@ void secret_blocked ()
 // doors.qc:806
 void secret_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::secret_touch);
+	QCPP_FN (secret_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -971,8 +947,7 @@ If a secret door has a targetname, it will only be opened by it's botton or trig
 // doors.qc:840
 void func_door_secret (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_door_secret);
+	QCPP_FN (func_door_secret);
 	if (self->sounds == 0.0f)
 	{
 		self.set (&qfields::sounds, 3.0f);

@@ -89,8 +89,7 @@ namespace qc
 // vr_armedgrunt_glitch_test.qc:49
 float VR_AGG_Set (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Set);
+	QCPP_FN (VR_AGG_Set);
 	G->vr_agt_weapon2 = 0.0f;
 	if (s == 0.0f)
 	{
@@ -165,8 +164,7 @@ void VR_AGG_TargetDie (Ent self)
 // vr_armedgrunt_glitch_test.qc:70
 Ent VR_AGG_Target ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Target);
+	QCPP_FN (VR_AGG_Target);
 	if (!G->vr_agg_tgt)
 	{
 		G->vr_agg_tgt = Ent (bi::spawn ().ofs ());
@@ -187,8 +185,7 @@ Ent VR_AGG_Target ()
 // vr_armedgrunt_glitch_test.qc:89
 Str VR_AGG_State (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_State);
+	QCPP_FN (VR_AGG_State);
 	if (E (g_)->vr_ag_act == qk::VR_AGP_PUNCH)
 	{
 		return bi::sprintf (qstr::punch_g, E (g_)->vr_ag_act_kind);
@@ -236,8 +233,7 @@ Str VR_AGG_State (Ent g_)
 // vr_armedgrunt_glitch_test.qc:107
 void VR_AGG_CloseEnd (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_CloseEnd);
+	QCPP_FN (VR_AGG_CloseEnd);
 	float t0;
 	int ternary_77504, ternary_77505;
 	if (!QI (G->vr_agg_closed))
@@ -283,8 +279,7 @@ void VR_AGG_CloseEnd (Ent g_)
 // vr_armedgrunt_glitch_test.qc:130
 Str VR_AGG_Close (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Close);
+	QCPP_FN (VR_AGG_Close);
 	int p = G->vr_agt_player.ofs ();
 	float s = (G->time - G->vr_agg_at) - qk::VR_AGG_CLOSE_AT;
 	if (!QI (G->vr_agg_closed))
@@ -348,8 +343,7 @@ Str VR_AGG_Close (Ent g_)
 // vr_armedgrunt_glitch_test.qc:187
 void VR_AGG_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Next);
+	QCPP_FN (VR_AGG_Next);
 	int t2 = I (87689); // (read before written on a path: the VM's slot)
 	int p = G->vr_agt_player.ofs ();
 	qc::VR_AGG_CloseEnd (G->vr_agt_grunt);
@@ -411,8 +405,7 @@ void VR_AGG_Next ()
 // vr_armedgrunt_glitch_test.qc:233
 void VR_AGTest_Glitch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTest_Glitch);
+	QCPP_FN (VR_AGTest_Glitch);
 	float t0;
 	glm::vec3 at;
 	int p = G->vr_agt_player.ofs ();

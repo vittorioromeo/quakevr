@@ -58,7 +58,6 @@ constexpr game::StrImm vr_mock_hand_head_0_3 {60498}; // "vr_mock_hand head 0.3 
 constexpr game::StrImm vr_sphit_test {53201}; // "vr_sphit_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -69,8 +68,7 @@ namespace qc
 // vr_crouch_test.qc:11
 void VR_CrouchTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CrouchTest_Run);
+	QCPP_FN (VR_CrouchTest_Run);
 	float n = qbi::cvar_hget (G->cvarh_vr_crouch_test);
 	int player = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (player == G->world.ofs ())
@@ -137,8 +135,7 @@ void VR_CrouchTest_Run ()
 // vr_crouch_test.qc:65
 void VR_CrouchTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CrouchTest_Frame);
+	QCPP_FN (VR_CrouchTest_Frame);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_crouch_test)))
 	{
 		return;
@@ -150,8 +147,7 @@ void VR_CrouchTest_Frame ()
 // vr_crouch_test.qc:78
 void VR_SphitTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitTest_Run);
+	QCPP_FN (VR_SphitTest_Run);
 	int player = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (player == G->world.ofs ())
 	{
@@ -213,8 +209,7 @@ void VR_SphitTest_Run ()
 // vr_crouch_test.qc:137
 void VR_SphitTest_RemoveWall ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitTest_RemoveWall);
+	QCPP_FN (VR_SphitTest_RemoveWall);
 	int w = bi::find (G->world, fld::classname, qstr::sphitwall).ofs ();
 	while (frame.turn () && w)
 	{
@@ -226,8 +221,7 @@ void VR_SphitTest_RemoveWall ()
 // vr_crouch_test.qc:145
 void VR_SphitTest_Lean (float edge)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitTest_Lean);
+	QCPP_FN (VR_SphitTest_Lean);
 	int player = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (player == G->world.ofs ())
 	{
@@ -302,8 +296,7 @@ void VR_SphitTest_Lean (float edge)
 // vr_crouch_test.qc:229
 void VR_SphitTest_Wall (Ent player, float edge, float ahead)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitTest_Wall);
+	QCPP_FN (VR_SphitTest_Wall);
 	float k = 0.0f;
 	while (frame.turn () && (k < 6.0f))
 	{
@@ -324,8 +317,7 @@ void VR_SphitTest_Wall (Ent player, float edge, float ahead)
 // vr_crouch_test.qc:246
 void VR_SphitDps_End (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitDps_End);
+	QCPP_FN (VR_SphitDps_End);
 	float ternary;
 	if (G->vr_sphitdps_grunt)
 	{
@@ -380,8 +372,7 @@ void VR_SphitDps_End (Ent)
 // vr_crouch_test.qc:277
 void VR_SphitDps_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitDps_Frame);
+	QCPP_FN (VR_SphitDps_Frame);
 	int player = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if ((!G->vr_sphitdps_case) || (player == G->world.ofs ()))
 	{
@@ -454,8 +445,7 @@ void VR_SphitDps_Frame ()
 // vr_crouch_test.qc:344
 void VR_SphitTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SphitTest_Frame);
+	QCPP_FN (VR_SphitTest_Frame);
 	qc::VR_SphitDps_Frame ();
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_sphit_test)))
 	{

@@ -228,8 +228,7 @@ namespace qc
 // vr_arena_perks_test.qc:36
 Str VR_APK_CvarName (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_CvarName);
+	QCPP_FN (VR_APK_CvarName);
 	if (i == 0.0f)
 	{
 		return qstr::vr_arena_perks;
@@ -260,8 +259,7 @@ Str VR_APK_CvarName (float i)
 // vr_arena_perks_test.qc:48
 void VR_APK_Save ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_Save);
+	QCPP_FN (VR_APK_Save);
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_APK_NCVARS))
 	{
@@ -273,8 +271,7 @@ void VR_APK_Save ()
 // vr_arena_perks_test.qc:54
 void VR_APK_Restore ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_Restore);
+	QCPP_FN (VR_APK_Restore);
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_APK_NCVARS))
 	{
@@ -288,8 +285,7 @@ void VR_APK_Restore ()
 // vr_arena_perks_test.qc:61
 void VR_APK_SetDefaults ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_SetDefaults);
+	QCPP_FN (VR_APK_SetDefaults);
 	bi::cvar_set (qstr::vr_arena_perks, qstr::n1);
 	bi::cvar_set (qstr::vr_arena_perk_count, qstr::n3);
 	// (the arena these tests drive is its knobs themselves: no difficulty in the way)
@@ -307,8 +303,7 @@ void VR_APK_Check (float ok, Str what)
 // vr_arena_perks_test.qc:70
 void VR_APK_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_End);
+	QCPP_FN (VR_APK_End);
 	// (arena_full, arena_cards: their verdict lines' own prefix)
 	G->vr_test_tag = G->ark_t_prefix;
 	qc::VR_Test_Verdict ();
@@ -353,8 +348,7 @@ float VR_APK2_CardBits ()
 // vr_arena_perks_test.qc:97
 float VR_APK_BadCard ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_BadCard);
+	QCPP_FN (VR_APK_BadCard);
 	float bad = 0.0f;
 	float bits = 0.0f;
 	float i = 0.0f;
@@ -385,8 +379,7 @@ float VR_APK_BadCard ()
 // vr_arena_perks_test.qc:113
 void VR_APK2_OfferChecks ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK2_OfferChecks);
+	QCPP_FN (VR_APK2_OfferChecks);
 	qc::VR_APK_Check (float (qc::VR_ARK_CardCount () == 3.0f), qstr::a_boss_wave_s_clear_offers);
 	qc::VR_APK_Check (float (qc::VR_ARK_CardSerial () > 0.0f), qstr::and_the_offer_is_open_for);
 	qc::VR_APK_Check (float (qc::VR_APK_BadCard () == 0.0f), qstr::the_three_are_apart_another_perk);
@@ -427,8 +420,7 @@ void VR_APK2_OfferChecks ()
 // vr_arena_perks_test.qc:151
 void VR_APK2_PickChecks ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK2_PickChecks);
+	QCPP_FN (VR_APK2_PickChecks);
 	qc::VR_ARK_Offer (5.0f);
 	float n = qc::VR_ARK_CardCount ();
 	float chosen = qc::VR_ARK_CardBit (1.0f);
@@ -449,8 +441,7 @@ void VR_APK2_PickChecks ()
 // vr_arena_perks_test.qc:170
 void VR_APK2_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK2_Begin);
+	QCPP_FN (VR_APK2_Begin);
 	G->ark_t_step = 1.0f;
 	if (!G->ar_mgr)
 	{
@@ -467,8 +458,7 @@ void VR_APK2_Begin ()
 // vr_arena_perks_test.qc:185
 void VR_APK2_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK2_Frame);
+	QCPP_FN (VR_APK2_Frame);
 	// (a frame, as a real clear's offer has)
 	if (G->ark_t_step == 1.0f)
 	{
@@ -492,8 +482,7 @@ void VR_APK2_Frame ()
 // vr_arena_perks_test.qc:196
 void VR_APK1_Pool ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK1_Pool);
+	QCPP_FN (VR_APK1_Pool);
 	float t1 = F (87732); // (read before written on a path: the VM's slot)
 	float bit, t0;
 	float seen = 0.0f;
@@ -591,8 +580,7 @@ void VR_APK1_Pool ()
 // vr_arena_perks_test.qc:258
 void VR_APK1_State ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK1_State);
+	QCPP_FN (VR_APK1_State);
 	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	qc::VR_APK_Check (float (!qc::VR_ARK_Has (qk::ARK_QUAD)), qstr::a_fresh_run_has_taken_no);
 	qc::VR_APK_Check (float (qc::VR_ARK_CountTaken () == 0.0f), qstr::a_fresh_run_counts_no_perk);
@@ -615,8 +603,7 @@ void VR_APK1_State ()
 // vr_arena_perks_test.qc:278
 void VR_APK1_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK1_Run);
+	QCPP_FN (VR_APK1_Run);
 	if (!G->ar_mgr)
 	{
 		F (OFS_PARM0) = 0.0f;
@@ -631,8 +618,7 @@ void VR_APK1_Run ()
 // vr_arena_perks_test.qc:294
 void VR_APK3_Save ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Save);
+	QCPP_FN (VR_APK3_Save);
 	G->ark_t_p = qc::VR_PlayerAlive ();
 	if (!G->ark_t_p)
 	{
@@ -650,8 +636,7 @@ void VR_APK3_Save ()
 // vr_arena_perks_test.qc:307
 void VR_APK3_Restore ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Restore);
+	QCPP_FN (VR_APK3_Restore);
 	if ((!G->ark_t_saved) || QCPP_ENOT (G->ark_t_p))
 	{
 		return;
@@ -672,8 +657,7 @@ void VR_APK3_Restore ()
 // vr_arena_perks_test.qc:321
 float VR_APK_Near (float xA, float xB)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_Near);
+	QCPP_FN (VR_APK_Near);
 	return (xA > (xB - 0.00999999978f)) && (xA < (xB + 0.00999999978f));
 }
 
@@ -689,8 +673,7 @@ void VR_APK3_Kill (Ent e, Ent by, float xKind)
 // vr_arena_perks_test.qc:334
 void VR_APK3_Off ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Off);
+	QCPP_FN (VR_APK3_Off);
 	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	G->ark_t_p.set (&qfields::armorvalue, 0.0f);
 	qc::VR_ARK_ArmorBonus (G->ark_t_p, 100.0f);
@@ -710,8 +693,7 @@ void VR_APK3_Off ()
 // vr_arena_perks_test.qc:355
 void VR_APK3_Quad ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Quad);
+	QCPP_FN (VR_APK3_Quad);
 	G->ar_mgr.set (&qfields::ark_taken, qk::ARK_QUAD);
 	G->ark_t_p.set (&qfields::super_damage_finished, 0.0f);
 	qc::VR_APK3_Kill (G->world, G->ark_t_p, qk::QVR_HITKIND_MELEE);
@@ -738,16 +720,14 @@ void VR_APK3_Quad ()
 // vr_arena_perks_test.qc:381
 void VR_APK3_QuadLate ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_QuadLate);
+	QCPP_FN (VR_APK3_QuadLate);
 	qc::VR_APK_Check (float (E (G->ark_t_p)->super_damage_finished <= G->time), qstr::quad_strike_and_it_is_gone);
 }
 
 // vr_arena_perks_test.qc:386
 void VR_APK3_Feed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Feed);
+	QCPP_FN (VR_APK3_Feed);
 	G->ar_mgr.set (&qfields::ark_taken, qk::ARK_FEED);
 	G->ar_mgr.set (&qfields::ark_feed_at, 0.0f);
 	G->ark_t_p.set (&qfields::health, 50.0f);
@@ -772,8 +752,7 @@ void VR_APK3_Feed ()
 // vr_arena_perks_test.qc:412
 void VR_APK3_Snap ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Snap);
+	QCPP_FN (VR_APK3_Snap);
 	G->ar_mgr.set (&qfields::ark_taken, qk::ARK_SNAP);
 	G->ark_t_p.set (&qfields::health, 50.0f);
 	qc::VR_ARK_Decap (G->world, G->ark_t_p, 1.0f);
@@ -790,8 +769,7 @@ void VR_APK3_Snap ()
 // vr_arena_perks_test.qc:429
 void VR_APK3_Iron ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Iron);
+	QCPP_FN (VR_APK3_Iron);
 	G->ar_mgr.set (&qfields::ark_taken, qk::ARK_IRON);
 	G->ark_t_p.set (&qfields::armorvalue, 0.0f);
 	qc::VR_ARK_ArmorBonus (G->ark_t_p, 100.0f);
@@ -806,8 +784,7 @@ void VR_APK3_Iron ()
 // vr_arena_perks_test.qc:445
 void VR_APK3_Wind ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Wind);
+	QCPP_FN (VR_APK3_Wind);
 	G->ar_mgr.set (&qfields::ark_taken, qk::ARK_WIND);
 	float t90 = qc::VR_MaxHealth (G->ark_t_p);
 	G->ark_t_p.set (&qfields::max_health, t90);
@@ -833,8 +810,7 @@ void VR_APK3_Wind ()
 // vr_arena_perks_test.qc:462
 void VR_APK3_Quart ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Quart);
+	QCPP_FN (VR_APK3_Quart);
 	G->ar_mgr.set (&qfields::ark_taken, qk::ARK_QUART);
 	G->ark_t_p.set (&qfields::items, qk::IT_SHOTGUN);
 	qc::VR_AmmoUtil_SetAmmoCountByAmmoId (G->ark_t_p, qk::AID_SHELLS, 10.0f);
@@ -860,8 +836,7 @@ void VR_APK3_Quart ()
 // vr_arena_perks_test.qc:485
 void VR_APK3_Spoils ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Spoils);
+	QCPP_FN (VR_APK3_Spoils);
 	G->ar_mgr.set (&qfields::ark_taken, qk::ARK_SPOIL);
 	float gun0 = qbi::cvar_hget (G->cvarh_vr_arena_gun_max);
 	bi::cvar_set (qstr::vr_arena_gun_max, qstr::n24);
@@ -877,8 +852,7 @@ void VR_APK3_Spoils ()
 // vr_arena_perks_test.qc:501
 float VR_APK_CountEnts ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK_CountEnts);
+	QCPP_FN (VR_APK_CountEnts);
 	float n = 0.0f;
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
@@ -892,8 +866,7 @@ float VR_APK_CountEnts ()
 // vr_arena_perks_test.qc:509
 void VR_APK3_NoField ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_NoField);
+	QCPP_FN (VR_APK3_NoField);
 	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	qc::VR_ARK_CloseOffer ();
 	float ents0 = qc::VR_APK_CountEnts ();
@@ -911,8 +884,7 @@ void VR_APK3_NoField ()
 // vr_arena_perks_test.qc:525
 void VR_APK3_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Begin);
+	QCPP_FN (VR_APK3_Begin);
 	if (!G->ar_mgr)
 	{
 		qc::VR_APK_Check (0.0f, qstr::the_arena_s_director_is_not);
@@ -937,8 +909,7 @@ void VR_APK3_Begin ()
 // vr_arena_perks_test.qc:549
 void VR_APK3_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK3_Frame);
+	QCPP_FN (VR_APK3_Frame);
 	if (G->ark_t_step == 1.0f)
 	{
 		if (G->time < G->ark_t_quad_at)
@@ -993,8 +964,7 @@ void VR_APK3_Frame ()
 // vr_arena_perks_test.qc:576
 float VR_APK4_KillOne ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK4_KillOne);
+	QCPP_FN (VR_APK4_KillOne);
 	int p = qc::VR_PlayerAlive ().ofs ();
 	if (p == G->world.ofs ())
 	{
@@ -1017,8 +987,7 @@ float VR_APK4_KillOne ()
 // vr_arena_perks_test.qc:591
 void VR_APK4_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK4_Begin);
+	QCPP_FN (VR_APK4_Begin);
 	if (!G->ar_mgr)
 	{
 		qc::VR_APK_Check (0.0f, qstr::the_arena_s_director_is_not);
@@ -1043,8 +1012,7 @@ void VR_APK4_Begin ()
 // vr_arena_perks_test.qc:611
 void VR_APK4_OfferChecks ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK4_OfferChecks);
+	QCPP_FN (VR_APK4_OfferChecks);
 	float boss = qbi::cvar_hget (G->cvarh_vr_arena_boss_every);
 	qc::VR_APK_Check (float (G->ar_wave >= boss), qstr::the_run_reached_its_first_boss);
 	qc::VR_APK_Check (qc::VR_ARENA_IsBossWave (E (G->ar_mgr)->ark_offer_wave), qstr::the_offer_came_from_a_boss);
@@ -1078,8 +1046,7 @@ void VR_APK4_OfferChecks ()
 // vr_arena_perks_test.qc:640
 void VR_APK4_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK4_Frame);
+	QCPP_FN (VR_APK4_Frame);
 	if (G->ark_t_step == 1.0f)
 	{
 		qc::VR_APK4_KillOne ();
@@ -1095,8 +1062,7 @@ void VR_APK4_Frame ()
 // vr_arena_perks_test.qc:672
 void VR_APK5_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK5_Begin);
+	QCPP_FN (VR_APK5_Begin);
 	if (!G->ar_mgr)
 	{
 		qc::VR_APK_Check (0.0f, qstr::the_arena_s_director_is_not_2);
@@ -1126,8 +1092,7 @@ void VR_APK5_Begin ()
 // vr_arena_perks_test.qc:699
 float VR_APK5_Still ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK5_Still);
+	QCPP_FN (VR_APK5_Still);
 	if (G->ar_wave != G->ark_t5_wave)
 	{
 		return 0.0f;
@@ -1150,8 +1115,7 @@ float VR_APK5_Still ()
 // vr_arena_perks_test.qc:708
 void VR_APK5_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_APK5_Frame);
+	QCPP_FN (VR_APK5_Frame);
 	float t0;
 	// the boss wave's foes brought down until its clear's cards are up
 	if (G->ark_t_step == 1.0f)
@@ -1279,8 +1243,7 @@ void VR_APK5_Frame ()
 // vr_arena_perks_test.qc:792
 void VR_ARENA_PERKS_Test_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_PERKS_Test_Frame);
+	QCPP_FN (VR_ARENA_PERKS_Test_Frame);
 	float c = qbi::cvar_hget (G->cvarh_vr_arena_perks_test);
 	if (c == 0.0f)
 	{

@@ -57,8 +57,7 @@ namespace qc
 // vr_mg_world.qc:19
 void MG_func_explode_detonate ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_explode_detonate);
+	QCPP_FN (MG_func_explode_detonate);
 	// VR: + its origin: a loose prop's (vr_explobox_physics: its box round its origin, which moves; fixed: 0).
 	glm::vec3 pos = E (G->self)->origin + E (G->self)->mins + (E (G->self)->size * 0.5f);
 	qc::VR_Carry_Forget (G->self); // (blown up in a hand, as id1's barrel_explode)
@@ -81,8 +80,7 @@ void MG_func_explode_detonate ()
 // vr_mg_world.qc:38
 void MG_func_explode_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_explode_die);
+	QCPP_FN (MG_func_explode_die);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::think, game::Fn (fnum::MG_func_explode_detonate));
 	// VR: a loose prop (MOVETYPE_TOSS: vr_explobox_physics) thinks on the level's clock; only a pusher has an ltime.
@@ -96,8 +94,7 @@ Custom exploding box
 // vr_mg_world.qc:50
 void func_explode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_explode);
+	QCPP_FN (func_explode);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
@@ -134,8 +131,7 @@ void func_explode (Ent self)
 // vr_mg_world.qc:68
 void MG_func_hurt_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_hurt_touch);
+	QCPP_FN (MG_func_hurt_touch);
 	if (!QI (E (G->self)->state))
 	{
 		return;
@@ -172,8 +168,7 @@ void MG_func_hurt_use (Ent self)
 // vr_mg_world.qc:85
 void MG_func_hurt_tick (float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_hurt_tick);
+	QCPP_FN (MG_func_hurt_tick);
 	float t4 = F (80529); // (read before written on a path: the VM's slot)
 	if (!E (G->self)->state || (E (G->self)->attack_finished > G->time))
 	{
@@ -224,8 +219,7 @@ Hurts alive things when they touch it
 // vr_mg_world.qc:107
 void func_hurt (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_hurt);
+	QCPP_FN (func_hurt);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
@@ -257,8 +251,7 @@ void func_hurt (Ent self)
 // vr_mg_world.qc:130
 void ambient_generic (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_generic);
+	QCPP_FN (ambient_generic);
 	if (QCPP_SEQ (self->noise, qstr::empty))
 	{
 		bi::dprint (qstr::ambient_generic_with_no_noise_removing);

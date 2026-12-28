@@ -129,7 +129,6 @@ constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
 constexpr game::StrImm was_eviscerated_by_a_fiend {76052}; // "was eviscerated by a Fiend"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -164,8 +163,7 @@ static void cu_demon1_run6_act (Ent)
 // copper/cu_m_demon.qc:126
 void cu_demon1_pain (Ent self, Ent, float cu_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_demon1_pain);
+	QCPP_FN (cu_demon1_pain);
 	if (self->touch == game::Fn (fnum::cu_Demon_JumpTouch))
 	{
 		return;
@@ -187,8 +185,7 @@ void cu_demon1_pain (Ent self, Ent, float cu_damage)
 // copper/cu_m_demon.qc:155
 void cu_demon_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_demon_die);
+	QCPP_FN (cu_demon_die);
 	if (self->health < -80.0f)
 	{
 		qc::cu_Gib (self, qstr::progs_h_demon_mdl, self->health);
@@ -226,8 +223,7 @@ static void cu_demon1_jump10_act (Ent self)
 // copper/cu_m_demon.qc:204
 void cu_demon1_airthink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_demon1_airthink);
+	QCPP_FN (cu_demon1_airthink);
 	game::self ().set (&qfields::think, game::Fn (fnum::cu_demon1_airthink));
 	QSETF (G->self, fld::nextthink, 816462, G->time + 0.100000001f);
 	if (G->time >= E (G->self)->cu_lifetime_finished)
@@ -246,8 +242,7 @@ void cu_demon1_airthink ()
 // copper/cu_m_demon.qc:224
 void cu_Demon_JumpTouchGround (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Demon_JumpTouchGround);
+	QCPP_FN (cu_Demon_JumpTouchGround);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_ONGROUND)))
 	{
 		return;
@@ -271,8 +266,7 @@ void cu_Demon_JumpTouchGround (Ent self)
 // copper/cu_m_demon.qc:249
 void cu_Demon_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Demon_JumpTouch);
+	QCPP_FN (cu_Demon_JumpTouch);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;
@@ -302,8 +296,7 @@ void cu_Demon_JumpTouch ()
 // copper/cu_m_demon.qc:277
 void cu_Demon_Jump (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Demon_Jump);
+	QCPP_FN (cu_Demon_Jump);
 	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, qk::cu_DEMON_LEAP_VEL);
@@ -322,8 +315,7 @@ void cu_Demon_Jump (Ent self)
 // copper/cu_m_demon.qc:304
 float cu_Demon_JumpSweep (Ent self, glm::vec3 cu_attack, float cu_ang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Demon_JumpSweep);
+	QCPP_FN (cu_Demon_JumpSweep);
 	float cu_headfails = F (77484); // (read before written on a path: the VM's slot)
 	float cu_stepfails = F (77485); // (read before written on a path: the VM's slot)
 	float cu_sweepdist = 160.0f;
@@ -390,8 +382,7 @@ float cu_Demon_JumpSweep (Ent self, glm::vec3 cu_attack, float cu_ang)
 // copper/cu_m_demon.qc:358
 float cu_CheckDemonJumpClearance (Ent self, glm::vec3 cu_attack)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CheckDemonJumpClearance);
+	QCPP_FN (cu_CheckDemonJumpClearance);
 	cu_attack.z = 0.0f;
 	cu_attack = qbi::normalize (cu_attack);
 	float cu_try = qc::cu_Demon_JumpSweep (self, cu_attack, self->height);
@@ -435,8 +426,7 @@ float cu_CheckDemonJumpClearance (Ent self, glm::vec3 cu_attack)
 // copper/cu_m_demon.qc:404
 float cu_CheckDemonJump (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CheckDemonJump);
+	QCPP_FN (cu_CheckDemonJump);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_ONGROUND)))
 	{
 		return 0.0f;
@@ -530,8 +520,7 @@ static void cu_demon1_atta15_act (Ent)
 // copper/cu_m_demon.qc:504
 float cu_CheckDemonMelee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CheckDemonMelee);
+	QCPP_FN (cu_CheckDemonMelee);
 	// is dead
 	bool t0 = !qc::cu_alive (self->enemy);
 	// can't reach
@@ -548,8 +537,7 @@ float cu_CheckDemonMelee (Ent self)
 // copper/cu_m_demon.qc:514
 void cu_Demon_Melee (float cu_side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Demon_Melee);
+	QCPP_FN (cu_Demon_Melee);
 	qc::cu_ai_face (game::self ());
 	// allow a little closing
 	bi::walkmove (E (G->self)->ideal_yaw, 12.0f);
@@ -572,8 +560,7 @@ void cu_Demon_Melee (float cu_side)
 // copper/cu_m_demon.qc:539
 float cu_DemonCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DemonCheckAttack);
+	QCPP_FN (cu_DemonCheckAttack);
 	if (G->time < self->cu_attack_finished)
 	{
 		return 0.0f;
@@ -600,8 +587,7 @@ float cu_DemonCheckAttack (Ent self)
 // copper/cu_m_demon.qc:568
 void cu_monster_demon_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_demon_spawn);
+	QCPP_FN (cu_monster_demon_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_demon1);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_demon_mdl);
@@ -627,8 +613,7 @@ void cu_monster_demon_spawn ()
 // copper/cu_m_demon.qc:598
 void cu_monster_demon_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_demon_spawner);
+	QCPP_FN (cu_monster_demon_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_demon_spawn));
 }
 
@@ -650,8 +635,7 @@ Keys:
 // copper/cu_m_demon.qc:619
 void cu_monster_demon1 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_demon1);
+	QCPP_FN (cu_monster_demon1);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

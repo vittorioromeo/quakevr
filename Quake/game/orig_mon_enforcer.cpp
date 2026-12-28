@@ -174,7 +174,6 @@ constexpr game::StrImm shot_a_laser_met_s_health {61956}; // "shot: a laser met 
 constexpr game::StrImm the_world {55813}; // "the world"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -184,8 +183,7 @@ namespace qc
 // orig_mon_enforcer.qc:45
 void Laser_Touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Laser_Touch);
+	QCPP_FN (Laser_Touch);
 	float ternary;
 	int ternary_77504;
 	if (qc::VR_OwnerSpared (game::self (), G->other) != 0.0f)
@@ -246,8 +244,7 @@ void Laser_Touch ()
 // orig_mon_enforcer.qc:89
 Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, float fixedSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LaunchLaser);
+	QCPP_FN (LaunchLaser);
 	if (QCPP_SEQ (self->classname, qstr::monster_enforcer))
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
@@ -287,8 +284,7 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, float fixedSpeed)
 // orig_mon_enforcer.qc:132
 void enforcer_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::enforcer_fire);
+	QCPP_FN (enforcer_fire);
 	// QVR: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::enforcer_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -339,8 +335,7 @@ static void enf_run1_act (Ent)
 // orig_mon_enforcer.qc:256
 void enf_pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::enf_pain);
+	QCPP_FN (enf_pain);
 	float r = qbi::random ();
 	if (self->pain_finished > G->time)
 	{
@@ -384,8 +379,7 @@ void enf_pain (Ent self, Ent, float damage)
 // orig_mon_enforcer.qc:296
 void EnforcerDrop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::EnforcerDrop);
+	QCPP_FN (EnforcerDrop);
 	const Ent self = game::self ();
 	int entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -432,8 +426,7 @@ void EnforcerDrop ()
 // orig_mon_enforcer.qc:355
 void enf_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::enf_die);
+	QCPP_FN (enf_die);
 	const Ent self = game::self ();
 	if (!QI (qc::VR_AG_Dying ()))
 	{
@@ -464,8 +457,7 @@ void enf_die ()
 // orig_mon_enforcer.qc:388
 void monster_enforcer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_enforcer);
+	QCPP_FN (monster_enforcer);
 	if (qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f)
 	{
 		return;

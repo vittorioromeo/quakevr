@@ -57,8 +57,7 @@ namespace qc
 // ad/ad_mon_ogrextra.qc:19
 void ad_ogre_flappyfish (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ogre_flappyfish);
+	QCPP_FN (ad_ogre_flappyfish);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -83,8 +82,7 @@ void ad_ogre_flappyfish (Ent self)
 // ad/ad_mon_ogrextra.qc:43
 void ad_ogre_catchfish (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ogre_catchfish);
+	QCPP_FN (ad_ogre_catchfish);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -112,8 +110,7 @@ void ad_ogre_catchfish (Ent self)
 // ad/ad_mon_ogrextra.qc:67
 void ad_ogre_fishing (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ogre_fishing);
+	QCPP_FN (ad_ogre_fishing);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -197,8 +194,7 @@ void ad_ogre_fishdie ()
 // ad/ad_mon_ogrextra.qc:132
 void ad_ogre_fishsetup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ogre_fishsetup);
+	QCPP_FN (ad_ogre_fishsetup);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
 		// Wait to get into position
@@ -252,8 +248,7 @@ void ad_ogre_fishsetup (Ent self)
 // ad/ad_mon_ogrextra.qc:180
 void ad_monster_ogre_fishing ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_ogre_fishing);
+	QCPP_FN (ad_monster_ogre_fishing);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -377,8 +372,7 @@ void ad_monster_ogre_fishing ()
 // ad/ad_mon_ogrextra.qc:269
 void ad_monster_ogre_fishing_ghost ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_ogre_fishing_ghost);
+	QCPP_FN (ad_monster_ogre_fishing_ghost);
 	const Ent self = game::self ();
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_GHOST_ONLY));
 	self.set (&qfields::ad_nomonstercount, 1.0f);

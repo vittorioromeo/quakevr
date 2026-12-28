@@ -214,7 +214,6 @@ constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
 constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -224,8 +223,7 @@ namespace qc
 // orig_mon_ogre.qc:56
 void OgreGrenadeExplode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::OgreGrenadeExplode);
+	QCPP_FN (OgreGrenadeExplode);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 40.0f, G->world);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -241,8 +239,7 @@ void OgreGrenadeExplode ()
 // orig_mon_ogre.qc:72
 void OgreGrenadeTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::OgreGrenadeTouch);
+	QCPP_FN (OgreGrenadeTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		// don't explode on owner
@@ -266,8 +263,7 @@ void OgreGrenadeTouch ()
 // orig_mon_ogre.qc:93
 void OgreGrenadeAim (Ent self, Ent missile, glm::vec3 from)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::OgreGrenadeAim);
+	QCPP_FN (OgreGrenadeAim);
 	float speeeed, zmul;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	glm::vec3 trajectory = QV (OFS_RETURN) - from;
@@ -323,8 +319,7 @@ void OgreGrenadeAim (Ent self, Ent missile, glm::vec3 from)
 // orig_mon_ogre.qc:147
 void OgreFireGrenade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::OgreFireGrenade);
+	QCPP_FN (OgreFireGrenade);
 	// (VR: an armed one's leave its launcher's muzzle, VR_AGR_NativeShot; any other's its middle, as id's)
 	const glm::vec3 from = G->vr_agr_native_fire != 0.0f && qvne (G->vr_agr_native_from, glm::vec3 (0.0f))
 	                           ? G->vr_agr_native_from
@@ -387,8 +382,7 @@ void OgreFireGrenade (Ent self)
 // orig_mon_ogre.qc:215
 void chainsaw (float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::chainsaw);
+	QCPP_FN (chainsaw);
 	[[maybe_unused]] glm::vec3 delta;
 	if (!E (G->self)->enemy)
 	{
@@ -607,8 +601,7 @@ static void ogre_nail4_act (Ent self)
 // orig_mon_ogre.qc:421
 void ogre_pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_pain);
+	QCPP_FN (ogre_pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -655,8 +648,7 @@ void ogre_pain (Ent self, Ent, float damage)
 // orig_mon_ogre.qc:466
 void OgreDrop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::OgreDrop);
+	QCPP_FN (OgreDrop);
 	const Ent self = game::self ();
 	if (qc::VR_AG_SoldierDrop (self) != 0.0f)
 	{
@@ -740,8 +732,7 @@ static void ogre_bdie3_act (Ent self)
 // orig_mon_ogre.qc:540
 void ogre_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_die);
+	QCPP_FN (ogre_die);
 	const Ent self = game::self ();
 	if (qc::VR_AG_Dying () == 0.0f) // (VR: an armed one drops what it holds)
 	{
@@ -771,8 +762,7 @@ void ogre_die ()
 // orig_mon_ogre.qc:568
 void ogre_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_melee);
+	QCPP_FN (ogre_melee);
 	if (qbi::random () > 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ogre_smash1), self);
@@ -784,8 +774,7 @@ void ogre_melee (Ent self)
 // orig_mon_ogre.qc:576
 void monster_ogre_precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_ogre_precache);
+	QCPP_FN (monster_ogre_precache);
 	bi::precache_model (qstr::progs_ogre_mdl);
 	bi::precache_model (qstr::progs_ogre_mdl);
 	bi::precache_model (qstr::progs_h_ogre_mdl);
@@ -802,8 +791,7 @@ void monster_ogre_precache ()
 // orig_mon_ogre.qc:599
 void monster_ogre_real (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_ogre_real);
+	QCPP_FN (monster_ogre_real);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -865,8 +853,7 @@ Normal: use the original skin and fire normal grenades.
 // orig_mon_ogre.qc:662
 void monster_ogre (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_ogre);
+	QCPP_FN (monster_ogre);
 	if (qc::VR_AKN_Replace () != 0.0f)
 	{
 		return; // VR: its armed version, its chainsaw and its launcher in its hands (vr_agogre: vr_armedrepl.cpp)

@@ -101,7 +101,6 @@ constexpr game::StrImm sound_eel_eelc5_wav {62372}; // "sound/eel/eelc5.wav"
 constexpr game::StrImm sound_eel_epain3_wav {62373}; // "sound/eel/epain3.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -111,8 +110,7 @@ namespace qc
 // rogue_eel.qc:11
 void eel_pitch_change ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_pitch_change);
+	QCPP_FN (eel_pitch_change);
 	if (bi::pointcontents (E (G->self)->origin) != qk::CONTENT_WATER)
 	{
 		bi::droptofloor ();
@@ -167,8 +165,7 @@ static void eel_run1_act (Ent)
 // rogue_eel.qc:73
 void eel_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_melee);
+	QCPP_FN (eel_melee);
 	float attackOK = 1.0f;
 	bi::traceline (E (G->self)->origin, E (E (G->self)->enemy)->origin, 0.0f, G->self);
 	if (G->trace_ent != E (G->self)->enemy)
@@ -225,8 +222,7 @@ static void eel_death1_act (Ent self)
 // rogue_eel.qc:145
 void eel_death (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_death);
+	QCPP_FN (eel_death);
 	self.set (&qfields::flags, self->flags + qk::FL_SWIM);
 	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	if (self->health < -12.0f)
@@ -245,8 +241,7 @@ void eel_death (Ent self)
 // rogue_eel.qc:167
 void eel_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::eel_pain);
+	QCPP_FN (eel_pain);
 	game::playFrame (game::Fn (fnum::eel_pain1), self);
 }
 
@@ -269,8 +264,7 @@ static void eel_pain1_act (Ent self)
 // rogue_eel.qc:190
 void monster_eel (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_eel);
+	QCPP_FN (monster_eel);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/eel2.mdl", "progs/eelgib.mdl", "sound/eel/eactive1.wav", "sound/eel/eatt1.wav") && VR_Has4("sound/eel/edie3r.wav", "soun
 	float t0 = qc::VR_Has4 (qstr::progs_eel2_mdl, qstr::progs_eelgib_mdl, qstr::sound_eel_eactive1_wav, qstr::sound_eel_eatt1_wav);
 	if (t0 != 0.0f)

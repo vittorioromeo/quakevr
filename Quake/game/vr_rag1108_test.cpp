@@ -95,7 +95,6 @@ constexpr game::StrImm vr_ragdoll_active_getup {52846}; // "vr_ragdoll_active_ge
 constexpr game::StrImm vr_wornpack {58772}; // "vr_wornpack"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -252,8 +251,7 @@ void VR_R18_OgreFitFrame (Ent)
 // vr_rag1108_test.qc:27
 float VR_R18_Left (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_Left);
+	QCPP_FN (VR_R18_Left);
 	float n = 0.0f;
 	int k = bi::find (G->world, fld::classname, qstr::vr_wornpack).ofs ();
 	while (frame.turn () && k)
@@ -288,8 +286,7 @@ float VR_R18_Left (Ent g_)
 // vr_rag1108_test.qc:45
 Ent VR_R18_Tank (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_Tank);
+	QCPP_FN (VR_R18_Tank);
 	int t = bi::find (G->world, fld::classname, qstr::vr_fueltank_worn).ofs ();
 	while (frame.turn () && t)
 	{
@@ -305,8 +302,7 @@ Ent VR_R18_Tank (Ent g_)
 // vr_rag1108_test.qc:54
 void VR_R18_RemoveBegin (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_RemoveBegin);
+	QCPP_FN (VR_R18_RemoveBegin);
 	qc::VR_Test_Begin (qstr::rag1108rm);
 	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, WID_ADPYRO, -50.0f, 140.0f, 1.0f);
 	G->vr_r18_b = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, WID_SHOTGUN, 50.0f, 140.0f, 1.0f);
@@ -318,8 +314,7 @@ void VR_R18_RemoveBegin (Ent p)
 // vr_rag1108_test.qc:64
 void VR_R18_RemoveFrame (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_RemoveFrame);
+	QCPP_FN (VR_R18_RemoveFrame);
 	float t0;
 	G->vr_r18_frames = G->vr_r18_frames + 1.0f;
 	if (G->vr_r18_state == 10.0f)
@@ -429,8 +424,7 @@ void VR_R18_RemoveFrame (Ent p)
 // vr_rag1108_test.qc:151
 void VR_R18_TankBegin (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_TankBegin);
+	QCPP_FN (VR_R18_TankBegin);
 	qc::VR_Test_Begin (qstr::rag1108tank);
 	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, WID_ADPYRO, -100.0f, 150.0f, 1.0f);
 	G->vr_r18_b = qc::VR_WPT_SpawnKind (p, qk::VR_AM_KNIGHT, WID_ADPYRO, -50.0f, 150.0f, 1.0f);
@@ -444,8 +438,7 @@ void VR_R18_TankBegin (Ent p)
 // vr_rag1108_test.qc:164
 void VR_R18_TankCheck (Ent g_, Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_TankCheck);
+	QCPP_FN (VR_R18_TankCheck);
 	int t1 = I (87690); // (read before written on a path: the VM's slot)
 	int t = qc::VR_R18_Tank (g_).ofs ();
 	if (!t)
@@ -485,8 +478,7 @@ void VR_R18_TankCheck (Ent g_, Str what)
 // vr_rag1108_test.qc:182
 void VR_R18_TankFrame (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_TankFrame);
+	QCPP_FN (VR_R18_TankFrame);
 	int t90, t91, t92;
 	G->vr_r18_frames = G->vr_r18_frames + 1.0f;
 	if (G->vr_r18_state == 20.0f)
@@ -573,8 +565,7 @@ void VR_R18_TankFrame (Ent)
 // vr_rag1108_test.qc:215
 Ent VR_R18_Corpse (Ent p, float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_Corpse);
+	QCPP_FN (VR_R18_Corpse);
 	// (killed whole once it has started: VR_R18_GibFrame)
 	return qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, -1.0f, side, 120.0f, 0.0f);
 }
@@ -582,8 +573,7 @@ Ent VR_R18_Corpse (Ent p, float side)
 // vr_rag1108_test.qc:221
 void VR_R18_Hit (Ent p, Ent g_, float d, float blast)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_Hit);
+	QCPP_FN (VR_R18_Hit);
 	float ternary;
 	if (blast != 0.0f)
 	{
@@ -601,8 +591,7 @@ void VR_R18_Hit (Ent p, Ent g_, float d, float blast)
 // vr_rag1108_test.qc:228
 void VR_R18_GibBegin (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_GibBegin);
+	QCPP_FN (VR_R18_GibBegin);
 	qc::VR_Test_Begin (qstr::rag1108gib);
 	bi::cvar_set (qstr::vr_corpse_gib_overkill, qstr::n50);
 	bi::cvar_set (qstr::vr_corpse_gib_hit_min, qstr::n35);
@@ -616,8 +605,7 @@ void VR_R18_GibBegin (Ent p)
 // vr_rag1108_test.qc:240
 void VR_R18_GibFrame (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_GibFrame);
+	QCPP_FN (VR_R18_GibFrame);
 	G->vr_r18_frames = G->vr_r18_frames + 1.0f;
 	if (G->vr_r18_frames == 5.0f)
 	{
@@ -697,8 +685,7 @@ void VR_R18_GibFrame (Ent p)
 // vr_rag1108_test.qc:298
 void VR_R18_Shove (Ent p, Ent g_, float hand, float push)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_Shove);
+	QCPP_FN (VR_R18_Shove);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	const SelfScope selfScope (p);
 	qc::VR_Bash_Hit (g_, E (g_)->origin + glm::vec3 (0.0f, 0.0f, 16.0f), G->v_forward, qk::QVR_HITKIND_SHOVE, hand, 0.0f, push);
@@ -707,8 +694,7 @@ void VR_R18_Shove (Ent p, Ent g_, float hand, float push)
 // vr_rag1108_test.qc:307
 void VR_R18_ShoveBegin (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_ShoveBegin);
+	QCPP_FN (VR_R18_ShoveBegin);
 	qc::VR_Test_Begin (qstr::rag1108shove);
 	G->vr_r18_old = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_getup);
 	bi::cvar_set (qstr::vr_ragdoll_active_getup, qstr::n1);
@@ -721,8 +707,7 @@ void VR_R18_ShoveBegin (Ent p)
 // vr_rag1108_test.qc:318
 void VR_R18_ShoveFrame (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_R18_ShoveFrame);
+	QCPP_FN (VR_R18_ShoveFrame);
 	float t0;
 	G->vr_r18_frames = G->vr_r18_frames + 1.0f;
 	int g_ = G->vr_r18_a.ofs ();
@@ -833,8 +818,7 @@ void VR_R18_ShoveFrame (Ent p)
 // vr_rag1108_test.qc:410
 void VR_Rag1108_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rag1108_TestFrame);
+	QCPP_FN (VR_Rag1108_TestFrame);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
 	{

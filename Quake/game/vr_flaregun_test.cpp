@@ -143,7 +143,6 @@ constexpr game::StrImm vr_mock_hand_main_0_15 {75306}; // "vr_mock_hand main 0.1
 constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -156,8 +155,7 @@ namespace qc
 // vr_flaregun_test.qc:40
 void VR_FLT_Check (float ok, Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Check);
+	QCPP_FN (VR_FLT_Check);
 	int ternary, ternary_77502;
 	qc::VR_Test_Count (ok);
 	if (G->vr_flt_mode == 5.0f)
@@ -182,8 +180,7 @@ void VR_FLT_Check (float ok, Str what)
 // vr_flaregun_test.qc:45
 void VR_FLT_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Next);
+	QCPP_FN (VR_FLT_Next);
 	// void() VR_FLT_Next = { vr_flt_step++; vr_flt_frames = 0; };
 	G->vr_flt_step = G->vr_flt_step + 1.0f;
 	G->vr_flt_frames = 0.0f;
@@ -192,8 +189,7 @@ void VR_FLT_Next ()
 // vr_flaregun_test.qc:50
 void VR_FLT_Trigger (float xOn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Trigger);
+	QCPP_FN (VR_FLT_Trigger);
 	float ternary;
 	int ternary_77501;
 	if (xOn != 0.0f)
@@ -223,8 +219,7 @@ void VR_FLT_Trigger (float xOn)
 // vr_flaregun_test.qc:61
 void VR_FLT_ClearFlares ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_ClearFlares);
+	QCPP_FN (VR_FLT_ClearFlares);
 	int f = bi::find (G->world, fld::classname, qstr::vr_flare).ofs ();
 	while (frame.turn () && f)
 	{
@@ -238,8 +233,7 @@ void VR_FLT_ClearFlares ()
 // vr_flaregun_test.qc:73
 void VR_FLT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_End);
+	QCPP_FN (VR_FLT_End);
 	qc::VR_FLT_Trigger (0.0f);
 	qc::VR_FLT_ClearFlares ();
 	qc::VR_NPT_Freeze (0.0f);
@@ -261,8 +255,7 @@ void VR_FLT_End ()
 // vr_flaregun_test.qc:90
 glm::vec3 VR_FLT_Ahead (float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Ahead);
+	QCPP_FN (VR_FLT_Ahead);
 	float ternary;
 	int p = G->vr_flt_player.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
@@ -283,8 +276,7 @@ glm::vec3 VR_FLT_Ahead (float xDist)
 // vr_flaregun_test.qc:101
 Ent VR_FLT_FlareAt (glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_FlareAt);
+	QCPP_FN (VR_FLT_FlareAt);
 	int f;
 	{
 		const SelfScope selfScope (G->vr_flt_player);
@@ -301,8 +293,7 @@ Ent VR_FLT_FlareAt (glm::vec3 xAt)
 // vr_flaregun_test.qc:114
 void VR_FLT_Give (float req)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Give);
+	QCPP_FN (VR_FLT_Give);
 	int p = G->vr_flt_player.ofs ();
 	const SelfScope selfScope {Ent (p)};
 	if ((req == 2.0f) || (req == 3.0f))
@@ -338,8 +329,7 @@ void VR_FLT_Give (float req)
 // vr_flaregun_test.qc:148
 void VR_FLT_Scene ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Scene);
+	QCPP_FN (VR_FLT_Scene);
 	int p = G->vr_flt_player.ofs ();
 	qc::VR_FLT_Give (2.0f);
 	bi::cvar_set (qstr::vr_flare_stick_time, qstr::n600);
@@ -378,8 +368,7 @@ void VR_FLT_Scene ()
 // vr_flaregun_test.qc:176
 void VR_FLC_List (Str xWhen)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLC_List);
+	QCPP_FN (VR_FLC_List);
 	G->vr_flc_hash = 0.0f;
 	G->vr_flc_far = 0.0f;
 	G->vr_flc_n = 0.0f;
@@ -422,8 +411,7 @@ void VR_FLC_List (Str xWhen)
 // vr_flaregun_test.qc:214
 Ent VR_FLC_CrateUnder (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLC_CrateUnder);
+	QCPP_FN (VR_FLC_CrateUnder);
 	RadiusList inRange (E (e)->origin, 64.0f);
 	int c = inRange.next ();
 	while (frame.turn () && c)
@@ -444,8 +432,7 @@ Ent VR_FLC_CrateUnder (Ent e)
 // vr_flaregun_test.qc:229
 void VR_FLC_Tops (float xSettled)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLC_Tops);
+	QCPP_FN (VR_FLC_Tops);
 	float t1 = F (77509); // (read before written on a path: the VM's slot)
 	float t0;
 	float i = 0.0f;
@@ -547,8 +534,7 @@ void VR_FLC_Tops (float xSettled)
 // vr_flaregun_test.qc:283
 void VR_FLC_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLC_Frame);
+	QCPP_FN (VR_FLC_Frame);
 	int ternary, ternary_77503;
 	G->vr_flc_frames = G->vr_flc_frames + 1.0f;
 	float req = qbi::cvar_hget (G->cvarh_vr_flare_test);
@@ -606,8 +592,7 @@ void VR_FLC_Frame ()
 // vr_flaregun_test.qc:324
 void VR_FLM_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLM_Frame);
+	QCPP_FN (VR_FLM_Frame);
 	float t0;
 	int p = G->vr_flt_player.ofs ();
 	float s = G->vr_flt_step;
@@ -678,8 +663,7 @@ void VR_FLM_Frame (Ent self)
 // vr_flaregun_test.qc:381
 void VR_FLT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FLT_Frame);
+	QCPP_FN (VR_FLT_Frame);
 	float t1 = F (77562); // (read before written on a path: the VM's slot)
 	float t2 = F (87829); // (read before written on a path: the VM's slot)
 	float s, best, k, lasted, room, sp, sank, lasted7, ternary_77534, main_, n0, n1, n2, sk1, sk2, draws, dead, t0;
@@ -1489,8 +1473,7 @@ s777039:
 // vr_flaregun_test.qc:718
 void VR_FlareGun_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlareGun_TestFrame);
+	QCPP_FN (VR_FlareGun_TestFrame);
 	int ternary;
 	float req = qbi::cvar_hget (G->cvarh_vr_flare_test);
 	if ((req == 7.0f) || (req == 8.0f) || (req == 10.0f))

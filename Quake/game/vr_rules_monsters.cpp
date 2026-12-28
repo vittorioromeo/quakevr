@@ -33,7 +33,6 @@ constexpr game::StrImm th_walk {70393}; // " th_walk"
 constexpr game::StrImm vr_rules_qc_error_s_at {70396}; // "VR_Rules: QC error: %s at %v has no%s (its spawn function..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -44,8 +43,7 @@ namespace qc
 // vr_rules_monsters.qc:8
 void VR_SF_MonsterRunStart ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_MonsterRunStart);
+	QCPP_FN (VR_SF_MonsterRunStart);
 	int oldact = G->activator.ofs ();
 	G->activator = E (G->self)->MG_monster_activator;
 	QCALLD (E (G->self)->MG_monster_start);
@@ -59,8 +57,7 @@ void VR_SF_MonsterRunStart ()
 // vr_rules_monsters.qc:19
 void VR_SF_MonsterActivate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_MonsterActivate);
+	QCPP_FN (VR_SF_MonsterActivate);
 	qc::AD_SyncActivator ();
 	if (!QI (self->MG_deferred))
 	{
@@ -88,8 +85,7 @@ void VR_SF_MonsterActivate (Ent self)
 // vr_rules_monsters.qc:39
 float VR_Rules_MonsterThCheck (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rules_MonsterThCheck);
+	QCPP_FN (VR_Rules_MonsterThCheck);
 	int missing = qstr::empty.id ();
 	if (!E (e)->th_stand)
 	{
@@ -118,8 +114,7 @@ float VR_Rules_MonsterThCheck (Ent e)
 // vr_rules_monsters.qc:59
 float VR_Rules_PathCornerTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rules_PathCornerTouch);
+	QCPP_FN (VR_Rules_PathCornerTouch);
 	float t0 = !(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
 	if (!QI (t0))
 	{
@@ -136,8 +131,7 @@ float VR_Rules_PathCornerTouch ()
 // vr_rules_monsters.qc:71
 float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_MonsterPrepare);
+	QCPP_FN (VR_SF_MonsterPrepare);
 	qc::VR_Rules_MonsterThCheck (self);
 	// the ruleset's health for our vanilla monster (vr_rules_numbers.qc)
 	qc::VR_RN_MonsterNumbers (self);

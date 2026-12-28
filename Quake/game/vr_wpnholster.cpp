@@ -212,8 +212,7 @@ namespace qc
 // vr_wpnholster.qc:7
 float getHolsterWeapon (Ent self, float xHolster)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::getHolsterWeapon);
+	QCPP_FN (getHolsterWeapon);
 	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		return self->holsterweapon0;
@@ -245,8 +244,7 @@ float getHolsterWeapon (Ent self, float xHolster)
 // vr_wpnholster.qc:24
 void setHolsterWeapon (Ent self, float xHolster, float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setHolsterWeapon);
+	QCPP_FN (setHolsterWeapon);
 	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		self.set (&qfields::holsterweapon0, v);
@@ -283,8 +281,7 @@ void setHolsterWeapon (Ent self, float xHolster, float v)
 // vr_wpnholster.qc:44
 void setHolsterWeaponModel (Ent self, float xHolster, Str v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setHolsterWeaponModel);
+	QCPP_FN (setHolsterWeaponModel);
 	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		self.set (&qfields::holsterweaponmodel0, v);
@@ -321,8 +318,7 @@ void setHolsterWeaponModel (Ent self, float xHolster, Str v)
 // vr_wpnholster.qc:60
 float getHolsterWeaponFlags (Ent self, float xHolster)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::getHolsterWeaponFlags);
+	QCPP_FN (getHolsterWeaponFlags);
 	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		return self->holsterweaponflags0;
@@ -354,8 +350,7 @@ float getHolsterWeaponFlags (Ent self, float xHolster)
 // vr_wpnholster.qc:77
 void setHolsterWeaponFlags (Ent self, float xHolster, float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setHolsterWeaponFlags);
+	QCPP_FN (setHolsterWeaponFlags);
 	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		self.set (&qfields::holsterweaponflags0, v);
@@ -392,8 +387,7 @@ void setHolsterWeaponFlags (Ent self, float xHolster, float v)
 // vr_wpnholster.qc:97
 float isReloadHolsterHotspot (float xHotspot, float xWeapon, Ent xInst)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::isReloadHolsterHotspot);
+	QCPP_FN (isReloadHolsterHotspot);
 	// (the weapon's own override, else the global)
 	float mode = qc::VR_Reload_ModeOfInst (game::self (), xWeapon, xInst);
 	if (mode == qk::QVR_RELOADMODE_ALLHOLSTERS)
@@ -410,8 +404,7 @@ float isReloadHolsterHotspot (float xHotspot, float xWeapon, Ent xInst)
 // vr_wpnholster.qc:117
 void forcegrabbable_think_impl (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::forcegrabbable_think_impl);
+	QCPP_FN (forcegrabbable_think_impl);
 	float t0 = qc::VR_EnemyGun_DepletedSkipped (self);
 	if (!(t0 != 0.0f))
 	{
@@ -423,8 +416,7 @@ void forcegrabbable_think_impl (Ent self)
 // vr_wpnholster.qc:124
 void forcegrabbable_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::forcegrabbable_think);
+	QCPP_FN (forcegrabbable_think);
 	qc::forcegrabbable_think_impl (self);
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 }
@@ -432,8 +424,7 @@ void forcegrabbable_think (Ent self)
 // vr_wpnholster.qc:145
 void wpnthrow_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wpnthrow_think);
+	QCPP_FN (wpnthrow_think);
 	// (player11: held stuck in a body, or tugged at: it is in use, its time to vanish starts as it is let go of)
 	if (G->deathmatch != 0.0f && (qc::VR_Embed_Held (G->self) != 0.0f || qc::VR_AxeStick_Tugging (G->self) != 0.0f))
 		qc::SetThrownWeaponTimeout (G->self, G->time + 20.0f);
@@ -469,8 +460,7 @@ void wpnthrow_think ()
 // vr_wpnholster.qc:171
 void forcegrabbable_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::forcegrabbable_touch);
+	QCPP_FN (forcegrabbable_touch);
 	float finalDmg, adjDmg, wasAlive, t2;
 	int t1 = I (77513); // (read before written on a path: the VM's slot)
 	int ternary, ternary_77504, thrower, t0;
@@ -643,8 +633,7 @@ void forcegrabbable_touch ()
 // vr_wpnholster.qc:292
 void wpnthrow_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wpnthrow_touch);
+	QCPP_FN (wpnthrow_touch);
 	if (qc::VR_AxeStick_IsStuck (G->self) != 0.0f)
 	{
 		// stuck in something by its blade: bodies walking into it do nothing (vr_axestick.qc)
@@ -656,8 +645,7 @@ void wpnthrow_touch ()
 // vr_wpnholster.qc:303
 void wpnthrow_handtouch_impl (float xHand, int ent, int entPlayer, int xOutEntWeapon, int xOutEntWeaponFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wpnthrow_handtouch_impl);
+	QCPP_FN (wpnthrow_handtouch_impl);
 	int ternary_77513, ternary_77514;
 	if (E (ent)->vr_wpn_from.ofs () == entPlayer)
 	{
@@ -756,8 +744,7 @@ void wpnthrow_handtouch_impl (float xHand, int ent, int entPlayer, int xOutEntWe
 // vr_wpnholster.qc:372
 float wpnthrow_midair_catch (Ent ent, Ent entPlayer, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wpnthrow_midair_catch);
+	QCPP_FN (wpnthrow_midair_catch);
 	float window = qbi::cvar_hget (G->cvarh_vr_weapon_catch_window);
 	if (((window <= 0.0f) || (float)((int)E (ent)->flags & (int)qk::FL_ONGROUND) || (E (ent)->fg_state == 1.0f)) ||
 	    qbi::vlen (E (ent)->velocity) < 30.0f)
@@ -819,8 +806,7 @@ float wpnthrow_hand_takes (Ent ent, Ent entPlayer, float xHand)
 // vr_wpnholster.qc:396
 float wpnthrow_handtouch_ent_hand (Ent ent, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wpnthrow_handtouch_ent_hand);
+	QCPP_FN (wpnthrow_handtouch_ent_hand);
 	int entPlayer = E (ent)->handtouch_ent.ofs ();
 	// loosegun: the run's refusal (Melee Only: a gun is never taken in hand), the free hand (a busy hand catches no
 	// weapon), the grip's start (or a force grab's or mid-air catch) and the hand on the magazine are wpnthrow_hand_takes,
@@ -868,8 +854,7 @@ float wpnthrow_handtouch_ent_hand (Ent ent, float xHand)
 // vr_wpnholster.qc:444
 void wpnthrow_handtouch_ent (Ent entWpn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wpnthrow_handtouch_ent);
+	QCPP_FN (wpnthrow_handtouch_ent);
 	// if(wpnthrow_handtouch_ent_hand(entWpn, cVR_OffHand)) { return; }
 	if (qc::wpnthrow_handtouch_ent_hand (entWpn, 0.0f) != 0.0f)
 	{
@@ -884,8 +869,7 @@ void wpnthrow_handtouch_ent (Ent entWpn)
 // vr_wpnholster.qc:450
 void wpnthrow_handtouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wpnthrow_handtouch);
+	QCPP_FN (wpnthrow_handtouch);
 	if ((qbi::cvar_hget (G->cvarh_vr_debug_axestick) >= 2.0f) && qc::VR_AxeStick_IsStuck (G->self))
 	{
 		float t0 = qc::VRGetHandtouchHand (G->self);
@@ -899,8 +883,7 @@ void wpnthrow_handtouch ()
 // vr_wpnholster.qc:467
 Str VRGetHolsterName (float xHolster)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRGetHolsterName);
+	QCPP_FN (VRGetHolsterName);
 	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		return qstr::left_shoulder;
@@ -934,8 +917,7 @@ Str VRGetHolsterName (float xHolster)
 // vr_wpnholster.qc:483
 float VRIsHolsterHovered (Ent xEntPlayer, float xHolster)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRIsHolsterHovered);
+	QCPP_FN (VRIsHolsterHovered);
 	float t1 = QCPP_LOADF (xEntPlayer,
 	                       game::at (G->holsterhover,
 	                                 (xHolster - qk::QVR_HS_LEFT_SHOULDER_HOLSTER) - float (xHolster > 7.0f)));
@@ -945,8 +927,7 @@ float VRIsHolsterHovered (Ent xEntPlayer, float xHolster)
 // vr_wpnholster.qc:488
 void VRSetHolsterHovered (Ent xEntPlayer, float xHolster, float xValue)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRSetHolsterHovered);
+	QCPP_FN (VRSetHolsterHovered);
 	int t90 = game::at (G->holsterhover, (xHolster - qk::QVR_HS_LEFT_SHOULDER_HOLSTER) - float (xHolster > 7.0f));
 	QSETF (xEntPlayer, t90, 206669, xValue);
 }
@@ -954,8 +935,7 @@ void VRSetHolsterHovered (Ent xEntPlayer, float xHolster, float xValue)
 // vr_wpnholster.qc:493
 float VRIsHolsterPrevHovered (Ent xEntPlayer, float xHolster)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRIsHolsterPrevHovered);
+	QCPP_FN (VRIsHolsterPrevHovered);
 	float t1 = QCPP_LOADF (xEntPlayer,
 	                       game::at (G->holsterprevhover,
 	                                 (xHolster - qk::QVR_HS_LEFT_SHOULDER_HOLSTER) - float (xHolster > 7.0f)));
@@ -965,8 +945,7 @@ float VRIsHolsterPrevHovered (Ent xEntPlayer, float xHolster)
 // vr_wpnholster.qc:500
 void UpdateHolsterHover (Ent xEntPlayer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::UpdateHolsterHover);
+	QCPP_FN (UpdateHolsterHover);
 	QSETF (xEntPlayer, fld::holsterprevhover, 206679, E (xEntPlayer)->holsterhover_0_);
 	QSETF (xEntPlayer, I (g::holsterprevhover + 1), 206682, QCPP_LOADF (xEntPlayer, I (g::holsterhover + 1)));
 	QSETF (xEntPlayer, I (g::holsterprevhover + 2), 206685, QCPP_LOADF (xEntPlayer, I (g::holsterhover + 2)));
@@ -984,8 +963,7 @@ void UpdateHolsterHover (Ent xEntPlayer)
 // vr_wpnholster.qc:516
 void VRHolsterHaptic (Ent self, Ent xEntPlayer, float xHand, float xHolster)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRHolsterHaptic);
+	QCPP_FN (VRHolsterHaptic);
 	if (!QI (E (xEntPlayer)->ishuman))
 	{
 		return;
@@ -1016,8 +994,7 @@ void VRHolsterHaptic (Ent self, Ent xEntPlayer, float xHand, float xHolster)
 // vr_wpnholster.qc:545
 void VRHolsterHapticBuzz (Ent self, Ent xEntPlayer, float xHand, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRHolsterHapticBuzz);
+	QCPP_FN (VRHolsterHapticBuzz);
 	if (!QI (E (xEntPlayer)->ishuman))
 	{
 		return;
@@ -1098,8 +1075,7 @@ float GetThrownWeaponTimeout (Ent ent)
 // vr_wpnholster.qc:606
 void MakeGrabbable (Ent newmis)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MakeGrabbable);
+	QCPP_FN (MakeGrabbable);
 	newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	newmis.set (&qfields::solid, qk::SOLID_BBOX);
 	newmis.set (&qfields::throwhit, qk::QVR_THROWHIT_NEVER_HIT);
@@ -1111,8 +1087,7 @@ void MakeGrabbable (Ent newmis)
 // vr_wpnholster.qc:627
 void MakeThrown ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MakeThrown);
+	QCPP_FN (MakeThrown);
 	float xWeapon = F (OFS_PARM2);
 	float xWeaponFlags = F (OFS_PARM3);
 	float ternary;
@@ -1215,8 +1190,7 @@ glm::vec3 LegacyThrowVelocity (float xWeapon, glm::vec3 xThrowVel)
 // vr_wpnholster.qc:711
 glm::vec3 LegacyThrowSpin (glm::vec3 xThrowVel, glm::vec3 xAVel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LegacyThrowSpin);
+	QCPP_FN (LegacyThrowSpin);
 	bi::makevectors (xThrowVel);
 	glm::vec3 v0 = ((xAVel.x * G->v_forward) * 30.0f) + ((xAVel.y * G->v_right) * -30.0f);
 	return v0 + ((xAVel.z * G->v_up) * -30.0f);
@@ -1225,16 +1199,14 @@ glm::vec3 LegacyThrowSpin (glm::vec3 xThrowVel, glm::vec3 xAVel)
 // vr_wpnholster.qc:719
 float VRMetersToUnits ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRMetersToUnits);
+	QCPP_FN (VRMetersToUnits);
 	return qbi::cvar_hget (G->cvarh_vr_world_scale) / 0.0381000005f;
 }
 
 // vr_wpnholster.qc:726
 float VR_Throw_Gravity ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Throw_Gravity);
+	QCPP_FN (VR_Throw_Gravity);
 	if (qbi::cvar_hget (G->cvarh_vr_throw_gravity) > 0.0f)
 	{
 		float t0 = qbi::cvar_hget (G->cvarh_vr_throw_gravity);
@@ -1246,8 +1218,7 @@ float VR_Throw_Gravity ()
 // vr_wpnholster.qc:736
 float VR_Throw_GravityScale ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Throw_GravityScale);
+	QCPP_FN (VR_Throw_GravityScale);
 	if (qbi::cvar_hget (G->cvarh_sv_gravity) > 0.0f)
 	{
 		float t0 = qc::VR_Throw_Gravity ();
@@ -1266,8 +1237,7 @@ float VR_Throw_DmgSpeed ()
 // vr_wpnholster.qc:757
 void CreateThrownWeapon ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CreateThrownWeapon);
+	QCPP_FN (CreateThrownWeapon);
 	float xWeapon = F (OFS_PARM1);
 	float xWeaponFlags = F (OFS_PARM2);
 	int thrower = I (OFS_PARM0);
@@ -1330,8 +1300,7 @@ glm::vec3 randomVec (float range)
 // vr_wpnholster.qc:804
 void CreateWeaponDrop (Ent thrower, float xWeapon, glm::vec3 xOrigin)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CreateWeaponDrop);
+	QCPP_FN (CreateWeaponDrop);
 	glm::vec3 throwVel = qc::randomVec (0.899999976f);
 	throwVel.z = 1.10000002f + (qbi::random () * 1.10000002f);
 	// WeaponInst_Owned(thrower, xWeapon, WeaponInst_New(WeaponIdToBaseClipSize(xWeapon))) /* a new one, loaded (a player's: his variant) ./,
@@ -1353,8 +1322,7 @@ void CreateWeaponDrop (Ent thrower, float xWeapon, glm::vec3 xOrigin)
 // vr_wpnholster.qc:825
 Ent VR_DeathDropOf (Ent thrower, float xWeapon, float xFlags, Ent xInst, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDropOf);
+	QCPP_FN (VR_DeathDropOf);
 	if (xWeapon == WID_FIST)
 	{
 		return G->world;
@@ -1383,8 +1351,7 @@ Ent VR_DeathDropOf (Ent thrower, float xWeapon, float xFlags, Ent xInst, float x
 // vr_wpnholster.qc:849
 void VR_DeathDrops (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDrops);
+	QCPP_FN (VR_DeathDrops);
 	qc::VR_DeathDropOf (p, E (p)->weapon, E (p)->weaponflags, E (p)->weaponinst, 1.0f);
 	qc::VR_DeathDropOf (p, E (p)->weapon2, E (p)->weaponflags2, E (p)->weaponinst2, 1.0f);
 	p.set (&qfields::weaponinst, G->world);
@@ -1408,8 +1375,7 @@ void VR_DeathDrops (Ent p)
 // vr_wpnholster.qc:868
 void CreateAmmoBoxWeaponDrop (Ent thrower, float xWeapon, glm::vec3 xOrigin)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CreateAmmoBoxWeaponDrop);
+	QCPP_FN (CreateAmmoBoxWeaponDrop);
 	glm::vec3 throwVel = qc::randomVec (0.100000001f);
 	throwVel.z = 0.200000003f + (qbi::random () * 0.100000001f);
 	// WeaponInst_Owned(thrower, xWeapon, WeaponInst_New(WeaponIdToBaseClipSize(xWeapon))) /* a new one, loaded (a player's: his variant) ./,
@@ -1431,8 +1397,7 @@ void CreateAmmoBoxWeaponDrop (Ent thrower, float xWeapon, glm::vec3 xOrigin)
 // vr_wpnholster.qc:891
 float VRAngleBetween (glm::vec3 xA, glm::vec3 xB)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRAngleBetween);
+	QCPP_FN (VRAngleBetween);
 	glm::vec3 c;
 	c.x = (xA.y * xB.z) - (xA.z * xB.y);
 	c.y = (xA.z * xB.x) - (xA.x * xB.z);
@@ -1443,8 +1408,7 @@ float VRAngleBetween (glm::vec3 xA, glm::vec3 xB)
 // vr_wpnholster.qc:905
 glm::vec3 VRThrowAssist (Ent xThrower, glm::vec3 xOrigin, glm::vec3 xVel, float xGravity)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRThrowAssist);
+	QCPP_FN (VRThrowAssist);
 	glm::vec3 aim;
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_throw_assist)))
 	{
@@ -1545,8 +1509,7 @@ glm::vec3 VRThrowAssist (Ent xThrower, glm::vec3 xOrigin, glm::vec3 xVel, float 
 // vr_wpnholster.qc:1023
 glm::vec3 VRThrowSpinCapped (glm::vec3 xAVel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRThrowSpinCapped);
+	QCPP_FN (VRThrowSpinCapped);
 	float rate = qbi::vlen (xAVel);
 	float spinMax = qbi::cvar_hget (G->cvarh_vr_throw_spin_max);
 	if ((rate > spinMax) && (rate > 0.0f))
@@ -1559,8 +1522,7 @@ glm::vec3 VRThrowSpinCapped (glm::vec3 xAVel)
 // vr_wpnholster.qc:1038
 glm::vec3 VR_Throw_WeaponVel (float xWeapon, float xWeaponFlags, glm::vec3 xVel, glm::vec3 xFlick, float xHands, Ent xInst)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Throw_WeaponVel);
+	QCPP_FN (VR_Throw_WeaponVel);
 	float t0 = qc::WeaponIdToThrowMult (xWeapon) - 1.0f;
 	float weight = 1.0f + (t0 * qbi::cvar_hget (G->cvarh_vr_throw_weight_influence));
 	// (systhrow, sysauditB Thrown 6: AD_WeaponModel, an upgraded AD weapon's own model's mass: the one it hits with;
@@ -1578,8 +1540,7 @@ glm::vec3 VR_Throw_WeaponVel (float xWeapon, float xWeaponFlags, glm::vec3 xVel,
 // vr_wpnholster.qc:1052
 void DropWeaponInHandScaled (Ent self, Ent ent, float xHand, float xWeapon, float xWeaponFlags, float xVelScale)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DropWeaponInHandScaled);
+	QCPP_FN (DropWeaponInHandScaled);
 	float twoHThrowVelMult;
 	glm::vec3 throwVel, throwFlick;
 	if ((((E (ent)->weapon * (xHand != qk::cVR_OffHand)) + (E (ent)->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f) != 0.0f)
@@ -1770,8 +1731,7 @@ void DropWeaponInHand (Ent self, Ent ent, float xHand, float xWeapon, float xWea
 // vr_wpnholster.qc:1207
 void VRPutWeaponInHolster (Ent self, Ent entPlayer, float xHand, float xHotspot, float xWeapon, float xWeaponFlags, Ent xInst)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRPutWeaponInHolster);
+	QCPP_FN (VRPutWeaponInHolster);
 	qc::VR_SoundVaried (entPlayer,
 	                    (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 	                    qstr::weapons_holster1_wav,
@@ -1791,8 +1751,7 @@ void VRPutWeaponInHolster (Ent self, Ent entPlayer, float xHand, float xHotspot,
 // vr_wpnholster.qc:1221
 void VRReloadWeapon (Ent entPlayer, float xHand, float xWeapon, float xWeaponFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRReloadWeapon);
+	QCPP_FN (VRReloadWeapon);
 	float ternary;
 	float clip = qc::VRGetEntWeaponClip (entPlayer, xHand);
 	qc::VRGunHaptic (game::self (), xHand, 0.25f, 70.0f, 1.0f);
@@ -1834,8 +1793,7 @@ void VRReloadWeapon (Ent entPlayer, float xHand, float xWeapon, float xWeaponFla
 // vr_wpnholster.qc:1249
 void VRUnloadWeapon (Ent self, Ent entPlayer, float xHand, float xWeapon, float xWeaponFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRUnloadWeapon);
+	QCPP_FN (VRUnloadWeapon);
 	float clip = qc::VRGetEntWeaponClip (entPlayer, xHand);
 	qc::VRGunHaptic (self, xHand, 0.25f, 70.0f, 1.0f);
 	qc::VR_SoundVaried (entPlayer,
@@ -1851,8 +1809,7 @@ void VRUnloadWeapon (Ent self, Ent entPlayer, float xHand, float xWeapon, float 
 // vr_wpnholster.qc:1268
 void VRTryReloadWeapon (Ent entPlayer, float xHand, float xWeapon, float xWeaponFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRTryReloadWeapon);
+	QCPP_FN (VRTryReloadWeapon);
 	if (qc::VR_FlatPlay (entPlayer) && (!G->vr_flatreload_go))
 	{
 		return;
@@ -1895,8 +1852,7 @@ void VRTryUnloadWeapon (Ent self, Ent entPlayer, float xHand, float xWeapon, flo
 // vr_wpnholster.qc:1293
 float VRWeaponLoadProtected (Ent ent, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRWeaponLoadProtected);
+	QCPP_FN (VRWeaponLoadProtected);
 	int restored = xHand == qk::VR_HAND_FIELD ? E (ent)->vr_weapon_load_main.ofs () : E (ent)->vr_weapon_load_off.ofs ();
 	bool t1 = restored != G->world.ofs ();
 	return (G->time < E (ent)->vr_weapon_load_until) && t1 && (restored == qc::VRGetEntWeaponInst (ent, xHand).ofs ());
@@ -1905,8 +1861,7 @@ float VRWeaponLoadProtected (Ent ent, float xHand)
 // vr_wpnholster.qc:1302
 float VRWeaponGivenHeld (Ent ent, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRWeaponGivenHeld);
+	QCPP_FN (VRWeaponGivenHeld);
 	int ternary;
 	if (xHand == qk::VR_HAND_FIELD)
 	{
@@ -1939,8 +1894,7 @@ float VRWeaponGivenHeld (Ent ent, float xHand)
 // vr_wpnholster.qc:1326
 void VR_Scene_HoldGiven (Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Scene_HoldGiven);
+	QCPP_FN (VR_Scene_HoldGiven);
 	if (xHand == qk::cVR_MainHand)
 	{
 		p.set (&qfields::vr_weapon_given_main, qc::VRGetEntWeaponInst (p, qk::cVR_MainHand));
@@ -1952,8 +1906,7 @@ void VR_Scene_HoldGiven (Ent p, float xHand)
 // vr_wpnholster.qc:1341
 float VRWeaponLetGo (Ent ent, float xHand, float xWeapon)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRWeaponLetGo);
+	QCPP_FN (VRWeaponLetGo);
 	float t0 = qc::VRWeaponLoadProtected (ent, xHand);
 	if (!(t0 != 0.0f))
 	{
@@ -2016,8 +1969,7 @@ float VRWeaponLetGo (Ent ent, float xHand, float xWeapon)
 // vr_wpnholster.qc:1393
 float VRLetGoDropsAt (float xHotspot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRLetGoDropsAt);
+	QCPP_FN (VRLetGoDropsAt);
 	return (xHotspot == qk::QVR_HS_NONE) || (xHotspot == qk::QVR_HS_OFFHAND_2H_GRAB) ||
 	       (xHotspot == qk::QVR_HS_MAINHAND_2H_GRAB) || (xHotspot == qk::QVR_HS_CARRIED_GRIP) ||
 	       (xHotspot == qk::QVR_HS_GRENADE_POUCH) || (xHotspot == qk::QVR_HS_AMMO_POUCH);
@@ -2026,8 +1978,7 @@ float VRLetGoDropsAt (float xHotspot)
 // vr_wpnholster.qc:1406
 float VRWeaponLeavingHand (Ent self, Ent ent, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRWeaponLeavingHand);
+	QCPP_FN (VRWeaponLeavingHand);
 	float t13 = F (77521); // (read before written on a path: the VM's slot)
 	float t18 = F (81645); // (read before written on a path: the VM's slot)
 	float t4;
@@ -2078,8 +2029,7 @@ float VRWeaponLeavingHand (Ent self, Ent ent, float xHand)
 // vr_wpnholster.qc:1434
 void VRHandStopFiring (Ent ent, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRHandStopFiring);
+	QCPP_FN (VRHandStopFiring);
 	const SelfScope selfScope (ent);
 	qc::player_run (game::self (), xHand);
 }
@@ -2087,8 +2037,7 @@ void VRHandStopFiring (Ent ent, float xHand)
 // vr_wpnholster.qc:1453
 void VRHandOffWeapon (Ent self, Ent ent, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRHandOffWeapon);
+	QCPP_FN (VRHandOffWeapon);
 	float other = (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand);
 	float wflags = (E (ent)->weaponflags * (xHand != qk::cVR_OffHand)) +
 	               (E (ent)->weaponflags2 * (xHand == qk::cVR_OffHand));
@@ -2113,8 +2062,7 @@ void VRHandOffWeapon (Ent self, Ent ent, float xHand)
 // vr_wpnholster.qc:1467
 float VRTryHandOff (Ent ent, float xHand, float xWeapon, float xWeaponFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRTryHandOff);
+	QCPP_FN (VRTryHandOff);
 	int ternary, ternary_77506;
 	float other = (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand);
 	float anywhere = bi::weaponanygrip (ent, other) == 2.0f;
@@ -2154,8 +2102,7 @@ float VRTryHandOff (Ent ent, float xHand, float xWeapon, float xWeaponFlags)
 // vr_wpnholster.qc:1488
 void VRTakeCarriedWeapon (Ent self, Ent ent, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRTakeCarriedWeapon);
+	QCPP_FN (VRTakeCarriedWeapon);
 	float other = (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand);
 	float flags = (E (ent)->weaponflags * (other != 0.0f)) + (E (ent)->weaponflags2 * (other == 0.0f));
 	flags = qc::VR_RevGrip_TakeCarried (ent, xHand, flags - (float)((int)flags & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED));
@@ -2176,8 +2123,7 @@ void VRTakeCarriedWeapon (Ent self, Ent ent, float xHand)
 // vr_wpnholster.qc:1509
 void VRWeightWrenchFrame (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRWeightWrenchFrame);
+	QCPP_FN (VRWeightWrenchFrame);
 	const Ent self = game::self ();
 	float bit = xHand == qk::cVR_MainHand ? qk::VR_HANDDROP_MAIN : qk::VR_HANDDROP_OFF;
 	if ((!(float)((int)self->handdrop & (int)bit) || (self->health <= 0.0f)) ||
@@ -2205,8 +2151,7 @@ void VRWeightWrenchFrame (float xHand)
 // vr_wpnholster.qc:1533
 void VRHolsterRefused (Ent ent, float xHand, float xHotspot, float xWeapon, float xWeaponFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRHolsterRefused);
+	QCPP_FN (VRHolsterRefused);
 	G->vr_holster_refused = G->vr_holster_refused + 1.0f;
 	I (OFS_RETURN) = qc::WeaponNameOf (xWeapon, xWeaponFlags).id ();
 	bi::sprintf (qstr::the_s_is_too_big_for, F (OFS_RETURN));
@@ -2218,8 +2163,7 @@ void VRHolsterRefused (Ent ent, float xHand, float xHotspot, float xWeapon, floa
 // vr_wpnholster.qc:1543
 void VRHolsterHandWeapon (Ent self, Ent ent, float xHand, float xHotspot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRHolsterHandWeapon);
+	QCPP_FN (VRHolsterHandWeapon);
 	float t6 = (E (ent)->weapon * (xHand != qk::cVR_OffHand)) + (E (ent)->weapon2 * (xHand == qk::cVR_OffHand));
 	float t9 = (E (ent)->weaponflags * (xHand != qk::cVR_OffHand)) + (E (ent)->weaponflags2 * (xHand == qk::cVR_OffHand));
 	qc::VRPutWeaponInHolster (self, ent, xHand, xHotspot, t6, t9, Ent (QI (qc::VRGetEntWeaponInst (ent, xHand).bits ())));
@@ -2230,8 +2174,7 @@ void VRHolsterHandWeapon (Ent self, Ent ent, float xHand, float xHotspot)
 // vr_wpnholster.qc:1552
 void VRSwitchWeaponHands (Ent ent, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRSwitchWeaponHands);
+	QCPP_FN (VRSwitchWeaponHands);
 	float other = (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand);
 	float wflags = (E (ent)->weaponflags * (xHand != qk::cVR_OffHand)) +
 	               (E (ent)->weaponflags2 * (xHand == qk::cVR_OffHand));
@@ -2253,8 +2196,7 @@ void VRSwitchWeaponHands (Ent ent, float xHand)
 // vr_wpnholster.qc:1575
 float VR_FlatSwap_Passable (Ent ent, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatSwap_Passable);
+	QCPP_FN (VR_FlatSwap_Passable);
 	float k = xHand == qk::cVR_OffHand ? E (ent)->vr_hold_kind_off : E (ent)->vr_hold_kind_main;
 	// VR_HOLD_FLASHLIGHT is also used for the lighter, which the flat client
 	// transfers at contact. Other busy equipment stays non-passable.
@@ -2268,8 +2210,7 @@ float VR_FlatSwap_Passable (Ent ent, float xHand)
 // vr_wpnholster.qc:1586
 float VR_FlatSwap_Give (Ent ent, float xHand, float xFrom, Ent xBox)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatSwap_Give);
+	QCPP_FN (VR_FlatSwap_Give);
 	if (E (xBox)->carry_player == ent)
 	{
 		qc::VR_Hand_Take (ent, xHand, xBox);
@@ -2298,8 +2239,7 @@ float VR_FlatSwap_Give (Ent ent, float xHand, float xFrom, Ent xBox)
 // vr_wpnholster.qc:1616
 void VR_FlatSwapHands (Ent ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatSwapHands);
+	QCPP_FN (VR_FlatSwapHands);
 	int t5;
 	if (qc::VR_FlatGrenade_SwapBusy (ent) != 0.0f)
 	{
@@ -2423,8 +2363,7 @@ void VR_FlatSwapHands (Ent ent)
 // vr_wpnholster.qc:1712
 void VRDrawHolsterWeapon (Ent self, Ent ent, float xHand, float xHotspot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRDrawHolsterWeapon);
+	QCPP_FN (VRDrawHolsterWeapon);
 	float wid = qc::getHolsterWeapon (ent, xHotspot);
 	int holstered = qc::VRGetEntHolsterWeaponInst (ent, xHotspot).ofs ();
 	qc::VR_SoundVaried (ent,
@@ -2448,8 +2387,7 @@ void VRDrawHolsterWeapon (Ent self, Ent ent, float xHand, float xHotspot)
 // vr_wpnholster.qc:1738
 void VRLetGoAtHolster (Ent self, Ent ent, float xHand, float xHotspot, float xWeapon, float xWeaponFlags, float xPrevGrabbing)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRLetGoAtHolster);
+	QCPP_FN (VRLetGoAtHolster);
 	if (!QI (qc::WeaponIdToHolsterable (xWeapon, xWeaponFlags)))
 	{
 		qc::VRHolsterRefused (ent, xHand, xHotspot, xWeapon, xWeaponFlags);
@@ -2473,8 +2411,7 @@ void VRLetGoAtHolster (Ent self, Ent ent, float xHand, float xHotspot, float xWe
 // vr_wpnholster.qc:1780
 void VRWeaponLetGoDone (Ent ent, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VRWeaponLetGoDone);
+	QCPP_FN (VRWeaponLetGoDone);
 	if (xHand == qk::cVR_MainHand)
 	{
 		ent.set (&qfields::stickypending, (float)((int)E (ent)->stickypending & (int)-3.0f));
@@ -2486,8 +2423,7 @@ void VRWeaponLetGoDone (Ent ent, float xHand)
 // vr_wpnholster.qc:1791
 void DoHandImpl (Ent ent, float xHand, float xWeapon, float xWeaponFlags, float xAttackFinished, float xHotspot, float xOtherAttackFinished)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DoHandImpl);
+	QCPP_FN (DoHandImpl);
 	float t58 = F (77575); // (read before written on a path: the VM's slot)
 	float t36;
 	float letGo = qc::VRWeaponLetGo (ent, xHand, xWeapon);
@@ -2715,8 +2651,7 @@ void mpwpnHolsterFrame (Ent p, float xHand)
 // vr_wpnholster.qc:1939
 void W_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::W_Frame);
+	QCPP_FN (W_Frame);
 	if (E (G->self)->impulse != 0.0f)
 	{
 		qc::ImpulseCommands ();
@@ -2790,8 +2725,7 @@ void W_Frame ()
 // vr_wpnholster.qc:2001
 void SuperDamageSound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SuperDamageSound);
+	QCPP_FN (SuperDamageSound);
 	qc::VR_QuadSound (self, qstr::a_shot);
 }
 } // namespace qc

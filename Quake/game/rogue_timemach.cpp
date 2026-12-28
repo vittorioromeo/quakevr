@@ -60,8 +60,7 @@ namespace qc
 // rogue_timemach.qc:9
 void time_chunk (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::time_chunk);
+	QCPP_FN (time_chunk);
 	int timeChunk = bi::spawn ().ofs ();
 	bi::setmodel (Ent (timeChunk), qstr::progs_timegib_mdl);
 	Ent (timeChunk).set (&qfields::solid, qk::SOLID_NOT);
@@ -85,8 +84,7 @@ void time_chunk (Ent self)
 // rogue_timemach.qc:34
 void time_stop_shake ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::time_stop_shake);
+	QCPP_FN (time_stop_shake);
 	qc::SUB_UseTargets ();
 	bi::remove (G->self);
 }
@@ -94,8 +92,7 @@ void time_stop_shake ()
 // rogue_timemach.qc:40
 void time_boom ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::time_boom);
+	QCPP_FN (time_boom);
 	const Ent self = game::self ();
 	qc::SUB_UseTargets ();
 	if ((E (self->owner)->health < 1250.0f) && (E (self->owner)->frame > 0.0f))
@@ -140,8 +137,7 @@ void time_boom ()
 // rogue_timemach.qc:88
 void time_fall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::time_fall);
+	QCPP_FN (time_fall);
 	if (!QI (self->pain_finished))
 	{
 		if (self->origin.z < -20.0f)
@@ -171,8 +167,7 @@ void time_fall (Ent self)
 // rogue_timemach.qc:114
 void time_crash_impl ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::time_crash_impl);
+	QCPP_FN (time_crash_impl);
 	const Ent self = game::self ();
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
@@ -189,16 +184,14 @@ void time_crash_impl ()
 // rogue_timemach.qc:129
 void time_crash_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::time_crash_think);
+	QCPP_FN (time_crash_think);
 	qc::time_crash_impl ();
 }
 
 // rogue_timemach.qc:134
 void time_crash_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::time_crash_die);
+	QCPP_FN (time_crash_die);
 	qc::time_crash_impl ();
 }
 
@@ -212,8 +205,7 @@ void time_crash_pain (Ent, float)
 // rogue_timemach.qc:144
 void time_pain_impl (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::time_pain_impl);
+	QCPP_FN (time_pain_impl);
 	if (self->health > 1100.0f)
 	{
 		if (self->pain_finished > G->time)
@@ -266,8 +258,7 @@ void time_pain (Ent self, Ent, float)
 // rogue_timemach.qc:186
 void time_pain_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::time_pain_die);
+	QCPP_FN (time_pain_die);
 	qc::time_pain_impl (self);
 }
 
@@ -276,8 +267,7 @@ void time_pain_die (Ent self)
 // rogue_timemach.qc:194
 void item_time_machine (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_time_machine);
+	QCPP_FN (item_time_machine);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_timegib_mdl, qstr::progs_timemach_mdl, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
@@ -315,8 +305,7 @@ void item_time_machine (Ent self)
 // rogue_timemach.qc:229
 void item_time_core (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_time_core);
+	QCPP_FN (item_time_core);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_timecore_mdl, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))

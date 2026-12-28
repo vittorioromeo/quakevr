@@ -13,7 +13,6 @@ namespace fnum
 {
 constexpr int VR_RunGlassCannon_Damage = 2961;
 } // namespace fnum
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -23,8 +22,7 @@ namespace qc
 // vr_run_glasscannon.qc:12
 float VR_RunGlassCannon_Damage (game::Ent targ, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunGlassCannon_Damage);
+	QCPP_FN (VR_RunGlassCannon_Damage);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_run_glasscannon)))
 	{
 		return damage;

@@ -89,7 +89,6 @@ constexpr game::StrImm vr_mock_hand_to_absolute_1 {59510}; // "vr_mock_hand_to_a
 constexpr game::StrImm vr_mock_hand_to_main_v {58884}; // "vr_mock_hand_to main %v\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -99,8 +98,7 @@ namespace qc
 // vr_revgrip_test.qc:25
 float VR_RG_Dagger ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RG_Dagger);
+	QCPP_FN (VR_RG_Dagger);
 	// float() VR_RG_Dagger = { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); };
 	return qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 }
@@ -108,8 +106,7 @@ float VR_RG_Dagger ()
 // vr_revgrip_test.qc:28
 glm::vec3 VR_RG_Line (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RG_Line);
+	QCPP_FN (VR_RG_Line);
 	int b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	return qbi::normalize (E (b)->mh_far - E (b)->mh_grip);
 }
@@ -117,8 +114,7 @@ glm::vec3 VR_RG_Line (Ent self)
 // vr_revgrip_test.qc:35
 Ent VR_RG_DaggerAt (Ent self, glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RG_DaggerAt);
+	QCPP_FN (VR_RG_DaggerAt);
 	// entity t = CreateThrownWeapon(self, WID_SWORD, VR_RG_Dagger(), WeaponInst_New(0), xAt, '0 0 0', '0 0 0', '0 0 0', FALSE, FALSE, 0);
 	float t0 = qc::VR_RG_Dagger ();
 	int t90 = qc::WeaponInst_New (0.0f).ofs ();
@@ -161,8 +157,7 @@ Ent VR_RG_DaggerAt (Ent self, glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
 // vr_revgrip_test.qc:56
 float VR_RG_TurnBetween (glm::vec3 f0, glm::vec3 u0, glm::vec3 f1, glm::vec3 u1)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RG_TurnBetween);
+	QCPP_FN (VR_RG_TurnBetween);
 	glm::vec3 l0 = qc::VR_Cross (u0, f0);
 	glm::vec3 l1 = qc::VR_Cross (u1, f1);
 	float t0 = qdot (f0, f1) + qdot (u0, u1);
@@ -184,8 +179,7 @@ float VR_RG_Flip (Ent self)
 // vr_revgrip_test.qc:69
 float VR_RG_Reversed (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RG_Reversed);
+	QCPP_FN (VR_RG_Reversed);
 	// float() VR_RG_Reversed = { return (VRGetEntWeaponFlags(self, cVR_MainHand) & QVR_WPNFLAG_REVGRIP) != 0; };
 	return (float)((int)(self->weaponflags + (self->weaponflags2 * 0.0f)) & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f;
 }
@@ -193,8 +187,7 @@ float VR_RG_Reversed (Ent self)
 // vr_revgrip_test.qc:74
 void VR_RG_Scene (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RG_Scene);
+	QCPP_FN (VR_RG_Scene);
 	glm::vec3 v6;
 	int p = self.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -257,8 +250,7 @@ void VR_RG_Scene (Ent self)
 // vr_revgrip_test.qc:118
 void VR_RG_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RG_Begin);
+	QCPP_FN (VR_RG_Begin);
 	qc::VR_Test_BeginFlags (qstr::revgrip, qk::VR_TEST_LOUD);
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	bi::cvar_set (qstr::vr_hit_stagger, qstr::n0);
@@ -273,8 +265,7 @@ void VR_RG_Begin ()
 // vr_revgrip_test.qc:132
 void VR_RG_Catch (float xDown, float xForce, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RG_Catch);
+	QCPP_FN (VR_RG_Catch);
 	float t14 = F (77549); // (read before written on a path: the VM's slot)
 	float t1, t10;
 	int p = G->self.ofs ();
@@ -384,8 +375,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 // vr_revgrip_test.qc:196
 void VR_RG_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RG_Frame);
+	QCPP_FN (VR_RG_Frame);
 	float t0, t9;
 	int ternary_77509;
 	int ternary_77512;

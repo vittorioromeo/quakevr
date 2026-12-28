@@ -73,7 +73,6 @@ constexpr game::StrImm vr_reload_mode_nail {52937}; // "vr_reload_mode_nail"
 constexpr game::StrImm vr_reload_mode_rl {52941}; // "vr_reload_mode_rl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -84,8 +83,7 @@ namespace qc
 // vr_ammomags_test.qc:26
 void VR_AMT_Save (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Save);
+	QCPP_FN (VR_AMT_Save);
 	F (OFS_PARM0) = G->cvarh_vr_reload_mode;
 	QCPP_BUILTIN (216590, 1, 241); // cvar_hget
 	G->vr_amt_mode = F (OFS_RETURN);
@@ -101,8 +99,7 @@ void VR_AMT_Save (Ent self)
 // vr_ammomags_test.qc:40
 void VR_AMT_Restore (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Restore);
+	QCPP_FN (VR_AMT_Restore);
 	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (G->vr_amt_mode).bits ())));
 	bi::cvar_set (qstr::vr_reload_front, Str (QI (bi::ftos (G->vr_amt_front).bits ())));
 	self.set (&qfields::vr_flatscreen, G->vr_amt_flat);
@@ -111,8 +108,7 @@ void VR_AMT_Restore (Ent self)
 // vr_ammomags_test.qc:49
 void VR_AMT_Give (Ent self, float xHand, float xWid, float xFlags, float xClip)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Give);
+	QCPP_FN (VR_AMT_Give);
 	qc::VR_WeaponUtil_EntAddWeapon (self, xWid);
 	qc::VRGiveEntWeapon (self, xHand, xWid, xFlags, xClip);
 	qc::W_SetCurrentAmmoFor (self, xHand);
@@ -121,8 +117,7 @@ void VR_AMT_Give (Ent self, float xHand, float xWid, float xFlags, float xClip)
 // vr_ammomags_test.qc:57
 void VR_AMT_Drop (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Drop);
+	QCPP_FN (VR_AMT_Drop);
 	int r = qc::VR_Carry_Held (G->self, xHand).ofs ();
 	if (r != G->world.ofs ())
 	{
@@ -134,8 +129,7 @@ void VR_AMT_Drop (float xHand)
 // vr_ammomags_test.qc:68
 Ent VR_AMT_Take (float xHand, float xLeft)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Take);
+	QCPP_FN (VR_AMT_Take);
 	const Ent self = game::self ();
 	float ternary;
 	qc::VR_AMT_Drop (xHand);
@@ -165,8 +159,7 @@ Ent VR_AMT_Take (float xHand, float xLeft)
 // vr_ammomags_test.qc:84
 float VR_AMT_Count (Str xClass)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Count);
+	QCPP_FN (VR_AMT_Count);
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::classname, xClass).ofs ();
 	while (frame.turn () && e)
@@ -180,8 +173,7 @@ float VR_AMT_Count (Str xClass)
 // vr_ammomags_test.qc:98
 void VR_AMT_Launcher (float xWid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AMT_Launcher);
+	QCPP_FN (VR_AMT_Launcher);
 	const Ent self = game::self ();
 	int name = qc::WeaponIdToWeaponName (xWid).id ();
 	qc::VR_AMT_Give (self, qk::cVR_MainHand, xWid, 0.0f, 2.0f);
@@ -228,8 +220,7 @@ void VR_AMT_Launcher (float xWid)
 // vr_ammomags_test.qc:130
 void VR_AmmoMags_Test ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoMags_Test);
+	QCPP_FN (VR_AmmoMags_Test);
 	const Ent self = game::self ();
 	int t3;
 	qc::VR_Test_BeginFlags (qstr::ammomags, qk::VR_TEST_LOUD);

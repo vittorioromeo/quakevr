@@ -135,7 +135,6 @@ constexpr game::StrImm progs_knight_mdl {55473}; // "progs/knight.mdl"
 constexpr game::StrImm was_slashed_by_a_knight {76055}; // "was slashed by a Knight"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -197,8 +196,7 @@ static void cu_knight_atk1_act (Ent)
 // copper/cu_m_knight.qc:137
 void cu_knight_attack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_knight_attack);
+	QCPP_FN (cu_knight_attack);
 	glm::vec3 v0 = E (E (G->self)->enemy)->origin;
 	v0 = v0 + E (E (G->self)->enemy)->view_ofs;
 	float cu_len = qbi::vlen (v0 - (E (G->self)->origin + E (G->self)->view_ofs));
@@ -213,8 +211,7 @@ void cu_knight_attack ()
 // copper/cu_m_knight.qc:170
 void cu_knight_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_knight_pain);
+	QCPP_FN (cu_knight_pain);
 	if (self->cu_pain_finished > G->time)
 	{
 		return;
@@ -235,8 +232,7 @@ void cu_knight_pain (Ent self, Ent, float)
 // copper/cu_m_knight.qc:227
 void cu_knight_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_knight_die);
+	QCPP_FN (cu_knight_die);
 	if (self->health < -40.0f)
 	{
 		qc::cu_Gib (self, qstr::progs_h_knight_mdl, self->health);
@@ -254,8 +250,7 @@ void cu_knight_die (Ent self)
 // copper/cu_m_knight.qc:246
 void cu_monster_knight_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_knight_spawn);
+	QCPP_FN (cu_monster_knight_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_knight);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_knight_mdl);
@@ -280,8 +275,7 @@ void cu_monster_knight_spawn ()
 // copper/cu_m_knight.qc:276
 void cu_monster_knight_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_knight_spawner);
+	QCPP_FN (cu_monster_knight_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_knight_spawn));
 }
 
@@ -303,8 +297,7 @@ Keys:
 // copper/cu_m_knight.qc:297
 void cu_monster_knight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_knight);
+	QCPP_FN (cu_monster_knight);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

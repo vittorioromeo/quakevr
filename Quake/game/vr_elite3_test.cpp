@@ -55,7 +55,6 @@ constexpr game::StrImm vr_knockdown_time_max {52599}; // "vr_knockdown_time_max"
 constexpr game::StrImm vr_knockdown_time_min {52600}; // "vr_knockdown_time_min"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -67,8 +66,7 @@ namespace qc
 // vr_elite3_test.qc:29
 void VR_E3_Spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Spawn);
+	QCPP_FN (VR_E3_Spawn);
 	G->vr_att_dist = 200.0f;
 	G->e3_ents[0] = qc::VR_ATT_Spawn (0.0f, WID_SHOTGUN, -70.0f, 0.0f).ofs ();
 	G->e3_ents[1] = qc::VR_ATT_Spawn (0.0f, WID_SHOTGUN, 70.0f, qk::VR_ATTR_ELITE).ofs ();
@@ -84,8 +82,7 @@ void VR_E3_Spawn ()
 // vr_elite3_test.qc:39
 void VR_E3_Clear ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Clear);
+	QCPP_FN (VR_E3_Clear);
 	qc::VR_AGT_Remove (Ent (G->e3_ents[0]));
 	qc::VR_AGT_Remove (Ent (G->e3_ents[1]));
 	G->e3_ents[1] = G->world.ofs ();
@@ -95,8 +92,7 @@ void VR_E3_Clear ()
 // vr_elite3_test.qc:47
 void VR_E3_Thresholds ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Thresholds);
+	QCPP_FN (VR_E3_Thresholds);
 	int n = G->e3_ents[0];
 	int e = G->e3_ents[1];
 	float steady = qbi::cvar_hget (G->cvarh_vr_elite_steady);
@@ -158,8 +154,7 @@ void VR_E3_Thresholds ()
 // vr_elite3_test.qc:85
 void VR_E3_Watch (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Watch);
+	QCPP_FN (VR_E3_Watch);
 	int g_ = game::at (G->e3_ents, i);
 	if (game::at (G->e3_done, i) || (g_ == G->world.ofs ()))
 	{
@@ -192,8 +187,7 @@ void VR_E3_Watch (float i)
 // vr_elite3_test.qc:111
 void VR_E3_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Begin);
+	QCPP_FN (VR_E3_Begin);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->vr_agt_player)->angles.y);
 	G->e3_t0 = G->time;
@@ -229,8 +223,7 @@ void VR_E3_Begin ()
 // vr_elite3_test.qc:134
 void VR_E3_Over ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Over);
+	QCPP_FN (VR_E3_Over);
 	float t0, t1, t2;
 	float i = 0.0f;
 	while (frame.turn () && (i < 2.0f))
@@ -300,8 +293,7 @@ void VR_E3_Over ()
 // vr_elite3_test.qc:163
 void VR_E3_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E3_Frame);
+	QCPP_FN (VR_E3_Frame);
 	float t0;
 	if ((G->e3_frames == 0.0f) && (G->e3_case == 0.0f))
 	{

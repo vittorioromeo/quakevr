@@ -88,8 +88,7 @@ void AD_ShotsPain (Ent, float)
 // vr_ad_shots_test.qc:8
 void AD_ShotsReport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShotsReport);
+	QCPP_FN (AD_ShotsReport);
 	int g_ = self->enemy.ofs ();
 	float t0 = self->dmg - E (g_)->health;
 	float t1 = (float)((int)bi::ragdolllimbs (Ent (g_), 2.0f) & (int)2047.0f);
@@ -108,8 +107,7 @@ void AD_ShotsReport (Ent self)
 // vr_ad_shots_test.qc:17
 void AD_ShotsFire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShotsFire);
+	QCPP_FN (AD_ShotsFire);
 	float distance, ternary_77512, found, pass, headClear, ternary_77525, elevation, angle, along, head, limb, oldclass,
 	    oldsize, count, ternary_77546, spread, t0, t1;
 	int report, p, g_, laser;
@@ -358,8 +356,7 @@ void AD_ShotsFire ()
 // vr_ad_shots_test.qc:132
 void AD_ShotsTest (float request, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_ShotsTest);
+	QCPP_FN (AD_ShotsTest);
 	const SelfScope selfScope (p);
 	if (request <= 57.0f)
 	{
@@ -509,8 +506,7 @@ void AD_ShotsTest (float request, Ent p)
 // vr_ad_shots_test.qc:238
 void AD_PelletMat_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PelletMat_Step);
+	QCPP_FN (AD_PelletMat_Step);
 	float k, metal, wood, blood, elsewhere, ok, spread, t0;
 	int p, what, ternary, ternary_77507, ternary_77509, ternary_77510, ternary_77511, t, ternary_77513, ternary_77514;
 	glm::vec3 eye, at, dir;
@@ -631,8 +627,7 @@ void AD_PelletMat_Step ()
 // vr_ad_shots_test.qc:295
 void AD_PelletMatTest (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_PelletMatTest);
+	QCPP_FN (AD_PelletMatTest);
 	qc::VR_Test_BeginFlags (qstr::adpellets, qk::VR_TEST_LOUD);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	glm::vec3 fw = G->v_forward;

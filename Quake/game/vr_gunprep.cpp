@@ -65,7 +65,6 @@ constexpr game::StrImm weapon_upgrade_axe {70370}; // "weapon_upgrade_axe"
 constexpr game::StrImm weapon_upgrade_lg {68123}; // "weapon_upgrade_lg"
 constexpr game::StrImm weapon_upgrade_ssg {68122}; // "weapon_upgrade_ssg"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 using game::Str;
@@ -78,8 +77,7 @@ namespace qc
 // vr_gunprep.qc:21
 void VR_GunPrep_Wid (float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GunPrep_Wid);
+	QCPP_FN (VR_GunPrep_Wid);
 	if ((wid < 1.0f) || (wid > WID_LAST) || game::at (G->vr_gp_seen, wid))
 	{
 		return;
@@ -92,8 +90,7 @@ void VR_GunPrep_Wid (float wid)
 // vr_gunprep.qc:32
 float VR_GunPrep_ClassWid (Str c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GunPrep_ClassWid);
+	QCPP_FN (VR_GunPrep_ClassWid);
 	if (QCPP_SEQ (c, qstr::weapon_grapple))
 	{
 		return WID_GRAPPLE;
@@ -202,8 +199,7 @@ float VR_GunPrep_ClassWid (Str c)
 // vr_gunprep.qc:63
 float VR_GunPrep_MonsterWid (Str c, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GunPrep_MonsterWid);
+	QCPP_FN (VR_GunPrep_MonsterWid);
 	if (QCPP_SEQ (c, qstr::monster_army))
 	{
 		return WID_GRUNTGUN;
@@ -231,8 +227,7 @@ float VR_GunPrep_MonsterWid (Str c, float t)
 // vr_gunprep.qc:76
 float VR_GunPrep_Collect ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GunPrep_Collect);
+	QCPP_FN (VR_GunPrep_Collect);
 	float i = 0.0f;
 	while (frame.turn () && (i < 32.0f))
 	{
@@ -314,8 +309,7 @@ float VR_GunPrep_Collect ()
 // vr_gunprep.qc:132
 Str VR_GunPrep_Model (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GunPrep_Model);
+	QCPP_FN (VR_GunPrep_Model);
 	float h = qbi::floor (k / 2.0f);
 	if (h >= G->vr_gp_n)
 	{

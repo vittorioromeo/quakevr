@@ -230,7 +230,6 @@ constexpr game::StrImm sound_armagon_sight_wav {62166}; // "sound/armagon/sight.
 constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -240,8 +239,7 @@ namespace qc
 // hip_mon_arma.qc:47
 void armagon_launch_missile (Ent self, float ofs, float turn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_launch_missile);
+	QCPP_FN (armagon_launch_missile);
 	float dist;
 	glm::vec3 ang = self->angles;
 	ang.y = ang.y + self->fixangle;
@@ -296,8 +294,7 @@ void armagon_launch_missile (Ent self, float ofs, float turn)
 // hip_mon_arma.qc:105
 void armagon_launch_laser (Ent self, float ofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_launch_laser);
+	QCPP_FN (armagon_launch_laser);
 	float dist;
 	glm::vec3 ang = self->angles;
 	ang.y = ang.y + self->fixangle;
@@ -329,8 +326,7 @@ void armagon_launch_laser (Ent self, float ofs)
 // hip_mon_arma.qc:132
 void armagon_turn (Ent self, float angdelta, float delta)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_turn);
+	QCPP_FN (armagon_turn);
 	if (qbi::fabs (angdelta) < 10.0f)
 	{
 		self.set (&qfields::fixangle, delta);
@@ -352,8 +348,7 @@ void armagon_turn (Ent self, float angdelta, float delta)
 // hip_mon_arma.qc:155
 void armagon_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_think);
+	QCPP_FN (armagon_think);
 	bi::setorigin (self->trigger_field, self->origin);
 	self->trigger_field.set (&qfields::angles, self->angles);
 	self->trigger_field.set (&qfields::frame, self->frame);
@@ -411,8 +406,7 @@ void armagon_think (Ent self)
 // hip_mon_arma.qc:199
 void armagon_walkthink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_walkthink);
+	QCPP_FN (armagon_walkthink);
 	bi::setorigin (self->trigger_field, self->origin);
 	self->trigger_field.set (&qfields::angles, self->angles);
 	self->trigger_field.set (&qfields::frame, self->frame);
@@ -479,8 +473,7 @@ void armagon_walkthink (Ent self)
 // hip_mon_arma.qc:250
 void armagon_overleft_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_overleft_think);
+	QCPP_FN (armagon_overleft_think);
 	float delta, angdelta;
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
@@ -520,8 +513,7 @@ void armagon_overleft_think (Ent self)
 // hip_mon_arma.qc:284
 void armagon_overright_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_overright_think);
+	QCPP_FN (armagon_overright_think);
 	float delta, angdelta;
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
@@ -1075,8 +1067,7 @@ static void armagon_die14_act (Ent self)
 // hip_mon_arma.qc:667
 void armagon_body_explode2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_body_explode2);
+	QCPP_FN (armagon_body_explode2);
 	qc::sound (self, qk::CHAN_AUTO, qstr::misc_longexpl_wav, 1.0f, qk::ATTN_ARMAGON);
 	self.set (&qfields::think, game::Fn (fnum::armagon_body_explode2));
 	qc::ThrowGib (self, qstr::progs_gib1_mdl, -200.0f);
@@ -1098,8 +1089,7 @@ void armagon_body_explode2 (Ent self)
 // hip_mon_arma.qc:687
 void armagon_body_explode1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_body_explode1);
+	QCPP_FN (armagon_body_explode1);
 	self.set (&qfields::think, game::Fn (fnum::armagon_body_explode1));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	if (self->cnt == 0.0f)
@@ -1125,8 +1115,7 @@ void armagon_body_explode1 (Ent self)
 // hip_mon_arma.qc:714
 void armagon_pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_pain);
+	QCPP_FN (armagon_pain);
 	if (self->health <= 0.0f)
 	{
 		// allready dying, don't go into pain frame
@@ -1147,8 +1136,7 @@ void armagon_pain (Ent self, Ent, float damage)
 // hip_mon_arma.qc:730
 void armagon_missile_attack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_missile_attack);
+	QCPP_FN (armagon_missile_attack);
 	if (qbi::random () < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::armagon_watk1), self);
@@ -1160,8 +1148,7 @@ void armagon_missile_attack (Ent self)
 // hip_mon_arma.qc:739
 void armagon_repulse_attack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_repulse_attack);
+	QCPP_FN (armagon_repulse_attack);
 	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	qc::armagon_think (game::self ());
 	if (E (G->self)->state == 0.0f)
@@ -1204,8 +1191,7 @@ void armagon_repulse_attack ()
 // hip_mon_arma.qc:776
 void armagon_stand_attack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::armagon_stand_attack);
+	QCPP_FN (armagon_stand_attack);
 	float ternary;
 	glm::vec3 spot1 = E (G->self)->origin + E (G->self)->view_ofs;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))));
@@ -1264,8 +1250,7 @@ void armagon_stand_attack ()
 // hip_mon_arma.qc:830
 float ArmagonCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ArmagonCheckAttack);
+	QCPP_FN (ArmagonCheckAttack);
 	float ternary;
 	game::self ().set (&qfields::lefty, 0.0f);
 	int targ = E (G->self)->enemy.ofs ();
@@ -1322,8 +1307,7 @@ float ArmagonCheckAttack ()
 // hip_mon_arma.qc:878
 void monster_armagon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_armagon);
+	QCPP_FN (monster_armagon);
 	float t91;
 	float t0 = qc::VR_Has4 (qstr::progs_armabody_mdl,
 	                        qstr::progs_armalegs_mdl,

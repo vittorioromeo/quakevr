@@ -79,7 +79,6 @@ constexpr game::StrImm vr_agtune_test {51539}; // "vr_agtune_test"
 constexpr game::StrImm want_2f_2f_2f {74014}; // " (want %.2f, %.2f, %.2f)"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -92,8 +91,7 @@ namespace qc
 // vr_agtune_test.qc:57
 Ent VR_AGTT_Spawn (float kind, float code, float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Spawn);
+	QCPP_FN (VR_AGTT_Spawn);
 	int p = G->vr_agtt_pl.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	bi::traceline (E (p)->origin, E (p)->origin + (G->v_forward * dist), 1.0f, Ent (p));
@@ -113,8 +111,7 @@ Ent VR_AGTT_Spawn (float kind, float code, float dist)
 // vr_agtune_test.qc:74
 void VR_AGTT_Remove (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Remove);
+	QCPP_FN (VR_AGTT_Remove);
 	if (!g_)
 	{
 		return;
@@ -131,8 +128,7 @@ void VR_AGTT_Remove (Ent g_)
 // vr_agtune_test.qc:90
 void VR_AGTT_Hold (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Hold);
+	QCPP_FN (VR_AGTT_Hold);
 	g_.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	g_.set (&qfields::nextthink, -1.0f);
 	g_.set (&qfields::enemy, G->vr_agtt_pl);
@@ -143,8 +139,7 @@ void VR_AGTT_Hold (Ent g_)
 // vr_agtune_test.qc:99
 void VR_AGTT_Hunt (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Hunt);
+	QCPP_FN (VR_AGTT_Hunt);
 	const SelfScope selfScope (g_);
 	game::self ().set (&qfields::enemy, G->vr_agtt_pl);
 	qc::FoundTarget (game::self ());
@@ -153,8 +148,7 @@ void VR_AGTT_Hunt (Ent g_)
 // vr_agtune_test.qc:108
 void VR_AGTT_Next (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Next);
+	QCPP_FN (VR_AGTT_Next);
 	qc::VR_AGTT_Remove (G->vr_agtt_g);
 	G->vr_agtt_g = G->world;
 	G->vr_agtt_case = c;
@@ -166,8 +160,7 @@ void VR_AGTT_Next (float c)
 // vr_agtune_test.qc:118
 void VR_AGTT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_End);
+	QCPP_FN (VR_AGTT_End);
 	qc::VR_AGTT_Remove (G->vr_agtt_g);
 	G->vr_agtt_g = G->world;
 	bi::cvar_set (qstr::vr_agrunt_melee_speed, Str (QI (bi::ftos (G->vr_agtt_keep[0]).bits ())));
@@ -185,8 +178,7 @@ void VR_AGTT_End ()
 // vr_agtune_test.qc:134
 void VR_AGTT_Fire (float code, float want, Str name)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Fire);
+	QCPP_FN (VR_AGTT_Fire);
 	float t0 = G->vr_agtt_phase == 0.0f;
 	if (QI (t0))
 	{
@@ -241,8 +233,7 @@ void VR_AGTT_Fire (float code, float want, Str name)
 // vr_agtune_test.qc:174
 float VR_AGTT_Reload (float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Reload);
+	QCPP_FN (VR_AGTT_Reload);
 	float ternary;
 	if (G->vr_agtt_phase == 0.0f)
 	{
@@ -279,8 +270,7 @@ float VR_AGTT_Reload (float wid)
 // vr_agtune_test.qc:203
 float VR_AGTT_Step (Ent g_, float rel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Step);
+	QCPP_FN (VR_AGTT_Step);
 	glm::vec3 o = E (g_)->origin;
 	{
 		const SelfScope selfScope (g_);
@@ -294,8 +284,7 @@ float VR_AGTT_Step (Ent g_, float rel)
 // vr_agtune_test.qc:215
 void VR_AGTT_SpeedSet (float s, float b, float st)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_SpeedSet);
+	QCPP_FN (VR_AGTT_SpeedSet);
 	bi::cvar_set (qstr::vr_agrunt_speed, Str (QI (bi::ftos (s).bits ())));
 	bi::cvar_set (qstr::vr_agrunt_speed_back, Str (QI (bi::ftos (b).bits ())));
 	bi::cvar_set (qstr::vr_agrunt_speed_strafe, Str (QI (bi::ftos (st).bits ())));
@@ -318,8 +307,7 @@ void VR_AGTT_SpeedSet (float s, float b, float st)
 // vr_agtune_test.qc:230
 void VR_AGTT_SwingBegin (Ent g_, float raised)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_SwingBegin);
+	QCPP_FN (VR_AGTT_SwingBegin);
 	{
 		const SelfScope selfScope (g_);
 		qc::VR_AGP_Begin (qk::VR_AGP_SWING);
@@ -342,8 +330,7 @@ void VR_AGTT_SwingBegin (Ent g_, float raised)
 // vr_agtune_test.qc:249
 float VR_AGTT_Off (glm::vec3 f, glm::vec3 u, float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTT_Off);
+	QCPP_FN (VR_AGTT_Off);
 	float t90 = qbi::vlen (f - game::at (G->vr_agtt_ref, (k * 3.0f) / 3.0f));
 	F (OFS_PARM0) = (k * 3.0f) / 3.0f;
 	float t0 = t90;
@@ -354,8 +341,7 @@ float VR_AGTT_Off (glm::vec3 f, glm::vec3 u, float k)
 // vr_agtune_test.qc:255
 void VR_AGTune_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTune_TestFrame);
+	QCPP_FN (VR_AGTune_TestFrame);
 	float t0;
 	float req = qbi::cvar_hget (G->cvarh_vr_agtune_test);
 	if (!QI (req))

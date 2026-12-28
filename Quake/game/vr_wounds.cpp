@@ -49,8 +49,7 @@ namespace qc
 // vr_wounds.qc:35
 float VR_Wound_Level (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_Level);
+	QCPP_FN (VR_Wound_Level);
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		G->vr_wound_liquid = E (e)->watertype;
@@ -72,8 +71,7 @@ float VR_Wound_Takes (Ent e)
 // vr_wounds.qc:56
 float VR_Wound_TakesHit (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_TakesHit);
+	QCPP_FN (VR_Wound_TakesHit);
 	float t0 = qc::VR_Hit_TargetBleeds (e);
 	float t1 = t0 != 0.0f;
 	if (!QI (t1))
@@ -97,8 +95,7 @@ float VR_Wound_TakesHit (Ent e)
 // vr_wounds.qc:61
 float VR_Wound_CleanFlag (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_CleanFlag);
+	QCPP_FN (VR_Wound_CleanFlag);
 	float ternary;
 	if (qc::VR_Dummy_Clean (e) != 0.0f)
 	{
@@ -128,8 +125,7 @@ float VR_Wound_LiquidTop (Ent e)
 // vr_wounds.qc:79
 void VR_Wound_Pellet (Ent e, glm::vec3 at, glm::vec3 dir, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_Pellet);
+	QCPP_FN (VR_Wound_Pellet);
 	if (!qc::VR_Wound_TakesHit (e) || !E (e)->takedamage)
 	{
 		return;
@@ -143,8 +139,7 @@ void VR_Wound_Pellet (Ent e, glm::vec3 at, glm::vec3 dir, float damage)
 // vr_wounds.qc:97
 void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_Hit);
+	QCPP_FN (VR_Wound_Hit);
 	float t2;
 	if (take > 0.0f && qc::VR_Hit_Bleeds (inflictor, attacker))
 	{
@@ -307,8 +302,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 // vr_wounds.qc:226
 void VR_Wound_Slam (Ent targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wound_Slam);
+	QCPP_FN (VR_Wound_Slam);
 	if (xTake <= 0.0f || !qc::VR_Wound_TakesHit (targ))
 	{
 		return;
@@ -334,8 +328,7 @@ void VR_Wound_Slam (Ent targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float 
 // vr_wounds.qc:245
 void VR_Wounds_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Wounds_Frame);
+	QCPP_FN (VR_Wounds_Frame);
 	float ternary, ternary_77505;
 	// entity e = findflagsdue(world, flags, FL_MONSTER | FL_CLIENT, vr_wound_liquid_next, time, modelindex);
 	int e = bi::findflagsdue (G->world, fld::flags, 40.0f, fld::vr_wound_liquid_next, G->time, fld::modelindex).ofs ();

@@ -81,8 +81,7 @@ float VR_STT3_Room (glm::vec3 o)
 // vr_stealth_test3.qc:38
 float VR_STT3_Gate (glm::vec3 mid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT3_Gate);
+	QCPP_FN (VR_STT3_Gate);
 	float n = bi::portal_ai_gateinfo (0.0f, 0.0f);
 	float g_ = 1.0f;
 	while (frame.turn () && (g_ <= n))
@@ -99,8 +98,7 @@ float VR_STT3_Gate (glm::vec3 mid)
 // vr_stealth_test3.qc:51
 void VR_STT3_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT3_End);
+	QCPP_FN (VR_STT3_End);
 	bi::cvar_set (qstr::vr_stealth_gates, qstr::n1);
 	bi::cvar_set (qstr::vr_ai_enhanced, qstr::n1);
 	G->stt2_p.set (&qfields::flags, E (G->stt2_p)->flags - (float)((int)E (G->stt2_p)->flags & (int)qk::FL_NOTARGET));
@@ -111,8 +109,7 @@ void VR_STT3_End ()
 // vr_stealth_test3.qc:60
 void VR_STT3_Next (float xNext)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT3_Next);
+	QCPP_FN (VR_STT3_Next);
 	qc::VR_STT2_RemoveAll ();
 	G->stt2_step = xNext;
 	G->stt2_v = 0.0f;
@@ -122,8 +119,7 @@ void VR_STT3_Next (float xNext)
 // vr_stealth_test3.qc:69
 float VR_STT3_Walk (Ent m, game::Str xName, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT3_Walk);
+	QCPP_FN (VR_STT3_Walk);
 	float r = qc::VR_STT3_Room (E (m)->origin);
 	if ((r && G->stt3_room) && (r != G->stt3_room))
 	{
@@ -168,8 +164,7 @@ float VR_STT3_Walk (Ent m, game::Str xName, float t)
 // vr_stealth_test3.qc:104
 void VR_STT3_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT3_Frame);
+	QCPP_FN (VR_STT3_Frame);
 	float t1;
 	float t3 = F (80715); // (read before written on a path: the VM's slot)
 	float t0;

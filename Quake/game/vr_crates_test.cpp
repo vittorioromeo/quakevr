@@ -31,7 +31,6 @@ constexpr game::StrImm test_spawn_climb_crate_at_v {55183}; // "test spawn: clim
 constexpr game::StrImm test_spawn_crate_at_v_box {55175}; // "test spawn: crate at %v, box %v .. %v, health %.0f\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -42,8 +41,7 @@ namespace qc
 // vr_crates_test.qc:8
 Ent VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crate_TestSpawn);
+	QCPP_FN (VR_Crate_TestSpawn);
 	int e = bi::spawn ().ofs ();
 	bi::setmodel (Ent (e), Str (kind == 2.0f ? qstr::progs_vr_crate2_mdl.id () : qstr::progs_vr_crate1_mdl.id ()));
 	Ent (e).set (&qfields::angles, glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
@@ -73,8 +71,7 @@ Ent VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 // vr_crates_test.qc:36
 Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crate_ClimbTestSpawn);
+	QCPP_FN (VR_Crate_ClimbTestSpawn);
 	glm::vec3 v0;
 	int e = bi::spawn ().ofs ();
 	bi::setmodel (Ent (e), Str (what == 5.0f ? qstr::progs_vr_crate1_mdl.id () : qstr::progs_vr_crate2_mdl.id ()));

@@ -96,8 +96,7 @@ namespace qc
 // ad/ad_mon_jim.qc:56
 void ad_jim_update (Ent self, float ad_fstate)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_update);
+	QCPP_FN (ad_jim_update);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -316,8 +315,7 @@ static void ad_jim_run1_act (Ent)
 // ad/ad_mon_jim.qc:207
 void ad_jim_laser (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_laser);
+	QCPP_FN (ad_jim_laser);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_jim_laser), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -350,8 +348,7 @@ void ad_jim_laser (Ent self)
 // ad/ad_mon_jim.qc:237
 void ad_jim_rocket (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_rocket);
+	QCPP_FN (ad_jim_rocket);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_jim_rocket), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -395,8 +392,7 @@ void ad_jim_vel (Ent self, float ad_vspeed)
 // ad/ad_mon_jim.qc:276
 void ad_jim_attack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_attack);
+	QCPP_FN (ad_jim_attack);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	if (self->ad_movespeed == 0.0f)
 	{
@@ -547,8 +543,7 @@ static void ad_jim_fire11_act (Ent self)
 // ad/ad_mon_jim.qc:336
 void ad_jim_inpain (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_inpain);
+	QCPP_FN (ad_jim_inpain);
 	self.set (&qfields::think, game::Fn (fnum::ad_jim_inpain));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	if (self->ad_inpain == 0.0f)
@@ -579,8 +574,7 @@ void ad_jim_inpain (Ent self)
 // ad/ad_mon_jim.qc:369
 void ad_jim_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_pain);
+	QCPP_FN (ad_jim_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
@@ -610,8 +604,7 @@ void ad_jim_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_jim.qc:397
 void ad_jim_dying1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_dying1);
+	QCPP_FN (ad_jim_dying1);
 	self.set (&qfields::frame, qk::ad_JS_DYING + self->cnt);
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	bi::makevectors (self->angles);
@@ -644,8 +637,7 @@ void ad_jim_dying1 (Ent self)
 // ad/ad_mon_jim.qc:427
 void ad_jim_dying2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_dying2);
+	QCPP_FN (ad_jim_dying2);
 	self.set (&qfields::frame, qk::ad_JS_DYING + self->cnt);
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	if (self->cnt > 5.0f)
@@ -690,8 +682,7 @@ void ad_jim_dying2 (Ent self)
 // ad/ad_mon_jim.qc:456
 void ad_jim_is_dead (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_is_dead);
+	QCPP_FN (ad_jim_is_dead);
 	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	qc::ad_particle_dust (self, self->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
@@ -704,8 +695,7 @@ void ad_jim_is_dead (Ent self)
 // ad/ad_mon_jim.qc:472
 void ad_jim_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_jim_die);
+	QCPP_FN (ad_jim_die);
 	qc::ad_monster_death_precheck ();
 	qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
@@ -744,8 +734,7 @@ void ad_jim_die ()
 // ad/ad_mon_jim.qc:516
 void ad_monster_jim ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_jim);
+	QCPP_FN (ad_monster_jim);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -873,8 +862,7 @@ void ad_monster_jim ()
 // ad/ad_mon_jim.qc:615
 void ad_monster_bob ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_bob);
+	QCPP_FN (ad_monster_bob);
 	qc::ad_monster_jim ();
 }
 

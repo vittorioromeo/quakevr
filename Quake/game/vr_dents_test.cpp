@@ -59,7 +59,6 @@ constexpr game::StrImm vr_dents_test {51884}; // "vr_dents_test"
 constexpr game::StrImm wound_events_d_s_s_0f {58765}; // "wound events +%d (%s), %s %.0f -> %.0f\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -69,8 +68,7 @@ namespace qc
 // vr_dents_test.qc:21
 float VR_DentsTest_Find (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DentsTest_Find);
+	QCPP_FN (VR_DentsTest_Find);
 	glm::vec3 ternary;
 	int best = G->world.ofs ();
 	float bestD = 512.0f;
@@ -110,8 +108,7 @@ float VR_DentsTest_Find (Ent p)
 // vr_dents_test.qc:49
 void VR_DentsTest_SwordLine (Ent self, glm::vec3 xFrom, float xByBlade)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DentsTest_SwordLine);
+	QCPP_FN (VR_DentsTest_SwordLine);
 	glm::vec3 u = qbi::normalize (xFrom - G->vr_dtest_at);
 	// traceline(vr_dtest_at + u * 80, vr_dtest_at, MOVE_HITGIBS | MOVE_HITMODEL_MELEE, self);
 	bi::traceline (G->vr_dtest_at + (u * 80.0f), G->vr_dtest_at, 2816.0f, self);
@@ -144,8 +141,7 @@ void VR_DentsTest_SwordLine (Ent self, glm::vec3 xFrom, float xByBlade)
 // vr_dents_test.qc:82
 void VR_DentsTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DentsTest_Frame);
+	QCPP_FN (VR_DentsTest_Frame);
 	float t1 = F (77532); // (read before written on a path: the VM's slot)
 	float n, corpse, sent, hp, ternary, i, k, ternary_77530, t0, t4;
 	int p, m, what, oldSelf, oldOther, b, ternary_77510, ternary_77518, c, ternary_77520, ternary_77521, kn,

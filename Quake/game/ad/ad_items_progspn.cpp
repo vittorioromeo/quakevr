@@ -65,7 +65,6 @@ constexpr game::StrImm wrong_entity_type_nl_2 {68224}; // ".......... wrong enti
 constexpr game::StrImm yes {68216}; // " Yes "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -75,8 +74,7 @@ namespace qc
 // ad/ad_items_progspn.qc:35
 void ad_item_proglist_setup (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_proglist_setup);
+	QCPP_FN (ad_item_proglist_setup);
 	// Only works with items
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_ITEM)))
 	{
@@ -111,8 +109,7 @@ void ad_item_proglist_setup (Ent ad_targ)
 // ad/ad_items_progspn.qc:53
 void ad_item_progspawn_animateskin (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_animateskin);
+	QCPP_FN (ad_item_progspawn_animateskin);
 	if (self->state == qk::ad_STATE_OFF)
 	{
 		return;
@@ -135,8 +132,7 @@ void ad_item_progspawn_animateskin (Ent self)
 // ad/ad_items_progspn.qc:74
 void ad_item_progspawn_fx (glm::vec3 ad_org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_fx);
+	QCPP_FN (ad_item_progspawn_fx);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
 	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
@@ -147,8 +143,7 @@ void ad_item_progspawn_fx (glm::vec3 ad_org)
 // ad/ad_items_progspn.qc:84
 void ad_item_progspawn_off (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_off);
+	QCPP_FN (ad_item_progspawn_off);
 	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	ad_targ.set (&qfields::solid, qk::SOLID_NOT);
 	bi::setmodel (ad_targ, qstr::empty);
@@ -169,8 +164,7 @@ void ad_item_progspawn_off (Ent ad_targ)
 // ad/ad_items_progspn.qc:106
 void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_on);
+	QCPP_FN (ad_item_progspawn_on);
 	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	ad_targ.set (&qfields::solid, qk::SOLID_TRIGGER);
 	ad_targ.set (&qfields::frame, 0.0f);
@@ -321,8 +315,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 // ad/ad_items_progspn.qc:217
 void ad_item_progspawn_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_touch);
+	QCPP_FN (ad_item_progspawn_touch);
 	float t0;
 	int ad_oself;
 	if (E (G->self)->ad_touchedvoid != 0.0f)
@@ -451,8 +444,7 @@ s504526:
 // ad/ad_items_progspn.qc:312
 void ad_item_proglist_controller_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_proglist_controller_setup);
+	QCPP_FN (ad_item_proglist_controller_setup);
 	[[maybe_unused]] float ad_float_spnflag;
 	[[maybe_unused]] float ad_coop_warning;
 	self.set (&qfields::ad_waitmin2, 0.0f);
@@ -603,8 +595,7 @@ void ad_item_proglist_controller_setup (Ent self)
 // ad/ad_items_progspn.qc:454
 void ad_item_proglist_controller (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_proglist_controller);
+	QCPP_FN (ad_item_proglist_controller);
 	if (!E (self->ad_movetarget)->ad_progspawncont)
 	{
 		int t0 = self->ad_movetarget.ofs ();
@@ -629,8 +620,7 @@ void ad_item_proglist_controller (Ent self)
 // ad/ad_items_progspn.qc:490
 void ad_item_progspawn_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_setup);
+	QCPP_FN (ad_item_progspawn_setup);
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		bi::dprint (qstr::targetname_is_missing_nl);
@@ -660,8 +650,7 @@ void ad_item_progspawn_setup (Ent self)
 // ad/ad_items_progspn.qc:521
 void ad_item_progspawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn);
+	QCPP_FN (ad_item_progspawn);
 	self.set (&qfields::ad_classtype, qk::ad_CT_PROGSPAWN);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_PROGRESSION);
 	self.set (&qfields::solid, qk::SOLID_NOT);

@@ -72,8 +72,7 @@ float VR_DPT_Wid (float k)
 // vr_drawnpose_test.qc:26
 void VR_DPT_Measure (Ent g_, game::Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DPT_Measure);
+	QCPP_FN (VR_DPT_Measure);
 	int p = E (g_)->vr_ag_prop.ofs ();
 	int ternary = qc::VR_DPT_Wid (G->vr_dpt_k) == WID_NAILPISTOL
 	                  ? qstr::nail_pistol.id ()
@@ -150,8 +149,7 @@ void VR_DPT_Measure (Ent g_, game::Str what)
 // vr_drawnpose_test.qc:69
 float VR_DPT_Pellet (Ent g_, float along)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DPT_Pellet);
+	QCPP_FN (VR_DPT_Pellet);
 	glm::vec3 v0;
 	int p = E (g_)->vr_ag_prop.ofs ();
 	qc::VR_AG_WeaponLine (Ent (p));
@@ -178,8 +176,7 @@ float VR_DPT_Pellet (Ent g_, float along)
 // vr_drawnpose_test.qc:89
 void VR_DPT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DPT_Frame);
+	QCPP_FN (VR_DPT_Frame);
 	int pl = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
 	float t = G->time - G->vr_dpt_t0;

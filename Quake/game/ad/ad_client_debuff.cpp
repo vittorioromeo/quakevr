@@ -58,8 +58,7 @@ namespace qc
 // ad/ad_client_debuff.qc:62
 void ad_ResetDebuffScreen (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetDebuffScreen);
+	QCPP_FN (ad_ResetDebuffScreen);
 	ad_targ.set (&qfields::ad_cshift_upd, 0.0f);
 	ad_targ.set (&qfields::ad_cshift_time, qk::ad_LARGE_TIMER);
 	qc::VR_AD_Tint (ad_targ, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f, 0.0f);
@@ -78,8 +77,7 @@ void ad_ResetDebuffBurning (Ent ad_targ)
 // ad/ad_client_debuff.qc:73
 void ad_ResetDebuffRotting (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetDebuffRotting);
+	QCPP_FN (ad_ResetDebuffRotting);
 	ad_targ.set (&qfields::ad_rotting, 0.0f);
 	if (E (ad_targ)->health > E (ad_targ)->max_health)
 	{
@@ -107,8 +105,7 @@ void ad_ResetDebuffBleeding (Ent ad_targ)
 // ad/ad_client_debuff.qc:88
 void ad_ResetDebuffSystem (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetDebuffSystem);
+	QCPP_FN (ad_ResetDebuffSystem);
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -122,8 +119,7 @@ void ad_ResetDebuffSystem (Ent ad_targ)
 // ad/ad_client_debuff.qc:102
 void ad_ClientDeBuff ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClientDeBuff);
+	QCPP_FN (ad_ClientDeBuff);
 	if (!QI ((float)((int)E (G->self)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -361,8 +357,7 @@ void ad_ClientDeBuff ()
 // ad/ad_client_debuff.qc:299
 void ad_BleedDeBuff (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BleedDeBuff);
+	QCPP_FN (ad_BleedDeBuff);
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -417,8 +412,7 @@ void ad_BleedDeBuff (Ent ad_targ)
 // ad/ad_client_debuff.qc:344
 void ad_RotDeBuff (Ent ad_targ, float ad_rotoverride)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_RotDeBuff);
+	QCPP_FN (ad_RotDeBuff);
 	if ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT) == 0.0f)
 	{
 		return;
@@ -439,8 +433,7 @@ void ad_RotDeBuff (Ent ad_targ, float ad_rotoverride)
 // ad/ad_client_debuff.qc:363
 void ad_BurnDeBuff (Ent self, Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_BurnDeBuff);
+	QCPP_FN (ad_BurnDeBuff);
 	if (qc::VR_AD_BurnDebuff (self, ad_targ) != 0.0f)
 	{
 		return;
@@ -485,8 +478,7 @@ void ad_BurnDeBuff (Ent self, Ent ad_targ)
 // ad/ad_client_debuff.qc:395
 void ad_PoisonDeBuff (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PoisonDeBuff);
+	QCPP_FN (ad_PoisonDeBuff);
 	if ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT) == 0.0f)
 	{
 		return;
@@ -524,8 +516,7 @@ void ad_PoisonDeBuff (Ent ad_targ)
 // ad/ad_client_debuff.qc:425
 void ad_ApplyFireDmg (Ent ad_targ, float ad_playdmg, float ad_mondmg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ApplyFireDmg);
+	QCPP_FN (ad_ApplyFireDmg);
 	float ad_firedamage;
 	float ad_reduction = 0.200000003f + (G->ad_skill * 0.100000001f);
 	if ((float)((int)E (ad_targ)->flags & (int)qk::FL_MONSTER) != 0.0f)

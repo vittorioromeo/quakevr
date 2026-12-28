@@ -291,7 +291,6 @@ constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
 constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -372,8 +371,7 @@ static void ad_dsergeant_run1_act (Ent)
 // ad/ad_mon_dsergeant.qc:239
 void ad_CheckForSergeantCharge (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckForSergeantCharge);
+	QCPP_FN (ad_CheckForSergeantCharge);
 	self.set (&qfields::ad_attack_timer, G->time + 0.300000012f);
 	self.set (&qfields::height, qbi::fabs (self->origin.z - E (self->enemy)->origin.z));
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f) != 0.0f)
@@ -512,8 +510,7 @@ static void ad_dsergeant_char_a11_act (Ent self)
 // ad/ad_mon_dsergeant.qc:299
 void ad_dsergeant_charging ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dsergeant_charging);
+	QCPP_FN (ad_dsergeant_charging);
 	// Slow left+right swing
 	if (qbi::random () < 0.349999994f)
 	{
@@ -596,8 +593,7 @@ static void ad_dsergeant_watk17_act (Ent)
 // ad/ad_mon_dsergeant.qc:369
 void ad_dsergeant_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dsergeant_melee);
+	QCPP_FN (ad_dsergeant_melee);
 	self.set (&qfields::ad_meleeattack, qbi::random ());
 	if (self->ad_meleeattack < 0.400000006f)
 	{
@@ -615,8 +611,7 @@ void ad_dsergeant_melee (Ent self)
 // ad/ad_mon_dsergeant.qc:380
 void ad_SergMissile (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SergMissile);
+	QCPP_FN (ad_SergMissile);
 	if (!self->enemy)
 	{
 		return;
@@ -644,8 +639,7 @@ static void ad_dsergeant_magicc1_act (Ent self)
 // ad/ad_mon_dsergeant.qc:433
 void ad_dsergeant_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dsergeant_pain);
+	QCPP_FN (ad_dsergeant_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -685,8 +679,7 @@ static void ad_dsergeant_die3_act (Ent)
 // ad/ad_mon_dsergeant.qc:498
 void ad_dsergeant_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dsergeant_die);
+	QCPP_FN (ad_dsergeant_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -703,8 +696,7 @@ void ad_dsergeant_die ()
 // ad/ad_mon_dsergeant.qc:512
 void ad_dsergeant_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dsergeant_sword_sound);
+	QCPP_FN (ad_dsergeant_sword_sound);
 	self.set (&qfields::ad_meleecontact, 1.0f);
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
@@ -728,8 +720,7 @@ void ad_dsergeant_sword_sound (Ent self)
 // ad/ad_mon_dsergeant.qc:523
 void ad_dsergeant_grunt_sound (Ent self, float ad_soundtype)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dsergeant_grunt_sound);
+	QCPP_FN (ad_dsergeant_grunt_sound);
 	if (ad_soundtype == qk::ad_DSERG_SOUND_SIDESWING)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::dknight_dfury_grunt2_wav, 1.0f, qk::ATTN_NORM);
@@ -752,8 +743,7 @@ void ad_dsergeant_grunt_sound (Ent self, float ad_soundtype)
 // ad/ad_mon_dsergeant.qc:539
 void ad_monster_dsergeant ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_dsergeant);
+	QCPP_FN (ad_monster_dsergeant);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

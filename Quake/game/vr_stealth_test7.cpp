@@ -90,8 +90,7 @@ namespace qc
 // vr_stealth_test7.qc:39
 game::Str VR_STT7_Name ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Name);
+	QCPP_FN (VR_STT7_Name);
 	int ternary;
 	if ((G->stt2_step == 133.0f) && (G->stt7_case < 2.0f))
 	{
@@ -131,8 +130,7 @@ game::Str VR_STT7_Name ()
 // vr_stealth_test7.qc:50
 void VR_STT7_Stage (float xStage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Stage);
+	QCPP_FN (VR_STT7_Stage);
 	G->stt7_stage = xStage;
 	G->stt7_t0 = G->time;
 	G->stt7_wait = 0.0f;
@@ -141,8 +139,7 @@ void VR_STT7_Stage (float xStage)
 // vr_stealth_test7.qc:58
 float VR_STT7_InLiveBy (Ent m, float xExtra)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_InLiveBy);
+	QCPP_FN (VR_STT7_InLiveBy);
 	float g_ = qbi::cvar_hget (G->cvarh_vr_shaft_margin) + xExtra;
 	glm::vec3 lo = E (G->stt7_plat)->absmin;
 	glm::vec3 hi = E (G->stt7_plat)->absmax;
@@ -162,8 +159,7 @@ float VR_STT7_InLive (Ent m)
 // vr_stealth_test7.qc:74
 glm::vec3 VR_STT7_Spot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Spot);
+	QCPP_FN (VR_STT7_Spot);
 	float len = qc::VR_STT2_ClearWay (G->stt7_mid, glm::vec3 (0.0f, 0.0f, 0.0f), 400.0f);
 	return G->stt7_mid + (G->stt2_dir * qbi::min_ (len - 32.0f, 260.0f));
 }
@@ -171,8 +167,7 @@ glm::vec3 VR_STT7_Spot ()
 // vr_stealth_test7.qc:81
 glm::vec3 VR_STT7_TopSpot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_TopSpot);
+	QCPP_FN (VR_STT7_TopSpot);
 	float t90;
 	glm::vec3 c = (E (G->stt7_plat)->absmin + E (G->stt7_plat)->absmax) * 0.5f;
 	float d = 40.0f;
@@ -207,8 +202,7 @@ glm::vec3 VR_STT7_TopSpot ()
 // vr_stealth_test7.qc:102
 void VR_STT7_Release ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Release);
+	QCPP_FN (VR_STT7_Release);
 	G->stt7_held = 0.0f;
 	if (E (G->stt7_plat)->state == qk::STATE_TOP)
 	{
@@ -220,8 +214,7 @@ void VR_STT7_Release ()
 // vr_stealth_test7.qc:113
 Ent VR_STT7_Shaft (float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Shaft);
+	QCPP_FN (VR_STT7_Shaft);
 	int e = bi::find (G->world, fld::classname, qstr::plat).ofs ();
 	while (frame.turn () && e)
 	{
@@ -241,8 +234,7 @@ Ent VR_STT7_Shaft (float n)
 // vr_stealth_test7.qc:129
 Ent VR_STT7_Bot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Bot);
+	QCPP_FN (VR_STT7_Bot);
 	float t1 = F (80712); // (read before written on a path: the VM's slot)
 	int b = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && b)
@@ -269,8 +261,7 @@ Ent VR_STT7_Bot ()
 // vr_stealth_test7.qc:138
 void VR_STT7_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Next);
+	QCPP_FN (VR_STT7_Next);
 	if (G->stt7_case != 3.0f)
 	{
 		qc::VR_STT2_Remove (G->stt7_m);
@@ -305,8 +296,7 @@ void VR_STT7_Next ()
 // vr_stealth_test7.qc:164
 void VR_STT7_Fail (game::Str xWhy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Fail);
+	QCPP_FN (VR_STT7_Fail);
 	I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 	bi::sprintf (qstr::s_s, F (OFS_RETURN), xWhy);
 	qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
@@ -316,8 +306,7 @@ void VR_STT7_Fail (game::Str xWhy)
 // vr_stealth_test7.qc:170
 void VR_STT7_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Frame);
+	QCPP_FN (VR_STT7_Frame);
 	float t0;
 	int t1 = I (77523); // (read before written on a path: the VM's slot)
 	glm::vec3 v0;
@@ -747,8 +736,7 @@ void VR_STT7_Frame ()
 // vr_stealth_test7.qc:473
 void VR_STT7_Start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_Start);
+	QCPP_FN (VR_STT7_Start);
 	G->stt7_case = 0.0f;
 	G->stt7_last = 2.0f;
 	G->stt7_lift = 0.0f;

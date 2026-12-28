@@ -34,7 +34,6 @@ constexpr game::StrImm test_hit_s_at_v_health {58504}; // "test hit: %s at %v (h
 constexpr game::StrImm vr_test_hit {53303}; // "vr_test_hit"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -114,8 +113,7 @@ void VR_TestHit_Frame ()
 // vr_hitreact_test.qc:57
 void VR_TestHit_One (Ent pl, Ent best, float part)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestHit_One);
+	QCPP_FN (VR_TestHit_One);
 	glm::vec3 dir = E (best)->origin - E (pl)->origin;
 	dir.z = 0.0f;
 	dir = qbi::normalize (dir);

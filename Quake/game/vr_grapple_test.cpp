@@ -35,7 +35,6 @@ constexpr game::StrImm hook {54432}; // "hook"
 constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -45,8 +44,7 @@ namespace qc
 // vr_grapple_test.qc:8
 void VR_Grapple_TestTake ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Grapple_TestTake);
+	QCPP_FN (VR_Grapple_TestTake);
 	float hand = qk::cVR_MainHand;
 	if (!QI (qc::VRIsHandEmpty (G->self, qk::cVR_MainHand)))
 	{
@@ -96,8 +94,7 @@ void VR_Grapple_TestTake ()
 // vr_grapple_test.qc:54
 void VR_Grapple_TestTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Grapple_TestTouch);
+	QCPP_FN (VR_Grapple_TestTouch);
 	int h = bi::find (G->world, fld::classname, qstr::hook).ofs ();
 	while (frame.turn () && h)
 	{

@@ -100,7 +100,6 @@ constexpr game::StrImm was_exploded_by_a_vore {76134}; // "was exploded by a Vor
 constexpr game::StrImm zombie {55627}; // "zombie"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -168,8 +167,7 @@ static void cu_shal_attack8_act (Ent self)
 // copper/cu_m_shalrath.qc:107
 void cu_shalrath_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shalrath_pain);
+	QCPP_FN (cu_shalrath_pain);
 	if (self->health <= 0.0f)
 	{
 		return;
@@ -186,8 +184,7 @@ void cu_shalrath_pain (Ent self, Ent, float)
 // copper/cu_m_shalrath.qc:118
 void cu_shalrath_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shalrath_die);
+	QCPP_FN (cu_shalrath_die);
 	if (self->health < -90.0f)
 	{
 		qc::cu_Gib (self, qstr::progs_h_shal_mdl, self->health);
@@ -200,8 +197,7 @@ void cu_shalrath_die (Ent self)
 // copper/cu_m_shalrath.qc:137
 void cu_ShalMissileExplode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ShalMissileExplode);
+	QCPP_FN (cu_ShalMissileExplode);
 	// QVR: the parameter's default, explicit
 	F (OFS_PARM1) = E (G->self)->cu_trueowner.bits ();
 	I (OFS_PARM0) = G->self.ofs ();
@@ -215,8 +211,7 @@ void cu_ShalMissileExplode ()
 // copper/cu_m_shalrath.qc:145
 void cu_ShalMissileTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ShalMissileTouch);
+	QCPP_FN (cu_ShalMissileTouch);
 	if (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f)
 	{
 		return;
@@ -240,8 +235,7 @@ void cu_ShalMissileTouch ()
 // copper/cu_m_shalrath.qc:159
 glm::vec3 cu_ShalTurnToward (Ent self, glm::vec3 cu_targ, float cu_turnrate)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ShalTurnToward);
+	QCPP_FN (cu_ShalTurnToward);
 	glm::vec3 cu_temp = cu_targ + glm::vec3 (0.0f, 0.0f, 10.0f);
 	glm::vec3 cu_aimdir = cu_temp - self->origin;
 	cu_aimdir = qbi::normalize (cu_aimdir);
@@ -264,8 +258,7 @@ glm::vec3 cu_ShalTurnToward (Ent self, glm::vec3 cu_targ, float cu_turnrate)
 // copper/cu_m_shalrath.qc:185
 void cu_ShalHome ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ShalHome);
+	QCPP_FN (cu_ShalHome);
 	float t0;
 	int t1;
 	if (E (G->self)->cu_lifetime_finished < G->time)
@@ -383,8 +376,7 @@ void cu_ShalHome ()
 // copper/cu_m_shalrath.qc:307
 void cu_ShalMissile (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ShalMissile);
+	QCPP_FN (cu_ShalMissile);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	qc::sound (self, qk::CHAN_WEAPON, qstr::shalrath_attack2_wav, 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
@@ -417,8 +409,7 @@ void cu_ShalMissile (Ent self)
 // copper/cu_m_shalrath.qc:341
 void cu_monster_shalrath_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_shalrath_spawn);
+	QCPP_FN (cu_monster_shalrath_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_shalrath);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_shalrath_mdl);
@@ -441,8 +432,7 @@ void cu_monster_shalrath_spawn ()
 // copper/cu_m_shalrath.qc:368
 void cu_monster_shalrath_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_shalrath_spawner);
+	QCPP_FN (cu_monster_shalrath_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_shalrath_spawn));
 }
 
@@ -465,8 +455,7 @@ Keys:
 // copper/cu_m_shalrath.qc:391
 void cu_monster_shalrath ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_shalrath);
+	QCPP_FN (cu_monster_shalrath);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

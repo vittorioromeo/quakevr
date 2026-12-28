@@ -76,8 +76,7 @@ namespace qc
 // plats.qc:4
 void plat_spawn_inside_trigger (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat_spawn_inside_trigger);
+	QCPP_FN (plat_spawn_inside_trigger);
 	int trigger = bi::spawn ().ofs ();
 	Ent (trigger).set (&qfields::touch, game::Fn (fnum::plat_center_touch));
 	Ent (trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -106,8 +105,7 @@ void plat_spawn_inside_trigger (Ent self)
 // plats.qc:38
 void plat_hit_top (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat_hit_top);
+	QCPP_FN (plat_hit_top);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_TOP);
 	self.set (&qfields::think, game::Fn (fnum::plat_go_down));
@@ -117,8 +115,7 @@ void plat_hit_top (Ent self)
 // plats.qc:46
 void plat_hit_bottom (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat_hit_bottom);
+	QCPP_FN (plat_hit_bottom);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// QVR: resting below till then (vr_nav_lift_rest): a monster on it (plat_center_touch) sends it up no sooner, so one
@@ -130,8 +127,7 @@ void plat_hit_bottom (Ent self)
 // plats.qc:52
 void plat_go_down (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat_go_down);
+	QCPP_FN (plat_go_down);
 	// QVR (lifts2; his flat session 2026-12-01: monsters under a lift he stood on were hurt as it came down): a lift at
 	// rest about to come down waits while a monster stands under it, which is sent out of the shaft as one that blocked
 	// it (VR_Shaft_Blocked), at most vr_shaft_lift_wait seconds (the time it gave up by kept in the plat's unused
@@ -160,8 +156,7 @@ void plat_go_down (Ent self)
 // plats.qc:59
 void plat_go_up (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat_go_up);
+	QCPP_FN (plat_go_up);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_UP);
 	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::plat_hit_top));
@@ -170,8 +165,7 @@ void plat_go_up (Ent self)
 // plats.qc:66
 void plat_center_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat_center_touch);
+	QCPP_FN (plat_center_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		if (!(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) || !qbi::cvar_hget (G->cvarh_vr_nav) ||
@@ -209,8 +203,7 @@ void plat_center_touch ()
 // plats.qc:88
 void VR_NAV_CallLift (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NAV_CallLift);
+	QCPP_FN (VR_NAV_CallLift);
 	if (!qbi::cvar_hget (G->cvarh_vr_nav) || !qbi::cvar_hget (G->cvarh_vr_nav_plat_monsters))
 	{
 		return;
@@ -225,8 +218,7 @@ void VR_NAV_CallLift (Ent self)
 // plats.qc:96
 void plat_outside_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat_outside_touch);
+	QCPP_FN (plat_outside_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -257,8 +249,7 @@ void plat_trigger_use (Ent self)
 // plats.qc:118
 void plat_crush ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat_crush);
+	QCPP_FN (plat_crush);
 	// QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Quake's
 	qc::VR_Shaft_Blocked (G->other);
 	// QVR (lifts2): a live monster in the way is sent back from, not hurt (vr_shaft_lift_wait; 0: Quake's 1 damage)
@@ -283,8 +274,7 @@ void plat_crush ()
 // plats.qc:133
 void plat_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::plat_use);
+	QCPP_FN (plat_use);
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	if (self->state != qk::STATE_UP)
 	{
@@ -308,8 +298,7 @@ Set "sounds" to one of the following:
 // plats.qc:155
 void func_plat (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_plat);
+	QCPP_FN (func_plat);
 	if (!QI (self->t_length))
 	{
 		self.set (&qfields::t_length, 80.0f);
@@ -379,8 +368,7 @@ void func_plat (Ent self)
 // plats.qc:231
 void train_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::train_blocked);
+	QCPP_FN (train_blocked);
 	if (G->time < E (G->self)->attack_finished)
 	{
 		return;
@@ -394,8 +382,7 @@ void train_blocked ()
 // plats.qc:239
 void train_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::train_use);
+	QCPP_FN (train_use);
 	if (self->think != game::Fn (fnum::func_train_find))
 	{
 		// already activated
@@ -407,8 +394,7 @@ void train_use (Ent self)
 // plats.qc:246
 void train_wait (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::train_wait);
+	QCPP_FN (train_wait);
 	if (self->wait != 0.0f)
 	{
 		self.set (&qfields::nextthink, self->ltime + self->wait);
@@ -424,8 +410,7 @@ void train_wait (Ent self)
 // plats.qc:259
 void train_next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::train_next);
+	QCPP_FN (train_next);
 	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	self.set (&qfields::target, E (targ)->target);
 	if (QCPP_SNOT (self->target))
@@ -447,8 +432,7 @@ void train_next (Ent self)
 // plats.qc:276
 void func_train_find (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_train_find);
+	QCPP_FN (func_train_find);
 	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	self.set (&qfields::target, E (targ)->target);
 	bi::setorigin (self, E (targ)->origin - self->mins);
@@ -473,8 +457,7 @@ sounds
 // plats.qc:301
 void func_train (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_train);
+	QCPP_FN (func_train);
 	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 100.0f);
@@ -520,8 +503,7 @@ This is used for the final bos
 // plats.qc:346
 void misc_teleporttrain (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::misc_teleporttrain);
+	QCPP_FN (misc_teleporttrain);
 	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 100.0f);

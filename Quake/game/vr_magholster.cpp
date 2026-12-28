@@ -150,8 +150,7 @@ void VR_MagHolster_SetBound (Ent p, float s, float v)
 // vr_magholster.qc:61
 float VR_MagHolster_Hotspot (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Hotspot);
+	QCPP_FN (VR_MagHolster_Hotspot);
 	float ternary;
 	if (s < 4.0f)
 	{
@@ -165,8 +164,7 @@ float VR_MagHolster_Hotspot (float s)
 // vr_magholster.qc:67
 float VR_MagHolster_SlotOf (float hs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_SlotOf);
+	QCPP_FN (VR_MagHolster_SlotOf);
 	if ((hs >= qk::QVR_HS_LEFT_SHOULDER_HOLSTER) && (hs < 7.0f))
 	{
 		return hs - qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
@@ -181,8 +179,7 @@ float VR_MagHolster_SlotOf (float hs)
 // vr_magholster.qc:76
 void VR_MagHolster_DrawSound (Ent ent, float, float hs, Ent inst)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_DrawSound);
+	QCPP_FN (VR_MagHolster_DrawSound);
 	float s = qc::VR_MagHolster_SlotOf (hs);
 	float dv = qbi::min_ (1.0f, qbi::cvar_hget (G->cvarh_vr_magholster_draw_volume));
 	float t1 = QCPP_ENOT (inst);
@@ -254,8 +251,7 @@ float VR_MagHolster_Bit (float s)
 // vr_magholster.qc:94
 glm::vec3 VR_MagHolster_Home (Ent p, float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Home);
+	QCPP_FN (VR_MagHolster_Home);
 	glm::vec3 at = bi::holsterpos (p, s);
 	// (Or not on his body: just after a save is loaded the drawn holsters the client sent are not his yet, and the
 	// point was the world's origin, 19 m off on e1m1: the distance return fired at once, a weapon lying by him flew
@@ -270,8 +266,7 @@ glm::vec3 VR_MagHolster_Home (Ent p, float s)
 // vr_magholster.qc:105
 float VR_MagHolster_Carried (Ent p, float uid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Carried);
+	QCPP_FN (VR_MagHolster_Carried);
 	if (!QI (uid))
 	{
 		return 0.0f;
@@ -314,8 +309,7 @@ float VR_MagHolster_Carried (Ent p, float uid)
 // vr_magholster.qc:120
 Ent VR_MagHolster_Prop (float uid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Prop);
+	QCPP_FN (VR_MagHolster_Prop);
 	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && e)
 	{
@@ -332,8 +326,7 @@ Ent VR_MagHolster_Prop (float uid)
 // vr_magholster.qc:132
 void VR_MagHolster_FlyThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_FlyThink);
+	QCPP_FN (VR_MagHolster_FlyThink);
 	// (the player's frame flies it: VR_MagHolster_Fly)
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 }
@@ -341,8 +334,7 @@ void VR_MagHolster_FlyThink (Ent self)
 // vr_magholster.qc:139
 float VR_MagHolster_Resting (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Resting);
+	QCPP_FN (VR_MagHolster_Resting);
 	if (qc::VR_AxeStick_IsStuck (e) != 0.0f)
 	{
 		return 1.0f;
@@ -392,8 +384,7 @@ float VR_MagHolster_Resting (Ent e)
 // vr_magholster.qc:158
 void VR_MagHolster_Drop (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Drop);
+	QCPP_FN (VR_MagHolster_Drop);
 	e.set (&qfields::vr_mag_fly, 0.0f);
 	e.set (&qfields::vr_mag_rest, 0.0f);
 	e.set (&qfields::movetype, qk::MOVETYPE_TOSS);
@@ -407,8 +398,7 @@ void VR_MagHolster_Drop (Ent e)
 // vr_magholster.qc:171
 void VR_MagHolster_Arrive (Ent self, Ent e, float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Arrive);
+	QCPP_FN (VR_MagHolster_Arrive);
 	float hs = qc::VR_MagHolster_Hotspot (s);
 	// (a chainsaw lying about running: stopped)
 	qc::VR_Saw_PropStop (e);
@@ -435,8 +425,7 @@ void VR_MagHolster_Arrive (Ent self, Ent e, float s)
 // vr_magholster.qc:191
 void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Launch);
+	QCPP_FN (VR_MagHolster_Launch);
 	qc::VR_AxeStick_TakeOut (e, qstr::called); // (out of what it was stuck in)
 	e.set (&qfields::vr_mag_fly, G->time);
 	e.set (&qfields::vr_mag_from, E (e)->origin);
@@ -481,8 +470,7 @@ glm::vec3 VR_MagHolster_FlyPoint (Ent e, glm::vec3 xHome, float t)
 // vr_magholster.qc:230
 void VR_MagHolster_Fly (Ent self, Ent e, float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Fly);
+	QCPP_FN (VR_MagHolster_Fly);
 	float flight = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_magholster_flight_time));
 	float t = (G->time - E (e)->vr_mag_fly) / flight;
 	if (t >= 1.0f)
@@ -510,8 +498,7 @@ void VR_MagHolster_Fly (Ent self, Ent e, float s)
 // vr_magholster.qc:255
 void VR_MagHolster_Press (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Press);
+	QCPP_FN (VR_MagHolster_Press);
 	int inst;
 	float hs = xHand == qk::VR_HAND_FIELD ? self->mainhand_hotspot : self->offhand_hotspot;
 	if (!QI (((hs >= qk::QVR_HS_LEFT_SHOULDER_HOLSTER) * (hs <= 9.0f)) * (hs != 7.0f)))
@@ -578,8 +565,7 @@ void VR_MagHolster_Press (Ent self, float xHand)
 // vr_magholster.qc:311
 void VR_MagHolster_Watch (Ent self, float s, float xNow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Watch);
+	QCPP_FN (VR_MagHolster_Watch);
 	float t0;
 	int t1;
 	glm::vec3 v0;
@@ -697,8 +683,7 @@ void VR_MagHolster_Watch (Ent self, float s, float xNow)
 // vr_magholster.qc:392
 void VR_MagHolster_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_Frame);
+	QCPP_FN (VR_MagHolster_Frame);
 	float press = bi::magholsterpoll (self);
 	// if(!cvar_hget(cvarh_vr_magholster) || self.health <= 0)
 	if (!qbi::cvar_hget (G->cvarh_vr_magholster) || (self->health <= 0.0f))
@@ -730,8 +715,7 @@ void VR_MagHolster_Frame (Ent self)
 // vr_magholster.qc:412
 void VR_MagHolster_EncodeParms (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_EncodeParms);
+	QCPP_FN (VR_MagHolster_EncodeParms);
 	float t1 = F (83820); // (read before written on a path: the VM's slot)
 	G->parm73 = 0.0f;
 	if (self->health <= 0.0f)
@@ -766,8 +750,7 @@ void VR_MagHolster_EncodeParms (Ent self)
 // vr_magholster.qc:438
 void VR_MagHolster_DecodeParms (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagHolster_DecodeParms);
+	QCPP_FN (VR_MagHolster_DecodeParms);
 	float v = G->parm73;
 	self.set (&qfields::vr_mag_flying, 0.0f);
 	float s = 0.0f;

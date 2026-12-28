@@ -92,8 +92,7 @@ namespace qc
 // frikbot/bot_ai.qc:56
 float target_onstack (Ent self, Ent scot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::target_onstack);
+	QCPP_FN (target_onstack);
 	if (scot == G->world)
 	{
 		return 0.0f;
@@ -120,8 +119,7 @@ float target_onstack (Ent self, Ent scot)
 // frikbot/bot_ai.qc:97
 void target_add (Ent self, Ent ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::target_add);
+	QCPP_FN (target_add);
 	if (ent == G->world)
 	{
 		return;
@@ -140,8 +138,7 @@ void target_add (Ent self, Ent ent)
 // frikbot/bot_ai.qc:131
 void target_drop (Ent self, Ent ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::target_drop);
+	QCPP_FN (target_drop);
 	float tg = qc::target_onstack (self, ent);
 	switch (qcpp_case (tg))
 	{
@@ -179,8 +176,7 @@ void target_drop (Ent self, Ent ent)
 // frikbot/bot_ai.qc:179
 void bot_lost (Ent self, Ent targ, float success)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_lost);
+	QCPP_FN (bot_lost);
 	if (!targ)
 	{
 		return;
@@ -233,8 +229,7 @@ void bot_lost (Ent self, Ent targ, float success)
 // frikbot/bot_ai.qc:230
 void bot_check_lost (Ent self, Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_check_lost);
+	QCPP_FN (bot_check_lost);
 	if (targ == G->world)
 	{
 		return;
@@ -401,8 +396,7 @@ void bot_check_lost (Ent self, Ent targ)
 // frikbot/bot_ai.qc:365
 void bot_handle_ai ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_handle_ai);
+	QCPP_FN (bot_handle_ai);
 	int newt;
 	glm::vec3 v;
 	if ((float)((int)E (G->self)->b_aiflags & (int)qk::AI_WAIT) != 0.0f)
@@ -574,8 +568,7 @@ void bot_handle_ai ()
 // frikbot/bot_ai.qc:538
 void bot_path (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_path);
+	QCPP_FN (bot_path);
 	int jj, tele, t0, t1;
 	qc::bot_check_lost (self, self->target1);
 	if (!self->target1)
@@ -718,8 +711,7 @@ float get_weapon_priority (float wid)
 // frikbot/bot_ai.qc:661
 float priority_for_thing (Ent thing)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::priority_for_thing);
+	QCPP_FN (priority_for_thing);
 	float thisp, isThrownWeapon, t0, t1;
 	t0 = qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f;
 	if (QI (t0))
@@ -974,8 +966,7 @@ s433516:
 // frikbot/bot_ai.qc:825
 void bot_look_for_crap (float scope)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_look_for_crap);
+	QCPP_FN (bot_look_for_crap);
 	[[maybe_unused]] float dist;
 	float radius;
 	if (scope == 1.0f)
@@ -1043,8 +1034,7 @@ void bot_look_for_crap (float scope)
 // frikbot/bot_ai.qc:922
 void bot_angle_set (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_angle_set);
+	QCPP_FN (bot_angle_set);
 	glm::vec3 view;
 	if (self->enemy)
 	{
@@ -1176,8 +1166,7 @@ void bot_angle_set (Ent self)
 // frikbot/bot_ai.qc:1038
 void BotAI ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotAI);
+	QCPP_FN (BotAI);
 	if (E (G->self)->health < 1.0f)
 	{
 		game::self ().set (&qfields::button0, qbi::floor (qbi::random () * 2.0f));

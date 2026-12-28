@@ -37,7 +37,6 @@ constexpr game::StrImm sound_demon_idle1_wav {62248}; // "sound/demon/idle1.wav"
 constexpr game::StrImm sound_demon_sight2_wav {62249}; // "sound/demon/sight2.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -47,8 +46,7 @@ namespace qc
 // hip_mon_spike.qc:33
 void monster_spikemine (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_spikemine);
+	QCPP_FN (monster_spikemine);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/demon/ddeath.wav", "sound/demon/dhit2.wav", "sound/demon/djump.wav", "sound/demon/dpain1.wav") && VR_Has4("sound/demon/i
 	float t0 = qc::VR_Has4 (qstr::sound_demon_ddeath_wav,
 	                        qstr::sound_demon_dhit2_wav,

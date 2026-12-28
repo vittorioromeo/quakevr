@@ -122,7 +122,6 @@ constexpr game::StrImm weapons_sword1a_wav {68693}; // "weapons/sword1a.wav"
 constexpr game::StrImm weapons_sword1b_wav {68694}; // "weapons/sword1b.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -142,8 +141,7 @@ static void ad_demon1_walk1_act (Ent)
 // ad/ad_mon_demon.qc:74
 void ad_Demon_Claw (float ad_side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Demon_Claw);
+	QCPP_FN (ad_Demon_Claw);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -191,8 +189,7 @@ void ad_Demon_Claw (float ad_side)
 // ad/ad_mon_demon.qc:128
 void ad_Demon_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Demon_JumpTouch);
+	QCPP_FN (ad_Demon_JumpTouch);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -288,8 +285,7 @@ static void ad_demon1_jump10_act (Ent self)
 // ad/ad_mon_demon.qc:216
 void ad_demon1_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_demon1_pain);
+	QCPP_FN (ad_demon1_pain);
 	if (self->touch == game::Fn (fnum::ad_Demon_JumpTouch))
 	{
 		return;
@@ -315,8 +311,7 @@ void ad_demon1_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_demon.qc:249
 void ad_demon1_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_demon1_die);
+	QCPP_FN (ad_demon1_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -328,8 +323,7 @@ void ad_demon1_die ()
 // ad/ad_mon_demon.qc:264
 void ad_monster_demon1 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_demon1);
+	QCPP_FN (ad_monster_demon1);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;

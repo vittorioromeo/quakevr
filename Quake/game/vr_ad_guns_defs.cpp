@@ -107,16 +107,14 @@ float VR_IsADGun (float wid)
 // vr_ad_guns_defs.qc:22
 float VR_ADGun_Available ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_Available);
+	QCPP_FN (VR_ADGun_Available);
 	return float (qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f);
 }
 
 // vr_ad_guns_defs.qc:28
 game::Str VR_ADGun_Key (float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_Key);
+	QCPP_FN (VR_ADGun_Key);
 	if (wid == WID_ADROCKET)
 	{
 		return qstr::rocket;
@@ -152,16 +150,14 @@ game::Str VR_ADGun_Key (float wid)
 // vr_ad_guns_defs.qc:41
 float VR_ADGun_Value (float wid, game::Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_Value);
+	QCPP_FN (VR_ADGun_Value);
 	return bi::cvar (bi::sprintf (qstr::vr_adgun_s_s, qc::VR_ADGun_Key (wid).bits (), what));
 }
 
 // vr_ad_guns_defs.qc:46
 game::Str VR_ADGun_Name (float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_Name);
+	QCPP_FN (VR_ADGun_Name);
 	if (wid == WID_ADROCKET)
 	{
 		return qstr::rocket_soldier_s_launcher;
@@ -196,8 +192,7 @@ game::Str VR_ADGun_Name (float wid)
 // vr_ad_guns_defs.qc:62
 game::Str VR_ADGun_Model (float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_Model);
+	QCPP_FN (VR_ADGun_Model);
 	if (wid == WID_ADROCKET)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv0;
@@ -233,8 +228,7 @@ game::Str VR_ADGun_Model (float wid)
 // vr_ad_guns_defs.qc:76
 float VR_ADGun_ClipSize (float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_ClipSize);
+	QCPP_FN (VR_ADGun_ClipSize);
 	if ((wid == WID_ADPYRO) || (wid == WID_ADFUMIGATOR))
 	{
 		return qbi::max_ (1.0f, qbi::rint (qc::VR_ADGun_Value (wid, qstr::fuel)));
@@ -245,8 +239,7 @@ float VR_ADGun_ClipSize (float wid)
 // vr_ad_guns_defs.qc:120
 float VR_SwordKind_DamageMult (float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SwordKind_DamageMult);
+	QCPP_FN (VR_SwordKind_DamageMult);
 	if (qc::VR_ADMelee_Kind (xFlags) == qk::VR_SWORDKIND_DAGGER)
 	{
 		return qbi::cvar_hget (G->cvarh_vr_dagger_damage);
@@ -257,48 +250,42 @@ float VR_SwordKind_DamageMult (float xFlags)
 // vr_ad_guns_defs.qc:127
 float VR_ADMelee_Kind (float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Kind);
+	QCPP_FN (VR_ADMelee_Kind);
 	return qbi::floor ((float)((int)xFlags & (int)qk::QVR_WPNFLAG_SWORD_KIND) / qk::QVR_WPNFLAG_SWORD_KIND_UNIT);
 }
 
 // vr_ad_guns_defs.qc:133
 float VR_ADMelee_Flags (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Flags);
+	QCPP_FN (VR_ADMelee_Flags);
 	return xKind * qk::QVR_WPNFLAG_SWORD_KIND_UNIT;
 }
 
 // vr_ad_guns_defs.qc:139
 float VR_ADMelee_Flail (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Flail);
+	QCPP_FN (VR_ADMelee_Flail);
 	return xKind == qk::VR_ADMELEE_FLAIL;
 }
 
 // vr_ad_guns_defs.qc:146
 float VR_ADMelee_Heavy (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Heavy);
+	QCPP_FN (VR_ADMelee_Heavy);
 	return (xKind == qk::VR_ADMELEE_HAMMER) || (xKind == qk::VR_ADMELEE_MACE) || (xKind == qk::VR_ADMELEE_PHANTOM);
 }
 
 // vr_ad_guns_defs.qc:153
 float VR_ADMelee_Blunt (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Blunt);
+	QCPP_FN (VR_ADMelee_Blunt);
 	return (xKind == qk::VR_ADMELEE_HAMMER) || (xKind == qk::VR_ADMELEE_MACE);
 }
 
 // vr_ad_guns_defs.qc:161
 float VR_ADMelee_Holsterable (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Holsterable);
+	QCPP_FN (VR_ADMelee_Holsterable);
 	return (xKind != qk::VR_ADMELEE_HAMMER) && (xKind != qk::VR_ADMELEE_MACE) && (xKind != qk::VR_ADMELEE_PHANTOM) &&
 	       (xKind != qk::VR_ADMELEE_JUDGE) && (xKind != qk::VR_ADMELEE_FLAIL);
 }
@@ -306,8 +293,7 @@ float VR_ADMelee_Holsterable (float xKind)
 // vr_ad_guns_defs.qc:169
 game::Str VR_ADMelee_Model (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Model);
+	QCPP_FN (VR_ADMelee_Model);
 	int ternary;
 	if (xKind == qk::VR_SWORDKIND_DAGGER)
 	{
@@ -375,8 +361,7 @@ game::Str VR_ADMelee_Model (float xKind)
 // vr_ad_guns_defs.qc:199
 game::Str VR_ADMelee_Name (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADMelee_Name);
+	QCPP_FN (VR_ADMelee_Name);
 	if (xKind == qk::VR_SWORDKIND_DAGGER)
 	{
 		return qstr::dagger;

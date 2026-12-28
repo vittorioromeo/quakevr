@@ -155,8 +155,7 @@ namespace qc
 // vr_mg3_chthon_test.qc:30
 void MG3_CT_Total ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_Total);
+	QCPP_FN (MG3_CT_Total);
 	bi::dprint (bi::sprintf (qstr::mg3ctest_total_g_g_nl, G->vr_test_pass, G->vr_test_fail));
 	G->mg3ct_step = 0.0f;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -169,8 +168,7 @@ void MG3_CT_Total ()
 // vr_mg3_chthon_test.qc:39
 Ent MG3_CT_Chthon ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_Chthon);
+	QCPP_FN (MG3_CT_Chthon);
 	float t0 = F (86366); // (read before written on a path: the VM's slot)
 	int e = bi::find (G->world, fld::classname, qstr::monster_boss).ofs ();
 	while (frame.turn ())
@@ -190,8 +188,7 @@ Ent MG3_CT_Chthon ()
 // vr_mg3_chthon_test.qc:46
 float MG3_CT_CountClass (Str xClass)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_CountClass);
+	QCPP_FN (MG3_CT_CountClass);
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::classname, xClass).ofs ();
 	while (frame.turn () && e)
@@ -205,8 +202,7 @@ float MG3_CT_CountClass (Str xClass)
 // vr_mg3_chthon_test.qc:55
 float MG3_CT_CountWave (Str xPrefix)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_CountWave);
+	QCPP_FN (MG3_CT_CountWave);
 	float t1 = F (86387); // (read before written on a path: the VM's slot)
 	float n = 0.0f;
 	float len = bi::strlen (xPrefix);
@@ -235,8 +231,7 @@ float MG3_CT_CountWave (Str xPrefix)
 // vr_mg3_chthon_test.qc:68
 void MG3_CT_W1_ ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_W1);
+	QCPP_FN (MG3_CT_W1);
 	// void() MG3_CT_W1 = { mg3ct_w1++; };
 	G->mg3ct_w1 = G->mg3ct_w1 + 1.0f;
 }
@@ -244,8 +239,7 @@ void MG3_CT_W1_ ()
 // vr_mg3_chthon_test.qc:69
 void MG3_CT_W2_ ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_W2);
+	QCPP_FN (MG3_CT_W2);
 	// void() MG3_CT_W2 = { mg3ct_w2++; };
 	G->mg3ct_w2 = G->mg3ct_w2 + 1.0f;
 }
@@ -253,8 +247,7 @@ void MG3_CT_W2_ ()
 // vr_mg3_chthon_test.qc:70
 void MG3_CT_W3_ ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_W3);
+	QCPP_FN (MG3_CT_W3);
 	// void() MG3_CT_W3 = { mg3ct_w3++; };
 	G->mg3ct_w3 = G->mg3ct_w3 + 1.0f;
 }
@@ -262,24 +255,21 @@ void MG3_CT_W3_ ()
 // vr_mg3_chthon_test.qc:71
 void MG3_CT_Tele ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_Tele);
+	QCPP_FN (MG3_CT_Tele);
 	G->mg3ct_tele = G->mg3ct_tele + 1.0f;
 }
 
 // vr_mg3_chthon_test.qc:72
 void MG3_CT_Used ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_Used);
+	QCPP_FN (MG3_CT_Used);
 	G->mg3ct_used = G->mg3ct_used + 1.0f;
 }
 
 // vr_mg3_chthon_test.qc:74
 void MG3_CT_Target (Str xName, game::Fn xUse)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_Target);
+	QCPP_FN (MG3_CT_Target);
 	int t = bi::find (G->world, fld::targetname, xName).ofs ();
 	if (!t)
 	{
@@ -293,8 +283,7 @@ void MG3_CT_Target (Str xName, game::Fn xUse)
 // vr_mg3_chthon_test.qc:81
 void MG3_CT_Hit (Ent c, Ent p, float xDamage, float xLightning)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_Hit);
+	QCPP_FN (MG3_CT_Hit);
 	if (!QI (xLightning))
 	{
 		qc::T_Damage (c, p, p, xDamage);
@@ -315,8 +304,7 @@ void MG3_CT_Hit (Ent c, Ent p, float xDamage, float xLightning)
 // vr_mg3_chthon_test.qc:93
 void MG3_CT_WaveReport (Str xPrefix)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_WaveReport);
+	QCPP_FN (MG3_CT_WaveReport);
 	float t1 = F (86387); // (read before written on a path: the VM's slot)
 	float t0;
 	float nAlive = 0.0f;
@@ -388,8 +376,7 @@ void MG3_CT_WaveReport (Str xPrefix)
 // vr_mg3_chthon_test.qc:137
 void MG3_CT_Report ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_Report);
+	QCPP_FN (MG3_CT_Report);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
 	float t90 = qc::MG3_Chthon_Available ();
 	bi::dprint (bi::sprintf (qstr::mg3ctest_report_map_s_campaign_g, G->mapname, t0, t90, G->skill, G->serverflags));
@@ -423,8 +410,7 @@ void MG3_CT_Report ()
 // vr_mg3_chthon_test.qc:153
 float MG3_CT_Ready (Ent c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_Ready);
+	QCPP_FN (MG3_CT_Ready);
 	// c.think != SUB_Null && c.frame >= MG3_CT_WALK1;
 	return (E (c)->health > 0.0f) && (E (c)->attack_finished <= G->time) && (E (c)->pain_finished <= G->time) &&
 	       !E (c)->mg3_chthon_immune && (E (c)->think != game::Fn (fnum::SUB_Null)) && (E (c)->frame >= 17.0f);
@@ -489,8 +475,7 @@ void MG3_CT_DriveFit (Ent c, Ent p)
 // vr_mg3_chthon_test.qc:192
 float MG3_CT_Zone (Ent c, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_Zone);
+	QCPP_FN (MG3_CT_Zone);
 	glm::vec3 a = at + (G->v_forward * 300.0f);
 	glm::vec3 b = at - (G->v_forward * 64.0f);
 	float f = bi::hitmodel_segment (c, a, b, 0.0f, qk::HITCLASS_GUNS);
@@ -504,8 +489,7 @@ float MG3_CT_Zone (Ent c, glm::vec3 at)
 // vr_mg3_chthon_test.qc:201
 void MG3_CT_AfterFit (Ent c, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_AfterFit);
+	QCPP_FN (MG3_CT_AfterFit);
 	float k = G->mg3ct_k;
 	float t0 = E (c)->wait == k;
 	bi::sprintf (qstr::phase_g_after_fit_g, E (c)->wait, k);
@@ -569,8 +553,7 @@ void MG3_CT_AfterFit (Ent c, Ent p)
 // vr_mg3_chthon_test.qc:241
 void MG3_CT_FightStep (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_FightStep);
+	QCPP_FN (MG3_CT_FightStep);
 	float t0;
 	int c = G->mg3ct_c.ofs ();
 	// waiting for him to be ready for fit mg3ct_k
@@ -840,8 +823,7 @@ void MG3_CT_FightStep (Ent p)
 // vr_mg3_chthon_test.qc:390
 Ent MG3_CT_Spawn (Ent p, float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_Spawn);
+	QCPP_FN (MG3_CT_Spawn);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
 	int m = qc::VR_Test_Spawn (p, 50.0f, E (p)->origin + (G->v_forward * xDist), -1.0f).ofs ();
 	if (!m)
@@ -858,8 +840,7 @@ Ent MG3_CT_Spawn (Ent p, float xDist)
 // vr_mg3_chthon_test.qc:403
 void MG3_CT_AnywhereStep (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_AnywhereStep);
+	QCPP_FN (MG3_CT_AnywhereStep);
 	int c = G->mg3ct_c.ofs ();
 	if (G->mg3ct_step == 1.0f)
 	{
@@ -917,8 +898,7 @@ void MG3_CT_AnywhereStep (Ent p)
 // vr_mg3_chthon_test.qc:441
 void MG3_CT_MapStep (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_CT_MapStep);
+	QCPP_FN (MG3_CT_MapStep);
 	float t1;
 	int c = G->mg3ct_c.ofs ();
 	float t0 = G->mg3ct_step == 30.0f;
@@ -998,8 +978,7 @@ void MG3_CT_MapStep (Ent p)
 // vr_mg3_chthon_test.qc:477
 void MG3_ChthonTestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ChthonTestFrame);
+	QCPP_FN (MG3_ChthonTestFrame);
 	float ternary;
 	if (G->mg3ct_step && (G->time >= G->mg3ct_next))
 	{

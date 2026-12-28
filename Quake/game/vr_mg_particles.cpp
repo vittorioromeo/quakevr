@@ -23,7 +23,6 @@ constexpr int MG_particle_tele_fountain_use = 1764;
 constexpr int particle_tele_fountain = 1765;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -33,8 +32,7 @@ namespace qc
 // vr_mg_particles.qc:20
 void MG_particle_embers_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_particle_embers_think);
+	QCPP_FN (MG_particle_embers_think);
 	glm::vec3 speed = (glm::vec3 (0.0f, 0.0f, 2.0f) * qbi::random ()) + glm::vec3 (0.0f, 0.0f, 2.0f);
 	speed.x = qc::crandom () * self->velocity.x;
 	speed.y = qc::crandom () * self->velocity.y;
@@ -52,8 +50,7 @@ Owned official campaign particle effect.
 // vr_mg_particles.qc:39
 void particle_embers (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::particle_embers);
+	QCPP_FN (particle_embers);
 	if (qvnot (self->size))
 	{
 		self.set (&qfields::size, glm::vec3 (128.0f, 128.0f, 0.0f));
@@ -80,8 +77,7 @@ Owned official campaign particle effect.
 // vr_mg_particles.qc:63
 void particle_embers_tall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::particle_embers_tall);
+	QCPP_FN (particle_embers_tall);
 	if (qvnot (self->size))
 	{
 		self.set (&qfields::size, glm::vec3 (40.0f, 40.0f, 0.0f));
@@ -106,8 +102,7 @@ void particle_embers_tall (Ent self)
 // vr_mg_particles.qc:80
 void MG_particle_tele_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_particle_tele_think);
+	QCPP_FN (MG_particle_tele_think);
 	glm::vec3 rando;
 	rando.x = qc::crandom () * 10.0f;
 	rando.y = qc::crandom () * 10.0f;
@@ -129,8 +124,7 @@ Owned official campaign particle effect.
 // vr_mg_particles.qc:106
 void particle_tele (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::particle_tele);
+	QCPP_FN (particle_tele);
 	if (qvnot (self->size))
 	{
 		self.set (&qfields::size, glm::vec3 (128.0f, 128.0f, 0.0f));
@@ -154,8 +148,7 @@ void particle_tele (Ent self)
 // vr_mg_particles.qc:132
 void MG_particle_tele_fountain_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_particle_tele_fountain_think);
+	QCPP_FN (MG_particle_tele_fountain_think);
 	glm::vec3 dir;
 	dir.x = qc::crandom () * self->velocity.x;
 	dir.y = qc::crandom () * self->velocity.y;
@@ -167,8 +160,7 @@ void MG_particle_tele_fountain_think (Ent self)
 // vr_mg_particles.qc:141
 void MG_particle_tele_fountain_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_particle_tele_fountain_use);
+	QCPP_FN (MG_particle_tele_fountain_use);
 	self.set (&qfields::think, game::Fn (fnum::MG_particle_tele_fountain_think));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 }
@@ -179,8 +171,7 @@ Owned official campaign particle effect.
 // vr_mg_particles.qc:149
 void particle_tele_fountain (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::particle_tele_fountain);
+	QCPP_FN (particle_tele_fountain);
 	if (!QI (self->delay))
 	{
 		self.set (&qfields::delay, 0.100000001f);

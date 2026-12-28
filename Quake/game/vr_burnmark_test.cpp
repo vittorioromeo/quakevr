@@ -45,7 +45,6 @@ constexpr game::StrImm vr_permdecal_info_nl_screenshot_nl {58737}; // "vr_permde
 constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -56,8 +55,7 @@ namespace qc
 // vr_burnmark_test.qc:30
 void VR_BurnMark_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BurnMark_TestFrame);
+	QCPP_FN (VR_BurnMark_TestFrame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_burnmark_test);
 	if (ask > 0.0f)
 	{

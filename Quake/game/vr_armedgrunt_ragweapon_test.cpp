@@ -49,7 +49,6 @@ constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 constexpr game::StrImm vr_agrunt_test_kind {51443}; // "vr_agrunt_test_kind"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -60,8 +59,7 @@ namespace qc
 // vr_armedgrunt_ragweapon_test.qc:25
 float VR_AGRW_Cases ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRW_Cases);
+	QCPP_FN (VR_AGRW_Cases);
 	float ternary;
 	// float() VR_AGRW_Cases = { return cvar_hget(cvarh_vr_agknight) ? 6 : 4; }; // (the knight's with vr_agknight: kind 2, a sword)
 	if (qbi::cvar_hget (G->cvarh_vr_agknight) != 0.0f)
@@ -76,8 +74,7 @@ float VR_AGRW_Cases ()
 // vr_armedgrunt_ragweapon_test.qc:28
 Str VR_AGRW_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRW_Name);
+	QCPP_FN (VR_AGRW_Name);
 	int ternary, ternary_77501, ternary_77502;
 	if (qbi::floor (c / 2.0f) == 0.0f)
 	{
@@ -109,8 +106,7 @@ Str VR_AGRW_Name (float c)
 // vr_armedgrunt_ragweapon_test.qc:33
 void VR_AGRW_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRW_Frame);
+	QCPP_FN (VR_AGRW_Frame);
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
 	if (G->vr_agt_step == 0.0f)

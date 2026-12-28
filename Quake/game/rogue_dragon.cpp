@@ -172,7 +172,6 @@ constexpr game::StrImm sound_dragon_see_wav {62343}; // "sound/dragon/see.wav"
 constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -182,8 +181,7 @@ namespace qc
 // rogue_dragon.qc:61
 void dragon_stop_attack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_stop_attack);
+	QCPP_FN (dragon_stop_attack);
 	if (self->dragonAttacking == 0.0f)
 	{
 		return;
@@ -202,8 +200,7 @@ void dragon_stop_attack (Ent self)
 // rogue_dragon.qc:81
 void VR_Dragon_ParryInterrupt (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dragon_ParryInterrupt);
+	QCPP_FN (VR_Dragon_ParryInterrupt);
 	qc::dragon_stop_attack (self);
 	self.set (&qfields::attack_finished, qbi::max_ (self->attack_finished, self->vr_parry_stagger_until));
 	// self.frame = $drgpan1a;
@@ -213,8 +210,7 @@ void VR_Dragon_ParryInterrupt (Ent self)
 // rogue_dragon.qc:91
 void dragon_check_attack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_check_attack);
+	QCPP_FN (dragon_check_attack);
 	const Ent self = game::self ();
 	float ternary;
 	if (self->dragonAttacking == 1.0f)
@@ -281,8 +277,7 @@ void dragon_check_attack ()
 // rogue_dragon.qc:144
 void dragon_move (float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_move);
+	QCPP_FN (dragon_move);
 	const Ent self = game::self ();
 	glm::vec3 moveDir, moveAngles;
 	if (self->vr_parry_stagger_until > G->time)
@@ -481,8 +476,7 @@ static void dragon_walk13_act (Ent self)
 // rogue_dragon.qc:370
 void FireballTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FireballTouch);
+	QCPP_FN (FireballTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		// don't explode on owner
@@ -511,8 +505,7 @@ void FireballTouch ()
 // rogue_dragon.qc:391
 Ent launch_fireball (Ent self, glm::vec3 org, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::launch_fireball);
+	QCPP_FN (launch_fireball);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	int fireball = bi::spawn ().ofs ();
 	Ent (fireball).set (&qfields::owner, self);
@@ -537,8 +530,7 @@ Ent launch_fireball (Ent self, glm::vec3 org, glm::vec3 dir)
 // rogue_dragon.qc:423
 void dragon_fireball (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_fireball);
+	QCPP_FN (dragon_fireball);
 	float fireCount, fireType;
 	qc::sound (self, qk::CHAN_VOICE, qstr::dragon_attack_wav, 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
@@ -584,8 +576,7 @@ void dragon_fireball (Ent self)
 // rogue_dragon.qc:471
 void dragon_tail_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_tail_touch);
+	QCPP_FN (dragon_tail_touch);
 	if (E (G->self)->vr_parry_stagger_until > G->time)
 	{
 		return;
@@ -613,8 +604,7 @@ void dragon_tail_touch ()
 // rogue_dragon.qc:496
 void dragon_tail ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_tail);
+	QCPP_FN (dragon_tail);
 	if (E (G->self)->vr_parry_stagger_until > G->time)
 	{
 		return;
@@ -649,8 +639,7 @@ void dragon_tail ()
 // rogue_dragon.qc:569
 void dragon_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_pain);
+	QCPP_FN (dragon_pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -696,8 +685,7 @@ void dragon_pain (Ent self, Ent, float)
 // rogue_dragon.qc:603
 void dragon_boom2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_boom2);
+	QCPP_FN (dragon_boom2);
 	const Ent self = game::self ();
 	self.set (&qfields::velocity, self->dragonLastVelocity);
 	qc::ViolentDeath (self, 15.0f);
@@ -709,8 +697,7 @@ void dragon_boom2 ()
 // rogue_dragon.qc:612
 void dragon_boom1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_boom1);
+	QCPP_FN (dragon_boom1);
 	if (self->dragonDeathState > qk::DDIE_STOPPED)
 	{
 		return;
@@ -727,8 +714,7 @@ void dragon_boom1 (Ent self)
 // rogue_dragon.qc:627
 void dragon_explode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_explode);
+	QCPP_FN (dragon_explode);
 	if (self->dragonDeathState > qk::DDIE_FALLING)
 	{
 		return;
@@ -747,8 +733,7 @@ void dragon_explode (Ent self)
 // rogue_dragon.qc:646
 void dragon_squish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_squish);
+	QCPP_FN (dragon_squish);
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
 		game::self ().set (&qfields::classname, qstr::monster_dragon_dead);
@@ -795,8 +780,7 @@ static void dragon_death21_act (Ent self)
 // rogue_dragon.qc:707
 void dragon_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_use);
+	QCPP_FN (dragon_use);
 	if (self->health < 1.0f)
 	{
 		self.set (&qfields::use, game::Fn (fnum::SUB_Null));
@@ -811,8 +795,7 @@ void dragon_use (Ent self)
 // rogue_dragon.qc:724
 void dragon_activate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_activate);
+	QCPP_FN (dragon_activate);
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	self.set (&qfields::ideal_yaw, qdot (self->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	if (!QI (self->yaw_speed))
@@ -854,8 +837,7 @@ void dragon_activate (Ent self)
 // rogue_dragon.qc:765
 void monster_dragon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_dragon);
+	QCPP_FN (monster_dragon);
 	float t90;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/dragon.mdl", "progs/drggib01.mdl", "progs/drggib02.mdl", "progs/drggib03.mdl") && VR_Has4("progs/fireball.mdl", "sound/d
 	float t0 = qc::VR_Has4 (qstr::progs_dragon_mdl, qstr::progs_drggib01_mdl, qstr::progs_drggib02_mdl, qstr::progs_drggib03_mdl);
@@ -921,16 +903,14 @@ If not, he is leaving.
 // rogue_dragon.qc:824
 void trigger_dragon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_dragon);
+	QCPP_FN (trigger_dragon);
 	bi::remove (self);
 }
 
 // rogue_dragon.qc:833
 void dragon_corner_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_corner_touch);
+	QCPP_FN (dragon_corner_touch);
 	if (E (G->other)->movetarget != self)
 	{
 		return;
@@ -956,8 +936,7 @@ between rooms.
 // rogue_dragon.qc:855
 void dragon_corner (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dragon_corner);
+	QCPP_FN (dragon_corner);
 	if (QCPP_SNOT (self->targetname))
 	{
 		bi::objerror (qstr::dragon_corner_no_targetname);

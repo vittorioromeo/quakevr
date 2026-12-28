@@ -82,8 +82,7 @@ namespace qc
 // vr_deadleap_test.qc:23
 game::Str VR_DL_Name (float xScene)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_Name);
+	QCPP_FN (VR_DL_Name);
 	if (xScene == 1.0f)
 	{
 		return qstr::shot_on_the_ground;
@@ -158,8 +157,7 @@ game::Str VR_DL_Name (float xScene)
 // vr_deadleap_test.qc:46
 void VR_DL_PreyDie ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_PreyDie);
+	QCPP_FN (VR_DL_PreyDie);
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	G->dl_m.set (&qfields::health, 1.0f);
 	qc::T_RadiusDamage (G->self, G->self, 160.0f, G->world);
@@ -168,8 +166,7 @@ void VR_DL_PreyDie ()
 // vr_deadleap_test.qc:53
 void VR_DL_Kill (Ent xBy, float xBlow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_Kill);
+	QCPP_FN (VR_DL_Kill);
 	const SelfScope selfScope (xBy);
 	if (xBlow != 0.0f)
 	{
@@ -187,8 +184,7 @@ void VR_DL_Kill (Ent xBy, float xBlow)
 // vr_deadleap_test.qc:71
 void VR_DL_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_Next);
+	QCPP_FN (VR_DL_Next);
 	if (G->dl_m)
 	{
 		bi::remove (G->dl_m);
@@ -236,8 +232,7 @@ void VR_DL_Next ()
 // vr_deadleap_test.qc:118
 void VR_DL_DoKill ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_DoKill);
+	QCPP_FN (VR_DL_DoKill);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int oself = G->self.ofs ();
 	glm::vec3 dir = E (G->dl_m)->origin - E (p)->origin;
@@ -321,8 +316,7 @@ void VR_DL_DoKill ()
 // vr_deadleap_test.qc:192
 void VR_DL_Poke ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_Poke);
+	QCPP_FN (VR_DL_Poke);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int oself = G->self.ofs ();
 	glm::vec3 dir = E (G->dl_m)->origin - E (p)->origin;
@@ -495,8 +489,7 @@ void VR_DeadLeap_Frame ()
 // vr_deadleap_test.qc:337
 void VR_DeadLeap_Start (float xAsk)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadLeap_Start);
+	QCPP_FN (VR_DeadLeap_Start);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	Ent (p).set (&qfields::flags, (float)((int)(float)((int)E (p)->flags | (int)qk::FL_NOTARGET) | (int)qk::FL_GODMODE));
 	G->dl_ask = xAsk;

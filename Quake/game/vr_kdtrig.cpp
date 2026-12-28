@@ -190,8 +190,7 @@ namespace qc
 // vr_kdtrig.qc:68
 void VR_KdTrig_Def (float i, game::Str xName, float xOnH, float xChanceH, float xMinH, float xPushH, float xEdge, float xThrow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Def);
+	QCPP_FN (VR_KdTrig_Def);
 	game::ref (G->vr_kdt_name, i) = xName.id ();
 	game::ref (G->vr_kdt_on_h, i) = xOnH;
 	game::ref (G->vr_kdt_chance_h, i) = xChanceH;
@@ -204,16 +203,14 @@ void VR_KdTrig_Def (float i, game::Str xName, float xOnH, float xChanceH, float 
 // vr_kdtrig.qc:80
 void VR_AD_Splash (float xSplash)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_Splash);
+	QCPP_FN (VR_AD_Splash);
 	G->vr_ad_splash = xSplash;
 }
 
 // vr_kdtrig.qc:86
 void VR_KdTrig_Init ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Init);
+	QCPP_FN (VR_KdTrig_Init);
 	qc::VR_KdTrig_Def (0.0f,
 	                   qstr::ledge,
 	                   G->cvarh_vr_kdtrig_ledge_on,
@@ -292,8 +289,7 @@ void VR_KdTrig_Init ()
 // vr_kdtrig.qc:112
 void VR_KdTrig_Behind (Ent e, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Behind);
+	QCPP_FN (VR_KdTrig_Behind);
 	G->vr_kdt_steps = 0.0f;
 	G->vr_kdt_first = 0.0f;
 	G->vr_kdt_fall = 0.0f;
@@ -361,8 +357,7 @@ void VR_KdTrig_Behind (Ent e, glm::vec3 dir)
 // vr_kdtrig.qc:182
 float VR_KdTrig_Blunt (Ent inflictor, Ent attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Blunt);
+	QCPP_FN (VR_KdTrig_Blunt);
 	float r, ternary;
 	if (G->vr_melee_blunt && (inflictor == attacker))
 	{
@@ -392,8 +387,7 @@ float VR_KdTrig_Blunt (Ent inflictor, Ent attacker)
 // vr_kdtrig.qc:203
 float VR_KdTrig_Match (float i, Ent e, Ent inflictor, Ent attacker, float xDamage, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Match);
+	QCPP_FN (VR_KdTrig_Match);
 	float t4;
 	G->vr_kdt_way = dir;
 	float least = game::at (G->vr_kdt_min_h, i) != 0.0f
@@ -531,8 +525,7 @@ float VR_KdTrig_Match (float i, Ent e, Ent inflictor, Ent attacker, float xDamag
 // vr_kdtrig.qc:311
 float VR_KdTrig_Resist (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Resist);
+	QCPP_FN (VR_KdTrig_Resist);
 	float own = bi::monstergroupget (e, qk::MGP_RESIST);
 	if (own > 0.0f)
 	{
@@ -546,8 +539,7 @@ float VR_KdTrig_Resist (Ent e)
 // vr_kdtrig.qc:323
 float VR_KdTrig_Can (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Can);
+	QCPP_FN (VR_KdTrig_Can);
 	// e.vr_knockdown || e.vr_corpse || e.vr_corpse_dying || !e.vr_kd_chance_h || (e.flags & (FL_FLY | FL_SWIM)) ||
 	float t0 = (!qbi::cvar_hget (G->cvarh_vr_kdtrig) || !qbi::cvar_hget (G->cvarh_vr_knockdown) ||
 	            !(float)((int)E (e)->flags & (int)qk::FL_MONSTER)) ||
@@ -609,8 +601,7 @@ float VR_KdTrig_Can (Ent e)
 // vr_kdtrig.qc:338
 float VR_KdTrig_Down (Ent e, float i, float xPush)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Down);
+	QCPP_FN (VR_KdTrig_Down);
 	float ternary, ternary_77509;
 	G->vr_kd_room_dead_only = 1.0f;
 	float room = qc::VR_Knockdown_MakeRoom (e);
@@ -659,8 +650,7 @@ float VR_KdTrig_Down (Ent e, float i, float xPush)
 // vr_kdtrig.qc:385
 float VR_Parry_Ragdoll (Ent m, Ent p, float xHold)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_Ragdoll);
+	QCPP_FN (VR_Parry_Ragdoll);
 	int ternary_77528;
 	// m.health <= 0 || m.vr_knockdown || m.vr_corpse || !m.vr_kd_chance_h || (m.flags & (FL_FLY | FL_SWIM)) ||
 	float t0 = !qbi::cvar_hget (G->cvarh_vr_parry_ragdoll) || !qbi::cvar_hget (G->cvarh_vr_knockdown) ||
@@ -785,8 +775,7 @@ float VR_Parry_Ragdoll (Ent m, Ent p, float xHold)
 // vr_kdtrig.qc:489
 float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Hit);
+	QCPP_FN (VR_KdTrig_Hit);
 	float t2;
 	float t0 = (take <= 0.0f) || (inflictor == G->world) || (attacker == G->world) ||
 	           float (G->hit_kind == qk::QVR_HITKIND_BLEED);
@@ -900,8 +889,7 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 // vr_kdtrig.qc:588
 float VR_KdTrig_Class (Ent e, float xMass)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Class);
+	QCPP_FN (VR_KdTrig_Class);
 	float t0 = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_weight));
 	G->vr_kdt_tweight = t0 * qc::VR_KdTrig_Resist (e);
 	float ratio = G->vr_kdt_tweight / qbi::max_ (1.0f, xMass);
@@ -919,8 +907,7 @@ float VR_KdTrig_Class (Ent e, float xMass)
 // vr_kdtrig.qc:605
 void VR_KdTrig_Stagger (Ent m, Ent by, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Stagger);
+	QCPP_FN (VR_KdTrig_Stagger);
 	float hold = qbi::min_ (3.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_kdtrig_bump_stagger)));
 	G->vr_parry_way = dir;
 	qc::VR_Parry_InterruptFor (m, by, hold);
@@ -931,8 +918,7 @@ void VR_KdTrig_Stagger (Ent m, Ent by, glm::vec3 dir)
 // vr_kdtrig.qc:616
 void VR_KdTrig_Stands (float i, Ent m, game::Str xWhy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Stands);
+	QCPP_FN (VR_KdTrig_Stands);
 	if (qbi::cvar_hget (G->cvarh_vr_kdtrig_debug) && (G->time >= E (m)->vr_kdt_said))
 	{
 		m.set (&qfields::vr_kdt_said, G->time + 0.5f);
@@ -944,8 +930,7 @@ void VR_KdTrig_Stands (float i, Ent m, game::Str xWhy)
 // vr_kdtrig.qc:626
 game::Str VR_KdTrig_WhyNot (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_WhyNot);
+	QCPP_FN (VR_KdTrig_WhyNot);
 	float ternary;
 	if (!QI (bi::monstergroupget (m, qk::MGP_KDTRIG)))
 	{
@@ -970,8 +955,7 @@ game::Str VR_KdTrig_WhyNot (Ent m)
 // vr_kdtrig.qc:643
 float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float xStrike, game::Str xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Bump);
+	QCPP_FN (VR_KdTrig_Bump);
 	float ternary_77521, ternary_77525;
 	if (!QI (G->vr_kdt_ready))
 	{
@@ -1166,8 +1150,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 // vr_kdtrig.qc:763
 void VR_KdTrig_BodyHit (Ent m, Ent body, float xMass, glm::vec3 xVel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_BodyHit);
+	QCPP_FN (VR_KdTrig_BodyHit);
 	int ternary_77512;
 	if (E (m)->vr_mount != 0.0f)
 	{
@@ -1219,8 +1202,7 @@ void VR_KdTrig_BodyHit (Ent m, Ent body, float xMass, glm::vec3 xVel)
 // vr_kdtrig.qc:799
 float VR_RagKnock_Stance (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagKnock_Stance);
+	QCPP_FN (VR_RagKnock_Stance);
 	float s = 1.0f;
 	if (!QI ((float)((int)E (m)->flags & (int)qk::FL_ONGROUND)))
 	{
@@ -1237,8 +1219,7 @@ float VR_RagKnock_Stance (Ent m)
 // vr_kdtrig.qc:851
 float VR_KdTrig_ChargeStrict ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_ChargeStrict);
+	QCPP_FN (VR_KdTrig_ChargeStrict);
 	return 1.5f - qc::clamp (qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_leniency), 0.0f, 1.0f);
 }
 
@@ -1259,8 +1240,7 @@ float VR_KdTrig_ChargeStand (Ent p)
 // vr_kdtrig.qc:865
 float VR_KdTrig_ChargePose (Ent self, glm::vec3 run)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_ChargePose);
+	QCPP_FN (VR_KdTrig_ChargePose);
 	glm::vec3 right;
 	G->vr_kdt_charge_why = qstr::empty;
 	G->vr_kdt_charge_sideon = 0.0f;
@@ -1346,8 +1326,7 @@ float VR_KdTrig_ChargePose (Ent self, glm::vec3 run)
 // vr_kdtrig.qc:940
 void VR_KdTrig_ChargeSample (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_ChargeSample);
+	QCPP_FN (VR_KdTrig_ChargeSample);
 	float ternary, ternary_77506;
 	glm::vec3 run = self->velocity;
 	run.z = 0.0f;
@@ -1399,8 +1378,7 @@ float VR_KdTrig_BoxGap (Ent a, Ent b)
 // vr_kdtrig.qc:974
 Ent VR_KdTrig_ChargeFind (Ent self, glm::vec3 run, float speed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_ChargeFind);
+	QCPP_FN (VR_KdTrig_ChargeFind);
 	float reach = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_contact)) +
 	              (speed * qbi::max_ (G->frametime, 0.00999999978f));
 	int best = G->world.ofs ();
@@ -1446,8 +1424,7 @@ Ent VR_KdTrig_ChargeFind (Ent self, glm::vec3 run, float speed)
 // vr_kdtrig.qc:1018
 float VR_KdTrig_SlideCharge ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_SlideCharge);
+	QCPP_FN (VR_KdTrig_SlideCharge);
 	const Ent self = game::self ();
 	if (!qbi::cvar_hget (G->cvarh_vr_flat_slide_charge) || self->health <= 0.0f)
 	{
@@ -1506,8 +1483,7 @@ float VR_KdTrig_SlideCharge ()
 // vr_kdtrig.qc:1073
 void VR_KdTrig_Tackle ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Tackle);
+	QCPP_FN (VR_KdTrig_Tackle);
 	const Ent self = game::self ();
 	if (qc::VR_KdTrig_SlideCharge () != 0.0f)
 	{
@@ -1664,8 +1640,7 @@ void VR_KdTrig_Tackle ()
 // vr_kdtrig.qc:1211
 void VR_KdTrig_ChargeStamina (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_ChargeStamina);
+	QCPP_FN (VR_KdTrig_ChargeStamina);
 	float ternary;
 	int ternary_77501;
 	if (qc::VR_Stamina_On () != 0.0f)
@@ -1699,8 +1674,7 @@ void VR_KdTrig_ChargeStamina (Ent self)
 // vr_kdtrig.qc:1229
 void VR_KdTrig_ChargeHit (Ent best, glm::vec3 run, float speed, float least, game::Str how, float dummy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_ChargeHit);
+	QCPP_FN (VR_KdTrig_ChargeHit);
 	const Ent self = game::self ();
 	float t1 = F (77532); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1784,8 +1758,7 @@ void VR_KdTrig_ChargeHit (Ent best, glm::vec3 run, float speed, float least, gam
 // vr_kdtrig.qc:1311
 Ent VR_KdTrig_TestTarget (Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_TestTarget);
+	QCPP_FN (VR_KdTrig_TestTarget);
 	int best = G->world.ofs ();
 	float bestD = 100000.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -1806,8 +1779,7 @@ Ent VR_KdTrig_TestTarget (Ent pl)
 // vr_kdtrig.qc:1327
 Ent VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_TestSpawn);
+	QCPP_FN (VR_KdTrig_TestSpawn);
 	glm::vec3 v0;
 	// (vr_kdtrig_test_x, _y, _z all 0: 64 units ahead of the player, along the view's yaw)
 	if (qveq (at, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -1899,8 +1871,7 @@ Ent VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
 // vr_kdtrig.qc:1407
 void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_TestHit);
+	QCPP_FN (VR_KdTrig_TestHit);
 	float before, full, t0;
 	glm::vec3 eye = E (pl)->origin + E (pl)->view_ofs;
 	glm::vec3 chest = ((E (best)->absmin + E (best)->absmax) * 0.5f) + glm::vec3 (0.0f, 0.0f, 6.0f);
@@ -2007,8 +1978,7 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 // vr_kdtrig.qc:1505
 void VR_KdTrig_TestClear ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_TestClear);
+	QCPP_FN (VR_KdTrig_TestClear);
 	int t1 = I (86398); // (read before written on a path: the VM's slot)
 	int next = G->world.ofs ();
 	int mon = bi::nextent (G->world).ofs ();
@@ -2040,8 +2010,7 @@ void VR_KdTrig_TestClear ()
 // vr_kdtrig.qc:1523
 float VR_KdTrig_TestFling (Ent body, Ent aim, float xTest)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_TestFling);
+	QCPP_FN (VR_KdTrig_TestFling);
 	float spd = qbi::max_ (10.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_test_speed));
 	glm::vec3 to = ((E (aim)->absmin + E (aim)->absmax) * 0.5f) - E (body)->origin;
 	float flight = qbi::vlen (to) / spd;
@@ -2061,8 +2030,7 @@ float VR_KdTrig_TestFling (Ent body, Ent aim, float xTest)
 // vr_kdtrig.qc:1541
 void VR_KdTrig_TrialThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_TrialThink);
+	QCPP_FN (VR_KdTrig_TrialThink);
 	float t0;
 	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!pl)
@@ -2234,8 +2202,7 @@ void VR_KdTrig_TrialThink ()
 // vr_kdtrig.qc:1669
 void VR_KdTrig_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_KdTrig_Frame);
+	QCPP_FN (VR_KdTrig_Frame);
 	float t2 = F (86398); // (read before written on a path: the VM's slot)
 	float t0;
 	float want = qbi::cvar_hget (G->cvarh_vr_kdtrig_test);

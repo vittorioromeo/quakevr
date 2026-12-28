@@ -49,7 +49,6 @@ constexpr game::StrImm space {53739}; // " "
 constexpr game::StrImm trigger_fogcontroller {56530}; // "trigger_fogcontroller"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -59,8 +58,7 @@ namespace qc
 // honey_fog.qc:6
 void setFog (Ent client, float density, glm::vec3 color)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::setFog);
+	QCPP_FN (setFog);
 	qc::stuffcmd (client, qstr::nl_fog);
 	qc::stuffcmd_float (client, density);
 	qc::stuffcmd (client, qstr::space);
@@ -75,8 +73,7 @@ void setFog (Ent client, float density, glm::vec3 color)
 // honey_fog.qc:48
 void fog_updateAll (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fog_updateAll);
+	QCPP_FN (fog_updateAll);
 	if (!qc::VR_GameUtil_EnableHoneyExtensions () && (!G->foundHoneyFogSettings))
 	{
 		return;
@@ -151,8 +148,7 @@ void fog_updateAll (Ent self)
 // honey_fog.qc:123
 void fog_setLocal (Ent self, Ent c, glm::vec3 color, float density, float duration)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fog_setLocal);
+	QCPP_FN (fog_setLocal);
 	if (self == E (c)->fog_local_owner)
 	{
 		return;
@@ -177,8 +173,7 @@ void fog_setLocal (Ent self, Ent c, glm::vec3 color, float density, float durati
 // honey_fog.qc:144
 void fog_releaseLocal (Ent self, Ent c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fog_releaseLocal);
+	QCPP_FN (fog_releaseLocal);
 	if (self != E (c)->fog_local_owner)
 	{
 		return;
@@ -193,8 +188,7 @@ void fog_releaseLocal (Ent self, Ent c)
 // honey_fog.qc:152
 void fog_setOverride (Ent self, Ent c, glm::vec3 color, float density, float startAt, float duration)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fog_setOverride);
+	QCPP_FN (fog_setOverride);
 	c.set (&qfields::fog_override_owner, self);
 	c.set (&qfields::fog_override_color, color);
 	c.set (&qfields::fog_override_density, density);
@@ -225,8 +219,7 @@ void fog_setOverride (Ent self, Ent c, glm::vec3 color, float density, float sta
 // honey_fog.qc:177
 void fog_releaseOverride (Ent self, Ent c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fog_releaseOverride);
+	QCPP_FN (fog_releaseOverride);
 	if (self != E (c)->fog_override_owner)
 	{
 		return;
@@ -246,8 +239,7 @@ void fog_releaseOverride (Ent self, Ent c)
 // honey_fog.qc:188
 void fog_setOverrideConditional (Ent self, Ent c, glm::vec3 color, float density, float currentFraction)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fog_setOverrideConditional);
+	QCPP_FN (fog_setOverrideConditional);
 	if (E (c)->fog_override_owner == self)
 	{
 		return;
@@ -265,8 +257,7 @@ void fog_setOverrideConditional (Ent self, Ent c, glm::vec3 color, float density
 // honey_fog.qc:207
 void fog_setOverrideFraction (Ent self, Ent c, float fraction)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fog_setOverrideFraction);
+	QCPP_FN (fog_setOverrideFraction);
 	if (self != E (c)->fog_override_owner)
 	{
 		return;
@@ -277,8 +268,7 @@ void fog_setOverrideFraction (Ent self, Ent c, float fraction)
 // honey_fog.qc:221
 void fogcontroller_linkgroups ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fogcontroller_linkgroups);
+	QCPP_FN (fogcontroller_linkgroups);
 	game::self ().set (&qfields::think, game::Fn (fnum::SUB_Null));
 	if (E (G->self)->oldenemy)
 	{
@@ -335,8 +325,7 @@ void fogcontroller_linkgroups ()
 // honey_fog.qc:267
 float trigger_touching (Ent self, Ent o)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_touching);
+	QCPP_FN (trigger_touching);
 	glm::vec3 o_maxs = E (o)->maxs + E (o)->origin;
 	glm::vec3 o_mins = E (o)->mins + E (o)->origin;
 	if (self->mins.x > o_maxs.x)
@@ -369,8 +358,7 @@ float trigger_touching (Ent self, Ent o)
 // honey_fog.qc:288
 float trigger_touching_group (Ent o)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_touching_group);
+	QCPP_FN (trigger_touching_group);
 	float touching;
 	int starte, oself;
 	touching = 0.0f;
@@ -401,8 +389,7 @@ s395597:
 // honey_fog.qc:311
 void fogcontroller_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fogcontroller_think);
+	QCPP_FN (fogcontroller_think);
 	if (qc::trigger_touching_group (Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
@@ -416,8 +403,7 @@ void fogcontroller_think ()
 // honey_fog.qc:323
 void fogcontroller_enable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fogcontroller_enable);
+	QCPP_FN (fogcontroller_enable);
 	self.set (&qfields::state, 1.0f);
 	qc::fog_setLocal (self, self->enemy, self->view_ofs, self->ideal_yaw, self->attack_finished);
 	self.set (&qfields::think, game::Fn (fnum::fogcontroller_think));
@@ -427,8 +413,7 @@ void fogcontroller_enable (Ent self)
 // honey_fog.qc:333
 void fogcontroller_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fogcontroller_touch);
+	QCPP_FN (fogcontroller_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -457,8 +442,7 @@ void fogcontroller_touch ()
 // honey_fog.qc:359
 void trigger_fogcontroller (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_fogcontroller);
+	QCPP_FN (trigger_fogcontroller);
 	// Target Color
 	if (qvnot (self->view_ofs))
 	{

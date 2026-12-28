@@ -64,7 +64,6 @@ constexpr game::StrImm vr_climb_ladders {51731}; // "vr_climb_ladders"
 constexpr game::StrImm vr_test_flatladder {70444}; // "vr_test_flatladder"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -75,8 +74,7 @@ namespace qc
 // vr_ad_world_test.qc:4
 void AD_WorldTest (float request, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_WorldTest);
+	QCPP_FN (AD_WorldTest);
 	float t10 = F (86619); // (read before written on a path: the VM's slot)
 	float t9;
 	int os = G->self.ofs ();

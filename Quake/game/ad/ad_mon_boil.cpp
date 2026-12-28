@@ -125,7 +125,6 @@ constexpr game::StrImm zombie_boil_squirt_wav {68866}; // "zombie/boil_squirt.wa
 constexpr game::StrImm zombie_boil_windup_wav {68865}; // "zombie/boil_windup.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -144,8 +143,7 @@ static void ad_boil_expl1_act (Ent self)
 // ad/ad_mon_boil.qc:104
 void ad_boil_suicide ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_suicide);
+	QCPP_FN (ad_boil_suicide);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -157,8 +155,7 @@ void ad_boil_suicide ()
 // ad/ad_mon_boil.qc:113
 void ad_boil_checktarget ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_checktarget);
+	QCPP_FN (ad_boil_checktarget);
 	game::self ().set (&qfields::goalentity, G->world);
 	game::self ().set (&qfields::enemy, G->world);
 	if (E (G->self)->health < 1.0f)
@@ -216,8 +213,7 @@ void ad_boil_checktarget ()
 // ad/ad_mon_boil.qc:147
 void ad_boil_squirtblood (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_squirtblood);
+	QCPP_FN (ad_boil_squirtblood);
 	if (self->waitmin < G->time)
 	{
 		self.set (&qfields::waitmin, (G->time + self->wait) + (qbi::random () * self->wait));
@@ -281,8 +277,7 @@ static void ad_boil_hobb3_act (Ent)
 // ad/ad_mon_boil.qc:208
 void ad_boil_pain (Ent self, Ent, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_pain);
+	QCPP_FN (ad_boil_pain);
 	qc::ad_SpawnProjectileSmoke (self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
 	qc::ad_SpawnProjectileMeat (self, self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
 	if (qbi::random () < 0.5f)
@@ -299,8 +294,7 @@ void ad_boil_pain (Ent self, Ent, Ent, float)
 // ad/ad_mon_boil.qc:223
 void ad_boil_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_explode);
+	QCPP_FN (ad_boil_explode);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// (Listed first, as ad_T_RadiusDamage's: what blows up at once here, a loose fuel tank or id1's own box, links .chain
 	// anew. AD's boxes burst a moment later, so AD's boil never lost a victim to one.)
@@ -415,8 +409,7 @@ void ad_boil_explode ()
 // ad/ad_mon_boil.qc:327
 void ad_boil_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_boil_die);
+	QCPP_FN (ad_boil_die);
 	game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
 	qc::ad_monster_death_precheck ();
 	qc::sound (G->self, qk::CHAN_AUTO, qstr::zombie_boil_explode_wav, 1.0f, qk::ATTN_NORM);
@@ -427,8 +420,7 @@ void ad_boil_die ()
 // ad/ad_mon_boil.qc:345
 void ad_monster_boil ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_boil);
+	QCPP_FN (ad_monster_boil);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

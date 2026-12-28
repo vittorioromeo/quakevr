@@ -56,7 +56,6 @@ constexpr game::StrImm setup_max {67619}; // ") Setup Max ("
 constexpr game::StrImm sweeper_hazard_miss_wav {67630}; // "sweeper/hazard_miss.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -67,8 +66,7 @@ namespace qc
 // ad/ad_ai_hazards.qc:78
 void ad_PreCache_Flame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PreCache_Flame);
+	QCPP_FN (ad_PreCache_Flame);
 	// 16 (wide) x  48 (high)
 	bi::precache_model (Str (G->ad_MODEL_PROJ_FLAMETINY));
 	// 24 (wide) x  64 (high)
@@ -84,8 +82,7 @@ void ad_PreCache_Flame ()
 // ad/ad_ai_hazards.qc:107
 float ad_HazardProjectile_CheckLimit (Ent ad_targ, float ad_maxextra)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_HazardProjectile_CheckLimit);
+	QCPP_FN (ad_HazardProjectile_CheckLimit);
 	if (E (ad_targ)->ad_proj_limit <= 0.0f)
 	{
 		ad_targ.set (&qfields::ad_proj_limit, qk::ad_PROJ_MAXLIMIT);
@@ -105,8 +102,7 @@ float ad_HazardProjectile_CheckLimit (Ent ad_targ, float ad_maxextra)
 // ad/ad_ai_hazards.qc:134
 void ad_HazardProjectile_AddCounter (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_HazardProjectile_AddCounter);
+	QCPP_FN (ad_HazardProjectile_AddCounter);
 	if (E (ad_targ)->ad_proj_source != G->world)
 	{
 		if (E (E (ad_targ)->ad_proj_source)->ad_proj_count >= 0.0f)
@@ -119,8 +115,7 @@ void ad_HazardProjectile_AddCounter (Ent ad_targ)
 // ad/ad_ai_hazards.qc:148
 void ad_HazardProjectile_Finished (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_HazardProjectile_Finished);
+	QCPP_FN (ad_HazardProjectile_Finished);
 	if (E (ad_targ)->ad_proj_source != G->world)
 	{
 		if (E (E (ad_targ)->ad_proj_source)->ad_proj_count > 0.0f)
@@ -153,8 +148,7 @@ void ad_HazardProjectile_Finished (Ent ad_targ)
 // ad/ad_ai_hazards.qc:187
 void ad_Animate_HazardProjectile (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Animate_HazardProjectile);
+	QCPP_FN (ad_Animate_HazardProjectile);
 	if ((E (self->owner)->ad_part_exitbusy > 0.0f) && (self->ad_part_exitbusy == 0.0f))
 	{
 		if (qbi::random () < 0.5f)
@@ -236,8 +230,7 @@ void ad_Animate_HazardProjectile (Ent self)
 // ad/ad_ai_hazards.qc:241
 void ad_Touch_HazardProjectile ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Touch_HazardProjectile);
+	QCPP_FN (ad_Touch_HazardProjectile);
 	// Marked for removal
 	if (E (G->self)->ad_touchedvoid != 0.0f)
 	{
@@ -351,8 +344,7 @@ void ad_Touch_HazardProjectile ()
 // ad/ad_ai_hazards.qc:323
 float ad_SpriteCount_Flame (glm::vec3 ad_waveqty)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpriteCount_Flame);
+	QCPP_FN (ad_SpriteCount_Flame);
 	float ad_wave_count = ad_waveqty.x + (G->ad_skill * ad_waveqty.y);
 	if (ad_wave_count > ad_waveqty.z)
 	{
@@ -370,8 +362,7 @@ void ad_Launch_Flame (Ent ad_targ,
                       float ad_proj_life,
                       float ad_proj_speed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Launch_Flame);
+	QCPP_FN (ad_Launch_Flame);
 	if (!QI (qc::ad_HazardProjectile_CheckLimit (ad_targ, 1.0f)))
 	{
 		return;
@@ -527,8 +518,7 @@ void ad_Launch_Flame (Ent ad_targ,
 // ad/ad_ai_hazards.qc:441
 void ad_Fire_Trail ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Fire_Trail);
+	QCPP_FN (ad_Fire_Trail);
 	float ad_trblocked;
 	if (E (G->self)->count < 0.0f)
 	{
@@ -626,8 +616,7 @@ void ad_Fire_Trail ()
 // ad/ad_ai_hazards.qc:522
 void ad_Launch_Trail (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, Str ad_proj_sfx)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Launch_Trail);
+	QCPP_FN (ad_Launch_Trail);
 	if (!QI (qc::ad_HazardProjectile_CheckLimit (self, 1.0f)))
 	{
 		return;
@@ -730,8 +719,7 @@ void ad_Launch_Trail (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pro
 // ad/ad_ai_hazards.qc:599
 void ad_Launch_Hazard (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, float ad_proj_type)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Launch_Hazard);
+	QCPP_FN (ad_Launch_Hazard);
 	if (!QI (qc::ad_HazardProjectile_CheckLimit (self, 1.0f)))
 	{
 		return;

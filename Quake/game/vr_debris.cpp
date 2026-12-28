@@ -309,8 +309,7 @@ static void frame (const qvr::ServerCtx& ctx)
 // vr_debris.qc:16
 void VR_Debris_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Precache);
+	QCPP_FN (VR_Debris_Precache);
 	bi::precache_model (Str::engine (dynamite::stickModel));
 	bi::precache_model (Str::engine (dynamite::bundleModel));
 	bi::precache_sound (Str::engine (dynamite::stickSound));
@@ -340,8 +339,7 @@ void VR_Debris_Precache ()
 // vr_debris.qc:38
 Str VR_Debris_Sound (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Sound);
+	QCPP_FN (VR_Debris_Sound);
 	int ternary, ternary_77502, ternary_77503, ternary_77504;
 	float k = qbi::floor (qbi::random () * 3.0f);
 	if (E (e)->vr_debris == 2.0f)
@@ -390,8 +388,7 @@ float VR_Debris_Is (Ent e)
 // vr_debris.qc:57
 void VR_Debris_Impact (Ent self, float xSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Impact);
+	QCPP_FN (VR_Debris_Impact);
 	if (xSpeed < 1.5f || G->time < (self->vr_debris_sound + 0.100000001f))
 	{
 		return;
@@ -406,16 +403,14 @@ void VR_Debris_Impact (Ent self, float xSpeed)
 // vr_debris.qc:69
 void VR_Debris_Touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Touch);
+	QCPP_FN (VR_Debris_Touch);
 	qc::forcegrabbable_touch ();
 }
 
 // vr_debris.qc:74
 void VR_Debris_Setup (Ent e, float kind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Setup);
+	QCPP_FN (VR_Debris_Setup);
 	int ternary;
 	if (kind == 2.0f)
 	{
@@ -444,8 +439,7 @@ rests on whatever is below its origin (within 128 units). Placed whatever Rocks 
 // vr_debris.qc:98
 void vr_debris_piece (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_debris_piece);
+	QCPP_FN (vr_debris_piece);
 	if (QCPP_SEQ (self->model, qstr::empty))
 	{
 		self.set (&qfields::model, qstr::progs_vr_rock1_mdl);
@@ -472,8 +466,7 @@ void vr_debris_piece (Ent self)
 // vr_debris.qc:118
 void VR_Debris_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Debris_Frame);
+	QCPP_FN (VR_Debris_Frame);
 	dynamite::frame (qvr::ServerCtx {});
 	if (G->vr_debris_done != 0.0f)
 	{

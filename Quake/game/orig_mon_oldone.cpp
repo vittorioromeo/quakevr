@@ -152,8 +152,7 @@ static void old_thrash15_act (Ent self)
 // orig_mon_oldone.qc:104
 void finale_1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::finale_1);
+	QCPP_FN (finale_1);
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// FIXME: reliable broadcast
 	qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
@@ -200,8 +199,7 @@ void finale_1 (Ent self)
 // orig_mon_oldone.qc:152
 void finale_2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::finale_2);
+	QCPP_FN (finale_2);
 	glm::vec3 o = E (G->shub)->origin - glm::vec3 (0.0f, 100.0f, 0.0f);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
@@ -214,8 +212,7 @@ void finale_2 (Ent self)
 // orig_mon_oldone.qc:169
 void finale_3 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::finale_3);
+	QCPP_FN (finale_3);
 	G->shub.set (&qfields::think, game::Fn (fnum::old_thrash1));
 	qc::sound (G->shub, qk::CHAN_VOICE, qstr::boss2_death_wav, 1.0f, qk::ATTN_NORM);
 	bi::lightstyle (0.0f, qstr::abcdefghijklmlkjihgfedcb);
@@ -224,8 +221,7 @@ void finale_3 ()
 // orig_mon_oldone.qc:177
 void finale_4 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::finale_4);
+	QCPP_FN (finale_4);
 	qc::sound (self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NORM);
 	glm::vec3 oldo = self->origin;
 	float z = 16.0f;
@@ -287,8 +283,7 @@ void nopain (Ent self, Ent, float)
 // orig_mon_oldone.qc:248
 void monster_oldone (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_oldone);
+	QCPP_FN (monster_oldone);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;

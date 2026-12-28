@@ -40,7 +40,6 @@ constexpr game::StrImm weapons_spike2_wav {56731}; // "weapons/spike2.wav"
 constexpr game::StrImm wizspike {55223}; // "wizspike"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -50,8 +49,7 @@ namespace qc
 // copper/cu_w_nails.qc:13
 void cu_spawn_touchblood (Ent self, float cu_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spawn_touchblood);
+	QCPP_FN (cu_spawn_touchblood);
 	glm::vec3 cu_vel = qbi::normalize (self->velocity) * -1.0f;
 	glm::vec3 v0 = cu_vel + (G->v_up * (qbi::random () - 0.5f));
 	cu_vel = qbi::normalize (v0 + (G->v_right * (qbi::random () - 0.5f)));
@@ -61,8 +59,7 @@ void cu_spawn_touchblood (Ent self, float cu_damage)
 // copper/cu_w_nails.qc:31
 glm::vec3 cu_W_SpikeOrigin (Ent self, glm::vec3 cu_muzzle)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_SpikeOrigin);
+	QCPP_FN (cu_W_SpikeOrigin);
 	glm::vec3 v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) + (11.0f * G->v_forward);
 	v0 = v0 + (cu_muzzle.x * G->v_right);
 	return v0 + (cu_muzzle.z * G->v_up);
@@ -71,8 +68,7 @@ glm::vec3 cu_W_SpikeOrigin (Ent self, glm::vec3 cu_muzzle)
 // copper/cu_w_nails.qc:39
 glm::vec3 cu_W_SpikeDir (glm::vec3 cu_fwd, float cu_spread)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_SpikeDir);
+	QCPP_FN (cu_W_SpikeDir);
 	glm::vec3 v0 = 2.0f * G->v_right;
 	v0 = v0 * qc::cu_crandom ();
 	float t90 = qc::cu_crandom ();
@@ -82,8 +78,7 @@ glm::vec3 cu_W_SpikeDir (glm::vec3 cu_fwd, float cu_spread)
 // copper/cu_w_nails.qc:44
 void cu_W_FireNailgun (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireNailgun);
+	QCPP_FN (cu_W_FireNailgun);
 	// cu_dir = aim( self, cu_AUTOAIM_DIST );
 	constexpr float nailSpeed = 1996.0f * projectile::nailScale;
 	glm::vec3 cu_dir = qc::aim (self, nailSpeed);
@@ -112,16 +107,14 @@ void cu_W_FireNailgun (Ent self)
 // copper/cu_w_nails.qc:66
 void cu_spike_unfatten (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spike_unfatten);
+	QCPP_FN (cu_spike_unfatten);
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 }
 
 // copper/cu_w_nails.qc:69
 void cu_W_FirePerforator (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FirePerforator);
+	QCPP_FN (cu_W_FirePerforator);
 	glm::vec3 cu_offset = QV (77362); // (read before written on a path: the VM's slot)
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_spike2_wav, 1.0f, qk::ATTN_NORM);
 	float t0 = self->ammo_nails - 2.0f;
@@ -175,8 +168,7 @@ void cu_W_FirePerforator (Ent self)
 // copper/cu_w_nails.qc:109
 void cu_W_FireSpikes (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireSpikes);
+	QCPP_FN (cu_W_FireSpikes);
 	if (self->ammo_nails < 1.0f || (self->ammo_nails < 2.0f && !(float)((int)self->items & (int)qk::IT_NAILGUN)))
 	{
 		qc::cu_W_SelectBestWeapon (self);
@@ -198,8 +190,7 @@ void cu_W_FireSpikes (Ent self)
 // copper/cu_w_nails.qc:130
 float cu_CheckValidSpikeTouch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CheckValidSpikeTouch);
+	QCPP_FN (cu_CheckValidSpikeTouch);
 	if (G->other == self->owner)
 	{
 		return 0.0f;
@@ -223,8 +214,7 @@ float cu_CheckValidSpikeTouch (Ent self)
 // copper/cu_w_nails.qc:146
 void cu_spike_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_spike_touch);
+	QCPP_FN (cu_spike_touch);
 	float t0;
 	t0 = qc::cu_CheckValidSpikeTouch (game::self ());
 	if (!QI (t0))

@@ -93,16 +93,14 @@ namespace qc
 // vr_holsterammo_test.qc:19
 Str VR_HolsterAmmo_What (Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HolsterAmmo_What);
+	QCPP_FN (VR_HolsterAmmo_What);
 	return bi::sprintf (qstr::mode_g_s, G->vr_hat_mode, what);
 }
 
 // vr_holsterammo_test.qc:26
 void VR_HolsterAmmo_Setup (Ent self, float xClip, float xNails)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HolsterAmmo_Setup);
+	QCPP_FN (VR_HolsterAmmo_Setup);
 	float i = 0.0f;
 	while (frame.turn () && (i < 6.0f))
 	{
@@ -142,8 +140,7 @@ float VR_HolsterAmmo_SlotOf (Ent self, float xWid)
 // vr_holsterammo_test.qc:58
 void VR_HolsterAmmo_Expect (Ent self, float xHand, float xClip, float xNails, Str xPath)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HolsterAmmo_Expect);
+	QCPP_FN (VR_HolsterAmmo_Expect);
 	float wid = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 	float clip = qc::VRGetEntWeaponClip (self, xHand);
 	float nomag = (float)((int)((self->weaponflags * (xHand != qk::cVR_OffHand)) +
@@ -162,8 +159,7 @@ void VR_HolsterAmmo_Expect (Ent self, float xHand, float xClip, float xNails, St
 // vr_holsterammo_test.qc:68
 void VR_HolsterAmmo_Test ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HolsterAmmo_Test);
+	QCPP_FN (VR_HolsterAmmo_Test);
 	const Ent self = game::self ();
 	float t1 = F (77512); // (read before written on a path: the VM's slot)
 	qc::VR_Test_BeginFlags (qstr::holsterammo_test, qk::VR_TEST_LOUD);
@@ -262,8 +258,7 @@ void VR_HolsterAmmo_Test ()
 // vr_holsterammo_test.qc:163
 float VR_AmmoSwitch_ClearMags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoSwitch_ClearMags);
+	QCPP_FN (VR_AmmoSwitch_ClearMags);
 	float n = 0.0f;
 	// entity e = find(world, classname, VR_RELOAD_MAGCLASS);
 	int e = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
@@ -281,8 +276,7 @@ float VR_AmmoSwitch_ClearMags ()
 // vr_holsterammo_test.qc:178
 Ent VR_AmmoSwitch_OnlyMag ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoSwitch_OnlyMag);
+	QCPP_FN (VR_AmmoSwitch_OnlyMag);
 	// entity first = find(world, classname, VR_RELOAD_MAGCLASS);
 	int first = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
 	if (!first)
@@ -300,8 +294,7 @@ Ent VR_AmmoSwitch_OnlyMag ()
 // vr_holsterammo_test.qc:194
 void VR_AmmoSwitch_CheckMagGun (float xWid, float xFromSec, float xFlat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoSwitch_CheckMagGun);
+	QCPP_FN (VR_AmmoSwitch_CheckMagGun);
 	int modeTag = xFlat != 0.0f ? qstr::flat.id () : qstr::vr.id ();
 	float oldFlags = xFromSec != 0.0f ? qk::QVR_WPNFLAG_USE_SECONDARY_AMMO : 0.0f;
 	float oldAid = qc::WeaponIdToAmmoId (xWid, oldFlags);
@@ -385,8 +378,7 @@ void VR_AmmoSwitch_CheckMagGun (float xWid, float xFromSec, float xFlat)
 // vr_holsterammo_test.qc:253
 void VR_AmmoSwitch_CheckRefused (float xWid, float xFromSec)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoSwitch_CheckRefused);
+	QCPP_FN (VR_AmmoSwitch_CheckRefused);
 	const Ent self = game::self ();
 	float oldFlags = xFromSec != 0.0f ? qk::QVR_WPNFLAG_USE_SECONDARY_AMMO : 0.0f;
 	float full = qc::WeaponIdToBaseClipSize (xWid);
@@ -417,8 +409,7 @@ void VR_AmmoSwitch_CheckRefused (float xWid, float xFromSec)
 // vr_holsterammo_test.qc:273
 void VR_AmmoSwitch_Test ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoSwitch_Test);
+	QCPP_FN (VR_AmmoSwitch_Test);
 	qc::VR_Test_BeginFlags (qstr::ammoswitch_test, qk::VR_TEST_LOUD);
 	float oldFlat = E (G->self)->vr_flatscreen;
 	float oldReload = qbi::cvar_hget (G->cvarh_vr_reload_mode);

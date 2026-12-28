@@ -38,7 +38,6 @@ constexpr game::StrImm progs_vrdoll_lean_mdl {56490}; // "progs/vrdoll_lean.mdl"
 constexpr game::StrImm progs_vrdoll_mdl {56491}; // "progs/vrdoll.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -48,8 +47,7 @@ namespace qc
 // vr_deathdoll.qc:23
 void VR_DeathDoll_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_Precache);
+	QCPP_FN (VR_DeathDoll_Precache);
 	float t0 = bi::fileexists (qstr::progs_vrdoll_lean_mdl);
 	if (t0 != 0.0f)
 	{
@@ -78,8 +76,7 @@ void VR_DeathDoll_Precache ()
 // vr_deathdoll.qc:37
 float VR_DeathDoll_Avatar (Ent b, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_Avatar);
+	QCPP_FN (VR_DeathDoll_Avatar);
 	if (!QI (G->vr_deathdoll_models))
 	{
 		return 0.0f;
@@ -121,16 +118,14 @@ float VR_DeathDoll_Avatar (Ent b, Ent p)
 // vr_deathdoll.qc:63
 float VR_DeathDoll_Has (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_Has);
+	QCPP_FN (VR_DeathDoll_Has);
 	return (E (p)->vr_deathdoll_body != G->world) && (E (E (p)->vr_deathdoll_body)->vr_deathdoll == p);
 }
 
 // vr_deathdoll.qc:69
 float VR_DeathDoll_InUse (Ent b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_InUse);
+	QCPP_FN (VR_DeathDoll_InUse);
 	return (E (b)->vr_deathdoll != G->world) && (E (E (b)->vr_deathdoll)->health <= 0.0f) &&
 	       (E (E (b)->vr_deathdoll)->vr_deathdoll_body == b);
 }
@@ -138,8 +133,7 @@ float VR_DeathDoll_InUse (Ent b)
 // vr_deathdoll.qc:75
 void VR_DeathDoll_Anim (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_Anim);
+	QCPP_FN (VR_DeathDoll_Anim);
 	self.set (&qfields::frame, self->vr_deathdoll_next);
 	if (self->vr_deathdoll_next >= self->vr_deathdoll_last)
 	{
@@ -153,8 +147,7 @@ void VR_DeathDoll_Anim (Ent self)
 // vr_deathdoll.qc:88
 float VR_DeathDoll_Make (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDoll_Make);
+	QCPP_FN (VR_DeathDoll_Make);
 	if (bi::clientpref (p, G->cvarh_vr_death_view) < 1.0f || E (p)->health < -40.0f)
 	{
 		return 0.0f;

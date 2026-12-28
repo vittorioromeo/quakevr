@@ -208,7 +208,6 @@ constexpr game::StrImm worldspawn_removing_ssg_upgrade_nl {67879}; // "........ 
 constexpr game::StrImm yellow_armor {67869}; // "........ Yellow Armor ("
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -219,8 +218,7 @@ namespace qc
 // ad/ad_client.qc:53
 void ad_SetNewParms ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetNewParms);
+	QCPP_FN (ad_SetNewParms);
 	bi::dprint (qstr::setnewparms_nl);
 	qc::ad_update_configflag (qk::ad_SVR_SPAWN_BIT1, 0.0f);
 	qc::ad_update_configflag (qk::ad_SVR_SPAWN_BIT2, 0.0f);
@@ -306,8 +304,7 @@ void ad_SetNewParms ()
 // ad/ad_client.qc:170
 void ad_DecodeWorldParms (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DecodeWorldParms);
+	QCPP_FN (ad_DecodeWorldParms);
 	float ad_parm_items = G->parm1;
 	bi::dprint (qstr::decode_worldspawn_inv_parms_nl);
 	if (E (G->world)->ad_no_axestart != 0.0f)
@@ -626,8 +623,7 @@ void ad_DecodeWorldParms (Ent self)
 // ad/ad_client.qc:346
 void ad_SyncModInventory ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SyncModInventory);
+	QCPP_FN (ad_SyncModInventory);
 	if (qc::ad_Client_QueryEvilmode () == 0.0f)
 	{
 		if (E (G->world)->ad_upgrade_axe < 0.0f)
@@ -733,8 +729,7 @@ void ad_SyncModInventory ()
 // ad/ad_client.qc:466
 void ad_DecodeLevelParms ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DecodeLevelParms);
+	QCPP_FN (ad_DecodeLevelParms);
 	const Ent self = game::self ();
 	bi::dprint (qstr::decode_level_parms_nl);
 	G->ad_mapvar_cvar = 1.0f;
@@ -787,8 +782,7 @@ void ad_DecodeLevelParms ()
 // ad/ad_client.qc:520
 void ad_GotoNextMap ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GotoNextMap);
+	QCPP_FN (ad_GotoNextMap);
 	if (bi::cvar (qstr::samelevel) != 0.0f)
 	{
 		bi::changelevel (G->mapname);
@@ -800,8 +794,7 @@ void ad_GotoNextMap ()
 // ad/ad_client.qc:533
 void ad_NextLevel ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_NextLevel);
+	QCPP_FN (ad_NextLevel);
 	int ad_o;
 	if (QCPP_SEQ (G->mapname, qstr::start))
 	{
@@ -868,8 +861,7 @@ void ad_NextLevel ()
 // ad/ad_client.qc:587
 void ad_CheckRules (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckRules);
+	QCPP_FN (ad_CheckRules);
 	// Playing SP?
 	if (G->deathmatch == 0.0f)
 	{
@@ -896,8 +888,7 @@ void ad_CheckRules (Ent self)
 // ad/ad_client.qc:602
 void ad_SetupSpawnCoopLocations ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetupSpawnCoopLocations);
+	QCPP_FN (ad_SetupSpawnCoopLocations);
 	int ad_cooploc = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
 	int ad_prevloc = G->world.ofs ();
 	if (ad_cooploc)
@@ -933,8 +924,7 @@ void ad_SetupSpawnCoopLocations ()
 // ad/ad_client.qc:645
 Ent ad_SelectSpawnPoint ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SelectSpawnPoint);
+	QCPP_FN (ad_SelectSpawnPoint);
 	float ad_pcount, ad_start2, ad_runeactive, t0, t1;
 	int ad_spot, ad_thing;
 	if (!G->ad_lastspawn)
@@ -1084,8 +1074,7 @@ Ent ad_SelectSpawnPoint ()
 // ad/ad_client.qc:748
 void ad_PutClientInServer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PutClientInServer);
+	QCPP_FN (ad_PutClientInServer);
 	const Ent self = game::self ();
 	bi::dprint (qstr::putclientinserver_nl);
 	G->ad_client_ent = G->self;
@@ -1223,8 +1212,7 @@ void ad_PutClientInServer ()
 // ad/ad_client.qc:877
 void ad_Client_LadderSounds (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Client_LadderSounds);
+	QCPP_FN (ad_Client_LadderSounds);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	if (qc::ad_query_configflag (qk::ad_SVR_FOOTSTEP) == 1.0f)
 	{
@@ -1274,8 +1262,7 @@ void ad_Client_LadderSounds (Ent ad_targ)
 // ad/ad_client.qc:897
 void ad_PlayerPreThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayerPreThink);
+	QCPP_FN (ad_PlayerPreThink);
 	if (G->ad_chaoscount <= 2.0f)
 	{
 		G->ad_chaoscount = G->ad_chaoscount + 1.0f;
@@ -1471,8 +1458,7 @@ void ad_PlayerPreThink ()
 // ad/ad_client.qc:1109
 void ad_PlayerPostThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayerPostThink);
+	QCPP_FN (ad_PlayerPostThink);
 	if ((G->ad_prethink == 1.0f) && (G->ad_postthink == 0.0f))
 	{
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_CLIENT) != 0.0f)
@@ -1737,8 +1723,7 @@ void ad_PlayerPostThink ()
 // ad/ad_client.qc:1393
 void ad_PlayerJump (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayerJump);
+	QCPP_FN (ad_PlayerJump);
 	if ((float)((int)self->flags & (int)qk::FL_WATERJUMP) != 0.0f)
 	{
 		return;
@@ -1862,8 +1847,7 @@ void ad_PlayerJump (Ent self)
 // ad/ad_client.qc:1534
 void ad_WaterMove ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_WaterMove);
+	QCPP_FN (ad_WaterMove);
 	if (E (G->self)->movetype == qk::MOVETYPE_NOCLIP)
 	{
 		if (E (G->self)->ad_air_finished < (G->time + 2.0f))
@@ -1970,8 +1954,7 @@ void ad_WaterMove ()
 // ad/ad_client.qc:1610
 void ad_CheckWaterJump (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckWaterJump);
+	QCPP_FN (ad_CheckWaterJump);
 	bi::makevectors (self->angles);
 	glm::vec3 ad_start = self->origin;
 	ad_start.z = ad_start.z + 8.0f;
@@ -2002,8 +1985,7 @@ void ad_CheckWaterJump (Ent self)
 // ad/ad_client.qc:1645
 void ad_ClientRespawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClientRespawn);
+	QCPP_FN (ad_ClientRespawn);
 	qc::ad_rnd_ResetRandomSeed (game::self (), qk::ad_RND_NORESETDEATH);
 	if (G->coop != 0.0f)
 	{
@@ -2031,8 +2013,7 @@ void ad_ClientRespawn ()
 // ad/ad_client.qc:1665
 void ad_ClientDeath ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClientDeath);
+	QCPP_FN (ad_ClientDeath);
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		float ad_forward = qbi::vlen (E (G->self)->velocity);
@@ -2069,8 +2050,7 @@ void ad_ClientDeath ()
 // ad/ad_client.qc:1737
 void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClientObituary);
+	QCPP_FN (ad_ClientObituary);
 	int ad_clientstring = I (77227); // (read before written on a path: the VM's slot)
 	int ad_clientstring2 = I (77228); // (read before written on a path: the VM's slot)
 	float ad_rnum = qbi::random ();

@@ -64,7 +64,6 @@ constexpr game::StrImm vr_imptest_nail {61289}; // "vr_imptest_nail"
 constexpr game::StrImm world {58106}; // "world"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -75,8 +74,7 @@ namespace qc
 // vr_impacts_test.qc:16
 Ent VR_ImpTest_Target (float i, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ImpTest_Target);
+	QCPP_FN (VR_ImpTest_Target);
 	int ternary, ternary_77505, ternary_77506, ternary_77507, ternary_77508;
 	if (i == 0.0f)
 	{
@@ -136,8 +134,7 @@ Ent VR_ImpTest_Target (float i, glm::vec3 xAt)
 // vr_impacts_test.qc:37
 void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ImpTest_One);
+	QCPP_FN (VR_ImpTest_One);
 	glm::vec3 dir = qbi::normalize (at - E (xFrom)->origin);
 	G->vr_imptest_calls = G->vr_imptest_calls + 1.0f;
 	bi::bprint (bi::sprintf (qstr::imptest_ladder_g_on_s_nl, k, t == G->world ? qstr::world.id () : E (t)->classname.id ()));

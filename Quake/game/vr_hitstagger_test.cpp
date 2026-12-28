@@ -38,7 +38,6 @@ constexpr game::StrImm weak_tap {63809}; // "weak tap"
 constexpr game::StrImm weak_tap_3f_strong_blow_3f {63803}; // ": weak tap %.3f, strong blow %.3f, head punch %.3f, heavy..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -48,8 +47,7 @@ namespace qc
 // vr_hitstagger_test.qc:11
 void VR_HitStagger_Test (float xMode)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Test);
+	QCPP_FN (VR_HitStagger_Test);
 	const Ent self = game::self ();
 	float t0, t1;
 	int best = G->world.ofs ();

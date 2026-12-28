@@ -161,7 +161,6 @@ constexpr game::StrImm vr_mg_trigger_test {52683}; // "vr_mg_trigger_test"
 constexpr game::StrImm vr_portals_info_nl {61486}; // "vr_portals_info\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -172,8 +171,7 @@ namespace qc
 // vr_mg_trigger_test.qc:8
 void MG_T_Sink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Sink);
+	QCPP_FN (MG_T_Sink);
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	if (QI (QCPP_SNE (E (G->activator)->classname, qstr::player)))
 	{
@@ -190,8 +188,7 @@ void MG_T_Sink (Ent self)
 // vr_mg_trigger_test.qc:15
 Ent MG_T_NewSink (Str name)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_NewSink);
+	QCPP_FN (MG_T_NewSink);
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::targetname, name);
 	Ent (e).set (&qfields::use, game::Fn (fnum::MG_T_Sink));
@@ -201,8 +198,7 @@ Ent MG_T_NewSink (Str name)
 // vr_mg_trigger_test.qc:18
 Ent MG_T_NewRelay (Str name)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_NewRelay);
+	QCPP_FN (MG_T_NewRelay);
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::target, name);
 	Ent (e).set (&qfields::use, game::Fn (fnum::SUB_UseTargets));
@@ -212,8 +208,7 @@ Ent MG_T_NewRelay (Str name)
 // vr_mg_trigger_test.qc:21
 void MG_T_Fire (Str name, Ent actor)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Fire);
+	QCPP_FN (MG_T_Fire);
 	int oldself = G->self.ofs ();
 	int r = qc::MG_T_NewRelay (name).ofs ();
 	G->self = Ent (r);
@@ -226,8 +221,7 @@ void MG_T_Fire (Str name, Ent actor)
 // vr_mg_trigger_test.qc:25
 void MG_T_Finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Finish);
+	QCPP_FN (MG_T_Finish);
 	float t1;
 	int manager = G->self.ofs ();
 	int e = bi::find (G->world, fld::targetname, qstr::mgtt_explosion_sink).ofs ();
@@ -277,8 +271,7 @@ void MG_T_Finish ()
 // vr_mg_trigger_test.qc:56
 void MG_T_Interactions (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Interactions);
+	QCPP_FN (MG_T_Interactions);
 	int caller = G->self.ofs ();
 	float oldItems = E (p)->items;
 	int button = bi::spawn ().ofs ();
@@ -391,8 +384,7 @@ void MG_T_Interactions (Ent p)
 // vr_mg_trigger_test.qc:99
 void MG_T_Start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_Start);
+	QCPP_FN (MG_T_Start);
 	int oldself = G->self.ofs ();
 	int oldother = G->other.ofs ();
 	int oldact = G->activator.ofs ();
@@ -571,8 +563,7 @@ void MG_T_Start ()
 // vr_mg_trigger_test.qc:157
 void MG_T_MapFinish (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_MapFinish);
+	QCPP_FN (MG_T_MapFinish);
 	float t1;
 	int manager = self.ofs ();
 	int counter = bi::find (G->world, fld::targetname, qstr::rune_puz_counter).ofs ();
@@ -633,8 +624,7 @@ void MG_T_MapFinish (Ent self)
 // vr_mg_trigger_test.qc:174
 void MG_T_MapSecond ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_MapSecond);
+	QCPP_FN (MG_T_MapSecond);
 	float t0 = F (86271); // (read before written on a path: the VM's slot)
 	int manager = G->self.ofs ();
 	int counter = bi::find (G->world, fld::targetname, qstr::rune_puz_counter).ofs ();
@@ -681,8 +671,7 @@ void MG_T_MapSecond ()
 // vr_mg_trigger_test.qc:186
 void MG_T_MapStart ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_MapStart);
+	QCPP_FN (MG_T_MapStart);
 	if (QI (QCPP_SNE (G->mapname, qstr::mge5m2)))
 	{
 		bi::dprint (qstr::mgtriggertest_authored_test_needs_mge5m2);
@@ -734,8 +723,7 @@ void MG_T_MapStart ()
 // vr_mg_trigger_test.qc:203
 void MG_T_LightningDamage ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_LightningDamage);
+	QCPP_FN (MG_T_LightningDamage);
 	int caller = G->self.ofs ();
 	int oldother = G->other.ofs ();
 	int oldact = G->activator.ofs ();
@@ -802,8 +790,7 @@ void MG_T_LightningDamage ()
 // vr_mg_trigger_test.qc:229
 void MG_T_RetargetGate ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_T_RetargetGate);
+	QCPP_FN (MG_T_RetargetGate);
 	float t0 = F (86271); // (read before written on a path: the VM's slot)
 	int caller = G->self.ofs ();
 	int oldother = G->other.ofs ();
@@ -857,8 +844,7 @@ void MG_T_RetargetGate ()
 // vr_mg_trigger_test.qc:247
 void MG_TriggerTestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TriggerTestFrame);
+	QCPP_FN (MG_TriggerTestFrame);
 	float request = qbi::cvar_hget (G->cvarh_vr_mg_trigger_test);
 	if (!QI (request))
 	{

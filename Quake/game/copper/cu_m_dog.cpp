@@ -133,7 +133,6 @@ constexpr game::StrImm progs_h_dog_mdl {53707}; // "progs/h_dog.mdl"
 constexpr game::StrImm was_mauled_by_a_rottweiler {76060}; // "was mauled by a Rottweiler"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -143,8 +142,7 @@ namespace qc
 // copper/cu_m_dog.qc:44
 void cu_dog_bite ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dog_bite);
+	QCPP_FN (cu_dog_bite);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -169,8 +167,7 @@ void cu_dog_bite ()
 // copper/cu_m_dog.qc:65
 void cu_Dog_JumpTouchGround (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Dog_JumpTouchGround);
+	QCPP_FN (cu_Dog_JumpTouchGround);
 	if (!QI (bi::checkbottom (self)))
 	{
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -190,8 +187,7 @@ void cu_Dog_JumpTouchGround (Ent self)
 // copper/cu_m_dog.qc:83
 void cu_Dog_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Dog_JumpTouch);
+	QCPP_FN (cu_Dog_JumpTouch);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;
@@ -218,8 +214,7 @@ void cu_Dog_JumpTouch ()
 // copper/cu_m_dog.qc:106
 void cu_dog_airthink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dog_airthink);
+	QCPP_FN (cu_dog_airthink);
 	game::self ().set (&qfields::think, game::Fn (fnum::cu_dog_airthink));
 	QSETF (G->self, fld::nextthink, 819882, G->time + 0.100000001f);
 	if (G->time >= E (G->self)->cu_lifetime_finished)
@@ -299,8 +294,7 @@ static void cu_dog_leap9_act (Ent self)
 // copper/cu_m_dog.qc:224
 void cu_dog_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dog_pain);
+	QCPP_FN (cu_dog_pain);
 	if (G->time < self->cu_pain_finished)
 	{
 		return;
@@ -319,8 +313,7 @@ void cu_dog_pain (Ent self, Ent, float)
 // copper/cu_m_dog.qc:262
 void cu_dog_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dog_die);
+	QCPP_FN (cu_dog_die);
 	if (self->health < -35.0f)
 	{
 		qc::cu_Gib (self, qstr::progs_h_dog_mdl, self->health);
@@ -338,8 +331,7 @@ void cu_dog_die (Ent self)
 // copper/cu_m_dog.qc:289
 float cu_CheckDogMelee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CheckDogMelee);
+	QCPP_FN (cu_CheckDogMelee);
 	if (G->cu_enemy_range == qk::RANGE_MELEE && qc::cu_z_overlap (self, self->enemy))
 	{
 		self.set (&qfields::cu_attack_state, qk::AS_MELEE);
@@ -351,8 +343,7 @@ float cu_CheckDogMelee (Ent self)
 // copper/cu_m_dog.qc:304
 float cu_CheckDogJump (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CheckDogJump);
+	QCPP_FN (cu_CheckDogJump);
 	if ((self->origin.z + self->mins.z) >
 	    ((E (self->enemy)->origin.z + E (self->enemy)->mins.z) + (0.75f * E (self->enemy)->size.z)))
 	{
@@ -380,8 +371,7 @@ float cu_CheckDogJump (Ent self)
 // copper/cu_m_dog.qc:331
 float cu_DogCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DogCheckAttack);
+	QCPP_FN (cu_DogCheckAttack);
 	if (qc::cu_CheckDogMelee (self) != 0.0f)
 	{
 		self.set (&qfields::cu_attack_state, qk::AS_MELEE);
@@ -398,8 +388,7 @@ float cu_DogCheckAttack (Ent self)
 // copper/cu_m_dog.qc:353
 void cu_monster_dog_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_dog_spawn);
+	QCPP_FN (cu_monster_dog_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_dog);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_dog_mdl);
@@ -425,8 +414,7 @@ void cu_monster_dog_spawn ()
 // copper/cu_m_dog.qc:382
 void cu_monster_dog_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_dog_spawner);
+	QCPP_FN (cu_monster_dog_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_dog_spawn));
 }
 
@@ -448,8 +436,7 @@ Keys:
 // copper/cu_m_dog.qc:403
 void cu_monster_dog ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_dog);
+	QCPP_FN (cu_monster_dog);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

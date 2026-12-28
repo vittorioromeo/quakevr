@@ -98,8 +98,7 @@ namespace qc
 // vr_armedgrunt_aware_test.qc:43
 Str VR_AGAW_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Name);
+	QCPP_FN (VR_AGAW_Name);
 	if (c == 0.0f)
 	{
 		return qstr::punch_on_an_unaware_grunt_s;
@@ -177,8 +176,7 @@ float VR_AGAW_Dual (float c)
 // vr_armedgrunt_aware_test.qc:61
 Str VR_AGAW_Holds (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Holds);
+	QCPP_FN (VR_AGAW_Holds);
 	int ternary, ternary_77501;
 	if (E (g_)->vr_ag_prop)
 	{
@@ -202,8 +200,7 @@ Str VR_AGAW_Holds (Ent g_)
 // vr_armedgrunt_aware_test.qc:68
 void VR_AGAW_PunchFrom (glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_PunchFrom);
+	QCPP_FN (VR_AGAW_PunchFrom);
 	int p = G->vr_agt_player.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_nl, qc::VR_AGTP_Xyz (at - (G->vr_agaw_way * 28.0f)).bits ()));
@@ -212,8 +209,7 @@ void VR_AGAW_PunchFrom (glm::vec3 at)
 // vr_armedgrunt_aware_test.qc:74
 void VR_AGAW_PunchThrough (glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_PunchThrough);
+	QCPP_FN (VR_AGAW_PunchThrough);
 	int p = G->vr_agt_player.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_2, qc::VR_AGTP_Xyz (at + (G->vr_agaw_way * 10.0f)).bits ()));
@@ -222,8 +218,7 @@ void VR_AGAW_PunchThrough (glm::vec3 at)
 // vr_armedgrunt_aware_test.qc:83
 glm::vec3 VR_AGAW_Target (Ent g_, Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Target);
+	QCPP_FN (VR_AGAW_Target);
 	if (qc::VR_AG_Class (E (w)->weapon) == VR_AG_CLASS_MELEE)
 	{
 		qc::VR_AGS_HandLine (g_, w);
@@ -236,8 +231,7 @@ glm::vec3 VR_AGAW_Target (Ent g_, Ent w)
 // vr_armedgrunt_aware_test.qc:95
 void VR_AGAW_Calm (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Calm);
+	QCPP_FN (VR_AGAW_Calm);
 	int p = G->vr_agt_player.ofs ();
 	g_.set (&qfields::enemy, G->world);
 	g_.set (&qfields::oldenemy, G->world);
@@ -254,8 +248,7 @@ void VR_AGAW_Calm (Ent g_)
 // vr_armedgrunt_aware_test.qc:111
 void VR_AGAW_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_End);
+	QCPP_FN (VR_AGAW_End);
 	int p = G->vr_agt_player.ofs ();
 	bi::localcmd (qstr::vr_mock_button_off_grip_0);
 	bi::cvar_set (qstr::vr_agrunt_shotdisarm_chance, Str (QI (bi::ftos (G->vr_agaw_keep_chance).bits ())));
@@ -277,8 +270,7 @@ void VR_AGAW_End ()
 // vr_armedgrunt_aware_test.qc:130
 void VR_AGAW_Spawn (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Spawn);
+	QCPP_FN (VR_AGAW_Spawn);
 	float ternary;
 	qc::VR_AGPT_Clear ();
 	float wid = qc::VR_AGAW_Wid (c);
@@ -300,8 +292,7 @@ void VR_AGAW_Spawn (float c)
 // vr_armedgrunt_aware_test.qc:144
 void VR_AGAW_DualBlow (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_DualBlow);
+	QCPP_FN (VR_AGAW_DualBlow);
 	glm::vec3 at = qc::VR_AGAW_Target (g_, G->vr_agaw_aim);
 	qc::VR_AG_WeaponLine (G->vr_agaw_aim);
 	glm::vec3 side = qbi::normalize (
@@ -338,16 +329,14 @@ void VR_AGAW_DualBlow (Ent g_)
 // vr_armedgrunt_aware_test.qc:165
 void VR_AGAW_Watch (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Watch);
+	QCPP_FN (VR_AGAW_Watch);
 	G->vr_agaw_stag = qbi::max_ (G->vr_agaw_stag, E (g_)->vr_parry_stagger_until);
 }
 
 // vr_armedgrunt_aware_test.qc:170
 void VR_AGAW_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Frame);
+	QCPP_FN (VR_AGAW_Frame);
 	float t2 = F (87702); // (read before written on a path: the VM's slot)
 	float t0;
 	int t1;

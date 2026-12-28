@@ -50,7 +50,6 @@ constexpr game::StrImm the_charred_viscera_of_diabolic_horrors {
 constexpr game::StrImm the_rune_of_black_magic_throbs {56511}; // "The Rune of Black Magic throbs evilly in\nyour hand and w..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -61,8 +60,7 @@ namespace qc
 // ad/ad_client_camera.qc:23
 void ad_SetupIntermissionCamera ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetupIntermissionCamera);
+	QCPP_FN (ad_SetupIntermissionCamera);
 	if (G->ad_camera_ent)
 	{
 		return;
@@ -118,8 +116,7 @@ void ad_SetupIntermissionCamera ()
 // ad/ad_client_camera.qc:77
 void ad_FinishIntermissionCamera ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FinishIntermissionCamera);
+	QCPP_FN (ad_FinishIntermissionCamera);
 	if (G->deathmatch != 0.0f)
 	{
 		qc::ad_GotoNextMap ();
@@ -201,8 +198,7 @@ void ad_FinishIntermissionCamera ()
 // ad/ad_client_camera.qc:154
 void ad_NextIntermissionCamera ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_NextIntermissionCamera);
+	QCPP_FN (ad_NextIntermissionCamera);
 	const Ent self = game::self ();
 	if ((E (G->ad_camera_ent)->count > 1.0f) && (G->ad_intermission_running > 0.0f) &&
 	    (G->ad_intermission_running < qk::ad_INTERMISSION_CAMERA))
@@ -251,8 +247,7 @@ void ad_NextIntermissionCamera ()
 // ad/ad_client_camera.qc:218
 void ad_CycleIntermissionCamera ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CycleIntermissionCamera);
+	QCPP_FN (ad_CycleIntermissionCamera);
 	const Ent self = game::self ();
 	if (G->ad_intermission_running < qk::ad_INTERMISSION_ACTIVE)
 	{
@@ -294,8 +289,7 @@ void ad_CycleIntermissionCamera ()
 // ad/ad_client_camera.qc:244
 void ad_StartIntermissionCamera ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_StartIntermissionCamera);
+	QCPP_FN (ad_StartIntermissionCamera);
 	if (G->ad_camera_ent)
 	{
 		G->self = G->ad_client_ent;

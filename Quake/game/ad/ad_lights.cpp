@@ -102,7 +102,6 @@ constexpr game::StrImm style {68247}; // "....... style ("
 constexpr game::StrImm style_2 {68251}; // ") style ("
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -114,8 +113,7 @@ namespace qc
 // ad/ad_lights.qc:45
 void ad_light_style_boundary ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_style_boundary);
+	QCPP_FN (ad_light_style_boundary);
 	if (E (G->world)->ad_compilerstyle_start == 0.0f)
 	{
 		G->ad_mapstyle_start = qk::ad_LIGHT_COMPILERSTYLE;
@@ -133,8 +131,7 @@ void ad_light_style_boundary ()
 // ad/ad_lights.qc:59
 void ad_light_style_setuparray ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_style_setuparray);
+	QCPP_FN (ad_light_style_setuparray);
 	G->ad_light_style_str[0] = qstr::m.id ();
 	G->ad_light_style_str[1] = qstr::mmnmmommommnonmmonqnmmo.id ();
 	G->ad_light_style_str[2] = qstr::abcdefghijklmnopqrstuvwxyzyxwvutsrqponml.id ();
@@ -165,8 +162,7 @@ void ad_light_style_setuparray ()
 // ad/ad_lights.qc:111
 void ad_play_light_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_play_light_sound);
+	QCPP_FN (ad_play_light_sound);
 	if (!self->owner)
 	{
 		return;
@@ -183,8 +179,7 @@ void ad_play_light_sound (Ent self)
 // ad/ad_lights.qc:122
 void ad_setup_light_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_light_sound);
+	QCPP_FN (ad_setup_light_sound);
 	if (!QI (self->volume))
 	{
 		self.set (&qfields::volume, 0.5f);
@@ -216,8 +211,7 @@ void ad_setup_light_sound (Ent self)
 // ad/ad_lights.qc:140
 void ad_setup_light_static (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_light_static);
+	QCPP_FN (ad_setup_light_static);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	if ((float)((int)self->spawnflags & (int)qk::ad_LIGHT_NOSTATIC) != 0.0f)
 	{
@@ -246,8 +240,7 @@ void ad_setup_light_static (Ent self)
 // ad/ad_lights.qc:155
 void ad_setup_vanilla_nostatic (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_vanilla_nostatic);
+	QCPP_FN (ad_setup_vanilla_nostatic);
 	if ((float)((int)self->spawnflags & (int)qk::ad_LIGHT_NOSTATIC) != 0.0f)
 	{
 		self.set (&qfields::ad_part_static, 0.0f);
@@ -264,8 +257,7 @@ void ad_setup_vanilla_nostatic (Ent self)
 // ad/ad_lights.qc:164
 void ad_setup_quoth_nostatic (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_quoth_nostatic);
+	QCPP_FN (ad_setup_quoth_nostatic);
 	if ((float)((int)self->spawnflags & (int)qk::ad_LIGHT_QUOTHNOSTAT) != 0.0f)
 	{
 		self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_LIGHT_QUOTHNOSTAT));
@@ -276,8 +268,7 @@ void ad_setup_quoth_nostatic (Ent self)
 // ad/ad_lights.qc:174
 void ad_setup_light_particle (Ent self, float ad_pe_style)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_light_particle);
+	QCPP_FN (ad_setup_light_particle);
 	if ((float)((int)self->spawnflags & (int)qk::ad_LIGHT_NOEFFECTS) != 0.0f)
 	{
 		return;
@@ -300,8 +291,7 @@ void ad_setup_light_particle (Ent self, float ad_pe_style)
 // ad/ad_lights.qc:187
 void ad_light_part_emitter_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_part_emitter_on);
+	QCPP_FN (ad_light_part_emitter_on);
 	if (self->ad_part_emitter)
 	{
 		if (G->ad_ext_dppart && (G->ad_ext_dppart != 0.0f) && (E (self->ad_part_emitter)->state == qk::ad_STATE_OFF))
@@ -321,8 +311,7 @@ void ad_light_part_emitter_on (Ent self)
 // ad/ad_lights.qc:201
 void ad_light_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_on);
+	QCPP_FN (ad_light_on);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	if (self->mdl.id ())
 	{
@@ -339,8 +328,7 @@ void ad_light_on (Ent self)
 // ad/ad_lights.qc:217
 void ad_light_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_off);
+	QCPP_FN (ad_light_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	if (self->mdl.id ())
 	{
@@ -357,8 +345,7 @@ void ad_light_off (Ent self)
 // ad/ad_lights.qc:232
 void ad_light_customstyle_finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_customstyle_finish);
+	QCPP_FN (ad_light_customstyle_finish);
 	if ((E (G->self)->style >= G->ad_mapstyle_start) && QCPP_SEQ (E (G->self)->targetname, qstr::empty))
 	{
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
@@ -435,8 +422,7 @@ void ad_light_customstyle_finish ()
 // ad/ad_lights.qc:302
 void ad_light_customstyle_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_customstyle_start);
+	QCPP_FN (ad_light_customstyle_start);
 	if (E (G->self)->style < 0.0f || E (G->self)->style >= qk::ad_LIGHT_MAXLIGHTSTYLE)
 	{
 		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
@@ -484,8 +470,7 @@ void ad_light_customstyle_start ()
 // ad/ad_lights.qc:397
 void ad_light ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light);
+	QCPP_FN (ad_light);
 	if (QI (QCPP_SNE (E (G->self)->mdl, qstr::empty)))
 	{
 		bi::precache_model (E (G->self)->mdl);
@@ -497,8 +482,7 @@ void ad_light ()
 // ad/ad_lights.qc:433
 void ad_light_fluoro ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_fluoro);
+	QCPP_FN (ad_light_fluoro);
 	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
 	{
 		game::self ().set (&qfields::noise, qstr::ambience_fl_hum1_wav);
@@ -513,8 +497,7 @@ void ad_light_fluoro ()
 // ad/ad_lights.qc:474
 void ad_light_fluorospark ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_fluorospark);
+	QCPP_FN (ad_light_fluorospark);
 	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
 	{
 		game::self ().set (&qfields::noise, qstr::ambience_buzz1_wav);
@@ -533,8 +516,7 @@ void ad_light_fluorospark ()
 // ad/ad_lights.qc:520
 void ad_light_globe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_globe);
+	QCPP_FN (ad_light_globe);
 	game::self ().set (&qfields::mdl, qstr::progs_s_light_spr);
 	bi::precache_model (E (G->self)->mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
@@ -547,8 +529,7 @@ void ad_light_globe ()
 // ad/ad_lights.qc:564
 void ad_light_torch_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_torch_on);
+	QCPP_FN (ad_light_torch_on);
 	self.set (&qfields::frame, 0.0f);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	if (self->style > 0.0f)
@@ -562,8 +543,7 @@ void ad_light_torch_on (Ent self)
 // ad/ad_lights.qc:575
 void ad_light_torch_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_torch_off);
+	QCPP_FN (ad_light_torch_off);
 	self.set (&qfields::frame, 1.0f);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	bi::lightstyle (self->style, qstr::a);
@@ -576,8 +556,7 @@ void ad_light_torch_off (Ent self)
 // ad/ad_lights.qc:585
 void ad_light_torch_small_walltorch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_torch_small_walltorch);
+	QCPP_FN (ad_light_torch_small_walltorch);
 	if (QCPP_SEQ (E (G->self)->mdl, qstr::empty))
 	{
 		game::self ().set (&qfields::mdl, qstr::progs_flame_mdl);
@@ -612,8 +591,7 @@ void ad_light_torch_small_walltorch ()
 // ad/ad_lights.qc:647
 void ad_light_flame_large_yellow ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_flame_large_yellow);
+	QCPP_FN (ad_light_flame_large_yellow);
 	if (QCPP_SEQ (E (G->self)->mdl, qstr::empty))
 	{
 		game::self ().set (&qfields::mdl, qstr::progs_flame2_mdl);
@@ -656,8 +634,7 @@ void ad_light_flame_large_yellow ()
 // ad/ad_lights.qc:710
 void ad_light_flame_small_yellow ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_flame_small_yellow);
+	QCPP_FN (ad_light_flame_small_yellow);
 	if (QCPP_SEQ (E (G->self)->mdl, qstr::empty))
 	{
 		game::self ().set (&qfields::mdl, qstr::progs_flame2_mdl);
@@ -699,16 +676,14 @@ void ad_light_flame_small_yellow ()
 // ad/ad_lights.qc:742
 void ad_light_flame_small_white ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_flame_small_white);
+	QCPP_FN (ad_light_flame_small_white);
 	qc::ad_light_flame_small_yellow ();
 }
 
 // ad/ad_lights.qc:773
 void ad_light_postlight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_postlight);
+	QCPP_FN (ad_light_postlight);
 	game::self ().set (&qfields::mdl, qstr::progs_misc_lightpost_mdl);
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
@@ -720,8 +695,7 @@ void ad_light_postlight ()
 // ad/ad_lights.qc:813
 void ad_light_tubelight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_tubelight);
+	QCPP_FN (ad_light_tubelight);
 	game::self ().set (&qfields::mdl, qstr::progs_misc_lighttube_mdl);
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
@@ -733,8 +707,7 @@ void ad_light_tubelight ()
 // ad/ad_lights.qc:855
 void ad_light_flame_pyre ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_flame_pyre);
+	QCPP_FN (ad_light_flame_pyre);
 	game::self ().set (&qfields::mdl, qstr::progs_misc_flame_big_mdl);
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
@@ -750,8 +723,7 @@ void ad_light_flame_pyre ()
 // ad/ad_lights.qc:902
 void ad_light_flame_brazier_short ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_flame_brazier_short);
+	QCPP_FN (ad_light_flame_brazier_short);
 	game::self ().set (&qfields::mdl, qstr::progs_misc_brazshrt_mdl);
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
@@ -767,8 +739,7 @@ void ad_light_flame_brazier_short ()
 // ad/ad_lights.qc:949
 void ad_light_flame_brazier_tall ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_flame_brazier_tall);
+	QCPP_FN (ad_light_flame_brazier_tall);
 	game::self ().set (&qfields::mdl, qstr::progs_misc_braztall_mdl);
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
@@ -784,8 +755,7 @@ void ad_light_flame_brazier_tall ()
 // ad/ad_lights.qc:996
 void ad_light_torch_long_walltorch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_torch_long_walltorch);
+	QCPP_FN (ad_light_torch_long_walltorch);
 	game::self ().set (&qfields::mdl, qstr::progs_misc_longtrch_mdl);
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
@@ -799,8 +769,7 @@ void ad_light_torch_long_walltorch ()
 // ad/ad_lights.qc:1041
 void ad_light_fixture1 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_fixture1);
+	QCPP_FN (ad_light_fixture1);
 	game::self ().set (&qfields::mdl, qstr::progs_misc_fixture1_mdl);
 	bi::precache_model (E (G->self)->mdl);
 	QSETF (G->self, fld::angles_y, 509522, E (G->self)->fixangle);
@@ -813,8 +782,7 @@ void ad_light_fixture1 ()
 // ad/ad_lights.qc:1089
 void ad_light_candle_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_candle_on);
+	QCPP_FN (ad_light_candle_on);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::frame, 1.0f + ((self->t_width + -1.0f) * 2.0f));
 	if (self->style > 0.0f)
@@ -827,8 +795,7 @@ void ad_light_candle_on (Ent self)
 // ad/ad_lights.qc:1098
 void ad_light_candle_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_candle_off);
+	QCPP_FN (ad_light_candle_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::frame, (self->t_width + -1.0f) * 2.0f);
 	bi::lightstyle (self->style, qstr::a);
@@ -837,8 +804,7 @@ void ad_light_candle_off (Ent self)
 // ad/ad_lights.qc:1106
 void ad_light_candle_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_candle_setup);
+	QCPP_FN (ad_light_candle_setup);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	if (G->ad_engine == qk::ad_ENG_DPEXT && !(float)((int)E (G->self)->spawnflags & (int)qk::ad_LIGHT_CANDLESHADOW))
@@ -867,8 +833,7 @@ void ad_light_candle_setup ()
 // ad/ad_lights.qc:1137
 void ad_light_candle ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_candle);
+	QCPP_FN (ad_light_candle);
 	bi::precache_model (qstr::progs_misc_candle1_mdl);
 	bi::precache_model (qstr::progs_misc_candle2_mdl);
 	bi::precache_model (qstr::progs_misc_candle3_mdl);

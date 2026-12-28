@@ -326,7 +326,6 @@ constexpr game::StrImm progs_mon_golem_mdl {69208}; // "progs/mon_golem.mdl"
 constexpr game::StrImm was_crushed_by_a_golem_nl {69219}; // " was crushed by a Golem\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -337,8 +336,7 @@ namespace qc
 // ad/ad_mon_golem.qc:88
 void ad_golem_ai_walk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_ai_walk);
+	QCPP_FN (ad_golem_ai_walk);
 	// if (self.frame == $walk1 || self.frame == $walk17)
 	if (E (G->self)->frame == 51.0f || E (G->self)->frame == 67.0f)
 	{
@@ -368,8 +366,7 @@ void ad_golem_ai_walk ()
 // ad/ad_mon_golem.qc:133
 void ad_golem_ai_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_ai_run);
+	QCPP_FN (ad_golem_ai_run);
 	// if (self.frame == $run1 || self.frame == $run13)
 	if (E (G->self)->frame == 85.0f || E (G->self)->frame == 97.0f)
 	{
@@ -399,8 +396,7 @@ void ad_golem_ai_run ()
 // ad/ad_mon_golem.qc:169
 void ad_golem_mcharge (Ent self, float ad_dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_mcharge);
+	QCPP_FN (ad_golem_mcharge);
 	qc::ad_ai_charge (self, ad_dist);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -499,8 +495,7 @@ static void ad_golem_knock24_act (Ent self)
 // ad/ad_mon_golem.qc:284
 void ad_golem_footstomp (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_footstomp);
+	QCPP_FN (ad_golem_footstomp);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
@@ -561,8 +556,7 @@ static void ad_golem_stomp24_act (Ent self)
 // ad/ad_mon_golem.qc:330
 void ad_golem_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_melee);
+	QCPP_FN (ad_golem_melee);
 	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_golem_knock1), self);
@@ -585,8 +579,7 @@ void ad_golem_melee (Ent self)
 // ad/ad_mon_golem.qc:344
 void ad_golem_rockstorm (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_rockstorm);
+	QCPP_FN (ad_golem_rockstorm);
 	float ad_shotcount;
 	if (!self->enemy)
 	{
@@ -631,8 +624,7 @@ void ad_golem_rockstorm (Ent self)
 // ad/ad_mon_golem.qc:382
 void ad_golem_magtime (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_magtime);
+	QCPP_FN (ad_golem_magtime);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
@@ -664,8 +656,7 @@ static void ad_golem_magic13_act (Ent self)
 // ad/ad_mon_golem.qc:437
 void ad_golem_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_pain);
+	QCPP_FN (ad_golem_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -701,8 +692,7 @@ void ad_golem_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_golem.qc:484
 void ad_golem_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_die);
+	QCPP_FN (ad_golem_die);
 	qc::ad_monster_death_precheck ();
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 50.0f, 150.0f);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 300.0f, 50.0f, 150.0f);
@@ -717,8 +707,7 @@ void ad_golem_die ()
 // ad/ad_mon_golem.qc:503
 void ad_golem_birth (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_birth);
+	QCPP_FN (ad_golem_birth);
 	if (qbi::random () < 0.800000012f)
 	{
 		qc::ad_SpawnProjectileSmoke (self->origin, 200.0f, 50.0f, 250.0f);
@@ -729,8 +718,7 @@ void ad_golem_birth (Ent self)
 // ad/ad_mon_golem.qc:510
 void ad_golem_wakefinished (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wakefinished);
+	QCPP_FN (ad_golem_wakefinished);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
 	{
 		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_MON_STATUE);
@@ -775,8 +763,7 @@ static void ad_golem_wake1_act (Ent self)
 // ad/ad_mon_golem.qc:566
 void ad_golem_wakeup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_wakeup);
+	QCPP_FN (ad_golem_wakeup);
 	if (self->health < 0.0f)
 	{
 		return;
@@ -793,8 +780,7 @@ void ad_golem_wakeup (Ent self)
 // ad/ad_mon_golem.qc:579
 void ad_golem_statue (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_golem_statue);
+	QCPP_FN (ad_golem_statue);
 	if (self->health < 0.0f)
 	{
 		return;
@@ -830,8 +816,7 @@ void ad_golem_statue (Ent self)
 // ad/ad_mon_golem.qc:607
 void ad_monster_golem ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_golem);
+	QCPP_FN (ad_monster_golem);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

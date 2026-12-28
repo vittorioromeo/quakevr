@@ -108,7 +108,6 @@ constexpr game::StrImm shalrath_sight_wav {53654}; // "shalrath/sight.wav"
 constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -142,8 +141,7 @@ static void shal_run1_act (Ent)
 // orig_mon_shalrath.qc:108
 void shalrath_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::shalrath_pain);
+	QCPP_FN (shalrath_pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -156,8 +154,7 @@ void shalrath_pain (Ent self, Ent, float)
 // orig_mon_shalrath.qc:118
 void shalrath_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::shalrath_die);
+	QCPP_FN (shalrath_die);
 	if (self->health < -90.0f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
@@ -175,8 +172,7 @@ void shalrath_die (Ent self)
 // orig_mon_shalrath.qc:144
 void ShalMissile (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ShalMissile);
+	QCPP_FN (ShalMissile);
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 10.0f))))
 	{
 		return;
@@ -216,8 +212,7 @@ void ShalMissile (Ent self)
 // orig_mon_shalrath.qc:181
 void ShalHome (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ShalHome);
+	QCPP_FN (ShalHome);
 	glm::vec3 vtemp = qc::VR_AI_HomePoint (self, E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 10.0f));
 	if (E (self->enemy)->health < 1.0f)
 	{
@@ -245,8 +240,7 @@ void ShalHome (Ent self)
 // orig_mon_shalrath.qc:201
 void ShalMissileTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ShalMissileTouch);
+	QCPP_FN (ShalMissileTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		// don't explode on owner
@@ -275,8 +269,7 @@ void ShalMissileTouch ()
 // orig_mon_shalrath.qc:227
 void monster_shalrath (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_shalrath);
+	QCPP_FN (monster_shalrath);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;

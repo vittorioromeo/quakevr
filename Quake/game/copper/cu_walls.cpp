@@ -40,7 +40,6 @@ constexpr game::StrImm nl {53510}; // "\n"
 constexpr game::StrImm player {53483}; // "player"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -50,8 +49,7 @@ namespace qc
 // copper/cu_walls.qc:28
 void cu_bmodel_appear (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bmodel_appear);
+	QCPP_FN (cu_bmodel_appear);
 	if (!QI ((float)((int)self->spawnflags & (int)1.0f)))
 	{
 		self.set (&qfields::solid, qk::SOLID_BSP);
@@ -66,8 +64,7 @@ void cu_bmodel_appear (Ent self)
 // copper/cu_walls.qc:81
 void cu_bmodel_vanish (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bmodel_vanish);
+	QCPP_FN (cu_bmodel_vanish);
 	if (self->solid == qk::SOLID_NOT)
 	{
 		qc::cu_bmodel_vanish_do (self);
@@ -93,8 +90,7 @@ void cu_bmodel_vanish (Ent self)
 // copper/cu_walls.qc:119
 void cu_wall_tdrop_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wall_tdrop_think);
+	QCPP_FN (cu_wall_tdrop_think);
 	const Ent self = game::self ();
 	self->owner.set (&qfields::cu_buddy, G->world);
 	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_bmodel_vanish_do), self->owner);
@@ -104,8 +100,7 @@ void cu_wall_tdrop_think ()
 // copper/cu_walls.qc:126
 void cu_bmodel_vanish_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bmodel_vanish_think);
+	QCPP_FN (cu_bmodel_vanish_think);
 	if (self->cu_buddy)
 	{
 		bi::remove (self->cu_buddy);
@@ -116,8 +111,7 @@ void cu_bmodel_vanish_think (Ent self)
 // copper/cu_walls.qc:133
 void cu_bmodel_vanish_do (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bmodel_vanish_do);
+	QCPP_FN (cu_bmodel_vanish_do);
 	self.set (&qfields::state, qk::STATE_TOP);
 	self.set (&qfields::modelindex, 0.0f);
 	qc::cu_bmodel_lightstyle (self, 0.0f);
@@ -126,8 +120,7 @@ void cu_bmodel_vanish_do (Ent self)
 // copper/cu_walls.qc:146
 void cu_func_wall_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_wall_use);
+	QCPP_FN (cu_func_wall_use);
 	if (self->wait == -1.0f)
 	{
 		qc::cu_func_wall_flip (self);
@@ -150,8 +143,7 @@ void cu_func_wall_use (Ent self)
 // copper/cu_walls.qc:167
 void cu_func_wall_flip (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_wall_flip);
+	QCPP_FN (cu_func_wall_flip);
 	if (self->noise.id ())
 	{
 		qc::sound (self, qk::CHAN_BODY, self->noise, 1.0f, qk::ATTN_NORM);
@@ -172,8 +164,7 @@ void cu_func_wall_flip (Ent self)
 // copper/cu_walls.qc:187
 void cu_wall_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wall_touch);
+	QCPP_FN (cu_wall_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -214,8 +205,7 @@ Keys:
 // copper/cu_walls.qc:241
 void cu_func_wall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_wall);
+	QCPP_FN (cu_func_wall);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -274,8 +264,7 @@ Keys:
 // copper/cu_walls.qc:301
 void cu_func_wall_point (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_wall_point);
+	QCPP_FN (cu_func_wall_point);
 	glm::vec3 v0 = self->angles;
 	if (qdot (v0, v0) && qveq (self->mangle, qk::VEC_ORIGIN))
 	{
@@ -290,8 +279,7 @@ Like a func_wall but calls makestatic.  Static entities are always nonsolid.
 // copper/cu_walls.qc:316
 void cu_func_static (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_static);
+	QCPP_FN (cu_func_static);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -308,8 +296,7 @@ Like a func_wall but calls makestatic.  Static entities are always nonsolid.
 // copper/cu_walls.qc:333
 void cu_func_static_point (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_static_point);
+	QCPP_FN (cu_func_static_point);
 	qc::cu_func_wall_point (self);
 	bi::makestatic (self);
 }
@@ -320,16 +307,14 @@ A simple entity that looks solid but lets you walk through it. Functionally iden
 // copper/cu_walls.qc:345
 void cu_func_illusionary (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_illusionary);
+	QCPP_FN (cu_func_illusionary);
 	qc::cu_func_static (self);
 }
 
 // copper/cu_walls.qc:353
 void cu_gate_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_gate_use);
+	QCPP_FN (cu_gate_use);
 	G->cu_activator = G->self;
 	qc::cu_SUB_UseTargetsSilent ();
 }
@@ -345,8 +330,7 @@ NEED_ALL	Must match all sigils/serverflags (default is to match any)
 // copper/cu_walls.qc:386
 void cu_func_episodegate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_episodegate);
+	QCPP_FN (cu_func_episodegate);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -388,8 +372,7 @@ If it does spawn, it fires its targets immediately.
 // copper/cu_walls.qc:428
 void cu_func_bossgate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_bossgate);
+	QCPP_FN (cu_func_bossgate);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

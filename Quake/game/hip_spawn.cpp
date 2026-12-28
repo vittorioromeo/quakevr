@@ -37,7 +37,6 @@ constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
 constexpr game::StrImm no_spawnclassname_defined {62287}; // "No spawnclassname defined"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -47,8 +46,7 @@ namespace qc
 // hip_spawn.qc:14
 void spawn_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_think);
+	QCPP_FN (spawn_think);
 	self.set (&qfields::think, game::Fn (fnum::spawn_think));
 	self.set (&qfields::nextthink, G->time + 1.0f);
 }
@@ -56,8 +54,7 @@ void spawn_think (Ent self)
 // hip_spawn.qc:26
 void spawn_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_use);
+	QCPP_FN (spawn_use);
 	int spawnentity;
 	if ((self->spawnmulti == 1.0f) || G->horn_active)
 	{
@@ -118,8 +115,7 @@ Think of it like setting up a normal entity.
 // hip_spawn.qc:116
 void func_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_spawn);
+	QCPP_FN (func_spawn);
 	float t2;
 	int monster;
 	int t0 = G->self.ofs ();
@@ -285,8 +281,7 @@ Think of it like setting up a normal entity.
 // hip_spawn.qc:354
 void func_spawn_small ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_spawn_small);
+	QCPP_FN (func_spawn_small);
 	qc::func_spawn ();
 }
 } // namespace qc

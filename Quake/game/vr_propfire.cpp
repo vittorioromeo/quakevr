@@ -36,7 +36,6 @@ namespace qstr
 constexpr game::StrImm propfire_s_fired_where_it_is {58402}; // "propfire: %s fired where it is (hand %g, from %v along %v)\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 
 // embedghost (his VR notes vrtesthall_2026-11-30_17-36-25, 17-43-51): the hand's own drawn model while a stuck gun's frame
@@ -58,8 +57,7 @@ namespace qc
 // vr_propfire.qc:22
 float VR_PropFire_Capable (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Capable);
+	QCPP_FN (VR_PropFire_Capable);
 	// (a gun with a bayonet: vr_attach.qc)
 	return ((w != G->world) && (E (w)->weaponinst != G->world) && QCPP_SNE (E (w)->model, G->string_null)) &&
 	       qbi::cvar_hget (G->cvarh_vr_embed_fire) && (qc::VR_Attach_EmbedFire (E (w)->model, E (w)->weaponinst) > 0.0f);
@@ -68,8 +66,7 @@ float VR_PropFire_Capable (Ent w)
 // vr_propfire.qc:30
 Ent VR_PropFire_Held (Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Held);
+	QCPP_FN (VR_PropFire_Held);
 	float t5 = F (77509); // (read before written on a path: the VM's slot)
 	bool t0 = (xHand == qk::cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main) != qk::VR_HOLD_EMBED;
 	if (!t0)
@@ -98,8 +95,7 @@ Ent VR_PropFire_Held (Ent p, float xHand)
 // vr_propfire.qc:47
 glm::vec3 VR_PropFire_Muzzle (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Muzzle);
+	QCPP_FN (VR_PropFire_Muzzle);
 	glm::vec3 m = bi::weapondrawnpose (w, 0.0f, 6.0f);
 	G->vr_pfire_dir = m - E (w)->origin;
 	if (qbi::vlen (G->vr_pfire_dir) > 1.0f)
@@ -120,8 +116,7 @@ glm::vec3 VR_PropFire_Muzzle (Ent w)
 // vr_propfire.qc:77
 void VR_PropFire_SetHandPlace (Ent xP, float xHand, glm::vec3 xPos, glm::vec3 xRot, glm::vec3 xShotRot, glm::vec3 xMuzzle)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_SetHandPlace);
+	QCPP_FN (VR_PropFire_SetHandPlace);
 	if (xHand == qk::cVR_OffHand)
 	{
 		xP.set (&qfields::offhandpos, xPos);
@@ -139,8 +134,7 @@ void VR_PropFire_SetHandPlace (Ent xP, float xHand, glm::vec3 xPos, glm::vec3 xR
 // vr_propfire.qc:98
 void VR_PropFire_Begin (Ent self, Ent w, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Begin);
+	QCPP_FN (VR_PropFire_Begin);
 	glm::vec3 ternary;
 	int p = self.ofs ();
 	int wp = QI (QF (qc::VRGetEntWeaponPtr (p, xHand)));
@@ -184,16 +178,14 @@ void VR_PropFire_Begin (Ent self, Ent w, float xHand)
 // vr_propfire.qc:139
 float VR_PropFire_Animates (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Animates);
+	QCPP_FN (VR_PropFire_Animates);
 	return (E (w)->weapon != WID_NAILPISTOL) && (E (w)->weapon != WID_REVOLVER) && (E (w)->weapon != WID_CHAINSAW);
 }
 
 // vr_propfire.qc:145
 Ent VR_PropFire_Released (Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Released);
+	QCPP_FN (VR_PropFire_Released);
 	int w = xHand == qk::cVR_OffHand ? E (p)->vr_pfire_rel2.ofs () : E (p)->vr_pfire_rel.ofs ();
 	int r = xHand == qk::cVR_OffHand ? E (p)->vr_pfire_relinst2.ofs () : E (p)->vr_pfire_relinst.ofs ();
 	if (w == G->world.ofs ())
@@ -222,8 +214,7 @@ Ent VR_PropFire_Released (Ent p, float xHand)
 // vr_propfire.qc:165
 void VR_PropFire_End (Ent self, Ent w, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_End);
+	QCPP_FN (VR_PropFire_End);
 	int p = self.ofs ();
 	if (xHand == qk::cVR_OffHand)
 	{
@@ -274,8 +265,7 @@ void VR_PropFire_End (Ent self, Ent w, float xHand)
 // vr_propfire.qc:196
 void VR_PropFire_With (float xHand, game::Fn xFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_With);
+	QCPP_FN (VR_PropFire_With);
 	int ternary;
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -300,8 +290,7 @@ void VR_PropFire_With (float xHand, game::Fn xFn)
 // vr_propfire.qc:213
 void VR_PropFire_Think (float xHand, game::Fn xFn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Think);
+	QCPP_FN (VR_PropFire_Think);
 	float t0;
 	int ternary, ternary_77504;
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_CLIENT) != 0.0f)
@@ -354,8 +343,7 @@ void VR_PropFire_Think (float xHand, game::Fn xFn)
 // vr_propfire.qc:248
 float VR_PropFire_HudCounter (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_HudCounter);
+	QCPP_FN (VR_PropFire_HudCounter);
 	// (world while the hand has the prop on: not weaponless)
 	int w = qc::VR_PropFire_Held (self, xHand).ofs ();
 	if (w == G->world.ofs ())
@@ -387,8 +375,7 @@ float VR_PropFire_HudCounter (Ent self, float xHand)
 // vr_propfire.qc:281
 void VR_PropFire_HudFrame (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_HudFrame);
+	QCPP_FN (VR_PropFire_HudFrame);
 	int o = qc::VR_PropFire_Held (p, qk::cVR_OffHand).ofs ();
 	int m = qc::VR_PropFire_Held (p, qk::cVR_MainHand).ofs ();
 	float bits = (o != G->world.ofs () ? E (o)->weapon : 0.0f) + (256.0f * (m != G->world.ofs () ? E (m)->weapon : 0.0f));
@@ -408,8 +395,7 @@ void VR_PropFire_HudFrame (Ent p)
 // vr_propfire.qc:302
 float VR_PropFire_Frame (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Frame);
+	QCPP_FN (VR_PropFire_Frame);
 	int w = qc::VR_PropFire_Held (G->self, xHand).ofs ();
 	if (w == G->world.ofs ())
 	{

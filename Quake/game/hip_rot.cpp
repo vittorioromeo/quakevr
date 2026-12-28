@@ -91,7 +91,6 @@ constexpr game::StrImm sound_doors_winch2_wav {62281}; // "sound/doors/winch2.wa
 constexpr game::StrImm trigger_hurt {62268}; // "trigger_hurt"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -109,8 +108,7 @@ Used as the point of rotation for rotatable objects.
 // hip_rot.qc:49
 void info_rotate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_rotate);
+	QCPP_FN (info_rotate);
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 }
@@ -118,8 +116,7 @@ void info_rotate (Ent self)
 // hip_rot.qc:58
 void RotateTargets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RotateTargets);
+	QCPP_FN (RotateTargets);
 	glm::vec3 vx, vy, vz, org;
 	bi::makevectors (self->angles);
 	int ent = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -165,8 +162,7 @@ void RotateTargets (Ent self)
 // hip_rot.qc:107
 void RotateTargetsFinal (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RotateTargetsFinal);
+	QCPP_FN (RotateTargetsFinal);
 	int ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && ent)
 	{
@@ -182,8 +178,7 @@ void RotateTargetsFinal (Ent self)
 // hip_rot.qc:123
 void SetTargetOrigin (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SetTargetOrigin);
+	QCPP_FN (SetTargetOrigin);
 	int ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && ent)
 	{
@@ -203,8 +198,7 @@ void SetTargetOrigin (Ent self)
 // hip_rot.qc:143
 void LinkRotateTargets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LinkRotateTargets);
+	QCPP_FN (LinkRotateTargets);
 	self.set (&qfields::oldorigin, self->origin);
 	int ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && ent)
@@ -237,8 +231,7 @@ void LinkRotateTargets (Ent self)
 // hip_rot.qc:177
 void SetDamageOnTargets (Ent self, float amount)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SetDamageOnTargets);
+	QCPP_FN (SetDamageOnTargets);
 	int ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	while (frame.turn () && ent)
 	{
@@ -257,8 +250,7 @@ void SetDamageOnTargets (Ent self, float amount)
 // hip_rot.qc:203
 void rotate_entity_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_entity_think);
+	QCPP_FN (rotate_entity_think);
 	float t = G->time - self->ltime;
 	self.set (&qfields::ltime, G->time);
 	if (self->state == qk::STATE_SPEEDINGUP)
@@ -291,8 +283,7 @@ void rotate_entity_think (Ent self)
 // hip_rot.qc:242
 void rotate_entity_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_entity_use);
+	QCPP_FN (rotate_entity_use);
 	self.set (&qfields::frame, 1.0f - self->frame);
 	if (self->state == qk::STATE_ACTIVE)
 	{
@@ -339,8 +330,7 @@ void rotate_entity_use (Ent self)
 // hip_rot.qc:291
 void rotate_entity_firstthink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_entity_firstthink);
+	QCPP_FN (rotate_entity_firstthink);
 	qc::LinkRotateTargets (self);
 	if ((float)((int)self->spawnflags & (int)qk::START_ON) != 0.0f)
 	{
@@ -374,8 +364,7 @@ If "deathtype" is set with a string, this is the message that will appear when a
 // hip_rot.qc:324
 void func_rotate_entity (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_rotate_entity);
+	QCPP_FN (func_rotate_entity);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	bi::setmodel (self, self->model);
@@ -413,8 +402,7 @@ void func_rotate_entity (Ent self)
 // hip_rot.qc:370
 void path_rotate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::path_rotate);
+	QCPP_FN (path_rotate);
 	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
 		bi::precache_sound (self->noise);
@@ -428,8 +416,7 @@ void path_rotate (Ent self)
 // hip_rot.qc:388
 void rotate_train_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_think);
+	QCPP_FN (rotate_train_think);
 	float t = G->time - E (G->self)->ltime;
 	game::self ().set (&qfields::ltime, G->time);
 	if (E (G->self)->endtime && (G->time >= E (G->self)->endtime))
@@ -464,8 +451,7 @@ void rotate_train_think ()
 // hip_rot.qc:423
 void rotate_train_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_use);
+	QCPP_FN (rotate_train_use);
 	if (E (G->self)->think1 != game::Fn (fnum::rotate_train_find))
 	{
 		if (qvne (E (G->self)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -483,8 +469,7 @@ void rotate_train_use ()
 // hip_rot.qc:436
 void rotate_train_wait (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_wait);
+	QCPP_FN (rotate_train_wait);
 	// self.state = STATE_WAIT;
 	self.set (&qfields::state, 0.0f);
 	if (QI (QCPP_SNE (E (self->goalentity)->noise, I (616))))
@@ -511,8 +496,7 @@ void rotate_train_wait (Ent self)
 // hip_rot.qc:461
 void rotate_train_stop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_stop);
+	QCPP_FN (rotate_train_stop);
 	self.set (&qfields::state, qk::STATE_STOP);
 	if (QI (QCPP_SNE (E (self->goalentity)->noise, I (616))))
 	{
@@ -538,8 +522,7 @@ void rotate_train_stop (Ent self)
 // hip_rot.qc:487
 void rotate_train_next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_next);
+	QCPP_FN (rotate_train_next);
 	const Ent self = game::self ();
 	float traveltime;
 	self.set (&qfields::state, qk::STATE_NEXT);
@@ -684,8 +667,7 @@ void rotate_train_next ()
 // hip_rot.qc:649
 void rotate_train_find (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train_find);
+	QCPP_FN (rotate_train_find);
 	self.set (&qfields::state, qk::STATE_FIND);
 	qc::LinkRotateTargets (self);
 	int targ = bi::find (G->world, fld::targetname, self->path).ofs ();
@@ -725,8 +707,7 @@ void rotate_train_find (Ent self)
 // hip_rot.qc:721
 void rotate_train ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_train);
+	QCPP_FN (rotate_train);
 	bi::objerror (qstr::rotate_train_entities_should_be_changed);
 }
 
@@ -760,8 +741,7 @@ sounds
 // hip_rot.qc:726
 void func_rotate_train (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_rotate_train);
+	QCPP_FN (func_rotate_train);
 	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 100.0f);
@@ -821,8 +801,7 @@ void func_rotate_train (Ent self)
 // hip_rot.qc:797
 void movewall_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::movewall_touch);
+	QCPP_FN (movewall_touch);
 	if (G->time < E (E (G->self)->owner)->attack_finished)
 	{
 		return;
@@ -843,8 +822,7 @@ void movewall_touch ()
 // hip_rot.qc:814
 void movewall_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::movewall_blocked);
+	QCPP_FN (movewall_blocked);
 	if (G->time < E (E (G->self)->owner)->attack_finished)
 	{
 		return;
@@ -871,8 +849,7 @@ void movewall_blocked ()
 // hip_rot.qc:843
 void movewall_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::movewall_think);
+	QCPP_FN (movewall_think);
 	self.set (&qfields::ltime, G->time);
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 }
@@ -891,8 +868,7 @@ NONBLOCKING makes the brush non-solid.  This is useless if VISIBLE is set.
 // hip_rot.qc:860
 void func_movewall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_movewall);
+	QCPP_FN (func_movewall);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	if ((float)((int)self->spawnflags & (int)qk::NONBLOCKING) != 0.0f)
@@ -924,8 +900,7 @@ This defines an object to be rotated.  Used as the target of func_rotate_door.
 // hip_rot.qc:891
 void rotate_object (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_object);
+	QCPP_FN (rotate_object);
 	self.set (&qfields::classname, qstr::rotate_object);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -937,8 +912,7 @@ void rotate_object (Ent self)
 // hip_rot.qc:908
 void rotate_door_think2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_door_think2);
+	QCPP_FN (rotate_door_think2);
 	[[maybe_unused]] float t;
 	t = G->time - E (G->self)->ltime;
 	game::self ().set (&qfields::ltime, G->time);
@@ -965,8 +939,7 @@ void rotate_door_think2 ()
 // hip_rot.qc:940
 void rotate_door_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_door_think);
+	QCPP_FN (rotate_door_think);
 	float t = G->time - self->ltime;
 	self.set (&qfields::ltime, G->time);
 	if (G->time < self->endtime)
@@ -986,8 +959,7 @@ void rotate_door_think (Ent self)
 // hip_rot.qc:962
 void rotate_door_reversedirection (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_door_reversedirection);
+	QCPP_FN (rotate_door_reversedirection);
 	glm::vec3 start;
 	self.set (&qfields::frame, 1.0f - self->frame);
 	if (self->state == qk::STATE_CLOSING)
@@ -1013,8 +985,7 @@ void rotate_door_reversedirection (Ent self)
 // hip_rot.qc:991
 void rotate_door_group_reversedirection ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_door_group_reversedirection);
+	QCPP_FN (rotate_door_group_reversedirection);
 	if (QI (QCPP_SNE (E (G->self)->group, I (616))))
 	{
 		int name = E (G->self)->group.id ();
@@ -1035,8 +1006,7 @@ void rotate_door_group_reversedirection ()
 // hip_rot.qc:1012
 void rotate_door_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_door_use);
+	QCPP_FN (rotate_door_use);
 	glm::vec3 start;
 	if (self->state != qk::STATE_OPEN && self->state != qk::STATE_CLOSED)
 	{
@@ -1087,8 +1057,7 @@ once door from closing again when it's blocked.
 // hip_rot.qc:1067
 void func_rotate_door (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_rotate_door);
+	QCPP_FN (func_rotate_door);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/airdoor1.wav", "sound/doors/airdoor2.wav", "sound/doors/basesec1.wav", "sound/doors/basesec2.wav") && VR_Has4("sou
 	float t0 = qc::VR_Has4 (qstr::sound_doors_airdoor1_wav,
 	                        qstr::sound_doors_airdoor2_wav,

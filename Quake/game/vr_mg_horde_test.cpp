@@ -128,7 +128,6 @@ constexpr game::StrImm wave_reward_heals_or_grants_source {61595}; // "wave rewa
 constexpr game::StrImm wizard {55676}; // "wizard"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -139,8 +138,7 @@ namespace qc
 // vr_mg_horde_test.qc:3
 void MGH_Report ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Report);
+	QCPP_FN (MGH_Report);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// dprint(sprintf("mghordetest: map %s active %g wave %g waiting %g live %g\n",mapname,MGH_Active(),MGH_horde_ent.wave,MGH_horde_ent.wait,MGH_HordeGetMonstersAlive
 	float t0 = qc::MGH_Active ();
@@ -197,8 +195,7 @@ void MGH_Report ()
 // vr_mg_horde_test.qc:13
 void MGH_Unit ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Unit);
+	QCPP_FN (MGH_Unit);
 	float t1;
 	int caller = G->self.ofs ();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -421,8 +418,7 @@ void MGH_Unit ()
 // vr_mg_horde_test.qc:76
 void MGH_KillWave ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_KillWave);
+	QCPP_FN (MGH_KillWave);
 	int t1 = I (86274); // (read before written on a path: the VM's slot)
 	// entity p=VR_Player(),e=find(world,MGH_category,MGH_CATEGORY_MONSTER);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -452,8 +448,7 @@ void MGH_KillWave ()
 // vr_mg_horde_test.qc:85
 void MGH_TestMonitor ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_TestMonitor);
+	QCPP_FN (MGH_TestMonitor);
 	int manager = G->MGH_horde_ent.ofs ();
 	if (!manager)
 	{
@@ -517,8 +512,7 @@ void MGH_TestMonitor ()
 // vr_mg_horde_test.qc:104
 void MGH_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_TestFrame);
+	QCPP_FN (MGH_TestFrame);
 	float request, mainid, offid, clip, offclip, h0, h5, keybit, expected, ternary, ternary_77517, ternary_77518,
 	    silver, keybit_77530, ternary_77531, ternary_77532, t0;
 	int t1 = I (86274); // (read before written on a path: the VM's slot)

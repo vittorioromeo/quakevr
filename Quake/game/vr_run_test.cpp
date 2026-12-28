@@ -159,8 +159,7 @@ namespace qc
 // vr_run_test.qc:26
 void VR_RT_To (float step, float load)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_To);
+	QCPP_FN (VR_RT_To);
 	bi::cvar_set (qstr::vr_run_test_step, Str (QI (bi::ftos (step).bits ())));
 	G->vr_rt_load = load;
 	G->vr_rt_frames = 0.0f;
@@ -169,8 +168,7 @@ void VR_RT_To (float step, float load)
 // vr_run_test.qc:33
 void VR_RT_Resume (Str tag)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Resume);
+	QCPP_FN (VR_RT_Resume);
 	// (dprint: a broadcast before a map load never reaches the console)
 	qc::VR_Test_Begin (tag);
 	float t = qbi::cvar_hget (G->cvarh_vr_run_test_tally);
@@ -181,16 +179,14 @@ void VR_RT_Resume (Str tag)
 // vr_run_test.qc:41
 void VR_RT_Store ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Store);
+	QCPP_FN (VR_RT_Store);
 	bi::cvar_set (qstr::vr_run_test_tally, Str (QI (bi::ftos ((G->vr_test_pass * 1000.0f) + G->vr_test_fail).bits ())));
 }
 
 // vr_run_test.qc:50
 void VR_RT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_End);
+	QCPP_FN (VR_RT_End);
 	G->vr_test_flags = (float)((int)G->vr_test_flags | (int)qk::VR_TEST_ECHO);
 	qc::VR_Test_Verdict ();
 	bi::cvar_set (qstr::vr_run_test_tally, qstr::n0);
@@ -208,8 +204,7 @@ float VR_RT_Mod (float x, float m)
 // vr_run_test.qc:67
 void VR_RT_Layout (float balanced)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Layout);
+	QCPP_FN (VR_RT_Layout);
 	float t0;
 	G->vr_rt_swapped = 0.0f;
 	G->vr_rt_broken = 0.0f;
@@ -314,8 +309,7 @@ void VR_RT_Layout (float balanced)
 // vr_run_test.qc:123
 float VR_RT_Links ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Links);
+	QCPP_FN (VR_RT_Links);
 	float t1 = F (86140); // (read before written on a path: the VM's slot)
 	float n = 0.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -350,8 +344,7 @@ float VR_RT_Links ()
 // vr_run_test.qc:140
 void VR_RT_CheckLayout (float balanced, Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_CheckLayout);
+	QCPP_FN (VR_RT_CheckLayout);
 	qc::VR_RT_Layout (balanced);
 	float t0 = (G->vr_rt_swapped > 0.0f) && (G->vr_rpk_swapped == G->vr_rt_swapped);
 	bi::sprintf (qstr::s_g_of_g_items_swapped, what, G->vr_rpk_swapped, G->vr_rpk_seen, G->vr_rt_swapped, G->vr_rpk_kept);
@@ -370,8 +363,7 @@ void VR_RT_CheckLayout (float balanced, Str what)
 // vr_run_test.qc:150
 void VR_RT_Pickups ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Pickups);
+	QCPP_FN (VR_RT_Pickups);
 	float t92;
 	float t1;
 	float mode, t0, t2, t3;
@@ -624,8 +616,7 @@ void VR_RT_Pickups ()
 // vr_run_test.qc:339
 void VR_RT_Ironman ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RT_Ironman);
+	QCPP_FN (VR_RT_Ironman);
 	float t1 = F (77504); // (read before written on a path: the VM's slot)
 	float t0;
 	float step = qbi::cvar_hget (G->cvarh_vr_run_test_step);
@@ -741,8 +732,7 @@ void VR_RT_Ironman ()
 // vr_run_test.qc:422
 void VR_RunTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunTest_Frame);
+	QCPP_FN (VR_RunTest_Frame);
 	float ternary, ternary_77502;
 	int ternary_77505;
 	float ask = qbi::cvar_hget (G->cvarh_vr_runpickups_test);
@@ -814,8 +804,7 @@ void VR_RunTest_Frame ()
 // vr_run_test.qc:460
 float VR_RLT_Blow (Ent e, Ent p, float dmg, float how, float run)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RLT_Blow);
+	QCPP_FN (VR_RLT_Blow);
 	float ternary, ternary_77511;
 	float dummy = qc::VR_IsDummy (e);
 	if (dummy != 0.0f)
@@ -867,8 +856,7 @@ float VR_RLT_Blow (Ent e, Ent p, float dmg, float how, float run)
 // vr_run_test.qc:484
 float VR_Run_LaunchCheck (float w, float gm, float en)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_LaunchCheck);
+	QCPP_FN (VR_Run_LaunchCheck);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)
 	{
@@ -962,8 +950,7 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 // vr_run_test.qc:566
 float VR_Run_PresetLaunchCheck (float armed, float reload, float grunts)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_PresetLaunchCheck);
+	QCPP_FN (VR_Run_PresetLaunchCheck);
 	float t1 = F (86140); // (read before written on a path: the VM's slot)
 	float ok;
 	float ag = 0.0f;

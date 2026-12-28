@@ -40,7 +40,6 @@ constexpr game::StrImm the_head {54383}; // "the head"
 constexpr game::StrImm the_shaft_a_poke {76154}; // "the shaft, a poke"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -51,8 +50,7 @@ namespace qc
 // vr_poleweapon.qc:12
 float VR_SpearHeld (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SpearHeld);
+	QCPP_FN (VR_SpearHeld);
 	float t9 = F (87880); // (read before written on a path: the VM's slot)
 	float t4 = ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SWORD;
 	if (QI (t4))
@@ -67,16 +65,14 @@ float VR_SpearHeld (Ent self, float xHand)
 // vr_poleweapon.qc:19
 float VR_PoleWeapon (float xWid, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PoleWeapon);
+	QCPP_FN (VR_PoleWeapon);
 	return float (bi::weaponvalue (Str (QI (qc::WeaponIdToModel (xWid, xFlags).bits ())), qstr::anygrip_mode) == 3.0f);
 }
 
 // vr_poleweapon.qc:25
 float VR_PoleHeld (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PoleHeld);
+	QCPP_FN (VR_PoleHeld);
 	float t0 = qc::VR_SpearHeld (self, xHand);
 	if (!(t0 != 0.0f))
 	{
@@ -88,8 +84,7 @@ float VR_PoleHeld (Ent self, float xHand)
 // vr_poleweapon.qc:32
 float VR_PoleHeadFrom (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PoleHeadFrom);
+	QCPP_FN (VR_PoleHeadFrom);
 	if (qc::VR_SpearHeld (self, xHand) != 0.0f)
 	{
 		// float from = weaponvalue(WeaponIdToModel(WID_SWORD, VRGetEntWeaponFlags(self, xHand)), "bl_from");
@@ -109,8 +104,7 @@ float VR_PoleHeadFrom (Ent self, float xHand)
 // vr_poleweapon.qc:55
 void VR_PoleMelee (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PoleMelee);
+	QCPP_FN (VR_PoleMelee);
 	int b = qc::VR_Blow (game::self (), xHand).ofs ();
 	float shaft = E (b)->mh_kind == qk::VR_MKIND_POMMEL;
 	float xdmg = qc::VRMeleeDmg (game::self (),

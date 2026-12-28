@@ -201,7 +201,6 @@ constexpr game::StrImm skullwiz_summon_wav {69502}; // "skullwiz/summon.wav"
 constexpr game::StrImm was_blown_apart_by_a_skull {69540}; // " was blown apart by a Skull Wizard\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -233,8 +232,7 @@ static void ad_skullw_walk1_act (Ent)
 // ad/ad_mon_skullwiz.qc:107
 void ad_skullw_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_stand);
+	QCPP_FN (ad_skullw_stand);
 	if (E (G->self)->ad_idlebusy == qk::ad_SKULLW_WALK)
 	{
 		game::playFrame (game::Fn (fnum::ad_skullw_transA1));
@@ -246,8 +244,7 @@ void ad_skullw_stand ()
 // ad/ad_mon_skullwiz.qc:114
 void ad_skullw_walk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_walk);
+	QCPP_FN (ad_skullw_walk);
 	if (E (G->self)->ad_idlebusy == qk::ad_SKULLW_STAND)
 	{
 		game::playFrame (game::Fn (fnum::ad_skullw_transB1));
@@ -280,8 +277,7 @@ static void ad_skullw_tfin5_act (Ent self)
 // ad/ad_mon_skullwiz.qc:157
 void ad_skullw_blink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_blink);
+	QCPP_FN (ad_skullw_blink);
 	float ad_blinkfinished = 1.0f;
 	float ad_blinkcount = 0.0f;
 	glm::vec3 ad_org_ofs = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -347,8 +343,7 @@ void ad_skullw_blink (Ent self)
 // ad/ad_mon_skullwiz.qc:237
 void ad_skullw_waitforlink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_waitforlink);
+	QCPP_FN (ad_skullw_waitforlink);
 	self.set (&qfields::nextthink, (G->time + 0.5f) + qbi::random ());
 	self.set (&qfields::think, game::Fn (fnum::ad_skullw_waitforlink));
 	// move to new location
@@ -377,8 +372,7 @@ void ad_skullw_waitforlink (Ent self)
 // ad/ad_mon_skullwiz.qc:260
 void ad_skullw_checkblinklist (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_checkblinklist);
+	QCPP_FN (ad_skullw_checkblinklist);
 	if (E (self->ad_movelast)->ad_classtype != qk::ad_CT_SKULLTELEPORT)
 	{
 		self.set (&qfields::ad_movelast, bi::find (G->world, fld::targetname, self->ad_target2));
@@ -426,8 +420,7 @@ static void ad_skullw_tele8_act (Ent self)
 // ad/ad_mon_skullwiz.qc:303
 void ad_skullw_tele13 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_tele13);
+	QCPP_FN (ad_skullw_tele13);
 	bi::setmodel (self, qstr::empty);
 	if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
 	{
@@ -440,8 +433,7 @@ void ad_skullw_tele13 (Ent self)
 // ad/ad_mon_skullwiz.qc:314
 void ad_skullw_fire (Ent self, glm::vec3 ad_orgofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_fire);
+	QCPP_FN (ad_skullw_fire);
 	if (!self->enemy)
 	{
 		return;
@@ -484,8 +476,7 @@ static void ad_skullw_attack6_act (Ent self)
 // ad/ad_mon_skullwiz.qc:350
 void ad_skullw_poison_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_poison_touch);
+	QCPP_FN (ad_skullw_poison_touch);
 	if (E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
 		return;
@@ -513,8 +504,7 @@ void ad_skullw_poison_touch (Ent self)
 // ad/ad_mon_skullwiz.qc:365
 void ad_skullw_poison_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_poison_think);
+	QCPP_FN (ad_skullw_poison_think);
 	QSETF (self, fld::velocity_z, 582590, (self->velocity.z + 10.0f) + (qbi::random () * 20.0f));
 	self.set (&qfields::velocity, self->velocity - (self->velocity * 0.125f));
 	self.set (&qfields::frame, self->frame + 1.0f);
@@ -529,8 +519,7 @@ void ad_skullw_poison_think (Ent self)
 // ad/ad_mon_skullwiz.qc:377
 void ad_skullw_guardian ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_guardian);
+	QCPP_FN (ad_skullw_guardian);
 	if (!QI (E (G->self)->ad_poisonous))
 	{
 		return;
@@ -580,8 +569,7 @@ void ad_skullw_guardian ()
 // ad/ad_mon_skullwiz.qc:433
 void ad_skullw_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_create_attachment);
+	QCPP_FN (ad_skullw_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -594,8 +582,7 @@ void ad_skullw_create_attachment (Ent self)
 // ad/ad_mon_skullwiz.qc:445
 void ad_skullw_finish_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_finish_attachment);
+	QCPP_FN (ad_skullw_finish_attachment);
 	if (self->ad_attachment)
 	{
 		bi::setmodel (self->ad_attachment, qstr::empty);
@@ -606,8 +593,7 @@ void ad_skullw_finish_attachment (Ent self)
 // ad/ad_mon_skullwiz.qc:454
 void ad_skullw_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_remove_attachment);
+	QCPP_FN (ad_skullw_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
@@ -618,8 +604,7 @@ void ad_skullw_remove_attachment (Ent self)
 // ad/ad_mon_skullwiz.qc:465
 void ad_skullw_sumball (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_sumball);
+	QCPP_FN (ad_skullw_sumball);
 	if (ad_dbframe == 0.0f)
 	{
 		self->ad_attachment.set (&qfields::state, qk::ad_STATE_ON);
@@ -695,8 +680,7 @@ static void ad_skullw_summon15_act (Ent self)
 // ad/ad_mon_skullwiz.qc:554
 void ad_skullw_magic ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_magic);
+	QCPP_FN (ad_skullw_magic);
 	qc::ad_skullw_create_attachment (game::self ());
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SKULLWIZ_MINIONS) && !E (G->self)->ad_minion_active)
 	{
@@ -737,8 +721,7 @@ void ad_skullw_magic ()
 // ad/ad_mon_skullwiz.qc:590
 void ad_skullw_phased ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_phased);
+	QCPP_FN (ad_skullw_phased);
 	// Keep looking for player
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// Keep looping
@@ -761,8 +744,7 @@ void ad_skullw_phased ()
 // ad/ad_mon_skullwiz.qc:601
 void ad_skullw_wakeup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_wakeup);
+	QCPP_FN (ad_skullw_wakeup);
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_skullw_stand));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_skullw_walk));
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_skullw_run1));
@@ -787,8 +769,7 @@ void ad_skullw_wakeup (Ent self)
 // ad/ad_mon_skullwiz.qc:650
 void ad_skullw_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_pain);
+	QCPP_FN (ad_skullw_pain);
 	if (self->ad_bodyphased == qk::ad_MONAI_SKULLWINVIS)
 	{
 		return;
@@ -822,8 +803,7 @@ void ad_skullw_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_skullwiz.qc:671
 void ad_skullw_fadeaway (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_fadeaway);
+	QCPP_FN (ad_skullw_fadeaway);
 	qc::ad_particle_explode (self, self->origin, 100.0f, 3.0f, self->ad_part_style, qk::ad_PARTICLE_BURST_SKULLUP);
 	self.set (&qfields::think, game::Fn (fnum::ad_model_fade));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -833,8 +813,7 @@ void ad_skullw_fadeaway (Ent self)
 // ad/ad_mon_skullwiz.qc:682
 void ad_skullw_explode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_explode);
+	QCPP_FN (ad_skullw_explode);
 	// Low gib directional modifier
 	self.set (&qfields::health, qk::ad_MON_NOGIBVELOCITY);
 	qc::ad_particle_explode (self, self->origin, 100.0f, 3.0f, qk::ad_PARTICLE_BURST_WHITE, qk::ad_PARTICLE_BURST_SKULLUP);
@@ -857,8 +836,7 @@ static void ad_skullw_death14_act (Ent self)
 // ad/ad_mon_skullwiz.qc:711
 void ad_skullw_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skullw_die);
+	QCPP_FN (ad_skullw_die);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::skullwiz_death_wav, 1.0f, qk::ATTN_NORM);
 	qc::ad_monster_death_precheck ();
 	qc::ad_skullw_remove_attachment (game::self ());
@@ -887,8 +865,7 @@ void ad_skullw_die ()
 // ad/ad_mon_skullwiz.qc:747
 void ad_monster_skullwiz ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_skullwiz);
+	QCPP_FN (ad_monster_skullwiz);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -1054,8 +1031,7 @@ void ad_monster_skullwiz ()
 // ad/ad_mon_skullwiz.qc:875
 void ad_info_skullwiz_link ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_skullwiz_link);
+	QCPP_FN (ad_info_skullwiz_link);
 	if (E (G->self)->enemy)
 	{
 		return;
@@ -1079,8 +1055,7 @@ void ad_info_skullwiz_link ()
 // ad/ad_mon_skullwiz.qc:905
 void ad_info_skullwiz_destination (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_skullwiz_destination);
+	QCPP_FN (ad_info_skullwiz_destination);
 	if (QCPP_SEQ (self->targetname, qstr::empty) || QCPP_SEQ (self->target, qstr::empty))
 	{
 		bi::dprint (qstr::missing_target_or_targetname_nl);

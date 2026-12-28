@@ -135,8 +135,7 @@ Str VR_AGX_CaseName (float c)
 // vr_armedgrunt_expose_test.qc:63
 Str VR_AGX_PartName (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_PartName);
+	QCPP_FN (VR_AGX_PartName);
 	if (i == 1.0f)
 	{
 		return qstr::chest;
@@ -195,8 +194,7 @@ Str VR_AGX_PartName (float i)
 // vr_armedgrunt_expose_test.qc:84
 float VR_AGX_Blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_Blocked);
+	QCPP_FN (VR_AGX_Blocked);
 	bi::traceline (G->vr_agx_boxc, G->vr_agx_boxc - glm::vec3 (0.0f, 0.0f, 200.0f), 1.0f, G->vr_agt_player);
 	return QCPP_SEQ (E (G->trace_ent)->classname, qstr::func_qvr_brush);
 }
@@ -204,8 +202,7 @@ float VR_AGX_Blocked ()
 // vr_armedgrunt_expose_test.qc:92
 void VR_AGX_Box (float lo, float hi, float top, float depth)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_Box);
+	QCPP_FN (VR_AGX_Box);
 	glm::vec3 c = G->vr_agx_start + (G->vr_agx_fw * depth);
 	c.z = (qbi::min_ (G->vr_agx_start.z, G->vr_agx_spot.z) + E (G->vr_agt_player)->mins.z) - 1.0f;
 	glm::vec3 a = (c - (G->vr_agx_fw * 4.0f)) + (G->vr_agx_side * lo);
@@ -219,8 +216,7 @@ void VR_AGX_Box (float lo, float hi, float top, float depth)
 // vr_armedgrunt_expose_test.qc:105
 float VR_AGX_InFlight (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_InFlight);
+	QCPP_FN (VR_AGX_InFlight);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
@@ -243,8 +239,7 @@ float VR_AGX_InFlight (Ent g_)
 // vr_armedgrunt_expose_test.qc:119
 void VR_AGX_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_End);
+	QCPP_FN (VR_AGX_End);
 	qc::VR_AGPT_Clear ();
 	bi::localcmd (qstr::vr_brush_delete_all_nl);
 	bi::setorigin (G->vr_agt_player, G->vr_agx_start);
@@ -261,8 +256,7 @@ void VR_AGX_End ()
 // vr_armedgrunt_expose_test.qc:130
 void VR_AGX_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGX_Frame);
+	QCPP_FN (VR_AGX_Frame);
 	float i, ok;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();

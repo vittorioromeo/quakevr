@@ -66,8 +66,7 @@ glm::vec3 MG_ModAngles (glm::vec3 a)
 // vr_mg_rotate.qc:39
 void info_rotate_axis (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_rotate_axis);
+	QCPP_FN (info_rotate_axis);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
@@ -78,16 +77,14 @@ void info_rotate_axis (Ent self)
 // vr_mg_rotate.qc:63
 void MG_rotate_object_continuously_tick (Ent self, float DeltaTime)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_rotate_object_continuously_tick);
+	QCPP_FN (MG_rotate_object_continuously_tick);
 	self.set (&qfields::angles, qc::MG_ModAngles (self->angles + (self->avelocity * DeltaTime)));
 }
 
 // vr_mg_rotate.qc:67
 void MG_rotate_object_tween_tick (float DeltaTime)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_rotate_object_tween_tick);
+	QCPP_FN (MG_rotate_object_tween_tick);
 	game::self ().set (&qfields::speed, E (G->self)->speed + (E (G->self)->distance * DeltaTime));
 	float t90 = qc::clamp (E (G->self)->speed, 0.0f, 1.0f);
 	game::self ().set (&qfields::speed, t90);
@@ -112,8 +109,7 @@ void MG_rotate_object_tween_tick (float DeltaTime)
 // vr_mg_rotate.qc:87
 void MG_rotate_object_continuously_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_rotate_object_continuously_use);
+	QCPP_FN (MG_rotate_object_continuously_use);
 	if (self->delay <= 0.0f)
 	{
 		if (self->state == 0.0f)
@@ -160,8 +156,7 @@ Trigger to turn on and off.
 // vr_mg_rotate.qc:137
 void rotate_object_continuously (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rotate_object_continuously);
+	QCPP_FN (rotate_object_continuously);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;

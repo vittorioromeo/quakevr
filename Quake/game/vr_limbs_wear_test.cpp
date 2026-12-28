@@ -51,7 +51,6 @@ constexpr game::StrImm rifle_laser {58107}; // "rifle_laser"
 constexpr game::StrImm worn_1f_hp_1f_1f_gib {71099}; // ", worn %.1f, hp %.1f -> %.1f, gib %g, the hit's piece %g,..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -61,8 +60,7 @@ namespace qc
 // vr_limbs_wear_test.qc:20
 float VR_Limb_WearTestAimAt (Ent self, Ent m, glm::vec3 xAt, float xPiece)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTestAimAt);
+	QCPP_FN (VR_Limb_WearTestAimAt);
 	float up = 0.0f;
 	while (frame.turn () && (up < 3.0f))
 	{
@@ -92,8 +90,7 @@ float VR_Limb_WearTestAimAt (Ent self, Ent m, glm::vec3 xAt, float xPiece)
 // vr_limbs_wear_test.qc:44
 float VR_Limb_WearTestAim (Ent self, Ent m, glm::vec3 xAt, float xPiece)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTestAim);
+	QCPP_FN (VR_Limb_WearTestAim);
 	if (qc::VR_Limb_WearTestAimAt (self, m, xAt, xPiece) != 0.0f)
 	{
 		return 1.0f;
@@ -114,8 +111,7 @@ float VR_Limb_WearTestAim (Ent self, Ent m, glm::vec3 xAt, float xPiece)
 // vr_limbs_wear_test.qc:62
 float VR_Limb_WearTestBone (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTestBone);
+	QCPP_FN (VR_Limb_WearTestBone);
 	float b = qc::VR_Limb_TestBone (m);
 	bool t0 = b > 0.0f;
 	if (t0)
@@ -157,8 +153,7 @@ float VR_Limb_WearTestBone (Ent m)
 // vr_limbs_wear_test.qc:86
 void VR_Limb_WearTestHit (float xTest, Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTestHit);
+	QCPP_FN (VR_Limb_WearTestHit);
 	int s;
 	glm::vec3 from = G->vr_wtest_from;
 	glm::vec3 dir = G->vr_wtest_dir;
@@ -289,8 +284,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 // vr_limbs_wear_test.qc:211
 void VR_Limb_WearTestEvery (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTestEvery);
+	QCPP_FN (VR_Limb_WearTestEvery);
 	float t1 = F (77525); // (read before written on a path: the VM's slot)
 	float t2 = F (77526); // (read before written on a path: the VM's slot)
 	int ternary_77521;
@@ -401,8 +395,7 @@ void VR_Limb_WearTestEvery (Ent m)
 // vr_limbs_wear_test.qc:256
 void VR_Limb_WearTest (float xTest)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_WearTest);
+	QCPP_FN (VR_Limb_WearTest);
 	float t3;
 	float t2;
 	int m = qc::VR_Limb_TestTarget (game::self (), 0.0f).ofs ();

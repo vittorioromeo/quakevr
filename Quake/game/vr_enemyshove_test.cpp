@@ -34,7 +34,6 @@ constexpr game::StrImm enemy_shove_test_shoving_s_0f {55931}; // "enemy shove: t
 constexpr game::StrImm vr_testblast {55933}; // "vr_testblast"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -81,8 +80,7 @@ void VR_EnemyShove_TestShoveNearest ()
 // vr_enemyshove_test.qc:38
 void VR_Climb_TestBlastGo ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Climb_TestBlastGo);
+	QCPP_FN (VR_Climb_TestBlastGo);
 	int p = E (G->self)->owner.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 	bi::setorigin (G->self, (E (p)->origin + (G->v_forward * 12.0f)) - glm::vec3 (0.0f, 0.0f, 20.0f));
@@ -97,8 +95,7 @@ void VR_Climb_TestBlastGo ()
 // vr_enemyshove_test.qc:51
 void VR_Climb_TestBlast (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Climb_TestBlast);
+	QCPP_FN (VR_Climb_TestBlast);
 	int b = bi::spawn ().ofs ();
 	Ent (b).set (&qfields::classname, qstr::vr_testblast);
 	Ent (b).set (&qfields::owner, self);

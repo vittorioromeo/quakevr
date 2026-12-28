@@ -88,7 +88,6 @@ constexpr game::StrImm vr_mock_stick_main_g_0 {59729}; // "vr_mock_stick main %g
 constexpr game::StrImm vr_snap_turn {53198}; // "vr_snap_turn"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -99,8 +98,7 @@ namespace qc
 // vr_embed_1108b_test.qc:37
 void VR_E9_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E9_Begin);
+	QCPP_FN (VR_E9_Begin);
 	qc::VR_Test_BeginFlags (qstr::embed1108b, qk::VR_TEST_LOUD);
 	F (OFS_PARM0) = G->cvarh_vr_snap_turn;
 	QCPP_BUILTIN (302244, 1, 241); // cvar_hget
@@ -120,8 +118,7 @@ void VR_E9_Begin ()
 // vr_embed_1108b_test.qc:51
 void VR_E9_Next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E9_Next);
+	QCPP_FN (VR_E9_Next);
 	bi::localcmd (qstr::vr_mock_stick_main_0_0);
 	if (G->vr_e9_flat != 0.0f)
 	{
@@ -135,8 +132,7 @@ void VR_E9_Next (Ent self)
 // vr_embed_1108b_test.qc:63
 void VR_E9_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E9_Step);
+	QCPP_FN (VR_E9_Step);
 	float t10 = F (85074); // (read before written on a path: the VM's slot)
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -288,8 +284,7 @@ void VR_E9_Step ()
 // vr_embed_1108b_test.qc:194
 void VR_EP_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EP_Begin);
+	QCPP_FN (VR_EP_Begin);
 	qc::VR_Test_BeginFlags (qstr::embedprops, qk::VR_TEST_LOUD);
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	F (OFS_PARM0) = G->cvarh_vr_embed_props;
@@ -305,8 +300,7 @@ void VR_EP_Begin ()
 // vr_embed_1108b_test.qc:206
 void VR_EP_Next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EP_Next);
+	QCPP_FN (VR_EP_Next);
 	bi::sprintf (qstr::tune_vr_embed_props_g_nl, G->vr_ep_props);
 	bi::localcmd (Str (QI (F (OFS_RETURN))));
 	// (VR_ET_Clean removes it: it is vr_et_m)
@@ -317,8 +311,7 @@ void VR_EP_Next (Ent self)
 // vr_embed_1108b_test.qc:214
 Ent VR_EP_Crate (float xKind, float xAhead)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EP_Crate);
+	QCPP_FN (VR_EP_Crate);
 	float ternary;
 	int p = G->self.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
@@ -350,8 +343,7 @@ Ent VR_EP_Crate (float xKind, float xAhead)
 // vr_embed_1108b_test.qc:235
 void VR_EP_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EP_Step);
+	QCPP_FN (VR_EP_Step);
 	float t0;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;

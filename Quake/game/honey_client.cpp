@@ -16,7 +16,6 @@ namespace fnum
 {
 constexpr int Honey_UpdateSecrets = 8302;
 } // namespace fnum
-using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -25,8 +24,7 @@ namespace qc
 // honey_client.qc:2
 void Honey_UpdateSecrets ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Honey_UpdateSecrets);
+	QCPP_FN (Honey_UpdateSecrets);
 	qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 	// STAT_SECRETS
 	qc::WriteByte (to::everyone (), 11.0f);

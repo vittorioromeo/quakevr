@@ -15,7 +15,6 @@ namespace fnum
 {
 constexpr int VR_CVars_InitGenerated = 336;
 } // namespace fnum
-using game::FnFrame;
 
 // VR_CVars_InitGenerated's handles in the order it makes them (each a VR_CVar_Make call, as the unrolled code was:
 // the name to OFS_PARM0, the call at its statement, OFS_RETURN to the handle). A table and a loop instead of 2333 unrolled
@@ -2398,8 +2397,7 @@ namespace qc
 // vr_cvars_gen.qc:2340
 void VR_CVars_InitGenerated ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CVars_InitGenerated);
+	QCPP_FN (VR_CVars_InitGenerated);
 	for (const CvarHandleMake& m : cvarHandleMakes)
 	{
 		I (OFS_PARM0) = m.name ? I (m.name) : PR_SetEngineString (m.text);

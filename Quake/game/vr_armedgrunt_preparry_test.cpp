@@ -148,8 +148,7 @@ namespace qc
 // vr_armedgrunt_preparry_test.qc:57
 Str VR_AGPP_KeepName (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_KeepName);
+	QCPP_FN (VR_AGPP_KeepName);
 	if (i == 0.0f)
 	{
 		return qstr::vr_agrunt_preparry_chance;
@@ -268,8 +267,7 @@ Str VR_AGPP_KeepName (float i)
 // vr_armedgrunt_preparry_test.qc:91
 void VR_AGPP_KeepAll (float restore)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_KeepAll);
+	QCPP_FN (VR_AGPP_KeepAll);
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_AGPP_KEEPS))
 	{
@@ -291,8 +289,7 @@ void VR_AGPP_KeepAll (float restore)
 // vr_armedgrunt_preparry_test.qc:110
 void VR_AGPP_Hands (Ent p, float closed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Hands);
+	QCPP_FN (VR_AGPP_Hands);
 	qc::VR_AGPT_EmptyHand (p);
 	p.set (&qfields::weapon2, WID_FIST);
 	// p.vrbits0 = p.vrbits0 - (p.vrbits0 & (QVR_VRBITS0_MAINHAND_GRABBING | QVR_VRBITS0_OFFHAND_GRABBING));
@@ -332,8 +329,7 @@ void VR_AGPP_Place (Ent p, Ent g_, float pose)
 // vr_armedgrunt_preparry_test.qc:142
 Str VR_AGPP_Setup (float t, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Setup);
+	QCPP_FN (VR_AGPP_Setup);
 	float ternary, ternary_77503;
 	int s = qstr::tune_vr_agrunt_pcat_fist_chance.id ();
 	if (t == 96.0f)
@@ -393,8 +389,7 @@ float VR_AGPP_Cases (float t)
 // vr_armedgrunt_preparry_test.qc:180
 Str VR_AGPP_Name (float t, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Name);
+	QCPP_FN (VR_AGPP_Name);
 	if (t == 96.0f)
 	{
 		if (c == 0.0f)
@@ -453,8 +448,7 @@ Str VR_AGPP_Name (float t, float c)
 // vr_armedgrunt_preparry_test.qc:202
 void VR_AGPP_Track (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Track);
+	QCPP_FN (VR_AGPP_Track);
 	float s = E (g_)->vr_agg_state;
 	if (s == G->vr_agpp_prev)
 	{
@@ -484,8 +478,7 @@ void VR_AGPP_Track (Ent g_)
 // vr_armedgrunt_preparry_test.qc:216
 float VR_AGPP_In (float x, float lo, float hi)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_In);
+	QCPP_FN (VR_AGPP_In);
 	// float(float x, float lo, float hi) VR_AGPP_In = { return x >= lo - VR_AGPP_FRAME * 1.5 && x <= hi + VR_AGPP_FRAME * 1.5; };
 	return (x >= (lo - 0.020849999f)) && (x <= (hi + 0.020849999f));
 }
@@ -493,8 +486,7 @@ float VR_AGPP_In (float x, float lo, float hi)
 // vr_armedgrunt_preparry_test.qc:220
 void VR_AGPP_Note (float ok, Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Note);
+	QCPP_FN (VR_AGPP_Note);
 	G->vr_agpp_ok = G->vr_agpp_ok && ok;
 	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::guard_g_g_s_s,
 	                                        qbi::cvar_hget (G->cvarh_vr_agrunt_test),
@@ -507,8 +499,7 @@ void VR_AGPP_Note (float ok, Str what)
 // vr_armedgrunt_preparry_test.qc:227
 void VR_AGPP_Strike (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Strike);
+	QCPP_FN (VR_AGPP_Strike);
 	int w = E (g_)->vr_ag_prop.ofs ();
 	qc::VR_AG_WeaponLine (Ent (w));
 	glm::vec3 along = qbi::normalize (G->vr_ag_wb - G->vr_ag_wa);
@@ -532,8 +523,7 @@ void VR_AGPP_Strike (Ent g_)
 // vr_armedgrunt_preparry_test.qc:240
 float VR_AGPP_Punch (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Punch);
+	QCPP_FN (VR_AGPP_Punch);
 	int w = E (g_)->vr_ag_prop.ofs ();
 	qc::VR_AG_WeaponLine (Ent (w));
 	glm::vec3 along = qbi::normalize (G->vr_ag_wb - G->vr_ag_wa);
@@ -554,8 +544,7 @@ float VR_AGPP_Punch (Ent g_)
 // vr_armedgrunt_preparry_test.qc:256
 float VR_AGPP_Rolls (Ent g_, float wid, float kind, float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Rolls);
+	QCPP_FN (VR_AGPP_Rolls);
 	float ternary;
 	int p = G->vr_agt_player.ofs ();
 	Ent (p).set (&qfields::weapon, wid);
@@ -594,8 +583,7 @@ float VR_AGPP_Rolls (Ent g_, float wid, float kind, float n)
 // vr_armedgrunt_preparry_test.qc:286
 void VR_AGPP_Frame (float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Frame);
+	QCPP_FN (VR_AGPP_Frame);
 	int ternary_77505;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
@@ -735,8 +723,7 @@ void VR_AGPP_Frame (float t)
 // vr_armedgrunt_preparry_test.qc:397
 void VR_AGPP_Case95 (Ent g_, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Case95);
+	QCPP_FN (VR_AGPP_Case95);
 	float t0;
 	float el = G->time - G->vr_agpp_t0;
 	float rolls = G->vr_agg_rolls - G->vr_agpp_rolls0;
@@ -909,8 +896,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 // vr_armedgrunt_preparry_test.qc:524
 void VR_AGPP_Case96 (Ent g_, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Case96);
+	QCPP_FN (VR_AGPP_Case96);
 	float t0;
 	int p = G->vr_agt_player.ofs ();
 	float el = G->time - G->vr_agpp_t0;

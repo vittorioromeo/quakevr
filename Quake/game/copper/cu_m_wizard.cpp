@@ -136,7 +136,6 @@ constexpr game::StrImm wizard_wsight_wav {53634}; // "wizard/wsight.wav"
 constexpr game::StrImm wizspike {55223}; // "wizspike"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -147,8 +146,7 @@ namespace qc
 // copper/cu_m_wizard.qc:37
 float cu_WizardCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_WizardCheckAttack);
+	QCPP_FN (cu_WizardCheckAttack);
 	float cu_chance;
 	if (G->time < self->cu_attack_finished)
 	{
@@ -209,8 +207,7 @@ float cu_WizardCheckAttack (Ent self)
 // copper/cu_m_wizard.qc:97
 void cu_WizardAttackFinished (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_WizardAttackFinished);
+	QCPP_FN (cu_WizardAttackFinished);
 	G->cu_enemy_range = qc::cu_range (self, self->enemy);
 	G->cu_enemy_vis = qc::cu_visible (self, self->enemy);
 	bool t1 = !G->cu_enemy_vis;
@@ -225,8 +222,7 @@ void cu_WizardAttackFinished (Ent self)
 // copper/cu_m_wizard.qc:116
 Ent cu_launch_wizspike (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_launch_wizspike);
+	QCPP_FN (cu_launch_wizspike);
 	int cu_spike;
 	if (G->cu_skill == 3.0f)
 	{
@@ -250,8 +246,7 @@ Ent cu_launch_wizspike (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 // copper/cu_m_wizard.qc:137
 void cu_Wiz_FastFire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Wiz_FastFire);
+	QCPP_FN (cu_Wiz_FastFire);
 	if (E (self->owner)->health > 0.0f)
 	{
 		self->owner.set (&qfields::effects, (float)((int)E (self->owner)->effects | (int)qk::EF_MUZZLEFLASH));
@@ -270,8 +265,7 @@ void cu_Wiz_FastFire (Ent self)
 // copper/cu_m_wizard.qc:158
 void cu_Wiz_Shot (Ent self, float cu_when, float cu_where)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Wiz_Shot);
+	QCPP_FN (cu_Wiz_Shot);
 	int cu_missile = bi::spawn ().ofs ();
 	Ent (cu_missile).set (&qfields::owner, self);
 	bi::setsize (Ent (cu_missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -286,8 +280,7 @@ void cu_Wiz_Shot (Ent self, float cu_when, float cu_where)
 // copper/cu_m_wizard.qc:172
 void cu_Wiz_StartFast (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Wiz_StartFast);
+	QCPP_FN (cu_Wiz_StartFast);
 	self.set (&qfields::v_angle, self->angles);
 	bi::makevectors (self->angles);
 	qc::cu_Wiz_Shot (self, 0.300000012f, -13.0f);
@@ -297,8 +290,7 @@ void cu_Wiz_StartFast (Ent self)
 // copper/cu_m_wizard.qc:184
 void cu_Wiz_idlesound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Wiz_idlesound);
+	QCPP_FN (cu_Wiz_idlesound);
 	if (self->cu_show_hostile > G->time)
 	{
 		return;
@@ -401,8 +393,7 @@ static void cu_wiz_death3_act (Ent self)
 // copper/cu_m_wizard.qc:325
 void cu_wiz_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_wiz_die);
+	QCPP_FN (cu_wiz_die);
 	if (self->health < -40.0f)
 	{
 		qc::cu_Gib (self, qstr::progs_h_wizard_mdl, self->health);
@@ -414,8 +405,7 @@ void cu_wiz_die (Ent self)
 // copper/cu_m_wizard.qc:338
 void cu_Wiz_Pain (Ent self, Ent, float cu_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Wiz_Pain);
+	QCPP_FN (cu_Wiz_Pain);
 	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wpain_wav, 1.0f, qk::ATTN_NORM);
 	if ((qbi::random () * 70.0f) > cu_damage)
 	{
@@ -428,8 +418,7 @@ void cu_Wiz_Pain (Ent self, Ent, float cu_damage)
 // copper/cu_m_wizard.qc:348
 void cu_monster_wizard_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_wizard_spawn);
+	QCPP_FN (cu_monster_wizard_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_wizard);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_wizard_mdl);
@@ -456,8 +445,7 @@ void cu_monster_wizard_spawn ()
 // copper/cu_m_wizard.qc:375
 void cu_monster_wizard_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_wizard_spawner);
+	QCPP_FN (cu_monster_wizard_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_wizard_spawn));
 }
 
@@ -479,8 +467,7 @@ Keys:
 // copper/cu_m_wizard.qc:396
 void cu_monster_wizard ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_wizard);
+	QCPP_FN (cu_monster_wizard);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

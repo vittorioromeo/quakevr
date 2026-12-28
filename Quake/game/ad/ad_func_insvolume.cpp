@@ -37,7 +37,6 @@ constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm more_than_5_entities_touching_nl {68421}; // "........ More than 5 entities touching!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -47,8 +46,7 @@ namespace qc
 // ad/ad_func_insvolume.qc:35
 float ad_func_insvolume_check (Ent self, Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_check);
+	QCPP_FN (ad_func_insvolume_check);
 	glm::vec3 ad_targ_mins, ad_targ_maxs;
 	if (E (ad_targ)->ad_touching == G->world)
 	{
@@ -130,8 +128,7 @@ float ad_func_insvolume_check (Ent self, Ent ad_targ)
 // ad/ad_func_insvolume.qc:106
 void ad_func_insvolume_add (Ent self, Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_add);
+	QCPP_FN (ad_func_insvolume_add);
 	if (self->ad_tno1 == G->world)
 	{
 		self.set (&qfields::ad_tno1, ad_targ);
@@ -172,8 +169,7 @@ void ad_func_insvolume_add (Ent self, Ent ad_targ)
 // ad/ad_func_insvolume.qc:123
 void ad_func_insvolume_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_touch);
+	QCPP_FN (ad_func_insvolume_touch);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -257,8 +253,7 @@ void ad_func_insvolume_touch (Ent self)
 // ad/ad_func_insvolume.qc:163
 void ad_func_insvolume_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_on);
+	QCPP_FN (ad_func_insvolume_on);
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -273,8 +268,7 @@ void ad_func_insvolume_on (Ent self)
 // ad/ad_func_insvolume.qc:178
 void ad_func_insvolume_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_off);
+	QCPP_FN (ad_func_insvolume_off);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -288,8 +282,7 @@ void ad_func_insvolume_off (Ent self)
 // ad/ad_func_insvolume.qc:190
 void ad_func_insvolume_controller_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_controller_think);
+	QCPP_FN (ad_func_insvolume_controller_think);
 	const Ent self = game::self ();
 	self.set (&qfields::think, game::Fn (fnum::ad_func_insvolume_controller_think));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -360,8 +353,7 @@ void ad_func_insvolume_controller_think ()
 // ad/ad_func_insvolume.qc:238
 void ad_func_insvolume_controller_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_controller_setup);
+	QCPP_FN (ad_func_insvolume_controller_setup);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -380,8 +372,7 @@ void ad_func_insvolume_controller_setup (Ent self)
 // ad/ad_func_insvolume.qc:260
 void ad_func_insidevolume ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insidevolume);
+	QCPP_FN (ad_func_insidevolume);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{

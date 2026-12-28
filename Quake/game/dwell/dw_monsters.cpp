@@ -129,16 +129,14 @@ namespace qc
 // dwell/dw_monsters.qc:13
 void dw_kami_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_kami_stand);
+	QCPP_FN (dw_kami_stand);
 	qc::DW_Seq (24.0f, 48.0f, qk::DW_AI_STAND, 0.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:16
 void dw_kami_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_kami_explode);
+	QCPP_FN (dw_kami_explode);
 	// (the explosion's sight: BecomeExplosion alone drew none, his note 2026-11-21)
 	qc::DW_Boom (E (G->self)->origin);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::zombie_z_gib_wav, 1.0f, qk::ATTN_NORM);
@@ -153,8 +151,7 @@ void dw_kami_explode ()
 // dwell/dw_monsters.qc:28
 void dw_kami_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_kami_die);
+	QCPP_FN (dw_kami_die);
 	if (self->think == game::Fn (fnum::dw_kami_explode))
 	{
 		return;
@@ -168,8 +165,7 @@ void dw_kami_die (Ent self)
 // dwell/dw_monsters.qc:40
 float dw_kami_reached (Ent self, Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_kami_reached);
+	QCPP_FN (dw_kami_reached);
 	glm::vec3 lo = self->absmin - glm::vec3 (8.0f, 8.0f, 8.0f);
 	glm::vec3 hi = self->absmax + glm::vec3 (8.0f, 8.0f, 8.0f);
 	if ((E (e)->absmin.x <= hi.x) && (E (e)->absmax.x >= lo.x) && (E (e)->absmin.y <= hi.y) &&
@@ -184,8 +180,7 @@ float dw_kami_reached (Ent self, Ent e)
 // dwell/dw_monsters.qc:53
 void dw_kami_runev ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_kami_runev);
+	QCPP_FN (dw_kami_runev);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -219,16 +214,14 @@ void dw_kami_runev ()
 // dwell/dw_monsters.qc:75
 void dw_kami_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_kami_run);
+	QCPP_FN (dw_kami_run);
 	qc::DW_Seq (0.0f, 10.0f, qk::DW_AI_RUN, 28.0f, game::Fn (fnum::dw_kami_runev), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:78
 void dw_kami_pain (Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_kami_pain);
+	QCPP_FN (dw_kami_pain);
 	game::self ().set (&qfields::rad_time, G->time + 60.0f);
 	if (E (G->self)->pain_finished > G->time)
 	{
@@ -256,8 +249,7 @@ void dw_kami_pain (Ent, float)
 // dwell/dw_monsters.qc:89
 void dw_kami_walk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_kami_walk);
+	QCPP_FN (dw_kami_walk);
 	qc::DW_Seq (11.0f, 23.0f, qk::DW_AI_WALK, 3.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
@@ -267,8 +259,7 @@ Dwell's Kamikaze: 40 health; runs screaming at its enemy and bursts on contact (
 // dwell/dw_monsters.qc:95
 void dw_monster_kamikaze ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_monster_kamikaze);
+	QCPP_FN (dw_monster_kamikaze);
 	const Ent self = game::self ();
 	if (!QI (qc::DW_SpawnOk (self)))
 	{
@@ -304,8 +295,7 @@ void dw_monster_kamikaze ()
 // dwell/dw_monsters.qc:125
 void dw_brute_standev (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_standev);
+	QCPP_FN (dw_brute_standev);
 	int ternary;
 	if (qbi::random () < 0.0199999996f)
 	{
@@ -324,32 +314,28 @@ void dw_brute_standev (Ent self)
 // dwell/dw_monsters.qc:128
 void dw_brute_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_stand);
+	QCPP_FN (dw_brute_stand);
 	qc::DW_Seq (0.0f, 20.0f, qk::DW_AI_STAND, 0.0f, game::Fn (fnum::dw_brute_standev), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:129
 void dw_brute_walk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_walk);
+	QCPP_FN (dw_brute_walk);
 	qc::DW_Seq (76.0f, 98.0f, qk::DW_AI_WALK, 3.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:130
 void dw_brute_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_run);
+	QCPP_FN (dw_brute_run);
 	qc::DW_Seq (99.0f, 108.0f, qk::DW_AI_RUN, 9.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:133
 void dw_brute_punch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_punch);
+	QCPP_FN (dw_brute_punch);
 	if (QCPP_ENOT (E (G->self)->enemy) || (qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin) > 100.0f) ||
 	    !qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self))
 	{
@@ -369,8 +355,7 @@ void dw_brute_punch ()
 // dwell/dw_monsters.qc:148
 void dw_brute_grenade (Ent self, float hand, float spray)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_grenade);
+	QCPP_FN (dw_brute_grenade);
 	if (!self->enemy)
 	{
 		return;
@@ -420,8 +405,7 @@ void dw_brute_grenade (Ent self, float hand, float spray)
 // dwell/dw_monsters.qc:178
 void dw_brute_grenaev (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_grenaev);
+	QCPP_FN (dw_brute_grenaev);
 	if (self->frame == 120.0f)
 	{
 		qc::dw_brute_grenade (self, 1.0f, 0.0f);
@@ -451,8 +435,7 @@ void dw_brute_grenaev (Ent self)
 // dwell/dw_monsters.qc:186
 void dw_brute_grenbev (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_grenbev);
+	QCPP_FN (dw_brute_grenbev);
 	if ((self->frame == 151.0f) || (self->frame == 161.0f))
 	{
 		qc::dw_brute_grenade (self, 3.0f, 0.0f);
@@ -472,8 +455,7 @@ void dw_brute_grenbev (Ent self)
 // dwell/dw_monsters.qc:192
 void dw_brute_missile ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_missile);
+	QCPP_FN (dw_brute_missile);
 	if (qbi::random () < 0.5f)
 	{
 		qc::DW_Seq (112.0f, 140.0f, qk::DW_AI_FACE, 0.0f, game::Fn (fnum::dw_brute_grenaev), game::Fn (fnum::DW_Run));
@@ -485,8 +467,7 @@ void dw_brute_missile ()
 // dwell/dw_monsters.qc:198
 void dw_brute_meleeev ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_meleeev);
+	QCPP_FN (dw_brute_meleeev);
 	if ((E (G->self)->frame == 178.0f) || (E (G->self)->frame == 190.0f))
 	{
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::brute_meleeswing_wav, 1.0f, qk::ATTN_NORM);
@@ -506,8 +487,7 @@ void dw_brute_meleeev ()
 // dwell/dw_monsters.qc:204
 void dw_brute_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_melee);
+	QCPP_FN (dw_brute_melee);
 	// (the two swings in turn)
 	game::self ().set (&qfields::cnt, !E (G->self)->cnt);
 	if (E (G->self)->cnt != 0.0f)
@@ -521,8 +501,7 @@ void dw_brute_melee ()
 // dwell/dw_monsters.qc:211
 void dw_brute_pain (Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_pain);
+	QCPP_FN (dw_brute_pain);
 	float t1 = F (87952); // (read before written on a path: the VM's slot)
 	float t0 = E (G->self)->health <= 0.0f;
 	if (!QI (t0))
@@ -564,8 +543,7 @@ void dw_brute_dieev (Ent self)
 // dwell/dw_monsters.qc:228
 void dw_brute_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_brute_die);
+	QCPP_FN (dw_brute_die);
 	int ternary;
 	if (qbi::random () < 0.5f)
 	{
@@ -599,8 +577,7 @@ Dwell's Brute: 600 health; punches (60, throwing up) and lobs grenade volleys; d
 // dwell/dw_monsters.qc:247
 void dw_monster_brute ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_monster_brute);
+	QCPP_FN (dw_monster_brute);
 	const Ent self = game::self ();
 	if (!QI (qc::DW_SpawnOk (self)))
 	{
@@ -648,32 +625,28 @@ void dw_monster_brute ()
 // dwell/dw_monsters.qc:289
 void dw_exca_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_stand);
+	QCPP_FN (dw_exca_stand);
 	qc::DW_Seq (1.0f, 1.0f, qk::DW_AI_STAND, 0.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:290
 void dw_exca_walk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_walk);
+	QCPP_FN (dw_exca_walk);
 	qc::DW_Seq (6.0f, 25.0f, qk::DW_AI_WALK, 8.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:291
 void dw_exca_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_run);
+	QCPP_FN (dw_exca_run);
 	qc::DW_Seq (6.0f, 25.0f, qk::DW_AI_RUN, 16.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:294
 void dw_exca_fireev (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_fireev);
+	QCPP_FN (dw_exca_fireev);
 	if (self->frame == 57.0f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::exca_ex_fire_wav, 1.0f, qk::ATTN_NORM);
@@ -697,16 +670,14 @@ void dw_exca_fireev (Ent self)
 // dwell/dw_monsters.qc:305
 void dw_exca_missile ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_missile);
+	QCPP_FN (dw_exca_missile);
 	qc::DW_Seq (56.0f, 65.0f, qk::DW_AI_FACE, 0.0f, game::Fn (fnum::dw_exca_fireev), game::Fn (fnum::DW_Run));
 }
 
 // dwell/dw_monsters.qc:308
 void dw_exca_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_die);
+	QCPP_FN (dw_exca_die);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	qc::ThrowGib (self, qstr::progs_e2_gib_excavatord_mdl, -100.0f);
 	qc::ThrowGib (self, qstr::progs_e2_gib_excavatorc_mdl, -100.0f);
@@ -721,8 +692,7 @@ void dw_exca_die (Ent self)
 // dwell/dw_monsters.qc:320
 void dw_exca_divetouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_divetouch);
+	QCPP_FN (dw_exca_divetouch);
 	if (QCPP_SEQ (E (G->other)->classname, qstr::spike) || QCPP_SEQ (E (G->other)->classname, qstr::rocket) ||
 	    QCPP_SEQ (E (G->other)->classname, qstr::grenade))
 	{
@@ -739,8 +709,7 @@ void dw_exca_divetouch ()
 // dwell/dw_monsters.qc:329
 void dw_exca_diveev (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_diveev);
+	QCPP_FN (dw_exca_diveev);
 	float t1 = F (87952); // (read before written on a path: the VM's slot)
 	if (self->frame < 44.0f)
 	{
@@ -771,16 +740,14 @@ void dw_exca_diveev (Ent self)
 // dwell/dw_monsters.qc:345
 void dw_exca_diveloop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_diveloop);
+	QCPP_FN (dw_exca_diveloop);
 	qc::DW_Seq (46.0f, 54.0f, qk::DW_AI_NONE, 0.0f, game::Fn (fnum::dw_exca_diveev), game::Fn (fnum::dw_exca_diveloop));
 }
 
 // dwell/dw_monsters.qc:347
 void dw_exca_dive ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_dive);
+	QCPP_FN (dw_exca_dive);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::exca_ex_kami_wav, 1.0f, qk::ATTN_NORM);
 	game::self ().set (&qfields::touch, game::Fn (fnum::dw_exca_divetouch));
 	game::self ().set (&qfields::th_missile, game::Fn (fnum::SUB_Null));
@@ -792,8 +759,7 @@ void dw_exca_dive ()
 // dwell/dw_monsters.qc:356
 void dw_exca_pain (Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_exca_pain);
+	QCPP_FN (dw_exca_pain);
 	if (E (G->self)->touch == game::Fn (fnum::dw_exca_divetouch))
 	{
 		return;
@@ -824,8 +790,7 @@ Dwell's Construct: a flyer, 600 health; fires crystals (40); below 340 health it
 // dwell/dw_monsters.qc:373
 void dw_monster_excavator ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dw_monster_excavator);
+	QCPP_FN (dw_monster_excavator);
 	const Ent self = game::self ();
 	if (!QI (qc::DW_SpawnOk (self)))
 	{

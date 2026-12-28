@@ -46,7 +46,6 @@ constexpr game::StrImm traps_sawblade_on_wav {68656}; // "traps/sawblade_on.wav"
 constexpr game::StrImm traps_sawstrike1_wav {68657}; // "traps/sawstrike1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -56,8 +55,7 @@ namespace qc
 // ad/ad_traps_sawblade.qc:39
 void ad_trap_sawblade_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_sawblade_touch);
+	QCPP_FN (ad_trap_sawblade_touch);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 	{
 		return;
@@ -104,8 +102,7 @@ void ad_trap_sawblade_touch ()
 // ad/ad_traps_sawblade.qc:73
 void ad_trap_sawblade_stopthink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_sawblade_stopthink);
+	QCPP_FN (ad_trap_sawblade_stopthink);
 	if (self->ad_pain_finished <= G->time)
 	{
 		self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -130,8 +127,7 @@ void ad_trap_sawblade_stopthink (Ent self)
 // ad/ad_traps_sawblade.qc:108
 void ad_trap_sawblade_stop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_sawblade_stop);
+	QCPP_FN (ad_trap_sawblade_stop);
 	qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	game::self ().set (&qfields::ad_pain_finished, G->time + E (G->self)->lip);
 	float ad_timeToPathCorner = qbi::vlen (E (G->self)->origin - E (G->self)->ad_finaldest) / E (G->self)->speed;
@@ -148,8 +144,7 @@ void ad_trap_sawblade_stop ()
 // ad/ad_traps_sawblade.qc:136
 void ad_trap_sawblade_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_sawblade_use);
+	QCPP_FN (ad_trap_sawblade_use);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -167,8 +162,7 @@ void ad_trap_sawblade_use ()
 // ad/ad_traps_sawblade.qc:154
 void ad_trap_sawblade_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_sawblade_setup);
+	QCPP_FN (ad_trap_sawblade_setup);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -201,8 +195,7 @@ void ad_trap_sawblade_setup ()
 // ad/ad_traps_sawblade.qc:179
 void ad_trap_sawblade_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_sawblade_on);
+	QCPP_FN (ad_trap_sawblade_on);
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -226,8 +219,7 @@ void ad_trap_sawblade_on (Ent self)
 // ad/ad_traps_sawblade.qc:196
 void ad_trap_sawbladey ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_sawbladey);
+	QCPP_FN (ad_trap_sawbladey);
 	const Ent self = game::self ();
 	if (self->sounds > 0.0f)
 	{
@@ -366,8 +358,7 @@ void ad_trap_sawbladey ()
 // ad/ad_traps_sawblade.qc:283
 void ad_trap_sawbladex ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_sawbladex);
+	QCPP_FN (ad_trap_sawbladex);
 	const Ent self = game::self ();
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_SAW_XAXIS));
 	qc::ad_trap_sawbladey ();

@@ -52,7 +52,6 @@ constexpr game::StrImm vr_snd_loops_check_s_running {75514}; // "vr_snd_loops ch
 constexpr game::StrImm vr_snd_loops_end_sawloops_nl {75516}; // "vr_snd_loops end sawloops\n"
 constexpr game::StrImm vr_v1116_test {53372}; // "vr_v1116_test"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 using game::Str;
@@ -64,8 +63,7 @@ namespace qc
 // vr_v1116_test.qc:20
 void VR_V16_To (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V16_To);
+	QCPP_FN (VR_V16_To);
 	G->vr_v16_s = s;
 	G->vr_v16_t0 = G->time;
 	G->vr_v16_frames = 0.0f;
@@ -74,8 +72,7 @@ void VR_V16_To (float s)
 // vr_v1116_test.qc:27
 Str VR_V16_Case (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V16_Case);
+	QCPP_FN (VR_V16_Case);
 	if (k == 0.0f)
 	{
 		return qstr::disarmed;
@@ -98,8 +95,7 @@ Str VR_V16_Case (float k)
 // vr_v1116_test.qc:37
 Ent VR_V16_Knight (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V16_Knight);
+	QCPP_FN (VR_V16_Knight);
 	bi::makevectors (E (p)->angles);
 	glm::vec3 fw = G->v_forward;
 	fw.z = 0.0f;
@@ -158,8 +154,7 @@ void VR_V16_SawGodBack (Ent p)
 // vr_v1116_test.qc:58
 void VR_V16_Saw (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V16_Saw);
+	QCPP_FN (VR_V16_Saw);
 	float t2;
 	float t1;
 	glm::vec3 dir;
@@ -267,8 +262,7 @@ void VR_V16_Saw (Ent p)
 // vr_v1116_test.qc:135
 void VR_V16_Wet (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V16_Wet);
+	QCPP_FN (VR_V16_Wet);
 	G->vr_v16_frames = G->vr_v16_frames + 1.0f;
 	if (G->vr_v16_s == 0.0f)
 	{
@@ -316,8 +310,7 @@ void VR_V16_Wet (Ent p)
 // vr_v1116_test.qc:175
 void VR_V1116Test_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V1116Test_Frame);
+	QCPP_FN (VR_V1116Test_Frame);
 	int ternary;
 	float ask = qbi::cvar_hget (G->cvarh_vr_v1116_test);
 	if (ask && (!G->vr_v16_on))

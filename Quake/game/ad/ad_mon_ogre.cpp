@@ -224,7 +224,6 @@ constexpr game::StrImm progs_w_ogregl_mdl {68744}; // "progs/w_ogregl.mdl"
 constexpr game::StrImm was_destroyed_by_an_ogre_nl {56660}; // " was destroyed by an Ogre\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -247,8 +246,7 @@ static void ad_ogre_walk6_act (Ent)
 // ad/ad_mon_ogre.qc:94
 void ad_chainsaw (float ad_side, float ad_dmgmultipler)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_chainsaw);
+	QCPP_FN (ad_chainsaw);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -445,8 +443,7 @@ static void ad_ogre_smash11_act (Ent)
 // ad/ad_mon_ogre.qc:153
 void ad_ogre_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ogre_melee);
+	QCPP_FN (ad_ogre_melee);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::ogre_ogsawatk_wav, 1.0f, qk::ATTN_NORM);
 	if (qbi::random () > 0.5f)
 	{
@@ -459,8 +456,7 @@ void ad_ogre_melee (Ent self)
 // ad/ad_mon_ogre.qc:164
 void ad_OgreFireNails (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_OgreFireNails);
+	QCPP_FN (ad_OgreFireNails);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_OgreFireNails), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -537,8 +533,7 @@ static void ad_ogre_shoot4_act (Ent self)
 // ad/ad_mon_ogre.qc:287
 void ad_ogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ogre_pain);
+	QCPP_FN (ad_ogre_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -615,8 +610,7 @@ static void ad_ogre_bdie3_act (Ent)
 // ad/ad_mon_ogre.qc:360
 void ad_ogre_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ogre_die);
+	QCPP_FN (ad_ogre_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -655,8 +649,7 @@ static void ad_ogre_fishd16_act (Ent self)
 // ad/ad_mon_ogre.qc:424
 void ad_ogre_fishwakeup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ogre_fishwakeup);
+	QCPP_FN (ad_ogre_fishwakeup);
 	const Ent self = game::self ();
 	// Stop re-triggering
 	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
@@ -686,8 +679,7 @@ void ad_ogre_fishwakeup ()
 // ad/ad_mon_ogre.qc:458
 void ad_monster_ogre_precache (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_ogre_precache);
+	QCPP_FN (ad_monster_ogre_precache);
 	// ID + Rogue Ogre
 	self.set (&qfields::mdl, qstr::progs_mon_ogre_mdl);
 	self.set (&qfields::ad_headmdl, qstr::progs_h_ogre_mdl);
@@ -746,8 +738,7 @@ void ad_monster_ogre_precache (Ent self)
 // ad/ad_mon_ogre.qc:514
 void ad_monster_ogre ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_ogre);
+	QCPP_FN (ad_monster_ogre);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -851,16 +842,14 @@ void ad_monster_ogre ()
 // ad/ad_mon_ogre.qc:581
 void ad_monster_ogre_marksman ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_ogre_marksman);
+	QCPP_FN (ad_monster_ogre_marksman);
 	qc::ad_monster_ogre ();
 }
 
 // ad/ad_mon_ogre.qc:585
 void ad_monster_ogre_flak ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_ogre_flak);
+	QCPP_FN (ad_monster_ogre_flak);
 	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_MON_OGRE_NAIL));
 	qc::ad_monster_ogre ();
 }

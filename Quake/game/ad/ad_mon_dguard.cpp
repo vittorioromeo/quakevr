@@ -288,7 +288,6 @@ constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
 constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -381,8 +380,7 @@ static void ad_dguard_atkB16_act (Ent)
 // ad/ad_mon_dguard.qc:312
 void ad_dguard_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dguard_melee);
+	QCPP_FN (ad_dguard_melee);
 	glm::vec3 v0 = E (self->enemy)->origin;
 	v0 = v0 + E (self->enemy)->view_ofs;
 	float ad_len = qbi::vlen (v0 - (self->origin + self->view_ofs));
@@ -407,8 +405,7 @@ void ad_dguard_melee (Ent self)
 // ad/ad_mon_dguard.qc:351
 void ad_dguard_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dguard_pain);
+	QCPP_FN (ad_dguard_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -450,8 +447,7 @@ static void ad_dguard_dieC3_act (Ent)
 // ad/ad_mon_dguard.qc:446
 void ad_dguard_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dguard_die);
+	QCPP_FN (ad_dguard_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -476,8 +472,7 @@ void ad_dguard_die ()
 // ad/ad_mon_dguard.qc:461
 void ad_dguard_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dguard_sword_sound);
+	QCPP_FN (ad_dguard_sword_sound);
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
@@ -500,8 +495,7 @@ void ad_dguard_sword_sound (Ent self)
 // ad/ad_mon_dguard.qc:473
 void ad_monster_dguard ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_dguard);
+	QCPP_FN (ad_monster_dguard);
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;

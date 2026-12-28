@@ -234,8 +234,7 @@ glm::vec3 VR_Dummy_Facing (Ent e)
 // vr_dummy.qc:85
 Str VR_Dummy_ProjectileName (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_ProjectileName);
+	QCPP_FN (VR_Dummy_ProjectileName);
 	int ternary;
 	int c = E (e)->classname.id ();
 	if (QCPP_SEQ (c, qstr::missile))
@@ -302,8 +301,7 @@ Str VR_Dummy_ProjectileName (Ent e)
 // vr_dummy.qc:104
 Str VR_Dummy_HandName (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_HandName);
+	QCPP_FN (VR_Dummy_HandName);
 	int ternary;
 	if (xHand == qc::VR_HAND_FOOT)
 	{
@@ -329,8 +327,7 @@ float VR_Dummy_Speed (Ent e)
 // vr_dummy.qc:116
 Str VR_Dummy_Kind (Ent inflictor, Ent attacker, float isVRMelee)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Kind);
+	QCPP_FN (VR_Dummy_Kind);
 	float t6, t20;
 	int ternary_77515, ternary_77518, ternary_77519, b, ternary_77526;
 	glm::vec3 orange = glm::vec3 (1.0f, 0.600000024f, 0.150000006f);
@@ -568,8 +565,7 @@ Str VR_Dummy_Kind (Ent inflictor, Ent attacker, float isVRMelee)
 // vr_dummy.qc:268
 Str VR_Dummy_RegionName (float xRegion)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_RegionName);
+	QCPP_FN (VR_Dummy_RegionName);
 	if (xRegion == 1.0f)
 	{
 		return qstr::head;
@@ -588,8 +584,7 @@ Str VR_Dummy_RegionName (float xRegion)
 // vr_dummy.qc:277
 Str VR_Dummy_Part (Ent targ, float isVRMelee)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Part);
+	QCPP_FN (VR_Dummy_Part);
 	float t0;
 	if (G->hit_kind == qk::QVR_HITKIND_SPLASH)
 	{
@@ -657,8 +652,7 @@ Str VR_Dummy_Part (Ent targ, float isVRMelee)
 // vr_dummy.qc:342
 glm::vec3 VR_Dummy_HitPoint (Ent targ, Ent inflictor, Ent attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_HitPoint);
+	QCPP_FN (VR_Dummy_HitPoint);
 	glm::vec3 p;
 	if ((G->hit_kind != qk::QVR_HITKIND_NONE) && qvne (G->hit_pos, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -688,8 +682,7 @@ glm::vec3 VR_Dummy_HitPoint (Ent targ, Ent inflictor, Ent attacker)
 // vr_dummy.qc:372
 float VR_Dummy_FullHealth (Ent d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_FullHealth);
+	QCPP_FN (VR_Dummy_FullHealth);
 	float ternary;
 	float h = qbi::cvar_hget (G->cvarh_vr_dummy_health);
 	// (the menu: its leftmost step, Its Own, -1 or 0)
@@ -717,8 +710,7 @@ void VR_Dummy_Health (Ent d)
 // vr_dummy.qc:390
 Str VR_Dummy_Name (Ent d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Name);
+	QCPP_FN (VR_Dummy_Name);
 	qc::VR_Dummy_Type (E (d)->vr_dummy_enemy);
 	return G->vr_dt_name;
 }
@@ -733,8 +725,7 @@ float VR_IsDummy (Ent e)
 // vr_dummy.qc:405
 float VR_Dummy_Wanted ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Wanted);
+	QCPP_FN (VR_Dummy_Wanted);
 	int ternary, ternary_77501;
 	float t = qbi::rint (qbi::cvar_hget (G->cvarh_vr_dummy_type));
 	if ((t < 0.0f) || (t >= qk::VR_DUMMY_TYPES))
@@ -773,8 +764,7 @@ float VR_Dummy_Wanted ()
 // vr_dummy.qc:427
 Str VR_Dummy_Bar (float xFrac)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Bar);
+	QCPP_FN (VR_Dummy_Bar);
 	float n = xFrac > 0.0f ? qbi::max_ (1.0f, qbi::rint (xFrac * qk::VR_DUMMY_BAR_CELLS)) : 0.0f;
 	int s = qstr::empty.id ();
 	float i = 0.0f;
@@ -795,8 +785,7 @@ Str VR_Dummy_Bar (float xFrac)
 // vr_dummy.qc:445
 void VR_Dummy_ShowBoard (Ent d, float xDead)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_ShowBoard);
+	QCPP_FN (VR_Dummy_ShowBoard);
 	float t0;
 	int text;
 	if (!QI (E (d)->vr_dummy_board))
@@ -885,8 +874,7 @@ void VR_Dummy_ShowBoard (Ent d, float xDead)
 // vr_dummy.qc:520
 void VR_Dummy_HealthThink (Ent d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_HealthThink);
+	QCPP_FN (VR_Dummy_HealthThink);
 	qc::VR_Dummy_Health (d);
 	float regen = qbi::cvar_hget (G->cvarh_vr_dummy_regen);
 	if (((E (d)->vr_dummy_hp < E (d)->vr_dummy_hpmax) && (regen > 0.0f)) && (G->time - E (d)->vr_dummy_hit_time) >= regen)
@@ -901,8 +889,7 @@ void VR_Dummy_HealthThink (Ent d)
 // vr_dummy.qc:538
 float VR_Dummy_Hit (Ent targ, Ent inflictor, Ent attacker, float damage, float isVRMelee)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Hit);
+	QCPP_FN (VR_Dummy_Hit);
 	float judged;
 	glm::vec3 oldForward = G->v_forward;
 	glm::vec3 oldRight = G->v_right;
@@ -1026,8 +1013,7 @@ float VR_Dummy_Hit (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 // vr_dummy.qc:657
 void VR_DamageNumber (Ent targ, Ent inflictor, Ent attacker, float xTake, float xSaved, float isVRMelee)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DamageNumber);
+	QCPP_FN (VR_DamageNumber);
 	int ternary_77524;
 	float t0 = !qbi::cvar_hget (G->cvarh_vr_debug_damage_numbers);
 	if (!QI (t0))
@@ -1115,8 +1101,7 @@ void VR_DamageNumber (Ent targ, Ent inflictor, Ent attacker, float xTake, float 
 // vr_dummy.qc:761
 Ent VR_Dummy_Victim (Ent d, float xReach)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Victim);
+	QCPP_FN (VR_Dummy_Victim);
 	int best = G->world.ofs ();
 	float bestDist = xReach;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -1137,8 +1122,7 @@ Ent VR_Dummy_Victim (Ent d, float xReach)
 // vr_dummy.qc:780
 float VR_Dummy_Reach ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Reach);
+	QCPP_FN (VR_Dummy_Reach);
 	F (OFS_PARM0) = G->cvarh_vr_dummy_attack_reach;
 	QCPP_BUILTIN (341364, 1, 241); // cvar_hget
 	F (OFS_PARM0) = 16.0f;
@@ -1153,8 +1137,7 @@ float VR_Dummy_Reach ()
 // vr_dummy.qc:785
 float VR_Dummy_Windup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Windup);
+	QCPP_FN (VR_Dummy_Windup);
 	F (OFS_PARM0) = G->cvarh_vr_dummy_attack_windup;
 	QCPP_BUILTIN (341373, 1, 241); // cvar_hget
 	F (OFS_PARM0) = 0.100000001f;
@@ -1169,8 +1152,7 @@ float VR_Dummy_Windup ()
 // vr_dummy.qc:791
 float VR_Dummy_NextWindup (float xBlow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_NextWindup);
+	QCPP_FN (VR_Dummy_NextWindup);
 	float jitter = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dummy_attack_jitter));
 	float period = qbi::cvar_hget (G->cvarh_vr_dummy_attack_period) + (qc::crandom () * jitter);
 	// return xBlow + max(VR_DUMMY_FOLLOW + 0.1, period - VR_Dummy_Windup());
@@ -1180,8 +1162,7 @@ float VR_Dummy_NextWindup (float xBlow)
 // vr_dummy.qc:799
 void VR_Dummy_WindUp (Ent self, int xVictim, float xReplay)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_WindUp);
+	QCPP_FN (VR_Dummy_WindUp);
 	float ternary;
 	int ternary_77502;
 	self.set (&qfields::vr_dummy_atk_phase, 1.0f);
@@ -1215,8 +1196,7 @@ void VR_Dummy_WindUp (Ent self, int xVictim, float xReplay)
 // vr_dummy.qc:812
 void VR_Dummy_Strike (Ent xVictim, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Strike);
+	QCPP_FN (VR_Dummy_Strike);
 	game::self ().set (&qfields::vr_dummy_atk_phase, 2.0f);
 	game::self ().set (&qfields::vr_dummy_atk_start, G->time);
 	game::self ().set (&qfields::vr_dummy_atk_at, G->time + qk::VR_DUMMY_FOLLOW);
@@ -1256,8 +1236,7 @@ void VR_Dummy_Strike (Ent xVictim, float xDamage)
 // vr_dummy.qc:853
 void VR_Dummy_ReplayEvent ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_ReplayEvent);
+	QCPP_FN (VR_Dummy_ReplayEvent);
 	float what = E (G->self)->vr_dummy_replay_what;
 	game::self ().set (&qfields::vr_dummy_replay_what, 0.0f);
 	int p = qc::VR_Dummy_Victim (G->self, 100000.0f).ofs ();
@@ -1278,8 +1257,7 @@ void VR_Dummy_ReplayEvent ()
 // vr_dummy.qc:875
 void VR_Dummy_Replay (float xWhat, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Replay);
+	QCPP_FN (VR_Dummy_Replay);
 	if (!QI (qc::VR_IsDummy (G->self)))
 	{
 		return;
@@ -1297,8 +1275,7 @@ void VR_Dummy_Replay (float xWhat, float xDamage)
 // vr_dummy.qc:891
 void VR_Dummy_Attack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Attack);
+	QCPP_FN (VR_Dummy_Attack);
 	float u;
 	if (E (G->self)->vr_dummy_replay_what != 0.0f)
 	{
@@ -1417,8 +1394,7 @@ void VR_Dummy_Attack ()
 // vr_dummy.qc:1014
 float VR_Dummy_AttackFrame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_AttackFrame);
+	QCPP_FN (VR_Dummy_AttackFrame);
 	float u;
 	float wind = qbi::max_ (1.0f, qbi::floor ((G->vr_dt_atks * 4.0f) / 9.0f));
 	float blow = qbi::max_ (1.0f, G->vr_dt_atks - wind);
@@ -1435,8 +1411,7 @@ float VR_Dummy_AttackFrame (Ent self)
 // vr_dummy.qc:1032
 void vr_dummy_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_dummy_pain);
+	QCPP_FN (vr_dummy_pain);
 	int ternary;
 	qc::VR_Dummy_Type (self->vr_dummy_enemy);
 	self.set (&qfields::vr_dummy_painframe, G->vr_dt_pains > 0.0f);
@@ -1462,8 +1437,7 @@ void vr_dummy_pain (Ent self, Ent, float)
 // vr_dummy.qc:1049
 void vr_dummy_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_dummy_die);
+	QCPP_FN (vr_dummy_die);
 	self.set (&qfields::health, qk::VR_DUMMY_HEALTH);
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 }
@@ -1471,8 +1445,7 @@ void vr_dummy_die (Ent self)
 // vr_dummy.qc:1057
 void vr_dummy_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_dummy_think);
+	QCPP_FN (vr_dummy_think);
 	QSETF (G->self, fld::nextthink, 341873, G->time + 0.0500000007f);
 	float wanted = qc::VR_Dummy_Wanted ();
 	if (((wanted != E (G->self)->vr_dummy_enemy) && !E (G->self)->vr_dummy_atk_phase) &&
@@ -1527,8 +1500,7 @@ void vr_dummy_think ()
 // vr_dummy.qc:1122
 void VR_Dummy_Setup (float xType)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Setup);
+	QCPP_FN (VR_Dummy_Setup);
 	if (!QI (qc::VR_Dummy_Make (xType)))
 	{
 		// (cannot be: VR_Dummy_Wanted's are available)
@@ -1562,8 +1534,7 @@ void VR_Dummy_Setup (float xType)
 // vr_dummy.qc:1153
 void VR_Dummy_Place (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Place);
+	QCPP_FN (VR_Dummy_Place);
 	self.set (&qfields::vr_dummy_home, self->origin);
 	QSETF (self, fld::vr_dummy_home_z, 342039, self->vr_dummy_floor - self->mins.z);
 	self.set (&qfields::angles, self->vr_dummy_angles);
@@ -1573,8 +1544,7 @@ void VR_Dummy_Place (Ent self)
 // vr_dummy.qc:1162
 void VR_Dummy_Keep (Ent n, Ent d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Keep);
+	QCPP_FN (VR_Dummy_Keep);
 	n.set (&qfields::vr_dummy_floor, E (d)->vr_dummy_floor);
 	n.set (&qfields::vr_dummy_home, E (d)->vr_dummy_home);
 	n.set (&qfields::vr_dummy_angles, E (d)->vr_dummy_angles);
@@ -1591,8 +1561,7 @@ void VR_Dummy_Keep (Ent n, Ent d)
 // vr_dummy.qc:1179
 float VR_Dummy_Blocked (glm::vec3 xAt, glm::vec3 xMins, glm::vec3 xMaxs, Ent xSelf)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Blocked);
+	QCPP_FN (VR_Dummy_Blocked);
 	bi::tracebox (xAt, xMins, xMaxs, xAt, 0.0f, xSelf);
 	// return trace_ent != world && (trace_ent.flags & (FL_CLIENT | FL_MONSTER)) && trace_ent.health > 0; // (not a body)
 	return (G->trace_ent != G->world) && (float)((int)E (G->trace_ent)->flags & (int)40.0f) &&
@@ -1602,8 +1571,7 @@ float VR_Dummy_Blocked (glm::vec3 xAt, glm::vec3 xMins, glm::vec3 xMaxs, Ent xSe
 // vr_dummy.qc:1188
 float VR_Dummy_Retype (Ent d, float xType, float xForce)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Retype);
+	QCPP_FN (VR_Dummy_Retype);
 	int n = bi::spawn ().ofs ();
 	qc::VR_Dummy_Keep (Ent (n), d);
 	// (its name changes)
@@ -1633,8 +1601,7 @@ float VR_Dummy_Retype (Ent d, float xType, float xForce)
 // vr_dummy.qc:1217
 void VR_Dummy_RetypeAll ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_RetypeAll);
+	QCPP_FN (VR_Dummy_RetypeAll);
 	float wanted = qc::VR_Dummy_Wanted ();
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
@@ -1651,8 +1618,7 @@ void VR_Dummy_RetypeAll ()
 // vr_dummy.qc:1231
 void VR_Dummy_Return ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Return);
+	QCPP_FN (VR_Dummy_Return);
 	if (qc::VR_Dummy_Blocked (E (G->self)->vr_dummy_home, E (G->self)->mins, E (G->self)->maxs, G->self) != 0.0f)
 	{
 		game::self ().set (&qfields::nextthink, G->time + 0.25f);
@@ -1667,8 +1633,7 @@ void VR_Dummy_Return ()
 // vr_dummy.qc:1251
 void VR_Dummy_Die (int d, float xHealth)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Die);
+	QCPP_FN (VR_Dummy_Die);
 	int n = bi::spawn ().ofs ();
 	Ent (n).set (&qfields::classname, qstr::vr_dummy_gibbed);
 	// (its board, showing it killed)
@@ -1705,8 +1670,7 @@ void VR_Dummy_Die (int d, float xHealth)
 // vr_dummy.qc:1286
 float VR_Dummy_Killed (Ent d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Killed);
+	QCPP_FN (VR_Dummy_Killed);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_dummy_gib)))
 	{
 		d.set (&qfields::health, qk::VR_DUMMY_HEALTH);
@@ -1723,8 +1687,7 @@ float VR_Dummy_Killed (Ent d)
 // vr_dummy.qc:1302
 void vr_dummy_start (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_dummy_start);
+	QCPP_FN (vr_dummy_start);
 	QSETF (self, fld::origin_z, 342295, self->origin.z + 1.0f);
 	bi::droptofloor ();
 	self.set (&qfields::vr_dummy_floor, self->origin.z + self->mins.z);
@@ -1742,8 +1705,7 @@ grunt by default), with its health over its head. Not counted as a monster.
 // vr_dummy.qc:1319
 void vr_dummy ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_dummy);
+	QCPP_FN (vr_dummy);
 	qc::monster_army_precache ();
 	// its attacks (vr_dummy_attacks)
 	bi::precache_sound (qstr::vr_dummy_windup_wav);
@@ -1759,8 +1721,7 @@ void vr_dummy ()
 // vr_dummy.qc:1340
 void vr_dummy_attack_toggle_show (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_dummy_attack_toggle_show);
+	QCPP_FN (vr_dummy_attack_toggle_show);
 	int ternary;
 	float on = qbi::cvar_hget (G->cvarh_vr_dummy_attacks) != 0.0f;
 	if (on != self->vr_dummy_label_shown)
@@ -1787,8 +1748,7 @@ void vr_dummy_attack_toggle_show (Ent self)
 // vr_dummy.qc:1356
 void vr_dummy_attack_toggle_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_dummy_attack_toggle_think);
+	QCPP_FN (vr_dummy_attack_toggle_think);
 	float ternary;
 	if (self->enemy == G->world)
 	{
@@ -1809,8 +1769,7 @@ void vr_dummy_attack_toggle_think (Ent self)
 // vr_dummy.qc:1367
 void vr_dummy_attack_toggle_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_dummy_attack_toggle_use);
+	QCPP_FN (vr_dummy_attack_toggle_use);
 	float on = qbi::cvar_hget (G->cvarh_vr_dummy_attacks) == 0.0f;
 	bi::cvar_set (qstr::vr_dummy_attacks, Str (on != 0.0f ? qstr::n1.id () : qstr::n0.id ()));
 	qc::vr_dummy_attack_toggle_show (self);
@@ -1842,8 +1801,7 @@ Not saved: off at every map load.
 // vr_dummy.qc:1393
 void vr_dummy_attack_toggle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_dummy_attack_toggle);
+	QCPP_FN (vr_dummy_attack_toggle);
 	float ternary;
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -1871,8 +1829,7 @@ void vr_dummy_attack_toggle (Ent self)
 // vr_dummy.qc:1415
 Ent VR_Dummy_Nearest (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Nearest);
+	QCPP_FN (VR_Dummy_Nearest);
 	int best = G->world.ofs ();
 	float bestDist = 100000.0f;
 	int e = bi::nextent (G->world).ofs ();

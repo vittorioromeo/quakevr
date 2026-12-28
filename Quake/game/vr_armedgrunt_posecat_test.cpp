@@ -67,8 +67,7 @@ namespace qc
 // vr_armedgrunt_posecat_test.qc:12
 float VR_AGPC_Want (float code)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPC_Want);
+	QCPP_FN (VR_AGPC_Want);
 	// (rigsplit: one-handed melee by weapon)
 	// if(code == WID_AXE) { return VR_AGK_AXE; }
 	if (code == WID_AXE)
@@ -119,8 +118,7 @@ float VR_AGPC_Want (float code)
 // vr_armedgrunt_posecat_test.qc:27
 float VR_AGPC_Code (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPC_Code);
+	QCPP_FN (VR_AGPC_Code);
 	float ternary;
 	// if(i < 2) { return i == 0 ? WID_AXE : WID_MJOLNIR; }
 	if (i < 2.0f)
@@ -167,8 +165,7 @@ float VR_AGPC_Code (float i)
 // vr_armedgrunt_posecat_test.qc:39
 Str VR_AGPC_Name (float code)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPC_Name);
+	QCPP_FN (VR_AGPC_Name);
 	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
 		return qstr::widowmaker;
@@ -183,8 +180,7 @@ Str VR_AGPC_Name (float code)
 // vr_armedgrunt_posecat_test.qc:50
 float VR_AGPC_Class (float kind, float code)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPC_Class);
+	QCPP_FN (VR_AGPC_Class);
 	float ternary;
 	G->vr_agpc_g.set (&qfields::vr_ag_kind, kind);
 	if (code > 100.0f)
@@ -206,8 +202,7 @@ float VR_AGPC_Class (float kind, float code)
 // vr_armedgrunt_posecat_test.qc:63
 glm::vec3 VR_AGPC_Rp (float kind, float code)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPC_Rp);
+	QCPP_FN (VR_AGPC_Rp);
 	float ternary;
 	G->vr_agpc_g.set (&qfields::vr_ag_kind, kind);
 	G->vr_agpc_g.set (&qfields::vr_ag_aimw, 1.0f);
@@ -234,8 +229,7 @@ glm::vec3 VR_AGPC_Rp (float kind, float code)
 // vr_armedgrunt_posecat_test.qc:78
 Str VR_AGPC_KeyCmd (float code, glm::vec3 d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPC_KeyCmd);
+	QCPP_FN (VR_AGPC_KeyCmd);
 	int s = bi::sprintf (qstr::vr_agrunt_pose_key_g, code).id ();
 	float part = 11.0f;
 	while (frame.turn () && (part <= 17.0f))
@@ -263,8 +257,7 @@ float VR_AGPC_PistolAim (float kind)
 // vr_armedgrunt_posecat_test.qc:98
 void VR_AGPC_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPC_Frame);
+	QCPP_FN (VR_AGPC_Frame);
 	float t1 = F (87732); // (read before written on a path: the VM's slot)
 	float k, i, code, t0;
 	if (G->vr_agpc_step == 0.0f)

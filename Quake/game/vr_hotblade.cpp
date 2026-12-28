@@ -261,8 +261,7 @@ float VR_HotBlade_Heatable (float xWid)
 // vr_hotblade.qc:39
 float VR_HotBlade_BuildUp (Ent r)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_BuildUp);
+	QCPP_FN (VR_HotBlade_BuildUp);
 	if (r == G->world || E (r)->wi_heat <= 0.0f)
 	{
 		return 0.0f;
@@ -275,16 +274,14 @@ float VR_HotBlade_BuildUp (Ent r)
 // vr_hotblade.qc:50
 float VR_HotBlade_IsHot (Ent r)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_IsHot);
+	QCPP_FN (VR_HotBlade_IsHot);
 	return (r != G->world) && (G->time < E (r)->wi_hot_end) && (qbi::cvar_hget (G->cvarh_vr_hotblade) != 0.0f);
 }
 
 // vr_hotblade.qc:57
 float VR_HotBlade_Glow (Ent r)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_Glow);
+	QCPP_FN (VR_HotBlade_Glow);
 	if (r == G->world || !qbi::cvar_hget (G->cvarh_vr_hotblade))
 	{
 		return 0.0f;
@@ -305,8 +302,7 @@ float VR_HotBlade_Glow (Ent r)
 // vr_hotblade.qc:73
 Ent VR_HotBlade_HotIn (Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_HotIn);
+	QCPP_FN (VR_HotBlade_HotIn);
 	// sysbayonet: the hand's weapon if it can be heated (its key, or a bayonet on it: the bayonet's record), else a
 	// heatable prop carried in it (the loose bayonet's record); hot or world
 	const bool off = xHand == qk::cVR_OffHand;
@@ -324,8 +320,7 @@ Ent VR_HotBlade_HotIn (Ent p, float xHand)
 // vr_hotblade.qc:84
 float VR_HotBlade_Extra (Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_Extra);
+	QCPP_FN (VR_HotBlade_Extra);
 	int t90 = qc::VR_HotBlade_HotIn (p, xHand).ofs ();
 	if (t90 == G->world.ofs ())
 	{
@@ -337,8 +332,7 @@ float VR_HotBlade_Extra (Ent p, float xHand)
 // vr_hotblade.qc:95
 void VR_HotBlade_Struck (Ent p, float xHand, Ent xTarg, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_Struck);
+	QCPP_FN (VR_HotBlade_Struck);
 	float t1 = xTarg == p;
 	float t0 = (xTarg == G->world) || t1;
 	if (!QI (t0))
@@ -373,8 +367,7 @@ void VR_HotBlade_Struck (Ent p, float xHand, Ent xTarg, float xAlive, glm::vec3 
 // vr_hotblade.qc:114
 float VR_HotBlade_ThingHot (Ent xThing)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_ThingHot);
+	QCPP_FN (VR_HotBlade_ThingHot);
 	// (sysbayonet: a thrown weapon that can be heated, a bayonet gun by its bayonet's record; a heatable prop by its own)
 	if (QCPP_SEQ (E (xThing)->classname, qstr::thrown_weapon))
 	{
@@ -389,8 +382,7 @@ float VR_HotBlade_ThingHot (Ent xThing)
 // vr_hotblade.qc:121
 float VR_HotBlade_ThrownExtra (Ent xThing)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_ThrownExtra);
+	QCPP_FN (VR_HotBlade_ThrownExtra);
 	if (qc::VR_HotBlade_ThingHot (xThing) != 0.0f)
 	{
 		return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hotblade_damage));
@@ -401,8 +393,7 @@ float VR_HotBlade_ThrownExtra (Ent xThing)
 // vr_hotblade.qc:128
 void VR_HotBlade_ThrownStruck (Ent xThing, Ent xTarg, Ent xBy, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_ThrownStruck);
+	QCPP_FN (VR_HotBlade_ThrownStruck);
 	bool t1 = xTarg == xBy;
 	if (((xTarg == G->world) || t1) || !qc::VR_HotBlade_ThingHot (xThing))
 	{
@@ -422,16 +413,14 @@ void VR_HotBlade_ThrownStruck (Ent xThing, Ent xTarg, Ent xBy, float xAlive, glm
 // vr_hotblade.qc:144
 game::Str VR_HotBlade_FireAt (glm::vec3 p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_FireAt);
+	QCPP_FN (VR_HotBlade_FireAt);
 	return qc::VR_WallTorch_FireAt (G->world, p);
 }
 
 // vr_hotblade.qc:154
 void VR_HotBlade_Heat (Ent r)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_Heat);
+	QCPP_FN (VR_HotBlade_Heat);
 	r.set (&qfields::wi_hot_end, G->time + qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_hotblade_time)));
 	r.set (&qfields::wi_heat, 0.0f);
 	G->vr_hot_any_until = qbi::max_ (G->vr_hot_any_until, E (r)->wi_hot_end);
@@ -440,8 +429,7 @@ void VR_HotBlade_Heat (Ent r)
 // vr_hotblade.qc:165
 void VR_HotBlade_Lying ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_Lying);
+	QCPP_FN (VR_HotBlade_Lying);
 	float t90;
 	// if(time < vr_hot_lying_next || (time > vr_hot_any_until + 2 * VR_HOT_TICK && vr_hot_any_until > 0))
 	// (blades: every tick, hot or not: a cold blade lying in a fire heats; the find loops are over blades alone)
@@ -532,8 +520,7 @@ void VR_HotBlade_Cool (Ent r)
 // vr_hotblade.qc:212
 void VR_HotBlade_HandTick (Ent self, float xHand, float dt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_HandTick);
+	QCPP_FN (VR_HotBlade_HandTick);
 	[[maybe_unused]] float t1;
 	[[maybe_unused]] float t2;
 	float wid, n, wet, i, c, vol, h, due, ternary, t0, t7, t8;
@@ -745,16 +732,14 @@ heat:
 // vr_hotblade.qc:332
 float VR_HotBlade_Level (Ent r, float xLevels)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_Level);
+	QCPP_FN (VR_HotBlade_Level);
 	return qbi::rint (xLevels * qbi::min_ (1.0f, qbi::max_ (0.0f, qc::VR_HotBlade_Glow (r))));
 }
 
 // vr_hotblade.qc:338
 void VR_HotBlade_Hud (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_Hud);
+	QCPP_FN (VR_HotBlade_Hud);
 	float hud = 0.0f;
 	// (blades: every hand's and holster's weapon by its heat record: a gun's fitted bayonet or dagger glows too, the
 	// client drawing it on the attachment, vr/vr_hotblade.cpp glowOf; a record never heated is cold)
@@ -779,8 +764,7 @@ void VR_HotBlade_Hud (Ent self)
 // vr_hotblade.qc:360
 void VR_HotBlade_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_Frame);
+	QCPP_FN (VR_HotBlade_Frame);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_hotblade)))
 	{
 		self.set (&qfields::vr_hot_hud, 0.0f);
@@ -843,8 +827,7 @@ float VR_HotBlade_HandGuarded (Ent p, float xHand)
 // vr_hotblade.qc:394
 game::Str VR_HotBlade_Desc (Ent r, float xWid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HotBlade_Desc);
+	QCPP_FN (VR_HotBlade_Desc);
 	if (r == G->world)
 	{
 		return qstr::none;

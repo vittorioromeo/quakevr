@@ -25,7 +25,6 @@ constexpr int trigger_buttontoggle = 8301;
 constexpr int SUB_Null = 879;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -35,8 +34,7 @@ namespace qc
 // honey_buttons.qc:4
 void button_disable (Ent but)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_disable);
+	QCPP_FN (button_disable);
 	but.set (&qfields::state, qk::STATE_DISABLED);
 	but.set (&qfields::nextthink, -1.0f);
 	but.set (&qfields::think, game::Fn (fnum::SUB_Null));
@@ -50,8 +48,7 @@ void button_disable (Ent but)
 // honey_buttons.qc:15
 void button_enable (Ent but)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::button_enable);
+	QCPP_FN (button_enable);
 	but.set (&qfields::state, qk::STATE_BOTTOM);
 	but.set (&qfields::nextthink, -1.0f);
 	but.set (&qfields::think, game::Fn (fnum::SUB_Null));
@@ -69,8 +66,7 @@ void button_enable (Ent but)
 // honey_buttons.qc:29
 void trigger_buttonenabler_enable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_buttonenabler_enable);
+	QCPP_FN (trigger_buttonenabler_enable);
 	if ((float)((int)self->spawnflags & (int)qk::START_DISABLED) != 0.0f)
 	{
 		self.set (&qfields::spawnflags, self->spawnflags - qk::START_DISABLED);
@@ -86,8 +82,7 @@ void trigger_buttonenabler_enable (Ent self)
 // honey_buttons.qc:44
 void trigger_buttonenabler_disable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_buttonenabler_disable);
+	QCPP_FN (trigger_buttonenabler_disable);
 	if ((float)((int)self->spawnflags & (int)qk::START_DISABLED) == 0.0f)
 	{
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::START_DISABLED));
@@ -103,8 +98,7 @@ void trigger_buttonenabler_disable (Ent self)
 // honey_buttons.qc:60
 void trigger_buttonenabler_toggle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_buttonenabler_toggle);
+	QCPP_FN (trigger_buttonenabler_toggle);
 	if ((float)((int)self->spawnflags & (int)qk::START_DISABLED) != 0.0f)
 	{
 		qc::trigger_buttonenabler_enable (self);
@@ -116,8 +110,7 @@ void trigger_buttonenabler_toggle (Ent self)
 // honey_buttons.qc:69
 void trigger_buttontoggle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_buttontoggle);
+	QCPP_FN (trigger_buttontoggle);
 	self.set (&qfields::use, game::Fn (fnum::trigger_buttonenabler_toggle));
 }
 } // namespace qc

@@ -71,8 +71,7 @@ namespace qc
 // vr_mg3_sacrifice.qc:27
 float MG3_Sacrifice_Available ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Sacrifice_Available);
+	QCPP_FN (MG3_Sacrifice_Available);
 	float t0 = bi::fileexists (qstr::owned_mg3_progs_player_hanging_mdl);
 	if (t0 != 0.0f)
 	{
@@ -84,8 +83,7 @@ float MG3_Sacrifice_Available ()
 // vr_mg3_sacrifice.qc:34
 void MG3_Sacrifice_Gib (float xTargets)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Sacrifice_Gib);
+	QCPP_FN (MG3_Sacrifice_Gib);
 	const Ent self = game::self ();
 	if (QCPP_SEQ (self->model, qstr::empty))
 	{
@@ -115,24 +113,21 @@ void MG3_Sacrifice_Gib (float xTargets)
 // vr_mg3_sacrifice.qc:50
 void sacrifice_gib ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sacrifice_gib);
+	QCPP_FN (sacrifice_gib);
 	qc::MG3_Sacrifice_Gib (1.0f);
 }
 
 // vr_mg3_sacrifice.qc:51
 void sacrifice_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sacrifice_die);
+	QCPP_FN (sacrifice_die);
 	qc::MG3_Sacrifice_Gib (0.0f);
 }
 
 // vr_mg3_sacrifice.qc:55
 void sacrifice_animate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sacrifice_animate);
+	QCPP_FN (sacrifice_animate);
 	self.set (&qfields::count, self->count + 1.0f);
 	if (self->count > 75.0f)
 	{
@@ -145,8 +140,7 @@ void sacrifice_animate (Ent self)
 // vr_mg3_sacrifice.qc:65
 void sacrifice_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sacrifice_think);
+	QCPP_FN (sacrifice_think);
 	self.set (&qfields::count, self->count + 0.100000001f);
 	glm::vec3 v0 = self->dest;
 	glm::vec3 v1 = qbi::cos ((self->count * 90.0f) * 0.0174532998f) * glm::vec3 (0.0f, 0.0f, 16.0f);
@@ -161,8 +155,7 @@ Dawn of the Machine's hanging sacrifice (needs the owned Dawn of the Machine dat
 // vr_mg3_sacrifice.qc:76
 void misc_sacrifice (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::misc_sacrifice);
+	QCPP_FN (misc_sacrifice);
 	if (qc::MG3_RuneRemoved (self) != 0.0f)
 	{
 		return;
@@ -214,8 +207,7 @@ void misc_sacrifice (Ent self)
 // vr_mg3_sacrifice.qc:114
 void get_sacrifice_count (Ent counter)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::get_sacrifice_count);
+	QCPP_FN (get_sacrifice_count);
 	if (E (counter)->count <= 0.0f)
 	{
 		return;
@@ -266,8 +258,7 @@ void get_sacrifice_count (Ent counter)
 // vr_mg3_sacrifice.qc:129
 void sacrifice_counter_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sacrifice_counter_use);
+	QCPP_FN (sacrifice_counter_use);
 	const Ent self = game::self ();
 	QSETF (G->self, fld::count, 405236, self->count - 1.0f);
 	if (self->count < 0.0f)
@@ -298,8 +289,7 @@ Dawn of the Machine's sacrifice counter: after it is used 'count' times (default
 // vr_mg3_sacrifice.qc:151
 void trigger_sacrifice_counter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_sacrifice_counter);
+	QCPP_FN (trigger_sacrifice_counter);
 	if (!QI (self->count))
 	{
 		self.set (&qfields::count, 2.0f);
@@ -322,8 +312,7 @@ void check_sacrifices_think (Ent self)
 // vr_mg3_sacrifice.qc:165
 void check_sacrifices_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::check_sacrifices_touch);
+	QCPP_FN (check_sacrifices_touch);
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f))
 	{
 		return;
@@ -348,8 +337,7 @@ Dawn of the Machine: touched by a player, tells everyone how many sacrifices its
 // vr_mg3_sacrifice.qc:183
 void trigger_check_sacrifices (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_check_sacrifices);
+	QCPP_FN (trigger_check_sacrifices);
 	qc::InitTrigger (self);
 	self.set (&qfields::touch, game::Fn (fnum::check_sacrifices_touch));
 	self.set (&qfields::wait, 0.0f);

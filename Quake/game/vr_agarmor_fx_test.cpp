@@ -85,7 +85,6 @@ constexpr game::StrImm vr_armor_crack_wav {57876}; // "vr/armor_crack.wav"
 constexpr game::StrImm vr_limbs_chance_scale {52616}; // "vr_limbs_chance_scale"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -96,8 +95,7 @@ namespace qc
 // vr_agarmor_fx_test.qc:23
 void VR_AFT_HitUntilCut (Ent e, float i, float d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_HitUntilCut);
+	QCPP_FN (VR_AFT_HitUntilCut);
 	G->vr_aft_broke = qc::VR_AgArmor_On (e, i) != 0.0f ? -1.0f : 0.0f;
 	G->vr_aft_cut = -1.0f;
 	float k = 1.0f;
@@ -129,8 +127,7 @@ void VR_AFT_HitUntilCut (Ent e, float i, float d)
 // vr_agarmor_fx_test.qc:44
 float VR_AFT_DebrisCount ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_DebrisCount);
+	QCPP_FN (VR_AFT_DebrisCount);
 	float n = 0.0f;
 	int h = bi::find (G->world, fld::classname, qstr::vr_ar_debris).ofs ();
 	while (frame.turn () && (h != G->world.ofs ()))
@@ -144,8 +141,7 @@ float VR_AFT_DebrisCount ()
 // vr_agarmor_fx_test.qc:57
 float VR_AFT_LimbPiece (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_LimbPiece);
+	QCPP_FN (VR_AFT_LimbPiece);
 	float i = 9.0f;
 	while (frame.turn () && (i >= 2.0f))
 	{
@@ -164,8 +160,7 @@ float VR_AFT_LimbPiece (Ent e)
 // vr_agarmor_fx_test.qc:74
 void VR_AFT_PiecesAt (Ent e, Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_PiecesAt);
+	QCPP_FN (VR_AFT_PiecesAt);
 	float own = 0.0f;
 	int bad = qstr::empty.id ();
 	float i = 2.0f;
@@ -192,8 +187,7 @@ void VR_AFT_PiecesAt (Ent e, Str xWhat)
 // vr_agarmor_fx_test.qc:94
 void VR_AFT_RightLegWear (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_RightLegWear);
+	QCPP_FN (VR_AFT_RightLegWear);
 	float ternary_77512, ternary_77515, t0, t1;
 	float keepType = E (e)->vr_ar_type;
 	float keepMask = E (e)->vr_ar_mask;
@@ -252,8 +246,7 @@ void VR_AFT_RightLegWear (Ent e)
 // vr_agarmor_fx_test.qc:122
 void VR_AFT_Run (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_Run);
+	QCPP_FN (VR_AFT_Run);
 	int a = G->vr_aft_a.ofs ();
 	int b = G->vr_aft_b.ofs ();
 	int c = G->vr_aft_c.ofs ();
@@ -455,8 +448,7 @@ void VR_AFT_Run (Ent p)
 // vr_agarmor_fx_test.qc:277
 void VR_AgArmor_FxTestEnd ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_FxTestEnd);
+	QCPP_FN (VR_AgArmor_FxTestEnd);
 	bi::remove (G->vr_aft_b);
 	bi::remove (G->vr_aft_d);
 	bi::cvar_set (qstr::vr_agarmor_rule, Str (QI (bi::ftos (G->vr_aft_rule).bits ())));
@@ -470,8 +462,7 @@ void VR_AgArmor_FxTestEnd ()
 // vr_agarmor_fx_test.qc:290
 void VR_AgArmor_FxTestFrame (float start)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_FxTestFrame);
+	QCPP_FN (VR_AgArmor_FxTestFrame);
 	float t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (start != 0.0f)

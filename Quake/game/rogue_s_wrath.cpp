@@ -182,7 +182,6 @@ constexpr game::StrImm wrath_wpain_wav {62654}; // "wrath/wpain.wav"
 constexpr game::StrImm wrath_wsee_wav {53645}; // "wrath/wsee.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -192,8 +191,7 @@ namespace qc
 // rogue_s_wrath.qc:43
 float isSpawnPointEmpty (Ent thePoint)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::isSpawnPointEmpty);
+	QCPP_FN (isSpawnPointEmpty);
 	int neighbors, start;
 	RadiusList inRange (E (thePoint)->origin, 64.0f);
 	neighbors = inRange.next ();
@@ -232,8 +230,7 @@ s389665:
 // rogue_s_wrath.qc:78
 Ent overlord_find_dest3 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::overlord_find_dest3);
+	QCPP_FN (overlord_find_dest3);
 	int furthestDest = G->world.ofs ();
 	int bestDest = G->world.ofs ();
 	float theDist = 0.0f;
@@ -276,8 +273,7 @@ Ent overlord_find_dest3 ()
 // rogue_s_wrath.qc:136
 Ent overlord_find_dest ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::overlord_find_dest);
+	QCPP_FN (overlord_find_dest);
 	int curDest = bi::find (G->world, fld::classname, qstr::info_overlord_destination).ofs ();
 	if (curDest != G->world.ofs ())
 	{
@@ -311,8 +307,7 @@ Ent overlord_find_dest ()
 // rogue_s_wrath.qc:171
 void overlord_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::overlord_teleport);
+	QCPP_FN (overlord_teleport);
 	if (!QI ((float)((int)self->spawnflags & (int)2.0f)))
 	{
 		return;
@@ -339,8 +334,7 @@ void overlord_teleport (Ent self)
 // rogue_s_wrath.qc:284
 void overlord_smash ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::overlord_smash);
+	QCPP_FN (overlord_smash);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -366,8 +360,7 @@ void overlord_smash ()
 // rogue_s_wrath.qc:309
 void overlord_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::overlord_melee);
+	QCPP_FN (overlord_melee);
 	float r = qbi::random ();
 	if (r < 0.330000013f)
 	{
@@ -385,8 +378,7 @@ void overlord_melee ()
 // rogue_s_wrath.qc:347
 void overlord_missile ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::overlord_missile);
+	QCPP_FN (overlord_missile);
 	[[maybe_unused]] float r;
 	r = qbi::random ();
 	game::playFrame (game::Fn (fnum::overlord_msl_a01));
@@ -395,8 +387,7 @@ void overlord_missile ()
 // rogue_s_wrath.qc:375
 void overlord_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::overlord_pain);
+	QCPP_FN (overlord_pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -421,8 +412,7 @@ void overlord_pain (Ent self, Ent, float)
 // rogue_s_wrath.qc:396
 void ol_toss (Ent self, game::Str gibName)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ol_toss);
+	QCPP_FN (ol_toss);
 	bi::makevectors (self->angles);
 	glm::vec3 flingVelocity = (G->v_forward * 250.0f) + (G->v_up * 300.0f);
 	flingVelocity = flingVelocity + (G->v_up * ((qbi::random () * 100.0f) - 50.0f));
@@ -515,8 +505,7 @@ BossMode enables the superwrath's powershield and the random teleporting.
 // rogue_s_wrath.qc:494
 void monster_super_wrath (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_super_wrath);
+	QCPP_FN (monster_super_wrath);
 	float t90;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/s_wrath.mdl", "progs/s_wrtgb1.mdl", "progs/s_wrtgb2.mdl", "progs/s_wrtgb3.mdl") && VR_Has4("progs/w_ball.mdl", "progs/wr
 	float t0 = qc::VR_Has4 (qstr::progs_s_wrath_mdl, qstr::progs_s_wrtgb1_mdl, qstr::progs_s_wrtgb2_mdl, qstr::progs_s_wrtgb3_mdl);
@@ -583,8 +572,7 @@ It does not require any other fields filled in.
 // rogue_s_wrath.qc:550
 void info_overlord_destination (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_overlord_destination);
+	QCPP_FN (info_overlord_destination);
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::model, qstr::empty);

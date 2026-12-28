@@ -16,7 +16,6 @@ constexpr int ragdollthrow = 158;
 constexpr int ragdollaim = 168;
 constexpr int ragdollpace = 171;
 } // namespace fnum
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -27,40 +26,35 @@ namespace qc
 // builtins.qc:456
 float ragdolltug (Ent e, Ent player, float hand, float what, glm::vec3 grip, float strength, float force)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ragdolltug);
+	QCPP_FN (ragdolltug);
 	return bi::ragdollgrab (e, player, hand, what + 1.0f, grip, strength, force);
 }
 
 // builtins.qc:463
 float ragdollgrabreach (Ent e, Ent player, float hand, glm::vec3 target, float reach, float avoidPart, glm::vec3 aim)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ragdollgrabreach);
+	QCPP_FN (ragdollgrabreach);
 	return bi::ragdollgrab (e, player, hand, -1.0f, target, reach, avoidPart, aim);
 }
 
 // builtins.qc:468
 float ragdollthrow (Ent e, Ent player, glm::vec3 vel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ragdollthrow);
+	QCPP_FN (ragdollthrow);
 	return bi::ragdollgrab (e, player, 0.0f, -2.0f, vel, 0.0f, 0.0f);
 }
 
 // builtins.qc:529
 float ragdollaim (Ent e, glm::vec3 at, float hold, glm::vec3 grip, float strength, glm::vec3 barrel, glm::vec3 look)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ragdollaim);
+	QCPP_FN (ragdollaim);
 	return bi::ragdollguard (e, at, hold, grip, strength, barrel, look);
 }
 
 // builtins.qc:543
 float ragdollpace (Ent e, float stagger, float rise)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ragdollpace);
+	QCPP_FN (ragdollpace);
 	return bi::ragdollstagger (e, glm::vec3 (0.0f, 0.0f, 0.0f), stagger, rise, 0.0f, 0.0f, 4.0f);
 }
 } // namespace qc

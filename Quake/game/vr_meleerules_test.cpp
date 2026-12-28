@@ -68,7 +68,6 @@ constexpr game::StrImm vr_parry_test_guard {52764}; // "vr_parry_test_guard"
 constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -80,8 +79,7 @@ namespace qc
 // vr_meleerules_test.qc:24
 void VR_MRT_Spawn (float choice, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_Spawn);
+	QCPP_FN (VR_MRT_Spawn);
 	int os = G->self.ofs ();
 	G->self = Ent (bi::spawn ().ofs ());
 	bi::setorigin (G->self, at);
@@ -94,8 +92,7 @@ void VR_MRT_Spawn (float choice, glm::vec3 at)
 // vr_meleerules_test.qc:35
 void VR_MRT_HuntAll (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_HuntAll);
+	QCPP_FN (VR_MRT_HuntAll);
 	RadiusList inRange (E (p)->origin, 800.0f);
 	int m = inRange.next ();
 	while (frame.turn () && m)
@@ -111,8 +108,7 @@ void VR_MRT_HuntAll (Ent p)
 // vr_meleerules_test.qc:49
 Ent VR_MRT_Shown (Ent p, float rule)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_Shown);
+	QCPP_FN (VR_MRT_Shown);
 	RadiusList inRange (E (p)->origin, 800.0f);
 	int m = inRange.next ();
 	while (frame.turn () && m)
@@ -132,8 +128,7 @@ Ent VR_MRT_Shown (Ent p, float rule)
 // vr_meleerules_test.qc:64
 void VR_MRT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_Frame);
+	QCPP_FN (VR_MRT_Frame);
 	float cone;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
@@ -307,8 +302,7 @@ void VR_MRT_Frame ()
 // vr_meleerules_test.qc:199
 void VR_MRT_SwingFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_SwingFrame);
+	QCPP_FN (VR_MRT_SwingFrame);
 	float t0;
 	int g_ = G->vr_agt_grunt.ofs ();
 	float c = G->vr_mrt_case;
@@ -360,8 +354,7 @@ void VR_MRT_SwingFrame ()
 // vr_meleerules_test.qc:255
 void VR_MRT_ParryFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MRT_ParryFrame);
+	QCPP_FN (VR_MRT_ParryFrame);
 	float woke;
 	int p = G->vr_agt_player.ofs ();
 	if (G->vr_agt_step == 0.0f)

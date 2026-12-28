@@ -91,7 +91,6 @@ constexpr game::StrImm with_sparks_0f_and_a_tink {73156}; // "... with sparks (%
 constexpr game::StrImm wood_m {73138}; // "wood_m"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -102,8 +101,7 @@ namespace qc
 // vr_ownclash_test.qc:15
 void VR_Clash_TestLay (Ent self, float xMain, float xOff, float xSpeed, float xRest)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_TestLay);
+	QCPP_FN (VR_Clash_TestLay);
 	glm::vec3 o = self->origin + glm::vec3 (0.0f, 0.0f, 20.0f);
 	float t0 = qc::VR_Clash_Radius (qc::VR_Clash_MatOf (xMain));
 	float r = t0 + qc::VR_Clash_Radius (qc::VR_Clash_MatOf (xOff));
@@ -133,8 +131,7 @@ void VR_Clash_TestLay (Ent self, float xMain, float xOff, float xSpeed, float xR
 // vr_ownclash_test.qc:43
 float VR_Clash_TestCase (Ent self, float xMain, float xOff, float xSpeed, float xRest, float xKeepCool)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_TestCase);
+	QCPP_FN (VR_Clash_TestCase);
 	qc::VR_Clash_TestLay (self, xMain, xOff, xSpeed, xRest);
 	if (!QI (xKeepCool))
 	{
@@ -149,8 +146,7 @@ float VR_Clash_TestCase (Ent self, float xMain, float xOff, float xSpeed, float 
 // vr_ownclash_test.qc:56
 void VR_Clash_TestAll (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_TestAll);
+	QCPP_FN (VR_Clash_TestAll);
 	qc::VR_Test_Begin (qstr::clashtest);
 	float melee = qbi::cvar_hget (G->cvarh_vr_clash_melee);
 	float ranged = qbi::cvar_hget (G->cvarh_vr_clash_ranged);
@@ -245,8 +241,7 @@ void VR_Clash_TestAll (Ent self)
 // vr_ownclash_test.qc:164
 void VR_Clash_E2EPlace (float xAcross)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_E2EPlace);
+	QCPP_FN (VR_Clash_E2EPlace);
 	bi::localcmd (bi::sprintf (qstr::vr_mock_hand_main_f_1, 0.180000007f - xAcross));
 	bi::localcmd (qstr::vr_mock_hand_off_0_18);
 }
@@ -254,8 +249,7 @@ void VR_Clash_E2EPlace (float xAcross)
 // vr_ownclash_test.qc:171
 float VR_Clash_E2EGap (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_E2EGap);
+	QCPP_FN (VR_Clash_E2EGap);
 	int b0 = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	int b1 = qc::VR_Blow (self, qk::cVR_OffHand).ofs ();
 	float t1 = F (g::mh_cp + game::arrayIndex ((E (b0)->mh_n - 1.0f) * 3.0f, 27));
@@ -266,8 +260,7 @@ float VR_Clash_E2EGap (Ent self)
 // vr_ownclash_test.qc:178
 void VR_Clash_E2EFrame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_E2EFrame);
+	QCPP_FN (VR_Clash_E2EFrame);
 	float t4;
 	G->vr_clash_e2e_f = G->vr_clash_e2e_f + 1.0f;
 	float h = 0.0f;
@@ -346,8 +339,7 @@ void VR_Clash_E2EFrame (Ent self)
 // vr_ownclash_test.qc:233
 void VR_Clash_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_TestFrame);
+	QCPP_FN (VR_Clash_TestFrame);
 	if (G->vr_clash_e2e != 0.0f)
 	{
 		int was = G->self.ofs ();

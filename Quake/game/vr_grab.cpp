@@ -31,7 +31,6 @@ constexpr game::StrImm not_the_s_s {53503}; // ", not the %s's"
 constexpr game::StrImm off {53501}; // "off"
 constexpr game::StrImm torch {53495}; // "torch"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -41,8 +40,7 @@ namespace qc
 // vr_grab.qc:37
 float VR_Grab_Query (float xHand, float xUpTo)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Grab_Query);
+	QCPP_FN (VR_Grab_Query);
 	G->vr_grab_ent = G->world;
 	G->vr_grab_dist = 0.0f;
 	if (xUpTo >= qk::VR_GRAB_TORCH && qc::VR_WallTorch_GrabCandidate (game::self (), xHand))
@@ -63,8 +61,7 @@ float VR_Grab_Query (float xHand, float xUpTo)
 // vr_grab.qc:56
 game::Str VR_Grab_Name (float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Grab_Name);
+	QCPP_FN (VR_Grab_Name);
 	int ternary;
 	if (xKind == qk::VR_GRAB_TORCH)
 	{
@@ -90,8 +87,7 @@ game::Str VR_Grab_Name (float xKind)
 // vr_grab.qc:74
 float VR_Grab_Answers (float xHand, float xKind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Grab_Answers);
+	QCPP_FN (VR_Grab_Answers);
 	int ternary_77504;
 	float kind = qc::VR_Grab_Query (xHand, xKind);
 	if (kind != qk::VR_GRAB_NONE && qbi::cvar_hget (G->cvarh_vr_debug_grab))

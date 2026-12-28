@@ -36,7 +36,6 @@ constexpr game::StrImm undying_mode_disabled_nl {75863}; // "Undying mode disabl
 constexpr game::StrImm undying_mode_enabled_nl {75864}; // "Undying mode enabled\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -46,8 +45,7 @@ namespace qc
 // copper/cu_impulse.qc:17
 void cu_Cheat_Keys (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Keys);
+	QCPP_FN (cu_Cheat_Keys);
 	if (G->deathmatch || G->coop)
 	{
 		return;
@@ -60,8 +58,7 @@ void cu_Cheat_Keys (Ent self)
 // copper/cu_impulse.qc:31
 void cu_Cheat_Items (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Items);
+	QCPP_FN (cu_Cheat_Items);
 	if (G->deathmatch || G->coop)
 	{
 		return;
@@ -88,8 +85,7 @@ void cu_Cheat_Items (Ent self)
 // copper/cu_impulse.qc:62
 void cu_Cheat_Genocide ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Genocide);
+	QCPP_FN (cu_Cheat_Genocide);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	int cu_t = bi::nextent (G->world).ofs ();
 	while (frame.turn () && (cu_t != G->world.ofs ()))
@@ -135,8 +131,7 @@ void cu_Cheat_Genocide ()
 // copper/cu_impulse.qc:101
 void cu_Cheat_Undying (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Undying);
+	QCPP_FN (cu_Cheat_Undying);
 	if (G->deathmatch || G->coop)
 	{
 		return;
@@ -154,8 +149,7 @@ void cu_Cheat_Undying (Ent self)
 // copper/cu_impulse.qc:119
 void cu_Cheat_Quad (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Quad);
+	QCPP_FN (cu_Cheat_Quad);
 	if (G->deathmatch || G->coop)
 	{
 		return;
@@ -168,8 +162,7 @@ void cu_Cheat_Quad (Ent self)
 // copper/cu_impulse.qc:131
 void cu_Cheat_Pent (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Pent);
+	QCPP_FN (cu_Cheat_Pent);
 	if (G->deathmatch || G->coop)
 	{
 		return;
@@ -182,8 +175,7 @@ void cu_Cheat_Pent (Ent self)
 // copper/cu_impulse.qc:143
 void cu_Cheat_Ring (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Ring);
+	QCPP_FN (cu_Cheat_Ring);
 	if (G->deathmatch || G->coop)
 	{
 		return;
@@ -196,8 +188,7 @@ void cu_Cheat_Ring (Ent self)
 // copper/cu_impulse.qc:155
 void cu_Cheat_Suit (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Suit);
+	QCPP_FN (cu_Cheat_Suit);
 	if (G->deathmatch || G->coop)
 	{
 		return;
@@ -210,8 +201,7 @@ void cu_Cheat_Suit (Ent self)
 // copper/cu_impulse.qc:167
 void cu_ServerflagsCommand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ServerflagsCommand);
+	QCPP_FN (cu_ServerflagsCommand);
 	G->serverflags = (G->serverflags * 2.0f) + 1.0f;
 	qc::cu_dev_serverflags ();
 }
@@ -219,8 +209,7 @@ void cu_ServerflagsCommand ()
 // copper/cu_impulse.qc:177
 void cu_ImpulseCommands ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ImpulseCommands);
+	QCPP_FN (cu_ImpulseCommands);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	if (!QI (E (G->self)->impulse))

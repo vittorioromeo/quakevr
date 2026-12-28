@@ -106,8 +106,7 @@ float VR_AGMR_Wid (float w)
 // vr_armedgrunt_reach_test.qc:43
 float VR_AGMR_Flags (float w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Flags);
+	QCPP_FN (VR_AGMR_Flags);
 	float ternary;
 	// float(float w) VR_AGMR_Flags = { return w == 3 ? QVR_WPNFLAG_USE_SECONDARY_AMMO : 0; }; // (the hell knight's sword)
 	if (w == 3.0f)
@@ -122,8 +121,7 @@ float VR_AGMR_Flags (float w)
 // vr_armedgrunt_reach_test.qc:45
 Str VR_AGMR_Name (float w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Name);
+	QCPP_FN (VR_AGMR_Name);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	if (w == 0.0f)
 	{
@@ -169,8 +167,7 @@ Str VR_AGMR_Name (float w)
 // vr_armedgrunt_reach_test.qc:48
 Str VR_AGMR_Kind (float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Kind);
+	QCPP_FN (VR_AGMR_Kind);
 	// string(float k) VR_AGMR_Kind = { VR_AM_Row(k); return vr_am_name; };
 	qc::VR_AM_Row (k);
 	return G->vr_am_name;
@@ -188,8 +185,7 @@ float VR_AGMR_Dist (Ent a, Ent b)
 // vr_armedgrunt_reach_test.qc:60
 Ent VR_AGMR_Spawn (float k, float wid, float flags, float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Spawn);
+	QCPP_FN (VR_AGMR_Spawn);
 	int p = G->vr_agt_player.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * G->vr_agmr_yaw);
 	glm::vec3 at = E (p)->origin + (G->v_forward * dist);
@@ -209,8 +205,7 @@ Ent VR_AGMR_Spawn (float k, float wid, float flags, float dist)
 // vr_armedgrunt_reach_test.qc:78
 void VR_AGMR_PlaceYou (Ent pl, Ent g_, float d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_PlaceYou);
+	QCPP_FN (VR_AGMR_PlaceYou);
 	glm::vec3 to = E (pl)->origin - E (g_)->origin;
 	to.z = 0.0f;
 	glm::vec3 v0 = E (g_)->origin;
@@ -224,8 +219,7 @@ void VR_AGMR_PlaceYou (Ent pl, Ent g_, float d)
 // vr_armedgrunt_reach_test.qc:89
 void VR_AGMR_Watch (Ent pl, Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Watch);
+	QCPP_FN (VR_AGMR_Watch);
 	float d = qc::VR_AGMR_Dist (g_, pl);
 	if (E (g_)->vr_ag_strikes != G->vr_agmr_strikes)
 	{
@@ -298,8 +292,7 @@ void VR_AGMR_Watch (Ent pl, Ent g_)
 // vr_armedgrunt_reach_test.qc:143
 void VR_AGMR_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Frame);
+	QCPP_FN (VR_AGMR_Frame);
 	int ternary_77512;
 	int pl = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();

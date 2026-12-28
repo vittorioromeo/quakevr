@@ -273,8 +273,7 @@ float VR_AgArmor_Frac (float type)
 // vr_agarmor.qc:61
 float VR_AgArmor_Full (float type, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Full);
+	QCPP_FN (VR_AgArmor_Full);
 	// float(float type, float i) VR_AgArmor_Full = { return max(1, rint((50 + 50 * type) * VR_AgArmor_Share(i) / 96)); };
 	float t0 = 50.0f + (50.0f * type);
 	return qbi::max_ (1.0f, qbi::rint ((t0 * qc::VR_AgArmor_Share (i)) / 96.0f));
@@ -283,8 +282,7 @@ float VR_AgArmor_Full (float type, float i)
 // vr_agarmor.qc:68
 float VR_AgArmor_ShareOf (Ent e, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_ShareOf);
+	QCPP_FN (VR_AgArmor_ShareOf);
 	glm::vec3 v0;
 	float slots = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST);
 	if (slots <= 0.0f)
@@ -307,8 +305,7 @@ float VR_AgArmor_ShareOf (Ent e, float i)
 // vr_agarmor.qc:82
 float VR_AgArmor_PoolScale (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_PoolScale);
+	QCPP_FN (VR_AgArmor_PoolScale);
 	float ternary, ternary_77502;
 	if (QCPP_SEQ (E (e)->classname, qstr::monster_dog))
 	{
@@ -339,8 +336,7 @@ float VR_AgArmor_PoolScale (Ent e)
 // vr_agarmor.qc:90
 float VR_AgArmor_FullOf (Ent e, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_FullOf);
+	QCPP_FN (VR_AgArmor_FullOf);
 	float scale = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST) > 0.0f
 	                  ? qc::VR_AgArmor_PoolScale (e)
 	                  : 1.0f;
@@ -351,8 +347,7 @@ float VR_AgArmor_FullOf (Ent e, float i)
 // vr_agarmor.qc:98
 void VR_AgArmor_Wear (Ent e, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Wear);
+	QCPP_FN (VR_AgArmor_Wear);
 	float b = qc::VR_AgArmor_Bit (i);
 	e.set (&qfields::vr_ar_wear, E (e)->vr_ar_wear - (float)((int)E (e)->vr_ar_wear & (int)b));
 	e.set (&qfields::vr_ar_wear2, E (e)->vr_ar_wear2 - (float)((int)E (e)->vr_ar_wear2 & (int)b));
@@ -375,8 +370,7 @@ void VR_AgArmor_Wear (Ent e, float i)
 // vr_agarmor.qc:113
 void VR_AgArmor_Give (Ent e, float type, float mask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Give);
+	QCPP_FN (VR_AgArmor_Give);
 	float i, t1;
 	glm::vec3 v0;
 	float beast = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST);
@@ -430,8 +424,7 @@ void VR_AgArmor_Give (Ent e, float type, float mask)
 // vr_agarmor.qc:155
 float VR_AgArmor_SetCmd (Ent e, float type, float pieces)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_SetCmd);
+	QCPP_FN (VR_AgArmor_SetCmd);
 	if (!(float)((int)E (e)->flags & (int)qk::FL_MONSTER) && !E (e)->vr_corpse)
 	{
 		return 0.0f;
@@ -450,8 +443,7 @@ float VR_AgArmor_SetCmd (Ent e, float type, float pieces)
 // vr_agarmor.qc:178
 float VR_AgArmor_Rand (float k, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Rand);
+	QCPP_FN (VR_AgArmor_Rand);
 	float a = 0.618034005f;
 	if (k == 1.0f)
 	{
@@ -480,8 +472,7 @@ float VR_AgArmor_Rand (float k, glm::vec3 at)
 // vr_agarmor.qc:196
 float VR_AgArmor_SkillValue (float sk, float what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_SkillValue);
+	QCPP_FN (VR_AgArmor_SkillValue);
 	float h, ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508,
 	    ternary_77509;
 	if (sk <= 0.0f)
@@ -570,8 +561,7 @@ float VR_AgArmor_SkillValue (float sk, float what)
 // vr_agarmor.qc:211
 void VR_AgArmor_Roll (float sk, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Roll);
+	QCPP_FN (VR_AgArmor_Roll);
 	float t1 = F (82832); // (read before written on a path: the VM's slot)
 	float chance, boost, best, n, ternary, left, k, i, tries, t0;
 	G->vr_ar_seq = G->vr_ar_seq + 1.0f;
@@ -644,8 +634,7 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 // vr_agarmor.qc:252
 void VR_AgArmor_Spawn (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Spawn);
+	QCPP_FN (VR_AgArmor_Spawn);
 	if (E (e)->vr_ag_kind <= 5.0f)
 	{
 		// (its plates ahead of its first break; the level's load did the armed kinds)
@@ -667,8 +656,7 @@ void VR_AgArmor_Spawn (Ent e)
 // vr_agarmor.qc:278
 void VR_AgArmor_Toolgun (Ent e, float armour, float pieces)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Toolgun);
+	QCPP_FN (VR_AgArmor_Toolgun);
 	float ternary, ternary_77506;
 	if (armour >= 4.0f)
 	{
@@ -721,8 +709,7 @@ void VR_AgArmor_Toolgun (Ent e, float armour, float pieces)
 // vr_agarmor.qc:307
 Str VR_AgArmor_ModelOf (Str base, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_ModelOf);
+	QCPP_FN (VR_AgArmor_ModelOf);
 	if (QCPP_SEQ (base, qstr::progs_soldier_mdl))
 	{
 		if (i == 0.0f)
@@ -1050,8 +1037,7 @@ Str VR_AgArmor_ModelOf (Str base, float i)
 // vr_agarmor.qc:413
 Str VR_AgArmor_Model (Ent e, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Model);
+	QCPP_FN (VR_AgArmor_Model);
 	if (bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST) > 0.0f)
 	{
 		// (a beast's piece: its own model, vr_beastarmour.cpp)
@@ -1063,8 +1049,7 @@ Str VR_AgArmor_Model (Ent e, float i)
 // vr_agarmor.qc:431
 void VR_AgArmor_PrecacheOf (Str base)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_PrecacheOf);
+	QCPP_FN (VR_AgArmor_PrecacheOf);
 	float t0 = (G->deathmatch != 0.0f) || QCPP_SEQ (qc::VR_AgArmor_ModelOf (base, 0.0f), qstr::empty);
 	if (G->deathmatch || t0)
 	{
@@ -1104,8 +1089,7 @@ void VR_AgArmor_PrecacheOf (Str base)
 // vr_agarmor.qc:472
 float VR_BeastArmour_Precache (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BeastArmour_Precache);
+	QCPP_FN (VR_BeastArmour_Precache);
 	float ternary;
 	glm::vec3 v0;
 	float slots = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST);
@@ -1146,8 +1130,7 @@ float VR_BeastArmour_Precache (Ent e)
 // vr_agarmor.qc:495
 void VR_BeastArmour_Spawn (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BeastArmour_Spawn);
+	QCPP_FN (VR_BeastArmour_Spawn);
 	if (((!qbi::cvar_hget (G->cvarh_vr_agarmor_beasts) || G->deathmatch) || G->vr_ar_hold_roll ||
 	     (E (e)->vr_ar_type > 0.0f)) ||
 	    !qc::VR_BeastArmour_Precache (e))
@@ -1168,8 +1151,7 @@ void VR_BeastArmour_Spawn (Ent e)
 // vr_agarmor.qc:512
 float VR_AgArmor_DebrisTime ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_DebrisTime);
+	QCPP_FN (VR_AgArmor_DebrisTime);
 	// float() VR_AgArmor_DebrisTime = { return max(0.1, cvar_hget(cvarh_vr_agarmor_debris_time)); };
 	F (OFS_PARM0) = G->cvarh_vr_agarmor_debris_time;
 	QCPP_BUILTIN (236340, 1, 241); // cvar_hget
@@ -1182,8 +1164,7 @@ float VR_AgArmor_DebrisTime ()
 // vr_agarmor.qc:516
 void VR_AgArmor_DebrisFade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_DebrisFade);
+	QCPP_FN (VR_AgArmor_DebrisFade);
 	if (self->carry_player != G->world)
 	{
 		self.set (&qfields::wait, 0.0f);
@@ -1209,8 +1190,7 @@ void VR_AgArmor_DebrisFade (Ent self)
 // vr_agarmor.qc:540
 void VR_AgArmor_DebrisGrabbed (Ent h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_DebrisGrabbed);
+	QCPP_FN (VR_AgArmor_DebrisGrabbed);
 	if (QI (QCPP_SNE (E (h)->classname, qstr::vr_ar_debris)))
 	{
 		return;
@@ -1226,8 +1206,7 @@ void VR_AgArmor_DebrisGrabbed (Ent h)
 // vr_agarmor.qc:555
 Ent VR_AgArmor_DebrisOf (Str m, float type, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 vel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_DebrisOf);
+	QCPP_FN (VR_AgArmor_DebrisOf);
 	if (QCPP_SEQ (m, qstr::empty) || qveq (at, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		// (no rig, no shell)
@@ -1275,8 +1254,7 @@ Ent VR_AgArmor_DebrisOf (Str m, float type, float i, glm::vec3 at, glm::vec3 ang
 // vr_agarmor.qc:594
 Ent VR_AgArmor_DebrisAt (Ent e, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 vel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_DebrisAt);
+	QCPP_FN (VR_AgArmor_DebrisAt);
 	int t90 = qc::VR_AgArmor_Model (e, i).id ();
 	int h = qc::VR_AgArmor_DebrisOf (Str (t90), E (e)->vr_ar_type, i, at, ang, vel).ofs ();
 	if (h != G->world.ofs () && bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST) > 0.0f)
@@ -1295,8 +1273,7 @@ Ent VR_AgArmor_DebrisAt (Ent e, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 
 // vr_agarmor.qc:619
 float VR_AgArmor_DebrisBroken (Ent e, Str whole, float type, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 vel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_DebrisBroken);
+	QCPP_FN (VR_AgArmor_DebrisBroken);
 	// if(cvar_hget(cvarh_vr_agarmor_split) && i != VR_AR_HELMET && i < VR_AR_PIECES)
 	if (qbi::cvar_hget (G->cvarh_vr_agarmor_split) && (i != qk::VR_AR_HELMET) && (i < plateCount))
 	{
@@ -1339,8 +1316,7 @@ float VR_AgArmor_DebrisBroken (Ent e, Str whole, float type, float i, glm::vec3 
 // vr_agarmor.qc:657
 float VR_AgArmor_Debris (Ent e, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Debris);
+	QCPP_FN (VR_AgArmor_Debris);
 	glm::vec3 v0;
 	v0.x = 3.0f;
 	v0.y = i;
@@ -1389,8 +1365,7 @@ float VR_AgArmor_Debris (Ent e, float i)
 // vr_agarmor.qc:682
 void VR_AgArmor_Break (Ent e, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Break);
+	QCPP_FN (VR_AgArmor_Break);
 	int t90 = game::at (G->vr_ar_hp, i);
 	QSETF (e, t90, 236728, 0.0f);
 	int t0 = QI (E (e)->vr_ar_mask);
@@ -1416,8 +1391,7 @@ void VR_AgArmor_Break (Ent e, float i)
 // vr_agarmor.qc:697
 void VR_AgArmor_Shed (Ent self, Ent e, float dm)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Shed);
+	QCPP_FN (VR_AgArmor_Shed);
 	float t1 = F (82832); // (read before written on a path: the VM's slot)
 	float ternary;
 	glm::vec3 v0;
@@ -1473,8 +1447,7 @@ void VR_AgArmor_Shed (Ent self, Ent e, float dm)
 // vr_agarmor.qc:733
 void VR_AgArmor_CutPrepare (Ent e, float takes)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_CutPrepare);
+	QCPP_FN (VR_AgArmor_CutPrepare);
 	G->vr_ar_cut_ent = e;
 	G->vr_ar_cut_mask = 0.0f;
 	if ((E (e)->vr_ar_type <= 0.0f) || !E (e)->vr_ar_mask || (!takes))
@@ -1619,8 +1592,7 @@ void VR_AgArmor_CutDone (Ent p0, float p1, glm::vec3 p2)
 // vr_agarmor.qc:789
 float VR_AgArmor_Holds (Ent e, float joint)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Holds);
+	QCPP_FN (VR_AgArmor_Holds);
 	float t0 = (G->vr_ar_plate_hit_ent == e) && (G->vr_ar_plate_hit_time == G->time) && (E (e)->vr_ar_type > 0.0f);
 	if (QI (t0))
 	{
@@ -1669,8 +1641,7 @@ float VR_AgArmor_Holds (Ent e, float joint)
 // vr_agarmor.qc:838
 void VR_AgArmor_Flight (Ent targ, glm::vec3 from, glm::vec3)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Flight);
+	QCPP_FN (VR_AgArmor_Flight);
 	G->vr_ar_fly_ent = targ;
 	G->vr_ar_fly_time = G->time;
 	G->vr_ar_fly_from = from;
@@ -1679,8 +1650,7 @@ void VR_AgArmor_Flight (Ent targ, glm::vec3 from, glm::vec3)
 // vr_agarmor.qc:848
 void VR_AgArmor_Shot (Ent targ, glm::vec3 at, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Shot);
+	QCPP_FN (VR_AgArmor_Shot);
 	G->vr_ar_shot_ent = G->world;
 	if (E (targ)->vr_ar_type <= 0.0f || !E (targ)->vr_ar_mask || qveq (dir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -1704,8 +1674,7 @@ void VR_AgArmor_Shot (Ent targ, glm::vec3 at, glm::vec3 dir)
 // vr_agarmor.qc:875
 float VR_AgArmor_PushScale (Ent targ, glm::vec3 at, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_PushScale);
+	QCPP_FN (VR_AgArmor_PushScale);
 	if (E (targ)->vr_ar_type <= 0.0f || !E (targ)->vr_ar_mask || qveq (dir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		return 1.0f;
@@ -1722,8 +1691,7 @@ float VR_AgArmor_PushScale (Ent targ, glm::vec3 at, glm::vec3 dir)
 // vr_agarmor.qc:890
 float VR_AgArmor_PieceAt (Ent targ, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_PieceAt);
+	QCPP_FN (VR_AgArmor_PieceAt);
 	bool t1 = G->vr_ar_shot_time == G->time;
 	if (((G->vr_ar_shot_ent == targ) && t1) && qbi::vlen (at - G->vr_ar_shot_at) <= qk::VR_AR_SHOT_NEAR)
 	{
@@ -1735,8 +1703,7 @@ float VR_AgArmor_PieceAt (Ent targ, glm::vec3 at)
 // vr_agarmor.qc:901
 float VR_AgArmor_Through (Ent targ, float p, float damage, float rule)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Through);
+	QCPP_FN (VR_AgArmor_Through);
 	if (rule != 0.0f)
 	{
 		return 0.0f;
@@ -1748,8 +1715,7 @@ float VR_AgArmor_Through (Ent targ, float p, float damage, float rule)
 // vr_agarmor.qc:920
 float VR_AgArmor_HitFx (Ent targ, glm::vec3 org, glm::vec3 vel, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_HitFx);
+	QCPP_FN (VR_AgArmor_HitFx);
 	if (E (targ)->vr_ar_type <= 0.0f || !E (targ)->vr_ar_mask || (damage <= 0.0f))
 	{
 		return 1.0f;
@@ -1776,8 +1742,7 @@ float VR_AgArmor_HitFx (Ent targ, glm::vec3 org, glm::vec3 vel, float damage)
 // vr_agarmor.qc:949
 void VR_AgArmor_PelletsClear ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_PelletsClear);
+	QCPP_FN (VR_AgArmor_PelletsClear);
 	G->vr_ar_pel_ent = G->world;
 	G->vr_ar_pel_sum = 0.0f;
 	float i = 0.0f;
@@ -1791,8 +1756,7 @@ void VR_AgArmor_PelletsClear ()
 // vr_agarmor.qc:960
 void VR_AgArmor_PelletAdd (Ent hit, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_PelletAdd);
+	QCPP_FN (VR_AgArmor_PelletAdd);
 	if ((E (hit)->vr_ar_type <= 0.0f) || !E (hit)->vr_ar_mask || !qc::VR_Hit_On (hit))
 	{
 		return;
@@ -1810,8 +1774,7 @@ void VR_AgArmor_PelletAdd (Ent hit, float damage)
 // vr_agarmor.qc:985
 void VR_AgArmor_Guard (Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Guard);
+	QCPP_FN (VR_AgArmor_Guard);
 	if (E (targ)->vr_ar_type <= 0.0f || !E (targ)->vr_ar_mask || (G->vr_decap_ent != targ) || (G->vr_decap_time != G->time))
 	{
 		return;
@@ -1845,8 +1808,7 @@ void VR_AgArmor_Guard (Ent targ)
 // vr_agarmor.qc:1012
 float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_Damage);
+	QCPP_FN (VR_AgArmor_Damage);
 	float p;
 	glm::vec3 at = (E (targ)->absmin + E (targ)->absmax) * 0.5f;
 	G->vr_ar_last_save = 0.0f;

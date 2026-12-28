@@ -30,7 +30,6 @@ constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
 constexpr game::StrImm progs_wizard_mdl {55481}; // "progs/wizard.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -40,8 +39,7 @@ namespace qc
 // honey_mon_wizard.qc:2
 void scrag_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::scrag_start);
+	QCPP_FN (scrag_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

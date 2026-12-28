@@ -199,7 +199,6 @@ constexpr game::StrImm progs_w_ogreham_mdl {69229}; // "progs/w_ogreham.mdl"
 constexpr game::StrImm was_pulverized_by_a_hammer_ogre {69230}; // " was pulverized by a Hammer Ogre\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -283,8 +282,7 @@ static void ad_hogreham_slam17_act (Ent self)
 // ad/ad_mon_hogreham.qc:193
 void ad_hogreham_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogreham_melee);
+	QCPP_FN (ad_hogreham_melee);
 	self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_HOGRE_METAL) != 0.0f)
 	{
@@ -333,8 +331,7 @@ static void ad_hogreham_shoot3_act (Ent self)
 // ad/ad_mon_hogreham.qc:269
 void ad_hogreham_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogreham_pain);
+	QCPP_FN (ad_hogreham_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -403,8 +400,7 @@ static void ad_hogreham_dieB4_act (Ent self)
 // ad/ad_mon_hogreham.qc:338
 void ad_hogreham_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogreham_die);
+	QCPP_FN (ad_hogreham_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -422,8 +418,7 @@ void ad_hogreham_die ()
 // ad/ad_mon_hogreham.qc:352
 void ad_hogreham_sound (Ent self, float ad_soundtype)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hogreham_sound);
+	QCPP_FN (ad_hogreham_sound);
 	if (ad_soundtype == 1.0f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
@@ -448,8 +443,7 @@ void ad_hogreham_sound (Ent self, float ad_soundtype)
 // ad/ad_mon_hogreham.qc:385
 void ad_monster_hogreham ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_hogreham);
+	QCPP_FN (ad_monster_hogreham);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

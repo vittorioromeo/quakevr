@@ -44,7 +44,6 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm standing {58499}; // "standing"
 constexpr game::StrImm vr_dummy_test {51958}; // "vr_dummy_test"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -54,8 +53,7 @@ namespace qc
 // vr_dummy_test.qc:7
 float VR_Dummy_TestZone (game::Ent self, game::Ent d, float xUp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_TestZone);
+	QCPP_FN (VR_Dummy_TestZone);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (d)->angles.y);
 	glm::vec3 at = E (d)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * xUp);
 	if (qc::PositionalHead (d) && (xUp > (E (d)->maxs.z * 0.5f)))
@@ -159,8 +157,7 @@ void VR_Dummy_Test (float xTest)
 // vr_dummy_test.qc:68
 void VR_Dummy_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_TestFrame);
+	QCPP_FN (VR_Dummy_TestFrame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_dummy_test);
 	if (!QI (ask))
 	{

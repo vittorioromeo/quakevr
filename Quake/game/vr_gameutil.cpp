@@ -29,7 +29,6 @@ constexpr game::StrImm saint {54066}; // "saint"
 constexpr game::StrImm start {54065}; // "start"
 constexpr game::StrImm vrtutorial {54064}; // "vrtutorial"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -39,24 +38,21 @@ namespace qc
 // vr_gameutil.qc:9
 float VR_GameUtil_InTutorialMap ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GameUtil_InTutorialMap);
+	QCPP_FN (VR_GameUtil_InTutorialMap);
 	return QCPP_SEQ (G->mapname, qstr::vrtutorial);
 }
 
 // vr_gameutil.qc:14
 float VR_GameUtil_InStartMap ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GameUtil_InStartMap);
+	QCPP_FN (VR_GameUtil_InStartMap);
 	return QCPP_SEQ (G->mapname, qstr::start);
 }
 
 // vr_gameutil.qc:19
 float VR_GameUtil_InHoneyMap ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GameUtil_InHoneyMap);
+	QCPP_FN (VR_GameUtil_InHoneyMap);
 	return QCPP_SEQ (G->mapname, qstr::saint) || QCPP_SEQ (G->mapname, qstr::honey) ||
 	       QCPP_SEQ (G->mapname, qstr::h_hub1) || QCPP_SEQ (G->mapname, qstr::h_hub2) ||
 	       QCPP_SEQ (G->mapname, qstr::h_end) || QCPP_SEQ (G->mapname, qstr::credits);
@@ -65,8 +61,7 @@ float VR_GameUtil_InHoneyMap ()
 // vr_gameutil.qc:29
 float VR_GameUtil_EnableHoneyExtensions ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GameUtil_EnableHoneyExtensions);
+	QCPP_FN (VR_GameUtil_EnableHoneyExtensions);
 	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		return 0.0f;

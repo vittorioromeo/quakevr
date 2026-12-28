@@ -45,7 +45,6 @@ constexpr game::StrImm vr_run_meleeonly {53060}; // "vr_run_meleeonly"
 constexpr game::StrImm vr_run_startmelee {53065}; // "vr_run_startmelee"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -56,8 +55,7 @@ namespace qc
 // vr_meleeonly_bot_test.qc:11
 void VR_MeleeOnlyBotTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MeleeOnlyBotTest_Run);
+	QCPP_FN (VR_MeleeOnlyBotTest_Run);
 	int pl = G->self.ofs ();
 	qc::VR_Test_BeginFlags (qstr::meleeonlybots, qk::VR_TEST_LOUD);
 	float was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);

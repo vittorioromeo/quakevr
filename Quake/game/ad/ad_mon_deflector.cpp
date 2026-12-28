@@ -190,8 +190,7 @@ namespace qc
 // ad/ad_mon_deflector.qc:63
 void ad_deflect_shieldon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_shieldon);
+	QCPP_FN (ad_deflect_shieldon);
 	// Grenades bounce off
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// Warning to other monsters
@@ -213,8 +212,7 @@ void ad_deflect_shieldon (Ent self)
 // ad/ad_mon_deflector.qc:77
 void ad_deflect_shieldoff (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_shieldoff);
+	QCPP_FN (ad_deflect_shieldoff);
 	// Grenades can make contact
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// Reset to default
@@ -236,24 +234,21 @@ void ad_deflect_shieldoff (Ent self)
 // ad/ad_mon_deflector.qc:89
 void ad_deflect_shieldsound_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_shieldsound_on);
+	QCPP_FN (ad_deflect_shieldsound_on);
 	qc::sound (self, qk::CHAN_ITEM, qstr::deflector_shield_on_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_deflector.qc:94
 void ad_deflect_shieldsound_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_shieldsound_off);
+	QCPP_FN (ad_deflect_shieldsound_off);
 	qc::sound (self, qk::CHAN_ITEM, qstr::deflector_shield_off_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_deflector.qc:99
 void ad_deflect_shieldparticle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_shieldparticle);
+	QCPP_FN (ad_deflect_shieldparticle);
 	self.set (&qfields::pos1, self->origin);
 	QSETF (self, fld::pos1_z, 553198, self->pos1.z - (qbi::random () * 20.0f));
 	self.set (&qfields::cnt, qbi::rint (5.0f + (qbi::random () * 10.0f)));
@@ -336,8 +331,7 @@ static void ad_deflect_walk10_act (Ent)
 // ad/ad_mon_deflector.qc:180
 void ad_deflect_run (float ad_movespd)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_run);
+	QCPP_FN (ad_deflect_run);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -415,8 +409,7 @@ static void ad_deflect_fast7_act (Ent)
 // ad/ad_mon_deflector.qc:255
 void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fireflame);
+	QCPP_FN (ad_deflect_fireflame);
 	float ad_expl_type;
 	if (!self->enemy)
 	{
@@ -472,8 +465,7 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 // ad/ad_mon_deflector.qc:311
 void ad_deflect_flameframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_flameframe);
+	QCPP_FN (ad_deflect_flameframe);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -577,8 +569,7 @@ void ad_deflect_flameframe (Ent self)
 // ad/ad_mon_deflector.qc:382
 void ad_deflect_fireplasma (Ent self, float ad_sideang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fireplasma);
+	QCPP_FN (ad_deflect_fireplasma);
 	if (!self->enemy)
 	{
 		return;
@@ -599,8 +590,7 @@ void ad_deflect_fireplasma (Ent self, float ad_sideang)
 // ad/ad_mon_deflector.qc:405
 void ad_deflect_plasmaframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_plasmaframe);
+	QCPP_FN (ad_deflect_plasmaframe);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -696,8 +686,7 @@ void ad_deflect_plasmaframe (Ent self)
 // ad/ad_mon_deflector.qc:456
 void ad_deflect_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_melee);
+	QCPP_FN (ad_deflect_melee);
 	// Frame counter
 	self.set (&qfields::ad_walkframe, 0.0f);
 	// Plasma/Flame counter
@@ -715,8 +704,7 @@ void ad_deflect_melee (Ent self)
 // ad/ad_mon_deflector.qc:469
 void ad_deflect_fire_rocket (Ent self, float ad_sideang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_fire_rocket);
+	QCPP_FN (ad_deflect_fire_rocket);
 	if (!self->enemy)
 	{
 		return;
@@ -736,8 +724,7 @@ void ad_deflect_fire_rocket (Ent self, float ad_sideang)
 // ad/ad_mon_deflector.qc:494
 void ad_deflect_rocketframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_rocketframe);
+	QCPP_FN (ad_deflect_rocketframe);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -830,8 +817,7 @@ void ad_deflector_range (Ent self)
 // ad/ad_mon_deflector.qc:593
 void ad_deflect_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_pain);
+	QCPP_FN (ad_deflect_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -905,8 +891,7 @@ static void ad_deflect_fdie3_act (Ent)
 // ad/ad_mon_deflector.qc:660
 void ad_deflect_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_deflect_die);
+	QCPP_FN (ad_deflect_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -925,8 +910,7 @@ void ad_deflect_die ()
 // ad/ad_mon_deflector.qc:685
 void ad_monster_deflector ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_deflector);
+	QCPP_FN (ad_monster_deflector);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

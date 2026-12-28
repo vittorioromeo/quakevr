@@ -609,8 +609,7 @@ namespace qc
 // vr_embed_test.qc:52
 void VR_ET_To (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_To);
+	QCPP_FN (VR_ET_To);
 	G->vr_et_s = s;
 	G->vr_et_t0 = G->time;
 }
@@ -618,8 +617,7 @@ void VR_ET_To (float s)
 // vr_embed_test.qc:59
 void VR_ET_Clean ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_Clean);
+	QCPP_FN (VR_ET_Clean);
 	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && e)
 	{
@@ -641,8 +639,7 @@ void VR_ET_Clean ()
 // vr_embed_test.qc:78
 void VR_ET_NextCase ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_NextCase);
+	QCPP_FN (VR_ET_NextCase);
 	qc::VR_ET_Clean ();
 	G->vr_et_case = G->vr_et_case + 1.0f;
 	qc::VR_ET_To (0.0f);
@@ -651,8 +648,7 @@ void VR_ET_NextCase ()
 // vr_embed_test.qc:86
 Ent VR_ET_ThrowSword (Ent self, float xWid, glm::vec3 xFrom, glm::vec3 xGo, glm::vec3 xLine, float xHurt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_ThrowSword);
+	QCPP_FN (VR_ET_ThrowSword);
 	glm::vec3 k;
 	int t90 = qc::WeaponInst_New (0.0f).ofs ();
 	F (54559) = 0.0f;
@@ -710,8 +706,7 @@ Ent VR_ET_ThrowSword (Ent self, float xWid, glm::vec3 xFrom, glm::vec3 xGo, glm:
 // vr_embed_test.qc:120
 Ent VR_ET_ThrowAxe (Ent self, glm::vec3 xFrom, glm::vec3 xGo, float xHurt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_ThrowAxe);
+	QCPP_FN (VR_ET_ThrowAxe);
 	glm::vec3 up = glm::vec3 (0.0f, 0.0f, 1.0f);
 	glm::vec3 fw = (xGo * 0.939800024f) + (up * 0.341699988f);
 	glm::vec3 u2 = (up * 0.939800024f) - (xGo * 0.341699988f);
@@ -742,24 +737,21 @@ Ent VR_ET_SwordAt (Ent self, glm::vec3 xAt, float xDist, float xHurt)
 // vr_embed_test.qc:139
 float VR_ET_Resolved (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_Resolved);
+	QCPP_FN (VR_ET_Resolved);
 	return (E (w)->vr_stick_kind != 0.0f) || (G->time > (G->vr_et_t0 + 1.20000005f));
 }
 
 // vr_embed_test.qc:145
 Ent VR_ET_Grunt (float xAhead)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_Grunt);
+	QCPP_FN (VR_ET_Grunt);
 	return qc::VR_ART_SpawnKind (G->self, 0.0f, 0.0f, xAhead);
 }
 
 // vr_embed_test.qc:151
 glm::vec3 VR_ET_Chest (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_Chest);
+	QCPP_FN (VR_ET_Chest);
 	glm::vec3 at = bi::limbplace (m, 0.0f, 3.0f) + glm::vec3 (0.0f, 0.0f, 6.0f);
 	if (G->vr_et_up != 0.0f)
 	{
@@ -772,8 +764,7 @@ glm::vec3 VR_ET_Chest (Ent m)
 // vr_embed_test.qc:164
 glm::vec3 VR_ET_FaceWall (Ent self, float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_FaceWall);
+	QCPP_FN (VR_ET_FaceWall);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * self->v_viewangle.y);
 	glm::vec3 F_ = G->v_forward;
 	glm::vec3 eye = self->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
@@ -787,8 +778,7 @@ glm::vec3 VR_ET_FaceWall (Ent self, float xDist)
 // vr_embed_test.qc:177
 void VR_ET_CheckTip (Ent xW)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_CheckTip);
+	QCPP_FN (VR_ET_CheckTip);
 	float depth = E (xW)->vr_stick_depth + E (xW)->vr_stick_slide;
 	QSETV (OFS_RETURN, qc::weaponmuzzle (xW));
 	float tipOff = qbi::vlen (QV (OFS_RETURN) - E (xW)->vr_stick_at) - depth;
@@ -800,8 +790,7 @@ void VR_ET_CheckTip (Ent xW)
 // vr_embed_test.qc:184
 void VR_ET_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_Step);
+	QCPP_FN (VR_ET_Step);
 	float t1 = F (77557); // (read before written on a path: the VM's slot)
 	float ternary_77545, t0, t8;
 	glm::vec3 c;
@@ -1632,8 +1621,7 @@ void VR_ET_Step ()
 // vr_embed_test.qc:731
 void VR_ET_Kinds (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_Kinds);
+	QCPP_FN (VR_ET_Kinds);
 	float t0;
 	if (G->vr_et_s == 0.0f)
 	{
@@ -1727,8 +1715,7 @@ void VR_ET_Kinds (Ent self)
 // vr_embed_test.qc:797
 void VR_ET_View (Ent p, glm::vec3 xAt, float xBack, float xSide)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_View);
+	QCPP_FN (VR_ET_View);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 	glm::vec3 to = (xAt - (G->v_forward * xBack)) + (G->v_right * xSide);
 	to.z = E (p)->origin.z;
@@ -1739,8 +1726,7 @@ void VR_ET_View (Ent p, glm::vec3 xAt, float xBack, float xSide)
 // vr_embed_test.qc:808
 void VR_ET_Scene ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_Scene);
+	QCPP_FN (VR_ET_Scene);
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
 	if (G->vr_et_s == 0.0f)
@@ -1856,8 +1842,7 @@ void VR_ET_Scene ()
 // vr_embed_test.qc:874
 void VR_ET_AfterLoad ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ET_AfterLoad);
+	QCPP_FN (VR_ET_AfterLoad);
 	qc::VR_Test_BeginFlags (qstr::embedload, qk::VR_TEST_LOUD);
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
@@ -1913,8 +1898,7 @@ void VR_ET_AfterLoad ()
 // vr_embed_test.qc:911
 void VR_EH_Give (Ent self, float xWid, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EH_Give);
+	QCPP_FN (VR_EH_Give);
 	qc::VRSetEntWeapon (self, qk::cVR_MainHand, xWid);
 	qc::VRSetEntWeaponFlags (self, qk::cVR_MainHand, xFlags);
 	qc::VRSetEntWeaponInst (self, qk::cVR_MainHand, qc::WeaponInst_New (0.0f));
@@ -1924,16 +1908,14 @@ void VR_EH_Give (Ent self, float xWid, float xFlags)
 // vr_embed_test.qc:919
 void VR_EH_HandTo (glm::vec3 xAt, float xFor)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EH_HandTo);
+	QCPP_FN (VR_EH_HandTo);
 	bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_g_nl, xFor, xAt));
 }
 
 // vr_embed_test.qc:924
 Ent VR_EH_Blade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EH_Blade);
+	QCPP_FN (VR_EH_Blade);
 	float ternary;
 	int ternary_77500, ternary_77501;
 	// return VR_Hand_Kind(self, cVR_MainHand) == VR_HOLD_EMBED ? VR_Hand_BusyEnt(self, cVR_MainHand) : world;
@@ -1965,8 +1947,7 @@ Ent VR_EH_Blade (Ent self)
 // vr_embed_test.qc:932
 glm::vec3 VR_EH_Target (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EH_Target);
+	QCPP_FN (VR_EH_Target);
 	if (qc::VR_Crate_Is (m) != 0.0f)
 	{
 		// (a crate or a barrel: test 30)
@@ -1983,8 +1964,7 @@ glm::vec3 VR_EH_Target (Ent m)
 // vr_embed_test.qc:948
 float VR_EH_Blow (float xWid, float xSpeed, float xOff, float xSwing, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EH_Blow);
+	QCPP_FN (VR_EH_Blow);
 	float t10 = F (84072); // (read before written on a path: the VM's slot)
 	glm::vec3 v3;
 	if (G->vr_et_s == 0.0f)
@@ -2144,8 +2124,7 @@ float VR_EH_Blow (float xWid, float xSpeed, float xOff, float xSwing, float t)
 // vr_embed_test.qc:1060
 void VR_EH_ClearGibs ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EH_ClearGibs);
+	QCPP_FN (VR_EH_ClearGibs);
 	int g_ = bi::nextent (G->world).ofs ();
 	while (frame.turn () && g_)
 	{
@@ -2161,8 +2140,7 @@ void VR_EH_ClearGibs ()
 // vr_embed_test.qc:1073
 void VR_EH_NextCase (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EH_NextCase);
+	QCPP_FN (VR_EH_NextCase);
 	bi::localcmd (qstr::grabmain_nl_vr_mock_hand_aim);
 	int w = qc::VR_EH_Blade (self).ofs ();
 	if (w != G->world.ofs ())
@@ -2212,8 +2190,7 @@ void pinHeld ()
 // vr_embed_test.qc:1090
 void VR_EH_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EH_Step);
+	QCPP_FN (VR_EH_Step);
 	float t49;
 	float pull;
 	float t92 = F (77741); // (read before written on a path: the VM's slot)
@@ -3284,8 +3261,7 @@ void VR_EH_Step ()
 // vr_embed_test.qc:1759
 void VR_EH_Scene ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EH_Scene);
+	QCPP_FN (VR_EH_Scene);
 	float t = G->time - G->vr_et_t0;
 	int w = qc::VR_EH_Blade (game::self ()).ofs ();
 	if (G->vr_et_s < 10.0f)
@@ -3325,8 +3301,7 @@ void VR_EH_Scene ()
 // vr_embed_test.qc:1802
 glm::vec3 VR_EM_InHand (Ent self, glm::vec3 xTo)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EM_InHand);
+	QCPP_FN (VR_EM_InHand);
 	// makevectors(VRGetHandRot(cVR_MainHand));
 	bi::makevectors ((self->handrot * 1.0f) + (self->offhandrot * 0.0f));
 	glm::vec3 v3 = glm::vec3 (1.0f, 0.0f, 0.0f) * qdot (xTo, G->v_forward);
@@ -3345,8 +3320,7 @@ float VR_EM_Speed (Ent p)
 // vr_embed_test.qc:1821
 void VR_EM_Walk (Ent self, glm::vec3 xWay)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EM_Walk);
+	QCPP_FN (VR_EM_Walk);
 	if (qveq (xWay, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		bi::localcmd (qstr::vr_mock_walk_to_off_nl);
@@ -3359,8 +3333,7 @@ void VR_EM_Walk (Ent self, glm::vec3 xWay)
 // vr_embed_test.qc:1834
 float VR_EM_Blow (float xWid, float xSpeed, float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EM_Blow);
+	QCPP_FN (VR_EM_Blow);
 	float was = G->vr_et_s;
 	float done = qc::VR_EH_Blow (xWid, xSpeed, 0.0f, 0.0f, t);
 	if ((was == 0.0f) && QCPP_SNE (G->vr_em_class, G->string_null))
@@ -3373,8 +3346,7 @@ float VR_EM_Blow (float xWid, float xSpeed, float t)
 // vr_embed_test.qc:1845
 void VR_EM_NextCase (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EM_NextCase);
+	QCPP_FN (VR_EM_NextCase);
 	G->vr_et_up = 6.0f;
 	qc::VR_EM_Walk (self, glm::vec3 (0.0f, 0.0f, 0.0f));
 	if (G->vr_em_box != G->world)
@@ -3390,8 +3362,7 @@ void VR_EM_NextCase (Ent self)
 // vr_embed_test.qc:1860
 void VR_EM_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EM_Step);
+	QCPP_FN (VR_EM_Step);
 	float t2;
 	float t3;
 	float t17 = F (77686); // (read before written on a path: the VM's slot)
@@ -4969,8 +4940,7 @@ void VR_EM_Step ()
 // vr_embed_test.qc:2928
 void VR_EM_Scene ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EM_Scene);
+	QCPP_FN (VR_EM_Scene);
 	float t = G->time - G->vr_et_t0;
 	int w = qc::VR_EH_Blade (game::self ()).ofs ();
 	if (G->vr_et_s < 10.0f)
@@ -5017,8 +4987,7 @@ void VR_EM_Scene ()
 // vr_embed_test.qc:2973
 Ent VR_ETS_Gib (Ent, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_Gib);
+	QCPP_FN (VR_ETS_Gib);
 	int g_ = bi::spawn ().ofs ();
 	bi::setmodel (Ent (g_), qstr::progs_gib1_mdl);
 	bi::setsize (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -5038,8 +5007,7 @@ Ent VR_ETS_Gib (Ent, glm::vec3 xAt)
 // vr_embed_test.qc:2991
 glm::vec3 VR_ETS_OnLine (Ent self, float xBack)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_OnLine);
+	QCPP_FN (VR_ETS_OnLine);
 	int b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	glm::vec3 v0 = E (b)->mh_far;
 	return v0 - (qbi::normalize (E (b)->mh_far - E (b)->mh_grip) * (xBack + 4.0f));
@@ -5048,8 +5016,7 @@ glm::vec3 VR_ETS_OnLine (Ent self, float xBack)
 // vr_embed_test.qc:3001
 void VR_ETB_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETB_Step);
+	QCPP_FN (VR_ETB_Step);
 	int p = G->self.ofs ();
 	int g_ = G->vr_ets_r.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -5131,8 +5098,7 @@ void VR_ETB_Step ()
 // vr_embed_test.qc:3059
 Ent VR_ETS_Head (Ent p, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_Head);
+	QCPP_FN (VR_ETS_Head);
 	int g_ = qc::VR_ETS_Gib (p, xAt).ofs ();
 	bi::setmodel (Ent (g_), qstr::progs_h_player_mdl);
 	glm::vec3 v0 = bi::modelbounds (Ent (g_), 0.0f);
@@ -5146,8 +5112,7 @@ Ent VR_ETS_Head (Ent p, glm::vec3 xAt)
 // vr_embed_test.qc:3071
 Ent VR_ETS_Gripped ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_Gripped);
+	QCPP_FN (VR_ETS_Gripped);
 	float t1 = F (84532); // (read before written on a path: the VM's slot)
 	int got = G->world.ofs ();
 	G->vr_ets_n = 0.0f;
@@ -5185,8 +5150,7 @@ glm::vec3 VR_ETS_Side (glm::vec3 xWay)
 // vr_embed_test.qc:3096
 glm::vec3 VR_ETS_OffHandOn (Ent g_, float xBack, float xOff)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_OffHandOn);
+	QCPP_FN (VR_ETS_OffHandOn);
 	qc::VR_Skewer_Line (g_);
 	glm::vec3 side = qc::VR_ETS_Side (G->vr_skewer_way);
 	glm::vec3 at = (G->vr_skewer_tip - (G->vr_skewer_way * xBack)) + (side * xOff);
@@ -5197,8 +5161,7 @@ glm::vec3 VR_ETS_OffHandOn (Ent g_, float xBack, float xOff)
 // vr_embed_test.qc:3110
 float VR_ETS_OffHandStep (Ent g_, float xBack, float xOff)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_OffHandStep);
+	QCPP_FN (VR_ETS_OffHandStep);
 	G->vr_ets_hb = G->vr_ets_hb + qbi::max_ (-0.5f, qbi::min_ (0.5f, xBack - G->vr_ets_hb));
 	G->vr_ets_ho = G->vr_ets_ho + qbi::max_ (-0.100000001f, qbi::min_ (0.100000001f, xOff - G->vr_ets_ho));
 	G->vr_et_at = qc::VR_ETS_OffHandOn (g_, G->vr_ets_hb, G->vr_ets_ho);
@@ -5208,8 +5171,7 @@ float VR_ETS_OffHandStep (Ent g_, float xBack, float xOff)
 // vr_embed_test.qc:3119
 void VR_ETS_PutOn (Ent g_, float xBack)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_PutOn);
+	QCPP_FN (VR_ETS_PutOn);
 	QSETV (OFS_RETURN, qc::VR_ETS_OnLine (game::self (), xBack));
 	bi::setorigin (g_, QV (OFS_RETURN) - ((E (g_)->mins + E (g_)->maxs) * 0.5f));
 }
@@ -5217,8 +5179,7 @@ void VR_ETS_PutOn (Ent g_, float xBack)
 // vr_embed_test.qc:3125
 void VR_ETS_Blow (Ent, Ent g_, float xKind, float xSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_Blow);
+	QCPP_FN (VR_ETS_Blow);
 	int b = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 	glm::vec3 axis = qbi::normalize (E (b)->mh_far - E (b)->mh_grip);
 	Ent (b).set (&qfields::mh_c_ent, g_);
@@ -5233,8 +5194,7 @@ void VR_ETS_Blow (Ent, Ent g_, float xKind, float xSpeed)
 // vr_embed_test.qc:3139
 float VR_ETS_Off (Ent p, Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_Off);
+	QCPP_FN (VR_ETS_Off);
 	qc::VR_Melee_Line (p, qk::cVR_MainHand, qc::VR_Melee_Thing (p, qk::cVR_MainHand));
 	glm::vec3 line = G->vr_mline_far - G->vr_mline_grip;
 	float t91 = qbi::cvar_hget (G->cvarh_vr_embed_skewer_depth);
@@ -5247,8 +5207,7 @@ float VR_ETS_Off (Ent p, Ent g_)
 // vr_embed_test.qc:3148
 Ent VR_ETS_LetGo (Ent self, Ent p, glm::vec3 xRot, glm::vec3 xVel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_LetGo);
+	QCPP_FN (VR_ETS_LetGo);
 	// float flags = VRGetEntWeaponFlags(p, cVR_MainHand);
 	float flags = E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f);
 	// entity w = CreateThrownWeapon(p, VRGetEntWeapon(p, cVR_MainHand), flags, VRGetEntWeaponInst(p, cVR_MainHand), VRGetHandPos(cVR_MainHand), xRot, xVel, '0 0 0', F
@@ -5273,8 +5232,7 @@ Ent VR_ETS_LetGo (Ent self, Ent p, glm::vec3 xRot, glm::vec3 xVel)
 // vr_embed_test.qc:3157
 void VR_ETS_Contact (Ent self, Ent, glm::vec3 xAt, float xSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_Contact);
+	QCPP_FN (VR_ETS_Contact);
 	int b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	Ent (b).set (&qfields::mh_c_ent, G->world);
 	Ent (b).set (&qfields::mh_c_pos, xAt);
@@ -5288,8 +5246,7 @@ void VR_ETS_Contact (Ent self, Ent, glm::vec3 xAt, float xSpeed)
 // vr_embed_test.qc:3170
 void VR_ETS_ToEmbedOff (Ent self, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_ToEmbedOff);
+	QCPP_FN (VR_ETS_ToEmbedOff);
 	bi::cvar_set (qstr::vr_embed, qstr::n0);
 	qc::VR_EH_Give (self, WID_SWORD, 0.0f);
 	G->vr_ets_g[3] = qc::VR_ETS_Gib (p, qc::VR_ETS_OnLine (self, 0.0f)).ofs ();
@@ -5299,8 +5256,7 @@ void VR_ETS_ToEmbedOff (Ent self, Ent p)
 // vr_embed_test.qc:3178
 void VR_ETS_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETS_Step);
+	QCPP_FN (VR_ETS_Step);
 	float i, t0, t4, t15;
 	glm::vec3 v30;
 	int p = G->self.ofs ();
@@ -6081,8 +6037,7 @@ void VR_ETS_Step ()
 // vr_embed_test.qc:3590
 Ent VR_ETW_Blade (Ent self, Ent xBody)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETW_Blade);
+	QCPP_FN (VR_ETW_Blade);
 	int b = bi::spawn ().ofs ();
 	Ent (b).set (&qfields::vr_stick_kind, qk::AXESTICK_MONSTERBOX);
 	Ent (b).set (&qfields::vr_stick_ent, xBody);
@@ -6095,8 +6050,7 @@ Ent VR_ETW_Blade (Ent self, Ent xBody)
 // vr_embed_test.qc:3600
 void VR_ETW_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ETW_Step);
+	QCPP_FN (VR_ETW_Step);
 	float t0;
 	float t = G->time - G->vr_et_t0;
 	float most = qbi::cvar_hget (G->cvarh_vr_gore_streams_time) * 1.25f;
@@ -6197,8 +6151,7 @@ void VR_ETW_Step ()
 // vr_embed_test.qc:3682
 void VR_EF_Pull (Ent self, Ent w, float xBack, float xFor)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Pull);
+	QCPP_FN (VR_EF_Pull);
 	// vr_ef_hand = VRGetHandPos(cVR_MainHand) - w.vr_stick_dir * xBack;
 	glm::vec3 v4 = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
 	G->vr_ef_hand = v4 - (E (w)->vr_stick_dir * xBack);
@@ -6208,8 +6161,7 @@ void VR_EF_Pull (Ent self, Ent w, float xBack, float xFor)
 // vr_embed_test.qc:3688
 void VR_EF_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Step);
+	QCPP_FN (VR_EF_Step);
 	float t0, t6, t9;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -6592,8 +6544,7 @@ void VR_EF_Step ()
 // vr_embed_test.qc:3957
 void VR_EC_Next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EC_Next);
+	QCPP_FN (VR_EC_Next);
 	G->vr_ec_tries = 0.0f;
 	qc::VR_EH_NextCase (self);
 }
@@ -6601,8 +6552,7 @@ void VR_EC_Next (Ent self)
 // vr_embed_test.qc:3962
 void VR_EC_Again (Ent self, Str xWhy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EC_Again);
+	QCPP_FN (VR_EC_Again);
 	bi::bprint (bi::sprintf (qstr::embedfix_case_g_again_s_nl, G->vr_et_case, xWhy));
 	G->vr_ec_tries = G->vr_ec_tries + 1.0f;
 	qc::VR_EH_NextCase (self);
@@ -6883,8 +6833,7 @@ void VR_EC_Step ()
 // vr_embed_test.qc:4120
 Ent VR_LA_Gib (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LA_Gib);
+	QCPP_FN (VR_LA_Gib);
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
@@ -6900,8 +6849,7 @@ Ent VR_LA_Gib (Ent self)
 // vr_embed_test.qc:4131
 void VR_LA_Again (Ent self, Str xWhy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LA_Again);
+	QCPP_FN (VR_LA_Again);
 	bi::bprint (bi::sprintf (qstr::limbonaxe_case_g_again_s_nl, G->vr_et_case, xWhy));
 	G->vr_ec_tries = G->vr_ec_tries + 1.0f;
 	G->vr_ee_target = G->world;
@@ -6914,8 +6862,7 @@ void VR_LA_Again (Ent self, Str xWhy)
 // vr_embed_test.qc:4141
 void VR_LA_Next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LA_Next);
+	QCPP_FN (VR_LA_Next);
 	bi::localcmd (qstr::graboff_nl_2);
 	G->vr_ec_tries = 0.0f;
 	G->vr_ee_target = G->world;
@@ -6927,8 +6874,7 @@ void VR_LA_Next (Ent self)
 // vr_embed_test.qc:4150
 void VR_LA_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LA_Step);
+	QCPP_FN (VR_LA_Step);
 	float t6;
 	float t5;
 	int p = G->self.ofs ();
@@ -7367,8 +7313,7 @@ void VR_FS_Step (Ent self)
 // vr_embed_test.qc:4464
 void VR_Embed_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Embed_TestFrame);
+	QCPP_FN (VR_Embed_TestFrame);
 	float t1;
 	float t0;
 	if ((G->vr_skl_phase == 1.0f) && (G->vr_skewer_rebuilds == (G->vr_skl_reb + 1.0f)) &&

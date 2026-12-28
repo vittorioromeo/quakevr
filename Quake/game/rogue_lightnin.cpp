@@ -41,7 +41,6 @@ constexpr game::StrImm sound_weapons_lhit_wav {62130}; // "sound/weapons/lhit.wa
 constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -51,8 +50,7 @@ namespace qc
 // rogue_lightnin.qc:11
 void ltrail_chain ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_chain);
+	QCPP_FN (ltrail_chain);
 	const Ent self = game::self ();
 	qc::SUB_UseTargets ();
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
@@ -61,8 +59,7 @@ void ltrail_chain ()
 // rogue_lightnin.qc:18
 void ltrail_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_fire);
+	QCPP_FN (ltrail_fire);
 	if (QI (QCPP_SNE (E (G->self)->classname, qstr::ltrail_end)))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
@@ -89,8 +86,7 @@ void ltrail_fire ()
 // rogue_lightnin.qc:47
 void ltrail_start_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_start_fire);
+	QCPP_FN (ltrail_start_fire);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::LT_TOGGLE) != 0.0f)
 	{
 		if (QI (QCPP_SNE (E (G->other)->classname, qstr::ltrail_end)))
@@ -140,8 +136,7 @@ Set the LT_TOGGLE checkbox if you want the lightning shooter to continuously fir
 // rogue_lightnin.qc:105
 void ltrail_start (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_start);
+	QCPP_FN (ltrail_start);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
@@ -187,8 +182,7 @@ Default is 0.3 seconds.
 // rogue_lightnin.qc:144
 void ltrail_relay (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_relay);
+	QCPP_FN (ltrail_relay);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
@@ -223,8 +217,7 @@ Default is 0.3 seconds.
 // rogue_lightnin.qc:170
 void ltrail_end (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_end);
+	QCPP_FN (ltrail_end);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))

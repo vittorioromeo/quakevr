@@ -130,8 +130,7 @@ float VR_AGDD_Method (float c)
 // vr_armedgrunt_dualdisarm_test.qc:31
 float VR_AGDD_Kind (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_Kind);
+	QCPP_FN (VR_AGDD_Kind);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	// (vr_agrunt_test_kind asked for a kind past the ones this test goes through: that one alone)
 	if (qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind) > 3.0f)
@@ -248,8 +247,7 @@ float VR_AGDD_Wid (float c)
 // vr_armedgrunt_dualdisarm_test.qc:52
 void VR_AGDD_One (Ent g_, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_One);
+	QCPP_FN (VR_AGDD_One);
 	float ternary;
 	if ((E (p)->owner != g_) || QCPP_SNE (E (p)->classname, qstr::vr_ag_weapon))
 	{
@@ -286,8 +284,7 @@ void VR_AGDD_One (Ent g_, Ent p)
 // vr_armedgrunt_dualdisarm_test.qc:78
 void VR_AGDD_Watch (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_Watch);
+	QCPP_FN (VR_AGDD_Watch);
 	float t0 = F (87704); // (read before written on a path: the VM's slot)
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
 	int a = E (g_)->vr_ag_prop.ofs ();
@@ -339,8 +336,7 @@ void VR_AGDD_Watch (Ent g_)
 // vr_armedgrunt_dualdisarm_test.qc:106
 void VR_AGDD_Phase (Str what, float ok)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_Phase);
+	QCPP_FN (VR_AGDD_Phase);
 	int ternary;
 	float t0 = qc::VR_AGDD_Kind (G->vr_agdd_case);
 	int t90 = qc::VR_AGT_Name (qc::VR_AGDD_Wid (G->vr_agdd_case)).id ();
@@ -366,8 +362,7 @@ void VR_AGDD_Phase (Str what, float ok)
 // vr_armedgrunt_dualdisarm_test.qc:118
 void VR_AGDD_Knock (Ent g_, float left)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_Knock);
+	QCPP_FN (VR_AGDD_Knock);
 	int t1 = I (87717); // (read before written on a path: the VM's slot)
 	int t0 = E (g_)->vr_ag_prop2.ofs ();
 	if (t0)
@@ -386,8 +381,7 @@ void VR_AGDD_Knock (Ent g_, float left)
 // vr_armedgrunt_dualdisarm_test.qc:128
 void VR_AGDD_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGDD_Frame);
+	QCPP_FN (VR_AGDD_Frame);
 	float t2 = F (87718); // (read before written on a path: the VM's slot)
 	float t0;
 	int pl = G->vr_agt_player.ofs ();

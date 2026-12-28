@@ -204,7 +204,6 @@ constexpr game::StrImm vr_mg3_btest {52671}; // "vr_mg3_btest"
 constexpr game::StrImm your_touch_it_dies {63574}; // "your touch: it dies"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -216,8 +215,7 @@ namespace qc
 // vr_mg3_bestiary_test.qc:31
 void MG3_BT_Total ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Total);
+	QCPP_FN (MG3_BT_Total);
 	bi::sprintf (qstr::mg3btest_total_g_g_nl, G->vr_test_pass, G->vr_test_fail);
 	bi::dprint (Str (QI (F (OFS_RETURN))));
 	G->mg3bt_step = 0.0f;
@@ -226,8 +224,7 @@ void MG3_BT_Total ()
 // vr_mg3_bestiary_test.qc:38
 Ent MG3_BT_Spawn (Ent p, float xChoice, float xDist, float xSide, float xUp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Spawn);
+	QCPP_FN (MG3_BT_Spawn);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
 	glm::vec3 v0 = E (p)->origin + (G->v_forward * xDist);
 	v0 = v0 + (G->v_right * xSide);
@@ -237,8 +234,7 @@ Ent MG3_BT_Spawn (Ent p, float xChoice, float xDist, float xSide, float xUp)
 // vr_mg3_bestiary_test.qc:45
 float MG3_BT_Count (Str xClass)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Count);
+	QCPP_FN (MG3_BT_Count);
 	float alive = 0.0f;
 	G->mg3bt_n2 = 0.0f;
 	int e = bi::find (G->world, fld::classname, xClass).ofs ();
@@ -260,16 +256,14 @@ float MG3_BT_Count (Str xClass)
 // vr_mg3_bestiary_test.qc:58
 void MG3_BT_TargetUse ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_TargetUse);
+	QCPP_FN (MG3_BT_TargetUse);
 	G->mg3bt_used = G->mg3bt_used + 1.0f;
 }
 
 // vr_mg3_bestiary_test.qc:60
 Ent MG3_BT_Target ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Target);
+	QCPP_FN (MG3_BT_Target);
 	int t = bi::find (G->world, fld::targetname, qstr::mg3bt_target).ofs ();
 	if (!t)
 	{
@@ -283,8 +277,7 @@ Ent MG3_BT_Target ()
 // vr_mg3_bestiary_test.qc:68
 float MG3_BT_KillSpawns (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_KillSpawns);
+	QCPP_FN (MG3_BT_KillSpawns);
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::monster_tarbaby).ofs ();
 	while (frame.turn () && e)
@@ -302,8 +295,7 @@ float MG3_BT_KillSpawns (Ent p)
 // vr_mg3_bestiary_test.qc:80
 void MG3_BT_Report ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Report);
+	QCPP_FN (MG3_BT_Report);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
 	float t90 = qc::MG3_Orb_Available ();
 	bi::dprint (bi::sprintf (qstr::mg3btest_report_map_s_campaign_g, G->mapname, t0, t90));
@@ -349,8 +341,7 @@ void MG3_BT_Report ()
 // vr_mg3_bestiary_test.qc:100
 void MG3_BT_Wake (Ent m, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Wake);
+	QCPP_FN (MG3_BT_Wake);
 	const SelfScope selfScope (m);
 	game::self ().set (&qfields::enemy, p);
 	qc::FoundTarget (game::self ());
@@ -499,8 +490,7 @@ void MG3_BT_OrbStep ()
 // vr_mg3_bestiary_test.qc:193
 void MG3_BT_GhostSlimeStep ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_GhostSlimeStep);
+	QCPP_FN (MG3_BT_GhostSlimeStep);
 	float t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int oldself = G->self.ofs ();
@@ -698,8 +688,7 @@ void MG3_BT_GhostSlimeStep ()
 // vr_mg3_bestiary_test.qc:332
 void MG3_BT_MapSacrifices ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_MapSacrifices);
+	QCPP_FN (MG3_BT_MapSacrifices);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int oldself = G->self.ofs ();
 	qc::VR_Test_Begin (qstr::mg3btest);
@@ -743,8 +732,7 @@ void MG3_BT_MapSacrifices ()
 // vr_mg3_bestiary_test.qc:364
 float MG3_BT_LavaBalls (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_LavaBalls);
+	QCPP_FN (MG3_BT_LavaBalls);
 	float n = 0.0f;
 	int b = bi::find (G->world, fld::classname, qstr::lavaman_ball).ofs ();
 	while (frame.turn () && b)
@@ -929,8 +917,7 @@ void MG3_BT_LavaStep ()
 // vr_mg3_bestiary_test.qc:478
 void MG3_BT_MapLavaStep ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_MapLavaStep);
+	QCPP_FN (MG3_BT_MapLavaStep);
 	[[maybe_unused]] float dead;
 	float t0;
 	int e;
@@ -1026,8 +1013,7 @@ void MG3_BT_MapLavaStep ()
 // vr_mg3_bestiary_test.qc:541
 void MG3_BT_SuperShamblerStep ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_SuperShamblerStep);
+	QCPP_FN (MG3_BT_SuperShamblerStep);
 	float t0;
 	int t1;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -1141,8 +1127,7 @@ void MG3_BT_SuperShamblerStep ()
 // vr_mg3_bestiary_test.qc:613
 void MG3_BT_MapSuperShambler (float xPart)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_MapSuperShambler);
+	QCPP_FN (MG3_BT_MapSuperShambler);
 	float t0 = F (77505); // (read before written on a path: the VM's slot)
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	qc::VR_Test_Begin (qstr::mg3btest);
@@ -1215,8 +1200,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 // vr_mg3_bestiary_test.qc:647
 float MG3_BT_Backpacks ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Backpacks);
+	QCPP_FN (MG3_BT_Backpacks);
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::model, qstr::progs_backpack_mdl).ofs ();
 	while (frame.turn () && e)
@@ -1230,8 +1214,7 @@ float MG3_BT_Backpacks ()
 // vr_mg3_bestiary_test.qc:657
 float MG3_BT_Flinches (Ent m, float n, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Flinches);
+	QCPP_FN (MG3_BT_Flinches);
 	int oldself = G->self.ofs ();
 	float flinched = 0.0f;
 	G->self = m;
@@ -1255,8 +1238,7 @@ float MG3_BT_Flinches (Ent m, float n, float xDamage)
 // vr_mg3_bestiary_test.qc:677
 void MG3_BT_StockStep ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_StockStep);
+	QCPP_FN (MG3_BT_StockStep);
 	float t0;
 	int ternary_77514;
 	int t1 = I (86387); // (read before written on a path: the VM's slot)
@@ -1503,8 +1485,7 @@ void MG3_BT_StockStep ()
 // vr_mg3_bestiary_test.qc:824
 void MG3_BestiaryTestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BestiaryTestFrame);
+	QCPP_FN (MG3_BestiaryTestFrame);
 	if (G->mg3bt_step && (G->time >= G->mg3bt_next))
 	{
 		int os = G->self.ofs ();

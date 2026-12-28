@@ -73,8 +73,7 @@ namespace qc
 // ad/ad_mon_tarbaby.qc:30
 void ad_tbaby_standframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_standframe);
+	QCPP_FN (ad_tbaby_standframe);
 	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
 		qc::ad_tbaby_finaldeath ();
@@ -118,8 +117,7 @@ void ad_tbaby_stand1 ()
 // ad/ad_mon_tarbaby.qc:58
 void ad_tbaby_walkframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_walkframe);
+	QCPP_FN (ad_tbaby_walkframe);
 	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
 		qc::ad_tbaby_finaldeath ();
@@ -159,8 +157,7 @@ void ad_tbaby_walk1 ()
 // ad/ad_mon_tarbaby.qc:83
 void ad_tbaby_runframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_runframe);
+	QCPP_FN (ad_tbaby_runframe);
 	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
 		qc::ad_tbaby_finaldeath ();
@@ -196,8 +193,7 @@ void ad_tbaby_run1 ()
 // ad/ad_mon_tarbaby.qc:106
 void ad_Tar_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Tar_JumpTouch);
+	QCPP_FN (ad_Tar_JumpTouch);
 	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
 		qc::ad_tbaby_finaldeath ();
@@ -304,8 +300,7 @@ static void ad_tbaby_jump5_act (Ent self)
 // ad/ad_mon_tarbaby.qc:185
 void ad_tbaby_pain (Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_pain);
+	QCPP_FN (ad_tbaby_pain);
 	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
 		qc::ad_tbaby_finaldeath ();
@@ -321,8 +316,7 @@ void ad_tbaby_pain (Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_tarbaby.qc:200
 void ad_tbaby_finished (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_finished);
+	QCPP_FN (ad_tbaby_finished);
 	if (self->healamount > 0.0f)
 	{
 		qc::ad_DropHealthpack (self);
@@ -333,8 +327,7 @@ void ad_tbaby_finished (Ent self)
 // ad/ad_mon_tarbaby.qc:210
 void ad_tbaby_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_explode);
+	QCPP_FN (ad_tbaby_explode);
 	game::self ().set (&qfields::deadflag, qk::ad_DEAD_FINISHED);
 	qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, qk::ad_DAMAGEALL);
 	qc::sound (G->self, qk::CHAN_BODY, game::Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
@@ -361,8 +354,7 @@ void ad_tbaby_explode ()
 // ad/ad_mon_tarbaby.qc:236
 void ad_tbaby_die1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_die1);
+	QCPP_FN (ad_tbaby_die1);
 	self.set (&qfields::deadflag, qk::ad_DEAD_EXPLODE);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.frame = $exp;
@@ -374,8 +366,7 @@ void ad_tbaby_die1 (Ent self)
 // ad/ad_mon_tarbaby.qc:250
 void ad_tbaby_finaldeath ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_finaldeath);
+	QCPP_FN (ad_tbaby_finaldeath);
 	if (E (G->self)->deadflag == qk::DEAD_DEAD)
 	{
 		qc::ad_tbaby_die1 (game::self ());
@@ -392,8 +383,7 @@ void ad_tbaby_finaldeath ()
 // ad/ad_mon_tarbaby.qc:262
 void ad_tbaby_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tbaby_die);
+	QCPP_FN (ad_tbaby_die);
 	qc::ad_monster_death_precheck ();
 	qc::ad_tbaby_finaldeath ();
 }
@@ -401,8 +391,7 @@ void ad_tbaby_die ()
 // ad/ad_mon_tarbaby.qc:273
 void ad_monster_tarbaby ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_tarbaby);
+	QCPP_FN (ad_monster_tarbaby);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;

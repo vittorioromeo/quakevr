@@ -20,7 +20,6 @@ constexpr int bobbingwater_think = 7115;
 constexpr int func_bobbingwater = 7116;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -30,8 +29,7 @@ namespace qc
 // hip_water.qc:9
 void bobbingwater_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bobbingwater_think);
+	QCPP_FN (bobbingwater_think);
 	glm::vec3 ang;
 	self.set (&qfields::count, self->count + (self->speed * (G->time - self->ltime)));
 	if (self->count > 360.0f)
@@ -58,8 +56,7 @@ is the depth of the brush.
 // hip_water.qc:35
 void func_bobbingwater (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_bobbingwater);
+	QCPP_FN (func_bobbingwater);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	self.set (&qfields::solid, qk::SOLID_NOT);

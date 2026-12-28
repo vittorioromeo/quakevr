@@ -185,7 +185,6 @@ constexpr game::StrImm progs_mon_dog_mdl {68701}; // "progs/mon_dog.mdl"
 constexpr game::StrImm was_mauled_by_a_rottweiler_nl {56658}; // " was mauled by a Rottweiler\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -275,8 +274,7 @@ static void ad_dog_walkb1_act (Ent)
 // ad/ad_mon_dog.qc:168
 void ad_dog_bite ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_bite);
+	QCPP_FN (ad_dog_bite);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -320,8 +318,7 @@ void ad_dog_bite ()
 // ad/ad_mon_dog.qc:209
 void ad_Dog_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Dog_JumpTouch);
+	QCPP_FN (ad_Dog_JumpTouch);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -407,8 +404,7 @@ static void ad_dog_leap6_act (Ent self)
 // ad/ad_mon_dog.qc:309
 void ad_dog_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_pain);
+	QCPP_FN (ad_dog_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -431,8 +427,7 @@ void ad_dog_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_dog.qc:353
 void ad_dog_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die);
+	QCPP_FN (ad_dog_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -449,8 +444,7 @@ void ad_dog_die ()
 // ad/ad_mon_dog.qc:370
 void ad_monster_dog ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_dog);
+	QCPP_FN (ad_monster_dog);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;

@@ -41,7 +41,6 @@ constexpr game::StrImm staggering {59348}; // "staggering"
 constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 constexpr float kCorrNear = 8.0f; // deg: its aim's correction learns fully while its gun is this near its target,
@@ -60,8 +59,7 @@ RagFireStats& ragfireStats ()
 // vr_armedgrunt_ragfire.qc:36
 float VR_AG_RagFireGun (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_RagFireGun);
+	QCPP_FN (VR_AG_RagFireGun);
 	float t1 = F (87330); // (read before written on a path: the VM's slot)
 	float wid, t0;
 	int inst;
@@ -129,8 +127,7 @@ float VR_AG_RagFireTime (Ent g_)
 // shot after it became a ragdoll, one pause on.
 float VR_AG_RagFireInterval (int g_, int p, float first)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_RagFireInterval);
+	QCPP_FN (VR_AG_RagFireInterval);
 	float fr;
 	float rate = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate)) * RagFirePistol (Ent (p));
 	if (first == 0.0f && qc::VR_AG_FireClass (Ent (p)) == 4.0f && (int)(E (g_)->vr_ag_rf_shots + 1.0f) % 5 != 0)
@@ -240,8 +237,7 @@ void VR_AG_DownWatch (Ent g_)
 // vr_armedgrunt_ragfire.qc:60
 void VR_AG_RagFire (Ent g_, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_RagFire);
+	QCPP_FN (VR_AG_RagFire);
 	glm::vec3 k;
 	int t0 = QI ((E (g_)->vr_ag_prop != p) || (E (g_)->health <= 0.0f) || !bi::isragdoll (g_) || E (g_)->vr_kd_rise);
 	float t12 = E (g_)->vr_ag_tug_pl.bits ();

@@ -47,7 +47,6 @@ constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
 constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -58,8 +57,7 @@ namespace qc
 // vr_mg3_demodog.qc:41
 float MG3_DemoDog_Available ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoDog_Available);
+	QCPP_FN (MG3_DemoDog_Available);
 	// float() MG3_DemoDog_Available = { return fileexists(MG3_DEMODOG_MDL); };
 	return bi::fileexists (Str (G->MG3_DEMODOG_MDL_));
 }
@@ -67,8 +65,7 @@ float MG3_DemoDog_Available ()
 // vr_mg3_demodog.qc:44
 void MG3_DemoDog_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoDog_Precache);
+	QCPP_FN (MG3_DemoDog_Precache);
 	// precache_model(MG3_DEMODOG_MDL);
 	bi::precache_model (Str (G->MG3_DEMODOG_MDL_));
 	bi::precache_model (qstr::progs_grenade_mdl);
@@ -82,8 +79,7 @@ void MG3_DemoDog_Precache ()
 // vr_mg3_demodog.qc:55
 void MG3_DemoGrenadeExplode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoGrenadeExplode);
+	QCPP_FN (MG3_DemoGrenadeExplode);
 	G->vr_mg3_demo_blasts = G->vr_mg3_demo_blasts + 1.0f;
 	if (G->vr_mg3_demo_watch)
 	{
@@ -105,8 +101,7 @@ void MG3_DemoGrenadeExplode ()
 // vr_mg3_demodog.qc:74
 void MG3_DemoGrenadeTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoGrenadeTouch);
+	QCPP_FN (MG3_DemoGrenadeTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		// don't explode on owner
@@ -129,8 +124,7 @@ void MG3_DemoGrenadeTouch ()
 // vr_mg3_demodog.qc:95
 void MG3_DemoDog_Grenade (Ent self, float xUp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoDog_Grenade);
+	QCPP_FN (MG3_DemoDog_Grenade);
 	glm::vec3 v;
 	v.x = 100.0f * qc::crandom ();
 	v.y = 100.0f * qc::crandom ();
@@ -168,8 +162,7 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 // vr_mg3_demodog.qc:131
 void MG3_DemoDog_Die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoDog_Die);
+	QCPP_FN (MG3_DemoDog_Die);
 	qc::MG3_DemoDog_Grenade (self, 0.0f);
 	qc::MG3_DemoDog_Grenade (self, 0.0f);
 	qc::MG3_DemoDog_Grenade (self, 0.0f);
@@ -195,8 +188,7 @@ void MG3_DemoDog_Die (Ent self)
 // vr_mg3_demodog.qc:155
 float MG3_DemoDog_LeapHit ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DemoDog_LeapHit);
+	QCPP_FN (MG3_DemoDog_LeapHit);
 	if (((E (G->self)->vr_mg3_mon != qk::MG3_MON_DEMODOG) || !(float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)) ||
 	    E (G->self)->health <= 0.0f)
 	{
@@ -214,8 +206,7 @@ else it is not there.
 // vr_mg3_demodog.qc:170
 void monster_demodog (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_demodog);
+	QCPP_FN (monster_demodog);
 	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_DemoDog_Available (), qstr::dawn_of_the_machine)))
 	{
 		return;

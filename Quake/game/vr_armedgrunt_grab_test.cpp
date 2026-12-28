@@ -234,8 +234,7 @@ float VR_AGGT_Dual (float c)
 // vr_armedgrunt_grab_test.qc:52
 Str VR_AGGT_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_Name);
+	QCPP_FN (VR_AGGT_Name);
 	int ternary, ternary_77501;
 	if (c == 6.0f)
 	{
@@ -257,8 +256,7 @@ Str VR_AGGT_Name (float c)
 // vr_armedgrunt_grab_test.qc:55
 Str VR_AGGT_StateName (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_StateName);
+	QCPP_FN (VR_AGGT_StateName);
 	int ternary, ternary_77501, ternary_77502;
 	// string(float s) VR_AGGT_StateName = { return s == 0 ? "idle" : s == 1 ? "running" : s == 2 ? "ready" : "striking"; };
 	if (s == 0.0f)
@@ -289,8 +287,7 @@ Str VR_AGGT_StateName (float s)
 // vr_armedgrunt_grab_test.qc:59
 Ent VR_AGGT_Target (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_Target);
+	QCPP_FN (VR_AGGT_Target);
 	int ternary, ternary_77501;
 	if (qc::VR_AGGT_Dual (G->vr_aggt_case) != 0.0f)
 	{
@@ -316,8 +313,7 @@ Ent VR_AGGT_Target (Ent g_)
 // vr_armedgrunt_grab_test.qc:69
 float VR_AGGT_Wanted ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_Wanted);
+	QCPP_FN (VR_AGGT_Wanted);
 	float c = qbi::cvar_hget (G->cvarh_scratch1);
 	float s = qbi::cvar_hget (G->cvarh_scratch2);
 	return ((c <= 0.0f) || (G->vr_aggt_case == (c - 1.0f))) && (s <= 0.0f || G->vr_aggt_state == (s - 1.0f)) &&
@@ -327,8 +323,7 @@ float VR_AGGT_Wanted ()
 // vr_armedgrunt_grab_test.qc:75
 void VR_AGGT_GroupEnd ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_GroupEnd);
+	QCPP_FN (VR_AGGT_GroupEnd);
 	float n = ((((G->vr_aggt_tug + G->vr_aggt_yank) + G->vr_aggt_fast) + G->vr_aggt_off) + G->vr_aggt_knock) +
 	          G->vr_aggt_none;
 	if ((n + G->vr_aggt_nost) <= 0.0f)
@@ -382,8 +377,7 @@ void VR_AGGT_GroupEnd ()
 // vr_armedgrunt_grab_test.qc:109
 float VR_AGGT_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_Next);
+	QCPP_FN (VR_AGGT_Next);
 	int ternary;
 	bool t0;
 	G->vr_aggt_pt = G->vr_aggt_pt + 1.0f;
@@ -429,8 +423,7 @@ float VR_AGGT_Next ()
 // vr_armedgrunt_grab_test.qc:145
 float VR_AGGT_InState (Ent g_, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_InState);
+	QCPP_FN (VR_AGGT_InState);
 	float t1;
 	float t0 = qbi::vlen (
 	    (E (g_)->origin - G->vr_aggt_last) - (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (g_)->origin.z - G->vr_aggt_last.z)));
@@ -463,8 +456,7 @@ float VR_AGGT_InState (Ent g_, Ent p)
 // vr_armedgrunt_grab_test.qc:166
 void VR_AGGT_StepIn (Ent p, Ent g_, Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_StepIn);
+	QCPP_FN (VR_AGGT_StepIn);
 	qc::VR_AG_WeaponLine (w);
 	glm::vec3 pt = G->vr_ag_wa + ((G->vr_ag_wb - G->vr_ag_wa) * (0.0500000007f + (G->vr_aggt_pt * 0.100000001f)));
 	glm::vec3 to = pt - E (p)->origin;
@@ -510,8 +502,7 @@ static float afterNoPress ()
 // vr_armedgrunt_grab_test.qc:194
 void VR_AGGT_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_Run);
+	QCPP_FN (VR_AGGT_Run);
 	float t0, t2;
 	int ternary_77533, ternary_77534;
 	int p = G->vr_agt_player.ofs ();
@@ -900,8 +891,7 @@ void VR_AGGT_Run ()
 // vr_armedgrunt_grab_test.qc:442
 void VR_AGGT_Dual68 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_Dual68);
+	QCPP_FN (VR_AGGT_Dual68);
 	float t4;
 	float t0;
 	int ternary_77525 = I (77525); // (read before written on a path: the VM's slot)
@@ -1070,8 +1060,7 @@ void VR_AGGT_Dual68 ()
 // vr_armedgrunt_grab_test.qc:579
 void VR_AGGT_Saw69 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_Saw69);
+	QCPP_FN (VR_AGGT_Saw69);
 	float t2 = F (87718); // (read before written on a path: the VM's slot)
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
@@ -1169,8 +1158,7 @@ void VR_AGGT_Saw69 ()
 // vr_armedgrunt_grab_test.qc:640
 Str VR_AGGT_Name69 (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_Name69);
+	QCPP_FN (VR_AGGT_Name69);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	if (c == 0.0f)
 	{
@@ -1224,8 +1212,7 @@ Str VR_AGGT_Name69 (float c)
 // vr_armedgrunt_grab_test.qc:646
 void VR_AGGT_Hold69 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_Hold69);
+	QCPP_FN (VR_AGGT_Hold69);
 	float t0, t1;
 	int ternary_77519;
 	int p = G->vr_agt_player.ofs ();
@@ -1366,8 +1353,7 @@ void VR_AGGT_Hold69 ()
 // vr_armedgrunt_grab_test.qc:751
 void VR_AGGT_Frame (float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGT_Frame);
+	QCPP_FN (VR_AGGT_Frame);
 	if ((t == 67.0f) || (t == 209.0f))
 	{
 		G->vr_aggt_which = t == 209.0f;

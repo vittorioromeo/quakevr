@@ -58,8 +58,7 @@ namespace qc
 // vr_flatgate_test.qc:22
 void VR_FGT_To (float s, float frames)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_To);
+	QCPP_FN (VR_FGT_To);
 	G->vr_fgt_s = s;
 	G->vr_fgt_wait = frames;
 	G->vr_fgt_t0 = G->time;
@@ -110,16 +109,14 @@ glm::vec3 VR_FGT_Look (float xCase)
 // vr_flatgate_test.qc:47
 float VR_FGT_AngleOff (float a, float b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_AngleOff);
+	QCPP_FN (VR_FGT_AngleOff);
 	return qbi::fabs (bi::anglemod ((a - b) + 180.0f) - 180.0f);
 }
 
 // vr_flatgate_test.qc:52
 void VR_FGT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_End);
+	QCPP_FN (VR_FGT_End);
 	bi::localcmd (qstr::forward_nl);
 	qc::VR_Test_Verdict ();
 	G->vr_fgt_on = 0.0f;
@@ -129,8 +126,7 @@ void VR_FGT_End ()
 // vr_flatgate_test.qc:60
 void VR_FGT_Walk (game::Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_Walk);
+	QCPP_FN (VR_FGT_Walk);
 	float t0;
 	if (G->vr_fgt_s == 0.0f)
 	{
@@ -221,8 +217,7 @@ void VR_FGT_Walk (game::Ent p)
 // vr_flatgate_test.qc:130
 void VR_FlatGateTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatGateTest_Frame);
+	QCPP_FN (VR_FlatGateTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_flatgate_test);
 	if (!QI (ask))
 	{

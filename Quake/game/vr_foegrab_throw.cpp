@@ -62,7 +62,6 @@ constexpr game::StrImm vr_necksnap_wav {61159}; // "vr/necksnap.wav"
 constexpr game::StrImm vr_shove_wav {54567}; // "vr/shove.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -73,8 +72,7 @@ namespace qc
 // vr_foegrab_throw.qc:16
 float VR_FoeGrab_ThrowMassTier (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_ThrowMassTier);
+	QCPP_FN (VR_FoeGrab_ThrowMassTier);
 	// systhrow (sysauditB Thrown 8): never thrown is the monster's own field, its monster group's Two-Hand Throw
 	// (groups.txt `throw` 0: Vores, Spawns, Wraiths, Machines... ), by mass too; was five classnames here (the
 	// shalrath, super wrath, tarbaby, slime and scourge: all in a never group)
@@ -109,8 +107,7 @@ glm::vec3 VR_FoeGrab_LaunchVel (float xYaw, float xHandSpeed)
 // vr_foegrab_throw.qc:40
 float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier, float xHandSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Throw);
+	QCPP_FN (VR_FoeGrab_Throw);
 	float result;
 	float tier = xTier < 0.0f ? qc::VR_FoeGrab_ThrowMassTier (m) : xTier;
 	float dummy = qc::VR_IsDummy (m);
@@ -186,8 +183,7 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier, float xHandSpeed)
 // vr_foegrab_throw.qc:112
 float VR_FoeGrab_HandOver (Ent self, Ent m, float xHand, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_HandOver);
+	QCPP_FN (VR_FoeGrab_HandOver);
 	if (!qc::VR_Hand_Free (self, xHand, qk::VR_HANDFREE_FOE) || !bi::isragdoll (m))
 	{
 		return 0.0f;
@@ -199,8 +195,7 @@ float VR_FoeGrab_HandOver (Ent self, Ent m, float xHand, float)
 // vr_foegrab_throw.qc:126
 float VR_FoeGrab_Lift (Ent m, float xUp, float xHold)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Lift);
+	QCPP_FN (VR_FoeGrab_Lift);
 	float result;
 	float dummy = qc::VR_IsDummy (m);
 	if (dummy != 0.0f)
@@ -251,8 +246,7 @@ float VR_FoeGrab_Lift (Ent m, float xUp, float xHold)
 // vr_foegrab_throw.qc:165
 float VR_FoeGrab_BreakFree (Ent m, float xDist, float xSound)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_BreakFree);
+	QCPP_FN (VR_FoeGrab_BreakFree);
 	if (qc::VR_Carry_Held (G->self, qk::cVR_OffHand) == m)
 	{
 		qc::VR_Hand_Release (G->self, qk::cVR_OffHand, qstr::throw_);
@@ -296,8 +290,7 @@ float VR_FoeGrab_ShoveKeys (Ent m)
 // vr_foegrab_throw.qc:191
 glm::vec3 VR_FoeGrab_HeadZone (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_HeadZone);
+	QCPP_FN (VR_FoeGrab_HeadZone);
 	glm::vec3 r;
 	if (!QI (qc::VR_Decap_HeadZone (m)))
 	{
@@ -312,8 +305,7 @@ glm::vec3 VR_FoeGrab_HeadZone (Ent m)
 // vr_foegrab_throw.qc:205
 float VR_FoeGrab_HeadLeft (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_HeadLeft);
+	QCPP_FN (VR_FoeGrab_HeadLeft);
 	float ternary;
 	if (qc::VR_Decap_HeadZone (m) != 0.0f)
 	{
@@ -327,8 +319,7 @@ float VR_FoeGrab_HeadLeft (Ent m)
 // vr_foegrab_throw.qc:214
 void VR_FoeGrab_Crack (Ent self, Ent m, float xVolume)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Crack);
+	QCPP_FN (VR_FoeGrab_Crack);
 	if (xVolume <= 0.0f)
 	{
 		return;
@@ -391,8 +382,7 @@ namespace
 // vr_foegrab_throw.qc:235
 float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_NeckSnap);
+	QCPP_FN (VR_FoeGrab_NeckSnap);
 	if (qc::VR_IsDummy (m) != 0.0f)
 	{
 		qc::VR_FoeGrab_Crack (game::self (), m, xVolume);

@@ -59,7 +59,6 @@ constexpr game::StrImm vr_flat_punch_s_nl {59809}; // "vr_flat_punch %s\n"
 constexpr game::StrImm vr_flat_route_probe_nl {59806}; // "vr_flat_route_probe\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -69,8 +68,7 @@ namespace qc
 // vr_embeddual_test.qc:19
 void VR_ED_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Begin);
+	QCPP_FN (VR_ED_Begin);
 	qc::VR_Test_BeginFlags (qstr::embeddual, qk::VR_TEST_LOUD);
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	G->vr_et_on = 52.0f;
@@ -81,8 +79,7 @@ void VR_ED_Begin ()
 // vr_embeddual_test.qc:28
 void VR_ED_Give (Ent self, float xHand, float xWid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Give);
+	QCPP_FN (VR_ED_Give);
 	qc::VRSetEntWeapon (self, xHand, xWid);
 	qc::VRSetEntWeaponFlags (self, xHand, 0.0f);
 	qc::VRSetEntWeaponInst (self, xHand, qc::WeaponInst_New (0.0f));
@@ -92,8 +89,7 @@ void VR_ED_Give (Ent self, float xHand, float xWid)
 // vr_embeddual_test.qc:36
 game::Str VR_ED_HandName (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_HandName);
+	QCPP_FN (VR_ED_HandName);
 	int ternary;
 	if (xHand == qk::cVR_MainHand)
 	{
@@ -107,8 +103,7 @@ game::Str VR_ED_HandName (float xHand)
 // vr_embeddual_test.qc:41
 Ent VR_ED_Blade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Blade);
+	QCPP_FN (VR_ED_Blade);
 	float ternary;
 	int ternary_77500, ternary_77501;
 	if (G->vr_ed_hand == 0.0f)
@@ -139,8 +134,7 @@ Ent VR_ED_Blade (Ent self)
 // vr_embeddual_test.qc:46
 float VR_ED_Bit (float xBit)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Bit);
+	QCPP_FN (VR_ED_Bit);
 	float ternary;
 	if ((float)((int)G->vr_ed_bits & (int)xBit) != 0.0f)
 	{
@@ -154,8 +148,7 @@ float VR_ED_Bit (float xBit)
 // vr_embeddual_test.qc:51
 void VR_ED_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Next);
+	QCPP_FN (VR_ED_Next);
 	bi::localcmd (qstr::vr_flat_aim_0_nl);
 	qc::VR_ET_Clean ();
 	G->vr_et_case = G->vr_et_case + 1.0f;
@@ -165,8 +158,7 @@ void VR_ED_Next ()
 // vr_embeddual_test.qc:59
 void VR_ED_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ED_Step);
+	QCPP_FN (VR_ED_Step);
 	float t25;
 	float t4, t14;
 	int p = G->self.ofs ();

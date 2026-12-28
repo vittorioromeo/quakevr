@@ -47,7 +47,6 @@ constexpr game::StrImm weaponinst_test_no_weapon_lying_about {58484}; // "weapon
 constexpr game::StrImm weaponinst_test_the_main_hand_isn {58483}; // "weaponinst test: the main hand isn't empty, or the holste..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -58,8 +57,7 @@ namespace qc
 // vr_weaponinst_test.qc:17
 Str VR_WeaponInst_TestDesc (Ent xInst, float xWid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WeaponInst_TestDesc);
+	QCPP_FN (VR_WeaponInst_TestDesc);
 	if (xWid == WID_FIST)
 	{
 		return qstr::dash;
@@ -70,8 +68,7 @@ Str VR_WeaponInst_TestDesc (Ent xInst, float xWid)
 // vr_weaponinst_test.qc:26
 void VR_WeaponInst_TestList (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WeaponInst_TestList);
+	QCPP_FN (VR_WeaponInst_TestList);
 	float t1 = F (83820); // (read before written on a path: the VM's slot)
 	float t0;
 	int t2 = I (83821); // (read before written on a path: the VM's slot)
@@ -140,8 +137,7 @@ void VR_WeaponInst_TestList (Ent self)
 // vr_weaponinst_test.qc:65
 void VR_WeaponInst_Test ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WeaponInst_Test);
+	QCPP_FN (VR_WeaponInst_Test);
 	float t9;
 	float step = qbi::cvar_hget (G->cvarh_vr_test_weaponinst);
 	float slot = qbi::cvar_hget (G->cvarh_vr_test_weaponinst_slot);

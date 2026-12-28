@@ -199,7 +199,6 @@ constexpr game::StrImm was_blasted_by_an_enforcer_nl {56598}; // " was blasted b
 constexpr game::StrImm was_destroyed_by_a_defender_nl {68770}; // " was destroyed by a Defender\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -210,8 +209,7 @@ namespace qc
 // ad/ad_mon_enforcer.qc:80
 void ad_enforcer_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_enforcer_fire);
+	QCPP_FN (ad_enforcer_fire);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_enforcer_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -238,8 +236,7 @@ void ad_enforcer_fire (Ent self)
 // ad/ad_mon_enforcer.qc:118
 void ad_defender_ssg ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_defender_ssg);
+	QCPP_FN (ad_defender_ssg);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_defender_ssg), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -315,8 +312,7 @@ static void ad_def_atkgl6_act (Ent self)
 // ad/ad_mon_enforcer.qc:176
 void ad_eliminator_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eliminator_fire);
+	QCPP_FN (ad_eliminator_fire);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eliminator_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -343,8 +339,7 @@ void ad_eliminator_fire (Ent self)
 // ad/ad_mon_enforcer.qc:257
 void ad_enf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_enf_pain);
+	QCPP_FN (ad_enf_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -416,8 +411,7 @@ static void ad_enf_fdie3_act (Ent)
 // ad/ad_mon_enforcer.qc:320
 void ad_enf_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_enf_die);
+	QCPP_FN (ad_enf_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -434,8 +428,7 @@ void ad_enf_die ()
 // ad/ad_mon_enforcer.qc:336
 void ad_monster_base_enforcer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_base_enforcer);
+	QCPP_FN (ad_monster_base_enforcer);
 	const Ent self = game::self ();
 	self.set (&qfields::mdl, qstr::progs_mon_enforcer_mdl);
 	self.set (&qfields::ad_headmdl, qstr::progs_h_enforcer_mdl);
@@ -495,8 +488,7 @@ void ad_monster_base_enforcer ()
 // ad/ad_mon_enforcer.qc:382
 void ad_monster_enforcer ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_enforcer);
+	QCPP_FN (ad_monster_enforcer);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -550,8 +542,7 @@ void ad_monster_enforcer ()
 // ad/ad_mon_enforcer.qc:427
 void ad_monster_defender ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_defender);
+	QCPP_FN (ad_monster_defender);
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
@@ -604,8 +595,7 @@ void ad_monster_defender ()
 // ad/ad_mon_enforcer.qc:471
 void ad_monster_eliminator ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_eliminator);
+	QCPP_FN (ad_monster_eliminator);
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;

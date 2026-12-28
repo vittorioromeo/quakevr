@@ -51,8 +51,7 @@ namespace qc
 // vr_dmloose.qc:16
 float VR_DMLoose_GibCounts (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMLoose_GibCounts);
+	QCPP_FN (VR_DMLoose_GibCounts);
 	return !(float)((int)E (g_)->flags & (int)qk::FL_CLIENT) && QCPP_SNE (E (g_)->classname, qstr::bodyque) &&
 	       !E (g_)->vr_sgib && QCPP_SNE (E (g_)->classname, qstr::vr_limb) && (E (g_)->carry_player == G->world) &&
 	       (E (g_)->vr_skewer_p == G->world) && (E (g_)->fg_state == 0.0f);
@@ -61,8 +60,7 @@ float VR_DMLoose_GibCounts (Ent g_)
 // vr_dmloose.qc:23
 float VR_DMLoose_WeaponCounts (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMLoose_WeaponCounts);
+	QCPP_FN (VR_DMLoose_WeaponCounts);
 	float t1 = F (81780); // (read before written on a path: the VM's slot)
 	int t0 = QI (E (w)->carry_player == G->world);
 	if (t0)
@@ -81,8 +79,7 @@ float VR_DMLoose_WeaponCounts (Ent w)
 // vr_dmloose.qc:32
 Ent VR_DMLoose_Chain (float kind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMLoose_Chain);
+	QCPP_FN (VR_DMLoose_Chain);
 	float t0;
 	int ternary, ternary_77505;
 	int first = G->world.ofs ();
@@ -142,8 +139,7 @@ float VR_DMLoose_Age (Ent e, float kind)
 // vr_dmloose.qc:59
 void VR_DMLoose_Cap (float kind, float most)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMLoose_Cap);
+	QCPP_FN (VR_DMLoose_Cap);
 	float t1 = F (77507); // (read before written on a path: the VM's slot)
 	int first = qc::VR_DMLoose_Chain (kind).ofs ();
 	while (frame.turn () && QF (first) && (G->vr_dml_count > most))
@@ -196,8 +192,7 @@ void VR_DMLoose_Cap (float kind, float most)
 // vr_dmloose.qc:97
 void VR_DMLoose_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMLoose_Frame);
+	QCPP_FN (VR_DMLoose_Frame);
 	if ((!G->deathmatch) || G->vr_dml_test_off)
 	{
 		return;
@@ -217,8 +212,7 @@ void VR_DMLoose_Frame ()
 // vr_dmloose.qc:127
 float VR_GoreTrim_Counts (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GoreTrim_Counts);
+	QCPP_FN (VR_GoreTrim_Counts);
 	return !(float)((int)E (g_)->flags & (int)qk::FL_CLIENT) && QCPP_SNE (E (g_)->classname, qstr::bodyque) &&
 	       !E (g_)->vr_sgib && (E (g_)->carry_player == G->world) && (E (g_)->vr_skewer_p == G->world) &&
 	       (E (g_)->fg_state == 0.0f);
@@ -227,8 +221,7 @@ float VR_GoreTrim_Counts (Ent g_)
 // vr_dmloose.qc:134
 float VR_GoreTrim_Dist (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GoreTrim_Dist);
+	QCPP_FN (VR_GoreTrim_Dist);
 	float best = 999999.0f;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && p)
@@ -242,8 +235,7 @@ float VR_GoreTrim_Dist (Ent g_)
 // vr_dmloose.qc:144
 void VR_GoreTrim_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GoreTrim_Frame);
+	QCPP_FN (VR_GoreTrim_Frame);
 	float most = qbi::floor (qbi::cvar_hget (G->cvarh_vr_gore_trim_max));
 	float t1 = G->time < G->vr_gtrim_next;
 	if ((G->deathmatch || (most <= 0.0f)) || t1)

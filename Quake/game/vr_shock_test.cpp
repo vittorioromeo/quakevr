@@ -37,7 +37,6 @@ constexpr game::StrImm shockhittest_target_s_at_v_alive {58691}; // "shockhittes
 constexpr game::StrImm vr_shock_hit_test {53084}; // "vr_shock_hit_test"
 constexpr game::StrImm whole_from_the_last_bolt_g {58690}; // " (whole from the last bolt %g, %g s ago) carried=%g\n"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -48,8 +47,7 @@ namespace qc
 // vr_shock_test.qc:10
 void VR_Shock_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shock_TestFrame);
+	QCPP_FN (VR_Shock_TestFrame);
 	float ternary;
 	float damage = qbi::cvar_hget (G->cvarh_vr_shock_hit_test);
 	if (!QI (damage))

@@ -85,8 +85,7 @@ namespace qc
 // vr_arena_director.qc:62
 float VR_ARENA_DirOn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirOn);
+	QCPP_FN (VR_ARENA_DirOn);
 	// float() VR_ARENA_DirOn = { return ar_dir && ar_preset_n <= 0; }
 	return G->ar_dir && (G->ar_preset_n <= 0.0f);
 }
@@ -94,8 +93,7 @@ float VR_ARENA_DirOn ()
 // vr_arena_director.qc:66
 void VR_ARENA_DirStart ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirStart);
+	QCPP_FN (VR_ARENA_DirStart);
 	G->ar_dir = 0.0f;
 	if ((qbi::cvar_hget (G->cvarh_vr_arena_director) == 0.0f) || (G->ar_preset_n > 0.0f))
 	{
@@ -161,8 +159,7 @@ void VR_ARENA_DirStart ()
 // vr_arena_director.qc:110
 float VR_ARENA_DirMask (float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirMask);
+	QCPP_FN (VR_ARENA_DirMask);
 	float mask = 3.0f;
 	float need = qc::clamp (n, 2.0f, 10.0f) - 2.0f;
 	float i = 2.0f;
@@ -189,8 +186,7 @@ void VR_ARENA_DirAsk (float xWave)
 // vr_arena_director.qc:127
 void VR_ARENA_DirPlan (float xWave)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirPlan);
+	QCPP_FN (VR_ARENA_DirPlan);
 	float t91;
 	float t0;
 	// (a run row's gun and the plates: their own stream)
@@ -247,8 +243,7 @@ void VR_ARENA_DirPlan (float xWave)
 // vr_arena_director.qc:161
 game::Str VR_ARENA_DirTheme (float xWave)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirTheme);
+	QCPP_FN (VR_ARENA_DirTheme);
 	if (!qc::VR_ARENA_DirOn () || qbi::cvar_hget (G->cvarh_vr_arena_theme_banner) == 0.0f)
 	{
 		return qstr::empty;
@@ -260,8 +255,7 @@ game::Str VR_ARENA_DirTheme (float xWave)
 // vr_arena_director.qc:169
 void VR_ARENA_DirWaveStart ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirWaveStart);
+	QCPP_FN (VR_ARENA_DirWaveStart);
 	// ar_pool = clamp(cvar_hget(cvarh_vr_arena_alive_cap), 1, AR_PLAN_MAX); // (a safety cap, not the pacing)
 	// (each further player: more of them -- vr_arena_coop.cpp)
 	float t0 = qc::clamp (qbi::cvar_hget (G->cvarh_vr_arena_alive_cap), 1.0f, 40.0f);
@@ -283,8 +277,7 @@ void VR_ARENA_DirWaveStart ()
 // vr_arena_director.qc:186
 float VR_ARENA_DirThreatUp ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirThreatUp);
+	QCPP_FN (VR_ARENA_DirThreatUp);
 	float up = 0.0f;
 	int e = bi::findflags (G->world, fld::ar_slot, G->ar_wave).ofs ();
 	while (frame.turn () && e)
@@ -301,8 +294,7 @@ float VR_ARENA_DirThreatUp ()
 // vr_arena_director.qc:199
 float VR_ARENA_DirStretch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirStretch);
+	QCPP_FN (VR_ARENA_DirStretch);
 	float t0 = qc::VR_ARENA_DirThreatUp ();
 	float share = t0 / qbi::max_ (1.0f, G->ar_dir_threat);
 	float s = 1.0f + (bi::arenadirget (1.0f, 0.0f, qk::AR_DW_STRETCH) * share);
@@ -316,8 +308,7 @@ float VR_ARENA_DirStretch ()
 // vr_arena_director.qc:210
 void VR_ARENA_DirGroupDone (float xN)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirGroupDone);
+	QCPP_FN (VR_ARENA_DirGroupDone);
 	G->ar_dir_last = G->time;
 	F (OFS_PARM0) = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_GAP);
 	F (OFS_PARM1) = qk::AR_TICK;
@@ -338,8 +329,7 @@ void VR_ARENA_DirGroupDone (float xN)
 // vr_arena_director.qc:225
 float VR_ARENA_DirSector (glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirSector);
+	QCPP_FN (VR_ARENA_DirSector);
 	if (!QI (G->ar_dir_spread))
 	{
 		return 1.0f;
@@ -375,8 +365,7 @@ float VR_ARENA_DirSector (glm::vec3 xAt)
 // vr_arena_director.qc:242
 float VR_ARENA_DirSameGroup (float i, float xBoss, float xSurge)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirSameGroup);
+	QCPP_FN (VR_ARENA_DirSameGroup);
 	if (xBoss != 0.0f)
 	{
 		return float (game::at (G->ar_plan_boss, i) > 0.0f);
@@ -387,8 +376,7 @@ float VR_ARENA_DirSameGroup (float i, float xBoss, float xSurge)
 // vr_arena_director.qc:249
 float VR_ARENA_DirCadence (float xAlive)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirCadence);
+	QCPP_FN (VR_ARENA_DirCadence);
 	float t0;
 	if (G->ar_plan_left <= 0.0f)
 	{
@@ -525,8 +513,7 @@ float VR_ARENA_DirCadence (float xAlive)
 // vr_arena_director.qc:325
 float VR_ARENA_DirWorth (Ent xFoe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirWorth);
+	QCPP_FN (VR_ARENA_DirWorth);
 	float t1 = F (77503); // (read before written on a path: the VM's slot)
 	float t90 = qc::VR_ARENA_Opt_ScoreKill ();
 	float worth = qc::VR_ARENA_SkillWorth ((t90 * E (xFoe)->ar_cost) / 8.0f);
@@ -550,8 +537,7 @@ float VR_ARENA_DirWorth (Ent xFoe)
 // vr_arena_director.qc:340
 game::Str VR_ARENA_DirClearLine ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirClearLine);
+	QCPP_FN (VR_ARENA_DirClearLine);
 	if (!qc::VR_ARENA_DirOn () || (G->ar_dir_quick <= 0.0f))
 	{
 		return qstr::empty;
@@ -620,8 +606,7 @@ float VR_ARENA_DirDropWhat (float xCode)
 // vr_arena_director.qc:362
 void VR_ARENA_DirDrops (float xWave)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DirDrops);
+	QCPP_FN (VR_ARENA_DirDrops);
 	// (the living player in most need, by health and by health and armour against the wave's start)
 	float t0 = qc::VR_ARENA_LowestHealth (0.0f);
 	float hp = t0 > 0.0f ? qc::clamp (t0 / 100.0f, 0.0f, 1.0f) : 0.5f;

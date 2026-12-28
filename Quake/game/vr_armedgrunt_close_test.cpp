@@ -130,8 +130,7 @@ float VR_AGCT_Share (float i)
 // vr_armedgrunt_close_test.qc:21
 float VR_AGCT_Speed (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCT_Speed);
+	QCPP_FN (VR_AGCT_Speed);
 	float ternary, ternary_77501;
 	// float(float i) VR_AGCT_Speed = { return i == 4 ? 3.5 : i == VR_AGCT_FIST ? 4.5 : 0.8; };
 	if (i == 4.0f)
@@ -160,8 +159,7 @@ float VR_AGCT_RunUp (bool fist)
 // vr_armedgrunt_close_test.qc:23
 Str VR_AGCT_Name (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCT_Name);
+	QCPP_FN (VR_AGCT_Name);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	if (i == 0.0f)
 	{
@@ -207,8 +205,7 @@ Str VR_AGCT_Name (float i)
 // vr_armedgrunt_close_test.qc:31
 glm::vec3 VR_AGCT_Point (Ent g_, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCT_Point);
+	QCPP_FN (VR_AGCT_Point);
 	glm::vec3 ternary;
 	int w = E (g_)->vr_ag_prop.ofs ();
 	qc::VR_AG_WeaponLine (Ent (w));
@@ -232,8 +229,7 @@ glm::vec3 VR_AGCT_Point (Ent g_, float i)
 // vr_armedgrunt_close_test.qc:44
 void VR_AGCT_Grab ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCT_Grab);
+	QCPP_FN (VR_AGCT_Grab);
 	float t0;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
@@ -425,8 +421,7 @@ void VR_AGCT_Grab ()
 // vr_armedgrunt_close_test.qc:214
 void VR_AGCT_Lying ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCT_Lying);
+	QCPP_FN (VR_AGCT_Lying);
 	float t0;
 	int ternary;
 	int p = G->vr_agt_player.ofs ();

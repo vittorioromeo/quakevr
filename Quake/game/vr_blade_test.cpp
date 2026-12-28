@@ -27,7 +27,6 @@ constexpr game::StrImm bladedump_s_no_line_thing_g {61120}; // "bladedump: %s: n
 constexpr game::StrImm bladedump_s_pt_g_f_2f {61122}; // "bladedump: %s pt %g f %.2f %v\n"
 constexpr game::StrImm bladedump_s_thing_g_bend_g {61121}; // "bladedump: %s thing %g bend %g len %.4f near %v far %v\n"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -37,8 +36,7 @@ namespace qc
 // vr_blade_test.qc:10
 glm::vec3 VR_BladeDump_Local (game::Ent p, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BladeDump_Local);
+	QCPP_FN (VR_BladeDump_Local);
 	glm::vec3 ternary, r;
 	// makevectors(VRGetEntHandRot(p, cVR_MainHand));
 	bi::makevectors ((E (p)->handrot * 1.0f) + (E (p)->offhandrot * 0.0f));
@@ -61,8 +59,7 @@ glm::vec3 VR_BladeDump_Local (game::Ent p, glm::vec3 xAt)
 // vr_blade_test.qc:22
 void VR_BladeDump (game::Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BladeDump);
+	QCPP_FN (VR_BladeDump);
 	int was = G->self.ofs ();
 	G->self = p;
 	float thing = qc::VR_Melee_Thing (p, qk::cVR_MainHand);

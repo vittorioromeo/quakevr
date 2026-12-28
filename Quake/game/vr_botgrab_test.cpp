@@ -47,7 +47,6 @@ constexpr game::StrImm vr_player_disarm_grab {52783}; // "vr_player_disarm_grab"
 constexpr game::StrImm vr_player_disarm_pvp {52787}; // "vr_player_disarm_pvp"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -58,8 +57,7 @@ namespace qc
 // vr_botgrab_test.qc:27
 float VR_BG_Find ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BG_Find);
+	QCPP_FN (VR_BG_Find);
 	G->vr_dmt_human = G->world;
 	G->vr_bg_victim = G->world;
 	float who = qbi::cvar_hget (G->cvarh_vr_dm_test_who);
@@ -93,8 +91,7 @@ float VR_BG_Find ()
 // vr_botgrab_test.qc:45
 void VR_BG_Hold ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BG_Hold);
+	QCPP_FN (VR_BG_Hold);
 	int v = G->vr_bg_victim.ofs ();
 	if ((G->vr_bg_n <= 1.0f) && !qc::VR_BT_Place (64.0f, 8.0f))
 	{
@@ -131,8 +128,7 @@ void VR_BG_Hold ()
 // vr_botgrab_test.qc:72
 void VR_BG_Grab (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BG_Grab);
+	QCPP_FN (VR_BG_Grab);
 	glm::vec3 at;
 	int him = G->vr_dmt_human.ofs ();
 	int v = G->vr_bg_victim.ofs ();
@@ -210,8 +206,7 @@ void VR_BG_Grab (float ask)
 // vr_botgrab_test.qc:127
 void VR_BG_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BG_End);
+	QCPP_FN (VR_BG_End);
 	float t0 = F (87625); // (read before written on a path: the VM's slot)
 	if (G->vr_bg_victim)
 	{
@@ -228,8 +223,7 @@ void VR_BG_End ()
 // vr_botgrab_test.qc:137
 void VR_BG_Run (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BG_Run);
+	QCPP_FN (VR_BG_Run);
 	if (G->vr_bg_on != ask)
 	{
 		G->vr_bg_on = ask;
@@ -304,8 +298,7 @@ void VR_BG_Run (float ask)
 // vr_botgrab_test.qc:196
 void VR_BotGrabTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BotGrabTest_Frame);
+	QCPP_FN (VR_BotGrabTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
 	if (((ask >= 16.0f) && (ask <= 18.0f)) || (ask == 23.0f) || (ask == 24.0f))
 	{

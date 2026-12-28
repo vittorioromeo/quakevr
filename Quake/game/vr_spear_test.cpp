@@ -90,7 +90,6 @@ constexpr game::StrImm vr_knockdown {52552}; // "vr_knockdown"
 constexpr game::StrImm vr_mock_hand_to_absolute_1 {59510}; // "vr_mock_hand_to_absolute 1\n"
 constexpr game::StrImm with_its_head_a_cut_not {59853}; // "with its head: a cut, not the shaft's blunt blow (kind %g..."
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -101,8 +100,7 @@ namespace qc
 // vr_spear_test.qc:29
 float VR_SP_Flags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SP_Flags);
+	QCPP_FN (VR_SP_Flags);
 	// float() VR_SP_Flags = { return VR_ADMelee_Flags(VR_SWORDKIND_SPEAR); };
 	return qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
 }
@@ -110,8 +108,7 @@ float VR_SP_Flags ()
 // vr_spear_test.qc:32
 float VR_SP_InHand (Ent p, float h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SP_InHand);
+	QCPP_FN (VR_SP_InHand);
 	return (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD) &&
 	       (qc::VR_ADMelee_Kind ((E (p)->weaponflags * (h != qk::cVR_OffHand)) +
 	                             (E (p)->weaponflags2 * (h == qk::cVR_OffHand))) == qk::VR_SWORDKIND_SPEAR);
@@ -120,8 +117,7 @@ float VR_SP_InHand (Ent p, float h)
 // vr_spear_test.qc:37
 void VR_SP_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SP_Begin);
+	QCPP_FN (VR_SP_Begin);
 	float ternary;
 	qc::VR_Test_BeginFlags (qstr::embedspear, qk::VR_TEST_LOUD);
 	// (as test 40: a blow's chance of one takes the body from the hand)

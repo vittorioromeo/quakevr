@@ -22,7 +22,6 @@ constexpr game::StrImm crush_s_crushed_whole_by_s {57872}; // "crush: %s crushed
 constexpr game::StrImm crush_s_crushed_whole_by_s_2 {57873}; // "crush: %s crushed whole by %s, but corpses don't gib here\n"
 constexpr game::StrImm crush_s_crushed_whole_by_s_3 {57874}; // "crush: %s crushed whole by %s: gibbed\n"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -33,8 +32,7 @@ namespace qc
 // vr_crush.qc:19
 void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crush_Ragdoll);
+	QCPP_FN (VR_Crush_Ragdoll);
 	float ternary;
 	G->vr_crush_calls = G->vr_crush_calls + 1.0f;
 	if ((E (m)->vr_gib || !(float)((int)E (m)->flags & (int)qk::FL_MONSTER)) || !bi::isragdoll (m))

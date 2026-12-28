@@ -44,8 +44,7 @@ namespace qc
 // vr_foegrab.qc:15
 float VR_FoeGrab_Size (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Size);
+	QCPP_FN (VR_FoeGrab_Size);
 	int c = E (m)->classname.id ();
 	if (QCPP_SEQ (c, qstr::monster_shalrath) || QCPP_SEQ (c, qstr::monster_super_wrath))
 	{
@@ -67,8 +66,7 @@ float VR_FoeGrab_Size (Ent m)
 // vr_foegrab.qc:34
 float VR_FoeGrab_Strength (Ent m, float, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Strength);
+	QCPP_FN (VR_FoeGrab_Strength);
 	float s;
 	// (its monster group's, Combat > Monster Groups; below 0: as below)
 	float own = bi::monstergroupget (m, qk::MGP_HOLD);
@@ -137,8 +135,7 @@ void noticeHolder (Ent m, Ent player)
 
 float VR_FoeGrab_Taken (Ent m, float xHand, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FoeGrab_Taken);
+	QCPP_FN (VR_FoeGrab_Taken);
 	qc::VR_Haptic_GrabFoe (xHand);
 	noticeHolder (m, G->self);
 	return 0.f;

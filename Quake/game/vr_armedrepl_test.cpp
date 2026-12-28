@@ -152,8 +152,7 @@ namespace qc
 // vr_armedrepl_test.qc:28
 Str VR_AGRT_CvarName (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_CvarName);
+	QCPP_FN (VR_AGRT_CvarName);
 	if (i == 0.0f)
 	{
 		return qstr::vr_agrunt_repl;
@@ -204,8 +203,7 @@ Str VR_AGRT_CvarName (float i)
 // vr_armedrepl_test.qc:45
 void VR_AGRT_Save ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Save);
+	QCPP_FN (VR_AGRT_Save);
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_AGRT_NCVARS))
 	{
@@ -218,8 +216,7 @@ void VR_AGRT_Save ()
 // vr_armedrepl_test.qc:55
 void VR_AGRT_Restore ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Restore);
+	QCPP_FN (VR_AGRT_Restore);
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_AGRT_NCVARS))
 	{
@@ -234,8 +231,7 @@ void VR_AGRT_Restore ()
 // vr_armedrepl_test.qc:66
 void VR_AGRT_Set (float common, float uncommon, float rare, float dual, float gunaxe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Set);
+	QCPP_FN (VR_AGRT_Set);
 	bi::cvar_set (qstr::vr_agrunt_repl, qstr::n1);
 	bi::cvar_set (qstr::vr_agrunt_repl_id, qstr::n1);
 	bi::cvar_set (qstr::vr_agrunt_repl_common, Str (QI (bi::ftos (common).bits ())));
@@ -250,8 +246,7 @@ void VR_AGRT_Set (float common, float uncommon, float rare, float dual, float gu
 // vr_armedrepl_test.qc:92
 void VR_AGRT_Roll (float kind, float n, float base)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Roll);
+	QCPP_FN (VR_AGRT_Roll);
 	glm::vec3 s;
 	G->vr_agrt_n = n;
 	G->vr_agrt_native = 0.0f;
@@ -312,8 +307,7 @@ void VR_AGRT_Roll (float kind, float n, float base)
 // vr_armedrepl_test.qc:125
 void VR_AGRT_Share (Str what, float count, float lo, float hi)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Share);
+	QCPP_FN (VR_AGRT_Share);
 	float f = count / qbi::max_ (1.0f, G->vr_agrt_n);
 	bi::sprintf (qstr::stats_s_g_of_g_3f, what, count, G->vr_agrt_n, f, lo, hi);
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((f >= lo) && (f <= hi)));
@@ -322,8 +316,7 @@ void VR_AGRT_Share (Str what, float count, float lo, float hi)
 // vr_armedrepl_test.qc:131
 void VR_AGRT_Own (float wid, float has)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Own);
+	QCPP_FN (VR_AGRT_Own);
 	if (has != 0.0f)
 	{
 		qc::VR_WeaponUtil_EntAddWeapon (G->vr_agt_player, wid);
@@ -335,8 +328,7 @@ void VR_AGRT_Own (float wid, float has)
 // vr_armedrepl_test.qc:144
 Ent VR_AGRT_Make (float kind, glm::vec3 at, float repl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Make);
+	QCPP_FN (VR_AGRT_Make);
 	int ternary, ternary_77506;
 	if (repl != 0.0f)
 	{
@@ -377,8 +369,7 @@ Ent VR_AGRT_Make (float kind, glm::vec3 at, float repl)
 // vr_armedrepl_test.qc:159
 glm::vec3 VR_AGRT_Ahead (float fw, float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Ahead);
+	QCPP_FN (VR_AGRT_Ahead);
 	bi::makevectors (E (G->vr_agt_player)->angles);
 	glm::vec3 f = G->v_forward;
 	f.z = 0.0f;
@@ -392,8 +383,7 @@ glm::vec3 VR_AGRT_Ahead (float fw, float side)
 // vr_armedrepl_test.qc:171
 void VR_AGRT_Remove (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Remove);
+	QCPP_FN (VR_AGRT_Remove);
 	if (E (g_)->vr_ag != 0.0f)
 	{
 		qc::VR_AGT_Remove (g_);
@@ -449,8 +439,7 @@ static void VR_AGRT_ReachCut (bool melee, bool swapped, const char* what)
 // vr_armedrepl_test.qc:185
 void VR_AGRT_Stats ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Stats);
+	QCPP_FN (VR_AGRT_Stats);
 	float t0, t1;
 	// (each case a frame of its own: QuakeC's instruction budget)
 	float n = 500.0f;
@@ -718,8 +707,7 @@ void VR_AGRT_Stats ()
 // vr_armedrepl_test.qc:417
 void VR_AGRT_Clear ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Clear);
+	QCPP_FN (VR_AGRT_Clear);
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
@@ -736,8 +724,7 @@ void VR_AGRT_Clear ()
 // vr_armedrepl_test.qc:431
 float VR_AGRT_Shots ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Shots);
+	QCPP_FN (VR_AGRT_Shots);
 	float ternary;
 	// float() VR_AGRT_Shots = { return (vr_agrt_case >= 2) ? vr_agr_shots_enf : vr_agr_shots_grunt; };
 	if (G->vr_agrt_case >= 2.0f)
@@ -752,8 +739,7 @@ float VR_AGRT_Shots ()
 // vr_armedrepl_test.qc:435
 void VR_AGRT_CountDrops (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_CountDrops);
+	QCPP_FN (VR_AGRT_CountDrops);
 	float t1 = F (77506); // (read before written on a path: the VM's slot)
 	int t0;
 	float at = qbi::max_ (0.0f, c) * 8.0f;
@@ -816,8 +802,7 @@ void VR_AGRT_CountDrops (float c)
 // vr_armedrepl_test.qc:469
 void VR_AGRT_Balance ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Balance);
+	QCPP_FN (VR_AGRT_Balance);
 	float t0;
 	int pl = G->vr_agt_player.ofs ();
 	float kind = qbi::floor (G->vr_agrt_case / 2.0f);
@@ -1063,8 +1048,7 @@ void VR_AGRT_Balance ()
 // vr_armedrepl_test.qc:620
 void VR_AGRT_StepCheck (Str what, float ok)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_StepCheck);
+	QCPP_FN (VR_AGRT_StepCheck);
 	qc::VR_AGT_Check (what, ok);
 	G->vr_agrt_step = G->vr_agrt_step + 1.0f;
 	G->vr_agrt_until = G->time + qk::VR_AGRT_GIVEUP;
@@ -1073,8 +1057,7 @@ void VR_AGRT_StepCheck (Str what, float ok)
 // vr_armedrepl_test.qc:626
 float VR_AGRT_OnAxe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_OnAxe);
+	QCPP_FN (VR_AGRT_OnAxe);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
 	// float() VR_AGRT_OnAxe = { return vr_agrt_g.vr_ag_prop && VR_AG_Class(vr_agrt_g.vr_ag_wid) == VR_AG_CLASS_MELEE; };
 	int t0 = E (G->vr_agrt_g)->vr_ag_prop.ofs ();
@@ -1088,8 +1071,7 @@ float VR_AGRT_OnAxe ()
 // vr_armedrepl_test.qc:629
 void VR_AGRT_GunAxe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_GunAxe);
+	QCPP_FN (VR_AGRT_GunAxe);
 	float t2;
 	int pl = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agrt_g.ofs ();
@@ -1343,8 +1325,7 @@ void VR_AGRT_GunAxe ()
 // vr_armedrepl_test.qc:794
 void VR_AGRT_Census ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Census);
+	QCPP_FN (VR_AGRT_Census);
 	float t1;
 	int pl = G->vr_agt_player.ofs ();
 	if (G->vr_agrt_step == 0.0f)
@@ -1455,8 +1436,7 @@ void VR_AGRT_Frame (float t)
 // vr_armedrepl_test.qc:867
 void VR_AGRT_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRT_Begin);
+	QCPP_FN (VR_AGRT_Begin);
 	G->vr_agrt_step = 0.0f;
 	G->vr_agrt_case = 0.0f;
 	G->vr_agrt_g = G->world;

@@ -39,16 +39,14 @@ namespace qc
 // vr_mg_defs.qc:30
 float Dopa_Campaign ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Dopa_Campaign);
+	QCPP_FN (Dopa_Campaign);
 	return qbi::cvar_hget (G->cvarh_vr_campaign) == qk::VR_CAMPAIGN_DOPA;
 }
 
 // vr_mg_defs.qc:31
 float MG_WorldCampaign ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_WorldCampaign);
+	QCPP_FN (MG_WorldCampaign);
 	// (MG's campaigns: their ruleset, vr_rules.cpp)
 	return qc::VR_Ruleset () == qk::VR_RULES_MG;
 }
@@ -63,8 +61,7 @@ float MG_ExplicitMoveDir (Ent self)
 // vr_mg_defs.qc:34
 float MG_WorldGuard (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_WorldGuard);
+	QCPP_FN (MG_WorldGuard);
 	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		return 1.0f;
@@ -76,8 +73,7 @@ float MG_WorldGuard (Ent self)
 // vr_mg_defs.qc:35
 void MG_RegisterFrameTickEntity (Ent ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_RegisterFrameTickEntity);
+	QCPP_FN (MG_RegisterFrameTickEntity);
 	ent.set (&qfields::MG_registered, 1.0f);
 }
 
@@ -91,8 +87,7 @@ void MG_RemoveFrameTickEntity (Ent ent)
 // vr_mg_defs.qc:41
 void MG_WorldFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_WorldFrame);
+	QCPP_FN (MG_WorldFrame);
 	float t0 = qc::MG_WorldCampaign ();
 	if (!QI (t0))
 	{

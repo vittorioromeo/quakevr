@@ -42,7 +42,6 @@ constexpr game::StrImm progs_ogre_mdl {55360}; // "progs/ogre.mdl"
 constexpr game::StrImm progs_s_light2_spr {62848}; // "progs/s_light2.spr"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -52,8 +51,7 @@ namespace qc
 // honey_mon_ogre.qc:2
 void ogre_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_start);
+	QCPP_FN (ogre_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{
@@ -99,8 +97,7 @@ void ogre_start ()
 // honey_mon_ogre.qc:52
 float VR_IsHoneyMarksman (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_IsHoneyMarksman);
+	QCPP_FN (VR_IsHoneyMarksman);
 	// float(entity e) VR_IsHoneyMarksman = { return e.classname == "monster_ogre_marksman" && e.wad == "progs/mogre.mdl"; };
 	return QCPP_SEQ (E (e)->classname, qstr::monster_ogre_marksman) && QCPP_SEQ (E (e)->wad, qstr::progs_mogre_mdl);
 }
@@ -108,8 +105,7 @@ float VR_IsHoneyMarksman (Ent e)
 // honey_mon_ogre.qc:55
 void monster_ogre_marksman (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_ogre_marksman);
+	QCPP_FN (monster_ogre_marksman);
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
 	if (qc::VR_HUM_Replace (armed::ogreMarksman) != 0.0f)
 	{
@@ -140,8 +136,7 @@ void monster_ogre_marksman (Ent self)
 // honey_mon_ogre.qc:79
 void ogre_crown_update (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_crown_update);
+	QCPP_FN (ogre_crown_update);
 	float tm, overshoot;
 	glm::vec3 offs;
 	if (E (self->owner)->enemy)
@@ -176,8 +171,7 @@ void ogre_crown_update (Ent self)
 // honey_mon_ogre.qc:102
 void ogre_spawncrown (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_spawncrown);
+	QCPP_FN (ogre_spawncrown);
 	if (!QI (qc::VR_IsHoneyMarksman (self)))
 	{
 		return;
@@ -201,8 +195,7 @@ void ogre_spawncrown (Ent self)
 // honey_mon_ogre.qc:122
 void ogre_crown_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ogre_crown_die);
+	QCPP_FN (ogre_crown_die);
 	int tf = self->trigger_field.ofs ();
 	if (tf == G->world.ofs ())
 	{

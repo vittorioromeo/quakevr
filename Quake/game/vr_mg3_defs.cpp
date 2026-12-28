@@ -62,16 +62,14 @@ namespace qc
 // vr_mg3_defs.qc:23
 float MG3_Campaign ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Campaign);
+	QCPP_FN (MG3_Campaign);
 	return qbi::cvar_hget (G->cvarh_vr_campaign) == qk::VR_CAMPAIGN_MG3;
 }
 
 // vr_mg3_defs.qc:36
 float MG3_UpgradeMask (float kind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_UpgradeMask);
+	QCPP_FN (MG3_UpgradeMask);
 	if (kind == qk::AID_SHELLS)
 	{
 		return G->MG3_upgrade_shells;
@@ -94,8 +92,7 @@ float MG3_UpgradeMask (float kind)
 // vr_mg3_defs.qc:43
 void MG3_SetUpgradeMask (float kind, float mask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_SetUpgradeMask);
+	QCPP_FN (MG3_SetUpgradeMask);
 	if (kind == qk::AID_SHELLS)
 	{
 		G->MG3_upgrade_shells = mask;
@@ -122,24 +119,21 @@ void MG3_SetUpgradeMask (float kind, float mask)
 // vr_mg3_defs.qc:50
 float MG3_BloodyBits ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BloodyBits);
+	QCPP_FN (MG3_BloodyBits);
 	return G->MG3_bloody;
 }
 
 // vr_mg3_defs.qc:51
 void MG3_SetBloodyBits (float bits)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_SetBloodyBits);
+	QCPP_FN (MG3_SetBloodyBits);
 	G->MG3_bloody = bits;
 }
 
 // vr_mg3_defs.qc:53
 void MG3_EncodeParms ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_EncodeParms);
+	QCPP_FN (MG3_EncodeParms);
 	G->parm51 = G->MG3_upgrade_health;
 	G->parm52 = G->MG3_upgrade_shells;
 	G->parm53 = G->MG3_upgrade_nails;
@@ -151,8 +145,7 @@ void MG3_EncodeParms ()
 // vr_mg3_defs.qc:60
 void MG3_DecodeParms ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DecodeParms);
+	QCPP_FN (MG3_DecodeParms);
 	G->MG3_upgrade_health = (float)((int)G->MG3_upgrade_health | (int)G->parm51);
 	G->MG3_upgrade_shells = (float)((int)G->MG3_upgrade_shells | (int)G->parm52);
 	G->MG3_upgrade_nails = (float)((int)G->MG3_upgrade_nails | (int)G->parm53);
@@ -180,8 +173,7 @@ float MG3_BitCount (float mask)
 // vr_mg3_defs.qc:81
 float MG3_Capacity (float kind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Capacity);
+	QCPP_FN (MG3_Capacity);
 	if (G->deathmatch != 0.0f)
 	{
 		if ((kind == qk::AID_NAILS) || (kind == qk::AID_CELLS))
@@ -213,8 +205,7 @@ float MG3_Capacity (float kind)
 // vr_mg3_defs.qc:117
 float MG3_RuneCount ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RuneCount);
+	QCPP_FN (MG3_RuneCount);
 	float n = 0.0f;
 	// if(serverflags & MG3_SF_RUNE1) n++;
 	if ((float)((int)G->serverflags & 1) != 0.0f)
@@ -239,8 +230,7 @@ float MG3_RuneCount ()
 // vr_mg3_defs.qc:130
 float MG3_RuneRemoved (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RuneRemoved);
+	QCPP_FN (MG3_RuneRemoved);
 	if (!qc::MG3_Campaign () || self->spawnflags < qk::MG3_NOT_IF_0_RUNES)
 	{
 		return 0.0f;
@@ -263,16 +253,14 @@ float MG3_RuneRemoved (Ent self)
 // vr_mg3_defs.qc:142
 float MG3_BloodyNightmare ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BloodyNightmare);
+	QCPP_FN (MG3_BloodyNightmare);
 	return qc::MG3_Campaign () && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE);
 }
 
 // vr_mg3_defs.qc:145
 float MG3_BloodyNightmareDamage (Ent targ, Ent attacker, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BloodyNightmareDamage);
+	QCPP_FN (MG3_BloodyNightmareDamage);
 	if (QCPP_SEQ (E (attacker)->classname, qstr::player) && QCPP_SNE (E (targ)->classname, qstr::player))
 	{
 		return damage * 0.800000012f;
@@ -287,8 +275,7 @@ float MG3_BloodyNightmareDamage (Ent targ, Ent attacker, float damage)
 // vr_mg3_defs.qc:155
 float MG3_DamageFilter (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DamageFilter);
+	QCPP_FN (MG3_DamageFilter);
 	if (qc::MG3_BloodyNightmare () != 0.0f)
 	{
 		damage = qc::MG3_BloodyNightmareDamage (targ, attacker, damage);
@@ -320,8 +307,7 @@ float MG3_DamageFilter (Ent targ, Ent inflictor, Ent attacker, float damage)
 // vr_mg3_defs.qc:179
 float MG3_BNKeeps (float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BNKeeps);
+	QCPP_FN (MG3_BNKeeps);
 	if ((wid == WID_FIST) || (wid == WID_AXE) || (wid == WID_SHOTGUN) || (wid == WID_MJOLNIR))
 	{
 		return 1.0f;
@@ -333,8 +319,7 @@ float MG3_BNKeeps (float wid)
 // vr_mg3_defs.qc:183
 float MG3_BNHas (float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BNHas);
+	QCPP_FN (MG3_BNHas);
 	return (G->parm8 == wid) || (G->parm10 == wid) || (G->parm11 == wid) || (G->parm12 == wid) || (G->parm13 == wid) ||
 	       (G->parm14 == wid) || (G->parm15 == wid) || (G->parm16 == wid);
 }
@@ -342,8 +327,7 @@ float MG3_BNHas (float wid)
 // vr_mg3_defs.qc:188
 void MG3_BNPutBack (float wid, float preferred)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BNPutBack);
+	QCPP_FN (MG3_BNPutBack);
 	if (qc::MG3_BNHas (wid) != 0.0f)
 	{
 		return;
@@ -432,8 +416,7 @@ void MG3_BNPutBack (float wid, float preferred)
 // vr_mg3_defs.qc:201
 void MG3_BloodyNightmareStrip ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BloodyNightmareStrip);
+	QCPP_FN (MG3_BloodyNightmareStrip);
 	if (!qc::MG3_Campaign () || !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 	{
 		return;
@@ -539,8 +522,7 @@ void MG3_BloodyNightmareStrip ()
 // vr_mg3_defs.qc:226
 void MG3_BloodyNightmareLevel ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BloodyNightmareLevel);
+	QCPP_FN (MG3_BloodyNightmareLevel);
 	if (qc::MG3_Campaign () && QCPP_SEQ (G->mapname, qstr::boss2) && (G->skill == 3.0f))
 	{
 		G->serverflags = (float)((int)(float)((int)G->serverflags | (int)qk::MG3_SF_BN_ACTIVE) |
@@ -551,8 +533,7 @@ void MG3_BloodyNightmareLevel ()
 // vr_mg3_defs.qc:232
 void MG3_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Frame);
+	QCPP_FN (MG3_Frame);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_mg3_bn_start)))
 	{
 		return;

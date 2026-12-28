@@ -25,7 +25,6 @@ constexpr int MG_func_bob_use = 1732;
 constexpr int func_bob = 1733;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -35,8 +34,7 @@ namespace qc
 // vr_mg_func_bob.qc:25
 glm::vec3 MG_func_bob_GetPositionForAngle (Ent self, float an)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_bob_GetPositionForAngle);
+	QCPP_FN (MG_func_bob_GetPositionForAngle);
 	self.set (&qfields::count, self->count + an);
 	self.set (&qfields::count, qc::MG_mod (self->count, 360.0f));
 	float dd = qc::MG_sin (self->count);
@@ -52,8 +50,7 @@ glm::vec3 MG_func_bob_GetPositionForAngle (Ent self, float an)
 // vr_mg_func_bob.qc:40
 void MG_func_bob_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_bob_blocked);
+	QCPP_FN (MG_func_bob_blocked);
 	if (E (G->self)->attack_finished > G->time)
 	{
 		return;
@@ -65,8 +62,7 @@ void MG_func_bob_blocked ()
 // vr_mg_func_bob.qc:53
 void MG_func_bob_tick (Ent self, float dt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_bob_tick);
+	QCPP_FN (MG_func_bob_tick);
 	glm::vec3 offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * dt);
 	bi::setorigin (self, offs);
 }
@@ -74,8 +70,7 @@ void MG_func_bob_tick (Ent self, float dt)
 // vr_mg_func_bob.qc:59
 void MG_func_bob_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_bob_think);
+	QCPP_FN (MG_func_bob_think);
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * FUNC_BOB_THINKINTERVAL);
 	glm::vec3 offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * 0.0500000007f);
 	glm::vec3 diff = offs - self->origin;
@@ -88,8 +83,7 @@ void MG_func_bob_think (Ent self)
 // vr_mg_func_bob.qc:68
 void MG_func_bob_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_bob_use);
+	QCPP_FN (MG_func_bob_use);
 	if (self->state != 0.0f)
 	{
 		if (self->solid != 0.0f)
@@ -116,8 +110,7 @@ void MG_func_bob_use (Ent self)
 // vr_mg_func_bob.qc:96
 void func_bob (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_bob);
+	QCPP_FN (func_bob);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;

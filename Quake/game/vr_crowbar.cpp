@@ -54,7 +54,6 @@ constexpr game::StrImm vr_crowbar_wall2_wav {58123}; // "vr/crowbar_wall2.wav"
 constexpr game::StrImm yes {58128}; // "yes"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -64,8 +63,7 @@ namespace qc
 // vr_crowbar.qc:18
 void VR_Crowbar_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_Precache);
+	QCPP_FN (VR_Crowbar_Precache);
 	bi::precache_model (qstr::progs_v_crowbar_mdl);
 	// a blow landing on something that bleeds (Misc/quakevr/make_sounds.py)
 	bi::precache_sound (qstr::vr_crowbar_hit1_wav);
@@ -79,8 +77,7 @@ void VR_Crowbar_Precache ()
 // vr_crowbar.qc:31
 Ent VR_Crowbar_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xVel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_Spawn);
+	QCPP_FN (VR_Crowbar_Spawn);
 	if (qveq (xAngles, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		xAngles = qc::randomVec (180.0f);
@@ -99,8 +96,7 @@ Ent VR_Crowbar_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xV
 // vr_crowbar.qc:48
 void VR_Crowbar_OnCrate (Ent xCrate, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_OnCrate);
+	QCPP_FN (VR_Crowbar_OnCrate);
 	bi::cratecrowbar (i);
 	if (!QI ((float)((int)F (OFS_RETURN) & (int)qk::CRATETOP_CROWBAR)))
 	{
@@ -121,8 +117,7 @@ settles on the floor. "angle" or "angles": how it lies (none: any way).
 // vr_crowbar.qc:65
 void weapon_crowbar (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_crowbar);
+	QCPP_FN (weapon_crowbar);
 	QSETV (OFS_PARM1, self->origin);
 	QSETV (OFS_PARM2, self->angles);
 	I (OFS_PARM0) = self.ofs ();
@@ -134,8 +129,7 @@ void weapon_crowbar (Ent self)
 // vr_crowbar.qc:73
 void W_CrowbarMelee (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::W_CrowbarMelee);
+	QCPP_FN (W_CrowbarMelee);
 	float xdmg = qc::VRMeleeDmg (game::self (), xHand, qbi::cvar_hget (G->cvarh_vr_crowbar_damage));
 	if (!QI (qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 22.0f, 30.0f)))
 	{
@@ -185,8 +179,7 @@ void W_CrowbarMelee (float xHand)
 // vr_crowbar.qc:114
 void VR_Crowbar_TakeNearest ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_TakeNearest);
+	QCPP_FN (VR_Crowbar_TakeNearest);
 	float t1 = F (82968); // (read before written on a path: the VM's slot)
 	int best = G->world.ofs ();
 	float bestDist = 1000.0f;
@@ -235,8 +228,7 @@ void VR_Crowbar_TakeNearest ()
 // vr_crowbar.qc:152
 void VR_Crowbar_Report (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_Report);
+	QCPP_FN (VR_Crowbar_Report);
 	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && e)
 	{
@@ -257,8 +249,7 @@ void VR_Crowbar_Report (Ent self)
 // vr_crowbar.qc:169
 void VR_Crowbar_SpawnAhead (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Crowbar_SpawnAhead);
+	QCPP_FN (VR_Crowbar_SpawnAhead);
 	bi::makevectors (self->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	int c = qc::VR_Crowbar_Spawn (G->world,
 	                              (self->origin + (G->v_forward * 48.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f),

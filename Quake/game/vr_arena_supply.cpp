@@ -72,8 +72,7 @@ namespace qc
 // vr_arena_supply.qc:42
 float VR_ARENA_Opt_Scatter ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_Opt_Scatter);
+	QCPP_FN (VR_ARENA_Opt_Scatter);
 	// float() VR_ARENA_Opt_Scatter = { return cvar_hget(cvarh_vr_arena_scatter) != 0; }
 	return float (qbi::cvar_hget (G->cvarh_vr_arena_scatter) != 0.0f);
 }
@@ -81,8 +80,7 @@ float VR_ARENA_Opt_Scatter ()
 // vr_arena_supply.qc:43
 float VR_ARENA_Opt_Shards ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_Opt_Shards);
+	QCPP_FN (VR_ARENA_Opt_Shards);
 	// float() VR_ARENA_Opt_Shards  = { return clamp(floor(cvar_hget(cvarh_vr_arena_shards)), 0, AR_SHARDS_MAX); }
 	F (OFS_PARM0) = G->cvarh_vr_arena_shards;
 	QCPP_BUILTIN (696715, 1, 241); // cvar_hget
@@ -94,8 +92,7 @@ float VR_ARENA_Opt_Shards ()
 // vr_arena_supply.qc:50
 void VR_ARENA_DropSeed (float xWave)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DropSeed);
+	QCPP_FN (VR_ARENA_DropSeed);
 	float base = qc::VR_ARENA_Mod (qbi::cvar_hget (G->cvarh_vr_arena_seed), 30000.0f);
 	if (qbi::cvar_hget (G->cvarh_vr_arena_seed) <= 0.0f)
 	{
@@ -110,8 +107,7 @@ void VR_ARENA_DropSeed (float xWave)
 // vr_arena_supply.qc:60
 float VR_ARENA_DropRand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_DropRand);
+	QCPP_FN (VR_ARENA_DropRand);
 	G->ar_ds1 = qc::VR_ARENA_Mod (171.0f * G->ar_ds1, 30269.0f);
 	G->ar_ds2 = qc::VR_ARENA_Mod (172.0f * G->ar_ds2, 30307.0f);
 	G->ar_ds3 = qc::VR_ARENA_Mod (170.0f * G->ar_ds3, 30323.0f);
@@ -134,8 +130,7 @@ float VR_ARENA_ShardCount ()
 // vr_arena_supply.qc:82
 void VR_ARNAV_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARNAV_Frame);
+	QCPP_FN (VR_ARNAV_Frame);
 	glm::vec3 from;
 	if (G->ar_nav_state == 2.0f)
 	{
@@ -203,8 +198,7 @@ void VR_ARNAV_Frame ()
 // vr_arena_supply.qc:121
 float VR_ARNAV_Ready ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARNAV_Ready);
+	QCPP_FN (VR_ARNAV_Ready);
 	// float() VR_ARNAV_Ready = { return ar_nav_state == 2 && ar_nav_n > 0; }
 	return (G->ar_nav_state == 2.0f) && (G->ar_nav_n > 0.0f);
 }
@@ -212,8 +206,7 @@ float VR_ARNAV_Ready ()
 // vr_arena_supply.qc:129
 void VR_ARENA_ScatterBegin (float xWave)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_ScatterBegin);
+	QCPP_FN (VR_ARENA_ScatterBegin);
 	qc::VR_ARENA_DropSeed (xWave);
 	G->ar_sc_n = 0.0f;
 	G->ar_sc_high = 0.0f;
@@ -226,8 +219,7 @@ void VR_ARENA_ScatterBegin (float xWave)
 // vr_arena_supply.qc:137
 float VR_ARENA_ScatterCrowded (glm::vec3 f)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_ScatterCrowded);
+	QCPP_FN (VR_ARENA_ScatterCrowded);
 	float k = 0.0f;
 	while (frame.turn () && (k < G->ar_sc_n))
 	{
@@ -243,8 +235,7 @@ float VR_ARENA_ScatterCrowded (glm::vec3 f)
 // vr_arena_supply.qc:146
 float VR_ARENA_SupplyRoom (glm::vec3 f)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_SupplyRoom);
+	QCPP_FN (VR_ARENA_SupplyRoom);
 	glm::vec3 o = f + glm::vec3 (0.0f, 0.0f, 24.0f);
 	if ((bi::pointcontents (o) != qk::CONTENT_EMPTY) ||
 	    (bi::pointcontents (f + glm::vec3 (0.0f, 0.0f, 2.0f)) != qk::CONTENT_EMPTY))
@@ -269,8 +260,7 @@ float VR_ARENA_SupplyRoom (glm::vec3 f)
 // vr_arena_supply.qc:159
 glm::vec3 VR_ARENA_ScatterPlace ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_ScatterPlace);
+	QCPP_FN (VR_ARENA_ScatterPlace);
 	float t2 = F (87669); // (read before written on a path: the VM's slot)
 	G->ar_place_ok = 0.0f;
 	float t0 = !qc::VR_ARENA_Opt_Scatter ();
@@ -355,8 +345,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 // vr_arena_supply.qc:190
 game::Str VR_ARENA_ListAdd (game::Str xSoFar, game::Str xMore)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_ListAdd);
+	QCPP_FN (VR_ARENA_ListAdd);
 	if (QCPP_SEQ (xSoFar, qstr::empty))
 	{
 		return xMore;
@@ -367,8 +356,7 @@ game::Str VR_ARENA_ListAdd (game::Str xSoFar, game::Str xMore)
 // vr_arena_supply.qc:197
 game::Str VR_ARENA_SupplyLine ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_SupplyLine);
+	QCPP_FN (VR_ARENA_SupplyLine);
 	int ternary_77502;
 	int s = qstr::empty.id ();
 	if (G->ar_drop_health == 1.0f)
@@ -436,8 +424,7 @@ game::Str VR_ARENA_SupplyLine ()
 // vr_arena_supply.qc:218
 void VR_ARENA_SupplyFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_SupplyFrame);
+	QCPP_FN (VR_ARENA_SupplyFrame);
 	float ternary;
 	if (G->ar_nav_state == 0.0f && qc::VR_ARENA_Opt_Scatter ())
 	{
@@ -472,8 +459,7 @@ void VR_ARENA_SupplyFrame ()
 // vr_arena_supply.qc:231
 void VR_ARENA_SupplyReset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_SupplyReset);
+	QCPP_FN (VR_ARENA_SupplyReset);
 	G->ar_nav_state = 0.0f;
 	G->ar_nav_n = 0.0f;
 	G->ar_nav_hi_n = 0.0f;

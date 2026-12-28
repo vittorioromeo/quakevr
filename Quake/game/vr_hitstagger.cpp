@@ -34,7 +34,6 @@ constexpr game::StrImm hit_stagger_s_by_s_impact_3 {63798}; // "hit stagger: %s 
 constexpr game::StrImm staggers_push_2f_balance_2f_nl {63797}; // ": staggers, push %.2f, balance %.2f\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -44,8 +43,7 @@ namespace qc
 // vr_hitstagger.qc:27
 float VR_HitStagger_Head (Ent e, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Head);
+	QCPP_FN (VR_HitStagger_Head);
 	if (qc::VR_Hit_On (e) != 0.0f)
 	{
 		// return hit_zone == VR_REGION_HEAD;
@@ -61,8 +59,7 @@ float VR_HitStagger_Head (Ent e, glm::vec3 xAt)
 // vr_hitstagger.qc:41
 float VR_HitStagger_Chance (Ent e, float xImpact, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Chance);
+	QCPP_FN (VR_HitStagger_Chance);
 	float full = E (e)->max_health > 0.0f ? E (e)->max_health : E (e)->health;
 	float share = full > 0.0f ? qbi::min_ (1.0f, qbi::max_ (0.0f, xDamage) / full) : 0.0f;
 	float score = xImpact + (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_damage)) * share);
@@ -81,8 +78,7 @@ float VR_HitStagger_Chance (Ent e, float xImpact, float xDamage)
 // vr_hitstagger.qc:61
 float VR_HitStagger_Can (Ent e, Ent xBy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Can);
+	QCPP_FN (VR_HitStagger_Can);
 	float t0 = (!qbi::cvar_hget (G->cvarh_vr_hit_stagger) ||
 	            ((!(float)((int)E (xBy)->flags & (int)qk::FL_CLIENT)) && (!G->vr_hst_impact)) ||
 	            !(float)((int)E (e)->flags & (int)qk::FL_MONSTER)) ||
@@ -124,8 +120,7 @@ float VR_HitStagger_Can (Ent e, Ent xBy)
 // vr_hitstagger.qc:76
 float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xDamage, game::Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Try);
+	QCPP_FN (VR_HitStagger_Try);
 	if (!QI (qc::VR_HitStagger_Can (e, xBy)))
 	{
 		return 0.0f;
@@ -241,8 +236,7 @@ float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xD
 // vr_hitstagger.qc:151
 float VR_HitStagger_Melee (Ent e, Ent xBy, glm::vec3 xDir, float xDamage, float xHead)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Melee);
+	QCPP_FN (VR_HitStagger_Melee);
 	int ternary;
 	float impact = xDamage / qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_melee_ref));
 	if (xHead != 0.0f)
@@ -263,8 +257,7 @@ float VR_HitStagger_Melee (Ent e, Ent xBy, glm::vec3 xDir, float xDamage, float 
 // vr_hitstagger.qc:163
 float VR_HitStagger_Throw (Ent e, Ent xBy, glm::vec3 xDir, float xMass, float xSpeed, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Throw);
+	QCPP_FN (VR_HitStagger_Throw);
 	float t0 = qbi::max_ (0.0f, xMass);
 	t0 = t0 * qbi::max_ (0.0f, xSpeed);
 	F (OFS_RETURN) = qc::VRMetersToUnits ();

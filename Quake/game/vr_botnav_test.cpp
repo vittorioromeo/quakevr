@@ -58,7 +58,6 @@ constexpr game::StrImm waypoint {64006}; // "waypoint"
 constexpr game::StrImm weapon_rocketlauncher {54113}; // "weapon_rocketlauncher"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -71,8 +70,7 @@ namespace qc
 // vr_botnav_test.qc:31
 void VR_BN_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_End);
+	QCPP_FN (VR_BN_End);
 	bi::cvar_set (qstr::vr_bot_navmesh, Str (QI (bi::ftos (G->vr_bn_nav).bits ())));
 	if (G->vr_dmt_human)
 	{
@@ -87,8 +85,7 @@ void VR_BN_End ()
 // vr_botnav_test.qc:45
 void VR_BN_Reset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_Reset);
+	QCPP_FN (VR_BN_Reset);
 	int b = G->vr_dmt_bot.ofs ();
 	bi::setorigin (Ent (b), G->vr_bn_start);
 	Ent (b).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -117,8 +114,7 @@ void VR_BN_Reset ()
 // vr_botnav_test.qc:67
 void VR_BN_Hold (glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_Hold);
+	QCPP_FN (VR_BN_Hold);
 	int h = G->vr_dmt_human.ofs ();
 	bi::setorigin (Ent (h), at);
 	Ent (h).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -128,8 +124,7 @@ void VR_BN_Hold (glm::vec3 at)
 // vr_botnav_test.qc:75
 float VR_BN_Noticed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_Noticed);
+	QCPP_FN (VR_BN_Noticed);
 	int b = G->vr_dmt_bot.ofs ();
 	int h = G->vr_dmt_human.ofs ();
 	return (E (b)->enemy.ofs () == h) || (E (b)->vr_botnav_foe.ofs () == h) || (E (b)->target1.ofs () == h) ||
@@ -258,8 +253,7 @@ void VR_BN_Door ()
 // vr_botnav_test.qc:153
 void VR_BN_Items ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_Items);
+	QCPP_FN (VR_BN_Items);
 	float t0;
 	int b = G->vr_dmt_bot.ofs ();
 	// the waypoint chain ahead of the start and the rocket launcher at its end
@@ -329,8 +323,7 @@ void VR_BN_Items ()
 // vr_botnav_test.qc:214
 void VR_BN_Run (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BN_Run);
+	QCPP_FN (VR_BN_Run);
 	if (G->vr_bn_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
@@ -396,8 +389,7 @@ void VR_BN_Run (float ask)
 // vr_botnav_test.qc:266
 void VR_BotNavTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BotNavTest_Frame);
+	QCPP_FN (VR_BotNavTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
 	if ((ask >= 19.0f) && (ask <= 20.0f))
 	{

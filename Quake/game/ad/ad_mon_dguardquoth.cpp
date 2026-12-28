@@ -154,7 +154,6 @@ constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
 constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -165,8 +164,7 @@ namespace qc
 // ad/ad_mon_dguardquoth.qc:130
 void ad_dguardq_smashforward (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dguardq_smashforward);
+	QCPP_FN (ad_dguardq_smashforward);
 	qc::ad_ai_face (self);
 	qc::ad_ai_forward (self, 1.0f);
 }
@@ -174,8 +172,7 @@ void ad_dguardq_smashforward (Ent self)
 // ad/ad_mon_dguardquoth.qc:134
 void ad_dguardq_meleesmash ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dguardq_meleesmash);
+	QCPP_FN (ad_dguardq_meleesmash);
 	float ad_melee_dmg = 30.0f;
 	qc::ad_ai_damagebreakable (ad_melee_dmg * 3.0f);
 	// AD support: reach and melee arc
@@ -237,8 +234,7 @@ static void ad_dguardq_char_b4_act (Ent)
 // ad/ad_mon_dguardquoth.qc:203
 void ad_dguardq_fireball (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dguardq_fireball);
+	QCPP_FN (ad_dguardq_fireball);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dguardq_fireball), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -280,8 +276,7 @@ static void ad_dguardq_magicb1_act (Ent self)
 // ad/ad_mon_dguardquoth.qc:258
 void ad_dguardq_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dguardq_pain);
+	QCPP_FN (ad_dguardq_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -319,8 +314,7 @@ static void ad_dguardq_die3_act (Ent)
 // ad/ad_mon_dguardquoth.qc:306
 void ad_dguardq_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dguardq_die);
+	QCPP_FN (ad_dguardq_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -339,8 +333,7 @@ void ad_dguardq_die ()
 // ad/ad_mon_dguardquoth.qc:320
 void ad_dguardq_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dguardq_sword_sound);
+	QCPP_FN (ad_dguardq_sword_sound);
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
@@ -363,8 +356,7 @@ void ad_dguardq_sword_sound (Ent self)
 // ad/ad_mon_dguardquoth.qc:332
 void ad_monster_death_guard ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_death_guard);
+	QCPP_FN (ad_monster_death_guard);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

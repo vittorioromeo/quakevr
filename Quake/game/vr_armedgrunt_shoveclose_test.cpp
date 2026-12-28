@@ -89,8 +89,7 @@ float VR_AGSC_Dist (Ent a, Ent b)
 // vr_armedgrunt_shoveclose_test.qc:51
 void VR_AGSC_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSC_Frame);
+	QCPP_FN (VR_AGSC_Frame);
 	float t3 = F (87733); // (read before written on a path: the VM's slot)
 	float t1;
 	int t2;

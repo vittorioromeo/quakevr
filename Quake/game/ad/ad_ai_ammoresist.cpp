@@ -54,8 +54,7 @@ namespace qc
 // ad/ad_ai_ammoresist.qc:11
 float ad_Resist_Damage (Ent ad_targ, float ad_resist_type, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Damage);
+	QCPP_FN (ad_Resist_Damage);
 	float ad_ret_damage = F (77219); // (read before written on a path: the VM's slot)
 	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
@@ -135,8 +134,7 @@ void ad_Resist_Save (Ent ad_targ)
 // ad/ad_ai_ammoresist.qc:58
 void ad_Resist_ChangeType (Ent ad_targ, float ad_artype)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_ChangeType);
+	QCPP_FN (ad_Resist_ChangeType);
 	if (ad_artype == 1.0f)
 	{
 		ad_targ.set (&qfields::ad_resist_nails, 1.0f);
@@ -168,8 +166,7 @@ void ad_Resist_ChangeType (Ent ad_targ, float ad_artype)
 // ad/ad_ai_ammoresist.qc:83
 void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Axe);
+	QCPP_FN (ad_Resist_Axe);
 	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
@@ -196,8 +193,7 @@ void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 // ad/ad_ai_ammoresist.qc:100
 void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Shells);
+	QCPP_FN (ad_Resist_Shells);
 	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
@@ -238,8 +234,7 @@ void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 // ad/ad_ai_ammoresist.qc:125
 void ad_Resist_Nails (Ent ad_targ, glm::vec3 ad_org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Nails);
+	QCPP_FN (ad_Resist_Nails);
 	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
@@ -270,8 +265,7 @@ void ad_Resist_Nails (Ent ad_targ, glm::vec3 ad_org)
 // ad/ad_ai_ammoresist.qc:143
 void ad_Resist_Rockets (Ent ad_targ, glm::vec3 ad_org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Rockets);
+	QCPP_FN (ad_Resist_Rockets);
 	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
@@ -295,8 +289,7 @@ void ad_Resist_Rockets (Ent ad_targ, glm::vec3 ad_org)
 // ad/ad_ai_ammoresist.qc:163
 void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Lightning);
+	QCPP_FN (ad_Resist_Lightning);
 	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
@@ -321,8 +314,7 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 // ad/ad_ai_ammoresist.qc:183
 void ad_Resist_Plasma (Ent ad_targ, glm::vec3 ad_org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Resist_Plasma);
+	QCPP_FN (ad_Resist_Plasma);
 	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;

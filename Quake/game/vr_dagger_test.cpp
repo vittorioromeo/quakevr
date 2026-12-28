@@ -70,7 +70,6 @@ constexpr game::StrImm vr_mock_hand_to_absolute_1 {59510}; // "vr_mock_hand_to_a
 constexpr game::StrImm well_short_of_the_hilt_0f {59840}; // "well short of the hilt: %.0f%% of the line from it"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -80,8 +79,7 @@ namespace qc
 // vr_dagger_test.qc:20
 float VR_DG_Flags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DG_Flags);
+	QCPP_FN (VR_DG_Flags);
 	// float() VR_DG_Flags = { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); };
 	return qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 }
@@ -89,8 +87,7 @@ float VR_DG_Flags ()
 // vr_dagger_test.qc:23
 void VR_DG_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DG_Begin);
+	QCPP_FN (VR_DG_Begin);
 	float ternary;
 	qc::VR_Test_BeginFlags (qstr::embeddagger, qk::VR_TEST_LOUD);
 	// (as test 7: a blow's chance of one takes the body from the hand)
@@ -116,8 +113,7 @@ void VR_DG_Begin ()
 // vr_dagger_test.qc:35
 void VR_DG_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DG_Frame);
+	QCPP_FN (VR_DG_Frame);
 	float t4, t20, t28;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;

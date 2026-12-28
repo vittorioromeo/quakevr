@@ -26,7 +26,6 @@ constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
 constexpr game::StrImm no_time_is_defined {62968}; // "No time is defined!"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -37,8 +36,7 @@ namespace qc
 // honey_subs.qc:2
 void SUB_CalcMove_time (Ent self, glm::vec3 tdest, float traveltime, game::Fn func)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMove_time);
+	QCPP_FN (SUB_CalcMove_time);
 	if (!QI (traveltime))
 	{
 		bi::objerror (qstr::no_time_is_defined);
@@ -62,8 +60,7 @@ void SUB_CalcMove_time (Ent self, glm::vec3 tdest, float traveltime, game::Fn fu
 // honey_subs.qc:31
 void SUB_Activate (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_Activate);
+	QCPP_FN (SUB_Activate);
 	const SelfScope selfScope (e);
 	qc::SUB_UseTargets ();
 }
@@ -71,8 +68,7 @@ void SUB_Activate (Ent e)
 // honey_subs.qc:87
 void DelayCenterprint_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DelayCenterprint_think);
+	QCPP_FN (DelayCenterprint_think);
 	qc::centerprint (Ent (QI (self->enemy.bits ())), game::Str (QI (self->message.bits ())));
 	qc::sound (Ent (QI (self->enemy.bits ())), qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
 }

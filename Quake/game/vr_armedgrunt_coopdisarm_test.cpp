@@ -56,8 +56,7 @@ namespace qc
 // vr_armedgrunt_coopdisarm_test.qc:19
 float VR_AGCD_Clients ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCD_Clients);
+	QCPP_FN (VR_AGCD_Clients);
 	float n = 0.0f;
 	int c = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && c)
@@ -71,8 +70,7 @@ float VR_AGCD_Clients ()
 // vr_armedgrunt_coopdisarm_test.qc:32
 Ent VR_AGCD_MapGrunt ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCD_MapGrunt);
+	QCPP_FN (VR_AGCD_MapGrunt);
 	int p = G->vr_agt_player.ofs ();
 	int best = G->world.ofs ();
 	float bestDist = 100000.0f;
@@ -114,8 +112,7 @@ float VR_AGCD_Gap ()
 // vr_armedgrunt_coopdisarm_test.qc:66
 void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCD_Blast);
+	QCPP_FN (VR_AGCD_Blast);
 	int pl = G->vr_agt_player.ofs ();
 	glm::vec3 eye = E (pl)->origin + E (pl)->view_ofs;
 	glm::vec3 dir = qbi::normalize (at - eye);
@@ -133,8 +130,7 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 // vr_armedgrunt_coopdisarm_test.qc:84
 void VR_AGCD_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCD_Frame);
+	QCPP_FN (VR_AGCD_Frame);
 	float t2 = F (87702); // (read before written on a path: the VM's slot)
 	[[maybe_unused]] int p;
 	p = G->vr_agt_player.ofs ();

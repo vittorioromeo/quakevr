@@ -35,7 +35,6 @@ constexpr game::StrImm func_vr_tip_no_message_nl {56489}; // "func_vr_tip: no me
 constexpr game::StrImm tips_s_taken_in_a_hand {56488}; // "tips: %s taken in a hand: tip \"%s\" on it\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -45,8 +44,7 @@ namespace qc
 // vr_tips.qc:22
 Ent VR_Tip_FollowTarget (Ent tip)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tip_FollowTarget);
+	QCPP_FN (VR_Tip_FollowTarget);
 	if (QCPP_SEQ (E (tip)->target, I (616)))
 	{
 		return G->world;
@@ -57,8 +55,7 @@ Ent VR_Tip_FollowTarget (Ent tip)
 // vr_tips.qc:34
 void VR_Tip_Retry (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tip_Retry);
+	QCPP_FN (VR_Tip_Retry);
 	int e;
 	if (QI (QCPP_SNE (self->target, I (616))))
 	{
@@ -83,8 +80,7 @@ void VR_Tip_Retry (Ent self)
 // vr_tips.qc:53
 float VR_Tip_Flags (Ent xTip)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tip_Flags);
+	QCPP_FN (VR_Tip_Flags);
 	float flags = 0.0f;
 	if ((float)((int)E (xTip)->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -118,8 +114,7 @@ float VR_Tip_Flags (Ent xTip)
 // vr_tips.qc:68
 void VR_Tip_Use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tip_Use);
+	QCPP_FN (VR_Tip_Use);
 	if (self->tip_on != 0.0f)
 	{
 		return;
@@ -132,8 +127,7 @@ void VR_Tip_Use (Ent self)
 // vr_tips.qc:80
 void VR_Tips_Grabbed (Ent xThing)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tips_Grabbed);
+	QCPP_FN (VR_Tips_Grabbed);
 	if (E (xThing)->tip_grabbed || QCPP_SEQ (E (xThing)->targetname, I (616)))
 	{
 		return;
@@ -160,8 +154,7 @@ void VR_Tips_Grabbed (Ent xThing)
 // vr_tips.qc:101
 void VR_Tips_Reapply ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tips_Reapply);
+	QCPP_FN (VR_Tips_Reapply);
 	int e, t;
 	e = bi::find (G->world, fld::classname, qstr::func_vr_tip).ofs ();
 	for (;;)
@@ -211,8 +204,7 @@ the map so that a save's entities hold). HEADSET: not in flat-screen play.
 // vr_tips.qc:134
 void func_vr_tip (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_vr_tip);
+	QCPP_FN (func_vr_tip);
 	if (QCPP_SEQ (self->message, I (616)))
 	{
 		bi::dprint (qstr::func_vr_tip_no_message_nl);

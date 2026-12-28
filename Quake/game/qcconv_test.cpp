@@ -48,8 +48,7 @@ float qcconv_bench_id (float x)
 // qcconv_test.qc:16
 float qcconv_bench_empty (float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_empty);
+	QCPP_FN (qcconv_bench_empty);
 	float i = 0.0f;
 	float x = 1.0f;
 	while (frame.turn () && (i < n))
@@ -64,8 +63,7 @@ float qcconv_bench_empty (float n)
 // qcconv_test.qc:28
 float qcconv_bench_builtin (float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_builtin);
+	QCPP_FN (qcconv_bench_builtin);
 	float i = 0.0f;
 	float x = 1.0f;
 	while (frame.turn () && (i < n))
@@ -80,8 +78,7 @@ float qcconv_bench_builtin (float n)
 // qcconv_test.qc:40
 float qcconv_bench_vbuiltin (float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_vbuiltin);
+	QCPP_FN (qcconv_bench_vbuiltin);
 	float i = 0.0f;
 	float x = 1.0f;
 	glm::vec3 v = glm::vec3 (1.0f, 2.0f, 3.0f);
@@ -97,8 +94,7 @@ float qcconv_bench_vbuiltin (float n)
 // qcconv_test.qc:53
 float qcconv_bench_qccall (float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_qccall);
+	QCPP_FN (qcconv_bench_qccall);
 	float i = 0.0f;
 	float x = 1.0f;
 	while (frame.turn () && (i < n))
@@ -113,8 +109,7 @@ float qcconv_bench_qccall (float n)
 // qcconv_test.qc:65
 float qcconv_bench_field (float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_field);
+	QCPP_FN (qcconv_bench_field);
 	float i = 0.0f;
 	float x = 1.0f;
 	while (frame.turn () && (i < n))
@@ -147,8 +142,7 @@ float qcconv_bench_add3 (float a, float b, float c)
 // qcconv_test.qc:95
 float qcconv_fuse_check (float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_fuse_check);
+	QCPP_FN (qcconv_fuse_check);
 	float i = 0.0f;
 	float h = 7.0f;
 	glm::vec3 v = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -224,8 +218,7 @@ float qcconv_fuse_check (float n)
 // qcconv_test.qc:144
 void qcconv_bench_keep ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::qcconv_bench_keep);
+	QCPP_FN (qcconv_bench_keep);
 	int f = game::Fn (fnum::qcconv_bench_empty).num ();
 	f = game::Fn (fnum::qcconv_bench_builtin).num ();
 	f = game::Fn (fnum::qcconv_bench_vbuiltin).num ();

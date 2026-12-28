@@ -65,8 +65,7 @@ namespace qc
 // honey_misc.qc:2
 void light_fade_in (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_fade_in);
+	QCPP_FN (light_fade_in);
 	switch (qcpp_case (self->cnt))
 	{
 		case 0:
@@ -114,8 +113,7 @@ void light_fade_in (Ent self)
 // honey_misc.qc:22
 void light_fade_out (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_fade_out);
+	QCPP_FN (light_fade_out);
 	switch (qcpp_case (self->cnt))
 	{
 		case 11:
@@ -163,8 +161,7 @@ void light_fade_out (Ent self)
 // honey_misc.qc:42
 void model_candle_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::model_candle_think);
+	QCPP_FN (model_candle_think);
 	self.set (&qfields::frame, self->frame + 1.0f);
 	if (self->frame > 3.0f)
 	{
@@ -176,8 +173,7 @@ void model_candle_think (Ent self)
 // honey_misc.qc:50
 void model_candle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::model_candle);
+	QCPP_FN (model_candle);
 	if (!QI (bi::fileexists (qstr::progs_candle_mdl)))
 	{
 		bi::remove (self);
@@ -204,8 +200,7 @@ void air_bubbles_use (Ent self)
 // honey_misc.qc:73
 void wow_whoa_plopp (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wow_whoa_plopp);
+	QCPP_FN (wow_whoa_plopp);
 	bi::precache_sound (qstr::honey_blaahd_wav);
 	bi::ambientsound (self->origin, qstr::honey_blaahd_wav, 1.0f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
@@ -214,8 +209,7 @@ void wow_whoa_plopp (Ent self)
 // honey_misc.qc:90
 void ambient_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_use);
+	QCPP_FN (ambient_use);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, self->delay);
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 }
@@ -223,8 +217,7 @@ void ambient_use (Ent self)
 // honey_misc.qc:96
 void ambient_machine (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_machine);
+	QCPP_FN (ambient_machine);
 	self.set (&qfields::noise, qstr::honey_machine_wav);
 	if (!QI (self->volume))
 	{
@@ -241,8 +234,7 @@ void ambient_machine (Ent self)
 // honey_misc.qc:105
 void ambient_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_teleport);
+	QCPP_FN (ambient_teleport);
 	bi::precache_sound (qstr::ambience_hum1_wav);
 	bi::ambientsound (self->origin, qstr::ambience_hum1_wav, 0.5f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
@@ -251,8 +243,7 @@ void ambient_teleport (Ent self)
 // honey_misc.qc:113
 void ambient_secret_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_secret_think);
+	QCPP_FN (ambient_secret_think);
 	float rnd = qbi::random ();
 	float rnd2 = 0.5f + (0.5f * qbi::random ());
 	if (qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f)
@@ -282,8 +273,7 @@ void ambient_secret_think (Ent self)
 // honey_misc.qc:146
 Ent ambient_secret_spawn (glm::vec3 org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_secret_spawn);
+	QCPP_FN (ambient_secret_spawn);
 	int ambi = bi::spawn ().ofs ();
 	bi::setorigin (Ent (ambi), org);
 	{

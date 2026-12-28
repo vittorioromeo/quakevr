@@ -26,7 +26,6 @@ constexpr game::StrImm centerprint {66911}; // "(centerprint) "
 constexpr game::StrImm nl {53510}; // "\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -37,8 +36,7 @@ namespace qc
 // ad/ad_defs.qc:224
 float ad_walkmove (Ent self, float ad_yaw, float ad_dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_walkmove);
+	QCPP_FN (ad_walkmove);
 	if (self->ad_attack_state == qk::ad_AS_TURRET)
 	{
 		return 0.0f;
@@ -57,8 +55,7 @@ float ad_walkmove (Ent self, float ad_yaw, float ad_dist)
 // ad/ad_defs.qc:231
 void ad_movetogoal (Ent self, float ad_step)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_movetogoal);
+	QCPP_FN (ad_movetogoal);
 	self.set (&qfields::ad_lastorigin, self->origin);
 	if (self->ad_attack_state == qk::ad_AS_TURRET)
 	{
@@ -78,8 +75,7 @@ void ad_movetogoal (Ent self, float ad_step)
 // ad/ad_defs.qc:241
 void ad_centerprint (Ent ad_client, Str ad_s1)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_centerprint);
+	QCPP_FN (ad_centerprint);
 	if (!QI (E (ad_client)->ad_suppressCenterPrint))
 	{
 		bi::ad_centerprint_builtin (ad_client.ofs (), ad_s1.id ());
@@ -93,8 +89,7 @@ void ad_centerprint (Ent ad_client, Str ad_s1)
 // ad/ad_defs.qc:252
 void ad_centerprint3 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_centerprint3);
+	QCPP_FN (ad_centerprint3);
 	if (!QI (E (ad_client)->ad_suppressCenterPrint))
 	{
 		bi::ad_centerprint_msg3 (ad_client, ad_s1, ad_s2, ad_s3);
@@ -110,8 +105,7 @@ void ad_centerprint3 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3)
 // ad/ad_defs.qc:265
 void ad_centerprint7 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3, Str ad_s4, Str ad_s5, Str ad_s6, Str ad_s7)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_centerprint7);
+	QCPP_FN (ad_centerprint7);
 	if (!QI (E (ad_client)->ad_suppressCenterPrint))
 	{
 		bi::ad_centerprint_msg7 (ad_client.ofs (),

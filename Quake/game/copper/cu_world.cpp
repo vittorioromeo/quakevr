@@ -143,8 +143,7 @@ Keys:
 // copper/cu_world.qc:64
 void cu_worldspawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_worldspawn);
+	QCPP_FN (cu_worldspawn);
 	G->cu_lastspawn = G->world;
 	G->cu_startingserverflags = G->serverflags;
 	qc::cu_InitBodyQueue ();
@@ -316,8 +315,7 @@ void cu_bodyqueue ()
 // copper/cu_world.qc:233
 void cu_InitBodyQueue ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_InitBodyQueue);
+	QCPP_FN (cu_InitBodyQueue);
 	int cu_bq = bi::spawn ().ofs ();
 	Ent (cu_bq).set (&qfields::classname, qstr::bodyqueue);
 	Ent (cu_bq).set (&qfields::owner, Ent (cu_bq));
@@ -336,8 +334,7 @@ void cu_InitBodyQueue ()
 // copper/cu_world.qc:264
 void cu_CopyToBodyQueue (Ent cu_ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CopyToBodyQueue);
+	QCPP_FN (cu_CopyToBodyQueue);
 	G->cu_bodyqueue_head.set (&qfields::angles, E (cu_ent)->angles);
 	G->cu_bodyqueue_head.set (&qfields::model, E (cu_ent)->model);
 	G->cu_bodyqueue_head.set (&qfields::modelindex, E (cu_ent)->modelindex);

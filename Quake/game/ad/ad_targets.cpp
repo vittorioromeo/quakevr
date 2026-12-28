@@ -141,8 +141,7 @@ namespace qc
 // ad/ad_targets.qc:74
 void ad_trigger_relay_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_relay_fire);
+	QCPP_FN (ad_trigger_relay_fire);
 	const Ent self = game::self ();
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -239,8 +238,7 @@ void ad_trigger_relay_fire ()
 // ad/ad_targets.qc:162
 void ad_trigger_relay_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_relay_use);
+	QCPP_FN (ad_trigger_relay_use);
 	const Ent self = game::self ();
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_REPEATTARGET) != 0.0f)
 	{
@@ -259,8 +257,7 @@ void ad_trigger_relay_use ()
 // ad/ad_targets.qc:174
 void ad_trigger_relay_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_relay_off);
+	QCPP_FN (ad_trigger_relay_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::lefty, 0.0f);
 	qc::sound (self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
@@ -270,8 +267,7 @@ void ad_trigger_relay_off (Ent self)
 // ad/ad_targets.qc:184
 void ad_trigger_relay_reset (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_relay_reset);
+	QCPP_FN (ad_trigger_relay_reset);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::state, qk::ad_TRIG_RELAYSW1);
 	self.set (&qfields::ad_attack_finished, 0.0f);
@@ -281,8 +277,7 @@ void ad_trigger_relay_reset (Ent self)
 // ad/ad_targets.qc:193
 void ad_trigger_relay ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_relay);
+	QCPP_FN (ad_trigger_relay);
 	// Class type
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_TRIGRELAY);
 	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
@@ -410,8 +405,7 @@ void ad_trigger_relay ()
 // ad/ad_targets.qc:307
 void ad_trigger_counter_updateno ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_counter_updateno);
+	QCPP_FN (ad_trigger_counter_updateno);
 	if (QCPP_SEQ (E (G->self)->ad_counttarget, qstr::empty))
 	{
 		return;
@@ -447,8 +441,7 @@ void ad_trigger_counter_reset (Ent self)
 // ad/ad_targets.qc:332
 void ad_trigger_counter_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_counter_use);
+	QCPP_FN (ad_trigger_counter_use);
 	const Ent self = game::self ();
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -519,8 +512,7 @@ void ad_trigger_counter_use ()
 // ad/ad_targets.qc:386
 void ad_trigger_counter_delay (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_counter_delay);
+	QCPP_FN (ad_trigger_counter_delay);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -535,16 +527,14 @@ void ad_trigger_counter_delay (Ent self)
 // ad/ad_targets.qc:399
 void ad_trigger_counter_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_counter_setup);
+	QCPP_FN (ad_trigger_counter_setup);
 	qc::ad_trigger_counter_updateno ();
 }
 
 // ad/ad_targets.qc:406
 void ad_trigger_counter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_counter);
+	QCPP_FN (ad_trigger_counter);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGCOUNT);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -604,8 +594,7 @@ void ad_trigger_counter (Ent self)
 // ad/ad_targets.qc:470
 void ad_trigger_timer_updateno (float ad_tvalue, Str ad_tdstr)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_updateno);
+	QCPP_FN (ad_trigger_timer_updateno);
 	if (QCPP_SEQ (ad_tdstr, qstr::empty))
 	{
 		return;
@@ -627,8 +616,7 @@ void ad_trigger_timer_updateno (float ad_tvalue, Str ad_tdstr)
 // ad/ad_targets.qc:486
 void ad_trigger_timer_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_think);
+	QCPP_FN (ad_trigger_timer_think);
 	const Ent self = game::self ();
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -647,8 +635,7 @@ void ad_trigger_timer_think ()
 // ad/ad_targets.qc:499
 void ad_trigger_timer_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_use);
+	QCPP_FN (ad_trigger_timer_use);
 	const Ent self = game::self ();
 	if (self->ad_meleetimer > G->time)
 	{
@@ -717,8 +704,7 @@ void ad_trigger_timer_use ()
 // ad/ad_targets.qc:542
 void ad_trigger_timer_delay (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_delay);
+	QCPP_FN (ad_trigger_timer_delay);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -733,8 +719,7 @@ void ad_trigger_timer_delay (Ent self)
 // ad/ad_targets.qc:555
 void ad_trigger_timer_off ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_off);
+	QCPP_FN (ad_trigger_timer_off);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
@@ -744,8 +729,7 @@ void ad_trigger_timer_off ()
 // ad/ad_targets.qc:564
 void ad_trigger_timer_on ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_on);
+	QCPP_FN (ad_trigger_timer_on);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
@@ -755,8 +739,7 @@ void ad_trigger_timer_on ()
 // ad/ad_targets.qc:573
 void ad_trigger_timer_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer_setup);
+	QCPP_FN (ad_trigger_timer_setup);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_meleetimer, 0.0f);
 	qc::ad_trigger_timer_updateno (self->waitmin, self->noise);
@@ -771,8 +754,7 @@ void ad_trigger_timer_setup ()
 // ad/ad_targets.qc:586
 void ad_trigger_timer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_timer);
+	QCPP_FN (ad_trigger_timer);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGTIMER);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -851,8 +833,7 @@ void ad_trigger_timer (Ent self)
 // ad/ad_targets.qc:669
 void ad_trigger_engine_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_engine_fire);
+	QCPP_FN (ad_trigger_engine_fire);
 	const Ent self = game::self ();
 	self.set (&qfields::aflag, 0.0f);
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_ENGFITZ) && (G->ad_engine == qk::ad_ENG_FITZ))
@@ -916,8 +897,7 @@ void ad_trigger_engine_fire ()
 // ad/ad_targets.qc:711
 void ad_trigger_engine_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_engine_use);
+	QCPP_FN (ad_trigger_engine_use);
 	const Ent self = game::self ();
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -939,8 +919,7 @@ void ad_trigger_engine_use ()
 // ad/ad_targets.qc:725
 void ad_trigger_engine (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_engine);
+	QCPP_FN (ad_trigger_engine);
 	self.set (&qfields::ad_classtype, qk::ad_CR_TRIGENG);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -973,8 +952,7 @@ void ad_trigger_engine (Ent self)
 // ad/ad_targets.qc:765
 void ad_trigger_playerparticles_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_playerparticles_use);
+	QCPP_FN (ad_trigger_playerparticles_use);
 	const Ent self = game::self ();
 	float t0;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
@@ -1037,8 +1015,7 @@ void ad_trigger_playerparticles_use ()
 // ad/ad_targets.qc:818
 void ad_trigger_playerparticles_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_playerparticles_off);
+	QCPP_FN (ad_trigger_playerparticles_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	if (!QI (G->ad_ext_ftepart))
 	{
@@ -1058,8 +1035,7 @@ void ad_trigger_playerparticles_off (Ent self)
 // ad/ad_targets.qc:833
 void ad_trigger_playerparticles (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_playerparticles);
+	QCPP_FN (ad_trigger_playerparticles);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGPLAYPART);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (!QI (G->ad_ext_ftepart))
@@ -1104,8 +1080,7 @@ void ad_trigger_playerparticles (Ent self)
 // ad/ad_targets.qc:889
 void ad_trigger_lightstyle_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_lightstyle_use);
+	QCPP_FN (ad_trigger_lightstyle_use);
 	const Ent self = game::self ();
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -1154,8 +1129,7 @@ void ad_trigger_lightstyle_use ()
 // ad/ad_targets.qc:929
 void ad_trigger_lightstyle_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_lightstyle_setup);
+	QCPP_FN (ad_trigger_lightstyle_setup);
 	if ((self->style < 0.0f) || (self->style >= qk::ad_LIGHT_MAXLIGHTSTYLE))
 	{
 		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
@@ -1217,8 +1191,7 @@ void ad_trigger_lightstyle_setup (Ent self)
 // ad/ad_targets.qc:984
 void ad_trigger_lightstyle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_lightstyle);
+	QCPP_FN (ad_trigger_lightstyle);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGLIGHTSTYLE);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -1250,8 +1223,7 @@ void ad_trigger_lightstyle (Ent self)
 // ad/ad_targets.qc:1026
 void ad_trigger_clientmsg_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_clientmsg_use);
+	QCPP_FN (ad_trigger_clientmsg_use);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -1268,8 +1240,7 @@ void ad_trigger_clientmsg_use (Ent self)
 // ad/ad_targets.qc:1040
 void ad_trigger_clientmsg (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_clientmsg);
+	QCPP_FN (ad_trigger_clientmsg);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGCLMSG);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -1307,8 +1278,7 @@ void ad_trigger_clientmsg (Ent self)
 // ad/ad_targets.qc:1080
 void ad_trigger_cdtrack_change (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_cdtrack_change);
+	QCPP_FN (ad_trigger_cdtrack_change);
 	// msg_entity = self; (the message is everyone's)
 	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	qc::WriteByte (to::everyone (), G->ad_trig_cdtrack);
@@ -1318,8 +1288,7 @@ void ad_trigger_cdtrack_change (Ent self)
 // ad/ad_targets.qc:1090
 void ad_trigger_cdtrack_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_cdtrack_use);
+	QCPP_FN (ad_trigger_cdtrack_use);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -1331,8 +1300,7 @@ void ad_trigger_cdtrack_use (Ent self)
 // ad/ad_targets.qc:1103
 void ad_trigger_cdtrack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_cdtrack);
+	QCPP_FN (ad_trigger_cdtrack);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGCDTRACK);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -1362,8 +1330,7 @@ void ad_trigger_cdtrack (Ent self)
 // ad/ad_targets.qc:1139
 void ad_trigger_skybox_change (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_skybox_change);
+	QCPP_FN (ad_trigger_skybox_change);
 	if (qc::VR_AD_Skybox (ad_targ) != 0.0f)
 	{
 		return;
@@ -1376,8 +1343,7 @@ void ad_trigger_skybox_change (Ent ad_targ)
 // ad/ad_targets.qc:1150
 void ad_trigger_skybox_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_skybox_use);
+	QCPP_FN (ad_trigger_skybox_use);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -1401,8 +1367,7 @@ void ad_trigger_skybox_use (Ent self)
 // ad/ad_targets.qc:1170
 void ad_trigger_skybox (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_skybox);
+	QCPP_FN (ad_trigger_skybox);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGSKYBOX);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -1435,8 +1400,7 @@ void ad_trigger_skybox (Ent self)
 // ad/ad_targets.qc:1206
 void ad_trigger_itemrespawnupd_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_itemrespawnupd_use);
+	QCPP_FN (ad_trigger_itemrespawnupd_use);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -1464,8 +1428,7 @@ void ad_trigger_itemrespawnupd_use (Ent self)
 // ad/ad_targets.qc:1229
 void ad_trigger_itemrespawnupd (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_itemrespawnupd);
+	QCPP_FN (ad_trigger_itemrespawnupd);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGITEMFLAG);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -1501,8 +1464,7 @@ void ad_trigger_itemrespawnupd (Ent self)
 // ad/ad_targets.qc:1271
 void ad_trigger_monstermovespeed_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monstermovespeed_use);
+	QCPP_FN (ad_trigger_monstermovespeed_use);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -1539,8 +1501,7 @@ void ad_trigger_monstermovespeed_use (Ent self)
 // ad/ad_targets.qc:1297
 void ad_trigger_monstermovespeed (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monstermovespeed);
+	QCPP_FN (ad_trigger_monstermovespeed);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGMONMOVE);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -1580,8 +1541,7 @@ void ad_trigger_monstermovespeed (Ent self)
 // ad/ad_targets.qc:1342
 void ad_trigger_monsterkill_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterkill_use);
+	QCPP_FN (ad_trigger_monsterkill_use);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -1649,8 +1609,7 @@ void ad_trigger_monsterkill_use ()
 // ad/ad_targets.qc:1406
 void ad_trigger_monsterkill (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterkill);
+	QCPP_FN (ad_trigger_monsterkill);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGMONKILL);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -1690,8 +1649,7 @@ void ad_trigger_monsterkill (Ent self)
 // ad/ad_targets.qc:1451
 void ad_trigger_monsterattack_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterattack_use);
+	QCPP_FN (ad_trigger_monsterattack_use);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -1714,8 +1672,7 @@ void ad_trigger_monsterattack_use ()
 // ad/ad_targets.qc:1469
 void ad_trigger_monsterattack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterattack);
+	QCPP_FN (ad_trigger_monsterattack);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGMONATT);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -1751,8 +1708,7 @@ void ad_trigger_monsterattack (Ent self)
 // ad/ad_targets.qc:1522
 void ad_trig_explode_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trig_explode_fire);
+	QCPP_FN (ad_trig_explode_fire);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_EXPLODEDUST) != 0.0f)
 	{
 		bi::makevectors (E (G->self)->angles);
@@ -1836,8 +1792,7 @@ void ad_trig_explode_fire ()
 // ad/ad_targets.qc:1604
 void ad_trig_explode_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trig_explode_use);
+	QCPP_FN (ad_trig_explode_use);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -1862,8 +1817,7 @@ void ad_trig_explode_use ()
 // ad/ad_targets.qc:1621
 void ad_trigger_explode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_explode);
+	QCPP_FN (ad_trigger_explode);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGEXPLODE);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	if (qc::ad_check_nightmare (self) == 1.0f)

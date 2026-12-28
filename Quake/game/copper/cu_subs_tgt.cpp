@@ -79,7 +79,6 @@ constexpr game::StrImm trap_spikeshooter {56608}; // "trap_spikeshooter"
 constexpr game::StrImm using_player_1_nl {75677}; // ", using player 1\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -91,8 +90,7 @@ namespace qc
 // copper/cu_subs_tgt.qc:27
 float cu_tgtcmp (Ent cu_n1, Ent cu_n2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tgtcmp);
+	QCPP_FN (cu_tgtcmp);
 	if (QCPP_SEQ (E (cu_n1)->target, E (cu_n2)->targetname))
 	{
 		return 1.0f;
@@ -131,8 +129,7 @@ float cu_tgtcmp (Ent cu_n1, Ent cu_n2)
 // copper/cu_subs_tgt.qc:47
 void cu_SUB_CopyTargets (Ent self, Ent cu_to)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CopyTargets);
+	QCPP_FN (cu_SUB_CopyTargets);
 	if (cu_to == G->world)
 	{
 		return;
@@ -147,8 +144,7 @@ void cu_SUB_CopyTargets (Ent self, Ent cu_to)
 // copper/cu_subs_tgt.qc:62
 void cu_SUB_AddTarget (Ent cu_to, Str cu_tname)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_AddTarget);
+	QCPP_FN (cu_SUB_AddTarget);
 	if (cu_to == G->world)
 	{
 		return;
@@ -179,8 +175,7 @@ void cu_SUB_AddTarget (Ent cu_to, Str cu_tname)
 // copper/cu_subs_tgt.qc:82
 void cu_SUB_MergeTargets (Ent self, Ent cu_to)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_MergeTargets);
+	QCPP_FN (cu_SUB_MergeTargets);
 	if (cu_to == G->world)
 	{
 		return;
@@ -215,8 +210,7 @@ void cu_SUB_MergeTargets (Ent self, Ent cu_to)
 // copper/cu_subs_tgt.qc:108
 void cu_DelayThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DelayThink);
+	QCPP_FN (cu_DelayThink);
 	const Ent self = game::self ();
 	G->cu_activator = self->enemy;
 	qc::cu_SUB_PrintMessage (self);
@@ -227,8 +221,7 @@ void cu_DelayThink ()
 // copper/cu_subs_tgt.qc:121
 void cu_DelayThinkSilent ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DelayThinkSilent);
+	QCPP_FN (cu_DelayThinkSilent);
 	const Ent self = game::self ();
 	G->cu_activator = self->enemy;
 	QCPP_CALL (784287, 0, qct::cu_SUB_UseTargetsGo);
@@ -238,8 +231,7 @@ void cu_DelayThinkSilent ()
 // copper/cu_subs_tgt.qc:133
 void cu_DelayThinkRandom ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DelayThinkRandom);
+	QCPP_FN (cu_DelayThinkRandom);
 	const Ent self = game::self ();
 	G->cu_activator = self->enemy;
 	qc::cu_SUB_UseRandomTarget ();
@@ -249,8 +241,7 @@ void cu_DelayThinkRandom ()
 // copper/cu_subs_tgt.qc:145
 Ent cu_SUB_UseTargetsDelay (Ent self, game::Fn cu_delayedthink)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargetsDelay);
+	QCPP_FN (cu_SUB_UseTargetsDelay);
 	int cu_t = bi::spawn ().ofs ();
 	Ent (cu_t).set (&qfields::classname, qstr::delayeduse);
 	Ent (cu_t).set (&qfields::nextthink, G->time + self->delay);
@@ -266,8 +257,7 @@ Ent cu_SUB_UseTargetsDelay (Ent self, game::Fn cu_delayedthink)
 // copper/cu_subs_tgt.qc:168
 void cu_SUB_PrintMessage (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_PrintMessage);
+	QCPP_FN (cu_SUB_PrintMessage);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	if (QCPP_SEQ (self->message, G->cu_string_null))
 	{
@@ -310,8 +300,7 @@ void cu_SUB_PrintMessage (Ent self)
 // copper/cu_subs_tgt.qc:206
 Ent cu_SUB_UseNextTarget (Ent cu_t, Str cu_tname)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseNextTarget);
+	QCPP_FN (cu_SUB_UseNextTarget);
 	cu_t = bi::find (cu_t, fld::targetname, cu_tname);
 	if (!cu_t)
 	{
@@ -336,8 +325,7 @@ Ent cu_SUB_UseNextTarget (Ent cu_t, Str cu_tname)
 // copper/cu_subs_tgt.qc:229
 void cu_SUB_UseEntTargets (Ent cu_t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseEntTargets);
+	QCPP_FN (cu_SUB_UseEntTargets);
 	if (cu_t == G->world)
 	{
 		return;
@@ -349,8 +337,7 @@ void cu_SUB_UseEntTargets (Ent cu_t)
 // copper/cu_subs_tgt.qc:245
 float cu_SUB_UseTargetsAlt (int cu_fld)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargetsAlt);
+	QCPP_FN (cu_SUB_UseTargetsAlt);
 	const Ent self = game::self ();
 	if (!QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_ALT_TARG)))
 	{
@@ -378,8 +365,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 // copper/cu_subs_tgt.qc:275
 void cu_SUB_UseTargetsByField (int cu_fld)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargetsByField);
+	QCPP_FN (cu_SUB_UseTargetsByField);
 	const Ent self = game::self ();
 	int cu_t, cu_act;
 	if (QCPP_SEQ (QCPP_LOAD (G->self, cu_fld), G->cu_string_null))
@@ -413,8 +399,7 @@ void cu_SUB_UseTargetsByField (int cu_fld)
 // copper/cu_subs_tgt.qc:305
 void cu_SUB_KillTargets (Ent self, Str cu_tname)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_KillTargets);
+	QCPP_FN (cu_SUB_KillTargets);
 	if (QCPP_SEQ (cu_tname, G->cu_string_null))
 	{
 		return;
@@ -436,8 +421,7 @@ void cu_SUB_KillTargets (Ent self, Str cu_tname)
 // copper/cu_subs_tgt.qc:346
 Ent cu_SUB_UseCheck (Ent self, float cu_hush)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseCheck);
+	QCPP_FN (cu_SUB_UseCheck);
 	int cu_dly = I (77323); // (read before written on a path: the VM's slot)
 	if (G->cu_activator == G->world)
 	{
@@ -459,8 +443,7 @@ Ent cu_SUB_UseCheck (Ent self, float cu_hush)
 // copper/cu_subs_tgt.qc:368
 void cu_SUB_UseTargetsGo ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargetsGo);
+	QCPP_FN (cu_SUB_UseTargetsGo);
 	const Ent self = game::self ();
 	if (QCPP_SEQ (self->target, G->cu_string_null) && QCPP_SEQ (self->cu_target2, G->cu_string_null) &&
 	    QCPP_SEQ (self->cu_target3, G->cu_string_null) && QCPP_SEQ (self->cu_target4, G->cu_string_null) &&
@@ -496,8 +479,7 @@ void cu_SUB_UseTargetsGo ()
 // copper/cu_subs_tgt.qc:398
 Ent cu_SUB_UseTargets ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargets);
+	QCPP_FN (cu_SUB_UseTargets);
 	int cu_dly = qc::cu_SUB_UseCheck (game::self (), 0.0f).ofs ();
 	if (cu_dly)
 	{
@@ -511,8 +493,7 @@ Ent cu_SUB_UseTargets ()
 // copper/cu_subs_tgt.qc:408
 void cu_SUB_UseTargetsSilent ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargetsSilent);
+	QCPP_FN (cu_SUB_UseTargetsSilent);
 	if (!QI (qc::cu_SUB_UseCheck (game::self (), 1.0f).bits ()))
 	{
 		qc::cu_SUB_UseTargetsGo ();
@@ -522,8 +503,7 @@ void cu_SUB_UseTargetsSilent ()
 // copper/cu_subs_tgt.qc:415
 Ent cu_SUB_PlayerizeActivator ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_PlayerizeActivator);
+	QCPP_FN (cu_SUB_PlayerizeActivator);
 	if (QCPP_SEQ (E (G->cu_activator)->classname, qstr::player))
 	{
 		return G->cu_activator;
@@ -545,8 +525,7 @@ Ent cu_SUB_PlayerizeActivator ()
 // copper/cu_subs_tgt.qc:436
 void cu_SUB_UseRandomTarget ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseRandomTarget);
+	QCPP_FN (cu_SUB_UseRandomTarget);
 	float cu_randy, t0;
 	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	int cu_t, cu_act, cu_otemp, cu_stemp;
@@ -677,8 +656,7 @@ void cu_SUB_UseRandomTarget ()
 // copper/cu_subs_tgt.qc:513
 void cu_SUB_CountTargets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CountTargets);
+	QCPP_FN (cu_SUB_CountTargets);
 	float cu_i = 0.0f;
 	int cu_t = G->world.ofs ();
 	while (frame.turn () && QI (QCPP_SNE (self->target, G->cu_string_null)))
@@ -737,8 +715,7 @@ void cu_SUB_CountTargets (Ent self)
 // copper/cu_subs_tgt.qc:569
 float cu_SUB_VerifyTrigger (Ent self, Ent cu_tg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_VerifyTrigger);
+	QCPP_FN (cu_SUB_VerifyTrigger);
 	if (QCPP_SEQ (E (cu_tg)->classname, qstr::light) || QCPP_SEQ (E (cu_tg)->classname, qstr::trap_shooter) ||
 	    QCPP_SEQ (E (cu_tg)->classname, qstr::target_drop) || QCPP_SEQ (E (cu_tg)->classname, qstr::target_fade) ||
 	    QCPP_SEQ (E (cu_tg)->classname, qstr::trap_spikeshooter))
@@ -756,8 +733,7 @@ float cu_SUB_VerifyTrigger (Ent self, Ent cu_tg)
 // copper/cu_subs_tgt.qc:590
 float cu_SUB_VerifyTriggerable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_VerifyTriggerable);
+	QCPP_FN (cu_SUB_VerifyTriggerable);
 	if (QCPP_SEQ (self->targetname, G->cu_string_null))
 	{
 		return 0.0f;

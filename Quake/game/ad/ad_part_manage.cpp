@@ -48,7 +48,6 @@ constexpr game::StrImm this_is_not_a_particle_nl {67449}; // "................. 
 constexpr game::StrImm too_low_nl {67456}; // ") too low!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -58,8 +57,7 @@ namespace qc
 // ad/ad_part_manage.qc:104
 void ad_finish_particle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_finish_particle);
+	QCPP_FN (ad_finish_particle);
 	if (self->ad_classtype != qk::ad_CT_PARTICLE)
 	{
 		bi::dprint (qstr::this_is_not_a_particle_nl);
@@ -109,8 +107,7 @@ void ad_finish_particle (Ent self)
 // ad/ad_part_manage.qc:145
 Ent ad_fetch_particle ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fetch_particle);
+	QCPP_FN (ad_fetch_particle);
 	// Default - no particle returned
 	int ad_tpart_ret = G->world.ofs ();
 	if (E (G->ad_part_control)->count < qk::ad_PARTICLE_BUFFER)
@@ -171,8 +168,7 @@ Ent ad_fetch_particle ()
 // ad/ad_part_manage.qc:202
 void ad_generate_particlechain (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_generate_particlechain);
+	QCPP_FN (ad_generate_particlechain);
 	G->ad_part = G->world;
 	int ad_part_prev = G->world.ofs ();
 	int ad_part_first = G->world.ofs ();
@@ -239,8 +235,7 @@ void ad_generate_particlechain (Ent self)
 // ad/ad_part_manage.qc:274
 void ad_setup_particlechain ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_particlechain);
+	QCPP_FN (ad_setup_particlechain);
 	qc::ad_setup_particleprecache ();
 	if (E (G->ad_part_control)->ad_classtype != qk::ad_CT_PARTICLECONT)
 	{
@@ -262,8 +257,7 @@ void ad_setup_particlechain ()
 // ad/ad_part_manage.qc:297
 void ad_extend_particlechain ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_extend_particlechain);
+	QCPP_FN (ad_extend_particlechain);
 	float ad_new_part_max = F (77155); // (read before written on a path: the VM's slot)
 	if (E (G->ad_part_control)->ad_classtype != qk::ad_CT_PARTICLECONT)
 	{
@@ -300,8 +294,7 @@ void ad_extend_particlechain ()
 // ad/ad_part_manage.qc:584
 void ad_setup_particleprecache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_particleprecache);
+	QCPP_FN (ad_setup_particleprecache);
 	// Embers - Red/Yellow
 	bi::precache_model (game::Str (G->ad_PART_TORCH1));
 	// Embers - Red/Yellow

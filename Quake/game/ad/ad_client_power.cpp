@@ -62,7 +62,6 @@ constexpr game::StrImm ring_of_shadows_magic_is_fading {56577}; // "Ring of Shad
 constexpr game::StrImm sharpshooter_has_almost_gone_nl {67784}; // "Sharpshooter has almost gone\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -72,8 +71,7 @@ namespace qc
 // ad/ad_client_power.qc:13
 void ad_ResetPowerInvRing (Ent ad_targ, float ad_powtimer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerInvRing);
+	QCPP_FN (ad_ResetPowerInvRing);
 	if (ad_powtimer == 0.0f)
 	{
 		ad_targ.set (&qfields::items, E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_INVISIBILITY));
@@ -96,8 +94,7 @@ void ad_ResetPowerInvRing (Ent ad_targ, float ad_powtimer)
 // ad/ad_client_power.qc:33
 void ad_ResetPowerPent (Ent ad_targ, float ad_powtimer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerPent);
+	QCPP_FN (ad_ResetPowerPent);
 	if (ad_powtimer == 0.0f)
 	{
 		ad_targ.set (&qfields::items, E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_INVULNERABILITY));
@@ -118,8 +115,7 @@ void ad_ResetPowerPent (Ent ad_targ, float ad_powtimer)
 // ad/ad_client_power.qc:50
 void ad_ResetPowerEnvSuit (Ent ad_targ, float ad_powtimer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerEnvSuit);
+	QCPP_FN (ad_ResetPowerEnvSuit);
 	if (ad_powtimer == 0.0f)
 	{
 		ad_targ.set (&qfields::items, E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_SUIT));
@@ -140,8 +136,7 @@ void ad_ResetPowerEnvSuit (Ent ad_targ, float ad_powtimer)
 // ad/ad_client_power.qc:67
 void ad_ResetPowerQuad (Ent ad_targ, float ad_powtimer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerQuad);
+	QCPP_FN (ad_ResetPowerQuad);
 	if (ad_powtimer == 0.0f)
 	{
 		ad_targ.set (&qfields::super_time, 0.0f);
@@ -161,16 +156,14 @@ void ad_ResetPowerQuad (Ent ad_targ, float ad_powtimer)
 // ad/ad_client_power.qc:81
 void ad_ResetPowerQuadItem (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerQuadItem);
+	QCPP_FN (ad_ResetPowerQuadItem);
 	ad_targ.set (&qfields::items, E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_QUAD));
 }
 
 // ad/ad_client_power.qc:87
 void ad_ResetPowerSharp (Ent ad_targ, float ad_powtimer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerSharp);
+	QCPP_FN (ad_ResetPowerSharp);
 	if (ad_powtimer == 0.0f)
 	{
 		ad_targ.set (&qfields::ad_moditems,
@@ -192,8 +185,7 @@ void ad_ResetPowerSharp (Ent ad_targ, float ad_powtimer)
 // ad/ad_client_power.qc:104
 void ad_ResetPowerPiercer (Ent ad_targ, float ad_powtimer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerPiercer);
+	QCPP_FN (ad_ResetPowerPiercer);
 	if (ad_powtimer == 0.0f)
 	{
 		ad_targ.set (&qfields::ad_moditems,
@@ -215,8 +207,7 @@ void ad_ResetPowerPiercer (Ent ad_targ, float ad_powtimer)
 // ad/ad_client_power.qc:121
 void ad_ResetPowerLavaShield (Ent ad_targ, float ad_powtimer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerLavaShield);
+	QCPP_FN (ad_ResetPowerLavaShield);
 	if (ad_powtimer == 0.0f)
 	{
 		ad_targ.set (&qfields::ad_moditems,
@@ -238,8 +229,7 @@ void ad_ResetPowerLavaShield (Ent ad_targ, float ad_powtimer)
 // ad/ad_client_power.qc:138
 void ad_ResetPowerAirTank (Ent ad_targ, float ad_powtimer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerAirTank);
+	QCPP_FN (ad_ResetPowerAirTank);
 	if (ad_powtimer == 0.0f)
 	{
 		ad_targ.set (&qfields::ad_moditems,
@@ -261,8 +251,7 @@ void ad_ResetPowerAirTank (Ent ad_targ, float ad_powtimer)
 // ad/ad_client_power.qc:155
 void ad_ResetPowerBlastbelt (Ent ad_targ, float ad_powtimer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerBlastbelt);
+	QCPP_FN (ad_ResetPowerBlastbelt);
 	if (ad_powtimer == 0.0f)
 	{
 		ad_targ.set (&qfields::ad_moditems,
@@ -284,8 +273,7 @@ void ad_ResetPowerBlastbelt (Ent ad_targ, float ad_powtimer)
 // ad/ad_client_power.qc:172
 void ad_ResetPowerJumpBoots (Ent ad_targ, float ad_powtimer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerJumpBoots);
+	QCPP_FN (ad_ResetPowerJumpBoots);
 	if (ad_powtimer == 0.0f)
 	{
 		ad_targ.set (&qfields::ad_moditems,
@@ -307,8 +295,7 @@ void ad_ResetPowerJumpBoots (Ent ad_targ, float ad_powtimer)
 // ad/ad_client_power.qc:189
 void ad_ResetPowerSystem (Ent ad_targ, float ad_powtimer, float ad_novania)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ResetPowerSystem);
+	QCPP_FN (ad_ResetPowerSystem);
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -332,8 +319,7 @@ void ad_ResetPowerSystem (Ent ad_targ, float ad_powtimer, float ad_novania)
 // ad/ad_client_power.qc:211
 void ad_PlayLavaShieldSound (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayLavaShieldSound);
+	QCPP_FN (ad_PlayLavaShieldSound);
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -357,8 +343,7 @@ void ad_PlayLavaShieldSound (Ent ad_targ)
 // ad/ad_client_power.qc:231
 void ad_PlayBlastBeltSound (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayBlastBeltSound);
+	QCPP_FN (ad_PlayBlastBeltSound);
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -381,8 +366,7 @@ void ad_PlayBlastBeltSound (Ent ad_targ)
 // ad/ad_client_power.qc:249
 void ad_PlayPentagramSound (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PlayPentagramSound);
+	QCPP_FN (ad_PlayPentagramSound);
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -397,8 +381,7 @@ void ad_PlayPentagramSound (Ent ad_targ)
 // ad/ad_client_power.qc:262
 void ad_ClientPowerups (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ClientPowerups);
+	QCPP_FN (ad_ClientPowerups);
 	if (self->health < 1.0f)
 	{
 		return;

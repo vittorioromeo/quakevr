@@ -77,7 +77,6 @@ constexpr game::StrImm progs_mon_eel_mdl {69020}; // "progs/mon_eel.mdl"
 constexpr game::StrImm was_electrified_by_an_eel_nl {56603}; // " was electrified by an Eel\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -88,8 +87,7 @@ namespace qc
 // ad/ad_mon_eel.qc:18
 void ad_eel_swim ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eel_swim);
+	QCPP_FN (ad_eel_swim);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -154,8 +152,7 @@ static void ad_eel_run_act (Ent)
 // ad/ad_mon_eel.qc:48
 void ad_eel_plasma (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eel_plasma);
+	QCPP_FN (ad_eel_plasma);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eel_plasma), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -207,8 +204,7 @@ static void ad_eel_attack4_act (Ent self)
 // ad/ad_mon_eel.qc:97
 void ad_eel_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eel_pain);
+	QCPP_FN (ad_eel_pain);
 	self.set (&qfields::skin, 0.0f);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
@@ -234,8 +230,7 @@ static void ad_eel_die4_act (Ent self)
 // ad/ad_mon_eel.qc:135
 void ad_eel_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_eel_die);
+	QCPP_FN (ad_eel_die);
 	game::self ().set (&qfields::skin, 0.0f);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
@@ -257,8 +252,7 @@ void ad_eel_die ()
 // ad/ad_mon_eel.qc:167
 void ad_monster_eel ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_eel);
+	QCPP_FN (ad_monster_eel);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

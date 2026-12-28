@@ -79,7 +79,6 @@ constexpr game::StrImm vr_reload_mode_npistol {52938}; // "vr_reload_mode_npisto
 constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -91,8 +90,7 @@ namespace qc
 // vr_nplava_test.qc:21
 void VR_NPL_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Next);
+	QCPP_FN (VR_NPL_Next);
 	// void() VR_NPL_Next = { vr_npl_step++; vr_npl_frames = 0; };
 	G->vr_npl_step = G->vr_npl_step + 1.0f;
 	G->vr_npl_frames = 0.0f;
@@ -101,8 +99,7 @@ void VR_NPL_Next ()
 // vr_nplava_test.qc:24
 void VR_NPL_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_End);
+	QCPP_FN (VR_NPL_End);
 	qc::VR_NPT_Trigger (0.0f);
 	if (G->vr_np_target)
 	{
@@ -119,8 +116,7 @@ void VR_NPL_End ()
 // vr_nplava_test.qc:37
 void VR_NPL_Press (float xFrame)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Press);
+	QCPP_FN (VR_NPL_Press);
 	if (G->vr_npl_flat != 0.0f)
 	{
 		if (xFrame == 1.0f)
@@ -146,8 +142,7 @@ void VR_NPL_Press (float xFrame)
 // vr_nplava_test.qc:52
 Ent VR_NPL_NewMag (float xMark)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_NewMag);
+	QCPP_FN (VR_NPL_NewMag);
 	// entity e = find(world, classname, VR_RELOAD_MAGCLASS);
 	int e = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
 	while (frame.turn () && e)
@@ -172,8 +167,7 @@ Ent VR_NPL_NewMag (float xMark)
 // vr_nplava_test.qc:65
 void VR_NPL_Give ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Give);
+	QCPP_FN (VR_NPL_Give);
 	int p = G->vr_npt_player.ofs ();
 	qc::VR_WeaponUtil_EntAddWeapon (Ent (p), WID_NAILPISTOL);
 	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_NAILPISTOL, 0.0f, qc::VR_NailPistol_MagSize ());
@@ -188,8 +182,7 @@ void VR_NPL_Give ()
 // vr_nplava_test.qc:79
 float VR_NPL_Total (float xAid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Total);
+	QCPP_FN (VR_NPL_Total);
 	int p = G->vr_npt_player.ofs ();
 	// float aid = WeaponIdToAmmoId(WID_NAILPISTOL, VRGetEntWeaponFlags(p, cVR_MainHand));
 	float aid = qc::WeaponIdToAmmoId (WID_NAILPISTOL, E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f));
@@ -203,8 +196,7 @@ float VR_NPL_Total (float xAid)
 // vr_nplava_test.qc:90
 float VR_NPL_Ready ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Ready);
+	QCPP_FN (VR_NPL_Ready);
 	int p = G->vr_npt_player.ofs ();
 	// float flags = VRGetEntWeaponFlags(p, cVR_MainHand);
 	float flags = E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f);
@@ -227,8 +219,7 @@ float VR_NPL_Ready ()
 // vr_nplava_test.qc:107
 void VR_NPL_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Frame);
+	QCPP_FN (VR_NPL_Frame);
 	float t2;
 	int p = G->vr_npt_player.ofs ();
 	G->vr_npl_frames = G->vr_npl_frames + 1.0f;
@@ -512,8 +503,7 @@ void VR_NPL_Frame ()
 // vr_nplava_test.qc:255
 void VR_NPL_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Begin);
+	QCPP_FN (VR_NPL_Begin);
 	G->vr_npt_player = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	if (!G->vr_npt_player)
 	{
@@ -542,8 +532,7 @@ void VR_NPL_Begin ()
 // vr_nplava_test.qc:278
 float VR_NPL_Tick ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Tick);
+	QCPP_FN (VR_NPL_Tick);
 	if (!QI (G->vr_npl_on))
 	{
 		return 0.0f;

@@ -126,7 +126,6 @@ constexpr game::StrImm zombie {66885}; // "Zombie"
 constexpr game::StrImm zombie_z_pain1_wav {55621}; // "zombie/z_pain1.wav"
 constexpr game::StrImm zombie_z_pain_wav {55620}; // "zombie/z_pain.wav"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -137,8 +136,7 @@ namespace qc
 // vr_dummy_types.qc:11
 void VR_Dummy_Type (float xType)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Type);
+	QCPP_FN (VR_Dummy_Type);
 	G->vr_dt_pack = 0.0f;
 	G->vr_dt_snd1 = qstr::empty;
 	G->vr_dt_snd2 = qstr::empty;
@@ -552,8 +550,7 @@ void VR_Dummy_Type (float xType)
 // vr_dummy_types.qc:217
 void VR_Dummy_TypeSpawn (float xType)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_TypeSpawn);
+	QCPP_FN (VR_Dummy_TypeSpawn);
 	if (xType == 1.0f)
 	{
 		qc::monster_enforcer ();
@@ -707,8 +704,7 @@ void VR_Dummy_TypeSpawn (float xType)
 // vr_dummy_types.qc:253
 float VR_Dummy_Make (float xType)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Make);
+	QCPP_FN (VR_Dummy_Make);
 	qc::VR_Dummy_Type (xType);
 	game::self ().set (&qfields::classname, G->vr_dt_class);
 	game::self ().set (&qfields::spawnflags, 0.0f);
@@ -741,8 +737,7 @@ float VR_Dummy_Make (float xType)
 // vr_dummy_types.qc:288
 float VR_Dummy_Available (float xType)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Dummy_Available);
+	QCPP_FN (VR_Dummy_Available);
 	float ternary, ternary_77504, ternary_77508, ternary_77509;
 	if ((xType < 1.0f) || (xType >= qk::VR_DUMMY_TYPES))
 	{

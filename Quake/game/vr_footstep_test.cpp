@@ -62,8 +62,7 @@ namespace qc
 // vr_footstep_test.qc:26
 glm::vec3 VR_FST_Way ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FST_Way);
+	QCPP_FN (VR_FST_Way);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	glm::vec3 best = glm::vec3 (1.0f, 0.0f, 0.0f);
 	float most = 0.0f;
@@ -88,8 +87,7 @@ glm::vec3 VR_FST_Way ()
 // vr_footstep_test.qc:48
 float VR_FST_Spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FST_Spawn);
+	QCPP_FN (VR_FST_Spawn);
 	if (G->vr_fst_case == 1.0f)
 	{
 		qc::monster_army ();
@@ -136,8 +134,7 @@ float VR_FST_Spawn ()
 // vr_footstep_test.qc:62
 game::Str VR_FST_Class ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FST_Class);
+	QCPP_FN (VR_FST_Class);
 	if (G->vr_fst_case == 1.0f)
 	{
 		return qstr::monster_army;
@@ -172,8 +169,7 @@ game::Str VR_FST_Class ()
 // vr_footstep_test.qc:75
 glm::vec3 VR_FST_At (float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FST_At);
+	QCPP_FN (VR_FST_At);
 	bi::traceline (G->vr_fst_home, G->vr_fst_home + (G->vr_fst_way * dist), 1.0f, G->world);
 	return G->trace_endpos - (G->vr_fst_way * 32.0f);
 }
@@ -181,8 +177,7 @@ glm::vec3 VR_FST_At (float dist)
 // vr_footstep_test.qc:81
 void VR_FST_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FST_Next);
+	QCPP_FN (VR_FST_Next);
 	G->vr_fst_case = G->vr_fst_case + 1.0f;
 	if ((qbi::cvar_hget (G->cvarh_vr_footstep_test) >= 100.0f) && (G->vr_fst_case == 2.0f))
 	{
@@ -214,8 +209,7 @@ void VR_FST_Next ()
 // vr_footstep_test.qc:106
 void VR_Footstep_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Footstep_TestFrame);
+	QCPP_FN (VR_Footstep_TestFrame);
 	float req = qbi::rint (qbi::cvar_hget (G->cvarh_vr_footstep_test));
 	if (req <= 0.0f)
 	{

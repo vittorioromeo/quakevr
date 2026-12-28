@@ -129,8 +129,7 @@ namespace qc
 // ad/ad_func_doors.qc:66
 float ad_EntitiesTouching (Ent ad_e1, Ent ad_e2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_EntitiesTouching);
+	QCPP_FN (ad_EntitiesTouching);
 	if (E (ad_e1)->mins.x > E (ad_e2)->maxs.x)
 	{
 		return 0.0f;
@@ -161,8 +160,7 @@ float ad_EntitiesTouching (Ent ad_e1, Ent ad_e2)
 // ad/ad_func_doors.qc:78
 void ad_func_door_trigger_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_trigger_touch);
+	QCPP_FN (ad_func_door_trigger_touch);
 	if (E (E (G->self)->owner)->ad_estate == qk::ad_ESTATE_BLOCK)
 	{
 		return;
@@ -197,8 +195,7 @@ void ad_func_door_trigger_touch ()
 // ad/ad_func_doors.qc:96
 Ent ad_func_door_spawn_field (Ent self, glm::vec3 ad_fmins, glm::vec3 ad_fmaxs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_spawn_field);
+	QCPP_FN (ad_func_door_spawn_field);
 	int ad_trigger = bi::spawn ().ofs ();
 	Ent (ad_trigger).set (&qfields::ad_classtype, qk::ad_CT_FUNCDOORTRIG);
 	Ent (ad_trigger).set (&qfields::ad_bsporigin, 1.0f);
@@ -215,8 +212,7 @@ Ent ad_func_door_spawn_field (Ent self, glm::vec3 ad_fmins, glm::vec3 ad_fmaxs)
 // ad/ad_func_doors.qc:120
 void ad_func_door_angletarget (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_angletarget);
+	QCPP_FN (ad_func_door_angletarget);
 	glm::vec3 v0;
 	qc::ad_TargetMovedir (self, self, 1.0f);
 	self.set (&qfields::dest2, self->oldorigin);
@@ -235,8 +231,7 @@ void ad_func_door_angletarget (Ent self)
 // ad/ad_func_doors.qc:147
 void ad_func_door_final_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_final_setup);
+	QCPP_FN (ad_func_door_final_setup);
 	const Ent self = game::self ();
 	if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
 	{
@@ -256,8 +251,7 @@ void ad_func_door_final_setup ()
 // ad/ad_func_doors.qc:167
 void ad_func_door_link ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_link);
+	QCPP_FN (ad_func_door_link);
 	int t0;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_door_final_setup));
 	int t7 = QCPP_ADDRESS (G->self, fld::nextthink, 520463);
@@ -359,8 +353,7 @@ void ad_func_door_link ()
 // ad/ad_func_doors.qc:268
 void ad_func_door_hit_bottom (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_hit_bottom);
+	QCPP_FN (ad_func_door_hit_bottom);
 	if (self->ad_midstart != 0.0f)
 	{
 		self.set (&qfields::ad_midstart, 0.0f);
@@ -378,8 +371,7 @@ void ad_func_door_hit_bottom (Ent self)
 // ad/ad_func_doors.qc:281
 void ad_func_door_go_down (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_go_down);
+	QCPP_FN (ad_func_door_go_down);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -397,8 +389,7 @@ void ad_func_door_go_down (Ent self)
 // ad/ad_func_doors.qc:299
 void ad_func_door_hit_top (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_hit_top);
+	QCPP_FN (ad_func_door_hit_top);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -416,8 +407,7 @@ void ad_func_door_hit_top (Ent self)
 // ad/ad_func_doors.qc:313
 void ad_func_door_go_up ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_go_up);
+	QCPP_FN (ad_func_door_go_up);
 	const Ent self = game::self ();
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
@@ -449,8 +439,7 @@ void ad_func_door_go_up ()
 // ad/ad_func_doors.qc:336
 void ad_func_door_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_fire);
+	QCPP_FN (ad_func_door_fire);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	int ad_oself, ad_starte;
@@ -555,8 +544,7 @@ s520738:
 // ad/ad_func_doors.qc:404
 void ad_func_door_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_use);
+	QCPP_FN (ad_func_door_use);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_on);
@@ -576,8 +564,7 @@ void ad_func_door_use ()
 // ad/ad_func_doors.qc:426
 void ad_func_door_killed ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_killed);
+	QCPP_FN (ad_func_door_killed);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -592,8 +579,7 @@ void ad_func_door_killed ()
 // ad/ad_func_doors.qc:442
 void ad_func_door_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_touch);
+	QCPP_FN (ad_func_door_touch);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -766,8 +752,7 @@ void ad_func_door_touch ()
 // ad/ad_func_doors.qc:538
 void ad_func_door_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_on);
+	QCPP_FN (ad_func_door_on);
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -796,8 +781,7 @@ void ad_func_door_on (Ent self)
 // ad/ad_func_doors.qc:567
 void ad_func_door_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_off);
+	QCPP_FN (ad_func_door_off);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -829,8 +813,7 @@ void ad_func_door_disable (Ent self)
 // ad/ad_func_doors.qc:599
 void ad_func_door_reset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_reset);
+	QCPP_FN (ad_func_door_reset);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		return;
@@ -860,8 +843,7 @@ void ad_func_door_reset ()
 // ad/ad_func_doors.qc:626
 void ad_func_door_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door_blocked);
+	QCPP_FN (ad_func_door_blocked);
 	qc::VR_AD_ShaftBlocked (G->other);
 	if (E (G->self)->ad_midstart != 0.0f)
 	{
@@ -882,8 +864,7 @@ void ad_func_door_blocked ()
 // ad/ad_func_doors.qc:642
 void ad_func_door ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_door);
+	QCPP_FN (ad_func_door);
 	const Ent self = game::self ();
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (self) != 0.0f)
@@ -1195,8 +1176,7 @@ void ad_func_door ()
 // ad/ad_func_doors.qc:909
 void ad_trigger_doorstate_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_doorstate_use);
+	QCPP_FN (ad_trigger_doorstate_use);
 	const Ent self = game::self ();
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -1216,8 +1196,7 @@ void ad_trigger_doorstate_use ()
 // ad/ad_func_doors.qc:922
 void ad_trigger_doorstate_delay (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_doorstate_delay);
+	QCPP_FN (ad_trigger_doorstate_delay);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -1232,8 +1211,7 @@ void ad_trigger_doorstate_delay (Ent self)
 // ad/ad_func_doors.qc:935
 void ad_trigger_doorstate_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_doorstate_setup);
+	QCPP_FN (ad_trigger_doorstate_setup);
 	self.set (&qfields::lefty, 0.0f);
 	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	while (frame.turn () && self->enemy)
@@ -1277,8 +1255,7 @@ void ad_trigger_doorstate_setup (Ent self)
 // ad/ad_func_doors.qc:981
 void ad_trigger_doorstate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_doorstate);
+	QCPP_FN (ad_trigger_doorstate);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGDOORSTATE);
 	if ((self->state < 0.0f) || (self->state > 1.0f))
 	{

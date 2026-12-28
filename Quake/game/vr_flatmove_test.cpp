@@ -44,7 +44,6 @@ constexpr game::StrImm n0 {53525}; // "0"
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm vr_flatmove_test {52282}; // "vr_flatmove_test"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -55,8 +54,7 @@ namespace qc
 // vr_flatmove_test.qc:32
 void VR_FMT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FMT_End);
+	QCPP_FN (VR_FMT_End);
 	G->vr_fmt_on = 0.0f;
 	bi::cvar_set (qstr::vr_flatmove_test, qstr::n0);
 }
@@ -64,8 +62,7 @@ void VR_FMT_End ()
 // vr_flatmove_test.qc:40
 float VR_FMT_Ledge (Ent pl, glm::vec3 p, glm::vec3 d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FMT_Ledge);
+	QCPP_FN (VR_FMT_Ledge);
 	bi::traceline (p + glm::vec3 (0.0f, 0.0f, 8.0f), (p + glm::vec3 (0.0f, 0.0f, 8.0f)) + (d * 24.0f), 1.0f, pl);
 	if (G->trace_fraction == 1.0f)
 	{
@@ -88,8 +85,7 @@ float VR_FMT_Ledge (Ent pl, glm::vec3 p, glm::vec3 d)
 // vr_flatmove_test.qc:61
 void VR_FMT_ScanRow (Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FMT_ScanRow);
+	QCPP_FN (VR_FMT_ScanRow);
 	glm::vec3 v0;
 	float x = (G->vr_fmt_from.x - qk::VR_FMT_SCAN) + (G->vr_fmt_n * 16.0f);
 	float y = G->vr_fmt_from.y - qk::VR_FMT_SCAN;
@@ -144,8 +140,7 @@ void VR_FMT_ScanRow (Ent pl)
 // vr_flatmove_test.qc:90
 void VR_FMT_DeepRow (Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FMT_DeepRow);
+	QCPP_FN (VR_FMT_DeepRow);
 	glm::vec3 v0;
 	float x = (G->vr_fmt_from.x - qk::VR_FMT_SCAN) + (G->vr_fmt_n * 32.0f);
 	float y = G->vr_fmt_from.y - qk::VR_FMT_SCAN;
@@ -194,8 +189,7 @@ void VR_FMT_DeepRow (Ent pl)
 // vr_flatmove_test.qc:119
 void VR_FlatMoveTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatMoveTest_Frame);
+	QCPP_FN (VR_FlatMoveTest_Frame);
 	glm::vec3 v0;
 	float ask = qbi::cvar_hget (G->cvarh_vr_flatmove_test);
 	if (!QI (ask))

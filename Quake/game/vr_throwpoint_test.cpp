@@ -74,8 +74,7 @@ namespace qc
 // vr_throwpoint_test.qc:52
 float VR_TP_OpenYaw (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_OpenYaw);
+	QCPP_FN (VR_TP_OpenYaw);
 	float best = E (p)->v_angle.y;
 	float bestFrac = -1.0f;
 	float y = 0.0f;
@@ -99,8 +98,7 @@ float VR_TP_OpenYaw (Ent p)
 // vr_throwpoint_test.qc:70
 void VR_TP_Tune (float xPass)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Tune);
+	QCPP_FN (VR_TP_Tune);
 	float ternary, ternary_77502, ternary_77503, ternary_77504;
 	if (xPass == 0.0f)
 	{
@@ -141,8 +139,7 @@ void VR_TP_Tune (float xPass)
 // vr_throwpoint_test.qc:77
 void VR_TP_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Begin);
+	QCPP_FN (VR_TP_Begin);
 	qc::VR_Test_BeginFlags (qstr::gibthrow, qk::VR_TEST_LOUD);
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	G->vr_tp_keep = qbi::cvar_hget (G->cvarh_vr_throw_point_align);
@@ -186,8 +183,7 @@ void VR_TP_Begin ()
 // vr_throwpoint_test.qc:114
 float VR_TP_Set (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Set);
+	QCPP_FN (VR_TP_Set);
 	float ternary;
 	if (i < qk::VR_TP_GOOD)
 	{
@@ -216,8 +212,7 @@ float VR_TP_Set (float i)
 // vr_throwpoint_test.qc:132
 float VR_TP_Count (float xSet)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Count);
+	QCPP_FN (VR_TP_Count);
 	float ternary, ternary_77501, ternary_77502;
 	if (xSet == 4.0f)
 	{
@@ -251,8 +246,7 @@ float VR_TP_Count (float xSet)
 // vr_throwpoint_test.qc:142
 float VR_TP_Angle (glm::vec3 a, glm::vec3 b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Angle);
+	QCPP_FN (VR_TP_Angle);
 	glm::vec3 c;
 	c.x = (a.y * b.z) - (a.z * b.y);
 	c.y = (a.z * b.x) - (a.x * b.z);
@@ -263,8 +257,7 @@ float VR_TP_Angle (glm::vec3 a, glm::vec3 b)
 // vr_throwpoint_test.qc:152
 glm::vec3 VR_TP_Line (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Line);
+	QCPP_FN (VR_TP_Line);
 	QSETV (OFS_RETURN, qc::weaponmuzzle (w));
 	return qbi::normalize (QV (OFS_RETURN) - E (w)->origin);
 }
@@ -279,8 +272,7 @@ float VR_TP_Frac (float x)
 // vr_throwpoint_test.qc:163
 void VR_TP_Throw (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Throw);
+	QCPP_FN (VR_TP_Throw);
 	float j, j2, j4;
 	glm::vec3 v0;
 	int p = self.ofs ();
@@ -372,8 +364,7 @@ void VR_TP_Throw (Ent self)
 // vr_throwpoint_test.qc:244
 void VR_TP_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Frame);
+	QCPP_FN (VR_TP_Frame);
 	float t0, t5;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;

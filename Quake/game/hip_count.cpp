@@ -29,7 +29,6 @@ constexpr game::StrImm counter {61321}; // "counter"
 constexpr game::StrImm oncount {62096}; // "oncount"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -39,8 +38,7 @@ namespace qc
 // hip_count.qc:17
 void counter_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::counter_think);
+	QCPP_FN (counter_think);
 	const Ent self = game::self ();
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_RANDOM) != 0.0f)
@@ -77,8 +75,7 @@ void counter_think ()
 // hip_count.qc:56
 void counter_on_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::counter_on_use);
+	QCPP_FN (counter_on_use);
 	if (self->cnt != 0.0f && (float)((int)self->spawnflags & (int)qk::COUNTER_FINISHCOUNT))
 	{
 		self.set (&qfields::aflag, 1.0f);
@@ -92,8 +89,7 @@ void counter_on_use (Ent self)
 // hip_count.qc:69
 void counter_off_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::counter_off_use);
+	QCPP_FN (counter_off_use);
 	const Ent self = game::self ();
 	self.set (&qfields::aflag, 0.0f);
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_TOGGLE) != 0.0f)
@@ -121,8 +117,7 @@ void counter_off_use ()
 // hip_count.qc:97
 float counter_GetCount (Ent counter)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::counter_GetCount);
+	QCPP_FN (counter_GetCount);
 	if (QCPP_SEQ (E (counter)->classname, qstr::counter))
 	{
 		return E (counter)->state;
@@ -160,8 +155,7 @@ it specifies how high to count before reseting to zero.  Default is 10.
 // hip_count.qc:135
 void func_counter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_counter);
+	QCPP_FN (func_counter);
 	if (!QI (self->wait))
 	{
 		self.set (&qfields::wait, 1.0f);
@@ -186,8 +180,7 @@ void func_counter (Ent self)
 // hip_count.qc:161
 void oncount_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oncount_use);
+	QCPP_FN (oncount_use);
 	const Ent self = game::self ();
 	float t90 = qc::counter_GetCount (G->other);
 	if (t90 == self->count)
@@ -208,8 +201,7 @@ reaches the value set by count, func_oncount triggers its targets.
 // hip_count.qc:179
 void func_oncount (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_oncount);
+	QCPP_FN (func_oncount);
 	self.set (&qfields::count, qbi::floor (self->count));
 	if (self->count <= 0.0f)
 	{

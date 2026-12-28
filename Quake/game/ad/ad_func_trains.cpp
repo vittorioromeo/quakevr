@@ -79,8 +79,7 @@ namespace qc
 // ad/ad_func_trains.qc:46
 void ad_func_train_stop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_stop);
+	QCPP_FN (ad_func_train_stop);
 	if ((self->sounds > 0.0f) && QCPP_SNE (self->noise, qstr::empty))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
@@ -107,8 +106,7 @@ glm::vec3 ad_func_train_origin (Ent self, Ent ad_targ)
 // ad/ad_func_trains.qc:65
 void ad_func_train_pause ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_pause);
+	QCPP_FN (ad_func_train_pause);
 	if (E (G->self)->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -169,8 +167,7 @@ void ad_func_train_pause ()
 // ad/ad_func_trains.qc:121
 void ad_func_train_next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_next);
+	QCPP_FN (ad_func_train_next);
 	float t0;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	glm::vec3 v0;
@@ -443,8 +440,7 @@ s524758:
 // ad/ad_func_trains.qc:336
 void ad_func_train_resume ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_resume);
+	QCPP_FN (ad_func_train_resume);
 	if (E (E (G->self)->goalentity)->ad_classtype != qk::ad_CT_PATHCORNER)
 	{
 		QCALLD (E (G->self)->ad_estate_fire);
@@ -487,8 +483,7 @@ void ad_func_train_resume ()
 // ad/ad_func_trains.qc:363
 void ad_func_train_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_use);
+	QCPP_FN (ad_func_train_use);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -507,8 +502,7 @@ void ad_func_train_use ()
 // ad/ad_func_trains.qc:379
 void ad_func_train_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_touch);
+	QCPP_FN (ad_func_train_touch);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 	{
 		return;
@@ -536,8 +530,7 @@ void ad_func_train_touch ()
 // ad/ad_func_trains.qc:399
 void ad_func_train_startcorner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_startcorner);
+	QCPP_FN (ad_func_train_startcorner);
 	const Ent self = game::self ();
 	if (!self->ad_movestart)
 	{
@@ -575,8 +568,7 @@ void ad_func_train_startcorner ()
 // ad/ad_func_trains.qc:430
 void ad_func_train_bmodel_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_bmodel_on);
+	QCPP_FN (ad_func_train_bmodel_on);
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -628,8 +620,7 @@ void ad_func_train_bmodel_on (Ent self)
 // ad/ad_func_trains.qc:462
 void ad_func_train_on ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_on);
+	QCPP_FN (ad_func_train_on);
 	qc::ad_func_train_bmodel_on (game::self ());
 	QCALLD (E (G->self)->ad_estate_fire);
 }
@@ -637,8 +628,7 @@ void ad_func_train_on ()
 // ad/ad_func_trains.qc:469
 void ad_func_train_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_off);
+	QCPP_FN (ad_func_train_off);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -667,16 +657,14 @@ void ad_func_train_off (Ent self)
 // ad/ad_func_trains.qc:486
 void ad_func_train_disable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_disable);
+	QCPP_FN (ad_func_train_disable);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 }
 
 // ad/ad_func_trains.qc:493
 void ad_func_train_reset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_reset);
+	QCPP_FN (ad_func_train_reset);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		return;
@@ -696,8 +684,7 @@ void ad_func_train_reset ()
 // ad/ad_func_trains.qc:506
 void ad_func_train_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_blocked);
+	QCPP_FN (ad_func_train_blocked);
 	qc::VR_AD_ShaftBlocked (G->other);
 	if (G->time < E (G->self)->ad_attack_finished)
 	{
@@ -710,8 +697,7 @@ void ad_func_train_blocked ()
 // ad/ad_func_trains.qc:516
 void ad_func_train_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_setup);
+	QCPP_FN (ad_func_train_setup);
 	const Ent self = game::self ();
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
@@ -744,8 +730,7 @@ void ad_func_train_setup ()
 // ad/ad_func_trains.qc:546
 void ad_func_train ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train);
+	QCPP_FN (ad_func_train);
 	switch (qcpp_case (E (G->self)->sounds))
 	{
 		case 0:

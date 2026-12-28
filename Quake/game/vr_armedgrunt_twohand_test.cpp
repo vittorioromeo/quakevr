@@ -71,7 +71,6 @@ constexpr game::StrImm vr_mock_hand_to_off_agweapon {72960}; // "vr_mock_hand_to
 constexpr game::StrImm won {71804}; // "won"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -83,8 +82,7 @@ namespace qc
 // vr_armedgrunt_twohand_test.qc:34
 void VR_AG2_Print (Str s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG2_Print);
+	QCPP_FN (VR_AG2_Print);
 	// void(string s) VR_AG2_Print = { bprint(sprintf("agtwo: %s\n", s)); };
 	bi::bprint (bi::sprintf (qstr::agtwo_s_nl, s));
 }
@@ -92,8 +90,7 @@ void VR_AG2_Print (Str s)
 // vr_armedgrunt_twohand_test.qc:38
 void VR_AG2_Pull (float m, float o)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG2_Pull);
+	QCPP_FN (VR_AG2_Pull);
 	bi::cvar_set (qstr::vr_mock_hand_pull, Str (QI (bi::ftos (m).bits ())));
 	bi::cvar_set (qstr::vr_mock_hand_pull_off, Str (QI (bi::ftos (o).bits ())));
 }
@@ -101,8 +98,7 @@ void VR_AG2_Pull (float m, float o)
 // vr_armedgrunt_twohand_test.qc:45
 void VR_AG2_Fresh ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG2_Fresh);
+	QCPP_FN (VR_AG2_Fresh);
 	float ternary;
 	int p = G->vr_agt_player.ofs ();
 	qc::VR_AGPT_Clear ();
@@ -134,8 +130,7 @@ void VR_AG2_Fresh ()
 // vr_armedgrunt_twohand_test.qc:69
 float VR_AG2_OffStrike (Ent g_, Ent p, float sp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG2_OffStrike);
+	QCPP_FN (VR_AG2_OffStrike);
 	int b;
 	int pl = G->vr_agt_player.ofs ();
 	qc::VR_AG_WeaponLine (p);
@@ -160,8 +155,7 @@ float VR_AG2_OffStrike (Ent g_, Ent p, float sp)
 // vr_armedgrunt_twohand_test.qc:90
 void VR_AG2_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG2_Frame);
+	QCPP_FN (VR_AG2_Frame);
 	float t2 = F (77532); // (read before written on a path: the VM's slot)
 	int ternary_77528;
 	int p = G->vr_agt_player.ofs ();

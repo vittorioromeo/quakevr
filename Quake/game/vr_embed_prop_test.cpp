@@ -93,7 +93,6 @@ struct PropbladePull
 };
 PropbladePull propbladePull;
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -104,8 +103,7 @@ namespace qc
 // vr_embed_prop_test.qc:25
 void VR_EQ_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EQ_Begin);
+	QCPP_FN (VR_EQ_Begin);
 	qc::VR_Test_BeginFlags (qstr::propblade, qk::VR_TEST_LOUD);
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	F (OFS_PARM0) = G->cvarh_vr_embed_props;
@@ -120,8 +118,7 @@ void VR_EQ_Begin ()
 // vr_embed_prop_test.qc:38
 float VR_EQ_Across (Ent self, Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EQ_Across);
+	QCPP_FN (VR_EQ_Across);
 	// vector gap = w.origin - VRGetHandPos(cVR_MainHand);
 	glm::vec3 gap = E (w)->origin - ((self->handpos * 1.0f) + (self->offhandpos * 0.0f));
 	G->vr_eq_along = qdot (gap, E (w)->vr_stick_dir);
@@ -131,8 +128,7 @@ float VR_EQ_Across (Ent self, Ent w)
 // vr_embed_prop_test.qc:45
 void VR_EQ_Crate ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EQ_Crate);
+	QCPP_FN (VR_EQ_Crate);
 	float t0;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -288,8 +284,7 @@ void VR_EQ_Crate ()
 // vr_embed_prop_test.qc:152
 void VR_EQ_Gib ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EQ_Gib);
+	QCPP_FN (VR_EQ_Gib);
 	float t7, t8;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
@@ -548,8 +543,7 @@ void VR_EQ_Gib ()
 // vr_embed_prop_test.qc:318
 void VR_EQ_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EQ_Step);
+	QCPP_FN (VR_EQ_Step);
 	if (G->vr_et_case == 0.0f)
 	{
 		qc::VR_EQ_Gib ();

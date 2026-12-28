@@ -46,7 +46,6 @@ constexpr game::StrImm vr_mock_hand_glide_0_nl_3 {59417}; // "vr_mock_hand_glide
 constexpr game::StrImm vr_mock_hand_glide_g_nl {59144}; // "vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -56,8 +55,7 @@ namespace qc
 // vr_airskewer_test.qc:26
 void VR_AS_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AS_Begin);
+	QCPP_FN (VR_AS_Begin);
 	qc::VR_Test_BeginFlags (qstr::airskewer, qk::VR_TEST_LOUD);
 	bi::cvar_set (qstr::vr_embed, qstr::n1);
 	bi::localcmd (qstr::tune_vr_embed_skewer_most_3);
@@ -72,8 +70,7 @@ void VR_AS_Begin ()
 // vr_airskewer_test.qc:40
 Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AS_Gib);
+	QCPP_FN (VR_AS_Gib);
 	int g_ = bi::spawn ().ofs ();
 	bi::setmodel (Ent (g_), qstr::progs_gib1_mdl);
 	bi::setsize (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -103,8 +100,7 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 // vr_airskewer_test.qc:68
 void VR_AS_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AS_Frame);
+	QCPP_FN (VR_AS_Frame);
 	float t10 = F (85795); // (read before written on a path: the VM's slot)
 	int ternary_77521;
 	glm::vec3 move, v3;

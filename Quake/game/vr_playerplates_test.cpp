@@ -171,8 +171,7 @@ namespace qc
 // vr_playerplates_test.qc:30
 void VR_PPT_To (float s, float frames)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_To);
+	QCPP_FN (VR_PPT_To);
 	G->vr_ppt_s = s;
 	G->vr_ppt_wait = frames;
 	G->vr_ppt_t0 = G->time;
@@ -181,8 +180,7 @@ void VR_PPT_To (float s, float frames)
 // vr_playerplates_test.qc:37
 float VR_PPT_Client (Ent p, float what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Client);
+	QCPP_FN (VR_PPT_Client);
 	#ifdef QVR_DEDICATED
 	(void)p;
 	(void)what;
@@ -196,8 +194,7 @@ float VR_PPT_Client (Ent p, float what)
 // vr_playerplates_test.qc:43
 void VR_PPT_Set (Ent p, float tier, float value)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Set);
+	QCPP_FN (VR_PPT_Set);
 	float ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	if (tier == 3.0f)
 	{
@@ -254,8 +251,7 @@ void VR_PPT_Set (Ent p, float tier, float value)
 // vr_playerplates_test.qc:56
 void VR_PPT_CleanDebris ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_CleanDebris);
+	QCPP_FN (VR_PPT_CleanDebris);
 	int e = bi::find (G->world, fld::classname, qstr::vr_ar_debris).ofs ();
 	while (frame.turn () && e)
 	{
@@ -268,8 +264,7 @@ void VR_PPT_CleanDebris ()
 // vr_playerplates_test.qc:67
 void VR_PPT_Hit (Ent p, glm::vec3 at, float dmg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Hit);
+	QCPP_FN (VR_PPT_Hit);
 	int inf = bi::spawn ().ofs ();
 	Ent (inf).set (&qfields::classname, qstr::vr_ppt_inflictor);
 	bi::setorigin (Ent (inf), at);
@@ -282,8 +277,7 @@ void VR_PPT_Hit (Ent p, glm::vec3 at, float dmg)
 // vr_playerplates_test.qc:79
 void VR_PPT_Counts (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Counts);
+	QCPP_FN (VR_PPT_Counts);
 	float tier = 1.0f;
 	while (frame.turn () && (tier <= 3.0f))
 	{
@@ -351,8 +345,7 @@ void VR_PPT_Counts (Ent p)
 // vr_playerplates_test.qc:129
 void VR_PPT_Hits (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Hits);
+	QCPP_FN (VR_PPT_Hits);
 	float ternary_77513;
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	glm::vec3 left = (E (p)->origin + (G->v_up * 8.0f)) - (G->v_right * 400.0f);
@@ -464,8 +457,7 @@ void VR_PPT_Hits (Ent p)
 // vr_playerplates_test.qc:207
 float VR_PPT_Absorb (Ent p, float on)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Absorb);
+	QCPP_FN (VR_PPT_Absorb);
 	float t1 = F (77521); // (read before written on a path: the VM's slot)
 	bi::cvar_set (qstr::vr_player_plates, Str (on != 0.0f ? qstr::n1.id () : qstr::n0.id ()));
 	float sum = 0.0f;
@@ -523,8 +515,7 @@ float VR_PPT_Absorb (Ent p, float on)
 // vr_playerplates_test.qc:242
 void VR_PPT_Pick (Ent p, float which)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Pick);
+	QCPP_FN (VR_PPT_Pick);
 	int ternary, ternary_77503;
 	int it = bi::spawn ().ofs ();
 	// it.classname = which == 1 ? ITEM_NAME_ARMOR1 : which == 3 ? ITEM_NAME_ARMORINV : "item_armor_shard";
@@ -819,8 +810,7 @@ void VR_PPT_Main (Ent p)
 // vr_playerplates_test.qc:426
 void VR_PPT_Crooked (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Crooked);
+	QCPP_FN (VR_PPT_Crooked);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	qc::VR_PPT_Set (p, 3.0f, 200.0f);
 	qc::VR_PP_Frame (p);
@@ -836,8 +826,7 @@ void VR_PPT_Crooked (Ent p)
 // vr_playerplates_test.qc:441
 void VR_PPT_Shots (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Shots);
+	QCPP_FN (VR_PPT_Shots);
 	float n = G->vr_ppt_on == 9.0f ? 1.0f : 6.0f;
 	if (G->vr_ppt_wait > 0.0f)
 	{
@@ -884,8 +873,7 @@ void VR_PPT_Shots (Ent p)
 // vr_playerplates_test.qc:482
 void VR_PPT_LookClean ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_LookClean);
+	QCPP_FN (VR_PPT_LookClean);
 	int h = bi::find (G->world, fld::classname, qstr::vr_ppt_half).ofs ();
 	while (frame.turn () && h)
 	{
@@ -913,8 +901,7 @@ void VR_PPT_LookClean ()
 // vr_playerplates_test.qc:502
 float VR_PPT_Halves (Ent p, Str base, float back)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Halves);
+	QCPP_FN (VR_PPT_Halves);
 	int t = bi::spawn ().ofs ();
 	Ent (t).set (&qfields::model, base);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
@@ -976,8 +963,7 @@ Ent VR_PPT_LookWearer (Ent p, float kind, float type, float side, float ahead)
 // vr_playerplates_test.qc:547
 void VR_PPT_Look (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Look);
+	QCPP_FN (VR_PPT_Look);
 	float n, ternary, ternary_77502, ternary_77503, ternary_77504, k, ternary_77506, ternary_77507, ternary_77510,
 	    ternary_77511, ternary_77515, ternary_77516, mask, ternary_77518, ternary_77519, made, kind, ternary_77529,
 	    ternary_77530, h, ternary_77534, view, ternary_77536, ternary_77537, ternary_77539, t0;
@@ -1556,8 +1542,7 @@ void VR_PPT_Look (Ent p)
 // vr_playerplates_test.qc:798
 void VR_PPT_Live (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PPT_Live);
+	QCPP_FN (VR_PPT_Live);
 	glm::vec3 v0;
 	if (G->vr_ppt_g0)
 	{
@@ -1611,8 +1596,7 @@ void VR_PPT_Live (Ent p)
 // vr_playerplates_test.qc:831
 void VR_PP_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PP_TestFrame);
+	QCPP_FN (VR_PP_TestFrame);
 	float t0;
 	float ask = qbi::cvar_hget (G->cvarh_vr_pp_test);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();

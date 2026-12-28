@@ -31,7 +31,6 @@ constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
 constexpr game::StrImm progs_shalrath_mdl {55477}; // "progs/shalrath.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -41,8 +40,7 @@ namespace qc
 // honey_mon_shalrath.qc:3
 void shalrath_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::shalrath_start);
+	QCPP_FN (shalrath_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

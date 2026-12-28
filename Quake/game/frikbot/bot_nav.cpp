@@ -47,7 +47,6 @@ constexpr game::StrImm water_or_a_waypoint_s_way {64130}; // "water or a waypoin
 constexpr game::StrImm waypoint {64006}; // "waypoint"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -57,8 +56,7 @@ namespace qc
 // frikbot/bot_nav.qc:12
 Ent BotNav_StackGoal (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_StackGoal);
+	QCPP_FN (BotNav_StackGoal);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0 = self->target1.ofs ();
 	if (t0)
@@ -117,8 +115,7 @@ Ent BotNav_StackGoal (Ent self)
 // frikbot/bot_nav.qc:21
 game::Str BotNav_Why (float why)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Why);
+	QCPP_FN (BotNav_Why);
 	if (why == 1.0f)
 	{
 		return qstr::seen;
@@ -133,8 +130,7 @@ game::Str BotNav_Why (float why)
 // frikbot/bot_nav.qc:29
 void BotNav_NoteSeen (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_NoteSeen);
+	QCPP_FN (BotNav_NoteSeen);
 	int p = G->world.ofs ();
 	int t0 = QI (QCPP_SEQ (E (self->enemy)->classname, qstr::player));
 	if (t0)
@@ -164,8 +160,7 @@ void BotNav_NoteSeen (Ent self)
 // frikbot/bot_nav.qc:52
 void BotNav_Note (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Note);
+	QCPP_FN (BotNav_Note);
 	if (qbi::cvar_hget (G->cvarh_vr_bot_navmesh) != 0.0f)
 	{
 		qc::BotNav_NoteSeen (self);
@@ -175,8 +170,7 @@ void BotNav_Note (Ent self)
 // frikbot/bot_nav.qc:61
 float BotNav_FoeOk (Ent self, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_FoeOk);
+	QCPP_FN (BotNav_FoeOk);
 	if ((QCPP_ENOT (p) || (p == self) || QCPP_SNE (E (p)->classname, qstr::player) || (E (p)->health <= 0.0f)) ||
 	    !E (p)->modelindex)
 	{
@@ -192,8 +186,7 @@ float BotNav_FoeOk (Ent self, Ent p)
 // frikbot/bot_nav.qc:75
 float BotNav_Needs (Ent self, Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Needs);
+	QCPP_FN (BotNav_Needs);
 	if (!QI ((float)((int)E (g_)->flags & (int)qk::FL_ITEM)))
 	{
 		return 0.0f;
@@ -209,8 +202,7 @@ float BotNav_Needs (Ent self, Ent g_)
 // frikbot/bot_nav.qc:89
 void BotNav_Stop (Ent self, game::Str why)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Stop);
+	QCPP_FN (BotNav_Stop);
 	if (!self->vr_botnav)
 	{
 		return;
@@ -226,8 +218,7 @@ void BotNav_Stop (Ent self, game::Str why)
 // frikbot/bot_nav.qc:105
 float BotNav_Take (Ent self, Ent g_, float why, float route)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Take);
+	QCPP_FN (BotNav_Take);
 	float t0 = !qbi::cvar_hget (G->cvarh_vr_bot_navmesh);
 	float t3 = QCPP_ENOT (g_);
 	t0 = t0 || t3;
@@ -274,8 +265,7 @@ float BotNav_Take (Ent self, Ent g_, float why, float route)
 // frikbot/bot_nav.qc:138
 float BotNav_Look ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Look);
+	QCPP_FN (BotNav_Look);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0 = !qbi::cvar_hget (G->cvarh_vr_bot_navmesh);
 	if (!QI (t0))
@@ -329,8 +319,7 @@ float BotNav_Look ()
 // frikbot/bot_nav.qc:176
 float BotNav_Step (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotNav_Step);
+	QCPP_FN (BotNav_Step);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_bot_navmesh)))
 	{
 		if (self->vr_botnav)
@@ -449,8 +438,7 @@ float BotNav_Step (Ent self)
 // frikbot/bot_nav.qc:280
 void BotShaft (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::BotShaft);
+	QCPP_FN (BotShaft);
 	if (!qbi::cvar_hget (G->cvarh_vr_shaft) || (self->waterlevel >= 3.0f))
 	{
 		// (swimming; wading counts, off the ground in it too: e1m1's lift comes down into water)

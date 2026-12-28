@@ -31,7 +31,6 @@ constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
 constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -41,8 +40,7 @@ namespace qc
 // honey_mon_demon.qc:2
 void demon1_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::demon1_start);
+	QCPP_FN (demon1_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

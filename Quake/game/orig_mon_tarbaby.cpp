@@ -112,7 +112,6 @@ constexpr game::StrImm progs_tarbaby_mdl {56450}; // "progs/tarbaby.mdl"
 constexpr game::StrImm sound_blob_mytosis_wav {62052}; // "sound/blob/mytosis.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -123,8 +122,7 @@ namespace qc
 // orig_mon_tarbaby.qc:92
 void Tar_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Tar_JumpTouch);
+	QCPP_FN (Tar_JumpTouch);
 	float t0 = E (G->other)->takedamage;
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -238,8 +236,7 @@ static void tbaby_die2_act (Ent)
 // orig_mon_tarbaby.qc:211
 void tbaby_checknew ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::tbaby_checknew);
+	QCPP_FN (tbaby_checknew);
 	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
 		bi::remove (G->self);
@@ -282,8 +279,7 @@ void tbaby_checknew ()
 // orig_mon_tarbaby.qc:254
 void tbaby_mitosis (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::tbaby_mitosis);
+	QCPP_FN (tbaby_mitosis);
 	if (qbi::random () < 0.349999994f)
 	{
 		int newSpawn = bi::spawn ().ofs ();
@@ -321,8 +317,7 @@ If you want a specific type, select "Blue", "Green", or "Spots".
 // orig_mon_tarbaby.qc:291
 void monster_tarbaby (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_tarbaby);
+	QCPP_FN (monster_tarbaby);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;

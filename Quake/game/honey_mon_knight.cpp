@@ -30,7 +30,6 @@ constexpr game::StrImm monster_knight {53524}; // "monster_knight"
 constexpr game::StrImm progs_knight_mdl {55473}; // "progs/knight.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -40,8 +39,7 @@ namespace qc
 // honey_mon_knight.qc:2
 void knight_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::knight_start);
+	QCPP_FN (knight_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

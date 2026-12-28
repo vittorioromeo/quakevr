@@ -53,7 +53,6 @@ constexpr game::StrImm vr_agl_prey {73882}; // "vr_agl_prey"
 constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -63,8 +62,7 @@ namespace qc
 // vr_armedgrunt_gunlag_test.qc:34
 game::Str VR_AGL_PhaseName (float xPhase)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGL_PhaseName);
+	QCPP_FN (VR_AGL_PhaseName);
 	if (xPhase == 0.0f)
 	{
 		return qstr::on_the_spot;
@@ -87,8 +85,7 @@ game::Str VR_AGL_PhaseName (float xPhase)
 // vr_armedgrunt_gunlag_test.qc:43
 glm::vec3 VR_AGL_Way (float xPhase)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGL_Way);
+	QCPP_FN (VR_AGL_Way);
 	if (xPhase == 1.0f)
 	{
 		return G->vr_agl_fw;
@@ -111,8 +108,7 @@ glm::vec3 VR_AGL_Way (float xPhase)
 // vr_armedgrunt_gunlag_test.qc:53
 void VR_AGL_Step (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGL_Step);
+	QCPP_FN (VR_AGL_Step);
 	qc::VR_AM_Anim (self, qk::VR_AM_A_RUN, G->vr_agl_i, game::Fn (fnum::VR_AGL_Step));
 	G->vr_agl_i = qc::mod (G->vr_agl_i + 1.0f, 8.0f);
 	// setorigin(self, self.origin + VR_AGL_Way(vr_agl_phase) * (VR_AGL_SPEED * 0.1));
@@ -126,8 +122,7 @@ void VR_AGL_Step (Ent self)
 // vr_armedgrunt_gunlag_test.qc:62
 void VR_AGL_Spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGL_Spawn);
+	QCPP_FN (VR_AGL_Spawn);
 	int p = G->vr_agt_player.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	G->vr_agl_view = G->v_forward;

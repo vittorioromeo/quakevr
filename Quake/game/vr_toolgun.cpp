@@ -67,7 +67,6 @@ constexpr game::StrImm vr_torch_out_wav {55285}; // "vr/torch_out.wav"
 constexpr game::StrImm vr_torch_pull_wav {55273}; // "vr/torch_pull.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -77,8 +76,7 @@ namespace qc
 // vr_toolgun.qc:11
 void VR_Toolgun_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Toolgun_Precache);
+	QCPP_FN (VR_Toolgun_Precache);
 	bi::precache_model (qstr::progs_v_toolgun_mdl);
 	bi::precache_model (qstr::progs_flame_mdl);
 	bi::precache_model (qstr::progs_flame2_mdl);
@@ -149,8 +147,7 @@ void VR_Toolgun_Precache ()
 // vr_toolgun.qc:66
 void VR_SpawnLive_Finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SpawnLive_Finish);
+	QCPP_FN (VR_SpawnLive_Finish);
 	if (E (G->self)->think == game::Fn (fnum::MG3_UpgradeStart))
 	{
 		qc::MG3_UpgradeStart (game::self ());
@@ -185,8 +182,7 @@ origin and settles on the floor. "angle" or "angles": how it lies (none: any way
 // vr_toolgun.qc:96
 void weapon_toolgun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::weapon_toolgun);
+	QCPP_FN (weapon_toolgun);
 	const Ent self = game::self ();
 	glm::vec3 a = self->angles;
 	if (qveq (a, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -215,8 +211,7 @@ void weapon_toolgun ()
 // vr_toolgun.qc:114
 void VR_Toolgun_SpawnInHolster (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Toolgun_SpawnInHolster);
+	QCPP_FN (VR_Toolgun_SpawnInHolster);
 	// if(!cvar_hget(cvarh_vr_debug_spawn_toolgun))
 	if (!qbi::cvar_hget (G->cvarh_vr_debug_spawn_toolgun))
 	{
@@ -267,8 +262,7 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 // vr_toolgun.qc:156
 void VR_Toolgun_Remove (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Toolgun_Remove);
+	QCPP_FN (VR_Toolgun_Remove);
 	if (e == G->world || (float)((int)E (e)->flags & (int)qk::FL_CLIENT))
 	{
 		return;

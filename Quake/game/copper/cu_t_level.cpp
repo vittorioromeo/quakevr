@@ -74,7 +74,6 @@ constexpr game::StrImm timelimit {51116}; // "timelimit"
 constexpr game::StrImm trigger_changelevel_doesn_t_have_map {75954}; // "trigger_changelevel doesn't have map"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -84,8 +83,7 @@ namespace qc
 // copper/cu_t_level.qc:14
 void cu_GotoNextMap ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GotoNextMap);
+	QCPP_FN (cu_GotoNextMap);
 	int cu_e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
@@ -106,8 +104,7 @@ void cu_GotoNextMap ()
 // copper/cu_t_level.qc:32
 void cu_ExitIntermission ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ExitIntermission);
+	QCPP_FN (cu_ExitIntermission);
 	if (G->deathmatch != 0.0f)
 	{
 		qc::cu_GotoNextMap ();
@@ -198,8 +195,7 @@ void cu_ExitIntermission ()
 // copper/cu_t_level.qc:135
 void cu_ClearItemEffects (Ent cu_who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ClearItemEffects);
+	QCPP_FN (cu_ClearItemEffects);
 	// cu_who.items = cu_not(cu_who.items, cu_IT_INVISIBILITY | cu_IT_INVULNERABILITY | cu_IT_SUIT | cu_IT_QUAD);
 	cu_who.set (&qfields::items, qc::cu_not (E (cu_who)->items, 7864320.0f));
 	cu_who.set (&qfields::effects, 0.0f);
@@ -224,8 +220,7 @@ void cu_ClearItemEffects (Ent cu_who)
 // copper/cu_t_level.qc:163
 void cu_RestoreItemEffects (Ent cu_who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_RestoreItemEffects);
+	QCPP_FN (cu_RestoreItemEffects);
 	if (E (cu_who)->cu_radsuit_finished > 0.0f)
 	{
 		cu_who.set (&qfields::cu_radsuit_finished, E (cu_who)->cu_radsuit_finished + G->time);
@@ -251,8 +246,7 @@ void cu_RestoreItemEffects (Ent cu_who)
 // copper/cu_t_level.qc:188
 Ent cu_LoopIntermissions ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_LoopIntermissions);
+	QCPP_FN (cu_LoopIntermissions);
 	int cu_last = I (77394); // (read before written on a path: the VM's slot)
 	int cu_spot = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
 	if (!cu_spot)
@@ -279,8 +273,7 @@ Ent cu_LoopIntermissions ()
 // copper/cu_t_level.qc:215
 Ent cu_FindIntermission ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_FindIntermission);
+	QCPP_FN (cu_FindIntermission);
 	float cu_cyc = F (77397); // (read before written on a path: the VM's slot)
 	float t0 = F (87861); // (read before written on a path: the VM's slot)
 	int cu_spot, cu_spot2;
@@ -335,8 +328,7 @@ Ent cu_FindIntermission ()
 // copper/cu_t_level.qc:256
 Ent cu_FindNextIntermission (Ent cu_start)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_FindNextIntermission);
+	QCPP_FN (cu_FindNextIntermission);
 	if (!cu_start)
 	{
 		return G->world;
@@ -351,8 +343,7 @@ Ent cu_FindNextIntermission (Ent cu_start)
 // copper/cu_t_level.qc:264
 Ent cu_FindPreviousIntermission (Ent cu_start)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_FindPreviousIntermission);
+	QCPP_FN (cu_FindPreviousIntermission);
 	if (!cu_start)
 	{
 		return G->world;
@@ -367,8 +358,7 @@ Ent cu_FindPreviousIntermission (Ent cu_start)
 // copper/cu_t_level.qc:274
 void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_move_player_to_intermission);
+	QCPP_FN (cu_move_player_to_intermission);
 	// remove powerups to clear glows/tints
 	qc::cu_ClearItemEffects (cu_client);
 	cu_client.set (&qfields::flags, (float)((int)E (cu_client)->flags | (int)qk::FL_NOTARGET));
@@ -396,8 +386,7 @@ void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 // copper/cu_t_level.qc:303
 void cu_move_player_to_next_intermission (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_move_player_to_next_intermission);
+	QCPP_FN (cu_move_player_to_next_intermission);
 	int cu_spot = qc::cu_FindNextIntermission (self->goalentity).ofs ();
 	qc::cu_move_player_to_intermission (self, Ent (cu_spot));
 }
@@ -405,8 +394,7 @@ void cu_move_player_to_next_intermission (Ent self)
 // copper/cu_t_level.qc:310
 void cu_move_player_to_previous_intermission (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_move_player_to_previous_intermission);
+	QCPP_FN (cu_move_player_to_previous_intermission);
 	int cu_spot = qc::cu_FindPreviousIntermission (self->goalentity).ofs ();
 	qc::cu_move_player_to_intermission (self, Ent (cu_spot));
 }
@@ -414,8 +402,7 @@ void cu_move_player_to_previous_intermission (Ent self)
 // copper/cu_t_level.qc:317
 void cu_move_players_to_intermission ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_move_players_to_intermission);
+	QCPP_FN (cu_move_players_to_intermission);
 	int cu_spot = qc::cu_FindIntermission ().ofs ();
 	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	while (frame.turn () && (G->other != G->world))
@@ -432,8 +419,7 @@ void cu_move_players_to_intermission ()
 // copper/cu_t_level.qc:338
 void cu_execute_changelevel ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_execute_changelevel);
+	QCPP_FN (cu_execute_changelevel);
 	G->cu_intermission = 1.0f;
 	if (G->deathmatch != 0.0f)
 	{
@@ -453,8 +439,7 @@ void cu_execute_changelevel ()
 // copper/cu_t_level.qc:360
 float cu_changelevel_check_coop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_changelevel_check_coop);
+	QCPP_FN (cu_changelevel_check_coop);
 	if (!QI (G->coop))
 	{
 		return 1.0f;
@@ -497,8 +482,7 @@ float cu_changelevel_check_coop ()
 // copper/cu_t_level.qc:393
 void cu_changelevel_do (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_changelevel_do);
+	QCPP_FN (cu_changelevel_do);
 	if (G->coop || G->deathmatch)
 	{
 		game::bprint (E (G->other)->netname, qstr::exited_the_level_nl);
@@ -524,8 +508,7 @@ void cu_changelevel_do (Ent self)
 // copper/cu_t_level.qc:424
 void cu_changelevel_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_changelevel_touch);
+	QCPP_FN (cu_changelevel_touch);
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
@@ -561,8 +544,7 @@ Keys:
 // copper/cu_t_level.qc:470
 void cu_trigger_changelevel (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_changelevel);
+	QCPP_FN (cu_trigger_changelevel);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -586,8 +568,7 @@ Keys:
 // copper/cu_t_level.qc:493
 void cu_target_changelevel (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_changelevel);
+	QCPP_FN (cu_target_changelevel);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -612,8 +593,7 @@ Keys:
 // copper/cu_t_level.qc:523
 void cu_info_intermission (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_intermission);
+	QCPP_FN (cu_info_intermission);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

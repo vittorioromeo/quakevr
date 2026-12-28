@@ -211,7 +211,6 @@ constexpr game::StrImm was_slashed_by_a_knight_nl {56600}; // " was slashed by a
 constexpr game::StrImm was_smashed_by_a_stone_knight {68738}; // " was smashed by a Stone Knight\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -367,8 +366,7 @@ static void ad_knight_walk1_act (Ent)
 // ad/ad_mon_knight.qc:273
 void ad_knight_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_knight_melee);
+	QCPP_FN (ad_knight_melee);
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEKNIGHT, 0.0f) != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_knight_atk1), self);
@@ -380,8 +378,7 @@ void ad_knight_melee (Ent self)
 // ad/ad_mon_knight.qc:297
 void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_knight_pain);
+	QCPP_FN (ad_knight_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -412,8 +409,7 @@ void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_knight.qc:350
 void ad_knight_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_knight_die);
+	QCPP_FN (ad_knight_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -432,8 +428,7 @@ void ad_knight_die ()
 // ad/ad_mon_knight.qc:364
 void ad_knight_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_knight_sword_sound);
+	QCPP_FN (ad_knight_sword_sound);
 	if (qbi::random () > 0.5f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
@@ -445,8 +440,7 @@ void ad_knight_sword_sound (Ent self)
 // ad/ad_mon_knight.qc:371
 void ad_knight_aistates (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_knight_aistates);
+	QCPP_FN (ad_knight_aistates);
 	// Idling on feet
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_knight_stand1));
 	// Walking
@@ -464,8 +458,7 @@ void ad_knight_aistates (Ent self)
 // ad/ad_mon_knight.qc:382
 void ad_knight_wakeup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_knight_wakeup);
+	QCPP_FN (ad_knight_wakeup);
 	if (self->health < 0.0f)
 	{
 		return;
@@ -485,8 +478,7 @@ void ad_knight_wakeup (Ent self)
 // ad/ad_mon_knight.qc:396
 void ad_knight_statue (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_knight_statue);
+	QCPP_FN (ad_knight_statue);
 	if (self->health < 0.0f)
 	{
 		return;
@@ -522,8 +514,7 @@ void ad_knight_statue (Ent self)
 // ad/ad_mon_knight.qc:424
 void ad_monster_knight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_knight);
+	QCPP_FN (ad_monster_knight);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;

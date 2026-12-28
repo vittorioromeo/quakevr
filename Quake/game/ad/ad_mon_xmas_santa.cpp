@@ -129,7 +129,6 @@ constexpr game::StrImm xmas_santa_sight_wav {69764}; // "xmas/santa/sight.wav"
 constexpr game::StrImm you_have_rescued_santa_nl_from {69773}; // "You have rescued Santa!\nfrom the claws of hell!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -140,8 +139,7 @@ namespace qc
 // ad/ad_mon_xmas_santa.qc:85
 void ad_santa_trigger ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_trigger);
+	QCPP_FN (ad_santa_trigger);
 	const Ent self = game::self ();
 	if (self->waitmin > G->time)
 	{
@@ -159,8 +157,7 @@ void ad_santa_trigger ()
 // ad/ad_mon_xmas_santa.qc:105
 void ad_santa_seated (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_seated);
+	QCPP_FN (ad_santa_seated);
 	self.set (&qfields::health, self->max_health);
 	self.set (&qfields::use, game::Fn (fnum::ad_santa_trigger));
 	if (qbi::random () < 0.5f)
@@ -174,8 +171,7 @@ void ad_santa_seated (Ent self)
 // ad/ad_mon_xmas_santa.qc:141
 void ad_SantaMelee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SantaMelee);
+	QCPP_FN (ad_SantaMelee);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -242,8 +238,7 @@ static void ad_santa_sack10_act (Ent self)
 // ad/ad_mon_xmas_santa.qc:192
 void ad_Santa_FireSnow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Santa_FireSnow);
+	QCPP_FN (ad_Santa_FireSnow);
 	[[maybe_unused]] glm::vec3 ad_dir;
 	self.set (&qfields::ad_attack_chance, self->ad_attack_chance + 1.0f);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
@@ -293,8 +288,7 @@ static void ad_santa_snow4_act (Ent self)
 // ad/ad_mon_xmas_santa.qc:243
 void ad_santa_snowstart (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_snowstart);
+	QCPP_FN (ad_santa_snowstart);
 	glm::vec3 v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	self.set (&qfields::ad_attack_timer, 0.0f);
@@ -305,8 +299,7 @@ void ad_santa_snowstart (Ent self)
 // ad/ad_mon_xmas_santa.qc:267
 void ad_santa_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_pain);
+	QCPP_FN (ad_santa_pain);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SANTA_GOOD) != 0.0f)
 	{
 		return;
@@ -338,8 +331,7 @@ void ad_santa_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_xmas_santa.qc:318
 void ad_santa_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_santa_die);
+	QCPP_FN (ad_santa_die);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SANTA_GOOD) != 0.0f)
 	{
 		return;
@@ -360,8 +352,7 @@ void ad_santa_die ()
 // ad/ad_mon_xmas_santa.qc:339
 void ad_monster_xmas_santa ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_xmas_santa);
+	QCPP_FN (ad_monster_xmas_santa);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

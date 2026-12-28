@@ -54,7 +54,6 @@ constexpr game::StrImm starting_disabled_with_no_targetname_nl {68422}; // "....
 constexpr game::StrImm starting_off_with_no_targetname_nl {68423}; // "...... Starting OFF with no targetname!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -64,8 +63,7 @@ namespace qc
 // ad/ad_func_plats.qc:45
 void ad_func_plat_hit_bottom (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_hit_bottom);
+	QCPP_FN (ad_func_plat_hit_bottom);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -77,8 +75,7 @@ void ad_func_plat_hit_bottom (Ent self)
 // ad/ad_func_plats.qc:53
 void ad_func_plat_go_down (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_go_down);
+	QCPP_FN (ad_func_plat_go_down);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -91,8 +88,7 @@ void ad_func_plat_go_down (Ent self)
 // ad/ad_func_plats.qc:62
 void ad_func_plat_hit_top (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_hit_top);
+	QCPP_FN (ad_func_plat_hit_top);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -106,8 +102,7 @@ void ad_func_plat_hit_top (Ent self)
 // ad/ad_func_plats.qc:72
 void ad_func_plat_go_up (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_go_up);
+	QCPP_FN (ad_func_plat_go_up);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -120,8 +115,7 @@ void ad_func_plat_go_up (Ent self)
 // ad/ad_func_plats.qc:81
 void ad_func_plat_trigger_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_trigger_touch);
+	QCPP_FN (ad_func_plat_trigger_touch);
 	if ((float)((int)E (E (G->self)->owner)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -154,8 +148,7 @@ void ad_func_plat_trigger_touch ()
 // ad/ad_func_plats.qc:96
 void ad_func_plat_trigger_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_trigger_spawn);
+	QCPP_FN (ad_func_plat_trigger_spawn);
 	int ad_trigger = bi::spawn ().ofs ();
 	Ent (ad_trigger).set (&qfields::owner, self);
 	Ent (ad_trigger).set (&qfields::touch, game::Fn (fnum::ad_func_plat_trigger_touch));
@@ -191,8 +184,7 @@ void ad_func_plat_trigger_spawn (Ent self)
 // ad/ad_func_plats.qc:133
 void ad_func_plat_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_use);
+	QCPP_FN (ad_func_plat_use);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_on);
@@ -211,8 +203,7 @@ void ad_func_plat_use ()
 // ad/ad_func_plats.qc:145
 void ad_func_plat_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_on);
+	QCPP_FN (ad_func_plat_on);
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -241,8 +232,7 @@ void ad_func_plat_on (Ent self)
 // ad/ad_func_plats.qc:174
 void ad_func_plat_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_off);
+	QCPP_FN (ad_func_plat_off);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -263,16 +253,14 @@ void ad_func_plat_off (Ent self)
 // ad/ad_func_plats.qc:196
 void ad_func_plat_disable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_disable);
+	QCPP_FN (ad_func_plat_disable);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 }
 
 // ad/ad_func_plats.qc:203
 void ad_func_plat_blocked ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_blocked);
+	QCPP_FN (ad_func_plat_blocked);
 	qc::VR_AD_ShaftBlocked (G->other);
 	qc::ad_T_Damage (G->other, G->self, G->self, 1.0f, qk::ad_DAMARMOR);
 	if (E (G->self)->state == qk::STATE_UP)
@@ -289,8 +277,7 @@ void ad_func_plat_blocked ()
 // ad/ad_func_plats.qc:213
 void ad_func_plat ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat);
+	QCPP_FN (ad_func_plat);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
@@ -444,8 +431,7 @@ void ad_func_plat ()
 // ad/ad_func_plats.qc:335
 void ad_plat_hit_bottom (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_plat_hit_bottom);
+	QCPP_FN (ad_plat_hit_bottom);
 	qc::ad_func_plat_hit_bottom (self);
 }
 } // namespace qc

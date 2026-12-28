@@ -23,7 +23,6 @@ constexpr game::StrImm legsweep_s_swept_while_staggering_2f {63933}; // "legswee
 constexpr game::StrImm swept {63932}; // "swept"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -33,8 +32,7 @@ namespace qc
 // vr_legsweep.qc:10
 float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LegSweep_Down);
+	QCPP_FN (VR_LegSweep_Down);
 	// sweepdummy (his words 2026-12-01: "Leg sweep (crouch+kick) doesn't seem to work on the training dummy"): the
 	// training dummy goes down like any target (VR_Knockdown_Start; it gets up into its training pose, as after a shove)
 	// unless anchored (vr_dummy_anchored: never knocked down, for recording takes), when it stands on its spot, "swept",

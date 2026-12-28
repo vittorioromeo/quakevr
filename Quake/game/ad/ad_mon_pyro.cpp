@@ -141,7 +141,6 @@ constexpr game::StrImm was_choked_by_a_fumigator_nl {69386}; // " was choked by 
 constexpr game::StrImm was_toasted_by_a_pyro_nl {69382}; // " was toasted by a Pyro\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -152,8 +151,7 @@ namespace qc
 // ad/ad_mon_pyro.qc:38
 void ad_pyro_soundreset (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_soundreset);
+	QCPP_FN (ad_pyro_soundreset);
 	if (self->ad_attack_finished > G->time)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, self->noise4, 1.0f, qk::ATTN_NORM);
@@ -165,8 +163,7 @@ void ad_pyro_soundreset (Ent self)
 // ad/ad_mon_pyro.qc:88
 void ad_pyroflame_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyroflame_touch);
+	QCPP_FN (ad_pyroflame_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -240,8 +237,7 @@ void ad_pyroflame_touch ()
 // ad/ad_mon_pyro.qc:132
 void ad_pyroflame_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyroflame_think);
+	QCPP_FN (ad_pyroflame_think);
 	if (qc::VR_ADGun_FlameDoused (self, 0.100000001f) != 0.0f)
 	{
 		bi::remove (self);
@@ -264,8 +260,7 @@ void ad_pyroflame_think (Ent self)
 // ad/ad_mon_pyro.qc:149
 void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyroflame_spawn);
+	QCPP_FN (ad_pyroflame_spawn);
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_TEMPSTREAM);
 	G->ad_newmis.set (&qfields::classname, qstr::pburst);
@@ -343,8 +338,7 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 // ad/ad_mon_pyro.qc:222
 void ad_pyro_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_fire);
+	QCPP_FN (ad_pyro_fire);
 	glm::vec3 ad_targ_org;
 	if (self->health < 1.0f)
 	{
@@ -417,8 +411,7 @@ static void ad_pyro_atk5_act (Ent self)
 // ad/ad_mon_pyro.qc:280
 void ad_pyro_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_pain);
+	QCPP_FN (ad_pyro_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	qc::ad_pyro_soundreset (self);
 	if (self->ad_pain_check > 0.0f)
@@ -485,8 +478,7 @@ static void ad_pyro_fdie3_act (Ent)
 // ad/ad_mon_pyro.qc:340
 void ad_pyro_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pyro_die);
+	QCPP_FN (ad_pyro_die);
 	qc::ad_monster_death_precheck ();
 	qc::ad_pyro_soundreset (game::self ());
 	if (!QI (E (G->self)->ad_gibbed))
@@ -504,8 +496,7 @@ void ad_pyro_die ()
 // ad/ad_mon_pyro.qc:357
 void ad_monster_pyro ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_pyro);
+	QCPP_FN (ad_monster_pyro);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (G->self);
@@ -605,8 +596,7 @@ void ad_monster_pyro ()
 // ad/ad_mon_pyro.qc:432
 void ad_monster_fumigator ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_fumigator);
+	QCPP_FN (ad_monster_fumigator);
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;

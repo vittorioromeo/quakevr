@@ -144,8 +144,7 @@ float LST_Zone (float c)
 // vr_ledgeshove_test.qc:45
 Str LST_Name (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LST_Name);
+	QCPP_FN (LST_Name);
 	int ternary, ternary_77501;
 	if (s == 0.0f)
 	{
@@ -167,8 +166,7 @@ Str LST_Name (float s)
 // vr_ledgeshove_test.qc:49
 float LST_ShinZ (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LST_ShinZ);
+	QCPP_FN (LST_ShinZ);
 	float ternary;
 	float lo = 0.0f;
 	glm::vec3 a = bi::ragdollpoint (g_, bi::ragdolllimbs (g_, 6.0f, 6.0f), glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
@@ -195,8 +193,7 @@ float LST_ShinZ (Ent g_)
 // vr_ledgeshove_test.qc:59
 void LST_NextTrial ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LST_NextTrial);
+	QCPP_FN (LST_NextTrial);
 	G->lst_step = 0.0f;
 	G->lst_rep = G->lst_rep + 1.0f;
 	if (G->lst_rep >= qk::LST_REPS)
@@ -209,8 +206,7 @@ void LST_NextTrial ()
 // vr_ledgeshove_test.qc:70
 void LST_Verdict ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::LST_Verdict);
+	QCPP_FN (LST_Verdict);
 	float t2 = F (77510); // (read before written on a path: the VM's slot)
 	float ternary, ternary_77504, t0, t1;
 	bi::sprintf (qstr::each_shove_s_zone_its_distance, G->lst_zone_ok, G->lst_zone_n);
@@ -280,8 +276,7 @@ void LST_Verdict ()
 // vr_ledgeshove_test.qc:93
 void VR_LST_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LST_Frame);
+	QCPP_FN (VR_LST_Frame);
 	float t1;
 	float ternary_77547, ternary_77548;
 	int p = G->vr_agt_player.ofs ();

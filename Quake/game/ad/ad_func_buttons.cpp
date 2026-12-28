@@ -61,8 +61,7 @@ namespace qc
 // ad/ad_func_buttons.qc:47
 void ad_func_button_angletarget (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_angletarget);
+	QCPP_FN (ad_func_button_angletarget);
 	glm::vec3 v0;
 	qc::ad_TargetMovedir (self, self, 1.0f);
 	self.set (&qfields::dest2, self->oldorigin);
@@ -81,8 +80,7 @@ void ad_func_button_angletarget (Ent self)
 // ad/ad_func_buttons.qc:74
 void ad_func_button_final_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_final_setup);
+	QCPP_FN (ad_func_button_final_setup);
 	if (QI (QCPP_SNE (E (G->self)->ad_angletarget, qstr::empty)))
 	{
 		qc::ad_func_door_angletarget (game::self ());
@@ -123,8 +121,7 @@ void ad_func_button_final_setup ()
 // ad/ad_func_buttons.qc:105
 void ad_func_button_done (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_done);
+	QCPP_FN (ad_func_button_done);
 	// use normal textures
 	self.set (&qfields::frame, 0.0f);
 	self.set (&qfields::state, qk::STATE_BOTTOM);
@@ -137,8 +134,7 @@ void ad_func_button_done (Ent self)
 // ad/ad_func_buttons.qc:115
 void ad_func_button_return (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_return);
+	QCPP_FN (ad_func_button_return);
 	self.set (&qfields::state, qk::STATE_DOWN);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -154,8 +150,7 @@ void ad_func_button_return (Ent self)
 // ad/ad_func_buttons.qc:129
 void ad_func_button_wait ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_wait);
+	QCPP_FN (ad_func_button_wait);
 	const Ent self = game::self ();
 	self.set (&qfields::state, qk::STATE_TOP);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
@@ -173,8 +168,7 @@ void ad_func_button_wait ()
 // ad/ad_func_buttons.qc:144
 void ad_func_button_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_fire);
+	QCPP_FN (ad_func_button_fire);
 	glm::vec3 v0;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -208,8 +202,7 @@ void ad_func_button_fire (Ent self)
 // ad/ad_func_buttons.qc:168
 void ad_func_button_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_use);
+	QCPP_FN (ad_func_button_use);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_on);
@@ -226,8 +219,7 @@ void ad_func_button_use ()
 // ad/ad_func_buttons.qc:184
 void ad_func_button_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_touch);
+	QCPP_FN (ad_func_button_touch);
 	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -239,8 +231,7 @@ void ad_func_button_touch (Ent self)
 // ad/ad_func_buttons.qc:194
 void ad_func_button_killed (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_killed);
+	QCPP_FN (ad_func_button_killed);
 	self.set (&qfields::enemy, G->ad_damage_attacker);
 	self.set (&qfields::health, self->max_health);
 	// wil be reset upon return
@@ -257,8 +248,7 @@ void ad_func_button_blocked ()
 // ad/ad_func_buttons.qc:208
 void ad_func_button_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_on);
+	QCPP_FN (ad_func_button_on);
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -283,8 +273,7 @@ void ad_func_button_on (Ent self)
 // ad/ad_func_buttons.qc:236
 void ad_func_button_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_off);
+	QCPP_FN (ad_func_button_off);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -304,8 +293,7 @@ void ad_func_button_off (Ent self)
 // ad/ad_func_buttons.qc:256
 void ad_func_button_disable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button_disable);
+	QCPP_FN (ad_func_button_disable);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::frame, 1.0f);
@@ -315,8 +303,7 @@ void ad_func_button_disable (Ent self)
 // ad/ad_func_buttons.qc:267
 void ad_func_button ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_button);
+	QCPP_FN (ad_func_button);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{

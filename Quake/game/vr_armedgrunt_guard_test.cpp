@@ -45,7 +45,6 @@ constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 constexpr game::StrImm vr_agrunt_test_kind {51443}; // "vr_agrunt_test_kind"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -55,8 +54,7 @@ namespace qc
 // vr_armedgrunt_guard_test.qc:28
 void VR_AGGD_End (float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGD_End);
+	QCPP_FN (VR_AGGD_End);
 	int t0 = I (87731); // (read before written on a path: the VM's slot)
 	int g_ = G->vr_agt_grunt.ofs ();
 	if (g_)

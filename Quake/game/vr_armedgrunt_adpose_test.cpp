@@ -52,7 +52,6 @@ constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 constexpr game::StrImm vr_agrunt_test_kind {51443}; // "vr_agrunt_test_kind"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 // (bugsweep) His promoted crossbow knight Second grip (5d700748e: turned -2.2 -0.5 -40.2, the death guard's unturned)
@@ -67,8 +66,7 @@ namespace qc
 // vr_armedgrunt_adpose_test.qc:37
 float VR_AGAP_Set (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAP_Set);
+	QCPP_FN (VR_AGAP_Set);
 	G->vr_agap_w2 = 0.0f;
 	if (s == 0.0f)
 	{
@@ -114,8 +112,7 @@ float VR_AGAP_Set (float s)
 // vr_armedgrunt_adpose_test.qc:55
 float VR_AGAP_Key (float cls_, float armed, float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAP_Key);
+	QCPP_FN (VR_AGAP_Key);
 	float ternary;
 	G->vr_agap_phase = 0.0f;
 	// Carry, Aim, Run
@@ -185,8 +182,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 // vr_armedgrunt_adpose_test.qc:87
 void VR_AGAP_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAP_End);
+	QCPP_FN (VR_AGAP_End);
 	int t0 = I (87731); // (read before written on a path: the VM's slot)
 	if (G->vr_agt_grunt)
 	{
@@ -212,16 +208,14 @@ void VR_AGAP_End ()
 // vr_armedgrunt_adpose_test.qc:102
 void VR_AGAP_Fail (Str what)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAP_Fail);
+	QCPP_FN (VR_AGAP_Fail);
 	qc::VR_Test_Check (0.0f, what);
 }
 
 // vr_armedgrunt_adpose_test.qc:107
 void VR_AGAP_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAP_Frame);
+	QCPP_FN (VR_AGAP_Frame);
 	float t5 = F (87733); // (read before written on a path: the VM's slot)
 	int pl = G->vr_agt_player.ofs ();
 	QSETF (pl, fld::flags, 769768, (float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET));

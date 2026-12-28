@@ -104,72 +104,63 @@ namespace qc
 // copper/cu_utility.qc:7
 void cu_bprint2 (Str cu_s, Str cu_ss)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bprint2);
+	QCPP_FN (cu_bprint2);
 	game::bprint (cu_s, cu_ss);
 }
 
 // copper/cu_utility.qc:9
 void cu_bprint3 (Str cu_s, Str cu_ss, Str cu_sss)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bprint3);
+	QCPP_FN (cu_bprint3);
 	game::bprint (cu_s, cu_ss, cu_sss);
 }
 
 // copper/cu_utility.qc:11
 void cu_bprint4 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bprint4);
+	QCPP_FN (cu_bprint4);
 	game::bprint (cu_s, cu_ss, cu_sss, cu_ssss);
 }
 
 // copper/cu_utility.qc:13
 void cu_bprint5 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_sssss)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bprint5);
+	QCPP_FN (cu_bprint5);
 	game::bprint (cu_s, cu_ss, cu_sss, cu_ssss, cu_sssss);
 }
 
 // copper/cu_utility.qc:16
 void cu_dprint2 (Str cu_s, Str cu_ss)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint2);
+	QCPP_FN (cu_dprint2);
 	game::dprint (cu_s, cu_ss);
 }
 
 // copper/cu_utility.qc:18
 void cu_dprint3 (Str cu_s, Str cu_ss, Str cu_sss)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint3);
+	QCPP_FN (cu_dprint3);
 	game::dprint (cu_s, cu_ss, cu_sss);
 }
 
 // copper/cu_utility.qc:20
 void cu_dprint4 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint4);
+	QCPP_FN (cu_dprint4);
 	game::dprint (cu_s, cu_ss, cu_sss, cu_ssss);
 }
 
 // copper/cu_utility.qc:22
 void cu_dprint5 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_sssss)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint5);
+	QCPP_FN (cu_dprint5);
 	game::dprint (cu_s, cu_ss, cu_sss, cu_ssss, cu_sssss);
 }
 
 // copper/cu_utility.qc:26
 void cu_centerprintlocal (Ent cu_who, Str cu_s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_centerprintlocal);
+	QCPP_FN (cu_centerprintlocal);
 	int cu_e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
@@ -194,8 +185,7 @@ void cu_centerprintlocal (Ent cu_who, Str cu_s)
 // copper/cu_utility.qc:50
 void cu_centerprintall (Str cu_s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_centerprintall);
+	QCPP_FN (cu_centerprintall);
 	int cu_e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
@@ -207,8 +197,7 @@ void cu_centerprintall (Str cu_s)
 // copper/cu_utility.qc:62
 void cu_centerprintothers (Str cu_s, Ent cu_excl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_centerprintothers);
+	QCPP_FN (cu_centerprintothers);
 	int cu_e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
@@ -223,8 +212,7 @@ void cu_centerprintothers (Str cu_s, Ent cu_excl)
 // copper/cu_utility.qc:78
 void cu_sprint_to_others (Str cu_s, Ent cu_excl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sprint_to_others);
+	QCPP_FN (cu_sprint_to_others);
 	if (!QI (G->coop))
 	{
 		return;
@@ -243,8 +231,7 @@ void cu_sprint_to_others (Str cu_s, Ent cu_excl)
 // copper/cu_utility.qc:91
 void cu_sprint2_to_others (Str cu_s, Str cu_ss, Ent cu_excl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sprint2_to_others);
+	QCPP_FN (cu_sprint2_to_others);
 	if (!QI (G->coop))
 	{
 		return;
@@ -264,8 +251,7 @@ void cu_sprint2_to_others (Str cu_s, Str cu_ss, Ent cu_excl)
 // copper/cu_utility.qc:107
 void cu_sprint3_to_others (Str cu_s, Str cu_ss, Str cu_sss, Ent cu_excl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sprint3_to_others);
+	QCPP_FN (cu_sprint3_to_others);
 	if (!QI (G->coop))
 	{
 		return;
@@ -286,8 +272,7 @@ void cu_sprint3_to_others (Str cu_s, Str cu_ss, Str cu_sss, Ent cu_excl)
 // copper/cu_utility.qc:124
 void cu_sprint4_to_others (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Ent cu_excl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sprint4_to_others);
+	QCPP_FN (cu_sprint4_to_others);
 	if (!QI (G->coop))
 	{
 		return;
@@ -309,8 +294,7 @@ void cu_sprint4_to_others (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Ent cu_
 // copper/cu_utility.qc:142
 void cu_sprint5_to_others (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_sssss, Ent cu_excl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sprint5_to_others);
+	QCPP_FN (cu_sprint5_to_others);
 	if (!QI (G->coop))
 	{
 		return;
@@ -333,8 +317,7 @@ void cu_sprint5_to_others (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_
 // copper/cu_utility.qc:162
 float cu_bprint_int (float cu_in)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bprint_int);
+	QCPP_FN (cu_bprint_int);
 	cu_in = qbi::floor (cu_in);
 	if (cu_in <= 0.0f)
 	{
@@ -380,40 +363,35 @@ float cu_bprint_int (float cu_in)
 // copper/cu_utility.qc:198
 float cu_has_invis (Ent cu_who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_has_invis);
+	QCPP_FN (cu_has_invis);
 	return (float)((int)E (cu_who)->items & (int)qk::IT_INVISIBILITY) || (E (cu_who)->cu_invisible_finished > G->time);
 }
 
 // copper/cu_utility.qc:199
 float cu_has_quad (Ent cu_who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_has_quad);
+	QCPP_FN (cu_has_quad);
 	return (float)((int)E (cu_who)->items & (int)qk::IT_QUAD) || (E (cu_who)->cu_super_damage_finished > G->time);
 }
 
 // copper/cu_utility.qc:200
 float cu_has_invuln (Ent cu_who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_has_invuln);
+	QCPP_FN (cu_has_invuln);
 	return (float)((int)E (cu_who)->items & (int)qk::IT_INVULNERABILITY) || (E (cu_who)->cu_invincible_finished > G->time);
 }
 
 // copper/cu_utility.qc:201
 float cu_has_biosuit (Ent cu_who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_has_biosuit);
+	QCPP_FN (cu_has_biosuit);
 	return (float)((int)E (cu_who)->items & (int)qk::IT_SUIT) || (E (cu_who)->cu_radsuit_finished > G->time);
 }
 
 // copper/cu_utility.qc:207
 Ent cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, Str cu_match)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_findradiusplus);
+	QCPP_FN (cu_findradiusplus);
 	int cu_prev = G->world.ofs ();
 	int cu_head = bi::find (G->world, cu_fld, cu_match).ofs ();
 	float cu_found = 0.0f;
@@ -433,8 +411,7 @@ Ent cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, Str cu_matc
 // copper/cu_utility.qc:232
 Ent cu_findalltargets (Ent cu_src)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_findalltargets);
+	QCPP_FN (cu_findalltargets);
 	int cu_head = G->world.ofs ();
 	int cu_f = G->world.ofs ();
 	int cu_prev = G->world.ofs ();
@@ -516,8 +493,7 @@ Ent cu_findalltargets (Ent cu_src)
 // copper/cu_utility.qc:297
 Ent cu_findalltargeters (Ent cu_dst)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_findalltargeters);
+	QCPP_FN (cu_findalltargeters);
 	if (QCPP_SEQ (E (cu_dst)->targetname, G->cu_string_null))
 	{
 		return G->world;
@@ -591,8 +567,7 @@ Ent cu_findalltargeters (Ent cu_dst)
 // copper/cu_utility.qc:351
 Ent cu_findunlocked (Ent cu_start, int cu_fld, Str cu_match)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_findunlocked);
+	QCPP_FN (cu_findunlocked);
 	[[maybe_unused]] float cu_found;
 	cu_found = 0.0f;
 	int cu_head = bi::find (cu_start, cu_fld, cu_match).ofs ();
@@ -610,8 +585,7 @@ Ent cu_findunlocked (Ent cu_start, int cu_fld, Str cu_match)
 // copper/cu_utility.qc:365
 Ent cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_findunlockedtarget);
+	QCPP_FN (cu_findunlockedtarget);
 	int cu_head = G->world.ofs ();
 	if (QI (QCPP_SNE (E (cu_e)->target, G->cu_string_null)))
 	{
@@ -647,8 +621,7 @@ Ent cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 // copper/cu_utility.qc:388
 Str cu_precache_sound_safe (Str cu_s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_sound_safe);
+	QCPP_FN (cu_precache_sound_safe);
 	if (G->cu_framecount || QCPP_SEQ (cu_s, G->cu_string_null))
 	{
 		return G->cu_string_null;
@@ -659,8 +632,7 @@ Str cu_precache_sound_safe (Str cu_s)
 // copper/cu_utility.qc:393
 Str cu_precache_sound2_safe (Str cu_s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_sound2_safe);
+	QCPP_FN (cu_precache_sound2_safe);
 	if (G->cu_framecount || QCPP_SEQ (cu_s, G->cu_string_null))
 	{
 		return G->cu_string_null;
@@ -671,8 +643,7 @@ Str cu_precache_sound2_safe (Str cu_s)
 // copper/cu_utility.qc:409
 void cu_precache_model_safe (Ent self, Str cu_s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_model_safe);
+	QCPP_FN (cu_precache_model_safe);
 	if (G->cu_framecount != 0.0f)
 	{
 		return;
@@ -686,8 +657,7 @@ void cu_precache_model_safe (Ent self, Str cu_s)
 // copper/cu_utility.qc:415
 void cu_precache_model2_safe (Ent self, Str cu_s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_model2_safe);
+	QCPP_FN (cu_precache_model2_safe);
 	if (G->cu_framecount != 0.0f)
 	{
 		return;
@@ -715,8 +685,7 @@ void cu_precache_sound3 (Str cu_s)
 // copper/cu_utility.qc:435
 float cu_localtime (Ent cu_e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_localtime);
+	QCPP_FN (cu_localtime);
 	if (E (cu_e)->solid == qk::SOLID_BSP || E (cu_e)->movetype == qk::MOVETYPE_PUSH)
 	{
 		return E (cu_e)->ltime;
@@ -764,8 +733,7 @@ float cu_zeroconvertdefault_saturate (float cu_in, float cu_def)
 // copper/cu_utility.qc:461
 void cu_playercount_convert (Ent self, int cu_fld)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_playercount_convert);
+	QCPP_FN (cu_playercount_convert);
 	if (QCPP_LOADF (self, cu_fld) != -4.0f)
 	{
 		return;
@@ -829,8 +797,7 @@ float cu_BoundsAngleSize (glm::vec3 cu_v, glm::vec3 cu_s)
 // copper/cu_utility.qc:539
 float cu_BoundsTouching (glm::vec3 cu_e1mins, glm::vec3 cu_e1maxs, glm::vec3 cu_e2mins, glm::vec3 cu_e2maxs, float cu_pad)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BoundsTouching);
+	QCPP_FN (cu_BoundsTouching);
 	if (cu_e1mins.x > (cu_e2maxs.x + cu_pad))
 	{
 		return 0.0f;
@@ -875,8 +842,7 @@ float cu_PlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_point)
 // copper/cu_utility.qc:572
 float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, glm::vec3 cu_mx)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BoxPlaneTest);
+	QCPP_FN (cu_BoxPlaneTest);
 	float cu_outCount = 0.0f;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mn.y, cu_mn.z));
 	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
@@ -925,8 +891,7 @@ float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, gl
 // copper/cu_utility.qc:668
 void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_stuffcmd_digit);
+	QCPP_FN (cu_stuffcmd_digit);
 	float cu_d = qbi::floor (cu_f);
 	cu_d = qc::cu_mod (cu_d, 10.0f);
 	if (cu_d == 0.0f)
@@ -983,8 +948,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 // copper/cu_utility.qc:697
 void cu_stuffcmd_int (Ent cu_client, float cu_f, float cu_numdigits)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_stuffcmd_int);
+	QCPP_FN (cu_stuffcmd_int);
 	float cu_tmp;
 	if (cu_f == 0.0f)
 	{
@@ -1017,8 +981,7 @@ void cu_stuffcmd_int (Ent cu_client, float cu_f, float cu_numdigits)
 // copper/cu_utility.qc:737
 void cu_stuffcmd_float (Ent cu_client, float cu_f)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_stuffcmd_float);
+	QCPP_FN (cu_stuffcmd_float);
 	float cu_isNegative = 0.0f;
 	if (cu_f == 0.0f)
 	{
@@ -1045,8 +1008,7 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 // copper/cu_utility.qc:781
 void cu_dprint_digit (float cu_f)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint_digit);
+	QCPP_FN (cu_dprint_digit);
 	float cu_d = qbi::floor (cu_f);
 	cu_d = qc::cu_mod (cu_d, 10.0f);
 	if (cu_d == 0.0f)
@@ -1103,8 +1065,7 @@ void cu_dprint_digit (float cu_f)
 // copper/cu_utility.qc:799
 void cu_dprint_int (float cu_f, float cu_numdigits)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint_int);
+	QCPP_FN (cu_dprint_int);
 	float cu_tmp;
 	if (cu_f == 0.0f)
 	{
@@ -1137,8 +1098,7 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 // copper/cu_utility.qc:833
 void cu_dprint_float (float cu_f)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint_float);
+	QCPP_FN (cu_dprint_float);
 	float cu_isNegative = 0.0f;
 	if (cu_f == 0.0f)
 	{
@@ -1165,8 +1125,7 @@ void cu_dprint_float (float cu_f)
 // copper/cu_utility.qc:867
 void cu_dprint_vector (glm::vec3 cu_v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint_vector);
+	QCPP_FN (cu_dprint_vector);
 	bi::dprint (qstr::lp_space);
 	qc::cu_dprint_float (cu_v.x);
 	bi::dprint (qstr::space);

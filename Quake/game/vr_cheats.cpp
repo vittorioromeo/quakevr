@@ -56,7 +56,6 @@ constexpr game::StrImm vr_smallgib {55205}; // "vr_smallgib"
 constexpr game::StrImm vr_wornpack {58772}; // "vr_wornpack"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -66,8 +65,7 @@ namespace qc
 // vr_cheats.qc:9
 void VR_Cheat_TogglePowerup (Ent self, int xFinished, int xTime, float xIid, game::Str xName)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Cheat_TogglePowerup);
+	QCPP_FN (VR_Cheat_TogglePowerup);
 	if (G->deathmatch != 0.0f)
 	{
 		return;
@@ -90,8 +88,7 @@ void VR_Cheat_TogglePowerup (Ent self, int xFinished, int xTime, float xIid, gam
 // vr_cheats.qc:31
 void VR_Cheat_HealthArmor (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Cheat_HealthArmor);
+	QCPP_FN (VR_Cheat_HealthArmor);
 	if (G->deathmatch != 0.0f)
 	{
 		return;
@@ -108,8 +105,7 @@ void VR_Cheat_HealthArmor (Ent self)
 // vr_cheats.qc:50
 void VR_Cheat_Die (float xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Cheat_Die);
+	QCPP_FN (VR_Cheat_Die);
 	if (G->deathmatch || (G->deathmatch != 0.0f) || (E (G->self)->health <= 0.0f))
 	{
 		return;
@@ -133,8 +129,7 @@ void VR_Cheat_Die (float xHow)
 // vr_cheats.qc:75
 void VR_Cheat_FillClip (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Cheat_FillClip);
+	QCPP_FN (VR_Cheat_FillClip);
 	if (!qc::VRIsWeaponReloadingEnabledFor (self, self, xHand) || qc::VRIsAmmolessWeapon (self, xHand))
 	{
 		return;
@@ -150,8 +145,7 @@ void VR_Cheat_FillClip (Ent self, float xHand)
 // vr_cheats.qc:88
 void VR_Cheat_AmmoFrame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Cheat_AmmoFrame);
+	QCPP_FN (VR_Cheat_AmmoFrame);
 	if (G->deathmatch || (G->deathmatch != 0.0f) || !qbi::cvar_hget (G->cvarh_vr_cheat_ammo))
 	{
 		return;
@@ -181,8 +175,7 @@ void VR_Cheat_AmmoFrame (Ent self)
 // vr_cheats.qc:125
 float VR_Scene_IsRuntimeProp (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Scene_IsRuntimeProp);
+	QCPP_FN (VR_Scene_IsRuntimeProp);
 	if ((QCPP_SEQ (E (e)->classname, qstr::vr_rope) || QCPP_SEQ (E (e)->classname, qstr::vr_chain)) &&
 	    (E (e)->vr_born > qk::VR_SCENE_LOADED))
 	{
@@ -223,8 +216,7 @@ float VR_Scene_IsRuntimeProp (Ent e)
 // vr_cheats.qc:155
 float VR_Scene_Kind (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Scene_Kind);
+	QCPP_FN (VR_Scene_Kind);
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		return 0.0f;
@@ -265,8 +257,7 @@ float VR_Scene_Kind (Ent e)
 // vr_cheats.qc:195
 void VR_Scene_Remove (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Scene_Remove);
+	QCPP_FN (VR_Scene_Remove);
 	if (QCPP_SEQ (E (e)->classname, qstr::vr_burn))
 	{
 		qc::VR_Burn_Out (e, qstr::cleared);
@@ -299,8 +290,7 @@ void VR_Scene_Remove (Ent e)
 // vr_cheats.qc:227
 void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Scene_Clean);
+	QCPP_FN (VR_Scene_Clean);
 	float t0;
 	int ternary_77515;
 	float gibs = 0.0f;

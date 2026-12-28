@@ -41,7 +41,6 @@ constexpr game::StrImm vr_debug_disarm {51810}; // "vr_debug_disarm"
 constexpr game::StrImm vr_eyeshot {72741}; // "vr_eyeshot"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -52,8 +51,7 @@ namespace qc
 // vr_disarmhull_view_test.qc:18
 void VR_DHV_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHV_Frame);
+	QCPP_FN (VR_DHV_Frame);
 	int t1;
 	int pl = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();

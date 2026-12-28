@@ -84,7 +84,6 @@ constexpr game::StrImm vr_test_magslide_g_nl {75379}; // "vr_test_magslide %g\n"
 constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -95,8 +94,7 @@ namespace qc
 // vr_magslide_test.qc:38
 game::Str VR_MST_Name (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_Name);
+	QCPP_FN (VR_MST_Name);
 	int ternary;
 	if (xHand == qk::cVR_MainHand)
 	{
@@ -110,8 +108,7 @@ game::Str VR_MST_Name (float xHand)
 // vr_magslide_test.qc:44
 void VR_MST_Pose (float xTurn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_Pose);
+	QCPP_FN (VR_MST_Pose);
 	float side = G->vr_mst_hand == qk::cVR_MainHand ? 0.25f : -0.25f;
 	float t0 = qc::VR_MST_Name (G->vr_mst_hand).bits ();
 	bi::localcmd (bi::sprintf (qstr::vr_mock_hand_s_g_1,
@@ -125,8 +122,7 @@ void VR_MST_Pose (float xTurn)
 // vr_magslide_test.qc:52
 void VR_MST_Give (float xWid, float xClip)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_Give);
+	QCPP_FN (VR_MST_Give);
 	int p = G->vr_mst_player.ofs ();
 	const SelfScope selfScope {Ent (p)};
 	qc::VR_WeaponUtil_EntAddWeapon (Ent (p), xWid);
@@ -144,8 +140,7 @@ void VR_MST_Give (float xWid, float xClip)
 // vr_magslide_test.qc:69
 void VR_MST_Seat ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_Seat);
+	QCPP_FN (VR_MST_Seat);
 	int p = G->vr_mst_player.ofs ();
 	const SelfScope selfScope {Ent (p)};
 	float other = (0.0f * (G->vr_mst_hand != 0.0f)) + (G->vr_mst_hand == 0.0f);
@@ -160,8 +155,7 @@ void VR_MST_Seat ()
 // vr_magslide_test.qc:85
 void VR_MST_Button (game::Str xPress)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_Button);
+	QCPP_FN (VR_MST_Button);
 	bi::localcmd (bi::sprintf (qstr::vr_mock_button_s_secondary_s, qc::VR_MST_Name (G->vr_mst_hand).bits (), xPress));
 }
 
@@ -194,8 +188,7 @@ void VR_MST_CheckSlide (game::Str xWhat, float xFirst, float xLast, float xStepM
 // vr_magslide_test.qc:107
 void VR_MST_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MST_End);
+	QCPP_FN (VR_MST_End);
 	bi::cvar_set (qstr::vr_reload_mode_npistol, game::Str (QI (bi::ftos (G->vr_mst_mode0).bits ())));
 	bi::cvar_set (qstr::vr_reload_mode_nail, game::Str (QI (bi::ftos (G->vr_mst_mode1).bits ())));
 	bi::cvar_set (qstr::vr_weapon_grip_mode, game::Str (QI (bi::ftos (G->vr_mst_grip).bits ())));
@@ -207,8 +200,7 @@ void VR_MST_End ()
 // vr_magslide_test.qc:117
 void VR_MagSlide_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MagSlide_TestFrame);
+	QCPP_FN (VR_MagSlide_TestFrame);
 	[[maybe_unused]] float full;
 	float t0, t1, t2, t10;
 	float req = qbi::cvar_hget (G->cvarh_vr_magslide_test);

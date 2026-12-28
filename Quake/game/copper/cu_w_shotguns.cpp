@@ -40,7 +40,6 @@ constexpr game::StrImm weapons_guncock_wav {56970}; // "weapons/guncock.wav"
 constexpr game::StrImm weapons_shotgn2_wav {56974}; // "weapons/shotgn2.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -50,8 +49,7 @@ namespace qc
 // copper/cu_w_shotguns.qc:21
 glm::vec3 cu_SpreadVector (glm::vec3 cu_dir, glm::vec3 cu_spread)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SpreadVector);
+	QCPP_FN (cu_SpreadVector);
 	float t0 = qc::cu_crandom () * cu_spread.x;
 	glm::vec3 v0 = cu_dir + (t0 * G->v_right);
 	t0 = qc::cu_crandom () * cu_spread.y;
@@ -61,8 +59,7 @@ glm::vec3 cu_SpreadVector (glm::vec3 cu_dir, glm::vec3 cu_spread)
 // copper/cu_w_shotguns.qc:32
 glm::vec3 cu_BulletImpact (float cu_damage, glm::vec3 cu_dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BulletImpact);
+	QCPP_FN (cu_BulletImpact);
 	float t90 = qc::cu_crandom ();
 	glm::vec3 v0 = cu_dir + (G->v_up * t90);
 	float t91 = qc::cu_crandom ();
@@ -82,8 +79,7 @@ glm::vec3 cu_BulletImpact (float cu_damage, glm::vec3 cu_dir)
 // copper/cu_w_shotguns.qc:51
 float cu_HasBeenShotToDeath (Ent cu_t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_HasBeenShotToDeath);
+	QCPP_FN (cu_HasBeenShotToDeath);
 	if (E (cu_t)->cu_multi_dmg < E (cu_t)->health)
 	{
 		return 0.0f;
@@ -98,8 +94,7 @@ float cu_HasBeenShotToDeath (Ent cu_t)
 // copper/cu_w_shotguns.qc:65
 void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_FireBullets);
+	QCPP_FN (cu_FireBullets);
 	float t90;
 	if (cu_shotcount <= 0.0f)
 	{
@@ -177,8 +172,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 // copper/cu_w_shotguns.qc:138
 void cu_W_FireShotgun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireShotgun);
+	QCPP_FN (cu_W_FireShotgun);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_guncock_wav, 1.0f, qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 793590, -2.0f);
 	bi::makevectors (E (G->self)->v_angle);
@@ -195,8 +189,7 @@ void cu_W_FireShotgun ()
 // copper/cu_w_shotguns.qc:170
 void cu_W_FireSuperShotgun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireSuperShotgun);
+	QCPP_FN (cu_W_FireSuperShotgun);
 	if (E (G->self)->currentammo == 1.0f)
 	{
 		if ((float)((int)E (G->self)->items & (int)qk::IT_SHOTGUN) != 0.0f)

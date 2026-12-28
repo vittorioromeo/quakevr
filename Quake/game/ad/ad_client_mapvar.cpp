@@ -60,8 +60,7 @@ namespace qc
 // ad/ad_client_mapvar.qc:72
 void ad_mapvar_setuparray ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mapvar_setuparray);
+	QCPP_FN (ad_mapvar_setuparray);
 	float ad_bitindex = 0.0f;
 	float ad_bitpow = 1.0f;
 	while (frame.turn () && (ad_bitindex < 24.0f))
@@ -75,8 +74,7 @@ void ad_mapvar_setuparray ()
 // ad/ad_client_mapvar.qc:87
 void ad_mapvar_reset ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mapvar_reset);
+	QCPP_FN (ad_mapvar_reset);
 	float ad_mapv_bank = 0.0f;
 	while (frame.turn () && (ad_mapv_bank < qk::ad_MAPV_BLCK))
 	{
@@ -88,8 +86,7 @@ void ad_mapvar_reset ()
 // ad/ad_client_mapvar.qc:100
 float ad_query_mapvar (float ad_mapv_indx)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_query_mapvar);
+	QCPP_FN (ad_query_mapvar);
 	float ad_mapv_bank = qbi::floor (ad_mapv_indx / qk::ad_MAPV_BITS);
 	float ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * qk::ad_MAPV_BITS);
 	if ((ad_mapv_bank < 0.0f) || (ad_mapv_bank >= qk::ad_MAPV_BLCK))
@@ -112,8 +109,7 @@ float ad_query_mapvar (float ad_mapv_indx)
 // ad/ad_client_mapvar.qc:126
 void ad_update_mapvar (float ad_mapv_indx, float ad_mapv_val)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_update_mapvar);
+	QCPP_FN (ad_update_mapvar);
 	float ad_mapv_bank = qbi::floor (ad_mapv_indx / qk::ad_MAPV_BITS);
 	float ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * qk::ad_MAPV_BITS);
 	if ((ad_mapv_bank < 0.0f) || (ad_mapv_bank >= qk::ad_MAPV_BLCK))
@@ -177,8 +173,7 @@ void ad_mapvar_range (glm::vec3 ad_mapv_range)
 // ad/ad_client_mapvar.qc:183
 void ad_display_mapvar (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_mapvar);
+	QCPP_FN (ad_display_mapvar);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
@@ -221,8 +216,7 @@ void ad_display_mapvar (Ent self)
 // ad/ad_client_mapvar.qc:225
 void ad_trigger_mapvar_base_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_mapvar_base_use);
+	QCPP_FN (ad_trigger_mapvar_base_use);
 	const Ent self = game::self ();
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -287,8 +281,7 @@ void ad_trigger_mapvar_base_use ()
 // ad/ad_client_mapvar.qc:275
 void ad_trigger_mapvar_base (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_mapvar_base);
+	QCPP_FN (ad_trigger_mapvar_base);
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		bi::dprint (qstr::missing_targetname_nl);
@@ -315,8 +308,7 @@ void ad_trigger_mapvar_base (Ent self)
 // ad/ad_client_mapvar.qc:296
 void ad_trigger_mapvar_query (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_mapvar_query);
+	QCPP_FN (ad_trigger_mapvar_query);
 	self.set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
 	self.set (&qfields::style, qk::ad_MAPV_QUERY);
 	qc::ad_trigger_mapvar_base (self);
@@ -325,8 +317,7 @@ void ad_trigger_mapvar_query (Ent self)
 // ad/ad_client_mapvar.qc:304
 void ad_trigger_mapvar_update (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_mapvar_update);
+	QCPP_FN (ad_trigger_mapvar_update);
 	self.set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
 	self.set (&qfields::style, qk::ad_MAPV_UPDATE);
 	qc::ad_trigger_mapvar_base (self);
@@ -335,8 +326,7 @@ void ad_trigger_mapvar_update (Ent self)
 // ad/ad_client_mapvar.qc:312
 void ad_trigger_mapvar_toggle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_mapvar_toggle);
+	QCPP_FN (ad_trigger_mapvar_toggle);
 	self.set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
 	self.set (&qfields::style, qk::ad_MAPV_TOGGLE);
 	qc::ad_trigger_mapvar_base (self);
@@ -345,8 +335,7 @@ void ad_trigger_mapvar_toggle (Ent self)
 // ad/ad_client_mapvar.qc:341
 void ad_trigger_mapvar_multiple_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_mapvar_multiple_fire);
+	QCPP_FN (ad_trigger_mapvar_multiple_fire);
 	const Ent self = game::self ();
 	// Trigger once?
 	if (self->ad_attack_finished > G->time)
@@ -384,8 +373,7 @@ void ad_trigger_mapvar_multiple_fire ()
 // ad/ad_client_mapvar.qc:378
 void ad_trigger_mapvar_multiple ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_mapvar_multiple);
+	QCPP_FN (ad_trigger_mapvar_multiple);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{

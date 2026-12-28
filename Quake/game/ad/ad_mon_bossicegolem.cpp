@@ -255,8 +255,7 @@ namespace qc
 // ad/ad_mon_bossicegolem.qc:75
 float ad_iceg_FindTarget (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_FindTarget);
+	QCPP_FN (ad_iceg_FindTarget);
 	if (self->health < 1.0f)
 	{
 		return 0.0f;
@@ -307,8 +306,7 @@ float ad_iceg_FindTarget (Ent self)
 // ad/ad_mon_bossicegolem.qc:112
 void ad_iceg_WaveSetupHP (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_WaveSetupHP);
+	QCPP_FN (ad_iceg_WaveSetupHP);
 	if (self->ad_bosswave >= self->ad_bosswavetotal)
 	{
 		self.set (&qfields::health, self->ad_bosswaveqty);
@@ -333,8 +331,7 @@ void ad_iceg_WaveSetupHP (Ent self)
 // ad/ad_mon_bossicegolem.qc:138
 float ad_iceg_WaveCheck ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_WaveCheck);
+	QCPP_FN (ad_iceg_WaveCheck);
 	if (E (G->self)->health > 1.0f && E (G->self)->health < E (G->self)->ad_bosswavetrig)
 	{
 		game::self ().set (&qfields::noise, qstr::empty);
@@ -376,8 +373,7 @@ float ad_iceg_WaveCheck ()
 // ad/ad_mon_bossicegolem.qc:173
 float ad_iceg_CheckTether (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_CheckTether);
+	QCPP_FN (ad_iceg_CheckTether);
 	F (OFS_RETURN) = qbi::vlen (self->origin - E (self->ad_movelast)->origin);
 	self.set (&qfields::t_length, F (OFS_RETURN));
 	if (self->t_length < self->ad_tetherrange)
@@ -399,8 +395,7 @@ float ad_iceg_CheckTether (Ent self)
 // ad/ad_mon_bossicegolem.qc:190
 void ad_iceg_CheckCombo (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_CheckCombo);
+	QCPP_FN (ad_iceg_CheckCombo);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -423,8 +418,7 @@ void ad_iceg_CheckCombo (Ent self)
 // ad/ad_mon_bossicegolem.qc:207
 void ad_IcegCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_IcegCheckAttack);
+	QCPP_FN (ad_IcegCheckAttack);
 	float t0;
 	if (E (G->self)->ad_enemydist < qk::ad_MONAI_MELEEICEG)
 	{
@@ -463,8 +457,7 @@ void ad_IcegCheckAttack ()
 // ad/ad_mon_bossicegolem.qc:245
 void ad_iceg_idleframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_idleframe);
+	QCPP_FN (ad_iceg_idleframe);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -497,8 +490,7 @@ void ad_iceg_stand1 (Ent self)
 // ad/ad_mon_bossicegolem.qc:268
 void ad_iceg_walkframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_walkframe);
+	QCPP_FN (ad_iceg_walkframe);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -560,8 +552,7 @@ void ad_iceg_walk1 (Ent self)
 // ad/ad_mon_bossicegolem.qc:310
 void ad_iceg_runframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_runframe);
+	QCPP_FN (ad_iceg_runframe);
 	if (E (G->self)->style != qk::ad_ICEG_PHASE2)
 	{
 		return;
@@ -629,8 +620,7 @@ void ad_iceg_run1 ()
 // ad/ad_mon_bossicegolem.qc:351
 void ad_iceg_mcharge (Ent self, float ad_dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_mcharge);
+	QCPP_FN (ad_iceg_mcharge);
 	qc::ad_ai_charge (self, ad_dist);
 	self.set (&qfields::ad_ticktimer, 0.0500000007f);
 	self.set (&qfields::nextthink, G->time + self->ad_ticktimer);
@@ -672,8 +662,7 @@ static void ad_iceg_knock16_act (Ent)
 // ad/ad_mon_bossicegolem.qc:407
 void ad_iceg_shardanimate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_shardanimate);
+	QCPP_FN (ad_iceg_shardanimate);
 	self.set (&qfields::frame, self->frame + 1.0f);
 	self.set (&qfields::lip, 1.0f - (self->frame / 11.0f));
 	self.set (&qfields::lip, self->lip * 0.5f);
@@ -689,8 +678,7 @@ void ad_iceg_shardanimate (Ent self)
 // ad/ad_mon_bossicegolem.qc:421
 void ad_iceg_shardtrail (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_shardtrail);
+	QCPP_FN (ad_iceg_shardtrail);
 	int ad_oring = bi::spawn ().ofs ();
 	Ent (ad_oring).set (&qfields::owner, self);
 	// No interaction with world
@@ -730,8 +718,7 @@ void ad_iceg_shardtrail (Ent self)
 // ad/ad_mon_bossicegolem.qc:473
 void ad_iceg_icestorm (Ent self, Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_icestorm);
+	QCPP_FN (ad_iceg_icestorm);
 	glm::vec3 ad_targ_org;
 	if (!ad_targ)
 	{
@@ -785,8 +772,7 @@ void ad_iceg_icestorm (Ent self, Ent ad_targ)
 // ad/ad_mon_bossicegolem.qc:518
 void ad_iceg_magtime (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_magtime);
+	QCPP_FN (ad_iceg_magtime);
 	self.set (&qfields::ad_ticktimer, 0.0500000007f);
 	self.set (&qfields::nextthink, G->time + self->ad_ticktimer);
 }
@@ -831,8 +817,7 @@ static void ad_iceg_magic21_act (Ent self)
 // ad/ad_mon_bossicegolem.qc:556
 void ad_iceg_ceilingrubble (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_ceilingrubble);
+	QCPP_FN (ad_iceg_ceilingrubble);
 	if (!self->enemy)
 	{
 		return;
@@ -900,8 +885,7 @@ void ad_iceg_ceilingrubble (Ent self)
 // ad/ad_mon_bossicegolem.qc:614
 void ad_iceg_footstomp (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_footstomp);
+	QCPP_FN (ad_iceg_footstomp);
 	self.set (&qfields::ad_ticktimer, 0.0500000007f);
 	self.set (&qfields::nextthink, G->time + self->ad_ticktimer);
 }
@@ -957,8 +941,7 @@ static void ad_iceg_stomp24_act (Ent self)
 // ad/ad_mon_bossicegolem.qc:657
 void ad_iceg_aiturn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_aiturn);
+	QCPP_FN (ad_iceg_aiturn);
 	if (self->ad_enemytarget)
 	{
 		if (E (self->ad_enemytarget)->ad_bsporigin != 0.0f)
@@ -989,8 +972,7 @@ void ad_iceg_aiturn (Ent self)
 // ad/ad_mon_bossicegolem.qc:676
 void ad_iceg_waveface (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveface);
+	QCPP_FN (ad_iceg_waveface);
 	self.set (&qfields::ad_ticktimer, 0.0500000007f);
 	self.set (&qfields::nextthink, G->time + self->ad_ticktimer);
 	qc::ad_iceg_aiturn (self);
@@ -1105,8 +1087,7 @@ static void ad_iceg_waveb24_act (Ent self)
 // ad/ad_mon_bossicegolem.qc:745
 void ad_iceg_turnframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_turnframe);
+	QCPP_FN (ad_iceg_turnframe);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -1136,8 +1117,7 @@ void ad_iceg_turnframe (Ent self)
 // ad/ad_mon_bossicegolem.qc:768
 void ad_iceg_waveboundary (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_waveboundary);
+	QCPP_FN (ad_iceg_waveboundary);
 	self.set (&qfields::ad_enemytarget, bi::find (G->world, fld::targetname, E (self->ad_attachment2)->noise1));
 	if (!self->ad_enemytarget)
 	{
@@ -1164,8 +1144,7 @@ void ad_iceg_waveboundary (Ent self)
 // ad/ad_mon_bossicegolem.qc:800
 void ad_iceg_pain (Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_pain);
+	QCPP_FN (ad_iceg_pain);
 	if (qc::ad_iceg_WaveCheck () == 1.0f)
 	{
 		QCALLD (E (G->self)->ad_th_jump);
@@ -1186,8 +1165,7 @@ void ad_iceg_pain (Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_bossicegolem.qc:818
 void ad_iceg_fadeout (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_fadeout);
+	QCPP_FN (ad_iceg_fadeout);
 	// Slowly sink into the ground (melting)
 	QSETF (self, fld::origin_z, 609080, self->origin.z - 0.200000003f);
 	self.set (&qfields::alpha, 1.0f - (G->time - self->ltime));
@@ -1207,8 +1185,7 @@ void ad_iceg_fadeout (Ent self)
 // ad/ad_mon_bossicegolem.qc:828
 void ad_iceg_startfade ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_startfade);
+	QCPP_FN (ad_iceg_startfade);
 	const Ent self = game::self ();
 	if (QI (QCPP_SNE (self->ad_message2, qstr::empty)))
 	{
@@ -1262,8 +1239,7 @@ static void ad_iceg_death22_act (Ent self)
 // ad/ad_mon_bossicegolem.qc:880
 void ad_iceg_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_die);
+	QCPP_FN (ad_iceg_die);
 	// Nour bites the dust
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// Remove effects on death
@@ -1279,8 +1255,7 @@ void ad_iceg_die (Ent self)
 // ad/ad_mon_bossicegolem.qc:894
 void ad_iceg_birth (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_birth);
+	QCPP_FN (ad_iceg_birth);
 	if (qbi::random () < 0.400000006f)
 	{
 		qc::ad_SpawnProjectileSmoke (self->origin, 200.0f, 100.0f, 100.0f);
@@ -1372,8 +1347,7 @@ static void ad_iceg_tranB13_act (Ent)
 // ad/ad_mon_bossicegolem.qc:979
 void ad_iceg_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_iceg_setup);
+	QCPP_FN (ad_iceg_setup);
 	const Ent self = game::self ();
 	qc::VR_AD_MonsterSetup ();
 	// No more triggers
@@ -1482,8 +1456,7 @@ void ad_iceg_setup ()
 // ad/ad_mon_bossicegolem.qc:1072
 void ad_monster_icegolem (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_icegolem);
+	QCPP_FN (ad_monster_icegolem);
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
@@ -1610,8 +1583,7 @@ void ad_monster_icegolem (Ent self)
 // ad/ad_mon_bossicegolem.qc:1190
 void ad_monster_icegolem_wavetrig (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_icegolem_wavetrig);
+	QCPP_FN (ad_monster_icegolem_wavetrig);
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONICEGOLEMWAVE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);

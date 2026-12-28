@@ -59,7 +59,6 @@ constexpr game::StrImm progs_zom_gib_mdl {55616}; // "progs/zom_gib.mdl"
 constexpr game::StrImm target_meat_fireworks_nl {75709}; // "target_meat_fireworks\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -70,8 +69,7 @@ namespace qc
 // copper/cu_meat.qc:20
 glm::vec3 cu_GibVelocityForHealth (float cu_dm)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GibVelocityForHealth);
+	QCPP_FN (cu_GibVelocityForHealth);
 	glm::vec3 cu_v;
 	cu_v.x = 150.0f * qc::cu_crandom ();
 	cu_v.y = 150.0f * qc::cu_crandom ();
@@ -83,8 +81,7 @@ glm::vec3 cu_GibVelocityForHealth (float cu_dm)
 // copper/cu_meat.qc:34
 Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ThrowGib);
+	QCPP_FN (cu_ThrowGib);
 	int cu_gib = bi::spawn ().ofs ();
 	Ent (cu_gib).set (&qfields::cu_trueowner, self);
 	Ent (cu_gib).set (&qfields::owner, self);
@@ -110,8 +107,7 @@ Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 // copper/cu_meat.qc:62
 void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ThrowHead);
+	QCPP_FN (cu_ThrowHead);
 	bi::setmodel (self, cu_gibname);
 	self.set (&qfields::frame, 0.0f);
 	self.set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
@@ -133,8 +129,7 @@ void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 // copper/cu_meat.qc:83
 void cu_GibSpray (Ent self, Str cu_headmdl, float cu_dm)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GibSpray);
+	QCPP_FN (cu_GibSpray);
 	qc::cu_ThrowGib (self, qstr::progs_gib1_mdl, qc::cu_GibVelocityForHealth (cu_dm));
 	qc::cu_ThrowGib (self, qstr::progs_gib2_mdl, qc::cu_GibVelocityForHealth (cu_dm));
 	qc::cu_ThrowGib (self, qstr::progs_gib3_mdl, qc::cu_GibVelocityForHealth (cu_dm));
@@ -149,8 +144,7 @@ void cu_GibSpray (Ent self, Str cu_headmdl, float cu_dm)
 // copper/cu_meat.qc:98
 void cu_Gib (Ent self, Str cu_headmdl, float cu_dm)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Gib);
+	QCPP_FN (cu_Gib);
 	qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 	qc::cu_GibSpray (self, cu_headmdl, cu_dm);
 }
@@ -158,8 +152,7 @@ void cu_Gib (Ent self, Str cu_headmdl, float cu_dm)
 // copper/cu_meat.qc:111
 void cu_SpawnMeatSpray (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SpawnMeatSpray);
+	QCPP_FN (cu_SpawnMeatSpray);
 	glm::vec3 cu_mvel = cu_vel;
 	cu_mvel.z = cu_mvel.z + (250.0f + (50.0f * qbi::random ()));
 	int cu_meat = qc::cu_toss_projectile (game::self (), cu_org, cu_mvel, qstr::gib).ofs ();
@@ -172,16 +165,14 @@ void cu_SpawnMeatSpray (glm::vec3 cu_org, glm::vec3 cu_vel)
 // copper/cu_meat.qc:133
 void cu_SpawnBlood (glm::vec3 cu_org, glm::vec3 cu_vel, float cu_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SpawnBlood);
+	QCPP_FN (cu_SpawnBlood);
 	bi::particle (cu_org, cu_vel * 0.100000001f, 73.0f, cu_damage * 2.0f);
 }
 
 // copper/cu_meat.qc:143
 void cu_meat_noise (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_meat_noise);
+	QCPP_FN (cu_meat_noise);
 	float cu_r = qbi::random ();
 	if (cu_r < 0.25f)
 	{
@@ -204,8 +195,7 @@ void cu_meat_noise (Ent self)
 // copper/cu_meat.qc:156
 void cu_target_meat_fireworks_do (Ent self, Str cu_gibname)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_meat_fireworks_do);
+	QCPP_FN (cu_target_meat_fireworks_do);
 	glm::vec3 cu_spray = glm::vec3 (1.0f, 1.0f, 1.0f) - E (self->owner)->mangle;
 	int t3 = QI (cu_spray.x * qc::cu_crandom ());
 	cu_spray.x = QF (t3) + (E (self->owner)->mangle.x * 4.0f);
@@ -221,8 +211,7 @@ void cu_target_meat_fireworks_do (Ent self, Str cu_gibname)
 // copper/cu_meat.qc:170
 void cu_target_meat_fireworks_go (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_meat_fireworks_go);
+	QCPP_FN (cu_target_meat_fireworks_go);
 	qc::cu_meat_noise (self);
 	QSETF (self, fld::pos1_x, 787087, (qbi::random () + -0.5f) * E (self->owner)->size.x);
 	QSETF (self, fld::pos1_y, 787094, (qbi::random () + -0.5f) * E (self->owner)->size.y);
@@ -258,8 +247,7 @@ void cu_target_meat_fireworks_go (Ent self)
 // copper/cu_meat.qc:203
 void cu_target_meat_fireworks_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_meat_fireworks_use);
+	QCPP_FN (cu_target_meat_fireworks_use);
 	qc::cu_playercount_convert (self, fld::count);
 	if (((self->count == 1.0f) && (self->delay == 0.0f)) && self->healamount == 0.0f)
 	{
@@ -295,8 +283,7 @@ Keys
 // copper/cu_meat.qc:254
 void cu_target_meat_fireworks (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_meat_fireworks);
+	QCPP_FN (cu_target_meat_fireworks);
 	bi::dprint (qstr::target_meat_fireworks_nl);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -346,8 +333,7 @@ void cu_target_meat_fireworks (Ent self)
 // copper/cu_meat.qc:298
 void cu_misc_meat_fireworks (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_meat_fireworks);
+	QCPP_FN (cu_misc_meat_fireworks);
 	qc::cu_target_meat_fireworks (self);
 }
 } // namespace qc

@@ -24,7 +24,6 @@ constexpr game::StrImm vr_ag_weapon {54163}; // "vr_ag_weapon"
 constexpr game::StrImm weapon_inst {53470}; // "weapon_inst"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -34,8 +33,7 @@ namespace qc
 // vr_rigseq.qc:33
 void VR_RigSeq_Play (Ent m, game::Str seq)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RigSeq_Play);
+	QCPP_FN (VR_RigSeq_Play);
 	m.set (&qfields::vr_rigseq, seq);
 	m.set (&qfields::vr_rigseq_t0, G->time);
 	// (not known yet: the engine says at the frame's end)
@@ -46,16 +44,14 @@ void VR_RigSeq_Play (Ent m, game::Str seq)
 // vr_rigseq.qc:41
 void VR_RigSeq_Stop (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RigSeq_Stop);
+	QCPP_FN (VR_RigSeq_Stop);
 	m.set (&qfields::vr_rigseq, qstr::dash);
 }
 
 // vr_rigseq.qc:49
 void VR_RigStudio_Remove (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RigStudio_Remove);
+	QCPP_FN (VR_RigStudio_Remove);
 	if ((m == G->world) || (float)((int)E (m)->flags & (int)qk::FL_CLIENT))
 	{
 		return;

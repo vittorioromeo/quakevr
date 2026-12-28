@@ -173,8 +173,7 @@ namespace qc
 // vr_dirparry_test.qc:112
 Str VR_DRPT_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Name);
+	QCPP_FN (VR_DRPT_Name);
 	if (c == 0.0f)
 	{
 		return qstr::overhead_vs_your_fists_reference;
@@ -254,8 +253,7 @@ Str VR_DRPT_Name (float c)
 // vr_dirparry_test.qc:136
 Ent VR_DRPT_Knight (float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Knight);
+	QCPP_FN (VR_DRPT_Knight);
 	int p = G->vr_agt_player.ofs ();
 	bi::makevectors (E (p)->angles);
 	glm::vec3 fw = G->v_forward;
@@ -367,8 +365,7 @@ float VR_DRPT_LineWid (float c)
 // vr_dirparry_test.qc:167
 float VR_DRPT_Kind (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Kind);
+	QCPP_FN (VR_DRPT_Kind);
 	float ternary;
 	if (c >= 13.0f)
 	{
@@ -413,8 +410,7 @@ glm::vec3 VR_DRPT_Local (glm::vec3 d, glm::vec3 ang)
 // vr_dirparry_test.qc:184
 glm::vec3 VR_DRPT_World (glm::vec3 l, glm::vec3 ang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_World);
+	QCPP_FN (VR_DRPT_World);
 	bi::makevectors (ang);
 	glm::vec3 v0 = (G->v_forward * l.x) + (G->v_right * l.y);
 	return v0 + (G->v_up * l.z);
@@ -423,8 +419,7 @@ glm::vec3 VR_DRPT_World (glm::vec3 l, glm::vec3 ang)
 // vr_dirparry_test.qc:191
 glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Solve);
+	QCPP_FN (VR_DRPT_Solve);
 	float ternary, ternary_77520, ternary_77522, ternary_77524, ternary_77525, ternary_77527, ternary_77528;
 	glm::vec3 ternary_77529, v0;
 	glm::vec3 dl = qbi::normalize (G->vr_drpt_lf - G->vr_drpt_lg);
@@ -545,8 +540,7 @@ glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 // vr_dirparry_test.qc:225
 void VR_DRPT_Apply (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Apply);
+	QCPP_FN (VR_DRPT_Apply);
 	glm::vec3 g_ = qc::VR_DRPT_World (G->vr_drpt_lg, G->vr_drpt_rot);
 	glm::vec3 f = qc::VR_DRPT_World (G->vr_drpt_lf, G->vr_drpt_rot);
 	glm::vec3 m = qc::VR_DRPT_World (G->vr_drpt_lm, G->vr_drpt_rot);
@@ -560,8 +554,7 @@ void VR_DRPT_Apply (Ent p)
 // vr_dirparry_test.qc:240
 void VR_DRPT_TimingCurve ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_TimingCurve);
+	QCPP_FN (VR_DRPT_TimingCurve);
 	float w = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_timed_window));
 	float f = qbi::max_ (0.00100000005f, qbi::cvar_hget (G->cvarh_vr_dirparry_offtime_fade));
 	float gr = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_late_grace));
@@ -601,8 +594,7 @@ void VR_DRPT_TimingCurve ()
 // vr_dirparry_test.qc:267
 void VR_DRPT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_End);
+	QCPP_FN (VR_DRPT_End);
 	int p = G->vr_agt_player.ofs ();
 	qc::VR_DRPT_TimingCurve ();
 	bi::cvar_set (qstr::vr_agrunt_parry, Str (QI (bi::ftos (G->vr_drpt_keep_parry).bits ())));
@@ -629,8 +621,7 @@ void VR_DRPT_End ()
 // vr_dirparry_test.qc:291
 void VR_DRPT_Judge (Ent g_, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Judge);
+	QCPP_FN (VR_DRPT_Judge);
 	float ok, t0, t4;
 	glm::vec3 tl;
 	int p = G->vr_agt_player.ofs ();
@@ -876,8 +867,7 @@ float VR_DRPT_BRole (float c)
 // vr_dirparry_test.qc:423
 float VR_DRPT_BMark (Ent g_, float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_BMark);
+	QCPP_FN (VR_DRPT_BMark);
 	float ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	if (k == 8.0f)
 	{
@@ -936,8 +926,7 @@ float VR_DRPT_BMark (Ent g_, float k)
 // vr_dirparry_test.qc:433
 Str VR_DRPT_BName (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_BName);
+	QCPP_FN (VR_DRPT_BName);
 	int ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509,
 	    ternary_77510, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516,
 	    ternary_77517, ternary_77518;
@@ -1078,8 +1067,7 @@ Str VR_DRPT_BName (float c)
 // vr_dirparry_test.qc:445
 void VR_DRPT_BStart (Ent g_, float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_BStart);
+	QCPP_FN (VR_DRPT_BStart);
 	int was = G->self.ofs ();
 	G->self = g_;
 	g_.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
@@ -1129,8 +1117,7 @@ void VR_DRPT_BStart (Ent g_, float k)
 // vr_dirparry_test.qc:480
 void VR_DRPT_BFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_BFrame);
+	QCPP_FN (VR_DRPT_BFrame);
 	float t2 = F (77586); // (read before written on a path: the VM's slot)
 	float ok, t0;
 	int t7 = I (87719); // (read before written on a path: the VM's slot)
@@ -1533,8 +1520,7 @@ void VR_DRPT_BFrame ()
 // vr_dirparry_test.qc:784
 void VR_DRPT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DRPT_Frame);
+	QCPP_FN (VR_DRPT_Frame);
 	float t2;
 	float t0;
 	int ternary_77545;

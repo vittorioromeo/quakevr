@@ -46,7 +46,6 @@ constexpr game::StrImm ragdoll {72178}; // "; ragdoll"
 constexpr game::StrImm s_s {72177}; // "%s; %s"
 constexpr game::StrImm vr_ag_weapon {54163}; // "vr_ag_weapon"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 using game::Str;
@@ -58,8 +57,7 @@ namespace qc
 // vr_disarmviz.qc:46
 void VR_DV_Mark (Ent e, glm::vec3 at, float what, Str why)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DV_Mark);
+	QCPP_FN (VR_DV_Mark);
 	if (G->vr_dv_on != 0.0f)
 	{
 		bi::debugdisarmnote (e, what, at, why);
@@ -69,8 +67,7 @@ void VR_DV_Mark (Ent e, glm::vec3 at, float what, Str why)
 // vr_disarmviz.qc:55
 void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DV_Weapon);
+	QCPP_FN (VR_DV_Weapon);
 	int s, ternary_77524, ternary_77525, ternary_77527;
 	qc::VR_AG_WeaponLine (p);
 	glm::vec3 wa = G->vr_ag_wa;
@@ -199,8 +196,7 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 // vr_disarmviz.qc:129
 void VR_DV_Hand (Ent pl, float h)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DV_Hand);
+	QCPP_FN (VR_DV_Hand);
 	glm::vec3 v3;
 	glm::vec3 hp = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
 	glm::vec3 mz = h == qk::VR_HAND_FIELD ? E (pl)->muzzlepos : E (pl)->offmuzzlepos;
@@ -229,8 +225,7 @@ void VR_DV_Hand (Ent pl, float h)
 // vr_disarmviz.qc:153
 void VR_DV_Player (Ent v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DV_Player);
+	QCPP_FN (VR_DV_Player);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
 	if (t0 != 0.0f)
 	{
@@ -292,8 +287,7 @@ void VR_DV_Player (Ent v)
 // vr_disarmviz.qc:195
 void VR_DV_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DV_Frame);
+	QCPP_FN (VR_DV_Frame);
 	float t0;
 	G->vr_dv_on = qbi::cvar_hget (G->cvarh_vr_debug_disarm);
 	if (!QI (G->vr_dv_on))

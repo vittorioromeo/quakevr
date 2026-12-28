@@ -52,8 +52,7 @@ void info_arena_nav ()
 // vr_arena_nav.qc:34
 void VR_ARENA_NavScan ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_NavScan);
+	QCPP_FN (VR_ARENA_NavScan);
 	G->ar_nav_scanned = 1.0f;
 	int e = bi::find (G->world, fld::classname, qstr::info_arena_nav).ofs ();
 	while (frame.turn () && e)
@@ -76,8 +75,7 @@ void VR_ARENA_NavScan ()
 // vr_arena_nav.qc:56
 Ent VR_ARENA_NavPick (Ent self, float xFeet, float xGoalFeet, glm::vec3 xGoal)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_NavPick);
+	QCPP_FN (VR_ARENA_NavPick);
 	float t0 = F (77519); // (read before written on a path: the VM's slot)
 	float t2 = F (80712); // (read before written on a path: the VM's slot)
 	int best = G->world.ofs ();
@@ -129,8 +127,7 @@ Ent VR_ARENA_NavPick (Ent self, float xFeet, float xGoalFeet, glm::vec3 xGoal)
 // vr_arena_nav.qc:86
 float VR_ARENA_NavOn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_NavOn);
+	QCPP_FN (VR_ARENA_NavOn);
 	if (!QI (G->ar_nav_scanned))
 	{
 		qc::VR_ARENA_NavScan ();
@@ -141,8 +138,7 @@ float VR_ARENA_NavOn ()
 // vr_arena_nav.qc:93
 Ent VR_ARENA_NavStep (Ent self, float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_NavStep);
+	QCPP_FN (VR_ARENA_NavStep);
 	glm::vec3 v0;
 	if (!QI (qc::VR_ARENA_NavOn ()))
 	{

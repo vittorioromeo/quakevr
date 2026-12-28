@@ -67,7 +67,6 @@ constexpr game::StrImm thrown_s {61189}; // "thrown %s"
 constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -78,8 +77,7 @@ namespace qc
 // vr_highlights.qc:17
 Str VR_Highlight_Weapon (Ent inflictor, Ent attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Weapon);
+	QCPP_FN (VR_Highlight_Weapon);
 	if (QCPP_SEQ (E (attacker)->classname, qstr::explo_box) || QCPP_SEQ (E (attacker)->classname, qstr::misc_explobox))
 	{
 		return qstr::barrel;
@@ -131,8 +129,7 @@ Str VR_Highlight_Weapon (Ent inflictor, Ent attacker)
 // vr_highlights.qc:43
 float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Kill);
+	QCPP_FN (VR_Highlight_Kill);
 	G->vr_hl_what = qstr::empty;
 	if ((!bi::highlighting () || !(float)((int)E (targ)->flags & (int)qk::FL_MONSTER)) || E (targ)->health > 0.0f)
 	{
@@ -199,8 +196,7 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 // vr_highlights.qc:104
 void VR_Highlight_Killed (Ent targ, float xScore, Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Killed);
+	QCPP_FN (VR_Highlight_Killed);
 	if (xScore <= 0.0f)
 	{
 		return;
@@ -217,8 +213,7 @@ void VR_Highlight_Killed (Ent targ, float xScore, Str xWhat)
 // vr_highlights.qc:122
 void VR_Highlight_CorpseGib (Ent c, Ent inflictor, Ent attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_CorpseGib);
+	QCPP_FN (VR_Highlight_CorpseGib);
 	float t0 = bi::highlighting ();
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -234,8 +229,7 @@ void VR_Highlight_CorpseGib (Ent c, Ent inflictor, Ent attacker)
 // vr_highlights.qc:131
 void VR_Highlight_Parry (Ent p, Ent attacker, float hand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Parry);
+	QCPP_FN (VR_Highlight_Parry);
 	if (!bi::highlighting () || !(float)((int)E (p)->flags & (int)qk::FL_CLIENT))
 	{
 		return;
@@ -261,8 +255,7 @@ void VR_Highlight_Parry (Ent p, Ent attacker, float hand)
 // vr_highlights.qc:146
 void VR_Highlight_Counter (Ent self, Str xWhat, Ent xOn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Counter);
+	QCPP_FN (VR_Highlight_Counter);
 	if ((float)((int)self->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		bi::highlight (qstr::counter, 0.0f, xOn, xWhat, 0.0f);
@@ -272,8 +265,7 @@ void VR_Highlight_Counter (Ent self, Str xWhat, Ent xOn)
 // vr_highlights.qc:155
 void VR_Highlight_GrenShot (Ent g_, Ent attacker, Str xHow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_GrenShot);
+	QCPP_FN (VR_Highlight_GrenShot);
 	float ternary;
 	if (!bi::highlighting () || !(float)((int)E (attacker)->flags & (int)qk::FL_CLIENT))
 	{
@@ -298,8 +290,7 @@ void VR_Highlight_GrenShot (Ent g_, Ent attacker, Str xHow)
 // vr_highlights.qc:171
 void VR_Highlight_Blast (Ent inflictor, Ent attacker, float xKills)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_Blast);
+	QCPP_FN (VR_Highlight_Blast);
 	if (!QI (bi::highlighting ()))
 	{
 		return;
@@ -336,8 +327,7 @@ void VR_Highlight_Blast (Ent inflictor, Ent attacker, float xKills)
 // vr_highlights.qc:202
 void VR_Highlight_AxeStick (Ent self, float xSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_AxeStick);
+	QCPP_FN (VR_Highlight_AxeStick);
 	float t0 = bi::highlighting ();
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -354,8 +344,7 @@ void VR_Highlight_AxeStick (Ent self, float xSpeed)
 // vr_highlights.qc:217
 void VR_Highlight_SwingFrame (Ent self, float xHooked)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Highlight_SwingFrame);
+	QCPP_FN (VR_Highlight_SwingFrame);
 	float swinging = (xHooked && !(float)((int)self->flags & (int)qk::FL_ONGROUND)) &&
 	                 qbi::vlen (self->velocity) > qk::VR_HL_SWING_SPEED;
 	if (swinging != 0.0f)

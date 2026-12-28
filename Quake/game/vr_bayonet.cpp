@@ -27,7 +27,6 @@ constexpr game::StrImm progs_bayonet_mount_mdl {55077}; // "progs/bayonet_mount.
 constexpr game::StrImm vr_bayonet {55084}; // "vr_bayonet"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -37,8 +36,7 @@ namespace qc
 // vr_bayonet.qc:8
 void VR_Bayonet_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bayonet_Precache);
+	QCPP_FN (VR_Bayonet_Precache);
 	bi::precache_model (qstr::progs_bayonet_mdl);
 	// (bayomounts: drawn by the client on every gun a bayonet fits)
 	bi::precache_model (qstr::progs_bayonet_mount_mdl);
@@ -51,8 +49,7 @@ Props, "Bayonet"). "angle": its yaw. It lies on its side on whatever is below it
 // vr_bayonet.qc:18
 void vr_bayonet (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::vr_bayonet);
+	QCPP_FN (vr_bayonet);
 	bi::setmodel (self, qstr::progs_bayonet_mdl);
 	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 1.0f), self->origin - glm::vec3 (0.0f, 0.0f, 128.0f), 1.0f, self);
 	bi::setorigin (self, G->trace_endpos + glm::vec3 (0.0f, 0.0f, 0.5f));

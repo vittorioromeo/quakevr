@@ -179,8 +179,7 @@ namespace qc
 // vr_dmrules_test.qc:42
 void VR_DMT_To (float s, float frames)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_To);
+	QCPP_FN (VR_DMT_To);
 	G->vr_dmt_s = s;
 	G->vr_dmt_n = 0.0f;
 	G->vr_dmt_wait = frames;
@@ -189,8 +188,7 @@ void VR_DMT_To (float s, float frames)
 // vr_dmrules_test.qc:54
 void VR_DMT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_End);
+	QCPP_FN (VR_DMT_End);
 	float t0 = G->vr_dmt_dual_set != 0.0f;
 	if (QI (t0))
 	{
@@ -234,8 +232,7 @@ void VR_DMT_End ()
 // vr_dmrules_test.qc:86
 void VR_DMT_Touch (Ent toucher)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Touch);
+	QCPP_FN (VR_DMT_Touch);
 	int ternary, ternary_77503;
 	int os = G->self.ofs ();
 	int oo = G->other.ofs ();
@@ -277,8 +274,7 @@ void VR_DMT_Touch (Ent toucher)
 // vr_dmrules_test.qc:106
 float VR_DMT_ShotAcross (Ent from, Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_ShotAcross);
+	QCPP_FN (VR_DMT_ShotAcross);
 	if (!QI (qc::VR_Parry_WeaponLine (pl, qk::cVR_MainHand)))
 	{
 		return 0.0f;
@@ -296,8 +292,7 @@ float VR_DMT_ShotAcross (Ent from, Ent pl)
 // vr_dmrules_test.qc:122
 void VR_DMT_Arm (Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Arm);
+	QCPP_FN (VR_DMT_Arm);
 	// if(!VRIsHandWeaponless(pl, cVR_MainHand))
 	if (!((E (pl)->weapon + (E (pl)->weapon2 * 0.0f)) == 0.0f))
 	{
@@ -311,8 +306,7 @@ void VR_DMT_Arm (Ent pl)
 // vr_dmrules_test.qc:135
 void VR_DMT_Run (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Run);
+	QCPP_FN (VR_DMT_Run);
 	float t1 = F (77540); // (read before written on a path: the VM's slot)
 	float t2 = F (77541); // (read before written on a path: the VM's slot)
 	float t0, t9, t15;
@@ -719,16 +713,14 @@ void VR_DMT_Run (float ask)
 // vr_dmrules_test.qc:417
 Str VR_DMT_Rel (glm::vec3 d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Rel);
+	QCPP_FN (VR_DMT_Rel);
 	return bi::sprintf (qstr::n0f_0f_0f, qdot (d, G->v_forward), qdot (d, G->v_right), qdot (d, G->v_up));
 }
 
 // vr_dmrules_test.qc:422
 void VR_DMT_HoldBot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_HoldBot);
+	QCPP_FN (VR_DMT_HoldBot);
 	int bot = G->vr_dmt_bot.ofs ();
 	bi::setorigin (Ent (bot), G->vr_dmt_spot);
 	Ent (bot).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -771,8 +763,7 @@ void VR_DMT_HoldBot ()
 // vr_dmrules_test.qc:451
 void VR_DMT_HoldOffHands ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_HoldOffHands);
+	QCPP_FN (VR_DMT_HoldOffHands);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && p)
 	{
@@ -788,8 +779,7 @@ void VR_DMT_HoldOffHands ()
 // vr_dmrules_test.qc:467
 void VR_DMT_HoldGuards ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_HoldGuards);
+	QCPP_FN (VR_DMT_HoldGuards);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && p)
 	{
@@ -807,8 +797,7 @@ void VR_DMT_HoldGuards ()
 // vr_dmrules_test.qc:482
 void VR_DMT_ArmWith (Ent pl, float xWid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_ArmWith);
+	QCPP_FN (VR_DMT_ArmWith);
 	// float wid = VRGetEntWeapon(pl, cVR_MainHand);
 	float wid = E (pl)->weapon + (E (pl)->weapon2 * 0.0f);
 	if (wid == xWid)
@@ -840,8 +829,7 @@ void VR_DMT_ArmCrowbar (Ent pl)
 // vr_dmrules_test.qc:505
 void VR_DMT_Parry (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Parry);
+	QCPP_FN (VR_DMT_Parry);
 	float t0;
 	if (G->vr_dmt_on != ask)
 	{
@@ -1009,8 +997,7 @@ void VR_DMT_Parry (float ask)
 // vr_dmrules_test.qc:644
 void VR_DMT_HandsHold ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_HandsHold);
+	QCPP_FN (VR_DMT_HandsHold);
 	qc::VR_DMT_HoldBot ();
 	G->vr_dmt_bot.set (&qfields::enemy, Ent (G->vr_dmt_on == 5.0f ? G->world.ofs () : G->vr_dmt_human.ofs ()));
 	G->vr_dmt_human.set (&qfields::health, qbi::max_ (E (G->vr_dmt_human)->health, 999.0f));
@@ -1019,8 +1006,7 @@ void VR_DMT_HandsHold ()
 // vr_dmrules_test.qc:651
 void VR_DMT_Hands (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Hands);
+	QCPP_FN (VR_DMT_Hands);
 	float t19 = F (77538); // (read before written on a path: the VM's slot)
 	float t33 = F (77552); // (read before written on a path: the VM's slot)
 	float t18;
@@ -1309,8 +1295,7 @@ void VR_DMT_Hands (float ask)
 // vr_dmrules_test.qc:864
 void VR_DMT_LayLoose ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_LayLoose);
+	QCPP_FN (VR_DMT_LayLoose);
 	bi::makevectors (E (G->vr_dmt_human)->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	glm::vec3 at = E (G->vr_dmt_human)->origin + (G->v_forward * 64.0f);
 	float i = 0.0f;
@@ -1363,8 +1348,7 @@ void VR_DMT_LayLoose ()
 // vr_dmrules_test.qc:899
 float VR_DMT_GibsLeft (float a, float b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_GibsLeft);
+	QCPP_FN (VR_DMT_GibsLeft);
 	float t1 = F (87594); // (read before written on a path: the VM's slot)
 	float n = 0.0f;
 	float i = a;
@@ -1388,8 +1372,7 @@ float VR_DMT_GibsLeft (float a, float b)
 // vr_dmrules_test.qc:912
 float VR_DMT_WeaponsLeft (float a, float b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_WeaponsLeft);
+	QCPP_FN (VR_DMT_WeaponsLeft);
 	int t1 = I (87594); // (read before written on a path: the VM's slot)
 	float n = 0.0f;
 	float i = a;
@@ -1414,8 +1397,7 @@ float VR_DMT_WeaponsLeft (float a, float b)
 // vr_dmrules_test.qc:925
 void VR_DMT_Loose (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Loose);
+	QCPP_FN (VR_DMT_Loose);
 	float t1;
 	float t0;
 	if (G->vr_dmt_on != ask)
@@ -1584,8 +1566,7 @@ void VR_DMT_Loose (float ask)
 // vr_dmrules_test.qc:1068
 float VR_DMT_PairFree ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_PairFree);
+	QCPP_FN (VR_DMT_PairFree);
 	int d = G->vr_dmt_bot.ofs ();
 	int a = G->vr_dmt_bot2.ofs ();
 	float k = 0.0f;
@@ -1621,8 +1602,7 @@ float VR_DMT_PairFree ()
 // vr_dmrules_test.qc:1095
 void VR_DMT_HoldPair ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_HoldPair);
+	QCPP_FN (VR_DMT_HoldPair);
 	int d = G->vr_dmt_bot.ofs ();
 	int a = G->vr_dmt_bot2.ofs ();
 	bi::makevectors (E (d)->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
@@ -1654,8 +1634,7 @@ void VR_DMT_HoldPair ()
 // vr_dmrules_test.qc:1120
 void VR_DMT_Bots (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Bots);
+	QCPP_FN (VR_DMT_Bots);
 	float t0;
 	if (G->vr_dmt_on != ask)
 	{
@@ -1878,8 +1857,7 @@ void VR_DMT_Bots (float ask)
 // vr_dmrules_test.qc:1281
 void VR_DMT_Coop (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Coop);
+	QCPP_FN (VR_DMT_Coop);
 	if (G->vr_dmt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
@@ -1993,8 +1971,7 @@ void VR_DMT_Coop (float ask)
 // vr_dmrules_test.qc:1368
 void VR_DMT_Rewind (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMT_Rewind);
+	QCPP_FN (VR_DMT_Rewind);
 	float b0, n0, b1, n1, b2, n2, t0;
 	// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 	qc::VR_Test_BeginFlags (qstr::dmtest, 5.0f);
@@ -2049,8 +2026,7 @@ void VR_DMT_Rewind (float ask)
 // vr_dmrules_test.qc:1405
 void VR_DMRulesTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DMRulesTest_Frame);
+	QCPP_FN (VR_DMRulesTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
 	if (ask == 1.0f)
 	{

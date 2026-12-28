@@ -186,8 +186,7 @@ static void cu_old_thrash18_act (Ent self)
 // copper/cu_m_oldone.qc:126
 void cu_shub_set_viewpoints (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shub_set_viewpoints);
+	QCPP_FN (cu_shub_set_viewpoints);
 	// no exit yet
 	G->cu_intermission_exittime = G->time + qk::cu_A_SHITLOAD;
 	G->cu_intermission = 1.0f;
@@ -214,8 +213,7 @@ void cu_shub_set_viewpoints (Ent self)
 // copper/cu_m_oldone.qc:149
 void cu_shub_dudecycle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shub_dudecycle);
+	QCPP_FN (cu_shub_dudecycle);
 	self.set (&qfields::frame, self->frame + 1.0f);
 	if (G->cu_skill > 2.0f)
 	{
@@ -234,8 +232,7 @@ void cu_shub_dudecycle (Ent self)
 // copper/cu_m_oldone.qc:163
 void cu_shub_finale_1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shub_finale_1);
+	QCPP_FN (cu_shub_finale_1);
 	qc::cu_shub_set_viewpoints (self);
 	int cu_timer = bi::spawn ().ofs ();
 	Ent (cu_timer).set (&qfields::nextthink, G->time + 1.0f);
@@ -246,8 +243,7 @@ void cu_shub_finale_1 (Ent self)
 // copper/cu_m_oldone.qc:176
 void cu_shub_finale_2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shub_finale_2);
+	QCPP_FN (cu_shub_finale_2);
 	bi::makevectors (self->angles);
 	glm::vec3 cu_o = self->origin + (100.0f * G->v_forward);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -263,8 +259,7 @@ void cu_shub_finale_2 (Ent self)
 // copper/cu_m_oldone.qc:196
 void cu_shub_finale_3 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shub_finale_3);
+	QCPP_FN (cu_shub_finale_3);
 	self->enemy.set (&qfields::cu_strength, 2.0f);
 	self->enemy.set (&qfields::think, game::Fn (fnum::cu_old_thrash1));
 }
@@ -272,8 +267,7 @@ void cu_shub_finale_3 (Ent self)
 // copper/cu_m_oldone.qc:203
 void cu_shub_finale_4 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shub_finale_4);
+	QCPP_FN (cu_shub_finale_4);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NONE);
 	glm::vec3 cu_org = E (G->self)->origin;
 	float z = 16.0f;
@@ -361,8 +355,7 @@ void cu_shub_finale_4 ()
 // copper/cu_m_oldone.qc:334
 void cu_shub_axefinale_1 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shub_axefinale_1);
+	QCPP_FN (cu_shub_axefinale_1);
 	qc::cu_shub_set_viewpoints (game::self ());
 	qc::cu_shub_finale_4 ();
 }
@@ -370,8 +363,7 @@ void cu_shub_axefinale_1 ()
 // copper/cu_m_oldone.qc:344
 void cu_shub_gibnearby ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shub_gibnearby);
+	QCPP_FN (cu_shub_gibnearby);
 	// (Copper's own walk of the shared chain: one that blows up in it cuts the rest off, as in Copper)
 	SharedChain inRange (E (G->self)->origin, 272.0f);
 	int cu_head = inRange.next ();
@@ -395,8 +387,7 @@ void cu_shub_gibnearby ()
 // copper/cu_m_oldone.qc:366
 void cu_shub_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shub_die);
+	QCPP_FN (cu_shub_die);
 	game::self ().set (&qfields::deadflag, qk::DEAD_DYING);
 	if ((float)((int)E (G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -409,8 +400,7 @@ void cu_shub_die ()
 // copper/cu_m_oldone.qc:377
 void cu_shub_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shub_use);
+	QCPP_FN (cu_shub_use);
 	const Ent self = game::self ();
 	self.set (&qfields::cu_strength, self->cu_strength - 1.0f);
 	self.set (&qfields::enemy, G->cu_activator);
@@ -455,8 +445,7 @@ Keyvalues:
 // copper/cu_m_oldone.qc:433
 void cu_monster_oldone (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_oldone);
+	QCPP_FN (cu_monster_oldone);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

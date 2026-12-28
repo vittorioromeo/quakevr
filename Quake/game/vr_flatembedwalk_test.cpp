@@ -98,7 +98,6 @@ constexpr game::StrImm vr_knockdown {52552}; // "vr_knockdown"
 constexpr game::StrImm vr_melee_push {52651}; // "vr_melee_push"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -109,8 +108,7 @@ namespace qc
 // vr_flatembedwalk_test.qc:55
 void VR_FW_Finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FW_Finish);
+	QCPP_FN (VR_FW_Finish);
 	bi::localcmd (qstr::back_nl);
 	bi::cvar_set (qstr::vr_knockdown, Str (QI (bi::ftos (G->vr_fw_saved_kd).bits ())));
 	bi::cvar_set (qstr::vr_hit_stagger, Str (QI (bi::ftos (G->vr_fw_saved_stag).bits ())));
@@ -123,8 +121,7 @@ void VR_FW_Finish ()
 // vr_flatembedwalk_test.qc:66
 void VR_FW_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FW_Begin);
+	QCPP_FN (VR_FW_Begin);
 	qc::VR_Test_BeginFlags (qstr::flatembedwalk, qk::VR_TEST_LOUD);
 	F (OFS_PARM0) = G->cvarh_vr_knockdown;
 	QCPP_BUILTIN (307538, 1, 241); // cvar_hget
@@ -154,8 +151,7 @@ void VR_FW_Begin ()
 // vr_flatembedwalk_test.qc:81
 void VR_FW_Next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FW_Next);
+	QCPP_FN (VR_FW_Next);
 	bi::localcmd (qstr::back_nl);
 	qc::VRSetHandEmpty (self, qk::cVR_OffHand);
 	qc::VR_EH_NextCase (self);
@@ -164,8 +160,7 @@ void VR_FW_Next (Ent self)
 // vr_flatembedwalk_test.qc:90
 void VR_FW_Setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FW_Setup);
+	QCPP_FN (VR_FW_Setup);
 	float ternary;
 	int ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508;
 	int p = G->self.ofs ();
@@ -260,8 +255,7 @@ void VR_FW_Setup ()
 // vr_flatembedwalk_test.qc:132
 float VR_FW_How (Ent self, Ent p, Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FW_How);
+	QCPP_FN (VR_FW_How);
 	int t90 = qc::VR_EH_Blade (self).ofs ();
 	if (t90 != G->world.ofs ())
 	{

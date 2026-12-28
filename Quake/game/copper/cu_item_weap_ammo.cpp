@@ -77,7 +77,6 @@ constexpr game::StrImm weapons_pkup_wav {53931}; // "weapons/pkup.wav"
 constexpr game::StrImm you_got_the {53930}; // "You got the "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -87,8 +86,7 @@ namespace qc
 // copper/cu_item_weap_ammo.qc:17
 void cu_bound_ammo (Ent cu_e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bound_ammo);
+	QCPP_FN (cu_bound_ammo);
 	cu_e.set (&qfields::ammo_shells, qc::cu_min (E (cu_e)->ammo_shells, qk::cu_MAX_AMMO_SHELLS));
 	cu_e.set (&qfields::ammo_nails, qc::cu_min (E (cu_e)->ammo_nails, qk::cu_MAX_AMMO_NAILS));
 	cu_e.set (&qfields::ammo_rockets, qc::cu_min (E (cu_e)->ammo_rockets, qk::cu_MAX_AMMO_ROCKETS));
@@ -98,8 +96,7 @@ void cu_bound_ammo (Ent cu_e)
 // copper/cu_item_weap_ammo.qc:30
 void cu_weapon_touch_coop ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_touch_coop);
+	QCPP_FN (cu_weapon_touch_coop);
 	const Ent self = game::self ();
 	if (!QI (G->coop))
 	{
@@ -117,8 +114,7 @@ void cu_weapon_touch_coop ()
 // copper/cu_item_weap_ammo.qc:42
 void cu_weapon_give (Ent self, Ent cu_to)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_give);
+	QCPP_FN (cu_weapon_give);
 	cu_to.set (&qfields::items, (float)((int)E (cu_to)->items | (int)self->items));
 	cu_to.set (&qfields::ammo_shells, E (cu_to)->ammo_shells + self->ammo_shells);
 	cu_to.set (&qfields::ammo_nails, E (cu_to)->ammo_nails + self->ammo_nails);
@@ -135,8 +131,7 @@ void cu_weapon_give (Ent self, Ent cu_to)
 // copper/cu_item_weap_ammo.qc:65
 void cu_weapon_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_touch);
+	QCPP_FN (cu_weapon_touch);
 	const Ent self = game::self ();
 	float cu_nsw = F (77341); // (read before written on a path: the VM's slot)
 	float cu_leave;
@@ -194,8 +189,7 @@ void cu_weapon_touch ()
 // copper/cu_item_weap_ammo.qc:119
 void cu_StartWeapon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_StartWeapon);
+	QCPP_FN (cu_StartWeapon);
 	self.set (&qfields::cu_type, qstr::weapon);
 	self.set (&qfields::touch, game::Fn (fnum::cu_weapon_touch));
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
@@ -218,8 +212,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:150
 void cu_weapon_shotgun (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_shotgun);
+	QCPP_FN (cu_weapon_shotgun);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -244,8 +237,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:175
 void cu_weapon_supershotgun (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_supershotgun);
+	QCPP_FN (cu_weapon_supershotgun);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -270,8 +262,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:199
 void cu_weapon_nailgun (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_nailgun);
+	QCPP_FN (cu_weapon_nailgun);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -296,8 +287,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:223
 void cu_weapon_supernailgun (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_supernailgun);
+	QCPP_FN (cu_weapon_supernailgun);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -322,8 +312,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:247
 void cu_weapon_grenadelauncher (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_grenadelauncher);
+	QCPP_FN (cu_weapon_grenadelauncher);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -348,8 +337,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:271
 void cu_weapon_rocketlauncher (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_rocketlauncher);
+	QCPP_FN (cu_weapon_rocketlauncher);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -374,8 +362,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:296
 void cu_weapon_lightning (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_lightning);
+	QCPP_FN (cu_weapon_lightning);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -400,8 +387,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:319
 void cu_weapon_axe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_weapon_axe);
+	QCPP_FN (cu_weapon_axe);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -416,8 +402,7 @@ void cu_weapon_axe (Ent self)
 // copper/cu_item_weap_ammo.qc:337
 void cu_ammo_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ammo_touch);
+	QCPP_FN (cu_ammo_touch);
 	const Ent self = game::self ();
 	float t0;
 	t0 = qc::cu_CheckValidTouch ();
@@ -488,8 +473,7 @@ s790107:
 // copper/cu_item_weap_ammo.qc:391
 void cu_StartAmmo (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_StartAmmo);
+	QCPP_FN (cu_StartAmmo);
 	self.set (&qfields::cu_type, qstr::ammo);
 	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 56.0f));
 	self.set (&qfields::touch, game::Fn (fnum::cu_ammo_touch));
@@ -519,8 +503,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:429
 void cu_item_shells (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_shells);
+	QCPP_FN (cu_item_shells);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -557,8 +540,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:470
 void cu_item_spikes (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_spikes);
+	QCPP_FN (cu_item_spikes);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -595,8 +577,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:512
 void cu_item_rockets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_rockets);
+	QCPP_FN (cu_item_rockets);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -633,8 +614,7 @@ Keys:
 // copper/cu_item_weap_ammo.qc:554
 void cu_item_cells (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_cells);
+	QCPP_FN (cu_item_cells);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -659,8 +639,7 @@ void cu_item_cells (Ent self)
 // copper/cu_item_weap_ammo.qc:580
 void cu_item_weapon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_weapon);
+	QCPP_FN (cu_item_weapon);
 	float cu_WEAPON_SHOTGUN = 1.0f;
 	float cu_WEAPON_ROCKET = 2.0f;
 	float cu_WEAPON_SPIKES = 4.0f;

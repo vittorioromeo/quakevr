@@ -73,7 +73,6 @@ constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
 constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -83,8 +82,7 @@ namespace qc
 // rogue_mult_wpn.qc:10
 void MiniGrenadeExplode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MiniGrenadeExplode);
+	QCPP_FN (MiniGrenadeExplode);
 	if (QCPP_SEQ (E (E (G->self)->owner)->classname, qstr::player))
 	{
 		// (Weapon Damage)
@@ -106,8 +104,7 @@ void MiniGrenadeExplode ()
 // rogue_mult_wpn.qc:30
 void MiniGrenadeLaunch (Ent self, float offsetAngle)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MiniGrenadeLaunch);
+	QCPP_FN (MiniGrenadeLaunch);
 	int missile = bi::spawn ().ofs ();
 	Ent (missile).set (&qfields::owner, self->owner);
 	// (a bomblet's credit: its multi grenade's)
@@ -135,8 +132,7 @@ void MiniGrenadeLaunch (Ent self, float offsetAngle)
 // rogue_mult_wpn.qc:68
 void MultiGrenadeExplode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MultiGrenadeExplode);
+	QCPP_FN (MultiGrenadeExplode);
 	qc::MiniGrenadeLaunch (self, 0.0f);
 	qc::MiniGrenadeLaunch (self, 72.0f);
 	qc::MiniGrenadeLaunch (self, 144.0f);
@@ -148,8 +144,7 @@ void MultiGrenadeExplode (Ent self)
 // rogue_mult_wpn.qc:79
 void MultiGrenadeTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MultiGrenadeTouch);
+	QCPP_FN (MultiGrenadeTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -183,8 +178,7 @@ void MultiGrenadeTouch ()
 // rogue_mult_wpn.qc:118
 void W_FireMultiGrenade (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireMultiGrenade);
+	QCPP_FN (W_FireMultiGrenade);
 	glm::vec3 v1;
 	qc::delAmmoOrClipAndUpdateCounter (self, xHand, qk::AID_MULTI_ROCKETS, 1.0f);
 	qc::sound (self,
@@ -253,8 +247,7 @@ void W_FireMultiGrenade (Ent self, float xHand)
 // rogue_mult_wpn.qc:188
 void MultiRocketExplode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MultiRocketExplode);
+	QCPP_FN (MultiRocketExplode);
 	// (Weapon Damage)
 	float multiScale = qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_multi_rocket, 60.0f);
 	float damg = (60.0f + (qbi::random () * 15.0f)) * multiScale;
@@ -283,8 +276,7 @@ void MultiRocketExplode ()
 // rogue_mult_wpn.qc:224
 void MultiRocketTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MultiRocketTouch);
+	QCPP_FN (MultiRocketTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		// don't explode on owner
@@ -308,8 +300,7 @@ void MultiRocketTouch ()
 // rogue_mult_wpn.qc:243
 void HomingMissileThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::HomingMissileThink);
+	QCPP_FN (HomingMissileThink);
 	if (E (self->enemy)->health < 1.0f)
 	{
 		bi::remove (self);
@@ -325,8 +316,7 @@ void HomingMissileThink (Ent self)
 // rogue_mult_wpn.qc:260
 void HomingMissileAcquire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::HomingMissileAcquire);
+	QCPP_FN (HomingMissileAcquire);
 	if (E (G->self)->delay < G->time)
 	{
 		qc::MultiRocketExplode ();
@@ -359,8 +349,7 @@ void HomingMissileAcquire ()
 // rogue_mult_wpn.qc:295
 void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MultiRocketLaunch);
+	QCPP_FN (MultiRocketLaunch);
 	glm::vec3 aimangle;
 	int missile = bi::spawn ().ofs ();
 	Ent (missile).set (&qfields::owner, self);
@@ -423,8 +412,7 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 // rogue_mult_wpn.qc:365
 void W_FireMultiRocket (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireMultiRocket);
+	QCPP_FN (W_FireMultiRocket);
 	qc::delAmmoOrClipAndUpdateCounter (self, xHand, qk::AID_MULTI_ROCKETS, 1.0f);
 	qc::sound (self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
@@ -444,8 +432,7 @@ void W_FireMultiRocket (Ent self, float xHand)
 // rogue_mult_wpn.qc:385
 void PlasmaDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlasmaDamage);
+	QCPP_FN (PlasmaDamage);
 	glm::vec3 f = p2 - p1;
 	qbi::normalize (f);
 	f.x = 0.0f - f.y;
@@ -487,8 +474,7 @@ void PlasmaDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 // rogue_mult_wpn.qc:430
 void PlasmaDischarge (Ent current, float doDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlasmaDischarge);
+	QCPP_FN (PlasmaDischarge);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
 	qc::WriteEntity (to::everyoneLossy (), current);
@@ -507,8 +493,7 @@ void PlasmaDischarge (Ent current, float doDamage)
 // rogue_mult_wpn.qc:444
 void PlasmaGroundOut ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlasmaGroundOut);
+	QCPP_FN (PlasmaGroundOut);
 	float monstersHit, t0, t1;
 	int current;
 	monstersHit = 0.0f;
@@ -550,8 +535,7 @@ s385743:
 // rogue_mult_wpn.qc:476
 void PlasmaTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlasmaTouch);
+	QCPP_FN (PlasmaTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		// don't explode on owner
@@ -591,8 +575,7 @@ void PlasmaTouch ()
 // rogue_mult_wpn.qc:517
 void PlasmaThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlasmaThink);
+	QCPP_FN (PlasmaThink);
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_LIGHTNING, 25.0f);
 	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 3.0f);
@@ -605,8 +588,7 @@ void PlasmaThink (Ent self)
 // rogue_mult_wpn.qc:530
 void PlasmaLaunch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::PlasmaLaunch);
+	QCPP_FN (PlasmaLaunch);
 	self.set (&qfields::velocity, qbi::normalize (self->velocity));
 	self.set (&qfields::velocity, self->velocity * 1250.0f);
 	// deletion time
@@ -618,8 +600,7 @@ void PlasmaLaunch (Ent self)
 // rogue_mult_wpn.qc:541
 Ent launch_plasma (Ent self, glm::vec3 org, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::launch_plasma);
+	QCPP_FN (launch_plasma);
 	int missile = bi::spawn ().ofs ();
 	Ent (missile).set (&qfields::owner, self);
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
@@ -644,8 +625,7 @@ Ent launch_plasma (Ent self, glm::vec3 org, glm::vec3 dir)
 // rogue_mult_wpn.qc:575
 void W_FirePlasma (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::W_FirePlasma);
+	QCPP_FN (W_FirePlasma);
 	if (qc::getCurrentAmmoOrClip (game::self (), xHand) < 1.0f)
 	{
 		return;

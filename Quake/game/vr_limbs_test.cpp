@@ -137,7 +137,6 @@ constexpr game::StrImm vr_smallgib {55205}; // "vr_smallgib"
 constexpr game::StrImm vr_test_cut {53286}; // "vr_test_cut"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -149,8 +148,7 @@ namespace qc
 // vr_limbs_test.qc:25
 float VR_Limb_TestCount ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_TestCount);
+	QCPP_FN (VR_Limb_TestCount);
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::vr_limb).ofs ();
 	while (frame.turn () && e)
@@ -164,8 +162,7 @@ float VR_Limb_TestCount ()
 // vr_limbs_test.qc:35
 float VR_Limb_TestSmallGibs ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_TestSmallGibs);
+	QCPP_FN (VR_Limb_TestSmallGibs);
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::vr_smallgib).ofs ();
 	while (frame.turn () && e)
@@ -179,8 +176,7 @@ float VR_Limb_TestSmallGibs ()
 // vr_limbs_test.qc:47
 float VR_Limb_TestFountains ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_TestFountains);
+	QCPP_FN (VR_Limb_TestFountains);
 	float ternary;
 	float n = 0.0f;
 	int e = bi::find (G->world, fld::classname, qstr::vr_decap_fountain).ofs ();
@@ -203,8 +199,7 @@ float VR_Limb_TestFountains ()
 // vr_limbs_test.qc:58
 Ent VR_Limb_TestTarget (Ent self, float xLive)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_TestTarget);
+	QCPP_FN (VR_Limb_TestTarget);
 	int best = G->world.ofs ();
 	float bestDist = (G->vr_gore_test_only != G->world) || (G->vr_test_only != G->world) ? 999999.0f : 400.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -235,8 +230,7 @@ Ent VR_Limb_TestTarget (Ent self, float xLive)
 // vr_limbs_test.qc:81
 float VR_Limb_TestBone (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_TestBone);
+	QCPP_FN (VR_Limb_TestBone);
 	float top = qc::VR_Limb_TopJoints (m);
 	float all = bi::ragdolllimbs (m, 0.0f);
 	// for(float b = 1; b < VR_LIMB_JOINTS; b++)
@@ -265,8 +259,7 @@ float VR_Limb_TestBone (Ent m)
 // vr_limbs_test.qc:106
 void VR_Limb_TestLookAtCut (Ent self, float xTest)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_TestLookAtCut);
+	QCPP_FN (VR_Limb_TestLookAtCut);
 	float t0;
 	glm::vec3 v0;
 	// (where you look: your head, not your aim)
@@ -359,8 +352,7 @@ void VR_Limb_TestLookAtCut (Ent self, float xTest)
 // vr_limbs_test.qc:176
 void VR_Limb_TestReport (Ent m, Str xWhat, float xCuts, float xPops, float xLimbs, float xFountains)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_TestReport);
+	QCPP_FN (VR_Limb_TestReport);
 	glm::vec3 parts = bi::isragdoll (m) != 0.0f ? bi::ragdollcut (m, 7.0f) : glm::vec3 (0.0f, 0.0f, 0.0f);
 	float t0 = G->vr_limb_cuts - xCuts;
 	float t1 = G->vr_limb_pops - xPops;
@@ -1224,8 +1216,7 @@ void VR_Limb_Test (float xTest)
 // vr_limbs_test.qc:688
 void VR_TestCut_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestCut_Frame);
+	QCPP_FN (VR_TestCut_Frame);
 	float want = qbi::cvar_hget (G->cvarh_vr_test_cut);
 	if (want < 1.0f)
 	{
@@ -1244,8 +1235,7 @@ void VR_TestCut_Frame ()
 // vr_limbs_test.qc:707
 void VR_TestCut (float want)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestCut);
+	QCPP_FN (VR_TestCut);
 	float ok, t0;
 	int ternary_77519;
 	float dead = want > 10.0f;
@@ -1330,8 +1320,7 @@ void VR_TestCut (float want)
 // vr_limbs_test.qc:768
 void VR_Limb_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Limb_TestFrame);
+	QCPP_FN (VR_Limb_TestFrame);
 	// (the active ragdolls' dismemberment tests: vr_test_cut)
 	qc::VR_TestCut_Frame ();
 	float ask = qbi::cvar_hget (G->cvarh_vr_limb_test);
@@ -1360,8 +1349,7 @@ void VR_Limb_TestFrame ()
 // vr_limbs_test.qc:797
 void VR_Gore_TestCrowd (float xTest, float xDecap)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Gore_TestCrowd);
+	QCPP_FN (VR_Gore_TestCrowd);
 	float t1 = F (82835); // (read before written on a path: the VM's slot)
 	float t0;
 	float radius = qbi::cvar_hget (G->cvarh_vr_gore_test_crowd);

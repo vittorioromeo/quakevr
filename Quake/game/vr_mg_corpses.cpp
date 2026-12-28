@@ -59,7 +59,6 @@ constexpr game::StrImm progs_soldier_mdl {55480}; // "progs/soldier.mdl"
 constexpr game::StrImm progs_wizard_mdl {55481}; // "progs/wizard.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -71,8 +70,7 @@ namespace qc
 // vr_mg_corpses.qc:80
 void misc_corpse (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::misc_corpse);
+	QCPP_FN (misc_corpse);
 	if (!G->vr_spawn_live && !qc::MG_WorldGuard (self))
 	{
 		return;
@@ -103,8 +101,7 @@ void misc_corpse (Ent self)
 // vr_mg_corpses.qc:105
 void VR_MG_PlacedBody (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MG_PlacedBody);
+	QCPP_FN (VR_MG_PlacedBody);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_corpse_placed)))
 	{
 		return;

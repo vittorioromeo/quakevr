@@ -101,8 +101,7 @@ float VR_Run_RefusesEnt (Ent e)
 // vr_run.qc:45
 void VR_Run_ItemSpawned (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_ItemSpawned);
+	QCPP_FN (VR_Run_ItemSpawned);
 	qc::VR_RunPickups_ItemSpawned (self);
 }
 
@@ -123,16 +122,14 @@ float VR_Run_ForcesElite (Ent e)
 // vr_run.qc:65
 float VR_Run_Respawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_Respawn);
+	QCPP_FN (VR_Run_Respawn);
 	return qc::VR_RunIronman_Respawn ();
 }
 
 // vr_run.qc:74
 float VR_Run_MonsterSpawning (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_MonsterSpawning);
+	QCPP_FN (VR_Run_MonsterSpawning);
 	if (qc::VR_GameUtil_InTutorialMap () != 0.0f)
 	{
 		return 0.0f;
@@ -148,8 +145,7 @@ float VR_Run_MonsterSpawning (Ent self)
 // vr_run.qc:84
 float VR_Run_MonsterCopy (Ent self, float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_MonsterCopy);
+	QCPP_FN (VR_Run_MonsterCopy);
 	int orig = G->other.ofs ();
 	// (gone: its edict another's now)
 	if (QCPP_SEQ (E (orig)->vr_run_kind, qstr::empty))
@@ -178,8 +174,7 @@ float VR_Run_EnemiesCheck (float count, float random)
 // vr_run.qc:104
 float VR_Run_EnemiesChains ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_EnemiesChains);
+	QCPP_FN (VR_Run_EnemiesChains);
 	// float() VR_Run_EnemiesChains = { return VR_RunEnemyCount_Chains(); };
 	return qc::VR_RunEnemyCount_Chains ();
 }
@@ -187,8 +182,7 @@ float VR_Run_EnemiesChains ()
 // vr_run.qc:113
 float VR_Run_HubAsks (Ent trig)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_HubAsks);
+	QCPP_FN (VR_Run_HubAsks);
 	if (((QCPP_SNE (G->mapname, qstr::vrstart) || QCPP_SNE (E (trig)->map, qstr::start)) || G->deathmatch) || G->coop)
 	{
 		return 0.0f;
@@ -214,8 +208,7 @@ float VR_Run_HubAsks (Ent trig)
 // vr_run.qc:131
 float VR_Run_TestCheck (float w, float g_, float m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_TestCheck);
+	QCPP_FN (VR_Run_TestCheck);
 	float t1;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!p)

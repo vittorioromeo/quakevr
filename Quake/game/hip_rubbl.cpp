@@ -50,7 +50,6 @@ constexpr game::StrImm rubble3 {62286}; // "rubble3"
 constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -61,8 +60,7 @@ namespace qc
 // hip_rubbl.qc:9
 void hipRubbleTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hipRubbleTouch);
+	QCPP_FN (hipRubbleTouch);
 	if (E (G->self)->lip || (qbi::vlen (E (G->self)->velocity) < 10.0f))
 	{
 		return;
@@ -78,8 +76,7 @@ void hipRubbleTouch ()
 // hip_rubbl.qc:24
 void hipThrowRubble (Ent self, Str rubblename)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hipThrowRubble);
+	QCPP_FN (hipThrowRubble);
 	int newent = bi::spawn ().ofs ();
 	Ent (newent).set (&qfields::origin, self->origin);
 	bi::setmodel (Ent (newent), rubblename);
@@ -105,8 +102,7 @@ void hipThrowRubble (Ent self, Str rubblename)
 // hip_rubbl.qc:49
 void hip_rubble_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hip_rubble_use);
+	QCPP_FN (hip_rubble_use);
 	float index, which, t0;
 	index = 0.0f;
 	do
@@ -143,8 +139,7 @@ void hip_rubble_use (Ent self)
 // hip_rubbl.qc:86
 void func_rubble (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_rubble);
+	QCPP_FN (func_rubble);
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
@@ -166,8 +161,7 @@ void func_rubble (Ent self)
 // hip_rubbl.qc:104
 void func_rubble1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_rubble1);
+	QCPP_FN (func_rubble1);
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
 	bi::precache_sound (qstr::zombie_z_hit_wav);
 	self.set (&qfields::classname, qstr::rubble1);
@@ -187,8 +181,7 @@ void func_rubble1 (Ent self)
 // hip_rubbl.qc:120
 void func_rubble2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_rubble2);
+	QCPP_FN (func_rubble2);
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
 	bi::precache_sound (qstr::zombie_z_hit_wav);
 	self.set (&qfields::classname, qstr::rubble2);
@@ -208,8 +201,7 @@ void func_rubble2 (Ent self)
 // hip_rubbl.qc:136
 void func_rubble3 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_rubble3);
+	QCPP_FN (func_rubble3);
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
 	bi::precache_sound (qstr::zombie_z_hit_wav);
 	self.set (&qfields::classname, qstr::rubble3);

@@ -260,7 +260,6 @@ constexpr game::StrImm zombie_z_pain_wav {55620}; // "zombie/z_pain.wav"
 constexpr game::StrImm zombie_z_shot1_wav {55618}; // "zombie/z_shot1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -298,8 +297,7 @@ static void mummy_run18_act (Ent)
 // rogue_mummy.qc:132
 void mummyGrenadeTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::mummyGrenadeTouch);
+	QCPP_FN (mummyGrenadeTouch);
 	if (G->other == E (G->self)->owner)
 	{
 		// don't explode on owner
@@ -326,8 +324,7 @@ void mummyGrenadeTouch ()
 // rogue_mummy.qc:160
 void mummyFireGrenade (Ent self, glm::vec3 st)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::mummyFireGrenade);
+	QCPP_FN (mummyFireGrenade);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::zombie_z_shot1_wav, 1.0f, qk::ATTN_NORM);
 	int missile = bi::spawn ().ofs ();
 	Ent (missile).set (&qfields::owner, self);
@@ -360,8 +357,7 @@ void mummyFireGrenade (Ent self, glm::vec3 st)
 // rogue_mummy.qc:245
 void mummy_missile ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::mummy_missile);
+	QCPP_FN (mummy_missile);
 	float r = qbi::random ();
 	if (r < 0.300000012f)
 	{
@@ -406,8 +402,7 @@ static void mummy_paine12_act (Ent self)
 // rogue_mummy.qc:398
 void mummy_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::mummy_die);
+	QCPP_FN (mummy_die);
 	self.set (&qfields::health, -35.0f);
 	qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_gib_wav, 1.0f, qk::ATTN_NORM);
 	qc::ThrowHead (self, qstr::progs_h_zombie_mdl, self->health);
@@ -419,8 +414,7 @@ void mummy_die (Ent self)
 // rogue_mummy.qc:413
 void mummy_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::mummy_pain);
+	QCPP_FN (mummy_pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -452,8 +446,7 @@ void mummy_pain (Ent self, Ent, float)
 // rogue_mummy.qc:438
 void mummy_wake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::mummy_wake);
+	QCPP_FN (mummy_wake);
 	self.set (&qfields::th_stand, game::Fn (fnum::mummy_stand1));
 	self.set (&qfields::th_walk, game::Fn (fnum::mummy_walk1));
 	self.set (&qfields::th_pain, G->mummy_pain);
@@ -470,8 +463,7 @@ Stronger - mummy starts with 1000 hitpoints, rather than 500.
 // rogue_mummy.qc:458
 void monster_mummy (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_mummy);
+	QCPP_FN (monster_mummy);
 	float t90;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/mummy.mdl", "sound/zombie/idle_w2.wav", "sound/zombie/z_fall.wav", "sound/zombie/z_gib.wav") && VR_Has4("sound/zombie/z_
 	float t0 = qc::VR_Has4 (qstr::progs_mummy_mdl,

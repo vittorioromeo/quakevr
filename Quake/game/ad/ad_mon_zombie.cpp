@@ -255,7 +255,6 @@ constexpr game::StrImm zombie_z_pain_wav {55620}; // "zombie/z_pain.wav"
 constexpr game::StrImm zombie_z_shot1_wav {55618}; // "zombie/z_shot1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -296,8 +295,7 @@ static void ad_zombie_run1_act (Ent)
 // ad/ad_mon_zombie.qc:122
 void ad_ZombieThrowFlesh (Ent self, glm::vec3 ad_st)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ZombieThrowFlesh);
+	QCPP_FN (ad_ZombieThrowFlesh);
 	glm::vec3 ad_dir;
 	if (self->health < 0.0f)
 	{
@@ -433,8 +431,7 @@ static void ad_zombie_attc11_act (Ent self)
 // ad/ad_mon_zombie.qc:215
 void ad_zombie_missile (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombie_missile);
+	QCPP_FN (ad_zombie_missile);
 	self.set (&qfields::lip, self->ad_meleeattack);
 	while (frame.turn () && (self->lip == self->ad_meleeattack))
 	{
@@ -481,8 +478,7 @@ static void ad_zombie_paine30_act (Ent self)
 // ad/ad_mon_zombie.qc:368
 void ad_zombie_pain (Ent, Ent ad_attacker, float ad_take)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombie_pain);
+	QCPP_FN (ad_zombie_pain);
 	const Ent self = game::self ();
 	if (self->deadflag > qk::DEAD_NO)
 	{
@@ -550,8 +546,7 @@ void ad_zombie_pain (Ent, Ent ad_attacker, float ad_take)
 // ad/ad_mon_zombie.qc:426
 void ad_zombie_wakeup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombie_wakeup);
+	QCPP_FN (ad_zombie_wakeup);
 	const Ent self = game::self ();
 	// Do nothing dead (QVR: or killed whole, beheaded)
 	if (self->ad_gibbed || self->deadflag)
@@ -608,8 +603,7 @@ void ad_zombie_wakeup ()
 // ad/ad_mon_zombie.qc:468
 void ad_zombie_onground (Ent self, float ad_frameno)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombie_onground);
+	QCPP_FN (ad_zombie_onground);
 	// reset health
 	self.set (&qfields::health, self->max_health);
 	// Lying on floor, no pain
@@ -665,8 +659,7 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 // ad/ad_mon_zombie.qc:523
 void ad_zombie_sound (Ent self, float ad_type)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombie_sound);
+	QCPP_FN (ad_zombie_sound);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -747,8 +740,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 // ad/ad_mon_zombie.qc:562
 void ad_zombie_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombie_die);
+	QCPP_FN (ad_zombie_die);
 	// Force gib
 	game::self ().set (&qfields::health, E (G->self)->ad_gibhealth);
 	qc::ad_monster_death_precheck ();
@@ -797,8 +789,7 @@ static void ad_zombie_cruc6_act (Ent self)
 // ad/ad_mon_zombie.qc:577
 void ad_zombie_cruc_pain (Ent self, Ent, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombie_cruc_pain);
+	QCPP_FN (ad_zombie_cruc_pain);
 	// reset health
 	self.set (&qfields::health, self->max_health);
 	if (self->ad_pain_finished < G->time)
@@ -811,8 +802,7 @@ void ad_zombie_cruc_pain (Ent self, Ent, Ent, float)
 // ad/ad_mon_zombie.qc:586
 void ad_zombie_cruc_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombie_cruc_spawn);
+	QCPP_FN (ad_zombie_cruc_spawn);
 	// No more triggers
 	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// Interact with objects
@@ -853,8 +843,7 @@ void ad_zombie_cruc_spawn (Ent self)
 // ad/ad_mon_zombie.qc:610
 void ad_zombie_cruc_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombie_cruc_setup);
+	QCPP_FN (ad_zombie_cruc_setup);
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_zombie_cruc1));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_zombie_cruc1));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_zombie_cruc1));
@@ -905,8 +894,7 @@ void ad_zombie_cruc_setup (Ent self)
 // ad/ad_mon_zombie.qc:651
 void ad_monster_zombie ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_zombie);
+	QCPP_FN (ad_monster_zombie);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -1053,8 +1041,7 @@ void ad_monster_zombie ()
 // ad/ad_mon_zombie.qc:752
 void ad_monster_mummy ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_mummy);
+	QCPP_FN (ad_monster_mummy);
 	// Special poison zombie
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONMUMMY);
 	// Mouldly bandages

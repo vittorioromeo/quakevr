@@ -14,7 +14,6 @@ namespace fnum
 {
 constexpr int VR_AD_Code = 602;
 } // namespace fnum
-using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -23,8 +22,7 @@ namespace qc
 // vr_ad_mondefs.qc:24
 float VR_AD_Code (game::Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_Code);
+	QCPP_FN (VR_AD_Code);
 	return E (e)->vr_ad_mon && !(float)((int)E (e)->vr_ad_mon & (int)qk::VR_ADM_OURS);
 }
 } // namespace qc

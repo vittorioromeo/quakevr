@@ -89,16 +89,14 @@ namespace qc
 // vr_crush_test.qc:31
 Ent VR_CST_Mover (Str xName)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Mover);
+	QCPP_FN (VR_CST_Mover);
 	return bi::find (G->world, fld::targetname, xName);
 }
 
 // vr_crush_test.qc:37
 void VR_CST_Put (Ent m, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Put);
+	QCPP_FN (VR_CST_Put);
 	glm::vec3 c = (E (m)->mins + E (m)->maxs) * 0.5f;
 	c.z = E (m)->mins.z;
 	m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -110,8 +108,7 @@ void VR_CST_Put (Ent m, glm::vec3 xAt)
 // vr_crush_test.qc:48
 void VR_CST_Move (Ent m, glm::vec3 xTo)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Move);
+	QCPP_FN (VR_CST_Move);
 	glm::vec3 c = (E (m)->mins + E (m)->maxs) * 0.5f;
 	c.z = E (m)->mins.z;
 	const SelfScope selfScope (m);
@@ -121,8 +118,7 @@ void VR_CST_Move (Ent m, glm::vec3 xTo)
 // vr_crush_test.qc:58
 void VR_CST_Park (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Park);
+	QCPP_FN (VR_CST_Park);
 	m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	m.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	m.set (&qfields::nextthink, 0.0f);
@@ -132,8 +128,7 @@ void VR_CST_Park (Ent m)
 // vr_crush_test.qc:66
 void VR_CST_ParkAll ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_ParkAll);
+	QCPP_FN (VR_CST_ParkAll);
 	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (qstr::crush_small).bits ())));
 	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (qstr::crush_big).bits ())));
 	qc::VR_CST_Park (Ent (QI (qc::VR_CST_Mover (qstr::crush_pair_a).bits ())));
@@ -144,8 +139,7 @@ void VR_CST_ParkAll ()
 // vr_crush_test.qc:75
 Str VR_CST_Name (float xCase)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Name);
+	QCPP_FN (VR_CST_Name);
 	if (xCase == 1.0f)
 	{
 		return qstr::arm;
@@ -179,8 +173,7 @@ glm::vec3 VR_CST_Spot (float xCase)
 // vr_crush_test.qc:96
 float VR_CST_InBox (glm::vec3 xAt, glm::vec3 xLo, glm::vec3 xHi)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_InBox);
+	QCPP_FN (VR_CST_InBox);
 	return (xAt.x >= (xLo.x - qk::VR_CST_GIRTH)) && (xAt.x <= (xHi.x + qk::VR_CST_GIRTH)) &&
 	       (xAt.y >= (xLo.y - qk::VR_CST_GIRTH)) && (xAt.y <= (xHi.y + qk::VR_CST_GIRTH));
 }
@@ -188,8 +181,7 @@ float VR_CST_InBox (glm::vec3 xAt, glm::vec3 xLo, glm::vec3 xHi)
 // vr_crush_test.qc:102
 float VR_CST_Clear (Ent g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Clear);
+	QCPP_FN (VR_CST_Clear);
 	float b = 0.0f;
 	while (frame.turn () && (b < 20.0f))
 	{
@@ -213,8 +205,7 @@ float VR_CST_Clear (Ent g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 // vr_crush_test.qc:122
 glm::vec3 VR_CST_Across (Ent g_, float j)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Across);
+	QCPP_FN (VR_CST_Across);
 	glm::vec3 v0 = bi::ragdollpoint (g_, j + 1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
 	glm::vec3 along = v0 - bi::ragdollpoint (g_, j, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
 	if (qbi::fabs (along.x) < qbi::fabs (along.y))
@@ -227,8 +218,7 @@ glm::vec3 VR_CST_Across (Ent g_, float j)
 // vr_crush_test.qc:130
 float VR_CST_Forearm (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Forearm);
+	QCPP_FN (VR_CST_Forearm);
 	float j = 7.0f;
 	while (frame.turn () && (j <= 11.0f))
 	{
@@ -263,8 +253,7 @@ float VR_CST_Forearm (Ent g_)
 // vr_crush_test.qc:154
 void VR_CST_Finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Finish);
+	QCPP_FN (VR_CST_Finish);
 	qc::VR_CST_ParkAll ();
 	G->vr_cst_state = 0.0f;
 	qc::VR_Test_Verdict ();
@@ -273,8 +262,7 @@ void VR_CST_Finish ()
 // vr_crush_test.qc:164
 void VR_CST_Next ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Next);
+	QCPP_FN (VR_CST_Next);
 	G->vr_cst_case = G->vr_cst_case + 1.0f;
 	if (G->vr_cst_case > G->vr_cst_last)
 	{
@@ -288,8 +276,7 @@ void VR_CST_Next ()
 // vr_crush_test.qc:176
 void VR_CST_Spawn (float xAgain)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Spawn);
+	QCPP_FN (VR_CST_Spawn);
 	if (xAgain && G->vr_cst_g.bits ())
 	{
 		bi::remove (G->vr_cst_g);
@@ -319,8 +306,7 @@ void VR_CST_Spawn (float xAgain)
 // vr_crush_test.qc:202
 void VR_CST_Begin (Ent, float xFirst, float xLast)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Begin);
+	QCPP_FN (VR_CST_Begin);
 	qc::VR_Test_Begin (qstr::crushtest);
 	if (QCPP_ENOT (qc::VR_CST_Mover (qstr::crush_small)) || QCPP_ENOT (qc::VR_CST_Mover (qstr::crush_lift)))
 	{
@@ -336,8 +322,7 @@ void VR_CST_Begin (Ent, float xFirst, float xLast)
 // vr_crush_test.qc:217
 void VR_CST_Again ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Again);
+	QCPP_FN (VR_CST_Again);
 	int t90 = qc::VR_CST_Name (G->vr_cst_case).id ();
 	qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::crushtest_s_grunt_g_lies_with, QF (t90), G->vr_cst_tries).bits ())));
 	if (G->vr_cst_tries >= 12.0f)
@@ -354,8 +339,7 @@ void VR_CST_Again ()
 // vr_crush_test.qc:231
 void VR_CST_Doors ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Doors);
+	QCPP_FN (VR_CST_Doors);
 	float t0;
 	glm::vec3 at, v0;
 	int g_ = G->vr_cst_g.ofs ();
@@ -447,8 +431,7 @@ void VR_CST_Doors ()
 // vr_crush_test.qc:310
 void VR_CST_Judge ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Judge);
+	QCPP_FN (VR_CST_Judge);
 	int g_ = G->vr_cst_g.ofs ();
 	int n = qc::VR_CST_Name (G->vr_cst_case).id ();
 	float t0 = bi::ragdolllimbs (Ent (g_), 2.0f);
@@ -502,8 +485,7 @@ void VR_CST_Judge ()
 // vr_crush_test.qc:349
 void VR_CrushTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CrushTest_Frame);
+	QCPP_FN (VR_CrushTest_Frame);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (G->vr_cst_state == 0.0f)
 	{

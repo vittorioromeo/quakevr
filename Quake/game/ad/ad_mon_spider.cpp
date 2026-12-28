@@ -205,7 +205,6 @@ constexpr game::StrImm spider_pain2_wav {69418}; // "spider/pain2.wav"
 constexpr game::StrImm was_bitten_by_a_spider_nl {69561}; // " was bitten by a Spider\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -216,8 +215,7 @@ namespace qc
 // ad/ad_mon_spider.qc:72
 void ad_spider_runpause ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spider_runpause);
+	QCPP_FN (ad_spider_runpause);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -241,8 +239,7 @@ void ad_spider_runpause ()
 // ad/ad_mon_spider.qc:100
 void ad_spider_checkpause (float ad_dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spider_checkpause);
+	QCPP_FN (ad_spider_checkpause);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -276,8 +273,7 @@ static void ad_spider_run1_act (Ent)
 // ad/ad_mon_spider.qc:143
 void ad_spider_spitacid (Ent self, float ad_sideang)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spider_spitacid);
+	QCPP_FN (ad_spider_spitacid);
 	if (!self->enemy)
 	{
 		return;
@@ -349,8 +345,7 @@ static void ad_spider_spit8_act (Ent self)
 // ad/ad_mon_spider.qc:190
 void ad_spider_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spider_melee);
+	QCPP_FN (ad_spider_melee);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -414,8 +409,7 @@ static void ad_spider_bite10_act (Ent self)
 // ad/ad_mon_spider.qc:240
 void ad_Spider_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Spider_JumpTouch);
+	QCPP_FN (ad_Spider_JumpTouch);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;
@@ -504,8 +498,7 @@ static void ad_spider_leap7_act (Ent self)
 // ad/ad_mon_spider.qc:327
 void ad_spider_droptouch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spider_droptouch);
+	QCPP_FN (ad_spider_droptouch);
 	if (!QI (bi::checkbottom (self)))
 	{
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -572,8 +565,7 @@ static void ad_spider_drop6_act (Ent self)
 // ad/ad_mon_spider.qc:385
 void ad_spider_wakeup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spider_wakeup);
+	QCPP_FN (ad_spider_wakeup);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -624,8 +616,7 @@ void ad_spider_wakeup (Ent self)
 // ad/ad_mon_spider.qc:421
 void ad_spider_growangle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spider_growangle);
+	QCPP_FN (ad_spider_growangle);
 	QSETF (self, fld::angles_y, 584340, self->angles.y + self->lefty);
 }
 
@@ -659,8 +650,7 @@ static void ad_spider_grow10_act (Ent self)
 // ad/ad_mon_spider.qc:461
 void ad_spider_grow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spider_grow);
+	QCPP_FN (ad_spider_grow);
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
@@ -679,8 +669,7 @@ void ad_spider_grow (Ent self)
 // ad/ad_mon_spider.qc:486
 void ad_spider_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spider_pain);
+	QCPP_FN (ad_spider_pain);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPIDER_CEILING) != 0.0f)
 	{
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
@@ -720,8 +709,7 @@ void ad_spider_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_spider.qc:531
 void ad_spider_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spider_die);
+	QCPP_FN (ad_spider_die);
 	game::self ().set (&qfields::max_health, qk::ad_MON_NOGIBVELOCITY);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPIDER_CEILING) != 0.0f)
 	{
@@ -738,8 +726,7 @@ void ad_spider_die ()
 // ad/ad_mon_spider.qc:554
 void ad_monster_spider ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_spider);
+	QCPP_FN (ad_monster_spider);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -804,8 +791,7 @@ void ad_monster_spider ()
 // ad/ad_mon_spider.qc:616
 void ad_monster_wraithminion ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_wraithminion);
+	QCPP_FN (ad_monster_wraithminion);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_classtype, qk::ad_CT_CACHESPIDER);
 	// Precache both spiders
@@ -816,8 +802,7 @@ void ad_monster_wraithminion ()
 // ad/ad_mon_spider.qc:624
 void ad_setup_spider ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_spider);
+	QCPP_FN (ad_setup_spider);
 	const Ent self = game::self ();
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -928,8 +913,7 @@ void ad_setup_spider ()
 // ad/ad_mon_spider.qc:709
 void ad_minion_spider (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minion_spider);
+	QCPP_FN (ad_minion_spider);
 	const Ent self = game::self ();
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{

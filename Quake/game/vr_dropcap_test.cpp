@@ -49,7 +49,6 @@ constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
 constexpr game::StrImm vr_dropcap_test {51941}; // "vr_dropcap_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -60,8 +59,7 @@ namespace qc
 // vr_dropcap_test.qc:26
 float VR_DropCapTest_Count (float xPrint)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DropCapTest_Count);
+	QCPP_FN (VR_DropCapTest_Count);
 	float n = 0.0f;
 	float oldest = 1000000.0f;
 	float newest = -1000000.0f;
@@ -91,8 +89,7 @@ float VR_DropCapTest_Count (float xPrint)
 // vr_dropcap_test.qc:48
 void VR_DropCapTest_Think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DropCapTest_Think);
+	QCPP_FN (VR_DropCapTest_Think);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	QSETF (G->self, fld::nextthink, 277637, G->time + 0.100000001f);
 	F (OFS_RETURN) = qc::VR_DropCapTest_Count (0.0f);
@@ -197,8 +194,7 @@ void VR_DropCapTest_Think ()
 // vr_dropcap_test.qc:140
 void VR_DropCapTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DropCapTest_Frame);
+	QCPP_FN (VR_DropCapTest_Frame);
 	float request = qbi::cvar_hget (G->cvarh_vr_dropcap_test);
 	if (!QI (request))
 	{

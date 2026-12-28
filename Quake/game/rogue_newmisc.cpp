@@ -46,7 +46,6 @@ constexpr game::StrImm rubble {62283}; // "rubble"
 constexpr game::StrImm rubble_generator_has_no_target {62443}; // "rubble_generator has no target!"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -62,8 +61,7 @@ Default style is 0
 // rogue_newmisc.qc:10
 void light_lantern (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_lantern);
+	QCPP_FN (light_lantern);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_lantern_mdl, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
@@ -89,8 +87,7 @@ Default style is 0
 // rogue_newmisc.qc:29
 void light_candle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_candle);
+	QCPP_FN (light_candle);
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_candle_mdl, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
@@ -113,8 +110,7 @@ void light_candle (Ent self)
 // rogue_newmisc.qc:48
 void rubble_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rubble_touch);
+	QCPP_FN (rubble_touch);
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player) || (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER))
 	{
 		if (qbi::vlen (E (G->self)->velocity) > 0.0f)
@@ -127,8 +123,7 @@ void rubble_touch ()
 // rogue_newmisc.qc:59
 void rubble_throw (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rubble_throw);
+	QCPP_FN (rubble_throw);
 	int rubble = bi::find (G->world, fld::targetname, self->target).ofs ();
 	glm::vec3 throw_ = qbi::normalize (E (rubble)->origin - self->origin);
 	throw_.x = (throw_.x + (qbi::random () * 0.200000003f)) - 0.100000001f;
@@ -161,8 +156,7 @@ void rubble_throw (Ent self)
 // rogue_newmisc.qc:93
 void rogue_rubble_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rogue_rubble_use);
+	QCPP_FN (rogue_rubble_use);
 	if (self->wait == 0.0f)
 	{
 		self.set (&qfields::think, game::Fn (fnum::rubble_throw));
@@ -185,8 +179,7 @@ delay - time between rubble pieces (Default 5 sec)
 // rogue_newmisc.qc:116
 void rubble_generator (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rubble_generator);
+	QCPP_FN (rubble_generator);
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
 	if (QCPP_SNOT (self->target))
 	{
@@ -207,8 +200,7 @@ void rubble_generator (Ent self)
 // rogue_newmisc.qc:135
 void trigEx_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigEx_die);
+	QCPP_FN (trigEx_die);
 	const Ent self = game::self ();
 	qc::SUB_UseTargets ();
 	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
@@ -224,8 +216,7 @@ health: amount of damage needed to set off trigger.
 // rogue_newmisc.qc:149
 void trigger_explosion (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_explosion);
+	QCPP_FN (trigger_explosion);
 	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		if (qc::VR_SF_SpawnInhibited (self) != 0.0f)

@@ -44,7 +44,6 @@ constexpr game::StrImm vr_mock_hand_pull {52687}; // "vr_mock_hand_pull"
 constexpr game::StrImm vr_mock_hand_pull_off {72958}; // "vr_mock_hand_pull_off"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -55,8 +54,7 @@ namespace qc
 // vr_armedgrunt_tugpunch_test.qc:16
 Str VR_AGTP_Xyz (glm::vec3 v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTP_Xyz);
+	QCPP_FN (VR_AGTP_Xyz);
 	// string(vector v) VR_AGTP_Xyz = { return sprintf("%g %g %g", v_x, v_y, v_z); };
 	return bi::sprintf (qstr::g_g_g, v.x, v.y, v.z);
 }
@@ -64,8 +62,7 @@ Str VR_AGTP_Xyz (glm::vec3 v)
 // vr_armedgrunt_tugpunch_test.qc:19
 void VR_AGTP_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTP_Frame);
+	QCPP_FN (VR_AGTP_Frame);
 	float t3;
 	int t5 = I (87702); // (read before written on a path: the VM's slot)
 	int t4;

@@ -15,7 +15,6 @@ constexpr int VR_CVar_Make = 335;
 constexpr int VR_CVars_InitAllHandles = 337;
 constexpr int VR_CVars_Frame = 338;
 } // namespace fnum
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -26,8 +25,7 @@ namespace qc
 // vr_cvars.qc:13
 float VR_CVar_Make (Str name)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CVar_Make);
+	QCPP_FN (VR_CVar_Make);
 	float h = bi::cvar_hmake (name);
 	if (h < 0.0f)
 	{
@@ -40,8 +38,7 @@ float VR_CVar_Make (Str name)
 // vr_cvars.qc:25
 void VR_CVars_InitAllHandles ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CVars_InitAllHandles);
+	QCPP_FN (VR_CVars_InitAllHandles);
 	QCPP_BUILTIN (82518, 0, 242); // cvar_hclear
 	G->vr_cvar_handles_bad = 0.0f;
 	// (vr_cvars_gen.qc)
@@ -51,8 +48,7 @@ void VR_CVars_InitAllHandles ()
 // vr_cvars.qc:41
 void VR_CVars_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CVars_Frame);
+	QCPP_FN (VR_CVars_Frame);
 	G->vr_weapondrop_particles_on = qbi::cvar_hget (G->cvarh_vr_weapondrop_particles);
 	G->vr_grab_gibs_level = qbi::cvar_hget (G->cvarh_vr_grab_gibs);
 	G->vr_forcegrabbable_return = G->deathmatch != 0.0f

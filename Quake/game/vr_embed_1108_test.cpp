@@ -71,7 +71,6 @@ constexpr game::StrImm vr_mock_hand_to_absolute_1 {59510}; // "vr_mock_hand_to_a
 constexpr game::StrImm vr_wounds_debug_1_nl {59704}; // "vr_wounds_debug 1\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -83,8 +82,7 @@ namespace qc
 // vr_embed_1108_test.qc:24
 void VR_E8_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E8_Begin);
+	QCPP_FN (VR_E8_Begin);
 	qc::VR_Test_BeginFlags (qstr::embed1108, qk::VR_TEST_LOUD);
 	// (as test 7: a blow's chance of one takes the body from the hand)
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
@@ -101,8 +99,7 @@ void VR_E8_Begin ()
 // vr_embed_1108_test.qc:36
 void VR_E8_Next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E8_Next);
+	QCPP_FN (VR_E8_Next);
 	bi::sprintf (qstr::tune_vr_embed_brake_g_nl, G->vr_e8_brake);
 	bi::localcmd (Str (QI (F (OFS_RETURN))));
 	qc::VR_EH_NextCase (self);
@@ -111,8 +108,7 @@ void VR_E8_Next (Ent self)
 // vr_embed_1108_test.qc:42
 void VR_E8_Step ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E8_Step);
+	QCPP_FN (VR_E8_Step);
 	float t10 = F (85061); // (read before written on a path: the VM's slot)
 	float off, t0;
 	int p = G->self.ofs ();

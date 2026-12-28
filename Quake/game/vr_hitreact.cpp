@@ -55,7 +55,6 @@ constexpr game::StrImm taken {57365}; // "taken"
 constexpr game::StrImm vr_test_guard {53299}; // "vr_test_guard"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -65,8 +64,7 @@ namespace qc
 // vr_hitreact.qc:18
 void VR_HitReact_Pellet (Ent e, glm::vec3 at, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Pellet);
+	QCPP_FN (VR_HitReact_Pellet);
 	// (AddMultiDamage made it the blast's target)
 	if (e == G->multi_ent)
 	{
@@ -79,8 +77,7 @@ void VR_HitReact_Pellet (Ent e, glm::vec3 at, glm::vec3 dir)
 // vr_hitreact.qc:29
 glm::vec3 VR_Hit_PelletAt (Ent xTarg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_PelletAt);
+	QCPP_FN (VR_Hit_PelletAt);
 	glm::vec3 ternary;
 	if ((G->hit_blast && (G->hit_pelhits > 0.0f)) && (G->multi_ent == xTarg))
 	{
@@ -94,8 +91,7 @@ glm::vec3 VR_Hit_PelletAt (Ent xTarg)
 // vr_hitreact.qc:35
 float VR_HitReact_Scale (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Scale);
+	QCPP_FN (VR_HitReact_Scale);
 	if (E (m)->vr_hr_until <= G->time || E (m)->vr_hr_until <= E (m)->vr_hr_start)
 	{
 		return 1.0f;
@@ -107,8 +103,7 @@ float VR_HitReact_Scale (Ent m)
 // vr_hitreact.qc:46
 float VR_HitReact_Dist (Ent self, float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Dist);
+	QCPP_FN (VR_HitReact_Dist);
 	if (self->vr_hr_until <= G->time)
 	{
 		// (its window over: a hitch not taken in it is stale)
@@ -140,8 +135,7 @@ float VR_HitReact_Dist (Ent self, float dist)
 // vr_hitreact.qc:79
 void VR_HitReact_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Hit);
+	QCPP_FN (VR_HitReact_Hit);
 	if ((((take <= 0.0f) || !(float)((int)E (targ)->flags & (int)qk::FL_MONSTER)) || E (targ)->health <= 0.0f ||
 	     E (targ)->vr_knockdown) ||
 	    !qbi::cvar_hget (G->cvarh_vr_hit_react))
@@ -167,8 +161,7 @@ void VR_HitReact_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 // vr_hitreact.qc:102
 void VR_HitReact_Slow (Ent targ, glm::vec3 at, glm::vec3 dir, float part, float share)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Slow);
+	QCPP_FN (VR_HitReact_Slow);
 	targ.set (&qfields::vr_hr_hitch, glm::vec3 (0.0f, 0.0f, 0.0f));
 	float s = qbi::min_ (1.0f, 1.39999998f * qbi::sqrt (share)) * qbi::cvar_hget (G->cvarh_vr_hit_react_slow);
 	if (s <= 0.0f)
@@ -214,8 +207,7 @@ void VR_HitReact_Slow (Ent targ, glm::vec3 at, glm::vec3 dir, float part, float 
 // vr_hitreact.qc:151
 void VR_HitReact_Where (Ent targ, Ent inflictor, Ent attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Where);
+	QCPP_FN (VR_HitReact_Where);
 	glm::vec3 mid = (E (targ)->absmin + E (targ)->absmax) * 0.5f;
 	// (the one rule: the wounds' and the gore's too)
 	qc::VR_Hit_Where (targ, inflictor, attacker, G->hit_dir);
@@ -253,8 +245,7 @@ void VR_HitReact_Where (Ent targ, Ent inflictor, Ent attacker)
 // vr_hitreact.qc:216
 glm::vec3 VR_Guard_Head (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Guard_Head);
+	QCPP_FN (VR_Guard_Head);
 	float ternary;
 	if (bi::isragdoll (m) != 0.0f)
 	{
@@ -275,8 +266,7 @@ glm::vec3 VR_Guard_Head (Ent m)
 // vr_hitreact.qc:226
 void VR_Guard_Raise (Ent m, glm::vec3 at, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Guard_Raise);
+	QCPP_FN (VR_Guard_Raise);
 	float t0;
 	int ternary;
 	t0 = bi::isragdoll (m) != 0.0f;
@@ -309,8 +299,7 @@ s262206:
 // vr_hitreact.qc:249
 float VR_Guard_Aware (Ent m, Ent pl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Guard_Aware);
+	QCPP_FN (VR_Guard_Aware);
 	if (E (m)->enemy != pl)
 	{
 		return 0.0f;
@@ -331,8 +320,7 @@ float VR_Guard_Aware (Ent m, Ent pl)
 // vr_hitreact.qc:268
 void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Guard_Hand);
+	QCPP_FN (VR_Guard_Hand);
 	float t2 = F (77536); // (read before written on a path: the VM's slot)
 	glm::vec3 hv = (self->handvel * float (xHand != qk::cVR_OffHand)) +
 	               (self->offhandvel * float (xHand == qk::cVR_OffHand));
@@ -392,8 +380,7 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 // vr_hitreact.qc:306
 void VR_Guard_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Guard_Frame);
+	QCPP_FN (VR_Guard_Frame);
 	float t4 = F (83858); // (read before written on a path: the VM's slot)
 	float t0;
 	int oldSelf, pl;

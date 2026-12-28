@@ -76,8 +76,7 @@ glm::vec3 VR_AGSP_Local (Ent g_, Ent w)
 // vr_armedgrunt_spear_test.qc:36
 float VR_AGSP_KeyCase (Ent g_, Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSP_KeyCase);
+	QCPP_FN (VR_AGSP_KeyCase);
 	float t2;
 	int t1 = I (77510); // (read before written on a path: the VM's slot)
 	int t0;
@@ -185,8 +184,7 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 // vr_armedgrunt_spear_test.qc:113
 void VR_AGSP_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGSP_Frame);
+	QCPP_FN (VR_AGSP_Frame);
 	float t94;
 	float t2 = F (87691); // (read before written on a path: the VM's slot)
 	int p = G->vr_agt_player.ofs ();

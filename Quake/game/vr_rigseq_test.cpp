@@ -68,7 +68,6 @@ constexpr game::StrImm vr_rig2anim_check_load_g_nl {75177}; // "vr_rig2anim_chec
 constexpr game::StrImm vr_rigseq_0_nl {75178}; // "vr_rigseq 0\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -294,8 +293,7 @@ void VR_RST_TauntFrame ()
 // vr_rigseq_test.qc:194
 void VR_RST_HoldThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_HoldThink);
+	QCPP_FN (VR_RST_HoldThink);
 	self.set (&qfields::frame, G->vr_rst_hold);
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
@@ -304,8 +302,7 @@ void VR_RST_HoldThink (Ent self)
 // vr_rigseq_test.qc:200
 void VR_RST_KeysFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_KeysFrame);
+	QCPP_FN (VR_RST_KeysFrame);
 	int ternary, ternary_77503;
 	int g_ = G->vr_agt_grunt.ofs ();
 	if (G->vr_agt_step == 0.0f)

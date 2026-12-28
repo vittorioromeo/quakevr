@@ -20,7 +20,6 @@ constexpr int splashy = 8487;
 constexpr int poopy = 8488;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -31,8 +30,7 @@ namespace qc
 // honey_weapons.qc:2
 void splashy (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::splashy);
+	QCPP_FN (splashy);
 	qc::spawn_tfog (self->origin);
 	self.set (&qfields::think, game::Fn (fnum::splashy));
 	self.set (&qfields::nextthink, G->time + 1.0f);
@@ -41,8 +39,7 @@ void splashy (Ent self)
 // honey_weapons.qc:9
 void poopy (Str lol)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::poopy);
+	QCPP_FN (poopy);
 	int rnde = bi::find (G->world, fld::classname, lol).ofs ();
 	while (frame.turn () && rnde)
 	{

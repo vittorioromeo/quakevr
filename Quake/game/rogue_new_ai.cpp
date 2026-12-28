@@ -44,8 +44,7 @@ namespace qc
 // rogue_new_ai.qc:15
 void ai_orbit (Ent self, Ent destEnt, float radius, glm::vec3 offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ai_orbit);
+	QCPP_FN (ai_orbit);
 	glm::vec3 dir;
 	if (self->orbitPosition > 3.0f)
 	{
@@ -109,8 +108,7 @@ void ai_track (Ent self, Ent destEnt, float trackSpeed)
 // rogue_new_ai.qc:92
 void AccelerateGib (Ent self, Str gibname, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AccelerateGib);
+	QCPP_FN (AccelerateGib);
 	int new_ = bi::spawn ().ofs ();
 	Ent (new_).set (&qfields::origin, self->origin);
 	bi::setmodel (Ent (new_), gibname);
@@ -136,8 +134,7 @@ void AccelerateGib (Ent self, Str gibname, float)
 // rogue_new_ai.qc:123
 void ViolentDeath (Ent self, float gibCount)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ViolentDeath);
+	QCPP_FN (ViolentDeath);
 	while (frame.turn () && (gibCount > 0.0f))
 	{
 		qc::AccelerateGib (self, qstr::progs_gib1_mdl, -4.0f * gibCount);
@@ -150,8 +147,7 @@ void ViolentDeath (Ent self, float gibCount)
 // rogue_new_ai.qc:134
 Ent StartGib (Ent self, Str gibname)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::StartGib);
+	QCPP_FN (StartGib);
 	int new_ = bi::spawn ().ofs ();
 	Ent (new_).set (&qfields::origin, self->origin);
 	bi::setmodel (Ent (new_), gibname);

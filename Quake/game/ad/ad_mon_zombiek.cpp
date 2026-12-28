@@ -345,7 +345,6 @@ constexpr game::StrImm zombie_z_pain_wav {55620}; // "zombie/z_pain.wav"
 constexpr game::StrImm zombie_zk_sight_wav {69698}; // "zombie/zk_sight.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -431,8 +430,7 @@ static void ad_zombiek_run11_act (Ent)
 // ad/ad_mon_zombiek.qc:266
 void ad_zombiek_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_melee);
+	QCPP_FN (ad_zombiek_melee);
 	// Turn towards enemy target
 	qc::ad_ai_face (self);
 	// QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
@@ -454,8 +452,7 @@ void ad_zombiek_melee (Ent self)
 // ad/ad_mon_zombiek.qc:283
 void ad_zombiek_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_JumpTouch);
+	QCPP_FN (ad_zombiek_JumpTouch);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -615,8 +612,7 @@ static void ad_zombiek_paine31_act (Ent self)
 // ad/ad_mon_zombiek.qc:540
 void ad_zombiek_pain (Ent, Ent ad_attacker, float ad_take)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_pain);
+	QCPP_FN (ad_zombiek_pain);
 	const Ent self = game::self ();
 	if (self->deadflag > qk::DEAD_NO)
 	{
@@ -685,8 +681,7 @@ void ad_zombiek_pain (Ent, Ent ad_attacker, float ad_take)
 // ad/ad_mon_zombiek.qc:600
 void ad_zombiek_wakeup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_wakeup);
+	QCPP_FN (ad_zombiek_wakeup);
 	const Ent self = game::self ();
 	// Do nothing dead (QVR: or killed whole, beheaded)
 	if (self->ad_gibbed || self->deadflag)
@@ -743,8 +738,7 @@ void ad_zombiek_wakeup ()
 // ad/ad_mon_zombiek.qc:642
 void ad_zombiek_onground (Ent self, float ad_frameno)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_onground);
+	QCPP_FN (ad_zombiek_onground);
 	// reset health
 	self.set (&qfields::health, self->max_health);
 	// Lying on floor, no pain
@@ -799,8 +793,7 @@ void ad_zombiek_onground (Ent self, float ad_frameno)
 // ad/ad_mon_zombiek.qc:694
 void ad_zombiek_knockdown (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_knockdown);
+	QCPP_FN (ad_zombiek_knockdown);
 	float ad_enemy_ang = qc::ad_targangle (self, self->enemy, 0.0f, 0.0f);
 	// Shift clockwise (front cone)
 	float ad_comp_ang = qc::ad_anglemod (ad_enemy_ang + 45.0f);
@@ -846,8 +839,7 @@ void ad_zombiek_knockdown (Ent self)
 // ad/ad_mon_zombiek.qc:760
 void ad_zombiek_sound (Ent self, float ad_type)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_sound);
+	QCPP_FN (ad_zombiek_sound);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -934,8 +926,7 @@ void ad_zombiek_sound (Ent self, float ad_type)
 // ad/ad_mon_zombiek.qc:798
 void ad_zombiek_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zombiek_die);
+	QCPP_FN (ad_zombiek_die);
 	// Force gib
 	game::self ().set (&qfields::health, E (G->self)->ad_gibhealth);
 	qc::ad_monster_death_precheck ();
@@ -944,8 +935,7 @@ void ad_zombiek_die ()
 // ad/ad_mon_zombiek.qc:807
 void ad_monster_zombiek ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_zombiek);
+	QCPP_FN (ad_monster_zombiek);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

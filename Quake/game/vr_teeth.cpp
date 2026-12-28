@@ -55,7 +55,6 @@ constexpr game::StrImm teeth_s_has_no_face_s {58030}; // "teeth: %s has no face%
 constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -65,8 +64,7 @@ namespace qc
 // vr_teeth.qc:20
 float VR_Teeth_Humanoid (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Teeth_Humanoid);
+	QCPP_FN (VR_Teeth_Humanoid);
 	int h = qc::VR_Decap_HeadModel (e).id ();
 	return QCPP_SEQ (h, qstr::progs_h_guard_mdl) || QCPP_SEQ (h, qstr::progs_h_mega_mdl) ||
 	       QCPP_SEQ (h, qstr::progs_h_knight_mdl) || QCPP_SEQ (h, qstr::progs_h_hellkn_mdl) ||
@@ -79,8 +77,7 @@ float VR_Teeth_Humanoid (Ent e)
 // vr_teeth.qc:34
 float VR_Teeth_Mouth (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Teeth_Mouth);
+	QCPP_FN (VR_Teeth_Mouth);
 	glm::vec3 v0;
 	if (!QI (qc::VR_Decap_HeadZone (e)))
 	{
@@ -118,8 +115,7 @@ float VR_Teeth_Mouth (Ent e)
 // vr_teeth.qc:69
 float VR_Teeth_OnFace (Ent e, glm::vec3 xAt, glm::vec3 xDir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Teeth_OnFace);
+	QCPP_FN (VR_Teeth_OnFace);
 	float rag = bi::isragdoll (e);
 	if (rag != 0.0f ? QI (bi::ragdollhead (e, xAt, 0.0f) <= 0.0f)
 	                : QI (!qc::VR_Decap_OnHead (e, xAt, glm::vec3 (0.0f, 0.0f, 0.0f))))
@@ -142,8 +138,7 @@ float VR_Teeth_OnFace (Ent e, glm::vec3 xAt, glm::vec3 xDir)
 // vr_teeth.qc:89
 void VR_Teeth_Knock (Ent e, glm::vec3 xDir, float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Teeth_Knock);
+	QCPP_FN (VR_Teeth_Knock);
 	if (!QI (qc::VR_Teeth_Mouth (e)))
 	{
 		return;
@@ -181,8 +176,7 @@ void VR_Teeth_Knock (Ent e, glm::vec3 xDir, float n)
 // vr_teeth.qc:119
 void VR_Teeth_Hard (Ent e, glm::vec3 xDir, float xHard)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Teeth_Hard);
+	QCPP_FN (VR_Teeth_Hard);
 	float least = qbi::min_ (0.99000001f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_teeth_hardness)));
 	if (xHard < least)
 	{
@@ -197,8 +191,7 @@ void VR_Teeth_Hard (Ent e, glm::vec3 xDir, float xHard)
 // vr_teeth.qc:131
 void VR_Teeth_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Teeth_Blow);
+	QCPP_FN (VR_Teeth_Blow);
 	float t0 = !qbi::cvar_hget (G->cvarh_vr_teeth) || (G->hit_kind != qk::QVR_HITKIND_MELEE) ||
 	           (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the kick's foot, a fist's blunt blow)
 	float t1 = attacker != self;
@@ -278,8 +271,7 @@ void VR_Teeth_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 // vr_teeth.qc:160
 void VR_GoreSnd_FaceBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GoreSnd_FaceBlow);
+	QCPP_FN (VR_GoreSnd_FaceBlow);
 	// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self || !(self.flags & FL_CLIENT) ||
 	float t0 = (G->hit_kind != qk::QVR_HITKIND_MELEE) ||
 	           (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the foot too)
@@ -306,8 +298,7 @@ void VR_GoreSnd_FaceBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 // vr_teeth.qc:183
 void VR_Teeth_CorpseBlow (Ent self, Ent c, float xHand, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float xDamage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Teeth_CorpseBlow);
+	QCPP_FN (VR_Teeth_CorpseBlow);
 	if ((!qbi::cvar_hget (G->cvarh_vr_teeth) || !bi::isragdoll (c)) || !qc::VR_Teeth_Humanoid (c))
 	{
 		return;
@@ -349,8 +340,7 @@ void VR_Teeth_CorpseBlow (Ent self, Ent c, float xHand, glm::vec3 xAt, glm::vec3
 // vr_teeth.qc:210
 void VR_Teeth_Test ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Teeth_Test);
+	QCPP_FN (VR_Teeth_Test);
 	float t0;
 	glm::vec3 v0;
 	int t = G->world.ofs ();
@@ -412,8 +402,7 @@ void VR_Teeth_Test ()
 // vr_teeth.qc:248
 void VR_Tooth_Touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Tooth_Touch);
+	QCPP_FN (VR_Tooth_Touch);
 	// if(other.vr_gib && self.throwhit != QVR_THROWHIT_NEVER_HIT)
 	float t0 = E (G->other)->vr_gib;
 	if (t0 && (t0 != 0.0f) && (E (G->self)->throwhit != 0.0f))

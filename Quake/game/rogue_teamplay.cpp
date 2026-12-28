@@ -151,8 +151,7 @@ namespace qc
 // rogue_teamplay.qc:109
 Str GetCTFTeam (float Team)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GetCTFTeam);
+	QCPP_FN (GetCTFTeam);
 	// if(Team == TEAM1) return ".........";
 	if (Team == qk::TEAM1)
 	{
@@ -174,8 +173,7 @@ Str GetCTFTeam (float Team)
 // rogue_teamplay.qc:126
 float TeamArmorDam (Ent targ, Ent, Ent attacker, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamArmorDam);
+	QCPP_FN (TeamArmorDam);
 	if (G->teamplay <= 0.0f)
 	{
 		// PGM bug? fix
@@ -193,8 +191,7 @@ float TeamArmorDam (Ent targ, Ent, Ent attacker, float)
 // rogue_teamplay.qc:152
 float TeamHealthDam (Ent targ, Ent, Ent attacker, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamHealthDam);
+	QCPP_FN (TeamHealthDam);
 	if (G->teamplay <= 0.0f)
 	{
 		return 1.0f;
@@ -215,8 +212,7 @@ float TeamHealthDam (Ent targ, Ent, Ent attacker, float)
 // rogue_teamplay.qc:173
 void TeamResetCarrier (Ent who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamResetCarrier);
+	QCPP_FN (TeamResetCarrier);
 	float t1 = F (86367); // (read before written on a path: the VM's slot)
 	float t0 = G->teamplay >= qk::TEAM_CTF;
 	if (QI (t0))
@@ -251,8 +247,7 @@ void TeamResetCarrier (Ent who)
 // rogue_teamplay.qc:196
 void TeamAssists (Ent targ, Ent attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamAssists);
+	QCPP_FN (TeamAssists);
 	int s;
 	// if((targ.ctf_flags & (CTF_FLAG_TEAM1 | CTF_FLAG_TEAM2)) &&
 	float t0 = (float)((int)E (targ)->ctf_flags & (int)3.0f);
@@ -392,8 +387,7 @@ void TeamAssists (Ent targ, Ent attacker)
 // rogue_teamplay.qc:340
 float TeamColorIsLegal (float color)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamColorIsLegal);
+	QCPP_FN (TeamColorIsLegal);
 	if (G->teamplay < qk::TEAM_CTF)
 	{
 		if (color > 0.0f)
@@ -424,8 +418,7 @@ float TeamColorIsLegal (float color)
 // rogue_teamplay.qc:370
 void TeamSetSkin (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamSetSkin);
+	QCPP_FN (TeamSetSkin);
 	self.set (&qfields::skin, 0.0f);
 	if (G->deathmatch != 0.0f)
 	{
@@ -439,8 +432,7 @@ void TeamSetSkin (Ent self)
 // rogue_teamplay.qc:410
 void TeamCheckTeam (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamCheckTeam);
+	QCPP_FN (TeamCheckTeam);
 	if ((self->steam >= 0.0f) || (G->teamplay < qk::TEAM_CTF))
 	{
 		if (qc::TeamColorIsLegal (self->team) != 0.0f)
@@ -501,8 +493,7 @@ void TeamCheckTeam (Ent self)
 // rogue_teamplay.qc:479
 void TeamCheckLock ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamCheckLock);
+	QCPP_FN (TeamCheckLock);
 	float n, t0, t1;
 	int s;
 	t1 = G->teamplay < qk::TEAM_CTF;
@@ -591,8 +582,7 @@ void Team_weapon_touch ()
 // rogue_teamplay.qc:904
 void RegenFlag (Ent flg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::RegenFlag);
+	QCPP_FN (RegenFlag);
 	flg.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	flg.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// play respawn sound
@@ -607,8 +597,7 @@ void RegenFlag (Ent flg)
 // rogue_teamplay.qc:915
 void TeamReturnFlag (Ent flg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamReturnFlag);
+	QCPP_FN (TeamReturnFlag);
 	qc::RegenFlag (flg);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	while (frame.turn () && (p != G->world.ofs ()))
@@ -650,8 +639,7 @@ void TeamReturnFlag (Ent flg)
 // rogue_teamplay.qc:944
 void TeamRegenFlags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamRegenFlags);
+	QCPP_FN (TeamRegenFlags);
 	int f;
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
@@ -677,8 +665,7 @@ void TeamRegenFlags ()
 // rogue_teamplay.qc:963
 void TeamDropFlag (Ent flg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamDropFlag);
+	QCPP_FN (TeamDropFlag);
 	int p = E (flg)->owner.ofs ();
 	bi::bprint (E (p)->netname);
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
@@ -711,8 +698,7 @@ void TeamDropFlag (Ent flg)
 // rogue_teamplay.qc:992
 void TeamDropFlagOfPlayer (Ent player)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamDropFlagOfPlayer);
+	QCPP_FN (TeamDropFlagOfPlayer);
 	int kn;
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG && (float)((int)E (player)->ctf_flags & (int)qk::CTF_FLAG_FLAG))
 	{
@@ -743,8 +729,7 @@ void TeamDropFlagOfPlayer (Ent player)
 // rogue_teamplay.qc:1017
 void TeamFlagTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamFlagTouch);
+	QCPP_FN (TeamFlagTouch);
 	int p;
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -995,8 +980,7 @@ void TeamFlagTouch ()
 // rogue_teamplay.qc:1222
 void TeamFlagBaseTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamFlagBaseTouch);
+	QCPP_FN (TeamFlagBaseTouch);
 	int p, f;
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -1132,8 +1116,7 @@ void TeamFlagBaseTouch ()
 // rogue_teamplay.qc:1332
 void TeamFlagThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamFlagThink);
+	QCPP_FN (TeamFlagThink);
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	if (self->cnt == qk::FLAG_AT_BASE)
 	{
@@ -1274,8 +1257,7 @@ void TeamFlagThink (Ent self)
 // rogue_teamplay.qc:1550
 void place_flag (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::place_flag);
+	QCPP_FN (place_flag);
 	// so it can be restored on respawn
 	self.set (&qfields::mdl, self->model);
 	// make extra wide
@@ -1303,8 +1285,7 @@ void place_flag (Ent self)
 // rogue_teamplay.qc:1574
 void place_flagbase (Ent flg, Str cname)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::place_flagbase);
+	QCPP_FN (place_flagbase);
 	G->teamplay = qbi::cvar_hget (G->cvarh_teamplay);
 	int oself = G->self.ofs ();
 	G->self = Ent (bi::spawn ().ofs ());
@@ -1351,8 +1332,7 @@ to 90.
 // rogue_teamplay.qc:1620
 void item_flag_team1 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_flag_team1);
+	QCPP_FN (item_flag_team1);
 	const Ent self = game::self ();
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") && VR_Has4("sound/misc/flagtk.wa
 	float t0 = qc::VR_Has4 (qstr::progs_ctfbase_mdl,
@@ -1422,8 +1402,7 @@ to 90.
 // rogue_teamplay.qc:1669
 void item_flag_team2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_flag_team2);
+	QCPP_FN (item_flag_team2);
 	const Ent self = game::self ();
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") && VR_Has4("sound/misc/flagtk.wa
 	float t0 = qc::VR_Has4 (qstr::progs_ctfbase_mdl,
@@ -1493,8 +1472,7 @@ to 90.
 // rogue_teamplay.qc:1718
 void item_flag ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_flag);
+	QCPP_FN (item_flag);
 	const Ent self = game::self ();
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "progs/flag.mdl", "sound/misc/flagcap.wav") && VR_Has4("sound/misc/flagret.wav", "so
 	float t0 = qc::VR_Has4 (qstr::progs_ctfbase_mdl, qstr::progs_ctfmodel_mdl, qstr::progs_flag_mdl, qstr::sound_misc_flagcap_wav);
@@ -1556,16 +1534,14 @@ void info_player_team2 ()
 // rogue_teamplay.qc:1760
 void TeamSetUpdate ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamSetUpdate);
+	QCPP_FN (TeamSetUpdate);
 	G->nextteamupdtime = G->time + qk::CTF_UPDATE_TIME;
 }
 
 // rogue_teamplay.qc:1765
 void TeamCheckUpdate ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::TeamCheckUpdate);
+	QCPP_FN (TeamCheckUpdate);
 	int s;
 	if ((G->nextteamupdtime > G->time) || (G->teamplay < 1.0f) || (!G->deathmatch))
 	{
@@ -1697,8 +1673,7 @@ Only appears in CTF teamplay
 // rogue_teamplay.qc:1889
 void func_ctf_wall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_ctf_wall);
+	QCPP_FN (func_ctf_wall);
 	G->teamplay = qbi::cvar_hget (G->cvarh_teamplay);
 	if ((G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ONEFLAG) || (G->teamplay == qk::TEAM_CTF_ALT))
 	{

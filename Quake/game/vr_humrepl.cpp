@@ -42,7 +42,6 @@ constexpr game::StrImm monster_fumigator {57115}; // "monster_fumigator"
 constexpr game::StrImm monster_pyro {57092}; // "monster_pyro"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 
 // The add-ons' ogres (vr_ogrevariants.h).
@@ -83,8 +82,7 @@ namespace qc
 // vr_humrepl.qc:40
 float VR_HUM_Row (float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Row);
+	QCPP_FN (VR_HUM_Row);
 	float ternary;
 	if (armed::ogreVariant (v))
 	{
@@ -111,8 +109,7 @@ float VR_HUM_Row (float v)
 // vr_humrepl.qc:48
 float VR_HUM_Weapon (float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Weapon);
+	QCPP_FN (VR_HUM_Weapon);
 	if (const armed::OgreVariant* const o = armed::ogreVariant (v))
 	{
 		return static_cast<float> (o->code);
@@ -156,8 +153,7 @@ float VR_HUM_Weapon (float v)
 // vr_humrepl.qc:63
 float VR_HUM_Health (float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Health);
+	QCPP_FN (VR_HUM_Health);
 	if (const armed::OgreVariant* const o = armed::ogreVariant (v))
 	{
 		return o->health;
@@ -194,8 +190,7 @@ float VR_HUM_Health (float v)
 // vr_humrepl.qc:74
 game::Str VR_HUM_ClassName (float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_ClassName);
+	QCPP_FN (VR_HUM_ClassName);
 	if (const armed::OgreVariant* const o = armed::ogreVariant (v))
 	{
 		return game::Str::engine (o->classname);
@@ -238,8 +233,7 @@ game::Str VR_HUM_ClassName (float v)
 // vr_humrepl.qc:90
 float VR_HUM_On (float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_On);
+	QCPP_FN (VR_HUM_On);
 	if (armed::ogreVariant (v))
 	{
 		return qvr::vr_agogre.value != 0.0f && qc::VR_AGR_InScope () != 0.0f ? 1.0f : 0.0f;
@@ -263,8 +257,7 @@ float VR_HUM_On (float v)
 // vr_humrepl.qc:109
 float VR_HUM_Replace (float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Replace);
+	QCPP_FN (VR_HUM_Replace);
 	const armed::OgreVariant* const ogre = armed::ogreVariant (v);
 	float t0 = (G->vr_am_spawning || (G->vr_agr_hold > 0.0f)) || E (G->self)->vr_mg3_infected || (v < 1.0f);
 	float t1 = v >= qk::VR_HUM_V_COUNT && !ogre;
@@ -331,8 +324,7 @@ float VR_HUM_Replace (float v)
 // vr_humrepl.qc:140
 float VR_HUM_Category (Ent e, float wid, float fl)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Category);
+	QCPP_FN (VR_HUM_Category);
 	if (wid < 0.0f)
 	{
 		return 0.0f;
@@ -379,8 +371,7 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 // vr_humrepl.qc:184
 void VR_HUM_Look (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HUM_Look);
+	QCPP_FN (VR_HUM_Look);
 	float ternary, ternary_77503;
 	int t0;
 	if (E (e)->vr_ag_prop)

@@ -58,8 +58,7 @@ namespace qc
 // ad/ad_globalfog.qc:23
 void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_botbit, float ad_buffer)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lftos);
+	QCPP_FN (ad_lftos);
 	[[maybe_unused]] float ad_str_remain;
 	float ad_str_result;
 	// Upper number length
@@ -250,8 +249,7 @@ float ad_fog_check_range (float ad_fogrange)
 // ad/ad_globalfog.qc:159
 void ad_change_fog (Ent ad_client)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_change_fog);
+	QCPP_FN (ad_change_fog);
 	if (!G->ad_fog_control)
 	{
 		return;
@@ -279,8 +277,7 @@ void ad_change_fog (Ent ad_client)
 // ad/ad_globalfog.qc:194
 void ad_fog_controller_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fog_controller_think);
+	QCPP_FN (ad_fog_controller_think);
 	if (self->state == qk::ad_STATE_SETUP)
 	{
 		// if (self.ad_fog_difftime <= ad_FADEFOG_TIME) {
@@ -342,8 +339,7 @@ void ad_fog_controller_think (Ent self)
 // ad/ad_globalfog.qc:277
 void ad_fade_fog (float ad_gf_den, glm::vec3 ad_gf_col, float ad_gf_time)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fade_fog);
+	QCPP_FN (ad_fade_fog);
 	if (!G->ad_fog_control)
 	{
 		return;
@@ -368,8 +364,7 @@ void ad_fade_fog (float ad_gf_den, glm::vec3 ad_gf_col, float ad_gf_time)
 // ad/ad_globalfog.qc:303
 void ad_setup_fog_controller (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_fog_controller);
+	QCPP_FN (ad_setup_fog_controller);
 	if (!G->ad_fog_control)
 	{
 		G->ad_fog_active = 0.0f;
@@ -446,8 +441,7 @@ void ad_setup_fog_controller (Ent self)
 // ad/ad_globalfog.qc:369
 void ad_change_skyfog (Ent ad_client)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_change_skyfog);
+	QCPP_FN (ad_change_skyfog);
 	if (!G->ad_skyfog_control)
 	{
 		return;
@@ -464,8 +458,7 @@ void ad_change_skyfog (Ent ad_client)
 // ad/ad_globalfog.qc:384
 void ad_skyfog_controller_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_skyfog_controller_think);
+	QCPP_FN (ad_skyfog_controller_think);
 	if (self->state == qk::ad_STATE_SETUP)
 	{
 		// if (self.ad_skyfog_difftime <= ad_FADEFOG_TIME) {
@@ -510,8 +503,7 @@ void ad_skyfog_controller_think (Ent self)
 // ad/ad_globalfog.qc:433
 void ad_fade_skyfog (float ad_gf_den, float ad_gf_time)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fade_skyfog);
+	QCPP_FN (ad_fade_skyfog);
 	if (!G->ad_skyfog_control)
 	{
 		return;
@@ -525,8 +517,7 @@ void ad_fade_skyfog (float ad_gf_den, float ad_gf_time)
 // ad/ad_globalfog.qc:452
 void ad_setup_skyfog_controller (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_skyfog_controller);
+	QCPP_FN (ad_setup_skyfog_controller);
 	if (!G->ad_skyfog_control)
 	{
 		G->ad_skyfog_active = 0.0f;

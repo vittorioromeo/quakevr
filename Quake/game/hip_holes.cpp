@@ -32,7 +32,6 @@ constexpr game::StrImm remove_bullethole_bulletholes_nullentity {62104}; // "rem
 constexpr game::StrImm remove_bullethole_tried_to_remove_non {62106}; // "remove_bullethole: Tried to remove non-bullethole!"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -47,8 +46,7 @@ Places a sprite on a wall.  Angles should be opposite of face.
 // hip_holes.qc:14
 void wallsprite (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::wallsprite);
+	QCPP_FN (wallsprite);
 	if (QCPP_SNOT (self->model))
 	{
 		self.set (&qfields::model, qstr::progs_s_blood1_spr);
@@ -71,8 +69,7 @@ void wallsprite (Ent self)
 // hip_holes.qc:38
 void InitBulletHoles ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::InitBulletHoles);
+	QCPP_FN (InitBulletHoles);
 	bi::precache_model (qstr::progs_s_bullet_spr);
 	G->bulletholes = G->nullentity;
 	G->lastbullet = G->nullentity;
@@ -83,8 +80,7 @@ void InitBulletHoles ()
 // hip_holes.qc:48
 void remove_bullethole ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::remove_bullethole);
+	QCPP_FN (remove_bullethole);
 	if (G->bulletholes == G->nullentity)
 	{
 		bi::objerror (qstr::remove_bullethole_bulletholes_nullentity);
@@ -106,8 +102,7 @@ void remove_bullethole ()
 // hip_holes.qc:76
 void placebullethole (Ent self, glm::vec3 pos)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::placebullethole);
+	QCPP_FN (placebullethole);
 	int new_ = bi::spawn ().ofs ();
 	Ent (new_).set (&qfields::owner, Ent (new_));
 	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_NONE);

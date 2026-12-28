@@ -53,7 +53,6 @@ constexpr game::StrImm shove {54550}; // "shove"
 constexpr game::StrImm yes {58128}; // "yes"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -65,24 +64,21 @@ namespace qc
 // vr_motion.qc:32
 void VR_Motion_Event (Str xKind, Str xSub, float xHand, float xValue, glm::vec3 xAt, Ent xTarg, Str xDetail)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Motion_Event);
+	QCPP_FN (VR_Motion_Event);
 	bi::motionevent (xKind, xSub, xHand, xValue, xAt, xTarg, xDetail);
 }
 
 // vr_motion.qc:39
 void VR_Anim_Event (Ent xPlayer, Str xKind, float xHand, Str xDetail)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Anim_Event);
+	QCPP_FN (VR_Anim_Event);
 	bi::animevent (xPlayer, xKind, xHand, xDetail);
 }
 
 // vr_motion.qc:45
 Str VR_Motion_HandSub (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Motion_HandSub);
+	QCPP_FN (VR_Motion_HandSub);
 	if (xHand == qk::cVR_MainHand)
 	{
 		return qstr::main;
@@ -101,8 +97,7 @@ Str VR_Motion_HandSub (float xHand)
 // vr_motion.qc:54
 void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Motion_Hit);
+	QCPP_FN (VR_Motion_Hit);
 	float decap;
 	int b;
 	if ((!(float)((int)E (xAttacker)->flags & (int)qk::FL_CLIENT)) || (xTarg == xAttacker))
@@ -171,8 +166,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 // vr_motion.qc:125
 void VR_Motion_Sample (Ent self, Ent xTarget)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Motion_Sample);
+	QCPP_FN (VR_Motion_Sample);
 	glm::vec3 v0;
 	float hand = 0.0f;
 	while (frame.turn () && (hand < 2.0f))
@@ -331,8 +325,7 @@ void VR_Motion_Sample (Ent self, Ent xTarget)
 // vr_motion.qc:227
 void VR_Motion_Equip (Ent self, float xHand, float xWid, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Motion_Equip);
+	QCPP_FN (VR_Motion_Equip);
 	if ((xWid < WID_FIST) || (xWid > WID_LAST))
 	{
 		return;

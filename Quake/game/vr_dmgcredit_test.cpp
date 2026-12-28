@@ -195,8 +195,7 @@ float VR_DCTest_Wid (float i)
 // vr_dmgcredit_test.qc:56
 float VR_DCTest_Flags (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Flags);
+	QCPP_FN (VR_DCTest_Flags);
 	float ternary;
 	// float(float i) VR_DCTest_Flags = { return (i >= 9 && i <= 13) ? QVR_WPNFLAG_USE_SECONDARY_AMMO : 0; };
 	if ((i >= 9.0f) && (i <= 13.0f))
@@ -211,8 +210,7 @@ float VR_DCTest_Flags (float i)
 // vr_dmgcredit_test.qc:59
 Str VR_DCTest_Name (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Name);
+	QCPP_FN (VR_DCTest_Name);
 	if (i == 0.0f)
 	{
 		return qstr::shotgun;
@@ -303,8 +301,7 @@ Str VR_DCTest_Name (float i)
 // vr_dmgcredit_test.qc:85
 float VR_DCTest_Expect (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Expect);
+	QCPP_FN (VR_DCTest_Expect);
 	float wid = qc::VR_DCTest_Wid (i);
 	if ((wid == WID_SHOTGUN) || (wid == WID_GRUNTGUN))
 	{
@@ -344,8 +341,7 @@ float VR_DCTest_Expect (float i)
 // vr_dmgcredit_test.qc:99
 float VR_DCTest_Last (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Last);
+	QCPP_FN (VR_DCTest_Last);
 	// float(float i) VR_DCTest_Last = { return VR_DCTest_Expect(i) == IT_AXE ? IT_SHOTGUN : IT_AXE; };
 	if (qc::VR_DCTest_Expect (i) == qk::IT_AXE)
 	{
@@ -357,8 +353,7 @@ float VR_DCTest_Last (float i)
 // vr_dmgcredit_test.qc:103
 float VR_DCTest_Available (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Available);
+	QCPP_FN (VR_DCTest_Available);
 	if (!QI (G->vr_pack_refreshed))
 	{
 		qc::VR_Pack_Refresh ();
@@ -381,8 +376,7 @@ float VR_DCTest_Available (float i)
 // vr_dmgcredit_test.qc:112
 void VR_DCTest_TargetPain (Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_TargetPain);
+	QCPP_FN (VR_DCTest_TargetPain);
 	G->vr_dctest_hit = 1.0f;
 	G->vr_dctest_by = E (G->damage_inflictor)->classname;
 }
@@ -398,8 +392,7 @@ void VR_DCTest_TargetDie (Ent self)
 // vr_dmgcredit_test.qc:120
 void VR_DCTest_ClearShots (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_ClearShots);
+	QCPP_FN (VR_DCTest_ClearShots);
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
@@ -421,8 +414,7 @@ void VR_DCTest_ClearShots (Ent p)
 // vr_dmgcredit_test.qc:137
 void VR_DCTest_Place (Ent self, float xDist, float xItems)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Place);
+	QCPP_FN (VR_DCTest_Place);
 	int t = G->vr_dctest_target.ofs ();
 	if (t == G->world.ofs ())
 	{
@@ -453,8 +445,7 @@ void VR_DCTest_Place (Ent self, float xDist, float xItems)
 // vr_dmgcredit_test.qc:163
 void VR_DCTest_Fire (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Fire);
+	QCPP_FN (VR_DCTest_Fire);
 	float t0;
 	float h = qk::cVR_MainHand;
 	float wid = qc::VR_DCTest_Wid (i);
@@ -576,8 +567,7 @@ void VR_DCTest_Fire (float i)
 // vr_dmgcredit_test.qc:203
 Str VR_DCTest_Hit (float b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Hit);
+	QCPP_FN (VR_DCTest_Hit);
 	int ternary;
 	// string(float b) VR_DCTest_Hit = { return b ? "hit" : "refused"; };
 	if (b != 0.0f)
@@ -592,8 +582,7 @@ Str VR_DCTest_Hit (float b)
 // vr_dmgcredit_test.qc:206
 void VR_DCTest_Think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Think);
+	QCPP_FN (VR_DCTest_Think);
 	float t0;
 	int p = G->vr_dctest_player.ofs ();
 	int oldSelf = G->self.ofs ();
@@ -720,8 +709,7 @@ void VR_DCTest_Think ()
 // vr_dmgcredit_test.qc:282
 void VR_DCTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DCTest_Frame);
+	QCPP_FN (VR_DCTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_dmgcredit_test);
 	if (!QI (ask))
 	{

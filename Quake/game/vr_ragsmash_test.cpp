@@ -92,7 +92,6 @@ constexpr game::StrImm wallglue_s_rag_2f_s_at {72652}; // "wallglue: %s: rag %.2
 constexpr game::StrImm wiggle_off {72626}; // "wiggle off"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -105,8 +104,7 @@ namespace qc
 // vr_ragsmash_test.qc:28
 float VR_RST_Settled ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_Settled);
+	QCPP_FN (VR_RST_Settled);
 	float ternary;
 	glm::vec3 at = (E (G->vr_rst_g)->absmin + E (G->vr_rst_g)->absmax) * 0.5f;
 	float moved = qbi::vlen (at - G->vr_rst_last);
@@ -127,8 +125,7 @@ float VR_RST_Settled ()
 // vr_ragsmash_test.qc:39
 float VR_RST_FindWall ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_FindWall);
+	QCPP_FN (VR_RST_FindWall);
 	float ternary;
 	glm::vec3 from = (E (G->vr_rst_g)->absmin + E (G->vr_rst_g)->absmax) * 0.5f;
 	float near_ = 2.0f;
@@ -158,8 +155,7 @@ float VR_RST_FindWall ()
 // vr_ragsmash_test.qc:59
 void VR_RST_Fling (float xSpeed, float xUp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_Fling);
+	QCPP_FN (VR_RST_Fling);
 	float u = qc::VRMetersToUnits ();
 	G->vr_rst_g.set (&qfields::velocity, ((G->vr_rst_way * xSpeed) * u) + ((glm::vec3 (0.0f, 0.0f, 1.0f) * xUp) * u));
 	bi::find (G->world, fld::classname, qstr::player);
@@ -181,8 +177,7 @@ void VR_RST_Fling (float xSpeed, float xUp)
 // vr_ragsmash_test.qc:77
 void VR_RST_Finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_Finish);
+	QCPP_FN (VR_RST_Finish);
 	bi::cvar_set (qstr::vr_knockdown_debug, Str (QI (bi::ftos (G->vr_rst_old_debug).bits ())));
 	G->vr_rimp_test = 0.0f;
 	G->vr_rst_state = 0.0f;
@@ -192,8 +187,7 @@ void VR_RST_Finish ()
 // vr_ragsmash_test.qc:85
 void VR_RST_Begin (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RST_Begin);
+	QCPP_FN (VR_RST_Begin);
 	qc::VR_Test_Begin (qstr::ragsmash);
 	G->vr_rst_old_debug = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
 	// (2: the engine's every strike too)
@@ -219,8 +213,7 @@ void VR_RST_Begin (Ent p)
 // vr_ragsmash_test.qc:141
 Str VR_RWG_Variant (float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Variant);
+	QCPP_FN (VR_RWG_Variant);
 	int ternary, ternary_77501, ternary_77502;
 	if (v == 0.0f)
 	{
@@ -250,8 +243,7 @@ Str VR_RWG_Variant (float v)
 // vr_ragsmash_test.qc:144
 float VR_RWG_Var ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Var);
+	QCPP_FN (VR_RWG_Var);
 	// float() VR_RWG_Var = { return floor(vr_rwg_trial / 3) - 4 * floor(vr_rwg_trial / 12); };
 	return qbi::floor (G->vr_rwg_trial / 3.0f) - (4.0f * qbi::floor (G->vr_rwg_trial / 12.0f));
 }
@@ -259,8 +251,7 @@ float VR_RWG_Var ()
 // vr_ragsmash_test.qc:147
 void VR_RWG_SetVariant (float v)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_SetVariant);
+	QCPP_FN (VR_RWG_SetVariant);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	if (v == 1.0f)
 	{
@@ -312,8 +303,7 @@ void VR_RWG_SetVariant (float v)
 // vr_ragsmash_test.qc:156
 void VR_RWG_Spawn (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Spawn);
+	QCPP_FN (VR_RWG_Spawn);
 	float ternary;
 	// (the dispenser's: 0 a grunt, 7 a dog)
 	if (G->vr_rwg_trial >= 12.0f)
@@ -334,8 +324,7 @@ void VR_RWG_Spawn (Ent p)
 // vr_ragsmash_test.qc:165
 void VR_RWG_Begin (Ent p, float xFirst)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Begin);
+	QCPP_FN (VR_RWG_Begin);
 	qc::VR_Test_Begin (qstr::wallglue);
 	G->vr_rwg_keep_active = qbi::cvar_hget (G->cvarh_vr_ragdoll_active);
 	G->vr_rwg_keep_stagger = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_stagger);
@@ -371,8 +360,7 @@ void VR_RWG_Begin (Ent p, float xFirst)
 // vr_ragsmash_test.qc:193
 void VR_RWG_Finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Finish);
+	QCPP_FN (VR_RWG_Finish);
 	qc::VR_RWG_SetVariant (0.0f);
 	bi::cvar_set (qstr::vr_knockdown_chance, Str (QI (bi::ftos (G->vr_rwg_keep_chance).bits ())));
 	float c = 0.0f;
@@ -400,8 +388,7 @@ void VR_RWG_Finish ()
 // vr_ragsmash_test.qc:209
 void VR_RWG_Frame (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RWG_Frame);
+	QCPP_FN (VR_RWG_Frame);
 	float t0;
 	int g_ = G->vr_rwg_g.ofs ();
 	G->vr_rwg_frames = G->vr_rwg_frames + 1.0f;
@@ -557,8 +544,7 @@ void VR_RWG_Frame (Ent p)
 // vr_ragsmash_test.qc:327
 void VR_RagSmash_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RagSmash_TestFrame);
+	QCPP_FN (VR_RagSmash_TestFrame);
 	float t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (G->vr_rwg_state > 0.0f)

@@ -104,7 +104,6 @@ constexpr game::StrImm w_pull_speed {67802}; // "W Pull Speed    "
 constexpr game::StrImm w_world_dmg {67812}; // "W World Dmg     "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -115,8 +114,7 @@ namespace qc
 // ad/ad_client_ghook.qc:96
 void ad_GrappleHook_Distance (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Distance);
+	QCPP_FN (ad_GrappleHook_Distance);
 	if (!self->ad_hookent)
 	{
 		return;
@@ -127,8 +125,7 @@ void ad_GrappleHook_Distance (Ent self)
 // ad/ad_client_ghook.qc:103
 void ad_GrappleHook_MisFire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_MisFire);
+	QCPP_FN (ad_GrappleHook_MisFire);
 	if (self->ad_gh_misfire < G->time)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_MISFIRE), 1.0f, qk::ATTN_NORM);
@@ -139,8 +136,7 @@ void ad_GrappleHook_MisFire (Ent self)
 // ad/ad_client_ghook.qc:115
 void ad_GrappleHook_Beam (Ent ad_beamhook, Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Beam);
+	QCPP_FN (ad_GrappleHook_Beam);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_BEAM);
 	qc::WriteEntity (to::everyoneLossy (), ad_beamhook);
@@ -156,8 +152,7 @@ void ad_GrappleHook_Beam (Ent ad_beamhook, Ent ad_targ)
 // ad/ad_client_ghook.qc:133
 void ad_GrappleHook_Reset (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Reset);
+	QCPP_FN (ad_GrappleHook_Reset);
 	if (E (ad_targ)->ad_classtype != qk::ad_CT_GHOOKPROJ)
 	{
 		return;
@@ -188,16 +183,14 @@ void ad_GrappleHook_Reset (Ent ad_targ)
 // ad/ad_client_ghook.qc:159
 void ad_GrappleHook_ResetNoParm (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_ResetNoParm);
+	QCPP_FN (ad_GrappleHook_ResetNoParm);
 	qc::ad_GrappleHook_Reset (self);
 }
 
 // ad/ad_client_ghook.qc:167
 void ad_GrappleHook_DebugCreate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_DebugCreate);
+	QCPP_FN (ad_GrappleHook_DebugCreate);
 	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
@@ -257,8 +250,7 @@ void ad_GrappleHook_DebugCreate (Ent self)
 // ad/ad_client_ghook.qc:215
 void ad_GrappleHook_DebugUpdate (Ent self, float ad_markskin)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_DebugUpdate);
+	QCPP_FN (ad_GrappleHook_DebugUpdate);
 	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
@@ -287,8 +279,7 @@ void ad_GrappleHook_DebugUpdate (Ent self, float ad_markskin)
 // ad/ad_client_ghook.qc:235
 void ad_GrappleHook_Display (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Display);
+	QCPP_FN (ad_GrappleHook_Display);
 	if (!self->ad_hookent)
 	{
 		return;
@@ -478,8 +469,7 @@ void ad_GrappleHook_Display (Ent self)
 // ad/ad_client_ghook.qc:348
 void ad_GrappleHook_Setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Setup);
+	QCPP_FN (ad_GrappleHook_Setup);
 	self.set (&qfields::ad_hookent, bi::spawn ());
 	self->ad_hookent.set (&qfields::owner, self);
 	self->ad_hookent.set (&qfields::classname, qstr::ghookproj);
@@ -676,8 +666,7 @@ void ad_GrappleHook_Setup (Ent self)
 // ad/ad_client_ghook.qc:452
 void ad_GrappleHook_Thinking (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Thinking);
+	QCPP_FN (ad_GrappleHook_Thinking);
 	glm::vec3 v0;
 	if ((self->enemy != G->world) && (float)((int)E (self->enemy)->ad_estate & (int)qk::ad_ESTATE_BLOCK))
 	{
@@ -703,8 +692,7 @@ void ad_GrappleHook_Thinking (Ent self)
 // ad/ad_client_ghook.qc:475
 void ad_GrappleHook_Touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Touch);
+	QCPP_FN (ad_GrappleHook_Touch);
 	if (qc::ad_check_skycontent (game::self (), E (G->self)->origin) != 0.0f)
 	{
 		qc::ad_GrappleHook_Reset (G->self);
@@ -805,8 +793,7 @@ void ad_GrappleHook_Touch ()
 // ad/ad_client_ghook.qc:604
 void ad_W_FireGrapple (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_W_FireGrapple);
+	QCPP_FN (ad_W_FireGrapple);
 	glm::vec3 ad_dir, ad_dirangles;
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
@@ -911,8 +898,7 @@ void ad_W_FireGrapple (Ent self)
 // ad/ad_client_ghook.qc:762
 void ad_GrappleHook_Client (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_GrappleHook_Client);
+	QCPP_FN (ad_GrappleHook_Client);
 	float ad_chainlen, ad_f1;
 	glm::vec3 ad_playervec, ad_chainvec, ad_chainnorm, ad_newvel, ad_boostsidevec, v0;
 	if (!QI ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK)))
@@ -1122,8 +1108,7 @@ void ad_GrappleHook_Client (Ent self)
 // ad/ad_client_ghook.qc:1002
 void ad_func_ghook_impact (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_part_qty)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_impact);
+	QCPP_FN (ad_func_ghook_impact);
 	float ad_loop_count = 0.0f;
 	float ad_part_col = 4.0f;
 	while (frame.turn () && (ad_loop_count < 4.0f))
@@ -1136,8 +1121,7 @@ void ad_func_ghook_impact (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_part_qty
 // ad/ad_client_ghook.qc:1014
 float ad_func_ghook_count ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_count);
+	QCPP_FN (ad_func_ghook_count);
 	float ad_hookcount = 0.0f;
 	int ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
 	while (frame.turn () && ad_funcent)
@@ -1154,8 +1138,7 @@ float ad_func_ghook_count ()
 // ad/ad_client_ghook.qc:1033
 void ad_func_ghook_bbox (float ad_switchbbox)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_bbox);
+	QCPP_FN (ad_func_ghook_bbox);
 	int ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
 	while (frame.turn () && ad_funcent)
 	{
@@ -1188,8 +1171,7 @@ void ad_func_ghook_bbox (float ad_switchbbox)
 // ad/ad_client_ghook.qc:1065
 void ad_func_ghook_trigger (Ent ad_targ, Ent ad_cltarg, float ad_trigtype)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_trigger);
+	QCPP_FN (ad_func_ghook_trigger);
 	if (E (ad_targ)->ad_classtype != qk::ad_CT_FUNCHOOK)
 	{
 		return;
@@ -1239,8 +1221,7 @@ void ad_func_ghook_trigger (Ent ad_targ, Ent ad_cltarg, float ad_trigtype)
 // ad/ad_client_ghook.qc:1095
 void ad_func_ghook_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_touch);
+	QCPP_FN (ad_func_ghook_touch);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -1269,8 +1250,7 @@ void ad_func_ghook_touch ()
 // ad/ad_client_ghook.qc:1111
 void ad_func_ghook_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_think);
+	QCPP_FN (ad_func_ghook_think);
 	if (self->ad_estate == qk::ad_ESTATE_BLOCK)
 	{
 		return;
@@ -1287,8 +1267,7 @@ void ad_func_ghook_think (Ent self)
 // ad/ad_client_ghook.qc:1122
 void ad_func_ghook_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_setup);
+	QCPP_FN (ad_func_ghook_setup);
 	if (qc::ad_check_nightmare (self) == 1.0f)
 	{
 		return;
@@ -1326,8 +1305,7 @@ void ad_func_ghook_setup (Ent self)
 // ad/ad_client_ghook.qc:1149
 void ad_func_ghook_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_on);
+	QCPP_FN (ad_func_ghook_on);
 	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	if ((float)((int)self->spawnflags & (int)qk::ad_FUNC_GHOOKSOLID) != 0.0f)
@@ -1359,8 +1337,7 @@ void ad_func_ghook_on (Ent self)
 // ad/ad_client_ghook.qc:1187
 void ad_func_ghook_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_ghook_off);
+	QCPP_FN (ad_func_ghook_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -1370,8 +1347,7 @@ void ad_func_ghook_off (Ent self)
 // ad/ad_client_ghook.qc:1197
 void ad_func_grapplehook ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_grapplehook);
+	QCPP_FN (ad_func_grapplehook);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{

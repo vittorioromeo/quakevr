@@ -90,7 +90,6 @@ constexpr game::StrImm vr_timescale {53366}; // "vr_timescale"
 constexpr game::StrImm yes {58128}; // "yes"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -102,8 +101,7 @@ namespace qc
 // vr_armedgrunt_strike_test.qc:34
 Str VR_AGST_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Name);
+	QCPP_FN (VR_AGST_Name);
 	if (c == 0.0f)
 	{
 		return qstr::fist_on_its_barrel_unaware;
@@ -166,8 +164,7 @@ Str VR_AGST_Name (float c)
 // vr_armedgrunt_strike_test.qc:54
 void VR_AGST_Hold (Ent g_, float state)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Hold);
+	QCPP_FN (VR_AGST_Hold);
 	float ternary_77502, ternary_77503;
 	int ternary;
 	g_.set (&qfields::think, game::Fn (fnum::SUB_Null));
@@ -210,8 +207,7 @@ void VR_AGST_Hold (Ent g_, float state)
 // vr_armedgrunt_strike_test.qc:73
 void VR_AGST_Blow ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Blow);
+	QCPP_FN (VR_AGST_Blow);
 	float n = F (OFS_PARM4);
 	float sp = F (OFS_PARM6);
 	float closed = F (OFS_PARM7);
@@ -259,8 +255,7 @@ void VR_AGST_Blow ()
 // vr_armedgrunt_strike_test.qc:107
 float VR_AGST_Melee (Ent g_, glm::vec3 at, glm::vec3 dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Melee);
+	QCPP_FN (VR_AGST_Melee);
 	int p = G->vr_agt_player.ofs ();
 	float mult = qc::VR_Melee_Positional (g_, at, dir);
 	G->vr_agpt2_expect = qc::VR_Melee_CapDamage (20.0f * mult, mult);
@@ -277,8 +272,7 @@ float VR_AGST_Melee (Ent g_, glm::vec3 at, glm::vec3 dir)
 // vr_armedgrunt_strike_test.qc:122
 void VR_AGST_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_End);
+	QCPP_FN (VR_AGST_End);
 	int p = G->vr_agt_player.ofs ();
 	// (a tunable: set by `tune`)
 	bi::localcmd (bi::sprintf (qstr::tune_vr_agrunt_strike_beat_g, G->vr_agst_keep_beat));
@@ -295,8 +289,7 @@ void VR_AGST_End ()
 // vr_armedgrunt_strike_test.qc:137
 void VR_AGST_Strike (Ent g_, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Strike);
+	QCPP_FN (VR_AGST_Strike);
 	float t91, t92;
 	float alone, hs, h0, kept, t0, t1, t2_77585;
 	int t, t2;
@@ -530,8 +523,7 @@ void VR_AGST_Strike (Ent g_, float c)
 // vr_armedgrunt_strike_test.qc:309
 void VR_AGST_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Frame);
+	QCPP_FN (VR_AGST_Frame);
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
 	if (G->vr_agt_step == 0.0f)

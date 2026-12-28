@@ -93,7 +93,6 @@ constexpr game::StrImm with_message {75991}; // " with message "
 constexpr game::StrImm z {55421}; // "z"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -104,8 +103,7 @@ namespace qc
 // copper/cu_lights.qc:100
 Str cu_GetLightStyle (float cu_st)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GetLightStyle);
+	QCPP_FN (cu_GetLightStyle);
 	if (cu_st == 1.0f)
 	{
 		return Str (G->cu_light1);
@@ -160,8 +158,7 @@ Str cu_GetLightStyle (float cu_st)
 // copper/cu_lights.qc:126
 void cu_InitLightStyles ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_InitLightStyles);
+	QCPP_FN (cu_InitLightStyles);
 	bi::lightstyle (0.0f, Str (G->cu_light0));
 	bi::lightstyle (1.0f, Str (G->cu_light1));
 	bi::lightstyle (2.0f, Str (G->cu_light2));
@@ -179,8 +176,7 @@ void cu_InitLightStyles ()
 // copper/cu_lights.qc:152
 void cu_light_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_use);
+	QCPP_FN (cu_light_use);
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		if (QI (QCPP_SNE (self->message, G->cu_string_null)))
@@ -202,8 +198,7 @@ void cu_light_use (Ent self)
 // copper/cu_lights.qc:172
 void cu_bmodel_lightstyle (Ent cu_b, float cu_opacity)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bmodel_lightstyle);
+	QCPP_FN (cu_bmodel_lightstyle);
 	if (G->cu_sandyMadeThis != 0.0f)
 	{
 		return;
@@ -240,8 +235,7 @@ void cu_bmodel_lightstyle (Ent cu_b, float cu_opacity)
 // copper/cu_lights.qc:204
 Str cu_light_str (float cu_f)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_str);
+	QCPP_FN (cu_light_str);
 	float cu_bright = qbi::floor ((cu_f * 12.0f) + 0.5f);
 	if (cu_bright <= 0.0f)
 	{
@@ -301,8 +295,7 @@ Str cu_light_str (float cu_f)
 // copper/cu_lights.qc:226
 void cu_light_inc_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_inc_use);
+	QCPP_FN (cu_light_inc_use);
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		if (self->cu_cnt == self->count)
@@ -326,8 +319,7 @@ void cu_light_inc_use (Ent self)
 // copper/cu_lights.qc:242
 void cu_light_message (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_message);
+	QCPP_FN (cu_light_message);
 	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
 	{
 		if (self->cu_oldstyle > 11.0f)
@@ -351,8 +343,7 @@ void cu_light_message (Ent self)
 // copper/cu_lights.qc:255
 void cu_light_oldstyle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_oldstyle);
+	QCPP_FN (cu_light_oldstyle);
 	if (self->style >= 32.0f)
 	{
 		if (self->count > 0.0f)
@@ -419,8 +410,7 @@ Keys:
 // copper/cu_lights.qc:322
 void cu_light (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light);
+	QCPP_FN (cu_light);
 	qc::cu_light_message (self);
 	if (QCPP_SEQ (self->targetname, G->cu_string_null) && !self->impulse)
 	{
@@ -470,8 +460,7 @@ Keys:
 // copper/cu_lights.qc:377
 void cu_light_fluoro (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_fluoro);
+	QCPP_FN (cu_light_fluoro);
 	if (self->style >= 32.0f)
 	{
 		self.set (&qfields::use, game::Fn (fnum::cu_light_use));
@@ -524,8 +513,7 @@ Keys:
 // copper/cu_lights.qc:428
 void cu_light_fluorospark (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_fluorospark);
+	QCPP_FN (cu_light_fluorospark);
 	if (!QI (self->style))
 	{
 		self.set (&qfields::style, 10.0f);
@@ -570,8 +558,7 @@ Keys:
 // copper/cu_lights.qc:473
 void cu_light_globe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_globe);
+	QCPP_FN (cu_light_globe);
 	bi::precache_model (qstr::progs_s_light_spr);
 	bi::setmodel (self, qstr::progs_s_light_spr);
 	bi::makestatic (self);
@@ -580,8 +567,7 @@ void cu_light_globe (Ent self)
 // copper/cu_lights.qc:480
 void cu_FireAmbient (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_FireAmbient);
+	QCPP_FN (cu_FireAmbient);
 	// silent spawnflag
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
@@ -635,8 +621,7 @@ Keys:
 // copper/cu_lights.qc:533
 void cu_light_torch_small_walltorch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_torch_small_walltorch);
+	QCPP_FN (cu_light_torch_small_walltorch);
 	I (OFS_PARM0) = qstr::progs_flame_mdl.id ();
 	QCPP_BUILTIN (807872, 1, 19); // precache_model
 	I (OFS_PARM0) = self.ofs ();
@@ -691,8 +676,7 @@ Keys:
 // copper/cu_lights.qc:586
 void cu_light_flame_large_yellow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_flame_large_yellow);
+	QCPP_FN (cu_light_flame_large_yellow);
 	bi::precache_model (qstr::progs_flame2_mdl);
 	bi::setmodel (self, qstr::progs_flame2_mdl);
 	self.set (&qfields::frame, 1.0f);
@@ -744,8 +728,7 @@ Keys:
 // copper/cu_lights.qc:640
 void cu_light_flame_small_yellow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_flame_small_yellow);
+	QCPP_FN (cu_light_flame_small_yellow);
 	I (OFS_PARM0) = qstr::progs_flame2_mdl.id ();
 	QCPP_BUILTIN (807892, 1, 19); // precache_model
 	I (OFS_PARM0) = self.ofs ();
@@ -762,16 +745,14 @@ Same as light_flame_small_yellow. Use that one.
 // copper/cu_lights.qc:655
 void cu_light_flame_small_white ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_flame_small_white);
+	QCPP_FN (cu_light_flame_small_white);
 	QCPP_CALL (807900, 0, game::entrySelf<qc::cu_light_flame_small_yellow>);
 }
 
 // copper/cu_lights.qc:662
 void cu_light_candle_bob (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_bob);
+	QCPP_FN (cu_light_candle_bob);
 	QSETV (OFS_RETURN, qc::cu_func_bobbing_pos (self, (G->time / self->speed) + self->delay));
 	self.set (&qfields::dest, QV (OFS_RETURN));
 	glm::vec3 v0 = (self->dest - self->origin) * (1.0f / self->cu_length);
@@ -782,8 +763,7 @@ void cu_light_candle_bob (Ent self)
 // copper/cu_lights.qc:669
 float cu_light_candle_check_bob (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_check_bob);
+	QCPP_FN (cu_light_candle_check_bob);
 	if (!QI ((float)((int)self->spawnflags & (int)4.0f)))
 	{
 		return 0.0f;
@@ -824,8 +804,7 @@ float cu_light_candle_check_bob (Ent self)
 // copper/cu_lights.qc:705
 void cu_light_candle_group_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_group_off);
+	QCPP_FN (cu_light_candle_group_off);
 	int cu_c;
 	cu_c = self.ofs ();
 	do
@@ -840,8 +819,7 @@ void cu_light_candle_group_off (Ent self)
 // copper/cu_lights.qc:715
 void cu_light_candle_group_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_group_on);
+	QCPP_FN (cu_light_candle_group_on);
 	int cu_c;
 	cu_c = self.ofs ();
 	do
@@ -855,8 +833,7 @@ void cu_light_candle_group_on (Ent self)
 // copper/cu_lights.qc:725
 void cu_light_candle_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_use);
+	QCPP_FN (cu_light_candle_use);
 	qc::cu_light_use (self);
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
@@ -869,8 +846,7 @@ void cu_light_candle_use (Ent self)
 // copper/cu_lights.qc:737
 void cu_light_candle_group (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle_group);
+	QCPP_FN (cu_light_candle_group);
 	int cu_c, cu_clast, cu_oh;
 	if (!self->cu_buddy)
 	{
@@ -909,8 +885,7 @@ if FLOATING, will automatically become a gentle func_bobbing:
 // copper/cu_lights.qc:799
 void cu_light_candle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_light_candle);
+	QCPP_FN (cu_light_candle);
 	float t0;
 	if (!QI (self->cu_width))
 	{
@@ -977,8 +952,7 @@ void cu_light_candle (Ent self)
 // copper/cu_lights.qc:844
 Str cu_target_lightstyle_next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lightstyle_next);
+	QCPP_FN (cu_target_lightstyle_next);
 	int cu_tls;
 	if (self->owner)
 	{
@@ -1059,8 +1033,7 @@ Str cu_target_lightstyle_next (Ent self)
 // copper/cu_lights.qc:898
 void cu_lightstyle_switch (Ent cu_l, Str cu_st)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_lightstyle_switch);
+	QCPP_FN (cu_lightstyle_switch);
 	if (E (cu_l)->style != 0.0f)
 	{
 		bi::lightstyle (E (cu_l)->style, cu_st);
@@ -1074,8 +1047,7 @@ void cu_lightstyle_switch (Ent cu_l, Str cu_st)
 // copper/cu_lights.qc:906
 void cu_target_lightstyle_go (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lightstyle_go);
+	QCPP_FN (cu_target_lightstyle_go);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_st, t0;
 	int cu_l = I (77428); // (read before written on a path: the VM's slot)
@@ -1180,8 +1152,7 @@ void cu_target_lightstyle_go (Ent self)
 // copper/cu_lights.qc:979
 void cu_target_lightstyle_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lightstyle_use);
+	QCPP_FN (cu_target_lightstyle_use);
 	if (self->delay != 0.0f)
 	{
 		int cu_tls = bi::spawn ().ofs ();
@@ -1221,8 +1192,7 @@ START_ON: fire itself once when the map starts regardless of targetname
 // copper/cu_lights.qc:1042
 void cu_target_lightstyle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_lightstyle);
+	QCPP_FN (cu_target_lightstyle);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

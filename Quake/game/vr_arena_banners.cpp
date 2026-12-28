@@ -33,7 +33,6 @@ constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm info_arena_banner {72402}; // "info_arena_banner"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -44,8 +43,7 @@ namespace qc
 // vr_arena_banners.qc:39
 float VR_ARENA_BannerSeconds ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_BannerSeconds);
+	QCPP_FN (VR_ARENA_BannerSeconds);
 	float ternary;
 	if (G->ar_run_at <= 0.0f)
 	{
@@ -65,8 +63,7 @@ float VR_ARENA_BannerSeconds ()
 // vr_arena_banners.qc:46
 float VR_ARENA_BannerShow ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_BannerShow);
+	QCPP_FN (VR_ARENA_BannerShow);
 	float ternary;
 	// if(ar_down) { return AR_BANNER_SHOW_FELL; }
 	if (G->ar_down != 0.0f)
@@ -96,8 +93,7 @@ float VR_ARENA_BannerShow ()
 // vr_arena_banners.qc:56
 float VR_ARENA_BannerValue (float xShow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_BannerValue);
+	QCPP_FN (VR_ARENA_BannerValue);
 	// if(xShow == AR_BANNER_SHOW_FOES) { return ar_foes_left; }
 	if (xShow == 0.0f)
 	{
@@ -123,8 +119,7 @@ float VR_ARENA_BannerValue (float xShow)
 // vr_arena_banners.qc:67
 Str VR_ARENA_BannerText ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_BannerText);
+	QCPP_FN (VR_ARENA_BannerText);
 	float show = qc::VR_ARENA_BannerShow ();
 	float ternary = G->ar_wave > 0.0f && qc::VR_ARENA_IsBossWave (G->ar_wave) ? 1.0f : 0.0f;
 	float t0 = qc::VR_ARENA_BannerValue (show);
@@ -135,8 +130,7 @@ Str VR_ARENA_BannerText ()
 // vr_arena_banners.qc:75
 void VR_ARENA_BannerFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_BannerFrame);
+	QCPP_FN (VR_ARENA_BannerFrame);
 	int ternary_77505;
 	if (G->ar_banner_n <= 0.0f)
 	{
@@ -197,8 +191,7 @@ running here it does nothing.
 // vr_arena_banners.qc:115
 void info_arena_banner (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_arena_banner);
+	QCPP_FN (info_arena_banner);
 	float ternary;
 	if (!G->ar_mgr)
 	{

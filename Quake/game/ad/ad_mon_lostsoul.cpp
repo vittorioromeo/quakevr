@@ -81,7 +81,6 @@ constexpr game::StrImm progs_mon_lostsoul_mdl {69258}; // "progs/mon_lostsoul.md
 constexpr game::StrImm was_found_by_a_lost_soul {69262}; // " was found by a Lost Soul\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -91,8 +90,7 @@ namespace qc
 // ad/ad_mon_lostsoul.qc:66
 void ad_lost_update (Ent self, float ad_fstate)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_update);
+	QCPP_FN (ad_lost_update);
 	float t1;
 	float t0;
 	if (self->health < 1.0f)
@@ -335,8 +333,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 // ad/ad_mon_lostsoul.qc:230
 void ad_lost_flymode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_flymode);
+	QCPP_FN (ad_lost_flymode);
 	// Reset just in case
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// Turn body into projectile
@@ -347,8 +344,7 @@ void ad_lost_flymode (Ent self)
 // ad/ad_mon_lostsoul.qc:239
 void ad_lost_stepmode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_stepmode);
+	QCPP_FN (ad_lost_stepmode);
 	// Back to regular movement
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// Cancel any rotation velocity
@@ -381,8 +377,7 @@ static void ad_lost_stand1_act (Ent)
 // ad/ad_mon_lostsoul.qc:257
 void ad_lost_guard1 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_guard1);
+	QCPP_FN (ad_lost_guard1);
 	game::self ().set (&qfields::state, qk::ad_LOST_STATE_GUARD);
 	game::playFrame (game::Fn (fnum::ad_lost_stand1));
 }
@@ -416,8 +411,7 @@ static void ad_lost_run1_act (Ent)
 // ad/ad_mon_lostsoul.qc:276
 void ad_lost_charge_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_charge_touch);
+	QCPP_FN (ad_lost_charge_touch);
 	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	game::self ().set (&qfields::think, E (G->self)->ad_th_run);
 	if ((E (G->self)->ad_classtype != E (G->other)->ad_classtype) && E (G->other)->takedamage)
@@ -438,8 +432,7 @@ void ad_lost_charge_touch ()
 // ad/ad_mon_lostsoul.qc:298
 void ad_lost_charge1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_charge1);
+	QCPP_FN (ad_lost_charge1);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::lostsoul_charge_wav, 1.0f, qk::ATTN_NORM);
 	// reset start of animation block
 	self.set (&qfields::count, 0.0f);
@@ -475,8 +468,7 @@ void ad_lost_charge1 (Ent self)
 // ad/ad_mon_lostsoul.qc:322
 void ad_lost_charge2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_charge2);
+	QCPP_FN (ad_lost_charge2);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -503,8 +495,7 @@ void ad_lost_charge2 (Ent self)
 // ad/ad_mon_lostsoul.qc:343
 void ad_lost_bite ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_bite);
+	QCPP_FN (ad_lost_bite);
 	int ad_enemy_targ = qc::ad_SUB_entEnemyTarget (game::self ()).ofs ();
 	if (!ad_enemy_targ)
 	{
@@ -546,8 +537,7 @@ void ad_lost_bite ()
 // ad/ad_mon_lostsoul.qc:374
 void ad_lost_melee2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_melee2);
+	QCPP_FN (ad_lost_melee2);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -574,8 +564,7 @@ void ad_lost_melee2 ()
 // ad/ad_mon_lostsoul.qc:398
 void ad_lost_melee1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_melee1);
+	QCPP_FN (ad_lost_melee1);
 	// reset start of animation block
 	self.set (&qfields::count, 0.0f);
 	// Reset bite frame counter
@@ -591,8 +580,7 @@ void ad_lost_melee1 (Ent self)
 // ad/ad_mon_lostsoul.qc:411
 void ad_lost_growangle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_growangle);
+	QCPP_FN (ad_lost_growangle);
 	QSETF (self, fld::angles_y, 576005, self->angles.y + self->lefty);
 }
 
@@ -630,8 +618,7 @@ static void ad_lost_grow10_act (Ent self)
 // ad/ad_mon_lostsoul.qc:457
 void ad_lost_grow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_grow);
+	QCPP_FN (ad_lost_grow);
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
@@ -651,8 +638,7 @@ void ad_lost_grow (Ent self)
 // ad/ad_mon_lostsoul.qc:471
 void ad_lost_inpain (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_inpain);
+	QCPP_FN (ad_lost_inpain);
 	qc::ad_lost_update (self, self->ad_attack_rage);
 	self.set (&qfields::ad_inpain, self->ad_inpain + 1.0f);
 	if (self->ad_inpain >= 5.0f)
@@ -669,8 +655,7 @@ void ad_lost_inpain (Ent self)
 // ad/ad_mon_lostsoul.qc:484
 void ad_lost_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_pain);
+	QCPP_FN (ad_lost_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->state != qk::ad_LOST_STATE_PAIN)
 	{
@@ -721,8 +706,7 @@ static void ad_lost_die2_act (Ent)
 // ad/ad_mon_lostsoul.qc:520
 void ad_lost_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_lost_die);
+	QCPP_FN (ad_lost_die);
 	qc::ad_monster_death_precheck ();
 	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_FLY));
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -732,8 +716,7 @@ void ad_lost_die ()
 // ad/ad_mon_lostsoul.qc:535
 void ad_monster_lostsoul ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_lostsoul);
+	QCPP_FN (ad_monster_lostsoul);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -761,8 +744,7 @@ void ad_monster_lostsoul ()
 // ad/ad_mon_lostsoul.qc:559
 void ad_monster_skullwizminion ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_skullwizminion);
+	QCPP_FN (ad_monster_skullwizminion);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_classtype, qk::ad_CT_CACHELOSTSOUL);
 	qc::ad_monster_lostsoul ();
@@ -771,8 +753,7 @@ void ad_monster_skullwizminion ()
 // ad/ad_mon_lostsoul.qc:566
 void ad_setup_lostsoul ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_lostsoul);
+	QCPP_FN (ad_setup_lostsoul);
 	const Ent self = game::self ();
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -860,8 +841,7 @@ void ad_setup_lostsoul ()
 // ad/ad_mon_lostsoul.qc:631
 void ad_minion_lostsoul (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minion_lostsoul);
+	QCPP_FN (ad_minion_lostsoul);
 	if (qc::ad_entity_pcontent (game::self (), ad_minion_org) != 0.0f)
 	{
 		return;

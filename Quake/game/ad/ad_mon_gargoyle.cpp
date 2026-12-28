@@ -153,7 +153,6 @@ constexpr game::StrImm statue_idle2_wav {68720}; // "statue/idle2.wav"
 constexpr game::StrImm was_burned_by_a_gargoyle_nl {69186}; // " was burned by a Gargoyle\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -164,8 +163,7 @@ namespace qc
 // ad/ad_mon_gargoyle.qc:53
 void ad_gargoylewings (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoylewings);
+	QCPP_FN (ad_gargoylewings);
 	qc::sound (self, qk::CHAN_ITEM, qstr::gargoyle_wings1_wav, 1.0f, qk::ATTN_IDLE);
 }
 
@@ -199,8 +197,7 @@ static void ad_garg_run1_act (Ent)
 // ad/ad_mon_gargoyle.qc:104
 void ad_garg_fbthrow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fbthrow);
+	QCPP_FN (ad_garg_fbthrow);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_garg_fbthrow), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -217,8 +214,7 @@ void ad_garg_fbthrow (Ent self)
 // ad/ad_mon_gargoyle.qc:119
 void ad_garg_fbfinish (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fbfinish);
+	QCPP_FN (ad_garg_fbfinish);
 	bi::setmodel (self->ad_attachment, qstr::empty);
 	self->ad_attachment.set (&qfields::state, qk::ad_STATE_OFF);
 }
@@ -226,8 +222,7 @@ void ad_garg_fbfinish (Ent self)
 // ad/ad_mon_gargoyle.qc:126
 void ad_garg_fbupdate (Ent self, float ad_fbframe, glm::vec3 ad_fbofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_fbupdate);
+	QCPP_FN (ad_garg_fbupdate);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -291,8 +286,7 @@ static void ad_garg_fire10_act (Ent self)
 // ad/ad_mon_gargoyle.qc:209
 void ad_gargoyle_wakeup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_wakeup);
+	QCPP_FN (ad_gargoyle_wakeup);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -321,8 +315,7 @@ void ad_gargoyle_wakeup (Ent self)
 // ad/ad_mon_gargoyle.qc:237
 void ad_gargoyle_statue (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_statue);
+	QCPP_FN (ad_gargoyle_statue);
 	if (qbi::random () < qk::ad_MON_IDLE_SOUND)
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->ad_idle_sound, 1.0f, qk::ATTN_NORM);
@@ -334,8 +327,7 @@ void ad_gargoyle_statue (Ent self)
 // ad/ad_mon_gargoyle.qc:247
 void ad_gargoyle_growangle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_growangle);
+	QCPP_FN (ad_gargoyle_growangle);
 	QSETF (self, fld::angles_y, 567601, self->angles.y + self->lefty);
 }
 
@@ -361,8 +353,7 @@ static void ad_gargoyle_grow10_act (Ent self)
 // ad/ad_mon_gargoyle.qc:279
 void ad_gargoyle_grow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gargoyle_grow);
+	QCPP_FN (ad_gargoyle_grow);
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
@@ -381,8 +372,7 @@ void ad_gargoyle_grow (Ent self)
 // ad/ad_mon_gargoyle.qc:299
 void ad_garg_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_pain);
+	QCPP_FN (ad_garg_pain);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GARGOYLE_PERCH) != 0.0f)
 	{
 		qc::ad_gargoyle_wakeup (self);
@@ -417,8 +407,7 @@ void ad_garg_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_gargoyle.qc:335
 void ad_garg_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_garg_die);
+	QCPP_FN (ad_garg_die);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
 	{
 		return;
@@ -477,8 +466,7 @@ void ad_garg_die ()
 // ad/ad_mon_gargoyle.qc:392
 void ad_monster_gargoyle ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_gargoyle);
+	QCPP_FN (ad_monster_gargoyle);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -537,8 +525,7 @@ void ad_monster_gargoyle ()
 // ad/ad_mon_gargoyle.qc:443
 void ad_monster_minotaurminion ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_minotaurminion);
+	QCPP_FN (ad_monster_minotaurminion);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_classtype, qk::ad_CT_CACHEGARGOYLE);
 	// Cache poison stuff for minotaur spawns
@@ -549,8 +536,7 @@ void ad_monster_minotaurminion ()
 // ad/ad_mon_gargoyle.qc:451
 void ad_setup_gargoyle ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_gargoyle);
+	QCPP_FN (ad_setup_gargoyle);
 	const Ent self = game::self ();
 	if (qbi::random () < 0.5f)
 	{
@@ -672,8 +658,7 @@ void ad_setup_gargoyle ()
 // ad/ad_mon_gargoyle.qc:540
 void ad_minion_gargoyle (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minion_gargoyle);
+	QCPP_FN (ad_minion_gargoyle);
 	const Ent self = game::self ();
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{

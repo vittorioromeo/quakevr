@@ -24,7 +24,6 @@ constexpr game::StrImm misc_rope_segment {55458}; // "misc_rope_segment"
 constexpr game::StrImm vr_pole {53487}; // "vr_pole" (sysprefs2)
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -35,8 +34,7 @@ namespace qc
 // vr_mg_rope.qc:25
 float MG_misc_rope_spawn_models (Ent self, float cnt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_rope_spawn_models);
+	QCPP_FN (MG_misc_rope_spawn_models);
 	int e;
 	if (cnt < 0.0f)
 	{
@@ -81,8 +79,7 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 // vr_mg_rope.qc:60
 void MG_misc_rope_tick (Ent self, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_rope_tick);
+	QCPP_FN (MG_misc_rope_tick);
 	bi::traceline (self->oldorigin, self->oldorigin + qk::tdist, 1.0f, self);
 	glm::vec3 top_pos = G->trace_endpos;
 	bi::traceline (self->oldorigin, self->oldorigin - qk::tdist, 1.0f, self);
@@ -109,8 +106,7 @@ void MG_misc_rope_tick (Ent self, float)
 // vr_mg_rope.qc:91
 void misc_rope (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::misc_rope);
+	QCPP_FN (misc_rope);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;

@@ -103,7 +103,6 @@ constexpr game::StrImm vr_systems_test {53264}; // "vr_systems_test"
 constexpr game::StrImm vr_wounds_wet_time {53424}; // "vr_wounds_wet_time"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -115,8 +114,7 @@ namespace qc
 // vr_systems_test.qc:10
 void VR_SysTest_MatLine (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SysTest_MatLine);
+	QCPP_FN (VR_SysTest_MatLine);
 	float m = qc::VR_MaterialOf (e);
 	float t90 = qc::VR_Material_Fleshy (m);
 	bi::dprint (
@@ -130,8 +128,7 @@ void VR_SysTest_MatLine (Ent e)
 // vr_systems_test.qc:18
 void VR_SysTest_MatDump ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SysTest_MatDump);
+	QCPP_FN (VR_SysTest_MatDump);
 	float n = 0.0f;
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
@@ -149,8 +146,7 @@ void VR_SysTest_MatDump ()
 // vr_systems_test.qc:56
 glm::vec3 VR_ST_At (float xAhead, float xLeft, float xUp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_At);
+	QCPP_FN (VR_ST_At);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	glm::vec3 v0 = E (p)->origin + (G->v_forward * xAhead);
@@ -161,8 +157,7 @@ glm::vec3 VR_ST_At (float xAhead, float xLeft, float xUp)
 // vr_systems_test.qc:63
 Ent VR_ST_Make (game::Fn xSpawn, Str xClass, glm::vec3 xAt, float xFlags)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_Make);
+	QCPP_FN (VR_ST_Make);
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, xClass);
 	Ent (e).set (&qfields::spawnflags, xFlags);
@@ -177,8 +172,7 @@ Ent VR_ST_Make (game::Fn xSpawn, Str xClass, glm::vec3 xAt, float xFlags)
 // vr_systems_test.qc:77
 Ent VR_ST_Grunt (glm::vec3 xAt, float xFreeze)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_Grunt);
+	QCPP_FN (VR_ST_Grunt);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int oself = G->self.ofs ();
 	G->self = Ent (bi::spawn ().ofs ());
@@ -207,8 +201,7 @@ Ent VR_ST_Grunt (glm::vec3 xAt, float xFreeze)
 // vr_systems_test.qc:101
 void VR_ST_End (float xOk, Str xWhy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_End);
+	QCPP_FN (VR_ST_End);
 	bi::sprintf (qstr::g_s, G->vr_st_case, xWhy);
 	qc::VR_Test_Check (xOk, Str (QI (F (OFS_RETURN))));
 	G->vr_st_case = 0.0f;
@@ -218,8 +211,7 @@ void VR_ST_End (float xOk, Str xWhy)
 // vr_systems_test.qc:107
 void VR_ST_Next (float xStep)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_Next);
+	QCPP_FN (VR_ST_Next);
 	// void(float xStep) VR_ST_Next = { vr_st_step = xStep; vr_st_t0 = time; };
 	G->vr_st_step = xStep;
 	G->vr_st_t0 = G->time;
@@ -228,8 +220,7 @@ void VR_ST_Next (float xStep)
 // vr_systems_test.qc:110
 void VR_ST_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ST_Run);
+	QCPP_FN (VR_ST_Run);
 	float t0;
 	int t1 = I (83932); // (read before written on a path: the VM's slot)
 	[[maybe_unused]] glm::vec3 mid;
@@ -717,8 +708,7 @@ void VR_ST_Run ()
 // vr_systems_test.qc:434
 void VR_SysTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SysTest_Frame);
+	QCPP_FN (VR_SysTest_Frame);
 	if (G->vr_st_case != 0.0f)
 	{
 		qc::VR_ST_Run ();

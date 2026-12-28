@@ -45,7 +45,6 @@ constexpr game::StrImm progs_vr_fueltank_mdl_7 {70618}; // "progs/vr_fueltank.md
 constexpr game::StrImm vr_fueltank_worn {55117}; // "vr_fueltank_worn"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -56,8 +55,7 @@ namespace qc
 // vr_adtankworn.qc:28
 void VR_FuelTank_WornAlert (Ent m, Ent xBy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_WornAlert);
+	QCPP_FN (VR_FuelTank_WornAlert);
 	if ((!(float)((int)E (m)->flags & (int)qk::FL_MONSTER) || (E (m)->health <= 0.0f) || QCPP_ENOT (xBy) ||
 	     (xBy == m) || (xBy == E (m)->enemy)) ||
 	    E (m)->charmer == xBy)
@@ -72,8 +70,7 @@ void VR_FuelTank_WornAlert (Ent m, Ent xBy)
 // vr_adtankworn.qc:39
 void VR_FuelTank_WornPain (Ent attacker, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_WornPain);
+	QCPP_FN (VR_FuelTank_WornPain);
 	const Ent self = game::self ();
 	qc::VR_FuelTank_Pain (self, attacker, damage);
 	qc::VR_FuelTank_WornAlert (self->owner, attacker);
@@ -82,8 +79,7 @@ void VR_FuelTank_WornPain (Ent attacker, float damage)
 // vr_adtankworn.qc:45
 void VR_FuelTank_WornThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_WornThink);
+	QCPP_FN (VR_FuelTank_WornThink);
 	int m = E (G->self)->owner.ofs ();
 	if (QCPP_ENOT (qc::VR_FuelTank_WornGun (G->self)) || (E (m)->health <= 0.0f) ||
 	    !qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn))
@@ -109,8 +105,7 @@ void VR_FuelTank_WornThink ()
 // vr_adtankworn.qc:69 (agpose: the engine's place on its chest bone as its body is drawn: qvr::adtank::wornPlace)
 void VR_FuelTank_WornPlace (Ent t, Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_WornPlace);
+	QCPP_FN (VR_FuelTank_WornPlace);
 	// (the pack its own entity since enfpack: the tank on it, not in it)
 	const Ent pk = E (m)->vr_wp_pack;
 	const bool packed = pk.bits () && E (pk)->vr_wp_state == 1.0f && !E (pk)->vr_wp_baked; // (VR_WP_WORN)
@@ -129,8 +124,7 @@ void VR_FuelTank_WornPlace (Ent t, Ent m)
 // vr_adtankworn.qc:98
 Ent VR_FuelTank_WornMake (Ent p, Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_WornMake);
+	QCPP_FN (VR_FuelTank_WornMake);
 	int ternary;
 	int t = bi::spawn ().ofs ();
 	Ent (t).set (&qfields::classname, qstr::vr_fueltank_worn);
@@ -179,8 +173,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 // vr_adtankworn.qc:134
 void VR_FuelTank_Wear (Ent xProp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_Wear);
+	QCPP_FN (VR_FuelTank_Wear);
 	int m = E (xProp)->owner.ofs ();
 	if (!qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn) || !qc::VR_FuelTank_Fuelled (E (xProp)->weapon) ||
 	    (float)((int)E (xProp)->weaponflags & (int)qk::QVR_WPNFLAG_TANK_BURST) || (E (m)->vr_ag_prop != xProp) ||
@@ -201,8 +194,7 @@ void VR_FuelTank_Wear (Ent xProp)
 // vr_adtankworn.qc:152
 Ent VR_FuelTank_TestWearer (Ent p, float xWid, float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_TestWearer);
+	QCPP_FN (VR_FuelTank_TestWearer);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	glm::vec3 fw = G->v_forward;
 	bi::traceline (E (p)->origin, E (p)->origin + (fw * xDist), 1.0f, p);
@@ -221,8 +213,7 @@ Ent VR_FuelTank_TestWearer (Ent p, float xWid, float xDist)
 // vr_adtankworn.qc:169
 Ent VR_FuelTank_TestWorn (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FuelTank_TestWorn);
+	QCPP_FN (VR_FuelTank_TestWorn);
 	float t1 = F (77503); // (read before written on a path: the VM's slot)
 	int best = G->world.ofs ();
 	int t = bi::find (G->world, fld::classname, qstr::vr_fueltank_worn).ofs ();

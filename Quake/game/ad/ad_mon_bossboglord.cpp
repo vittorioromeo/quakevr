@@ -151,7 +151,6 @@ constexpr game::StrImm was_obliterated_by_the_bog_lord {70135}; // " was obliter
 constexpr game::StrImm was_toasted_by_a_fire_shambler {70133}; // " was toasted by a Fire Shambler\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -162,8 +161,7 @@ namespace qc
 // ad/ad_mon_bossboglord.qc:79
 void ad_bogl_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bogl_create_attachment);
+	QCPP_FN (ad_bogl_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -190,8 +188,7 @@ void ad_bogl_create_attachment (Ent self)
 // ad/ad_mon_bossboglord.qc:104
 void ad_bogl_finish_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bogl_finish_attachment);
+	QCPP_FN (ad_bogl_finish_attachment);
 	if (self->ad_attachment)
 	{
 		bi::setmodel (self->ad_attachment, qstr::empty);
@@ -209,8 +206,7 @@ void ad_bogl_finish_attachment (Ent self)
 // ad/ad_mon_bossboglord.qc:112
 void ad_bogl_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bogl_remove_attachment);
+	QCPP_FN (ad_bogl_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
@@ -231,8 +227,7 @@ void ad_bogl_remove_attachment (Ent self)
 // ad/ad_mon_bossboglord.qc:131
 void ad_bogl_throwslime (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bogl_throwslime);
+	QCPP_FN (ad_bogl_throwslime);
 	qc::ad_bogl_finish_attachment (self);
 	if (!self->enemy)
 	{
@@ -265,8 +260,7 @@ void ad_bogl_throwslime (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 // ad/ad_mon_bossboglord.qc:162
 void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sbframe, float ad_chfeet)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bogl_slimeball);
+	QCPP_FN (ad_bogl_slimeball);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -394,8 +388,7 @@ static void ad_bogl_smash8_act (Ent self)
 // ad/ad_mon_bossboglord.qc:241
 void ad_bogl_lightning (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bogl_lightning);
+	QCPP_FN (ad_bogl_lightning);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -422,8 +415,7 @@ void ad_bogl_lightning (Ent self)
 // ad/ad_mon_bossboglord.qc:267
 void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sbframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bogl_casting);
+	QCPP_FN (ad_bogl_casting);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -537,8 +529,7 @@ static void ad_bogl_magic11_act (Ent self)
 // ad/ad_mon_bossboglord.qc:356
 void ad_bogl_tetherattack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bogl_tetherattack);
+	QCPP_FN (ad_bogl_tetherattack);
 	if (qbi::random () > 0.5f)
 	{
 		QCALLD (E (G->self)->ad_th_melee);
@@ -550,8 +541,7 @@ void ad_bogl_tetherattack ()
 // ad/ad_mon_bossboglord.qc:374
 void ad_bogl_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bogl_pain);
+	QCPP_FN (ad_bogl_pain);
 	qc::ad_bogl_finish_attachment (self);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
@@ -574,8 +564,7 @@ void ad_bogl_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_bossboglord.qc:407
 void ad_bogl_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_bogl_die);
+	QCPP_FN (ad_bogl_die);
 	qc::ad_bogl_finish_attachment (game::self ());
 	qc::ad_bogl_remove_attachment (game::self ());
 	qc::ad_monster_death_precheck ();
@@ -597,8 +586,7 @@ void ad_bogl_die ()
 // ad/ad_mon_bossboglord.qc:451
 void ad_monster_boglord ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_boglord);
+	QCPP_FN (ad_monster_boglord);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -777,8 +765,7 @@ void ad_monster_boglord ()
 // ad/ad_mon_bossboglord.qc:602
 void ad_monster_gug ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_gug);
+	QCPP_FN (ad_monster_gug);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_attack_rage, 0.800000012f);
 	if (self->health <= 0.0f)

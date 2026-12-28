@@ -57,7 +57,6 @@ constexpr game::StrImm void_ghost {76031}; // "void_ghost"
 constexpr game::StrImm void_plunge_trigger {76032}; // "void_plunge_trigger"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -67,8 +66,7 @@ namespace qc
 // copper/cu_t_void.qc:39
 void cu_TintScreen (Ent cu_who, float cu_amt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_TintScreen);
+	QCPP_FN (cu_TintScreen);
 	if (G->cu_noTint != 0.0f)
 	{
 		cu_who.set (&qfields::cu_tint, cu_amt);
@@ -83,8 +81,7 @@ void cu_TintScreen (Ent cu_who, float cu_amt)
 // copper/cu_t_void.qc:61
 void cu_TintScreenColor (Ent cu_who, float cu_amt, glm::vec3 cu_color)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_TintScreenColor);
+	QCPP_FN (cu_TintScreenColor);
 	if ((cu_color.x <= 1.0f) && (cu_color.y <= 1.0f) && (cu_color.z <= 1.0f))
 	{
 		cu_color = cu_color * 255.0f;
@@ -112,8 +109,7 @@ void cu_TintScreenColor (Ent cu_who, float cu_amt, glm::vec3 cu_color)
 // copper/cu_t_void.qc:149
 void cu_void_unplunge (Ent cu_e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_unplunge);
+	QCPP_FN (cu_void_unplunge);
 	float t0 = E (cu_e)->cu_customflags;
 	cu_e.set (&qfields::cu_customflags, t0 - (float)((int)t0 & (int)qk::cu_CFL_PLUNGE));
 	cu_e.set (&qfields::takedamage, qk::DAMAGE_AIM);
@@ -131,8 +127,7 @@ void cu_void_unplunge (Ent cu_e)
 // copper/cu_t_void.qc:167
 float cu_void_salvation (Ent cu_me, Ent cu_o)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_salvation);
+	QCPP_FN (cu_void_salvation);
 	int cu_spot = qc::cu_void_find_teleport (cu_me).ofs ();
 	if (!cu_spot)
 	{
@@ -158,8 +153,7 @@ float cu_void_salvation (Ent cu_me, Ent cu_o)
 // copper/cu_t_void.qc:197
 void cu_void_func_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_func_touch);
+	QCPP_FN (cu_void_func_touch);
 	if (E (G->other)->solid == qk::SOLID_BSP || E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
 		return;
@@ -212,8 +206,7 @@ void cu_void_func_touch ()
 // copper/cu_t_void.qc:255
 void cu_void_fall_hitbottom ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_fall_hitbottom);
+	QCPP_FN (cu_void_fall_hitbottom);
 	// need this first for salvation damage check
 	Ent (E (G->self)->enemy).set (&qfields::takedamage, qk::DAMAGE_YES);
 	if (qc::cu_void_salvation (Ent (QI (E (G->self)->owner.bits ())), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
@@ -244,8 +237,7 @@ void cu_void_fall_hitbottom ()
 // copper/cu_t_void.qc:279
 void cu_void_fall_unplunge ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_fall_unplunge);
+	QCPP_FN (cu_void_fall_unplunge);
 	const Ent self = game::self ();
 	qc::cu_void_unplunge (Ent (QI (self->enemy.bits ())));
 }
@@ -253,8 +245,7 @@ void cu_void_fall_unplunge ()
 // copper/cu_t_void.qc:288
 void cu_void_fallthink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_fallthink);
+	QCPP_FN (cu_void_fallthink);
 	// player rose back up out of the pit, mostly convenience for noclipping around
 	// player fell into a void as it was LOCKed :(
 	if ((E (E (G->self)->enemy)->origin.z > E (G->self)->oldorigin.z) ||
@@ -294,8 +285,7 @@ void cu_void_fallthink ()
 // copper/cu_t_void.qc:331
 void cu_player_void_monitor_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_player_void_monitor_think);
+	QCPP_FN (cu_player_void_monitor_think);
 	if ((float)((int)E (self->owner)->flags & (int)qk::FL_ONGROUND) || (E (self->owner)->deadflag == qk::DEAD_NO))
 	{
 		bi::remove (self);
@@ -311,8 +301,7 @@ void cu_player_void_monitor_think (Ent self)
 // copper/cu_t_void.qc:351
 void cu_player_spawn_void_monitor (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_player_spawn_void_monitor);
+	QCPP_FN (cu_player_spawn_void_monitor);
 	int cu_vmon = bi::spawn ().ofs ();
 	Ent (cu_vmon).set (&qfields::owner, self);
 	Ent (cu_vmon).set (&qfields::classname, qstr::player_voidmonitor);
@@ -328,8 +317,7 @@ void cu_player_spawn_void_monitor (Ent self)
 // copper/cu_t_void.qc:372
 void cu_void_trigger_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_trigger_touch);
+	QCPP_FN (cu_void_trigger_touch);
 	const Ent self = game::self ();
 	int cu_e, cu_fall, t0;
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player_voidmonitor))
@@ -390,8 +378,7 @@ s812537:
 // copper/cu_t_void.qc:425
 Ent cu_void_find_teleport (Ent cu_me)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_find_teleport);
+	QCPP_FN (cu_void_find_teleport);
 	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	int cu_head, t0;
 	t0 = QI (QCPP_SEQ (E (cu_me)->target, G->cu_string_null));
@@ -488,8 +475,7 @@ s812649:
 // copper/cu_t_void.qc:474
 void cu_void_lock (Ent self, float cu_unlock)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_void_lock);
+	QCPP_FN (cu_void_lock);
 	float t0;
 	if (cu_unlock != 0.0f)
 	{
@@ -535,8 +521,7 @@ If the func_void's first target is an info_teleport_destination, it will hurt th
 // copper/cu_t_void.qc:540
 void cu_func_void (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_func_void);
+	QCPP_FN (cu_func_void);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

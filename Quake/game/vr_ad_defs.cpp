@@ -18,7 +18,6 @@ constexpr int AD_Rules = 577;
 constexpr int VR_AD_FeatureScope = 578;
 constexpr int AD_UpgradeScope = 579;
 } // namespace fnum
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -28,32 +27,28 @@ namespace qc
 // vr_ad_defs.qc:8
 float VR_Pack_AD ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_AD);
+	QCPP_FN (VR_Pack_AD);
 	return float (qbi::cvar_hget (G->cvarh_vr_ad_status) == 1.0f);
 }
 
 // vr_ad_defs.qc:14
 float AD_Rules ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_Rules);
+	QCPP_FN (AD_Rules);
 	return qc::VR_Ruleset () == qk::VR_RULES_AD;
 }
 
 // vr_ad_defs.qc:18
 float VR_AD_FeatureScope (float scope)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_FeatureScope);
+	QCPP_FN (VR_AD_FeatureScope);
 	return qbi::cvar_hget (G->cvarh_vr_ad_mounted) && (scope == 2.0f || (scope == 1.0f && qc::AD_Rules ()));
 }
 
 // vr_ad_defs.qc:26
 float AD_UpgradeScope ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_UpgradeScope);
+	QCPP_FN (AD_UpgradeScope);
 	float ternary;
 	float s = qbi::cvar_hget (G->cvarh_vr_ad_upgrades);
 	if (s == 1.0f && qbi::cvar_hget (G->cvarh_vr_ad_everywhere))

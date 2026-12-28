@@ -192,7 +192,6 @@ constexpr game::StrImm progs_mon_gaunt_mdl {69191}; // "progs/mon_gaunt.mdl"
 constexpr game::StrImm was_blasted_by_a_gaunt_nl {69200}; // " was blasted by a Gaunt\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -203,16 +202,14 @@ namespace qc
 // ad/ad_mon_gaunt.qc:50
 void ad_gauntwings (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gauntwings);
+	QCPP_FN (ad_gauntwings);
 	qc::sound (self, qk::CHAN_ITEM, qstr::gaunt_wings1_wav, 1.0f, qk::ATTN_IDLE);
 }
 
 // ad/ad_mon_gaunt.qc:56
 void ad_gaunt_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_create_attachment);
+	QCPP_FN (ad_gaunt_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -229,8 +226,7 @@ void ad_gaunt_create_attachment (Ent self)
 // ad/ad_mon_gaunt.qc:69
 void ad_gaunt_finish_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_finish_attachment);
+	QCPP_FN (ad_gaunt_finish_attachment);
 	if (self->ad_attachment)
 	{
 		bi::setmodel (self->ad_attachment, qstr::empty);
@@ -241,8 +237,7 @@ void ad_gaunt_finish_attachment (Ent self)
 // ad/ad_mon_gaunt.qc:78
 void ad_gaunt_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_remove_attachment);
+	QCPP_FN (ad_gaunt_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
@@ -253,8 +248,7 @@ void ad_gaunt_remove_attachment (Ent self)
 // ad/ad_mon_gaunt.qc:87
 void ad_gaunt_update_attachment (Ent self, float ad_elecframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_update_attachment);
+	QCPP_FN (ad_gaunt_update_attachment);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -304,8 +298,7 @@ static void ad_gaunt_run1_act (Ent)
 // ad/ad_mon_gaunt.qc:188
 void ad_gaunt_plasma (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_plasma);
+	QCPP_FN (ad_gaunt_plasma);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_gaunt_plasma), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -338,8 +331,7 @@ static void ad_gaunt_fire10_act (Ent self)
 // ad/ad_mon_gaunt.qc:263
 void ad_gaunt_wakeup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup);
+	QCPP_FN (ad_gaunt_wakeup);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -386,8 +378,7 @@ static void ad_gaunt_minwake_act (Ent self)
 // ad/ad_mon_gaunt.qc:330
 void ad_gaunt_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_pain);
+	QCPP_FN (ad_gaunt_pain);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GARGOYLE_PERCH) != 0.0f)
 	{
 		qc::ad_gaunt_wakeup (self);
@@ -418,8 +409,7 @@ void ad_gaunt_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_gaunt.qc:375
 void ad_gaunt_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_die);
+	QCPP_FN (ad_gaunt_die);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GAUNT_PERCH) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_gibondeath, 1.0f);
@@ -479,8 +469,7 @@ void ad_gaunt_die ()
 // ad/ad_mon_gaunt.qc:423
 void ad_monster_gaunt ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_gaunt);
+	QCPP_FN (ad_monster_gaunt);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -527,8 +516,7 @@ void ad_monster_gaunt ()
 // ad/ad_mon_gaunt.qc:467
 void ad_monster_judgeminion ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_judgeminion);
+	QCPP_FN (ad_monster_judgeminion);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_classtype, qk::ad_CT_CACHEGAUNT);
 	// Cache poison stuff (just in case)
@@ -539,8 +527,7 @@ void ad_monster_judgeminion ()
 // ad/ad_mon_gaunt.qc:475
 void ad_setup_gaunt ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_gaunt);
+	QCPP_FN (ad_setup_gaunt);
 	const Ent self = game::self ();
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -613,8 +600,7 @@ void ad_setup_gaunt ()
 // ad/ad_mon_gaunt.qc:527
 void ad_minion_gaunt (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_minion_sflag)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minion_gaunt);
+	QCPP_FN (ad_minion_gaunt);
 	const Ent self = game::self ();
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{
@@ -669,8 +655,7 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_mini
 // ad/ad_mon_gaunt.qc:572
 void ad_monster_polyp ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_polyp);
+	QCPP_FN (ad_monster_polyp);
 	const Ent self = game::self ();
 	if (self->health <= 0.0f)
 	{

@@ -82,8 +82,7 @@ namespace qc
 // vr_armedgrunt_bugs_test.qc:26
 float VR_AGBT_MeleeWid (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_MeleeWid);
+	QCPP_FN (VR_AGBT_MeleeWid);
 	if (i == 0.0f)
 	{
 		return WID_AXE;
@@ -111,8 +110,7 @@ float VR_AGBT_MeleeWid (float i)
 // vr_armedgrunt_bugs_test.qc:36
 Str VR_AGBT_Source (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_Source);
+	QCPP_FN (VR_AGBT_Source);
 	int ternary, ternary_77501, ternary_77502;
 	if (s == 0.0f)
 	{
@@ -142,8 +140,7 @@ Str VR_AGBT_Source (float s)
 // vr_armedgrunt_bugs_test.qc:48
 void VR_AGBT_Decode (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_Decode);
+	QCPP_FN (VR_AGBT_Decode);
 	// vr_agbt_kind = floor(c / (VR_AGBT_MELEE * VR_AGBT_SOURCES));
 	G->vr_agbt_kind = qbi::floor (c / 24.0f);
 	G->vr_agbt_wid = qc::VR_AGBT_MeleeWid (qbi::floor (c / qk::VR_AGBT_SOURCES) - (qk::VR_AGBT_MELEE * G->vr_agbt_kind));
@@ -153,8 +150,7 @@ void VR_AGBT_Decode (float c)
 // vr_armedgrunt_bugs_test.qc:56
 void VR_AGBT_PickupBegin (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_PickupBegin);
+	QCPP_FN (VR_AGBT_PickupBegin);
 	int g_;
 	int p = G->vr_agt_player.ofs ();
 	qc::VR_AGBT_Decode (c);
@@ -225,8 +221,7 @@ void VR_AGBT_PickupBegin (float c)
 // vr_armedgrunt_bugs_test.qc:110
 void VR_AGBT_Pickup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_Pickup);
+	QCPP_FN (VR_AGBT_Pickup);
 	float t1;
 	float t2;
 	float t0;
@@ -376,8 +371,7 @@ float VR_AGBT_WalkWid (float i)
 // vr_armedgrunt_bugs_test.qc:202
 void VR_AGBT_WalkIn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_WalkIn);
+	QCPP_FN (VR_AGBT_WalkIn);
 	int g_ = G->vr_agt_grunt.ofs ();
 	int p = G->vr_agt_player.ofs ();
 	if (G->vr_agt_step == 0.0f)
@@ -461,8 +455,7 @@ float VR_AGBT_GunWid (float i)
 // vr_armedgrunt_bugs_test.qc:266
 void VR_AGBT_RowRemove ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_RowRemove);
+	QCPP_FN (VR_AGBT_RowRemove);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
 	float k = 0.0f;
 	while (frame.turn () && (k < 8.0f))
@@ -490,8 +483,7 @@ void VR_AGBT_RowRemove ()
 // vr_armedgrunt_bugs_test.qc:279
 void VR_AGBT_Friendly ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_Friendly);
+	QCPP_FN (VR_AGBT_Friendly);
 	float k;
 	int p = G->vr_agt_player.ofs ();
 	if (G->vr_agt_step == 0.0f)
@@ -601,8 +593,7 @@ void VR_AGBT_Friendly ()
 // vr_armedgrunt_bugs_test.qc:363
 void VR_AGBT_Crowd ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBT_Crowd);
+	QCPP_FN (VR_AGBT_Crowd);
 	int p = G->vr_agt_player.ofs ();
 	bi::makevectors (E (p)->angles);
 	glm::vec3 side = G->v_right;

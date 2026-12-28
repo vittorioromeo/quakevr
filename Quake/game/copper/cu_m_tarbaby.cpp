@@ -109,7 +109,6 @@ constexpr game::StrImm progs_tarbaby_mdl {56450}; // "progs/tarbaby.mdl"
 constexpr game::StrImm was_slimed_by_a_spawn {76082}; // "was slimed by a Spawn"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -119,8 +118,7 @@ namespace qc
 // copper/cu_m_tarbaby.qc:34
 void cu_tbaby_idle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tbaby_idle);
+	QCPP_FN (cu_tbaby_idle);
 	if (qbi::random () < 0.400000006f)
 	{
 		qc::sound (self, qk::CHAN_BODY, qstr::blob_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -130,8 +128,7 @@ void cu_tbaby_idle (Ent self)
 // copper/cu_m_tarbaby.qc:103
 float cu_tar_visible (Ent self, Ent cu_e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tar_visible);
+	QCPP_FN (cu_tar_visible);
 	float t0 = qc::cu_alive (cu_e);
 	if (t0 != 0.0f)
 	{
@@ -143,8 +140,7 @@ float cu_tar_visible (Ent self, Ent cu_e)
 // copper/cu_m_tarbaby.qc:108
 float cu_Tar_Max ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Tar_Max);
+	QCPP_FN (cu_Tar_Max);
 	if (G->cu_skill == 0.0f)
 	{
 		return 3.0f;
@@ -159,8 +155,7 @@ float cu_Tar_Max ()
 // copper/cu_m_tarbaby.qc:115
 void cu_Tar_Forget ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Tar_Forget);
+	QCPP_FN (cu_Tar_Forget);
 	// gain 360 vision in case we fall asleep in a corner
 	game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_OMNIVISION));
 	// time to be RAD
@@ -195,8 +190,7 @@ void cu_Tar_Forget ()
 // copper/cu_m_tarbaby.qc:149
 void cu_Tar_JumpTouchGround (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Tar_JumpTouchGround);
+	QCPP_FN (cu_Tar_JumpTouchGround);
 	if (!QI (bi::checkbottom (self)))
 	{
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -228,8 +222,7 @@ void cu_Tar_JumpTouchGround (Ent self)
 // copper/cu_m_tarbaby.qc:177
 void cu_Tar_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Tar_JumpTouch);
+	QCPP_FN (cu_Tar_JumpTouch);
 	float t0 = E (G->other)->takedamage;
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -300,8 +293,7 @@ static void cu_tbaby_jump5_act (Ent self)
 // copper/cu_m_tarbaby.qc:247
 void cu_tbaby_pain (Ent self, Ent cu_attacker, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tbaby_pain);
+	QCPP_FN (cu_tbaby_pain);
 	self.set (&qfields::cu_rad_time, G->time + 60.0f);
 	if (qc::cu_has_invis (cu_attacker) && (self->cu_pain_finished < G->time))
 	{
@@ -326,8 +318,7 @@ static void cu_tbaby_die2_act (Ent)
 // copper/cu_m_tarbaby.qc:275
 float cu_tbaby_check_attack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tbaby_check_attack);
+	QCPP_FN (cu_tbaby_check_attack);
 	float cu_chance;
 	if (qc::cu_has_invis (self->enemy) != 0.0f)
 	{
@@ -374,8 +365,7 @@ float cu_tbaby_check_attack (Ent self)
 // copper/cu_m_tarbaby.qc:309
 void cu_monster_tarbaby_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_tarbaby_spawn);
+	QCPP_FN (cu_monster_tarbaby_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_tarbaby);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_tarbaby_mdl);
@@ -401,8 +391,7 @@ void cu_monster_tarbaby_spawn ()
 // copper/cu_m_tarbaby.qc:338
 void cu_monster_tarbaby_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_tarbaby_spawner);
+	QCPP_FN (cu_monster_tarbaby_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_tarbaby_spawn));
 }
 
@@ -425,8 +414,7 @@ Keys:
 // copper/cu_m_tarbaby.qc:360
 void cu_monster_tarbaby ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_tarbaby);
+	QCPP_FN (cu_monster_tarbaby);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

@@ -43,7 +43,6 @@ constexpr game::StrImm you_got_armor_nl {53899}; // "You got armor\n"
 constexpr game::StrImm you_were_restored_by {75727}; // "You were restored by "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -53,8 +52,7 @@ namespace qc
 // copper/cu_item_health_armor.qc:18
 void cu_health_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_health_touch);
+	QCPP_FN (cu_health_touch);
 	const Ent self = game::self ();
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -86,8 +84,7 @@ void cu_health_touch ()
 // copper/cu_item_health_armor.qc:55
 void cu_item_health_go (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_health_go);
+	QCPP_FN (cu_item_health_go);
 	self.set (&qfields::touch, game::Fn (fnum::cu_health_touch));
 	self.set (&qfields::cu_type, qstr::health);
 	if ((float)((int)self->spawnflags & (int)qk::cu_ITEM_HEALTH_ROTTEN) != 0.0f)
@@ -139,8 +136,7 @@ Keys:
 // copper/cu_item_health_armor.qc:129
 void cu_item_health (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_health);
+	QCPP_FN (cu_item_health);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -166,8 +162,7 @@ void cu_item_health (Ent self)
 // copper/cu_item_health_armor.qc:175
 void cu_armor_set_type (Ent cu_e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_armor_set_type);
+	QCPP_FN (cu_armor_set_type);
 	if (QI (QCPP_SNE (E (cu_e)->classname, qstr::player)))
 	{
 		return;
@@ -197,8 +192,7 @@ void cu_armor_set_type (Ent cu_e)
 // copper/cu_item_health_armor.qc:203
 float cu_armor_give (Ent cu_e, float cu_amt, float cu_absorb, float cu_replace)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_armor_give);
+	QCPP_FN (cu_armor_give);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	if (!QI (cu_amt))
@@ -298,8 +292,7 @@ float cu_armor_give (Ent cu_e, float cu_amt, float cu_absorb, float cu_replace)
 // copper/cu_item_health_armor.qc:266
 void cu_armor_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_armor_touch);
+	QCPP_FN (cu_armor_touch);
 	const Ent self = game::self ();
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -318,8 +311,7 @@ void cu_armor_touch ()
 // copper/cu_item_health_armor.qc:287
 void cu_StartArmor (Ent self, float cu_skn, float cu_amt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_StartArmor);
+	QCPP_FN (cu_StartArmor);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -362,8 +354,7 @@ Keys:
 // copper/cu_item_health_armor.qc:325
 void cu_item_armor1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_armor1);
+	QCPP_FN (cu_item_armor1);
 	qc::cu_StartArmor (self, 0.0f, 100.0f);
 }
 
@@ -379,8 +370,7 @@ Keys:
 // copper/cu_item_health_armor.qc:340
 void cu_item_armor2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_armor2);
+	QCPP_FN (cu_item_armor2);
 	qc::cu_StartArmor (self, 1.0f, 150.0f);
 }
 

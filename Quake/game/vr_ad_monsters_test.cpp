@@ -45,7 +45,6 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm vr_ad_mtest {51129}; // "vr_ad_mtest"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -56,8 +55,7 @@ namespace qc
 // vr_ad_monsters_test.qc:15
 void AD_MT_Report ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_MT_Report);
+	QCPP_FN (AD_MT_Report);
 	float n = 0.0f;
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
@@ -119,8 +117,7 @@ void AD_MT_Report ()
 // vr_ad_monsters_test.qc:49
 Ent AD_MT_Find ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_MT_Find);
+	QCPP_FN (AD_MT_Find);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int best = G->world.ofs ();
 	float bestd = 100000.0f;
@@ -193,8 +190,7 @@ void AD_MT_Nearest ()
 // vr_ad_monsters_test.qc:90
 void AD_MonstersTestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_MonstersTestFrame);
+	QCPP_FN (AD_MonstersTestFrame);
 	float t2 = F (77512); // (read before written on a path: the VM's slot)
 	float r;
 	float request = qbi::cvar_hget (G->cvarh_vr_ad_mtest);

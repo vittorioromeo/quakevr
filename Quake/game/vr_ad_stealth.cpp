@@ -50,8 +50,7 @@ namespace qc
 // vr_ad_stealth.qc:7
 float VR_AD_StealthKind (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthKind);
+	QCPP_FN (VR_AD_StealthKind);
 	if (!(E (m)->ad_th_run) && !(E (m)->ad_th_stand))
 	{
 		return 0.0f;
@@ -73,16 +72,14 @@ float VR_AD_StealthKind (Ent m)
 // vr_ad_stealth.qc:26
 float VR_AD_StealthPassive (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthPassive);
+	QCPP_FN (VR_AD_StealthPassive);
 	return E (m)->ad_passive_state == qk::ad_MON_PASSIVESTATE_ON;
 }
 
 // vr_ad_stealth.qc:31
 void VR_AD_StealthAnim (float xWalking)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthAnim);
+	QCPP_FN (VR_AD_StealthAnim);
 	if (xWalking != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_th_walk);
@@ -109,24 +106,21 @@ void VR_AD_StealthSetPath (Ent m, Ent xPath)
 // vr_ad_stealth.qc:52
 float VR_AD_StealthOnPath (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthOnPath);
+	QCPP_FN (VR_AD_StealthOnPath);
 	return (E (E (m)->ad_movetarget)->ad_classtype == qk::ad_CT_PATHCORNER) && (E (m)->ad_pausetime < 100000000.0f);
 }
 
 // vr_ad_stealth.qc:57
 void VR_AD_StealthFound ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthFound);
+	QCPP_FN (VR_AD_StealthFound);
 	QCPP_CALL (626267, 0, qct::ad_FoundTarget);
 }
 
 // vr_ad_stealth.qc:62
 void VR_AD_StealthVoice (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthVoice);
+	QCPP_FN (VR_AD_StealthVoice);
 	if (QI (QCPP_SNE (E (m)->ad_idle_sound, qstr::empty)))
 	{
 		qc::sound (m, qk::CHAN_VOICE, E (m)->ad_idle_sound, 0.699999988f, qk::ATTN_NORM);
@@ -136,8 +130,7 @@ void VR_AD_StealthVoice (Ent m)
 // vr_ad_stealth.qc:70
 void VR_AD_StealthTestReset (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthTestReset);
+	QCPP_FN (VR_AD_StealthTestReset);
 	m.set (&qfields::ad_movetarget, G->world);
 	m.set (&qfields::ad_oldenemy, G->world);
 	m.set (&qfields::ad_pausetime, 100000000.0f);
@@ -150,8 +143,7 @@ void VR_AD_StealthTestReset (Ent m)
 // vr_ad_stealth.qc:78
 void VR_AD_StealthTestUse ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthTestUse);
+	QCPP_FN (VR_AD_StealthTestUse);
 	G->ad_activator = G->activator;
 	qc::ad_monster_use ();
 }
@@ -159,8 +151,7 @@ void VR_AD_StealthTestUse ()
 // vr_ad_stealth.qc:86
 float VR_AD_StealthTick ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthTick);
+	QCPP_FN (VR_AD_StealthTick);
 	const Ent self = game::self ();
 	int was = self->enemy.ofs ();
 	qc::VR_Stealth_Tick ();
@@ -170,8 +161,7 @@ float VR_AD_StealthTick ()
 // vr_ad_stealth.qc:95
 float VR_AD_StealthSight (Ent self, Ent client)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthSight);
+	QCPP_FN (VR_AD_StealthSight);
 	if (QCPP_SNE (E (client)->classname, qstr::player) || !qc::VR_Stealth_MeterOn (self))
 	{
 		return 0.0f;
@@ -190,16 +180,14 @@ float VR_AD_StealthSee (Ent client)
 // vr_ad_stealth.qc:109
 void VR_AD_StealthHostile (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthHostile);
+	QCPP_FN (VR_AD_StealthHostile);
 	qc::VR_Stealth_Hostile (self);
 }
 
 // vr_ad_stealth.qc:114
 float VR_AD_StealthStand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthStand);
+	QCPP_FN (VR_AD_StealthStand);
 	return qc::VR_Stealth_Stand ();
 }
 
@@ -213,8 +201,7 @@ float VR_AD_StealthWalk (float dist)
 // vr_ad_stealth.qc:125
 float VR_AD_StealthLose (float xVis)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_StealthLose);
+	QCPP_FN (VR_AD_StealthLose);
 	const Ent self = game::self ();
 	if (!QI (qc::VR_Stealth_Lose (xVis)))
 	{

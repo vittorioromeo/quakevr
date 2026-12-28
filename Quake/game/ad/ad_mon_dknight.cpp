@@ -311,8 +311,7 @@ namespace qc
 // ad/ad_mon_dknight.qc:87
 void ad_dk_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dk_stand);
+	QCPP_FN (ad_dk_stand);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
 		if (E (G->self)->movetype != qk::MOVETYPE_NONE)
@@ -370,8 +369,7 @@ static void ad_dknight_stand12_act (Ent self)
 // ad/ad_mon_dknight.qc:212
 void ad_dk_walk (float ad_dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dk_walk);
+	QCPP_FN (ad_dk_walk);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
 		if (E (G->self)->movetype != qk::MOVETYPE_STEP)
@@ -525,8 +523,7 @@ static void ad_dknight_watk17_act (Ent)
 // ad/ad_mon_dknight.qc:371
 void ad_dknight_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dknight_melee);
+	QCPP_FN (ad_dknight_melee);
 	self.set (&qfields::ad_meleeattack, self->ad_meleeattack + 1.0f);
 	if (self->ad_meleeattack == 1.0f)
 	{
@@ -558,8 +555,7 @@ static void ad_dknight_magicc6_act (Ent self)
 // ad/ad_mon_dknight.qc:422
 void ad_dknight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dknight_pain);
+	QCPP_FN (ad_dknight_pain);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
 		return;
@@ -603,8 +599,7 @@ static void ad_dknight_die3_act (Ent)
 // ad/ad_mon_dknight.qc:490
 void ad_dknight_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dknight_die);
+	QCPP_FN (ad_dknight_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -627,8 +622,7 @@ void ad_dknight_ghostnull ()
 // ad/ad_mon_dknight.qc:509
 void ad_dknight_ghost_glow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dknight_ghost_glow);
+	QCPP_FN (ad_dknight_ghost_glow);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::frame, self->frame);
@@ -649,8 +643,7 @@ void ad_dknight_ghost_glow (Ent self)
 // ad/ad_mon_dknight.qc:521
 void ad_dknight_ghost_particle (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dknight_ghost_particle);
+	QCPP_FN (ad_dknight_ghost_particle);
 	self.set (&qfields::alpha, 0.5f + (0.100000001f * qbi::random ()));
 	self.set (&qfields::pos1, glm::vec3 (0.0f, 0.0f, 0.0f));
 	QSETF (self, fld::pos1, 559322, qc::ad_crandom () * 16.0f);
@@ -676,8 +669,7 @@ void ad_dknight_ghost_particle (Ent self)
 // ad/ad_mon_dknight.qc:539
 void ad_dknight_ghost_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dknight_ghost_use);
+	QCPP_FN (ad_dknight_ghost_use);
 	if ((E (G->self)->ad_estate == qk::ad_ESTATE_ON) && QCPP_SNE (E (G->self)->ad_target2, qstr::empty))
 	{
 		game::self ().set (&qfields::target, E (G->self)->ad_target2);
@@ -690,8 +682,7 @@ void ad_dknight_ghost_use ()
 // ad/ad_mon_dknight.qc:552
 void ad_dknight_ghost_fade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dknight_ghost_fade);
+	QCPP_FN (ad_dknight_ghost_fade);
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -710,8 +701,7 @@ void ad_dknight_ghost_fade (Ent self)
 // ad/ad_mon_dknight.qc:560
 void ad_dknight_ghost_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dknight_ghost_off);
+	QCPP_FN (ad_dknight_ghost_off);
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
@@ -755,8 +745,7 @@ void ad_dknight_ghost_off (Ent self)
 // ad/ad_mon_dknight.qc:584
 void ad_dknight_ghost_on ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dknight_ghost_on);
+	QCPP_FN (ad_dknight_ghost_on);
 	if (E (G->self)->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
@@ -821,8 +810,7 @@ void ad_dknight_ghost_on ()
 // ad/ad_mon_dknight.qc:627
 void ad_dknight_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dknight_sword_sound);
+	QCPP_FN (ad_dknight_sword_sound);
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
@@ -845,8 +833,7 @@ void ad_dknight_sword_sound (Ent self)
 // ad/ad_mon_dknight.qc:639
 void ad_monster_dknight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_dknight);
+	QCPP_FN (ad_monster_dknight);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -977,8 +964,7 @@ void ad_monster_dknight ()
 // ad/ad_mon_dknight.qc:769
 void ad_monster_dknightghost ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_dknightghost);
+	QCPP_FN (ad_monster_dknightghost);
 	const Ent self = game::self ();
 	self.set (&qfields::spawnflags, qk::ad_MON_GHOST_ONLY);
 	qc::ad_monster_dknight ();
@@ -987,8 +973,7 @@ void ad_monster_dknightghost ()
 // ad/ad_mon_dknight.qc:777
 void ad_monster_death_knight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_death_knight);
+	QCPP_FN (ad_monster_death_knight);
 	qc::ad_monster_dknight ();
 }
 

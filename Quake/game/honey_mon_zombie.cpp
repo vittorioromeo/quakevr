@@ -30,7 +30,6 @@ constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
 constexpr game::StrImm progs_zombie_mdl {55615}; // "progs/zombie.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -40,8 +39,7 @@ namespace qc
 // honey_mon_zombie.qc:3
 void zombie_start2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::zombie_start2);
+	QCPP_FN (zombie_start2);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

@@ -87,8 +87,7 @@ namespace qc
 // vr_flatblood_test.qc:42
 float VR_FBT_Dist (float xCase)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Dist);
+	QCPP_FN (VR_FBT_Dist);
 	float d = xCase - (qbi::floor (xCase / 4.0f) * 4.0f);
 	if (xCase >= qk::VR_FBT_POP)
 	{
@@ -149,8 +148,7 @@ float VR_FBT_Gun (float xCase)
 // vr_flatblood_test.qc:72
 Str VR_FBT_Name (float xCase)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Name);
+	QCPP_FN (VR_FBT_Name);
 	float g_ = qc::VR_FBT_Gun (xCase);
 	if (xCase >= qk::VR_FBT_POP)
 	{
@@ -167,8 +165,7 @@ Str VR_FBT_Name (float xCase)
 // vr_flatblood_test.qc:83
 void VR_FBT_To (float xS)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_To);
+	QCPP_FN (VR_FBT_To);
 	G->vr_fbt_s = xS;
 	G->vr_fbt_frames = 0.0f;
 }
@@ -176,8 +173,7 @@ void VR_FBT_To (float xS)
 // vr_flatblood_test.qc:89
 void VR_FBT_Finish ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Finish);
+	QCPP_FN (VR_FBT_Finish);
 	int ternary;
 	if (qc::VR_FlatPlay (Ent (QI (bi::find (G->world, fld::classname, qstr::player).bits ()))) != 0.0f)
 	{
@@ -203,16 +199,14 @@ void VR_FBT_Finish ()
 // vr_flatblood_test.qc:103
 glm::vec3 VR_FBT_Mid ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Mid);
+	QCPP_FN (VR_FBT_Mid);
 	return (E (G->vr_fbt_m)->absmin + E (G->vr_fbt_m)->absmax) * 0.5f;
 }
 
 // vr_flatblood_test.qc:110
 void VR_FBT_Stand (Ent p, float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Stand);
+	QCPP_FN (VR_FBT_Stand);
 	float ternary_77516;
 	glm::vec3 ternary;
 	glm::vec3 mid = qc::VR_FBT_Mid ();
@@ -265,8 +259,7 @@ void VR_FBT_Stand (Ent p, float xDist)
 // vr_flatblood_test.qc:140
 void VR_FBT_Begin (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Begin);
+	QCPP_FN (VR_FBT_Begin);
 	qc::VR_Test_BeginFlags (qstr::flatblood, qk::VR_TEST_LOUD);
 	if (!QI (qc::VR_FlatPlay (p)))
 	{
@@ -289,8 +282,7 @@ void VR_FBT_Begin (Ent p)
 // vr_flatblood_test.qc:158
 void VR_FlatBloodTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatBloodTest_Frame);
+	QCPP_FN (VR_FlatBloodTest_Frame);
 	float t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	if (!QI (G->vr_fbt_on))

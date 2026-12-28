@@ -75,8 +75,7 @@ namespace qc
 // ad/ad_traps.qc:52
 void ad_trap_shooter_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_shooter_fire);
+	QCPP_FN (ad_trap_shooter_fire);
 	float t0;
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -231,8 +230,7 @@ void ad_trap_shooter_fire ()
 // ad/ad_traps.qc:173
 void ad_trap_shooter_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_shooter_use);
+	QCPP_FN (ad_trap_shooter_use);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -273,8 +271,7 @@ void ad_spikeshooter_use ()
 // ad/ad_traps.qc:198
 void ad_trap_shooter_reset (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_shooter_reset);
+	QCPP_FN (ad_trap_shooter_reset);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 }
@@ -282,8 +279,7 @@ void ad_trap_shooter_reset (Ent self)
 // ad/ad_traps.qc:205
 void ad_trap_spikeshooter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_spikeshooter);
+	QCPP_FN (ad_trap_spikeshooter);
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRAP_SNGSPIKE) != 0.0f)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_SNG));
@@ -373,8 +369,7 @@ void ad_trap_spikeshooter (Ent self)
 // ad/ad_traps.qc:285
 void ad_trap_grenadeshooter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_grenadeshooter);
+	QCPP_FN (ad_trap_grenadeshooter);
 	self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GRENADE));
 	bi::precache_model (self->mdl);
 	self.set (&qfields::noise, qstr::weapons_grenade_wav);
@@ -429,8 +424,7 @@ void ad_trap_grenadeshooter (Ent self)
 // ad/ad_traps.qc:344
 void ad_trap_rocketshooter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_rocketshooter);
+	QCPP_FN (ad_trap_rocketshooter);
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRAP_LAVAROCKET) != 0.0f)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_LAVA));
@@ -514,8 +508,7 @@ void ad_trap_rocketshooter (Ent self)
 // ad/ad_traps.qc:429
 void ad_trap_lightningshooter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_lightningshooter);
+	QCPP_FN (ad_trap_lightningshooter);
 	self.set (&qfields::noise, qstr::weapons_lhit_wav);
 	bi::precache_sound (self->noise);
 	self.set (&qfields::ad_classtype, qk::ad_CT_LIGHTSHOOTER);
@@ -572,8 +565,7 @@ void ad_trap_lightningshooter (Ent self)
 // ad/ad_traps.qc:495
 void ad_trap_gasshooter_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_gasshooter_touch);
+	QCPP_FN (ad_trap_gasshooter_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -628,8 +620,7 @@ void ad_trap_gasshooter_touch ()
 // ad/ad_traps.qc:522
 void ad_trap_gasshooter_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_gasshooter_think);
+	QCPP_FN (ad_trap_gasshooter_think);
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	if (self->cnt > 6.0f)
 	{
@@ -643,8 +634,7 @@ void ad_trap_gasshooter_think (Ent self)
 // ad/ad_traps.qc:533
 void ad_trap_gasshooter_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_gasshooter_spawn);
+	QCPP_FN (ad_trap_gasshooter_spawn);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		self.set (&qfields::state, qk::ad_STATE_OFF);
@@ -692,8 +682,7 @@ void ad_trap_gasshooter_spawn (Ent self)
 // ad/ad_traps.qc:579
 void ad_trap_gasshooter_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_gasshooter_off);
+	QCPP_FN (ad_trap_gasshooter_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	if (self->state == qk::ad_STATE_ON)
 	{
@@ -709,8 +698,7 @@ void ad_trap_gasshooter_off (Ent self)
 // ad/ad_traps.qc:590
 void ad_trap_gasshooter_reset (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_gasshooter_reset);
+	QCPP_FN (ad_trap_gasshooter_reset);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	qc::sound (self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
@@ -719,8 +707,7 @@ void ad_trap_gasshooter_reset (Ent self)
 // ad/ad_traps.qc:599
 void ad_trap_gasshooter_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_gasshooter_on);
+	QCPP_FN (ad_trap_gasshooter_on);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::state, qk::ad_STATE_ON);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
@@ -731,8 +718,7 @@ void ad_trap_gasshooter_on (Ent self)
 // ad/ad_traps.qc:609
 void ad_trap_gasshooter_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_gasshooter_use);
+	QCPP_FN (ad_trap_gasshooter_use);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -757,8 +743,7 @@ void ad_trap_gasshooter_use (Ent self)
 // ad/ad_traps.qc:627
 void ad_trap_gasshooter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_gasshooter);
+	QCPP_FN (ad_trap_gasshooter);
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRAP_GASFIRE) != 0.0f)
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_SBURST_FLAME));

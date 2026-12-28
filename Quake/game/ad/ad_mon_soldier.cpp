@@ -197,7 +197,6 @@ constexpr game::StrImm was_shot_by_a_grunt_nl {56595}; // " was shot by a Grunt\
 constexpr game::StrImm weapons_plasma_fire_wav {66913}; // "weapons/plasma_fire.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -208,8 +207,7 @@ namespace qc
 // ad/ad_mon_soldier.qc:99
 void ad_army_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_fire);
+	QCPP_FN (ad_army_fire);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_army_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -238,8 +236,7 @@ void ad_army_fire ()
 // ad/ad_mon_soldier.qc:131
 void ad_army_fire_rocket (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_fire_rocket);
+	QCPP_FN (ad_army_fire_rocket);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_fire_rocket), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -342,8 +339,7 @@ static void ad_army_grenade_atk5_act (Ent self)
 // ad/ad_mon_soldier.qc:202
 void ad_army_plasma_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_plasma_fire);
+	QCPP_FN (ad_army_plasma_fire);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_plasma_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -380,8 +376,7 @@ static void ad_army_plasma_atk1_act (Ent self)
 // ad/ad_mon_soldier.qc:275
 void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_pain);
+	QCPP_FN (ad_army_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -459,8 +454,7 @@ static void ad_army_cdie3_act (Ent)
 // ad/ad_mon_soldier.qc:343
 void ad_army_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_army_die);
+	QCPP_FN (ad_army_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -479,8 +473,7 @@ void ad_army_die ()
 // ad/ad_mon_soldier.qc:359
 void ad_monster_army ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_army);
+	QCPP_FN (ad_monster_army);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -602,8 +595,7 @@ void ad_monster_army ()
 // ad/ad_mon_soldier.qc:444
 void ad_monster_army_rocket ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_army_rocket);
+	QCPP_FN (ad_monster_army_rocket);
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
@@ -653,8 +645,7 @@ void ad_monster_army_rocket ()
 // ad/ad_mon_soldier.qc:475
 void ad_monster_army_grenade ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_army_grenade);
+	QCPP_FN (ad_monster_army_grenade);
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
@@ -702,8 +693,7 @@ void ad_monster_army_grenade ()
 // ad/ad_mon_soldier.qc:503
 void ad_monster_army_plasma ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_army_plasma);
+	QCPP_FN (ad_monster_army_plasma);
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;

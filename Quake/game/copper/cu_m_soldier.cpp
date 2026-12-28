@@ -189,8 +189,7 @@ static void cu_army_atk8_act (Ent self)
 // copper/cu_m_soldier.qc:147
 void cu_army_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_army_pain);
+	QCPP_FN (cu_army_pain);
 	if (self->cu_pain_finished > G->time)
 	{
 		return;
@@ -227,8 +226,7 @@ void cu_army_aim (Ent self)
 // copper/cu_m_soldier.qc:191
 void cu_army_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_army_fire);
+	QCPP_FN (cu_army_fire);
 	qc::cu_ai_face (game::self ());
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::soldier_sattck1_wav, 1.0f, qk::ATTN_NORM);
@@ -241,8 +239,7 @@ void cu_army_fire ()
 // copper/cu_m_soldier.qc:219
 float cu_SoldierCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SoldierCheckAttack);
+	QCPP_FN (cu_SoldierCheckAttack);
 	float cu_chance;
 	if (G->time < self->cu_attack_finished)
 	{
@@ -295,8 +292,7 @@ static void cu_army_cdie3_act (Ent self)
 // copper/cu_m_soldier.qc:280
 void cu_army_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_army_die);
+	QCPP_FN (cu_army_die);
 	if (self->health < -35.0f)
 	{
 		qc::cu_Gib (self, qstr::progs_h_guard_mdl, self->health);
@@ -316,8 +312,7 @@ void cu_army_die (Ent self)
 // copper/cu_m_soldier.qc:299
 void cu_monster_army_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_army_spawn);
+	QCPP_FN (cu_monster_army_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_army);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_soldier_mdl);
@@ -340,8 +335,7 @@ void cu_monster_army_spawn ()
 // copper/cu_m_soldier.qc:324
 void cu_monster_army_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_army_spawner);
+	QCPP_FN (cu_monster_army_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_army_spawn));
 }
 
@@ -364,8 +358,7 @@ Keys:
 // copper/cu_m_soldier.qc:346
 void cu_monster_army ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_army);
+	QCPP_FN (cu_monster_army);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

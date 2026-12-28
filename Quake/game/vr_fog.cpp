@@ -55,8 +55,7 @@ namespace qc
 // vr_fog.qc:27
 void VR_Fog_Set (Ent client, float density, glm::vec3 color, float transitionTime)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Fog_Set);
+	QCPP_FN (VR_Fog_Set);
 	client.set (&qfields::MG_fog_valid, 1.0f);
 	client.set (&qfields::fog_density, density);
 	client.set (&qfields::fog_color, color);
@@ -78,8 +77,7 @@ void VR_Fog_Set (Ent client, float density, glm::vec3 color, float transitionTim
 // vr_fog.qc:43
 Ent VR_Fog_InfoEntity (Ent e, int field)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Fog_InfoEntity);
+	QCPP_FN (VR_Fog_InfoEntity);
 	if (QI (QCPP_SNE (QCPP_LOAD (e, field), qstr::empty)))
 	{
 		e = bi::find (G->world, fld::targetname, Str (QI (QCPP_LOADF (e, field))));
@@ -94,8 +92,7 @@ Ent VR_Fog_InfoEntity (Ent e, int field)
 // vr_fog.qc:55
 float VR_Fog_PushFrom (Ent client, Ent source, float transitionTime)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Fog_PushFrom);
+	QCPP_FN (VR_Fog_PushFrom);
 	if (QI (QCPP_SNE (E (client)->classname, qstr::player)))
 	{
 		return 0.0f;
@@ -124,8 +121,7 @@ dest: fog color
 // vr_fog.qc:75
 void info_fog (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_fog);
+	QCPP_FN (info_fog);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
@@ -144,8 +140,7 @@ void info_fog (Ent self)
 // vr_fog.qc:86
 void MG_trigger_fog_activate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_trigger_fog_activate);
+	QCPP_FN (MG_trigger_fog_activate);
 	if (self == E (G->other)->fog_active_fog_trigger)
 	{
 		return;
@@ -162,8 +157,7 @@ void MG_trigger_fog_activate (Ent self)
 // vr_fog.qc:99
 void MG_trigger_fog_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_trigger_fog_use);
+	QCPP_FN (MG_trigger_fog_use);
 	int oother = G->other.ofs ();
 	G->other = G->activator;
 	qc::MG_trigger_fog_activate (self);
@@ -178,8 +172,7 @@ delay: time to fade the transition over
 // vr_fog.qc:106
 void trigger_fog (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_fog);
+	QCPP_FN (trigger_fog);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
@@ -243,8 +236,7 @@ float MG_trigger_fog_transition_touch_get_tween (Ent self, Ent pl)
 // vr_fog.qc:152
 void MG_trigger_fog_transition_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_trigger_fog_transition_touch);
+	QCPP_FN (MG_trigger_fog_transition_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
@@ -266,8 +258,7 @@ style: Which axis this trigger fades across. 0 = X, 1 = Y, 2 = Z
 // vr_fog.qc:172
 void trigger_fog_transition (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_fog_transition);
+	QCPP_FN (trigger_fog_transition);
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;

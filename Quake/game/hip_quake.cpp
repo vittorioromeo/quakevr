@@ -39,16 +39,14 @@ namespace qc
 // hip_quake.qc:12
 void StopEarthQuake ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::StopEarthQuake);
+	QCPP_FN (StopEarthQuake);
 	G->hip_earthquake = 0.0f;
 }
 
 // hip_quake.qc:17
 void EarthQuakeTime (float value)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::EarthQuakeTime);
+	QCPP_FN (EarthQuakeTime);
 	value = value + G->time;
 	if (value > G->hip_earthquake)
 	{
@@ -65,8 +63,7 @@ void earthquake_prethink ()
 // hip_quake.qc:35
 void earthquake_postthink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::earthquake_postthink);
+	QCPP_FN (earthquake_postthink);
 	if (G->hip_earthquake > G->time)
 	{
 		if (G->quakeactive == 0.0f)
@@ -93,8 +90,7 @@ void earthquake_postthink (Ent self)
 // hip_quake.qc:62
 void hip_earthquake_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::hip_earthquake_use);
+	QCPP_FN (hip_earthquake_use);
 	qc::EarthQuakeTime (self->dmg);
 }
 
@@ -106,8 +102,7 @@ Causes an earthquake.  Triggers targets.
 // hip_quake.qc:73
 void func_earthquake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_earthquake);
+	QCPP_FN (func_earthquake);
 	G->quakeactive = 0.0f;
 	bi::precache_sound (qstr::misc_quake_wav);
 	bi::precache_sound (qstr::misc_quakeend_wav);

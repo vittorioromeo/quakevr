@@ -19,7 +19,6 @@ namespace qstr
 constexpr game::StrImm ironman_s_from_its_start_nl {57199}; // "Ironman: %s from its start\n"
 constexpr game::StrImm restart_fresh_nl {55730}; // "restart fresh\n"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -29,8 +28,7 @@ namespace qc
 // vr_run_ironman.qc:18
 float VR_RunIronman_Respawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunIronman_Respawn);
+	QCPP_FN (VR_RunIronman_Respawn);
 	if ((!qbi::cvar_hget (G->cvarh_vr_run_ironman) || G->coop) || G->deathmatch)
 	{
 		return 0.0f;

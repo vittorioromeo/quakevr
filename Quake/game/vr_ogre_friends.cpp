@@ -20,7 +20,6 @@ constexpr int VR_Ogre_FriendHold = 20066;
 constexpr int VR_Ogre_FriendStepOver = 20067;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -30,8 +29,7 @@ namespace qc
 // vr_ogre_friends.qc:17
 Ent VR_Ogre_FriendOnLob (Ent self, float deg)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Ogre_FriendOnLob);
+	QCPP_FN (VR_Ogre_FriendOnLob);
 	float ternary, ternary_77509;
 	glm::vec3 ternary_77506;
 	int probe = bi::spawn ().ofs ();
@@ -80,8 +78,7 @@ Ent VR_Ogre_FriendOnLob (Ent self, float deg)
 // vr_ogre_friends.qc:36
 Ent VR_Ogre_FriendInWay (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Ogre_FriendInWay);
+	QCPP_FN (VR_Ogre_FriendInWay);
 	float ternary;
 	if (QCPP_ENOT (self->enemy) || (self->vr_ai_gate > 0.0f))
 	{
@@ -108,8 +105,7 @@ Ent VR_Ogre_FriendInWay (Ent self)
 // vr_ogre_friends.qc:53
 float VR_Ogre_FriendHold (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Ogre_FriendHold);
+	QCPP_FN (VR_Ogre_FriendHold);
 	float care = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_care);
 	if (care <= 0.0f)
 	{
@@ -141,8 +137,7 @@ float VR_Ogre_FriendHold (Ent self)
 // vr_ogre_friends.qc:76
 void VR_Ogre_FriendStepOver (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Ogre_FriendStepOver);
+	QCPP_FN (VR_Ogre_FriendStepOver);
 	if (((self->vr_ag_ff_until > 0.0f) && (G->time >= self->vr_ag_ff_until)) && self->attack_state == qk::AS_SLIDING)
 	{
 		self.set (&qfields::attack_state, qk::AS_STRAIGHT);

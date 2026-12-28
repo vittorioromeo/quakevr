@@ -269,8 +269,7 @@ namespace qc
 // vr_mg3_shub.qc:63
 float MG3_Shub_Available ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_Available);
+	QCPP_FN (MG3_Shub_Available);
 	float t0 = bi::fileexists (qstr::progs_oldone_mdl);
 	if (t0 != 0.0f)
 	{
@@ -302,32 +301,28 @@ float MG3_Shub_Available ()
 // vr_mg3_shub.qc:69
 float MG3_Shub_Is (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_Is);
+	QCPP_FN (MG3_Shub_Is);
 	return QCPP_SEQ (E (e)->classname, qstr::monster_oldone_new);
 }
 
 // vr_mg3_shub.qc:70
 float MG3_Shub_IsChild (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_IsChild);
+	QCPP_FN (MG3_Shub_IsChild);
 	return QCPP_SEQ (E (e)->classname, qstr::oldnew_child) || QCPP_SEQ (E (e)->classname, qstr::oldnew_eye);
 }
 
 // vr_mg3_shub.qc:85
 float MG3_SZombie_Is (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_SZombie_Is);
+	QCPP_FN (MG3_SZombie_Is);
 	return E (e)->mg3_szombie && (E (e)->health > 0.0f);
 }
 
 // vr_mg3_shub.qc:89
 float MG3_FlatDot (glm::vec3 a, glm::vec3 b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_FlatDot);
+	QCPP_FN (MG3_FlatDot);
 	a.z = 0.0f;
 	b.z = 0.0f;
 	float t0 = qdot (qbi::normalize (a), qbi::normalize (b));
@@ -337,8 +332,7 @@ float MG3_FlatDot (glm::vec3 a, glm::vec3 b)
 // vr_mg3_shub.qc:99
 void MG3_Shub_Beam (Ent self, float te, float id, glm::vec3 from, glm::vec3 to)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_Beam);
+	QCPP_FN (MG3_Shub_Beam);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), te);
 	qc::WriteEntity (to::everyoneLossy (), self);
@@ -351,8 +345,7 @@ void MG3_Shub_Beam (Ent self, float te, float id, glm::vec3 from, glm::vec3 to)
 // vr_mg3_shub.qc:110
 void MG3_Shub_Blast (glm::vec3 org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_Blast);
+	QCPP_FN (MG3_Shub_Blast);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 	qc::WriteVec3 (to::everyoneLossy (), org);
@@ -363,8 +356,7 @@ void MG3_Shub_Blast (glm::vec3 org)
 // vr_mg3_shub.qc:120
 void MG3_Shub_CountMonster ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_CountMonster);
+	QCPP_FN (MG3_Shub_CountMonster);
 	G->total_monsters = G->total_monsters + 1.0f;
 	qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 	qc::WriteByte (to::everyone (), qk::STAT_TOTALMONSTERS);
@@ -374,8 +366,7 @@ void MG3_Shub_CountMonster ()
 // vr_mg3_shub.qc:229
 void oldnew_attack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_attack);
+	QCPP_FN (oldnew_attack);
 	if (self->mg3_shub_immune != 0.0f)
 	{
 		return;
@@ -504,8 +495,7 @@ static void oldnew_death15_act (Ent self)
 // vr_mg3_shub.qc:349
 void oldnew_finale_1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_finale_1);
+	QCPP_FN (oldnew_finale_1);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::mg3_shub_immune, 1.0f);
 	self.set (&qfields::cnt, 0.0f);
@@ -522,8 +512,7 @@ void oldnew_finale_1 (Ent self)
 // vr_mg3_shub.qc:363
 void MG3_Shub_ThrowGibVec (glm::vec3 org, glm::vec3 vec)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_ThrowGibVec);
+	QCPP_FN (MG3_Shub_ThrowGibVec);
 	int g_ = bi::spawn ().ofs ();
 	Ent (g_).set (&qfields::origin, org);
 	float r = qbi::random ();
@@ -557,8 +546,7 @@ void MG3_Shub_ThrowGibVec (glm::vec3 org, glm::vec3 vec)
 // vr_mg3_shub.qc:393
 void oldnew_finale_4 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_finale_4);
+	QCPP_FN (oldnew_finale_4);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NORM);
 	if (!QI (G->coop))
 	{
@@ -596,8 +584,7 @@ void oldnew_finale_4 ()
 // vr_mg3_shub.qc:432
 void oldnew_cleanup_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_cleanup_think);
+	QCPP_FN (oldnew_cleanup_think);
 	if (E (G->self)->takedamage != 0.0f)
 	{
 		qc::T_Damage (G->self, G->self, G->self, 5000.0f);
@@ -609,8 +596,7 @@ void oldnew_cleanup_think ()
 // vr_mg3_shub.qc:441
 void oldnew_cleanup_zombies ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_cleanup_zombies);
+	QCPP_FN (oldnew_cleanup_zombies);
 	float t0 = F (86366); // (read before written on a path: the VM's slot)
 	int f = bi::find (G->world, fld::classname, qstr::monster_zombie).ofs ();
 	while (frame.turn ())
@@ -637,8 +623,7 @@ void oldnew_cleanup_zombies ()
 // vr_mg3_shub.qc:457
 void oldnew_cleanup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_cleanup);
+	QCPP_FN (oldnew_cleanup);
 	int f = bi::find (G->world, fld::classname, qstr::oldnew_child).ofs ();
 	while (frame.turn () && f)
 	{
@@ -662,8 +647,7 @@ void oldnew_cleanup ()
 // vr_mg3_shub.qc:480
 void MG3_Shub_Wave (game::Str wave)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_Wave);
+	QCPP_FN (MG3_Shub_Wave);
 	const Ent self = game::self ();
 	if (QCPP_SEQ (wave, qstr::empty))
 	{
@@ -679,8 +663,7 @@ void MG3_Shub_Wave (game::Str wave)
 // vr_mg3_shub.qc:493
 void oldnew_pain (Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_pain);
+	QCPP_FN (oldnew_pain);
 	const Ent self = game::self ();
 	if (self->mg3_shub_immune != 0.0f)
 	{
@@ -723,8 +706,7 @@ void oldnew_pain (Ent, float)
 // vr_mg3_shub.qc:531
 void monster_oldone_new_precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_oldone_new_precache);
+	QCPP_FN (monster_oldone_new_precache);
 	bi::precache_model (qstr::progs_oldone_mdl);
 	bi::precache_model (qstr::owned_mg3_progs_rogue_plasma_mdl);
 	bi::precache_model (qstr::owned_mg3_maps_bmodel_b_splash);
@@ -750,8 +732,7 @@ Dawn of the Machine's Shub-Niggurath (needs the owned Dawn of the Machine data, 
 // vr_mg3_shub.qc:555
 void monster_oldone_new (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_oldone_new);
+	QCPP_FN (monster_oldone_new);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -797,8 +778,7 @@ void monster_oldone_new (Ent self)
 // vr_mg3_shub.qc:598
 void oldnew_spam_think2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_spam_think2);
+	QCPP_FN (oldnew_spam_think2);
 	qc::MG3_Shub_Blast (E (G->self)->origin);
 	qc::T_RadiusDamage (G->self, G->self, 100.0f, G->world);
 	G->mg3_shub_spamblasts = G->mg3_shub_spamblasts + 1.0f;
@@ -808,8 +788,7 @@ void oldnew_spam_think2 ()
 // vr_mg3_shub.qc:606
 void oldnew_spam_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_spam_think);
+	QCPP_FN (oldnew_spam_think);
 	qc::MG3_Shub_Beam (self, TE_LIGHTNING1, 0.0f, self->origin, self->origin + glm::vec3 (0.0f, 0.0f, 500.0f));
 	self.set (&qfields::think, game::Fn (fnum::oldnew_spam_think2));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -818,8 +797,7 @@ void oldnew_spam_think (Ent self)
 // vr_mg3_shub.qc:613
 void oldnew_spam_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_spam_touch);
+	QCPP_FN (oldnew_spam_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -854,8 +832,7 @@ void oldnew_spam_touch ()
 // vr_mg3_shub.qc:637
 void oldnew_spam_shot (Ent self, glm::vec3 offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_spam_shot);
+	QCPP_FN (oldnew_spam_shot);
 	glm::vec3 vec = self->angles;
 	vec.y = vec.y + (offset.y * 6.0f);
 	bi::makevectors (vec);
@@ -940,8 +917,7 @@ float MG3_Shub_SpamStep (float n)
 // vr_mg3_shub.qc:682
 void spammer_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spammer_think);
+	QCPP_FN (spammer_think);
 	if (self->owner)
 	{
 		glm::vec3 v0 = E (self->owner)->angles;
@@ -959,8 +935,7 @@ void spammer_think (Ent self)
 // vr_mg3_shub.qc:695
 void spawn_spammer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_spammer);
+	QCPP_FN (spawn_spammer);
 	int s = bi::spawn ().ofs ();
 	Ent (s).set (&qfields::classname, qstr::oldnew_child);
 	bi::setorigin (Ent (s), self->origin);
@@ -981,8 +956,7 @@ void spawn_spammer (Ent self)
 // vr_mg3_shub.qc:714
 void oldnew_swipe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_swipe);
+	QCPP_FN (oldnew_swipe);
 	float t1;
 	float a = E (G->self)->count / 50.0f;
 	a = a * a;
@@ -1036,8 +1010,7 @@ void oldnew_swipe ()
 // vr_mg3_shub.qc:752
 void spawn_swiper (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_swiper);
+	QCPP_FN (spawn_swiper);
 	int s = bi::spawn ().ofs ();
 	Ent (s).set (&qfields::classname, qstr::oldnew_child);
 	Ent (s).set (&qfields::think, game::Fn (fnum::oldnew_swipe));
@@ -1055,8 +1028,7 @@ void spawn_swiper (Ent self)
 // vr_mg3_shub.qc:772
 void blast_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::blast_touch);
+	QCPP_FN (blast_touch);
 	if (G->other == G->world)
 	{
 		bi::remove (G->self);
@@ -1092,8 +1064,7 @@ void blast_touch ()
 // vr_mg3_shub.qc:796
 void blast ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::blast);
+	QCPP_FN (blast);
 	if (qc::MG3_Shub_Is (Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		// (upstream: "accidentally set itself as its enemy")
@@ -1129,8 +1100,7 @@ void blast ()
 // vr_mg3_shub.qc:824
 void eye_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::eye_die);
+	QCPP_FN (eye_die);
 	qc::MG3_Shub_Blast (self->origin);
 	bi::remove (self);
 }
@@ -1138,8 +1108,7 @@ void eye_die (Ent self)
 // vr_mg3_shub.qc:830
 void tdeath_boss_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::tdeath_boss_touch);
+	QCPP_FN (tdeath_boss_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -1165,8 +1134,7 @@ void tdeath_boss_touch ()
 // vr_mg3_shub.qc:850
 void spawn_boss_tdeath (glm::vec3 org, Ent death_owner)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_boss_tdeath);
+	QCPP_FN (spawn_boss_tdeath);
 	int death = bi::spawn ().ofs ();
 	Ent (death).set (&qfields::classname, qstr::teledeath);
 	Ent (death).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -1187,8 +1155,7 @@ void spawn_boss_tdeath (glm::vec3 org, Ent death_owner)
 // vr_mg3_shub.qc:867
 Ent MG3_Shub_TurretEye (Ent self, glm::vec3 org, float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_TurretEye);
+	QCPP_FN (MG3_Shub_TurretEye);
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, qstr::oldnew_child);
 	bi::setorigin (Ent (e), org);
@@ -1218,8 +1185,7 @@ Ent MG3_Shub_TurretEye (Ent self, glm::vec3 org, float side)
 // vr_mg3_shub.qc:894
 void spawn_blaster (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_blaster);
+	QCPP_FN (spawn_blaster);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin + (G->v_right * 300.0f);
 	v0 = v0 + (G->v_up * 80.0f);
@@ -1233,8 +1199,7 @@ void spawn_blaster (Ent self)
 // vr_mg3_shub.qc:902
 void spawn_vortex (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_vortex);
+	QCPP_FN (spawn_vortex);
 	float ternary;
 	bi::makevectors (self->angles);
 	if (self->ammo_cells != 0.0f)
@@ -1257,8 +1222,7 @@ void spawn_vortex (Ent self)
 // vr_mg3_shub.qc:916
 void eye_chase (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::eye_chase);
+	QCPP_FN (eye_chase);
 	self.set (&qfields::speed, qbi::vlen (self->velocity));
 	if (self->speed < 300.0f)
 	{
@@ -1299,8 +1263,7 @@ void eye_pain (Ent self, Ent attacker, float take)
 // vr_mg3_shub.qc:949
 void eye_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::eye_touch);
+	QCPP_FN (eye_touch);
 	if (G->other == G->world)
 	{
 		return;
@@ -1321,8 +1284,7 @@ void eye_touch ()
 // vr_mg3_shub.qc:961
 Ent MG3_Shub_SeekerEye (Ent self, glm::vec3 org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_SeekerEye);
+	QCPP_FN (MG3_Shub_SeekerEye);
 	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, qstr::oldnew_eye);
 	qc::spawn_tfog (org);
@@ -1351,8 +1313,7 @@ Ent MG3_Shub_SeekerEye (Ent self, glm::vec3 org)
 // vr_mg3_shub.qc:987
 void spawn_eye (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_eye);
+	QCPP_FN (spawn_eye);
 	qc::MG3_Shub_SeekerEye (self, self->origin + glm::vec3 (0.0f, 0.0f, 300.0f));
 	G->mg3_shub_eyes = G->mg3_shub_eyes + 1.0f;
 }
@@ -1360,8 +1321,7 @@ void spawn_eye (Ent self)
 // vr_mg3_shub.qc:996
 void sphere_mis_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_mis_touch);
+	QCPP_FN (sphere_mis_touch);
 	if (G->other == E (G->self)->owner)
 	{
 		return;
@@ -1398,8 +1358,7 @@ void sphere_mis_touch ()
 // vr_mg3_shub.qc:1019
 void actual_sphere ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::actual_sphere);
+	QCPP_FN (actual_sphere);
 	const Ent self = game::self ();
 	if (!self->enemy)
 	{
@@ -1442,8 +1401,7 @@ void actual_sphere ()
 // vr_mg3_shub.qc:1054
 void spawn_sphere_manager (Ent self, float max_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_sphere_manager);
+	QCPP_FN (spawn_sphere_manager);
 	int m = bi::spawn ().ofs ();
 	Ent (m).set (&qfields::classname, qstr::oldnew_spheres);
 	bi::setorigin (Ent (m), self->origin);
@@ -1468,8 +1426,7 @@ void spawn_sphere_manager (Ent self, float max_)
 // vr_mg3_shub.qc:1075
 void sphere_chunk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::sphere_chunk);
+	QCPP_FN (sphere_chunk);
 	const Ent self = game::self ();
 	float t1 = F (77512); // (read before written on a path: the VM's slot)
 	glm::vec3 attack = E (self->enemy)->origin - self->origin;
@@ -1525,8 +1482,7 @@ void sphere_chunk ()
 // vr_mg3_shub.qc:1118
 void spawn_sphere_chunk_manager (Ent self, float max_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_sphere_chunk_manager);
+	QCPP_FN (spawn_sphere_chunk_manager);
 	int m = bi::spawn ().ofs ();
 	Ent (m).set (&qfields::classname, qstr::oldnew_chunks);
 	bi::setorigin (Ent (m), self->origin);
@@ -1552,8 +1508,7 @@ void spawn_sphere_chunk_manager (Ent self, float max_)
 // vr_mg3_shub.qc:1142
 void auto_gun (glm::vec3 org, float a)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::auto_gun);
+	QCPP_FN (auto_gun);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	glm::vec3 vec = qbi::normalize (E (p)->origin - org);
 	if (a != 0.0f)
@@ -1580,8 +1535,7 @@ void auto_gun (glm::vec3 org, float a)
 // vr_mg3_shub.qc:1160
 void oldnew_autogun_check (float b, float a, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::oldnew_autogun_check);
+	QCPP_FN (oldnew_autogun_check);
 	const Ent self = game::self ();
 	if (self->mg3_shub_immune != 0.0f)
 	{
@@ -1607,8 +1561,7 @@ void oldnew_autogun_check (float b, float a, float c)
 // vr_mg3_shub.qc:1177
 void MG3_Shub_GrenadeHit ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Shub_GrenadeHit);
+	QCPP_FN (MG3_Shub_GrenadeHit);
 	float dmg = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_grenade, 120.0f);
 	qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), dmg);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), dmg, G->other);
@@ -1624,8 +1577,7 @@ One of Dawn of the Machine's Shub's eyes (needs the owned Dawn of the Machine da
 // vr_mg3_shub.qc:1195
 void monster_shub_eye (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_shub_eye);
+	QCPP_FN (monster_shub_eye);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -1666,8 +1618,7 @@ Dawn of the Machine's Shub's seeker eye (needs the owned Dawn of the Machine dat
 // vr_mg3_shub.qc:1228
 void monster_shub_seeker (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_shub_seeker);
+	QCPP_FN (monster_shub_seeker);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);

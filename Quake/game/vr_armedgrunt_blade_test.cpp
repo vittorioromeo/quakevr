@@ -58,7 +58,6 @@ constexpr game::StrImm vr_agrunt_parry {51302}; // "vr_agrunt_parry"
 constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -69,8 +68,7 @@ namespace qc
 // vr_armedgrunt_blade_test.qc:31
 Str VR_AGBL_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBL_Name);
+	QCPP_FN (VR_AGBL_Name);
 	if (c == 0.0f)
 	{
 		return qstr::sword_on_its_blade_s_middle;
@@ -121,8 +119,7 @@ Str VR_AGBL_Name (float c)
 // vr_armedgrunt_blade_test.qc:47
 void VR_AGBL_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBL_End);
+	QCPP_FN (VR_AGBL_End);
 	int p = G->vr_agt_player.ofs ();
 	// (a tunable: set by `tune`)
 	bi::localcmd (bi::sprintf (qstr::tune_vr_agrunt_strike_beat_g, G->vr_agbl_keep_beat));
@@ -139,8 +136,7 @@ void VR_AGBL_End ()
 // vr_armedgrunt_blade_test.qc:62
 void VR_AGBL_Strike (Ent g_, float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBL_Strike);
+	QCPP_FN (VR_AGBL_Strike);
 	int p = G->vr_agt_player.ofs ();
 	int w = E (g_)->vr_ag_prop.ofs ();
 	qc::VR_AG_WeaponLine (Ent (w));
@@ -290,8 +286,7 @@ void VR_AGBL_Strike (Ent g_, float c)
 // vr_armedgrunt_blade_test.qc:162
 void VR_AGBL_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBL_Frame);
+	QCPP_FN (VR_AGBL_Frame);
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
 	if (G->vr_agt_step == 0.0f)

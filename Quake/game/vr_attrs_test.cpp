@@ -107,8 +107,7 @@ float VR_ATT_Near (float a, float b)
 // vr_attrs_test.qc:35
 float VR_ATT_Knob (Ent g_, float which)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_Knob);
+	QCPP_FN (VR_ATT_Knob);
 	const SelfScope selfScope (g_);
 	float v = 0.0f;
 	if (which == 0.0f)
@@ -137,8 +136,7 @@ float VR_ATT_Knob (Ent g_, float which)
 // vr_attrs_test.qc:49
 Str VR_ATT_KnobName (float which)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_KnobName);
+	QCPP_FN (VR_ATT_KnobName);
 	int ternary, ternary_77501, ternary_77502, ternary_77503;
 	if (which == 0.0f)
 	{
@@ -176,8 +174,7 @@ Str VR_ATT_KnobName (float which)
 // vr_attrs_test.qc:54
 float VR_ATT_Tunable (float which)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_Tunable);
+	QCPP_FN (VR_ATT_Tunable);
 	if (which == 0.0f)
 	{
 		return qbi::cvar_hget (G->cvarh_vr_elite_firerate);
@@ -200,8 +197,7 @@ float VR_ATT_Tunable (float which)
 // vr_attrs_test.qc:64
 float VR_ATT_SwingLength (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_SwingLength);
+	QCPP_FN (VR_ATT_SwingLength);
 	g_.set (&qfields::vr_ag_act, qk::VR_AGP_SWING);
 	int t0 = QI (qbi::min_ (1.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_agrunt_melee_speed))));
 	t0 = QI (QF (t0) * qc::VR_Attr_Mult (g_, qk::VR_ATTR_ST_MELEE));
@@ -215,8 +211,7 @@ float VR_ATT_SwingLength (Ent g_)
 // vr_attrs_test.qc:75
 Ent VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_Spawn);
+	QCPP_FN (VR_ATT_Spawn);
 	float ternary;
 	int p = G->vr_agt_player.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
@@ -247,8 +242,7 @@ Ent VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 // vr_attrs_test.qc:92
 void VR_ATT_Kind (float kind)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_Kind);
+	QCPP_FN (VR_ATT_Kind);
 	float t92, t95;
 	float t0, t1, t2;
 	int kn = kind == 0.0f
@@ -386,8 +380,7 @@ void VR_ATT_Kind (float kind)
 // vr_attrs_test.qc:152
 void VR_ATT_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATT_Frame);
+	QCPP_FN (VR_ATT_Frame);
 	float t2 = F (77519); // (read before written on a path: the VM's slot)
 	float skill0 = G->skill;
 	float spawn0 = qbi::cvar_hget (G->cvarh_vr_elite_spawn);
@@ -474,8 +467,7 @@ void VR_ATT_Frame ()
 // vr_attrs_test.qc:212
 void VR_ATL_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ATL_Frame);
+	QCPP_FN (VR_ATL_Frame);
 	float t1 = F (77514); // (read before written on a path: the VM's slot)
 	float i, glowFails, t0;
 	int ternary_77512;
@@ -616,8 +608,7 @@ void VR_ATL_Frame ()
 // vr_attrs_test.qc:311
 float VR_Attr_TestOne (Ent e, float xElite, float xRow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_TestOne);
+	QCPP_FN (VR_Attr_TestOne);
 	float speed = qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_SPEED);
 	float dyed = (float)((int)E (e)->vr_hum_look & (int)qk::VR_HUM_LOOK_ELITE) != 0.0f;
 	// float ok = ((VR_Attrs(e) & VR_ATTR_ELITE) != 0) == (xElite != 0) && e.vr_mg3_infected == xRow &&

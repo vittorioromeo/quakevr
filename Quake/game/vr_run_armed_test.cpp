@@ -129,8 +129,7 @@ void VR_RAT_Expect (Str what, float ok)
 // vr_run_armed_test.qc:22
 void VR_RAT_Share (Str what, float n, float of, float want, float tol)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RAT_Share);
+	QCPP_FN (VR_RAT_Share);
 	float f = n / qbi::max_ (1.0f, of);
 	bi::sprintf (qstr::s_g_of_g_3f_want, what, n, of, f, want, tol);
 	qc::VR_RAT_Expect (Str (QI (F (OFS_RETURN))), qbi::fabs (f - want) <= tol);
@@ -150,8 +149,7 @@ glm::vec3 VR_RAT_Seed (float i)
 // vr_run_armed_test.qc:39
 float VR_RAT_Owned (float code)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RAT_Owned);
+	QCPP_FN (VR_RAT_Owned);
 	if ((!qc::VR_AG_Decode (code) || qc::VR_IsADGun (code)) || (code == WID_SHOTGUN) || (code == WID_NAILPISTOL))
 	{
 		return 1.0f;
@@ -186,8 +184,7 @@ float VR_RAT_TierOf (float code)
 // vr_run_armed_test.qc:67
 float VR_RAT_RareEarly ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RAT_RareEarly);
+	QCPP_FN (VR_RAT_RareEarly);
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
 	float from = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_rare_map);
 	float t0 = from > 0.0f;
@@ -202,8 +199,7 @@ float VR_RAT_RareEarly ()
 // vr_run_armed_test.qc:73
 void VR_RAT_Knights (float ww)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RAT_Knights);
+	QCPP_FN (VR_RAT_Knights);
 	float t1 = F (77518); // (read before written on a path: the VM's slot)
 	float t0;
 	// (each pick reads every gun's eligibility: more, a runaway loop with Wild Weaponry)
@@ -306,8 +302,7 @@ void VR_RAT_Knights (float ww)
 // vr_run_armed_test.qc:135
 void VR_RAT_Grunts (float ww)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RAT_Grunts);
+	QCPP_FN (VR_RAT_Grunts);
 	float t90;
 	float t0;
 	// (a pick reads every tier's eligibility: fewer, or a runaway loop)
@@ -355,8 +350,7 @@ void VR_RAT_Grunts (float ww)
 // vr_run_armed_test.qc:169
 void VR_RAT_Armour (float af)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RAT_Armour);
+	QCPP_FN (VR_RAT_Armour);
 	glm::vec3 at;
 	float sk = qbi::max_ (0.0f, qbi::min_ (3.0f, qbi::floor (qbi::cvar_hget (G->cvarh_skill))));
 	float c = qbi::min_ (1.0f, qbi::max_ (0.0f, qc::VR_AgArmor_SkillValue (sk, 0.0f)));
@@ -388,8 +382,7 @@ void VR_RAT_Armour (float af)
 // vr_run_armed_test.qc:194
 void VR_RAT_Map (float rk, float af)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RAT_Map);
+	QCPP_FN (VR_RAT_Map);
 	float t2 = F (87718); // (read before written on a path: the VM's slot)
 	float t0;
 	float knights = 0.0f;
@@ -476,8 +469,7 @@ void VR_RAT_Map (float rk, float af)
 // vr_run_armed_test.qc:253
 float VR_Run_ArmedCheck1 (float, float ww, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_ArmedCheck1);
+	QCPP_FN (VR_Run_ArmedCheck1);
 	// float(float rk, float ww, float af) VR_Run_ArmedCheck1 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Knights(ww); return vr_test_fail == 0; };
 	qc::VR_Test_Begin (qstr::vr_run_armed_check);
 	qc::VR_RAT_Knights (ww);
@@ -487,8 +479,7 @@ float VR_Run_ArmedCheck1 (float, float ww, float)
 // vr_run_armed_test.qc:254
 float VR_Run_ArmedCheck2 (float, float ww, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_ArmedCheck2);
+	QCPP_FN (VR_Run_ArmedCheck2);
 	// float(float rk, float ww, float af) VR_Run_ArmedCheck2 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Grunts(ww); return vr_test_fail == 0; };
 	qc::VR_Test_Begin (qstr::vr_run_armed_check);
 	qc::VR_RAT_Grunts (ww);
@@ -498,8 +489,7 @@ float VR_Run_ArmedCheck2 (float, float ww, float)
 // vr_run_armed_test.qc:255
 float VR_Run_ArmedCheck3 (float, float, float af)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_ArmedCheck3);
+	QCPP_FN (VR_Run_ArmedCheck3);
 	// float(float rk, float ww, float af) VR_Run_ArmedCheck3 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Armour(af); return vr_test_fail == 0; };
 	qc::VR_Test_Begin (qstr::vr_run_armed_check);
 	qc::VR_RAT_Armour (af);
@@ -509,8 +499,7 @@ float VR_Run_ArmedCheck3 (float, float, float af)
 // vr_run_armed_test.qc:256
 float VR_Run_ArmedCheck4 (float rk, float, float af)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_ArmedCheck4);
+	QCPP_FN (VR_Run_ArmedCheck4);
 	// float(float rk, float ww, float af) VR_Run_ArmedCheck4 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Map(rk, af); return vr_test_fail == 0; };
 	qc::VR_Test_Begin (qstr::vr_run_armed_check);
 	qc::VR_RAT_Map (rk, af);
@@ -520,8 +509,7 @@ float VR_Run_ArmedCheck4 (float rk, float, float af)
 // vr_run_armed_test.qc:263
 float VR_Run_ElitesCheck (float ae, float, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Run_ElitesCheck);
+	QCPP_FN (VR_Run_ElitesCheck);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
 	float t0;
 	qc::VR_Test_Begin (qstr::vr_run_elites_check);
@@ -590,8 +578,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 // vr_run_armed_test.qc:315
 float VR_Classic_Check (float, float, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Classic_Check);
+	QCPP_FN (VR_Classic_Check);
 	qc::VR_Test_Begin (qstr::vr_gameplay_classic_check);
 	float modes = 0.0f;
 	float wid = 1.0f;
@@ -644,8 +631,7 @@ float VR_Classic_Check (float, float, float)
 // vr_run_armed_test.qc:363
 float VR_Classic_DropCheck (float, float, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Classic_DropCheck);
+	QCPP_FN (VR_Classic_DropCheck);
 	float t1 = F (77519); // (read before written on a path: the VM's slot)
 	float t2 = F (77520); // (read before written on a path: the VM's slot)
 	float t0;

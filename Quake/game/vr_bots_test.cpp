@@ -72,7 +72,6 @@ constexpr game::StrImm vr_bot_swing_windup_0_the {72148}; // "vr_bot_swing_windu
 constexpr game::StrImm vr_dm_test {51903}; // "vr_dm_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -85,8 +84,7 @@ namespace qc
 // vr_bots_test.qc:40
 void VR_BT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BT_End);
+	QCPP_FN (VR_BT_End);
 	bi::cvar_set (qstr::vr_bot_aim_error, Str (QI (bi::ftos (G->vr_bt_aim).bits ())));
 	bi::cvar_set (qstr::vr_bot_reaction, Str (QI (bi::ftos (G->vr_bt_react).bits ())));
 	bi::cvar_set (qstr::vr_bot_swing_windup, Str (QI (bi::ftos (G->vr_bt_wind).bits ())));
@@ -109,8 +107,7 @@ void VR_BT_End ()
 // vr_bots_test.qc:63
 float VR_BT_Place (float d, float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BT_Place);
+	QCPP_FN (VR_BT_Place);
 	int h = G->vr_dmt_human.ofs ();
 	float k = 0.0f;
 	while (frame.turn () && (k < 8.0f))
@@ -149,8 +146,7 @@ float VR_BT_Place (float d, float side)
 // vr_bots_test.qc:92
 float VR_BT_Find (float two)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BT_Find);
+	QCPP_FN (VR_BT_Find);
 	G->vr_dmt_human = G->world;
 	G->vr_dmt_bot2 = G->world;
 	G->vr_dmt_bot = G->world;
@@ -185,8 +181,7 @@ float VR_BT_Find (float two)
 // vr_bots_test.qc:116
 void VR_BT_Hold (glm::vec3 at, glm::vec3 vel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BT_Hold);
+	QCPP_FN (VR_BT_Hold);
 	int b = G->vr_dmt_bot.ofs ();
 	int h = G->vr_dmt_human.ofs ();
 	bi::setorigin (Ent (b), G->vr_bt_spot);
@@ -204,8 +199,7 @@ void VR_BT_Hold (glm::vec3 at, glm::vec3 vel)
 // vr_bots_test.qc:131
 float VR_BT_Shot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BT_Shot);
+	QCPP_FN (VR_BT_Shot);
 	float shot = E (G->vr_dmt_bot)->attack_finished != G->vr_bt_af && E (G->vr_dmt_bot)->attack_finished > G->time;
 	G->vr_bt_af = E (G->vr_dmt_bot)->attack_finished;
 	return shot;
@@ -214,8 +208,7 @@ float VR_BT_Shot ()
 // vr_bots_test.qc:138
 void VR_BT_Arm (Ent b, float wid, float aid, float n)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BT_Arm);
+	QCPP_FN (VR_BT_Arm);
 	qc::VR_WeaponUtil_EntAddWeapon (b, wid);
 	qc::VR_AmmoUtil_SetAmmoCountByAmmoId (b, aid, n);
 	// VRGiveEntWeapon(b, cVR_OffHand, WID_FIST, 0, 0);
@@ -226,8 +219,7 @@ void VR_BT_Arm (Ent b, float wid, float aid, float n)
 // vr_bots_test.qc:146
 void VR_BT_Skill ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BT_Skill);
+	QCPP_FN (VR_BT_Skill);
 	int b = G->vr_dmt_bot.ofs ();
 	int h = G->vr_dmt_human.ofs ();
 	// a case's start
@@ -315,8 +307,7 @@ void VR_BT_Skill ()
 // vr_bots_test.qc:211
 void VR_BT_Weapons ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BT_Weapons);
+	QCPP_FN (VR_BT_Weapons);
 	float t0;
 	int b = G->vr_dmt_bot.ofs ();
 	int h = G->vr_dmt_human.ofs ();
@@ -479,8 +470,7 @@ void VR_BT_Weapons ()
 // vr_bots_test.qc:338
 void VR_BT_Windup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BT_Windup);
+	QCPP_FN (VR_BT_Windup);
 	float t0;
 	int d = G->vr_dmt_bot.ofs ();
 	int a = G->vr_dmt_bot2.ofs ();
@@ -561,8 +551,7 @@ void VR_BT_Windup ()
 // vr_bots_test.qc:407
 void VR_BT_Run (float ask)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BT_Run);
+	QCPP_FN (VR_BT_Run);
 	if (G->vr_bt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
@@ -661,8 +650,7 @@ static void botDodge ()
 
 void VR_BotsTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BotsTest_Frame);
+	QCPP_FN (VR_BotsTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
 	// (player11) a held up bot has its box with it
 	if (ask == 29.0f)
@@ -678,8 +666,7 @@ void VR_BotsTest_Frame ()
 // vr_bots_test.qc:462
 void VR_STT7_BotGoal (Ent b, float what, glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT7_BotGoal);
+	QCPP_FN (VR_STT7_BotGoal);
 	if (what == 0.0f)
 	{
 		b.set (&qfields::enemy, G->world);

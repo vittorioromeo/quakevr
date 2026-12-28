@@ -117,7 +117,6 @@ constexpr game::StrImm vr_saw_stall_wav {57689}; // "vr/saw_stall.wav"
 constexpr game::StrImm vr_saw_start_wav {57685}; // "vr/saw_start.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -128,8 +127,7 @@ namespace qc
 // vr_chainsaw.qc:77
 void VR_Chainsaw_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Chainsaw_Precache);
+	QCPP_FN (VR_Chainsaw_Precache);
 	bi::precache_model (qstr::progs_v_chainsaw_mdl);
 	// the cord pulled, the engine turned over and not firing
 	bi::precache_sound (qstr::vr_saw_pull_weak_wav);
@@ -165,8 +163,7 @@ void VR_Chainsaw_Precache ()
 // vr_chainsaw.qc:91
 float VR_Saw_Loop (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_Loop);
+	QCPP_FN (VR_Saw_Loop);
 	float ternary;
 	// float(float xHand) VR_Saw_Loop = { return xHand == cVR_OffHand ? self.vr_saw_loop2 : self.vr_saw_loop; };
 	if (xHand == qk::cVR_OffHand)
@@ -181,8 +178,7 @@ float VR_Saw_Loop (Ent self, float xHand)
 // vr_chainsaw.qc:94
 void VR_Saw_SetLoop (Ent self, float xHand, float xLoop)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_SetLoop);
+	QCPP_FN (VR_Saw_SetLoop);
 	if (xHand == qk::cVR_OffHand)
 	{
 		self.set (&qfields::vr_saw_loop2, xLoop);
@@ -194,8 +190,7 @@ void VR_Saw_SetLoop (Ent self, float xHand, float xLoop)
 // vr_chainsaw.qc:108
 void VR_Saw_SoundsLive ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_SoundsLive);
+	QCPP_FN (VR_Saw_SoundsLive);
 	if (!QI (G->vr_saw_sounds_live))
 	{
 		G->vr_saw_sounds_live = 1.0f;
@@ -233,8 +228,7 @@ void VR_Saw_SoundsLive ()
 // vr_chainsaw.qc:132
 void VR_Saw_Silence (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_Silence);
+	QCPP_FN (VR_Saw_Silence);
 	if (qc::VR_Saw_Loop (self, xHand) != qk::VR_SAW_LOOP_NONE)
 	{
 		qc::sound (self,
@@ -249,8 +243,7 @@ void VR_Saw_Silence (Ent self, float xHand)
 // vr_chainsaw.qc:142
 void VR_Chainsaw_Silence (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Chainsaw_Silence);
+	QCPP_FN (VR_Chainsaw_Silence);
 	qc::VR_Saw_SoundsLive ();
 	qc::VR_Saw_Silence (self, qk::cVR_MainHand);
 	qc::VR_Saw_Silence (self, qk::cVR_OffHand);
@@ -259,8 +252,7 @@ void VR_Chainsaw_Silence (Ent self)
 // vr_chainsaw.qc:149
 void VR_Saw_Debug (Str xWhat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_Debug);
+	QCPP_FN (VR_Saw_Debug);
 	if (qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) != 0.0f)
 	{
 		bi::dprint (xWhat);
@@ -270,8 +262,7 @@ void VR_Saw_Debug (Str xWhat)
 // vr_chainsaw.qc:156
 Str VR_Saw_HandName (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_HandName);
+	QCPP_FN (VR_Saw_HandName);
 	int ternary;
 	// string(float xHand) VR_Saw_HandName = { return xHand == cVR_OffHand ? "off" : "main"; };
 	if (xHand == qk::cVR_OffHand)
@@ -286,8 +277,7 @@ Str VR_Saw_HandName (float xHand)
 // vr_chainsaw.qc:175
 void VR_Saw_PropRuns (Ent xProp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_PropRuns);
+	QCPP_FN (VR_Saw_PropRuns);
 	xProp.set (&qfields::weaponflags, (float)((int)E (xProp)->weaponflags | (int)qk::QVR_WPNFLAG_SAW_RUNNING));
 	xProp.set (&qfields::vr_saw_prop_on, G->time);
 	// (its smoke and its kicks from now: VR_Saw_PropEngine)
@@ -311,8 +301,7 @@ void VR_Saw_PropRuns (Ent xProp)
 // vr_chainsaw.qc:189
 void VR_Saw_PropSettle (Ent xProp, float xStop)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_PropSettle);
+	QCPP_FN (VR_Saw_PropSettle);
 	qc::WeaponInst_SetClip (E (xProp)->weaponinst,
 	                        qbi::max_ (0.0f,
 	                                   E (E (xProp)->weaponinst)->wi_clip -
@@ -338,8 +327,7 @@ void VR_Saw_PropSettle (Ent xProp, float xStop)
 // vr_chainsaw.qc:202
 void VR_Saw_PropStop (Ent xProp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_PropStop);
+	QCPP_FN (VR_Saw_PropStop);
 	if (E (xProp)->vr_saw_prop_on != 0.0f)
 	{
 		qc::VR_Saw_PropSettle (xProp, 1.0f);
@@ -350,8 +338,7 @@ void VR_Saw_PropStop (Ent xProp)
 // vr_chainsaw.qc:212
 void VR_Saw_PropTaken (Ent xProp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_PropTaken);
+	QCPP_FN (VR_Saw_PropTaken);
 	float t1 = F (77502); // (read before written on a path: the VM's slot)
 	if (E (xProp)->vr_saw_prop_on != 0.0f)
 	{
@@ -380,8 +367,7 @@ void VR_Saw_PropTaken (Ent xProp)
 // vr_chainsaw.qc:232
 void VR_Saw_PropEngine (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_PropEngine);
+	QCPP_FN (VR_Saw_PropEngine);
 	float dt = self->vr_saw_smoke_last != 0.0f
 	               ? qbi::min_ (qbi::max_ (0.0f, G->time - self->vr_saw_smoke_last), 0.100000001f)
 	               : 0.0f;
@@ -441,8 +427,7 @@ void VR_Saw_PropEngine (Ent self)
 // vr_chainsaw.qc:279
 void VR_Saw_PropThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_PropThink);
+	QCPP_FN (VR_Saw_PropThink);
 	if (!QI (self->vr_saw_prop_on))
 	{
 		return;
@@ -485,8 +470,7 @@ void VR_Saw_PropThink (Ent self)
 // vr_chainsaw.qc:305
 void VR_DropOgreChainsaw (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DropOgreChainsaw);
+	QCPP_FN (VR_DropOgreChainsaw);
 	bi::makevectors (self->angles);
 	glm::vec3 from = self->origin + glm::vec3 (0.0f, 0.0f, 8.0f);
 	glm::vec3 at = ((self->origin - (G->v_forward * 12.0f)) - (G->v_right * 16.0f)) + glm::vec3 (0.0f, 0.0f, 8.0f);
@@ -514,8 +498,7 @@ void VR_DropOgreChainsaw (Ent self)
 // vr_chainsaw.qc:327
 void VR_Saw_HitFx (Ent e, float m, glm::vec3 at, float dmg, float bleed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_HitFx);
+	QCPP_FN (VR_Saw_HitFx);
 	if (bleed <= 0.0f)
 	{
 		return;
@@ -594,8 +577,7 @@ static float barInBox (Ent e, glm::vec3 root, glm::vec3 tip)
 }
 static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Chainsaw_Cut);
+	QCPP_FN (VR_Chainsaw_Cut);
 	float t2, t3;
 	glm::vec3 v6;
 	glm::vec3 hand = (E (G->self)->handpos * float (xHand != qk::cVR_OffHand)) +
@@ -839,8 +821,7 @@ bool VR_Chainsaw_Bite (float xHand, float damage, bool& landed)
 // vr_chainsaw.qc:500
 float VR_Saw_ForcedFail (Ent self, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Saw_ForcedFail);
+	QCPP_FN (VR_Saw_ForcedFail);
 	float pulls = xHand == qk::cVR_OffHand ? self->vr_saw_pulls2 : self->vr_saw_pulls;
 	float fails = xHand == qk::cVR_OffHand ? self->vr_saw_fails2 : self->vr_saw_fails;
 	if (pulls <= 0.0f)
@@ -871,8 +852,7 @@ float VR_Saw_ForcedFail (Ent self, float xHand)
 // vr_chainsaw.qc:526
 void VR_Chainsaw_Frame (float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Chainsaw_Frame);
+	QCPP_FN (VR_Chainsaw_Frame);
 	float cord = E (G->self)->sawcord;
 	float heldBit = xHand == qk::cVR_OffHand ? qk::VR_SAWCORD_MAIN_HOLDS : qk::VR_SAWCORD_OFF_HOLDS;
 	float pullBit = xHand == qk::cVR_OffHand ? qk::VR_SAWCORD_MAIN_PULLED : qk::VR_SAWCORD_OFF_PULLED;
@@ -1156,8 +1136,7 @@ void VR_Chainsaw_Frame (float xHand)
 // vr_chainsaw.qc:724
 void VR_Chainsaw_Impulse (Ent self, float xEmpty)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Chainsaw_Impulse);
+	QCPP_FN (VR_Chainsaw_Impulse);
 	float h = 0.0f;
 	while (frame.turn () && (h < 2.0f))
 	{
@@ -1189,8 +1168,7 @@ void VR_Chainsaw_Impulse (Ent self, float xEmpty)
 // vr_chainsaw.qc:744
 void VR_Chainsaw_StartAll (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Chainsaw_StartAll);
+	QCPP_FN (VR_Chainsaw_StartAll);
 	float h = 0.0f;
 	while (frame.turn () && (h < 2.0f))
 	{
@@ -1224,8 +1202,7 @@ void VR_Chainsaw_StartAll (Ent self)
 // vr_chainsaw.qc:766
 void VR_Chainsaw_DropAll (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Chainsaw_DropAll);
+	QCPP_FN (VR_Chainsaw_DropAll);
 	float h = 0.0f;
 	while (frame.turn () && (h < 2.0f))
 	{
@@ -1249,8 +1226,7 @@ void VR_Chainsaw_DropAll (Ent self)
 // vr_chainsaw.qc:781
 void VR_Chainsaw_TakeNearest ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Chainsaw_TakeNearest);
+	QCPP_FN (VR_Chainsaw_TakeNearest);
 	float t1 = F (82722); // (read before written on a path: the VM's slot)
 	float t0;
 	int best = G->world.ofs ();

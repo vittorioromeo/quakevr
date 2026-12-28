@@ -30,7 +30,6 @@ constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
 constexpr game::StrImm progs_enforcer_mdl {55470}; // "progs/enforcer.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -40,8 +39,7 @@ namespace qc
 // honey_mon_enforcer.qc:2
 void enforcer_start ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::enforcer_start);
+	QCPP_FN (enforcer_start);
 	int n;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{

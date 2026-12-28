@@ -176,7 +176,6 @@ constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
 constexpr game::StrImm progs_h_hellkn_mdl {53710}; // "progs/h_hellkn.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -187,8 +186,7 @@ namespace qc
 // vr_mg3_rknight.qc:83
 float MG3_RKnight_Available ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RKnight_Available);
+	QCPP_FN (MG3_RKnight_Available);
 	// float() MG3_RKnight_Available = { return fileexists(MG3_RKNIGHT_MDL) && fileexists(MG3_DIAMOND_MDL); };
 	float t0 = bi::fileexists (Str (G->MG3_RKNIGHT_MDL_));
 	if (t0 != 0.0f)
@@ -201,8 +199,7 @@ float MG3_RKnight_Available ()
 // vr_mg3_rknight.qc:86
 void MG3_RKnight_Precache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RKnight_Precache);
+	QCPP_FN (MG3_RKnight_Precache);
 	// precache_model(MG3_RKNIGHT_MDL);
 	bi::precache_model (Str (G->MG3_RKNIGHT_MDL_));
 	// precache_model(MG3_DIAMOND_MDL);
@@ -226,8 +223,7 @@ void MG3_RKnight_Precache ()
 // vr_mg3_rknight.qc:111
 void rknight_shot (float xOffset, float xVariant)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rknight_shot);
+	QCPP_FN (rknight_shot);
 	const Ent self = game::self ();
 	glm::vec3 org, vec;
 	if (!QI (xVariant))
@@ -281,8 +277,7 @@ void rknight_shot (float xOffset, float xVariant)
 // vr_mg3_rknight.qc:157
 void rk_idle_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rk_idle_sound);
+	QCPP_FN (rk_idle_sound);
 	if (qbi::random () < 0.200000003f)
 	{
 		float r = qbi::random ();
@@ -303,8 +298,7 @@ void rk_idle_sound (Ent self)
 // vr_mg3_rknight.qc:169
 Str MG3_RKnight_SightSound ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RKnight_SightSound);
+	QCPP_FN (MG3_RKnight_SightSound);
 	int ternary;
 	if (qbi::random () < 0.5f)
 	{
@@ -318,8 +312,7 @@ Str MG3_RKnight_SightSound ()
 // vr_mg3_rknight.qc:238
 void rknight_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rknight_run);
+	QCPP_FN (rknight_run);
 	if ((float)((int)E (G->self)->spawnflags & (int)2.0f) != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::rknight_runb1));
@@ -331,8 +324,7 @@ void rknight_run ()
 // vr_mg3_rknight.qc:252
 void rknight_pain_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rknight_pain_sound);
+	QCPP_FN (rknight_pain_sound);
 	float r = qbi::random ();
 	if (r < 0.300000012f)
 	{
@@ -350,8 +342,7 @@ void rknight_pain_sound (Ent self)
 // vr_mg3_rknight.qc:266
 void rknight_pain (Ent self, Ent, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rknight_pain);
+	QCPP_FN (rknight_pain);
 	if (self->pain_finished > G->time)
 	{
 		return;
@@ -375,8 +366,7 @@ void rknight_pain (Ent self, Ent, float damage)
 // vr_mg3_rknight.qc:311
 void rknight_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rknight_die);
+	QCPP_FN (rknight_die);
 	int ternary;
 	if (self->health < -40.0f)
 	{
@@ -470,8 +460,7 @@ static void rknight_magicc6_act (Ent)
 // vr_mg3_rknight.qc:393
 void rknight_magic (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::rknight_magic);
+	QCPP_FN (rknight_magic);
 	float ternary, ternary_77504;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	glm::vec3 vec = QV (OFS_RETURN) - self->origin;
@@ -513,8 +502,7 @@ fight. Needs the Dawn of the Machine data (its model is read from it in place), 
 // vr_mg3_rknight.qc:417
 void monster_ranged_knight (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_ranged_knight);
+	QCPP_FN (monster_ranged_knight);
 	int ternary;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{

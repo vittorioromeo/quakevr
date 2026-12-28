@@ -89,8 +89,7 @@ float VR_FA_AtHead (float c)
 // vr_floataxe_test.qc:28
 Str VR_FA_Name (float c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FA_Name);
+	QCPP_FN (VR_FA_Name);
 	if (c == 0.0f)
 	{
 		return qstr::an_axe_at_a_zombie_s;
@@ -113,8 +112,7 @@ Str VR_FA_Name (float c)
 // vr_floataxe_test.qc:37
 void VR_FA_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FA_Begin);
+	QCPP_FN (VR_FA_Begin);
 	qc::VR_Test_BeginFlags (qstr::floataxe, qk::VR_TEST_LOUD);
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	G->vr_fa_case = 0.0f;
@@ -127,8 +125,7 @@ void VR_FA_Begin ()
 // vr_floataxe_test.qc:49
 float VR_FA_Floats (Ent w)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FA_Floats);
+	QCPP_FN (VR_FA_Floats);
 	if (E (w)->movetype != qk::MOVETYPE_NONE)
 	{
 		return 0.0f;
@@ -145,8 +142,7 @@ float VR_FA_Floats (Ent w)
 // vr_floataxe_test.qc:64
 glm::vec3 VR_FA_Head (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FA_Head);
+	QCPP_FN (VR_FA_Head);
 	float hb = bi::ragdolllimbs (m, 3.0f);
 	if (hb >= 0.0f)
 	{
@@ -160,8 +156,7 @@ glm::vec3 VR_FA_Head (Ent m)
 // vr_floataxe_test.qc:74
 void VR_FA_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FA_Frame);
+	QCPP_FN (VR_FA_Frame);
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
 	int m = G->vr_et_m.ofs ();

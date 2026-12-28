@@ -220,7 +220,6 @@ constexpr game::StrImm progs_k_spike_mdl {55560}; // "progs/k_spike.mdl"
 constexpr game::StrImm was_slain_by_a_death_knight {76093}; // "was slain by a Death Knight"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -231,8 +230,7 @@ namespace qc
 // copper/cu_m_hknight.qc:53
 float cu_hkCheckCharge ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hkCheckCharge);
+	QCPP_FN (cu_hkCheckCharge);
 	if (!QI (G->cu_enemy_vis))
 	{
 		return 0.0f;
@@ -260,8 +258,7 @@ float cu_hkCheckCharge ()
 // copper/cu_m_hknight.qc:74
 float cu_hkCheckContinueCharge ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hkCheckContinueCharge);
+	QCPP_FN (cu_hkCheckContinueCharge);
 	if (G->time > E (G->self)->cu_attack_finished)
 	{
 		qc::cu_ai_attack_finished (game::self (), 3.0f);
@@ -293,8 +290,7 @@ static void cu_hknight_run1_act (Ent)
 // copper/cu_m_hknight.qc:180
 void cu_hknight_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hknight_die);
+	QCPP_FN (cu_hknight_die);
 	if (self->health < -40.0f)
 	{
 		qc::cu_Gib (self, qstr::progs_h_hellkn_mdl, self->health);
@@ -312,8 +308,7 @@ void cu_hknight_die (Ent self)
 // copper/cu_m_hknight.qc:237
 void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hknight_bolt);
+	QCPP_FN (cu_hknight_bolt);
 	int cu_spike;
 	if (G->cu_skill == 3.0f)
 	{
@@ -339,8 +334,7 @@ void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 // copper/cu_m_hknight.qc:257
 void cu_hknight_shot (Ent self, float cu_h_offset, float cu_v_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hknight_shot);
+	QCPP_FN (cu_hknight_shot);
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
 	glm::vec3 cu_vec = QV (OFS_RETURN) - self->origin;
 	cu_vec = cu_vec + qc::cu_enemy_aim_vertical (self);
@@ -359,8 +353,7 @@ void cu_hknight_shot (Ent self, float cu_h_offset, float cu_v_offset)
 // copper/cu_m_hknight.qc:280
 void cu_hknight_shot2 (Ent self, float cu_v_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hknight_shot2);
+	QCPP_FN (cu_hknight_shot2);
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
 	glm::vec3 cu_vec = QV (OFS_RETURN) - self->origin;
 	cu_vec = cu_vec + qc::cu_enemy_aim_vertical (self);
@@ -453,8 +446,7 @@ static void cu_hknight_char_b1_act (Ent)
 // copper/cu_m_hknight.qc:423
 void cu_hk_idle_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hk_idle_sound);
+	QCPP_FN (cu_hk_idle_sound);
 	if (qbi::random () < 0.200000003f && G->time > self->cu_show_hostile)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::hknight_idle_wav, 1.0f, qk::ATTN_NORM);
@@ -464,8 +456,7 @@ void cu_hk_idle_sound (Ent self)
 // copper/cu_m_hknight.qc:429
 void cu_hknight_pain_go (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hknight_pain_go);
+	QCPP_FN (cu_hknight_pain_go);
 	game::playFrame (game::Fn (fnum::cu_hknight_pain1), self);
 	qc::cu_PainFinished (self, 1.0f);
 }
@@ -473,8 +464,7 @@ void cu_hknight_pain_go (Ent self)
 // copper/cu_m_hknight.qc:435
 void cu_hknight_pain (Ent self, Ent, float cu_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hknight_pain);
+	QCPP_FN (cu_hknight_pain);
 	if (self->cu_pain_finished > G->time)
 	{
 		return;
@@ -495,8 +485,7 @@ void cu_hknight_pain (Ent self, Ent, float cu_damage)
 // copper/cu_m_hknight.qc:454
 void cu_hknight_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hknight_melee);
+	QCPP_FN (cu_hknight_melee);
 	G->cu_hknight_type = G->cu_hknight_type + 1.0f;
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::hknight_slash1_wav, 1.0f, qk::ATTN_NORM);
 	if (G->cu_hknight_type == 1.0f)
@@ -519,8 +508,7 @@ void cu_hknight_melee ()
 // copper/cu_m_hknight.qc:470
 void cu_hknight_ranged ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_hknight_ranged);
+	QCPP_FN (cu_hknight_ranged);
 	if (G->cu_skill == 3.0f && qbi::random () < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::cu_hknight_magicnm1));
@@ -532,8 +520,7 @@ void cu_hknight_ranged ()
 // copper/cu_m_hknight.qc:478
 void cu_monster_hell_knight_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_hell_knight_spawn);
+	QCPP_FN (cu_monster_hell_knight_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_hell_knight);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, qstr::progs_hknight_mdl);
@@ -558,8 +545,7 @@ void cu_monster_hell_knight_spawn ()
 // copper/cu_m_hknight.qc:505
 void cu_monster_hell_knight_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_hell_knight_spawner);
+	QCPP_FN (cu_monster_hell_knight_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_hell_knight_spawn));
 }
 
@@ -581,8 +567,7 @@ Keys:
 // copper/cu_m_hknight.qc:526
 void cu_monster_hell_knight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_hell_knight);
+	QCPP_FN (cu_monster_hell_knight);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;

@@ -60,7 +60,6 @@ constexpr game::StrImm you_found_a_big_backpack_nl {75771}; // "You found a big 
 constexpr game::StrImm you_got {53995}; // "You got "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -70,8 +69,7 @@ namespace qc
 // copper/cu_item_backpack.qc:20
 void cu_print_quant (float cu_amt, game::Str cu_noun, Ent cu_to)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_print_quant);
+	QCPP_FN (cu_print_quant);
 	if (cu_amt == 1.0f)
 	{
 		qc::sprint (cu_to, qstr::n1);
@@ -88,8 +86,7 @@ void cu_print_quant (float cu_amt, game::Str cu_noun, Ent cu_to)
 // copper/cu_item_backpack.qc:43
 void cu_BackpackTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BackpackTouch);
+	QCPP_FN (cu_BackpackTouch);
 	const Ent self = game::self ();
 	float cu_acount = F (77343); // (read before written on a path: the VM's slot)
 	if (!QI (qc::cu_CheckValidTouch ()))
@@ -193,8 +190,7 @@ void cu_BackpackTouch ()
 // copper/cu_item_backpack.qc:146
 void cu_BackpackAutoTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BackpackAutoTouch);
+	QCPP_FN (cu_BackpackAutoTouch);
 	const Ent self = game::self ();
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -266,8 +262,7 @@ Keys:
 // copper/cu_item_backpack.qc:220
 void cu_item_backpack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_backpack);
+	QCPP_FN (cu_item_backpack);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -296,8 +291,7 @@ void cu_item_backpack (Ent self)
 // copper/cu_item_backpack.qc:255
 void cu_DropBackpack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DropBackpack);
+	QCPP_FN (cu_DropBackpack);
 	if (!QI (((self->ammo_shells + self->ammo_nails) + self->ammo_rockets) + self->ammo_cells))
 	{
 		// nothing in it

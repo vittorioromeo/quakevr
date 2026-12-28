@@ -39,7 +39,6 @@ constexpr game::StrImm start {54065}; // "start"
 constexpr game::StrImm two_players_spawned_and_alive_on {64283}; // "two players spawned and alive on %s (%g of %g; the bot co..."
 constexpr game::StrImm vr_dm_test {51903}; // "vr_dm_test"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
 } // namespace
@@ -50,8 +49,7 @@ namespace qc
 // vr_spawnloop_test.qc:14
 void VR_SpawnLoopTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SpawnLoopTest_Frame);
+	QCPP_FN (VR_SpawnLoopTest_Frame);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
 	if (ask == 22.0f)

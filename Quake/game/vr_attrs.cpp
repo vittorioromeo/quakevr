@@ -57,8 +57,7 @@ namespace qc
 // vr_attrs.qc:19
 game::Str VR_Attr_Name (float bit)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Name);
+	QCPP_FN (VR_Attr_Name);
 	if (bit == qk::VR_ATTR_INFECTED)
 	{
 		return qstr::infected;
@@ -73,8 +72,7 @@ game::Str VR_Attr_Name (float bit)
 // vr_attrs.qc:27
 float VR_Attr_StatOf (float bit, float stat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_StatOf);
+	QCPP_FN (VR_Attr_StatOf);
 	if (bit != qk::VR_ATTR_ELITE)
 	{
 		// (infected: as it was)
@@ -138,8 +136,7 @@ float VR_Attr_StatOf (float bit, float stat)
 // vr_attrs.qc:49
 float VR_Attrs (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attrs);
+	QCPP_FN (VR_Attrs);
 	float ternary;
 	float a = E (e)->vr_attrs - (float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_INFECTED);
 	if (E (e)->vr_mg3_infected != 0.0f)
@@ -156,8 +153,7 @@ float VR_Attrs (Ent e)
 // vr_attrs.qc:55
 float VR_Attr_Mult (Ent e, float stat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Mult);
+	QCPP_FN (VR_Attr_Mult);
 	float a = qc::VR_Attrs (e);
 	if (!QI (a))
 	{
@@ -181,8 +177,7 @@ float VR_Attr_Mult (Ent e, float stat)
 // vr_attrs.qc:74
 float VR_Attr_ShrugsPain (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_ShrugsPain);
+	QCPP_FN (VR_Attr_ShrugsPain);
 	float m = qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_PAIN);
 	// (no random number drawn without an attribute)
 	return (m < 1.0f) && (qbi::random () >= m);
@@ -191,8 +186,7 @@ float VR_Attr_ShrugsPain (Ent e)
 // vr_attrs.qc:80
 void VR_Attr_Look (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Look);
+	QCPP_FN (VR_Attr_Look);
 	float look = E (e)->vr_hum_look - (float)((int)E (e)->vr_hum_look & (int)qk::VR_HUM_LOOK_ELITE);
 	if ((((float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_ELITE)) && E (e)->vr_ag) && !(float)((int)look & (int)4096.0f))
 	{
@@ -210,8 +204,7 @@ void VR_Attr_Look (Ent e)
 // vr_attrs.qc:98
 void VR_Attr_Gain (Ent e, float bit, float on)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Gain);
+	QCPP_FN (VR_Attr_Gain);
 	if (bit != qk::VR_ATTR_ELITE)
 	{
 		return;
@@ -238,8 +231,7 @@ void VR_Attr_Gain (Ent e, float bit, float on)
 // vr_attrs.qc:122
 void VR_Attr_Set (Ent e, float bit, float on)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Set);
+	QCPP_FN (VR_Attr_Set);
 	if (bit == qk::VR_ATTR_INFECTED)
 	{
 		if (on && !E (e)->vr_mg3_infected)
@@ -271,8 +263,7 @@ void VR_Attr_Set (Ent e, float bit, float on)
 // vr_attrs.qc:155
 float VR_Elite_Rolls (Ent e, float chance)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Elite_Rolls);
+	QCPP_FN (VR_Elite_Rolls);
 	// (skill: set at worldspawn too since elitereload, before the map's entities spawn: world.cpp)
 	if (((!qbi::cvar_hget (G->cvarh_vr_elite_spawn) || (G->skill < 2.0f) || (G->vr_agr_hold > 0.0f)) ||
 	     G->vr_ar_hold_roll || !E (e)->vr_ag) ||
@@ -286,8 +277,7 @@ float VR_Elite_Rolls (Ent e, float chance)
 // vr_attrs.qc:165
 void VR_Attr_Spawned (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Spawned);
+	QCPP_FN (VR_Attr_Spawned);
 	// (a map's "vr_attrs" key: taken up as given now, with its gains)
 	float keyed = E (e)->vr_attrs;
 	e.set (&qfields::vr_attrs, 0.0f);
@@ -317,8 +307,7 @@ void VR_Attr_Spawned (Ent e)
 // vr_attrs.qc:189
 void VR_Attr_Toolgun (Ent e, float xElite)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Toolgun);
+	QCPP_FN (VR_Attr_Toolgun);
 	qc::VR_Attr_Set (e, qk::VR_ATTR_ELITE, float (xElite != 0.0f));
 }
 
@@ -333,8 +322,7 @@ float VR_Attr_UiCount ()
 // vr_attrs.qc:196
 game::Str VR_Attr_UiName (float i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_UiName);
+	QCPP_FN (VR_Attr_UiName);
 	// string(float i) VR_Attr_UiName = { return VR_Attr_Name(pow(2, max(0, floor(i)))); };
 	return qc::VR_Attr_Name (bi::pow (2.0f, qbi::max_ (0.0f, qbi::floor (i))));
 }
@@ -342,8 +330,7 @@ game::Str VR_Attr_UiName (float i)
 // vr_attrs.qc:198
 void VR_Attr_Cmd (float bit, float on, Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Attr_Cmd);
+	QCPP_FN (VR_Attr_Cmd);
 	float t0;
 	if (!m)
 	{

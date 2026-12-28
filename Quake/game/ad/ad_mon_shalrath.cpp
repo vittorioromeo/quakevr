@@ -112,7 +112,6 @@ constexpr game::StrImm shalrath_sight_wav {53654}; // "shalrath/sight.wav"
 constexpr game::StrImm was_exploded_by_a_vore_nl {56663}; // " was exploded by a Vore\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -123,8 +122,7 @@ namespace qc
 // ad/ad_mon_shalrath.qc:62
 void ad_shalrath_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_shalrath_create_attachment);
+	QCPP_FN (ad_shalrath_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -137,8 +135,7 @@ void ad_shalrath_create_attachment (Ent self)
 // ad/ad_mon_shalrath.qc:74
 void ad_shalrath_setup_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_shalrath_setup_attachment);
+	QCPP_FN (ad_shalrath_setup_attachment);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -161,8 +158,7 @@ void ad_shalrath_setup_attachment (Ent self)
 // ad/ad_mon_shalrath.qc:94
 void ad_shalrath_finish_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_shalrath_finish_attachment);
+	QCPP_FN (ad_shalrath_finish_attachment);
 	if (self->ad_attachment)
 	{
 		bi::setmodel (self->ad_attachment, qstr::empty);
@@ -173,8 +169,7 @@ void ad_shalrath_finish_attachment (Ent self)
 // ad/ad_mon_shalrath.qc:103
 void ad_shalrath_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_shalrath_remove_attachment);
+	QCPP_FN (ad_shalrath_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
@@ -185,8 +180,7 @@ void ad_shalrath_remove_attachment (Ent self)
 // ad/ad_mon_shalrath.qc:114
 void ad_ShalMissile (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ShalMissile);
+	QCPP_FN (ad_ShalMissile);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	qc::sound (self, qk::CHAN_WEAPON, qstr::shalrath_attack2_wav, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_SHALMISSILE + (G->ad_skill * qk::ad_SPEED_SHALSKILL));
@@ -200,8 +194,7 @@ void ad_ShalMissile (Ent self)
 // ad/ad_mon_shalrath.qc:130
 void ad_Setup_ShalHome (Ent self, glm::vec3 ad_hmofs, float ad_hmframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Setup_ShalHome);
+	QCPP_FN (ad_Setup_ShalHome);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -237,8 +230,7 @@ void ad_Setup_ShalHome (Ent self, glm::vec3 ad_hmofs, float ad_hmframe)
 // ad/ad_mon_shalrath.qc:186
 void ad_Setup_ShalrathEgg (Ent self, glm::vec3 ad_eggofs, float ad_eggframe)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Setup_ShalrathEgg);
+	QCPP_FN (ad_Setup_ShalrathEgg);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -270,8 +262,7 @@ void ad_Setup_ShalrathEgg (Ent self, glm::vec3 ad_eggofs, float ad_eggframe)
 // ad/ad_mon_shalrath.qc:230
 void ad_shal_magic (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_shal_magic);
+	QCPP_FN (ad_shal_magic);
 	qc::ad_shalrath_create_attachment (self);
 	float t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_SHALRATH_MINIONS);
 	if (t0 && (t0 != 0.0f) && !self->ad_minion_active)
@@ -314,8 +305,7 @@ void ad_shal_magic (Ent self)
 // ad/ad_mon_shalrath.qc:282
 void ad_shal_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_shal_pain);
+	QCPP_FN (ad_shal_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	qc::ad_shalrath_finish_attachment (self);
 	if (self->ad_pain_check > 0.0f)
@@ -338,8 +328,7 @@ void ad_shal_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_shalrath.qc:314
 void ad_shal_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_shal_die);
+	QCPP_FN (ad_shal_die);
 	qc::ad_monster_death_precheck ();
 	qc::ad_shalrath_remove_attachment (game::self ());
 	if (!QI (E (G->self)->ad_gibbed))
@@ -352,8 +341,7 @@ void ad_shal_die ()
 // ad/ad_mon_shalrath.qc:332
 void ad_monster_shalrath ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_shalrath);
+	QCPP_FN (ad_monster_shalrath);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;

@@ -67,8 +67,7 @@ namespace qc
 // vr_deathdrop_test.qc:15
 float VR_DDT_Holster (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DDT_Holster);
+	QCPP_FN (VR_DDT_Holster);
 	if (s == 2.0f)
 	{
 		return qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
@@ -110,8 +109,7 @@ float VR_DDT_Weapon (float s)
 // vr_deathdrop_test.qc:32
 float VR_DDT_Flags (float s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DDT_Flags);
+	QCPP_FN (VR_DDT_Flags);
 	if (s >= 6.0f)
 	{
 		return 0.0f;
@@ -127,8 +125,7 @@ float VR_DDT_Flags (float s)
 // vr_deathdrop_test.qc:40
 void VR_DDT_Arm (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DDT_Arm);
+	QCPP_FN (VR_DDT_Arm);
 	int oself = G->self.ofs ();
 	G->self = p;
 	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SWORD, qc::VR_DDT_Flags (0.0f), 0.0f);
@@ -157,8 +154,7 @@ void VR_DDT_Arm (Ent p)
 // vr_deathdrop_test.qc:65
 void VR_DDT_KillAndCheck (Ent p, game::Str who)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DDT_KillAndCheck);
+	QCPP_FN (VR_DDT_KillAndCheck);
 	int t1 = I (77513); // (read before written on a path: the VM's slot)
 	int ternary, ternary_77507, t0;
 	qc::VR_DDT_Arm (p);
@@ -275,8 +271,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 // vr_deathdrop_test.qc:113
 void VR_DeathDropTest_Run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDropTest_Run);
+	QCPP_FN (VR_DeathDropTest_Run);
 	int pl = G->self.ofs ();
 	qc::VR_Test_BeginFlags (qstr::deathdrops, qk::VR_TEST_LOUD);
 	qc::VR_Test_Check (float (G->deathmatch || G->coop), qstr::deathmatch_or_coop_a_death_drops);
@@ -296,8 +291,7 @@ void VR_DeathDropTest_Run ()
 // vr_deathdrop_test.qc:131
 void VR_DeathDropTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeathDropTest_Frame);
+	QCPP_FN (VR_DeathDropTest_Frame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
 	if (ask == 21.0f)
 	{

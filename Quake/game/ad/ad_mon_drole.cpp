@@ -298,8 +298,7 @@ static void ad_drole_walk1_act (Ent)
 // ad/ad_mon_drole.qc:219
 void ad_drole_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_run);
+	QCPP_FN (ad_drole_run);
 	if (E (G->self)->ad_attack_rage != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_drole_rage1));
@@ -311,8 +310,7 @@ void ad_drole_run ()
 // ad/ad_mon_drole.qc:228
 void ad_drole_claw (float ad_side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_claw);
+	QCPP_FN (ad_drole_claw);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -450,8 +448,7 @@ static void ad_drole_clawL16_act (Ent self)
 // ad/ad_mon_drole.qc:315
 void ad_drole_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_melee);
+	QCPP_FN (ad_drole_melee);
 	if (qbi::random () < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ad_drole_clawR1));
@@ -476,8 +473,7 @@ static void ad_drole_rocket4_act (Ent self)
 // ad/ad_mon_drole.qc:339
 void ad_drole_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_fire);
+	QCPP_FN (ad_drole_fire);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_drole_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -515,8 +511,7 @@ static void ad_drole_magic1_act (Ent self)
 // ad/ad_mon_drole.qc:379
 void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_pain);
+	QCPP_FN (ad_drole_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -545,8 +540,7 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_drole.qc:429
 void ad_drole_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_drole_die);
+	QCPP_FN (ad_drole_die);
 	qc::ad_monster_death_precheck ();
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -558,8 +552,7 @@ void ad_drole_die ()
 // ad/ad_mon_drole.qc:444
 void ad_monster_drole ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_drole);
+	QCPP_FN (ad_monster_drole);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

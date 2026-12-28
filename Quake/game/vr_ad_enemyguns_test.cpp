@@ -337,8 +337,7 @@ void VR_ADGun_TestTargetDie (Ent self)
 // vr_ad_enemyguns_test.qc:11
 void VR_ADGun_TestPlace (Ent p, float xDist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_TestPlace);
+	QCPP_FN (VR_ADGun_TestPlace);
 	glm::vec3 at;
 	int t = G->vr_adgun_test_target.ofs ();
 	if (t == G->world.ofs ())
@@ -369,8 +368,7 @@ void VR_ADGun_TestPlace (Ent p, float xDist)
 // vr_ad_enemyguns_test.qc:36
 void VR_ADGun_TestThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_TestThink);
+	QCPP_FN (VR_ADGun_TestThink);
 	int p = E (G->self)->owner.ofs ();
 	float wid = WID_ADROCKET + G->vr_adgun_test_index;
 	int oldSelf = G->self.ofs ();
@@ -445,8 +443,7 @@ void VR_ADGun_TestThink ()
 // vr_ad_enemyguns_test.qc:109
 void VR_ADGun_FxTestPlace (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_FxTestPlace);
+	QCPP_FN (VR_ADGun_FxTestPlace);
 	glm::vec3 fwd, at;
 	int m = G->vr_adgun_t73_mon.ofs ();
 	{
@@ -471,8 +468,7 @@ void VR_ADGun_FxTestPlace (Ent p)
 // vr_ad_enemyguns_test.qc:131
 void VR_ADGun_FxTestThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_FxTestThink);
+	QCPP_FN (VR_ADGun_FxTestThink);
 	float ternary_77517 = F (77517); // (read before written on a path: the VM's slot)
 	float t1 = F (86729); // (read before written on a path: the VM's slot)
 	int ternary_77520;
@@ -635,8 +631,7 @@ void VR_ADGun_FxTestThink ()
 // vr_ad_enemyguns_test.qc:248
 void VR_ADGun_ShotsTestThink ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADGun_ShotsTestThink);
+	QCPP_FN (VR_ADGun_ShotsTestThink);
 	float t0;
 	int p = E (G->self)->owner.ofs ();
 	int oldSelf = G->self.ofs ();
@@ -822,8 +817,7 @@ void VR_ADGun_ShotsTestThink ()
 // vr_ad_enemyguns_test.qc:389
 void VR_ADXbow_Target (Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADXbow_Target);
+	QCPP_FN (VR_ADXbow_Target);
 	glm::vec3 at;
 	qc::VR_ADGun_TestPlace (p, 64.0f);
 	{
@@ -841,8 +835,7 @@ void VR_ADXbow_Target (Ent p, float xHand)
 // vr_ad_enemyguns_test.qc:403
 void VR_ADXbow_Report (Str xWhat, float xOk)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADXbow_Report);
+	QCPP_FN (VR_ADXbow_Report);
 	int ternary;
 	if (xOk != 0.0f)
 	{
@@ -859,8 +852,7 @@ void VR_ADXbow_Report (Str xWhat, float xOk)
 // vr_ad_enemyguns_test.qc:411
 void VR_ADXbow_Hold (Ent p, float xHand)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADXbow_Hold);
+	QCPP_FN (VR_ADXbow_Hold);
 	glm::vec3 toMuzzle;
 	{
 		const SelfScope selfScope (p);
@@ -882,8 +874,7 @@ void VR_ADXbow_Hold (Ent p, float xHand)
 // vr_ad_enemyguns_test.qc:422
 void VR_ADXbow_Think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADXbow_Think);
+	QCPP_FN (VR_ADXbow_Think);
 	float t1 = F (77536); // (read before written on a path: the VM's slot)
 	float t2 = F (77537); // (read before written on a path: the VM's slot)
 	float t6 = F (77541); // (read before written on a path: the VM's slot)
@@ -1150,8 +1141,7 @@ void VR_ADXbow_Think ()
 // vr_ad_enemyguns_test.qc:565
 void VR_ADFred_Report (Str xWhat, float xOk)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADFred_Report);
+	QCPP_FN (VR_ADFred_Report);
 	int ternary;
 	if (xOk != 0.0f)
 	{
@@ -1168,8 +1158,7 @@ void VR_ADFred_Report (Str xWhat, float xOk)
 // vr_ad_enemyguns_test.qc:571
 void VR_ADFred_Think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ADFred_Think);
+	QCPP_FN (VR_ADFred_Think);
 	float t1 = F (77512); // (read before written on a path: the VM's slot)
 	float t2 = F (77513); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1311,8 +1300,7 @@ void VR_ADFred_Think ()
 // vr_ad_enemyguns_test.qc:663
 Ent AD_FuelTank_Nearest (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_FuelTank_Nearest);
+	QCPP_FN (AD_FuelTank_Nearest);
 	float t2 = F (77504); // (read before written on a path: the VM's slot)
 	int best = G->world.ofs ();
 	int t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
@@ -1342,8 +1330,7 @@ Ent AD_FuelTank_Nearest (Ent p)
 // vr_ad_enemyguns_test.qc:676
 void AD_FuelTankTest (float request, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_FuelTankTest);
+	QCPP_FN (AD_FuelTankTest);
 	float t90;
 	float t0, t8;
 	int was = G->self.ofs ();
@@ -1581,8 +1568,7 @@ void AD_FuelTankTest (float request, Ent p)
 // vr_ad_enemyguns_test.qc:865
 Ent AD_TankField_Nearest (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TankField_Nearest);
+	QCPP_FN (AD_TankField_Nearest);
 	float t1 = F (77503); // (read before written on a path: the VM's slot)
 	float t2 = F (77504); // (read before written on a path: the VM's slot)
 	int best = G->world.ofs ();
@@ -1612,8 +1598,7 @@ Ent AD_TankField_Nearest (Ent p)
 // vr_ad_enemyguns_test.qc:878
 void AD_TankField_PrintMon (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TankField_PrintMon);
+	QCPP_FN (AD_TankField_PrintMon);
 	float ternary, ternary_77503, ternary_77504;
 	if (!e)
 	{
@@ -1653,8 +1638,7 @@ void AD_TankField_PrintMon (Ent e)
 // vr_ad_enemyguns_test.qc:892
 void AD_TankFieldTest (float request, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TankFieldTest);
+	QCPP_FN (AD_TankFieldTest);
 	float t2 = F (77534); // (read before written on a path: the VM's slot)
 	float t0, t1;
 	if (request == 175.0f)
@@ -1879,8 +1863,7 @@ void AD_TankFieldTest (float request, Ent p)
 // vr_ad_enemyguns_test.qc:1042
 void AD_HoseCut_Print (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HoseCut_Print);
+	QCPP_FN (AD_HoseCut_Print);
 	int g_ = G->vr_hosecut_gun.ofs ();
 	int t = G->vr_hosecut_tank.ofs ();
 	int ternary = g_ ? E (g_)->netname.id () : qstr::none.id ();
@@ -1913,8 +1896,7 @@ void AD_HoseCut_Print (Ent)
 // vr_ad_enemyguns_test.qc:1055
 void AD_HoseCutTest (float request, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HoseCutTest);
+	QCPP_FN (AD_HoseCutTest);
 	glm::vec3 v0;
 	if (request == 191.0f)
 	{

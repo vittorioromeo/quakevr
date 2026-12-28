@@ -109,8 +109,7 @@ namespace qc
 // ad/ad_mon_bossxxchthon.qc:42
 float ad_xxchthon_FindTarget (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_FindTarget);
+	QCPP_FN (ad_xxchthon_FindTarget);
 	if (self->health < 1.0f)
 	{
 		return 0.0f;
@@ -161,8 +160,7 @@ float ad_xxchthon_FindTarget (Ent self)
 // ad/ad_mon_bossxxchthon.qc:79
 void ad_xxchthon_WaveSetupHP (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_WaveSetupHP);
+	QCPP_FN (ad_xxchthon_WaveSetupHP);
 	if (self->ad_bosswave >= self->ad_bosswavetotal)
 	{
 		self.set (&qfields::health, self->ad_bosswaveqty);
@@ -187,8 +185,7 @@ void ad_xxchthon_WaveSetupHP (Ent self)
 // ad/ad_mon_bossxxchthon.qc:105
 float ad_xxchthon_WaveCheck ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_WaveCheck);
+	QCPP_FN (ad_xxchthon_WaveCheck);
 	const Ent self = game::self ();
 	if (self->health > 1.0f && self->health < self->ad_bosswavetrig)
 	{
@@ -224,8 +221,7 @@ float ad_xxchthon_WaveCheck ()
 // ad/ad_mon_bossxxchthon.qc:130
 void ad_xxchthon_WaveTrigger ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_WaveTrigger);
+	QCPP_FN (ad_xxchthon_WaveTrigger);
 	qc::ad_T_Damage (G->self, G->self, G->self, (E (G->self)->health - E (G->self)->ad_bosswavetrig) + 1.0f, qk::ad_NOARMOR);
 	game::dprint (qstr::force_wave_hp, E (G->self)->health, qstr::trig, E (G->self)->ad_bosswavetrig, qstr::nl);
 }
@@ -233,8 +229,7 @@ void ad_xxchthon_WaveTrigger ()
 // ad/ad_mon_bossxxchthon.qc:144
 void ad_xxchthon_idleframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_idleframe);
+	QCPP_FN (ad_xxchthon_idleframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -283,8 +278,7 @@ void ad_xxchthon_idle ()
 // ad/ad_mon_bossxxchthon.qc:182
 void ad_xxchthon_missile (Ent self, glm::vec3 ad_orgofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_missile);
+	QCPP_FN (ad_xxchthon_missile);
 	glm::vec3 ad_mdest;
 	if (!self->enemy)
 	{
@@ -315,8 +309,7 @@ void ad_xxchthon_missile (Ent self, glm::vec3 ad_orgofs)
 // ad/ad_mon_bossxxchthon.qc:215
 void ad_xxchthon_attackframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_attackframe);
+	QCPP_FN (ad_xxchthon_attackframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -387,8 +380,7 @@ void ad_xxchthon_attack ()
 // ad/ad_mon_bossxxchthon.qc:260
 void ad_xxchthon_shakeattack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_shakeattack);
+	QCPP_FN (ad_xxchthon_shakeattack);
 	self.set (&qfields::ad_attack_speed, self->ad_pos3.x);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
@@ -405,8 +397,7 @@ void ad_xxchthon_shakeattack (Ent self)
 // ad/ad_mon_bossxxchthon.qc:285
 void ad_xxchthon_shakeframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_shakeframe);
+	QCPP_FN (ad_xxchthon_shakeframe);
 	if (qbi::random () < 0.75f)
 	{
 		qc::ad_xxchthon_shakeattack (self);
@@ -439,8 +430,7 @@ void ad_xxchthon_shakeframe (Ent self)
 // ad/ad_mon_bossxxchthon.qc:316
 void ad_xxchthon_shake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_shake);
+	QCPP_FN (ad_xxchthon_shake);
 	qc::sound (self, qk::CHAN_VOICE, self->ad_sight_sound, 1.0f, qk::ATTN_NORM);
 	qc::ad_Resist_ChangeType (self, 1.0f);
 	self.set (&qfields::ad_inpain, 0.0f);
@@ -452,8 +442,7 @@ void ad_xxchthon_shake (Ent self)
 // ad/ad_mon_bossxxchthon.qc:328
 void ad_xxchthon_pain (Ent ad_inflictor, Ent, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_pain);
+	QCPP_FN (ad_xxchthon_pain);
 	if (qc::ad_xxchthon_WaveCheck () == 1.0f)
 	{
 		QCALLD (E (G->self)->ad_th_jump);
@@ -474,8 +463,7 @@ void ad_xxchthon_pain (Ent ad_inflictor, Ent, float ad_damage)
 // ad/ad_mon_bossxxchthon.qc:345
 void ad_xxchthon_lavasplash (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_lavasplash);
+	QCPP_FN (ad_xxchthon_lavasplash);
 	qc::sound (self, qk::CHAN_BODY, qstr::chthon_lavasplash_wav, 1.0f, qk::ATTN_NORM);
 	if (G->ad_ext_dppart != 0.0f)
 	{
@@ -499,8 +487,7 @@ void ad_xxchthon_lavasplash (Ent self)
 // ad/ad_mon_bossxxchthon.qc:366
 void ad_xxchthon_explode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_explode);
+	QCPP_FN (ad_xxchthon_explode);
 	qc::ad_entity_hide (self);
 	self.set (&qfields::max_health, qk::ad_MON_GIBEXPLOSION);
 	// lava explosions
@@ -510,8 +497,7 @@ void ad_xxchthon_explode (Ent self)
 // ad/ad_mon_bossxxchthon.qc:377
 void ad_xxchthon_explosion (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_explosion);
+	QCPP_FN (ad_xxchthon_explosion);
 	glm::vec3 v0 = self->origin;
 	self.set (&qfields::oldorigin, v0 + qc::ad_vecrand (0.0f, 100.0f, 1.0f));
 	QSETF (self, fld::oldorigin_z, 602569, (self->origin.z + 50.0f) + (qbi::random () * 100.0f));
@@ -531,8 +517,7 @@ void ad_xxchthon_explosion (Ent self)
 // ad/ad_mon_bossxxchthon.qc:403
 void ad_xxchthon_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_die);
+	QCPP_FN (ad_xxchthon_die);
 	// Game Over for Chthon!
 	self.set (&qfields::style, qk::ad_CHTHON_PHASE4);
 	// the rock finally crashed
@@ -576,8 +561,7 @@ static void ad_xxchthon_rise17_act (Ent self)
 // ad/ad_mon_bossxxchthon.qc:445
 void ad_xxchthon_awake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_xxchthon_awake);
+	QCPP_FN (ad_xxchthon_awake);
 	// No more triggers
 	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// Rising from Lava
@@ -652,8 +636,7 @@ void ad_xxchthon_awake (Ent self)
 // ad/ad_mon_bossxxchthon.qc:510
 void ad_monster_chthon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_chthon);
+	QCPP_FN (ad_monster_chthon);
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;

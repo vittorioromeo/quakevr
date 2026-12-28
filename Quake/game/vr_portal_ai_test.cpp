@@ -50,7 +50,6 @@ constexpr game::StrImm vr_portals_ai_test {52797}; // "vr_portals_ai_test"
 constexpr game::StrImm wizard_wattack_wav {53532}; // "wizard/wattack.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -60,8 +59,7 @@ namespace qc
 // vr_portal_ai_test.qc:8
 void VR_AI_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AI_TestFrame);
+	QCPP_FN (VR_AI_TestFrame);
 	float t1 = F (77523); // (read before written on a path: the VM's slot)
 	float ask, nearest, distance, ternary, ternary_77505, pvs, physical, found, projectiles, pending, t0;
 	int player, m, e, blocker, block, trigger, destination;

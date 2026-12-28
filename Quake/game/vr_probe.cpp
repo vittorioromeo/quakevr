@@ -173,8 +173,7 @@ float VR_Probe_DispenserKind (float choice)
 // vr_probe.qc:55
 float VR_Probe_ClassKind (Str c)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Probe_ClassKind);
+	QCPP_FN (VR_Probe_ClassKind);
 	if (QCPP_SEQ (c, qstr::monster_army))
 	{
 		return 0.0f;
@@ -273,8 +272,7 @@ float VR_Probe_ClassKind (Str c)
 // vr_probe.qc:85
 void VR_Probe_Make (float kind, glm::vec3 org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Probe_Make);
+	QCPP_FN (VR_Probe_Make);
 	bool t1 = kind >= qk::VR_PROBE_KINDS;
 	if ((kind < 0.0f) || t1)
 	{
@@ -333,8 +331,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 // vr_probe.qc:139
 void VR_Probe_Kinds (float pass)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Probe_Kinds);
+	QCPP_FN (VR_Probe_Kinds);
 	float kind, dummies, test, t0;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t2 = I (86476); // (read before written on a path: the VM's slot)

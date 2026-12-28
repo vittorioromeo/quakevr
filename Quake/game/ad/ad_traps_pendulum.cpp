@@ -76,7 +76,6 @@ constexpr game::StrImm traps_pend_hit_wav {68653}; // "traps/pend_hit.wav"
 constexpr game::StrImm traps_pend_swing_wav {68652}; // "traps/pend_swing.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -87,8 +86,7 @@ namespace qc
 // ad/ad_traps_pendulum.qc:29
 void ad_pendulum_setuparray ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_pendulum_setuparray);
+	QCPP_FN (ad_pendulum_setuparray);
 	G->ad_pend_Y[0] = glm::vec3 (-8.0f, -176.0f, 48.0f);
 	G->ad_pend_Y[1] = glm::vec3 (8.0f, -120.0f, 128.0f);
 	G->ad_pend_Y[2] = glm::vec3 (-8.0f, -172.0f, 12.0f);
@@ -161,8 +159,7 @@ void ad_pendulum_setuparray ()
 // ad/ad_traps_pendulum.qc:88
 void ad_trap_pendsize (Ent self, float ad_frame_seq)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendsize);
+	QCPP_FN (ad_trap_pendsize);
 	self.set (&qfields::cnt, ad_frame_seq * 2.0f);
 	if ((float)((int)self->spawnflags & (int)qk::ad_PEND_SHORT) != 0.0f)
 	{
@@ -287,8 +284,7 @@ static void ad_pend_swing24_act (Ent self)
 // ad/ad_traps_pendulum.qc:195
 void ad_trap_pendulum_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_touch);
+	QCPP_FN (ad_trap_pendulum_touch);
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 	{
 		return;
@@ -339,8 +335,7 @@ void ad_trap_pendulum_touch ()
 // ad/ad_traps_pendulum.qc:229
 void ad_trap_pendulum_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_fire);
+	QCPP_FN (ad_trap_pendulum_fire);
 	self.set (&qfields::count, 0.0f);
 	if ((self->frame != 0.0f) && (self->frame != qk::ad_PEND_MAXFRAME))
 	{
@@ -360,8 +355,7 @@ void ad_trap_pendulum_fire (Ent self)
 // ad/ad_traps_pendulum.qc:244
 void ad_trap_pendulum_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_use);
+	QCPP_FN (ad_trap_pendulum_use);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - qk::ad_ENT_STARTOFF);
@@ -386,8 +380,7 @@ void ad_trap_pendulum_use ()
 // ad/ad_traps_pendulum.qc:266
 void ad_trap_pendulum_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_on);
+	QCPP_FN (ad_trap_pendulum_on);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -399,8 +392,7 @@ void ad_trap_pendulum_on (Ent self)
 // ad/ad_traps_pendulum.qc:278
 void ad_trap_pendulum_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_off);
+	QCPP_FN (ad_trap_pendulum_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -413,16 +405,14 @@ void ad_trap_pendulum_off (Ent self)
 // ad/ad_traps_pendulum.qc:290
 void ad_trap_pendulum_disable (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendulum_disable);
+	QCPP_FN (ad_trap_pendulum_disable);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 }
 
 // ad/ad_traps_pendulum.qc:296
 void ad_trap_pendlong ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendlong);
+	QCPP_FN (ad_trap_pendlong);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PEND_SHORT) != 0.0f)
 	{
 		game::self ().set (&qfields::mdl, qstr::progs_trap_pendshort_mdl);
@@ -503,8 +493,7 @@ void ad_trap_pendlong ()
 // ad/ad_traps_pendulum.qc:345
 void ad_trap_pendlongx ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendlongx);
+	QCPP_FN (ad_trap_pendlongx);
 	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_PEND_XSWING));
 	qc::ad_trap_pendlong ();
 }
@@ -512,8 +501,7 @@ void ad_trap_pendlongx ()
 // ad/ad_traps_pendulum.qc:352
 void ad_trap_pendshort ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendshort);
+	QCPP_FN (ad_trap_pendshort);
 	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_PEND_SHORT));
 	qc::ad_trap_pendlong ();
 }
@@ -521,8 +509,7 @@ void ad_trap_pendshort ()
 // ad/ad_traps_pendulum.qc:359
 void ad_trap_pendshortx ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trap_pendshortx);
+	QCPP_FN (ad_trap_pendshortx);
 	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_PEND_SHORT));
 	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_PEND_XSWING));
 	qc::ad_trap_pendlong ();

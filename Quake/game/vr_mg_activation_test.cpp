@@ -85,7 +85,6 @@ constexpr game::StrImm waitwalk_retains_authored_path_and_waits {55365}; // "wai
 constexpr game::StrImm waitwalk_use_resumes_authored_walking {55366}; // "waitwalk use resumes authored walking"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -95,8 +94,7 @@ namespace qc
 // vr_mg_activation_test.qc:5
 void MG_ActivationTestFinish (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_ActivationTestFinish);
+	QCPP_FN (MG_ActivationTestFinish);
 	qc::MG_TestCheck (float (E (G->MG_telefrag_victim)->health <= 0.0f), qstr::activation_telefrag_kills_overlapping);
 	qc::VR_Test_Verdict ();
 	bi::remove (G->MG_telefrag_victim);
@@ -107,8 +105,7 @@ void MG_ActivationTestFinish (Ent self)
 // vr_mg_activation_test.qc:11
 void MG_ActivationTest ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_ActivationTest);
+	QCPP_FN (MG_ActivationTest);
 	int oldself = G->self.ofs ();
 	int oldact = G->activator.ofs ();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -281,8 +278,7 @@ void MG_ActivationTest ()
 // vr_mg_activation_test.qc:78
 void MG_ProgressTest (float request)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG_ProgressTest);
+	QCPP_FN (MG_ProgressTest);
 	float t0;
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int oldself = G->self.ofs ();

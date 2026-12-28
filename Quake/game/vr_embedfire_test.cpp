@@ -78,7 +78,6 @@ constexpr game::StrImm vr_mock_hand_to_absolute_0 {59219}; // "vr_mock_hand_to_a
 constexpr game::StrImm vr_mock_hand_to_absolute_1 {59510}; // "vr_mock_hand_to_absolute 1\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -89,8 +88,7 @@ namespace qc
 // vr_embedfire_test.qc:36
 void VR_EF_To (float xS)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_To);
+	QCPP_FN (VR_EF_To);
 	G->vr_ef_s = xS;
 	G->vr_ef_t0 = G->time;
 }
@@ -98,8 +96,7 @@ void VR_EF_To (float xS)
 // vr_embedfire_test.qc:42
 void VR_EF_Trigger (float xOn)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Trigger);
+	QCPP_FN (VR_EF_Trigger);
 	int ternary;
 	G->vr_ef_pressed = xOn;
 	if (G->vr_ef_flat != 0.0f)
@@ -121,8 +118,7 @@ void VR_EF_Trigger (float xOn)
 // vr_embedfire_test.qc:55
 void VR_EF_Begin (float xAsk)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Begin);
+	QCPP_FN (VR_EF_Begin);
 	int ternary;
 	G->vr_ef_flat = xAsk == 78.0f;
 	if (G->vr_ef_flat != 0.0f)
@@ -154,8 +150,7 @@ void VR_EF_Begin (float xAsk)
 // vr_embedfire_test.qc:76
 void VR_EF_Next (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Next);
+	QCPP_FN (VR_EF_Next);
 	qc::VR_EF_Trigger (0.0f);
 	qc::VR_EF_To (0.0f);
 	qc::VR_EH_NextCase (self);
@@ -164,8 +159,7 @@ void VR_EF_Next (Ent self)
 // vr_embedfire_test.qc:84
 void VR_EF_Note (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Note);
+	QCPP_FN (VR_EF_Note);
 	float ternary;
 	int p = self.ofs ();
 	G->vr_ef_cells = E (p)->ammo_cells;
@@ -185,8 +179,7 @@ void VR_EF_Note (Ent self)
 // vr_embedfire_test.qc:94
 float VR_EF_Stab (float t)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Stab);
+	QCPP_FN (VR_EF_Stab);
 	int p = G->self.ofs ();
 	if (!QI (G->vr_ef_flat))
 	{
@@ -253,8 +246,7 @@ float VR_EF_Stab (float t)
 // vr_embedfire_test.qc:149
 void VR_EF_ShotCheck (Ent self, Ent w, float xProp)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_ShotCheck);
+	QCPP_FN (VR_EF_ShotCheck);
 	int p = self.ofs ();
 	float shots = G->dw_variant_shots - G->vr_ef_shots;
 	float pshots = G->vr_pfire_shots - G->vr_ef_pshots;
@@ -298,8 +290,7 @@ void VR_EF_ShotCheck (Ent self, Ent w, float xProp)
 // vr_embedfire_test.qc:172
 void VR_EF_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EF_Frame);
+	QCPP_FN (VR_EF_Frame);
 	float t0, t1;
 	int ternary_77506, ternary_77507;
 	int p = G->self.ofs ();

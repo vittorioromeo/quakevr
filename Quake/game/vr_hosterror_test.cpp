@@ -22,7 +22,6 @@ namespace qstr
 constexpr game::StrImm vr_hosterror_test_quakec_writes_a {58633}; // "vr_hosterror_test: QuakeC writes a field of the world: a ..."
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -32,8 +31,7 @@ namespace qc
 // vr_hosterror_test.qc:6
 void VR_HostErrorTest_Raise ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HostErrorTest_Raise);
+	QCPP_FN (VR_HostErrorTest_Raise);
 	int e = G->world.ofs ();
 	bi::dprint (qstr::vr_hosterror_test_quakec_writes_a);
 	Ent (e).set (&qfields::frags, E (e)->frags + 1.0f);

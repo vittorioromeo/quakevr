@@ -247,7 +247,6 @@ constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
 constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -258,8 +257,7 @@ namespace qc
 // ad/ad_mon_hknight.qc:105
 void ad_CheckForCharge ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckForCharge);
+	QCPP_FN (ad_CheckForCharge);
 	G->ad_enemy_vis = qc::ad_visible (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
 	if (!QI (G->ad_enemy_vis))
 	{
@@ -317,8 +315,7 @@ static void ad_hknight_char_a10_act (Ent)
 // ad/ad_mon_hknight.qc:159
 void ad_CheckContinueCharge ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckContinueCharge);
+	QCPP_FN (ad_CheckContinueCharge);
 	if (G->time > E (G->self)->ad_attack_finished)
 	{
 		qc::ad_SUB_AttackFinished (game::self (), 3.0f);
@@ -371,8 +368,7 @@ static void ad_hknight_watk11_act (Ent)
 // ad/ad_mon_hknight.qc:232
 void ad_hknight_melee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_melee);
+	QCPP_FN (ad_hknight_melee);
 	self.set (&qfields::ad_meleeattack, self->ad_meleeattack + 1.0f);
 	if (self->ad_meleeattack == 1.0f)
 	{
@@ -391,8 +387,7 @@ void ad_hknight_melee (Ent self)
 // ad/ad_mon_hknight.qc:245
 void ad_hknight_shot (Ent self, float ad_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_shot);
+	QCPP_FN (ad_hknight_shot);
 	if (!self->enemy)
 	{
 		return;
@@ -454,8 +449,7 @@ static void ad_hknight_magicc6_act (Ent self)
 // ad/ad_mon_hknight.qc:322
 void ad_hknight_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_create_attachment);
+	QCPP_FN (ad_hknight_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -472,8 +466,7 @@ void ad_hknight_create_attachment (Ent self)
 // ad/ad_mon_hknight.qc:338
 void ad_hknight_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_remove_attachment);
+	QCPP_FN (ad_hknight_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
@@ -484,8 +477,7 @@ void ad_hknight_remove_attachment (Ent self)
 // ad/ad_mon_hknight.qc:347
 void ad_hknight_pointfire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_pointfire);
+	QCPP_FN (ad_hknight_pointfire);
 	glm::vec3 ad_hkp_end;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -563,8 +555,7 @@ void ad_hknight_pointfire ()
 // ad/ad_mon_hknight.qc:425
 void ad_hknight_pointsetup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_pointsetup);
+	QCPP_FN (ad_hknight_pointsetup);
 	game::self ().set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E (G->self)->target));
 	if (!E (G->self)->ad_movetarget)
 	{
@@ -590,8 +581,7 @@ void ad_hknight_pointsetup ()
 // ad/ad_mon_hknight.qc:461
 void ad_hknight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_pain);
+	QCPP_FN (ad_hknight_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -622,8 +612,7 @@ static void ad_hknight_die3_act (Ent)
 // ad/ad_mon_hknight.qc:507
 void ad_hknight_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_die);
+	QCPP_FN (ad_hknight_die);
 	qc::ad_monster_death_precheck ();
 	qc::ad_hknight_remove_attachment (game::self ());
 	if (!QI (E (G->self)->ad_gibbed))
@@ -643,8 +632,7 @@ void ad_hknight_die ()
 // ad/ad_mon_hknight.qc:523
 void ad_hknight_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_sword_sound);
+	QCPP_FN (ad_hknight_sword_sound);
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
@@ -667,8 +655,7 @@ void ad_hknight_sword_sound (Ent self)
 // ad/ad_mon_hknight.qc:535
 void ad_hknight_aistates (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_aistates);
+	QCPP_FN (ad_hknight_aistates);
 	// Idling on feet
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_hknight_stand1));
 	// Walking
@@ -690,8 +677,7 @@ void ad_hknight_aistates (Ent self)
 // ad/ad_mon_hknight.qc:548
 void ad_hknight_wakeup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_wakeup);
+	QCPP_FN (ad_hknight_wakeup);
 	// Check for sudden death!
 	if (self->health < 0.0f)
 	{
@@ -712,8 +698,7 @@ void ad_hknight_wakeup (Ent self)
 // ad/ad_mon_hknight.qc:563
 void ad_hknight_pointwakeup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_pointwakeup);
+	QCPP_FN (ad_hknight_pointwakeup);
 	const Ent self = game::self ();
 	if (self->health < 0.0f)
 	{
@@ -760,8 +745,7 @@ void ad_hknight_pointwakeup ()
 // ad/ad_mon_hknight.qc:599
 void ad_hknight_pointpain (Ent, Ent ad_attacker, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_pointpain);
+	QCPP_FN (ad_hknight_pointpain);
 	const Ent self = game::self ();
 	self.set (&qfields::ad_pain_finished, 0.0f);
 	if (!QI ((float)((int)E (ad_attacker)->flags & (int)qk::FL_CLIENT)))
@@ -775,8 +759,7 @@ void ad_hknight_pointpain (Ent, Ent ad_attacker, float)
 // ad/ad_mon_hknight.qc:610
 void ad_hknight_pointuse ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hknight_pointuse);
+	QCPP_FN (ad_hknight_pointuse);
 	const Ent self = game::self ();
 	if (self->enemy)
 	{
@@ -809,8 +792,7 @@ void ad_hknight_pointuse ()
 // ad/ad_mon_hknight.qc:629
 void ad_monster_hell_knight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_hell_knight);
+	QCPP_FN (ad_monster_hell_knight);
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
@@ -1046,8 +1028,7 @@ void ad_monster_hell_knight ()
 // ad/ad_mon_hknight.qc:836
 void ad_monster_hell_pointknight ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_hell_pointknight);
+	QCPP_FN (ad_monster_hell_pointknight);
 	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_MON_POINT_KNIGHT));
 	game::self ().set (&qfields::spawnflags,
 	                   E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOTFROZEN));

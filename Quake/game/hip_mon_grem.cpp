@@ -377,7 +377,6 @@ constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
 constexpr game::StrImm weapons_shotgn2_wav {56974}; // "weapons/shotgn2.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -389,8 +388,7 @@ namespace qc
 // hip_mon_grem.qc:77
 void GremlinDoAmmoAndWeaponSteal (Ent xEntVictim, Ent xEntGremlin, float xWeaponId, float xAmmoId, float xAmmoLimit)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GremlinDoAmmoAndWeaponSteal);
+	QCPP_FN (GremlinDoAmmoAndWeaponSteal);
 	float amount = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (xEntVictim, xAmmoId);
 	if (amount > xAmmoLimit)
 	{
@@ -825,8 +823,7 @@ float GremlinAttemptWeaponSteal ()
 // hip_mon_grem.qc:295
 float GremlinFindTarget ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GremlinFindTarget);
+	QCPP_FN (GremlinFindTarget);
 	const Ent self = game::self ();
 	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	float dist, result, t0;
@@ -905,8 +902,7 @@ s371340:
 // hip_mon_grem.qc:358
 void gremlin_walk (float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::gremlin_walk);
+	QCPP_FN (gremlin_walk);
 	G->movedist = dist;
 	if (qc::GremlinFindTarget () != 0.0f)
 	{
@@ -918,8 +914,7 @@ void gremlin_walk (float dist)
 // hip_mon_grem.qc:378
 void gremlin_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::gremlin_stand);
+	QCPP_FN (gremlin_stand);
 	if (qc::FindTarget () != 0.0f)
 	{
 		return;
@@ -934,8 +929,7 @@ void gremlin_stand ()
 // hip_mon_grem.qc:400
 void gremlin_run (float dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::gremlin_run);
+	QCPP_FN (gremlin_run);
 	float r;
 	if (E (G->self)->watertype == qk::CONTENT_LAVA)
 	{
@@ -1265,8 +1259,7 @@ static void gremlin_glook20_act (Ent)
 // hip_mon_grem.qc:864
 void gremlin_pain (Ent self, Ent attacker, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::gremlin_pain);
+	QCPP_FN (gremlin_pain);
 	if (qbi::random () < 0.800000012f)
 	{
 		self.set (&qfields::gorging, 0.0f);
@@ -1315,8 +1308,7 @@ static void gremlin_spawn1_act (Ent self)
 // hip_mon_grem.qc:929
 void gremlin_gib (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::gremlin_gib);
+	QCPP_FN (gremlin_gib);
 	qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 	qc::ThrowHead (self, qstr::progs_h_grem_mdl, -35.0f);
 	qc::ThrowGib (self, qstr::progs_gib1_mdl, -35.0f);
@@ -1343,8 +1335,7 @@ static void gremlin_flip1_act (Ent self)
 // hip_mon_grem.qc:955
 void gremlin_flip_stuck (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::gremlin_flip_stuck);
+	QCPP_FN (gremlin_flip_stuck);
 	if (bi::isragdoll (self) != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::gremlin_flip8), self);
@@ -1366,8 +1357,7 @@ static void gremlin_flip8_act (Ent self)
 // hip_mon_grem.qc:981
 void GremlinDropBackpack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GremlinDropBackpack);
+	QCPP_FN (GremlinDropBackpack);
 	if (!QI (((self->ammo_shells + self->ammo_nails) + self->ammo_rockets) + self->ammo_cells))
 	{
 		// nothing in it
@@ -1412,8 +1402,7 @@ void GremlinDropBackpack (Ent self)
 // hip_mon_grem.qc:1016
 void gremlin_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::gremlin_die);
+	QCPP_FN (gremlin_die);
 	const Ent self = game::self ();
 	qc::GremlinDropBackpack (self);
 	if (self->stoleweapon != 0.0f)
@@ -1444,8 +1433,7 @@ void gremlin_die ()
 // hip_mon_grem.qc:1056
 void Gremlin_MeleeAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_MeleeAttack);
+	QCPP_FN (Gremlin_MeleeAttack);
 	if (self->gorging != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::gremlin_gorge1), self);
@@ -1485,8 +1473,7 @@ void Gremlin_MeleeAttack (Ent self)
 // hip_mon_grem.qc:1138
 float GremlinCheckNoAmmo (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GremlinCheckNoAmmo);
+	QCPP_FN (GremlinCheckNoAmmo);
 	if (self->weapon == WID_AXE)
 	{
 		return 1.0f;
@@ -1502,8 +1489,7 @@ float GremlinCheckNoAmmo (Ent self)
 // hip_mon_grem.qc:1157
 Ent GremlinFindVictim (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GremlinFindVictim);
+	QCPP_FN (GremlinFindVictim);
 	int t1 = QCPP_ADDRESS (self, fld::search_time, 372715);
 	QCPP_STOREP (t1, QI (G->time + 1.0f));
 	int selected = G->world.ofs ();
@@ -1559,8 +1545,7 @@ Ent GremlinFindVictim (Ent self)
 // hip_mon_grem.qc:1211
 void Gremlin_FireRocket (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_FireRocket);
+	QCPP_FN (Gremlin_FireRocket);
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
@@ -1598,8 +1583,7 @@ void Gremlin_FireRocket (Ent self)
 // hip_mon_grem.qc:1260
 void Gremlin_FireNailGun (float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_FireNailGun);
+	QCPP_FN (Gremlin_FireNailGun);
 	const Ent self = game::self ();
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
@@ -1624,8 +1608,7 @@ void Gremlin_FireNailGun (float)
 // hip_mon_grem.qc:1284
 void Gremlin_FireLaserGun (Ent self, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_FireLaserGun);
+	QCPP_FN (Gremlin_FireLaserGun);
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
@@ -1648,8 +1631,7 @@ void Gremlin_FireLaserGun (Ent self, float)
 // hip_mon_grem.qc:1308
 void Gremlin_FireShotGun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_FireShotGun);
+	QCPP_FN (Gremlin_FireShotGun);
 	if (!QI (qc::VR_AI_ShotReady (game::self (), E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
@@ -1675,8 +1657,7 @@ void Gremlin_FireShotGun ()
 // hip_mon_grem.qc:1333
 void Gremlin_FireSuperShotGun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_FireSuperShotGun);
+	QCPP_FN (Gremlin_FireSuperShotGun);
 	if (!QI (qc::VR_AI_ShotReady (game::self (), E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
@@ -1702,8 +1683,7 @@ void Gremlin_FireSuperShotGun ()
 // hip_mon_grem.qc:1358
 void Gremlin_FireLightningGun ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_FireLightningGun);
+	QCPP_FN (Gremlin_FireLightningGun);
 	if (!QI (qc::VR_AI_ShotReady (game::self (), E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
@@ -1742,8 +1722,7 @@ void Gremlin_FireLightningGun ()
 // hip_mon_grem.qc:1398
 void GremlinFireProximityGrenade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GremlinFireProximityGrenade);
+	QCPP_FN (GremlinFireProximityGrenade);
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
@@ -1789,8 +1768,7 @@ void GremlinFireProximityGrenade (Ent self)
 // hip_mon_grem.qc:1457
 float GremlinWeaponAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GremlinWeaponAttack);
+	QCPP_FN (GremlinWeaponAttack);
 	if (!QI (qc::GremlinCheckNoAmmo (game::self ())))
 	{
 		return 0.0f;
@@ -1865,8 +1843,7 @@ float GremlinWeaponAttack ()
 // hip_mon_grem.qc:1522
 void Gremlin_MissileAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_MissileAttack);
+	QCPP_FN (Gremlin_MissileAttack);
 	if (E (G->self)->stoleweapon && (E (G->self)->weapon != WID_AXE))
 	{
 		if (qc::GremlinWeaponAttack () != 0.0f)
@@ -1891,8 +1868,7 @@ void Gremlin_MissileAttack ()
 // hip_mon_grem.qc:1545
 void monster_gremlin (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_gremlin);
+	QCPP_FN (monster_gremlin);
 	float t90;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/grem.mdl", "progs/h_grem.mdl", "sound/demon/dhit2.wav", "sound/demon/djump.wav") && VR_Has4("sound/grem/attack.wav", "so
 	float t0 = qc::VR_Has4 (qstr::progs_grem_mdl, qstr::progs_h_grem_mdl, qstr::sound_demon_dhit2_wav, qstr::sound_demon_djump_wav);
@@ -1954,8 +1930,7 @@ void monster_gremlin (Ent self)
 // hip_mon_grem.qc:1594
 float GremlinCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::GremlinCheckAttack);
+	QCPP_FN (GremlinCheckAttack);
 	int targ = self->enemy.ofs ();
 	if (G->time < self->attack_finished)
 	{
@@ -1983,8 +1958,7 @@ float GremlinCheckAttack (Ent self)
 // hip_mon_grem.qc:1630
 void Gremlin_Melee (float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_Melee);
+	QCPP_FN (Gremlin_Melee);
 	[[maybe_unused]] glm::vec3 delta;
 	// QVR: (melee arc: fight.qc)
 	qc::VR_MeleeArc_Face (game::self ());
@@ -2004,8 +1978,7 @@ void Gremlin_Melee (float side)
 // hip_mon_grem.qc:1655
 void Gremlin_ThrowHead (Ent self, float dm)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_ThrowHead);
+	QCPP_FN (Gremlin_ThrowHead);
 	int gibname;
 	if (QCPP_SEQ (self->classname, qstr::monster_ogre))
 	{
@@ -2073,8 +2046,7 @@ void Gremlin_ThrowHead (Ent self, float dm)
 // hip_mon_grem.qc:1702
 void Gremlin_Damage (Ent self, Ent targ, Ent, Ent attacker, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_Damage);
+	QCPP_FN (Gremlin_Damage);
 	if ((float)((int)E (targ)->flags & (int)qk::FL_GODMODE) != 0.0f)
 	{
 		return;
@@ -2098,8 +2070,7 @@ void Gremlin_Damage (Ent self, Ent targ, Ent, Ent attacker, float damage)
 // hip_mon_grem.qc:1731
 void Gremlin_Split ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_Split);
+	QCPP_FN (Gremlin_Split);
 	float t3 = F (86279); // (read before written on a path: the VM's slot)
 	float done, c, proceed, t2;
 	int head, grem;
@@ -2197,8 +2168,7 @@ s373661:
 // hip_mon_grem.qc:1822
 void Gremlin_Gorge (float side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_Gorge);
+	QCPP_FN (Gremlin_Gorge);
 	[[maybe_unused]] glm::vec3 delta;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
@@ -2229,8 +2199,7 @@ void Gremlin_Gorge (float side)
 // hip_mon_grem.qc:1900
 void Gremlin_JumpTouch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_JumpTouch);
+	QCPP_FN (Gremlin_JumpTouch);
 	if (self->health <= 0.0f)
 	{
 		return;
@@ -2254,8 +2223,7 @@ void Gremlin_JumpTouch (Ent self)
 // hip_mon_grem.qc:1935
 void Gremlin_FlipTouch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Gremlin_FlipTouch);
+	QCPP_FN (Gremlin_FlipTouch);
 	if (!QI (bi::checkbottom (self)))
 	{
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)

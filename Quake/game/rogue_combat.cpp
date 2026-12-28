@@ -21,7 +21,6 @@ namespace qstr
 {
 constexpr game::StrImm monster_eel {53522}; // "monster_eel"
 } // namespace qstr
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -31,8 +30,7 @@ namespace qc
 // rogue_combat.qc:7
 void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::T_EELZap);
+	QCPP_FN (T_EELZap);
 	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	RadiusList victims (E (inflictor)->origin, damage + 40.0f); // (listed first: a victim's own blast links .chain anew)
 	int head = victims.next ();

@@ -114,7 +114,6 @@ constexpr game::StrImm vr_player_disarm_jolts_1_a {72044}; // "vr_player_disarm_
 constexpr game::StrImm vr_player_disarm_window {52792}; // "vr_player_disarm_window"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -125,8 +124,7 @@ namespace qc
 // vr_playerdisarm_test.qc:31
 void VR_PDT_To (float s, float frames)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_To);
+	QCPP_FN (VR_PDT_To);
 	G->vr_pdt_s = s;
 	G->vr_pdt_wait = frames;
 	G->vr_pdt_t0 = G->time;
@@ -136,8 +134,7 @@ void VR_PDT_To (float s, float frames)
 // vr_playerdisarm_test.qc:39
 void VR_PDT_End ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_End);
+	QCPP_FN (VR_PDT_End);
 	if (keptGruntDisarm >= 0.0f)
 	{
 		bi::cvar_set (Str::engine ("vr_agrunt_disarm"), Str (QI (bi::ftos (keptGruntDisarm).bits ())));
@@ -162,8 +159,7 @@ void VR_PDT_End ()
 // vr_playerdisarm_test.qc:56
 void VR_PDT_Arm (Ent self, Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_Arm);
+	QCPP_FN (VR_PDT_Arm);
 	int ternary;
 	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, qk::VR_PDT_CLIP);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
@@ -201,8 +197,7 @@ void VR_PDT_Arm (Ent self, Ent p)
 // vr_playerdisarm_test.qc:79
 Ent VR_PDT_Shooter (Str cls_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_Shooter);
+	QCPP_FN (VR_PDT_Shooter);
 	if (G->vr_pdt_shooter)
 	{
 		bi::remove (G->vr_pdt_shooter);
@@ -218,8 +213,7 @@ Ent VR_PDT_Shooter (Str cls_)
 // vr_playerdisarm_test.qc:96
 void VR_PDT_Aim (Ent p, float xLow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_Aim);
+	QCPP_FN (VR_PDT_Aim);
 	glm::vec3 side, ternary;
 	qc::VR_Parry_WeaponLine (p, qk::cVR_MainHand);
 	// (out ahead of your box: the laser's touch)
@@ -248,8 +242,7 @@ void VR_PDT_Aim (Ent p, float xLow)
 // vr_playerdisarm_test.qc:113
 void VR_PDT_Blast (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_Blast);
+	QCPP_FN (VR_PDT_Blast);
 	int oldSelf = G->self.ofs ();
 	G->self = qc::VR_PDT_Shooter (qstr::monster_army);
 	bi::setorigin (G->self, G->vr_pdt_from);
@@ -260,8 +253,7 @@ void VR_PDT_Blast (Ent)
 // vr_playerdisarm_test.qc:123
 void VR_PDT_Laser (Ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_Laser);
+	QCPP_FN (VR_PDT_Laser);
 	int oldSelf = G->self.ofs ();
 	G->self = qc::VR_PDT_Shooter (qstr::monster_enforcer);
 	bi::setorigin (G->self, G->vr_pdt_from);
@@ -274,8 +266,7 @@ void VR_PDT_Laser (Ent)
 // vr_playerdisarm_test.qc:133
 void VR_PDT_Run (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_Run);
+	QCPP_FN (VR_PDT_Run);
 	float t0, t2;
 	G->vr_pdt_n = G->vr_pdt_n + 1.0f;
 	if (G->vr_pdt_s == 0.0f)
@@ -430,8 +421,7 @@ void VR_PDT_Run (Ent p)
 // vr_playerdisarm_test.qc:278
 Ent VR_PDT_Grunt (float wid, float wid2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_Grunt);
+	QCPP_FN (VR_PDT_Grunt);
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	bi::makevectors (E (p)->angles);
 	glm::vec3 fw = G->v_forward;
@@ -461,8 +451,7 @@ Ent VR_PDT_Grunt (float wid, float wid2)
 // vr_playerdisarm_test.qc:305
 void VR_PDT_Melee (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_Melee);
+	QCPP_FN (VR_PDT_Melee);
 	G->vr_pdt_n = G->vr_pdt_n + 1.0f;
 	if (G->vr_pdt_s == 0.0f)
 	{
@@ -548,8 +537,7 @@ void VR_PDT_Melee (Ent p)
 // vr_playerdisarm_test.qc:390
 Str VR_PDT_RuleBlow (Ent p, float k)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_RuleBlow);
+	QCPP_FN (VR_PDT_RuleBlow);
 	float ternary_77509;
 	int ternary;
 	int cls_ = qstr::monster_knight.id ();
@@ -643,8 +631,7 @@ Str VR_PDT_RuleBlow (Ent p, float k)
 // vr_playerdisarm_test.qc:426
 void VR_PDT_Rules (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_Rules);
+	QCPP_FN (VR_PDT_Rules);
 	G->vr_pdt_n = G->vr_pdt_n + 1.0f;
 	float k = G->vr_pdt_k;
 	if (G->vr_pdt_s == 0.0f)
@@ -710,8 +697,7 @@ void VR_PDT_Rules (Ent p)
 // vr_playerdisarm_test.qc:473
 float VR_PDT_IsMelee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PDT_IsMelee);
+	QCPP_FN (VR_PDT_IsMelee);
 	// float() VR_PDT_IsMelee = { return vr_pdt_on == 2; }; // (the melee test: vr_pd_test 2)
 	return G->vr_pdt_on == 2.0f;
 }
@@ -719,8 +705,7 @@ float VR_PDT_IsMelee ()
 // vr_playerdisarm_test.qc:476
 void VR_PlayerDisarmTest_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PlayerDisarmTest_Frame);
+	QCPP_FN (VR_PlayerDisarmTest_Frame);
 	int ternary_77502;
 	float ask = qbi::cvar_hget (G->cvarh_vr_pd_test);
 	if (!QI (ask))

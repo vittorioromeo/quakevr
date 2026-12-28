@@ -47,8 +47,7 @@ namespace qc
 // copper/cu_fog.qc:48
 void cu_fog_fixKeys (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_fixKeys);
+	QCPP_FN (cu_fog_fixKeys);
 	if (qveq (self->fog_color, qk::VEC_ORIGIN))
 	{
 		self.set (&qfields::fog_density, qc::cu_zeroconvertdefault (self->fog_density, -1.0f));
@@ -80,8 +79,7 @@ void cu_fog_fixKeys (Ent self)
 // copper/cu_fog.qc:77
 float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_sigdif);
+	QCPP_FN (cu_fog_sigdif);
 	float cu_sig;
 	if (((E (cu_e)->fog_density + cu_dens) * 0.5f) < 0.100000001f)
 	{
@@ -179,8 +177,7 @@ float cu_fog_lerpHermite (float cu_a, float cu_b, float cu_f)
 // copper/cu_fog.qc:124
 void cu_fog_save (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_save);
+	QCPP_FN (cu_fog_save);
 	if (QI (QCPP_SNE (E (cu_client)->classname, qstr::player)))
 	{
 		return;
@@ -193,8 +190,7 @@ void cu_fog_save (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_
 // copper/cu_fog.qc:139
 void cu_fog_setFromEnt (Ent cu_client, Ent cu_fogger)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_setFromEnt);
+	QCPP_FN (cu_fog_setFromEnt);
 	bi::dprint (qstr::setting_fog_values_nl);
 	if (E (cu_fogger)->fog_density == -1.0f && E (cu_fogger)->cu_fog_sky == -1.0f)
 	{
@@ -206,8 +202,7 @@ void cu_fog_setFromEnt (Ent cu_client, Ent cu_fogger)
 // copper/cu_fog.qc:155
 void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_set);
+	QCPP_FN (cu_fog_set);
 	if (QI (QCPP_SNE (E (cu_client)->classname, qstr::player)))
 	{
 		QCPP_DONE ();
@@ -258,8 +253,7 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 // copper/cu_fog.qc:193
 void cu_fog_blendTouch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_blendTouch);
+	QCPP_FN (cu_fog_blendTouch);
 	float cu_ldensity, cu_lsky;
 	glm::vec3 cu_lcolor;
 	if (!QI (qc::cu_CheckValidTouch ()))
@@ -341,8 +335,7 @@ CAVEATS:
 // copper/cu_fog.qc:291
 void cu_trigger_fogblend (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_fogblend);
+	QCPP_FN (cu_trigger_fogblend);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
@@ -362,8 +355,7 @@ void cu_trigger_fogblend (Ent self)
 // copper/cu_fog.qc:311
 void cu_target_fogblend_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fogblend_use);
+	QCPP_FN (cu_target_fogblend_use);
 	self.set (&qfields::enemy, qc::cu_SUB_PlayerizeActivator ());
 	if (!QI ((float)((int)self->spawnflags & (int)1.0f)))
 	{
@@ -389,8 +381,7 @@ void cu_target_fogblend_use (Ent self)
 // copper/cu_fog.qc:337
 void cu_fog_blendTimeThink (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_fog_blendTimeThink);
+	QCPP_FN (cu_fog_blendTimeThink);
 	float cu_force = F (77437); // (read before written on a path: the VM's slot)
 	float cu_f, cu_ldensity, cu_lsky;
 	int cu_pl = I (77441); // (read before written on a path: the VM's slot)
@@ -483,8 +474,7 @@ CAVEATS:
 // copper/cu_fog.qc:435
 void cu_target_fogblend (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_fogblend);
+	QCPP_FN (cu_target_fogblend);
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;

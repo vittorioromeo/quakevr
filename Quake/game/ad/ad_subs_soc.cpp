@@ -88,8 +88,7 @@ void ad_gen_unique_no (Ent ad_targ)
 // ad/ad_subs_soc.qc:23
 glm::vec3 ad_attack_vector (glm::vec3 ad_attack_dir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_attack_vector);
+	QCPP_FN (ad_attack_vector);
 	glm::vec3 ad_retvec = G->v_forward * ad_attack_dir.x;
 	ad_retvec = ad_retvec + (G->v_right * ad_attack_dir.y);
 	ad_retvec = ad_retvec + (G->v_up * ad_attack_dir.z);
@@ -99,8 +98,7 @@ glm::vec3 ad_attack_vector (glm::vec3 ad_attack_dir)
 // ad/ad_subs_soc.qc:35
 float ad_CheckZeroVector (glm::vec3 ad_check_vec)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckZeroVector);
+	QCPP_FN (ad_CheckZeroVector);
 	if ((ad_check_vec.x == 0.0f) && (ad_check_vec.y == 0.0f) && (ad_check_vec.z == 0.0f))
 	{
 		return 1.0f;
@@ -175,8 +173,7 @@ glm::vec3 ad_vecrand (float ad_base, float ad_rndmix, float ad_plusminus)
 // ad/ad_subs_soc.qc:130
 void ad_trigger_strs (Str ad_target_strs, Ent ad_activator_ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_strs);
+	QCPP_FN (ad_trigger_strs);
 	if (E (ad_activator_ent)->ad_nodebuginfo == 0.0f)
 	{
 		game::dprint (qstr::str_, ad_target_strs, qstr::activator, E (ad_activator_ent)->classname);
@@ -224,8 +221,7 @@ void ad_trigger_strs (Str ad_target_strs, Ent ad_activator_ent)
 // ad/ad_subs_soc.qc:178
 void ad_trigger_ent (Ent ad_target_ent, Ent ad_activator_ent)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_ent);
+	QCPP_FN (ad_trigger_ent);
 	if (E (ad_activator_ent)->ad_nodebuginfo == 0.0f)
 	{
 		game::dprint (qstr::ent, E (ad_target_ent)->ad_classtype, qstr::activator, E (ad_activator_ent)->classname);
@@ -268,8 +264,7 @@ void ad_trigger_ent (Ent ad_target_ent, Ent ad_activator_ent)
 // ad/ad_subs_soc.qc:229
 void ad_ent_floorcheck (Ent ad_source, float ad_floor_dist)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ent_floorcheck);
+	QCPP_FN (ad_ent_floorcheck);
 	glm::vec3 ad_trace_pos1 = E (ad_source)->origin;
 	ad_trace_pos1.z = ad_trace_pos1.z - qk::ad_FLOOR_TRACE_DIST;
 	bi::traceline (E (ad_source)->origin, ad_trace_pos1, 1.0f, ad_source);
@@ -299,8 +294,7 @@ void ad_ent_floorcheck (Ent ad_source, float ad_floor_dist)
 // ad/ad_subs_soc.qc:273
 float ad_check_skycontent (Ent self, glm::vec3 ad_targ_origin)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_skycontent);
+	QCPP_FN (ad_check_skycontent);
 	if (E (self->owner)->ad_proj_noskycheck == 1.0f)
 	{
 		return 0.0f;
@@ -329,8 +323,7 @@ float ad_check_skycontent (Ent self, glm::vec3 ad_targ_origin)
 // ad/ad_subs_soc.qc:299
 float ad_check_skyvector (Ent self, glm::vec3 ad_bborg, float ad_bbx, float ad_bby, float ad_bbz)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_skyvector);
+	QCPP_FN (ad_check_skyvector);
 	glm::vec3 ad_skyorg;
 	ad_skyorg.x = ad_bborg.x + ad_bbx;
 	ad_skyorg.y = ad_bborg.y + ad_bby;
@@ -345,8 +338,7 @@ float ad_check_skyvector (Ent self, glm::vec3 ad_bborg, float ad_bbx, float ad_b
 // ad/ad_subs_soc.qc:336
 float ad_entity_pcontent (Ent self, glm::vec3 ad_pc_org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_pcontent);
+	QCPP_FN (ad_entity_pcontent);
 	float ad_pcontent = bi::pointcontents (ad_pc_org);
 	if (ad_pcontent == qk::CONTENT_SOLID)
 	{
@@ -362,8 +354,7 @@ float ad_entity_pcontent (Ent self, glm::vec3 ad_pc_org)
 // ad/ad_subs_soc.qc:352
 void ad_update_hud_totals (float ad_hud_item)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_update_hud_totals);
+	QCPP_FN (ad_update_hud_totals);
 	float t0 = F (86473); // (read before written on a path: the VM's slot)
 	if (G->ad_client_ent)
 	{
@@ -391,8 +382,7 @@ void ad_update_hud_totals (float ad_hud_item)
 // ad/ad_subs_soc.qc:378
 void ad_entity_stop (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_stop);
+	QCPP_FN (ad_entity_stop);
 	// Targ is wrong
 	if (ad_targ == G->world)
 	{
@@ -432,8 +422,7 @@ void ad_entity_stop (Ent ad_targ)
 // ad/ad_subs_soc.qc:397
 void ad_entity_hide (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_hide);
+	QCPP_FN (ad_entity_hide);
 	// Targ is wrong
 	if (ad_targ == G->world)
 	{
@@ -450,8 +439,7 @@ void ad_entity_hide (Ent ad_targ)
 // ad/ad_subs_soc.qc:406
 void ad_entity_remove (Ent ad_targ, float ad_removetime)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_remove);
+	QCPP_FN (ad_entity_remove);
 	// Targ is wrong
 	if (ad_targ == G->world)
 	{
@@ -467,8 +455,7 @@ void ad_entity_remove (Ent ad_targ, float ad_removetime)
 // ad/ad_subs_soc.qc:419
 void ad_spawn_marker (glm::vec3 ad_marker_org, float ad_marker_type)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_marker);
+	QCPP_FN (ad_spawn_marker);
 	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
@@ -495,8 +482,7 @@ void ad_spawn_marker (glm::vec3 ad_marker_org, float ad_marker_type)
 // ad/ad_subs_soc.qc:444
 void ad_spawn_arrow (glm::vec3 ad_marker_org, glm::vec3 ad_marker_ang, float ad_marker_type)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_arrow);
+	QCPP_FN (ad_spawn_arrow);
 	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
@@ -525,8 +511,7 @@ void ad_spawn_arrow (glm::vec3 ad_marker_org, glm::vec3 ad_marker_ang, float ad_
 // ad/ad_subs_soc.qc:471
 Ent ad_spawn_devmarker (glm::vec3 ad_spawn_org)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_devmarker);
+	QCPP_FN (ad_spawn_devmarker);
 	int ad_spawn_ent = bi::spawn ().ofs ();
 	Ent (ad_spawn_ent).set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	Ent (ad_spawn_ent).set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -540,8 +525,7 @@ Ent ad_spawn_devmarker (glm::vec3 ad_spawn_org)
 // ad/ad_subs_soc.qc:489
 void ad_monster_devmarker (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_devmarker);
+	QCPP_FN (ad_monster_devmarker);
 	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
@@ -571,8 +555,7 @@ void ad_monster_devmarker (Ent ad_targ)
 // ad/ad_subs_soc.qc:508
 float ad_check_nightmare (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_nightmare);
+	QCPP_FN (ad_check_nightmare);
 	if (self->ad_nightmare == 1.0f)
 	{
 		if (G->ad_skill_cvar != 1.0f)
@@ -603,8 +586,7 @@ float ad_check_nightmare (Ent self)
 // ad/ad_subs_soc.qc:533
 float ad_check_coop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_coop);
+	QCPP_FN (ad_check_coop);
 	if (self->ad_cooponly == 1.0f || self->ad_cooponly == qk::ad_NEGATIVE)
 	{
 		if (G->ad_coop_cvar != 1.0f)
@@ -639,8 +621,7 @@ float ad_check_coop (Ent self)
 // ad/ad_subs_soc.qc:566
 void ad_clear_trigstrs (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_clear_trigstrs);
+	QCPP_FN (ad_clear_trigstrs);
 	if (QI (QCPP_SNE (E (ad_targ)->target, qstr::empty)))
 	{
 		ad_targ.set (&qfields::target, G->ad_string_null);
@@ -658,8 +639,7 @@ void ad_clear_trigstrs (Ent ad_targ)
 // ad/ad_subs_soc.qc:578
 void ad_model_fade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_model_fade);
+	QCPP_FN (ad_model_fade);
 	self.set (&qfields::alpha, 1.0f - (G->time - self->ltime));
 	if (self->alpha > 1.0f)
 	{
@@ -685,8 +665,7 @@ void ad_model_fade (Ent self)
 // ad/ad_subs_soc.qc:659
 glm::vec3 ad_SUB_Tracking (Ent self, glm::vec3 ad_iorg, glm::vec3 ad_org_offset, Ent ad_targ, float ad_zspeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_Tracking);
+	QCPP_FN (ad_SUB_Tracking);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_org_offset);
@@ -711,8 +690,7 @@ glm::vec3 ad_SUB_Tracking (Ent self, glm::vec3 ad_iorg, glm::vec3 ad_org_offset,
 // ad/ad_subs_soc.qc:684
 float ad_SUB_Elevation (Ent self, float ad_theta, glm::vec3 ad_sorg, glm::vec3 ad_mdest, float ad_zspeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_Elevation);
+	QCPP_FN (ad_SUB_Elevation);
 	glm::vec3 ad_ofs;
 	if (self->ad_classtype == qk::ad_CT_MONSPIDER)
 	{

@@ -98,7 +98,6 @@ constexpr game::StrImm zombie {55627}; // "zombie"
 constexpr game::StrImm zombies {75832}; // " Zombies: "
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -108,8 +107,7 @@ namespace qc
 // copper/cu_dev.qc:14
 void cu_dev_test (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_test);
+	QCPP_FN (cu_dev_test);
 	bi::makevectors (self->v_angle);
 	glm::vec3 cu_org = self->origin + self->view_ofs;
 	qc::cu_traceline2 (cu_org, cu_org + (G->v_forward * 8192.0f), self, 0.0f);
@@ -130,8 +128,7 @@ void cu_dev_test (Ent self)
 // copper/cu_dev.qc:33
 void cu_dev_tracetest (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_tracetest);
+	QCPP_FN (cu_dev_tracetest);
 	bi::makevectors (self->v_angle);
 	glm::vec3 cu_org = self->origin + self->view_ofs;
 	bi::traceline (cu_org, cu_org + (G->v_forward * 2048.0f), 0.0f, self);
@@ -151,8 +148,7 @@ void cu_dev_tracetest (Ent self)
 // copper/cu_dev.qc:56
 void cu_dev_hitpoints ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_hitpoints);
+	QCPP_FN (cu_dev_hitpoints);
 	if (!QI (bi::cvar (qstr::developer)))
 	{
 		bi::bprint (qstr::start_the_map_with_developer_1);
@@ -174,8 +170,7 @@ void cu_dev_hitpoints ()
 // copper/cu_dev.qc:83
 void cu_dev_warp (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_warp);
+	QCPP_FN (cu_dev_warp);
 	if (G->deathmatch || G->coop)
 	{
 		return;
@@ -194,8 +189,7 @@ void cu_dev_warp (Ent self)
 // copper/cu_dev.qc:100
 void cu_dev_serverflags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_serverflags);
+	QCPP_FN (cu_dev_serverflags);
 	qc::cu_bprint3 (qstr::server_flags_nl_nl, game::Str (QI (bi::ftos (G->serverflags).bits ())), qstr::nl_3);
 	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE1) != 0.0f)
 	{
@@ -222,8 +216,7 @@ void cu_dev_serverflags ()
 // copper/cu_dev.qc:112
 void cu_dev_invoke ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_invoke);
+	QCPP_FN (cu_dev_invoke);
 	if ((G->deathmatch || G->coop) && !bi::cvar (qstr::developer))
 	{
 		return;
@@ -274,8 +267,7 @@ void cu_dev_invoke ()
 // copper/cu_dev.qc:141
 void cu_dev_reveal (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_reveal);
+	QCPP_FN (cu_dev_reveal);
 	bi::makevectors (self->v_angle);
 	glm::vec3 cu_org = self->origin + self->view_ofs;
 	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), 0.0f, self);
@@ -303,8 +295,7 @@ void cu_dev_reveal (Ent self)
 // copper/cu_dev.qc:164
 void cu_dev_trigger ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_trigger);
+	QCPP_FN (cu_dev_trigger);
 	const Ent self = game::self ();
 	if (G->deathmatch || G->coop)
 	{
@@ -328,8 +319,7 @@ void cu_dev_trigger ()
 // copper/cu_dev.qc:181
 void cu_dev_impulse (float cu_i)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_impulse);
+	QCPP_FN (cu_dev_impulse);
 	int cu_t;
 	qc::cu_bprint3 (qstr::dev_impulse, game::Str (QI (bi::ftos (cu_i).bits ())), qstr::triggering_nl);
 	G->cu_activator = G->self;
@@ -348,8 +338,7 @@ void cu_dev_impulse (float cu_i)
 // copper/cu_dev.qc:194
 void cu_dev_impulse_list ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_impulse_list);
+	QCPP_FN (cu_dev_impulse_list);
 	int cu_t;
 	bi::bprint (qstr::dev_impulses_nl);
 	cu_t = G->world.ofs ();
@@ -379,8 +368,7 @@ void cu_dev_impulse_list ()
 // copper/cu_dev.qc:213
 void cu_dev_enemychain (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_enemychain);
+	QCPP_FN (cu_dev_enemychain);
 	float cu_i, t0;
 	int cu_e;
 	glm::vec3 cu_org;
@@ -410,8 +398,7 @@ void cu_dev_enemychain (Ent self)
 // copper/cu_dev.qc:238
 void cu_dev_remaining_monsters ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_remaining_monsters);
+	QCPP_FN (cu_dev_remaining_monsters);
 	float t0, t1;
 	int cu_mon;
 	cu_mon = G->world.ofs ();
@@ -463,8 +450,7 @@ void cu_dev_remaining_monsters ()
 // copper/cu_dev.qc:264
 void cu_dev_i_cant_see ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_i_cant_see);
+	QCPP_FN (cu_dev_i_cant_see);
 	if (G->cu_icantsee != 0.0f)
 	{
 		bi::lightstyle (0.0f, qstr::m);
@@ -480,16 +466,14 @@ void cu_dev_i_cant_see ()
 // copper/cu_dev.qc:275
 void cu_dev_whatami (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_whatami);
+	QCPP_FN (cu_dev_whatami);
 	bi::eprint (self);
 }
 
 // copper/cu_dev.qc:284
 void cu_dev_add_meatball ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_add_meatball);
+	QCPP_FN (cu_dev_add_meatball);
 	if (!QI (G->coop))
 	{
 		return;
@@ -516,8 +500,7 @@ void cu_dev_add_meatball ()
 // copper/cu_dev.qc:310
 void cu_dev_remove_meatball ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dev_remove_meatball);
+	QCPP_FN (cu_dev_remove_meatball);
 	if (!QI (G->coop))
 	{
 		return;

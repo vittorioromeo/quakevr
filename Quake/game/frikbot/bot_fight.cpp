@@ -124,16 +124,14 @@ float VR_Bot_TwoHanded (Ent self)
 // frikbot/bot_fight.qc:48
 float ent_is_holding (Ent e, float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ent_is_holding);
+	QCPP_FN (ent_is_holding);
 	return (E (e)->weapon == wid) || (E (e)->weapon2 == wid);
 }
 
 // frikbot/bot_fight.qc:53
 float bot_size_player (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_size_player);
+	QCPP_FN (bot_size_player);
 	float sz = E (e)->health + (E (e)->armorvalue * E (e)->armortype);
 	// if(ent_is_holding(e, WID_ROCKET_LAUNCHER))
 	if (qc::ent_is_holding (e, 10.0f) != 0.0f)
@@ -214,8 +212,7 @@ float bot_size_player (Ent e)
 // frikbot/bot_fight.qc:88
 void bot_dodge_stuff (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_dodge_stuff);
+	QCPP_FN (bot_dodge_stuff);
 	float foesz, flen, tsz, t0;
 	if (G->waypoint_mode > qk::WM_LOADED)
 	{
@@ -423,8 +420,7 @@ glm::vec3 weapon_range (float wid)
 // frikbot/bot_fight.qc:267
 float bot_has_usable (Ent self, float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_has_usable);
+	QCPP_FN (bot_has_usable);
 	return qc::VR_WeaponUtil_EntHasWeapon (self, wid) && !qc::VR_Run_RefusesFire (wid);
 }
 
@@ -537,8 +533,7 @@ float bot_pick_nth (float i)
 // frikbot/bot_fight.qc:297
 void bot_clips_to_ammo (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_clips_to_ammo);
+	QCPP_FN (bot_clips_to_ammo);
 	float hand = 0.0f;
 	while (frame.turn () && (hand < 2.0f))
 	{
@@ -563,8 +558,7 @@ void bot_clips_to_ammo (Ent self)
 // frikbot/bot_fight.qc:318
 float bot_can_fire (Ent self, float wid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_can_fire);
+	QCPP_FN (bot_can_fire);
 	if (!qc::bot_has_usable (self, wid) || (wid == WID_LIGHTNING && self->waterlevel > 1.0f))
 	{
 		return 0.0f;
@@ -581,8 +575,7 @@ float bot_can_fire (Ent self, float wid)
 // frikbot/bot_fight.qc:333
 float bot_pick_weapon (Ent self, float brange)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_pick_weapon);
+	QCPP_FN (bot_pick_weapon);
 	float t3 = F (86430); // (read before written on a path: the VM's slot)
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::BOT_PICKS))
@@ -609,8 +602,7 @@ float bot_pick_weapon (Ent self, float brange)
 // frikbot/bot_fight.qc:350
 void bot_weapon_switch (Ent self, float brange)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_weapon_switch);
+	QCPP_FN (bot_weapon_switch);
 	float wid = qc::bot_pick_weapon (self, brange);
 	if ((wid != self->weapon) && (wid == self->holsterweapon2))
 	{
@@ -640,8 +632,7 @@ void bot_weapon_switch (Ent self, float brange)
 // frikbot/bot_fight.qc:376
 float bot_by_skill (float sk, float a, float b, float c, float d)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_by_skill);
+	QCPP_FN (bot_by_skill);
 	float ternary, ternary_77505, ternary_77506;
 	sk = qbi::max_ (0.0f, qbi::min_ (3.0f, qbi::rint (sk)));
 	if (sk == 0.0f)
@@ -728,8 +719,7 @@ float bot_notice (Ent b)
 // frikbot/bot_fight.qc:391
 glm::vec3 bot_aim_point (Ent self, Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_aim_point);
+	QCPP_FN (bot_aim_point);
 	glm::vec3 mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
 	float scale = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_bot_aim_error));
 	if (scale <= 0.0f)
@@ -756,8 +746,7 @@ glm::vec3 bot_aim_point (Ent self, Ent e)
 // frikbot/bot_fight.qc:417
 float bot_fire_ready (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_fire_ready);
+	QCPP_FN (bot_fire_ready);
 	int t1 = self->vr_botreact_of.ofs ();
 	int t0 = QI (self->enemy.ofs () != t1);
 	if (!t0)
@@ -801,8 +790,7 @@ float bot_fire_ready (Ent self)
 // frikbot/bot_fight.qc:444
 float bot_windup (Ent b)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_windup);
+	QCPP_FN (bot_windup);
 	float t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_bot_swing_windup));
 	return t0 * qc::bot_by_skill (E (b)->b_skill, 1.0f, 0.75f, 0.5f, 0.25f);
 }
@@ -810,8 +798,7 @@ float bot_windup (Ent b)
 // frikbot/bot_fight.qc:460
 float bot_blow_coming (Ent self, Ent a)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_blow_coming);
+	QCPP_FN (bot_blow_coming);
 	if (QCPP_ENOT (a) || (a == self) || (E (a)->health <= 0.0f) ||
 	    (qbi::vlen (E (a)->origin - self->origin) > qk::BOT_PARRY_NEAR))
 	{
@@ -848,8 +835,7 @@ float bot_blow_coming (Ent self, Ent a)
 // frikbot/bot_fight.qc:483
 void bot_parry_frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_parry_frame);
+	QCPP_FN (bot_parry_frame);
 	// float melee = VR_AG_Class(VRGetEntWeapon(self, cVR_MainHand)) == VR_AG_CLASS_MELEE;
 	float melee = qc::VR_AG_Class (self->weapon + (self->weapon2 * 0.0f)) == VR_AG_CLASS_MELEE;
 	if ((self->health <= 0.0f) || !melee)
@@ -923,8 +909,7 @@ void bot_parry_frame (Ent self)
 // frikbot/bot_fight.qc:561
 glm::vec3 bot_reach_point (Ent e, float vh)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_reach_point);
+	QCPP_FN (bot_reach_point);
 	float ok;
 	glm::vec3 ternary;
 	if (!QI ((float)((int)E (e)->flags & (int)qk::FL_CLIENT)))
@@ -948,8 +933,7 @@ glm::vec3 bot_reach_point (Ent e, float vh)
 // frikbot/bot_fight.qc:574
 void bot_reach_end (Ent self, float xAgain)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_reach_end);
+	QCPP_FN (bot_reach_end);
 	self.set (&qfields::vr_botreach, G->world);
 	self.set (&qfields::vr_botreach_s, 0.0f);
 	self.set (&qfields::vr_botreach_t, G->time);
@@ -959,8 +943,7 @@ void bot_reach_end (Ent self, float xAgain)
 // frikbot/bot_fight.qc:582
 void bot_reach_start (Ent self, Ent e, float vh, glm::vec3 xFrom)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_reach_start);
+	QCPP_FN (bot_reach_start);
 	self.set (&qfields::vr_botreach, e);
 	self.set (&qfields::vr_botreach_h, vh);
 	self.set (&qfields::vr_botreach_s, 1.0f);
@@ -971,8 +954,7 @@ void bot_reach_start (Ent self, Ent e, float vh, glm::vec3 xFrom)
 // frikbot/bot_fight.qc:591
 void bot_punch_start (Ent self, Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_punch_start);
+	QCPP_FN (bot_punch_start);
 	self.set (&qfields::vr_botpunch, G->time);
 	self.set (&qfields::vr_botpunch_of, e);
 }
@@ -980,8 +962,7 @@ void bot_punch_start (Ent self, Ent e)
 // frikbot/bot_fight.qc:599
 float bot_reach_valid (Ent e, float vh)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_reach_valid);
+	QCPP_FN (bot_reach_valid);
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		return (E (e)->health > 0.0f && !(((E (e)->weapon * (vh != 0.0f)) + (E (e)->weapon2 * (vh == 0.0f))) == 0.0f)) &&
@@ -994,8 +975,7 @@ float bot_reach_valid (Ent e, float vh)
 // frikbot/bot_fight.qc:611
 void bot_reach_frame (glm::vec3 xChest)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_reach_frame);
+	QCPP_FN (bot_reach_frame);
 	const Ent self = game::self ();
 	// (a fist: closed, as a flat player's guard)
 	self.set (&qfields::vr_botoffgrip, 1.0f);
@@ -1079,8 +1059,7 @@ void bot_reach_frame (glm::vec3 xChest)
 // frikbot/bot_fight.qc:683
 float bot_punch_pose (Ent self, glm::vec3 xChest, glm::vec3 xRest)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_punch_pose);
+	QCPP_FN (bot_punch_pose);
 	float st = G->time - self->vr_botpunch;
 	int e = self->vr_botpunch_of.ofs ();
 	if ((self->vr_botpunch <= 0.0f) || (st < 0.0f) || QCPP_ENOT (e))
@@ -1130,8 +1109,7 @@ float bot_punch_pose (Ent self, glm::vec3 xChest, glm::vec3 xRest)
 // frikbot/bot_fight.qc:723
 void bot_setvrfields ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_setvrfields);
+	QCPP_FN (bot_setvrfields);
 	const Ent self = game::self ();
 	int t1 = I (77539); // (read before written on a path: the VM's slot)
 	if (self->ishuman != 0.0f)
@@ -1255,8 +1233,7 @@ void bot_setvrfields ()
 // frikbot/bot_fight.qc:842
 void bot_shoot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_shoot);
+	QCPP_FN (bot_shoot);
 	const Ent self = game::self ();
 	float g_ = qc::angcomp (self->v_angle.x, self->b_angle.x);
 	if (qbi::fabs (g_) > 30.0f)
@@ -1287,8 +1264,7 @@ void bot_shoot ()
 // frikbot/bot_fight.qc:867
 float bot_dual_pick (Ent self, float mw, float mf)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_dual_pick);
+	QCPP_FN (bot_dual_pick);
 	float ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509;
 	float i = 0.0f;
 	while (frame.turn () && (i < 8.0f))
@@ -1365,8 +1341,7 @@ float bot_dual_pick (Ent self, float mw, float mf)
 // frikbot/bot_fight.qc:885
 void bot_offhand_ai ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_offhand_ai);
+	QCPP_FN (bot_offhand_ai);
 	float t22 = F (86474); // (read before written on a path: the VM's slot)
 	int t1 = E (G->self)->vr_botreach.ofs ();
 	if ((E (G->self)->health <= 0.0f) || QF (t1) || (E (G->self)->vr_botpunch > 0.0f))
@@ -1507,8 +1482,7 @@ void bot_offhand_ai ()
 // frikbot/bot_fight.qc:999
 void bot_fight_style ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bot_fight_style);
+	QCPP_FN (bot_fight_style);
 	const Ent self = game::self ();
 	float mysz, foesz;
 	glm::vec3 v1 = glm::vec3 (0.0f, 0.0f, 0.0f);

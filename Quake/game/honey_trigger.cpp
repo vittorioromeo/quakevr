@@ -41,7 +41,6 @@ constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
 constexpr game::StrImm skill {51107}; // "skill"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -50,8 +49,7 @@ namespace qc
 // honey_trigger.qc:2
 void SPAWNFLAG_TRIGGER_SPAWN_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::SPAWNFLAG_TRIGGER_SPAWN_use);
+	QCPP_FN (SPAWNFLAG_TRIGGER_SPAWN_use);
 	game::self ().set (&qfields::sounds, 0.0f);
 	game::self ().set (&qfields::targetname, qstr::empty);
 	qc::SUB_DoLater (game::Fn (QI (E (G->self)->think1.bits ())), 0.100000001f);
@@ -60,8 +58,7 @@ void SPAWNFLAG_TRIGGER_SPAWN_use ()
 // honey_trigger.qc:9
 void trigger_once_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_once_spawn);
+	QCPP_FN (trigger_once_spawn);
 	self.set (&qfields::think1, game::Fn (fnum::trigger_once));
 	self.set (&qfields::use, game::Fn (fnum::SPAWNFLAG_TRIGGER_SPAWN_use));
 }
@@ -69,8 +66,7 @@ void trigger_once_spawn (Ent self)
 // honey_trigger.qc:15
 void trigger_multiple_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_multiple_spawn);
+	QCPP_FN (trigger_multiple_spawn);
 	self.set (&qfields::think1, game::Fn (fnum::trigger_multiple));
 	self.set (&qfields::use, game::Fn (fnum::SPAWNFLAG_TRIGGER_SPAWN_use));
 }
@@ -78,8 +74,7 @@ void trigger_multiple_spawn (Ent self)
 // honey_trigger.qc:21
 void trigger_monsterjump_spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_monsterjump_spawn);
+	QCPP_FN (trigger_monsterjump_spawn);
 	self.set (&qfields::think1, game::Fn (fnum::trigger_monsterjump));
 	self.set (&qfields::use, game::Fn (fnum::SPAWNFLAG_TRIGGER_SPAWN_use));
 }
@@ -87,8 +82,7 @@ void trigger_monsterjump_spawn (Ent self)
 // honey_trigger.qc:27
 void relay_many_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::relay_many_think);
+	QCPP_FN (relay_many_think);
 	const Ent self = game::self ();
 	G->activator = self->enemy;
 	qc::SUB_UseTargets ();
@@ -102,8 +96,7 @@ void relay_many_think ()
 // honey_trigger.qc:38
 void relay_many_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::relay_many_use);
+	QCPP_FN (relay_many_use);
 	const Ent self = game::self ();
 	if (self->cnt > 0.0f)
 	{
@@ -120,8 +113,7 @@ This fixed size trigger cannot be touched, it can only be fired by other events.
 // honey_trigger.qc:49
 void trigger_relay_many (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_relay_many);
+	QCPP_FN (trigger_relay_many);
 	self.set (&qfields::use, game::Fn (fnum::relay_many_use));
 	self.set (&qfields::think, game::Fn (fnum::relay_many_think));
 	if (!QI (self->count))
@@ -137,8 +129,7 @@ void trigger_relay_many (Ent self)
 // honey_trigger.qc:57
 void trigger_skill_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_skill_use);
+	QCPP_FN (trigger_skill_use);
 	F (OFS_PARM1) = self->message.bits ();
 	I (OFS_PARM0) = qstr::skill.id ();
 	QCPP_BUILTIN (400288, 2, 49); // cvar_set
@@ -147,16 +138,14 @@ void trigger_skill_use (Ent self)
 // honey_trigger.qc:62
 void target_setskill (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::target_setskill);
+	QCPP_FN (target_setskill);
 	self.set (&qfields::use, game::Fn (fnum::trigger_skill_use));
 }
 
 // honey_trigger.qc:67
 void trigger_babyhop_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_babyhop_touch);
+	QCPP_FN (trigger_babyhop_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_tarbaby)))
 	{
 		return;
@@ -167,8 +156,7 @@ void trigger_babyhop_touch ()
 // honey_trigger.qc:76
 void trigger_babyhop (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_babyhop);
+	QCPP_FN (trigger_babyhop);
 	self.set (&qfields::touch, game::Fn (fnum::trigger_babyhop_touch));
 	qc::InitTrigger (self);
 }
@@ -176,8 +164,7 @@ void trigger_babyhop (Ent self)
 // honey_trigger.qc:82
 void trigger_babyboost_touch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_babyboost_touch);
+	QCPP_FN (trigger_babyboost_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_tarbaby)))
 	{
 		return;
@@ -188,8 +175,7 @@ void trigger_babyboost_touch (Ent self)
 // honey_trigger.qc:91
 void trigger_babyboost (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_babyboost);
+	QCPP_FN (trigger_babyboost);
 	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 500.0f);

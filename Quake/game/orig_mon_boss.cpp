@@ -163,7 +163,6 @@ constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
 constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -173,8 +172,7 @@ namespace qc
 // orig_mon_boss.qc:38
 void boss_face (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_face);
+	QCPP_FN (boss_face);
 	if ((E (self->enemy)->health <= 0.0f) || (qbi::random () < 0.0199999996f))
 	{
 		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
@@ -219,8 +217,7 @@ static void boss_death10_act (Ent)
 // orig_mon_boss.qc:195
 void boss_missile (float r, glm::vec3 p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_missile);
+	QCPP_FN (boss_missile);
 	const Ent self = game::self ();
 	float vel;
 	glm::vec3 vec, d;
@@ -282,8 +279,7 @@ void boss_missile (float r, glm::vec3 p)
 // orig_mon_boss.qc:265
 void boss_awake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::boss_awake);
+	QCPP_FN (boss_awake);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -310,8 +306,7 @@ void boss_awake (Ent self)
 // orig_mon_boss.qc:292
 void monster_boss (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_boss);
+	QCPP_FN (monster_boss);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -337,8 +332,7 @@ void monster_boss (Ent self)
 // orig_mon_boss.qc:321
 void lightning_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lightning_fire);
+	QCPP_FN (lightning_fire);
 	if (G->time >= G->lightning_end)
 	{
 		G->self = G->le1;
@@ -367,8 +361,7 @@ void lightning_fire ()
 // orig_mon_boss.qc:354
 void lightning_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lightning_use);
+	QCPP_FN (lightning_use);
 	if (G->lightning_end >= (G->time + 1.0f))
 	{
 		return;
@@ -424,8 +417,7 @@ Just for boss level.
 // orig_mon_boss.qc:406
 void event_lightning (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::event_lightning);
+	QCPP_FN (event_lightning);
 	self.set (&qfields::use, game::Fn (fnum::lightning_use));
 }
 

@@ -79,7 +79,6 @@ constexpr game::StrImm sweeper_sight1_wav {69791}; // "sweeper/sight1.wav"
 constexpr game::StrImm was_mined_by_a_sweeper_nl {69792}; // " was mined by a Sweeper\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -90,8 +89,7 @@ namespace qc
 // ad/ad_mon_sweeper.qc:102
 void ad_sweeper_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_create_attachment);
+	QCPP_FN (ad_sweeper_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -103,8 +101,7 @@ void ad_sweeper_create_attachment (Ent self)
 // ad/ad_mon_sweeper.qc:113
 void ad_sweeper_finish_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_finish_attachment);
+	QCPP_FN (ad_sweeper_finish_attachment);
 	if (self->ad_attachment)
 	{
 		bi::setmodel (self->ad_attachment, qstr::empty);
@@ -115,8 +112,7 @@ void ad_sweeper_finish_attachment (Ent self)
 // ad/ad_mon_sweeper.qc:122
 void ad_sweeper_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_remove_attachment);
+	QCPP_FN (ad_sweeper_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
@@ -127,8 +123,7 @@ void ad_sweeper_remove_attachment (Ent self)
 // ad/ad_mon_sweeper.qc:131
 void ad_sweeper_setup_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_setup_attachment);
+	QCPP_FN (ad_sweeper_setup_attachment);
 	if (!self->ad_attachment)
 	{
 		qc::ad_sweeper_create_attachment (self);
@@ -141,8 +136,7 @@ void ad_sweeper_setup_attachment (Ent self)
 // ad/ad_mon_sweeper.qc:141
 void ad_sweeper_update_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_update_attachment);
+	QCPP_FN (ad_sweeper_update_attachment);
 	bi::setorigin (self->ad_attachment, self->origin);
 	self->ad_attachment.set (&qfields::angles, self->angles);
 	self->ad_attachment.set (&qfields::frame, self->frame);
@@ -153,8 +147,7 @@ void ad_sweeper_update_attachment (Ent self)
 // ad/ad_mon_sweeper.qc:150
 void ad_sweeper_frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_frame);
+	QCPP_FN (ad_sweeper_frame);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -498,8 +491,7 @@ void ad_sweeper_frame ()
 // ad/ad_mon_sweeper.qc:371
 void ad_sweeper_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_stand);
+	QCPP_FN (ad_sweeper_stand);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::ad_idlebusy, G->time + 0.5f);
 	// self.ad_idleframe = $stand1;
@@ -526,8 +518,7 @@ void ad_sweeper_stand ()
 // ad/ad_mon_sweeper.qc:382
 void ad_sweeper_walk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_walk);
+	QCPP_FN (ad_sweeper_walk);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	if (E (G->self)->state == qk::ad_SW_STAND)
 	{
@@ -547,8 +538,7 @@ void ad_sweeper_walk ()
 // ad/ad_mon_sweeper.qc:390
 void ad_sweeper_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_run);
+	QCPP_FN (ad_sweeper_run);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	if (E (G->self)->ad_attack_chance != 0.0f)
 	{
@@ -575,8 +565,7 @@ void ad_sweeper_run ()
 // ad/ad_mon_sweeper.qc:405
 void ad_sweeper_fire ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_fire);
+	QCPP_FN (ad_sweeper_fire);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::ad_pain_finished, G->time + 1.0f);
 	if (E (G->self)->ad_weaponstate != 0.0f)
@@ -600,8 +589,7 @@ void ad_sweeper_fire ()
 // ad/ad_mon_sweeper.qc:420
 void ad_sweeper_fire_hazard (Ent self, float ad_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_fire_hazard);
+	QCPP_FN (ad_sweeper_fire_hazard);
 	float ad_haz_loop;
 	if (!self->enemy)
 	{
@@ -646,8 +634,7 @@ void ad_sweeper_fire_hazard (Ent self, float ad_offset)
 // ad/ad_mon_sweeper.qc:458
 void ad_sweeper_fire_laser (Ent self, float ad_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_fire_laser);
+	QCPP_FN (ad_sweeper_fire_laser);
 	if (!self->enemy)
 	{
 		return;
@@ -678,8 +665,7 @@ void ad_sweeper_fire_laser (Ent self, float ad_offset)
 // ad/ad_mon_sweeper.qc:485
 void ad_sweeper_fire_mine (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_fire_mine);
+	QCPP_FN (ad_sweeper_fire_mine);
 	if (!self->enemy)
 	{
 		return;
@@ -712,8 +698,7 @@ void ad_sweeper_fire_mine (Ent self)
 // ad/ad_mon_sweeper.qc:521
 void ad_sweeper_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_pain);
+	QCPP_FN (ad_sweeper_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (qbi::random () < 0.5f)
 	{
@@ -737,8 +722,7 @@ void ad_sweeper_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_sweeper.qc:547
 void ad_sweeper_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_die);
+	QCPP_FN (ad_sweeper_die);
 	qc::ad_monster_death_precheck ();
 	qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 50.0f, 150.0f);
@@ -765,8 +749,7 @@ void ad_sweeper_die ()
 // ad/ad_mon_sweeper.qc:576
 void ad_sweeper_shieldon (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_shieldon);
+	QCPP_FN (ad_sweeper_shieldon);
 	// Grenades bounce off
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// Warning to other monsters
@@ -788,8 +771,7 @@ void ad_sweeper_shieldon (Ent self)
 // ad/ad_mon_sweeper.qc:590
 void ad_sweeper_shieldoff (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_shieldoff);
+	QCPP_FN (ad_sweeper_shieldoff);
 	// Grenades can make contact
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// Reset to default
@@ -812,8 +794,7 @@ void ad_sweeper_shieldoff (Ent self)
 // ad/ad_mon_sweeper.qc:604
 void ad_sweeper_shield ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_shield);
+	QCPP_FN (ad_sweeper_shield);
 	game::self ().set (&qfields::ad_part_active, qk::ad_PARTICLE_STYLE_FFIELD);
 	game::self ().set (&qfields::ad_spr_frame, qk::ad_PARTICLE_BURST_BLUE);
 	// Bounding box volume
@@ -834,8 +815,7 @@ void ad_sweeper_shield ()
 // ad/ad_mon_sweeper.qc:620
 void ad_sweeper_wakeup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_wakeup);
+	QCPP_FN (ad_sweeper_wakeup);
 	const Ent self = game::self ();
 	if (self->health < 0.0f)
 	{
@@ -871,8 +851,7 @@ void ad_sweeper_wakeup ()
 // ad/ad_mon_sweeper.qc:652
 void ad_monster_sweeper ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_sweeper);
+	QCPP_FN (ad_monster_sweeper);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

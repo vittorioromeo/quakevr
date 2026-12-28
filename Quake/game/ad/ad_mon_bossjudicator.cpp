@@ -190,7 +190,6 @@ constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
 constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -201,8 +200,7 @@ namespace qc
 // ad/ad_mon_bossjudicator.qc:173
 void ad_judge_sword_sound (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_sword_sound);
+	QCPP_FN (ad_judge_sword_sound);
 	self.set (&qfields::lip, qbi::random ());
 	if (self->lip < 0.25f)
 	{
@@ -225,8 +223,7 @@ void ad_judge_sword_sound (Ent self)
 // ad/ad_mon_bossjudicator.qc:185
 void ad_judge_WaveSetupHP (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_WaveSetupHP);
+	QCPP_FN (ad_judge_WaveSetupHP);
 	if (self->ad_bosswave >= self->ad_bosswavetotal)
 	{
 		self.set (&qfields::health, self->ad_bosswaveqty);
@@ -251,8 +248,7 @@ void ad_judge_WaveSetupHP (Ent self)
 // ad/ad_mon_bossjudicator.qc:211
 float ad_judge_WaveCheck ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_WaveCheck);
+	QCPP_FN (ad_judge_WaveCheck);
 	const Ent self = game::self ();
 	if (self->style == qk::ad_JUDGE_PHASE3)
 	{
@@ -292,8 +288,7 @@ float ad_judge_WaveCheck ()
 // ad/ad_mon_bossjudicator.qc:239
 float ad_judge_CheckTether (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_CheckTether);
+	QCPP_FN (ad_judge_CheckTether);
 	if (self->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
 		return 0.0f;
@@ -318,8 +313,7 @@ float ad_judge_CheckTether (Ent self)
 // ad/ad_mon_bossjudicator.qc:260
 void ad_JudgeCheckAttack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_JudgeCheckAttack);
+	QCPP_FN (ad_JudgeCheckAttack);
 	if ((float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		if (E (G->self)->ad_enemydist > E (G->self)->ad_meleerange)
@@ -385,8 +379,7 @@ void ad_JudgeCheckAttack ()
 // ad/ad_mon_bossjudicator.qc:325
 void ad_justice_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_justice_create_attachment);
+	QCPP_FN (ad_justice_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -398,8 +391,7 @@ void ad_justice_create_attachment (Ent self)
 // ad/ad_mon_bossjudicator.qc:335
 void ad_justice_finish_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_justice_finish_attachment);
+	QCPP_FN (ad_justice_finish_attachment);
 	if (self->ad_attachment)
 	{
 		bi::setmodel (self->ad_attachment, qstr::empty);
@@ -410,8 +402,7 @@ void ad_justice_finish_attachment (Ent self)
 // ad/ad_mon_bossjudicator.qc:344
 void ad_justice_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_justice_remove_attachment);
+	QCPP_FN (ad_justice_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
@@ -422,8 +413,7 @@ void ad_justice_remove_attachment (Ent self)
 // ad/ad_mon_bossjudicator.qc:353
 void ad_justice_update_attachment (Ent self, float ad_att_frame)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_justice_update_attachment);
+	QCPP_FN (ad_justice_update_attachment);
 	bi::makevectors (self->angles);
 	int t0 = self->ad_attachment.ofs ();
 	glm::vec3 v0 = self->origin;
@@ -435,8 +425,7 @@ void ad_justice_update_attachment (Ent self, float ad_att_frame)
 // ad/ad_mon_bossjudicator.qc:363
 void ad_justice_setup_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_justice_setup_attachment);
+	QCPP_FN (ad_justice_setup_attachment);
 	if (!self->ad_attachment)
 	{
 		qc::ad_justice_create_attachment (self);
@@ -450,8 +439,7 @@ void ad_justice_setup_attachment (Ent self)
 // ad/ad_mon_bossjudicator.qc:377
 void ad_judge_standframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_standframe);
+	QCPP_FN (ad_judge_standframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -530,8 +518,7 @@ void ad_judge_standframe ()
 // ad/ad_mon_bossjudicator.qc:438
 void ad_judge_tauntframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_tauntframe);
+	QCPP_FN (ad_judge_tauntframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -577,8 +564,7 @@ void ad_judge_tauntframe ()
 // ad/ad_mon_bossjudicator.qc:468
 void ad_judge_idleCframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_idleCframe);
+	QCPP_FN (ad_judge_idleCframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -619,8 +605,7 @@ void ad_judge_idleCframe ()
 // ad/ad_mon_bossjudicator.qc:496
 void ad_judge_idleDframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_idleDframe);
+	QCPP_FN (ad_judge_idleDframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -658,8 +643,7 @@ void ad_judge_idleDframe ()
 // ad/ad_mon_bossjudicator.qc:528
 void ad_judge_walkframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_walkframe);
+	QCPP_FN (ad_judge_walkframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -709,8 +693,7 @@ void ad_judge_walkframe ()
 // ad/ad_mon_bossjudicator.qc:559
 void ad_judge_runframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_runframe);
+	QCPP_FN (ad_judge_runframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -769,8 +752,7 @@ void ad_judge_runframe ()
 // ad/ad_mon_bossjudicator.qc:601
 void ad_judge_fistframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_fistframe);
+	QCPP_FN (ad_judge_fistframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -840,8 +822,7 @@ void ad_judge_fistframe ()
 // ad/ad_mon_bossjudicator.qc:660
 void ad_judge_chargeframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_chargeframe);
+	QCPP_FN (ad_judge_chargeframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -902,8 +883,7 @@ void ad_judge_chargeframe ()
 // ad/ad_mon_bossjudicator.qc:698
 void ad_judge_swingframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_swingframe);
+	QCPP_FN (ad_judge_swingframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -972,8 +952,7 @@ void ad_judge_swingframe ()
 // ad/ad_mon_bossjudicator.qc:743
 void ad_judge_smashframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_smashframe);
+	QCPP_FN (ad_judge_smashframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -1039,8 +1018,7 @@ void ad_judge_smashframe ()
 // ad/ad_mon_bossjudicator.qc:790
 void ad_judge_firemagicA (Ent self, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_firemagicA);
+	QCPP_FN (ad_judge_firemagicA);
 	if (!self->enemy)
 	{
 		return;
@@ -1064,8 +1042,7 @@ void ad_judge_firemagicA (Ent self, float)
 // ad/ad_mon_bossjudicator.qc:815
 void ad_judge_magicAframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_magicAframe);
+	QCPP_FN (ad_judge_magicAframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -1134,8 +1111,7 @@ void ad_judge_magicAframe ()
 // ad/ad_mon_bossjudicator.qc:862
 void ad_judge_fireflamewall (Ent self, float ad_fire_explode)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_fireflamewall);
+	QCPP_FN (ad_judge_fireflamewall);
 	float ad_expl_type;
 	if (!self->enemy)
 	{
@@ -1198,8 +1174,7 @@ void ad_judge_fireflamewall (Ent self, float ad_fire_explode)
 // ad/ad_mon_bossjudicator.qc:922
 void ad_judge_flamewall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_flamewall);
+	QCPP_FN (ad_judge_flamewall);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -1283,8 +1258,7 @@ void ad_judge_flamewall (Ent self)
 // ad/ad_mon_bossjudicator.qc:1002
 void ad_judge_firemagicB (Ent self, float ad_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_firemagicB);
+	QCPP_FN (ad_judge_firemagicB);
 	if (!self->enemy)
 	{
 		return;
@@ -1327,8 +1301,7 @@ void ad_judge_firemagicB (Ent self, float ad_offset)
 // ad/ad_mon_bossjudicator.qc:1055
 void ad_judge_magicBframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_magicBframe);
+	QCPP_FN (ad_judge_magicBframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -1380,8 +1353,7 @@ void ad_judge_magicBframe ()
 // ad/ad_mon_bossjudicator.qc:1095
 void ad_judge_fireflameline (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_fireflameline);
+	QCPP_FN (ad_judge_fireflameline);
 	if (!self->enemy)
 	{
 		return;
@@ -1398,8 +1370,7 @@ void ad_judge_fireflameline (Ent self)
 // ad/ad_mon_bossjudicator.qc:1117
 void ad_judge_flameline ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_flameline);
+	QCPP_FN (ad_judge_flameline);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -1445,8 +1416,7 @@ void ad_judge_flameline ()
 // ad/ad_mon_bossjudicator.qc:1159
 void ad_judge_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_JumpTouch);
+	QCPP_FN (ad_judge_JumpTouch);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -1556,8 +1526,7 @@ static void ad_judge_jump7_act (Ent self)
 // ad/ad_mon_bossjudicator.qc:1243
 void ad_judge_jump ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_jump);
+	QCPP_FN (ad_judge_jump);
 	game::self ().set (&qfields::ad_attack_active, 1.0f);
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -1579,8 +1548,7 @@ void ad_judge_jump ()
 // ad/ad_mon_bossjudicator.qc:1264
 void ad_judge_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_stand);
+	QCPP_FN (ad_judge_stand);
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
 		qc::ad_justice_finish_attachment (game::self ());
@@ -1596,8 +1564,7 @@ void ad_judge_stand ()
 // ad/ad_mon_bossjudicator.qc:1277
 void ad_judge_walk ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_walk);
+	QCPP_FN (ad_judge_walk);
 	game::self ().set (&qfields::state, qk::ad_JUDGE_WALK);
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -1614,8 +1581,7 @@ void ad_judge_walk ()
 // ad/ad_mon_bossjudicator.qc:1290
 void ad_judge_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_run);
+	QCPP_FN (ad_judge_run);
 	if (!QI (E (G->self)->ad_attack_active))
 	{
 		game::self ().set (&qfields::jump_flag, G->time + 2.0f);
@@ -1640,8 +1606,7 @@ void ad_judge_run ()
 // ad/ad_mon_bossjudicator.qc:1309
 void ad_judge_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_melee);
+	QCPP_FN (ad_judge_melee);
 	game::self ().set (&qfields::ad_attack_active, 1.0f);
 	game::self ().set (&qfields::ad_attack_sidestep, 0.0f);
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
@@ -1664,8 +1629,7 @@ void ad_judge_melee ()
 // ad/ad_mon_bossjudicator.qc:1330
 void ad_judge_range ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_range);
+	QCPP_FN (ad_judge_range);
 	game::self ().set (&qfields::ad_attack_active, 1.0f);
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -1750,8 +1714,7 @@ void ad_judge_range ()
 // ad/ad_mon_bossjudicator.qc:1403
 void ad_judge_finishsword ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_finishsword);
+	QCPP_FN (ad_judge_finishsword);
 	game::self ().set (&qfields::ad_attack_chance, 0.0f);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	if (E (G->self)->state == qk::ad_JUDGE_STAND)
@@ -1837,8 +1800,7 @@ void ad_judge_finishsword ()
 // ad/ad_mon_bossjudicator.qc:1440
 void ad_judge_movesword ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_movesword);
+	QCPP_FN (ad_judge_movesword);
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		if (qc::ad_judge_WaveCheck () == 1.0f)
@@ -1898,8 +1860,7 @@ void ad_judge_movesword ()
 // ad/ad_mon_bossjudicator.qc:1477
 void ad_judge_checksword (float ad_finalstate, float ad_soundtype)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_checksword);
+	QCPP_FN (ad_judge_checksword);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -2061,8 +2022,7 @@ void ad_judge_checksword (float ad_finalstate, float ad_soundtype)
 // ad/ad_mon_bossjudicator.qc:1571
 void ad_Spawn_judgeMinFX (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Spawn_judgeMinFX);
+	QCPP_FN (ad_Spawn_judgeMinFX);
 	self.set (&qfields::lip, qbi::random () * 5.0f);
 	if (self->lip < 1.0f)
 	{
@@ -2095,8 +2055,7 @@ void ad_Spawn_judgeMinFX (Ent self)
 // ad/ad_mon_bossjudicator.qc:1593
 void ad_Fire_judgePlasma (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Fire_judgePlasma);
+	QCPP_FN (ad_Fire_judgePlasma);
 	bi::makevectors (self->angles);
 	glm::vec3 ad_ovec = self->ad_attack_offset3 + (qbi::random () * self->ad_attack_offset4);
 	glm::vec3 v0 = self->origin;
@@ -2109,8 +2068,7 @@ void ad_Fire_judgePlasma (Ent self)
 // ad/ad_mon_bossjudicator.qc:1606
 void ad_Spawn_judgeMin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Spawn_judgeMin);
+	QCPP_FN (ad_Spawn_judgeMin);
 	const Ent self = game::self ();
 	qc::ad_Fire_judgePlasma (self);
 	self.set (&qfields::lip, self->ad_attack_summon);
@@ -2133,8 +2091,7 @@ void ad_Spawn_judgeMin ()
 // ad/ad_mon_bossjudicator.qc:1630
 void ad_Setup_judgeMin (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Setup_judgeMin);
+	QCPP_FN (ad_Setup_judgeMin);
 	bi::makevectors (self->angles);
 	glm::vec3 ad_ovec = self->ad_attack_offset3 + (qbi::random () * self->ad_attack_offset4);
 	glm::vec3 v0 = self->origin;
@@ -2177,8 +2134,7 @@ void ad_Setup_judgeMin (Ent self)
 // ad/ad_mon_bossjudicator.qc:1679
 void ad_judge_summonframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_summonframe);
+	QCPP_FN (ad_judge_summonframe);
 	QSETF (G->self, fld::nextthink, 612514, G->time + 0.100000001f);
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_summonframe));
 	game::self ().set (&qfields::ad_part_exitbusy, 1.0f);
@@ -2239,8 +2195,7 @@ void ad_judge_summonframe ()
 // ad/ad_mon_bossjudicator.qc:1727
 void ad_judge_summon ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_summon);
+	QCPP_FN (ad_judge_summon);
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
 		game::self ().set (&qfields::think, E (G->self)->ad_th_run);
@@ -2290,8 +2245,7 @@ void ad_judge_summon ()
 // ad/ad_mon_bossjudicator.qc:1781
 void ad_judge_pain (Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_pain);
+	QCPP_FN (ad_judge_pain);
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
 		qc::ad_justice_finish_attachment (game::self ());
@@ -2319,8 +2273,7 @@ void ad_judge_pain (Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_bossjudicator.qc:1833
 void ad_judge_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_die);
+	QCPP_FN (ad_judge_die);
 	qc::ad_monster_death_precheck ();
 	// Finally Judge Dead!
 	game::self ().set (&qfields::state, qk::ad_JUDGE_DEAD);
@@ -2353,8 +2306,7 @@ void ad_judge_die ()
 // ad/ad_mon_bossjudicator.qc:1864
 float ad_judge_minionsetup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_minionsetup);
+	QCPP_FN (ad_judge_minionsetup);
 	self.set (&qfields::lip, self->ad_attack_summon);
 	int ad_min_first = G->world.ofs ();
 	int ad_min_prev = G->world.ofs ();
@@ -2390,8 +2342,7 @@ float ad_judge_minionsetup (Ent self)
 // ad/ad_mon_bossjudicator.qc:1899
 void ad_judge_spawntether (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_spawntether);
+	QCPP_FN (ad_judge_spawntether);
 	self.set (&qfields::ad_movelast, bi::spawn ());
 	self->ad_movelast.set (&qfields::owner, self);
 	self->ad_movelast.set (&qfields::ad_classtype, qk::ad_CT_TETHERENT);
@@ -2404,8 +2355,7 @@ void ad_judge_spawntether (Ent self)
 // ad/ad_mon_bossjudicator.qc:1914
 void ad_judge_readyframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_readyframe);
+	QCPP_FN (ad_judge_readyframe);
 	// Can take damage
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// Time to fight!
@@ -2418,8 +2368,7 @@ void ad_judge_readyframe (Ent self)
 // ad/ad_mon_bossjudicator.qc:1931
 void ad_judge_awake ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_judge_awake);
+	QCPP_FN (ad_judge_awake);
 	const Ent self = game::self ();
 	if (self->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -2554,8 +2503,7 @@ void ad_judge_awake ()
 // ad/ad_mon_bossjudicator.qc:2045
 void ad_monster_judicator (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_judicator);
+	QCPP_FN (ad_monster_judicator);
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
@@ -2767,8 +2715,7 @@ void ad_monster_judicator (Ent self)
 // ad/ad_mon_bossjudicator.qc:2229
 void ad_monster_justice ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_justice);
+	QCPP_FN (ad_monster_justice);
 	const Ent self = game::self ();
 	// Justice Knight
 	self.set (&qfields::mdl, qstr::progs_mon_justice_mdl);
@@ -2910,8 +2857,7 @@ void ad_monster_justice ()
 // ad/ad_mon_bossjudicator.qc:2357
 void ad_monster_baron ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_baron);
+	QCPP_FN (ad_monster_baron);
 	qc::ad_monster_justice ();
 }
 

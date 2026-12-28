@@ -44,7 +44,6 @@ constexpr game::StrImm m {55419}; // "m"
 constexpr game::StrImm missing_switchableshadow_entity_key_nl {67448}; // "............. Missing _switchableshadow entity key!!!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -57,8 +56,7 @@ namespace qc
 // ad/ad_switchshad.qc:33
 void ad_switch_shadow_setuparray ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_switch_shadow_setuparray);
+	QCPP_FN (ad_switch_shadow_setuparray);
 	// Missing B
 	G->ad_shad_str[0] = qstr::a.id ();
 	G->ad_shad_str[1] = qstr::c.id ();
@@ -77,8 +75,7 @@ void ad_switch_shadow_setuparray ()
 // ad/ad_switchshad.qc:45
 void ad_switch_shadow_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_switch_shadow_on);
+	QCPP_FN (ad_switch_shadow_on);
 	if (self->ad_switchshadstyle < 1.0f)
 	{
 		return;
@@ -90,8 +87,7 @@ void ad_switch_shadow_on (Ent self)
 // ad/ad_switchshad.qc:54
 void ad_switch_shadow_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_switch_shadow_off);
+	QCPP_FN (ad_switch_shadow_off);
 	if (self->ad_switchshadstyle < 1.0f)
 	{
 		return;
@@ -103,8 +99,7 @@ void ad_switch_shadow_off (Ent self)
 // ad/ad_switchshad.qc:86
 void ad_func_shadow_controller ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_shadow_controller);
+	QCPP_FN (ad_func_shadow_controller);
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_shadow_controller));
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	if (E (G->self)->ad_estate != E (E (G->self)->owner)->ad_estate)
@@ -133,8 +128,7 @@ void ad_func_shadow_controller ()
 // ad/ad_switchshad.qc:120
 void ad_func_shadow_setup_controller (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_shadow_setup_controller);
+	QCPP_FN (ad_func_shadow_setup_controller);
 	self.set (&qfields::ad_switchfader, bi::spawn ());
 	self->ad_switchfader.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
 	self->ad_switchfader.set (&qfields::owner, self);
@@ -150,8 +144,7 @@ void ad_func_shadow_setup_controller (Ent self)
 // ad/ad_switchshad.qc:138
 void ad_func_shadow_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_shadow_on);
+	QCPP_FN (ad_func_shadow_on);
 	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	if (self->speed == 0.0f)
@@ -163,8 +156,7 @@ void ad_func_shadow_on (Ent self)
 // ad/ad_switchshad.qc:150
 void ad_func_shadow_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_shadow_off);
+	QCPP_FN (ad_func_shadow_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	if (self->speed == 0.0f)
 	{
@@ -175,8 +167,7 @@ void ad_func_shadow_off (Ent self)
 // ad/ad_switchshad.qc:159
 void ad_func_shadow ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_shadow);
+	QCPP_FN (ad_func_shadow);
 	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{

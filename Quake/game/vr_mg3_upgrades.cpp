@@ -76,7 +76,6 @@ constexpr game::StrImm secret6 {55750}; // "secret6"
 constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -87,8 +86,7 @@ namespace qc
 // vr_mg3_upgrades.qc:30
 float MG3_UpgradeFlag ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_UpgradeFlag);
+	QCPP_FN (MG3_UpgradeFlag);
 	if (QCPP_SEQ (G->mapname, qstr::map1))
 	{
 		return 1.0f;
@@ -156,8 +154,7 @@ float MG3_UpgradeFlag ()
 // vr_mg3_upgrades.qc:54
 float MG3_ApplyUpgrade (float kind, Ent client)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ApplyUpgrade);
+	QCPP_FN (MG3_ApplyUpgrade);
 	if (kind == qk::MG3_UPGRADE_HEALTH)
 	{
 		client.set (&qfields::max_health, qc::VR_MaxHealth (client));
@@ -193,8 +190,7 @@ float MG3_ApplyUpgrade (float kind, Ent client)
 // vr_mg3_upgrades.qc:69
 void MG3_UpgradeTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_UpgradeTouch);
+	QCPP_FN (MG3_UpgradeTouch);
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
 	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
@@ -247,8 +243,7 @@ void MG3_UpgradeTouch ()
 // vr_mg3_upgrades.qc:96
 void MG3_UpgradeStart (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_UpgradeStart);
+	QCPP_FN (MG3_UpgradeStart);
 	if (!QI (bi::find (G->world, fld::classname, qstr::player).bits ()))
 	{
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -267,8 +262,7 @@ void MG3_UpgradeStart (Ent self)
 // vr_mg3_upgrades.qc:107
 void MG3_UpgradeSpawn (Ent self, float kind, Str mdl, Str owned, Str snd, Str name)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_UpgradeSpawn);
+	QCPP_FN (MG3_UpgradeSpawn);
 	if (!QI (qc::MG3_Campaign ()))
 	{
 		float t1 = QCPP_SEQ (owned, qstr::empty);
@@ -313,8 +307,7 @@ Dawn of the Machine: health capacity upgrade (+10 health capacity, once per map;
 // vr_mg3_upgrades.qc:130
 void item_upgrade_health (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_upgrade_health);
+	QCPP_FN (item_upgrade_health);
 	qc::MG3_UpgradeSpawn (self,
 	                      qk::MG3_UPGRADE_HEALTH,
 	                      qstr::progs_item_h_player_mdl,
@@ -329,8 +322,7 @@ Dawn of the Machine: shell capacity upgrade (+10 shells capacity, once per map; 
 // vr_mg3_upgrades.qc:135
 void item_upgrade_shells (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_upgrade_shells);
+	QCPP_FN (item_upgrade_shells);
 	// void() item_upgrade_shells = { MG3_UpgradeSpawn(AID_SHELLS, "progs/backpackshells.mdl", "owned/mg3/progs/backpackshells.mdl", "weapons/lock4.wav", "$mg3_qc_upgr
 	qc::MG3_UpgradeSpawn (self,
 	                      qk::AID_SHELLS,
@@ -346,8 +338,7 @@ Dawn of the Machine: nail capacity upgrade (+10 nails capacity, once per map; fi
 // vr_mg3_upgrades.qc:140
 void item_upgrade_nails (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_upgrade_nails);
+	QCPP_FN (item_upgrade_nails);
 	// void() item_upgrade_nails = { MG3_UpgradeSpawn(AID_NAILS, "progs/backpacknails.mdl", "owned/mg3/progs/backpacknails.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
 	qc::MG3_UpgradeSpawn (self,
 	                      qk::AID_NAILS,
@@ -363,8 +354,7 @@ Dawn of the Machine: rocket capacity upgrade (+10 rockets capacity, once per map
 // vr_mg3_upgrades.qc:145
 void item_upgrade_rockets (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_upgrade_rockets);
+	QCPP_FN (item_upgrade_rockets);
 	// void() item_upgrade_rockets = { MG3_UpgradeSpawn(AID_ROCKETS, "progs/backpacker.mdl", "owned/mg3/progs/backpacker.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_ro
 	qc::MG3_UpgradeSpawn (self,
 	                      qk::AID_ROCKETS,
@@ -380,8 +370,7 @@ Dawn of the Machine: cell capacity upgrade (+10 cells capacity, once per map; fi
 // vr_mg3_upgrades.qc:150
 void item_upgrade_cells (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::item_upgrade_cells);
+	QCPP_FN (item_upgrade_cells);
 	// void() item_upgrade_cells = { MG3_UpgradeSpawn(AID_CELLS, "progs/backpackcells.mdl", "owned/mg3/progs/backpackcells.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
 	qc::MG3_UpgradeSpawn (self,
 	                      qk::AID_CELLS,

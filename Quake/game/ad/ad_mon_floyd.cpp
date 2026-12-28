@@ -130,8 +130,7 @@ namespace qc
 // ad/ad_mon_floyd.qc:44
 void ad_floyd_standframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_standframe);
+	QCPP_FN (ad_floyd_standframe);
 	if (E (G->self)->health < 0.0f)
 	{
 		return;
@@ -155,8 +154,7 @@ void ad_floyd_standframe ()
 // ad/ad_mon_floyd.qc:70
 void ad_floyd_walkframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_walkframe);
+	QCPP_FN (ad_floyd_walkframe);
 	if (E (G->self)->health < 0.0f)
 	{
 		return;
@@ -188,8 +186,7 @@ void ad_floyd_walkframe ()
 // ad/ad_mon_floyd.qc:98
 void ad_floyd_runframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_runframe);
+	QCPP_FN (ad_floyd_runframe);
 	if (E (G->self)->health < 0.0f)
 	{
 		return;
@@ -221,8 +218,7 @@ void ad_floyd_runframe ()
 // ad/ad_mon_floyd.qc:129
 void ad_floyd_fire (Ent self, float ad_muzzle)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_fire);
+	QCPP_FN (ad_floyd_fire);
 	glm::vec3 ad_targ_org;
 	if (!self->enemy)
 	{
@@ -268,8 +264,7 @@ static void ad_floyd_ready4_act (Ent self)
 // ad/ad_mon_floyd.qc:217
 void ad_floyd_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_pain);
+	QCPP_FN (ad_floyd_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -308,8 +303,7 @@ void ad_floyd_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_floyd.qc:258
 void ad_floyd_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_explode);
+	QCPP_FN (ad_floyd_explode);
 	qc::ad_entity_hide (G->self);
 	game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
 	game::self ().set (&qfields::health, -100.0f);
@@ -335,8 +329,7 @@ void ad_floyd_explode ()
 // ad/ad_mon_floyd.qc:307
 void ad_floyd_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_die);
+	QCPP_FN (ad_floyd_die);
 	qc::ad_monster_death_precheck ();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_FLOYDROLL) != 0.0f)
 	{
@@ -359,8 +352,7 @@ void ad_floyd_die ()
 // ad/ad_mon_floyd.qc:331
 void ad_floyd_default_state (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_default_state);
+	QCPP_FN (ad_floyd_default_state);
 	self.set (&qfields::ad_pain_timeout, 1.5f);
 	self.set (&qfields::ad_pain_flinch, 150.0f);
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_floyd_stand1));
@@ -373,8 +365,7 @@ void ad_floyd_default_state (Ent self)
 // ad/ad_mon_floyd.qc:346
 void ad_floyd_awake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_awake);
+	QCPP_FN (ad_floyd_awake);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -394,8 +385,7 @@ void ad_floyd_awake (Ent self)
 // ad/ad_mon_floyd.qc:359
 void ad_floyd_painawake (Ent self, Ent, Ent ad_attacker, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_painawake);
+	QCPP_FN (ad_floyd_painawake);
 	if (E (ad_attacker)->ad_classgroup == qk::ad_CG_ROBOT)
 	{
 		return;
@@ -421,8 +411,7 @@ void ad_floyd_painawake (Ent self, Ent, Ent ad_attacker, float)
 // ad/ad_mon_floyd.qc:375
 void ad_floyd_roll (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_floyd_roll);
+	QCPP_FN (ad_floyd_roll);
 	QSETF (self, fld::frame, 565565, self->frame + 1.0f);
 	// if (self.frame > $death15 || self.frame < $death10) {
 	if ((self->frame > 79.0f) || (self->frame < 74.0f))
@@ -438,8 +427,7 @@ void ad_floyd_roll (Ent self)
 // ad/ad_mon_floyd.qc:393
 glm::vec3 ad_test_moos_angle (glm::vec3 ad_testmoos, float ad_testang, float ad_testradius, float ad_minmax)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_test_moos_angle);
+	QCPP_FN (ad_test_moos_angle);
 	glm::vec3 ad_floyd_moos = ad_testmoos;
 	glm::vec3 ad_testangs = glm::vec3 (0.0f, 0.0f, 0.0f);
 	ad_testangs.y = ad_testang;
@@ -512,8 +500,7 @@ glm::vec3 ad_get_floyd_maxs (Ent ad_floyd)
 // ad/ad_mon_floyd.qc:454
 void ad_monster_floyd ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_floyd);
+	QCPP_FN (ad_monster_floyd);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

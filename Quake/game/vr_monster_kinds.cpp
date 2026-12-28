@@ -65,8 +65,7 @@ namespace qc
 // vr_monster_kinds.qc:153
 float VR_MonsterKind_Row (Str xCls)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonsterKind_Row);
+	QCPP_FN (VR_MonsterKind_Row);
 	float ternary;
 	// for(float i = 0; i < VR_MONSTER_KINDS_N; i++)
 	float i = 0.0f;
@@ -91,8 +90,7 @@ float VR_MonsterKind_Row (Str xCls)
 // vr_monster_kinds.qc:164
 float VR_MonsterKind_DataHere (float xRow)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonsterKind_DataHere);
+	QCPP_FN (VR_MonsterKind_DataHere);
 	// return VR_Has(VR_MONSTER_KINDS[xRow].probe);
 	return qc::VR_Has (Str (QI (F (g::VR_MONSTER_KINDS_ + game::arrayIndex ((xRow * 7.0f) + 6.0f, 903)))));
 }
@@ -100,8 +98,7 @@ float VR_MonsterKind_DataHere (float xRow)
 // vr_monster_kinds.qc:170
 float VR_MonsterKinds_Helper (Str xName)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonsterKinds_Helper);
+	QCPP_FN (VR_MonsterKinds_Helper);
 	float n = bi::strlen (xName);
 	if (n > 9.0f && QCPP_SEQ (bi::substring (xName, n - 9.0f, 9.0f).id (), qstr::precache))
 	{
@@ -124,8 +121,7 @@ float VR_MonsterKinds_Helper (Str xName)
 // vr_monster_kinds.qc:186
 float VR_MonsterKinds_Unclassified ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MonsterKinds_Unclassified);
+	QCPP_FN (VR_MonsterKinds_Unclassified);
 	float n = 0.0f;
 	float f = 1.0f;
 	while (frame.turn () && (f < 1000000.0f))

@@ -48,7 +48,6 @@ constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
 constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -58,8 +57,7 @@ namespace qc
 // vr_mg3_lavaman.qc:28
 float MG3_LavaMan_Available ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_LavaMan_Available);
+	QCPP_FN (MG3_LavaMan_Available);
 	float t0 = bi::fileexists (qstr::owned_mg3_progs_lavaman_mdl);
 	if (t0 != 0.0f)
 	{
@@ -71,8 +69,7 @@ float MG3_LavaMan_Available ()
 // vr_mg3_lavaman.qc:34
 void lavaman_force_death ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::lavaman_force_death);
+	QCPP_FN (lavaman_force_death);
 	const Ent self = game::self ();
 	if (self->health <= 0.0f)
 	{
@@ -90,8 +87,7 @@ void lavaman_force_death ()
 // vr_mg3_lavaman.qc:49
 float MG3_LavaManDamage (Ent, Ent inflictor, Ent attacker, float damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_LavaManDamage);
+	QCPP_FN (MG3_LavaManDamage);
 	if (QCPP_SEQ (E (attacker)->classname, qstr::monster_boss))
 	{
 		return 0.0f;
@@ -111,8 +107,7 @@ float MG3_LavaManDamage (Ent, Ent inflictor, Ent attacker, float damage)
 // vr_mg3_lavaman.qc:62
 void MG3_LavaMan_Spawn (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_LavaMan_Spawn);
+	QCPP_FN (MG3_LavaMan_Spawn);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
@@ -152,8 +147,7 @@ Dawn of the Machine's lava man (needs the owned Dawn of the Machine data, else n
 // vr_mg3_lavaman.qc:98
 void monster_lava_man_mg3 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_lava_man_mg3);
+	QCPP_FN (monster_lava_man_mg3);
 	self.set (&qfields::mg3_lavaman, 1.0f);
 	qc::MG3_LavaMan_Spawn (self);
 }

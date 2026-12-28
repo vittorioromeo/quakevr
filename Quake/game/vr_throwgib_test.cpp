@@ -66,7 +66,6 @@ constexpr game::StrImm vr_knockdown {52552}; // "vr_knockdown"
 constexpr game::StrImm vr_smallgib {55205}; // "vr_smallgib"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -77,8 +76,7 @@ namespace qc
 // vr_throwgib_test.qc:26
 float VR_TG_Flags ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_Flags);
+	QCPP_FN (VR_TG_Flags);
 	// float() VR_TG_Flags = { return (vr_et_case == 1) ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0; };
 	if (G->vr_et_case == 1.0f)
 	{
@@ -90,8 +88,7 @@ float VR_TG_Flags ()
 // vr_throwgib_test.qc:29
 void VR_TG_Begin ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_Begin);
+	QCPP_FN (VR_TG_Begin);
 	qc::VR_Test_BeginFlags (qstr::throwgib, qk::VR_TEST_LOUD);
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	bi::cvar_set (qstr::vr_hit_stagger, qstr::n0);
@@ -104,16 +101,14 @@ void VR_TG_Begin ()
 // vr_throwgib_test.qc:41
 float VR_TG_Gibbed (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_Gibbed);
+	QCPP_FN (VR_TG_Gibbed);
 	return QCPP_SNE (E (m)->model, G->vr_tg_model) || E (m)->vr_gib;
 }
 
 // vr_throwgib_test.qc:48
 float VR_TG_KillSpeed (Ent m, float xWid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_KillSpeed);
+	QCPP_FN (VR_TG_KillSpeed);
 	int p = G->self.ofs ();
 	m.set (&qfields::health, 1.0f);
 	int inf = p;
@@ -154,8 +149,7 @@ float VR_TG_KillSpeed (Ent m, float xWid)
 // vr_throwgib_test.qc:75
 void VR_TG_KillPush ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_KillPush);
+	QCPP_FN (VR_TG_KillPush);
 	float k = qbi::floor (G->vr_et_s / 2.0f);
 	if (k < 4.0f && (float)((int)G->vr_et_s & (int)1.0f) == 0.0f)
 	{
@@ -225,8 +219,7 @@ void VR_TG_KillPush ()
 // vr_throwgib_test.qc:116
 void VR_TG_Frame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TG_Frame);
+	QCPP_FN (VR_TG_Frame);
 	float t0;
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;

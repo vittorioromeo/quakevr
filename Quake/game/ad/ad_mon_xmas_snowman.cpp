@@ -85,7 +85,6 @@ constexpr game::StrImm xmas_snowman_sight1_wav {69746}; // "xmas/snowman/sight1.
 constexpr game::StrImm xmas_snowman_sight2_wav {69747}; // "xmas/snowman/sight2.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -96,8 +95,7 @@ namespace qc
 // ad/ad_mon_xmas_snowman.qc:55
 void ad_SnowmMelee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SnowmMelee);
+	QCPP_FN (ad_SnowmMelee);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -150,8 +148,7 @@ static void ad_snowm_claw5_act (Ent self)
 // ad/ad_mon_xmas_snowman.qc:94
 void ad_SnowmFireNails (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SnowmFireNails);
+	QCPP_FN (ad_SnowmFireNails);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -179,8 +176,7 @@ void ad_SnowmFireNails (Ent self)
 // ad/ad_mon_xmas_snowman.qc:139
 void ad_snowm_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_pain);
+	QCPP_FN (ad_snowm_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -209,8 +205,7 @@ void ad_snowm_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_xmas_snowman.qc:161
 void ad_snowm_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_explode);
+	QCPP_FN (ad_snowm_explode);
 	qc::ad_entity_hide (G->self);
 	game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
 	game::self ().set (&qfields::health, -100.0f);
@@ -235,8 +230,7 @@ void ad_snowm_explode ()
 // ad/ad_mon_xmas_snowman.qc:203
 void ad_snowm_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_die);
+	QCPP_FN (ad_snowm_die);
 	qc::ad_monster_death_precheck ();
 	if (qbi::random () < 0.5f)
 	{
@@ -252,8 +246,7 @@ void ad_snowm_die ()
 // ad/ad_mon_xmas_snowman.qc:218
 void ad_monster_xmas_snowman ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_xmas_snowman);
+	QCPP_FN (ad_monster_xmas_snowman);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

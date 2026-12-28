@@ -46,7 +46,6 @@ constexpr game::StrImm progs_shambler_mdl {55478}; // "progs/shambler.mdl"
 constexpr game::StrImm progs_wizard_mdl {55481}; // "progs/wizard.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -56,8 +55,7 @@ namespace qc
 // vr_armourstudio.qc:13
 Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_StudioSubject);
+	QCPP_FN (VR_StudioSubject);
 	float last = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f ? qk::VR_AM_ROWS : qk::VR_AM_COUNT;
 	if (((kind < 0.0f) || (kind >= last)) || QCPP_SNE (E (G->self)->classname, qstr::player))
 	{
@@ -89,8 +87,7 @@ Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 // vr_armourstudio.qc:44
 void VR_StudioSubject_Remove (Ent g_)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_StudioSubject_Remove);
+	QCPP_FN (VR_StudioSubject_Remove);
 	if (E (g_)->vr_ag_prop)
 	{
 		E (g_)->vr_ag_prop.set (&qfields::weaponinst, G->world);
@@ -109,8 +106,7 @@ void VR_StudioSubject_Remove (Ent g_)
 // vr_armourstudio.qc:62
 Ent VR_ArmourStudio_Spawn (float kind, float ahead)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ArmourStudio_Spawn);
+	QCPP_FN (VR_ArmourStudio_Spawn);
 	if (G->vr_as_subject)
 	{
 		bi::remove (G->vr_as_subject);
@@ -130,8 +126,7 @@ Ent VR_ArmourStudio_Spawn (float kind, float ahead)
 // vr_armourstudio.qc:79
 Ent VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DazzleStudio_Spawn);
+	QCPP_FN (VR_DazzleStudio_Spawn);
 	if (G->vr_dzs_subject)
 	{
 		qc::VR_StudioSubject_Remove (G->vr_dzs_subject);
@@ -152,8 +147,7 @@ Ent VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 // vr_armourstudio.qc:105
 void VR_AS_BeastHold (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AS_BeastHold);
+	QCPP_FN (VR_AS_BeastHold);
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::enemy, G->world);
@@ -162,8 +156,7 @@ void VR_AS_BeastHold (Ent self)
 // vr_armourstudio.qc:114
 Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ArmourStudio_SpawnBeast);
+	QCPP_FN (VR_ArmourStudio_SpawnBeast);
 	glm::vec3 ternary;
 	if (G->vr_as_subject)
 	{

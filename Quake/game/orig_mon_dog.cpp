@@ -134,7 +134,6 @@ constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
 constexpr game::StrImm progs_h_dog_mdl {53707}; // "progs/h_dog.mdl"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -144,8 +143,7 @@ namespace qc
 // orig_mon_dog.qc:40
 void dog_bite ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dog_bite);
+	QCPP_FN (dog_bite);
 	[[maybe_unused]] glm::vec3 delta;
 	if (!E (G->self)->enemy)
 	{
@@ -171,8 +169,7 @@ void dog_bite ()
 // orig_mon_dog.qc:62
 void Dog_JumpTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::Dog_JumpTouch);
+	QCPP_FN (Dog_JumpTouch);
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;
@@ -256,8 +253,7 @@ static void dog_leap2_act (Ent self)
 // orig_mon_dog.qc:204
 void dog_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dog_pain);
+	QCPP_FN (dog_pain);
 	qc::sound (self, qk::CHAN_VOICE, qstr::dog_dpain1_wav, 1.0f, qk::ATTN_NORM);
 	if (qbi::random () > 0.5f)
 	{
@@ -270,8 +266,7 @@ void dog_pain (Ent self, Ent, float)
 // orig_mon_dog.qc:235
 void dog_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::dog_die);
+	QCPP_FN (dog_die);
 	if (self->vr_mg3_mon != 0.0f)
 	{
 		// QVR: MG3's demo dog: its bomb pack spills, it bursts (vr_mg3_demodog.qc)
@@ -300,8 +295,7 @@ void dog_die (Ent self)
 // orig_mon_dog.qc:272
 float CheckDogMelee (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CheckDogMelee);
+	QCPP_FN (CheckDogMelee);
 	// QVR: not at a foe on another level it can walk to
 	if (G->enemy_range == qk::RANGE_MELEE && !qc::VR_NAV_MeleeOff (self))
 	{
@@ -314,8 +308,7 @@ float CheckDogMelee (Ent self)
 // orig_mon_dog.qc:288
 float CheckDogJump (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::CheckDogJump);
+	QCPP_FN (CheckDogJump);
 	if ((self->origin.z + self->mins.z) >
 	    ((E (self->enemy)->origin.z + E (self->enemy)->mins.z) + (0.75f * E (self->enemy)->size.z)))
 	{
@@ -352,8 +345,7 @@ float CheckDogJump (Ent self)
 // orig_mon_dog.qc:324
 float DogCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::DogCheckAttack);
+	QCPP_FN (DogCheckAttack);
 	if (qc::CheckDogMelee (self) != 0.0f)
 	{
 		self.set (&qfields::attack_state, qk::AS_MELEE);
@@ -373,8 +365,7 @@ float DogCheckAttack (Ent self)
 // orig_mon_dog.qc:348
 void monster_dog (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_dog);
+	QCPP_FN (monster_dog);
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;

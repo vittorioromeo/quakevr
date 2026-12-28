@@ -164,8 +164,7 @@ Used as a positional target for spotlights, etc.
 // misc.qc:6
 void info_null (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::info_null);
+	QCPP_FN (info_null);
 	bi::remove (self);
 }
 
@@ -181,8 +180,7 @@ void info_notnull ()
 // misc.qc:24
 void light_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_use);
+	QCPP_FN (light_use);
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		// HONEY
@@ -224,8 +222,7 @@ If targeted, it will toggle between on or off.
 // misc.qc:56
 void light (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light);
+	QCPP_FN (light);
 	if (QCPP_SNOT (self->targetname))
 	{
 		bi::remove (self);
@@ -269,8 +266,7 @@ Makes steady fluorescent humming sound
 // misc.qc:102
 void light_fluoro (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_fluoro);
+	QCPP_FN (light_fluoro);
 	if (self->style >= 32.0f)
 	{
 		self.set (&qfields::use, game::Fn (fnum::light_use));
@@ -296,8 +292,7 @@ Makes sparking, broken fluorescent sound
 // misc.qc:123
 void light_fluorospark (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_fluorospark);
+	QCPP_FN (light_fluorospark);
 	if (!QI (self->style))
 	{
 		self.set (&qfields::style, 10.0f);
@@ -314,8 +309,7 @@ Default style is 0
 // misc.qc:137
 void light_globe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_globe);
+	QCPP_FN (light_globe);
 	bi::precache_model (qstr::progs_s_light_spr);
 	bi::setmodel (self, qstr::progs_s_light_spr);
 	bi::makestatic (self);
@@ -324,8 +318,7 @@ void light_globe (Ent self)
 // misc.qc:144
 void FireAmbient (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::FireAmbient);
+	QCPP_FN (FireAmbient);
 	bi::precache_sound (qstr::ambience_fire1_wav);
 	bi::ambientsound (self->origin, qstr::ambience_fire1_wav, 0.5f, qk::ATTN_STATIC);
 }
@@ -341,8 +334,7 @@ of reach). Quiet: no crackle.
 // misc.qc:159
 void light_torch_small_walltorch (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_torch_small_walltorch);
+	QCPP_FN (light_torch_small_walltorch);
 	bi::precache_model (qstr::progs_flame_mdl);
 	bi::setmodel (self, qstr::progs_flame_mdl);
 	if (G->vr_spawn_live != 0.0f)
@@ -385,8 +377,7 @@ Large yellow flame ball
 // misc.qc:198
 void light_flame_large_yellow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_flame_large_yellow);
+	QCPP_FN (light_flame_large_yellow);
 	bi::precache_model (qstr::progs_flame2_mdl);
 	bi::setmodel (self, qstr::progs_flame2_mdl);
 	self.set (&qfields::frame, 1.0f);
@@ -408,8 +399,7 @@ Small yellow flame ball
 // misc.qc:216
 void light_flame_small_yellow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_flame_small_yellow);
+	QCPP_FN (light_flame_small_yellow);
 	bi::precache_model (qstr::progs_flame2_mdl);
 	bi::setmodel (self, qstr::progs_flame2_mdl);
 	if (G->vr_spawn_live != 0.0f)
@@ -430,8 +420,7 @@ Small white flame ball
 // misc.qc:233
 void light_flame_small_white (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::light_flame_small_white);
+	QCPP_FN (light_flame_small_white);
 	bi::precache_model (qstr::progs_flame2_mdl);
 	bi::setmodel (self, qstr::progs_flame2_mdl);
 	if (G->vr_spawn_live != 0.0f)
@@ -452,8 +441,7 @@ Lava Balls
 // misc.qc:256
 void misc_fireball (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::misc_fireball);
+	QCPP_FN (misc_fireball);
 	bi::precache_model (qstr::progs_lavaball_mdl);
 	self.set (&qfields::classname, qstr::fireball);
 	self.set (&qfields::nextthink, G->time + (qbi::random () * 5.0f));
@@ -467,8 +455,7 @@ void misc_fireball (Ent self)
 // misc.qc:267
 void fire_fly (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fire_fly);
+	QCPP_FN (fire_fly);
 	int fireball = bi::spawn ().ofs ();
 	Ent (fireball).set (&qfields::solid, qk::SOLID_TRIGGER);
 	Ent (fireball).set (&qfields::movetype, qk::MOVETYPE_TOSS);
@@ -490,8 +477,7 @@ void fire_fly (Ent self)
 // misc.qc:291
 void fire_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::fire_touch);
+	QCPP_FN (fire_touch);
 	// VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	qc::T_Damage (G->other, G->self, G->self, 20.0f);
@@ -501,8 +487,7 @@ void fire_touch ()
 // misc.qc:301
 void barrel_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::barrel_explode);
+	QCPP_FN (barrel_explode);
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	game::self ().set (&qfields::classname, qstr::explo_box);
 	// (blown up in a hand)
@@ -519,8 +504,7 @@ void barrel_explode ()
 // misc.qc:331
 void VR_Explobox_Impact (float xSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Explobox_Impact);
+	QCPP_FN (VR_Explobox_Impact);
 	qc::VR_SolidProp_Impact (xSpeed);
 	float threshold = qbi::cvar_hget (G->cvarh_vr_explobox_impact);
 	if (((threshold <= 0.0f) || (xSpeed < threshold) || (E (G->self)->takedamage == qk::DAMAGE_NO)) ||
@@ -536,8 +520,7 @@ void VR_Explobox_Impact (float xSpeed)
 // misc.qc:347
 void VR_Explobox_Setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Explobox_Setup);
+	QCPP_FN (VR_Explobox_Setup);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_explobox_physics)))
 	{
 		return;
@@ -555,8 +538,7 @@ TESTING THING
 // misc.qc:367
 void misc_explobox (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::misc_explobox);
+	QCPP_FN (misc_explobox);
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	bi::precache_model (qstr::maps_b_explob_bsp);
@@ -585,8 +567,7 @@ Smaller exploding box, REGISTERED ONLY
 // misc.qc:402
 void misc_explobox2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::misc_explobox2);
+	QCPP_FN (misc_explobox2);
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	bi::precache_model2 (qstr::maps_b_exbox2_bsp);
@@ -612,8 +593,7 @@ void misc_explobox2 (Ent self)
 // misc.qc:433
 void spikeshooter_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spikeshooter_use);
+	QCPP_FN (spikeshooter_use);
 	const Ent self = game::self ();
 	int newmis;
 	// (the same choice its spawn precached for: misc.qc's fallbacks)
@@ -713,8 +693,7 @@ void spikeshooter_use ()
 // misc.qc:513
 void shooter_think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::shooter_think);
+	QCPP_FN (shooter_think);
 	const Ent self = game::self ();
 	if (self->state != 0.0f)
 	{
@@ -726,8 +705,7 @@ void shooter_think ()
 // misc.qc:535
 float spikeshooter_kind (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::spikeshooter_kind);
+	QCPP_FN (spikeshooter_kind);
 	if ((QCPP_SEQ (G->mapname, qstr::e2m3) || QCPP_SEQ (G->mapname, qstr::r1m7) ||
 	     (float)((int)E (e)->spawnflags & (int)qk::SPAWNFLAG_SUPERSPIKE)) ||
 	    !E (e)->spawnflags)
@@ -769,8 +747,7 @@ Laser, Lava and SuperLava are only for REGISTERED.
 // misc.qc:552
 void trap_spikeshooter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trap_spikeshooter);
+	QCPP_FN (trap_spikeshooter);
 	float kind = qc::spikeshooter_kind (self);
 	qc::SetMovedir (self);
 	self.set (&qfields::use, game::Fn (fnum::spikeshooter_use));
@@ -818,8 +795,7 @@ Continuously fires spikes.
 // misc.qc:600
 void trap_shooter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trap_shooter);
+	QCPP_FN (trap_shooter);
 	qc::trap_spikeshooter (self);
 	if (self->wait == 0.0f)
 	{
@@ -846,8 +822,7 @@ Continuously fires spikes.
 // misc.qc:625
 void trap_switched_shooter (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::trap_switched_shooter);
+	QCPP_FN (trap_switched_shooter);
 	qc::trap_spikeshooter (self);
 	if (self->wait == 0.0f)
 	{
@@ -865,8 +840,7 @@ testing air bubbles
 // misc.qc:651
 void air_bubbles (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::air_bubbles);
+	QCPP_FN (air_bubbles);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);
@@ -895,8 +869,7 @@ void air_bubbles (Ent self)
 // misc.qc:681
 void make_bubbles (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::make_bubbles);
+	QCPP_FN (make_bubbles);
 	int bubble = bi::spawn ().ofs ();
 	Ent (bubble).set (&qfields::owner, self);
 	bi::setmodel (Ent (bubble), qstr::progs_s_bubble_spr);
@@ -922,8 +895,7 @@ void make_bubbles (Ent self)
 // misc.qc:713
 void bubble_split (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bubble_split);
+	QCPP_FN (bubble_split);
 	int bubble = bi::spawn ().ofs ();
 	Ent (bubble).set (&qfields::owner, self->owner);
 	bi::setmodel (Ent (bubble), qstr::progs_s_bubble_spr);
@@ -952,8 +924,7 @@ void bubble_split (Ent self)
 // misc.qc:747
 void bubble_remove (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bubble_remove);
+	QCPP_FN (bubble_remove);
 	if (QCPP_SEQ (E (G->other)->classname, self->classname))
 	{
 		return;
@@ -964,8 +935,7 @@ void bubble_remove (Ent self)
 // misc.qc:757
 void bubble_bob (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::bubble_bob);
+	QCPP_FN (bubble_bob);
 	float maxz, minz;
 	float rnd1 = bi::pointcontents (self->origin);
 	if (rnd1 == qk::CONTENT_SOLID)
@@ -1041,8 +1011,7 @@ Just for the debugging level.  Don't use
 // misc.qc:829
 void viewthing (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::viewthing);
+	QCPP_FN (viewthing);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	bi::precache_model (qstr::progs_player_mdl);
@@ -1062,8 +1031,7 @@ This is just a solid wall if not inhibitted
 // misc.qc:854
 void func_wall (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_wall);
+	QCPP_FN (func_wall);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// so it doesn't get pushed by anything
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
@@ -1080,8 +1048,7 @@ A simple entity that looks solid but lets you walk through it.
 // misc.qc:869
 void func_illusionary (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_illusionary);
+	QCPP_FN (func_illusionary);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -1095,8 +1062,7 @@ This bmodel will appear if the episode has allready been completed, so players c
 // misc.qc:882
 void func_episodegate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_episodegate);
+	QCPP_FN (func_episodegate);
 	if (!QI ((float)((int)G->serverflags & (int)self->spawnflags)))
 	{
 		// can still enter episode
@@ -1116,8 +1082,7 @@ This bmodel appears unless players have all of the episode sigils.
 // misc.qc:898
 void func_bossgate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::func_bossgate);
+	QCPP_FN (func_bossgate);
 	if ((float)((int)G->serverflags & (int)15.0f) == 15.0f)
 	{
 		// all episodes completed
@@ -1136,8 +1101,7 @@ void func_bossgate (Ent self)
 // misc.qc:912
 void ambient_suck_wind (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_suck_wind);
+	QCPP_FN (ambient_suck_wind);
 	bi::precache_sound (qstr::ambience_suck1_wav);
 	bi::ambientsound (self->origin, qstr::ambience_suck1_wav, 1.0f, qk::ATTN_IDLE);
 	qc::SUB_Remove (self);
@@ -1148,8 +1112,7 @@ void ambient_suck_wind (Ent self)
 // misc.qc:921
 void ambient_drone (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_drone);
+	QCPP_FN (ambient_drone);
 	bi::precache_sound (qstr::ambience_drone6_wav);
 	bi::ambientsound (self->origin, qstr::ambience_drone6_wav, 0.5f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
@@ -1160,8 +1123,7 @@ void ambient_drone (Ent self)
 // misc.qc:930
 void ambient_flouro_buzz (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_flouro_buzz);
+	QCPP_FN (ambient_flouro_buzz);
 	bi::precache_sound (qstr::ambience_buzz1_wav);
 	bi::ambientsound (self->origin, qstr::ambience_buzz1_wav, 1.0f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
@@ -1172,8 +1134,7 @@ void ambient_flouro_buzz (Ent self)
 // misc.qc:938
 void ambient_drip (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_drip);
+	QCPP_FN (ambient_drip);
 	bi::precache_sound (qstr::ambience_drip1_wav);
 	bi::ambientsound (self->origin, qstr::ambience_drip1_wav, 0.5f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
@@ -1184,8 +1145,7 @@ void ambient_drip (Ent self)
 // misc.qc:946
 void ambient_comp_hum (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_comp_hum);
+	QCPP_FN (ambient_comp_hum);
 	bi::precache_sound (qstr::ambience_comp1_wav);
 	bi::ambientsound (self->origin, qstr::ambience_comp1_wav, 1.0f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
@@ -1196,8 +1156,7 @@ void ambient_comp_hum (Ent self)
 // misc.qc:954
 void ambient_thunder (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_thunder);
+	QCPP_FN (ambient_thunder);
 	bi::precache_sound (qstr::ambience_thunder1_wav);
 	bi::ambientsound (self->origin, qstr::ambience_thunder1_wav, 0.5f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
@@ -1208,8 +1167,7 @@ void ambient_thunder (Ent self)
 // misc.qc:962
 void ambient_light_buzz (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_light_buzz);
+	QCPP_FN (ambient_light_buzz);
 	bi::precache_sound (qstr::ambience_fl_hum1_wav);
 	bi::ambientsound (self->origin, qstr::ambience_fl_hum1_wav, 0.5f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
@@ -1220,8 +1178,7 @@ void ambient_light_buzz (Ent self)
 // misc.qc:970
 void ambient_swamp1 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_swamp1);
+	QCPP_FN (ambient_swamp1);
 	bi::precache_sound (qstr::ambience_swamp1_wav);
 	bi::ambientsound (self->origin, qstr::ambience_swamp1_wav, 0.5f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
@@ -1232,8 +1189,7 @@ void ambient_swamp1 (Ent self)
 // misc.qc:978
 void ambient_swamp2 (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_swamp2);
+	QCPP_FN (ambient_swamp2);
 	bi::precache_sound (qstr::ambience_swamp2_wav);
 	bi::ambientsound (self->origin, qstr::ambience_swamp2_wav, 0.5f, qk::ATTN_STATIC);
 	qc::SUB_Remove (self);
@@ -1242,8 +1198,7 @@ void ambient_swamp2 (Ent self)
 // misc.qc:989
 void noise_think (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::noise_think);
+	QCPP_FN (noise_think);
 	self.set (&qfields::nextthink, G->time + 0.5f);
 	qc::sound (self, 1.0f, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
 	qc::sound (self, 2.0f, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_NORM);
@@ -1261,8 +1216,7 @@ For optimzation testing, starts a lot of sounds.
 // misc.qc:1007
 void misc_noisemaker (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::misc_noisemaker);
+	QCPP_FN (misc_noisemaker);
 	bi::precache_sound2 (qstr::enforcer_enfire_wav);
 	bi::precache_sound2 (qstr::enforcer_enfstop_wav);
 	bi::precache_sound2 (qstr::enforcer_sight1_wav);

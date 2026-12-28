@@ -152,7 +152,6 @@ constexpr game::StrImm v_cshift_0_0_0 {68539}; // "v_cshift 0 0 0 "
 constexpr game::StrImm waiting_for_story {68547}; // "Waiting for story!"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -192,8 +191,7 @@ static void ad_book_closing1_act (Ent self)
 // ad/ad_misc_textbook.qc:151
 void ad_book_finish (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_book_finish);
+	QCPP_FN (ad_book_finish);
 	qc::ad_info_book_fadesetup (self, -1.0f);
 	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -266,8 +264,7 @@ static void ad_book_open10_act (Ent self)
 // ad/ad_misc_textbook.qc:192
 void ad_info_book_fade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_fade);
+	QCPP_FN (ad_info_book_fade);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -301,8 +298,7 @@ void ad_info_book_fade (Ent self)
 // ad/ad_misc_textbook.qc:215
 void ad_info_book_fadesetup (Ent self, float ad_fadedir)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_fadesetup);
+	QCPP_FN (ad_info_book_fadesetup);
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
@@ -329,8 +325,7 @@ void ad_info_book_fadesetup (Ent self, float ad_fadedir)
 // ad/ad_misc_textbook.qc:235
 void ad_info_book_displaystory ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_displaystory);
+	QCPP_FN (ad_info_book_displaystory);
 	const Ent self = game::self ();
 	if ((float)((int)self->spawnflags & (int)qk::ad_MISCBOOK_STORY) != 0.0f)
 	{
@@ -392,8 +387,7 @@ void ad_info_book_displaystory ()
 // ad/ad_misc_textbook.qc:282
 void ad_info_book_touch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_touch);
+	QCPP_FN (ad_info_book_touch);
 	const Ent self = game::self ();
 	float ad_play_angle;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
@@ -479,8 +473,7 @@ void ad_info_book_touch ()
 // ad/ad_misc_textbook.qc:352
 void ad_info_book_on (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_on);
+	QCPP_FN (ad_info_book_on);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
@@ -523,8 +516,7 @@ void ad_info_book_on (Ent self)
 // ad/ad_misc_textbook.qc:387
 void ad_info_book_off (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_off);
+	QCPP_FN (ad_info_book_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	bi::setmodel (self, qstr::empty);
@@ -552,8 +544,7 @@ void ad_info_book_off (Ent self)
 // ad/ad_misc_textbook.qc:414
 void ad_info_book_setup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_book_setup);
+	QCPP_FN (ad_info_book_setup);
 	int t0, t1;
 	game::self ().set (&qfields::ad_attachment, bi::spawn ());
 	Ent (E (G->self)->ad_attachment).set (&qfields::owner, G->self);
@@ -706,8 +697,7 @@ s533294:
 // ad/ad_misc_textbook.qc:533
 void ad_misc_textbook (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_textbook);
+	QCPP_FN (ad_misc_textbook);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::ad_classtype, qk::ad_CT_STORYBOOK);
@@ -756,8 +746,7 @@ void ad_misc_textbook (Ent self)
 // ad/ad_misc_textbook.qc:597
 void ad_info_bookcont_setup (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_info_bookcont_setup);
+	QCPP_FN (ad_info_bookcont_setup);
 	int ad_storychap = bi::find (G->world, fld::targetname, self->target).ofs ();
 	if (!ad_storychap)
 	{
@@ -799,8 +788,7 @@ void ad_info_bookcont_setup (Ent self)
 // ad/ad_misc_textbook.qc:649
 void ad_misc_textstoryctrl (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_textstoryctrl);
+	QCPP_FN (ad_misc_textstoryctrl);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::ad_classtype, qk::ad_CT_STORYCONTROL);
@@ -818,8 +806,7 @@ void ad_misc_textstoryctrl (Ent self)
 // ad/ad_misc_textbook.qc:669
 void ad_misc_textstory (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_textstory);
+	QCPP_FN (ad_misc_textstory);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::ad_classtype, qk::ad_CT_STORYCHAPTER);

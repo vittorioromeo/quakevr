@@ -38,7 +38,6 @@ constexpr game::StrImm walltorch_test_no_wall_torch_on {55333}; // "walltorch te
 constexpr game::StrImm walltorch_test_s_sent_at_it {55340}; // "walltorch test: %s sent at it along %v at %g m/s\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -48,8 +47,7 @@ namespace qc
 // vr_walltorch_test.qc:6
 void VR_WallTorch_TestShot ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WallTorch_TestShot);
+	QCPP_FN (VR_WallTorch_TestShot);
 	float t0;
 	int t6 = I (80526); // (read before written on a path: the VM's slot)
 	int t9;

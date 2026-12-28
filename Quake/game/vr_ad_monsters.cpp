@@ -267,7 +267,6 @@ constexpr game::StrImm weapons_gl_loadshort_wav {67668}; // "weapons/gl_loadshor
 constexpr game::StrImm weapons_shellc_wav {67669}; // "weapons/shellc.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -279,8 +278,7 @@ namespace qc
 // vr_ad_monsters.qc:8
 Str VR_PainCrySound (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PainCrySound);
+	QCPP_FN (VR_PainCrySound);
 	int ternary, ternary_77502;
 	if (QI (QCPP_SNE (E (m)->ad_pain_sound, qstr::empty)))
 	{
@@ -314,8 +312,7 @@ Str VR_PainCrySound (Ent m)
 // vr_ad_monsters.qc:41
 void VR_AD_Mon (Ent self, float xBits, float xForward, float xUp, float xRadius, float xCorpseH)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_Mon);
+	QCPP_FN (VR_AD_Mon);
 	self.set (&qfields::vr_ad_mon, (float)((int)qk::VR_ADM_ON | (int)xBits));
 	self.set (&qfields::vr_ad_headf, xForward);
 	self.set (&qfields::vr_ad_headu, xUp);
@@ -327,8 +324,7 @@ void VR_AD_Mon (Ent self, float xBits, float xForward, float xUp, float xRadius,
 // vr_ad_monsters.qc:54
 void VR_AD_MonKd ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_MonKd);
+	QCPP_FN (VR_AD_MonKd);
 	float xBits = F (OFS_PARM0);
 	float xForward = F (OFS_PARM1);
 	float xUp = F (OFS_PARM2);
@@ -349,8 +345,7 @@ void VR_AD_MonKd ()
 // vr_ad_monsters.qc:63
 void VR_AD_ZombiePain (Ent xInflictor, Ent xAttacker, float xTake)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ZombiePain);
+	QCPP_FN (VR_AD_ZombiePain);
 	const Ent self = game::self ();
 	if (self->ad_classtype == qk::ad_CT_MONZOMBIEK)
 	{
@@ -375,8 +370,7 @@ void VR_AD_ZombiePain (Ent xInflictor, Ent xAttacker, float xTake)
 // vr_ad_monsters.qc:91
 void VR_AD_DeathPrecache ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_DeathPrecache);
+	QCPP_FN (VR_AD_DeathPrecache);
 	if (!(G->vr_ad_deathprecached != 0.0f))
 	{
 		F (OFS_RETURN) = qc::AD_Rules ();
@@ -481,8 +475,7 @@ void VR_AD_DeathPrecache ()
 // vr_ad_monsters.qc:190
 void VR_AD_MonsterSetup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_MonsterSetup);
+	QCPP_FN (VR_AD_MonsterSetup);
 	const Ent self = game::self ();
 	float t = self->ad_classtype;
 	qc::VR_AD_DeathPrecache ();
@@ -979,8 +972,7 @@ void VR_AD_MonsterSetup ()
 // vr_ad_monsters.qc:478
 float VR_AD_PositionalHead (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_PositionalHead);
+	QCPP_FN (VR_AD_PositionalHead);
 	if (E (e)->vr_ad_headr <= 0.0f)
 	{
 		return 0.0f;
@@ -995,8 +987,7 @@ float VR_AD_PositionalHead (Ent e)
 // vr_ad_monsters.qc:492
 Str VR_AD_HeadModel (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_HeadModel);
+	QCPP_FN (VR_AD_HeadModel);
 	if ((E (e)->vr_ad_headr <= 0.0f) || QCPP_SEQ (E (e)->ad_headmdl, qstr::empty) ||
 	    (float)((int)E (e)->vr_ad_mon & (int)qk::VR_ADM_NOHEAD))
 	{
@@ -1008,8 +999,7 @@ Str VR_AD_HeadModel (Ent e)
 // vr_ad_monsters.qc:502
 float VR_AD_CorpseParts (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_CorpseParts);
+	QCPP_FN (VR_AD_CorpseParts);
 	if (!QI (E (e)->vr_ad_corpseh))
 	{
 		return 0.0f;
@@ -1026,8 +1016,7 @@ float VR_AD_CorpseParts (Ent e)
 // vr_ad_monsters.qc:519
 void VR_AD_Pain (Ent e, Ent attacker, float damage, float xStagger)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_Pain);
+	QCPP_FN (VR_AD_Pain);
 	if (!(E (e)->ad_th_pain) || (E (e)->health <= 0.0f))
 	{
 		return;
@@ -1044,8 +1033,7 @@ void VR_AD_Pain (Ent e, Ent attacker, float damage, float xStagger)
 // vr_ad_monsters.qc:537
 void VR_AD_ZombieDie ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ZombieDie);
+	QCPP_FN (VR_AD_ZombieDie);
 	// (dead, no think; its health -1 gibs nothing)
 	qc::ad_monster_death_precheck ();
 	game::self ().set (&qfields::ad_inpain, 0.0f);
@@ -1056,8 +1044,7 @@ void VR_AD_ZombieDie ()
 // vr_ad_monsters.qc:547
 void VR_AD_ZombieKilled (Ent e, Ent by)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_ZombieKilled);
+	QCPP_FN (VR_AD_ZombieKilled);
 	e.set (&qfields::ad_th_die, game::Fn (fnum::VR_AD_ZombieDie));
 	qc::ad_Killed (e, by);
 }
@@ -1065,8 +1052,7 @@ void VR_AD_ZombieKilled (Ent e, Ent by)
 // vr_ad_monsters.qc:555
 float VR_AD_NeckSnapKilled (Ent e, Ent by)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_NeckSnapKilled);
+	QCPP_FN (VR_AD_NeckSnapKilled);
 	if (!QI (qc::VR_AD_Code (e)))
 	{
 		return 0.0f;
@@ -1083,16 +1069,14 @@ float VR_AD_NeckSnapKilled (Ent e, Ent by)
 // vr_ad_monsters.qc:572
 float VR_AD_IsRunning (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_IsRunning);
+	QCPP_FN (VR_AD_IsRunning);
 	return qc::VR_AD_Code (e) && E (e)->ad_th_run.bits () && (E (e)->think == E (e)->ad_th_run);
 }
 
 // vr_ad_monsters.qc:577
 void VR_AD_RunNow (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_RunNow);
+	QCPP_FN (VR_AD_RunNow);
 	self.set (&qfields::think, self->ad_th_run);
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 }
@@ -1100,8 +1084,7 @@ void VR_AD_RunNow (Ent self)
 // vr_ad_monsters.qc:594
 void VR_AD_KdSave (Ent targ, Ent inflictor)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_KdSave);
+	QCPP_FN (VR_AD_KdSave);
 	G->vr_ad_inflictor = inflictor;
 	if (!QI (E (targ)->vr_knockdown))
 	{
@@ -1116,8 +1099,7 @@ void VR_AD_KdSave (Ent targ, Ent inflictor)
 // vr_ad_monsters.qc:609
 float VR_AD_PainDown (Ent targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_PainDown);
+	QCPP_FN (VR_AD_PainDown);
 	if ((!E (targ)->vr_knockdown) || (targ != G->vr_ad_kd_ent))
 	{
 		return 0.0f;
@@ -1146,8 +1128,7 @@ float VR_AD_PainDown (Ent targ)
 // vr_ad_monsters.qc:645
 void VR_AD_DropChainsaw (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_DropChainsaw);
+	QCPP_FN (VR_AD_DropChainsaw);
 	if (self->ad_classtype != qk::ad_CT_MONOGRE && self->ad_classtype != qk::ad_CT_MONHOGRE)
 	{
 		return;
@@ -1186,8 +1167,7 @@ float VR_AD_InfectedTurn (Ent self, Ent attacker)
 
 void VR_AD_Dying (Ent attacker)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_Dying);
+	QCPP_FN (VR_AD_Dying);
 	G->vr_ad_kd_down = 0.0f;
 	G->vr_ad_hl_score = 0.0f;
 	// its own weapons, a melee monster's (vr_ad_melee.qc; Quoth's too, not set up as ours)
@@ -1228,8 +1208,7 @@ void VR_AD_Dying (Ent attacker)
 // vr_ad_monsters.qc:688
 void VR_AD_Died ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_Died);
+	QCPP_FN (VR_AD_Died);
 	if (!QI (E (G->self)->vr_ad_mon))
 	{
 		return;
@@ -1259,8 +1238,7 @@ void VR_AD_Died ()
 // vr_ad_monsters.qc:714
 void VR_AD_BodySolid (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_BodySolid);
+	QCPP_FN (VR_AD_BodySolid);
 	if (self->vr_ad_mon && !self->ad_gibbed)
 	{
 		self.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
@@ -1275,16 +1253,14 @@ void VR_AD_BodySolid (Ent self)
 // vr_ad_monsters.qc:736
 float VR_AD_GibsOurs (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_GibsOurs);
+	QCPP_FN (VR_AD_GibsOurs);
 	return ((float)((int)E (m)->flags & (int)qk::FL_MONSTER) || E (m)->vr_ad_mon) && qbi::cvar_hget (G->cvarh_vr_grab_gibs);
 }
 
 // vr_ad_monsters.qc:743
 float VR_AD_FleshGibs (Ent m)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_FleshGibs);
+	QCPP_FN (VR_AD_FleshGibs);
 	return ((E (m)->ad_gibtype == qk::ad_GIBTYPE_BLOOD) || (E (m)->ad_gibtype == qk::ad_GIBTYPE_POISON)) &&
 	       (E (m)->ad_classtype != qk::ad_CT_MONFLOYD) && (E (m)->ad_classtype != qk::ad_CT_MONSNOWMAN);
 }
@@ -1292,8 +1268,7 @@ float VR_AD_FleshGibs (Ent m)
 // vr_ad_monsters.qc:749
 void VR_AD_Gibbed (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_Gibbed);
+	QCPP_FN (VR_AD_Gibbed);
 	// (his super nailgun, whoever's gibs: vr_ad_enemyguns.qc)
 	qc::VR_ADGun_FreddieGibbed (self);
 	if (!qc::VR_AD_GibsOurs (self) || !qc::VR_AD_FleshGibs (self))
@@ -1309,8 +1284,7 @@ void VR_AD_Gibbed (Ent self)
 // vr_ad_monsters.qc:762
 void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_GibThrown);
+	QCPP_FN (VR_AD_GibThrown);
 	if (!qc::VR_AD_GibsOurs (self) || (E (g_)->ad_gib1dmg > 0.0f) || !qc::VR_AD_FleshGibs (self))
 	{
 		return;
@@ -1372,8 +1346,7 @@ void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 // vr_ad_monsters.qc:818
 Str VR_AD_DispenserModel (float choice)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_DispenserModel);
+	QCPP_FN (VR_AD_DispenserModel);
 	if (choice == 200.0f)
 	{
 		return qstr::progs_mon_dknight_mdl;
@@ -1728,8 +1701,7 @@ Str VR_AD_DispenserModel (float choice)
 // vr_ad_monsters.qc:910
 float VR_AD_DispenserSpawn (float choice)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_DispenserSpawn);
+	QCPP_FN (VR_AD_DispenserSpawn);
 	bool t1 = choice >= 400.0f;
 	if ((choice < 200.0f) || t1)
 	{
@@ -2305,8 +2277,7 @@ float VR_AD_DispenserSpawn (float choice)
 // vr_ad_monsters.qc:1030
 void VR_AD_DispenserBossPrepare (Ent self, float choice)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_DispenserBossPrepare);
+	QCPP_FN (VR_AD_DispenserBossPrepare);
 	if (((choice == 239.0f) || (choice == 242.0f)) && QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		self.set (&qfields::targetname, qstr::vr_test_boss);
@@ -2316,8 +2287,7 @@ void VR_AD_DispenserBossPrepare (Ent self, float choice)
 // vr_ad_monsters.qc:1038
 void VR_AD_DispenserBossWake ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_DispenserBossWake);
+	QCPP_FN (VR_AD_DispenserBossWake);
 	if (QCPP_SNE (E (G->self)->targetname, qstr::vr_test_boss) || !(E (G->self)->use))
 	{
 		return;
@@ -2344,8 +2314,7 @@ void VR_AD_DispenserBossWake ()
 // vr_ad_monsters.qc:1063
 void VR_AD_LiveBossStart ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_LiveBossStart);
+	QCPP_FN (VR_AD_LiveBossStart);
 	int t1 = E (G->self)->use.num ();
 	if (QCPP_SNE (E (G->self)->targetname, qstr::empty) || QF (t1) || (E (G->self)->health <= 0.0f))
 	{

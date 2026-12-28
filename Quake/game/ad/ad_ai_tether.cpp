@@ -42,7 +42,6 @@ constexpr game::StrImm turn {67587}; // ") Turn ("
 constexpr game::StrImm wait_time {67586}; // "Wait time ("
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -52,8 +51,7 @@ namespace qc
 // ad/ad_ai_tether.qc:32
 void ad_display_tethersystem (Ent self, Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_tethersystem);
+	QCPP_FN (ad_display_tethersystem);
 	glm::vec3 ad_org;
 	if (E (ad_targ)->ad_tethertarg)
 	{
@@ -108,8 +106,7 @@ void ad_display_tethersystem (Ent self, Ent ad_targ)
 // ad/ad_ai_tether.qc:69
 void ad_setup_tethersystem (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_tethersystem);
+	QCPP_FN (ad_setup_tethersystem);
 	if (QI (QCPP_SNE (self->ad_tethertarget, qstr::empty)))
 	{
 		if (!self->ad_th_missile)
@@ -146,8 +143,7 @@ void ad_setup_tethersystem (Ent self)
 // ad/ad_ai_tether.qc:109
 float ad_check_tethersystem (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_tethersystem);
+	QCPP_FN (ad_check_tethersystem);
 	glm::vec3 ad_org;
 	if (self->ad_tethered == 0.0f)
 	{
@@ -217,8 +213,7 @@ float ad_check_tethersystem (Ent self)
 // ad/ad_ai_tether.qc:166
 void ad_check_tethertimer (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_tethertimer);
+	QCPP_FN (ad_check_tethertimer);
 	// System active?
 	if (self->ad_tethered == 0.0f)
 	{

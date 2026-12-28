@@ -153,7 +153,7 @@ def derive():
                 if g:
                     num = int(g.group(1) or g.group(2))
                     break
-                g = re.search(r'FnFrame frame\(fnum::(\w+)\);', l)
+                g = re.search(r'(?:FnFrame frame\(fnum::|QCPP_FN\()(\w+)\);', l)
                 if g and g.group(1) in fnum:
                     num = fnum[g.group(1)]
                     break

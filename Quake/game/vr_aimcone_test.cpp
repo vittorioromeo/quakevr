@@ -43,7 +43,6 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm vr_test_aimcone {53273}; // "vr_test_aimcone"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -54,8 +53,7 @@ namespace qc
 // vr_aimcone_test.qc:25
 void VR_AimConeTest_Place (Ent m, Ent p, float angle, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimConeTest_Place);
+	QCPP_FN (VR_AimConeTest_Place);
 	float t0 = bi::vectoyaw (E (p)->origin - E (m)->origin) + angle;
 	bi::anglemod (t0 + E (m)->yaw_speed);
 	QSETF (m, fld::angles_y, 352078, F (OFS_RETURN));
@@ -64,8 +62,7 @@ void VR_AimConeTest_Place (Ent m, Ent p, float angle, float)
 // vr_aimcone_test.qc:30
 void VR_AimConeTest_Start (Ent p, float request)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimConeTest_Start);
+	QCPP_FN (VR_AimConeTest_Start);
 	float t0;
 	float angle = request - (qbi::floor (request / 1000.0f) * 1000.0f);
 	float dist = request >= 1000.0f ? qbi::floor (request / 1000.0f) : 300.0f;

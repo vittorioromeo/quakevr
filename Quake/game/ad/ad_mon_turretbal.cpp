@@ -153,8 +153,7 @@ namespace qc
 // ad/ad_mon_turretbal.qc:84
 void ad_turretb_resetorigin (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_resetorigin);
+	QCPP_FN (ad_turretb_resetorigin);
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (self, self->oldorigin);
@@ -163,8 +162,7 @@ void ad_turretb_resetorigin (Ent self)
 // ad/ad_mon_turretbal.qc:93
 void ad_turretb_rotate (Ent self, float ad_rnd_angle)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_rotate);
+	QCPP_FN (ad_turretb_rotate);
 	self.set (&qfields::mangle, glm::vec3 (0.0f, 0.0f, 0.0f));
 	int t0 = QI (qc::ad_crandom () * ad_rnd_angle);
 	QSETF (self, fld::mangle, 595252, QF (t0));
@@ -176,8 +174,7 @@ void ad_turretb_rotate (Ent self, float ad_rnd_angle)
 // ad/ad_mon_turretbal.qc:107
 void ad_turretb_attvector (Ent self, glm::vec3 ad_att_angle, glm::vec3 ad_att_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_attvector);
+	QCPP_FN (ad_turretb_attvector);
 	self.set (&qfields::ad_attack_track, ad_att_angle);
 	QSETF (self, fld::ad_attack_track, 595268, 0.0f - self->ad_attack_track.x);
 	bi::makevectors (self->ad_attack_track);
@@ -187,8 +184,7 @@ void ad_turretb_attvector (Ent self, glm::vec3 ad_att_angle, glm::vec3 ad_att_of
 // ad/ad_mon_turretbal.qc:123
 glm::vec3 ad_turretb_axischeck (Ent self, glm::vec3 ad_angcheck)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_axischeck);
+	QCPP_FN (ad_turretb_axischeck);
 	glm::vec3 ad_angpos1, ad_newlockx, ad_newlocky;
 	if (self->state == qk::ad_TURRETB_CLOSED)
 	{
@@ -235,8 +231,7 @@ glm::vec3 ad_turretb_axischeck (Ent self, glm::vec3 ad_angcheck)
 // ad/ad_mon_turretbal.qc:173
 void ad_turretb_ai_return (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_ai_return);
+	QCPP_FN (ad_turretb_ai_return);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -256,8 +251,7 @@ void ad_turretb_ai_return (Ent self)
 // ad/ad_mon_turretbal.qc:198
 glm::vec3 ad_turretb_ai_face (Ent self, float ad_halfspeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_ai_face);
+	QCPP_FN (ad_turretb_ai_face);
 	glm::vec3 ad_retangles = self->angles;
 	if (!self->enemy)
 	{
@@ -524,8 +518,7 @@ static void ad_turretb_closing8_act (Ent self)
 // ad/ad_mon_turretbal.qc:475
 void ad_turretb_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_stand);
+	QCPP_FN (ad_turretb_stand);
 	if (E (G->self)->ad_attack_timer < 0.0f)
 	{
 		game::self ().set (&qfields::ad_attack_timer, G->time + E (G->self)->ad_waitmin3);
@@ -570,8 +563,7 @@ static void ad_turretb_combat_act (Ent)
 // ad/ad_mon_turretbal.qc:516
 void ad_turretb_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_run);
+	QCPP_FN (ad_turretb_run);
 	game::self ().set (&qfields::ad_attack_timer, G->time + E (G->self)->waitmin);
 	glm::vec3 v0 = E (E (G->self)->enemy)->origin;
 	game::self ().set (&qfields::ad_move_state, v0);
@@ -595,8 +587,7 @@ void ad_turretb_run ()
 // ad/ad_mon_turretbal.qc:533
 void ad_turretb_laser (Ent self, glm::vec3 ad_att_offset)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_laser);
+	QCPP_FN (ad_turretb_laser);
 	if (!self->enemy)
 	{
 		return;
@@ -623,8 +614,7 @@ void ad_turretb_laser (Ent self, glm::vec3 ad_att_offset)
 // ad/ad_mon_turretbal.qc:567
 void ad_turretb_fireframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_fireframe);
+	QCPP_FN (ad_turretb_fireframe);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -728,8 +718,7 @@ void ad_turretb_fire (Ent self)
 // ad/ad_mon_turretbal.qc:657
 glm::vec3 ad_turretb_spawnvec (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_spawnvec);
+	QCPP_FN (ad_turretb_spawnvec);
 	bi::makevectors (self->finalangle);
 	if (self->volume != 0.0f)
 	{
@@ -741,8 +730,7 @@ glm::vec3 ad_turretb_spawnvec (Ent self)
 // ad/ad_mon_turretbal.qc:667
 void ad_turretb_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_pain);
+	QCPP_FN (ad_turretb_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	self.set (&qfields::dest1, qc::ad_turretb_spawnvec (self));
 	glm::vec3 v0 = self->dest1;
@@ -765,8 +753,7 @@ void ad_turretb_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_turretbal.qc:688
 void ad_turretb_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_die);
+	QCPP_FN (ad_turretb_die);
 	qc::ad_monster_death_precheck ();
 	QSETV (OFS_RETURN, qc::ad_turretb_spawnvec (game::self ()));
 	QSETV3 (G->self, fld::dest1, 596243, QV (OFS_RETURN));
@@ -800,8 +787,7 @@ void ad_turretb_die ()
 // ad/ad_mon_turretbal.qc:721
 void ad_monster_turretbal ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_turretbal);
+	QCPP_FN (ad_monster_turretbal);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

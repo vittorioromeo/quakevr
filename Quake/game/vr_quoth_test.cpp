@@ -107,7 +107,6 @@ constexpr game::StrImm vr_quoth_alias {76465}; // "vr_quoth_alias"
 constexpr game::StrImm vr_twall_fx {68375}; // "vr_twall_fx"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -119,8 +118,7 @@ namespace qc
 // vr_quoth_test.qc:12
 void VR_QT_CountUse ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QT_CountUse);
+	QCPP_FN (VR_QT_CountUse);
 	// void() VR_QT_CountUse = { vr_qt_uses = vr_qt_uses + 1; };
 	G->vr_qt_uses = G->vr_qt_uses + 1.0f;
 }
@@ -128,8 +126,7 @@ void VR_QT_CountUse ()
 // vr_quoth_test.qc:14
 void VR_QT_CountMore ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QT_CountMore);
+	QCPP_FN (VR_QT_CountMore);
 	// void() VR_QT_CountMore = { vr_qt_more = vr_qt_more + 1; };
 	G->vr_qt_more = G->vr_qt_more + 1.0f;
 }
@@ -137,8 +134,7 @@ void VR_QT_CountMore ()
 // vr_quoth_test.qc:17
 float VR_QT_Grunts ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QT_Grunts);
+	QCPP_FN (VR_QT_Grunts);
 	float n = F (77491); // (read before written on a path: the VM's slot)
 	int e = bi::find (G->world, fld::classname, qstr::monster_army).ofs ();
 	while (frame.turn () && e)
@@ -156,8 +152,7 @@ float VR_QT_Grunts ()
 // vr_quoth_test.qc:27
 void VR_QT_SpawnersDone (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QT_SpawnersDone);
+	QCPP_FN (VR_QT_SpawnersDone);
 	float t0;
 	if (G->vr_qt_map)
 	{
@@ -178,8 +173,7 @@ void VR_QT_SpawnersDone (Ent self)
 // vr_quoth_test.qc:38
 void VR_QT_Use (Ent s)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QT_Use);
+	QCPP_FN (VR_QT_Use);
 	const SelfScope selfScope (s);
 	QCALLD (E (s)->use);
 }
@@ -187,8 +181,7 @@ void VR_QT_Use (Ent s)
 // vr_quoth_test.qc:47
 void VR_Quoth_Test (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_Test);
+	QCPP_FN (VR_Quoth_Test);
 	// (not ECHO: its localcmd would queue after a script's quit)
 	qc::VR_Test_BeginFlags (qstr::quothkeys, qk::VR_TEST_LOUD);
 	int t = bi::spawn ().ofs ();
@@ -296,8 +289,7 @@ void VR_Quoth_Test (Ent p)
 // vr_quoth_test.qc:139
 void VR_QP_GoalUse ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QP_GoalUse);
+	QCPP_FN (VR_QP_GoalUse);
 	// void() VR_QP_GoalUse = { vr_qp_goalused = vr_qp_goalused + 1; };
 	G->vr_qp_goalused = G->vr_qp_goalused + 1.0f;
 }
@@ -305,8 +297,7 @@ void VR_QP_GoalUse ()
 // vr_quoth_test.qc:142
 Str VR_QP_Goal ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QP_Goal);
+	QCPP_FN (VR_QP_Goal);
 	// its four waves' counters (wave1..wave4, keyblock)
 	if (QCPP_SEQ (G->mapname, qstr::ne_marb))
 	{
@@ -337,8 +328,7 @@ Str VR_QP_Goal ()
 // vr_quoth_test.qc:152
 void VR_QP_Round ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QP_Round);
+	QCPP_FN (VR_QP_Round);
 	float awake = F (77495); // (read before written on a path: the VM's slot)
 	int t0;
 	if (QI (QCPP_SNE (E (G->vr_qp_player)->classname, qstr::player)))
@@ -543,8 +533,7 @@ void VR_QP_Round ()
 // vr_quoth_test.qc:258
 void VR_Quoth_Play (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_Play);
+	QCPP_FN (VR_Quoth_Play);
 	qc::VR_Test_BeginFlags (qstr::quothplay, qk::VR_TEST_LOUD);
 	G->vr_qp_player = p;
 	G->vr_qp_made = 0.0f;
@@ -570,8 +559,7 @@ void VR_Quoth_Play (Ent p)
 // vr_quoth_test.qc:289
 glm::vec3 VR_QF_Floor (glm::vec3 at)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QF_Floor);
+	QCPP_FN (VR_QF_Floor);
 	bi::traceline (at, at - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, G->world);
 	return G->trace_endpos + glm::vec3 (0.0f, 0.0f, 24.0300007f);
 }
@@ -579,8 +567,7 @@ glm::vec3 VR_QF_Floor (glm::vec3 at)
 // vr_quoth_test.qc:295
 void VR_QF_Think ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_QF_Think);
+	QCPP_FN (VR_QF_Think);
 	if (G->time < G->vr_qf_end)
 	{
 		if ((E (G->vr_qf_foe)->health > 0.0f) && (E (G->vr_qf_foe)->enemy != G->vr_qf_player))
@@ -616,8 +603,7 @@ void VR_QF_Think ()
 // vr_quoth_test.qc:323
 void VR_Quoth_FieldTest (Ent p)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Quoth_FieldTest);
+	QCPP_FN (VR_Quoth_FieldTest);
 	float t4 = F (88024); // (read before written on a path: the VM's slot)
 	qc::VR_Test_BeginFlags (qstr::quothfield, qk::VR_TEST_LOUD);
 	G->vr_qf_player = p;

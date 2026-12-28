@@ -147,8 +147,7 @@ static void ad_seek_sparks_fade4_act (Ent self)
 // ad/ad_mon_seeker.qc:100
 void ad_seek_spark (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_spark);
+	QCPP_FN (ad_seek_spark);
 	glm::vec3 v0;
 	if (self->state == qk::ad_SEEKER_ARMS_BOTH)
 	{
@@ -207,8 +206,7 @@ void ad_seek_spark (Ent self)
 // ad/ad_mon_seeker.qc:156
 void ad_seek_create_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_create_attachment);
+	QCPP_FN (ad_seek_create_attachment);
 	if (!self->ad_attachment)
 	{
 		self.set (&qfields::ad_attachment, bi::spawn ());
@@ -220,8 +218,7 @@ void ad_seek_create_attachment (Ent self)
 // ad/ad_mon_seeker.qc:167
 void ad_seek_finish_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_finish_attachment);
+	QCPP_FN (ad_seek_finish_attachment);
 	if (self->ad_attachment)
 	{
 		bi::setmodel (self->ad_attachment, qstr::empty);
@@ -232,8 +229,7 @@ void ad_seek_finish_attachment (Ent self)
 // ad/ad_mon_seeker.qc:176
 void ad_seek_remove_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_remove_attachment);
+	QCPP_FN (ad_seek_remove_attachment);
 	if (self->ad_attachment)
 	{
 		self->ad_attachment.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
@@ -244,8 +240,7 @@ void ad_seek_remove_attachment (Ent self)
 // ad/ad_mon_seeker.qc:185
 void ad_seek_setup_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_setup_attachment);
+	QCPP_FN (ad_seek_setup_attachment);
 	if (!self->ad_attachment)
 	{
 		qc::ad_seek_create_attachment (self);
@@ -258,8 +253,7 @@ void ad_seek_setup_attachment (Ent self)
 // ad/ad_mon_seeker.qc:195
 void ad_seek_update_attachment (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_update_attachment);
+	QCPP_FN (ad_seek_update_attachment);
 	bi::setorigin (self->ad_attachment, self->origin);
 	self->ad_attachment.set (&qfields::angles, self->angles);
 	self->ad_attachment.set (&qfields::frame, self->frame);
@@ -270,8 +264,7 @@ void ad_seek_update_attachment (Ent self)
 // ad/ad_mon_seeker.qc:204
 void ad_seek_standframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_standframe);
+	QCPP_FN (ad_seek_standframe);
 	// self.ad_attack_timer = ad_SEEKER_IDLE;
 	game::self ().set (&qfields::ad_attack_timer, 0.0f);
 	// if (self.state == ad_SEEKER_ARMS_LEFT) self.frame = $standL1 + self.ad_walkframe;
@@ -315,8 +308,7 @@ void ad_seek_standframe ()
 // ad/ad_mon_seeker.qc:228
 void ad_seek_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_stand);
+	QCPP_FN (ad_seek_stand);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SEEK_SHIELD) != 0.0f)
 	{
@@ -328,8 +320,7 @@ void ad_seek_stand ()
 // ad/ad_mon_seeker.qc:236
 void ad_seek_walkframe ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_walkframe);
+	QCPP_FN (ad_seek_walkframe);
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
@@ -449,8 +440,7 @@ void ad_seek_walk ()
 // ad/ad_mon_seeker.qc:288
 void ad_seek_run ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_run);
+	QCPP_FN (ad_seek_run);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::lefty, 1.0f);
 	qc::ad_seek_walkframe ();
@@ -459,8 +449,7 @@ void ad_seek_run ()
 // ad/ad_mon_seeker.qc:294
 void ad_seek_punch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_punch);
+	QCPP_FN (ad_seek_punch);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -511,8 +500,7 @@ static void ad_seek_melee1_act (Ent self)
 // ad/ad_mon_seeker.qc:331
 void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_attack);
+	QCPP_FN (ad_seek_attack);
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	if (!self->enemy)
 	{
@@ -590,8 +578,7 @@ void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 // ad/ad_mon_seeker.qc:402
 void ad_seek_fireframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_fireframe);
+	QCPP_FN (ad_seek_fireframe);
 	if (self->health < 1.0f)
 	{
 		return;
@@ -668,8 +655,7 @@ void ad_seek_fire (Ent self)
 // ad/ad_mon_seeker.qc:450
 void ad_seek_arm_explode (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_arm_explode);
+	QCPP_FN (ad_seek_arm_explode);
 	qc::ad_particle_dust (self, self->pos2, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, self->pos2, qstr::seeker_explode_major_wav);
 	qc::ad_SpawnProjectileSmoke (self->pos2, 150.0f, 50.0f, 150.0f);
@@ -698,8 +684,7 @@ void ad_seek_arm_explode (Ent self)
 // ad/ad_mon_seeker.qc:471
 void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_pain);
+	QCPP_FN (ad_seek_pain);
 	glm::vec3 v0;
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
@@ -751,8 +736,7 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_seeker.qc:526
 void ad_seek_explode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_explode);
+	QCPP_FN (ad_seek_explode);
 	qc::ad_entity_hide (G->self);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
@@ -787,8 +771,7 @@ void ad_seek_explode ()
 // ad/ad_mon_seeker.qc:558
 void ad_seek_dieframe (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_dieframe);
+	QCPP_FN (ad_seek_dieframe);
 	self.set (&qfields::ad_attack_timer, qk::ad_SEEKER_DIE);
 	if (self->ad_walkframe == 2.0f)
 	{
@@ -847,8 +830,7 @@ void ad_seek_dieframe (Ent self)
 // ad/ad_mon_seeker.qc:596
 void ad_seek_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_die);
+	QCPP_FN (ad_seek_die);
 	qc::ad_monster_death_precheck ();
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::seeker_death1_wav, 1.0f, qk::ATTN_NORM);
 	game::self ().set (&qfields::ad_gib2origin, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -882,8 +864,7 @@ void ad_seek_die ()
 // ad/ad_mon_seeker.qc:632
 void ad_seek_shield ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_shield);
+	QCPP_FN (ad_seek_shield);
 	game::self ().set (&qfields::ad_part_active, qk::ad_PARTICLE_STYLE_FFIELD);
 	game::self ().set (&qfields::ad_spr_frame, qk::ad_PARTICLE_BURST_BLUE);
 	// Bounding box volume
@@ -904,8 +885,7 @@ void ad_seek_shield ()
 // ad/ad_mon_seeker.qc:647
 void ad_seek_wakeup ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_wakeup);
+	QCPP_FN (ad_seek_wakeup);
 	const Ent self = game::self ();
 	if (self->health < 0.0f)
 	{
@@ -946,8 +926,7 @@ void ad_seek_wakeup ()
 // ad/ad_mon_seeker.qc:681
 void ad_monster_seeker ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_seeker);
+	QCPP_FN (ad_monster_seeker);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -1104,8 +1083,7 @@ void ad_monster_seeker ()
 // ad/ad_mon_seeker.qc:816
 void ad_monster_juggernaut ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_juggernaut);
+	QCPP_FN (ad_monster_juggernaut);
 	qc::ad_monster_seeker ();
 }
 

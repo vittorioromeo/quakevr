@@ -198,7 +198,6 @@ constexpr game::StrImm sound_guard_pain1_wav {62415}; // "sound/guard/pain1.wav"
 constexpr game::StrImm sound_guard_see1_wav {62416}; // "sound/guard/see1.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -208,8 +207,7 @@ namespace qc
 // rogue_morph.qc:108
 void morph_mface (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_mface);
+	QCPP_FN (morph_mface);
 	self.set (&qfields::vr_melee_time, G->time);
 	qc::VR_MeleeArc_Face (self);
 }
@@ -217,8 +215,7 @@ void morph_mface (Ent self)
 // rogue_morph.qc:114
 void morph_stab2 ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_stab2);
+	QCPP_FN (morph_stab2);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -262,8 +259,7 @@ void morph_stab2 ()
 // rogue_morph.qc:194
 void morph_smack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_smack);
+	QCPP_FN (morph_smack);
 	[[maybe_unused]] glm::vec3 delta;
 	if (!E (G->self)->enemy)
 	{
@@ -290,8 +286,7 @@ void morph_smack ()
 // rogue_morph.qc:231
 void morph_attack ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_attack);
+	QCPP_FN (morph_attack);
 	float attackChoice = qbi::random ();
 	if (attackChoice < 0.5f)
 	{
@@ -309,8 +304,7 @@ void morph_attack ()
 // rogue_morph.qc:248
 void morph_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_fire);
+	QCPP_FN (morph_fire);
 	// QVR: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::morph_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -342,8 +336,7 @@ void morph_fire (Ent self)
 // rogue_morph.qc:307
 void morph_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_pain);
+	QCPP_FN (morph_pain);
 	if (G->skill == 3.0f)
 	{
 		if (qbi::random () > 0.5f)
@@ -377,8 +370,7 @@ void morph_pain (Ent self, Ent, float)
 // rogue_morph.qc:364
 void morph_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_die);
+	QCPP_FN (morph_die);
 	qc::sound (self, qk::CHAN_VOICE, qstr::guard_death_wav, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::think, game::Fn (fnum::morph_die1));
@@ -419,8 +411,7 @@ static void morph_wake31_act (Ent self)
 // rogue_morph.qc:435
 void morph_setup (Ent theMorph)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_setup);
+	QCPP_FN (morph_setup);
 	theMorph.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	theMorph.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	theMorph.set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -459,8 +450,7 @@ void morph_setup (Ent theMorph)
 // rogue_morph.qc:476
 void morph_wake (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_wake);
+	QCPP_FN (morph_wake);
 	if (qc::isSpawnPointEmpty (self) != 0.0f)
 	{
 		qc::morph_setup (self);
@@ -476,8 +466,7 @@ void morph_wake (Ent self)
 // rogue_morph.qc:491
 void morph_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_use);
+	QCPP_FN (morph_use);
 	if (self->delay != 0.0f)
 	{
 		self.set (&qfields::think, game::Fn (fnum::morph_wake));
@@ -491,8 +480,7 @@ void morph_use (Ent self)
 // rogue_morph.qc:507
 void morph_teleport (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::morph_teleport);
+	QCPP_FN (morph_teleport);
 	if (self->owner)
 	{
 		return;
@@ -531,8 +519,7 @@ If the monster has a targetname (triggered by something) he will rise up out of 
 // rogue_morph.qc:545
 void monster_morph (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::monster_morph);
+	QCPP_FN (monster_morph);
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/laser.mdl", "progs/morph_az.mdl", "progs/morph_eg.mdl", "progs/morph_gr.mdl") && VR_Has4("sound/enforcer/enfire.wav", "s
 	float t0 = qc::VR_Has4 (qstr::progs_laser_mdl, qstr::progs_morph_az_mdl, qstr::progs_morph_eg_mdl, qstr::progs_morph_gr_mdl);
 	if (t0 != 0.0f)

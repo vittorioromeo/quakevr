@@ -173,7 +173,6 @@ constexpr game::StrImm vr_decap_test {51872}; // "vr_decap_test"
 constexpr game::StrImm vr_smallgib {55205}; // "vr_smallgib"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -186,8 +185,7 @@ namespace qc
 // vr_decap_test.qc:7
 Ent VR_Decap_TestTarget (Ent self, float xLive)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestTarget);
+	QCPP_FN (VR_Decap_TestTarget);
 	int ternary_77504;
 	int best = G->world.ofs ();
 	float bestDist = G->vr_gore_test_only != G->world ? 999999.0f : 400.0f;
@@ -219,8 +217,7 @@ Ent VR_Decap_TestTarget (Ent self, float xLive)
 // vr_decap_test.qc:30
 void VR_Decap_TestBlow (Ent self, glm::vec3 xAt, float xThing, float xKind, float xF, float xAlong, float xSpeed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestBlow);
+	QCPP_FN (VR_Decap_TestBlow);
 	glm::vec3 axis;
 	int b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	glm::vec3 toward = xAt - self->origin;
@@ -271,8 +268,7 @@ void VR_Decap_TestBlow (Ent self, glm::vec3 xAt, float xThing, float xKind, floa
 // vr_decap_test.qc:79
 float VR_Decap_TestSweep (Ent self, Ent m, glm::vec3)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestSweep);
+	QCPP_FN (VR_Decap_TestSweep);
 	int b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	qc::VR_Melee_LayoutOf (Ent (b));
 	glm::vec3 way = E (b)->mh_c_dir;
@@ -309,8 +305,7 @@ float VR_Decap_TestSweep (Ent self, Ent m, glm::vec3)
 // vr_decap_test.qc:104
 void VR_Decap_TestShot (float xWeapon, glm::vec3 xAt)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestShot);
+	QCPP_FN (VR_Decap_TestShot);
 	float ternary, ternary_77516;
 	glm::vec3 ternary_77513, v0;
 	glm::vec3 src = E (G->self)->origin + E (G->self)->view_ofs;
@@ -375,8 +370,7 @@ void VR_Decap_TestShot (float xWeapon, glm::vec3 xAt)
 // vr_decap_test.qc:138
 float VR_Decap_TestBlastDamage (float xWeapon)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestBlastDamage);
+	QCPP_FN (VR_Decap_TestBlastDamage);
 	float head = qbi::cvar_hget (G->cvarh_vr_positional_damage) != 0.0f ? qc::PositionalDamageFactor (1.0f) : 1.0f;
 	if (xWeapon == qk::QVR_DECAP_SSG)
 	{
@@ -388,8 +382,7 @@ float VR_Decap_TestBlastDamage (float xWeapon)
 // vr_decap_test.qc:149
 float VR_Decap_TestHeads ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestHeads);
+	QCPP_FN (VR_Decap_TestHeads);
 	float n = 0.0f;
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
@@ -1133,8 +1126,7 @@ void VR_Decap_PopTest (float p0)
 // vr_decap_test.qc:355
 float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLevel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestBluntBlow);
+	QCPP_FN (VR_Decap_TestBluntBlow);
 	float thing = qk::VR_MTHING_FIST;
 	float kind = qk::VR_MKIND_PUNCH;
 	float f = 0.699999988f;
@@ -1185,8 +1177,7 @@ float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLeve
 // vr_decap_test.qc:371
 void VR_Decap_BluntTest (float xTest)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_BluntTest);
+	QCPP_FN (VR_Decap_BluntTest);
 	int what;
 	int m = qc::VR_Decap_TestTarget (game::self (), 1.0f).ofs ();
 	if (m == G->world.ofs ())
@@ -1327,8 +1318,7 @@ void VR_Decap_BluntTest (float xTest)
 // vr_decap_test.qc:461
 void VR_Decap_Test (float xTest)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_Test);
+	QCPP_FN (VR_Decap_Test);
 	float t2;
 	glm::vec3 at;
 	if ((xTest >= 49.0f) && (xTest <= 58.0f))
@@ -1700,8 +1690,7 @@ void VR_Decap_Test (float xTest)
 // vr_decap_test.qc:722
 void VR_Decap_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Decap_TestFrame);
+	QCPP_FN (VR_Decap_TestFrame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_decap_test);
 	if (!QI (ask))
 	{

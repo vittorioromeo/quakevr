@@ -36,7 +36,6 @@ constexpr game::StrImm no_target_set_removing_nl {67578}; // "..................
 constexpr game::StrImm passive_hp_reset_nl {67577}; // "......... Passive HP reset!\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -46,8 +45,7 @@ namespace qc
 // ad/ad_ai_passive.qc:26
 float ad_check_passivestate_exception (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_passivestate_exception);
+	QCPP_FN (ad_check_passivestate_exception);
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_MONSTER)))
 	{
 		return 1.0f;
@@ -70,8 +68,7 @@ float ad_check_passivestate_exception (Ent ad_targ)
 // ad/ad_ai_passive.qc:38
 void ad_setup_passivestate_boss (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_passivestate_boss);
+	QCPP_FN (ad_setup_passivestate_boss);
 	if (!QI (E (ad_targ)->ad_bossflag))
 	{
 		return;
@@ -83,8 +80,7 @@ void ad_setup_passivestate_boss (Ent ad_targ)
 // ad/ad_ai_passive.qc:48
 void ad_setup_passivestate (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_passivestate);
+	QCPP_FN (ad_setup_passivestate);
 	if (qc::ad_check_passivestate_exception (ad_targ) != 0.0f)
 	{
 		return;
@@ -108,8 +104,7 @@ void ad_setup_passivestate (Ent ad_targ)
 // ad/ad_ai_passive.qc:65
 void ad_trigger_passivestate_event (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_passivestate_event);
+	QCPP_FN (ad_trigger_passivestate_event);
 	if (QCPP_SNE (E (ad_targ)->ad_passive_eventon, qstr::empty) &&
 	    (E (ad_targ)->ad_passive_state == qk::ad_MON_PASSIVESTATE_ON))
 	{
@@ -126,8 +121,7 @@ void ad_trigger_passivestate_event (Ent ad_targ)
 // ad/ad_ai_passive.qc:76
 float ad_check_passivestate_switch (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_passivestate_switch);
+	QCPP_FN (ad_check_passivestate_switch);
 	if (E (ad_targ)->ad_passive_state == qk::ad_MON_PASSIVESTATE_ON)
 	{
 		if (G->ad_sight_entity_time >= (G->time - 0.100000001f) &&
@@ -148,8 +142,7 @@ float ad_check_passivestate_switch (Ent ad_targ)
 // ad/ad_ai_passive.qc:95
 float ad_check_passivestate_system (Ent ad_targ)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_passivestate_system);
+	QCPP_FN (ad_check_passivestate_system);
 	if (qc::ad_check_passivestate_exception (ad_targ) != 0.0f)
 	{
 		return 0.0f;
@@ -198,8 +191,7 @@ float ad_check_passivestate_system (Ent ad_targ)
 // ad/ad_ai_passive.qc:143
 void ad_change_passivestate (Ent ad_targ, float ad_targstate)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_change_passivestate);
+	QCPP_FN (ad_change_passivestate);
 	if (qc::ad_check_passivestate_exception (ad_targ) != 0.0f)
 	{
 		return;
@@ -238,8 +230,7 @@ void ad_change_passivestate (Ent ad_targ, float ad_targstate)
 // ad/ad_ai_passive.qc:186
 void ad_trigger_monsterpassivestate_use ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterpassivestate_use);
+	QCPP_FN (ad_trigger_monsterpassivestate_use);
 	const Ent self = game::self ();
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -260,8 +251,7 @@ void ad_trigger_monsterpassivestate_use ()
 // ad/ad_ai_passive.qc:204
 void ad_trigger_monsterpassivestate (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_monsterpassivestate);
+	QCPP_FN (ad_trigger_monsterpassivestate);
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGMONATTACK);
 	if (QCPP_SEQ (self->target, qstr::empty))
 	{

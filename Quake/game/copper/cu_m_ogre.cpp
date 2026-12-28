@@ -201,8 +201,7 @@ namespace qc
 // copper/cu_m_ogre.qc:42
 void cu_OgreGrenadeExplode ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_OgreGrenadeExplode);
+	QCPP_FN (cu_OgreGrenadeExplode);
 	// QVR: the parameter's default, explicit
 	F (OFS_PARM1) = E (G->self)->cu_trueowner.bits ();
 	I (OFS_PARM0) = G->self.ofs ();
@@ -216,8 +215,7 @@ void cu_OgreGrenadeExplode ()
 // copper/cu_m_ogre.qc:52
 void cu_OgreGrenadeTouch ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_OgreGrenadeTouch);
+	QCPP_FN (cu_OgreGrenadeTouch);
 	// don't explode on owner
 	if (G->other == E (G->self)->owner)
 	{
@@ -252,8 +250,7 @@ void cu_OgreGrenadeTouch ()
 // copper/cu_m_ogre.qc:86
 glm::vec3 cu_OgreAimGrenade (glm::vec3 dest, float speed)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_OgreAimGrenade);
+	QCPP_FN (cu_OgreAimGrenade);
 	// stock quake ogre firing angle is 18
 	float cu_theta = qc::cu_BallisticTheta (dest, speed, 18.0f);
 	if (cu_theta == qk::cu_BAD_THETA)
@@ -289,8 +286,7 @@ glm::vec3 cu_OgreAimGrenade (glm::vec3 dest, float speed)
 // copper/cu_m_ogre.qc:122
 void cu_OgreFireGrenade (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_OgreFireGrenade);
+	QCPP_FN (cu_OgreFireGrenade);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
@@ -312,8 +308,7 @@ void cu_ogre_dropammo (Ent self)
 // copper/cu_m_ogre.qc:160
 void cu_chainsaw (float cu_side)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_chainsaw);
+	QCPP_FN (cu_chainsaw);
 	if (!E (G->self)->enemy)
 	{
 		return;
@@ -420,8 +415,7 @@ static void cu_ogre_nail7_act (Ent self)
 // copper/cu_m_ogre.qc:299
 float cu_OgreCheckAttack (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_OgreCheckAttack);
+	QCPP_FN (cu_OgreCheckAttack);
 	if ((G->cu_enemy_range == qk::RANGE_MELEE) && qc::cu_z_overlap (self, self->enemy))
 	{
 		if (qc::cu_CanDamage (self, self->enemy, self->origin) != 0.0f)
@@ -466,8 +460,7 @@ float cu_OgreCheckAttack (Ent self)
 // copper/cu_m_ogre.qc:392
 void cu_ogre_pain (Ent self, Ent, float)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ogre_pain);
+	QCPP_FN (cu_ogre_pain);
 	if (self->cu_pain_finished > G->time)
 	{
 		return;
@@ -507,8 +500,7 @@ void cu_ogre_pain (Ent self, Ent, float)
 // copper/cu_m_ogre.qc:449
 void cu_ogre_die (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ogre_die);
+	QCPP_FN (cu_ogre_die);
 	if (self->health < -80.0f)
 	{
 		qc::cu_Gib (self, qstr::progs_h_ogre_mdl, self->health);
@@ -527,8 +519,7 @@ void cu_ogre_die (Ent self)
 // copper/cu_m_ogre.qc:467
 void cu_ogre_melee ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ogre_melee);
+	QCPP_FN (cu_ogre_melee);
 	if (qbi::random () > 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::cu_ogre_smash1));
@@ -540,8 +531,7 @@ void cu_ogre_melee ()
 // copper/cu_m_ogre.qc:482
 void cu_monster_ogre_spawn ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_ogre_spawn);
+	QCPP_FN (cu_monster_ogre_spawn);
 	game::self ().set (&qfields::classname, qstr::monster_ogre);
 	game::self ().set (&qfields::cu_type, qstr::ogre);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
@@ -566,8 +556,7 @@ void cu_monster_ogre_spawn ()
 // copper/cu_m_ogre.qc:509
 void cu_monster_ogre_spawner ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_ogre_spawner);
+	QCPP_FN (cu_monster_ogre_spawner);
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_ogre_spawn));
 }
 
@@ -590,8 +579,7 @@ Keys:
 // copper/cu_m_ogre.qc:531
 void cu_monster_ogre ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_ogre);
+	QCPP_FN (cu_monster_ogre);
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
@@ -628,8 +616,7 @@ void cu_monster_ogre ()
 // copper/cu_m_ogre.qc:561
 void cu_monster_ogre_marksman ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::cu_monster_ogre_marksman);
+	QCPP_FN (cu_monster_ogre_marksman);
 	qc::cu_monster_ogre ();
 }
 

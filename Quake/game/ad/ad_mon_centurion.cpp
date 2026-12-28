@@ -150,7 +150,6 @@ constexpr game::StrImm progs_mon_centurion_mdl {68883}; // "progs/mon_centurion.
 constexpr game::StrImm was_vaporized_by_a_centurion_nl {68888}; // " was vaporized by a Centurion\n"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -161,8 +160,7 @@ namespace qc
 // ad/ad_mon_centurion.qc:35
 void ad_centurionhover (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_centurionhover);
+	QCPP_FN (ad_centurionhover);
 	if (self->waitmin < G->time)
 	{
 		self.set (&qfields::waitmin, (G->time + 4.0f) + (qbi::random () * 4.0f));
@@ -188,8 +186,7 @@ static void ad_cent_run1_act (Ent)
 // ad/ad_mon_centurion.qc:82
 void ad_cent_fire (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fire);
+	QCPP_FN (ad_cent_fire);
 	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_cent_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -231,8 +228,7 @@ static void ad_cent_atk10_act (Ent self)
 // ad/ad_mon_centurion.qc:164
 void ad_cent_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_pain);
+	QCPP_FN (ad_cent_pain);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -265,8 +261,7 @@ void ad_cent_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 // ad/ad_mon_centurion.qc:187
 void ad_cent_crash (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_crash);
+	QCPP_FN (ad_cent_crash);
 	if (self->state != 0.0f)
 	{
 		if (qbi::random () < 0.5f)
@@ -319,8 +314,7 @@ static void ad_cent_fdie3_act (Ent)
 // ad/ad_mon_centurion.qc:236
 void ad_cent_die ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die);
+	QCPP_FN (ad_cent_die);
 	qc::ad_monster_death_precheck ();
 	qc::sound (G->self, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_IDLE);
 	if (!QI (E (G->self)->ad_gibbed))
@@ -344,8 +338,7 @@ void ad_cent_die ()
 // ad/ad_mon_centurion.qc:263
 void ad_monster_centurion ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_centurion);
+	QCPP_FN (ad_monster_centurion);
 	const Ent self = game::self ();
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{

@@ -77,7 +77,6 @@ constexpr game::StrImm wpn {68564}; // "Wpn ("
 constexpr game::StrImm zombie_z_pain_wav {55620}; // "zombie/z_pain.wav"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -88,8 +87,7 @@ namespace qc
 // ad/ad_misc_targetdummy.qc:38
 void ad_misc_targetdummy_trigger (float ad_tvalue, Str ad_tdstr)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetdummy_trigger);
+	QCPP_FN (ad_misc_targetdummy_trigger);
 	if (QCPP_SEQ (ad_tdstr, qstr::empty))
 	{
 		return;
@@ -111,8 +109,7 @@ void ad_misc_targetdummy_trigger (float ad_tvalue, Str ad_tdstr)
 // ad/ad_misc_targetdummy.qc:54
 void ad_misc_targetdummy_stand ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetdummy_stand);
+	QCPP_FN (ad_misc_targetdummy_stand);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -227,8 +224,7 @@ void ad_misc_targetdummy_stand ()
 // ad/ad_misc_targetdummy.qc:104
 void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetdummy_pain);
+	QCPP_FN (ad_misc_targetdummy_pain);
 	self.set (&qfields::ad_pain_finished, 0.0f);
 	if (self->ad_pain_check < G->time)
 	{
@@ -271,8 +267,7 @@ void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, floa
 // ad/ad_misc_targetdummy.qc:147
 void ad_misc_targetdummy (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetdummy);
+	QCPP_FN (ad_misc_targetdummy);
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
 	self.set (&qfields::ad_resist_cells, 0.0f);
@@ -428,8 +423,7 @@ void ad_misc_targetdummy (Ent self)
 // ad/ad_misc_targetdummy.qc:289
 void ad_misc_targetnumber_dispno (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetnumber_dispno);
+	QCPP_FN (ad_misc_targetnumber_dispno);
 	float ad_str_result;
 	// Upper number length
 	float ad_str_counter = self->pos1.x;
@@ -510,8 +504,7 @@ void ad_misc_targetnumber_dispno (Ent self)
 // ad/ad_misc_targetdummy.qc:356
 void ad_misc_targetnumber_use (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetnumber_use);
+	QCPP_FN (ad_misc_targetnumber_use);
 	self.set (&qfields::count, qbi::fabs (E (G->other)->ad_targetnumber));
 	qc::ad_misc_targetnumber_dispno (self);
 }
@@ -519,8 +512,7 @@ void ad_misc_targetnumber_use (Ent self)
 // ad/ad_misc_targetdummy.qc:364
 Ent ad_misc_targetnumber_spawn (Ent self, float ad_offset, float ad_startno)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetnumber_spawn);
+	QCPP_FN (ad_misc_targetnumber_spawn);
 	int ad_tnoent = bi::spawn ().ofs ();
 	Ent (ad_tnoent).set (&qfields::ad_classtype, qk::ad_CT_TARGETNUMBER);
 	Ent (ad_tnoent).set (&qfields::solid, qk::SOLID_NOT);
@@ -537,8 +529,7 @@ Ent ad_misc_targetnumber_spawn (Ent self, float ad_offset, float ad_startno)
 // ad/ad_misc_targetdummy.qc:381
 void ad_misc_targetnumber (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetnumber);
+	QCPP_FN (ad_misc_targetnumber);
 	if (QCPP_SEQ (self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, qstr::progs_misc_digit_mdl);

@@ -49,7 +49,6 @@ constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
 constexpr game::StrImm wood {54303}; // "wood"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -59,8 +58,7 @@ namespace qc
 // vr_ownclash.qc:56
 float VR_Clash_MatOf (float xThing)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_MatOf);
+	QCPP_FN (VR_Clash_MatOf);
 	if ((xThing == qk::VR_MTHING_SWORD) || (xThing == qk::VR_MTHING_AXE) || (xThing == qk::VR_MTHING_SAW))
 	{
 		return qk::VR_CLASH_BLADE;
@@ -83,8 +81,7 @@ float VR_Clash_MatOf (float xThing)
 // vr_ownclash.qc:78
 float VR_Clash_MatOfWid (float xWid)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_MatOfWid);
+	QCPP_FN (VR_Clash_MatOfWid);
 	// if(xWid == WID_SWORD || xWid == WID_AXE || xWid == WID_MJOLNIR || xWid == WID_SUPERAXE || xWid == WID_CHAINSAW)
 	if ((xWid == WID_SWORD) || (xWid == WID_AXE) || (xWid == WID_MJOLNIR) || (xWid == 18.0f) || (xWid == WID_CHAINSAW))
 	{
@@ -104,8 +101,7 @@ float VR_Clash_MatOfWid (float xWid)
 // vr_ownclash.qc:95
 game::Str VR_Clash_MatName (float xMat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_MatName);
+	QCPP_FN (VR_Clash_MatName);
 	if (xMat == qk::VR_CLASH_BLADE)
 	{
 		return qstr::blade;
@@ -128,8 +124,7 @@ game::Str VR_Clash_MatName (float xMat)
 // vr_ownclash.qc:105
 void VR_Clash_Row (float xA, float xB)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_Row);
+	QCPP_FN (VR_Clash_Row);
 	float lo = qbi::min_ (xA, xB);
 	float hi = qbi::max_ (xA, xB);
 	G->vr_clash_rtink = 0.0f;
@@ -208,8 +203,7 @@ void VR_Clash_Row (float xA, float xB)
 // vr_ownclash.qc:164
 float VR_Clash_Fx (Ent xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, float xAmount, float xVol, float xMost)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_Fx);
+	QCPP_FN (VR_Clash_Fx);
 	qc::VR_Clash_Row (xA, xB);
 	float left = xAmount * G->vr_clash_rsparks;
 	float sent = 0.0f;
@@ -245,8 +239,7 @@ float VR_Clash_Fx (Ent xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 // vr_ownclash.qc:197
 float VR_Clash_On (float xMat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_On);
+	QCPP_FN (VR_Clash_On);
 	if (xMat == qk::VR_CLASH_GUN)
 	{
 		return float (qbi::cvar_hget (G->cvarh_vr_clash_ranged) != 0.0f);
@@ -261,8 +254,7 @@ float VR_Clash_On (float xMat)
 // vr_ownclash.qc:211
 float VR_Clash_Radius (float xMat)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_Radius);
+	QCPP_FN (VR_Clash_Radius);
 	float ternary;
 	if ((xMat == qk::VR_CLASH_GUN) || (xMat == qk::VR_CLASH_WOOD))
 	{
@@ -276,8 +268,7 @@ float VR_Clash_Radius (float xMat)
 // vr_ownclash.qc:221
 void VR_Clash_Lines ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_Lines);
+	QCPP_FN (VR_Clash_Lines);
 	glm::vec3 a0 = QV (OFS_PARM0);
 	glm::vec3 a1 = QV (OFS_PARM1);
 	glm::vec3 c0 = QV (OFS_PARM2);
@@ -413,8 +404,7 @@ void VR_Clash_Lines ()
 // vr_ownclash.qc:312
 void VR_Clash_Frame (Ent self)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Clash_Frame);
+	QCPP_FN (VR_Clash_Frame);
 	glm::vec3 ternary_77530, ternary_77542;
 	if (!qbi::cvar_hget (G->cvarh_vr_clash_melee) && !qbi::cvar_hget (G->cvarh_vr_clash_ranged))
 	{

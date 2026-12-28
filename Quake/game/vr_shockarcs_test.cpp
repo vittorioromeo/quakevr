@@ -41,7 +41,6 @@ constexpr game::StrImm tune_vr_flat_crouch_drop_8 {58725}; // "tune vr_flat_crou
 constexpr game::StrImm vr_shockarcs_test {53088}; // "vr_shockarcs_test"
 } // namespace qstr
 using game::Ent;
-using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -52,8 +51,7 @@ namespace qc
 // vr_shockarcs_test.qc:37
 float VR_SA_FindYaw (glm::vec3 xEye)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SA_FindYaw);
+	QCPP_FN (VR_SA_FindYaw);
 	float best = -1.0f;
 	float bestYaw = 0.0f;
 	float yaw = 0.0f;
@@ -82,8 +80,7 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 // vr_shockarcs_test.qc:59
 void VR_ShockArcs_TestFrame ()
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShockArcs_TestFrame);
+	QCPP_FN (VR_ShockArcs_TestFrame);
 	float ask = qbi::cvar_hget (G->cvarh_vr_shockarcs_test);
 	if (ask != 0.0f)
 	{

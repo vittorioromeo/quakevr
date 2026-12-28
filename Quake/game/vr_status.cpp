@@ -19,7 +19,6 @@ constexpr int VR_Status_Ignite = 4018;
 constexpr int VR_Status_Douse = 4019;
 } // namespace fnum
 using game::Ent;
-using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -29,8 +28,7 @@ namespace qc
 // vr_status.qc:24
 void VR_Status_Soak (Ent e, float xLevel)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Status_Soak);
+	QCPP_FN (VR_Status_Soak);
 	if (xLevel >= 1.0f)
 	{
 		e.set (&qfields::st_wet_t, G->time);
@@ -41,8 +39,7 @@ void VR_Status_Soak (Ent e, float xLevel)
 // vr_status.qc:34
 float VR_Status_Wet (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Status_Wet);
+	QCPP_FN (VR_Status_Wet);
 	float ternary, ternary_77503;
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -82,8 +79,7 @@ float VR_Status_Wet (Ent e)
 // vr_status.qc:55
 float VR_Status (Ent e)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Status);
+	QCPP_FN (VR_Status);
 	float s = 0.0f;
 	if (E (e)->burn_fire != G->world)
 	{
@@ -107,8 +103,7 @@ float VR_Status (Ent e)
 // vr_status.qc:78
 void VR_Status_Ignite (Ent e, Ent xBy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Status_Ignite);
+	QCPP_FN (VR_Status_Ignite);
 	glm::vec3 mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
 	// VR_Burn_Ignite(e, xBy, mid, '0 0 1', VR_BURN_TOUCH);
 	qc::VR_Burn_Ignite (e, xBy, mid, glm::vec3 (0.0f, 0.0f, 1.0f), 1.0f);
@@ -117,8 +112,7 @@ void VR_Status_Ignite (Ent e, Ent xBy)
 // vr_status.qc:84
 void VR_Status_Douse (Ent e, game::Str xWhy)
 {
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Status_Douse);
+	QCPP_FN (VR_Status_Douse);
 	if (E (e)->burn_fire != G->world)
 	{
 		qc::VR_Burn_Out (E (e)->burn_fire, xWhy);
