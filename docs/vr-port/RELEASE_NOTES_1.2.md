@@ -1,3 +1,31 @@
+# Quake VR: UNLEASHED 1.2.0 beta 17
+
+**Virtual Desktop + SteamVR** — Fixed a startup failure that could show “Headset needs another Vulkan device” even when the game and headset used the same GPU. If you switched to VDXR to work around that message, you can try SteamVR again.
+
+**Player ragdolls** — All four player models now have matching physics rigs again. Your body keeps its proportions after death, including in multiplayer.
+
+## Controls and sound
+
+- **Bayonets and daggers** — Put your empty hand on the mount under the muzzle. Press grip and B/Y on that hand in either order. If your controller has no free B/Y, choose **Remove Blade → Grip** under **Bayonet Mount**. That setting applies to all weapons.
+- **Picking up guns** — A hand closing just shy of a map weapon can now take it, even with magnetic pull off.
+- **Storms** — Close thunder is quieter. Rain, wind and other effects keep their previous levels.
+- **Reloading** — A deeper knock follows the final shell click so you can hear when the gun is full. [Issue #92](https://github.com/vittorioromeo/quakevr/issues/92)
+
+## Other changes
+
+- Arms bend more naturally at the elbow, with fewer gaps in the armour.
+- Tracked boots and legs push props where they touch. You can press buttons with a boot, a kick, a sweep or a stomp.
+
+## Before you update
+
+- **Multiplayer uses network version 81.** Everyone in the group needs the update, including the host.
+- Back up your saves and settings. You need your own Quake game data.
+- Windows and Linux require Vulkan 1.3. Use a current graphics driver.
+
+[Beta 17 downloads and installation](https://github.com/vittorioromeo/quakevr/releases/tag/v1.2.0-beta17)
+
+---
+
 # Quake VR: UNLEASHED 1.2.0 beta 15
 
 **Try a chainsaw in one hand and a grenade launcher in the other.** Armed Ogres join the Toolgun roster, fallen teammates can watch the rest of an arena wave, and split-screen scenes now make room for every local player and scripted bot.
