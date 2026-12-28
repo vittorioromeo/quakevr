@@ -207,8 +207,8 @@ void W_CrowbarMelee (float xHand)
 			qc::VRMeleeHapticByHand (game::self (), xHand);
 			// float k = min(VR_CROWBAR_HIT_SOUNDS, 1 + floor(random() * VR_CROWBAR_HIT_SOUNDS));
 			F (OFS_RETURN) = qbi::random ();
-			t4 = 1.0f + qbi::floor (F (OFS_RETURN) * G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-			k = qbi::min_ (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, t4);
+			t4 = 1.0f + qbi::floor (F (OFS_RETURN) * qk::VR_CROWBAR_HIT_SOUNDS);
+			k = qbi::min_ (qk::VR_CROWBAR_HIT_SOUNDS, t4);
 			// string s = k == 1 ? "vr/crowbar_hit1.wav" : (k == 2 ? "vr/crowbar_hit2.wav" : "vr/crowbar_hit3.wav");
 			if (k == 1.0f)
 			{

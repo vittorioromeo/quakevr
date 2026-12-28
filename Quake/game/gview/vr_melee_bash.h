@@ -26,9 +26,7 @@ struct qgv_vr_melee_bash
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[796];
+	int _79[1351];
 	float cvarh_developer; // 1430
 	int _1431[90];
 	float cvarh_vr_admelee_heavy_speed; // 1521

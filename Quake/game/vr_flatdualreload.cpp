@@ -1238,7 +1238,7 @@ void VR_FlatDual_Frame ()
 		// VR_FlatDual_Step(step == VR_FDRL_LOAD1 ? VR_FDRL_PAUSE1 : VR_FDRL_PAUSE2, 0);
 		if (step == qk::VR_FDRL_LOAD1)
 		{
-			ternary_77506 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary_77506 = qk::VR_FDRL_PAUSE1;
 		}
 		else
 		{
@@ -1249,7 +1249,7 @@ void VR_FlatDual_Frame ()
 		return;
 	}
 	// if(step == VR_FDRL_PAUSE1 || step == VR_FDRL_PAUSE2)
-	if ((step == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (step == qk::VR_FDRL_PAUSE2))
+	if ((step == qk::VR_FDRL_PAUSE1) || (step == qk::VR_FDRL_PAUSE2))
 	{
 		// if(time < self.vr_fdrl_at + VR_FlatDual_Pause() - 0.001)
 		t2 = self->vr_fdrl_at;

@@ -323,7 +323,7 @@ void VR_RT_Layout (float balanced)
 						ok = 0.0f;
 					}
 					// if(vr_rpk_cat == RPK_ARMOUR)
-					if (G->vr_rpk_cat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+					if (G->vr_rpk_cat == qk::RPK_ARMOUR)
 					{
 						// if(fabs(vr_rpk_tier - tier0) > 1) ok = FALSE;
 						t0 = qbi::fabs (G->vr_rpk_tier - tier0) > 1.0f;

@@ -691,7 +691,7 @@ void ad_monster_xmas_elf ()
 	// self.ad_pain_flinch = 10;    // Light pain threshold
 	self.set (&qfields::ad_pain_flinch, 10.0f);
 	// self.ad_steptype = ad_FS_TYPELIGHT;  // Very light feet
-	self.set (&qfields::ad_steptype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPELIGHT);
 	// self.ad_meleeoffset = '20 0 20';  // Cane attack offset
 	self.set (&qfields::ad_meleeoffset, glm::vec3 (20.0f, 0.0f, 20.0f));
 	// self.ad_attack_offset = '10 0 4';  // Magic attack offset

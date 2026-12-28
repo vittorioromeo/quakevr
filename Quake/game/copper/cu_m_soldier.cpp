@@ -299,7 +299,7 @@ float cu_SoldierCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if (cu_enemy_range >= cu_RANGE_FAR)
-	if (G->cu_enemy_range >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->cu_enemy_range >= qk::RANGE_FAR)
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -403,7 +403,7 @@ void cu_monster_army_spawn ()
 	// self.classname = "monster_army";
 	game::self ().set (&qfields::classname, qstr::monster_army);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/soldier.mdl");
 	bi::setmodel (G->self, qstr::progs_soldier_mdl);
 	// setsize (self, '-16 -16 -24', '16 16 40');

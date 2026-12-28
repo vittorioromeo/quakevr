@@ -177,7 +177,7 @@ float VR_SST_Part (float xCase)
 	// if(xCase == 0) { return QVR_SS_PART_OFF_HAND; }
 	if (xCase == 0.0f)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::QVR_SS_PART_OFF_HAND;
 	}
 	// if(xCase == 1) { return QVR_SS_PART_OFF_FOREARM; }
 	if (xCase == 1.0f)
@@ -635,7 +635,7 @@ void VR_SST_Aimed (Ent p)
 		// VR_SST_Mark(p);
 		qc::VR_SST_Mark (p);
 		// VR_SST_Shoot(p, normalize(selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) - m));
-		qc::VR_SST_Shoot (p, qbi::normalize (bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f) - m));
+		qc::VR_SST_Shoot (p, qbi::normalize (bi::selfhit_point (qk::QVR_SS_PART_OFF_HAND, 0.600000024f) - m));
 		// VR_Test_Check(vr_ss_hits == vr_sst_hits0 && VR_SST_Hp(p) == vr_sst_hp0, "vr_selfshot 0: the palm shot does nothing");
 		t0 = G->vr_ss_hits == G->vr_sst_hits0;
 		if (QI (t0))
@@ -651,8 +651,8 @@ void VR_SST_Aimed (Ent p)
 		// guest.flags = FL_CLIENT;
 		Ent (guest).set (&qfields::flags, qk::FL_CLIENT);
 		// float f = selfhit_segment(guest, m, selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) + (selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) - m), 0, 0);
-		v6 = bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f);
-		v7 = bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f) - m;
+		v6 = bi::selfhit_point (qk::QVR_SS_PART_OFF_HAND, 0.600000024f);
+		v7 = bi::selfhit_point (qk::QVR_SS_PART_OFF_HAND, 0.600000024f) - m;
 		f = bi::selfhit_segment (Ent (guest), m, v6 + v7, 0.0f, 0.0f);
 		// remove(guest);
 		bi::remove (Ent (guest));

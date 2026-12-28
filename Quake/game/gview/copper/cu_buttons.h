@@ -12,9 +12,7 @@ struct qgv_copper_cu_buttons
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _32[47693];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	game::Ent cu_damage_attacker; // 47727

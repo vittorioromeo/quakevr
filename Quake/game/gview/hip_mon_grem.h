@@ -24,9 +24,7 @@ struct qgv_hip_mon_grem
 	glm::vec3 v_right; // 65
 	int _68[2];
 	float trace_fraction; // 70
-	int _71[562];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[44];
+	int _71[607];
 	float movedist; // 678
 	int _679[4];
 	game::Ent damage_attacker; // 683

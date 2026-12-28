@@ -13,9 +13,7 @@ struct qgv_vr_ledgeshove_test
 	float frametime; // 32
 	int _33[1];
 	game::Str mapname; // 34
-	int _35[598];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2258];
+	int _35[2857];
 	float cvarh_vr_knockdown_chance; // 2892
 	int _2893[29];
 	float cvarh_vr_knockdown_ledge_backpedal_reach; // 2922

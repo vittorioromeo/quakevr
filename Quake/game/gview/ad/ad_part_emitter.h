@@ -14,9 +14,7 @@ struct qgv_ad_ad_part_emitter
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23431];
+	int _62[24003];
 	float ad_ext_dppart; // 24065
 	int _24066[2];
 	float ad_ext_dprain; // 24068

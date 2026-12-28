@@ -108,7 +108,7 @@ void cu_health_touch ()
 				// sprint(cu_pl, "'s Megahealth\n");
 				qc::sprint (Ent (cu_pl), qstr::s_megahealth_nl);
 				// sound(cu_pl, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
-				qc::sound (Ent (cu_pl), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, qk::ATTN_NORM);
+				qc::sound (Ent (cu_pl), qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 			}
 			// cu_pl = cu_get_next_client(cu_pl);
 			cu_pl = qc::cu_get_next_client (Ent (cu_pl)).ofs ();
@@ -116,7 +116,7 @@ void cu_health_touch ()
 		// }
 	}
 	// sound(other, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 	// cu_ItemTouched();
 	qc::cu_ItemTouched ();
 	// }
@@ -430,7 +430,7 @@ void cu_armor_touch ()
 		return;
 	}
 	// sound(other, cu_CHAN_ITEM, "items/armor1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
 	// sprint(other, "You got armor\n");
 	qc::sprint (G->other, qstr::you_got_armor_nl);
 	// stuffcmd (other, "bf\n");

@@ -198,7 +198,7 @@ void ad_DPP_blood_trail (Ent ad_gibent)
 		return;
 	}
 	// else if (ad_gibent.ad_gibtype == ad_GIBTYPE_GLASS) {}
-	if (E (ad_gibent)->ad_gibtype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (ad_gibent)->ad_gibtype == qk::ad_GIBTYPE_GLASS)
 	{
 		// };
 		return;

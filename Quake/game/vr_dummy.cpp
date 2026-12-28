@@ -403,7 +403,7 @@ Str VR_Dummy_Kind (Ent inflictor, Ent attacker, float isVRMelee)
 		return bi::sprintf (qstr::headbutt_1f_m_s_x_2f, lunge, F (OFS_RETURN));
 	}
 	// if(hit_kind == QVR_HITKIND_BASH)
-	if (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->hit_kind == qk::QVR_HITKIND_BASH)
 	{
 		// vr_dummy_colour = orange;
 		G->vr_dummy_colour = orange;
@@ -788,7 +788,7 @@ Str VR_Dummy_Part (Ent targ, float isVRMelee)
 		return Str (s);
 	}
 	// if(isVRMelee || hit_kind == QVR_HITKIND_BASH || hit_kind == QVR_HITKIND_SHOVE)
-	if ((isVRMelee || (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)) || (G->hit_kind == qk::QVR_HITKIND_SHOVE))
+	if ((isVRMelee || (G->hit_kind == qk::QVR_HITKIND_BASH)) || (G->hit_kind == qk::QVR_HITKIND_SHOVE))
 	{
 		// if(VR_Hit_On(targ) && hit_zone >= 0)
 		t0 = qc::VR_Hit_On (targ);
@@ -2290,7 +2290,7 @@ void VR_Dummy_Setup (float xType)
 	// self.vr_dummy_own_health = self.health;
 	game::self ().set (&qfields::vr_dummy_own_health, E (G->self)->health);
 	// self.solid = SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_NONE;
 	game::self ().set (&qfields::movetype, 0.0f);
 	// self.health = VR_DUMMY_HEALTH;
@@ -2429,7 +2429,7 @@ float VR_Dummy_Retype (Ent d, float xType, float xForce)
 		// d.vr_dummy_board = self.vr_dummy_board;
 		d.set (&qfields::vr_dummy_board, E (G->self)->vr_dummy_board);
 		// d.solid = SOLID_SLIDEBOX;
-		d.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		d.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// setorigin(d, d.origin);
 		bi::setorigin (d, E (d)->origin);
 		// remove(self);
@@ -2697,7 +2697,7 @@ void vr_dummy_attack_toggle_show (Ent self)
 	t0 = b != G->world.ofs ();
 	if (QI (t0))
 	{
-		t1 = E (b)->state == qk::STATE_BOTTOM || E (b)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (b)->state == qk::STATE_BOTTOM || E (b)->state == qk::STATE_DOWN;
 	}
 	if ((t0 && t1) && E (b)->frame != on)
 	{

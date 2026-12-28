@@ -130,7 +130,7 @@ float VR_MeleeRule_Of (Ent m)
 	if (QF (t0) && F (OFS_RETURN))
 	{
 		// return VR_MELEE_RULE_SHOVE; // (a grunt's, an enforcer's, a vore's: vr_enemyshove.qc)
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::VR_MELEE_RULE_SHOVE;
 	}
 	// return -1;
 	return -1.0f;
@@ -288,7 +288,7 @@ void VR_MeleeArc_ShowSwings (Ent g_)
 	t0 = E (g_)->vr_ag_act != qk::VR_AGP_SWING;
 	if (QI (t0))
 	{
-		t1 = E (g_)->vr_ag_act != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (g_)->vr_ag_act != qk::VR_AGP_SAW;
 	}
 	t0 = t0 && t1;
 	if (!QI (t0))

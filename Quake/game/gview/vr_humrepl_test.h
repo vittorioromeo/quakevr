@@ -22,9 +22,7 @@ struct qgv_vr_humrepl_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[807];
+	int _68[1373];
 	float cvarh_scratch1; // 1441
 	int _1442[111];
 	float cvarh_vr_agknight; // 1553

@@ -11,8 +11,6 @@ struct qgv_rogue_motd
 	float time; // 31
 	int _32[5];
 	float teamplay; // 37
-	int _38[595];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 };
 
 #endif

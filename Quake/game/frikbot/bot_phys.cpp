@@ -540,7 +540,7 @@ void SV_AirMove (Ent self)
 	v0 = G->v_right * self->movevect.y;
 	wishvel = v0 + (G->v_forward * self->movevect.x);
 	// if(self.movetype != MOVETYPE_WALK)
-	if (self->movetype != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->movetype != qk::MOVETYPE_WALK)
 	{
 		// wishvel_z = self.movevect_z;
 		wishvel.z = self->movevect.z;
@@ -860,7 +860,7 @@ void SV_CheckOnGround (Ent self)
 	t4 = self->waterlevel == 3.0f;
 	if (QI (t4))
 	{
-		t5 = QI (self->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t5 = QI (self->movetype == qk::MOVETYPE_WALK);
 	}
 	if (t4 && QF (t5))
 	{
@@ -1038,7 +1038,7 @@ void PostPhysics ()
 		// setorigin(self, self.phys_obj.origin);
 		bi::setorigin (G->self, E (E (G->self)->phys_obj)->origin);
 		// if(self.movetype == MOVETYPE_WALK)
-		if (E (G->self)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (E (G->self)->movetype == qk::MOVETYPE_WALK)
 		{
 			// if(self.phys_obj.dest1_x || self.phys_obj.dest1_y)
 			t3 = QI (E (E (G->self)->phys_obj)->dest1.x);
@@ -1350,7 +1350,7 @@ void SV_Physics_Client ()
 		return;
 	}
 	// else if((self.movetype == MOVETYPE_WALK) || (self.movetype == MOVETYPE_STEP))
-	t0 = E (G->self)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = E (G->self)->movetype == qk::MOVETYPE_WALK;
 	if (!QI (t0))
 	{
 		t1 = E (G->self)->movetype == qk::MOVETYPE_STEP;
@@ -1368,7 +1368,7 @@ void SV_Physics_Client ()
 		t0 = G->bot_pmove != 0.0f;
 		if (QI (t0))
 		{
-			t0 = E (G->self)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t0 = E (G->self)->movetype == qk::MOVETYPE_WALK;
 		}
 		if (G->bot_pmove && t0)
 		{

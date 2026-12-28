@@ -1570,9 +1570,9 @@ void ad_PutClientInServer ()
 	// self.takedamage = ad_DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_WALK;
-	self.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_WALK);
 	// self.ad_classmove = ad_MON_MOVEWALK;
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// self.ad_show_hostile = 0;
@@ -2977,7 +2977,7 @@ void ad_ClientDeath ()
 			return;
 		}
 		// self.deadflag = ad_DEAD_RESPAWNABLE;
-		game::self ().set (&qfields::deadflag, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::deadflag, qk::DEAD_RESPAWNABLE);
 		// return;
 		return;
 	}

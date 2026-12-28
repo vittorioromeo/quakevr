@@ -13,9 +13,7 @@ struct qgv_vr_armedgrunt_ai_test
 	float frametime; // 32
 	int _33[32];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _68[617];
 	float skill; // 685
 	int _686[755];
 	float cvarh_scratch1; // 1441

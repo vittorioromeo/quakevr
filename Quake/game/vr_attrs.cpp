@@ -106,7 +106,7 @@ float VR_Attr_StatOf (float bit, float stat)
 		return qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_elite_accuracy));
 	}
 	// if(stat == VR_ATTR_ST_AGGRESSION) { return max(0, cvar_hget(cvarh_vr_elite_aggression)); }
-	if (stat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (stat == qk::VR_ATTR_ST_AGGRESSION)
 	{
 		return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_elite_aggression));
 	}

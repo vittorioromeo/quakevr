@@ -16,9 +16,7 @@ struct qgv_ad_ad_mon_voreling
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23428];
+	int _68[23994];
 	float ad_engine; // 24062
 	int _24063[840];
 	int ad_MODEL_PROJ_VORE; // 24903

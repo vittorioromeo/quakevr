@@ -23,9 +23,7 @@ struct qgv_vr_arena
 	float trace_allsolid; // 68
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
-	int _71[562];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _71[614];
 	float skill; // 685
 	int _686[759];
 	float cvarh_skill; // 1445

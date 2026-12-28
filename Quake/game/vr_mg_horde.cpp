@@ -1120,7 +1120,7 @@ void MGH_horde_ammo_touch ()
 		if (QI (t2))
 		{
 			t3 = E (G->other)->ammo_rockets;
-			t3 = t3 >= qc::VR_MaxAmmo (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t3 = t3 >= qc::VR_MaxAmmo (G->other, qk::AID_ROCKETS);
 		}
 		t2 = t2 && t3;
 	}
@@ -1148,7 +1148,7 @@ void MGH_horde_ammo_touch ()
 	// sprint(other, "\n");
 	qc::sprint (G->other, qstr::nl);
 	// sound (other, CHAN_ITEM, "weapons/lock4.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// temp_player = VR_Player();
@@ -1247,7 +1247,7 @@ void MGH_horde_health_touch (Ent self)
 	bi::sprintf (qstr::you_got_g_health_nl, self->healamount);
 	qc::sprint (G->other, Str (QI (F (OFS_RETURN))));
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.model = string_null;
@@ -1328,7 +1328,7 @@ void MGH_horde_armor_touch (Ent self)
 	// VR_ItemUtil_EntDelItem(other, IID_ARMOR1); VR_ItemUtil_EntDelItem(other, IID_ARMOR2); VR_ItemUtil_EntDelItem(other, IID_ARMOR3); VR_ItemUtil_EntAddItem(other, b
 	qc::VR_ItemUtil_EntDelItem (G->other, 1.0f);
 	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR2);
-	qc::VR_ItemUtil_EntDelItem (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR3);
 	if (bit == 8192.0f)
 	{
 		ternary = 1.0f;
@@ -1341,7 +1341,7 @@ void MGH_horde_armor_touch (Ent self)
 		}
 		else
 		{
-			ternary_77503 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary_77503 = qk::IID_ARMOR3;
 		}
 		ternary = ternary_77503;
 	}
@@ -1353,7 +1353,7 @@ void MGH_horde_armor_touch (Ent self)
 	// sprint(other, "You got armor\n");
 	qc::sprint (G->other, qstr::you_got_armor_nl);
 	// sound(other, CHAN_ITEM, "items/armor1.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.MGH_pickup_spawn.wait = FALSE;
@@ -1571,7 +1571,7 @@ void MGH_horde_key_touch (Ent self)
 	// sprint(other, "\n");
 	qc::sprint (G->other, qstr::nl);
 	// sound (other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// MGH_horde_key_give(self.items);
@@ -2273,7 +2273,7 @@ Ent MGH_HordeFindSpawnpoint (float squad_type)
 	// loopcount = 0;
 	loopcount = 0.0f;
 	// if (squad_type == MGH_HORDE_SQUAD_TYPE_BOSS)
-	if (squad_type == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (squad_type == qk::MGH_HORDE_SQUAD_TYPE_BOSS)
 	{
 		// squad_class = "info_monster_start_boss";
 		squad_class = qstr::info_monster_start_boss.id ();
@@ -2574,7 +2574,7 @@ void MGH_SpawnWave2 ()
 		// MGH_SpawnSquad2(squad_name, t.origin, t.angles);
 		qc::MGH_SpawnSquad2 (Str (squad_name), E (t)->origin, E (t)->angles);
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 		// WriteByte(MSG_ALL, 12); // 12 = STAT_TOTALMONSTERS
 		qc::WriteByte (to::everyone (), 12.0f);
 		// WriteLong(MSG_ALL, total_monsters);
@@ -3245,7 +3245,7 @@ void MGH_horde_spawn_powerup ()
 		}
 		bi::setsize (Ent (powerup), glm::vec3 (-12.0f, -12.0f, -12.0f), glm::vec3 (12.0f, 12.0f, 12.0f));
 		const SelfScope selfScope {Ent (powerup)};
-		qc::VR_PickupObj_Mark (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::VR_PickupObj_Mark (game::self (), qk::QVR_PICKUPOBJ_HOLSTER);
 		// };
 		return;
 	}
@@ -3456,7 +3456,7 @@ void MGH_PlacePickup (Ent item, float kind)
 		}
 		else
 		{
-			ternary_77503 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary_77503 = 3.0f;
 		}
 		qc::VR_PickupObj_Mark (game::self (), ternary_77503);
 		// self=caller;

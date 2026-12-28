@@ -1,6 +1,7 @@
 // vr_copper_defs.cpp -- the game code of QuakeC's vr_copper_defs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "gview/vr_copper_defs.h"
 #include "game_fields.h"
@@ -35,7 +36,7 @@ float CU_Rules ()
 	const FnFrame frame (fnum::CU_Rules);
 	// return VR_Ruleset() == VR_RULES_COPPER;
 	F (OFS_RETURN) = qc::VR_Ruleset ();
-	return F (OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return F (OFS_RETURN) == qk::VR_RULES_COPPER;
 }
 } // namespace qc
 

@@ -384,7 +384,7 @@ void tbaby_checknew ()
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_UPDATESTAT);
 	// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
 	qc::WriteByte (to::everyoneLossy (), qk::STAT_TOTALMONSTERS);
 	// WriteLong (MSG_BROADCAST, total_monsters);
@@ -432,7 +432,7 @@ void tbaby_mitosis (Ent self, Ent, float)
 		// setmodel(newSpawn, "progs/tarbaby.mdl");
 		bi::setmodel (Ent (newSpawn), qstr::progs_tarbaby_mdl);
 		// newSpawn.solid = SOLID_SLIDEBOX;
-		Ent (newSpawn).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (newSpawn).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// newSpawn.skin = self.skin;
 		Ent (newSpawn).set (&qfields::skin, self->skin);
 		// setorigin(newSpawn, self.origin);
@@ -636,7 +636,7 @@ void monster_tarbaby (Ent self)
 		return;
 	}
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/tarbaby.mdl");

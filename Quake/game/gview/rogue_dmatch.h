@@ -13,9 +13,7 @@ struct qgv_rogue_dmatch
 	float time; // 31
 	int _32[5];
 	float teamplay; // 37
-	int _38[595];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[818];
+	int _38[1414];
 	float cvarh_teamplay; // 1452
 	int _1453[19317];
 	game::Ent tag_token_owner; // 20770

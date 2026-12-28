@@ -9,9 +9,7 @@ struct qgv_vr_ammoutil
 {
 	int _0[35];
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _36[649];
 	float skill; // 685
 	int _686[69];
 	int ITEM_NAME_SHELLS_; // 755

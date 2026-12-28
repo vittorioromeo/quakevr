@@ -100,7 +100,7 @@ void VR_AMT_Save (Ent self)
 	// vr_amt_flat = self.vr_flatscreen;
 	G->vr_amt_flat = self->vr_flatscreen;
 	// cvar_set("vr_reload_mode", ftos(QVR_RELOADMODE_IMMERSIVE));
-	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (G->QVR_HS_LEFT_SHOULDER_HOLSTER_).bits ())));
+	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (qk::QVR_RELOADMODE_IMMERSIVE).bits ())));
 	// cvar_set("vr_reload_front", "1");
 	bi::cvar_set (qstr::vr_reload_front, qstr::n1);
 	// cvar_set("vr_reload_mode_nail", "-1");
@@ -334,12 +334,12 @@ void VR_AMT_Launcher (float xWid)
 	t0 = QI (p2 != G->world.ofs ());
 	if (t0)
 	{
-		t5 = E (p2)->vr_ammo_aid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t5 = E (p2)->vr_ammo_aid == qk::AID_ROCKETS;
 	}
 	t0 = QI (QF (t0) && t5);
 	if (t0)
 	{
-		t5 = !qc::VR_Reload_GunTakesAid (G->self, qk::cVR_MainHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t5 = !qc::VR_Reload_GunTakesAid (G->self, qk::cVR_MainHand, qk::AID_ROCKETS);
 	}
 	// vr_reload_mixed, sprintf("%s: the right half's plain round refused with a multi-round in", name));
 	t0 = QI ((QF (t0) && t5) && G->vr_reload_mixed);
@@ -720,7 +720,7 @@ void VR_AmmoMags_Test ()
 	t15 = self->weaponflags;
 	qc::VR_Test_Check ((float)((int)(t15 + (self->weaponflags2 * 0.0f)) & 1), qstr::simple_mode_the_switch_works);
 	// cvar_set("vr_reload_mode", ftos(QVR_RELOADMODE_IMMERSIVE));
-	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (G->QVR_HS_LEFT_SHOULDER_HOLSTER_).bits ())));
+	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (qk::QVR_RELOADMODE_IMMERSIVE).bits ())));
 	// self.vr_flatscreen = 1;
 	self.set (&qfields::vr_flatscreen, 1.0f);
 	// VR_AMT_Give(cVR_MainHand, WID_NAILGUN, 0, 10);

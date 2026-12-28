@@ -95,7 +95,7 @@ float VR_Trailer_Take (Ent targ, Ent attacker, float take)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = (G->vr_decap_how != qk::QVR_DECAP_SWING) && (G->vr_decap_how != G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = (G->vr_decap_how != qk::QVR_DECAP_SWING) && (G->vr_decap_how != qk::QVR_DECAP_SAW);
 	}
 	if ((t0 || t1) || take >= E (targ)->health)
 	{

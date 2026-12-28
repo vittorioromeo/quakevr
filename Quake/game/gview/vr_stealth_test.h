@@ -21,9 +21,7 @@ struct qgv_vr_stealth_test
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _74[608];
 	game::Ent activator; // 682
 	int _683[2867];
 	float cvarh_vr_stealth_debug; // 3550

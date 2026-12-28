@@ -18,9 +18,7 @@ struct qgv_vr_selfshot
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2779];
+	int _79[3334];
 	float cvarh_vr_selfshot; // 3413
 	int _3414[1];
 	float cvarh_vr_selfshot_debug; // 3415

@@ -1711,7 +1711,7 @@ void VR_APK5_Frame ()
 			G->ark_t5_bad = G->ark_t5_bad + 1.0f;
 		}
 		// if(time < ark_t5_t0 + ARK_T5_WAIT) { return; }
-		if (G->time < (G->ark_t5_t0 + G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+		if (G->time < (G->ark_t5_t0 + qk::ARK_T5_WAIT))
 		{
 			return;
 		}

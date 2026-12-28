@@ -87,7 +87,7 @@ float holsterIds[6];
 
 void fillHolsterIds (QG_VIEW* G)
 {
-	holsterIds[0] = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	holsterIds[0] = 3.0f;
 	holsterIds[1] = 4.0f;
 	holsterIds[2] = 5.0f; // QVR_HS_LEFT_HIP_HOLSTER (vr_weaponinst.cpp's getter)
 	holsterIds[3] = 6.0f;

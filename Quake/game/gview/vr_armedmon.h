@@ -9,9 +9,7 @@ struct qgv_vr_armedmon
 {
 	int _0[31];
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[832];
+	int _32[1434];
 	float cvarh_vr_ad_mounted; // 1466
 	int _1467[87];
 	float cvarh_vr_agknight_ranged_pickup; // 1554

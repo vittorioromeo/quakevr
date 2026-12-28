@@ -14,9 +14,7 @@ struct qgv_rogue_sphere
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3232];
+	int _36[3830];
 	float vr_spawn_live; // 3866
 };
 

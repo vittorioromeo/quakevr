@@ -356,11 +356,11 @@ void cu_boss_missile_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_missile_touch);
 	// sound(self, cu_CHAN_VOICE, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_null_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_null_wav, 0.5f, qk::ATTN_STATIC);
 	// sound(self, cu_CHAN_WEAPON, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::misc_null_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::misc_null_wav, 0.5f, qk::ATTN_STATIC);
 	// sound(self, cu_CHAN_BODY, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	qc::sound (G->self, qk::CHAN_BODY, qstr::misc_null_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (G->self, qk::CHAN_BODY, qstr::misc_null_wav, 0.5f, qk::ATTN_STATIC);
 	// cu_T_MissileTouch();
 	qc::cu_T_MissileTouch ();
 	// }
@@ -378,7 +378,7 @@ void cu_boss_lavahiss (Ent self, float cu_chan)
 	if (cu_r < 0.25f)
 	{
 		// sound(self, cu_chan + 1, "weapons/lavabal1.wav", 1, cu_ATTN_STATIC);
-		qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal1_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal1_wav, 1.0f, qk::ATTN_STATIC);
 		// }
 		return;
 	}
@@ -386,7 +386,7 @@ void cu_boss_lavahiss (Ent self, float cu_chan)
 	if (cu_r < 0.5f)
 	{
 		// sound(self, cu_chan + 1, "weapons/lavabal2.wav", 1, cu_ATTN_STATIC);
-		qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal2_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal2_wav, 1.0f, qk::ATTN_STATIC);
 		// }
 		return;
 	}
@@ -394,12 +394,12 @@ void cu_boss_lavahiss (Ent self, float cu_chan)
 	if (cu_r < 0.75f)
 	{
 		// sound(self, cu_chan + 1, "weapons/lavabal3.wav", 1, cu_ATTN_STATIC);
-		qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal3_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal3_wav, 1.0f, qk::ATTN_STATIC);
 		// }
 		return;
 	}
 	// sound(self, cu_chan + 1, "weapons/lavabal4.wav", 1, cu_ATTN_STATIC);
-	qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal4_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (self, cu_chan + 1.0f, qstr::weapons_lavabal4_wav, 1.0f, qk::ATTN_STATIC);
 	// }
 }
 
@@ -585,7 +585,7 @@ void cu_boss_awake (Ent self)
 	// self.classname = "monster_boss"; // map hack back compat
 	self.set (&qfields::classname, qstr::monster_boss);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/boss.mdl");
 	bi::setmodel (self, qstr::progs_boss_mdl);
 	// setsize (self, '-128 -128 -24', '128 128 256');

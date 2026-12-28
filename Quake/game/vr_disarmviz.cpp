@@ -133,7 +133,7 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 			if (near_ > 0.0f)
 			{
 				// debugdisarm(p, VR_DV_W_NEAR, wa, wb, gw + near);
-				bi::debugdisarm (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, wa, wb, gw + near_);
+				bi::debugdisarm (p, qk::VR_DV_W_NEAR, wa, wb, gw + near_);
 			}
 			// if(parts != 0)
 		}
@@ -403,7 +403,7 @@ void VR_DV_Player (Ent v)
 				                 qk::VR_DV_PL_SHOT_W,
 				                 a,
 				                 b,
-				                 G->QVR_HS_LEFT_SHOULDER_HOLSTER_ + qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_weapon));
+				                 qk::VR_AGS_W_RADIUS + qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_weapon));
 			}
 			// if(shot && parts != 0)
 			if (shot && (parts != 0.0f))

@@ -12,8 +12,6 @@ struct qgv_copper_cu_item_health_armor
 	int _30[5];
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[596];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 };
 
 #endif

@@ -394,7 +394,7 @@ void MG3_T_Caps ()
 	// float s = VR_MaxAmmo(p, AID_SHELLS), n = VR_MaxAmmo(p, AID_NAILS), r = VR_MaxAmmo(p, AID_ROCKETS), c = VR_MaxAmmo(p, AID_CELLS);
 	s = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
 	n = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
-	r = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	r = qc::VR_MaxAmmo (Ent (p), qk::AID_ROCKETS);
 	c = qc::VR_MaxAmmo (Ent (p), qk::AID_CELLS);
 	// dprint(sprintf("mg3test: caps campaign %g skill %g dm %g health %g max_health %g mega %g", cvar_hget(cvarh_vr_campaign), skill, deathmatch, mh, p.max_health, me
 	bi::dprint (bi::sprintf (qstr::mg3test_caps_campaign_g_skill_g,
@@ -506,7 +506,7 @@ void MG3_T_Collect ()
 	h0 = qc::VR_MaxHealth (Ent (p));
 	s0 = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
 	n0 = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
-	r0 = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	r0 = qc::VR_MaxAmmo (Ent (p), qk::AID_ROCKETS);
 	c0 = qc::VR_MaxAmmo (Ent (p), qk::AID_CELLS);
 	// float hadH = MG3_upgrade_health & flag, hadS = MG3_upgrade_shells & flag, hadN = MG3_upgrade_nails & flag;
 	hadH = (float)((int)G->MG3_upgrade_health & (int)flag);
@@ -596,8 +596,7 @@ void MG3_T_Collect ()
 	t0 = QI (qc::VR_MaxHealth (Ent (p)));
 	t1 = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
 	t2 = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
-	bi::dprint (
-	    bi::sprintf (qstr::mg3test_caps_health_g_shells_g, t0, t1, t2, qc::VR_MaxAmmo (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_)));
+	bi::dprint (bi::sprintf (qstr::mg3test_caps_health_g_shells_g, t0, t1, t2, qc::VR_MaxAmmo (Ent (p), 3.0f)));
 	// dprint(sprintf(" cells %g (before %g %g %g %g %g)\n", VR_MaxAmmo(p, AID_CELLS), h0, s0, n0, r0, c0));
 	F (OFS_RETURN) = qc::VR_MaxAmmo (Ent (p), qk::AID_CELLS);
 	bi::dprint (bi::sprintf (qstr::cells_g_before_g_g_g, F (OFS_RETURN), h0, s0, n0, r0, c0));
@@ -697,7 +696,7 @@ void MG3_T_Collect ()
 	// if(kinds & 8) VR_Test_Check(VR_MaxAmmo(p, AID_ROCKETS) == r0 + (hadR ? 0 : 10) && p.ammo_rockets == (hadR ? 0 : VR_MaxAmmo(p, AID_ROCKETS)), "rockets +10 once,
 	if ((float)((int)kinds & (int)8.0f) != 0.0f)
 	{
-		t1 = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = qc::VR_MaxAmmo (Ent (p), qk::AID_ROCKETS);
 		if (hadR != 0.0f)
 		{
 			ternary_77525 = 0.0f;
@@ -716,7 +715,7 @@ void MG3_T_Collect ()
 			}
 			else
 			{
-				ternary_77526 = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				ternary_77526 = qc::VR_MaxAmmo (Ent (p), qk::AID_ROCKETS);
 			}
 			t1 = t1 == ternary_77526;
 		}
@@ -1007,7 +1006,7 @@ void MG3_T_Triggers ()
 				t0 = E (t)->state == qk::STATE_BOTTOM;
 				if (!QI (t0))
 				{
-					t4 = QI (E (t)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					t4 = QI (E (t)->state == qk::STATE_DOWN);
 				}
 				t0 = t0 || QF (t4);
 				if (QI (t0))
@@ -1039,7 +1038,7 @@ void MG3_T_Triggers ()
 			t0 = E (t)->MG3_T_want == 1.0f;
 			if (QI (t0))
 			{
-				t4 = QI (E (t)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				t4 = QI (E (t)->state != qk::STATE_DOWN);
 			}
 			t0 = t0 && QF (t4);
 			if (QI (t0))
@@ -1763,7 +1762,7 @@ void MG3_T_Keys ()
 	// entity e = spawn(); e.think = MG3_T_KeysLate; e.nextthink = time + MG3_LORE_DWELL + 0.5;
 	e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::think, game::Fn (fnum::MG3_T_KeysLate));
-	Ent (e).set (&qfields::nextthink, (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_) + 0.5f);
+	Ent (e).set (&qfields::nextthink, (G->time + qk::MG3_LORE_DWELL) + 0.5f);
 	// };
 }
 
@@ -1859,7 +1858,7 @@ void MG3_T_Items ()
 		// VR_ItemUtil_EntDelItem(p, IID_ARMOR1); VR_ItemUtil_EntDelItem(p, IID_ARMOR2); VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
 		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR1);
 		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR2);
-		qc::VR_ItemUtil_EntDelItem (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR3);
 		// p.armortype = 0; p.armorvalue = 0;
 		Ent (p).set (&qfields::armortype, 0.0f);
 		Ent (p).set (&qfields::armorvalue, 0.0f);
@@ -2905,7 +2904,7 @@ void MG3_T_RouteReport ()
 	t0 = qc::VR_MaxHealth (Ent (p));
 	t1 = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
 	t2 = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
-	t3 = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t3 = qc::VR_MaxAmmo (Ent (p), qk::AID_ROCKETS);
 	bi::dprint (bi::sprintf (qstr::caps_g_g_g_g_g, t0, t1, t2, t3, qc::VR_MaxAmmo (Ent (p), 4.0f)));
 	// dprint(sprintf("mg3route: hands %g/%g clips %g/%g ids %g/%g\n", p.weapon, p.weapon2, p.weaponinst.wi_clip, p.weaponinst2.wi_clip,
 	// p.weaponinst.wi_uid, p.weaponinst2.wi_uid));
@@ -3145,7 +3144,7 @@ void MG3_T_RouteFrame ()
 		qc::MG3_SetUpgradeMask (qk::AID_SHELLS, 2.0f);
 		qc::MG3_SetUpgradeMask (qk::AID_NAILS, 8192.0f);
 		// MG3_SetUpgradeMask(AID_ROCKETS, 16384); MG3_SetUpgradeMask(AID_CELLS, 1);
-		qc::MG3_SetUpgradeMask (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 16384.0f);
+		qc::MG3_SetUpgradeMask (qk::AID_ROCKETS, 16384.0f);
 		qc::MG3_SetUpgradeMask (qk::AID_CELLS, 1.0f);
 		// if(p) p.max_health = VR_MaxHealth(p);
 		if (p)
@@ -3581,7 +3580,7 @@ void MG3_TestFrame ()
 		qc::MG3_SetUpgradeMask (qk::AID_SHELLS, 2.0f);
 		qc::MG3_SetUpgradeMask (qk::AID_NAILS, 8192.0f);
 		// MG3_SetUpgradeMask(AID_ROCKETS, 16384); MG3_SetUpgradeMask(AID_CELLS, 1); MG3_SetBloodyBits(MG3_BLOODY_SG | MG3_BLOODY_SSG);
-		qc::MG3_SetUpgradeMask (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 16384.0f);
+		qc::MG3_SetUpgradeMask (qk::AID_ROCKETS, 16384.0f);
 		qc::MG3_SetUpgradeMask (qk::AID_CELLS, 1.0f);
 		qc::MG3_SetBloodyBits (3.0f);
 		// dprint("mg3test: seeded masks 5 2 8192 16384 1 bloody 3\n"); MG3_T_Report();

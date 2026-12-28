@@ -22,9 +22,7 @@ struct qgv_vr_mg3_shub_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _74[608];
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685

@@ -440,7 +440,7 @@ float range (Ent self, Ent targ)
 		return qk::RANGE_MID;
 	}
 	// return RANGE_FAR;
-	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qk::RANGE_FAR;
 }
 
 // ai.qc:301
@@ -1300,7 +1300,7 @@ s88000:
 	// r = range (client);
 	r = qc::range (self, Ent (client));
 	// if(r == RANGE_FAR && /* HONEY ./ !VR_IsHoneyMarksman(self)) // can see really far
-	t0 = r == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = r == qk::RANGE_FAR;
 	if (QI (t0))
 	{
 		t1 = QI (!qc::VR_IsHoneyMarksman (G->self));
@@ -2102,7 +2102,7 @@ void ai_run (float dist)
 		return;
 	}
 	// if(self.attack_state == AS_MELEE)
-	if (E (G->self)->attack_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->attack_state == qk::AS_MELEE)
 	{
 		// ai_run_melee();
 		qc::ai_run_melee ();

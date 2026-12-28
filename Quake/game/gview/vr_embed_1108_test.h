@@ -18,9 +18,7 @@ struct qgv_vr_embed_1108_test
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _79[601];
 	game::Str string_null; // 680
 	int _681[1407];
 	float cvarh_vr_corpse_gib_overkill; // 2088

@@ -109,7 +109,7 @@ void elvtr_button_return (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_return);
 	// self.state = STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// SUB_CalcMove (self.pos1, self.speed, elvtr_button_done);
 	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::elvtr_button_done));
 	// self.frame = 0;            // use normal textures

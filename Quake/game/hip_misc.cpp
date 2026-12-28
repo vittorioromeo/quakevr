@@ -344,7 +344,7 @@ void ambient_humming (Ent self)
 	// precache_sound("ambient/humming.wav");
 	bi::precache_sound (qstr::ambient_humming_wav);
 	// ambientsound(self.origin, "ambient/humming.wav", self.volume, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambient_humming_wav, self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambient_humming_wav, self->volume, qk::ATTN_STATIC);
 	// };
 }
 
@@ -374,7 +374,7 @@ void ambient_rushing (Ent self)
 	// precache_sound("ambient/rushing.wav");
 	bi::precache_sound (qstr::ambient_rushing_wav);
 	// ambientsound(self.origin, "ambient/rushing.wav", self.volume, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambient_rushing_wav, self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambient_rushing_wav, self->volume, qk::ATTN_STATIC);
 	// };
 }
 
@@ -404,7 +404,7 @@ void ambient_running_water (Ent self)
 	// precache_sound("ambient/runwater.wav");
 	bi::precache_sound (qstr::ambient_runwater_wav);
 	// ambientsound(self.origin, "ambient/runwater.wav", self.volume, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambient_runwater_wav, self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambient_runwater_wav, self->volume, qk::ATTN_STATIC);
 	// };
 }
 
@@ -434,7 +434,7 @@ void ambient_fan_blowing (Ent self)
 	// precache_sound("ambient/fanblow.wav");
 	bi::precache_sound (qstr::ambient_fanblow_wav);
 	// ambientsound(self.origin, "ambient/fanblow.wav", self.volume, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambient_fanblow_wav, self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambient_fanblow_wav, self->volume, qk::ATTN_STATIC);
 	// };
 }
 
@@ -464,7 +464,7 @@ void ambient_waterfall (Ent self)
 	// precache_sound("ambient/waterfal.wav");
 	bi::precache_sound (qstr::ambient_waterfal_wav);
 	// ambientsound(self.origin, "ambient/waterfal.wav", self.volume, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambient_waterfal_wav, self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambient_waterfal_wav, self->volume, qk::ATTN_STATIC);
 	// };
 }
 
@@ -494,7 +494,7 @@ void ambient_riftpower (Ent self)
 	// precache_sound("ambient/riftpowr.wav");
 	bi::precache_sound (qstr::ambient_riftpowr_wav);
 	// ambientsound(self.origin, "ambient/riftpowr.wav", self.volume, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambient_riftpowr_wav, self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambient_riftpowr_wav, self->volume, qk::ATTN_STATIC);
 	// };
 }
 

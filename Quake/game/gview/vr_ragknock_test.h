@@ -11,9 +11,7 @@ struct qgv_vr_ragknock_test
 	float time; // 31
 	int _32[2];
 	game::Str mapname; // 34
-	int _35[598];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[815];
+	int _35[1414];
 	float cvarh_sv_gravity; // 1449
 	int _1450[1413];
 	float cvarh_vr_kdtrig_test_class; // 2863

@@ -1226,7 +1226,7 @@ float VR_Melee_Reloading (Ent self, Ent b)
 	float ahead, t0;
 	glm::vec3 from, moved, fwd;
 	// if(b.mh_thing != VR_MTHING_GUN || b.mh_vgrip_z >= 0)
-	if (E (b)->mh_thing != G->QVR_HS_LEFT_SHOULDER_HOLSTER_ || E (b)->mh_vgrip.z >= 0.0f)
+	if (E (b)->mh_thing != qk::VR_MTHING_GUN || E (b)->mh_vgrip.z >= 0.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1479,10 +1479,10 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	// float lead = 0;
 	lead = 0.0f;
 	// if(xKind == VR_MPT_FIST)
-	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xKind == qk::VR_MPT_FIST)
 	{
 		// kind = VR_MKIND_PUNCH;
-		kind = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		kind = qk::VR_MKIND_PUNCH;
 		// if(!VR_Melee_ClosedFist(xHand))
 		t0 = qc::VR_Melee_ClosedFist (self, xHand);
 		if (!QI (t0))
@@ -1595,7 +1595,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				{
 					need = minSpeed * qk::VR_MELEE_ARM;
 					// if(b.mh_thing == VR_MTHING_GUN)
-					if (E (b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+					if (E (b)->mh_thing == qk::VR_MTHING_GUN)
 					{
 						// land = VR_MELEE_GUN_LAND;
 						land = qk::VR_MELEE_GUN_LAND;
@@ -1725,7 +1725,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				// speed = sp;
 				speed = sp;
 				// if(vgrip < minSpeed * (b.mh_thing == VR_MTHING_GUN ? VR_MELEE_GUN_BUTT : 1))
-				if (E (b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+				if (E (b)->mh_thing == qk::VR_MTHING_GUN)
 				{
 					ternary_77530 = qk::VR_MELEE_GUN_BUTT;
 				}
@@ -1739,7 +1739,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 					return 0.0f;
 				}
 				// if(b.mh_thing == VR_MTHING_GUN && meleerun(b, TRUE) < cvar_hget(cvarh_vr_melee_butt_run))
-				t0 = E (b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				t0 = E (b)->mh_thing == qk::VR_MTHING_GUN;
 				if (QI (t0))
 				{
 					t1 = bi::meleerun (b, 1.0f);
@@ -1805,7 +1805,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	// float arcNeed = max(0.05, cvar_hget(cvarh_vr_heavy_swing_arc));
 	arcNeed = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_heavy_swing_arc));
 	// if(b.mh_heavy2h > 0 && xKind != VR_MPT_FIST)
-	t1 = xKind != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t1 = xKind != qk::VR_MPT_FIST;
 	if ((E (b)->mh_heavy2h > 0.0f) && t1)
 	{
 		// heavyArc = meleearc(b, need * 0.5);
@@ -1849,7 +1849,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	// float how = VR_MHOW_OTHER;
 	how = 0.0f;
 	// if(b.mh_thing != VR_MTHING_GUN && b.mh_thing != VR_MTHING_FIST)
-	if (E (b)->mh_thing != G->QVR_HS_LEFT_SHOULDER_HOLSTER_ && E (b)->mh_thing != qk::VR_MTHING_FIST)
+	if (E (b)->mh_thing != qk::VR_MTHING_GUN && E (b)->mh_thing != qk::VR_MTHING_FIST)
 	{
 		// if(xKind == VR_MPT_EDGE && kind != VR_MKIND_STAB)
 		if ((xKind == qk::VR_MPT_EDGE) && (kind != qk::VR_MKIND_STAB) && !landAsStab) // (meleedisarm: checked as the stab it was)
@@ -1865,7 +1865,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		}
 		// if((xKind == VR_MPT_EDGE || xKind == VR_MPT_FIST) && !bodyDriven && VR_Melee_PulledBack(b))
 	}
-	t0 = (xKind == qk::VR_MPT_EDGE) || (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = (xKind == qk::VR_MPT_EDGE) || (xKind == qk::VR_MPT_FIST);
 	t1 = !bodyDriven;
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -1994,7 +1994,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		}
 		else
 		{
-			ternary_77541 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary_77541 = qk::VR_MELEE_TIP_SLASH;
 		}
 		sneed = need * ternary_77541;
 	}
@@ -2003,7 +2003,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	{
 		// vector swung = (xKind == VR_MPT_EDGE || xKind == VR_MPT_BLUNT || xKind == VR_MPT_FIST) ? b.mh_vgrip : vp;
 		t0 = (xKind == qk::VR_MPT_EDGE) || (xKind == qk::VR_MPT_BLUNT);
-		if (t0 || (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+		if (t0 || (xKind == qk::VR_MPT_FIST))
 		{
 			ternary_77545 = E (b)->mh_vgrip;
 		}
@@ -2169,7 +2169,7 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 		return did0;
 	}
 	// if(xKind != VR_MPT_FIST && vr_mpt_f[xI] < cvar_hget(cvarh_vr_melee_body_min_part))
-	t0 = xKind != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = xKind != qk::VR_MPT_FIST;
 	if (QI (t0))
 	{
 		t1 = game::at (G->vr_mpt_f, xI);
@@ -3028,7 +3028,7 @@ float VR_Melee_BoxTarget (Ent e)
 	float t2 = F (77502); // (read before written on a path: the VM's slot)
 	float t0, t3;
 	// return e.solid == SOLID_SLIDEBOX || e.solid == SOLID_BBOX ||
-	t0 = E (e)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = E (e)->solid == qk::SOLID_SLIDEBOX;
 	if (!QI (t0))
 	{
 		t1 = E (e)->solid == qk::SOLID_BBOX;
@@ -3151,7 +3151,7 @@ float VR_Melee_PunchedIn (Ent e, float xKind, glm::vec3 xP0, glm::vec3 xP1)
 	float nearer, t0;
 	glm::vec3 mid;
 	// if(xKind != VR_MPT_FIST)
-	if (xKind != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xKind != qk::VR_MPT_FIST)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -3362,7 +3362,7 @@ void VR_Melee_Ribs (Ent b, float xR)
 			t0 = qbi::vlen (q0 - p0);
 			F (OFS_RETURN) = qbi::vlen (q1 - p1);
 			t0 = qbi::ceil (qbi::max_ (t0, F (OFS_RETURN)) / (qk::VR_MELEE_RIB_GAP * xR)) - 1.0f;
-			more = qbi::min_ (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, t0);
+			more = qbi::min_ (qk::VR_MELEE_RIB_MORE, t0);
 			// for(j = 1; j <= more; ++j)
 			j = 1.0f;
 			for (;;)
@@ -3751,7 +3751,7 @@ float VR_Melee_SweepNow (Ent self, float xHand, Ent b)
 	G->vr_melee_wallwin = qbi::cvar_hget (G->cvarh_vr_melee_wall_hold);
 	// float r = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier)) * (b.mh_bwidth > 0 ? b.mh_bwidth : 1);
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier);
-	t0 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_ (0.25f, F (OFS_RETURN));
+	t0 = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, F (OFS_RETURN));
 	if (E (b)->mh_bwidth > 0.0f)
 	{
 		ternary = E (b)->mh_bwidth;
@@ -4839,7 +4839,7 @@ Str VR_Melee_KindName (float xKind, float xThing)
 	if (xKind == qk::VR_MKIND_POMMEL)
 	{
 		// return xThing == VR_MTHING_GUN ? "butt strike" : (xThing == VR_MTHING_CROWBAR ? "chisel strike" : "pommel strike");
-		if (xThing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (xThing == qk::VR_MTHING_GUN)
 		{
 			ternary_77502 = qstr::butt_strike.id ();
 			return Str (ternary_77502);
@@ -4856,7 +4856,7 @@ Str VR_Melee_KindName (float xKind, float xThing)
 		return Str (ternary_77502);
 	}
 	// if(xKind == VR_MKIND_PUNCH)
-	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xKind == qk::VR_MKIND_PUNCH)
 	{
 		// return "punch";
 		return qstr::punch;
@@ -5014,7 +5014,7 @@ Str VR_Melee_Category (float xKind, float xThing)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_Category);
 	// if(xThing == VR_MTHING_GUN)
-	if (xThing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xThing == qk::VR_MTHING_GUN)
 	{
 		// return "gun";
 		return qstr::gun;
@@ -5032,7 +5032,7 @@ Str VR_Melee_Category (float xKind, float xThing)
 		return qstr::pommel;
 	}
 	// if(xKind == VR_MKIND_PUNCH)
-	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xKind == qk::VR_MKIND_PUNCH)
 	{
 		// return "punch";
 		return qstr::punch;
@@ -5093,7 +5093,7 @@ float VR_Melee_LandNeed (float xHand, Ent b, glm::vec3 xVel)
 		return need * qk::VR_MELEE_PUNCH_LAND;
 	}
 	// if(b.mh_thing == VR_MTHING_GUN)
-	if (E (b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (b)->mh_thing == qk::VR_MTHING_GUN)
 	{
 		// return need * VR_MELEE_GUN_LAND;
 		return need * qk::VR_MELEE_GUN_LAND;

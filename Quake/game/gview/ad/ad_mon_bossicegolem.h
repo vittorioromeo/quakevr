@@ -19,9 +19,7 @@ struct qgv_ad_ad_mon_bossicegolem
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23261];
+	int _74[23821];
 	game::Ent ad_activator; // 23895
 	int _23896[2];
 	float ad_skill; // 23898

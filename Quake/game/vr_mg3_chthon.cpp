@@ -701,7 +701,7 @@ void boss_final_missile_line_b (glm::vec3 p)
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteVec3(MSG_BROADCAST, org);
 	qc::WriteVec3 (to::everyoneLossy (), org);
 	// if(p_y < 0) // (his left hand: the fan sweeps left)
@@ -819,7 +819,7 @@ void boss_final_missile_blast (glm::vec3 p, float spread, float fx)
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 		// WriteVec3(MSG_BROADCAST, org);
 		qc::WriteVec3 (to::everyoneLossy (), org);
 	}
@@ -1084,7 +1084,7 @@ void MG3_Chthon_Body (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Body);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/boss.mdl");

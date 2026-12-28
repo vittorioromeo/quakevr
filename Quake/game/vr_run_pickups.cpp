@@ -343,7 +343,7 @@ float VR_RPK_RowOf (Ent e)
 		t0 = QCPP_SEQ (G->vr_rpk_cls, c);
 		if (QI (t0))
 		{
-			t1 = (G->vr_rpk_cat == qk::RPK_WEAPON) || (G->vr_rpk_cat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t1 = (G->vr_rpk_cat == qk::RPK_WEAPON) || (G->vr_rpk_cat == qk::RPK_ARMOUR);
 			t1 = t1 || (G->vr_rpk_cat == qk::RPK_POWER);
 			// vr_rpk_sf == vari))
 			t1 = t1 || (G->vr_rpk_sf == vari);
@@ -461,7 +461,7 @@ float VR_RPK_HeldMask (float items)
 	// if(items & (IT_GRENADE_LAUNCHER | IT_ROCKET_LAUNCHER)) m = m | VR_RPK_AmmoBit(AID_ROCKETS);
 	if ((float)((int)items & (int)48.0f) != 0.0f)
 	{
-		m = (float)((int)m | (int)qc::VR_RPK_AmmoBit (G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+		m = (float)((int)m | (int)qc::VR_RPK_AmmoBit (qk::AID_ROCKETS));
 	}
 	// if(items & (IT_LIGHTNING | IT_LASER_CANNON)) m = m | VR_RPK_AmmoBit(AID_CELLS);
 	if ((float)((int)items & (int)8388672.0f) != 0.0f)
@@ -674,7 +674,7 @@ void VR_RPK_Candidates (Ent e, float r0, float mode, float mask, float salt)
 				if (mode < 2.0f)
 				{
 					// if(vr_rpk_cat == RPK_ARMOUR) { if(fabs(vr_rpk_tier - tier) > 1) continue; }
-					if (G->vr_rpk_cat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+					if (G->vr_rpk_cat == qk::RPK_ARMOUR)
 					{
 						t0 = qbi::fabs (G->vr_rpk_tier - tier) > 1.0f;
 						if (!QI (t0))

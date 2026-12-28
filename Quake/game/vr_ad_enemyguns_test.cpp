@@ -353,7 +353,7 @@ void VR_ADGun_TestPlace (Ent p, float xDist)
 		// t.classname = "vr_adgun_target";
 		Ent (t).set (&qfields::classname, qstr::vr_adgun_target);
 		// t.solid = SOLID_SLIDEBOX;
-		Ent (t).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (t).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// t.movetype = MOVETYPE_NONE;
 		Ent (t).set (&qfields::movetype, 0.0f);
 		// t.takedamage = DAMAGE_AIM;
@@ -3358,7 +3358,7 @@ void AD_HoseCutTest (float request, Ent p)
 		// VR_Melee_Ribs(b, VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier)));
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier);
 		F (OFS_RETURN) = qbi::max_ (0.25f, F (OFS_RETURN));
-		qc::VR_Melee_Ribs (Ent (b), G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * F (OFS_RETURN));
+		qc::VR_Melee_Ribs (Ent (b), qk::VR_MELEE_RADIUS * F (OFS_RETURN));
 		// vr_hosecut_speed_test = cvar_hget(cvarh_temp1) > 0 ? cvar_hget(cvarh_temp1) : 5;
 		t2 = qbi::cvar_hget (G->cvarh_temp1) > 0.0f;
 		if (QI (t2))

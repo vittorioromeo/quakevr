@@ -20,9 +20,7 @@ struct qgv_buttons
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _74[608];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
 	int _684[264];

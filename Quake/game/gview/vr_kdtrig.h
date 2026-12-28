@@ -20,9 +20,7 @@ struct qgv_vr_kdtrig
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[556];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[815];
+	int _77[1372];
 	float cvarh_sv_gravity; // 1449
 	float cvarh_sv_maxspeed; // 1450
 	int _1451[830];

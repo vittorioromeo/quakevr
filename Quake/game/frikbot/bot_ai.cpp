@@ -469,7 +469,7 @@ void bot_check_lost (Ent self, Ent targ)
 					}
 				}
 			}
-			else if (G->waypoint_mode > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			else if (G->waypoint_mode > qk::WM_LOADED)
 			{
 				// if(vlen(targ.origin - self.origin) < 128)
 				t1 = qbi::vlen (E (targ)->origin - self->origin) < 128.0f;

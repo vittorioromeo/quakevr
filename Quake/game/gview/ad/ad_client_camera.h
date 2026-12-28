@@ -16,9 +16,7 @@ struct qgv_ad_ad_client_camera
 	float deathmatch; // 35
 	int _36[2];
 	float serverflags; // 38
-	int _39[594];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23259];
+	int _39[23854];
 	game::Str ad_string_null; // 23893
 	int _23894[102];
 	float ad_intermission_running; // 23996

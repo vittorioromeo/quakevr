@@ -14,9 +14,7 @@ struct qgv_rogue_buzzsaw
 	float time; // 31
 	int _32[39];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3232];
+	int _74[3792];
 	float vr_spawn_live; // 3866
 	int _3867[16891];
 	float vr_buzzsaws; // 20758

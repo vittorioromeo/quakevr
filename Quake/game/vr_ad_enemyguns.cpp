@@ -3557,7 +3557,7 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 	{
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 		// WriteCoord(MSG_BROADCAST, at_x);
 		qc::WriteCoord (to::everyoneLossy (), at.x);
 		// WriteCoord(MSG_BROADCAST, at_y);
@@ -4058,7 +4058,7 @@ void VR_ADGun_FlameTouch ()
 	}
 	else
 	{
-		ternary = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		ternary = qk::AD_AMMO_ROCKETS;
 	}
 	G->vr_ad_ammo = ternary;
 	// float before = other.health;
@@ -4066,7 +4066,7 @@ void VR_ADGun_FlameTouch ()
 	// VR_Hit_BeginBloodless(self.origin, dir); // (it burns or poisons: no blood, no wound, no gore: combat.qc VR_Hit_Bloodless)
 	qc::VR_Hit_BeginBloodless (E (G->self)->origin, dir);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	// T_Damage(other, self, self.owner, self.vr_adgun_dmg);
 	qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->vr_adgun_dmg);
 	// VR_Hit_End();

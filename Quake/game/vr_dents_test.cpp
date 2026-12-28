@@ -416,7 +416,7 @@ s273294:
 	}
 	else
 	{
-		if (qbi::floor (k) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (qbi::floor (k) == qk::QVR_WOUND_MELEE)
 		{
 			t0 = k != qbi::floor (k);
 			if (QI (t0))

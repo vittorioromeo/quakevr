@@ -12,9 +12,7 @@ struct qgv_ad_ad_mon_shalrath
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23264];
+	int _32[23866];
 	float ad_skill; // 23898
 	int _23899[926];
 	int ad_MODEL_EMPTY; // 24825

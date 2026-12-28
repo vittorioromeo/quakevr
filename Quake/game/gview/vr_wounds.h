@@ -10,9 +10,7 @@ struct qgv_vr_wounds
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1654];
+	int _32[2256];
 	float cvarh_vr_dummy_dents; // 2288
 	int _2289[6];
 	float cvarh_vr_dummy_streams; // 2295

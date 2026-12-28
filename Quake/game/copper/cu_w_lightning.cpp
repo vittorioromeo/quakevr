@@ -84,7 +84,7 @@ void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 		if (t0)
 		{
 			// (cu_head.movetype >= cu_MOVETYPE_WALK && cu_head.movetype <= cu_MOVETYPE_FLY))
-			t1 = E (cu_head)->movetype >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t1 = E (cu_head)->movetype >= qk::MOVETYPE_WALK;
 			if (QI (t1))
 			{
 				t2 = E (cu_head)->movetype <= qk::MOVETYPE_FLY;
@@ -201,7 +201,7 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 		t6 = QF (QCPP_ADDRESS (cu_targ, fld::cu_customflags, 793224));
 		QCPP_STOREP (QI (t6), QI ((float)((int)E (cu_targ)->cu_customflags | (int)qk::cu_CFL_ZAPPED)));
 		// if ((cu_targ.solid == cu_SOLID_BBOX || cu_targ.solid == cu_SOLID_SLIDEBOX) &&
-		t5 = E (cu_targ)->solid == qk::SOLID_BBOX || E (cu_targ)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t5 = E (cu_targ)->solid == qk::SOLID_BBOX || E (cu_targ)->solid == qk::SOLID_SLIDEBOX;
 		// cu_targ.movetype && cu_targ.movetype != cu_MOVETYPE_PUSH)
 		t6 = E (cu_targ)->movetype;
 		if ((t5 && t6) && E (cu_targ)->movetype != qk::MOVETYPE_PUSH)

@@ -19,9 +19,7 @@ struct qgv_orig_mon_wizard
 	glm::vec3 v_right; // 65
 	int _68[10];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4655];
+	int _79[5210];
 	float enemy_vis; // 5289
 	int _5290[1];
 	float enemy_range; // 5291

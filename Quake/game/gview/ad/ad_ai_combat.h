@@ -22,9 +22,7 @@ struct qgv_ad_ad_ai_combat
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23262];
+	int _79[23817];
 	game::Ent ad_damage_attacker; // 23896
 	int _23897[1];
 	float ad_skill; // 23898

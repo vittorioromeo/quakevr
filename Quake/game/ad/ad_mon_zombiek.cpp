@@ -366,7 +366,7 @@ static void ad_zombiek_stand15_act (Ent)
 	// self.ad_idlebusy = ad_FALSE;
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// if (random() < ad_MON_IDLE_ANIMATION) {
 	F (OFS_RETURN) = qbi::random ();
 	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION)
@@ -419,7 +419,7 @@ static void ad_zombiek_walk1_act (Ent)
 	// void() ad_zombiek_walk1 =[ $walk1,  ad_zombiek_walk2 ] {
 	// self.ad_inpain = 0; self.solid = ad_SOLID_SLIDEBOX; ad_ai_walk(1);};
 	game::self ().set (&qfields::ad_inpain, 0.0f);
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	qc::ad_ai_walk (1.0f);
 }
 
@@ -430,7 +430,7 @@ static void ad_zombiek_run1_act (Ent)
 	// void() ad_zombiek_run1  =[ $run1,  ad_zombiek_run2 ] {
 	// self.ad_inpain = 0; self.solid = ad_SOLID_SLIDEBOX; ad_ai_run(12);};
 	game::self ().set (&qfields::ad_inpain, 0.0f);
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	qc::ad_ai_run (12.0f);
 }
 
@@ -843,7 +843,7 @@ void ad_zombiek_wakeup ()
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// if (!ad_walkmove (0, 0))
 	t0 = qc::ad_walkmove (self, 0.0f, 0.0f);
 	if (!QI (t0))

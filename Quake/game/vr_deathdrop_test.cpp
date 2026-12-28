@@ -78,7 +78,7 @@ float VR_DDT_Holster (float s)
 	// if(s == 2) { return QVR_HS_LEFT_SHOULDER_HOLSTER; }
 	if (s == 2.0f)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
 	}
 	// if(s == 3) { return QVR_HS_RIGHT_SHOULDER_HOLSTER; }
 	if (s == 3.0f)

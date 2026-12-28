@@ -178,7 +178,7 @@ float VR_AxeStick_InMonster (Ent e)
 	float t1 = F (83301); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e.vr_stick_kind == AXESTICK_MODEL || e.vr_stick_kind == AXESTICK_MONSTERBOX;
-	t0 = E (e)->vr_stick_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = E (e)->vr_stick_kind == qk::AXESTICK_MODEL;
 	if (!QI (t0))
 	{
 		t1 = E (e)->vr_stick_kind == qk::AXESTICK_MONSTERBOX;
@@ -308,7 +308,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	// self.vr_stick_lost = 0;
 	game::self ().set (&qfields::vr_stick_lost, 0.0f);
 	// self.vr_stick_bone = (xKind == AXESTICK_MODEL || xKind == AXESTICK_MONSTERBOX) ? ragdolllimb(other, self.vr_stick_at) : -1;
-	if ((xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (xKind == qk::AXESTICK_MONSTERBOX))
+	if ((xKind == qk::AXESTICK_MODEL) || (xKind == qk::AXESTICK_MONSTERBOX))
 	{
 		t0 = bi::ragdolllimb (G->other, E (G->self)->vr_stick_at);
 		ternary = t0;
@@ -325,7 +325,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	decapped = G->world.ofs ();
 	// if((xKind == AXESTICK_MODEL || xKind == AXESTICK_MONSTERBOX) && self.vr_stick_embed != AXESTICK_POINT && !vr_embed_stabbing &&
 	t1 = QI (xKind == qk::AXESTICK_MONSTERBOX);
-	t0 = (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || QF (t1);
+	t0 = (xKind == qk::AXESTICK_MODEL) || QF (t1);
 	if (QI (t0))
 	{
 		t1 = QI (E (G->self)->vr_stick_embed != qk::AXESTICK_POINT);
@@ -366,7 +366,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	}
 	// if((xKind == AXESTICK_MODEL || xKind == AXESTICK_MONSTERBOX) && self.vr_stick_embed == AXESTICK_POINT && !vr_embed_stabbing &&
 	t1 = QI (xKind == qk::AXESTICK_MONSTERBOX);
-	t0 = (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || QF (t1);
+	t0 = (xKind == qk::AXESTICK_MODEL) || QF (t1);
 	if (QI (t0))
 	{
 		t1 = QI (E (G->self)->vr_stick_embed == qk::AXESTICK_POINT);

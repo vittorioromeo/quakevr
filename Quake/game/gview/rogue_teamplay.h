@@ -20,9 +20,7 @@ struct qgv_rogue_teamplay
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[798];
+	int _68[1364];
 	float cvarh_gamecfg; // 1432
 	int _1433[19];
 	float cvarh_teamplay; // 1452

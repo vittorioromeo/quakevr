@@ -83,7 +83,7 @@ void ad_func_pswitch_return (Ent self)
 		return;
 	}
 	// if (self.state == ad_STATE_DOWN) {
-	if (self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->state == qk::STATE_DOWN)
 	{
 		// if (self.ad_presstimersound < time) {
 		if (self->ad_presstimersound < G->time)
@@ -137,7 +137,7 @@ void ad_func_pswitch_finished ()
 	}
 	self.set (&qfields::frame, 1.0f);
 	// self.state = ad_STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -186,7 +186,7 @@ void ad_func_pswitch_use (Ent self)
 		return;
 	}
 	// else if (self.state == ad_STATE_DOWN) {
-	if (self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->state == qk::STATE_DOWN)
 	{
 		// self.think = ad_func_pswitch_return;
 		self.set (&qfields::think, game::Fn (fnum::ad_func_pswitch_return));

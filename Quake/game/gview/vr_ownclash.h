@@ -11,9 +11,7 @@ struct qgv_vr_ownclash
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[796];
+	int _32[1398];
 	float cvarh_developer; // 1430
 	int _1431[628];
 	float cvarh_vr_clash_cooldown; // 2059

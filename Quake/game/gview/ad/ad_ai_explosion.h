@@ -15,9 +15,7 @@ struct qgv_ad_ad_ai_explosion
 	glm::vec3 v_right; // 65
 	int _68[6];
 	glm::vec3 trace_plane_normal; // 74
-	int _77[556];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1525];
+	int _77[2082];
 	float cvarh_vr_debug_shots; // 2159
 	int _2160[6460];
 	float vr_ad_blood_sent; // 8620

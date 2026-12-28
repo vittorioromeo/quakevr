@@ -179,7 +179,7 @@ void ad_centurionhover (Ent self)
 		t0 = t0 + t1;
 		self.set (&qfields::waitmin, t0);
 		// sound(self, ad_CHAN_ITEM, "enforcer/cent_hover.wav", 1, ad_ATTN_IDLE);
-		qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::enforcer_cent_hover_wav, 1.0f, qk::ATTN_IDLE);
+		qc::sound (self, qk::CHAN_ITEM, qstr::enforcer_cent_hover_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// };
 }
@@ -386,7 +386,7 @@ void ad_cent_die ()
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// sound(self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_IDLE);
-	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_IDLE);
+	qc::sound (G->self, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_IDLE);
 	// if (!self.ad_gibbed) {
 	if (!QI (E (G->self)->ad_gibbed))
 	{
@@ -407,7 +407,7 @@ void ad_cent_die ()
 		t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND);
 		game::self ().set (&qfields::flags, t0);
 		// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, ad_SOUND_REXP3);
-		qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
 		// if (random() > 0.5) ad_cent_die1 ();
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))

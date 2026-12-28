@@ -261,7 +261,7 @@ float ad_xxchthon_WaveCheck ()
 		// ad_xxchthon_WaveSetupHP();
 		qc::ad_xxchthon_WaveSetupHP (self);
 		// self.style = ad_CHTHON_PHASE3; // Frenzy mode
-		self.set (&qfields::style, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::style, qk::ad_CHTHON_PHASE3);
 		// return ad_TRUE;
 		return 1.0f;
 	}
@@ -714,7 +714,7 @@ void ad_xxchthon_explosion (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::lip, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::lip, qk::ad_EXPLODE_BIG);
 		// ad_SpawnExplosion(self.lip, self.oldorigin, "");
 	}
 	qc::ad_SpawnExplosion (self->lip, self->oldorigin, qstr::empty);
@@ -789,7 +789,7 @@ void ad_xxchthon_awake (Ent self)
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
 	self.set (&qfields::flags, qk::FL_MONSTER);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.frame = 0; self.skin = self.ad_exactskin;

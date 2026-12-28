@@ -20,9 +20,7 @@ struct qgv_vr_embed_test
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _74[606];
 	game::Str string_null; // 680
 	int _681[1266];
 	float cvarh_vr_axestick_bleed; // 1947

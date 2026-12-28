@@ -70,7 +70,7 @@ void sphere_impact ()
 	if (E (G->other)->health != 0.0f)
 	{
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 		// T_Damage(other, self, self, 1000);
 		qc::T_Damage (G->other, G->self, G->self, 1000.0f);
 	}
@@ -83,7 +83,7 @@ void sphere_impact ()
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion ();

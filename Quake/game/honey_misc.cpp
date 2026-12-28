@@ -266,7 +266,7 @@ void wow_whoa_plopp (Ent self)
 	// precache_sound("honey/blaahd.wav");
 	bi::precache_sound (qstr::honey_blaahd_wav);
 	// ambientsound(self.origin, "honey/blaahd.wav", 1, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::honey_blaahd_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::honey_blaahd_wav, 1.0f, qk::ATTN_STATIC);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// }
@@ -316,7 +316,7 @@ void ambient_teleport (Ent self)
 	// precache_sound("ambience/hum1.wav");
 	bi::precache_sound (qstr::ambience_hum1_wav);
 	// ambientsound(self.origin, "ambience/hum1.wav",0.5 , ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_hum1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_hum1_wav, 0.5f, qk::ATTN_STATIC);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// }

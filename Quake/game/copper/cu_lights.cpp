@@ -614,7 +614,7 @@ void cu_light_fluoro (Ent self)
 	}
 	bi::precache_sound (qstr::ambience_fl_hum1_wav);
 	// ambientsound (self.origin, "ambience/fl_hum1.wav", 0.5, cu_ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_fl_hum1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_fl_hum1_wav, 0.5f, qk::ATTN_STATIC);
 	// }
 }
 
@@ -665,7 +665,7 @@ void cu_light_fluorospark (Ent self)
 	// precache_sound ("ambience/buzz1.wav");
 	bi::precache_sound (qstr::ambience_buzz1_wav);
 	// ambientsound (self.origin, "ambience/buzz1.wav", 0.5, cu_ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_buzz1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_buzz1_wav, 0.5f, qk::ATTN_STATIC);
 	// }
 }
 
@@ -729,7 +729,7 @@ void cu_FireAmbient (Ent self)
 	// precache_sound ("ambience/fire1.wav");
 	bi::precache_sound (qstr::ambience_fire1_wav);
 	// ambientsound (self.origin, "ambience/fire1.wav", 0.5, cu_ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_fire1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_fire1_wav, 0.5f, qk::ATTN_STATIC);
 	// }
 }
 

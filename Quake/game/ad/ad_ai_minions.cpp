@@ -386,7 +386,7 @@ void ad_Hatch_Egg ()
 	// setsize (self, ad_VEC_HULLT_MIN, ad_VEC_HULLT_MAX);
 	bi::setsize (G->self, qk::ad_VEC_HULLT_MIN, qk::ad_VEC_HULLT_MAX);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.oldorigin = self.origin;

@@ -375,7 +375,7 @@ void ad_skullw_blink (Ent self)
 	}
 	// }
 	// self.solid = ad_SOLID_SLIDEBOX;    // Standard monster movement
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel(self, self.mdl);     // Setup model
 	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
@@ -431,7 +431,7 @@ void ad_skullw_waitforlink (Ent self)
 	if (t0 || QF (t1))
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;    // Standard monster movement
-		self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// setmodel(self, self.mdl);     // Setup model
 		bi::setmodel (self, self->mdl);
 		// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
@@ -1041,7 +1041,7 @@ void ad_skullw_wakeup (Ent self)
 	// self.ad_th_updmissile = ad_skullw_guardian;
 	self.set (&qfields::ad_th_updmissile, game::Fn (fnum::ad_skullw_guardian));
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, self.mdl);
@@ -1188,7 +1188,7 @@ void ad_skullw_die ()
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_y);

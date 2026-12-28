@@ -15,9 +15,7 @@ struct qgv_ad_ad_mon_boil
 	int _32[27];
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
-	int _65[568];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23362];
+	int _65[23931];
 	float ad_intermission_running; // 23996
 	int _23997[14];
 	float ad_enemy_vis; // 24011

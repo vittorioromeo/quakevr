@@ -306,7 +306,7 @@ void VR_ARENA_DirPlan (float xWave)
 			}
 			// float arm = arenadirget(0, i, AR_DF_ARMOUR);
 		}
-		arm = bi::arenadirget (0.0f, i, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		arm = bi::arenadirget (0.0f, i, qk::AR_DF_ARMOUR);
 		// if(arm > 0 && VR_ARENA_ArmsHumanoid(kind))
 		t0 = arm > 0.0f;
 		if (QI (t0))
@@ -649,7 +649,7 @@ float VR_ARENA_DirCadence (float xAlive)
 	if (boss || (surge > 0.0f))
 	{
 		// float warn = AR_BOSS_WARN;
-		warn = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		warn = qk::AR_BOSS_WARN;
 		// if(!boss) { warn = arenadirget(1, 0, AR_DW_WARN); }
 		if (!QI (boss))
 		{
@@ -660,7 +660,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		{
 			I (OFS_RETURN) = qc::VR_ARENA_BossName (G->ar_wave).id ();
 			F (OFS_PARM0) = bi::sprintf (qstr::a_boss_is_coming_nl_nl, F (OFS_RETURN)).bits ();
-			F (OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			F (OFS_PARM1) = qk::AR_BOSS_WARN;
 			QCPP_CALL (695585, 2, game::entry<qc::VR_ARENA_ShowAll>);
 			// else
 			// float ambush = (arenadirget(1, 0, AR_DW_AMBUSH) != 0);

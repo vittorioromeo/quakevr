@@ -16,9 +16,7 @@ struct qgv_vr_quoth
 	game::Str mapname; // 34
 	int _35[5];
 	float total_monsters; // 40
-	int _41[592];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _41[641];
 	game::Ent activator; // 682
 	int _683[24142];
 	int ad_MODEL_EMPTY; // 24825

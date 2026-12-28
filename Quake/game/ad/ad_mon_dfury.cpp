@@ -590,7 +590,7 @@ static void ad_dfury_lunge1_act (Ent self)
 	// self.jump_flag = time + ad_MONAI_JUMPFURYTIME;
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPFURYTIME);
 	// ad_dfury_grunt_sound(ad_DFURY_SOUND_JUMP);
-	qc::ad_dfury_grunt_sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::ad_dfury_grunt_sound (self, qk::ad_DFURY_SOUND_JUMP);
 	// };
 }
 
@@ -1166,7 +1166,7 @@ void ad_dfury_grunt_sound (Ent self, float ad_soundtype)
 		return;
 	}
 	// else if (ad_soundtype == ad_DFURY_SOUND_JUMP)
-	if (ad_soundtype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (ad_soundtype == qk::ad_DFURY_SOUND_JUMP)
 	{
 		// sound (self, ad_CHAN_WEAPON, "dknight/dfury_leap.wav", 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_WEAPON, qstr::dknight_dfury_leap_wav, 1.0f, qk::ATTN_NORM);

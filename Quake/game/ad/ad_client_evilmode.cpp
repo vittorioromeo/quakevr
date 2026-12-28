@@ -288,7 +288,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 		{
 			// (world.ad_player_health_z & ad_HP_NIGHTMARE && ad_skill >= ad_SKILL_NIGHTMARE) ) {
 			t1 = (float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_NIGHTMARE);
-			t1 = t1 && (G->ad_skill >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t1 = t1 && (G->ad_skill >= qk::ad_SKILL_NIGHTMARE);
 		}
 		if (t0 || t1)
 		{

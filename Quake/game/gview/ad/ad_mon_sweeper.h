@@ -17,9 +17,7 @@ struct qgv_ad_ad_mon_sweeper
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23264];
+	int _74[23824];
 	float ad_skill; // 23898
 	int _23899[112];
 	float ad_enemy_vis; // 24011

@@ -11,9 +11,7 @@ struct qgv_ad_ad_sounds
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[24190];
+	int _32[24792];
 	int ad_SOUND_EMPTY; // 24824
 };
 

@@ -182,7 +182,7 @@ float VR_AGDD_Kind (float c)
 	{
 		if (c == 4.0f)
 		{
-			ternary_77504 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary_77504 = 3.0f;
 		}
 		else
 		{

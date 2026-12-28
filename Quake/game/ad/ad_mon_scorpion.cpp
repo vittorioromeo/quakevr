@@ -830,7 +830,7 @@ void ad_setup_scorpion ()
 	// self.yaw_speed = 30;    // Very fast turning (def=20)
 	self.set (&qfields::yaw_speed, 30.0f);
 	// self.ad_steptype = ad_FS_TYPELIGHT;
-	self.set (&qfields::ad_steptype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPELIGHT);
 	// self.ad_pain_longanim = ad_FALSE;   // No long pain animation
 	self.set (&qfields::ad_pain_longanim, 0.0f);
 	// self.ad_blockudeath = ad_TRUE;   // No humanoid death sound

@@ -229,7 +229,7 @@ void misc_sacrifice (Ent self)
 	// self.health = 100;
 	self.set (&qfields::health, 100.0f);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// if(self.spawnflags & 1) // cannot be killed
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{

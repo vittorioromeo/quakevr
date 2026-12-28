@@ -639,11 +639,7 @@ void ad_func_togglewall_touch ()
 	// self.ad_attack_finished = (time + self.wait);
 	game::self ().set (&qfields::ad_attack_finished, G->time + E (G->self)->wait);
 	// sound(other, ad_CHAN_ITEM, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound (G->other,
-	           G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-	           game::Str (QI (E (G->self)->noise2.bits ())),
-	           E (G->self)->volume,
-	           qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, game::Str (QI (E (G->self)->noise2.bits ())), E (G->self)->volume, qk::ATTN_NORM);
 	// if (self.dmg > 0) ad_T_Damage(other, self, self, self.dmg, ad_DAMARMOR);
 	if (E (G->self)->dmg > 0.0f)
 	{
@@ -1814,7 +1810,7 @@ void ad_func_skill_touch ()
 				qc::sprint (G->other, qstr::hard);
 				// else if (self.style == ad_SKILL_NIGHTMARE) sprint(other,"NIGHTMARE");
 			}
-			else if (self->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			else if (self->style == qk::ad_SKILL_NIGHTMARE)
 			{
 				qc::sprint (G->other, qstr::nightmare);
 				// else sprint(other,"EVIL");

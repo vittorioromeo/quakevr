@@ -11,9 +11,7 @@ struct qgv_vr_teeth
 	game::Ent self; // 28
 	game::Ent other; // 29
 	game::Ent world; // 30
-	int _31[602];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2362];
+	int _31[2965];
 	float cvarh_vr_melee_speed; // 2996
 	int _2997[606];
 	float cvarh_vr_teeth; // 3603

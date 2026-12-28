@@ -468,7 +468,7 @@ static void mummy_paine12_act (Ent self)
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// if(!walkmove(0, 0))
 	t0 = QI (bi::walkmove (0.0f, 0.0f));
 	if (!t0)
@@ -649,7 +649,7 @@ void monster_mummy (Ent self)
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/mummy.mdl");

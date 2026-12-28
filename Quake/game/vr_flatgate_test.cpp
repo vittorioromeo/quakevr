@@ -190,7 +190,7 @@ void VR_FGT_Walk (game::Ent p)
 		// vector lk = VR_FGT_Look(vr_fgt_case);
 		lk = qc::VR_FGT_Look (G->vr_fgt_case);
 		// if(p.movetype != MOVETYPE_WALK || !(p.flags & FL_ONGROUND) || fabs(p.v_angle_x - lk_x) > 0.5)
-		t0 = E (p)->movetype != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t0 = E (p)->movetype != qk::MOVETYPE_WALK;
 		if (!QI (t0))
 		{
 			t9 = !(float)((int)E (p)->flags & (int)qk::FL_ONGROUND);

@@ -15,9 +15,7 @@ struct qgv_ad_ad_misc_camera
 	int _32[3];
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[596];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23261];
+	int _37[23858];
 	game::Ent ad_activator; // 23895
 	int _23896[4];
 	float ad_developer; // 23900

@@ -22,9 +22,7 @@ struct qgv_weapons_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _79[601];
 	game::Str string_null; // 680
 	int _681[52];
 	float vr_tracer_hand; // 733

@@ -2703,7 +2703,7 @@ void ad_trig_explode_fire ()
 				// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 				qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 				// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-				qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_y);

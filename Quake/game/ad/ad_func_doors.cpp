@@ -496,7 +496,7 @@ void ad_func_door_go_down (Ent self)
 		self.set (&qfields::health, self->max_health);
 	}
 	// self.state = ad_STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise2, self->volume, qk::ATTN_NORM);
 	// ad_SUB_CalcMove (self.pos1, self.yaw_speed, ad_func_door_hit_bottom);
@@ -604,7 +604,7 @@ void ad_func_door_fire ()
 		do
 		{
 			frame.loop ();
-			if (E (G->self)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (E (G->self)->state != qk::STATE_DOWN)
 			{
 				qc::ad_func_door_go_down (game::self ());
 			}
@@ -629,7 +629,7 @@ void ad_func_door_fire ()
 		if (E (G->other)->state == 0.0f)
 		{
 			// if (self.state == ad_STATE_DOWN || self.state == ad_STATE_BOTTOM) return;
-			t0 = E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t0 = E (G->self)->state == qk::STATE_DOWN;
 			if (!QI (t0))
 			{
 				t1 = E (G->self)->state == qk::STATE_BOTTOM;
@@ -1157,7 +1157,7 @@ void ad_func_door_blocked ()
 	if (E (G->self)->wait != -1.0f)
 	{
 		// if (self.state == ad_STATE_DOWN) ad_func_door_go_up ();
-		if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (E (G->self)->state == qk::STATE_DOWN)
 		{
 			qc::ad_func_door_go_up ();
 			// };

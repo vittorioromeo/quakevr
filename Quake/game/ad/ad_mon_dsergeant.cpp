@@ -406,7 +406,7 @@ void ad_CheckForSergeantCharge (Ent self)
 	if (QI (t0))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
 		// self.think = self.ad_th_melee;
 		self.set (&qfields::think, self->ad_th_melee);
 		// };
@@ -620,7 +620,7 @@ static void ad_dsergeant_watk5_act (Ent self)
 	// void() ad_dsergeant_watk5 =[ $w_attack5, ad_dsergeant_watk6 ] {ad_ai_charge(0);
 	qc::ad_ai_charge (self, 0.0f);
 	// ad_dsergeant_grunt_sound(ad_DSERG_SOUND_RUNSWING);};
-	qc::ad_dsergeant_grunt_sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::ad_dsergeant_grunt_sound (self, qk::ad_DSERG_SOUND_RUNSWING);
 }
 
 // ad/ad_mon_dsergeant.qc:347
@@ -642,7 +642,7 @@ static void ad_dsergeant_watk14_act (Ent self)
 	// void() ad_dsergeant_watk14=[ $w_attack14,ad_dsergeant_watk15] {ad_ai_charge(0);
 	qc::ad_ai_charge (self, 0.0f);
 	// ad_dsergeant_grunt_sound(ad_DSERG_SOUND_RUNSWING);};
-	qc::ad_dsergeant_grunt_sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::ad_dsergeant_grunt_sound (self, qk::ad_DSERG_SOUND_RUNSWING);
 }
 
 // ad/ad_mon_dsergeant.qc:359

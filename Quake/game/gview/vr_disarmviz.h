@@ -12,9 +12,7 @@ struct qgv_vr_disarmviz
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[965];
+	int _32[1567];
 	float cvarh_vr_agrunt_disarm; // 1599
 	int _1600[5];
 	float cvarh_vr_agrunt_disarm_yank; // 1605

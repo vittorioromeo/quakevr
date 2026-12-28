@@ -22,9 +22,7 @@ struct qgv_vr_smallgibs_test
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[556];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[92];
+	int _77[649];
 	float vr_pellet_damage; // 726
 	int _727[1314];
 	float cvarh_vr_carry_throw_mult; // 2041

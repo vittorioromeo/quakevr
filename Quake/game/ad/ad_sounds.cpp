@@ -178,7 +178,7 @@ void ad_ambient_comp_hum (Ent self)
 	// self.volume = 1;
 	self.set (&qfields::volume, 1.0f);
 	// self.speed = ad_ATTN_STATIC;
-	self.set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::speed, qk::ATTN_STATIC);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup (self);
 	// };
@@ -196,7 +196,7 @@ void ad_ambient_drip (Ent self)
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	self.set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::speed, qk::ATTN_STATIC);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup (self);
 	// };
@@ -214,7 +214,7 @@ void ad_ambient_drone (Ent self)
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	self.set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::speed, qk::ATTN_STATIC);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup (self);
 	// };
@@ -232,7 +232,7 @@ void ad_ambient_flouro_buzz (Ent self)
 	// self.volume = 1;
 	self.set (&qfields::volume, 1.0f);
 	// self.speed = ad_ATTN_STATIC;
-	self.set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::speed, qk::ATTN_STATIC);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup (self);
 	// };
@@ -250,7 +250,7 @@ void ad_ambient_light_buzz (Ent self)
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	self.set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::speed, qk::ATTN_STATIC);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup (self);
 	// };
@@ -268,7 +268,7 @@ void ad_ambient_hum1 (Ent self)
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	self.set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::speed, qk::ATTN_STATIC);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup (self);
 	// };
@@ -286,7 +286,7 @@ void ad_ambient_suck_wind (Ent self)
 	// self.volume = 1;
 	self.set (&qfields::volume, 1.0f);
 	// self.speed = ad_ATTN_STATIC;
-	self.set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::speed, qk::ATTN_STATIC);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup (self);
 	// };
@@ -304,7 +304,7 @@ void ad_ambient_swamp1 (Ent self)
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	self.set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::speed, qk::ATTN_STATIC);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup (self);
 	// };
@@ -322,7 +322,7 @@ void ad_ambient_swamp2 (Ent self)
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	self.set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::speed, qk::ATTN_STATIC);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup (self);
 	// };
@@ -340,7 +340,7 @@ void ad_ambient_thunder (Ent self)
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	self.set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::speed, qk::ATTN_STATIC);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup (self);
 	// };
@@ -718,7 +718,7 @@ void ad_ambient_custom_sound ()
             // else if (self.speed == 3) self.speed = ad_ATTN_STATIC;
 				break;
 			case 3:
-				game::self ().set (&qfields::speed, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::speed, 3.0f);
             // else if (self.speed == 4) self.speed = ad_ATTN_QUIET;
 				break;
 			case 4:

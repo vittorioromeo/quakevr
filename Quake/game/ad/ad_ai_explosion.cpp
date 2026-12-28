@@ -129,7 +129,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 			// else if (ad_sprite_type == ad_EXPLODE_BIG) {
 		}
 	}
-	else if (ad_sprite_type == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (ad_sprite_type == qk::ad_EXPLODE_BIG)
 	{
 		// if (ad_ext_dppart)
 		if (G->ad_ext_dppart != 0.0f)

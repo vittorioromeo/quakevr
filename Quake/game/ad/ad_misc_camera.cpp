@@ -306,11 +306,11 @@ void ad_misc_camera_bezier_debug (Ent self)
 	// self.ad_attachment3 = find(world, targetname, self.target);
 	self.set (&qfields::ad_attachment3, bi::find (G->world, fld::targetname, self->target));
 	// ad_spawn_marker(self.origin, ad_SPNMARK_RED);
-	qc::ad_spawn_marker (self->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_RED);
 	// ad_spawn_marker(self.ad_attachment2.origin, ad_SPNMARK_GREEN);
 	qc::ad_spawn_marker (E (self->ad_attachment2)->origin, qk::ad_SPNMARK_GREEN);
 	// ad_spawn_marker(self.ad_attachment3.origin, ad_SPNMARK_RED);
-	qc::ad_spawn_marker (E (self->ad_attachment3)->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::ad_spawn_marker (E (self->ad_attachment3)->origin, qk::ad_SPNMARK_RED);
 	// self.cnt = 0.1;
 	self.set (&qfields::cnt, 0.100000001f);
 	// while (self.cnt < 1) {
@@ -408,7 +408,7 @@ void ad_camera_controller_think ()
 					if (QF (t0) && QF (t1))
 					{
 						// ad_spawn_marker(self.ad_attachment.origin, ad_SPNMARK_RED);
-						qc::ad_spawn_marker (E (self->ad_attachment)->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+						qc::ad_spawn_marker (E (self->ad_attachment)->origin, qk::ad_SPNMARK_RED);
 					}
 					// if (self.ad_attachment.ad_classtype == ad_CT_MISCTELEPORT) {
 					if (E (self->ad_attachment)->ad_classtype == qk::ad_CT_MISCTELEPORT)
@@ -441,7 +441,7 @@ void ad_camera_controller_think ()
 				if (QF (t0) && QF (t1))
 				{
 					// ad_spawn_marker(self.ad_attachment2.origin, ad_SPNMARK_RED);
-					qc::ad_spawn_marker (E (self->ad_attachment2)->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					qc::ad_spawn_marker (E (self->ad_attachment2)->origin, qk::ad_SPNMARK_RED);
 				}
 				// if (self.ad_attachment2.ad_classtype == ad_CT_MISCTELEPORT) {
 				if (E (self->ad_attachment2)->ad_classtype == qk::ad_CT_MISCTELEPORT)
@@ -706,9 +706,9 @@ void ad_camera_controller_think ()
 			// setsize (ad_cam_client, ad_cam_client.ad_bbmins, ad_cam_client.ad_bbmaxs);
 			bi::setsize (G->ad_cam_client, E (G->ad_cam_client)->ad_bbmins, E (G->ad_cam_client)->ad_bbmaxs);
 			// ad_cam_client.solid = ad_SOLID_SLIDEBOX;
-			G->ad_cam_client.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			G->ad_cam_client.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 			// ad_cam_client.movetype = ad_MOVETYPE_WALK;
-			G->ad_cam_client.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			G->ad_cam_client.set (&qfields::movetype, qk::MOVETYPE_WALK);
 			// if (self.ad_attachment2) {
 			if (self->ad_attachment2)
 			{

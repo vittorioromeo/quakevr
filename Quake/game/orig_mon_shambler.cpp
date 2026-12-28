@@ -795,7 +795,7 @@ void monster_shambler (Ent self)
 		return;
 	}
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/shambler.mdl");

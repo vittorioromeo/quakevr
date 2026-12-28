@@ -14,9 +14,7 @@ struct qgv_vr_dmgcredit_test
 	float time; // 31
 	int _32[38];
 	float trace_fraction; // 70
-	int _71[562];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[796];
+	int _71[1359];
 	float cvarh_developer; // 1430
 	int _1431[844];
 	float cvarh_vr_dmgcredit_test; // 2275

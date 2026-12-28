@@ -28,9 +28,7 @@ struct qgv_vr_mg3_test
 	float parm54; // 133
 	float parm55; // 134
 	float parm56; // 135
-	int _136[497];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _136[544];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

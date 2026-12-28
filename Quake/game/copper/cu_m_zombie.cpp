@@ -288,7 +288,7 @@ static void cu_zombie_cruc1_act (Ent self)
 	if (qbi::random () < 0.100000001f && !(float)((int)self->cu_customflags & (int)qk::cu_CFL_RETURNED))
 	{
 		// sound (self, cu_CHAN_VOICE, "zombie/idle_w2.wav", 1, cu_ATTN_STATIC);}
-		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_idle_w2_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_idle_w2_wav, 1.0f, qk::ATTN_STATIC);
 	}
 }
 
@@ -663,7 +663,7 @@ void cu_zombie_try_stand (Ent self, game::Fn cu_giveup)
 		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// self.solid = cu_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// if (!walkmove (0, 0))
@@ -921,7 +921,7 @@ void cu_zombie_return ()
 	// self.cu_cnt += 1;
 	game::self ().set (&qfields::cu_cnt, E (G->self)->cu_cnt + 1.0f);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setorigin(self,self.origin + '0 0 25');
 	bi::setorigin (G->self, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 25.0f));
 	// setsize (self, '-16 -16 -24', '16 16 40');
@@ -1030,7 +1030,7 @@ void cu_monster_zombie_spawn ()
 	// self.cu_type = "zombie";
 	game::self ().set (&qfields::cu_type, qstr::zombie);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/zombie.mdl");
 	bi::setmodel (G->self, qstr::progs_zombie_mdl);
 	// if (self.deathtype == cu_string_null)

@@ -9,9 +9,7 @@ struct qgv_vr_humrepl
 {
 	int _0[28];
 	game::Ent self; // 28
-	int _29[604];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[919];
+	int _29[1524];
 	float cvarh_vr_agknight; // 1553
 	int _1554[156];
 	float cvarh_vr_agrunt_repl; // 1710

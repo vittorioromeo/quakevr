@@ -132,7 +132,7 @@ void VR_Cheat_HealthArmor (Ent self)
 	// VR_ItemUtil_EntDelItem(self, IID_ARMOR2);
 	qc::VR_ItemUtil_EntDelItem (self, qk::IID_ARMOR2);
 	// VR_ItemUtil_EntAddItem(self, IID_ARMOR3);
-	qc::VR_ItemUtil_EntAddItem (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntAddItem (self, qk::IID_ARMOR3);
 	// sprint(self, "Full health and red armour\n");
 	qc::sprint (self, qstr::full_health_and_red_armour_nl);
 	// };

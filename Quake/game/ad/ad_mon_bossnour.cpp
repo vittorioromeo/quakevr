@@ -299,7 +299,7 @@ float ad_nour_WaveCheck ()
 		// ad_nour_WaveSetupHP();
 		qc::ad_nour_WaveSetupHP (self);
 		// self.style = ad_NOUR_PHASE3; // Summon mode
-		self.set (&qfields::style, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::style, qk::ad_NOUR_PHASE3);
 		// return ad_TRUE;
 		return 1.0f;
 	}
@@ -363,7 +363,7 @@ void ad_NourCheckAttack (Ent self)
 	if (self->ad_enemydist < qk::ad_MONAI_MELEENOUR)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
 		// return;
 		return;
 	}
@@ -386,7 +386,7 @@ void ad_NourCheckAttack (Ent self)
 			t0 = QI (QF (t0) + qbi::random ());
 			self.set (&qfields::ad_attack_finished, QF (t0));
 			// self.ad_attack_state = ad_AS_MELEE;
-			self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, qk::AS_MELEE);
 			// return;
 			return;
 		}
@@ -1632,8 +1632,7 @@ void ad_nour_awake ()
 		return;
 	}
 	// ad_spawn_marker(self.ad_movelast.origin+'0 0 8', ad_SPNMARK_RED);
-	qc::ad_spawn_marker (E (E (G->self)->ad_movelast)->origin + glm::vec3 (0.0f, 0.0f, 8.0f),
-	                     G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::ad_spawn_marker (E (E (G->self)->ad_movelast)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), qk::ad_SPNMARK_RED);
 	// if (self.ad_message2 == "") {
 	if (QCPP_SEQ (E (G->self)->ad_message2, qstr::empty))
 	{
@@ -1689,7 +1688,7 @@ void ad_nour_awake ()
 			// self.solid = ad_SOLID_SLIDEBOX;
 		}
 	}
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_FLY;    // Alway fly
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// setmodel(self, self.mdl);     // Setup model

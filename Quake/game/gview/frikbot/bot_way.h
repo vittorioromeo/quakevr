@@ -18,9 +18,7 @@ struct qgv_frikbot_bot_way
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[22928];
+	int _79[23483];
 	float max_clients; // 23562
 	int _23563[3];
 	float waypoint_mode; // 23566

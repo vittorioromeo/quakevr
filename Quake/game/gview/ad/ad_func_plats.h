@@ -10,9 +10,7 @@ struct qgv_ad_ad_func_plats
 	int _0[28];
 	game::Ent self; // 28
 	game::Ent other; // 29
-	int _30[603];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[24190];
+	int _30[24794];
 	int ad_SOUND_EMPTY; // 24824
 };
 

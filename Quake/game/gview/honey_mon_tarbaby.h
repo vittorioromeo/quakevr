@@ -11,9 +11,7 @@ struct qgv_honey_mon_tarbaby
 	game::Ent self; // 28
 	int _29[11];
 	float total_monsters; // 40
-	int _41[592];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[19122];
+	int _41[19715];
 	game::Fn tbaby_stand1; // 19756
 };
 

@@ -446,7 +446,7 @@ void ad_rotate_entity_think (Ent self)
 		ad_t = ad_t * self->count;
 		// else if ( self.state == ad_RSTATE_SLOWINGDOWN ) {
 	}
-	else if (self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (self->state == qk::ad_RSTATE_SLOWINGDOWN)
 	{
 		// self.count = self.count - self.cnt * ad_t;
 		t0 = self->count - (self->cnt * ad_t);
@@ -498,7 +498,7 @@ void ad_rotate_entity_use (Ent self)
 			// self.count = 1;
 			self.set (&qfields::count, 1.0f);
 			// self.state = ad_RSTATE_SLOWINGDOWN;
-			self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::state, qk::ad_RSTATE_SLOWINGDOWN);
 			// else {
 			return;
 		}
@@ -542,7 +542,7 @@ void ad_rotate_entity_use (Ent self)
 			return;
 		}
 		// self.state = ad_RSTATE_SLOWINGDOWN;
-		self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::state, qk::ad_RSTATE_SLOWINGDOWN);
 		// };
 		return;
 	}
@@ -1002,7 +1002,7 @@ void ad_rotate_train_find (Ent self)
 	const FnFrame frame (fnum::ad_rotate_train_find);
 	int ad_targ;
 	// self.state = ad_RSTATE_FIND;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::ad_RSTATE_FIND);
 	// ad_LinkRotateTargets();
 	qc::ad_LinkRotateTargets (self);
 	// ad_targ = find ( world, targetname, self.path);
@@ -1137,7 +1137,7 @@ void ad_func_rotate_train (Ent self)
 	// self.ad_think1 = ad_rotate_train_find;
 	self.set (&qfields::ad_think1, game::Fn (fnum::ad_rotate_train_find));
 	// self.state = ad_RSTATE_FIND;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::ad_RSTATE_FIND);
 	// self.ad_duration = 1;        // 1 / duration
 	self.set (&qfields::ad_duration, 1.0f);
 	// self.cnt = 0.1;           // start time

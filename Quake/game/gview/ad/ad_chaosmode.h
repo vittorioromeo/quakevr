@@ -14,9 +14,7 @@ struct qgv_ad_ad_chaosmode
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23263];
+	int _36[23861];
 	float ad_framecount; // 23897
 	float ad_skill; // 23898
 	int _23899[1105];

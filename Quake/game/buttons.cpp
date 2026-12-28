@@ -374,7 +374,7 @@ void button_return (Ent self)
 	// particle2(porg, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 64);
 	bi::particle2 (porg, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 64.0f);
 	// self.state = STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// SUB_CalcMove (self.pos1, self.speed, button_done);
 	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::button_done));
 	// self.frame = 0;            // use normal textures
@@ -631,7 +631,7 @@ void button_fire (Ent self)
 	if (t0 && self->items)
 	{
 		// sound(self, CHAN_ITEM, self.noise4, 1, ATTN_NORM);
-		qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise4, 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_ITEM, self->noise4, 1.0f, qk::ATTN_NORM);
 		// if(MGH_Active()) MGH_horde_key_spend(self.items);
 		t0 = qc::MGH_Active () != 0.0f;
 		if (QI (t0))

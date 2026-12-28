@@ -260,7 +260,7 @@ void bot_dodge_stuff (Ent self)
 	int foe;
 	glm::vec3 v, v0;
 	// if(waypoint_mode > WM_LOADED)
-	if (G->waypoint_mode > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->waypoint_mode > qk::WM_LOADED)
 	{
 		// return;
 		return;
@@ -1180,7 +1180,7 @@ float bot_blow_coming (Ent self, Ent a)
 	t2 = (t2 && t6) && qc::VR_Parry_MeleeMonster (a);
 	if (QI (t2))
 	{
-		t6 = E (a)->attack_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t6 = E (a)->attack_state == qk::AS_MELEE;
 	}
 	return t2 && t6;
 }

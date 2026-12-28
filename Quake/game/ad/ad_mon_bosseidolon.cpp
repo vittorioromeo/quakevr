@@ -341,7 +341,7 @@ void ad_EidolonCheckAttack ()
 		// if (ad_enemy_vis) self.ad_attack_state = ad_AS_MELEE;
 		if (G->ad_enemy_vis != 0.0f)
 		{
-			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
 			// return;
 			return;
 		}
@@ -364,7 +364,7 @@ void ad_EidolonCheckAttack ()
 	if (E (G->self)->ad_enemydist < qk::ad_MONAI_CLOSEEIDO)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
 		// return;
 		return;
 	}
@@ -386,7 +386,7 @@ void ad_EidolonCheckAttack ()
 			t0 = t0 + qbi::random ();
 			game::self ().set (&qfields::ad_attack_finished, t0);
 			// self.ad_attack_state = ad_AS_MELEE;
-			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
 			// return;
 			return;
 		}
@@ -1616,7 +1616,7 @@ void ad_eidolon_start (Ent self)
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
 	self.set (&qfields::flags, qk::FL_MONSTER);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, self.mdl);     // Setup model
@@ -1714,7 +1714,7 @@ void ad_eidolon_start (Ent self)
 	// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self->ad_movelast, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// ad_spawn_marker(self.ad_movelast.origin+'0 0 8', ad_SPNMARK_RED);
-	qc::ad_spawn_marker (E (self->ad_movelast)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::ad_spawn_marker (E (self->ad_movelast)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), qk::ad_SPNMARK_RED);
 	// if (self.ad_tetherrange < 32) self.ad_tetherrange = ad_MONAI_MAXEIDO;
 	if (self->ad_tetherrange < 32.0f)
 	{

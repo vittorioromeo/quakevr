@@ -259,7 +259,7 @@ void VR_AGAIT_Setup (float c)
 	else if (c <= 19.0f)
 	{
 		// vr_agait_kind = VR_AGAIT_BACK;
-		G->vr_agait_kind = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		G->vr_agait_kind = qk::VR_AGAIT_BACK;
 		// vr_agait_wid = WID_NAILGUN;
 		G->vr_agait_wid = 6.0f;
 		// if(c == 17) { vr_agait_name = "retreat 1"; }
@@ -525,7 +525,7 @@ void VR_AGAIT_Begin ()
 			}
 			else
 			{
-				if (G->vr_agait_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+				if (G->vr_agait_kind == qk::VR_AGAIT_BACK)
 				{
 					ternary_77504 = 150.0f;
 				}
@@ -770,7 +770,7 @@ void VR_AGAIT_Frame ()
 		done = done || (t >= 8.0f);
 		// else if(vr_agait_kind == VR_AGAIT_BACK) { done = (done || (t >= 5)); }
 	}
-	else if (G->vr_agait_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (G->vr_agait_kind == qk::VR_AGAIT_BACK)
 	{
 		done = done || (t >= 5.0f);
 		// else { done = (done || vr_agait_went || (t >= 4)); }
@@ -914,7 +914,7 @@ void VR_AGAIT_Frame ()
 		}
 		// else if(vr_agait_kind == VR_AGAIT_BACK)
 	}
-	else if (G->vr_agait_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (G->vr_agait_kind == qk::VR_AGAIT_BACK)
 	{
 		// float backs = vr_ag_range_backs - vr_agait_backs0;
 		backs = G->vr_ag_range_backs - G->vr_agait_backs0;

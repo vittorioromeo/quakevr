@@ -429,7 +429,7 @@ void cu_key_touch ()
 		return;
 	}
 	// sound (other, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = cu_SOLID_NOT;
@@ -636,7 +636,7 @@ void cu_sigil_touch ()
 	// centerprint (other, self.message);
 	qc::centerprint (G->other, self->message);
 	// sound (other, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// }

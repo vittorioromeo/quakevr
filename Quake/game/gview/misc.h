@@ -17,9 +17,7 @@ struct qgv_misc
 	float deathmatch; // 35
 	int _36[2];
 	float serverflags; // 38
-	int _39[594];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _39[646];
 	float skill; // 685
 	int _686[1811];
 	float cvarh_vr_explobox_impact; // 2497

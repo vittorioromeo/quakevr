@@ -173,7 +173,7 @@ void ad_gargoylewings (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gargoylewings);
 	// { sound(self, ad_CHAN_ITEM, "gargoyle/wings1.wav", 1, ad_ATTN_IDLE); };
-	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::gargoyle_wings1_wav, 1.0f, qk::ATTN_IDLE);
+	qc::sound (self, qk::CHAN_ITEM, qstr::gargoyle_wings1_wav, 1.0f, qk::ATTN_IDLE);
 }
 
 // ad/ad_mon_gargoyle.qc:81
@@ -553,7 +553,7 @@ void ad_garg_die ()
 		return;
 	}
 	// sound (self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// if (self.spawnflags & ad_MON_GARGOYLE_PERCH) self.ad_gibondeath = ad_TRUE;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GARGOYLE_PERCH) != 0.0f)
 	{
@@ -597,7 +597,7 @@ void ad_garg_die ()
 			}
 			else
 			{
-				game::self ().set (&qfields::lip, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::lip, qk::ad_EXPLODE_BIG);
 				// ad_SpawnExplosion(self.lip, self.oldorigin, ad_SOUND_REXP3);
 			}
 			qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->oldorigin, Str (G->ad_SOUND_REXP3));

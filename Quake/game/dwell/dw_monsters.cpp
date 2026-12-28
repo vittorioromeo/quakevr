@@ -300,7 +300,7 @@ void dw_kami_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_run);
 	// void() dw_kami_run = { DW_Seq(0, 10, DW_AI_RUN, 28, dw_kami_runev, __NULL__); };
-	qc::DW_Seq (0.0f, 10.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 28.0f, game::Fn (fnum::dw_kami_runev), game::Fn (QI (0.0f)));
+	qc::DW_Seq (0.0f, 10.0f, qk::DW_AI_RUN, 28.0f, game::Fn (fnum::dw_kami_runev), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:78
@@ -401,7 +401,7 @@ void dw_monster_kamikaze ()
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/e1/mon_kami.mdl");
@@ -464,7 +464,7 @@ void dw_brute_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_brute_run);
 	// void() dw_brute_run = { DW_Seq(99, 108, DW_AI_RUN, 9, __NULL__, __NULL__); };
-	qc::DW_Seq (99.0f, 108.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 9.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
+	qc::DW_Seq (99.0f, 108.0f, qk::DW_AI_RUN, 9.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:133
@@ -978,7 +978,7 @@ void dw_monster_brute ()
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/e2/mon_brute.mdl");
@@ -1016,7 +1016,7 @@ void dw_exca_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_run);
 	// void() dw_exca_run = { DW_Seq(6, 25, DW_AI_RUN, 16, __NULL__, __NULL__); };
-	qc::DW_Seq (6.0f, 25.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 16.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
+	qc::DW_Seq (6.0f, 25.0f, qk::DW_AI_RUN, 16.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:294
@@ -1292,7 +1292,7 @@ void dw_monster_excavator ()
 	// self.classname = "monster_excavator";
 	self.set (&qfields::classname, qstr::monster_excavator);
 	// self.dw_mon = DW_MON_CONSTRUCT;
-	self.set (&qfields::dw_mon, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::dw_mon, qk::DW_MON_CONSTRUCT);
 	// self.health = 600;
 	self.set (&qfields::health, 600.0f);
 	// self.yaw_speed = 30;
@@ -1314,7 +1314,7 @@ void dw_monster_excavator ()
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/e2/mon_excavator.mdl");

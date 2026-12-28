@@ -73,7 +73,7 @@ void MOTD_ (Ent self)
 		// self.motd_count = self.motd_count + 1;
 		self.set (&qfields::motd_count, self->motd_count + 1.0f);
 		// if(teamplay == TEAM_DMATCH_TAG)
-		if (G->teamplay == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (G->teamplay == qk::TEAM_DMATCH_TAG)
 		{
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nDeathmatch Tag!\n");
 			qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of);

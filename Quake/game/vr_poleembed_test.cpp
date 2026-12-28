@@ -218,7 +218,7 @@ void VR_PE_PoleCheck (Str xState)
 	t0 = t0 && (d <= qk::VR_PE_DIST);
 	t0 = t0 && (r >= 0.0f);
 	t0 = t0 && (r <= qk::VR_PE_TURN);
-	t0 = t0 && (f >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 && (f >= qk::VR_PE_FINGERS);
 	// vr_pe_name, xState, d, r, f, n));
 	bi::sprintf (qstr::s_s_the_other_hand_round, G->vr_pe_name, xState, d, r, f, n);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1078,7 +1078,7 @@ void VR_VS_Frame ()
 		}
 		else
 		{
-			t0 = slid >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_ && bi::weaponanygrip (Ent (p), off) != 0.0f;
+			t0 = slid >= qk::VR_VS_SLID && bi::weaponanygrip (Ent (p), off) != 0.0f;
 			// sprintf("vr_pole_grip_fixed 0: the drawn hand slides along the pole with it (%.2f cm; holds %g)", slid, weaponanygrip(p, off)));
 			bi::sprintf (qstr::vr_pole_grip_fixed_0_the, slid, bi::weaponanygrip (Ent (p), off));
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));

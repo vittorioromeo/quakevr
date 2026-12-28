@@ -2442,7 +2442,7 @@ void VR_STT2_Frame ()
 			t0 = t0 && t1;
 			if (QI (t0))
 			{
-				t1 = E (m)->stl_phase != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				t1 = E (m)->stl_phase != qk::STL_SEARCH;
 			}
 			if ((t0 && t1) && E (m)->stl_state == qk::STL_ALERT)
 			{

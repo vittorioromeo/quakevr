@@ -387,7 +387,7 @@ void ad_ai_run (float ad_dist)
 		return;
 	}
 	// else if (self.ad_attack_state == ad_AS_MELEE) {
-	if (E (G->self)->ad_attack_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->ad_attack_state == qk::AS_MELEE)
 	{
 		// ad_ai_run_melee (); return;
 		qc::ad_ai_run_melee ();

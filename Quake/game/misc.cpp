@@ -339,7 +339,7 @@ void light_fluoro (Ent self)
 	}
 	bi::precache_sound (qstr::ambience_fl_hum1_wav);
 	// ambientsound(self.origin, "ambience/fl_hum1.wav", 0.5, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_fl_hum1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_fl_hum1_wav, 0.5f, qk::ATTN_STATIC);
 	// };
 }
 
@@ -363,7 +363,7 @@ void light_fluorospark (Ent self)
 	// precache_sound("ambience/buzz1.wav");
 	bi::precache_sound (qstr::ambience_buzz1_wav);
 	// ambientsound(self.origin, "ambience/buzz1.wav", 0.5, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_buzz1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_buzz1_wav, 0.5f, qk::ATTN_STATIC);
 	// };
 }
 
@@ -394,7 +394,7 @@ void FireAmbient (Ent self)
 	// precache_sound("ambience/fire1.wav");
 	bi::precache_sound (qstr::ambience_fire1_wav);
 	// ambientsound(self.origin, "ambience/fire1.wav", 0.5, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_fire1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_fire1_wav, 0.5f, qk::ATTN_STATIC);
 	// };
 }
 
@@ -636,7 +636,7 @@ void fire_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::fire_touch);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	// T_Damage(other, self, self, 20);
 	qc::T_Damage (G->other, G->self, G->self, 20.0f);
 	// remove(self);
@@ -664,7 +664,7 @@ void barrel_explode ()
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
@@ -1658,7 +1658,7 @@ void ambient_drone (Ent self)
 	// precache_sound("ambience/drone6.wav");
 	bi::precache_sound (qstr::ambience_drone6_wav);
 	// ambientsound(self.origin, "ambience/drone6.wav", 0.5, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_drone6_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_drone6_wav, 0.5f, qk::ATTN_STATIC);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// };
@@ -1674,7 +1674,7 @@ void ambient_flouro_buzz (Ent self)
 	// precache_sound("ambience/buzz1.wav");
 	bi::precache_sound (qstr::ambience_buzz1_wav);
 	// ambientsound(self.origin, "ambience/buzz1.wav", 1, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_buzz1_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_buzz1_wav, 1.0f, qk::ATTN_STATIC);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// };
@@ -1690,7 +1690,7 @@ void ambient_drip (Ent self)
 	// precache_sound("ambience/drip1.wav");
 	bi::precache_sound (qstr::ambience_drip1_wav);
 	// ambientsound(self.origin, "ambience/drip1.wav", 0.5, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_drip1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_drip1_wav, 0.5f, qk::ATTN_STATIC);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// };
@@ -1706,7 +1706,7 @@ void ambient_comp_hum (Ent self)
 	// precache_sound("ambience/comp1.wav");
 	bi::precache_sound (qstr::ambience_comp1_wav);
 	// ambientsound(self.origin, "ambience/comp1.wav", 1, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_comp1_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_comp1_wav, 1.0f, qk::ATTN_STATIC);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// };
@@ -1722,7 +1722,7 @@ void ambient_thunder (Ent self)
 	// precache_sound("ambience/thunder1.wav");
 	bi::precache_sound (qstr::ambience_thunder1_wav);
 	// ambientsound(self.origin, "ambience/thunder1.wav", 0.5, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_thunder1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_thunder1_wav, 0.5f, qk::ATTN_STATIC);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// };
@@ -1738,7 +1738,7 @@ void ambient_light_buzz (Ent self)
 	// precache_sound("ambience/fl_hum1.wav");
 	bi::precache_sound (qstr::ambience_fl_hum1_wav);
 	// ambientsound(self.origin, "ambience/fl_hum1.wav", 0.5, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_fl_hum1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_fl_hum1_wav, 0.5f, qk::ATTN_STATIC);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// };
@@ -1754,7 +1754,7 @@ void ambient_swamp1 (Ent self)
 	// precache_sound("ambience/swamp1.wav");
 	bi::precache_sound (qstr::ambience_swamp1_wav);
 	// ambientsound(self.origin, "ambience/swamp1.wav", 0.5, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_swamp1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_swamp1_wav, 0.5f, qk::ATTN_STATIC);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// };
@@ -1770,7 +1770,7 @@ void ambient_swamp2 (Ent self)
 	// precache_sound("ambience/swamp2.wav");
 	bi::precache_sound (qstr::ambience_swamp2_wav);
 	// ambientsound(self.origin, "ambience/swamp2.wav", 0.5, ATTN_STATIC);
-	bi::ambientsound (self->origin, qstr::ambience_swamp2_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_swamp2_wav, 0.5f, qk::ATTN_STATIC);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// };

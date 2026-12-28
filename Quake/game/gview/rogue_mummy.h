@@ -18,9 +18,7 @@ struct qgv_rogue_mummy
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2267];
+	int _68[2833];
 	float cvarh_vr_knockdown_chance_mummy; // 2901
 	int _2902[18683];
 	game::Fn mummy_die; // 21585

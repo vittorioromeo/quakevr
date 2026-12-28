@@ -22,9 +22,7 @@ struct qgv_vr_armedgrunt_pose
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[481];
+	int _79[1036];
 	glm::vec3 vr_agk_k_rp; // 1115
 	glm::vec3 vr_agk_k_rr; // 1118
 	glm::vec3 vr_agk_k_lp; // 1121

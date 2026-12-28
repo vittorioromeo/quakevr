@@ -242,14 +242,14 @@ void VR_PPT_Set (Ent p, float tier, float value)
 	// VR_ItemUtil_EntDelItem(p, IID_ARMOR2);
 	qc::VR_ItemUtil_EntDelItem (p, qk::IID_ARMOR2);
 	// VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
-	qc::VR_ItemUtil_EntDelItem (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem (p, qk::IID_ARMOR3);
 	// if(tier > 0)
 	if (tier > 0.0f)
 	{
 		// VR_ItemUtil_EntAddItem(p, tier == 3 ? IID_ARMOR3 : tier == 2 ? IID_ARMOR2 : IID_ARMOR1);
 		if (tier == 3.0f)
 		{
-			ternary_77505 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary_77505 = 3.0f;
 		}
 		else
 		{

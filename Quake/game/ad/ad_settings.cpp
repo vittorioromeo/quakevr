@@ -798,7 +798,7 @@ float ad_impulse_skill03only (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_skill03only);
 	// if (ad_skill < 0 || ad_skill > ad_SKILL_NIGHTMARE) {
-	if ((G->ad_skill < 0.0f) || (G->ad_skill > G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if ((G->ad_skill < 0.0f) || (G->ad_skill > qk::ad_SKILL_NIGHTMARE))
 	{
 		// sprint(self, "[Impulse ");
 		qc::sprint (self, qstr::impulse);

@@ -816,7 +816,7 @@ float cu_DemonCheckAttack (Ent self)
 	if (QI (t0))
 	{
 		// self.cu_attack_state = cu_AS_MELEE;
-		self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::cu_attack_state, qk::AS_MELEE);
 		// return cu_TRUE;
 		return 1.0f;
 	}
@@ -845,7 +845,7 @@ void cu_monster_demon_spawn ()
 	// self.classname = "monster_demon1";
 	game::self ().set (&qfields::classname, qstr::monster_demon1);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/demon.mdl");
 	bi::setmodel (G->self, qstr::progs_demon_mdl);
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');

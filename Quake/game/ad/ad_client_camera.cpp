@@ -172,7 +172,7 @@ void ad_FinishIntermissionCamera ()
 	// ad_intermission_running = ad_intermission_running + 1;
 	G->ad_intermission_running = G->ad_intermission_running + 1.0f;
 	// if (ad_intermission_running == ad_INTERMISSION_RUNE) {
-	if (G->ad_intermission_running == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->ad_intermission_running == qk::ad_INTERMISSION_RUNE)
 	{
 		// if (world.model == "maps/e1m7.bsp") {
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e1m7_bsp))

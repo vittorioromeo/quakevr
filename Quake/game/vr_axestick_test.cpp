@@ -1122,7 +1122,7 @@ void VR_SlotTest_Run ()
 	v6 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) + (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
 	g_ = qc::VR_HandGrenade_Make (G->self,
 	                              8.0f,
-	                              G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
+	                              qk::AID_ROCKETS,
 	                              v6,
 	                              (E (G->self)->handrot * float (h != qk::cVR_OffHand)) +
 	                                  (E (G->self)->offhandrot * float (h == qk::cVR_OffHand)))

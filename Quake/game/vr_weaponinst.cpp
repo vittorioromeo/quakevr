@@ -800,7 +800,7 @@ Ent VRGetEntHolsterWeaponInst (Ent e, float xHolster)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetEntHolsterWeaponInst);
 	// if(xHolster == QVR_HS_LEFT_SHOULDER_HOLSTER)  { return e.holsterweaponinst0; }
-	if (xHolster == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		return E (e)->holsterweaponinst0;
 	}
@@ -839,7 +839,7 @@ void VRSetEntHolsterWeaponInst (Ent e, float xHolster, Ent xInst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetEntHolsterWeaponInst);
 	// if(xHolster == QVR_HS_LEFT_SHOULDER_HOLSTER)  { e.holsterweaponinst0 = xInst; return; }
-	if (xHolster == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		e.set (&qfields::holsterweaponinst0, xInst);
 		return;

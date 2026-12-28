@@ -192,9 +192,9 @@ float IS_PARENTED_ (Ent self)
 	t0 = QI (QCPP_SEQ (self->classname, qstr::spear));
 	if (t0)
 	{
-		self.set (&qfields::flags, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::flags, qk::SPEAR_STATE_PARENTED);
 	}
-	return QF (t0) && G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return QF (t0) && qk::SPEAR_STATE_PARENTED;
 }
 
 // honey_sknight.qc:90
@@ -395,7 +395,7 @@ void sknight_star_attack_begin ()
 	// sknight_spears_do(sknight_star_attack_begin_think);
 	qc::sknight_spears_do (game::Fn (fnum::sknight_star_attack_begin_think));
 	// self.state = SK_STATE_SATTACK;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::SK_STATE_SATTACK);
 	// }
 }
 
@@ -430,7 +430,7 @@ void sknight_setup_spears (Ent sknight)
 		// spear.owner = sknight;
 		Ent (spear).set (&qfields::owner, sknight);
 		// spear.flags = SPEAR_STATE_PARENTED;
-		Ent (spear).set (&qfields::flags, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (spear).set (&qfields::flags, qk::SPEAR_STATE_PARENTED);
 		// setmodel(spear, "progs/spear.mdl");
 		bi::setmodel (Ent (spear), qstr::progs_spear_mdl);
 		// setsize(spear, '-1 -1 -34', '1 1 37');
@@ -561,7 +561,7 @@ void monster_sknight ()
 	// sknight_setup_spears(self);
 	qc::sknight_setup_spears (G->self);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// if(self.targetname != NULLSTR)
 	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{

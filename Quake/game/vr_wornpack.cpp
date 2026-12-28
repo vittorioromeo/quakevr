@@ -149,7 +149,7 @@ float VR_WP_Scale (Ent pk)
 	}
 	else
 	{
-		if (E (pk)->vr_ag_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (E (pk)->vr_ag_kind == qk::VR_AM_DKNIGHT)
 		{
 			t0 = qbi::cvar_hget (G->cvarh_vr_worn_backpack_dknight_scale);
 			ternary_77502 = t0;
@@ -347,7 +347,7 @@ void VR_WP_Off (Ent pk, Str why)
 	// entity g = pk.vr_wp_wearer;
 	g_ = E (pk)->vr_wp_wearer.ofs ();
 	// if(pk.vr_wp_state == VR_WP_OFF)
-	t0 = E (pk)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = E (pk)->vr_wp_state == qk::VR_WP_OFF;
 	if (QI (t0))
 	{
 		// return;
@@ -382,7 +382,7 @@ void VR_WP_Off (Ent pk, Str why)
 		Ent (g_).set (&qfields::vr_wp_worn, 0.0f);
 	}
 	// pk.vr_wp_state = VR_WP_OFF;
-	pk.set (&qfields::vr_wp_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	pk.set (&qfields::vr_wp_state, qk::VR_WP_OFF);
 	// sound(pk, CHAN_AUTO, VR_WP_RIP_SOUND, min(1, max(0, cvar_hget(cvarh_vr_worn_backpack_volume))), ATTN_NORM);
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_worn_backpack_volume);
 	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
@@ -407,7 +407,7 @@ void VR_WP_Rip (Ent pk, Str why, glm::vec3 vel)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WP_Rip);
 	// if(pk.vr_wp_state == VR_WP_OFF)
-	if (E (pk)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (pk)->vr_wp_state == qk::VR_WP_OFF)
 	{
 		// return;
 		return;
@@ -844,7 +844,7 @@ void VR_AG_RemoveWith (Ent e)
 	t0 = QI (QF (pk) && QF (t0));
 	if (t0)
 	{
-		t1 = E (pk)->vr_wp_state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (pk)->vr_wp_state != qk::VR_WP_OFF;
 	}
 	if (QF (t0) && t1)
 	{
@@ -961,7 +961,7 @@ void VR_WP_Think (Ent self)
 	// entity g = pk.vr_wp_wearer;
 	g_ = E (pk)->vr_wp_wearer.ofs ();
 	// if(pk.vr_wp_state == VR_WP_OFF)
-	if (E (pk)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (pk)->vr_wp_state == qk::VR_WP_OFF)
 	{
 		// return;
 		return;
@@ -1424,7 +1424,7 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 				}
 				else
 				{
-					ternary = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					ternary = qk::VR_WP_HIT_REACH;
 				}
 				t1 = d > ternary;
 			}
@@ -1557,7 +1557,7 @@ void VR_WP_Impact (Ent m, glm::vec3, float xSpeed)
 	t0 = QCPP_ENOT (pk) || t1;
 	if (!t0)
 	{
-		t1 = E (pk)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (pk)->vr_wp_state == qk::VR_WP_OFF;
 	}
 	t0 = t0 || t1;
 	if (!t0)
@@ -1587,7 +1587,7 @@ void VR_WP_Taken (Ent e)
 	t0 = QI (QCPP_SNE (E (e)->classname, qstr::vr_wornpack));
 	if (!t0)
 	{
-		t1 = E (e)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (e)->vr_wp_state == qk::VR_WP_OFF;
 	}
 	if (QF (t0) || t1)
 	{
@@ -1656,7 +1656,7 @@ float VR_WP_DeathLoot (Ent self)
 	{
 		t0 = E (pk)->vr_wp_wearer == self;
 	}
-	if ((QF (pk) && t0) && E (pk)->vr_wp_state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if ((QF (pk) && t0) && E (pk)->vr_wp_state != qk::VR_WP_OFF)
 	{
 		// VR_WP_Stock(pk, self);
 		qc::VR_WP_Stock (Ent (pk), self);

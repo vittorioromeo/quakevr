@@ -18,9 +18,7 @@ struct qgv_copper_cu_t_level
 	float coop; // 36
 	int _37[1];
 	float serverflags; // 38
-	int _39[594];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47088];
+	int _39[47683];
 	float cu_gameover; // 47722
 	game::Str cu_nextmap; // 47723
 	game::Str cu_inter_text; // 47724

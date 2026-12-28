@@ -141,7 +141,7 @@ void cu_button_return ()
 		return;
 	}
 	// self.state = cu_STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// cu_SUB_CalcMove (self.pos1, self.speed, cu_button_done);
 	qc::cu_SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::cu_button_done));
 	// self.frame = 0;   // use normal textures
@@ -210,7 +210,7 @@ void cu_button_use ()
 	// self.enemy = cu_activator;
 	self.set (&qfields::enemy, G->cu_activator);
 	// if (self.state == cu_STATE_UP || self.state == cu_STATE_DOWN)
-	if (self->state == qk::STATE_UP || self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->state == qk::STATE_UP || self->state == qk::STATE_DOWN)
 	{
 		// return;
 		return;
@@ -283,7 +283,7 @@ void cu_button_lock (Ent self, float cu_unlock)
 		// self.frame = 0;   // use normal textures
 		self.set (&qfields::frame, 0.0f);
 		// self.state = cu_STATE_DOWN;
-		self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::state, qk::STATE_DOWN);
 		// cu_SUB_CalcMove (self.pos1, self.speed, cu_button_done_unlock);
 		qc::cu_SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::cu_button_done_unlock));
 		// }
@@ -586,12 +586,12 @@ void cu_skillbutton_go_down ()
 	const Ent self = game::self ();
 	float cu_spd;
 	// if (self.state == cu_STATE_DOWN || self.state == cu_STATE_BOTTOM) return;
-	if (self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_ || self->state == qk::STATE_BOTTOM)
+	if (self->state == qk::STATE_DOWN || self->state == qk::STATE_BOTTOM)
 	{
 		return;
 	}
 	// self.state = cu_STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// self.enemy = world;
 	self.set (&qfields::enemy, G->world);
 	// if (cu_initCleanup || time < 1.2)

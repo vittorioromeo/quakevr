@@ -1155,7 +1155,7 @@ void ad_ammostats_phase2 (Ent self)
 		qc::sprint (self->owner, qstr::only_nl_2);
 	}
 	// ad_ammocontrol.state = ad_AC_PHASE3;
-	G->ad_ammocontrol.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE3);
 	// ad_ammocontrol.think = ad_ammostats_phase3;
 	G->ad_ammocontrol.set (&qfields::think, game::Fn (fnum::ad_ammostats_phase3));
 	// ad_ammocontrol.nextthink = time + 0.1;
@@ -1286,7 +1286,7 @@ void ad_ammostats_phase3 (Ent self)
 			}
 			// if (ad_entlist.ad_nightmare && ad_skill != ad_SKILL_NIGHTMARE) {
 			t0 = E (ad_entlist)->ad_nightmare;
-			if (t0 && (G->ad_skill != G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+			if (t0 && (G->ad_skill != qk::ad_SKILL_NIGHTMARE))
 			{
 				// else if (ad_entlist.ad_cooponly && coop == ad_FALSE) {
 			}
@@ -2888,9 +2888,9 @@ void ad_FinishSecretCamera (Ent self)
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_WALK;
-	self.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_WALK);
 	// self.takedamage = ad_DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.velocity = self.avelocity = '0 0 0';

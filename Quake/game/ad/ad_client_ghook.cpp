@@ -291,7 +291,7 @@ void ad_GrappleHook_DebugCreate (Ent self)
 		// setsize (ad_hookdiam, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (Ent (ad_hookdiam), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_hookdiam.skin = ad_SPNMARK_RED; // Just setup
-		Ent (ad_hookdiam).set (&qfields::skin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (ad_hookdiam).set (&qfields::skin, qk::ad_SPNMARK_RED);
 		// ad_hookdiam.frame = 0;
 		Ent (ad_hookdiam).set (&qfields::frame, 0.0f);
 		// ad_hookdiam.count = ad_debugloop;  // Sanity check for debug
@@ -914,7 +914,7 @@ void ad_GrappleHook_Thinking (Ent self)
 		return;
 	}
 	// if (self.enemy.solid == ad_SOLID_SLIDEBOX) {
-	if (E (self->enemy)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (self->enemy)->solid == qk::SOLID_SLIDEBOX)
 	{
 		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));

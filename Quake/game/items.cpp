@@ -1173,7 +1173,7 @@ s98225:
 	// sprint(other, " health\n");
 	qc::sprint (G->other, qstr::health_nl);
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.model = string_null;
@@ -1297,7 +1297,7 @@ void armor_touch ()
 	// itemId = tier == 2 ? IID_ARMOR3 : tier == 1 ? IID_ARMOR2 : IID_ARMOR1;
 	if (tier == 2.0f)
 	{
-		ternary = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		ternary = qk::IID_ARMOR3;
 	}
 	else
 	{
@@ -1333,7 +1333,7 @@ void armor_touch ()
 	// VR_ItemUtil_EntDelItem(other, IID_ARMOR2);
 	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR2);
 	// VR_ItemUtil_EntDelItem(other, IID_ARMOR3);
-	qc::VR_ItemUtil_EntDelItem (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR3);
 	// VR_ItemUtil_EntAddItem(other, itemId);
 	qc::VR_ItemUtil_EntAddItem (G->other, itemId);
 	// self.solid = SOLID_NOT;
@@ -1345,7 +1345,7 @@ void armor_touch ()
 	// sprint(other, "You got armor\n");
 	qc::sprint (G->other, qstr::you_got_armor_nl);
 	// sound(other, CHAN_ITEM, "items/armor1.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// };
@@ -1634,7 +1634,7 @@ float VR_Armor_LetGo (float xHand, Ent xArmor)
 	}
 	qc::sprint (G->self, Str (ternary));
 	// sound(self, CHAN_ITEM, "player/land.wav", 0.6, ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::player_land_wav, 0.600000024f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_ITEM, qstr::player_land_wav, 0.600000024f, qk::ATTN_NORM);
 	// if(self.ishuman)
 	if (self->ishuman != 0.0f)
 	{
@@ -1687,7 +1687,7 @@ void VR_PickupObj_Holster (float xHand, Ent xItem)
 	// dprint("pickup: "); dprint(xItem.netname); dprint(" not taken (you have it)\n");
 	game::dprint (qstr::pickup, E (xItem)->netname, qstr::not_taken_you_have_it_nl);
 	// sound(self, CHAN_ITEM, "player/land.wav", 0.6, ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::player_land_wav, 0.600000024f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_ITEM, qstr::player_land_wav, 0.600000024f, qk::ATTN_NORM);
 	// if(self.ishuman)
 	if (self->ishuman != 0.0f)
 	{
@@ -2185,7 +2185,7 @@ void bound_other_ammo ()
 	F (OFS_RETURN) = qbi::min_ (E (G->other)->ammo_nails, F (OFS_RETURN));
 	G->other.set (&qfields::ammo_nails, F (OFS_RETURN));
 	// other.ammo_rockets = min(other.ammo_rockets, VR_MaxAmmo(other, AID_ROCKETS));
-	F (OFS_RETURN) = qc::VR_MaxAmmo (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	F (OFS_RETURN) = qc::VR_MaxAmmo (G->other, qk::AID_ROCKETS);
 	F (OFS_RETURN) = qbi::min_ (E (G->other)->ammo_rockets, F (OFS_RETURN));
 	G->other.set (&qfields::ammo_rockets, F (OFS_RETURN));
 	// other.ammo_cells = min(other.ammo_cells, VR_MaxAmmo(other, AID_CELLS));
@@ -2337,7 +2337,7 @@ void weapon_touch ()
 	// sprint(other, "\n");
 	qc::sprint (G->other, qstr::nl);
 	// VR_SoundVaried(other, CHAN_ITEM, "weapons/pkup.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_pkup_wav, 1.0f, qk::ATTN_NORM);
+	qc::VR_SoundVaried (G->other, qk::CHAN_ITEM, qstr::weapons_pkup_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// bound_other_ammo();
@@ -2738,11 +2738,11 @@ void ammo_touch ()
 		G->other.set (&qfields::ammo_nails, QF (t0));
 		// else if(self.weapon == AID_ROCKETS)
 	}
-	else if (E (G->self)->weapon == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->weapon == qk::AID_ROCKETS)
 	{
 		// if(other.ammo_rockets >= VR_MaxAmmo(other, AID_ROCKETS)) { return; }
 		t0 = QI (E (G->other)->ammo_rockets);
-		t0 = QI (QF (t0) >= qc::VR_MaxAmmo (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+		t0 = QI (QF (t0) >= qc::VR_MaxAmmo (G->other, qk::AID_ROCKETS));
 		if (t0)
 		{
 			return;
@@ -2820,7 +2820,7 @@ void ammo_touch ()
 	// sprint(other, "\n");
 	qc::sprint (G->other, qstr::nl);
 	// sound(other, CHAN_ITEM, "weapons/lock4.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// stemp = self;
@@ -3293,7 +3293,7 @@ void item_rockets (Ent self)
 	                           qstr::maps_b_rock1_bsp,
 	                           5.0f,
 	                           10.0f,
-	                           G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
+	                           qk::AID_ROCKETS,
 	                           glm::vec3 (16.0f, 16.0f, 32.0f));
 	// };
 }
@@ -3393,7 +3393,7 @@ void key_touch ()
 		qc::sprint (G->other, qstr::nl);
 		// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
 	}
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
@@ -3536,7 +3536,7 @@ void item_key1 (Ent self)
 	// StartItem();
 	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, qk::QVR_PICKUPOBJ_HOLSTER);
 	// };
 }
 
@@ -3606,7 +3606,7 @@ void item_key2 (Ent self)
 	// StartItem();
 	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, qk::QVR_PICKUPOBJ_HOLSTER);
 	// };
 }
 
@@ -3620,7 +3620,7 @@ void sigil_touch (Ent self)
 	// centerprint(other, "You got the rune!");
 	qc::centerprint (G->other, qstr::you_got_the_rune);
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
@@ -3708,7 +3708,7 @@ void item_sigil (Ent self)
 	// StartItem();
 	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, qk::QVR_PICKUPOBJ_HOLSTER);
 	// };
 }
 
@@ -3900,7 +3900,7 @@ void item_artifact_envirosuit (Ent self)
 	// StartItem();
 	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, qk::QVR_PICKUPOBJ_HOLSTER);
 	// };
 }
 
@@ -4246,7 +4246,7 @@ void BackpackTouch ()
 	// sprint(other, "\n");
 	qc::sprint (G->other, qstr::nl);
 	// sound(other, CHAN_ITEM, "weapons/lock4.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// remove(self);

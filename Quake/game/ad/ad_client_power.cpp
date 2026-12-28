@@ -485,11 +485,7 @@ void ad_PlayLavaShieldSound (Ent ad_targ)
 				ad_targ.set (&qfields::volume, 1.0f);
 			}
 			// sound (ad_targ, ad_CHAN_ITEM, ad_SOUND_ARTLSHIELD3, ad_targ.volume, ad_ATTN_NORM);
-			qc::sound (ad_targ,
-			           G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-			           game::Str (G->ad_SOUND_ARTLSHIELD3),
-			           E (ad_targ)->volume,
-			           qk::ATTN_NORM);
+			qc::sound (ad_targ, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTLSHIELD3), E (ad_targ)->volume, qk::ATTN_NORM);
 		}
 		// ad_targ.ad_lavashield_sound = time + 2;
 		ad_targ.set (&qfields::ad_lavashield_sound, G->time + 2.0f);
@@ -524,11 +520,7 @@ void ad_PlayBlastBeltSound (Ent ad_targ)
 				ad_targ.set (&qfields::volume, 1.0f);
 			}
 			// sound (ad_targ, ad_CHAN_ITEM, ad_SOUND_ARTBLASTBELT3, ad_targ.volume, ad_ATTN_NORM);
-			qc::sound (ad_targ,
-			           G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-			           game::Str (G->ad_SOUND_ARTBLASTBELT3),
-			           E (ad_targ)->volume,
-			           qk::ATTN_NORM);
+			qc::sound (ad_targ, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTBLASTBELT3), E (ad_targ)->volume, qk::ATTN_NORM);
 		}
 		// ad_targ.ad_blastbelt_sound = time + 2;
 		ad_targ.set (&qfields::ad_blastbelt_sound, G->time + 2.0f);
@@ -550,7 +542,7 @@ void ad_PlayPentagramSound (Ent ad_targ)
 	if (E (ad_targ)->ad_invincible_sound < G->time)
 	{
 		// sound (ad_targ, ad_CHAN_ITEM, ad_SOUND_ARTPENT3, 1, ad_ATTN_NORM);
-		qc::sound (ad_targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (G->ad_SOUND_ARTPENT3), 1.0f, qk::ATTN_NORM);
+		qc::sound (ad_targ, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTPENT3), 1.0f, qk::ATTN_NORM);
 		// ad_targ.ad_invincible_sound = time + 2;
 		ad_targ.set (&qfields::ad_invincible_sound, G->time + 2.0f);
 	}
@@ -592,7 +584,7 @@ void ad_ClientPowerups (Ent self)
 			self.set (&qfields::ad_invisible_sound, G->time + (t0 + 1.0f));
 		}
 		// if (self.ad_invisible_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (G->time + qk::ad_PWR_FADING);
 		if (self->ad_invisible_finished < QF (t1))
 		{
 			// if (self.ad_invisible_time == 1) {
@@ -638,7 +630,7 @@ void ad_ClientPowerups (Ent self)
 		// self.ad_air_finished = time + ad_WATER_AIR; // don't drown
 		self.set (&qfields::ad_air_finished, G->time + qk::ad_WATER_AIR);
 		// if (self.ad_radsuit_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (G->time + qk::ad_PWR_FADING);
 		if (self->ad_radsuit_finished < QF (t1))
 		{
 			// if (self.ad_rad_time == 1) {
@@ -674,7 +666,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_invincible_finished > 0.0f)
 	{
 		// if (self.ad_invincible_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (G->time + qk::ad_PWR_FADING);
 		if (self->ad_invincible_finished < QF (t1))
 		{
 			// if (self.ad_invincible_time == 1) {
@@ -710,7 +702,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->super_damage_finished > 0.0f)
 	{
 		// if (self.super_damage_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (G->time + qk::ad_PWR_FADING);
 		if (self->super_damage_finished < QF (t1))
 		{
 			// if (self.super_time == 1) {
@@ -746,7 +738,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_lavashield_finished > 0.0f)
 	{
 		// if (self.ad_lavashield_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (G->time + qk::ad_PWR_FADING);
 		if (self->ad_lavashield_finished < QF (t1))
 		{
 			// if (self.ad_lavashield_time == 1) {
@@ -860,11 +852,7 @@ void ad_ClientPowerups (Ent self)
 						self.set (&qfields::volume, 1.0f);
 					}
 					// sound (self, ad_CHAN_ITEM, ad_SOUND_ARTAIRTANK3, self.volume, ad_ATTN_IDLE);
-					qc::sound (self,
-					           G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-					           game::Str (G->ad_SOUND_ARTAIRTANK3),
-					           self->volume,
-					           qk::ATTN_IDLE);
+					qc::sound (self, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTAIRTANK3), self->volume, qk::ATTN_IDLE);
 				}
 				// self.ad_airtank_sound = time + 4;
 				t1 = QCPP_ADDRESS (self, fld::ad_airtank_sound, 485677);
@@ -887,11 +875,7 @@ void ad_ClientPowerups (Ent self)
 						self.set (&qfields::volume, 1.0f);
 					}
 					// sound (self, ad_CHAN_ITEM, ad_SOUND_ARTAIRTANK3B, self.volume, ad_ATTN_IDLE);
-					qc::sound (self,
-					           G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-					           game::Str (G->ad_SOUND_ARTAIRTANK3B),
-					           self->volume,
-					           qk::ATTN_IDLE);
+					qc::sound (self, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTAIRTANK3B), self->volume, qk::ATTN_IDLE);
 				}
 				// self.ad_airtank_sound = time + 3 + random();
 				t0 = G->time + 3.0f;
@@ -904,7 +888,7 @@ void ad_ClientPowerups (Ent self)
 		if (self->ad_airtank_finished > -1.0f)
 		{
 			// if (self.ad_airtank_finished < time + ad_PWR_FADING) {
-			t1 = QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t1 = QI (G->time + qk::ad_PWR_FADING);
 			if (self->ad_airtank_finished < QF (t1))
 			{
 				// self.ad_airtank_sound = time + 4; // Stop breathing sound
@@ -946,7 +930,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_blastbelt_finished > 0.0f)
 	{
 		// if (self.ad_blastbelt_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (G->time + qk::ad_PWR_FADING);
 		if (self->ad_blastbelt_finished < QF (t1))
 		{
 			// if (self.ad_blastbelt_time == 1) {
@@ -982,7 +966,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_jumpboots_finished > 0.0f)
 	{
 		// if (self.ad_jumpboots_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (G->time + qk::ad_PWR_FADING);
 		if (self->ad_jumpboots_finished < QF (t1))
 		{
 			// if (self.ad_jumpboots_time == 1) {
@@ -1018,7 +1002,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_sharpshoot_finished > 0.0f)
 	{
 		// if (self.ad_sharpshoot_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (G->time + qk::ad_PWR_FADING);
 		if (self->ad_sharpshoot_finished < QF (t1))
 		{
 			// if (self.ad_sharpshoot_time == 1) {
@@ -1054,7 +1038,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_nailpiercer_finished > 0.0f)
 	{
 		// if (self.ad_nailpiercer_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (G->time + qk::ad_PWR_FADING);
 		if (self->ad_nailpiercer_finished < QF (t1))
 		{
 			// if (self.ad_nailpiercer_time == 1) {

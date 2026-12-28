@@ -23,9 +23,7 @@ struct qgv_ad_ad_ai_subs
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[552];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23344];
+	int _81[23897];
 	game::Ent ad_sight_entity; // 23978
 	float ad_sight_entity_time; // 23979
 	int _23980[2];

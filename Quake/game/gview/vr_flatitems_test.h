@@ -18,9 +18,7 @@ struct qgv_vr_flatitems_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _74[606];
 	game::Str string_null; // 680
 	int _681[81];
 	int ITEM_NAME_ARMOR1_; // 762

@@ -21,9 +21,7 @@ struct qgv_vr_burning
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[556];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1341];
+	int _77[1898];
 	float cvarh_vr_burn_blast; // 1975
 	float cvarh_vr_burn_blast_flesh; // 1976
 	float cvarh_vr_burn_corpse_damage; // 1977

@@ -332,7 +332,7 @@ void VR_AGRG_Frame ()
 	// if(g && g.vr_ag_act == VR_AGP_SAW && !vr_agrg_saw_d)
 	if (g_)
 	{
-		t0 = E (g_)->vr_ag_act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t0 = E (g_)->vr_ag_act == qk::VR_AGP_SAW;
 	}
 	if ((QF (g_) && t0) && (!G->vr_agrg_saw_d))
 	{

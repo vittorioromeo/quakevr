@@ -14,9 +14,7 @@ struct qgv_vr_rag1108_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2545];
+	int _68[3111];
 	float cvarh_vr_rag1108_test; // 3179
 	int _3180[4];
 	float cvarh_vr_ragdoll_active_getup; // 3184

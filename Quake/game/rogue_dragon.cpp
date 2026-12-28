@@ -633,7 +633,7 @@ void FireballTouch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	// if(self.owner.classname == "monster_dragon")
 	if (QCPP_SEQ (E (E (G->self)->owner)->classname, qstr::monster_dragon))
 	{
@@ -998,7 +998,7 @@ void dragon_boom1 (Ent self)
 		return;
 	}
 	// self.dragonDeathState = DDIE_EXPLODED;
-	self.set (&qfields::dragonDeathState, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::dragonDeathState, qk::DDIE_EXPLODED);
 	// ThrowGib("progs/drggib01.mdl", -100);
 	qc::ThrowGib (self, qstr::progs_drggib01_mdl, -100.0f);
 	// ThrowGib("progs/drggib02.mdl", -100);
@@ -1276,7 +1276,7 @@ void monster_dragon (Ent self)
 	// self.playerInTransit = 0;
 	self.set (&qfields::playerInTransit, 0.0f);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/dragon.mdl");

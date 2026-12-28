@@ -187,7 +187,7 @@ void ad_seek_spark (Ent self)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_BODY, self.noise3, 1, ad_ATTN_STATIC);
-	qc::sound (self, qk::CHAN_BODY, self->noise3, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (self, qk::CHAN_BODY, self->noise3, 1.0f, qk::ATTN_STATIC);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// if (self.state == ad_SEEKER_ARMS_LEFT) {
@@ -914,7 +914,7 @@ void ad_seek_arm_explode (Ent self)
 	t0 = qbi::random () * 10.0f;
 	qc::ad_particle_dust (self, self->pos2, 10.0f + t0, 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.pos2, "seeker/explode_major.wav");
-	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->pos2, qstr::seeker_explode_major_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, self->pos2, qstr::seeker_explode_major_wav);
 	// ad_SpawnProjectileSmoke(self.pos2, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke (self->pos2, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(self.pos2, 150, 50, 150);
@@ -1059,7 +1059,7 @@ void ad_seek_explode ()
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -1069,7 +1069,7 @@ void ad_seek_explode ()
 	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
 	qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, qk::ad_DAMAGEALL);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, "seeker/explode_major.wav");
-	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E (G->self)->origin, qstr::seeker_explode_major_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, qstr::seeker_explode_major_wav);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 150, 150);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 150.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 150, 150);
@@ -1088,7 +1088,7 @@ void ad_seek_explode ()
 		qc::ad_ThrowGib (game::self (), 11.0f, 2.0f);
 		// if (self.state != ad_SEEKER_ARMSLESS) ad_ThrowGib(12, 1);
 	}
-	if (E (G->self)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->state != qk::ad_SEEKER_ARMSLESS)
 	{
 		qc::ad_ThrowGib (game::self (), 12.0f, 1.0f);
 	}
@@ -1114,7 +1114,7 @@ void ad_seek_dieframe (Ent self)
 	int t0, t1;
 	glm::vec3 v0, v1;
 	// self.ad_attack_timer = ad_SEEKER_DIE;
-	self.set (&qfields::ad_attack_timer, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_attack_timer, qk::ad_SEEKER_DIE);
 	// if (self.ad_walkframe == 2) self.solid = ad_SOLID_NOT;
 	if (self->ad_walkframe == 2.0f)
 	{
@@ -1131,7 +1131,7 @@ void ad_seek_dieframe (Ent self)
 		self.set (&qfields::frame, 173.0f + self->ad_walkframe);
 		// else if (self.state == ad_SEEKER_ARMSLESS) self.frame = $deathB1 + self.ad_walkframe;
 	}
-	else if (self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (self->state == qk::ad_SEEKER_ARMSLESS)
 	{
 		self.set (&qfields::frame, 185.0f + self->ad_walkframe);
 		// else if (self.state == ad_SEEKER_HEADLESS) self.frame = $deathH1 + self.ad_walkframe;
@@ -1226,7 +1226,7 @@ void ad_seek_die ()
 	t0 = QI (qbi::random () * 10.0f);
 	qc::ad_particle_dust (game::self (), E (G->self)->pos1, 10.0f + QF (t0), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.pos1, "seeker/explode_major.wav");
-	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E (G->self)->pos1, qstr::seeker_explode_major_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->pos1, qstr::seeker_explode_major_wav);
 	// ad_SpawnProjectileSmoke(self.pos1, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->pos1, 200.0f, 250.0f, 100.0f);
 	// if (self.state == ad_SEEKER_ARMS_BOTH && random() > 0.6) {
@@ -1245,7 +1245,7 @@ void ad_seek_die ()
 	}
 	else
 	{
-		t0 = QI (E (G->self)->state < G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t0 = QI (E (G->self)->state < qk::ad_SEEKER_ARMSLESS);
 		if (t0)
 		{
 			t1 = qbi::random () > 0.899999976f;
@@ -1253,7 +1253,7 @@ void ad_seek_die ()
 		if (QF (t0) && t1)
 		{
 			// self.state = ad_SEEKER_ARMSLESS;
-			game::self ().set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::state, qk::ad_SEEKER_ARMSLESS);
 			// ad_ThrowGib(12, 1);
 			qc::ad_ThrowGib (game::self (), 12.0f, 1.0f);
 		}

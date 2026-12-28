@@ -20,9 +20,7 @@ struct qgv_vr_wornpack_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3101];
+	int _79[3656];
 	float cvarh_vr_worn_backpack_debug; // 3735
 	float cvarh_vr_worn_backpack_dknight_pitch; // 3736
 	int _3737[1];

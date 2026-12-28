@@ -22,9 +22,7 @@ struct qgv_orig_mon_boss
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _68[614];
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685

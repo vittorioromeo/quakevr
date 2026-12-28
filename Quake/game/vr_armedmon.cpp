@@ -405,7 +405,7 @@ void VR_AM_Row (float k)
 		return;
 	}
 	// if(k == VR_AM_DKNIGHT)
-	if (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (k == qk::VR_AM_DKNIGHT)
 	{
 		// vr_am_name = "Death Knight";
 		G->vr_am_name = qstr::death_knight;
@@ -959,7 +959,7 @@ void VR_AM_Anim (Ent self, float a, float i, game::Fn next)
 		f = G->vr_am_f_shove + i;
 		// else if(a == VR_AM_A_RELOAD) { f = vr_am_f_reload + i - floor(i / vr_am_n_reload) * vr_am_n_reload; }
 	}
-	else if (a == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (a == qk::VR_AM_A_RELOAD)
 	{
 		t0 = G->vr_am_f_reload + i;
 		f = t0 - (qbi::floor (i / G->vr_am_n_reload) * G->vr_am_n_reload);

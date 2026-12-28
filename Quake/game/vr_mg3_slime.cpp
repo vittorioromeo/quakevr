@@ -108,7 +108,7 @@ void MG3_Slime_StartCheck (Ent self)
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 	// WriteByte(MSG_ALL, STAT_TOTALMONSTERS);
 	qc::WriteByte (to::everyone (), qk::STAT_TOTALMONSTERS);
 	// WriteLong(MSG_ALL, total_monsters);
@@ -138,7 +138,7 @@ void MG3_Slime_BlobTouch ()
 		// mg3_slime_hits = mg3_slime_hits + 1;
 		G->mg3_slime_hits = G->mg3_slime_hits + 1.0f;
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 		// T_RadiusDamage(self, self, 120, world);
 		qc::T_RadiusDamage (G->self, G->self, 120.0f, G->world);
 		// MG3_Slime_Explode();
@@ -186,7 +186,7 @@ void MG3_Slime_BlobTouch ()
 	// c.use = monster_use;
 	Ent (c).set (&qfields::use, game::Fn (fnum::monster_use));
 	// c.solid = SOLID_SLIDEBOX;
-	Ent (c).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (c).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// c.movetype = MOVETYPE_STEP;
 	Ent (c).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(c, "progs/tarbaby.mdl");

@@ -16,9 +16,7 @@ struct qgv_copper_cu_shooters
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _79[47646];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 };

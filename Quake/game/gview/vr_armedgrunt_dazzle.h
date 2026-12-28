@@ -18,9 +18,7 @@ struct qgv_vr_armedgrunt_dazzle
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[825];
+	int _79[1380];
 	float cvarh_vr_2h_spread_reduction; // 1459
 	int _1460[122];
 	float cvarh_vr_agrunt_dazzle; // 1582

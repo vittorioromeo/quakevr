@@ -705,7 +705,7 @@ void monster_ranged_knight (Ent self)
 	// MG3_RKnight_Precache();
 	qc::MG3_RKnight_Precache ();
 	// self.vr_mg3_mon = MG3_MON_RANGED_KNIGHT;
-	self.set (&qfields::vr_mg3_mon, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::vr_mg3_mon, qk::MG3_MON_RANGED_KNIGHT);
 	// self.health = 250;
 	self.set (&qfields::health, 250.0f);
 	// self.th_stand = rknight_stand1;
@@ -731,7 +731,7 @@ void monster_ranged_knight (Ent self)
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, MG3_RKNIGHT_MDL);

@@ -315,7 +315,7 @@ void VR_SelfShot_Felt (Ent targ, float take, float save)
 	// float hand = -1;
 	hand = -1.0f;
 	// if(vr_ss_part == QVR_SS_PART_OFF_FOREARM || vr_ss_part == QVR_SS_PART_OFF_HAND)
-	if ((G->vr_ss_part == qk::QVR_SS_PART_OFF_FOREARM) || (G->vr_ss_part == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if ((G->vr_ss_part == qk::QVR_SS_PART_OFF_FOREARM) || (G->vr_ss_part == qk::QVR_SS_PART_OFF_HAND))
 	{
 		// hand = cVR_OffHand;
 		hand = qk::cVR_OffHand;

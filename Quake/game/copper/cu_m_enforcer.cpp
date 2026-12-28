@@ -229,7 +229,7 @@ float cu_enforcer_check_attack (Ent self)
 		return 0.0f;
 	}
 	// if (cu_enemy_range >= cu_RANGE_FAR) return cu_FALSE;
-	if (G->cu_enemy_range >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->cu_enemy_range >= qk::RANGE_FAR)
 	{
 		return 0.0f;
 	}
@@ -384,7 +384,7 @@ float cu_enf_shouldbreak (Ent self)
 	}
 	// if ((cu_has_invis(self.enemy) || cu_enemy_range >= cu_RANGE_FAR) && random() > 0.80)
 	t0 = qc::cu_has_invis (self->enemy);
-	t1 = QI (G->cu_enemy_range >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t1 = QI (G->cu_enemy_range >= qk::RANGE_FAR);
 	t0 = t0 || QF (t1);
 	if (QI (t0))
 	{
@@ -538,7 +538,7 @@ void cu_monster_enforcer_spawn ()
 	// self.classname = "monster_enforcer";
 	game::self ().set (&qfields::classname, qstr::monster_enforcer);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/enforcer.mdl");
 	bi::setmodel (G->self, qstr::progs_enforcer_mdl);
 	// setsize (self, '-16 -16 -24', '16 16 40');

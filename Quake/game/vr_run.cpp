@@ -370,7 +370,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		}
 		// else if(sm == RUN_SM_SPEAR)
 	}
-	else if (sm == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (sm == qk::RUN_SM_SPEAR)
 	{
 		// if(!noAxe || meleeHolster != WID_SWORD || VR_ADMelee_Kind(p.holsterweaponflags2) != VR_SWORDKIND_SPEAR) load = FALSE;
 		t1 = meleeHolster != 13.0f;

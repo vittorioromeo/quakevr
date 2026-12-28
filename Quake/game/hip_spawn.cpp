@@ -124,7 +124,7 @@ void spawn_use (Ent self)
 			// total_monsters = total_monsters + 1;
 			G->total_monsters = G->total_monsters + 1.0f;
 			// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
-			qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (to::everyoneLossy (), qk::SVC_UPDATESTAT);
 			// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
 			qc::WriteByte (to::everyoneLossy (), qk::STAT_TOTALMONSTERS);
 			// WriteLong (MSG_BROADCAST, total_monsters);

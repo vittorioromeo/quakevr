@@ -10,9 +10,7 @@ struct qgv_vr_arena_perks_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1265];
+	int _32[1867];
 	float cvarh_vr_arena_boss_every; // 1899
 	int _1900[11];
 	float cvarh_vr_arena_gun_max; // 1911

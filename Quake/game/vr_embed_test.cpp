@@ -7177,7 +7177,7 @@ void VR_EM_Step ()
 				if (c == 32.0f)
 				{
 					// VR_Test_Check(m.health < vr_et_v && bl.mh_kind == VR_MKIND_PUNCH, sprintf("a closed fist held still, run into it, punches (body %.1f m/s, hand %.1f m/s, %g of %
-					t25 = E (m)->health < G->vr_et_v && E (bl)->mh_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					t25 = E (m)->health < G->vr_et_v && E (bl)->mh_kind == qk::VR_MKIND_PUNCH;
 					F (OFS_RETURN) = qbi::vlen (E (bl)->mh_vgrip);
 					bi::sprintf (qstr::a_closed_fist_held_still_run,
 					             E (bl)->mh_bodyspeed,

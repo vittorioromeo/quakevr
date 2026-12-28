@@ -113,7 +113,7 @@ void VR_WeaponInst_TestList (Ent self)
 	I (OFS_RETURN) = qc::VR_WeaponInst_TestDesc (self->weaponinst2, self->weapon2).id ();
 	s = bi::sprintf (qstr::weaponinst_main_s_off_s, t0, F (OFS_RETURN)).id ();
 	// for(hs = QVR_HS_LEFT_SHOULDER_HOLSTER; hs <= QVR_HS_RIGHT_UPPER_HOLSTER; hs++)
-	hs = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	hs = qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
 	for (;;)
 	{
 		frame.loop ();

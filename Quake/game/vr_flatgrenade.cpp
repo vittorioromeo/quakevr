@@ -871,7 +871,7 @@ void VR_FlatGrenade_Key ()
 		return;
 	}
 	// if(ph == VR_FLATGREN_FETCH || ph == VR_FLATGREN_ARMED || ph == VR_FLATGREN_WIND || self.vr_flatgren_launch)
-	t0 = (ph == qk::VR_FLATGREN_FETCH) || (ph == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = (ph == qk::VR_FLATGREN_FETCH) || (ph == qk::VR_FLATGREN_ARMED);
 	t0 = t0 || (ph == qk::VR_FLATGREN_WIND);
 	if (t0 || self->vr_flatgren_launch)
 	{
@@ -1621,7 +1621,7 @@ void VR_FlatGrenade_Adopt (Ent self)
 	t6 = qc::VR_HandGrenade_Armed (Ent (g_)) != 0.0f;
 	if (QI (t6))
 	{
-		ternary = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		ternary = qk::VR_FLATGREN_ARMED;
 	}
 	else
 	{
@@ -2001,7 +2001,7 @@ void VR_FlatGrenade_FrameSlot ()
 		if (QI (t8))
 		{
 			// VR_FlatGrenade_Set(VR_FLATGREN_ARMED); // (armed some other way)
-			qc::VR_FlatGrenade_Set (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::VR_FlatGrenade_Set (self, qk::VR_FLATGREN_ARMED);
 			// return;
 			return;
 		}
@@ -2018,7 +2018,7 @@ void VR_FlatGrenade_FrameSlot ()
 			}
 			else
 			{
-				ternary_77511 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				ternary_77511 = qk::VR_FLATGREN_ARMED;
 			}
 			qc::VR_FlatGrenade_Set (self, ternary_77511);
 		}
@@ -2026,7 +2026,7 @@ void VR_FlatGrenade_FrameSlot ()
 		return;
 	}
 	// if(ph == VR_FLATGREN_ARMED)
-	if (ph == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (ph == qk::VR_FLATGREN_ARMED)
 	{
 		// if(pressed)
 		if (pressed != 0.0f)
@@ -2265,7 +2265,7 @@ void VR_FlatThrow_BeginWind (Ent self)
 		// float gph = self.vr_flatgren_phase;
 		gph = self->vr_flatgren_phase;
 		// if(gph != VR_FLATGREN_HELD && gph != VR_FLATGREN_ARMED)
-		if ((gph != qk::VR_FLATGREN_HELD) && (gph != G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+		if ((gph != qk::VR_FLATGREN_HELD) && (gph != qk::VR_FLATGREN_ARMED))
 		{
 			// VR_FlatThrow_Set(0);
 			qc::VR_FlatThrow_Set (self, 0.0f);
@@ -2281,7 +2281,7 @@ void VR_FlatThrow_BeginWind (Ent self)
 		// dprint(sprintf("flat throw: B: the %s hand winds up its grenade (%s)\n", VR_FlatGrenade_HandName(self.vr_flatgren_hand),
 		// gph == VR_FLATGREN_ARMED ? "armed" : "unarmed: a dud"));
 		t1 = qc::VR_FlatGrenade_HandName (self->vr_flatgren_hand).bits ();
-		if (gph == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (gph == qk::VR_FLATGREN_ARMED)
 		{
 			ternary = qstr::armed.id ();
 		}
@@ -2413,7 +2413,7 @@ void VR_FlatThrow_Press (Ent self)
 		// self.vr_flatthrow_phase == VR_FLATTHROW_WIND || self.vr_flatthrow_phase == VR_FLATTHROW_PENDING ||
 		t1 = self->vr_flatthrow_phase == qk::VR_FLATTHROW_WIND;
 	}
-	t0 = (t0 || t1) || self->vr_flatthrow_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = (t0 || t1) || self->vr_flatthrow_phase == qk::VR_FLATTHROW_PENDING;
 	// self.vr_flatthrow_launch || self.vr_flatgren_launch) // (the release: still in the hand, about to leave it)
 	t0 = t0 || self->vr_flatthrow_launch;
 	if (t0 || self->vr_flatgren_launch)
@@ -2424,7 +2424,7 @@ void VR_FlatThrow_Press (Ent self)
 	// float gph = self.vr_flatgren_phase;
 	gph = self->vr_flatgren_phase;
 	// if(gph == VR_FLATGREN_HELD || gph == VR_FLATGREN_ARMED)
-	if ((gph == qk::VR_FLATGREN_HELD) || (gph == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if ((gph == qk::VR_FLATGREN_HELD) || (gph == qk::VR_FLATGREN_ARMED))
 	{
 		// self.vr_flatthrow_hand = self.vr_flatgren_hand;
 		self.set (&qfields::vr_flatthrow_hand, self->vr_flatgren_hand);
@@ -2439,7 +2439,7 @@ void VR_FlatThrow_Press (Ent self)
 		// self.vr_flatthrow_press_at = time;
 		self.set (&qfields::vr_flatthrow_press_at, G->time);
 		// VR_FlatThrow_Set(VR_FLATTHROW_PENDING);
-		qc::VR_FlatThrow_Set (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::VR_FlatThrow_Set (self, qk::VR_FLATTHROW_PENDING);
 		// if(cvar_hget(cvarh_vr_flat_throw_tap_time) <= 0)
 		t0 = qbi::cvar_hget (G->cvarh_vr_flat_throw_tap_time) <= 0.0f;
 		if (QI (t0))
@@ -2519,7 +2519,7 @@ void VR_FlatThrow_Press (Ent self)
 	// self.vr_flatthrow_press_at = time;
 	self.set (&qfields::vr_flatthrow_press_at, G->time);
 	// VR_FlatThrow_Set(VR_FLATTHROW_PENDING);
-	qc::VR_FlatThrow_Set (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_FlatThrow_Set (self, qk::VR_FLATTHROW_PENDING);
 	// if(kind != 4 && cvar_hget(cvarh_vr_flat_throw_tap_time) <= 0)
 	if (byAttack || (kind != 4.0f && qbi::cvar_hget (G->cvarh_vr_flat_throw_tap_time) <= 0.0f))
 	{
@@ -3221,7 +3221,7 @@ void VR_FlatThrow_Release ()
 		return;
 	}
 	// if(self.vr_flatthrow_phase == VR_FLATTHROW_PENDING)
-	if (self->vr_flatthrow_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->vr_flatthrow_phase == qk::VR_FLATTHROW_PENDING)
 	{
 		// VR_FlatThrow_Drop();
 		qc::VR_FlatThrow_Drop ();
@@ -3286,7 +3286,7 @@ void VR_FlatThrow_Cancel (Ent self)
 		// VR_FlatGrenade_Set(armed ? VR_FLATGREN_ARMED : VR_FLATGREN_HELD);
 		if (armed != 0.0f)
 		{
-			ternary = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary = qk::VR_FLATGREN_ARMED;
 		}
 		else
 		{
@@ -3315,7 +3315,7 @@ void VR_FlatThrow_Cancel (Ent self)
 	// float ph = self.vr_flatthrow_phase;
 	ph = self->vr_flatthrow_phase;
 	// if(ph != VR_FLATTHROW_WIND && ph != VR_FLATTHROW_PENDING)
-	if ((ph != qk::VR_FLATTHROW_WIND) && (ph != G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if ((ph != qk::VR_FLATTHROW_WIND) && (ph != qk::VR_FLATTHROW_PENDING))
 	{
 		// return;
 		return;
@@ -3411,7 +3411,7 @@ float VR_FlatThrow_StillHeld (Ent self)
 		t0 = self->vr_flatgren_phase == qk::VR_FLATGREN_HELD;
 		if (!QI (t0))
 		{
-			t1 = self->vr_flatgren_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t1 = self->vr_flatgren_phase == qk::VR_FLATGREN_ARMED;
 		}
 		t0 = t0 || t1;
 		if (QI (t0))
@@ -3858,7 +3858,7 @@ void VR_FlatThrow_Frame ()
 		return;
 	}
 	// if(ph == VR_FLATTHROW_PENDING)
-	if (ph == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (ph == qk::VR_FLATTHROW_PENDING)
 	{
 		// if(!VR_FlatThrow_StillHeld())
 		t0 = qc::VR_FlatThrow_StillHeld (self);

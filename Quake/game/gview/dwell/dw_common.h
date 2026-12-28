@@ -12,9 +12,7 @@ struct qgv_dwell_dw_common
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _32[648];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

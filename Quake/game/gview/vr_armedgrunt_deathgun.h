@@ -14,9 +14,7 @@ struct qgv_vr_armedgrunt_deathgun
 	float frametime; // 32
 	int _33[26];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[847];
+	int _62[1419];
 	float cvarh_vr_ad_widowmaker_refire; // 1481
 	int _1482[816];
 	float cvarh_vr_dw_lance_charge; // 2298

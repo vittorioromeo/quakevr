@@ -17,9 +17,7 @@ struct qgv_vr_melee_params
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[796];
+	int _79[1351];
 	float cvarh_developer; // 1430
 	int _1431[35];
 	float cvarh_vr_ad_mounted; // 1466

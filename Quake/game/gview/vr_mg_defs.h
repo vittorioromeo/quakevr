@@ -13,9 +13,7 @@ struct qgv_vr_mg_defs
 	game::Ent world; // 30
 	int _31[1];
 	float frametime; // 32
-	int _33[600];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1394];
+	int _33[1995];
 	float cvarh_vr_campaign; // 2028
 };
 

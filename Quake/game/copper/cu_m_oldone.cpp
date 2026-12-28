@@ -653,7 +653,7 @@ void cu_monster_oldone (Ent self)
 	// cu_precache_sound_safe ("misc/null.wav");
 	qc::cu_precache_sound_safe (qstr::misc_null_wav);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.cu_type = "boss";
 	self.set (&qfields::cu_type, qstr::boss);
 	// setmodel (self, "progs/oldone.mdl");

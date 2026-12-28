@@ -549,7 +549,7 @@ glm::vec3 VR_AG_ShieldPole (Ent g_, glm::vec3 face)
 	QSETV (OFS_RETURN, qc::VR_AG_DazzleTweak (g_, qk::VR_AG_DZT_ELBOW));
 	pole = qbi::normalize (qk::VR_AG_SHIELD_POLE + QV (OFS_RETURN));
 	// vector tw = VR_AG_DazzleTweak(g, VR_AG_DZT_TWIST);
-	tw = qc::VR_AG_DazzleTweak (g_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	tw = qc::VR_AG_DazzleTweak (g_, qk::VR_AG_DZT_TWIST);
 	// if(tw_x != 0)
 	if (tw.x != 0.0f)
 	{

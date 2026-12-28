@@ -536,7 +536,7 @@ float VR_SmallGib_TestSpeedSit (Ent m, float xStep)
 	// if(xStep == 3) { return QVR_SGIB_SIT_GUNS; }
 	if (xStep == 3.0f)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return 3.0f;
 	}
 	// if(xStep == 4) { return QVR_SGIB_SIT_EXPLOSIONS; }
 	if (xStep == 4.0f)
@@ -1389,7 +1389,7 @@ void VR_SmallGib_TestBloodless (Ent m, float n)
 				}
 				else
 				{
-					ternary_77515 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					ternary_77515 = qk::QVR_HITKIND_BASH;
 				}
 				qc::VR_Bash_Hit (m, mid, fwd, ternary_77515, -1.0f, 1.0f, 1.0f);
 				// else
@@ -3374,7 +3374,7 @@ void VR_SmallGib_TestFrame ()
 					// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 					qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 					// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-					qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 					// WriteVec3(MSG_BROADCAST, vr_sgib_test_e.origin);
 					qc::WriteVec3 (to::everyoneLossy (), E (G->vr_sgib_test_e)->origin);
 					// }

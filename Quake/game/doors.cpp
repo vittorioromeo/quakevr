@@ -135,7 +135,7 @@ void door_blocked ()
 	if (E (G->self)->wait >= 0.0f)
 	{
 		// if(self.state == STATE_DOWN)
-		if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (E (G->self)->state == qk::STATE_DOWN)
 		{
 			// door_go_up();
 			qc::door_go_up ();
@@ -238,7 +238,7 @@ void door_go_down (Ent self)
 		returnSpeed = self->speed;
 		// self.state = STATE_DOWN;
 	}
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// SUB_CalcMove(self.pos1, returnSpeed, door_hit_bottom);
 	qc::SUB_CalcMove (self, self->pos1, returnSpeed, game::Fn (fnum::door_hit_bottom));
 	// };
@@ -304,7 +304,7 @@ void door_fire ()
 	if (E (G->self)->vr_itemId != 0.0f)
 	{
 		// sound(self, CHAN_ITEM, self.noise4, 1, ATTN_NORM);
-		qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (QI (E (G->self)->noise4.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_ITEM, game::Str (QI (E (G->self)->noise4.bits ())), 1.0f, qk::ATTN_NORM);
 		// if(self.lefty)
 		if (E (G->self)->lefty != 0.0f)
 		{

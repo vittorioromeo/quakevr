@@ -2815,9 +2815,9 @@ void PutClientInServer ()
 	// self.takedamage = DAMAGE_AIM;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.solid = SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_WALK;
-	game::self ().set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_WALK);
 	// self.show_hostile = 0;
 	game::self ().set (&qfields::show_hostile, 0.0f);
 	// self.max_health = VR_MaxHealth(self); // (again in DecodeLevelParms, once the level's upgrades are known)
@@ -3366,7 +3366,7 @@ void PlayerDeathThink ()
 			return;
 		}
 		// self.deadflag = DEAD_RESPAWNABLE;
-		game::self ().set (&qfields::deadflag, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::deadflag, qk::DEAD_RESPAWNABLE);
 		// return;
 		return;
 	}
@@ -4947,7 +4947,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				return;
 			}
 			// if(teamplay == TEAM_DMATCH_TAG)
-			if (G->teamplay == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (G->teamplay == qk::TEAM_DMATCH_TAG)
 			{
 				// dmatch_score (targ, attacker);
 				qc::dmatch_score (self, targ, attacker);

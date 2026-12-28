@@ -477,7 +477,7 @@ void cu_ImpulseCommands ()
 			// sound(self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_STATIC);
 		s795024:
 			frame.loop ();
-			qc::sound (G->self, qk::CHAN_VOICE, qstr::player_tornoff2_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (G->self, qk::CHAN_VOICE, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_STATIC);
 			// centerprint(self, cu_version_s);
 			qc::centerprint (G->self, game::Str (G->cu_version_s));
 			// break;

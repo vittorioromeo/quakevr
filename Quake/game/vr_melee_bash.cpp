@@ -229,10 +229,10 @@ float VR_Swish_Share (float xHand, Ent b)
 	// float s = vlen(b.mh_vgrip);
 	s = qbi::vlen (E (b)->mh_vgrip);
 	// if(b.mh_thing != VR_MTHING_FIST && b.mh_thing != VR_MTHING_GUN)
-	if (E (b)->mh_thing != qk::VR_MTHING_FIST && E (b)->mh_thing != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (b)->mh_thing != qk::VR_MTHING_FIST && E (b)->mh_thing != qk::VR_MTHING_GUN)
 	{
 		// s = max(s, vlen(b.mh_vfar) / VR_MELEE_TIP_SLASH);
-		s = qbi::max_ (s, qbi::vlen (E (b)->mh_vfar) / G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		s = qbi::max_ (s, qbi::vlen (E (b)->mh_vfar) / qk::VR_MELEE_TIP_SLASH);
 	}
 	// return s / need;
 	return s / need;
@@ -342,7 +342,7 @@ void VR_Swish_Blow (Ent self, float xHand, Ent b, Str s)
 	// vr_swish_blew = TRUE;
 	G->vr_swish_blew = 1.0f;
 	// if(!cvar_hget(cvarh_vr_melee_swish) || b.mh_thing == VR_MTHING_GUN)
-	if (!qbi::cvar_hget (G->cvarh_vr_melee_swish) || E (b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (!qbi::cvar_hget (G->cvarh_vr_melee_swish) || E (b)->mh_thing == qk::VR_MTHING_GUN)
 	{
 		// VR_Swish_Play(s, vr_swish_chan, 1, 0);
 		qc::VR_Swish_Play (self, s, G->vr_swish_chan, 1.0f, 0.0f);
@@ -426,7 +426,7 @@ void VR_Swish_Frame (Ent self, float xHand, Ent b)
 	t0 = t0 || QF (t1);
 	if (!QI (t0))
 	{
-		t1 = QI (E (b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (E (b)->mh_thing == qk::VR_MTHING_GUN);
 	}
 	t0 = t0 || QF (t1);
 	t1 = QI (E (b)->mh_pushing);
@@ -587,7 +587,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 	t0 = E (b)->mh_thing != qk::VR_MTHING_FIST;
 	if (QI (t0))
 	{
-		t1 = E (b)->mh_thing != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (b)->mh_thing != qk::VR_MTHING_GUN;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -645,7 +645,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 	else if (E (b)->mh_thing == qk::VR_MTHING_FIST)
 	{
 		// kind = VR_MKIND_PUNCH;
-		kind = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		kind = qk::VR_MKIND_PUNCH;
 	}
 	// VR_Motion_Event("stroke", VR_Melee_Category(kind, b.mh_thing), xHand, vlen(b.mh_vfar), b.mh_far, world, "");
 	t0 = qc::VR_Melee_Category (kind, E (b)->mh_thing).bits ();
@@ -655,7 +655,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 	t0 = !slap;
 	if (QI (t0))
 	{
-		t1 = E (b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (b)->mh_thing == qk::VR_MTHING_GUN;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -1981,7 +1981,7 @@ float VR_FlatKick_Melee (int xEnt, glm::vec3 xAt, glm::vec3 xFwd, float xDmg)
 {
 	QCPP_VM ();
 	const Ent b = qc::VR_Blow (game::self (), qc::VR_HAND_FOOT);
-	b.set (&qfields::mh_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_); // (VR_MKIND_PUNCH)
+	b.set (&qfields::mh_kind, 3.0f); // (VR_MKIND_PUNCH)
 	b.set (&qfields::mh_thing, 0.0f); // (VR_MTHING_FIST)
 	b.set (&qfields::mh_wid, 0.0f); // (WID_FIST)
 	b.set (&qfields::mh_speed, qvr::flatkick::gameStrikeSpeed ());
@@ -2787,7 +2787,7 @@ void VR_Bash_Land ()
 		// VR_Bash_Hit(e, hitAt, xFwd, xArmed ? QVR_HITKIND_BASH : QVR_HITKIND_SHOVE, xBoth ? -1 : xHand, scale, push);
 		if (xArmed != 0.0f)
 		{
-			ternary_77522 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary_77522 = qk::QVR_HITKIND_BASH;
 		}
 		else
 		{
@@ -4592,7 +4592,7 @@ void VR_Melee_Landed (Ent self, float xHand)
 	t0 = QI (QF (t0) * QF (t1));
 	// cvar_hget(cvarh_vr_stealth_noise_melee), self, STL_N_MELEE);
 	t0 = QI (QF (t0) * qbi::cvar_hget (G->cvarh_vr_stealth_noise_melee));
-	qc::VR_Stealth_Noise (self->origin, QF (t0), self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_Stealth_Noise (self->origin, QF (t0), self, qk::STL_N_MELEE);
 	// float wall = !b.mh_c_ent.takedamage && !b.mh_c_gib;
 	t0 = QI (!E (E (b)->mh_c_ent)->takedamage);
 	if (t0)

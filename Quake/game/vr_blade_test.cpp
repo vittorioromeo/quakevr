@@ -137,7 +137,7 @@ void VR_BladeDump (game::Ent p)
 	b = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 	// float r = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier));
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier);
-	r = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_ (0.25f, F (OFS_RETURN));
+	r = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, F (OFS_RETURN));
 	// bprint(sprintf("bladedump: %s head %v .. %v radius %.3f\n", p.weaponmodel, b.mh_hd_lo, b.mh_hd_hi, r));
 	bi::bprint (
 	    bi::sprintf (qstr::bladedump_s_head_v_v_radius, E (p)->weaponmodel.bits (), E (b)->mh_hd_lo, E (b)->mh_hd_hi, r));

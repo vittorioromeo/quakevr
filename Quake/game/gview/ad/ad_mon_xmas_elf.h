@@ -16,9 +16,7 @@ struct qgv_ad_ad_mon_xmas_elf
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[24316];
+	int _68[24882];
 	int ad_MODEL_PROJ_ELF; // 24950
 	int _24951[1422];
 	int ad_GIB_SOUND_METALA; // 26373

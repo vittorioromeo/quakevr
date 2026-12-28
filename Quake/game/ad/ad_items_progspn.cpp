@@ -133,7 +133,7 @@ void ad_item_progspawn_animateskin (Ent self)
 	// self.ad_item_skinanim_no = self.ad_item_skinanim_no + 1;
 	self.set (&qfields::ad_item_skinanim_no, self->ad_item_skinanim_no + 1.0f);
 	// if (self.ad_item_skinanim_no > ad_MODEL_ANIM_RANGE) {
-	if (self->ad_item_skinanim_no > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->ad_item_skinanim_no > qk::ad_MODEL_ANIM_RANGE)
 	{
 		// self.ad_item_skinanim_no = 0;
 		self.set (&qfields::ad_item_skinanim_no, 0.0f);

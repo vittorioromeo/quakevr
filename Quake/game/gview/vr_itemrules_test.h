@@ -51,9 +51,7 @@ struct qgv_vr_itemrules_test
 	float parm47; // 126
 	float parm48; // 127
 	float parm49; // 128
-	int _129[504];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _129[551];
 	game::Str string_null; // 680
 	int _681[81];
 	int ITEM_NAME_ARMOR1_; // 762

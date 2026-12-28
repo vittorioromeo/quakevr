@@ -119,7 +119,7 @@ game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 	// float r = random() < 0.5;
 	r = qbi::random () < 0.5f;
 	// if(xWhich == MG3_RO_IDLE_STAND || xWhich == MG3_RO_IDLE_RUN)
-	if ((xWhich == qk::MG3_RO_IDLE_STAND) || (xWhich == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if ((xWhich == qk::MG3_RO_IDLE_STAND) || (xWhich == qk::MG3_RO_IDLE_RUN))
 	{
 		// return r ? "owned/mg3/armagon/idle1.wav" : "owned/mg3/armagon/idle2.wav";
 		if (r != 0.0f)
@@ -205,7 +205,7 @@ void MG3_OgreMissileTouch ()
 		// spawn_touchblood(18);
 		qc::spawn_touchblood (game::self (), 18.0f);
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 		// T_Damage(other, self, self.owner, 20);
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), 20.0f);
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -252,7 +252,7 @@ void MG3_OgreMissileTouch ()
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
@@ -369,7 +369,7 @@ float MG3_PositionalHead (Ent e)
 		return 1.0f;
 	}
 	// if(e.vr_mg3_mon == MG3_MON_RANGED_KNIGHT)
-	if (E (e)->vr_mg3_mon == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (e)->vr_mg3_mon == qk::MG3_MON_RANGED_KNIGHT)
 	{
 		// xHeadForward = 7; xHeadUp = 33; xHeadRadius = 6.5; // (headfit.py rknight 28 0 6: 7.7 -1.1 33.0, 5.9; a helmet)
 		G->xHeadForward = 7.0f;

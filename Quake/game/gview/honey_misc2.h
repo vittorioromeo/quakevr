@@ -20,9 +20,7 @@ struct qgv_honey_misc2
 	float serverflags; // 38
 	int _39[31];
 	float trace_fraction; // 70
-	int _71[562];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _71[611];
 	game::Ent activator; // 682
 	int _683[750];
 	float cvarh_noexit; // 1433

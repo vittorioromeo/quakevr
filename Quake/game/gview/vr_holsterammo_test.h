@@ -12,9 +12,7 @@ struct qgv_vr_holsterammo_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1255];
+	int _32[1857];
 	game::PrefHandle cvarh_vr_ammo_switch_empty_hand; // 1889
 	int _1890[678];
 	game::PrefHandle cvarh_vr_flat_mag_eject; // 2568

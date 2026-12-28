@@ -247,7 +247,7 @@ void cu_W_FireAxe ()
 		t1 = E (G->trace_ent)->movetype == qk::MOVETYPE_STEP;
 		if (!QI (t1))
 		{
-			t2 = QI (E (G->trace_ent)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t2 = QI (E (G->trace_ent)->movetype == qk::MOVETYPE_WALK);
 		}
 		t1 = t1 || QF (t2);
 		if (QI (t1))

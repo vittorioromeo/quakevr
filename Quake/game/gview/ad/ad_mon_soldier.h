@@ -11,9 +11,7 @@ struct qgv_ad_ad_mon_soldier
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23259];
+	int _32[23861];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898

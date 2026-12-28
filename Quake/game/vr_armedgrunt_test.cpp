@@ -1903,7 +1903,7 @@ void VR_AGT_PoseRow (float t)
 			{
 				if (E (p)->weapon == 14.0f)
 				{
-					ternary_77520 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					ternary_77520 = qk::VR_AGP_SAW;
 				}
 				else
 				{
@@ -3800,7 +3800,7 @@ void VR_AGT_SheetPose (Ent g_, float pose)
 			{
 				if (E (p)->weapon == 14.0f)
 				{
-					ternary_77516 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					ternary_77516 = qk::VR_AGP_SAW;
 				}
 				else
 				{
@@ -3858,7 +3858,7 @@ void VR_AGT_SheetPose (Ent g_, float pose)
 			{
 				if (E (p)->weapon == 14.0f)
 				{
-					ternary_77520 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					ternary_77520 = qk::VR_AGP_SAW;
 				}
 				else
 				{

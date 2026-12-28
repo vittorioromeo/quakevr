@@ -21,9 +21,7 @@ struct qgv_vr_run_startgun
 	float parm27; // 106
 	int _107[8];
 	float parm36; // 115
-	int _116[517];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2764];
+	int _116[3282];
 	float cvarh_vr_run_meleeonly; // 3398
 	int _3399[3];
 	float cvarh_vr_run_startgun; // 3402

@@ -98,7 +98,7 @@ void ad_sent_update ()
 	if (E (G->self)->ad_attack_timer == qk::ad_SENT_STAND)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_FLY;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 		// if (self.velocity_x == 0 && self.velocity_y == 0) {
@@ -137,7 +137,7 @@ void ad_sent_update ()
 	if (E (G->self)->ad_attack_timer == qk::ad_SENT_WALK)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// ad_ai_walk(8);
@@ -149,7 +149,7 @@ void ad_sent_update ()
 	if (E (G->self)->ad_attack_timer == qk::ad_SENT_RUN)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// if (ad_visible(self.enemy)) {
@@ -319,7 +319,7 @@ void ad_sent_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
@@ -347,9 +347,7 @@ void ad_sent_die ()
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound);
-	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-	                       E (G->self)->origin,
-	                       Str (QI (E (G->self)->ad_death_sound.bits ())));
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, Str (QI (E (G->self)->ad_death_sound.bits ())));
 	// ad_entity_hide (self);
 	qc::ad_entity_hide (G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;

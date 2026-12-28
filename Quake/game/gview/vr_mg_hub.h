@@ -14,9 +14,7 @@ struct qgv_vr_mg_hub
 	float time; // 31
 	int _32[6];
 	float serverflags; // 38
-	int _39[594];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _39[641];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

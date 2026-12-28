@@ -106,7 +106,7 @@ void itemTouch ()
 			t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 395717));
 			QCPP_STOREP (QI (t1), QI (t0));
 			// sound(self, CHAN_ITEM, "misc/secret.wav", 1, ATTN_NORM);
-			qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::misc_secret_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_ITEM, qstr::misc_secret_wav, 1.0f, qk::ATTN_NORM);
 			// centerprint(other, self.message);
 			qc::centerprint (G->other, game::Str (QI (E (G->self)->message.bits ())));
 			// self.message = string_null;

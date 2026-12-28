@@ -14,9 +14,7 @@ struct qgv_ad_ad_misc_targetdummy
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23260];
+	int _68[23826];
 	game::Ent ad_newmis; // 23894
 	int _23895[932];
 	int ad_MODEL_IMPACT; // 24827

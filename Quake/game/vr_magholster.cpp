@@ -175,10 +175,10 @@ float VR_MagHolster_Hotspot (float s)
 	// return s < 4 ? s + QVR_HS_LEFT_SHOULDER_HOLSTER : s + QVR_HS_LEFT_SHOULDER_HOLSTER + 1;
 	if (s < 4.0f)
 	{
-		ternary = s + G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		ternary = s + qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
 		return ternary;
 	}
-	ternary = (s + G->QVR_HS_LEFT_SHOULDER_HOLSTER_) + 1.0f;
+	ternary = (s + qk::QVR_HS_LEFT_SHOULDER_HOLSTER) + 1.0f;
 	return ternary;
 }
 
@@ -188,14 +188,14 @@ float VR_MagHolster_SlotOf (float hs)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_SlotOf);
 	// if(hs >= QVR_HS_LEFT_SHOULDER_HOLSTER && hs < QVR_HS_LEFT_SHOULDER_HOLSTER + 4) { return hs - QVR_HS_LEFT_SHOULDER_HOLSTER; }
-	if ((hs >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && (hs < 7.0f))
+	if ((hs >= qk::QVR_HS_LEFT_SHOULDER_HOLSTER) && (hs < 7.0f))
 	{
-		return hs - G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return hs - qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
 	}
 	// if(hs == QVR_HS_LEFT_SHOULDER_HOLSTER + 5 || hs == QVR_HS_LEFT_SHOULDER_HOLSTER + 6) { return hs - QVR_HS_LEFT_SHOULDER_HOLSTER - 1; }
 	if ((hs == 8.0f) || (hs == 9.0f))
 	{
-		return (hs - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - 1.0f;
+		return (hs - qk::QVR_HS_LEFT_SHOULDER_HOLSTER) - 1.0f;
 	}
 	// return -1;
 	return -1.0f;
@@ -682,13 +682,13 @@ void VR_MagHolster_Press (Ent self, float xHand)
 	}
 	hs = ternary;
 	// if(!isHolsterHotspot(hs))
-	if (!QI (((hs >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (hs <= 9.0f)) * (hs != 7.0f)))
+	if (!QI (((hs >= qk::QVR_HS_LEFT_SHOULDER_HOLSTER) * (hs <= 9.0f)) * (hs != 7.0f)))
 	{
 		// return;
 		return;
 	}
 	// float s = VRHolsterToIndex(hs);
-	s = (hs - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - (hs > 7.0f);
+	s = (hs - qk::QVR_HS_LEFT_SHOULDER_HOLSTER) - (hs > 7.0f);
 	// float uid = VR_MagHolster_Bound(self, s);
 	uid = qc::VR_MagHolster_Bound (self, s);
 	// if(uid)

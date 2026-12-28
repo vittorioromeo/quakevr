@@ -11,9 +11,7 @@ struct qgv_weaponident_test
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[602];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[779];
+	int _31[1382];
 	game::Ent vr_grab_made; // 1413
 };
 

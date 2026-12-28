@@ -281,7 +281,7 @@ float VR_RunEnemyRandom_Allowed (Ent e, float from, float to, float mode)
 		return 0.0f;
 	}
 	// if(src == RUN_ER_EXP && !VR_MonsterKind_DataHere(to)) return FALSE;
-	t0 = src == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = src == qk::RUN_ER_EXP;
 	if (QI (t0))
 	{
 		t1 = !qc::VR_MonsterKind_DataHere (to);
@@ -595,7 +595,7 @@ float VR_RunEnemyRandom_Check (float mode)
 				if (t0)
 				{
 					I (OFS_RETURN) = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
-					t1 = F (OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					t1 = F (OFS_RETURN) == qk::RUN_ER_EXP;
 				}
 				if (QF (t0) && t1)
 				{
@@ -627,7 +627,7 @@ float VR_RunEnemyRandom_Check (float mode)
 				{
 					// (VR_MONSTER_KINDS[t].src == RUN_ER_EXP && !VR_MonsterKind_DataHere(t)) ||
 					I (OFS_RETURN) = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
-					t1 = F (OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					t1 = F (OFS_RETURN) == qk::RUN_ER_EXP;
 					if (QI (t1))
 					{
 						t2 = !qc::VR_MonsterKind_DataHere (t);

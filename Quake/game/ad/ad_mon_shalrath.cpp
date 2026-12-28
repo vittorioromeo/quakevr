@@ -568,7 +568,7 @@ void ad_monster_shalrath ()
 	// self.ad_pain_timeout = 3;   // Really high pain tolerance
 	game::self ().set (&qfields::ad_pain_timeout, 3.0f);
 	// self.ad_steptype = ad_FS_TYPELIGHT; // Light tap feet
-	game::self ().set (&qfields::ad_steptype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_steptype, qk::ad_FS_TYPELIGHT);
 	// self.ad_blockudeath = ad_TRUE;  // no humanoid death sound
 	game::self ().set (&qfields::ad_blockudeath, 1.0f);
 	// self.ad_deathstring = " was exploded by a Vore\n";

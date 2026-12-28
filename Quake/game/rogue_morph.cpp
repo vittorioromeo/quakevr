@@ -270,7 +270,7 @@ void morph_stab2 ()
 			return;
 		}
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-		qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_STATIC);
 		// attackDamage = (random() * 10) + 20;
 		t0 = QI (qbi::random () * 10.0f);
 		attackDamage = QF (t0) + 20.0f;
@@ -516,7 +516,7 @@ static void morph_wake1_act (Ent self)
 		// self.owner.childrenSpawned = self.owner.childrenSpawned + 1;
 		self->owner.set (&qfields::childrenSpawned, E (self->owner)->childrenSpawned + 1.0f);
 		// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_UPDATESTAT);
 		// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
 		qc::WriteByte (to::everyoneLossy (), qk::STAT_TOTALMONSTERS);
 		// WriteLong (MSG_BROADCAST, total_monsters);
@@ -531,7 +531,7 @@ static void morph_wake31_act (Ent self)
 	QCPP_VM ();
 	// void() morph_wake31 = [ $start31, morph_stand1 ]
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.skin = self.skin - 1;
@@ -553,7 +553,7 @@ void morph_setup (Ent theMorph)
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_setup);
 	// theMorph.solid = SOLID_SLIDEBOX;
-	theMorph.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	theMorph.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// theMorph.movetype = MOVETYPE_STEP;
 	theMorph.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// theMorph.takedamage = DAMAGE_NO;

@@ -606,7 +606,7 @@ void ad_voreling_droptouch (Ent self)
 		return;
 	}
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
@@ -707,7 +707,7 @@ void ad_voreling_wakeup (Ent self)
 	// self.movetype = ad_MOVETYPE_TOSS;  // Affected by gravity
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.ad_attack_timer = time + 1;  // Stuck timer
 	self.set (&qfields::ad_attack_timer, G->time + 1.0f);
 	// self.ad_classmove = ad_MON_MOVEWALK;  // Back to walking/running
@@ -1014,7 +1014,7 @@ void ad_setup_voreling ()
 	// self.ad_pain_flinch = 10;    // Always flinch
 	self.set (&qfields::ad_pain_flinch, 10.0f);
 	// self.ad_steptype = ad_FS_TYPELIGHT;
-	self.set (&qfields::ad_steptype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPELIGHT);
 	// self.ad_pain_longanim = ad_TRUE;   // can be chopped with shadow axe
 	self.set (&qfields::ad_pain_longanim, 1.0f);
 	// self.ad_blockudeath = ad_TRUE;   // No humanoid death sound

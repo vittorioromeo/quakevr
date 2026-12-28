@@ -220,7 +220,7 @@ float ad_xxshub_WaveCheck ()
 		// ad_xxshub_WaveSetupHP();  // Reset trigger/hp
 		qc::ad_xxshub_WaveSetupHP (self);
 		// self.style = ad_SHUB_PHASE3; // Frenzy mode
-		self.set (&qfields::style, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::style, qk::ad_SHUB_PHASE3);
 		// return ad_TRUE;
 		return 1.0f;
 	}
@@ -536,7 +536,7 @@ void ad_xxshub_explode (Ent self)
 	// WriteByte (ad_MSG_BROADCAST, 8);
 	qc::WriteByte (to::everyoneLossy (), 8.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, "shub/explode_death.wav");
-	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->origin, qstr::shub_explode_death_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, self->origin, qstr::shub_explode_death_wav);
 	// ad_ThrowGib(11, 10 + rint(random()*10)); // large blobs
 	t0 = 10.0f + qbi::rint (qbi::random () * 10.0f);
 	qc::ad_ThrowGib (self, 11.0f, t0);
@@ -683,7 +683,7 @@ void ad_xxshub_start ()
 		game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_ONGROUND));
 		// self.solid = ad_SOLID_SLIDEBOX;
 	}
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, self.mdl);     // Setup model

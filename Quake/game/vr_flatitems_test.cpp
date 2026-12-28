@@ -644,7 +644,7 @@ void VR_FFX_MakeFull (Ent p)
 	// p.armorvalue = 200;
 	p.set (&qfields::armorvalue, 200.0f);
 	// VR_ItemUtil_EntAddItem(p, IID_ARMOR3);
-	qc::VR_ItemUtil_EntAddItem (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntAddItem (p, qk::IID_ARMOR3);
 	// p.health = 100;
 	p.set (&qfields::health, 100.0f);
 	// p.ammo_shells = 100;
@@ -1161,7 +1161,7 @@ void VR_FFX_MakeBare (Ent p)
 	// VR_ItemUtil_EntDelItem(p, IID_ARMOR2);
 	qc::VR_ItemUtil_EntDelItem (p, qk::IID_ARMOR2);
 	// VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
-	qc::VR_ItemUtil_EntDelItem (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem (p, qk::IID_ARMOR3);
 	// p.items = p.items - (p.items & (IT_KEY1 | IT_KEY2 | IT_SUIT | IT_QUAD | IT_INVULNERABILITY | IT_INVISIBILITY | IT_SUPER_SHOTGUN));
 	t0 = QI (E (p)->items - (float)((int)E (p)->items & (int)8257538.0f));
 	p.set (&qfields::items, QF (t0));
@@ -2458,10 +2458,9 @@ void VR_FFX_TwoHandGrab (Ent p)
 	v4 = (E (p)->handpos * 0.0f) + (E (p)->offhandpos * 1.0f);
 	rel = v4 - ((E (p)->handpos * 1.0f) + (E (p)->offhandpos * 0.0f));
 	// float weapon = vr_ffx_case - floor(vr_ffx_case / VR_FFX_2H_WEAPONS) * VR_FFX_2H_WEAPONS; // (0 the launcher, 1 the axe, 2 the crowbar)
-	weapon = G->vr_ffx_case -
-	         (qbi::floor (G->vr_ffx_case / G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	weapon = G->vr_ffx_case - (qbi::floor (G->vr_ffx_case / qk::VR_FFX_2H_WEAPONS) * qk::VR_FFX_2H_WEAPONS);
 	// float action = floor(vr_ffx_case / VR_FFX_2H_WEAPONS);
-	action = qbi::floor (G->vr_ffx_case / G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	action = qbi::floor (G->vr_ffx_case / qk::VR_FFX_2H_WEAPONS);
 	// string wname = sprintf("%s, %s", VR_FFX_2HWeaponName(weapon), VR_FFX_2HActionName(action));
 	t0 = qc::VR_FFX_2HWeaponName (weapon).bits ();
 	I (OFS_RETURN) = qc::VR_FFX_2HActionName (action).id ();
@@ -3542,8 +3541,7 @@ void VR_FFX_Grenade (Ent p)
 		if (G->vr_ffx_case == 0.0f)
 		{
 			// g = VR_HandGrenade_Make(world, WID_GRENADE_LAUNCHER, AID_ROCKETS, at, '0 0 0');
-			g_ = qc::VR_HandGrenade_Make (G->world, 8.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, at, glm::vec3 (0.0f, 0.0f, 0.0f))
-			         .ofs ();
+			g_ = qc::VR_HandGrenade_Make (G->world, 8.0f, qk::AID_ROCKETS, at, glm::vec3 (0.0f, 0.0f, 0.0f)).ofs ();
 			// else
 			// g = spawn();
 		}
@@ -3612,7 +3610,7 @@ void VR_FFX_Grenade (Ent p)
 	}
 	else
 	{
-		ternary_77507 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		ternary_77507 = qk::VR_FLATGREN_ARMED;
 	}
 	want = ternary_77507;
 	// if(vr_ffx_s == 4)
@@ -3670,7 +3668,7 @@ void VR_FFX_Grenade (Ent p)
 		t1 = QI (t0 != 0.0f);
 		if (t1)
 		{
-			t1 = QI (E (p)->vr_flatgren_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t1 = QI (E (p)->vr_flatgren_phase == qk::VR_FLATGREN_ARMED);
 		}
 		t0 = t0 && QF (t1);
 		// sprintf("%s: RMB armed it (armed %g, state %g)", what, VR_HandGrenade_Armed(g), p.vr_flatgren_phase));

@@ -20,9 +20,7 @@ struct qgv_vr_propimpact_test
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[877];
+	int _74[1437];
 	float cvarh_vr_adgun_tank_mass; // 1511
 	float cvarh_vr_adgun_tank_rope; // 1512
 	int _1513[7];

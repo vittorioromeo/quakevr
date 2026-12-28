@@ -592,7 +592,7 @@ void ad_monster_oldone (Ent self)
 	// self.ad_classgroup = ad_CG_BOSS;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_BOSS);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, self.mdl);     // Setup model

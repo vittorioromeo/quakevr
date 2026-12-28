@@ -598,7 +598,7 @@ float VR_IsMeleeBlow (Ent xInflictor, Ent xAttacker, float xIsVRMelee)
 	// if(xIsVRMelee || hit_kind == QVR_HITKIND_MELEE || hit_kind == QVR_HITKIND_HEADBUTT ||
 	t0 = (xIsVRMelee || (G->hit_kind == qk::QVR_HITKIND_MELEE)) || (G->hit_kind == qk::QVR_HITKIND_HEADBUTT);
 	// hit_kind == QVR_HITKIND_BASH || hit_kind == QVR_HITKIND_SHOVE)
-	t0 = t0 || (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 || (G->hit_kind == qk::QVR_HITKIND_BASH);
 	if (t0 || (G->hit_kind == qk::QVR_HITKIND_SHOVE))
 	{
 		// return TRUE;

@@ -107,7 +107,7 @@ void VR_SF_MonsterActivate (Ent self)
 		qc::spawn_tdeath (self->origin, self);
 	}
 	// if(!VR_SF_Has(self, VR_SF_MON_NOSPAWNFX)) spawn_tfog(self.origin);
-	t0 = qc::VR_SF_Has (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = qc::VR_SF_Has (self, qk::VR_SF_MON_NOSPAWNFX);
 	if (!QI (t0))
 	{
 		qc::spawn_tfog (self->origin);

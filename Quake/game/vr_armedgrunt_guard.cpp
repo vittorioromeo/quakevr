@@ -86,7 +86,7 @@ float VR_AGG_Cat (Ent pl, float h)
 		return -1.0f;
 	}
 	// if(t == VR_MTHING_GUN)
-	if (t == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (t == qk::VR_MTHING_GUN)
 	{
 		// return VR_AGG_CAT_GUN;
 		return qk::VR_AGG_CAT_GUN;
@@ -111,7 +111,7 @@ float VR_AGG_Cat (Ent pl, float h)
 		t0 = qc::VR_AG_HandStrikes (pl, h) != 0.0f;
 		if (QI (t0))
 		{
-			ternary = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary = qk::VR_AGG_CAT_FIST;
 			return ternary;
 		}
 		ternary = -1.0f;
@@ -179,7 +179,7 @@ float VR_AGG_Mult (float cat, float k)
 			v = qbi::cvar_hget (G->cvarh_vr_agrunt_pcat_melee_guard);
 			// else if(k == VR_AGG_M_RANGE) { v = cvar_hget(cvarh_vr_agrunt_pcat_melee_range); }
 		}
-		else if (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (k == qk::VR_AGG_M_RANGE)
 		{
 			v = qbi::cvar_hget (G->cvarh_vr_agrunt_pcat_melee_range);
 			// else if(k == VR_AGG_M_WINDUP) { v = cvar_hget(cvarh_vr_agrunt_pcat_melee_windup); }
@@ -213,7 +213,7 @@ float VR_AGG_Mult (float cat, float k)
 			v = qbi::cvar_hget (G->cvarh_vr_agrunt_pcat_gun_guard);
 			// else if(k == VR_AGG_M_RANGE) { v = cvar_hget(cvarh_vr_agrunt_pcat_gun_range); }
 		}
-		else if (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (k == qk::VR_AGG_M_RANGE)
 		{
 			v = qbi::cvar_hget (G->cvarh_vr_agrunt_pcat_gun_range);
 			// else if(k == VR_AGG_M_WINDUP) { v = cvar_hget(cvarh_vr_agrunt_pcat_gun_windup); }
@@ -247,7 +247,7 @@ float VR_AGG_Mult (float cat, float k)
 			v = qbi::cvar_hget (G->cvarh_vr_agrunt_pcat_prop_guard);
 			// else if(k == VR_AGG_M_RANGE) { v = cvar_hget(cvarh_vr_agrunt_pcat_prop_range); }
 		}
-		else if (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (k == qk::VR_AGG_M_RANGE)
 		{
 			v = qbi::cvar_hget (G->cvarh_vr_agrunt_pcat_prop_range);
 			// else if(k == VR_AGG_M_WINDUP) { v = cvar_hget(cvarh_vr_agrunt_pcat_prop_windup); }
@@ -279,7 +279,7 @@ float VR_AGG_Mult (float cat, float k)
 		v = qbi::cvar_hget (G->cvarh_vr_agrunt_pcat_fist_guard);
 		// else if(k == VR_AGG_M_RANGE) { v = cvar_hget(cvarh_vr_agrunt_pcat_fist_range); }
 	}
-	else if (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (k == qk::VR_AGG_M_RANGE)
 	{
 		v = qbi::cvar_hget (G->cvarh_vr_agrunt_pcat_fist_range);
 		// else if(k == VR_AGG_M_WINDUP) { v = cvar_hget(cvarh_vr_agrunt_pcat_fist_windup); }
@@ -594,7 +594,7 @@ void VR_AGG_Drop (Ent g_)
 	// vr_agg_last_recover = r;
 	G->vr_agg_last_recover = r;
 	// g.vr_agg_state = VR_AGG_RECOVERING;
-	g_.set (&qfields::vr_agg_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	g_.set (&qfields::vr_agg_state, qk::VR_AGG_RECOVERING);
 	// g.vr_agg_until = time + r;
 	g_.set (&qfields::vr_agg_until, G->time + r);
 	// g.vr_agpar_ready = -1;
@@ -620,16 +620,13 @@ float VR_AGG_ReadReach ()
 		// vr_agg_reach = cvar_hget(cvarh_vr_agrunt_windup_range) *
 		// max(max(VR_AGG_Mult(VR_AGG_CAT_MELEE, VR_AGG_M_RANGE), VR_AGG_Mult(VR_AGG_CAT_GUN, VR_AGG_M_RANGE)),
 		t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_windup_range);
-		t1 = qc::VR_AGG_Mult (qk::VR_AGG_CAT_MELEE, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		F (OFS_RETURN) = qc::VR_AGG_Mult (qk::VR_AGG_CAT_GUN, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = qc::VR_AGG_Mult (qk::VR_AGG_CAT_MELEE, qk::VR_AGG_M_RANGE);
+		F (OFS_RETURN) = qc::VR_AGG_Mult (qk::VR_AGG_CAT_GUN, qk::VR_AGG_M_RANGE);
 		F (OFS_RETURN) = qbi::max_ (t1, F (OFS_RETURN));
 		// max(VR_AGG_Mult(VR_AGG_CAT_PROP, VR_AGG_M_RANGE), VR_AGG_Mult(VR_AGG_CAT_FIST, VR_AGG_M_RANGE)));
 		t1 = F (OFS_RETURN);
-		t2 = qc::VR_AGG_Mult (qk::VR_AGG_CAT_PROP, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		G->vr_agg_reach = t0 * qbi::max_ (t1,
-		                                  qbi::max_ (t2,
-		                                             qc::VR_AGG_Mult (G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-		                                                              G->QVR_HS_LEFT_SHOULDER_HOLSTER_)));
+		t2 = qc::VR_AGG_Mult (qk::VR_AGG_CAT_PROP, qk::VR_AGG_M_RANGE);
+		G->vr_agg_reach = t0 * qbi::max_ (t1, qbi::max_ (t2, qc::VR_AGG_Mult (qk::VR_AGG_CAT_FIST, qk::VR_AGG_M_RANGE)));
 	}
 	// return vr_agg_reach;
 	return G->vr_agg_reach;
@@ -676,8 +673,7 @@ static int VR_AGG_Threat (Ent g_, float wup, float* dist)
 				continue;
 			}
 			// (VR_AGG_M_RANGE, as the per-hand loop below spells it)
-			if (dl > qbi::cvar_hget (G->cvarh_vr_agrunt_windup_range) *
-			             qc::VR_AGG_Mult (hc, G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+			if (dl > qbi::cvar_hget (G->cvarh_vr_agrunt_windup_range) * qc::VR_AGG_Mult (hc, qk::VR_AGG_M_RANGE))
 			{
 				continue;
 			}
@@ -851,7 +847,7 @@ float VR_AGG_Frame (Ent self, Ent g_)
 		}
 		else
 		{
-			t0 = E (g_)->vr_agg_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t0 = E (g_)->vr_agg_state == qk::VR_AGG_RECOVERING;
 			if (QI (t0))
 			{
 				t1 = G->time >= E (g_)->vr_agg_until;
@@ -907,7 +903,7 @@ float VR_AGG_Frame (Ent self, Ent g_)
 		if (QI (t0))
 		{
 			t1 = qbi::cvar_hget (G->cvarh_vr_agrunt_windup_range);
-			t1 = t1 * qc::VR_AGG_Mult (hc, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t1 = t1 * qc::VR_AGG_Mult (hc, qk::VR_AGG_M_RANGE);
 			t1 = bestD <= t1;
 		}
 		if (t0 && t1)
@@ -1081,7 +1077,7 @@ float VR_AGG_Frame (Ent self, Ent g_)
 		if (QI (t0))
 		{
 			t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_preparry_range);
-			t0 = t0 * qc::VR_AGG_Mult (pc, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t0 = t0 * qc::VR_AGG_Mult (pc, qk::VR_AGG_M_RANGE);
 			t0 = bestD <= t0;
 		}
 		t0 = why && t0;
@@ -1145,7 +1141,7 @@ game::Str VR_AGG_Label (Ent g_)
 		return bi::sprintf (qstr::s_2f_s, k, E (g_)->vr_agg_until - G->time);
 	}
 	// if(g.vr_agg_state == VR_AGG_RECOVERING)
-	if (E (g_)->vr_agg_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (g_)->vr_agg_state == qk::VR_AGG_RECOVERING)
 	{
 		// return sprintf("recovering %.2f s", g.vr_agg_until - time);
 		return bi::sprintf (qstr::recovering_2f_s, E (g_)->vr_agg_until - G->time);

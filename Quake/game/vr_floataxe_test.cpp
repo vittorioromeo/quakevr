@@ -353,7 +353,7 @@ void VR_FA_Frame ()
 			t2 = E (w)->vr_stick_kind != 0.0f;
 		}
 		t0 = t0 || t2;
-		if (t0 || (t > G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+		if (t0 || (t > qk::VR_FA_GIVEUP))
 		{
 			// VR_FA_Name(vr_fa_case), t, w.vr_stick_kind, w.movetype, m.health, m.vr_headless));
 			I (OFS_RETURN) = qc::VR_FA_Name (G->vr_fa_case).id ();

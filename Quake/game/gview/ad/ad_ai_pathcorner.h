@@ -14,9 +14,7 @@ struct qgv_ad_ad_ai_pathcorner
 	float time; // 31
 	int _32[30];
 	glm::vec3 v_up; // 62
-	int _65[568];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23266];
+	int _65[23835];
 	float ad_developer; // 23900
 	int _23901[161];
 	float ad_engine; // 24062

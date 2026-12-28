@@ -1657,11 +1657,11 @@ float VR_ARENA_GunEligible (float i)
 	// if(from <= 0) { return AR_GUN_FIRST; }
 	if (from <= 0.0f)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::AR_GUN_FIRST;
 	}
 	// return max(AR_GUN_FIRST, VR_ARENA_WaveAdj(from));
 	F (OFS_RETURN) = qc::VR_ARENA_WaveAdj (from);
-	return qbi::max_ (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, F (OFS_RETURN));
+	return qbi::max_ (qk::AR_GUN_FIRST, F (OFS_RETURN));
 }
 
 // vr_arena.qc:778
@@ -1674,7 +1674,7 @@ float VR_ARENA_GunPoolFrom (float i)
 	t0 = qc::VR_ARENA_GunFrom (i) <= 0.0f;
 	if (QI (t0))
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::AR_GUN_FIRST;
 	}
 	// VR_ARENA_GunRowSet(i);
 	qc::VR_ARENA_GunRowSet (i);
@@ -1700,7 +1700,7 @@ float VR_ARENA_GunCarriers (float i, float xWave)
 	bool t0, t1;
 	// if(VR_ARENA_GunFrom(i) <= 0 || xWave < AR_GUN_FIRST || !VR_ARENA_GunOk(i)) { return 0; }
 	t0 = qc::VR_ARENA_GunFrom (i) <= 0.0f;
-	t1 = xWave < G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t1 = xWave < qk::AR_GUN_FIRST;
 	if ((t0 || t1) || !qc::VR_ARENA_GunOk (i))
 	{
 		return 0.0f;
@@ -1909,7 +1909,7 @@ float VR_ARENA_ClassicKind (float xWave, float i)
 		t0 = xWave >= qc::VR_ARENA_WaveAdj (qk::AR_W_DOG);
 		if (t0)
 		{
-			ternary = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary = qk::AR_SP_DOG;
 			return ternary;
 		}
 		ternary = qk::AR_SP_ZOMBIE;
@@ -2109,7 +2109,7 @@ float VR_ARENA_ArmourPieces (float xWave)
 	past = qbi::max_ (0.0f, t0);
 	// return clamp(2 + floor(past * VR_ARENA_Skill(0.75, 1.25, 1.5) / AR_ARM_PIECE_W), 2, 10);
 	t0 = past * qc::VR_ARENA_Skill (0.75f, 1.25f, 1.5f);
-	return qc::clamp (2.0f + qbi::floor (t0 / G->QVR_HS_LEFT_SHOULDER_HOLSTER_), 2.0f, 10.0f);
+	return qc::clamp (2.0f + qbi::floor (t0 / qk::AR_ARM_PIECE_W), 2.0f, 10.0f);
 }
 
 // vr_arena.qc:967
@@ -2441,7 +2441,7 @@ void VR_ARENA_PlanFoes (float xWave)
 		F (OFS_RETURN) = qc::VR_ARENA_PickGun (6.0f);
 		qc::VR_ARENA_PlanAdd (qk::AR_SP_ENFORCER, F (OFS_RETURN), 0.0f);
 		// VR_ARENA_PlanAdd(AR_SP_DOG, 0, 0);
-		qc::VR_ARENA_PlanAdd (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f, 0.0f);
+		qc::VR_ARENA_PlanAdd (qk::AR_SP_DOG, 0.0f, 0.0f);
 		// return;
 		return;
 	}
@@ -2466,7 +2466,7 @@ void VR_ARENA_PlanFoes (float xWave)
 		F (OFS_RETURN) = qc::VR_ARENA_PickGun (7.0f);
 		qc::VR_ARENA_PlanAdd (qk::AR_SP_ENFORCER, F (OFS_RETURN), 0.0f);
 		// VR_ARENA_PlanAdd(AR_SP_DOG, 0, 0);
-		qc::VR_ARENA_PlanAdd (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f, 0.0f);
+		qc::VR_ARENA_PlanAdd (qk::AR_SP_DOG, 0.0f, 0.0f);
 		// return;
 		return;
 	}
@@ -2549,7 +2549,7 @@ void VR_ARENA_PlanFoes (float xWave)
 			i = i + 1.0f;
 		}
 		// VR_ARENA_PlanAdd(AR_SP_DOG, 0, 0);
-		qc::VR_ARENA_PlanAdd (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f, 0.0f);
+		qc::VR_ARENA_PlanAdd (qk::AR_SP_DOG, 0.0f, 0.0f);
 		// return;
 		return;
 	}
@@ -3013,7 +3013,7 @@ float VR_ARENA_PresetEntry (float w, float e, float xReport)
 					G->ar_pe_gun2 = gun;
 				}
 			}
-			G->ar_pe_armour = bi::stof (bi::arenawavesfield (w, e, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+			G->ar_pe_armour = bi::stof (bi::arenawavesfield (w, e, 3.0f));
 			// ar_pe_pieces = stof(arenawavesfield(w, e, AR_F_PIECES));
 			G->ar_pe_pieces = bi::stof (bi::arenawavesfield (w, e, qk::AR_F_PIECES));
 		}
@@ -4337,7 +4337,7 @@ Ent VR_ARENA_SpawnMonster (float xKind, float xGun, float xTier, float xBoss, fl
 	// ar_place_big = (xKind == AR_SP_OGRE || xKind == AR_SP_FIEND || xKind == AR_SP_HKNIGHT || xKind == AR_SP_DOG ||
 	t3 = (xKind == qk::AR_SP_OGRE) || (xKind == qk::AR_SP_FIEND);
 	t3 = t3 || (xKind == qk::AR_SP_HKNIGHT);
-	t3 = t3 || (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t3 = t3 || (xKind == qk::AR_SP_DOG);
 	// xKind == AR_SP_SHAMBLER || xKind == AR_SP_SHALRATH || xKind == AR_SP_ADKNIGHT);
 	t3 = t3 || (xKind == qk::AR_SP_SHAMBLER);
 	t3 = t3 || (xKind == qk::AR_SP_SHALRATH);
@@ -5221,7 +5221,7 @@ void VR_ARENA_BodyDown (Ent e)
 	{
 		// e.ar_expire = time + max(AR_FADE, lie + crandom() * min(AR_FADE_JITTER, lie * 0.25));
 		F (OFS_RETURN) = qc::crandom ();
-		F (OFS_PARM0) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		F (OFS_PARM0) = qk::AR_FADE_JITTER;
 		F (OFS_PARM1) = lie * 0.25f;
 		t0 = QI (F (OFS_RETURN));
 		QCPP_BUILTIN (693880, 2, 57); // min
@@ -5376,7 +5376,7 @@ void VR_ARENA_Leftovers ()
 					if (QI (t0))
 					{
 						t1 = QF (QCPP_ADDRESS (e, fld::ar_expire, 693995));
-						QCPP_STOREP (QI (t1), QI (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+						QCPP_STOREP (QI (t1), QI (G->time + qk::AR_HELD_GRACE));
 					}
 					// e.alpha = 0;
 					Ent (e).set (&qfields::alpha, 0.0f);
@@ -6177,11 +6177,11 @@ void VR_ARENA_ManagerThink ()
 				if (QI (t0))
 				{
 					// ar_next_spawn = time + AR_BOSS_WARN;
-					G->ar_next_spawn = G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					G->ar_next_spawn = G->time + qk::AR_BOSS_WARN;
 					// VR_ARENA_ShowAll(sprintf("A BOSS IS COMING\n\n%s\n", VR_ARENA_BossName(ar_wave)), AR_BOSS_WARN);
 					I (OFS_RETURN) = qc::VR_ARENA_BossName (G->ar_wave).id ();
 					F (OFS_PARM0) = bi::sprintf (qstr::a_boss_is_coming_nl_nl, F (OFS_RETURN)).bits ();
-					F (OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					F (OFS_PARM1) = qk::AR_BOSS_WARN;
 					QCPP_CALL (694741, 2, game::entry<qc::VR_ARENA_ShowAll>);
 					// else
 					// ar_next_spawn = time + VR_ARENA_SpawnGap();

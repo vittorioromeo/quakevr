@@ -707,7 +707,7 @@ static void ad_sham_magic11_act (Ent)
 	QCPP_VM ();
 	// void() ad_sham_magic11=[ $magic11,ad_sham_magic12 ] {
 	// if (ad_skill == ad_SKILL_NIGHTMARE) ad_sham_lightning();};
-	if (G->ad_skill == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->ad_skill == qk::ad_SKILL_NIGHTMARE)
 	{
 		qc::ad_sham_lightning ();
 	}

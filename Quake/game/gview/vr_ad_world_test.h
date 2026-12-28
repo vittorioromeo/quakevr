@@ -18,9 +18,7 @@ struct qgv_vr_ad_world_test
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[556];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1435];
+	int _77[1992];
 	float cvarh_vr_climb_ladders; // 2069
 };
 

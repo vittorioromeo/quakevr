@@ -379,7 +379,7 @@ void VR_Melee_SweepTest (Ent p)
 	qc::VR_Melee_Layout (thing);
 	// float r = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier)) * width;
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier);
-	r = (G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_ (0.25f, F (OFS_RETURN))) * width;
+	r = (qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, F (OFS_RETURN))) * width;
 	// vr_mpt_n, hlo, hhi));
 	bi::bprint (
 	    bi::sprintf (qstr::meleesweep_s_thing_g_its_line, E (p)->weaponmodel.bits (), thing, len, G->vr_mpt_n, hlo, hhi));
@@ -837,7 +837,7 @@ void VR_Melee_BladeShapeTest (Ent p)
 	len = qbi::vlen (far_ - grip);
 	// float rBase = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier));
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier);
-	rBase = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_ (0.25f, F (OFS_RETURN));
+	rBase = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, F (OFS_RETURN));
 	// vr_mline_slot, vr_mline_shape, vr_mline_bend, len, vlen(vr_mline_near - grip) / max(1, len)));
 	t0 = qbi::vlen (G->vr_mline_near - grip);
 	t0 = t0 / qbi::max_ (1.0f, len);
@@ -1146,7 +1146,7 @@ void VR_Melee_FistLineTest (Ent p)
 	// float def = VR_MSWT_FistProbe(b, t, dGrip, dFar, d, 1);
 	def = qc::VR_MSWT_FistProbe (game::self (), Ent (b), Ent (t), dGrip, dFar, d, 1.0f);
 	// float rBase = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier));
-	rBase = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier));
+	rBase = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier));
 	// float apart = VR_SegmentDistance(far, far, dGrip, dFar);
 	apart = qc::VR_SegmentDistanceEps (far_, far_, dGrip, dFar, 9.99999975e-05f, 9.99999975e-05f);
 	// float reaches = apart < rBase + 1;
@@ -2198,7 +2198,7 @@ void VR_Melee_LineEndsTest (Ent p)
 	}
 	// float rBase = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier)) * vr_mline_shape_y;
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier);
-	rBase = (G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_ (0.25f, F (OFS_RETURN))) * G->vr_mline_shape.y;
+	rBase = (qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, F (OFS_RETURN))) * G->vr_mline_shape.y;
 	// vector pt = VR_Melee_At(bestF);
 	pt = qc::VR_Melee_At (bestF);
 	// vector moved = pt - (h + (m - h) * bestF);
@@ -2337,7 +2337,7 @@ void VR_B1_Pick (float xI)
 	// else if(xI == 7) { vr_b1_flags = VR_ADMelee_Flags(VR_ADMELEE_ZKNIGHT); vr_b1_name = "the zombie knight's sword"; }
 	if (xI == 7.0f)
 	{
-		G->vr_b1_flags = qc::VR_ADMelee_Flags (G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		G->vr_b1_flags = qc::VR_ADMelee_Flags (qk::VR_ADMELEE_ZKNIGHT);
 		G->vr_b1_name = qstr::the_zombie_knight_s_sword;
 		// };
 		return;

@@ -1090,7 +1090,7 @@ void VR_PropImp_Run ()
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_CERAMIC, 1, "vase");
 	qc::VR_PropImp_ADStandIn (at, qk::ad_BTYPE_CERAMIC, 1.0f, qstr::vase);
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_GLASS, 20, "window");
-	qc::VR_PropImp_ADStandIn (at, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 20.0f, qstr::window);
+	qc::VR_PropImp_ADStandIn (at, qk::ad_BTYPE_GLASS, 20.0f, qstr::window);
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_WOOD, 75, "wooden");
 	qc::VR_PropImp_ADStandIn (at, qk::ad_BTYPE_WOOD, 75.0f, qstr::wooden);
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_METAL, 200, "metal");
@@ -3098,7 +3098,7 @@ float VR_GT_Row (float n)
 	// n = n - VR_GT_FLUNG_ROWS;
 	n = n - qk::VR_GT_FLUNG_ROWS;
 	// if(n < VR_GT_BODY_ROWS)
-	if (n < G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (n < qk::VR_GT_BODY_ROWS)
 	{
 		// vr_gt_kind = 3;
 		G->vr_gt_kind = 3.0f;
@@ -3115,7 +3115,7 @@ float VR_GT_Row (float n)
 		return 1.0f;
 	}
 	// n = n - VR_GT_BODY_ROWS;
-	n = n - G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	n = n - qk::VR_GT_BODY_ROWS;
 	// if(n < VR_GT_SLAM_ROWS)
 	if (n < qk::VR_GT_SLAM_ROWS)
 	{

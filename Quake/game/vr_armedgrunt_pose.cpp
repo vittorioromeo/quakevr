@@ -600,7 +600,7 @@ void VR_AGP_Times (Ent g_)
 		qvr::meleetell::punchTimes (G->vr_agp_tw, G->vr_agp_ts, G->vr_agp_tr);
 		// else if(g.vr_ag_act == VR_AGP_SAW)
 	}
-	else if (E (g_)->vr_ag_act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (E (g_)->vr_ag_act == qk::VR_AGP_SAW)
 	{
 		const qvr::onesaw::Times t = qc::VR_AM_OneSaw (E (g_)->vr_ag_kind)
 		                                 ? qvr::onesaw::times (static_cast<int> (E (g_)->vr_ag_act_kind))
@@ -1739,7 +1739,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 	}
 	else
 	{
-		t0 = E (g_)->vr_ag_act == qk::VR_AGP_SWING || E (g_)->vr_ag_act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t0 = E (g_)->vr_ag_act == qk::VR_AGP_SWING || E (g_)->vr_ag_act == qk::VR_AGP_SAW;
 		if (QI (t0))
 		{
 			F (OFS_RETURN) = qc::VR_AGP_RightSwings (g_);
@@ -2122,7 +2122,7 @@ void VR_AGP_Saw (Ent g_, Ent p)
 	// entity inst = p.weaponinst;
 	inst = E (p)->weaponinst.ofs ();
 	// float act = g.vr_ag_act == VR_AGP_SAW;
-	act = E (g_)->vr_ag_act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	act = E (g_)->vr_ag_act == qk::VR_AGP_SAW;
 	// VR_AGP_Times(g);
 	qc::VR_AGP_Times (g_);
 	// float s = time - g.vr_ag_act_at;
@@ -2260,11 +2260,11 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		if (QI (t0))
 		{
 			// want = VR_SAW_LOOP_CUT;
-			want = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			want = qk::VR_SAW_LOOP_CUT;
 			// g.vr_ag_saw_snd = g.vr_ag_saw_snd == VR_SAW_LOOP_CUT ? VR_SAW_LOOP_CUT : -1; // (the cut's loop, at once)
-			if (E (g_)->vr_ag_saw_snd == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (E (g_)->vr_ag_saw_snd == qk::VR_SAW_LOOP_CUT)
 			{
-				ternary_77511 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				ternary_77511 = qk::VR_SAW_LOOP_CUT;
 			}
 			else
 			{
@@ -2282,10 +2282,10 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		// self = oldself;
 		// else if(g.vr_ag_saw_snd == VR_SAW_LOOP_CUT && cutting)
 	}
-	else if ((E (g_)->vr_ag_saw_snd == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && cutting)
+	else if ((E (g_)->vr_ag_saw_snd == qk::VR_SAW_LOOP_CUT) && cutting)
 	{
 		// want = VR_SAW_LOOP_CUT; // (between ticks)
-		want = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		want = qk::VR_SAW_LOOP_CUT;
 	}
 	if (one)
 	{
@@ -3228,7 +3228,7 @@ void VR_AGP_Phase (Ent g_)
 	// float punch = g.vr_ag_act == VR_AGP_PUNCH;
 	punch = E (g_)->vr_ag_act == qk::VR_AGP_PUNCH;
 	// float follow = g.vr_ag_act == VR_AGP_SAW ? 0 : 1; // (the saw's bar held still in its cut)
-	if (E (g_)->vr_ag_act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (g_)->vr_ag_act == qk::VR_AGP_SAW)
 	{
 		ternary = 0.0f;
 	}
@@ -3368,7 +3368,7 @@ float VR_AGP_TorsoNow (Ent g_)
 	}
 	// if(act != VR_AGP_PUNCH && act != VR_AGP_SWING && act != VR_AGP_SAW)
 	t0 = (act != 1.0f) && (act != qk::VR_AGP_SWING);
-	if (t0 && (act != G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if (t0 && (act != qk::VR_AGP_SAW))
 	{
 		if (stance != 0.0f)
 		{
@@ -3434,7 +3434,7 @@ float VR_AGP_TorsoNow (Ent g_)
 				break;
 		}
 	}
-	else if (act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (act == qk::VR_AGP_SAW)
 	{
 		// w = '-14 -5 -2'; f = '0 0 0'; draw = '-4 0 0'; elbow = '-1 -0.5 -0.3';
 		w = glm::vec3 (-14.0f, -5.0f, -2.0f);
@@ -4162,7 +4162,7 @@ void VR_AGK_Keys (Ent g_, Ent p)
 	}
 	// if(act == VR_AGP_PUNCH || act == VR_AGP_SWING || act == VR_AGP_SAW)
 	t0 = (act == qk::VR_AGP_PUNCH) || (act == qk::VR_AGP_SWING);
-	t2 = act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t2 = act == qk::VR_AGP_SAW;
 	if (t0 || t2)
 	{
 		// float k = g.vr_ag_act_kind;
@@ -4608,7 +4608,7 @@ void VR_AGK_Hold (Ent g_, Ent p)
 			{
 				if (pose == 18.0f)
 				{
-					ternary_77525 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					ternary_77525 = qk::VR_AGP_SAW;
 				}
 				else
 				{
@@ -7326,7 +7326,7 @@ void VR_AGP_Attack ()
 	if (QI (t0))
 	{
 		// VR_AGP_Begin(VR_AGP_SAW);
-		qc::VR_AGP_Begin (G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::VR_AGP_Begin (qk::VR_AGP_SAW);
 		// };
 		return;
 	}
@@ -7386,7 +7386,7 @@ void VR_AGP_Frame ()
 		t0 = QI (QF (t0) || t1);
 		if (!t0)
 		{
-			t1 = E (G->self)->vr_ag_act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t1 = E (G->self)->vr_ag_act == qk::VR_AGP_SAW;
 		}
 		t0 = QI (QF (t0) || t1);
 		if (!t0)

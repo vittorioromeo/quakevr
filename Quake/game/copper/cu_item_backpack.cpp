@@ -237,20 +237,20 @@ void cu_BackpackTouch ()
 		if (cu_acount == 2.0f)
 		{
 			// sound(other, cu_CHAN_ITEM, "items/pack.wav", 1, cu_ATTN_NORM);
-			qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_pack_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->other, qk::CHAN_ITEM, qstr::items_pack_wav, 1.0f, qk::ATTN_NORM);
 			// else // only got armor, play armor sound instead
 			// sound(other, cu_CHAN_ITEM, "items/patch.wav", 1, cu_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_patch_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (G->other, qk::CHAN_ITEM, qstr::items_patch_wav, 1.0f, qk::ATTN_NORM);
 			// else
 			// sound (other, cu_CHAN_ITEM, "weapons/lock4.wav", 1, cu_ATTN_NORM);
 		}
 	}
 	else
 	{
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
 		// stuffcmd (other, "bf\n");
 	}
 	qc::stuffcmd (G->other, qstr::bf_nl);

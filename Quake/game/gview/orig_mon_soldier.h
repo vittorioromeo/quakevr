@@ -14,9 +14,7 @@ struct qgv_orig_mon_soldier
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[92];
+	int _36[690];
 	float vr_pellet_damage; // 726
 	int _727[2019];
 	float cvarh_vr_grunt_burst; // 2746

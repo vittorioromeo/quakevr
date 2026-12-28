@@ -213,7 +213,7 @@ float MG3_ApplyUpgrade (float kind, Ent client)
 		return cap;
 	}
 	// else if(kind == AID_ROCKETS) client.ammo_rockets = cap;
-	if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (kind == qk::AID_ROCKETS)
 	{
 		client.set (&qfields::ammo_rockets, cap);
 		// return cap;
@@ -293,7 +293,7 @@ void MG3_UpgradeTouch ()
 	}
 	qc::VRItemPickupHaptic (G->other);
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// entity os = self, oo = other;
@@ -337,7 +337,7 @@ void MG3_UpgradeStart (Ent self)
 	// StartItem();
 	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, qk::QVR_PICKUPOBJ_HOLSTER);
 	// };
 }
 
@@ -463,7 +463,7 @@ void item_upgrade_rockets (Ent self)
 	const FnFrame frame (fnum::item_upgrade_rockets);
 	// void() item_upgrade_rockets = { MG3_UpgradeSpawn(AID_ROCKETS, "progs/backpacker.mdl", "owned/mg3/progs/backpacker.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_ro
 	qc::MG3_UpgradeSpawn (self,
-	                      G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
+	                      qk::AID_ROCKETS,
 	                      qstr::progs_backpacker_mdl,
 	                      qstr::owned_mg3_progs_backpacker_mdl,
 	                      qstr::weapons_lock4_wav,

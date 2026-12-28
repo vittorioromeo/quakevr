@@ -12,9 +12,7 @@ struct qgv_vr_rules_test
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[130];
+	int _32[732];
 	int ITEM_NAME_ARMORINV_; // 764
 	int _765[50309];
 	game::Ent vr_rn_test_p; // 51074

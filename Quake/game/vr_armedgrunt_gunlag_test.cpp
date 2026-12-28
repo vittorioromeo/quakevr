@@ -378,12 +378,12 @@ void VR_AGL_Frame ()
 		t0 = qc::VR_AM_UiKindName (G->vr_agl_kind).bits ();
 		t1 = QI (qc::VR_AGL_PhaseName (G->vr_agl_phase).bits ());
 		F (OFS_RETURN) = qbi::vlen (off);
-		bi::sprintf (qstr::gunlag_s_s_its_gun_stays, t0, t1, F (OFS_RETURN), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		bi::sprintf (qstr::gunlag_s_s_its_gun_stays, t0, t1, F (OFS_RETURN), qk::VR_AGL_MOST);
 		t0 = G->vr_agl_n > 40.0f;
 		t1 = QI (F (OFS_RETURN));
 		if (QI (t0))
 		{
-			t9 = qbi::vlen (off) <= G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t9 = qbi::vlen (off) <= qk::VR_AGL_MOST;
 		}
 		qc::VR_AGT_Check (game::Str (t1), float (t0 && t9));
 		// vr_agl_phase = vr_agl_phase + 1;

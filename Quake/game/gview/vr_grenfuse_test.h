@@ -14,9 +14,7 @@ struct qgv_vr_grenfuse_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2097];
+	int _74[2657];
 	float cvarh_vr_grenade_catch; // 2731
 	int _2732[2];
 	float cvarh_vr_grenade_countdown; // 2734

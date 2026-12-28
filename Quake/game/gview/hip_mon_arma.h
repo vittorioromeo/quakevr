@@ -21,9 +21,7 @@ struct qgv_hip_mon_arma
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[552];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _81[604];
 	float skill; // 685
 	int _686[759];
 	float cvarh_skill; // 1445

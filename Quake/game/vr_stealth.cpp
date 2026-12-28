@@ -834,7 +834,7 @@ float VR_Stealth_TrailNav (Ent m)
 			t1 = QI (QF (t1) || t2);
 			if (!t1)
 			{
-				t2 = E (m)->stl_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				t2 = E (m)->stl_phase == qk::STL_SEARCH;
 			}
 			t1 = QI (QF (t1) || t2);
 		}
@@ -1122,7 +1122,7 @@ void VR_Stealth_Phase (Ent m, float xPhase)
 	// m.stl_walk_check = time + 1;
 	m.set (&qfields::stl_walk_check, G->time + 1.0f);
 	// if(xPhase == STL_SEARCH)
-	if (xPhase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xPhase == qk::STL_SEARCH)
 	{
 		// m.stl_look_base = m.angles_y;
 		m.set (&qfields::stl_look_base, E (m)->angles.y);
@@ -1797,7 +1797,7 @@ void VR_Stealth_AlertVia (Ent m, glm::vec3 at, float xVia, float xKind, float xP
 	t0 = QI (first != 0.0f);
 	if (!t0)
 	{
-		t0 = QI (E (m)->stl_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t0 = QI (E (m)->stl_phase == qk::STL_SEARCH);
 	}
 	t0 = QI (first || QF (t0));
 	if (!t0)
@@ -3040,13 +3040,13 @@ float VR_Stealth_StandNow ()
 				return 1.0f;
 			}
 			// VR_Stealth_Phase(self, STL_SEARCH);
-			qc::VR_Stealth_Phase (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::VR_Stealth_Phase (G->self, qk::STL_SEARCH);
 		}
 		// return TRUE;
 		return 1.0f;
 	}
 	// if(self.stl_phase == STL_SEARCH)
-	if (self->stl_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->stl_phase == qk::STL_SEARCH)
 	{
 		// float scout = VR_Stealth_Scouts(self);
 		scout = qc::VR_Stealth_Scouts (G->self);
@@ -3175,7 +3175,7 @@ float VR_Stealth_WalkNow (float dist)
 	}
 	// if(self.stl_phase == STL_SEARCH && self.stl_scout_walk && VR_Stealth_Scouts(self))
 	t1 = self->stl_scout_walk;
-	if (((self->stl_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && t1) && qc::VR_Stealth_Scouts (G->self))
+	if (((self->stl_phase == qk::STL_SEARCH) && t1) && qc::VR_Stealth_Scouts (G->self))
 	{
 		// return VR_Stealth_ScoutWalk(dist);
 		return qc::VR_Stealth_ScoutWalk (dist);
@@ -3326,7 +3326,7 @@ float VR_Stealth_WalkNow (float dist)
 		if (self->stl_phase == qk::STL_WALK)
 		{
 			// VR_Stealth_Phase(self, STL_SEARCH);
-			qc::VR_Stealth_Phase (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::VR_Stealth_Phase (G->self, qk::STL_SEARCH);
 			// VR_Stealth_Anim(self, FALSE);
 			qc::VR_Stealth_Anim (G->self, 0.0f);
 			// return TRUE;
@@ -5037,7 +5037,7 @@ void VR_Stealth_NoiseThinkNow ()
 	t0 = QI (QCPP_SEQ (E (src)->classname, qstr::player));
 	if (t0)
 	{
-		t1 = (kind == qk::STL_N_STEP) || (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = (kind == qk::STL_N_STEP) || (kind == qk::STL_N_MELEE);
 		t1 = t1 || (kind == qk::STL_N_GUN);
 	}
 	own = QF (t0) && t1;

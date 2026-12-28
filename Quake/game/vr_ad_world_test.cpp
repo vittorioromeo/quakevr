@@ -441,7 +441,7 @@ void AD_WorldTest (float request, Ent p)
 		bi::bprint (bi::sprintf (qstr::adworld_restored_bag_physical_g_same,
 		                         t9,
 		                         float (qveq (firstsize, E (placed)->maxs - E (placed)->mins)),
-		                         float (E (placed)->vr_pickup_obj == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)));
+		                         float (E (placed)->vr_pickup_obj == qk::QVR_PICKUPOBJ_HOLSTER)));
 		// remove(placed);
 		bi::remove (Ent (placed));
 		// p.flags = savedflags; p.vrbits0 = savedbits; p.mainhand_hotspot = savedhotspot; p.handpos = savedhand;

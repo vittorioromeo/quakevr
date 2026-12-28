@@ -17,9 +17,7 @@ struct qgv_ad_ad_mon_dlord
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23259];
+	int _79[23814];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898

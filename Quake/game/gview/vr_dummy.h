@@ -18,9 +18,7 @@ struct qgv_vr_dummy
 	glm::vec3 v_right; // 65
 	int _68[10];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _79[603];
 	game::Ent activator; // 682
 	int _683[1463];
 	float cvarh_vr_debug_damage_numbers; // 2146

@@ -143,7 +143,7 @@ float VR_AKNT_Dk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AKNT_Dk);
 	// float() VR_AKNT_Dk = { return rint(cvar_hget(cvarh_vr_agrunt_test_kind)) == VR_AM_DKNIGHT; };
-	return qbi::rint (qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind)) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qbi::rint (qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind)) == qk::VR_AM_DKNIGHT;
 }
 
 // vr_armedknight_test.qc:29
@@ -423,7 +423,7 @@ void VR_AKNT_Frame ()
 				t5 = qc::VR_AKNT_Dk () != 0.0f;
 				if (t5)
 				{
-					ternary_77503 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					ternary_77503 = qk::VR_AM_DKNIGHT;
 				}
 				else
 				{

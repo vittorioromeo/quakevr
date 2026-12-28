@@ -18,9 +18,7 @@ struct qgv_ad_ad_ai_minions
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[24191];
+	int _74[24751];
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[85];
 	int ad_MODEL_PROJ_SSHELL; // 24911

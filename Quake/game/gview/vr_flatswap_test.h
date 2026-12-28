@@ -12,9 +12,7 @@ struct qgv_vr_flatswap_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[832];
+	int _32[1434];
 	float cvarh_vr_ad_mounted; // 1466
 	int _1467[1134];
 	float cvarh_vr_flat_swap_seen; // 2601

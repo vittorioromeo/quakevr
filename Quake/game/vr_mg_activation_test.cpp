@@ -179,7 +179,7 @@ void MG_ActivationTest ()
 	t0 = QI ((!E (e)->MG_deferred) && t1);
 	if (t0)
 	{
-		t1 = E (e)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (e)->solid == qk::SOLID_SLIDEBOX;
 	}
 	t0 = QI (QF (t0) && t1);
 	if (t0)

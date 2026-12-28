@@ -125,7 +125,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 		return;
 	}
 	// if(hit_kind == QVR_HITKIND_BASH)
-	if (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->hit_kind == qk::QVR_HITKIND_BASH)
 	{
 		// VR_Motion_Event(vr_bash_counter ? "parrybash" : "bash", VR_Motion_HandSub(hit_hand), hit_hand, xDamage,
 		if (G->vr_bash_counter != 0.0f)

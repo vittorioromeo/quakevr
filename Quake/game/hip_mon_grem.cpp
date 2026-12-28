@@ -2662,7 +2662,7 @@ void monster_gremlin (Ent self)
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/grem.mdl");
@@ -2730,7 +2730,7 @@ float GremlinCheckAttack (Ent self)
 	if (t0 && t1)
 	{
 		// self.attack_state = AS_MELEE;
-		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::attack_state, qk::AS_MELEE);
 		// return TRUE;
 		return 1.0f;
 	}
@@ -2905,7 +2905,7 @@ void Gremlin_Damage (Ent self, Ent targ, Ent, Ent attacker, float damage)
 		if (self->invincible_sound < G->time)
 		{
 			// sound(targ, CHAN_ITEM, "items/protect3.wav", 1, ATTN_NORM);
-			qc::sound (targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_protect3_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (targ, qk::CHAN_ITEM, qstr::items_protect3_wav, 1.0f, qk::ATTN_NORM);
 			// self.invincible_sound = time + 2;
 			self.set (&qfields::invincible_sound, G->time + 2.0f);
 		}
@@ -3044,7 +3044,7 @@ s373661:
 	// SUB_CopyEntity(self, grem);
 	qc::SUB_CopyEntity (G->self, Ent (grem));
 	// grem.solid = SOLID_SLIDEBOX;
-	Ent (grem).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (grem).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// grem.movetype = MOVETYPE_STEP;
 	Ent (grem).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(grem, "progs/grem.mdl");
@@ -3068,7 +3068,7 @@ s373661:
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_UPDATESTAT);
 	// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
 	qc::WriteByte (to::everyoneLossy (), qk::STAT_TOTALMONSTERS);
 	// WriteLong(MSG_BROADCAST, total_monsters);

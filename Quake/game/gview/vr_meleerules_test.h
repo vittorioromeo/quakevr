@@ -18,9 +18,7 @@ struct qgv_vr_meleerules_test
 	glm::vec3 v_right; // 65
 	int _68[2];
 	float trace_fraction; // 70
-	int _71[562];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1834];
+	int _71[2397];
 	float cvarh_vr_enemy_melee_arc_show; // 2468
 	int _2469[633];
 	float cvarh_vr_parry_test_guard; // 3102

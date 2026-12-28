@@ -167,7 +167,7 @@ void cu_weapon_give (Ent self, Ent cu_to)
 	// sprint (cu_to, "\n");
 	qc::sprint (cu_to, qstr::nl);
 	// sound (cu_to, cu_CHAN_ITEM, "weapons/pkup.wav", 1, cu_ATTN_NORM);
-	qc::sound (cu_to, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_pkup_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (cu_to, qk::CHAN_ITEM, qstr::weapons_pkup_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (cu_to, "bf\n");
 	qc::stuffcmd (cu_to, qstr::bf_nl);
 	// }
@@ -653,7 +653,7 @@ s790107:
 	// sprint (other, "\n");
 	qc::sprint (G->other, qstr::nl);
 	// sound (other, cu_CHAN_ITEM, "weapons/lock4.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// if (!self.weapon)

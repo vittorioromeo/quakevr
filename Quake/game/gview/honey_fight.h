@@ -13,9 +13,7 @@ struct qgv_honey_fight
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[552];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4655];
+	int _81[5208];
 	float enemy_vis; // 5289
 	int _5290[1];
 	float enemy_range; // 5291

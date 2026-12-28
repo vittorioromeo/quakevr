@@ -11,9 +11,7 @@ struct qgv_ad_ad_func_buttons
 	game::Ent self; // 28
 	game::Ent other; // 29
 	game::Ent world; // 30
-	int _31[602];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23261];
+	int _31[23864];
 	game::Ent ad_activator; // 23895
 	game::Ent ad_damage_attacker; // 23896
 	int _23897[927];

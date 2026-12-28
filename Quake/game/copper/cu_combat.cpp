@@ -857,7 +857,7 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 	t0 = cu_inflictor != G->world;
 	if (QI (t0))
 	{
-		t1 = E (cu_targ)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (cu_targ)->movetype == qk::MOVETYPE_WALK;
 	}
 	if (t0 && t1)
 	{
@@ -883,7 +883,7 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 		if (E (cu_targ)->cu_invincible_sound < G->time)
 		{
 			// sound (cu_targ, cu_CHAN_ITEM, "items/protect3.wav", 1, cu_ATTN_NORM);
-			qc::sound (cu_targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_protect3_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (cu_targ, qk::CHAN_ITEM, qstr::items_protect3_wav, 1.0f, qk::ATTN_NORM);
 			// cu_targ.cu_invincible_sound = time + 1;
 			cu_targ.set (&qfields::cu_invincible_sound, G->time + 1.0f);
 		}

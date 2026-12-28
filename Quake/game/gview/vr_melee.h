@@ -25,9 +25,7 @@ struct qgv_vr_melee
 	int _79[14];
 	float vr_player_time_offset; // 93
 	float vr_hand_time_scale; // 94
-	int _95[538];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[796];
+	int _95[1335];
 	float cvarh_developer; // 1430
 	int _1431[655];
 	float cvarh_vr_corpse_gib; // 2086

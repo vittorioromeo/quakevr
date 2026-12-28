@@ -18,9 +18,7 @@ struct qgv_vr_knockdown
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[815];
+	int _74[1375];
 	float cvarh_sv_gravity; // 1449
 	int _1450[658];
 	float cvarh_vr_corpse_placed_wake; // 2108

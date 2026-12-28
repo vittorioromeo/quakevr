@@ -23,9 +23,7 @@ struct qgv_vr_run_enemycount
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2759];
+	int _79[3314];
 	float cvarh_vr_run_enemycount; // 3393
 	int _3394[10798];
 	float vr_run_ec_spawnsolid; // 14192

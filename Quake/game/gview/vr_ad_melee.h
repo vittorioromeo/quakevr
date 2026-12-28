@@ -19,9 +19,7 @@ struct qgv_vr_ad_melee
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[796];
+	int _74[1356];
 	float cvarh_developer; // 1430
 	int _1431[35];
 	float cvarh_vr_ad_mounted; // 1466

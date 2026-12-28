@@ -19,9 +19,7 @@ struct qgv_vr_enemyguns
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[92];
+	int _74[652];
 	float vr_pellet_damage; // 726
 	int _727[703];
 	float cvarh_developer; // 1430

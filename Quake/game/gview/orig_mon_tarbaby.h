@@ -18,9 +18,7 @@ struct qgv_orig_mon_tarbaby
 	float total_monsters; // 40
 	int _41[18];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[811];
+	int _62[1383];
 	float cvarh_skill; // 1445
 	int _1446[18310];
 	game::Fn tbaby_stand1; // 19756

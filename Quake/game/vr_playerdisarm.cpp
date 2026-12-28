@@ -271,7 +271,7 @@ void VR_PD_Meet (Ent pl, glm::vec3 a, glm::vec3 b, float near_)
 			{
 				// d = VR_AGS_Closest(a, b, vr_parry_butt, vr_parry_end) - VR_AGS_W_RADIUS -
 				F (OFS_RETURN) = qc::VR_AGS_Closest (a, b, G->vr_parry_butt, G->vr_parry_end);
-				t0 = F (OFS_RETURN) - G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				t0 = F (OFS_RETURN) - qk::VR_AGS_W_RADIUS;
 				// cvar_hget(cvarh_vr_agrunt_vol_shot_weapon);
 				d = t0 - qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_weapon);
 				// if(d <= near && vr_ags_s < vr_pd_s)
@@ -1015,7 +1015,7 @@ float VR_PD_ProjKind (Ent e, Ent pl)
 	if (QF (t0) || QF (t1))
 	{
 		// return QVR_AGS_BLAST;
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::QVR_AGS_BLAST;
 	}
 	// return -1;
 	return -1.0f;

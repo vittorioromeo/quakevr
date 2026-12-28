@@ -76,7 +76,7 @@ float VR_AGMZ_Case (float c)
 	// vr_agmz_kind = (c >= 19) ? VR_AM_DKNIGHT : (c >= 17) ? VR_AM_KNIGHT : (c >= 10) ? VR_AM_ENFORCER : 0;
 	if (c >= 19.0f)
 	{
-		ternary = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		ternary = qk::VR_AM_DKNIGHT;
 	}
 	else
 	{
@@ -338,7 +338,7 @@ void VR_AGMZ_Frame ()
 	// float wid = VR_AGMZ_Case(c);
 	wid = qc::VR_AGMZ_Case (c);
 	// string kn = vr_agmz_kind == VR_AM_DKNIGHT ? "death knight" : vr_agmz_kind == VR_AM_KNIGHT ? "knight"
-	if (G->vr_agmz_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->vr_agmz_kind == qk::VR_AM_DKNIGHT)
 	{
 		ternary = qstr::death_knight.id ();
 	}

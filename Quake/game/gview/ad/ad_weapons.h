@@ -22,9 +22,7 @@ struct qgv_ad_ad_weapons
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23260];
+	int _79[23815];
 	game::Ent ad_newmis; // 23894
 	int _23895[101];
 	float ad_intermission_running; // 23996

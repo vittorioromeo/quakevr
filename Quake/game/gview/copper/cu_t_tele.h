@@ -18,9 +18,7 @@ struct qgv_copper_cu_t_tele
 	float coop; // 36
 	int _37[22];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _62[47663];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	int _47727[5];

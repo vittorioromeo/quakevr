@@ -150,7 +150,7 @@ game::Str VR_AGS_KindName (float kind)
 		return qstr::bolt;
 	}
 	// if(kind == QVR_AGS_BLAST) { return "blast"; }
-	if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (kind == qk::QVR_AGS_BLAST)
 	{
 		return qstr::blast;
 	}
@@ -179,7 +179,7 @@ float VR_AGS_KindWeight (float kind)
 		return qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_w_lightning);
 	}
 	// if(kind == QVR_AGS_BLAST) { return cvar_hget(cvarh_vr_agrunt_shotdisarm_w_blast); }
-	if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (kind == qk::QVR_AGS_BLAST)
 	{
 		return qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_w_blast);
 	}
@@ -1239,7 +1239,7 @@ float VR_AGS_ProjKind (Ent e)
 	if (t0 || QF (t1))
 	{
 		// return QVR_AGS_BLAST;
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::QVR_AGS_BLAST;
 	}
 	// return -1;
 	return -1.0f;
@@ -1307,7 +1307,7 @@ static float HeldProjKind (Ent e)
 		return qk::QVR_AGS_NAIL;
 	if (touch == game::Fn (fnum::MultiGrenadeTouch) || touch == game::Fn (fnum::MultiRocketTouch) ||
 	    touch == game::Fn (fnum::ProximityGrenadeTouch) || touch == game::Fn (fnum::PlasmaTouch))
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_; // (QVR_AGS_BLAST)
+		return 3.0f; // (QVR_AGS_BLAST)
 	return -1.0f;
 }
 

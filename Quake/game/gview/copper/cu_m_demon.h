@@ -22,9 +22,7 @@ struct qgv_copper_cu_m_demon
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _74[47651];
 	game::Str cu_string_null; // 47725
 	int _47726[17];
 	float cu_enemy_range; // 47743

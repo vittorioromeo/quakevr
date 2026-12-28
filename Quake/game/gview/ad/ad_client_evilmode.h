@@ -11,9 +11,7 @@ struct qgv_ad_ad_client_evilmode
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[602];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23264];
+	int _31[23867];
 	float ad_skill; // 23898
 	float ad_oskill; // 23899
 };

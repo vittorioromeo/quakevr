@@ -640,7 +640,7 @@ void ad_monster_steelclaw ()
 	// self.ad_pain_flinch = 10;    // Always flinch
 	self.set (&qfields::ad_pain_flinch, 10.0f);
 	// self.ad_steptype = ad_FS_TYPELIGHT;
-	self.set (&qfields::ad_steptype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPELIGHT);
 	// self.ad_poisonous = ad_FALSE;    // Never poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_pain_longanim = ad_TRUE;   // can be chopped with shadow axe

@@ -581,7 +581,7 @@ void cu_monster_shalrath_spawn ()
 	// self.classname = "monster_shalrath";
 	game::self ().set (&qfields::classname, qstr::monster_shalrath);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/shalrath.mdl");
 	bi::setmodel (G->self, qstr::progs_shalrath_mdl);
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);

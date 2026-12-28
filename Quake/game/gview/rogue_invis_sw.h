@@ -11,9 +11,7 @@ struct qgv_rogue_invis_sw
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[884];
+	int _36[1482];
 	float cvarh_vr_admelee_drops; // 1518
 };
 

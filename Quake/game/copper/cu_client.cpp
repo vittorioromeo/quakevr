@@ -544,7 +544,7 @@ float cu_TransferKeys (Ent self)
 				qc::stuffcmd (Ent (cu_recipient), qstr::bf_nl);
 				// sound (cu_recipient, cu_CHAN_ITEM, cu_key_sound(), 1, cu_ATTN_NORM);
 				I (OFS_RETURN) = qc::cu_key_sound ().id ();
-				qc::sound (Ent (cu_recipient), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+				qc::sound (Ent (cu_recipient), qk::CHAN_ITEM, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 			}
 			// if (cu_gold > 0)
 		}
@@ -607,7 +607,7 @@ float cu_TransferKeys (Ent self)
 				qc::stuffcmd (Ent (cu_recipient), qstr::bf_nl);
 				// sound (cu_recipient, cu_CHAN_ITEM, cu_key_sound(), 1, cu_ATTN_NORM);
 				I (OFS_RETURN) = qc::cu_key_sound ().id ();
-				qc::sound (Ent (cu_recipient), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+				qc::sound (Ent (cu_recipient), qk::CHAN_ITEM, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 			}
 			// if (!cu_silver && !cu_gold)
 		}
@@ -736,7 +736,7 @@ void cu_respawn ()
 				// centerprint(self, "You didn't make it!");
 				qc::centerprint (G->self, qstr::you_didn_t_make_it);
 				// sound (self, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_STATIC);
-				qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_STATIC);
 				// return;
 				return;
 			}
@@ -749,7 +749,7 @@ void cu_respawn ()
 					// centerprint(self, "Everyone is dead!");
 					qc::centerprint (G->self, qstr::everyone_is_dead);
 					// sound (self, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_STATIC);
-					qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_STATIC);
 					// return;
 					return;
 				}
@@ -851,7 +851,7 @@ void cu_respawn ()
 					}
 					// sound (self, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_STATIC);
 				s795918:
-					qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_STATIC);
 				}
 				// return;
 				return;
@@ -1080,9 +1080,9 @@ void cu_PutClientInServer ()
 	// self.takedamage = cu_DAMAGE_AIM;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = cu_MOVETYPE_WALK;
-	game::self ().set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_WALK);
 	// self.cu_show_hostile = 0;
 	game::self ().set (&qfields::cu_show_hostile, 0.0f);
 	// self.flags = cu_FL_CLIENT;
@@ -1492,9 +1492,9 @@ void cu_PlayerDeathThink ()
 		// self.dmg = 0;     // initial water damage
 		game::self ().set (&qfields::dmg, 0.0f);
 		// self.movetype = cu_MOVETYPE_WALK;
-		game::self ().set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_WALK);
 		// self.solid = cu_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// setsize (self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
 		bi::setsize (G->self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 		// self.flags = cu_FL_CLIENT;
@@ -2103,7 +2103,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 	if ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_LAVA) != 0.0f)
 	{
 		// if (self.waterlevel < cu_WL_EYES)
-		if (self->waterlevel < G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (self->waterlevel < qk::cu_WL_EYES)
 		{
 			// bprint (" burst into flames\n");
 			bi::bprint (qstr::burst_into_flames_nl);

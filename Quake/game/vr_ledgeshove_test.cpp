@@ -634,7 +634,7 @@ void VR_LST_Frame ()
 		}
 		G->lst_air = ternary_77531;
 		// lst_flying = ((lst_air >= LST_AIRFRAMES) || !isragdoll(g));
-		t0 = G->lst_air >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t0 = G->lst_air >= qk::LST_AIRFRAMES;
 		if (!QI (t0))
 		{
 			t1 = !bi::isragdoll (Ent (g_));

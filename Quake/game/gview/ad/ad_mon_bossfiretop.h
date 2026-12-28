@@ -18,9 +18,7 @@ struct qgv_ad_ad_mon_bossfiretop
 	float killed_monsters; // 42
 	int _43[16];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23261];
+	int _62[23833];
 	game::Ent ad_activator; // 23895
 	int _23896[2];
 	float ad_skill; // 23898

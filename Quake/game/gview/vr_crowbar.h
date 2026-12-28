@@ -18,9 +18,7 @@ struct qgv_vr_crowbar
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1498];
+	int _79[2053];
 	float cvarh_vr_crowbar_damage; // 2132
 	int _2133[4008];
 	float forcegrabCatching; // 6141

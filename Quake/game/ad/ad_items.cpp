@@ -405,14 +405,14 @@ void ad_item_thinkloop (Ent self)
 		// self.ad_item_skincycle = self.ad_item_skincycle + 1;
 		self.set (&qfields::ad_item_skincycle, self->ad_item_skincycle + 1.0f);
 		// if (self.ad_item_skincycle > ad_MODEL_ANIM_SPEED) {
-		if (self->ad_item_skincycle > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (self->ad_item_skincycle > qk::ad_MODEL_ANIM_SPEED)
 		{
 			// self.ad_item_skincycle = 0;
 			self.set (&qfields::ad_item_skincycle, 0.0f);
 			// self.ad_item_skinanim_no = self.ad_item_skinanim_no + 1;
 			self.set (&qfields::ad_item_skinanim_no, self->ad_item_skinanim_no + 1.0f);
 			// if (self.ad_item_skinanim_no > ad_MODEL_ANIM_RANGE) {
-			if (self->ad_item_skinanim_no > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (self->ad_item_skinanim_no > qk::ad_MODEL_ANIM_RANGE)
 			{
 				// self.ad_item_skinanim_no = 0;
 				self.set (&qfields::ad_item_skinanim_no, 0.0f);
@@ -1411,7 +1411,7 @@ s498652:
 	if (QI (QCPP_SNE (E (G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
 		// sound(other, ad_CHAN_ITEM, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
@@ -1719,7 +1719,7 @@ void ad_armor_touch ()
 	if (QI (QCPP_SNE (E (G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
 		// sound(other, ad_CHAN_ITEM, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
@@ -2519,7 +2519,7 @@ void ad_weapon_touch ()
 	if (QI (QCPP_SNE (E (G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
 		// sound (other, ad_CHAN_ITEM, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
@@ -3247,7 +3247,7 @@ void ad_ammo_touch ()
 	if (QI (QCPP_SNE (E (G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
 		// sound (other, ad_CHAN_ITEM, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
@@ -3830,7 +3830,7 @@ void ad_key_touch ()
 	if (QI (QCPP_SNE (E (G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
 		// sound (other, ad_CHAN_ITEM, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
@@ -4301,7 +4301,7 @@ void ad_item_custom_touch ()
 	if (QI (QCPP_SNE (E (G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
 		// sound (other, ad_CHAN_ITEM, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
@@ -4478,7 +4478,7 @@ void ad_sigil_touch ()
 	if (QI (QCPP_SNE (E (G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
 		// sound (other, ad_CHAN_ITEM, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
@@ -4626,7 +4626,7 @@ void ad_tomeofpower_touch ()
 	if (QI (QCPP_SNE (self->noise, G->ad_SOUND_EMPTY)))
 	{
 		// sound (other, ad_CHAN_ITEM, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
@@ -4974,7 +4974,7 @@ void ad_artifact_touch ()
 	if (QI (QCPP_SNE (E (G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
 		// sound (other, ad_CHAN_ITEM, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
@@ -6362,7 +6362,7 @@ void ad_BackpackTouch ()
 	if (QI (QCPP_SNE (E (G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
 		// sound (other, ad_CHAN_ITEM, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);

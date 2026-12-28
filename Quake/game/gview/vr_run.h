@@ -15,9 +15,7 @@ struct qgv_vr_run
 	game::Str mapname; // 34
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[596];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2762];
+	int _37[3359];
 	float cvarh_vr_run_hubgo; // 3396
 	int _3397[14];
 	float cvarh_vr_runsetup_ask; // 3411

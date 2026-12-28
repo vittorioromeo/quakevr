@@ -946,7 +946,7 @@ void ad_monster_dprince ()
 		// self.ad_gib1skin = 1;      // Red sword
 		self.set (&qfields::ad_gib1skin, 1.0f);
 		// self.ad_part_trstyle = ad_PARTICLE_TRAIL_RED;
-		self.set (&qfields::ad_part_trstyle, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_part_trstyle, qk::ad_PARTICLE_TRAIL_RED);
 		// self.ad_attack_proj1 = ad_MODEL_PROJ_DPRINCE1R; // Steering rocket
 		self.set (&qfields::ad_attack_proj1, game::Str (G->ad_MODEL_PROJ_DPRINCE1R));
 		// self.ad_attack_proj2 = ad_MODEL_PROJ_DPRINCE2R; // Red hazard plasma

@@ -7,9 +7,7 @@
 
 struct qgv_vr_itemutil
 {
-	int _0[633];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4914];
+	int _0[5548];
 	float vr_itemutil_flag[62]; // 5548
 	float vr_itemutil_category[62]; // 5610
 };

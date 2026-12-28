@@ -228,7 +228,7 @@ void dmatch_tag_token (Ent self)
 		return;
 	}
 	// if(cvar_hget(cvarh_teamplay) != TEAM_DMATCH_TAG)
-	if (qbi::cvar_hget (G->cvarh_teamplay) != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (qbi::cvar_hget (G->cvarh_teamplay) != qk::TEAM_DMATCH_TAG)
 	{
 		// remove(self);
 		bi::remove (self);
@@ -261,7 +261,7 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 	const FnFrame frame (fnum::dmatch_score);
 	int tagToken;
 	// if(teamplay == TEAM_DMATCH_TAG)
-	if (G->teamplay == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->teamplay == qk::TEAM_DMATCH_TAG)
 	{
 		// tagToken = find(world, classname, "dmatch_tag_token");
 		tagToken = bi::find (G->world, fld::classname, qstr::dmatch_tag_token).ofs ();

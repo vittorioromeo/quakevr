@@ -18,9 +18,7 @@ struct qgv_frikbot_bot
 	int _35[1];
 	float coop; // 36
 	float teamplay; // 37
-	int _38[595];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[50];
+	int _38[646];
 	float framecount; // 684
 	int _685[752];
 	float cvarh_saved1; // 1437

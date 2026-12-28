@@ -14,9 +14,7 @@ struct qgv_ad_ad_mon_xmas_raindeer
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23264];
+	int _68[23830];
 	float ad_skill; // 23898
 	int _23899[1050];
 	int ad_MODEL_PROJ_RAIND; // 24949

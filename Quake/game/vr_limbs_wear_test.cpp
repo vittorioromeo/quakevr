@@ -434,7 +434,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 				// bl.mh_thing = VR_MTHING_FIST;
 				Ent (bl).set (&qfields::mh_thing, 0.0f);
 				// bl.mh_kind = VR_MKIND_PUNCH;
-				Ent (bl).set (&qfields::mh_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				Ent (bl).set (&qfields::mh_kind, qk::VR_MKIND_PUNCH);
 				// bl.mh_strength = 7 / max(0.1, cvar_hget(cvarh_vr_melee_speed) * VR_MELEE_GOOD); // (7 m/s on the melee's curve)
 				t2 = 7.0f / qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_melee_speed) * qk::VR_MELEE_GOOD);
 				Ent (bl).set (&qfields::mh_strength, t2);

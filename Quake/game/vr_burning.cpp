@@ -1431,7 +1431,7 @@ void VR_Burn_CrackleSet (Ent xFire, float xVol)
 	if (xVol > 0.0f)
 	{
 		// sound(v, CHAN_BURN, "ambience/fire1.wav", xVol, ATTN_STATIC);
-		qc::sound (Ent (v), qk::CHAN_BURN, qstr::ambience_fire1_wav, xVol, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (Ent (v), qk::CHAN_BURN, qstr::ambience_fire1_wav, xVol, qk::ATTN_STATIC);
 		// if(xFire.burn_crackle <= 0)
 		if (E (xFire)->burn_crackle <= 0.0f)
 		{
@@ -1443,7 +1443,7 @@ void VR_Burn_CrackleSet (Ent xFire, float xVol)
 	}
 	else
 	{
-		qc::sound (Ent (v), qk::CHAN_BURN, qstr::misc_null_wav, 0.100000001f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (Ent (v), qk::CHAN_BURN, qstr::misc_null_wav, 0.100000001f, qk::ATTN_STATIC);
 		// vr_burn_crackles = max(0, vr_burn_crackles - 1);
 		G->vr_burn_crackles = qbi::max_ (0.0f, G->vr_burn_crackles - 1.0f);
 		// dprint(sprintf("burning: %s crackles at %g (%g crackling)\n", v.classname, xVol, vr_burn_crackles));
@@ -1819,7 +1819,7 @@ void VR_Burn_CrateCatch (Ent xFire)
 			// at_z = min(e.absmax_z, max(e.absmin_z, mid_z));
 			at.z = qbi::min_ (E (e)->absmax.z, qbi::max_ (E (e)->absmin.z, mid.z));
 			// VR_Burn_Ignite(e, xFire.owner, at, at - mid, VR_BURN_SPREAD);
-			qc::VR_Burn_Ignite (Ent (e), E (xFire)->owner, at, at - mid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::VR_Burn_Ignite (Ent (e), E (xFire)->owner, at, at - mid, qk::VR_BURN_SPREAD);
 		}
 		// e = e.chain;
 		e = inRange.next ();
@@ -1966,7 +1966,7 @@ void VR_Burn_Think ()
 	if (t0 && QF (t4))
 	{
 		// v.skin = VR_PIECE_SKIN_CHARRED; // half burnt: charred under its flames (it burns no more once out)
-		Ent (v).set (&qfields::skin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (v).set (&qfields::skin, qk::VR_PIECE_SKIN_CHARRED);
 		// v.vr_charred = TRUE;
 		Ent (v).set (&qfields::vr_charred, 1.0f);
 		// dprint(sprintf("burning: %s charred\n", v.classname));
@@ -2476,7 +2476,7 @@ void VR_Burn_Ignite (Ent xVictim, Ent xAttacker, glm::vec3 xAt, glm::vec3 xDir, 
 		how = qstr::a_touch.id ();
 		// else if(xHow == VR_BURN_SPREAD)
 	}
-	else if (xHow == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (xHow == qk::VR_BURN_SPREAD)
 	{
 		// how = "burning wood";
 		how = qstr::burning_wood.id ();
@@ -2536,7 +2536,7 @@ void VR_Burn_NewPiece (Ent xCrate, Ent xPiece)
 	if (t0 && F (OFS_RETURN))
 	{
 		// xPiece.skin = VR_PIECE_SKIN_CHARRED;
-		xPiece.set (&qfields::skin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		xPiece.set (&qfields::skin, qk::VR_PIECE_SKIN_CHARRED);
 		// xPiece.vr_charred = TRUE;
 		xPiece.set (&qfields::vr_charred, 1.0f);
 		// return;
@@ -3980,7 +3980,7 @@ void VR_Burn_Doused (glm::vec3 at, float n, Ent xFrom)
 		           qk::CHAN_AUTO,
 		           Str (ternary),
 		           qvr::ownvolume::nailSent * 0.699999988f,
-		           G->QVR_HS_LEFT_SHOULDER_HOLSTER_ + qvr::ownvolume::mark);
+		           qk::ATTN_STATIC + qvr::ownvolume::mark);
 	}
 	// };
 }
@@ -4600,7 +4600,7 @@ void VR_Burn_LavaBodies ()
 			t2 = t2 && t3;
 			if (QI (t2))
 			{
-				t3 = E (e)->solid != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				t3 = E (e)->solid != qk::SOLID_SLIDEBOX;
 			}
 			t2 = t2 && t3;
 		}

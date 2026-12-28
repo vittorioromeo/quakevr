@@ -12,9 +12,7 @@ struct qgv_rogue_newplats
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[20967];
+	int _32[21569];
 	float ELV_BUTN_DIR_; // 21601
 	int _21602[1];
 	game::Fn dn_and_wait_hit_bottom; // 21603

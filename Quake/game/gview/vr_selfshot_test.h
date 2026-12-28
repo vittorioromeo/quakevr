@@ -16,9 +16,7 @@ struct qgv_vr_selfshot_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1879];
+	int _68[2445];
 	float cvarh_vr_flare_burn; // 2513
 	int _2514[4];
 	float cvarh_vr_flaregun_speed; // 2518

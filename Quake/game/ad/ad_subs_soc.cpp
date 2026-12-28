@@ -529,7 +529,7 @@ void ad_update_hud_totals (float ad_hud_item)
 			// msg_entity = ad_client_ent;
 			const to::Whom them = to::one (G->ad_client_ent);
 			// WriteByte (ad_MSG_ONE, ad_SVC_UPDATESTAT);
-			qc::WriteByte (them, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (them, qk::SVC_UPDATESTAT);
 			// WriteByte (ad_MSG_ONE, ad_STAT_TOTALSECRETS);
 			qc::WriteByte (them, qk::STAT_TOTALSECRETS);
 			// WriteLong (ad_MSG_ONE, total_secrets);
@@ -541,7 +541,7 @@ void ad_update_hud_totals (float ad_hud_item)
 			// msg_entity = ad_client_ent;
 			const to::Whom them = to::one (G->ad_client_ent);
 			// WriteByte (ad_MSG_ONE, ad_SVC_UPDATESTAT);
-			qc::WriteByte (them, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (them, qk::SVC_UPDATESTAT);
 			// WriteByte (ad_MSG_ONE, ad_STAT_TOTALMONSTERS);
 			qc::WriteByte (them, qk::STAT_TOTALMONSTERS);
 			// WriteLong (ad_MSG_ONE, total_monsters);
@@ -806,7 +806,7 @@ float ad_check_nightmare (Ent self)
 			G->ad_skill_cvar = 1.0f;
 		}
 		// if (ad_skill >= ad_SKILL_NIGHTMARE) return ad_FALSE;
-		if (G->ad_skill >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (G->ad_skill >= qk::ad_SKILL_NIGHTMARE)
 		{
 			return 0.0f;
 		}
@@ -814,13 +814,13 @@ float ad_check_nightmare (Ent self)
 		if (self->ad_bsporigin != 0.0f)
 		{
 			QSETV (OFS_PARM0, qc::ad_bmodel_origin (self));
-			F (OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			F (OFS_PARM1) = qk::ad_SPNMARK_RED;
 			QCPP_CALL (445800, 2, game::entry<qc::ad_spawn_marker>);
 			// else ad_spawn_marker(self.origin, ad_SPNMARK_RED);
 		}
 		else
 		{
-			qc::ad_spawn_marker (self->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_RED);
 			// ad_entity_hide(self);
 		}
 		qc::ad_entity_hide (self);

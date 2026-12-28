@@ -191,7 +191,7 @@ Ent VR_HUMT_Spawn (float v, glm::vec3 at)
 		qc::ad_monster_army_grenade ();
 		// else if(v == VR_HUM_V_PLASMA)     { ad_monster_army_plasma(); }
 	}
-	else if (v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (v == qk::VR_HUM_V_PLASMA)
 	{
 		qc::ad_monster_army_plasma ();
 		// else if(v == VR_HUM_V_DEFENDER)   { ad_monster_defender(); }
@@ -247,14 +247,14 @@ float VR_HUMT_Cat (float v)
 		return qk::VR_HUM_CAT_EXPLOSIVE;
 	}
 	// if(v == VR_HUM_V_PLASMA || v == VR_HUM_V_ELIMINATOR) { return VR_HUM_CAT_ENERGY; }
-	if ((v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (v == qk::VR_HUM_V_ELIMINATOR))
+	if ((v == qk::VR_HUM_V_PLASMA) || (v == qk::VR_HUM_V_ELIMINATOR))
 	{
 		return qk::VR_HUM_CAT_ENERGY;
 	}
 	// if(v == VR_HUM_V_PYRO) { return VR_HUM_CAT_FLAME; }
 	if (v == qk::VR_HUM_V_PYRO)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::VR_HUM_CAT_FLAME;
 	}
 	// if(v == VR_HUM_V_FUMIGATOR) { return VR_HUM_CAT_POISON; }
 	if (v == qk::VR_HUM_V_FUMIGATOR)
@@ -614,7 +614,7 @@ void VR_HUM_Test (Ent p)
 	// cvar_set("vr_agrunt_repl_variants", "0");
 	bi::cvar_set (qstr::vr_agrunt_repl_variants, qstr::n0);
 	// entity off = VR_HUMT_Spawn(VR_HUM_V_PLASMA, at + hf * 160);
-	off = qc::VR_HUMT_Spawn (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, at + (hf * 160.0f)).ofs ();
+	off = qc::VR_HUMT_Spawn (qk::VR_HUM_V_PLASMA, at + (hf * 160.0f)).ofs ();
 	// cvar_set("vr_agrunt_repl_variants", "1");
 	bi::cvar_set (qstr::vr_agrunt_repl_variants, qstr::n1);
 	// VR_Test_Check(!off.vr_ag && off.classname == "monster_army_plasma", sprintf("off: the plasma soldier AD's (%s, armed %g)",

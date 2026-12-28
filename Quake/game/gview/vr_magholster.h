@@ -15,9 +15,7 @@ struct qgv_vr_magholster
 	float trace_fraction; // 70
 	int _71[81];
 	float parm73; // 152
-	int _153[480];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _153[527];
 	game::Str string_null; // 680
 	int _681[2280];
 	float cvarh_vr_magholster; // 2961

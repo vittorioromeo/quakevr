@@ -1843,7 +1843,7 @@ void monster_armagon (Ent self)
 	// body.origin = body.origin - '0 0 64';
 	Ent (body).set (&qfields::origin, E (body)->origin - glm::vec3 (0.0f, 0.0f, 64.0f));
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.fixangle = 0;
 	self.set (&qfields::fixangle, 0.0f);
 	// self.movetype = MOVETYPE_STEP;

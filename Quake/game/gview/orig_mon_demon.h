@@ -18,9 +18,7 @@ struct qgv_orig_mon_demon
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2261];
+	int _68[2827];
 	float cvarh_vr_knockdown_chance_demon; // 2895
 	int _2896[2395];
 	float enemy_range; // 5291

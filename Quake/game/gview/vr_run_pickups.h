@@ -14,9 +14,7 @@ struct qgv_vr_run_pickups
 	int _31[3];
 	game::Str mapname; // 34
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2765];
+	int _36[3363];
 	float cvarh_vr_run_pickups; // 3399
 	int _3400[1];
 	float cvarh_vr_run_seed; // 3401

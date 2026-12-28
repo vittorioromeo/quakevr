@@ -811,15 +811,15 @@ void VR_Limb_Stump (Ent e, float xBone, glm::vec3 xVel, float xPop)
 	// side2_z = out_x * side_y - out_y * side_x;
 	side2.z = (out.x * side.y) - (out.y * side.x);
 	// woundevent(e, at + out * 3, out * -1, QVR_WOUND_MELEE, 50, 0);
-	bi::woundevent (e, at + (out * 3.0f), out * -1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 50.0f, 0.0f);
+	bi::woundevent (e, at + (out * 3.0f), out * -1.0f, qk::QVR_WOUND_MELEE, 50.0f, 0.0f);
 	// woundevent(e, at + side * 3, side * -1, QVR_WOUND_MELEE, 40, 0);
-	bi::woundevent (e, at + (side * 3.0f), side * -1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 40.0f, 0.0f);
+	bi::woundevent (e, at + (side * 3.0f), side * -1.0f, qk::QVR_WOUND_MELEE, 40.0f, 0.0f);
 	// woundevent(e, at - side * 3, side, QVR_WOUND_MELEE, 40, 0);
-	bi::woundevent (e, at - (side * 3.0f), side, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 40.0f, 0.0f);
+	bi::woundevent (e, at - (side * 3.0f), side, qk::QVR_WOUND_MELEE, 40.0f, 0.0f);
 	// woundevent(e, at + side2 * 3, side2 * -1, QVR_WOUND_MELEE, 40, 0);
-	bi::woundevent (e, at + (side2 * 3.0f), side2 * -1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 40.0f, 0.0f);
+	bi::woundevent (e, at + (side2 * 3.0f), side2 * -1.0f, qk::QVR_WOUND_MELEE, 40.0f, 0.0f);
 	// woundevent(e, at - side2 * 3, side2, QVR_WOUND_MELEE, 40, 0);
-	bi::woundevent (e, at - (side2 * 3.0f), side2, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 40.0f, 0.0f);
+	bi::woundevent (e, at - (side2 * 3.0f), side2, qk::QVR_WOUND_MELEE, 40.0f, 0.0f);
 	// if(!xPop)
 	if (!QI (xPop))
 	{
@@ -1123,7 +1123,7 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (b)->mh_thing == 3.0f;
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -1250,7 +1250,7 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 	}
 	t0 = t0 && t1;
 	t0 = t0 || (thing == qk::VR_MTHING_FIST);
-	t0 = t0 || (thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 || (thing == 3.0f);
 	// thing == VR_MTHING_CROWBAR || thing == VR_MTHING_CLUB)
 	t0 = t0 || (thing == qk::VR_MTHING_CROWBAR);
 	if (t0 || (thing == qk::VR_MTHING_CLUB))
@@ -1465,7 +1465,7 @@ float VR_Limb_WearHow (float xKind)
 	// if(xKind == QVR_CDMG_CHAINSAW) { return QVR_DECAP_SAW; }
 	if (xKind == qk::QVR_CDMG_CHAINSAW)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::QVR_DECAP_SAW;
 	}
 	// if(xKind == QVR_CDMG_SHOTS)
 	if (xKind == qk::QVR_CDMG_SHOTS)
@@ -1559,7 +1559,7 @@ float VR_Limb_CorpseWear (Ent targ, Ent inflictor, Ent attacker, float damage, f
 	t0 = (t0 || t1) || !bi::isragdoll (targ);
 	t0 = t0 || (damage <= 0.0f);
 	// kind == QVR_CDMG_EXPLOSIONS || kind == QVR_CDMG_FIRE || hit_kind == QVR_HITKIND_SPLASH ||
-	t0 = t0 || (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 || (kind == qk::QVR_CDMG_EXPLOSIONS);
 	t0 = t0 || (kind == qk::QVR_CDMG_FIRE);
 	t0 = t0 || (G->hit_kind == qk::QVR_HITKIND_SPLASH);
 	// hit_kind == QVR_HITKIND_BLEED)
@@ -1779,12 +1779,12 @@ float VR_Limb_Saw (Ent e, float xHand, glm::vec3 xAt)
 		// vr_decap_chance = 1;
 		G->vr_decap_chance = 1.0f;
 		// vr_decap_how = QVR_DECAP_SAW;
-		G->vr_decap_how = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		G->vr_decap_how = qk::QVR_DECAP_SAW;
 		// return (VR_Decap_Roll(e) && VR_Limb_Cut(e, self, vel, QVR_DECAP_SAW, bone, FALSE)) ? 2 : 0;
 		t0 = qc::VR_Decap_Roll (e);
 		if (t0 != 0.0f)
 		{
-			F (OFS_RETURN) = qc::VR_Limb_Cut (e, G->self, vel, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, bone, 0.0f);
+			F (OFS_RETURN) = qc::VR_Limb_Cut (e, G->self, vel, qk::QVR_DECAP_SAW, bone, 0.0f);
 		}
 		if (t0 && F (OFS_RETURN))
 		{
@@ -1795,7 +1795,7 @@ float VR_Limb_Saw (Ent e, float xHand, glm::vec3 xAt)
 		return ternary;
 	}
 	// return VR_Limb_Arm(e, self, xAt, vel, QVR_DECAP_SAW, bone) ? 1 : 0;
-	t0 = qc::VR_Limb_Arm (e, G->self, xAt, vel, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, bone) != 0.0f;
+	t0 = qc::VR_Limb_Arm (e, G->self, xAt, vel, qk::QVR_DECAP_SAW, bone) != 0.0f;
 	if (QI (t0))
 	{
 		ternary_77510 = 1.0f;

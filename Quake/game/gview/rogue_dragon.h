@@ -22,9 +22,7 @@ struct qgv_rogue_dragon
 	glm::vec3 v_right; // 65
 	int _68[2];
 	float trace_fraction; // 70
-	int _71[562];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _71[614];
 	float skill; // 685
 	int _686[759];
 	float cvarh_skill; // 1445

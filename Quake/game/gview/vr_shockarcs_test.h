@@ -11,9 +11,7 @@ struct qgv_vr_shockarcs_test
 	game::Ent world; // 30
 	int _31[39];
 	float trace_fraction; // 70
-	int _71[562];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2792];
+	int _71[3355];
 	float cvarh_vr_shockarcs_test; // 3426
 	int _3427[12776];
 	float vr_sa_case; // 16203

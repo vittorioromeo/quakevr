@@ -79,9 +79,7 @@ struct qgv_vr_ad_bridge
 	float parm62; // 141
 	float parm63; // 142
 	float parm64; // 143
-	int _144[489];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _144[536];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

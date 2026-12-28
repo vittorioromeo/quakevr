@@ -92,7 +92,7 @@ float VR_AGAI_Aggression (Ent self)
 	// float() VR_AGAI_Aggression = { return max(0, cvar_hget(cvarh_vr_agrunt_ai_aggression)) * VR_AGAI_Skill(0.85, 1.2, 1.4) * VR_Attr_Mult(self, VR_ATTR_ST_AGGRESSIO
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ai_aggression));
 	t0 = t0 * qc::VR_AGAI_Skill (0.850000024f, 1.20000005f, 1.39999998f);
-	t0 = t0 * qc::VR_Attr_Mult (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 * qc::VR_Attr_Mult (self, 3.0f);
 	return t0;
 }
 

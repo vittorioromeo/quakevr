@@ -555,7 +555,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BOOKBLUE));
 			// else if (ad_pe_ent.ad_pemit_source.style == ad_MISCBOOK_RED) ad_pe_ent.ad_dpp_name = ad_DPP_BOOKRED;
 		}
-		else if (E (E (ad_pe_ent)->ad_pemit_source)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (E (E (ad_pe_ent)->ad_pemit_source)->style == qk::ad_MISCBOOK_RED)
 		{
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BOOKRED));
 			// else ad_pe_ent.ad_dpp_name = ad_DPP_BOOKGOLD;
@@ -603,7 +603,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_OPENBOOKBLUE));
 			// else if (ad_pe_ent.ad_pemit_source.style == ad_MISCBOOK_RED) {
 		}
-		else if (E (E (ad_pe_ent)->ad_pemit_source)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (E (E (ad_pe_ent)->ad_pemit_source)->style == qk::ad_MISCBOOK_RED)
 		{
 			// if (random() < 0.5) ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_RED;
 			t0 = qbi::random () < 0.5f;
@@ -3249,7 +3249,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_part_trstyle == ad_PARTICLE_TRAIL_RED) {
-	if (E (ad_targ)->ad_part_trstyle == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (ad_targ)->ad_part_trstyle == qk::ad_PARTICLE_TRAIL_RED)
 	{
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_RED;
 		ad_targ.set (&qfields::ad_part_style, qk::ad_PARTICLE_BURST_RED);

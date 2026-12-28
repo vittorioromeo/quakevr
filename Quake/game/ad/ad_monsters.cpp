@@ -628,7 +628,7 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 		self.set (&qfields::ad_steplast, ad_footstepnext);
 		// if (ad_footstep == ad_FS_TYPELIGHT) {
 	}
-	if (ad_footstep == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (ad_footstep == qk::ad_FS_TYPELIGHT)
 	{
 		// if (ad_footstepnext < 2) ad_footstepwav = ad_SOUND_FS_LIGHT1;
 		if (ad_footstepnext < 2.0f)
@@ -1391,7 +1391,7 @@ void ad_monster_spawn ()
 	if (E (G->self)->ad_spawnnotelefrag > 0.0f)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// if (self.ad_classmove == ad_MON_MOVESTATIC) self.movetype = ad_MOVETYPE_NONE;
 		if (E (G->self)->ad_classmove == qk::ad_MON_MOVESTATIC)
 		{
@@ -1526,7 +1526,7 @@ void ad_monster_spawn ()
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_monster_use));
 		// self.solid = ad_SOLID_SLIDEBOX;    // Standard monster movement
 	}
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// if (self.ad_classmove == ad_MON_MOVESTATIC) self.movetype = ad_MOVETYPE_NONE;
 	if (E (G->self)->ad_classmove == qk::ad_MON_MOVESTATIC)
 	{
@@ -1636,7 +1636,7 @@ void ad_monster_spawn ()
 		game::self ().set (&qfields::ad_pain_timeout, E (G->self)->ad_pain_timeout + 1.0f);
 	}
 	// if (ad_skill == ad_SKILL_NIGHTMARE) self.ad_pain_timeout = self.ad_pain_timeout + 3;
-	if (G->ad_skill == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->ad_skill == qk::ad_SKILL_NIGHTMARE)
 	{
 		game::self ().set (&qfields::ad_pain_timeout, E (G->self)->ad_pain_timeout + 3.0f);
 	}
@@ -2064,7 +2064,7 @@ void ad_monster_bbox (Ent self)
 		return;
 	}
 	// else if (self.ad_bboxtype == ad_BBOX_BRKTINY)
-	if (self->ad_bboxtype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->ad_bboxtype == qk::ad_BBOX_BRKTINY)
 	{
 		// { self.ad_bbmins = '-15 -15 -24'; self.ad_bbmaxs = '15 15 16'; }
 		self.set (&qfields::ad_bbmins, glm::vec3 (-15.0f, -15.0f, -24.0f));

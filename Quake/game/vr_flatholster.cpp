@@ -126,7 +126,7 @@ float VR_FlatHolster_Hotspot (float i)
 	// if(i == 0) { return QVR_HS_LEFT_SHOULDER_HOLSTER; }
 	if (i == 0.0f)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
 	}
 	// if(i == 1) { return QVR_HS_RIGHT_SHOULDER_HOLSTER; }
 	if (i == 1.0f)
@@ -311,7 +311,7 @@ void VR_FlatHolster_Drop (Ent self, float hs)
 	// VRSetEntHolsterWeaponInst(self, hs, world);
 	qc::VRSetEntHolsterWeaponInst (self, hs, G->world);
 	// VR_SoundVaried(self, CHAN_ITEM, "weapons/holster0.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_holster0_wav, 1.0f, qk::ATTN_NORM);
+	qc::VR_SoundVaried (self, qk::CHAN_ITEM, qstr::weapons_holster0_wav, 1.0f, qk::ATTN_NORM);
 	// vr_flatholster_drops++;
 	G->vr_flatholster_drops = G->vr_flatholster_drops + 1.0f;
 	// dprint(sprintf("flat holsters: holster %g: weapon %g dropped\n", hs, wid));
@@ -398,7 +398,7 @@ void VR_FlatHolster_SwapHolsters (Ent self, float a, float b)
 	// VR_FlatHolster_Set(hsB, widA, flA, instA);
 	qc::VR_FlatHolster_Set (self, hsB, widA, flA, Ent (instA));
 	// VR_SoundVaried(self, CHAN_ITEM, "weapons/holster1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_holster1_wav, 1.0f, qk::ATTN_NORM);
+	qc::VR_SoundVaried (self, qk::CHAN_ITEM, qstr::weapons_holster1_wav, 1.0f, qk::ATTN_NORM);
 	// vr_flatholster_swaps++;
 	G->vr_flatholster_swaps = G->vr_flatholster_swaps + 1.0f;
 	// dprint(sprintf("flat holsters: holster %g <-> holster %g: now %g and %g\n", a, b, getHolsterWeapon(hsA), getHolsterWeapon(hsB)));

@@ -284,7 +284,7 @@ void ad_W_FireAxe ()
 				// else if (trace_ent.style == ad_BTYPE_GLASS)
 				return;
 			}
-			if (E (G->trace_ent)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (E (G->trace_ent)->style == qk::ad_BTYPE_GLASS)
 			{
 				// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_GLASS, 1, ad_ATTN_NORM);
 				qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_GLASS), 1.0f, qk::ATTN_NORM);
@@ -322,7 +322,7 @@ void ad_W_FireAxe ()
 			// else if (trace_ent.style == ad_PTYPE_GLASS)
 			return;
 		}
-		if (E (G->trace_ent)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (E (G->trace_ent)->style == qk::ad_PTYPE_GLASS)
 		{
 			// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_GLASS, 1, ad_ATTN_NORM);
 			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_GLASS), 1.0f, qk::ATTN_NORM);

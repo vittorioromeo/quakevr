@@ -23,9 +23,7 @@ struct qgv_vr_mg_horde
 	float total_monsters; // 40
 	int _41[1];
 	float killed_monsters; // 42
-	int _43[590];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _43[637];
 	game::Str string_null; // 680
 	int _681[4];
 	float skill; // 685

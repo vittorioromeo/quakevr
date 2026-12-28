@@ -12,9 +12,7 @@ struct qgv_copper_cu_item_keys_runes
 	game::Ent world; // 30
 	int _31[7];
 	float serverflags; // 38
-	int _39[594];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _39[47686];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	int _47727[27];

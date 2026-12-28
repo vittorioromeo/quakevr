@@ -11,9 +11,7 @@ struct qgv_vr_ownclash_test
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[602];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1427];
+	int _31[2030];
 	float cvarh_vr_clash_melee; // 2061
 	float cvarh_vr_clash_ranged; // 2062
 	int _2063[1];

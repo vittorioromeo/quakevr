@@ -22,9 +22,7 @@ struct qgv_ad_ad_client_ghook
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23266];
+	int _79[23821];
 	float ad_developer; // 23900
 	int _23901[161];
 	float ad_engine; // 24062

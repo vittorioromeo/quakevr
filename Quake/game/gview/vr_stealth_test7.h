@@ -18,9 +18,7 @@ struct qgv_vr_stealth_test7
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2784];
+	int _74[3344];
 	float cvarh_vr_shaft_margin; // 3418
 	int _3419[7952];
 	float stt2_step; // 11371

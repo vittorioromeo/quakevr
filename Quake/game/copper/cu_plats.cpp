@@ -311,7 +311,7 @@ void cu_plat_go_down ()
 	// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// self.state = cu_STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// cu_SUB_CalcMove (self.pos2, self.speed, cu_plat_hit_bottom);
 	qc::cu_SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::cu_plat_hit_bottom));
 	// cu_SUB_UseTargetsAlt(cu_target3);
@@ -525,7 +525,7 @@ void cu_plat_crush ()
 		return;
 	}
 	// else if (self.state == cu_STATE_DOWN)
-	if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->state == qk::STATE_DOWN)
 	{
 		// cu_plat_go_up ();
 		qc::cu_plat_go_up ();

@@ -16,9 +16,7 @@ struct qgv_rogue_lava_wpn
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1624];
+	int _68[2190];
 	float cvarh_vr_dmg_lava_nail; // 2258
 	int _2259[12];
 	float cvarh_vr_dmg_super_lava_nail; // 2271

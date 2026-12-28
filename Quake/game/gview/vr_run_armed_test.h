@@ -11,9 +11,7 @@ struct qgv_vr_run_armed_test
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[602];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[811];
+	int _31[1414];
 	float cvarh_skill; // 1445
 	int _1446[108];
 	float cvarh_vr_agknight_ranged_pickup; // 1554

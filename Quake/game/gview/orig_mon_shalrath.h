@@ -14,9 +14,7 @@ struct qgv_orig_mon_shalrath
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _36[649];
 	float skill; // 685
 };
 

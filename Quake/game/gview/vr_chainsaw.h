@@ -22,9 +22,7 @@ struct qgv_vr_chainsaw
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1414];
+	int _79[1969];
 	float cvarh_vr_chainsaw_damage; // 2048
 	float cvarh_vr_chainsaw_drop_fuel_min; // 2049
 	float cvarh_vr_chainsaw_drop_run; // 2050

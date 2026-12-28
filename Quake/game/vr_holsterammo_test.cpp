@@ -760,7 +760,7 @@ void VR_AmmoSwitch_Test ()
 	// float oldEmptyHand = cvar_hget(cvarh_vr_ammo_switch_empty_hand);
 	oldEmptyHand = bi::hostpref (G->cvarh_vr_ammo_switch_empty_hand);
 	// cvar_set("vr_reload_mode", ftos(QVR_RELOADMODE_IMMERSIVE));
-	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (G->QVR_HS_LEFT_SHOULDER_HOLSTER_).bits ())));
+	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (qk::QVR_RELOADMODE_IMMERSIVE).bits ())));
 	// cvar_set("vr_flat_mag_eject", "1");
 	bi::cvar_set (qstr::vr_flat_mag_eject, qstr::n1_2);
 	// cvar_set("vr_reload_mode_nail", "-1");

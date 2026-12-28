@@ -145,7 +145,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 	t0 = self->state == qk::ad_LOST_STATE_STAND;
 	if (!QI (t0))
 	{
-		t1 = self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = self->state == qk::ad_LOST_STATE_GUARD;
 	}
 	if (t0 || t1)
 	{
@@ -216,7 +216,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 			// if (self.state == ad_LOST_STATE_GUARD) {
 		}
 	}
-	if (self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->state == qk::ad_LOST_STATE_GUARD)
 	{
 		// if (self.ad_meleeattack < time) {
 		if (self->ad_meleeattack < G->time)
@@ -338,7 +338,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 				if (self->state == qk::ad_LOST_STATE_WALK)
 				{
 					// if (self.ad_idlebusy == ad_LOST_IDLELEFT) {
-					if (self->ad_idlebusy == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+					if (self->ad_idlebusy == qk::ad_LOST_IDLELEFT)
 					{
 						// self.ad_idlebusy = ad_LOST_TURNLEFT;
 						self.set (&qfields::ad_idlebusy, qk::ad_LOST_TURNLEFT);
@@ -421,7 +421,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 						else if (self->ad_idlebusy == qk::ad_LOST_TURNLEFT)
 						{
 							// self.ad_idlebusy = ad_LOST_IDLELEFT;
-							self.set (&qfields::ad_idlebusy, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+							self.set (&qfields::ad_idlebusy, qk::ad_LOST_IDLELEFT);
 							// self.waitmin = time + 2 + random() * 4;
 							t0 = G->time + 2.0f;
 							t1 = qbi::random () * 4.0f;
@@ -440,7 +440,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 							self.set (&qfields::waitmin, t0);
 							// else if (self.ad_idlebusy == ad_LOST_IDLELEFT) {
 						}
-						else if (self->ad_idlebusy == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+						else if (self->ad_idlebusy == qk::ad_LOST_IDLELEFT)
 						{
 							// if (self.waitmin < time && random() < 0.5) {
 							if (self->waitmin < G->time && qbi::random () < 0.5f)
@@ -516,7 +516,7 @@ void ad_lost_flymode (Ent self)
 	const FnFrame frame (fnum::ad_lost_flymode);
 	int t0;
 	// self.solid = ad_SOLID_SLIDEBOX; // Reset just in case
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_FLY; // Turn body into projectile
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
@@ -538,7 +538,7 @@ void ad_lost_stepmode (Ent self)
 	QSETF (self, fld::angles_z, 575745, 0.0f);
 	QSETF (self, fld::angles_x, 575747, 0.0f);
 	// self.solid = ad_SOLID_SLIDEBOX;  // Always reset
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;  // Back to discreet movement
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// };
@@ -550,7 +550,7 @@ static void ad_lost_stand1_act (Ent)
 	QCPP_VM ();
 	// void() ad_lost_stand1 = [ $idle1, ad_lost_stand1 ] {
 	// if (self.state != ad_LOST_STATE_GUARD) self.state = ad_LOST_STATE_STAND;
-	if (E (G->self)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->state != qk::ad_LOST_STATE_GUARD)
 	{
 		game::self ().set (&qfields::state, qk::ad_LOST_STATE_STAND);
 	}
@@ -569,7 +569,7 @@ void ad_lost_guard1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_guard1);
 	// void() ad_lost_guard1 = { self.state = ad_LOST_STATE_GUARD; ad_lost_stand1(); };
-	game::self ().set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::state, qk::ad_LOST_STATE_GUARD);
 	game::playFrame (game::Fn (fnum::ad_lost_stand1));
 }
 
@@ -1009,7 +1009,7 @@ static void ad_lost_die2_act (Ent)
 		}
 		else
 		{
-			game::self ().set (&qfields::lip, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::lip, qk::ad_EXPLODE_BIG);
 			// ad_SpawnExplosion(self.lip, self.origin, "lostsoul/death.wav");
 		}
 	}

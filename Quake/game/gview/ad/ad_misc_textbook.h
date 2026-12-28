@@ -14,9 +14,7 @@ struct qgv_ad_ad_misc_textbook
 	float time; // 31
 	int _32[39];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23362];
+	int _74[23922];
 	float ad_intermission_running; // 23996
 	int _23997[199];
 	float ad_cinematic_running; // 24196

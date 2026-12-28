@@ -15,9 +15,7 @@ struct qgv_vr_mg3_rknight
 	float deathmatch; // 35
 	int _36[23];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2265];
+	int _62[2837];
 	float cvarh_vr_knockdown_chance_hknight; // 2899
 	int _2900[19371];
 	int MG3_RKNIGHT_MDL_; // 22271

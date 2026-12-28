@@ -18,9 +18,7 @@ struct qgv_fight
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[552];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[361];
+	int _81[914];
 	float vr_melee_begun_last; // 995
 	int _996[1469];
 	float cvarh_vr_enemy_melee_arc; // 2465

@@ -17,9 +17,7 @@ struct qgv_vr_mg_triggers
 	float coop; // 36
 	int _37[34];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _74[608];
 	game::Ent activator; // 682
 	int _683[10992];
 	float intermission_running; // 11675

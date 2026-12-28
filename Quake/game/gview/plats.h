@@ -12,9 +12,7 @@ struct qgv_plats
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2415];
+	int _32[3017];
 	float cvarh_vr_nav; // 3049
 	int _3050[4];
 	float cvarh_vr_nav_plat_monsters; // 3054

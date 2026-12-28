@@ -217,7 +217,7 @@ float getHolsterWeapon (Ent self, float xHolster)
 	QCPP_VM ();
 	const FnFrame frame (fnum::getHolsterWeapon);
 	// if(xHolster == QVR_HS_LEFT_SHOULDER_HOLSTER)  { return self.holsterweapon0; }
-	if (xHolster == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		return self->holsterweapon0;
 	}
@@ -260,7 +260,7 @@ void setHolsterWeapon (Ent self, float xHolster, float v)
 	QCPP_VM ();
 	const FnFrame frame (fnum::setHolsterWeapon);
 	// if(xHolster == QVR_HS_LEFT_SHOULDER_HOLSTER)  { self.holsterweapon0 = v; return; }
-	if (xHolster == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		self.set (&qfields::holsterweapon0, v);
 		return;
@@ -308,7 +308,7 @@ void setHolsterWeaponModel (Ent self, float xHolster, Str v)
 	QCPP_VM ();
 	const FnFrame frame (fnum::setHolsterWeaponModel);
 	// if(xHolster == QVR_HS_LEFT_SHOULDER_HOLSTER)  { self.holsterweaponmodel0 = v; return; }
-	if (xHolster == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		self.set (&qfields::holsterweaponmodel0, v);
 		return;
@@ -356,7 +356,7 @@ float getHolsterWeaponFlags (Ent self, float xHolster)
 	QCPP_VM ();
 	const FnFrame frame (fnum::getHolsterWeaponFlags);
 	// if(xHolster == QVR_HS_LEFT_SHOULDER_HOLSTER)  return self.holsterweaponflags0;
-	if (xHolster == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		return self->holsterweaponflags0;
 	}
@@ -399,7 +399,7 @@ void setHolsterWeaponFlags (Ent self, float xHolster, float v)
 	QCPP_VM ();
 	const FnFrame frame (fnum::setHolsterWeaponFlags);
 	// if(xHolster == QVR_HS_LEFT_SHOULDER_HOLSTER)  { self.holsterweaponflags0 = v; return; }
-	if (xHolster == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		self.set (&qfields::holsterweaponflags0, v);
 		return;
@@ -1210,7 +1210,7 @@ Str VRGetHolsterName (float xHolster)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetHolsterName);
 	// if(xHolster == QVR_HS_LEFT_SHOULDER_HOLSTER)  { return "Left shoulder"; }
-	if (xHolster == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		return qstr::left_shoulder;
 	}
@@ -1257,7 +1257,7 @@ float VRIsHolsterHovered (Ent xEntPlayer, float xHolster)
 	float t1;
 	// return xEntPlayer.holsterhover[VRHolsterToIndex(xHolster)];
 	t1 = QCPP_LOADF (xEntPlayer,
-	                 game::at (G->holsterhover, (xHolster - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - float (xHolster > 7.0f)));
+	                 game::at (G->holsterhover, (xHolster - qk::QVR_HS_LEFT_SHOULDER_HOLSTER) - float (xHolster > 7.0f)));
 	return t1;
 }
 
@@ -1267,7 +1267,7 @@ void VRSetHolsterHovered (Ent xEntPlayer, float xHolster, float xValue)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetHolsterHovered);
 	// xEntPlayer.holsterhover[VRHolsterToIndex(xHolster)] = xValue;
-	I (OFS_RETURN) = game::at (G->holsterhover, (xHolster - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - float (xHolster > 7.0f));
+	I (OFS_RETURN) = game::at (G->holsterhover, (xHolster - qk::QVR_HS_LEFT_SHOULDER_HOLSTER) - float (xHolster > 7.0f));
 	QSETF (xEntPlayer, I (OFS_RETURN), 206669, xValue);
 	// }
 }
@@ -1280,7 +1280,7 @@ float VRIsHolsterPrevHovered (Ent xEntPlayer, float xHolster)
 	float t1;
 	// return xEntPlayer.holsterprevhover[VRHolsterToIndex(xHolster)];
 	t1 = QCPP_LOADF (xEntPlayer,
-	                 game::at (G->holsterprevhover, (xHolster - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - float (xHolster > 7.0f)));
+	                 game::at (G->holsterprevhover, (xHolster - qk::QVR_HS_LEFT_SHOULDER_HOLSTER) - float (xHolster > 7.0f)));
 	return t1;
 }
 
@@ -1884,7 +1884,7 @@ void VR_DeathDrops (Ent p)
 	// p.weaponinst2 = world;
 	p.set (&qfields::weaponinst2, G->world);
 	// float hs = QVR_HS_LEFT_SHOULDER_HOLSTER;
-	hs = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	hs = qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
 	// while(hs <= QVR_HS_RIGHT_UPPER_HOLSTER)
 	for (;;)
 	{
@@ -2986,7 +2986,7 @@ float VRWeaponLeavingHand (Ent self, Ent ent, float xHand)
 	if (!(t4 != 0.0f))
 	{
 		// (isHolsterHotspot(hotspot) &&
-		t14 = ((hotspot >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (hotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
+		t14 = ((hotspot >= qk::QVR_HS_LEFT_SHOULDER_HOLSTER) * (hotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
 		      (hotspot != 7.0f);
 		t13 = t14 != 0.0f;
 		if (QI (t13))
@@ -3301,7 +3301,7 @@ float VR_FlatSwap_Passable (Ent ent, float xHand)
 		return 1.0f;
 	// return k == VR_HOLD_NONE || k == VR_HOLD_PROP || k == VR_HOLD_TORCH || k == VR_HOLD_GRENADE || k == VR_HOLD_RAGDOLL ||
 	t0 = (k == qk::VR_HOLD_NONE) || (k == qk::VR_HOLD_PROP);
-	t0 = t0 || (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 || (k == qk::VR_HOLD_TORCH);
 	t0 = t0 || (k == qk::VR_HOLD_GRENADE);
 	t1 = k == qk::VR_HOLD_RAGDOLL;
 	t0 = t0 || t1;
@@ -3707,8 +3707,7 @@ void DoHandImpl (Ent ent, float xHand, float xWeapon, float xWeaponFlags, float 
 	// (noreloadbtn, his words 2026-12-03: "remove the reload buttons completely from VR": no reload by a held button here;
 	// Simple reloads at a hip holster, All Holsters at any, Immersive by hand, below; flat play's key: vr_flatreload.)
 	// if(isHolsterHotspot(xHotspot))
-	if ((((xHotspot >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (xHotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
-	     (xHotspot != 7.0f)) != 0.0f)
+	if ((((xHotspot >= 3.0f) * (xHotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) * (xHotspot != 7.0f)) != 0.0f)
 	{
 		// VRSetHolsterHovered(ent, xHotspot, TRUE);
 		qc::VRSetHolsterHovered (ent, xHotspot, 1.0f);
@@ -3733,7 +3732,7 @@ void DoHandImpl (Ent ent, float xHand, float xWeapon, float xWeaponFlags, float 
 				qc::DropWeaponInHand (game::self (), ent, xHand, xWeapon, xWeaponFlags);
 				// else if(isHolsterHotspot(xHotspot))
 			}
-			else if ((((xHotspot >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (xHotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
+			else if ((((xHotspot >= qk::QVR_HS_LEFT_SHOULDER_HOLSTER) * (xHotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
 			          (xHotspot != 7.0f)) != 0.0f)
 			{
 				// VRLetGoAtHolster(ent, xHand, xHotspot, xWeapon, xWeaponFlags, handPrevGrabbing);
@@ -3764,7 +3763,7 @@ void DoHandImpl (Ent ent, float xHand, float xWeapon, float xWeaponFlags, float 
 	if ((!handWeaponless) && (!letGo))
 	{
 		// if(isHolsterHotspot(xHotspot))
-		if ((((xHotspot >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (xHotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
+		if ((((xHotspot >= qk::QVR_HS_LEFT_SHOULDER_HOLSTER) * (xHotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
 		     (xHotspot != 7.0f)) != 0.0f)
 		{
 			// if(getHolsterWeapon(xHotspot) == WID_FIST && time >= xAttackFinished)
@@ -3835,7 +3834,7 @@ void DoHandImpl (Ent ent, float xHand, float xWeapon, float xWeaponFlags, float 
 	if (handEmpty && (!handGrabbing))
 	{
 		// if(isHolsterHotspot(xHotspot))
-		if (!((((xHotspot >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (xHotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
+		if (!((((xHotspot >= qk::QVR_HS_LEFT_SHOULDER_HOLSTER) * (xHotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
 		       (xHotspot != 7.0f)) != 0.0f))
 		{
 			return;
@@ -3872,7 +3871,7 @@ void DoHandImpl (Ent ent, float xHand, float xWeapon, float xWeaponFlags, float 
 			return;
 		}
 		// else if(isHolsterHotspot(xHotspot))
-		if ((((xHotspot >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (xHotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
+		if ((((xHotspot >= qk::QVR_HS_LEFT_SHOULDER_HOLSTER) * (xHotspot <= qk::QVR_HS_RIGHT_UPPER_HOLSTER)) *
 		     (xHotspot != 7.0f)) != 0.0f)
 		{
 			// if(getHolsterWeapon(xHotspot) != WID_FIST)

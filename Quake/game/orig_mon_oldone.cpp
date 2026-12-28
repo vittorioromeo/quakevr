@@ -422,7 +422,7 @@ void monster_oldone (Ent self)
 	// precache_sound2("boss2/pop2.wav");
 	bi::precache_sound2 (qstr::boss2_pop2_wav);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/oldone.mdl");

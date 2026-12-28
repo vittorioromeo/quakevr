@@ -55,9 +55,7 @@ struct qgv_vr_trailer
 	float parm46; // 125
 	float parm47; // 126
 	float parm48; // 127
-	int _128[505];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3072];
+	int _128[3578];
 	float cvarh_vr_trailer_log; // 3706
 	float cvarh_vr_trailer_reset; // 3707
 	int _3708[1322];

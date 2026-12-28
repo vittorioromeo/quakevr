@@ -798,11 +798,7 @@ void ad_trigger_teleport_sound (Ent self)
 		// self.ad_fly_sound = time + self.owner.waitmin;
 		self.set (&qfields::ad_fly_sound, G->time + E (self->owner)->waitmin);
 		// sound (self, ad_CHAN_VOICE, self.owner.noise, self.owner.volume, ad_ATTN_STATIC);
-		qc::sound (self,
-		           qk::CHAN_VOICE,
-		           Str (QI (E (self->owner)->noise.bits ())),
-		           E (self->owner)->volume,
-		           G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self, qk::CHAN_VOICE, Str (QI (E (self->owner)->noise.bits ())), E (self->owner)->volume, qk::ATTN_STATIC);
 	}
 	// };
 }
@@ -977,7 +973,7 @@ void ad_trigger_teleport_touch ()
 	t0 = E (G->other)->health < 1.0f;
 	if (!QI (t0))
 	{
-		t1 = E (G->other)->solid != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (G->other)->solid != qk::SOLID_SLIDEBOX;
 	}
 	if (t0 || t1)
 	{
@@ -1534,9 +1530,9 @@ void ad_trigger_changelevel_finish ()
 	}
 	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	// WriteByte (ad_MSG_ALL, ad_SVC_UPDATESTAT); // Update stats, total kills etc
-	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 	// WriteByte (ad_MSG_ALL, ad_SVC_UPDATESTAT); // Update twice?
-	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 	// ad_StartIntermissionCamera();    // Setup intermission camera(s)
 	qc::ad_StartIntermissionCamera ();
 	// WriteByte (ad_MSG_ALL, ad_SVC_INTERMISSION); // Start intermission (lock movement)
@@ -2796,7 +2792,7 @@ void ad_trigger_maxhp_fire ()
 		{
 			// (self.count & ad_HP_NIGHTMARE && ad_skill >= ad_SKILL_NIGHTMARE) ) {
 			t1 = (float)((int)E (G->self)->count & (int)qk::ad_HP_NIGHTMARE);
-			t1 = t1 && (G->ad_skill >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t1 = t1 && (G->ad_skill >= qk::ad_SKILL_NIGHTMARE);
 		}
 		if (t0 || t1)
 		{

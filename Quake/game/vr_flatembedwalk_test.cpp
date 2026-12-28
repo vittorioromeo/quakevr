@@ -715,8 +715,8 @@ void VR_FW_Frame ()
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(vr_fw_gapoff <= VR_FW_TOL, sprintf("%s: the other hand on its arm (at most %.1f cm off, %g allowed)", vr_fw_name, vr_fw_gapoff, VR_FW_TOL));
 		}
-		t0 = G->vr_fw_gapoff <= G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-		bi::sprintf (qstr::s_the_other_hand_on_its, G->vr_fw_name, G->vr_fw_gapoff, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t0 = G->vr_fw_gapoff <= qk::VR_FW_TOL;
+		bi::sprintf (qstr::s_the_other_hand_on_its, G->vr_fw_name, G->vr_fw_gapoff, qk::VR_FW_TOL);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_ET_To(6);
 		qc::VR_ET_To (6.0f);
@@ -788,14 +788,9 @@ void VR_FW_Frame ()
 		bi::sprintf (qstr::s_the_stab_s_own_half, G->vr_fw_name, G->vr_fw_dcut3, qk::VR_FW_CREEPTOL);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(vr_fw_stillgapm <= VR_FW_TOL && vr_fw_stillgapo <= VR_FW_TOL,
-		t0 = (G->vr_fw_stillgapm <= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) &&
-		     (G->vr_fw_stillgapo <= G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t0 = (G->vr_fw_stillgapm <= qk::VR_FW_TOL) && (G->vr_fw_stillgapo <= qk::VR_FW_TOL);
 		// sprintf("%s: standing still, the drawn hand stays on its arm (main %.1f, off %.1f cm off, %g allowed)", vr_fw_name, vr_fw_stillgapm, vr_fw_stillgapo, VR_FW_TOL)
-		bi::sprintf (qstr::s_standing_still_the_drawn_hand,
-		             G->vr_fw_name,
-		             G->vr_fw_stillgapm,
-		             G->vr_fw_stillgapo,
-		             G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		bi::sprintf (qstr::s_standing_still_the_drawn_hand, G->vr_fw_name, G->vr_fw_stillgapm, G->vr_fw_stillgapo, qk::VR_FW_TOL);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(vr_fw_stillin, sprintf("%s: standing still, the blade stays in the body (nothing moves the drawn hand: %s)", vr_fw_name, vr_fw_stillin ? "" : "the
 		if (G->vr_fw_stillin != 0.0f)
@@ -879,14 +874,9 @@ void VR_FW_Frame ()
 		    bi::sprintf (qstr::s_walked_0f_units_in_g, G->vr_test_tag, walked, G->vr_fw_frames, how, G->vr_fw_gapmain, G->vr_fw_gapoff)
 		        .bits ())));
 		// VR_Test_Check(vr_fw_gapmain <= VR_FW_TOL && vr_fw_gapoff <= VR_FW_TOL,
-		t0 = (G->vr_fw_gapmain <= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) &&
-		     (G->vr_fw_gapoff <= G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t0 = (G->vr_fw_gapmain <= qk::VR_FW_TOL) && (G->vr_fw_gapoff <= qk::VR_FW_TOL);
 		// sprintf("%s: walking away, the hand stays on the wrist (main %.1f, off %.1f cm off its arm at most, %g allowed)", vr_fw_name, vr_fw_gapmain, vr_fw_gapoff, VR_FW
-		bi::sprintf (qstr::s_walking_away_the_hand_stays,
-		             G->vr_fw_name,
-		             G->vr_fw_gapmain,
-		             G->vr_fw_gapoff,
-		             G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		bi::sprintf (qstr::s_walking_away_the_hand_stays, G->vr_fw_name, G->vr_fw_gapmain, G->vr_fw_gapoff, 3.0f);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// if(vr_fw_end == 1)
 		if (G->vr_fw_end == 1.0f)

@@ -13,9 +13,7 @@ struct qgv_vr_run_test
 	game::Str mapname; // 34
 	int _35[5];
 	float total_monsters; // 40
-	int _41[592];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2169];
+	int _41[2762];
 	float cvarh_vr_ironman_refused; // 2803
 	float cvarh_vr_ironman_test; // 2804
 	int _2805[590];

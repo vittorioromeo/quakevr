@@ -808,7 +808,7 @@ void ad_info_book_setup ()
 	// if (self.ad_exactskin >= 6) self.style = ad_MISCBOOK_RED;
 	if (E (G->self)->ad_exactskin >= 6.0f)
 	{
-		game::self ().set (&qfields::style, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::style, qk::ad_MISCBOOK_RED);
 		// else if (self.ad_exactskin >= 4) self.style = ad_MISCBOOK_BLUE;
 	}
 	else if (E (G->self)->ad_exactskin >= 4.0f)

@@ -15,9 +15,7 @@ struct qgv_ad_ad_mon_dfury
 	int _32[27];
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
-	int _65[568];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23264];
+	int _65[23833];
 	float ad_skill; // 23898
 	int _23899[979];
 	int ad_MODEL_PROJ_FURY1; // 24878

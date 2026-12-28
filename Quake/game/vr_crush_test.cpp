@@ -225,21 +225,21 @@ float VR_CST_InBox (glm::vec3 xAt, glm::vec3 xLo, glm::vec3 xHi)
 	float t1 = F (87690); // (read before written on a path: the VM's slot)
 	float t0;
 	// return (xAt_x >= xLo_x - VR_CST_GIRTH) && (xAt_x <= xHi_x + VR_CST_GIRTH) && (xAt_y >= xLo_y - VR_CST_GIRTH) &&
-	t0 = xAt.x >= (xLo.x - G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = xAt.x >= (xLo.x - qk::VR_CST_GIRTH);
 	if (QI (t0))
 	{
-		t1 = xAt.x <= (xHi.x + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = xAt.x <= (xHi.x + qk::VR_CST_GIRTH);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = xAt.y >= (xLo.y - G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = xAt.y >= (xLo.y - qk::VR_CST_GIRTH);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
 		// (xAt_y <= xHi_y + VR_CST_GIRTH);
-		t1 = xAt.y <= (xHi.y + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = xAt.y <= (xHi.y + qk::VR_CST_GIRTH);
 	}
 	return t0 && t1;
 }

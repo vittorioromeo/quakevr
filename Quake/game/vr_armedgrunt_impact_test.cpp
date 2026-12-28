@@ -149,7 +149,7 @@ Str VR_AGIT_Name (float c)
 		}
 		else
 		{
-			if (c == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (c == qk::VR_AGIT_TOPPLE)
 			{
 				ternary_77503 = qstr::gentle_topple.id ();
 				// c == VR_AGIT_SWING ? "held, the hand reversed in mid-air" : c == VR_AGIT_FALL ? "fall from height" :
@@ -1297,7 +1297,7 @@ void VR_AGIT_Frame ()
 		// g.vr_kd_until = time + 30; // (it lies till the case ends)
 		Ent (g_).set (&qfields::vr_kd_until, G->time + 30.0f);
 		// if(c == VR_AGIT_TOPPLE || c == VR_AGIT_PUSH || c == VR_AGIT_WALK || c == VR_AGIT_RUN || c == VR_AGIT_SWING || c == VR_AGIT_BANG || c >= VR_AGIT_PRESS)
-		t0 = (c == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (c == qk::VR_AGIT_PUSH);
+		t0 = (c == qk::VR_AGIT_TOPPLE) || (c == qk::VR_AGIT_PUSH);
 		t0 = t0 || (c == qk::VR_AGIT_WALK);
 		t0 = t0 || (c == qk::VR_AGIT_RUN);
 		t0 = t0 || (c == qk::VR_AGIT_SWING);

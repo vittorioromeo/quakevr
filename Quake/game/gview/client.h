@@ -94,9 +94,7 @@ struct qgv_client
 	float parm75; // 154
 	float parm76; // 155
 	float parm77; // 156
-	int _157[476];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[45];
+	int _157[522];
 	float gameover; // 679
 	int _680[751];
 	float cvarh_fraglimit; // 1431

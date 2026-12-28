@@ -19,9 +19,7 @@ struct qgv_copper_cu_m_wizard
 	glm::vec3 v_right; // 65
 	int _68[10];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _79[47646];
 	game::Str cu_string_null; // 47725
 	int _47726[8];
 	float cu_skill; // 47734

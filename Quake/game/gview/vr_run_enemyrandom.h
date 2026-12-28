@@ -17,9 +17,7 @@ struct qgv_vr_run_enemyrandom
 	float trace_allsolid; // 68
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
-	int _71[562];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[829];
+	int _71[1392];
 	float cvarh_vr_ad_everywhere; // 1463
 	int _1464[2];
 	float cvarh_vr_ad_mounted; // 1466

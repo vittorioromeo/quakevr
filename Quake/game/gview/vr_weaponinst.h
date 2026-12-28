@@ -21,9 +21,7 @@ struct qgv_vr_weaponinst
 	float parm72; // 151
 	int _152[468];
 	float FL_CLIENT_; // 620
-	int _621[12];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _621[59];
 	game::Str string_null; // 680
 	int _681[3139];
 	float vr_hot_any_until; // 3820

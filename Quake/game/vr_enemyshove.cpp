@@ -512,7 +512,7 @@ void VR_EnemyShove_PlayerFrame (Ent self)
 		return;
 	}
 	// if(self.health <= 0 || self.movetype != MOVETYPE_WALK)
-	if (self->health <= 0.0f || self->movetype != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->health <= 0.0f || self->movetype != qk::MOVETYPE_WALK)
 	{
 		// self.vr_eshove_speed = 0;
 		self.set (&qfields::vr_eshove_speed, 0.0f);

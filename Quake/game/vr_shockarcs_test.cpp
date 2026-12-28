@@ -267,8 +267,7 @@ void VR_ShockArcs_TestFrame ()
 	if (QI (t0))
 	{
 		t1 = QI (since - qk::VR_SA_FRAME_SHOT);
-		t1 = QI (QF (t1) == (qbi::floor ((since - qk::VR_SA_FRAME_SHOT) / G->QVR_HS_LEFT_SHOULDER_HOLSTER_) *
-		                     G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+		t1 = QI (QF (t1) == (qbi::floor ((since - qk::VR_SA_FRAME_SHOT) / qk::VR_SA_SHOT_EVERY) * qk::VR_SA_SHOT_EVERY));
 	}
 	if (t0 && QF (t1))
 	{

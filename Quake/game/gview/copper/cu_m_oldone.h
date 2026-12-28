@@ -20,9 +20,7 @@ struct qgv_copper_cu_m_oldone
 	float total_monsters; // 40
 	int _41[18];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47089];
+	int _62[47661];
 	game::Str cu_nextmap; // 47723
 	int _47724[1];
 	game::Str cu_string_null; // 47725

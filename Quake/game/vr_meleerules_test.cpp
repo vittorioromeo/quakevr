@@ -408,7 +408,7 @@ void VR_MRT_Frame ()
 	// entity round = VR_MRT_Shown(p, VR_MELEE_RULE_ROUND);
 	round = qc::VR_MRT_Shown (Ent (p), qk::VR_MELEE_RULE_ROUND).ofs ();
 	// entity shove = VR_MRT_Shown(p, VR_MELEE_RULE_SHOVE);
-	shove = qc::VR_MRT_Shown (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_).ofs ();
+	shove = qc::VR_MRT_Shown (Ent (p), qk::VR_MELEE_RULE_SHOVE).ofs ();
 	// arc.classname, ag.vr_melee_reach, ag.vr_melee_arc), arc != world && ag != world && ag.vr_melee_reach > 62);
 	bi::sprintf (qstr::meleerules_show_melee_arcs_an_arc, E (arc)->classname.bits (), E (ag)->vr_melee_reach, E (ag)->vr_melee_arc);
 	t1 = F (OFS_RETURN);

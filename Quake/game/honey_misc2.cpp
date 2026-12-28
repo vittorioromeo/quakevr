@@ -999,7 +999,7 @@ void door_temp_trigger_check ()
 				return;
 			}
 			// }else if(self.state == DTT_STATE_CLOSING){
-			if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (E (G->self)->state == qk::DTT_STATE_CLOSING)
 			{
 				// self.state = DTT_STATE_OPENING;
 				game::self ().set (&qfields::state, qk::DTT_STATE_OPENING);
@@ -1025,14 +1025,14 @@ void door_temp_trigger_check ()
 		if (E (G->self)->state == qk::DTT_STATE_OPENING)
 		{
 			// self.state = DTT_STATE_CLOSING;
-			game::self ().set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::state, qk::DTT_STATE_CLOSING);
 			// self = self.owner;
 			G->self = E (G->self)->owner;
 			// door_do(door_go_down);
 			qc::door_do (game::Fn (fnum::door_go_down));
 			// }else if(self.state == DTT_STATE_CLOSING){
 		}
-		else if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (E (G->self)->state == qk::DTT_STATE_CLOSING)
 		{
 			// if(self.owner.state == STATE_BOTTOM){ // Hit the bottom
 			if (E (E (G->self)->owner)->state == qk::STATE_BOTTOM)

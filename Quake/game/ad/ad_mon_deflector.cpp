@@ -251,7 +251,7 @@ void ad_deflect_shieldsound_on (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deflect_shieldsound_on);
 	// sound (self, ad_CHAN_ITEM, "deflector/shield_on.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::deflector_shield_on_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_ITEM, qstr::deflector_shield_on_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -261,7 +261,7 @@ void ad_deflect_shieldsound_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deflect_shieldsound_off);
 	// sound (self, ad_CHAN_ITEM, "deflector/shield_off.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::deflector_shield_off_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_ITEM, qstr::deflector_shield_off_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 

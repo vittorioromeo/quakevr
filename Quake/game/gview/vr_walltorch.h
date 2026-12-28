@@ -21,9 +21,7 @@ struct qgv_vr_walltorch
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3079];
+	int _79[3634];
 	float cvarh_vr_walltorch_damage; // 3713
 	float cvarh_vr_walltorch_die_time; // 3714
 	float cvarh_vr_walltorch_forcegrab; // 3715

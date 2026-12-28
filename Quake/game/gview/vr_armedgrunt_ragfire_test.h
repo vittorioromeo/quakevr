@@ -13,9 +13,7 @@ struct qgv_vr_armedgrunt_ragfire_test
 	float frametime; // 32
 	int _33[26];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[983];
+	int _62[1555];
 	float cvarh_vr_agrunt_fall_keep_impact; // 1617
 	int _1618[71];
 	float cvarh_vr_agrunt_ragfire; // 1689

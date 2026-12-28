@@ -22,9 +22,7 @@ struct qgv_vr_mg_activation_test
 	float total_monsters; // 40
 	int _41[1];
 	float killed_monsters; // 42
-	int _43[590];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _43[639];
 	game::Ent activator; // 682
 	int _683[3990];
 	float vr_agr_hold; // 4673

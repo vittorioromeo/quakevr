@@ -12,9 +12,7 @@ struct qgv_vr_flatgate_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1983];
+	int _62[2555];
 	float cvarh_vr_flatgate_test; // 2617
 	int _2618[15225];
 	float vr_fgt_on; // 17843

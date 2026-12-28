@@ -157,12 +157,12 @@ void cu_void_unplunge (Ent cu_e)
 	// cu_e.takedamage = cu_DAMAGE_AIM;
 	cu_e.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// cu_e.solid = cu_SOLID_SLIDEBOX;
-	cu_e.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	cu_e.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// if (cu_e.movetype != cu_MOVETYPE_NOCLIP)
 	if (E (cu_e)->movetype != qk::MOVETYPE_NOCLIP)
 	{
 		// cu_e.movetype = cu_MOVETYPE_WALK;
-		cu_e.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		cu_e.set (&qfields::movetype, qk::MOVETYPE_WALK);
 	}
 	// cu_e.model = "progs/player.mdl";
 	cu_e.set (&qfields::model, qstr::progs_player_mdl);

@@ -716,7 +716,7 @@ void VR_E8_Step ()
 		// vr_et_w = w;
 		G->vr_et_w = Ent (w);
 		// VR_Test_Check(w.vr_stick_kind == AXESTICK_MODEL, sprintf("in the dying body's model, not its box (kind %g)", w.vr_stick_kind));
-		t0 = E (w)->vr_stick_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t0 = E (w)->vr_stick_kind == qk::AXESTICK_MODEL;
 		bi::sprintf (qstr::in_the_dying_body_s_model, E (w)->vr_stick_kind);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// localcmd("-grabmain\n"); // (let go: it stays in the body)

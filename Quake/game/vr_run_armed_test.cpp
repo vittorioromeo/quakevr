@@ -1157,12 +1157,12 @@ float VR_Classic_DropCheck (float, float, float)
 	// cvar_set("vr_grunt_burst", ftos(burst));
 	bi::cvar_set (qstr::vr_grunt_burst, Str (QI (bi::ftos (burst).bits ())));
 	// VR_Test_Check(clip >= VR_BURST_ROUNDS && clip == VR_GruntGun_ClipSize() && clip == rint(clip / VR_BURST_ROUNDS) * VR_BURST_ROUNDS,
-	t0 = clip >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = clip >= qk::VR_BURST_ROUNDS;
 	if (QI (t0))
 	{
 		t1 = clip == qc::VR_GruntGun_ClipSize ();
 	}
-	t0 = (t0 && t1) && clip == (qbi::rint (clip / G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = (t0 && t1) && clip == (qbi::rint (clip / qk::VR_BURST_ROUNDS) * qk::VR_BURST_ROUNDS);
 	// sprintf("vr_grunt_burst 0: a burst rifle's clip is rounds, a multiple of 3 (%g)", clip));
 	bi::sprintf (qstr::vr_grunt_burst_0_a_burst, clip);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));

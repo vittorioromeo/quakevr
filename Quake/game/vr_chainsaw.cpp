@@ -833,7 +833,7 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 					// vector gmid = e.origin + (e.mins + e.maxs) * 0.5;
 					gmid = E (e)->origin + ((E (e)->mins + E (e)->maxs) * 0.5f);
 					// vector greach = '1 1 1' * (e.vr_shot_radius + VR_SAW_BAR_HALF);
-					greach = glm::vec3 (1.0f, 1.0f, 1.0f) * (E (e)->vr_shot_radius + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					greach = glm::vec3 (1.0f, 1.0f, 1.0f) * (E (e)->vr_shot_radius + qk::VR_SAW_BAR_HALF);
 					// along = VR_SegmentBox(root, tip, gmid - greach, gmid + greach);
 					along = qc::VR_SegmentBox (root, tip, gmid - greach, gmid + greach);
 					// else if(along == -2)
@@ -1520,7 +1520,7 @@ void VR_Chainsaw_Frame (float xHand)
 		// float want = cutting ? VR_SAW_LOOP_CUT : chain ? VR_SAW_LOOP_RUN : VR_SAW_LOOP_IDLE;
 		if (cutting != 0.0f)
 		{
-			ternary_77519 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary_77519 = qk::VR_SAW_LOOP_CUT;
 		}
 		else
 		{
@@ -1549,7 +1549,7 @@ void VR_Chainsaw_Frame (float xHand)
 		if (want != playing)
 		{
 			// if(want == VR_SAW_LOOP_CUT)
-			if (want == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (want == qk::VR_SAW_LOOP_CUT)
 			{
 				// sound(self, chan, "vr/saw_cut.wav", 1, ATTN_NORM);
 				// (the drill's recorded set: a body's loop here; a wall's the client's, this channel silent)

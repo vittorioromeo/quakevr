@@ -296,19 +296,19 @@ void ad_Touch_Bullet ()
 		if (E (G->self)->lip < 0.5f)
 		{
 			t0 = qbi::random () * 0.5f;
-			qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_tink1_wav, t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_tink1_wav, t0, qk::ad_ATTN_LOW);
 			// else if (self.lip < 0.7) sound(self, ad_CHAN_VOICE, "weapons/ric2.wav", random()*0.5, ad_ATTN_LOW);
 			return;
 		}
 		if (E (G->self)->lip < 0.699999988f)
 		{
 			t0 = qbi::random () * 0.5f;
-			qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_ric2_wav, t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_ric2_wav, t0, qk::ad_ATTN_LOW);
 			// else sound(self, ad_CHAN_VOICE, "weapons/ric3.wav", random()*0.5, ad_ATTN_LOW);
 			return;
 		}
 		t0 = qbi::random () * 0.5f;
-		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_ric3_wav, t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_ric3_wav, t0, qk::ad_ATTN_LOW);
 		// };
 		return;
 	}
@@ -1224,12 +1224,12 @@ void ad_Touch_Projectile ()
 		if (E (G->self)->ad_attack_ricochet > 0.0f)
 		{
 			// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_RIC, 1, ad_ATTN_STATIC);
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_RIC), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_RIC), 1.0f, qk::ATTN_STATIC);
 			// else sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_HIT, 1, ad_ATTN_STATIC);
 		}
 		else
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_HIT), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_HIT), 1.0f, qk::ATTN_STATIC);
 			// else if (self.ad_classtype == ad_CT_PROJ_GROCK) {
 		}
 	}
@@ -2096,7 +2096,7 @@ void ad_Touch_HomingMissile ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // Quake VR: every projectile's hit (weapons.qc)
-	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	// if (ad_ai_immunebreakable(self.ad_oldenemy, other)) {
 	t0 = qc::ad_ai_immunebreakable (Ent (QI (E (G->self)->ad_oldenemy.bits ())), G->other) != 0.0f;
 	if (QI (t0))
@@ -2290,7 +2290,7 @@ void ad_Touch_HomingMissile ()
 		{
 			qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 			// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-			qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -2577,7 +2577,7 @@ void ad_Touch_Missile ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // Quake VR: every projectile's hit (weapons.qc)
-	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	// if (ad_ai_immunebreakable(self.owner, other)) {
 	t0 = qc::ad_ai_immunebreakable (Ent (QI (E (G->self)->owner.bits ())), G->other) != 0.0f;
 	if (QI (t0))
@@ -2899,7 +2899,7 @@ void ad_Touch_Missile ()
 				// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 				qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 				// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-				qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -3666,7 +3666,7 @@ void ad_Explode_Grenade ()
 			// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 			qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 			// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-			qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -3714,7 +3714,7 @@ void ad_Touch_Grenade ()
 	// self.ad_activate = other;  // Always keep track of what to damage
 	game::self ().set (&qfields::ad_activate, G->other);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // Quake VR: every projectile's hit (weapons.qc)
-	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	// if (self.ad_classtype == ad_CT_PROJ_MEGG && other.takedamage == ad_DAMAGE_AIM) {
 	t0 = E (G->self)->ad_classtype == qk::ad_CT_PROJ_MEGG;
 	if (QI (t0))
@@ -4064,7 +4064,7 @@ void ad_MonsterGrenadeSound (Ent self)
 	float t0;
 	// { sound (self, ad_CHAN_WEAPON, "weapons/gl_loadshort.wav", 0.1+random()*0.5, ad_ATTN_LOW); };
 	t0 = qbi::random () * 0.5f;
-	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_gl_loadshort_wav, 0.100000001f + t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_gl_loadshort_wav, 0.100000001f + t0, qk::ad_ATTN_LOW);
 }
 
 // ad/ad_ai_projectiles.qc:2032
@@ -4160,7 +4160,7 @@ void ad_Touch_ShellCasing (Ent self)
 	{
 		// sound(self, ad_CHAN_VOICE, "weapons/shellc.wav", random()*0.25, ad_ATTN_LOW);
 		t0 = qbi::random () * 0.25f;
-		qc::sound (self, qk::CHAN_VOICE, qstr::weapons_shellc_wav, t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::weapons_shellc_wav, t0, qk::ad_ATTN_LOW);
 	}
 	// };
 }

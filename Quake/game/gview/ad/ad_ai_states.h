@@ -14,9 +14,7 @@ struct qgv_ad_ad_ai_states
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[596];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23257];
+	int _37[23854];
 	float ad_movedist; // 23891
 	int _23892[119];
 	float ad_enemy_vis; // 24011

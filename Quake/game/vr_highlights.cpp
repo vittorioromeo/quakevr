@@ -136,7 +136,7 @@ Str VR_Highlight_Weapon (Ent inflictor, Ent attacker)
 		return qstr::shove;
 	}
 	// if(hit_kind == QVR_HITKIND_BASH)     { return sprintf("%s bash", WeaponNameOf(VRGetEntWeapon(attacker, hand), VRGetEntWeaponFlags(attacker, hand))); }
-	if (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->hit_kind == qk::QVR_HITKIND_BASH)
 	{
 		t6 = (E (attacker)->weapon * (hand != qk::cVR_OffHand)) + (E (attacker)->weapon2 * (hand == qk::cVR_OffHand));
 		I (OFS_RETURN) = qc::WeaponNameOf (t6,
@@ -220,7 +220,7 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 		tags = qstr::headshot.id ();
 	}
 	// float melee = (isVRMelee || hit_kind == QVR_HITKIND_MELEE || hit_kind == QVR_HITKIND_BASH ||
-	t0 = (isVRMelee || (G->hit_kind == qk::QVR_HITKIND_MELEE)) || (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = (isVRMelee || (G->hit_kind == qk::QVR_HITKIND_MELEE)) || (G->hit_kind == qk::QVR_HITKIND_BASH);
 	// hit_kind == QVR_HITKIND_SHOVE || hit_kind == QVR_HITKIND_HEADBUTT);
 	t0 = t0 || (G->hit_kind == qk::QVR_HITKIND_SHOVE);
 	melee = t0 || (G->hit_kind == qk::QVR_HITKIND_HEADBUTT);

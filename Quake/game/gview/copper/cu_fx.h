@@ -16,9 +16,7 @@ struct qgv_copper_cu_fx
 	float deathmatch; // 35
 	int _36[23];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _62[47663];
 	game::Str cu_string_null; // 47725
 	int _47726[6];
 	float cu_clients; // 47732

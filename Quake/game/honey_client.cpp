@@ -1,6 +1,7 @@
 // honey_client.cpp -- the game code of QuakeC's honey_client.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/frikbot.h"
 #include "gview/honey_client.h"
@@ -36,7 +37,7 @@ void Honey_UpdateSecrets ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Honey_UpdateSecrets);
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 	// WriteByte(MSG_ALL, 11); // STAT_SECRETS
 	qc::WriteByte (to::everyone (), 11.0f);
 	// WriteLong(MSG_ALL, total_secrets);

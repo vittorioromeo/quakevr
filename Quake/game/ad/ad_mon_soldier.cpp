@@ -911,7 +911,7 @@ void ad_monster_army_plasma ()
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_PLASMA)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace (G->QVR_HS_LEFT_SHOULDER_HOLSTER_) != 0.0f;
+	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_PLASMA) != 0.0f;
 	if (QI (t0))
 	{
 		return;

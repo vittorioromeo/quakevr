@@ -311,7 +311,7 @@ void monster_ghost ()
 	}
 	game::self ().set (&qfields::health, 10.0f);
 	// self.solid = SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel(self, "progs/player.mdl");
 	bi::setmodel (G->self, qstr::progs_player_mdl);
 	// mg3_ghost_alpha();

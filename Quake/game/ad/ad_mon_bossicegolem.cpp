@@ -504,7 +504,7 @@ void ad_IcegCheckAttack ()
 		// self.ad_attack_finished = time + 1;
 		game::self ().set (&qfields::ad_attack_finished, G->time + 1.0f);
 		// self.ad_attack_state = ad_AS_MELEE;
-		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
 		// return;
 		return;
 	}
@@ -1547,7 +1547,7 @@ void ad_iceg_waveboundary (Ent self)
 		return;
 	}
 	// self.style = ad_ICEG_PHASE3;
-	self.set (&qfields::style, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::style, qk::ad_ICEG_PHASE3);
 	// ad_Resist_ChangeType(self, ad_TRUE);
 	qc::ad_Resist_ChangeType (self, 1.0f);
 	// sound (self, ad_CHAN_WEAPON, "golem/icestorm.wav", 1, ad_ATTN_NORM);
@@ -1862,7 +1862,7 @@ void ad_iceg_setup ()
 	// self.flags = ad_FL_MONSTER; // Reset flag (no user settings)
 	self.set (&qfields::flags, qk::FL_MONSTER);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, self.mdl);     // Setup model

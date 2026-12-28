@@ -137,7 +137,7 @@ float Refire (Ent g, Ent p)
 		case 10: // WID_ROCKET_LAUNCHER
 			return 0.8f;
 		case 15: // WID_GRUNTGUN: VR_BURST_ROUNDS rounds VR_BURST_INTERVAL apart, a burst each VR_BURST_CYCLE
-			return qbi::max_ (0.0799999982f, 0.5f / qbi::max_ (1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+			return qbi::max_ (0.0799999982f, 0.5f / qbi::max_ (1.0f, 3.0f));
 		case 16: // WID_ENFRIFLE
 			return 0.3f;
 		case 29: // WID_NAILPISTOL

@@ -726,7 +726,7 @@ float BotPostFrame ()
 	if (E (G->self)->ishuman != 0.0f)
 	{
 		// if(waypoint_mode > WM_LOADED)
-		if (G->waypoint_mode > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (G->waypoint_mode > qk::WM_LOADED)
 		{
 			// bot_menu_display();
 			qc::bot_menu_display ();
@@ -1467,7 +1467,7 @@ void bot_return ()
 	if (G->time > 2.0f)
 	{
 		// if((waypoint_mode == WM_DYNAMIC) || (waypoint_mode == WM_LOADED))
-		if ((G->waypoint_mode == qk::WM_DYNAMIC) || (G->waypoint_mode == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+		if ((G->waypoint_mode == qk::WM_DYNAMIC) || (G->waypoint_mode == qk::WM_LOADED))
 		{
 			// if(saved_bots & 1) BotConnect(0, 1, saved_skills1 & 3);
 			if ((float)((int)G->saved_bots & (int)1.0f) != 0.0f)
@@ -1605,7 +1605,7 @@ void WaypointWatch ()
 			// cvar_set("scratch1", "0");
 			bi::cvar_set (qstr::scratch1, qstr::n0);
 			// waypoint_mode = WM_LOADED;
-			G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			G->waypoint_mode = qk::WM_LOADED;
 			// return;
 			return;
 		}
@@ -1649,7 +1649,7 @@ void WaypointWatch ()
 		return;
 	}
 	// waypoint_mode = WM_LOADED;
-	G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	G->waypoint_mode = qk::WM_LOADED;
 	// };
 }
 

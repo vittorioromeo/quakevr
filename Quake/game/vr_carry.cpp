@@ -621,7 +621,7 @@ float VR_Hand_KindOf (Ent t)
 	t0 = qc::VR_WallTorch_IsTorch (t) != 0.0f;
 	if (t0)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::VR_HOLD_TORCH;
 	}
 	// if(VR_Reload_IsRound(t))      return VR_HOLD_ROUND;
 	t0 = qc::VR_Reload_IsRound (t) != 0.0f;
@@ -2936,7 +2936,7 @@ void VR_Throw_SelfFrame ()
 			t1 = I (OFS_RETURN) != G->world.ofs ();
 		}
 		t0 = t0 || t1;
-		t1 = fell > G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = fell > qk::VR_LETGO_FALL_MAX;
 		t0 = t0 || t1;
 		if (!QI (t0))
 		{
@@ -3851,7 +3851,7 @@ void VR_CollectFx_Send (Ent self, float xHand, Ent e, float hotspot)
 	if (!t3)
 	{
 		// !(isHolsterHotspot(hotspot) || hotspot == QVR_HS_GRENADE_POUCH || hotspot == QVR_HS_AMMO_POUCH ||
-		t5 = ((hotspot >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (hotspot <= 9.0f)) * (hotspot != 7.0f);
+		t5 = ((hotspot >= 3.0f) * (hotspot <= 9.0f)) * (hotspot != 7.0f);
 		t4 = t5 || (hotspot == qk::QVR_HS_GRENADE_POUCH);
 		t4 = t4 || (hotspot == qk::QVR_HS_AMMO_POUCH);
 		// hotspot == QVR_CFX_INTO_HAND))
@@ -4132,7 +4132,7 @@ float VR_Carry_AtHolster (Ent self, float xHand)
 	}
 	hotspot = ternary;
 	// return isHolsterHotspot(hotspot) || hotspot == QVR_HS_GRENADE_POUCH || hotspot == QVR_HS_AMMO_POUCH;
-	t4 = ((hotspot >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (hotspot <= 9.0f)) * (hotspot != 7.0f);
+	t4 = ((hotspot >= 3.0f) * (hotspot <= 9.0f)) * (hotspot != 7.0f);
 	t3 = t4 || (hotspot == qk::QVR_HS_GRENADE_POUCH);
 	return t3 || (hotspot == qk::QVR_HS_AMMO_POUCH);
 }
@@ -4198,7 +4198,7 @@ float VR_Carry_GivenHeld (Ent self, float xHand, Ent xBox)
 bool VR_Hand_StowAt (Ent p, float xHand, Ent box)
 {
 	QCPP_VM ();
-	if (E (box)->vr_pickup_obj == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) // QVR_PICKUPOBJ_HOLSTER
+	if (E (box)->vr_pickup_obj == 3.0f) // QVR_PICKUPOBJ_HOLSTER
 	{
 		qc::VR_PickupObj_Holster (xHand, box);
 		return true;
@@ -6102,7 +6102,7 @@ float VR_Prop_Kind (Ent e)
 	if (E (e)->vr_cratekind == 1.0f || E (e)->vr_cratekind == 2.0f)
 	{
 		// return VR_PROPK_WOOD;
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::VR_PROPK_WOOD;
 	}
 	// if(e.th_die == barrel_explode || e.classname == "func_explode")
 	// (or Arcane Dimensions' explosive box, ad_misc_explobox*: its explobox class)
@@ -6141,7 +6141,7 @@ Str VR_Prop_KindName (float xKind)
 		return qstr::piece;
 	}
 	// if(xKind == VR_PROPK_WOOD)
-	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xKind == qk::VR_PROPK_WOOD)
 	{
 		// return "wood";
 		return qstr::wood;
@@ -6534,7 +6534,7 @@ float VR_Prop_HeldSmash (Ent box, glm::vec3 xFrom, glm::vec3 xTo)
 			t1 = QI (E (e)->solid == qk::SOLID_BBOX);
 			if (!t1)
 			{
-				t5 = E (e)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				t5 = E (e)->solid == qk::SOLID_SLIDEBOX;
 			}
 			t1 = QI (QF (t1) || t5);
 			if (!t1)
@@ -7087,7 +7087,7 @@ void VR_Head_StopFlies (Ent xHead)
 		// xHead.vr_flies = FALSE;
 		xHead.set (&qfields::vr_flies, 0.0f);
 		// sound(xHead, 6, "misc/null.wav", 1, ATTN_STATIC);
-		qc::sound (xHead, 6.0f, qstr::misc_null_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (xHead, 6.0f, qstr::misc_null_wav, 1.0f, qk::ATTN_STATIC);
 		// dprint("head: flies stopped at "); dprint(vtos(xHead.origin)); dprint("\n");
 		game::dprint (qstr::head_flies_stopped_at, E (xHead)->origin, qstr::nl);
 	}
@@ -7100,7 +7100,7 @@ void VR_Head_RemoveSilenced (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Head_RemoveSilenced);
 	// sound(self, 6, "misc/null.wav", 1, ATTN_STATIC);
-	qc::sound (self, 6.0f, qstr::misc_null_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (self, 6.0f, qstr::misc_null_wav, 1.0f, qk::ATTN_STATIC);
 	// remove(self);
 	bi::remove (self);
 	// };
@@ -7378,7 +7378,7 @@ void VR_Gore_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	else
 	{
 		t0 = (G->hit_kind == qk::QVR_HITKIND_MELEE) || (G->hit_kind == qk::QVR_HITKIND_HEADBUTT);
-		t0 = t0 || (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t0 = t0 || (G->hit_kind == qk::QVR_HITKIND_BASH);
 		// hit_kind == QVR_HITKIND_SHOVE)
 		if (t0 || (G->hit_kind == qk::QVR_HITKIND_SHOVE))
 		{
@@ -8634,7 +8634,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 			t18 = QI (E (e)->solid == qk::SOLID_BBOX);
 			if (!t18)
 			{
-				t19 = E (e)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				t19 = E (e)->solid == qk::SOLID_SLIDEBOX;
 			}
 			t18 = QI (QF (t18) || t19);
 		}

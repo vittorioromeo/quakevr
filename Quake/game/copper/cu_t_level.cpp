@@ -692,7 +692,7 @@ float cu_changelevel_check_coop ()
 		return 1.0f;
 	}
 	// cu_activator.deadflag = cu_DEAD_SPECTATING; // never coming back
-	G->cu_activator.set (&qfields::deadflag, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	G->cu_activator.set (&qfields::deadflag, qk::cu_DEAD_SPECTATING);
 	// cu_move_player_to_intermission(cu_activator, cu_FindIntermission());
 	I (OFS_RETURN) = qc::cu_FindIntermission ().ofs ();
 	qc::cu_move_player_to_intermission (G->cu_activator, Ent (QI (F (OFS_RETURN))));

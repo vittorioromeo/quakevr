@@ -241,7 +241,7 @@ void MG3_door_relay_use ()
 			t0 = E (t)->state == qk::STATE_BOTTOM;
 			if (!QI (t0))
 			{
-				t1 = E (t)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				t1 = E (t)->state == qk::STATE_DOWN;
 			}
 			if (t0 || t1)
 			{
@@ -320,7 +320,7 @@ void MG3_doorgroup_relay_use ()
 		t0 = E (t)->state == qk::STATE_BOTTOM;
 		if (!QI (t0))
 		{
-			t1 = E (t)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t1 = E (t)->state == qk::STATE_DOWN;
 		}
 		down = t0 || t1;
 		// float up = t.state == STATE_TOP || t.state == STATE_UP;
@@ -534,7 +534,7 @@ void MG3_explosion_child_activate ()
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
@@ -763,7 +763,7 @@ void MG3_quad_touch ()
 		// VR_ItemUtil_EntAddItem(other, IID_QUAD);
 		qc::VR_ItemUtil_EntAddItem (G->other, qk::IID_QUAD);
 		// sound(other, CHAN_ITEM, "items/damage.wav", 1, ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_damage_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, qstr::items_damage_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// other.super_damage_finished = time + 0.1;
 	G->other.set (&qfields::super_damage_finished, G->time + 0.100000001f);
@@ -1032,7 +1032,7 @@ void MG3_lore_touch (Ent self)
 		qc::centerprint (G->other, self->message);
 	}
 	// other.MG3_lore_clear = time + MG3_LORE_DWELL;
-	G->other.set (&qfields::MG3_lore_clear, G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	G->other.set (&qfields::MG3_lore_clear, G->time + qk::MG3_LORE_DWELL);
 	// };
 }
 
@@ -1395,7 +1395,7 @@ void MG3_BossEnding ()
 		// VR_ItemUtil_EntDelItem(p, IID_ARMOR1); VR_ItemUtil_EntDelItem(p, IID_ARMOR2); VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
 		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR1);
 		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR2);
-		qc::VR_ItemUtil_EntDelItem (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR3);
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}

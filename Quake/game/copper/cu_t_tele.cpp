@@ -240,9 +240,9 @@ void cu_teleport_exit_limbo (Ent self, Ent cu_client)
 	// cu_client.takedamage = cu_DAMAGE_AIM;
 	cu_client.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// cu_client.solid = cu_SOLID_SLIDEBOX;
-	cu_client.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	cu_client.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// cu_client.movetype = cu_MOVETYPE_WALK;
-	cu_client.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	cu_client.set (&qfields::movetype, qk::MOVETYPE_WALK);
 	// self.cu_attack_finished = time + 0.1; // don't shoot on the first frame
 	self.set (&qfields::cu_attack_finished, G->time + 0.100000001f);
 	// cu_client.dest = cu_VEC_ORIGIN;
@@ -792,7 +792,7 @@ void cu_teleport_touch ()
 		return;
 	}
 	// if (other.health <= 0 || other.solid != cu_SOLID_SLIDEBOX) return; // only teleport living creatures
-	if (E (G->other)->health <= 0.0f || E (G->other)->solid != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->other)->health <= 0.0f || E (G->other)->solid != qk::SOLID_SLIDEBOX)
 	{
 		return;
 	}
@@ -1017,7 +1017,7 @@ float cu_teleport_target_check (Ent self, Ent cu_e)
 		return 0.0f;
 	}
 	// if (cu_e.health <= 0 || cu_e.solid != cu_SOLID_SLIDEBOX)
-	if (E (cu_e)->health <= 0.0f || E (cu_e)->solid != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (cu_e)->health <= 0.0f || E (cu_e)->solid != qk::SOLID_SLIDEBOX)
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -1223,7 +1223,7 @@ void cu_teleport_hum (Ent self)
 		cu_o = (self->absmin + self->absmax) * 0.5f;
 		// ambientsound (cu_o, "ambience/hum1.wav",0.5 , cu_ATTN_STATIC);
 	}
-	bi::ambientsound (cu_o, qstr::ambience_hum1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (cu_o, qstr::ambience_hum1_wav, 0.5f, qk::ATTN_STATIC);
 	// }
 }
 

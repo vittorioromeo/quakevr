@@ -22,9 +22,7 @@ struct qgv_triggers
 	float found_secrets; // 41
 	int _42[17];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _62[620];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
 	int _684[1];

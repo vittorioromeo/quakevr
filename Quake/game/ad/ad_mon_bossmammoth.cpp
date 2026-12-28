@@ -376,7 +376,7 @@ void ad_mammoth_shieldoff (Ent self)
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
 	// if (self.style == ad_MM_PHASE3)
-	if (self->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->style == qk::ad_MM_PHASE3)
 	{
 		// { self.ad_resist_rockets = self.ad_resist_cells = 0.5; }
 		self.set (&qfields::ad_resist_cells, 0.5f);
@@ -920,7 +920,7 @@ void ad_mammoth_explosions (Ent self, float ad_expl_type, float ad_expl_high, fl
 		ad_expl_vec = glm::vec3 (30.0f, -38.0f, 0.0f);
 		// else if (ad_expl_type == ad_MM_EXPL_MIDL) ad_expl_vec = '28 16 0';
 	}
-	else if (ad_expl_type == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (ad_expl_type == qk::ad_MM_EXPL_MIDL)
 	{
 		ad_expl_vec = glm::vec3 (28.0f, 16.0f, 0.0f);
 		// else if (ad_expl_type == ad_MM_EXPL_MIDC) ad_expl_vec = '28 0 0';
@@ -963,7 +963,7 @@ void ad_mammoth_explosions (Ent self, float ad_expl_type, float ad_expl_high, fl
 	if (ad_expl_size == 1.0f)
 	{
 		// ad_SpawnExplosion(ad_EXPLODE_BIG, ad_expl_org, ad_expl_wav);
-		qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, ad_expl_org, Str (ad_expl_wav));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, ad_expl_org, Str (ad_expl_wav));
 		// ad_SpawnProjectileSmoke(ad_expl_org, 150, 50, 150);
 		qc::ad_SpawnProjectileSmoke (ad_expl_org, 150.0f, 50.0f, 150.0f);
 		// if (random() < 0.7)
@@ -1136,7 +1136,7 @@ void ad_mammothCheckAttack ()
 		if (self->ad_enemydist < qk::ad_MONAI_MELEEMAMMOTH)
 		{
 			// self.ad_attack_state = ad_AS_MELEE;
-			self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::ad_attack_state, qk::AS_MELEE);
 			// return;
 			return;
 		}
@@ -1152,7 +1152,7 @@ void ad_mammothCheckAttack ()
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
 		// if (self.style == ad_MM_PHASE3) ad_armorg = self.origin + ad_attack_vector('30 24 46');
-		if (self->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (self->style == qk::ad_MM_PHASE3)
 		{
 			v0 = self->origin;
 			ad_armorg = v0 + qc::ad_attack_vector (glm::vec3 (30.0f, 24.0f, 46.0f));
@@ -1174,7 +1174,7 @@ void ad_mammothCheckAttack ()
 		}
 		else
 		{
-			if (self->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (self->style == qk::ad_MM_PHASE3)
 			{
 				v0 = self->origin;
 				ad_armorg = v0 + qc::ad_attack_vector (glm::vec3 (30.0f, -24.0f, 46.0f));
@@ -1694,7 +1694,7 @@ void ad_mammoth_fireprojectile (Ent self, float ad_proj_type, glm::vec3 ad_body_
 	const FnFrame frame (fnum::ad_mammoth_fireprojectile);
 	glm::vec3 ad_bodyorg;
 	// if (ad_proj_type == ad_MM_PROJGREN) ad_bodyorg = ad_body_offset;
-	if (ad_proj_type == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (ad_proj_type == qk::ad_MM_PROJGREN)
 	{
 		ad_bodyorg = ad_body_offset;
 		// else ad_bodyorg = ad_mathlib_vectorotateY(ad_body_offset, self.ad_attack_angle);
@@ -1718,7 +1718,7 @@ void ad_mammoth_fireprojectile (Ent self, float ad_proj_type, glm::vec3 ad_body_
 		return;
 	}
 	// else if (ad_proj_type == ad_MM_PROJGREN) ad_mammoth_grenade(ad_bodyorg, ad_robotside);
-	if (ad_proj_type == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (ad_proj_type == qk::ad_MM_PROJGREN)
 	{
 		qc::ad_mammoth_grenade (self, ad_bodyorg, ad_robotside);
 		// };
@@ -1816,7 +1816,7 @@ void ad_mammoth_frame ()
 			game::self ().set (&qfields::frame, 221.0f + E (G->self)->ad_walkframe);
 			// else if (self.style == ad_MM_PHASE3) self.frame = ($runC1 + self.ad_walkframe) - $blank2;
 		}
-		else if (E (G->self)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (E (G->self)->style == qk::ad_MM_PHASE3)
 		{
 			game::self ().set (&qfields::frame, (277.0f + E (G->self)->ad_walkframe) - 256.0f);
 			// else dprint("\b[MAMMOTH]\b Movement phase not detected!\n");
@@ -1833,7 +1833,7 @@ void ad_mammoth_frame ()
 	if (E (G->self)->state == qk::ad_MM_STAND)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_FLY;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 		// if (self.velocity_x == 0 && self.velocity_y == 0) {
@@ -1915,7 +1915,7 @@ void ad_mammoth_frame ()
 	}
 	else
 	{
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.velocity = '0 0 0';
@@ -2061,7 +2061,7 @@ void ad_mammoth_frame ()
 				// ad_mammoth_explosions(ad_MM_EXPL_RIGHT, 48, 1, ad_FALSE);
 				qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_RIGHT, 48.0f, 1.0f, 0.0f);
 				// ad_mammoth_explosions(ad_MM_EXPL_MIDL, 24, 0, ad_FALSE);
-				qc::ad_mammoth_explosions (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 24.0f, 0.0f, 0.0f);
+				qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_MIDL, 24.0f, 0.0f, 0.0f);
 				// else if (self.ad_walkframe == 4) {
 				break;
 			case 4:
@@ -2092,7 +2092,7 @@ void ad_mammoth_frame ()
 				// ad_mammoth_explosions(ad_MM_EXPL_RIGHT, 48, 1, ad_FALSE);
 				qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_RIGHT, 48.0f, 1.0f, 0.0f);
 				// ad_mammoth_explosions(ad_MM_EXPL_MIDL, 32, 0, ad_FALSE);
-				qc::ad_mammoth_explosions (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 32.0f, 0.0f, 0.0f);
+				qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_MIDL, 32.0f, 0.0f, 0.0f);
 				// else if (self.ad_walkframe == 9) {
 				break;
 			case 9:
@@ -2125,7 +2125,7 @@ void ad_mammoth_frame ()
 				// ad_mammoth_explosions(ad_MM_EXPL_MIDR, 72, 0, ad_FALSE);
 				qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_MIDR, 72.0f, 0.0f, 0.0f);
 				// ad_mammoth_explosions(ad_MM_EXPL_MIDL, 48, 1, ad_FALSE);
-				qc::ad_mammoth_explosions (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 48.0f, 1.0f, 0.0f);
+				qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_MIDL, 48.0f, 1.0f, 0.0f);
 				break;
 		}
 		// if (self.ad_walkframe >= 10)
@@ -2148,7 +2148,7 @@ void ad_mammoth_frame ()
 			// self.state = ad_MM_RUN;
 			game::self ().set (&qfields::state, qk::ad_MM_RUN);
 			// self.style = ad_MM_PHASE3;
-			game::self ().set (&qfields::style, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::style, qk::ad_MM_PHASE3);
 			// self.ad_walkframe = 0;
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 			// ad_mammoth_shieldoff(); // Phase 3 resistance setup
@@ -2159,7 +2159,7 @@ void ad_mammoth_frame ()
 	else if (E (G->self)->state == qk::ad_MM_ATTACKDUMP)
 	{
 		// if (self.style != ad_MM_PHASE3) {
-		if (E (G->self)->style != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (E (G->self)->style != qk::ad_MM_PHASE3)
 		{
 			// if (self.ad_walkframe == 5  || self.ad_walkframe == 7 ||
 			t0 = E (G->self)->ad_walkframe == 5.0f;
@@ -2609,31 +2609,19 @@ void ad_mammoth_frame ()
 					// else if (self.ad_walkframe == 6) ad_mammoth_fireprojectile( ad_MM_PROJGREN, '30 12 88', 1);
 					break;
 				case 6:
-					qc::ad_mammoth_fireprojectile (game::self (),
-					                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-					                               glm::vec3 (30.0f, 12.0f, 88.0f),
-					                               1.0f);
+					qc::ad_mammoth_fireprojectile (game::self (), qk::ad_MM_PROJGREN, glm::vec3 (30.0f, 12.0f, 88.0f), 1.0f);
 					// else if (self.ad_walkframe == 9) ad_mammoth_fireprojectile( ad_MM_PROJGREN, '30 -12 88', -1);
 					break;
 				case 9:
-					qc::ad_mammoth_fireprojectile (game::self (),
-					                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-					                               glm::vec3 (30.0f, -12.0f, 88.0f),
-					                               -1.0f);
+					qc::ad_mammoth_fireprojectile (game::self (), qk::ad_MM_PROJGREN, glm::vec3 (30.0f, -12.0f, 88.0f), -1.0f);
 					// else if (self.ad_walkframe == 13) ad_mammoth_fireprojectile( ad_MM_PROJGREN, '32 15 84', 1);
 					break;
 				case 13:
-					qc::ad_mammoth_fireprojectile (game::self (),
-					                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-					                               glm::vec3 (32.0f, 15.0f, 84.0f),
-					                               1.0f);
+					qc::ad_mammoth_fireprojectile (game::self (), qk::ad_MM_PROJGREN, glm::vec3 (32.0f, 15.0f, 84.0f), 1.0f);
 					// else if (self.ad_walkframe == 15) ad_mammoth_fireprojectile( ad_MM_PROJGREN, '30 -19 85', -1);
 					break;
 				case 15:
-					qc::ad_mammoth_fireprojectile (game::self (),
-					                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-					                               glm::vec3 (30.0f, -19.0f, 85.0f),
-					                               -1.0f);
+					qc::ad_mammoth_fireprojectile (game::self (), qk::ad_MM_PROJGREN, glm::vec3 (30.0f, -19.0f, 85.0f), -1.0f);
 					break;
 			}
 			// self.frame = ($grenadeA1 + self.ad_walkframe) - $blank2;
@@ -2668,15 +2656,9 @@ void ad_mammoth_frame ()
 				// self.ideal_yaw = self.ad_attack_angle - 30;
 				game::self ().set (&qfields::ideal_yaw, E (G->self)->ad_attack_angle - 30.0f);
 				// ad_mammoth_fireprojectile( ad_MM_PROJGREN, '28 10 88', 1);
-				qc::ad_mammoth_fireprojectile (game::self (),
-				                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-				                               glm::vec3 (28.0f, 10.0f, 88.0f),
-				                               1.0f);
+				qc::ad_mammoth_fireprojectile (game::self (), qk::ad_MM_PROJGREN, glm::vec3 (28.0f, 10.0f, 88.0f), 1.0f);
 				// ad_mammoth_fireprojectile( ad_MM_PROJGREN, '28 -10 84', -1); }
-				qc::ad_mammoth_fireprojectile (game::self (),
-				                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-				                               glm::vec3 (28.0f, -10.0f, 84.0f),
-				                               -1.0f);
+				qc::ad_mammoth_fireprojectile (game::self (), qk::ad_MM_PROJGREN, glm::vec3 (28.0f, -10.0f, 84.0f), -1.0f);
 				// else if (self.ad_walkframe >= 7 && self.ad_walkframe <= 8) ChangeYaw();
 			}
 			else
@@ -2696,15 +2678,9 @@ void ad_mammoth_frame ()
 					// self.ideal_yaw = self.ad_attack_angle;
 					game::self ().set (&qfields::ideal_yaw, E (G->self)->ad_attack_angle);
 					// ad_mammoth_fireprojectile( ad_MM_PROJGREN, '28 16 88', 1);
-					qc::ad_mammoth_fireprojectile (game::self (),
-					                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-					                               glm::vec3 (28.0f, 16.0f, 88.0f),
-					                               1.0f);
+					qc::ad_mammoth_fireprojectile (game::self (), qk::ad_MM_PROJGREN, glm::vec3 (28.0f, 16.0f, 88.0f), 1.0f);
 					// ad_mammoth_fireprojectile( ad_MM_PROJGREN, '28 -10 88', -1); }
-					qc::ad_mammoth_fireprojectile (game::self (),
-					                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-					                               glm::vec3 (28.0f, -10.0f, 88.0f),
-					                               -1.0f);
+					qc::ad_mammoth_fireprojectile (game::self (), qk::ad_MM_PROJGREN, glm::vec3 (28.0f, -10.0f, 88.0f), -1.0f);
 					// else if (self.ad_walkframe >= 10 && self.ad_walkframe <= 11) ChangeYaw();
 				}
 				else
@@ -2724,15 +2700,9 @@ void ad_mammoth_frame ()
 						// self.ideal_yaw = self.ad_attack_angle + 30;
 						game::self ().set (&qfields::ideal_yaw, E (G->self)->ad_attack_angle + 30.0f);
 						// ad_mammoth_fireprojectile( ad_MM_PROJGREN, '28 16 84', 1);
-						qc::ad_mammoth_fireprojectile (game::self (),
-						                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-						                               glm::vec3 (28.0f, 16.0f, 84.0f),
-						                               1.0f);
+						qc::ad_mammoth_fireprojectile (game::self (), qk::ad_MM_PROJGREN, glm::vec3 (28.0f, 16.0f, 84.0f), 1.0f);
 						// ad_mammoth_fireprojectile( ad_MM_PROJGREN, '28 -16 88', -1); }
-						qc::ad_mammoth_fireprojectile (game::self (),
-						                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-						                               glm::vec3 (28.0f, -16.0f, 88.0f),
-						                               -1.0f);
+						qc::ad_mammoth_fireprojectile (game::self (), qk::ad_MM_PROJGREN, glm::vec3 (28.0f, -16.0f, 88.0f), -1.0f);
 						// else if (self.ad_walkframe >= 13 && self.ad_walkframe <= 14) ChangeYaw();
 					}
 					else
@@ -2753,12 +2723,12 @@ void ad_mammoth_frame ()
 							game::self ().set (&qfields::ideal_yaw, E (G->self)->ad_attack_angle);
 							// ad_mammoth_fireprojectile( ad_MM_PROJGREN, '28 10 84', 1);
 							qc::ad_mammoth_fireprojectile (game::self (),
-							                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
+							                               qk::ad_MM_PROJGREN,
 							                               glm::vec3 (28.0f, 10.0f, 84.0f),
 							                               1.0f);
 							// ad_mammoth_fireprojectile( ad_MM_PROJGREN, '28 -16 84', -1); }
 							qc::ad_mammoth_fireprojectile (game::self (),
-							                               G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
+							                               qk::ad_MM_PROJGREN,
 							                               glm::vec3 (28.0f, -16.0f, 84.0f),
 							                               -1.0f);
 						}
@@ -2836,7 +2806,7 @@ void ad_mammoth_frame ()
 		if (t0 && QF (t1))
 		{
 			// ad_mammoth_explosions(ad_MM_EXPL_MIDL, 32, 0, ad_FALSE);
-			qc::ad_mammoth_explosions (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 32.0f, 0.0f, 0.0f);
+			qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_MIDL, 32.0f, 0.0f, 0.0f);
 		}
 		// if (self.ad_walkframe == 3 && random() < self.ad_attack_frame)
 		t0 = E (G->self)->ad_walkframe == 3.0f;
@@ -2848,7 +2818,7 @@ void ad_mammoth_frame ()
 		if (t0 && QF (t1))
 		{
 			// ad_mammoth_explosions(ad_MM_EXPL_MIDL, 48, 1, ad_FALSE);
-			qc::ad_mammoth_explosions (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 48.0f, 1.0f, 0.0f);
+			qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_MIDL, 48.0f, 1.0f, 0.0f);
 		}
 		// if (self.ad_walkframe == 5 && random() < 0.4)
 		t0 = E (G->self)->ad_walkframe == 5.0f;
@@ -2897,7 +2867,7 @@ void ad_mammoth_frame ()
 			qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_MIDC, 48.0f, 1.0f, 0.0f);
 		}
 		// if (self.style == ad_MM_PHASE3)
-		if (E (G->self)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (E (G->self)->style == qk::ad_MM_PHASE3)
 		{
 			// self.frame = ($painC1 + self.ad_walkframe) - $blank2;
 			game::self ().set (&qfields::frame, (347.0f + E (G->self)->ad_walkframe) - 256.0f);
@@ -2944,7 +2914,7 @@ void ad_mammoth_frame ()
 	if (E (G->self)->state == qk::ad_MM_DEATH)
 	{
 		// ad_mammoth_explosions(ad_MM_EXPL_MIDL, 48, 1, ad_FALSE);
-		qc::ad_mammoth_explosions (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 48.0f, 1.0f, 0.0f);
+		qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_MIDL, 48.0f, 1.0f, 0.0f);
 		// ad_mammoth_explosions(ad_MM_EXPL_MIDR, 32, 1, ad_FALSE);
 		qc::ad_mammoth_explosions (game::self (), qk::ad_MM_EXPL_MIDR, 32.0f, 1.0f, 0.0f);
 		// ad_mammoth_explosions(ad_MM_EXPL_MIDC, 0, 0, ad_FALSE);
@@ -2963,7 +2933,7 @@ void ad_mammoth_frame ()
 		// self.frame = 0;
 		game::self ().set (&qfields::frame, 0.0f);
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_NONE;
 		game::self ().set (&qfields::movetype, 0.0f);
 		// self.ad_bbmaxs = '32 32 24';
@@ -3203,7 +3173,7 @@ void ad_mammoth_range ()
 		game::self ().set (&qfields::ad_attack_sidedeny, 0.0f);
 		// else if (self.style == ad_MM_PHASE3) {
 	}
-	else if (E (G->self)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->style == qk::ad_MM_PHASE3)
 	{
 		// if (self.ad_attack_sidedeny) self.state = ad_MM_ATTACKGREN2;
 		if (E (G->self)->ad_attack_sidedeny != 0.0f)
@@ -3495,7 +3465,7 @@ void ad_mammoth_wakeup (Ent self)
 	const FnFrame frame (fnum::ad_mammoth_wakeup);
 	int t0;
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_FLY;
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
@@ -3525,7 +3495,7 @@ void ad_mammoth_start (Ent self)
 	// self.style = ad_MM_PHASE0;   // Current boss phase
 	self.set (&qfields::style, 0.0f);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, self.mdl);     // Setup model
@@ -3617,7 +3587,7 @@ void ad_mammoth_start (Ent self)
 		bi::setsize (self->ad_movelast, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	}
 	// ad_spawn_marker(self.ad_movelast.origin, ad_SPNMARK_RED);
-	qc::ad_spawn_marker (E (self->ad_movelast)->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::ad_spawn_marker (E (self->ad_movelast)->origin, qk::ad_SPNMARK_RED);
 	// ad_mammothshield_setup();
 	qc::ad_mammothshield_setup (self);
 	// ad_mammothshield_enable();

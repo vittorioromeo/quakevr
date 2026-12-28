@@ -393,7 +393,7 @@ float VR_Reload_Immersive ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_Immersive);
 	// return VR_Reload_BestMode() == QVR_RELOADMODE_IMMERSIVE;
-	return qc::VR_Reload_BestMode () == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qc::VR_Reload_BestMode () == qk::QVR_RELOADMODE_IMMERSIVE;
 }
 
 // vr_reload.qc:156
@@ -402,7 +402,7 @@ float VR_Reload_ImmersiveFor (float xWeapon)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_ImmersiveFor);
 	// return VR_Reload_ModeOf(xWeapon) == QVR_RELOADMODE_IMMERSIVE;
-	return qc::VR_Reload_ModeOf (xWeapon) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qc::VR_Reload_ModeOf (xWeapon) == qk::QVR_RELOADMODE_IMMERSIVE;
 }
 
 // vr_reload.qc:162
@@ -411,7 +411,7 @@ float VR_Reload_ImmersiveForInst (float xWeapon, Ent xInst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_ImmersiveForInst);
 	// return VR_Reload_ModeOfInst(xWeapon, xInst) == QVR_RELOADMODE_IMMERSIVE;
-	return qc::VR_Reload_ModeOfInst (game::self (), xWeapon, xInst) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qc::VR_Reload_ModeOfInst (game::self (), xWeapon, xInst) == qk::QVR_RELOADMODE_IMMERSIVE;
 }
 
 // vr_reload.qc:168
@@ -1642,7 +1642,7 @@ void VR_Reload_Impact (Ent self, float xSpeed)
 	}
 	t0 = 0.25f + (xSpeed * 0.150000006f);
 	t0 = t0 * qbi::cvar_hget (G->cvarh_vr_reload_volume);
-	qc::sound (self, 0.0f, Str (ternary), qbi::min_ (1.0f, t0), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (self, 0.0f, Str (ternary), qbi::min_ (1.0f, t0), qk::ATTN_STATIC);
 	// };
 }
 
@@ -8291,7 +8291,7 @@ void VR_Reload_PouchFrame (float xHand)
 	hs = ternary_77512;
 	// if(hs == QVR_HS_LEFT_HIP_HOLSTER || hs == QVR_HS_RIGHT_HIP_HOLSTER || hs == QVR_HS_LEFT_SHOULDER_HOLSTER ||
 	t4 = (hs == qk::QVR_HS_LEFT_HIP_HOLSTER) || (hs == qk::QVR_HS_RIGHT_HIP_HOLSTER);
-	t4 = t4 || (hs == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t4 = t4 || (hs == qk::QVR_HS_LEFT_SHOULDER_HOLSTER);
 	// hs == QVR_HS_RIGHT_SHOULDER_HOLSTER || hs == QVR_HS_LEFT_UPPER_HOLSTER || hs == QVR_HS_RIGHT_UPPER_HOLSTER)
 	t4 = t4 || (hs == qk::QVR_HS_RIGHT_SHOULDER_HOLSTER);
 	t4 = t4 || (hs == qk::QVR_HS_LEFT_UPPER_HOLSTER);

@@ -15,9 +15,7 @@ struct qgv_ad_ad_mon_xmas_snowman
 	int _32[30];
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23264];
+	int _68[23830];
 	float ad_skill; // 23898
 	int _23899[963];
 	int ad_MODEL_PROJ_NGRED; // 24862

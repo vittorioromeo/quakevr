@@ -18,9 +18,7 @@ struct qgv_copper_cu_m_ogre
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _68[47657];
 	game::Str cu_string_null; // 47725
 	int _47726[8];
 	float cu_skill; // 47734

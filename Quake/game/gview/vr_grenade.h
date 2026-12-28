@@ -22,9 +22,7 @@ struct qgv_vr_grenade
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[815];
+	int _74[1375];
 	float cvarh_sv_gravity; // 1449
 	int _1450[521];
 	float cvarh_vr_box3d_player_radius; // 1971

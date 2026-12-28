@@ -192,7 +192,7 @@ float cu_range (Ent self, Ent cu_targ)
 	if (cu_r < 1250.0f)
 	{
 		// return cu_RANGE_FAR;
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::RANGE_FAR;
 	}
 	// return cu_RANGE_TOOFAR;
 	return qk::cu_RANGE_TOOFAR;
@@ -551,7 +551,7 @@ float cu_CheckClearAttack (Ent self)
 	t1 = QF (t0) != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = E (self->enemy)->deadflag == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (self->enemy)->deadflag == qk::cu_DEAD_SPECTATING;
 	}
 	if (QF (t0) || t1)
 	{
@@ -641,7 +641,7 @@ void cu_ai_check_refire (Ent self, game::Fn cu_th)
 		return;
 	}
 	// else if (cu_enemy_range >= cu_RANGE_FAR)
-	if (G->cu_enemy_range >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->cu_enemy_range >= qk::RANGE_FAR)
 	{
 		// return;
 		return;
@@ -737,7 +737,7 @@ float cu_CheckAttack (Ent self)
 		if (self->cu_th_melee)
 		{
 			// self.cu_attack_state = cu_AS_MELEE;
-			self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::cu_attack_state, qk::AS_MELEE);
 			// return cu_TRUE;
 			return 1.0f;
 		}
@@ -748,7 +748,7 @@ float cu_CheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if (cu_enemy_range >= cu_RANGE_FAR) return cu_FALSE;
-	if (G->cu_enemy_range >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->cu_enemy_range >= qk::RANGE_FAR)
 	{
 		return 0.0f;
 	}
@@ -798,7 +798,7 @@ float cu_CheckAttack (Ent self)
 			// else if (cu_enemy_range >= cu_RANGE_FAR)
 		}
 	}
-	else if (G->cu_enemy_range >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (G->cu_enemy_range >= qk::RANGE_FAR)
 	{
 		// cu_chance = 0;
 		cu_chance = 0.0f;
@@ -1192,7 +1192,7 @@ s785674:
 		return 0.0f;
 	}
 	// else if (cu_r == cu_RANGE_MID || cu_r == cu_RANGE_FAR)
-	t1 = cu_r == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t1 = cu_r == qk::RANGE_FAR;
 	if ((cu_r == qk::RANGE_MID) || t1)
 	{
 		// if ( !cu_infront(cu_client) )
@@ -1228,7 +1228,7 @@ s785721:
 				return 0.0f;
 			}
 			// if (cu_r == cu_RANGE_FAR)
-			if (cu_r == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (cu_r == qk::RANGE_FAR)
 			{
 				// return cu_FALSE;
 				return 0.0f;
@@ -2576,7 +2576,7 @@ void cu_ai_run (float cu_dist)
 				return;
 			}
 			// else if (self.cu_attack_state == cu_AS_MELEE)
-			if (E (G->self)->cu_attack_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (E (G->self)->cu_attack_state == qk::AS_MELEE)
 			{
 				// self.cu_attack_finished = 0;
 				game::self ().set (&qfields::cu_attack_finished, 0.0f);

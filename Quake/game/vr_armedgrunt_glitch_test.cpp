@@ -231,7 +231,7 @@ Str VR_AGG_State (Ent g_)
 		return bi::sprintf (qstr::swing_g, E (g_)->vr_ag_act_kind);
 	}
 	// if(g.vr_ag_act == VR_AGP_SAW) { return "saw thrust"; }
-	if (E (g_)->vr_ag_act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (g_)->vr_ag_act == qk::VR_AGP_SAW)
 	{
 		return qstr::saw_thrust;
 	}

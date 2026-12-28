@@ -221,7 +221,7 @@ void MultiGrenadeTouch ()
 		if (QCPP_SEQ (E (G->self)->classname, qstr::minigrenade))
 		{
 			// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-			qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+			qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 			// MiniGrenadeExplode();
 			const gibblast::DirectScope directHit (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())));
 			qc::MiniGrenadeExplode ();
@@ -401,7 +401,7 @@ void MultiRocketExplode ()
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
@@ -435,7 +435,7 @@ void MultiRocketTouch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	// MultiRocketExplode();
 	qc::MultiRocketExplode ();
 	// };
@@ -580,7 +580,7 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 		v3 = qc::VRGetWeaponFireRotFwd (self, xHand) * 1000.0f;
 		Ent (missile).set (&qfields::velocity, v3);
 		// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_ROCKET);
-		QSETV (OFS_RETURN, qc::vrProjectileVelocity (self, xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+		QSETV (OFS_RETURN, qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_ROCKET));
 		Ent (missile).set (&qfields::velocity, E (missile)->velocity + QV (OFS_RETURN));
 		// missile.angles = vectoangles(missile.velocity);
 		Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
@@ -596,7 +596,7 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 	// missile.velocity = v_forward * 1000 - v_right*offset*8;
 	Ent (missile).set (&qfields::velocity, (G->v_forward * 1000.0f) - ((G->v_right * offset) * 8.0f));
 	// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_ROCKET);
-	QSETV (OFS_RETURN, qc::vrProjectileVelocity (self, xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+	QSETV (OFS_RETURN, qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_ROCKET));
 	Ent (missile).set (&qfields::velocity, E (missile)->velocity + QV (OFS_RETURN));
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
@@ -846,7 +846,7 @@ void PlasmaTouch ()
 	// sound(self, CHAN_WEAPON, "plasma/explode.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::plasma_explode_wav, 1.0f, qk::ATTN_NORM);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, damg); // VR: every projectile's hit (weapons.qc: its blast pops and pushes)
-	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, damg);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, damg);
 	// if(other.health)
 	if (E (G->other)->health != 0.0f)
 	{
@@ -889,7 +889,7 @@ void PlasmaThink (Ent self)
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_LIGHTNING, 25);
-	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 25.0f);
+	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_LIGHTNING, 25.0f);
 	// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 3);
 	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 3.0f);
 	// if(time >= self.lip)
@@ -958,7 +958,7 @@ Ent launch_plasma (Ent self, glm::vec3 org, glm::vec3 dir)
 	// missile.nextthink = time + 0.1;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.100000001f);
 	// particle2(missile.origin, '0 0 0', QVR_PARTICLE_PRESET_LIGHTNING, 25);
-	bi::particle2 (E (missile)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 25.0f);
+	bi::particle2 (E (missile)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_LIGHTNING, 25.0f);
 	// particle2(missile.origin, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 3);
 	bi::particle2 (E (missile)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 3.0f);
 	// return missile;

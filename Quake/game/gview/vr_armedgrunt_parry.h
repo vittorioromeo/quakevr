@@ -15,9 +15,7 @@ struct qgv_vr_armedgrunt_parry
 	float frametime; // 32
 	int _33[26];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[361];
+	int _62[933];
 	float vr_melee_begun_last; // 995
 	int _996[578];
 	float cvarh_vr_agrunt_blade_arm; // 1574

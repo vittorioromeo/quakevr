@@ -265,7 +265,7 @@ void ad_jim_update (Ent self, float ad_fstate)
 					else if (self->ad_idlebusy == qk::ad_JS_TURNLEFT)
 					{
 						// self.ad_idlebusy = ad_JS_IDLELEFT;
-						self.set (&qfields::ad_idlebusy, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+						self.set (&qfields::ad_idlebusy, qk::ad_JS_IDLELEFT);
 						// self.waitmin = time + 2 + random() * 4;
 						t0 = G->time + 2.0f;
 						t1 = QI (qbi::random () * 4.0f);
@@ -286,7 +286,7 @@ void ad_jim_update (Ent self, float ad_fstate)
 						QCPP_STOREP (t1, QI (t0));
 						// else if (self.ad_idlebusy == ad_JS_IDLELEFT) {
 					}
-					else if (self->ad_idlebusy == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+					else if (self->ad_idlebusy == qk::ad_JS_IDLELEFT)
 					{
 						// if (self.waitmin < time && random() < 0.5) {
 						t0 = self->waitmin < G->time;
@@ -428,7 +428,7 @@ static void ad_jim_stand1_act (Ent)
 	QCPP_VM ();
 	// void() ad_jim_stand1 =[ $idle1, ad_jim_stand1 ] {
 	// self.solid = ad_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_FLY;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// ad_jim_update(ad_JS_IDLE); ad_ai_stand();
@@ -443,7 +443,7 @@ static void ad_jim_walk1_act (Ent)
 	QCPP_VM ();
 	// void() ad_jim_walk1 =[ $idle1, ad_jim_walk1 ] {
 	// self.solid = ad_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.velocity = '0 0 0';
@@ -460,7 +460,7 @@ static void ad_jim_run1_act (Ent)
 	QCPP_VM ();
 	// void() ad_jim_run1 =[ $idle1, ad_jim_run1 ] {
 	// self.solid = ad_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.velocity = '0 0 0';
@@ -600,7 +600,7 @@ void ad_jim_attack (Ent self)
 	int t0;
 	glm::vec3 v0;
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// if (self.ad_movespeed == 0) self.movetype = ad_MOVETYPE_FLY;
 	if (self->ad_movespeed == 0.0f)
 	{
@@ -853,7 +853,7 @@ void ad_jim_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
@@ -1015,7 +1015,7 @@ void ad_jim_is_dead (Ent self)
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke (self->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, "jim/explode_major.wav");
-	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->origin, qstr::jim_explode_major_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, self->origin, qstr::jim_explode_major_wav);
 	// ad_entity_hide(self);
 	qc::ad_entity_hide (self);
 	// };
@@ -1034,7 +1034,7 @@ void ad_jim_die ()
 	// sound(self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// sound(self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// sound(self, ad_CHAN_FEET, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::ad_CHAN_FEET, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// sound(self, ad_CHAN_EXTRA1, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
@@ -1077,7 +1077,7 @@ void ad_jim_die ()
 	t0 = QI (qbi::random () * 10.0f);
 	qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + QF (t0), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, "jim/explode_minor.wav");
-	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E (G->self)->origin, qstr::jim_explode_minor_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, qstr::jim_explode_minor_wav);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 50.0f, 150.0f);
 	// ad_jim_dying1();

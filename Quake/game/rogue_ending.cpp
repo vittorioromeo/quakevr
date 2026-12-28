@@ -420,7 +420,7 @@ static void actor_fire21_act (Ent self)
 	// self.nextthink=time+0.15;
 	self.set (&qfields::nextthink, G->time + 0.150000006f);
 	// actorStage = STAGE_TO_POINT2;
-	G->actorStage = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	G->actorStage = qk::STAGE_TO_POINT2;
 	// };
 }
 
@@ -509,7 +509,7 @@ void actor_control ()
 		return;
 	}
 	// else if(actorStage == STAGE_TO_POINT2)
-	if (G->actorStage == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->actorStage == qk::STAGE_TO_POINT2)
 	{
 		// self.target = "timepod";
 		self.set (&qfields::target, qstr::timepod);
@@ -552,7 +552,7 @@ void spawn_actor (Ent self, Ent)
 	// theActor.health = 100;
 	G->theActor.set (&qfields::health, 100.0f);
 	// theActor.solid = SOLID_SLIDEBOX;
-	G->theActor.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	G->theActor.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// theActor.movetype = MOVETYPE_STEP;
 	G->theActor.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// theActor.frame = self.frame;

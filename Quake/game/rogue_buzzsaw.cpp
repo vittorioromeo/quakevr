@@ -193,7 +193,7 @@ float VR_Buzzsaw_Hit (Ent e, glm::vec3 xAt)
 	// SpawnBlood(xAt, vel * 0.2, damage);
 	qc::SpawnBlood (xAt, vel * 0.200000003f, damage);
 	// float piece = VR_Limb_RagdollHit(e, self, xAt, vel, damage, QVR_DECAP_SAW);
-	piece = qc::VR_Limb_RagdollHit (e, G->self, xAt, vel, damage, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	piece = qc::VR_Limb_RagdollHit (e, G->self, xAt, vel, damage, qk::QVR_DECAP_SAW);
 	// alive ? "alive" : "corpse", xAt, piece < 0 ? "its torso" : (piece == 0 ? "its head" : sprintf("limb %g", piece)),
 	if (alive != 0.0f)
 	{

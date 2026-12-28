@@ -14,9 +14,7 @@ struct qgv_ad_ad_mon_lostsoul
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23264];
+	int _62[23836];
 	float ad_skill; // 23898
 };
 

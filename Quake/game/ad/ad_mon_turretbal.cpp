@@ -486,7 +486,7 @@ static void ad_turretb_opening1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_turretb_opening1 = [ $move1, ad_turretb_opening2 ] {
 	// self.state = ad_TURRETB_OPENING;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::ad_TURRETB_OPENING);
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle2.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::turretb_barrel_idle2_wav, 1.0f, qk::ATTN_NORM);
 	// if (self.ad_turretopening != "") ad_trigger_strs(self.ad_turretopening, self.enemy);
@@ -507,7 +507,7 @@ static void ad_turretb_opening8_act (Ent self)
 	// self.takedamage = ad_DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (!self.enemy) self.think = ad_turretb_idle1;
@@ -1065,9 +1065,7 @@ void ad_turretb_die ()
 	t0 = QI (qbi::random () * 10.0f);
 	qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + QF (t0), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound);
-	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-	                       E (G->self)->origin,
-	                       Str (QI (E (G->self)->ad_death_sound.bits ())));
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, Str (QI (E (G->self)->ad_death_sound.bits ())));
 	// ad_entity_hide (self);
 	qc::ad_entity_hide (G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;

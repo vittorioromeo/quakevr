@@ -409,7 +409,7 @@ game::Str VR_ADMelee_Model (float xKind)
 		return qstr::progs_w_dknightsword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_ZKNIGHT)  { return "progs/w_zombiesword.mdl#melee"; }
-	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xKind == qk::VR_ADMELEE_ZKNIGHT)
 	{
 		return qstr::progs_w_zombiesword_mdl_melee;
 	}
@@ -473,7 +473,7 @@ game::Str VR_ADMelee_Name (float xKind)
 		return qstr::death_knight_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_ZKNIGHT)  { return "Zombie Knight's Sword"; }
-	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xKind == qk::VR_ADMELEE_ZKNIGHT)
 	{
 		return qstr::zombie_knight_s_sword;
 	}

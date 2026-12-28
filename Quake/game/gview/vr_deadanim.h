@@ -12,9 +12,7 @@ struct qgv_vr_deadanim
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _32[650];
 	game::Ent activator; // 682
 	int _683[1455];
 	float cvarh_vr_deadanim_test; // 2138

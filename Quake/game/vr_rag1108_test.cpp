@@ -562,7 +562,7 @@ void VR_R18_TankBegin (Ent p)
 	// vr_r18_b = VR_WPT_SpawnKind(p, VR_AM_KNIGHT, WID_ADPYRO, -50, 150, TRUE);
 	G->vr_r18_b = qc::VR_WPT_SpawnKind (p, qk::VR_AM_KNIGHT, 26.0f, -50.0f, 150.0f, 1.0f);
 	// vr_r18_c = VR_WPT_SpawnKind(p, VR_AM_DKNIGHT, WID_ADPYRO, 0, 150, TRUE);
-	G->vr_r18_c = qc::VR_WPT_SpawnKind (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 26.0f, 0.0f, 150.0f, 1.0f);
+	G->vr_r18_c = qc::VR_WPT_SpawnKind (p, qk::VR_AM_DKNIGHT, 26.0f, 0.0f, 150.0f, 1.0f);
 	// vr_r18_d = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_ADPYRO, 50, 150, TRUE);
 	G->vr_r18_d = qc::VR_WPT_SpawnKind (p, qk::VR_AM_ENFORCER, 26.0f, 50.0f, 150.0f, 1.0f);
 	// vr_r18_e = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADFUMIGATOR, 100, 150, TRUE);

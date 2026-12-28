@@ -23,9 +23,7 @@ struct qgv_vr_stealth
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1244];
+	int _79[1799];
 	float cvarh_vr_ai_enhanced; // 1878
 	int _1879[1171];
 	float cvarh_vr_nav_alert; // 3050

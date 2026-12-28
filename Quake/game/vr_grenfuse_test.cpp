@@ -205,8 +205,7 @@ Ent VR_GFT_Launch (Ent p)
 	{
 		// g = VR_HandGrenade_Make(p, WID_GRENADE_LAUNCHER, AID_ROCKETS, VR_GFT_Ahead(p, 160), '0 0 0');
 		QSETV (OFS_RETURN, qc::VR_GFT_Ahead (p, 160.0f));
-		g_ = qc::VR_HandGrenade_Make (p, 8.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QV (OFS_RETURN), glm::vec3 (0.0f, 0.0f, 0.0f))
-		         .ofs ();
+		g_ = qc::VR_HandGrenade_Make (p, 8.0f, qk::AID_ROCKETS, QV (OFS_RETURN), glm::vec3 (0.0f, 0.0f, 0.0f)).ofs ();
 		// g.velocity = '0 0 0';
 		Ent (g_).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// VR_HandGrenade_Arm(g, cVR_MainHand, "the test's pin");

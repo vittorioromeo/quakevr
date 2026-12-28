@@ -291,7 +291,7 @@ void dw_d1_run ()
 		game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	}
 	// DW_Seq(0, 7, DW_AI_RUN, 24, __NULL__, __NULL__);
-	qc::DW_Seq (0.0f, 7.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 24.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
+	qc::DW_Seq (0.0f, 7.0f, qk::DW_AI_RUN, 24.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 	// };
 }
 
@@ -806,7 +806,7 @@ void dw_monster_d1boss ()
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/mon_d1boss.mdl");
@@ -1133,7 +1133,7 @@ void dw_d2_freeplayers (Ent self)
 		t1 = E (p)->health > 0.0f;
 		if (QI (t1))
 		{
-			t2 = E (p)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t2 = E (p)->solid == qk::SOLID_SLIDEBOX;
 		}
 		t1 = t1 && t2;
 		if (QI (t1))
@@ -1342,14 +1342,14 @@ void dw_d2_think (Ent self)
 		// self.avelocity = '0 0 0';
 		self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.state = DW_D2_TELEPORT;
-		self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::state, qk::DW_D2_TELEPORT);
 		// self.dw_r0 = time;
 		self.set (&qfields::dw_r0, G->time);
 		// };
 		return;
 	}
 	// else if(self.state == DW_D2_TELEPORT)
-	if (self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->state == qk::DW_D2_TELEPORT)
 	{
 		// self.frame = min(15, 1 + floor(e * 10));
 		t1 = 1.0f + qbi::floor (e * 10.0f);
@@ -2237,7 +2237,7 @@ void dw_hell_tick ()
 		return;
 	}
 	// if(r.kind == DW_HK_CIRCLE)
-	if (v0.y == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (v0.y == qk::DW_HK_CIRCLE)
 	{
 		// if(self.cnt < 1)
 		if (E (G->self)->cnt < 1.0f)

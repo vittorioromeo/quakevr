@@ -531,7 +531,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 	t0 = ad_inflictor != G->world;
 	if (QI (t0))
 	{
-		t1 = E (ad_targ)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (ad_targ)->movetype == qk::MOVETYPE_WALK;
 	}
 	if (t0 && t1)
 	{
@@ -923,7 +923,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 				QCALLD (E (G->self)->ad_th_pain, ad_inflictor, ad_attacker, ad_take);
 				// if (ad_skill == ad_SKILL_NIGHTMARE && ad_targ.ad_classgroup != ad_CG_ZOMBIE) self.ad_pain_finished = time + 5;
 			}
-			t0 = G->ad_skill == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t0 = G->ad_skill == qk::ad_SKILL_NIGHTMARE;
 			if (QI (t0))
 			{
 				t1 = E (ad_targ)->ad_classgroup != qk::ad_CG_ZOMBIE;

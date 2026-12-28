@@ -467,7 +467,7 @@ void VR_STT7_Frame ()
 			QCPP_STOREP (t1, QI (E (G->stt7_plat)->ltime + 999.0f));
 		}
 		// if(stt7_prev == STATE_DOWN && stt7_plat.state == STATE_UP)
-		t0 = G->stt7_prev == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t0 = G->stt7_prev == qk::STATE_DOWN;
 		if (QI (t0))
 		{
 			t1 = QI (E (G->stt7_plat)->state == qk::STATE_UP);
@@ -846,7 +846,7 @@ void VR_STT7_Frame ()
 			t0 = E (G->stt7_m)->stl_state == qk::STL_ALERT;
 			if (QI (t0))
 			{
-				t1 = QI (E (G->stt7_m)->stl_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				t1 = QI (E (G->stt7_m)->stl_phase == qk::STL_SEARCH);
 			}
 			if (t0 && QF (t1))
 			{

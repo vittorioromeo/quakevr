@@ -2016,7 +2016,7 @@ void HeadThink (Ent self)
 		if (QI (t0))
 		{
 			// sound(self, 6, "misc/flys.wav", 0.7, ATTN_STATIC);
-			qc::sound (self, 6.0f, qstr::misc_flys_wav, 0.699999988f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (self, 6.0f, qstr::misc_flys_wav, 0.699999988f, qk::ATTN_STATIC);
 			// self.vr_flies = TRUE; // QVR: it loops; stopped when the head goes (VR_Head_StopFlies, vr_carry.qc)
 			self.set (&qfields::vr_flies, 1.0f);
 			// dprint("head: flies at "); dprint(vtos(self.origin)); dprint("\n");

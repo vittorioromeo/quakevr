@@ -50,7 +50,7 @@ float OgreMarksmanCheckAttack (Ent self)
 		if (QI (t0))
 		{
 			// self.attack_state = AS_MELEE;
-			self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::attack_state, qk::AS_MELEE);
 			// return TRUE;
 			return 1.0f;
 		}

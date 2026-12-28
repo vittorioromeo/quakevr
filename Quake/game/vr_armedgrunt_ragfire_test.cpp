@@ -194,7 +194,7 @@ float VR_AGRF_Gun (float c)
 		return 3.0f + (c - n);
 	}
 	// return c - VR_AGRF_GUNS * floor(c / VR_AGRF_GUNS);
-	return c - (G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::floor (c / G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+	return c - (qk::VR_AGRF_GUNS * qbi::floor (c / qk::VR_AGRF_GUNS));
 }
 
 // vr_armedgrunt_ragfire_test.qc:81
@@ -219,7 +219,7 @@ float VR_AGRF_Pose (float c)
 		return 4.0f;
 	}
 	// float k = floor(c / VR_AGRF_GUNS);
-	k = qbi::floor (c / G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	k = qbi::floor (c / qk::VR_AGRF_GUNS);
 	// return k - (VR_AGRF_POSES - 1) * floor(k / (VR_AGRF_POSES - 1));
 	t0 = 4.0f * qbi::floor (k / 4.0f);
 	return k - t0;
@@ -401,7 +401,7 @@ void VR_AGRF_Add (float base, float ang)
 	float b, t0, t1;
 	// float b = min(VR_AGRF_BINS - 1, floor(max(0, ang) / VR_AGRF_BIN));
 	F (OFS_RETURN) = qbi::max_ (0.0f, ang);
-	F (OFS_RETURN) = qbi::floor (F (OFS_RETURN) / G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	F (OFS_RETURN) = qbi::floor (F (OFS_RETURN) / qk::VR_AGRF_BIN);
 	b = qbi::min_ (59.0f, F (OFS_RETURN));
 	// vr_agrf_hist[base + b] = vr_agrf_hist[base + b] + 1;
 	t0 = base + b;
@@ -466,7 +466,7 @@ float VR_AGRF_Quantile (float base, float q)
 		if (sum >= (q * n))
 		{
 			// return (i + 0.5) * VR_AGRF_BIN;
-			return (i + 0.5f) * G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			return (i + 0.5f) * qk::VR_AGRF_BIN;
 		}
 		// i = i + 1;
 		i = i + 1.0f;

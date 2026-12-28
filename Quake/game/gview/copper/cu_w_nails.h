@@ -16,8 +16,6 @@ struct qgv_copper_cu_w_nails
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 };
 
 #endif

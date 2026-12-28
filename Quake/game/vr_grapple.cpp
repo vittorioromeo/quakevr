@@ -1098,7 +1098,7 @@ float VR_Grapple_HolsterWeapon (Ent p, float s)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_HolsterWeapon);
 	// if(s == QVR_HS_LEFT_SHOULDER_HOLSTER)  { return p.holsterweapon0; }
-	if (s == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (s == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		return E (p)->holsterweapon0;
 	}
@@ -1137,7 +1137,7 @@ float VR_Grapple_HolsterFlags (Ent p, float s)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_HolsterFlags);
 	// if(s == QVR_HS_LEFT_SHOULDER_HOLSTER)  { return p.holsterweaponflags0; }
-	if (s == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (s == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		return E (p)->holsterweaponflags0;
 	}
@@ -1176,7 +1176,7 @@ void VR_Grapple_SetHolsterFlags (Ent p, float s, float v)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_SetHolsterFlags);
 	// if(s == QVR_HS_LEFT_SHOULDER_HOLSTER)  { p.holsterweaponflags0 = v; }
-	if (s == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (s == qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
 		p.set (&qfields::holsterweaponflags0, v);
 	}
@@ -1220,7 +1220,7 @@ glm::vec3 VR_Grapple_HolsterPos (Ent p, float s)
 	// float side = 1;
 	side = 1.0f;
 	// if(s == QVR_HS_LEFT_SHOULDER_HOLSTER || s == QVR_HS_LEFT_HIP_HOLSTER || s == QVR_HS_LEFT_UPPER_HOLSTER)
-	t0 = (s == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (s == qk::QVR_HS_LEFT_HIP_HOLSTER);
+	t0 = (s == qk::QVR_HS_LEFT_SHOULDER_HOLSTER) || (s == qk::QVR_HS_LEFT_HIP_HOLSTER);
 	if (t0 || (s == qk::QVR_HS_LEFT_UPPER_HOLSTER))
 	{
 		// side = -1;
@@ -1323,9 +1323,9 @@ float VR_Grapple_NextHolster (float s)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_NextHolster);
 	// if(s < QVR_HS_LEFT_SHOULDER_HOLSTER) { return QVR_HS_LEFT_SHOULDER_HOLSTER; }
-	if (s < G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (s < qk::QVR_HS_LEFT_SHOULDER_HOLSTER)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
 	}
 	// if(s < QVR_HS_RIGHT_HIP_HOLSTER)     { return s + 1; }
 	if (s < qk::QVR_HS_RIGHT_HIP_HOLSTER)
@@ -1427,7 +1427,7 @@ float VR_Grapple_FindGun (Ent h)
 		}
 		else
 		{
-			t0 = E (h)->gh_where == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t0 = E (h)->gh_where == qk::GW_PROP;
 			if (QI (t0))
 			{
 				F (OFS_RETURN) = qc::VR_Grapple_PropHas (E (h)->gh_went, tag);
@@ -1435,7 +1435,7 @@ float VR_Grapple_FindGun (Ent h)
 			if (t0 && F (OFS_RETURN))
 			{
 				// gg_where = GW_PROP;
-				G->gg_where = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				G->gg_where = qk::GW_PROP;
 				// gg_ent = h.gh_went;
 				G->gg_ent = E (h)->gh_went;
 				// else
@@ -1511,7 +1511,7 @@ float VR_Grapple_FindGun (Ent h)
 					if (QI (t0))
 					{
 						// gg_where = GW_PROP;
-						G->gg_where = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+						G->gg_where = qk::GW_PROP;
 						// gg_ent = e;
 						G->gg_ent = Ent (e);
 					}
@@ -1529,7 +1529,7 @@ float VR_Grapple_FindGun (Ent h)
 		G->gg_at = qc::VR_Grapple_HolsterPos (G->gg_player, G->gg_slot);
 		// else if(gg_where == GW_PROP)
 	}
-	else if (G->gg_where == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (G->gg_where == qk::GW_PROP)
 	{
 		// gg_at = gg_ent.origin + modelpoint(gg_ent, gg_ent.angles, GH_GUN_MUZZLE);
 		v0 = E (G->gg_ent)->origin;
@@ -2058,7 +2058,7 @@ void VR_Grapple_Retract (Ent h, game::Str xWhy)
 	const FnFrame frame (fnum::VR_Grapple_Retract);
 	float t0, t1;
 	// if(h.gh_state == GS_RETRACT)
-	if (E (h)->gh_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (h)->gh_state == qk::GS_RETRACT)
 	{
 		// return;
 		return;
@@ -2076,7 +2076,7 @@ void VR_Grapple_Retract (Ent h, game::Str xWhy)
 	t0 = t0 && t1;
 	h.set (&qfields::gh_retract_rope, t0);
 	// VR_Grapple_SetState(h, GS_RETRACT, xWhy);
-	qc::VR_Grapple_SetState (h, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, xWhy);
+	qc::VR_Grapple_SetState (h, qk::GS_RETRACT, xWhy);
 	// h.gh_retract_at = time;
 	h.set (&qfields::gh_retract_at, G->time);
 	// h.gh_retract_from = 0; // (VR_Grapple_ServiceRetract: how far it was, then)
@@ -2351,7 +2351,7 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 		if (t0)
 		{
 			// h.gh_class = GH_HUGE;
-			h.set (&qfields::gh_class, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			h.set (&qfields::gh_class, qk::GH_HUGE);
 			// else if(h.gh_mass <= cvar_hget(cvarh_vr_grapple_small_mass))
 		}
 		else
@@ -2374,7 +2374,7 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 		t0 = QI (E (t)->movetype == qk::MOVETYPE_STEP);
 		if (!t0)
 		{
-			t1 = E (t)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t1 = E (t)->movetype == qk::MOVETYPE_WALK;
 		}
 		t0 = QI (QF (t0) || t1);
 		if (!t0)
@@ -2394,7 +2394,7 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 		}
 		movable = QF (t0) || t1;
 		// if(h.gh_class == GH_HUGE || !movable)
-		if ((E (h)->gh_class == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (!movable))
+		if ((E (h)->gh_class == qk::GH_HUGE) || (!movable))
 		{
 			// h.gh_kind = GH_ANCHOR;
 			h.set (&qfields::gh_kind, qk::GH_ANCHOR);
@@ -2403,7 +2403,7 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 		}
 		else
 		{
-			h.set (&qfields::gh_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			h.set (&qfields::gh_kind, qk::GH_MONSTER);
 			// highlight("grapplepull", 0, t, "", 0); // (the highlight log: vr_highlights.qc)
 			bi::highlight (qstr::grapplepull, 0.0f, t, qstr::empty, 0.0f);
 			// if(h.gh_class == GH_SMALL)
@@ -2557,7 +2557,7 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 			kind = bi::sprintf (qstr::comes_to_the_gun_at_0f, E (h)->gh_speed).id ();
 			// else if(h.gh_kind == GH_MONSTER)
 		}
-		else if (E (h)->gh_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (E (h)->gh_kind == qk::GH_MONSTER)
 		{
 			// kind = sprintf("%s, comes to you at %.0f u/s", h.gh_class == GH_SMALL ? "small" : "medium", h.gh_speed);
 			if (E (h)->gh_class == qk::GH_SMALL)
@@ -2571,7 +2571,7 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 			kind = bi::sprintf (qstr::s_comes_to_you_at_0f, ternary, E (h)->gh_speed).id ();
 			// else if(h.gh_class == GH_HUGE)
 		}
-		else if (E (h)->gh_class == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (E (h)->gh_class == qk::GH_HUGE)
 		{
 			// kind = "huge: the reel pulls you";
 			kind = qstr::huge_the_reel_pulls_you.id ();
@@ -3281,7 +3281,7 @@ float VR_Grapple_TargetGone (Ent h)
 	}
 	// if(h.gh_kind == GH_MONSTER || h.gh_class)
 	t1 = E (h)->gh_class;
-	if ((E (h)->gh_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || t1)
+	if ((E (h)->gh_kind == qk::GH_MONSTER) || t1)
 	{
 		// return t.health <= 0 || !(t.flags & FL_MONSTER);
 		t0 = E (t)->health <= 0.0f;
@@ -3597,7 +3597,7 @@ float VR_Grapple_LoadRests (Ent self, Ent h)
 	t0 = E (h)->gh_kind == qk::GH_PROP;
 	if (!QI (t0))
 	{
-		t1 = E (h)->gh_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (h)->gh_kind == qk::GH_MONSTER;
 	}
 	if (t0 || t1)
 	{
@@ -3610,7 +3610,7 @@ float VR_Grapple_LoadRests (Ent self, Ent h)
 			t = h.ofs ();
 		}
 		// if(h.gh_kind == GH_MONSTER)
-		if (E (h)->gh_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (E (h)->gh_kind == qk::GH_MONSTER)
 		{
 			// return (t.flags & FL_ONGROUND) != 0;
 			return (float)((int)E (t)->flags & (int)qk::FL_ONGROUND) != 0.0f;
@@ -3680,7 +3680,7 @@ void VR_Grapple_Unwind (Ent self, Ent h, float xHand, float xUnreeling)
 		load = 0.200000003f + t0;
 		// else if(h.gh_kind == GH_MONSTER)
 	}
-	else if (E (h)->gh_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (E (h)->gh_kind == qk::GH_MONSTER)
 	{
 		// load = 0.45;
 		load = 0.449999988f;
@@ -5018,7 +5018,7 @@ void VR_Grapple_ServiceRetract (Ent h, float xHand)
 	if (!QI (t0))
 	{
 		t1 = G->time - E (h)->gh_retract_at;
-		t1 = t1 > qbi::max_ (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E (h)->gh_retract_span + 1.0f);
+		t1 = t1 > qbi::max_ (qk::GH_RETRACT_TIME, E (h)->gh_retract_span + 1.0f);
 	}
 	if (t0 || t1)
 	{
@@ -5433,7 +5433,7 @@ void VR_Grapple_ServiceHeld (Ent h, float xHand)
 		}
 		// if(h.gh_state == GS_RETRACT)
 	}
-	if (E (h)->gh_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (h)->gh_state == qk::GS_RETRACT)
 	{
 		// VR_Grapple_ServiceRetract(h, xHand);
 		qc::VR_Grapple_ServiceRetract (h, xHand);
@@ -5700,7 +5700,7 @@ void VR_Grapple_ServiceHeld (Ent h, float xHand)
 		qc::VR_Grapple_ServiceProp (h, xHand, reeling);
 		// else if(h.gh_kind == GH_MONSTER)
 	}
-	else if (E (h)->gh_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (E (h)->gh_kind == qk::GH_MONSTER)
 	{
 		// VR_Grapple_ServiceMonster(h, xHand, reeling);
 		qc::VR_Grapple_ServiceMonster (h, xHand, reeling);
@@ -5821,7 +5821,7 @@ void VR_Grapple_Service (Ent h)
 			where = bi::sprintf (qstr::in_holster_g, G->gg_slot).id ();
 			// else if(gg_where == GW_PROP)
 		}
-		else if (G->gg_where == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (G->gg_where == qk::GW_PROP)
 		{
 			// where = "lying about";
 			where = qstr::lying_about.id ();
@@ -5927,7 +5927,7 @@ void VR_Grapple_Service (Ent h)
 	// self = h;
 	const SelfScope selfScope2 (h);
 	// if(h.gh_state == GS_RETRACT)
-	if (E (h)->gh_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (h)->gh_state == qk::GS_RETRACT)
 	{
 		// VR_Grapple_ServiceRetract(h, -1);
 		qc::VR_Grapple_ServiceRetract (h, -1.0f);
@@ -6163,7 +6163,7 @@ void VR_Grapple_Report ()
 			where = bi::sprintf (qstr::holster_g, G->gg_slot).id ();
 			// else if(gg_where == GW_PROP)
 		}
-		else if (G->gg_where == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (G->gg_where == qk::GW_PROP)
 		{
 			// where = sprintf("lying at %v", gg_ent.origin);
 			where = bi::sprintf (qstr::lying_at_v, E (G->gg_ent)->origin).id ();
@@ -6220,7 +6220,7 @@ void VR_Grapple_Report ()
 		t1 = qdot (G->v_forward, qbi::normalize (E (h)->origin - G->gg_at));
 		bi::dprint (bi::sprintf (qstr::grapple_report_hook_g_motion_time, E (h)->gh_tag, G->time, E (h)->velocity, t0, t1));
 		// if(gg_where == GW_PROP)
-		if (G->gg_where == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (G->gg_where == qk::GW_PROP)
 		{
 			// dprint(sprintf(", the gun moving %v (%.1f u/s)", gg_ent.velocity, vlen(gg_ent.velocity)));
 			F (OFS_RETURN) = qbi::vlen (E (G->gg_ent)->velocity);

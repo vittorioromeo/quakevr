@@ -19,9 +19,7 @@ struct qgv_vr_melee_sweep_test
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[556];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[796];
+	int _77[1353];
 	float cvarh_developer; // 1430
 	int _1431[1562];
 	float cvarh_vr_melee_range_multiplier; // 2993

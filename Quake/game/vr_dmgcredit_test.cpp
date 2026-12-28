@@ -547,7 +547,7 @@ void VR_DCTest_Place (Ent self, float xDist, float xItems)
 		// t.classname = "vr_dmgcredit_target";
 		Ent (t).set (&qfields::classname, qstr::vr_dmgcredit_target);
 		// t.solid = SOLID_SLIDEBOX;
-		Ent (t).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (t).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// t.movetype = MOVETYPE_NONE;
 		Ent (t).set (&qfields::movetype, 0.0f);
 		// t.takedamage = DAMAGE_AIM;

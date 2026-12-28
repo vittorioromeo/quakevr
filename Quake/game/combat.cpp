@@ -360,7 +360,7 @@ float VR_Hit_Bloodless ()
 	bool t1;
 	// return hit_nobleed || hit_kind == QVR_HITKIND_BASH || hit_kind == QVR_HITKIND_SHOVE ||
 	t1 = G->hit_kind == qk::QVR_HITKIND_SHOVE;
-	t0 = (G->hit_nobleed || (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)) || t1;
+	t0 = (G->hit_nobleed || (G->hit_kind == qk::QVR_HITKIND_BASH)) || t1;
 	if (!QI (t0))
 	{
 		// (hit_kind == QVR_HITKIND_MELEE && vr_melee_slap);
@@ -1830,10 +1830,10 @@ float VR_Hit_Class (Ent inflictor, Ent attacker)
 	// if(c == QVR_CDMG_SHOTS || c == QVR_CDMG_NAILS) { return QVR_HITCLASS_PIERCE; }
 	if ((c == qk::QVR_CDMG_SHOTS) || (c == qk::QVR_CDMG_NAILS))
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::QVR_HITCLASS_PIERCE;
 	}
 	// if(c == QVR_CDMG_EXPLOSIONS) { return QVR_HITCLASS_BLAST; }
-	if (c == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (c == qk::QVR_CDMG_EXPLOSIONS)
 	{
 		return qk::QVR_HITCLASS_BLAST;
 	}
@@ -1933,7 +1933,7 @@ float VR_Hit_ShotKind (Ent inflictor, Ent attacker, float xElse)
 	if (t0)
 	{
 		F (OFS_RETURN) = qc::VR_Hit_Class (inflictor, attacker);
-		t1 = F (OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = F (OFS_RETURN) == qk::QVR_HITCLASS_PIERCE;
 	}
 	if (t0 && t1)
 	{
@@ -2351,7 +2351,7 @@ s90050:
 	// float overkill = cvar_hget(cvarh_vr_corpse_gib_overkill);
 	overkill = qbi::cvar_hget (G->cvarh_vr_corpse_gib_overkill);
 	// float blast = ((kind == QVR_CDMG_EXPLOSIONS) || (hit_kind == QVR_HITKIND_SPLASH));
-	blast = (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (G->hit_kind == qk::QVR_HITKIND_SPLASH);
+	blast = (kind == qk::QVR_CDMG_EXPLOSIONS) || (G->hit_kind == qk::QVR_HITKIND_SPLASH);
 	// float gibs = (targ.vr_corpse_hp <= 0);
 	gibs = E (targ)->vr_corpse_hp <= 0.0f;
 	// if((overkill > 0) && !blast)
@@ -3172,7 +3172,7 @@ void VR_Push (Ent e, glm::vec3 dir, float speed, float up)
 		return;
 	}
 	// if(e.movetype == MOVETYPE_WALK)
-	if (E (e)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (e)->movetype == qk::MOVETYPE_WALK)
 	{
 		// e.velocity = e.velocity + dir * speed + '0 0 1' * up;
 		v0 = E (e)->velocity + (dir * speed);
@@ -3205,7 +3205,7 @@ float VR_GibKind (Ent inflictor, Ent attacker, float isVRMelee)
 	}
 	// else if(isVRMelee || k == QVR_HITKIND_MELEE || k == QVR_HITKIND_HEADBUTT || k == QVR_HITKIND_BASH ||
 	t0 = (isVRMelee || (k == qk::QVR_HITKIND_MELEE)) || (k == qk::QVR_HITKIND_HEADBUTT);
-	t0 = t0 || (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 || (k == qk::QVR_HITKIND_BASH);
 	// k == QVR_HITKIND_SHOVE)
 	t1 = k == qk::QVR_HITKIND_SHOVE;
 	if (t0 || t1)
@@ -3250,7 +3250,7 @@ float VR_GibKind (Ent inflictor, Ent attacker, float isVRMelee)
 		return r;
 	}
 	// else if(c == QVR_HITCLASS_PIERCE || c == QVR_HITCLASS_BLADE || c == QVR_HITCLASS_BLUNT)
-	t0 = (c == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (c == qk::QVR_HITCLASS_BLADE);
+	t0 = (c == qk::QVR_HITCLASS_PIERCE) || (c == qk::QVR_HITCLASS_BLADE);
 	if (t0 || (c == qk::QVR_HITCLASS_BLUNT))
 	{
 		// r = QVR_GIBKIND_LIGHT; // shots, nails, an enforcer's bolt; thrown, flung or deflected things
@@ -3864,7 +3864,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		// VR_ItemUtil_EntDelItem(targ, IID_ARMOR2);
 		qc::VR_ItemUtil_EntDelItem (targ, qk::IID_ARMOR2);
 		// VR_ItemUtil_EntDelItem(targ, IID_ARMOR3);
-		qc::VR_ItemUtil_EntDelItem (targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::VR_ItemUtil_EntDelItem (targ, qk::IID_ARMOR3);
 	}
 	// targ.armorvalue = targ.armorvalue - save;
 	t1 = QF (QCPP_ADDRESS (targ, fld::armorvalue, 91620));
@@ -3905,7 +3905,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	t0 = inflictor != G->world;
 	if (QI (t0))
 	{
-		t1 = E (targ)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (targ)->movetype == qk::MOVETYPE_WALK;
 	}
 	if (t0 && t1)
 	{
@@ -3947,7 +3947,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		if (E (targ)->invincible_sound < G->time)
 		{
 			// sound(targ, CHAN_ITEM, "items/protect3.wav", 1, ATTN_NORM);
-			qc::sound (targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_protect3_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (targ, qk::CHAN_ITEM, qstr::items_protect3_wav, 1.0f, qk::ATTN_NORM);
 			// targ.invincible_sound = time + 2;
 			targ.set (&qfields::invincible_sound, G->time + 2.0f);
 		}
@@ -3962,7 +3962,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		if (E (targ)->empathy_sound < G->time)
 		{
 			// sound(targ, CHAN_ITEM, "hipitems/empathy2.wav", 1, ATTN_NORM);
-			qc::sound (targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::hipitems_empathy2_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (targ, qk::CHAN_ITEM, qstr::hipitems_empathy2_wav, 1.0f, qk::ATTN_NORM);
 			// targ.empathy_sound = time + 0.5;
 			targ.set (&qfields::empathy_sound, G->time + 0.5f);
 		}
@@ -4885,7 +4885,7 @@ float VR_Poise_Factor (Ent e)
 	if (poise < 0.0f)
 	{
 		// poise = VR_POISE_OFF;
-		poise = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		poise = qk::VR_POISE_OFF;
 	}
 	// return (k > 0 && poise > 1) ? pow(poise, -k) : 1;
 	if ((k > 0.0f) && (poise > 1.0f))

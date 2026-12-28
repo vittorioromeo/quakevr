@@ -24,9 +24,7 @@ struct qgv_vr_armedknight_test
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _74[608];
 	game::Ent activator; // 682
 	int _683[868];
 	float cvarh_vr_agdknight; // 1551

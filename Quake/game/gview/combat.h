@@ -29,9 +29,7 @@ struct qgv_combat
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _79[601];
 	game::Str string_null; // 680
 	int _681[2];
 	game::Ent damage_attacker; // 683

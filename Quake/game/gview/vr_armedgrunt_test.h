@@ -18,9 +18,7 @@ struct qgv_vr_armedgrunt_test
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[807];
+	int _74[1367];
 	float cvarh_scratch1; // 1441
 	float cvarh_scratch2; // 1442
 	float cvarh_scratch3; // 1443

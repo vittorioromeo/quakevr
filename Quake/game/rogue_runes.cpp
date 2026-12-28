@@ -109,7 +109,7 @@ void RuneTouch (Ent self)
 	t0 = QI ((float)((int)E (G->other)->rune | (int)self->rune));
 	G->other.set (&qfields::rune, QF (t0));
 	// VR_SoundVaried(other, CHAN_ITEM, "weapons/pkup.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_pkup_wav, 1.0f, qk::ATTN_NORM);
+	qc::VR_SoundVaried (G->other, qk::CHAN_ITEM, qstr::weapons_pkup_wav, 1.0f, qk::ATTN_NORM);
 	// if(self.rune & ITEM_RUNE1)
 	if ((float)((int)self->rune & (int)qk::ITEM_RUNE1) != 0.0f)
 	{
@@ -340,7 +340,7 @@ float RuneApplyEarth (float damage, Ent who)
 		if (E (who)->rune1_last_noise_time < G->time)
 		{
 			// sound(who, CHAN_ITEM, "runes/end1.wav", 1, ATTN_NORM);
-			qc::sound (who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::runes_end1_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (who, qk::CHAN_ITEM, qstr::runes_end1_wav, 1.0f, qk::ATTN_NORM);
 			// who.rune1_last_noise_time = time + 1.0;
 			who.set (&qfields::rune1_last_noise_time, G->time + 1.0f);
 		}
@@ -363,7 +363,7 @@ void RuneApplyBlackNoise (Ent who)
 		if (E (who)->rune2_last_noise_time < G->time)
 		{
 			// sound(who, CHAN_ITEM, "runes/end2.wav", 1, ATTN_NORM);
-			qc::sound (who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::runes_end2_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (who, qk::CHAN_ITEM, qstr::runes_end2_wav, 1.0f, qk::ATTN_NORM);
 			// who.rune2_last_noise_time = time + 1.0;
 			who.set (&qfields::rune2_last_noise_time, G->time + 1.0f);
 		}
@@ -403,7 +403,7 @@ float RuneApplyHell (float tvalue, Ent who)
 		if (E (who)->rune3_last_noise_time < G->time)
 		{
 			// sound(who, CHAN_ITEM, "runes/end3.wav", 1, ATTN_NORM);
-			qc::sound (who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::runes_end3_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (who, qk::CHAN_ITEM, qstr::runes_end3_wav, 1.0f, qk::ATTN_NORM);
 			// who.rune3_last_noise_time = time + 1.0;
 			who.set (&qfields::rune3_last_noise_time, G->time + 1.0f);
 		}
@@ -485,7 +485,7 @@ void RuneApplyElder (Ent who)
 		if (E (who)->rune4_last_regen_time < G->time && E (who)->health < 100.0f)
 		{
 			// sound(who, CHAN_ITEM, "runes/end4.wav", 1, ATTN_NORM);
-			qc::sound (who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::runes_end4_wav, 1.0f, qk::ATTN_NORM);
+			qc::sound (who, qk::CHAN_ITEM, qstr::runes_end4_wav, 1.0f, qk::ATTN_NORM);
 			// who.health = who.health + 5;
 			who.set (&qfields::health, E (who)->health + 5.0f);
 			// if(who.health > 100)

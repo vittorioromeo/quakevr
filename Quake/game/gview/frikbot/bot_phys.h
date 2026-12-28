@@ -20,9 +20,7 @@ struct qgv_frikbot_bot_phys
 	float trace_fraction; // 70
 	int _71[3];
 	glm::vec3 trace_plane_normal; // 74
-	int _77[556];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _77[603];
 	game::Str string_null; // 680
 	int _681[22882];
 	float real_frametime; // 23563

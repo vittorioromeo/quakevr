@@ -570,7 +570,7 @@ void VR_Quoth_SpawnOne ()
 	if ((float)((int)E (m)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 		// WriteByte(MSG_ALL, STAT_TOTALMONSTERS);
 		qc::WriteByte (to::everyone (), qk::STAT_TOTALMONSTERS);
 		// WriteLong(MSG_ALL, total_monsters);

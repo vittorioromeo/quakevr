@@ -223,11 +223,7 @@ void ad_play_light_sound (Ent self)
 	// self.nextthink = time + self.owner.waitmin;
 	self.set (&qfields::nextthink, G->time + E (self->owner)->waitmin);
 	// sound (self, ad_CHAN_VOICE, self.owner.noise, self.owner.volume, ad_ATTN_STATIC);
-	qc::sound (self,
-	           qk::CHAN_VOICE,
-	           Str (QI (E (self->owner)->noise.bits ())),
-	           E (self->owner)->volume,
-	           G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (self, qk::CHAN_VOICE, Str (QI (E (self->owner)->noise.bits ())), E (self->owner)->volume, qk::ATTN_STATIC);
 	// };
 }
 
@@ -472,7 +468,7 @@ void ad_light_off (Ent self)
 	if (self->ad_attachment)
 	{
 		// sound (self.ad_attachment, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_STATIC);
-		qc::sound (self->ad_attachment, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self->ad_attachment, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_STATIC);
 	}
 	// };
 }
@@ -810,7 +806,7 @@ void ad_light_torch_off (Ent self)
 	if (self->ad_attachment)
 	{
 		// sound (self.ad_attachment, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_STATIC);
-		qc::sound (self->ad_attachment, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self->ad_attachment, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_STATIC);
 	}
 	// };
 }

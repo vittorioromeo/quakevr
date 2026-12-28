@@ -18,9 +18,7 @@ struct qgv_vr_mg3_infected
 	float trace_startsolid; // 69
 	int _70[1];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2261];
+	int _74[2821];
 	float cvarh_vr_knockdown_chance_demon; // 2895
 	int _2896[8];
 	float cvarh_vr_knockdown_chance_zombie; // 2904

@@ -174,7 +174,7 @@ float CheckAttack ()
 			if (!QI (t0))
 			{
 				// self.attack_state = AS_MELEE; // QVR: facing away: it turns first (ai_run_melee; melee arc)
-				game::self ().set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::attack_state, qk::AS_MELEE);
 				// return TRUE;
 				return 1.0f;
 			}
@@ -209,7 +209,7 @@ float CheckAttack ()
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_FAR)
-	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->enemy_range == qk::RANGE_FAR)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1073,7 +1073,7 @@ void VR_MeleeArc_ShowFrame ()
 					game::self ().set (&qfields::vr_melee_reach, F (OFS_RETURN));
 					// else if(rule == VR_MELEE_RULE_SHOVE)
 				}
-				else if (rule == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+				else if (rule == qk::VR_MELEE_RULE_SHOVE)
 				{
 					// self.vr_melee_arc = VR_MeleeArc_ShoveAngle();
 					F (OFS_RETURN) = qc::VR_MeleeArc_ShoveAngle ();
@@ -1387,7 +1387,7 @@ float SoldierCheckAttack ()
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_FAR)
-	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->enemy_range == qk::RANGE_FAR)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1460,7 +1460,7 @@ float ShamCheckAttack (Ent self)
 		if (QI (t0))
 		{
 			// self.attack_state = AS_MELEE;
-			self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::attack_state, qk::AS_MELEE);
 			// return TRUE;
 			return 1.0f;
 		}
@@ -1514,7 +1514,7 @@ float ShamCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_FAR)
-	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->enemy_range == qk::RANGE_FAR)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1551,7 +1551,7 @@ float OgreCheckAttack (Ent self)
 		if (QI (t0))
 		{
 			// self.attack_state = AS_MELEE;
-			self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::attack_state, qk::AS_MELEE);
 			// return TRUE;
 			return 1.0f;
 		}
@@ -1604,7 +1604,7 @@ float OgreCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_FAR)
-	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->enemy_range == qk::RANGE_FAR)
 	{
 		// return FALSE;
 		return 0.0f;

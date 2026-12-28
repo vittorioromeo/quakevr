@@ -364,7 +364,7 @@ void VR_Teeth_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (b)->mh_thing == 3.0f;
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -501,7 +501,7 @@ void VR_Teeth_CorpseBlow (Ent self, Ent c, float xHand, glm::vec3 xAt, glm::vec3
 	{
 		t0 = E (b)->mh_kind == qk::VR_MKIND_POMMEL || E (b)->mh_wid == 3.0f;
 	}
-	t0 = (own && t0) || (thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = (own && t0) || (thing == 3.0f);
 	// thing == VR_MTHING_CROWBAR || thing == VR_MTHING_CLUB;
 	t0 = t0 || (thing == qk::VR_MTHING_CROWBAR);
 	t1 = thing == qk::VR_MTHING_CLUB;
@@ -675,7 +675,7 @@ void VR_Tooth_Touch ()
 		if (QI (t0))
 		{
 			// sound(self, CHAN_AUTO, "weapons/tink1.wav", 0.25, ATTN_STATIC);
-			qc::sound (G->self, qk::CHAN_AUTO, qstr::weapons_tink1_wav, 0.25f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (G->self, qk::CHAN_AUTO, qstr::weapons_tink1_wav, 0.25f, qk::ATTN_STATIC);
 		}
 		// return;
 		return;

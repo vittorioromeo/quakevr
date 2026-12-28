@@ -1449,7 +1449,7 @@ void VR_Stealth_TestFrame ()
 		t0 = G->stt_stage == 3.0f;
 		if (QI (t0))
 		{
-			t1 = t > 45.0f || E (m)->stl_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t1 = t > 45.0f || E (m)->stl_phase == qk::STL_SEARCH;
 		}
 		if (t0 && t1)
 		{

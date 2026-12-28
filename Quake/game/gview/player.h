@@ -17,9 +17,7 @@ struct qgv_player
 	float coop; // 36
 	int _37[22];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47];
+	int _62[619];
 	int QVR_SOUND_AXHIT_VOICE_; // 681
 	int _682[1];
 	game::Ent damage_attacker; // 683

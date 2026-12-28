@@ -16,9 +16,7 @@ struct qgv_doors
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _68[612];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

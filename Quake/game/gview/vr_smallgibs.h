@@ -15,9 +15,7 @@ struct qgv_vr_smallgibs
 	int _32[38];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[796];
+	int _74[1356];
 	float cvarh_developer; // 1430
 	int _1431[642];
 	float cvarh_vr_corpse_dmg_bash; // 2073

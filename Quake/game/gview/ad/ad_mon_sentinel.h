@@ -11,9 +11,7 @@ struct qgv_ad_ad_mon_sentinel
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23264];
+	int _32[23866];
 	float ad_skill; // 23898
 	int _23899[948];
 	int ad_SOUND_LASER_FIRE; // 24847

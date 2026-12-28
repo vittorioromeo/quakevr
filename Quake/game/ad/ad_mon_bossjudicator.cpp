@@ -286,7 +286,7 @@ float ad_judge_WaveCheck ()
 	const FnFrame frame (fnum::ad_judge_WaveCheck);
 	const Ent self = game::self ();
 	// if (self.style == ad_JUDGE_PHASE3) return ad_TRUE;
-	if (self->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->style == qk::ad_JUDGE_PHASE3)
 	{
 		return 1.0f;
 	}
@@ -324,7 +324,7 @@ float ad_judge_WaveCheck ()
 		// ad_judge_WaveSetupHP();
 		qc::ad_judge_WaveSetupHP (self);
 		// self.style = ad_JUDGE_PHASE3; // Summon mode
-		self.set (&qfields::style, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::style, qk::ad_JUDGE_PHASE3);
 		// return ad_TRUE;
 		return 1.0f;
 	}
@@ -383,7 +383,7 @@ void ad_JudgeCheckAttack ()
 			return;
 		}
 		// else self.ad_attack_state = ad_AS_MELEE;
-		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
 		// return;
 		return;
 	}
@@ -414,7 +414,7 @@ void ad_JudgeCheckAttack ()
 	if (QF (t0) && t1)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
-		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
 		// return;
 		return;
 	}
@@ -651,9 +651,9 @@ void ad_judge_standframe ()
 		if (E (G->self)->lefty <= 1.0f)
 		{
 			// self.state = ad_JUDGE_TAUNT;
-			game::self ().set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::state, qk::ad_JUDGE_TAUNT);
 			// ad_judge_checksword(ad_JUDGE_SWSHOULDER,ad_JUDGE_SFXSWOOSH);
-			qc::ad_judge_checksword (qk::ad_JUDGE_SWSHOULDER, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::ad_judge_checksword (qk::ad_JUDGE_SWSHOULDER, qk::ad_JUDGE_SFXSWOOSH);
 			// else if (self.lefty <= 2) {
 			return;
 		}
@@ -662,7 +662,7 @@ void ad_judge_standframe ()
 			// self.state = ad_JUDGE_IDLEC;
 			game::self ().set (&qfields::state, qk::ad_JUDGE_IDLEC);
 			// ad_judge_checksword(ad_JUDGE_SWSHOULDER,ad_JUDGE_SFXSWOOSH);
-			qc::ad_judge_checksword (qk::ad_JUDGE_SWSHOULDER, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::ad_judge_checksword (qk::ad_JUDGE_SWSHOULDER, qk::ad_JUDGE_SFXSWOOSH);
 			// else {
 			return;
 		}
@@ -676,7 +676,7 @@ void ad_judge_standframe ()
 		// self.cnt = 0;
 		game::self ().set (&qfields::cnt, 0.0f);
 		// ad_judge_checksword(ad_JUDGE_SWFLOOR,ad_JUDGE_SFXSWOOSH);
-		qc::ad_judge_checksword (qk::ad_JUDGE_SWFLOOR, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::ad_judge_checksword (qk::ad_JUDGE_SWFLOOR, qk::ad_JUDGE_SFXSWOOSH);
 		// };
 		return;
 	}
@@ -852,7 +852,7 @@ void ad_judge_idleDframe ()
 			// self.state = ad_JUDGE_STAND;
 			game::self ().set (&qfields::state, qk::ad_JUDGE_STAND);
 			// ad_judge_checksword(ad_JUDGE_SWSHOULDER,ad_JUDGE_SFXSWOOSH);
-			qc::ad_judge_checksword (qk::ad_JUDGE_SWSHOULDER, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::ad_judge_checksword (qk::ad_JUDGE_SWSHOULDER, qk::ad_JUDGE_SFXSWOOSH);
 			// else self.ad_walkframe = 0;
 		}
 		else
@@ -1640,7 +1640,7 @@ void ad_judge_fireflamewall (Ent self, float ad_fire_explode)
 		}
 		else
 		{
-			ad_expl_type = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ad_expl_type = qk::ad_EXPLODE_BIG;
 			// ad_SpawnExplosion(ad_expl_type, ad_eorg, "justice/flame_explode.wav");
 		}
 		qc::ad_SpawnExplosion (ad_expl_type, ad_eorg, qstr::justice_flame_explode_wav);
@@ -2282,7 +2282,7 @@ void ad_judge_jump ()
 	// self.ad_pain_finished = time + 1;
 	game::self ().set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// ad_judge_checksword(ad_JUDGE_SWHAND, ad_JUDGE_SFXDEF);
-	qc::ad_judge_checksword (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qk::ad_JUDGE_SFXDEF);
+	qc::ad_judge_checksword (qk::ad_JUDGE_SWHAND, qk::ad_JUDGE_SFXDEF);
 	// };
 }
 
@@ -2324,7 +2324,7 @@ void ad_judge_walk ()
 	// if (self.ad_move_altwalk > 0) ad_judge_checksword(ad_JUDGE_SWHAND, ad_JUDGE_SFXDEF);
 	if (E (G->self)->ad_move_altwalk > 0.0f)
 	{
-		qc::ad_judge_checksword (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qk::ad_JUDGE_SFXDEF);
+		qc::ad_judge_checksword (qk::ad_JUDGE_SWHAND, qk::ad_JUDGE_SFXDEF);
 		// };
 		return;
 	}
@@ -2364,7 +2364,7 @@ void ad_judge_run ()
 	}
 	game::self ().set (&qfields::state, qk::ad_JUDGE_RUN);
 	// ad_judge_checksword(ad_JUDGE_SWHAND, ad_JUDGE_SFXDEF);
-	qc::ad_judge_checksword (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qk::ad_JUDGE_SFXDEF);
+	qc::ad_judge_checksword (qk::ad_JUDGE_SWHAND, qk::ad_JUDGE_SFXDEF);
 	// };
 }
 
@@ -2398,7 +2398,7 @@ void ad_judge_melee ()
 	// self.ad_pain_finished = time + 1;
 	game::self ().set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// ad_judge_checksword(ad_JUDGE_SWHAND, ad_JUDGE_SFXDEF);
-	qc::ad_judge_checksword (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qk::ad_JUDGE_SFXDEF);
+	qc::ad_judge_checksword (qk::ad_JUDGE_SWHAND, qk::ad_JUDGE_SFXDEF);
 	// };
 }
 
@@ -2519,7 +2519,7 @@ void ad_judge_range ()
 	}
 	game::self ().set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// ad_judge_checksword(ad_JUDGE_SWHAND, ad_JUDGE_SFXDEF);
-	qc::ad_judge_checksword (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qk::ad_JUDGE_SFXDEF);
+	qc::ad_judge_checksword (qk::ad_JUDGE_SWHAND, qk::ad_JUDGE_SFXDEF);
 	// };
 }
 
@@ -2540,7 +2540,7 @@ void ad_judge_finishsword ()
 		return;
 	}
 	// else if (self.state == ad_JUDGE_TAUNT) ad_judge_tauntframe();
-	if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->state == qk::ad_JUDGE_TAUNT)
 	{
 		qc::ad_judge_tauntframe ();
 		// };
@@ -2705,7 +2705,7 @@ void ad_judge_movesword ()
 			qc::sound (G->self, qk::CHAN_WEAPON, Str (QI (E (G->self)->ad_customsound.bits ())), 1.0f, qk::ATTN_NORM);
 			// else if (self.ad_blendsfx == ad_JUDGE_SFXSWOOSH) ad_judge_sword_sound();
 		}
-		else if (E (G->self)->ad_blendsfx == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (E (G->self)->ad_blendsfx == qk::ad_JUDGE_SFXSWOOSH)
 		{
 			qc::ad_judge_sword_sound (game::self ());
 		}
@@ -2782,7 +2782,7 @@ void ad_judge_checksword (float ad_finalstate, float ad_soundtype)
 			game::self ().set (&qfields::ad_blenddir, -1.0f);
 			// else if (ad_finalstate == ad_JUDGE_SWHAND) {
 		}
-		else if (ad_finalstate == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (ad_finalstate == qk::ad_JUDGE_SWHAND)
 		{
 			// if (ad_soundtype == 0) self.ad_blendsfx = ad_JUDGE_SFXDRAW;
 			if (ad_soundtype == 0.0f)
@@ -2822,7 +2822,7 @@ void ad_judge_checksword (float ad_finalstate, float ad_soundtype)
 			game::self ().set (&qfields::ad_blenddir, 1.0f);
 			// else if (ad_finalstate == ad_JUDGE_SWHAND) {
 		}
-		else if (ad_finalstate == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (ad_finalstate == qk::ad_JUDGE_SWHAND)
 		{
 			// if (ad_soundtype == 0) self.ad_blendsfx = ad_JUDGE_SFXSHEATH;
 			if (ad_soundtype == 0.0f)
@@ -2847,7 +2847,7 @@ void ad_judge_checksword (float ad_finalstate, float ad_soundtype)
 		}
 		// else if (self.ad_weaponstate == ad_JUDGE_SWHAND) {
 	}
-	else if (E (G->self)->ad_weaponstate == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->ad_weaponstate == qk::ad_JUDGE_SWHAND)
 	{
 		// if (ad_finalstate == ad_JUDGE_SWBACK) {
 		if (ad_finalstate == qk::ad_JUDGE_SWBACK)
@@ -2914,7 +2914,7 @@ void ad_judge_checksword (float ad_finalstate, float ad_soundtype)
 			game::self ().set (&qfields::ad_blenddir, -1.0f);
 			// else if (ad_finalstate == ad_JUDGE_SWHAND) {
 		}
-		else if (ad_finalstate == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (ad_finalstate == qk::ad_JUDGE_SWHAND)
 		{
 			// if (ad_soundtype == 0) self.ad_blendsfx = ad_JUDGE_SFXSHEATH;
 			if (ad_soundtype == 0.0f)
@@ -3607,7 +3607,7 @@ void ad_judge_awake ()
 		return;
 	}
 	// ad_spawn_marker(self.ad_movelast.origin+'0 0 8', ad_SPNMARK_RED);
-	qc::ad_spawn_marker (E (self->ad_movelast)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::ad_spawn_marker (E (self->ad_movelast)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), qk::ad_SPNMARK_RED);
 	// if (self.ad_nospawndamage == 0)
 	if (self->ad_nospawndamage == 0.0f)
 	{
@@ -3621,7 +3621,7 @@ void ad_judge_awake ()
 		qc::ad_spawn_tfog (self->origin);
 	}
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, self.mdl);     // Setup model

@@ -250,12 +250,12 @@ void VR_WallTorch_Crackle (Ent t, float xOn)
 	if (xOn != 0.0f)
 	{
 		// sound(t, CHAN_BODY, "ambience/fire1.wav", 0.5, ATTN_STATIC);
-		qc::sound (t, qk::CHAN_BODY, qstr::ambience_fire1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (t, qk::CHAN_BODY, qstr::ambience_fire1_wav, 0.5f, qk::ATTN_STATIC);
 		// };
 		return;
 	}
 	// sound(t, CHAN_BODY, "misc/null.wav", 0.5, ATTN_STATIC);
-	qc::sound (t, qk::CHAN_BODY, qstr::misc_null_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (t, qk::CHAN_BODY, qstr::misc_null_wav, 0.5f, qk::ATTN_STATIC);
 	// };
 }
 

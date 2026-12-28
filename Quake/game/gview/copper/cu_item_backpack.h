@@ -13,9 +13,7 @@ struct qgv_copper_cu_item_backpack
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[596];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _37[47688];
 	game::Str cu_string_null; // 47725
 };
 

@@ -13,8 +13,6 @@ struct qgv_orig_mon_fish
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 };
 
 #endif

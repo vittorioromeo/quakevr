@@ -546,7 +546,7 @@ float cu_OgreCheckAttack (Ent self)
 		if (QI (t0))
 		{
 			// self.cu_attack_state = cu_AS_MELEE;
-			self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::cu_attack_state, qk::AS_MELEE);
 			// return cu_TRUE;
 			return 1.0f;
 		}
@@ -572,7 +572,7 @@ float cu_OgreCheckAttack (Ent self)
 		if (QI (t0))
 		{
 			// self.cu_attack_state = cu_AS_MELEE;
-			self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::cu_attack_state, qk::AS_MELEE);
 			// return cu_TRUE;
 			return 1.0f;
 		}
@@ -590,7 +590,7 @@ float cu_OgreCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if (cu_enemy_range == cu_RANGE_TOOFAR || cu_enemy_range == cu_RANGE_FAR)
-	if ((G->cu_enemy_range == qk::cu_RANGE_TOOFAR) || (G->cu_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if ((G->cu_enemy_range == qk::cu_RANGE_TOOFAR) || (G->cu_enemy_range == qk::RANGE_FAR))
 	{
 		// return cu_FALSE; // too far for grenades
 		return 0.0f;
@@ -722,7 +722,7 @@ void cu_monster_ogre_spawn ()
 	// self.cu_type = "ogre";
 	game::self ().set (&qfields::cu_type, qstr::ogre);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/ogre.mdl");
 	bi::setmodel (G->self, qstr::progs_ogre_mdl);
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');

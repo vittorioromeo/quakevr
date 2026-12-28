@@ -20,9 +20,7 @@ struct qgv_vr_dirparry_test
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[361];
+	int _74[921];
 	float vr_melee_begun_last; // 995
 	int _996[292];
 	glm::vec3 vr_blow_a; // 1288

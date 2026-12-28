@@ -1106,7 +1106,7 @@ glm::vec3 VR_AGPJ_AimAt (Ent g_, Ent p, float w)
 		{
 			ternary_77515 = 6.0f;
 		}
-		at = at + (off * (G->QVR_HS_LEFT_SHOULDER_HOLSTER_ + ternary_77515));
+		at = at + (off * (3.0f + ternary_77515));
 	}
 	// return at;
 	return at;

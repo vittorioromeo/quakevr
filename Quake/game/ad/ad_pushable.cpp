@@ -73,7 +73,7 @@ void ad_func_pushable_push (Ent self)
 	// self.movetype = ad_MOVETYPE_STEP; // Default monster move type
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.solid = ad_SOLID_SLIDEBOX; // Discrete movement stepping
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.state = ad_STATE_PUSH;  // Can be moved by player
 	self.set (&qfields::state, qk::ad_STATE_PUSH);
 	// };
@@ -396,7 +396,7 @@ void ad_func_pushable_death ()
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 		// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_x);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->oldorigin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_y);
@@ -685,7 +685,7 @@ void ad_func_pushable ()
 		}
 		// else if (self.style == ad_PTYPE_GLASS) {
 	}
-	else if (E (G->self)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->style == qk::ad_PTYPE_GLASS)
 	{
 		// self.noise1 = ad_SOUND_PUSH_GLASS1;
 		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_GLASS1));

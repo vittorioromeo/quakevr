@@ -13,9 +13,7 @@ struct qgv_orig_mon_knight
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _36[646];
 	game::Ent activator; // 682
 	int _683[2217];
 	float cvarh_vr_knockdown_chance_knight; // 2900

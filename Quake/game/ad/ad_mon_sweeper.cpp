@@ -226,7 +226,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->state == qk::ad_SW_WALK2STAND)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.ad_walkframe = self.ad_walkframe + 2;
@@ -255,7 +255,7 @@ void ad_sweeper_frame ()
 	else if (E (G->self)->state == qk::ad_SW_RUN2STAND)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.ad_walkframe = self.ad_walkframe + 2;
@@ -284,7 +284,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->state == qk::ad_SW_STAND)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_FLY;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 		// if (self.ad_walkframe == 0 && !(self.spawnflags & ad_MON_SWEEPER_SHIELD)) {
@@ -414,7 +414,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->state == qk::ad_SW_STAND2WALK)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.ad_walkframe = self.ad_walkframe + 2;
@@ -437,7 +437,7 @@ void ad_sweeper_frame ()
 	else if (E (G->self)->state == qk::ad_SW_RUN2WALK)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.ad_walkframe = self.ad_walkframe + 2;
@@ -460,7 +460,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->state == qk::ad_SW_WALK)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.velocity = '0 0 0';
@@ -481,7 +481,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->state == qk::ad_SW_STAND2RUN)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.ad_walkframe = self.ad_walkframe + 2;
@@ -504,7 +504,7 @@ void ad_sweeper_frame ()
 	else if (E (G->self)->state == qk::ad_SW_WALK2RUN)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.ad_walkframe = self.ad_walkframe + 2;
@@ -527,7 +527,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->state == qk::ad_SW_RUN)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.velocity = '0 0 0';
@@ -563,7 +563,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->state == qk::ad_SW_PAIN)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.ad_walkframe = self.ad_walkframe + 2;
@@ -592,7 +592,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->state == qk::ad_SW_ATTACKSPIN)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.frame = $spin1 + self.ad_walkframe;
@@ -632,7 +632,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->state == qk::ad_SW_ATTACKMINE)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.frame = $mine1 + self.ad_walkframe;
@@ -680,7 +680,7 @@ void ad_sweeper_frame ()
 	if (E (G->self)->state == qk::ad_SW_ATTACKLASER)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.frame = $laser1 + self.ad_walkframe;
@@ -1077,9 +1077,7 @@ void ad_sweeper_die ()
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound);
-	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
-	                       E (G->self)->origin,
-	                       Str (QI (E (G->self)->ad_death_sound.bits ())));
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, Str (QI (E (G->self)->ad_death_sound.bits ())));
 	// ad_entity_hide (self);
 	qc::ad_entity_hide (G->self);
 	// self.state = ad_SW_DEATH;
@@ -1303,7 +1301,7 @@ void ad_monster_sweeper ()
 		// precache_sound (ad_SOUND_LASER_HIT);
 		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 		// self.ad_part_trstyle = ad_PARTICLE_TRAIL_RED;
-		self.set (&qfields::ad_part_trstyle, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_part_trstyle, qk::ad_PARTICLE_TRAIL_RED);
 		// self.ad_attack_proj2 = ad_MODEL_PROJ_SWEEPER2R; // Red hazard plasma
 		self.set (&qfields::ad_attack_proj2, game::Str (G->ad_MODEL_PROJ_SWEEPER2R));
 		// else {

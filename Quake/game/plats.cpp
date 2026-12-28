@@ -189,7 +189,7 @@ void plat_go_down (Ent self)
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// SUB_CalcMove (self.pos2, self.speed, plat_hit_bottom);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::plat_hit_bottom));
 	// };
@@ -361,7 +361,7 @@ void plat_crush ()
 		return;
 	}
 	// else if(self.state == STATE_DOWN)
-	if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->state == qk::STATE_DOWN)
 	{
 		// plat_go_up();
 		qc::plat_go_up (game::self ());

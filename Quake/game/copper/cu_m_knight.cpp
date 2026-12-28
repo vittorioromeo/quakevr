@@ -335,7 +335,7 @@ void cu_monster_knight_spawn ()
 	// self.classname = "monster_knight";
 	game::self ().set (&qfields::classname, qstr::monster_knight);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/knight.mdl");
 	bi::setmodel (G->self, qstr::progs_knight_mdl);
 	// setsize (self, '-16 -16 -24', '16 16 40');

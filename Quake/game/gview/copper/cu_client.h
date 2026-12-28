@@ -28,9 +28,7 @@ struct qgv_copper_cu_client
 	float parm7; // 49
 	float parm8; // 50
 	float parm9; // 51
-	int _52[581];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47088];
+	int _52[47670];
 	float cu_gameover; // 47722
 	game::Str cu_nextmap; // 47723
 	int _47724[1];

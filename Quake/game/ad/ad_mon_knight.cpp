@@ -244,7 +244,7 @@ static void ad_knight_idleb1_act (Ent)
 	// self.ad_startingpose = ad_KNIGHT_STANDING;
 	game::self ().set (&qfields::ad_startingpose, 0.0f);
 	// self.ad_idlebusy = ad_KNIGHT_LOOKRIGHT; ad_ai_stand();};
-	game::self ().set (&qfields::ad_idlebusy, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_idlebusy, qk::ad_KNIGHT_LOOKRIGHT);
 	qc::ad_ai_stand ();
 }
 
@@ -336,7 +336,7 @@ static void ad_knight_stand1_act (Ent)
 		return;
 	}
 	// else if (self.ad_startingpose == ad_KNIGHT_LOOKRIGHT) ad_knight_idleb1();
-	if (E (G->self)->ad_startingpose == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->ad_startingpose == qk::ad_KNIGHT_LOOKRIGHT)
 	{
 		game::playFrame (game::Fn (fnum::ad_knight_idleb1));
 		// };

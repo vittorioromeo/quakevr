@@ -16,9 +16,7 @@ struct qgv_vr_playerplates_test
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[128];
+	int _68[694];
 	int ITEM_NAME_ARMOR1_; // 762
 	int _763[1];
 	int ITEM_NAME_ARMORINV_; // 764

@@ -9,8 +9,6 @@ struct qgv_honey_client
 {
 	int _0[39];
 	float total_secrets; // 39
-	int _40[593];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 };
 
 #endif

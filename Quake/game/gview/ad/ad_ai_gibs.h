@@ -16,9 +16,7 @@ struct qgv_ad_ad_ai_gibs
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23259];
+	int _68[23825];
 	game::Str ad_string_null; // 23893
 	int _23894[171];
 	float ad_ext_dppart; // 24065

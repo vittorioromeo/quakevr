@@ -17,9 +17,7 @@ struct qgv_ad_ad_items
 	float coop; // 36
 	int _37[22];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23261];
+	int _62[23833];
 	game::Ent ad_activator; // 23895
 	int _23896[159];
 	float ad_coop_artifacts; // 24055

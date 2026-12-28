@@ -27,9 +27,7 @@ struct qgv_copper_cu_ai
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[552];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _81[47644];
 	game::Str cu_string_null; // 47725
 	int _47726[8];
 	float cu_skill; // 47734

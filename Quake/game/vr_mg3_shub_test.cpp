@@ -1479,7 +1479,7 @@ void MG3_ST_ZombieStep ()
 			t0 = t0 && QF (t1);
 			if (QI (t0))
 			{
-				t1 = QI (E (e2)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				t1 = QI (E (e2)->solid == qk::SOLID_SLIDEBOX);
 			}
 			if (t0 && QF (t1))
 			{
@@ -1491,7 +1491,7 @@ void MG3_ST_ZombieStep ()
 		t0 = up >= 1.0f;
 		if (QI (t0))
 		{
-			t1 = QI (E (G->mg3st_z)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t1 = QI (E (G->mg3st_z)->solid == qk::SOLID_SLIDEBOX);
 		}
 		t0 = t0 && QF (t1);
 		F (OFS_RETURN) = qc::MG3_ST_SZombies (1.0f);

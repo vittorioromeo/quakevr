@@ -1155,7 +1155,7 @@ void TeamFlagTouch ()
 		// centerprint(other, "......... ......... ......... ............\n\n............ ...... ...... ............... ............\n");
 		qc::centerprint (G->other, qstr::nl_nl);
 		// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 		// other.ctf_flags = other.ctf_flags | CTF_FLAG_FLAG;
 		G->other.set (&qfields::ctf_flags, (float)((int)E (G->other)->ctf_flags | (int)qk::CTF_FLAG_FLAG));
 		// other.items = other.items | self.items;
@@ -1355,7 +1355,7 @@ void TeamFlagTouch ()
 		// other.ctf_lastreturnedflag = time;
 		G->other.set (&qfields::ctf_lastreturnedflag, G->time);
 		// sound(other, CHAN_ITEM, self.noise1, 1, ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise1.bits ())), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise1.bits ())), 1.0f, qk::ATTN_NORM);
 		// TeamReturnFlag(self);
 		qc::TeamReturnFlag (G->self);
 		// return;
@@ -1396,7 +1396,7 @@ void TeamFlagTouch ()
 		qc::centerprint (G->other, qstr::nl_nl_3);
 		// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
 	}
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// if(self.team == TEAM1)
 	if (E (G->self)->team == qk::TEAM1)
 	{

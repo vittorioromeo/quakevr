@@ -16,9 +16,7 @@ struct qgv_vr_attach_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _68[612];
 	game::Str string_null; // 680
 	int _681[749];
 	float cvarh_developer; // 1430

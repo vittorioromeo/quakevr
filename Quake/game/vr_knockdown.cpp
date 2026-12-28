@@ -770,7 +770,7 @@ void VR_Knockdown_Upright (Ent self)
 	const FnFrame frame (fnum::VR_Knockdown_Upright);
 	int t0;
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = self.vr_kd_movetype;
 	self.set (&qfields::movetype, self->vr_kd_movetype);
 	// setsize(self, self.vr_kd_mins, self.vr_kd_maxs);
@@ -1112,7 +1112,7 @@ void VR_Knockdown_Think ()
 		// setsize(self, self.vr_kd_mins, self.vr_kd_maxs);
 		bi::setsize (G->self, E (G->self)->vr_kd_mins, E (G->self)->vr_kd_maxs);
 		// self.solid = SOLID_SLIDEBOX;
-		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// if(!walkmove(0, 0))
 		t0 = bi::walkmove (0.0f, 0.0f);
 		if (!QI (t0))

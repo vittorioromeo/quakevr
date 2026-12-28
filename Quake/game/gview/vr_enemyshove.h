@@ -15,9 +15,7 @@ struct qgv_vr_enemyshove
 	float frametime; // 32
 	int _33[26];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1127];
+	int _62[1699];
 	float cvarh_vr_agrunt_shove; // 1761
 	int _1762[494];
 	float cvarh_vr_dmg_gun_bash; // 2256

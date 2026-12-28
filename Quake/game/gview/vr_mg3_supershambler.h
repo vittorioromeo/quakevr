@@ -18,9 +18,7 @@ struct qgv_vr_mg3_supershambler
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2269];
+	int _68[2835];
 	float cvarh_vr_knockdown_chance_shambler; // 2903
 	int _2904[19653];
 	float mg3_supsham_plasma; // 22557

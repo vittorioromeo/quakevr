@@ -11,9 +11,7 @@ struct qgv_vr_ammomags_test
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[602];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2613];
+	int _31[3216];
 	game::PrefHandle cvarh_vr_reload_front; // 3247
 	int _3248[23];
 	float cvarh_vr_reload_mode; // 3271

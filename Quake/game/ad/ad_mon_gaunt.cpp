@@ -212,7 +212,7 @@ void ad_gauntwings (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gauntwings);
 	// { sound(self, ad_CHAN_ITEM, "gaunt/wings1.wav", 1, ad_ATTN_IDLE); };
-	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::gaunt_wings1_wav, 1.0f, qk::ATTN_IDLE);
+	qc::sound (self, qk::CHAN_ITEM, qstr::gaunt_wings1_wav, 1.0f, qk::ATTN_IDLE);
 }
 
 // ad/ad_mon_gaunt.qc:56
@@ -520,7 +520,7 @@ void ad_gaunt_die ()
 		game::self ().set (&qfields::ad_gibondeath, 1.0f);
 	}
 	// sound (self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// if (self.ad_attachment) {
 	if (E (G->self)->ad_attachment)
 	{

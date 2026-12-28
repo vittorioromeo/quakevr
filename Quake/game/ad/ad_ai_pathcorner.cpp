@@ -116,7 +116,7 @@ void ad_path_corner_updatearrow (Ent self)
 		// if (self.ad_attachment2) { self.ad_attachment2.skin = ad_ARROW_WHITE; self.ad_attachment2.alpha = self.alpha*ad_ARROW_PRIMARY; }
 		if (self->ad_attachment2)
 		{
-			self->ad_attachment2.set (&qfields::skin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self->ad_attachment2.set (&qfields::skin, qk::ad_ARROW_WHITE);
 			self->ad_attachment2.set (&qfields::alpha, self->alpha * qk::ad_ARROW_PRIMARY);
 		}
 		// if (self.ad_attachment3) { self.ad_attachment3.skin = ad_ARROW_GREEND; self.ad_attachment3.alpha = self.alpha; }
@@ -133,7 +133,7 @@ void ad_path_corner_updatearrow (Ent self)
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t1 = self->state == qk::ad_STATE_ROUTE3;
 		}
 		if (t0 && t1)
 		{
@@ -152,7 +152,7 @@ void ad_path_corner_updatearrow (Ent self)
 			// if (self.ad_attachment3) { self.ad_attachment3.skin = ad_ARROW_WHITE; self.ad_attachment3.alpha = self.alpha*ad_ARROW_PRIMARY; }
 			if (self->ad_attachment3)
 			{
-				self->ad_attachment3.set (&qfields::skin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				self->ad_attachment3.set (&qfields::skin, qk::ad_ARROW_WHITE);
 				self->ad_attachment3.set (&qfields::alpha, self->alpha * qk::ad_ARROW_PRIMARY);
 			}
 			// else {
@@ -162,7 +162,7 @@ void ad_path_corner_updatearrow (Ent self)
 		{
 			if (self->ad_attachment)
 			{
-				self->ad_attachment.set (&qfields::skin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				self->ad_attachment.set (&qfields::skin, qk::ad_ARROW_WHITE);
 				self->ad_attachment.set (&qfields::alpha, self->alpha * qk::ad_ARROW_PRIMARY);
 			}
 			// if (self.ad_attachment2) { self.ad_attachment2.skin = ad_ARROW_GREENL; self.ad_attachment2.alpha = self.alpha; }
@@ -623,7 +623,7 @@ void ad_path_corner_use (Ent self)
 			}
 			else
 			{
-				t0 = E (G->other)->ad_corner_route == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				t0 = E (G->other)->ad_corner_route == qk::ad_STATE_ROUTE3;
 				if (QI (t0))
 				{
 					// self.spawnflags & ad_PATHC_BACKLINK) self.state = ad_STATE_ROUTE3;
@@ -631,7 +631,7 @@ void ad_path_corner_use (Ent self)
 				}
 				if (t0 && QF (t1))
 				{
-					self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					self.set (&qfields::state, qk::ad_STATE_ROUTE3);
 					// else if (other.ad_corner_route == ad_STATE_EXACT) {
 				}
 				else if (E (G->other)->ad_corner_route == qk::ad_STATE_EXACT)
@@ -924,7 +924,7 @@ void ad_path_corner (Ent self)
 		t0 = QI (self->state < qk::ad_STATE_ROUTE1);
 		if (!t0)
 		{
-			t1 = QI (self->state > G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t1 = QI (self->state > qk::ad_STATE_ROUTE3);
 		}
 		if (QF (t0) || QF (t1))
 		{

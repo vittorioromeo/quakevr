@@ -24,9 +24,7 @@ struct qgv_rogue_mult_wpn
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1628];
+	int _79[2183];
 	float cvarh_vr_dmg_multi_grenade; // 2262
 	float cvarh_vr_dmg_multi_rocket; // 2263
 	int _2264[2];

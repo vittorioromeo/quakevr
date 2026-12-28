@@ -16,9 +16,7 @@ struct qgv_ad_ad_part_generate
 	glm::vec3 trace_endpos; // 71
 	int _74[6];
 	float trace_inwater; // 80
-	int _81[552];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23431];
+	int _81[23984];
 	float ad_ext_dppart; // 24065
 	int _24066[1971];
 	float ad_part_total; // 26037

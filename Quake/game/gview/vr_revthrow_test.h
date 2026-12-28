@@ -14,9 +14,7 @@ struct qgv_vr_revthrow_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[796];
+	int _68[1362];
 	float cvarh_developer; // 1430
 	int _1431[1009];
 	float cvarh_vr_embed_sword_angle; // 2440

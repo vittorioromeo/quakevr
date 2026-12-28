@@ -140,7 +140,7 @@ void DW_Tick ()
 		qc::ai_walk (E (G->self)->dw_dist);
 		// else if(self.dw_ai == DW_AI_RUN)    { ai_run(self.dw_dist); }
 	}
-	else if (E (G->self)->dw_ai == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->dw_ai == qk::DW_AI_RUN)
 	{
 		qc::ai_run (E (G->self)->dw_dist);
 		// else if(self.dw_ai == DW_AI_CHARGE) { ai_charge(self.dw_dist); }
@@ -262,7 +262,7 @@ void DW_Boom (glm::vec3 org)
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// dw_boom_count = dw_boom_count + 1;
 	G->dw_boom_count = G->dw_boom_count + 1.0f;
 	// WriteCoord(MSG_BROADCAST, org_x);
@@ -500,7 +500,7 @@ float DW_BruteCheckAttack (Ent self)
 	if (G->enemy_range == qk::RANGE_MELEE && qc::CanDamage (self, self->enemy, self))
 	{
 		// self.attack_state = AS_MELEE;
-		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::attack_state, qk::AS_MELEE);
 		// return TRUE;
 		return 1.0f;
 	}
@@ -510,7 +510,7 @@ float DW_BruteCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_FAR) { return FALSE; }
-	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->enemy_range == qk::RANGE_FAR)
 	{
 		return 0.0f;
 	}
@@ -538,7 +538,7 @@ float DW_ConstructCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_FAR)
-	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->enemy_range == qk::RANGE_FAR)
 	{
 		// self.attack_state = AS_STRAIGHT;
 		self.set (&qfields::attack_state, qk::AS_STRAIGHT);
@@ -620,7 +620,7 @@ void DW_MonsterRow ()
 		return;
 	}
 	// else if(m == DW_MON_CONSTRUCT)
-	if (m == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (m == qk::DW_MON_CONSTRUCT)
 	{
 		// VR_AD_Mon(VR_ADM_OURS | VR_ADM_ARMOUR, 0, 0, 0, 0);
 		qc::VR_AD_Mon (self, 36.0f, 0.0f, 0.0f, 0.0f, 0.0f);

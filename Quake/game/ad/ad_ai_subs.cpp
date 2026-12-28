@@ -496,7 +496,7 @@ float ad_range (Ent self, Ent ad_targ)
 		return qk::RANGE_MID;
 	}
 	// return ad_RANGE_FAR;                 // >1000 = FAR
-	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qk::RANGE_FAR;
 }
 
 // ad/ad_ai_subs.qc:289
@@ -621,7 +621,7 @@ float ad_targzone (Ent ad_source, Ent ad_targ)
 	// if (ad_target_ang > 270) return ad_TARGET_RIGHT;
 	if (ad_target_ang > 270.0f)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::ad_TARGET_RIGHT;
 	}
 	// else if (ad_target_ang > 180) return ad_TARGET_FRONT;
 	if (ad_target_ang > 180.0f)
@@ -986,7 +986,7 @@ s470708:
 	// ad_enemy_range = ad_range (ad_client);
 	G->ad_enemy_range = qc::ad_range (self, Ent (ad_client));
 	// if (ad_enemy_range == ad_RANGE_FAR && !self.ad_attack_sniper) return ad_FALSE;
-	t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = G->ad_enemy_range == qk::RANGE_FAR;
 	if (QI (t0))
 	{
 		t1 = QI (!self->ad_attack_sniper);
@@ -1732,7 +1732,7 @@ void ad_CheckBlockedBreakable (Ent self)
 				// ad_SUB_AttackFinished (1+random());
 				qc::ad_SUB_AttackFinished (self, 1.0f + qbi::random ());
 				// self.ad_attack_state = ad_AS_MELEE;
-				self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				self.set (&qfields::ad_attack_state, qk::AS_MELEE);
 				// };
 				return;
 			}

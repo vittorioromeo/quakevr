@@ -21,9 +21,7 @@ struct qgv_frikbot_bot_ai
 	int _74[4];
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
-	int _80[553];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _80[600];
 	game::Str string_null; // 680
 	int _681[81];
 	int ITEM_NAME_ARMOR1_; // 762

@@ -396,7 +396,7 @@ float VR_Decap_TestSweep (Ent self, Ent m, glm::vec3)
 		t0 = bi::hitmodel_target (m) != 0.0f;
 		if (QI (t0))
 		{
-			t0 = bi::hitmodel_segment (m, p - (way * 10.0f), p + (way * 10.0f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qk::HITCLASS_MELEE);
+			t0 = bi::hitmodel_segment (m, p - (way * 10.0f), p + (way * 10.0f), qk::VR_MELEE_RADIUS, qk::HITCLASS_MELEE);
 			ternary = t0;
 		}
 		else
@@ -1436,13 +1436,13 @@ float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLeve
 	float thing, kind, f, base, t0;
 	// float thing = VR_MTHING_FIST, kind = VR_MKIND_PUNCH, f = 0.7, base = cvar_hget(cvarh_vr_dmg_fist);
 	thing = 0.0f;
-	kind = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	kind = qk::VR_MKIND_PUNCH;
 	f = 0.699999988f;
 	base = qbi::cvar_hget (G->cvarh_vr_dmg_fist);
 	// if(xClass == VR_DECAP_BCLASS_GUN) { thing = VR_MTHING_GUN; kind = VR_MKIND_SLASH; base = cvar_hget(cvarh_vr_dmg_gun_bash); }
 	if (xClass == qk::VR_DECAP_BCLASS_GUN)
 	{
-		thing = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		thing = qk::VR_MTHING_GUN;
 		kind = qk::VR_MKIND_SLASH;
 		base = qbi::cvar_hget (G->cvarh_vr_dmg_gun_bash);
 		// else if(xClass == VR_DECAP_BCLASS_CROWBAR) { thing = VR_MTHING_CROWBAR; kind = VR_MKIND_SLASH; base = cvar_hget(cvarh_vr_crowbar_damage); }
@@ -1454,7 +1454,7 @@ float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLeve
 		base = qbi::cvar_hget (G->cvarh_vr_crowbar_damage);
 		// else if(xClass == VR_DECAP_BCLASS_POMMEL) { thing = VR_MTHING_SWORD; kind = VR_MKIND_POMMEL; f = -0.15; base = 20; }
 	}
-	else if (xClass == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (xClass == qk::VR_DECAP_BCLASS_POMMEL)
 	{
 		thing = qk::VR_MTHING_SWORD;
 		kind = qk::VR_MKIND_POMMEL;

@@ -81,10 +81,10 @@ float VR_Clash_MatOf (float xThing)
 		return qk::VR_CLASH_STEEL;
 	}
 	// if(xThing == VR_MTHING_GUN)
-	if (xThing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xThing == qk::VR_MTHING_GUN)
 	{
 		// return VR_CLASH_GUN;
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::VR_CLASH_GUN;
 	}
 	// if(xThing == VR_MTHING_CLUB)
 	if (xThing == qk::VR_MTHING_CLUB)
@@ -124,7 +124,7 @@ float VR_Clash_MatOfWid (float xWid)
 		return 0.0f;
 	}
 	// return VR_CLASH_GUN;
-	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qk::VR_CLASH_GUN;
 }
 
 // vr_ownclash.qc:95
@@ -143,7 +143,7 @@ game::Str VR_Clash_MatName (float xMat)
 		return qstr::crowbar;
 	}
 	// if(xMat == VR_CLASH_GUN) { return "gun"; }
-	if (xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xMat == qk::VR_CLASH_GUN)
 	{
 		return qstr::gun;
 	}
@@ -239,7 +239,7 @@ void VR_Clash_Row (float xA, float xB)
 		return;
 	}
 	// else if(hi == VR_CLASH_GUN && lo != VR_CLASH_GUN)
-	if ((hi == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && (lo != G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if ((hi == qk::VR_CLASH_GUN) && (lo != qk::VR_CLASH_GUN))
 	{
 		// vr_clash_rsparks = 0.35; // a blade or the crowbar on a gun: fewer sparks, the clank
 		G->vr_clash_rsparks = 0.349999994f;
@@ -331,7 +331,7 @@ float VR_Clash_On (float xMat)
 	const FnFrame frame (fnum::VR_Clash_On);
 	float t0;
 	// if(xMat == VR_CLASH_GUN)
-	if (xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xMat == qk::VR_CLASH_GUN)
 	{
 		// return cvar_hget(cvarh_vr_clash_ranged) != 0;
 		t0 = qbi::cvar_hget (G->cvarh_vr_clash_ranged) != 0.0f;
@@ -355,7 +355,7 @@ float VR_Clash_Radius (float xMat)
 	const FnFrame frame (fnum::VR_Clash_Radius);
 	float ternary;
 	// return (xMat == VR_CLASH_GUN || xMat == VR_CLASH_WOOD) ? 2 : 1;
-	if ((xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (xMat == qk::VR_CLASH_WOOD))
+	if ((xMat == qk::VR_CLASH_GUN) || (xMat == qk::VR_CLASH_WOOD))
 	{
 		ternary = 2.0f;
 		return ternary;

@@ -9,8 +9,6 @@ struct qgv_vr_spawnflags
 {
 	int _0[36];
 	float coop; // 36
-	int _37[596];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 };
 
 #endif

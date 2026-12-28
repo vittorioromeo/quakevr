@@ -716,12 +716,12 @@ float cu_ShamCheckAttack ()
 			if (!QI (t0))
 				goto s817796;
 			// self.cu_attack_state = cu_AS_MELEE;
-			game::self ().set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::cu_attack_state, qk::AS_MELEE);
 			// return cu_TRUE;
 			return 1.0f;
 		}
 		// self.cu_attack_state = cu_AS_MELEE;
-		game::self ().set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::cu_attack_state, qk::AS_MELEE);
 		// return cu_TRUE;
 		return 1.0f;
 	}
@@ -747,7 +747,7 @@ s817796:
 		if (QI (t0))
 		{
 			// self.cu_attack_state = cu_AS_MELEE;
-			game::self ().set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::cu_attack_state, qk::AS_MELEE);
 			// return cu_TRUE;
 			return 1.0f;
 		}
@@ -800,7 +800,7 @@ void cu_monster_shambler_spawn ()
 	// self.classname = "monster_shambler";
 	game::self ().set (&qfields::classname, qstr::monster_shambler);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/shambler.mdl");
 	bi::setmodel (G->self, qstr::progs_shambler_mdl);
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);

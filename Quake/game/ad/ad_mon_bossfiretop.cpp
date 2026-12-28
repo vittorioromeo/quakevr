@@ -578,7 +578,7 @@ void ad_ftop_wakeup (Ent self)
 	// self.skin = 1;  // Dark lava skin
 	self.set (&qfields::skin, 1.0f);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.velocity = '0 0 0';

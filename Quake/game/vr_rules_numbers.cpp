@@ -58,7 +58,7 @@ float VR_RN_Row ()
 	// float r = VR_Ruleset();
 	r = qc::VR_Ruleset ();
 	// return (r >= 0 && r <= VR_RULES_COPPER) ? r : VR_RULES_ID;
-	if ((r >= 0.0f) && (r <= G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if ((r >= 0.0f) && (r <= qk::VR_RULES_COPPER))
 	{
 		ternary = r;
 		return ternary;

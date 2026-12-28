@@ -712,7 +712,7 @@ static void ad_bogl_magic11_act (Ent self)
 	QCPP_VM ();
 	// void() ad_bogl_magic11 =[ $magic11, ad_bogl_magic12 ] {
 	// if (ad_skill == ad_SKILL_NIGHTMARE) ad_bogl_lightning();};
-	if (G->ad_skill == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->ad_skill == qk::ad_SKILL_NIGHTMARE)
 	{
 		qc::ad_bogl_lightning (self);
 	}
@@ -796,7 +796,7 @@ void ad_bogl_die ()
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);

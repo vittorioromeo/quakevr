@@ -62,9 +62,7 @@ struct qgv_vr_mg3_defs
 	float parm54; // 133
 	float parm55; // 134
 	float parm56; // 135
-	int _136[497];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _136[549];
 	float skill; // 685
 	int _686[1342];
 	float cvarh_vr_campaign; // 2028

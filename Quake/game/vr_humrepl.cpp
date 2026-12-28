@@ -138,7 +138,7 @@ float VR_HUM_Weapon (float v)
 		return 21.0f;
 	}
 	// if(v == VR_HUM_V_PLASMA)     { return WID_ADPLASMA; }
-	if (v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (v == qk::VR_HUM_V_PLASMA)
 	{
 		return 22.0f;
 	}
@@ -191,7 +191,7 @@ float VR_HUM_Health (float v)
 		return 60.0f;
 	}
 	// if(v == VR_HUM_V_PLASMA)     { return 75; }
-	if (v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (v == qk::VR_HUM_V_PLASMA)
 	{
 		return 75.0f;
 	}
@@ -234,7 +234,7 @@ game::Str VR_HUM_ClassName (float v)
 		return qstr::monster_army_grenade;
 	}
 	// if(v == VR_HUM_V_PLASMA)     { return "monster_army_plasma"; }
-	if (v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (v == qk::VR_HUM_V_PLASMA)
 	{
 		return qstr::monster_army_plasma;
 	}
@@ -480,7 +480,7 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 	if ((wid == 26.0f) || (wid == 30.0f))
 	{
 		// return VR_HUM_CAT_FLAME;
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::VR_HUM_CAT_FLAME;
 	}
 	// if(wid == WID_ADFUMIGATOR)
 	if (wid == 27.0f)

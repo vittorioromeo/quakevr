@@ -89,7 +89,7 @@ float MG3_UpgradeMask (float kind)
 		return G->MG3_upgrade_nails;
 	}
 	// if(kind == AID_ROCKETS) return MG3_upgrade_rockets;
-	if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (kind == qk::AID_ROCKETS)
 	{
 		return G->MG3_upgrade_rockets;
 	}
@@ -122,7 +122,7 @@ void MG3_SetUpgradeMask (float kind, float mask)
 		return;
 	}
 	// else if(kind == AID_ROCKETS) MG3_upgrade_rockets = mask;
-	if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (kind == qk::AID_ROCKETS)
 	{
 		G->MG3_upgrade_rockets = mask;
 		// };
@@ -244,7 +244,7 @@ float MG3_Capacity (float kind)
 		base = qk::MG3_BASE_NAILS;
 		// else if(kind == AID_ROCKETS) base = MG3_BASE_ROCKETS;
 	}
-	else if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (kind == qk::AID_ROCKETS)
 	{
 		base = qk::MG3_BASE_ROCKETS;
 		// else if(kind == AID_CELLS) base = MG3_BASE_CELLS;

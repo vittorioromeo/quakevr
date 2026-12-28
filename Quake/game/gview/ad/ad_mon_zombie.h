@@ -13,9 +13,7 @@ struct qgv_ad_ad_mon_zombie
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23259];
+	int _62[23831];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898

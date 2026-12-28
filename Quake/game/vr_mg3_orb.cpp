@@ -164,7 +164,7 @@ float OrbCheckAttack ()
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_FAR)
-	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->enemy_range == qk::RANGE_FAR)
 	{
 		// if(self.attack_state != AS_STRAIGHT)
 		if (E (G->self)->attack_state != qk::AS_STRAIGHT)
@@ -561,7 +561,7 @@ void orb_blast ()
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteCoord(MSG_BROADCAST, org_x);
 	qc::WriteCoord (to::everyoneLossy (), org.x);
 	// WriteCoord(MSG_BROADCAST, org_y);
@@ -686,7 +686,7 @@ void T_OrbTouch ()
 		// spawn_touchblood(18);
 		qc::spawn_touchblood (game::self (), 18.0f);
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 		// T_Damage(other, self, self.owner, 18);
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), 18.0f);
 		// else if(self.frags)
@@ -781,7 +781,7 @@ void monster_orb (Ent self)
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "owned/mg3/progs/teleporter_eye_blink.mdl");

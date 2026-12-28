@@ -10,9 +10,7 @@ struct qgv_vr_armedgrunt_guard
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[992];
+	int _32[1594];
 	float cvarh_vr_agrunt_guard_holdfire; // 1626
 	int _1627[23];
 	float cvarh_vr_agrunt_pcat_fist_chance; // 1650

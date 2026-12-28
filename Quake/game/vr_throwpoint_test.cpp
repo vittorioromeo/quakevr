@@ -612,7 +612,7 @@ void VR_TP_Frame ()
 		if (QI (t0))
 		{
 			F (OFS_RETURN) = qc::VRMetersToUnits ();
-			t1 = far_ >= (G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * F (OFS_RETURN));
+			t1 = far_ >= (qk::VR_TP_DIST * F (OFS_RETURN));
 		}
 		if (t0 && t1)
 		{
@@ -742,14 +742,14 @@ void VR_TP_Frame ()
 			// vr_tp_on = vr_tp_on + 1;
 			G->vr_tp_on = G->vr_tp_on + 1.0f;
 			// if(vr_tp_on < VR_TP_PASSES)
-			if (G->vr_tp_on < G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (G->vr_tp_on < qk::VR_TP_PASSES)
 			{
 				// VR_TP_Tune(vr_tp_on);
 				qc::VR_TP_Tune (G->vr_tp_on);
 			}
 			// VR_ET_To((vr_tp_on >= VR_TP_PASSES) ? 3 : 0);
 		}
-		if (G->vr_tp_on >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (G->vr_tp_on >= qk::VR_TP_PASSES)
 		{
 			ternary_77516 = 3.0f;
 		}

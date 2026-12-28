@@ -15,9 +15,7 @@ struct qgv_vr_deathdrop_test
 	int _32[3];
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[596];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1607];
+	int _37[2204];
 	float cvarh_vr_dm_test; // 2241
 	int _2242[21573];
 	float vr_ddt_uid[8]; // 23815

@@ -1590,7 +1590,7 @@ void VR_AT_Plans ()
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = qc::VR_AT_CountKind (G->QVR_HS_LEFT_SHOULDER_HOLSTER_) == 0.0f;
+		t1 = qc::VR_AT_CountKind (qk::AR_SP_DOG) == 0.0f;
 	}
 	qc::VR_AT_Check (float (t0 && t1), qstr::wave_4_monster_mix);
 	// VR_ARENA_Plan(5);
@@ -1664,7 +1664,7 @@ void VR_AT_Plans ()
 		bi::sprintf (qstr::wave_g_no_gun_before_the, w);
 		qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 		// if(w < AR_GUN_FIRST) { VR_AT_Check(VR_AT_HumanoidMaxTier() <= 1, "nothing past the bottom rungs before wave 3"); }
-		if (w < G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (w < qk::AR_GUN_FIRST)
 		{
 			qc::VR_AT_Check (float (qc::VR_AT_HumanoidMaxTier () <= 1.0f), qstr::nothing_past_the_bottom_rungs_before);
 		}
@@ -1681,8 +1681,7 @@ void VR_AT_Plans ()
 		// if(w < AR_W_DOG)     { VR_AT_Check(VR_AT_CountKind(AR_SP_DOG) == 0, "no dog before wave 6"); }
 		if (w < qk::AR_W_DOG)
 		{
-			qc::VR_AT_Check (float (qc::VR_AT_CountKind (G->QVR_HS_LEFT_SHOULDER_HOLSTER_) == 0.0f),
-			                 qstr::no_dog_before_wave_6);
+			qc::VR_AT_Check (float (qc::VR_AT_CountKind (qk::AR_SP_DOG) == 0.0f), qstr::no_dog_before_wave_6);
 		}
 		// if(w < AR_W_OGRE)    { VR_AT_Check(VR_AT_CountKind(AR_SP_OGRE) == 0, "no ogre before wave 8"); }
 		if (w < qk::AR_W_OGRE)
@@ -2976,7 +2975,7 @@ void VR_AT5_Bestiary ()
 	if (t0)
 	{
 		F (OFS_RETURN) = qc::VR_ARENA_ClassicKind (6.0f, 1.0f);
-		t1 = F (OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = F (OFS_RETURN) == qk::AR_SP_DOG;
 	}
 	qc::VR_AT_Check (float (t0 && t1), qstr::a_dog_from_wave_6_at);
 	// VR_AT_Check(VR_ARENA_ClassicKind(3, 2) == AR_SP_ZOMBIE && VR_ARENA_ClassicKind(4, 2) == AR_SP_KNIGHT, "a knight from wave 4 at Normal");
@@ -3041,7 +3040,7 @@ void VR_AT5_Bestiary ()
 	if (t0)
 	{
 		F (OFS_RETURN) = qc::VR_ARENA_ClassicKind (2.0f, 1.0f);
-		t1 = F (OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = F (OFS_RETURN) == qk::AR_SP_DOG;
 	}
 	qc::VR_AT_Check (float (t0 && t1), qstr::a_dog_from_wave_2_at);
 	// VR_AT_Check(VR_ARENA_ClassicKind(3, 2) == AR_SP_KNIGHT && VR_ARENA_ClassicKind(4, 2) == AR_SP_OGRE, "a knight from wave 2 and an ogre from wave 4 at Nightmare")
@@ -3097,7 +3096,7 @@ void VR_AT5_Bestiary ()
 	if (t0)
 	{
 		F (OFS_RETURN) = qc::VR_ARENA_ClassicKind (9.0f, 1.0f);
-		t1 = F (OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = F (OFS_RETURN) == qk::AR_SP_DOG;
 	}
 	qc::VR_AT_Check (float (t0 && t1), qstr::a_dog_not_before_wave_9);
 	// VR_AT_Check(VR_ARENA_ClassicKind(3, 2) == AR_SP_ZOMBIE && VR_ARENA_ClassicKind(7, 2) == AR_SP_KNIGHT, "a knight from wave 7 at Easy");
@@ -3190,7 +3189,7 @@ void VR_AT5_ObeyGates (float xSkill)
 		// if(w < gd) { VR_AT_Check(VR_AT_CountKind(AR_SP_DOG) == 0, sprintf("no dog before wave %g at skill %g", gd, xSkill)); }
 		if (w < gd)
 		{
-			t0 = qc::VR_AT_CountKind (G->QVR_HS_LEFT_SHOULDER_HOLSTER_) == 0.0f;
+			t0 = qc::VR_AT_CountKind (qk::AR_SP_DOG) == 0.0f;
 			bi::sprintf (qstr::no_dog_before_wave_g_at, gd, xSkill);
 			qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
@@ -5039,7 +5038,7 @@ float VR_AT6_KillOne (float xWave)
 				F (OFS_RETURN) = qc::crandom ();
 				qc::VR_AG_Disarm (Ent (e), (G->v_right * F (OFS_RETURN)) - G->v_forward, 150.0f, qstr::the_soak_s_blow);
 				// e.vr_at6_spare = time + AR_T6_SPARE;
-				Ent (e).set (&qfields::vr_at6_spare, G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				Ent (e).set (&qfields::vr_at6_spare, G->time + qk::AR_T6_SPARE);
 				// return 1;
 				return 1.0f;
 			}
@@ -7762,7 +7761,7 @@ void VR_AT12_Finish (float xSkill)
 	bi::sprintf (qstr::skill_g_the_nail_pistol_first, xSkill);
 	qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_AT_Check(vr_at12_first[0] == AR_GUN_FIRST, sprintf("skill %g: the shotgun first at wave 3", xSkill));
-	t0 = G->vr_at12_first[0] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	t0 = G->vr_at12_first[0] == qk::AR_GUN_FIRST;
 	bi::sprintf (qstr::skill_g_the_shotgun_first_at, xSkill);
 	qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_AT_Check(vr_at12_early == 0, sprintf("skill %g: no gun before its wave (%g seen)", xSkill, vr_at12_early));
@@ -9701,12 +9700,12 @@ void VR_AT31_Run ()
 	// VR_ARENA_Plan(3);
 	qc::VR_ARENA_Plan (3.0f);
 	// VR_AT_Check(ar_plan_n == 1 && ar_plan_kind[0] == AR_SP_DOG, "wave 3: a dog");
-	qc::VR_AT_Check (float (float (G->ar_plan_n == 1.0f) && float (G->ar_plan_kind[0] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)),
+	qc::VR_AT_Check (float (float (G->ar_plan_n == 1.0f) && float (G->ar_plan_kind[0] == qk::AR_SP_DOG)),
 	                 qstr::wave_3_a_dog);
 	// VR_ARENA_Plan(7);
 	qc::VR_ARENA_Plan (7.0f);
 	// VR_AT_Check(ar_plan_n == 1 && ar_plan_kind[0] == AR_SP_DOG, "past its end: its last wave");
-	qc::VR_AT_Check (float (float (G->ar_plan_n == 1.0f) && float (G->ar_plan_kind[0] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)),
+	qc::VR_AT_Check (float (float (G->ar_plan_n == 1.0f) && float (G->ar_plan_kind[0] == qk::AR_SP_DOG)),
 	                 qstr::past_its_end_its_last_wave);
 	// VR_AT_Check(stof(arenawavesfield(1, -1, 1)) == 3, "wave 2's pool");
 	qc::VR_AT_Check (float (bi::stof (bi::arenawavesfield (1.0f, -1.0f, 1.0f)) == 3.0f), qstr::wave_2_s_pool);
@@ -10042,7 +10041,7 @@ void VR_AT33_Run ()
 	// VR_ARENA_Plan(1);
 	qc::VR_ARENA_Plan (1.0f);
 	// VR_AT_Check(ar_plan_n == 1 && ar_plan_kind[0] == AR_SP_DOG, sprintf("only what it can make: a dog (%g foes)", ar_plan_n));
-	t0 = (G->ar_plan_n == 1.0f) && (G->ar_plan_kind[0] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = (G->ar_plan_n == 1.0f) && (G->ar_plan_kind[0] == qk::AR_SP_DOG);
 	bi::sprintf (qstr::only_what_it_can_make_a, G->ar_plan_n);
 	qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 	// }
@@ -10412,7 +10411,7 @@ void VR_AT35_Frame ()
 	{
 		t1 = E (m)->health > 0.0f;
 	}
-	t0 = (t0 && t1) && ((E (m)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || E (m)->vr_knockdown);
+	t0 = (t0 && t1) && ((E (m)->solid == qk::SOLID_SLIDEBOX) || E (m)->vr_knockdown);
 	t1 = E (m)->takedamage;
 	t0 = (t0 && t1) && E (m)->nextthink > (G->time - 0.200000003f);
 	bi::sprintf (qstr::s_up_and_running_a_moment,
@@ -10449,7 +10448,7 @@ float VR_AT36_Kind (float xKind)
 		return qk::AR_SP_OGRE;
 	}
 	// return AR_SP_DOG;
-	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qk::AR_SP_DOG;
 }
 
 // vr_arena_test.qc:3755
@@ -10974,7 +10973,7 @@ float VR_AT41_Kind (float xKind)
 		return qk::AR_SP_OGRE;
 	}
 	// return AR_SP_DOG;
-	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qk::AR_SP_DOG;
 }
 
 // vr_arena_test.qc:3969
@@ -11291,7 +11290,7 @@ void VR_AT41_Close (float xArrived)
 		// at41_dir = at41_dir + 1;
 		G->at41_dir = G->at41_dir + 1.0f;
 		// if(at41_dir >= AT41_DIRS)
-		if (G->at41_dir >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (G->at41_dir >= qk::AT41_DIRS)
 		{
 			// at41_dir = 0;
 			G->at41_dir = 0.0f;

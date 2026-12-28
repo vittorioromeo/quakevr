@@ -24,9 +24,7 @@ struct qgv_rogue_lavaman
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[552];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[48];
+	int _81[601];
 	game::Ent activator; // 682
 	int _683[762];
 	float cvarh_skill; // 1445

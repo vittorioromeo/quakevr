@@ -16,9 +16,7 @@ struct qgv_vr_decap
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1518];
+	int _68[2084];
 	float cvarh_vr_debug_hitzones; // 2152
 	int _2153[9];
 	float cvarh_vr_decap; // 2162

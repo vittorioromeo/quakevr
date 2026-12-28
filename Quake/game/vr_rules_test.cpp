@@ -446,7 +446,7 @@ void VR_RN_Test (Ent p)
 	p.set (&qfields::armorvalue, 0.0f);
 	p.set (&qfields::armortype, 0.0f);
 	// VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
-	qc::VR_ItemUtil_EntDelItem (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem (p, qk::IID_ARMOR3);
 	// float hadKey = VR_ItemUtil_EntHasItem(p, IID_KEY1);
 	hadKey = qc::VR_ItemUtil_EntHasItem (p, qk::IID_KEY1);
 	// VR_ItemUtil_EntDelItem(p, IID_KEY1);

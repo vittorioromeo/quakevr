@@ -285,7 +285,7 @@ void cu_addmonster (Ent self, float cu_num)
 	// total_monsters = total_monsters + cu_num;
 	G->total_monsters = G->total_monsters + cu_num;
 	// WriteByte (cu_MSG_ALL, cu_SVC_UPDATESTAT);
-	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 	// WriteByte (cu_MSG_ALL, cu_STAT_TOTALMONSTERS);
 	qc::WriteByte (to::everyone (), qk::STAT_TOTALMONSTERS);
 	// WriteLong (cu_MSG_ALL, total_monsters);
@@ -1419,7 +1419,7 @@ void cu_nomonster_go (Ent self)
 	const FnFrame frame (fnum::cu_nomonster_go);
 	int t0;
 	// self.solid = cu_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = cu_MOVETYPE_FLY;
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// setsize(self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);

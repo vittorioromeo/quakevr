@@ -219,8 +219,8 @@ float VR_GruntGun_ClipSize ()
 	const FnFrame frame (fnum::VR_GruntGun_ClipSize);
 	// return max(VR_BURST_ROUNDS, rint(cvar_hget(cvarh_vr_gruntgun_ammo) / VR_BURST_ROUNDS) * VR_BURST_ROUNDS);
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_gruntgun_ammo);
-	F (OFS_RETURN) = qbi::rint (F (OFS_RETURN) / G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	return qbi::max_ (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, F (OFS_RETURN) * G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	F (OFS_RETURN) = qbi::rint (F (OFS_RETURN) / qk::VR_BURST_ROUNDS);
+	return qbi::max_ (qk::VR_BURST_ROUNDS, F (OFS_RETURN) * qk::VR_BURST_ROUNDS);
 }
 
 // vr_enemyguns.qc:86
@@ -788,7 +788,7 @@ void VR_RifleLaser_Touch ()
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-	qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_STATIC);
 	// VR_Proj_Begin(QVR_PROJ_LASER, self.vr_laser_damage);
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_LASER, E (G->self)->vr_laser_damage);
 	// float bleed = FALSE;
@@ -1377,7 +1377,7 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 	{
 		// VR_SetBurst(xHand, min(VR_BURST_ROUNDS, VRGetWeaponClip(xHand)) - 1, time + VR_BURST_INTERVAL);
 		F (OFS_RETURN) = qc::VRGetWeaponClip (game::self (), xHand);
-		t3 = qbi::min_ (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, F (OFS_RETURN)) - 1.0f;
+		t3 = qbi::min_ (qk::VR_BURST_ROUNDS, F (OFS_RETURN)) - 1.0f;
 		qc::VR_SetBurst (game::self (), xHand, t3, G->time + 0.0799999982f);
 		// VR_BurstRound(xHand);
 		qc::VR_BurstRound (xHand);

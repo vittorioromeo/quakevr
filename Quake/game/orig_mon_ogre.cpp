@@ -239,7 +239,7 @@ void OgreGrenadeExplode ()
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// self.velocity = '0 0 0';
@@ -270,7 +270,7 @@ void OgreGrenadeTouch ()
 	if (E (G->other)->takedamage == qk::DAMAGE_AIM)
 	{
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 		// OgreGrenadeExplode();
 		qc::OgreGrenadeExplode ();
 		// return;
@@ -324,7 +324,7 @@ void OgreGrenadeAim (Ent self, Ent missile, glm::vec3 from)
 		}
 		else
 		{
-			if (!(G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+			if (!(G->enemy_range == qk::RANGE_FAR))
 			{
 				bi::bprint (qstr::assertion_failure_nl_ogregrenadeaim_at);
 			}
@@ -352,7 +352,7 @@ void OgreGrenadeAim (Ent self, Ent missile, glm::vec3 from)
 	else
 	{
 		v0 = E (missile)->velocity;
-		v0 = v0 * qc::AD_MonsterSpeed (600.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		v0 = v0 * qc::AD_MonsterSpeed (600.0f, qk::AD_PROJ_OGRE);
 		missile.set (&qfields::velocity, v0);
 		// missile.velocity_z = 200;
 		QSETF (missile, fld::velocity_z, 359192, 200.0f);
@@ -415,7 +415,7 @@ void OgreFireGrenade (Ent self)
 		if ((vol > 0.0f) && QF (t1))
 		{
 			// sound(self, CHAN_ITEM, "weapons/grenade.wav", vol, ATTN_NONE);
-			qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_grenade_wav, vol, qk::ATTN_NONE);
+			qc::sound (self, qk::CHAN_ITEM, qstr::weapons_grenade_wav, vol, qk::ATTN_NONE);
 		}
 		// else
 		// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
@@ -650,8 +650,7 @@ static void ogre_run1_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_IDLE_RUN, "ogre/ogidle2.wav"), 1, ATTN_IDLE);
-		I (OFS_RETURN) = qc::MG3_RocketOgre_Sound (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::ogre_ogidle2_wav)
-		                     .id ();
+		I (OFS_RETURN) = qc::MG3_RocketOgre_Sound (game::self (), qk::MG3_RO_IDLE_RUN, qstr::ogre_ogidle2_wav).id ();
 		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_IDLE);
 	}
 	// };
@@ -1183,7 +1182,7 @@ void monster_ogre_real (Ent self)
 		return;
 	}
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, self.wad);

@@ -17,9 +17,7 @@ struct qgv_vr_mg_world
 	float trace_startsolid; // 69
 	int _70[8];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _79[601];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

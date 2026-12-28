@@ -1078,7 +1078,7 @@ void VR_CrucialLiftTest_Run ()
 	// "the map's super shotgun taken");
 	qc::VR_Test_Check (float (QF (t0) && F (OFS_RETURN)), qstr::the_map_s_super_shotgun_taken);
 	// VR_Test_Check(lift.state == STATE_DOWN, sprintf("its pickup sent the lift down (state %g)", lift.state));
-	t0 = QI (E (lift)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = QI (E (lift)->state == qk::STATE_DOWN);
 	bi::sprintf (qstr::its_pickup_sent_the_lift_down, E (lift)->state);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	// entity w = spawn();

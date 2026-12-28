@@ -770,7 +770,7 @@ void ad_funcbreakable_use ()
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 		// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_x);
 		qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_y);
@@ -988,7 +988,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brksound == ad_BTYPE_GLASS) {
 	}
-	else if (self->ad_brksound == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (self->ad_brksound == qk::ad_BTYPE_GLASS)
 	{
 		// self.noise = ad_SOUND_BRK_GLASS;
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_GLASS));
@@ -1126,7 +1126,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkimpsound == ad_BTYPE_GLASS) {
 	}
-	else if (self->ad_brkimpsound == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (self->ad_brkimpsound == qk::ad_BTYPE_GLASS)
 	{
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_IMP_GLASS1;
 		if (QCPP_SEQ (self->noise1, qstr::empty))

@@ -240,7 +240,7 @@ void VR_STT4_Unhide (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT4_Unhide);
 	// p.movetype = MOVETYPE_WALK;
-	p.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	p.set (&qfields::movetype, qk::MOVETYPE_WALK);
 	// p.velocity = '0 0 0';
 	p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(p, stt2_phome);

@@ -20,9 +20,7 @@ struct qgv_ad_ad_targets
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23260];
+	int _68[23826];
 	game::Ent ad_newmis; // 23894
 	game::Ent ad_activator; // 23895
 	int _23896[156];

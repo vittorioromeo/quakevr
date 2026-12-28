@@ -327,7 +327,7 @@ void walkmonster_start (Ent self)
 	if (t0 && (!G->intermission_running))
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 		// WriteByte(MSG_ALL, 12);
 		qc::WriteByte (to::everyone (), 12.0f);
 		// WriteLong(MSG_ALL, total_monsters);
@@ -500,7 +500,7 @@ void flymonster_start (Ent self)
 	if (t0 && (!G->intermission_running))
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 		// WriteByte(MSG_ALL, 12);
 		qc::WriteByte (to::everyone (), 12.0f);
 		// WriteLong (MSG_ALL, total_monsters);
@@ -663,7 +663,7 @@ void swimmonster_start (Ent self)
 	if (t0 && (!G->intermission_running))
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 		// WriteByte(MSG_ALL, 12);
 		qc::WriteByte (to::everyone (), 12.0f);
 		// WriteLong (MSG_ALL, total_monsters);

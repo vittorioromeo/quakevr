@@ -518,7 +518,7 @@ void VR_AGST_Strike (Ent g_, float c)
 				g1 = bar - (side * 2.0f);
 				// VR_AGST_Blow(g0 + up * (step + 1.5), g1 + up * (step + 1.5), g0 + up * 1.5, g1 + up * 1.5, 2, up * -1, sp, TRUE, VR_MTHING_GUN);
 				v0 = g0 + (up * (step + 1.5f));
-				F (54559) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				F (54559) = qk::VR_MTHING_GUN;
 				QCALL (qc::VR_AGST_Blow, v0, g1 + (up * (step + 1.5f)), g0 + (up * 1.5f), g1 + (up * 1.5f), 2.0f, up * -1.0f, sp, 1.0f);
 				// VR_AG_WeaponStruck(g, w);
 				qc::VR_AG_WeaponStruck (g_, Ent (w));

@@ -12,9 +12,7 @@ struct qgv_ad_ad_client_advinfo
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[596];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23259];
+	int _37[23856];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898

@@ -170,7 +170,7 @@ float cu_WizardCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if (cu_enemy_range >= cu_RANGE_FAR)
-	if (G->cu_enemy_range >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->cu_enemy_range >= qk::RANGE_FAR)
 	{
 		// self.cu_attack_state = cu_AS_STRAIGHT;
 		self.set (&qfields::cu_attack_state, qk::AS_STRAIGHT);
@@ -566,7 +566,7 @@ void cu_monster_wizard_spawn ()
 	// self.classname = "monster_wizard";
 	game::self ().set (&qfields::classname, qstr::monster_wizard);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/wizard.mdl");
 	bi::setmodel (G->self, qstr::progs_wizard_mdl);
 	// setsize (self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);

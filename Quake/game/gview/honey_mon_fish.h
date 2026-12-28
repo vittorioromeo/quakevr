@@ -11,8 +11,6 @@ struct qgv_honey_mon_fish
 	game::Ent self; // 28
 	int _29[11];
 	float total_monsters; // 40
-	int _41[592];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 };
 
 #endif

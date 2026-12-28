@@ -559,7 +559,7 @@ void VR_ARK_HoldThink (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_HoldThink);
 	// if(ark_open && (ark_seen_at <= 0) && (time - ark_open_at > ARK_UNSEEN))
-	if ((G->ark_open && (G->ark_seen_at <= 0.0f)) && (G->time - G->ark_open_at) > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if ((G->ark_open && (G->ark_seen_at <= 0.0f)) && (G->time - G->ark_open_at) > qk::ARK_UNSEEN)
 	{
 		// VR_ARENA_PrintAll("ARENA - no perk panel to choose on: the offer is withdrawn\n");
 		qc::VR_ARENA_PrintAll (qstr::arena_no_perk_panel_to_choose);
@@ -969,7 +969,7 @@ float VR_ARK_Quartermaster (Ent p)
 	if ((float)((int)E (p)->items & (int)qk::IT_GRENADE_LAUNCHER) != 0.0f ||
 	    (float)((int)E (p)->items & (int)qk::IT_ROCKET_LAUNCHER) != 0.0f)
 	{
-		gave = gave + qc::VR_ARK_TopUp (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		gave = gave + qc::VR_ARK_TopUp (p, qk::AID_ROCKETS);
 	}
 	// if((p.items & IT_LIGHTNING) != 0) { gave = gave + VR_ARK_TopUp(p, AID_CELLS); }
 	if ((float)((int)E (p)->items & (int)qk::IT_LIGHTNING) != 0.0f)

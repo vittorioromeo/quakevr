@@ -391,7 +391,7 @@ void rotate_entity_think (Ent self)
 		t = t * self->count;
 		// else if(self.state == STATE_SLOWINGDOWN)
 	}
-	else if (self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (self->state == qk::STATE_SLOWINGDOWN)
 	{
 		// self.count = self.count - self.cnt * t;
 		t0 = self->count - (self->cnt * t);
@@ -443,7 +443,7 @@ void rotate_entity_use (Ent self)
 			// self.count = 1;
 			self.set (&qfields::count, 1.0f);
 			// self.state = STATE_SLOWINGDOWN;
-			self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::state, qk::STATE_SLOWINGDOWN);
 			// else
 			return;
 		}
@@ -487,7 +487,7 @@ void rotate_entity_use (Ent self)
 			return;
 		}
 		// self.state = STATE_SLOWINGDOWN;
-		self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::state, qk::STATE_SLOWINGDOWN);
 		// };
 		return;
 	}
@@ -1006,7 +1006,7 @@ void rotate_train_find (Ent self)
 	const FnFrame frame (fnum::rotate_train_find);
 	int targ;
 	// self.state = STATE_FIND;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_FIND);
 	// LinkRotateTargets();
 	qc::LinkRotateTargets (self);
 	// targ = find(world, targetname, self.path);
@@ -1175,7 +1175,7 @@ void func_rotate_train (Ent self)
 	// self.think1 = rotate_train_find;
 	self.set (&qfields::think1, game::Fn (fnum::rotate_train_find));
 	// self.state = STATE_FIND;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_FIND);
 	// self.duration = 1;        // 1 / duration
 	self.set (&qfields::duration, 1.0f);
 	// self.cnt = 0.1;           // start time

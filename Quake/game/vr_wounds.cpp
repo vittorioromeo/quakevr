@@ -345,19 +345,19 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 		else if (G->hit_kind == qk::QVR_HITKIND_BLEED)
 		{
 			// kind = QVR_WOUND_MELEE; // a stuck blade's bleeding: a blade's wound (his call 2026-11-01)
-			kind = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			kind = qk::QVR_WOUND_MELEE;
 			// else if(hit_kind == QVR_HITKIND_MELEE || hit_kind == QVR_HITKIND_HEADBUTT || hit_kind == QVR_HITKIND_BASH ||
 		}
 		else
 		{
 			t0 = (G->hit_kind == qk::QVR_HITKIND_MELEE) || (G->hit_kind == qk::QVR_HITKIND_HEADBUTT);
-			t0 = t0 || (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t0 = t0 || (G->hit_kind == qk::QVR_HITKIND_BASH);
 			// hit_kind == QVR_HITKIND_SHOVE)
 			t2 = G->hit_kind == qk::QVR_HITKIND_SHOVE;
 			if (t0 || t2)
 			{
 				// kind = QVR_WOUND_MELEE;
-				kind = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				kind = qk::QVR_WOUND_MELEE;
 				// extra = (c == QVR_HITCLASS_BLUNT); // a punch, a pommel, a gun, a brick in the fist
 				extra = c == qk::QVR_HITCLASS_BLUNT;
 				// if(hit_kind == QVR_HITKIND_MELEE && (attacker.flags & FL_CLIENT))
@@ -397,7 +397,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 				if (t0 || t2)
 				{
 					// kind = QVR_WOUND_MELEE;
-					kind = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					kind = qk::QVR_WOUND_MELEE;
 					// extra = (c == QVR_HITCLASS_BLUNT);
 					extra = c == qk::QVR_HITCLASS_BLUNT;
 					// if(c == QVR_HITCLASS_BLADE && (attacker.flags & FL_CLIENT))
@@ -434,7 +434,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 						else if ((float)((int)E (inflictor)->flags & (int)40.0f) != 0.0f)
 						{
 							// kind = QVR_WOUND_MELEE; // a monster's claw, bite or blade (the shambler's lightning: from afar)
-							kind = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+							kind = qk::QVR_WOUND_MELEE;
 							// if(VR_IsShambler(inflictor) && vlen(inflictor.origin - targ.origin) > 120)
 							t0 = qc::VR_IsShambler (inflictor);
 							t2 = t0 != 0.0f;
@@ -524,7 +524,7 @@ void VR_Wound_Slam (Ent targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float 
 	// woundevent(targ, xAt, normalize(xDir), QVR_WOUND_MELEE + VR_Wound_CleanFlag(targ), min(255, xTake),
 	v0 = qbi::normalize (xDir);
 	F (OFS_RETURN) = qc::VR_Wound_CleanFlag (targ);
-	t0 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ + F (OFS_RETURN);
+	t0 = qk::QVR_WOUND_MELEE + F (OFS_RETURN);
 	// 1 + (xHand ? QVR_WOUND_MELEE_BLUNT : 0));
 	t2 = qbi::min_ (255.0f, xTake);
 	if (xHand != 0.0f)

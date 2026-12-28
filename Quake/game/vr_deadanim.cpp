@@ -182,7 +182,7 @@ void VR_DeadAnim_Warn (Ent e, game::Str xWhat)
 	// e.vr_da_warned = e.vr_da_warned + 1;
 	QSETF (e, fld::vr_da_warned, 639350, E (e)->vr_da_warned + 1.0f);
 	// if(e.vr_da_warned > VR_DA_WARN_MOST)
-	if (E (e)->vr_da_warned > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (e)->vr_da_warned > qk::VR_DA_WARN_MOST)
 	{
 		// return;
 		QCPP_LEAVE ();
@@ -282,7 +282,7 @@ void VR_DeadAnim_Frame ()
 				t0 = E (e)->frame != t1;
 				if (QI (t0))
 				{
-					t1 = G->time > (E (e)->vr_da_dead + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					t1 = G->time > (E (e)->vr_da_dead + qk::VR_DA_SETTLE);
 				}
 				if (t0 && t1)
 				{

@@ -765,7 +765,7 @@ void ad_SUB_AttackFinished (Ent self, float ad_normal)
 	// self.cnt = 0;   // reset checkfire counter
 	self.set (&qfields::cnt, 0.0f);
 	// if (ad_skill == ad_SKILL_NIGHTMARE && self.enemy.ad_bossflag == ad_FALSE) {
-	t0 = QI (G->ad_skill == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = QI (G->ad_skill == qk::ad_SKILL_NIGHTMARE);
 	if (t0)
 	{
 		t1 = QI (E (self->enemy)->ad_bossflag == 0.0f);
@@ -802,7 +802,7 @@ void ad_SUB_CheckRefire (Ent self, game::Fn ad_thinkst)
 	const FnFrame frame (fnum::ad_SUB_CheckRefire);
 	float t0;
 	// if (ad_skill != ad_SKILL_NIGHTMARE) return;
-	if (G->ad_skill != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->ad_skill != qk::ad_SKILL_NIGHTMARE)
 	{
 		return;
 	}

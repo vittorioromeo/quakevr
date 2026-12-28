@@ -14,9 +14,7 @@ struct qgv_honey_mon_ogre
 	float time; // 31
 	int _32[8];
 	float total_monsters; // 40
-	int _41[592];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2154];
+	int _41[2747];
 	float cvarh_vr_honey_context; // 2788
 };
 

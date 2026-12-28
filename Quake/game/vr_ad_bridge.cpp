@@ -333,7 +333,7 @@ float AD_BreakKind (Ent e)
 	// float s = e.style;
 	s = E (e)->style;
 	// if(s == ad_BTYPE_GLASS || s == ad_BTYPE_CERAMIC)
-	if ((s == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (s == qk::ad_BTYPE_CERAMIC))
+	if ((s == qk::ad_BTYPE_GLASS) || (s == qk::ad_BTYPE_CERAMIC))
 	{
 		// return VR_PROPK_GLASS;
 		return qk::VR_PROPK_GLASS;
@@ -349,7 +349,7 @@ float AD_BreakKind (Ent e)
 	if (t0 || (s == qk::ad_BTYPE_CUSTOM))
 	{
 		// return VR_PROPK_WOOD;
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::VR_PROPK_WOOD;
 	}
 	// return VR_PROPK_STONE; // (rock, brick)
 	return qk::VR_PROPK_STONE;
@@ -2166,7 +2166,7 @@ float AD_MonsterSpeed (float idSpeed, float kind)
 		return qk::ad_SPEED_WIZSPIKE + (s * qk::ad_SPEED_WIZSKILL);
 	}
 	// if(kind == AD_PROJ_OGRE) return ad_SPEED_MONGRENADE + s * ad_SPEED_MONGLSKILL;
-	if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (kind == qk::AD_PROJ_OGRE)
 	{
 		return qk::ad_SPEED_MONGRENADE + (s * qk::ad_SPEED_MONGLSKILL);
 	}
@@ -4284,7 +4284,7 @@ Str AD_AmmoModel (float ammo, float big, Str fallback)
 		chosen = ternary_77504;
 		// else if(ammo == AID_ROCKETS) chosen = big ? "progs/ammo_rockets1.mdl" : "progs/ammo_rockets0.mdl";
 	}
-	else if (ammo == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (ammo == qk::AID_ROCKETS)
 	{
 		if (big != 0.0f)
 		{

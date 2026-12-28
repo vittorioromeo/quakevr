@@ -421,7 +421,7 @@ void AD_ProjHitTest (float, Ent p)
 	// g.frame = 0;
 	Ent (g_).set (&qfields::frame, 0.0f);
 	// g.solid = SOLID_SLIDEBOX;
-	Ent (g_).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (g_).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// g.movetype = MOVETYPE_STEP;
 	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// g.takedamage = DAMAGE_AIM;

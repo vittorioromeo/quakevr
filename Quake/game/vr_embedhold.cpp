@@ -1041,7 +1041,7 @@ void VR_Embed_TakeHand (Ent e, Ent xPlayer, float xHand)
 	}
 	qc::VR_Embed_SetG0 (e, xPlayer, xHand);
 	// float st = VR_EMBED_ST_RELEASE;
-	st = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	st = qk::VR_EMBED_ST_RELEASE;
 	// if(!VR_HandGrabUtil_IsHandGrabbing(xPlayer, xHand) || clientpref(xPlayer, cvarh_vr_weapon_grip_mode) == 1 || vr_grip_sticky_test)
 	t1 = QI ((float)((int)E (xPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING));
 	t0 = !(((!(!QF (t1))) * (xHand != qk::cVR_OffHand)) +
@@ -1418,7 +1418,7 @@ float VR_Embed_HandOpen (Ent e, Ent p, float xHand)
 	// float next = st;
 	next = st;
 	// if(st == VR_EMBED_ST_RELEASE)
-	if (st == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (st == qk::VR_EMBED_ST_RELEASE)
 	{
 		// return !grabbing;
 		return !grabbing;

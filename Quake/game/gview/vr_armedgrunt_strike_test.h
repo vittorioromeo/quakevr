@@ -12,9 +12,7 @@ struct qgv_vr_armedgrunt_strike_test
 	float time; // 31
 	int _32[62];
 	float vr_hand_time_scale; // 94
-	int _95[538];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[900];
+	int _95[1439];
 	float cvarh_vr_agarmor_rule; // 1534
 	int _1535[105];
 	float cvarh_vr_agrunt_parry; // 1640

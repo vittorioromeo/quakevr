@@ -103,7 +103,7 @@ void cu_sound_setup (Ent self, float cu_vol)
 	if (!QI (self->distance))
 	{
 		// self.distance = cu_ATTN_STATIC;
-		self.set (&qfields::distance, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::distance, qk::ATTN_STATIC);
 		// else if (self.distance == 1) self.distance = cu_ATTN_IDLE;
 	}
 	else

@@ -17,9 +17,7 @@ struct qgv_rogue_timemach
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[20135];
+	int _68[20701];
 	float cutscene_running; // 20769
 	int _20770[217];
 	game::Ent theMachine; // 20987

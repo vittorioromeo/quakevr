@@ -16,9 +16,7 @@ struct qgv_honey_items
 	float force_retouch; // 33
 	int _34[7];
 	float found_secrets; // 41
-	int _42[591];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _42[638];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

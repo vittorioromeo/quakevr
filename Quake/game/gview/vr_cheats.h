@@ -16,9 +16,7 @@ struct qgv_vr_cheats
 	float deathmatch; // 35
 	int _36[23];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _62[618];
 	game::Str string_null; // 680
 	int _681[1377];
 	float cvarh_vr_cheat_ammo; // 2058

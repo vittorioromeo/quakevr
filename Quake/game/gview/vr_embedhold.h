@@ -22,9 +22,7 @@ struct qgv_vr_embedhold
 	float trace_fraction; // 70
 	int _71[23];
 	float vr_hand_time_scale; // 94
-	int _95[538];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _95[585];
 	game::Str string_null; // 680
 	int _681[244];
 	float vr_grip_sticky_test; // 925

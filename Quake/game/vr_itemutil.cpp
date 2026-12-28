@@ -147,7 +147,7 @@ float VR_ItemUtil_EntHasItem (Ent xEnt, float xItemId)
 		return !(!(float)((int)E (xEnt)->hipnotic_items & (int)itemFlag));
 	}
 	// if(itemCategory == IID_CATEGORY_ROGUE_ITEMS)
-	if (itemCategory == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (itemCategory == qk::IID_CATEGORY_ROGUE_ITEMS)
 	{
 		// return VRHasBit(xEnt.rogue_items, itemFlag);
 		return !(!(float)((int)E (xEnt)->rogue_items & (int)itemFlag));
@@ -195,7 +195,7 @@ void VR_ItemUtil_EntSetItem (Ent xEnt, float xItemId, float xOwned)
 		return;
 	}
 	// if(itemCategory == IID_CATEGORY_ROGUE_ITEMS)
-	if (itemCategory == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (itemCategory == qk::IID_CATEGORY_ROGUE_ITEMS)
 	{
 		// xEnt.rogue_items = VRSetBit(xEnt.rogue_items, itemFlag, xOwned);
 		xEnt.set (&qfields::rogue_items, qc::VRSetBit (E (xEnt)->rogue_items, itemFlag, xOwned));

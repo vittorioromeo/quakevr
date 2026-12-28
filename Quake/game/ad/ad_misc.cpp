@@ -236,7 +236,7 @@ static void ad_misc_ebox_0_act (Ent self)
 		t0 = self->lefty + (self->ad_skin_override * 2.0f);
 		self.set (&qfields::skin, t0);
 		// self.nextthink = time + ad_MODEL_ANIM_SPEED;
-		self.set (&qfields::nextthink, G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::nextthink, G->time + qk::ad_MODEL_ANIM_SPEED);
 	}
 	// };
 }
@@ -705,7 +705,7 @@ void ad_misc_lavaball_touch ()
 		if (QF (t0) && t1)
 		{
 			// sound (other, ad_CHAN_ITEM, ad_SOUND_ARTLSHIELD3, 0.5, ad_ATTN_NORM);
-			qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (G->ad_SOUND_ARTLSHIELD3), 0.5f, qk::ATTN_NORM);
+			qc::sound (G->other, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTLSHIELD3), 0.5f, qk::ATTN_NORM);
 			// else ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 		}
 		else
@@ -1578,17 +1578,17 @@ void ad_misc_drip_touch (Ent self)
 		// if (self.lip < 1) sound (self, ad_CHAN_AUTO, self.noise1, 1, ad_ATTN_STATIC);
 		if (self->lip < 1.0f)
 		{
-			qc::sound (self, qk::CHAN_AUTO, self->noise1, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (self, qk::CHAN_AUTO, self->noise1, 1.0f, qk::ATTN_STATIC);
 			// else if (self.lip < 2) sound (self, ad_CHAN_AUTO, self.noise2, 1, ad_ATTN_STATIC);
 		}
 		else if (self->lip < 2.0f)
 		{
-			qc::sound (self, qk::CHAN_AUTO, self->noise2, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (self, qk::CHAN_AUTO, self->noise2, 1.0f, qk::ATTN_STATIC);
 			// else sound (self, ad_CHAN_AUTO, self.noise3, 1, ad_ATTN_STATIC);
 		}
 		else
 		{
-			qc::sound (self, qk::CHAN_AUTO, self->noise3, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (self, qk::CHAN_AUTO, self->noise3, 1.0f, qk::ATTN_STATIC);
 			// particle (self.origin+'0 0 1', '0 0 0.5', self.aflag+random()*4, 5+random()*5);
 		}
 	}
@@ -2397,11 +2397,11 @@ void ad_misc_spark ()
 	t0 = QI (E (G->self)->distance < 0.100000001f);
 	if (!t0)
 	{
-		t1 = E (G->self)->distance > G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t1 = E (G->self)->distance > qk::ATTN_STATIC;
 	}
 	if (QF (t0) || t1)
 	{
-		game::self ().set (&qfields::distance, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::distance, qk::ATTN_STATIC);
 	}
 	// if (self.volume < 0.1 || self.volume > 1) self.volume = 1;
 	t0 = QI (E (G->self)->volume < 0.100000001f);
@@ -3688,7 +3688,7 @@ void ad_misc_builtineffects_fire (Ent self)
 			}
 			else
 			{
-				t0 = self->count == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				t0 = self->count == TE_EXPLOSION;
 				if (!QI (t0))
 				{
 					t1 = self->count == TE_TAREXPLOSION;

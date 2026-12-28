@@ -341,7 +341,7 @@ void monster_demon1 (Ent self)
 		return;
 	}
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/demon.mdl");
@@ -362,7 +362,7 @@ float CheckDemonMelee (Ent self)
 	if (G->enemy_range == qk::RANGE_MELEE && !qc::VR_NAV_MeleeOff (self))
 	{
 		// self.attack_state = AS_MELEE;
-		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::attack_state, qk::AS_MELEE);
 		// return TRUE;
 		return 1.0f;
 	}
@@ -433,7 +433,7 @@ float DemonCheckAttack (Ent self)
 	if (QI (t0))
 	{
 		// self.attack_state = AS_MELEE;
-		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::attack_state, qk::AS_MELEE);
 		// return TRUE;
 		return 1.0f;
 	}

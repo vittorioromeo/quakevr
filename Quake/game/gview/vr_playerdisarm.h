@@ -24,9 +24,7 @@ struct qgv_vr_playerdisarm
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[966];
+	int _79[1521];
 	float cvarh_vr_agrunt_disarm_damage; // 1600
 	int _1601[143];
 	float cvarh_vr_agrunt_shotdisarm_damage; // 1744

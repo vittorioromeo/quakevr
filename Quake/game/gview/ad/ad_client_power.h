@@ -9,9 +9,7 @@ struct qgv_ad_ad_client_power
 {
 	int _0[31];
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23360];
+	int _32[23962];
 	float ad_modelindex_eyes; // 23994
 	float ad_modelindex_player; // 23995
 	float ad_intermission_running; // 23996

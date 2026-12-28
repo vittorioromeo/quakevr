@@ -565,7 +565,7 @@ float VR_AGPar_Parried (Ent g_, Ent by, float h, float damage)
 	if ((float)((int)E (by)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// VR_AG_DisarmTry(g, by, VR_AG_TRY_PARRIED); // (your try at its weapon: it turns on you)
-		qc::VR_AG_DisarmTry (g_, by, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::VR_AG_DisarmTry (g_, by, qk::VR_AG_TRY_PARRIED);
 		// if(h == cVR_OffHand) { by.vr_ag_knock_off = time; } else { by.vr_ag_knock_at = time; }
 		if (h == qk::cVR_OffHand)
 		{
@@ -1474,7 +1474,7 @@ float VR_AG_BladeMet (Ent g_, Ent p, Ent pl, float h, glm::vec3 x, float off)
 	}
 	qc::VR_AG_BladeContact (g_, p, pl, h, x, swing, off);
 	// return VR_AG_STRIKE_BLADE;
-	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qk::VR_AG_STRIKE_BLADE;
 }
 
 // vr_armedgrunt_parry.qc:630
@@ -2085,7 +2085,7 @@ float VR_AGPar_Blow (Ent targ, Ent inflictor, Ent attacker, float damage)
 			return qc::VR_AGPar_Parried (targ, attacker, h, damage);
 		}
 		// if(strike == VR_AG_STRIKE_BLADE)
-		if (strike == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (strike == qk::VR_AG_STRIKE_BLADE)
 		{
 			// vr_agbc_stopped = TRUE;
 			G->vr_agbc_stopped = 1.0f;
@@ -2320,7 +2320,7 @@ float VR_AG_StrikeFrame (Ent g_, Ent p)
 						return 1.0f;
 					}
 					// if(r == VR_AG_STRIKE_BLADE)
-					if (r == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+					if (r == qk::VR_AG_STRIKE_BLADE)
 					{
 						// continue; // (stopped on its blade)
 						// if(r == VR_AG_STRIKE_PARRY)

@@ -118,7 +118,7 @@ void dn_and_wait_go_down (Ent self)
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// SUB_CalcMove (self.pos2, self.speed, dn_and_wait_hit_bottom);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, G->dn_and_wait_hit_bottom);
 	// };
@@ -156,7 +156,7 @@ void dn_and_wait_crush ()
 		return;
 	}
 	// else if(self.state == STATE_DOWN)
-	if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->state == qk::STATE_DOWN)
 	{
 		// dn_and_wait_go_up ();
 		qc::dn_and_wait_go_up (game::self ());
@@ -216,7 +216,7 @@ void toggle_go_down (Ent self)
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// SUB_CalcMove (self.pos2, self.speed, toggle_hit_bottom);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::toggle_hit_bottom));
 	// };
@@ -254,7 +254,7 @@ void toggle_crush ()
 		return;
 	}
 	// else if(self.state == STATE_DOWN)
-	if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->state == qk::STATE_DOWN)
 	{
 		// toggle_go_up ();
 		qc::toggle_go_up (game::self ());
@@ -561,7 +561,7 @@ void plat2_go_down (Ent self)
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// SUB_CalcMove (self.pos2, self.speed, plat2_hit_bottom);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::plat2_hit_bottom));
 	// };
@@ -714,7 +714,7 @@ void plat2_center_touch ()
 	if (E (G->self)->state == qk::STATE_TOP)
 	{
 		// self.plat2GoTo = STATE_DOWN;
-		game::self ().set (&qfields::plat2GoTo, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::plat2GoTo, qk::STATE_DOWN);
 	}
 	// };
 }
@@ -737,7 +737,7 @@ void plat2_crush ()
 		return;
 	}
 	// else if(self.state == STATE_DOWN)
-	if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->self)->state == qk::STATE_DOWN)
 	{
 		// plat2_go_up ();
 		qc::plat2_go_up (game::self ());

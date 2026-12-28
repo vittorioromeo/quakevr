@@ -648,7 +648,7 @@ void ad_emit_particle (Ent self)
 			bi::setorigin (G->ad_part, E (G->ad_part)->origin + self->ad_part_ofs);
 			// else if (self.ad_part_veltype == ad_PARTICLE_ORIGIN_SPIRAL) {
 		}
-		else if (self->ad_part_veltype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (self->ad_part_veltype == qk::ad_PARTICLE_ORIGIN_SPIRAL)
 		{
 			// ad_angle_vec = '0 0 0';
 			ad_angle_vec = glm::vec3 (0.0f, 0.0f, 0.0f);

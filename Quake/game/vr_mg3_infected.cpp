@@ -861,7 +861,7 @@ void MG3_Infected_Turn (Ent attacker)
 	// self.avelocity = '0 0 0';
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.solid = SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.takedamage = DAMAGE_AIM;
@@ -1094,7 +1094,7 @@ float MG3_HKnight_TestRise (Ent self)
 	const FnFrame frame (fnum::MG3_HKnight_TestRise);
 	int t0;
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// if(!walkmove(0, 0))
 	t0 = QI (bi::walkmove (0.0f, 0.0f));
 	if (!t0)

@@ -18,9 +18,7 @@ struct qgv_ai
 	glm::vec3 v_forward; // 59
 	int _62[8];
 	float trace_fraction; // 70
-	int _71[562];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[44];
+	int _71[607];
 	float movedist; // 678
 	int _679[1];
 	game::Str string_null; // 680

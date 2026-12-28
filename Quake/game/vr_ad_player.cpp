@@ -285,7 +285,7 @@ float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 	}
 	// if(isVRMelee || hit_kind == QVR_HITKIND_MELEE || hit_kind == QVR_HITKIND_HEADBUTT || hit_kind == QVR_HITKIND_BASH ||
 	t0 = (isVRMelee || (G->hit_kind == qk::QVR_HITKIND_MELEE)) || (G->hit_kind == qk::QVR_HITKIND_HEADBUTT);
-	t0 = t0 || (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 || (G->hit_kind == qk::QVR_HITKIND_BASH);
 	// hit_kind == QVR_HITKIND_SHOVE || hit_kind == QVR_HITKIND_BLEED)
 	t0 = t0 || (G->hit_kind == qk::QVR_HITKIND_SHOVE);
 	if (t0 || (G->hit_kind == qk::QVR_HITKIND_BLEED))
@@ -309,7 +309,7 @@ float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 	if (G->hit_kind == qk::QVR_HITKIND_SPLASH)
 	{
 		// return AD_AMMO_ROCKETS;
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::AD_AMMO_ROCKETS;
 	}
 	// string c = inflictor.classname;
 	c = E (inflictor)->classname.id ();
@@ -332,7 +332,7 @@ float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 	if (t0 || QCPP_SEQ (c, qstr::ogre_missile))
 	{
 		// return AD_AMMO_ROCKETS;
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::AD_AMMO_ROCKETS;
 	}
 	// if(c == "plasma" || c == "laser" || c == "hiplaser" || c == "rifle_laser" || c == "enforcer_laser")
 	t0 = QCPP_SEQ (c, qstr::plasma) || QCPP_SEQ (c, qstr::laser);
@@ -437,7 +437,7 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 		}
 		else
 		{
-			if (ammo == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			if (ammo == qk::AD_AMMO_ROCKETS)
 			{
 				ternary_77508 = E (targ)->ad_resist_rockets;
 			}
@@ -508,7 +508,7 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 			qc::ad_Resist_Nails (targ, at);
 			// else if(ammo == AD_AMMO_ROCKETS) ad_Resist_Rockets(targ, at);
 		}
-		else if (ammo == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (ammo == qk::AD_AMMO_ROCKETS)
 		{
 			qc::ad_Resist_Rockets (targ, at);
 			// else ad_Resist_Lightning(targ, at);

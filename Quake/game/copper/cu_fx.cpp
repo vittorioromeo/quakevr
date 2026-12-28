@@ -203,7 +203,7 @@ void cu_BecomeBlast (Ent self, float cu_blasttype)
 	}
 	else
 	{
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 		// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
 	}
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
@@ -2671,7 +2671,7 @@ void cu_target_fade_down (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_down);
 	// self.state = cu_STATE_DOWN;
-	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::STATE_DOWN);
 	// cu_target_fade_to(self.alpha, self.speed2, cu_target_fade_hold_bottom);
 	qc::cu_target_fade_to (self, self->alpha, self->speed2, game::Fn (fnum::cu_target_fade_hold_bottom));
 	// }
@@ -2734,7 +2734,7 @@ void cu_target_fade_hold ()
 		return;
 	}
 	// else if (self.state == cu_STATE_DOWN)
-	if (self->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (self->state == qk::STATE_DOWN)
 	{
 		// self.state = cu_STATE_UP;
 		self.set (&qfields::state, qk::STATE_UP);

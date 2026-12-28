@@ -197,7 +197,7 @@ float VR_Deflect_SwingWhy (Ent b)
 				if (v < need)
 				{
 					// why = VR_BAT_WHY_RUN;
-					why = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					why = qk::VR_BAT_WHY_RUN;
 					// else if(VR_Melee_Wiggled(b))
 				}
 				else
@@ -261,7 +261,7 @@ game::Str VR_Deflect_WhyName (Ent b)
 		return bi::sprintf (qstr::the_hand_itself_too_slow_a, E (b)->bat_why_v, E (b)->bat_why_need);
 	}
 	// if(w == VR_BAT_WHY_RUN)    { return sprintf("from too near, %.2f m of %.2f", b.bat_why_v, b.bat_why_need); }
-	if (w == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (w == qk::VR_BAT_WHY_RUN)
 	{
 		return bi::sprintf (qstr::from_too_near_2f_m_of, E (b)->bat_why_v, E (b)->bat_why_need);
 	}

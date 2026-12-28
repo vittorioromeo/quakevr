@@ -514,7 +514,7 @@ void AD_ShotsTest (float request, Ent p)
 		// g.frame = 0;
 		Ent (g_).set (&qfields::frame, 0.0f);
 		// g.solid = SOLID_SLIDEBOX;
-		Ent (g_).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (g_).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// g.movetype = MOVETYPE_STEP;
 		Ent (g_).set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// g.think = SUB_Null;
@@ -924,7 +924,7 @@ void AD_PelletMatTest (Ent p)
 	                        (float)((int)(float)((int)E (G->adpellets_grunt)->flags | (int)qk::FL_MONSTER) |
 	                                (int)qk::FL_ONGROUND));
 	// adpellets_grunt.solid = SOLID_SLIDEBOX;
-	G->adpellets_grunt.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	G->adpellets_grunt.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// adpellets_grunt.movetype = MOVETYPE_STEP;
 	G->adpellets_grunt.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// adpellets_grunt.think = SUB_Null;

@@ -25,9 +25,7 @@ struct qgv_frikbot_bot_fight
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1324];
+	int _79[1879];
 	float cvarh_vr_bot_aim_error; // 1958
 	float cvarh_vr_bot_dual_wield; // 1959
 	int _1960[5];

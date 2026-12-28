@@ -709,7 +709,7 @@ float VR_FSW_MeleeKind (float c)
 	// if(c == 8) return VR_ADMELEE_ZKNIGHT;
 	if (c == 8.0f)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::VR_ADMELEE_ZKNIGHT;
 	}
 	// if(c == 9) return VR_ADMELEE_DGUARD;
 	if (c == 9.0f)

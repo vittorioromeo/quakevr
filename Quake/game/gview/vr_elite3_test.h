@@ -12,9 +12,7 @@ struct qgv_vr_elite3_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1682];
+	int _62[2254];
 	float cvarh_vr_elite_getup; // 2316
 	int _2317[6];
 	float cvarh_vr_elite_recover; // 2323

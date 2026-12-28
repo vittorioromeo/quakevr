@@ -10,9 +10,7 @@ struct qgv_vr_arena_director
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1260];
+	int _32[1862];
 	float cvarh_vr_arena_alive_cap; // 1894
 	int _1895[11];
 	float cvarh_vr_arena_director; // 1906

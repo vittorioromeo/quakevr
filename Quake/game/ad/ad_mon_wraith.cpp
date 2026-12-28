@@ -665,7 +665,7 @@ void ad_wraith_debuff_trail ()
 	// ad_tent.frame = 6;      // Start really large
 	Ent (ad_tent).set (&qfields::frame, 6.0f);
 	// ad_tent.skin = ad_BALL_DEBUFF_COL2;
-	Ent (ad_tent).set (&qfields::skin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (ad_tent).set (&qfields::skin, qk::ad_BALL_DEBUFF_COL2);
 	// ad_tent.think = ad_wraith_debuff_shrink; // Animate manually
 	Ent (ad_tent).set (&qfields::think, game::Fn (fnum::ad_wraith_debuff_shrink));
 	// ad_tent.nextthink = time + 0.1;
@@ -673,7 +673,7 @@ void ad_wraith_debuff_trail ()
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION); // hard coded explosion
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_finaldest_x);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->ad_finaldest.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_finaldest_y);
@@ -709,7 +709,7 @@ void ad_wraith_debuffball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, glm::v
 		// ad_handent.solid = ad_SOLID_NOT;
 		ad_handent.set (&qfields::solid, 0.0f);
 		// ad_handent.skin = ad_BALL_DEBUFF_COL1;
-		ad_handent.set (&qfields::skin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		ad_handent.set (&qfields::skin, qk::ad_BALL_DEBUFF_COL1);
 	}
 	// ad_org = self.origin + v_forward*ad_orgofs_x + ad_orgside*ad_orgofs_y + v_up*ad_orgofs_z;
 	v0 = self->origin + (G->v_forward * ad_orgofs.x);

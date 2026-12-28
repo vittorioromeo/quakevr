@@ -14,9 +14,7 @@ struct qgv_rogue_ending
 	float coop; // 36
 	int _37[22];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _62[618];
 	game::Str string_null; // 680
 	int _681[10994];
 	float intermission_running; // 11675

@@ -488,8 +488,7 @@ void VR_STT6_Frame ()
 	if (G->stt6_stage == 3.0f)
 	{
 		// if(stt6_plat.state != STATE_DOWN || stt6_plat.origin_z > stt6_plat.pos1_z - 24)
-		if (E (G->stt6_plat)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_ ||
-		    E (G->stt6_plat)->origin.z > (E (G->stt6_plat)->pos1.z - 24.0f))
+		if (E (G->stt6_plat)->state != qk::STATE_DOWN || E (G->stt6_plat)->origin.z > (E (G->stt6_plat)->pos1.z - 24.0f))
 		{
 			// if(t > 15) { VR_STT6_Fail("timed out: never came down"); VR_STT6_NextLift(); }
 			if (t > 15.0f)
@@ -513,7 +512,7 @@ void VR_STT6_Frame ()
 	if (G->stt6_stage == 4.0f)
 	{
 		// if(stt6_plat.state == STATE_DOWN)
-		if (E (G->stt6_plat)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (E (G->stt6_plat)->state == qk::STATE_DOWN)
 		{
 			// if(t > 15) { VR_STT6_Fail("timed out: never at its bottom"); VR_STT6_NextLift(); }
 			if (t > 15.0f)

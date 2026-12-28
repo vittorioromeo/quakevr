@@ -478,7 +478,7 @@ float cu_fish_check_attack ()
 	t2 = QF (t1) != 0.0f;
 	if (!QI (t2))
 	{
-		t2 = E (E (G->self)->enemy)->deadflag == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t2 = E (E (G->self)->enemy)->deadflag == qk::cu_DEAD_SPECTATING;
 	}
 	if (QF (t1) || t2)
 	{
@@ -489,7 +489,7 @@ float cu_fish_check_attack ()
 	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_EMPTY)
 	{
 		// if (self.enemy.waterlevel >= cu_WL_EYES) return cu_FALSE; // enemy is in a liquid and i'm not
-		if (!(E (E (G->self)->enemy)->waterlevel >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+		if (!(E (E (G->self)->enemy)->waterlevel >= qk::cu_WL_EYES))
 			goto s825080;
 		return 0.0f;
 	}
@@ -529,7 +529,7 @@ void cu_monster_fish_spawn ()
 	// self.classname = "monster_fish";
 	game::self ().set (&qfields::classname, qstr::monster_fish);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/fish.mdl");
 	bi::setmodel (G->self, qstr::progs_fish_mdl);
 	// setsize (self, '-16 -16 -16', '16 16 16');

@@ -18,9 +18,7 @@ struct qgv_orig_mon_ogre
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[811];
+	int _68[1377];
 	float cvarh_skill; // 1445
 	int _1446[1456];
 	float cvarh_vr_knockdown_chance_ogre; // 2902

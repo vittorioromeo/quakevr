@@ -125,7 +125,7 @@ glm::vec3 VR_RK_Spot ()
 	float s, col, t0;
 	glm::vec3 v0;
 	// float s = rk_case * RK_TRIALS + rk_trial;
-	s = (G->rk_case * G->QVR_HS_LEFT_SHOULDER_HOLSTER_) + G->rk_trial;
+	s = (G->rk_case * qk::RK_TRIALS) + G->rk_trial;
 	// float col = s - 8 * floor(s / 8);
 	t0 = 8.0f * qbi::floor (s / 8.0f);
 	col = s - t0;
@@ -206,7 +206,7 @@ void VR_RK_Frame ()
 			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// float n = RK_TRIALS;
-			n = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			n = qk::RK_TRIALS;
 			// VR_AGT_Check(sprintf("%s: stands (%g of %g down, %g staggered)", VR_RK_Name(0), rk_downs[0], n, rk_staggers[0]),
 			I (OFS_RETURN) = qc::VR_RK_Name (0.0f).id ();
 			bi::sprintf (qstr::s_stands_g_of_g_down, F (OFS_RETURN), G->rk_downs[0], n, G->rk_staggers[0]);
@@ -617,7 +617,7 @@ void VR_RK_Frame ()
 	// rk_trial = rk_trial + 1;
 	G->rk_trial = G->rk_trial + 1.0f;
 	// if(rk_trial >= RK_TRIALS)
-	if (G->rk_trial >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->rk_trial >= qk::RK_TRIALS)
 	{
 		// rk_trial = 0;
 		G->rk_trial = 0.0f;

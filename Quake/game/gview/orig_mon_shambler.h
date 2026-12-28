@@ -18,9 +18,7 @@ struct qgv_orig_mon_shambler
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _68[617];
 	float skill; // 685
 	int _686[2217];
 	float cvarh_vr_knockdown_chance_shambler; // 2903

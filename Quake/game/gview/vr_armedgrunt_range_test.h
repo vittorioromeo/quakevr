@@ -14,9 +14,7 @@ struct qgv_vr_armedgrunt_range_test
 	float trace_startsolid; // 69
 	int _70[8];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[807];
+	int _79[1362];
 	float cvarh_scratch1; // 1441
 	float cvarh_scratch2; // 1442
 	int _1443[119];

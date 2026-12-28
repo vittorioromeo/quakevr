@@ -14,9 +14,7 @@ struct qgv_vr_mg3_demodog
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _62[623];
 	float skill; // 685
 	int _686[21572];
 	int MG3_DEMODOG_MDL_; // 22258

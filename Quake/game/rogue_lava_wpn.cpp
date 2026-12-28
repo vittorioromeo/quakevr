@@ -134,7 +134,7 @@ void W_FireSuperLavaSpikes (Ent self, float xHand)
 	// newmis.touch = superlavaspike_touch;
 	Ent (newmis).set (&qfields::touch, game::Fn (fnum::superlavaspike_touch));
 	// newmis.vr_shot_push_kind = QVR_SHOTPUSH_SUPERNAIL;
-	Ent (newmis).set (&qfields::vr_shot_push_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (newmis).set (&qfields::vr_shot_push_kind, qk::QVR_SHOTPUSH_SUPERNAIL);
 	// setmodel(newmis, "progs/lspike.mdl");
 	bi::setmodel (Ent (newmis), qstr::progs_lspike_mdl);
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);

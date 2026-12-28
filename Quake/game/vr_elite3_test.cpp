@@ -377,10 +377,10 @@ void VR_E3_Over ()
 		             want,
 		             G->e3_n[0],
 		             G->e3_n[1],
-		             G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		             qk::E3_TRIALS);
 		t1 = F (OFS_RETURN);
-		t2 = G->e3_n[1] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-		t0 = (G->e3_n[0] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && t2;
+		t2 = G->e3_n[1] == qk::E3_TRIALS;
+		t0 = (G->e3_n[0] == qk::E3_TRIALS) && t2;
 		if (QI (t0))
 		{
 			t2 = G->e3_sum[1] < (G->e3_sum[0] * qk::E3_STAGGER_MOST);
@@ -407,8 +407,8 @@ void VR_E3_Over ()
 	bi::sprintf (qstr::elite3_knocked_down_its_get_up, G->e3_risesum[0], G->e3_risesum[1], ternary_77504, want);
 	// e3_n[0] == E3_TRIALS && e3_n[1] == E3_TRIALS && fabs(e3_risesum[1] - e3_risesum[0] * want) < 0.12);
 	t1 = F (OFS_RETURN);
-	t2 = G->e3_n[1] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	t0 = (G->e3_n[0] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && t2;
+	t2 = G->e3_n[1] == qk::E3_TRIALS;
+	t0 = (G->e3_n[0] == qk::E3_TRIALS) && t2;
 	if (QI (t0))
 	{
 		t2 = qbi::fabs (G->e3_risesum[1] - (G->e3_risesum[0] * want)) < 0.119999997f;
@@ -615,7 +615,7 @@ void VR_E3_Frame ()
 	// e3_trial = e3_trial + 1;
 	G->e3_trial = G->e3_trial + 1.0f;
 	// if(e3_trial < E3_TRIALS)
-	if (G->e3_trial < G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->e3_trial < qk::E3_TRIALS)
 	{
 		// return;
 		return;

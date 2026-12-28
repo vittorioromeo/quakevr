@@ -45,7 +45,7 @@ float VR_RunStartGun_Choice ()
 	t0 = qbi::cvar_hget (G->cvarh_vr_run_meleeonly) != 0.0f;
 	if (t0)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::RUN_SG_NOTHING;
 	}
 	// return cvar_hget(cvarh_vr_run_startgun);
 	return qbi::cvar_hget (G->cvarh_vr_run_startgun);
@@ -138,7 +138,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		}
 		// else if(g == RUN_SG_NOTHING)
 	}
-	else if (g_ == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (g_ == qk::RUN_SG_NOTHING)
 	{
 		// parm14 = WID_FIST;
 		G->parm14 = 0.0f;
@@ -164,7 +164,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		return;
 	}
 	// else if(m == RUN_SM_SPEAR)
-	if (m == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (m == qk::RUN_SM_SPEAR)
 	{
 		// parm13 = WID_SWORD;
 		G->parm13 = 13.0f;

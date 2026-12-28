@@ -12,9 +12,7 @@ struct qgv_vr_armedgrunt_dualdisarm_test
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[807];
+	int _68[1373];
 	float cvarh_scratch1; // 1441
 	int _1442[339];
 	float cvarh_vr_agrunt_test_kind; // 1781

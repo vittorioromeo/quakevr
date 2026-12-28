@@ -11,9 +11,7 @@ struct qgv_vr_highlights
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4214];
+	int _32[4816];
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851

@@ -7,9 +7,7 @@
 
 struct qgv_vr_ad_guns_defs
 {
-	int _0[633];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[832];
+	int _0[1466];
 	float cvarh_vr_ad_mounted; // 1466
 	int _1467[667];
 	float cvarh_vr_dagger_damage; // 2134

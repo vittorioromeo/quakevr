@@ -510,7 +510,7 @@ void MGH_Unit ()
 	// VR_Test_Check(power && power.vr_pickup_obj==QVR_PICKUPOBJ_HOLSTER && power.carry_use==MGH_powerup_touch,"chance drop exposes native physical powerup and authore
 	if (power)
 	{
-		t0 = QI (E (power)->vr_pickup_obj == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t0 = QI (E (power)->vr_pickup_obj == qk::QVR_PICKUPOBJ_HOLSTER);
 	}
 	t0 = QI (QF (power) && QF (t0));
 	if (t0)

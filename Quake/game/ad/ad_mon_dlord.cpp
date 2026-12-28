@@ -385,7 +385,7 @@ static void ad_dlord_magica12_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_dlord_magica12 =[ $magica12, ad_dlord_magica13 ] {if (ad_skill == ad_SKILL_NIGHTMARE) ad_dlord_lightning(-14);};
-	if (G->ad_skill == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->ad_skill == qk::ad_SKILL_NIGHTMARE)
 	{
 		qc::ad_dlord_lightning (-14.0f);
 	}

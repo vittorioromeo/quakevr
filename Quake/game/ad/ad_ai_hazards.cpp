@@ -170,7 +170,7 @@ void ad_HazardProjectile_Finished (Ent ad_targ)
 		// sound(ad_targ, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, 1);
 		qc::sound (ad_targ, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, 1.0f);
 		// sound(ad_targ, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, 1);
-		qc::sound (ad_targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, 1.0f);
+		qc::sound (ad_targ, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, 1.0f);
 		// sound(ad_targ, ad_CHAN_BODY, ad_SOUND_EMPTY, 1, 1);
 		qc::sound (ad_targ, qk::CHAN_BODY, Str (G->ad_SOUND_EMPTY), 1.0f, 1.0f);
 	}
@@ -924,7 +924,7 @@ void ad_Launch_Trail (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pro
 	}
 	else
 	{
-		self->ad_proj_trcont.set (&qfields::ad_attack_expflame, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self->ad_proj_trcont.set (&qfields::ad_attack_expflame, qk::ad_EXPLODE_BIG);
 		// if (ad_proj_sfx == "") self.ad_proj_trcont.noise = ad_SOUND_REXP3;
 	}
 	if (QCPP_SEQ (ad_proj_sfx, qstr::empty))

@@ -805,7 +805,7 @@ void cu_secret_use (Ent self)
 		// total_secrets = total_secrets + 1;
 		G->total_secrets = G->total_secrets + 1.0f;
 		// WriteByte (cu_MSG_ALL, cu_SVC_UPDATESTAT);
-		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 		// WriteByte (cu_MSG_ALL, cu_STAT_TOTALSECRETS);
 		qc::WriteByte (to::everyone (), qk::STAT_TOTALSECRETS);
 		// WriteLong (cu_MSG_ALL, total_secrets);

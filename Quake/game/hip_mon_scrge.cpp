@@ -187,7 +187,7 @@ float ScourgeCheckAttack (Ent self)
 		if (QI (t0))
 		{
 			// self.attack_state = AS_MELEE;
-			self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			self.set (&qfields::attack_state, qk::AS_MELEE);
 			// return TRUE;
 			return 1.0f;
 		}
@@ -868,7 +868,7 @@ void monster_scourge (Ent self)
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/scor.mdl");

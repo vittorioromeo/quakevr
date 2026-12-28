@@ -78,7 +78,7 @@ float VR_AmmoUtil_AmmoIdToItemId (float xAid)
 		return qk::IID_NAILS;
 	}
 	// if(xAid == AID_ROCKETS)       { return IID_ROCKETS; }
-	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_ROCKETS)
 	{
 		return qk::IID_ROCKETS;
 	}
@@ -131,7 +131,7 @@ float VR_AmmoUtil_GetAmmoCountByAmmoId (Ent xEnt, float xAid)
 		return E (xEnt)->ammo_nails;
 	}
 	// if(xAid == AID_ROCKETS)       { return xEnt.ammo_rockets; }
-	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_ROCKETS)
 	{
 		return E (xEnt)->ammo_rockets;
 	}
@@ -186,7 +186,7 @@ void VR_AmmoUtil_SetAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 		return;
 	}
 	// if(xAid == AID_ROCKETS)       { xEnt.ammo_rockets = xValue; return; }
-	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_ROCKETS)
 	{
 		xEnt.set (&qfields::ammo_rockets, xValue);
 		return;
@@ -245,7 +245,7 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 		return;
 	}
 	// if(xAid == AID_ROCKETS)       { xEnt.ammo_rockets = xEnt.ammo_rockets + xValue; return; }
-	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_ROCKETS)
 	{
 		xEnt.set (&qfields::ammo_rockets, E (xEnt)->ammo_rockets + xValue);
 		return;
@@ -295,7 +295,7 @@ game::Str VR_AmmoUtil_AmmoIdToItemName (float xAid)
 		return game::Str (G->ITEM_NAME_SPIKES_);
 	}
 	// if(xAid == AID_ROCKETS)       { return ITEM_NAME_ROCKETS; }
-	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_ROCKETS)
 	{
 		return game::Str (G->ITEM_NAME_ROCKETS_);
 	}
@@ -341,7 +341,7 @@ game::Str VR_AmmoUtil_AmmoIdToNetname (float xAid)
 		return qstr::nails;
 	}
 	// if(xAid == AID_ROCKETS)       { return "rockets"; }
-	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_ROCKETS)
 	{
 		return qstr::rockets;
 	}

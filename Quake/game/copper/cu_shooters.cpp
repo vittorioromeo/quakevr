@@ -563,7 +563,7 @@ void cu_trap_lightning_fire ()
 				t0 = QI (E (G->trace_ent)->solid != qk::SOLID_BBOX);
 				if (t0)
 				{
-					t1 = QI (E (G->trace_ent)->solid != G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					t1 = QI (E (G->trace_ent)->solid != qk::SOLID_SLIDEBOX);
 				}
 				t0 = QI (QF (t0) && QF (t1));
 				if (t0)

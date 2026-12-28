@@ -12,9 +12,7 @@ struct qgv_copper_cu_item_weap_ammo
 	int _30[5];
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[596];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[47091];
+	int _37[47688];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 };

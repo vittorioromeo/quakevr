@@ -14,9 +14,7 @@ struct qgv_vr_poleembed_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1750];
+	int _62[2322];
 	float cvarh_vr_embed_probe_hoff; // 2384
 	int _2385[1];
 	float cvarh_vr_embed_probe_jdrawn; // 2386

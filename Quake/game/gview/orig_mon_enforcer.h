@@ -18,9 +18,7 @@ struct qgv_orig_mon_enforcer
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[565];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1525];
+	int _68[2091];
 	float cvarh_vr_debug_shots; // 2159
 	int _2160[333];
 	float cvarh_vr_enforcer_laser_speed; // 2493

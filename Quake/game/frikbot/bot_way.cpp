@@ -424,7 +424,7 @@ Ent make_waypoint (glm::vec3 org)
 	}
 	Ent (point).set (&qfields::count, G->waypoints);
 	// if(waypoint_mode > WM_LOADED) // editor modes
-	if (G->waypoint_mode > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->waypoint_mode > qk::WM_LOADED)
 	{
 		// setmodel(point, "progs/s_bubble.spr");
 		bi::setmodel (Ent (point), qstr::progs_s_bubble_spr);
@@ -466,7 +466,7 @@ void DynamicWaypoint (Ent self)
 		self.set (&qfields::portal_time, self->teleport_time);
 	}
 	// if(waypoint_mode > WM_LOADED)
-	if (G->waypoint_mode > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (G->waypoint_mode > qk::WM_LOADED)
 	{
 		// if(self.ishuman)
 		if (self->ishuman != 0.0f)
@@ -1565,7 +1565,7 @@ void waypoint (Ent self)
 	}
 	self.set (&qfields::count, G->waypoints);
 	// waypoint_mode = WM_LOADED;
-	G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	G->waypoint_mode = qk::WM_LOADED;
 	// if(self.count == 1)
 	if (self->count == 1.0f)
 	{
@@ -1586,7 +1586,7 @@ void make_way (glm::vec3 org, glm::vec3 bit1, float bit4, float flargs)
 	const FnFrame frame (fnum::make_way);
 	int y;
 	// waypoint_mode = WM_LOADED;
-	G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	G->waypoint_mode = qk::WM_LOADED;
 	// y = make_waypoint(org);
 	y = qc::make_waypoint (org).ofs ();
 	// y.b_aiflags = flargs;

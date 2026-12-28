@@ -1560,7 +1560,7 @@ float ad_armour_checkrandomizer ()
 	if (QCPP_SEQ (E (G->self)->classname, qstr::item_armor1))
 	{
 		// ad_rnd_generateseeds(ad_RND_SEEDARMOUR);
-		qc::ad_rnd_generateseeds (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::ad_rnd_generateseeds (game::self (), qk::ad_RND_SEEDARMOUR);
 		// ad_rnd_resetspawnflags();
 		qc::ad_rnd_resetspawnflags (game::self ());
 		// if (self.ad_randomized < ad_RND_LOW) {
@@ -1599,7 +1599,7 @@ float ad_armour_checkrandomizer ()
 	else if (QCPP_SEQ (E (G->self)->classname, qstr::item_armor2))
 	{
 		// ad_rnd_generateseeds(ad_RND_SEEDARMOUR);
-		qc::ad_rnd_generateseeds (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::ad_rnd_generateseeds (game::self (), qk::ad_RND_SEEDARMOUR);
 		// ad_rnd_resetspawnflags();
 		qc::ad_rnd_resetspawnflags (game::self ());
 		// if (self.ad_randomized < ad_RND_LOW) {
@@ -3541,7 +3541,7 @@ float ad_rnd_upgwpnmax_widowmaker ()
 	// if (ad_skill == ad_SKILL_EASY) ad_ret_val = ad_RND_FRAGSHELL;
 	if (G->ad_skill == qk::ad_SKILL_EASY)
 	{
-		ad_ret_val = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		ad_ret_val = qk::ad_RND_FRAGSHELL;
 		// else if (ad_skill == ad_SKILL_NORMAL) ad_ret_val = ad_RND_FRAGSHELL+1;
 	}
 	else if (G->ad_skill == 1.0f)

@@ -10,9 +10,7 @@ struct qgv_vr_armedgrunt_shot_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[92];
+	int _32[694];
 	float vr_pellet_damage; // 726
 	int _727[6];
 	float vr_tracer_hand; // 733

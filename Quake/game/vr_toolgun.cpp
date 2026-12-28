@@ -317,7 +317,7 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 	// float order3 = QVR_HS_LEFT_UPPER_HOLSTER, order4 = QVR_HS_RIGHT_SHOULDER_HOLSTER, order5 = QVR_HS_LEFT_SHOULDER_HOLSTER;
 	order3 = qk::QVR_HS_LEFT_UPPER_HOLSTER;
 	order4 = qk::QVR_HS_RIGHT_SHOULDER_HOLSTER;
-	order5 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	order5 = qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
 	// float empty = -1;
 	empty = -1.0f;
 	// for(float i = 0; i < 6; i++)

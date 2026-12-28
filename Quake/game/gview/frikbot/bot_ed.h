@@ -14,9 +14,7 @@ struct qgv_frikbot_bot_ed
 	float time; // 31
 	int _32[2];
 	game::Str mapname; // 34
-	int _35[598];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _35[645];
 	game::Str string_null; // 680
 	int _681[757];
 	float cvarh_saved2; // 1438

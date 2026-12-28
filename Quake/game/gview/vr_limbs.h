@@ -12,9 +12,7 @@ struct qgv_vr_limbs
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[601];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[796];
+	int _32[1398];
 	float cvarh_developer; // 1430
 	int _1431[731];
 	float cvarh_vr_decap; // 2162

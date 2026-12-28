@@ -263,7 +263,7 @@ void ad_func_train_next ()
 				game::self ().set (&qfields::ad_direction, 0.0f);
 				// else if (self.ad_movetarget.state == ad_STATE_ROUTE3) {
 			}
-			else if (E (E (G->self)->ad_movetarget)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+			else if (E (E (G->self)->ad_movetarget)->state == qk::ad_STATE_ROUTE3)
 			{
 				// self.goalentity = self.ad_movetarget.ad_movetarget3;
 				t1 = QCPP_ADDRESS (G->self, fld::goalentity, 524624);

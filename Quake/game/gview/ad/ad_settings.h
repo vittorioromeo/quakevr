@@ -17,9 +17,7 @@ struct qgv_ad_ad_settings
 	float coop; // 36
 	int _37[1];
 	float serverflags; // 38
-	int _39[594];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23264];
+	int _39[23859];
 	float ad_skill; // 23898
 	int _23899[1];
 	float ad_developer; // 23900

@@ -14,9 +14,7 @@ struct qgv_vr_axestick
 	float time; // 31
 	int _32[30];
 	glm::vec3 v_up; // 62
-	int _65[568];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[46];
+	int _65[615];
 	game::Str string_null; // 680
 	int _681[1265];
 	float cvarh_vr_axestick; // 1946

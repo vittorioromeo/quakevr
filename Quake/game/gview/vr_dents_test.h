@@ -15,9 +15,7 @@ struct qgv_vr_dents_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1588];
+	int _79[2143];
 	float cvarh_vr_dents_test; // 2222
 	int _2223[2935];
 	glm::vec3 vr_cstrike_at; // 5158

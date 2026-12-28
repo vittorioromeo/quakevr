@@ -20,9 +20,7 @@ struct qgv_vr_stealth_test2
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[559];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2924];
+	int _74[3484];
 	float cvarh_vr_stealth_light_dark; // 3558
 	int _3559[10];
 	float cvarh_vr_stealth_noise_blasts; // 3569

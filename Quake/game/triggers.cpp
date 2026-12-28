@@ -880,7 +880,7 @@ void teleport_touch ()
 		return;
 	}
 	// if(other.health <= 0 || other.solid != SOLID_SLIDEBOX)
-	if (E (G->other)->health <= 0.0f || E (G->other)->solid != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (G->other)->health <= 0.0f || E (G->other)->solid != qk::SOLID_SLIDEBOX)
 	{
 		// return;
 		return;
@@ -1126,7 +1126,7 @@ void trigger_teleport (Ent self)
 		// o = (self.mins + self.maxs)*0.5;
 		o = (self->mins + self->maxs) * 0.5f;
 		// ambientsound(o, "ambience/hum1.wav",0.5 , ATTN_STATIC);
-		bi::ambientsound (o, qstr::ambience_hum1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		bi::ambientsound (o, qstr::ambience_hum1_wav, 0.5f, qk::ATTN_STATIC);
 	}
 	// };
 }

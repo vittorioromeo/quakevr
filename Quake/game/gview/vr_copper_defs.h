@@ -7,8 +7,6 @@
 
 struct qgv_vr_copper_defs
 {
-	int _0[633];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 };
 
 #endif

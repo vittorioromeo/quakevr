@@ -2703,7 +2703,7 @@ void VR_DRPT_Frame ()
 				// VR_AGP_Begin(vr_drpt_lk >= 4 ? VR_AGP_SAW : VR_AGP_SWING);
 				if (G->vr_drpt_lk >= 4.0f)
 				{
-					ternary_77548 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					ternary_77548 = qk::VR_AGP_SAW;
 				}
 				else
 				{

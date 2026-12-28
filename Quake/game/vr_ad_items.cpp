@@ -433,7 +433,7 @@ float AD_ArtifactDamage (Ent targ, Ent inflictor, float damage)
 	if (G->hit_kind == qk::QVR_HITKIND_SPLASH)
 	{
 		// if(inflictor != world && targ.movetype == MOVETYPE_WALK)
-		if (inflictor != G->world && E (targ)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (inflictor != G->world && E (targ)->movetype == qk::MOVETYPE_WALK)
 		{
 			// vector dir = normalize(targ.origin - (inflictor.absmin + inflictor.absmax) * 0.5);
 			dir = qbi::normalize (E (targ)->origin - ((E (inflictor)->absmin + E (inflictor)->absmax) * 0.5f));
@@ -619,7 +619,7 @@ float AD_ArtifactFade (Ent p, int xFinished, int xTime, Str xFade, Str xMessage)
 		return 0.0f;
 	}
 	// if(p.xFinished < time + ad_PWR_FADING)
-	if (QCPP_LOADF (p, xFinished) < (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if (QCPP_LOADF (p, xFinished) < (G->time + qk::ad_PWR_FADING))
 	{
 		// if(p.xTime == 1)
 		if (QCPP_LOADF (p, xTime) == 1.0f)
@@ -984,7 +984,7 @@ void AD_ArtifactsTick (Ent self)
 					// sound(self, CHAN_ITEM, ad_SOUND_ARTAIRTANK3, min(1, (0.5 + random() * 0.5) * self.ad_airtank_volume), ATTN_IDLE);
 					t0 = qbi::random () * 0.5f;
 					qc::sound (self,
-					           G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
+					           qk::CHAN_ITEM,
 					           Str (G->ad_SOUND_ARTAIRTANK3),
 					           qbi::min_ (1.0f, (0.5f + t0) * self->ad_airtank_volume),
 					           qk::ATTN_IDLE);
@@ -998,7 +998,7 @@ void AD_ArtifactsTick (Ent self)
 					// sound(self, CHAN_ITEM, ad_SOUND_ARTAIRTANK3B, min(1, (0.3 + random() * 0.3) * self.ad_airtank_volume), ATTN_IDLE);
 					t0 = qbi::random () * 0.300000012f;
 					qc::sound (self,
-					           G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
+					           qk::CHAN_ITEM,
 					           Str (G->ad_SOUND_ARTAIRTANK3B),
 					           qbi::min_ (1.0f, (0.300000012f + t0) * self->ad_airtank_volume),
 					           qk::ATTN_IDLE);
@@ -1010,7 +1010,7 @@ void AD_ArtifactsTick (Ent self)
 				}
 				// if(self.ad_airtank_finished > 0 && self.ad_airtank_finished < time + ad_PWR_FADING)
 			}
-			if (self->ad_airtank_finished > 0.0f && self->ad_airtank_finished < (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+			if (self->ad_airtank_finished > 0.0f && self->ad_airtank_finished < (G->time + qk::ad_PWR_FADING))
 			{
 				// self.ad_airtank_sound = time + 4;
 				self.set (&qfields::ad_airtank_sound, G->time + 4.0f);
@@ -1241,7 +1241,7 @@ void VR_AD_BackpackSetup (Ent bag)
 	// bag.owner = world;
 	bag.set (&qfields::owner, G->world);
 	// bag.vr_pickup_obj = QVR_PICKUPOBJ_HOLSTER;
-	bag.set (&qfields::vr_pickup_obj, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bag.set (&qfields::vr_pickup_obj, qk::QVR_PICKUPOBJ_HOLSTER);
 	// SetThrownWeaponDealDamage(bag, FALSE);
 	qc::SetThrownWeaponDealDamage (bag, 0.0f);
 	// SetThrownWeaponDisappearOnHit(bag, FALSE);

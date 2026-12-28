@@ -161,7 +161,7 @@ float shield_hit (Ent targ, Ent inflictor, Ent, float damage)
 	if (E (targ)->shieldSoundTime < G->time)
 	{
 		// sound(targ, CHAN_ITEM, "shield/hit.wav", 1, ATTN_NORM);
-		qc::sound (targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::shield_hit_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (targ, qk::CHAN_ITEM, qstr::shield_hit_wav, 1.0f, qk::ATTN_NORM);
 		// targ.shieldSoundTime = time + 0.5;
 		targ.set (&qfields::shieldSoundTime, G->time + 0.5f);
 	}

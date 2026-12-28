@@ -509,7 +509,7 @@ void ad_misc_targetdummy (Ent self)
 	self.set (&qfields::max_health, 100000.0f);
 	self.set (&qfields::health, 100000.0f);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.ad_movespeed = 0;     // Never move monster

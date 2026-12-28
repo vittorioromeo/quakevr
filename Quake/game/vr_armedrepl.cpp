@@ -1292,7 +1292,7 @@ float VR_AKN_IsKnight (float kind)
 	const FnFrame frame (fnum::VR_AKN_IsKnight);
 	float t0;
 	// float(float kind) VR_AKN_IsKnight = { return kind == VR_AM_KNIGHT || kind == VR_AM_DKNIGHT || kind == VR_AM_DGUARD || kind == VR_AM_DCROSSBOW; };
-	t0 = (kind == qk::VR_AM_KNIGHT) || (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = (kind == qk::VR_AM_KNIGHT) || (kind == qk::VR_AM_DKNIGHT);
 	t0 = t0 || (kind == qk::VR_AM_DGUARD);
 	return t0 || (kind == qk::VR_AM_DCROSSBOW);
 }
@@ -1802,7 +1802,7 @@ float VR_AKN_Replace ()
 	{
 		if (QCPP_SEQ (E (G->self)->classname, qstr::monster_hell_knight))
 		{
-			ternary_77501 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			ternary_77501 = qk::VR_AM_DKNIGHT;
 		}
 		else if (QCPP_SEQ (E (G->self)->classname, qstr::monster_ogre) && E (G->self)->vr_mg3_mon == 0.0f)
 		{

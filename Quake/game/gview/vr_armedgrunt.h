@@ -30,9 +30,7 @@ struct qgv_vr_armedgrunt
 	float trace_inwater; // 80
 	int _81[13];
 	float vr_hand_time_scale; // 94
-	int _95[538];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[49];
+	int _95[588];
 	game::Ent damage_attacker; // 683
 	int _684[311];
 	float vr_melee_begun_last; // 995

@@ -14,9 +14,7 @@ struct qgv_hip_misc
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[11041];
+	int _36[11639];
 	float intermission_running; // 11675
 };
 

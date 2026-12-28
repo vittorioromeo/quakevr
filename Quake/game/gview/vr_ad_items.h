@@ -16,9 +16,7 @@ struct qgv_vr_ad_items
 	glm::vec3 v_forward; // 59
 	int _62[16];
 	game::Ent trace_ent; // 78
-	int _79[554];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[51];
+	int _79[606];
 	float skill; // 685
 	int _686[744];
 	float cvarh_developer; // 1430

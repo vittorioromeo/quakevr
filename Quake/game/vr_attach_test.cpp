@@ -604,7 +604,7 @@ float VR_AT_Snap (Ent self)
 	t0 = G->vr_at_n == 0.0f;
 	if (!QI (t0))
 	{
-		t2 = qbi::floor (((G->time - G->vr_at_t0) * 72.0f) + 0.5f) >= (G->vr_at_n * G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t2 = qbi::floor (((G->time - G->vr_at_t0) * 72.0f) + 0.5f) >= (G->vr_at_n * qk::VR_AT_SNAP_FRAMES);
 	}
 	if (t0 || t2)
 	{

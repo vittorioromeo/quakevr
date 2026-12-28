@@ -73,7 +73,7 @@ float VR_SF_Bit (float r, float m)
 			return 128.0f;
 		}
 		// if(m == VR_SF_MON_NOSPAWNFX) return 32;
-		if (m == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (m == qk::VR_SF_MON_NOSPAWNFX)
 		{
 			return 32.0f;
 		}
@@ -110,7 +110,7 @@ float VR_SF_Bit (float r, float m)
 		return 131072.0f;
 	}
 	// else if(r == VR_RULES_COPPER) // (Copper's constants.qc SPAWN_*; inert until Copper's maps are detected: DWELL.md P1b)
-	if (r == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (r == qk::VR_RULES_COPPER)
 	{
 		// if(m == VR_SF_MON_DELAYED) return 16;
 		if (m == qk::VR_SF_MON_DELAYED)
@@ -123,7 +123,7 @@ float VR_SF_Bit (float r, float m)
 			return 128.0f;
 		}
 		// if(m == VR_SF_MON_NOSPAWNFX) return 32;
-		if (m == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (m == qk::VR_SF_MON_NOSPAWNFX)
 		{
 			return 32.0f;
 		}

@@ -11,9 +11,7 @@ struct qgv_vr_stealth_test6
 	game::Ent world; // 30
 	float time; // 31
 	float frametime; // 32
-	int _33[600];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1520];
+	int _33[2121];
 	float cvarh_vr_debug_lift; // 2154
 	float cvarh_vr_debug_lift_eye; // 2155
 	float cvarh_vr_debug_lift_monster; // 2156

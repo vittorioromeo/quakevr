@@ -413,7 +413,7 @@ void MG3_Shub_CountMonster ()
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 	// WriteByte(MSG_ALL, STAT_TOTALMONSTERS);
 	qc::WriteByte (to::everyone (), qk::STAT_TOTALMONSTERS);
 	// WriteLong(MSG_ALL, total_monsters);
@@ -1055,7 +1055,7 @@ void monster_oldone_new (Ent self)
 	// monster_oldone_new_precache();
 	qc::monster_oldone_new_precache ();
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/oldone.mdl");
@@ -1174,7 +1174,7 @@ void oldnew_spam_touch ()
 	if (E (G->other)->health != 0.0f)
 	{
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 		// T_Damage(other, self.owner, self, 10);
 		qc::T_Damage (G->other, Ent (QI (E (G->self)->owner.bits ())), G->self, 10.0f);
 		// mg3_shub_spamhits = mg3_shub_spamhits + 1;
@@ -1535,7 +1535,7 @@ void blast_touch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	// if(other.health)
 	if (E (G->other)->health != 0.0f)
 	{
@@ -1722,7 +1722,7 @@ Ent MG3_Shub_TurretEye (Ent self, glm::vec3 org, float side)
 	// setmodel(e, "owned/mg3/progs/teleporter_eye.mdl");
 	bi::setmodel (Ent (e), qstr::owned_mg3_progs_teleporter_eye_mdl);
 	// e.solid = SOLID_SLIDEBOX;
-	Ent (e).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (e).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// e.th_die = eye_die;
 	Ent (e).set (&qfields::th_die, game::Fn (fnum::eye_die));
 	// e.th_run = blast;
@@ -1931,7 +1931,7 @@ Ent MG3_Shub_SeekerEye (Ent self, glm::vec3 org)
 	// setsize(e, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (Ent (e), qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// e.solid = SOLID_SLIDEBOX;
-	Ent (e).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (e).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// e.movetype = MOVETYPE_FLY;
 	Ent (e).set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// VR_Proj_Mark(e); // (a projectile: it meets corpses, gibs, knocked-down bodies: weapons.qc)
@@ -2016,7 +2016,7 @@ void sphere_mis_touch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	// if(other.takedamage)
 	if (E (G->other)->takedamage != 0.0f)
 	{
@@ -2400,7 +2400,7 @@ void MG3_Shub_GrenadeHit ()
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
@@ -2447,7 +2447,7 @@ void monster_shub_eye (Ent self)
 	// setmodel(e, "owned/mg3/progs/teleporter_eye.mdl");
 	bi::setmodel (Ent (e), qstr::owned_mg3_progs_teleporter_eye_mdl);
 	// e.solid = SOLID_SLIDEBOX;
-	Ent (e).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (e).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// e.th_die = eye_die;
 	Ent (e).set (&qfields::th_die, game::Fn (fnum::eye_die));
 	// e.th_run = blast;
@@ -2512,7 +2512,7 @@ void monster_shub_seeker (Ent self)
 	// setsize(e, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (Ent (e), qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// e.solid = SOLID_SLIDEBOX;
-	Ent (e).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (e).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// e.movetype = MOVETYPE_FLY;
 	Ent (e).set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// e.takedamage = DAMAGE_AIM;

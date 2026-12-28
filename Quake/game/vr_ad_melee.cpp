@@ -187,7 +187,7 @@ float VR_ADMelee_ForClass (float t)
 	// if(t == ad_CT_MONZOMBIEK)  { return VR_ADMELEE_ZKNIGHT; }
 	if (t == qk::ad_CT_MONZOMBIEK)
 	{
-		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		return qk::VR_ADMELEE_ZKNIGHT;
 	}
 	// if(t == ad_CT_MONDGUARD)   { return VR_ADMELEE_DGUARD; }
 	if (t == qk::ad_CT_MONDGUARD)
@@ -1442,7 +1442,7 @@ float VR_ADMelee_ClassOf (float xKind)
 		return qk::ad_CT_MONDKNIGHT;
 	}
 	// if(xKind == VR_ADMELEE_ZKNIGHT) { return ad_CT_MONZOMBIEK; }
-	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (xKind == qk::VR_ADMELEE_ZKNIGHT)
 	{
 		return qk::ad_CT_MONZOMBIEK;
 	}
@@ -3034,7 +3034,7 @@ void AD_MeleeTest (float request, Ent p)
 		{
 			if (request == 117.0f)
 			{
-				ternary_77521 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				ternary_77521 = qk::VR_ADMELEE_ZKNIGHT;
 			}
 			else
 			{

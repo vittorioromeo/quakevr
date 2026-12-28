@@ -463,7 +463,7 @@ float cu_CheckDogMelee (Ent self)
 	if (G->cu_enemy_range == qk::RANGE_MELEE && qc::cu_z_overlap (self, self->enemy))
 	{
 		// self.cu_attack_state = cu_AS_MELEE;
-		self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::cu_attack_state, qk::AS_MELEE);
 		// return cu_TRUE;
 		return 1.0f;
 	}
@@ -529,7 +529,7 @@ float cu_DogCheckAttack (Ent self)
 	if (QI (t0))
 	{
 		// self.cu_attack_state = cu_AS_MELEE;
-		self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		self.set (&qfields::cu_attack_state, qk::AS_MELEE);
 		// return cu_TRUE;
 		return 1.0f;
 	}
@@ -554,7 +554,7 @@ void cu_monster_dog_spawn ()
 	// self.classname = "monster_dog";
 	game::self ().set (&qfields::classname, qstr::monster_dog);
 	// self.solid = cu_SOLID_SLIDEBOX;
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// setmodel (self, "progs/dog.mdl");
 	bi::setmodel (G->self, qstr::progs_dog_mdl);
 	// setsize (self, '-32 -32 -24', '32 32 40');

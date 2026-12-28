@@ -320,7 +320,7 @@ void VR_Flare_Drop (Ent f, Ent xFrom)
 	const FnFrame frame (fnum::VR_Flare_Drop);
 	glm::vec3 v;
 	// f.vr_flare_state = VR_FLARE_FALLING;
-	f.set (&qfields::vr_flare_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	f.set (&qfields::vr_flare_state, qk::VR_FLARE_FALLING);
 	// f.movetype = MOVETYPE_TOSS;
 	f.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// f.gravity = 1;
@@ -526,7 +526,7 @@ void VR_Flare_Touch ()
 	if (G->other != G->world)
 	{
 		// if(self.vr_flare_state != VR_FLARE_FALLING || other.solid == SOLID_BSP)
-		if (self->vr_flare_state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_ || E (G->other)->solid == qk::SOLID_BSP)
+		if (self->vr_flare_state != qk::VR_FLARE_FALLING || E (G->other)->solid == qk::SOLID_BSP)
 		{
 			// VR_Flare_Drop(self, other);
 			qc::VR_Flare_Drop (G->self, G->other);

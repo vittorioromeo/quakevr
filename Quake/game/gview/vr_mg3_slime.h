@@ -16,9 +16,7 @@ struct qgv_vr_mg3_slime
 	float total_monsters; // 40
 	int _41[18];
 	glm::vec3 v_forward; // 59
-	int _62[571];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[19122];
+	int _62[19694];
 	game::Fn tbaby_stand1; // 19756
 	int _19757[2785];
 	float mg3_slime_blobs; // 22542

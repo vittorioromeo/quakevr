@@ -276,7 +276,7 @@ static void ad_zombie_stand1_act (Ent)
 	// void() ad_zombie_stand1 =[ $stand1,  ad_zombie_stand2 ] {
 	// ad_zombie_sound(2); self.solid = ad_SOLID_SLIDEBOX; ad_ai_stand();
 	qc::ad_zombie_sound (game::self (), 2.0f);
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	qc::ad_ai_stand ();
 	// };
 }
@@ -288,7 +288,7 @@ static void ad_zombie_walk1_act (Ent)
 	// void() ad_zombie_walk1  =[ $walk1,  ad_zombie_walk2 ] {
 	// self.ad_inpain = 0; self.solid = ad_SOLID_SLIDEBOX; ad_ai_walk(0);};
 	game::self ().set (&qfields::ad_inpain, 0.0f);
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	qc::ad_ai_walk (0.0f);
 }
 
@@ -299,7 +299,7 @@ static void ad_zombie_run1_act (Ent)
 	// void() ad_zombie_run1  =[ $run1,  ad_zombie_run2 ] {
 	// self.ad_inpain = 0; self.solid = ad_SOLID_SLIDEBOX; ad_ai_run(1);
 	game::self ().set (&qfields::ad_inpain, 0.0f);
-	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	qc::ad_ai_run (1.0f);
 	// };
 }
@@ -676,7 +676,7 @@ void ad_zombie_wakeup ()
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// if (!ad_walkmove (0, 0))
 	t0 = qc::ad_walkmove (self, 0.0f, 0.0f);
 	if (!QI (t0))
@@ -839,7 +839,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 			return;
 		}
 		// sound (self, ad_CHAN_VOICE, "zombie/idle_w2.wav", 1, ad_ATTN_STATIC);
-		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_idle_w2_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_idle_w2_wav, 1.0f, qk::ATTN_STATIC);
 		// };
 		return;
 	}
@@ -1195,7 +1195,7 @@ void ad_monster_zombie ()
 				game::self ().set (&qfields::health, E (G->self)->health + qk::ad_MON_AMBUSH);
 			}
 			// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_ZOMIDHACK);
-			t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMIDHACK);
 			game::self ().set (&qfields::spawnflags, t0);
 			// self.spawnflags = self.spawnflags + self.health;
 			t0 = E (G->self)->spawnflags + E (G->self)->health;

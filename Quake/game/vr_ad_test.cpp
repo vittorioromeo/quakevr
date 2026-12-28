@@ -1156,7 +1156,7 @@ void AD_RulesTest (float request, Ent p)
 		// setsize(g, '-16 -16 -24', '16 16 32');
 		bi::setsize (Ent (g_), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 		// g.solid = SOLID_SLIDEBOX;
-		Ent (g_).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (g_).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// g.movetype = MOVETYPE_NONE;
 		Ent (g_).set (&qfields::movetype, 0.0f);
 		// g.health = 10000;
@@ -1882,7 +1882,7 @@ void AD_RulesTest (float request, Ent p)
 		t4 = qc::VR_SF_Has (Ent (mon), qk::VR_SF_MON_DELAYED);
 		// VR_SF_Has(mon, VR_SF_MON_NOSPAWNFX), VR_SF_Has(item, VR_SF_ITEM_RESPAWN), VR_SF_Has(item, VR_SF_STARTOFF)));
 		t5 = qc::VR_SF_Has (Ent (mon), 2.0f);
-		t6 = qc::VR_SF_Has (Ent (mon), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t6 = qc::VR_SF_Has (Ent (mon), qk::VR_SF_MON_NOSPAWNFX);
 		t7 = qc::VR_SF_Has (Ent (item), qk::VR_SF_ITEM_RESPAWN);
 		bi::bprint (
 		    bi::sprintf (qstr::adrules_spawnflags_map_g_other_g, t0, t3, t4, t5, t6, t7, qc::VR_SF_Has (Ent (item), qk::VR_SF_STARTOFF)));

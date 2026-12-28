@@ -146,7 +146,7 @@ void MG3_armor_shard_touch ()
 	t0 = t0 && QF (t1);
 	if (QI (t0))
 	{
-		t1 = QI (!qc::VR_ItemUtil_EntHasItem (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+		t1 = QI (!qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_ARMOR3));
 	}
 	if (t0 && QF (t1))
 	{
@@ -164,7 +164,7 @@ void MG3_armor_shard_touch ()
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic (G->other);
 	// sound(other, CHAN_ITEM, "items/armor1.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
@@ -289,10 +289,7 @@ void MG3_draught_fx ()
 	const FnFrame frame (fnum::MG3_draught_fx);
 	int oself;
 	// ambientsound(self.origin + '0 0 8', "ambience/hum1.wav", 0.7, ATTN_STATIC);
-	bi::ambientsound (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 8.0f),
-	                  qstr::ambience_hum1_wav,
-	                  0.699999988f,
-	                  G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), qstr::ambience_hum1_wav, 0.699999988f, qk::ATTN_STATIC);
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// self = spawn();
@@ -417,7 +414,7 @@ void item_artifact_lavasuit (Ent self)
 	// StartItem();
 	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, qk::QVR_PICKUPOBJ_HOLSTER);
 	// };
 }
 
@@ -459,7 +456,7 @@ void MG3_hellknight_head_touch ()
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic (G->other);
 	// sound(other, CHAN_ITEM, "player/tornoff2.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
@@ -503,7 +500,7 @@ void MG3_tette_touch ()
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic (G->other);
 	// sound(other, CHAN_ITEM, "misc/secret.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::misc_secret_wav, 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, qstr::misc_secret_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
@@ -585,7 +582,7 @@ s193410:
 	// StartItem();
 	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, qk::QVR_PICKUPOBJ_HOLSTER);
 	// };
 }
 
@@ -644,7 +641,7 @@ void MG3_sigil_touch ()
 	// MG_PrintAll(self.netname);
 	qc::MG_PrintAll (Str (QI (E (G->self)->netname.bits ())));
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
@@ -715,7 +712,7 @@ void MG3_item_sigil (Ent self)
 	// StartItem();
 	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, qk::QVR_PICKUPOBJ_HOLSTER);
 	// };
 }
 } // namespace qc

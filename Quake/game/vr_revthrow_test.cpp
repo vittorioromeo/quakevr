@@ -637,7 +637,7 @@ void VR_RT_Frame (Ent self)
 			qc::VR_RT_Tune (G->vr_rt_on);
 		}
 		// if(vr_rt_on >= VR_RT_PASSES)
-		if (G->vr_rt_on >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (G->vr_rt_on >= qk::VR_RT_PASSES)
 		{
 			// VR_RT_Tune(0);
 			qc::VR_RT_Tune (0.0f);

@@ -363,7 +363,7 @@ void ad_idchthon_awake (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_idchthon_awake);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.takedamage = ad_DAMAGE_NO;

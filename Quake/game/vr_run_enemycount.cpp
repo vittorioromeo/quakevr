@@ -295,7 +295,7 @@ float VR_RunEnemyCount_Fits (Ent self, glm::vec3 o, glm::vec3 p, float row, glm:
 	// float here = pointcontents(p);
 	here = bi::pointcontents (p);
 	// if(move == RUN_ER_SWIM) return here == CONTENT_WATER && pointcontents(o) == CONTENT_WATER;
-	if (move == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (move == qk::RUN_ER_SWIM)
 	{
 		t0 = here == qk::CONTENT_WATER;
 		if (QI (t0))

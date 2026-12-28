@@ -9,8 +9,6 @@ struct qgv_hip_mon_spike
 {
 	int _0[35];
 	float deathmatch; // 35
-	int _36[597];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 };
 
 #endif

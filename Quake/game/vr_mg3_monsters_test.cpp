@@ -232,7 +232,7 @@ void MG3_MT_Report ()
 			n6 = n6 + 1.0f;
 		}
 		// if(e.vr_mg3_mon == MG3_MON_RANGED_KNIGHT && e.health > 0) { n7 = n7 + 1; }
-		t0 = QI (E (e)->vr_mg3_mon == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t0 = QI (E (e)->vr_mg3_mon == qk::MG3_MON_RANGED_KNIGHT);
 		if (t0)
 		{
 			t1 = E (e)->health > 0.0f;
@@ -315,7 +315,7 @@ void MG3_MT_CheckTurned (Ent m, Str xFrom, Str xClass, Str xModel, float xHealth
 	if (t0)
 	{
 		// m.solid == SOLID_SLIDEBOX && m.takedamage == DAMAGE_AIM && !m.vr_headless,
-		t1 = QI (E (m)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = QI (E (m)->solid == qk::SOLID_SLIDEBOX);
 	}
 	t0 = QI (QF (t0) && QF (t1));
 	if (t0)
@@ -618,7 +618,7 @@ void MG3_MT_Step ()
 		t0 = E (G->mg3mt_m1)->vr_knockdown == 0.0f;
 		if (QI (t0))
 		{
-			t1 = E (G->mg3mt_m1)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t1 = E (G->mg3mt_m1)->solid == qk::SOLID_SLIDEBOX;
 		}
 		t0 = (t0 && t1) && E (G->mg3mt_m1)->movetype == qk::MOVETYPE_STEP;
 		// mg3mt_m1.vr_knockdown, mg3mt_m1.solid));
@@ -1203,7 +1203,7 @@ void MG3_MT_Step ()
 		t0 = QCPP_SEQ (E (G->mg3mt_m1)->classname, qstr::monster_ranged_knight);
 		if (QI (t0))
 		{
-			t1 = E (G->mg3mt_m1)->vr_mg3_mon == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			t1 = E (G->mg3mt_m1)->vr_mg3_mon == qk::MG3_MON_RANGED_KNIGHT;
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -1416,7 +1416,7 @@ void MG3_MT_Step ()
 	if (G->mg3mt_step == 12.0f)
 	{
 		// VR_Test_Check(mg3mt_m1.solid == SOLID_SLIDEBOX && mg3mt_m1.th_pain == hknight_pain && mg3mt_m1.th_run == hknight_run1 &&
-		t0 = E (G->mg3mt_m1)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		t0 = E (G->mg3mt_m1)->solid == qk::SOLID_SLIDEBOX;
 		if (QI (t0))
 		{
 			t1 = E (G->mg3mt_m1)->th_pain == game::Fn (fnum::hknight_pain);

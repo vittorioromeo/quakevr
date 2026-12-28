@@ -19,9 +19,7 @@ struct qgv_orig_mon_dog
 	int _62[7];
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
-	int _71[562];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2262];
+	int _71[2825];
 	float cvarh_vr_knockdown_chance_dog; // 2896
 	int _2897[152];
 	float cvarh_vr_nav; // 3049

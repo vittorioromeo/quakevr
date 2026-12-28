@@ -98,7 +98,7 @@ void army_start ()
 			// total_monsters = total_monsters + 1;
 			G->total_monsters = G->total_monsters + 1.0f;
 			// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-			qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
 			// WriteByte(MSG_ALL, 12);
 			qc::WriteByte (to::everyone (), 12.0f);
 			// WriteLong (MSG_ALL, total_monsters);
@@ -112,7 +112,7 @@ void army_start ()
 		n = G->self.ofs ();
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// n.movetype = MOVETYPE_STEP;
 	Ent (n).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(n, "progs/soldier.mdl");

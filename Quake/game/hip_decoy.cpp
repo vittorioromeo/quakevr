@@ -189,7 +189,7 @@ void setup_decoy (Ent decoy)
 	// decoy.view_ofs = '0 0 22';
 	decoy.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
 	// decoy.solid = SOLID_SLIDEBOX;
-	decoy.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	decoy.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// decoy.movetype = MOVETYPE_STEP;
 	decoy.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// decoy.health = 3000000;

@@ -95,7 +95,7 @@ void time_chunk (Ent self)
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 	// WriteVec3(MSG_BROADCAST, timeChunk.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (timeChunk)->origin);
 	// self.owner.frame = 1;
@@ -169,7 +169,7 @@ void time_boom ()
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 		// WriteVec3(MSG_BROADCAST, self.origin);
 		qc::WriteVec3 (to::everyoneLossy (), self->origin);
 		// else
@@ -234,7 +234,7 @@ void time_fall (Ent self)
 				// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 				qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 				// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-				qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
 				// WriteVec3(MSG_BROADCAST, self.origin);
 				qc::WriteVec3 (to::everyoneLossy (), self->origin);
 			}
@@ -439,7 +439,7 @@ void item_time_machine (Ent self)
 	// setmodel(self, "progs/timemach.mdl");
 	bi::setmodel (self, qstr::progs_timemach_mdl);
 	// self.solid = SOLID_SLIDEBOX;
-	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.health = 1600;

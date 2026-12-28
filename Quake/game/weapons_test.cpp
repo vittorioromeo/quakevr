@@ -863,7 +863,7 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 			// m.touch = superspike_touch;
 			Ent (m).set (&qfields::touch, game::Fn (fnum::superspike_touch));
 			// m.vr_shot_push_kind = QVR_SHOTPUSH_SUPERNAIL;
-			Ent (m).set (&qfields::vr_shot_push_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			Ent (m).set (&qfields::vr_shot_push_kind, qk::QVR_SHOTPUSH_SUPERNAIL);
 			// setmodel(m, "progs/s_spike.mdl");
 			bi::setmodel (Ent (m), qstr::progs_s_spike_mdl);
 		}
